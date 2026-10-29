@@ -243,7 +243,7 @@ Decision D2.
 
 ## HIGH
 
-### H1. Charge current vs. pack rating. **Reopened (audit_report A1, decision D14).**
+### H1. Charge current vs. pack rating. **Resolved by D14 (8 A ceiling).**
 
 The LT8491 has no firmware current limit: RSENSE2 caps battery + load.
 
@@ -260,7 +260,7 @@ window is 0–45 °C, changeable in firmware, and the MCU enforces the same limi
 
 B packs have no sensor; they're assumed to be at A-pack temperature.
 
-### H3. Thermal: about 8 W of loss in a sealed 60 °C box. **Open, decision D6.**
+### H3. Thermal: about 8 W of loss in a sealed 60 °C box. **D6 decided; heat edge = bottom wall (y = 85).**
 
 The Pi buck is gone, which removes about 2.2 W [calc]:
 
@@ -447,9 +447,11 @@ The MPPT can't carry a Starlink boot peak on its own.
 | 2026-10-28 (turn 3) | Battery defaults: 0.5 C ≈ 4 A, charge 0–45 °C, changeable in firmware, plus a mandatory battery NTC input |
 | 2026-10-28 (turn 3) | MCU = **STM32G0** |
 | 2026-10-28 (turn 3) | SPARROW setup script unchanged (0x51 is real) |
-| Pending | Heat edge (you are checking the enclosure layout) |
+| 2026-10-29 | Owner delegated Q1–Q4 and D1–D20 ("answer yourself; use the CAD for question 1"). Answers and reasoning: `docs/plan.md` §1–2 |
+| 2026-10-29 | Heat edge = **y = 85, the bottom wall** (measured in the v41 enclosure CAD) |
+| 2026-10-29 | D1–D13, D15–D20 final at my pick. D14 revised. D21–D24 added (below) |
 
-## Open decisions: my pick for each (not applied; approve one by one)
+## Decisions D1–D24 (final, 2026-10-29; delegated by the owner)
 
 | # | Decision | My pick | One-line reason |
 |---|---|---|---|
@@ -466,10 +468,14 @@ The MPPT can't carry a Starlink boot peak on its own.
 | D11 | Bus TVS (W4e) | **SMBJ16A class (26 V clamp)** | Stays below the Witty Pi's 30 V input limit |
 | D12 | Starlink gating (block 5) | **The MCU follows GPIO 8 only while the GPIO 17 heartbeat is present *and* Pi 3.3 V is up; otherwise Starlink ON** | Survives the Pi's GPIO 8 boot pull-up, a crash, and an unplugged ribbon |
 | D13 | Sensor breakout base | **SparkFun BME688 + SHTC3 Qwiic designs (CC BY-SA 4.0)** | Has PDF schematics; the license only needs attribution and share-alike on the breakout files |
-| D14 | Charge-current control (audit A1) | **RSENSE2 for 10 A now; final value from the pack datasheet; DNP footprint for an MCU trim of IMON_OUT** | The LT8491 has no firmware current limit, and the pack rating decides |
+| D14 | Charge-current control (audit A1) | **Final: RSENSE2 = 8 A total-output ceiling (6.2 mΩ); power stage sized for 10 A; IMON_OUT trim footprint not fitted.** Change the resistor if the chosen pack is rated under 1 C | No pack datasheet exists; 8 A matches the enclosure's cap and the 10 A B-port rating |
 | D15 | Key-part sourcing (A6) | **Order LT8491 + LM74500 now; SLVA139 P-FET as plan B** | 4 and 0–1 in stock |
 | D16 | Supervisor / Witty Pi switch (A8) | **TPS3701 + P-FET switch + 5 A fuse** | 1.4 mA less night current than an eFuse, and one threshold for both loads |
 | D17 | LT8491 I2C (A3) | **LT8491 behind a powered-off-high-Z buffer** | Otherwise the bus hangs every night |
 | D18 | No-battery gating (A5) | **Supervisor turn-on delay, plus the MCU holds the Witty Pi output until a battery is confirmed** | The LT8491 can't feed loads without a battery |
 | D19 | VE.Direct LOAD/IL (K4) | **LOAD = Starlink state; IL = all load current** | SPARROW computes load power as V × IL |
 | D20 | MCU package (A6) | **STM32G031G8U6** | 8,476 in stock vs 89 |
+| D21 | Vandal switch LED ring | **MCU-driven via one N-FET, 2-pin connector**; switch contacts go to the Witty Pi | Field status without opening the box |
+| D22 | Board outline | **3 mm 45° chamfer at (0,0)**; holes unchanged | The corner sits 0.15 mm inside the right wall in the v41 CAD |
+| D23 | B-port fuses (off-board 3-way block) | **10 A per port**; board B-bus input stays 15 A | Each magnetic port is rated 10 A |
+| D24 | B-port soft-start switches | **Not on rev 1** | Keeps B packs and the board simple; charge packs full before docking |

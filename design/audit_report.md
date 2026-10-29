@@ -294,11 +294,13 @@ coating, and follow Bosch's handling guide (HSMI) [not read].
 | Remote MCU update | AN2606 bootloader via the Pi | Flash from the Pi | Open, D1 |
 | Quiescent < 1–2 mA (board, Pi off) | Budget: LM5169 0.01 + STM32 Stop ~0.004 + INA226 ×2 0.001 + TCA9803 0.05 + TPS3701 0.007 ≈ **0.07 mA** + LED/pulls | Night current measurement | OK with Option 2 (A8) |
 | 54 × 85, ≤ 14 mm, top-side, flat | Placement pass | STEP/STL and mechanical gates | Feasibility at checkpoint 2 |
-| Heat edge | Placement | Thermal estimate + render | **Edge TBD from you** |
+| Heat edge | Placement | Thermal estimate + render | y = 85 (bottom wall), `docs/plan.md` Q1 |
 | Conformal coat + mask layer | User layer | Mask PDF export | OK |
 | Every connector modelled in STEP | Manufacturer models | STEP gate | Parts pending, D2 |
 
 ## 6. What is still needed before a true plan
+
+> **Answered 2026-10-29** (delegated by the owner): see `docs/plan.md` §1–2. The text below is kept as the record of what was asked.
 
 **From you (data):**
 

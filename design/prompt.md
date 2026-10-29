@@ -7,6 +7,10 @@
 > does not cover. Decisions approved at checkpoint 1 are folded in and marked
 > **[approved]**. The reasoning is in `design/design_review.md`; the full change list is
 > at the end of this file.
+>
+> **Rev B.1, 2026-10-29.** The owner delegated the open questions and D1–D20; the answers
+> are in `docs/plan.md` and folded in below as **[decided]**. Heat edge, board frame and a
+> corner chamfer come from the enclosure CAD (`../dome_cad`, v41).
 
 ## ROLE AND GOAL
 
@@ -198,7 +202,9 @@ automatic recovery matter more than features.
 
 Up to three identical battery packs ("B packs") dock to A and connect in parallel on the
 same 12 V bus (max 4 batteries total; manufacturer parallel limit). Each B pack is only a
-bought LiFePO4 pack, its printed casing, a 15 A inline fuse, and a power connector.
+bought LiFePO4 pack, its printed casing, and a 4-pin magnetic connector (2 pins per pole,
+10 A per port). Per-port fuses (10 A [decided D23]) sit in a 3-way block inside A, off this
+board; their combined lead is this board's B-bus input.
 
 - B packs have **NO** electronics: no ESP32, no per-pack monitoring, no data link.
 - All battery monitoring happens on this board (INA226 #1 measures the combined bus).
@@ -219,7 +225,12 @@ Ethernet to the Starlink Mini, WiFi hotspot to the cameras, XBee radio (USB).
 
 ## MECHANICAL CONSTRAINTS (hard limits)
 
-- **Board outline:** 54 × 85 mm rectangle.
+- **Board outline:** 54 × 85 mm rectangle with a **3 mm 45° chamfer at the (0,0) corner**
+  [decided D22]; without it the corner sits 0.15 mm inside the enclosure's right wall.
+- **Board frame [decided]:** KiCad top view with the top of the screen toward the
+  Starlink ports. KiCad x = 71 − dish x, KiCad y = −61 − dish y (dish frame of
+  `dome_cad`). The y = 85 edge lies on the bottom wall; x = 0 faces the right diagonal
+  wall; x = 54 faces the centre bay (fuse block, then the Pi).
 - **Mounting:** 4 × M3 holes, 4 mm in from each corner: (4,4), (50,4), (4,81), (50,81),
   measured from one board corner.
 - **Height:** max 14 mm above the board top, including parts and mated plugs. Tallest
@@ -228,11 +239,13 @@ Ethernet to the Starlink Mini, WiFi hotspot to the cameras, XBee radio (USB).
 - **ALL components on the TOP side.** The underside sits about 0.5 mm above a tray and
   must be flat (no bottom-side parts, no protruding leads; trim or use SMD).
 - The board sits on a 2 mm tray, above the battery, beside the Pi.
-- **Heat edge:** place the hot parts of all converters (inductors, power MOSFETs, sense
-  resistors) along the board edge nearest the enclosure wall that acts as the heatsink.
-  **Which edge (x = 0 or x = 54) is TBD by the owner.** Expect several watts of total
-  loss at midday (see design review H3). Provide a thermal pad area or edge copper that
-  can be pressed against the wall with a gap pad.
+- **Heat edge [decided]: the y = 85 edge** (54 mm, flush against the bottom wall; the
+  only edge with a wall along its whole length, measured in the CAD). Place the hot
+  parts of all converters (inductors, power MOSFETs, sense resistors) there, with edge
+  copper for a gap pad. The wall is printed ASA, so this is a weak heat path; copper
+  spreading and the loss budget do most of the work. Expect several watts of total
+  loss at midday (see design review H3). Edge allocation for connectors is in
+  `docs/plan.md` §3.
 - Model connector bodies in the 3D STEP (not just footprints), so the enclosure CAD
   (CadQuery, B-rep) can check clearances. Use manufacturer STEP models where available.
   Also export a simple keep-out envelope STEP (board + max part height) for early
@@ -251,11 +264,16 @@ Ethernet to the Starlink Mini, WiFi hotspot to the cameras, XBee radio (USB).
   block 4).
 - **Battery:** 4S LiFePO4, 12.8 V nominal, 10 to 14.6 V operating range. Absorption
   14.4 V (max 14.6 V), float 13.5 to 13.6 V, no temperature compensation (lithium).
-- **Charge current [approved defaults, until the pack datasheet arrives]:**
-  - default limit **0.5 C ≈ 4 A**, changeable in firmware;
-  - hardware (sense resistor, inductor, FETs) sized for up to 10 A, so firmware can
-    raise it later;
-  - charge window **0 to 45 °C**, changeable in firmware.
+- **Charge current [decided D14]:** the LT8491 has no firmware current limit, and its
+  limit covers battery + load together (audit A1).
+  - **8 A total-output ceiling set by RSENSE2** (about 1 C into a lone A pack). It
+    changes by swapping one resistor, with no respin.
+  - Power stage (inductor, FETs) sized for 10 A.
+  - Firmware-changeable: charge voltages, temperature window, charge enable.
+  - An MCU trim of IMON_OUT has a footprint, not fitted (bench evaluation only).
+  - Charge window **0 to 45 °C**, changeable in firmware.
+  - No pack datasheet yet: if the chosen pack's maximum charge is under 1 C, change
+    RSENSE2 before assembly.
 - **Battery temperature sensor input (mandatory):** a 2-wire NTC input for a sensor on
   the A pack, wired to the LT8491's temperature input so the hardware stops charging
   above 45 °C even if the MCU is down. The MCU also reads it and enforces the same limit.
@@ -273,7 +291,7 @@ Ethernet to the Starlink Mini, WiFi hotspot to the cameras, XBee radio (USB).
   | Path | Fuse |
   |---|---|
   | Battery | 15 A |
-  | B-bus input | 15 A |
+  | B-bus input | 15 A (per-port 10 A fuses are off-board, D23) |
   | PV | 10 A |
   | Starlink output | per block 5 |
   | Witty Pi output | per block 3 |
@@ -311,8 +329,10 @@ Ethernet to the Starlink Mini, WiFi hotspot to the cameras, XBee radio (USB).
   - Witty Pi side: KF350-2P screw terminal, 3.5 mm pitch, rated 6–30 V DC.
   - Our board side: a locking, keyed 2-pin connector.
   - The Witty Pi powers the Pi 5 through the header; its DC/DC gives 5.25 V, up to 5 A.
-- Whether this output goes through the firmware low-voltage disconnect is an open
-  decision; see design review W2.
+- **[decided D4/D16/D18]** It skips the firmware LVD. TPS3701 supervisor + P-FET
+  high-side switch + 5 A fuse. The switch has a turn-on delay, and the MCU holds it off
+  until a battery is confirmed. It is also cut for an MCU "last resort" power cycle
+  after hours with no heartbeat.
 - **Do NOT** route Pi power through our 40-pin ribbon. Pins 2/4 on the ribbon carry the
   Witty Pi's 5 V and must be left unconnected on this board.
 
@@ -333,15 +353,22 @@ Ethernet to the Starlink Mini, WiFi hotspot to the cameras, XBee radio (USB).
   - status to the Pi.
 - **Removed from this board** (now done by the Witty Pi): DS3231M RTC, coin cell,
   scheduled Pi power cycling, shutdown handshake, Pi watchdog, vandal switch and button.
-  If a vandal switch is still wanted, it wires to the Witty Pi's SWITCH/GND pads, not to
+  The enclosure's vandal switch contacts wire to the Witty Pi's SWITCH/GND pads, not to
   this board.
+- **Switch LED ring [decided D21]:** the MCU drives the vandal switch's LED ring through
+  one N-FET on a 2-pin connector (status blink codes).
+- **Remote firmware update [decided D1]:** STM32 ROM UART bootloader. The Pi drives NRST
+  (open-drain buffer) and BOOT0 via GPIO 4 / GPIO 26.
 
 ### 5. Starlink power switch (replaces Relay 3 Click)
 
 - **Supply:** Starlink Mini input range is 12 to 48 V DC, draw about 25 to 40 W, with boot
   spikes above 40 W. A 12.8 V LiFePO4 bus can sag to 10 V, so feed Starlink from a
-  buck-boost regulated to about 15 V, at least 60 W (4 A), with an enable pin. (Sizing
-  and fuse rating are an open decision; see review H6.)
+  buck-boost regulated to about 15 V with an enable pin. **[decided D8]** LM5176, 15 V /
+  5 A (75 W), 6.3 A slow-blow fuse.
+- **Starlink Mini connector:** 5.5 × 2.1 mm barrel (5521), centre positive [web,
+  secondary; measure the real jack]. A cable with a molded plug passes through the M12
+  collar gland and ends in a crimp housing at this board.
 - **Control from the Pi:** BCM GPIO 8 (header pin 24). Existing SPARROW software drives
   it **active low**: GPIO 8 LOW = Starlink ON, HIGH = Starlink OFF.
 - **Fail-safe ON:** if the Pi is off, crashed, or the ribbon is unplugged, Starlink must
@@ -392,8 +419,8 @@ Our pin map, with no conflicts:
 | GND pins | Ground | — | As needed |
 
 - GPIO 4 (pin 7) and GPIO 26 (pin 37) are now free. They previously carried the shutdown
-  handshake. Possible reuse (MCU reset/boot for remote firmware update) is an open
-  decision.
+  handshake. **[decided D1]** They now drive MCU NRST and BOOT0 (buffered) for remote
+  firmware update.
 - **VE.Direct on the UART:** the MCU outputs VE.Direct TEXT protocol frames at 19200 baud
   8N1, once per second, so SPARROW's existing Victron code works unchanged.
   - Required fields: V (battery mV), I (battery mA), VPV (PV mV), PPV (PV W), CS (charge
@@ -413,14 +440,15 @@ Our pin map, with no conflicts:
 | Battery in | 15 A | |
 | B-bus in | 15 A | Power only: two conductors, no signal pins |
 | PV in | 10 A | **[approved]** The panels use **MC4**. An MC4 bulkhead goes on the enclosure wall, with a short pigtail to a **locking** board connector of a PV-only family |
-| Starlink DC out | | |
+| Starlink DC out | 5 A, locking | Cable to the Mini's 5521 barrel jack (see block 5). Same family as the Witty Pi output, keyed differently (D2) |
+| Switch LED | 2-pin | Vandal switch LED ring, MCU-driven (D21) |
 | Witty Pi power out | 2-pin, locking | To the Witty Pi KF350 terminal |
 | 40-pin IDC header | | Pi ribbon |
 | Battery NTC | 2-pin | |
 | JST-SH sensor breakout | 4-pin | |
 | SWD/programming header | | For the MCU |
 
-Removed: USB-C power out, 4-pin switch/LED, CR2032 holder.
+Removed: USB-C power out, switch contacts (now at the Witty Pi), CR2032 holder.
 
 - Polarized, keyed connectors only. No connector should be able to mate reversed, or
   mate into a different function's socket (PV, battery, Starlink and Witty Pi use
@@ -513,3 +541,13 @@ Don't add them.
 | Connectors | USB-C, switch/LED and CR2032 removed. Witty Pi output and battery NTC added. PV = MC4 bulkhead + pigtail to a locking board connector |
 | Software notes | The SPARROW Witty Pi setup lines stay (0x51 is real) |
 | Mechanical | Heat edge applies to all converters; edge TBD |
+
+## Change log: Rev B → Rev B.1 (2026-10-29)
+
+| Area | Change |
+|---|---|
+| Mechanical | Heat edge = y = 85 (bottom wall), from the CAD. Board frame defined. 3 mm corner chamfer at (0,0) |
+| Block 1 | Charge current: 8 A ceiling by RSENSE2, not firmware-set (D14) |
+| Blocks 3–5 | D1, D4, D8, D16, D18 folded in. Switch LED ring driven by the MCU (D21) |
+| Context | B packs carry no fuse; per-port 10 A fuses in A's 3-way block (D23) |
+| Connectors | Starlink output defined (Mini = 5521 barrel). Switch LED 2-pin added |
