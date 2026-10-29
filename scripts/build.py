@@ -16,8 +16,8 @@ PY = sys.executable
 KICAD_CLI = "kicad-cli"
 
 
-def load_design():
-    top = yaml.safe_load((ROOT / "design" / "board.yaml").read_text())
+def load_design(path):
+    top = yaml.safe_load((ROOT / path).read_text())
     blocks = []
     for rel in top["blocks"]:
         if not (ROOT / rel).exists():
@@ -66,15 +66,20 @@ def main():
     ap.add_argument("steps", nargs="*", default=["sch", "erc"])
     ap.add_argument("--sheets", default="")
     ap.add_argument("--out", default="", help="private output dir (for trial builds)")
+    ap.add_argument("--design", default="design/board.yaml")
     args = ap.parse_args()
+    design = load_design(args.design)
+    # the main board builds into kicad/; other projects into a sibling kicad_<project>/
+    kname = "kicad" if args.design == "design/board.yaml" else f"kicad_{design['project']}"
     if args.out:
         base = Path(args.out).resolve()
-        build_dir, kicad_dir, out_dir = base / "build", base / "kicad", base / "out"
+        build_dir, kicad_dir, out_dir = base / "build", base / kname, base / "out"
     else:
-        build_dir, kicad_dir, out_dir = ROOT / "build", ROOT / "kicad", ROOT / "out"
+        build_dir, kicad_dir, out_dir = ROOT / "build", ROOT / kname, ROOT / "out"
+    if kname != "kicad":
+        build_dir, out_dir = build_dir / design["project"], out_dir / design["project"]
     os.environ["DOME_BUILD"] = str(build_dir)
     os.environ["DOME_KICAD"] = str(kicad_dir)
-    design = load_design()
     if args.sheets:
         keep = set(args.sheets.split(","))
         design["blocks"] = [b for b in design["blocks"] if b["sheet"] in keep]
