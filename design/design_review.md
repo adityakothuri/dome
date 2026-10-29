@@ -243,7 +243,9 @@ Decision D2.
 
 ## HIGH
 
-### H1. Charge current vs. pack rating. **Resolved with defaults.**
+### H1. Charge current vs. pack rating. **Reopened (audit_report A1, decision D14).**
+
+The LT8491 has no firmware current limit: RSENSE2 caps battery + load.
 
 Default 0.5 C ≈ 4 A, changeable in firmware; hardware sized for 10 A [approved].
 
@@ -464,3 +466,10 @@ The MPPT can't carry a Starlink boot peak on its own.
 | D11 | Bus TVS (W4e) | **SMBJ16A class (26 V clamp)** | Stays below the Witty Pi's 30 V input limit |
 | D12 | Starlink gating (block 5) | **The MCU follows GPIO 8 only while the GPIO 17 heartbeat is present *and* Pi 3.3 V is up; otherwise Starlink ON** | Survives the Pi's GPIO 8 boot pull-up, a crash, and an unplugged ribbon |
 | D13 | Sensor breakout base | **SparkFun BME688 + SHTC3 Qwiic designs (CC BY-SA 4.0)** | Has PDF schematics; the license only needs attribution and share-alike on the breakout files |
+| D14 | Charge-current control (audit A1) | **RSENSE2 for 10 A now; final value from the pack datasheet; DNP footprint for an MCU trim of IMON_OUT** | The LT8491 has no firmware current limit, and the pack rating decides |
+| D15 | Key-part sourcing (A6) | **Order LT8491 + LM74500 now; SLVA139 P-FET as plan B** | 4 and 0–1 in stock |
+| D16 | Supervisor / Witty Pi switch (A8) | **TPS3701 + P-FET switch + 5 A fuse** | 1.4 mA less night current than an eFuse, and one threshold for both loads |
+| D17 | LT8491 I2C (A3) | **LT8491 behind a powered-off-high-Z buffer** | Otherwise the bus hangs every night |
+| D18 | No-battery gating (A5) | **Supervisor turn-on delay, plus the MCU holds the Witty Pi output until a battery is confirmed** | The LT8491 can't feed loads without a battery |
+| D19 | VE.Direct LOAD/IL (K4) | **LOAD = Starlink state; IL = all load current** | SPARROW computes load power as V × IL |
+| D20 | MCU package (A6) | **STM32G031G8U6** | 8,476 in stock vs 89 |

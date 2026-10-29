@@ -71,16 +71,27 @@ documented behaviour and register map, and copy no code.
 | VE.Direct protocol | Victron "VE.Direct Protocol": https://www.victronenergy.com/upload/documents/VE.Direct-Protocol-3.32.pdf | History to 3.34 (2025-04-14) [checked] | Victron public document | — | — | **PASS** (reference) | 19200 8N1, 1 s blocks, checksum = mod-256 sum of the block equals 0, ≤ 22 fields. IL/LOAD only on load-output models |
 | Pi 5 config facts | raspberrypi/documentation @7376533; raspberrypi/firmware overlays README @f2491b7 | [checked] | CC BY-SA 4.0 (docs) [not checked] | — | — | n/a | gpio-shutdown default GPIO3; gpio-poweroff default GPIO26; `uart0-pi5` for GPIO14/15; POWER_OFF_ON_HALT behaviour |
 
+## Audit pass 2 (2026-10-28): supersedes the matching rows above
+
+| Block | Source + URL | Revision/commit | License | What was reused | Changes made | Audit verdict | Notes |
+|---|---|---|---|---|---|---|---|
+| MPPT | LT8491 datasheet [mirror]: https://www.radiolocman.com/datasheet/pdf.html?di=168165; Mouser listing https://www.mouser.com/datasheet/2/609/LT8491-1775983.pdf | **Rev 0 (Jan 2020)**; a snippet says no newer revision; no errata section | ADI datasheet | — | — | **PASS WITH CHANGES** | Abs max 80 V, TBAT default 0–50 °C and I2C 0x10/0x19/0x20/0x29 confirmed. **Changes:** (1) charge limit is hardware only (RSENSE2) and caps battery + load (audit_report A1); (2) one-time EEPROM programming, since the factory default doesn't auto-charge (A2); (3) I2C pulled down when unpowered, so isolate it (A3); (4) fit the SWENO night disconnect (A4); (5) MODE high (DCM); (6) ≤ 100 kHz I2C with clock stretching. Stock **4** (C3682882) |
+| MPPT demo | DC2703A-A-KIT demo manual [mirror]: https://static.chipdip.ru/lib/537/DOC030537583.pdf | Rev 0 | ADI evaluation terms: "FOR EVALUATION PURPOSES ONLY", no redistribution | — | — | **PASS WITH CHANGES** (topology/parts reference only) | 17–54 V in, 14.2 V / 16.6 A out. L1 Würth 7443641000 10 µH 30 A. FETs BSC028N06NS / BSC016N06NS / BSC010NE2LSI. Design ZIP not obtained (analog.com unreachable) |
+| Starlink buck-boost | LM5176EVM-HP user guide https://www.ti.com/lit/pdf/snvu547; LM5176 https://www.ti.com/lit/ds/symlink/lm5176.pdf | SNVU547 May 2017; SNVSAI1D Aug 2021 [checked] | TI evaluation terms | — | — | **PASS WITH CHANGES** | Schematic + BOM in the guide. EN/UVLO: < 0.4 V shutdown, > 1.22 V run. EVM 6–36 V → 12 V/12 A; recompute for 15 V/5 A. Newer LM51772 (I2C, SNVSC22D) noted, not preferred: it adds I2C dependence. Stock 5,178 |
+| Battery polarity | LM74500-Q1 https://www.ti.com/lit/ds/symlink/lm74500-q1.pdf; EVM SNOU172 https://www.ti.com/lit/pdf/snou172 | SNOSDB7 / SNOU172, Dec 2020 [checked] | TI | — | — | **PASS WITH CHANGES** | No reverse blocking (confirmed). IQ 80 µA, shutdown 0.9 µA. FETs ≤ 60 V. **Stock 0–1**; plan B is the SLVA139 P-FET (D15) |
+| PV reverse | TI SLVAE57B §4.4 Fig. 4-8; SLVA139 Fig. 2; Infineon BSC070N10NS5 datasheet Rev 2.3 | [checked] | App notes / datasheet | — | — | **PASS WITH CHANGES** | Low-side N-FET, 100 V 7 mΩ (C534364, 18,361 in stock) + BZT52C12 gate zener. Bidirectional TVS or TVS after the FET. PV− must stay floating |
+| Supervisor | TI TPS3701 https://www.ti.com/lit/ds/symlink/tps3701.pdf | [checked] | TI | — | — | **PASS WITH CHANGES** | 1.8–36 V, 7 µA, resistor hysteresis. C132788, 25,708 in stock. TPS3700 fails (18 V); TPS3762 has no stock |
+| Witty Pi switch (alt) | TI TPS1663 SLVSET9G | Apr 2026 [checked] | TI | — | — | PASS WITH CHANGES (not preferred) | 60 V, 0.6–6 A limit, UVLO. **1.38 mA Iq** when on. C1849461 |
+| Aux supply | TI LM5169P https://www.ti.com/lit/ds/symlink/lm5169.pdf; LM5169PEVM | SNVSBS7B Dec 2024 [checked] | TI | — | — | **PASS** | 120 V abs max, 10 µA PFM, 3.3 V direct. C5439798, 2,034 in stock. A 100 V LDO fails (about 1.7 W) |
+| Pi I2C isolation | TI TCA9803 https://www.ti.com/lit/ds/symlink/tca9803.pdf | SCPS267B Feb 2020 [checked] | TI | — | — | **PASS WITH CHANGES** | Pi on the A side (powered-off high-Z). No external pull-ups on the B side. C2687966, 6,068 in stock. TCA9517A rejected (1.5 mA) |
+| Pi GPIO isolation | SN74AXC4T774 (SCES898C), SN74LVC2T45 (SCES516N), SN74LVC1G07 | [checked] (1G07 powered-off behaviour not checked) | TI | — | — | **PASS WITH CHANGES** | Ioff confirmed. NRST open-drain. Defined pulls when the Pi is off |
+| MCU | STM32G031 DS12992 Rev 4 [mirror: https://docs.rs-online.com/a139/A700000014517906.pdf]; AN2606 Rev 61 [mirror] | Jun 2025 / Jan 2024 | ST | — | — | **PASS WITH CHANGES** | Bootloader on USART1/2 and I2C1/2. On UFQFN28, USART1 is remapped to PA11/PA12. G031G8U6 C432211, 8,476 in stock (K8T6 only 89). AN5096 and the Nucleo license still not assessed |
+| BME688 | Bosch BST-BME688-DS000-03 https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme688-ds000.pdf | rev 1.3, Feb 2024 [checked] | Bosch datasheet | — | — | **PASS WITH CHANGES** | 0x76/0x77 via SDO (must not float). LGA-8 3×3. −40–85 °C. Vent airflow required. C3664478, 5,092 in stock |
+
 ## Retry list (sources not reached)
 
-1. analog.com: LT8491 current datasheet and errata, DC2703A design files and terms,
-   LTC4359, LT8390, DS3231M.
-2. st.com: AN5096 latest, Nucleo-G031K8 MB1455 schematic and license, STM32G031
-   datasheet from ST.
-3. Bosch BME688 datasheet (encrypted PDF; needs a text extractor, or you could save a
-   copy).
-4. Panasonic BR2032 datasheet, Keystone 3034 drawing.
-5. LCSC/JLCPCB stock for every chosen part (likely needs a different access route, or
-   you to check).
-6. An 80–100 V PV reverse-protection controller (design_review C4): candidates still to
-   be found.
+1. analog.com: LT8491 product page (to confirm Rev 0 is still current), DC2703A design
+   ZIP.
+2. st.com: AN5096 latest, Nucleo-G031K8 (MB1455) schematic and license.
+3. Bosch HSMI handling guide for the BME688.
+4. The surge-arrester type for floating PV (audit_report A7).
