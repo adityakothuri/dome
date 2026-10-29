@@ -66,11 +66,14 @@ def main():
     holes = 4 * 7.0 * 7.0          # M3 head + clearance keep-out, 7 x 7 mm each
     usable = board - holes
     rows, per_sheet, total = [], {}, 0.0
+    bottom_tp = data["board"].get("test_points_on_bottom", False)
     for b in data["blocks"]:
         for p in b["parts"]:
             fp = p.get("fp")
             if p["ref"].startswith("#") or not fp:
                 continue
+            if bottom_tp and p["ref"].startswith("TP"):
+                continue  # bare pads on the bottom layer, no top-side area
             cw, chh, src = courtyard(fp)
             a = cw * chh
             total += a
@@ -83,7 +86,8 @@ def main():
            f"- Board {w} × {h} mm with a {ch} mm chamfer: {board:.0f} mm²; minus 4 M3 keep-outs "
            f"(7 × 7 mm): **{usable:.0f} mm² usable**, top side only.",
            f"- Sum of footprint courtyards (DNP parts included, since they keep their footprints): "
-           f"**{total:.0f} mm²**, which is **{fill:.0%} fill**.",
+           f"**{total:.0f} mm²**, which is **{fill:.0%} fill**"
+           + (" (test points excluded: bare pads on the bottom layer)." if bottom_tp else "."),
            "- Rule of thumb: a hand-routed 4-layer power board places comfortably below about 60–70 % "
            "courtyard fill; above about 80 % it usually does not route without double-sided placement.\n",
            "| Sheet | Courtyard area (mm²) | Share of usable area |", "|---|---|---|"]

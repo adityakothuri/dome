@@ -7,6 +7,9 @@ project: dome_a
 
 board:
   size_mm: [54, 85]
+  # D25: L-shaped extension requested from the CAD side (dish x -12..17, y -126..-61 =
+  # KiCad x 54..83, y 0..65). PENDING the enclosure's answer; not yet in the outline.
+  extension_requested_mm: {x: [54, 83], y: [0, 65], status: pending_cad}
   chamfer_mm: {corner: [0, 0], size: 3}        # D22: clears the v41 right wall
   mounting_holes_mm: [[4, 4], [50, 4], [4, 81], [50, 81]]   # M3
   max_height_mm: 14                             # above the top surface, incl. mated plugs
@@ -16,6 +19,9 @@ board:
   # Board frame (docs/plan.md Q1): KiCad x = 71 - dish x, KiCad y = -61 - dish y
   dish_frame: {x0: 71, y0: -61, rot_deg: 180}
   heat_edge: y85                                # bottom wall
+  # Test points are bare copper pads on the BOTTOM layer (no components there, the
+  # underside stays flat): checkpoint 2 area decision.
+  test_points_on_bottom: true
   zones:                                        # placement intent, checked at checkpoint 3
     heat_edge: {x: [0, 54], y: [70, 85], parts: "MPPT + LM5176 power stages, sense resistors"}
     pv_conn: {x: [0, 12], y: [70, 85]}
@@ -43,6 +49,7 @@ global_nets:
   LT_I2C_EN:   {owner: mcu,      desc: "MCU -> LT8491 I2C isolation buffer enable, active high (D17)"}
   MPPT_TRIM:   {owner: mcu,      desc: "MCU PWM -> IMON_OUT trim network, DNP by default (D14)"}
   MPPT_STATUS: {owner: mppt,     desc: "LT8491 STATUS output toward the MCU (level-safe for a 3.3 V input)"}
+  WPOUT_VOUT:  {owner: witty_out, desc: "Fused, switched Witty Pi supply; leaves the board on J401 pins 3 (+) / 6 (GND), shared plug with Starlink"}
   SL_PGOOD:    {owner: starlink, desc: "LM5176 PGOOD, open drain; pull-up on mcu sheet"}
 
 i2c:

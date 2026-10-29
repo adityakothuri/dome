@@ -30,14 +30,14 @@ def pin_items(p):
 def pin_map(data):
     j = next(p for _, p in parts(data) if p["ref"] == "J501")
     nets = dict(pin_items(j))
-    nc = {str(n) for n in j.get("nc", [])}
-    lines = [HEADER + "# Pi 40-pin ribbon pin map (J501)\n",
-             "Pin n of J501 = Pi header pin n (through the Witty Pi's stacking header).\n",
-             "| Pin | Net | Pin | Net |", "|---|---|---|---|"]
-    for odd in range(1, 41, 2):
-        a = nets.get(str(odd), "NC" if str(odd) in nc else "?")
-        b = nets.get(str(odd + 1), "NC" if str(odd + 1) in nc else "?")
-        lines.append(f"| {odd} | {a} | {odd + 1} | {b} |")
+    harness = {str(k): v for k, v in j.get("harness", {}).items()}
+    lines = [HEADER + "# Pi link pin map (J501)\n",
+             f"J501: {j.get('value', '')}, {j.get('mpn', '')}. Each J501 pin goes through the harness "
+             "to the Pi header pin listed (via the Witty Pi's stacking header). Pi pins not "
+             "listed are not wired; 2/4 (5 V) and 27/28 (ID EEPROM) must never be.\n",
+             "| J501 pin | Pi header pin | Net |", "|---|---|---|"]
+    for pin, net in sorted(nets.items(), key=lambda kv: int(kv[0])):
+        lines.append(f"| {pin} | {harness.get(pin, '?')} | {net} |")
     return "\n".join(lines) + "\n"
 
 

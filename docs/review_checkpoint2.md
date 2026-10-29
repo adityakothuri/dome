@@ -15,7 +15,7 @@ any IC. The findings are about behaviour in fault and transient cases, and about
 | # | Status |
 |---|---|
 | H1 | **Fixed.** C203 470 nF gate-source capacitor on Q201 (calcs/power_in.md §4.3a) |
-| H2 | **Open: owner decision.** Waive and rely on keyed Mini-Fit housings plus a harness polarity check, or redesign the input stage |
+| H2 | **Accepted (D26).** Keyed Mini-Fit housings plus a harness polarity check at assembly |
 | H3 | **Fixed.** Supervisor turn-on raised to 13.37 V typ (12.91–13.95 V worst case); R105 31.6 kΩ, R106/R107 1.5 MΩ (calcs §3.2a) |
 | M1 | Open, bench check. Turn-off is now slower before the Miller plateau; SOA check at checkpoint 3 |
 | M2, M3 | Open: fuse family to re-pick at checkpoint 3 from real datasheets (interrupting rating, 60 °C rerating). The replaceable inline fuses in the battery leads (D10) must carry the interrupting duty |

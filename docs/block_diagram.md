@@ -24,6 +24,7 @@ flowchart LR
   power_in -- SUP_OK --> starlink
   power_in -- SUP_OK --> witty_out
   mcu -- WP_OFF --> witty_out
+  witty_out -- WPOUT_VOUT --> starlink
   mppt -- PV_POS --> mcu
   mppt -- MPPT_STATUS --> mcu
   mcu -- LT_I2C_EN --> mppt
@@ -52,4 +53,5 @@ GND and +3V3 go to every sheet and are left out of the drawing.
 | LT_I2C_EN | mcu | mcu, mppt | MCU -> LT8491 I2C isolation buffer enable, active high (D17) |
 | MPPT_TRIM | mcu | mcu, mppt | MCU PWM -> IMON_OUT trim network, DNP by default (D14) |
 | MPPT_STATUS | mppt | mcu, mppt | LT8491 STATUS output toward the MCU (level-safe for a 3.3 V input) |
+| WPOUT_VOUT | witty_out | starlink, witty_out | Fused, switched Witty Pi supply; leaves the board on J401 pins 3 (+) / 6 (GND), shared plug with Starlink |
 | SL_PGOOD | starlink | mcu, starlink | LM5176 PGOOD, open drain; pull-up on mcu sheet |

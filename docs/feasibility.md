@@ -3,29 +3,27 @@
 # Placement feasibility estimate (checkpoint 2, step 2.8)
 
 - Board 54 × 85 mm with a 3 mm chamfer: 4586 mm²; minus 4 M3 keep-outs (7 × 7 mm): **4390 mm² usable**, top side only.
-- Sum of footprint courtyards (DNP parts included, since they keep their footprints): **5774 mm²**, which is **132% fill**.
+- Sum of footprint courtyards (DNP parts included, since they keep their footprints): **4562 mm²**, which is **104% fill** (test points excluded: bare pads on the bottom layer).
 - Rule of thumb: a hand-routed 4-layer power board places comfortably below about 60–70 % courtyard fill; above about 80 % it usually does not route without double-sided placement.
 
 | Sheet | Courtyard area (mm²) | Share of usable area |
 |---|---|---|
-| power_in | 872 | 20% |
-| witty_out | 320 | 7% |
-| mppt | 1671 | 38% |
-| starlink | 1470 | 33% |
-| mcu | 1442 | 33% |
+| power_in | 783 | 18% |
+| witty_out | 76 | 2% |
+| mppt | 1611 | 37% |
+| starlink | 1489 | 34% |
+| mcu | 602 | 14% |
 
 ## 20 largest footprints
 
 | Ref | Value | Footprint | W × H (mm) | Area (mm²) |
 |---|---|---|---|---|
-| J501 | Pi 40-pin ribbon | `Connector_IDC:IDC-Header_2x20_P2.54mm_Horizontal` | 15.1 × 59.5 | 900 |
+| J101 | Battery A + B-bus in | `Connector_Molex:Molex_Mini-Fit_Jr_5569-08A2_2x04_P4.20mm_Horizontal` | 19.0 × 22.2 | 423 |
+| J401 | Starlink + Witty Pi out | `Connector_Molex:Molex_Micro-Fit_3.0_43045-0610_2x03-1MP_P3.00mm_Horizontal` | 18.2 × 17.2 | 312 |
 | L301 | 15u 23A XAL1510 | `Inductor_SMD:L_Coilcraft_XAL1510-153` | 15.9 × 16.9 | 269 |
-| J401 | Starlink out | `Connector_Molex:Molex_Micro-Fit_3.0_43045-0410_2x02-1MP_P3.00mm_Horizontal` | 15.2 × 17.2 | 261 |
-| J102 | B-bus in | `Connector_Molex:Molex_Mini-Fit_Jr_5569-04A2_2x02_P4.20mm_Horizontal` | 10.6 × 22.2 | 236 |
-| J101 | Battery A in | `Connector_Molex:Molex_Mini-Fit_Jr_5569-04A2_2x02_P4.20mm_Horizontal` | 10.6 × 22.2 | 236 |
-| J201 | Witty Pi out | `Connector_Molex:Molex_Micro-Fit_3.0_43650-0312_1x03-1MP_P3.00mm_Horizontal` | 18.2 × 12.5 | 228 |
 | L401 | 6.8uH 18A | `Inductor_SMD:L_Bourns_SRP1245A` | 14.7 × 13.0 | 191 |
 | J301 | PV in | `Connector_JST:JST_VH_S2P-VH_1x02_P3.96mm_Horizontal` | 8.9 × 16.4 | 145 |
+| J501 | Pi link (GH 12) | `Connector_JST:JST_GH_SM12B-GHS-TB_1x12-1MP_P1.25mm_Horizontal` | 19.5 × 6.4 | 125 |
 | C428 | 100uF 25V polymer | `Capacitor_SMD:CP_Elec_8x6.9` | 11.6 × 8.8 | 102 |
 | C427 | 100uF 25V polymer | `Capacitor_SMD:CP_Elec_8x6.9` | 11.6 × 8.8 | 102 |
 | C418 | 82uF 35V polymer | `Capacitor_SMD:CP_Elec_8x11.9` | 11.6 × 8.8 | 102 |
@@ -38,3 +36,5 @@
 | F401 | 6.3A T | `Fuse:Fuse_Schurter_UMT250` | 11.4 × 4.3 | 49 |
 | J302 | Batt NTC | `Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal` | 7.0 × 6.4 | 45 |
 | Q404 | BSC059N04LS6 | `Package_TO_SOT_SMD:TDSON-8-1` | 7.2 × 5.7 | 41 |
+| Q403 | BSC059N04LS6 | `Package_TO_SOT_SMD:TDSON-8-1` | 7.2 × 5.7 | 41 |
+| Q402 | BSC059N04LS6 | `Package_TO_SOT_SMD:TDSON-8-1` | 7.2 × 5.7 | 41 |

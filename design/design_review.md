@@ -479,3 +479,6 @@ The MPPT can't carry a Starlink boot peak on its own.
 | D22 | Board outline | **3 mm 45° chamfer at (0,0)**; holes unchanged | The corner sits 0.15 mm inside the right wall in the v41 CAD |
 | D23 | B-port fuses (off-board 3-way block) | **10 A per port**; board B-bus input stays 15 A | Each magnetic port is rated 10 A |
 | D24 | B-port soft-start switches | **Not on rev 1** | Keeps B packs and the board simple; charge packs full before docking |
+| D25 | Board area (checkpoint 2 feasibility: 132 % fill) | **Approved 2026-10-29:** Pi link = 12-pin locking JST GH + harness (was 40-pin IDC); test points = bare pads on the bottom layer; battery + B-bus in one Mini-Fit Jr 2×4 (J101); Starlink + Witty Pi out in one Micro-Fit 2×3 (J401); **plus an L-shaped board extension into the enclosure's centre bay** (requested from the CAD side: `../dome_cad/requests/2026-10-29_pcb_area_and_interface.md`) | Without the extension the board is still at 104 % fill |
+| D26 | Review H2: reversed pack hot-plugged onto a live bus | **Accepted (waived), 2026-10-29:** keyed Mini-Fit housings plus a polarity check on every harness at assembly; the fuses are the backstop | The alternative input stage adds complexity for a case the connectors already prevent |
+
