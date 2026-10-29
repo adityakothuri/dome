@@ -12,9 +12,9 @@ to the repo except this report.
 | kipython + pcbnew | **Works.** Python 3.9.13, pcbnew 10.0.7 | Headless board build, zone fill, save, DSN export all ran. Harmless wxApp assert on stderr. |
 | .venv Python | **Works.** Python 3.15.0 | Packages: easyeda2kicad 1.0.1, kicad-skip 0.2.5, sexpdata 1.0.2 |
 | kicad-skip | **Imports.** 0.2.5 | Usable for reading and editing; see limits below |
-| easyeda2kicad | **Broken launcher; works as `python -m easyeda2kicad`** | See problem T1 |
-| PyYAML | **Missing** in both Pythons | See problem T2. Not installed (needs your OK). |
-| PDF tools (poppler, pypdf) | **Missing** | See problem T3. Worked around with macOS PDFKit. |
+| easyeda2kicad | **Works.** 1.0.1 | T1 fixed 2026-10-28 (venv recreated) |
+| PyYAML | **Installed** in .venv: 6.0.3 | T2 fixed. kipython reads a JSON export (see T2) |
+| PDF tools | **poppler 26.10.0** (Homebrew): pdftotext, pdftoppm | T3 fixed. Spec renamed to `design/prompt.pdf` |
 | Java | openjdk 17.0.8 | Enough to run Freerouting |
 | Freerouting | **Not installed** (not in /Applications, Homebrew or Spotlight). I'd pin a release jar under `tools/` with your OK. | Only needed if we autoroute low-speed signals (checkpoint 4) |
 
@@ -26,7 +26,9 @@ Paths:
 
 ## Problems found
 
-### T1. easyeda2kicad launcher has a stale path (works around easily)
+### T1. easyeda2kicad launcher had a stale path: FIXED
+
+**Fixed 2026-10-28:** recreated with `python3.15 -m venv --clear .venv`; the pinned packages plus PyYAML are listed in `requirements.txt`. Original finding:
 
 `.venv` was created at `/Users/sandhyakothuri/dome-a-board/.venv` and later moved.
 Every launcher script in `.venv/bin` (`easyeda2kicad`, `pip`) still has that old
@@ -39,7 +41,9 @@ path in its shebang, so `.venv/bin/easyeda2kicad` fails with "bad interpreter".
 - **Proper fix (needs your OK):** recreate the venv in place:
   `python3.15 -m venv --clear .venv` and reinstall the three pinned packages.
 
-### T2. No YAML parser in either Python
+### T2. No YAML parser in either Python: FIXED (option 1)
+
+**Fixed 2026-10-28:** PyYAML is in `.venv`. The build converts `board.yaml` into `build/board.json` for the kipython scripts, so the KiCad bundle stays untouched. Original finding:
 
 The spec wants `design/board.yaml` as the source of truth. Neither
 `.venv/bin/python` nor `kipython` has PyYAML, and the layout generator must run in
@@ -55,7 +59,9 @@ Options (your call):
 3. Use `design/board.json` as the source of truth (the spec allows "board.yaml or
    JSON"). No installs, but JSON is harder to hand-edit and can't hold comments.
 
-### T3. `design/prompt.md` is a PDF
+### T3. `design/prompt.md` was a PDF: FIXED
+
+**Fixed 2026-10-28:** renamed to `design/prompt.pdf` (CLAUDE.md and README updated); poppler installed, so `pdftotext -layout` gives clean text. Original finding:
 
 The file is a PDF printed from Chrome (`file` says "PDF document, version 1.4";
 PDFKit sees 10 pages) with a `.md` extension. I extracted its text with macOS

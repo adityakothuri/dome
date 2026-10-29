@@ -511,7 +511,25 @@ brown-out cycle.
 
 ---
 
-## Decisions needed before checkpoint 2
+## Decisions recorded (2026-10-28)
+
+- **Protection changes C1–C4: approved**, provided they don't make the engineering too
+  complex. Taken to mean the simplest proven form of each:
+  - C1: one LM74500-Q1 + N-FET per battery input (one IC + one FET each).
+  - C2: one voltage-detector/comparator IC with hysteresis, ANDed into the two enables.
+  - C3: a diode-OR of PV and the bus into one wide-input regulator, with LT8491 defaults
+    held in its EEPROM. A separate BMS-wake circuit only if bench tests show it's needed.
+  - C4: Voc limit 46 V, SMCJ48A, parts on the PV side rated ≥ 100 V, an external
+    arrester, and the low-side N-FET reverse stage (the simplest option).
+- **C6 connectors:** the panels' own PV adapters plug straight into the Dome. The PV
+  input uses that connector type at the enclosure wall, with a short pigtail to a
+  PV-only board connector. It is a different family from battery and Starlink, so no
+  cross-mating. **Open:** confirm the adapter type (MC4?). An MC4 can't sit on the board
+  within 14 mm.
+- **Toolchain:** standing OK to install and fix anything needed. venv rebuilt, PyYAML
+  and poppler installed, spec renamed to `prompt.pdf`.
+
+## Decisions still needed before checkpoint 2
 
 1. A-pack BMS charge-current limit, charge temperature window, and how its BMS wakes
    after a trip (H1, H2, C3).

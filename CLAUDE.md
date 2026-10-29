@@ -1,6 +1,6 @@
 # Dome A board
 
-Full spec: design/prompt.md. Read it fully before doing anything.
+Full spec: design/prompt.pdf. Read it fully before doing anything.
 
 ## Tools on this Mac
 - kicad-cli: checks and exports (ERC, DRC, Gerbers, BOM, STEP)
