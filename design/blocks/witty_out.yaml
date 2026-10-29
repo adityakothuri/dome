@@ -1,0 +1,112 @@
+sheet: witty_out
+title: "Block 3: Witty Pi 5 supply output"
+reference: "P-FET high-side switch + N-FET driver, Miller soft start (D4/D16/D18)"
+notes:
+  - "ON only when SUP_OK is high AND WP_OFF is low. WP_OFF has a 100k pull-down here: a dead MCU leaves the output ON (D4)."
+  - "Not behind the firmware LVD; only the hardware supervisor (SUP_OK, ~1 s turn-on delay) and the MCU last-resort cycle (WP_OFF) can cut it."
+  - "Soft start: C201 Miller cap -> ~3.8 V/ms output ramp (~3.4 ms to 12.8 V), ~0.8 A into 220 uF."
+  - "Witty Pi VIN is 6-30 V on a KF350-2P (manual rev 1.03); use >= 18 AWG with ferrules."
+
+parts:
+  - ref: Q201
+    sym: "Transistor_FET:SiS443DN"
+    value: "SiS443DN"
+    fp: "Package_SO:Vishay_PowerPAK_1212-8_Single"
+    mpn: "SIS443DN-T1-GE3"
+    lcsc: "C142539"
+    desc: "High-side P-FET, -40 V, 11.7 mOhm max @ -10 V, 16 mOhm @ -4.5 V"
+    pins: {S: VBUS, G: WPOUT_GATE, D: WPOUT_SW}
+  - ref: R201
+    sym: "Device:R"
+    value: "470k 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF4703TCE"
+    lcsc: "C25790"
+    desc: "P-FET gate-source pull-up (OFF default)"
+    pins: [VBUS, WPOUT_GATE]
+  - ref: R202
+    sym: "Device:R"
+    value: "220k 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2203TCE"
+    lcsc: "C25767"
+    desc: "Gate pull-down via Q202: VGS = -VBUS x 470/690 (-6.8 V @ 10 V, -17.7 V @ 26 V clamp)"
+    pins: [WPOUT_GATE, WPOUT_PD]
+  - ref: C201
+    sym: "Device:C"
+    value: "10n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB103"
+    lcsc: "C100042"
+    desc: "Gate-drain Miller cap: soft start dV/dt = I_gate / C"
+    pins: [WPOUT_GATE, WPOUT_SW]
+  - ref: Q202
+    sym: "Transistor_FET:BSS138"
+    value: "BSS138"
+    fp: "Package_TO_SOT_SMD:SOT-23"
+    mpn: "BSS138LT1G"
+    lcsc: "C82045"
+    desc: "Gate driver N-FET (50 V), ON when WPOUT_EN high"
+    pins: {G: WPOUT_EN, S: GND, D: WPOUT_PD}
+  - ref: R203
+    sym: "Device:R"
+    value: "100k 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1003TCE"
+    lcsc: "C25741"
+    desc: "SUP_OK -> enable node (lets Q203 override)"
+    pins: [SUP_OK, WPOUT_EN]
+  - ref: R204
+    sym: "Device:R"
+    value: "1M 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1004TCE"
+    lcsc: "C26083"
+    desc: "Enable node pull-down (Q202 off if SUP_OK floats)"
+    pins: [WPOUT_EN, GND]
+  - ref: Q203
+    sym: "Transistor_FET:BSS138"
+    value: "BSS138"
+    fp: "Package_TO_SOT_SMD:SOT-23"
+    mpn: "BSS138LT1G"
+    lcsc: "C82045"
+    desc: "MCU override: WP_OFF high pulls the enable node low -> output OFF"
+    pins: {G: WP_OFF, S: GND, D: WPOUT_EN}
+  - ref: R205
+    sym: "Device:R"
+    value: "100k 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1003TCE"
+    lcsc: "C25741"
+    desc: "WP_OFF pull-down (contract): MCU dead/unpowered = output ON"
+    pins: [WP_OFF, GND]
+  - ref: F201
+    sym: "Device:Fuse"
+    value: "5A slow 1206"
+    fp: "Fuse:Fuse_1206_3216Metric"
+    mpn: "SF-1206S500-2"
+    lcsc: "C913282"
+    desc: "Witty Pi output fuse, 5 A slow-blow (D16)"
+    pins: [WPOUT_SW, WPOUT_VOUT]
+  - ref: C202
+    sym: "Device:C"
+    value: "100n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB104"
+    lcsc: "C14663"
+    desc: "Output HF bypass / ESD at the connector"
+    pins: [WPOUT_VOUT, GND]
+  - ref: J201
+    sym: "Connector_Generic:Conn_01x03"
+    value: "Witty Pi out"
+    fp: "Connector_Molex:Molex_Micro-Fit_3.0_43650-0312_1x03-1MP_P3.00mm_Horizontal"
+    mpn: "43650-0312"
+    lcsc: "C114109"
+    desc: "To Witty Pi 5 VIN (KF350-2P). Micro-Fit 1x3 with the middle position empty, so the Starlink 2x2 plug cannot mate (D2). Pin 1 = +, 3 = -"
+    note: "Mate: 43645-0300 housing, 43030 terminals, 18 AWG"
+    pins: {"1": WPOUT_VOUT, "3": GND}
+    nc: ["2"]
+  - {ref: TP201, sym: "Connector:TestPoint", value: WP_VOUT, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (output after fuse)", pins: [WPOUT_VOUT]}
+  - {ref: TP202, sym: "Connector:TestPoint", value: WP_GATE, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (P-FET gate)", pins: [WPOUT_GATE]}
+  - {ref: TP203, sym: "Connector:TestPoint", value: WP_EN, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (enable = SUP_OK AND NOT WP_OFF)", pins: [WPOUT_EN]}
+  - {ref: TP204, sym: "Connector:TestPoint", value: WP_OFF, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [WP_OFF]}

@@ -1,0 +1,353 @@
+sheet: power_in
+title: "Block 2: bus inputs, polarity, INA226 #1, supervisor"
+reference: "LM74500 DS Fig 9-4; INA226 Fig 6-3; TPS3701 Fig 22"
+notes:
+  - "Each input: 15 A fuse -> LM74500-Q1 + 60 V N-FET (high side). Conducts both ways once polarity is right (C1); a reversed pack only reverse-biases the body diode."
+  - "Bus TVS D101 sits on VBUS, after both polarity FETs: a reversed pack can never forward-bias it (audit A7)."
+  - "INA226 #1 @0x40, 2 mOhm shunt VBAT->VBUS: +-40.96 A full scale; positive = discharge (battery -> bus). Route IN+/IN- as a Kelvin pair from the shunt pads."
+  - "Supervisor: TPS3701 comp. A on VBUS, OUTA pulled to a local 5 V rail (TPS70950), 4.4 MOhm positive feedback -> 11.50 V off / 12.79 V on (typ)."
+  - "SUP_OK = Schmitt buffer (5 V push-pull) after a ~1 s RC: turn-on delay for D18/A5 and a ~0.8 s deglitch on the way down. Independent of the MCU and of +3V3."
+
+parts:
+  # ---------------- A-pack input ----------------
+  - ref: J101
+    sym: "Connector_Generic:Conn_02x02_Odd_Even"
+    fp: "Connector_Molex:Molex_Mini-Fit_Jr_5569-04A2_2x02_P4.20mm_Horizontal"
+    mpn: "39-30-1042"
+    lcsc: "C587487"
+    note: "Mate: 39-01-2040 housing, 45750-3211 HCS terminals, 16 AWG (docs/connectors.md). THT tails trimmed flush (0.5 mm tray gap)"
+    value: "Battery A in"
+    desc: "A-pack battery input, 15 A, Mini-Fit Jr 2x2, two pins per pole (D2). Pins 2,4 = +, 1,3 = -"
+    pins: {"1": GND, "3": GND, "2": PWRIN_A_CONN, "4": PWRIN_A_CONN}
+  - ref: F101
+    sym: "Device:Fuse"
+    value: "15A fast 2410"
+    fp: "Fuse:Fuse_2512_6332Metric"
+    mpn: "0451015.MRL"
+    lcsc: "C44480"
+    desc: "A-pack on-board last-resort fuse, 15 A (D10). Replaceable inline fuse is in the lead, off board"
+    note: "2410 body on a 2512 land: replace with the Littelfuse 2410 land pattern before layout"
+    pins: [PWRIN_A_CONN, PWRIN_A_IN]
+  - ref: C102
+    sym: "Device:C"
+    value: "100n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB104"
+    lcsc: "C14663"
+    desc: "LM74500 CIN (DS 9.3.1.2.3: 0.1 uF typ); non-polar, survives a reversed pack"
+    pins: [PWRIN_A_IN, GND]
+  - ref: U101
+    sym: "dome:LM74500QDDFRQ1"
+    value: "LM74500-Q1"
+    fp: "dome:SOT-23-8_L3.0-W1.7-P0.65-LS2.8-BR"
+    mpn: "LM74500QDDFRQ1"
+    lcsc: "C5219210"
+    desc: "A-pack reverse-polarity controller, always enabled (EN tied to SOURCE, DS 8.3.4)"
+    note: "Stock 1 at LCSC: buy/consign (D15). Plan B: SLVA139 P-FET"
+    pins: {EN: PWRIN_A_IN, GND: GND, VCAP: PWRIN_A_VCAP, SOURCE: PWRIN_A_IN, GATE: PWRIN_A_GATE}
+    nc: [3, 7, 8]
+  - ref: C101
+    sym: "Device:C"
+    value: "220n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CL10B224KB8NNNC"
+    lcsc: "C64705"
+    desc: "LM74500 charge-pump cap VCAP-SOURCE; >= 10 x Ciss(max 8.1 nF) = 81 nF (DS 9.3.1.2.3)"
+    pins: [PWRIN_A_VCAP, PWRIN_A_IN]
+  - ref: Q101
+    sym: "Transistor_FET:BSC070N10NS5"
+    value: "BSC014N06NS"
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: "BSC014N06NS"
+    lcsc: "C113391"
+    desc: "A-pack polarity N-FET, 60 V, 1.45 mOhm max @10 V; S = input, D = VBAT"
+    note: "Symbol borrowed for its TDSON-8 S/S/S/G/D pinout (same as BSC014N06NS)"
+    pins: {S: PWRIN_A_IN, G: PWRIN_A_GATE, D: VBAT}
+
+  # ---------------- B-bus input ----------------
+  - ref: J102
+    sym: "Connector_Generic:Conn_02x02_Odd_Even"
+    fp: "Connector_Molex:Molex_Mini-Fit_Jr_5569-04A2_2x02_P4.20mm_Horizontal"
+    mpn: "39-30-1042"
+    lcsc: "C587487"
+    note: "Mate: 39-01-2040 housing, 45750-3211 HCS terminals, 16 AWG (docs/connectors.md). THT tails trimmed flush (0.5 mm tray gap)"
+    value: "B-bus in"
+    desc: "B-bus input from the off-board 3-way 10 A/port fuse block (D23), 15 A, Mini-Fit Jr 2x2 (D2). Pins 2,4 = +, 1,3 = -"
+    pins: {"1": GND, "3": GND, "2": PWRIN_B_CONN, "4": PWRIN_B_CONN}
+  - ref: F102
+    sym: "Device:Fuse"
+    value: "15A fast 2410"
+    fp: "Fuse:Fuse_2512_6332Metric"
+    mpn: "0451015.MRL"
+    lcsc: "C44480"
+    desc: "B-bus on-board fuse, 15 A (D10/D23)"
+    note: "2410 body on a 2512 land: replace with the Littelfuse 2410 land pattern before layout"
+    pins: [PWRIN_B_CONN, PWRIN_B_IN]
+  - ref: C104
+    sym: "Device:C"
+    value: "100n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB104"
+    lcsc: "C14663"
+    desc: "LM74500 CIN, B-bus"
+    pins: [PWRIN_B_IN, GND]
+  - ref: U102
+    sym: "dome:LM74500QDDFRQ1"
+    value: "LM74500-Q1"
+    fp: "dome:SOT-23-8_L3.0-W1.7-P0.65-LS2.8-BR"
+    mpn: "LM74500QDDFRQ1"
+    lcsc: "C5219210"
+    desc: "B-bus reverse-polarity controller, always enabled"
+    note: "Stock 1 at LCSC: buy/consign (D15)"
+    pins: {EN: PWRIN_B_IN, GND: GND, VCAP: PWRIN_B_VCAP, SOURCE: PWRIN_B_IN, GATE: PWRIN_B_GATE}
+    nc: [3, 7, 8]
+  - ref: C103
+    sym: "Device:C"
+    value: "220n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CL10B224KB8NNNC"
+    lcsc: "C64705"
+    desc: "LM74500 charge-pump cap, B-bus"
+    pins: [PWRIN_B_VCAP, PWRIN_B_IN]
+  - ref: Q102
+    sym: "Transistor_FET:BSC070N10NS5"
+    value: "BSC014N06NS"
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: "BSC014N06NS"
+    lcsc: "C113391"
+    desc: "B-bus polarity N-FET, 60 V, 1.45 mOhm max"
+    note: "Symbol borrowed for its TDSON-8 S/S/S/G/D pinout"
+    pins: {S: PWRIN_B_IN, G: PWRIN_B_GATE, D: VBAT}
+
+  # ---------------- VBAT node, shunt, INA226 #1 ----------------
+  - ref: C105
+    sym: "Device:C"
+    value: "10u 50V X7R"
+    fp: "Capacitor_SMD:C_1210_3225Metric"
+    mpn: "GRM32ER71H106KA12L"
+    lcsc: "C77102"
+    desc: "LM74500 COUT (local), VBAT"
+    pins: [VBAT, GND]
+  - ref: C106
+    sym: "Device:C"
+    value: "10u 50V X7R"
+    fp: "Capacitor_SMD:C_1210_3225Metric"
+    mpn: "GRM32ER71H106KA12L"
+    lcsc: "C77102"
+    desc: "LM74500 COUT (local), VBAT"
+    pins: [VBAT, GND]
+  - ref: R101
+    sym: "Device:R"
+    value: "2m 1% 2512"
+    fp: "Resistor_SMD:R_2512_6332Metric"
+    mpn: "LR2512-23R002F4"
+    lcsc: "C154685"
+    desc: "INA226 #1 battery shunt, VBAT -> VBUS. 11 A worst case = 0.24 W"
+    note: "Kelvin-route PWRIN_SH_P/N from the inner edges of the pads"
+    pins: [VBAT, VBUS]
+  - ref: R102
+    sym: "Device:R"
+    value: "10R 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF100KTCE"
+    lcsc: "C25086"
+    desc: "INA226 IN+ filter / dV/dt protection (SBOS547C 6.x, Fig. 6-3)"
+    pins: [VBAT, PWRIN_SH_P]
+  - ref: R103
+    sym: "Device:R"
+    value: "10R 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF100KTCE"
+    lcsc: "C25086"
+    desc: "INA226 IN- filter"
+    pins: [VBUS, PWRIN_SH_N]
+  - ref: C107
+    sym: "Device:C"
+    value: "100n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB104"
+    lcsc: "C14663"
+    desc: "INA226 differential input filter cap (0.1-1 uF, Fig. 6-3)"
+    pins: [PWRIN_SH_P, PWRIN_SH_N]
+  - ref: U103
+    sym: "Sensor_Energy:INA226"
+    value: "INA226"
+    fp: "Package_SO:MSOP-10_3x3mm_P0.5mm"
+    mpn: "INA226AIDGSR"
+    lcsc: "C49851"
+    desc: "INA226 #1, battery bus V/I/P, addr 0x40 (A0 = A1 = GND)"
+    pins: {A1: GND, A0: GND, "~{Alert}": INA1_ALERT, SDA: I2C_SDA, SCL: I2C_SCL, VS: "+3V3", GND: GND, Vbus: VBAT, "Vin-": PWRIN_SH_N, "Vin+": PWRIN_SH_P}
+  - ref: C108
+    sym: "Device:C"
+    value: "100n 16V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B104KO5NNNC"
+    lcsc: "C1525"
+    desc: "INA226 VS bypass"
+    pins: ["+3V3", GND]
+
+  # ---------------- bus TVS ----------------
+  - ref: D101
+    sym: "Device:D_Zener"
+    value: "SMBJ16A"
+    fp: "Diode_SMD:D_SMB"
+    mpn: "SMBJ16A"
+    lcsc: "C133672"
+    desc: "Bus TVS (D11): VBR 17.8 V min, VC 26.0 V @ 23.1 A. On VBUS, downstream of both polarity FETs (A7)"
+    note: "Unidirectional TVS drawn as a zener: pin 1 = K = VBUS, pin 2 = A = GND"
+    pins: [VBUS, GND]
+
+  # ---------------- supervisor: local 5 V rail ----------------
+  - ref: U104
+    sym: "Regulator_Linear:TPS76350"
+    value: "TPS70950"
+    fp: "Package_TO_SOT_SMD:SOT-23-5"
+    mpn: "TPS70950DBVR"
+    lcsc: "C96028"
+    desc: "Supervisor-only 5 V rail from VBUS (30 V in, 1.4 uA IGND). Pull-up for OUTA and supply of the SUP_OK buffer"
+    note: "Symbol borrowed (same IN/GND/EN/NC/OUT DBV pinout). EN left open = enabled (SBVS186H Table 5-1)"
+    pins: {VIN: VBUS, GND: GND, VOUT: PWRIN_V5}
+    nc: [3, 4]
+  - ref: C109
+    sym: "Device:C"
+    value: "100n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB104"
+    lcsc: "C14663"
+    desc: "TPS70950 input bypass"
+    pins: [VBUS, GND]
+  - ref: C110
+    sym: "Device:C"
+    value: "4.7u 25V X7R"
+    fp: "Capacitor_SMD:C_0805_2012Metric"
+    mpn: "CL21B475KAFNNNE"
+    lcsc: "C98195"
+    desc: "TPS70950 output cap: >= 2.0 uF effective required (SBVS186H 8.1.1); ~3.5 uF at 5 V bias"
+    pins: [PWRIN_V5, GND]
+
+  # ---------------- supervisor: TPS3701 + hysteresis ----------------
+  - ref: U105
+    sym: "dome:TPS3701DDCR"
+    value: "TPS3701"
+    fp: "dome:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL"
+    mpn: "TPS3701DDCR"
+    lcsc: "C132788"
+    desc: "Hardware critical-voltage supervisor (C2/D3/D16). Comparator A only; B unused (INB = GND, OUTB stays high-Z)"
+    pins: {OUTA: PWRIN_SUP_FB, GND: GND, INA: PWRIN_SENSE, INB: GND, VDD: VBUS}
+    nc: [6]
+  - ref: C111
+    sym: "Device:C"
+    value: "100n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB104"
+    lcsc: "C14663"
+    desc: "TPS3701 VDD bypass (DS pin table: 0.1 uF)"
+    pins: [VBUS, GND]
+  - ref: R104
+    sym: "Device:R"
+    value: "1M 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1004TCE"
+    lcsc: "C26083"
+    desc: "Supervisor divider top, VBUS -> INA"
+    pins: [VBUS, PWRIN_SENSE]
+  - ref: R105
+    sym: "Device:R"
+    value: "33k 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF3302TCE"
+    lcsc: "C25779"
+    desc: "Supervisor divider bottom"
+    pins: [PWRIN_SENSE, GND]
+  - ref: C112
+    sym: "Device:C"
+    value: "1n 50V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B102KB5NNNC"
+    lcsc: "C14442"
+    desc: "INA noise filter (DS 7.3.1: 1-10 nF), tau 32 us"
+    pins: [PWRIN_SENSE, GND]
+  - ref: R106
+    sym: "Device:R"
+    value: "2.2M 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2204TCE"
+    lcsc: "C11490"
+    desc: "Hysteresis feedback, half 1 of 4.4 MOhm (OUTA -> INA)"
+    pins: [PWRIN_SENSE, PWRIN_HYS]
+  - ref: R107
+    sym: "Device:R"
+    value: "2.2M 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2204TCE"
+    lcsc: "C11490"
+    desc: "Hysteresis feedback, half 2 of 4.4 MOhm"
+    pins: [PWRIN_HYS, PWRIN_SUP_FB]
+  - ref: R108
+    sym: "Device:R"
+    value: "100k 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1003TCE"
+    lcsc: "C25741"
+    desc: "OUTA pull-up to the regulated 5 V (sets the feedback level; 50 uA only while tripped)"
+    pins: [PWRIN_V5, PWRIN_SUP_FB]
+
+  # ---------------- supervisor: delay + buffer ----------------
+  - ref: R109
+    sym: "Device:R"
+    value: "220k 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2203TCE"
+    lcsc: "C25767"
+    desc: "Turn-on delay / deglitch R (D18)"
+    pins: [PWRIN_SUP_FB, PWRIN_SUP_DLY]
+  - ref: C113
+    sym: "Device:C"
+    value: "4.7u 25V X7R"
+    fp: "Capacitor_SMD:C_0805_2012Metric"
+    mpn: "CL21B475KAFNNNE"
+    lcsc: "C98195"
+    desc: "Turn-on delay C: ~0.9-1.2 s rising, ~0.7-0.9 s falling"
+    pins: [PWRIN_SUP_DLY, GND]
+  - ref: U106
+    sym: "74xGxx:74LVC1G17"
+    value: "SN74LVC1G17"
+    fp: "Package_TO_SOT_SMD:SOT-23-5"
+    mpn: "SN74LVC1G17DBVR"
+    lcsc: "C7836"
+    desc: "Schmitt buffer, 5 V push-pull SUP_OK driver; Ioff = high-Z when unpowered"
+    pins: {"2": PWRIN_SUP_DLY, GND: GND, "4": SUP_OK, VCC: PWRIN_V5}
+    nc: [1]
+  - ref: C114
+    sym: "Device:C"
+    value: "100n 16V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B104KO5NNNC"
+    lcsc: "C1525"
+    desc: "SN74LVC1G17 VCC bypass"
+    pins: [PWRIN_V5, GND]
+  - ref: R110
+    sym: "Device:R"
+    value: "1M 1%"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1004TCE"
+    lcsc: "C26083"
+    desc: "SUP_OK pull-down: defined LOW when the 5 V rail is absent"
+    pins: [SUP_OK, GND]
+
+  # ---------------- test points ----------------
+  - {ref: TP101, sym: "Connector:TestPoint", value: VBAT, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [VBAT]}
+  - {ref: TP102, sym: "Connector:TestPoint", value: VBUS, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [VBUS]}
+  - {ref: TP103, sym: "Connector:TestPoint", value: GND, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [GND]}
+  - {ref: TP104, sym: "Connector:TestPoint", value: SUP_OK, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [SUP_OK]}
+  - {ref: TP105, sym: "Connector:TestPoint", value: SUP_FB, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (TPS3701 OUTA, undelayed)", pins: [PWRIN_SUP_FB]}
+  - {ref: TP106, sym: "Connector:TestPoint", value: SENSE, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (TPS3701 INA)", pins: [PWRIN_SENSE]}
+  - {ref: TP107, sym: "Connector:TestPoint", value: V5SUP, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (supervisor 5 V)", pins: [PWRIN_V5]}
+  - {ref: TP108, sym: "Connector:TestPoint", value: INA1_ALERT, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [INA1_ALERT]}
+  - {ref: TP109, sym: "Connector:TestPoint", value: A_GATE, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (A-pack FET gate)", pins: [PWRIN_A_GATE]}
+  - {ref: TP110, sym: "Connector:TestPoint", value: B_GATE, fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (B-bus FET gate)", pins: [PWRIN_B_GATE]}
+
+  # ---------------- power flags (owned nets driven only by passive/power_in pins) ----------------
+  - {ref: "#FLG101", sym: "power:PWR_FLAG", value: PWR_FLAG, pins: [GND]}
+  - {ref: "#FLG102", sym: "power:PWR_FLAG", value: PWR_FLAG, pins: [VBAT]}
+  - {ref: "#FLG103", sym: "power:PWR_FLAG", value: PWR_FLAG, pins: [VBUS]}

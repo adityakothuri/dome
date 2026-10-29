@@ -1,0 +1,316 @@
+# Block 1: MPPT solar charger (LT8491): calculations
+
+Sheet `design/blocks/mppt.yaml` (refs 3xx). 2026-10-29.
+
+## Sources
+
+| Tag | Meaning |
+|---|---|
+| [checked] | Read in the primary document this session |
+| [calc] | My arithmetic (scripts in the session scratchpad `mppt_calc/`) |
+| [assumed] | Not read in a datasheet; needs checking |
+
+- **LT8491 DS Rev 0 (01/20).** Text in `refs/lt8491.txt`. The PDF came from the rlocman mirror (`https://www.rlocman.ru/i/File/2020/03/25/LT8491.pdf`, 82 pages). I viewed the p.82 typical application **TA03** ("14.2 V flooded lead-acid charger", 10 A, VOC < 53 V) and Fig. 28 as images [checked].
+- **DC2703A demo manual Rev 0**, schematic DC2703A rev 4 (pp. 9–10, viewed as images) [checked].
+- **TCA9803 SCPS267B** and **TCA9801 SCPS265B** (fetched from ti.com this session) [checked].
+- **BSC070N10NS5** Rev 2.3 [checked].
+- **XAL1510** Coilcraft datasheet, via the URL in the KiCad footprint [checked].
+- **SLVAE57B §4.4 / Fig. 4-8** and **SLVA139 Fig. 2** [checked].
+- **Not obtained: the LT8705 data sheet.** The LT8491 refers to it for the power-stage equations (inductor, RSENSE, compensation, gate drive), but analog.com times out and the LCSC copy is gated. The power stage therefore **copies TA03**: same output voltage class, the same 10 A, and a near-identical input (TA03 VOC < 53 V, ours ≤ 46 V). I did not recompute it from LT8705 equations. This is the main open item.
+
+**Reference followed:** TA03 for every value it defines. DC2703A for the parts TA03 lacks (Schottkys, snubber, CSP/CSN differential cap, EXTVCC and FB disconnect transistors).
+
+## 1. PV input and protection
+
+| Ref | Value | Basis |
+|---|---|---|
+| J301 | Conn 1×2, fp TBD | MC4 bulkhead + pigtail (spec; D2) |
+| F301 | 10 A Nano2 0451010.MRL | Spec fuse table. LCSC lists 125 V AC/DC [checked listing, not the Littelfuse DS]. PV is ≤ 46 V |
+| D301 | SMCJ48CA, **bidirectional** | A7: on a reversed panel a unidirectional TVS ahead of the low-side FET would conduct. VR 48 V > VOC 46 V; VC 77.4 V at 19.4 A [checked LCSC/Littelfuse]. **LT8491 VIN/SW abs max is 80/81 V** [checked p.4], so this leaves only 2.6 V of margin at full Ipp; the external arrester carries the real surge |
+| Q301 | BSC070N10NS5 | Low-side N-FET in the PV− return (SLVAE57B Fig. 4-8) [checked]. 100 V; 7.0 mΩ max at 10 V, 10.2 mΩ max at 6 V [checked]. Loss 3.3² × 8.4 mΩ ≈ 0.09 W |
+| R301 | 100 k, 0805 | Gate feed from PV_POS: (46 − 12)/100 k = 0.34 mA; 12 mW. 0805 for its 150 V working voltage |
+| D302 | BZT52C12 | VGS clamp 12 V (< 20 V max). On a reversed panel it forward-clamps VGS to −0.7 V, so the FET stays off |
+| R302 | 1 M | Defined gate-off with no panel. At VIN = 6 V, VGS = 5.45 V: the FET is on but resistive while the MPPT scans that low (low current there) |
+
+How reversal is handled: the panel return can only close through Q301 (body diode reverse-biased, channel off), so nothing on the board sees a negative voltage. **Install rule: PV− must never be bonded to ground, chassis or battery−** (A7).
+
+## 2. Input sense, VIN networks
+
+- **RSENSE1** = 0.0505/IIN(MAX) (DS p.65) [checked].
+  - Panel Isc is about 6 A [assumed; 2 × 100 W 12 V-class in series]. The DS asks for 20–30 % margin, so IIN(MAX) should be ≥ 7.8 A.
+  - **6 mΩ → 8.4 A** [calc]. It stays below 25 mΩ (DS limit).
+  - Loss at 3.3 A: 65 mW. Part: Yageo PA2512 6 mΩ 3 W.
+- **CSPIN/CSNIN filter** (DS Fig. 17): 10 Ω + 470 nF, plus CC1 = 10 nF 100 V [checked].
+- **VINR** = 196 k / 8.06 k (fixed by DS Fig. 12) [checked].
+- **SHDN** = 110 k / 35.7 k (DS Fig. 19).
+  - Starts at 1.234 × 145.7/35.7 = **5.04 V** [calc].
+  - PV dark gives SHDN low and VIN Iq = 0–1 µA [checked EC table].
+- **Input FB network** (DS p.61 eqs, Fig. 11). VMAX = 50 V (46 V VOC plus margin):
+  - RFBIN1 = 97.7 k, RDACI2 = 6.11 k, RFBIN2 = 3.60 k, RDACI1 = 1.22 k, CDACI = 819 nF [calc].
+  - Standard values chosen with the VX1/VX2 check equations: **95.3 k / 3.48 k / 5.90 k / 1.18 k / 1 µF**. Result: VX1 = 6.00 V, VX2 = 50.42 V [calc].
+  - 95.3 k, 196 k and 110 k are 0805 because they see PV_POS.
+- **Input capacitance:**
+  - Low-power mode (kept on: weak light under canopy) needs about **55 µF** at VBAT 14.4 V (DS Fig. 28, read from the plot) [checked].
+  - TA03 uses 33 µF × 3 electrolytic; spec says no electrolytics.
+  - Fitted: **7 × 10 µF 100 V X7S 1210** (GRM32EC72A106KE05L), 4 on the panel side and 3 at the M1 drain (hot loop), plus **2.2 µF** at the VIN pin.
+  - X7S at 10–14 V bias keeps about 75–80 % [assumed, typical Murata curve], about 55 µF effective. **Bench-check low-power-mode behaviour.**
+
+## 3. Power stage (TA03 copy, with deviations)
+
+| Item | TA03 | Ours | Why |
+|---|---|---|---|
+| M1, M2 | BSC028N06NS (60 V) | **BSC070N10NS5 (100 V)** | C4: PV side ≥ 100 V |
+| M3, M4 | BSC042N03LSG (30 V) | **BSC014N04LS (40 V, 1.4 mΩ)** | Bus clamps at 26 V (SMBJ16A); 30 V too tight. M4 conducts 100 % in buck |
+| L1 | 15 µH SER2915H (≈ 15 mm tall) | **15 µH XAL1510-153**: 15.4 × 16.4 × **10.0 mm**, DCR 9.17/12.4 mΩ, Isat 23 A, Irms 13 A (20 °C rise) / 18 A (40 °C) [checked] | ≤ 12 mm height rule |
+| f | 175 kHz (RT 249 k) | same | Keep TA03's validated L/RSENSE/compensation set. f ≈ 43.6e9/RT from DS EC table (365 k→120 k, 215 k→202 k, 124 k→350 k) [calc] |
+| RSENSE (inductor) | 5 mΩ | 5 mΩ 2 W (RLM25FEER005) | TA03 at 10 A, same L and f. LT8705 current-limit threshold **not read** [assumed OK by similarity] |
+| CSP/CSN | 10 Ω + 3.3 nF each | same, plus 1 nF differential (DC2703A C15) | |
+| VC | 8.45 k + 10 nF, 220 pF | same | Copied; **bench-verify the loop** (different output caps, below) |
+| Gate R | 2 Ω (two) | 1 Ω TG1/TG2, 0 Ω BG1/BG2 | DC2703A values; tuning positions |
+| DB1, DB2 | CMMR1U-02 | same | |
+| Schottkys | none | DFLS1100 across M2 and M3 (DC2703A D6/D7) | Dead-time conduction; avoids body-diode recovery |
+| Snubber SW1 | none | 1.2 Ω + 1 nF (DC2703A R4/C13) | R as **2512 1 W**: C·V²·f = 0.23 W at 36 V, 0.37 W at 46 V. SW2 snubber DNP (DC2703A OPT) |
+| MODE | to INTVCC (DCM) | same | Audit: DCM, positive current only |
+| COUT | 10 µF ×2 + 10 µF ×2 + 150 µF electrolytic | 10 µF 50 V ×3 before and ×2 after RSENSE2, **100 µF 25 V polymer** (30 mΩ, 105 °C/2000 h) | No electrolytics; the polymer gives ESR damping like TA03's bulk |
+
+**Ripple** [calc]: ΔIL = VOUT(1 − VOUT/VIN)/(L·f).
+
+| VIN | ΔIL | Peak at 8 A | Peak at 10 A |
+|---|---|---|---|
+| 36 V | 3.26 A | 9.6 A | |
+| 46 V | 3.77 A | | 11.9 A |
+
+All well below Isat 23 A.
+
+**Night backfeed:** with all switches off, M4's body diode points toward VOUT and M3's toward SW2. There is no DC path from the bus to VIN [checked against TA03 topology]. EXTVCC and the FB divider are switched off (below). **The CSPOUT/CSNOUT bias current in shutdown is not specified: measure it.**
+
+## 4. Output current limit (D14) and feedback
+
+- **RSENSE2** = 0.0497/IOUT(MAX) (DS p.66) [checked].
+  - 6.2 mΩ is not stocked at JLC, so I used **6 mΩ → IOUT(MAX) = 8.28 A**.
+  - It caps battery + load (A1).
+  - Loss 0.41 W. Part: Yageo PA2512 6 mΩ 3 W.
+  - Alternative: 7 mΩ → 7.1 A. **Contract note: D14 says "8 A"; this gives 8.3 A.**
+- **RIMON_OUT** = 1208/(IOUT(MAXS0) × RSENSE2): **97.6 k** → trickle IOUT(MAXS0) = 2.06 A. That is ≥ 20 % of IOUT(MAX), as the DS requires.
+  - **RIOW** = 24.3 k × 97.6 k/(97.6 k − 24.3 k) = 32.36 k → **32.4 k**.
+  - **RIOR** = 3.01 k; CIMON_OUT = 4.7 nF.
+  - These match TA03 exactly [checked].
+- **RIMON_IN** = 21 k (DS-required); CIMON_IN = 8.2 nF (TA03).
+- **CSPOUT/CSNOUT**: 10 Ω + 470 nF + CC2 10 nF.
+- **VS2 (Stage 2 / absorb) = 14.4 V.** DS p.64 eqs with RFBOUT2 = 22.1 k [calc]:
+  - Ideal values: RFBOUT1 263.3 k, RDACO2 119 k, RDACO1 23.8 k.
+  - E96 search with RFBOUT1 as two series resistors: **RFBOUT1 = 261 k + 2.43 k, RFBOUT2 = 22.1 k, RDACO2 = 121 k, RDACO1 = 22.6 k, all 0.1 %** (DS recommends 0.1 %). CDACO = 1/(500 × 22.6 k) = 88 nF → **82 nF** (TA03 rounding practice).
+  - Check: VX3 = **14.400 V**, N1 = 1.219 (target 1.22), N2 = 0.806 (target 0.806) [calc].
+  - **Tolerance:** FBOUT reference is 1.193–1.222 V over temperature [checked], so VS2 = 14.23–14.58 V before resistor tolerance. The upper end sits right at the 14.6 V maximum. Measure at bring-up. If it is high, lower VS2 by changing R333 (the 2.43 k trim).
+  - The divider draws 50 µA, only while charging.
+- **FB-divider disconnect** (A4; DS Fig. 30, DC2703A Q2/Q4):
+  - BSS84 (M5) is in series with the divider top. MMBT3904 is driven from SWENO, with RLIM3 = 26.1 k.
+  - VGS = 100 k × 2.6 V/26.1 k ≈ 10 V [calc, DS eq.].
+  - SWENO pull-down 200 k (required, DS pin 49). SWEN is tied to SWENO.
+
+## 5. EXTVCC and bias decision (A4, C3)
+
+**Decision: feed EXTVCC from the charger output (VOUT1), switched by ECON (DS Fig. 32).**
+
+- **Why feed it.** INTVCC (6.35 V) is otherwise regulated from VIN.
+  - Load is gate charge plus quiescent: (Qg M1 + M2 ≈ 2 × 26 nC at 6 V [BSC070N10NS5 Qg(sync) 26 nC at 10 V, checked]) × 175 kHz + 2.65 mA ≈ **12 mA** [calc].
+  - From VIN that costs (36 − 6.35) × 12 mA = **0.36 W** at 36 V and 0.48 W at 46 V. From EXTVCC at 14.4 V it is 0.10 W.
+  - The saving is 0.26–0.38 W inside the IC. At θJA 34 °C/W [checked p.4] the die runs about 9–13 °C cooler, which matters in a 60 °C box.
+- **Night drain (A4).**
+  - The DS warns of a 305 kΩ internal load on EXTVCC [checked], and with MODE high (DCM) the automatic EXTVCC disconnect is not active [checked p.68].
+  - So M6 (BSS84) is in series. It is driven by ECON through Q307 (VGS ≈ 10 V) and pulled down by 200 k.
+  - ECON goes high above about 195 mV on IMON_OUT (≈ 1.3 A output) and low below 122 mV, at shutdown and when CHRG_EN = 0 [checked].
+  - At night the LT8491 is in shutdown (SHDN low), ECON is low, and M6 is off. Night drain from EXTVCC is leakage only.
+- **Cold start from PV alone (C3).** With a dead bus, EXTVCC < 6.4 V, so INTVCC is taken from VIN automatically [checked pin 40]. EXTVCC is only an efficiency path and is never needed to start. The LT8491 therefore needs **no bias from the aux supply**: C3's "LT8491 bias" via the aux 3.3 V regulator is not used and is not possible (EXTVCC needs > 6.4 V).
+- **Other bias parts:**
+  - INTVCC = GATEVCC = MODE node, 2 × 4.7 µF 25 V.
+  - 3.9 Ω (TA03 4 Ω) to GATEVCC′, which feeds the bootstrap diodes.
+  - LDO33 = VDD = AVDD, with 4.7 µF + 1 µF.
+
+## 6. Battery NTC (mandatory)
+
+- **Circuit** (DS Fig. 18) [checked]: 18.2 k 1 % from AVDD to TEMPSENSE, NTC to GND, 100 nF. Plus an ESD9B3.3 clamp for the off-board lead. A 10 k DNP footprint allows bench operation without the NTC.
+- **The divider is fixed by the chip.** The LT8491 converts TEMPSENSE assuming 10 k / β 3380 and 18.2 k. The **window is set by registers, not by resistors.**
+  - A B3435 part reads within 0.4 °C [calc]. The spec's "B3435 class" is fine, but B3380 is the exact match.
+
+| T | NTC (B3380) | TEMPSENSE / AVDD | B3435 reads as |
+|---|---|---|---|
+| 0 °C | 28.2 k | 0.608 (2.01 V) | −0.37 °C |
+| 5 °C | 22.6 k | 0.554 | 4.70 °C |
+| 40 °C | 5.81 k | 0.242 | 40.26 °C |
+| 45 °C | 4.90 k | 0.212 (0.70 V) | 45.35 °C |
+
+- **TBAT registers:**
+  - **CFG_TBAT_MIN = 0x00 (0 °C):** fault at ≤ 0 °C, clears at about 5 °C.
+  - **CFG_TBAT_MAX = 0x2D (45 °C):** fault at ≥ 45 °C, clears at about 40 °C (5 °C hysteresis) [checked p.50].
+- **Fail-safe:**
+  - Open NTC: TEMPSENSE > 96 % AVDD, battery-disconnect fault, no charging.
+  - Shorted NTC: reads > 65 °C, over-temperature fault.
+  - Both stop charging.
+- **MCU reads it** through TELE_TBAT (0x00, °C × 10). A second ADC on the node is not used (K5).
+
+## 7. I2C isolation (D17, A3) and address
+
+- **Address 0x10 confirmed:** CA = 100 k pull-up to AVDD (DS Table 24) [checked]. No clash with INA226 0x40/0x41. board.yaml is correct.
+- **Buffer orientation.** The TCA980x A side goes high-Z when **either VCCA or VCCB** is below UVLO. The B side uses an internal current source and **must have no external pull-ups** [checked SCPS267B §9.3.5, pin table]. So:
+  - **A = MCU bus** (VCCA = +3V3, I2C_SDA/SCL, 4.7 k pull-ups on the mcu sheet).
+  - **B = LT8491** (VCCB = LT8491 LDO33, no pull-ups).
+  - At night LDO33 is off, VCCB is below UVLO (1.2–1.6 V), and the A side is high-Z: the MCU bus is unaffected by the unpowered LT8491. EN = LT_I2C_EN adds a firmware isolate.
+- **Part: TCA9801, not TCA9803.**
+  - LDO33 current limit is 12 mA min; VDD + AVDD draw up to 6.5 mA [checked].
+  - TCA9803 VCCB with both lines low draws up to 7.9 mA, total 14.4 mA > 12 mA. A held-low bus could collapse LDO33 and reset the LT8491.
+  - TCA9801 draws 2.9 mA max in the same case [checked SCPS265B], about 9.6 mA total.
+  - Same pinout and family. TCA9801DGKR has 112 in stock; TCA9803DGKR (5,986) is the drop-in alternate if the LDO33 budget is accepted.
+- **Levels** [checked]:
+  - LT8491 VIL 0.65 V vs. TCA B VOL 0.26 V.
+  - LT8491 VOL 0.4 V at 3 mA (133 Ω) vs. RILC 150 Ω.
+  - LT8491 VIH 2.25 V; B side pulls to VCCB = 3.3 V.
+  - 100 kHz maximum with clock stretching: the MCU I2C2 must allow stretching.
+- **STATUS → MPPT_STATUS:** push-pull at VDD level (VOH ≥ 2.7 V at 5 mA) [checked], so it is already 3.3 V-safe. Path is a 10 k series R into the MCU input, with a 1 M pull-down on the mcu sheet (2.97 V high).
+  - Pulse codes per DS Table 25: 1 pulse/2 s = Stage 0, 2 = Stage 2, 3 = Stage 3, steady = done.
+
+## 8. IMON_OUT trim (DNP, D14)
+
+- Network: MPPT_TRIM PWM → 10 k / 1 µF (fc 16 Hz) → 47 k → 1N4148WS → IMON_OUT.
+- **The diode means it can only inject.** A low or dead MCU pin cannot pull IMON_OUT down, which would otherwise *raise* the limit (24.3 k ∥ 57 k → 11 A).
+- At 100 % duty it injects (3.3 − 0.5 − 1.208)/57 k ≈ 28 µA of the 49.7 µA regulation current. The limit drops from 8.3 A to about 3.6 A [calc].
+- **Side effects:**
+  - TELE_IOUT reads high by the injected share.
+  - C/10, C/5 and ECON thresholds shift.
+  - The firmware must compensate.
+- Not a datasheet circuit: bench only.
+
+## 9. One-time EEPROM programming table (A2)
+
+Write with the LT8491 powered from PV or a bench supply on VIN (I2C needs VDD). Procedure [checked pp.17–26, 39–41]:
+
+1. Write CTRL_CHRG_EN (0x23) = 0x00. Poll STAT_CHARGER (0x12) until CHRG_LOGIC_ON = 0 and STAT_SYSTEM (0x13) SYSTEM_BUSY = 00b.
+2. Byte-write every register below (words little-endian: LSB at the even address).
+3. Read all of them back.
+4. CTRL_EE_WRT_EN (0x21) = 0xCC, then CTRL_WRT_TO_BOOT (0x20) = 0x30. Wait about 200 ms; poll 0x20 until BUSY_RDY = 0 and check WRITE_SUCCESS = 1. Then write 0x21 = 0x00.
+5. Verify the boot copy at address + 0x60 (0x88–0xBD).
+6. Restart: write CTRL_RESTART_CHIP (0x24) = 0x99 and confirm charging auto-starts.
+
+| Reg | Name | Value | Meaning |
+|---|---|---|---|
+| 0x28 | CFG_RSENSE1 | 0x0258 | 6.00 mΩ (mΩ × 100) |
+| 0x2A | CFG_RIMON_OUT | 0x2620 | 97.6 kΩ (kΩ × 100) |
+| 0x2C | CFG_RSENSE2 | 0x0258 | 6.00 mΩ |
+| 0x2E | CFG_RDACO | 0x3818 | 22.6 k + 121 k = 143.6 kΩ |
+| 0x30 | CFG_RFBOUT1 | 0x0A4A | 263.4 kΩ (kΩ × 10) |
+| 0x32 | CFG_RFBOUT2 | 0x08A2 | 22.1 kΩ |
+| 0x34 | CFG_RDACI | 0x02C4 | 1.18 k + 5.90 k = 7.08 kΩ |
+| 0x36 | CFG_RFBIN2 | 0x015C | 3.48 kΩ |
+| 0x38 | CFG_RFBIN1 | 0x03B9 | 95.3 kΩ (kΩ × 10) |
+| 0x3A | CFG_INIT_CHRG_EN | 0x01 | Auto-start charging at power-up (cold start, C3) |
+| 0x3B | CFG_VS3_25C | 0x58 | 93.8 % of VS2 = **13.51 V float** (1000 × 0.9375 − 850 = 87.5 → 88) |
+| 0x3C | CFG_UV_S0 | 0x00 | No minimum VBAT to start: charges into a BMS-opened pack (DS p.47/71) |
+| 0x3D | CFG_S0_UV | 0x00 | No low-VBAT fault |
+| 0x3E | CFG_S0_S1 | 0x8C | 70 % = 10.08 V: trickle (2.06 A) below 2.5 V/cell (default) |
+| 0x3F | CFG_S1_S0 | 0x84 | 66 % = 9.50 V (default; ≥ 4 % above UV_S0) |
+| 0x40 | CFG_TBAT_MIN | 0x00 | 0 °C |
+| 0x41 | CFG_TBAT_MAX | 0x2D | 45 °C |
+| 0x42–0x45 | CFG_TMR_S0..S3 | 0x00 | No timers (disabled when solar-powered anyway) |
+| 0x46 | CFG_RSTRT_IN_FLT | 0x20 | Default: all NO_RSTRT/NO_RESUME bits 0, so it resumes by itself after TBAT, disconnect and low-VBAT faults (unattended site) |
+| 0x47 | CFG_RSTRT_IN_DONEA | 0x00 | Done state is never reached (no termination) |
+| 0x48 | CFG_RSTRT_IN_DONEB | 0x04 | Default (unused) |
+| 0x49 | CFG_RSTRT_IN_S3 | 0x01 | Leave Stage 3 if IOUT > C/5 or VBAT < 96 % VS3 |
+| 0x4A | CFG_TERMINATE | 0x00 | No C/10 or timer termination: Stage 2 → Stage 3 at C/10 |
+| 0x4B | CFG_SCAN_RATE_LP | 0x1F | Default, 8.5 min |
+| 0x4C | CFG_SCAN_RATE | 0x0B | Default, 3 min (partial-shade canopy; raise to 0x24 = 10 min if scans cost too much) |
+| 0x4D | CFG_CHRG_MISC | 0x0E | USE_VS3_IN_STAGE2 = 0, LPMODE_EN = 1, PS_S3 = 1, SOLAR_S3 = 1, TC_ENABLE = 0 (no temperature compensation, lithium) |
+| 0x4E–0x59 | CFG_TC3/2/1 | defaults | Unused (TC off) |
+| 0x5A | CFG_USER_CODE | 0x0A01 | Board rev A, config v1 (any) |
+
+**Firmware note (in-situ charging).**
+
+- C/10 is measured on the charger output: 0.83 A, battery + loads.
+- With the Pi and Starlink on, output current never falls below C/10, so the charger can hold **14.4 V absorb all day.**
+- Suggested firmware rule: when INA226 #1 shows battery current < 0.4 A at ≥ 14.3 V for 10 min:
+  1. CTRL_CHRG_EN = 0;
+  2. set USE_VS3_IN_STAGE2 (0x4D = 0x1E, then 0x0E is restored at the next start of day);
+  3. CTRL_CHRG_EN = 1.
+- This is RAM only, not EEPROM, so a dead MCU falls back to the safe default above.
+
+## 10. Loss estimate: 8 A out, 14 V, 36 V in, 175 kHz [calc]
+
+POUT = 112 W, D = 0.39, ΔIL = 3.26 A, IL,rms² = 64.9 A².
+
+| Part | Basis | Loss (W) |
+|---|---|---|
+| M1 Q302 conduction | 0.39 × 64.9 × 11.4 mΩ (7.6 typ at 6 V × 1.5 hot) | 0.30 |
+| M1 switching | ½·36·6.4 A·25 ns + ½·36·9.6 A·7 ns at 175 kHz; Qsw 11 nC, gate current about 0.45 A on / 1.6 A off [assumed driver strength] | 0.71 |
+| M1 + M2 Coss | about 70 nC × 36 V × ½ × 175 kHz | 0.22 |
+| M2 Q303 conduction | 0.61 × 64.9 × 11.4 mΩ | 0.44 |
+| D305 dead time | 0.8 V × 8 A × 2 × 40 ns × 175 kHz [assumed dead time] | 0.09 |
+| M4 Q305 conduction | 64.9 × 2.2 mΩ (1.4 at 10 V, derated for 6.35 V gate + hot) | 0.14 |
+| L301 copper | 64.9 × 11 mΩ (9.17 typ × 1.2 hot) | 0.71 |
+| L301 core | [assumed] | 0.15 |
+| R313 RSENSE | 0.61 × 64.9 × 5 mΩ | 0.20 |
+| R322 RSENSE2 | 64 × 6 mΩ | 0.38 |
+| R303 RSENSE1 | 3.3² × 6 mΩ | 0.07 |
+| R318 snubber | 1 nF × 36² × 175 kHz | 0.23 |
+| Q301 PV FET | 3.3² × 8.4 mΩ | 0.09 |
+| F301 fuse | 3.3² × about 6 mΩ [assumed] | 0.07 |
+| U301 bias (via EXTVCC) | 12 mA × 14.4 V | 0.17 |
+| Caps, gate drive misc. | | 0.05 |
+| **Total** | | **≈ 4.0 W (η ≈ 96.6 %)** |
+
+- Sanity check: the DC2703A measured 96.1 % at 36 V in, 15 A out [checked p.2]. The design review's H3 figure was about 4.5 W at 10 A.
+- At 46 V in, switching and snubber add about 0.35 W.
+- Biggest single items: M1 switching and inductor copper.
+
+## 11. Hot parts (heat edge, y = 85)
+
+| Part | Loss at 8 A | Notes |
+|---|---|---|
+| L301 | 0.86 W | Tallest part, 10.0 mm |
+| Q302 (M1) | about 1.1 W | Plus Coss share |
+| Q303 (M2) | about 0.55 W | |
+| R322 | 0.38 W | |
+| R318 | 0.23–0.37 W | |
+| R313 | 0.20 W | |
+| U301 | 0.17 W | Keep close to FETs; thermal vias on its EP |
+| Q305 (M4) | 0.14 W | |
+| Q301 | 0.09 W | |
+| D305, D306 | | |
+| R303 | 0.07 W | |
+| Q304 (M3) | | About 0 in buck |
+
+Hot loops: input loop C305–C307 → Q302 → Q303 → R313; output loop Q305 → Q304 → C319–C321. Copy the DC2703A layout where the outline allows.
+
+## 12. Parts and stock (JLC API, 2026-10-29)
+
+| Ref | MPN | LCSC | Stock | Alternate |
+|---|---|---|---|---|
+| U301 | LT8491EUKJ#PBF | C3682882 | 4 (consign, D15) | LT8491IUKJ (same package) |
+| U302 | TCA9801DGKR | C2677616 | 112 | TCA9803DGKR C2687966 (5,986), pin-compatible; see §7 |
+| Q301, Q302, Q303 | BSC070N10NS5 | C534364 | 18,186 | BSC040N10NS5 C534334 (35,965), same TDSON-8 |
+| Q304, Q305 | BSC014N04LS | C2760081 | 6,017 | BSC026N04LS C3039672 (25,337) |
+| L301 | XAL1510-153MED | C3911455 | **137** | Würth/others ≤ 12 mm, 15 µH ≥ 15 A Isat to be found; MDA1870-150M (C2847589, 358), but height not checked |
+| R303, R322 | PA2512FKF7T0R006E | C728325 | 6,852 | MSH2512N2W0R006F C475780 (1,316) |
+| R313 | RLM25FEER005 | C185817 | 67,366 | LR2512-22R005F4 C108931 |
+| F301 | 0451010.MRL | C44479 | 26,108 | 2410FA-10A C2838934 |
+| D301 | SMCJ48CA (Littelfuse) | C151287 | 4,602 | C408370 (MDD) |
+| D303, D304 | CMMR1U-02 | C5354735 | 6,559 | |
+| D305, D306 | DFLS1100-7 | C107674 | 15,975 | |
+| D302 | BZT52C12 | C173429 | 297,916 | |
+| D307 | ESD9B3.3ST5G | C96512 | 79,554 | |
+| Q306, Q308 | BSS84LT1G | C82079 | 127,413 | |
+| Q307, Q309 | MMBT3904 | C20526 | 2.4 M | |
+| C301–C307 | GRM32EC72A106KE05L | C576517 | 76,100 | FS32X106K101EGG C5156756 |
+| C308 | GRM32ER72A225KA35L | C86054 | 25,729 | |
+| C319–C323 | GRM32ER71H106KA12L | C77102 | 152,361 | |
+| C324 | MA25V100M6x6 (polymer) | C46550465 | 71,223 | |
+| R332–R336 | 0.1 % FB set (RT0603BRD07261KL, PTFR0603B2K43P9, PTFR0603B22K1P9, RT0603BRD07121KL, PTFR0603B22K6N9) | see yaml | 2,020–5,719 | |
+| Others | UNI-ROYAL / Samsung / FH passives | see yaml | All > 100 except R308 35.7 k (193) | |
+
+## 13. Open items and assumptions
+
+1. **LT8705 DS not read.** RSENSE (5 mΩ), compensation and gate-drive strength are copied from TA03. Bench work is needed: loop step response, inductor current limit, SW ringing.
+2. **XAL1510-153 stock is 137.** Fine for 2 boards; buy with the LT8491.
+3. **VS2 worst case is 14.58 V** from the reference tolerance. Trim R333 at bring-up if needed.
+4. **The 8 A ceiling becomes 8.3 A** with the stocked 6 mΩ.
+5. **LP-mode input capacitance** (about 55 µF effective) and **night leakage** (CSPOUT/CSNOUT in shutdown, TCA9801 A-side leakage) must be measured.
+6. **Fuse DC rating** is from the LCSC listing only.
+7. **Absorb-hold with loads** (§9) needs firmware.

@@ -1,0 +1,78 @@
+# Dome A board: single source of truth.
+# Spec: design/prompt.md (Rev B.1). Decisions: design/design_review.md (D1-D24).
+# Every KiCad file under kicad/ is generated from this file and design/blocks/*.yaml.
+# Build: make (or .venv/bin/python scripts/build.py). Never edit generated files.
+
+project: dome_a
+
+board:
+  size_mm: [54, 85]
+  chamfer_mm: {corner: [0, 0], size: 3}        # D22: clears the v41 right wall
+  mounting_holes_mm: [[4, 4], [50, 4], [4, 81], [50, 81]]   # M3
+  max_height_mm: 14                             # above the top surface, incl. mated plugs
+  top_side_only: true
+  layers: 4                                     # D6
+  outer_copper_oz: 2
+  # Board frame (docs/plan.md Q1): KiCad x = 71 - dish x, KiCad y = -61 - dish y
+  dish_frame: {x0: 71, y0: -61, rot_deg: 180}
+  heat_edge: y85                                # bottom wall
+  zones:                                        # placement intent, checked at checkpoint 3
+    heat_edge: {x: [0, 54], y: [70, 85], parts: "MPPT + LM5176 power stages, sense resistors"}
+    pv_conn: {x: [0, 12], y: [70, 85]}
+    battery_conns: {edge: x54, y: [40, 65]}
+    pi_side: {edge: x54, y: [5, 40], parts: "40-pin IDC, Witty Pi output"}
+    harness: {edge: y0, parts: "Starlink out, Qwiic, NTC, switch LED"}
+    no_connectors: {edge: x0}
+
+# ---------------------------------------------------------------------------
+# Inter-sheet contract. These nets are global labels; any other net is local to
+# its sheet. A sheet may only drive the nets it owns.
+global_nets:
+  GND:         {owner: power_in, desc: "Board ground (battery negative after the polarity FETs' reference)"}
+  VBAT:        {owner: power_in, desc: "Battery side of the INA226 #1 shunt: A pack + B-bus after fuses and polarity FETs"}
+  VBUS:        {owner: power_in, desc: "System bus, 10-14.6 V: LT8491 output, Starlink converter input, Witty Pi switch input, aux supply input"}
+  PV_POS:      {owner: mppt,     desc: "PV+ after the PV connector, fuse and TVS (PV- is switched by the low-side reverse FET)"}
+  +3V3:        {owner: mcu,      desc: "Always-on 3.3 V from the cold-start aux supply (LM5169P), max 150 mA budget"}
+  SUP_OK:      {owner: power_in, desc: "Supervisor output, PUSH-PULL 0/5 V (SN74LVC1G17 on a 5 V LDO from VBUS), high = bus OK (off < 11.5 V, on > 12.8 V, ~1 s turn-on delay). Load >= 10 kOhm; MCU input via >= 10 kOhm series + clamp"}
+  SL_OFF:      {owner: mcu,      desc: "MCU -> Starlink converter, active high = Starlink OFF. 10k pull-down on the starlink sheet so an unpowered MCU leaves Starlink ON (fail-safe)"}
+  WP_OFF:      {owner: mcu,      desc: "MCU -> Witty Pi switch, active high = Witty Pi output OFF. Pull-down on witty_out (default ON when the MCU is dead)"}
+  I2C_SDA:     {owner: mcu,      desc: "Private MCU I2C bus, 3.3 V, 100 kHz. Pull-ups on the mcu sheet only"}
+  I2C_SCL:     {owner: mcu,      desc: "Private MCU I2C bus clock"}
+  INA1_ALERT:  {owner: power_in, desc: "INA226 #1 alert, open drain; pull-up on mcu sheet"}
+  INA2_ALERT:  {owner: starlink, desc: "INA226 #2 alert, open drain; pull-up on mcu sheet"}
+  LT_I2C_EN:   {owner: mcu,      desc: "MCU -> LT8491 I2C isolation buffer enable, active high (D17)"}
+  MPPT_TRIM:   {owner: mcu,      desc: "MCU PWM -> IMON_OUT trim network, DNP by default (D14)"}
+  MPPT_STATUS: {owner: mppt,     desc: "LT8491 STATUS output toward the MCU (level-safe for a 3.3 V input)"}
+  SL_PGOOD:    {owner: starlink, desc: "LM5176 PGOOD, open drain; pull-up on mcu sheet"}
+
+i2c:
+  private:    # MCU is the only master
+    - {dev: "INA226 #1 battery", addr: "0x40", sheet: power_in}
+    - {dev: "INA226 #2 Starlink", addr: "0x41", sheet: starlink}
+    - {dev: "LT8491", addr: "0x10 (set by its address pins; check)", sheet: mppt}
+  pi:         # Pi is master; MCU is a target behind the TCA9803
+    - {dev: "Witty Pi 5", addr: "0x51", where: "Witty Pi HAT"}
+    - {dev: "BME688", addr: "0x77", where: "sensor breakout"}
+    - {dev: "SHTC3", addr: "0x70", where: "sensor breakout"}
+    - {dev: "Board MCU", addr: "0x2A", sheet: mcu}
+
+# Parts not in the KiCad libraries, imported by scripts/import_lcsc.py (audit them
+# in docs/library_audit.md before use).
+lcsc_imports:
+  LT8491: C3682882
+  LM74500: C5219210
+  TPS3701: C132788
+  LM5169P: C5439798
+  SN74AXC4T774: C1849453
+  BME688: C3664478
+  JST_PA_S02B: C265094
+
+# ERC waivers: {type, match, reason}. Every waiver needs a reason.
+erc_waivers: []
+
+blocks:
+  - design/blocks/power_in.yaml
+  - design/blocks/witty_out.yaml
+  - design/blocks/mppt.yaml
+  - design/blocks/starlink.yaml
+  - design/blocks/mcu.yaml
