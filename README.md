@@ -1,6 +1,6 @@
 # Dome A board
 
-Custom power/RTC/MPPT board for the Dome wildlife station. Spec: `design/prompt.pdf`.
+Custom power/MPPT/Starlink board for the Dome wildlife station. Spec: `design/prompt.md` (Rev B; original Rev A in `design/prompt.pdf`).
 Current status and open questions: `design/design_review.md`.
 
 ## Pinned toolchain

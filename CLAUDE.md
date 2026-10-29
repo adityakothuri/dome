@@ -1,6 +1,7 @@
 # Dome A board
 
-Full spec: design/prompt.pdf. Read it fully before doing anything.
+Full spec: design/prompt.md (Rev B, current). Read it fully before doing anything.
+Original Rev A is design/prompt.pdf (history only; Rev B supersedes it).
 
 ## Tools on this Mac
 - kicad-cli: checks and exports (ERC, DRC, Gerbers, BOM, STEP)

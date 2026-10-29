@@ -20,6 +20,19 @@ Source labels:
 Littelfuse datasheet site and lcsc.com stock data all timed out or returned 403. No
 LCSC stock level could be confirmed for any part. Every ADI-part audit needs a retry.
 
+## Rev B update (2026-10-28)
+
+The Witty Pi 5 HAT+ now stays on the Pi (spec Rev B). These rows below are
+**no longer used on this board**. They are kept for history; do not build on them:
+
+- Pi 5.1 V / 5 A buck (LM61460, LM61495, LMR51450)
+- Pi USB-C power / PD
+- RTC (DS3231M) and its Adafruit layout reference
+- Coin cell + holder
+
+The Witty Pi 5 row changes from "logic reference" to "**bought module**". We use its
+documented behaviour and register map, and copy no code.
+
 ## Main table
 
 | Block | Source + URL | Revision/commit | License | What was reused | Changes made | Audit verdict | Notes |
@@ -52,7 +65,8 @@ LCSC stock level could be confirmed for any part. Every ADI-part audit needs a r
 | Env 3 Click (replaced) | MikroE Environment 3 Click schematic v101 (SparkFun-hosted copy): https://cdn.sparkfun.com/assets/5/f/c/9/4/Schematic-19113-Environment_3_Click.PDF | v101 [checked] | No license stated; reference only | — | — | Reference only | mikroe.com 403 |
 | Relay 3 Click (replaced) | MikroE Relay 3 Click doc (third-party copy https://static.chipdip.ru/lib/992/DOC011992482.pdf) | — | — | — | — | **NOT ASSESSED** | Schematic not found. Two SRD-05VDC relays; NC is the coil-off default. Reference only; we're replacing it |
 | Coin cell + holder | Panasonic CR2032/BR2032 datasheets (encrypted, **could not read**); Keystone 3034 **[could not open]** | — | — | — | — | **NOT ASSESSED** | BR2032 −30/+80–85 °C, CR2032 +60 °C [snippet]. Keystone 3034 ~4.06 mm tall [snippet] |
-| Witty Pi 5 logic | UUGear Witty-Pi-5-Firmware: https://github.com/uugear/Witty-Pi-5-Firmware; Witty-Pi-5-Software: https://github.com/uugear/Witty-Pi-5-Software | ea7645a1 (2026-10-19, fw v1.7); a2ffccb9 (2026-10-19, v5.3.1) [checked] | **BSD-3-Clause**, © 2025 UUGear | — | — | **PASS WITH CHANGES** (logic reference) | RP2350, pico-sdk 2.2.0. Register map in `src/i2c.h` (0x51; reg 0x11 DEFAULT_ON_DELAY). Keep the copyright and disclaimer; no endorsement use. Open issue #4 (hot-standby status) not relevant. Reuse is logic only |
+| Witty Pi 5 HAT+ (bought module; logic reference) | UUGear Witty-Pi-5-Firmware: https://github.com/uugear/Witty-Pi-5-Firmware; Witty-Pi-5-Software: https://github.com/uugear/Witty-Pi-5-Software | ea7645a1 (2026-10-19, fw v1.7); a2ffccb9 (2026-10-19, v5.3.1) [checked] | **BSD-3-Clause**, © 2025 UUGear | — | — | **PASS WITH CHANGES** (logic reference) | RP2350, pico-sdk 2.2.0. Register map in `src/i2c.h` (0x51; reg 0x11 DEFAULT_ON_DELAY). Keep the copyright and disclaimer; no endorsement use. Open issue #4 (hot-standby status) not relevant. Reuse is logic only |
+| Witty Pi 5 HAT+ user manual | UUGear: https://www.uugear.com/doc/WittyPi5_UserManual.pdf | Rev 1.03, PDF dated 2026-06-17 [checked] | © 2026 Dun Cat B.V. (UUGear); documentation, no reuse of content | Interface facts only | — | **PASS** (as integration reference) | VIN 6–30 V on a KF350-2P terminal; I2C only (plus ID_SD/ID_SC for its HAT+ EEPROM); 0.7 mA hibernation, 2.5–3 mA with the Pi attached; −30–80 °C, 0–80 % RH non-condensing (design_review W4a) |
 | SPARROW (software changes) | microsoft/SPARROW: https://github.com/microsoft/SPARROW | f790f3dc626a (2026-10-16) [checked] | **MIT** © Microsoft | — | — | n/a (change list) | Line refs in design_review H4, H5, M4, M5. Found two bugs or hazards: H20/H22 ×100, and HEX writes of 24 V settings |
 | VE.Direct protocol | Victron "VE.Direct Protocol": https://www.victronenergy.com/upload/documents/VE.Direct-Protocol-3.32.pdf | History to 3.34 (2025-04-14) [checked] | Victron public document | — | — | **PASS** (reference) | 19200 8N1, 1 s blocks, checksum = mod-256 sum of the block equals 0, ≤ 22 fields. IL/LOAD only on load-output models |
 | Pi 5 config facts | raspberrypi/documentation @7376533; raspberrypi/firmware overlays README @f2491b7 | [checked] | CC BY-SA 4.0 (docs) [not checked] | — | — | n/a | gpio-shutdown default GPIO3; gpio-poweroff default GPIO26; `uart0-pi5` for GPIO14/15; POWER_OFF_ON_HALT behaviour |
