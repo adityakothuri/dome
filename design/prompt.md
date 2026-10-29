@@ -266,7 +266,7 @@ Ethernet to the Starlink Mini, WiFi hotspot to the cameras, XBee radio (USB).
   14.4 V (max 14.6 V), float 13.5 to 13.6 V, no temperature compensation (lithium).
 - **Charge current [decided D14]:** the LT8491 has no firmware current limit, and its
   limit covers battery + load together (audit A1).
-  - **8 A total-output ceiling set by RSENSE2** (about 1 C into a lone A pack). It
+  - **8 A total-output ceiling set by RSENSE2** (6 mΩ stocked value gives 8.3 A; about 1 C into a lone A pack). It
     changes by swapping one resistor, with no respin.
   - Power stage (inductor, FETs) sized for 10 A.
   - Firmware-changeable: charge voltages, temperature window, charge enable.

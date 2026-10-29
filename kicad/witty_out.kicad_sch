@@ -2161,16 +2161,16 @@
 		(uuid "3ab76b96-6cbd-528f-bc39-7dc508526651")
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSS138")
-		(at 143.51 48.26 0)
+		(lib_id "Device:C")
+		(at 127 43.18 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ca498ccd-2abd-576a-b1d6-35a1451d7adc")
-		(property "Reference" "Q202"
-			(at 148.59 46.99 0)
+		(uuid "1fb4eac9-70b9-5ac6-b685-e97b95efd6ec")
+		(property "Reference" "C203"
+			(at 130.81 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2178,8 +2178,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BSS138"
-			(at 148.59 49.53 0)
+		(property "Value" "470n 50V X7R"
+			(at 130.81 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2187,8 +2187,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 143.51 48.26 0)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 127 43.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2197,7 +2197,148 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 143.51 48.26 0)
+			(at 127 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Gate-source cap (review H1): 47x C201, so a 26 V bus step moves VGS only ~0.55 V (< 1 V VGS(th) min) and Q201 stays off. Adds ~70 ms turn-on delay; Miller slew unchanged"
+			(at 127 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CL21B474KBFNNNE"
+			(at 127 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C13967"
+			(at 127 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "7c5f1d4e-280b-5092-aa6b-e1b57b1f5bab")
+		)
+		(pin "2"
+			(uuid "6a080ce9-4a2f-574d-8753-b871fc9fff1a")
+		)
+		(instances
+			(project "dome_a"
+				(path "/cf35a4fd-6fe4-5308-924a-e7d904976df1/4b59e6c2-dc50-5b81-a2f2-b0e159bd7d43"
+					(reference "C203")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 127 39.37)
+			(xy 127 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "af245881-1912-590f-ab37-e1af8260b8ab")
+	)
+	(global_label "VBUS"
+		(shape bidirectional)
+		(at 127 36.83 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9c526dff-0899-56a0-8a57-24f944c11e4d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 127 36.83 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 127 46.99)
+			(xy 127 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d9f9585c-3589-5e16-b12c-ea70843e2216")
+	)
+	(label "WPOUT_GATE"
+		(at 127 49.53 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5abc6be0-ea6e-5655-a302-156a24a8281a")
+	)
+	(symbol
+		(lib_id "Transistor_FET:BSS138")
+		(at 168.91 48.26 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ca498ccd-2abd-576a-b1d6-35a1451d7adc")
+		(property "Reference" "Q202"
+			(at 173.99 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "BSS138"
+			(at 173.99 49.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 168.91 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 168.91 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2206,7 +2347,7 @@
 			)
 		)
 		(property "Description" "Gate driver N-FET (50 V), ON when WPOUT_EN high"
-			(at 143.51 48.26 0)
+			(at 168.91 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2215,7 +2356,7 @@
 			)
 		)
 		(property "MPN" "BSS138LT1G"
-			(at 143.51 48.26 0)
+			(at 168.91 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2224,7 +2365,7 @@
 			)
 		)
 		(property "LCSC" "C82045"
-			(at 143.51 48.26 0)
+			(at 168.91 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2252,8 +2393,8 @@
 	)
 	(wire
 		(pts
-			(xy 138.43 48.26)
-			(xy 135.89 48.26)
+			(xy 163.83 48.26)
+			(xy 161.29 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2262,7 +2403,7 @@
 		(uuid "fe6782b1-384e-5ffd-9e91-d29e124c502e")
 	)
 	(label "WPOUT_EN"
-		(at 135.89 48.26 180)
+		(at 161.29 48.26 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2274,8 +2415,8 @@
 	)
 	(wire
 		(pts
-			(xy 146.05 53.34)
-			(xy 146.05 55.88)
+			(xy 171.45 53.34)
+			(xy 171.45 55.88)
 		)
 		(stroke
 			(width 0)
@@ -2285,7 +2426,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 146.05 55.88 270)
+		(at 171.45 55.88 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2295,7 +2436,7 @@
 		)
 		(uuid "ff667360-cd73-581c-a210-9115ad4d571e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 146.05 55.88 270)
+			(at 171.45 55.88 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2306,8 +2447,8 @@
 	)
 	(wire
 		(pts
-			(xy 146.05 43.18)
-			(xy 146.05 40.64)
+			(xy 171.45 43.18)
+			(xy 171.45 40.64)
 		)
 		(stroke
 			(width 0)
@@ -2316,7 +2457,7 @@
 		(uuid "ad4d32e9-294b-5761-a8f8-12a114a4bfe6")
 	)
 	(label "WPOUT_PD"
-		(at 146.05 40.64 90)
+		(at 171.45 40.64 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2328,7 +2469,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 163.83 44.45 0)
+		(at 189.23 44.45 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2336,7 +2477,7 @@
 		(dnp no)
 		(uuid "70f59c50-76c7-5829-be3e-4e014a0adb1c")
 		(property "Reference" "R203"
-			(at 166.37 43.18 0)
+			(at 191.77 43.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2345,7 +2486,7 @@
 			)
 		)
 		(property "Value" "100k 1%"
-			(at 166.37 45.72 0)
+			(at 191.77 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2354,7 +2495,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 163.83 44.45 0)
+			(at 189.23 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2363,7 +2504,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 163.83 44.45 0)
+			(at 189.23 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2372,7 +2513,7 @@
 			)
 		)
 		(property "Description" "SUP_OK -> enable node (lets Q203 override)"
-			(at 163.83 44.45 0)
+			(at 189.23 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2381,7 +2522,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1003TCE"
-			(at 163.83 44.45 0)
+			(at 189.23 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2390,7 +2531,7 @@
 			)
 		)
 		(property "LCSC" "C25741"
-			(at 163.83 44.45 0)
+			(at 189.23 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2415,8 +2556,8 @@
 	)
 	(wire
 		(pts
-			(xy 163.83 40.64)
-			(xy 163.83 38.1)
+			(xy 189.23 40.64)
+			(xy 189.23 38.1)
 		)
 		(stroke
 			(width 0)
@@ -2426,7 +2567,7 @@
 	)
 	(global_label "SUP_OK"
 		(shape bidirectional)
-		(at 163.83 38.1 90)
+		(at 189.23 38.1 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2436,7 +2577,7 @@
 		)
 		(uuid "195abbb9-06f2-5209-921e-c5bd97cc8460")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 163.83 38.1 90)
+			(at 189.23 38.1 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2447,8 +2588,8 @@
 	)
 	(wire
 		(pts
-			(xy 163.83 48.26)
-			(xy 163.83 50.8)
+			(xy 189.23 48.26)
+			(xy 189.23 50.8)
 		)
 		(stroke
 			(width 0)
@@ -2457,7 +2598,7 @@
 		(uuid "d21bb20b-c1f8-5b12-b601-ba0cc8c88a2b")
 	)
 	(label "WPOUT_EN"
-		(at 163.83 50.8 270)
+		(at 189.23 50.8 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2469,7 +2610,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 182.88 46.99 0)
+		(at 208.28 46.99 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2477,7 +2618,7 @@
 		(dnp no)
 		(uuid "299a13f1-1a2d-52df-82a9-5ba522ab31b3")
 		(property "Reference" "R204"
-			(at 185.42 45.72 0)
+			(at 210.82 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2486,7 +2627,7 @@
 			)
 		)
 		(property "Value" "1M 1%"
-			(at 185.42 48.26 0)
+			(at 210.82 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2495,7 +2636,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 182.88 46.99 0)
+			(at 208.28 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2504,7 +2645,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 182.88 46.99 0)
+			(at 208.28 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2513,7 +2654,7 @@
 			)
 		)
 		(property "Description" "Enable node pull-down (Q202 off if SUP_OK floats)"
-			(at 182.88 46.99 0)
+			(at 208.28 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2522,7 +2663,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1004TCE"
-			(at 182.88 46.99 0)
+			(at 208.28 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2531,7 +2672,7 @@
 			)
 		)
 		(property "LCSC" "C26083"
-			(at 182.88 46.99 0)
+			(at 208.28 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2556,8 +2697,8 @@
 	)
 	(wire
 		(pts
-			(xy 182.88 43.18)
-			(xy 182.88 40.64)
+			(xy 208.28 43.18)
+			(xy 208.28 40.64)
 		)
 		(stroke
 			(width 0)
@@ -2566,7 +2707,7 @@
 		(uuid "219cc97b-fbdf-5e28-b667-5d5cfe3c87b1")
 	)
 	(label "WPOUT_EN"
-		(at 182.88 40.64 90)
+		(at 208.28 40.64 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2578,8 +2719,8 @@
 	)
 	(wire
 		(pts
-			(xy 182.88 50.8)
-			(xy 182.88 53.34)
+			(xy 208.28 50.8)
+			(xy 208.28 53.34)
 		)
 		(stroke
 			(width 0)
@@ -2589,7 +2730,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 182.88 53.34 270)
+		(at 208.28 53.34 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2599,7 +2740,7 @@
 		)
 		(uuid "1a4fe00e-31e8-5244-82e8-e9026a0adc67")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 182.88 53.34 270)
+			(at 208.28 53.34 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2610,7 +2751,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:BSS138")
-		(at 214.63 48.26 0)
+		(at 241.3 48.26 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2618,7 +2759,7 @@
 		(dnp no)
 		(uuid "4c5825d3-fb1f-584c-83e8-bdc714c4883b")
 		(property "Reference" "Q203"
-			(at 219.71 46.99 0)
+			(at 246.38 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2627,7 +2768,7 @@
 			)
 		)
 		(property "Value" "BSS138"
-			(at 219.71 49.53 0)
+			(at 246.38 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2636,7 +2777,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 214.63 48.26 0)
+			(at 241.3 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2645,7 +2786,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 214.63 48.26 0)
+			(at 241.3 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2654,7 +2795,7 @@
 			)
 		)
 		(property "Description" "MCU override: WP_OFF high pulls the enable node low -> output OFF"
-			(at 214.63 48.26 0)
+			(at 241.3 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2663,7 +2804,7 @@
 			)
 		)
 		(property "MPN" "BSS138LT1G"
-			(at 214.63 48.26 0)
+			(at 241.3 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2672,7 +2813,7 @@
 			)
 		)
 		(property "LCSC" "C82045"
-			(at 214.63 48.26 0)
+			(at 241.3 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2700,8 +2841,8 @@
 	)
 	(wire
 		(pts
-			(xy 209.55 48.26)
-			(xy 207.01 48.26)
+			(xy 236.22 48.26)
+			(xy 233.68 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2711,7 +2852,7 @@
 	)
 	(global_label "WP_OFF"
 		(shape bidirectional)
-		(at 207.01 48.26 180)
+		(at 233.68 48.26 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2721,7 +2862,7 @@
 		)
 		(uuid "e368e1ae-c75b-56de-a385-bb465a0aadf8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 207.01 48.26 180)
+			(at 233.68 48.26 180)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2732,8 +2873,8 @@
 	)
 	(wire
 		(pts
-			(xy 217.17 53.34)
-			(xy 217.17 55.88)
+			(xy 243.84 53.34)
+			(xy 243.84 55.88)
 		)
 		(stroke
 			(width 0)
@@ -2743,7 +2884,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 217.17 55.88 270)
+		(at 243.84 55.88 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2753,7 +2894,7 @@
 		)
 		(uuid "1d5d9aeb-883a-5be0-a73e-788331ddd7cd")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 217.17 55.88 270)
+			(at 243.84 55.88 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2764,8 +2905,8 @@
 	)
 	(wire
 		(pts
-			(xy 217.17 43.18)
-			(xy 217.17 40.64)
+			(xy 243.84 43.18)
+			(xy 243.84 40.64)
 		)
 		(stroke
 			(width 0)
@@ -2774,7 +2915,7 @@
 		(uuid "e0c79323-5971-5c3b-8f39-4c3d2dfa5c88")
 	)
 	(label "WPOUT_EN"
-		(at 217.17 40.64 90)
+		(at 243.84 40.64 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2786,7 +2927,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 236.22 44.45 0)
+		(at 261.62 44.45 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2794,7 +2935,7 @@
 		(dnp no)
 		(uuid "eedf9ad6-9422-547b-91f9-616c913becfa")
 		(property "Reference" "R205"
-			(at 238.76 43.18 0)
+			(at 264.16 43.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2803,7 +2944,7 @@
 			)
 		)
 		(property "Value" "100k 1%"
-			(at 238.76 45.72 0)
+			(at 264.16 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2812,7 +2953,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 236.22 44.45 0)
+			(at 261.62 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2821,7 +2962,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 236.22 44.45 0)
+			(at 261.62 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2830,7 +2971,7 @@
 			)
 		)
 		(property "Description" "WP_OFF pull-down (contract): MCU dead/unpowered = output ON"
-			(at 236.22 44.45 0)
+			(at 261.62 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2839,7 +2980,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1003TCE"
-			(at 236.22 44.45 0)
+			(at 261.62 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2848,7 +2989,7 @@
 			)
 		)
 		(property "LCSC" "C25741"
-			(at 236.22 44.45 0)
+			(at 261.62 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2873,8 +3014,8 @@
 	)
 	(wire
 		(pts
-			(xy 236.22 40.64)
-			(xy 236.22 38.1)
+			(xy 261.62 40.64)
+			(xy 261.62 38.1)
 		)
 		(stroke
 			(width 0)
@@ -2884,7 +3025,7 @@
 	)
 	(global_label "WP_OFF"
 		(shape bidirectional)
-		(at 236.22 38.1 90)
+		(at 261.62 38.1 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2894,7 +3035,7 @@
 		)
 		(uuid "923a1cc5-8be5-52aa-a15e-49c7ddf99c20")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 38.1 90)
+			(at 261.62 38.1 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2905,8 +3046,8 @@
 	)
 	(wire
 		(pts
-			(xy 236.22 48.26)
-			(xy 236.22 50.8)
+			(xy 261.62 48.26)
+			(xy 261.62 50.8)
 		)
 		(stroke
 			(width 0)
@@ -2916,7 +3057,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 236.22 50.8 270)
+		(at 261.62 50.8 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2926,7 +3067,7 @@
 		)
 		(uuid "bf1ae1a4-82b7-553b-a2be-dedde3978ec2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 50.8 270)
+			(at 261.62 50.8 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2937,7 +3078,7 @@
 	)
 	(symbol
 		(lib_id "Device:Fuse")
-		(at 254 46.99 0)
+		(at 20.32 93.98 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2945,7 +3086,7 @@
 		(dnp no)
 		(uuid "4a438000-d2bb-56d6-8f82-448e93613050")
 		(property "Reference" "F201"
-			(at 256.54 45.72 0)
+			(at 22.86 92.71 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2954,7 +3095,7 @@
 			)
 		)
 		(property "Value" "5A slow 1206"
-			(at 256.54 48.26 0)
+			(at 22.86 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2963,7 +3104,7 @@
 			)
 		)
 		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
-			(at 254 46.99 0)
+			(at 20.32 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2972,7 +3113,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 254 46.99 0)
+			(at 20.32 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2981,7 +3122,7 @@
 			)
 		)
 		(property "Description" "Witty Pi output fuse, 5 A slow-blow (D16)"
-			(at 254 46.99 0)
+			(at 20.32 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2990,7 +3131,7 @@
 			)
 		)
 		(property "MPN" "SF-1206S500-2"
-			(at 254 46.99 0)
+			(at 20.32 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2999,7 +3140,7 @@
 			)
 		)
 		(property "LCSC" "C913282"
-			(at 254 46.99 0)
+			(at 20.32 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3024,8 +3165,8 @@
 	)
 	(wire
 		(pts
-			(xy 254 43.18)
-			(xy 254 40.64)
+			(xy 20.32 90.17)
+			(xy 20.32 87.63)
 		)
 		(stroke
 			(width 0)
@@ -3034,7 +3175,7 @@
 		(uuid "b961e2f2-772a-563e-bbcd-18f7daedf3bb")
 	)
 	(label "WPOUT_SW"
-		(at 254 40.64 90)
+		(at 20.32 87.63 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3046,8 +3187,8 @@
 	)
 	(wire
 		(pts
-			(xy 254 50.8)
-			(xy 254 53.34)
+			(xy 20.32 97.79)
+			(xy 20.32 100.33)
 		)
 		(stroke
 			(width 0)
@@ -3056,7 +3197,7 @@
 		(uuid "90963b6e-4bb5-58f1-b038-ecaf9108a602")
 	)
 	(label "WPOUT_VOUT"
-		(at 254 53.34 270)
+		(at 20.32 100.33 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3068,7 +3209,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 21.59 95.25 0)
+		(at 44.45 95.25 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3076,7 +3217,7 @@
 		(dnp no)
 		(uuid "ff7d7b4f-ab5a-59a3-a6ed-1a1b9b7a2aae")
 		(property "Reference" "C202"
-			(at 25.4 93.98 0)
+			(at 48.26 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3085,7 +3226,7 @@
 			)
 		)
 		(property "Value" "100n 50V X7R"
-			(at 25.4 96.52 0)
+			(at 48.26 96.52 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3094,7 +3235,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 21.59 95.25 0)
+			(at 44.45 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3103,7 +3244,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 21.59 95.25 0)
+			(at 44.45 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3112,7 +3253,7 @@
 			)
 		)
 		(property "Description" "Output HF bypass / ESD at the connector"
-			(at 21.59 95.25 0)
+			(at 44.45 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3121,7 +3262,7 @@
 			)
 		)
 		(property "MPN" "CC0603KRX7R9BB104"
-			(at 21.59 95.25 0)
+			(at 44.45 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3130,7 +3271,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 21.59 95.25 0)
+			(at 44.45 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3155,8 +3296,8 @@
 	)
 	(wire
 		(pts
-			(xy 21.59 91.44)
-			(xy 21.59 88.9)
+			(xy 44.45 91.44)
+			(xy 44.45 88.9)
 		)
 		(stroke
 			(width 0)
@@ -3165,7 +3306,7 @@
 		(uuid "5c37ac0f-cbb2-52ab-9ba4-afe25550f209")
 	)
 	(label "WPOUT_VOUT"
-		(at 21.59 88.9 90)
+		(at 44.45 88.9 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3177,8 +3318,8 @@
 	)
 	(wire
 		(pts
-			(xy 21.59 99.06)
-			(xy 21.59 101.6)
+			(xy 44.45 99.06)
+			(xy 44.45 101.6)
 		)
 		(stroke
 			(width 0)
@@ -3188,7 +3329,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 21.59 101.6 270)
+		(at 44.45 101.6 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3198,7 +3339,7 @@
 		)
 		(uuid "7ad59a1a-2d2f-5cd2-b428-18131a2f793c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 21.59 101.6 270)
+			(at 44.45 101.6 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3209,7 +3350,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
-		(at 66.04 80.01 0)
+		(at 88.9 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3217,7 +3358,7 @@
 		(dnp no)
 		(uuid "c7eaf720-b048-52c3-91f9-047956a081ee")
 		(property "Reference" "J201"
-			(at 68.58 78.74 0)
+			(at 91.44 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3226,7 +3367,7 @@
 			)
 		)
 		(property "Value" "Witty Pi out"
-			(at 68.58 81.28 0)
+			(at 91.44 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3235,7 +3376,7 @@
 			)
 		)
 		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0312_1x03-1MP_P3.00mm_Horizontal"
-			(at 66.04 80.01 0)
+			(at 88.9 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3244,7 +3385,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 66.04 80.01 0)
+			(at 88.9 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3253,7 +3394,7 @@
 			)
 		)
 		(property "Description" "To Witty Pi 5 VIN (KF350-2P). Micro-Fit 1x3 with the middle position empty, so the Starlink 2x2 plug cannot mate (D2). Pin 1 = +, 3 = -"
-			(at 66.04 80.01 0)
+			(at 88.9 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3262,7 +3403,7 @@
 			)
 		)
 		(property "MPN" "43650-0312"
-			(at 66.04 80.01 0)
+			(at 88.9 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3271,7 +3412,7 @@
 			)
 		)
 		(property "LCSC" "C114109"
-			(at 66.04 80.01 0)
+			(at 88.9 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3280,7 +3421,7 @@
 			)
 		)
 		(property "Note" "Mate: 43645-0300 housing, 43030 terminals, 18 AWG"
-			(at 66.04 80.01 0)
+			(at 88.9 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3308,8 +3449,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 77.47)
-			(xy 58.42 77.47)
+			(xy 83.82 77.47)
+			(xy 81.28 77.47)
 		)
 		(stroke
 			(width 0)
@@ -3318,7 +3459,7 @@
 		(uuid "1a09b210-d679-5368-87a9-6af6ee937468")
 	)
 	(label "WPOUT_VOUT"
-		(at 58.42 77.47 180)
+		(at 81.28 77.47 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3329,13 +3470,13 @@
 		(uuid "184caf80-df64-506c-bc45-0d28c4b44309")
 	)
 	(no_connect
-		(at 60.96 80.01)
+		(at 83.82 80.01)
 		(uuid "342a78a7-903d-5b12-979b-9e9bdb89efef")
 	)
 	(wire
 		(pts
-			(xy 60.96 82.55)
-			(xy 58.42 82.55)
+			(xy 83.82 82.55)
+			(xy 81.28 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3345,7 +3486,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 58.42 82.55 180)
+		(at 81.28 82.55 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3355,7 +3496,7 @@
 		)
 		(uuid "e78cd33c-7517-5b56-8cef-9317e0e0bc6d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 58.42 82.55 180)
+			(at 81.28 82.55 180)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3366,7 +3507,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 88.9 80.01 0)
+		(at 113.03 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3374,7 +3515,7 @@
 		(dnp no)
 		(uuid "b64db62c-f5d5-5ec3-ad72-919d11980a2b")
 		(property "Reference" "TP201"
-			(at 90.17 78.74 0)
+			(at 114.3 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3383,7 +3524,7 @@
 			)
 		)
 		(property "Value" "WP_VOUT"
-			(at 90.17 81.28 0)
+			(at 114.3 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3392,7 +3533,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 88.9 80.01 0)
+			(at 113.03 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3401,7 +3542,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 88.9 80.01 0)
+			(at 113.03 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3410,7 +3551,7 @@
 			)
 		)
 		(property "Description" "Test point (output after fuse)"
-			(at 88.9 80.01 0)
+			(at 113.03 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3419,7 +3560,7 @@
 			)
 		)
 		(property "MPN" "-"
-			(at 88.9 80.01 0)
+			(at 113.03 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3428,7 +3569,7 @@
 			)
 		)
 		(property "LCSC" "-"
-			(at 88.9 80.01 0)
+			(at 113.03 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3450,8 +3591,8 @@
 	)
 	(wire
 		(pts
-			(xy 88.9 80.01)
-			(xy 88.9 82.55)
+			(xy 113.03 80.01)
+			(xy 113.03 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3460,7 +3601,7 @@
 		(uuid "95061d98-d205-5326-b279-d7d6c6d0b0f6")
 	)
 	(label "WPOUT_VOUT"
-		(at 88.9 82.55 270)
+		(at 113.03 82.55 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3472,7 +3613,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 105.41 80.01 0)
+		(at 129.54 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3480,7 +3621,7 @@
 		(dnp no)
 		(uuid "b54845a0-74db-5926-99b1-966726d22b2f")
 		(property "Reference" "TP202"
-			(at 106.68 78.74 0)
+			(at 130.81 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3489,7 +3630,7 @@
 			)
 		)
 		(property "Value" "WP_GATE"
-			(at 106.68 81.28 0)
+			(at 130.81 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3498,7 +3639,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 105.41 80.01 0)
+			(at 129.54 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3507,7 +3648,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 105.41 80.01 0)
+			(at 129.54 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3516,7 +3657,7 @@
 			)
 		)
 		(property "Description" "Test point (P-FET gate)"
-			(at 105.41 80.01 0)
+			(at 129.54 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3525,7 +3666,7 @@
 			)
 		)
 		(property "MPN" "-"
-			(at 105.41 80.01 0)
+			(at 129.54 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3534,7 +3675,7 @@
 			)
 		)
 		(property "LCSC" "-"
-			(at 105.41 80.01 0)
+			(at 129.54 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3556,8 +3697,8 @@
 	)
 	(wire
 		(pts
-			(xy 105.41 80.01)
-			(xy 105.41 82.55)
+			(xy 129.54 80.01)
+			(xy 129.54 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3566,7 +3707,7 @@
 		(uuid "8b56d9ee-e146-59bb-b705-fb03c488127c")
 	)
 	(label "WPOUT_GATE"
-		(at 105.41 82.55 270)
+		(at 129.54 82.55 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3578,7 +3719,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 123.19 80.01 0)
+		(at 146.05 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3586,7 +3727,7 @@
 		(dnp no)
 		(uuid "867de0a7-7557-56d4-958f-c5d7782c166e")
 		(property "Reference" "TP203"
-			(at 124.46 78.74 0)
+			(at 147.32 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3595,7 +3736,7 @@
 			)
 		)
 		(property "Value" "WP_EN"
-			(at 124.46 81.28 0)
+			(at 147.32 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3604,7 +3745,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 123.19 80.01 0)
+			(at 146.05 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3613,7 +3754,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 123.19 80.01 0)
+			(at 146.05 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3622,7 +3763,7 @@
 			)
 		)
 		(property "Description" "Test point (enable = SUP_OK AND NOT WP_OFF)"
-			(at 123.19 80.01 0)
+			(at 146.05 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3631,7 +3772,7 @@
 			)
 		)
 		(property "MPN" "-"
-			(at 123.19 80.01 0)
+			(at 146.05 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3640,7 +3781,7 @@
 			)
 		)
 		(property "LCSC" "-"
-			(at 123.19 80.01 0)
+			(at 146.05 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3662,8 +3803,8 @@
 	)
 	(wire
 		(pts
-			(xy 123.19 80.01)
-			(xy 123.19 82.55)
+			(xy 146.05 80.01)
+			(xy 146.05 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3672,7 +3813,7 @@
 		(uuid "bda9d623-aef5-5eef-a569-458013973f98")
 	)
 	(label "WPOUT_EN"
-		(at 123.19 82.55 270)
+		(at 146.05 82.55 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3684,7 +3825,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 138.43 80.01 0)
+		(at 161.29 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3692,7 +3833,7 @@
 		(dnp no)
 		(uuid "4535c4b7-83ed-5f4b-9aa6-1830927dbb40")
 		(property "Reference" "TP204"
-			(at 139.7 78.74 0)
+			(at 162.56 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3701,7 +3842,7 @@
 			)
 		)
 		(property "Value" "WP_OFF"
-			(at 139.7 81.28 0)
+			(at 162.56 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3710,7 +3851,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 138.43 80.01 0)
+			(at 161.29 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3719,7 +3860,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 138.43 80.01 0)
+			(at 161.29 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3728,7 +3869,7 @@
 			)
 		)
 		(property "Description" "Test point"
-			(at 138.43 80.01 0)
+			(at 161.29 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3737,7 +3878,7 @@
 			)
 		)
 		(property "MPN" "-"
-			(at 138.43 80.01 0)
+			(at 161.29 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3746,7 +3887,7 @@
 			)
 		)
 		(property "LCSC" "-"
-			(at 138.43 80.01 0)
+			(at 161.29 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3768,8 +3909,8 @@
 	)
 	(wire
 		(pts
-			(xy 138.43 80.01)
-			(xy 138.43 82.55)
+			(xy 161.29 80.01)
+			(xy 161.29 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3779,7 +3920,7 @@
 	)
 	(global_label "WP_OFF"
 		(shape bidirectional)
-		(at 138.43 82.55 270)
+		(at 161.29 82.55 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3789,7 +3930,7 @@
 		)
 		(uuid "b0884422-93f6-5e74-96b3-343c95b404f1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 138.43 82.55 270)
+			(at 161.29 82.55 270)
 			(effects
 				(font
 					(size 1.27 1.27)

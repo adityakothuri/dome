@@ -19,7 +19,7 @@ A pack ─ J101 Mini-Fit Jr ─ F101 15 A ─ LM74500 + BSC014N06NS ─┐      
 B-bus  ─ J102 Mini-Fit Jr ─ F102 15 A ─ LM74500 + BSC014N06NS ─┴ VBAT       │
 VBAT ─ R101 2 mΩ shunt (INA226 #1, 0x40) ─ VBUS ◄───────────────────────────┘
 VBUS ├ SMBJ16A bus TVS (26 V clamp)
-     ├ TPS3701 supervisor (off 11.5 V / on 12.8 V, ~1 s delay) → SUP_OK (0/5 V)
+     ├ TPS3701 supervisor (off 11.5 V / on 13.3 V, ~1 s delay) → SUP_OK (0/5 V)
      ├ LM5176 4-switch buck-boost (U401), 247 kHz, L401 6.8 µH → 15.04 V
      │    ─ R420 8 mΩ (INA226 #2, 0x41, and current limit 5.4 A min) ─ F401 6.3 A T ─ J401 → Starlink Mini
      │    ON = SUP_OK ∧ ¬SL_OFF ∧ VBUS > 9.95 V (UVLO)

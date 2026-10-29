@@ -206,6 +206,23 @@ INA pin at a 26 V surge: 26 × 33/1033 = 0.83 V < 6.5 V rec. max [calc/checked].
 Power-up: below VDD UVLO (1.3–1.7 V) "OUTA [is] driven low" (§6.5 note 2) [checked], so SUP_OK
 starts low.
 
+### 3.2a Revision at integration (review finding H3, 2026-10-29) [calc]
+
+The independent review found that a 12.8 V turn-on lets a nearly empty LiFePO4 pack, resting at
+12.8–13 V, re-enable the loads with a dead MCU. It then sags below 11.5 V and cycles every few
+seconds until the BMS trips. The turn-on threshold is raised to about 13.3 V, so loads come back
+only once the charger has put real charge in. The equations above are unchanged; the solution for
+11.5 / 13.3 V is R2 = 31.8 kΩ, Rh = 3.01 MΩ. **Fitted: R105 = 31.6 kΩ, R106 = R107 = 1.5 MΩ
+(Rh = 3.0 MΩ).**
+
+| | Typical | Worst case (same tolerances as above) |
+|---|---|---|
+| VOFF (falling) | 11.57 V | 11.19–11.96 V |
+| VON (rising) | 13.37 V | 12.91–13.95 V (below the 14.4 V absorb voltage, so charging always re-enables) |
+| Falling threshold during the 1 s delay (VFB ≈ 3.4 V) | 12.06 V | below VON, so the latch holds |
+
+The values in §3.1–3.2 above (33 kΩ, 2 × 2.2 MΩ, 12.79 V) are superseded.
+
 ### 3.3 Turn-on delay and deglitch (D18 / A5) [calc]
 
 C113 = 4.7 µF 25 V X7R 0805 [assumed ~4.0 µF effective at 5 V bias]. SN74LVC1G17 thresholds at
@@ -290,6 +307,16 @@ Turn-off (Q202 off): only R201 discharges the Miller cap: 2.5 V/470 kΩ = 5.3 µ
 output falls over ~20 ms. With the Witty Pi still drawing ≤ 3 A until its own input stops (it is a
 buck, ~6 V UVLO [assumed]) the FET sees ~10 W for ~10 ms ≈ 0.1 J. A slow turn-off is acceptable here
 (it happens only at the supervisor trip or an MCU last-resort cycle); confirm on the bench.
+
+### 4.3a Gate-source capacitor C203 (review finding H1) [calc]
+
+Without it, a fast rise on VBUS (battery hot-plug, surge) is coupled through C201 (gate-drain, drain
+near 0 V), which holds the gate down while the source rises. Q201 then conducts with SUP_OK low.
+C203 = 470 nF from source (VBUS) to gate makes the gate follow the source: ΔVGS = ΔVBUS × C201 /
+(C201 + C203 + Ciss) ≈ 26 V × 10 / 484 ≈ 0.54 V, below the 1.0 V minimum VGS(th). Effects: turn-on
+delay to the Miller plateau becomes ~150 kΩ × 484 nF ≈ 70 ms (harmless after the ~1 s supervisor
+delay); the Miller slew rate and inrush (§4.3) are unchanged; turn-off is slower before the plateau
+(~0.2 s through R201), then the same ~20 ms ramp.
 
 ### 4.4 Control pull-downs and logic thresholds
 

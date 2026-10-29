@@ -45,11 +45,11 @@ I2C and status lines.
 
 | # | Block | Core parts (status) | Function |
 |---|---|---|---|
-| 1 | MPPT charger | LT8491 [spec]; 100 V FETs; inductor ≤ 12 mm tall | PV 18–46 V → 4S LiFePO4. Absorb 14.4 V, float 13.5 V. Charge current: 8 A total-output ceiling set by RSENSE2 (battery + load), power stage sized for 10 A [decided D14]. NTC charge window 0–45 °C [approved]. Settings in LT8491 EEPROM so it charges with no MCU [approved] |
+| 1 | MPPT charger | LT8491 [spec]; 100 V FETs; inductor ≤ 12 mm tall | PV 18–46 V → 4S LiFePO4. Absorb 14.4 V, float 13.5 V. Charge current: 8.3 A total-output ceiling set by RSENSE2 = 6 mΩ (battery + load), power stage sized for 10 A [decided D14]. NTC charge window 0–45 °C [approved]. Settings in LT8491 EEPROM so it charges with no MCU [approved] |
 | 1a | PV input protection | MC4 wall bulkhead + pigtail → locking PV-only board connector [approved]; 10 A fuse; SMCJ48A TVS; 100 V low-side N-FET reverse stage [approved]; external surge arrester at the wall [approved] | Survive lightning surges, reversed PV, PV with no battery |
 | 2 | Battery bus | A-pack input + B-bus input, each: 15 A fuse + LM74500-class two-way polarity FET [approved]; SMBJ16A bus TVS [decided D11] | One 10–14.6 V bus. A reversed pack is isolated, not shorted |
 | 2a | Monitoring | INA226 #1 (battery, 2 mΩ, ≥ 20 A path), INA226 #2 (Starlink, 10 mΩ) [spec] | V, I, P for VE.Direct and field power studies |
-| 2b | Critical-voltage supervisor | One comparator/supervisor IC, about 11.5 V off / 12.8 V on [approved; values open D3] | Cuts the Starlink rail and the Witty Pi output, MCU or not. Protects the BMS |
+| 2b | Critical-voltage supervisor | One comparator/supervisor IC, about 11.5 V off / 13.3 V on [approved; values open D3] | Cuts the Starlink rail and the Witty Pi output, MCU or not. Protects the BMS |
 | 3 | Witty Pi supply output | TPS3701 supervisor + P-FET high-side switch, 5 A slow-blow fuse [decided D16], locking 2-pin → Witty Pi KF350 (6–30 V) | Feeds the Pi via the Witty Pi. **Not** behind the firmware LVD; only the supervisor (+ MCU last resort) [decided D4] |
 | 4 | MCU + aux supply | STM32G0 [approved]; cold-start supply diode-ORed from PV and bus, ≥ 100 V input [approved] | LT8491 config and telemetry, INA226 reads, VE.Direct out, Starlink control/LVD/fail-safe, battery temperature check, status to the Pi. Remote firmware update [decided D1] |
 | 5 | Starlink output | LM5176 4-switch buck-boost, 15 V, 5 A / 75 W, current limit about 5.5 A, soft-start, 6.3 A slow-blow fuse [decided D8]; INA226 #2 | Replaces the Relay 3 Click with a regulated, enable-controlled output |
@@ -68,7 +68,7 @@ PV (MC4, 2×100 W, Voc ≤46 V, Isc ≈6 A)
 BATTERY BUS ──────┘                                                       │
  A pack ─ [batt conn] ─ fuse 15 A ─ polarity FET ─┐                       │
  B bus  ─ [B conn]    ─ fuse 15 A ─ polarity FET ─┴─ shunt INA226#1 ─ BUS ┴─ SMBJ16A
-   BUS ├─ supervisor (11.5 V off / 12.8 V on) ─ gates ─┬─ Starlink EN
+   BUS ├─ supervisor (11.5 V off / 13.3 V on) ─ gates ─┬─ Starlink EN
        │                                               └─ Witty Pi switch EN
        ├─ LM5176 → 15 V, ≤5 A ─ shunt INA226#2 ─ fuse 6.3 A ─ [Starlink conn] → Starlink Mini
        │     input: typ 2.5 A (30 W @12.8 V), max ≈8 A (75 W @10 V)

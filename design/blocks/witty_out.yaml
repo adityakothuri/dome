@@ -40,6 +40,14 @@ parts:
     lcsc: "C100042"
     desc: "Gate-drain Miller cap: soft start dV/dt = I_gate / C"
     pins: [WPOUT_GATE, WPOUT_SW]
+  - ref: C203
+    sym: "Device:C"
+    value: "470n 50V X7R"
+    fp: "Capacitor_SMD:C_0805_2012Metric"
+    mpn: "CL21B474KBFNNNE"
+    lcsc: "C13967"
+    desc: "Gate-source cap (review H1): 47x C201, so a 26 V bus step moves VGS only ~0.55 V (< 1 V VGS(th) min) and Q201 stays off. Adds ~70 ms turn-on delay; Miller slew unchanged"
+    pins: [VBUS, WPOUT_GATE]
   - ref: Q202
     sym: "Transistor_FET:BSS138"
     value: "BSS138"
