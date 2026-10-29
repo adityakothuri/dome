@@ -6,33 +6,32 @@
 project: dome_a
 
 board:
-  size_mm: [54, 85]
-  # D25: L-shaped extension requested from the CAD side (dish x -12..17, y -126..-61 =
-  # KiCad x 54..83, y 0..65). PENDING the enclosure's answer; not yet in the outline.
-  extension_requested_mm: {x: [54, 83], y: [0, 65], status: pending_cad}
-  # 2026-10-29: the CAD side is redesigning Dome A (A+B becomes a 20 deg kickstand wedge,
-  # B packs leave the lid). The whole board envelope will be re-issued; hard limits sent:
-  # one piece, top side only, >=14 mm height, >=5,700 mm2 usable (target 6,200),
-  # min dimension 45 mm, heat edge >=50 mm on a wall, >=4 M3 standoffs.
-  chamfer_mm: {corner: [0, 0], size: 3}        # D22: clears the v41 right wall
-  mounting_holes_mm: [[4, 4], [50, 4], [4, 81], [50, 81]]   # M3
-  max_height_mm: 14                             # above the top surface, incl. mated plugs
+  # Dome v52 envelope (CAD: dome_cad/scripts/layout_v52.py PCB / PCB_STANDOFFS / PI,
+  # audit reports/audit_v52.md), received 2026-10-29. Rectangle, no chamfer.
+  size_mm: [94, 66]
+  mounting_holes_mm: [[5, 5], [89, 5], [5, 61], [89, 61]]   # M3, 4 mm brass standoffs on the cover
+  max_height_mm: 14                             # design rule everywhere, incl. mated plugs
+  # Real room above the board top: the board is parallel to the cover (13 deg to the Pi),
+  # so the gap under the Pi stack grows toward y0: ~17.7 mm at y 58.5, 25 mm at y 26,
+  # ~30 mm at y 2.5 (calc from layout_v52). y 58.5-66 and y 0-2.5 are not under the Pi.
+  height_profile_mm: {y58: 17.7, y40: 21.9, y26: 25.0, y10: 28.6, y2: 30.3}
   top_side_only: true
   layers: 4                                     # D6
   outer_copper_oz: 2
-  # Board frame (docs/plan.md Q1): KiCad x = 71 - dish x, KiCad y = -61 - dish y
-  dish_frame: {x0: 71, y0: -61, rot_deg: 180}
-  heat_edge: y85                                # bottom wall
+  # Board frame: KiCad x = 47 - dish x, KiCad y = dish y + 146 (top side faces the dish
+  # and the Pi). y0 edge = rear (A's cell strip and fuse block behind it); y66 edge = toward
+  # the dish centre.
+  dish_frame: {kicad_x: "47 - dish_x", kicad_y: "dish_y + 146"}
+  # No heat edge in v52: the bottom face sits on a gap pad to A's underside cover.
+  heat_path: bottom_gap_pad
   # Test points are bare copper pads on the BOTTOM layer (no components there, the
   # underside stays flat): checkpoint 2 area decision.
   test_points_on_bottom: true
   zones:                                        # placement intent, checked at checkpoint 3
-    heat_edge: {x: [0, 54], y: [70, 85], parts: "MPPT + LM5176 power stages, sense resistors"}
-    pv_conn: {x: [0, 12], y: [70, 85]}
-    battery_conns: {edge: x54, y: [40, 65]}
-    pi_side: {edge: x54, y: [5, 40], parts: "40-pin IDC, Witty Pi output"}
-    harness: {edge: y0, parts: "Starlink out, Qwiic, NTC, switch LED"}
-    no_connectors: {edge: x0}
+    plug_edge: {edge: y66, room_mm: 20, parts: "right-angle plugs: J401 Starlink/Witty, J501 Pi link, J504 Qwiic, J502 LED"}
+    top_entry: {x: [0, 94], y: [0, 10], parts: "vertical plugs: J101 battery/B-bus, J301 PV, J302 NTC (leads from the tail strip)"}
+    converters: {x: [10, 85], y: [12, 56], parts: "MPPT stage toward y0 (PV/battery side), LM5176 stage toward y66 (J401); over the cover's heat insert"}
+    no_plug_room: {edges: [x0, x94, y0], room_mm: 3}
 
 # ---------------------------------------------------------------------------
 # Inter-sheet contract. These nets are global labels; any other net is local to

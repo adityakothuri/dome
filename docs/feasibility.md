@@ -2,17 +2,17 @@
 
 # Placement feasibility estimate (checkpoint 2, step 2.8)
 
-- Board 54 × 85 mm with a 3 mm chamfer: 4586 mm²; minus 4 M3 keep-outs (7 × 7 mm): **4390 mm² usable**, top side only.
-- Sum of footprint courtyards (DNP parts included, since they keep their footprints): **4562 mm²**, which is **104% fill** (test points excluded: bare pads on the bottom layer).
+- Board 94 × 66 mm with a 0 mm chamfer: 6204 mm²; minus 4 M3 keep-outs (7 × 7 mm): **6008 mm² usable**, top side only.
+- Sum of footprint courtyards (DNP parts included, since they keep their footprints): **4562 mm²**, which is **76% fill** (test points excluded: bare pads on the bottom layer).
 - Rule of thumb: a hand-routed 4-layer power board places comfortably below about 60–70 % courtyard fill; above about 80 % it usually does not route without double-sided placement.
 
 | Sheet | Courtyard area (mm²) | Share of usable area |
 |---|---|---|
-| power_in | 783 | 18% |
-| witty_out | 76 | 2% |
-| mppt | 1611 | 37% |
-| starlink | 1489 | 34% |
-| mcu | 602 | 14% |
+| power_in | 783 | 13% |
+| witty_out | 76 | 1% |
+| mppt | 1611 | 27% |
+| starlink | 1489 | 25% |
+| mcu | 602 | 10% |
 
 ## 20 largest footprints
 
