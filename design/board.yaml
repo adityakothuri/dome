@@ -11,10 +11,10 @@ board:
   size_mm: [94, 66]
   mounting_holes_mm: [[5, 5], [89, 5], [5, 61], [89, 61]]   # M3, 4 mm brass standoffs on the cover
   max_height_mm: 14                             # design rule everywhere, incl. mated plugs
-  # Real room above the board top: the board is parallel to the cover (13 deg to the Pi),
-  # so the gap under the Pi stack grows toward y0 (CAD-confirmed, ours ~0.5 mm conservative).
-  # Not under the Pi: y 0-2.5 (~67 mm room) and y 58.5-66 (~52 mm room).
-  height_profile_mm: {y58: 18.2, y40: 22.5, y26: 25.7, y10: 29.4, y2: 31.1}
+  # Room above the board top: the board is parallel to the cover (13 deg to the Pi), so the
+  # gap under the Pi stack grows toward y0. CAD v52 audit (solids): min PCB-to-Pi gap 4.6 mm
+  # over the 14 mm envelope at y 58.5. Not under the Pi: y 0-2.5 and y 58.5-66.
+  height_profile_mm: {y58: 18.6, y40: 23.0, y26: 26.2, y10: 29.9, y2: 31.6}
   rear_top_entry_max_mm: 28                     # J101/J301/J302 vertical plugs incl. cable bend
   top_side_only: true
   layers: 4                                     # D6
@@ -23,15 +23,19 @@ board:
   # and the Pi). y0 edge = rear (A's cell strip and fuse block behind it); y66 edge = toward
   # the dish centre.
   dish_frame: {kicad_x: "47 - dish_x", kicad_y: "dish_y + 146"}
-  # No heat edge in v52. Heat path (CAD-confirmed 2026-10-29): bottom face -> 1.5 mm
-  # electrically insulating gap pad -> pedestal on a 6061 black-anodised insert in A's
-  # underside cover -> shaded air (leg deployed) or the folded 4 mm aluminium kick-leg.
-  # The 4 standoffs screw into the insert too.
+  # No heat edge in v52. Heat path (CAD v52 audit, 2026-10-29): board bottom -> 1.5 mm
+  # electrically insulating gap pad -> 6061 black-anodised insert in A's underside cover ->
+  # shaded air (leg deployed) or the folded 4 mm aluminium kick-leg. Board bottom 1.5 mm
+  # above the plate top, on four r3 bosses (M3 tapped) at the mounting holes.
   heat_path: bottom_gap_pad
-  heat_insert_mm: {x: [2, 92], y: [2, 64], t: 3}
-  heat_pedestal_mm: {x: [9.5, 85.5], y: [11, 57], gap_to_board: 1.5}
-  # No through-hole leads inside the pedestal area (they'd hit it); SMD only there.
-  tht_keepout_mm: {x: [9.5, 85.5], y: [11, 57]}
+  heat_insert_mm: {land: {x: [2, 92], y: [2.5, 65]}, lip: {x: [0.5, 93.5], y: [1, 68]}, air_gap: 1.5}
+  gap_pad_mm: {x: [9.5, 85.5], y: [11, 57], t: 1.5}
+  # Through-hole leads ONLY over the pockets (3.0 mm of air), >4 mm from the boss centres
+  # (r4 solid islands). Everywhere else is 1.5 mm to the plate: SMD only.
+  tht_pockets_mm:
+    rear:  {x: [5, 89], y: [5, 11]}
+    front: {x: [5, 89], y: [56, 64]}
+  tht_boss_clearance_mm: 4
   # Test points are bare copper pads on the BOTTOM layer (no components there, the
   # underside stays flat): checkpoint 2 area decision.
   test_points_on_bottom: true
