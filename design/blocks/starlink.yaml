@@ -181,8 +181,8 @@ parts:
   - {ref: R417, sym: "Device:R", value: "0R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF0000TCE, lcsc: C17168,
      desc: "LDRV2 gate resistor (EVM R26)", pins: [SL_LO2, SL_GL2]}
 
-  - {ref: L401, sym: "Device:L", value: "6.8uH 18A", fp: "Inductor_SMD:L_Bourns_SRP1245A", mpn: SRP1265A-6R8M, lcsc: C2041326,
-     desc: "Power inductor 13.5x12.5x6.2 mm, Isat 18 A, DCR 11.5 mOhm max", note: "SRP1265A land = SRP1245A land (14.2/8.0/5.0 mm). Alt: Sunlord MWSA1206S-6R8MT C408523",
+  - {ref: L401, sym: "Device:L", value: "6.8uH 18A", fp: "Inductor_SMD:L_Bourns_SRP1245A", mpn: SRP1265A-6R8M, lcsc: C2041326, height_mm: 6.5,
+     desc: "Power inductor 13.5x12.5x6.2 mm, Isat 18 A, DCR 11.5 mOhm max", note: "SRP1265A land = SRP1245A land (14.2/8.0/5.0 mm). Height 6.2 +- 0.3 mm (Bourns SRP1265A DS p.1 dimensions). Alt: Sunlord MWSA1206S-6R8MT C408523",
      pins: [SL_SW1, SL_SW2]}
 
   - {ref: R404, sym: "Device:R", value: "10m 1% 2W", fp: "Resistor_SMD:R_2512_6332Metric", mpn: PMR100HZPFU10L0, lcsc: C509727,
@@ -244,8 +244,8 @@ parts:
      desc: "INA226 differential input filter", pins: [SL_INA_P, SL_INA_N]}
 
   # ---------------- Fuse, TVS, connector ----------------
-  - {ref: F401, sym: "Device:Fuse", value: "6.3A T", fp: "Fuse:Fuse_Schurter_UMT250", mpn: SCT1032T6.3A250V, lcsc: C19712567,
-     desc: "Starlink output fuse, 6.3 A time-lag (D8)", note: "10.3x3.3 mm body on the UMT250 land: check in library audit. Alt: Littelfuse 046406.3DR C187586 (needs a NANO2 464 footprint)",
+  - {ref: F401, sym: "Device:Fuse", value: "6.3A T", fp: "Fuse:Fuse_Schurter_UMT250", mpn: SCT1032T6.3A250V, lcsc: C19712567, height_mm: 3.5,
+     desc: "Starlink output fuse, 6.3 A time-lag (D8)", note: "Height 3.3 +- 0.2 mm (SCT1032 DS p.1: L 10.3, W 3.3, H 3.3). 10.3x3.3 mm body on the UMT250 land: check in library audit. Alt: Littelfuse 046406.3DR C187586 (needs a NANO2 464 footprint)",
      pins: [SL_VLOAD, SL_OUT]}
   - {ref: D405, sym: "Device:D_Zener", value: "SMBJ16A", fp: "Diode_SMD:D_SMB", mpn: SMBJ16A-TR, lcsc: C133672,
      desc: "Output TVS, VRWM 16 V, VC 26 V (same part as bus TVS)", pins: [SL_OUT, GND]}
@@ -255,8 +255,10 @@ parts:
     fp: "Connector_Molex:Molex_Micro-Fit_3.0_43045-0610_2x03-1MP_P3.00mm_Horizontal"
     mpn: "43045-0609"
     lcsc: "C587578"
+    height_mm: 8.77
+    mated_height_mm: 10.5
     desc: "Shared output plug (checkpoint 2 area decision; one plug, so no cross-mating). Starlink 15 V: + on 1,4, GND on 2,5 (cable to the Mini 5521 barrel). Witty Pi VIN: + on 3, GND on 6 (to its KF350-2P)"
-    note: "Mate: 43025-0600 housing, 43030 terminals; 18 AWG Starlink pair, 20 AWG Witty pair"
+    note: "Mate: 43025-0600 housing, 43030 terminals; 18 AWG Starlink pair, 20 AWG Witty pair. SMD right-angle with solder tabs, no THT pins (LCSC C587578 listing 'Surface Mount, Right Angle', 'Auxiliary Solder Pin'; KiCad and EasyEDA footprints all SMD) [Molex 43045 drawing not opened]. Height 8.77 mm from the LCSC listing [assumed]; mated 10.5 mm = horizontal plug, cable exits sideways [assumed]"
     pins: {"1": SL_OUT, "4": SL_OUT, "2": GND, "5": GND, "3": WPOUT_VOUT, "6": GND}
   - {ref: TP401, sym: "Connector:TestPoint", value: "SL_VOUT", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "15 V converter output", pins: [SL_VOUT]}
   - {ref: TP402, sym: "Connector:TestPoint", value: "SL_OUT", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Fused output at J401", pins: [SL_OUT]}

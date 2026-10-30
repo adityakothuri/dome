@@ -368,6 +368,20 @@ voltage.
 - Alternate: Littelfuse 046406.3DR (NANO2 464, 12.1 × 4.5 mm, 1,032 stock); this needs a
   new footprint.
 
+- Checkpoint 3: the SCT1032 datasheet was obtained this time (LCSC C19712567 copy, p.1): body
+  L 10.3 ± 0.3, W 3.3 ± 0.2, **H 3.3 ± 0.2 mm** → height_mm 3.5 [checked]. Ratings not re-read.
+
+### 5.13a Connector J401 (checkpoint 3 check)
+
+- 43045-0609 stays. **Its pins are SMD, not THT**: the LCSC listing for C587578 says "Surface
+  Mount, Right Angle" with "Auxiliary Solder Pin" (solder tabs), and both the KiCad footprint
+  (`Molex_Micro-Fit_3.0_43045-0610_2x03-1MP`, whose description lists 0609 as compatible) and the
+  EasyEDA C587578 footprint have only SMD pads (6 signal + 2 tabs) [checked footprints; the Molex
+  43045 drawing was **not** opened, JLC/LCSC has no datasheet link for C587578]. So J401 does not
+  need the front pocket and has no leads to trim.
+- Height 8.77 mm from the LCSC listing [assumed]; mated ≈ 10.5 mm (horizontal 43025 plug, cable
+  leaves sideways) [assumed]. Stock 3,353.
+
 ### 5.14 Output TVS (D405)
 
 - SMBJ16A, unidirectional, same part as the bus TVS.

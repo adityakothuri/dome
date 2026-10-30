@@ -176,7 +176,7 @@ def build_sheet(block, syms, global_nets, root_uuid, project):
         ref = part["ref"]
         iid = uid("sym", ref, unit)
         node = S("symbol", S("lib_id", sym.lib_id), S("at", ox, oy, 0), S("unit", unit),
-                 S("exclude_from_sim", Sym("no")), S("in_bom", Sym("no" if ref.startswith("#") else "yes")),
+                 S("exclude_from_sim", Sym("no")), S("in_bom", Sym("no" if ref.startswith("#") or part.get("mpn") == "-" else "yes")),
                  S("on_board", Sym("no" if ref.startswith("#") else "yes")),
                  S("dnp", Sym("yes" if part.get("dnp") else "no")), S("uuid", iid))
         x0, y0, x1, y1 = it["bbox"]

@@ -1,6 +1,6 @@
 """Build entry point: board.yaml -> build/board.json -> KiCad schematic -> gates.
 
-Usage: build.py [erc] [--sheets a,b]
+Usage: build.py [sch] [erc] [pcb] [--sheets a,b] [--out DIR]
 """
 import argparse
 import json
@@ -14,6 +14,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 KICAD_CLI = "kicad-cli"
+KIPYTHON = os.environ.get("KIPYTHON", str(Path.home() / ".local" / "bin" / "kipython"))
 
 
 def load_design(path):
@@ -27,6 +28,15 @@ def load_design(path):
         b["source"] = rel
         blocks.append(b)
     top["blocks"] = blocks
+    # placement files (design/placement/<sheet>.yaml): {sheet, origin, rot, region, parts}
+    top["placement"] = {}
+    for rel in top.get("placement_files", []):
+        if not (ROOT / rel).exists():
+            print(f"WARNING: {rel} missing; its parts will be staged off-board")
+            continue
+        pl = yaml.safe_load((ROOT / rel).read_text()) or {}
+        pl["source"] = rel
+        top["placement"][pl["sheet"]] = pl
     return top
 
 
@@ -89,6 +99,12 @@ def main():
         r = subprocess.run([PY, str(ROOT / "scripts" / "gen_sch.py")])
         if r.returncode:
             sys.exit(r.returncode)
+    if "pcb" in args.steps:
+        r = subprocess.run([KIPYTHON, str(ROOT / "scripts" / "gen_pcb.py")])
+        if r.returncode:
+            sys.exit(r.returncode)
+        r = subprocess.run([KIPYTHON, str(ROOT / "scripts" / "check_place.py")])
+        ok &= r.returncode == 0
     if "erc" in args.steps:
         passed, res = erc(design["project"], design.get("erc_waivers", []), kicad_dir, out_dir)
         for k in ("errors", "warnings", "waived"):

@@ -2826,7 +2826,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_Mini-Fit_Jr_5569-08A2_2x04_P4.20mm_Horizontal"
+		(property "Footprint" "Connector_Molex:Molex_Mini-Fit_Jr_5566-08A_2x04_P4.20mm_Vertical"
 			(at 41.91 34.29 0)
 			(effects
 				(font
@@ -2844,7 +2844,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "A pack: + on 1,5; - on 2,6. B-bus (off-board 10 A/port fuse block): - on 3,7; + on 4,8. Two pins per pole, 15 A each input"
+		(property "Description" "A pack: + on 1,5; - on 2,6. B-bus (off-board 10 A/port fuse block): - on 3,7; + on 4,8. Pins n and n+4 face each other across the two rows (same as the old 5569 part), so each pole stays one column pair. 15 A each input"
 			(at 41.91 34.29 0)
 			(effects
 				(font
@@ -2853,7 +2853,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "39-30-1082"
+		(property "MPN" "39-28-1083"
 			(at 41.91 34.29 0)
 			(effects
 				(font
@@ -2862,7 +2862,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C587492"
+		(property "LCSC" "C293503"
 			(at 41.91 34.29 0)
 			(effects
 				(font
@@ -2871,7 +2871,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "Mate: 39-01-2080 housing, 45750-3211 HCS terminals, 16 AWG. A-pack and B-bus harnesses share one housing (checkpoint 2 area decision). Low stock (34): fallback is two 39-30-1042. THT tails trimmed flush"
+		(property "Note" "VERTICAL (top-entry) THT, checkpoint 3: must sit in the rear strip (y 0-11) with its leads over the rear pocket (x 5-89, y 5-11). Rows are 5.5 mm apart (KiCad fp + EasyEDA C293503 fp), not 4.2: lead centres span 5.5 mm, pads 8.8 mm (see calcs/power_in.md 1.6a: does NOT fit a 6 mm pocket). Height 12.8 mm and 3.5 mm tail from the EasyEDA C293503 model + Molex family listing (tail 3.50 mm) [assumed: Molex SD-5566-002 not opened]. Mated height 30.6 mm = ~22.6 mm header+39-01-2080 + 16 AWG bend (R = 2 x OD) [assumed]: may exceed the 28 mm rear-strip limit, CAD must check. Mate: 39-01-2080 housing, 45750-3211 HCS terminals. Stock 2264. Alt: 39-28-8080 class (with pegs) on Molex_Mini-Fit_Jr_5566-08A2 fp. THT tails trimmed flush"
 			(at 41.91 34.29 0)
 			(effects
 				(font
@@ -3147,7 +3147,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "15A fast 2410"
+		(property "Value" "20A fast 65V 2410"
 			(at 78.74 53.34 0)
 			(effects
 				(font
@@ -3156,7 +3156,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_2512_6332Metric"
+		(property "Footprint" "Fuse:Fuse_Littelfuse-NANO2-451_453"
 			(at 76.2 52.07 0)
 			(effects
 				(font
@@ -3174,7 +3174,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "A-pack on-board last-resort fuse, 15 A (D10). Replaceable inline fuse is in the lead, off board"
+		(property "Description" "A-pack on-board last-resort fuse, 20 A (D10 + checkpoint 3 M3: 15 A fails 11 A at 60 C). Replaceable 15 A inline fuse is in the lead, off board"
 			(at 76.2 52.07 0)
 			(effects
 				(font
@@ -3183,7 +3183,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0451015.MRL"
+		(property "MPN" "0451020.MRL"
 			(at 76.2 52.07 0)
 			(effects
 				(font
@@ -3192,7 +3192,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C44480"
+		(property "LCSC" "C178980"
 			(at 76.2 52.07 0)
 			(effects
 				(font
@@ -3201,7 +3201,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "2410 body on a 2512 land: replace with the Littelfuse 2410 land pattern before layout"
+		(property "Note" "Littelfuse 451/453 DS (rev 06/15/17) p.2: 20 A, 65 V max, interrupting 150 A @ 65 VDC / 400 A @ 32 VDC, 2.44 mOhm cold, I2t 154 A2s; p.3 rerating ~97 % at 60 C on top of the 75 % rule -> 14.5 A usable > 11 A design. Body 6.10 x 2.69 x 2.69 (+-0.25) mm, p.4. Not a pack-short interrupter: the inline lead fuse + pack BMS are (D10, calcs/power_in.md 1.5). Stock 25439. Upgrade: 0456020.ER C99552 (1000 A @ 32 VDC, 10.1 x 3.1 mm, needs a footprint import)"
 			(at 76.2 52.07 0)
 			(effects
 				(font
@@ -3271,7 +3271,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 101.6 49.53 0)
+		(at 105.41 49.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3279,7 +3279,7 @@
 		(dnp no)
 		(uuid "8a703d97-9b5e-5d93-a917-9baa7f402c1e")
 		(property "Reference" "C102"
-			(at 105.41 48.26 0)
+			(at 109.22 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3288,7 +3288,7 @@
 			)
 		)
 		(property "Value" "100n 50V X7R"
-			(at 105.41 50.8 0)
+			(at 109.22 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3297,7 +3297,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 101.6 49.53 0)
+			(at 105.41 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3306,7 +3306,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 101.6 49.53 0)
+			(at 105.41 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3315,7 +3315,7 @@
 			)
 		)
 		(property "Description" "LM74500 CIN (DS 9.3.1.2.3: 0.1 uF typ); non-polar, survives a reversed pack"
-			(at 101.6 49.53 0)
+			(at 105.41 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3324,7 +3324,7 @@
 			)
 		)
 		(property "MPN" "CC0603KRX7R9BB104"
-			(at 101.6 49.53 0)
+			(at 105.41 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3333,7 +3333,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 101.6 49.53 0)
+			(at 105.41 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3358,8 +3358,8 @@
 	)
 	(wire
 		(pts
-			(xy 101.6 45.72)
-			(xy 101.6 43.18)
+			(xy 105.41 45.72)
+			(xy 105.41 43.18)
 		)
 		(stroke
 			(width 0)
@@ -3368,7 +3368,7 @@
 		(uuid "0a1619f6-9ab5-589b-9fc3-f48f730b1036")
 	)
 	(label "PWRIN_A_IN"
-		(at 101.6 43.18 90)
+		(at 105.41 43.18 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3380,8 +3380,8 @@
 	)
 	(wire
 		(pts
-			(xy 101.6 53.34)
-			(xy 101.6 55.88)
+			(xy 105.41 53.34)
+			(xy 105.41 55.88)
 		)
 		(stroke
 			(width 0)
@@ -3391,7 +3391,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 101.6 55.88 270)
+		(at 105.41 55.88 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3401,7 +3401,7 @@
 		)
 		(uuid "5e9494b0-7239-51f0-9b61-57900bfc622c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 101.6 55.88 270)
+			(at 105.41 55.88 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3412,7 +3412,7 @@
 	)
 	(symbol
 		(lib_id "dome:LM74500QDDFRQ1")
-		(at 156.21 36.83 0)
+		(at 160.02 36.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3420,7 +3420,7 @@
 		(dnp no)
 		(uuid "6b8945fb-a05a-5d4d-860d-5772b3eede85")
 		(property "Reference" "U101"
-			(at 143.51 27.94 0)
+			(at 147.32 27.94 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3429,7 +3429,7 @@
 			)
 		)
 		(property "Value" "LM74500-Q1"
-			(at 143.51 45.72 0)
+			(at 147.32 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3438,7 +3438,7 @@
 			)
 		)
 		(property "Footprint" "dome:SOT-23-8_L3.0-W1.7-P0.65-LS2.8-BR"
-			(at 156.21 36.83 0)
+			(at 160.02 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3447,7 +3447,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 156.21 36.83 0)
+			(at 160.02 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3456,7 +3456,7 @@
 			)
 		)
 		(property "Description" "A-pack reverse-polarity controller, always enabled (EN tied to SOURCE, DS 8.3.4)"
-			(at 156.21 36.83 0)
+			(at 160.02 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3465,7 +3465,7 @@
 			)
 		)
 		(property "MPN" "LM74500QDDFRQ1"
-			(at 156.21 36.83 0)
+			(at 160.02 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3474,7 +3474,7 @@
 			)
 		)
 		(property "LCSC" "C5219210"
-			(at 156.21 36.83 0)
+			(at 160.02 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3483,7 +3483,7 @@
 			)
 		)
 		(property "Note" "Stock 1 at LCSC: buy/consign (D15). Plan B: SLVA139 P-FET"
-			(at 156.21 36.83 0)
+			(at 160.02 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3526,8 +3526,8 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 33.02)
-			(xy 140.97 33.02)
+			(xy 147.32 33.02)
+			(xy 144.78 33.02)
 		)
 		(stroke
 			(width 0)
@@ -3536,7 +3536,7 @@
 		(uuid "139343ee-f138-5753-9c73-b2dbdce2fdb9")
 	)
 	(label "PWRIN_A_IN"
-		(at 140.97 33.02 180)
+		(at 144.78 33.02 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3548,8 +3548,8 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 35.56)
-			(xy 140.97 35.56)
+			(xy 147.32 35.56)
+			(xy 144.78 35.56)
 		)
 		(stroke
 			(width 0)
@@ -3559,7 +3559,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 140.97 35.56 180)
+		(at 144.78 35.56 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3569,7 +3569,7 @@
 		)
 		(uuid "75f653e8-1603-5118-8af2-84286e957402")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 140.97 35.56 180)
+			(at 144.78 35.56 180)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3579,13 +3579,13 @@
 		)
 	)
 	(no_connect
-		(at 143.51 38.1)
+		(at 147.32 38.1)
 		(uuid "6ffa512e-5dc6-5e8e-80d1-a86233078b46")
 	)
 	(wire
 		(pts
-			(xy 143.51 40.64)
-			(xy 140.97 40.64)
+			(xy 147.32 40.64)
+			(xy 144.78 40.64)
 		)
 		(stroke
 			(width 0)
@@ -3594,7 +3594,7 @@
 		(uuid "218a269a-32e8-5ab6-b028-a2f7e8a589a1")
 	)
 	(label "PWRIN_A_VCAP"
-		(at 140.97 40.64 180)
+		(at 144.78 40.64 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3606,8 +3606,8 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 40.64)
-			(xy 171.45 40.64)
+			(xy 172.72 40.64)
+			(xy 175.26 40.64)
 		)
 		(stroke
 			(width 0)
@@ -3616,7 +3616,7 @@
 		(uuid "4c75c72d-3e17-5477-9f2c-aad1a2504db2")
 	)
 	(label "PWRIN_A_IN"
-		(at 171.45 40.64 0)
+		(at 175.26 40.64 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3628,8 +3628,8 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 38.1)
-			(xy 171.45 38.1)
+			(xy 172.72 38.1)
+			(xy 175.26 38.1)
 		)
 		(stroke
 			(width 0)
@@ -3638,7 +3638,7 @@
 		(uuid "46ddbbd0-64b5-5568-87da-80d56fb3da06")
 	)
 	(label "PWRIN_A_GATE"
-		(at 171.45 38.1 0)
+		(at 175.26 38.1 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3649,16 +3649,16 @@
 		(uuid "2bf9f091-a9b0-56de-b211-73a1003483cc")
 	)
 	(no_connect
-		(at 168.91 35.56)
+		(at 172.72 35.56)
 		(uuid "bdd16147-721b-572c-9291-3fe3a18fe0cb")
 	)
 	(no_connect
-		(at 168.91 33.02)
+		(at 172.72 33.02)
 		(uuid "8eb62232-1241-55f5-8332-6ea6cd41eee4")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 196.85 52.07 0)
+		(at 200.66 52.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3666,7 +3666,7 @@
 		(dnp no)
 		(uuid "037f116d-85fc-50d8-b0ba-e317b7ad2db3")
 		(property "Reference" "C101"
-			(at 200.66 50.8 0)
+			(at 204.47 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3675,7 +3675,7 @@
 			)
 		)
 		(property "Value" "220n 50V X7R"
-			(at 200.66 53.34 0)
+			(at 204.47 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3684,7 +3684,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 196.85 52.07 0)
+			(at 200.66 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3693,7 +3693,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 196.85 52.07 0)
+			(at 200.66 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3702,7 +3702,7 @@
 			)
 		)
 		(property "Description" "LM74500 charge-pump cap VCAP-SOURCE; >= 10 x Ciss(max 8.1 nF) = 81 nF (DS 9.3.1.2.3)"
-			(at 196.85 52.07 0)
+			(at 200.66 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3711,7 +3711,7 @@
 			)
 		)
 		(property "MPN" "CL10B224KB8NNNC"
-			(at 196.85 52.07 0)
+			(at 200.66 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3720,7 +3720,7 @@
 			)
 		)
 		(property "LCSC" "C64705"
-			(at 196.85 52.07 0)
+			(at 200.66 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3745,8 +3745,8 @@
 	)
 	(wire
 		(pts
-			(xy 196.85 48.26)
-			(xy 196.85 45.72)
+			(xy 200.66 48.26)
+			(xy 200.66 45.72)
 		)
 		(stroke
 			(width 0)
@@ -3755,7 +3755,7 @@
 		(uuid "fe9e1a17-3eba-5fc4-9970-028de0e2e8df")
 	)
 	(label "PWRIN_A_VCAP"
-		(at 196.85 45.72 90)
+		(at 200.66 45.72 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3767,8 +3767,8 @@
 	)
 	(wire
 		(pts
-			(xy 196.85 55.88)
-			(xy 196.85 58.42)
+			(xy 200.66 55.88)
+			(xy 200.66 58.42)
 		)
 		(stroke
 			(width 0)
@@ -3777,7 +3777,7 @@
 		(uuid "5ceca1eb-3f4d-5e83-8479-526c9f7c6f65")
 	)
 	(label "PWRIN_A_IN"
-		(at 196.85 58.42 270)
+		(at 200.66 58.42 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3789,7 +3789,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:BSC070N10NS5")
-		(at 243.84 44.45 0)
+		(at 247.65 44.45 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3797,7 +3797,7 @@
 		(dnp no)
 		(uuid "233a3290-85d5-5bc1-bf15-ed77ae8fb204")
 		(property "Reference" "Q101"
-			(at 248.92 43.18 0)
+			(at 252.73 43.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3806,7 +3806,7 @@
 			)
 		)
 		(property "Value" "BSC014N06NS"
-			(at 248.92 45.72 0)
+			(at 252.73 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3815,7 +3815,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:TDSON-8-1"
-			(at 243.84 44.45 0)
+			(at 247.65 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3824,7 +3824,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 243.84 44.45 0)
+			(at 247.65 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3833,7 +3833,7 @@
 			)
 		)
 		(property "Description" "A-pack polarity N-FET, 60 V, 1.45 mOhm max @10 V; S = input, D = VBAT"
-			(at 243.84 44.45 0)
+			(at 247.65 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3842,7 +3842,7 @@
 			)
 		)
 		(property "MPN" "BSC014N06NS"
-			(at 243.84 44.45 0)
+			(at 247.65 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3851,7 +3851,7 @@
 			)
 		)
 		(property "LCSC" "C113391"
-			(at 243.84 44.45 0)
+			(at 247.65 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3860,7 +3860,7 @@
 			)
 		)
 		(property "Note" "Symbol borrowed for its TDSON-8 S/S/S/G/D pinout (same as BSC014N06NS)"
-			(at 243.84 44.45 0)
+			(at 247.65 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3894,8 +3894,8 @@
 	)
 	(wire
 		(pts
-			(xy 246.38 49.53)
-			(xy 246.38 52.07)
+			(xy 250.19 49.53)
+			(xy 250.19 52.07)
 		)
 		(stroke
 			(width 0)
@@ -3904,7 +3904,7 @@
 		(uuid "431958b6-09dc-55ef-9a41-a3464f93a2a6")
 	)
 	(label "PWRIN_A_IN"
-		(at 246.38 52.07 270)
+		(at 250.19 52.07 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3916,8 +3916,8 @@
 	)
 	(wire
 		(pts
-			(xy 246.38 49.53)
-			(xy 246.38 52.07)
+			(xy 250.19 49.53)
+			(xy 250.19 52.07)
 		)
 		(stroke
 			(width 0)
@@ -3926,7 +3926,7 @@
 		(uuid "f9a2eef5-49cb-5245-a2d5-fa8b9738bbd0")
 	)
 	(label "PWRIN_A_IN"
-		(at 246.38 52.07 270)
+		(at 250.19 52.07 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3938,8 +3938,8 @@
 	)
 	(wire
 		(pts
-			(xy 246.38 49.53)
-			(xy 246.38 52.07)
+			(xy 250.19 49.53)
+			(xy 250.19 52.07)
 		)
 		(stroke
 			(width 0)
@@ -3948,7 +3948,7 @@
 		(uuid "748fdf61-ad0d-5a33-bd72-b3aa1871e605")
 	)
 	(label "PWRIN_A_IN"
-		(at 246.38 52.07 270)
+		(at 250.19 52.07 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3960,8 +3960,8 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 44.45)
-			(xy 236.22 44.45)
+			(xy 242.57 44.45)
+			(xy 240.03 44.45)
 		)
 		(stroke
 			(width 0)
@@ -3970,7 +3970,7 @@
 		(uuid "5a0e5fe2-a95e-51c8-8468-a866df8334a7")
 	)
 	(label "PWRIN_A_GATE"
-		(at 236.22 44.45 180)
+		(at 240.03 44.45 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3982,8 +3982,8 @@
 	)
 	(wire
 		(pts
-			(xy 246.38 39.37)
-			(xy 246.38 36.83)
+			(xy 250.19 39.37)
+			(xy 250.19 36.83)
 		)
 		(stroke
 			(width 0)
@@ -3993,7 +3993,7 @@
 	)
 	(global_label "VBAT"
 		(shape bidirectional)
-		(at 246.38 36.83 90)
+		(at 250.19 36.83 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4003,7 +4003,7 @@
 		)
 		(uuid "0947486d-1978-5380-b535-d19cd09bfd74")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 246.38 36.83 90)
+			(at 250.19 36.83 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4014,7 +4014,7 @@
 	)
 	(symbol
 		(lib_id "Device:Fuse")
-		(at 269.24 52.07 0)
+		(at 273.05 52.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4022,7 +4022,7 @@
 		(dnp no)
 		(uuid "2793bb56-d595-549e-9d6f-1a5faeea4206")
 		(property "Reference" "F102"
-			(at 271.78 50.8 0)
+			(at 275.59 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4030,8 +4030,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "15A fast 2410"
-			(at 271.78 53.34 0)
+		(property "Value" "20A fast 65V 2410"
+			(at 275.59 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4039,8 +4039,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_2512_6332Metric"
-			(at 269.24 52.07 0)
+		(property "Footprint" "Fuse:Fuse_Littelfuse-NANO2-451_453"
+			(at 273.05 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4049,7 +4049,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 269.24 52.07 0)
+			(at 273.05 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4057,8 +4057,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "B-bus on-board fuse, 15 A (D10/D23)"
-			(at 269.24 52.07 0)
+		(property "Description" "B-bus on-board fuse, 20 A (D10/D23, M3); per-port 10 A fuses are off board"
+			(at 273.05 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4066,8 +4066,8 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0451015.MRL"
-			(at 269.24 52.07 0)
+		(property "MPN" "0451020.MRL"
+			(at 273.05 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4075,8 +4075,8 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C44480"
-			(at 269.24 52.07 0)
+		(property "LCSC" "C178980"
+			(at 273.05 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4084,8 +4084,8 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "2410 body on a 2512 land: replace with the Littelfuse 2410 land pattern before layout"
-			(at 269.24 52.07 0)
+		(property "Note" "Littelfuse 451/453 DS (rev 06/15/17) p.2: 20 A, 65 V max, interrupting 150 A @ 65 VDC / 400 A @ 32 VDC, 2.44 mOhm cold, I2t 154 A2s; p.3 rerating ~97 % at 60 C on top of the 75 % rule -> 14.5 A usable > 11 A design. Body 6.10 x 2.69 x 2.69 (+-0.25) mm, p.4. Not a pack-short interrupter: the inline lead fuse + pack BMS are (D10, calcs/power_in.md 1.5). Stock 25439. Upgrade: 0456020.ER C99552 (1000 A @ 32 VDC, 10.1 x 3.1 mm, needs a footprint import)"
+			(at 273.05 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4110,8 +4110,8 @@
 	)
 	(wire
 		(pts
-			(xy 269.24 48.26)
-			(xy 269.24 45.72)
+			(xy 273.05 48.26)
+			(xy 273.05 45.72)
 		)
 		(stroke
 			(width 0)
@@ -4120,7 +4120,7 @@
 		(uuid "44b9e16a-4ba5-5994-a244-87b267093b18")
 	)
 	(label "PWRIN_B_CONN"
-		(at 269.24 45.72 90)
+		(at 273.05 45.72 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4132,8 +4132,8 @@
 	)
 	(wire
 		(pts
-			(xy 269.24 55.88)
-			(xy 269.24 58.42)
+			(xy 273.05 55.88)
+			(xy 273.05 58.42)
 		)
 		(stroke
 			(width 0)
@@ -4142,7 +4142,7 @@
 		(uuid "da446c8b-4909-5ff9-81c6-ed0978e6a104")
 	)
 	(label "PWRIN_B_IN"
-		(at 269.24 58.42 270)
+		(at 273.05 58.42 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4154,7 +4154,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 294.64 49.53 0)
+		(at 303.53 49.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4162,7 +4162,7 @@
 		(dnp no)
 		(uuid "07a168ad-1132-56e5-a4d0-9f6a5d575948")
 		(property "Reference" "C104"
-			(at 298.45 48.26 0)
+			(at 307.34 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4171,7 +4171,7 @@
 			)
 		)
 		(property "Value" "100n 50V X7R"
-			(at 298.45 50.8 0)
+			(at 307.34 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4180,7 +4180,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 294.64 49.53 0)
+			(at 303.53 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4189,7 +4189,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 294.64 49.53 0)
+			(at 303.53 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4198,7 +4198,7 @@
 			)
 		)
 		(property "Description" "LM74500 CIN, B-bus"
-			(at 294.64 49.53 0)
+			(at 303.53 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4207,7 +4207,7 @@
 			)
 		)
 		(property "MPN" "CC0603KRX7R9BB104"
-			(at 294.64 49.53 0)
+			(at 303.53 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4216,7 +4216,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 294.64 49.53 0)
+			(at 303.53 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4241,8 +4241,8 @@
 	)
 	(wire
 		(pts
-			(xy 294.64 45.72)
-			(xy 294.64 43.18)
+			(xy 303.53 45.72)
+			(xy 303.53 43.18)
 		)
 		(stroke
 			(width 0)
@@ -4251,7 +4251,7 @@
 		(uuid "740d16a2-83d3-5352-9851-afb754394c19")
 	)
 	(label "PWRIN_B_IN"
-		(at 294.64 43.18 90)
+		(at 303.53 43.18 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4263,8 +4263,8 @@
 	)
 	(wire
 		(pts
-			(xy 294.64 53.34)
-			(xy 294.64 55.88)
+			(xy 303.53 53.34)
+			(xy 303.53 55.88)
 		)
 		(stroke
 			(width 0)
@@ -4274,7 +4274,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 294.64 55.88 270)
+		(at 303.53 55.88 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4284,7 +4284,7 @@
 		)
 		(uuid "46997272-2879-5a2e-8101-d3ad1a58b629")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 294.64 55.88 270)
+			(at 303.53 55.88 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4295,7 +4295,7 @@
 	)
 	(symbol
 		(lib_id "dome:LM74500QDDFRQ1")
-		(at 349.25 36.83 0)
+		(at 356.87 36.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4303,7 +4303,7 @@
 		(dnp no)
 		(uuid "3083e3b4-5eaf-59bf-8a74-516fb5c910e8")
 		(property "Reference" "U102"
-			(at 336.55 27.94 0)
+			(at 344.17 27.94 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4312,7 +4312,7 @@
 			)
 		)
 		(property "Value" "LM74500-Q1"
-			(at 336.55 45.72 0)
+			(at 344.17 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4321,7 +4321,7 @@
 			)
 		)
 		(property "Footprint" "dome:SOT-23-8_L3.0-W1.7-P0.65-LS2.8-BR"
-			(at 349.25 36.83 0)
+			(at 356.87 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4330,7 +4330,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 349.25 36.83 0)
+			(at 356.87 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4339,7 +4339,7 @@
 			)
 		)
 		(property "Description" "B-bus reverse-polarity controller, always enabled"
-			(at 349.25 36.83 0)
+			(at 356.87 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4348,7 +4348,7 @@
 			)
 		)
 		(property "MPN" "LM74500QDDFRQ1"
-			(at 349.25 36.83 0)
+			(at 356.87 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4357,7 +4357,7 @@
 			)
 		)
 		(property "LCSC" "C5219210"
-			(at 349.25 36.83 0)
+			(at 356.87 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4366,7 +4366,7 @@
 			)
 		)
 		(property "Note" "Stock 1 at LCSC: buy/consign (D15)"
-			(at 349.25 36.83 0)
+			(at 356.87 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4409,8 +4409,8 @@
 	)
 	(wire
 		(pts
-			(xy 336.55 33.02)
-			(xy 334.01 33.02)
+			(xy 344.17 33.02)
+			(xy 341.63 33.02)
 		)
 		(stroke
 			(width 0)
@@ -4419,7 +4419,7 @@
 		(uuid "47fd7f3c-100f-586c-81d3-3ad21794c120")
 	)
 	(label "PWRIN_B_IN"
-		(at 334.01 33.02 180)
+		(at 341.63 33.02 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4431,8 +4431,8 @@
 	)
 	(wire
 		(pts
-			(xy 336.55 35.56)
-			(xy 334.01 35.56)
+			(xy 344.17 35.56)
+			(xy 341.63 35.56)
 		)
 		(stroke
 			(width 0)
@@ -4442,7 +4442,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 334.01 35.56 180)
+		(at 341.63 35.56 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4452,7 +4452,7 @@
 		)
 		(uuid "0f2365ad-d86b-5e7b-aa0a-d7af49cc4753")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 334.01 35.56 180)
+			(at 341.63 35.56 180)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4462,13 +4462,13 @@
 		)
 	)
 	(no_connect
-		(at 336.55 38.1)
+		(at 344.17 38.1)
 		(uuid "bb47093d-4272-55d9-aff3-98bff317e935")
 	)
 	(wire
 		(pts
-			(xy 336.55 40.64)
-			(xy 334.01 40.64)
+			(xy 344.17 40.64)
+			(xy 341.63 40.64)
 		)
 		(stroke
 			(width 0)
@@ -4477,7 +4477,7 @@
 		(uuid "f0b91608-6a78-54bb-b131-27189a995b11")
 	)
 	(label "PWRIN_B_VCAP"
-		(at 334.01 40.64 180)
+		(at 341.63 40.64 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4489,8 +4489,8 @@
 	)
 	(wire
 		(pts
-			(xy 361.95 40.64)
-			(xy 364.49 40.64)
+			(xy 369.57 40.64)
+			(xy 372.11 40.64)
 		)
 		(stroke
 			(width 0)
@@ -4499,7 +4499,7 @@
 		(uuid "abb2f3cc-7a22-50f2-95c0-afae1c7eb72c")
 	)
 	(label "PWRIN_B_IN"
-		(at 364.49 40.64 0)
+		(at 372.11 40.64 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4511,8 +4511,8 @@
 	)
 	(wire
 		(pts
-			(xy 361.95 38.1)
-			(xy 364.49 38.1)
+			(xy 369.57 38.1)
+			(xy 372.11 38.1)
 		)
 		(stroke
 			(width 0)
@@ -4521,7 +4521,7 @@
 		(uuid "6b16a697-de15-537d-9a90-a3062c1dfe2d")
 	)
 	(label "PWRIN_B_GATE"
-		(at 364.49 38.1 0)
+		(at 372.11 38.1 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4532,11 +4532,11 @@
 		(uuid "aeef48e2-77d6-5e27-92cb-2f85d69d3218")
 	)
 	(no_connect
-		(at 361.95 35.56)
+		(at 369.57 35.56)
 		(uuid "ac5f21d2-c5cb-58bc-816a-eb9030eb6e44")
 	)
 	(no_connect
-		(at 361.95 33.02)
+		(at 369.57 33.02)
 		(uuid "b8fdca9e-8237-59f3-a92c-3741b0fa95d4")
 	)
 	(symbol
@@ -8970,7 +8970,7 @@
 		(at 35.56 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "5cd56f8c-29ef-573b-93e0-69438c0e3209")
@@ -9086,7 +9086,7 @@
 		(at 50.8 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "d52e2c7a-4fb7-582b-a23e-9355b02fd30f")
@@ -9202,7 +9202,7 @@
 		(at 66.04 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "733669ae-4a0f-5c93-a805-bb4896f9d254")
@@ -9318,7 +9318,7 @@
 		(at 81.28 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "ae630b96-1678-580a-9e91-dd84f9d33d7f")
@@ -9434,7 +9434,7 @@
 		(at 96.52 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "28fd1ee6-2e61-5384-8c89-3baa71ffce49")
@@ -9540,7 +9540,7 @@
 		(at 113.03 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "4875fb3e-5713-5351-8abd-0027efa87771")
@@ -9646,7 +9646,7 @@
 		(at 128.27 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "49b96fff-1ce4-5086-9403-6c82381ef46d")
@@ -9752,7 +9752,7 @@
 		(at 143.51 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "a1c93660-3e59-5af5-8d94-32f1fdfb802c")
@@ -9868,7 +9868,7 @@
 		(at 162.56 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "8c6c2d4d-3a76-5972-9ea0-ca1d266306f1")
@@ -9974,7 +9974,7 @@
 		(at 179.07 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "cf8cc8fc-bf64-53d7-844e-326ae1419f65")

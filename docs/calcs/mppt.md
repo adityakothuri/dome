@@ -16,6 +16,7 @@ Sheet `design/blocks/mppt.yaml` (refs 3xx). 2026-10-29.
 - **BSC070N10NS5** Rev 2.3 [checked].
 - **XAL1510** Coilcraft datasheet, via the URL in the KiCad footprint [checked].
 - **SLVAE57B §4.4 / Fig. 4-8** and **SLVA139 Fig. 2** [checked].
+- **Checkpoint 3 re-picks (2026-10-30)**, datasheets fetched as the LCSC/JLC copies: Littelfuse 451/453 (rev 06/15/17), Infineon BSC014N04LS Rev 2.7 and BSC026N04LS Rev 2.3, JST VH and GH catalogues, Panasonic FK and ZC, MA series (MA25V100M6x6) Rev 2.0, Honorcap RVT [checked]. Page/table cited at each use.
 - **Not obtained: the LT8705 data sheet.** The LT8491 refers to it for the power-stage equations (inductor, RSENSE, compensation, gate drive), but analog.com times out and the LCSC copy is gated. The power stage therefore **copies TA03**: same output voltage class, the same 10 A, and a near-identical input (TA03 VOC < 53 V, ours ≤ 46 V). I did not recompute it from LT8705 equations. This is the main open item.
 
 **Reference followed:** TA03 for every value it defines. DC2703A for the parts TA03 lacks (Schottkys, snubber, CSP/CSN differential cap, EXTVCC and FB disconnect transistors).
@@ -24,13 +25,21 @@ Sheet `design/blocks/mppt.yaml` (refs 3xx). 2026-10-29.
 
 | Ref | Value | Basis |
 |---|---|---|
-| J301 | Conn 1×2, fp TBD | MC4 bulkhead + pigtail (spec; D2) |
-| F301 | 10 A Nano2 0451010.MRL | Spec fuse table. LCSC lists 125 V AC/DC [checked listing, not the Littelfuse DS]. PV is ≤ 46 V |
+| J301 | **JST B2P-VH vertical** (checkpoint 3; was S2P-VH right-angle) | MC4 bulkhead + pigtail (spec; D2). See §1a |
+| F301 | 10 A Nano2 0451010.MRL | Spec fuse table. **125 V AC/DC** [checked Littelfuse 451/453 DS rev 06/15/17 p.2; the 65 V rating applies only to 12–20 A]. Interrupting 50 A @ 125 VDC, 400 A @ 32 VDC [checked]. 60 °C: 10 × 0.75 × 0.97 = 7.3 A usable [checked p.3 curve + calc] > ~6 A Isc [assumed] and 3.3 A design. The only high-current fault source on this path is a battery backfeed through a failed converter (≤ 26 V bus clamp), inside the 400 A @ 32 VDC rating |
 | D301 | SMCJ48CA, **bidirectional** | A7: on a reversed panel a unidirectional TVS ahead of the low-side FET would conduct. VR 48 V > VOC 46 V; VC 77.4 V at 19.4 A [checked LCSC/Littelfuse]. **LT8491 VIN/SW abs max is 80/81 V** [checked p.4], so this leaves only 2.6 V of margin at full Ipp; the external arrester carries the real surge |
 | Q301 | BSC070N10NS5 | Low-side N-FET in the PV− return (SLVAE57B Fig. 4-8) [checked]. 100 V; 7.0 mΩ max at 10 V, 10.2 mΩ max at 6 V [checked]. Loss 3.3² × 8.4 mΩ ≈ 0.09 W |
 | R301 | 100 k, 0805 | Gate feed from PV_POS: (46 − 12)/100 k = 0.34 mA; 12 mW. 0805 for its 150 V working voltage |
 | D302 | BZT52C12 | VGS clamp 12 V (< 20 V max). On a reversed panel it forward-clamps VGS to −0.7 V, so the FET stays off |
 | R302 | 1 M | Defined gate-off with no panel. At VIN = 6 V, VGS = 5.45 V: the FET is on but resistive while the MPPT scans that low (low current there) |
+
+### 1a. Connector J301 (checkpoint 3) [checked JST VH DS, LCSC C160315 copy]
+
+- **B2P-VH(LF)(SN)**, LCSC **C160315**, stock 247,089 (alt C20571196 B2P-VH, 3,004). Footprint `Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical`, pin 1 = PV+, pin 2 = PV−, same as before.
+- Rating 10 A at 16 AWG, 250 V AC/DC (DS p.1).
+- **THT, single row, post 1.14 mm square:** put it in the rear strip with both leads over the rear pocket (x 5–89, y 5–11). The lead field is 1.14 mm deep in y.
+- **Height:** post top is 7.7 + 3.2 = 10.9 mm above the board (DS p.3 top-entry drawing; the EasyEDA C160315 model gives 10.3 mm). The VHR-2N housing is 13.3 mm tall (DS p.2). Mated top is about 3.2 + 13.3 = 16.5 mm [calc from DS]. Add the 16 AWG exit bend (OD ≤ 3.0 mm, inner radius about 1 × OD) for about **25.5 mm**, under the 28 mm rear-strip limit [assumed bend radius].
+- **Terminal correction:** 16 AWG needs **SVH-41T-P1.1** (20–16 AWG, insulation 1.7–3.0 mm). The old note said SVH-21T-P1.1, which only takes 22–18 AWG (DS p.2).
 
 How reversal is handled: the panel return can only close through Q301 (body diode reverse-biased, channel off), so nothing on the board sees a negative voltage. **Install rule: PV− must never be bonded to ground, chassis or battery−** (A7).
 
@@ -42,8 +51,14 @@ How reversal is handled: the panel return can only close through Q301 (body diod
   - Loss at 3.3 A: 65 mW. Part: Yageo PA2512 6 mΩ 3 W.
 - **CSPIN/CSNIN filter** (DS Fig. 17): 10 Ω + 470 nF, plus CC1 = 10 nF 100 V [checked].
 - **VINR** = 196 k / 8.06 k (fixed by DS Fig. 12) [checked].
-- **SHDN** = 110 k / 35.7 k (DS Fig. 19).
-  - Starts at 1.234 × 145.7/35.7 = **5.04 V** [calc].
+- **SHDN** = 110 k / **21.5 k** (review L9, checkpoint 3; was 35.7 k).
+  - The old divider started at 1.234 × 145.7/35.7 = 5.04 V, below the 6 V VIN minimum [checked EC table, `refs/lt8491.txt` l.266], so the part could cycle at dawn.
+  - V_on = 1.234 × (110 + 21.5)/21.5 = **7.55 V typ** [calc]. SHDN threshold 1.184–1.284 V [checked EC table] gives **7.24–7.85 V**; 1 % resistors add about ±0.1 V.
+  - V_off = (1.234 − 0.050 hysteresis) × 6.116 = **7.24 V typ** [calc, hysteresis checked EC table].
+  - SHDN bias current is 11 µA typ at VSHDN = 12 V [checked]. At the start point (1.23 V) it is about 0, so it shifts nothing. Divider current at 46 V is 0.35 mA.
+  - SHDN abs max is 30 V [checked]: at 80 V (TVS clamp) SHDN = 13.1 V.
+  - 7.5 V is still far below Vmp (≈ 36 V), so harvest is unaffected. At dawn the panel passes 7.5 V open-circuit at very low light, where no power could be harvested anyway.
+  - R308 = 0402WGF2152TCE, LCSC C25872 (stock 340,080).
   - PV dark gives SHDN low and VIN Iq = 0–1 µA [checked EC table].
 - **Input FB network** (DS p.61 eqs, Fig. 11). VMAX = 50 V (46 V VOC plus margin):
   - RFBIN1 = 97.7 k, RDACI2 = 6.11 k, RFBIN2 = 3.60 k, RDACI1 = 1.22 k, CDACI = 819 nF [calc].
@@ -55,12 +70,23 @@ How reversal is handled: the panel return can only close through Q301 (body diod
   - Fitted: **7 × 10 µF 100 V X7S 1210** (GRM32EC72A106KE05L), 4 on the panel side and 3 at the M1 drain (hot loop), plus **2.2 µF** at the VIN pin.
   - X7S at 10–14 V bias keeps about 75–80 % [assumed, typical Murata curve], about 55 µF effective. **Bench-check low-power-mode behaviour.**
 
+### 2a. PV damping capacitor C343 (review M4, checkpoint 3)
+
+- **Part:** Panasonic **EEE-FK2A330P**, 33 µF 100 V aluminium electrolytic, V-chip size G 10 × 10.2 mm (10.5 mm max), 105 °C / 2000 h. Impedance 0.70 Ω max at 100 kHz / 20 °C; ripple 200 mA (100 kHz, 105 °C); leakage 0.01 CV [checked Panasonic FK DS, LCSC C178571 copy, characteristics list]. Footprint `Capacitor_SMD:CP_Elec_10x10`.
+- **Stock:** C178571 has 249 (low; enough for prototypes). Alternate: Honorcap RVT2A330M1010, C45162 (9,936). Its DS gives tan δ 0.14 and 105 °C/2000 h, but **no 100 kHz ESR**, so its damping is not verified. No 100 V hybrid polymer in 33–47 µF was found at JLC: Panasonic ZA/ZC stop at 80 V, below the ≥ 100 V PV rule.
+- **Net:** PV_POS to **GND**, the same return as C301–C304. Q301 (low side) bonds PV− to GND when the panel is the right way round. On a reversed panel Q301 is off and GND floats relative to PV−. PV_POS can then sit at most about two body diodes below GND (M2 and M1 body diodes), so the reverse bias on C343 stays ≲ 1.4 V and lasts only until the fault is found [calc; reverse-voltage tolerance of the FK series not stated, assumed acceptable briefly].
+- **Damping estimate [calc, with assumed cable L]:**
+  - Ceramic C ≈ 55 µF effective. PV cable plus pigtail about 2 m of loop gives L ≈ 1.5 µH [assumed]. Z0 = √(L/C) ≈ 0.17 Ω; f0 ≈ 17 kHz.
+  - A parallel R–C damper with n = Cd/C = 33/55 = 0.6 has an optimum R = Z0 × √((2+n)(4+3n)/(2n²(4+n))) ≈ 0.17 × 2.2 ≈ **0.37 Ω** (Erickson, *Fundamentals of Power Electronics* §10.4, input-filter damping) [calc].
+  - The FK's 0.70 Ω max at 20 °C, lower when warm, is within a factor of 2 of the optimum. The peak Q drops from ≫ 10 (ceramic only) to about 2–3, so a hot-plug overshoot stays well under 2 × Voc. **Hot-plug test with the real cable still required** (M4).
+- **Area/height:** 10 × 10 mm, 10.5 mm tall (≤ 14 mm). Place it next to C301–C304 on the PV side of R303, no hot-loop requirement.
+
 ## 3. Power stage (TA03 copy, with deviations)
 
 | Item | TA03 | Ours | Why |
 |---|---|---|---|
 | M1, M2 | BSC028N06NS (60 V) | **BSC070N10NS5 (100 V)** | C4: PV side ≥ 100 V |
-| M3, M4 | BSC042N03LSG (30 V) | **BSC014N04LS (40 V, 1.4 mΩ)** | Bus clamps at 26 V (SMBJ16A); 30 V too tight. M4 conducts 100 % in buck |
+| M3, M4 | BSC042N03LSG (30 V) | **BSC026N04LS (40 V, 2.6 mΩ max @ 10 V)**, checkpoint 3 (review M5; was BSC014N04LS) | Bus clamps at 26 V (SMBJ16A); 30 V too tight. M4 conducts 100 % in buck. See §3a |
 | L1 | 15 µH SER2915H (≈ 15 mm tall) | **15 µH XAL1510-153**: 15.4 × 16.4 × **10.0 mm**, DCR 9.17/12.4 mΩ, Isat 23 A, Irms 13 A (20 °C rise) / 18 A (40 °C) [checked] | ≤ 12 mm height rule |
 | f | 175 kHz (RT 249 k) | same | Keep TA03's validated L/RSENSE/compensation set. f ≈ 43.6e9/RT from DS EC table (365 k→120 k, 215 k→202 k, 124 k→350 k) [calc] |
 | RSENSE (inductor) | 5 mΩ | 5 mΩ 2 W (RLM25FEER005) | TA03 at 10 A, same L and f. LT8705 current-limit threshold **not read** [assumed OK by similarity] |
@@ -71,7 +97,33 @@ How reversal is handled: the panel return can only close through Q301 (body diod
 | Schottkys | none | DFLS1100 across M2 and M3 (DC2703A D6/D7) | Dead-time conduction; avoids body-diode recovery |
 | Snubber SW1 | none | 1.2 Ω + 1 nF (DC2703A R4/C13) | R as **2512 1 W**: C·V²·f = 0.23 W at 36 V, 0.37 W at 46 V. SW2 snubber DNP (DC2703A OPT) |
 | MODE | to INTVCC (DCM) | same | Audit: DCM, positive current only |
-| COUT | 10 µF ×2 + 10 µF ×2 + 150 µF electrolytic | 10 µF 50 V ×3 before and ×2 after RSENSE2, **100 µF 25 V polymer** (30 mΩ, 105 °C/2000 h) | No electrolytics; the polymer gives ESR damping like TA03's bulk |
+| COUT | 10 µF ×2 + 10 µF ×2 + 150 µF electrolytic | 10 µF 50 V ×3 before and ×2 after RSENSE2, **100 µF 25 V hybrid polymer C324** (EEHZC1E101XP, 30 mΩ, 125 °C/4000 h; see §3b) | No electrolytics; the polymer gives ESR damping like TA03's bulk |
+
+### 3a. M3/M4 re-pick (review M5) [checked Infineon DS]
+
+| | BSC014N04LS (old) Rev 2.7 | **BSC026N04LS (new)** Rev 2.3 |
+|---|---|---|
+| RDS(on) max @ 10 V / 4.5 V | 1.4 / 1.9 mΩ | 2.6 / 3.6 mΩ |
+| Qg typ (max) 0–10 V | 61 (85) nC | **32 (45) nC** |
+| Qg typ (max) 0–4.5 V | 31 (44) nC | **16 (22) nC** |
+| Qgd typ | 9.8 nC | 5.2 nC |
+| Ciss typ | 4300 pF | 2300 pF |
+| VGS(th) | 1.2–2.0 V | 1.2–2.0 V |
+| Package | PG-TDSON-8, S1–S3 / G4 / D5–8 | same footprint and pinout |
+| LCSC | C2760081 (6,017) | **C3039672 (25,333)** |
+
+(DS p.1 key table, p.3 static, p.4 dynamic/gate charge.)
+
+- **Qg at our 6.35 V gate drive** (INTVCC): interpolated between the 4.5 V and 10 V points, ≈ 16 + (32 − 16) × (6.35 − 4.5)/5.5 ≈ **21 nC typ, ≈ 30 nC max** [calc; was ≈ 42 nC typ for BSC014N04LS].
+- **Conduction cost:** M4 carries the full output in buck (100 % on). RDS(on) at 6.35 V ≈ 3.0 mΩ max at 25 °C, ×1.4 hot ≈ 4.2 mΩ [calc; the Tj factor is assumed from the DS RDS(on)(Tj) curve shape]. At 8 A: 64.9 A² × 4.2 mΩ = **0.27 W** (was 0.14 W). That is +0.13 W at full charge, in exchange for about 7 mA less INTVCC in buck-boost (§5). Accepted: M4 sits on the heat edge with copper.
+- **Dead time / edges:** Qgd halves, so TG2/BG2 edges are faster than with BSC014N04LS and closer to TA03's BSC042N03LSG. The LT8705 dead-time data is still not read (§13 item 1).
+
+### 3b. C324 leakage (review L4, checkpoint 3)
+
+- The old part, **MA25V100M6x6** (LCSC C46550465), specifies leakage **I ≤ 0.2 CV or 500 µA, whichever is greater** → 500 µA at 25 V [checked MA series DS Rev 2.0 p.1]. No figure at 13 V is given. The limit is 10× the 50 µA night budget allowance, so it was swapped.
+- New: **Panasonic EEH-ZC1E101XP**, conductive-polymer hybrid, 25 V 100 µF, size D8 6.3 × 7.7 mm (7.8 mm max), ESR 30 mΩ at 100 kHz, ripple 1400 mA, 125 °C / 4000 h, **leakage I < 0.01 CV or 3 µA = 25 µA max at 25 V after 2 min** [checked Panasonic ZC DS, LCSC C178640 copy, specifications + standard products list]. At 13 V it is at most 25 µA and in practice lower. Same ESR, so the output damping (§3) is unchanged.
+- Footprint goes from CP_Elec_6.3x5.8 to **CP_Elec_6.3x7.7** (same 6.3 mm land class, 1.9 mm taller).
+- LCSC C178640, stock 4,419. Alternate EEH-ZA1E101XP C264047 (1,426), same 0.01 CV leakage and 30 mΩ.
 
 **Ripple** [calc]: ΔIL = VOUT(1 − VOUT/VIN)/(L·f).
 
@@ -116,6 +168,13 @@ All well below Isat 23 A.
   - Load is gate charge plus quiescent: (Qg M1 + M2 ≈ 2 × 26 nC at 6 V [BSC070N10NS5 Qg(sync) 26 nC at 10 V, checked]) × 175 kHz + 2.65 mA ≈ **12 mA** [calc].
   - From VIN that costs (36 − 6.35) × 12 mA = **0.36 W** at 36 V and 0.48 W at 46 V. From EXTVCC at 14.4 V it is 0.10 W.
   - The saving is 0.26–0.38 W inside the IC. At θJA 34 °C/W [checked p.4] the die runs about 9–13 °C cooler, which matters in a 60 °C box.
+- **INTVCC load in boost / buck-boost (review M5, checkpoint 3)** [calc]. Near VIN ≈ VOUT (dawn, dusk, low light) all four switches run:
+  - M1 + M2: 2 × 26 nC; M3 + M4 (BSC026N04LS at 6.35 V, §3a): 2 × 21 nC typ (2 × 30 nC max).
+  - I_INTVCC = (52 + 42) nC × 175 kHz + 2.65 mA = **19.1 mA typ**; (52 + 60) × 175 k + 4.2 mA = **23.8 mA max**.
+  - With BSC014N04LS it was (52 + 84) × 175 k + 2.65 = 26.5 mA typ, about 30 mA with max Qg (the review's 27–30 mA).
+  - Buck region (the normal 36 V case): only M1/M2 switch, so ≈ 12 mA as above.
+  - Dissipation: in buck-boost VIN is about 12–18 V. From VIN at 18 V: (18 − 6.35) × 19.1 mA = **0.22 W** (was 0.31 W). Above ≈ 1.3 A output ECON moves INTVCC to EXTVCC at 14.4 V: 0.15 W.
+  - The INTVCC regulator current limit is in the LT8705 DS, which was not read. TA03 runs a heavier 4-FET set at the same 175 kHz, so 19–24 mA is below what the reference already demands [assumed by similarity].
 - **Night drain (A4).**
   - The DS warns of a 305 kΩ internal load on EXTVCC [checked], and with MODE high (DCM) the automatic EXTVCC disconnect is not active [checked p.68].
   - So M6 (BSS84) is in series. It is driven by ECON through Q307 (VGS ≈ 10 V) and pulled down by 200 k.
@@ -147,6 +206,7 @@ All well below Isat 23 A.
   - Open NTC: TEMPSENSE > 96 % AVDD, battery-disconnect fault, no charging.
   - Shorted NTC: reads > 65 °C, over-temperature fault.
   - Both stop charging.
+- **Connector J302 (checkpoint 3):** JST GH **BM02B-GHS-TBT(LF)(SN)**, vertical SMD, LCSC **C161690** (stock 68,872). Footprint `Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical`; pin 1 = TEMPSENSE, pin 2 = GND as before. SMD, so it needs no pocket. Header 4.05 + 0.15 = 4.2 mm, GHR-02V-S housing 5.7 mm (JST GH DS p.3); mated ≤ 9.9 mm plus a 26 AWG exit bend ≈ 12 mm, inside the 14 mm limit anywhere on the board [calc, upper bound]. Rated 1 A, 50 V (DS p.1).
 - **MCU reads it** through TELE_TBAT (0x00, °C × 10). A second ADC on the node is not used (K5).
 
 ## 7. I2C isolation (D17, A3) and address
@@ -243,7 +303,7 @@ POUT = 112 W, D = 0.39, ΔIL = 3.26 A, IL,rms² = 64.9 A².
 | M1 + M2 Coss | about 70 nC × 36 V × ½ × 175 kHz | 0.22 |
 | M2 Q303 conduction | 0.61 × 64.9 × 11.4 mΩ | 0.44 |
 | D305 dead time | 0.8 V × 8 A × 2 × 40 ns × 175 kHz [assumed dead time] | 0.09 |
-| M4 Q305 conduction | 64.9 × 2.2 mΩ (1.4 at 10 V, derated for 6.35 V gate + hot) | 0.14 |
+| M4 Q305 conduction | 64.9 × 4.2 mΩ (BSC026N04LS, 3.0 at 6.35 V × 1.4 hot, §3a) | 0.27 |
 | L301 copper | 64.9 × 11 mΩ (9.17 typ × 1.2 hot) | 0.71 |
 | L301 core | [assumed] | 0.15 |
 | R313 RSENSE | 0.61 × 64.9 × 5 mΩ | 0.20 |
@@ -254,7 +314,7 @@ POUT = 112 W, D = 0.39, ΔIL = 3.26 A, IL,rms² = 64.9 A².
 | F301 fuse | 3.3² × about 6 mΩ [assumed] | 0.07 |
 | U301 bias (via EXTVCC) | 12 mA × 14.4 V | 0.17 |
 | Caps, gate drive misc. | | 0.05 |
-| **Total** | | **≈ 4.0 W (η ≈ 96.6 %)** |
+| **Total** | | **≈ 4.1 W (η ≈ 96.5 %)** |
 
 - Sanity check: the DC2703A measured 96.1 % at 36 V in, 15 A out [checked p.2]. The design review's H3 figure was about 4.5 W at 10 A.
 - At 46 V in, switching and snubber add about 0.35 W.
@@ -271,7 +331,7 @@ POUT = 112 W, D = 0.39, ΔIL = 3.26 A, IL,rms² = 64.9 A².
 | R318 | 0.23–0.37 W | |
 | R313 | 0.20 W | |
 | U301 | 0.17 W | Keep close to FETs; thermal vias on its EP |
-| Q305 (M4) | 0.14 W | |
+| Q305 (M4) | 0.27 W | BSC026N04LS (§3a) |
 | Q301 | 0.09 W | |
 | D305, D306 | | |
 | R303 | 0.07 W | |
@@ -286,11 +346,15 @@ Hot loops: input loop C305–C307 → Q302 → Q303 → R313; output loop Q305 �
 | U301 | LT8491EUKJ#PBF | C3682882 | 4 (consign, D15) | LT8491IUKJ (same package) |
 | U302 | TCA9801DGKR | C2677616 | 112 | TCA9803DGKR C2687966 (5,986), pin-compatible; see §7 |
 | Q301, Q302, Q303 | BSC070N10NS5 | C534364 | 18,186 | BSC040N10NS5 C534334 (35,965), same TDSON-8 |
-| Q304, Q305 | BSC014N04LS | C2760081 | 6,017 | BSC026N04LS C3039672 (25,337) |
+| Q304, Q305 | **BSC026N04LS** (checkpoint 3) | C3039672 | 25,333 | BSC016N04LS G C534294 (4,697), same TDSON-8 |
 | L301 | XAL1510-153MED | C3911455 | **137** | Würth/others ≤ 12 mm, 15 µH ≥ 15 A Isat to be found; MDA1870-150M (C2847589, 358), but height not checked |
 | R303, R322 | PA2512FKF7T0R006E | C728325 | 6,852 | MSH2512N2W0R006F C475780 (1,316) |
 | R313 | RLM25FEER005 | C185817 | 67,366 | LR2512-22R005F4 C108931 |
-| F301 | 0451010.MRL | C44479 | 26,108 | 2410FA-10A C2838934 |
+| F301 | 0451010.MRL | C44479 | 24,440 | 2410FA-10A C2838934 |
+| J301 | B2P-VH(LF)(SN) | C160315 | 247,089 | B2P-VH C20571196 (3,004) |
+| J302 | BM02B-GHS-TBT(LF)(SN) | C161690 | 68,872 | |
+| C343 | EEEFK2A330P (100 V 33 µF) | C178571 | **249** | RVT2A330M1010 C45162 (9,936), ESR not specified |
+| R308 | 0402WGF2152TCE 21.5 k | C25872 | 340,080 | |
 | D301 | SMCJ48CA (Littelfuse) | C151287 | 4,602 | C408370 (MDD) |
 | D303, D304 | CMMR1U-02 | C5354735 | 6,559 | |
 | D305, D306 | DFLS1100-7 | C107674 | 15,975 | |
@@ -301,9 +365,9 @@ Hot loops: input loop C305–C307 → Q302 → Q303 → R313; output loop Q305 �
 | C301–C307 | GRM32EC72A106KE05L | C576517 | 76,100 | FS32X106K101EGG C5156756 |
 | C308 | GRM32ER72A225KA35L | C86054 | 25,729 | |
 | C319–C323 | GRM32ER71H106KA12L | C77102 | 152,361 | |
-| C324 | MA25V100M6x6 (polymer) | C46550465 | 71,223 | |
+| C324 | **EEHZC1E101XP** (hybrid, checkpoint 3) | C178640 | 4,419 | EEHZA1E101XP C264047 (1,426) |
 | R332–R336 | 0.1 % FB set (RT0603BRD07261KL, PTFR0603B2K43P9, PTFR0603B22K1P9, RT0603BRD07121KL, PTFR0603B22K6N9) | see yaml | 2,020–5,719 | |
-| Others | UNI-ROYAL / Samsung / FH passives | see yaml | All > 100 except R308 35.7 k (193) | |
+| Others | UNI-ROYAL / Samsung / FH passives | see yaml | All > 100 | |
 
 ## 13. Open items and assumptions
 
@@ -312,5 +376,6 @@ Hot loops: input loop C305–C307 → Q302 → Q303 → R313; output loop Q305 �
 3. **VS2 worst case is 14.58 V** from the reference tolerance. Trim R333 at bring-up if needed.
 4. **The 8 A ceiling becomes 8.3 A** with the stocked 6 mΩ.
 5. **LP-mode input capacitance** (about 55 µF effective) and **night leakage** (CSPOUT/CSNOUT in shutdown, TCA9801 A-side leakage) must be measured.
-6. **Fuse DC rating** is from the LCSC listing only.
+6. ~~Fuse DC rating is from the LCSC listing only.~~ Checked against the Littelfuse DS at checkpoint 3 (§1).
+8. **C343 damping** relies on an assumed 1.5 µH cable inductance; hot-plug test with the real PV lead.
 7. **Absorb-hold with loads** (§9) needs firmware.

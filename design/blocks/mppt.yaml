@@ -12,10 +12,12 @@ parts:
   - ref: J301
     sym: "Connector_Generic:Conn_01x02"
     value: "PV in"
-    fp: "Connector_JST:JST_VH_S2P-VH_1x02_P3.96mm_Horizontal"
-    mpn: "S2P-VH(LF)(SN)"
-    lcsc: "C160355"
-    note: "Mate: VHR-2N housing, SVH-21T-P1.1 terminals, 16-18 AWG. THT tails trimmed flush"
+    fp: "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical"
+    mpn: "B2P-VH(LF)(SN)"
+    lcsc: "C160315"
+    height_mm: 10.9
+    mated_height_mm: 25.5
+    note: "VERTICAL (top-entry) THT, checkpoint 3: rear strip, single row, leads (1.14 mm sq post) over the rear pocket. JST VH DS p.3: post top 7.7 + 3.2 = 10.9 mm above the board (EasyEDA C160315 model 10.3 mm); p.2: VHR-2N housing 13.3 mm. Mated 25.5 mm = ~16.5 mm plug top + 16 AWG bend (R = OD = 3 mm) [assumed bend]. Mate: VHR-2N housing, SVH-41T-P1.1 terminals (20-16 AWG, DS p.2; SVH-21T is 22-18 AWG only). 10 A @ 16 AWG, 250 V (DS p.1). Stock 247089. Alt: C20571196 B2P-VH (3004). Tails trimmed flush"
     desc: "PV pigtail from the MC4 wall bulkhead, locking PV-only family (D2). Pin 1 = PV+, pin 2 = PV-. 10 A"
     pins: [PV_CONN_P, PV_CONN_N]
   - ref: F301
@@ -24,7 +26,9 @@ parts:
     fp: "Fuse:Fuse_Littelfuse-NANO2-451_453"
     mpn: "0451010.MRL"
     lcsc: "C44479"
-    desc: "PV fuse 10 A (spec block 2 fuse table). 125 V AC/DC rating per LCSC listing"
+    height_mm: 2.94
+    desc: "PV fuse 10 A (spec block 2 fuse table). 125 V AC/DC rated (> 46 V Voc)"
+    note: "Littelfuse 451/453 DS rev 06/15/17 p.2 [checked]: 10 A row = 125 V max, interrupting 35 A @ 125 VAC / 50 A @ 125 VDC / 400 A @ 32 VDC, 5.6 mOhm cold. (The 65 V rating in the review applies to the 12-20 A ratings only.) p.3 rerating: 10 x 0.75 x 0.97 = 7.3 A at 60 C > ~6 A panel Isc [assumed] and 3.3 A design. Body 2.94 mm max (p.4). Stock 24440"
     pins: [PV_CONN_P, PV_POS]
   - ref: D301
     sym: "Device:D_TVS"
@@ -100,6 +104,16 @@ parts:
     lcsc: "C86054"
     desc: "VIN pin bypass (TA03 CIN4)"
     pins: [PV_POS, GND]
+  - ref: C343
+    sym: "Device:C_Polarized"
+    value: "33u 100V elec"
+    fp: "Capacitor_SMD:CP_Elec_10x10"
+    mpn: "EEEFK2A330P"
+    lcsc: "C178571"
+    height_mm: 10.5
+    desc: "PV input damping capacitor (review M4): its ESR damps the ceramic CIN + PV cable LC on hot-plug; replaces the damping TA03 gets from 3 x 33 uF electrolytics. PV_POS to GND like C301-C304 (Q301 is in the PV- return, so GND is the PV return when on)"
+    note: "Panasonic FK DS: 100 V, 33 uF, size G 10 x 10.2 mm, impedance 0.70 Ohm max @100 kHz 20 C, ripple 200 mA (105 C), 105 C/2000 h, leakage 0.01 CV. Optimum damping R ~0.4 Ohm (calcs/mppt.md 2a). Stock 249 (low): alt RVT2A330M1010 C45162 (9936; 100 kHz ESR not specified in its DS)"
+    pins: [PV_POS, GND]
   - ref: R304
     sym: "Device:R"
     value: "10R"
@@ -148,15 +162,15 @@ parts:
     fp: "Resistor_SMD:R_0805_2012Metric"
     mpn: "0805W8F1103T5E"
     lcsc: "C17422"
-    desc: "SHDN divider top (DS Fig 19): start at VIN = 5.0 V; PV dark = LT8491 shut down (< 1 uA)"
+    desc: "SHDN divider top (DS Fig 19): start at VIN = 7.55 V typ (review L9); PV dark = LT8491 shut down (< 1 uA)"
     pins: [PV_POS, MPPT_SHDN]
   - ref: R308
     sym: "Device:R"
-    value: "35.7k"
+    value: "21.5k"
     fp: "Resistor_SMD:R_0402_1005Metric"
-    mpn: "0402WGF3572TCE"
-    lcsc: "C26975"
-    desc: "SHDN divider bottom (DS Fig 19)"
+    mpn: "0402WGF2152TCE"
+    lcsc: "C25872"
+    desc: "SHDN divider bottom (review L9: was 35.7k = 5.04 V start). 1.234 x 131.5/21.5 = 7.55 V on, 7.24 V off typ; 7.2-7.9 V on over SHDN tolerance (calcs/mppt.md 2)"
     pins: [MPPT_SHDN, GND]
   - ref: R309
     sym: "Device:R"
@@ -289,19 +303,21 @@ parts:
     pins: [MPPT_SW1, MPPT_SW2]
   - ref: Q304
     sym: "Transistor_FET:BSC070N10NS5"
-    value: "BSC014N04LS"
+    value: "BSC026N04LS"
     fp: "Package_TO_SOT_SMD:TDSON-8-1"
-    mpn: "BSC014N04LS"
-    lcsc: "C2760081"
-    desc: "M3 output bottom switch, 40 V 1.4 mOhm (bus clamped at 26 V). Symbol = generic SSSGD + D tab"
+    mpn: "BSC026N04LS"
+    lcsc: "C3039672"
+    desc: "M3 output bottom switch, 40 V 2.6 mOhm max @10 V (bus clamped at 26 V). Re-picked at checkpoint 3 (M5): Qg 32 nC typ vs 61 nC for BSC014N04LS. Symbol = generic SSSGD + D tab"
+    note: "Infineon BSC026N04LS DS Rev 2.3 p.3-4: RDS(on) 2.1/2.6 mOhm @10 V, 2.6/3.6 mOhm @4.5 V; Qg 32/45 nC (0-10 V), 16/22 nC (0-4.5 V); Qgd 5.2 nC; Ciss 2300 pF. Same PG-TDSON-8 S1-S3/G4/D5-8 pinout. Stock 25333. Alt: BSC016N04LS G C534294 (4697)"
     pins: {"1": MPPT_RSNS, "2": MPPT_RSNS, "3": MPPT_RSNS, "4": MPPT_G3, "5": MPPT_SW2}
   - ref: Q305
     sym: "Transistor_FET:BSC070N10NS5"
-    value: "BSC014N04LS"
+    value: "BSC026N04LS"
     fp: "Package_TO_SOT_SMD:TDSON-8-1"
-    mpn: "BSC014N04LS"
-    lcsc: "C2760081"
-    desc: "M4 output top switch, 40 V 1.4 mOhm: on 100 % in buck region; blocks night backfeed with M1-M3 off (body diode points to VOUT)"
+    mpn: "BSC026N04LS"
+    lcsc: "C3039672"
+    desc: "M4 output top switch, 40 V 2.6 mOhm max @10 V: on 100 % in buck region; blocks night backfeed with M1-M3 off (body diode points to VOUT). Re-picked (M5)"
+    note: "Infineon BSC026N04LS DS Rev 2.3 p.3-4: RDS(on) 2.1/2.6 mOhm @10 V, 2.6/3.6 mOhm @4.5 V; Qg 32/45 nC (0-10 V), 16/22 nC (0-4.5 V); Qgd 5.2 nC; Ciss 2300 pF. Same PG-TDSON-8 S1-S3/G4/D5-8 pinout. Stock 25333. Alt: BSC016N04LS G C534294 (4697)"
     pins: {"1": MPPT_SW2, "2": MPPT_SW2, "3": MPPT_SW2, "4": MPPT_G4, "5": MPPT_VOUT1}
   - ref: R313
     sym: "Device:R"
@@ -486,11 +502,13 @@ parts:
   - {<<: *cout50, ref: C323, desc: "Output cap after RSENSE2 (TA03 COUT2 10 uF x2)", pins: [VBUS, GND]}
   - ref: C324
     sym: "Device:C_Polarized"
-    value: "100u 25V polymer"
-    fp: "Capacitor_SMD:CP_Elec_6.3x5.8"
-    mpn: "MA25V100M6x6"
-    lcsc: "C46550465"
-    desc: "Output bulk, aluminium POLYMER (replaces TA03 COUT1 150 uF electrolytic): 30 mOhm ESR damps the ceramic output, 105 C/2000 h (~200 kh at 65 C). 6.3 x 6 mm"
+    value: "100u 25V hybrid"
+    fp: "Capacitor_SMD:CP_Elec_6.3x7.7"
+    mpn: "EEHZC1E101XP"
+    lcsc: "C178640"
+    height_mm: 7.8
+    desc: "Output bulk, Panasonic ZC hybrid polymer (replaces TA03 COUT1 150 uF electrolytic): 30 mOhm ESR damps the ceramic output; 125 C/4000 h. Review L4: was MA25V100M6x6 (leakage <= 500 uA)"
+    note: "Panasonic ZC DS: leakage I < 0.01 CV = 25 uA max at 25 V after 2 min (13 V bus: <= 25 uA, typically far less); ESR 30 mOhm (100 kHz, 20 C); ripple 1400 mA; size D8 6.3 x 7.7 mm, H 7.8 max. Stock 4419. Alt: EEHZA1E101XP C264047 (1426), same leakage spec, ESR 30 mOhm"
     pins: [VBUS, GND]
   - ref: R323
     sym: "Device:R"
@@ -809,10 +827,12 @@ parts:
   - ref: J302
     sym: "Connector_Generic:Conn_01x02"
     value: "Batt NTC"
-    fp: "Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal"
-    mpn: "SM02B-GHS-TB(LF)(SN)"
-    lcsc: "C189893"
-    note: "Mate: GHR-02V-S housing, SSHL-002T-P0.2 terminals"
+    fp: "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical"
+    mpn: "BM02B-GHS-TBT(LF)(SN)"
+    lcsc: "C161690"
+    height_mm: 4.2
+    mated_height_mm: 12.0
+    note: "Vertical (top-entry) SMD, checkpoint 3: no pocket needed. JST GH DS p.3: header 4.05 + 0.15 = 4.2 mm, GHR-02V-S housing 5.7 mm; mated <= 9.9 mm + 26 AWG bend ~2 mm = 12 mm (upper bound). Mate: GHR-02V-S housing, SSHL-002T-P0.2 terminals (26-30 AWG). Stock 68872"
     desc: "A-pack NTC, 10k @ 25 C, B 3380 (B3435 class OK). Pin 1 = TEMPSENSE, pin 2 = GND. Open = no charging (battery-disconnect fault)"
     pins: [MPPT_TSENSE, GND]
   - ref: R344

@@ -77,18 +77,29 @@ only). Qg 89 nC from 0.22 µF drops VCAP by ~0.4 V when the gate connects; the U
 DS §9.3.1.2.3 "CIN: Typical input capacitor of 0.1 µF" and §10 "> 22 nF" if the source is more than
 a few inches away [checked]. Ceramic, so a reversed pack is harmless.
 
-### 1.5 Fuses F101/F102: 15 A, Littelfuse 0451015.MRL (2410, fast)
+### 1.5 Fuses F101/F102: 20 A, Littelfuse 0451020.MRL (NANO2 2410, very fast) — checkpoint 3 (review M2/M3)
 
-- Spec table: battery 15 A, B-bus 15 A; D10 (on-board last resort), D23 (10 A per B port off board).
-- Worst-case continuous current 11 A discharge / 8 A charge (board_definition §4) = 73 % of rating.
-- **[assumed]** Littelfuse 451 series 65 V rating at 15 A, temperature rerating at 60 °C and cold
-  resistance (~4 mΩ). The Littelfuse PDF could not be downloaded this session (site returns HTML).
-  Check before ordering: at 60 °C rerating, 11 A may be close to the 75 % guideline.
-- **Footprint:** KiCad has no 2410 land pattern. The YAML uses `Fuse_2512_6332Metric` as a placeholder
-  (body 6.1 × 2.69 mm vs 6.3 × 3.2 mm). The Littelfuse 2410 land pattern must be imported before
-  layout (library task, checkpoint 3).
-- Hot-plug inrush into the bus ceramics flows through the body diode and the fuse; I²t of a few
-  hundred µF at 14.6 V is small [calc, not compared with the fuse I²t: assumed OK].
+Source: Littelfuse 451/453 series DS, rev 06/15/17 (LCSC C178980 copy) and rev 09/10/15 (C44480 copy) [checked].
+
+| | 0451015 (old, 15 A) | **0451020 (new, 20 A)** | Source |
+|---|---|---|---|
+| Voltage rating | 65 V | 65 V | DS p.2 table |
+| Interrupting rating | 150 A @ 65 VDC, 100 A @ 65 VAC, 400 A @ 32 VDC | same | DS p.2 (one group for 12–20 A) |
+| Cold resistance | 3.7 mΩ | 2.44 mΩ | DS p.2 |
+| Melting I²t (8 ms) | 97.8 A²s | 154 A²s | DS p.2 |
+| Rerating at 60 °C | ≈ 97 % | ≈ 97 % | DS p.3 curve ("in addition to the standard derating of 25 %") |
+| Usable continuous at 60 °C | 15 × 0.75 × 0.97 = **10.9 A** | 20 × 0.75 × 0.97 = **14.6 A** | [calc] |
+
+- Design current: 11 A worst-case discharge (Starlink 75 W boost from 11.5 V plus the Pi), 8.3 A charge (board_definition §4).
+- **15 A fails** (10.9 A < 11 A, and nothing left for ageing). Per the M3 rule the on-board fuses go to **20 A**: 11/14.6 = 75 % of the usable figure. The **15 A inline lead fuse (D10) still sets the harness protection**; the on-board part is a last-resort fuse for a board fault.
+- A sustained 15–20 A overload of the board copper is not reachable in normal operation: total load is capped by F401 (6.3 A) + F201 (5 A) + bias, and charge by RSENSE2 (8.3 A). The battery-path copper is sized for 15 A continuous (spec), and the inline 15 A fuse is in series with F101.
+- **Voltage:** 65 V ≥ 26 V bus TVS clamp and 14.6 V max pack. OK.
+- **Interrupting rating, stated honestly:** 400 A at 32 VDC. A 4S LiFePO4 pack (or up to four in parallel) can source several hundred amps to kA into a hard short until its BMS opens. **The on-board fuse is not rated to clear a pack-level bolted short.** The primary interrupters for that case are the **off-board inline fuses in each battery lead plus the pack BMS short-circuit protection (D10)**. The 20 A on-board fuse covers board-level faults behind the polarity FET and LM74500, where the fault current is limited by lead, inline-fuse and FET resistance. Requirement on the inline fuses: ≥ 32 VDC rating and ≥ 1 kA interrupting (automotive ATO/MINI class) [requirement; the inline part is not chosen here].
+- Optional upgrade if a higher on-board breaking capacity is wanted: **Littelfuse 0456020.ER** (NANO2 456, 20 A, 125 V, **1000 A @ 32 VDC**, 300 A @ 100 VDC, 2.3 mΩ; rerating ≈ 90 % at 60 °C → 13.5 A usable) [checked 456 DS rev 04/27/16 p.1–2]. LCSC **C99552**, stock 1,120. Body 10.1 × 3.1 mm; **KiCad has no 456 footprint, so it needs an LCSC import (C99552)** before it can be used.
+- **Footprint:** `Fuse:Fuse_Littelfuse-NANO2-451_453` (the KiCad 2410 land), replacing the 2512 placeholder. Body 6.10 × 2.69 × 2.69 mm (±0.25), DS p.4 → height_mm 2.94.
+- Loss at 11 A: 11² × 2.44 mΩ = 0.30 W each (cold R; was 0.45 W at 3.7 mΩ).
+- Hot-plug inrush into the bus ceramics flows through the body diode and the fuse. The I²t of a few hundred µF at 14.6 V is small against 154 A²s [calc, order of magnitude].
+- LCSC C178980, stock 25,439.
 
 ### 1.6 Behaviour notes (read these)
 
@@ -103,6 +114,18 @@ a few inches away [checked]. Ceramic, so a reversed pack is harmless.
   power-up. Mitigation is mechanical (keyed connectors, D2) plus the fuses. See report.
 - **Quiescent:** 80 µA typ / 130 µA max per LM74500 (DS §6.5) [checked] → 160–260 µA for two. They
   cannot be disabled at night: with EN low the load runs through the body diode (§8.4.1).
+
+### 1.6a J101 battery connector: vertical Mini-Fit Jr (checkpoint 3)
+
+- **Part:** Molex **39-28-1083** (5566-08A family, vertical, 8 circuits, dual row, no PCB peg, tin), LCSC **C293503**, stock 2,264. Footprint `Connector_Molex:Molex_Mini-Fit_Jr_5566-08A_2x04_P4.20mm_Vertical`. Mate unchanged: 39-01-2080 housing, 45750-3211 HCS terminals, 16 AWG.
+- **Sources:** the Molex sales drawing SD-5566-002 **could not be opened** (molex.com times out; the distributor copies found were product sheets for siblings 39-29-0083, 39-30-6062 and others with no drawing). Molex product sheets for the 5566 family give PC tail length 3.50 mm, 9.0 A per contact, 600 V, through-hole [checked, sibling-part sheets]. The pin geometry is from the KiCad footprint and the EasyEDA C293503 footprint, which agree [checked]. The body height is from the EasyEDA C293503 3D model [secondary source, assumed].
+- **Pin numbering:** in both the old 5569-08A2 (right-angle) and the new 5566-08A (vertical) footprint, pins 1–4 are one row at 4.2 mm pitch and 5–8 the other row, 5.5 mm away, with pin n facing pin n + 4 [checked both KiCad footprints and the EasyEDA C293503 footprint]. The pins dict is therefore unchanged: **A+ = 1,5 (column 1), GND = 2,6,3,7 (columns 2–3), B+ = 4,8 (column 4)**. Each pole is still one column pair through the mated housing.
+- **Pocket fit, a problem.** The brief assumed two rows 4.2 mm apart. On Mini-Fit Jr the **row pitch is 5.5 mm**; 4.2 mm is the column pitch.
+  - Lead centres span 5.5 mm in y. The lead cross-section is not in any document I could open; with a typical ~0.64 mm tail the lead envelope is ≈ 6.1 mm [assumed], against a 6.0 mm pocket (y 5–11).
+  - The plated pads are 3.3 mm tall in y, so the bottom copper and solder fillets span 5.5 + 3.3 = **8.8 mm**.
+  - **J101 therefore does not fit the 6 mm rear pocket with margin.** Options for the lead/CAD: widen the rear pocket locally under J101 to ≥ 9.5 mm in y (for example y 3–12.5 over J101's 12.6 mm x span plus pads), or turn J101 so its 4-pin rows run along y (needs 12.6 + 3.3 = 15.9 mm in y; worse). A single-row part cannot carry this pinout.
+- **Height:** header body 12.8 mm, tails 3.5 mm [EasyEDA model / Molex family sheet]. The 39-01-2080 receptacle is 18 × 15.1 × 19.6 mm (RS listing; which dimension is its height is not stated) [assumed]. Mated top ≈ 22.6 mm [assumed: 12.8 header + 19.6 housing − ~9.8 shroud overlap]. Add the 16 AWG exit bend (OD ≈ 3 mm, inner radius 2 × OD for the HCS terminals) ≈ 8 mm → **≈ 30.6 mm**, which **exceeds the 28 mm rear-strip limit** [assumed]. With a tight 1 × OD bend it is ≈ 28.6 mm, still marginal. **CAD must check this with the real Molex drawings.** Mitigations: 18 AWG per pin (two pins per pole = 2 × 9 A contact rating ≥ 15 A; OD ≈ 2.2 mm → ≈ 27 mm), or a cable that leaves the housing straight up through a lid gland.
+- Alternate with PCB pegs: 39-28-8080 class on `Molex_Mini-Fit_Jr_5566-08A2_2x04_P4.20mm_Vertical` (adds two 3 mm NPTH holes); not checked at JLC.
 
 ### 1.7 Bus TVS D101: SMBJ16A on VBUS
 
@@ -303,10 +326,30 @@ Inrush into the Witty Pi input capacitance C_WP: I = C_WP × dV/dt. **[assumed] 
 manual does not state it) → ≤ 0.9 A, well inside the 5 A slow-blow fuse and the FET.
 Turn-on delay before the ramp: gate falls from VBUS to VGS(th) through R201‖R202 (150 kΩ) into
 Ciss + C201 ≈ 14 nF → τ ≈ 2 ms.
-Turn-off (Q202 off): only R201 discharges the Miller cap: 2.5 V/470 kΩ = 5.3 µA → ~0.5 V/ms, so the
+Turn-off (Q202 off; SOA check in §4.3b): only R201 discharges the Miller cap: 2.5 V/470 kΩ = 5.3 µA → ~0.5 V/ms, so the
 output falls over ~20 ms. With the Witty Pi still drawing ≤ 3 A until its own input stops (it is a
 buck, ~6 V UVLO [assumed]) the FET sees ~10 W for ~10 ms ≈ 0.1 J. A slow turn-off is acceptable here
 (it happens only at the supervisor trip or an MCU last-resort cycle); confirm on the bench.
+
+### 4.3b Turn-off SOA check (review M1, checkpoint 3)
+
+Source: SiS443DN DS (Vishay 63253, S13-1708 Rev. C), p.4 "Single Pulse Power, Junction-to-Ambient" and "Safe Operating Area" [checked, read from the plots].
+
+- **Turn-off ramp [calc]:** gate current on the Miller plateau = 2.5 V / R201 470 k = 5.3 µA into C201 + Crss = 10.3 nF → **0.52 V/ms**. C203 (gate-source) does not enter the plateau slew; it only delays the start by ~0.2 s, while the FET is still fully on.
+- **Load model [assumed]:** Witty Pi = constant-power load P_L = 29 W input (26 W Pi load at 90 % efficiency, W2) down to its ~6 V UVLO. FET power P(V_out) = P_L × (V_BUS/V_out − 1).
+
+| Event | V_BUS | Ramp V_BUS → 6 V | Average P | Peak P (at 6 V) | Energy |
+|---|---|---|---|---|---|
+| Supervisor trip | 11.5 V | 10.6 ms | 10.5 W | 26.6 W | 0.11 J |
+| MCU last-resort cycle while charging | 14.4 V | 16.2 ms | 14.5 W | 40.6 W | 0.23 J |
+
+(Average = P_L × [V_BUS/ΔV × ln(V_BUS/6) − 1].)
+
+- **SOA read from the DS (TA = 25 °C, single pulse, J-A):** about 65 W at 10 ms, about 20 W at 100 ms, and above 100 W at 1 ms. The SOA plot's dashed lines give the same (10 ms ≈ 1.7 A at 40 V ≈ 70 W; 100 ms ≈ 19 W). By log interpolation, 16 ms ≈ 51 W.
+- **Derating to 60 °C ambient:** ΔT 125 → 90 K, ×0.72 → **≈ 37 W for 16 ms, ≈ 47 W for 10 ms**. The 0.15 W steady loss before the trip adds about 12 K and is already inside this margin.
+- **Result: inside the SOA.** The worst average (14.5 W over 16 ms) is ≈ 40 % of the derated 16 ms rating. The peak (40.6 W) occurs only in the last ~1 ms, where the rating is > 70 W derated. The Witty Pi dropout tail (≈ 5 A × ≈ 9 V ≈ 45 W for ≈ 3 ms as V_out falls from 6 V to the Pi's brown-out) is ≈ 65 % of the derated ~3 ms figure (≈ 70 W) [assumed Witty Pi behaviour].
+- **Decision: no change** to R201/R202/C201. The slow turn-off stays (it also keeps the output edge gentle for the Witty Pi).
+- If bench tests show a lower Witty Pi UVLO, or repeated trips within seconds, the smallest fix is a faster turn-off path. Simply lowering R201 to 100 k would also need R202 → 47 k to keep VGS(on) = −0.68 × V_BUS, and that makes the turn-on ramp 4.7× faster (inrush ≈ 4 A into 220 µF) unless C201 is also raised ×4.7 (47 nF), which in turn needs C203 ≥ 2.2 µF for H1. That is a three-part change, so it is not done unless the bench shows a need. Bench check: scope VDS and I_D of Q201 at a supervisor trip with the Pi at full load.
 
 ### 4.3a Gate-source capacitor C203 (review finding H1) [calc]
 
@@ -328,10 +371,24 @@ delay); the Miller slew rate and inrush (§4.3) are unchanged; turn-off is slowe
 - Gate-driver Iq when ON: VBUS/(R201 + R202) = 19 µA @ 13.2 V; plus 4.5 µA SUP_OK→R203/R204.
   OFF: ~0 (IDSS ≤ 1 µA [checked]).
 
-### 4.5 F201: 5 A slow-blow, Bourns SF-1206S500-2
+### 4.5 F201: 5 A Slo-Blo, Littelfuse 0452005.MRL (NANO2 2410) — checkpoint 3 (review M2)
 
-D16. Max load 2.9 A (W2) = 58 % of rating. **[assumed]** 1206 slow-blow, ≥ 32 V DC rating and
-60 °C rerating; datasheet not read this session.
+| | Bourns SF-1206S500-2 (old) | **Littelfuse 0452005.MRL (new)** |
+|---|---|---|
+| Voltage rating | 32 VDC | **125 V AC/DC** |
+| Interrupting rating | 50 A @ 32 VDC | **50 A @ 125 VAC/VDC, 300 A @ 32 VDC** |
+| Cold resistance | 13 mΩ | 13.6 mΩ |
+| Melting I²t | 2.53 A²s (at 10 × In) | 53.7 A²s (8 ms) |
+| Rerating at 60 °C | ≈ 95 % (Bourns thermal derating curve p.3) | ≈ 97 % (452 DS p.2, in addition to the 25 % rule) |
+| Package | 1206 | 2410, 6.10 × 2.69 × 2.69 mm |
+| Source | Bourns SF-1206S DS p.1, p.3 [checked] | Littelfuse 452/454 DS rev 11/23/16 p.1–3 [checked] |
+
+- Load: 2.9 A worst (W2). Usable at 60 °C: 5 × 0.75 × 0.97 = **3.6 A** ≥ 2.9 A [calc].
+- Voltage: 125 V ≫ 26 V bus clamp. The Bourns part's 32 V was only 6 V above the clamp.
+- **Interrupting rating, stated honestly:** a short at the Witty Pi lead is fed from the bus (packs through F101/F102, the polarity FETs, the shunt and Q201). Prospective current is roughly 13 V / (50–70 mΩ loop) ≈ 200–260 A [calc, assumed loop resistance]. That is **inside 300 A @ 32 VDC** (the Bourns part's 50 A was not). For a lower-resistance fault the pack BMS and inline fuses are the backstop (D10).
+- Slo-Blo kept (D16): 200 % for 1–60 s, 800 % for 0.02–0.1 s (DS p.1), well above the ≤ 0.9 A soft-start inrush.
+- Footprint `Fuse:Fuse_Littelfuse-NANO2-451_453` (452 uses the same 2410 body as 451). Area +~10 mm² over the 1206.
+- LCSC **C66503**, stock 13,587. Alt 0454005.MR C179007 (864).
 
 ### 4.6 Witty Pi side [checked, manual rev 1.03]
 
@@ -345,12 +402,12 @@ diodes" (p. 5, line 100; §power, lines 299–311), so the Witty Pi cannot back-
 | Element | Typical (3 A discharge, Pi 0.8 A) | Worst (11 A design case, Pi 2.9 A) |
 |---|---|---|
 | Q101 or Q102 (one input carrying all) | 0.02 W | 0.24 W |
-| F101/F102 (cold R ~4 mΩ [assumed]) | 0.04 W | 0.48 W |
+| F101/F102 (cold R 2.44 mΩ [checked], 20 A) | 0.02 W | 0.30 W |
 | R101 shunt 2 mΩ | 0.02 W | 0.24 W |
 | Q201 | 0.01 W | 0.15 W |
-| F201 (~15 mΩ [assumed]) | 0.01 W | 0.13 W |
+| F201 (13.6 mΩ [checked]) | 0.01 W | 0.11 W |
 | Supervisor + LM74500 bias (~0.25 mA × 13 V) | 0.003 W | 0.003 W |
-| **Total** | **≈ 0.1 W** | **≈ 1.2 W** |
+| **Total** | **≈ 0.1 W** | **≈ 1.0 W** |
 
 At 15 A (fuse rating, not a design case) the input path alone is ~1.4 W. None of these parts need the
 heat edge; keep them near the battery connectors (x = 54, y 40–65) with large copper.
@@ -376,7 +433,8 @@ the bus side.
 |---|---|---|---|---|
 | U101, U102 | LM74500QDDFRQ1 | C5219210 | **1** | No pin-compatible alternate; plan B SLVA139 P-FET (different footprint, D15). Buy/consign now |
 | Q101, Q102 | BSC014N06NS | C113391 | 29,828 | BSC016N06NS C454269 (9,998), same TDSON-8 FL pinout |
-| F101, F102 | Littelfuse 0451015.MRL (2410) | C44480 | 25,121 | none checked in 2410; 1206 F1206HC15A0TM C310991 (8,043) not recommended at 15 A |
+| F101, F102 | **Littelfuse 0451020.MRL** (2410, 20 A; checkpoint 3) | C178980 | 25,439 | 0456020.ER C99552 (1,120), 1000 A @ 32 VDC, needs footprint import |
+| J101 | **Molex 39-28-1083** (vertical; checkpoint 3) | C293503 | 2,264 | 39-28-8080 class with pegs (not checked) |
 | R101 | LR2512-23R002F4 2 mΩ | C154685 | 27,983 | RLP25FEER002 C160590 (49,435) |
 | U103 | INA226AIDGSR | C49851 | 43,820 | INA226AIDGST C2653870 (835) |
 | D101 | SMBJ16A | C133672 | 9,689 | SMBJ16A C151923 (7,859) |
@@ -384,7 +442,7 @@ the bus side.
 | U105 | TPS3701DDCR | C132788 | 25,703 | TPS3701DDCT C132027 (193) |
 | U106 | SN74LVC1G17DBVR | C7836 | 34,048 | 74LVC1G17GV C19829593 (3,804) |
 | Q201 | SIS443DN-T1-GE3 | C142539 | 11,337 | SIS443DN (TOKMAS) C48586476 (116); DMP4015SPSQ-13 C384564 (1,184, PowerDI5060 footprint) |
-| F201 | Bourns SF-1206S500-2 | C913282 | 5,056 | Littelfuse 0437005.WR C99541 (2,135) [series type not checked] |
+| F201 | **Littelfuse 0452005.MRL** (2410 Slo-Blo; checkpoint 3) | C66503 | 13,587 | 0454005.MR C179007 (864) |
 | Q202, Q203 | BSS138LT1G | C82045 | 608,524 | BSS138 C52895 (80,376) |
 | C101, C103 | CL10B224KB8NNNC 220n 50V | C64705 | 292,680 | |
 | C105, C106 | GRM32ER71H106KA12L 10µ 50V 1210 | C77102 | 152,213 | |

@@ -4,9 +4,9 @@
 
 | Ref | Function | MPN | LCSC | Footprint | Pins |
 |---|---|---|---|---|---|
-| J101 | Battery A + B-bus in | 39-30-1082 | C587492 | `Connector_Molex:Molex_Mini-Fit_Jr_5569-08A2_2x04_P4.20mm_Horizontal` | 1=PWRIN_A_CONN, 5=PWRIN_A_CONN, 2=GND, 6=GND, 3=GND, 7=GND, 4=PWRIN_B_CONN, 8=PWRIN_B_CONN |
-| J301 | PV in | S2P-VH(LF)(SN) | C160355 | `Connector_JST:JST_VH_S2P-VH_1x02_P3.96mm_Horizontal` | 1=PV_CONN_P, 2=PV_CONN_N |
-| J302 | Batt NTC | SM02B-GHS-TB(LF)(SN) | C189893 | `Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal` | 1=MPPT_TSENSE, 2=GND |
+| J101 | Battery A + B-bus in | 39-28-1083 | C293503 | `Connector_Molex:Molex_Mini-Fit_Jr_5566-08A_2x04_P4.20mm_Vertical` | 1=PWRIN_A_CONN, 5=PWRIN_A_CONN, 2=GND, 6=GND, 3=GND, 7=GND, 4=PWRIN_B_CONN, 8=PWRIN_B_CONN |
+| J301 | PV in | B2P-VH(LF)(SN) | C160315 | `Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical` | 1=PV_CONN_P, 2=PV_CONN_N |
+| J302 | Batt NTC | BM02B-GHS-TBT(LF)(SN) | C161690 | `Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical` | 1=MPPT_TSENSE, 2=GND |
 | J401 | Starlink + Witty Pi out | 43045-0609 | C587578 | `Connector_Molex:Molex_Micro-Fit_3.0_43045-0610_2x03-1MP_P3.00mm_Horizontal` | 1=SL_OUT, 4=SL_OUT, 2=GND, 5=GND, 3=WPOUT_VOUT, 6=GND |
 | J503 | SWD TC2030-NL |  |  | `Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical` | 1=+3V3, 2=MCU_SWDIO, 3=MCU_NRST, 4=MCU_SWCLK, 5=GND |
 | J501 | Pi link (GH 12) | SM12B-GHS-TB(LF)(SN) | C265421 | `Connector_JST:JST_GH_SM12B-GHS-TB_1x12-1MP_P1.25mm_Horizontal` | 1=MCU_PI_3V3, 2=MCU_PI_SDA, 3=MCU_PI_SCL, 4=GND, 5=MCU_PI_TXD, 6=MCU_PI_RXD, 7=GND, 8=MCU_PI_GPIO8, 9=MCU_PI_GPIO17, 10=MCU_PI_GPIO27, 11=MCU_PI_GPIO4, 12=MCU_PI_GPIO26 |

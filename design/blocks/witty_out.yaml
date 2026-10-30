@@ -15,6 +15,8 @@ parts:
     mpn: "SIS443DN-T1-GE3"
     lcsc: "C142539"
     desc: "High-side P-FET, -40 V, 11.7 mOhm max @ -10 V, 16 mOhm @ -4.5 V"
+    height_mm: 1.12
+    note: "Height: PowerPAK 1212-8 A max 1.12 mm (Vishay pkg drawing 71656, PDF p.7 of the LCSC SiS443DN DS). Slow turn-off is inside the SOA (DS p.4 single-pulse J-A power; calcs/power_in.md 4.3b)"
     pins: {S: VBUS, G: WPOUT_GATE, D: WPOUT_SW}
   - ref: R201
     sym: "Device:R"
@@ -90,11 +92,13 @@ parts:
     pins: [WP_OFF, GND]
   - ref: F201
     sym: "Device:Fuse"
-    value: "5A slow 1206"
-    fp: "Fuse:Fuse_1206_3216Metric"
-    mpn: "SF-1206S500-2"
-    lcsc: "C913282"
-    desc: "Witty Pi output fuse, 5 A slow-blow (D16)"
+    value: "5A slow 125V 2410"
+    fp: "Fuse:Fuse_Littelfuse-NANO2-451_453"
+    mpn: "0452005.MRL"
+    lcsc: "C66503"
+    height_mm: 2.94
+    desc: "Witty Pi output fuse, 5 A Slo-Blo (D16). Re-picked at checkpoint 3 (M2): was Bourns SF-1206S500-2 (32 VDC, only 50 A @ 32 VDC interrupting)"
+    note: "Littelfuse 452/454 DS (rev 11/23/16) p.1: 5 A, 125 V, interrupting 50 A @ 125 VAC/VDC / 300 A @ 32 VDC, 13.6 mOhm cold, I2t 53.7 A2s; p.2 rerating ~97 % at 60 C on top of the 75 % rule -> 3.6 A usable > 2.9 A worst load. Body 6.10 x 2.69 x 2.69 mm (p.3). Stock 13587. Alt: 0454005.MR C179007 (864)"
     pins: [WPOUT_SW, WPOUT_VOUT]
   - ref: C202
     sym: "Device:C"

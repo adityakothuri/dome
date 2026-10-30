@@ -36,6 +36,9 @@ board:
     rear:  {x: [5, 89], y: [5, 11]}
     front: {x: [5, 89], y: [56, 64]}
   tht_boss_clearance_mm: 4
+  # Footprints exempt from the THT rule, with the reason (their holes carry no lead):
+  tht_rule_exempt:
+    J503: "Tag-Connect TC2030-NL: NPTH alignment holes only; the probe is used on the bench, outside the enclosure"
   # Test points are bare copper pads on the BOTTOM layer (no components there, the
   # underside stays flat): checkpoint 2 area decision.
   test_points_on_bottom: true
@@ -91,6 +94,14 @@ lcsc_imports:
 
 # ERC waivers: {type, match, reason}. Every waiver needs a reason.
 erc_waivers: []
+
+# Placement (checkpoint 3): one file per sheet, merged by build.py, used by gen_pcb.py.
+placement_files:
+  - design/placement/power_in.yaml
+  - design/placement/witty_out.yaml
+  - design/placement/mppt.yaml
+  - design/placement/starlink.yaml
+  - design/placement/mcu.yaml
 
 blocks:
   - design/blocks/power_in.yaml

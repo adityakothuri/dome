@@ -1,10 +1,12 @@
 # Dome A board build. Everything under kicad/, kicad_dome_sensor/ and out/ is
 # generated: change design/*.yaml and run `make`.
 PY := .venv/bin/python
+CADPY := .venv-cad/bin/python
+KIPY := kipython
 
-.PHONY: all lib main breakout docs clean
+.PHONY: all lib main pcb breakout docs clean
 
-all: main breakout docs
+all: main pcb breakout docs
 
 lib:
 	$(PY) scripts/import_lcsc.py
@@ -15,6 +17,15 @@ main:
 	$(PY) scripts/check_pins.py
 	$(PY) scripts/check_netlist.py
 	kicad-cli sch export pdf -o out/dome_a_schematic.pdf kicad/dome_a.kicad_sch
+
+# board: generate the placed board, placement gate (DRC + parity + rules), 3D height gate,
+# plots and renders
+pcb:
+	$(PY) scripts/build.py pcb
+	$(CADPY) scripts/check_3d.py
+	$(PY) scripts/plot_place.py
+	kicad-cli pcb render --side top --zoom 1 -w 2000 -h 1500 -o out/dome_a_top.png kicad/dome_a.kicad_pcb
+	kicad-cli pcb render --rotate=-45,0,30 --zoom 0.9 -w 2000 -h 1500 -o out/dome_a_iso.png kicad/dome_a.kicad_pcb
 
 breakout:
 	$(PY) scripts/build.py sch erc --design design/breakout.yaml

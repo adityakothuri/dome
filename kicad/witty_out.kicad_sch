@@ -1406,6 +1406,15 @@
 				(hide yes)
 			)
 		)
+		(property "Note" "Height: PowerPAK 1212-8 A max 1.12 mm (Vishay pkg drawing 71656, PDF p.7 of the LCSC SiS443DN DS). Slow turn-off is inside the SOA (DS p.4 single-pulse J-A power; calcs/power_in.md 4.3b)"
+			(at 39.37 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "6b8bc845-bab1-5c4c-bbca-8f5ab5cf01cc")
 		)
@@ -2907,7 +2916,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "5A slow 1206"
+		(property "Value" "5A slow 125V 2410"
 			(at 22.86 95.25 0)
 			(effects
 				(font
@@ -2916,7 +2925,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+		(property "Footprint" "Fuse:Fuse_Littelfuse-NANO2-451_453"
 			(at 20.32 93.98 0)
 			(effects
 				(font
@@ -2934,7 +2943,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Witty Pi output fuse, 5 A slow-blow (D16)"
+		(property "Description" "Witty Pi output fuse, 5 A Slo-Blo (D16). Re-picked at checkpoint 3 (M2): was Bourns SF-1206S500-2 (32 VDC, only 50 A @ 32 VDC interrupting)"
 			(at 20.32 93.98 0)
 			(effects
 				(font
@@ -2943,7 +2952,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "SF-1206S500-2"
+		(property "MPN" "0452005.MRL"
 			(at 20.32 93.98 0)
 			(effects
 				(font
@@ -2952,7 +2961,16 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C913282"
+		(property "LCSC" "C66503"
+			(at 20.32 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Littelfuse 452/454 DS (rev 11/23/16) p.1: 5 A, 125 V, interrupting 50 A @ 125 VAC/VDC / 300 A @ 32 VDC, 13.6 mOhm cold, I2t 53.7 A2s; p.2 rerating ~97 % at 60 C on top of the 75 % rule -> 3.6 A usable > 2.9 A worst load. Body 6.10 x 2.69 x 2.69 mm (p.3). Stock 13587. Alt: 0454005.MR C179007 (864)"
 			(at 20.32 93.98 0)
 			(effects
 				(font
@@ -3032,7 +3050,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 44.45 95.25 0)
+		(at 49.53 95.25 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3040,7 +3058,7 @@
 		(dnp no)
 		(uuid "ff7d7b4f-ab5a-59a3-a6ed-1a1b9b7a2aae")
 		(property "Reference" "C202"
-			(at 48.26 93.98 0)
+			(at 53.34 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3049,7 +3067,7 @@
 			)
 		)
 		(property "Value" "100n 50V X7R"
-			(at 48.26 96.52 0)
+			(at 53.34 96.52 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3058,7 +3076,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 44.45 95.25 0)
+			(at 49.53 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3067,7 +3085,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 44.45 95.25 0)
+			(at 49.53 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3076,7 +3094,7 @@
 			)
 		)
 		(property "Description" "Output HF bypass / ESD at the connector"
-			(at 44.45 95.25 0)
+			(at 49.53 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3085,7 +3103,7 @@
 			)
 		)
 		(property "MPN" "CC0603KRX7R9BB104"
-			(at 44.45 95.25 0)
+			(at 49.53 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3094,7 +3112,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 44.45 95.25 0)
+			(at 49.53 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3119,8 +3137,8 @@
 	)
 	(wire
 		(pts
-			(xy 44.45 91.44)
-			(xy 44.45 88.9)
+			(xy 49.53 91.44)
+			(xy 49.53 88.9)
 		)
 		(stroke
 			(width 0)
@@ -3130,7 +3148,7 @@
 	)
 	(global_label "WPOUT_VOUT"
 		(shape bidirectional)
-		(at 44.45 88.9 90)
+		(at 49.53 88.9 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3140,7 +3158,7 @@
 		)
 		(uuid "1ff0a3fd-78c0-512d-a892-f601371ff5fc")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 44.45 88.9 90)
+			(at 49.53 88.9 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3151,8 +3169,8 @@
 	)
 	(wire
 		(pts
-			(xy 44.45 99.06)
-			(xy 44.45 101.6)
+			(xy 49.53 99.06)
+			(xy 49.53 101.6)
 		)
 		(stroke
 			(width 0)
@@ -3162,7 +3180,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 44.45 101.6 270)
+		(at 49.53 101.6 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3172,7 +3190,7 @@
 		)
 		(uuid "7ad59a1a-2d2f-5cd2-b428-18131a2f793c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 44.45 101.6 270)
+			(at 49.53 101.6 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3183,15 +3201,15 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 68.58 80.01 0)
+		(at 73.66 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "b64db62c-f5d5-5ec3-ad72-919d11980a2b")
 		(property "Reference" "TP201"
-			(at 69.85 78.74 0)
+			(at 74.93 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3200,7 +3218,7 @@
 			)
 		)
 		(property "Value" "WP_VOUT"
-			(at 69.85 81.28 0)
+			(at 74.93 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3209,7 +3227,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 68.58 80.01 0)
+			(at 73.66 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3218,7 +3236,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 68.58 80.01 0)
+			(at 73.66 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3227,7 +3245,7 @@
 			)
 		)
 		(property "Description" "Test point (output after fuse)"
-			(at 68.58 80.01 0)
+			(at 73.66 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3236,7 +3254,7 @@
 			)
 		)
 		(property "MPN" "-"
-			(at 68.58 80.01 0)
+			(at 73.66 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3245,7 +3263,7 @@
 			)
 		)
 		(property "LCSC" "-"
-			(at 68.58 80.01 0)
+			(at 73.66 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3267,8 +3285,8 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 80.01)
-			(xy 68.58 82.55)
+			(xy 73.66 80.01)
+			(xy 73.66 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3278,7 +3296,7 @@
 	)
 	(global_label "WPOUT_VOUT"
 		(shape bidirectional)
-		(at 68.58 82.55 270)
+		(at 73.66 82.55 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3288,7 +3306,7 @@
 		)
 		(uuid "693930b3-caa0-51a0-a901-043a523ae7f2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 68.58 82.55 270)
+			(at 73.66 82.55 270)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3299,15 +3317,15 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 85.09 80.01 0)
+		(at 90.17 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "b54845a0-74db-5926-99b1-966726d22b2f")
 		(property "Reference" "TP202"
-			(at 86.36 78.74 0)
+			(at 91.44 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3316,7 +3334,7 @@
 			)
 		)
 		(property "Value" "WP_GATE"
-			(at 86.36 81.28 0)
+			(at 91.44 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3325,7 +3343,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 85.09 80.01 0)
+			(at 90.17 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3334,7 +3352,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 85.09 80.01 0)
+			(at 90.17 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3343,7 +3361,7 @@
 			)
 		)
 		(property "Description" "Test point (P-FET gate)"
-			(at 85.09 80.01 0)
+			(at 90.17 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3352,7 +3370,7 @@
 			)
 		)
 		(property "MPN" "-"
-			(at 85.09 80.01 0)
+			(at 90.17 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3361,7 +3379,7 @@
 			)
 		)
 		(property "LCSC" "-"
-			(at 85.09 80.01 0)
+			(at 90.17 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3383,8 +3401,8 @@
 	)
 	(wire
 		(pts
-			(xy 85.09 80.01)
-			(xy 85.09 82.55)
+			(xy 90.17 80.01)
+			(xy 90.17 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3393,7 +3411,7 @@
 		(uuid "8b56d9ee-e146-59bb-b705-fb03c488127c")
 	)
 	(label "WPOUT_GATE"
-		(at 85.09 82.55 270)
+		(at 90.17 82.55 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3405,15 +3423,15 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 102.87 80.01 0)
+		(at 107.95 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "867de0a7-7557-56d4-958f-c5d7782c166e")
 		(property "Reference" "TP203"
-			(at 104.14 78.74 0)
+			(at 109.22 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3422,7 +3440,7 @@
 			)
 		)
 		(property "Value" "WP_EN"
-			(at 104.14 81.28 0)
+			(at 109.22 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3431,7 +3449,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 102.87 80.01 0)
+			(at 107.95 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3440,7 +3458,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 102.87 80.01 0)
+			(at 107.95 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3449,7 +3467,7 @@
 			)
 		)
 		(property "Description" "Test point (enable = SUP_OK AND NOT WP_OFF)"
-			(at 102.87 80.01 0)
+			(at 107.95 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3458,7 +3476,7 @@
 			)
 		)
 		(property "MPN" "-"
-			(at 102.87 80.01 0)
+			(at 107.95 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3467,7 +3485,7 @@
 			)
 		)
 		(property "LCSC" "-"
-			(at 102.87 80.01 0)
+			(at 107.95 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3489,8 +3507,8 @@
 	)
 	(wire
 		(pts
-			(xy 102.87 80.01)
-			(xy 102.87 82.55)
+			(xy 107.95 80.01)
+			(xy 107.95 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3499,7 +3517,7 @@
 		(uuid "bda9d623-aef5-5eef-a569-458013973f98")
 	)
 	(label "WPOUT_EN"
-		(at 102.87 82.55 270)
+		(at 107.95 82.55 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3511,15 +3529,15 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 118.11 80.01 0)
+		(at 123.19 80.01 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "4535c4b7-83ed-5f4b-9aa6-1830927dbb40")
 		(property "Reference" "TP204"
-			(at 119.38 78.74 0)
+			(at 124.46 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3528,7 +3546,7 @@
 			)
 		)
 		(property "Value" "WP_OFF"
-			(at 119.38 81.28 0)
+			(at 124.46 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3537,7 +3555,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 118.11 80.01 0)
+			(at 123.19 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3546,7 +3564,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 118.11 80.01 0)
+			(at 123.19 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3555,7 +3573,7 @@
 			)
 		)
 		(property "Description" "Test point"
-			(at 118.11 80.01 0)
+			(at 123.19 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3564,7 +3582,7 @@
 			)
 		)
 		(property "MPN" "-"
-			(at 118.11 80.01 0)
+			(at 123.19 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3573,7 +3591,7 @@
 			)
 		)
 		(property "LCSC" "-"
-			(at 118.11 80.01 0)
+			(at 123.19 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3595,8 +3613,8 @@
 	)
 	(wire
 		(pts
-			(xy 118.11 80.01)
-			(xy 118.11 82.55)
+			(xy 123.19 80.01)
+			(xy 123.19 82.55)
 		)
 		(stroke
 			(width 0)
@@ -3606,7 +3624,7 @@
 	)
 	(global_label "WP_OFF"
 		(shape bidirectional)
-		(at 118.11 82.55 270)
+		(at 123.19 82.55 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3616,7 +3634,7 @@
 		)
 		(uuid "b0884422-93f6-5e74-96b3-343c95b404f1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 118.11 82.55 270)
+			(at 123.19 82.55 270)
 			(effects
 				(font
 					(size 1.27 1.27)

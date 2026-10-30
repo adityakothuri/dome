@@ -28,6 +28,19 @@ any IC. The findings are about behaviour in fault and transient cases, and about
 | L8 | **Fixed.** U402 is on the same MSOP-10 footprint as U103 |
 | L2–L6, L9, L10 | Open, low; tracked for checkpoint 3 and firmware |
 
+### Checkpoint 3 re-picks (2026-10-30)
+
+| # | Status |
+|---|---|
+| M1 | **Closed, no change.** SiS443DN turn-off (≤ 16 ms, ≤ 14.5 W avg, 40 W peak) is ≈ 40 % of the 60 °C-derated single-pulse rating (DS p.4) (calcs/power_in.md §4.3b). Bench-check VDS/ID at a trip |
+| M2 | **Fixed (ratings stated).** F101/F102 0451020.MRL: 65 V, 400 A @ 32 VDC. F201 0452005.MRL: 125 V, 300 A @ 32 VDC (was 32 V / 50 A). F301 0451010.MRL is 125 V (YAML text corrected, DS-checked). Pack-level shorts rely on the inline lead fuses + BMS (D10); upgrade path 0456020.ER (1 kA) needs an import (C99552) |
+| M3 | **Fixed.** 15 A gives 10.9 A at 60 °C (< 11 A), so F101/F102 → 20 A (14.6 A usable). The 15 A inline fuse still sets harness protection |
+| M4 | **Fixed.** C343 EEE-FK2A330P 33 µF 100 V (0.70 Ω @ 100 kHz) on PV_POS–GND. Stock 249; hot-plug test still required |
+| M5 | **Fixed.** Q304/Q305 → BSC026N04LS (Qg 32 nC vs 61 nC). INTVCC in buck-boost ≈ 19 mA typ / 24 mA max (was ≈ 27–30); M4 loss +0.13 W |
+| L4 | **Fixed.** C324 MA25V100M6x6 (≤ 500 µA leakage) → Panasonic EEH-ZC1E101XP (≤ 25 µA), CP_Elec_6.3x7.7 |
+| L9 | **Fixed.** R308 35.7 k → 21.5 k: LT8491 starts at 7.55 V typ (7.24–7.85 V) |
+| Connectors | J101 → 39-28-1083 vertical (**rows are 5.5 mm apart: does not fit a 6 mm pocket; mated height ≈ 30.6 mm [assumed] vs the 28 mm limit**, calcs/power_in.md §1.6a). J301 → B2P-VH vertical THT (rear pocket, ≈ 25.5 mm mated). J302 → BM02B-GHS-TBT vertical SMD. J401 is SMD (no pocket) |
+
 ## Findings (ranked)
 
 | # | Sev | Sheet | Refs / nets | What is wrong | Evidence | Fix | Tag |
