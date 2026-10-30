@@ -39,7 +39,7 @@ HOLE_FP = ("MountingHole", "MountingHole_3.2mm_M3_Pad_Via")
 DRU = """(version 1)
 (rule "THT leads only over the plate pockets"
   (constraint disallow pad)
-  (condition "(A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && !A.memberOfFootprint('H*'){exempt} && !A.enclosedByArea('POCKET_REAR') && !A.enclosedByArea('POCKET_FRONT')"))
+  (condition "(A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && !A.memberOfFootprint('H*'){exempt} && {pockets}"))
 {fine_pitch}(rule "No THT leads on the boss islands"
   (constraint disallow pad)
   (condition "(A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && !A.memberOfFootprint('H*'){exempt} && (A.intersectsArea('BOSS_1') || A.intersectsArea('BOSS_2') || A.intersectsArea('BOSS_3') || A.intersectsArea('BOSS_4'))"))
@@ -281,8 +281,9 @@ def main():
                         f'  (constraint clearance (min {min(gap, 0.15) - 0.01:.2f}mm))\n'
                         f"  (condition \"A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('{r}') "
                         f"&& B.memberOfFootprint('{r}')\"))\n")
+    pockets = " && ".join(f"!A.enclosedByArea('POCKET_{n.upper()}')" for n in bd.get("tht_pockets_mm", {}))
     exempt = "".join(f" && !A.memberOfFootprint('{r}')" for r in bd.get("tht_rule_exempt", {}))
-    (KICAD_OUT / f"{project}.kicad_dru").write_text(DRU.replace("{exempt}", exempt).replace("{fine_pitch}", "".join(fine)))
+    (KICAD_OUT / f"{project}.kicad_dru").write_text(DRU.replace("{exempt}", exempt).replace("{pockets}", pockets).replace("{fine_pitch}", "".join(fine)))
     (BUILD / "placement_status.json").write_text(json.dumps({"placed": placed, "staged": staged}, indent=1))
     print(f"gen_pcb: {out.name}: {placed} parts placed, {len(staged)} staged off-board")
 
