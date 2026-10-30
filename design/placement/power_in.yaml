@@ -5,4 +5,60 @@ sheet: power_in
 origin: [0, 0]
 rot: 0
 region: [[0, 0], [44, 20]]
-parts: {}
+parts:
+  # --- J101 vertical Mini-Fit, rot 180: B+ column (pins 4/8) at x 13.4, A+ column (1/5) at x 26.0
+  J101: [26.0, 10.7, 180]
+  # --- B-bus line in the band under J101 (y 13.7-20): F102 (under pins 4/8) -> Q102 sources; drain -> C105 -> R101 top
+  F102: [16.0, 15.65, 0]
+  U102: [16.0, 18.9, 90]
+  C103: [19.03, 18.9, 0]
+  C104: [12.9, 18.9, 0]
+  Q102: [24.25, 16.6, 0]
+  C105: [29.8, 16.6, 90]
+  # --- A-pack line, right block: pins 1/5 -> F101 -> Q101 (rot 270: sources up, drain down onto R101 VBAT pad)
+  # U101 sits by F101's A_IN pad; its gate trace to Q101 pin 4 (32.1, 4.9) goes on an inner layer
+  F101: [33.15, 2.15, 0]
+  U101: [39.6, 2.2, 0]
+  C101: [42.6, 2.2, 90]
+  C102: [39.3, 5.0, 0]
+  Q101: [34.0, 7.8, 270]
+  C106: [38.9, 8.8, 90]
+  # --- shunt R101 vertical (VBAT pad top (33.5,13.1), VBUS pad bottom (33.5,19.0) -> crosses y 20 at x 31-33)
+  # D101 TVS cathode (38.1,17.6) a few mm right of the VBUS pad
+  R101: [33.5, 16.05, 270]
+  D101: [40.25, 17.6, 0]
+  # --- INA226 #1: Kelvin pins 9/10 top-right (40.9, 12.4-12.9) with R102/R103/C107 right above them;
+  # ALERT/SDA/SCL on the left pins (36.7, 13.4-14.4) -> vias to the inner layers
+  U103: [38.76, 13.38, 0]
+  R102: [41.8, 9.5, 0]
+  R103: [41.8, 10.6, 0]
+  C107: [42.3, 7.4, 90]
+  C108: [42.6, 14.2, 90]
+  # --- supervisor (left block)
+  U104: [3.0, 11.35, 0]
+  C109: [7.6, 10.3, 0]
+  C110: [7.6, 12.3, 0]
+  U105: [2.2, 14.6, 0]
+  C111: [4.75, 14.8, 90]
+  R104: [6.6, 14.2, 0]
+  R105: [6.6, 15.4, 0]
+  C112: [6.6, 16.6, 0]
+  R106: [8.7, 14.2, 0]
+  R107: [8.7, 15.4, 0]
+  R108: [8.7, 16.6, 0]
+  R109: [10.8, 14.2, 0]
+  C113: [9.3, 18.5, 0]
+  U106: [3.0, 18.2, 0]
+  C114: [6.6, 17.8, 0]
+  R110: [6.6, 19.0, 0]
+  # --- test points (bottom)
+  TP101: [30.2, 10.5, 0]
+  TP102: [36.0, 19.0, 0]
+  TP103: [4.0, 18.9, 0]
+  TP104: [1.5, 18.9, 0]
+  TP105: [4.0, 14.5, 0]
+  TP106: [1.5, 14.5, 0]
+  TP107: [1.5, 10.0, 0]
+  TP108: [42.8, 12.4, 0]
+  TP109: [30.2, 6.0, 0]
+  TP110: [19.0, 19.0, 0]
