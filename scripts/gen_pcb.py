@@ -185,6 +185,7 @@ def set_fields(fp, part):
     for key, name in FIELDS.items():
         if part.get(key):
             fp.SetField(name, str(part[key]))
+            fp.GetField(name).SetVisible(False)       # data only, never on the silk
     attrs = fp.GetAttributes() & ~pcbnew.FP_EXCLUDE_FROM_BOM
     if part.get("mpn") == "-":
         attrs |= pcbnew.FP_EXCLUDE_FROM_BOM

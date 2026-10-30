@@ -25,7 +25,7 @@ pcb:
 	$(CADPY) scripts/check_3d.py
 	$(PY) scripts/plot_place.py
 	kicad-cli pcb render --side top --zoom 1 -w 2000 -h 1500 -o out/dome_a_top.png kicad/dome_a.kicad_pcb
-	kicad-cli pcb render --rotate=-45,0,30 --zoom 0.9 -w 2000 -h 1500 -o out/dome_a_iso.png kicad/dome_a.kicad_pcb
+	kicad-cli pcb render --rotate "-45,0,30" --zoom 0.9 -w 2000 -h 1500 -o out/dome_a_iso.png kicad/dome_a.kicad_pcb
 
 breakout:
 	$(PY) scripts/build.py sch erc --design design/breakout.yaml
