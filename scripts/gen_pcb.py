@@ -36,13 +36,14 @@ HOLE_FP = ("MountingHole", "MountingHole_3.2mm_M3_Pad_Via")
 # Custom rules (generated). Through-hole leads and NPTH pegs only over the plate pockets
 # and clear of the boss islands; the mounting holes (H*) sit on the bosses by design, and
 # board.tht_rule_exempt lists footprints whose holes carry no lead (with the reason).
+# Holes <= 0.6 mm are thermal vias in exposed pads (no lead, nothing protrudes).
 DRU = """(version 1)
 (rule "THT leads only over the plate pockets"
   (constraint disallow pad)
-  (condition "(A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && !A.memberOfFootprint('H*'){exempt} && {pockets}"))
+  (condition "(A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && A.Hole_Size_X > 0.6mm && !A.memberOfFootprint('H*'){exempt} && {pockets}"))
 {fine_pitch}(rule "No THT leads on the boss islands"
   (constraint disallow pad)
-  (condition "(A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && !A.memberOfFootprint('H*'){exempt} && (A.intersectsArea('BOSS_1') || A.intersectsArea('BOSS_2') || A.intersectsArea('BOSS_3') || A.intersectsArea('BOSS_4'))"))
+  (condition "(A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical') && A.Hole_Size_X > 0.6mm && !A.memberOfFootprint('H*'){exempt} && (A.intersectsArea('BOSS_1') || A.intersectsArea('BOSS_2') || A.intersectsArea('BOSS_3') || A.intersectsArea('BOSS_4'))"))
 """
 
 

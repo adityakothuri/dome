@@ -5,4 +5,21 @@ sheet: witty_out
 origin: [0, 0]
 rot: 0
 region: [[0, 40], [44, 66]]
-parts: {}
+parts:
+  # VBUS -> Q201 (S left, D right) -> F201 (vertical) -> J401 pin 3 (15.5, 55.4)
+  Q201: [7.8, 46.3, 0]
+  F201: [12.2, 50.0, 270]
+  C202: [9.4, 52.5, 90]       # WPOUT_VOUT bypass between F201 and J401 pin 3
+  C201: [7.8, 49.2, 0]        # Miller cap gate-drain
+  C203: [3.2, 46.3, 0]        # gate-source cap
+  R201: [0.95, 46.3, 90]      # gate-source pull-up
+  R202: [3.0, 48.6, 0]        # gate pull-down via Q202
+  Q202: [3.0, 51.3, 0]
+  Q203: [3.0, 55.0, 0]
+  R203: [6.9, 51.0, 0]        # SUP_OK -> EN
+  R204: [6.9, 52.4, 0]        # EN pull-down
+  R205: [6.9, 53.8, 0]        # WP_OFF pull-down
+  TP201: [14.0, 58.0, 0]
+  TP202: [5.0, 43.0, 0]
+  TP203: [7.0, 56.0, 0]
+  TP204: [1.2, 52.5, 0]
