@@ -14,6 +14,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "lib"
+# The EasyEDA STEP models don't always share the .wrl origin. Measured fixes (KiCad model offset,
+# mm): footprint -> (x, y, z). S02B-PASK: leads 2.3 mm off the pins (CAD envelope check 2026-10-30).
+MODEL_OFFSETS = {"CONN-TH_S02B-PASK-2-LF-SN": (0.0, 2.3, 0.0)}
 
 
 def main():
@@ -36,6 +39,9 @@ def main():
         text = fp.read_text()
         new = re.sub(r'\(model "[^"]*/([^"/]+)\.wrl"',
                      r'(model "${KIPRJMOD}/../lib/dome.3dshapes/\1.step"', text)
+        if fp.stem in MODEL_OFFSETS:
+            x, y, z = MODEL_OFFSETS[fp.stem]
+            new = re.sub(r"\(offset \(xyz [^)]*\)\)", f"(offset (xyz {x:.3f} {y:.3f} {z:.3f}))", new, count=1)
         if new != text:
             fp.write_text(new)
     # footprint references inside symbols: "dome:<name>"

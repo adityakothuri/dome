@@ -6,37 +6,46 @@
 project: dome_a
 
 board:
-  # Dome v52 envelope (CAD: dome_cad/scripts/layout_v52.py PCB / PCB_STANDOFFS / PI,
-  # audit reports/audit_v52.md), received 2026-10-29. Rectangle, no chamfer.
+  # Dome v53 envelope (CAD: dome_cad/scripts/layout_v53.py PCB / PCB_TAB / ZONES / HEAT_INSERT,
+  # audit reports/audit_v53.md), received 2026-11-01. Rectangle, no chamfer, plus one tab.
   size_mm: [94, 66]
+  # Tabs beyond the rectangle (rear edge only, y < 0). J101's right-angle header body and pegs
+  # sit on it (option A, CAD accepted 2026-11-01). Open air below: no plate there.
+  tabs_mm: [{x: [10, 30], y: [-5, 0]}]
   mounting_holes_mm: [[5, 5], [89, 5], [5, 61], [89, 61]]   # M3, 4 mm brass standoffs on the cover
   max_height_mm: 14                             # design rule everywhere, incl. mated plugs
   # Room above the board top: the board is parallel to the cover (13 deg to the Pi), so the
   # gap under the Pi stack grows toward y0. CAD v52 audit (solids): min PCB-to-Pi gap 4.6 mm
   # over the 14 mm envelope at y 58.5. Not under the Pi: y 0-2.5 and y 58.5-66.
   height_profile_mm: {y58: 18.6, y40: 23.0, y26: 26.2, y10: 29.9, y2: 31.6}
-  rear_top_entry_max_mm: 28                     # J101/J301/J302 vertical plugs incl. cable bend
+  # Rear strip (y < rear pocket edge): CAD v53 has ~17 mm above the board top over the rear plug
+  # space (the cell block sits above it); 1.5 mm margin. The profile above is v52 (v53 has more
+  # room: 8.1 mm min from the parts envelope to the Pi stack).
+  rear_top_entry_max_mm: 15.5
   top_side_only: true
   layers: 4                                     # D6
   outer_copper_oz: 2
-  # Board frame: KiCad x = 47 - dish x, KiCad y = dish y + 146 (top side faces the dish
+  # Board frame (v53: board moved 4 mm toward the tip): KiCad x = 47 - dish x,
+  # KiCad y = dish y + 142 (top side faces the dish
   # and the Pi). y0 edge = rear (A's cell strip and fuse block behind it); y66 edge = toward
   # the dish centre.
-  dish_frame: {kicad_x: "47 - dish_x", kicad_y: "dish_y + 146"}
+  dish_frame: {kicad_x: "47 - dish_x", kicad_y: "dish_y + 142"}
   # No heat edge in v52. Heat path (CAD v52 audit, 2026-10-29): board bottom -> 1.5 mm
   # electrically insulating gap pad -> 6061 black-anodised insert in A's underside cover ->
   # shaded air (leg deployed) or the folded 4 mm aluminium kick-leg. Board bottom 1.5 mm
   # above the plate top, on four r3 bosses (M3 tapped) at the mounting holes.
   heat_path: bottom_gap_pad
   heat_insert_mm: {land: {x: [2, 92], y: [2.5, 65]}, lip: {x: [0.5, 93.5], y: [1, 68]}, air_gap: 1.5}
-  gap_pad_mm: {x: [9.5, 85.5], y: [11, 57], t: 1.5}
+  # x widened 9.5-85.5 -> 2.5-91.5 (CAD approved 2026-10-30); the pad stops at the pockets.
+  gap_pad_mm: {x: [2.5, 91.5], y: [11, 57], t: 1.5}
   # Through-hole leads ONLY over the pockets (3.0 mm of air), >4 mm from the boss centres
   # (r4 solid islands). Everywhere else is 1.5 mm to the plate: SMD only.
   tht_pockets_mm:
     rear:  {x: [5, 89], y: [5, 11]}
-    # J101 (vertical Mini-Fit, rows 5.5 mm apart, pads span 8.8 mm) needs a deeper pocket:
-    # requested from CAD 2026-10-30, status requested (the gate already allows it)
-    rear_j101: {x: [12, 30], y: [3.5, 14]}
+    # J101 right-angle Mini-Fit (pin rows at y 4.5 / 10.0): CAD v53 local pocket, confirmed 2026-11-01.
+    rear_j101: {x: [12, 30.5], y: [2, 14]}
+    # The tab under J101 overhangs the plate: open air below, so the pegs (y -2.8) are allowed.
+    rear_tab: {x: [10, 30], y: [-5, 0]}
     front: {x: [5, 89], y: [56, 64]}
   tht_boss_clearance_mm: 4
   # Footprints exempt from the THT rule, with the reason (their holes carry no lead):
@@ -47,9 +56,10 @@ board:
   test_points_on_bottom: true
   zones:                                        # placement intent, checked at checkpoint 3
     plug_edge: {edge: y66, room_mm: 20, parts: "right-angle plugs: J401 Starlink/Witty, J501 Pi link, J504 Qwiic, J502 LED"}
-    top_entry: {x: [0, 94], y: [0, 10], parts: "vertical plugs: J101 battery/B-bus, J301 PV, J302 NTC (leads from the tail strip)"}
+    rear_plug_edge: {edge: y0, room_mm: 25, parts: "right-angle plugs J101 battery/B-bus (25 mm past the tab edge, x 9-30), J301 PV (30 mm, x 61-73): leads run horizontally into A's tail strip, 17 mm above the board top (CAD v53)"}
+    top_entry: {x: [0, 94], y: [0, 10], parts: "J302 NTC (vertical GH, 12 mm mated)"}
     converters: {x: [10, 85], y: [12, 56], parts: "MPPT stage toward y0 (PV/battery side), LM5176 stage toward y66 (J401); over the cover's heat insert"}
-    no_plug_room: {edges: [x0, x94, y0], room_mm: 3}
+    no_plug_room: {edges: [x0, x94], room_mm: 3}
 
 # ---------------------------------------------------------------------------
 # Inter-sheet contract. These nets are global labels; any other net is local to

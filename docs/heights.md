@@ -2,24 +2,25 @@
 
 # Component heights and outline vs the enclosure (checkpoint 3)
 
-- Limit: 14 mm above the board top everywhere; 28 mm for parts wholly in y < 14 (rear strip, top-entry plugs), capped by the CAD room at the part's front edge less 1.5 mm. Mated height (plug + cable) counts where given.
-- Plan: models may reach 20 mm past the front edge (plug room) and 3.0 mm past the other edges.
+- Limit: 14 mm above the board top everywhere; 15.5 mm for parts wholly in y < 14 (rear strip, top-entry plugs), capped by the CAD room at the part's front edge less 1.5 mm. Mated height (plug + cable) counts where given.
+- Plan: models may reach 20 mm past the front edge, 25 mm past the rear edge (plug faces) and 3.0 mm past the sides.
 - 295 top-side parts checked (12 as courtyard boxes with a datasheet height: J101, F101, F102, Q201, F201, J301, F301, L401, F401, J401, U501, J503); 0 violations; 0 parts with neither a model nor a height.
+- THT leads below the board vs own pads: 8 parts checked, all over their pads.
 
 | Ref | Sheet | Model height | Mated | Limit | Margin | Plan box (board mm) |
 |---|---|---|---|---|---|---|
-| J101 | power_in | 12.8 | 27.0 | 27.6 | 0.6 | 10.2..29.2, 1.5..13.4 |
 | J302 | mppt | 4.2 | 12.0 | 14 | 2.0 | 87.0..92.8, 13.8..18.8 |
 | C418 | starlink | 11.9 |  | 14 | 2.1 | 1.3..12.1, 19.1..30.1 |
-| J301 | mppt | 10.9 | 25.5 | 28 | 2.5 | 63.4..72.2, 1.3..10.8 |
+| J101 | power_in | 13.0 |  | 15.5 | 2.5 | 10.2..29.2, -9.9..12.3 |
 | J401 | starlink | 8.8 | 10.5 | 14 | 3.5 | 9.4..27.6, 48.8..65.9 |
 | C343 | mppt | 10.0 |  | 14 | 4.0 | 80.0..93.5, 22.6..36.2 |
 | L301 | mppt | 10.0 |  | 14 | 4.0 | 56.8..72.2, 11.3..27.7 |
+| J301 | mppt | 9.5 |  | 15.5 | 6.0 | 63.4..72.2, -5.9..10.5 |
 | C324 | mppt | 7.7 |  | 14 | 6.3 | 43.4..52.1, 34.5..43.1 |
 | C427 | starlink | 6.9 |  | 14 | 7.1 | 34.0..45.0, 42.2..52.9 |
 | C428 | starlink | 6.9 |  | 14 | 7.1 | 34.0..45.0, 55.2..65.9 |
 | L401 | starlink | 6.5 |  | 14 | 7.5 | 3.0..16.0, 29.4..44.0 |
-| J502 | mcu | 6.5 |  | 14 | 7.5 | 78.5..84.5, 51.8..63.6 |
+| J502 | mcu | 6.5 |  | 14 | 7.5 | 78.5..84.5, 54.1..65.9 |
 | J501 | mcu | 4.2 |  | 14 | 9.8 | 55.7..73.9, 60.2..65.1 |
 | F401 | starlink | 3.5 |  | 14 | 10.5 | 23.5..34.9, 48.9..53.1 |
 | L501 | mcu | 3.0 |  | 14 | 11.0 | 84.3..88.3, 44.6..48.6 |

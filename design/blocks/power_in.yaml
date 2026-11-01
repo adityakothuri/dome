@@ -12,15 +12,14 @@ parts:
   # ---------------- A-pack input ----------------
   - ref: J101
     sym: "Connector_Generic:Conn_02x04_Odd_Even"
-    fp: "Connector_Molex:Molex_Mini-Fit_Jr_5566-08A_2x04_P4.20mm_Vertical"
-    mpn: "39-28-1083"
-    lcsc: "C293503"
-    height_mm: 12.8
-    mated_height_mm: 27.0
-    note: "VERTICAL (top-entry) THT, checkpoint 3: rear strip, leads over the rear pocket, which is extended locally to y 3.5-14 under J101 (CAD request 2026-10-30). HARNESS: one 18 AWG wire per pin (two per pole, 15 A pole worst case = 7.5 A per wire), cable bent rearward (-y) right above the plug: mated height ~27 mm (header + receptacle ~22.6 + 18 AWG bend) [assumed], against ~30 mm of room under the Pi there. 18 AWG HCS terminal part number to confirm from the Molex 45750 family. With 16 AWG it would be ~30.6 mm (too tall). Rows are 5.5 mm apart (KiCad fp + EasyEDA C293503 fp), not 4.2: lead centres span 5.5 mm, pads 8.8 mm (see calcs/power_in.md 1.6a: does NOT fit a 6 mm pocket). Height 12.8 mm and 3.5 mm tail from the EasyEDA C293503 model + Molex family listing (tail 3.50 mm) [assumed: Molex SD-5566-002 not opened]. Mated height 30.6 mm = ~22.6 mm header+39-01-2080 + 16 AWG bend (R = 2 x OD) [assumed]: may exceed the 28 mm rear-strip limit, CAD must check. Mate: 39-01-2080 housing, 18 AWG HCS terminals. Stock 2264. Alt: 39-28-8080 class (with pegs) on Molex_Mini-Fit_Jr_5566-08A2 fp. THT tails trimmed flush"
+    fp: "Connector_Molex:Molex_Mini-Fit_Jr_5569-08A2_2x04_P4.20mm_Horizontal"
+    mpn: "39-30-1080"
+    lcsc: "C240833"
+    height_mm: 13.0
+    note: "Height 13.0 mm [assumed]: the KiCad 10 install has no model for this fp; the EasyEDA C240833 model spans 18.4 x 19.6 x 14.6 mm including the ~3.5 mm tails (measured 2026-11-01), Molex SD 039300020 not opened. RIGHT-ANGLE THT (checkpoint 3, CAD 2026-10-30: a vertical plug + 18 AWG bend crushes against the NVMe Base; leads must leave horizontally over the rear edge into A's tail strip). Snap-in plastic pegs (LCSC 'with column'; KiCad 5569-08A2 fp, Molex SD 039300020). Rot 0 at (13.4, 4.5): pegs (3 mm NPTH, y -2.8) on the 20 x 5 mm rear board tab (open air below), pin rows y 4.5 / 10.0 over the local rear pocket x 12-30.5, y 2-14 (CAD v53, option A); mating face at y -9.4, 25 mm of plug room past the tab edge. Mate: 39-01-2080 housing, 18 AWG HCS terminals (PN to confirm, Molex 45750 family), one wire per pin. LCSC stock 6702"
     value: "Battery A + B-bus in"
-    desc: "A pack: + on 1,5; - on 2,6. B-bus (off-board 10 A/port fuse block): - on 3,7; + on 4,8. Pins n and n+4 face each other across the two rows (same as the old 5569 part), so each pole stays one column pair. 15 A each input"
-    pins: {"1": PWRIN_A_CONN, "5": PWRIN_A_CONN, "2": GND, "6": GND, "3": GND, "7": GND, "4": PWRIN_B_CONN, "8": PWRIN_B_CONN}
+    desc: "B-bus (off-board 10 A/port fuse block): + on 1,5; - on 2,6. A pack: - on 3,7; + on 4,8. Pins n and n+4 sit one above the other (rows 5.5 mm apart), so each pole is one column pair. 15 A each input. (Changed with the right-angle header: pin 1 is now B+.)"
+    pins: {"1": PWRIN_B_CONN, "5": PWRIN_B_CONN, "2": GND, "6": GND, "3": GND, "7": GND, "4": PWRIN_A_CONN, "8": PWRIN_A_CONN}
   - ref: F101
     sym: "Device:Fuse"
     value: "20A fast 65V 2410"

@@ -63,6 +63,9 @@ def main():
 
     fig, ax = plt.subplots(figsize=(14, 10) if not args.sheet else (12, 12), dpi=110)
     ax.add_patch(Rectangle((0, 0), W, H, fill=False, lw=1.5, ec="black"))
+    for t in bd.get("tabs_mm", []):
+        ax.add_patch(Rectangle((t["x"][0], t["y"][0]), t["x"][1] - t["x"][0], t["y"][1] - t["y"][0],
+                               fill=False, lw=1.5, ec="black"))
     for p in bd.get("tht_pockets_mm", {}).values():
         ax.add_patch(Rectangle((p["x"][0], p["y"][0]), p["x"][1] - p["x"][0], p["y"][1] - p["y"][0],
                                fc="#e8f4ff", ec="#88aacc", lw=0.6, zorder=0))
@@ -118,7 +121,7 @@ def main():
         ax.set_ylim(y1 + 6, y0 - 6)
     else:
         ax.set_xlim(-4, W + 4)
-        ax.set_ylim(H + 4, -4)
+        ax.set_ylim(H + 4, min([-4] + [t["y"][0] - 4 for t in bd.get("tabs_mm", [])]))
     ax.set_aspect("equal")
     ax.grid(True, lw=0.2)
     ax.set_title(f"Dome A placement{' - ' + args.sheet if args.sheet else ''} (board mm, y0 = rear)")

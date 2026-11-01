@@ -1,7 +1,7 @@
 # Heat plan (checkpoint 3)
 
-Placement as of commit 24fc8de. The losses come from docs/calcs (mppt §10–11, starlink §7, power_in §5, mcu).
-The over-pad fraction is each part's courtyard box measured against the gap pad (board x 9.5–85.5, y 11–57),
+Placement as of the v53 update (2026-11-01). The losses come from docs/calcs (mppt §10–11, starlink §7, power_in §5, mcu).
+The over-pad fraction is each part's courtyard box measured against the gap pad (board x 2.5–91.5, y 11–57; widened from x 9.5–85.5, CAD v53),
 taken from build/place_geom.json.
 
 ## Heat path
@@ -37,7 +37,7 @@ Bulk rise across the pad (3,496 mm²) is about 0.14 K/W, so 1.3 K at 9.4 W. The 
 | Q302 (M1) | mppt | 1.1 | charge 8 A | 100 % | ≈ 20 K | ≈ 86 °C | 150 °C |
 | L301 | mppt | 0.86 | charge 8 A | 100 % | ≈ 8 K | ≈ 75 °C (+ self-heating, part spec ΔT 40 K at Irms) | 125 °C |
 | Q401 (QH1) | starlink | 0.73 worst / 0.08 typ | 9.5 V, 75 W | 100 % | ≈ 13 K worst | ≈ 79 °C | 150 °C |
-| L401 | starlink | 1.11 worst / 0.27 typ | 9.5 V, 75 W | **50 %** | ≈ 20–30 K worst | ≈ 90 °C worst | 125 °C |
+| L401 | starlink | 1.11 worst / 0.27 typ | 9.5 V, 75 W | ≈ 98 % | ≈ 10 K worst | ≈ 77 °C worst | 125 °C |
 | Q303 (M2) | mppt | 0.55 | charge | 100 % | ≈ 10 K | ≈ 76 °C | 150 °C |
 | Q402 / Q403 / Q404 | starlink | 0.46 / 0.43 / ≈ 0.3 worst | 9.5 V, 75 W | 100 % | ≤ 9 K | ≤ 75 °C | 150 °C |
 | R322 | mppt | 0.38 | charge | 100 % | ≈ 11 K | ≈ 76 °C | 2512 2 W, derate from 70 °C: ≥ 1.4 W at 76 °C |
@@ -48,7 +48,7 @@ Bulk rise across the pad (3,496 mm²) is about 0.14 K/W, so 1.3 K at 9.4 W. The 
 | Q101 | power_in | 0.24 worst | 11 A | **5 %** | ≈ 14 K on copper | ≈ 80 °C | 150 °C |
 | R101 | power_in | 0.24 worst | 11 A | 100 % | ≈ 7 K | ≈ 72 °C | 2512 2–3 W |
 | R404 / R420 | starlink | 0.26 / 0.20 worst | 75 W | 100 % | ≈ 8 K | ≈ 73 °C | 2 W |
-| R313 | mppt | 0.20 | charge | 68 % | ≈ 7 K | ≈ 72 °C | 2 W |
+| R313 | mppt | 0.20 | charge | 100 % | ≈ 7 K | ≈ 72 °C | 2 W |
 | U301 | mppt | 0.17 | EXTVCC | 100 % | EP vias ≈ 6 K | ≈ 71 °C | 125 °C (E grade) |
 | U501 | mcu | ≤ 0.16 | 46 V, 150 mA | 100 % | ≈ 6 K | ≈ 71 °C | 125 °C |
 | Q201 | witty_out | 0.15 worst | Pi 2.9 A | 11 % | ≈ 12 K | ≈ 77 °C | 150 °C |
@@ -61,10 +61,7 @@ The rest (passives, MCU, I²C, gate resistors) are each below 0.05 W.
 ## Verdict and actions
 
 1. Every part stays below its rating at 60 °C ambient with these assumptions. The hottest is Q302 at about 86 °C.
-2. **L401 is only 50 % over the pad** (x 2–17; the pad starts at x 9.5). This only matters in the
-   Starlink worst case (9.5 V, 75 W), where the estimate is about 90 °C against a 125 °C rating. CAD request:
-   can the gap pad run to x ≈ 2.5 between y 11 and 57? The boss islands at (5, 5) and (5, 61) end at y 9 and
-   y 57, so they don't conflict. The same goes for x 91.5 on the right, which would put R313 fully on the pad.
+2. L401 and R313 were only 50 % and 68 % over the pad at x 9.5–85.5. CAD widened the pad to x 2.5–91.5 (v53), so both now sit on it.
 3. The rear-strip parts (F101, Q101, Q301, F301, R303) sit off the pad. Each loses ≤ 0.3 W and is cooled by
    copper. Routing (checkpoint 4) must give each one a solid pour of ≥ 2 cm² on its own net, on top and
    on an inner layer.

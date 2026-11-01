@@ -135,9 +135,27 @@ def bbox_gap(a, b):
     return pcbnew.ToMM((dx * dx + dy * dy) ** 0.5)
 
 
+def outline(bd):
+    """Board outline corners (board mm): the size_mm rectangle plus the rear-edge tabs (y < 0)."""
+    W, H = bd["size_mm"]
+    pts = [(0, 0)]
+    for t in sorted(bd.get("tabs_mm", []), key=lambda t: t["x"][0]):
+        (x0, x1), (y0, _) = t["x"], t["y"]
+        pts += [(x0, 0), (x0, y0), (x1, y0), (x1, 0)]
+    return pts + [(W, 0), (W, H), (0, H)]
+
+
 def mechanical(board, bd):
     W, H = bd["size_mm"]
-    shape(board, "rect", pcbnew.Edge_Cuts, pts=[(0, 0), (W, H)], width=0.1)
+    pts = outline(bd)
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(pt(*a))
+        s.SetEnd(pt(*b))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(mm(0.1))
+        board.Add(s)
     eco1, eco2 = pcbnew.Eco1_User, pcbnew.Eco2_User
     ins = bd.get("heat_insert_mm", {})
     if "land" in ins:

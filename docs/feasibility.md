@@ -2,32 +2,32 @@
 
 # Placement feasibility estimate (checkpoint 2, step 2.8)
 
-- Board 94 × 66 mm with a 0 mm chamfer: 6204 mm²; minus 4 M3 keep-outs (7 × 7 mm): **6008 mm² usable**, top side only.
-- Sum of footprint courtyards (DNP parts included, since they keep their footprints): **4454 mm²**, which is **74% fill** (test points excluded: bare pads on the bottom layer).
+- Board 94 × 66 mm with a 0 mm chamfer plus 100 mm² of tabs: 6304 mm²; minus 4 M3 keep-outs (7 × 7 mm): **6108 mm² usable**, top side only.
+- Sum of footprint courtyards (DNP parts included, since they keep their footprints): **4710 mm²**, which is **77% fill** (test points excluded: bare pads on the bottom layer).
 - Rule of thumb: a hand-routed 4-layer power board places comfortably below about 60–70 % courtyard fill; above about 80 % it usually does not route without double-sided placement.
 
 | Sheet | Courtyard area (mm²) | Share of usable area |
 |---|---|---|
-| power_in | 583 | 10% |
+| power_in | 778 | 13% |
 | witty_out | 93 | 2% |
-| mppt | 1686 | 28% |
-| starlink | 1489 | 25% |
+| mppt | 1748 | 29% |
+| starlink | 1489 | 24% |
 | mcu | 602 | 10% |
 
 ## 20 largest footprints
 
 | Ref | Value | Footprint | W × H (mm) | Area (mm²) |
 |---|---|---|---|---|
+| J101 | Battery A + B-bus in | `Connector_Molex:Molex_Mini-Fit_Jr_5569-08A2_2x04_P4.20mm_Horizontal` | 19.0 × 22.2 | 423 |
 | J401 | Starlink + Witty Pi out | `Connector_Molex:Molex_Micro-Fit_3.0_43045-0610_2x03-1MP_P3.00mm_Horizontal` | 18.2 × 17.2 | 312 |
 | L301 | 15u 23A XAL1510 | `Inductor_SMD:L_Coilcraft_XAL1510-153` | 15.9 × 16.9 | 269 |
-| J101 | Battery A + B-bus in | `Connector_Molex:Molex_Mini-Fit_Jr_5566-08A_2x04_P4.20mm_Vertical` | 19.0 × 12.0 | 228 |
 | L401 | 6.8uH 18A | `Inductor_SMD:L_Bourns_SRP1245A` | 14.7 × 13.0 | 191 |
+| J301 | PV in | `Connector_JST:JST_VH_S2P-VH_1x02_P3.96mm_Horizontal` | 8.9 × 16.4 | 145 |
 | C343 | 33u 100V elec | `Capacitor_SMD:CP_Elec_10x10` | 12.5 × 10.8 | 135 |
 | J501 | Pi link (GH 12) | `Connector_JST:JST_GH_SM12B-GHS-TB_1x12-1MP_P1.25mm_Horizontal` | 19.5 × 6.4 | 125 |
 | C428 | 100uF 25V polymer | `Capacitor_SMD:CP_Elec_8x6.9` | 11.6 × 8.8 | 102 |
 | C427 | 100uF 25V polymer | `Capacitor_SMD:CP_Elec_8x6.9` | 11.6 × 8.8 | 102 |
 | C418 | 82uF 35V polymer | `Capacitor_SMD:CP_Elec_8x11.9` | 11.6 × 8.8 | 102 |
-| J301 | PV in | `Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical` | 8.9 × 9.5 | 84 |
 | U301 | LT8491EUKJ | `dome:QFN-64_L11.0-W7.0-P0.50-BL-EP` | 11.0 × 7.0 | 77 |
 | U401 | LM5176PWPR | `Package_SO:HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP3.4x9.5mm_ThermalVias` | 7.3 × 10.3 | 75 |
 | J502 | Switch LED | `dome:CONN-TH_S02B-PASK-2-LF-SN` | 6.0 × 11.7 | 70 |
