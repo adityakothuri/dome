@@ -1,6 +1,6 @@
 # Heat plan (checkpoint 3)
 
-Placement as of the v53 update (2026-11-01). The losses come from docs/calcs (mppt §10–11, starlink §7, power_in §5, mcu).
+Placement as of the v53 update (2026-11-01); the MPPT power stage was re-placed on 2026-11-02 (inline row per LT8705 Fig. 13a / DC2703A, docs/placement/mppt.md). Every MPPT power part is still fully over the gap pad: Q302-Q305, L301, R313, R322, R318, D305/D306, U301 at 100 % (build/place_geom.json); Q301, F301 and R303 are unchanged at 0 / 0 / 40 %. The four FETs now sit side by side in one row (0.2 mm courtyard gaps), so neighbours share spreading copper (as M1/M2 and M3/M4 already did in the old two-row layout). The per-part rise estimates below assume separate spread areas; the bench thermocouple check covers the difference. The losses come from docs/calcs (mppt §10–11, starlink §7, power_in §5, mcu).
 The over-pad fraction is each part's courtyard box measured against the gap pad (board x 2.5–91.5, y 11–57; widened from x 9.5–85.5, CAD v53),
 taken from build/place_geom.json.
 

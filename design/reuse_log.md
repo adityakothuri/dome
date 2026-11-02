@@ -88,6 +88,14 @@ documented behaviour and register map, and copy no code.
 | MCU | STM32G031 DS12992 Rev 4 [mirror: https://docs.rs-online.com/a139/A700000014517906.pdf]; AN2606 Rev 61 [mirror] | Jun 2025 / Jan 2024 | ST | — | — | **PASS WITH CHANGES** | Bootloader on USART1/2 and I2C1/2. On UFQFN28, USART1 is remapped to PA11/PA12. G031G8U6 C432211, 8,476 in stock (K8T6 only 89). AN5096 and the Nucleo license still not assessed |
 | BME688 | Bosch BST-BME688-DS000-03 https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme688-ds000.pdf | rev 1.3, Feb 2024 [checked] | Bosch datasheet | — | — | **PASS WITH CHANGES** | 0x76/0x77 via SDO (must not float). LGA-8 3×3. −40–85 °C. Vent airflow required. C3664478, 5,092 in stock |
 
+## Layout references (2026-11-02, before routing)
+
+| Block | Source + URL | Revision/commit | License | What was reused | Changes made | Audit verdict | Notes |
+|---|---|---|---|---|---|---|---|
+| MPPT power-stage layout | LT8705 datasheet "Circuit Board Layout Checklist" + Fig. 13a (pp. 35-36), via the dtsheet.com mirror https://dtsheet.com/doc/419081/liner-lt8705 (PDF https://s1.dtsheet.com/store/data/000419081.pdf); text saved in `refs/lt8705_layout.txt` [checked] | 8705p (pre-ADI Linear revision; current ADI revision unknown, analog.com unreachable) | Datasheet | Inline FET row order COUT/M4/M3/RSENSE/M2/M1/CIN (Fig. 13a); checklist rules (plane, SW copper cuts, Kelvin sense pairs, bypass placement) | Inductor on the top side under the row (board is top-side only); gate traces 12-30 mm; CSP/CSN pair ~27-31 mm | **PASS WITH CHANGES** | The LT8491 DS p.76 refers to this checklist. Bullet-by-bullet status in `docs/placement/mppt.md` |
+| MPPT power-stage layout | DC2703A-A-KIT demo manual Rev 0, Fig. 5 "Top Side" photo (p.12), chipdip mirror https://static.chipdip.ru/lib/537/DOC030537583.pdf [checked] | Rev 0 | ADI evaluation terms (reference only) | Grouping only: M2, RSENSE and M3 adjacent; M1 beside M2, M4 beside M3; CIN/COUT ceramics beside them | Our inductor is top-side (theirs is not on the top side); 4 FETs in a row instead of a column | **PASS WITH CHANGES** (reference only) | Design ZIP / Gerbers still **not obtained** (analog.com unreachable); only the photo was used |
+| Starlink power-stage layout | LM5176EVM-HP user guide SNVU547 Figs. 25-30 (6 layers), https://www.ti.com/lit/pdf/snvu547 [checked] | May 2017 | TI evaluation terms | Checked against our starlink placement: inductor between the SW1/SW2 pours, buck and boost hot loops closing on a central GND, as ours | None (placement already matched) | **PASS** | Our deviations (boot/VCC caps 3-8 mm, ~20 mm gate traces) are recorded in `docs/placement/starlink.md` |
+
 ## Retry list (sources not reached)
 
 1. analog.com: LT8491 product page (to confirm Rev 0 is still current), DC2703A design

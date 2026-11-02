@@ -1,88 +1,120 @@
-# mppt sheet placement (checkpoint 3)
+# mppt sheet placement (checkpoint 3, power stage re-placed 2026-11-02)
 
-Region x 44-94, y 0-44 (board mm, y0 = rear). Source: design/placement/mppt.yaml.
-All parts on top, except the 15 test points (bottom). Used courtyard box: top x 44.1-93.7, y 0.35-43.95;
-bottom (TPs) x 46.5-91.6, y 1.0-26.5. Nothing is outside the region. Gate: `check_place --sheet mppt` = 0 errors,
-0 warnings.
+Region x 44-94, y -6..44 (board mm, y0 = rear). Source: design/placement/mppt.yaml.
+All parts on top, except the 15 test points (bottom). Gate: `check_place` = 0 staged, 0 errors, 0 warnings;
+`check_3d` = 0 violations. Ratsnest (mppt sheet) 1442 mm (was 1538 mm before the re-place).
 
-Layout guidance: the LT8491 DS "Board Layout Considerations" (p.76) only says to follow the LT8705 layout
-checklist for the power stage. The LT8705 DS is **not in refs/**, so the rules below are the general
-4-switch buck-boost practice the LT8705 checklist describes, plus docs/calcs/mppt.md §11 (hot-loop list).
-refs/dc2703a.txt has no layout text (it only says board layout matters for the QFN thermal pad).
+## References followed
 
-## Power stage (row y 11-28, all over the gap pad)
+- **LT8705 datasheet, "Circuit Board Layout Checklist" and Fig. 13a** (pp. 35-36, text in refs/lt8705_layout.txt).
+  The LT8491 DS "Board Layout Considerations" (p.76) points to it for the power stage. Source: the dtsheet.com mirror
+  of the LT8705 DS (8705p); analog.com still unreachable from this machine.
+- **DC2703A demo board, top-side photo** (demo manual Rev 0, Fig. 5, p.12; chipdip mirror). It shows the switch
+  FETs in one column, **M2 / RSENSE (R003) / M3 next to each other**, M1 beside M2 and M4 beside M3, the CIN and COUT
+  ceramics beside them. The inductor is not on the top side (it sits on the bottom of that board).
+  The demo board's layout files (design ZIP) were **not** obtained: only the photo was used.
 
-`COUT | M4/M3 | L301 | M1/M2 | CIN + RSENSE`, left to right. The output is on the left, the PV on the right.
+## Power stage: one inline row (Fig. 13a), y 12.8-18.4, all over the gap pad
 
-- **L301** (rot 180) sits in the centre at (64.5, 19.5). SW1 pad is on the right (x 69.8), SW2 pad on the left (x 59.2).
-  Each FET's switch-node terminal faces its L301 pad, about 1.5 mm away.
-- **Input (buck) hot loop, the tight one:** M1 Q302 (rot 0, D right) sits above M2 Q303 (rot 180, D left, S right).
-  C305/C306 sit against the M1 drain, with VIN1 pads 1 mm from it. R313 (RSENSE, rot 0) sits against the M2 source pins. The C305/C306 GND
-  pads and the R313 GND pad are 2-3 mm apart on the right edge: loop CIN -> M1 -> SW1 -> M2 -> R313 -> GND ≈ 10 x 13 mm.
-  C307 (3rd CIN) is above C305, on the same VIN1 node as the R303 output.
-- **Output (boost) loop:** M4 Q305 (rot 180, D left) is above M3 Q304 (rot 0, D right, S left).
-  C319/C320/C321 sit against the M4 drain on the left.
-  **Trade-off:** there is only one shared RSENSE (R313), and the 16 x 17 mm inductor forces the two legs about 24 mm apart.
-  I kept R313 tight on the buck leg, because buck (36 V -> 14.4 V) is the normal mode and M1 is the 1.1 W hard-switched part.
-  The M3-source -> R313 (RSNS) path is therefore about 30 mm. Route it as a wide inner-layer pour under L301.
-  It only carries switched current in boost/buck-boost (VIN < ~16 V, low PV power).
-- Snubber and Schottkys: D305 (SW1-GND, across M2) is under M2. R318/C314 (SW1 RC snubber) are under D305.
-  D306 (SW2-GND, across M3) is under M3, with R319/C315 (DNP SW2 snubber) beneath it.
-- Gate drive: U301 (rot 90) has its gate/BST/INTVCC pin row facing up at L301's bottom edge. A row of R316, R317, R314, C313, R315
-  (BG2, TG2, TG1, BST2 cap, BG1) sits between L301 and U301, about 1 mm from the pins. C312 (BST1) and D303 (DB1) sit at U301's top-left corner.
-  D304 (DB2) and R324 (GATEVCC') are in the bottom-right cluster, about 15 mm away. BST2 only switches in boost.
-  Gate traces to the FETs run 10-18 mm, which is unavoidable with the IC centred under the inductor. Route them on L3 with returns.
-- Small-signal parts are below and beside U301, away from the switch nodes; L301 is above it.
-  - Right side: comp (R341/C335/C336), SS C337, RT R342, LDO33 (C330, C329) and INTVCC (C327/C328) caps are within 1-2 mm of their pins.
-    Next out are the CSP/CSN filters (R320/R321/C316-318), IMON, CLKDET and the FBIN/FBOUT dividers.
-  - Bottom row: R306, C338, R311, R312.
-  - Left side: VIN bypass C308 (1210, on the VIN pins) and EXTVCC C331. Further out are the CSNIN/CSNOUT filters (R304/C309/C310, R323/C325/C326)
-    and the EXTVCC disconnect (Q306/Q307/R325-R328).
+`COUT C321/C319/C320 | M4 Q305 | M3 Q304 | R313 | M2 Q303 | M1 Q302 | CIN C305/C306 (C307)`, left to right.
 
-## PV input chain (rear strip, y 0-12)
+- **R313 (RSENSE) stands upright between M3 and M2** (rot 90): RSNS pad at the bottom (65.8, 18.6), GND pad at the
+  top (65.8, 12.6). M3's sources (right side, rot 180) and M2's sources (left side, rot 0) face it from both sides:
+  3.0 mm and 3.7 mm pad to pad (closest pads about 2 mm). Was: M2 2.0 mm, **M3 31.5 mm**.
+- The switch nodes sit between the FET pairs: SW1 = M2 drain tab + M1 source pins (3.6 mm apart), SW2 = M3 drain
+  tab + M4 source pins (3.6 mm).
+- CIN VIN1 pad to the M1 drain 3.8 mm; COUT VOUT1 pad to the M4 drain 4.1 mm (unchanged).
+- Hot loops as Fig. 13a draws them: CIN -> M1 -> M2 -> R313 runs 21 mm along the row, COUT -> M4 -> M3 -> R313 21 mm,
+  and both return on the L2 GND plane directly under the row. Before, the buck loop was a compact 10 x 13 mm square
+  but the boost loop had the 31.5 mm M3 -> R313 path.
+- **L301** (rot 180) sits under the row, centred on R313: SW2 pad (60.5) under M3's tab, SW1 pad (71.1) under M2's tab.
+  Each SW node runs about 4 mm down to the inductor pad (tab edge to pad edge).
+- **Schottkys** under the SW nodes: D305 (SW1 -> GND, across M2) at (76.5, 20), its SW1 pad under M1's source pins;
+  D306 (SW2 -> GND, across M3) at (55, 20).
+- **Snubbers:** R318 (rot 0, SW1 pad left) at (83.3, 21.3) with C314 under its SNB1 end; DNP R319/C315 beside D306.
+- **Gates:** M1/M2 gate pins face down (toward U301), M3/M4 gate pins face up (toward the rear strip; via there).
 
-J301 (rot 180, pins (69.8, 6.6) PV+ and (65.84, 6.6) PV-, both in the rear pocket) feeds two paths:
-- PV+: F301 (to the right, pad 1 next to pin 1) -> PV_POS node -> C301/C302/C303 -> R303 RSENSE1 (73.6-79.5, 10.6) -> VIN1 into C307/C305/C306 and M1.
-- PV-: Q301 (left of J301, drain toward pin 2) -> GND. Its gate network D302/R301/R302 is below Q301.
-- D301 (TVS) is left of Q301, between PV_POS and PV_CONN_N.
-  - Its PV- pad is 3 mm from the Q301 drain.
-  - Its PV_POS pad needs an inner-layer link from the F301 output, about 15 mm under J301.
-- C343 (10 x 10 elec, damping) and C304 sit on PV_POS at the right edge (x 81-94, y 20-35). Feed them by an inner-layer PV_POS strip
-  down the right strip. That's fine for a 17 kHz damping cap; calcs §2a: no hot-loop requirement.
+## LT8491 (U301) right of L301
 
-## Exits (board mm)
+U301 at (81, 34.9), rot 90: the gate/BST/SW pin row faces up toward the FET row. Three rows of drive parts in
+between, all within 1.6-6 mm of their pins:
 
-| Net | Where | Toward |
+- row next to the pins: C312 (BST1), C313 (BST2), **C327 (INTVCC/GATEVCC 4.7 uF, 1.6 mm from pin 24)**, R342 (RT);
+- middle row: gate resistors R314 (TG1), R317 (TG2), R315 (BG1), R316 (BG2);
+- top row: D303/D304 (bootstrap diodes), C314, R324 (GATEVCC' feed). C328 (2nd 4.7 uF) beside R342, 5.4 mm from pin 24.
+
+Gate path, pin -> gate resistor -> FET gate (straight-line sums):
+
+| Gate | Before | After |
 |---|---|---|
-| VBUS (8.3 A) | R322 pad 2 (46.4, 26.2), C322/C323 pads (44.9, 29-32) -> left edge x 44, y ≈ 24-28 | power_in VBUS junction (x 24-44, y 14-20) |
-| I2C_SCL / I2C_SDA | U302 pins 2/3 (56.6, 41.9 / 42.5) -> y 44 at x ≈ 55-56.5 | mcu pull-ups R508/R509 |
-| +3V3 | U302 pin 1 / C340 (54.3, 43.2) -> y 44 at x ≈ 54 | mcu |
-| LT_I2C_EN | U302 pin 5 (60.9, 43.2) -> y 44 at x ≈ 61 | mcu R513 / U501 |
-| MPPT_STATUS | R347 pad 2 (63.7, 43.5) -> y 44 at x ≈ 64 | mcu U501 pin 7 |
-| MPPT_TRIM (DNP) | R348 (49.6, 27.2) -> inner layer -> y 44 at x ≈ 52-57 | mcu U501 pin 12 |
-| PV_POS (aux) | C308 pad 1 (62.7, 38.2) -> via -> y 44 at x ≈ 58 | mcu D501 |
-| VBUS (aux, LED ring) | from the VBUS pour at x 44-47 on an inner layer | mcu D501 / F501 |
-| NTC | J302 at (89.9, 16.3), right strip, cable exits upward | battery pack NTC |
+| TG1 -> M1 | 15.3 mm | **12.3 mm** |
+| BG1 -> M2 | 13.1 mm | 18.8 mm |
+| BG2 -> M3 | 19.1 mm | 29.6 mm |
+| TG2 -> M4 | 21.2 mm | 29.3 mm |
 
-VBUS leaves at y ≈ 24-28, just below the y 10-25 band the coordinator asked for. The COUT stack plus R322 fixes that height.
+U301 sits closest to M1/M2, the hard-switched buck pair (normal mode, 36 V -> 14.4 V). M3/M4 only switch in boost
+or buck-boost (VIN < ~16 V, low PV power). Route every gate on L3 with its own return beside it.
 
-## Over the gap pad (x 9.5-85.5, y 11-57)
+Other pins:
+- Left side (column x 73.9-77.0): C331 (EXTVCC, 3.3 mm), C308 (VIN/PV_POS bypass, 2.6 mm), the CSNOUT filter
+  (R323, C325, C326) and the CSNIN filter (R304, C309, C310).
+- Right side, three columns: SS, VC comp, IMON_OUT/IN, LDO33, the CSP/CSN filter (R320, R321, C316-C318), SHDN, CA,
+  TSENSE and the FBIN/CDACI network. Each 0402 sits on its pin's row, about 1 mm from the pin.
+  R309/R307 (PV_POS dividers) are on the far right.
+- Below U301: U302 (TCA9801), directly under the LT8491 SDA/SCL pins. The FBOUT divider (R332-R336), CLKDET (C338),
+  VINR (R305/R306) and R347 sit under L301.
 
-- Fully on: L301, Q302 (M1), Q303 (M2), Q304 (M3), Q305 (M4), R322 (RSENSE2), R318, D305, D306, U301.
-- R313 (RSENSE, 0.20 W): about 70 % on, x 80.3-88.0. The RSNS end and body are on; the GND pad overhangs into the GND pour.
-- Off: R303 (RSENSE1, y 8.7-12.5), Q301 and F301. calcs §10 puts them at 0.07 W, 0.09 W and 0.07 W at full charge.
+## Other groups
+
+- **VBUS output** (left edge): R322 (RSENSE2) at (46.4, 23.4), VBUS exit y ≈ 26-29 at x 44. C322/C323 under it,
+  C324 (100 uF polymer) under L301 at (62.8, 40.4). C324 is on the VBUS pour, about 17 mm from R322.
+- **C343** (PV damping, 10 x 10) at the bottom left (50.5, 38.4). It is fed by an inner-layer PV_POS strip.
+  calcs §2a: no hot-loop requirement.
+- **EXTVCC disconnect:** Q306 + R325 in the rear strip at (59.6, 10.1), between Q301 and J301.
+  Q307, R326, R327 and R328 are on the left, between C315 and C343.
+- **FB-divider switch** Q308/Q309 and a 0402 column (R331, R330, the DNP trim R349/R348, D307, R345) are on the right
+  strip, x 87.6-94, y 9-21. C304 (PV_POS) sits under them. D308 (DNP trim) is next to Q309.
+- **J302** (NTC) is in the bottom-right corner (90.4, 40.6).
+- The PV input chain in the rear strip (J301, F301, C301-C303, R303, Q301, D301, D302, R301, R302) is unchanged.
+
+## Over the gap pad (x 2.5-91.5, y 11-57)
+
+- Fully on: all four FETs, L301, R313, R322, R318, D305, D306, U301, CIN, C343, C324.
+- Off or partly off: R303 40 %, C321 36 %, Q301 and F301 0 % (rear strip), unchanged.
 
 ## Test points (bottom)
 
-- Off the gap pad, so they stay probe-able:
-  - TP301 PV_POS, TP302 PV-, TP303 VOUT1 and TP315 GND are in the rear strip.
-  - TP304-TP314 (INTVCC, LDO33, TSENSE, IMON_IN/OUT, SWENO, STATUS, LT_SDA/SCL, VC, ECON) are in two columns at x 87.6/90.6, y 13-26.5.
-- Cost: 10-25 mm stubs from U301. Ratsnest is 1538 mm with them, 1317 mm with the test points under U301.
+Unchanged:
+- TP301 PV_POS, TP302 PV-, TP303 VOUT1 and TP315 GND are in the rear strip.
+- TP304-TP314 are in two columns at x 87.6/90.6, y 13-26.5, now 10-20 mm from U301.
 
-## Open items
+## Checklist status (LT8705 DS, bullet by bullet)
 
-- The LT8705 layout checklist isn't in refs/. Check the power-stage layout against it before routing.
-- The DNP trim network is split up: R348/R349 are left of R319, C342 is at (44.9, 3.5) and D308 is in the bottom-right cluster.
-  - Only D308's IMON_OUT pad is on a sensitive node.
-  - Fine while it stays DNP. Regroup it if the trim is ever fitted.
-- The tightest courtyard gaps are 0.03-0.09 mm, all small passives with no overlaps: R319 vs C322/C323/D303, C312 vs U301, C303 vs F301/R303, R328 vs U302.
+| Checklist item | Status |
+|---|---|
+| Dedicated GND plane, no traces, next to the FET layer | Routing rule: L2 solid GND under the whole row and U301 |
+| M1-M2-RSENSE-CIN loop compact; M3-M4-COUT loop compact (Fig. 13a) | Inline row as Fig. 13a, return on L2 directly under it |
+| Avoid signal traces parallel to SW1/SW2/TG1/TG2 | Routing rule; small-signal parts are on U301's sides, away from L301 |
+| Immediate vias to GND for every component, several per power part | Routing rule (heat_plan.md via arrays) |
+| No GND/VIN copper under the SW1/SW2 regions | Routing rule: cut L2/L3 under the M2-M1 / M3-M4 node copper and the L301 pads |
+| Flood unused areas with copper tied to quiet GND | Routing rule |
+| Partition power GND from signal GND | Routing rule: U301 signal GND to the EP, single tie to power GND |
+| M2 and M3 close to the controller; short GND/BG/SW | **Partly met:** M2 BG1 18.8 mm, M3 BG2 29.6 mm. The 16 x 17 mm inductor sits between them and the IC |
+| Short, wide M2/M3 source -> RSENSE | **Met:** 3.0 / 3.7 mm, same pour (was 31.5 mm for M3) |
+| Keep SW1, SW2, BOOST1, BOOST2, TG1, TG2 away from small-signal nodes | Met by grouping; check at routing |
+| COUT (-) as close as possible to CIN (-) | Through the L2 plane only: about 40 mm apart in-plane (Fig. 13a has the same geometry) |
+| CB1 close to BOOST1/SW1, CB2 close to BOOST2/SW2 | C312 2.0 mm, C313 1.7 mm |
+| CIN/COUT close to the FETs | 3.8 / 4.1 mm |
+| FBIN/FBOUT dividers to CIN+ / COUT+, off the high-current path | FBOUT top from Q308 (VBUS); FBIN from PV_POS (R309); route as signals |
+| CSP/CSN, CSPIN/CSNIN, CSPOUT/CSNOUT routed as pairs, Kelvin at RSENSE, filter cap at the IC | Filters at the IC (C316-C318, C309/C310, C325/C326). **CSP/CSN pair is ~27-31 mm** (R313 -> R320/R321), was ~15 mm: route as a tight pair on L3, away from the SW nodes |
+| VC network close to the IC, to signal GND | C336, R341, C335 1.0-1.5 mm from pin 18 |
+| INTVCC/GATEVCC bypass close to the IC | C327 1.6 mm (pin 24), C328 5.4 mm |
+
+## Remaining deviations from the references
+
+1. **Inductor on the top side**, not the bottom as on DC2703A. The board is top-side only: the bottom faces the gap pad.
+   So L301 sits under the FET row rather than under the FETs. That costs the gate lengths above and the CSP/CSN pair length.
+2. **The DC2703A layout files were not seen**, only its top photo. The row order and the M2/RSENSE/M3 grouping follow
+   the photo and Fig. 13a. Trace widths, via counts and plane cuts come from the checklist text, not from ADI's Gerbers.
+3. The inline loops are longer in-plane (21 mm each) than the old compact buck square (10 x 13 mm). They rely on
+   the L2 return directly beneath (Fig. 13a style). Bench-check the SW1 ringing (R318/C314 fitted, R319/C315 DNP) as planned.
