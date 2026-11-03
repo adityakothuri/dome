@@ -501,13 +501,13 @@ parts:
   - {<<: *cout50, ref: C323, desc: "Output cap after RSENSE2 (TA03 COUT2 10 uF x2)", pins: [VBUS, GND]}
   - ref: C324
     sym: "Device:C_Polarized"
-    value: "100u 25V hybrid"
-    fp: "Capacitor_SMD:CP_Elec_6.3x7.7"
-    mpn: "EEHZC1E101XP"
-    lcsc: "C178640"
-    height_mm: 7.8
-    desc: "Output bulk, Panasonic ZC hybrid polymer (replaces TA03 COUT1 150 uF electrolytic): 30 mOhm ESR damps the ceramic output; 125 C/4000 h. Review L4: was MA25V100M6x6 (leakage <= 500 uA)"
-    note: "Panasonic ZC DS: leakage I < 0.01 CV = 25 uA max at 25 V after 2 min (13 V bus: <= 25 uA, typically far less); ESR 30 mOhm (100 kHz, 20 C); ripple 1400 mA; size D8 6.3 x 7.7 mm, H 7.8 max. Stock 4419. Alt: EEHZA1E101XP C264047 (1426), same leakage spec, ESR 30 mOhm"
+    value: "47u 35V hybrid"
+    fp: "Capacitor_SMD:CP_Elec_6.3x5.8"
+    mpn: "EEHZC1V470P"
+    lcsc: "C269281"
+    height_mm: 6.1
+    desc: "Output bulk, Panasonic ZC hybrid polymer (replaces TA03 COUT1 150 uF electrolytic): ESR damps the ceramic output; 125 C/4000 h. 35 V rating: above the 26 V SMBJ16A bus clamp (logic review 2026-11-02; was EEHZC1E101XP 25 V, no surge rating in the Panasonic technical data)"
+    note: "DigiKey/element14 listings [checked, distributor data]: 47 uF 35 V, ESR 60 mOhm (100 kHz), ripple 900 mA (100 kHz), 6.3 x 5.8 mm (seated height 6.1 max), AEC-Q200, 125 C / 4000 h; leakage 0.01CV = 16.5 uA. Ripple share in buck at 8 A ~0.46 A rms [calc]. Stock 6636. Alt: EEHZA1V470P C178639 (4431). Loop: bench-verify (calcs §3)"
     pins: [VBUS, GND]
   - ref: R323
     sym: "Device:R"
@@ -599,7 +599,7 @@ parts:
     fp: "Resistor_SMD:R_0402_1005Metric"
     mpn: "0402WGF2612TCE"
     lcsc: "C25875"
-    desc: "RLIM4 (DS Fig 32): VGS = 100k x 2.6 V / 26.1k = 10 V"
+    desc: "RLIM4 (DS Fig 32): VGS = 100k x (ECON 2.7-3.0 V - 0.7 V) / 26.1k = 7.7-8.8 V (enough for a full BSS84 turn-on)"
     pins: [MPPT_EXT_E, GND]
   - ref: R327
     sym: "Device:R"
@@ -657,7 +657,7 @@ parts:
     fp: "Resistor_SMD:R_0402_1005Metric"
     mpn: "0402WGF2612TCE"
     lcsc: "C25875"
-    desc: "RLIM3 (DS Fig 30): VGS ~ 10 V"
+    desc: "RLIM3 (DS Fig 30): VGS ~ 7.7-8.8 V (SWENO high is 2.7-3.0 V)"
     pins: [MPPT_FB_E, GND]
   - ref: R331
     sym: "Device:R"

@@ -5,7 +5,7 @@ notes:
   - "Each input: 15 A fuse -> LM74500-Q1 + 60 V N-FET (high side). Conducts both ways once polarity is right (C1); a reversed pack only reverse-biases the body diode."
   - "Bus TVS D101 sits on VBUS, after both polarity FETs: a reversed pack can never forward-bias it (audit A7)."
   - "INA226 #1 @0x40, 2 mOhm shunt VBAT->VBUS: +-40.96 A full scale; positive = discharge (battery -> bus). Route IN+/IN- as a Kelvin pair from the shunt pads."
-  - "Supervisor: TPS3701 comp. A on VBUS, OUTA pulled to a local 5 V rail (TPS70950), 4.4 MOhm positive feedback -> 11.50 V off / 12.79 V on (typ)."
+  - "Supervisor: TPS3701 comp. A on VBUS, OUTA pulled to a local 5 V rail (TPS70950), 3.0 MOhm positive feedback (R106+R107) -> 11.57 V off / 13.37 V on (typ); review H3, calcs §3.2a."
   - "SUP_OK = Schmitt buffer (5 V push-pull) after a ~1 s RC: turn-on delay for D18/A5 and a ~0.8 s deglitch on the way down. Independent of the MCU and of +3V3."
 
 parts:

@@ -150,6 +150,7 @@ Bourns SMBJ [checked]: SMBJ16A VRWM 16 V, VBR 17.8 V min / 19.7 V max @ 1 mA, VC
   Uniroyal "-23" suffix; any ≥ 1 W 2512 at 60 °C is sufficient].
 - Sign: IN+ = VBAT, IN− = VBUS → **positive current = discharge** (battery → bus); charge is negative.
   Firmware must apply this sign for VE.Direct `I`.
+- **Calibration (firmware):** current LSB 1.25 mA → CAL = 0.00512 / (1.25e-3 × 2e-3) = **2048 (0x0800)**; power LSB 25 × 1.25 mA = 31.25 mW; full scale ±40.96 A [calc; logic review 2026-11-02, N-3].
 - Vbus pin → VBAT (pack voltage for SoC/VE.Direct `V`). Bus range 0–36 V; the 26 V TVS keeps it inside.
 - Filter R102/R103 = 10 Ω, C107 = 100 nF differential: "Filter using the lowest possible series
   resistance (typically 10Ω or less) … between 0.1μF and 1μF" and "10Ω resistors in series with each
@@ -294,7 +295,7 @@ MCU through the input when +3V3 is down; a series resistor ≥ 10 kΩ does it).
 ### 4.1 Topology
 
 ```
-VBUS ─ Q201 SiS443DN (S→D) ─ F201 5 A slow ─ J201 → Witty Pi VIN (KF350)
+VBUS ─ Q201 SiS443DN (S→D) ─ F201 5 A slow ─ J401 pin 3 (+) / 6 (GND) → Witty Pi VIN (KF350)
          gate: R201 470k to VBUS, R202 220k to Q202 drain, C201 10n gate→drain (Miller soft start)
 Q202 BSS138: gate = WPOUT_EN = SUP_OK via R203 100k, R204 1M to GND
 Q203 BSS138: gate = WP_OFF (R205 100k pull-down), drain = WPOUT_EN → forces OFF

@@ -31,7 +31,7 @@
 | U301 | LT8491EUKJ | `dome:QFN-64_L11.0-W7.0-P0.50-BL-EP` | 11.0 × 7.0 | 77 |
 | U401 | LM5176PWPR | `Package_SO:HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP3.4x9.5mm_ThermalVias` | 7.3 × 10.3 | 75 |
 | J502 | Switch LED | `dome:CONN-TH_S02B-PASK-2-LF-SN` | 6.0 × 11.7 | 70 |
-| C324 | 100u 25V hybrid | `Capacitor_SMD:CP_Elec_6.3x7.7` | 9.4 × 7.1 | 67 |
+| C324 | 47u 35V hybrid | `Capacitor_SMD:CP_Elec_6.3x5.8` | 9.4 × 7.1 | 67 |
 | D301 | SMCJ48CA | `Diode_SMD:D_SMC` | 9.8 × 6.7 | 66 |
 | J504 | Qwiic sensor | `Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal` | 7.8 × 6.6 | 51 |
 | F401 | 6.3A T | `Fuse:Fuse_Schurter_UMT250` | 11.4 × 4.3 | 49 |

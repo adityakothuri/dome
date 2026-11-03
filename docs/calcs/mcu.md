@@ -188,7 +188,7 @@ Junction rise at 0.16 W: 0.16 × 38.9 °C/W = 6 °C [calc, RθJA checked]. Not a
 | 11 | PA5 | GPIO, EXTI5 / TIM2_CH1_ETR (AF2) | MCU_HB | in | analog | Pi GPIO17 (pin 11) heartbeat; ETR can count edges |
 | 12 | PA6 | **TIM3_CH1 (AF1)** PWM | MPPT_TRIM | out | analog | trim network DNP on mppt sheet |
 | 13 | PA7 | spare (TIM3_CH2/ADC_IN7) | — | — | analog | NC |
-| 14 | PB0 | GPIO | SL_OFF | out | **analog = Hi-Z** | 10 k pull-down on starlink sheet → Starlink ON |
+| 14 | PB0 | GPIO | SL_OFF | out | **analog = Hi-Z** | R412 100 k pull-down on starlink sheet → Starlink ON |
 | 15 | PB1 | GPIO | WP_OFF | out | **analog = Hi-Z** | pull-down on witty_out → Witty Pi ON |
 | 16 | PA8 | TIM1_CH1 (AF2) or LPTIM2_OUT (AF5) | MCU_LED_PWM | out | analog | R525 keeps the LED off; LPTIM can blink in Stop |
 | 17 | PC6 | GPIO | MCU_PI_ALERT | out | analog | → U505 → Pi GPIO27 (pin 13), **active high**; R520 pull-down |
@@ -196,7 +196,7 @@ Junction rise at 0.16 W: 0.16 × 38.9 °C/W = 6 °C [calc, RθJA checked]. Not a
 | 19 | PA12 [PA10] | **I2C2_SDA (AF6)** | I2C_SDA | od | bootloader: USART1_RX input | |
 | 20 | PA13 | SWDIO (AF0) | MCU_SWDIO | — | SWD, pull-up | J503 |
 | 21 | PA14-BOOT0 | SWCLK (AF0) / BOOT0 | MCU_SWCLK | in | SWD, pull-down; **sampled as BOOT0 at reset** | J503; R518 from U504 B4 (§3) |
-| 22 | PA15 | GPIO | LT_I2C_EN | out | analog | R513 100 k pull-down → LT8491 isolated |
+| 22 | PA15 | GPIO | LT_I2C_EN | out | analog | R513 DNP: TCA9801 EN internal pull-up → buffer enabled while PA15 is Hi-Z (see §3.4) |
 | 23 | PB3 | GPIO, EXTI3 | INA1_ALERT | in | analog | R510 100 k pull-up |
 | 24 | PB4 | spare | — | — | analog | NC |
 | 25 | PB5 | spare | — | — | analog | NC |
@@ -282,9 +282,15 @@ the Pi target and the private master, which D7/D17 forbid. So:
 Only PA2/PA3 (USART2), pads 18/19 (USART1), PB6/PB7 (I2C1) and the SysTick are touched
 [checked Table 89]. SL_OFF (PB0), WP_OFF (PB1), LT_I2C_EN (PA15), LED (PA8) stay in reset
 state, so the external pull-downs keep **Starlink ON, Witty Pi ON (the Pi that is
-flashing stays powered), LT8491 isolated, LED off**. Pad 18 (I2C_SCL) is driven high
-push-pull as USART1_TX: no device on the private bus drives SCL and the LT8491 segment is
-isolated, so nothing fights it [calc]. PB6/PB7 internal pull-ups (~82 µA at 0 V) are
+flashing stays powered), LED off**. R513 is DNP (it would leave the TCA9801 EN mid-threshold),
+so the TCA9801 EN internal pull-up **enables** the LT8491 segment while PA15 is Hi-Z
+(corrected 2026-11-02, logic review). Pad 18 (I2C_SCL) is driven high push-pull as
+USART1_TX. USART1 TX only transmits after the bootloader receives 0x7F on pad 19
+(I2C_SDA = USART1_RX); nothing on the private bus drives SDA unaddressed and R508 holds it
+high, so USART1 never activates and SCL just sits high. No device on the bus drives SCL
+outside a transaction (no START is ever generated: SDA never falls), so nothing fights it
+[calc]. Bench check: hold the MCU in the UART bootloader and confirm the LT8491 still
+answers on I2C afterwards. PB6/PB7 internal pull-ups (~82 µA at 0 V) are
 inside the TCA9803 B-side allowance IEXT-I ≤ 100 µA [checked §7.5].
 If the MCU were ever stuck in the bootloader it would look exactly like "MCU dead": the
 hardware fail-safe states apply and the Pi can reset it.
@@ -369,7 +375,7 @@ R522 100 k from Pi 3V3 to PC14, R523 1 M to GND → 3.0 V when the Pi is on; MCU
 | I2C_SDA, I2C_SCL | R508, R509 | 4.7 kΩ to +3V3 | 100 kHz Standard mode, tr ≤ 1000 ns → R ≤ 1000 ns / (0.847 × Cb); with Cb ≤ 150 pF, R ≤ 7.9 k [calc]. Sink 0.7 mA ≪ 3 mA. Zero current when idle. Contract: only pull-ups on this bus |
 | INA1_ALERT, INA2_ALERT | R510, R511 | 100 kΩ | Open drain, falling edge is the event; 33 µA only while asserted |
 | SL_PGOOD | R512 | 1 MΩ | PGOOD may sit low all night with Starlink off: 3.3 µA instead of 330 µA with 10 k [calc]. Status only, sampled in firmware |
-| LT_I2C_EN | R513 | 100 kΩ pull-down | Low = LT8491 segment isolated while the MCU is in reset or the bootloader |
+| LT_I2C_EN | R513 | 100 kΩ pull-down, **DNP** | Not fitted: it fights the TCA9801 EN internal 150–450 k pull-up. With PA15 Hi-Z (reset, bootloader) the buffer is enabled; harmless (§3.4) |
 | MPPT_STATUS | R514 | 1 MΩ pull-down | Defined level when the LT8491 is unpowered at night; weak enough not to load the mppt sheet's driver (≥ 3.0 V with a ≤ 100 k pull-up) |
 | SUP_OK | R515 10 k + R526 1 M + U507 SN74LVC1G17 | — | Contract (updated 2026-10-29): SUP_OK is a **push-pull 0/5 V** output (LVC1G17 on a 5 V LDO from VBUS on power_in), high = bus OK. U507 inputs accept 5.5 V at any VCC including 0 V (Ioff ±10 µA) [checked 1G17 DS], so the MCU pin never sees more than +3V3 and an unpowered MCU is not back-powered (≤ 10 µA into U507, nothing into the MCU). R515 (≥ 10 k as asked) limits current on faults. R526 1 M pull-down: if the power_in 5 V rail is dead its 1G17 output goes Hi-Z (Ioff), and U507 must then read low = "bus not OK" (correct: the bus is collapsed). Load on SUP_OK high: 5 µA. Schmitt input for slow edges. Chosen over a resistor divider because a buffer gives a clean 3.3 V CMOS level with no static divider current and no dependence on the 5 V tolerance [calc] |
 | SL_OFF, WP_OFF, MPPT_TRIM | direct | — | Pull-downs on the owning sheets; MCU pins Hi-Z in reset and in the bootloader |
@@ -388,7 +394,7 @@ R522 100 k from Pi 3V3 to PC14, R523 1 M to GND → 3.0 V when the Pi is on; MCU
 | SN74LVC1G17 | 0.1 µA | 10 µA | [checked max] |
 | R526 (SUP_OK high only when the bus is OK; draws from the power_in 5 V rail, not +3V3) | 0 | 0 | [calc] |
 | FB divider R506 + R507 | 5.9 µA | 5.9 µA | [calc] |
-| Pull-ups/downs (all idle) | 0 | 0 | firmware keeps TX high or analog, LT_I2C_EN low, LED off |
+| Pull-ups/downs (all idle) | 0 | 0 | firmware keeps TX high or analog, LED off |
 | **Total on +3V3** | **≈ 81 µA** | **≈ 156 µA** | [calc] |
 
 Referred to VBUS at 13 V (VIN 12.4 V after D501), PFM efficiency ≈ 70 % [assumed]:
@@ -399,7 +405,7 @@ SL_PGOOD low (+3.3 µA), an asserted INA alert (+33 µA), and the LED ring if bl
 (≈ 20 mA × duty; 50 ms every 5 s ≈ 0.2 mA from VBUS: keep it off or sparse at night).
 
 Day (Pi on, MCU running at 16 MHz): MCU ≈ 1.5–2.1 mA [checked Table 25], INA226 × 2
-≈ 0.7 mA, translator pull-down currents ≈ 0.15 mA, LT_I2C_EN pull-down 33 µA → **≈ 3 mA**,
+≈ 0.7 mA, translator pull-down currents ≈ 0.15 mA → **≈ 3 mA**,
 peaks ≈ 10 mA during I2C lows [calc]. 150 mA budget is ample.
 
 ---

@@ -245,7 +245,7 @@ parts:
 
   # ---------------- Fuse, TVS, connector ----------------
   - {ref: F401, sym: "Device:Fuse", value: "6.3A T", fp: "Fuse:Fuse_Schurter_UMT250", mpn: SCT1032T6.3A250V, lcsc: C19712567, height_mm: 3.5,
-     desc: "Starlink output fuse, 6.3 A time-lag (D8)", note: "Height 3.3 +- 0.2 mm (SCT1032 DS p.1: L 10.3, W 3.3, H 3.3). 10.3x3.3 mm body on the UMT250 land: check in library audit. Alt: Littelfuse 046406.3DR C187586 (needs a NANO2 464 footprint)",
+     desc: "Starlink output fuse, 6.3 A time-lag (D8). Continuous rating at 60 C: ~4.3 A (65 W at 15 V); 5 A only as short peaks", note: "6.3 A x 0.75 continuous rule x ~0.9 at 60 C = 4.3 A (same method as F201; logic review 2026-11-02). Starlink Mini typ 2-2.7 A. No higher SCT1032 rating exists (family stops at 6.3 A). Height 3.3 +- 0.2 mm (SCT1032 DS p.1: L 10.3, W 3.3, H 3.3). 10.3x3.3 mm body on the UMT250 land: check in library audit. Alt: Littelfuse 046406.3DR C187586 (needs a NANO2 464 footprint)",
      pins: [SL_VLOAD, SL_OUT]}
   - {ref: D405, sym: "Device:D_Zener", value: "SMBJ16A", fp: "Diode_SMD:D_SMB", mpn: SMBJ16A-TR, lcsc: C133672,
      desc: "Output TVS, VRWM 16 V, VC 26 V (same part as bus TVS)", pins: [SL_OUT, GND]}
@@ -258,7 +258,7 @@ parts:
     height_mm: 8.77
     mated_height_mm: 10.5
     desc: "Shared output plug (checkpoint 2 area decision; one plug, so no cross-mating). Starlink 15 V: + on 1,4, GND on 2,5 (cable to the Mini 5521 barrel). Witty Pi VIN: + on 3, GND on 6 (to its KF350-2P)"
-    note: "Mate: 43025-0600 housing, 43030 terminals; 18 AWG Starlink pair, 20 AWG Witty pair. SMD right-angle with solder tabs, no THT pins (LCSC C587578 listing 'Surface Mount, Right Angle', 'Auxiliary Solder Pin'; KiCad and EasyEDA footprints all SMD) [Molex 43045 drawing not opened]. Height 8.77 mm from the LCSC listing [assumed]; mated 10.5 mm = horizontal plug, cable exits sideways [assumed]"
+    note: "Mate: 43025-0600 housing, 43030 terminals; 18 AWG Starlink pair, 18 AWG Witty pair (matches witty_out). SMD right-angle with solder tabs, no THT pins (LCSC C587578 listing 'Surface Mount, Right Angle', 'Auxiliary Solder Pin'; KiCad and EasyEDA footprints all SMD) [Molex 43045 drawing not opened]. Height 8.77 mm from the LCSC listing [assumed]; mated 10.5 mm = horizontal plug, cable exits sideways [assumed]"
     pins: {"1": SL_OUT, "4": SL_OUT, "2": GND, "5": GND, "3": WPOUT_VOUT, "6": GND}
   - {ref: TP401, sym: "Connector:TestPoint", value: "SL_VOUT", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "15 V converter output", pins: [SL_VOUT]}
   - {ref: TP402, sym: "Connector:TestPoint", value: "SL_OUT", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Fused output at J401", pins: [SL_OUT]}

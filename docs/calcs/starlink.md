@@ -73,7 +73,7 @@ The pull-downs form a wired-AND. If any of them is low, EN is below 0.4 V and th
 shuts down (VEN(STBY) is 0.55 V min; below it the part is in shutdown, VCC off and 2.6 µA
 [checked DS 6.5, 7.4.1]). With all pull-downs released, the divider sets the UVLO.
 
-| SUP_OK (bus > 11.5 V, 12.8 V to recover) | MCU | SL_OFF | VBUS vs UVLO | EN/UVLO | **Starlink** |
+| SUP_OK (bus > 11.57 V, 13.37 V typ to recover) | MCU | SL_OFF | VBUS vs UVLO | EN/UVLO | **Starlink** |
 |---|---|---|---|---|---|
 | Low | any | any | any | ≈ 0.15–0.25 V (Schottky Vf at 46 µA + LVC1G17 V_OL) [calc] | **OFF** (supervisor override, C2) |
 | High | unpowered / reset / Hi-Z pin | Low (R412 pull-down) | > 9.95 V rising | divider (1.8 V at 14.6 V) | **ON** (fail-safe) |
@@ -356,8 +356,11 @@ voltage.
 
 - SETsafe SCT1032T6.3A250V: 6.3 A, "Slow Break", 250 V, 10.3 × 3.3 mm, −55 to +125 °C
   (from the LCSC listing only; the datasheet would not download) [assumed].
-- 5 A continuous is 79 % of rating. A typical SMD fuse derating at 60 °C is about 85–90 %
-  [assumed], so 5 A is acceptable. Typical Starlink current is 2–2.7 A.
+- **Corrected (logic review, 2026-11-02):** with the same method as F201 (75 % continuous
+  rule × ≈ 0.9 at 60 °C [assumed]), 6.3 A gives **≈ 4.3 A continuous** (65 W at 15 V). 5 A
+  (75 W) is a short-peak figure, not a continuous rating. The SCT1032 family stops at 6.3 A,
+  so the fuse stays and the rating is restated. Typical Starlink current is 2–2.7 A. In a
+  sustained current-limit fault (5.4–7.1 A, hiccup mode) the fuse is the backstop as intended.
 - Role: a backstop for a converter fault (for example QH1 + QH2 shorted, which passes
   VBUS ≤ 14.6 V straight through; the Mini tolerates that), or a short downstream of the
   shunt if the CC loop fails. The CC loop (≤ 7.1 A) and hiccup handle normal overloads
@@ -456,8 +459,7 @@ Inputs:
 | R412 (SL_OFF high) | 33 µA from the MCU pin (100k; was 330 µA with 10k) |
 
 R412 is the largest item. If the MCU budget is tight, firmware can instead release
-SL_OFF and let SUP_OK hold the converter off. Or raise R412 to 100k, at the cost of a
-weaker default.
+SL_OFF and let SUP_OK hold the converter off. (R412 is already 100k.)
 
 Without the R412 term, the block total is about **50 µA** (+ 330 µA if the INA226 is
 left on).
