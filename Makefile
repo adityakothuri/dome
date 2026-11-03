@@ -18,10 +18,11 @@ main:
 	$(PY) scripts/check_netlist.py
 	kicad-cli sch export pdf -o out/dome_a_schematic.pdf kicad/dome_a.kicad_sch
 
-# board: generate the placed board, placement gate (DRC + parity + rules), 3D height gate,
-# plots and renders
+# board: generate the placed board, placement gate (DRC + parity + rules), routing gate
+# (pre-routing mode until checkpoint 4 copper exists), 3D height gate, plots and renders
 pcb:
 	$(PY) scripts/build.py pcb
+	$(KIPY) scripts/check_route.py --pre
 	$(CADPY) scripts/check_3d.py
 	$(PY) scripts/plot_place.py
 	kicad-cli pcb render --side top --zoom 1 -w 2000 -h 1500 -o out/dome_a_top.png kicad/dome_a.kicad_pcb
@@ -37,6 +38,7 @@ docs:
 	$(PY) scripts/gen_docs.py
 	DOME_BUILD=build/dome_sensor $(PY) scripts/gen_docs.py
 	$(PY) scripts/feasibility.py
+	$(PY) scripts/gen_routing_doc.py
 
 clean:
 	rm -rf build kicad/*.kicad_sch kicad_dome_sensor/*.kicad_sch out/erc*.json

@@ -73,6 +73,8 @@ def main():
     drc = json.loads(report.read_text())
 
     errors, warnings = [], []
+    if not any("DRU canary" in v["description"] for v in drc.get("violations", [])):
+        errors.append(("board", "rules", "custom rules not applied: kicad_dru failed to parse", []))
     for v in drc.get("schematic_parity", []):
         errors.append(("parity", v["type"], v["description"], [i["description"] for i in v["items"]]))
     for v in drc.get("violations", []):

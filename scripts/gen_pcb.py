@@ -182,6 +182,33 @@ def mechanical(board, bd):
         text(board, f"room {h} mm", W + 1, y, eco2, size=0.7)
 
 
+def fab_rules(routing):
+    """Rules from routing.yaml: outer-layer track limit (2 oz outer copper is coarser than the
+    inner layers) and the high-voltage group spacing to every other net, except pad to pad
+    (placement and library land patterns set those)."""
+    m = routing.get("manufacturing")
+    if not m:
+        return ""
+    out = (f'(rule "JLC 2 oz outer: track width"\n  (layer outer)\n'
+           f'  (constraint track_width (min {m["min_track_outer_mm"]}mm)))\n')
+    for ref, why in m.get("annular_exempt", {}).items():
+        out += (f'(rule "No annular ring on {ref} pegs"\n  (constraint annular_width (min 0mm))\n'
+                f'  (condition "A.Type == \'Pad\' && A.memberOfFootprint(\'{ref}\')"))\n')
+    hv = {n: c["hv_copper_clearance_mm"] for n, c in routing.get("classes", {}).items()
+          if "hv_copper_clearance_mm" in c}
+    if hv:
+        a_in = " || ".join(f"A.hasNetclass('{n}')" for n in hv)
+        b_in = " || ".join(f"B.hasNetclass('{n}')" for n in hv)
+        out += (f'(rule "High-voltage group ({", ".join(hv)}) spacing"\n'
+                f'  (constraint clearance (min {max(hv.values())}mm))\n'
+                f'  (condition "({a_in}) && !({b_in}) && !(A.Type == \'Pad\' && B.Type == \'Pad\')"))\n')
+    # KiCad silently drops the whole rule file on one bad expression. This rule always fires
+    # one warning on H1's pad; check_route fails if the warning is missing.
+    out += ('(rule "DRU canary"\n  (severity warning)\n  (constraint assertion "A.Type == \'Track\'")\n'
+            '  (condition "A.Type == \'Pad\' && A.memberOfFootprint(\'H1\')"))\n')
+    return out
+
+
 def kicad_nets(project):
     """Net name -> [(ref, pin)] from the KiCad netlist export (exact KiCad net names)."""
     net_file = BUILD / "netlist.net"
@@ -303,7 +330,8 @@ def main():
                         f"&& B.memberOfFootprint('{r}')\"))\n")
     pockets = " && ".join(f"!A.enclosedByArea('POCKET_{n.upper()}')" for n in bd.get("tht_pockets_mm", {}))
     exempt = "".join(f" && !A.memberOfFootprint('{r}')" for r in bd.get("tht_rule_exempt", {}))
-    (KICAD_OUT / f"{project}.kicad_dru").write_text(DRU.replace("{exempt}", exempt).replace("{pockets}", pockets).replace("{fine_pitch}", "".join(fine)))
+    (KICAD_OUT / f"{project}.kicad_dru").write_text(DRU.replace("{exempt}", exempt).replace("{pockets}", pockets).replace("{fine_pitch}", "".join(fine))
+                                                     .replace("(version 1)\n", "(version 1)\n" + fab_rules(data.get("routing", {})), 1))
     (BUILD / "placement_status.json").write_text(json.dumps({"placed": placed, "staged": staged}, indent=1))
     print(f"gen_pcb: {out.name}: {placed} parts placed, {len(staged)} staged off-board")
 

@@ -37,7 +37,42 @@ def load_design(path):
         pl = yaml.safe_load((ROOT / rel).read_text()) or {}
         pl["source"] = rel
         top["placement"][pl["sheet"]] = pl
+    # routing rules (design/routing.yaml): net classes, manufacturing limits, layout intent
+    if top.get("routing_file") and (ROOT / top["routing_file"]).exists():
+        top["routing"] = yaml.safe_load((ROOT / top["routing_file"]).read_text())
     return top
+
+
+def write_net_settings(design, kicad_dir):
+    """Net classes from routing.yaml into the .kicad_pro (gen_sch rewrites the file, so this
+    runs after every sch or pcb step). Patterns match the bare name and any sheet path."""
+    routing = design.get("routing")
+    pro = kicad_dir / f"{design['project']}.kicad_pro"
+    if not routing or not pro.exists():
+        return
+    data = json.loads(pro.read_text())
+    classes, patterns = [], []
+    for i, (name, c) in enumerate(routing["classes"].items()):
+        d, drill = c["via"]
+        classes.append({"name": name, "clearance": c["clearance_mm"], "track_width": c["width_mm"],
+                        "via_diameter": d, "via_drill": drill, "microvia_diameter": 0.3,
+                        "microvia_drill": 0.1, "diff_pair_width": 0.2, "diff_pair_gap": 0.25,
+                        "diff_pair_via_gap": 0.25, "bus_width": 12, "wire_width": 6, "line_style": 0,
+                        "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)",
+                        "priority": 2147483647 if name == "Default" else i})
+        for net in c.get("nets", []):
+            patterns += [{"netclass": name, "pattern": net}, {"netclass": name, "pattern": f"*/{net}"}]
+    m = routing.get("manufacturing", {})
+    rules = data.setdefault("board", {}).setdefault("design_settings", {}).setdefault("rules", {})
+    rules.update({"min_track_width": m["min_track_inner_mm"], "min_clearance": m["min_clearance_inner_mm"],
+                  "min_through_hole_diameter": m["min_via_drill_mm"],
+                  "min_via_diameter": round(m["min_via_drill_mm"] + 2 * m["min_annular_mm"], 3),
+                  "min_via_annular_width": m["min_annular_mm"], "min_hole_to_hole": m["hole_to_hole_mm"],
+                  "min_copper_edge_clearance": m["edge_clearance_mm"], "min_hole_clearance": 0.25,
+                  "min_silk_clearance": 0.0, "min_resolved_spokes": 2})
+    data["net_settings"] = {"classes": classes, "meta": {"version": 4}, "net_colors": None,
+                            "netclass_assignments": None, "netclass_patterns": patterns}
+    pro.write_text(json.dumps(data, indent=2))
 
 
 def write_json(design, out):
@@ -99,7 +134,9 @@ def main():
         r = subprocess.run([PY, str(ROOT / "scripts" / "gen_sch.py")])
         if r.returncode:
             sys.exit(r.returncode)
+        write_net_settings(design, kicad_dir)
     if "pcb" in args.steps:
+        write_net_settings(design, kicad_dir)
         r = subprocess.run([KIPYTHON, str(ROOT / "scripts" / "gen_pcb.py")])
         if r.returncode:
             sys.exit(r.returncode)
