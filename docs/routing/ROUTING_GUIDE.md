@@ -116,6 +116,12 @@ shunt pad, as its own track, and must not touch the power pour anywhere else.**
 | R404 | Starlink switch current | R404.1 → R418.1; R404.2 → R419.1 | LM5176 CS/CSG (pins 16/15). The R404 GND pad is also the LM5176 AGND/PGND star. |
 | R420 | 8 mΩ Starlink output | R420.1 → R421.1 and R423.1; R420.2 → R422.1 and R424.1 | LM5176 ISNSP/N and INA226 #2 (U402) |
 
+**Which edge.** The tap leaves the edge of the pad where no current flows in. For most shunts that is the
+inner edge, facing the other pad, if the pours feed each pad from its outer side. Check each one against the
+way your pour actually reaches the pad. **R313** is the likely exception: it stands upright between M3 and M2,
+so if the RSNS pour reaches its RSNS pad from above, under the body, its taps must leave the **outer** edges
+(RSNS bottom, GND top), with the GND tap leaving through a pour-free channel and a via.
+
 **Pour keep-out.** The filter-resistor pads above sit on the power net in the schematic, so a pour would
 otherwise swallow them. Give each one a small zone keep-out of the power net, so only its sense track reaches it.
 **This includes GND.** R313.2 → R321.1 and R404.2 → R419.1 end on GND pads:
@@ -250,7 +256,14 @@ From `docs/heat_plan.md`:
 1. `kicad-cli pcb drc --schematic-parity --severity-all` gives **0 errors, 0 warnings that are not explained,
    0 unconnected items, and 0 parity issues**. One warning is expected: "DRU canary" on H1. It proves the
    custom rules loaded, because KiCad silently ignores the whole rule file if one rule is malformed.
-2. Every Kelvin tap in section 6 meets its rule: own track, inner pad edge, no other contact with the pour.
+   **The board as we send it also shows these warnings. They are not faults; please clear them as part of the job:**
+   - **About 420 silkscreen warnings** (overlap, over copper, clipped by the edge). These are reference designators
+     on a dense board. Move, shrink or hide them. Keep J101, J301, J302, J401, J501, J502, J504, the test points
+     and pin-1 marks readable.
+   - **2 padstack warnings on J502**: its two plastic-peg holes are drawn as plated pads with no copper. Make
+     them non-plated (NPTH), same size and position.
+   - **499 unconnected items**: that is the routing itself.
+2. Every Kelvin tap in section 6 meets its rule: own track, from the pad edge where no current flows in, no other contact with the pour.
 3. In1 has no tracks and no slots under the two converters.
 4. No B.Cu track under the parts listed in section 8.
 5. Power copper meets each net's class width, or is a pour at least that wide, along the main current path.
@@ -264,3 +277,26 @@ From `docs/heat_plan.md`:
 - **"There is no room for the 4.2 mm VBUS pour."** Use In2 in parallel with enough vias. That is the plan in 7.2.
 - **"Why 0.5 mm around PV?"** PV is up to 46 V, with surges clamped at 77 V, in a humid tropical forest. The
   IPC minimum under solder mask is 0.13 mm; we keep margin.
+
+## 11. What to send back
+
+1. `kicad/dome_a.kicad_pcb` with your copper (tracks, vias, zones), the silkscreen cleaned up, and the J502
+   peg holes made NPTH.
+2. **Polarity labels on the silkscreen** next to the power connectors:
+   - J101: `B+` at pins 1/5, `GND` at 2/6/3/7, `BAT+` at 4/8;
+   - J301: `PV+` at pin 1, `PV-` at pin 2;
+   - J401: `SL 15V` at 1/4, `WITTY+` at 3;
+   - J302: `NTC`.
+3. **Factory files from the routed board, for JLCPCB:**
+   - Gerbers;
+   - drill files;
+   - the pick-and-place (CPL) file, top side only.
+
+   We generate the BOM from the schematic. JLC settings: 4 layers, 1.6 mm, 2 oz outer / 1 oz inner,
+   JLC04161H-7628, via tenting or plugging as in section 8.
+4. **A short list** of any part you had to move (ref, from, to, why), and any rule you could not meet.
+5. **An IPC-2152 check** (any calculator is fine) for the battery, PV, MPPT-out and Starlink paths, at the widths
+   you used.
+
+We re-run our own gates on what you send (section 9, item 6) before we pay or order. **Target turnaround: 4 working
+days or less.** The board has to be built and tested before a demo on about 23 Nov 2026.
