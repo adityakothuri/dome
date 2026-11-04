@@ -81,3 +81,14 @@ The spec still says:
 - a 1.5 mm gap pad with a machined insert (P1 uses a 3 mm pad on a flat plate).
 
 Should I update `design/prompt.md` and `board.yaml` comments to the P1 reality, or keep them as the field target?
+
+**Q14. The local router session's uncommitted work (added 3 Nov, fit pass).**
+- Main's working tree holds a stopped Freerouting attempt: 8 zones in `kicad/dome_a.kicad_pcb`, `design/routing/`, and changes to the Makefile, `build.py`, `check_route.py` and `routing.yaml`.
+- Since routing is outsourced, should it be **(a)** kept on its own branch and main reset to the placed board (recommended), or **(b)** reviewed and committed?
+- Until this is settled, the corrected board stays on the branch `audit/pcb-field-sync`, and the hand-off package can't be rebuilt safely.
+
+**Q15. Sensor breakout for TEDx.** There is no board layout yet.
+
+Options:
+- **(a)** Buy off-the-shelf Qwiic boards (a BME688 and an SHTC3, daisy-chained) for TEDx, and lay out our own breakout later. **Recommended:** nothing to design or order from JLCPCB.
+- **(b)** Place our breakout now, and send it with the main board to the routing house.
