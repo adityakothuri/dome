@@ -48,8 +48,10 @@ def pad_of(board, spec):
     return pads[0] if pads else None
 
 
-def zone_touches(board, item, net):
-    """True if any filled zone of `net` touches `item` on one of its copper layers."""
+def zone_touches(board, item, net, exclude=None):
+    """True if any filled zone of `net` touches `item` on one of its copper layers. `exclude` (a pad):
+    the pour may cover that pad itself (the shunt pad it feeds), so its area plus 0.3 mm is cut from
+    the fill before the test."""
     shape_layers = [l for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu) if item.IsOnLayer(l)]
     for z in board.Zones():
         if z.GetIsRuleArea() or z.GetNetname() != net:
@@ -57,15 +59,21 @@ def zone_touches(board, item, net):
         for layer in shape_layers:
             if not z.IsOnLayer(layer):
                 continue
-            fill = z.GetFilledPolysList(layer)
+            fill = pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(layer))
+            if exclude is not None and exclude.IsOnLayer(layer):
+                cut = pcbnew.SHAPE_POLY_SET()
+                exclude.TransformShapeToPolygon(cut, layer, pcbnew.FromMM(0.3), pcbnew.FromMM(0.005),
+                                                pcbnew.ERROR_INSIDE)
+                fill.BooleanSubtract(cut)
             if fill.OutlineCount() and fill.Collide(item.GetEffectiveShape(layer), 0):
                 return True
     return False
 
 
-def kelvin_path(board, net, start_pad, goal_pad):
+def kelvin_path(board, net, start_pad, goal_pad, siblings=()):
     """BFS over tracks and vias of `net`, starting at items touching start_pad, never entering
-    zone-connected items or other pads; True when an item touches goal_pad."""
+    zone-connected items or other pads of the net (the tap's own other end pads excepted); True when
+    an item touches goal_pad."""
     items = [t for t in board.GetTracks() if t.GetNetname() == net]
     if not items:
         return False, "no tracks"
@@ -77,15 +85,17 @@ def kelvin_path(board, net, start_pad, goal_pad):
                 return True
         return False
 
-    other_pads = [p for p in board.GetPads() if p.GetNetname() == net and p not in (start_pad, goal_pad)]
+    allowed = {start_pad.m_Uuid.AsString(), goal_pad.m_Uuid.AsString()} | {p.m_Uuid.AsString() for p in siblings}
+    other_pads = [p for p in board.GetPads() if p.GetNetname() == net and p.m_Uuid.AsString() not in allowed]
     frontier = [t for t in items if touches(t, start_pad)]
     seen = set(id(t) for t in frontier)
     while frontier:
         t = frontier.pop()
-        if zone_touches(board, t, net):
+        if zone_touches(board, t, net, exclude=start_pad):
             return False, "sense track touches a pour of its net"
-        if any(touches(t, p) for p in other_pads):
-            return False, "sense track touches another pad of its net"
+        hit = [p for p in other_pads if touches(t, p)]
+        if hit:
+            return False, f"sense track touches {hit[0].GetParentFootprint().GetReference()}.{hit[0].GetNumber()}"
         if touches(t, goal_pad):
             return True, ""
         for u in items:
@@ -162,7 +172,9 @@ def main():
                     bad.append(f"{end}: touches a {short(net)} pour (the tap must be its own track)")
                 if pre and not routed:
                     continue
-                ok, why = kelvin_path(board, net, sp, ep)
+                sib = [pad_of(board, e) for e in ([ends] if isinstance(ends, str) else ends) + k.get("may_share", [])
+                       if e != end]
+                ok, why = kelvin_path(board, net, sp, ep, sib)
                 if not ok:
                     bad.append(f"{start} -> {end}: {why}")
     res["kelvin"] = bad

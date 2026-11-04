@@ -40,6 +40,9 @@ def load_design(path):
     # routing rules (design/routing.yaml): net classes, manufacturing limits, layout intent
     if top.get("routing_file") and (ROOT / top["routing_file"]).exists():
         top["routing"] = yaml.safe_load((ROOT / top["routing_file"]).read_text())
+        copper = top["routing"].get("copper_file")
+        if copper and (ROOT / copper).exists():
+            top["copper"] = yaml.safe_load((ROOT / copper).read_text())
     return top
 
 
@@ -142,6 +145,9 @@ def main():
             sys.exit(r.returncode)
         r = subprocess.run([KIPYTHON, str(ROOT / "scripts" / "check_place.py")])
         ok &= r.returncode == 0
+        if design.get("copper") and "noroute" not in args.steps:
+            r = subprocess.run([KIPYTHON, str(ROOT / "scripts" / "route_pcb.py")])
+            ok &= r.returncode == 0
     if "erc" in args.steps:
         passed, res = erc(design["project"], design.get("erc_waivers", []), kicad_dir, out_dir)
         for k in ("errors", "warnings", "waived"):

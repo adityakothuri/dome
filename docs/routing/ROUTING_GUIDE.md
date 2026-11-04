@@ -116,6 +116,12 @@ shunt pad, as its own track, and must not touch the power pour anywhere else.**
 | R404 | Starlink switch current | R404.1 → R418.1; R404.2 → R419.1 | LM5176 CS/CSG (pins 16/15). The R404 GND pad is also the LM5176 AGND/PGND star. |
 | R420 | 8 mΩ Starlink output | R420.1 → R421.1 and R423.1; R420.2 → R422.1 and R424.1 | LM5176 ISNSP/N and INA226 #2 (U402) |
 
+**Which edge.** The tap leaves the edge of the pad where no current flows in. For most shunts that is the
+inner edge, facing the other pad, because the pours feed each pad from its outer side. The exception is
+**R313**: it stands upright between M3 and M2, and the RSNS pour reaches its RSNS pad from above, under the
+body. So its taps leave the **outer** edges: RSNS bottom, GND top. The GND tap leaves through a pour-free
+channel and a via. Our stubs are in `design/routing/copper.yaml` (`kelvin_stubs`, `kelvin_keepouts`).
+
 **Pour keep-out.** The filter-resistor pads above sit on the power net in the schematic, so a pour would
 otherwise swallow them. Give each one a small zone keep-out of the power net, so only its sense track reaches it.
 **This includes GND.** R313.2 → R321.1 and R404.2 → R419.1 end on GND pads:
