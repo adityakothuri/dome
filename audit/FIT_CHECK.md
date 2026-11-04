@@ -53,7 +53,7 @@ This pass did not rely on the CAD's own audit. The CAD audit only tests overlap 
 | Inline 15 A fuse | 21.1 mm | |
 | Adapter, well cover | 62.4, 56.4 mm | |
 
-A first run showed 0.00 mm to the shell. That was a broken 3D model of C429 (an 0402 capacitor) confusing the distance routine. A solid box at that spot measures 48.9 mm to the shell, and the shell there exists only at its top floor, 73 mm up.
+A first run showed 0.00 mm to the shell. That came from six tiny chip-part models (0402 size, including C429) whose broken geometry confuses the distance routine. A full scan (`evidence/fit/shell_touch.py`) found exactly these six, all sitting on the board top at u 10.6-11.2. A solid box at each spot measures 40.2 to 54.5 mm to the shell. The true minimum over the whole board, from the full-board run, is 16.6 mm.
 
 ### Mated plugs (plug + 5 mm of straight wire)
 
