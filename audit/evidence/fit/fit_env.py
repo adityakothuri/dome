@@ -17,7 +17,10 @@ def dist(a, b):
 
 t0 = time.time()
 P = {n: cq.importers.importStep(str(CAD / "step" / f"dome_p1_{n}.step")).val()
-     for n in ("a_shell", "a_cover", "adapter", "heat_plate", "well_cover", "prop_r", "prop_l")}
+     for n in ("a_shell", "a_cover", "adapter", "heat_plate", "well_cover", "prop_r", "prop_l",
+               "stand_plate", "stand_rail_l", "stand_rail_r", "stand_link_l", "stand_link_r")
+     if (CAD / "step" / f"dome_p1_{n}.step").exists()}
+print("A parts loaded:", sorted(P), flush=True)
 Z = {n: to_d(M.B.zone_solid(*v[:7])) for n, v in L.ZONES.items()}
 b = L.A_BRICK
 Z["A brick"] = to_d(cq.Workplane("XY").box(b["x"][1]-b["x"][0], b["y"][1]-b["y"][0], b["t"][1]-b["t"][0], centered=False)

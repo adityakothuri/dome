@@ -110,3 +110,22 @@ This was committed on the branch `audit/pcb-field-sync` (3f86d15), **not main**.
 - **Gap pad squeeze.** The 3.5 mm pad is held at 3.0 mm by four corner screws. A firm pad will bow the board's middle upward, by an estimated 0.3-0.5 mm (rough plate-bending estimate, not measured). That is within the 4.1 mm battery margin, but it strains the solder joints. Use a soft pad (Shore 00 about 30 or lower) and don't over-tighten the nylon screws.
 - **Stale comments in `design/board.yaml`.** Its frame (dish y + 142), brass standoffs, 1.5 mm pad and the v52 height profile describe older enclosure versions. They don't affect the board. P1 needs only "14 mm everywhere", and the tallest part is 13.0 mm. Update them after TEDx (Q13).
 - **Uncertain numbers.** J101's exact header height and its mated plug length come from KiCad's Molex footprint and estimates, not the Molex drawing (the Molex site refused downloads). Even at 15.5 mm the header would clear the battery by 1.6 mm. Check the drawing `039301080_sd.pdf` by hand before ordering harness parts.
+
+## 6. Re-check against CAD rev 7 (3 Nov, evening)
+
+Rev 7 replaces the kickstand with a hinged plate and links on side rails, using six of the existing cover screw holes. A's shell STEP was rebuilt (20:37). The board, plate, brick, cover screws and fuse-block layout numbers are unchanged. Both checks were re-run against the new files (`evidence/fit/*_rev7.log`):
+
+| Neighbour | Before | Rev 7 |
+|---|---|---|
+| A's shell (true minimum, broken chip models skipped; `shell_min_valid.py`) | 16.6 mm | **16.6 mm** |
+| New stand rails / links / plate | n/a | 17.0 / 22.5 / 41.7 mm |
+| Brick, plate, fuse block, channels, risers, cover, cover screws | as section 2 | unchanged |
+| New CAD zones "harness link L/R" (cable space added from this check) | n/a | touch the board's front edge by design (air zone); J401 plug 3.5 mm, J502 plug 1.0 mm from them |
+| All six mated plugs inside their rooms | yes | yes |
+
+The CAD session also adopted from this check:
+- Kapton on the plate under board y -3 to 12 and y 56 to 66 (BOM and assembly steps);
+- the 7.3 mm J302 mated height;
+- the B-bus fuse block stays marked "assumed, measure the real part", with the 1.3 mm J101 margin noted.
+
+**The board still fits. No board change.**
