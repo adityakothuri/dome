@@ -44,9 +44,9 @@ Height is above the board top; "mated" includes the plug. "Faces" is the side th
 | Battery / B-bus | J101 | A pack (through the 15 A inline ATO fuse); B-bus through the 2 x 10 A blade block to the two Powerpole PP15/45 sockets | 18 AWG | about 100 mm | Red meets red on every Powerpole pair; there is no mechanical key against a miswired pack, so the board's reverse-polarity FETs are the backstop |
 | PV | J301 | MC4 pigtail through the M12 gland | 16-18 AWG | about 150 mm | Add the external surge arrester for the field (spec) |
 | Starlink DC | J401 pins 1,4 / 2,5 | Starlink Mini DC input, through the well-cover M12 gland | 18 AWG | about 250 mm (UNVERIFIED) | **Measure the Mini's barrel: Starlink's drawing says 5.5 x 2.5 mm, SPARROW and sellers say 5.5 x 2.1 mm.** Centre positive |
-| Witty Pi VIN | J401 pin 3 / 6 | Witty Pi 5 KF350-2P screw terminal | 20 AWG | 150-200 mm | |
+| Witty Pi VIN | J401 pin 3 / 6 | Witty Pi 5 KF350-2P screw terminal | 20 AWG | 150-200 mm | **Fit a P6KE16A axial TVS (stripe to +) in the screw terminal together with the wires** (audit Q3, C9). Sleeve its leads |
 | Pi link | J501 | Pi header via the Witty Pi stacking header: 2x20 2.54 mm crimp housing, 12 positions used | 28 AWG GH crimps | 150-200 mm | Pi pins 2/4 (5 V) and 27/28 (ID EEPROM) must stay empty. Map in `docs/pin_map.md` |
-| Sensor | J504 | Breakout J601 (Qwiic) | Qwiic cable | to the vent | Standard Qwiic cable (JST SH 4-pin) |
+| Sensor | J504 | For TEDx: off-the-shelf Qwiic BME688 board, then a Qwiic SHTC3 board, daisy-chained (Q15). Later: our breakout J601 | Qwiic cable | to the vent | Standard Qwiic cable (JST SH 4-pin). Addresses 0x77 / 0x70 as designed. Check the bought boards' pull-ups (the Pi already has 1.8k) and cut extras if needed |
 | LED ring | J502 | Vandal switch LED pins | 24 AWG | to the rear face | Switch contacts go to the Witty Pi's SWITCH/GND pads, not to this board |
 | NTC | J302 | 10k B3380 NTC on A's brick | 28 AWG GH | about 100 mm | |
 

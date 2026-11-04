@@ -5,7 +5,7 @@ notes:
   - "Each input: 15 A fuse -> LM74500-Q1 + 60 V N-FET (high side). Conducts both ways once polarity is right (C1); a reversed pack only reverse-biases the body diode."
   - "Bus TVS D101 sits on VBUS, after both polarity FETs: a reversed pack can never forward-bias it (audit A7)."
   - "INA226 #1 @0x40, 2 mOhm shunt VBAT->VBUS: +-40.96 A full scale; positive = discharge (battery -> bus). Route IN+/IN- as a Kelvin pair from the shunt pads."
-  - "Supervisor: TPS3701 comp. A on VBUS, OUTA pulled to a local 5 V rail (TPS70950), 3.0 MOhm positive feedback (R106+R107) -> 11.57 V off / 13.37 V on (typ); review H3, calcs §3.2a."
+  - "Supervisor: TPS3701 comp. A on VBUS, OUTA pulled to a local 5 V rail (TPS70950), 3.0 MOhm positive feedback (R106+R107) -> 11.26 V off / 13.06 V on (typ); review H3, calcs §3.2a, audit Q2 §3.2b."
   - "SUP_OK = Schmitt buffer (5 V push-pull) after a ~1 s RC: turn-on delay for D18/A5 and a ~0.8 s deglitch on the way down. Independent of the MCU and of +3V3."
 
 parts:
@@ -247,11 +247,11 @@ parts:
     pins: [VBUS, PWRIN_SENSE]
   - ref: R105
     sym: "Device:R"
-    value: "31.6k 1%"
+    value: "32.4k 1%"
     fp: "Resistor_SMD:R_0402_1005Metric"
-    mpn: "0402WGF3162TCE"
-    lcsc: "C11463"
-    desc: "Supervisor divider bottom (31.6k: off 11.57 V / on 13.37 V, review H3)"
+    mpn: "0402WGF3242TCE"
+    lcsc: "C26974"
+    desc: "Supervisor divider bottom (32.4k: off 11.26 V / on 13.06 V typ, audit Q2 2026-11-03; was 31.6k / 13.37 V, which a resting full pack never reaches)"
     pins: [PWRIN_SENSE, GND]
   - ref: C112
     sym: "Device:C"

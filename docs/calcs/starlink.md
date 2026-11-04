@@ -73,7 +73,7 @@ The pull-downs form a wired-AND. If any of them is low, EN is below 0.4 V and th
 shuts down (VEN(STBY) is 0.55 V min; below it the part is in shutdown, VCC off and 2.6 µA
 [checked DS 6.5, 7.4.1]). With all pull-downs released, the divider sets the UVLO.
 
-| SUP_OK (bus > 11.57 V, 13.37 V typ to recover) | MCU | SL_OFF | VBUS vs UVLO | EN/UVLO | **Starlink** |
+| SUP_OK (bus > 11.26 V, 13.06 V typ to recover) | MCU | SL_OFF | VBUS vs UVLO | EN/UVLO | **Starlink** |
 |---|---|---|---|---|---|
 | Low | any | any | any | ≈ 0.15–0.25 V (Schottky Vf at 46 µA + LVC1G17 V_OL) [calc] | **OFF** (supervisor override, C2) |
 | High | unpowered / reset / Hi-Z pin | Low (R412 pull-down) | > 9.95 V rising | divider (1.8 V at 14.6 V) | **ON** (fail-safe) |

@@ -248,6 +248,21 @@ only once the charger has put real charge in. The equations above are unchanged;
 
 The values in §3.1–3.2 above (33 kΩ, 2 × 2.2 MΩ, 12.79 V) are superseded.
 
+### 3.2b Revision at the pre-fab audit (Q2, 2026-11-03) [calc]
+
+A full LiFePO4 pack resting with no charger sits at about 13.3 V, below the 13.37 V turn-on, so with batteries
+alone the loads might never start. **Fitted: R105 = 32.4 kΩ** (0402WGF3242TCE, C26974). Same equations and
+tolerances as above:
+
+| | Typical | Worst case |
+|---|---|---|
+| VOFF (falling) | 11.26 V | 10.89–11.64 V (above the pack PCM's 9.2 V cut) |
+| VON (rising) | 13.06 V | 12.60–13.62 V |
+| Falling threshold during the 1 s delay | 11.75 V | below VON, so the latch holds |
+
+Trade-off: at the low corner, a nearly empty pack resting at 12.6–12.8 V can re-enable the loads (review H3).
+Firmware LVD and the pack PCM remain the backstop; accepted for TEDx.
+
 ### 3.3 Turn-on delay and deglitch (D18 / A5) [calc]
 
 C113 = 4.7 µF 25 V X7R 0805 [assumed ~4.0 µF effective at 5 V bias]. SN74LVC1G17 thresholds at
