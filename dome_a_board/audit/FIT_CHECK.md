@@ -143,3 +143,16 @@ The new parts, measured against a box around the whole populated board (`evidenc
 | Front cover screws holding the bar | same holes as before | 18.6 mm or more |
 
 **The board still fits. No board change.**
+
+## 8. Re-check against CAD rev 9 (3 Nov, late)
+
+Rev 9 raises the five rear-face ports (vent, PV gland, RP-SMA, switch, USB-C) to 33 mm above the underside, and rebuilds A's shell (22:03). All checks were re-run (`evidence/fit/*_rev9.log`):
+- A's shell is still 16.6 mm from the board at its closest.
+- All other distances are unchanged from section 2.
+- All six mated plugs are inside their rooms.
+
+**The board still fits. No board change.**
+
+Two notes for the harness, not the board:
+- The PV lead from J301 now climbs from the plug room (up to 26 mm) to the gland at 33 mm, passing over the inline fuse. That is fine with 150-200 mm leads.
+- The sensor breakout zone (3.5-12 mm up) now sits about 20 mm below the vent it is meant to sample. Mount the TEDx sensor board near the vent's height if possible.
