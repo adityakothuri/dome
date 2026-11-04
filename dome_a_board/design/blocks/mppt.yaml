@@ -1,0 +1,956 @@
+sheet: mppt
+title: "Block 1: MPPT solar charger (LT8491)"
+reference: "LT8491 DS Rev 0 p.82 TA03 (14.2 V, 10 A, 15 uH, 175 kHz) + DC2703A Rev 4 sch; SLVAE57B 4.4 (PV reverse FET)"
+notes:
+  - "PV: J301 -> F301 10 A -> PV_POS; D301 SMCJ48CA bidirectional (A7); Q301 low-side reverse FET. PV- must never be bonded off board."
+  - "Per LT8491 TA03: 15 uH, 175 kHz, MODE=INTVCC (DCM). RSENSE1 6m = 8.4 A in; RSENSE2 6m = 8.3 A out ceiling (D14); VS2 14.40 V."
+  - "EXTVCC from VOUT1 via ECON switch (Fig 32); FB divider off via SWENO (Fig 30). I2C 0x10 via TCA9801 (A = MCU, B = LT8491, no B pull-ups)."
+  - "NTC 10k B3380 to TEMPSENSE; window 0-45 C in EEPROM. Trim network DNP (D14). Hot parts on y=85: Q301-Q305, L301, R303/R313/R322, R318."
+
+parts:
+  # ======================= PV input and protection =======================
+  - ref: J301
+    sym: "Connector_Generic:Conn_01x02"
+    value: "PV in"
+    fp: "Connector_JST:JST_VH_S2P-VH_1x02_P3.96mm_Horizontal"
+    mpn: "S2P-VH(LF)(SN)"
+    lcsc: "C160355"
+    height_mm: 9.5
+    note: "Height 9.5 mm [assumed]: the KiCad 10 install has no model for this fp; the EasyEDA C160355 model is 8.5 mm above its origin, 3.6 mm tails below (measured 2026-11-01), JST eVH drawing not re-read. RIGHT-ANGLE (side-entry) THT (checkpoint 3, CAD 2026-10-30: a vertical plug + 16 AWG bend has no room under the Pi). Rot 180: mating face toward -y, 5.9 mm past the rear board edge; leads over the rear pocket. Mate: VHR-2N housing, SVH-41T-P1.1 terminals (20-16 AWG). 10 A @ 16 AWG. LCSC stock 3626. Tails trimmed flush"
+    desc: "PV pigtail from the MC4 wall bulkhead, locking PV-only family (D2). Pin 1 = PV+, pin 2 = PV-. 10 A"
+    pins: [PV_CONN_P, PV_CONN_N]
+  - ref: F301
+    sym: "Device:Fuse"
+    value: "10A fast 125V 2410"
+    fp: "Fuse:Fuse_Littelfuse-NANO2-451_453"
+    mpn: "0451010.MRL"
+    lcsc: "C44479"
+    height_mm: 2.94
+    desc: "PV fuse 10 A (spec block 2 fuse table). 125 V AC/DC rated (> 46 V Voc)"
+    note: "Littelfuse 451/453 DS rev 06/15/17 p.2 [checked]: 10 A row = 125 V max, interrupting 35 A @ 125 VAC / 50 A @ 125 VDC / 400 A @ 32 VDC, 5.6 mOhm cold. (The 65 V rating in the review applies to the 12-20 A ratings only.) p.3 rerating: 10 x 0.75 x 0.97 = 7.3 A at 60 C > ~6 A panel Isc [assumed] and 3.3 A design. Body 2.94 mm max (p.4). Stock 24440"
+    pins: [PV_CONN_P, PV_POS]
+  - ref: D301
+    sym: "Device:D_TVS"
+    value: "SMCJ48CA"
+    fp: "Diode_SMD:D_SMC"
+    mpn: "SMCJ48CA"
+    lcsc: "C151287"
+    desc: "PV TVS, bidirectional (audit A7): a reversed panel cannot forward-bias it. VR 48 V, VC 77.4 V @ 19.4 A (LT8491 VIN abs max 80 V)"
+    pins: [PV_POS, PV_CONN_N]
+  - ref: Q301
+    sym: "Transistor_FET:BSC070N10NS5"
+    value: "BSC070N10NS5"
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: "BSC070N10NS5"
+    lcsc: "C534364"
+    desc: "PV reverse-polarity FET, low side (SLVAE57B Fig 4-8, SLVA139 Fig 2). 100 V, 7 mOhm. D = PV-, S = GND"
+    pins: {"1": GND, "2": GND, "3": GND, "4": MPPT_PVQ_G, "5": PV_CONN_N}
+  - ref: R301
+    sym: "Device:R"
+    value: "100k 0805"
+    fp: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "0805W8F1003T5E"
+    lcsc: "C149504"
+    desc: "Q301 gate feed from PV+ (0805 for 150 V working voltage). 0.34 mA at 46 V"
+    pins: [PV_POS, MPPT_PVQ_G]
+  - ref: D302
+    sym: "Device:D_Zener"
+    value: "12V BZT52C12"
+    fp: "Diode_SMD:D_SOD-123"
+    mpn: "BZT52C12"
+    lcsc: "C173429"
+    desc: "Q301 gate-source clamp 12 V (VGS max 20 V); forward-clamps VGS at -0.7 V on a reversed panel"
+    pins: [MPPT_PVQ_G, GND]
+  - ref: R302
+    sym: "Device:R"
+    value: "1M"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1004TCE"
+    lcsc: "C26083"
+    desc: "Q301 gate pull-down: defined OFF with no panel"
+    pins: [MPPT_PVQ_G, GND]
+  - {ref: "#FLG301", sym: "power:PWR_FLAG", value: PWR_FLAG, pins: [PV_POS]}
+
+  # ======================= Input capacitors and RSENSE1 =======================
+  - &cin100
+    ref: C301
+    sym: "Device:C"
+    value: "10u 100V X7S 1210"
+    fp: "Capacitor_SMD:C_1210_3225Metric"
+    mpn: "GRM32EC72A106KE05L"
+    lcsc: "C576517"
+    desc: "PV input bulk (replaces TA03 CIN1 33 uF x3 electrolytic). 7 x 10 uF covers the ~55 uF low-power-mode minimum (DS Fig 28) at low VIN"
+    pins: [PV_POS, GND]
+  - {<<: *cin100, ref: C302}
+  - {<<: *cin100, ref: C303}
+  - {<<: *cin100, ref: C304}
+  - ref: R303
+    sym: "Device:R"
+    value: "6m 1% 3W 2512"
+    fp: "Resistor_SMD:R_2512_6332Metric"
+    mpn: "PA2512FKF7T0R006E"
+    lcsc: "C728325"
+    desc: "RSENSE1 input current sense: 0.0505/6m = 8.4 A input limit (DS p.65). Kelvin sense lines"
+    pins: [PV_POS, MPPT_VIN1]
+  - {<<: *cin100, ref: C305, desc: "Hot-loop input cap at M1 drain (TA03 CIN3); place tight to Q302/Q303", pins: [MPPT_VIN1, GND]}
+  - {<<: *cin100, ref: C306, desc: "Hot-loop input cap at M1 drain (TA03 CIN3)", pins: [MPPT_VIN1, GND]}
+  - {<<: *cin100, ref: C307, desc: "Hot-loop input cap at M1 drain (TA03 CIN3)", pins: [MPPT_VIN1, GND]}
+  - ref: C308
+    sym: "Device:C"
+    value: "2.2u 100V X7R 1210"
+    fp: "Capacitor_SMD:C_1210_3225Metric"
+    mpn: "GRM32ER72A225KA35L"
+    lcsc: "C86054"
+    desc: "VIN pin bypass (TA03 CIN4)"
+    pins: [PV_POS, GND]
+  - ref: C343
+    sym: "Device:C_Polarized"
+    value: "33u 100V elec"
+    fp: "Capacitor_SMD:CP_Elec_10x10"
+    mpn: "EEEFK2A330P"
+    lcsc: "C178571"
+    height_mm: 10.5
+    desc: "PV input damping capacitor (review M4): its ESR damps the ceramic CIN + PV cable LC on hot-plug; replaces the damping TA03 gets from 3 x 33 uF electrolytics. PV_POS to GND like C301-C304 (Q301 is in the PV- return, so GND is the PV return when on)"
+    note: "Panasonic FK DS: 100 V, 33 uF, size G 10 x 10.2 mm, impedance 0.70 Ohm max @100 kHz 20 C, ripple 200 mA (105 C), 105 C/2000 h, leakage 0.01 CV. Optimum damping R ~0.4 Ohm (calcs/mppt.md 2a). Stock 249 (low): alt RVT2A330M1010 C45162 (9936; 100 kHz ESR not specified in its DS)"
+    pins: [PV_POS, GND]
+  - ref: R304
+    sym: "Device:R"
+    value: "10R"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF100JTCE"
+    lcsc: "C25077"
+    desc: "CSNIN filter RS1 (TA03 10 Ohm, DS Fig 17)"
+    pins: [MPPT_VIN1, MPPT_CSNIN]
+  - ref: C309
+    sym: "Device:C"
+    value: "470n 16V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CL10B474KO8NNNC"
+    lcsc: "C105526"
+    desc: "CSPIN-CSNIN filter CS1 (DS Fig 17: 470 nF)"
+    pins: [PV_POS, MPPT_CSNIN]
+  - ref: C310
+    sym: "Device:C"
+    value: "10n 100V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R0BB103"
+    lcsc: "C107059"
+    desc: "CSNIN common-mode cap CC1 (DS Fig 17, DC2703A C16)"
+    pins: [MPPT_CSNIN, GND]
+
+  # ======================= VIN dividers (VINR, SHDN, FBIN network) =======================
+  - ref: R305
+    sym: "Device:R"
+    value: "196k 0805"
+    fp: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "0805W8F1963T5E"
+    lcsc: "C17512"
+    desc: "VINR divider top (DS Fig 12, fixed 196k/8.06k)"
+    pins: [PV_POS, MPPT_VINR]
+  - ref: R306
+    sym: "Device:R"
+    value: "8.06k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "RC0402FR-078K06L"
+    lcsc: "C276278"
+    desc: "VINR divider bottom (DS Fig 12)"
+    pins: [MPPT_VINR, GND]
+  - ref: R307
+    sym: "Device:R"
+    value: "110k 0805"
+    fp: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "0805W8F1103T5E"
+    lcsc: "C17422"
+    desc: "SHDN divider top (DS Fig 19): start at VIN = 7.55 V typ (review L9); PV dark = LT8491 shut down (< 1 uA)"
+    pins: [PV_POS, MPPT_SHDN]
+  - ref: R308
+    sym: "Device:R"
+    value: "21.5k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2152TCE"
+    lcsc: "C25872"
+    desc: "SHDN divider bottom (review L9: was 35.7k = 5.04 V start). 1.234 x 131.5/21.5 = 7.55 V on, 7.24 V off typ; 7.2-7.9 V on over SHDN tolerance (calcs/mppt.md 2)"
+    pins: [MPPT_SHDN, GND]
+  - ref: R309
+    sym: "Device:R"
+    value: "95.3k 0805"
+    fp: "Resistor_SMD:R_0805_2012Metric"
+    mpn: "0805W8F9532T5E"
+    lcsc: "C17873"
+    desc: "RFBIN1 (DS Fig 11). VMAX = 50.4 V, VX1 = 6.00 V"
+    pins: [PV_POS, MPPT_FBIN]
+  - ref: R310
+    sym: "Device:R"
+    value: "3.48k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF3481TCE"
+    lcsc: "C22065"
+    desc: "RFBIN2 (DS Fig 11)"
+    pins: [MPPT_FBIN, GND]
+  - ref: R311
+    sym: "Device:R"
+    value: "5.90k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF5901TCE"
+    lcsc: "C270591"
+    desc: "RDACI2 (DS Fig 11)"
+    pins: [MPPT_FBIN, MPPT_CDACI]
+  - ref: C311
+    sym: "Device:C"
+    value: "1u 25V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R8BB105"
+    lcsc: "C106858"
+    desc: "CDACI = 1/(1000 x 1.18k) = 0.85 uF -> 1 uF (TA03 value)"
+    pins: [MPPT_CDACI, GND]
+  - ref: R312
+    sym: "Device:R"
+    value: "1.18k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1181TCE"
+    lcsc: "C270651"
+    desc: "RDACI1 (DS Fig 11)"
+    pins: [MPPT_CDACI, MPPT_FBIW]
+
+  # ======================= LT8491 =======================
+  - ref: U301
+    sym: "dome:LT8491EUKJ#PBF"
+    value: "LT8491EUKJ"
+    fp: "dome:QFN-64_L11.0-W7.0-P0.50-BL-EP"
+    mpn: "LT8491EUKJ#PBF"
+    lcsc: "C3682882"
+    desc: "Buck-boost MPPT charge controller, I2C 0x10. Stock 4: buy/consign (D15)"
+    pins:
+      VIN: PV_POS
+      CSPIN: PV_POS
+      CSNIN: MPPT_CSNIN
+      FBIR: MPPT_FBIN
+      FBIN: MPPT_FBIN
+      FBIW: MPPT_FBIW
+      VINR: MPPT_VINR
+      "~{SHDN}": MPPT_SHDN
+      TG1: MPPT_TG1
+      BOOST1: MPPT_BST1
+      SW1: MPPT_SW1
+      BG1: MPPT_BG1
+      CSP: MPPT_CSP
+      CSN: MPPT_CSN
+      BG2: MPPT_BG2
+      SW2: MPPT_SW2
+      BOOST2: MPPT_BST2
+      TG2: MPPT_TG2
+      CSPOUT: MPPT_VOUT1
+      CSNOUT: MPPT_CSNOUT
+      EXTVCC: MPPT_EXTVCC
+      INTVCC: MPPT_INTVCC
+      GATEVCC: MPPT_INTVCC
+      MODE: MPPT_INTVCC
+      LDO33: MPPT_LDO33
+      VDD: MPPT_LDO33
+      AVDD: MPPT_LDO33
+      FBOUT: MPPT_FBOUT
+      FBOR: MPPT_FBOUT
+      FBOW: MPPT_FBOW
+      TEMPSENSE: MPPT_TSENSE
+      CA: MPPT_CA
+      SDA: MPPT_SDA
+      SCL: MPPT_SCL
+      STATUS: MPPT_STATUS_RAW
+      SWEN: MPPT_SWEN
+      SWENO: MPPT_SWEN
+      ECON: MPPT_ECON
+      IMON_IN: MPPT_IMON_IN
+      IIR: MPPT_IMON_IN
+      IMON_OUT: MPPT_IMON_OUT
+      IOW: MPPT_IOW
+      IOR: MPPT_IOR
+      VC: MPPT_VC
+      RT: MPPT_RT
+      SS: MPPT_SS
+      SYNC: GND
+      CLKOUT: MPPT_CLKOUT
+      CLKDET: MPPT_CLKDET
+      GND: GND
+      EP: GND
+    nc: [52, 60, 35, 36, 37, 38]
+  - {ref: "#FLG302", sym: "power:PWR_FLAG", value: PWR_FLAG, pins: [MPPT_LDO33]}
+
+  # ======================= Power stage =======================
+  - ref: Q302
+    sym: "Transistor_FET:BSC070N10NS5"
+    value: "BSC070N10NS5"
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: "BSC070N10NS5"
+    lcsc: "C534364"
+    desc: "M1 input top switch, 100 V (TA03 uses 60 V BSC028N06NS; >= 100 V per C4)"
+    pins: {"1": MPPT_SW1, "2": MPPT_SW1, "3": MPPT_SW1, "4": MPPT_G1, "5": MPPT_VIN1}
+  - ref: Q303
+    sym: "Transistor_FET:BSC070N10NS5"
+    value: "BSC070N10NS5"
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: "BSC070N10NS5"
+    lcsc: "C534364"
+    desc: "M2 input bottom (sync) switch, 100 V"
+    pins: {"1": MPPT_RSNS, "2": MPPT_RSNS, "3": MPPT_RSNS, "4": MPPT_G2, "5": MPPT_SW1}
+  - ref: L301
+    sym: "Device:L"
+    value: "15u 23A XAL1510"
+    fp: "Inductor_SMD:L_Coilcraft_XAL1510-153"
+    mpn: "XAL1510-153MED"
+    lcsc: "C3911455"
+    desc: "Buck-boost inductor 15 uH (TA03), Isat 23 A, Irms 13 A (20 C rise), DCR 9.17/12.4 mOhm, 15.4 x 16.4 x 10.0 mm. Stock 137"
+    pins: [MPPT_SW1, MPPT_SW2]
+  - ref: Q304
+    sym: "Transistor_FET:BSC070N10NS5"
+    value: "BSC026N04LS"
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: "BSC026N04LS"
+    lcsc: "C3039672"
+    desc: "M3 output bottom switch, 40 V 2.6 mOhm max @10 V (bus clamped at 26 V). Re-picked at checkpoint 3 (M5): Qg 32 nC typ vs 61 nC for BSC014N04LS. Symbol = generic SSSGD + D tab"
+    note: "Infineon BSC026N04LS DS Rev 2.3 p.3-4: RDS(on) 2.1/2.6 mOhm @10 V, 2.6/3.6 mOhm @4.5 V; Qg 32/45 nC (0-10 V), 16/22 nC (0-4.5 V); Qgd 5.2 nC; Ciss 2300 pF. Same PG-TDSON-8 S1-S3/G4/D5-8 pinout. Stock 25333. Alt: BSC016N04LS G C534294 (4697)"
+    pins: {"1": MPPT_RSNS, "2": MPPT_RSNS, "3": MPPT_RSNS, "4": MPPT_G3, "5": MPPT_SW2}
+  - ref: Q305
+    sym: "Transistor_FET:BSC070N10NS5"
+    value: "BSC026N04LS"
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: "BSC026N04LS"
+    lcsc: "C3039672"
+    desc: "M4 output top switch, 40 V 2.6 mOhm max @10 V: on 100 % in buck region; blocks night backfeed with M1-M3 off (body diode points to VOUT). Re-picked (M5)"
+    note: "Infineon BSC026N04LS DS Rev 2.3 p.3-4: RDS(on) 2.1/2.6 mOhm @10 V, 2.6/3.6 mOhm @4.5 V; Qg 32/45 nC (0-10 V), 16/22 nC (0-4.5 V); Qgd 5.2 nC; Ciss 2300 pF. Same PG-TDSON-8 S1-S3/G4/D5-8 pinout. Stock 25333. Alt: BSC016N04LS G C534294 (4697)"
+    pins: {"1": MPPT_SW2, "2": MPPT_SW2, "3": MPPT_SW2, "4": MPPT_G4, "5": MPPT_VOUT1}
+  - ref: R313
+    sym: "Device:R"
+    value: "5m 1% 2W 2512"
+    fp: "Resistor_SMD:R_2512_6332Metric"
+    mpn: "RLM25FEER005"
+    lcsc: "C185817"
+    desc: "RSENSE inductor current sense, M2/M3 sources to GND (TA03 5 mOhm for 10 A). Kelvin to CSP/CSN"
+    pins: [MPPT_RSNS, GND]
+  - ref: R314
+    sym: "Device:R"
+    value: "1R"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "0603WAF100KT5E"
+    lcsc: "C22936"
+    desc: "TG1 gate resistor (DC2703A R9/R10 1 Ohm); tune for SW1 ringing"
+    pins: [MPPT_TG1, MPPT_G1]
+  - ref: R315
+    sym: "Device:R"
+    value: "0R"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "0603WAF0000T5E"
+    lcsc: "C21189"
+    desc: "BG1 gate link (DC2703A R11 0 Ohm), tuning position"
+    pins: [MPPT_BG1, MPPT_G2]
+  - ref: R316
+    sym: "Device:R"
+    value: "0R"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "0603WAF0000T5E"
+    lcsc: "C21189"
+    desc: "BG2 gate link (DC2703A R8 0 Ohm), tuning position"
+    pins: [MPPT_BG2, MPPT_G3]
+  - ref: R317
+    sym: "Device:R"
+    value: "1R"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "0603WAF100KT5E"
+    lcsc: "C22936"
+    desc: "TG2 gate resistor (DC2703A R7 1 Ohm)"
+    pins: [MPPT_TG2, MPPT_G4]
+  - ref: D303
+    sym: "Device:D"
+    value: "CMMR1U-02"
+    fp: "Diode_SMD:D_SOD-123F"
+    mpn: "CMMR1U-02 TR PBFREE"
+    lcsc: "C5354735"
+    desc: "Bootstrap diode DB1 (TA03 part)"
+    pins: [MPPT_BST1, MPPT_GVCCB]
+  - ref: C312
+    sym: "Device:C"
+    value: "220n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CL10B224KB8NNNC"
+    lcsc: "C64705"
+    desc: "BOOST1 cap (TA03 220 nF)"
+    pins: [MPPT_BST1, MPPT_SW1]
+  - ref: D304
+    sym: "Device:D"
+    value: "CMMR1U-02"
+    fp: "Diode_SMD:D_SOD-123F"
+    mpn: "CMMR1U-02 TR PBFREE"
+    lcsc: "C5354735"
+    desc: "Bootstrap diode DB2 (TA03 part)"
+    pins: [MPPT_BST2, MPPT_GVCCB]
+  - ref: C313
+    sym: "Device:C"
+    value: "220n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CL10B224KB8NNNC"
+    lcsc: "C64705"
+    desc: "BOOST2 cap (TA03 220 nF)"
+    pins: [MPPT_BST2, MPPT_SW2]
+  - ref: D305
+    sym: "Device:D_Schottky"
+    value: "DFLS1100"
+    fp: "Diode_SMD:D_PowerDI-123"
+    mpn: "DFLS1100-7"
+    lcsc: "C107674"
+    desc: "Schottky across M2 (DC2703A D6): dead-time conduction, avoids M2 body-diode recovery"
+    pins: [MPPT_SW1, GND]
+  - ref: D306
+    sym: "Device:D_Schottky"
+    value: "DFLS1100"
+    fp: "Diode_SMD:D_PowerDI-123"
+    mpn: "DFLS1100-7"
+    lcsc: "C107674"
+    desc: "Schottky across M3 (DC2703A D7)"
+    pins: [MPPT_SW2, GND]
+  - ref: R318
+    sym: "Device:R"
+    value: "1.2R 1W 2512"
+    fp: "Resistor_SMD:R_2512_6332Metric"
+    mpn: "25121WF120KT4E"
+    lcsc: "C46193"
+    desc: "SW1 RC snubber R (DC2703A R4 1.2 Ohm). 2512/1 W: C*V^2*f = 0.23 W at 36 V, 0.37 W at 46 V"
+    pins: [MPPT_SW1, MPPT_SNB1]
+  - ref: C314
+    sym: "Device:C"
+    value: "1n 100V X7R 1206"
+    fp: "Capacitor_SMD:C_1206_3216Metric"
+    mpn: "CC1206KRX7R0BB102"
+    lcsc: "C107203"
+    desc: "SW1 RC snubber C (DC2703A C13 1 nF 100 V 1206)"
+    pins: [MPPT_SNB1, GND]
+  - ref: R319
+    sym: "Device:R"
+    value: "DNP 2512"
+    fp: "Resistor_SMD:R_2512_6332Metric"
+    dnp: true
+    desc: "SW2 snubber R, not fitted (DC2703A R75 OPT)"
+    pins: [MPPT_SW2, MPPT_SNB2]
+  - ref: C315
+    sym: "Device:C"
+    value: "DNP 1206"
+    fp: "Capacitor_SMD:C_1206_3216Metric"
+    dnp: true
+    desc: "SW2 snubber C, not fitted (DC2703A C14 OPT)"
+    pins: [MPPT_SNB2, GND]
+  - ref: R320
+    sym: "Device:R"
+    value: "10R"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF100JTCE"
+    lcsc: "C25077"
+    desc: "CSP filter (TA03 10 Ohm)"
+    pins: [MPPT_RSNS, MPPT_CSP]
+  - ref: R321
+    sym: "Device:R"
+    value: "10R"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF100JTCE"
+    lcsc: "C25077"
+    desc: "CSN filter (TA03 10 Ohm). Kelvin to the GND pad of R313"
+    pins: [GND, MPPT_CSN]
+  - ref: C316
+    sym: "Device:C"
+    value: "3.3n 50V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B332KB5NNNC"
+    lcsc: "C26404"
+    desc: "CSP filter cap (TA03 3.3 nF)"
+    pins: [MPPT_CSP, GND]
+  - ref: C317
+    sym: "Device:C"
+    value: "3.3n 50V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B332KB5NNNC"
+    lcsc: "C26404"
+    desc: "CSN filter cap (TA03 3.3 nF)"
+    pins: [MPPT_CSN, GND]
+  - ref: C318
+    sym: "Device:C"
+    value: "1n 50V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B102KB5NNNC"
+    lcsc: "C14442"
+    desc: "CSP-CSN differential cap (DC2703A C15 1 nF)"
+    pins: [MPPT_CSP, MPPT_CSN]
+
+  # ======================= Output, RSENSE2 =======================
+  - &cout50
+    ref: C319
+    sym: "Device:C"
+    value: "10u 50V X7R 1210"
+    fp: "Capacitor_SMD:C_1210_3225Metric"
+    mpn: "GRM32ER71H106KA12L"
+    lcsc: "C77102"
+    desc: "Output hot-loop cap at M4 drain (TA03 COUT3 10 uF x2; one added)"
+    pins: [MPPT_VOUT1, GND]
+  - {<<: *cout50, ref: C320}
+  - {<<: *cout50, ref: C321}
+  - ref: R322
+    sym: "Device:R"
+    value: "8m 1% 2W 2512"
+    fp: "Resistor_SMD:R_2512_6332Metric"
+    mpn: "PMR100HZPFU8L00"
+    lcsc: "C509729"
+    desc: "RSENSE2: IOUT(MAX) = 0.0497/8m = 6.2 A total output (audit Q1, 2026-11-03: was 6m / 8.3 A = 1.25C into one 6.6 Ah pack; same part as R420). Kelvin"
+    pins: [MPPT_VOUT1, VBUS]
+  - {<<: *cout50, ref: C322, desc: "Output cap after RSENSE2 (TA03 COUT2 10 uF x2)", pins: [VBUS, GND]}
+  - {<<: *cout50, ref: C323, desc: "Output cap after RSENSE2 (TA03 COUT2 10 uF x2)", pins: [VBUS, GND]}
+  - ref: C324
+    sym: "Device:C_Polarized"
+    value: "47u 35V hybrid"
+    fp: "Capacitor_SMD:CP_Elec_6.3x5.8"
+    mpn: "EEHZC1V470P"
+    lcsc: "C269281"
+    height_mm: 6.1
+    desc: "Output bulk, Panasonic ZC hybrid polymer (replaces TA03 COUT1 150 uF electrolytic): ESR damps the ceramic output; 125 C/4000 h. 35 V rating: above the 26 V SMBJ16A bus clamp (logic review 2026-11-02; was EEHZC1E101XP 25 V, no surge rating in the Panasonic technical data)"
+    note: "DigiKey/element14 listings [checked, distributor data]: 47 uF 35 V, ESR 60 mOhm (100 kHz), ripple 900 mA (100 kHz), 6.3 x 5.8 mm (seated height 6.1 max), AEC-Q200, 125 C / 4000 h; leakage 0.01CV = 16.5 uA. Ripple share in buck at 8 A ~0.46 A rms [calc]. Stock 6636. Alt: EEHZA1V470P C178639 (4431). Loop: bench-verify (calcs §3)"
+    pins: [VBUS, GND]
+  - ref: R323
+    sym: "Device:R"
+    value: "10R"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF100JTCE"
+    lcsc: "C25077"
+    desc: "CSNOUT filter RS2 (TA03 10 Ohm)"
+    pins: [VBUS, MPPT_CSNOUT]
+  - ref: C325
+    sym: "Device:C"
+    value: "470n 16V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CL10B474KO8NNNC"
+    lcsc: "C105526"
+    desc: "CSPOUT-CSNOUT filter CS2 (DS Fig 17: 470 nF)"
+    pins: [MPPT_VOUT1, MPPT_CSNOUT]
+  - ref: C326
+    sym: "Device:C"
+    value: "10n 100V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R0BB103"
+    lcsc: "C107059"
+    desc: "CSNOUT common-mode cap CC2 (DS Fig 17, DC2703A C21)"
+    pins: [MPPT_CSNOUT, GND]
+
+  # ======================= Bias: INTVCC, LDO33, EXTVCC disconnect =======================
+  - &c4u7
+    ref: C327
+    sym: "Device:C"
+    value: "4.7u 25V X7R 0805"
+    fp: "Capacitor_SMD:C_0805_2012Metric"
+    mpn: "CL21B475KAFNNNE"
+    lcsc: "C98195"
+    desc: "INTVCC/GATEVCC bypass (TA03 4.7 uF x2; DS: min 4.7 uF)"
+    pins: [MPPT_INTVCC, GND]
+  - {<<: *c4u7, ref: C328}
+  - ref: R324
+    sym: "Device:R"
+    value: "3.9R"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "0603WAF390KT5E"
+    lcsc: "C23020"
+    desc: "GATEVCC' feed to the bootstrap diodes (TA03 4 Ohm, DC2703A R20 3.3 Ohm)"
+    pins: [MPPT_INTVCC, MPPT_GVCCB]
+  - ref: C329
+    sym: "Device:C"
+    value: "10u 10V X5R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CL10A106KP8NNNC"
+    lcsc: "C19702"
+    desc: "LDO33 bypass (DS: min 4.7 uF). Audit 2026-11-03: was 4.7u 10V 0603 (~3 uF at 3.3 V DC bias, below the minimum); 10u keeps >= 4.7 uF effective, same footprint, JLC basic part"
+    pins: [MPPT_LDO33, GND]
+  - ref: C330
+    sym: "Device:C"
+    value: "1u 25V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R8BB105"
+    lcsc: "C106858"
+    desc: "AVDD/VDD bypass (TA03 1 uF), at the AVDD pin"
+    pins: [MPPT_LDO33, GND]
+  - ref: Q306
+    sym: "Transistor_FET:BSS84"
+    value: "BSS84"
+    fp: "Package_TO_SOT_SMD:SOT-23"
+    mpn: "BSS84LT1G"
+    lcsc: "C82079"
+    desc: "M6 EXTVCC disconnect P-FET (DS Fig 32; ZVP3310F there, 50 V is enough on the 26 V-clamped bus)"
+    pins: {G: MPPT_EXT_G, S: MPPT_VOUT1, D: MPPT_EXT_D}
+  - ref: R325
+    sym: "Device:R"
+    value: "100k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1003TCE"
+    lcsc: "C25741"
+    desc: "RVGS2 (DS Fig 32)"
+    pins: [MPPT_VOUT1, MPPT_EXT_G]
+  - ref: Q307
+    sym: "Transistor_BJT:MMBT3904"
+    value: "MMBT3904"
+    fp: "Package_TO_SOT_SMD:SOT-23"
+    mpn: "MMBT3904"
+    lcsc: "C20526"
+    desc: "Q4 of DS Fig 32 (MMBT5550L there; 40 V is enough on the bus side). Current-limited gate drive"
+    pins: {B: MPPT_ECON, E: MPPT_EXT_E, C: MPPT_EXT_G}
+  - ref: R326
+    sym: "Device:R"
+    value: "26.1k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2612TCE"
+    lcsc: "C25875"
+    desc: "RLIM4 (DS Fig 32): VGS = 100k x (ECON 2.7-3.0 V - 0.7 V) / 26.1k = 7.7-8.8 V (enough for a full BSS84 turn-on)"
+    pins: [MPPT_EXT_E, GND]
+  - ref: R327
+    sym: "Device:R"
+    value: "200k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2003TCE"
+    lcsc: "C25764"
+    desc: "ECON pull-down (DS Fig 32, DC2703A R25): keeps M6 off when the LT8491 is unpowered"
+    pins: [MPPT_ECON, GND]
+  - ref: R328
+    sym: "Device:R"
+    value: "10R"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "0603WAF100JT5E"
+    lcsc: "C22859"
+    desc: "EXTVCC series R (DS Fig 32 / TA03 10 Ohm)"
+    pins: [MPPT_EXT_D, MPPT_EXTVCC]
+  - ref: C331
+    sym: "Device:C"
+    value: "1u 50V X7R"
+    fp: "Capacitor_SMD:C_0805_2012Metric"
+    mpn: "CC0805KKX7R9BB105"
+    lcsc: "C91185"
+    desc: "EXTVCC bypass (DS Fig 32, TA03 COUT4 1 uF)"
+    pins: [MPPT_EXTVCC, GND]
+
+  # ======================= Output feedback (VS2) with SWENO disconnect =======================
+  - ref: Q308
+    sym: "Transistor_FET:BSS84"
+    value: "BSS84"
+    fp: "Package_TO_SOT_SMD:SOT-23"
+    mpn: "BSS84LT1G"
+    lcsc: "C82079"
+    desc: "M5 feedback-divider disconnect (DS Fig 30, DC2703A Q2): divider off when not charging (A4)"
+    pins: {G: MPPT_FB_G, S: VBUS, D: MPPT_FBTOP}
+  - ref: R329
+    sym: "Device:R"
+    value: "100k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1003TCE"
+    lcsc: "C25741"
+    desc: "RVGS1 (DS Fig 30)"
+    pins: [VBUS, MPPT_FB_G]
+  - ref: Q309
+    sym: "Transistor_BJT:MMBT3904"
+    value: "MMBT3904"
+    fp: "Package_TO_SOT_SMD:SOT-23"
+    mpn: "MMBT3904"
+    lcsc: "C20526"
+    desc: "Q3 of DS Fig 30 (DC2703A Q4 MMBT3904), base from SWENO"
+    pins: {B: MPPT_SWEN, E: MPPT_FB_E, C: MPPT_FB_G}
+  - ref: R330
+    sym: "Device:R"
+    value: "26.1k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2612TCE"
+    lcsc: "C25875"
+    desc: "RLIM3 (DS Fig 30): VGS ~ 7.7-8.8 V (SWENO high is 2.7-3.0 V)"
+    pins: [MPPT_FB_E, GND]
+  - ref: R331
+    sym: "Device:R"
+    value: "200k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2003TCE"
+    lcsc: "C25764"
+    desc: "SWENO pull-down, required (DS pin 49)"
+    pins: [MPPT_SWEN, GND]
+  - ref: R332
+    sym: "Device:R"
+    value: "261k 0.1%"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "RT0603BRD07261KL"
+    lcsc: "C861262"
+    desc: "RFBOUT1 part a (261k + 2.43k = 263.43k), VS2 = 14.40 V (DS p.64 eqs)"
+    pins: [MPPT_FBTOP, MPPT_FBMID]
+  - ref: R333
+    sym: "Device:R"
+    value: "2.43k 0.1%"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "PTFR0603B2K43P9"
+    lcsc: "C19684079"
+    desc: "RFBOUT1 part b (series trim to hit VS2 = 14.40 V with N1/N2 on target)"
+    pins: [MPPT_FBMID, MPPT_FBOUT]
+  - ref: R334
+    sym: "Device:R"
+    value: "22.1k 0.1%"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "PTFR0603B22K1P9"
+    lcsc: "C5382621"
+    desc: "RFBOUT2 (DS Fig 14)"
+    pins: [MPPT_FBOUT, GND]
+  - ref: R335
+    sym: "Device:R"
+    value: "121k 0.1%"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "RT0603BRD07121KL"
+    lcsc: "C861095"
+    desc: "RDACO2 (DS Fig 14)"
+    pins: [MPPT_FBOUT, MPPT_CDACO]
+  - ref: C332
+    sym: "Device:C"
+    value: "82n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB823"
+    lcsc: "C107100"
+    desc: "CDACO = 1/(500 x 22.6k) = 88 nF -> 82 nF (TA03 practice)"
+    pins: [MPPT_CDACO, GND]
+  - ref: R336
+    sym: "Device:R"
+    value: "22.6k 0.1%"
+    fp: "Resistor_SMD:R_0603_1608Metric"
+    mpn: "PTFR0603B22K6N9"
+    lcsc: "C5382615"
+    desc: "RDACO1 (DS Fig 14)"
+    pins: [MPPT_CDACO, MPPT_FBOW]
+
+  # ======================= Current monitors, loop, clock =======================
+  - ref: R337
+    sym: "Device:R"
+    value: "21k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2102TCE"
+    lcsc: "C25766"
+    desc: "RIMON_IN 21k 1 % (DS p.65, required value)"
+    pins: [MPPT_IMON_IN, GND]
+  - ref: C333
+    sym: "Device:C"
+    value: "8.2n 50V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B822KB5NNNC"
+    lcsc: "C307436"
+    desc: "CIMON_IN (TA03 8.2 nF; DS 4.7-22 nF)"
+    pins: [MPPT_IMON_IN, GND]
+  - ref: R338
+    sym: "Device:R"
+    value: "97.6k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF9762TCE"
+    lcsc: "C62742"
+    desc: "RIMON_OUT = 1208/(IOUT(MAXS0) x RSENSE2): 2.06 A trickle (DS p.66)"
+    pins: [MPPT_IMON_OUT, GND]
+  - ref: R339
+    sym: "Device:R"
+    value: "32.4k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF3242TCE"
+    lcsc: "C26974"
+    desc: "RIOW = 24.3k x RIMON_OUT/(RIMON_OUT - 24.3k) (DS p.66)"
+    pins: [MPPT_IMON_OUT, MPPT_IOW]
+  - ref: R340
+    sym: "Device:R"
+    value: "3.01k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF3011TCE"
+    lcsc: "C25889"
+    desc: "RIOR 3.01k (DS p.66)"
+    pins: [MPPT_IMON_OUT, MPPT_IOR]
+  - ref: C334
+    sym: "Device:C"
+    value: "4.7n 50V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B472KB5NNNC"
+    lcsc: "C84705"
+    desc: "CIMON_OUT (TA03 4.7 nF)"
+    pins: [MPPT_IMON_OUT, GND]
+  - ref: R341
+    sym: "Device:R"
+    value: "8.45k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF8451TCE"
+    lcsc: "C270579"
+    desc: "VC compensation R (TA03 8.45k)"
+    pins: [MPPT_VC, MPPT_VCRC]
+  - ref: C335
+    sym: "Device:C"
+    value: "10n 50V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B103KB5NNNC"
+    lcsc: "C15195"
+    desc: "VC compensation C (TA03 10 nF)"
+    pins: [MPPT_VCRC, GND]
+  - ref: C336
+    sym: "Device:C"
+    value: "220p 50V C0G"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05C221JB5NNNC"
+    lcsc: "C307445"
+    desc: "VC high-frequency pole (TA03 220 pF)"
+    pins: [MPPT_VC, GND]
+  - ref: R342
+    sym: "Device:R"
+    value: "249k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF2493TCE"
+    lcsc: "C11425"
+    desc: "RT: 175 kHz (TA03 249k; fosc ~ 43.6e9/RT from DS EC table)"
+    pins: [MPPT_RT, GND]
+  - ref: C337
+    sym: "Device:C"
+    value: "100n 16V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B104KO5NNNC"
+    lcsc: "C1525"
+    desc: "Soft-start (DS pin 19: 100 nF)"
+    pins: [MPPT_SS, GND]
+  - ref: R343
+    sym: "Device:R"
+    value: "53.6k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF5362TCE"
+    lcsc: "C53398"
+    desc: "CLKOUT -> CLKDET RC (TA03 53.6k), die-temperature sense for startup management"
+    pins: [MPPT_CLKOUT, MPPT_CLKDET]
+  - ref: C338
+    sym: "Device:C"
+    value: "68n 50V X7R"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    mpn: "CC0603KRX7R9BB683"
+    lcsc: "C107098"
+    desc: "CLKDET filter (TA03 68 nF)"
+    pins: [MPPT_CLKDET, GND]
+
+  # ======================= Battery NTC (TEMPSENSE) =======================
+  - ref: J302
+    sym: "Connector_Generic:Conn_01x02"
+    value: "Batt NTC"
+    fp: "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical"
+    mpn: "BM02B-GHS-TBT(LF)(SN)"
+    lcsc: "C161690"
+    height_mm: 4.2
+    mated_height_mm: 12.0
+    note: "Vertical (top-entry) SMD, checkpoint 3: no pocket needed. JST GH DS p.3: header 4.05 + 0.15 = 4.2 mm, GHR-02V-S housing 5.7 mm; mated <= 9.9 mm + 26 AWG bend ~2 mm = 12 mm (upper bound). Mate: GHR-02V-S housing, SSHL-002T-P0.2 terminals (26-30 AWG). Stock 68872"
+    desc: "A-pack NTC, 10k @ 25 C, B 3380 (B3435 class OK). Pin 1 = TEMPSENSE, pin 2 = GND. Open = no charging (battery-disconnect fault)"
+    pins: [MPPT_TSENSE, GND]
+  - ref: R344
+    sym: "Device:R"
+    value: "18.2k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1822TCE"
+    lcsc: "C25859"
+    desc: "TEMPSENSE pull-up to AVDD 18.2k 1 % (DS Fig 18; the LT8491 temperature math assumes this value)"
+    pins: [MPPT_LDO33, MPPT_TSENSE]
+  - ref: C339
+    sym: "Device:C"
+    value: "100n 16V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B104KO5NNNC"
+    lcsc: "C1525"
+    desc: "TEMPSENSE filter (DS Fig 18: 100 nF)"
+    pins: [MPPT_TSENSE, GND]
+  - ref: D307
+    sym: "Device:D_TVS"
+    value: "ESD9B3.3ST5G"
+    fp: "Diode_SMD:D_SOD-923"
+    mpn: "ESD9B3.3ST5G"
+    lcsc: "C96512"
+    desc: "ESD clamp on the off-board NTC lead (bidirectional, 100 nA leakage max)"
+    pins: [MPPT_TSENSE, GND]
+  - ref: R345
+    sym: "Device:R"
+    value: "10k DNP"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    dnp: true
+    desc: "Bench only: 10k in place of the NTC = battery at 25 C (DS p.67). Never fit in the field"
+    pins: [MPPT_TSENSE, GND]
+
+  # ======================= Address, STATUS, I2C isolation =======================
+  - ref: R346
+    sym: "Device:R"
+    value: "100k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1003TCE"
+    lcsc: "C25741"
+    desc: "CA pull-up to AVDD: I2C address 0x10 (DS Table 24)"
+    pins: [MPPT_LDO33, MPPT_CA]
+  - ref: R347
+    sym: "Device:R"
+    value: "10k"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1002TCE"
+    lcsc: "C25744"
+    desc: "STATUS series R to the MCU (3.0 V logic high, no level shift needed). Limits current if either side is unpowered; MCU-side 1M pull-down is R514"
+    pins: [MPPT_STATUS_RAW, MPPT_STATUS]
+  - ref: U302
+    sym: "Interface:TCA9803"
+    value: "TCA9801"
+    fp: "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+    mpn: "TCA9801DGKR"
+    lcsc: "C2677616"
+    desc: "LT8491 I2C isolator (D17). TCA9801 (1.1 mA B-side source) instead of TCA9803 (3.3 mA) to keep the LT8491 LDO33 under its 12 mA min limit. Pin-compatible; TCA9803DGKR C2687966 is the alternate"
+    pins: {VCCA: "+3V3", SCLA: I2C_SCL, SDAA: I2C_SDA, GND: GND, EN: LT_I2C_EN, SDAB: MPPT_SDA, SCLB: MPPT_SCL, VCCB: MPPT_LDO33}
+  - ref: C340
+    sym: "Device:C"
+    value: "100n 16V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B104KO5NNNC"
+    lcsc: "C1525"
+    desc: "U302 VCCA bypass"
+    pins: ["+3V3", GND]
+  - ref: C341
+    sym: "Device:C"
+    value: "100n 16V X7R"
+    fp: "Capacitor_SMD:C_0402_1005Metric"
+    mpn: "CL05B104KO5NNNC"
+    lcsc: "C1525"
+    desc: "U302 VCCB bypass"
+    pins: [MPPT_LDO33, GND]
+
+  # ======================= IMON_OUT trim (DNP, D14) =======================
+  - ref: R348
+    sym: "Device:R"
+    value: "10k DNP"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    dnp: true
+    desc: "IMON_OUT trim: PWM filter R (bench only, D14)"
+    pins: [MPPT_TRIM, MPPT_TRIM_F]
+  - ref: C342
+    sym: "Device:C"
+    value: "1u DNP"
+    fp: "Capacitor_SMD:C_0603_1608Metric"
+    dnp: true
+    desc: "IMON_OUT trim: PWM filter C (fc = 16 Hz)"
+    pins: [MPPT_TRIM_F, GND]
+  - ref: R349
+    sym: "Device:R"
+    value: "47k DNP"
+    fp: "Resistor_SMD:R_0402_1005Metric"
+    dnp: true
+    desc: "IMON_OUT trim injection R: 100 % duty injects ~28 uA = limit cut from 8.3 A to ~3.6 A"
+    pins: [MPPT_TRIM_F, MPPT_TRIM_A]
+  - ref: D308
+    sym: "Device:D"
+    value: "1N4148WS DNP"
+    fp: "Diode_SMD:D_SOD-323"
+    dnp: true
+    desc: "IMON_OUT trim diode: only injects (can only LOWER the limit); a low/dead MCU pin cannot load IMON_OUT"
+    pins: [MPPT_IMON_OUT, MPPT_TRIM_A]
+
+  # ======================= Test points =======================
+  - {ref: TP301, sym: "Connector:TestPoint", value: "PV_POS", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [PV_POS]}
+  - {ref: TP302, sym: "Connector:TestPoint", value: "PV_NEG", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (PV- before the reverse FET)", pins: [PV_CONN_N]}
+  - {ref: TP303, sym: "Connector:TestPoint", value: "VOUT1", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (charger out before RSENSE2)", pins: [MPPT_VOUT1]}
+  - {ref: TP304, sym: "Connector:TestPoint", value: "INTVCC", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_INTVCC]}
+  - {ref: TP305, sym: "Connector:TestPoint", value: "LDO33", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_LDO33]}
+  - {ref: TP306, sym: "Connector:TestPoint", value: "TEMPSENSE", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_TSENSE]}
+  - {ref: TP307, sym: "Connector:TestPoint", value: "IMON_IN", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_IMON_IN]}
+  - {ref: TP308, sym: "Connector:TestPoint", value: "IMON_OUT", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_IMON_OUT]}
+  - {ref: TP309, sym: "Connector:TestPoint", value: "SWENO", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_SWEN]}
+  - {ref: TP310, sym: "Connector:TestPoint", value: "STATUS", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_STATUS]}
+  - {ref: TP311, sym: "Connector:TestPoint", value: "LT_SDA", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (LT8491 side of U302)", pins: [MPPT_SDA]}
+  - {ref: TP312, sym: "Connector:TestPoint", value: "LT_SCL", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point (LT8491 side of U302)", pins: [MPPT_SCL]}
+  - {ref: TP313, sym: "Connector:TestPoint", value: "VC", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_VC]}
+  - {ref: TP314, sym: "Connector:TestPoint", value: "ECON", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [MPPT_ECON]}
+  - {ref: TP315, sym: "Connector:TestPoint", value: "GND", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Test point", pins: [GND]}

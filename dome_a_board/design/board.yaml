@@ -1,0 +1,127 @@
+# Dome A board: single source of truth.
+# Spec: design/prompt.md (Rev B.1). Decisions: design/design_review.md (D1-D24).
+# Every KiCad file under kicad/ is generated from this file and design/blocks/*.yaml.
+# Build: make (or .venv/bin/python scripts/build.py). Never edit generated files.
+
+project: dome_a
+
+board:
+  # Dome v53 envelope (CAD: dome_cad/scripts/layout_v53.py PCB / PCB_TAB / ZONES / HEAT_INSERT,
+  # audit reports/audit_v53.md), received 2026-11-01. Rectangle, no chamfer, plus one tab.
+  size_mm: [94, 66]
+  # Tabs beyond the rectangle (rear edge only, y < 0). J101's right-angle header body and pegs
+  # sit on it (option A, CAD accepted 2026-11-01). Open air below: no plate there.
+  tabs_mm: [{x: [10, 30], y: [-5, 0]}]
+  mounting_holes_mm: [[5, 5], [89, 5], [5, 61], [89, 61]]   # M3, 4 mm brass standoffs on the cover
+  max_height_mm: 14                             # design rule everywhere, incl. mated plugs
+  # Room above the board top: the board is parallel to the cover (13 deg to the Pi), so the
+  # gap under the Pi stack grows toward y0. CAD v52 audit (solids): min PCB-to-Pi gap 4.6 mm
+  # over the 14 mm envelope at y 58.5. Not under the Pi: y 0-2.5 and y 58.5-66.
+  height_profile_mm: {y58: 18.6, y40: 23.0, y26: 26.2, y10: 29.9, y2: 31.6}
+  # Rear strip (y < rear pocket edge): CAD v53 has ~17 mm above the board top over the rear plug
+  # space (the cell block sits above it); 1.5 mm margin. The profile above is v52 (v53 has more
+  # room: 8.1 mm min from the parts envelope to the Pi stack).
+  rear_top_entry_max_mm: 15.5
+  top_side_only: true
+  layers: 4                                     # D6
+  outer_copper_oz: 2
+  # Board frame (v53: board moved 4 mm toward the tip): KiCad x = 47 - dish x,
+  # KiCad y = dish y + 142 (top side faces the dish
+  # and the Pi). y0 edge = rear (A's cell strip and fuse block behind it); y66 edge = toward
+  # the dish centre.
+  dish_frame: {kicad_x: "47 - dish_x", kicad_y: "dish_y + 142"}
+  # No heat edge in v52. Heat path (CAD v52 audit, 2026-10-29): board bottom -> 1.5 mm
+  # electrically insulating gap pad -> 6061 black-anodised insert in A's underside cover ->
+  # shaded air (leg deployed) or the folded 4 mm aluminium kick-leg. Board bottom 1.5 mm
+  # above the plate top, on four r3 bosses (M3 tapped) at the mounting holes.
+  heat_path: bottom_gap_pad
+  heat_insert_mm: {land: {x: [2, 92], y: [2.5, 65]}, lip: {x: [0.5, 93.5], y: [1, 68]}, air_gap: 1.5}
+  # x widened 9.5-85.5 -> 2.5-91.5 (CAD approved 2026-10-30); the pad stops at the pockets.
+  gap_pad_mm: {x: [2.5, 91.5], y: [11, 57], t: 1.5}
+  # Through-hole leads ONLY over the pockets (3.0 mm of air), >4 mm from the boss centres
+  # (r4 solid islands). Everywhere else is 1.5 mm to the plate: SMD only.
+  tht_pockets_mm:
+    rear:  {x: [5, 89], y: [5, 11]}
+    # J101 right-angle Mini-Fit (pin rows at y 4.5 / 10.0): CAD v53 local pocket, confirmed 2026-11-01.
+    rear_j101: {x: [12, 30.5], y: [2, 14]}
+    # The tab under J101 overhangs the plate: open air below, so the pegs (y -2.8) are allowed.
+    rear_tab: {x: [10, 30], y: [-5, 0]}
+    front: {x: [5, 89], y: [56, 64]}
+  tht_boss_clearance_mm: 4
+  # Footprints exempt from the THT rule, with the reason (their holes carry no lead):
+  tht_rule_exempt:
+    J503: "Tag-Connect TC2030-NL: NPTH alignment holes only; the probe is used on the bench, outside the enclosure"
+  # Test points are bare copper pads on the BOTTOM layer (no components there, the
+  # underside stays flat): checkpoint 2 area decision.
+  test_points_on_bottom: true
+  zones:                                        # placement intent, checked at checkpoint 3
+    plug_edge: {edge: y66, room_mm: 20, parts: "right-angle plugs: J401 Starlink/Witty, J501 Pi link, J504 Qwiic, J502 LED"}
+    rear_plug_edge: {edge: y0, room_mm: 25, parts: "right-angle plugs J101 battery/B-bus (25 mm past the tab edge, x 9-30), J301 PV (30 mm, x 61-73): leads run horizontally into A's tail strip, 17 mm above the board top (CAD v53)"}
+    top_entry: {x: [0, 94], y: [0, 10], parts: "J302 NTC (vertical GH, 12 mm mated)"}
+    converters: {x: [10, 85], y: [12, 56], parts: "MPPT stage toward y0 (PV/battery side), LM5176 stage toward y66 (J401); over the cover's heat insert"}
+    no_plug_room: {edges: [x0, x94], room_mm: 3}
+
+# ---------------------------------------------------------------------------
+# Inter-sheet contract. These nets are global labels; any other net is local to
+# its sheet. A sheet may only drive the nets it owns.
+global_nets:
+  GND:         {owner: power_in, desc: "Board ground (battery negative after the polarity FETs' reference)"}
+  VBAT:        {owner: power_in, desc: "Battery side of the INA226 #1 shunt: A pack + B-bus after fuses and polarity FETs"}
+  VBUS:        {owner: power_in, desc: "System bus, 10-14.6 V: LT8491 output, Starlink converter input, Witty Pi switch input, aux supply input"}
+  PV_POS:      {owner: mppt,     desc: "PV+ after the PV connector, fuse and TVS (PV- is switched by the low-side reverse FET)"}
+  +3V3:        {owner: mcu,      desc: "Always-on 3.3 V from the cold-start aux supply (LM5169P), max 150 mA budget"}
+  SUP_OK:      {owner: power_in, desc: "Supervisor output, PUSH-PULL 0/5 V (SN74LVC1G17 on a 5 V LDO from VBUS), high = bus OK (off < 11.26 V, on > 13.06 V typ / 12.60-13.62 V worst case, ~1 s turn-on delay; review H3, audit Q2). Load >= 10 kOhm; MCU input via >= 10 kOhm series + clamp"}
+  SL_OFF:      {owner: mcu,      desc: "MCU -> Starlink converter, active high = Starlink OFF. 100k pull-down on the starlink sheet so an unpowered MCU leaves Starlink ON (fail-safe)"}
+  WP_OFF:      {owner: mcu,      desc: "MCU -> Witty Pi switch, active high = Witty Pi output OFF. Pull-down on witty_out (default ON when the MCU is dead)"}
+  I2C_SDA:     {owner: mcu,      desc: "Private MCU I2C bus, 3.3 V, 100 kHz. Pull-ups on the mcu sheet only"}
+  I2C_SCL:     {owner: mcu,      desc: "Private MCU I2C bus clock"}
+  INA1_ALERT:  {owner: power_in, desc: "INA226 #1 alert, open drain; pull-up on mcu sheet"}
+  INA2_ALERT:  {owner: starlink, desc: "INA226 #2 alert, open drain; pull-up on mcu sheet"}
+  LT_I2C_EN:   {owner: mcu,      desc: "MCU -> LT8491 I2C isolation buffer enable, active high (D17)"}
+  MPPT_TRIM:   {owner: mcu,      desc: "MCU PWM -> IMON_OUT trim network, DNP by default (D14)"}
+  MPPT_STATUS: {owner: mppt,     desc: "LT8491 STATUS output toward the MCU (level-safe for a 3.3 V input)"}
+  WPOUT_VOUT:  {owner: witty_out, desc: "Fused, switched Witty Pi supply; leaves the board on J401 pins 3 (+) / 6 (GND), shared plug with Starlink"}
+  SL_PGOOD:    {owner: starlink, desc: "LM5176 PGOOD, open drain; pull-up on mcu sheet"}
+
+i2c:
+  private:    # MCU is the only master
+    - {dev: "INA226 #1 battery", addr: "0x40", sheet: power_in}
+    - {dev: "INA226 #2 Starlink", addr: "0x41", sheet: starlink}
+    - {dev: "LT8491", addr: "0x10 (set by its address pins; check)", sheet: mppt}
+  pi:         # Pi is master; MCU is a target behind the TCA9803
+    - {dev: "Witty Pi 5", addr: "0x51", where: "Witty Pi HAT"}
+    - {dev: "BME688", addr: "0x77", where: "sensor breakout"}
+    - {dev: "SHTC3", addr: "0x70", where: "sensor breakout"}
+    - {dev: "Board MCU", addr: "0x2A", sheet: mcu}
+
+# Parts not in the KiCad libraries, imported by scripts/import_lcsc.py (audit them
+# in docs/library_audit.md before use).
+lcsc_imports:
+  LT8491: C3682882
+  LM74500: C5219210
+  TPS3701: C132788
+  LM5169P: C5439798            # symbol/footprint source only; the fitted part is LM5169PQDDARQ1 C5665169 (mcu.yaml)
+  SN74AXC4T774: C1849453
+  BME688: C3664478
+  JST_PA_S02B: C265094
+
+# ERC waivers: {type, match, reason}. Every waiver needs a reason.
+erc_waivers: []
+
+# Placement (checkpoint 3): one file per sheet, merged by build.py, used by gen_pcb.py.
+placement_files:
+  - design/placement/power_in.yaml
+  - design/placement/witty_out.yaml
+  - design/placement/mppt.yaml
+  - design/placement/starlink.yaml
+  - design/placement/mcu.yaml
+
+# Routing (checkpoint 4): net classes, manufacturing limits, layout intent.
+routing_file: design/routing.yaml
+
+blocks:
+  - design/blocks/power_in.yaml
+  - design/blocks/witty_out.yaml
+  - design/blocks/mppt.yaml
+  - design/blocks/starlink.yaml
+  - design/blocks/mcu.yaml

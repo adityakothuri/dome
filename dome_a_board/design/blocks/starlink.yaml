@@ -1,0 +1,274 @@
+sheet: starlink
+title: "Block 5: Starlink 15 V / 5 A output (LM5176 4-switch buck-boost)"
+reference: "LM5176 DS SNVSAI1D Fig. 8-1 + LM5176EVM-HP SNVU547 Fig. 22; calcs in docs/calcs/starlink.md"
+notes:
+  - "VBUS 10-14.6 V (26 V TVS clamp) -> 15.04 V, 5 A. fsw 247 kHz, L 6.8 uH, hiccup mode. Hot parts (Q401-Q404, L401, R404, R420) on the y=85 heat edge."
+  - "Starlink ON = SUP_OK high AND SL_OFF low AND VBUS above UVLO (9.95 V rise / 8.95 V fall). Q405 (SL_OFF) and D404 (SUP_OK) pull EN/UVLO low (wired-AND)."
+  - "SL_OFF 100k pull-down R412: MCU dead or in reset -> Starlink ON (fail-safe). SUP_OK low (bus < 11.5 V) always wins."
+  - "R420 (8 mOhm) is shared: LM5176 ISNS average current limit (50 mV -> 6.25 A typ, 5.4 A min) and INA226 #2 (0x41). Kelvin-route both pairs separately to the R420 pads."
+  - "R404 Kelvin to CS/CSG; CSG returns to the R404 ground pad. AGND/PGND star at the R404/VCC-cap ground (DS 10.1)."
+parts:
+  # ---------------- LM5176 controller ----------------
+  - ref: U401
+    sym: "Regulator_Switching:LM5176PWP"
+    value: LM5176PWPR
+    fp: "Package_SO:HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP3.4x9.5mm_ThermalVias"
+    mpn: LM5176PWPR
+    lcsc: C442493
+    desc: "4-switch buck-boost controller, 55 V"
+    note: "Alt: LM5176QPWPRQ1 (C2860809, same pinout)"
+    pins:
+      "1": SL_EN
+      "2": SL_VIN
+      "3": SL_VISNS
+      "4": SL_MODE
+      "5": SL_DITH
+      "6": SL_RT
+      "7": SL_SLOPE
+      "8": SL_SS
+      "9": SL_COMP
+      "10": GND
+      "11": SL_FB
+      "12": SL_VOUT
+      "13": SL_ISNSN
+      "14": SL_ISNSP
+      "15": SL_CSG
+      "16": SL_CS
+      "17": SL_PGOOD
+      "18": SL_SW2
+      "19": SL_HO2
+      "20": SL_BOOT2
+      "21": SL_LO2
+      "22": GND
+      "23": SL_VCC
+      "24": SL_VOUT
+      "25": SL_LO1
+      "26": SL_BOOT1
+      "27": SL_HO1
+      "28": SL_SW1
+      "29": GND
+
+  # VIN pin supply (EVM D3/R9/C17): blocking diode because BIAS is fed from VOUT
+  - {ref: D401, sym: "Device:D_Schottky", value: "B5819W", fp: "Diode_SMD:D_SOD-123", mpn: "B5819W SL", lcsc: C8598,
+     desc: "VIN pin blocking diode (BIAS from VOUT, DS 7.3.2)", pins: [SL_VIN_D, VBUS]}
+  - {ref: R401, sym: "Device:R", value: "10R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF100JTCE, lcsc: C25077,
+     desc: "VIN pin RC filter", pins: [SL_VIN_D, SL_VIN]}
+  - {ref: C401, sym: "Device:C", value: "100nF 50V X7R", fp: "Capacitor_SMD:C_0603_1608Metric", mpn: CL10B104KB8NNNC, lcsc: C1591,
+     desc: "VIN pin bypass", pins: [SL_VIN, GND]}
+  - {ref: R402, sym: "Device:R", value: "2k 1%", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF2001TCE, lcsc: C4109,
+     desc: "VISNS series resistor (EVM R15)", pins: [VBUS, SL_VISNS]}
+
+  # VCC, BIAS, VOSNS
+  - {ref: C402, sym: "Device:C", value: "4.7uF 25V X7R", fp: "Capacitor_SMD:C_0805_2012Metric", mpn: CL21B475KAFNNNE, lcsc: C98195,
+     desc: "VCC bypass, at VCC-PGND pins", pins: [SL_VCC, GND]}
+  - {ref: C403, sym: "Device:C", value: "220nF 50V X7R", fp: "Capacitor_SMD:C_0603_1608Metric", mpn: FCC0603B224K500CT, lcsc: C5137500,
+     desc: "BIAS bypass (BIAS = VOUT)", pins: [SL_VOUT, GND]}
+  - {ref: C404, sym: "Device:C", value: "100pF 50V C0G", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: 0402CG101J500NT, lcsc: C1546,
+     desc: "VOSNS filter (EVM C30)", pins: [SL_VOUT, GND]}
+
+  # Bootstrap
+  - {ref: D402, sym: "Device:D", value: "BAS316", fp: "Diode_SMD:D_SOD-323", mpn: "BAS316,115", lcsc: C109218,
+     desc: "BOOT1 charge diode (EVM D4)", pins: [SL_BOOT1, SL_VCC]}
+  - {ref: D403, sym: "Device:D", value: "BAS316", fp: "Diode_SMD:D_SOD-323", mpn: "BAS316,115", lcsc: C109218,
+     desc: "BOOT2 charge diode (EVM D5)", pins: [SL_BOOT2, SL_VCC]}
+  - {ref: C405, sym: "Device:C", value: "220nF 25V X7R", fp: "Capacitor_SMD:C_0603_1608Metric", mpn: CL10B224KA8NNNC, lcsc: C21120,
+     desc: "CBOOT1", pins: [SL_BOOT1, SL_SW1]}
+  - {ref: C406, sym: "Device:C", value: "220nF 25V X7R", fp: "Capacitor_SMD:C_0603_1608Metric", mpn: CL10B224KA8NNNC, lcsc: C21120,
+     desc: "CBOOT2", pins: [SL_BOOT2, SL_SW2]}
+
+  # Programming pins
+  - {ref: R403, sym: "Device:R", value: "33.2k 1%", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF3322TCE, lcsc: C122548,
+     desc: "RT: fsw = 247 kHz (Eq. 5)", pins: [SL_RT, GND]}
+  - {ref: R405, sym: "Device:R", value: "93.1k 1%", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF9312TCE, lcsc: C25925,
+     desc: "RMODE: CCM, hiccup enabled", pins: [SL_MODE, GND]}
+  - {ref: R406, sym: "Device:R", value: "0R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF0000TCE, lcsc: C17168,
+     desc: "DITH to AGND: dither off (DS 8.2.2.11)", pins: [SL_DITH, GND]}
+  - {ref: C407, sym: "Device:C", value: "22nF 50V X7R", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: 0402B223K500NT, lcsc: C1532, dnp: true,
+     desc: "CDITH option (remove R406 to enable dither, FMOD ~1.9 kHz)", pins: [SL_DITH, GND]}
+  - {ref: C408, sym: "Device:C", value: "270pF 50V C0G", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: 0402CG271J500NT, lcsc: C501825,
+     desc: "CSLOPE (Eq. 26, dead-beat 272 pF)", pins: [SL_SLOPE, GND]}
+  - {ref: C409, sym: "Device:C", value: "220nF 25V X7R", fp: "Capacitor_SMD:C_0603_1608Metric", mpn: CL10B224KA8NNNC, lcsc: C21120,
+     desc: "CSS: 35 ms soft-start (Eq. 3)", pins: [SL_SS, GND]}
+
+  # Compensation (type II + HF pole)
+  - {ref: R407, sym: "Device:R", value: "6.49k 1%", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF6491TCE, lcsc: C25916,
+     desc: "Rc1 (Eq. 44, fc 4 kHz)", pins: [SL_COMP, SL_COMP_RC]}
+  - {ref: C410, sym: "Device:C", value: "33nF 50V X7R", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: 0402B333K500NT, lcsc: C507072,
+     desc: "Cc1 (Eq. 45, fz 740 Hz)", pins: [SL_COMP_RC, GND]}
+  - {ref: C411, sym: "Device:C", value: "820pF 50V C0G", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: CL05C821JB5NNNC, lcsc: C307452,
+     desc: "Cc2 (Eq. 46, fp 30 kHz)", pins: [SL_COMP, GND]}
+
+  # Feedback 15.04 V
+  - {ref: R408, sym: "Device:R", value: "178k 1%", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF1783TCE, lcsc: C26995,
+     desc: "RFB2 top (Eq. 12)", pins: [SL_FB_INJ, SL_FB]}
+  - {ref: R409, sym: "Device:R", value: "10R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF100JTCE, lcsc: C25077,
+     desc: "Loop injection point (EVM R11)", pins: [SL_VOUT, SL_FB_INJ]}
+  - {ref: R410, sym: "Device:R", value: "10k 1%", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF1002TCE, lcsc: C25744,
+     desc: "RFB1 bottom", pins: [SL_FB, GND]}
+
+  # ---------------- Enable / UVLO logic ----------------
+  - {ref: R411, sym: "Device:R", value: "316k 1%", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF3163TCE, lcsc: C25777,
+     desc: "RUV2: UVLO hysteresis 1.0 V (Eq. 2)", pins: [VBUS, SL_EN]}
+  - {ref: R413, sym: "Device:R", value: "41.2k 1%", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF4122TCE, lcsc: C26978,
+     desc: "RUV1: UVLO rise 9.95 V (Eq. 1)", pins: [SL_EN, GND]}
+  - {ref: C412, sym: "Device:C", value: "1nF 50V X7R", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: CL05B102KB5NNNC, lcsc: C14442,
+     desc: "EN/UVLO noise filter", pins: [SL_EN, GND]}
+  - ref: Q405
+    sym: "Transistor_FET:2N7002"
+    value: 2N7002
+    fp: "Package_TO_SOT_SMD:SOT-23"
+    mpn: 2N7002
+    lcsc: C8545
+    desc: "SL_OFF high -> pulls EN/UVLO low (Starlink OFF)"
+    pins: {"1": SL_OFF, "2": GND, "3": SL_EN}
+  - {ref: R412, sym: "Device:R", value: "100k", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF1003TCE, lcsc: C25741,
+     desc: "SL_OFF pull-down: MCU dead/reset -> Starlink ON (fail-safe). 100k (not 10k) so a night with SL_OFF high costs 33 uA, not 330 uA", pins: [SL_OFF, GND]}
+  - {ref: D404, sym: "Device:D_Schottky", value: "BAT54WS", fp: "Diode_SMD:D_SOD-323", mpn: BAT54WS-7-F, lcsc: C124205,
+     desc: "SUP_OK low -> pulls EN/UVLO low (supervisor override); SUP_OK is push-pull 0/5 V; D404 keeps the 5 V off EN (UVLO divider stays accurate)", pins: [SUP_OK, SL_EN]}
+
+  # ---------------- Power stage ----------------
+  - {ref: C413, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "CIN at QH1/QL1/R404", pins: [VBUS, GND]}
+  - {ref: C414, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "CIN", pins: [VBUS, GND]}
+  - {ref: C415, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "CIN", pins: [VBUS, GND]}
+  - {ref: C416, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "CIN", pins: [VBUS, GND]}
+  - {ref: C417, sym: "Device:C", value: "100nF 50V X7R", fp: "Capacitor_SMD:C_0603_1608Metric", mpn: CL10B104KB8NNNC, lcsc: C1591,
+     desc: "CIN HF, tight to QH1 drain / R404", pins: [VBUS, GND]}
+  - {ref: C418, sym: "Device:C_Polarized", value: "82uF 35V polymer", fp: "Capacitor_SMD:CP_Elec_8x11.9", mpn: 35SVPF82M, lcsc: C188358, dnp: true,
+     desc: "CIN bulk/damping option, fit if bench shows input ringing", pins: [VBUS, GND]}
+
+  - ref: Q401
+    sym: "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated"
+    value: BSC059N04LS6
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: BSC059N04LS6
+    lcsc: C534356
+    desc: "QH1 buck high-side (on in boost mode), 40 V 5.9 mOhm"
+    pins: {"1": SL_SW1, "2": SL_SW1, "3": SL_SW1, "4": SL_GH1, "5": VBUS}
+  - ref: Q402
+    sym: "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated"
+    value: BSC059N04LS6
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: BSC059N04LS6
+    lcsc: C534356
+    desc: "QL1 buck low-side, 40 V"
+    pins: {"1": SL_RS, "2": SL_RS, "3": SL_RS, "4": SL_GL1, "5": SL_SW1}
+  - ref: Q403
+    sym: "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated"
+    value: BSC059N04LS6
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: BSC059N04LS6
+    lcsc: C534356
+    desc: "QH2 boost synchronous rectifier, 40 V"
+    pins: {"1": SL_SW2, "2": SL_SW2, "3": SL_SW2, "4": SL_GH2, "5": SL_VOUT}
+  - ref: Q404
+    sym: "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated"
+    value: BSC059N04LS6
+    fp: "Package_TO_SOT_SMD:TDSON-8-1"
+    mpn: BSC059N04LS6
+    lcsc: C534356
+    desc: "QL2 boost switch, 40 V"
+    pins: {"1": SL_RS, "2": SL_RS, "3": SL_RS, "4": SL_GL2, "5": SL_SW2}
+  - {ref: R414, sym: "Device:R", value: "0R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF0000TCE, lcsc: C17168,
+     desc: "HDRV1 gate resistor (EVM R2), tune for ringing", pins: [SL_HO1, SL_GH1]}
+  - {ref: R415, sym: "Device:R", value: "0R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF0000TCE, lcsc: C17168,
+     desc: "LDRV1 gate resistor (EVM R4)", pins: [SL_LO1, SL_GL1]}
+  - {ref: R416, sym: "Device:R", value: "0R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF0000TCE, lcsc: C17168,
+     desc: "HDRV2 gate resistor (EVM R24)", pins: [SL_HO2, SL_GH2]}
+  - {ref: R417, sym: "Device:R", value: "0R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF0000TCE, lcsc: C17168,
+     desc: "LDRV2 gate resistor (EVM R26)", pins: [SL_LO2, SL_GL2]}
+
+  - {ref: L401, sym: "Device:L", value: "6.8uH 18A", fp: "Inductor_SMD:L_Bourns_SRP1245A", mpn: SRP1265A-6R8M, lcsc: C2041326, height_mm: 6.5,
+     desc: "Power inductor 13.5x12.5x6.2 mm, Isat 18 A, DCR 11.5 mOhm max", note: "SRP1265A land = SRP1245A land (14.2/8.0/5.0 mm). Height 6.2 +- 0.3 mm (Bourns SRP1265A DS p.1 dimensions). Alt: Sunlord MWSA1206S-6R8MT C408523",
+     pins: [SL_SW1, SL_SW2]}
+
+  - {ref: R404, sym: "Device:R", value: "10m 1% 2W", fp: "Resistor_SMD:R_2512_6332Metric", mpn: PMR100HZPFU10L0, lcsc: C509727,
+     desc: "RSENSE (CS/CSG): boost peak limit 10-14 A, buck valley 6.6-9.4 A", pins: [SL_RS, GND]}
+  - {ref: R418, sym: "Device:R", value: "100R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF1000TCE, lcsc: C25076,
+     desc: "CS filter (EVM R6)", pins: [SL_RS, SL_CS]}
+  - {ref: R419, sym: "Device:R", value: "100R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF1000TCE, lcsc: C25076,
+     desc: "CSG filter (EVM R8), Kelvin to R404 ground pad", pins: [GND, SL_CSG]}
+  - {ref: C419, sym: "Device:C", value: "47pF 50V C0G", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: 0402CG470J500NT, lcsc: C1567,
+     desc: "CS-CSG filter, at the IC pins", pins: [SL_CS, SL_CSG]}
+
+  # Output, converter side of the shared shunt
+  - {ref: C420, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "COUT ceramic at QH2/QL2/R404", pins: [SL_VOUT, GND]}
+  - {ref: C421, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "COUT ceramic", pins: [SL_VOUT, GND]}
+  - {ref: C422, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "COUT ceramic", pins: [SL_VOUT, GND]}
+  - {ref: C423, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "COUT ceramic", pins: [SL_VOUT, GND]}
+  - {ref: C424, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "COUT ceramic", pins: [SL_VOUT, GND]}
+  - {ref: C425, sym: "Device:C", value: "10uF 50V X7R", fp: "Capacitor_SMD:C_1210_3225Metric", mpn: CL32B106KBJNNNE, lcsc: C138687,
+     desc: "COUT ceramic", pins: [SL_VOUT, GND]}
+
+  # Shared output shunt: LM5176 average current limit + INA226 #2
+  - {ref: R420, sym: "Device:R", value: "8m 1% 2W", fp: "Resistor_SMD:R_2512_6332Metric", mpn: PMR100HZPFU8L00, lcsc: C509729,
+     desc: "Output shunt: ISNS CC limit 6.25 A typ + INA226 #2", note: "Alt: YLR12-2-8F-W C469375", pins: [SL_VOUT, SL_VLOAD]}
+  - {ref: R421, sym: "Device:R", value: "100R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF1000TCE, lcsc: C25076,
+     desc: "ISNS(+) filter (EVM R21)", pins: [SL_VOUT, SL_ISNSP]}
+  - {ref: R422, sym: "Device:R", value: "100R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF1000TCE, lcsc: C25076,
+     desc: "ISNS(-) filter (EVM R16)", pins: [SL_VLOAD, SL_ISNSN]}
+  - {ref: C426, sym: "Device:C", value: "330nF 25V X7R", fp: "Capacitor_SMD:C_0603_1608Metric", mpn: CC0603KRX7R8BB334, lcsc: C107070,
+     desc: "ISNS filter (EVM C24), at the IC pins", pins: [SL_ISNSP, SL_ISNSN]}
+
+  # Load side bulk
+  - {ref: C427, sym: "Device:C_Polarized", value: "100uF 25V polymer", fp: "Capacitor_SMD:CP_Elec_8x6.9", mpn: 25SVPF100M, lcsc: C136279,
+     desc: "COUT bulk (OS-CON), load side of R420", pins: [SL_VLOAD, GND]}
+  - {ref: C428, sym: "Device:C_Polarized", value: "100uF 25V polymer", fp: "Capacitor_SMD:CP_Elec_8x6.9", mpn: 25SVPF100M, lcsc: C136279,
+     desc: "COUT bulk (OS-CON), load side of R420", pins: [SL_VLOAD, GND]}
+
+  # ---------------- INA226 #2 (0x41) ----------------
+  - ref: U402
+    sym: "Sensor_Energy:INA226"
+    value: INA226AIDGSR
+    fp: "Package_SO:MSOP-10_3x3mm_P0.5mm"
+    mpn: INA226AIDGSR
+    lcsc: C49851
+    desc: "Starlink output V/I monitor, I2C 0x41 (A1=GND, A0=VS)"
+    pins: {"1": GND, "2": +3V3, "3": INA2_ALERT, "4": I2C_SDA, "5": I2C_SCL, "6": +3V3, "7": GND,
+           "8": SL_OUT, "9": SL_INA_N, "10": SL_INA_P}
+  - {ref: C429, sym: "Device:C", value: "100nF 50V X7R", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: CL05B104KB54PNC, lcsc: C307331,
+     desc: "INA226 VS bypass", pins: [+3V3, GND]}
+  - {ref: R423, sym: "Device:R", value: "10R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF100JTCE, lcsc: C25077,
+     desc: "IN+ series (INA226 DS Fig. 6-3, output-short dV/dt)", pins: [SL_VOUT, SL_INA_P]}
+  - {ref: R424, sym: "Device:R", value: "10R", fp: "Resistor_SMD:R_0402_1005Metric", mpn: 0402WGF100JTCE, lcsc: C25077,
+     desc: "IN- series", pins: [SL_VLOAD, SL_INA_N]}
+  - {ref: C430, sym: "Device:C", value: "100nF 50V X7R", fp: "Capacitor_SMD:C_0402_1005Metric", mpn: CL05B104KB54PNC, lcsc: C307331,
+     desc: "INA226 differential input filter", pins: [SL_INA_P, SL_INA_N]}
+
+  # ---------------- Fuse, TVS, connector ----------------
+  - {ref: F401, sym: "Device:Fuse", value: "6.3A T", fp: "Fuse:Fuse_Schurter_UMT250", mpn: SCT1032T6.3A250V, lcsc: C19712567, height_mm: 3.5,
+     desc: "Starlink output fuse, 6.3 A time-lag (D8). Continuous rating at 60 C: ~4.3 A (65 W at 15 V); 5 A only as short peaks", note: "6.3 A x 0.75 continuous rule x ~0.9 at 60 C = 4.3 A (same method as F201; logic review 2026-11-02). Starlink Mini typ 2-2.7 A. No higher SCT1032 rating exists (family stops at 6.3 A). Height 3.3 +- 0.2 mm (SCT1032 DS p.1: L 10.3, W 3.3, H 3.3). 10.3x3.3 mm body on the UMT250 land: check in library audit. Alt: Littelfuse 046406.3DR C187586 (needs a NANO2 464 footprint)",
+     pins: [SL_VLOAD, SL_OUT]}
+  - {ref: D405, sym: "Device:D_Zener", value: "SMBJ16A", fp: "Diode_SMD:D_SMB", mpn: SMBJ16A-TR, lcsc: C133672,
+     desc: "Output TVS, VRWM 16 V, VC 26 V (same part as bus TVS)", pins: [SL_OUT, GND]}
+  - ref: J401
+    sym: "Connector_Generic:Conn_02x03_Odd_Even"
+    value: "Starlink + Witty Pi out"
+    fp: "Connector_Molex:Molex_Micro-Fit_3.0_43045-0610_2x03-1MP_P3.00mm_Horizontal"
+    mpn: "43045-0609"
+    lcsc: "C587578"
+    height_mm: 8.77
+    mated_height_mm: 10.5
+    desc: "Shared output plug (checkpoint 2 area decision; one plug, so no cross-mating). Starlink 15 V: + on 1,4, GND on 2,5 (cable to the Mini 5521 barrel). Witty Pi VIN: + on 3, GND on 6 (to its KF350-2P)"
+    note: "Mate: 43025-0600 housing, 43030 terminals; 18 AWG Starlink pair, 18 AWG Witty pair (matches witty_out). SMD right-angle with solder tabs, no THT pins (LCSC C587578 listing 'Surface Mount, Right Angle', 'Auxiliary Solder Pin'; KiCad and EasyEDA footprints all SMD) [Molex 43045 drawing not opened]. Height 8.77 mm from the LCSC listing [assumed]; mated 10.5 mm = horizontal plug, cable exits sideways [assumed]"
+    pins: {"1": SL_OUT, "4": SL_OUT, "2": GND, "5": GND, "3": WPOUT_VOUT, "6": GND}
+  - {ref: TP401, sym: "Connector:TestPoint", value: "SL_VOUT", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "15 V converter output", pins: [SL_VOUT]}
+  - {ref: TP402, sym: "Connector:TestPoint", value: "SL_OUT", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Fused output at J401", pins: [SL_OUT]}
+  - {ref: TP403, sym: "Connector:TestPoint", value: "SL_EN", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "EN/UVLO", pins: [SL_EN]}
+  - {ref: TP404, sym: "Connector:TestPoint", value: "SL_PGOOD", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "PGOOD", pins: [SL_PGOOD]}
+  - {ref: TP405, sym: "Connector:TestPoint", value: "SL_VCC", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "VCC bias", pins: [SL_VCC]}
+  - {ref: TP406, sym: "Connector:TestPoint", value: "SL_SS", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Soft-start / CC loop", pins: [SL_SS]}
+  - {ref: TP407, sym: "Connector:TestPoint", value: "SL_FB_INJ", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Loop injection (across R409)", pins: [SL_FB_INJ]}
+  - {ref: TP408, sym: "Connector:TestPoint", value: "GND", fp: "TestPoint:TestPoint_Pad_D1.0mm", mpn: "-", lcsc: "-", desc: "Scope ground near the power stage", pins: [GND]}
+
+  # ---------------- Power flags (local nets fed only by passives) ----------------
+  - {ref: "#FLG401", sym: "power:PWR_FLAG", value: PWR_FLAG, pins: [SL_VIN]}
+  - {ref: "#FLG402", sym: "power:PWR_FLAG", value: PWR_FLAG, pins: [SL_VCC]}
