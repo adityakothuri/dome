@@ -20,13 +20,16 @@ This repo has two projects:
 | [`dome_a_board/handoff/Dome_A_routing_handoff_2026-11-03.zip`](dome_a_board/handoff/Dome_A_routing_handoff_2026-11-03.zip) | The complete package for the routing house |
 | [`dome_a_board/handoff/Dome_A_audit_report.pdf`](dome_a_board/handoff/Dome_A_audit_report.pdf) | Pre-fabrication engineering audit of the board |
 | [`dome_a_board/handoff/Dome_A_fit_check.pdf`](dome_a_board/handoff/Dome_A_fit_check.pdf) | Measured fit of the board, plugs and cables in the P1 enclosure |
-| [`dome_cad/reports/Dome_P1_prototype.pdf`](dome_cad/reports/Dome_P1_prototype.pdf) | Enclosure hand-off: parts, printing, assembly, schedule. Predates CAD revs 5 to 8; `dome_cad/CLAUDE.md` section P1 is current |
+| [`dome_cad/reports/Dome_P1_prototype.pdf`](dome_cad/reports/Dome_P1_prototype.pdf) | **Enclosure build guide (7 pages, P1 rev 9).** Status, how it works, kickstand and ports, print list, BOM with lead times, assembly, electrical rules, what is verified, first tests, demo-day card, schedule |
+| [`print/P1_rev9/`](print/P1_rev9/) | **Print set.** STLs already oriented on the bed, print list, print order, and the full assembly as one STEP (`dome_p1_full_assembly_on_stand.step`) |
 | [`dome_cad/reports/p1_audit/`](dome_cad/reports/p1_audit/) | Enclosure audit, interface sheet, build hand-off, backup power plan |
 
 ## Status (3 Nov 2026)
 
 - **Board:** the schematic and placement are done and checked, and the board fits the enclosure. Copper routing is being outsourced.
-- **Enclosure:** P1 is designed and audited, at rev 8 (hinged back-panel stand). It is ready to print.
+- **Enclosure:** P1 rev 9 is designed and audited: 228 automated checks pass, nothing tested physically yet. Rev 9 raised the rear ports so plugs and cables clear the table on the stand.
+  - Ready for prototype prints. Print the dish adapter first and test it on a real Mini.
+  - Print the kickstand panel and hinge bar only after measuring the real Southco E6-10-220-50 hinges.
 - **Before the demo:**
   - buy LT8491 charger chips (JLCPCB has 1 left);
   - program each charger once on the bench;

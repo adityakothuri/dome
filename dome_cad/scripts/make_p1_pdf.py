@@ -24,7 +24,7 @@ PDF = ROOT / "reports" / "Dome_P1_prototype.pdf"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 BOARD_IMG = ROOT.parent / "dome_a_board" / "out" / "dome_a_iso.png"
 AUDIT_IMG = ROOT / "reports" / "p1_audit" / "img"
-REV = "P1 rev 8"
+REV = "P1 rev 9"
 
 
 def audit_numbers():
@@ -50,21 +50,21 @@ def print_rows():
 
 
 CSS = """
-@page { size: A4; margin: 16mm 15mm 17mm 15mm;
+@page { size: A4; margin: 13mm 12mm 14mm 12mm;
   @top-left { content: "Dome P1 · TEDxBoston prototype"; font: 7.5pt Helvetica, Arial, sans-serif; color: #8a8f98; }
   @top-right { content: "REV_TAG · DATE_TAG"; font: 7.5pt Helvetica, Arial, sans-serif; color: #8a8f98; }
   @bottom-left { content: "Geologic Dome · hand-off guide"; font: 7.5pt Helvetica, Arial, sans-serif; color: #8a8f98; }
   @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt Helvetica, Arial, sans-serif; color: #8a8f98; } }
-@page :first { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+
 :root { --ink: #161a20; --mute: #5b626d; --line: #dde1e6; --accent: #1f4e79; --accent2: #d9822b; --soft: #f2f4f7;
         --ok: #237a4b; --okbg: #eaf5ee; --warn: #9a5b06; --warnbg: #fdf4e6; --bad: #b3261e; --badbg: #fcecea; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font: 9.4pt/1.48 Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; background: #fff; }
-h1 { font-size: 34pt; line-height: 1.02; margin: 0 0 8pt; letter-spacing: -0.8pt; font-weight: 800; }
-h2 { font-size: 17pt; margin: 0 0 3pt; color: var(--accent); letter-spacing: -0.2pt; }
-h2 + .sub { color: var(--mute); margin: 0 0 10pt; padding-bottom: 6pt; border-bottom: 2px solid var(--accent); font-size: 9.5pt; }
-h3 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; color: var(--ink); }
+body { font: 8.5pt/1.36 Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; background: #fff; }
+h1 { font-size: 24pt; line-height: 1.02; margin: 0 0 8pt; letter-spacing: -0.8pt; font-weight: 800; }
+h2 { font-size: 13pt; margin: 0 0 2pt; color: var(--accent); letter-spacing: -0.2pt; }
+h2 + .sub { color: var(--mute); margin: 0 0 6pt; padding-bottom: 3pt; border-bottom: 2px solid var(--accent); font-size: 9.5pt; }
+h3 { font-size: 9.6pt; margin: 7pt 0 3pt; break-after: avoid; color: var(--ink); }
 h4 { font-size: 9.6pt; margin: 8pt 0 3pt; break-after: avoid; text-transform: uppercase; letter-spacing: 0.6pt; color: var(--mute); }
 p { margin: 0 0 6pt; }
 section { break-before: page; }
@@ -78,21 +78,29 @@ section { break-before: page; }
 .cover .stats { margin-top: auto; }
 .cover .meta { border-top: 1px solid var(--line); padding-top: 7pt; margin-top: 8pt; color: var(--mute); font-size: 8.5pt; display: flex; justify-content: space-between; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 8pt 0; }
-.stat { background: var(--soft); border-radius: 5pt; padding: 8pt 9pt; border-top: 3px solid var(--accent); }
-.stat b { display: block; font-size: 15pt; color: var(--accent); letter-spacing: -0.3pt; }
+.stat { background: var(--soft); border-radius: 5pt; padding: 5pt 7pt; border-top: 3px solid var(--accent); }
+.stat b { display: block; font-size: 12.5pt; color: var(--accent); letter-spacing: -0.3pt; }
 .stat span { font-size: 7.8pt; color: var(--mute); }
-table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 8.4pt; }
-table.tight { font-size: 7.5pt; }
+table { border-collapse: collapse; width: 100%; margin: 3pt 0 6pt; font-size: 7.8pt; }
+table.tight { font-size: 7.2pt; }
 table.tight th, table.tight td { padding: 2.4pt 4pt; }
-th, td { text-align: left; vertical-align: top; padding: 3.6pt 5pt; border-bottom: 1px solid var(--line); }
+th, td { text-align: left; vertical-align: top; padding: 2.4pt 4pt; border-bottom: 1px solid var(--line); }
 th { background: var(--soft); font-weight: bold; color: #2b313a; }
 tr { break-inside: avoid; }
 td.num, th.num { text-align: right; white-space: nowrap; }
-figure { margin: 6pt 0 10pt; text-align: center; break-inside: avoid; }
+figure { margin: 3pt 0 5pt; text-align: center; break-inside: avoid; }
 figure img { max-width: 100%; }
-figcaption { font-size: 8.2pt; color: var(--mute); margin-top: 4pt; text-align: left; }
+figcaption { font-size: 7.4pt; color: var(--mute); margin-top: 4pt; text-align: left; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
-.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6pt; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 5pt; }
+.split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 10pt; }
+.head { display: grid; grid-template-columns: 1fr 70mm; gap: 10pt; align-items: center; border-bottom: 3px solid var(--accent); padding-bottom: 6pt; margin-bottom: 6pt; }
+.head img { width: 100%; }
+.kicker { text-transform: uppercase; letter-spacing: 1.6pt; font-size: 7.2pt; color: var(--accent); font-weight: bold; }
+td img.th { width: 16mm; height: 11mm; object-fit: contain; }
+ol.dense, ul.dense { padding-left: 13pt; margin: 1pt 0 4pt; }
+ol.dense li, ul.dense li { margin-bottom: 1pt; }
 .card { border: 1px solid var(--line); border-radius: 6pt; padding: 7pt 9pt; break-inside: avoid; display: grid; grid-template-columns: 50mm 1fr; gap: 9pt; margin-bottom: 7pt; }
 .card img { width: 100%; max-height: 38mm; object-fit: contain; align-self: center; }
 .card h3 { margin: 0 0 3pt; }
@@ -102,13 +110,13 @@ figcaption { font-size: 8.2pt; color: var(--mute); margin-top: 4pt; text-align: 
 .tag { display: inline-block; font-size: 7.3pt; font-weight: bold; padding: 1pt 6pt; border-radius: 8pt; background: var(--soft); color: var(--accent); margin-left: 4pt; vertical-align: middle; }
 .tag.buy { background: var(--okbg); color: var(--ok); }
 .tag.cut { background: var(--warnbg); color: var(--warn); }
-.box { background: var(--soft); border-left: 4px solid var(--accent); padding: 7pt 10pt; margin: 6pt 0 9pt; break-inside: avoid; border-radius: 0 5pt 5pt 0; }
+.box { background: var(--soft); border-left: 4px solid var(--accent); padding: 5pt 8pt; margin: 4pt 0 6pt; break-inside: avoid; border-radius: 0 5pt 5pt 0; }
 .box.warn { border-left-color: var(--warn); background: var(--warnbg); }
 .box.ok { border-left-color: var(--ok); background: var(--okbg); }
 .box.bad { border-left-color: var(--bad); background: var(--badbg); }
 .box b.t { display: block; margin-bottom: 2pt; }
 ol, ul { margin: 2pt 0 7pt; padding-left: 15pt; }
-li { margin-bottom: 2.2pt; }
+li { margin-bottom: 1.2pt; }
 .small { font-size: 7.9pt; color: var(--mute); }
 code { font: 7.8pt Menlo, monospace; background: var(--soft); padding: 0 2pt; border-radius: 2pt; }
 .pill { display: inline-block; min-width: 46pt; text-align: center; font-size: 7.4pt; font-weight: bold; padding: 1.5pt 6pt; border-radius: 9pt; }
@@ -258,291 +266,188 @@ def bom_rows():
     return "".join(out)
 
 
+THUMB = {"dome_p1_a_shell": "card_a_shell", "dome_p1_a_cover": "card_a_cover", "dome_p1_adapter": "card_adapter",
+         "dome_A_v41_release_key": "card_release_key", "dome_p1_well_cover": "card_well_cover", "dome_p1_b_side_r": "card_b_side_r",
+         "dome_p1_b_side_l": "card_b_side_r", "dome_p1_b_side_r_lid": "card_b_side_r_lid", "dome_p1_b_side_l_lid": "card_b_side_r_lid",
+         "dome_p1_stand_panel": "card_stand_panel", "dome_p1_stand_bar": "card_stand_bar"}
+JOB = {"dome_p1_a_shell": "main box: dish interface, ports, pack grooves, Powerpole pockets",
+       "dome_p1_a_cover": "underside lid on silicone cord; carries PCB, heat plate, fuse block",
+       "dome_p1_adapter": "slides into the Mini's kickstand slot, 2 latch arms; print + test first",
+       "dome_A_v41_release_key": "lifts both latch arms to remove A",
+       "dome_p1_well_cover": "Starlink DC (M12) + Ethernet (M16) glands",
+       "dome_p1_b_side_r": "right pack: brick, 10 A fuse, Powerpole block, M4 lock screw",
+       "dome_p1_b_side_l": "left pack (mirror)", "dome_p1_b_side_r_lid": "4 x M3 CS, removable", "dome_p1_b_side_l_lid": "4 x M3 CS, removable",
+       "dome_p1_stand_panel": "kickstand back panel; 2 E6 hinge leaves (4 x M4 inserts)",
+       "dome_p1_stand_bar": "hinge bar on the 4 front cover screws; 2 E6 hinge leaves"}
+
+
+def parts_table(rows):
+    out = []
+    for f, q, o, sup, sz, _, _, m in rows:
+        stem = f.removesuffix(".stl").removesuffix("_x2")
+        th = THUMB.get(stem)
+        img = f'<img class="th" src="img/{th}.png">' if th else ""
+        out.append(f"<tr><td>{img}</td><td><code>{f}</code><br><span class=small>{JOB.get(stem, '')}</span></td><td>{q}</td>"
+                   f"<td>{o}</td><td>{sup}</td><td style='white-space:nowrap'>{sz}</td><td class=num>{int(int(m) * 0.65)}</td></tr>")
+    return ("<table class='tight'><tr><th></th><th>File / job</th><th>Qty</th><th>On the bed</th><th>Supports</th><th>Size mm</th>"
+            "<th class=num>g (15 % infill)</th></tr>" + "".join(out) + "</table>")
+
+
 def html():
     passed, failed = audit_numbers()
     ex, xp, xf = extra_numbers()
     rows = print_rows()
     wh_p = L.BRICK_WH["proto"]
     total_g = sum(int(r[7]) * int(r[1]) for r in rows)
-    st35 = ex["stability"][f"{L.PROP_TILT:.0f}/both packs"]
-    mass = st35["mass_kg"]
+    st = {t: ex["stability"][f"{t:.0f}/both packs"] for t in L.KICK_TILTS}
+    st35 = st[L.PROP_TILT]
+    hg = {t: ex["hinge"][f"{t:.0f}/static"] for t in L.KICK_TILTS}
     n_print = sum(int(r[1]) for r in rows)
-    print_tbl = "\n".join(f"<tr><td><code>{f}</code></td><td>{q}</td><td>{o}</td><td>{s}</td><td style='white-space:nowrap'>{sz}</td><td class=num>{m}</td></tr>" for f, q, o, s, sz, _, _, m in rows)
     held = ex.get("a_held", {})
     today = date(2026, 11, 3).strftime("%-d %B %Y")
-    fus = lambda n: (AUDIT_IMG / f"fusion_{n}.png").exists()  # noqa: E731
-    fusion_fig = ""
-    if fus("front") and fus("rear"):
-        fusion_fig = """<div class="grid2"><figure><img src="img/fusion_front.png" style="max-height:72mm"><figcaption><b>Figure 2.</b> The rev 7 assembly opened in Autodesk Fusion (from the STEP file), standing on its kickstand at 35°.</figcaption></figure>
-<figure><img src="img/fusion_rear.png" style="max-height:72mm"><figcaption><b>Figure 3.</b> The same model in Fusion from behind: the two packs and the kickstand back panel swung out on its friction hinges.</figcaption></figure></div>"""
+    port_rows = "".join(f"<tr><td>{pt['name']}</td><td class=num>{pt['x']:+.0f}</td><td>{' + '.join(f'{2 * r:.0f} x {ln:.0f}' for r, ln in pt['out'])}</td>"
+                        f"<td class=num>{L.port_table_gap(pt, L.PROP_TILT):.1f}</td><td class=num>{L.port_table_gap(pt, 40.0):.1f}</td></tr>" for pt in L.PORTS)
+    stab_rows = "".join(f"<tr><td><b>{t:.0f}°</b>{' (stage)' if t == L.PROP_TILT else ''}</td><td class=num>{st[t]['angles']['backward']:.0f}°</td>"
+                        f"<td class=num>{st[t]['push_back_N']:.0f} N</td><td class=num>{st[t]['angles']['forward']:.0f}°</td><td class=num>{st[t]['angles']['sideways']:.0f}°</td>"
+                        f"<td class=num>{st[t]['feet_load_N']:.0f} N</td><td class=num>{hg[t]['M']:.2f}</td><td class=num>{hg[t]['sf']['torque']:.1f}</td>"
+                        f"<td class=num>{hg[t]['sf']['panel']:.0f}</td></tr>" for t in L.KICK_TILTS)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dome P1 Hand-off</title><style>{CSS.replace("REV_TAG", REV).replace("DATE_TAG", today)}</style></head><body>
 
-<div class="cover">
-  <div class="kicker">Geologic Dome · TEDxBoston prototype · build and hand-off guide</div>
-  <h1>Dome P1</h1>
-  <p class="lead">A solar-powered field computer that clicks onto the back of a Starlink Mini, with two slide-on battery packs and a fold-out back-panel stand. Everything needed to buy, print, build, test and present it.</p>
-  <img src="img/hero.png">
-  <div class="stats">
-    <div class="stat"><b>{passed + xp} / {passed + xp + failed + xf}</b><span>CAD checks passed</span></div>
-    <div class="stat"><b>{n_print} parts</b><span>3D printed, about {total_g * 0.65 / 1000:.1f} kg ASA</span></div>
-    <div class="stat"><b>3 x {wh_p:.0f} Wh</b><span>every battery under 100 Wh: carry-on legal</span></div>
-    <div class="stat"><b>{mass:.1f} kg</b><span>with dish and both packs (estimate)</span></div>
-  </div>
-  <div class="meta"><span>{REV} · {today}</span><span>Status: design complete, ready to print · nothing physically tested yet</span></div>
-</div>
+<div class="head"><div><div class="kicker">Geologic Dome · TEDxBoston prototype · build guide · {REV} · {today}</div>
+<h1>Dome P1</h1>
+<p>Solar field computer on the back of a Starlink Mini (compact SPARROW, Salonga NP, DRC). <b>A</b>: sealed box with Pi 5 + 2 TB NVMe + Witty Pi, custom MPPT/power PCB, 84 Wh LiFePO4. <b>2 side packs</b> (84 Wh each) slide on and plug in. <b>Back-panel kickstand</b> on 2 friction hinges: 20 to 40°. Inputs: solar (MC4), AudioMoth (USB-C), camera traps (WiFi).</p>
+<div class="stats"><div class="stat"><b>{passed + xp}/{passed + xp + failed + xf}</b><span>CAD checks pass</span></div><div class="stat"><b>{n_print} parts</b><span>printed, {total_g * 0.65 / 1000:.2f} kg ASA</span></div>
+<div class="stat"><b>{3 * wh_p:.0f} Wh</b><span>3 x {wh_p:.0f} Wh, each &lt; 100 Wh (flies)</span></div><div class="stat"><b>{st35['mass_kg']:.1f} kg</b><span>with dish + packs (est.)</span></div></div></div>
+<img src="img/hero.png"></div>
+
+<div class="split"><div>
+<h3>Status</h3>
+<table><tr><th>Area</th><th></th><th>Detail</th></tr>
+<tr><td>CAD</td><td><span class="pill done">done</span></td><td>{passed + xp} checks pass: fit on Starlink's official model, no collisions, printable, fittable, stable, port cables clear the table, strength margins</td></tr>
+<tr><td>Batteries</td><td><span class="pill risk">order now</span></td><td>BatterySpace #266, 5 to 10 business days</td></tr>
+<tr><td>PCB</td><td><span class="pill risk">by 6 Nov</span></td><td>routing outsourced; fab + assembly 10 to 14 d; backup charger GV-5-MOD fits the same slot</td></tr>
+<tr><td>Hinges</td><td><span class="pill todo">order</span></td><td>2 x Southco E6-10-220-50; measure before printing panel + bar</td></tr>
+<tr><td>Print</td><td><span class="pill todo">to do</span></td><td>about 13 h (fast printer) to 26 h; adapter first</td></tr>
+<tr><td>Tests</td><td><span class="pill todo">to do</span></td><td>nothing physical yet (section 7)</td></tr></table>
+</div><div>
+<div class="box bad"><b class="t">Decides the demo</b><ol class="dense"><li>Order 4 batteries (3 + spare) on 4 Nov.</li><li>Order the PCB by 6 Nov; build the backup charger path in parallel.</li><li>Fit a 10 k NTC (B 3380) on A's battery and program the LT8491 once on the bench: without both, no charging.</li><li>Stage at 35°, never &gt; 40° with cables in; right-angle USB-C lead + swivel antenna.</li></ol></div>
+<h3>Key numbers</h3>
+<table><tr><td>Dome A</td><td>{2 * L.A_X:.0f} x 191 x {L.D:.0f} mm</td></tr><tr><td>Whole unit</td><td>{2 * L.X_OUT:.0f} x 342 mm, 102 mm behind the dish face</td></tr>
+<tr><td>Runtime, no sun</td><td>about 5 h of Pi + Starlink on {3 * wh_p:.0f} Wh</td></tr><tr><td>Charging (stage)</td><td>bench supply 30 to 36 V, 2 to 3 A limit into the PV input</td></tr>
+<tr><td>Dish latch</td><td>identical to verified v41 (0.00 mm3 difference); held in all {len(held)} directions</td></tr></table>
+</div></div>
 
 <section>
-<h2>1. Summary</h2><div class="sub">What it is, where it stands, and the three things that decide whether the demo works</div>
-<p><b>Dome</b> is a compact version of Microsoft's SPARROW field station, built for wildlife monitoring in Salonga National Park (DRC). A Starlink Mini dish provides internet. <b>Dome A</b>, a sealed box, clicks onto the back of the dish and holds a Raspberry Pi 5 computer with 2 TB of storage, our custom power board and a battery. Two <b>side packs</b> slide onto A's sides for more battery. A solar panel charges everything. An AudioMoth recorder and WiFi camera traps plug in from outside. A <b>fold-out back panel</b> on friction hinges stands the whole thing on a table at any angle from 20 to 40 degrees.</p>
-<p><b>P1</b> is the simplest version that does every job, built only from 3D-printed parts and parts you can buy this week, for the TEDxBoston talk (about 23 November 2026).</p>
-
-<div class="stats">
-  <div class="stat"><b>{2 * L.A_X:.0f} x 191 x {L.D:.0f}</b><span>Dome A, mm</span></div>
-  <div class="stat"><b>{2 * L.X_OUT:.0f} x 342</b><span>whole unit footprint, mm</span></div>
-  <div class="stat"><b>{3 * wh_p:.0f} Wh</b><span>about 5 h of Pi + Starlink with no sun</span></div>
-  <div class="stat"><b>35°</b><span>stage angle: tips only past {st35['angles']['backward']:.0f}° of slope</span></div>
-</div>
-
-<h3>Where it stands</h3>
-<table>
-<tr><th>Area</th><th>Status</th><th>Detail</th></tr>
-<tr><td>3D design (CAD)</td><td><span class="pill done">done</span></td><td>{passed + xp} automated checks pass: fit on Starlink's official model, no collisions, every part printable and fittable, stable on the stand, kickstand strong enough. Rev 5 to 8 fixed: Pi mounting holes, cable routes, removable pack lids, and the new Switch 2-style kickstand panel.</td></tr>
-<tr><td>Batteries</td><td><span class="pill risk">order now</span></td><td>BatterySpace product 266: 5 to 10 business days.</td></tr>
-<tr><td>Power board (PCB)</td><td><span class="pill risk">order by 6 Nov</span></td><td>Designed; routing is being outsourced. Fab + assembly about 10 to 14 days. A bought backup charger fits the same slot (section 10).</td></tr>
-<tr><td>Printing</td><td><span class="pill todo">to do</span></td><td>About 13 h on a fast printer, 26 h on a standard one (estimate). Print the dish adapter first and test it on the real dish.</td></tr>
-<tr><td>Physical tests</td><td><span class="pill todo">to do</span></td><td>Nothing has been printed, weighed, wired or run yet. Section 9 lists the tests in order.</td></tr>
-</table>
-
-<div class="box bad"><b class="t">The three things that decide the demo</b>
-<ol><li><b>Order the 4 batteries on 4 November</b> (3 + 1 spare). Nothing else fits the bay.</li>
-<li><b>Order the power board by 6 November</b>, and build the backup charger path in parallel (section 10). The demo should never depend on a board that arrives five days before the talk.</li>
-<li><b>Fit the battery temperature sensor (10 k NTC) and program the charger chip once on the bench.</b> Without both, the board will not charge, and the "it charges" part of the demo fails.</li></ol></div>
-
-<h3>Contents</h3>
-<ol class="toc"><li>Summary</li><li>The prototype at a glance</li><li>How it works</li><li>The parts</li><li>Batteries and electrical rules</li><li>Manufacturing</li><li>What to buy</li><li>Assembly</li><li>What is verified, and the first tests</li><li>Demo day, backup power and the plan</li></ol>
+<h2>1. How it works</h2><div class="sub">Shaded CAD views (B-rep model, not renders). Fusion screenshots from the STEP files</div>
+<div class="grid3"><figure><img src="img/fusion_front.png" style="max-height:52mm"><figcaption>Fusion: front, dish up, at 35°.</figcaption></figure>
+<figure><img src="img/fusion_rear.png" style="max-height:52mm"><figcaption>Fusion: back panel out on its hinges.</figcaption></figure>
+<figure><img src="img/exploded.png" style="max-height:52mm"><figcaption>Exploded along the fitting directions.</figcaption></figure></div>
+<div class="split"><div>
+<h3>Inside A</h3><ul class="dense">
+<li><b>Battery</b> flat at the dish end on VHB; 15 A inline fuse; 10 k NTC taped on (J302).</li>
+<li><b>Pi stack</b> hangs from the top floor over the tail on 4 posts (58 x 49 M2.5).</li>
+<li><b>PCB</b> 94 x 66 under the battery, on 3 mm nylon spacers over a 3.5 mm gap pad on a 3 mm aluminium plate set in the cover (heat out through the cover).</li>
+<li><b>Cables</b> from the board's front plugs run back to the Pi in two reserved side channels.</li>
+<li><b>Powerpole sockets</b> for the packs in A's two rear corners; 2 x 10 A B-bus fuses on the cover.</li>
+<li>Everything drops in through the open underside before the cover (path-checked).</li></ul>
+<h3>On the dish</h3><p>Set A on the dish's back 25 mm short of the ports, slide toward them until both latches click (rails run under the dish's lips, nose blocks stop on the port pocket). Remove: push the release key in, slide out. <b>Untested on a real Mini: test 1.</b></p>
+<h3>Packs</h3><p>Slide on from behind on a 45° dovetail (0.4 mm clearance, 1.5 mm off the dish). In the last 8 mm the Powerpole halves mate (7.5 mm engaged). The block stops flush with A's rear face; one flush M4 x 30 (3 mm hex) locks it. Lids: 4 x M3, removable (fuse access).</p>
+</div><div>
+<figure><img src="img/plan_zones.png"><figcaption>A from below, cover off: every bought part's reserved space, checked clear.</figcaption></figure>
+<div class="grid2"><figure><img src="img/rail_section.png"><figcaption>Dovetail lip in A's groove.</figcaption></figure><figure><img src="img/link_section.png"><figcaption>Powerpole halves coaxial at the stop.</figcaption></figure></div>
+</div></div>
 </section>
 
 <section>
-<h2>2. The prototype at a glance</h2><div class="sub">Shaded views of the real CAD model (not photographs or photoreal renders)</div>
-<figure><img src="img/hero.png" style="max-height:88mm"><figcaption><b>Figure 1.</b> Dome P1 on its kickstand at 35°, from behind. Light grey: the Starlink Mini. Dark grey: Dome A clicked onto its back. Blue: the two side packs. The thin panel swung out from A's back is the kickstand.</figcaption></figure>
-{fusion_fig}
+<h2>2. Kickstand, ports and wiring</h2><div class="sub">Back panel on 2 x Southco E6-10-220-50 constant-torque hinges (2.3 N m each, catalogue); holds any angle</div>
+<div class="grid4"><figure><img src="img/kick_20.png"><figcaption>20°</figcaption></figure><figure><img src="img/kick_35.png"><figcaption>35° (stage)</figcaption></figure><figure><img src="img/kick_40.png"><figcaption>40° (max with cables)</figcaption></figure><figure><img src="img/kick_0.png"><figcaption>folded = A's back face</figcaption></figure></div>
+<table><tr><th>Dish angle</th><th class=num>Tips back at</th><th class=num>Push at top to tip</th><th class=num>Tips fwd</th><th class=num>Tips side</th><th class=num>Panel edge load</th><th class=num>Hinge N m</th><th class=num>Hinge hold SF</th><th class=num>Panel SF</th></tr>{stab_rows}</table>
+<p class="small">Both packs on, {st35['mass_kg']:.2f} kg (estimate). Above the rated 4.6 N m the hinges slip and the panel folds slowly: a 50 N press on the dish folds it rather than breaking it. Panel prints flat; bending runs along its layers.</p>
+<div class="split"><div>
+<h3>Rear ports (33 mm up the rear face) and the table</h3>
+<table><tr><th>Port</th><th class=num>x</th><th>Outside keep-out (dia x length)</th><th class=num>Gap 35°</th><th class=num>Gap 40°</th></tr>{port_rows}</table>
+<p class="small">On the stand A rests on its rear edge, so these ports look down at the table. Gaps in mm; the audit fails below {L.PORT_TABLE_GAP:.0f} mm. Cables fit up to {L.CABLE_MAX_TILT:.0f}°. Needs a <b>right-angle USB-C plug</b> and a <b>swivel antenna</b>. Starlink DC (M12) and Ethernet (M16) leave through the well cover at A's tip.</p>
+</div><div>
+<figure>{wiring_svg()}<figcaption>All three batteries 12.8 V in parallel. Fuses: 15 A (A's battery), 2 x 10 A blade (B-bus, on A), 10 A inside each pack; the packs' PCM trips only at 90 to 110 A, so the fuses are the fault protection.</figcaption></figure>
+</div></div>
 </section>
 
 <section>
-<figure><img src="img/exploded.png" style="max-height:150mm"><figcaption><b>Figure 4.</b> Every part pulled apart in the direction it is fitted (view from behind, dish face down as it sits on the bench during assembly).</figcaption></figure>
-<table>
-<tr><th>Part</th><th>Made how</th><th>Qty</th><th>What it does</th></tr>
-<tr><td>Dish adapter + release key</td><td>printed</td><td>1 + 1</td><td>clicks into the Starlink Mini; the key releases it</td></tr>
-<tr><td>A shell, A cover, well cover</td><td>printed</td><td>1 each</td><td>the main box, its sealed lid, the Starlink cable entry</td></tr>
-<tr><td>Heat plate</td><td>cut aluminium</td><td>1</td><td>takes the power board's heat out through the cover</td></tr>
-<tr><td>Side pack + lid</td><td>printed</td><td>2 + 2</td><td>holds one battery each, slides onto A, plugs in by itself</td></tr>
-<tr><td>Kickstand back panel + hinge bar</td><td>printed, on 2 bought friction hinges</td><td>1 + 1</td><td>stands the unit at any angle from 20 to 40°, folds flat as A's back</td></tr>
-<tr><td>Batteries, Pi, PCB, connectors, fuses, ports, screws</td><td>bought</td><td>-</td><td>section 7</td></tr>
-</table>
+<h2>3. Print list</h2><div class="sub">STLs in <code>print/P1_rev9/</code>, already oriented. ASA, 0.2 mm, 4 walls, 5 top/bottom, 15 % gyroid, 260/100 °C, enclosure 60 °C, dried filament, bed &ge; 200 x 200</div>
+{parts_table(rows)}
+<div class="grid2"><div><h3>Order</h3><ol class="dense"><li>Adapter + release key: click onto the real Mini (latch, release, no rattle).</li><li>One pack: slide + Powerpole mate on the shell.</li><li>Shell, cover, well cover.</li><li>Second pack, lids.</li><li>Hinge bar + back panel after measuring the hinges (update <code>STAND["hw"]</code> if they differ).</li></ol></div>
+<div><h3>Not printed</h3><ul class="dense"><li>Heat plate: 100 x 72 x 3 mm 6061, drill 2.5 + tap M3 x 4; Kapton under the board's two connector strips; bond in the cover (MS polymer).</li><li>Brass heat-set inserts: M3 x 5.7 (20), M4 x 6 (2), M4 x 4 short (8), soldering iron about 250 °C.</li><li>Holes: drill M3 clearance to 3.4, M4 to 4.4; leave insert holes as printed.</li></ul></div></div>
 </section>
 
 <section>
-<h2>3. How it works</h2><div class="sub">Inside A, on the dish, the packs, the kickstand and the wiring</div>
-<div class="grid2">
-<figure><img src="img/plan_zones.png"><figcaption><b>Figure 5.</b> A from underneath, cover off, every bought part as its reserved space. Each is checked clear of the others and of the box.</figcaption></figure>
-<div><h3>Inside Dome A</h3><ul>
-<li><b>Battery</b> lies flat toward the dish end, stuck to the top floor.</li>
-<li><b>Pi stack</b> hangs from the top over the rear end on four posts (Pi 5 hole pattern, 58 x 49 mm).</li>
-<li><b>Power board</b> sits under the battery, on the aluminium plate in the cover.</li>
-<li><b>Fuses and sensor</b> mount on the cover beside the board.</li>
-<li><b>Cables</b> from the board's front plugs run back to the Pi along two reserved channels under the battery's ends.</li>
-<li><b>Powerpole sockets</b> for the packs sit in A's two rear corners.</li></ul>
-<p>Everything goes in through the open underside before the cover closes. The audit moved each part along its path in and found nothing in the way.</p></div>
-</div>
-<h3>Mounting on the Starlink Mini</h3>
-<p>Set A on the back of the dish about 25 mm short of the port end and slide it toward the ports until both latches click. Rails on A's tip slide under the dish's own lips; two latch arms click into dimples in the dish. To remove A, push the release key into its two channels (it lifts both arms) and slide A off.</p>
-<div class="box ok"><b class="t">Checked against Starlink's official CAD model</b>The latch arms, teeth and key channels are identical to the v41 design (0.00 mm3 difference), whose audit showed the lock engaging at 0.29 mm and the key releasing with 0.3 mm to spare. Seated, A overlaps the dish by 0.000 mm3. Once latched it cannot move 1.2 mm in any direction ({len(held)} directions checked). <b>Not yet tried on a real dish:</b> that is test 1.</div>
+<h2>4. What to buy</h2><div class="sub">One complete P1. * = vendor page 3 Nov 2026; others typical, confirm when ordering. Bold = lead time over 7 days</div>
+<table class="tight"><tr><th>Group</th><th>Item</th><th>Where</th><th>Qty</th><th>Price</th><th>Lead time</th></tr>{bom_rows()}</table>
 </section>
 
 <section>
-<h3>Side packs: slide, plug in, screw</h3>
-<figure><img src="img/sliding.png" style="max-height:78mm"><figcaption><b>Figure 6.</b> One pack home, the other half-way along its slide. Packs slide on from behind on a 45° dovetail (0.4 mm clearance) and clear the dish by 1.5 mm all the way.</figcaption></figure>
-<div class="grid2">
-<figure><img src="img/rail_section.png"><figcaption><b>Figure 7.</b> Cut through a pack and A's side: the dovetail lip in its groove.</figcaption></figure>
-<figure><img src="img/link_section.png"><figcaption><b>Figure 8.</b> Cut through the connector: the two Powerpole halves meet coaxially (7.5 mm engaged) as the block reaches its stop.</figcaption></figure>
-</div>
-<ol class="steps">
-<li><b class="t">Slide</b>Line the pack's lip up with the groove in A's side and push it forward.</li>
-<li><b class="t">Connect</b>In the last 8 mm the Powerpole halves meet and mate by themselves.</li>
-<li><b class="t">Lock</b>The block stops flush with A's rear face. Tighten the flush M4 screw with a 3 mm hex key.</li>
-</ol>
+<h2>5. Assembly</h2><div class="sub">Tools: insert-tip soldering iron, 2 / 2.5 / 3 mm hex, PH1/PH2, 7 mm spanner, crimp tool, multimeter. First: flash the board's MCU (J503), program the LT8491, load the Pi's SSD</div>
+<div class="grid2"><div><h3>Dome A</h3><ol class="dense">
+<li>Inserts: 8 x M3 in the cover bosses, 4 x M3 in the adapter bosses, 2 x M4 in the rear-corner bosses (from the pocket face).</li>
+<li>Adapter to shell, 4 x M3 x 8 CS. Test on the dish.</li>
+<li>Rear ports (vent, PV gland, RP-SMA, switch, USB-C); well cover with its 2 glands.</li>
+<li>Powerpole pairs in the corner sleeves, tongue up, <b>red on top</b>, one drop of CA; mark "RED UP".</li>
+<li>Pi 5 + NVMe Base + SSD + heatsink + Witty Pi on the 4 posts, M2.5 x 6.</li>
+<li>Battery: NTC taped on, VHB to the top floor, lead through the 15 A fuse.</li>
+<li>Harness: J401 / J501 / J504 back to the Pi along the side channels; Starlink DC forward to the well cover (150 to 200 mm leads).</li>
+<li>Cover kit: heat plate bonded, Kapton, gap pad, PCB on 4 nylon spacers, 2-way fuse block.</li>
+<li>Plug J101, J301, J302, J401, J501, J502, J504; cord in the groove; cover on, 4 x M3 x 10 CS at the 4 rear holes.</li>
+</ol></div><div><h3>Kickstand</h3><ol class="dense">
+<li>4 short M4 inserts in the bar, 4 in the panel (outer face).</li>
+<li>Hinge fixed leaves on the bar, 2 x M4 x 8 + washer each.</li>
+<li>Bar on the 4 front cover holes, M3 x 12 button heads.</li>
+<li>Panel flat on A's back, moving leaves screwed on; check it swings and holds at 35°.</li></ol>
+<h3>Each side pack</h3><ol class="dense">
+<li>4 x M3 inserts in the corner bosses; Powerpole pair in the block, red on top, a drop of CA; 10 A inline fuse in the battery + lead.</li>
+<li>Battery in through the top, foam pad, lid on (4 x M3 x 8 CS).</li>
+<li>Meter every Powerpole face (A and packs): red = +12 to 14 V. Charge all packs full; dock only within 0.5 V, loads off.</li>
+<li>Slide on until it stops; tighten the flush M4 x 30.</li></ol></div></div>
+<h2>6. Electrical rules and batteries</h2><div class="sub">BatterySpace #266: 12.8 V 6.6 Ah 84 Wh 4S2P LiFePO4 26650, 140 x 56 x 65, 816 g, UN38.3 passed, PCM (over 15.6 V / under 9.2 V / short; over-current 90 to 110 A). Field: 97 Wh custom, same size</div>
+<div class="grid2"><ul class="dense">
+<li><b>Dock within 0.5 V, loads off.</b> A 12.0 V pack onto 13.6 V packs draws 11 to 17 A and can blow its 10 A fuse.</li>
+<li><b>Red on top</b> in every Powerpole pair; meter before the first mate. Use 30 A or 45 A contacts, not 15 A.</li>
+<li><b>NTC</b> 10 k B 3380 on J302, or the LT8491 refuses to charge. <b>Program the LT8491</b> once on the bench.</li>
+<li>Board switches the Pi + Starlink on above about 13.4 V: turn the bench supply on first.</li></ul>
+<ul class="dense"><li><b>Flying:</b> each pack 84 Wh (&lt; 100 Wh, no approval), carry-on only, Powerpole faces taped, pack fuses pulled, label each pack "LiFePO4 12.8 V 6.6 Ah 84 Wh", carry the UN38.3 summary.</li>
+<li><b>Heat (estimate):</b> fine for 1 h indoors; near the Pi's throttle point at 2 h; charger stops above 45 °C at the battery.</li></ul></div>
+
+<h2>7. Verified, not verified, first tests</h2><div class="sub">All checks are CAD or hand calculation; nothing printed or tested</div>
+<div class="grid2"><div class="box ok"><b class="t">Verified in CAD ({passed} + {xp} checks)</b><ul class="dense">
+<li>One valid solid per part; STEP = print STL.</li><li>Zero overlap: parts, reserved spaces, Starlink's model.</li>
+<li>Latch identical to verified v41; A held in all directions.</li><li>Packs slide clear; Powerpole coaxial, 7.5 mm engaged.</li>
+<li>Every part reachable; every screw reachable.</li><li>Bed fit, supports, walls &ge; 1.2 mm (3 named spots).</li>
+<li>Stands at 20 / 35 / 40°; hinge SF &ge; 2.2; port cables clear the table to {L.CABLE_MAX_TILT:.0f}°.</li></ul></div>
+<div class="box warn"><b class="t">Not verified</b><ul class="dense"><li>Fit on the real Mini (production year).</li><li>Real sizes: battery, Powerpole, ports, hinges (vendor values used).</li>
+<li>Slide feel, insert pull-out in ASA, hinge torque.</li><li>Masses (estimated), so stability too.</li><li>Heat; not waterproof (indoor prototype).</li><li>The PCB (not built).</li></ul></div></div>
+<h3>Tests, in order</h3>
+<ol class="check"><li>Adapter on the real Mini: latches, releases, no rattle.</li><li>One pack on the shell: slides, mates, screw holds.</li><li>Hinges: panel level, hang 2 kg at its edge: no creep.</li><li>Unit at 35° for 1 h with both packs: no movement; press gently on the dish.</li><li>Meter every Powerpole face; dock within 0.5 V.</li><li>Board bring-up on the bench, then in the box.</li><li>2 h soak: Pi + Starlink on, thermocouples on Pi and battery, charging from the bench supply.</li></ol>
 </section>
 
 <section>
-<h3>Kickstand: a back panel on friction hinges</h3>
-<div class="grid2">
-<figure><img src="img/kick_20.png"><figcaption><b>20°</b></figcaption></figure>
-<figure><img src="img/kick_35.png"><figcaption><b>35° (stage)</b></figcaption></figure>
-<figure><img src="img/kick_40.png"><figcaption><b>40°</b> (steepest with cables plugged in)</figcaption></figure>
-<figure><img src="img/kick_0.png"><figcaption><b>Folded</b>: the panel is A's back face, for carrying and tree mounting.</figcaption></figure>
-</div>
-<p>Like the Switch 2's stand, the kickstand is one thin panel the shape of A's back, hung from two bought <b>constant-torque (friction) hinges</b> on a hinge bar across A's tip end. Folded, it is simply A's back face. Swing it out to any angle and it stays there: A's tail edge and the panel's rounded tail edge stand on the table. There are no pins, slots or bolts to set.</p>
-<ol class="steps">
-<li><b class="t">Open</b>Swing the panel out from A's back.</li>
-<li><b class="t">Set the angle</b>Stand the unit on the table and tilt it to the angle you want (20 to 40°). The hinges hold it.</li>
-<li><b class="t">Fold</b>Lift the unit and press the panel flat against A's back.</li>
-</ol>
-{stability_table(ex)}
-<div class="box warn"><b class="t">Use 35° on stage, never steeper than 40° with cables plugged in</b>On the stand, A rests on its rear edge, so the five rear ports face the table. They sit 33 mm up that face, which keeps every gland, plug and cable start at least {L.PORT_TABLE_GAP:.0f} mm off the table up to {L.CABLE_MAX_TILT:.0f}°. That needs a <b>right-angle USB-C lead</b> to the AudioMoth and a <b>swivel (folding) WiFi antenna</b>; a straight plug or straight antenna will hit the table. At 35° a push of {st35['push_back_N']:.0f} N at the top of the dish tips it backward. After the talk, fold the panel flat before people handle the unit.</div>
-</section>
-
-<section>
-<h3>Wiring</h3>
-<figure>{wiring_svg()}<figcaption><b>Figure 9.</b> Power and signal paths (simplified). All three batteries are 12.8 V and wired in <b>parallel</b>: capacity adds, the voltage stays the same.</figcaption></figure>
-<div class="grid2">
-<figure><img src="img/pcb.png" style="max-height:56mm"><figcaption><b>Figure 10.</b> The custom power PCB (94 x 66 mm, from the PCB design). Parts on the top only, up to 14 mm tall.</figcaption></figure>
-<div><h3>Fusing</h3><ul>
-<li>A's battery: 15 A inline fuse.</li><li>Each side pack: 10 A fuse inside the pack (reachable: the lid unscrews).</li>
-<li>On A's side: a 2 x 10 A blade block, one fuse per pack.</li></ul>
-<p>The battery's own protection circuit trips only at 90 to 110 A (vendor table), so the fuses are the real fault protection. Keep them fitted.</p></div>
-</div>
-</section>
-
-<section>
-<h2>4. The parts</h2><div class="sub">Each printed part in its print orientation, as it sits on the bed. Files: <code>stl/print/</code>, already oriented</div>
-{part_cards(rows)}
-</section>
-
-<section>
-<h2>5. Batteries and electrical rules</h2><div class="sub">The rules that keep the batteries, the board and the demo safe</div>
-<table>
-<tr><th></th><th>Prototype (TEDx, order now)</th><th>Field units (Congo)</th></tr>
-<tr><td>Part</td><td>BatterySpace <b>product 266</b>, wire option CU-J394</td><td>custom: product 266's layout with 3.8 Ah cells</td></tr>
-<tr><td>Energy</td><td><b>{wh_p:.0f} Wh</b> (12.8 V, 6.6 Ah, 4S2P LiFePO4 26650)</td><td><b>{L.BRICK_WH['field']:.0f} Wh</b></td></tr>
-<tr><td>Size, mass</td><td>140 x 56 x 65 mm, 816 g</td><td>same envelope</td></tr>
-<tr><td>Protection</td><td>internal PCM: cuts above 15.6 V, below 9.2 V, short circuit; over-current at 90 to 110 A</td><td>same</td></tr>
-<tr><td>Shipping test</td><td>UN38.3 passed</td><td>ask for the report</td></tr>
-</table>
-<div class="grid2">
-<div class="box"><b class="t">Rules</b><ul>
-<li><b>Charge every pack full before docking,</b> and dock only when all packs are within 0.5 V, with the loads off. A low pack docked onto full ones draws 11 to 17 A.</li>
-<li><b>Powerpole: red on top,</b> in every pair, on A and on both packs. Meter every face before the first mate: red must read +12 to 14 V.</li>
-<li><b>Fit the 10 k NTC</b> (B 3380) on A's battery and plug it into J302.</li>
-<li><b>Program the charger chip</b> once on the bench (PCB team's BRINGUP.md).</li>
-</ul></div>
-<div class="box"><b class="t">Why under 100 Wh?</b>Airline rules allow lithium batteries <b>up to 100 Wh</b> each in carry-on luggage without approval. At 84 Wh, every pack (and A with its battery inside) can fly. Carry them in carry-on, terminals taped, pack fuses pulled, each pack labelled "LiFePO4 12.8 V 6.6 Ah 84 Wh", with the vendor's UN38.3 summary.</div>
-</div>
-</section>
-
-<section>
-<h2>6. Manufacturing</h2><div class="sub">Printing, the aluminium plate and the small jobs</div>
-<table>
-<tr><th>Setting</th><th>Value</th></tr>
-<tr><td>Printer</td><td>any enclosed printer with a bed of at least 200 x 200 mm (largest part: the A shell, 151 x 191 x 84)</td></tr>
-<tr><td>Material</td><td>ASA, dried before use (stiff, takes heat and sun). PETG is acceptable for an indoor demo only</td></tr>
-<tr><td>Layers</td><td>0.2 mm, 4 walls, 5 top/bottom layers, 15 % gyroid infill</td></tr>
-<tr><td>Temperatures</td><td>nozzle 260 °C, bed 100 °C, enclosure about 60 °C</td></tr>
-<tr><td>Holes</td><td>print as modelled; clean M3 clearance holes to 3.4 mm and M4 to 4.4 mm with a drill. Leave insert holes (4.0 and 5.6 mm) as printed</td></tr>
-</table>
-<table class="tight">
-<tr><th>File</th><th>Qty</th><th>Lies on the bed</th><th>Supports</th><th>Size mm</th><th class=num>Solid g</th></tr>
-{print_tbl}
-</table>
-<p class="small">Print times are estimates from volume (no slicer was run): roughly 13 h on a fast printer, 26 h on a standard one, in total.</p>
-<h3>Print order</h3>
-<ol><li><b>Dish adapter + release key.</b> Click it onto the real Starlink Mini (test 1).</li><li><b>One side pack.</b> Check the slide and the Powerpole mate against the A shell.</li><li>A shell, A cover, well cover.</li><li>Second pack, both lids, the kickstand back panel and hinge bar.</li></ol>
-<h3>Not printed</h3>
-<ul><li><b>Heat plate:</b> 100 x 72 mm from 3 mm 6061 sheet; drill four 2.5 mm holes and tap M3 (<code>step/dome_p1_heat_plate.step</code>). Kapton tape on it under the board's two connector strips.</li>
-<li><b>Brass heat-set inserts:</b> melted in with a soldering iron at about 250 °C.</li></ul>
-</section>
-
-<section>
-<h2>7. What to buy</h2><div class="sub">One complete P1 (A + 2 packs). Prices and lead times marked * were read from the vendor on 3 Nov 2026; others are typical, confirm when ordering. Lead times over 7 days in bold</div>
-<table class="tight">
-<tr><th>Group</th><th>Item</th><th>Where</th><th>Qty</th><th>Price</th><th>Lead time</th></tr>
-{bom_rows()}
-</table>
-</section>
-
-<section>
-<h2>8. Assembly</h2><div class="sub">In this order. Tools: insert-tip soldering iron, 2 / 2.5 / 3 mm hex keys, PH1, 7 mm spanner, crimp tool, multimeter</div>
-<div class="box warn"><b class="t">Before you start</b>Flash the board's microcontroller (Tag-Connect pad J503), program its LT8491 charger once, and load the Pi's SSD. Once A is closed, the battery covers the board.</div>
-<h3>Dome A</h3>
-<ol class="steps">
-<li><b class="t">Test the adapter on the dish</b>Screw the adapter to a printed coupon or the shell (4 x M3 x 8 countersunk) and click it onto the Starlink Mini. It must latch, release with the key, and not rattle.</li>
-<li><b class="t">Inserts</b>Melt in the brass inserts: 8 x M3 in the cover bosses, 4 x M3 in the adapter bosses, 2 x M4 in the rear-corner bosses (from the pocket face).</li>
-<li><b class="t">Ports</b>Fit the vent, PV gland, RP-SMA, switch and USB-C bulkhead on the rear face, and the well cover with its two glands.</li>
-<li><b class="t">Powerpole sockets</b>Each pair: tongue up, <b>red on top</b>. Push it into its sleeve until it stops, fix it with one drop of CA (not epoxy, so it can be undone), and write "RED UP" beside the pocket.</li>
-<li><b class="t">Pi stack</b>Pi 5 + NVMe Base + SSD + heatsink + Witty Pi, screwed to the four posts with M2.5 x 6.</li>
-<li><b class="t">Battery</b>Tape the 10 k NTC to its side, stick the battery to the top floor with VHB, run its lead through the 15 A fuse.</li>
-<li><b class="t">Wiring</b>Board front plugs (J401 Witty Pi, J501, J504) back to the Pi along the side channels; Starlink DC forward to the well cover. 150 to 200 mm leads.</li>
-<li><b class="t">Cover kit</b>Bond the heat plate in (MS polymer), Kapton on it, gap pad, board on four nylon spacers, 2-way fuse block.</li>
-<li><b class="t">Plug in and close</b>J101, J301, J302, J401, J501, J502, J504. Cord in the groove, cover on: 4 x M3 x 10 countersunk at the four rear holes. The four front holes take the hinge bar's screws.</li>
-</ol>
-<h3>Kickstand</h3>
-<ol class="steps">
-<li><b class="t">Inserts</b>Melt 4 short M4 inserts into the hinge bar and 4 into the panel (from the outer face).</li>
-<li><b class="t">Hinges on the bar</b>Screw each hinge's fixed leaf onto the bar (2 x M4 x 8 + washers per leaf), barrels toward the panel.</li>
-<li><b class="t">Bar on A</b>Bar on the four front cover holes, 4 x M3 x 12 button heads (they also hold the cover there).</li>
-<li><b class="t">Panel on the hinges</b>Lay the panel flat on A's back and screw each hinge's moving leaf onto it (2 x M4 x 8 per leaf). Check that it swings smoothly and holds at 35°.</li>
-</ol>
-<h3>Side packs</h3>
-<ol class="steps">
-<li><b class="t">Wire</b>Four M3 inserts in the corner bosses. Powerpole pair in the block, <b>red on top</b>, a drop of CA. 10 A inline fuse in the battery's + lead.</li>
-<li><b class="t">Close</b>Battery in through the top, foam pad, lid on with 4 x M3 x 8 countersunk screws.</li>
-<li><b class="t">Check before the first mate</b>Meter every Powerpole face on A and on both packs: red +12 to 14 V. Charge all packs full; dock only within 0.5 V of each other.</li>
-<li><b class="t">Fit</b>Slide each pack on until it stops, then tighten its flush M4 x 30 screw (3 mm hex key).</li>
-</ol>
-</section>
-
-<section>
-<h2>9. What is verified, and the first tests</h2><div class="sub">Every check below is a CAD check or a hand calculation. Nothing has been physically tested</div>
-<div class="box ok"><b class="t">Verified in CAD ({passed} audit checks + {xp} extra checks, all pass)</b><ul>
-<li>Every part is one valid solid; the STEP files match the print files.</li>
-<li>Zero overlap between any two parts, every bought part's reserved space, and Starlink's official dish model.</li>
-<li>The dish latch is identical to the verified v41 latch; A seats with zero overlap and is held in every direction.</li>
-<li>Both packs slide on without touching the dish or A; their connectors line up and engage 7.5 mm.</li>
-<li>Every bought part can reach its place; every screw can be reached with a tool (two are fitting-order notes).</li>
-<li>Every printed part fits the bed, prints without supports except two named spots, and has walls of at least 1.2 mm except three inherited spots.</li>
-<li>The unit stands at 20, 35 and 40° with and without packs, and every rear-port plug and cable stays clear of the table up to 43°; the friction hinges hold each angle with a safety factor of at least 2, and every printed kickstand part has a strength safety factor of at least 2.</li></ul></div>
-<div class="box warn"><b class="t">Not verified (needs real parts or tests)</b><ul>
-<li>Fit on the real Starlink Mini (production year matters). Real sizes of the battery, Powerpole and ports (vendor sizes used).</li>
-<li>Dovetail slide feel, brass insert strength in ASA, the friction hinges' real torque and mounting holes (catalogue values used; measure on arrival). Masses (estimated), so the stability numbers too.</li>
-<li>Heat: estimated fine for 1 hour indoors, near the Pi's throttle point at 2 hours. Not waterproof (indoor prototype).</li>
-<li>The power board itself: not built yet.</li></ul></div>
-<h3>First physical tests, in order</h3>
-<ol class="check"><li>Adapter on the real dish: latches, releases with the key, no rattle.</li><li>One pack on the shell: slides, mates, screw holds.</li><li>Kickstand on the finished unit at all three angles; lean on it gently.</li><li>Meter every Powerpole face; dock packs within 0.5 V.</li><li>Board bring-up on the bench (PCB team), then in the box.</li><li>2-hour soak: Pi + Starlink on, thermocouple on the Pi and the battery, charging from the bench supply.</li></ol>
-</section>
-
-<section>
-<h2>10. Demo day, backup power and the plan</h2><div class="sub">What to do on the day, what to do if the board is late, and the next 20 days</div>
-<div class="stage nobreak"><h3>Stage card</h3>
-<div class="grid2"><ul class="check">
-<li>All three batteries charged full, within 0.5 V.</li><li>Kickstand panel out to about 35°.</li>
-<li>Bench supply: <b>30 to 36 V, 2 to 3 A limit</b> into the PV input (custom board). <b>18 to 20 V</b> if the backup charger is fitted. Label the supply.</li>
-<li>Turn the bench supply on first: the board switches the Pi and Starlink on above about 13.4 V.</li></ul>
-<ul class="check"><li>Power up 15 minutes before, not hours before (the box warms about 20 °C in an hour).</li>
-<li>Starlink Mini on its own mains supply if the backup charger is fitted.</li><li>After the talk: fold the panel flat before people pick it up.</li>
-<li>Spares bag: 1 friction hinge, 1 adapter, 1 release key, 1 battery, 10 A and 15 A fuses, M3/M4 screws, Powerpole parts, hex keys, multimeter.</li></ul></div></div>
-<h3>If the power board is late: the backup charger</h3>
-<p>A Genasun / Sunforge <b>GV-5-MOD-LFP</b> (83 x 48 x 12 mm, about $104) fits the board's slot under the battery. It charges all three batteries at up to 5 A (14.2 V for LiFePO4), and its load output (cuts off at 11.0 V) feeds the Witty Pi directly: the Witty Pi accepts 6 to 30 V. The Starlink Mini runs from its own mains supply on stage. <b>Its input limit is 27 V: set the bench supply to 18 to 20 V, never 30 V.</b> Order it now as insurance; details in <code>reports/p1_audit/BACKUP_POWER.md</code>.</p>
-<h3>Plan to the talk</h3>
-<table class="tight">
-<tr><th>When</th><th>Work</th></tr>
-<tr><td>Tue 4 Nov</td><td>Order batteries, Pi parts (US sellers), Powerpoles, ports, hardware, inserts, gap pad, NTC, backup charger. Print the adapter + key.</td></tr>
-<tr><td>Wed 5 Nov</td><td>Test 1: adapter on the real dish. Order the aluminium plate. Print the A shell.</td></tr>
-<tr><td>Thu 6 Nov</td><td><b>Order the PCB.</b> Measure the ports on arrival. Print the cover and well cover.</td></tr>
-<tr><td>7 to 8 Nov</td><td>Print the packs, lids and kickstand. Test 2: pack slide and Powerpole mate.</td></tr>
-<tr><td>9 to 11 Nov</td><td>Inserts, ports, Powerpole sockets. Pi stack and software. Kickstand fitted; test 3 with dummy weights.</td></tr>
-<tr><td>12 to 15 Nov</td><td>Batteries arrive: NTC, pack wiring, lids. Test 4: meter every Powerpole face.</td></tr>
-<tr><td>16 to 18 Nov</td><td>Board arrives: bench bring-up, then fit it and close A (or fit the backup charger).</td></tr>
-<tr><td>19 to 21 Nov</td><td>Test 6: 2-hour soak. Fix what it finds. Weigh the unit. Rehearse set-up and the charging demo.</td></tr>
-<tr><td>22 to 23 Nov</td><td>Travel and the talk.</td></tr>
-</table>
-<h3>Files</h3>
-<table class="tight">
-<tr><th>What</th><th>Where (in <code>dome_cad/</code>)</th></tr>
-<tr><td>Print files (already oriented)</td><td><code>stl/print/dome_p1_*.stl</code>, <code>stl/print/dome_A_v41_release_key.stl</code></td></tr>
-<tr><td>CAD (open in Fusion)</td><td><code>step/dome_p1_ground.step</code> (on the stand), <code>step/dome_p1_assembly.step</code>, <code>step/dome_p1_*.step</code></td></tr>
-<tr><td>Audit</td><td><code>reports/p1_audit/AUDIT_REPORT.md</code>, <code>reports/audit_p1.md</code>, <code>reports/p1_audit/validity_interference.md</code></td></tr>
-<tr><td>Board interface, open questions, backup</td><td><code>reports/p1_audit/INTERFACE_SHEET.md</code>, <code>OPEN_QUESTIONS.md</code>, <code>BACKUP_POWER.md</code></td></tr>
-<tr><td>Source (rebuild from here)</td><td><code>scripts/layout_p1.py</code> (every dimension), <code>build_p1_cq.py</code>, <code>audit_p1.py</code>, <code>audit_p1_extra.py</code></td></tr>
-</table>
+<h2>8. Demo day, backup, plan, files</h2><div class="sub">Stage card, the fallback if the board is late, and the next 20 days</div>
+<div class="stage nobreak"><div class="grid2"><ul class="check">
+<li>All 3 batteries full, within 0.5 V.</li><li>Panel out to about 35°; never &gt; 40° with cables.</li><li>Right-angle USB-C lead, swivel antenna.</li>
+<li>Bench supply 30 to 36 V, 2 to 3 A limit (custom board) or 18 to 20 V (backup charger). Label it.</li></ul>
+<ul class="check"><li>Bench supply on first, then power up 15 min before (not hours).</li><li>Starlink on its own mains supply if the backup charger is fitted.</li>
+<li>After the talk: fold the panel before people handle it.</li><li>Spares: 1 hinge, adapter, release key, battery, 10 A + 15 A fuses, M3/M4 screws, Powerpoles, hex keys, multimeter.</li></ul></div></div>
+<div class="grid2"><div><h3>If the PCB is late</h3><p>Genasun / Sunforge <b>GV-5-MOD-LFP</b> (83 x 48 x 12 mm, about $104) in the PCB's slot: 5 A, 14.2 V for 4S LiFePO4; its load output (cut-off 11.0 V) feeds the Witty Pi (6 to 30 V in). Starlink on its own mains supply. <b>Input max 27 V: bench at 18 to 20 V, never 30 V.</b> Details: <code>docs/audit/BACKUP_POWER.md</code>.</p></div>
+<div><h3>Plan</h3><table class="tight">
+<tr><td>4 Nov</td><td>Order batteries, Pi parts (US), Powerpoles, ports, hardware, NTC, hinges, backup charger. Print adapter + key.</td></tr>
+<tr><td>5 Nov</td><td>Test 1. Order the aluminium plate. Print the shell.</td></tr>
+<tr><td>6 Nov</td><td><b>Order the PCB.</b> Print cover, well cover.</td></tr>
+<tr><td>7 to 11 Nov</td><td>Print packs, lids, bar, panel. Tests 2 and 3. Inserts, ports, Powerpoles, Pi stack, software.</td></tr>
+<tr><td>12 to 15 Nov</td><td>Batteries: NTC, pack wiring, lids. Test 5.</td></tr>
+<tr><td>16 to 18 Nov</td><td>Board bring-up (test 6), fit, close A (or backup charger).</td></tr>
+<tr><td>19 to 21 Nov</td><td>Tests 4 and 7. Weigh. Rehearse set-up and charging demo.</td></tr>
+<tr><td>22 to 23 Nov</td><td>Travel, talk.</td></tr></table></div></div>
+<h3>Files (repo root)</h3>
+<table class="tight"><tr><td>This guide</td><td><code>docs/Dome_P1_build_guide.pdf</code></td></tr><tr><td>Print set</td><td><code>print/P1_rev9/</code> (STLs, PRINT_LIST.md, full assembly STEP)</td></tr>
+<tr><td>Audit, hand-off, questions, backup, PCB interface</td><td><code>docs/audit/</code></td></tr><tr><td>CAD source (rebuild from here)</td><td><code>dome_cad/scripts/layout_p1.py</code> (every dimension), <code>build_p1_cq.py</code>, <code>audit_p1.py</code>, <code>audit_p1_extra.py</code>; record: <code>dome_cad/CLAUDE.md</code></td></tr>
+<tr><td>PCB project</td><td><code>dome_a_board/</code></td></tr></table>
 </section>
 </body></html>"""
 
@@ -551,7 +456,7 @@ def main():
     (DOC / "img").mkdir(parents=True, exist_ok=True)
     if BOARD_IMG.exists():
         shutil.copy(BOARD_IMG, DOC / "img" / "pcb.png")
-    for f in ("plan_zones", "rail_section", "link_section", "side_cog", "fusion_front", "fusion_rear"):
+    for f in ("plan_zones", "rail_section", "link_section", "side_cog", "fusion_front", "fusion_rear", "exploded"):
         if (AUDIT_IMG / f"{f}.png").exists():
             shutil.copy(AUDIT_IMG / f"{f}.png", DOC / "img" / f"{f}.png")
     (DOC / "index.html").write_text(html())
