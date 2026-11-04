@@ -272,10 +272,10 @@ Write with the LT8491 powered from PV or a bench supply on VIN (I2C needs VDD). 
 | 0x41 | CFG_TBAT_MAX | 0x2D | 45 °C |
 | 0x42–0x45 | CFG_TMR_S0..S3 | 0x00 | No timers (disabled when solar-powered anyway) |
 | 0x46 | CFG_RSTRT_IN_FLT | 0x20 | Default: all NO_RSTRT/NO_RESUME bits 0, so it resumes by itself after TBAT, disconnect and low-VBAT faults (unattended site) |
-| 0x47 | CFG_RSTRT_IN_DONEA | 0x00 | Done state is never reached (no termination) |
+| 0x47 | CFG_RSTRT_IN_DONEA | 0x00 | Done state is not used (C/10 leads to Stage 3, not Done) |
 | 0x48 | CFG_RSTRT_IN_DONEB | 0x04 | Default (unused) |
 | 0x49 | CFG_RSTRT_IN_S3 | 0x01 | Leave Stage 3 if IOUT > C/5 or VBAT < 96 % VS3 |
-| 0x4A | CFG_TERMINATE | 0x00 | No C/10 or timer termination: Stage 2 → Stage 3 at C/10 |
+| 0x4A | CFG_TERMINATE | 0x30 | PS_S2_C10_TERM_EN = 1 and SOLAR_S2_C10_TERM_EN = 1, timer bits 0. With PS_S3/SOLAR_S3 = 1 (0x4D) the charger moves Stage 2 → Stage 3 (float) at C/10 instead of terminating [DS CFG_TERMINATE 0x4A]. Audit 2026-11-03: was 0x00, which holds 14.4 V indefinitely and never floats |
 | 0x4B | CFG_SCAN_RATE_LP | 0x1F | Default, 8.5 min |
 | 0x4C | CFG_SCAN_RATE | 0x0B | Default, 3 min (partial-shade canopy; raise to 0x24 = 10 min if scans cost too much) |
 | 0x4D | CFG_CHRG_MISC | 0x0E | USE_VS3_IN_STAGE2 = 0, LPMODE_EN = 1, PS_S3 = 1, SOLAR_S3 = 1, TC_ENABLE = 0 (no temperature compensation, lithium) |
