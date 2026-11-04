@@ -129,3 +129,17 @@ The CAD session also adopted from this check:
 - the B-bus fuse block stays marked "assumed, measure the real part", with the 1.3 mm J101 margin noted.
 
 **The board still fits. No board change.**
+
+## 7. Re-check against CAD rev 8 (3 Nov, night)
+
+Rev 8 replaces the rev 7 stand with a back panel on two friction hinges. The hinges sit on a hinge bar held by the four front cover screws. The shell, cover and plate STEP files are the same files checked for rev 7 (20:37 / 17:04 / 17:05). Every layout number near the board is unchanged.
+
+The new parts, measured against a box around the whole populated board (`evidence/fit/stand_rev8.log`; real gaps are larger):
+
+| Part | Where | Distance to the board |
+|---|---|---|
+| Hinge bar | outside the cover (u -6.5 to 0) | 10.4 mm or more |
+| Back panel | outside the cover | 20.8 mm or more |
+| Front cover screws holding the bar | same holes as before | 18.6 mm or more |
+
+**The board still fits. No board change.**
