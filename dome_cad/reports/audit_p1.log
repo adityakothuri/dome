@@ -1,0 +1,183 @@
+# Audit: Dome P1 simple prototype (CAD only)
+
+A is a constant-depth box (151.2 wide, 86 mm deep from the recess floor) on the v41 dish interface. Its 140 x 56 x 65 LiFePO4 brick lies flat in front of the Pi stack, above the PCB, which stands on a 3 mm aluminium plate set into the cover. Two side packs (one brick each) slide on from behind on dovetails and mate through Anderson Powerpole pairs in A's rear corners; a flange on each is the stop and carries one M4 thumbscrew. Two printed legs stand the dish at 20 deg. PCB numbers are dome_a_board fb0cbd7 (2 Nov); battery and Powerpole sizes are vendor sizes; masses are assumed.
+
+## 1. Fit
+
+| Check | Result | Detail |
+|---|---|---|
+| one valid solid: a_shell | pass | 197488 mm3 |
+| one valid solid: a_cover | pass | 60605 mm3 |
+| one valid solid: adapter | pass | 51690 mm3 |
+| one valid solid: heat_plate | pass | 21541 mm3 |
+| one valid solid: well_cover | pass | 4449 mm3 |
+| one valid solid: b_side_r | pass | 73339 mm3 |
+| one valid solid: b_side_r_lid | pass | 15631 mm3 |
+| one valid solid: b_side_l | pass | 73339 mm3 |
+| one valid solid: b_side_l_lid | pass | 15631 mm3 |
+| one valid solid: prop_r | pass | 21970 mm3 |
+| one valid solid: prop_l | pass | 21970 mm3 |
+| one valid solid: release_key | pass | 6723 mm3 |
+| a_shell vs Starlink dish | pass | 0.0000 mm3; min gap 0.31 mm |
+| a_cover vs Starlink dish | pass | 0.0000 mm3; min gap 62.70 mm |
+| adapter vs Starlink dish | pass | 0.0000 mm3; min gap 0.04 mm |
+| heat_plate vs Starlink dish | pass | 0.0000 mm3; min gap 69.96 mm |
+| well_cover vs Starlink dish | pass | 0.0000 mm3; min gap 3.22 mm |
+| b_side_r vs Starlink dish | pass | 0.0000 mm3; min gap 3.27 mm |
+| b_side_r_lid vs Starlink dish | pass | 0.0000 mm3; min gap 1.53 mm |
+| b_side_l vs Starlink dish | pass | 0.0000 mm3; min gap 3.27 mm |
+| b_side_l_lid vs Starlink dish | pass | 0.0000 mm3; min gap 1.53 mm |
+| prop_r vs Starlink dish | pass | 0.0000 mm3; min gap 67.45 mm |
+| prop_l vs Starlink dish | pass | 0.0000 mm3; min gap 67.45 mm |
+| A slide-in sweep, 25 mm to seated (1 mm steps) | pass | worst overlap 0.000 mm3 (latch teeth excluded; v41 latch, key and rails verified in reports/audit_A_v41.md) |
+| a_shell vs a_cover | pass | 0.000 mm3 |
+| a_shell vs adapter | pass | 0.000 mm3 |
+| a_shell vs heat_plate | pass | 0.000 mm3 |
+| a_shell vs well_cover | pass | 0.000 mm3 |
+| a_shell vs prop_r | pass | 0.000 mm3 |
+| a_shell vs prop_l | pass | 0.000 mm3 |
+| a_cover vs adapter | pass | 0.000 mm3 |
+| a_cover vs heat_plate | pass | 0.000 mm3 |
+| a_cover vs well_cover | pass | 0.000 mm3 |
+| a_cover vs prop_r | pass | 0.000 mm3 |
+| a_cover vs prop_l | pass | 0.000 mm3 |
+| adapter vs heat_plate | pass | 0.000 mm3 |
+| adapter vs well_cover | pass | 0.000 mm3 |
+| adapter vs prop_r | pass | 0.000 mm3 |
+| adapter vs prop_l | pass | 0.000 mm3 |
+| heat_plate vs well_cover | pass | 0.000 mm3 |
+| heat_plate vs prop_r | pass | 0.000 mm3 |
+| heat_plate vs prop_l | pass | 0.000 mm3 |
+| well_cover vs prop_r | pass | 0.000 mm3 |
+| well_cover vs prop_l | pass | 0.000 mm3 |
+| prop_r vs prop_l | pass | 0.000 mm3 |
+| prop_r sits on the cover | pass | gap 0.000 mm |
+| prop_l sits on the cover | pass | gap 0.000 mm |
+| heat plate sits on the cover's inner face | pass | bond line by MS polymer |
+| zone clear of A's parts: A brick | pass | 0.000 mm3 |
+| zone clear of A's parts: Pi stack | pass | 0.000 mm3 |
+| zone clear of A's parts: Pi plug room | pass | 0.000 mm3 |
+| zone clear of A's parts: PCB + 14 mm parts | pass | 0.000 mm3 |
+| zone clear of A's parts: PCB rear strip (15.5 mm) | pass | 0.000 mm3 |
+| zone clear of A's parts: PCB tab (J101) | pass | 0.000 mm3 |
+| zone clear of A's parts: J101 plug room (battery A + B-bus) | pass | 0.000 mm3 |
+| zone clear of A's parts: J301 plug room (PV) | pass | 0.000 mm3 |
+| zone clear of A's parts: front plug room (J401, J504, J501, J502) | pass | 0.000 mm3 |
+| zone clear of A's parts: heat plate | pass | 0.000 mm3 |
+| zone clear of A's parts: B-bus fuse block (2 x 10 A) | pass | 0.000 mm3 |
+| zone clear of A's parts: inline 15 A battery fuse | pass | 0.000 mm3 |
+| zone clear of A's parts: sensor breakout (BME688 + SHTC3) | pass | 0.000 mm3 |
+| A's zones clear of each other | pass | 13 zones; 0 mm3 everywhere |
+| PCB parts to the Pi stack >= 3 mm | pass | 22.8 mm |
+| PCB parts to A's brick >= 1.5 mm | pass | 1.6 mm (14 mm parts 3.1, 15.5 mm rear strip 1.6) |
+| PCB project's populated envelope (dome_a_board fb0cbd7) placed rigidly | pass | 0 mm3 against shell, cover, plate, adapter, well cover, brick, Pi, fuses, sensor; plugs reach dish y -137.4..-61.5 (rear plugs toward the tail); parts top 62.4 h vs brick 58.3; tails 1.2 mm above the plate |
+| port body + nut clear inside A: breather vent M12 | pass | 0.000 mm3 |
+| port body + nut clear inside A: PV gland M12 | pass | 0.000 mm3 |
+| port body + nut clear inside A: RP-SMA bulkhead (camera WiFi) | pass | 0.000 mm3 |
+| port body + nut clear inside A: power switch 12 mm IP67 LED | pass | 0.000 mm3 |
+| port body + nut clear inside A: AudioMoth USB-C 12 mm | pass | 0.000 mm3 |
+| port nuts clear of each other | pass | 0 mm3 |
+| cover screw (47.4, -20.0) in a whole boss | pass | boss 100 % solid round the insert |
+| cover screw (-47.4, -20.0) in a whole boss | pass | boss 100 % solid round the insert |
+| cover screw (61.9, -48.0) in a whole boss | pass | boss 100 % solid round the insert |
+| cover screw (-61.9, -48.0) in a whole boss | pass | boss 100 % solid round the insert |
+| cover screw (69.0, -135.0) in a whole boss | pass | boss 100 % solid round the insert |
+| cover screw (-69.0, -135.0) in a whole boss | pass | boss 100 % solid round the insert |
+| cover screw (52.7, -187.5) in a whole boss | pass | boss 100 % solid round the insert |
+| cover screw (-52.7, -187.5) in a whole boss | pass | boss 100 % solid round the insert |
+| side pack: brick inside the shell | pass | 0.000 mm3 |
+| side pack: inline 10 A fuse inside the shell | pass | 0.000 mm3 |
+| side pack: fuse clear of the brick | pass |  |
+| b_side_r vs b_side_l | pass | 0 mm3 |
+| right pack seated: clear of A | pass | 0.000 mm3 |
+| right pack flange on A's rear face (the stop) | pass | gap 0.000 mm |
+| left pack seated: clear of A | pass | 0.000 mm3 |
+| left pack flange on A's rear face (the stop) | pass | gap 0.000 mm |
+| slide-on path, 168 mm in 2 mm steps (dish and A) | pass | worst overlap with the dish 0.0000 mm3, with A 0.000 mm3 |
+| pack top to the dish along the slide (10 mm steps) | pass | least gap 1.53 mm |
+| seated pack is held by A in every direction but back along the slide (thumbscrew) | pass | +x (off A) 83.8 mm3; -x 150.0 mm3; toward the dish 107.1 mm3; away from the dish 107.1 mm3; +y (forward) 79.8 mm3 |
+| Powerpole housings sit in their windows | pass | A 0.000, pack 0.000, crossed 0.000 mm3 |
+| housings bear on their back lips | pass | A 0.00, pack 0.00 mm |
+| Powerpole pair coaxial and engaged when home | pass | axis offset 0.00 mm; engagement 7.5 of 8.0 mm (0.5 short of bottoming) |
+| M4 thumbscrew: flange hole on the insert axis, insert in solid wall | pass | wall round the insert 100 % solid (1.2 mm ring) |
+| heat path: board -> gap pad -> aluminium plate -> outside | pass | pad 89 x 44 inside the plate; board 3.0 mm above the plate, 3.5 mm pad squeezed 14 % (THT tails 1.5 mm, pad 1 mm off their rows); 5888 mm2 of plate open to the outside through the cover window |
+
+## 2. Printability (each printed part in its print orientation)
+
+| Check | Result | Detail |
+|---|---|---|
+| a_shell: dish side down | pass | 151 x 191 x 84; bed 24368 mm2; 12 short bridges (<= 12 mm), 37 faces on declared supports (in the two rear-corner connector pockets, under the pocket housings and Powerpole sleeves; the v41 tip's flank-rail steps) |
+| a_shell: wall thickness >= 1.2 mm | pass | 3000 points; min wall 0.99 mm; 0 below 1.2 outside the allowed spots; 15 points on acute edges (wedges, not walls); allowed thin spots 0.99 mm (cord seal lip/tongue, 2 lines, inherited) |
+| a_cover: outer face down | pass | 151 x 190 x 3; bed 20643 mm2; 0 short bridges (<= 12 mm), 0 faces on declared supports (none) |
+| a_cover: wall thickness >= 1.2 mm | pass | 3000 points; min wall 0.53 mm; 0 below 1.2 outside the allowed spots; 0 points on acute edges (wedges, not walls); allowed thin spots 0.53 mm (cord seal lip/tongue, 2 lines, inherited) |
+| adapter: base-side face down, latch teeth up | pass | 151 x 147 x 4; bed 18240 mm2; 0 short bridges (<= 12 mm), 0 faces on declared supports (none) |
+| adapter: wall thickness >= 1.2 mm | pass | 3000 points; min wall 1.00 mm; 0 below 1.2 outside the allowed spots; 1 points on acute edges (wedges, not walls); allowed thin spots 1.00 mm (v41 key channel to latch slot, 1.0 = 2-3 lines; first test print) |
+| b_side_r: floor down | pass | 89 x 166 x 72; bed 9770 mm2; 3 short bridges (<= 12 mm), 1 faces on declared supports (5 mm under the connector block and flange) |
+| b_side_r: wall thickness >= 1.2 mm | pass | 3000 points; min wall 1.60 mm; 0 below 1.2 outside the allowed spots; 19 points on acute edges (wedges, not walls) |
+| b_side_l: floor down | pass | 89 x 166 x 72; bed 9770 mm2; 3 short bridges (<= 12 mm), 1 faces on declared supports (5 mm under the connector block and flange) |
+| b_side_l: wall thickness >= 1.2 mm | pass | 3000 points; min wall 1.60 mm; 0 below 1.2 outside the allowed spots; 22 points on acute edges (wedges, not walls) |
+| b_side_r_lid: flat | pass | 60 x 164 x 2; bed 9770 mm2; 0 short bridges (<= 12 mm), 0 faces on declared supports (none) |
+| b_side_r_lid: wall thickness >= 1.2 mm | pass | 3000 points; min wall 1.60 mm; 0 below 1.2 outside the allowed spots; 0 points on acute edges (wedges, not walls) |
+| b_side_l_lid: flat | pass | 60 x 164 x 2; bed 9770 mm2; 0 short bridges (<= 12 mm), 0 faces on declared supports (none) |
+| b_side_l_lid: wall thickness >= 1.2 mm | pass | 3000 points; min wall 1.60 mm; 0 below 1.2 outside the allowed spots; 0 points on acute edges (wedges, not walls) |
+| prop_r: cover face down | pass | 27 x 41 x 65; bed 418 mm2; 0 short bridges (<= 12 mm), 0 faces on declared supports (none) |
+| prop_r: wall thickness >= 1.2 mm | pass | 3000 points; min wall 1.65 mm; 0 below 1.2 outside the allowed spots; 12 points on acute edges (wedges, not walls) |
+| prop_l: cover face down | pass | 27 x 41 x 65; bed 418 mm2; 0 short bridges (<= 12 mm), 0 faces on declared supports (none) |
+| prop_l: wall thickness >= 1.2 mm | pass | 3000 points; min wall 1.65 mm; 0 below 1.2 outside the allowed spots; 10 points on acute edges (wedges, not walls) |
+| well_cover: plate down, lip up | pass | 57 x 35 x 4; bed 1661 mm2; 0 short bridges (<= 12 mm), 0 faces on declared supports (none) |
+| well_cover: wall thickness >= 1.2 mm | pass | 2999 points; min wall 1.20 mm; 0 below 1.2 outside the allowed spots; 0 points on acute edges (wedges, not walls) |
+| release_key: flat, channel side up | pass | 86 x 123 x 3; bed 3118 mm2; 0 short bridges (<= 12 mm), 0 faces on declared supports (none) |
+| release_key: wall thickness >= 1.2 mm | pass | 3000 points; min wall 0.39 mm; 0 below 1.2 outside the allowed spots; 0 points on acute edges (wedges, not walls); allowed thin spots 0.39 mm (key tine wedge tips) |
+| print mass | note | about 581 g of solid; at 4 walls / 15 % infill about 378 g of ASA (one 1 kg spool) |
+
+## 3. Assembly (every bought part can reach its place)
+
+| Check | Result | Detail |
+|---|---|---|
+| A brick: drops in through the open underside | pass | 0.000 mm3 of A met along the way (2 mm steps) |
+| Pi stack: drops in through the open underside | pass | 0.000 mm3 of A met along the way (2 mm steps) |
+| inline 15 A battery fuse: drops in through the open underside | pass | 0.000 mm3 of A met along the way (2 mm steps) |
+| sensor breakout (BME688 + SHTC3): drops in through the open underside | pass | 0.000 mm3 of A met along the way (2 mm steps) |
+| cover kit (heat plate, PCB on spacers, B fuse block) goes on with the cover | pass | 0.000 mm3 of A met along the way |
+| well cover (Starlink DC + Ethernet glands) fits from inside A | pass | 0.000 mm3 of A met along the way (2 mm steps) |
+| A's Powerpole pair pushes into its sleeve from the pocket | pass | 0.000 mm3 |
+| pack's Powerpole pair pushes into the block from its front | pass | 0.000 mm3 |
+| pack brick drops in through the pack's open top (lid bonded after) | pass | 0.000 mm3 |
+| fitting order | note | A: brick (VHB to the top floor), Pi stack on its posts, inline 15 A fuse, sensor breakout, ports and Powerpole sleeves (potted), well cover with its glands, then the cover kit (heat plate bonded, PCB on four 3 mm spacers over the gap pad, B fuse block) and ten M3 screws. Packs: fuse + Powerpole in the block (potted), brick, foam, bonded lid |
+
+## Prop and stability
+
+| Check | Result | Detail |
+|---|---|---|
+| nothing below the ground plane; leg feet on it | pass | deepest 0.000 mm; 10 foot vertices on it |
+| stable on the prop with both packs | pass | 4.43 kg; centre of mass 93 mm along the ground from the tail edge, feet from 147: margin 54 mm |
+| stable on the prop A alone | pass | 2.67 kg; centre of mass 106 mm along the ground from the tail edge, feet from 147: margin 41 mm |
+| A cover cord seal | pass | 1.5 cord: 20 % squeeze, 78 % fill |
+| envelope | note | 272.8 wide x 345 long (dish 260 x 299; packs 6.4 mm past each dish edge), 102 mm from the dish face to the underside; about 4.4 kg with both packs |
+
+## 4. Function coverage
+
+Each function the system has to deliver (CLAUDE.md 1, 8, 9; dome_a_board connections), and the checks above that show the prototype provides it. A function passes only if every check under it passes.
+
+| Function | How P1 provides it | Checks | Result |
+|---|---|---|---|
+| Mount on the Starlink Mini, latch and release | v41 adapter + grafted tip: slides under the flank lips, clicks into the divots, release key | 12 (dish) | pass |
+| Hold every part without collision | layout zones for brick, Pi, PCB, plug rooms, fuses, sensor, plate | 17 (zones) | pass |
+| Compute (Pi 5 + NVMe + Witty Pi) | stack hung from the top floor over the tail, plug room beside it; J501 harness to the PCB | 17 (zones) | pass |
+| Power board (MPPT, Starlink 15 V, Pi power, monitor) | 94 x 66 board on the heat plate, all six plugs have room | 17 (zones) | pass |
+| Board cooling | gap pad to a 3 mm aluminium plate open to the outside (PCB project: about 5.3 W) | 2 (heat) | pass |
+| Battery in A (97 Wh field / 84 Wh proto) | one brick, fused 15 A inline, into J101 | 5 (assembly) | pass |
+| Extra batteries (2 slide-on packs) | dovetail slide, held by A in all directions, flange stop + thumbscrew, fused 10 A each | 13 (packs) | pass |
+| A-to-pack power link | Anderson Powerpole PP15/45 pairs, coaxial, 7.5 mm engaged, 45 A contacts on a 10 A fuse | 5 (link) | pass |
+| Solar in, camera WiFi, AudioMoth USB, power switch, breather | five rear-face ports with nut room | 6 (ports) | pass |
+| Starlink DC + Ethernet | v41 well cover with M12 + M16 glands; J401 15 V output on the board's front edge | 1 (starlink) | pass |
+| Environment sensing | BME688 + SHTC3 breakout beside the vent, Qwiic from J504 | 17 (zones) | pass |
+| Weather sealing (prototype level) | 1.5 mm cord in the cover, insert bosses whole; Powerpole windows potted | 9 (seal) | pass |
+| Stand-alone demo stand | two printed legs, 20 deg, stable with and without packs | 5 (prop) | pass |
+| Printable on a 256 mm FDM printer | every part fits, overhangs bridged or on declared supports, walls >= 1.2 mm | 22 (print) | pass |
+| Buildable | every bought part reaches its place; fitting order | 5 (assembly) | pass |
+
+**Not covered by CAD:** magnet-free Powerpole blind mating feel and the 0.15 mm window fit, dovetail slide feel, heat-set insert pull-out, water tightness, thermal at full sun (PCB project: fine for a room-temperature demo; field needs testing), real brick and Powerpole dimensions (vendor drawings), J302 NTC cable: its vertical plug (12 mm mated) under the brick leaves 5.1 mm for the cable to turn sideways.
+
+**All checks pass.**
+wrote /Users/sandhyakothuri/dome/dome_cad/reports/audit_p1.md
