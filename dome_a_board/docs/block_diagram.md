@@ -43,7 +43,7 @@ GND and +3V3 go to every sheet and are left out of the drawing.
 | VBUS | power_in | mcu, mppt, power_in, starlink, witty_out | System bus, 10-14.6 V: LT8491 output, Starlink converter input, Witty Pi switch input, aux supply input |
 | PV_POS | mppt | mcu, mppt | PV+ after the PV connector, fuse and TVS (PV- is switched by the low-side reverse FET) |
 | +3V3 | mcu | mcu, mppt, power_in, starlink | Always-on 3.3 V from the cold-start aux supply (LM5169P), max 150 mA budget |
-| SUP_OK | power_in | mcu, power_in, starlink, witty_out | Supervisor output, PUSH-PULL 0/5 V (SN74LVC1G17 on a 5 V LDO from VBUS), high = bus OK (off < 11.26 V, on > 13.06 V typ / 12.60-13.62 V worst case, ~1 s turn-on delay; review H3, audit Q2). Load >= 10 kOhm; MCU input via >= 10 kOhm series + clamp |
+| SUP_OK | power_in | mcu, power_in, starlink, witty_out | Supervisor output, PUSH-PULL 0/5 V (SN74LVC1G17 on a 5 V LDO from VBUS), high = bus OK (off < 11.57 V, on > 13.37 V typ / 12.91-13.95 V worst case, ~1 s turn-on delay; review H3). Load >= 10 kOhm; MCU input via >= 10 kOhm series + clamp |
 | SL_OFF | mcu | mcu, starlink | MCU -> Starlink converter, active high = Starlink OFF. 100k pull-down on the starlink sheet so an unpowered MCU leaves Starlink ON (fail-safe) |
 | WP_OFF | mcu | mcu, witty_out | MCU -> Witty Pi switch, active high = Witty Pi output OFF. Pull-down on witty_out (default ON when the MCU is dead) |
 | I2C_SDA | mcu | mcu, mppt, power_in, starlink | Private MCU I2C bus, 3.3 V, 100 kHz. Pull-ups on the mcu sheet only |

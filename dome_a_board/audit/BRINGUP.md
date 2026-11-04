@@ -36,7 +36,7 @@ Supply A goes to J101 pins 4/8 (+) and 3/7 (-), with the current limit at **100 
 | Step | Do | Expect | If not |
 |---|---|---|---|
 | 2.1 | Set 12.0 V | Supply current about 1-2 mA. VBAT ≈ VBUS ≈ 12.0 V (TP101/TP102). +3V3 = 3.30 V (TP501). V5SUP ≈ 5.0 V (TP107). SUP_OK (TP104) = 0 V. Starlink and Witty Pi outputs at 0 V | Over 20 mA means a short: switch off. No +3V3: check U502 and D501 |
-| 2.2 | Raise slowly to 13.6 V | About 1 s after VBUS passes about 13.06 V (12.60-13.62 V), SUP_OK goes to 5 V. Witty out (TP201 or J401 pin 3) ≈ 13.6 V. SL_VOUT (TP401) = 15.0 V (14.54-15.56 V). Current about 20-40 mA, no load | Note the exact turn-on voltage (AUDIT_REPORT M5) |
+| 2.2 | Raise slowly to 13.6 V | About 1 s after VBUS passes about 13.37 V (12.91-13.95 V), SUP_OK goes to 5 V. Witty out (TP201 or J401 pin 3) ≈ 13.6 V. SL_VOUT (TP401) = 15.0 V (14.54-15.56 V). Current about 20-40 mA, no load | Note the exact turn-on voltage (AUDIT_REPORT M5) |
 | 2.3 | Lower slowly to 11.3 V | Below about 11.57 V (11.19-11.96 V), both outputs switch off within about 1 s | Note the cut-off voltage |
 | 2.4 | Reverse polarity: swap the leads at 13 V, 100 mA limit | Supply current near 0. Nothing gets warm. Swap back: 2.1 still passes | Board damage. Stop |
 | 2.5 | Repeat 2.1 and 2.4 on the B-bus pins (1/5 +, 2/6 -) | Same | |
@@ -62,7 +62,7 @@ The LT8491 can only be reached through the board's private I2C bus. The MCU norm
 5. Write the register table in `docs/calcs/mppt.md` §9 (CFG_TERMINATE is now 0x30), and read every register back.
 6. Copy to EEPROM: write 0x21 = 0xCC, then 0x20 = 0x30. Wait 200 ms and poll 0x20 until it reports done with WRITE_SUCCESS = 1. Then write 0x21 = 0x00.
 7. Restart the chip: write 0x24 = 0x99. Within seconds the STATUS LED / MPPT_STATUS should start pulsing, and the charger starts on its own after every power-up from now on.
-8. R322 is 8 mΩ, so CFG_RSENSE2 (0x2C) = 0x0320. It is already in the table. If R322 is ever changed, change 0x2C to match (mΩ × 100).
+8. If you decide to change R322 (OPEN_QUESTIONS Q1), change CFG_RSENSE2 (0x2C) to match before step 6: 8 mΩ = 0x0320, 10 mΩ = 0x03E8.
 
 Demo-only shortcut: write 0x23 = 0x01. This starts charging until the next power cycle, but the factory limits (50 °C, no float) apply. Use the full table instead.
 

@@ -24,7 +24,7 @@ Tags used below:
 
 1. **The solar charger chip (LT8491, U301) is almost out of stock.** JLCPCB/LCSC have 1 left, and the board needs 1 per board. Buy it elsewhere and send it to JLCPCB yourself, or this board cannot be assembled. (BLOCKER B1)
 2. **A factory-new LT8491 does not charge.** It must be programmed once over I2C on the bench before the demo. There is no firmware yet to do it, so it needs a USB-to-I2C adapter and the register table. (BLOCKER B2)
-3. ~~Four decisions before routing~~ **Done 3 Nov:** charge current 6.2 A (C6), turn-on 13.06 V (C7), Witty Pi TVS in the harness (C9), wake path skipped for TEDx (Q4 b).
+3. **Four decisions must be made before routing starts,** because they change parts: the charge-current resistor, the supervisor turn-on voltage, a Witty Pi output TVS, and a pack wake path. See OPEN_QUESTIONS.md Q1 to Q4. Each is a one-line change in `design/blocks/*.yaml` once decided.
 
 **The 3-week timeline is the biggest risk, more than the circuit.** Outsourced routing, then 4-layer 2 oz fab and assembly, then shipping, then bring-up takes about 16 to 24 days if nothing slips. The demo is 20 days away. Build the bypass harness in BRINGUP.md section 9 now, in parallel, so the demo does not depend on this board arriving on time.
 
@@ -56,7 +56,7 @@ Sources: your brief (the pasted audit prompt) and the spec `design/prompt.md` Re
 |---|---|---|---|
 | MPPT solar charging for LiFePO4 | mppt: U301 LT8491, L301, Q302-Q305, R303/R313/R322; net PV_POS to VBUS | Absorb 14.40 V (14.23-14.58 V) from R332-R336, LT8491 DS p.46 formula. Float 13.51 V. Input limit 8.42 A, output ceiling 8.28 A | **PASS with B2** (EEPROM must be programmed) |
 | Correct LiFePO4 profile: 14.4 V absorb, 13.5-13.6 V float, no temperature compensation | U301 EEPROM table, `docs/calcs/mppt.md` §9 | Float was never reached (CFG_TERMINATE = 0x00). **Fixed to 0x30** (change log C4) | **PASS after fix** |
-| Charge current safe for the pack | R322 (RSENSE2) now 8 mΩ: 6.21 A typ (5.7-6.6 A) total output | Pack page: max charge 6.6 A (1C). Was 6 mΩ / 8.28 A = 1.25C | **PASS after fix** (C6) |
+| Charge current safe for the pack | R322 (RSENSE2) 6 mΩ gives 8.28 A total output | Pack page: max charge 6.6 A (1C). 8.28 A is 1.25C into A's pack alone. With 3 packs in parallel: 2.8 A each | **FAIL for a lone pack** (M1, Q1) |
 | PV input covers panel Voc with margin | J301, F301, D301 SMCJ48CA, Q301; all PV parts rated 100 V | Board parts PASS at 100 V. SPARROW panel Voc 24.5 V, so 2 in series give 49 V at 25 °C and 55.5 V at -10 °C. That exceeds the 46 V design limit and the TVS standoff | **FAIL in the field, PASS for TEDx** (M2, Q5) |
 | Power distribution to the Pi side | witty_out: Q201 P-FET, F201 5 A, J401 pin 3 (+) / 6 (GND) to Witty Pi VIN | Witty Pi VIN 6-30 V (manual rev 1.03 p.9); bus 10-14.6 V | **PASS** |
 | Power to the Starlink Mini | starlink: U401 LM5176 15.04 V (14.54-15.56 V), R420, F401 6.3 A T, D405, J401 pins 1,4 / 2,5 | Mini input 12-48 V, 60 W (Starlink spec sheet p.2). Limit 5.4-7.1 A | **PASS** |
@@ -69,8 +69,8 @@ Sources: your brief (the pasted audit prompt) and the spec `design/prompt.md` Re
 | PV backfeed at night blocked | LT8491 4-switch stage off; Q301 | Reviewer section 4 | **PASS** |
 | TVS on external connectors | D301 (PV), D101 (bus), D405 (Starlink out), D307 (NTC), U510 (Qwiic) | **No TVS on the Witty Pi output** (J401.3) | **PARTIAL** (MINOR m1, Q3) |
 | Overcurrent protection on each output | F401 (Starlink), F201 (Witty), LM5176 average limit 5.4-7.1 A | A partial short at 5.5-7 A is never cleared by F401 (it regulates instead). Needs a firmware cutoff | **PASS with firmware note** |
-| Hardware critical-voltage supervisor | U105 TPS3701, R104-R107, U106; SUP_OK gates both loads | Off 11.26 V (10.89-11.64), on 13.06 V (12.60-13.62) with R105 = 32.4k | **PASS after fix** (C7) |
-| Battery-only startup (spec bring-up test) | Same | A full pack resting at about 13.3 V is above the new 13.06 V typ turn-on (worst-case corner 13.62 V still above it) | **PASS typical after fix** (C7) |
+| Hardware critical-voltage supervisor | U105 TPS3701, R104-R107, U106; SUP_OK gates both loads | Off 11.57 V (11.19-11.96), on 13.37 V (12.91-13.95). **Loads may not start on a resting battery** | **PASS logic, FAIL usability** (M5, Q2) |
+| Battery-only startup (spec bring-up test) | Same | A resting LiFePO4 sits at 13.0-13.3 V, below the 13.37 V turn-on | **FAIL as built** (M5) |
 | PV-only cold start, bus at 0 V | D501 diode-OR, U502 LM5169P, U301 wakes at 7.55 V | Reviewer section 2.3. Needs the EEPROM UV_S0 = 0 (factory value blocks it) | **PASS after B2** |
 | Battery NTC charge stop above 45 °C | J302, R344 18.2k, U301 TEMPSENSE; EEPROM TBAT_MAX 45 °C | 0 °C reads 0.608 AVDD, 45 °C reads 0.212 AVDD. **An open NTC means no charging** | **PASS; the NTC must be fitted** (M6) |
 | GPIO at 3.3 V, no back-powering the Pi | U503 TCA9803, U504 SN74AXC4T774 (Ioff), U505, U506 open drain; Pi side powered from Pi pin 1 | Reviewer section 5; TI datasheets | **PASS** |
@@ -95,11 +95,11 @@ Sources: your brief (the pasted audit prompt) and the spec `design/prompt.md` Re
 
 | # | Ref | Issue | Fix | Status |
 |---|---|---|---|---|
-| M1 | R322 | Charge ceiling 8.28 A (7.6-8.8 A) is 1.25-1.33C into one 6.6 Ah pack. The pack page allows 6.6 A, and BatterySpace sells a 3 A charger for it. With all three packs docked it is fine (2.8 A each). | R322 to 8 mΩ (6.2 A typ, the part already used for R420, C509729). CFG_RSENSE2 = 0x0320. | **Fixed (C6)** |
+| M1 | R322 | Charge ceiling 8.28 A (7.6-8.8 A) is 1.25-1.33C into one 6.6 Ah pack. The pack page allows 6.6 A, and BatterySpace sells a 3 A charger for it. With all three packs docked it is fine (2.8 A each). | R322 to 8 mΩ (6.2 A typ, the part already used for R420, C509729) or 10 mΩ (5.0 A, C509727). Update CFG_RSENSE2 to match. | **Decision Q1** |
 | M2 | D301, PV input | SPARROW panels (ECO-WORTHY 100 W, Voc 24.5 V per the 2025 datasheet) in series give 49 V at 25 °C and 55.5 V at -10 °C. That is above the 46 V design limit and the SMCJ48CA 48 V standoff, so the TVS would conduct on cold mornings. 100 V parts are still safe. A bigger TVS (54 V) clamps at 87 V, above the LT8491's 80 V abs max, so that is not a fix. | Field: wire the 2 panels in **parallel** (Voc 24.5 V, Vmp 20.2 V; the charger works from 10 V up) or use a 1-panel-in-series string. **No effect on TEDx** (bench supply indoors). | **Decision Q5** |
 | M3 | J101, off-board fuses | Docking an empty side pack (12.0 V) into full ones (13.6 V) drives 11-17 A into it for tens of seconds. Its 10 A blade (and the non-replaceable 10 A fuse under the bonded lid) may blow. Board parts carry 5.6-7.7 A and survive. At a 0.5 V difference it is 3.5-5.4 A: no problem. | Rule: charge all packs full and dock them within 0.5 V of each other, loads off. It goes in BRINGUP.md and HANDOFF.md. Long term: a precharge lead or soft-start. | Documented |
 | M4 | U501, no firmware | Pi control of Starlink (GPIO 8), the LVD, telemetry, VE.Direct and EEPROM programming all need MCU firmware, and none exists (`firmware/` is missing). With a blank MCU, Starlink and the Witty Pi output are simply ON whenever SUP_OK is high. That is safe, but the Pi cannot switch Starlink. | Minimum demo firmware: follow GPIO 8 while the GPIO 17 heartbeat is present, plus the 5.5 A Starlink cutoff. Otherwise demo with Starlink always on. First flash over SWD (Tag-Connect TC2030 + ST-Link), not from the Pi. | Open (Q7) |
-| M5 | U105, R105 | Loads turn on only above 13.37 V typ (12.91-13.95 V). A resting, fully charged LiFePO4 pack sits at about 13.3 V, so **with batteries alone, the Pi and Starlink may never turn on** until a charger lifts the bus. This fails the spec's "battery-only startup" test and affects the indoor demo. | R105 31.6k to 32.4k (0402WGF3242TCE, C26974, already on the BOM as R339) gives 13.05 V on / 11.26 V off typ; no footprint change. | **Fixed (C7)** |Applied. | **Fixed (C7)** |
+| M5 | U105, R105 | Loads turn on only above 13.37 V typ (12.91-13.95 V). A resting, fully charged LiFePO4 pack sits at about 13.3 V, so **with batteries alone, the Pi and Starlink may never turn on** until a charger lifts the bus. This fails the spec's "battery-only startup" test and affects the indoor demo. | R105 31.6k to 32.4k (0402WGF3242TCE, C26974, already on the BOM as R339) gives 13.05 V on / 11.26 V off typ; no footprint change. Or keep it and always arm with the bench supply. | **Decision Q2** |
 | M6 | J302, P1 | The BatterySpace pack has no thermistor lead, and an open NTC means the charger refuses to charge. | Tape a 10k B3380 (B3435 OK) NTC to A's brick on a JST GH 2-pin lead. Or, bench only, fit R345 (10k, DNP) to fake 25 °C. | Documented (BRINGUP, INTERFACE) |
 | M7 | U101/U102 | **Conditional:** if a pack's protection circuit opens after deep discharge and its terminal drops to near 0 V, the LM74500 (needs 3.9 V to start) keeps the FET off, and its body diode blocks charge current into that pack. The pack is never recharged. Whether this PCM behaves that way is UNVERIFIED. | Bench test: over-discharge one pack, measure the terminal. If it is near 0 V, add a 2.2 kΩ + diode wake path per input (new parts). Not needed for TEDx. | **Decision Q4** |
 | M8 | R102, R103 | BOM error. The value says 10 Ω, but the ordered part (C25086) is 1 Ω. JLCPCB places by LCSC number, so 1 Ω would be fitted, and the INA226 input protection on a hot-plugged bus would be lost. | **Fixed:** 0402WGF100JTCE C25077 (10 Ω). | **Fixed (C2)** |
@@ -132,7 +132,7 @@ Sources: your brief (the pasted audit prompt) and the spec `design/prompt.md` Re
 | Absorb (VS2) | 14.40 V typ, 14.23-14.58 V |
 | Float (VS3) | 13.51 V typ, 13.35-13.68 V (reached only with the C4 fix) |
 | Input current limit (R303 6 mΩ) | 8.42 A |
-| Output ceiling (R322 8 mΩ), battery + loads | 6.21 A typ, 5.7-6.6 A; trickle 1.55 A |
+| Output ceiling (R322 6 mΩ), battery + loads | 8.28 A typ, 7.6-8.8 A; trickle 2.06 A |
 | PV wake / charge start | U301 wakes at 7.55 V; charging starts above 10.0 V (9.6-10.4 V) |
 | Bench demo, 30-36 V at 2-3 A CC | About 4.9-7.3 A into the battery, expected to work. UNVERIFIED: ADI does not document CC-limited supplies in solar mode |
 | L301 15 µH | Ripple 3.26 A at 36 V; peak 11.9 A at 10 A out vs Isat 23 A |
@@ -148,7 +148,7 @@ The PCM over-current trip is 90-110 A (PCM datasheet table), not the 16 A on the
 
 ### 5.3 Supervisor (U105)
 
-Off below 11.26 V (10.89-11.64), on above 13.06 V (12.60-13.62), with about 1 s of delay each way (R105 = 32.4k, C7).
+Off below 11.57 V (11.19-11.96), on above 13.37 V (12.91-13.95), with about 1 s of delay each way. See M5.
 
 ### 5.4 What the loads do with no firmware (truth table)
 
@@ -219,10 +219,6 @@ They must deliver, and we check before ordering:
 | C3 | `design/blocks/mppt.yaml` C329 | 4.7 µF 10 V X7R 0603, C18185770 | 10 µF 10 V X5R 0603, C19702 | Effective capacitance below the LT8491 minimum; same footprint |
 | C4 | `docs/calcs/mppt.md` §9 | CFG_TERMINATE 0x00 | 0x30 | Float stage was never entered (LT8491 DS, CFG_TERMINATE 0x4A) |
 | C5 | `design/board.yaml` | | comment only | Notes that the LM5169P import is the symbol source; the fitted part is the Q1 grade |
-| C6 | `design/blocks/mppt.yaml` R322; `docs/calcs/mppt.md` §9 | 6 mΩ PA2512FKF7T0R006E, C728325; CFG_RSENSE2 0x0258 | 8 mΩ PMR100HZPFU8L00, C509729; 0x0320 | Q1: 8.28 A was 1.25C into one 6.6 Ah pack. Same 2512 footprint, no placement change |
-| C7 | `design/blocks/power_in.yaml` R105 | 31.6k, C11463 | 32.4k, C26974 | Q2: a resting full pack never reached the 13.37 V turn-on. Same footprint |
-| C8 | `kicad/dome_a.kicad_pcb` | footprint fields from 9b9f5d8 | rebuilt with `make pcb` | Schematic parity after C1-C7 (FIT_CHECK.md §3) |
-| C9 | Witty Pi TVS (Q3) | none | P6KE16A axial across the Witty Pi's screw terminal, in the harness | No free board area within 18 mm of J401 for even an SMA part (courtyard scan); at the terminal it protects better anyway |
 
 All of these are commits 2340a95 and 6a49f97. Gates after each: ERC 0/0/0, pins 0 mismatches, netlist 0/0.
 

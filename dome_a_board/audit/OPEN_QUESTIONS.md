@@ -2,15 +2,7 @@
 
 Date: 2026-11-03. Only you can answer these. I have not assumed any answer.
 
-**Answered 3 Nov (Adi: apply the recommended options):**
-- Q1 (a), R322 8 mΩ;
-- Q2 (a), R105 32.4k;
-- Q3: TVS in the harness at the Witty Pi terminal, because there is no board room (AUDIT_REPORT C9);
-- Q4 (b), skipped for TEDx;
-- Q14 (a), router work parked on the branch `router/freerouting-wip`;
-- Q15 (a), off-the-shelf sensor boards for TEDx.
-
-Q5 to Q13 remain open but don't block routing.
+**Q1 to Q4 change parts, so answer them before the board goes to the routing house.** Each is a one-line change in `design/blocks/*.yaml`, followed by a rebuild.
 
 **Q1. Charge current ceiling (R322).**
 - Today the charger can push 8.3 A in total, battery plus loads.

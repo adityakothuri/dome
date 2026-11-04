@@ -139,7 +139,6 @@ All well below Isat 23 A.
 ## 4. Output current limit (D14) and feedback
 
 - **RSENSE2** = 0.0497/IOUT(MAX) (DS p.66) [checked].
-  - **Audit Q1 (2026-11-03): R322 is now 8 mΩ (PMR100HZPFU8L00, C509729, same part as R420) → IOUT(MAX) = 6.21 A typ, 0.31 W.** 8.3 A was 1.25C into one 6.6 Ah pack. RIMON_OUT 97.6 k now gives a 1.55 A trickle limit, still ≥ 20 % of 6.21 A. The text below is the original 6 mΩ design.
   - 6.2 mΩ is not stocked at JLC, so I used **6 mΩ → IOUT(MAX) = 8.28 A**.
   - It caps battery + load (A1).
   - Loss 0.41 W. Part: Yageo PA2512 6 mΩ 3 W.
@@ -256,7 +255,7 @@ Write with the LT8491 powered from PV or a bench supply on VIN (I2C needs VDD). 
 |---|---|---|---|
 | 0x28 | CFG_RSENSE1 | 0x0258 | 6.00 mΩ (mΩ × 100) |
 | 0x2A | CFG_RIMON_OUT | 0x2620 | 97.6 kΩ (kΩ × 100) |
-| 0x2C | CFG_RSENSE2 | 0x0320 | 8.00 mΩ (audit Q1: R322 is now 8 mΩ) |
+| 0x2C | CFG_RSENSE2 | 0x0258 | 6.00 mΩ |
 | 0x2E | CFG_RDACO | 0x3818 | 22.6 k + 121 k = 143.6 kΩ |
 | 0x30 | CFG_RFBOUT1 | 0x0A4A | 263.4 kΩ (kΩ × 10) |
 | 0x32 | CFG_RFBOUT2 | 0x08A2 | 22.1 kΩ |

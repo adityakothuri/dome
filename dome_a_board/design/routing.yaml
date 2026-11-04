@@ -8,6 +8,9 @@
 # 2 oz outer copper min track/space 0.2 mm, multilayer via drill >= 0.2 mm, hole-to-hole 0.5 mm.
 # Widths: IPC-2221 external-layer fit, 2 oz (70 um), 20 K rise, then rounded up [calc].
 
+# Scripted copper (pours, heat vias, via groups): design/routing/copper.yaml
+copper_file: design/routing/copper.yaml
+
 stackup:
   fab: "JLCPCB 4-layer, 1.6 mm, JLC2313-type stack, ENIG or HASL lead-free"
   layers:
@@ -45,7 +48,7 @@ classes:
     amps: 15                 # sized for 15 A continuous per the spec (prompt.md: battery path copper 15 A)
     width_mm: 4.2            # IPC-2221 external 2 oz, 20 K: 4.1 mm. Pours; where F.Cu necks, add In2 copper
                              # of the same net (1 oz inner: ~14 mm for 15 A alone, so In2 only supplements)
-    min_mm: 0.25
+    min_mm: 0.2 
     clearance_mm: 0.25
     via: [0.8, 0.4]
     vias_per_layer_change: 12
@@ -53,7 +56,7 @@ classes:
   PWR_PV:                    # PV side, up to 46 V (77 V clamp on a surge): 8.4 A input limit
     amps: 8.4
     width_mm: 2.0            # IPC-2221: 1.83 mm
-    min_mm: 0.25
+    min_mm: 0.2 
     clearance_mm: 0.25       # pads: library land patterns (0402 dividers across 46 V are rated parts)
     hv_copper_clearance_mm: 0.5  # to any net outside the HV group (PWR_PV + HV_SIG), except pad to pad
                                  # (placement, library land patterns). IPC-2221 B4 (under mask, 31-100 V)
@@ -64,7 +67,7 @@ classes:
   PWR_MPPT:                  # charger output side, <= 16 V: 8.3 A ceiling (RSENSE2)
     amps: 8.4
     width_mm: 2.0
-    min_mm: 0.25
+    min_mm: 0.2 
     clearance_mm: 0.25
     via: [0.8, 0.4]
     vias_per_layer_change: 9
@@ -72,7 +75,7 @@ classes:
   PWR_SL:                    # Starlink converter: L401 current ~8.6 A rms at 75 W from 9.5 V (calcs/starlink.md),
     amps: 8.6                # output side 7.1 A limit peak; one class for both
     width_mm: 2.0            # IPC-2221: 1.9 mm
-    min_mm: 0.25
+    min_mm: 0.2 
     clearance_mm: 0.25
     via: [0.8, 0.4]
     vias_per_layer_change: 8
@@ -80,7 +83,7 @@ classes:
   PWR_WP:                    # Witty Pi output, 2.9 A (F201 5 A)
     amps: 3
     width_mm: 1.0            # IPC-2221: 0.44 mm @ 3 A; 1.0 for the 5 A fuse
-    min_mm: 0.25
+    min_mm: 0.2 
     clearance_mm: 0.2
     via: [0.8, 0.4]
     vias_per_layer_change: 4
@@ -149,7 +152,7 @@ hot_loops:
 kelvin:
   # taps: shunt pad -> the part pad (or IC pin) the sense track must end on. The track leaves
   # the shunt pad on its inner edge and touches nothing else of the power net.
-  - {shunt: R303, taps: {"R303.1": ["C309.1", "U301.45"], "R303.2": "R304.1"}, note: "PV input sense 6 mOhm. CSPIN is U301 pin 45 itself: one dedicated track R303.1 -> C309.1 -> pin 45 (pin 46 VIN and its C308 may share it: mA only). Other PV_POS loads (dividers, D501, C343) feed from the pour, not this track"}
+  - {shunt: R303, taps: {"R303.1": ["C309.1", "U301.45"], "R303.2": "R304.1"}, may_share: ["U301.46", "C308.1"], note: "PV input sense 6 mOhm. CSPIN is U301 pin 45 itself: one dedicated track R303.1 -> C309.1 -> pin 45 (pin 46 VIN and its C308 may share it: mA only). Other PV_POS loads (dividers, D501, C343) feed from the pour, not this track"}
   - {shunt: R313, taps: {"R313.1": "R320.1", "R313.2": "R321.1"}, note: "switch-current RSENSE 5 mOhm, LT8491 CSP/CSN pins 13/12"}
   - {shunt: R322, taps: {"R322.1": "U301.42", "R322.2": "R323.1"}, note: "output sense 6 mOhm, LT8491 CSPOUT pin 42 (direct) / CSNOUT via R323"}
   - {shunt: R101, taps: {"R101.1": "R102.1", "R101.2": "R103.1"}, note: "INA226 #1 (U103) 2 mOhm"}
@@ -164,8 +167,8 @@ kelvin:
 #  on F.Cu only (EMI). They cool through F.Cu spreading; Q303 (0.55 W) is the warmest, est. +25 K.
 via_arrays:
   gnd_pads: {U301: "65", U502: "9"}
-  tabs: [Q302, Q305, Q401, Q403, Q101, Q102, Q201]
-  no_vias: [Q303, Q304, Q402, Q404, L301, L401, Q301]
+  tabs: [Q302, Q305, Q401, Q403, Q101, Q102, Q201, Q301]
+  no_vias: [Q303, Q304, Q402, Q404, L301, L401]
   pitch_mm: 1.0
   via: [0.6, 0.3]
   amps_per_via: 1.0           # 0.3-0.4 mm drill, 25 um plating, conservative for layer changes
@@ -173,7 +176,7 @@ via_arrays:
 # Current entry points on GND (Default class otherwise): F.Cu GND pour at the pins + vias to In1/B.Cu
 gnd_entries:
   - {ref: J101, pins: ["2", "3", "6", "7"], vias: 15, note: "battery and B-bus return, 15 A"}
-  - {ref: Q301, pins: ["1", "2", "3"], vias: 9, note: "PV return after the reverse FET, 8.4 A"}
+  - {ref: Q301, pins: ["1", "2", "3"], vias: 9, note: "PV return after the reverse FET, 8.4 A: 16 vias in the pour above the pins, 2 between them"}
   - {ref: J401, pins: ["2", "5", "6"], vias: 9, note: "Starlink + Witty return, 8 A"}
 
 # Rear-strip parts off the gap pad: >= 2 cm^2 own-net pour on F.Cu and on In2 [heat]
