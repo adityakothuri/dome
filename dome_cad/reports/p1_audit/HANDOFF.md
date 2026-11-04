@@ -125,6 +125,8 @@ Tools: a soldering iron with a heat-set insert tip, hex keys (2, 2.5 and 3 mm), 
    - Witty Pi power from J401, Pi link (J501) and Qwiic (J504) run back along the side channels under the battery's ends, then up behind the battery to the Pi.
    - Starlink DC from J401 runs forward to the well cover gland.
    - Leave 150 to 200 mm leads.
+   - The PV lead runs from J301 up over the 15 A inline fuse to its gland, which is 33 mm up the rear face since rev 9.
+   - The sensor breakout reads A's inside air. Mount it as high as its standoffs allow, toward the vent (it sits about 20 mm below the vent).
 8. **Cover kit.**
    - Bond the aluminium plate to the cover's inside with MS polymer, over the window.
    - Lay the gap pad on it.

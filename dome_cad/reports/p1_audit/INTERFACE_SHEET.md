@@ -49,7 +49,7 @@ Positions are the footprint origin in the board frame, from `design/placement/*.
 | Item | Housing hole | Board side |
 |---|---|---|
 | Power switch + LED ring | 12 mm hole, rear face, dish x 14, 33 mm up from the underside (rev 9) | J502 by cable (no line-up needed) |
-| PV in | M12 gland, rear face, x -14 | J301 by cable; MC4 pigtail outside |
+| PV in | M12 gland, rear face, x -14, 33 mm up (rev 9) | J301 by cable, routed up over the inline fuse (150 to 200 mm lead); MC4 pigtail outside |
 | AudioMoth USB-C | 12 mm bulkhead, rear face, x 31 | to the Pi's USB-A (not the board) |
 | Camera WiFi | RP-SMA bulkhead, rear face, x 0 | to the Pi (USB WiFi) |
 | Breather vent | M12, rear face, x -31 | sensor breakout beside it |
