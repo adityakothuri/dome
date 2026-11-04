@@ -22,6 +22,9 @@ The station runs on **three battery packs**: one inside the main unit and two th
 |---|---|
 | Circuit design (schematic) | **Done and checked.** Automated checks are clean, and two independent reviews went through every chip pin by pin. Nothing is miswired |
 | Part placement on the board | **Done.** It fits the enclosure exactly (checked against the 3D enclosure model) |
+| Fit in the P1 enclosure | **Checked twice**, the second time by measuring real distances, including plugs and cables. Re-checked after CAD revs 7 and 8. Nearest neighbour: the battery, 4.1 mm above the tallest part (FIT_CHECK.md) |
+| Sensor breakout board | **Schematic done, layout not started.** Or buy off-the-shelf sensor boards for TEDx (OPEN_QUESTIONS Q15) |
+| Package for the routing house | **Needs a refresh** after Q1-Q4, Q14 and Q15 are answered. The current copy has an old parts list |
 | Copper wiring between parts (routing) | **Not started. Being outsourced** |
 | Ordering, building, testing | Waiting on routing |
 
@@ -93,4 +96,5 @@ The charger chip is about $20 of each board's $88. Order 5 boards so that one da
 | `audit/POWER_BUDGET.md` | Power, runtime, charging, and the current in every connector and fuse |
 | `audit/INTERFACE_SHEET.md` | How the board fits the enclosure: holes, connectors, heights, cables |
 | `audit/BRINGUP.md` | Step-by-step first power-up, charger programming, demo setup, backup harness, travel |
+| `audit/FIT_CHECK.md` | Measured fit of the board, its plugs and cables inside A |
 | `audit/OPEN_QUESTIONS.md` | Decisions only Adi can make |

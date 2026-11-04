@@ -26,7 +26,7 @@ Tags used below:
 2. **A factory-new LT8491 does not charge.** It must be programmed once over I2C on the bench before the demo. There is no firmware yet to do it, so it needs a USB-to-I2C adapter and the register table. (BLOCKER B2)
 3. **Four decisions must be made before routing starts,** because they change parts: the charge-current resistor, the supervisor turn-on voltage, a Witty Pi output TVS, and a pack wake path. See OPEN_QUESTIONS.md Q1 to Q4. Each is a one-line change in `design/blocks/*.yaml` once decided.
 
-**The 3-week timeline is the biggest risk, more than the circuit.** Outsourced routing, then 4-layer 2 oz fab and assembly, then shipping, then bring-up takes about 16 to 24 days if nothing slips. The demo is 20 days away. Build the bypass harness in BRINGUP.md section 5 now, in parallel, so the demo does not depend on this board arriving on time.
+**The 3-week timeline is the biggest risk, more than the circuit.** Outsourced routing, then 4-layer 2 oz fab and assembly, then shipping, then bring-up takes about 16 to 24 days if nothing slips. The demo is 20 days away. Build the bypass harness in BRINGUP.md section 9 now, in parallel, so the demo does not depend on this board arriving on time.
 
 ## 2. What I checked and how
 
@@ -37,7 +37,7 @@ Tags used below:
 | Netlist vs design source | **170 nets, 0 missing, 0 extra** | `scripts/check_netlist.py` |
 | Sensor breakout ERC / pins / netlist | **0 / 0 / 0** | `make breakout` |
 | Schematic regenerates byte-identical from source | **PASS** | clean copy of HEAD, all 6 sheets identical |
-| PCB DRC with schematic parity (placement only) | **0 errors, 0 parity issues.** Warnings: 420 silkscreen, 9 DRU canary, 2 padstack. 499 unconnected (expected, not routed) | `kicad-cli pcb drc --schematic-parity --severity-all` |
+| PCB DRC with schematic parity (placement only) | **0 errors, 0 parity issues** on the rebuilt board (branch `audit/pcb-field-sync`, FIT_CHECK.md §3). The board file on main still shows 6 parity issues, field values only, until that branch is merged. Warnings: 420 silkscreen, 9 DRU canary, 2 padstack. 499 unconnected (expected, not routed) | `kicad-cli pcb drc --schematic-parity --severity-all` |
 | Placement gate | **348 placed, 0 staged, 0 errors** | `scripts/check_place.py` |
 | 3D height gate | **295 models, 0 violations, 0 without a model.** Tallest J101 13.0 mm (limit 15.5 mm in the rear strip) | `scripts/check_3d.py` |
 | Pin-by-pin datasheet review | All 5 sheets plus the breakout; 2 independent reviewers | `audit/evidence/` notes |
@@ -88,7 +88,7 @@ Sources: your brief (the pasted audit prompt) and the spec `design/prompt.md` Re
 | # | Ref | Issue | Fix | Status |
 |---|---|---|---|---|
 | B1 | U301 | **LT8491EUKJ#PBF: 1 in stock at JLCPCB/LCSC** (C3682882, checked 3 Nov). The other two LT8491 listings have 0. No pin-compatible substitute exists. | Buy 5 to 6 from Analog Devices, Digi-Key or Mouser today and consign them to JLCPCB ("parts from global sourcing" or "consigned parts"). Their stock is UNVERIFIED. **This is the longest-lead item; do it first.** | Open, needs purchase |
-| B2 | U301 | **A factory-new LT8491 does not charge.** BOOT_INIT_CHRG_EN = 0 (DS p.29) reloads at every power-up. Other factory defaults are also wrong: UV_S0 5.04 V (won't charge into an open pack), TBAT_MAX 50 °C, Stage 3 (float) off. Only the MCU can reach this I2C bus, and there is no firmware. | One-time bench programming over TP505/TP506 with a 3.3 V USB-I2C adapter while the MCU is held in reset (BRINGUP.md step 6, register table in `docs/calcs/mppt.md` §9). Long term, add it to the MCU firmware. | Open, procedure written |
+| B2 | U301 | **A factory-new LT8491 does not charge.** BOOT_INIT_CHRG_EN = 0 (DS p.29) reloads at every power-up. Other factory defaults are also wrong: UV_S0 5.04 V (won't charge into an open pack), TBAT_MAX 50 °C, Stage 3 (float) off. Only the MCU can reach this I2C bus, and there is no firmware. | One-time bench programming over TP505/TP506 with a 3.3 V USB-I2C adapter while the MCU is held in reset (BRINGUP.md section 4, register table in `docs/calcs/mppt.md` §9). Long term, add it to the MCU firmware. | Open, procedure written |
 | B3 | U502 | **LM5169PDDAR: 0 in stock** at JLCPCB and LCSC. | **Fixed.** LM5169PQDDARQ1 (C5665169, 83 in stock): same PFM / 0.65 A / hiccup option, same DDA package and pinout (TI SNVSBZ3A Table 6-1 vs SNVSBS7B Table 5-1). | **Fixed (C1)** |
 
 ### MAJOR
