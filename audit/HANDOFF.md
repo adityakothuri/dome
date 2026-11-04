@@ -23,8 +23,8 @@ The station runs on **three battery packs**: one inside the main unit and two th
 | Circuit design (schematic) | **Done and checked.** Automated checks are clean, and two independent reviews went through every chip pin by pin. Nothing is miswired |
 | Part placement on the board | **Done.** It fits the enclosure exactly (checked against the 3D enclosure model) |
 | Fit in the P1 enclosure | **Checked twice**, the second time by measuring real distances, including plugs and cables. Re-checked after CAD revs 7 and 8. Nearest neighbour: the battery, 4.1 mm above the tallest part (FIT_CHECK.md) |
-| Sensor breakout board | **Schematic done, layout not started.** Or buy off-the-shelf sensor boards for TEDx (OPEN_QUESTIONS Q15) |
-| Package for the routing house | **Needs a refresh** after Q1-Q4, Q14 and Q15 are answered. The current copy has an old parts list |
+| Sensor board | **For TEDx: two off-the-shelf Qwiic boards** (BME688, SHTC3), about $40. Our own breakout comes later |
+| Package for the routing house | **Ready:** `release/Dome_A_routing_handoff_2026-11-03.zip`, rebuilt 3 Nov from the final design. It passes the routing house's own acceptance check (0 errors, 0 mismatches) |
 | Copper wiring between parts (routing) | **Not started. Being outsourced** |
 | Ordering, building, testing | Waiting on routing |
 
@@ -38,13 +38,17 @@ This audit found and fixed:
 
 1. **Buy the solar charger chip now.** Only one is left at the board maker (JLCPCB). Order about 6 from Analog Devices, Digi-Key or Mouser and send them to JLCPCB. This is the item most likely to delay everything.
 2. **Program the charger chip once per board** on the bench before the demo. It takes about 15 minutes with a small USB adapter, and the steps are written down in BRINGUP.md. A new chip does not charge until this is done.
-3. **Answer four small design questions** before routing starts: charge current, startup voltage, one extra protection part, and a battery wake option. Each is a one-part change. See OPEN_QUESTIONS.md.
+3. **Send the routing package** and agree a turnaround of 4 working days or less. The four design questions are settled:
+   - charge current lowered to suit the packs;
+   - the board now starts from batteries alone;
+   - a surge protector goes in the Witty Pi cable;
+   - the battery wake option is left for the field version.
 
 ## Timeline
 
 | Step | Typical time | Running total |
 |---|---|---|
-| Answer questions, apply small changes | 1 day | day 1 |
+| Questions answered, changes applied | done | day 0 |
 | Outsourced routing | 3-7 days | day 4-8 |
 | Our check of the routed board | 1 day | day 5-9 |
 | JLCPCB 4-layer heavy copper boards + assembly | 6-10 days | day 11-19 |

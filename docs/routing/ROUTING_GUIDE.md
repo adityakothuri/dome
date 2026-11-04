@@ -290,10 +290,9 @@ From `docs/heat_plan.md`:
 3. **Factory files from the routed board, for JLCPCB:**
    - Gerbers;
    - drill files;
-   - the pick-and-place (CPL) file, top side only.
-
-   We generate the BOM from the schematic. JLC settings: 4 layers, 1.6 mm, 2 oz outer / 1 oz inner,
-   JLC04161H-7628, via tenting or plugging as in section 8.
+   - the pick-and-place (CPL) file, top side only;
+   - no BOM: we generate it from the schematic;
+   - JLC settings: 4 layers, 1.6 mm, 2 oz outer / 1 oz inner, JLC04161H-7628, via tenting or plugging as in section 8.
 4. **A short list** of any part you had to move (ref, from, to, why), and any rule you could not meet.
 5. **An IPC-2152 check** (any calculator is fine) for the battery, PV, MPPT-out and Starlink paths, at the widths
    you used.
