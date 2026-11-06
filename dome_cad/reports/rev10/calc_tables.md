@@ -24,15 +24,15 @@
 | tail lane | wire | 8.8 |
 | riser L | wire | 8.2 |
 | riser R | wire | 5.7 |
-| sensor box (printed) | printed_box | 13.1 |
-- cavity_cm3: **1948.4** (A's closed outer body minus shell, cover, adapter, well cover, heat plate, sensor box and the two open rear-corner pockets (rev10 STEPs))
+| sensor chamber (in the cover) | printed_box | 22.8 |
+- cavity_cm3: **1948.8** (A's closed outer body minus shell, cover (with its sensor chamber), adapter, well cover, heat plate and the two open rear-corner pockets (rev10 STEPs))
 - components_cm3: **935.5** (sum of component envelopes inside the cavity (Pi stack, brick, boost, GV-5 reserve, relay, BME688, bus + fuses, optional WiFi))
-- keepouts_cm3: **136.5** (plug rooms, lead ends, ribbon room, Starlink lead, sensor box, rear port bodies)
-- wiring_allowance_cm3: **268.0** (25 % of components + keep-outs, as the brief asks)
+- keepouts_cm3: **146.3** (plug rooms, lead ends, ribbon room, Starlink lead, sensor chamber, rear port bodies)
+- wiring_allowance_cm3: **270.4** (25 % of components + keep-outs, as the brief asks)
 - wire_lanes_reserved_cm3: **58.9** (the wiring lanes actually reserved in layout.json (for comparison with the 25 % allowance))
-- needed_cm3: **1339.9** ((components + keep-outs) x 1.25)
-- packing_pct: **68.8** (needed / cavity)
-- free_cm3: **608.4** (cavity - needed)
+- needed_cm3: **1352.2** ((components + keep-outs) x 1.25)
+- packing_pct: **69.4** (needed / cavity)
+- free_cm3: **596.6** (cavity - needed)
 
 ## Thermal cases
 | Case | Heat in air W | Heat on plate W | Air C | Plate C | SoC C (low-profile sink) | SoC C (bare) | Boost case C | Throttles | Brick over 45 C |
@@ -116,10 +116,9 @@ Starlink on 4.0 h + boot 0.65 h a day.
 |---|---|---|
 | Starlink Mini | 1100.0 | A |
 | a_shell | 141.0 | A |
-| a_cover | 39.0 | A |
+| a_cover | 42.0 | A |
 | adapter | 36.0 | A |
 | well_cover | 3.0 | A |
-| sensor_box | 4.0 | A |
 | stand_bar | 20.0 | A |
 | heat_plate | 72.0 | A |
 | brick_A | 816.0 | A |
@@ -158,6 +157,6 @@ Totals: {'Mini + A + 2B': {'mass_g': 4436.0, 'cg_h': [-0.8, -73.2, 33.6]}, 'Mini
 | 90 | 10.8 | 0.0 |
 
 ## Layout options
-- **A. Power bay in the tip (chosen)** (21/25): fit 5 (fits; packing 68.8 % of the cavity; shell unchanged); heat 4; CG 4; cable 3; assembly 5
+- **A. Power bay in the tip (chosen)** (21/25): fit 5 (fits; packing 69.4 % of the cavity; shell unchanged); heat 4; CG 4; cable 3; assembly 5
 - **B. Pi stack beside the brick** (14/25): fit 1 (needs 152 mm of inner width; A has 147.2: grows 4.8 mm in x (packs move out, system 10 mm wider than rev9, 22 mm past the dish)); heat 3; CG 3; cable 4; assembly 3
 - **C. Vertical stack along the adapter axis** (11/25): fit 1 (needs 116 mm of inner depth; A has 81: grows 35 mm in z (A 35 mm deeper, dish farther off the ground)); heat 2; CG 2; cable 4; assembly 2

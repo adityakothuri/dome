@@ -24,7 +24,7 @@ from assemble_v52 import colour  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 ST10 = ROOT / "step" / "rev10"
 PARTS = [("a_shell", 0.12), ("a_cover", 0.16), ("adapter", 0.10), ("heat_plate", (0.62, 0.64, 0.67)), ("well_cover", 0.14),
-         ("sensor_box", (0.48, 0.27, 0.72)), ("b_side_r", 0.20), ("b_side_r_lid", 0.24), ("b_side_l", 0.20), ("b_side_l_lid", 0.24),
+         ("b_side_r", 0.20), ("b_side_r_lid", 0.24), ("b_side_l", 0.20), ("b_side_l_lid", 0.24),
          ("stand_panel", 0.16), ("stand_bar", 0.16)]
 RESERVED = ("GV-5-MOD MPPT (reserved)", "USB WiFi adapter (optional)")
 
@@ -58,11 +58,10 @@ def print_set():
     flip = ("x180", lambda s: s.rotate(cq.Vector(), cq.Vector(1, 0, 0), 180))
     parts = [
         ("step/rev10/dome_p1r10_a_shell.step", 1, X180, "dish side down", "in the two rear-corner connector pockets, under the pocket housings and the Powerpole sleeves, and the v41 flank-rail steps (as rev9)"),
-        ("step/rev10/dome_p1r10_a_cover.step", 1, EP.ASIS, "outer face down", "none"),
+        ("step/rev10/dome_p1r10_a_cover.step", 1, EP.ASIS, "outer face down (sensor chamber stands up from it)", "none"),
         ("step/rev10/dome_p1r10_adapter.step", 1, EP.ASIS, "base-side face down, latch teeth up", "none"),
         ("step/dome_A_v41_release_key.step", 1, X180, "flat, channel side up", "none"),
         ("step/rev10/dome_p1r10_well_cover.step", 1, EP.ASIS, "plate down, lip up", "none"),
-        ("step/rev10/dome_p1r10_sensor_box.step", 1, flip, "roof down, open rim and flange up (NEW)", "none"),
         ("step/rev10/dome_p1r10_b_side_r.step", 1, EP.ASIS, "floor down", "under the connector block only (5 mm, build plate only)"),
         ("step/rev10/dome_p1r10_b_side_l.step", 1, EP.ASIS, "floor down", "under the connector block only (5 mm, build plate only)"),
         ("step/rev10/dome_p1r10_b_side_r_lid.step", 1, X180, "dish side down", "none"),
@@ -78,7 +77,7 @@ def print_set():
 
     def wl(rows, title, first, _bought, path):
         orig(rows, "# Print list: Dome P1 rev10 (A + two slide-on side packs + kickstand)",
-             "Changed from rev9: a_cover, stand_bar, and the new sensor_box. Every other part is identical to rev9: if you already printed those, keep them.",
+             "Changed from rev9: a_cover (with the sensor chamber printed in) and stand_bar. Every other part is identical to rev9: if you already printed those, keep them.",
              bought, ROOT / "reports" / "rev10" / "print_list_rev10.md")
     EP.write_list = wl
     EP.main("p1")

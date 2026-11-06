@@ -6,7 +6,7 @@ These are hand calculations on real CAD geometry. Nothing was simulated, printed
 
 ## 0. The short version
 
-- **Everything fits in rev9's shell.** The parts, their plug and cable room, and a 25 % wiring allowance use **69 %** of A's inside space. That leaves 608 cm³ free, so no dimension of A grows.
+- **Everything fits in rev9's shell.** The parts, their plug and cable room, and a 25 % wiring allowance use **69 %** of A's inside space. That leaves 597 cm³ free, so no dimension of A grows.
 - **The new power path:**
   - 12.8 V battery bus → **Mean Well RSDW60F-24** boost to 24 V → Starlink Mini.
   - The **Relay 3 Click** turns the boost on and off through its remote pin.
@@ -27,7 +27,7 @@ These are hand calculations on real CAD geometry. Nothing was simulated, printed
   - It holds 23 parts plus 2 grouping nodes, which are the 25 products you counted.
   - Every bounding box matches your table to 0.0 mm. Details are in `rev9_input_audit.md`.
 - **Why your sizes looked big:** the file is tilted 35° on the stand, so each box is drawn around a tilted part. The brick measures 140.6 x 85.8 x 83.6 that way, but it is really 140 x 56 x 65. The audit gives both sizes for every part.
-- **Usable inside space:** 1998 cm³ in rev9, measured with real solid booleans (the box minus every printed part and the open corner pockets). Rev10's wider plate and sensor box take 50 cm³ of that, leaving **1948 cm³**.
+- **Usable inside space:** 1998 cm³ in rev9, measured with real solid booleans (the box minus every printed part and the open corner pockets). Rev10's wider plate and the sensor chamber's walls take 50 cm³ of that, leaving **1949 cm³**.
 - **Existing checks:** both rev9 audits re-ran clean, with all 184 checks passing and no failures. Things that were already marginal:
   - The side-pack walls are 1.6 mm, under the 2 mm rule, which was a deliberate choice.
   - Three inherited thin spots: the cord-seal lip, the adapter's key channel and the key tips.
@@ -43,13 +43,13 @@ These are hand calculations on real CAD geometry. Nothing was simulated, printed
 
 | | cm³ | What it means |
 |---|---|---|
-| Usable inside space | **1948** | All the air inside A once the parts are in |
+| Usable inside space | **1949** | All the air inside A once the parts are in |
 | Component envelopes | 936 | Brick 517, Pi stack 218, GV-5 reserve 64, bus + fuses 55, optional WiFi 34, relay 32, boost 14, sensor 2 |
-| Keep-outs | 137 | Plug rooms, lead ends, the GV-5 ribbon, the Starlink lead, the sensor box, the rear port bodies |
-| Wiring allowance (25 %) | 268 | The brief's rule of thumb. The lanes actually reserved in the layout total 59 cm³ |
-| **Needed** | **1340** | (components + keep-outs) x 1.25 |
+| Keep-outs | 146 | Plug rooms, lead ends, the GV-5 ribbon, the Starlink lead, the sensor chamber, the rear port bodies |
+| Wiring allowance (25 %) | 270 | The brief's rule of thumb. The lanes actually reserved in the layout total 59 cm³ |
+| **Needed** | **1352** | (components + keep-outs) x 1.25 |
 | **Packing efficiency** | **69 %** | Needed ÷ space |
-| Free | 608 | |
+| Free | 597 | |
 
 **In plain words:** about two thirds of A's inside is spoken for, once you count generous room for wires. The last third is spread out in pockets rather than in one block, but the parts aren't crammed.
 
@@ -63,7 +63,7 @@ These are hand calculations on real CAD geometry. Nothing was simulated, printed
 
 - **A** (chosen) keeps rev9's battery and Pi positions.
   - The boost converter, and later the GV-5, sit on the aluminium plate under the brick.
-  - The bus, fuses and a sealed sensor box go in the empty tip, the free space forward of the brick.
+  - The bus and fuses go in the empty tip, the free space forward of the brick. So does the sensor chamber, which is printed as part of the cover.
   - The relay sits in the tail bay under the Pi.
 - **B** needs 152 mm of inside width and A has 147.2, so A would grow 4.8 mm on each side. The whole system would then reach 22 mm past each dish edge.
 - **C** needs 116 mm of inside depth and A has 81, so A would grow 35 mm deeper. That pushes the dish farther from the ground and puts the Pi against the dish's warm back.
@@ -197,7 +197,7 @@ Every fuse is above its peak current and below its wire's rating, and no wire lo
 | Witty Pi feed | Bus → channel L → riser L → Witty Pi screw terminal | 300 mm | WAGO → 5 A fuse → KF350 terminal | 120 mm | 6 mm |
 | Relay control | Witty Pi pass-through header → relay | 200 mm | Dupont jumpers (5 V, GND, GPIO) | 120 mm | 3 mm |
 | Relay to boost remote | Relay NC contact → channel L → boost pins 3 + 2 | 250 mm | Screw terminal → soldered | 120 mm | 4 mm (22 AWG) |
-| BME688 | Sensor box slot → channel R → riser R → Pi | 200 mm | Qwiic / STEMMA QT 4-pin | 120 mm | 5 mm |
+| BME688 | Sensor chamber slot → channel R → riser R → Pi | 200 mm | Qwiic / STEMMA QT 4-pin | 120 mm | 5 mm |
 | AudioMoth | USB-C bulkhead → Pi USB-A | 150 mm | USB-C (panel) to USB-A | none | 25 mm (5 x OD) |
 | Camera WiFi (optional) | RP-SMA bulkhead → WiFi dongle | 100 mm | RG178 pigtail | none | 18 mm |
 | Power switch | Switch → Witty Pi button and LED pins | 150 mm | 4 x 24 AWG | none | 3 mm |

@@ -2,14 +2,14 @@
 
 6 November 2026. This is a CAD-only report. The checks come from `scripts/audit_rev10.py`, and the full results are in `validation_checks.md` and `clearances_rev10.md`.
 
-**Result: 149 checks, 0 failures, 5 notes.** Nothing here was printed, measured or simulated.
+**Result: 139 checks, 0 failures, 4 notes.** Nothing here was printed, measured or simulated.
 
 ## 1. Interference
 
 | Group | Pairs | Result |
 |---|---|---|
-| Every printed part vs the Starlink STEP | 12 | 0 mm³ overlap. Smallest gap 0.04 mm (adapter, as in rev9, by design) |
-| Housing parts vs each other (shell, cover, adapter, well cover, plate, sensor box, bar, panel) | 28 | 0 mm³. Plate and sensor box sit on the cover's inner face (0.00 mm gap, MS polymer bond) |
+| Every printed part vs the Starlink STEP | 11 | 0 mm³ overlap. Smallest gap 0.04 mm (adapter, as in rev9, by design) |
+| Housing parts vs each other (shell, cover, adapter, well cover, plate, bar, panel) | 21 | 0 mm³. The plate sits on the cover's inner face (0.00 mm gap, MS polymer bond). The sensor chamber is part of the cover, and the BME688 and vent nut sit inside it with 0 mm³ overlap |
 | Bought parts, connector bodies and zones vs the housing | 43 | 0 mm³ except where a part is meant to sit (bricks in their packs, Powerpoles in their windows) |
 | Bought parts and zones vs each other | 862 | 0 mm³ between any two parts. Wiring lanes run into the parts they feed, by design. Every pair is listed in `clearances_rev10.md` |
 
@@ -22,7 +22,7 @@ Tightest clearances worth knowing:
 
 ## 2. Valid solids
 
-- **One valid solid each:** every printed part and the cut plate is one valid solid (BRepCheck), 13 parts in all.
+- **One valid solid each:** every printed part and the cut plate is one valid solid (BRepCheck), 12 parts in all. The cover and its sensor chamber are a single solid.
 - **Unchanged parts:** the parts rev10 doesn't change are identical to rev9 (same volume, area, face count and bounding box). Those are the shell, adapter, well cover, both packs, both lids and the panel.
 - **Assembly file:** the assembly STEP re-imports as 36 parts, all valid. Its lowest point is at Z 0.00, so it stands on the ground.
 
@@ -31,17 +31,16 @@ Tightest clearances worth knowing:
 | Part | Rev10 status | Size mm | Print orientation | Supports | Walls |
 |---|---|---|---|---|---|
 | a_shell | same as rev9 | 151 x 191 x 84 | dish side down | rear-corner pockets, Powerpole sleeves, v41 rail steps | median 2.0; 0.3 % under 1.2 |
-| a_cover | **changed** | 151 x 190 x 3 | outer face down | none | median 3.0; 5.5 % under 1.2: the inherited cord-groove lip (0.7 mm) |
+| a_cover | **changed** | 151 x 190 x 34 (the sensor chamber stands 31 mm up from the plate) | outer face down | none: chamber walls are vertical, its roof is 45° | median 3.0; 4.3 % under 1.2: the inherited cord-groove lip (0.7 mm) |
 | adapter | same | 151 x 147 x 4 | base side down, latch teeth up | none | median 3.0 |
 | release key | same (v41) | 86 x 123 x 3 | flat | none | median 3.0; tips thin by design |
 | well cover | same | 57 x 35 x 4 | plate down | none | 7.9 % under 1.2: the inherited lip |
-| **sensor box** | **new** | 35 x 35 x 20 | roof down | none | 1.6 mm walls (not structural); only the flange's chamfer edge is under 1.2 |
 | b_side_r / l | same | 79 x 172 x 72 | floor down | 5 mm under the connector block | 1.6 by design |
 | lids r / l | same | 60 x 172 x 3 | dish side down | none | 1.6 |
 | stand panel | same | 149 x 126 x 6 | outer face down | none | 6.0 |
 | **stand bar** | **changed** | 139 x 42 x 6 | outer face down | none | 5.5 or more |
 
-The print-ready STLs are in `stl/print/rev10/`, and `print_list_rev10.md` has quantities and masses. **If you already printed rev9, reprint only the cover, the stand bar and the new sensor box.**
+The print-ready STLs are in `stl/print/rev10/`, and `print_list_rev10.md` has quantities and masses. **If you already printed rev9, reprint only the cover (it now includes the sensor chamber) and the stand bar.**
 
 ## 4. Sealing and the IP67 plan for the Congo
 
@@ -51,8 +50,8 @@ The print-ready STLs are in `stl/print/rev10/`, and `print_list_rev10.md` has qu
 |---|---|---|
 | Cover to shell | 1.5 mm silicone cord, 20 % squeeze, 8 x M3 | Keep it. Test with 30 min at 300 mm under water |
 | Plate window | Plate bonded with MS polymer round a 4 mm rim | Keep it. Run the bead all the way round, with no gaps at the corners |
-| Sensor vent (new) | M12 ePTFE vent, IP69K, its own O-ring in the cover | Same part as the rear breather. Its box is sealed inside A, so a leak at the box would stay in the box |
-| Sensor box cable slot | Butyl putty | Pot it with silicone for the field |
+| Sensor vent (new) | M12 ePTFE vent, IP69K, its own O-ring in the cover | Same part as the rear breather. The vent opens into the sensor chamber, which is walled off inside A |
+| Sensor chamber cable slot | Butyl putty | Pot it with silicone for the field |
 | Rear ports (5) | Gland, vent, IP67 switch, IP67 USB-C, IP67 RP-SMA, all O-ring sealed | Keep them. Fit dust caps on the USB-C and RP-SMA when nothing is plugged in |
 | Powerpole windows | Held with a drop of CA (rev6) | Pot them in epoxy (rev9 plan). An open window is a direct leak path |
 | Well cover glands | M12 + M16 (rev9) | Keep them. Blank the unused Ethernet gland with a plug |

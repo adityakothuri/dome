@@ -175,12 +175,12 @@ def plan_interior():
 # =====================================================================================================
 def section_adapter():
     yv = -43.17
-    P = {n: load(n) for n in ("a_shell", "a_cover", "adapter", "stand_bar", "b_side_r", "b_side_l", "b_side_r_lid", "b_side_l_lid", "sensor_box")}
+    P = {n: load(n) for n in ("a_shell", "a_cover", "adapter", "stand_bar", "b_side_r", "b_side_l", "b_side_r_lid", "b_side_l_lid")}
     dish = cq.importers.importStep(str(ROOT / "references" / "Starlink_G4_Mini_Dish.stp")).val().Solids()[0]
     fig, ax = plt.subplots(figsize=(15, 7.6))
     fill_loops(ax, section_loops(dish, "y", yv), "#E4E6EA", GREY, 0.6)
     style = {"adapter": (PURPLE_L, PURPLE), "a_shell": ("#B9BCC2", INK), "a_cover": ("#B9BCC2", INK), "stand_bar": ("#9EA2A9", INK),
-             "b_side_r": ("#A9B8C9", INK), "b_side_l": ("#A9B8C9", INK), "b_side_r_lid": ("#C3D0DE", INK), "b_side_l_lid": ("#C3D0DE", INK), "sensor_box": (PURPLE_L, PURPLE)}
+             "b_side_r": ("#A9B8C9", INK), "b_side_l": ("#A9B8C9", INK), "b_side_r_lid": ("#C3D0DE", INK), "b_side_l_lid": ("#C3D0DE", INK)}
     for n, s in P.items():
         fc, ec = style[n]
         fill_loops(ax, section_loops(s, "y", yv), fc, ec, 0.8, z=3)
@@ -226,8 +226,7 @@ def exploded():
              ("well_cover", PRINTED, (0, 0, -95), "Well cover, Starlink DC gland", "R"),
              ("a_shell", PRINTED, (0, 0, -150), "A shell (unchanged)", "L"),
              ("heat_plate", METAL, (0, 0, -330), "Heat plate 124 x 72 x 3 (rev10: wider)", "L"),
-             ("sensor_box", pur, (0, 0, -330), "Sensor box (NEW), bonded on the cover", "R"),
-             ("a_cover", PRINTED, (0, 0, -390), "A cover (rev10: wider window, sensor vent hole)", "L"),
+             ("a_cover", PRINTED, (0, 0, -390), "A cover (rev10: wider window, sensor chamber + vent built in)", "L"),
              ("stand_bar", (0.45, 0.4, 0.55), (0, 30, -450), "Hinge bar (rev10: vent clearance hole)", "R"),
              ("stand_panel", RV.STAND_P, (0, -20, -520), "Back panel (kickstand)", "L"),
              ("b_side_r", PACK, (170, -80, -170), "Side pack R", "L"), ("b_side_r_lid", LID, (170, -80, -100), "", None),
@@ -261,7 +260,7 @@ def exploded():
     f1, f2 = RV.font_of(46), RV.font_of(30)
     d.text((30, H + 20), "Exploded along the fitting axis (the dish normal); packs slide on from behind", fill=(107, 47, 168), font=f1)
     d.text((30, H + 90), "Question: in what order do the parts go together?", fill=(34, 34, 34), font=f2)
-    d.text((30, H + 135), "Bottom to top = fitting order: adapter onto the dish, then A (brick, Pi stack, ports), then the cover kit (plate, boost, relay, bus, sensor box),", fill=(34, 34, 34), font=f2)
+    d.text((30, H + 135), "Bottom to top = fitting order: adapter onto the dish, then A (brick, Pi stack, ports), then the cover kit (plate, boost, relay, bus, BME688),", fill=(34, 34, 34), font=f2)
     d.text((30, H + 175), "cover screws, hinge bar and panel. Flat-shaded B-rep from the rev10 STEPs, not a photoreal render. Purple-labelled parts are new in rev10.", fill=(34, 34, 34), font=f2)
     out.save(IMG / "03_exploded.png")
     (IMG / "03_exploded_raw.png").unlink()
@@ -365,7 +364,7 @@ def wiring():
         if zz["kind"] == "wire":
             ax2.add_patch(Rectangle((z[0], z[2]), z[1] - z[0], z[3] - z[2], fc="#FFE3A8", ec="#C8962E", lw=0.7, zorder=2))
             ax2.text((z[0] + z[1]) / 2, (z[2] + z[3]) / 2, n, fontsize=6.3, ha="center", va="center", rotation=90 if (z[3] - z[2]) > 3 * (z[1] - z[0]) else 0, zorder=5)
-        elif n in ("bus + fuses", "boost 12 to 24 V", "relay (Starlink on/off)", "Pi stack", "A brick", "GV-5-MOD MPPT (reserved)", "sensor box (printed)", "Starlink DC lead + glands"):
+        elif n in ("bus + fuses", "boost 12 to 24 V", "relay (Starlink on/off)", "Pi stack", "A brick", "GV-5-MOD MPPT (reserved)", "sensor chamber (in the cover)", "Starlink DC lead + glands"):
             ax2.add_patch(Rectangle((z[0], z[2]), z[1] - z[0], z[3] - z[2], fc="none", ec=PURPLE if n not in INHERIT else GREY, lw=1.0, ls="-" if n != "GV-5-MOD MPPT (reserved)" else "--", zorder=3))
             ax2.text(z[0] + 1, z[3] - 1, n, fontsize=6.6, va="top", color=PURPLE if n not in INHERIT else GREY, zorder=5)
     routes = {"brick -> main fuse -> bus": [(-72, -95), (-66, -95), (-66, -56), (-30, -50)],
@@ -420,7 +419,7 @@ def overlay():
     ax.grid(color="#EEEEEE", lw=0.5)
     title(ax, "rev9 (grey, dashed) vs rev10 (purple), plan from the cover side")
     caption(fig, "What changed from rev9?",
-            "Gone: the custom PCB and its plug rooms, the 2-way B fuse block, the board's sensor breakout. New: boost + GV-5 reserve on a wider plate, relay in the tail bay, bus + fuses and a vented sensor box in the tip. "
+            "Gone: the custom PCB and its plug rooms, the 2-way B fuse block, the board's sensor breakout. New: boost + GV-5 reserve on a wider plate, relay in the tail bay, bus + fuses and a vented sensor chamber (printed in the cover) in the tip. "
             "Unchanged: brick, Pi stack, shell, adapter, packs, Powerpoles, ports.")
     fig.subplots_adjust(left=0.08, right=0.98, top=0.94, bottom=0.1)
     save(fig, "06_overlay_rev9")

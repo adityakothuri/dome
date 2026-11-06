@@ -80,7 +80,7 @@ def bought():
         rb = rb.fuse(ubox(rx, rx + 19.0, r[2] + 2.0, r[2] + 17.5, 5.6, 5.6 + 15.3))
     rb = rb.fuse(ubox(r[0] + 2.0, r[1] - 2.0, r[3] - 7.5, r[3] - 0.5, 5.6, 5.6 + 10.0))
     out["Relay 3 Click"] = (rb, "control", RED)
-    # BME688 breakout on the sensor box's posts
+    # BME688 breakout on the sensor chamber's posts
     s = comp("BME688 sensor")["zone"]
     out["BME688 breakout"] = (ubox(s[0], s[1], s[2], s[3], s[5], s[6]), "sensor", GREEN)
     # bus + fuses bundle (zone as drawn)

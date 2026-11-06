@@ -44,7 +44,7 @@ def comp(n):
 def volume_budget(P):
     body = A.oriented(A.to_dish(M.poly_prism(M.a_plan(), 0.0, L.D, r=L.R_V).intersect(M.envelope(L.Y_TAIL - 5, L.Y_THIN + 5, inset=0.0))))
     cav = body
-    for n in ("a_shell", "a_cover", "adapter", "well_cover", "heat_plate", "sensor_box"):
+    for n in ("a_shell", "a_cover", "adapter", "well_cover", "heat_plate"):
         cav = cav.cut(P[n])
     b = L.CONN_BLOCK
     for sx in (1, -1):
@@ -52,7 +52,7 @@ def volume_budget(P):
         cav = cav.cut(A.oriented(A.to_dish(pk if sx > 0 else pk.mirror("YZ"))))
     cav = max(cav.Solids(), key=lambda s: s.Volume())
     V = cav.Volume() / 1000
-    put("cavity_cm3", round(V, 1), "A's closed outer body minus shell, cover, adapter, well cover, heat plate, sensor box and the two open rear-corner pockets (rev10 STEPs)")
+    put("cavity_cm3", round(V, 1), "A's closed outer body minus shell, cover (with its sensor chamber), adapter, well cover, heat plate and the two open rear-corner pockets (rev10 STEPs)")
     Z = RP.zones()
     rows = []
     groups = {"component": [], "keepout": [], "wire": []}
@@ -73,7 +73,7 @@ def volume_budget(P):
     wire_zone_v = sum(v for _, v in groups["wire"])
     need = (comp_v + keep_v) * 1.25
     put("components_cm3", round(comp_v, 1), "sum of component envelopes inside the cavity (Pi stack, brick, boost, GV-5 reserve, relay, BME688, bus + fuses, optional WiFi)")
-    put("keepouts_cm3", round(keep_v, 1), "plug rooms, lead ends, ribbon room, Starlink lead, sensor box, rear port bodies")
+    put("keepouts_cm3", round(keep_v, 1), "plug rooms, lead ends, ribbon room, Starlink lead, sensor chamber, rear port bodies")
     put("wiring_allowance_cm3", round((comp_v + keep_v) * 0.25, 1), "25 % of components + keep-outs, as the brief asks")
     put("wire_lanes_reserved_cm3", round(wire_zone_v, 1), "the wiring lanes actually reserved in layout.json (for comparison with the 25 % allowance)")
     put("needed_cm3", round(need, 1), "(components + keep-outs) x 1.25")
@@ -94,7 +94,7 @@ def layouts():
     # C: vertical column under the dish: brick flat (56 deep) + Pi stack (40) + plate kit (20)
     need_d_C = brick["w"] + pi[2] + 20.0
     c = [
-        dict(name="A. Power bay in the tip (chosen)", desc="rev9 frame kept: brick flat against the top floor in the middle, Pi stack over the tail, boost and the GV-5 reserve on the aluminium plate under the brick, bus + fuses and the sealed sensor box in the tip, relay in the tail bay under the Pi",
+        dict(name="A. Power bay in the tip (chosen)", desc="rev9 frame kept: brick flat against the top floor in the middle, Pi stack over the tail, boost and the GV-5 reserve on the aluminium plate under the brick, bus + fuses and the sensor chamber (part of the cover) in the tip, relay in the tail bay under the Pi",
              fit=5, fit_note=f"fits; packing {N['packing_pct']['value']} % of the cavity; shell unchanged",
              heat=4, heat_note="boost and MPPT losses go straight out through the plate; the Pi is 65 mm from the boost; the brick sits between them",
              cg=4, cg_note="heaviest part (brick, 816 g) in the middle of A, 37 mm deep: same CG as rev9",
@@ -293,7 +293,7 @@ def mass_tipping(P):
     dish = cq.importers.importStep(str(ROOT / "references" / "Starlink_G4_Mini_Dish.stp")).val()
     to_h = lambda c: np.array([c.x, c.y, -9.5 - c.z])  # noqa: E731
     ml = [("Starlink Mini", J["masses_g"]["starlink_mini"], to_h(dish.Center()), "A")]
-    for n in ("a_shell", "a_cover", "adapter", "well_cover", "sensor_box", "stand_bar"):
+    for n in ("a_shell", "a_cover", "adapter", "well_cover", "stand_bar"):
         ml.append((n, P[n].Volume() * asa, to_h(P[n].Center()), "A"))
     ml.append(("heat_plate", P["heat_plate"].Volume() * J["masses_g"]["plate_density_g_cm3"] / 1000, to_h(P["heat_plate"].Center()), "A"))
     for n, key in (("brick_A", "A brick"), ("pi_stack", "Pi stack"), ("boost RSDW60F-24", "boost 12 to 24 V"), ("Relay 3 Click", "relay (Starlink on/off)"),
@@ -365,7 +365,7 @@ def mass_tipping(P):
 # =====================================================================================================
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    P = {n: load(n) for n in ("a_shell", "a_cover", "adapter", "well_cover", "heat_plate", "sensor_box", "stand_bar", "stand_panel",
+    P = {n: load(n) for n in ("a_shell", "a_cover", "adapter", "well_cover", "heat_plate", "stand_bar", "stand_panel",
                               "b_side_r", "b_side_r_lid", "b_side_l", "b_side_l_lid")}
     rows, groups = volume_budget(P)
     layouts()

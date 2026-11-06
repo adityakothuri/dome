@@ -37,7 +37,7 @@
 | 24 | Adhesive heat-shrink butt splices + heat shrink | | 1 kit | ESTIMATE 10 | |
 | 25 | Adhesive cable-tie mounts + small zip ties | | 1 pack | ESTIMATE 5 | |
 | 26 | VHB tape (relay, cable mounts) | 3M 5952 class | 1 roll | ESTIMATE 10 | |
-| 27 | Butyl putty (sensor box cable slot) | | 1 | ESTIMATE 5 | |
+| 27 | Butyl putty (sensor chamber cable slot) | | 1 | ESTIMATE 5 | |
 | 28 | Optional: USB WiFi dongle with an RP-SMA antenna port, for the camera traps | not chosen | 1 | ESTIMATE 25 | ESTIMATE size |
 
 ## C. Carried over from the rev9 BOM (buy only if you don't have them yet)
@@ -49,7 +49,7 @@
 | 31 | M3 x 5.7 brass heat-set inserts (cover, adapter, pack lids) + M4 x 6 (pack screw) + M4 x 4 short (hinges) | about 20 + 2 + 8 |
 | 32 | Screws: M3 x 10 countersunk (cover, 4), M3 x 12 ISO 7380 (cover + hinge bar, 4), M3 x 8 countersunk (adapter 4, lids 8), M4 x 30 ISO 4762 (2), M4 x 8 button + washers (8) | as listed |
 | 33 | 1.5 mm silicone O-ring cord | about 0.8 m |
-| 34 | MS polymer adhesive sealant (plate, sensor box, ports) | 1 cartridge |
+| 34 | MS polymer adhesive sealant (plate, ports) | 1 cartridge |
 | 35 | Rear ports: M12 IP68 cable gland (Lapp 53112000) for PV, 12 mm IP67 momentary switch with LED ring (Bulgin MAV0120 class), 12 mm IP67 USB-C bulkhead (Amphenol LTW UC-00PMFY-SC7001 class), IP67 RP-SMA bulkhead (Amphenol 901 series) | 1 each |
 | 36 | Well cover glands M12 + M16 split (rev9) | 1 each |
 | 37 | Inline 10 A fuse holder + fuse, one in each pack | 2 |

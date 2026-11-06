@@ -1,18 +1,18 @@
 {
  "cavity_cm3": {
-  "value": 1948.4,
-  "how": "A's closed outer body minus shell, cover, adapter, well cover, heat plate, sensor box and the two open rear-corner pockets (rev10 STEPs)"
+  "value": 1948.8,
+  "how": "A's closed outer body minus shell, cover (with its sensor chamber), adapter, well cover, heat plate and the two open rear-corner pockets (rev10 STEPs)"
  },
  "components_cm3": {
   "value": 935.5,
   "how": "sum of component envelopes inside the cavity (Pi stack, brick, boost, GV-5 reserve, relay, BME688, bus + fuses, optional WiFi)"
  },
  "keepouts_cm3": {
-  "value": 136.5,
-  "how": "plug rooms, lead ends, ribbon room, Starlink lead, sensor box, rear port bodies"
+  "value": 146.3,
+  "how": "plug rooms, lead ends, ribbon room, Starlink lead, sensor chamber, rear port bodies"
  },
  "wiring_allowance_cm3": {
-  "value": 268.0,
+  "value": 270.4,
   "how": "25 % of components + keep-outs, as the brief asks"
  },
  "wire_lanes_reserved_cm3": {
@@ -20,24 +20,24 @@
   "how": "the wiring lanes actually reserved in layout.json (for comparison with the 25 % allowance)"
  },
  "needed_cm3": {
-  "value": 1339.9,
+  "value": 1352.2,
   "how": "(components + keep-outs) x 1.25"
  },
  "packing_pct": {
-  "value": 68.8,
+  "value": 69.4,
   "how": "needed / cavity"
  },
  "free_cm3": {
-  "value": 608.4,
+  "value": 596.6,
   "how": "cavity - needed"
  },
  "layouts": {
   "value": [
    {
     "name": "A. Power bay in the tip (chosen)",
-    "desc": "rev9 frame kept: brick flat against the top floor in the middle, Pi stack over the tail, boost and the GV-5 reserve on the aluminium plate under the brick, bus + fuses and the sealed sensor box in the tip, relay in the tail bay under the Pi",
+    "desc": "rev9 frame kept: brick flat against the top floor in the middle, Pi stack over the tail, boost and the GV-5 reserve on the aluminium plate under the brick, bus + fuses and the sensor chamber (part of the cover) in the tip, relay in the tail bay under the Pi",
     "fit": 5,
-    "fit_note": "fits; packing 68.8 % of the cavity; shell unchanged",
+    "fit_note": "fits; packing 69.4 % of the cavity; shell unchanged",
     "heat": 4,
     "heat_note": "boost and MPPT losses go straight out through the plate; the Pi is 65 mm from the boost; the brick sits between them",
     "cg": 4,
@@ -581,7 +581,7 @@
    ],
    [
     "a_cover",
-    39.0,
+    42.0,
     "A"
    ],
    [
@@ -592,11 +592,6 @@
    [
     "well_cover",
     3.0,
-    "A"
-   ],
-   [
-    "sensor_box",
-    4.0,
     "A"
    ],
    [

@@ -9,6 +9,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | brick_A | a_shell | 0.00 | 0.0 |
 | boost thermal pad | heat_plate | 0.00 | 0.0 |
 | GV-5-MOD (reserved) | heat_plate | 0.00 | 0.0 |
+| BME688 breakout | a_cover | 0.00 | 0.0 |
 | bus + fuses | a_cover | 0.00 | 0.0 |
 | port: breather vent M12 | a_shell | 0.00 | 0.0 |
 | port: PV gland M12 | a_shell | 0.00 | 0.0 |
@@ -28,10 +29,10 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | GV-5-MOD MPPT (reserved) | heat_plate | 0.00 | 0.0 |
 | GV-5 header + ribbon room | heat_plate | 0.00 | 0.0 |
 | relay (Starlink on/off) | a_cover | 0.00 | 0.0 |
+| BME688 sensor | a_cover | 0.00 | 0.0 |
 | Starlink DC lead + glands | a_shell | 0.00 | 0.0 |
 | brick lead gap L | a_shell | 0.00 | 0.0 |
 | boost output lane | heat_plate | 0.00 | 0.0 |
-| sensor box (printed) | a_cover | 0.00 | 0.0 |
 | pi_stack | a_shell | 0.01 | 0.0 |
 | Pi stack | a_shell | 0.01 | 0.0 |
 | Pi plug room | a_shell | 0.20 | 0.0 |
@@ -46,8 +47,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | tail lane | heat_plate | 0.50 | 0.0 |
 | Relay 3 Click | a_cover | 1.00 | 0.0 |
 | USB WiFi adapter (optional) | a_shell | 1.00 | 0.0 |
-| BME688 breakout | a_cover | 9.00 | 0.0 |
-| BME688 sensor | a_cover | 9.00 | 0.0 |
+| sensor chamber (in the cover) | stand_bar | 3.00 | 0.0 |
 | boost input pins + leads | a_shell | 9.43 | 0.0 |
 
 ## Between parts and zones
@@ -124,7 +124,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | port: RP-SMA bulkhead (camera WiFi) | Pi stack | 3.70 | 0.0 |
 | A brick | boost input pins + leads | 3.70 | 0.0 |
 | A brick | boost output pins + leads | 3.70 | 0.0 |
-| bus + fuses | sensor box (printed) | 4.00 | 0.0 |
+| bus + fuses | sensor chamber (in the cover) | 4.00 | 0.0 |
 | brick_A | bus + fuses | 4.50 | 0.0 |
 | bus + fuses | A brick | 4.50 | 0.0 |
 | port: AudioMoth USB-C 12 mm | Pi plug room | 4.59 | 0.0 |
@@ -145,6 +145,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | boost 12 to 24 V | channel L | 6.50 | 0.0 |
 | boost input pins + leads | channel L | 6.50 | 0.0 |
 | brick_L | USB WiFi adapter (optional) | 7.00 | 0.0 |
+| Starlink DC lead + glands | sensor chamber (in the cover) | 7.00 | 0.0 |
 | brick_A | tip cross lane | 7.26 | 0.0 |
 | A brick | tip cross lane | 7.26 | 0.0 |
 | brick_A | relay (Starlink on/off) | 7.32 | 0.0 |
@@ -188,7 +189,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | boost RSDW60F-24 | friction_hinge_L | 9.05 | 0.0 |
 | BME688 breakout | bus + fuses | 9.50 | 0.0 |
 | bus + fuses | BME688 sensor | 9.50 | 0.0 |
-| friction_hinge_R | sensor box (printed) | 9.50 | 0.0 |
+| friction_hinge_R | sensor chamber (in the cover) | 9.50 | 0.0 |
 | friction_hinge_R | GV-5-MOD MPPT (reserved) | 9.86 | 0.0 |
 | friction_hinge_L | GV-5-MOD MPPT (reserved) | 9.86 | 0.0 |
 | brick_R | powerpole_a_R | 10.20 | 0.0 |
@@ -201,7 +202,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | A brick | boost 12 to 24 V | 10.70 | 0.0 |
 | port: sensor vent M12 (inside) | friction_hinge_R | 10.98 | 0.0 |
 | port: PV gland M12 | port: power switch 12 mm IP67 LED | 11.00 | 0.0 |
-| tip cross lane | sensor box (printed) | 11.00 | 0.0 |
+| tip cross lane | sensor chamber (in the cover) | 11.00 | 0.0 |
 | GV-5-MOD (reserved) | friction_hinge_R | 11.06 | 0.0 |
 | boost output pins + leads | brick lead gap L | 11.52 | 0.0 |
 | brick_A | boost output lane | 11.70 | 0.0 |
@@ -260,7 +261,6 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | brick_R | GV-5-MOD MPPT (reserved) | 17.30 | 0.0 |
 | brick_R | GV-5 header + ribbon room | 17.30 | 0.0 |
 | port: sensor vent M12 (inside) | tip cross lane | 17.50 | 0.0 |
-| Starlink DC lead + glands | sensor box (printed) | 18.00 | 0.0 |
 | bus + fuses | channel L | 18.50 | 0.0 |
 | port: PV gland M12 | relay (Starlink on/off) | 18.50 | 0.0 |
 | boost output pins + leads | relay (Starlink on/off) | 18.71 | 0.0 |
@@ -277,6 +277,8 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | friction_hinge_L | boost input pins + leads | 19.50 | 0.0 |
 | powerpole_a_R | Pi plug room | 20.14 | 0.0 |
 | powerpole_b_R | Pi plug room | 20.14 | 0.0 |
+| brick_A | sensor chamber (in the cover) | 20.50 | 0.0 |
+| A brick | sensor chamber (in the cover) | 20.50 | 0.0 |
 | GV-5-MOD (reserved) | relay (Starlink on/off) | 20.60 | 0.0 |
 | GV-5-MOD MPPT (reserved) | relay (Starlink on/off) | 20.60 | 0.0 |
 | Relay 3 Click | GV-5-MOD MPPT (reserved) | 20.60 | 0.0 |
@@ -284,8 +286,6 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | Relay 3 Click | port: PV gland M12 | 20.91 | 0.0 |
 | brick_R | friction_hinge_R | 20.97 | 0.0 |
 | brick_L | friction_hinge_L | 20.97 | 0.0 |
-| brick_A | sensor box (printed) | 21.03 | 0.0 |
-| A brick | sensor box (printed) | 21.03 | 0.0 |
 | pi_stack | Relay 3 Click | 21.10 | 0.0 |
 | Relay 3 Click | Pi stack | 21.10 | 0.0 |
 | brick_A | boost thermal pad | 21.20 | 0.0 |
@@ -325,8 +325,8 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | brick_R | Pi plug room | 24.00 | 0.0 |
 | BME688 breakout | Starlink DC lead + glands | 24.00 | 0.0 |
 | BME688 sensor | Starlink DC lead + glands | 24.00 | 0.0 |
-| GV-5-MOD (reserved) | sensor box (printed) | 24.20 | 0.0 |
-| GV-5-MOD MPPT (reserved) | sensor box (printed) | 24.20 | 0.0 |
+| GV-5-MOD (reserved) | sensor chamber (in the cover) | 24.20 | 0.0 |
+| GV-5-MOD MPPT (reserved) | sensor chamber (in the cover) | 24.20 | 0.0 |
 | Starlink DC lead + glands | tip cross lane | 24.21 | 0.0 |
 | brick_A | Starlink DC lead + glands | 24.50 | 0.0 |
 | A brick | Starlink DC lead + glands | 24.50 | 0.0 |
@@ -337,7 +337,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | Pi stack | channel L | 25.00 | 0.0 |
 | Relay 3 Click | port: breather vent M12 | 25.41 | 0.0 |
 | boost input pins + leads | brick lead gap L | 25.61 | 0.0 |
-| friction_hinge_L | sensor box (printed) | 25.81 | 0.0 |
+| friction_hinge_L | sensor chamber (in the cover) | 25.81 | 0.0 |
 | powerpole_a_L | boost output pins + leads | 25.90 | 0.0 |
 | powerpole_a_L | boost output lane | 25.90 | 0.0 |
 | pi_stack | GV-5-MOD (reserved) | 25.99 | 0.0 |
@@ -386,7 +386,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | friction_hinge_R | A brick | 30.29 | 0.0 |
 | friction_hinge_L | A brick | 30.29 | 0.0 |
 | port: sensor vent M12 (inside) | GV-5-MOD MPPT (reserved) | 30.70 | 0.0 |
-| channel R | sensor box (printed) | 30.96 | 0.0 |
+| channel R | sensor chamber (in the cover) | 30.96 | 0.0 |
 | brick_L | pi_stack | 31.00 | 0.0 |
 | brick_L | Pi stack | 31.00 | 0.0 |
 | powerpole_b_R | channel R | 31.00 | 0.0 |
@@ -452,7 +452,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | port: power switch 12 mm IP67 LED | powerpole_a_R | 39.52 | 0.0 |
 | brick_R | port: AudioMoth USB-C 12 mm | 39.62 | 0.0 |
 | USB WiFi adapter (optional) | brick lead gap L | 40.00 | 0.0 |
-| boost input pins + leads | sensor box (printed) | 40.15 | 0.0 |
+| boost input pins + leads | sensor chamber (in the cover) | 40.15 | 0.0 |
 | USB WiFi adapter (optional) | boost output lane | 40.31 | 0.0 |
 | GV-5-MOD (reserved) | channel L | 40.50 | 0.0 |
 | GV-5-MOD MPPT (reserved) | channel L | 40.50 | 0.0 |
@@ -460,14 +460,14 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | port: PV gland M12 | powerpole_a_L | 40.87 | 0.0 |
 | powerpole_a_L | GV-5 header + ribbon room | 41.10 | 0.0 |
 | GV-5 header + ribbon room | USB WiFi adapter (optional) | 41.15 | 0.0 |
-| boost RSDW60F-24 | sensor box (printed) | 41.33 | 0.0 |
-| boost thermal pad | sensor box (printed) | 41.33 | 0.0 |
-| boost 12 to 24 V | sensor box (printed) | 41.33 | 0.0 |
+| boost RSDW60F-24 | sensor chamber (in the cover) | 41.33 | 0.0 |
+| boost thermal pad | sensor chamber (in the cover) | 41.33 | 0.0 |
+| boost 12 to 24 V | sensor chamber (in the cover) | 41.33 | 0.0 |
 | port: RP-SMA bulkhead (camera WiFi) | tail lane | 41.53 | 0.0 |
 | Starlink DC lead + glands | boost output lane | 41.56 | 0.0 |
 | boost thermal pad | Starlink DC lead + glands | 41.58 | 0.0 |
 | brick_L | port: breather vent M12 | 41.62 | 0.0 |
-| brick_R | sensor box (printed) | 42.50 | 0.0 |
+| brick_R | sensor chamber (in the cover) | 42.50 | 0.0 |
 | Starlink DC lead + glands | channel L | 42.63 | 0.0 |
 | Starlink DC lead + glands | channel R | 42.63 | 0.0 |
 | boost RSDW60F-24 | USB WiFi adapter (optional) | 42.64 | 0.0 |
@@ -578,7 +578,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | Starlink DC lead + glands | brick lead gap L | 62.14 | 0.0 |
 | port: PV gland M12 | boost output pins + leads | 63.44 | 0.0 |
 | port: breather vent M12 | Pi plug room | 63.56 | 0.0 |
-| boost output lane | sensor box (printed) | 64.52 | 0.0 |
+| boost output lane | sensor chamber (in the cover) | 64.52 | 0.0 |
 | port: PV gland M12 | GV-5-MOD MPPT (reserved) | 64.57 | 0.0 |
 | GV-5-MOD (reserved) | port: PV gland M12 | 64.67 | 0.0 |
 | boost input pins + leads | tail lane | 65.00 | 0.0 |
@@ -610,7 +610,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | bus + fuses | Pi stack | 70.33 | 0.0 |
 | friction_hinge_R | relay (Starlink on/off) | 70.34 | 0.0 |
 | friction_hinge_L | relay (Starlink on/off) | 70.34 | 0.0 |
-| channel L | sensor box (printed) | 70.34 | 0.0 |
+| channel L | sensor chamber (in the cover) | 70.34 | 0.0 |
 | boost thermal pad | port: PV gland M12 | 70.45 | 0.0 |
 | Relay 3 Click | friction_hinge_R | 70.48 | 0.0 |
 | Relay 3 Click | friction_hinge_L | 70.48 | 0.0 |
@@ -621,7 +621,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | Relay 3 Click | boost input pins + leads | 71.23 | 0.0 |
 | BME688 breakout | boost output lane | 71.32 | 0.0 |
 | BME688 sensor | boost output lane | 71.32 | 0.0 |
-| GV-5 header + ribbon room | sensor box (printed) | 72.00 | 0.0 |
+| GV-5 header + ribbon room | sensor chamber (in the cover) | 72.00 | 0.0 |
 | port: PV gland M12 | riser R | 72.13 | 0.0 |
 | boost RSDW60F-24 | port: power switch 12 mm IP67 LED | 72.19 | 0.0 |
 | port: power switch 12 mm IP67 LED | boost 12 to 24 V | 72.19 | 0.0 |
@@ -659,7 +659,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | port: AudioMoth USB-C 12 mm | boost output pins + leads | 78.33 | 0.0 |
 | port: sensor vent M12 (inside) | GV-5 header + ribbon room | 78.50 | 0.0 |
 | GV-5 header + ribbon room | Starlink DC lead + glands | 78.85 | 0.0 |
-| boost output pins + leads | sensor box (printed) | 78.99 | 0.0 |
+| boost output pins + leads | sensor chamber (in the cover) | 78.99 | 0.0 |
 | pi_stack | friction_hinge_R | 79.35 | 0.0 |
 | pi_stack | friction_hinge_L | 79.35 | 0.0 |
 | friction_hinge_R | Pi stack | 79.35 | 0.0 |
@@ -682,7 +682,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | port: breather vent M12 | brick lead gap L | 83.71 | 0.0 |
 | powerpole_a_R | tip cross lane | 83.90 | 0.0 |
 | powerpole_a_L | tip cross lane | 83.90 | 0.0 |
-| brick_L | sensor box (printed) | 84.50 | 0.0 |
+| brick_L | sensor chamber (in the cover) | 84.50 | 0.0 |
 | boost thermal pad | port: AudioMoth USB-C 12 mm | 84.55 | 0.0 |
 | brick_L | port: power switch 12 mm IP67 LED | 84.56 | 0.0 |
 | brick_R | port: PV gland M12 | 84.99 | 0.0 |
@@ -692,17 +692,17 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | port: power switch 12 mm IP67 LED | boost output lane | 85.76 | 0.0 |
 | BME688 breakout | boost output pins + leads | 86.44 | 0.0 |
 | boost output pins + leads | BME688 sensor | 86.44 | 0.0 |
+| pi_stack | sensor chamber (in the cover) | 86.67 | 0.0 |
+| Pi stack | sensor chamber (in the cover) | 86.67 | 0.0 |
+| Pi plug room | sensor chamber (in the cover) | 86.79 | 0.0 |
 | boost output pins + leads | riser R | 86.90 | 0.0 |
-| tail lane | sensor box (printed) | 87.00 | 0.0 |
+| tail lane | sensor chamber (in the cover) | 87.00 | 0.0 |
 | bus + fuses | USB WiFi adapter (optional) | 87.27 | 0.0 |
 | boost RSDW60F-24 | riser R | 87.68 | 0.0 |
 | boost thermal pad | riser R | 87.68 | 0.0 |
 | boost 12 to 24 V | riser R | 87.68 | 0.0 |
-| brick lead gap L | sensor box (printed) | 87.89 | 0.0 |
+| brick lead gap L | sensor chamber (in the cover) | 87.89 | 0.0 |
 | port: PV gland M12 | brick lead gap L | 88.14 | 0.0 |
-| pi_stack | sensor box (printed) | 88.37 | 0.0 |
-| Pi stack | sensor box (printed) | 88.37 | 0.0 |
-| Pi plug room | sensor box (printed) | 88.48 | 0.0 |
 | port: breather vent M12 | riser R | 88.83 | 0.0 |
 | USB WiFi adapter (optional) | tip cross lane | 89.74 | 0.0 |
 | brick_L | BME688 breakout | 90.00 | 0.0 |
@@ -713,14 +713,14 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | Pi stack | Starlink DC lead + glands | 90.30 | 0.0 |
 | Pi plug room | Starlink DC lead + glands | 90.91 | 0.0 |
 | port: sensor vent M12 (inside) | boost output pins + leads | 90.94 | 0.0 |
-| riser R | sensor box (printed) | 91.01 | 0.0 |
+| riser R | sensor chamber (in the cover) | 91.01 | 0.0 |
 | brick_L | port: sensor vent M12 (inside) | 91.15 | 0.0 |
 | Pi plug room | riser L | 91.50 | 0.0 |
 | Starlink DC lead + glands | tail lane | 92.23 | 0.0 |
 | BME688 breakout | tail lane | 92.50 | 0.0 |
 | BME688 sensor | tail lane | 92.50 | 0.0 |
-| Relay 3 Click | sensor box (printed) | 92.60 | 0.0 |
-| relay (Starlink on/off) | sensor box (printed) | 92.60 | 0.0 |
+| Relay 3 Click | sensor chamber (in the cover) | 92.60 | 0.0 |
+| relay (Starlink on/off) | sensor chamber (in the cover) | 92.60 | 0.0 |
 | boost RSDW60F-24 | channel R | 93.10 | 0.0 |
 | boost thermal pad | channel R | 93.10 | 0.0 |
 | boost 12 to 24 V | channel R | 93.10 | 0.0 |
@@ -785,10 +785,10 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | powerpole_a_L | Pi plug room | 102.26 | 0.0 |
 | powerpole_b_L | Pi plug room | 102.26 | 0.0 |
 | brick_R | port: breather vent M12 | 102.34 | 0.0 |
-| powerpole_a_R | sensor box (printed) | 102.72 | 0.0 |
+| powerpole_a_R | sensor chamber (in the cover) | 102.72 | 0.0 |
 | USB WiFi adapter (optional) | riser R | 104.62 | 0.0 |
 | Pi plug room | channel L | 104.92 | 0.0 |
-| riser L | sensor box (printed) | 105.69 | 0.0 |
+| riser L | sensor chamber (in the cover) | 105.69 | 0.0 |
 | boost input pins + leads | riser R | 108.70 | 0.0 |
 | Starlink DC lead + glands | USB WiFi adapter (optional) | 108.76 | 0.0 |
 | brick_R | boost RSDW60F-24 | 109.10 | 0.0 |
@@ -828,17 +828,17 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | powerpole_b_L | riser R | 116.46 | 0.0 |
 | port: RP-SMA bulkhead (camera WiFi) | friction_hinge_R | 116.96 | 0.0 |
 | port: RP-SMA bulkhead (camera WiFi) | friction_hinge_L | 116.96 | 0.0 |
+| USB WiFi adapter (optional) | sensor chamber (in the cover) | 117.43 | 0.0 |
 | bus + fuses | port: RP-SMA bulkhead (camera WiFi) | 117.50 | 0.0 |
 | port: RP-SMA bulkhead (camera WiFi) | tip cross lane | 117.64 | 0.0 |
 | port: PV gland M12 | friction_hinge_L | 117.93 | 0.0 |
 | port: sensor vent M12 (inside) | riser L | 117.99 | 0.0 |
 | port: breather vent M12 | boost input pins + leads | 118.50 | 0.0 |
-| USB WiFi adapter (optional) | sensor box (printed) | 118.87 | 0.0 |
 | brick_L | Pi plug room | 119.00 | 0.0 |
 | powerpole_a_R | boost output lane | 119.25 | 0.0 |
 | powerpole_a_R | boost input pins + leads | 119.41 | 0.0 |
-| powerpole_b_R | sensor box (printed) | 119.42 | 0.0 |
-| powerpole_a_L | sensor box (printed) | 119.68 | 0.0 |
+| powerpole_b_R | sensor chamber (in the cover) | 119.42 | 0.0 |
+| powerpole_a_L | sensor chamber (in the cover) | 119.68 | 0.0 |
 | powerpole_a_R | powerpole_a_L | 119.80 | 0.0 |
 | powerpole_a_R | powerpole_b_L | 119.80 | 0.0 |
 | powerpole_a_L | powerpole_b_R | 119.80 | 0.0 |
@@ -870,13 +870,13 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | port: sensor vent M12 (inside) | powerpole_b_R | 129.12 | 0.0 |
 | brick_R | riser L | 129.50 | 0.0 |
 | port: breather vent M12 | friction_hinge_R | 129.78 | 0.0 |
-| port: power switch 12 mm IP67 LED | sensor box (printed) | 130.52 | 0.0 |
-| port: AudioMoth USB-C 12 mm | sensor box (printed) | 130.52 | 0.0 |
+| port: power switch 12 mm IP67 LED | sensor chamber (in the cover) | 130.50 | 0.0 |
+| port: AudioMoth USB-C 12 mm | sensor chamber (in the cover) | 130.50 | 0.0 |
 | powerpole_b_R | boost input pins + leads | 131.21 | 0.0 |
 | port: sensor vent M12 (inside) | powerpole_a_L | 132.03 | 0.0 |
 | brick_L | riser R | 133.50 | 0.0 |
-| port: RP-SMA bulkhead (camera WiFi) | sensor box (printed) | 133.65 | 0.0 |
-| powerpole_b_L | sensor box (printed) | 134.28 | 0.0 |
+| port: RP-SMA bulkhead (camera WiFi) | sensor chamber (in the cover) | 133.50 | 0.0 |
+| powerpole_b_L | sensor chamber (in the cover) | 134.28 | 0.0 |
 | port: sensor vent M12 (inside) | USB WiFi adapter (optional) | 134.44 | 0.0 |
 | port: power switch 12 mm IP67 LED | Starlink DC lead + glands | 134.50 | 0.0 |
 | port: AudioMoth USB-C 12 mm | Starlink DC lead + glands | 134.50 | 0.0 |
@@ -886,7 +886,7 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | port: power switch 12 mm IP67 LED | BME688 sensor | 136.24 | 0.0 |
 | BME688 breakout | port: AudioMoth USB-C 12 mm | 136.24 | 0.0 |
 | port: AudioMoth USB-C 12 mm | BME688 sensor | 136.24 | 0.0 |
-| port: PV gland M12 | sensor box (printed) | 137.25 | 0.0 |
+| port: PV gland M12 | sensor chamber (in the cover) | 137.03 | 0.0 |
 | port: RP-SMA bulkhead (camera WiFi) | Starlink DC lead + glands | 137.53 | 0.0 |
 | brick_R | powerpole_a_L | 138.40 | 0.0 |
 | brick_R | powerpole_b_L | 138.40 | 0.0 |
@@ -903,9 +903,9 @@ Least distance between every bought part, connector body and layout zone (CAD, B
 | BME688 breakout | powerpole_b_L | 141.79 | 0.0 |
 | powerpole_b_L | BME688 sensor | 141.79 | 0.0 |
 | port: RP-SMA bulkhead (camera WiFi) | port: sensor vent M12 (inside) | 142.89 | 0.0 |
+| port: breather vent M12 | sensor chamber (in the cover) | 143.46 | 0.0 |
 | BME688 breakout | port: PV gland M12 | 143.71 | 0.0 |
 | port: PV gland M12 | BME688 sensor | 143.71 | 0.0 |
-| port: breather vent M12 | sensor box (printed) | 143.74 | 0.0 |
 | port: breather vent M12 | Starlink DC lead + glands | 144.50 | 0.0 |
 | port: sensor vent M12 (inside) | powerpole_b_L | 146.32 | 0.0 |
 | port: PV gland M12 | port: sensor vent M12 (inside) | 147.36 | 0.0 |

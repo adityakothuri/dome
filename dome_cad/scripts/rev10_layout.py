@@ -34,8 +34,8 @@ for c in J["components"]:
     ZONES[c["name"]] = dict(zone=_zone(c["zone"]), kind=c["kind"], item=c)
 for w in J["wire_zones"]:
     ZONES[w["name"]] = dict(zone=_zone(w["zone"]), kind="wire", item=w)
-_sb = J["sensor_box"]
-ZONES["sensor box (printed)"] = dict(zone=_zone(_sb["outer"]), kind="printed_box", item=_sb)
+_sb = J["sensor_chamber"]
+ZONES["sensor chamber (in the cover)"] = dict(zone=_zone(_sb["outer"]), kind="printed_box", item=_sb)
 
 # ---------------- patch the rev9 table ----------------
 p = J["plate"]

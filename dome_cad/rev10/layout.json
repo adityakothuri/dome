@@ -28,7 +28,7 @@
     "status": "geometry from this file"
   },
   "sensor_vent": {
-    "what": "Second M12 membrane vent, through the cover into a sealed sensor box, so the BME688 breathes outside air through the membrane and never sees the Pi's warm air. The stand bar gets a 22 mm clearance hole round the vent's cap.",
+    "what": "Second M12 membrane vent, through the cover into the sensor chamber, so the BME688 breathes outside air through the membrane and never sees the Pi's warm air. The stand bar gets a 22 mm clearance hole round the vent's cap.",
     "x": 21.0,
     "y": -27.0,
     "hole_r": 6.1,
@@ -38,8 +38,8 @@
     "part": "Amphenol LTW VENT-PS1YBK-N8001 (M12 x 1.5, ePTFE, IP69K, with nut), same as the rear breather",
     "status": "VERIFIED part (Master Electronics / Digi-Key listing); cap diameter MEASURE (bar hole 22 mm assumes a cap under 20 mm)"
   },
-  "sensor_box": {
-    "what": "New printed part: a 1.6 mm-wall box bonded (MS polymer) to the cover's inner face round the sensor vent. The BME688 breakout sits on a ledge inside it. The Qwiic cable leaves through a 6 x 3 slot sealed with butyl putty.",
+  "sensor_chamber": {
+    "what": "Sensor chamber printed as one piece with the cover (no separate part): 1.6 mm walls standing on the cover's inner face round the sensor vent, closed by a 45 deg hip roof so the cover still prints flat with no supports. The BME688 sits on two posts that rise from the cover beside the vent nut. The Qwiic cable leaves through a 6 x 3 slot sealed with butyl putty.",
     "outer": [
       6.0,
       36.0,
@@ -47,10 +47,23 @@
       -12.0,
       "u",
       3.0,
-      23.0
+      34.0
     ],
     "wall": 1.6,
-    "ledge_u": 12.0,
+    "wall_top_u": 20.0,
+    "roof": "45 deg hip roof from u 20 to a 2 mm flat at about u 34",
+    "posts": [
+      [
+        13.5,
+        -34.5
+      ],
+      [
+        28.5,
+        -19.5
+      ]
+    ],
+    "post_r": 2.0,
+    "post_top_u": 12.0,
     "slot": {
       "x": 36.0,
       "y": -20.0,
@@ -58,8 +71,7 @@
       "h": 3.0,
       "u": 16.0
     },
-    "print": "open side down (the face that bonds to the cover), no supports",
-    "flange": 2.5
+    "print": "part of a_cover: outer face down, no supports (walls vertical, roof 45 deg)"
   },
   "components": [
     {
@@ -365,8 +377,8 @@
       },
       "source": "https://shop.pimoroni.com/products/bme688-breakout ; Bosch BME688 datasheet (heater 12 mA)",
       "status": "VENDOR size; holes ESTIMATE",
-      "mount": "VHB on the sensor box's ledge, sensor facing the vent",
-      "note": "Fallback if out of stock: Adafruit 5046 (25.5 x 17.6) fits the same box. Qwiic cable 200 mm to the Pi's I2C."
+      "mount": "VHB on the chamber's two posts (post tops at u 12), sensor side up, 9 mm above the vent",
+      "note": "Fallback if out of stock: Adafruit 5046 (25.5 x 17.6) also fits the chamber. Qwiic cable 200 mm to the Pi's I2C. Fit it before the cover goes on."
     },
     {
       "name": "bus + fuses",
@@ -491,7 +503,7 @@
         3.5,
         22.0
       ],
-      "note": "across the tip in front of the plate: links both channels to the bus and the sensor box"
+      "note": "across the tip in front of the plate: links both channels to the bus and the sensor chamber"
     },
     {
       "name": "tail lane",

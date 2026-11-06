@@ -30,25 +30,23 @@ from audit_B_v11 import face_nz  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ST10, OUT = ROOT / "step" / "rev10", ROOT / "reports" / "rev10"
-PRINTED = ["a_shell", "a_cover", "adapter", "well_cover", "sensor_box", "b_side_r", "b_side_r_lid", "b_side_l", "b_side_l_lid",
+PRINTED = ["a_shell", "a_cover", "adapter", "well_cover", "b_side_r", "b_side_r_lid", "b_side_l", "b_side_l_lid",
            "stand_panel", "stand_bar"]
 CUT = ["heat_plate"]
-CHANGED = {"a_cover", "heat_plate", "sensor_box", "stand_bar"}
+CHANGED = {"a_cover", "heat_plate", "stand_bar"}
 HOUSING = PRINTED + CUT
 # a zone and the bought solid that fills it are the same thing: not a clash
 SAME = {("A brick", "brick_A"), ("Pi stack", "pi_stack"), ("boost 12 to 24 V", "boost RSDW60F-24"), ("boost 12 to 24 V", "boost thermal pad"),
         ("GV-5-MOD MPPT (reserved)", "GV-5-MOD (reserved)"), ("GV-5 header + ribbon room", "GV-5-MOD (reserved)"),
         ("relay (Starlink on/off)", "Relay 3 Click"), ("BME688 sensor", "BME688 breakout"), ("bus + fuses", "bus + fuses"),
-        ("sensor box (printed)", "BME688 breakout"), ("sensor box (printed)", "port: sensor vent M12 (inside)"),
-        ("sensor box (printed)", "BME688 sensor"), ("powerpole_a_R", "powerpole_b_R"), ("powerpole_a_L", "powerpole_b_L"), ("boost input pins + leads", "boost RSDW60F-24"), ("boost output pins + leads", "boost RSDW60F-24")}
+        ("sensor chamber (in the cover)", "BME688 breakout"), ("sensor chamber (in the cover)", "port: sensor vent M12 (inside)"),
+        ("sensor chamber (in the cover)", "BME688 sensor"), ("powerpole_a_R", "powerpole_b_R"), ("powerpole_a_L", "powerpole_b_L"), ("boost input pins + leads", "boost RSDW60F-24"), ("boost output pins + leads", "boost RSDW60F-24")}
 # zone -> housing parts it may sit inside or on by design (contained cavity or mounting face)
-HOST = {"sensor box (printed)": {"sensor_box"}, "BME688 sensor": {"sensor_box"}, "BME688 breakout": {"sensor_box"},
-        "port: sensor vent M12 (inside)": {"sensor_box"}}
+HOST = {"sensor chamber (in the cover)": {"a_cover"}}
 # print orientation (from audit_p1.PRINT) and supports
 PRINT = {k: v for k, v in AP.PRINT.items()}
-PRINT["sensor_box"] = (AP.FLIP, AP.UNFLIP, "roof down (open rim and flange up)", [])
 SUPPORTS = dict(AP.SUPPORT_TEXT)
-SUPPORTS["sensor_box"] = "none: walls vertical, flange chamfered 45 deg, posts grow off the roof"
+SUPPORTS["a_cover"] = "none: the sensor chamber's walls are vertical and its roof is 45 deg"
 BED = 256.0
 
 rows, data = [], {}
@@ -92,13 +90,20 @@ def main():
         check(v < 1e-3, f"{n} vs Starlink dish", f"{v:.4f} mm3; least gap {dist(right(n), dish):.2f} mm", key="dish")
 
     # ---------- 3. housing vs housing ----------
-    a_parts = ["a_shell", "a_cover", "adapter", "well_cover", "heat_plate", "sensor_box", "stand_bar", "stand_panel"]
+    a_parts = ["a_shell", "a_cover", "adapter", "well_cover", "heat_plate", "stand_bar", "stand_panel"]
     for i, a_ in enumerate(a_parts):
         for b_ in a_parts[i + 1:]:
             v = common(P[a_], P[b_])
             check(v < 0.05, f"{a_} vs {b_}", f"{v:.3f} mm3", key="housing")
     check(dist(P["heat_plate"], P["a_cover"]) < 0.01, "heat plate on the cover's inner face", f"gap {dist(P['heat_plate'], P['a_cover']):.3f} mm (MS polymer bond)", key="housing")
-    check(dist(P["sensor_box"], P["a_cover"]) < 0.01, "sensor box on the cover's inner face", f"gap {dist(P['sensor_box'], P['a_cover']):.3f} mm (MS polymer bond round the flange)", key="housing")
+    # the BME688 sits on the chamber's posts and the vent nut on the cover, both inside the chamber
+    BO0 = RP.bought()
+    for n in ("BME688 breakout", "port: sensor vent M12 (inside)"):
+        check(common(BO0[n][0], P["a_cover"]) < 0.05, f"{n} inside the sensor chamber, clear of the cover", f"{common(BO0[n][0], P['a_cover']):.3f} mm3 overlap; gap {dist(BO0[n][0], P['a_cover']):.2f} mm (sits on its posts / the cover face)", key="housing")
+    sc = R.J["sensor_chamber"]
+    probe = RP.to_d(RP.ubox(sc["outer"][0] + 2, sc["outer"][1] - 2, sc["outer"][2] + 2, sc["outer"][3] - 2, 13.0, 18.0))
+    chamber_air = probe.cut(P["a_cover"]).Volume()
+    check(chamber_air > 0.95 * probe.Volume() - 50, "sensor chamber is part of the cover (one solid) and hollow round the sensor", f"{chamber_air / 1000:.1f} cm3 of air at sensor height", key="housing")
     v = R.SENSOR_VENT
     vent_axis = RP.to_d(cq.Solid.makeCylinder(0.5, 40, cq.Vector(v["x"], v["y"], L.D - 30)))
     hit = sum(common(vent_axis, P[n]) for n in ("a_cover", "stand_bar"))
