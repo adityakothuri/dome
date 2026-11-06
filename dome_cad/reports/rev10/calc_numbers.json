@@ -1,0 +1,866 @@
+{
+ "cavity_cm3": {
+  "value": 1948.4,
+  "how": "A's closed outer body minus shell, cover, adapter, well cover, heat plate, sensor box and the two open rear-corner pockets (rev10 STEPs)"
+ },
+ "components_cm3": {
+  "value": 935.5,
+  "how": "sum of component envelopes inside the cavity (Pi stack, brick, boost, GV-5 reserve, relay, BME688, bus + fuses, optional WiFi)"
+ },
+ "keepouts_cm3": {
+  "value": 136.5,
+  "how": "plug rooms, lead ends, ribbon room, Starlink lead, sensor box, rear port bodies"
+ },
+ "wiring_allowance_cm3": {
+  "value": 268.0,
+  "how": "25 % of components + keep-outs, as the brief asks"
+ },
+ "wire_lanes_reserved_cm3": {
+  "value": 58.9,
+  "how": "the wiring lanes actually reserved in layout.json (for comparison with the 25 % allowance)"
+ },
+ "needed_cm3": {
+  "value": 1339.9,
+  "how": "(components + keep-outs) x 1.25"
+ },
+ "packing_pct": {
+  "value": 68.8,
+  "how": "needed / cavity"
+ },
+ "free_cm3": {
+  "value": 608.4,
+  "how": "cavity - needed"
+ },
+ "layouts": {
+  "value": [
+   {
+    "name": "A. Power bay in the tip (chosen)",
+    "desc": "rev9 frame kept: brick flat against the top floor in the middle, Pi stack over the tail, boost and the GV-5 reserve on the aluminium plate under the brick, bus + fuses and the sealed sensor box in the tip, relay in the tail bay under the Pi",
+    "fit": 5,
+    "fit_note": "fits; packing 68.8 % of the cavity; shell unchanged",
+    "heat": 4,
+    "heat_note": "boost and MPPT losses go straight out through the plate; the Pi is 65 mm from the boost; the brick sits between them",
+    "cg": 4,
+    "cg_note": "heaviest part (brick, 816 g) in the middle of A, 37 mm deep: same CG as rev9",
+    "cable": 3,
+    "cable_note": "Powerpole feeds run 330 to 380 mm from the tip bus to the rear corners",
+    "assembly": 5,
+    "assembly_note": "every module except the Pi stack sits on the cover and lifts out with it; the brick drops in from below as in rev9",
+    "total": 21
+   },
+   {
+    "name": "B. Pi stack beside the brick",
+    "desc": "brick turned on its 140 x 56 face along y, Pi stack beside it across the width, power parts behind both",
+    "fit": 1,
+    "fit_note": "needs 152 mm of inner width; A has 147.2: grows 4.8 mm in x (packs move out, system 10 mm wider than rev9, 22 mm past the dish)",
+    "heat": 3,
+    "heat_note": "Pi beside the brick shares its heat with the battery (brick charge limit 45 C)",
+    "cg": 3,
+    "cg_note": "mass shifts 30 to 40 mm off centre in x",
+    "cable": 4,
+    "cable_note": "short runs: everything in one row",
+    "assembly": 3,
+    "assembly_note": "brick must drop in past the rail band on one side only",
+    "total": 14
+   },
+   {
+    "name": "C. Vertical stack along the adapter axis",
+    "desc": "brick flat on the cover, Pi stack above it toward the dish, power parts on top",
+    "fit": 1,
+    "fit_note": "needs 116 mm of inner depth; A has 81: grows 35 mm in z (A 35 mm deeper, dish farther off the ground)",
+    "heat": 2,
+    "heat_note": "the Pi sits against the top floor, i.e. against the dish's warm back, with no outside face",
+    "cg": 2,
+    "cg_note": "CG 35 mm farther from the dish: worse on the stand and on the strap",
+    "cable": 4,
+    "cable_note": "short vertical runs",
+    "assembly": 2,
+    "assembly_note": "Pi stack only reachable after removing the brick",
+    "total": 11
+   }
+  ],
+  "how": "scored 1 to 5 on fit, heat, CG, cable length, assembly"
+ },
+ "areas_m2": {
+  "value": {
+   "tip": 0.0207,
+   "top": 0.0268,
+   "cover": 0.0268,
+   "sides": 0.0214,
+   "rear": 0.012
+  },
+  "how": "A's outer faces by direction (CAD)"
+ },
+ "plate_window_m2": {
+  "value": 0.0074,
+  "how": "plate face open to the outside"
+ },
+ "U_wall_W_m2K": {
+  "value": 3.38,
+  "how": "1 / (1/h_in 6.0 + t/k 3.0/1000/0.17 + 1/h_out 9.0)"
+ },
+ "wall_area_m2": {
+  "value": 0.0627,
+  "how": "cover minus the plate window + rear + tip + half the sides (the packs cover them with a 1 mm gap)"
+ },
+ "G_plate_rim_W_K": {
+  "value": 0.012,
+  "how": "plate to outside through the bonded rim of the cover"
+ },
+ "G_walls_W_K": {
+  "value": 0.212,
+  "how": "U x wall area"
+ },
+ "G_plate_out_W_K": {
+  "value": 0.078,
+  "how": "h_out x window"
+ },
+ "G_plate_in_W_K": {
+  "value": 0.064,
+  "how": "h_in x plate's free inner face"
+ },
+ "thermal_cases": {
+  "value": [
+   {
+    "case": "TEDx: 22 C room, Pi typical, Starlink on",
+    "Ta": 22.0,
+    "q_air": 6.47,
+    "q_plate": 3.61,
+    "Ti": 42.3,
+    "Tp": 56.5,
+    "soc_low_profile": 61.2,
+    "soc_bare": 73.8,
+    "throttles": false,
+    "boost_case": 57.9,
+    "brick_over_45": false
+   },
+   {
+    "case": "TEDx: 22 C, Pi at full load for an hour, Starlink on",
+    "Ta": 22.0,
+    "q_air": 13.69,
+    "q_plate": 4.44,
+    "Ti": 56.1,
+    "Tp": 68.5,
+    "soc_low_profile": 97.3,
+    "soc_bare": 124.7,
+    "throttles": true,
+    "boost_case": 70.2,
+    "brick_over_45": true
+   },
+   {
+    "case": "Field: 35 C shade, Pi typical, Starlink off",
+    "Ta": 35.0,
+    "q_air": 6.07,
+    "q_plate": 0.0,
+    "Ti": 54.8,
+    "Tp": 47.8,
+    "soc_low_profile": 73.7,
+    "soc_bare": 86.3,
+    "throttles": false,
+    "boost_case": 47.8,
+    "brick_over_45": true
+   },
+   {
+    "case": "Field: 35 C shade, Pi typical, Starlink on",
+    "Ta": 35.0,
+    "q_air": 6.47,
+    "q_plate": 3.61,
+    "Ti": 59.9,
+    "Tp": 87.6,
+    "soc_low_profile": 78.8,
+    "soc_bare": 91.4,
+    "throttles": false,
+    "boost_case": 89.0,
+    "brick_over_45": true
+   },
+   {
+    "case": "Field: 35 C, Pi full load, Starlink on, GV-5 charging",
+    "Ta": 35.0,
+    "q_air": 13.69,
+    "q_plate": 7.04,
+    "Ti": 77.5,
+    "Tp": 133.7,
+    "soc_low_profile": 118.7,
+    "soc_bare": 146.1,
+    "throttles": true,
+    "boost_case": 135.4,
+    "brick_over_45": true
+   },
+   {
+    "case": "Field: 35 C, sun on a black cover (stand in the open), Pi typical, Starlink on",
+    "Ta": 35.0,
+    "q_air": 6.47,
+    "q_plate": 3.61,
+    "Ti": 78.2,
+    "Tp": 123.9,
+    "soc_low_profile": 97.1,
+    "soc_bare": 109.7,
+    "throttles": true,
+    "boost_case": 125.3,
+    "brick_over_45": true
+   },
+   {
+    "case": "Same, cover printed white (absorptance 0.3)",
+    "Ta": 35.0,
+    "q_air": 6.47,
+    "q_plate": 3.61,
+    "Ti": 68.4,
+    "Tp": 90.1,
+    "soc_low_profile": 87.3,
+    "soc_bare": 99.9,
+    "throttles": true,
+    "boost_case": 91.5,
+    "brick_over_45": true
+   }
+  ],
+  "how": "two-node steady state (interior air, plate); SoC = air + 70 % of Pi power x heatsink resistance"
+ },
+ "field_full_load_soc_floor_C": {
+  "value": 76.2,
+  "how": "SoC at full load if A's inside air stayed at 35 C (infinite walls): 35 + 0.7 x 9.8 W x 6 K/W"
+ },
+ "field_full_load_R_needed_K_W": {
+  "value": 2.93,
+  "how": "heatsink resistance that would hold the SoC under 80 C at full load with the typical field air temperature (59.9 C)"
+ },
+ "heat_capacity_J_K": {
+  "value": 1446.0,
+  "how": "brick 816 g x 1.0 + ASA 350 g x 1.3 + plate 72 g x 0.9 + Pi stack 123 g x 0.9 (J/gK)"
+ },
+ "tau_min": {
+  "value": 42.0,
+  "how": "thermal time constant of A's inside: heat capacity / total conductance"
+ },
+ "plate_tau_min": {
+  "value": 10.0,
+  "how": "plate + boost alone (72 g Al, 38 g module)"
+ },
+ "power_table": {
+  "value": [
+   {
+    "item": "Raspberry Pi 5 8 GB",
+    "rail": "5 V via Witty Pi",
+    "typ_W": 3.2,
+    "peak_W": 9.8,
+    "source": "Jeff Geerling (measured)"
+   },
+   {
+    "item": "Samsung 990 EVO Plus 2 TB",
+    "rail": "5 V via Pi",
+    "typ_W": 0.06,
+    "peak_W": 3.0,
+    "source": "datasheet idle; on-Pi active ESTIMATE"
+   },
+   {
+    "item": "Witty Pi 5 HAT+ (quiescent)",
+    "rail": "12.8 V",
+    "typ_W": 0.04,
+    "peak_W": 0.04,
+    "source": "UUGear manual (3 mA)"
+   },
+   {
+    "item": "AudioMoth (USB)",
+    "rail": "5 V via Pi",
+    "typ_W": 0.1,
+    "peak_W": 0.15,
+    "source": "ESTIMATE"
+   },
+   {
+    "item": "USB WiFi adapter (camera link, optional)",
+    "rail": "5 V via Pi",
+    "typ_W": 0.8,
+    "peak_W": 1.5,
+    "source": "ESTIMATE"
+   },
+   {
+    "item": "BME688",
+    "rail": "3.3 V via Pi",
+    "typ_W": 0.01,
+    "peak_W": 0.06,
+    "source": "Bosch datasheet"
+   },
+   {
+    "item": "Relay 3 Click coil (only while Starlink is on)",
+    "rail": "5 V via Pi",
+    "typ_W": 0.4,
+    "peak_W": 0.4,
+    "source": "MIKROE / Songle"
+   },
+   {
+    "item": "Starlink Mini",
+    "rail": "24 V via boost",
+    "typ_W": 32.5,
+    "peak_W": 60.0,
+    "source": "Starlink spec: 25 to 40 W average, 60 W rated"
+   },
+   {
+    "item": "Boost RSDW60F-24 loss",
+    "rail": "12.8 V",
+    "typ_W": 3.61,
+    "peak_W": 8.18,
+    "source": "Mean Well 92 % at 24 V in; 90 % assumed at 12.8 V"
+   },
+   {
+    "item": "Boost, remote off",
+    "rail": "12.8 V",
+    "typ_W": 0.03,
+    "peak_W": 0.03,
+    "source": "ESTIMATE"
+   },
+   {
+    "item": "GV-5-MOD (after TEDx)",
+    "rail": "12.8 V",
+    "typ_W": 0.0,
+    "peak_W": 2.6,
+    "source": "Genasun spec (standby; loss at 65 W)"
+   }
+  ],
+  "how": "per component"
+ },
+ "starlink_on_h": {
+  "value": 4.0,
+  "how": "12 slots x 15 min + 1.0 h nightly window (worst case: no slot absorbed)"
+ },
+ "starlink_boot_h": {
+  "value": 0.65,
+  "how": "13 power-ups x 3.0 min to find satellites (start the dish 3 min before each slot)"
+ },
+ "daily_Wh": {
+  "value": {
+   "typ": {
+    "starlink": 167.9,
+    "relay": 2.1,
+    "pi_always_on": 152.0,
+    "pi_scheduled": 42.8,
+    "standby": 1.5,
+    "total_always_on": 323.5,
+    "total_scheduled": 214.3
+   },
+   "high": {
+    "starlink": 206.7,
+    "relay": 2.1,
+    "pi_always_on": 152.0,
+    "pi_scheduled": 42.8,
+    "standby": 1.5,
+    "total_always_on": 362.3,
+    "total_scheduled": 253.1
+   }
+  },
+  "how": "Starlink {'typ': 32.5, 'high': 40.0} W average through the boost at 90%; Pi side 5.7 W at 5 V through the Witty Pi at 90%"
+ },
+ "runtime_no_sun": {
+  "value": [
+   {
+    "brick": "prototype 84 Wh",
+    "set": "A alone",
+    "store_Wh": 76.0,
+    "mode": "always_on",
+    "hours": 5.6
+   },
+   {
+    "brick": "prototype 84 Wh",
+    "set": "A alone",
+    "store_Wh": 76.0,
+    "mode": "scheduled",
+    "hours": 8.5
+   },
+   {
+    "brick": "prototype 84 Wh",
+    "set": "A + 2B",
+    "store_Wh": 228.0,
+    "mode": "always_on",
+    "hours": 16.9
+   },
+   {
+    "brick": "prototype 84 Wh",
+    "set": "A + 2B",
+    "store_Wh": 228.0,
+    "mode": "scheduled",
+    "hours": 25.5
+   },
+   {
+    "brick": "prototype 84 Wh",
+    "set": "A + 3B",
+    "store_Wh": 304.0,
+    "mode": "always_on",
+    "hours": 22.6
+   },
+   {
+    "brick": "prototype 84 Wh",
+    "set": "A + 3B",
+    "store_Wh": 304.0,
+    "mode": "scheduled",
+    "hours": 34.1
+   },
+   {
+    "brick": "field 97 Wh",
+    "set": "A alone",
+    "store_Wh": 88.0,
+    "mode": "always_on",
+    "hours": 6.5
+   },
+   {
+    "brick": "field 97 Wh",
+    "set": "A alone",
+    "store_Wh": 88.0,
+    "mode": "scheduled",
+    "hours": 9.8
+   },
+   {
+    "brick": "field 97 Wh",
+    "set": "A + 2B",
+    "store_Wh": 263.0,
+    "mode": "always_on",
+    "hours": 19.5
+   },
+   {
+    "brick": "field 97 Wh",
+    "set": "A + 2B",
+    "store_Wh": 263.0,
+    "mode": "scheduled",
+    "hours": 29.4
+   },
+   {
+    "brick": "field 97 Wh",
+    "set": "A + 3B",
+    "store_Wh": 350.0,
+    "mode": "always_on",
+    "hours": 26.0
+   },
+   {
+    "brick": "field 97 Wh",
+    "set": "A + 3B",
+    "store_Wh": 350.0,
+    "mode": "scheduled",
+    "hours": 39.2
+   }
+  ],
+  "how": "usable = 90% of nameplate (PCM cut at 9.2 V, LVD 11 V on the GV-5 load output); typical Starlink 32.5 W"
+ },
+ "gv5_daily_harvest_Wh": {
+  "value": 221.0,
+  "how": "65 W panel (the GV-5's 4S limit), 4.0 peak-sun hours (Salonga, open sky, ESTIMATE), 85 % for heat, dirt and tracking"
+ },
+ "energy_balance_Wh": {
+  "value": {
+   "always_on": -102.0,
+   "scheduled": 7.0
+  },
+  "how": "harvest minus daily use (typical)"
+ },
+ "p5_peak_W": {
+  "value": 14.9,
+  "how": "Pi full load + SSD active + AudioMoth + WiFi + relay coil"
+ },
+ "witty_margin": {
+  "value": 1.68,
+  "how": "Witty Pi 5 A x 5 V = 25 W against 14.9 W"
+ },
+ "boost_margin": {
+  "value": 1.5,
+  "how": "60 W rating against 40 W average; 60 W peak is at the rating, 125 to 210 % OLP covers start-up"
+ },
+ "boost_in_A_at_10V": {
+  "value": 6.8,
+  "how": "60 W at 88 % from a 10 V battery"
+ },
+ "wires": {
+  "value": [
+   {
+    "name": "A brick to bus",
+    "fuse_A": 10,
+    "awg": 18,
+    "len_mm": 230,
+    "i_typ_A": 3.0,
+    "i_peak_A": 9.0,
+    "note": "brick's own 6 in 18 AWG lead, then the main fuse holder; 10 A not 15 A because the lead is 18 AWG",
+    "drop_V_peak": 0.087,
+    "drop_pct": 0.68,
+    "ampacity_A": 16,
+    "fuse_ok": true
+   },
+   {
+    "name": "bus to Powerpole left (B pack)",
+    "fuse_A": 10,
+    "awg": 14,
+    "len_mm": 330,
+    "i_typ_A": 2.0,
+    "i_peak_A": 9.0,
+    "drop_V_peak": 0.049,
+    "drop_pct": 0.38,
+    "ampacity_A": 32,
+    "fuse_ok": true
+   },
+   {
+    "name": "bus to Powerpole right (B pack)",
+    "fuse_A": 10,
+    "awg": 14,
+    "len_mm": 380,
+    "i_typ_A": 2.0,
+    "i_peak_A": 9.0,
+    "drop_V_peak": 0.057,
+    "drop_pct": 0.44,
+    "ampacity_A": 32,
+    "fuse_ok": true
+   },
+   {
+    "name": "bus to boost input",
+    "fuse_A": 10,
+    "awg": 16,
+    "len_mm": 90,
+    "i_typ_A": 3.0,
+    "i_peak_A": 6.7,
+    "drop_V_peak": 0.016,
+    "drop_pct": 0.12,
+    "ampacity_A": 22,
+    "fuse_ok": true
+   },
+   {
+    "name": "boost output to Starlink",
+    "fuse_A": 0,
+    "awg": 18,
+    "len_mm": 500,
+    "i_typ_A": 1.4,
+    "i_peak_A": 2.5,
+    "note": "inside 160 mm + Starlink lead outside about 340 mm; converter current-limits at 125 to 210 %",
+    "drop_V_peak": 0.052,
+    "drop_pct": 0.41,
+    "ampacity_A": 16,
+    "fuse_ok": true
+   },
+   {
+    "name": "bus to Witty Pi VIN",
+    "fuse_A": 5,
+    "awg": 18,
+    "len_mm": 300,
+    "i_typ_A": 0.45,
+    "i_peak_A": 2.4,
+    "drop_V_peak": 0.03,
+    "drop_pct": 0.24,
+    "ampacity_A": 16,
+    "fuse_ok": true
+   },
+   {
+    "name": "bus to GV-5 battery (after TEDx)",
+    "fuse_A": 7.5,
+    "awg": 16,
+    "len_mm": 120,
+    "i_typ_A": 2.0,
+    "i_peak_A": 5.0,
+    "drop_V_peak": 0.016,
+    "drop_pct": 0.12,
+    "ampacity_A": 22,
+    "fuse_ok": true
+   },
+   {
+    "name": "PV gland to GV-5 (after TEDx)",
+    "fuse_A": 7.5,
+    "awg": 16,
+    "len_mm": 260,
+    "i_typ_A": 3.0,
+    "i_peak_A": 5.0,
+    "drop_V_peak": 0.034,
+    "drop_pct": 0.27,
+    "ampacity_A": 22,
+    "fuse_ok": true
+   }
+  ],
+  "how": "drop = I_peak x R/m x length x 2 (out and back); fuse <= wire ampacity and >= peak current"
+ },
+ "mass_list_g": {
+  "value": [
+   [
+    "Starlink Mini",
+    1100.0,
+    "A"
+   ],
+   [
+    "a_shell",
+    141.0,
+    "A"
+   ],
+   [
+    "a_cover",
+    39.0,
+    "A"
+   ],
+   [
+    "adapter",
+    36.0,
+    "A"
+   ],
+   [
+    "well_cover",
+    3.0,
+    "A"
+   ],
+   [
+    "sensor_box",
+    4.0,
+    "A"
+   ],
+   [
+    "stand_bar",
+    20.0,
+    "A"
+   ],
+   [
+    "heat_plate",
+    72.0,
+    "A"
+   ],
+   [
+    "brick_A",
+    816.0,
+    "A"
+   ],
+   [
+    "pi_stack",
+    123.0,
+    "A"
+   ],
+   [
+    "boost RSDW60F-24",
+    38.0,
+    "A"
+   ],
+   [
+    "Relay 3 Click",
+    20.0,
+    "A"
+   ],
+   [
+    "bus + fuses",
+    70.0,
+    "A"
+   ],
+   [
+    "BME688 breakout",
+    2.0,
+    "A"
+   ],
+   [
+    "harness",
+    80.0,
+    "A"
+   ],
+   [
+    "Powerpoles in A",
+    24.0,
+    "A"
+   ],
+   [
+    "b_side_r",
+    57.0,
+    "B"
+   ],
+   [
+    "b_side_r_lid",
+    11.0,
+    "B"
+   ],
+   [
+    "brick_R",
+    816.0,
+    "B"
+   ],
+   [
+    "pack r fuse + Powerpole + foam",
+    40.0,
+    "B"
+   ],
+   [
+    "b_side_l",
+    57.0,
+    "B"
+   ],
+   [
+    "b_side_l_lid",
+    11.0,
+    "B"
+   ],
+   [
+    "brick_L",
+    816.0,
+    "B"
+   ],
+   [
+    "pack l fuse + Powerpole + foam",
+    40.0,
+    "B"
+   ]
+  ],
+  "how": "printed parts at ASA 1.07 g/cm3 x 65 % (4 walls, 15 % infill); bought parts from layout.json"
+ },
+ "mass_totals": {
+  "value": {
+   "Mini + A + 2B": {
+    "mass_g": 4436.0,
+    "cg_h": [
+     -0.8,
+     -73.2,
+     33.6
+    ]
+   },
+   "Mini + A": {
+    "mass_g": 2588.0,
+    "cg_h": [
+     -1.3,
+     -52.6,
+     20.7
+    ]
+   }
+  },
+  "how": ""
+ },
+ "tipping": {
+  "value": [
+   {
+    "tilt": 20.0,
+    "set": "Mini + A + 2B",
+    "mass_kg": 4.51,
+    "cg_height_mm": 89.0,
+    "cg_s_mm": 96.0,
+    "foot_s_mm": 251.0,
+    "margin_flat_mm": {
+     "backward (over the tail edge)": 96.0,
+     "side": 109.0,
+     "forward (over the panel foot)": 155.0
+    },
+    "shift_10deg_mm": 16.0,
+    "margin_10deg_mm": {
+     "backward (over the tail edge)": 80.0,
+     "side": 93.0,
+     "forward (over the panel foot)": 139.0
+    },
+    "stable_10deg": true
+   },
+   {
+    "tilt": 20.0,
+    "set": "Mini + A",
+    "mass_kg": 2.67,
+    "cg_height_mm": 107.0,
+    "cg_s_mm": 111.0,
+    "foot_s_mm": 251.0,
+    "margin_flat_mm": {
+     "backward (over the tail edge)": 111.0,
+     "side": 74.0,
+     "forward (over the panel foot)": 139.0
+    },
+    "shift_10deg_mm": 19.0,
+    "margin_10deg_mm": {
+     "backward (over the tail edge)": 93.0,
+     "side": 55.0,
+     "forward (over the panel foot)": 121.0
+    },
+    "stable_10deg": true
+   },
+   {
+    "tilt": 35.0,
+    "set": "Mini + A + 2B",
+    "mass_kg": 4.51,
+    "cg_height_mm": 110.0,
+    "cg_s_mm": 69.0,
+    "foot_s_mm": 223.0,
+    "margin_flat_mm": {
+     "backward (over the tail edge)": 69.0,
+     "side": 112.0,
+     "forward (over the panel foot)": 153.0
+    },
+    "shift_10deg_mm": 19.0,
+    "margin_10deg_mm": {
+     "backward (over the tail edge)": 50.0,
+     "side": 93.0,
+     "forward (over the panel foot)": 134.0
+    },
+    "stable_10deg": true
+   },
+   {
+    "tilt": 35.0,
+    "set": "Mini + A",
+    "mass_kg": 2.67,
+    "cg_height_mm": 131.0,
+    "cg_s_mm": 80.0,
+    "foot_s_mm": 223.0,
+    "margin_flat_mm": {
+     "backward (over the tail edge)": 80.0,
+     "side": 74.0,
+     "forward (over the panel foot)": 143.0
+    },
+    "shift_10deg_mm": 23.0,
+    "margin_10deg_mm": {
+     "backward (over the tail edge)": 57.0,
+     "side": 51.0,
+     "forward (over the panel foot)": 120.0
+    },
+    "stable_10deg": true
+   },
+   {
+    "tilt": 40.0,
+    "set": "Mini + A + 2B",
+    "mass_kg": 4.51,
+    "cg_height_mm": 116.0,
+    "cg_s_mm": 59.0,
+    "foot_s_mm": 210.0,
+    "margin_flat_mm": {
+     "backward (over the tail edge)": 59.0,
+     "side": 113.0,
+     "forward (over the panel foot)": 150.0
+    },
+    "shift_10deg_mm": 20.0,
+    "margin_10deg_mm": {
+     "backward (over the tail edge)": 39.0,
+     "side": 93.0,
+     "forward (over the panel foot)": 130.0
+    },
+    "stable_10deg": true
+   },
+   {
+    "tilt": 40.0,
+    "set": "Mini + A",
+    "mass_kg": 2.67,
+    "cg_height_mm": 137.0,
+    "cg_s_mm": 68.0,
+    "foot_s_mm": 210.0,
+    "margin_flat_mm": {
+     "backward (over the tail edge)": 68.0,
+     "side": 74.0,
+     "forward (over the panel foot)": 142.0
+    },
+    "shift_10deg_mm": 24.0,
+    "margin_10deg_mm": {
+     "backward (over the tail edge)": 44.0,
+     "side": 50.0,
+     "forward (over the panel foot)": 118.0
+    },
+    "stable_10deg": true
+   }
+  ],
+  "how": "support polygon: tail edge (A + packs, or A alone) on the ground and the panel's rounded foot; a 10 deg slope moves the CG's ground projection by H tan 10 toward the downhill edge"
+ },
+ "adapter_loads": {
+  "value": [
+   {
+    "tilt": 20.0,
+    "in_plane_N": 3.7,
+    "normal_N": 10.1
+   },
+   {
+    "tilt": 35.0,
+    "in_plane_N": 6.2,
+    "normal_N": 8.8
+   },
+   {
+    "tilt": 40.0,
+    "in_plane_N": 6.9,
+    "normal_N": 8.3
+   },
+   {
+    "tilt": 90.0,
+    "in_plane_N": 10.8,
+    "normal_N": 0.0
+   }
+  ],
+  "how": "the dish's weight on A: the in-plane part (toward the tail when the dish's top edge is up) is taken by the v41 nose blocks on the port pocket's back wall; the normal part presses the dish onto A's top floor. 90 deg = hanging on a tree, top edge up"
+ }
+}
