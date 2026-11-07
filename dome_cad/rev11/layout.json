@@ -39,10 +39,10 @@
     "status": "VERIFIED part (Master Electronics / Digi-Key listing); cap diameter MEASURE (bar hole 22 mm assumes a cap under 20 mm)"
   },
   "sensor_chamber": {
-    "what": "Sensor chamber printed as one piece with the cover (no separate part): 1.6 mm walls standing on the cover's inner face round the sensor vent, closed by a 45 deg hip roof so the cover still prints flat with no supports. The BME688 sits on two posts that rise from the cover beside the vent nut. The Qwiic cable leaves through a 6 x 3 slot sealed with butyl putty.",
+    "what": "rev11: sized for the Adafruit BME688 (5046, 25.5 x 17.6 x 4.6, STEMMA QT on both short ends). Board on VHB on two posts clear of the vent nut, its +x STEMMA plug and cable leave through a 7 x 3.5 slot in the +x wall (butyl). Chamber x 4..42 keeps 1.9 mm to the cover-screw boss at (47.4, -20).",
     "outer": [
-      6.0,
-      36.0,
+      4.0,
+      42.0,
       -42.0,
       -12.0,
       "u",
@@ -54,22 +54,22 @@
     "roof": "45 deg hip roof from u 20 to a 2 mm flat at about u 34",
     "posts": [
       [
-        13.5,
-        -34.5
+        12.5,
+        -20.5
       ],
       [
-        28.5,
-        -19.5
+        30.5,
+        -33.5
       ]
     ],
     "post_r": 2.0,
     "post_top_u": 12.0,
     "slot": {
-      "x": 36.0,
-      "y": -20.0,
-      "w": 6.0,
-      "h": 3.0,
-      "u": 16.0
+      "x": 42.0,
+      "y": -27.0,
+      "w": 7.0,
+      "h": 3.5,
+      "u": 15.0
     },
     "print": "part of a_cover: outer face down, no supports (walls vertical, roof 45 deg)"
   },
@@ -356,29 +356,29 @@
       "name": "BME688 sensor",
       "kind": "install",
       "zone": [
-        11.5,
-        30.5,
-        -36.5,
-        -17.5,
+        9.0,
+        34.5,
+        -35.8,
+        -18.2,
         "u",
         12.0,
         17.0
       ],
-      "part": "Pimoroni BME688 4-in-1 breakout (PIM575), Qwiic / STEMMA QT",
+      "part": "Adafruit BME688 breakout #5046 (STEMMA QT / Qwiic)",
       "size": [
-        19.0,
-        19.0,
-        5.0
+        25.5,
+        17.6,
+        4.6
       ],
       "mass_g": 2.0,
       "power_W": {
         "typ": 0.01,
         "peak": 0.06
       },
-      "source": "https://shop.pimoroni.com/products/bme688-breakout ; Bosch BME688 datasheet (heater 12 mA)",
+      "source": "https://www.adafruit.com/product/5046 (25.5 x 17.6 x 4.6 per retailers)",
       "status": "VENDOR size; holes ESTIMATE",
-      "mount": "VHB on the chamber's two posts (post tops at u 12), sensor side up, 9 mm above the vent",
-      "note": "Fallback if out of stock: Adafruit 5046 (25.5 x 17.6) also fits the chamber. Qwiic cable 200 mm to the Pi's I2C. Fit it before the cover goes on."
+      "mount": "VHB on the two posts (tops at u 12); used STEMMA port toward +x",
+      "note": "Mounting holes not used (positions not verified)."
     },
     {
       "name": "bus + fuses",
@@ -437,6 +437,36 @@
       },
       "mass_g": 20.0,
       "status": "ESTIMATE (part not chosen)"
+    },
+    {
+      "name": "Starlink DC plug body (in the well)",
+      "kind": "connector",
+      "zone": [
+        -16.0,
+        -4.0,
+        -21.95,
+        12.5,
+        "u",
+        76.0,
+        87.0
+      ],
+      "part": "Short Starlink Mini DC pigtail. Plug requirement: body no wider than 12 mm and no taller than 11 mm for its first 35 mm (the Mini's socket channel is 12 x 10 and A's cable window is 34 x 11), cable OD <= 5 mm",
+      "status": "ESTIMATE: measure the real plug"
+    },
+    {
+      "name": "Starlink DC cable bend (into A)",
+      "kind": "connector",
+      "zone": [
+        -13.0,
+        -7.0,
+        -34.0,
+        -24.5,
+        "u",
+        71.0,
+        86.0
+      ],
+      "part": "pigtail cable OD <= 5 mm bending at R <= 12 from the plug tail down through the well-cover slot",
+      "status": "rev11 audit fix M-4"
     }
   ],
   "wire_zones": [
@@ -711,18 +741,30 @@
     },
     "well_cover_glands": [
       {
-        "name": "M12 Starlink DC",
-        "x": -13.0,
-        "y": -22.0,
-        "hole_r": 6.1
-      },
-      {
-        "name": "M16 split, Ethernet",
+        "name": "M16 split, Ethernet (blank it)",
         "x": 11.0,
         "y": -22.0,
         "hole_r": 8.1
       }
     ],
-    "stage_tilt": 25.0
+    "stage_tilt": 25.0,
+    "well_cover_slot": {
+      "x": [
+        -14.0,
+        -6.0
+      ],
+      "y": [
+        -36.0,
+        -24.0
+      ],
+      "note": "8 x 12 slot for the Starlink DC pigtail, sealed with butyl putty (TEDx). Replaces the M12 gland, which sat directly over the plug's tail with no bend room (audit M-4)."
+    },
+    "well_cover_lip_notch": {
+      "x": [
+        -17.0,
+        -3.0
+      ],
+      "note": "lip removed over the plug so a plug up to 11 mm tall passes"
+    }
   }
 }

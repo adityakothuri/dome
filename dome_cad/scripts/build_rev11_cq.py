@@ -97,6 +97,16 @@ def build_stand_panel(phi):
 M.build_stand_panel = build_stand_panel     # so stand_state / assemble / audits use the rev11 panel
 
 
+def build_well_cover():
+    import layout_A_v41 as LA
+    w = M.build_well_cover()
+    sl = R11.FIX["well_cover_slot"]
+    w = w.cut(A.box(*sl["x"], *sl["y"], LA.WELL["h1"] - 5, LA.WELL["h1"] + 10))
+    nx = R11.FIX["well_cover_lip_notch"]["x"]
+    w = w.cut(A.box(*nx, LA.WELL["y1"] - 4.0, LA.WELL["y1"] + 1.0, LA.WELL["h1"] - 2.0, LA.WELL["h1"] - 0.01))
+    return largest(w.clean(), "rev11 well cover")
+
+
 def main(parts=None):
     STEP11.mkdir(parents=True, exist_ok=True)
     STL11.mkdir(parents=True, exist_ok=True)
@@ -109,7 +119,7 @@ def main(parts=None):
     if want("plate"):
         out["heat_plate"] = export(M.build_heat_plate(), "heat_plate", stl=False)
     if want("well"):
-        out["well_cover"] = export(M.build_well_cover(), "well_cover")
+        out["well_cover"] = export(build_well_cover(), "well_cover")
     if want("side"):
         sb, sl = M.build_side_pack()
         out["b_side_r"] = export(sb, "b_side_r")

@@ -36,40 +36,7 @@ Every battery is 84 Wh, under the 100 Wh airline limit, so the kit can travel in
 
 ## Bill of materials
 
-Prices and lead times marked * come from the vendor page on 3 Nov 2026. All others are typical figures, not checked today: confirm them when ordering. Lead times over 7 days are in **bold**.
-
-| # | Item | Part number / spec | Qty | Supplier | Price each | Lead time | Backup |
-|---|---|---|---|---|---|---|---|
-| 1 | Starlink Mini | (yours?) | 1 | Starlink retail | about $499 | 1 to 3 days | |
-| 2 | LiFePO4 battery 12.8 V 6.6 Ah 84 Wh, 140 x 56 x 65 | BatterySpace product 266, wire option CU-J394 | 3 + 1 spare | batteryspace.com | $109 to $121* | **5 to 10 business days*** | none that fits. Order now |
-| 3 | Thermistor for A's battery | 10 k at 25 °C, B 3380 (B 3435 OK), epoxy bead on a JST GH 2-pin lead | 1 + 1 | DigiKey / Mouser (PCB team names the part) | about $2 | 2 days | the DNP 10 k bench resistor on the board (reads 25 °C; bench only) |
-| 4 | Custom power board | dome_a_board (4-layer, assembled) | 1 + 1 spare | PCB fab + assembly house | about $150 to $300 for a small run | **10 to 14 days** | bought modules, see "If the PCB is late" |
-| 5 | Raspberry Pi 5, 8 GB | SC1112 | 1 | Adafruit, PiShop, Digi-Key | about $80 | 1 to 3 days | Pi 5 4 GB |
-| 6 | NVMe Base | Pimoroni PIM699 | 1 | Pimoroni, Adafruit | about $17 | **UK: 5 to 10 days**; US resellers 2 days | any Pi 5 M.2 HAT that fits under the Pi |
-| 7 | NVMe SSD, 2280 | 1 or 2 TB (any on Pimoroni's compatible list) | 1 | Amazon / Micro Center | about $70 to $120 | 1 to 2 days | |
-| 8 | Witty Pi 5 HAT+ | UUGear Witty Pi 5 | 1 | UUGear (€39*, ships from EU), The Pi Hut (£40.80*), Adafruit ($59.95*) | see left | **EU: about 7 to 10 days**; Adafruit 2 to 3 days | buy from Adafruit |
-| 9 | Low-profile Pi 5 heatsink | passive, 8 mm or less (the Active Cooler does not fit under the HAT) | 1 | | about $5 | 2 days | |
-| 10 | Anderson Powerpole housings | PP15/45, red + black | 4 red + 4 black + spares | Powerwerx | about $1 | 2 to 5 days | |
-| 11 | Powerpole contacts | 30 A (12 to 16 AWG) or 45 A. **Not 15 A**: marginal for the docking surge | 8 + spares | Powerwerx | about $0.50 | 2 to 5 days | |
-| 12 | Inline blade fuse holder, 14 AWG | ATO/ATC | 3 | auto parts store | about $3 | same day | |
-| 13 | Blade fuses | 15 A x 1, 10 A x 4 (+ spares) | | | | same day | |
-| 14 | 2-way blade fuse block | ATO/ATC | 1 | | about $8 | 2 days | 2 more inline holders |
-| 15 | Mating plugs for the board | Molex Mini-Fit Jr 2x4 (J101), Micro-Fit 3.0 2x3 (J401), JST VH 2 (J301), GH 12 (J501), SH 4 (J504), PA 2 (J502), with crimps | 1 set | Digi-Key (part numbers in the PCB repo, `docs/connectors.md`) | about $20 total | 2 days | pre-crimped leads |
-| 16 | Environment sensor breakout | BME688 + SHTC3, Qwiic (STEMMA QT) | 1 | Adafruit / Pimoroni | about $20 to $30 | 2 days | |
-| 17 | Rear-face ports | 12 mm IP67 LED push switch; 12 mm USB-C panel bulkhead; RP-SMA bulkhead; M12 breather vent; M12 cable gland | 1 each | Amazon / Digi-Key | about $40 total | 2 days | **sizes assumed: measure before printing** |
-| 18 | Starlink cable glands | M12 + M16 (split gland for the Ethernet plug) | 1 each | | about $10 | 2 days | |
-| 19 | Aluminium sheet | 3 mm 6061 (or any 3 mm aluminium), cut to 100 x 72 | 1 | SendCutSend or a hacksaw | about $10 | 3 to 5 days (hand-cut: same day) | |
-| 20 | Thermal gap pad | 3.5 mm, soft, electrically insulating, cut to 89 x 44 | 1 | Digi-Key (Bergquist / t-Global) | about $15 | 2 days | 3.0 mm pad |
-| 21 | Screws (stainless) | M3 x 10 countersunk x 4 (cover, rear holes); M3 x 12 button head x 4 (hinge bar, front cover holes); M3 x 8 countersunk x 12 (adapter 4, pack lids 8); M4 x 30 socket head x 2 (packs); M4 x 8 button head + washer x 8 (hinges); M2.5 x 6 x 4 (Pi) | | McMaster / Bolt Depot | about $20 | 2 days | |
-| 22 | PCB mounting | M3 x 3 nylon spacers x 4, M3 x 8 nylon screws x 4 | | | | 2 days | |
-| 23 | Heat-set inserts (brass) | M3 x 5.7 x 20 (hole 4.0: 8 cover, 4 adapter, 8 pack lids); M4 x 6 x 2 (hole 5.6) | | CNC Kitchen / Ruthex | about $15 | 2 to 4 days | |
-| 24 | Seals and glue | 1.5 mm silicone O-ring cord (0.7 m); MS polymer adhesive (heat plate only); CA glue (Powerpole housings); VHB tape; foam pads | | | about $40 | 2 days | |
-| 25 | Wire | 14 AWG and 18 AWG silicone, red and black | | | about $20 | 2 days | |
-| 26 | ASA filament | 1 kg (2 to be safe) | 2 | | about $25 | 2 days | PETG for the demo only |
-| 27 | Demo charging | bench power supply 0 to 36 V, 3 A, with a current limit; MC4-to-banana lead | 1 | | about $60 | 2 days | a real solar panel near a window |
-| 27b | Right-angle cables | right-angle USB-C to USB-C lead for the AudioMoth; swivel (folding) RP-SMA antenna. A straight plug or antenna hits the table on the stand | 1 each | Amazon | about $15 | 2 days | |
-| 28 | Cables | USB-C to USB-A (AudioMoth), Ethernet patch lead | | | | | |
-| 29 | Kickstand hinges | Southco E6-10-220-50 constant-torque hinge (2.3 N m), + M4 x 4 short heat-set inserts x 8 | 2 + 1 spare | Digi-Key / Mouser / RS | about $15 to $25 | check stock | |
+Removed. The only bill of materials is **`bom/Dome_P1_BOM.pdf`** (source `bom/bom.json`, rev11).
 
 ## Print settings
 

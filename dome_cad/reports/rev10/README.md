@@ -11,7 +11,7 @@ Rev10 drops the custom PCB. Off-the-shelf modules replace it, wired with jumpers
 | 5. STL print set | `stl/print/rev10/` and `print_list_rev10.md` |
 | 6. Drawings | `img/01_plan_interior.png`, `02_section_adapter.png`, `03_exploded.png`, `04_section_thermal.png`, `05_wiring.png`, `06_overlay_rev9.png` |
 | 7. Validation report | `VALIDATION.md` (checks: `validation_checks.md`, every pair: `clearances_rev10.md`) |
-| 8. Bill of materials | `BOM.md` |
+| 8. Bill of materials | `bom/Dome_P1_BOM.pdf` (authoritative, rev11) |
 | Rev9 audit (step 1) | `rev9_input_audit.md` |
 | Datasheet research with sources | `components_research.md` |
 | What changed per part | `CAD_CHANGES.md` |

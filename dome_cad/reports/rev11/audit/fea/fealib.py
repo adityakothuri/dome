@@ -119,7 +119,7 @@ def write_inp(path, m, mat, fixed=(), fixed_dofs=None, disp=(), forces=None, spr
 def run(inp):
     inp = Path(inp)
     r = subprocess.run([CCX, "-i", inp.stem], cwd=inp.parent, capture_output=True, text=True,
-                       env=dict(os.environ, OMP_NUM_THREADS="8"))
+                       env=dict(os.environ, OMP_NUM_THREADS="1"))
     if "Job finished" not in r.stdout:
         raise RuntimeError(r.stdout[-3000:] + r.stderr[-2000:])
     return read_frd(inp.with_suffix(".frd"))
