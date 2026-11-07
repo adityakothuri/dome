@@ -1,0 +1,220 @@
+{
+ "wire_vs_fuse": [
+  {
+   "circuit": "A brick to bus",
+   "awg": 18,
+   "fuse_A": 10,
+   "ampacity_60C_A": 18.8,
+   "protected": true,
+   "protector": "10 A ATO",
+   "drop_mV_at_peak": 87.0
+  },
+  {
+   "circuit": "bus to Powerpole left (B pack)",
+   "awg": 14,
+   "fuse_A": 10,
+   "ampacity_60C_A": 33.8,
+   "protected": true,
+   "protector": "10 A ATO",
+   "drop_mV_at_peak": 49.0
+  },
+  {
+   "circuit": "bus to Powerpole right (B pack)",
+   "awg": 14,
+   "fuse_A": 10,
+   "ampacity_60C_A": 33.8,
+   "protected": true,
+   "protector": "10 A ATO",
+   "drop_mV_at_peak": 57.0
+  },
+  {
+   "circuit": "bus to boost input",
+   "awg": 16,
+   "fuse_A": 10,
+   "ampacity_60C_A": 23.5,
+   "protected": true,
+   "protector": "10 A ATO",
+   "drop_mV_at_peak": 16.0
+  },
+  {
+   "circuit": "boost output to Starlink",
+   "awg": 18,
+   "fuse_A": null,
+   "ampacity_60C_A": 18.8,
+   "protected": true,
+   "protector": "converter current limit 125-210 % x 2.5 A = 5.3 A max",
+   "drop_mV_at_peak": 52.0
+  },
+  {
+   "circuit": "bus to Witty Pi VIN",
+   "awg": 18,
+   "fuse_A": 5,
+   "ampacity_60C_A": 18.8,
+   "protected": true,
+   "protector": "5 A ATO",
+   "drop_mV_at_peak": 30.0
+  },
+  {
+   "circuit": "bus to GV-5 battery (after TEDx)",
+   "awg": 16,
+   "fuse_A": 7.5,
+   "ampacity_60C_A": 23.5,
+   "protected": true,
+   "protector": "7.5 A ATO",
+   "drop_mV_at_peak": 16.0
+  },
+  {
+   "circuit": "PV gland to GV-5 (after TEDx)",
+   "awg": 16,
+   "fuse_A": 7.5,
+   "ampacity_60C_A": 23.5,
+   "protected": true,
+   "protector": "7.5 A ATO",
+   "drop_mV_at_peak": 34.0
+  },
+  {
+   "circuit": "brick lead upstream of the A main fuse (and each pack fuse)",
+   "awg": 18,
+   "fuse_A": null,
+   "ampacity_60C_A": 18.8,
+   "protected": true,
+   "protector": "brick PCM only: over-current > 16 A, short-circuit (BatterySpace)"
+  },
+  {
+   "circuit": "boost remote line (relay NC to R.C / -Vin)",
+   "awg": 22,
+   "fuse_A": 10,
+   "ampacity_60C_A": 9.4,
+   "protected": false,
+   "protector": "only the 10 A boost fuse if the remote lead shorts to +bus: 10 A > 9.4 A rating (signal carries < 1 mA normally)"
+  },
+  {
+   "circuit": "FHAC0001ZXJ holder pigtail (16 AWG) spliced into the 14 AWG Powerpole feeds",
+   "awg": 16,
+   "fuse_A": 10,
+   "ampacity_60C_A": 23.5,
+   "protected": true,
+   "protector": "10 A ATO (the 16 AWG pigtail sets the circuit's weakest link)"
+  }
+ ],
+ "boost_input_A": {
+  "Starlink average 35 W": {
+   "nom": 3.11,
+   "low": 3.98,
+   "pcm_cut": 4.32
+  },
+  "Starlink rated 60 W": {
+   "nom": 5.33,
+   "low": 6.82,
+   "pcm_cut": 7.41
+  },
+  "Starlink unofficial boot peak 75 W (within 125 % OLP)": {
+   "nom": 6.66,
+   "low": 8.52,
+   "pcm_cut": 9.26
+  }
+ },
+ "witty_pi_input_A": {
+  "typ_at_12.8V": 0.43,
+  "max_at_9.2V": 3.02
+ },
+ "bus_worst_A": {
+  "rated_60W": 10.4,
+  "boot_75W": 12.3,
+  "per_brick_three_parallel": 4.1,
+  "A_alone_vs_10A_main_pct": 123.0,
+  "pcm_limit_A": 16
+ },
+ "fuse_loading_pct": {
+  "boost 10 A at 60 W, 9.2 V": 74.0,
+  "boost 10 A at 75 W boot, 9.2 V": 93.0,
+  "Witty Pi 5 A at 25 W, 9.2 V": 60.0,
+  "ATO 257: 110 % holds 100 h min; 135 % opens 0.75-600 s; 200 % 0.15-5 s": null,
+  "Mean Well recommendation": "12 A slow-blow on the RSDW60F input"
+ },
+ "parallel_mismatch": {
+  "loop_ohm": 0.179,
+  "cases": [
+   {
+    "case": "both 'full', rested 13.4 vs 13.2 V",
+    "dV": 0.2,
+    "initial_A": 1.1
+   },
+   {
+    "case": "full 13.4 V vs ~10 % SOC 12.0 V",
+    "dV": 1.4,
+    "initial_A": 7.8
+   },
+   {
+    "case": "full 13.4 V vs flat 10.0 V",
+    "dV": 3.4,
+    "initial_A": 18.9
+   }
+  ],
+  "note": "10 A fuses on both sides of the link; PCM trips at > 16 A. A flat pack docked onto full ones can blow its 10 A fuse"
+ },
+ "runtime": {
+  "nominal_Wh": 253.4,
+  "usable_Wh": 228.0,
+  "cases": {
+   "always-on, Starlink 25 W": {
+    "load_W": 33.7,
+    "hours": 6.8
+   },
+   "always-on, Starlink 32.5 W": {
+    "load_W": 42.1,
+    "hours": 5.4
+   },
+   "always-on, Starlink 40 W": {
+    "load_W": 50.4,
+    "hours": 4.5
+   },
+   "schedule (Starlink 4 h/day incl. nightly 1 h, Pi always on)": {
+    "Wh_per_day": 279.0,
+    "hours": 19.6
+   }
+  },
+  "bom_claim": "228 Wh usable; ~5 h always-on at ~42 W; 17-26 h on schedule"
+ },
+ "coil_energy_Wh_day": {
+  "rev10 (coil on = Starlink on), schedule 4 h": 1.6,
+  "rev10, always-on demo": 9.6,
+  "SPARROW wiring (NC feeds Starlink, coil on = off), schedule": 8.0
+ },
+ "thermal": {
+  "model": "2-node (inside air, plate) with natural convection h = 1.42 (dT/L)^0.25 + radiation; walls 3 mm ASA k 0.17; packs shield half of A's side walls; top floor sees the dish back at ambient + 10 K. Panel open (plate exposed). ASSUMED inputs.",
+  "cases": {
+   "TEDx 22 C, Starlink 35 W, Pi typ; bare 6061 plate (eps 0.09)": {
+    "air_C": 55.9,
+    "plate_C": 75.9
+   },
+   "TEDx 22 C, Starlink 35 W, Pi typ; black-painted/anodised plate (eps 0.9)": {
+    "air_C": 53.4,
+    "plate_C": 60.3
+   },
+   "TEDx 22 C, Starlink 60 W, Pi peak 13 W; bare 6061 plate (eps 0.09)": {
+    "air_C": 95.1,
+    "plate_C": 113.6
+   },
+   "TEDx 22 C, Starlink 60 W, Pi peak 13 W; black-painted/anodised plate (eps 0.9)": {
+    "air_C": 90.6,
+    "plate_C": 86.5
+   },
+   "field 35 C shade, Starlink 35 W, Pi typ; bare 6061 plate (eps 0.09)": {
+    "air_C": 68.4,
+    "plate_C": 88.4
+   },
+   "field 35 C shade, Starlink 35 W, Pi typ; black-painted/anodised plate (eps 0.9)": {
+    "air_C": 65.7,
+    "plate_C": 71.7
+   }
+  },
+  "limits": {
+   "brick_charge_C": 45,
+   "brick_discharge_C": 60,
+   "ASA_HDT_1p8MPa_C": "86 (Prusament) - 100 (Polymaker)",
+   "boost_derating": "100 % to 50 C ambient, ~80 % at 60 C",
+   "tape_8805_shear_70C_MPa": 0.11
+  }
+ }
+}
