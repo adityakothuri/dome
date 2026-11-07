@@ -25,7 +25,7 @@ for it in B["items"]:
         n = it["qty"] + it["spare"]; lo += n * it["unit_usd"][0]; hi += n * it["unit_usd"][1]
 def lk(u):
     if not u: return ""
-    s = ST.get(u, ""); tag = "ok" if s.startswith("2") else "chk"
+    s = ST.get(u, ""); tag = "ok" if s.startswith("2") else "chk"; s = "loaded" if s.startswith("2") else "indexed"
     host = u.split("/")[2].replace("www.", "")
     return f'<a href="{e(u)}">{e(host)}</a> <span class="{tag}">{e(s or "-")}</span>'
 rows = []
@@ -56,10 +56,11 @@ td.n {{ text-align: right; white-space: nowrap; }} a {{ color: #2a55b8; text-dec
 <div class="box"><b>Order now (by Mon 9 Nov):</b><ol>
 <li><b>4 bricks</b> (BatterySpace 266, LFP-4S2P-14A 18 AWG leads), expedited: 5-10 business days. Batteries are locked; never substitute.</li>
 <li><b>2 x TRACO TEN 60-2415WIN</b> (Digi-Key). RSDW60F-24 is the alternate, but its stock is gone.</li>
-<li><b>3 x Southco E6-10-224F-50</b> hinges (asymmetric 2.7 N m; Digi-Key / Marek).</li>
-<li>Powerpoles, fuses and holders, WAGO, inserts, screws and nuts, vent x2, switch, USB-C and RP-SMA bulkheads, 3M 8805, filament, the SendCutSend plate.</li>
+<li><b>3 x Southco E6-10-224R-50</b> hinges (in stock at southco.com; mirror of the out-of-stock 224F, either works).</li>
+<li><b>The Pi Hut low-profile heatsink</b> (ships from the UK).</li>
+<li>Everything else not marked <b class="have">HAVE</b>: Digi-Key / Mouser / Powerwerx / Bolt Depot / Southco / Adafruit orders, then the Amazon items, then SendCutSend (upload the plate STEP).</li>
 <li>Measure the Starlink Mini's DC socket, then buy the short pigtail (plug body &lt;= 12 x 11 mm for 35 mm).</li></ol>
-<b>Estimated spend (still to buy, with spares, tools excluded): ${lo:,.0f} to ${hi:,.0f}</b> (prices are snapshots or typical). Links: {ok} of {len(ST)} answered an automated check (green); amber links are vendors that block bots or search pages. Open them by hand.</div>
+<b>Estimated spend (still to buy, with spares, tools excluded): ${lo:,.0f} to ${hi:,.0f}</b> (prices are snapshots or typical). <br><b>HAVE</b> = on your SPARROW parts list or already confirmed by you. {e(B.get("haves_note",""))}<br>Every link is a product page whose existence was confirmed through a web search index. Amazon, Digi-Key, Mouser and Newegg refuse automated page loads, so only {ok} of {len(ST)} could be loaded by script (green). Before checkout, confirm the title, pack quantity and that it is New.</div>
 {''.join(rows)}
 <h2>12. Printed parts (ASA; 0.4 nozzle, 0.2 mm layers, 4 walls, 5 top/bottom, 15 % gyroid, 260/100 C, enclosure 60 C, dried)</h2>
 <table><tr><th>File</th><th>Qty</th><th>On the bed</th><th>Supports</th></tr>{pr}</table>

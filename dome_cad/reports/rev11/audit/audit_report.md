@@ -1,6 +1,6 @@
 # Dome P1 rev11: final audit report (TEDx build)
 
-6 Nov 2026. rev11 is rev10 with the rev10 audit's fixes (`reports/rev10/audit/checkpoint2_report.md`). All rev11 files are in `rev11/`, `scripts/*rev11*`, `step/rev11/` and `stl/print/rev11/`. rev10 was not changed; its hashes were checked against `reports/rev10/audit/source_hashes_before.txt`. **Bill of materials: `bom/Dome_P1_BOM.pdf`** (source `bom/bom.json`). Every other BOM has been deleted.
+6 Nov 2026. rev11 is rev10 with the rev10 audit's fixes (`reports/rev10/audit/checkpoint2_report.md`). All rev11 files are in `rev11/`, `scripts/*rev11*`, `step/rev11/` and `stl/print/rev11/`. rev10 was not changed; its hashes were checked against `reports/rev10/audit/source_hashes_before.txt`. **Bill of materials: `bom/Dome_P1_BOM.pdf`** (hinge: E6-10-224R-50, the in-stock mirror of the 224F analysed here; identical torque) (source `bom/bom.json`). Every other BOM has been deleted.
 
 ## 1. Verdict
 
