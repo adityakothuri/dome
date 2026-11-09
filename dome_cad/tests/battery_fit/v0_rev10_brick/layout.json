@@ -1,0 +1,1019 @@
+{
+ "meta": {
+  "name": "Battery fit test v0_rev10_brick: copy of rev10/layout.json, edited (tests/battery_fit)",
+  "date": "2026-11-06",
+  "author": "Adi Kothuri (with Claude)",
+  "source_of_truth": "This file, for this test variant only. Written by tests/battery_fit/common/make_layouts.py; rev10/layout.json is untouched.",
+  "inherits": "Everything not listed here (A's shell, the v41 dish interface, adapter, well cover, side packs, Powerpole link, kickstand, rear ports) is unchanged from rev9 and stays parametric in scripts/layout_p1.py. rev10 does not duplicate those numbers; scripts/rev10_layout.py loads both and points the rev9 builders at this file.",
+  "frame": "Dish frame x (across the dish), y (toward the dish's top edge); depth inside A is either 't' = mm down from A's top face (the dish side, h) or 'u' = mm up from A's underside (the cover's outer face). u = 86 - h. Zones are [x0, x1, y0, y1, ref, d0, d1].",
+  "status_words": "VERIFIED = from a manufacturer datasheet or drawing (cited). VENDOR = retailer or vendor listing. ESTIMATE = no source found; listed in the open questions. MEASURE = check on the real part.",
+  "edits_to_rev10": [
+   "boost zone -> 75 x 50 x 25 potted reserve box on the plate (Adi's brief)",
+   "GV-5-MOD reserve and its header room removed (not in the brief's list for A)",
+   "USB WiFi (optional) zone removed",
+   "PV gland -> M12 blanking plug for the future solar port (same hole)",
+   "relay moved 5 mm toward the tail (y -165..-139.6)",
+   "rev10 wire zones replaced by the modelled battery leads and their bend rooms",
+   "every battery has 2 mm clearance and foam pads; leads modelled with R >= 3 x OD"
+  ]
+ },
+ "plate": {
+  "what": "3 mm aluminium heat plate bonded with MS polymer on the cover's inner face over a window, outer face open to the air. rev9's was 100 x 72 for the PCB; rev10 widens it to 124 x 72 so the boost converter and the reserved GV-5 sit side by side on it.",
+  "x": [
+   -62.0,
+   62.0
+  ],
+  "y": [
+   -130.5,
+   -58.5
+  ],
+  "u": [
+   3.0,
+   6.0
+  ],
+  "window_inset": 4.0,
+  "holes": [],
+  "material": "6061 or any 3 mm aluminium sheet, cut 124 x 72, deburred; no holes for TEDx (the boost is held by thermal tape; drill the GV-5's two holes when it arrives)",
+  "status": "geometry from this file"
+ },
+ "sensor_vent": {
+  "what": "Second M12 membrane vent, through the cover into the sensor chamber, so the BME688 breathes outside air through the membrane and never sees the Pi's warm air. The stand bar gets a 22 mm clearance hole round the vent's cap.",
+  "x": 21.0,
+  "y": -27.0,
+  "hole_r": 6.1,
+  "nut_r": 8.5,
+  "nut_t": 3.0,
+  "bar_hole_r": 11.0,
+  "part": "Amphenol LTW VENT-PS1YBK-N8001 (M12 x 1.5, ePTFE, IP69K, with nut), same as the rear breather",
+  "status": "VERIFIED part (Master Electronics / Digi-Key listing); cap diameter MEASURE (bar hole 22 mm assumes a cap under 20 mm)"
+ },
+ "sensor_chamber": {
+  "what": "Sensor chamber printed as one piece with the cover (no separate part): 1.6 mm walls standing on the cover's inner face round the sensor vent, closed by a 45 deg hip roof so the cover still prints flat with no supports. The BME688 sits on two posts that rise from the cover beside the vent nut. The Qwiic cable leaves through a 6 x 3 slot sealed with butyl putty.",
+  "outer": [
+   6.0,
+   36.0,
+   -42.0,
+   -12.0,
+   "u",
+   3.0,
+   34.0
+  ],
+  "wall": 1.6,
+  "wall_top_u": 20.0,
+  "roof": "45 deg hip roof from u 20 to a 2 mm flat at about u 34",
+  "posts": [
+   [
+    13.5,
+    -34.5
+   ],
+   [
+    28.5,
+    -19.5
+   ]
+  ],
+  "post_r": 2.0,
+  "post_top_u": 12.0,
+  "slot": {
+   "x": 36.0,
+   "y": -20.0,
+   "w": 6.0,
+   "h": 3.0,
+   "u": 16.0
+  },
+  "print": "part of a_cover: outer face down, no supports (walls vertical, roof 45 deg)"
+ },
+ "components": [
+  {
+   "name": "A brick",
+   "kind": "install",
+   "zone": "inherit:A brick",
+   "part": "BatterySpace 12.8 V 6.6 Ah 84 Wh LiFePO4 26650 4S2P, UN38.3 passed (product 266, option LFP-4S2P-14A: 6 in 18 AWG leads)",
+   "size": [
+    140.0,
+    56.0,
+    65.0
+   ],
+   "mass_g": 816.0,
+   "power_W": {
+    "typ": 0.0,
+    "peak": 0.0
+   },
+   "heat_W": 0.0,
+   "source": "https://www.batteryspace.com/12.8V-6.6Ah-84Wh-16A-rate-for-Diving-light.aspx",
+   "status": "VENDOR",
+   "keepouts": [
+    "brick lead gap L"
+   ],
+   "note": "Lies flat against the top floor; its protection board (PCM) end must face -x, so the leads come out at x -70.3 into a 3.3 mm gap to the wall. 18 AWG leads (about 2 mm over the insulation) are the only option that bends in that gap."
+  },
+  {
+   "name": "Pi stack",
+   "kind": "install",
+   "zone": "inherit:Pi stack",
+   "part": "Raspberry Pi 5 8 GB + Pimoroni NVMe Base (PIM699) + Samsung 990 EVO Plus 2 TB 2280 (MZ-V9S2T0) + UUGear Witty Pi 5 HAT+ + low-profile SoC heatsink",
+   "size": [
+    90.0,
+    62.0,
+    40.0
+   ],
+   "mass_g": 123.0,
+   "power_W": {
+    "typ": 3.5,
+    "peak": 13.0
+   },
+   "heat_W": 3.5,
+   "parts": [
+    {
+     "name": "Raspberry Pi 5 8 GB",
+     "size": [
+      85.0,
+      56.0,
+      17.0
+     ],
+     "mass_g": 46.0,
+     "power_W": {
+      "idle": 3.2,
+      "load": 9.8
+     },
+     "holes": "M2.5, 58 x 49, 3.5 from the edges",
+     "throttle_C": [
+      80,
+      85
+     ],
+     "source": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-mechanical-drawing.pdf ; Jeff Geerling Dec 2024 (idle 3.2 W, stress 9.8 W)",
+     "status": "VERIFIED outline and holes; height 17 and mass 46 ESTIMATE"
+    },
+    {
+     "name": "Pimoroni NVMe Base",
+     "size": [
+      87.5,
+      56.0,
+      1.6
+     ],
+     "standoff": 7.0,
+     "mass_g": 20.0,
+     "status": "VENDOR size; mass ESTIMATE"
+    },
+    {
+     "name": "Samsung 990 EVO Plus 2 TB",
+     "size": [
+      80.15,
+      22.15,
+      2.38
+     ],
+     "mass_g": 9.0,
+     "power_W": {
+      "idle": 0.06,
+      "active_desktop": 4.6,
+      "active_on_pi_est": 1.5
+     },
+     "source": "https://www.farnell.com/datasheets/4411543.pdf",
+     "status": "VERIFIED (datasheet); on-Pi power ESTIMATE; not on Pimoroni's tested list (WD SN770 is)"
+    },
+    {
+     "name": "UUGear Witty Pi 5 HAT+",
+     "size": [
+      65.0,
+      56.0,
+      19.0
+     ],
+     "standoff": 11.0,
+     "mass_g": 28.0,
+     "vin": "6 to 30 V on a KF350-2P screw terminal",
+     "out": "5 V up to 5 A to the Pi (TPS54540)",
+     "efficiency_est": 0.9,
+     "source": "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+     "status": "VERIFIED; efficiency ESTIMATE"
+    },
+    {
+     "name": "Low-profile Pi 5 heatsink (Pi Hut 105875)",
+     "size": [
+      40.0,
+      30.0,
+      6.0
+     ],
+     "mass_g": 10.0,
+     "status": "ESTIMATE height (fits under the Witty Pi's 11 mm standoffs; the Active Cooler at 13.7 mm does not)"
+    }
+   ],
+   "connectors": [
+    "Pi plug room"
+   ],
+   "note": "Stack order from the top floor: NVMe Base (SSD toward the floor), Pi 5, Witty Pi 5 HAT+ toward the cover. Powered only through the Witty Pi's VIN screw terminal from the 12.8 V bus; the Witty Pi replaces a separate 12 to 5 V buck."
+  },
+  {
+   "name": "Pi plug room",
+   "kind": "connector",
+   "zone": "inherit:Pi plug room",
+   "part": "right-angle USB-A (AudioMoth link, optional WiFi adapter); RJ45 unused",
+   "status": "rev9 zone, unchanged"
+  },
+  {
+   "name": "boost 12 to 24 V",
+   "kind": "install",
+   "zone": [
+    -60.0,
+    15.0,
+    -112.0,
+    -62.0,
+    "u",
+    6.5,
+    31.5
+   ],
+   "part": "potted 12 V to 24 V boost, box reserved 75 x 50 x 25 (size to come from Adi)",
+   "size": [
+    75.0,
+    50.0,
+    25.0
+   ],
+   "mass_g": 150.0,
+   "power_W": {
+    "loss_at_35W_out": 3.9,
+    "no_load_enabled": 0.19,
+    "remote_off_est": 0.03
+   },
+   "efficiency": {
+    "typ_24Vin": 0.92,
+    "at_12V8_est": 0.9
+   },
+   "source": "https://www.meanwell.com (RSDW60,RDDW60-SPEC 2020-10-30): 50.8 x 25.4 x 10.5 mm, 37.6 g, UVLO 8 V, remote ON/OFF (R.C to -Vin < 1.2 V = off, open = on), input fuse 12 A slow recommended, case 110 C max",
+   "status": "RESERVE",
+   "mount": "case down on a 0.5 mm thermally conductive adhesive pad (3M 8805 class) on the plate; pins up, trimmed to 2 mm and soldered to leads",
+   "connectors": [
+    "boost input pins + leads",
+    "boost output pins + leads"
+   ],
+   "note": "Input end (pins 1 +Vin, 2 -Vin, 3 remote) faces +y, out from under the brick, toward the bus. Output end (4 +Vo, 5 -Vo, 6 trim unused) faces -y; its leads run forward along the plate's left strip to the Starlink cable."
+  },
+  {
+   "name": "relay (Starlink on/off)",
+   "kind": "install",
+   "zone": [
+    -28.6,
+    28.6,
+    -160.0,
+    -134.6,
+    "u",
+    3.0,
+    25.0
+   ],
+   "part": "MIKROE Relay 3 Click (MIKROE-3357): 2 x Songle SRD-05VDC-SL-C, 28 V DC / 7 A board rating (terminals 6 A); one relay used",
+   "size": [
+    57.15,
+    25.4,
+    20.0
+   ],
+   "mass_g": 20.0,
+   "power_W": {
+    "coil_on": 0.4
+   },
+   "source": "https://www.digikey.com/en/products/detail/mikroelektronika/MIKROE-3357/9921755",
+   "status": "VERIFIED rating (MIKROE copy); height and mass ESTIMATE",
+   "mount": "VHB on the cover's inner face in the tail bay, under the Pi stack; jumper wires (5 V, GND, RST) to the Witty Pi's pass-through header",
+   "note": "Wired to the boost's remote pin, not in the power path: the normally-closed contact holds R.C to -Vin (boost off) when the coil is off. Energise the coil to turn Starlink on, so the relay only draws its 0.4 W while Starlink runs, and a crashed Pi leaves Starlink off."
+  },
+  {
+   "name": "BME688 sensor",
+   "kind": "install",
+   "zone": [
+    11.5,
+    30.5,
+    -36.5,
+    -17.5,
+    "u",
+    12.0,
+    17.0
+   ],
+   "part": "Pimoroni BME688 4-in-1 breakout (PIM575), Qwiic / STEMMA QT",
+   "size": [
+    19.0,
+    19.0,
+    5.0
+   ],
+   "mass_g": 2.0,
+   "power_W": {
+    "typ": 0.01,
+    "peak": 0.06
+   },
+   "source": "https://shop.pimoroni.com/products/bme688-breakout ; Bosch BME688 datasheet (heater 12 mA)",
+   "status": "VENDOR size; holes ESTIMATE",
+   "mount": "VHB on the chamber's two posts (post tops at u 12), sensor side up, 9 mm above the vent",
+   "note": "Fallback if out of stock: Adafruit 5046 (25.5 x 17.6) also fits the chamber. Qwiic cable 200 mm to the Pi's I2C. Fit it before the cover goes on."
+  },
+  {
+   "name": "bus + fuses",
+   "kind": "install",
+   "zone": [
+    -44.0,
+    2.0,
+    -58.0,
+    -26.0,
+    "u",
+    3.0,
+    40.0
+   ],
+   "part": "2 + 2 WAGO 221-415 lever connectors (+ and - bus, each pair joined by a short link) and inline ATO fuse holders (Littelfuse FHAC0001ZXJ, 16 AWG leads, 20 A rated): main 10 A, B left 10 A, B right 10 A, boost 10 A, Witty Pi 5 A (and GV-5 battery 7.5 A after TEDx)",
+   "size": [
+    46.0,
+    32.0,
+    37.0
+   ],
+   "mass_g": 70.0,
+   "status": "WAGO 221-415 width 29.9 VENDOR; heights ESTIMATE (zone is generous)",
+   "mount": "bundle held with two adhesive cable-tie mounts on the cover",
+   "note": "The bus sits in A's tip, forward of the brick, where there is free height. The fuse holders are in each lead within 150 mm of the bus."
+  },
+  {
+   "name": "Starlink DC lead + glands",
+   "kind": "connector",
+   "zone": [
+    -30.0,
+    30.0,
+    -38.0,
+    -6.0,
+    "u",
+    41.0,
+    71.0
+   ],
+   "part": "Starlink DC lead: 18 AWG pigtail with the Mini's DC barrel plug (5.5 x 2.5 per Starlink's cable drawing, MEASURE: vendors say 5.5 x 2.1) out through the rev9 M12 gland in the well cover; Ethernet gland unused (Pi uses the Mini's WiFi)",
+   "status": "rev9 glands unchanged; inside gland bodies and the lead's bend reserved here"
+  },
+  {
+   "name": "USB WiFi adapter (optional)",
+   "kind": "reserved",
+   "zone": [
+    -71.5,
+    -49.5,
+    -186.0,
+    -145.0,
+    "t",
+    4.0,
+    42.0
+   ],
+   "part": "USB WiFi adapter with an RP-SMA antenna port to the rear RP-SMA bulkhead (camera-trap link), e.g. a compact dual-band dongle on a 15 cm USB lead",
+   "power_W": {
+    "typ": 0.8,
+    "peak": 1.5
+   },
+   "mass_g": 20.0,
+   "status": "ESTIMATE (part not chosen)"
+  }
+ ],
+ "wire_zones": [],
+ "ports": {
+  "rear": "inherit:PORTS (breather vent M12 -31, PV gland M12 -14, RP-SMA 0, power switch 12 mm 14, AudioMoth USB-C 12 mm 31, all at u 33): unchanged",
+  "switch": "12 mm IP67 momentary vandal switch with LED ring (Bulgin MAV0120 class), wired to the Witty Pi's button and LED pins (soft on / off). Latching IP67 switches were not found (IP60 only).",
+  "audiomoth": "Outside: right-angle USB-C (on the bulkhead) to micro-B (AudioMoth). Inside: bulkhead to USB-A on the Pi.",
+  "pv": "M12 gland, 2-core 16 AWG to the GV-5 (after TEDx). For TEDx the bricks are charged off-board with a 14.6 V LiFePO4 charger.",
+  "starlink": "M12 gland in the well cover (rev9)",
+  "powerpole": "inherit:PP_A (rev9 positions kept: nothing in the new layout reaches the rear corners)",
+  "body_r_extra": 2.0
+ },
+ "electrical": {
+  "bus_V": {
+   "nominal": 12.8,
+   "min": 10.0,
+   "max": 14.6
+  },
+  "circuits": [
+   {
+    "name": "A brick to bus",
+    "fuse_A": 10,
+    "awg": 18,
+    "len_mm": 230,
+    "i_typ_A": 3.0,
+    "i_peak_A": 9.0,
+    "note": "brick's own 6 in 18 AWG lead, then the main fuse holder; 10 A not 15 A because the lead is 18 AWG"
+   },
+   {
+    "name": "bus to Powerpole left (B pack)",
+    "fuse_A": 10,
+    "awg": 14,
+    "len_mm": 330,
+    "i_typ_A": 2.0,
+    "i_peak_A": 9.0
+   },
+   {
+    "name": "bus to Powerpole right (B pack)",
+    "fuse_A": 10,
+    "awg": 14,
+    "len_mm": 380,
+    "i_typ_A": 2.0,
+    "i_peak_A": 9.0
+   },
+   {
+    "name": "bus to boost input",
+    "fuse_A": 10,
+    "awg": 16,
+    "len_mm": 90,
+    "i_typ_A": 3.0,
+    "i_peak_A": 6.7
+   },
+   {
+    "name": "boost output to Starlink",
+    "fuse_A": 0,
+    "awg": 18,
+    "len_mm": 500,
+    "i_typ_A": 1.4,
+    "i_peak_A": 2.5,
+    "note": "inside 160 mm + Starlink lead outside about 340 mm; converter current-limits at 125 to 210 %"
+   },
+   {
+    "name": "bus to Witty Pi VIN",
+    "fuse_A": 5,
+    "awg": 18,
+    "len_mm": 300,
+    "i_typ_A": 0.45,
+    "i_peak_A": 2.4
+   },
+   {
+    "name": "bus to GV-5 battery (after TEDx)",
+    "fuse_A": 7.5,
+    "awg": 16,
+    "len_mm": 120,
+    "i_typ_A": 2.0,
+    "i_peak_A": 5.0
+   },
+   {
+    "name": "PV gland to GV-5 (after TEDx)",
+    "fuse_A": 7.5,
+    "awg": 16,
+    "len_mm": 260,
+    "i_typ_A": 3.0,
+    "i_peak_A": 5.0
+   }
+  ],
+  "schedule": {
+   "starlink_slot_min": 15,
+   "slot_every_h": 2,
+   "nightly_window_h": 1.0,
+   "boot_overhead_min": 3.0,
+   "rule": "the nightly window is never cut; a slot that falls inside it is absorbed, so the day is 11 or 12 slots plus 1 h. 12 slots + 1 h (4.0 h) is used as the worst case."
+  }
+ },
+ "masses_g": {
+  "starlink_mini": 1100.0,
+  "harness_and_fuses": 150.0,
+  "powerpole_pair": 12.0,
+  "plate_density_g_cm3": 2.7,
+  "asa_g_cm3": 1.07,
+  "printed_fill": 0.65
+ },
+ "thermal": {
+  "ambient_C": {
+   "tedx": 22.0,
+   "field": 35.0
+  },
+  "h_out_W_m2K": 9.0,
+  "h_in_W_m2K": 6.0,
+  "k_asa_W_mK": 0.17,
+  "wall_mm": 3.0,
+  "dish_back_rise_K": {
+   "tedx": 10.0,
+   "field": 15.0
+  },
+  "g_top_W_K": 0.3,
+  "pack_side_credit": 0.5,
+  "heatsink_K_W": {
+   "bare": 10.0,
+   "low_profile": 6.0
+  },
+  "soc_fraction_of_pi": 0.7,
+  "pad_k_W_mK": 3.0
+ },
+ "fit": {
+  "variant": "v0_rev10_brick",
+  "battery": "v0_rev10_brick",
+  "A_X": 79.0,
+  "D": 103.0,
+  "X_OUT": 143.2,
+  "PACK_FRONT": -17.3,
+  "Y_TAIL": -192.5,
+  "PACK_TOP_H": 12.7,
+  "clearance": 2.0,
+  "batt_A": {
+   "name": "A battery",
+   "body": [
+    -65.3,
+    74.7,
+    -126.30000000000001,
+    -70.30000000000001,
+    "t",
+    4.0,
+    69.0
+   ],
+   "chamfer_axis": "t",
+   "chamfer": 3.0,
+   "exit": {
+    "face": "-x",
+    "at": [
+     -65.3,
+     -98.30000000000001,
+     "t",
+     36.5
+    ],
+    "bend_to": "+y",
+    "run": 8.0,
+    "awg": "18AWG",
+    "pairs": 1
+   },
+   "foam_faces": [
+    "+x",
+    "-y",
+    "+y",
+    "+t"
+   ],
+   "mass_g": 816.0,
+   "where": "A: flat across A (140 along x, 56 along y, 65 deep), in rev10's brick bay between the Pi and the tip, over the boost"
+  },
+  "batt_R": {
+   "name": "pack battery",
+   "body": [
+    83.6,
+    139.6,
+    -168.9,
+    -28.900000000000006,
+    "u",
+    3.6,
+    68.6
+   ],
+   "chamfer_axis": "u",
+   "chamfer": 3.0,
+   "exit": {
+    "face": "-y",
+    "at": [
+     111.6,
+     -168.9,
+     "u",
+     36.1
+    ],
+    "bend_to": "-u",
+    "run": 15.0,
+    "awg": "18AWG",
+    "pairs": 1
+   },
+   "foam_faces": [
+    "+x",
+    "-x",
+    "+y"
+   ],
+   "mass_g": 816.0,
+   "where": "pack: upright as rev10 (56 across, 140 along the slide, 65 deep), leads into the rear room"
+  },
+  "pack_fuse": [
+   84.6,
+   126.6,
+   -188.9,
+   -174.9,
+   "u",
+   50.0,
+   65.0
+  ],
+  "pack_foam_top": true,
+  "charge_ports": null,
+  "parts": [
+   {
+    "name": "heat plate",
+    "kind": "install",
+    "zone": [
+     -62.0,
+     62.0,
+     -130.5,
+     -58.5,
+     "u",
+     3.0,
+     6.0
+    ],
+    "mass_g": 0.0,
+    "part": "rev10 124 x 72 x 3 aluminium plate, bonded over the cover window",
+    "status": "rev10",
+    "shape": "plate"
+   },
+   {
+    "name": "boost thermal pad",
+    "kind": "install",
+    "zone": [
+     -60.0,
+     15.0,
+     -112.0,
+     -62.0,
+     "u",
+     6.0,
+     6.5
+    ],
+    "mass_g": 3.0,
+    "part": "0.5 mm thermally conductive pad",
+    "status": "ESTIMATE",
+    "shape": "box"
+   },
+   {
+    "name": "boost 12 to 24 V (potted, reserved box)",
+    "kind": "install",
+    "zone": [
+     -60.0,
+     15.0,
+     -112.0,
+     -62.0,
+     "u",
+     6.5,
+     31.5
+    ],
+    "mass_g": 150.0,
+    "part": "potted 12 V to 24 V boost: box reserved 75 x 50 x 25 (Adi: exact size when it arrives)",
+    "status": "RESERVE; mass ESTIMATE (94 cm3 at about 1.6 g/cm3)",
+    "shape": "box"
+   },
+   {
+    "name": "Relay 3 Click",
+    "kind": "install",
+    "zone": [
+     -28.6,
+     28.6,
+     -165.0,
+     -139.6,
+     "u",
+     3.0,
+     25.0
+    ],
+    "mass_g": 20.0,
+    "part": "MIKROE-3357 Relay 3 Click (sealed SRD relays), rev10 part; moved 5 mm toward the tail",
+    "status": "rev10",
+    "shape": "relay"
+   },
+   {
+    "name": "WAGO 221-415 #1",
+    "kind": "install",
+    "zone": [
+     -44.0,
+     -25.4,
+     -56.0,
+     -26.1,
+     "u",
+     3.0,
+     11.5
+    ],
+    "mass_g": 6.5,
+    "part": "WAGO 221-415 5-way lever connector (2 on +, 2 on -)",
+    "status": "width 29.9 VENDOR; 18.6 x 8.5 ESTIMATE",
+    "shape": "box"
+   },
+   {
+    "name": "WAGO 221-415 #2",
+    "kind": "install",
+    "zone": [
+     -25.0,
+     -6.399999999999999,
+     -56.0,
+     -26.1,
+     "u",
+     3.0,
+     11.5
+    ],
+    "mass_g": 6.5,
+    "part": "WAGO 221-415 5-way lever connector (2 on +, 2 on -)",
+    "status": "width 29.9 VENDOR; 18.6 x 8.5 ESTIMATE",
+    "shape": "box"
+   },
+   {
+    "name": "WAGO 221-415 #3",
+    "kind": "install",
+    "zone": [
+     -44.0,
+     -25.4,
+     -56.0,
+     -26.1,
+     "u",
+     11.6,
+     20.1
+    ],
+    "mass_g": 6.5,
+    "part": "WAGO 221-415 5-way lever connector (2 on +, 2 on -)",
+    "status": "width 29.9 VENDOR; 18.6 x 8.5 ESTIMATE",
+    "shape": "box"
+   },
+   {
+    "name": "WAGO 221-415 #4",
+    "kind": "install",
+    "zone": [
+     -25.0,
+     -6.399999999999999,
+     -56.0,
+     -26.1,
+     "u",
+     11.6,
+     20.1
+    ],
+    "mass_g": 6.5,
+    "part": "WAGO 221-415 5-way lever connector (2 on +, 2 on -)",
+    "status": "width 29.9 VENDOR; 18.6 x 8.5 ESTIMATE",
+    "shape": "box"
+   },
+   {
+    "name": "ATO fuse holder A1",
+    "kind": "install",
+    "zone": [
+     -44.0,
+     -2.0,
+     -54.0,
+     -40.0,
+     "u",
+     20.5,
+     35.5
+    ],
+    "mass_g": 10.0,
+    "part": "inline ATO holder (Littelfuse FHAC0001ZXJ class)",
+    "status": "42 x 14 x 15 ESTIMATE (rev10)",
+    "shape": "box"
+   },
+   {
+    "name": "ATO fuse holder A2",
+    "kind": "install",
+    "zone": [
+     -44.0,
+     -2.0,
+     -38.0,
+     -24.0,
+     "u",
+     20.5,
+     35.5
+    ],
+    "mass_g": 10.0,
+    "part": "inline ATO holder (Littelfuse FHAC0001ZXJ class)",
+    "status": "42 x 14 x 15 ESTIMATE (rev10)",
+    "shape": "box"
+   },
+   {
+    "name": "BME688 breakout",
+    "kind": "install",
+    "zone": [
+     11.5,
+     30.5,
+     -36.5,
+     -17.5,
+     "u",
+     12.0,
+     17.0
+    ],
+    "mass_g": 2.0,
+    "part": "Adafruit BME688 in the cover's sensor chamber",
+    "status": "rev10",
+    "shape": "box"
+   },
+   {
+    "name": "Pi stack",
+    "kind": "install",
+    "zone": [
+     -47.5,
+     40.5,
+     -190.3,
+     -128.3,
+     "t",
+     4.0,
+     44.0
+    ],
+    "mass_g": 123.0,
+    "part": "Pi 5 8 GB + NVMe Base + 2 TB SSD + Witty Pi 5 HAT+ (rev10 envelope 90 x 62 x 40, hung from the top floor)",
+    "status": "rev10",
+    "shape": "box"
+   },
+   {
+    "name": "Pi plug room",
+    "kind": "connector",
+    "zone": [
+     40.5,
+     54.5,
+     -190.3,
+     -128.3,
+     "t",
+     4.0,
+     44.0
+    ],
+    "mass_g": 0.0,
+    "part": "right-angle RJ45 / USB / USB-C",
+    "status": "rev10",
+    "shape": "box"
+   },
+   {
+    "name": "Starlink DC lead + glands",
+    "kind": "connector",
+    "zone": [
+     -30.0,
+     30.0,
+     -38.0,
+     -6.0,
+     "t",
+     15.0,
+     45.0
+    ],
+    "mass_g": 0.0,
+    "part": "Starlink DC lead out through the M12 gland in the well cover (rev10 zone, in 't' so it stays under the well)",
+    "status": "rev10",
+    "shape": "box"
+   },
+   {
+    "name": "ATO fuse holder A3",
+    "kind": "install",
+    "zone": [
+     18.0,
+     60.0,
+     -128.0,
+     -114.0,
+     "u",
+     6.0,
+     21.0
+    ],
+    "mass_g": 10.0,
+    "part": "inline ATO holder (B left / B right / boost)",
+    "status": "42 x 14 x 15 ESTIMATE",
+    "shape": "box"
+   },
+   {
+    "name": "ATO fuse holder A4",
+    "kind": "install",
+    "zone": [
+     18.0,
+     60.0,
+     -112.0,
+     -98.0,
+     "u",
+     6.0,
+     21.0
+    ],
+    "mass_g": 10.0,
+    "part": "inline ATO holder (B left / B right / boost)",
+    "status": "42 x 14 x 15 ESTIMATE",
+    "shape": "box"
+   },
+   {
+    "name": "ATO fuse holder A5",
+    "kind": "install",
+    "zone": [
+     18.0,
+     60.0,
+     -96.0,
+     -82.0,
+     "u",
+     6.0,
+     21.0
+    ],
+    "mass_g": 10.0,
+    "part": "inline ATO holder (B left / B right / boost)",
+    "status": "42 x 14 x 15 ESTIMATE",
+    "shape": "box"
+   }
+  ],
+  "ports": [
+   {
+    "name": "breather vent M12",
+    "x": -31.0
+   },
+   {
+    "name": "solar port: M12 blanking plug",
+    "x": -14.0
+   },
+   {
+    "name": "RP-SMA bulkhead (camera WiFi)",
+    "x": 0.0
+   },
+   {
+    "name": "12 mm IP67 LED button",
+    "x": 14.0
+   },
+   {
+    "name": "IP67 USB-C bulkhead (AudioMoth)",
+    "x": 31.0
+   }
+  ],
+  "orientation_study": {
+   "packs": [
+    {
+     "across_x": "56",
+     "along_slide": "140",
+     "deep": "65",
+     "pack_w": 63.2,
+     "x_out": 143.2,
+     "y_front": -17.3,
+     "D_needed": 85.1,
+     "protrusion_behind_dish": 71.0,
+     "rule_a": false,
+     "reject": [
+      "too wide: packs reach x 143.2 (rev10 136.4, dish 130)"
+     ]
+    },
+    {
+     "across_x": "56",
+     "along_slide": "65",
+     "deep": "140",
+     "pack_w": 63.2,
+     "x_out": 143.2,
+     "y_front": -92.3,
+     "D_needed": 169.8,
+     "protrusion_behind_dish": 155.7,
+     "rule_a": false,
+     "reject": [
+      "too wide: packs reach x 143.2 (rev10 136.4, dish 130)"
+     ]
+    },
+    {
+     "across_x": "65",
+     "along_slide": "140",
+     "deep": "56",
+     "pack_w": 72.2,
+     "x_out": 152.2,
+     "y_front": -17.3,
+     "D_needed": 76.1,
+     "protrusion_behind_dish": 62.0,
+     "rule_a": false,
+     "reject": [
+      "too wide: packs reach x 152.2 (rev10 136.4, dish 130)"
+     ]
+    },
+    {
+     "across_x": "65",
+     "along_slide": "56",
+     "deep": "140",
+     "pack_w": 72.2,
+     "x_out": 152.2,
+     "y_front": -101.3,
+     "D_needed": 169.8,
+     "protrusion_behind_dish": 155.7,
+     "rule_a": false,
+     "reject": [
+      "too wide: packs reach x 152.2 (rev10 136.4, dish 130)"
+     ]
+    },
+    {
+     "across_x": "140",
+     "along_slide": "65",
+     "deep": "56",
+     "pack_w": 156.9,
+     "x_out": 236.9,
+     "y_front": -92.3,
+     "D_needed": 76.1,
+     "protrusion_behind_dish": 62.0,
+     "rule_a": false,
+     "reject": [
+      "too wide: packs reach x 236.9 (rev10 136.4, dish 130)"
+     ]
+    },
+    {
+     "across_x": "140",
+     "along_slide": "56",
+     "deep": "65",
+     "pack_w": 156.9,
+     "x_out": 236.9,
+     "y_front": -101.3,
+     "D_needed": 85.1,
+     "protrusion_behind_dish": 71.0,
+     "rule_a": false,
+     "reject": [
+      "too wide: packs reach x 236.9 (rev10 136.4, dish 130)"
+     ]
+    }
+   ],
+   "A": [
+    {
+     "option": "flat across x, 65 along y, 56 deep (rev10 orientation)",
+     "D_needed": 94.0,
+     "rule_a": false,
+     "reject": "the front corners hit the tip taper (inner wall at x 72.1 where y -61.3) once there is 2 mm round the brick, and the PCM end has 3.6 mm to the wall where the leads need 11.7 to bend"
+    },
+    {
+     "option": "flat across x, 56 along y, 65 deep, A widened to +-79 (CHOSEN)",
+     "D_needed": 103.0,
+     "rule_a": false,
+     "note": "fits behind the tip taper and leaves 11.7 mm at the PCM end; A 6.8 mm wider than rev10; the packs are over the rev10 envelope anyway (2 mm clearance)"
+    },
+    {
+     "option": "standing (140 deep)",
+     "D_needed": 161.0,
+     "rule_a": false,
+     "reject": "58 mm deeper than the chosen layout"
+    },
+    {
+     "option": "140 along y",
+     "D_needed": null,
+     "rule_a": false,
+     "reject": "140 + 2 + 2 + 11.7 lead room does not fit between the Pi stack (y -128.3) and the well"
+    }
+   ]
+  },
+  "dish": {
+   "x": 130.0,
+   "y0": -149.5,
+   "y1": 149.5,
+   "back_z": -30.1,
+   "brief_w": 298.5,
+   "brief_h": 259.0
+  },
+  "accepted_envelope": {
+   "x_out": 136.4,
+   "y_tail": -192.5,
+   "y_top": 0.0
+  },
+  "notes": [
+   "One common underside for A and both packs: the dovetail rail, the Powerpole block and the kickstand's resting edge are all referenced to it, so D = max(A's need, the packs' need).",
+   "Adapter and well cover are rev10's parts, unchanged (A's tip is unchanged in every variant)."
+  ]
+ }
+}

@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "what": "Candidate batteries for the Dome P1 battery fit tests. One source of truth for every battery number used by tests/battery_fit/common/*.py.",
+    "date": "2026-11-09",
+    "status_words": "BRIEF = from Adi's brief (dome_battery_fit_tests_prompt.md). VENDOR = read from the vendor page on 2026-11-09. UNKNOWN = not found; the CAD models a worst plausible case and the report flags it.",
+    "clearance_mm": 2.0,
+    "clearance_note": "2 mm per side round every battery (brief). The 2 mm gap holds 1.95 mm foam pads (EVA, bonded to the wall) as the support.",
+    "lead_rule": "bend radius (wire centre line) >= 3 x wire OD (brief). Lead model: 3 mm straight out of the exit, a 90 deg bend at R = 3 x OD, then a straight run. Room needed past the exit face = 3 + R + OD/2, plus 1 mm to the next wall.",
+    "wire_od_mm": {
+      "18AWG": 2.2,
+      "26AWG": 1.1,
+      "dc_cable_2x18AWG": 4.5
+    }
+  },
+  "batteries": {
+    "v0_rev10_brick": {
+      "name": "BatterySpace product 266, option LFP-4S2P-14A (rev10's brick)",
+      "dims_mm": [
+        140.0,
+        56.0,
+        65.0
+      ],
+      "corner_chamfer_mm": 3.0,
+      "mass_g": 816.0,
+      "mass_status": "BRIEF / VENDOR (rev10 layout.json)",
+      "wh": 84.5,
+      "v_nom": 12.8,
+      "ah": 6.6,
+      "max_discharge_A": 16.0,
+      "discharge_limit": "16 A PCM",
+      "max_charge_A": null,
+      "max_charge_note": "not stated in the brief; rev10 charges it off-board with a 14.6 V LiFePO4 charger. Check BatterySpace's sheet for product 266",
+      "charge_path": "same pair as discharge",
+      "leads": [
+        {
+          "name": "power",
+          "awg": "18AWG",
+          "len_mm": 152,
+          "pairs": 1
+        }
+      ],
+      "exit": {
+        "faces": [
+          "perp_l"
+        ],
+        "status": "rev10 layout: the leads leave the PCM end (a 56 x 65 end face). Position on the face ASSUMED at its centre"
+      },
+      "un38_3": "passed (BatterySpace listing, as used for rev10)",
+      "polyswitch": null,
+      "source": "https://www.batteryspace.com/12.8V-6.6Ah-84Wh-16A-rate-for-Diving-light.aspx"
+    },
+    "v1_r567_stick": {
+      "name": "BatterySpace PR-CU-R567 (stick), 4S2P 26650 in a row",
+      "dims_mm": [
+        210.0,
+        72.0,
+        28.0
+      ],
+      "corner_chamfer_mm": 1.0,
+      "mass_g": 726.0,
+      "mass_status": "VENDOR 726 g (1.6 lb); the brief says 714 g. 726 used (heavier)",
+      "wh": 84.5,
+      "v_nom": 12.8,
+      "ah": 6.6,
+      "max_discharge_A": 7.0,
+      "discharge_limit": "7 A PCB + 1 x 7 A polyswitch",
+      "max_charge_A": 3.3,
+      "charge_path": "same pair as discharge (one pair of 12 in 18 AWG)",
+      "leads": [
+        {
+          "name": "power",
+          "awg": "18AWG",
+          "len_mm": 305,
+          "pairs": 1
+        }
+      ],
+      "exit": {
+        "faces": [
+          "perp_l"
+        ],
+        "status": "UNKNOWN which end (vendor page silent). Modelled on one 72 x 28 end face, centred; the battery can be turned end for end, so either end works"
+      },
+      "un38_3": "passed (vendor title; no report linked)",
+      "polyswitch": "7 A; a PTC's hold current falls with temperature (typically about 75 to 80 % at 60 C), so it can trip under 5.5 A inside a 60 C box",
+      "source": "https://www.batteryspace.com/custom-lifepo4-26650-battery-12-8v-6-6ah-84wh-7a-rate.aspx"
+    },
+    "v2_k157_plate": {
+      "name": "BatterySpace CU-K157 (plate), 4S2P 26650 flat",
+      "dims_mm": [
+        137.0,
+        110.0,
+        28.0
+      ],
+      "corner_chamfer_mm": 1.0,
+      "mass_g": 880.0,
+      "mass_status": "BRIEF 880 g; the vendor page says 751 g (26.5 oz). 880 used (heavier)",
+      "wh": 84.5,
+      "v_nom": 12.8,
+      "ah": 6.6,
+      "max_discharge_A": 7.0,
+      "discharge_limit": "7 A PCB (+ 7.3 A polyswitch, vendor page)",
+      "max_charge_A": 3.4,
+      "charge_path": "SEPARATE charge pair: needs its own sealed charge connector",
+      "leads": [
+        {
+          "name": "charge",
+          "awg": "18AWG",
+          "len_mm": 203,
+          "pairs": 1
+        },
+        {
+          "name": "discharge",
+          "awg": "18AWG",
+          "len_mm": 203,
+          "pairs": 1
+        },
+        {
+          "name": "fuel gauge",
+          "awg": "26AWG",
+          "len_mm": 203,
+          "pairs": 1
+        }
+      ],
+      "exit": {
+        "faces": [
+          "perp_w",
+          "perp_l"
+        ],
+        "status": "UNKNOWN which edge (vendor page silent). Worst plausible case modelled: all six wires leave one long edge (137 x 28), which costs depth in the packs. The short edge would cost less"
+      },
+      "un38_3": "passed (vendor title; no report linked)",
+      "polyswitch": "7.3 A (vendor page); same heat derating as v1",
+      "source": "https://www.batteryspace.com/LiFePO4-26650-Battery-12.8V-6.6Ah-84Wh-7A-rate-2X4S/S-Flat-26650-3300.aspx"
+    },
+    "v3_talentcell_lf4011": {
+      "name": "TalentCell LF4011, 12.8 V 6 Ah LiFePO4 power bank in its own case",
+      "dims_mm": [
+        105.0,
+        90.0,
+        70.0
+      ],
+      "corner_chamfer_mm": 3.0,
+      "mass_g": 730.0,
+      "mass_status": "BRIEF / retailer listing",
+      "wh": 76.8,
+      "v_nom": 12.8,
+      "ah": 6.0,
+      "max_discharge_A": 10.0,
+      "discharge_limit": "10 A (listing headline, not a spec sheet); the 5.5 x 2.1 barrel plug itself is typically rated 5 A or less",
+      "max_charge_A": 6.0,
+      "max_charge_note": "input up to 14.6 V / 6 A (brief); a listing says it ships with a 14.6 V 1.5 A charger",
+      "charge_path": "its own DC input jack (separate from the output)",
+      "leads": [
+        {
+          "name": "DC output",
+          "awg": "dc_cable_2x18AWG",
+          "len_mm": 300,
+          "pairs": 1
+        }
+      ],
+      "exit": {
+        "faces": [
+          "perp_t"
+        ],
+        "status": "UNKNOWN: output connector type and face not found. Default per the brief: 5.5 x 2.1 right-angle barrel plug with a printed retaining clip. Worst plausible face modelled: a 105 x 90 face, which costs pack width"
+      },
+      "plug": {
+        "type": "5.5 x 2.1 right-angle DC barrel plug",
+        "body_out_mm": 12.0,
+        "body_w_mm": 11.0,
+        "relief_len_mm": 15.0,
+        "relief_r_mm": 3.5,
+        "clip_wall_mm": 2.0,
+        "room_mm": 16.0,
+        "status": "ASSUMED typical part"
+      },
+      "power_button": "UNKNOWN: whether the output needs a button press after a cut-off. If it does, the button sits behind a sealed wall in both A and the packs: needs a silicone push-through boot (zone reserved, flagged)",
+      "un38_3": "UNKNOWN (no test summary found)",
+      "polyswitch": null,
+      "source": "https://www.amazon.com/dp/B08R1FWW5P"
+    }
+  }
+}
