@@ -278,7 +278,7 @@ TITLES = {"back": "How much of the dish's back does it cover?", "side": "How far
           "section": "How do the battery, leads, fuse and connector fit in a pack?"}
 FIGSIZE = {"back": (6.2, 6.2), "side": (5.2, 6.2), "top": (6.2, 5.2), "exploded": (6.4, 6.0), "section": (8.6, 4.6)}
 SHORT = {"v0_rev10_brick": "v0  rev10 brick (BatterySpace 266)", "v1_r567_stick": "v1  R567 stick",
-         "v2_k157_plate": "v2  K157 plate", "v3_talentcell_lf4011": "v3  TalentCell LF4011"}
+         "v2_k157_plate": "v2  K157 plate", "v3_talentcell_lf4011": "v3  TalentCell LF4011", "v4_k157_flush": "v4  K157 plate, flat against the dish in A"}
 
 
 def main(variants):

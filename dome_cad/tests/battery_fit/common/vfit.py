@@ -26,6 +26,7 @@ import build_p1_cq as M       # noqa: E402
 import build_rev10_cq as B10  # noqa: E402
 import layout_p1 as L         # noqa: E402
 
+PI_HOLES_REV10 = list(L.PI_HOLES)
 BAT = json.loads((FIT / "batteries.json").read_text())
 VARIANTS = ["v0_rev10_brick", "v1_r567_stick", "v2_k157_plate", "v3_talentcell_lf4011"]
 box = A.box
@@ -57,6 +58,10 @@ def load(variant):
     p = J["plate"]
     L.PLATE = dict(x=tuple(p["x"]), y=tuple(p["y"]), u=tuple(p["u"]), window=p["window_inset"], material=p["material"], spacers="none")
     L.PCB_STANDOFFS = []
+    if not F.get("pi_posts", True):
+        L.PI_HOLES = []                                # Pi not hung from the top floor (v4: on standoffs under the battery)
+    else:
+        L.PI_HOLES = list(PI_HOLES_REV10)
     # rear ports: rev10's PORTS (u 33, same holes); v2 adds a sealed charge port for A's battery
     ports = [dict(pt) for pt in L.PORTS]
     names = {round(q["x"]): q["name"] for q in F["ports"]}
@@ -269,7 +274,11 @@ def bought():
         z = p["zone"]
         if p["shape"] == "plate":
             continue                                   # the heat plate is built by the rev10 builder
-        s = relay(z) if p["shape"] == "relay" else zbox(z)
+        if p["shape"] == "cyl":
+            b_ = zbounds(z)
+            s = cq.Solid.makeCylinder((b_[1] - b_[0]) / 2, b_[5] - b_[4], cq.Vector((b_[0] + b_[1]) / 2, (b_[2] + b_[3]) / 2, b_[4]))
+        else:
+            s = relay(z) if p["shape"] == "relay" else zbox(z)
         grp = "zone" if p["kind"] in ("connector", "reserved") else "electronics"
         out[p["name"]] = (s, grp, p["mass_g"], GREEN if grp == "electronics" else ORANGE)
     out.update(port_bodies())
