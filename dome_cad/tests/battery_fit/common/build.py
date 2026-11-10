@@ -46,7 +46,10 @@ def printed_parts():
     """name -> solid in the h frame (adapter / well cover: loaded from rev10, already in the dish frame -> converted)."""
     P = {}
     log("A shell (rev10 builder, depth-following copy)")
-    P["a_shell"] = DB.build_a_shell()
+    sh = DB.build_a_shell()
+    for c in V.side_port_holes():
+        sh = sh.cut(c)
+    P["a_shell"] = A.largest(sh.clean(), "shell") if V.F.get("side_ports") else sh
     log("A cover + sensor chamber (rev10 builder)")
     c = DB.build_a_cover().fuse(B10.sensor_chamber())          # = build_rev10_cq.build_a_cover on the deep cover
     v = V.R.SENSOR_VENT
@@ -55,7 +58,7 @@ def printed_parts():
     log("heat plate")
     P["heat_plate"] = M.build_heat_plate()
     log("side pack")
-    sb, sl = M.build_side_pack()
+    sb, sl = DB.build_side_pack()
     for c in V.pack_extra_cuts():
         sb = sb.cut(c)
     sb = A.largest(sb.clean(), "pack base")

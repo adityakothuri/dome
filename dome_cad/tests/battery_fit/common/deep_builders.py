@@ -16,6 +16,7 @@ log, box, largest = A.log, A.box, A.largest
 envelope, slab, poly_prism = P.envelope, P.slab, P.poly_prism
 a_plan, under_prism, lip_profile, pocket_box = P.a_plan, P.under_prism, P.lip_profile, P.pocket_box
 mirror_if, y_cyl, pp_box, M = P.mirror_if, P.y_cyl, P.pp_box, P.M
+inset_poly, tilted_box = P.inset_poly, P.tilted_box
 
 
 def _top():
@@ -95,4 +96,43 @@ def build_a_cover():
         c = c.cut(cq.Solid.makeCylinder(1.7, 10, cq.Vector(x, y, L.D - 8)))
         c = c.cut(cq.Solid.makeCone(3.3, 0, 3.3, cq.Vector(x, y, L.D + 0.01), cq.Vector(0, 0, -1)))
     return largest(c.clean(), "cover")
+
+
+
+# build_side_pack copied for the same reason: its cutting boxes stop at x 200 and y -300 (the v5 packs reach x 228, y -310).
+def build_side_pack():
+    log("side pack")
+    plan = B.side_plan()
+    p, b, t = L.PP, L.CONN_BLOCK, L.THUMB
+    wall_top = L.PACK_TOP_H + L.PACK_FLOOR + L.PACK_BOND                    # walls end under the bonded top lid
+    outer = poly_prism(plan, L.PACK_TOP_H, L.D, r=3.0)
+    base = outer.cut(box(-500, 500, -600, 100, -10, wall_top))
+    base = base.cut(poly_prism(inset_poly(plan, L.PACK_WALL), wall_top - 1, L.D - L.PACK_FLOOR, r=1.4))
+    lid = outer.intersect(box(-500, 500, -600, 100, L.PACK_TOP_H, L.PACK_TOP_H + L.PACK_FLOOR))
+    # dovetail lip along the inner face, from the block forward
+    base = base.fuse(under_prism(lip_profile(), L.Y_TAIL + b["s"][1], L.RAIL["lip_y1"]))
+    # connector block: its front face is the stop on the pocket's end face
+    blk = tilted_box(b["x"][0], b["x"][1] + 0.01, *b["s"], *b["n"])
+    base = base.fuse(blk)
+    lip_s = L.PP_B["s"][0] - p["lip"]
+    hollow = tilted_box(b["x"][0] + 1.6, b["x"][1] + L.PACK_WALL + 0.5, 1.6, lip_s, b["n"][0] + 1.6, b["hollow_n1"])
+    base = base.cut(hollow)
+    base = base.cut(pp_box(p["cl"], L.PP_B["s"][0], b["s"][1] + 1.0))                 # housing window, open at the front
+    base = base.cut(pp_box(p["cl"], lip_s - 0.1, L.PP_B["s"][0] + 0.1, shrink=1.6))   # wire hole through the back lip
+    base = base.cut(y_cyl(t["hole_r"], t["x"], t["n"], -1.0, b["s"][1] + 2.0))                   # screw along the block
+    base = base.cut(y_cyl(t["cbore_r"], t["x"], t["n"], -1.0, t["cbore_depth"] + 1.0))          # head flush in the rear face
+    # screwed lid (rev 6): corner bosses hang from the wall tops (45 deg cone under each, so they print without support),
+    # each with an M3 insert from the top; the lid has a pad under each screw and a 90 deg countersink on the dish side
+    k = L.PACK_LID
+    pad_bot = L.PACK_TOP_H + k["pad_t"]
+    for x, y in k["screws"]:
+        h0 = pad_bot + L.PACK_BOND
+        boss = cq.Solid.makeCylinder(k["boss_r"], k["boss_len"], cq.Vector(x, y, h0)).fuse(
+            cq.Solid.makeCone(k["boss_r"], 0.0, k["boss_r"], cq.Vector(x, y, h0 + k["boss_len"])))
+        base = base.fuse(boss.intersect(poly_prism(inset_poly(plan, 0.01), -10, _top())))
+        base = base.cut(cq.Solid.makeCylinder(k["insert_r"], k["insert_depth"], cq.Vector(x, y, h0 - 0.01)))
+        lid = lid.fuse(cq.Solid.makeCylinder(k["pad_r"], k["pad_t"] - L.PACK_FLOOR + 0.01, cq.Vector(x, y, L.PACK_TOP_H + L.PACK_FLOOR - 0.01)))
+        lid = lid.cut(cq.Solid.makeCylinder(1.7, k["pad_t"] + 2, cq.Vector(x, y, L.PACK_TOP_H - 1)))
+        lid = lid.cut(cq.Solid.makeCone(k["csk_r"], 0.0, k["csk_r"], cq.Vector(x, y, L.PACK_TOP_H - 0.01)))
+    return largest(base.clean(), "side base"), largest(lid.clean(), "side lid")
 

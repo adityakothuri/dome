@@ -213,8 +213,72 @@ def variant_v4():
     return s
 
 
+def variant_v5():
+    """K157 plate, one layer: every part side by side in plan, nothing stacked on the battery (Adi, 9 Nov: limit the
+    depth behind the dish; overhang past the dish is fine). A widened to +-100 and lengthened to y -310; the Pi stack
+    (turned 90 deg) and the boost sit side by side in the front row, the battery flat against the dish across the rear,
+    the small parts in the strips beside them. The ports move from the rear face to A's side walls ahead of the packs
+    (the battery fills the rear). Packs: the plate flat too."""
+    b = BAT["batteries"]["v2_k157_plate"]
+    l, w, t = b["dims_mm"]                              # 137, 110, 28
+    lr = lead_room("18AWG")
+    ax, T = 100.0, -310.0
+    D = 49.0                                            # Pi stack (40) hung from the top floor: 2 + 2 + 40 + 2 + 3
+    px0 = ax + GAP + PW
+    # A battery: flat against the dish (2 mm under the top floor), 110 across, 137 along y, wires out of the +x long edge
+    bA = [-60.0, 50.0, T + 4.0, T + 4.0 + l, "t", 2.0 + CL, 2.0 + CL + t]
+    exA = dict(face="+x", at=[50.0, T + 110.0, "t", 2.0 + CL + t / 2], bend_to="+y", run=30.0, awg="18AWG", pairs=3, pitch_axis="h", pitch=8.0)
+    # pack: flat, 110 across (worst-case wire exit on the inboard long edge -> lead room inboard), 137 along y
+    bx0 = px0 + lr
+    x_out = round(bx0 + w + CL + PW, 2)
+    yb0 = T + PW + PACK_REAR_ROOM + CL
+    bR = [bx0, bx0 + w, yb0, yb0 + l, "u", PW + CL, PW + CL + t]
+    pack_front = round(yb0 + l + CL + PACK_FRONT_ROOM + PW, 2)
+    exR = dict(face="-x", at=[bx0, yb0 + 68.0, "u", PW + CL + t / 2], bend_to="-y", run=30.0, awg="18AWG", pairs=3, pitch_axis="h", pitch=8.0)
+    fuseR = [px0 + 10.0, px0 + 52.0, T + PW + 2.0, T + PW + 16.0, "u", 3.0, 18.0]
+    pi = [-51.0, 11.0, -165.0, -61.0, "t", 4.0, 44.0]   # turned 90 deg: 62 across, 104 along y incl. the plug room at the front
+    board_x0, board_y0 = -48.0, -163.5                  # Pi 5 board 56 x 85; holes 3.5 / 61.5 from the end away from the USB
+    holes = [(board_x0 + hx, board_y0 + hy) for hx in (3.5, 52.5) for hy in (3.5, 61.5)]
+
+    def P(name, kind, zone, mass, part, status="ESTIMATE", shape="box"):
+        return dict(name=name, kind=kind, zone=zone, mass_g=mass, part=part, status=status, shape=shape)
+    parts = [
+        P("heat plate", "install", [12.0, 64.0, -136.0, -58.0, "u", 3.0, 6.0], 0.0, "aluminium plate 54 x 78 x 3 under the boost (was 124 x 72)", shape="plate"),
+        P("boost thermal pad", "install", [12.0, 62.0, -134.0, -60.0, "u", 6.0, 6.5], 3.0, "0.5 mm pad"),
+        P("boost 12 to 24 V (potted, reserved box)", "install", [12.0, 62.0, -134.0, -60.0, "u", 6.5, 31.5], 150.0, "potted boost, 50 across x 75 along y x 25 (reserve)", "RESERVE"),
+        P("Pi stack", "install", [pi[0], pi[1], pi[2], pi[3] - 14.0, "t", 4.0, 44.0], 123.0, "Pi 5 + NVMe Base + SSD + Witty Pi 5 HAT+, turned 90 deg, hung from the top floor"),
+        P("Pi plug room", "connector", [pi[0], pi[1], pi[3] - 14.0, pi[3], "t", 4.0, 44.0], 0.0, "right-angle RJ45 / USB / USB-C, toward the tip"),
+        P("Relay 3 Click", "install", [15.0, 72.0, -164.0, -139.0, "u", 3.0, 23.0], 20.0, "MIKROE-3357 Relay 3 Click", "rev10", shape="relay"),
+        P("Starlink DC lead + glands", "connector", [-30.0, 4.0, -38.0, -6.0, "t", 15.0, 30.0], 0.0,
+          "lead from the M12 gland at (-13, -22): 15 mm bend room, left of the sensor chamber (rev10's zone was 30 deep)"),
+        P("BME688 breakout", "install", [11.5, 30.5, -36.5, -17.5, "u", 12.0, 17.0], 2.0, "rev10"),
+    ]
+    for i, (x0, y0, u0) in enumerate(((76.0, -170.0, 3.0), (76.0, -170.0, 11.6), (-94.6, -170.0, 3.0), (-94.6, -170.0, 11.6))):
+        parts.append(P(f"WAGO 221-415 #{i + 1}", "install", [x0, x0 + 18.6, y0, y0 + 29.9, "u", u0, u0 + 8.5], 6.5, "WAGO 221-415"))
+    for i, z in enumerate(([76.0, 90.0, -182.0, -140.0, "u", 20.5, 35.5], [-76.0, -62.0, -178.0, -136.0, "u", 3.0, 18.0],
+                           [-76.0, -62.0, -178.0, -136.0, "u", 18.5, 33.5], [15.0, 57.0, -164.0, -150.0, "u", 20.5, 35.5],
+                           [15.0, 57.0, -149.0, -135.0, "u", 20.5, 35.5])):
+        parts.append(P(f"ATO fuse holder A{i + 1}", "install", z, 10.0, "inline ATO holder"))
+    # six side ports (3 a side) ahead of the packs: on the diagonal wall at y -95 and the straight wall at y -124
+    n = (147.0 / (147.0 ** 2 + 76.5 ** 2) ** 0.5, 76.5 / (147.0 ** 2 + 76.5 ** 2) ** 0.5)
+    side_ports = []
+    for sx, names in ((-1, ("breather vent M12", "solar port: M12 blanking plug", "IP67 USB-C bulkhead (AudioMoth)")),
+                      (1, ("RP-SMA bulkhead (camera WiFi)", "12 mm IP67 LED button", "charge port M12 (A battery, sealed)"))):
+        for nm, yy in ((names[0], -76.0), (names[1], -97.0)):
+            xd = 43.5 + (-2.0 - yy) * 76.5 / 147.0
+            side_ports.append(dict(name=nm, x=sx * xd, y=yy, u=25.0, axis=[sx * n[0], n[1], 0.0], hole_r=3.3 if "SMA" in nm else 6.0, nut_r=8.5, body_len=15.0))
+        side_ports.append(dict(name=names[2], x=sx * ax, y=-124.0, u=31.0, axis=[sx * 1.0, 0.0, 0.0], hole_r=6.0, nut_r=8.5, body_len=15.0))
+    return dict(A_X=ax, D=D, X_OUT=x_out, PACK_FRONT=pack_front, Y_TAIL=T, parts=parts, side_ports=side_ports,
+                pi_holes=holes,
+                batt_A=battery("A battery", bA, "t", b["corner_chamfer_mm"], exA, ["-x", "-y", "+y", "+t"], b["mass_g"],
+                               "A: flat against the dish (110 across, 137 along y, 28 deep) across the rear, nothing over or under it"),
+                batt_R=battery("pack battery", bR, "u", b["corner_chamfer_mm"], exR, ["+x", "+y", "-y", "-u"], b["mass_g"],
+                               "pack: flat (110 across, 137 along the slide, 28 deep); wires out of the inboard long edge"),
+                pack_fuse=fuseR, pack_foam_top=False, charge_ports=dict(A=None, pack_u=20.0))
+
+
 SPECS = {"v0_rev10_brick": variant_v0, "v1_r567_stick": variant_v1, "v2_k157_plate": variant_v2, "v3_talentcell_lf4011": variant_v3,
-         "v4_k157_flush": variant_v4}
+         "v4_k157_flush": variant_v4, "v5_k157_one_layer": variant_v5}
 
 
 # ---------------------------------------------------------------- orientation study (massing, before any CAD)
@@ -279,6 +343,10 @@ A_STUDY = {
              note="A could be 108.5 deep; it is 142 because the packs need it (one common underside)"),
         dict(option="on edge 137 across, 110 deep", D_needed=148.0, rule_a=True, reject="stands on the boost; 40 mm deeper"),
     ],
+    "v5_k157_one_layer": [
+        dict(option="one layer: Pi (turned) + boost side by side in front, battery flat against the dish across the rear (Adi, 9 Nov)",
+             D_needed=49.0, rule_a=False, note="A 200 wide, 308 long; packs flat, 127 wide each"),
+    ],
     "v4_k157_flush": [
         dict(option="flat 110 across, 137 along y, flush under the top floor (Adi's choice, 9 Nov)", D_needed=None, rule_a=True,
              note="the Pi stack moves under the battery on standoffs; D still set by the packs (140)"),
@@ -314,7 +382,10 @@ def make(variant):
             c.update(zone=[-60.0, 15.0, -112.0, -62.0, "u", 6.5, 31.5], size=[75.0, 50.0, 25.0], mass_g=150.0,
                      part="potted 12 V to 24 V boost, box reserved 75 x 50 x 25 (size to come from Adi)", status="RESERVE")
     J["wire_zones"] = []
-    parts = common_parts(D, ax)
+    for p_ in s.get("parts", []):
+        if p_["shape"] == "plate":
+            J["plate"].update(x=p_["zone"][0:2], y=p_["zone"][2:4], what="3 mm aluminium plate under the boost only (v5)")
+    parts = s["parts"] if "parts" in s else common_parts(D, ax)
     ov = s.get("overrides", {})
     if ov:
         pi = ov["pi"]
@@ -335,19 +406,20 @@ def make(variant):
                 u0 = 6.0 if on_plate else 3.0
                 parts.append(dict(name=f"Pi standoff ({x:.1f}, {y:.1f})", kind="install", zone=[x - 2.9, x + 2.9, y - 2.9, y + 2.9, "u", u0, D - pi[6]],
                                   mass_g=3.0, part="M2.5 brass hex standoff stack, 5 AF", status="ESTIMATE", shape="cyl"))
-    rest = ov.get("fuse_rest") or fuse_holders_rest(variant, D)
+    rest = [] if "parts" in s else (ov.get("fuse_rest") or fuse_holders_rest(variant, D))
     for i, z in enumerate(rest):
         parts.append(dict(name=f"ATO fuse holder A{i + 3}", kind="install", zone=z, mass_g=10.0,
                           part="inline ATO holder (B left / B right / boost)", status="42 x 14 x 15 ESTIMATE", shape="box"))
     fit = dict(
-        variant=variant, battery="v2_k157_plate" if variant == "v4_k157_flush" else variant, A_X=ax, D=D, X_OUT=s["X_OUT"], PACK_FRONT=s["PACK_FRONT"], Y_TAIL=Y_TAIL,
+        variant=variant, battery="v2_k157_plate" if variant in ("v4_k157_flush", "v5_k157_one_layer") else variant, A_X=ax, D=D, X_OUT=s["X_OUT"], PACK_FRONT=s["PACK_FRONT"], Y_TAIL=s.get("Y_TAIL", Y_TAIL),
         PACK_TOP_H=PACK_TOP_H, clearance=CL,
         batt_A=s["batt_A"], batt_R=s["batt_R"], pack_fuse=s["pack_fuse"], pack_foam_top=s["pack_foam_top"],
         charge_ports=s.get("charge_ports"), parts=parts, pi_posts=ov.get("pi_posts", True),
         ports=[dict(name="breather vent M12", x=-31.0), dict(name="solar port: M12 blanking plug", x=-14.0),
                dict(name="RP-SMA bulkhead (camera WiFi)", x=0.0), dict(name="12 mm IP67 LED button", x=14.0),
                dict(name="IP67 USB-C bulkhead (AudioMoth)", x=31.0)],
-        orientation_study=dict(packs=pack_options("v2_k157_plate" if variant == "v4_k157_flush" else variant, ax), A=A_STUDY[variant]),
+        orientation_study=dict(packs=pack_options("v2_k157_plate" if variant in ("v4_k157_flush", "v5_k157_one_layer") else variant, ax), A=A_STUDY[variant]),
+        Y_TAIL_V=s.get("Y_TAIL", Y_TAIL), side_ports=s.get("side_ports"), pi_holes=s.get("pi_holes"),
         dish=DISH, accepted_envelope=REV10_ENV,
         notes=["One common underside for A and both packs: the dovetail rail, the Powerpole block and the kickstand's resting edge "
                "are all referenced to it, so D = max(A's need, the packs' need).",

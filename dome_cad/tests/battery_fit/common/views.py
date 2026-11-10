@@ -49,7 +49,7 @@ ISO_U = _uh - _uh.dot(_v) * _v
 ISO_U /= np.linalg.norm(ISO_U)
 ISO_R = np.cross(ISO_U, _v)
 CAMS["iso"] = (ISO_R, ISO_U)
-LIMITS = {"back": ((-180, 180), (-205, 160)), "side": ((-15, 275), (-205, 160)), "top": ((-180, 180), (-15, 275))}
+LIMITS = {"back": ((-240, 240), (-320, 160)), "side": ((-15, 275), (-320, 160)), "top": ((-240, 240), (-15, 275))}
 LIGHT = np.array([-0.35, 0.55, 0.76])
 
 
@@ -161,9 +161,9 @@ def draw(view, ax, data, variant):
         # dish outline and the halfway line (screen x = -x)
         ax.plot([130, -130, -130, 130, 130], [-149.5, -149.5, 149.5, 149.5, -149.5], color=GREY_T, lw=0.8, ls="--")
         ax.axhline(0.0, color=PURPLE, lw=1.0, ls="-.")
-        ax.text(-176, 2, "halfway (y 0)", color=PURPLE, fontsize=7, va="bottom", ha="left")
+        ax.text(-236, 2, "halfway (y 0)", color=PURPLE, fontsize=7, va="bottom", ha="left")
         r = M_["reach_up_dish_back"]
-        ax.text(-176, 150, f"reaches {r['from_bottom_edge_mm']:.0f} mm up the back ({r['pct_of_dish_height_299']:.0f} % of 299)\n"
+        ax.text(-236, 150, f"reaches {r['from_bottom_edge_mm']:.0f} mm up the back ({r['pct_of_dish_height_299']:.0f} % of 299)\n"
                 f"hangs {r['overhang_below_bottom_edge_mm']:.0f} mm below the bottom edge", fontsize=7.5, color=INK, va="top")
         frame(ax, LIMITS["back"])
     elif view == "side":
@@ -208,7 +208,7 @@ def draw(view, ax, data, variant):
 
 
 def iso_limits():
-    corners = np.array([[x, y, z] for x in (-175, 175) for y in (-340, 0) for z in (5, -270)])
+    corners = np.array([[x, y, z] for x in (-235, 235) for y in (-450, 0) for z in (5, -270)])
     r, u = CAMS["iso"]
     return ((corners @ r).min() - 5, (corners @ r).max() + 5), ((corners @ u).min() - 5, (corners @ u).max() + 5)
 
@@ -246,7 +246,7 @@ def draw_section(ax1, ax2, data):
             its.append((*tess(s_, 0.3), colour(n, BO[n][1]), None))
     project(its, CAMS["side"], ax1)
     ax1.set_xlim(5, 275)
-    ax1.set_ylim(-200, 25)
+    ax1.set_ylim(-315, 25)
     ax1.set_aspect("equal")
     ax1.axis("off")
     ax1.text(8, 22, f"A: cut along the slide at x {xc:.0f}, seen from outside.\n"
@@ -266,8 +266,8 @@ def draw_section(ax1, ax2, data):
         if s_:
             its2.append((*tess(s_, 0.3), colour(n, BO[n][1]), None))
     project(its2, (np.array([1.0, 0, 0]), np.array([0, 1.0, 0])), ax2)
-    ax2.set_xlim(40, 175)
-    ax2.set_ylim(-200, 25)
+    ax2.set_xlim(40, 235)
+    ax2.set_ylim(-315, 25)
     ax2.set_aspect("equal")
     ax2.axis("off")
     ax2.text(42, 22, f"B: cut at the Powerpole\nheight (u {L.CONN['n']:.1f}), from\nthe dish side. A's corner\nleft, the pack right.", fontsize=7, va="top", color=INK)
@@ -278,7 +278,7 @@ TITLES = {"back": "How much of the dish's back does it cover?", "side": "How far
           "section": "How do the battery, leads, fuse and connector fit in a pack?"}
 FIGSIZE = {"back": (6.2, 6.2), "side": (5.2, 6.2), "top": (6.2, 5.2), "exploded": (6.4, 6.0), "section": (8.6, 4.6)}
 SHORT = {"v0_rev10_brick": "v0  rev10 brick (BatterySpace 266)", "v1_r567_stick": "v1  R567 stick",
-         "v2_k157_plate": "v2  K157 plate", "v3_talentcell_lf4011": "v3  TalentCell LF4011", "v4_k157_flush": "v4  K157 plate, flat against the dish in A"}
+         "v2_k157_plate": "v2  K157 plate", "v3_talentcell_lf4011": "v3  TalentCell LF4011", "v4_k157_flush": "v4  K157 plate, flat against the dish in A", "v5_k157_one_layer": "v5  K157 plate, one layer"}
 
 
 def main(variants):

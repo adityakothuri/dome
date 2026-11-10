@@ -42,12 +42,20 @@ def load(variant):
     F = J["fit"]
     R.J = J                                            # sensor chamber, sensor vent (unchanged copies of rev10's)
     L.A_X, L.D, L.X_OUT, L.PACK_FRONT = F["A_X"], F["D"], F["X_OUT"], F["PACK_FRONT"]
+    L.Y_TAIL = F.get("Y_TAIL", -192.5)
+    # kickstand panel runs from the tail to 6 mm behind the hinge axis: follows the tail (layout_p1 derives these at import)
+    L.STAND["panel_y"] = (L.Y_TAIL + 1.0, -66.0)
+    L.STAND["reach"] = L.STAND["hinge"][0] - L.STAND["panel_y"][0] - L.STAND["edge_r"]
+    L.STAND["phi"] = {t: L.stand_phi(t) for t in L.KICK_TILTS}
     ax, gap = L.A_X, L.GAP
     # everything layout_p1 derives from A_X / X_OUT / PACK_FRONT, recomputed in the same order
     L.CONN_BLOCK = dict(L.CONN_BLOCK, x=(ax + gap - 19.0, ax + gap))
     L.CONN = dict(L.CONN, x=L.CONN_BLOCK["x"][0] + 6.5)
     L.HOUSE_X0 = L.CONN_BLOCK["x"][0] - L.CONN_BLOCK["cl"] - L.CONN_BLOCK["wall_x"]
-    L.THUMB = dict(L.THUMB, x=ax - 4.6)
+    # shallow units (v5, D 49): the pack's connector block must stay under the pack's top (rev10's n 37 assumed D 86)
+    n1 = min(37.0, L.D - L.PACK_TOP_H - L.PACK_FLOOR - 1.4)
+    L.CONN_BLOCK = dict(L.CONN_BLOCK, n=(5.0, n1))
+    L.THUMB = dict(L.THUMB, x=ax - 4.6, n=min(30.0, n1 - 4.8))
     L.Y_DIAG = -2.0 - (ax - 43.5) * 147.0 / 76.5
     L.RAIL = dict(L.RAIL, lip_y1=min(L.Y_DIAG - 0.3, L.PACK_FRONT - 0.01), groove_y1=L.Y_DIAG + 1.7, y_wall=L.Y_DIAG + 2.2)
     px0, px1 = ax + gap + L.PACK_WALL, L.X_OUT - L.PACK_WALL
@@ -58,7 +66,9 @@ def load(variant):
     p = J["plate"]
     L.PLATE = dict(x=tuple(p["x"]), y=tuple(p["y"]), u=tuple(p["u"]), window=p["window_inset"], material=p["material"], spacers="none")
     L.PCB_STANDOFFS = []
-    if not F.get("pi_posts", True):
+    if F.get("pi_holes"):
+        L.PI_HOLES = [tuple(h) for h in F["pi_holes"]]
+    elif not F.get("pi_posts", True):
         L.PI_HOLES = []                                # Pi not hung from the top floor (v4: on standoffs under the battery)
     else:
         L.PI_HOLES = list(PI_HOLES_REV10)
@@ -67,7 +77,9 @@ def load(variant):
     names = {round(q["x"]): q["name"] for q in F["ports"]}
     for pt in ports:
         pt["name"] = names.get(round(pt["x"]), pt["name"])
-    if F.get("charge_ports"):
+    if F.get("side_ports"):
+        ports = []                                     # v5: the ports are on A's side walls (cut in build.py), none on the rear face
+    if F.get("charge_ports") and F["charge_ports"].get("A"):
         cx, cu = F["charge_ports"]["A"]
         ports.append(dict(name="charge port M12 (A battery, sealed)", x=cx, u=cu, hole_r=6.0, nut_r=8.5, body_len=18.0, out=((9.5, 20.0),)))
     L.PORTS = ports
@@ -174,7 +186,7 @@ def battery_parts(bt, side_ref, pack=False):
     d0 = dir_h(ex["face"], side_ref)
     d1 = dir_h(ex["bend_to"], side_ref)
     p = cq.Vector(*pt_h(ex["at"])) + cq.Vector(*d0) * 0.05
-    pitch_v = cq.Vector(*{"x": (1, 0, 0), "y": (0, 1, 0)}.get(ex.get("pitch_axis", ""), (0, 0, 0))) * ex.get("pitch", 0.0)
+    pitch_v = cq.Vector(*{"x": (1, 0, 0), "y": (0, 1, 0), "h": (0, 0, 1)}.get(ex.get("pitch_axis", ""), (0, 0, 0))) * ex.get("pitch", 0.0)
     # wires across the bend plane: offset along d0 x d1 so the pair bends side by side
     side = cq.Vector(*d0).cross(cq.Vector(*d1))
     names = [x["name"] for x in spec["leads"]] if ex["pairs"] > 1 else [spec["leads"][0]["name"]]
@@ -248,6 +260,12 @@ def port_bodies():
         nut = cq.Solid.makeCylinder(pt["nut_r"], 3.0, cq.Vector(pt["x"], yin, hh), cq.Vector(0, 1, 0))
         body = cq.Solid.makeCylinder(pt["hole_r"] + J["ports"]["body_r_extra"], pt["body_len"], cq.Vector(pt["x"], yin, hh), cq.Vector(0, 1, 0))
         out[f"port: {pt['name']}"] = (nut.fuse(body), "port", 12.0, DARK)
+    for pt in F.get("side_ports") or []:
+        ax_ = cq.Vector(*pt["axis"])                   # outward wall normal
+        c = cq.Vector(pt["x"], pt["y"], L.D - pt["u"]) - ax_ * (L.WALL + 0.5)   # 0.5 inside the wall's inner face
+        nut = cq.Solid.makeCylinder(pt["nut_r"], 3.0, c - ax_ * 3.0, ax_)
+        body = cq.Solid.makeCylinder(pt["hole_r"] + J["ports"]["body_r_extra"], pt["body_len"], c - ax_ * pt["body_len"], ax_)
+        out[f"port: {pt['name']}"] = (nut.fuse(body), "port", 12.0, DARK)
     v = R.SENSOR_VENT
     vent = cq.Solid.makeCylinder(v["nut_r"], v["nut_t"], cq.Vector(v["x"], v["y"], L.D - 3.0 - v["nut_t"]))
     vent = vent.fuse(cq.Solid.makeCylinder(v["hole_r"] - 0.1, 3.0, cq.Vector(v["x"], v["y"], L.D - 3.0 - v["nut_t"] - 3.0)))
@@ -301,6 +319,16 @@ def bought():
         cpb, _ = pack_charge_port()
         out["R pack charge port M12"] = (cpb, "port", 12.0, DARK)
         out["L pack charge port M12"] = (mirror(cpb), "port", 12.0, DARK)
+    return out
+
+
+def side_port_holes():
+    """Holes through A's side walls for the side ports (v5)."""
+    out = []
+    for pt in F.get("side_ports") or []:
+        ax_ = cq.Vector(*pt["axis"])
+        c = cq.Vector(pt["x"], pt["y"], L.D - pt["u"])
+        out.append(cq.Solid.makeCylinder(pt["hole_r"] + 0.1, 12.0, c - ax_ * 8.0, ax_))
     return out
 
 

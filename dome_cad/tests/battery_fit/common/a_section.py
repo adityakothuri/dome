@@ -48,6 +48,47 @@ def main(v):
     print("wrote", out)
 
 
+def plan(v):
+    """A and the packs with the cover, kickstand and pack floors off, seen from behind (cover side): the plan layout."""
+    P, BO, M_ = W.load_variant(v)
+    its = []
+    d = __import__("cadquery").importers.importStep(str(V.ROOT / "references" / "Starlink_G4_Mini_Dish.stp")).val()
+    its.append((*W.tess(d, 1.0), W.C_DISH, None))
+    skip = ("a_cover", "stand_panel", "stand_bar", "heat_plate")
+    for n, s in P.items():
+        if n in skip:
+            continue
+        if n.startswith("b_side") and not n.endswith("lid"):
+            c = W.cut(s, A.box(-400, 400, -400, 400, -9.5 - V.L.D + V.L.PACK_FLOOR + 0.2, 100))   # floor off
+            s = c
+        if n == "a_shell":
+            s = s
+        if s:
+            its.append((*W.tess(s, 0.3), W.C_PRINT, None))
+    for n, (s, g) in BO.items():
+        if n.startswith("Southco"):
+            continue
+        its.append((*W.tess(s, 0.3), W.colour(n, g), None))
+    fig, ax = plt.subplots(figsize=(8.0, 7.0))
+    W.project(its, W.CAMS["back"], ax)
+    ax.set_xlim(-240, 240)
+    ax.set_ylim(-320, 160)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.plot([170, 220], [150, 150], color=W.INK, lw=1.2)
+    ax.text(195, 152, "50 mm", ha="center", va="bottom", fontsize=7)
+    ax.axhline(-149.5, color=W.PURPLE, lw=0.8, ls="--")
+    ax.text(-236, -147, "dish bottom edge", color=W.PURPLE, fontsize=7, va="bottom")
+    fig.suptitle(f"{W.SHORT.get(v, v)}: plan, seen from behind with the cover, kickstand and pack floors off", x=0.02, ha="left",
+                 color=W.PURPLE, fontsize=10, fontweight="bold")
+    fig.subplots_adjust(left=0.01, right=0.99, bottom=0.01, top=0.94)
+    out = V.FIT / v / "views" / "plan_inside.png"
+    fig.savefig(out, dpi=150)
+    print("wrote", out)
+
+
+
 if __name__ == "__main__":
-    for v in sys.argv[1:]:
+    for v in [a for a in sys.argv[1:] if not a.startswith("--")]:
         main(v)
+        plan(v)
