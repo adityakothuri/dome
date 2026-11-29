@@ -37,7 +37,7 @@ M = [
     (2, "I2C_PI_SDA", "IO", "F3", "I2C1 SDA", "B10 Pi link", "MCU is slave; behind the PCA9306 enabled by the Pi's 3.3 V"),
     (3, "I2C_PI_SCL", "IO", "F3", "I2C1 SCL", "B10 Pi link", "as above"),
     (4, "PI_HEARTBEAT", "in", "SIO", None, "B10", "from a Pi GPIO, series resistor; FT pad"),
-    (5, "PI_SHDN_REQ_N", "out", "SIO", None, "B10", "driven open-drain only, pull-up to the Pi's 3.3 V (PRT-014)"),
+    (5, "PI_SHDN_REQ", "out", "SIO", None, "B10", "active high; 10 k pull-down at the gate of an N-FET that pulls the Pi line low (PRT-014)"),
     (6, "PI_3V3_PRESENT", "in", "SIO", None, "B10", "Pi 3.3 V through a series resistor; FT pad"),
     (7, "PI_5V_EN", "out", "SIO", None, "B10 buck EN", PD + ". Also the watchdog power-cycle path (MCU-005)"),
     (8, "PI_5V_PG", "in", "SIO", None, "B10 buck PG", PU),

@@ -40,6 +40,8 @@ components:
   R1303: {role: "output 1 IMON series resistor to the ADC filter", value: "1k 1% 0603", pins: [1, 2],
           note: "'The IMON pin must not have a bypass capacitor' (p.25): the filter capacitor sits after this resistor (tps1663.md CONCERNS 12). Value is a proposal, same as B12; no file gives one"}
   R1313: {role: "output 2 IMON series resistor to the ADC filter", value: "1k 1% 0603", pins: [1, 2]}
+  D1303: {role: "SP1_IMON clamp to +3V3_AON for the non-fault-tolerant ADC pad (added after CRITIC 2026-11-29 mcu/load F2; same part as D1202)", part: TBD, lcsc: TBD, value: "small-signal Schottky, SOD-323", pins: [A, K], ds: MISSING}
+  D1313: {role: "SP2_IMON clamp to +3V3_AON", part: TBD, lcsc: TBD, value: "small-signal Schottky, SOD-323", pins: [A, K], ds: MISSING}
   C1303: {role: "output 1 IMON filter capacitor at the ADC pin (2.8 ms with R1302 + R1303)", value: "100 nF 10% X7R 0603", pins: [1, 2]}
   C1313: {role: "output 2 IMON filter capacitor at the ADC pin (2.8 ms with R1312 + R1313)", value: "100 nF 10% X7R 0603", pins: [1, 2]}
 
@@ -85,7 +87,7 @@ nets:
   SP1_DVDT: {class: analog-sense, v: 4.75, pins: [U1301.10, C1304.1]}
   # Pin 14 IMON: resistor to GND, no capacitor on the pin (p.6, p.25); series resistor, then the filter capacitor on the shared ADC net.
   SP1_IMON_RAW: {class: analog-sense, v: 5.0, pins: [U1301.14, R1302.1, R1303.1], note: "<= 2.92 V in current limit; the pin has a 5 V internal clamp (p.16) and can exceed 3.3 V for microseconds in a fast trip (2 x I(OL))"}
-  SP1_IMON: {pins: [R1303.2, C1303.1]}
+  SP1_IMON: {pins: [R1303.2, C1303.1, D1303.A]}
   # Pin 13 SHDN (active low): low = off; floats ON, so the pull-down is on this net at the pin (p.6, p.9, p.16, p.25; section 6).
   SP1_EN:   {pins: [U1301.13, R1304.1]}
 
@@ -95,13 +97,13 @@ nets:
   SP2_ILIM: {class: analog-sense, v: 5.5, pins: [U1302.11, R1311.1]}
   SP2_DVDT: {class: analog-sense, v: 4.75, pins: [U1302.10, C1314.1]}
   SP2_IMON_RAW: {class: analog-sense, v: 5.0, pins: [U1302.14, R1312.1, R1313.1], note: "as SP1_IMON_RAW"}
-  SP2_IMON: {pins: [R1313.2, C1313.1]}
+  SP2_IMON: {pins: [R1313.2, C1313.1, D1313.A]}
   SP2_EN:   {pins: [U1302.13, R1314.1]}
 
   # ---- Shared fault line ----
   # Pin 15 FLT of both devices, open drain (p.6), joined; one 10 k pull-up (gpio_map.md GPIO29, rule 3). Firmware finds which output from IMON.
   SP_FLT_N: {pins: [U1301.15, U1302.15, R1320.1]}
-  "+3V3_AON": {pins: [R1320.2]}
+  "+3V3_AON": {pins: [R1320.2, D1303.K, D1313.K]}
 
   # ---- Ground ----
   # Pin 9 GND (p.6). Pin 21 PowerPAD "Connect PowerPAD to GND plane for heat sinking. Do not use PowerPAD as the only electrical connection to GND" (p.6, p.32).

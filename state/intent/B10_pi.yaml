@@ -93,9 +93,10 @@ components:
           note: "limits the current if the MCU pin is ever driven against the Pi GPIO: 3.3 mA at 3.3 V"}
   R1014: {role: "PI_HEARTBEAT pull-down, MCU side: reads low with the Pi off or the harness unplugged", value: "100k 1% 0402", pins: [1, 2],
           note: "a pull-down cannot back-power the Pi. UNVERIFIED: 100 k is weaker than a Pi pad pull (value not in hat_plus.md); if the chosen Pi GPIO boots with a pad pull-up the MCU may read high until the Pi drives the pin. Choose a Pi GPIO that boots pulled down or lower this value"}
-  R1015: {role: "PI_SHDN series resistor, MCU open-drain output to the harness", value: "1k 1% 0402", pins: [1, 2],
-          note: "MCU drives open-drain only (gpio_map.md GPIO5). Low level at the Pi = MCU VOL + 33 mV. If firmware ever drove the pin high with the Pi off, this resistor is the only limit (3.3 mA into the Pi pad): firmware rule"}
-  R1016: {role: "PI_SHDN pull-up to PI_3V3, harness side: the high level is the Pi's own rail, never ours", value: "100k 1% 0402", pins: [1, 2]}
+  R1015: {role: "Q1002 gate series resistor from the MCU", value: "1k 1% 0402", pins: [1, 2]}
+  R1019: {role: "Q1002 gate pull-down: no shutdown request with the MCU blank, in reset or in BOOTSEL", value: "10k 1% 0402", pins: [1, 2]}
+  Q1002: {role: "open-drain stage for the Pi shutdown request: only ever sinks, so it cannot back-power the Pi (PRT-014)", part: 2N7002, lcsc: C8545, pins: [D, G, S], ds: MISSING}
+  R1016: {role: "PI_SHDN pull-up to PI_3V3, harness side: the high level is the Pi's own rail, never ours", value: "10k 1% 0402", pins: [1, 2]}
   R1017: {role: "PI_3V3_PRESENT series resistor from PI_3V3", value: "1k 1% 0402", pins: [1, 2],
           note: "MCU pin (FT pad) sees at most the Pi's 3.3 V, also with the MCU rail dead (3.63 V limit at IOVDD = 0, i2c_isolation.md section 2)"}
   R1018: {role: "PI_3V3_PRESENT pull-down, MCU side: reads low with the Pi off", value: "100k 1% 0402", pins: [1, 2]}
@@ -168,8 +169,9 @@ nets:
   # ---- Pi signals (PRT-014; task brief; gpio_map.md GPIO4 to GPIO6). J1001 pins 11, 12: intent choice
   PI_HEARTBEAT_H: {class: signal, v: 3.3, pins: [J1001.11, R1013.1], note: "from a Pi GPIO (which one: not decided)"}
   PI_HEARTBEAT:   {pins: [R1013.2, R1014.1]}
-  PI_SHDN_H:      {class: signal, v: 3.3, pins: [J1001.12, R1015.2, R1016.2], note: "to a Pi GPIO (which one: not decided). High = PI_3V3 through 100 k, low = MCU open drain through 1 k"}
-  PI_SHDN_REQ_N:  {pins: [R1015.1]}
+  PI_SHDN_H:      {class: signal, v: 3.3, pins: [J1001.12, Q1002.D, R1016.2], note: "to a Pi GPIO (which one: not decided). Active low at the Pi: high = PI_3V3 through 10 k, low = Q1002 on. Changed after the independent review (CRITIC 2026-11-29, mcu/load F1): a bare MCU pin left this line at 0.9 to 1.8 V in reset"}
+  PI_SHDN_REQ:    {pins: [R1015.1]}
+  PI_SHDN_G:      {class: signal, v: 3.47, pins: [R1015.2, R1019.1, Q1002.G]}
   PI_3V3_PRESENT: {pins: [R1017.2, R1018.1]}
   # ---- spare harness circuits to test pads (task brief)
   PI_SPARE13:   {class: signal, v: 3.3, pins: [J1001.13, TP1004.1]}
@@ -179,7 +181,7 @@ nets:
   # ---- ground. One GND net (_shared.yaml): U1001 AGND (pin 3) and its island parts (R1001, R1003, C1012, R1007) join PGND (pin 9) at a single point by layout
   #      (tps56837.md pin 3 row, p.3, p.23). U1002 GND = pin 2 (2b). U1003 GND = pin 1. U1101: VSS = pin 4; A0, A1, A2 (pins 1, 2, 3) tied directly to GND = 0x50
   #      (i2c_map.md bus B; cat24c32.md pin 1 to 3 rows 'tie directly, not through a resistor'). J1001 pins 8, 9, 10: intent choice
-  GND:          {pins: [U1001.3, U1001.9, R1001.2, R1003.2, C1012.2, R1007.2, C1002.2, C1003.2, C1004.2, C1007.2, C1008.2, C1009.2, C1010.2,
+  GND:          {pins: [Q1002.S, R1019.2, U1001.3, U1001.9, R1001.2, R1003.2, C1012.2, R1007.2, C1002.2, C1003.2, C1004.2, C1007.2, C1008.2, C1009.2, C1010.2,
                         U1002.2, C1005.2, C1006.2, J1001.8, J1001.9, J1001.10,
                         U1003.1, C1014.2, R1014.2, R1018.2,
                         U1101.1, U1101.2, U1101.3, U1101.4, C1101.2]}

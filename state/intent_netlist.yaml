@@ -1459,6 +1459,26 @@ components:
     - K
     role: output 2 freewheel / clamp Schottky, anode GND, cathode SP2_OUT
     value: Schottky, rating to be set with the part (bus 26.0 V clamp, load current up to 3.66 A at turn-off)
+  D1303:
+    block: B13
+    ds: MISSING
+    lcsc: TBD
+    part: TBD
+    pins:
+    - A
+    - K
+    role: SP1_IMON clamp to +3V3_AON for the non-fault-tolerant ADC pad (added after CRITIC 2026-11-29 mcu/load F2; same part as D1202)
+    value: small-signal Schottky, SOD-323
+  D1313:
+    block: B13
+    ds: MISSING
+    lcsc: TBD
+    part: TBD
+    pins:
+    - A
+    - K
+    role: SP2_IMON clamp to +3V3_AON
+    value: small-signal Schottky, SOD-323
   D1401:
     block: B14
     ds: MISSING
@@ -1782,7 +1802,8 @@ components:
     pins:
     - 1
     - 2
-    role: force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008)
+    role: 'force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving
+      low wins'
   L1001:
     block: B10
     ds: MISSING
@@ -1849,6 +1870,16 @@ components:
     - S
     role: 'ideal diode FET: source = buck output, drain = +5V_PI'
     value: 40 V, 1.9 mohm max at 4.5 V, TDSON-8
+  Q1002:
+    block: B10
+    ds: MISSING
+    lcsc: C8545
+    part: 2N7002
+    pins:
+    - D
+    - G
+    - S
+    role: 'open-drain stage for the Pi shutdown request: only ever sinks, so it cannot back-power the Pi (PRT-014)'
   Q101:
     block: B1
     ds: state/datasheets/bsc070n10ls5.md
@@ -2188,12 +2219,10 @@ components:
     value: 100k 1% 0402
   R1015:
     block: B10
-    note: 'MCU drives open-drain only (gpio_map.md GPIO5). Low level at the Pi = MCU VOL + 33 mV. If firmware ever drove the pin high with the Pi off, this resistor
-      is the only limit (3.3 mA into the Pi pad): firmware rule'
     pins:
     - 1
     - 2
-    role: PI_SHDN series resistor, MCU open-drain output to the harness
+    role: Q1002 gate series resistor from the MCU
     value: 1k 1% 0402
   R1016:
     block: B10
@@ -2201,7 +2230,7 @@ components:
     - 1
     - 2
     role: 'PI_SHDN pull-up to PI_3V3, harness side: the high level is the Pi''s own rail, never ours'
-    value: 100k 1% 0402
+    value: 10k 1% 0402
   R1017:
     block: B10
     note: MCU pin (FT pad) sees at most the Pi's 3.3 V, also with the MCU rail dead (3.63 V limit at IOVDD = 0, i2c_isolation.md section 2)
@@ -2217,6 +2246,13 @@ components:
     - 2
     role: 'PI_3V3_PRESENT pull-down, MCU side: reads low with the Pi off'
     value: 100k 1% 0402
+  R1019:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: 'Q1002 gate pull-down: no shutdown request with the MCU blank, in reset or in BOOTSEL'
+    value: 10k 1% 0402
   R102:
     block: B1
     ds: MISSING
@@ -2984,6 +3020,14 @@ components:
     - 2
     role: 'link: pack charge - lead joined to ground (R-008)'
     value: 0 ohm jumper rated >= 5 A (2512)
+  R303:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'bypass across the reverse-battery block: lifts a pack whose protection has cut off (floating terminal) so U301 can start and the pack can be charged again;
+      a reversed pack keeps BATA_F negative and U301 off (added after CRITIC 2026-11-29 power F-1; bench test with a real cut-off pack required)'
+    value: 22k 1% 0805, 0.125 W
   R401:
     block: B4
     ds: state/datasheets/shunt_wsl2512.md
@@ -4109,6 +4153,8 @@ nets:
     - D1202.K
     - D1203.K
     - R1320.2
+    - D1303.K
+    - D1313.K
     - R1403.2
     - U1501.3
     - C1501.1
@@ -4317,12 +4363,14 @@ nets:
     - C301.2
     - C302.1
     - TP301.1
+    - R303.1
     v: 14.6
   BAT_BANK:
     class: power-high
     i: 15
     note: 'bank side of the shunt: battery A (after its fuse) and both port switches'
     pins:
+    - R303.2
     - Q302.D
     - D301.K
     - R501.1
@@ -4983,6 +5031,8 @@ nets:
     - J1802.2
     - TP1805.1
     - D1802.K
+    - Q1002.S
+    - R1019.2
     - U1001.3
     - U1001.9
     - R1001.2
@@ -5918,16 +5968,25 @@ nets:
     - J1001.6
     - U1003.4
     v: 3.3
+  PI_SHDN_G:
+    class: signal
+    pins:
+    - R1015.2
+    - R1019.1
+    - Q1002.G
+    v: 3.47
   PI_SHDN_H:
     class: signal
-    note: 'to a Pi GPIO (which one: not decided). High = PI_3V3 through 100 k, low = MCU open drain through 1 k'
+    note: 'to a Pi GPIO (which one: not decided). Active low at the Pi: high = PI_3V3 through 10 k, low = Q1002 on. Changed after the independent review (CRITIC 2026-11-29,
+      mcu/load F1): a bare MCU pin left this line at 0.9 to 1.8 V in reset'
     pins:
     - J1001.12
-    - R1015.2
+    - Q1002.D
     - R1016.2
     v: 3.3
-  PI_SHDN_REQ_N:
+  PI_SHDN_REQ:
     class: signal
+    note: active high at the MCU; an N-FET in B10 pulls the Pi line low
     pins:
     - U801.2
     - R1015.1
@@ -6485,6 +6544,7 @@ nets:
     - U801.57
     - R1303.2
     - C1303.1
+    - D1303.A
     v: 3.47
   SP1_IMON_RAW:
     class: analog-sense
@@ -6533,6 +6593,7 @@ nets:
     - U801.58
     - R1313.2
     - C1313.1
+    - D1313.A
     v: 3.47
   SP2_IMON_RAW:
     class: analog-sense
