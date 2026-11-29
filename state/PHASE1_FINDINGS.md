@@ -30,3 +30,16 @@ TPS56637 EN and TPS62933 EN have internal pull-up current sources (floating = ON
 
 ## F-08  MEDIUM  Stock margins
 INA228AIDGSR 681 in stock (floor is 500). TPS22916 is only offered in a 0.7 x 0.7 mm DSBGA.
+
+## F-09  CRITICAL  B1: with a blank MCU the BQ25756 charges at the hardware ceiling
+At power-up EN_CHG = 1 and ICHG_REG = 20 A, so only the ICHG resistor limits current. With the SPEC's 8 A ceiling a lone A pack (max charge about 3.4 A) gets about 8 A. The 40 s watchdog also resets the registers to these defaults if firmware hangs (`datasheets/bq25756.md`).
+Proposal: (a) CE pin pulled HIGH (charge off) by default, MCU pulls it low, with a jumper for the no-firmware fallback; and (b) size the ICHG resistor for what one A pack tolerates, or let the MCU switch a second ICHG resistor in as packs are added. This touches PWR-003 (8 A ceiling), so it needs Adi's approval.
+
+## F-10  HIGH  B1: MPPT is off at power-up and the 13.5 V hold is not reachable by register
+EN_MPPT = 0 by default: MPPT needs an I2C write, so "no firmware" means no MPPT, only input-voltage regulation at the ACUV-pin level. VFB_REG spans 3.96%, so from a 14.4 V target the lowest is 13.83 V; 13.5 V needs an MCU-switched FB divider leg or charge on/off control (PWR-017).
+
+## F-11  HIGH  B1: charger defaults that fight a LiFePO4 system with a permanent load
+Precharge threshold default is about 67 to 71% of target (9.5 to 10.2 V) with a 2 h timer; 12 h safety timer on; EN_TERM = 1; hot cut-off options are 50/55/60/65 C only, so 45 C needs T3 + JEITA settings or a re-biased TS divider; TS is biased from REGN, which is off with no PV. All are firmware writes, re-applied after every watchdog reset: a firmware requirement, and a reason to keep the hardware ceiling safe on its own.
+
+## F-12  MEDIUM  B1: area and parts
+>= 80 uF effective on input and on output (TI used 160 uF each), input caps rated 63 to 100 V; four 80 V logic-level FETs with total gate charge under about 88 nC at 250 kHz; inductor 2.2 to 15 uH with L/DCR 0.05 to 1.26 uH/mOhm. I2C address fixed at 0x6B. ADC on costs 500 to 700 uA from the battery, so firmware must gate it (PWR-010).
