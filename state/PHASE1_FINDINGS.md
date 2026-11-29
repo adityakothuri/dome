@@ -64,3 +64,13 @@ Source: `state/stock/substitute_search_2026-11-28.txt`. Listing text is not evid
 
 ## F-14  HIGH  BTS7008 substitutes do not work either
 `datasheets/bts7008-1epp.md`, `bts7008-2epa.md`: overcurrent is a FIXED trip at 67 to 99 A (57 to 65 A min hot), 4 to 6 times the 15 A main fuse, so they do not "current-limit a short". The single part also blocks one way only (same B4 problem as F-02), and its exposed pad is the battery rail. Rejected as candidates for B4. For B12/B13 they would rely on the fuse; eFuse-type parts with an adjustable limit are being extracted instead (LM74900/LM74910, TPS1663, TPS2663, TPS1H100).
+
+## F-15  HIGH  B8 / B10 / B11: RP2350 and HAT+ (`datasheets/rp2350a.md`, `rp2350_minimal_design.md`, `hat_plus.md`)
+- **Default-OFF cannot rest on the MCU's internal pull-downs.** Reset state is high-Z with a 36 to 113 k pull-down, and on A2 silicon erratum E9 lets a pin sit near 2.2 V. Every EN net gets an external pull-down of 8.2 k or less (MCU-008, FWH-003).
+- **Only 4 ADC inputs** (GPIO26 to 29) against at least 5 analogue signals. Needs an analogue mux or an I2C ADC (MCU-009).
+- **MCU running draws about 15.5 mA at 3.3 V**, about 4 mA from the battery. The 1 mA idle budget (PWR-010) only holds if firmware sleeps the MCU; that is a firmware requirement the hardware must allow (RTC interrupt wake, FWH-006).
+- **Brown-out on a slow solar-only start:** POR only re-arms when VREG_AVDD falls below about 0.87 to 1.26 V. A voltage supervisor on RUN is needed for the dead-battery recovery path (PWR-011).
+- **Core regulator inductor** is a single-source, polarity-marked Abracon AOTA-B201610S3R3-101-T; stock result is in `state/stock/substitute_search_2026-11-28.txt`.
+- **HAT+ back-power:** the spec says only "source current and tolerate accidental USB-C", 5 A recommended at 5.1 V, and gives no minimum header voltage. The full-current declaration lives in the EEPROM power class, and both power classes are defined for boards that do not use GPIO 2 to 27, which ours does. Needs a test on a real Pi 5 before Gate 2.
+- **Pi I2C must not share the MCU's bus directly:** the Pi has about 2 k pull-ups to its own 3.3 V, so a dead Pi loads the bus and a live Pi is a second master. Needs a bus switch or a separate MCU I2C port for the Pi link (MCU-011, PRT-014).
+- **Harness needs a Pi 3.3 V wire** so the ID EEPROM and its pull-ups are powered from the Pi, not from our always-on rail (avoids back-feeding a dead Pi). This adds a pin to CON-006's list.
