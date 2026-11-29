@@ -103,6 +103,28 @@ Status: PROPOSED for Gate 1. Source: CAD_SYNC exchange 7; RISKS R-008, R-009, R-
 Status: PROPOSED for Gate 1. Requirement: PRT-009.
 The SPEC's only reverse-polarity part is the load disconnect (B6), which protects the loads but not the charger output, the INA228 or the always-on regulator, all of which sit on the battery side (`datasheets/lm74502.md` concern 12). A reversed pack would put -14.6 V on pins rated -0.3 V. Proposal: a second LM74502 with two back-to-back FETs between the battery fuse and the bus, enable tied to its supply so it is always on (TI's Figure 9-1 circuit, unchanged). Cost: two FETs, one controller, 45 uA typical / 65 uA maximum of standing current, about 2.5 to 3.8 mohm in the battery path. The battery TVS sits after it so a reversed pack cannot forward-bias the TVS. Also in `state/intent/B03_hub.yaml`: the bank shunt is on the high side between the bank node (battery A + both ports) and the system node (charger output + loads), so the INA228 sees the net current of all packs.
 
+## D-014  Connector plan (replaces the vertical-header plan; changes CON-001, CON-008, CON-009 if approved)
+Status: PROPOSED for Gate 1. Evidence: `state/datasheets/connectors.md`, PHASE1_FINDINGS F-31, CAD_SYNC exchange 11.
+| Function | Part | Edge, Xb span | Terminals / wire | Load vs 80 % limit |
+|---|---|---|---|---|
+| Battery A, 4 power leads | Mini-Fit Jr 2x2 right-angle 39-30-1040 | top, 8..18 | HCS 45750, 18 AWG | 7 A vs 7.6 A |
+| Battery gauge pair | JST GH 2-pin top entry | top strip | 26 AWG | signal |
+| Dock ports x2 | Mini-Fit Jr 2-circuit right-angle 39-30-1020 | top, 19.5..25.5 and 27..33 | HCS, 16 AWG | 7.3 A vs 10 A |
+| Starlink | Micro-Fit 2x2 right-angle 43045-0400, wired by column | top, 34.5..44.5 | 20 AWG | 2.2 A vs 4.4 A |
+| Spares x2 | Micro-Fit 2-circuit right-angle 43045-0200 | top, 46..53 and 54.5..61.5 | 20 AWG | 3.4 A vs 5.6 A |
+| PV | Mini-Fit Jr 2x3 right-angle 39-30-1060, 2 circuits used | bottom, 1..15 | HCS, 16 AWG | 7.3 A vs 8 A |
+| Pi harness | Micro-Fit 14-circuit right-angle 43045-1401 (gold, 845 in stock) | bottom, 24..49 | 2 x +5 V, 3 x GND, 20 AWG | 2.5 A per pin if shared; either pin alone at 5 A is 100 to 111 % |
+| Env, AudioMoth USB, button + LED | JST GH top entry, 4 / 5 / 6 pin | bottom corner Xb 50..66 | 26 AWG | under 0.8 A |
+| Service USB-C | right-angle TYPE-C-31-M-12 | wall edge | lid-off use | n/a |
+Points for Adi:
+1. CON-001 ("4-pin, 2 circuits per polarity") cannot pass as worded: the maker forbids current sharing. The 2x2 here carries the pack's separate discharge and charge pairs, one lead per pin.
+2. PV lead is 16 AWG, as the SPEC table says, not the 14 AWG CAD planned.
+3. Battery 2x2 and PV 2x3 and dock 2-circuit share a family and differ only by pin count; partial insertion is untested. PV sits on the opposite edge from the battery and docks.
+4. GH pin counts 5 and 6 differ from the "4-pin" in CON-008 / CON-009.
+5. Both spares share one part and are interchangeable: accepted, both are the same switched output.
+6. Mini-Fit Jr tin headers: field-life basis is 65 C for 3 years; HCS and Micro-Fit 10 years.
+7. Who fits the through-hole Molex headers (JLC or by hand) is open until JLC's parts page is checked (CON-013).
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)

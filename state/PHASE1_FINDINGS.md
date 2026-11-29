@@ -225,3 +225,19 @@ Paper estimate on assumed textbook coefficients; individual temperatures are goo
 - Three 15 x 20 mm blocks are exactly enough (charger FET pairs x2, boost FETs); none is left for the Pi buck. The inductors are 6.2 mm tall under a 9.0 mm pedestal: the gap is 2.5 to 3.1 mm, not the 1.0 mm pad assumed. CAD's pedestal zone does not cover the charger region.
 - No temperature sensor sits in the hot zone, and no ADC input is left: an I2C temperature sensor near the charger FETs is proposed.
 - 4 layers is thermally adequate; 2 oz outer copper is worth 1 to 4 C on the hottest FET; 6 layers is not justified by heat.
+
+## F-31  HIGH  Connector datasheet pass (`state/datasheets/connectors.md`): every power connector moves to the short edges, and the board runs out of area
+- **No vertical power connector fits** under 15.6 mm mated (Micro-Fit 17.56, Mini-Fit at least 23.5, Mega-Fit 30.40, JST VH 16.5), and no right-angle one fits either long edge (3.5 / 8.8 mm). All power connectors are right-angle on the top and bottom edges, set back 1.2 to 8 mm so plug + Molex's 12.7 mm free wire fits.
+- **CON-001 as written cannot pass:** Molex states twice that Mini-Fit Jr is "not designed for current sharing" (2 pins per pole is not allowed), and 7.5 A per pin would be 94 % of rating anyway.
+- **Battery A:** 7 A on one 18 AWG circuit of a 6-circuit housing is 87.5 % (standard) or 82 % (HCS) of rating: over the 80 % rule. A 2x2 housing with HCS terminals is rated 9.5 A at 18 AWG (HCS spec p.9): 7 A is 74 %. Proposal D-014: 2x2 for the four power leads, the 26 AWG gauge pair (function unknown, test points only) on its own 2-pin JST GH.
+- **Dock ports:** standard terminals fail by 0.1 A (9 A x 0.8 = 7.2 A); HCS 16 AWG terminals required (12.5 A, 58 % used). The 12 A trip is 96 % of rating: a fault level only.
+- **PV:** 14 AWG is not possible under the lid (Mega-Fit mates at 16.78 mm). 16 AWG on Mini-Fit HCS: a 2x3 housing is 10 A, x 0.8 = 8 A against 7.3 A.
+- **PV fuse:** a 58 V MINI blade fuse at 52 V is at 90 % of its voltage rating. 0451010.MRL (125 V, soldered) meets the rule but interrupts only 50 A at 125 V DC and cannot be changed in the field. A 10 A fuse is never opened by the 6 A string itself.
+- **Battery fuse:** a MINI blade fuse in a board holder stands 15.15 to 16.3 mm: not safe under 15.6 mm. A lower fuse type is needed (open).
+- **Mini-Fit Jr "formed brass" terminals are rated to +80 C including their own 30 C rise.** With 70 C design air (F-30) that leaves 10 C of rise, far below rated current. HCS terminals are rated to 105 C. So HCS on every Mini-Fit circuit, and the header pin type has to be confirmed.
+- **JST GH is 1 A per pin** (0.8 A derated): AudioMoth power on GH is limited to that.
+- **Four identical 4-pin GH headers would be swappable** (5 V onto a 3.3 V line). Proposal: different pin counts (2 gauge, 4 env, 5 AudioMoth, 6 button + LED). CON-008 / CON-009 say "4-pin", so this needs Adi.
+- **Different pin count only blocks full mating.** No Molex document says a smaller plug cannot be partly pushed into a larger header. To be tried on real parts; until then pins are assigned so a partly inserted plug sees no voltage across it (Starlink header wired by column).
+- **Pedestal clash:** the heat pedestal (9.0 mm) covers the top edge where 11.6 mm mated connectors now sit. Asked CAD to end it at Yb 84.
+- **Area:** connector strips take Yb 0..20 (Xb 0..50) and Yb 84..100. Circuits need about 4,300 mm2 plus corridors and about 4,500 mm2 is left: short by roughly 350 to 900 mm2. Asked CAD whether the board can grow 6 mm toward the wall (nothing plugs in there now). Fallback: parts on the underside (two-sided assembly).
+- JLC assembly of the Molex headers is unconfirmed (the live stock lookup finds none of them); 39-30-1060 has no LCSC number found. USB-C parts and the coin-cell holder are rated -30 / -25 C at the cold end, not -40 C.

@@ -1,0 +1,64 @@
+https://www.raspberrypi.com/documentation/computers/getting-started.html
+Retrieved 2026-11-29. The live page blocks curl (Cloudflare 403), so this text is Raspberry Pi Ltd's own AsciiDoc source for that page: https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/getting-started/setting-up.adoc (master, commit fe7c672, 2026-11-23). Quotes used in state/datasheets/rpi5.md were checked against the live page with a page fetch on 2026-11-29.
+
+Depending on your Raspberry Pi model, you can output audio over HDMI, USB, Bluetooth, or 3.5 mm jack. You can also connect to audio through the 3.5 mm jack at the back of an official Raspberry Pi Monitor.
+
+* All Raspberry Pi models with HDMI, micro HDMI, or mini HDMI support audio output over HDMI.
+* All Raspberry Pi models support audio over USB.
+* All Raspberry Pi models that are equipped with Bluetooth support Bluetooth audio.
+* All variants of Raspberry Pi 1, 2, 3, and 4 include a 3.5 mm auxiliary https://en.wikipedia.org/wiki/Phone_connector_(audio)#TRRS_standards[TRRS] jack, which might require amplification for sufficient output volume. The TRRS jack provides line-level output, not amplified speaker-level output.
+
+[[power]]
+=== Power supply
+Connecting your Raspberry Pi to power is the last step in setting up your hardware. We recommend using an official Raspberry Pi power supply suitable for the Raspberry Pi model you're powering.
+
+Your Raspberry Pi turns on as soon as you connect it to power. This is true unless you've xref:../computers/raspberry-pi.adoc#raspberry-pi-bootloader-configuration[edited your EEPROM settings] to keep your Raspberry Pi 5 device powered off until you press the power button.
+
+==== Recommended power supply
+We recommend using an official Raspberry Pi power supply.
+
+Different Raspberry Pi models require different amounts of power to run properly. The following table lists which USB Power Delivery mode is required for each model.
+
+NOTE: The recommended voltage requirements shown here are measured at the plug, not the supply. Allow for voltage loss in the cable, especially if your power supply cable is removable.
+
+.Recommended power supply depending on Raspberry Pi model
+[cols="1,1,1", options="header"]
+|===
+| Model | Recommended voltage at current | Recommended Raspberry Pi power supply
+
+| Raspberry Pi 500+
+| 5 V at 5 A
+| https://www.raspberrypi.com/products/27w-power-supply/[27 W USB-C power supply]
+
+| Raspberry Pi 5 and Raspberry Pi 500
+| 5 V at 5 A; 5 V at 3 A limits peripherals to 600 mA
+| https://www.raspberrypi.com/products/27w-power-supply/[27 W USB-C power supply]
+
+| Raspberry Pi 4 Model B and Raspberry Pi 400
+| 5 V at 3 A
+| https://www.raspberrypi.com/products/type-c-power-supply/[15 W USB-C power supply]
+
+| Raspberry Pi 3 (all models)
+| 5 V at 2.5 A
+| https://www.raspberrypi.com/products/micro-usb-power-supply/[12.5 W Micro USB power supply]
+
+| Raspberry Pi 2 Model B
+| 5 V at 2.5 A
+| https://www.raspberrypi.com/products/micro-usb-power-supply/[12.5 W Micro USB power supply]
+
+| Raspberry Pi 1 (all models)
+| 5 V at 2.5 A
+| https://www.raspberrypi.com/products/micro-usb-power-supply/[12.5 W Micro USB power supply]
+
+| Raspberry Pi Zero (all models)
+| 5 V at 2.5 A
+| https://www.raspberrypi.com/products/micro-usb-power-supply/[12.5 W Micro USB power supply]
+
+|===
+
+==== Connecting to power
+Before powering on your Raspberry Pi you must flash (write) the operating system (OS) image onto the storage for your device, otherwise your Raspberry Pi won't start. For more information, see <<boot-media>>.
+
+After configuring your boot media, inserting it into your Raspberry Pi, and assembling all the necessary peripherals, plug your power supply into the port on your Raspberry Pi labelled either *POWER IN*, *PWR IN*, or *PWR*. Some Raspberry Pi models, such as the Zero series, have output USB ports with the same form factor as the power port. Use the correct port on your Raspberry Pi. Then, plug the other end of the power supply into an electrical socket and turn it on.
+
+The Raspberry Pi then powers on, indicated by the power or status LED lighting up. It then shows you an information screen with the Raspberry Pi logo on it. Next, your Raspberry Pi loads its operating system from your boot media.

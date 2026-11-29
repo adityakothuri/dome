@@ -1,0 +1,127 @@
+https://www.raspberrypi.com/documentation/computers/sbcs.html
+Retrieved 2026-11-29. The live page blocks curl (Cloudflare 403), so this text is Raspberry Pi Ltd's own AsciiDoc source for that page: https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/sbcs/sbc-models.adoc (master, commit fe7c672, 2026-11-23). Quotes used in state/datasheets/rpi5.md were checked against the live page with a page fetch on 2026-11-29.
+
+[[rpi5]]
+== Raspberry Pi 5
+
+.Raspberry Pi 5
+image::images/rpi5.jpg[width="80%"]
+
+https://www.raspberrypi.com/products/raspberry-pi-5/[Raspberry Pi 5] is the fifth-generation classic SBC from Raspberry Pi. It delivers improvements in CPU performance, graphics capability, memory bandwidth, I/O throughput, and power management compared to previous models. The board introduces a new architecture that separates I/O management from the main processor, enabling faster peripheral connectivity and improved overall system performance, listed below.
+
+The dimensions of a Raspberry Pi 5 are approximately 85 mm × 56 mm. For more detailed measurements, see the https://pip.raspberrypi.com/documents/RP-008347-DS[mechanical drawing for Raspberry Pi 5].
+
+=== Feature changes from Raspberry Pi 4
+
+Raspberry Pi 5 features a fundamental shift in architecture and user experience from Raspberry Pi 4:
+
+* *Faster SoC.* The SoC for Raspberry Pi 5 is a Broadcom *BCM2712*, which includes:
+** Four 64-bit Arm Cortex-A76 CPU cores; each CPU core runs at 2.4 GHz.
+** An 800 MHz Broadcom VideoCore VII GPU for video and 3D rendering tasks.
+* *Faster RAM.* Upgraded to LPDDR4X running at 4267 MHz.
+* *Option for more RAM.* There are five RAM options, up to 16 GB of RAM.
+* *RP1 I/O controller.* The RP1 component acts as an intermediary between the SoC and the board's peripheral interfaces, decoupling the SoC from direct management of low-level I/O tasks. RP1 manages most of the board's port connectivity, allowing the SoC to focus on processing tasks. For more information about this component, see xref:../computers/io-controllers.adoc[I/O controllers].
+* *Simultaneous USB 3.0 bandwidth.* Due to the RP1 component, Raspberry Pi 5 can run both USB 3.0 ports at full speed simultaneously.
+* *PCIe 2.0 support.* Provides high-bandwidth communication through a dedicated https://pip.raspberrypi.com/documents/RP-008298-DS[FFC connector], allowing direct connection with external peripherals like NVMe drives or AI accelerators, increasing data read/write speeds compared to microSD cards.
+* *Interchangeable, higher-bandwidth MIPI ports.* Instead of one CSI port and one DSI port, Raspberry Pi 5 has two interchangeable CSI/DSI ports, which allow you to plug in two cameras, two displays, or one of each. Each connector supports 4 MIPI data lanes for high-performance cameras and displays.
+* *Enhanced dual 4K display support.* You can connect two 4K displays at 60 Hz simultaneously.
+* *Dedicated power button.* Instead of requiring you to plug and unplug your Raspberry Pi from power to turn it on and off, the power button provides a more PC-like experience for power management.
+* *Higher power profile.* The PMIC supports a 5 V at 5 A (25 W) profile to accommodate USB devices that use more power.
+* *Thermal management.* A dedicated fan header allows you to attach one of the following to manage its temperature through Pulse Width Modulation (PWM):
+** A https://www.raspberrypi.com/products/active-cooler/[Raspberry Pi Active Cooler], which combines an aluminium heatsink with a temperature-controlled blower fan.
+** A https://www.raspberrypi.com/products/raspberry-pi-5-case/[Raspberry Pi 5 Case], which comes with an integrated temperature-controlled cooling fan.
+* *Real-time clock (RTC).* You can attach a battery to keep system time even when your Raspberry Pi 5 is unplugged.
+* *Dedicated UART debug port.* A header (https://pip.raspberrypi.com/documents/RP-008189-DS[3-pin debug connector]) that provides debug access to the CPU without needing to occupy GPIO pins.
+* *PoE header relocation.* The four-pin PoE header moved from beside the GPIO header at the top of the board to between the Ethernet and CSI/DSI ports at the bottom of the board.
+
+The following sections describe these changes alongside:
+
+* Other internal components soldered onto a Raspberry Pi 5.
+* The physical sockets and headers that allow you to connect external hardware to these components.
+
+=== Raspberry Pi 5 components
+
+A Raspberry Pi 5 includes the following on-board components:
+
+.List of Raspberry Pi 5 components
+[cols="1,3"]
+|===
+| Component | Description
+
+| *SoC*
+| *Broadcom BCM2712*, which includes a 2.4 GHz quad-core 64-bit Arm Cortex-A76 (CPU) and 800 MHz VideoCore VII (GPU).
+
+| *RP1 (I/O management)*
+| The I/O controller that manages peripherals to offload I/O tasks from the main CPU, including GPIO, USB, Ethernet, and MIPI. For more information, see xref:../computers/io-controllers.adoc[I/O controllers].
+
+| *Memory*
+| *LPDDR4X* (enhanced low-power double data rate 4) RAM that runs at 4267 MHz; a fixed choice of 1, 2, 4, 8, or 16 GB of RAM.
+
+| *Wireless module*
+| A radio module that acts as two components: a *Wi-Fi* radio for connecting to computer networks for dual-band (either 2.4 GHz or 5 GHz) 802.11ac Wi-Fi; and a *Bluetooth* radio for connecting to peripherals, delivering Bluetooth 5.0 and Bluetooth Low Energy (BLE).
+
+| *Ethernet PHY*
+| A dedicated physical-layer transceiver (PHY) that transfers data between the RP1 I/O controller and the RJ45 (Gigabit Ethernet) port.
+
+| *Real-time clock (RTC)*
+| An RTC module that keeps track of the current date and time even when your Raspberry Pi 5 is powered off.
+
+| *Power button*
+| A physical push button located at the edge of the board that allows for soft-shutdowns, wake-ups, and hard power-downs without needing to unplug the USB-C cable.
+|===
+
+=== Raspberry Pi 5 ports
+
+A Raspberry Pi 5 includes the following ports:
+
+.Table 4. List of Raspberry Pi 5 ports
+[cols="1,3"]
+|===
+| Port type | Description
+
+| *USB 3.0 ports*
+| Two USB 3.0 ports (blue) supporting simultaneous 5 Gb/s operation (due to RP1). These USB ports allow you to connect high-speed storage and peripherals to your Raspberry Pi 5.
+
+| *USB 2.0 ports*
+| Two USB 2.0 ports (black) supporting keyboards, mice, and other slower peripherals that don't require high bandwidth.
+
+| *Gigabit Ethernet port*
+| A high-speed RJ45 port for connecting to a wired computer network. The port includes two LEDs at the bottom that indicate connectivity and activity. The port also supports PoE when used with a PoE+ HAT, which extracts power from the Ethernet cable if the other end is connected to a PoE-enabled network switch, router, or injector.
+
+| *PoE header*
+| A four-pin header located between the CSI/DSI ports and the Ethernet port. When a PoE+ HAT is attached, these pins allow your Raspberry Pi 5 to draw power from an Ethernet cable instead of a USB-C cable.
+
+| *Micro-HDMI ports*
+| Two micro-HDMI ports, labelled `HDMI0` and `HDMI1`, supporting up to two 4K displays at 60 Hz simultaneously.
+
+| *Dual CSI/DSI ports*
+| Two interchangeable 4-lane MIPI connectors, labelled `CAM/DISP 0` and `CAM/DISP 1`, implemented as two mini 22-pin, 0.5 mm-pitch, 11.5 mm-wide combined CSI/DSI ports that support two cameras, two displays, or one of each.
+
+| *PCIe 2.0 interface*
+| A single-lane PCIe 2.0 interface, exposed through a 16-pin, 0.5 mm-pitch FFC connector, which allows you to connect high-speed peripherals like NVMe SSDs (through an M.2 HAT) and AI accelerators (through an AI HAT).
+
+| *USB Type-C power port*
+| A USB-C port for connecting your Raspberry Pi to a power source, supporting the 5 V at 5 A (25 W) required to power the board and attached peripherals, or 5 V at 3 A (15 W), in which case the USB peripheral current limit is 600 mA.
+
+| *GPIO header*
+| A standardised interface consisting of 40 metal pins, arranged into two rows of 20. These pins allow your Raspberry Pi to talk to additional hardware (like LEDs, buttons, sensors, and so on).
+
+| *Fan header*
+| A dedicated four-pin JST connector (JST-SH 1.25 mm) for a fan, which uses PWM to adjust fan speed based on CPU temperature, keeping cool when under load.
+
+| *RTC battery header*
+| A two-pin JST connector, labelled `BAT` and located to the right of the USB-C power port. Used to connect a https://www.raspberrypi.com/products/rtc-battery/[lithium battery] to power the on-board real-time clock (RTC) when main power is disconnected.
+
+| *MicroSD card slot*
+| Located on the underside of the board, a slot for a high-speed microSD card for loading an operating system.
+
+| *UART debug port*
+| A dedicated 3-pin JST header located between the two micro-HDMI ports, providing debug access to the CPU for troubleshooting.
+|===
+
+[[rpi4b]]
+== Raspberry Pi 4 Model B
+
+.Raspberry Pi 4B
+image::images/rpi4b.jpg[width="80%"]
+

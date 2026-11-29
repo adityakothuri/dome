@@ -83,3 +83,10 @@ Effect here: every power connector choice (battery, ports, PV, spares) has to be
 - Lid finish: light-coloured coating, never bare. CAD adds an insulating rib between battery and board and takes the Pi's SoC to the lid. The Pi row is 3 mm from the battery's end, so Pi heat reaches the pack.
 - FET blocks: CAD can hold about +/-0.3 mm on the stack. My answer: stay at 2.0 mm above the board with a 1.0 mm soft gap pad. At 1.5 mm the nominal gap over a 1.0 to 1.2 mm part is 0.3 to 0.5 mm, the same size as the tolerance, so a block could bear on a FET or miss the pad entirely. `calcs/thermal.md` already uses the 2.0 mm figure.
 - Envelope files re-copied to `refs/pcb_envelope/`.
+
+## 2026-11-29, exchange 11: connector table sent to CAD
+Sent the table in DECISIONS D-014 with set-backs (Mini-Fit 1.5 mm top / 4.5 mm bottom, Pi Micro-Fit 8.0 mm), mated heights (Mini-Fit about 11.6, Micro-Fit 10.81, GH top entry 7.3) and room needed past the header face (23.4 / 20.35 / 26.75 mm).
+Changes for CAD: PV lead 16 AWG; near dock harness leaves the top edge (about 100 mm longer); battery leads to the top edge; nothing on the battery edge; only the service USB-C on the wall edge; rests can stay; fourth block moves to about Xb 25..40, Yb 22..33.
+Asks: (1) pedestal ends at Yb 84, full 15.6 mm over Yb 84..100; (2) can the board grow to Xb 76 with notches round the lid screw posts, H2/H4 moved to about Xb 72. Fallback is two-sided assembly.
+Corrections to CAD's numbers: right-angle Micro-Fit is 8.77 / 10.81 mm (not 10.3); Mini-Fit needs 23.4 mm from the mating face (their 32 mm is from the back of the header).
+Waiting for CAD's answer before the floorplan is redrawn.
