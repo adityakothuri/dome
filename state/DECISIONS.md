@@ -42,6 +42,12 @@ Approach: in Phase 2, derive a first envelope by script from numbers that do exi
 Status: Adi, 2026-11-28
 Adi arranges the human engineer review himself. The agent prepares the review package (section 20.8) and does not track or chase who reviews.
 
+## D-007  Enclosure change reported by the CAD session: rounded rectangular box, 2 B docks
+Status: PROPOSED, needs Adi's confirmation (it changes SPEC 1.2 B4, 1.3 and 1.4, and D-004's "3 direct")
+On 2026-11-28 the CAD session (dome-cad-c1) reported that Adi gave it DOME_ENCLOSURE_MEGA_PROMPT.md as ground truth: Dome A becomes a rounded rectangular box (not a trapezoid) with exactly 2 magnetic B docks (left and right walls); MC4 pair bottom-left facing down; button + M8 + IP67 USB bottom-right facing down; Starlink cable up into the kickstand recess. Its envelope will be `~/dome/dome_cad/v2/pcb_envelope/` plus `PCB_PROMPT_SYNC.md`, due Dec 1, and replaces Appendix A.
+Effect here if confirmed: 2 board-side B ports instead of 3 (CON-002 already says "per the approved port count"); the board can be a plain rectangle beside the Pi instead of an L; D-005's script-derived envelope is no longer needed.
+What I sent back (rough, all labelled estimates): area 6,500 to 7,500 mm2 wanted (5,800 floor), rectangle preferred, >= 45 mm wide at power stages, height asks, connector families and edge wishes, heat about 12 to 14 W worst case, M3 holes, 1.6 mm board. Not verified: I have not read DOME_ENCLOSURE_MEGA_PROMPT.md myself.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)
