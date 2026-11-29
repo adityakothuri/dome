@@ -1,0 +1,389 @@
+{
+ "note": "Only passes / evidence may change after Gate 1",
+ "requirements": [
+  {
+   "id": "P0-1",
+   "text": "Repo inventory written, baseline build result recorded",
+   "test": "state/REPO_MAP.md exists with the baseline result",
+   "phase": 0,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "P0-2",
+   "text": "State files exist",
+   "test": "files in state/",
+   "phase": 0,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "P0-3",
+   "text": "Vendor drawings / STEP for every bought connector on file",
+   "test": "refs/connectors/PARTS.md, parts.json",
+   "phase": 0,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "P1-1",
+   "text": "Starlink STEP sectioned across A's footprint and both B positions",
+   "test": "refs/starlink/ sections + state/dish_map.md",
+   "phase": 1,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "P2-1",
+   "text": "At least 4 floorplans built as blocks and scored",
+   "test": "state/floorplans.md",
+   "phase": 2,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "P2-2",
+   "text": "Thickness stack-up with the mm each lever saves",
+   "test": "state/calcs/stackup.md",
+   "phase": 2,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "P2-3",
+   "text": "Connector usability audit, poses P1 to P4, with 2 alternatives per failing connector",
+   "test": "state/connector_audit.md",
+   "phase": 2,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "P2-4",
+   "text": "Internal battery decided by the 2.3 rule with numbers",
+   "test": "DECISIONS.md D3 + Gate 1",
+   "phase": 2,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "G1",
+   "text": "Human Gate 1 approved by Adi",
+   "test": "DECISIONS.md entry signed by Adi",
+   "phase": 2,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-1",
+   "text": "A is a rounded rectangular box, one valid solid per printed part (base, lid)",
+   "test": "build report isValid",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-2",
+   "text": "A thickness <= 37 mm at its thickest point, or the true minimum with the reason",
+   "test": "stackup.md + build report",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-3",
+   "text": "Starlink adapter (plate + plug well) is its own replaceable part, latch reused from v41 / TEDx",
+   "test": "adapter STEP + dish fit check",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-4",
+   "text": "A stays in contact with the dish; zero interference with the Starlink STEP",
+   "test": "dish fit check, min gap",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-5",
+   "text": "Ports per section 3 after the usability audit; nothing opens on the outer face or faces up except the Starlink exit",
+   "test": "openings.json + audit",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-6",
+   "text": "Every bulkhead modelled with body, nut, gasket and mating plug; internal depth + bend radius reserved",
+   "test": "layout zones + interference",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-7",
+   "text": "O-ring seal to the Parker handbook, 15 to 25 % squeeze, numbers recorded",
+   "test": "calcs/oring.md",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-8",
+   "text": "<= 6 lid screws, 316 stainless, heat-set brass inserts",
+   "test": "layout + MECH_BOM",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-9",
+   "text": "Walls 2.4 to 3.0 mm, no feature under 1.2 mm",
+   "test": "wall scan",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-10",
+   "text": "Heat path: Pi SoC and PCB hot parts to an aluminium plate in the lid; battery >= 10 mm from hot parts or behind a rib",
+   "test": "calcs/thermal.md + layout",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-11",
+   "text": "Drip edges over every downward port; no upward pocket holds water",
+   "test": "review + views",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-12",
+   "text": "PCB and Pi mounting bosses exported",
+   "test": "pcb_envelope/bosses.json",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-13",
+   "text": "Backup strap slot or loop",
+   "test": "part feature + view",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-14",
+   "text": "Desiccant pocket and a breather vent facing down",
+   "test": "layout",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "A-15",
+   "text": "Pi to dish Ethernet and Starlink DC leave through a sealed exit into the recess",
+   "test": "layout + interference",
+   "phase": 3,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-1",
+   "text": "B pack holds one 57.6 Wh pack lying flat, a fuse on the positive lead, one connector half and gasket; two-part O-ring shell",
+   "test": "build report",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-2",
+   "text": "Magnetic connector bodies modelled from vendor data; 3+ / 3-; part numbers recorded",
+   "test": "refs + layout",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-3",
+   "text": "B carries the recessed half, contacts >= 1.5 mm behind a lip; travel cap part",
+   "test": "section view + STEP",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-4",
+   "text": "Dock approach is axial; two tapered alignment pins seat before the connector touches",
+   "test": "stroke check",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-5",
+   "text": "Tool-free positive latch; magnets do not carry the load; SF >= 2 at 5 g + 50 N for ASA and PA12",
+   "test": "calcs/dock_loads.md",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-6",
+   "text": "Face gasket sealed by the latch",
+   "test": "section + calc",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-7",
+   "text": "One B part docks on both sides (rotated 180 deg in plane), aligned within 0.2 mm",
+   "test": "symmetry check",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-8",
+   "text": "B follows the dish slope with >= 1 mm clearance and ribs leaving a 3 to 5 mm air gap; overhang reported",
+   "test": "dish fit + report",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-9",
+   "text": "Variant with B flush to A's full thickness built and compared",
+   "test": "report",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-10",
+   "text": "DuraSwap variant built once by changing one layout block",
+   "test": "build report",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "B-11",
+   "text": "B docks do not block the bottom-corner ports or their cables",
+   "test": "interference with plug zones",
+   "phase": 4,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "E-1",
+   "text": "pcb_envelope/ exported (step, dxf x2, bosses, openings, height_limits, heat_path, harness_routes)",
+   "test": "files",
+   "phase": 5,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "E-2",
+   "text": "PCB_PROMPT_SYNC.md written",
+   "test": "file",
+   "phase": 5,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "V-1",
+   "text": "Interference: zero hits in every category, min clearance per pair reported",
+   "test": "check report",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "V-2",
+   "text": "Clearance rules: 1.0 mm round packs, 0.5 mm round boards, plug + bend in front of every connector, latch travel + 15 mm finger access",
+   "test": "check report",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "V-3",
+   "text": "Symmetry check passes",
+   "test": "check report",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "V-4",
+   "text": "Dimension cross-check against vendor drawings and Adi's measurements, <= 0.5 mm",
+   "test": "AUDITS.md",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "V-5",
+   "text": "Seeded-fault test: all 8 faults caught",
+   "test": "AUDITS.md",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "V-6",
+   "text": "Independent reviewer run, findings fixed",
+   "test": "AUDITS.md",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "V-7",
+   "text": "Printability: overhangs flagged, seal faces flat on the bed, each print round <= 1 day",
+   "test": "PRINT_GUIDE.md",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "V-8",
+   "text": "Mass and centre of mass of A, B, kit; moment about the latch",
+   "test": "calcs/mass_cg.md",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "G2",
+   "text": "Human Gate 2 approved by Adi",
+   "test": "DECISIONS.md",
+   "phase": 6,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "D-1",
+   "text": "Deliverables in out/: STEP, STL, layout JSON, views, MECH_BOM, ASSEMBLY, FIELD_SERVICE, TEST_PLAN, PRINT_GUIDE",
+   "test": "files",
+   "phase": 7,
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "G3",
+   "text": "Human Gate 3: Adi's test fit with real parts",
+   "test": "DECISIONS.md",
+   "phase": 7,
+   "passes": false,
+   "evidence": null
+  }
+ ]
+}

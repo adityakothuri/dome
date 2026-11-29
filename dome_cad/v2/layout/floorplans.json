@@ -1,0 +1,404 @@
+{
+ "meta": {
+  "what": "Dome A v2 floorplan study inputs (enclosure mega prompt section 5). Dish frame: x across the dish, +y to the dish's top edge, depth d = mm behind the recess floor (recess floor z -6.46).",
+  "status": "V = datasheet or measured in the repo, A = assumed (see state/QUESTIONS.md)",
+  "date": "2026-11-28"
+ },
+ "rules": {
+  "floor_mm": 2.4,
+  "lid_mm": 2.4,
+  "dish_gap_mm": 1.0,
+  "recess_base_mm": 3.0,
+  "recess_base_note": "in the recess the Starlink adapter plate (3 mm, v41 / TEDx) lies under A's floor",
+  "side_margin_mm": 5.0,
+  "side_margin_note": "wall 2.6 + O-ring land / tongue, per side, outside the outermost part or zone",
+  "b_shell": {
+   "along_y": 139.0,
+   "out_x": 124.0,
+   "thick": 25.8,
+   "note": "A: pack 132 x 109 x 19 + 1 mm per side + 2.4 walls; out_x includes 8 mm for the connector, fuse and latch"
+  },
+  "mass_g": {
+   "bat_k157": 880,
+   "bat_b": 520,
+   "pi_stack": 130,
+   "pcb": 90,
+   "b_pack": 640,
+   "dish": 1100,
+   "shell_g_per_cm2_plan": 1.25,
+   "note": "A: K157 880 g is the brief's figure (vendor 751). B cell pack 520 and shell 120 assumed. Shell: ASA, both faces + walls per cm2 of plan"
+  }
+ },
+ "parts": {
+  "bat": {
+   "w": 139.0,
+   "l": 112.0,
+   "h": 30.0,
+   "note": "A: CU-K157 137 x 110 x 28 + 1 mm per side (prompt 2.4)"
+  },
+  "bat_b": {
+   "w": 134.0,
+   "l": 111.0,
+   "h": 21.0,
+   "note": "A: B-type pack 132 x 109 x 19 + 1 mm per side"
+  },
+  "pi": {
+   "w": 62.0,
+   "l": 92.0,
+   "h": 31.7,
+   "note": "V footprint (TEDx: 85 x 56 board, ports 3 past the edge, FFC loop 4). Height A: NVMe Base Duo 1.6 + 12 standoff + Pi 1.6 + USB stack 16 = 31.2, + 0.5"
+  },
+  "pi_slim": {
+   "w": 62.0,
+   "l": 92.0,
+   "h": 26.7,
+   "note": "A: single NVMe Base, 7 mm standoffs: 26.2 + 0.5"
+  },
+  "pi_bare": {
+   "w": 62.0,
+   "l": 92.0,
+   "h": 21.0,
+   "note": "A: Pi 5 alone on 2.5 mm posts (lever 5: SSD on its own board): 2.5 + 1.6 + 16 + 0.5, rounded up"
+  },
+  "ssd": {
+   "w": 58.0,
+   "l": 90.0,
+   "h": 9.0,
+   "note": "A: NVMe Base (87.5 x 56) lying beside the Pi on a longer PCIe FFC, SSD on top"
+  },
+  "pi_plug": {
+   "l": 25.0,
+   "note": "A: room past the Pi's USB / RJ45 end for a right-angle RJ45 (to the dish) and the internal USB plug"
+  },
+  "pcb": {
+   "w": 70.0,
+   "l": 100.0,
+   "h": 16.6,
+   "note": "PCB session 28 Nov (estimate): 70 x 100 = 7,000 mm2, 3 standoff + 1.6 board + 12 parts; local 18 mm fuse pocket"
+  },
+  "pcb_plug": {
+   "l": 22.0,
+   "note": "PCB session: Mini-Fit Jr right-angle plug about 20 mm past the board edge, in the board plane"
+  },
+  "port_bay": {
+   "depth": 32.0,
+   "note": "A until the vendor drawings are in: bulkhead rear body + lead + bend, inside the bottom wall"
+  }
+ },
+ "floorplans": {
+  "F1": {
+   "title": "One row on the dish, no hang: battery left, Pi, PCB right (wide and short)",
+   "boxes": [
+    {
+     "n": "bat",
+     "p": "bat",
+     "x": -146.0,
+     "y": -144.5
+    },
+    {
+     "n": "pi",
+     "p": "pi",
+     "x": -1.0,
+     "y": -144.5
+    },
+    {
+     "n": "pi_plug",
+     "zone": [
+      62.0,
+      25.0,
+      31.7
+     ],
+     "x": -1.0,
+     "y": -52.5
+    },
+    {
+     "n": "pcb",
+     "p": "pcb",
+     "x": 68.0,
+     "y": -144.5
+    },
+    {
+     "n": "pcb_plug",
+     "zone": [
+      70.0,
+      22.0,
+      16.6
+     ],
+     "x": 68.0,
+     "y": -44.5
+    }
+   ]
+  },
+  "F1b": {
+   "title": "F1 with the battery in the middle on the recess floor (keel), Pi and PCB on the flanks, no hang",
+   "boxes": [
+    {
+     "n": "bat",
+     "p": "bat",
+     "x": -69.5,
+     "y": -144.5
+    },
+    {
+     "n": "pi",
+     "p": "pi",
+     "x": 80.0,
+     "y": -144.5
+    },
+    {
+     "n": "pi_plug",
+     "zone": [
+      62.0,
+      25.0,
+      31.7
+     ],
+     "x": 80.0,
+     "y": -52.5
+    },
+    {
+     "n": "pcb",
+     "p": "pcb",
+     "x": -143.0,
+     "y": -144.5
+    },
+    {
+     "n": "pcb_plug",
+     "zone": [
+      70.0,
+      22.0,
+      16.6
+     ],
+     "x": -143.0,
+     "y": -44.5
+    }
+   ]
+  },
+  "F2": {
+   "title": "Two rows on the dish, no hang: battery bottom row, Pi + PCB top row (tall and narrow)",
+   "boxes": [
+    {
+     "n": "bat",
+     "p": "bat",
+     "x": -69.5,
+     "y": -144.5
+    },
+    {
+     "n": "pi",
+     "p": "pi",
+     "x": -69.5,
+     "y": -29.5
+    },
+    {
+     "n": "pi_plug",
+     "zone": [
+      62.0,
+      25.0,
+      31.7
+     ],
+     "x": -69.5,
+     "y": 62.5
+    },
+    {
+     "n": "pcb",
+     "p": "pcb",
+     "x": -0.5,
+     "y": -7.5
+    },
+    {
+     "n": "pcb_plug",
+     "zone": [
+      70.0,
+      22.0,
+      16.6
+     ],
+     "x": -0.5,
+     "y": -29.5
+    }
+   ]
+  },
+  "F3": {
+   "title": "F1 mirrored (battery right)",
+   "mirror_of": "F1"
+  },
+  "F4": {
+   "title": "Keel + shelf + hang: battery on the recess floor, PCB on the low flank beside it, Pi in a row below the dish's bottom edge",
+   "boxes": [
+    {
+     "n": "bat",
+     "p": "bat",
+     "x": -69.5,
+     "y": -170.0
+    },
+    {
+     "n": "pcb",
+     "p": "pcb",
+     "x": 73.0,
+     "y": -172.0
+    },
+    {
+     "n": "pcb_plug",
+     "zone": [
+      70.0,
+      22.0,
+      16.6
+     ],
+     "x": 73.0,
+     "y": -72.0
+    },
+    {
+     "n": "pi",
+     "p": "pi",
+     "rot": 90,
+     "x": -50.0,
+     "y": -235.0
+    },
+    {
+     "n": "pi_plug",
+     "zone": [
+      25.0,
+      62.0,
+      31.7
+     ],
+     "x": 42.0,
+     "y": -235.0
+    }
+   ]
+  },
+  "F4s": {
+   "title": "F4 with the single NVMe Base (7 mm standoffs): Pi on the low flank beside the battery, less hang",
+   "boxes": [
+    {
+     "n": "bat",
+     "p": "bat",
+     "x": -69.5,
+     "y": -170.0
+    },
+    {
+     "n": "pcb",
+     "p": "pcb",
+     "x": -143.0,
+     "y": -172.0
+    },
+    {
+     "n": "pcb_plug",
+     "zone": [
+      70.0,
+      22.0,
+      16.6
+     ],
+     "x": -143.0,
+     "y": -72.0
+    },
+    {
+     "n": "pi",
+     "p": "pi_slim",
+     "x": 73.0,
+     "y": -197.0
+    },
+    {
+     "n": "pi_plug",
+     "zone": [
+      62.0,
+      25.0,
+      26.7
+     ],
+     "x": 73.0,
+     "y": -105.0
+    }
+   ]
+  },
+  "F5": {
+   "title": "SSD off the stack (lever 5): bare Pi and PCB on the low flanks, NVMe board above the battery",
+   "boxes": [
+    {
+     "n": "bat",
+     "p": "bat",
+     "x": -69.5,
+     "y": -170.0
+    },
+    {
+     "n": "pcb",
+     "p": "pcb",
+     "x": 73.0,
+     "y": -172.0
+    },
+    {
+     "n": "pcb_plug",
+     "zone": [
+      70.0,
+      22.0,
+      16.6
+     ],
+     "x": 73.0,
+     "y": -72.0
+    },
+    {
+     "n": "pi",
+     "p": "pi_bare",
+     "x": -135.0,
+     "y": -172.0
+    },
+    {
+     "n": "pi_plug",
+     "zone": [
+      62.0,
+      25.0,
+      21.0
+     ],
+     "x": -135.0,
+     "y": -80.0
+    },
+    {
+     "n": "ssd",
+     "p": "ssd",
+     "rot": 90,
+     "x": -45.0,
+     "y": -55.0
+    }
+   ]
+  },
+  "F6": {
+   "title": "F4 with a 19 mm B-type pack inside A (prompt 2.3) and the single NVMe Base",
+   "boxes": [
+    {
+     "n": "bat",
+     "p": "bat_b",
+     "x": -67.0,
+     "y": -161.0
+    },
+    {
+     "n": "pcb",
+     "p": "pcb",
+     "x": 70.0,
+     "y": -163.0
+    },
+    {
+     "n": "pcb_plug",
+     "zone": [
+      70.0,
+      22.0,
+      16.6
+     ],
+     "x": 70.0,
+     "y": -63.0
+    },
+    {
+     "n": "pi",
+     "p": "pi_slim",
+     "rot": 90,
+     "x": -50.0,
+     "y": -226.0
+    },
+    {
+     "n": "pi_plug",
+     "zone": [
+      25.0,
+      62.0,
+      26.7
+     ],
+     "x": 42.0,
+     "y": -226.0
+    }
+   ]
+  }
+ }
+}
