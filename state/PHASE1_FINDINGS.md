@@ -43,3 +43,24 @@ Precharge threshold default is about 67 to 71% of target (9.5 to 10.2 V) with a 
 
 ## F-12  MEDIUM  B1: area and parts
 >= 80 uF effective on input and on output (TI used 160 uF each), input caps rated 63 to 100 V; four 80 V logic-level FETs with total gate charge under about 88 nC at 250 kHz; inductor 2.2 to 15 uH with L/DCR 0.05 to 1.26 uH/mOhm. I2C address fixed at 0x6B. ADC on costs 500 to 700 uA from the battery, so firmware must gate it (PWR-010).
+
+## F-13  HIGH  B5 / B14 / B16 / B8 (from `datasheets/ina228.md`, `tps2553.md`, `tps22916.md`, `w25q128jv.md`)
+- INA228 in continuous mode draws 640 to 1100 uA at 3.3 V, i.e. 0.19 to 0.33 mA at the battery: 20 to 33% of the 1 mA idle budget (PWR-010). Offset error is up to 24 mAh/day, so firmware must re-sync SoC at full charge.
+- TPS22916 has no current limit: a shorted outdoor sensor cable would pull down the always-on 3.3 V rail that feeds the MCU (breaks PRT-005's intent). It is also a 0.4 mm pitch WCSP bare die, a coating and assembly concern. Proposal: a current-limited switch in a leaded or DFN package.
+- TPS2553 needs a 5 V input, and the SPEC does not say which 5 V rail feeds it. If it is the Pi rail, the AudioMoth dies whenever the Pi is cut. Decision needed at Gate 1.
+- Flash: the full part number matters (W25Q128JVSIQ has QE fixed = 1, needed for quad boot). In stock as a JLC Basic part (61,017).
+
+## Candidate replacements found in stock (UNVERIFIED until their datasheet files exist)
+Source: `state/stock/substitute_search_2026-11-28.txt`. Listing text is not evidence; each gets a datasheet file first.
+| Finding | Candidate | LCSC | Stock | Why it is on the list |
+|---|---|---|---|---|
+| F-01 | LM5163DDAR | C2873264 | 5,097 | listed 100 V input, about 10 uA IQ, 0.5 A |
+| F-04 | LM5050MKX-1 | C473393 | 37,593 | listed 5 to 75 V ideal-diode controller |
+| F-05 | TPS56837RPAR / TPS56A37RPAR | C22428366 / C22392669 | 9,634 / 11,557 | 8 A / 10 A versions in the TPS56637's package |
+| F-05 | LM73100RPWR | C3210761 | 12,772 | integrated ideal diode with reverse-current blocking |
+| F-02 | LM74900-Q1 / LM74910-Q1 | C20345498 / C22427891 | 3,000 / 1,001 | back-to-back FET controller listed with current sense and reverse blocking |
+| F-02 | LM74800 | C7216630 | 4,622 | back-to-back FET ideal-diode controller |
+| F-03 | BTS7008-1EPP / -2EPA | C534828 / C534830 | 1,150 / 2,896 | high-side switches, being extracted |
+
+## F-14  HIGH  BTS7008 substitutes do not work either
+`datasheets/bts7008-1epp.md`, `bts7008-2epa.md`: overcurrent is a FIXED trip at 67 to 99 A (57 to 65 A min hot), 4 to 6 times the 15 A main fuse, so they do not "current-limit a short". The single part also blocks one way only (same B4 problem as F-02), and its exposed pad is the battery rail. Rejected as candidates for B4. For B12/B13 they would rely on the fuse; eFuse-type parts with an adjustable limit are being extracted instead (LM74900/LM74910, TPS1663, TPS2663, TPS1H100).
