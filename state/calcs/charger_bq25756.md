@@ -40,7 +40,7 @@ PROPOSAL (needs approval, changes PWR-003): a fixed resistor sets a one-pack cei
 | MCU FET on, RICHG1 parallel RICHG2 = 10 k (6.226 k) | 6.226 k | 7.63 / 8.03 / 8.44 |
 | SPEC as written, single 6.19 k | 6.19 k | 7.68 / 8.08 / 8.49 |
 
-- Default ceiling worst case 3.18 A against the A pack's 3.4 A max charge: inside.
+- Default ceiling worst case 3.18 A against the A pack's 4.5 A standard and 5.625 A max charge (CU-JAS351, DECISIONS D-015; vendor page, not measured): inside both. The 8 A firmware ceiling is above one pack's 5.625 A maximum: firmware may only raise the ceiling when more than one pack is connected.
 - RBAT_SNS dissipation at 8 A: 0.32 W; at the over-current comparator's 24 A minimum trip it is 2.9 W briefly. A 2512 1 W part is at 32% at 8 A (rule is 50% for sense parts, SNS-005 style).
 - Both options allowed by RICHG's recommended range, 0 to 100 kohm.
 

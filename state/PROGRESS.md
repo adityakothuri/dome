@@ -52,3 +52,21 @@ In progress (background workers): connectors.md; boost calc; Pi rail and always-
 Honest gaps: no thermal calc yet; idle budget not written (waits for the always-on calc); layer-count prices not quoted; trace widths use the older IPC formula; several small parts have no datasheet file (listed by `scripts/intent_check.py`).
 Requirements: 0/172  (CRITICAL open: 38, HIGH open: 102)
 Next: (1) read each worker's result, log findings F-22 onward, commit; (2) intent blocks B3 hub, B4 ports, B7, B10, B12, B13 to B17 as their calcs land; (3) `calcs/idle_budget.md`, `calcs/thermal.md`, `calcs/battery_side.md` (fuse, TVS, shunt, reversed battery); (4) datasheet files for the small parts the checker lists; (5) independent critic on the Phase 2 package; (6) Gate 1 summary with teach-back questions, then STOP for Adi.
+
+## Iteration 4  (2026-11-29)
+Target: Phase 2 package: block calcs, full intent netlist, critics, thermal, connectors
+Changed:
+- Calcs: `charger_bq25756`, `boost_lm5123`, `pi_rail`, `always_on`, `port_switch`, `idle_budget`, `thermal` (each `.py` + `.md` in `state/calcs/`).
+- Intent netlist complete at first issue: 13 block files in `state/intent/`, built into `state/intent_netlist.yaml`; `scripts/intent_check.py` PASS.
+- Additions proposed: reverse-battery block (D-013), PV protection (D-011), port sense / trip / latch design, hot-zone temperature sensor.
+- Thermal estimate F-30, RISKS R-011: the sealed box sheds about 8 W; design-to 70 C air / 85 C board with firmware shedding proposed. CAD accepted four heat-path changes (CAD_SYNC exchanges 9, 10).
+- Connector datasheet pass `state/datasheets/connectors.md`, F-31, connector plan D-014: all power connectors right-angle on the short edges; CON-001 cannot pass as worded.
+- Battery A changed by Adi to the CU-JAS351 pack (D-015, from the enclosure session's D18): hub block revised, R-008 and R-010 closed.
+- CAD has put the board envelope on hold while it re-studies a smaller A (CAD_SYNC exchange 12, RISKS R-012).
+Evidence: the files above; `state/AUDITS.md`.
+Critic: `state/CRITIC/2026-11-29_intent_power_blocks.md`, `state/CRITIC/2026-11-29_intent_mcu_load_blocks.md` (independent pin audit of 401 IC pins: no wrong pin or net; four design findings, all fixed). Not yet critic-checked: thermal, connectors, the D-015 hub revision.
+In progress (background workers): small-part datasheet files (16 parts); `calcs/battery_side` + `datasheets/fuses_lowprofile.md`.
+Honest gaps: floorplan is out of date and cannot be redrawn until CAD issues a new envelope; no N-version re-derivation (20.3) yet; layer-count price not quoted; IPC-2152 not checked; B13 spares calc missing; derating table and connector mix-up table not written as their own files; NTC beta of the new pack unknown.
+Schedule: Gate 1 (Dec 2) is AT RISK because the envelope is open (R-012). Everything else for Gate 1 can be ready on time.
+Requirements: 0/172  (CRITICAL open: 38, HIGH open: 102)
+Next: (1) take in the two workers' results, log, commit; (2) B13 spares calc, derating table, mix-up table; (3) N-version re-derivation of the charger, port switch and boost blocks by fresh workers; (4) critic on thermal, connectors and the revised hub; (5) when CAD sends the new envelope: redraw the floorplan with the D-014 connector strips; (6) Gate 1 summary with teach-back questions, then STOP for Adi. No placement before sign-off.
