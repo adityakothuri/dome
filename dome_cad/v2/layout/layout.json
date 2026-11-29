@@ -49,8 +49,8 @@
    "x0": -154.4,
    "x1": -62.0,
    "y0": -246.0,
-   "y1": -193.0,
-   "note": "open notch at the bottom corner under the board; its roof (y -193) carries the button, M8 and USB; the Pi row's side wall (x -62) carries the two PV glands and the vent"
+   "y1": -199.0,
+   "note": "open notch at the bottom corner under the board, 92 wide x 47 deep; its roof (y -199) carries the M8, USB, button and vent; the Pi row's side wall (x -62) carries the two PV glands"
   },
   "corner_r": 12.0,
   "note": "235.9 x 201 x 37.8. Wider and taller than the Gate 1 block (222.5 x 195): each wall needs an 8 mm band for the lid seal and its screws (D13), and the docks sit behind the side walls (D10)"
@@ -199,14 +199,25 @@
    ],
    "battery_min_gap": 10.0,
    "note": "aluminium spreader let into the lid over the hot zone, underside 9.0 above the board top (inductor tops <= 8.0, 1.0 pad); screwed blocks down to 2.0 over the FET groups. The PCB session sends the hot zone and block x, y after placement"
+  },
+  "past_edges": {
+   "bottom": 19.0,
+   "bottom_xb": [
+    0,
+    50
+   ],
+   "top": 22.2,
+   "inner": 3.5,
+   "outer": 8.8,
+   "note": "mm of clear room past each board edge, from the board top to 10.5 above it. Bottom edge: 19.0 for Xb 0..50 (then the nuts of the roof ports); none for Xb 50..70, where the USB bulkhead's body is, so connectors there must be vertical"
   }
  },
  "ports": {
   "pv_pos": {
    "at": [
     -62.0,
-    -205.0,
-    10.5
+    -208.5,
+    19.0
    ],
    "dir": [
     -1,
@@ -215,13 +226,17 @@
    ],
    "part": "Lapp Skintop M12 53111000 + 200 mm 14 AWG lead + Staubli MC4",
    "hole_d": 12.2,
-   "inside_len": 14.0
+   "inside_len": 8.0,
+   "nut_d": 17.3,
+   "body_d": 12.0,
+   "nut_t": 5.0,
+   "note": "8 mm thread + nut inside; the 14 AWG wire then bends along the wall (14 mm to the Pi)"
   },
   "pv_neg": {
    "at": [
     -62.0,
-    -224.0,
-    10.5
+    -225.5,
+    11.5
    ],
    "dir": [
     -1,
@@ -230,12 +245,15 @@
    ],
    "part": "Lapp Skintop M12 53111000 + 200 mm 14 AWG lead + Staubli MC4",
    "hole_d": 12.2,
-   "inside_len": 14.0
+   "inside_len": 8.0,
+   "nut_d": 17.3,
+   "body_d": 12.0,
+   "nut_t": 5.0
   },
   "button": {
    "at": [
-    -88.0,
-    -193.0,
+    -92.0,
+    -199.0,
     11.0
    ],
    "dir": [
@@ -245,27 +263,35 @@
    ],
    "part": "E-Switch PV0H240SS-331",
    "hole_d": 12.0,
-   "inside_len": 20.0
+   "inside_len": 20.0,
+   "nut_d": 16.0,
+   "body_d": 12.0,
+   "nut_t": 4.0,
+   "status": "nut size assumed"
   },
   "usb_audiomoth": {
    "at": [
-    -116.0,
-    -193.0,
-    11.0
+    -133.0,
+    -199.0,
+    14.6
    ],
    "dir": [
     0,
     -1,
     0
    ],
-   "part": "Multicomp MP002445 (USB-C, 100 mm tail to a USB-C plug)",
+   "part": "Multicomp MP002443 (USB-C jack, wire header inside); MP002445 is the same housing with a moulded USB-C tail, which cannot be routed to the board",
    "hole_d": 16.0,
-   "inside_len": 21.0
+   "nut_d": 23.8,
+   "body_d": 16.0,
+   "inside_len": 16.0,
+   "nut_t": 4.0,
+   "status": "MP002443 size not verified: MP002445's housing assumed (21 long, about 16 inside)"
   },
   "m8_sensor": {
    "at": [
-    -136.0,
-    -193.0,
+    -112.0,
+    -199.0,
     11.0
    ],
    "dir": [
@@ -275,22 +301,29 @@
    ],
    "part": "Phoenix 1456093 M8 4-pin",
    "hole_d": 10.1,
-   "inside_len": 5.0
+   "inside_len": 15.0,
+   "nut_d": 13.9,
+   "body_d": 10.0,
+   "nut_t": 4.0,
+   "note": "5 mm of body + 10 for the wire tails"
   },
   "vent": {
    "at": [
-    -62.0,
-    -214.5,
-    26.0
+    -72.0,
+    -199.0,
+    11.0
    ],
    "dir": [
-    -1,
     0,
+    -1,
     0
    ],
    "part": "Gore PMF100320 M12 x 1.5",
    "hole_d": 12.0,
-   "inside_len": 10.0
+   "inside_len": 10.0,
+   "nut_d": 17.0,
+   "body_d": 12.0,
+   "nut_t": 4.0
   },
   "starlink_exit": {
    "at": [
@@ -420,11 +453,11 @@
   },
   {
    "id": "usb_audiomoth",
-   "from_edge": "bottom short (Yb 0), Xb 35..50",
-   "to": "USB bulkhead tail (100 +/- 25 mm, USB-C plug)",
-   "len": 100,
-   "awg": "moulded",
-   "bend_r": 16
+   "from_edge": "bottom short (Yb 0), Xb 35..50, JST GH 4-pin",
+   "to": "USB bulkhead's 4-wire header",
+   "len": 70,
+   "awg": 26,
+   "bend_r": 5
   },
   {
    "id": "m8_sensor",
@@ -490,11 +523,11 @@
    ],
    [
     -54,
-    -185
+    -191
    ],
    [
     -146.4,
-    -185
+    -183
    ],
    [
     -146.4,

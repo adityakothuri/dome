@@ -40,3 +40,13 @@ Not in the model yet: ports and connector bodies, board and Pi bosses, heat spre
 Open risks: R1 to R8
 Schedule: envelope v1 delivered 29 Nov (due 1 Dec)
 Next: A-5 / A-6 port holes with connector bodies as parts, then A-12 bosses, A-10 spreader, A-3 adapter
+
+## Iteration 4 (29 Nov 2026)
+Requirement: A-7 seal, A-8 lid screws, A-5 / A-6 ports with connector bodies
+Changed: `layout.json` (outline, `seal`, `ports`, `past_edges`, Pi boxes), `build_a.py` (seal land, groove, 13 bosses, port holes, port bodies, plug zones)
+Checks: 42 of 42. Validity pass; interference 0 hits (parts, port bodies, plug zones, bosses), port bodies 1.28 mm apart at the closest; dish fit 0.89 mm; O-ring 23 % squeeze, 73 % fill; longest screw span 93 mm; walls not scanned; symmetry n/a
+Caught by the checks and fixed: Pi on the bay wall, a gland nut through the floor, glands too close to the Pi, the USB bulkhead and the vent in the board's plug zone
+Connector audit rerun on the new outline: unchanged (O4 passes P1, P2a, P2b, P4; M8 and USB hand zone still short lying face down)
+Dims now: A 235.9 x 201 x 37.8, kit 492 wide, hang 96.5, shell about 320 g
+Open risks: R1 to R8, plus QUESTIONS 10 to 12
+Next: A-12 board and Pi bosses, A-10 spreader, A-3 adapter and latch, A-13 strap, A-11 drip edges, corner radii, wall scan; then Phase 4 (B pack and dock)

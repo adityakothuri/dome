@@ -114,6 +114,16 @@ def main():
     for x, y in S["screws"]:
         base = base.cut(cq.Solid.makeCylinder(S["insert_hole_d"] / 2, S["insert_depth"], cq.Vector(x, y, LID_IN - S["insert_depth"])))
         lid = lid.cut(cq.Solid.makeCylinder(S["lid_hole_d"] / 2, 10, cq.Vector(x, y, LID_IN - 1)))
+    # ports: a hole through the wall, and the connector's body inside as a part (nut against the wall, then the body)
+    port_bodies = {}
+    for k, pt in L["ports"].items():
+        if "nut_d" not in pt:
+            continue
+        at, dv = cq.Vector(*pt["at"]), cq.Vector(*pt["dir"])
+        base = base.cut(cq.Solid.makeCylinder(pt["hole_d"] / 2, WALL + 2, at + dv * 1.0, dv * -1))
+        inner = at - dv * (WALL + 0.05)
+        port_bodies[k] = cq.Solid.makeCylinder(pt["nut_d"] / 2, pt["nut_t"], inner, dv * -1).fuse(
+            cq.Solid.makeCylinder(pt["body_d"] / 2, pt["inside_len"], inner, dv * -1))
     base = base.clean()
     cav = cav.cut(land).cut(bosses)
 
@@ -125,16 +135,32 @@ def main():
     boxes = {k: (v["box"], v["d"]) for k, v in L["parts"].items() if "box" in v}
     boxes["board+parts"] = ([bd["x0"] - bd["w"], bd["x0"], bd["y0"], bd["y0"] + bd["l"]],
                             [bd["bottom_d"] - L["board_rules"]["bottom_part_max"], bd["top_d"] + L["board_rules"]["top_part_max"]])
+    pe = L["board_rules"]["past_edges"]
+    bx0, bx1, by0, by1 = boxes["board+parts"][0]
+    boxes["board plugs, bottom edge"] = ([bx1 - pe["bottom_xb"][1], bx1 - pe["bottom_xb"][0], by0 - pe["bottom"], by0], [bd["top_d"], bd["top_d"] + 10.5])
+    boxes["board plugs, top edge"] = ([bx0, bx1 - 6, by1, by1 + pe["top"] - 0.1], [bd["top_d"], bd["top_d"] + 10.5])
     solids = {}
     for k, (b, d) in boxes.items():
         s = box(b[0], b[1], b[2], b[3], d[0], d[1])
         solids[k] = s
         out = s.Volume() - vol_common(s, cav)
         check(f"{k} inside the free cavity (clear of walls, seal land, bosses)", out < 0.5, f"{out:.1f} mm3 outside")
+    for k, body_k in port_bodies.items():
+        v = vol_common(body_k, base)
+        check(f"port {k}: body clear of the shell inside", v < 0.05, f"{v:.2f} mm3")
+        for n2, s2 in solids.items():
+            v = vol_common(body_k, s2)
+            if v > 0.01 or dist(body_k, s2) < 1.0:
+                check(f"port {k} vs {n2}: 1 mm clear", False, f"{v:.1f} mm3, gap {dist(body_k, s2):.2f}")
+    pk = list(port_bodies)
+    worst = min((dist(port_bodies[pk[i]], port_bodies[pk[j]]), pk[i], pk[j]) for i in range(len(pk)) for j in range(i + 1, len(pk)))
+    check("port bodies: at least 1 mm between any two", worst[0] >= 1.0, f"{worst[0]:.2f} mm ({worst[1]} / {worst[2]})")
     names = list(solids)
     for i in range(len(names)):
         for j in range(i + 1, len(names)):
             v = vol_common(solids[names[i]], solids[names[j]])
+            if names[i].startswith("board") and names[j].startswith("board"):
+                continue
             check(f"{names[i]} vs {names[j]}: no overlap", v < 0.01, f"{v:.2f} mm3, gap {dist(solids[names[i]], solids[names[j]]):.2f}")
 
     # against Starlink's STEP (right half; the left side of A is checked mirrored, as in v41 / TEDx)

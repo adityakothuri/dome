@@ -78,11 +78,11 @@ def main():
                  heat_zone=dict(zone_b=BR["heat"]["suggested_hot_zone_b"], plate_underside=BR["heat"]["plate_under_above_board"],
                                 note="inside the hot zone the spreader is 9.0 above the board top, so parts there are <= 8.0 with a 1.0 pad")),
         bottom=dict(part_max_everywhere=BR["bottom_part_max"], worst_room=round(worst, 2), note=BR["bottom_note"], cells_10mm=cells),
-        past_edges=dict(
-            bottom_short="plugs may reach 22 mm past Yb 0 in the board plane (d 19.3 to 31); the port bodies of the bay are below that, under d 19",
-            top_short="22 mm past Yb 100 for plugs, then A's top wall",
-            inner_long="3.0 mm to the battery's clearance box: connectors on this edge must be vertical or face along the edge, not toward the battery",
-            outer_long="2.4 mm to A's wall; the near dock carrier is on that wall at Yb 26..71, from 1.6 to 9.6 above the board top, 4.1 mm in from the wall (it does not overhang the board)"))
+        past_edges=dict(BR["past_edges"],
+            inner_long="3.5 mm to the battery's clearance box: connectors on this edge are vertical",
+            outer_long="8.8 mm to A's wall; the near dock carrier is on that wall at Yb 26..71, 4.1 mm thick, from 1.6 to 9.6 above the board top",
+            lid_screw_bosses="full-height 6.4 mm posts just off the board at (Xb 73.4, Yb 12), (73.4, 82), (73.4, -11), (-3, 119) and (73.4, 119)",
+            mated_height="a vertical connector's mated plug and its wire bend must fit in 15.6 mm above the board. Mini-Fit Jr vertical does not (header 12.8, receptacle 19.6 long); Micro-Fit vertical mates at 17.6 and does not either"))
     (OUT / "height_limits.json").write_text(json.dumps(hl, indent=1))
 
     # ---- bosses.json
