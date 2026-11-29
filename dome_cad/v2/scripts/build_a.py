@@ -46,6 +46,17 @@ def plan(off=0.0):
             (o["x1"] - off, o["y0"] + off), (o["x1"] - off, o["y1"] - off), (o["x0"] + off, o["y1"] - off)]
 
 
+def plan_sketch(off):
+    pts = plan(off)
+    r = max(A["corner_r"] - off, 1.0)
+    return cq.Sketch().polygon(pts + [pts[0]]).vertices().fillet(r)
+
+
+def plan_solid(off, d0, d1):
+    """A's plan outline, inset by `off`, with rounded corners, from d0 to d1."""
+    return cq.Workplane("XY").placeSketch(plan_sketch(off)).extrude(d1 - d0).translate((0, 0, d0)).val()
+
+
 def dish_keepout(raise_d, grow):
     """Everything A must stay out of on the dish side, grown by `grow` in plan and raised by `raise_d`.
     grow 0 / raise 0 = the dish + gaps (A's outer skin); grow WALL / raise FLOOR = the cavity's limit."""
@@ -93,16 +104,16 @@ def vol_common(a, b):
 
 
 def main():
-    body = prism(plan(0), HANG, TOP).cut(dish_keepout(0.0, 0.0)).clean()
-    cav = prism(plan(WALL), HANG + FLOOR, LID_IN).cut(dish_keepout(FLOOR + 0.1, WALL)).clean()
-    lid = prism(plan(0), LID_IN, TOP)
+    body = plan_solid(0, HANG, TOP).cut(dish_keepout(0.0, 0.0)).clean()
+    cav = plan_solid(WALL, HANG + FLOOR, LID_IN).cut(dish_keepout(FLOOR + 0.1, WALL)).clean()
+    lid = plan_solid(0, LID_IN, TOP)
     base = body.cut(box(-400, 400, -400, 100, LID_IN, TOP + 1)).cut(cav).clean()
     # seal land: the wall top widens inward to carry the O-ring groove, on a 45 degree underside so it prints open side up
     S = L["seal"]
     inn = S["land_w"] - WALL
-    land = prism(plan(WALL), LID_IN - S["rim_h"] - inn, LID_IN).intersect(cav)
-    land = land.cut(prism(plan(S["land_w"]), LID_IN - S["rim_h"], LID_IN + 1))
-    taper = cq.Workplane("XY").workplane(offset=LID_IN - S["rim_h"]).polyline(plan(S["land_w"])).close().extrude(-inn, taper=-45).val()
+    land = plan_solid(WALL, LID_IN - S["rim_h"] - inn, LID_IN).intersect(cav)
+    land = land.cut(plan_solid(S["land_w"], LID_IN - S["rim_h"], LID_IN + 1))
+    taper = cq.Workplane("XY").workplane(offset=LID_IN - S["rim_h"]).placeSketch(plan_sketch(S["land_w"])).extrude(-inn, taper=-45).val()
     land = land.cut(taper)
     base = base.fuse(land)
     # lid screw bosses, full height from the floor, merged with the land
@@ -112,7 +123,7 @@ def main():
         bosses = c if bosses is None else bosses.fuse(c)
     base = base.fuse(bosses).clean()
     g0 = S["groove_from_outer"]
-    groove = prism(plan(g0), LID_IN - S["groove_depth"], LID_IN + 1).cut(prism(plan(g0 + S["groove_w"]), LID_IN - S["groove_depth"] - 1, LID_IN + 2))
+    groove = plan_solid(g0, LID_IN - S["groove_depth"], LID_IN + 1).cut(plan_solid(g0 + S["groove_w"], LID_IN - S["groove_depth"] - 1, LID_IN + 2))
     base = base.cut(groove)
     for x, y in S["screws"]:
         base = base.cut(cq.Solid.makeCylinder(S["insert_hole_d"] / 2, S["insert_depth"], cq.Vector(x, y, LID_IN - S["insert_depth"])))

@@ -59,3 +59,12 @@ Dims now: A 235.9 x 201 x 36.9, kit 492 wide, hang 96.5; base about 185 g ASA, l
 PCB session: accepts the AudioMoth JST GH; is building a connector table and will ask for edge room only after it (R11)
 Open risks: R1 to R11
 Next: corner radii, A-3 adapter and latch, A-13 strap, A-11 drip edges, A-15 Starlink exit, wall scan; then Phase 4 (B pack and dock)
+
+## Iteration 6 (29 Nov 2026)
+Requirement: B-8 (B against the dish), A-1 corner radii
+Changed: `layout.json` (`dock` per-side heights, `B_shell`, port x positions), new `build_b.py` (block level), `build_a.py` (12 mm plan corner radii on every outline, land and groove)
+Checks: A 43 of 43, B 4 of 4. Far B pack 1.10 mm clear of Starlink's STEP, near pack in free air; dish fit of A 0.89 mm; O-ring groove now has 9.6 mm corner radii
+Dims now: A 235.9 x 201 x 36.9, B 139 x 128 x 24.9, kit 492 wide, hang 96.5
+Bottom-edge plug room for the board is 19 mm for Xb 0..48 (told to the PCB session as 0..50; the re-exported height_limits.json has 0..48)
+Open risks: R1 to R11
+Next: A-3 adapter and latch from the v41 parts, A-15 Starlink exit, A-13 strap, A-11 drip edges, wall scan; Phase 4 dock detail (carrier pocket, alignment pins, latch, gasket, travel cap)
