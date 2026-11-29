@@ -2,13 +2,14 @@ block: B12
 title: Starlink 30 V rail, LM74910-Q1 input switch + LM5123-Q1 synchronous boost
 sources: [state/calcs/boost_lm5123.md, state/datasheets/lm74910-q1.md, state/datasheets/lm5123-q1.md, state/datasheets/lm5123evm.md,
           state/datasheets/sqja36ep.md, state/datasheets/ntmfs5c670nl.md, state/datasheets/srp1265a.md, state/datasheets/bulk_caps.md,
-          state/calcs/gpio_map.md]
-status: "PROPOSED for Gate 1. U1201 pin numbers are from lm74910-q1.md section 2 (datasheet Table 5-1, p.3, p.4); U1202 pin numbers from lm5123-q1.md section 2 (Table 5-1, p.4, p.5). Every value is from calcs/boost_lm5123.md (sections named per group, and its BOM table), unchanged. Net names: the calc's VBAT = VLOAD here, VSL_IN = SL_VIN, VSL_30V = SL_30V."
+          state/calcs/gpio_map.md, state/datasheets/connectors.md, state/DECISIONS.md (D-014, D-016)]
+status: "PROPOSED for Gate 1. Revised 2026-11-29 for D-016: J1201 = Molex 43045-0400 wired by column (F2), output TVS D1204 (F6), fitted output isolation link JP1201 (F7), DNP boost bypass link JP1202 (F8); these four are not in the calc. U1201 pin numbers are from lm74910-q1.md section 2 (datasheet Table 5-1, p.3, p.4); U1202 pin numbers from lm5123-q1.md section 2 (Table 5-1, p.4, p.5). Every value is from calcs/boost_lm5123.md (sections named per group, and its BOM table), unchanged. Net names: the calc's VBAT = VLOAD here, VSL_IN = SL_VIN, VSL_30V = SL_30V."
 
 # Arrangement (calcs/boost_lm5123.md section 1; lm74910-q1.md section 8, Figure 9-1 p.26, and section 6 "Topology first"):
 #   VLOAD -> Q1201 (ideal-diode FET, SOURCE on the input and pin A) -> common-drain node SL_CD (VS, C, CAP capacitor, RSET, RISCP,
 #   one end of RSENSE) -> R1201 2 mohm -> SL_SNS (CS-, Q1202 DRAIN) -> Q1202 (disconnect FET, SOURCE on OUT) -> SL_VIN
-#   -> CIN -> R1212 5 mohm -> L1201 -> SL_SW -> Q1204 (QH: source SW, drain SL_30V) -> COUT -> J1201. Q1203 (QL) from SL_SW to GND.
+#   -> CIN -> R1212 5 mohm -> L1201 -> SL_SW -> Q1204 (QH: source SW, drain SL_30V) -> COUT -> JP1201 (fitted link) -> SL_OUT -> J1201. Q1203 (QL) from SL_SW to GND.
+#   DNP bypass JP1202 from SL_VIN straight to SL_OUT (REL-008). NEVER FIT BOTH JP1201 and JP1202.
 components:
   U1201: {role: "ideal-diode + circuit-breaker controller for the Starlink input switch", part: LM74910QRGERQ1, lcsc: C22427891, pins: 25,
           ds: state/datasheets/lm74910-q1.md, note: "VQFN-24 (RGE) plus exposed pad RTN = pad 25 (land pattern p.49). Pad 25 is soldered to an isolated island with NO net: never GND"}
@@ -119,11 +120,19 @@ components:
   D1203: {role: "SL_VOUT_SENSE clamp to +3V3_AON (ADC pad is not fault tolerant)", part: TBD, lcsc: TBD, value: "small-signal Schottky, SOD-323", pins: [A, K], ds: MISSING,
           note: "NOT in the calc's BOM table: added because gpio_map.md (GPIO45, rule 2) asks for divider + clamp. Same part as D1202 intended"}
 
-  J1201: {role: "Starlink 30 V output header, 4 circuits (pins 1, 2 = +30 V; pins 3, 4 = GND)", part: TBD, lcsc: TBD, pins: 4, ds: MISSING,
-          note: "pin order is an intent choice and must be re-checked against the chosen header's numbering so + and - land where the harness expects. Rating to buy against: 33.7 V, 2.2 A continuous"}
+  J1201: {role: "Starlink 30 V output header, 2x2 right angle, wired BY COLUMN: circuits 1 and 3 = GND, circuits 2 and 4 = +30 V", part: "Molex 43045-0400", lcsc: C122413, value: "Micro-Fit 3.0 dual row right angle, 4 circuits, tin; 600 V; 20 AWG 5.5 A per circuit (6-circuit column)", pins: 4, ds: state/datasheets/connectors.md,
+          note: "D-014, D-016 F2 (was by row: 1, 2 = +30 V; 3, 4 = GND, which would short the rail through a harness made to connectors.md). Numbering: connectors.md slot 4 (UF3-RA p.1): 1 bottom right, 2 bottom left, 3 above 1, 4 above 2. That 3 sits above 1 is INFERRED there: CONFIRM ON THE FOOTPRINT. By column, a partly inserted 2-circuit spare plug sees GND + GND or 30 V + 30 V (connectors.md section 14 item 3). 2.2 A on one 20 AWG circuit is 40 % of 5.5 A; two wires per pole are optional, do not count on sharing"}
+
+  # Output protection and links (none of these is in calcs/boost_lm5123.md; D-016 F6, F7, F8)
+  D1204: {role: "TVS on the Starlink output at J1201, anode GND, cathode SL_OUT (REL-005: the cable leaves the enclosure)", part: TBD, lcsc: TBD, value: "unidirectional TVS, stand-off >= 36 V (above the 33.7 V overvoltage threshold maximum), clamp < 60 V at the surge current (LM5123 SW abs max 60 V, 60 V FETs)", pins: [A, K], ds: MISSING,
+          note: "D-016 F6. Part to choose with its own datasheet file; no pin number is assumed. With the bypass JP1202 fitted it sits on the battery bus and never conducts"}
+  JP1201: {role: "boost output isolation link, SL_30V to SL_OUT, FITTED by default (REL-006)", part: TBD, lcsc: TBD, value: "0 ohm link or low-milliohm jumper part with a datasheet current rating >= 2.75 A (2.2 A / 0.8), >= 50 V", pins: [1, 2], ds: MISSING,
+           note: "D-016 F7. NEVER FIT BOTH JP1201 AND JP1202: together they tie the 30 V output to the boost input. The sense divider R1226 and the LM5123 VOUT pin stay on the boost side, so the boost regulates with the link out"}
+  JP1202: {role: "boost bypass link, switched boost input SL_VIN to SL_OUT, NOT FITTED (REL-008)", part: TBD, lcsc: TBD, value: "0 ohm link or low-milliohm jumper part with a datasheet current rating >= 10 A (8 A breaker-limited / 0.8); same footprint as JP1201 only if the chosen part carries 10 A", pins: [1, 2], ds: MISSING, dnp: true,
+           note: "D-016 F8. DNP. NEVER FIT BOTH JP1201 AND JP1202: fit this one only with JP1201 removed. It then puts the switched battery bus (9.2 to 14.6 V) on J1201; the path stays behind the LM74910 switch, so the breaker still protects it. J1201 carries 5.5 A per 20 AWG circuit: the load on the bypass must stay inside that. Mark 'never fit both' on the schematic and the silkscreen"}
 
   TP1201: {role: "test point SL_VIN (boost input, after the switch)", pins: [1]}
-  TP1202: {role: "test point SL_30V", pins: [1]}
+  TP1202: {role: "test point SL_30V (boost side of JP1201)", pins: [1]}
   TP1203: {role: "test point SW node (measure ringing on the first board, calc CONCERNS 20)", pins: [1]}
   TP1204: {role: "test point LM5123 VCC", pins: [1]}
 
@@ -153,8 +162,8 @@ nets:
   # CONCERNS 12). CIN on this node, then RS (calc sections 1, 5, 8). LM5123 pin 8 BIAS direct to the switched bus, 1 uF to PGND
   # (lm5123-q1.md pin row 8, p.4, p.16; section 4). CSP filter resistor from the supply side of RS (pin row 1, p.4, p.25, p.33; EVM R5).
   SL_VIN:    {class: power-high, v: 26.0, i: 8.0, pins: [Q1202.S, U1201.15, C1204.1, D1201.K, C1209.1, C1210.1, C1211.1, C1212.1, C1213.P,
-                                                         R1212.1, R1213.1, U1202.8, C1214.1, TP1201.1],
-              note: "0 V with SL_SW_EN low (PWR-021). 9.2 to 14.6 V when on; 26.0 V is the battery TVS clamp. Must not go below -1 V (LM74910 OUT) / -0.3 V (LM5123 BIAS, CSP): D1201. Nothing else on the board may connect to this net (calc section 13, PWR-021 item 1). R1213 takes its Kelvin tap at the R1212 pad"}
+                                                         R1212.1, R1213.1, U1202.8, C1214.1, JP1202.1, TP1201.1],
+              note: "JP1202 (DNP bypass link, D-016 F8) is the one exception to 'nothing else on this net'. 0 V with SL_SW_EN low (PWR-021). 9.2 to 14.6 V when on; 26.0 V is the battery TVS clamp. Must not go below -1 V (LM74910 OUT) / -0.3 V (LM5123 BIAS, CSP): D1201. Nothing else on the board may connect to this net (calc section 13, PWR-021 item 1). R1213 takes its Kelvin tap at the R1212 pad"}
 
   # ---- LM74910: ladder, timer, limits, monitor ----
   # Pin 3 SW = top of the UVLO ladder; the internal A-to-SW switch opens with EN low (p.3, p.24). Pin 4 UVLO: ladder SW to UVLO to GND (p.3). Calc section 10.
@@ -196,11 +205,14 @@ nets:
 
   # ---- Boost output ----
   # QH drain; pin 3 VOUT/SENSE "Connect to QH drain through a short, low inductance path", 0.1 uF at the pin (p.4, p.21); output capacitors (calc section 7);
-  # bleed / sense divider top (calc section 13); J1201 pins 1, 2 (intent choice, see the component note). No output TVS: the calc asks for none.
+  # bleed / sense divider top (calc section 13); then the fitted isolation link JP1201 to SL_OUT (D-016 F7). The calc asks for no output TVS; D1204 is added on SL_OUT for REL-005 (D-016 F6).
   SL_30V:    {class: power-high, v: 33.7, i: 2.2, pins: [Q1204.D, U1202.3, C1223.1, C1224.1, C1225.1,
                                                          C1226.1, C1227.1, C1228.1, C1229.1, C1230.1, C1231.1, C1232.1, C1233.1, C1234.P, C1235.P,
-                                                         C1236.2, R1226.1, J1201.1, J1201.2, TP1202.1],
-              note: "29.67 / 30.00 / 30.33 V regulated; overvoltage threshold up to 33.7 V. Leaves the board. Switching loop COUT - QH - QL: C1224, C1225 right at the FETs (layout item 2, p.37). Bus voltage minus a diode drop while the switch is on and the boost off (calc CONCERNS 15)"}
+                                                         C1236.2, R1226.1, JP1201.1, TP1202.1],
+              note: "29.67 / 30.00 / 30.33 V regulated; overvoltage threshold up to 33.7 V. Boost side of the isolation link JP1201. Switching loop COUT - QH - QL: C1224, C1225 right at the FETs (layout item 2, p.37). Bus voltage minus a diode drop while the switch is on and the boost off (calc CONCERNS 15)"}
+  # Connector side of the links: J1201 circuits 2 and 4 (by column, D-016 F2), output TVS (F6), fitted link JP1201 (F7), DNP bypass JP1202 (F8).
+  SL_OUT:    {class: power-high, v: 33.7, i: 2.2, pins: [JP1201.2, JP1202.2, D1204.K, J1201.2, J1201.4],
+              note: "Starlink connector +. Leaves the board. Normal: SL_30V through JP1201. With JP1202 fitted INSTEAD of JP1201 it carries the switched battery bus, up to the breaker limit (8 A class), not 2.2 A: size the copper for that. NEVER FIT BOTH LINKS"}
   # Divider mid-point = ADC node, with the clamp to +3V3_AON (calc section 13; gpio_map.md GPIO45).
   SL_VOUT_SENSE: {pins: [R1226.2, R1227.1, D1203.A]}
 
@@ -241,7 +253,7 @@ nets:
                U1202.10, U1202.12, U1202.14, U1202.19, U1202.21, Q1203.S,
                C1216.2, C1218.2, C1219.2, C1220.2, C1221.2, C1222.2, R1215.2, R1217.2, R1220.2, R1222.2,
                C1223.2, C1224.2, C1225.2, C1226.2, C1227.2, C1228.2, C1229.2, C1230.2, C1231.2, C1232.2, C1233.2, C1234.N, C1235.N,
-               R1227.2, J1201.3, J1201.4]}
+               R1227.2, D1204.A, J1201.1, J1201.3]}
 
 nc:
   U1201.8: "NC, no connect (lm74910-q1.md pin table, p.4)"

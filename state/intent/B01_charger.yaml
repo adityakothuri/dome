@@ -1,8 +1,10 @@
 block: B1
 title: BQ25756 solar buck-boost charger
 sources: [state/datasheets/bq25756.md, state/datasheets/bq25756evm.md, state/calcs/charger_bq25756.md, state/datasheets/bsc070n10ls5.md,
-          state/datasheets/srp1265a.md, state/datasheets/bulk_caps.md, state/calcs/pv_input.md, state/calcs/gpio_map.md]
-status: "PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md, unchanged."
+          state/datasheets/srp1265a.md, state/datasheets/bulk_caps.md, state/calcs/pv_input.md, state/calcs/gpio_map.md,
+          state/datasheets/pmeg10010elr.md, state/datasheets/nx138bk.md, state/datasheets/cl31b106kbhnnne.md, state/datasheets/fsv12100v.md,
+          state/datasheets/connectors.md, state/DECISIONS.md (D-014, D-015, D-016)]
+status: "PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md. Revised 2026-11-29 for D-016: ACUV / ACOV divider to calc section 4b (F4), 35 V / 50 V output capacitors (F3), PMEG bootstrap diodes (F13), NX138BKVL (F10), output isolation link JP101 (F7), DNP TS stand-in R140 (F17), J101 part (D-014)."
 
 # FET roles and gate mapping. Dome A uses the DATASHEET names (Fig 7-1, bq25756.md 8.2: "Q1 buck high side, Q2 buck low
 # side, Q3 boost low side, Q4 boost high side"). The EVM swaps the two boost names (its Q3 is boost high side, its Q4 boost
@@ -22,22 +24,31 @@ components:
   Q104: {role: "boost high-side FET", part: BSC070N10LS5ATMA1, lcsc: C3278731, value: "100 V 8.5 mohm at 4.5 V", pins: [D, G, S], ds: state/datasheets/bsc070n10ls5.md}
   L101: {role: "power inductor between SW1 and SW2", part: SRP1265A-100M, lcsc: C840531, value: "10 uH 20%, Isat 15.5 A, Irms 10 A", pins: [1, 2], ds: state/datasheets/srp1265a.md}
 
-  # Small-signal N-FETs for the two MCU-switched legs (calcs/charger_bq25756.md sections 1 and 2). Proposed part, no datasheet file yet.
-  Q105: {role: "FB divider absorb-leg switch (on = 14.2 V absorb, off = 13.5 V hold)", part: 2N7002, lcsc: C8545, value: "2N7002 class N-FET, SOT-23", pins: [D, G, S], ds: MISSING,
-         note: "Changjing 2N7002, JLC Basic, stock 5.6 M on 2026-11-29. Off-state leakage must be read from its datasheet (calc section 1, last bullet)"}
-  Q106: {role: "ICHG second-resistor switch (on = 8 A ceiling, off = 3 A)", part: 2N7002, lcsc: C8545, value: "2N7002 class N-FET, SOT-23", pins: [D, G, S], ds: MISSING}
+  # Small-signal N-FETs for the two MCU-switched legs (calcs/charger_bq25756.md sections 1 and 2).
+  # D-016 F10 / F-36: NX138BKVL replaces the 2N7002 (not specified at a 3.3 V gate). Pin numbers: 1 = G, 2 = S, 3 = D (nx138bk.md section 2, DS p.2).
+  Q105: {role: "FB divider absorb-leg switch (on = 14.2 V absorb, off = 13.5 V hold)", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
+         note: "D-016 F10. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). OPEN ITEM (F-36, nx138bk.md concern 2): hot off-state leakage is not specified (IDSS 1 uA max at 60 V, 25 C only, p.7); every 1 nA through the off FET raises the hold voltage by 0.25 mV, 1 uA by 0.25 V, capped at the 14.2 V absorb level by R112. Measure the hold voltage at 85 C on the first board or fit BSS138LT1G here only: decision open. Source returns to GND, not FBG (D-016 F12): costs about 19 uA from the battery when CHG_VABS is high with no PV; firmware rule: CHG_VABS low whenever CHG_PG_N is high"}
+  Q106: {role: "ICHG second-resistor switch (on = 8 A ceiling, off = 3 A)", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
+         note: "D-016 F10. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Off leakage of 1 uA raises the 3.03 A default ceiling by 0.83 %: not a problem (nx138bk.md concern 2)"}
 
   # Bootstrap diodes and DNP power Schottkys (bq25756evm.md 5.1, 5.2, p.15; BOM p.22)
-  D101: {role: "bootstrap diode, DRV_SUP to BTST1 capacitor node (EVM D3)", part: V1FM10-M3/H, lcsc: C3758930, value: "Schottky 1 A, 100 V class, DO-219AB", pins: [A, K], ds: MISSING,
-         note: "EVM part, stock 8572 on 2026-11-29. The EVM BOM line says only 'Schottky 1 A': the 100 V rating MUST be confirmed in a datasheet file before capture (it blocks the PV voltage, 87.1 V in a surge). In-stock alternative with a PDF already in refs/: PMEG10010ELRX, C179426"}
-  D102: {role: "bootstrap diode, DRV_SUP to BTST2 capacitor node (EVM D2)", part: V1FM10-M3/H, lcsc: C3758930, value: "Schottky 1 A, 100 V class, DO-219AB", pins: [A, K], ds: MISSING}
-  D103: {role: "Schottky footprint across the buck low-side FET Q102 (EVM D7)", part: FSV12100V, lcsc: C895434, value: "Schottky 12 A 100 V, TO-277", pins: [A, K], ds: MISSING, dnp: true,
-         note: "DNP on the EVM. Fit only after measuring the real board"}
-  D104: {role: "Schottky footprint across the boost high-side FET Q104 (EVM D8)", part: FSV12100V, lcsc: C895434, value: "Schottky 12 A 100 V, TO-277", pins: [A, K], ds: MISSING, dnp: true,
-         note: "DNP on the EVM, where it sits across the boost HIGH-side FET (SW2 to P_OUT), not a low-side FET. Same direction as the Q104 body diode"}
+  D101: {role: "bootstrap diode, DRV_SUP to BTST1 capacitor node (EVM D3)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+         note: "D-016 F13: replaces V1FM10-M3/H (leakage 150 nA against 50 uA max). FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). VR 100 V (Table 5, p.2) against 87.1 V in a surge = 87 %"}
+  D102: {role: "bootstrap diode, DRV_SUP to BTST2 capacitor node (EVM D2)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+         note: "D-016 F13. Pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1)"}
+  D103: {role: "Schottky footprint across the buck low-side FET Q102 (EVM D7)", part: FSV12100V, lcsc: C895434, value: "Schottky 12 A 100 V, TO-277", pins: [A, K], ds: state/datasheets/fsv12100v.md, dnp: true,
+         note: "DNP on the EVM. Fit only after measuring the real board. ds field updated (D-016 F21); pads 1, 2 anode, pad 3 cathode (F-34)"}
+  D104: {role: "Schottky footprint across the boost high-side FET Q104 (EVM D8)", part: FSV12100V, lcsc: C895434, value: "Schottky 12 A 100 V, TO-277", pins: [A, K], ds: state/datasheets/fsv12100v.md, dnp: true,
+         note: "DNP on the EVM, where it sits across the boost HIGH-side FET (SW2 to P_OUT), not a low-side FET. Same direction as the Q104 body diode. ds field updated (D-016 F21)"}
 
-  J101: {role: "battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)", part: TBD, lcsc: TBD, pins: 2, ds: MISSING,
-         note: "takes the white 10 k NTC lead of the CU-JAS351 pack and a ground return (D-015). NTC beta is NOT on the vendor page: the TS divider in calc section 5 still rests on an assumed B3380. JST GH 2-pin top entry proposed (D-014)"}
+  # QUESTION: protection of the TS pin (U101.8) against a reversed battery plug. If the pack's white NTC lead returns to pack minus inside
+  # the pack (unconfirmed, F-35, D-015 open point), a reversed plug on J301 puts -14.6 V behind the 10 k NTC on CHG_TS, against a -0.3 V
+  # pin limit; the reverse-battery block in B3 does not cover this lead. No circuit is drawn for it here: what protects TS (series
+  # resistor + clamp, a switch, or keying J101 so it cannot be mated with a reversed J301) needs a decision and a calc.
+  J101: {role: "battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)", part: BM02B-GHS-TBT, lcsc: TBD, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
+         note: "D-014 / D-015. Part number from the GH sheet's top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7: top entry is BM0xB-GHS-TBT, label carries (LF)(SN)). No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md describes its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. Takes the white 10 k NTC lead of the CU-JAS351 pack and a ground return. UNCONFIRMED (F-35): whether the pack's NTC returns to pack minus inside the pack, i.e. whether pin 2 needs a wire at all; if it does return inside the pack the shared return adds 74 to 162 mV of error at full current, and a reversed battery plug could put -14.6 V behind the NTC on TS (see the QUESTION above). NTC beta is NOT on the vendor page: the TS divider in calc section 5 still rests on an assumed B3380"}
+  JP101: {role: "charger output isolation link, CHG_BAT to VBAT_SYS, FITTED by default (REL-006)", part: TBD, lcsc: TBD, value: "0 ohm link or low-milliohm jumper part with a datasheet current rating >= 10.6 A (8.44 A worst-case ICHG ceiling / 0.8), <= 2 mohm", pins: [1, 2], ds: MISSING,
+          note: "D-016 F7. FB (R110), SRN (R106) and the battery-side output capacitors stay on the charger side (CHG_BAT), so with the link out the charger regulates into a dummy load on TP111. A generic 0 ohm chip resistor has no usable current rating at 8 A: the part must be one whose datasheet states it. Candidate already on the board with a datasheet file: CSS2H-2512R-1L00F 1 mohm (5 W, css2h-2512r-1l00f.md), 71 mW at 8.44 A [calc]; not chosen here. Adds its resistance between the charger and the INA228 shunt: check the drop"}
 
   # Current sense resistors (bq25756.md 4 p.7, 5.2 p.24, 8.2 p.59; EVM R2; calc sections 2, 3)
   R101: {role: "RAC_SNS input current sense, Kelvin", part: WSL25125L000FEA, lcsc: C844900, value: "5 mohm 1% 2512 1 W", pins: [1, 2], ds: MISSING,
@@ -51,10 +62,11 @@ components:
   R105: {role: "SRP filter resistor, from the converter side of R102", value: "10R 1% 0603", pins: [1, 2]}
   R106: {role: "SRN filter resistor, from the battery side of R102", value: "10R 1% 0603", pins: [1, 2]}
 
-  # ACUV / ACOV divider (bq25756.md 5.5 p.20; calc section 4)
-  R107: {role: "RAC1, VAC (pin 33) to ACUV", value: "1M 1%, working voltage >= 100 V (1206, or 2 x 499k 0805)", pins: [1, 2]}
-  R108: {role: "RAC2, ACUV to ACOV", value: "64.9k 1% 0603", pins: [1, 2]}
-  R109: {role: "RAC3, ACOV to PGND", value: "22.6k 1% 0603", pins: [1, 2]}
+  # ACUV / ACOV divider (bq25756.md 5.5 p.20; calc section 4b). D-016 F4: section 4b values, 0.1 %, with the 54 V PV TVS (D-011).
+  # ACOV 52.26 / 53.07 / 53.45 V, ACUV 13.60 V. Reverts to section 4 (64.9 k / 22.6 k) if Adi rejects the 54 V TVS.
+  R107: {role: "RAC1, VAC (pin 33) to ACUV", value: "1M 0.1%, working voltage >= 100 V (1206, or 2 x 499k 0.1% 0805)", pins: [1, 2], note: "D-016 F4 (calc section 4b): was 1 %"}
+  R108: {role: "RAC2, ACUV to ACOV", value: "63.4k 0.1% 0603", pins: [1, 2], note: "D-016 F4 (calc section 4b): was 64.9k 1 %"}
+  R109: {role: "RAC3, ACOV to PGND", value: "24.6k 0.1% 0603", pins: [1, 2], note: "D-016 F4 (calc section 4b): was 22.6k 1 %. E192 value"}
 
   # FB divider with the MCU-switched leg (bq25756.md 5.1 eq. 10 p.60; calc section 1)
   R110: {role: "FB RTOP, VBAT_SYS to FB", value: "249k 0.1% 0805", pins: [1, 2]}
@@ -72,6 +84,8 @@ components:
   # TS divider (bq25756.md 5.7 p.27 figure; calc section 5)
   R119: {role: "RT1, REGN to TS", value: "9.09k 1% 0603", pins: [1, 2]}
   R120: {role: "RT2, TS to PGND", value: "226k 1% 0603", pins: [1, 2]}
+  R140: {role: "bench stand-in for the NTC, across the NTC connector (CHG_TS to GND, in parallel with J101)", value: "10k 1% 0603", pins: [1, 2], dnp: true,
+         note: "D-016 F17. DNP. Without an NTC plugged in TS reads a cold fault and the board will not charge on the bench (EVM R41 / JP6). Fit ONLY for bench work and remove before a pack with its NTC is connected"}
 
   # CE strap pair: "CE pin must be pulled HIGH or LOW, do not leave floating" (pin 7 row, p.3). ONE of the two is fitted.
   R121: {role: "CE pull-up to +3V3_AON (charger OFF with a blank MCU)", value: "10k 1% 0603", pins: [1, 2], dnp: true,
@@ -134,16 +148,31 @@ components:
   C120: {role: "REGN capacitor", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2]}
   C121: {role: "DRV_SUP capacitor", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2]}
 
-  # Output capacitors, battery side (bulk_caps.md section B1 and CONCERNS 7: two 25SVPF100M; section B2 for the 22 uF 25 V ceramic)
-  C122: {role: "boost output loop ceramic, at Q103/Q104", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 10% 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
-  C123: {role: "boost output loop ceramic, at Q103/Q104", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 10% 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
-  C124: {role: "boost output loop ceramic, at Q103/Q104", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 10% 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
-  C125: {role: "boost output loop ceramic, at Q103/Q104", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 10% 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md,
-         note: "25 V, not 50 V, because bulk_caps.md B2 names this part. Its DC-bias value at 14.6 V is NOT FOUND there, so these four are not counted toward the 80 uF; quantity is by analogy with the EVM"}
+  # Output capacitors (D-016 F3). No 25 V part is left on the 26.0 V-clamp nets (CHG_OUT, CHG_BAT, VBAT_SYS): 35 V polymers on both
+  # sides of R102, split equally, and 50 V ceramics at the half-bridge.
+  # Count [calc], against "COUT 80 uF minimum value after derating" (bq25756.md section 4, DS p.7; p.65) and "distribute equally on
+  # either side of RBAT_SNS" (p.61, p.62):
+  #   35SVPF39M: 39 uF -20 % = 31.2 uF each (bulk_caps.md B1 table). CL31B106KBHNNNE: 3.8 uF typical at 14.6 V (-62.4 %,
+  #   cl31b106kbhnnne.md section 5, Samsung web library, typical only), x 0.9 tolerance = 3.4 uF each.
+  #   2 polymers + 4 ceramics = 62.4 + 13.5 = 75.9 uF: under 80. 3 polymers = 93.6 uF but cannot be split equally.
+  #   CHOSEN: 4 polymers (2 + 2) + 4 ceramics = 124.8 + 13.5 = 138 uF; converter side 75.9 uF, battery side 62.4 uF.
+  #   After the further 20 % the polymer's endurance limit allows (bulk_caps.md concern 7): 99.8 + 13.5 = 113 uF, still over 80.
+  # Leakage: 4 x 273 uA max at rated voltage = 1.09 mA (bulk_caps.md B1, concern 5; no typical value, no value at 14.6 V) against the
+  # 1 mA idle budget: idle_budget.md must be redone with this count (D-016 F3 "leakage sum redone"). OPEN.
+  C122: {role: "boost output loop ceramic, at Q103/Q104", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)", pins: [1, 2], ds: state/datasheets/cl31b106kbhnnne.md,
+         note: "D-016 F3: 50 V part replaces GRM32ER71E226KE15L 22 uF 25 V (25 V on a 26.0 V-clamp net, no DC-bias data). 14.6 V is 29 % of 50 V; the 26.0 V clamp is 52 %, in a surge only"}
+  C123: {role: "boost output loop ceramic, at Q103/Q104", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)", pins: [1, 2], ds: state/datasheets/cl31b106kbhnnne.md, note: "D-016 F3"}
+  C124: {role: "boost output loop ceramic, at Q103/Q104", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)", pins: [1, 2], ds: state/datasheets/cl31b106kbhnnne.md, note: "D-016 F3"}
+  C125: {role: "boost output loop ceramic, at Q103/Q104", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)", pins: [1, 2], ds: state/datasheets/cl31b106kbhnnne.md,
+         note: "D-016 F3. Four pieces by analogy with the EVM; counted at 3.4 uF each (typical bias curve x 0.9), 13.5 uF together"}
   C126: {role: "boost output loop high-frequency ceramic, closest to Q103/Q104 (EVM C17)", value: "100 nF 10% 50 V X7R 0603", pins: [1, 2]}
-  C127: {role: "output bulk, converter side of R102", part: 25SVPF100M, lcsc: C136279, value: "100 uF 20% 25 V polymer, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
-  C128: {role: "output bulk, battery side of R102", part: 25SVPF100M, lcsc: C136279, value: "100 uF 20% 25 V polymer, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md,
-         note: "C127 and C128: leakage 500 uA max each at rated voltage (bulk_caps.md CONCERNS 5) against the 1 mA idle budget. Open"}
+  C127: {role: "output bulk, converter side of R102", part: 35SVPF39M, lcsc: C189474, value: "39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md,
+         note: "D-016 F3: replaces 25SVPF100M (25 V). 14.6 V is 42 % of 35 V, the 26.0 V clamp 74 %. Surge-voltage rating of the SVPF series NOT FOUND (bulk_caps.md)"}
+  C137: {role: "output bulk, converter side of R102", part: 35SVPF39M, lcsc: C189474, value: "39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md, note: "D-016 F3, added"}
+  C128: {role: "output bulk, battery side of R102 (charger side of the isolation link JP101)", part: 35SVPF39M, lcsc: C189474, value: "39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md,
+         note: "D-016 F3: replaces 25SVPF100M (25 V)"}
+  C138: {role: "output bulk, battery side of R102 (charger side of the isolation link JP101)", part: 35SVPF39M, lcsc: C189474, value: "39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md,
+         note: "D-016 F3, added. C127, C137, C128, C138: leakage 273 uA max each at rated voltage, 1.09 mA for the four, against the 1 mA idle budget. Open"}
 
   # Pin capacitors, battery side (pin rows 13, 14, p.4; Fig 7-1)
   C129: {role: "SRP to SRN differential filter", value: "470 nF 10% 16 V X7R 0603", pins: [1, 2], note: "EVM C35 rating; sees only the sense voltage"}
@@ -168,6 +197,7 @@ components:
   TP108: {role: "test point ICHG (2.0 V in regulation = charge current monitor, p.8, p.24)", pins: [1]}
   TP109: {role: "test point ILIM_HIZ", pins: [1]}
   TP110: {role: "test point GND at the charger, scope ground", pins: [1]}
+  TP111: {role: "test point CHG_BAT (charger output after R102, before the isolation link JP101): dummy-load and meter point with the link out (D-016 F7)", pins: [1]}
 
 nets:
   # ---- Input side ----
@@ -182,8 +212,8 @@ nets:
   CHG_ACP:   {class: analog-sense, v: 87.1, pins: [U101.30, R103.2, C115.1, C116.1], note: "Kelvin from the centre of the R101 pad, pair with CHG_ACN (layout priority 9, p.71). ACP to ACN abs max 0.3 V"}
   CHG_ACN:   {class: analog-sense, v: 87.1, pins: [U101.29, R104.2, C115.2, C117.1]}
   # ACUV / ACOV divider, bq25756.md 5.5 (p.20): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. Pins 34, 35 (p.5).
-  CHG_ACUV:  {class: analog-sense, v: 6.9, pins: [U101.34, R107.2, R108.1], note: "1.1 V threshold; 87.1 V x 87.5k / 1087.5k = 7.0 V in a surge. High impedance: keep away from SW1"}
-  CHG_ACOV:  {class: analog-sense, v: 1.9, pins: [U101.35, R108.2, R109.1]}
+  CHG_ACUV:  {class: analog-sense, v: 7.1, pins: [U101.34, R107.2, R108.1], note: "1.1 V threshold; 87.1 V x 88.0k / 1088.0k = 7.04 V in a surge [calc, D-016 F4 values]. High impedance: keep away from SW1"}
+  CHG_ACOV:  {class: analog-sense, v: 2.0, pins: [U101.35, R108.2, R109.1], note: "1.2 V threshold; 87.1 V x 24.6k / 1088.0k = 1.97 V in a surge [calc, D-016 F4 values]"}
   # EVM input damping network footprint (bq25756evm.md 5.1: R10 + C13 from VIN to PGND), DNP.
   CHG_VIN_DAMP: {class: power-high, v: 87.1, i: 0.3, pins: [R139.2, C136.1], note: "DNP footprint pair"}
 
@@ -222,17 +252,21 @@ nets:
   # ---- Output side ----
   # Converter output = boost high-side FET drain (Fig 7-1: 80 uF from the Q4 drain to PGND, then RBAT_SNS). Pin 14 SRP =
   # converter side of RBAT_SNS through 10 ohm (p.4). D104 as EVM D8 (SW2 to P_OUT).
-  CHG_OUT:   {class: power-high, v: 26.0, i: 8.5, pins: [Q104.D, R102.1, R105.1, C122.1, C123.1, C124.1, C125.1, C126.1, C127.P, D104.K, TP104.1],
-              note: "8.44 A is the worst-case ICHG ceiling (calc section 2). Boost output loop: C122 to C126 right at Q103/Q104 (layout priority 2, p.71)"}
-  # Battery side of RBAT_SNS. Pin 13 SRN through 10 ohm (p.4). FB divider top from the battery node (pin 12 row, p.4; Fig 7-1).
-  VBAT_SYS:  {pins: [R102.2, R106.1, R110.1, C128.P]}
+  CHG_OUT:   {class: power-high, v: 26.0, i: 8.5, pins: [Q104.D, R102.1, R105.1, C122.1, C123.1, C124.1, C125.1, C126.1, C127.P, C137.P, D104.K, TP104.1],
+              note: "8.44 A is the worst-case ICHG ceiling (calc section 2). Boost output loop: C122 to C126 right at Q103/Q104 (layout priority 2, p.71). 26.0 V = battery TVS clamp: every capacitor here is 35 V or 50 V (D-016 F3)"}
+  # Battery side of RBAT_SNS, charger side of the isolation link (D-016 F7). Pin 13 SRN through 10 ohm (p.4). FB divider top from the
+  # battery node (pin 12 row, p.4; Fig 7-1): met with JP101 fitted. With JP101 out, FB and SRN still see the charger's own output, so it
+  # regulates into a dummy load on TP111 (REL-006).
+  CHG_BAT:   {class: power-high, v: 26.0, i: 8.5, pins: [R102.2, R106.1, R110.1, C128.P, C138.P, JP101.1, TP111.1],
+              note: "charger output after RBAT_SNS, before the isolation link. Same voltage as VBAT_SYS with JP101 fitted. D-016 F7"}
+  VBAT_SYS:  {pins: [JP101.2]}
   # Output sense filter, Fig 7-1 (p.59): 470 nF SRP to SRN, 100 nF each to PGND. Pins 13, 14 (p.4).
   CHG_SRP:   {class: analog-sense, v: 26.0, pins: [U101.14, R105.2, C129.1, C130.1], note: "Kelvin from the centre of the R102 pad, pair with CHG_SRN (layout priority 9, p.71). SRP to SRN abs max 0.3 V"}
   CHG_SRN:   {class: analog-sense, v: 26.0, pins: [U101.13, R106.2, C129.2, C131.1]}
   # FB divider, pins 11, 12 (p.4): bottom of the divider to FBG, "not to ground". Switched leg per calc section 1: FB -> RSW -> Q105 -> GND.
   CHG_FB:    {class: analog-sense, v: 1.6, pins: [U101.12, R110.2, R111.1, R112.1], note: "1.536 V. High impedance: short, guarded from SW nodes (layout priority 10, p.71)"}
   CHG_FBG:   {class: analog-sense, v: 1.6, pins: [U101.11, R111.2], note: "driven to PGND by the IC while charging, high impedance otherwise (p.4)"}
-  CHG_FB_SW: {class: analog-sense, v: 1.6, pins: [R112.2, Q105.D], note: "Q105 source goes to GND, not FBG"}
+  CHG_FB_SW: {class: analog-sense, v: 1.6, pins: [R112.2, Q105.D], note: "Q105 source goes to GND, not FBG (D-016 F12, KEEP: a return to FBG would put up to -26 V on a +/-20 V gate)"}
   CHG_VABS:  {pins: [Q105.G, R113.1]}
 
   # ---- Programming pins ----
@@ -247,7 +281,7 @@ nets:
   # FSW_SYNC, pin 36 (p.5, p.22): resistor to PGND, "do not leave floating".
   CHG_FSW:     {class: analog-sense, v: 1.0, pins: [U101.36, R118.1], note: "pin voltage not given in bq25756.md; abs max 6 V"}
   # TS, pin 8 (p.4, figure p.27): RT1 REGN to TS, RT2 TS to PGND, NTC in parallel with RT2 on J101. The datasheet asks for no capacitor here: none fitted.
-  CHG_TS:      {class: analog-sense, v: 5.2, pins: [U101.8, R119.2, R120.1, J101.1, TP106.1], note: "leaves the board on the NTC lead. Abs max 6 V"}
+  CHG_TS:      {class: analog-sense, v: 5.2, pins: [U101.8, R119.2, R120.1, R140.1, J101.1, TP106.1], note: "leaves the board on the NTC lead. Abs max 6 V; -0.3 V minimum is NOT protected against a reversed battery plug (QUESTION at J101, F-35). R140 = DNP 10 k stand-in (D-016 F17)"}
 
   # ---- Logic ----
   # I2C, pins 1, 2 (p.3). The single pull-up pair is in B8.
@@ -267,10 +301,10 @@ nets:
   # star-connecting to PGND and the ground plane (p.5). One GND net (see _shared.yaml); the returns are kept local by placement.
   GND: {pins: [U101.17, U101.22, U101.37,
                Q102.S, Q103.S, Q105.S, Q106.S, D103.A, J101.2,
-               R109.2, R113.2, R114.2, R116.2, R117.2, R118.2, R120.2, R122.2,
+               R109.2, R113.2, R114.2, R116.2, R117.2, R118.2, R120.2, R122.2, R140.2,
                C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2,
                C113.2, C114.2, C116.2, C117.2, C120.2, C121.2,
-               C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C128.N, C130.2, C131.2,
+               C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C137.N, C128.N, C138.N, C130.2, C131.2,
                C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1]}
 
 nc:

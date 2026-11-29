@@ -12,17 +12,20 @@
 #   BTN_N is a wake source (gpio_map.md GPIO37) and idles high from +3V3_AON with the MCU blank.
 block: B17
 title: UI, panel button with LED ring
-sources: [state/calcs/gpio_map.md, state/SPEC.md (B17, connector table), requirements PRT-012 MCU-008]
-status: "PROPOSED. Open: button part and its LED voltage / current (R1701, R1702 values), 2N7002 and ESD diode datasheet files,
-  connectors.md does not exist (GH pin 1 position). SPEC row B17 says RGB status LED; a 4-pin header carries one LED ring only"
+sources: [state/calcs/gpio_map.md, state/SPEC.md (B17, connector table), requirements PRT-012 MCU-008,
+          state/datasheets/connectors.md, state/datasheets/nx138bk.md, state/DECISIONS.md (D-014, D-016)]
+status: "PROPOSED. Revised 2026-11-29: J1701 = JST GH 6 circuits, top entry (D-014); Q1701 = NX138BKVL (D-016 F10). CON-008 / CON-009 say
+  '4-pin': the 6-circuit header WAITS FOR APPROVAL. Open: button part and its LED voltage / current (R1701, R1702 values), ESD diode
+  ds fields, GH pin 1 position on the top-entry footprint. SPEC row B17 says RGB status LED; this block has one LED ring only, so
+  circuits 5 and 6 are unused (they could carry separate LED lines if an RGB ring is chosen)"
 components:
-  J1701: {role: "panel button with LED ring", part: SM04B-GHS-TB, lcsc: C189895, pins: 4, ds: MISSING,
-          note: "decided order: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND. Pin 1 position must be checked against the JST drawing"}
+  J1701: {role: "panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND, 5 and 6 not used", part: BM06B-GHS-TBT, lcsc: TBD, value: "JST GH 6 circuits, top entry, SMT, 1.25 mm pitch", pins: 6, ds: state/datasheets/connectors.md,
+          note: "D-014: 6 circuits so the plug cannot fully mate with the 4-circuit env header or the 5-circuit AudioMoth header (connectors.md section 14 proposal 1). CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). Circuits 1 to 4 keep the decided order. The block has one LED line pair only, so there are no separate LED lines to put on 5 and 6: both are in nc. Part number from the GH sheet's top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file"}
   # --- LED ring driver (decided: low-side N-FET, 10 k gate pull-down, series resistor value TBD)
   R1701: {role: "LED anode feed resistor from +3V3_AON; also limits a harness short on pin 1", value: "TBD pending the button's datasheet, 0603", pins: [1, 2]}
   R1702: {role: "LED series resistor footprint, cathode to FET drain", value: "TBD pending the button's datasheet (may be 0 ohm), 0603", pins: [1, 2]}
-  Q1701: {role: "LED ring low-side switch", part: 2N7002, lcsc: C8545, pins: [D, G, S], ds: MISSING,
-          note: "gate threshold against a 3.3 V drive at -40 C and the pin order must be taken from its datasheet"}
+  Q1701: {role: "LED ring low-side switch", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
+          note: "D-016 F10 / F-36: replaces 2N7002 (not specified at a 3.3 V gate). Pins 1 G, 2 S, 3 D (nx138bk.md section 2, DS p.2). Threshold about 1.65 V max at -40 C against a 2.62 V minimum drive. About 20 mA: 0.1 V drop max at 25 C, about 0.145 V at 85 C, to count against the LED forward voltage (nx138bk.md concern 3)"}
   R1703: {role: "BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)", value: "10k 1% 0402", pins: [1, 2]}
   # --- button input (decided: 1 k series, 10 k pull-up and 100 nF on the MCU side)
   R1704: {role: "button series resistor, connector to MCU", value: "1k 1% 0402", pins: [1, 2]}
@@ -46,3 +49,6 @@ nets:
   UI_BTN:    {class: signal, v: 3.47, pins: [J1701.3, R1704.1, D1701.1]}
   BTN_N:     {pins: [R1704.2, R1705.1, C1701.1]}
   GND:       {pins: [J1701.4, Q1701.S, R1703.2, C1701.2, D1701.2, D1702.2, D1703.2]}
+nc:
+  J1701.5: "not used: the block has one LED ring (anode on 1, cathode on 2) and no separate LED lines. The circuit exists to make this header a different count from the env (4) and AudioMoth (5) headers (D-014). Free for a second LED line if an RGB ring is chosen"
+  J1701.6: "not used, as circuit 5 (D-014)"

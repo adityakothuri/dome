@@ -6,8 +6,9 @@ block: B8
 also_blocks: [9, 18]
 title: Supervisor MCU (RP2350B, flash, crystal, core regulator), RTC, service USB-C and debug
 sources: [state/calcs/gpio_map.md, state/calcs/i2c_map.md, state/datasheets/rp2350b.md, state/datasheets/rp2350_minimal_design.md,
-          state/datasheets/rp2350a.md, state/datasheets/w25q128jv.md, state/datasheets/rv-3028-c7.md, state/datasheets/tps3840.md]
-status: "PROPOSED. Open: USB-C receptacle part and pin names (J1801), CC pull-down value (no source in the repo), ADC_AVDD filter
+          state/datasheets/rp2350a.md, state/datasheets/w25q128jv.md, state/datasheets/rv-3028-c7.md, state/datasheets/tps3840.md,
+          state/datasheets/connectors.md]
+status: "PROPOSED. Revised 2026-11-29 (D-014): J1801 = HRO TYPE-C-31-M-12, pin names from connectors.md slot 8.1. Open: shell-leg naming on the footprint (QUESTION at J1801), CC pull-down value (no source in the repo), ADC_AVDD filter
   resistor value, USB ESD array pin numbers, coin-cell holder, buttons, LED. TPS3840DL30 cannot keep the MCU in reset below 3.135 V
   (tps3840.md verdict): needs a human decision"
 
@@ -93,10 +94,17 @@ components:
   BT901: {role: "CR2032 coin-cell holder", part: TBD, lcsc: TBD, pins: [P, N], ds: MISSING}
 
   # ---- B18: service USB-C, device only. Not in the HW guide (micro-USB there): rp2350_minimal_design.md CONCERN 4.
-  # Pin names are the standard 16-pin USB 2.0 Type-C receptacle names; NO document in the repo gives them.
-  J1801: {role: "service USB-C receptacle, USB 2.0, device (UFP)", part: TBD, lcsc: TBD,
-          pins: [A1, A4, A5, A6, A7, A8, A9, A12, B1, B4, B5, B6, B7, B8, B9, B12, SH], ds: MISSING,
-          note: "pin naming and the function of every pin must be re-checked against the chosen part's datasheet before capture"}
+  # Pin names: connectors.md slot 8.1 pin table (HRO drawing USBC-RA p.1 signal table, read as an image): A1 GND, A4 VBUS, A5 CC1,
+  # A6 DP1, A7 DN1, A8 SBU1, A9 VBUS, A12 GND, B1 GND, B4 VBUS, B5 CC2, B6 DP2, B7 DN2, B8 SBU2, B9 VBUS, B12 GND. All 16 signal
+  # pins this block uses, both CC pins included, are in that table.
+  # QUESTION: the shell. The drawing has 4 through-hole shell legs that are 'not in the table'; connectors.md lists 'shell pin
+  # numbering' as NOT FOUND and leaves the connection to 'chassis / GND per layout decision'. It is kept here as ONE logical pin SH tied
+  # to GND (as the RP2350 hardware guide does on its connector, HW p.21). To confirm: the pad names of the four legs on the footprint,
+  # and whether the shell goes straight to GND or through an R / C. Also still open: the CC resistor value (the drawing states nothing;
+  # the USB Type-C specification is not in the repo), so R1801 / R1802 stay TBD.
+  J1801: {role: "service USB-C receptacle, USB 2.0, device (UFP), right angle, lid-off use", part: "HRO TYPE-C-31-M-12", lcsc: C165948, value: "16 pin USB Type-C receptacle, SMD + 4 through-hole shell legs, 5 A / 20 V, 3.26 mm high",
+          pins: [A1, A4, A5, A6, A7, A8, A9, A12, B1, B4, B5, B6, B7, B8, B9, B12, SH], ds: state/datasheets/connectors.md,
+          note: "D-014. Pin names and functions from connectors.md slot 8.1 (USBC-RA p.1). On the footprint the four end pads are shared: A1/B12, A4/B9, B4/A9, B1/A12 (12 pads for 16 names; pad order left to right in the top view: A1/B12, A4/B9, B8, A5, B7, A6, A7, B6, A8, B5, B4/A9, B1/A12). SH = the 4 shell legs as one pin (QUESTION above). Rated -30 to +80 C, short of -40 to +85 C: unused in the field, a storage-temperature question (connectors.md concern 21). Sits at the board edge ('PCB EDGE' line on the drawing)"}
   R1801: {role: "CC1 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo)", pins: [1, 2]}
   R1802: {role: "CC2 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo)", pins: [1, 2]}
   D1801: {role: "USB ESD array: D+, D- and VBUS clamp", part: USBLC6-2SC6, lcsc: C7519, pins: [IO1, IO2, VBUS, GND], ds: MISSING,
@@ -339,5 +347,5 @@ nets:
 nc:
   U901.1: "CLKOUT, push-pull output, no resistor required and nothing in the manual forbids leaving it open (rv-3028-c7.md pin 1, manual p.9, p.103). Firmware stores CLKOE = 0"
   U1801.4: "MR, internal 100 k pull-up: 'MR can be left floating when not in use' (tps3840.md pin 4, p.4). The reset button is on RUN as in the HW guide"
-  J1801.A8: "SBU1, not used by a USB 2.0 device. No source in the repo: re-check with the receptacle datasheet"
-  J1801.B8: "SBU2, as A8"
+  J1801.A8: "SBU1, not used by a USB 2.0 device: 'no connect' in the planned-connection column of connectors.md slot 8.1 (pin name from USBC-RA p.1)"
+  J1801.B8: "SBU2, as A8 (connectors.md slot 8.1)"

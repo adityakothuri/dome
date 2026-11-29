@@ -25,9 +25,11 @@
 #     still be made non-interchangeable (see the J1401 / J1402 notes).
 block: B14
 title: AudioMoth USB power switch and USB data pass-through
-sources: [state/datasheets/tps2553.md, state/calcs/gpio_map.md, state/SPEC.md (B14), requirements PWR-026 PRT-011 MCU-008]
-status: "PROPOSED. Open: connectors.md does not exist (GH pin 1 position), USBLC6-2SC6 pin numbers, C1403 part, AudioMoth peak
-  current. SPEC row B14 and the connector table still say USB-A receptacle; this block uses a GH 4-pin header to the bulkhead as decided"
+sources: [state/datasheets/tps2553.md, state/calcs/gpio_map.md, state/SPEC.md (B14), requirements PWR-026 PRT-011 MCU-008,
+          state/datasheets/connectors.md, state/DECISIONS.md (D-014)]
+status: "PROPOSED. Revised 2026-11-29 (D-014): J1401 = JST GH 5 circuits, top entry. CON-008 / CON-009 say '4-pin': the 5-circuit header
+  WAITS FOR APPROVAL. Open: GH pin 1 position on the top-entry footprint, USBLC6-2SC6 pin numbers, C1403 part, AudioMoth peak
+  current, J1402 circuit count (QUESTION below). SPEC row B14 and the connector table still say USB-A receptacle; this block uses a GH 4-pin header to the bulkhead as decided"
 components:
   # --- power switch: tps2553.md section 2 pin table (SOT-23 DBV, p.4) and Figure 9-6 (p.23)
   U1401: {role: "AudioMoth VBUS switch, active-high enable, constant-current limit", part: TPS2553DBVR, lcsc: C55266, pins: 6,
@@ -48,10 +50,13 @@ components:
           pins: [IO1_A, IO1_B, IO2_A, IO2_B, VBUS, GND], ds: MISSING,
           note: "pins are function names; numbers come from its datasheet later. IO1_A / IO1_B are the two pins of one channel, IO2_A / IO2_B of the other"}
   # --- connectors
-  J1401: {role: "to the IP67 USB bulkhead (AudioMoth), outside-facing", part: SM04B-GHS-TB, lcsc: C189895, pins: 4, ds: MISSING,
-          note: "pin 1 position must be checked against the JST drawing. Must be made non-interchangeable with J1402 (different orientation, position and silk label, or a keyed / coloured harness) or proven harmless if swapped: see header analysis"}
-  J1402: {role: "USB data from a Pi USB port, inside cable", part: SM04B-GHS-TB, lcsc: C189895, pins: 4, ds: MISSING,
-          note: "pin 1 position must be checked against the JST drawing. Pin 1 (Pi VBUS) is deliberately unused: test pad only. Must not be interchangeable with J1401"}
+  J1401: {role: "to the IP67 USB bulkhead (AudioMoth), outside-facing: 1 VBUS, 2 D-, 3 D+, 4 GND, 5 not used", part: BM05B-GHS-TBT, lcsc: TBD, value: "JST GH 5 circuits, top entry, SMT, 1.25 mm pitch", pins: 5, ds: state/datasheets/connectors.md,
+          note: "D-014: 5 circuits so the plug cannot fully mate with the 4-circuit env header or the 6-circuit button header (connectors.md section 14 proposal 1, concern 19). CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). Part number from the GH sheet's top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file. With 5 circuits it no longer mates with J1402's 4-circuit plug, so the J1401 / J1402 swap analysis in the header applies only if this change is rejected. VBUS limit 562 mA max is inside 0.8 A"}
+  # QUESTION: J1402 (USB data in from the Pi) is left as the 4-circuit side-entry SM04B-GHS-TB. D-014 lists only env 4 / AudioMoth 5 /
+  # button 6; connectors.md section 14 proposal 1 suggests 3 or 7 circuits for 'USB data in'. As drawn its plug still fits the
+  # 4-circuit env header J1601 (Pi VBUS would land on J1601 pin 1 = GND, D- on ENV_3V3). Which count and entry J1402 gets needs a decision.
+  J1402: {role: "USB data from a Pi USB port, inside cable", part: SM04B-GHS-TB, lcsc: C189895, pins: 4, ds: state/datasheets/connectors.md,
+          note: "NOT changed in this revision (see the QUESTION above). ds field updated: connectors.md slot 7 covers this side-entry part (GH p.3); No. 1 circuit is the left-most signal pad seen from the mounting surface with the mating opening at the bottom. Pin 1 (Pi VBUS) is deliberately unused: test pad only"}
   TP1401: {role: "test point AM_VBUS", pins: [1]}
   TP1402: {role: "test pad, Pi port VBUS (unused)", pins: [1]}
 nets:
@@ -73,3 +78,5 @@ nets:
   # decided: the Pi port's VBUS goes nowhere on the board
   AM_PI_VBUS: {class: power, v: 5.3, i: 0, pins: [J1402.1, TP1402.1], note: "Pi port VBUS, deliberately unused"}
   GND:       {pins: [U1401.2, C1401.2, C1402.2, R1401.2, R1402.2, C1403.N, C1404.2, R1404.2, D1401.GND, J1401.4, J1402.4]}
+nc:
+  J1401.5: "fifth circuit, not used: it is there only to make the header a different count from the env (4) and button (6) headers (D-014; connectors.md section 14 proposal 1 'one spare or shield pin'). No terminal in the plug unless a cable shield is later assigned to it"

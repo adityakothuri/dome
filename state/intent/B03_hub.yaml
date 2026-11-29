@@ -1,25 +1,38 @@
 block: B3
 also_blocks: [5, 6]
 title: Battery A port, reverse-battery block, battery monitor, load disconnect
-sources: [state/datasheets/lm74502.md, state/datasheets/ina228.md, state/datasheets/sqja36ep.md, state/datasheets/tvs_bat_smdj16a.md, state/datasheets/connectors.md, state/DECISIONS.md (D-012, D-013, D-014, D-015)]
-status: "PROPOSED. Battery A is the CU-JAS351 pack since 29 Nov (D-015). F301 part waits for calcs/battery_side.md. The reverse-battery stage (U301, Q301, Q302) is an addition to the SPEC (D-013)"
+sources: [state/datasheets/lm74502.md, state/datasheets/ina228.md, state/datasheets/sqja36ep.md, state/datasheets/tvs_bat_smdj16a.md, state/datasheets/connectors.md, state/DECISIONS.md (D-012, D-013, D-014, D-015),
+          state/calcs/battery_side.md, state/datasheets/fuses_lowprofile.md, state/datasheets/css2h-2512r-1l00f.md, state/datasheets/pmeg10010elr.md]
+status: "PROPOSED. Battery A is the CU-JAS351 pack since 29 Nov (D-015). Revised 2026-11-29 from calcs/battery_side.md (F-35): F301 part, R501 rating text, inrush gate networks on U301 and U601, C301 0.47 uF, clamp D302. PRT-009 (reversed pack) remains OPEN. The reverse-battery stage (U301, Q301, Q302) is an addition to the SPEC (D-013)"
 components:
   # --- B3 battery A port ---
   J301: {role: "battery A header, 2 circuits (pack CU-JAS351: red +, black -, 20 AWG; its white NTC lead goes to J101 in B1)", part: "Molex 39-30-1020", lcsc: C240832, pins: 2, ds: state/datasheets/connectors.md,
          note: "D-014 / D-015. Circuit 1 (board side) = pack -, circuit 2 (latch side) = pack +, same as the dock ports (connectors.md slot 2). HCS terminals 45750 for 20 AWG: 9 A in a 2-circuit housing, 7 A is 78 %"}
-  F301: {role: "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012)", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING}
+  F301: {role: "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012): low-profile MINI blade fuse in a board holder", part: "Littelfuse 0891010.NXS in Keystone 3557-2 holder", lcsc: C3661987, value: "10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C", pins: [1, 2], ds: state/datasheets/fuses_lowprofile.md,
+         note: "F-35; calcs/battery_side.md section 1; fuses_lowprofile.md section 2 (LPM p.1, p.2; K42). The LCSC number is the FUSE; the Keystone 3557-2 holder is through-hole and HAND-FITTED (not in the JLC lookup). The footprint is the holder: 4 holes dia 1.60 on 13.5 x 3.4 mm, two per pole; pins [1, 2] here are the two poles. Seated height is a bound, 8.4 to 15.0 mm, not a drawing figure, and Keystone names the fuse series '897' where Littelfuse says 0891: buy and measure before the footprint is frozen. 10 A against 15 A stays Adi's decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder"}
   U301: {role: "reverse-battery block controller, always on", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md}
   Q301: {role: "reverse-battery block FET, battery side (Figure 9-1 Q1)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
   Q302: {role: "reverse-battery block FET, bus side (Figure 9-1 Q2)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
   R303: {role: "bypass across the reverse-battery block: lifts a pack whose protection has cut off (floating terminal) so U301 can start and the pack can be charged again; a reversed pack keeps BATA_F negative and U301 off (added after CRITIC 2026-11-29 power F-1; bench test with a real cut-off pack required)", value: "22k 1% 0805, 0.125 W", pins: [1, 2]}
-  C301: {role: "U301 charge pump capacitor, VCAP to VS", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
+  C301: {role: "U301 charge pump capacitor, VCAP to VS", value: "0.47 uF 50 V X7R 0603", pins: [1, 2],
+         note: "F-35, calcs/battery_side.md section 6: was 0.22 uF. C(VCAP) >= 10 x gate load (lm74502.md section 8, p.15): 22 nF + 2 x 6.6 nF = 35 nF with C303 counted (the calc's reading, not a datasheet statement). Driver start delay 4.8 -> 10.3 ms"}
+  # Inrush gate network (F-35; calcs/battery_side.md section 6). Connection exactly as LM74502 datasheet Figure 8-2 (p.12; lm74502.md
+  # section 8 'Inrush control', checked there against the rendered page; text in refs/datasheets/txt/lm74502.txt section 8.3.3.1):
+  # isolation resistor RG from the GATE node, in series with Cdvdt, Cdvdt to GND. Cdvdt = IGATE x COUT / IINRUSH (Equation 2).
+  # The figure shows one FET; here GATE drives two as in Figure 9-1 (p.14). The datasheet gives NO value for RG: 1 k is the calc's proposal.
+  R304: {role: "RG, isolation resistor from the U301 GATE node to C303 (Figure 8-2, p.12)", value: "1k 1% 0603", pins: [1, 2], note: "F-35. Value is a proposal: the datasheet gives none (lm74502.md NOT FOUND list)"}
+  C303: {role: "Cdvdt for U301: inrush into the 337 uF bus about 1 A (0.61 / 0.92 / 1.18 A over IGATE 40 to 77 uA)", value: "22 nF 10% 50 V X7R 0603", pins: [1, 2],
+         note: "F-35, calcs/battery_side.md section 6. From R304 to GND. Sees up to 28.5 V (gate node): 57 % of 50 V"}
+  D302: {role: "reversed-pack clamp on the bank bus: anode GND, cathode BAT_BANK", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+         note: "F-35, calcs/battery_side.md (reversed pack). FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). It ONLY brings the reversed-pack bus (pulled negative through R303) to about -0.34 V at 25 C (-0.46 V cold, -0.22 V at 85 C, typical curves) against -0.3 V pin limits: PRT-009 REMAINS OPEN (logged exception with a bench record, or a different circuit). Its leakage is a new line for the idle budget"}
   C302: {role: "U301 VS bypass", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
   D301: {role: "battery bus TVS, unidirectional", part: SMDJ16A, lcsc: C310106, pins: [A, K], ds: state/datasheets/tvs_bat_smdj16a.md}
   TP301: {role: "test point battery + after fuse", pins: [1]}
   TP302: {role: "test point BAT_BANK", pins: [1]}
   TP305: {role: "ground post for a scope or meter", pins: [1]}
   # --- B5 battery monitor ---
-  R501: {role: "bank current shunt", value: "1 mohm 1% 2512, >= 2 W", part: CSS2H-2512R-1L00F, lcsc: C4175647, pins: [1, 2], ds: MISSING}
+  R501: {role: "bank current shunt", value: "1 mohm 1% 2512, 5 W at 70 C terminal temperature, +/-75 ppm/C", part: CSS2H-2512R-1L00F, lcsc: C4175647, pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md,
+         note: "F-35, calcs/battery_side.md section 3: rated 5 W (was written '>= 2 W'), derating to zero at 170 C. 53 mW at 7.3 A, 225 mW at 15 A = 4.5 % (SNS-005 passes), 480 mW worst continuous. FOOTPRINT: Kelvin taps from the inner pad edges, with the part's own pad size (F-34)"}
   U501: {role: "battery monitor", part: INA228AIDGSR, lcsc: TBD, pins: 10, ds: state/datasheets/ina228.md}
   R502: {role: "IN+ filter", value: "10 ohm 1% 0603", pins: [1, 2]}
   R503: {role: "IN- filter", value: "10 ohm 1% 0603", pins: [1, 2]}
@@ -33,6 +46,9 @@ components:
   Q602: {role: "load disconnect FET, load side (Figure 9-1 Q2)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
   C601: {role: "U601 charge pump capacitor, VCAP to VS", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
   C602: {role: "U601 VS bypass", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  R603: {role: "RG, isolation resistor from the U601 GATE node to C603 (LM74502 Figure 8-2, p.12)", value: "1k 1% 0603", pins: [1, 2], note: "F-35. Value is a proposal: the datasheet gives none"}
+  C603: {role: "Cdvdt for U601: inrush into the 35 uF on VLOAD about 1 A (0.64 / 0.97 / 1.24 A)", value: "2.2 nF 10% 50 V X7R 0603", pins: [1, 2],
+         note: "F-35, calcs/battery_side.md section 6. From R603 to GND. Sees up to 40 V (gate node at the bus clamp): 80 % of 50 V, in a surge only. B6 is the master cut: measure the turn-off time with R603 + C603 fitted. C601 stays 0.22 uF (2.2 nF + 2 x 6.6 nF = 15.4 nF, x 10 = 0.154 uF [calc])"}
   R601: {role: "LOAD_EN pull-down: loads OFF with a blank MCU (MCU-008)", value: "10k 1% 0402", pins: [1, 2]}
   R602: {role: "force-on jumper series resistor", value: "1k 1% 0402", pins: [1, 2]}
   JP601: {role: "force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low wins", pins: [1, 2]}
@@ -43,9 +59,10 @@ nets:
   # reverse-battery block: lm74502.md section 8, Figure 9-1 (p.14) with EN/UVLO tied to VS for always-on (pin 1 row, p.3)
   BATA_F:    {class: power-high, v: 14.6, i: 10, pins: [F301.2, Q301.D, U301.5, U301.1, C301.2, C302.1, TP301.1, R303.1], note: "after the fuse. -14.6 V with a reversed pack: U301 keeps the FETs off (lm74502.md section 6)"}
   HUB_RB_SRC: {class: power-high, v: 14.6, i: 10, pins: [Q301.S, Q302.S, U301.8]}
-  HUB_RB_G:  {class: signal, v: 28.5, pins: [U301.6, Q301.G, Q302.G], note: "up to 13.9 V above the source node"}
+  HUB_RB_G:  {class: signal, v: 28.5, pins: [U301.6, Q301.G, Q302.G, R304.1], note: "up to 13.9 V above the source node. R304 + C303 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35"}
+  HUB_RB_DVDT: {class: signal, v: 28.5, pins: [R304.2, C303.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
   HUB_RB_VCAP: {class: signal, v: 28.5, pins: [U301.4, C301.1]}
-  BAT_BANK:  {pins: [R303.2, Q302.D, D301.K, R501.1, R502.1, U501.8, TP302.1]}
+  BAT_BANK:  {pins: [R303.2, Q302.D, D301.K, D302.K, R501.1, R502.1, U501.8, TP302.1]}
   # INA228: ina228.md pin table (p.3), filter figure (p.35). Positive reading = bank discharging into the system
   HUB_INP:   {class: analog-sense, v: 26, pins: [R502.2, C501.1, U501.10]}
   HUB_INN:   {class: analog-sense, v: 26, pins: [R503.2, C501.2, U501.9]}
@@ -56,12 +73,13 @@ nets:
   +3V3_AON:  {pins: [U501.6, C502.1, R504.2, JP601.1]}
   # load disconnect: lm74502.md Figure 9-1 (p.14); EN from the MCU with pull-down; OV unused -> GND (p.3, p.13)
   HUB_LD_SRC: {class: power-high, v: 26, i: 12, pins: [Q601.S, Q602.S, U601.8]}
-  HUB_LD_G:  {class: signal, v: 40, pins: [U601.6, Q601.G, Q602.G]}
+  HUB_LD_G:  {class: signal, v: 40, pins: [U601.6, Q601.G, Q602.G, R603.1], note: "R603 + C603 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35"}
+  HUB_LD_DVDT: {class: signal, v: 40, pins: [R603.2, C603.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
   HUB_LD_VCAP: {class: signal, v: 40, pins: [U601.4, C601.1]}
   VLOAD:     {pins: [Q602.D, TP601.1]}
   LOAD_EN:   {pins: [U601.1, R601.1, R602.1]}
   HUB_FORCE: {class: signal, v: 3.47, pins: [R602.2, JP601.2]}
-  GND:       {pins: [J301.1, U301.2, U301.7, C302.2, D301.A, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1]}
+  GND:       {pins: [J301.1, U301.2, U301.7, C302.2, D301.A, D302.A, C303.2, C603.2, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1]}
 nc:
   U301.3: "N.C, no connection (lm74502.md pin table, p.3)"
   U601.3: "N.C, no connection (lm74502.md pin table, p.3)"

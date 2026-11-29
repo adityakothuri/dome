@@ -1,12 +1,23 @@
 block: B2
 title: PV input protection
 sources: [state/calcs/pv_input.md, state/datasheets/bsc070n10ls5.md, state/datasheets/tvs_pv_5.0smdj58a.md, state/datasheets/connectors.md]
-status: "PROPOSED (D-011). Connector J201 and fuse F201 part numbers wait for connectors.md"
+status: "PROPOSED (D-011). Revised 2026-11-29: J201 = Molex 39-30-1060, two of six circuits used (D-014); F201 = 0451010.MRL as the proposal, still open for decision (F-31)"
 components:
-  J201: {role: "PV input header, 2 circuits, 14 AWG", part: TBD, lcsc: TBD, pins: 2, ds: MISSING}
-  F201: {role: "PV fuse 10 A, DC rating >= 65 V", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING}
-  D201: {role: "PV TVS, bidirectional 5 kW, 54 V stand-off", part: 5.0SMDJ54CA/TR13, lcsc: C522701, pins: [1, 2], ds: MISSING,
-         note: "values read from refs/datasheets/5.0smdj_brightking.pdf p.3 in calcs/pv_input.md; needs its own datasheet file"}
+  # J201 circuit choice (D-014; connectors.md slot 1.2 numbering from MF-RA p.1, slot 3.3 and section 14 proposal 2 and note A):
+  #   bottom (board-side) row = circuits 1, 2, 3 from the right end seen into the mating face; top (latch) row = 4, 5, 6; the columns are
+  #   (1, 4), (2, 5), (3, 6). A 2-circuit Mini-Fit plug (dock or battery pack, connectors.md slot 2: circuit 1 bottom = pack -, circuit 2
+  #   top = pack +) is one column. Nothing says a smaller plug cannot be partly pushed into a larger header (note A), so PV+ and PV- must
+  #   never share a column, and should not be neighbours in a row either (a plug offered sideways).
+  #   CHOSEN: circuit 1 = PV-, circuit 3 = PV+, both in the bottom row at opposite ends, circuit 2 empty between them (8.4 mm apart).
+  #   A partly inserted pack plug then touches ONE PV circuit with its minus pin and an empty circuit (4 or 6) with its plus pin: no
+  #   current path, and the pack never lands across PV+ / PV-. The other way round (the PV plug partly in a 2-circuit dock or battery
+  #   header) also offers only one PV wire per column. Still to be tried on real parts (note A).
+  J201: {role: "PV input header, 2x3 right angle, 2 of 6 circuits used (circuit 1 = PV-, circuit 3 = PV+), 16 AWG", part: "Molex 39-30-1060", lcsc: TBD, value: "Mini-Fit Jr 6 circuits, right angle, pegs, tin; 600 V; HCS 16 AWG terminals 10 A in a 2x3 housing (D-014)", pins: 6, ds: state/datasheets/connectors.md,
+         note: "D-014. Numbering: connectors.md slot 1.2 (MF-RA p.1 image); confirm circuit 1 on the footprint. Circuit choice explained in the comment above. 7.3 A against 8 A (10 A x 0.8) with HCS 45750-3111 terminals, one terminal per pole (not designed for current sharing, MF-RA p.1 note 10). 16 AWG, not 14 AWG (D-014 point 2). LCSC number and stock NOT FOUND (connectors.md section 15); JLC assembly unconfirmed (CON-013). Never mate or unmate live (MF-RA p.1 note 9)"}
+  F201: {role: "PV fuse 10 A, DC rating >= 65 V", part: 0451010.MRL, lcsc: C44479, value: "10 A, 125 V, NANO2 451 series, SMD, 5.6 mohm cold", pins: [1, 2], ds: state/datasheets/connectors.md,
+         note: "PROPOSAL, STILL OPEN FOR DECISION (F-31; connectors.md slot 10.3, F451 p.1, p.2). Soldered: not field replaceable (the SPEC asks field replacement for the battery fuse only). Interrupting rating only 50 A at 125 V DC (400 A at 32 V DC): enough for the string (about 6 A Isc), NOT for a battery back-feed into the PV side unless that path is blocked. 52 V is 42 % of 125 V; 7.3 A is 73 % of 10 A. A 10 A fuse is never opened by the 6 A string itself. Dimensions page not read (2410 class per the stock listing): footprint needs the datasheet drawing"}
+  D201: {role: "PV TVS, bidirectional 5 kW, 54 V stand-off", part: 5.0SMDJ54CA/TR13, lcsc: C522701, pins: [1, 2], ds: state/datasheets/5.0smdj54ca.md,
+         note: "values read from refs/datasheets/5.0smdj_brightking.pdf p.3 in calcs/pv_input.md. ds field updated (D-016 F21): the file now exists; no land pattern in the sheet (F-34)"}
   Q201: {role: "reverse-polarity FET in the PV return", part: BSC070N10LS5ATMA1, lcsc: C3278731, pins: [D, G, S], ds: state/datasheets/bsc070n10ls5.md}
   R201: {role: "Q201 gate feed from PV+", value: "100k 1%, working voltage >= 100 V (1206, or 2 x 49.9k 0805)", pins: [1, 2]}
   R202: {role: "Q201 gate discharge", value: "1M 1% 0603", pins: [1, 2]}
@@ -14,8 +25,13 @@ components:
   TP201: {role: "test point PV+ after fuse", pins: [1]}
   TP202: {role: "test point PV return (not ground)", pins: [1]}
 nets:
-  PV_CONN_P: {class: power-high, v: 87.1, i: 7.3, pins: [J201.1, F201.1], note: "connector PV+ pin to the fuse. Pin 1 = PV+ is an intent choice; the keyed plug fixes it"}
+  PV_CONN_P: {class: power-high, v: 87.1, i: 7.3, pins: [J201.3, F201.1], note: "connector PV+ (circuit 3, bottom row, far end from circuit 1) to the fuse. D-014; choice explained at J201"}
   PV_POS:    {pins: [F201.2, D201.1, R201.1, TP201.1]}
-  PV_NEG:    {class: power-high, v: 87.1, i: 7.3, pins: [J201.2, D201.2, Q201.D, TP202.1], note: "PV return. NOT ground: never bond to GND, chassis or battery negative"}
+  PV_NEG:    {class: power-high, v: 87.1, i: 7.3, pins: [J201.1, D201.2, Q201.D, TP202.1], note: "PV return (J201 circuit 1, D-014). NOT ground: never bond to GND, chassis or battery negative"}
   PV_Q_G:    {class: signal, v: 14, pins: [R201.2, Q201.G, R202.1, D202.K], note: "clamped to about 12 V above GND; about -0.7 V with a reversed string"}
   GND:       {pins: [Q201.S, R202.2, D202.A]}
+nc:
+  J201.2: "empty circuit between PV- (1) and PV+ (3) in the bottom row; no terminal in the plug. Kept empty so PV+ and PV- are not neighbours (D-014, connectors.md section 14 note A)"
+  J201.4: "empty circuit above PV- (same column as circuit 1): a partly inserted 2-circuit pack plug finds no second contact here (D-014)"
+  J201.5: "empty circuit, middle of the top row (D-014)"
+  J201.6: "empty circuit above PV+ (same column as circuit 3): a partly inserted 2-circuit pack plug finds no second contact here (D-014)"
