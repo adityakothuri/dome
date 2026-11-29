@@ -211,3 +211,17 @@ Open points, plainly:
 ## F-29  Intent netlist complete at first issue
 `state/intent_netlist.yaml` built from 13 block files: 510 components, 268 nets, 1378 pins, 28 no-connects. `scripts/intent_check.py`: PASS (every pin on exactly one net or listed as no-connect, no net shared between blocks outside `_shared.yaml`, no single-pin nets). The checker lists 95 notes: parts with no datasheet file or no LCSC number yet. Each block's pins were re-read against the pin tables by the worker that wrote it; the independent audit is in `state/CRITIC/`.
 Change made by me after the port block was written: the port controllers' supply pin and its capacitors sit on the FET drain (after the shunt), as TI's Figure 9-1 draws it, not on the bank node before the shunt. Reason: the datasheet says the source pin must never be above the supply pin (`datasheets/lm74502.md` concern 8).
+
+## F-30  CRITICAL  Thermal estimate (`state/calcs/thermal.md`): the sealed box cannot shed the heat the SPEC puts into it
+Paper estimate on assumed textbook coefficients; individual temperatures are good to about +/-15 C, the ranking is robust.
+- **Heat in the box:** board 3.8 to 6.4 W on a typical day, 10.0 to 14.3 W at midday full load; the Pi adds 5 W typical and up to 25 W. Total 9 to 12 W typical, 35 to 40 W worst case.
+- **The box sheds only about 8 W at 70 C inside and 45 C outside** (aluminium lid as radiator, painted). So:
+  - The SPEC's "45 C inside the box" does not hold. Typical day at 45 C outside in shade: inside air about 72 C, mean board about 88 C. Earlier calcs that assumed 45 C air or a 60 C board started too low.
+  - A Pi running at 25 W for long cannot be cooled at all in this box. Pi power has to be capped at system level, or the enclosure changed.
+  - The A pack is in the same box and may only be charged up to 45 C. By the model the inside is above 45 C whenever the outside is above about 18 C on a typical day.
+  - Sun on a dark lid adds about 24 C inside; a white lid about 9 C. A bare aluminium lid is the worst finish (44 C rise at 13 W against 24 C painted).
+- **Design-to environment proposed:** inside air 70 C (the Pi's own limit), board 85 C, held by firmware load-shedding. With that, every board part passes the 20 C junction rule except the Pi-rail inductor (5 C margin). With the proposed shedding thresholds the typical load already sheds the Pi at 45 C outside and duty-cycles the Starlink at 35 C.
+- Charger loss budget (new): 5.8 W typical, 8.8 W worst at 36 V in, 8 A (94.9 % / 92.5 %). The buck high-side FET carries 1.8 to 2.7 W, mostly switching loss.
+- Three 15 x 20 mm blocks are exactly enough (charger FET pairs x2, boost FETs); none is left for the Pi buck. The inductors are 6.2 mm tall under a 9.0 mm pedestal: the gap is 2.5 to 3.1 mm, not the 1.0 mm pad assumed. CAD's pedestal zone does not cover the charger region.
+- No temperature sensor sits in the hot zone, and no ADC input is left: an I2C temperature sensor near the charger FETs is proposed.
+- 4 layers is thermally adequate; 2 oz outer copper is worth 1 to 4 C on the hottest FET; 6 layers is not justified by heat.

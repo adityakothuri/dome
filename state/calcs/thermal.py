@@ -417,7 +417,8 @@ P("- The 13 W in that figure is the board alone. The Pi's heat is not in it and 
   "inside air, which is the weak link.\n")
 
 P("### 3.3 Results at 45 C outside\n")
-P("typ losses with the nominal coefficients, and worst losses with the worst coefficients. Sun case ASSUMED: "
+P("typ losses with the nominal coefficients, and worst losses with the worst coefficients (bare aluminium lid facing down, no help from the walls, all at once: "
+  "the large worst figures are not reachable temperatures, they show what a bare lid would do). Sun case ASSUMED: "
   f"{SUN:.0f} W/m2 on the lid plane (for example full sun at 60 degrees off the normal), absorbed fraction 0.9 for a dark lid "
   f"({0.9*SUN*A_LID:.0f} W) or 0.3 for a white one ({0.3*SUN*A_LID:.0f} W), nominal coefficients, typ losses.\n")
 P("| Case | Heat total (W) typ / worst | Lid mean (C) shade, nominal / worst | Lid at pedestal (C) | **Inside air (C)** shade, nominal / worst | Mean board (C) | Inside air, sun on a dark lid (C) | Inside air, sun on a white lid (C) |")
@@ -583,7 +584,7 @@ E_DESIGN = ((T_DESIGN_AIR, T_DESIGN_AIR), (T_DESIGN_BOARD, T_DESIGN_BOARD), (T_D
 
 
 def env_of(key):
-    n, wv = RES[key][0], RES[key][1]
+    n, wv = solve(key, 0, "nominal"), solve(key, 1, "nominal")     # nominal box, typ / worst losses
     return (n["ped"], wv["ped"]), (n["board"], wv["board"]), (n["air"], wv["air"])
 
 
@@ -614,9 +615,11 @@ P("- Limit = the part's maximum junction - 20 C (`_BRIEF.md`, REL-010). PASS: th
 
 P("### 4.2 Table\n")
 P(f"Environments: **SPEC** = 45 C everywhere inside, as REL-010 is worded. **Design-to** = inside air {T_DESIGN_AIR:.0f} C, board {T_DESIGN_BOARD:.0f} C, lid at the pedestal "
-  f"{T_DESIGN_AIR:.0f} C (section 3.3). **Pi 5 W** = the box model's own temperatures for case (i) or (ii) with the board at full load and the Pi at 5 W. "
+  f"{T_DESIGN_AIR:.0f} C (section 3.3). **Pi 5 W** = the box model's own temperatures (nominal coefficients, 45 C outside, shade; typ / worst losses) for case (i) or (ii) with the board at full load and the Pi at 5 W: "
+  f"inside air {env_of('i5')[2][0]:.0f} / {env_of('i5')[2][1]:.0f} C, mean board {env_of('i5')[1][0]:.0f} / {env_of('i5')[1][1]:.0f} C, lid at the pedestal {env_of('i5')[0][0]:.0f} / {env_of('i5')[0][1]:.0f} C at midday; "
+  f"{env_of('ii5')[2][0]:.0f} / {env_of('ii5')[2][1]:.0f}, {env_of('ii5')[1][0]:.0f} / {env_of('ii5')[1][1]:.0f} and {env_of('ii5')[0][0]:.0f} / {env_of('ii5')[0][1]:.0f} C at night. "
   "**Literal worst** = case (i) or (ii) exactly as given, Pi at 25 W. Charger parts use case (i), everything else case (ii).\n")
-P("| Part | Loss typ / worst (W) | Path | Rth typ / worst (K/W) | Tj max, limit (C) | Tj SPEC 45 C (C) | **Tj design-to (C)** | **Verdict, design-to** | Tj, Pi 5 W (C) | Verdict, Pi 5 W | Tj literal worst (C) | Verdict, literal |")
+P("| Part | Loss typ / worst (W) | Path | Rth typ / worst (K/W) | Tj max, limit (C) | Tj SPEC 45 C (C) | **Tj design-to (C), margin to the limit** | **Verdict, design-to** | Tj, Pi 5 W (C) | Verdict, Pi 5 W | Tj literal worst (C) | Verdict, literal |")
 P("|---|---|---|---|---|---|---|---|---|---|---|---|")
 VERD = []
 for idx, row in enumerate(J_DES):
@@ -629,7 +632,7 @@ for idx, row in enumerate(J_DES):
     v = (verdict(tj, lim), verdict(p5, lim), verdict(lit, lim))
     VERD.append((name, p, tj, lim, v, p5, lit))
     P(f"| {name} | {tw(p)} | {path} | {r[0]:.1f} / {r[1]:.1f} | {tmax:.0f}, {lim:.0f}{extra} | {J_SPEC[idx][4][0]:.0f} / {J_SPEC[idx][4][1]:.0f} | "
-      f"**{tj[0]:.0f} / {tj[1]:.0f}** | **{v[0]}** | {p5[0]:.0f} / {p5[1]:.0f} | {v[1]} | {lit[0]:.0f} / {lit[1]:.0f} | {v[2]} |")
+      f"**{tj[0]:.0f} / {tj[1]:.0f}** (margin {lim-tj[0]:.0f} / {lim-tj[1]:.0f}) | **{v[0]}** | {p5[0]:.0f} / {p5[1]:.0f} | {v[1]} | {lit[0]:.0f} / {lit[1]:.0f} | {v[2]} |")
 P("")
 
 # shunts: judged by power against a derated rating, because no thermal resistance exists for them
@@ -654,16 +657,23 @@ dq1 = [CH["a"][w][1]["Q1"] * fet_block_r(RJC_070[w], w) + (CH["a"][w][1]["Q1"] +
 dq1_3 = [CH["b"][w][1]["Q1"] * fet_block_r(RJC_070[w], w) + (CH["b"][w][1]["Q1"] + CH["b"][w][1]["Q2"]) * R_JOINT for w in (0, 1)]
 dql = [boost(0, 1, w)["QL"] * fet_block_r(RJC_670, w) + (boost(0, 1, w)["QL"] + boost(0, 1, w)["QH"]) * R_JOINT for w in (0, 1)]
 P("What the table says:\n")
-P(f"- **Charger Q1 is the hottest part on the board.** It runs {dq1[0]:.0f} / {dq1[1]:.0f} C above the lid at the pedestal at 8 A (and {dq1_3[0]:.0f} / {dq1_3[1]:.0f} C at 3 A). "
+P(f"- **Charger Q1 carries the most heat of any part on the board and is the hottest of the parts under blocks.** It runs {dq1[0]:.0f} / {dq1[1]:.0f} C above the lid at the pedestal at 8 A (and {dq1_3[0]:.0f} / {dq1_3[1]:.0f} C at 3 A). "
   f"It stays under 130 C only while the lid at the pedestal is under {130-dq1[1]:.0f} C (worst) to {130-dq1[0]:.0f} C (typ). Most of that rise is the 2.0 mm of pad over the copper.")
 P(f"- Boost QL runs {dql[0]:.0f} / {dql[1]:.0f} C above the pedestal; its 175 C rating gives it more room than the charger FETs have.")
 J_NB = junctions(*E_DESIGN, blocks=False)
 P(f"- **Without blocks** (board copper only, design-to environment): charger Q1 {J_NB[0][4][0]:.0f} / {J_NB[0][4][1]:.0f} C, Q3 {J_NB[3][4][0]:.0f} / {J_NB[3][4][1]:.0f} C, "
   f"boost QL {J_NB[8][4][0]:.0f} / {J_NB[8][4][1]:.0f} C, charger inductor {J_NB[5][4][0]:.0f} / {J_NB[5][4][1]:.0f} C. And then their {padded(CS['i'][0]):.1f} W would also have to leave "
   "through the inside air, which section 3 shows it cannot.")
-P("- The board-cooled parts (Pi buck, switch FETs, eFuses, ICs) are all fine at an 85 C board. They fail only where the board itself is far "
-  "above 85 C, that is in the literal cases, where the box has already failed.")
-P("- In the literal worst cases nearly everything fails. That is the box result of section 3 showing up in the table, not a set of part problems.\n")
+bad5 = [f"{v[0].split(' (')[0].split(',')[0]} ({v[5][0]:.0f} / {v[5][1]:.0f} C against {v[3]:.0f}, {v[4][1]})" for v in VERD if v[4][1] != "PASS"]
+P(f"- **In the design-to environment every part passes**, the tightest being the Pi-rail inductor ({VERD[12][3]-VERD[12][2][1]:.0f} C of margin), the Pi buck "
+  f"({VERD[11][3]-VERD[11][2][1]:.0f} C) and charger Q1 ({VERD[0][3]-VERD[0][2][1]:.0f} C). That environment only exists if firmware sheds load to hold it.")
+P(f"- **At 45 C outside with the board at full load, the box does not hold that environment even with the Pi at 5 W:** the model puts the mean board at "
+  f"{env_of('i5')[1][0]:.0f} C at midday and {env_of('ii5')[1][0]:.0f} C at night. The parts under blocks still pass, because they are tied to the lid. "
+  "The board-cooled parts are the ones that do not: " + "; ".join(bad5) + ".")
+P("- So the order of failure is: the box, then the board-cooled parts through a hot board, and only last the power FETs. More copper under the "
+  "board-cooled parts does not help when the board itself has nowhere to send the heat; a conduction path from the board's ground copper to the lid would "
+  "(for example metal standoffs at the five M3 bosses up to the lid: an idea for CAD, not calculated here).")
+P("- In the literal worst cases (Pi at 25 W) nearly everything fails. That is the box result of section 3 showing up in the table, not a set of part problems.\n")
 
 # ================================================================ 5. blocks and pads
 P("## 5. Which parts need a block or a pad, in priority order\n")
@@ -700,7 +710,7 @@ for i in (0, 3, 8, 11, 13, 14):
 P("")
 P(f"- **4 layers is thermally adequate, and 6 layers would not fix anything that is wrong.** The heat leaves upward through the pads, so the copper that "
   f"matters is the top layer under the blocks and the outer layers around the board-cooled parts. 2 oz outer copper is worth about "
-  f"{J_DES[0][4][0]-J2[0][4][0]:.0f} to {J_DES[0][4][1]-J2[0][4][1]:.0f} C on charger Q1 and {J_DES[13][4][1]-J2[13][4][1]:.0f} C on a switch FET at 15 A; "
+  f"{J_DES[0][4][0]-J2[0][4][0]:.0f} to {J_DES[0][4][1]-J2[0][4][1]:.0f} C on charger Q1 and {J_DES[14][4][1]-J2[14][4][1]:.0f} C on a switch FET at 15 A; "
   f"6 layers changes the FETs under blocks by nothing in this model and the board-cooled parts by a few degrees.")
 P("- **Recommendation: 4 layers with 2 oz outer copper.** It is the cheap half of the gain, it also halves the bus-copper loss "
   "(`trace_widths.md`), and it is what the SPEC already asks for (1.4). The open item is unchanged from `layer_count.md`: JLCPCB's 2 oz track and "
@@ -737,8 +747,11 @@ P("")
 P("- With the proposed hot-zone sensor: charge current to 3 A when it reads 100 C, charger off at 115 C (Q1 would be near its 130 C limit at 8 A a little above that).")
 P("- These are starting values. They are tied to the SHT40 corner, which reads lower than the air over the power stages; the offsets come from the "
   "bring-up measurements in section 8, and the thresholds are then moved, not guessed.")
-P(f"- At 45 C outside, level 1 is reached on a typical day by this model (inside air {n3['air']:.0f} C). So at the SPEC's ambient the station spends hot afternoons "
-  "charge-limited and with the Starlink duty-cycled. At Salonga's stated 25 to 35 C outside (mega prompt 0.1) there is 10 to 20 C more room.\n")
+n35, n25 = solve("iii", 0, "nominal", ta=35.0), solve("iii", 0, "nominal", ta=25.0)
+P(f"- **What these thresholds mean with this model's numbers:** the typical day (Pi 5 W, Starlink 30 W, charge 3 A) gives {n3['air']:.0f} C inside at 45 C outside, "
+  f"{n35['air']:.0f} C at 35 C outside and {n25['air']:.0f} C at 25 C outside. So at the SPEC's 45 C the station reaches level 3 and has to switch the Pi off; "
+  "at 35 C it sits at level 2 with the Starlink duty-cycled; only around 25 C does the typical load run without any shedding. "
+  "If the bring-up measurements confirm the model, the typical load itself is too much for this box in the hot hours.\n")
 
 # ================================================================ 8. bring-up measurements
 P("## 8. Measurements needed at bring-up (thermocouple points)\n")
@@ -783,10 +796,10 @@ conc = [
     f"**Lid finish decides the result.** At 13 W through the lid: {r_p['lid']-T_AMB:.0f} C rise painted or anodised, {r_b['lid']-T_AMB:.0f} C bare (CAD's figure: 35 C). "
     "The lid's finish, its inside face, its tilt and whether the dish shades it are not in any repo file. Bare aluminium is the worst choice; white outside is the best if the sun can reach it "
     f"(dark lid in sun: +{RES['iii'][2]['air']-n3['air']:.0f} C inside; white: +{RES['iii'][3]['air']-n3['air']:.0f} C).",
-    f"**Charger Q1 is {q1v[4][0]} in the design-to environment: {q1v[2][0]:.0f} / {q1v[2][1]:.0f} C against {q1v[3]:.0f} C**, with {CH['a'][0][1]['Q1']:.1f} / {CH['a'][1][1]['Q1']:.1f} W in it at 36 V and 8 A. "
+    f"**Charger Q1 carries the most heat: {q1v[2][0]:.0f} / {q1v[2][1]:.0f} C against {q1v[3]:.0f} C in the design-to environment ({q1v[4][0]}), {q1v[5][0]:.0f} / {q1v[5][1]:.0f} C at full load on a 45 C day with the Pi at 5 W ({q1v[4][1]})**, with {CH['a'][0][1]['Q1']:.1f} / {CH['a'][1][1]['Q1']:.1f} W in it at 36 V and 8 A. "
     f"About {100*CH['a'][0][0]['Q1 switching (V x I overlap)']/CH['a'][0][1]['Q1']:.0f} % of that is switching loss from a calculated {CH['a'][0][1]['ton']*1e9:.0f} ns turn-on (5 V drive, 3.2 V plateau). "
     "It is a model with typical-only gate charges; it needs the bench efficiency run before anyone trusts either column.",
-    f"**The 2.0 mm pad over the copper is the biggest resistance in the FET path** ({ring_r(CU_1OZ, BLOCK_GAP):.0f} K/W of {fet_block_r(RJC_070[0],0):.0f} K/W). Junction-to-top of both FET types is NOT FOUND "
+    f"**The 2.0 mm pad over the copper is the biggest resistance in the FET path** ({ring_r(CU_1OZ, BLOCK_GAP):.0f} K/W from the drain copper to the block; {ring_r(CU_1OZ, 1.5e-3):.0f} K/W if the pad were 1.5 mm). Junction-to-top of both FET types is NOT FOUND "
     "(ASSUMED 10 to 30 K/W), pad conductivity is ASSUMED 3 W/m.K, no pad is named in any repo file. Ask CAD for blocks at 1.5 mm.",
     f"**The inductors do not reach the pedestal with a 1.0 mm pad.** SRP1265A is 6.2 +/- 0.3 mm tall; the pedestal is at 9.0 mm; the gap is 2.5 to 3.1 mm. `heat_path.json` assumed 8.0 mm parts. "
     "A 3 mm pad works on paper; a local step in the pedestal is better.",

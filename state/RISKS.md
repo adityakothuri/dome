@@ -18,3 +18,6 @@ The A pack's protection limits discharge to 7 A (7.3 A polyswitch). SPEC 1.1 giv
 
 ## R-010  HIGH  Charge temperature cut-off has no sensor to read
 PWR-006 wants the pack NTC on the charger's TS pin. The A pack has no NTC lead. The B pack's NTC cannot reach the board through a 3+/3- dock connector. Proposal: a 10 k NTC on a two-wire lead (JST GH) taped to the A pack, read by the BQ25756 TS pin; part and curve to be chosen so `calcs/charger_bq25756.md` section on TS can use real B-values. Needs a harness entry and Adi's yes.
+
+## R-011  CRITICAL  The sealed box cannot shed the heat (F-30)
+About 8 W can leave the box at 70 C inside and 45 C outside; the typical load puts in 9 to 12 W and the worst case 35 to 40 W. Consequences: inside air about 72 C on a typical 45 C day, battery A above its 45 C charge limit most of the time, and a Pi at 25 W cannot be sustained. This is a system and enclosure problem, not something the board can fix: the board can only measure temperature and shed load. Needs Adi and the CAD session before placement: lid finish and shading, a cap on Pi power, where the battery sits relative to the heat, and whether the deployment's real ambient (forest shade, about 25 to 35 C) is the design case instead of 45 C. All numbers are estimates on assumed coefficients; a heated mock-up box would settle it in a day.
