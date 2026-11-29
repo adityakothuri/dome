@@ -69,7 +69,7 @@ Not applicable. Enhancement mode: off with VGS = 0. With both gates tied to the 
 
 ## 8. Design numbers for Dome A
 - Voltage: bus 14.6 V is 37 % of 40 V. Battery TVS clamp 26.0 V (see `tvs_bat_smdj16a.md`) is 65 %. Inside the 80 % rule (32 V).
-- Gate: controller drive is about 12 to 13.9 V (`lm74700-q1.md` section 5; LM74502 and LM74910 notes require a VGS rating of 15 V minimum). +/-20 V rating: 70 % at 13.9 V.
+- Gate: controller drive is about 12 to 13.9 V (`lm74700-q1.md` section 5; `lm74502.md` records a required FET VGS rating of 15 V minimum). +/-20 V rating: 70 % at 13.9 V.
 - Conduction loss per FET [calc]: at 15 A, 0.28 W (1.24 mohm) to 0.43 W (1.90 mohm, 125 C). At 8 A, 0.08 to 0.12 W. At 7.3 A, 0.07 to 0.10 W. A back-to-back pair is twice that.
 - Drop across a pair at 15 A [calc]: 37 mV at 25 C max, 57 mV at 125 C.
 - Charge pump capacitor: the controllers ask for C(VCAP) >= 10 x Ciss of the FETs (`lm74502.md` pin 4). Two FETs are 13.3 nF max, so >= 0.133 uF; use 0.22 uF or more [calc].
@@ -104,7 +104,7 @@ Checked and fine: RDS(on) 1.24 mohm max against the 5 mohm limit (p.2); VGS +/-2
 | Infineon BSC014N04LS (`refs/datasheets/bsc014n04ls.pdf`, Rev. 2.7, 2020-05-15) | C2760081 | 9554 | 40 V, VGS +/-20 V, Tj 150 C, RthJC 0.8 typ / 1.3 max, RthJA 50 K/W on 6 cm2 (p.3). VGS(th) 1.2 to 2 V; RDS(on) 1.1 typ / 1.4 max mohm at 10 V; Qg 61 typ / 85 max nC at 10 V, 31 / 44 nC at 4.5 V (p.4). **SOA (Diagram 3, p.6, TC 25 C) [curve]: about 3 A for 1 ms and about 0.8 A for 10 ms at VDS 14.6 V; the 1 ms line ends near 0.45 A at 40 V.** JEDEC qualified, not AEC (p.1) | Logic level, cheap (about $0.31), deep stock, and it fits TI's Vth guidance for ideal-diode stages. **Its linear-mode SOA is roughly ten times smaller than the SQJA36EP's** at bus voltage. Use it only where turn-on is fast or the load capacitance is small; it is the fallback for the ideal-diode position if concern 1 rules the SQJA36EP out there |
 | Infineon BSC010N04LS (`refs/datasheets/bsc010n04ls.pdf`, Rev. 2.4, 2020-03-13) | C501508 | 4182 | 40 V, VGS +/-20 V, RDS(on),max 1.0 mohm, RthJC 0.5 typ / 0.9 max, EAS 330 mJ, VGS(th) 1.2 to 2 V (p.1, p.3, p.4). SOA not read | Same family as above, larger die; expect the same SOA shape. Not read further |
 | TI CSD18511Q5A (`refs/datasheets/csd18511q5a.pdf`, Chinese-language copy) | C701747 | 992 | 40 V; Qg 63 typ / 82 max nC at 10 V, 31 / 41 nC at 4.5 V; Qgd 11.2 nC; VGS(th) 1.5 / 1.8 / 2.4 V; RthJC 1.2, RthJA 50 C/W (p.3). SOA is Figure 10 (not read) | Not taken further: stock under 1000 and the copy on LCSC is not the English datasheet |
-| Infineon IPC100N04S5L-2R6 | C536698 | 1340 | **VGS rating +/-16 V** (datasheet p.1, read before the file was removed) | Rejected: fails the +/-20 V requirement |
+| Infineon IPC100N04S5L-2R6 | C536698 | 1340 | **VGS rating +/-16 V** (datasheet p.1; text kept at `refs/datasheets/txt/ipc100n04s5l-2r6.txt`) | Rejected: fails the +/-20 V requirement |
 | TI CSD18510Q5B, onsemi NVMFS5C404NL / 410NL / 426NL, Nexperia BUK7S1R0-40H, PSMN2R8-40YSD | C2876544, C604588, C900423, C900425, C6423720, C553266 | 76, 10, 23, 15, 4, 16 | | All below the 500 stock floor |
 
 No 3 x 3 mm part was found that meets 5 mohm at 10 V with stock: BSZ028N04LS and BSZ040N04LS returned no stock rows.
