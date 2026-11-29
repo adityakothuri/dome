@@ -13,3 +13,13 @@ Coordination: PCB session (dome-a-board-78, repo ~/dome-a-pcb) gave board constr
 Open risks: R1 to R6
 Schedule: on time (prompt: Gate 1 on 29 to 30 Nov)
 Next: P0-3 vendor drawings (running), then P2-3 connector usability audit in poses P1 to P4 on F4 and on the on-dish plan, then out/GATE_1_SUMMARY.md and stop for Adi
+
+## Iteration 2 (28 Nov 2026)
+Requirement: P0-3 vendor drawings, P2-3 connector usability audit, Gate 1 summary
+Changed: `layout/ports.json`, `scripts/connector_audit.py`, `refs/connectors/`
+Checks: block level only. Audit: O0 (prompt positions) fails all five connectors in P1 and the MC4 pair in P2; O4 passes all five in P1, P2a, P2b (two P3 hand-zone misses, 4 mm)
+Dims now: unchanged (F4: A 222 x 195 x 37.8, kit 470 wide, hang 90)
+Found: the right B pack laps the dish by 55 mm and needs up to 3.4 mm of underside relief (A is off-centre)
+Open risks: R1 to R6
+Schedule: Gate 1 material ready 28 Nov, one to two days ahead of the prompt
+Next: STOP at HUMAN GATE 1 (`out/GATE_1_SUMMARY.md`). After approval: `pcb_envelope/` v1 to the PCB session (due 1 Dec), then Phase 3 shell CAD against the Starlink STEP
