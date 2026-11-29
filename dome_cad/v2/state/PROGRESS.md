@@ -77,3 +77,10 @@ Dims now: unchanged (A 235.9 x 201 x 36.9, kit 492 wide)
 Not done in A-3: the adapter as one new solid (plate with the new holes + tip with rails, nose blocks, plug well and cover), and the cable path from A's Starlink exit to the dish's plugs. The latch itself is v41's, verified in CAD only, never on a real dish
 Open risks: R1 to R11
 Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 strap, A-11 drip edges, wall scan; Phase 4 dock detail; then section 9 audits (seeded faults, reviewer) and Gate 2
+
+## Iteration 8, 29 Nov: dimension audit after Adi's review of the first model
+- Adi: battery and Pi look too big; audit; consider Pi on the board or a board shaped round the Pi. Then: A's battery is the 57.6 Wh pack.
+- Audit against sources: battery was the wrong part (K157 137 x 110 x 28 from the brief; real pack 132 x 109 x 19, vendor page re-read today). Pi 5 board 85 x 56, ports 3 past the edge (official drawing, re-read today); the drawing gives no heights, so the 31.2 stack height (Duo, 12 mm standoffs, 16 mm USB stack) is still assumed. Pi box in the layout 92 x 56 = board + ports + 4 mm flex loop: correct in plan.
+- Consequence: floorplan F4 is no longer the right answer; thickness is now set by the Pi stack and by the board standing on the dish flank. D18 logged. Layout geometry not changed yet.
+- PCB session's connector table arrived (asks: pedestal stops at Yb 84; board 6 mm wider). On hold with the floorplan.
+- Next: block study of thinner floorplans with the 19 mm pack, after Adi's answers on the Pi stack and the lower strip.
