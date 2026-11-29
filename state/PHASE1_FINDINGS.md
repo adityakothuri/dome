@@ -135,3 +135,13 @@ All part numbers below are proposals for Gate 1. Page cites are in the named fil
 - Output polymer capacitors leak up to 500 uA each: two of them alone can equal the whole 1 mA idle budget. Needs a ceramic-only output or a measured leakage figure.
 - Charge-enable pin drawn with the pull-down fitted (charger runs with a blank MCU at the safe 13.5 V / 3 A defaults) and the pull-up as an empty footprint: Gate 1 decision.
 - Parts with no datasheet file yet: 2N7002 (C8545), bootstrap Schottky V1FM10-M3/H (C3758930, voltage rating unconfirmed), FSV12100V (empty footprints), sense resistor WSL25125L000FEA (C844900), NTC header.
+
+## F-23  HIGH  MCU intent block written (`state/intent/B08_mcu.yaml`): open points
+- U801 pins 1 to 80 plus the pad, and all 48 GPIOs, compared by script against `datasheets/rp2350b.md` and `calcs/gpio_map.md`: 0 mismatches. Independent pin audit still owed (section 20.1).
+- **Reset supervisor leaves a gap.** No stocked TPS3840 threshold both releases reset on every legal rail and holds it below the RP2350's 3.135 V minimum. As drawn (TPS3840DL30), the MCU can run between 2.955 V and 3.135 V. Either accept that window, tighten the always-on rail tolerance, or find another supervisor: Gate 1 decision.
+- **Values with no source in the repo (left TBD in the file, not filled from memory):** USB-C CC pull-downs, ADC supply filter resistor. The USB-C pin naming on J1801 is the standard's naming from memory and is flagged in the file: it must be replaced from the chosen socket's datasheet before capture.
+- ESD array USBLC6-2SC6 (C7519) has no datasheet file: its pins are declared by function only.
+- Core-supply capacitors follow the RP2350 datasheet (4.7 uF on pin 32) where it differs from the guide's board (100 nF): PWR-034 says "exactly as the guide", so this difference needs a yes.
+- Bus A pull-ups 10 k as the BQ25756 asks: the bus is effectively 100 kHz.
+- No VBUS detect on the service port (no free pin; the guide has none).
+- No datasheet files yet: core inductor AOTA-B201610S3R3-101-T (C42411119), crystal ABM8-272-T3 (C20625731), coin-cell holder, USB-C socket, buttons, LED.

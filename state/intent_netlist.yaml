@@ -1,4 +1,13 @@
 components:
+  BT901:
+    block: B8
+    ds: MISSING
+    lcsc: TBD
+    part: TBD
+    pins:
+    - P
+    - N
+    role: CR2032 coin-cell holder
   C101:
     block: B1
     ds: state/datasheets/bulk_caps.md
@@ -315,6 +324,20 @@ components:
     - 2
     role: input damping capacitor (EVM C13)
     value: 2.2 uF 10% 100 V X7R 1210
+  C1801:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: supervisor VDD bypass (p.17, p.28)
+    value: 100 nF 0402 25 V X7R 10%
+  C1802:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: supervisor CT delay capacitor, about 204 ms (p.18, p.26)
+    value: 0.33 uF 0402 X7R 10%, >= 10 V
   C301:
     block: B3
     pins:
@@ -357,6 +380,167 @@ components:
     - 2
     role: U601 VS bypass
     value: 0.1 uF 50 V X7R 0603
+  C801:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: VREG_VIN input capacitor (HW C6)
+    value: 4.7 uF 0402 6.3 V X5R 20%
+  C802:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: regulator output capacitor at L801 / VREG_FB (HW C7)
+    value: 4.7 uF 0402 6.3 V X5R 20%
+  C803:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: VREG_AVDD filter capacitor (HW C9)
+    value: 4.7 uF 0402 6.3 V X5R 20%
+  C804:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: DVDD pin 10 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C805:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: DVDD pin 51 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C806:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: DVDD pin 32 decoupling (bottom-edge pin, furthest from the regulator)
+    value: 4.7 uF 0402 6.3 V X5R 20%
+  C807:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: IOVDD pin 5 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C808:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: IOVDD pin 15 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C809:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: IOVDD pin 24 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C810:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: IOVDD pin 29 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C811:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: IOVDD pin 41 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C812:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: IOVDD pin 50 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C813:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: IOVDD pin 60 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C814:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: IOVDD pin 76 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C815:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: QSPI_IOVDD pin 69 decoupling
+    value: 100 nF 0402 25 V X7R 10%
+  C816:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: USB_OTP_VDD pin 68 decoupling (DS p.402)
+    value: 100 nF 0402 25 V X7R 10%
+  C817:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: ADC_AVDD pin 59 decoupling (DS p.402)
+    value: 100 nF 0402 25 V X7R 10%
+  C818:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: +3V3 bulk at the MCU (HW C19)
+    value: 10 uF 0805 16 V X5R 10%
+  C819:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: crystal load capacitor on XIN (HW C3)
+    value: 15 pF 0402 50 V C0G 5%
+  C820:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: crystal load capacitor on the crystal side of R803 (HW C4)
+    value: 15 pF 0402 50 V C0G 5%
+  C821:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: flash VCC decoupling (HW C2)
+    value: 100 nF 0402 25 V X7R 10%
+  C901:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: RTC VDD decoupling (manual p.103)
+    value: 100 nF 0402 25 V X7R 10%
+  C902:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: RTC VBACKUP decoupling (manual p.104 note 2)
+    value: 100 nF 0402 25 V X7R 10%
   D101:
     block: B1
     ds: MISSING
@@ -403,6 +587,28 @@ components:
     - K
     role: Schottky footprint across the boost high-side FET Q104 (EVM D8)
     value: Schottky 12 A 100 V, TO-277
+  D1801:
+    block: B8
+    ds: MISSING
+    lcsc: C7519
+    note: 'STMicroelectronics, SOT-23-6, JLC stock 46,686 on 2026-11-29. Pins are given by FUNCTION only: the 6 pin numbers, the capacitance and the VBUS rating must
+      be read from the datasheet before capture'
+    part: USBLC6-2SC6
+    pins:
+    - IO1
+    - IO2
+    - VBUS
+    - GND
+    role: 'USB ESD array: D+, D- and VBUS clamp'
+  D1802:
+    block: B8
+    ds: MISSING
+    lcsc: TBD
+    part: TBD
+    pins:
+    - A
+    - K
+    role: status LED, lit when LED_STATUS is high
   D201:
     block: B2
     ds: MISSING
@@ -457,6 +663,38 @@ components:
     part: TBD
     pins: 2
     role: battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)
+  J1801:
+    block: B8
+    ds: MISSING
+    lcsc: TBD
+    note: pin naming and the function of every pin must be re-checked against the chosen part's datasheet before capture
+    part: TBD
+    pins:
+    - A1
+    - A4
+    - A5
+    - A6
+    - A7
+    - A8
+    - A9
+    - A12
+    - B1
+    - B4
+    - B5
+    - B6
+    - B7
+    - B8
+    - B9
+    - B12
+    - SH
+    role: service USB-C receptacle, USB 2.0, device (UFP)
+  J1802:
+    block: B8
+    dnp: true
+    note: a probe must not pull RUN up from its own supply while the board is unpowered (tps3840.md CONCERN 3)
+    part: 1x4 pads, not populated
+    pins: 4
+    role: SWD test header, bare pads, same order as the guide's debug connector + RUN
   J201:
     block: B2
     ds: MISSING
@@ -488,6 +726,17 @@ components:
     - 2
     role: power inductor between SW1 and SW2
     value: 10 uH 20%, Isat 15.5 A, Irms 10 A
+  L801:
+    block: B8
+    ds: MISSING
+    lcsc: C42411119
+    note: Abracon part named by HW p.8; no substitute (rp2350a.md CONCERN 11). Orientation must be kept at assembly
+    part: AOTA-B201610S3R3-101-T
+    pins:
+    - 1
+    - 2
+    role: core regulator inductor (HW L1). Pin 1 = dot end = DVDD side, pin 2 = VREG_LX (HW p.7 Figure 4)
+    value: 3.3 uH 0806, polarity marked
   Q101:
     block: B1
     ds: state/datasheets/bsc070n10ls5.md
@@ -895,6 +1144,42 @@ components:
     - 2
     role: input damping resistor (EVM R10; Fig 7-1 shows 2.4 ohm + 100 uF)
     value: 10R 1% 1206 0.75 W
+  R1801:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: CC1 pull-down (Rd) for a device-only receptacle
+    value: TBD (USB Type-C Rd; no source in the repo)
+  R1802:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: CC2 pull-down (Rd) for a device-only receptacle
+    value: TBD (USB Type-C Rd; no source in the repo)
+  R1803:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: RUN button resistor to GND (HW R4)
+    value: 1k 1% 0402
+  R1804:
+    block: B8
+    dnp: true
+    pins:
+    - 1
+    - 2
+    role: optional external RUN pull-up footprint, >= 100 k if ever fitted (tps3840.md pin 1, CONCERN 4)
+    value: 100k 1% 0402
+  R1805:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: status LED series resistor
+    value: 1k 1% 0402 (at most 3.47 mA even with Vf = 0; final value with the LED choice)
   R201:
     block: B2
     pins:
@@ -968,6 +1253,118 @@ components:
     - 2
     role: force-on jumper series resistor
     value: 1k 1% 0402
+  R801:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: VREG_AVDD filter resistor (HW R3)
+    value: 33R 1% 0402
+  R802:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: ADC_AVDD series filter resistor, +3V3_AON to pin 59
+    value: 'TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342)'
+  R803:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: XOUT series resistor (HW R2)
+    value: 1k 1% 0402
+  R804:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: QSPI_SS to flash /CS link (HW R10)
+    value: 0R 0402
+  R805:
+    block: B8
+    dnp: true
+    pins:
+    - 1
+    - 2
+    role: flash /CS pull-up footprint (HW R1, DNF in the guide with this flash, HW p.11)
+    value: 10k 1% 0402
+  R806:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: BOOTSEL resistor, QSPI_SS to the BOOTSEL button (HW R6)
+    value: 1k 1% 0402
+  R807:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: USB D+ series resistor (HW R7)
+    value: 27R 1% 0402
+  R808:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: USB D- series resistor (HW R8)
+    value: 27R 1% 0402
+  R809:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: bus A SDA pull-up
+    value: 10k 1% 0402
+  R810:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: bus A SCL pull-up
+    value: 10k 1% 0402
+  R901:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: coin-cell protection resistor, 100 to 1000 ohm allowed (manual p.104 note 1)
+    value: 1k 1% 0402
+  R902:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: 'EVI tie to GND: pin must not float (manual p.9, p.103)'
+    value: 10k 1% 0402
+  R903:
+    block: B8
+    pins:
+    - 1
+    - 2
+    role: 'RTC INT pull-up to +3V3_AON (manual p.9: required when used; gpio_map.md GPIO17: 10 k)'
+    value: 10k 1% 0402
+  SW1801:
+    block: B8
+    ds: MISSING
+    lcsc: TBD
+    note: '2 logical contacts; a 4-pad tactile switch pairs its pads internally: take the pairing from the part''s datasheet'
+    part: TBD
+    pins:
+    - 1
+    - 2
+    role: BOOTSEL button (HW SW1)
+  SW1802:
+    block: B8
+    ds: MISSING
+    lcsc: TBD
+    note: as SW1801
+    part: TBD
+    pins:
+    - 1
+    - 2
+    role: RUN (reset) button (HW SW2)
   TP101:
     block: B1
     pins:
@@ -1018,6 +1415,31 @@ components:
     pins:
     - 1
     role: test point GND at the charger, scope ground
+  TP1801:
+    block: B8
+    pins:
+    - 1
+    role: test point USB VBUS (not a supply of this board)
+  TP1802:
+    block: B8
+    pins:
+    - 1
+    role: test point RUN
+  TP1803:
+    block: B8
+    pins:
+    - 1
+    role: debug UART TX pad (MCU output)
+  TP1804:
+    block: B8
+    pins:
+    - 1
+    role: debug UART RX pad (MCU input)
+  TP1805:
+    block: B8
+    pins:
+    - 1
+    role: ground pad beside the UART pads
   TP201:
     block: B2
     pins:
@@ -1063,6 +1485,26 @@ components:
     pins:
     - 1
     role: test point VLOAD
+  TP801:
+    block: B8
+    pins:
+    - 1
+    role: test point +3V3_AON at the MCU
+  TP802:
+    block: B8
+    pins:
+    - 1
+    role: test point DVDD (1.1 V core)
+  TP803:
+    block: B8
+    pins:
+    - 1
+    role: test pad spare GPIO31
+  TP804:
+    block: B8
+    pins:
+    - 1
+    role: test pad spare GPIO39
   U101:
     block: B1
     ds: state/datasheets/bq25756.md
@@ -1071,6 +1513,14 @@ components:
     part: BQ25756RRVR
     pins: 37
     role: buck-boost charger controller
+  U1801:
+    block: B8
+    ds: state/datasheets/tps3840.md
+    lcsc: C2862542
+    note: 'tps3840.md verdict: no stocked variant meets both limits; DL30 can never latch reset but lets the MCU run from 2.955 V. Human decision open'
+    part: TPS3840DL30DBVR
+    pins: 5
+    role: reset supervisor on RUN, open-drain active-low, 3.0 V
   U301:
     block: B3
     ds: state/datasheets/lm74502.md
@@ -1092,16 +1542,53 @@ components:
     part: LM74502DDFR
     pins: 8
     role: load disconnect controller
+  U801:
+    block: B8
+    ds: state/datasheets/rp2350b.md
+    lcsc: C42415655
+    note: ask for stepping A4 (or A3) marking, rp2350b.md CONCERN 3
+    part: RP2350B
+    pins: 81
+    role: supervisor MCU, QFN-80; pin 81 = exposed pad = the only ground
+  U802:
+    block: B8
+    ds: state/datasheets/w25q128jv.md
+    lcsc: C97521
+    part: W25Q128JVSIQ
+    pins: 8
+    role: QSPI boot flash, SOIC-8 208 mil, QE fixed = 1
+  U901:
+    block: B8
+    ds: state/datasheets/rv-3028-c7.md
+    lcsc: C3019759
+    note: firmware must set BSM = 11, TCE = 0, CLKOE = 0 once (rv-3028-c7.md CONCERNS 1 to 3)
+    part: RV-3028-C7
+    pins: 8
+    role: real-time clock, I2C 0x52
+  Y801:
+    block: B8
+    ds: MISSING
+    lcsc: C20625731
+    note: pad numbers are those of the HW schematic (HW p.23); no crystal datasheet file in the repo. No substitute (rp2350a.md CONCERN 12)
+    part: ABM8-272-T3
+    pins: 4
+    role: 12 MHz crystal (HW X1), 4 pads
+    value: 12 MHz, CL 10 pF
 generated_by: scripts/intent_check.py from state/intent/*.yaml; do not edit by hand
 nc:
+  J1801.A8: 'SBU1, not used by a USB 2.0 device. No source in the repo: re-check with the receptacle datasheet'
+  J1801.B8: SBU2, as A8
   U101.15: 'NC: ''Leave this pin floating, do not tie to PGND'' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM''s BAT_DRV net is a shared-PCB
     artefact)'
   U101.16: 'NC: ''Leave this pin floating, do not tie to PGND'' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM''s BAT_SRC net is a shared-PCB
     artefact)'
   U101.31: 'NC: ''Leave this pin floating, do not tie to PGND'' (bq25756.md pin table, p.5). Isolated pad, no copper, no test point (the EVM''s ACDRV net is a shared-PCB
     artefact)'
+  U1801.4: 'MR, internal 100 k pull-up: ''MR can be left floating when not in use'' (tps3840.md pin 4, p.4). The reset button is on RUN as in the HW guide'
   U301.3: N.C, no connection (lm74502.md pin table, p.3)
   U601.3: N.C, no connection (lm74502.md pin table, p.3)
+  U901.1: CLKOUT, push-pull output, no resistor required and nothing in the manual forbids leaving it open (rv-3028-c7.md pin 1, manual p.9, p.103). Firmware stores
+    CLKOE = 0
 nets:
   +3V3_AON:
     class: power
@@ -1117,6 +1604,53 @@ nets:
     - C502.1
     - R504.2
     - JP601.1
+    - U801.5
+    - C807.1
+    - U801.15
+    - C808.1
+    - U801.24
+    - C809.1
+    - U801.29
+    - C810.1
+    - U801.41
+    - C811.1
+    - U801.50
+    - C812.1
+    - U801.60
+    - C813.1
+    - U801.76
+    - C814.1
+    - U801.69
+    - C815.1
+    - U801.68
+    - C816.1
+    - U801.64
+    - C801.1
+    - R801.1
+    - R802.1
+    - C818.1
+    - U802.8
+    - C821.1
+    - R805.1
+    - R809.1
+    - R810.1
+    - U901.7
+    - C901.1
+    - R903.1
+    - U1801.2
+    - C1801.1
+    - R1804.1
+    - TP801.1
+    v: 3.47
+  AM_EN:
+    class: signal
+    pins:
+    - U801.38
+    v: 3.47
+  AUX_FLT_N:
+    class: signal
+    pins:
+    - U801.42
     v: 3.47
   BATA_CN:
     class: power-high
@@ -1168,6 +1702,16 @@ nets:
     - U501.8
     - TP302.1
     v: 26.0
+  BTN_LED:
+    class: signal
+    pins:
+    - U801.47
+    v: 3.47
+  BTN_N:
+    class: signal
+    pins:
+    - U801.46
+    v: 3.47
   CHG_ACN:
     class: analog-sense
     pins:
@@ -1241,6 +1785,7 @@ nets:
     - U101.7
     - R121.1
     - R122.1
+    - U801.12
     v: 3.47
   CHG_DRV_SUP:
     class: power
@@ -1312,6 +1857,7 @@ nets:
     pins:
     - Q106.G
     - R116.1
+    - U801.13
     v: 3.47
   CHG_ICHG_RC:
     class: analog-sense
@@ -1344,6 +1890,7 @@ nets:
     pins:
     - U101.3
     - R123.1
+    - U801.7
     v: 3.47
   CHG_LODRV1:
     class: signal
@@ -1380,6 +1927,7 @@ nets:
     pins:
     - U101.6
     - R126.1
+    - U801.11
     v: 3.47
   CHG_Q101_G:
     class: signal
@@ -1452,12 +2000,14 @@ nets:
     pins:
     - U101.4
     - R124.1
+    - U801.8
     v: 3.47
   CHG_STAT2:
     class: signal
     pins:
     - U101.5
     - R125.1
+    - U801.9
     v: 3.47
   CHG_SW1:
     class: power-high
@@ -1502,6 +2052,7 @@ nets:
     pins:
     - Q105.G
     - R113.1
+    - U801.14
     v: 3.47
   CHG_VIN:
     class: power-high
@@ -1530,6 +2081,23 @@ nets:
     - R139.2
     - C136.1
     v: 87.1
+  DBG_UART_RX:
+    class: signal
+    pins:
+    - U801.44
+    - TP1804.1
+    v: 3.47
+  DBG_UART_TX:
+    class: signal
+    pins:
+    - U801.43
+    - TP1803.1
+    v: 3.47
+  ENV_EN:
+    class: signal
+    pins:
+    - U801.40
+    v: 3.47
   GND:
     class: power-high
     i: 15
@@ -1603,6 +2171,53 @@ nets:
     - C602.2
     - R601.2
     - TP305.1
+    - U801.81
+    - U801.62
+    - C801.2
+    - C802.2
+    - C803.2
+    - C804.2
+    - C805.2
+    - C806.2
+    - C807.2
+    - C808.2
+    - C809.2
+    - C810.2
+    - C811.2
+    - C812.2
+    - C813.2
+    - C814.2
+    - C815.2
+    - C816.2
+    - C817.2
+    - C818.2
+    - Y801.2
+    - Y801.4
+    - C819.2
+    - C820.2
+    - U802.4
+    - C821.2
+    - U901.5
+    - C901.2
+    - C902.2
+    - R902.2
+    - BT901.N
+    - J1801.A1
+    - J1801.A12
+    - J1801.B1
+    - J1801.B12
+    - J1801.SH
+    - R1801.2
+    - R1802.2
+    - D1801.GND
+    - SW1801.2
+    - R1803.2
+    - U1801.3
+    - C1801.2
+    - C1802.2
+    - J1802.2
+    - TP1805.1
+    - D1802.K
     v: 0
   HUB_FG1:
     class: signal
@@ -1685,6 +2300,9 @@ nets:
     pins:
     - U101.1
     - U501.5
+    - U801.78
+    - R810.2
+    - U901.3
     v: 3.47
   I2C_A_SDA:
     class: signal
@@ -1692,12 +2310,33 @@ nets:
     pins:
     - U101.2
     - U501.4
+    - U801.77
+    - R809.2
+    - U901.4
+    v: 3.47
+  I2C_PI_SCL:
+    class: signal
+    pins:
+    - U801.80
+    v: 3.47
+  I2C_PI_SDA:
+    class: signal
+    note: MCU side of the Pi-link isolator
+    pins:
+    - U801.79
     v: 3.47
   INA_ALERT_N:
     class: signal
     pins:
     - U501.3
     - R504.1
+    - U801.16
+    v: 3.47
+  LED_STATUS:
+    class: signal
+    pins:
+    - U801.45
+    - R1805.1
     v: 3.47
   LOAD_EN:
     class: signal
@@ -1705,6 +2344,303 @@ nets:
     - U601.1
     - R601.1
     - R602.1
+    - U801.18
+    v: 3.47
+  MCU_ADC_AVDD:
+    class: power
+    i: 0.001
+    note: ADC supply and reference; compromised below 2.97 V (DS p.1342). i is an allowance, not a datasheet figure
+    pins:
+    - R802.2
+    - C817.1
+    - U801.59
+    v: 3.47
+  MCU_DVDD:
+    class: power
+    i: 0.2
+    note: 1.1 V core, 1.05 to 1.16 V (DS p.1341). VREG_FB is fed from the output capacitor C802 (DS p.413). Abs max 1.21 V
+    pins:
+    - L801.1
+    - C802.1
+    - U801.65
+    - U801.10
+    - C804.1
+    - U801.32
+    - C806.1
+    - U801.51
+    - C805.1
+    - TP802.1
+    v: 1.16
+  MCU_FLASH_SS:
+    class: signal
+    pins:
+    - R804.2
+    - U802.1
+    - R805.2
+    v: 3.47
+  MCU_LED_A:
+    class: signal
+    pins:
+    - R1805.2
+    - D1802.A
+    v: 3.47
+  MCU_QSPI_SCLK:
+    class: signal
+    pins:
+    - U801.71
+    - U802.6
+    v: 3.47
+  MCU_QSPI_SD0:
+    class: signal
+    pins:
+    - U801.72
+    - U802.5
+    v: 3.47
+  MCU_QSPI_SD1:
+    class: signal
+    pins:
+    - U801.74
+    - U802.2
+    v: 3.47
+  MCU_QSPI_SD2:
+    class: signal
+    pins:
+    - U801.73
+    - U802.3
+    v: 3.47
+  MCU_QSPI_SD3:
+    class: signal
+    pins:
+    - U801.70
+    - U802.7
+    v: 3.47
+  MCU_QSPI_SS:
+    class: signal
+    note: 'boot strap: nothing else on this net (rp2350a.md CONCERN 13)'
+    pins:
+    - U801.75
+    - R804.1
+    - R806.1
+    v: 3.47
+  MCU_RTC_CELL:
+    class: power
+    i: 0.004
+    note: CR2032 positive. v is an allowance for a fresh 3 V cell; i = short-circuit bound through R901 (3.3 V / 1 k)
+    pins:
+    - BT901.P
+    - R901.1
+    v: 3.3
+  MCU_RTC_EVI:
+    class: signal
+    pins:
+    - U901.8
+    - R902.1
+    v: 3.47
+  MCU_RTC_VBACKUP:
+    class: power
+    i: 0.001
+    note: backup current 115 nA typ in LSM (manual p.97)
+    pins:
+    - U901.6
+    - R901.2
+    - C902.1
+    v: 3.3
+  MCU_RUN:
+    class: signal
+    pins:
+    - U801.35
+    - SW1802.1
+    - U1801.1
+    - R1804.2
+    - TP1802.1
+    - J1802.4
+    v: 3.47
+  MCU_RUN_BTN:
+    class: signal
+    pins:
+    - SW1802.2
+    - R1803.1
+    v: 3.47
+  MCU_SUP_CT:
+    class: signal
+    note: abs max 5.5 V (tps3840.md p.5)
+    pins:
+    - U1801.5
+    - C1802.1
+    v: 3.47
+  MCU_SWCLK:
+    class: signal
+    pins:
+    - U801.33
+    - J1802.1
+    v: 3.47
+  MCU_SWDIO:
+    class: signal
+    pins:
+    - U801.34
+    - J1802.3
+    v: 3.47
+  MCU_USB_BOOT:
+    class: signal
+    note: BOOTSEL button side of the 1 k (HW net ~USB_BOOT)
+    pins:
+    - R806.2
+    - SW1801.1
+    v: 3.47
+  MCU_USB_CC1:
+    class: signal
+    pins:
+    - J1801.A5
+    - R1801.1
+    v: 5.5
+  MCU_USB_CC2:
+    class: signal
+    pins:
+    - J1801.B5
+    - R1802.1
+    v: 5.5
+  MCU_USB_CONN_DM:
+    class: diff-pair
+    pins:
+    - R808.2
+    - J1801.A7
+    - J1801.B7
+    - D1801.IO2
+    v: 3.47
+  MCU_USB_CONN_DP:
+    class: diff-pair
+    pins:
+    - R807.2
+    - J1801.A6
+    - J1801.B6
+    - D1801.IO1
+    v: 3.47
+  MCU_USB_DM:
+    class: diff-pair
+    pins:
+    - U801.66
+    - R808.1
+    v: 3.47
+  MCU_USB_DP:
+    class: diff-pair
+    pins:
+    - U801.67
+    - R807.1
+    v: 3.47
+  MCU_USB_VBUS:
+    class: power
+    i: 0.001
+    note: 'NOT a supply: the board is battery powered. No VBUS detect: the HW guide has none (rp2350_minimal_design.md 2.6) and no GPIO is allocated. v is the USB
+      5 V bus allowance, not a repo-sourced figure'
+    pins:
+    - J1801.A4
+    - J1801.A9
+    - J1801.B4
+    - J1801.B9
+    - D1801.VBUS
+    - TP1801.1
+    v: 5.5
+  MCU_VREG_AVDD:
+    class: power
+    i: 0.001
+    note: about 200 uA (HW p.8); minimum 3.135 V at the pin
+    pins:
+    - R801.2
+    - C803.1
+    - U801.61
+    v: 3.47
+  MCU_VREG_LX:
+    class: power
+    i: 0.2
+    note: 'switch node: shortest possible, layer-2 copper cut-out under it (rp2350a.md layout 5)'
+    pins:
+    - U801.63
+    - L801.2
+    v: 3.47
+  MCU_XIN:
+    class: signal
+    pins:
+    - U801.30
+    - Y801.1
+    - C819.1
+    v: 3.47
+  MCU_XOUT:
+    class: signal
+    pins:
+    - U801.31
+    - R803.1
+    v: 3.47
+  MCU_XTAL_R:
+    class: signal
+    pins:
+    - R803.2
+    - Y801.3
+    - C820.1
+    v: 3.47
+  PI_3V3_PRESENT:
+    class: signal
+    pins:
+    - U801.3
+    v: 3.47
+  PI_5V_EN:
+    class: signal
+    pins:
+    - U801.4
+    v: 3.47
+  PI_5V_PG:
+    class: signal
+    pins:
+    - U801.6
+    v: 3.47
+  PI_HEARTBEAT:
+    class: signal
+    pins:
+    - U801.1
+    v: 3.47
+  PI_SHDN_REQ_N:
+    class: signal
+    pins:
+    - U801.2
+    v: 3.47
+  PORT1_EN:
+    class: signal
+    pins:
+    - U801.19
+    v: 3.47
+  PORT1_ISENSE:
+    class: analog-sense
+    pins:
+    - U801.52
+    v: 3.47
+  PORT1_OC_N:
+    class: signal
+    pins:
+    - U801.20
+    v: 3.47
+  PORT1_VSENSE:
+    class: analog-sense
+    pins:
+    - U801.49
+    v: 3.47
+  PORT2_EN:
+    class: signal
+    pins:
+    - U801.21
+    v: 3.47
+  PORT2_ISENSE:
+    class: analog-sense
+    pins:
+    - U801.54
+    v: 3.47
+  PORT2_OC_N:
+    class: signal
+    pins:
+    - U801.22
+    v: 3.47
+  PORT2_VSENSE:
+    class: analog-sense
+    pins:
+    - U801.53
     v: 3.47
   PV_CONN_P:
     class: power-high
@@ -1754,6 +2690,80 @@ nets:
     - R202.1
     - D202.K
     v: 14
+  RTC_INT_N:
+    class: signal
+    pins:
+    - U801.17
+    - U901.2
+    - R903.2
+    v: 3.47
+  SL_BOOST_EN:
+    class: signal
+    pins:
+    - U801.25
+    v: 3.47
+  SL_FLT_N:
+    class: signal
+    pins:
+    - U801.27
+    v: 3.47
+  SL_IMON:
+    class: analog-sense
+    pins:
+    - U801.55
+    v: 3.47
+  SL_PG:
+    class: signal
+    pins:
+    - U801.26
+    v: 3.47
+  SL_SW_EN:
+    class: signal
+    pins:
+    - U801.23
+    v: 3.47
+  SL_VOUT_SENSE:
+    class: analog-sense
+    pins:
+    - U801.56
+    v: 3.47
+  SP1_EN:
+    class: signal
+    pins:
+    - U801.28
+    v: 3.47
+  SP1_IMON:
+    class: analog-sense
+    pins:
+    - U801.57
+    v: 3.47
+  SP2_EN:
+    class: signal
+    pins:
+    - U801.36
+    v: 3.47
+  SP2_IMON:
+    class: analog-sense
+    pins:
+    - U801.58
+    v: 3.47
+  SPARE_GPIO31:
+    class: signal
+    pins:
+    - U801.39
+    - TP803.1
+    v: 3.47
+  SPARE_GPIO39:
+    class: signal
+    pins:
+    - U801.48
+    - TP804.1
+    v: 3.47
+  SP_FLT_N:
+    class: signal
+    pins:
+    - U801.37
+    v: 3.47
   VBAT_SYS:
     class: power-high
     i: 15

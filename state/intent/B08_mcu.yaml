@@ -1,0 +1,343 @@
+# Intent netlist: supervisor MCU (B8), RTC (B9), service / debug (B18), bus-A I2C pull-ups.
+# Page tags: DS = RP2350 datasheet, HW = "Hardware design with RP2350", both as cited in
+# state/datasheets/rp2350b.md (PDF page index). Every U801 pin number is from rp2350b.md section 2.
+# GPIO -> net is state/calcs/gpio_map.md, unchanged.
+block: B8
+also_blocks: [9, 18]
+title: Supervisor MCU (RP2350B, flash, crystal, core regulator), RTC, service USB-C and debug
+sources: [state/calcs/gpio_map.md, state/calcs/i2c_map.md, state/datasheets/rp2350b.md, state/datasheets/rp2350_minimal_design.md,
+          state/datasheets/rp2350a.md, state/datasheets/w25q128jv.md, state/datasheets/rv-3028-c7.md, state/datasheets/tps3840.md]
+status: "PROPOSED. Open: USB-C receptacle part and pin names (J1801), CC pull-down value (no source in the repo), ADC_AVDD filter
+  resistor value, USB ESD array pin numbers, coin-cell holder, buttons, LED. TPS3840DL30 cannot keep the MCU in reset below 3.135 V
+  (tps3840.md verdict): needs a human decision"
+
+components:
+  # ---- B8: MCU. rp2350b.md section 2 (80 pins, DS p.1333 to p.1336) + exposed pad numbered 81 on the HW symbol (HW p.23)
+  U801: {role: "supervisor MCU, QFN-80; pin 81 = exposed pad = the only ground", part: RP2350B, lcsc: C42415655, pins: 81,
+         ds: state/datasheets/rp2350b.md, note: "ask for stepping A4 (or A3) marking, rp2350b.md CONCERN 3"}
+
+  # ---- B8: core regulator, exactly the HW reference: rp2350b.md 4.3 / 4.4 (HW p.8, p.23), rp2350_minimal_design.md 2.2
+  L801: {role: "core regulator inductor (HW L1). Pin 1 = dot end = DVDD side, pin 2 = VREG_LX (HW p.7 Figure 4)", part: AOTA-B201610S3R3-101-T,
+         lcsc: C42411119, value: "3.3 uH 0806, polarity marked", pins: [1, 2], ds: MISSING,
+         note: "Abracon part named by HW p.8; no substitute (rp2350a.md CONCERN 11). Orientation must be kept at assembly"}
+  C801: {role: "VREG_VIN input capacitor (HW C6)", value: "4.7 uF 0402 6.3 V X5R 20%", pins: [1, 2]}
+  C802: {role: "regulator output capacitor at L801 / VREG_FB (HW C7)", value: "4.7 uF 0402 6.3 V X5R 20%", pins: [1, 2]}
+  R801: {role: "VREG_AVDD filter resistor (HW R3)", value: "33R 1% 0402", pins: [1, 2]}
+  C803: {role: "VREG_AVDD filter capacitor (HW C9)", value: "4.7 uF 0402 6.3 V X5R 20%", pins: [1, 2]}
+
+  # ---- B8: DVDD decoupling. rp2350b.md 4.2 and CONCERN 4: 100 nF at pins 10 and 51, 4.7 uF at pin 32 (DS p.401, p.413).
+  # The HW board fits 100 nF on all three (HW p.23); rp2350b.md says follow the datasheet. Judgement call, reported.
+  C804: {role: "DVDD pin 10 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C805: {role: "DVDD pin 51 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C806: {role: "DVDD pin 32 decoupling (bottom-edge pin, furthest from the regulator)", value: "4.7 uF 0402 6.3 V X5R 20%", pins: [1, 2]}
+
+  # ---- B8: 3.3 V decoupling, one 100 nF per supply pin (HW p.9 rule; rp2350b.md 4.2 count for a 4-layer board: 11) + bulk (HW C19)
+  C807: {role: "IOVDD pin 5 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C808: {role: "IOVDD pin 15 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C809: {role: "IOVDD pin 24 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C810: {role: "IOVDD pin 29 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C811: {role: "IOVDD pin 41 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C812: {role: "IOVDD pin 50 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C813: {role: "IOVDD pin 60 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C814: {role: "IOVDD pin 76 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C815: {role: "QSPI_IOVDD pin 69 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C816: {role: "USB_OTP_VDD pin 68 decoupling (DS p.402)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C818: {role: "+3V3 bulk at the MCU (HW C19)", value: "10 uF 0805 16 V X5R 10%", pins: [1, 2]}
+
+  # ---- B8: ADC_AVDD. rp2350b.md pin 59 and CONCERN 12: own 100 nF close to the pin (DS p.402) and "consider an RC filter".
+  # No document in the repo gives a filter resistor value (rp2350_minimal_design.md CONCERN 6), so R802 is TBD.
+  R802: {role: "ADC_AVDD series filter resistor, +3V3_AON to pin 59", value: "TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342)", pins: [1, 2]}
+  C817: {role: "ADC_AVDD pin 59 decoupling (DS p.402)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+
+  # ---- B8: crystal. rp2350b.md 4.3 / 4.4 (HW p.14, p.23): X1 pad 1 = XIN, pad 3 = R2 / C4, pads 2 and 4 = GND
+  Y801: {role: "12 MHz crystal (HW X1), 4 pads", part: ABM8-272-T3, lcsc: C20625731, value: "12 MHz, CL 10 pF", pins: 4, ds: MISSING,
+         note: "pad numbers are those of the HW schematic (HW p.23); no crystal datasheet file in the repo. No substitute (rp2350a.md CONCERN 12)"}
+  C819: {role: "crystal load capacitor on XIN (HW C3)", value: "15 pF 0402 50 V C0G 5%", pins: [1, 2]}
+  C820: {role: "crystal load capacitor on the crystal side of R803 (HW C4)", value: "15 pF 0402 50 V C0G 5%", pins: [1, 2]}
+  R803: {role: "XOUT series resistor (HW R2)", value: "1k 1% 0402", pins: [1, 2]}
+
+  # ---- B8: QSPI flash + BOOTSEL resistor. w25q128jv.md section 2 (p.6) for U802 pins; rp2350b.md 4.3 / 4.4 (HW p.11, p.23) for the circuit
+  U802: {role: "QSPI boot flash, SOIC-8 208 mil, QE fixed = 1", part: W25Q128JVSIQ, lcsc: C97521, pins: 8, ds: state/datasheets/w25q128jv.md}
+  C821: {role: "flash VCC decoupling (HW C2)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  R804: {role: "QSPI_SS to flash /CS link (HW R10)", value: "0R 0402", pins: [1, 2]}
+  R805: {role: "flash /CS pull-up footprint (HW R1, DNF in the guide with this flash, HW p.11)", value: "10k 1% 0402", pins: [1, 2], dnp: true}
+  R806: {role: "BOOTSEL resistor, QSPI_SS to the BOOTSEL button (HW R6)", value: "1k 1% 0402", pins: [1, 2]}
+
+  # ---- B8: USB series resistors, close to U801 (rp2350b.md pins 66, 67: DS p.1335; HW p.16, p.23 R7, R8)
+  R807: {role: "USB D+ series resistor (HW R7)", value: "27R 1% 0402", pins: [1, 2]}
+  R808: {role: "USB D- series resistor (HW R8)", value: "27R 1% 0402", pins: [1, 2]}
+
+  # ---- B8: bus A pull-ups (i2c_map.md: one pair, to +3V3_AON). Value choice:
+  #   bq25756.md pins 1, 2 (p.3): "Connect SCL to the logic rail through a 10k resistor"  <- the only device that names a value as a pin requirement
+  #   ina228.md (p.35) and sht40.md (p.3) typical circuits: 10 k.  sht40.md (p.9): minimum 390 ohm.
+  #   ina228.md (p.6) and rv-3028-c7.md (p.98): VOL 0.4 V at 3 mA -> R >= (3.47 - 0.4) / 3 mA = 1.02 k.
+  #   10 k meets all four. Rise time with 10 k: tr = 0.8473 x R x Cb, so 1 us (standard mode, pca9306.md p.18) allows Cb <= 118 pF and
+  #   300 ns (fast mode) only 35 pF: bus A is a 100 kHz bus with this value unless the measured bus capacitance says otherwise.
+  R809: {role: "bus A SDA pull-up", value: "10k 1% 0402", pins: [1, 2]}
+  R810: {role: "bus A SCL pull-up", value: "10k 1% 0402", pins: [1, 2]}
+
+  # ---- B8: test points
+  TP801: {role: "test point +3V3_AON at the MCU", pins: [1]}
+  TP802: {role: "test point DVDD (1.1 V core)", pins: [1]}
+  TP803: {role: "test pad spare GPIO31", pins: [1]}
+  TP804: {role: "test pad spare GPIO39", pins: [1]}
+
+  # ---- B9: RTC. rv-3028-c7.md section 2 (manual p.9) for pins; section 8 circuit 7.2 (manual p.104) for the parts
+  U901: {role: "real-time clock, I2C 0x52", part: RV-3028-C7, lcsc: C3019759, pins: 8, ds: state/datasheets/rv-3028-c7.md,
+         note: "firmware must set BSM = 11, TCE = 0, CLKOE = 0 once (rv-3028-c7.md CONCERNS 1 to 3)"}
+  C901: {role: "RTC VDD decoupling (manual p.103)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C902: {role: "RTC VBACKUP decoupling (manual p.104 note 2)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  R901: {role: "coin-cell protection resistor, 100 to 1000 ohm allowed (manual p.104 note 1)", value: "1k 1% 0402", pins: [1, 2]}
+  R902: {role: "EVI tie to GND: pin must not float (manual p.9, p.103)", value: "10k 1% 0402", pins: [1, 2]}
+  R903: {role: "RTC INT pull-up to +3V3_AON (manual p.9: required when used; gpio_map.md GPIO17: 10 k)", value: "10k 1% 0402", pins: [1, 2]}
+  BT901: {role: "CR2032 coin-cell holder", part: TBD, lcsc: TBD, pins: [P, N], ds: MISSING}
+
+  # ---- B18: service USB-C, device only. Not in the HW guide (micro-USB there): rp2350_minimal_design.md CONCERN 4.
+  # Pin names are the standard 16-pin USB 2.0 Type-C receptacle names; NO document in the repo gives them.
+  J1801: {role: "service USB-C receptacle, USB 2.0, device (UFP)", part: TBD, lcsc: TBD,
+          pins: [A1, A4, A5, A6, A7, A8, A9, A12, B1, B4, B5, B6, B7, B8, B9, B12, SH], ds: MISSING,
+          note: "pin naming and the function of every pin must be re-checked against the chosen part's datasheet before capture"}
+  R1801: {role: "CC1 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo)", pins: [1, 2]}
+  R1802: {role: "CC2 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo)", pins: [1, 2]}
+  D1801: {role: "USB ESD array: D+, D- and VBUS clamp", part: USBLC6-2SC6, lcsc: C7519, pins: [IO1, IO2, VBUS, GND], ds: MISSING,
+          note: "STMicroelectronics, SOT-23-6, JLC stock 46,686 on 2026-11-29. Pins are given by FUNCTION only: the 6 pin numbers, the
+            capacitance and the VBUS rating must be read from the datasheet before capture"}
+  TP1801: {role: "test point USB VBUS (not a supply of this board)", pins: [1]}
+
+  # ---- B18: BOOTSEL and RUN buttons (HW p.23: SW1 on USB_BOOT to GND; SW2 from RUN to R4 1 k to GND)
+  SW1801: {role: "BOOTSEL button (HW SW1)", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING,
+           note: "2 logical contacts; a 4-pad tactile switch pairs its pads internally: take the pairing from the part's datasheet"}
+  SW1802: {role: "RUN (reset) button (HW SW2)", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING, note: "as SW1801"}
+  R1803: {role: "RUN button resistor to GND (HW R4)", value: "1k 1% 0402", pins: [1, 2]}
+
+  # ---- B18: reset supervisor. tps3840.md section 2 (p.4) for pins, section 8 "Dome A circuit proposed", CONCERNS 1 to 6
+  U1801: {role: "reset supervisor on RUN, open-drain active-low, 3.0 V", part: TPS3840DL30DBVR, lcsc: C2862542, pins: 5, ds: state/datasheets/tps3840.md,
+          note: "tps3840.md verdict: no stocked variant meets both limits; DL30 can never latch reset but lets the MCU run from 2.955 V. Human decision open"}
+  C1801: {role: "supervisor VDD bypass (p.17, p.28)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C1802: {role: "supervisor CT delay capacitor, about 204 ms (p.18, p.26)", value: "0.33 uF 0402 X7R 10%, >= 10 V", pins: [1, 2]}
+  R1804: {role: "optional external RUN pull-up footprint, >= 100 k if ever fitted (tps3840.md pin 1, CONCERN 4)", value: "100k 1% 0402", pins: [1, 2], dnp: true}
+  TP1802: {role: "test point RUN", pins: [1]}
+
+  # ---- B18: SWD pads. rp2350b.md 4.3 (HW p.23 J4: 1 SWCLK, 2 GND, 3 SWD), no series resistors; pad 4 = RUN added
+  J1802: {role: "SWD test header, bare pads, same order as the guide's debug connector + RUN", part: "1x4 pads, not populated", pins: 4, dnp: true,
+          note: "a probe must not pull RUN up from its own supply while the board is unpowered (tps3840.md CONCERN 3)"}
+
+  # ---- B18: debug UART pads (gpio_map.md GPIO34, GPIO35) and status LED (GPIO36)
+  TP1803: {role: "debug UART TX pad (MCU output)", pins: [1]}
+  TP1804: {role: "debug UART RX pad (MCU input)", pins: [1]}
+  TP1805: {role: "ground pad beside the UART pads", pins: [1]}
+  D1802: {role: "status LED, lit when LED_STATUS is high", part: TBD, lcsc: TBD, pins: [A, K], ds: MISSING}
+  R1805: {role: "status LED series resistor", value: "1k 1% 0402 (at most 3.47 mA even with Vf = 0; final value with the LED choice)", pins: [1, 2]}
+
+nets:
+  # ---- supplies
+  +3V3_AON:
+    pins:
+      # U801 IOVDD x 8 (rp2350b.md 2.1, DS p.1335), each with its 100 nF
+      - U801.5
+      - C807.1
+      - U801.15
+      - C808.1
+      - U801.24
+      - C809.1
+      - U801.29
+      - C810.1
+      - U801.41
+      - C811.1
+      - U801.50
+      - C812.1
+      - U801.60
+      - C813.1
+      - U801.76
+      - C814.1
+      # QSPI_IOVDD (69) and USB_OTP_VDD (68), own capacitor each (rp2350b.md 4.2)
+      - U801.69
+      - C815.1
+      - U801.68
+      - C816.1
+      # VREG_VIN (64) with C801; VREG_AVDD filter input; ADC_AVDD filter input; bulk (HW p.23)
+      - U801.64
+      - C801.1
+      - R801.1
+      - R802.1
+      - C818.1
+      # flash VCC (w25q128jv.md pin 8) and the unfitted /CS pull-up
+      - U802.8
+      - C821.1
+      - R805.1
+      # bus A pull-ups
+      - R809.1
+      - R810.1
+      # RTC VDD (rv-3028-c7.md pin 7) and INT pull-up
+      - U901.7
+      - C901.1
+      - R903.1
+      # supervisor VDD (tps3840.md pin 2), unfitted RUN pull-up, test point
+      - U1801.2
+      - C1801.1
+      - R1804.1
+      - TP801.1
+  GND:
+    pins:
+      # U801 exposed pad and VREG_PGND (rp2350b.md pins 81, 62)
+      - U801.81
+      - U801.62
+      - C801.2
+      - C802.2
+      - C803.2
+      - C804.2
+      - C805.2
+      - C806.2
+      - C807.2
+      - C808.2
+      - C809.2
+      - C810.2
+      - C811.2
+      - C812.2
+      - C813.2
+      - C814.2
+      - C815.2
+      - C816.2
+      - C817.2
+      - C818.2
+      # crystal pads 2 and 4, load capacitors (HW p.23)
+      - Y801.2
+      - Y801.4
+      - C819.2
+      - C820.2
+      # flash GND (w25q128jv.md pin 4)
+      - U802.4
+      - C821.2
+      # RTC VSS (rv-3028-c7.md pin 5), EVI tie, coin cell negative
+      - U901.5
+      - C901.2
+      - C902.2
+      - R902.2
+      - BT901.N
+      # USB-C grounds and shell (shell to GND as the guide does on its connector, HW p.21), CC pull-downs, ESD array
+      - J1801.A1
+      - J1801.A12
+      - J1801.B1
+      - J1801.B12
+      - J1801.SH
+      - R1801.2
+      - R1802.2
+      - D1801.GND
+      # buttons, supervisor GND (tps3840.md pin 3), SWD pad 2, UART ground pad, LED
+      - SW1801.2
+      - R1803.2
+      - U1801.3
+      - C1801.2
+      - C1802.2
+      - J1802.2
+      - TP1805.1
+      - D1802.K
+
+  # ---- core regulator (rp2350b.md 4.3: pin 65 FB to the L1 / C7 node, pin 63 LX to L1, pin 61 to the R3 / C9 junction; DS p.18: 200 mA max)
+  MCU_DVDD:      {class: power, v: 1.16, i: 0.2, pins: [L801.1, C802.1, U801.65, U801.10, C804.1, U801.32, C806.1, U801.51, C805.1, TP802.1],
+                  note: "1.1 V core, 1.05 to 1.16 V (DS p.1341). VREG_FB is fed from the output capacitor C802 (DS p.413). Abs max 1.21 V"}
+  MCU_VREG_LX:   {class: power, v: 3.47, i: 0.2, pins: [U801.63, L801.2], note: "switch node: shortest possible, layer-2 copper cut-out under it (rp2350a.md layout 5)"}
+  MCU_VREG_AVDD: {class: power, v: 3.47, i: 0.001, pins: [R801.2, C803.1, U801.61], note: "about 200 uA (HW p.8); minimum 3.135 V at the pin"}
+  MCU_ADC_AVDD:  {class: power, v: 3.47, i: 0.001, pins: [R802.2, C817.1, U801.59], note: "ADC supply and reference; compromised below 2.97 V (DS p.1342). i is an allowance, not a datasheet figure"}
+
+  # ---- crystal (HW p.23)
+  MCU_XIN:    {class: signal, v: 3.47, pins: [U801.30, Y801.1, C819.1]}
+  MCU_XOUT:   {class: signal, v: 3.47, pins: [U801.31, R803.1]}
+  MCU_XTAL_R: {class: signal, v: 3.47, pins: [R803.2, Y801.3, C820.1]}
+
+  # ---- QSPI: U801 pins 70 to 75 (rp2350b.md) to U802 (w25q128jv.md p.6): SD0 = DI pin 5, SD1 = DO pin 2, SD2 = IO2 pin 3, SD3 = IO3 pin 7, SCLK = pin 6
+  MCU_QSPI_SCLK: {class: signal, v: 3.47, pins: [U801.71, U802.6]}
+  MCU_QSPI_SD0:  {class: signal, v: 3.47, pins: [U801.72, U802.5]}
+  MCU_QSPI_SD1:  {class: signal, v: 3.47, pins: [U801.74, U802.2]}
+  MCU_QSPI_SD2:  {class: signal, v: 3.47, pins: [U801.73, U802.3]}
+  MCU_QSPI_SD3:  {class: signal, v: 3.47, pins: [U801.70, U802.7]}
+  MCU_QSPI_SS:   {class: signal, v: 3.47, pins: [U801.75, R804.1, R806.1], note: "boot strap: nothing else on this net (rp2350a.md CONCERN 13)"}
+  MCU_FLASH_SS:  {class: signal, v: 3.47, pins: [R804.2, U802.1, R805.2]}
+  MCU_USB_BOOT:  {class: signal, v: 3.47, pins: [R806.2, SW1801.1], note: "BOOTSEL button side of the 1 k (HW net ~USB_BOOT)"}
+
+  # ---- RUN (rp2350b.md pin 35; HW p.23; tps3840.md pin 1 RESET open-drain). Internal pull-up about 50 k to IOVDD is the pull-up (DS p.18)
+  MCU_RUN:     {class: signal, v: 3.47, pins: [U801.35, SW1802.1, U1801.1, R1804.2, TP1802.1, J1802.4]}
+  MCU_RUN_BTN: {class: signal, v: 3.47, pins: [SW1802.2, R1803.1]}
+  MCU_SUP_CT:  {class: signal, v: 3.47, pins: [U1801.5, C1802.1], note: "abs max 5.5 V (tps3840.md p.5)"}
+
+  # ---- SWD (rp2350b.md pins 33, 34; header order from HW p.23 J4)
+  MCU_SWCLK: {class: signal, v: 3.47, pins: [U801.33, J1802.1]}
+  MCU_SWDIO: {class: signal, v: 3.47, pins: [U801.34, J1802.3]}
+
+  # ---- USB (rp2350b.md pins 67 DP, 66 DM; 27 ohm series, DS p.1335). Connector side: Type-C standard names, see J1801 note
+  MCU_USB_DP:      {class: diff-pair, v: 3.47, pins: [U801.67, R807.1]}
+  MCU_USB_DM:      {class: diff-pair, v: 3.47, pins: [U801.66, R808.1]}
+  MCU_USB_CONN_DP: {class: diff-pair, v: 3.47, pins: [R807.2, J1801.A6, J1801.B6, D1801.IO1]}
+  MCU_USB_CONN_DM: {class: diff-pair, v: 3.47, pins: [R808.2, J1801.A7, J1801.B7, D1801.IO2]}
+  MCU_USB_CC1:     {class: signal, v: 5.5, pins: [J1801.A5, R1801.1]}
+  MCU_USB_CC2:     {class: signal, v: 5.5, pins: [J1801.B5, R1802.1]}
+  MCU_USB_VBUS:    {class: power, v: 5.5, i: 0.001, pins: [J1801.A4, J1801.A9, J1801.B4, J1801.B9, D1801.VBUS, TP1801.1],
+                    note: "NOT a supply: the board is battery powered. No VBUS detect: the HW guide has none (rp2350_minimal_design.md 2.6) and no GPIO
+                      is allocated. v is the USB 5 V bus allowance, not a repo-sourced figure"}
+
+  # ---- RTC (rv-3028-c7.md pins 6, 8; manual p.104 circuit 7.2)
+  MCU_RTC_VBACKUP: {class: power, v: 3.3, i: 0.001, pins: [U901.6, R901.2, C902.1], note: "backup current 115 nA typ in LSM (manual p.97)"}
+  MCU_RTC_CELL:    {class: power, v: 3.3, i: 0.004, pins: [BT901.P, R901.1], note: "CR2032 positive. v is an allowance for a fresh 3 V cell; i = short-circuit bound through R901 (3.3 V / 1 k)"}
+  MCU_RTC_EVI:     {class: signal, v: 3.47, pins: [U901.8, R902.1]}
+
+  # ---- status LED (gpio_map.md GPIO36 -> R1805 -> LED -> GND)
+  MCU_LED_A: {class: signal, v: 3.47, pins: [R1805.2, D1802.A]}
+
+  # ---- spare GPIOs to test pads (names as in gpio_map.md)
+  SPARE_GPIO31: {class: signal, v: 3.47, pins: [U801.39, TP803.1]}
+  SPARE_GPIO39: {class: signal, v: 3.47, pins: [U801.48, TP804.1]}
+
+  # ---- shared GPIO nets: gpio_map.md GPIO -> package pin (rp2350b.md section 3). GPIO number in the trailing comment
+  I2C_A_SDA:      {pins: [U801.77, R809.2, U901.4]}   # GPIO0; RTC SDA = pin 4 (manual p.9)
+  I2C_A_SCL:      {pins: [U801.78, R810.2, U901.3]}   # GPIO1; RTC SCL = pin 3
+  I2C_PI_SDA:     {pins: [U801.79]}   # GPIO2
+  I2C_PI_SCL:     {pins: [U801.80]}   # GPIO3
+  PI_HEARTBEAT:   {pins: [U801.1]}    # GPIO4
+  PI_SHDN_REQ_N:  {pins: [U801.2]}    # GPIO5, driven open-drain only (PRT-014); its pull-up is in B10
+  PI_3V3_PRESENT: {pins: [U801.3]}    # GPIO6
+  PI_5V_EN:       {pins: [U801.4]}    # GPIO7
+  PI_5V_PG:       {pins: [U801.6]}    # GPIO8
+  CHG_INT_N:      {pins: [U801.7]}    # GPIO9
+  CHG_STAT1:      {pins: [U801.8]}    # GPIO10
+  CHG_STAT2:      {pins: [U801.9]}    # GPIO11
+  CHG_PG_N:       {pins: [U801.11]}   # GPIO12
+  CHG_CE_N:       {pins: [U801.12]}   # GPIO13
+  CHG_ICHG_HI:    {pins: [U801.13]}   # GPIO14
+  CHG_VABS:       {pins: [U801.14]}   # GPIO15
+  INA_ALERT_N:    {pins: [U801.16]}   # GPIO16; pull-up belongs to B5
+  RTC_INT_N:      {pins: [U801.17, U901.2, R903.2]}   # GPIO17; RTC INT = pin 2, open-drain (manual p.9)
+  LOAD_EN:        {pins: [U801.18]}   # GPIO18
+  PORT1_EN:       {pins: [U801.19]}   # GPIO19
+  PORT1_OC_N:     {pins: [U801.20]}   # GPIO20
+  PORT2_EN:       {pins: [U801.21]}   # GPIO21
+  PORT2_OC_N:     {pins: [U801.22]}   # GPIO22
+  SL_SW_EN:       {pins: [U801.23]}   # GPIO23
+  SL_BOOST_EN:    {pins: [U801.25]}   # GPIO24
+  SL_PG:          {pins: [U801.26]}   # GPIO25
+  SL_FLT_N:       {pins: [U801.27]}   # GPIO26
+  SP1_EN:         {pins: [U801.28]}   # GPIO27
+  SP2_EN:         {pins: [U801.36]}   # GPIO28
+  SP_FLT_N:       {pins: [U801.37]}   # GPIO29
+  AM_EN:          {pins: [U801.38]}   # GPIO30
+  ENV_EN:         {pins: [U801.40]}   # GPIO32
+  AUX_FLT_N:      {pins: [U801.42]}   # GPIO33
+  DBG_UART_TX:    {pins: [U801.43, TP1803.1]}   # GPIO34
+  DBG_UART_RX:    {pins: [U801.44, TP1804.1]}   # GPIO35
+  LED_STATUS:     {pins: [U801.45, R1805.1]}    # GPIO36
+  BTN_N:          {pins: [U801.46]}   # GPIO37; button, pull-up and ESD are in B17
+  BTN_LED:        {pins: [U801.47]}   # GPIO38
+  # ADC inputs, straight to the pins; dividers and clamps are in the owning blocks (pads are not fault tolerant, rp2350b.md 3.1)
+  PORT1_VSENSE:   {pins: [U801.49]}   # GPIO40 ADC0
+  PORT1_ISENSE:   {pins: [U801.52]}   # GPIO41 ADC1
+  PORT2_VSENSE:   {pins: [U801.53]}   # GPIO42 ADC2
+  PORT2_ISENSE:   {pins: [U801.54]}   # GPIO43 ADC3
+  SL_IMON:        {pins: [U801.55]}   # GPIO44 ADC4
+  SL_VOUT_SENSE:  {pins: [U801.56]}   # GPIO45 ADC5
+  SP1_IMON:       {pins: [U801.57]}   # GPIO46 ADC6
+  SP2_IMON:       {pins: [U801.58]}   # GPIO47 ADC7
+
+nc:
+  U901.1: "CLKOUT, push-pull output, no resistor required and nothing in the manual forbids leaving it open (rv-3028-c7.md pin 1, manual p.9, p.103). Firmware stores CLKOE = 0"
+  U1801.4: "MR, internal 100 k pull-up: 'MR can be left floating when not in use' (tps3840.md pin 4, p.4). The reset button is on RUN as in the HW guide"
+  J1801.A8: "SBU1, not used by a USB 2.0 device. No source in the repo: re-check with the receptacle datasheet"
+  J1801.B8: "SBU2, as A8"
