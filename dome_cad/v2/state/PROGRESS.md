@@ -168,3 +168,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Battery taken as the 57.6 Wh flat pack of the brief (132 x 109 x 19). The TEDx wing pack (LF-H, 110 x 71 x 39) would make a wing about 63 mm thick on the dish back. To confirm with Adi.
 - Geometry limits found: no flat pack fits beside the trapezoid inside the dish outline (the triangle each side is about 6,200 mm2 against a 14,400 mm2 pack), so a hugging pack overhangs the dish side. `prelim_ports.py wing`: each B shell (139 x 126.5 x 24.9) lies with its long edge on A's slanted wall, turned 31 degrees, lower inner corner at y -180 so the dish back under it stays 1.27 mm clear with B's back face flush with A's. Kit 498 wide, B spans y -175..0. Magnetic dock (Maxnetic) on the slanted wall at about y -95, two alignment pins; carriers clear of the board parts and the wire runs. 28 of 28 checks.
 - Long side on the slant with the corner at the knee would be 475 wide but 3.9 mm proud of A. Latches, gasket and edge styling not modelled.
+
+## Iteration 22, 29 Nov: B packs upright with one arm to the trapezoid (preliminary)
+- Adi: the swept wings are terrible. Packs upright along the sides of the trapezoid, joined to it only about halfway up.
+- `prelim_ports.py up1`: each B shell (115.8 x 139 x 24.9, pack upright) stands just outside the dish's side edge, level with the trapezoid (y -151..-12), back face flush with A. One arm 40 mm tall crosses the dish back at the pack's mid height (y -81.5) to A's slanted wall, where the Maxnetic dock and two pins sit. Kit 495 wide. 28 of 28; B 1.16 mm from Starlink's STEP.
+- `up2` (packs 31 mm higher and 19.5 mm in over the dish back, kit 456) fails: the dock lands on the Pi and its plug room, and the pack touches the dish. Not pursued.
+- Not modelled: catches, gasket, fuse, arm shaping. The arm is the only link, 46 mm long: the pack's weight and any knock lever on it; no load sum yet.
