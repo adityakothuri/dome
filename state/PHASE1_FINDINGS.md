@@ -74,3 +74,13 @@ Source: `state/stock/substitute_search_2026-11-28.txt`. Listing text is not evid
 - **HAT+ back-power:** the spec says only "source current and tolerate accidental USB-C", 5 A recommended at 5.1 V, and gives no minimum header voltage. The full-current declaration lives in the EEPROM power class, and both power classes are defined for boards that do not use GPIO 2 to 27, which ours does. Needs a test on a real Pi 5 before Gate 2.
 - **Pi I2C must not share the MCU's bus directly:** the Pi has about 2 k pull-ups to its own 3.3 V, so a dead Pi loads the bus and a live Pi is a second master. Needs a bus switch or a separate MCU I2C port for the Pi link (MCU-011, PRT-014).
 - **Harness needs a Pi 3.3 V wire** so the ID EEPROM and its pull-ups are powered from the Pi, not from our always-on rail (avoids back-feeding a dead Pi). This adds a pin to CON-006's list.
+
+## F-16  HIGH  B1 reference design, B9, B11, B15 (`datasheets/bq25756evm.md`, `rv-3028-c7.md`, `cat24c32.md`, `sht40.md`)
+- **The BQ25756 EVM is a 6-layer, 2 oz board** (112 x 84 mm). A 4-layer Dome A can copy its top-side placement but not its stack. This goes straight into the layer-count justification (PLC-005): 6 layers has to be costed honestly, not dismissed.
+- **TI recommends thermal monitoring above 5 A or 100 W in open air at 25 C.** Dome A's ceiling is 8 A in a sealed box at 45 C. Together with F-09 this argues for a lower hardware charge ceiling.
+- EVM FETs and bulk capacitors are 80 V parts, so the PV TVS must clamp under 80 V for an EVM-copy BOM. Stock for the EVM's FET, inductor and capacitors: see `state/stock/substitute_search_2026-11-28.txt`.
+- EVM has no fuse, TVS or reverse-polarity parts: B2 is entirely our design. Keep footprints for snubbers, gate resistors and Schottkys across the low-side FETs as the EVM does.
+- **Wash conflict:** TI's EVM note wants a washed board; the SHT40 forbids washing and needs no-clean paste. If the board is conformal coated, the SHT40 must be the -AD1P (protective cover) version or masked. Resolve in DFM with JLCPCB's process.
+- **RTC:** backup switchover is OFF from the factory, CLKOUT is ON, and the VDD ramp must be 0.1 to 1 V/ms (so the always-on regulator's soft-start must be slowed). Firmware must write the RTC's EEPROM once at bring-up: goes in BRINGUP.md and ACCEPTANCE_TEST.md.
+- **I2C addresses so far, no collision on the MCU bus:** INA228 0x40 (strap), SHT40 0x44, RV-3028 0x52, BQ25756 0x6B. HAT EEPROM 0x50 sits on the Pi's ID pins, a different bus. Off-board BME688 and SHTC3 still to check.
+- ID EEPROM: CAT24C32WI-GT3 (C81193, 7,475 in stock), WP pull-up must be 1 k, powered from the Pi's 3.3 V.
