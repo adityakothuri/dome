@@ -17,3 +17,12 @@ My answers (all estimates, to be firmed by courtyard sums):
 - Heat: asked for a plate 9.0 mm above the board top (inductor tops <= 8.0 mm) plus aluminium pedestals down to 2.0 mm over the FET groups. Open: whether pedestals are possible.
 - Edge map I proposed: inner long = battery A + NTC; outer long = near B port; top short = Starlink out; bottom short = Pi harness + PV + GH signals + USB-A. Open: board left or right of the battery; route and exit edge for the far B dock harness (not over the battery); whether the 70 mm bottom edge holds all those connectors.
 - Pi-to-dish Ethernet cable is back in the box; no board change.
+
+## 2026-11-28, exchange 3: CAD's answers (still pending Adi's floorplan pick)
+- 70 x 100 kept; 62 x 113 dropped.
+- Standoff 2.5 mm, so 12.9 mm of part height at the inner (battery) edge, rising outward; exact per-region limits will be in `height_limits.json`.
+- Plate parallel to the board, underside 9.0 mm above the board top over the hot zone; 2 or 3 screwed aluminium blocks about 15 x 20 down to 2.0 mm above the board are fine. I owe CAD the block x, y after placement. So: inductor tops <= 8.0 mm, FET tops about 1.0 mm.
+- Edge map confirmed: inner long = battery A + NTC; outer long = near B dock (harness about 35 mm); top short = Starlink 30 V out (exit about 75 mm away) AND the far B dock harness (inner corner, about 230 mm, in an 8 mm channel past the battery's end, not over it); bottom short = Pi harness + PV + signals, with overflow allowed onto the first 20 mm of either long edge.
+- 5 M3 bosses with inserts, screws from above: 4 corners inset + 1 mid inner edge by the Mini-Fit.
+- SHT40 at the top outer corner.
+- CAD placed the board on the RIGHT of the battery (PV lead about 220 mm, signals about 100 mm). I asked for the mirror (board LEFT, PV about 100 mm, signals about 220 mm): highest-current and surge-carrying lead shortest. Awaiting confirmation.
