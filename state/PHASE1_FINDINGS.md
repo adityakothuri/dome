@@ -282,3 +282,16 @@ A fresh worker wrote its own netlists for the charger, the Starlink rail and the
 - Bus TVS: lowest IC limit on the bus is the Pi buck's 32 V input; the clamp is 81 to 86 % of it at full rated surge. 25 V capacitors on the 26 V-clamp bus: fixed by D-016 F3 (35 V parts). Q302 sees 29.2 V with a reversed pack and a live bank (40.6 V worst): 60 V FET proposed, as for the ports.
 - Shunt is fine: 53 mW at 7.3 A, 480 mW worst continuous, against 5 W.
 - Follow-ups: `calcs/thermal.md` fuse resistance (7.6 / 9.7 mohm, not 3 / 6) and lead loss; `idle_budget` clamp leakage line; hub intent block (F301 part, shunt rating text, gate capacitors, clamp).
+
+## F-36  HIGH  Logic-level FET, Pi rail revision, spare-output calc (`datasheets/nx138bk.md`, `calcs/pi_rail.md`, `calcs/spares.md`)
+- **2N7002 replaced by Nexperia NX138BKVL (C551589, Extended, stock 9,980):** 60 V, threshold 1.5 V max, 5 ohm max at 2.5 V gate, same pin order. Open for the feedback-leg position (Q105): 1 uA of off leakage raises the hold voltage by 0.25 V (capped at the 14.2 V absorb level); no candidate guarantees under 54 nA hot. Measure at 85 C or use BSS138LT1G there.
+- **Pi rail set point 5.160 V** (75.0 k + 1.00 k over 10.0 k, 0.1 %), replacing 5.208 V which could reach 5.28 V. Header sees 4.874 V worst at 5 A (floor 4.86 V) and 5.234 V at no load (ceiling 5.25 V, the CM5 figure; no Pi 5 maximum is published). Ripple and load steps not included.
+- **SPEC's "5.0 V at the header at 5 A" cannot be guaranteed** under a 5.25 V ceiling with the assumed 18 to 34 mohm harness loop; it would need under 12 mohm. PWR-007's +2 % is exceeded by 47 mV. SPEC wording for Adi.
+- Pi buck input capacitors 3 -> 5 pieces (13.7 uF effective at 14.6 V).
+- Pi buck inductor: fault peak is 93 % of saturation; Vishay IHLP4040DZER3R3M01 (C845075, stock 509, about four times the price, different footprint) passes at 63 %. Decision: accept the fault-only excursion or change part.
+- Ideal-diode FET in body-diode conduction lasts tens of seconds at 5 A before overheating, and the MCU cannot see that state (5 V sense is on the anode side).
+- **Spare outputs:** the SPEC gives no spare-output current; with 5.36 k the limit is 3.06 / 3.36 / 3.66 A, so a steady 3.4 A load can trip. 4.75 k always carries 3.4 A (max 4.13 A); 5.9 k never exceeds it.
+- Spare current reading can be 21.7 % low as drawn. Fix proposed: one TLV8802 buffering both outputs (-1.0 % worst); the clamp diodes on the ADC nets go (each uA of leakage read as 36 mA of load).
+- Spare latch-off is reset by firmware (enable low then high); one fault line serves both outputs.
+- Output pin goes to about -0.43 V at inductive turn-off against a -0.3 V limit even with TI's recommended Schottky: bench capture needed. Freewheel diode still to choose (FSV12100V is the only candidate with a datasheet file, stock 956).
+- `calcs/thermal.md` counts the spares at 3 A; at 3.4 A each switch is 0.61 W.
