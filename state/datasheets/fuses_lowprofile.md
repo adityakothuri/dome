@@ -22,8 +22,9 @@ Text copies are in `refs/datasheets/txt/` under the same names. The dimension dr
 Littelfuse.com and mouser.com refuse scripted downloads, so the Littelfuse 153 "MINI PC" holder sheet and the stand-alone 155900 holder sheet were NOT obtained.
 
 ## 1. The need
+- **Updated 2026-11-29 for D-015:** battery A is now the BatterySpace CU-JAS351 (20 AWG leads, 305 mm; 7.3 A maximum discharge, 7 A polyswitch, 12 A protection limit; charge up to 5.625 A; vendor-page figures). Only the lines that the pack change touches were revised; the fuse and holder data are unchanged.
 - Lid limit above the board: 15.6 mm (given). Bus 9.2 to 14.6 V; 80 % voltage rule needs a fuse rated >= 18.25 V DC **[calc]**.
-- Current: 7 A continuous worst case (pack protection limit), 7.3 A polyswitch behind it; charge up to 3.4 A.
+- Current: 7.3 A continuous worst case (pack maximum discharge), 7 A polyswitch, 12 A pack protection limit; charge up to 5.625 A.
 - Design air 70 C, board 85 C (PHASE1_FINDINGS F-30).
 - Must be changed in the field without soldering (SPEC 1.3, INT-005, CON-014).
 
@@ -93,7 +94,7 @@ Littelfuse.com and mouser.com refuse scripted downloads, so the Littelfuse 153 "
 | Opening | 100 %: 4 h min; 200 %: 5 s max (to 10 A) (`connectors.md` 10.3) | |
 | Re-rating (p.3) **[curve]** | about 108 % at -60 C, 100 % at 25 C, about 91 % at 125 C: about 96 % at 70 C, 94.5 % at 85 C. Note 1 on the page: "Rerating depicted in this curve is in addition to the standard derating of 25% for continuous operation" | same |
 
-Continuous capacity of the 10 A fuse **[calc]**: 10 x 0.75 x 0.96 = 7.2 A at 70 C; 7.09 A at 85 C. The pack limit is 7.0 A: 97 to 99 % of what Littelfuse allows continuously.
+Continuous capacity of the 10 A fuse **[calc]**: 10 x 0.75 x 0.96 = 7.2 A at 70 C; 7.09 A at 85 C. The pack's maximum discharge is 7.3 A: **101 to 103 % of what Littelfuse allows continuously, so this option no longer meets the maker's own derating** (it was 97 to 99 % with the 7.0 A CU-K157).
 **Stock:** 0154010.DR C206921, 3,751 (SMD, machine-placed). Spare fuses 0451010.MRL C44479, 17,600; 0453010.MR C178995, 933.
 
 ## 5. Option D: 5 x 20 mm cartridge fuse in low PCB clips
@@ -119,28 +120,28 @@ Standing height **[calc]**: at least 15.3 mm even if the blade tips touch the bo
 
 ## 7. Recommendation table
 Voltage rule: rating >= 14.6 / 0.8 = 18.25 V DC.
-| Option | Seated height | Fits 15.6 mm | 80 % voltage rule at 14.6 V | Interrupt rating at bus voltage | Field replaceable | 7 A continuous at 70 C | Stock (JLC lookup 2026-11-29) |
+| Option | Seated height | Fits 15.6 mm | 80 % voltage rule at 14.6 V | Interrupt rating at bus voltage | Field replaceable | 7.3 A continuous at 70 C | Stock (JLC lookup 2026-11-29) |
 |---|---|---|---|---|---|---|---|
-| **A. LP MINI 0891010 (10 A) in Keystone 3557-2 (recommended)** | 8.4 to 15.0 mm (bounds; measure) | yes, at either bound | yes (58 V: 25 %) | 1000 A at 58 V DC | yes, by hand, common automotive part | 7 / (10 x 0.935) = 75 % | fuse 1,335 (15 A: 4,906); holder NOT FOUND, hand-fit |
-| B. MINI 0297010 flat in Keystone 3549-2 or 3549 (fallback) | up to 9.6 / 9.2 mm (bound) | yes | yes (32 V: 46 %) | 1000 A at 32 V DC | yes, the most common blade fuse | 75 % | fuse 7,632; holders NOT FOUND, hand-fit |
-| C. OMNI-BLOK 0154010.DR (10 A, NANO2) | 3.81 mm | yes | yes (125 V: 12 %) | 400 A at 32 V DC | yes, with tweezers; tiny loose part | 7 / 7.2 = 97 % of Littelfuse's own continuous limit | 3,751, machine placed; spares 17,600 |
+| **A. LP MINI 0891010 (10 A) in Keystone 3557-2 (recommended)** | 8.4 to 15.0 mm (bounds; measure) | yes, at either bound | yes (58 V: 25 %) | 1000 A at 58 V DC | yes, by hand, common automotive part | 7.3 / (10 x 0.935) = 78 % (80 % at 85 C) | fuse 1,335 (15 A: 4,906); holder NOT FOUND, hand-fit |
+| B. MINI 0297010 flat in Keystone 3549-2 or 3549 (fallback) | up to 9.6 / 9.2 mm (bound) | yes | yes (32 V: 46 %) | 1000 A at 32 V DC | yes, the most common blade fuse | 78 % | fuse 7,632; holders NOT FOUND, hand-fit |
+| C. OMNI-BLOK 0154010.DR (10 A, NANO2) | 3.81 mm | yes | yes (125 V: 12 %) | 400 A at 32 V DC | yes, with tweezers; tiny loose part | **NO: 7.3 / 7.2 = 101 % of Littelfuse's own continuous limit** | 3,751, machine placed; spares 17,600 |
 | D. 5x20 0477010 in Keystone 3517 clips | about 8.7 mm | yes | yes (400 V DC) | 500 A at 400 V DC (as printed, see section 5) | yes | re-rating curve not read; holds 150 % for >= 30 min | fuse 717; clips NOT FOUND, hand-fit |
-| E. MICRO2 standing | >= 15.3 mm | no margin | yes (32 V) | 1000 A at 32 V DC | yes | 75 % | NOT FOUND |
-| (reference) MINI standing, `connectors.md` 10.2 | 15.15 to 16.3 mm | no | yes | 1000 A | yes | 75 % | fuse 7,632, clips 6,818 |
+| E. MICRO2 standing | >= 15.3 mm | no margin | yes (32 V) | 1000 A at 32 V DC | yes | 78 % | NOT FOUND |
+| (reference) MINI standing, `connectors.md` 10.2 | 15.15 to 16.3 mm | no | yes | 1000 A | yes | 78 % | fuse 7,632, clips 6,818 |
 
-**Recommendation: option A**, Littelfuse 0891010 (10 A; the 15 A 0891015 drops into the same holder if Adi keeps the SPEC's 15 A) in a hand-fitted Keystone 3557-2. Reasons: under the lid at either height bound; a purpose-made insulated holder rated 30 A and 145 C (meets PWR-024's "15 A fuse holder"); 1000 A interrupting; 19.8 x 6.8 mm of board. Option B is the fallback if the 3557-2 cannot be bought: it uses the fuse every vehicle shop stocks, at the cost of about 18 x 20 mm of board. Option C is the only one JLC can place by machine, but it cannot be 15 A, runs at 97 % of its continuous allowance, and interrupts 400 A, which cannot be shown to be enough (CONCERN 5).
+**Recommendation: option A**, Littelfuse 0891010 (10 A; the 15 A 0891015 drops into the same holder if Adi keeps the SPEC's 15 A) in a hand-fitted Keystone 3557-2. Reasons: under the lid at either height bound; a purpose-made insulated holder rated 30 A and 145 C (meets PWR-024's "15 A fuse holder"); 1000 A interrupting; 19.8 x 6.8 mm of board. Option B is the fallback if the 3557-2 cannot be bought: it uses the fuse every vehicle shop stocks, at the cost of about 18 x 20 mm of board. Option C is the only one JLC can place by machine, but it cannot be 15 A, is now over its continuous allowance at 7.3 A (101 to 103 %), and interrupts 400 A, which cannot be shown to be enough (CONCERN 5). With the CU-JAS351 it is no longer a usable fallback.
 
 ## 8. CONCERNS
 1. **Seated height of the LP MINI fuse in the 3557-2 is not on any drawing.** Bounds are 8.4 to 15.0 mm, both under 15.6 mm, but the real figure (likely near 9 to 10 mm from the photo) must be measured on bought parts before the lid clearance is signed off. Same for option B (bound 9.6 mm).
 2. **Part-number mismatch to resolve:** Keystone says the 3557-2 fits "Littelfuse Low Profile Mini 897 series"; the Littelfuse sheet for the low-profile MINI names the part 0891 (marking "891" on the drawing). No document in hand ties the two together. Fit must be checked with real parts (or Keystone asked) before the footprint is frozen.
 3. **None of the three Keystone holders (3557-2, 3549, 3549-2) nor the 3517 clips are in the JLC assembly lookup.** They are hand-fitted through-hole parts bought elsewhere; distributor stock was not checked. LCSC lists the sister part 3568 with zero stock.
 4. **Keystone current ratings are "UL ... at 500 V AC"** with no temperature-rise figure and no DC statement. The holder does not interrupt anything (the fuse does), so the voltage figure is not the issue; the missing temperature rise at 7 A in 70 C air is. 7 A is 23 % of 30 A (3557-2) and 35 % of 20 A (3549-2).
-5. **OMNI-BLOK / NANO2 interrupting rating is 400 A at 32 V DC.** With only the 18 AWG pack leads (8.5 mohm, physical constant, not a datasheet) and the fuse (5.6 mohm) in the loop, a pack with zero internal resistance would give about 1,000 A: the pack must contribute at least about 22 mohm for 400 A to be enough, and the pack's short-circuit current is NOT FOUND. The 10 A blade fuses (1000 A) are covered by the lead and fuse resistance alone; the 15 A blade fuse needs a further 1.4 mohm from pack and contacts (`calcs/battery_side.md` section 1.3).
-6. **OMNI-BLOK tops out at 10 A** and Littelfuse asks for a 25 % continuous derating on NANO2 fuses plus the temperature curve: 7.2 A allowed at 70 C against a 7.0 A pack limit. It also cannot satisfy the SPEC's 15 A fuse (PRT-003) or a 15 A holder (PWR-024).
-7. **Blade-fuse sheets give no continuous-derating rule** beyond the temperature curve and the "110 %: 360,000 s minimum" row. 75 % loading at 70 C (77 % at 85 C) is inside this project's 80 % rule with 3 to 5 points in hand.
+5. **OMNI-BLOK / NANO2 interrupting rating is 400 A at 32 V DC.** With only the 20 AWG pack leads (2 x 305 mm, 20.3 mohm, physical constant, not a datasheet) and the fuse (5.6 mohm) in the loop, a pack with zero internal resistance would give about 563 A: the pack and contacts must contribute at least about 10.6 mohm for 400 A to be enough, and the pack's short-circuit current is NOT FOUND. The blade fuses (1000 A), 10 A and 15 A alike, are covered by the lead and fuse resistance alone: 523 to 584 A (`calcs/battery_side.md` section 1.3).
+6. **OMNI-BLOK tops out at 10 A** and Littelfuse asks for a 25 % continuous derating on NANO2 fuses plus the temperature curve: 7.2 A allowed at 70 C (7.09 A at 85 C) against the pack's 7.3 A maximum discharge: over the limit. It also cannot satisfy the SPEC's 15 A fuse (PRT-003) or a 15 A holder (PWR-024).
+7. **Blade-fuse sheets give no continuous-derating rule** beyond the temperature curve and the "110 %: 360,000 s minimum" row. A 10 A blade fuse at 7.3 A is at 78 % at 70 C and 80 % at 85 C: on this project's 80 % rule with no margin when the fuse sits in 85 C air. The pack can also deliver up to 12 A (its protection limit), which is 128 to 132 % of a hot 10 A fuse: inside the band where the fuse may open (`calcs/battery_side.md` section 1.1).
 8. **The LP MINI housing is UL 94 HB** (not V-0); the holder is V-0.
 9. **MICRO2 data is a 2008 preliminary sheet** (time-current chart so marked); the 2023 revision was not obtained. Moot, since the part is rejected on height.
-10. **5x20 time-lag 477:** breaking capacity and voltage are fine, but it is an IEC-style fuse that carries 150 % for at least 30 minutes; it protects the board against a hard short, not the 18 AWG lead against overload. The clips' temperature rating is not on the page read.
+10. **5x20 time-lag 477:** breaking capacity and voltage are fine, but it is an IEC-style fuse that carries 150 % for at least 30 minutes; it protects the board against a hard short, not the 20 AWG lead against overload. The clips' temperature rating is not on the page read.
 11. CON-014 says "mini blade fuse holder": options A and B keep that wording's intent; C and D would need the requirement reviewed by Adi.
 
 ## 9. NOT FOUND
