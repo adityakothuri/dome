@@ -84,3 +84,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Consequence: floorplan F4 is no longer the right answer; thickness is now set by the Pi stack and by the board standing on the dish flank. D18 logged. Layout geometry not changed yet.
 - PCB session's connector table arrived (asks: pedestal stops at Yb 84; board 6 mm wider). On hold with the floorplan.
 - Next: block study of thinner floorplans with the 19 mm pack, after Adi's answers on the Pi stack and the lower strip.
+
+## Iteration 9, 29 Nov: low-overhang floorplans (block level)
+- Adi: flat battery, this Pi and the board, limit the overhang. Grid search of battery 134 x 111 x 20, Pi 117 x 57 x 31.2 (with plug room) and a 7,700 mm2 board (16.6 tall) against the dish ray-cast, 3.4 mm under each block.
+- Result (overhang below the dish edge / thickness): all on the dish back 20 / 40.0; Pi in a strip 62 / 33.5 (37.5 without dropping the strip floor); battery alone in the recess 80 / 28.5. Zero overhang costs 46. Picture `out/views/floorplan_low_overhang.png`, script `scripts/floorplan_low_overhang.py`.
+- Not included yet: walls between parts, seal band and screws, ports, docks, harness room, Starlink cable path. Each adds a few mm.
+- Next: Adi picks; then rebuild layout.json and the shell for that plan.
