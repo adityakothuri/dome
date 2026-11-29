@@ -187,3 +187,14 @@ Open points, plainly:
 - A port that is on stays on through an MCU reset or hang.
 - Uses both spare GPIOs (PORT1_ARM on GPIO31, PORT2_ARM on GPIO39): `calcs/gpio_map.md` updated, no pin is spare now.
 - A latched false trip with a hung MCU disconnects a pack: 24 h switching test needed with the charger and boost running.
+
+## F-27  HIGH  Raspberry Pi 5 facts from Raspberry Pi's own documents (`state/datasheets/rpi5.md`)
+- Header pinout now on file: 5 V on pins 2 and 4 only; GPIO2/SDA pin 3, GPIO3/SCL pin 5 (confirms the B10 intent block); ID_SD pin 27, ID_SC pin 28; 3.3 V pins 1 and 17.
+- **5 A through two header pins, 2.5 A each, with no published contact rating.** INT-003 cannot be shown from Raspberry Pi documents; it rests on the mating terminal's rating.
+- **No maximum input voltage is published for the Pi 5.** The only official window found is the Compute Module 5's 4.75 to 5.25 V. Undervoltage warning is 4.63 V +/-5 % and the documents say stay above 4.8 V. So a 5.2 V set point (F-24) sits 50 mV under the only published ceiling, and PWR-018 can only be argued by analogy.
+- Nothing official describes protection on the header 5 V path: over-voltage, short and reverse-current protection are ours to provide (strengthens the F-24 point about losing the eFuse's over-voltage clamp).
+- 5 A allowance is the bootloader EEPROM setting `PSU_MAX_CURRENT=5000`, per Pi: a replacement Pi without it falls back to an undocumented default (INT-008, BRINGUP.md).
+- GPIO2/3 have fixed 1.8 k pull-ups to the Pi's 3.3 V: no second pull-up on the Pi side of the isolator.
+- A halted Pi 5 draws 1 to 1.4 W unless the rail is cut or `POWER_OFF_ON_HALT=1` is set.
+- The Pi 5 is rated 0 to 70 C: it does not meet the -40 to +85 C parts rule (not a board part, but it shares the box).
+- The Pi's power button is not on the 40-pin header (J2 pads only).
