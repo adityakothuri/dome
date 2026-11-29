@@ -1,0 +1,74 @@
+block: B3
+also_blocks: [5, 6]
+title: Battery A port, reverse-battery block, battery monitor, load disconnect
+sources: [state/datasheets/lm74502.md, state/datasheets/ina228.md, state/datasheets/sqja36ep.md, state/datasheets/tvs_bat_smdj16a.md, state/RISKS.md (R-008), state/DECISIONS.md (D-012, D-013)]
+status: "PROPOSED. J301 and F301 part numbers wait for connectors.md. The reverse-battery stage (U301, Q301, Q302) is an addition to the SPEC (D-013)"
+components:
+  # --- B3 battery A port ---
+  J301: {role: "battery A header, 6 circuits: discharge pair, charge pair, gauge pair", part: TBD, lcsc: TBD, pins: 6, ds: MISSING,
+         note: "pin order is an intent choice and must be re-checked against the chosen header's numbering so + and - sit in opposite rows"}
+  R301: {role: "link: pack charge + lead joined to discharge + lead (R-008)", value: "0 ohm jumper rated >= 5 A (2512)", pins: [1, 2]}
+  R302: {role: "link: pack charge - lead joined to ground (R-008)", value: "0 ohm jumper rated >= 5 A (2512)", pins: [1, 2]}
+  F301: {role: "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012)", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING}
+  U301: {role: "reverse-battery block controller, always on", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md}
+  Q301: {role: "reverse-battery block FET, battery side (Figure 9-1 Q1)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
+  Q302: {role: "reverse-battery block FET, bus side (Figure 9-1 Q2)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
+  C301: {role: "U301 charge pump capacitor, VCAP to VS", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
+  C302: {role: "U301 VS bypass", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  D301: {role: "battery bus TVS, unidirectional", part: SMDJ16A, lcsc: C310106, pins: [A, K], ds: state/datasheets/tvs_bat_smdj16a.md}
+  TP301: {role: "test point battery + after fuse", pins: [1]}
+  TP302: {role: "test point BAT_BANK", pins: [1]}
+  TP303: {role: "test point pack gauge lead 1", pins: [1]}
+  TP304: {role: "test point pack gauge lead 2", pins: [1]}
+  TP305: {role: "ground post for a scope or meter", pins: [1]}
+  # --- B5 battery monitor ---
+  R501: {role: "bank current shunt", value: "1 mohm 1% 2512, >= 2 W", part: CSS2H-2512R-1L00F, lcsc: C4175647, pins: [1, 2], ds: MISSING}
+  U501: {role: "battery monitor", part: INA228AIDGSR, lcsc: TBD, pins: 10, ds: state/datasheets/ina228.md}
+  R502: {role: "IN+ filter", value: "10 ohm 1% 0603", pins: [1, 2]}
+  R503: {role: "IN- filter", value: "10 ohm 1% 0603", pins: [1, 2]}
+  C501: {role: "differential filter IN+ to IN-", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  C502: {role: "U501 VS bypass", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
+  R504: {role: "ALERT pull-up", value: "10k 1% 0402", pins: [1, 2]}
+  TP501: {role: "test point VBAT_SYS", pins: [1]}
+  # --- B6 load disconnect ---
+  U601: {role: "load disconnect controller", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md}
+  Q601: {role: "load disconnect FET, bus side (Figure 9-1 Q1)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
+  Q602: {role: "load disconnect FET, load side (Figure 9-1 Q2)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
+  C601: {role: "U601 charge pump capacitor, VCAP to VS", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
+  C602: {role: "U601 VS bypass", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  R601: {role: "LOAD_EN pull-down: loads OFF with a blank MCU (MCU-008)", value: "10k 1% 0402", pins: [1, 2]}
+  R602: {role: "force-on jumper series resistor", value: "1k 1% 0402", pins: [1, 2]}
+  JP601: {role: "force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008)", pins: [1, 2]}
+  TP601: {role: "test point VLOAD", pins: [1]}
+nets:
+  # J301 pin order: intent choice (see component note)
+  BATA_DP:   {class: power-high, v: 14.6, i: 7, pins: [J301.1, F301.1, R301.2], note: "pack discharge +, 18 AWG, 7 A pack limit"}
+  BATA_CP:   {class: power-high, v: 14.6, i: 3.4, pins: [J301.2, R301.1], note: "pack charge +"}
+  BATA_CN:   {class: power-high, v: 14.6, i: 3.4, pins: [J301.5, R302.1], note: "pack charge -"}
+  HUB_FG1:   {class: signal, v: 14.6, pins: [J301.3, TP303.1], note: "pack gauge lead, function unknown: test point only"}
+  HUB_FG2:   {class: signal, v: 14.6, pins: [J301.6, TP304.1]}
+  # reverse-battery block: lm74502.md section 8, Figure 9-1 (p.14) with EN/UVLO tied to VS for always-on (pin 1 row, p.3)
+  BATA_F:    {class: power-high, v: 14.6, i: 10, pins: [F301.2, Q301.D, U301.5, U301.1, C301.2, C302.1, TP301.1], note: "after the fuse. -14.6 V with a reversed pack: U301 keeps the FETs off (lm74502.md section 6)"}
+  HUB_RB_SRC: {class: power-high, v: 14.6, i: 10, pins: [Q301.S, Q302.S, U301.8]}
+  HUB_RB_G:  {class: signal, v: 28.5, pins: [U301.6, Q301.G, Q302.G], note: "up to 13.9 V above the source node"}
+  HUB_RB_VCAP: {class: signal, v: 28.5, pins: [U301.4, C301.1]}
+  BAT_BANK:  {pins: [Q302.D, D301.K, R501.1, R502.1, U501.8, TP302.1]}
+  # INA228: ina228.md pin table (p.3), filter figure (p.35). Positive reading = bank discharging into the system
+  HUB_INP:   {class: analog-sense, v: 26, pins: [R502.2, C501.1, U501.10]}
+  HUB_INN:   {class: analog-sense, v: 26, pins: [R503.2, C501.2, U501.9]}
+  VBAT_SYS:  {pins: [R501.2, R503.1, Q601.D, U601.5, C601.2, C602.1, TP501.1]}
+  I2C_A_SDA: {pins: [U501.4]}
+  I2C_A_SCL: {pins: [U501.5]}
+  INA_ALERT_N: {pins: [U501.3, R504.1]}
+  +3V3_AON:  {pins: [U501.6, C502.1, R504.2, JP601.1]}
+  # load disconnect: lm74502.md Figure 9-1 (p.14); EN from the MCU with pull-down; OV unused -> GND (p.3, p.13)
+  HUB_LD_SRC: {class: power-high, v: 26, i: 12, pins: [Q601.S, Q602.S, U601.8]}
+  HUB_LD_G:  {class: signal, v: 40, pins: [U601.6, Q601.G, Q602.G]}
+  HUB_LD_VCAP: {class: signal, v: 40, pins: [U601.4, C601.1]}
+  VLOAD:     {pins: [Q602.D, TP601.1]}
+  LOAD_EN:   {pins: [U601.1, R601.1, R602.1]}
+  HUB_FORCE: {class: signal, v: 3.47, pins: [R602.2, JP601.2]}
+  GND:       {pins: [J301.4, R302.2, U301.2, U301.7, C302.2, D301.A, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1]}
+nc:
+  U301.3: "N.C, no connection (lm74502.md pin table, p.3)"
+  U601.3: "N.C, no connection (lm74502.md pin table, p.3)"

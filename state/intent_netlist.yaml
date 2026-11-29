@@ -1,4 +1,46 @@
 components:
+  C301:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: U301 charge pump capacitor, VCAP to VS
+    value: 0.22 uF 50 V X7R 0603
+  C302:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: U301 VS bypass
+    value: 0.1 uF 50 V X7R 0603
+  C501:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: differential filter IN+ to IN-
+    value: 0.1 uF 50 V X7R 0603
+  C502:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: U501 VS bypass
+    value: 0.1 uF 16 V X7R 0402
+  C601:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: U601 charge pump capacitor, VCAP to VS
+    value: 0.22 uF 50 V X7R 0603
+  C602:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: U601 VS bypass
+    value: 0.1 uF 50 V X7R 0603
   D201:
     block: B2
     ds: MISSING
@@ -18,6 +60,15 @@ components:
     - A
     - K
     role: Q201 gate clamp, 12 V zener
+  D301:
+    block: B3
+    ds: state/datasheets/tvs_bat_smdj16a.md
+    lcsc: C310106
+    part: SMDJ16A
+    pins:
+    - A
+    - K
+    role: battery bus TVS, unidirectional
   F201:
     block: B2
     ds: MISSING
@@ -27,6 +78,15 @@ components:
     - 1
     - 2
     role: PV fuse 10 A, DC rating >= 65 V
+  F301:
+    block: B3
+    ds: MISSING
+    lcsc: TBD
+    part: TBD
+    pins:
+    - 1
+    - 2
+    role: main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012)
   J201:
     block: B2
     ds: MISSING
@@ -34,6 +94,20 @@ components:
     part: TBD
     pins: 2
     role: PV input header, 2 circuits, 14 AWG
+  J301:
+    block: B3
+    ds: MISSING
+    lcsc: TBD
+    note: pin order is an intent choice and must be re-checked against the chosen header's numbering so + and - sit in opposite rows
+    part: TBD
+    pins: 6
+    role: 'battery A header, 6 circuits: discharge pair, charge pair, gauge pair'
+  JP601:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008)
   Q201:
     block: B2
     ds: state/datasheets/bsc070n10ls5.md
@@ -44,6 +118,46 @@ components:
     - G
     - S
     role: reverse-polarity FET in the PV return
+  Q301:
+    block: B3
+    ds: state/datasheets/sqja36ep.md
+    lcsc: C2761031
+    part: SQJA36EP
+    pins:
+    - D
+    - G
+    - S
+    role: reverse-battery block FET, battery side (Figure 9-1 Q1)
+  Q302:
+    block: B3
+    ds: state/datasheets/sqja36ep.md
+    lcsc: C2761031
+    part: SQJA36EP
+    pins:
+    - D
+    - G
+    - S
+    role: reverse-battery block FET, bus side (Figure 9-1 Q2)
+  Q601:
+    block: B3
+    ds: state/datasheets/sqja36ep.md
+    lcsc: C2761031
+    part: SQJA36EP
+    pins:
+    - D
+    - G
+    - S
+    role: load disconnect FET, bus side (Figure 9-1 Q1)
+  Q602:
+    block: B3
+    ds: state/datasheets/sqja36ep.md
+    lcsc: C2761031
+    part: SQJA36EP
+    pins:
+    - D
+    - G
+    - S
+    role: load disconnect FET, load side (Figure 9-1 Q2)
   R201:
     block: B2
     pins:
@@ -58,6 +172,65 @@ components:
     - 2
     role: Q201 gate discharge
     value: 1M 1% 0603
+  R301:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'link: pack charge + lead joined to discharge + lead (R-008)'
+    value: 0 ohm jumper rated >= 5 A (2512)
+  R302:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'link: pack charge - lead joined to ground (R-008)'
+    value: 0 ohm jumper rated >= 5 A (2512)
+  R501:
+    block: B3
+    ds: MISSING
+    lcsc: C4175647
+    part: CSS2H-2512R-1L00F
+    pins:
+    - 1
+    - 2
+    role: bank current shunt
+    value: 1 mohm 1% 2512, >= 2 W
+  R502:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: IN+ filter
+    value: 10 ohm 1% 0603
+  R503:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: IN- filter
+    value: 10 ohm 1% 0603
+  R504:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: ALERT pull-up
+    value: 10k 1% 0402
+  R601:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'LOAD_EN pull-down: loads OFF with a blank MCU (MCU-008)'
+    value: 10k 1% 0402
+  R602:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: force-on jumper series resistor
+    value: 1k 1% 0402
   TP201:
     block: B2
     pins:
@@ -68,9 +241,127 @@ components:
     pins:
     - 1
     role: test point PV return (not ground)
+  TP301:
+    block: B3
+    pins:
+    - 1
+    role: test point battery + after fuse
+  TP302:
+    block: B3
+    pins:
+    - 1
+    role: test point BAT_BANK
+  TP303:
+    block: B3
+    pins:
+    - 1
+    role: test point pack gauge lead 1
+  TP304:
+    block: B3
+    pins:
+    - 1
+    role: test point pack gauge lead 2
+  TP305:
+    block: B3
+    pins:
+    - 1
+    role: ground post for a scope or meter
+  TP501:
+    block: B3
+    pins:
+    - 1
+    role: test point VBAT_SYS
+  TP601:
+    block: B3
+    pins:
+    - 1
+    role: test point VLOAD
+  U301:
+    block: B3
+    ds: state/datasheets/lm74502.md
+    lcsc: C3236215
+    part: LM74502DDFR
+    pins: 8
+    role: reverse-battery block controller, always on
+  U501:
+    block: B3
+    ds: state/datasheets/ina228.md
+    lcsc: TBD
+    part: INA228AIDGSR
+    pins: 10
+    role: battery monitor
+  U601:
+    block: B3
+    ds: state/datasheets/lm74502.md
+    lcsc: C3236215
+    part: LM74502DDFR
+    pins: 8
+    role: load disconnect controller
 generated_by: scripts/intent_check.py from state/intent/*.yaml; do not edit by hand
-nc: {}
+nc:
+  U301.3: N.C, no connection (lm74502.md pin table, p.3)
+  U601.3: N.C, no connection (lm74502.md pin table, p.3)
 nets:
+  +3V3_AON:
+    class: power
+    i: 0.15
+    note: always-on 3.3 V (B7)
+    pins:
+    - U501.6
+    - C502.1
+    - R504.2
+    - JP601.1
+    v: 3.47
+  BATA_CN:
+    class: power-high
+    i: 3.4
+    note: pack charge -
+    pins:
+    - J301.5
+    - R302.1
+    v: 14.6
+  BATA_CP:
+    class: power-high
+    i: 3.4
+    note: pack charge +
+    pins:
+    - J301.2
+    - R301.1
+    v: 14.6
+  BATA_DP:
+    class: power-high
+    i: 7
+    note: pack discharge +, 18 AWG, 7 A pack limit
+    pins:
+    - J301.1
+    - F301.1
+    - R301.2
+    v: 14.6
+  BATA_F:
+    class: power-high
+    i: 10
+    note: 'after the fuse. -14.6 V with a reversed pack: U301 keeps the FETs off (lm74502.md section 6)'
+    pins:
+    - F301.2
+    - Q301.D
+    - U301.5
+    - U301.1
+    - C301.2
+    - C302.1
+    - TP301.1
+    v: 14.6
+  BAT_BANK:
+    class: power-high
+    i: 15
+    note: 'bank side of the shunt: battery A (after its fuse) and both port switches'
+    pins:
+    - Q302.D
+    - D301.K
+    - R501.1
+    - R502.1
+    - U501.8
+    - TP302.1
+    v: 26.0
   GND:
     class: power-high
     i: 15
@@ -79,7 +370,122 @@ nets:
     - Q201.S
     - R202.2
     - D202.A
+    - J301.4
+    - R302.2
+    - U301.2
+    - U301.7
+    - C302.2
+    - D301.A
+    - U501.1
+    - U501.2
+    - U501.7
+    - C502.2
+    - U601.2
+    - U601.7
+    - C602.2
+    - R601.2
+    - TP305.1
     v: 0
+  HUB_FG1:
+    class: signal
+    note: 'pack gauge lead, function unknown: test point only'
+    pins:
+    - J301.3
+    - TP303.1
+    v: 14.6
+  HUB_FG2:
+    class: signal
+    pins:
+    - J301.6
+    - TP304.1
+    v: 14.6
+  HUB_FORCE:
+    class: signal
+    pins:
+    - R602.2
+    - JP601.2
+    v: 3.47
+  HUB_INN:
+    class: analog-sense
+    pins:
+    - R503.2
+    - C501.2
+    - U501.9
+    v: 26
+  HUB_INP:
+    class: analog-sense
+    pins:
+    - R502.2
+    - C501.1
+    - U501.10
+    v: 26
+  HUB_LD_G:
+    class: signal
+    pins:
+    - U601.6
+    - Q601.G
+    - Q602.G
+    v: 40
+  HUB_LD_SRC:
+    class: power-high
+    i: 12
+    pins:
+    - Q601.S
+    - Q602.S
+    - U601.8
+    v: 26
+  HUB_LD_VCAP:
+    class: signal
+    pins:
+    - U601.4
+    - C601.1
+    v: 40
+  HUB_RB_G:
+    class: signal
+    note: up to 13.9 V above the source node
+    pins:
+    - U301.6
+    - Q301.G
+    - Q302.G
+    v: 28.5
+  HUB_RB_SRC:
+    class: power-high
+    i: 10
+    pins:
+    - Q301.S
+    - Q302.S
+    - U301.8
+    v: 14.6
+  HUB_RB_VCAP:
+    class: signal
+    pins:
+    - U301.4
+    - C301.1
+    v: 28.5
+  I2C_A_SCL:
+    class: signal
+    pins:
+    - U501.5
+    v: 3.47
+  I2C_A_SDA:
+    class: signal
+    note: bus A, MCU master, one pull-up pair in B8
+    pins:
+    - U501.4
+    v: 3.47
+  INA_ALERT_N:
+    class: signal
+    pins:
+    - U501.3
+    - R504.1
+    v: 3.47
+  LOAD_EN:
+    class: signal
+    pins:
+    - U601.1
+    - R601.1
+    - R602.1
+    v: 3.47
   PV_CONN_P:
     class: power-high
     i: 7.3
@@ -117,3 +523,24 @@ nets:
     - R202.1
     - D202.K
     v: 14
+  VBAT_SYS:
+    class: power-high
+    i: 15
+    note: 'system side of the INA228 shunt: charger output, load-disconnect input, always-on battery leg. 9.2 to 14.6 V; 26.0 V is the battery TVS clamp'
+    pins:
+    - R501.2
+    - R503.1
+    - Q601.D
+    - U601.5
+    - C601.2
+    - C602.1
+    - TP501.1
+    v: 26.0
+  VLOAD:
+    class: power-high
+    i: 12
+    note: 'after the load disconnect (B6): Pi buck, Starlink switch, spare switches'
+    pins:
+    - Q602.D
+    - TP601.1
+    v: 26.0

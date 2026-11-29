@@ -99,6 +99,10 @@ Status: PROPOSED for Gate 1. Source: CAD_SYNC exchange 7; RISKS R-008, R-009, R-
 3. No-firmware charge ceiling: `calcs/charger_bq25756.md` proposes about 3.0 A (2.88 to 3.18 A). The A pack's standard charge is 1.32 A and its maximum 3.4 A, so 3.0 A is inside the maximum by 7 to 15 % but 2.3 times the standard rate. Choice for Adi: keep 3.0 A, or set the default to about 1.3 A and let firmware raise it.
 4. Charge temperature sensing by an added NTC lead on the A pack (R-010).
 
+## D-013  Reverse-battery block on the battery A input (addition to the SPEC)
+Status: PROPOSED for Gate 1. Requirement: PRT-009.
+The SPEC's only reverse-polarity part is the load disconnect (B6), which protects the loads but not the charger output, the INA228 or the always-on regulator, all of which sit on the battery side (`datasheets/lm74502.md` concern 12). A reversed pack would put -14.6 V on pins rated -0.3 V. Proposal: a second LM74502 with two back-to-back FETs between the battery fuse and the bus, enable tied to its supply so it is always on (TI's Figure 9-1 circuit, unchanged). Cost: two FETs, one controller, 45 uA typical / 65 uA maximum of standing current, about 2.5 to 3.8 mohm in the battery path. The battery TVS sits after it so a reversed pack cannot forward-bias the TVS. Also in `state/intent/B03_hub.yaml`: the bank shunt is on the high side between the bank node (battery A + both ports) and the system node (charger output + loads), so the INA228 sees the net current of all packs.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)
