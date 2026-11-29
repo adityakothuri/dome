@@ -34,3 +34,8 @@ CAD files: `~/dome/dome_cad/v2/out/GATE_1_SUMMARY.md`, `v2/state/connector_audit
 - Dock connector: Mill-Max Maxnetic 6 position, 4 mm pitch, 3+/3-. Datasheet facts I read (878-22-006-xx, mm_pr706/710): 9 A max per pin at 30 C rise; 7.2 A derated per pin in free air; 25 mOhm max contact resistance per pin; rated voltage 150 VDC; operating temperature -55 to +80 C (below the project's +85 C rule: needs a logged exception); 100,000 to 1,000,000 cycles.
 - CAD asked for a small dock carrier PCB (Maxnetic PCB-tail half + one right-angle header, about 45 x 15 mm, 4 pieces). My answer: doable for the Dec 8 order if inputs arrive by Dec 3, header = Mini-Fit Jr 2-circuit right-angle (pending derating check); it is NEW SCOPE, logged as D-010 for Adi.
 - Open with CAD: PV pigtail wire gauge; what the internal end of the IP67 USB bulkhead is; who solders the Maxnetic parts.
+
+## 2026-11-28, exchange 5
+- PV pigtail is 14 AWG minimum (Staubli MC4 contacts start at 2.5 mm2; `~/dome/dome_cad/v2/refs/connectors/staubli_mc4/`). Micro-Fit is out for PV. Connector agent re-tasked to find a 14 AWG-capable right-angle latching header.
+- AudioMoth bulkhead candidate Multicomp MP002445: USB-C outside, 100 +/- 25 mm internal tail ending in a USB-C plug. So the board's AudioMoth socket becomes a USB-C receptacle (second USB-C besides the service port). Not frozen until Adi answers the port question. SPEC's "USB-A" for B14 changes if this goes ahead: add to D-009 at Gate 1.
+- Carrier board, who solders it, the +80 C exception and the B fuse are questions 6 to 9 for Adi in `~/dome/dome_cad/v2/state/QUESTIONS.md`. CAD keeps an inline sealed fuse inside B.
