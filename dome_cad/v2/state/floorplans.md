@@ -23,10 +23,10 @@ The two tall parts are the battery (28 + 2 = 30) and the Pi stack (31.2 + 0.5). 
 | F1b | as placed (dy 0) | 295 x 132 x 53.8 | 2095 | 543 x 132 x 53.8 | 142 / 141 | 0 | bat (dish 18.0) | 7000 | 183 / 34 / 35 / 250 / 35 / 225 / 128 | 1, -86 | 1.21 | 1.59 / 2.87 |
 | F2 | as placed (dy 0) | 149 x 247 x 61.1 | 2250 | 397 x 247 x 61.1 | 68 / 68 | 0 | pi (dish 23.6) | 7000 | 37 / 55 / 122 / 54 / 221 / 172 / 42 | -1, -41 | 0.05 | 1.56 / 2.84 |
 | F3 | as placed (dy 0) | 294 x 132 x 56.3 | 2184 | 542 x 132 x 56.3 | 137 / 145 | 0 | pi_plug (dish 18.8) | 7000 | 37 / 105 / 35 / 249 / 35 / 224 / 122 | 21, -86 | 1.21 | 1.59 / 2.87 |
-| F4 | as placed (dy 0) | 222 x 195 x 37.8 | 1640 | 470 x 195 x 37.8 | 68 / 142 | 90 | bat (dish 0.0) | 7000 | 62 / 34 / 178 / 35 / 220 / 98 / 155 | 26, -136 | 2.67 | 1.64 / 2.92 |
+| F4 | as placed (dy 0) | 222 x 195 x 37.8 | 1640 | 470 x 195 x 37.8 | 142 / 68 | 90 | bat (dish 0.0) | 7000 | 54 / 34 / 35 / 178 / 98 / 216 / 155 | -26, -136 | 2.67 | 1.64 / 2.92 |
 | F4s | as placed (dy 0) | 288 x 157 x 43.2 | 1953 | 536 x 157 x 43.2 | 142 / 134 | 52 | pi_plug (dish 10.7) | 7000 | 176 / 34 / 35 / 243 / 60 / 243 / 155 | -1, -122 | 2.28 | 1.67 / 2.95 |
 | F5 | as placed (dy 0) | 288 x 185 x 41.4 | 2203 | 536 x 185 x 41.4 | 134 / 142 | 28 | pi_plug (dish 14.6) | 7000 | 176 / 34 / 243 / 35 / 223 / 35 / 155 | 1, -96 | 1.58 | 1.77 / 3.05 |
-| F6 | as placed (dy 0) | 217 x 195 x 38.3 | 1621 | 465 x 195 x 38.3 | 66 / 139 | 82 | pcb_plug (dish 15.9) | 7000 | 59 / 33 / 172 / 35 / 215 / 98 / 143 | 29, -130 | 2.18 | 1.27 / 2.55 |
+| F6 | as placed (dy 0) | 217 x 195 x 38.3 | 1621 | 465 x 195 x 38.3 | 139 / 66 | 82 | pcb_plug (dish 15.9) | 7000 | 51 / 33 / 35 / 172 / 98 / 210 / 143 | -30, -130 | 2.18 | 1.27 / 2.55 |
 
 Thickness against hang, per floorplan (slide the whole arrangement down the dish):
 
@@ -62,14 +62,14 @@ Dish collision clearance is 1.0 mm by construction in this study (each block flo
 
 ## Recommendation for Gate 1: F4
 
-Battery on the recess floor (x +-69.5, y -170 to -58), board on the shelf over the right flank (70 x 100, portrait), Pi + NVMe row below the battery with the MC4 bay on its left and the button / M8 / USB bay on its right, all facing down in free air.
+Battery on the recess floor (x +-69.5, y -170 to -58), board on the shelf over the left flank (70 x 100, portrait; left so the PV lead from the MC4 bay is about 100 mm, asked for by the PCB session), Pi + NVMe row below the battery with the MC4 bay on its left and the button / M8 / USB bay on its right, all facing down in free air.
 
 Why: it is the only family that reaches the 37 mm target (37.8: 3 adapter + 2.4 floor + 30 battery + 2.4 lid) with the parts as owned, and it has the smallest volume (1,640 cm3 against 2,100 to 2,250). It also gives every downward port 90 mm of free air, which the on-dish plans cannot.
 
 What it costs:
 - A hangs 90 mm below the dish's bottom edge (TEDx hung 43). Kit height on the dish 299 + 90 = 389 mm.
 - A's top edge is at y -53: only the top 97 mm of A is over the dish. The latch is in that zone (divots at y -43 and -73), so the adapter reaches 10 mm above A's top edge into the recess tip.
-- A is off-centre (x -74.5 to +147.5) unless the left side gets a matching shelf (then 296 wide, with a free 70 x 112 bay for desiccant, the dock harness and the MC4 leads). Open at Gate 1.
+- A is off-centre (x -148 to +74.5) unless the right side gets a matching shelf (then 296 wide, with a free 70 x 112 bay for desiccant, the dock harness and the MC4 leads). Open at Gate 1.
 - Centre of mass 93 mm below the latch: 2.7 N m on the latch and rails against 1.2 for the on-dish plans. The backup strap takes it on a tree.
 
 Not solved by any floorplan: with B packs on A's side walls the kit is 465 to 545 mm wide on a 260 mm dish. That comes from the prompt's dock positions, not from A.
