@@ -10,7 +10,7 @@ Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-r
 import json
 import sys
 
-STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side") else "corner"
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch") else "notch"
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
 sys.argv = [sys.argv[0], "across"]
 import cadquery as cq  # noqa: E402
@@ -22,7 +22,8 @@ CH = 20.0
 ye, yk, yt, HW = PV.y_end, PV.y_knee, PV.Y_TOP, PV.HALF_W
 if STYLE == "corner":
     PV.OUTLINE = [(-PV.ow(yt), yt), (PV.ow(yt), yt), (HW, yk), (HW, ye + CH), (HW - CH, ye), (-HW + CH, ye), (-HW, ye + CH), (-HW, yk)]
-PV.BAT["x"] = (-102.0, 108.0)                   # battery 3 mm toward the left, so the button and USB socket have 25 mm behind the right wall
+if STYLE != "notch":
+    PV.BAT["x"] = (-102.0, 108.0)                   # battery 3 mm toward the left, so the button and USB socket have 25 mm behind the right wall
 CHECKS = PV.CHECKS
 check = PV.check
 V = cq.Vector
@@ -56,7 +57,21 @@ GLAND16 = dict(hole_r=8.1, out=[(10.5, 0, 10), (8.0, 10, 10), (4.0, 20, 30)], in
 M8 = dict(hole_r=4.1, out=[(6.0, 0, 9)], inside=[(6.5, 0, 3), (4.0, 3, 8)])
 S = 0.70711
 P = {}
-if STYLE == "corner":
+NX, NY = 108.6, -178.0                          # notch style: a pocket cut out of each bottom corner, x beyond NX, below NY
+LEADP = dict(hole_r=4.2, out=[(7.0, 0, 6), (4.0, 6, 40)], inside=[(4.0, 0, 5)])                                  # fixed twin-core solar lead, entry glued and potted
+BUTTON16 = dict(hole_r=8.1, out=[(9.5, 0, 2.5)], inside=[(9.5, 0, 3), (8.0, 3, 15)])                            # 16 mm lit push button (size assumed)
+RING16 = dict(hole_r=0.1, out=[(6.5, 2.5, 0.6)], inside=[])
+USBS = dict(hole_r=6.1, out=[(9.0, 0, 3), (7.5, 3, 8)], inside=[(9.0, 0, 3), (6.0, 3, 15)])                      # small sealed USB-C socket, M12 thread, with cap (size assumed)
+VENT8 = dict(hole_r=4.1, out=[(6.5, 0, 4)], inside=[(6.5, 0, 3), (4.0, 3, 5)])
+if STYLE == "notch":
+    P["port_pv1"] = port((118.0, NY, 10.5), (0, -1, 0), **LEADP)
+    P["port_button"] = port((HW, -167.0, 23.0), (1, 0, 0), **BUTTON16)
+    P["port_buttonring"] = port((HW, -167.0, 23.0), (1, 0, 0), **RING16)
+    P["port_usb"] = port((-118.0, NY, 15.0), (0, -1, 0), **USBS)
+    P["port_vent"] = port((-118.0, NY, 31.5), (0, -1, 0), **VENT8)
+if STYLE == "notch":
+    pass
+elif STYLE == "corner":
     cl, cr = (HW - CH / 2, ye + CH / 2), (-HW + CH / 2, ye + CH / 2)
     nl, tl = (S, -S, 0), (S, S)
     P["port_pv1"] = port((cl[0], cl[1], 21.0), nl, **GLAND16)
@@ -91,9 +106,29 @@ LEADS = {
 }
 
 
+def wire(pts, r, t0, t1):
+    vs = [V(*q) for q in pts]
+    edge = cq.Edge.makeSpline(vs, tangents=[V(*t0), V(*t1)])
+    return cq.Workplane(cq.Plane(origin=vs[0], xDir=V(1, 0, 0), normal=V(*t0))).circle(r).sweep(cq.Workplane(obj=cq.Wire.assembleEdges([edge]))).val()
+
+
+WIRES = {}
+if STYLE == "notch":
+    # solar pair (two 16 AWG, drawn as one 5.2 mm round) from the left pocket, up past the battery's round end under the lid, to the board
+    WIRES["wire_pv"] = wire([(118, NY + WALL + 5, 10.5), (117, -160, 24), (106.3, -140, 34.5), (106.0, -128, 34.5), (96, -118, 26)], 2.6, (0, 1, 0), (-1, 1, -1))
+    # USB lead (4 mm) from the right pocket to the Pi's plug room
+    WIRES["wire_usb"] = wire([(-118, NY + WALL + 18, 15.0), (-115, -150, 26), (-106.3, -138, 34.0), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
+
+
 def main():
     body = PV.outline_solid(0, -60, PV.TOP1_IN)
     cav = PV.outline_solid(WALL, -60, PV.TOP1_IN + 1)
+    if STYLE == "notch":
+        for sgn in (1, -1):
+            x0, x1 = sorted((sgn * NX, sgn * 200.0))
+            body = body.cut(box(x0, x1, ye - 20, NY, -100, 200))
+            g0, g1 = sorted((sgn * (NX - WALL), sgn * 200.0))
+            cav = cav.cut(box(g0, g1, ye - 20, NY + WALL, -100, 200))
     base = body.cut(PV.keepout(0.0, 0.0)).cut(cav.cut(PV.keepout(PV.FLOOR, WALL)))
     for b, h in P.values():
         base = base.cut(h)
@@ -101,6 +136,10 @@ def main():
         base = base.cut(cyl((x, yt + 1, 33.5), (0, -1, 0), 2.7, WALL + 2))
     base = base.clean()
     lid = PV.outline_solid(0, PV.TOP1_IN, PV.TOP1_IN + PV.LID_T)
+    if STYLE == "notch":
+        for sgn in (1, -1):
+            x0, x1 = sorted((sgn * NX, sgn * 200.0))
+            lid = lid.cut(box(x0, x1, ye - 20, NY, -100, 200))
     check("base is one valid solid", base.isValid() and len(base.Solids()) == 1, f"{len(base.Solids())} solid(s)")
     inner = {k: (v.mirror("YZ") if k.startswith(("pi_", "board")) else v) for k, v in dict(battery=PV.battery(), **PV.pi_stack(), **PV.board()).items()}
     ports = {k: v[0] for k, v in P.items()}
@@ -129,6 +168,10 @@ def main():
     for k, s in LEADS.items():
         hit = [a for a, t in inner.items() if a != "pi_plug_room" and BA.vol_common(s, t) > 0.01]
         check(f"{k} clear of the parts inside", not hit, ", ".join(hit))
+    for k, s in WIRES.items():
+        hit = [a for a, t in inner.items() if a != "pi_plug_room" and BA.vol_common(s, t) > 0.01]
+        v = BA.vol_common(s, base) + BA.vol_common(s, lid)
+        check(f"{k} has a clear run from its port to the board / Pi", not hit and v < 0.01, (", ".join(hit) + f" shell {v:.1f} mm3").strip())
     bb = base.BoundingBox()
     check("size", True, f"{bb.xlen:.0f} wide x {bb.ylen:.0f} tall x {PV.TOP1_IN + PV.LID_T:.1f} thick, hangs {PV.YB - bb.ymin:.0f} below the dish")
     dish = None
@@ -143,7 +186,7 @@ def main():
             part = s if k == "lead_dc" else s.mirror("YZ")
             v = BA.vol_common(part, dish_d)
             check(f"{k} vs the dish STEP (plug inside the socket excepted)", v < 400.0, f"{v:.0f} mm3 common, all of it the plug in its socket if small")
-    allp = dict(base=base, lid=lid, **inner, **ports, **LEADS)
+    allp = dict(base=base, lid=lid, **inner, **ports, **LEADS, **WIRES)
     comp = cq.Compound.makeCompound([BA.to_dish(s) for s in allp.values()])
     cq.exporters.export(cq.Workplane(obj=comp), str(V2 / "out" / "step" / f"prelim_ports_{STYLE}_assembly.step"))
     (V2 / "state" / f"prelim_ports_{STYLE}_checks.json").write_text(json.dumps(CHECKS, indent=1))
@@ -152,7 +195,7 @@ def main():
     if "--no-render" not in FLAGS:
         import prelim_trap_render as R
         R.SUB.update(port_pv1=(0.75, 0.1, 0.1), port_pv2=(0.75, 0.1, 0.1), port_usb=(0.1, 0.35, 0.75), port_button=(0.75, 0.75, 0.78),
-                     port_buttonring=(0.2, 0.9, 0.4), port_vent=(0.15, 0.15, 0.15), port_m8=(0.85, 0.6, 0.1), lead_dc=(0.1, 0.1, 0.1), lead_eth=(0.1, 0.35, 0.75))
+                     port_buttonring=(0.2, 0.9, 0.4), port_vent=(0.15, 0.15, 0.15), port_m8=(0.85, 0.6, 0.1), lead_dc=(0.1, 0.1, 0.1), lead_eth=(0.1, 0.35, 0.75), wire_pv=(0.85, 0.1, 0.1), wire_usb=(0.1, 0.35, 0.75))
         R.render(allp, dish, V2 / "out" / "views", PV.TOP1_IN, prefix=f"prelim_ports_{STYLE}")
         R.extra_shots(allp, dish, V2 / "out" / "views", f"prelim_ports_{STYLE}")
 

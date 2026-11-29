@@ -152,7 +152,7 @@ def pi_stack():
 
 def battery():
     b = box(BAT["x"][0], BAT["x"][1], BAT["y"][0], BAT["y"][1], BAT["d"][0], BAT["d"][1])
-    return cq.Workplane(obj=b).edges("|X").fillet(9.0).val()
+    return cq.Workplane(obj=b).edges("|Y" if VAR != "edge" else "|X").fillet(12.0).val()   # 8 cells side by side, axes along the 72 mm side: the two short ends are round
 
 
 def board():
