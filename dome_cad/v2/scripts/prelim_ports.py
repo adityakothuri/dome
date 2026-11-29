@@ -10,7 +10,7 @@ Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-r
 import json
 import sys
 
-STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch") else "notch"
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush") else "flush"
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
 sys.argv = [sys.argv[0], "across"]
 import cadquery as cq  # noqa: E402
@@ -22,8 +22,13 @@ CH = 20.0
 ye, yk, yt, HW = PV.y_end, PV.y_knee, PV.Y_TOP, PV.HALF_W
 if STYLE == "corner":
     PV.OUTLINE = [(-PV.ow(yt), yt), (PV.ow(yt), yt), (HW, yk), (HW, ye + CH), (HW - CH, ye), (-HW + CH, ye), (-HW, ye + CH), (-HW, yk)]
-if STYLE != "notch":
+if STYLE not in ("notch", "flush"):
     PV.BAT["x"] = (-102.0, 108.0)                   # battery 3 mm toward the left, so the button and USB socket have 25 mm behind the right wall
+if STYLE == "flush":
+    # one continuous outline: the trapezoid runs on up the recess to y -12 (over the Starlink plugs, which sit in a tunnel under
+    # the floor), square bottom corners, no pockets
+    yt = -12.0
+    PV.OUTLINE = [(-PV.ow(yt), yt), (PV.ow(yt), yt), (HW, yk), (HW, ye), (-HW, ye), (-HW, yk)]
 CHECKS = PV.CHECKS
 check = PV.check
 V = cq.Vector
@@ -71,6 +76,12 @@ if STYLE == "notch":
     P["port_vent"] = port((-118.0, NY, 31.5), (0, -1, 0), **VENT8)
 if STYLE == "notch":
     pass
+elif STYLE == "flush":
+    P["port_pv1"] = port((118.0, ye, 13.0), (0, -1, 0), **LEADP)          # left end of the bottom wall: fixed solar lead
+    P["port_vent"] = port((118.0, ye, 30.0), (0, -1, 0), **VENT8)
+    P["port_usb"] = port((-118.0, ye, 15.0), (0, -1, 0), **USBS)           # right end of the bottom wall: AudioMoth USB
+    P["port_button"] = port((-HW, -164.0, 23.0), (-1, 0, 0), **BUTTON16)   # right side wall
+    P["port_buttonring"] = port((-HW, -164.0, 23.0), (-1, 0, 0), **RING16)
 elif STYLE == "corner":
     cl, cr = (HW - CH / 2, ye + CH / 2), (-HW + CH / 2, ye + CH / 2)
     nl, tl = (S, -S, 0), (S, S)
@@ -100,9 +111,21 @@ def lead(x_box, x_dish, plug):
     return boss.fuse(cable).fuse(plug)
 
 
+def lead_flush(x_box, x_dish, plug):
+    """Flush style: the lead leaves the top wall above the tunnel roof and drops into a right-angle plug in the dish's socket."""
+    boss = cyl((x_box, yt, 27.0), (0, 1, 0), 6.0, 4.0)
+    pts = [V(x_box, yt - 4, 27.0), V(x_dish, -3.0, 25.0), V(x_dish, 1.0, 15.0)]
+    edge = cq.Edge.makeSpline(pts, tangents=[V(0, 1, 0), V(0, 0, -1)])
+    cable = cq.Workplane(cq.Plane(origin=pts[0], xDir=V(1, 0, 0), normal=V(0, 1, 0))).circle(2.6).sweep(cq.Workplane(obj=cq.Wire.assembleEdges([edge]))).val()
+    return boss.fuse(cable).fuse(plug)
+
+
+if STYLE == "flush":
+    lead = lead_flush
+LX = 12.0 if STYLE == "flush" else 18.0
 LEADS = {
-    "lead_dc": lead(18.0, 10.5, cyl((10.5, 12.0, 7.5), (0, -1, 0), 5.5, 16.0).fuse(cyl((10.5, -3.0, 7.5), (0, 0, 1), 4.5, 8.0))),
-    "lead_eth": lead(-18.0, -10.5, box(-16.7, -4.3, -8.0, 12.0, 2.7, 12.3).fuse(cyl((-10.5, -3.0, 9.0), (0, 0, 1), 4.5, 6.0))),
+    "lead_dc": lead(LX, 10.5, cyl((10.5, 12.0, 7.5), (0, -1, 0), 5.5, 16.0).fuse(cyl((10.5, 1.0 if STYLE == "flush" else -3.0, 7.5), (0, 0, 1), 4.5, 8.0))),
+    "lead_eth": lead(-LX, -10.5, box(-16.7, -4.3, -4.0 if STYLE == "flush" else -8.0, 12.0, 2.7, 12.3).fuse(cyl((-10.5, 1.0 if STYLE == "flush" else -3.0, 9.0), (0, 0, 1), 4.5, 6.0))),
 }
 
 
@@ -119,6 +142,10 @@ if STYLE == "notch":
     # USB lead (4 mm) from the right pocket to the Pi's plug room
     WIRES["wire_usb"] = wire([(-118, NY + WALL + 18, 15.0), (-115, -150, 26), (-106.3, -138, 34.0), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
 
+if STYLE == "flush":
+    WIRES["wire_pv"] = wire([(118, ye + WALL + 5, 13.0), (117, -165, 24), (106.3, -140, 34.5), (106.0, -128, 34.5), (96, -118, 26)], 2.6, (0, 1, 0), (-1, 1, -1))
+    WIRES["wire_usb"] = wire([(-118, ye + WALL + 18, 15.0), (-112, -176, 27), (-107.5, -165, 34.3), (-106.3, -140, 34.3), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
+
 
 def main():
     body = PV.outline_solid(0, -60, PV.TOP1_IN)
@@ -132,8 +159,8 @@ def main():
     base = body.cut(PV.keepout(0.0, 0.0)).cut(cav.cut(PV.keepout(PV.FLOOR, WALL)))
     for b, h in P.values():
         base = base.cut(h)
-    for x in (18.0, -18.0):
-        base = base.cut(cyl((x, yt + 1, 33.5), (0, -1, 0), 2.7, WALL + 2))
+    for x in (LX, -LX):
+        base = base.cut(cyl((x, yt + 1, 27.0 if STYLE == "flush" else 33.5), (0, -1, 0), 2.7, WALL + 2))
     base = base.clean()
     lid = PV.outline_solid(0, PV.TOP1_IN, PV.TOP1_IN + PV.LID_T)
     if STYLE == "notch":
@@ -182,6 +209,11 @@ def main():
         for side, part in (("+x side", base.intersect(half)), ("-x side (mirrored)", base.mirror("YZ").intersect(half))):
             v, g = BA.vol_common(part, dish_d), BA.dist(part, dish_d)
             check(f"shell vs the dish STEP, {side}: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
+        ad = cq.importers.importStep(str(ROOT / "step" / "dome_A_v41_adapter.step")).val().mirror("XY").translate(V(0, 0, -6.46))
+        v = BA.vol_common(ad, base)
+        abb = ad.BoundingBox()
+        check("v1 latch plate (v41 adapter, as it is) fits under this box without touching it", v < 1.0,
+              f"{v:.1f} mm3 common; plate spans x {abb.xmin:.0f}..{abb.xmax:.0f}, y {abb.ymin:.0f}..{abb.ymax:.0f}, d {abb.zmin:.1f}..{abb.zmax:.1f}")
         for k, s in LEADS.items():
             part = s if k == "lead_dc" else s.mirror("YZ")
             v = BA.vol_common(part, dish_d)
