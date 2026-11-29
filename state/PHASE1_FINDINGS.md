@@ -255,3 +255,18 @@ A fresh worker wrote its own netlists for the charger, the Starlink rail and the
 - REL-005 asks for a TVS on the Starlink line; the boost calc has none. REL-009 force-on needs switch-then-boost sequencing that no file designs.
 - Charger CE default: D-009 wants off by default, PWR-030 wants charging without the MCU. Still Adi's call.
 - PG pull-up 10 k (GPIO map) vs 100 k (Pi calc); EEPROM address 0x50 vs 0x53 open; Pi power button is not a header signal; `mwsa1004s.txt` is empty.
+
+## F-34  HIGH  Sixteen small-part datasheet files written (`state/datasheets/`); several roles do not hold as drawn
+- **2N7002 (C8545) is not specified at a 3.3 V gate** (threshold up to 2.5 V, on-resistance only given at 5 V and 10 V; no temperature data). Used for the charge-current leg, the Pi shutdown stage and the LED ring. A logic-level part with a figure at 2.5 V is needed. Pin order 1 gate, 2 source, 3 drain.
+- **CL31B106KBHNNNE (10 uF 50 V) keeps about 40 % of its value at battery voltage** (typical data from Samsung's web library). The Pi buck's three input capacitors give 11 to 13 uF, at TI's 10 uF floor. `calcs/pi_rail.md` to be re-run; more or larger parts needed.
+- **BSC014N04LS (Pi ideal-diode FET):** 3.6 to 4.3 W on the body diode at 5 A if the controller does not enhance the gate, above its 2.5 W free-air rating. Pins 1 to 3 source, 4 gate, 5 to 8 + pad drain.
+- **MWSA1004S (Pi buck inductor):** catalogue data only; fault peak 11.0 A is 86 % of rated saturation current (rule 80 %).
+- **5.0SMDJ54CA (PV TVS):** confirms stand-off margin 1.04 and clamp 87.1 V against the charger's 85 V limit; pulse rating falls to about 52 % at 85 C; rating assumes 8 x 8 mm copper per terminal. No land pattern in the sheet.
+- **SMBJ58A (always-on OR-node TVS):** breakdown band 64.4 to 74.6 V is wider than assumed; the 79.8 V hot clamp against the 80 V limit in `always_on.md` cannot be confirmed.
+- **V1FM10 (bootstrap diodes):** 100 V confirmed; at the 87.1 V surge it is at 87 % of rating; leakage up to 1.5 mA at 125 C droops the bootstrap capacitor when a high-side FET stays on.
+- **USBLC6-2SC6 on the 3.3 V env I2C lines** clamps at its internal 6 V device (12 V at 1 A), not near 3.3 V, and its diodes back-feed the switched ENV_3V3 net from pulled-up lines when that rail is off.
+- **PESD5V0S1BL** clamps at 10 to 14 V on a line that is the always-on rail (LED anode), and is a 1.0 x 0.6 mm leadless part: footprint must be DFN1006-2.
+- **Footprint traps recorded for the footprint audit (20.2):** PMEG10010ELR pin 1 = cathode; FSV12100V pads 1, 2 anode, pad 3 cathode; ABM8 crystal on diagonal pads 1 and 3; CSS2H shunt Kelvin taps from the inner pad edges with its own pad size; V1FM10, MWSA1004S and AOTA pads are not generic patterns; AOTA dot goes to +1V1 per the Raspberry Pi documents only.
+- **BZT52C12:** Diodes Inc part not at JLC; Changjing C43491 has the same figures. It runs at 0.24 to 0.75 mA, below its 5 mA test current, where its voltage is not specified.
+- Parts whose range starts at exactly -40 C (no margin): V1FM10, MWSA1004S, USBLC6, AOTA inductor, ABM8 crystal.
+- The 8 A charge setting is above one pack's 5.625 A maximum (already noted in the charger calc).
