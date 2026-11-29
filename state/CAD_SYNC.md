@@ -71,3 +71,8 @@ Files re-copied to `refs/pcb_envelope/`. Board, bosses and frame unchanged.
 - AudioMoth: bulkhead changed to MP002443 with a wire header inside, so the board side is a JST GH 4-pin (VBUS, D-, D+, GND) on the bottom edge at Xb 35..50. No second USB-C. (CAD's D14, for Adi.)
 - PV glands about 75 mm of 14 AWG from the bottom edge at Xb 0..20. A is now 235.9 x 201 x 37.8.
 Effect here: every power connector choice (battery, ports, PV, spares) has to be re-made around right-angle parts on the top and bottom edges, or low vertical parts. The floorplan's vertical headers on the Xb 0 and Xb 70 edges are no longer valid as drawn. To settle when `connectors.md` lands, before the floorplan goes to Gate 1.
+
+## 2026-11-29, exchange 9: lid becomes the radiator
+- Lid is now a 1.5 mm aluminium sheet (CAD decision D15, for Adi at CAD's Gate 2). Interface unchanged: pedestal to 9.0 mm above the board over the hot zone, blocks to 2.0 mm over the FETs, 15.6 mm usable elsewhere. `heat_path.json` re-copied.
+- CAD's rough figure for `calcs/thermal.md`: about 0.047 m2 of lid in still air, roughly 35 C over ambient at 13 W if all heat leaves through the lid. Unverified estimate; at 45 C ambient that is a lid at about 80 C and the box interior hotter still, so the thermal calc must use it as the starting air/board temperature, not 45 C.
+- CAD waits for my connector table and will not grow A before it. The bottom edge at Xb 0..20 can get more than 19 mm for PV if I say how much and at what height.

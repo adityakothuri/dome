@@ -1,0 +1,279 @@
+block: B1
+title: BQ25756 solar buck-boost charger
+sources: [state/datasheets/bq25756.md, state/datasheets/bq25756evm.md, state/calcs/charger_bq25756.md, state/datasheets/bsc070n10ls5.md,
+          state/datasheets/srp1265a.md, state/datasheets/bulk_caps.md, state/calcs/pv_input.md, state/calcs/gpio_map.md]
+status: "PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md, unchanged."
+
+# FET roles and gate mapping. Dome A uses the DATASHEET names (Fig 7-1, bq25756.md 8.2: "Q1 buck high side, Q2 buck low
+# side, Q3 boost low side, Q4 boost high side"). The EVM swaps the two boost names (its Q3 is boost high side, its Q4 boost
+# low side, bq25756evm.md 5.1), and bsc070n10ls5.md section 2 "planned connection" uses the EVM names. Lines that confirm:
+#   Q101 buck HS:  pin 27 HIDRV1 "To buck HS N-FET gate" (p.4); pin 28 SW1 "Source of buck HS FET, drain of buck LS FET" (p.5)
+#   Q102 buck LS:  pin 25 LODRV1 "To buck LS N-FET gate" (p.4); pin 28 SW1 as above
+#   Q103 boost LS: pin 21 LODRV2 "To boost LS N-FET gate" (p.4); pin 18 SW2 "Source of boost HS FET, drain of boost LS FET" (p.4)
+#   Q104 boost HS: pin 19 HIDRV2 "To boost HS N-FET gate" (p.4); pin 18 SW2 as above
+components:
+  U101: {role: "buck-boost charger controller", part: BQ25756RRVR, lcsc: C19272232, pins: 37, ds: state/datasheets/bq25756.md,
+         note: "VQFN-36 plus exposed pad = pin 37"}
+
+  # Power stage (bq25756.md 8.2 Fig 7-1 p.59; bsc070n10ls5.md; srp1265a.md)
+  Q101: {role: "buck high-side FET", part: BSC070N10LS5ATMA1, lcsc: C3278731, value: "100 V 8.5 mohm at 4.5 V", pins: [D, G, S], ds: state/datasheets/bsc070n10ls5.md}
+  Q102: {role: "buck low-side FET", part: BSC070N10LS5ATMA1, lcsc: C3278731, value: "100 V 8.5 mohm at 4.5 V", pins: [D, G, S], ds: state/datasheets/bsc070n10ls5.md}
+  Q103: {role: "boost low-side FET", part: BSC070N10LS5ATMA1, lcsc: C3278731, value: "100 V 8.5 mohm at 4.5 V", pins: [D, G, S], ds: state/datasheets/bsc070n10ls5.md}
+  Q104: {role: "boost high-side FET", part: BSC070N10LS5ATMA1, lcsc: C3278731, value: "100 V 8.5 mohm at 4.5 V", pins: [D, G, S], ds: state/datasheets/bsc070n10ls5.md}
+  L101: {role: "power inductor between SW1 and SW2", part: SRP1265A-100M, lcsc: C840531, value: "10 uH 20%, Isat 15.5 A, Irms 10 A", pins: [1, 2], ds: state/datasheets/srp1265a.md}
+
+  # Small-signal N-FETs for the two MCU-switched legs (calcs/charger_bq25756.md sections 1 and 2). Proposed part, no datasheet file yet.
+  Q105: {role: "FB divider absorb-leg switch (on = 14.2 V absorb, off = 13.5 V hold)", part: 2N7002, lcsc: C8545, value: "2N7002 class N-FET, SOT-23", pins: [D, G, S], ds: MISSING,
+         note: "Changjing 2N7002, JLC Basic, stock 5.6 M on 2026-11-29. Off-state leakage must be read from its datasheet (calc section 1, last bullet)"}
+  Q106: {role: "ICHG second-resistor switch (on = 8 A ceiling, off = 3 A)", part: 2N7002, lcsc: C8545, value: "2N7002 class N-FET, SOT-23", pins: [D, G, S], ds: MISSING}
+
+  # Bootstrap diodes and DNP power Schottkys (bq25756evm.md 5.1, 5.2, p.15; BOM p.22)
+  D101: {role: "bootstrap diode, DRV_SUP to BTST1 capacitor node (EVM D3)", part: V1FM10-M3/H, lcsc: C3758930, value: "Schottky 1 A, 100 V class, DO-219AB", pins: [A, K], ds: MISSING,
+         note: "EVM part, stock 8572 on 2026-11-29. The EVM BOM line says only 'Schottky 1 A': the 100 V rating MUST be confirmed in a datasheet file before capture (it blocks the PV voltage, 87.1 V in a surge). In-stock alternative with a PDF already in refs/: PMEG10010ELRX, C179426"}
+  D102: {role: "bootstrap diode, DRV_SUP to BTST2 capacitor node (EVM D2)", part: V1FM10-M3/H, lcsc: C3758930, value: "Schottky 1 A, 100 V class, DO-219AB", pins: [A, K], ds: MISSING}
+  D103: {role: "Schottky footprint across the buck low-side FET Q102 (EVM D7)", part: FSV12100V, lcsc: C895434, value: "Schottky 12 A 100 V, TO-277", pins: [A, K], ds: MISSING, dnp: true,
+         note: "DNP on the EVM. Fit only after measuring the real board"}
+  D104: {role: "Schottky footprint across the boost high-side FET Q104 (EVM D8)", part: FSV12100V, lcsc: C895434, value: "Schottky 12 A 100 V, TO-277", pins: [A, K], ds: MISSING, dnp: true,
+         note: "DNP on the EVM, where it sits across the boost HIGH-side FET (SW2 to P_OUT), not a low-side FET. Same direction as the Q104 body diode"}
+
+  J101: {role: "battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)", part: TBD, lcsc: TBD, pins: 2, ds: MISSING,
+         note: "10 k B3380 NTC on a lead (calc section 5, value ASSUMED there). Connector family waits for connectors.md"}
+
+  # Current sense resistors (bq25756.md 4 p.7, 5.2 p.24, 8.2 p.59; EVM R2; calc sections 2, 3)
+  R101: {role: "RAC_SNS input current sense, Kelvin", part: WSL25125L000FEA, lcsc: C844900, value: "5 mohm 1% 2512 1 W", pins: [1, 2], ds: MISSING,
+         note: "EVM R2 part, stock 2639. 0.27 W at 7.3 A (calc section 3)"}
+  R102: {role: "RBAT_SNS battery current sense, Kelvin. Must be 5 mohm (p.24, p.62)", part: WSL25125L000FEA, lcsc: C844900, value: "5 mohm 1% 2512 1 W", pins: [1, 2], ds: MISSING,
+         note: "0.32 W at 8 A = 32% of 1 W (calc section 2). The EVM uses a 5 W 4320 part here (R24)"}
+
+  # Sense filters (bq25756.md 8.2 Fig 7-1 p.59: 10 ohm each side, 470 nF across, 100 nF each to PGND; pin rows 13, 14, 29, 30)
+  R103: {role: "ACP filter resistor, from the PV side of R101", value: "10R 1% 0603", pins: [1, 2]}
+  R104: {role: "ACN filter resistor, from the converter side of R101", value: "10R 1% 0603", pins: [1, 2]}
+  R105: {role: "SRP filter resistor, from the converter side of R102", value: "10R 1% 0603", pins: [1, 2]}
+  R106: {role: "SRN filter resistor, from the battery side of R102", value: "10R 1% 0603", pins: [1, 2]}
+
+  # ACUV / ACOV divider (bq25756.md 5.5 p.20; calc section 4)
+  R107: {role: "RAC1, VAC (pin 33) to ACUV", value: "1M 1%, working voltage >= 100 V (1206, or 2 x 499k 0805)", pins: [1, 2]}
+  R108: {role: "RAC2, ACUV to ACOV", value: "64.9k 1% 0603", pins: [1, 2]}
+  R109: {role: "RAC3, ACOV to PGND", value: "22.6k 1% 0603", pins: [1, 2]}
+
+  # FB divider with the MCU-switched leg (bq25756.md 5.1 eq. 10 p.60; calc section 1)
+  R110: {role: "FB RTOP, VBAT_SYS to FB", value: "249k 0.1% 0805", pins: [1, 2]}
+  R111: {role: "FB RBOT, FB to FBG (always fitted: 13.5 V hold)", value: "32.0k 0.1% 0603", pins: [1, 2]}
+  R112: {role: "FB RSW, FB to Q105 drain (in parallel when Q105 is on: 14.2 V absorb)", value: "523k 1% 0603", pins: [1, 2]}
+  R113: {role: "Q105 gate pull-down (MCU-008)", value: "10k 1% 0603", pins: [1, 2]}
+
+  # ICHG (bq25756.md 5.2 eq. 4 p.24; calc section 2), ILIM_HIZ (5.4 p.29; calc section 3), FSW (5.10 Table 6-2 p.22; calc section 6)
+  R114: {role: "RICHG1, ICHG to PGND (3.0 A default ceiling)", value: "16.5k 1% 0603", pins: [1, 2]}
+  R115: {role: "RICHG2, ICHG to Q106 drain (in parallel when Q106 is on: 8.0 A)", value: "10k 1% 0603", pins: [1, 2]}
+  R116: {role: "Q106 gate pull-down", value: "10k 1% 0603", pins: [1, 2]}
+  R117: {role: "RILIM, ILIM_HIZ to PGND (7.0 A input limit with 5 mohm RAC_SNS)", value: "2.87k 1% 0603", pins: [1, 2]}
+  R118: {role: "RFSW, FSW_SYNC to PGND (250 kHz)", value: "133k 1% 0603", pins: [1, 2]}
+
+  # TS divider (bq25756.md 5.7 p.27 figure; calc section 5)
+  R119: {role: "RT1, REGN to TS", value: "9.09k 1% 0603", pins: [1, 2]}
+  R120: {role: "RT2, TS to PGND", value: "226k 1% 0603", pins: [1, 2]}
+
+  # CE strap pair: "CE pin must be pulled HIGH or LOW, do not leave floating" (pin 7 row, p.3). ONE of the two is fitted.
+  R121: {role: "CE pull-up to +3V3_AON (charger OFF with a blank MCU)", value: "10k 1% 0603", pins: [1, 2], dnp: true,
+         note: "Gate 1 decision (D-009 item 1, bq25756.md CONCERNS 2): fit R121 or R122, never both, never neither"}
+  R122: {role: "CE pull-down to GND (charger ON with a blank MCU)", value: "10k 1% 0603", pins: [1, 2],
+         note: "Drawn as the fitted one because the calc's 13.5 V / 3 A no-firmware defaults assume the charger runs without the MCU. Gate 1 decides"}
+
+  # Open-drain outputs, 10 k to the pull-up rail (pin rows 3, 4, 5, 6, p.3). Abs max 6 V on INT/STAT1/STAT2, 40 V on PG (p.6): 3.47 V is inside.
+  R123: {role: "INT pull-up", value: "10k 1% 0603", pins: [1, 2]}
+  R124: {role: "STAT1 pull-up", value: "10k 1% 0603", pins: [1, 2]}
+  R125: {role: "STAT2 pull-up", value: "10k 1% 0603", pins: [1, 2]}
+  R126: {role: "PG pull-up", value: "10k 1% 0603", pins: [1, 2]}
+
+  # Gate drive supply, bootstrap and gate resistors (bq25756.md 8.2 Fig 7-1: 10 ohm REGN to DRV_SUP; bq25756evm.md 5.2: R120, R13, R23, R8, R20, R3, R17)
+  R127: {role: "REGN to DRV_SUP", value: "10R 1% 0603", pins: [1, 2], note: "Fig 7-1 value (p.59). The EVM fits 0 ohm here (R160)"}
+  R128: {role: "DRV_SUP to both bootstrap diode anodes (EVM R120)", value: "0R 0805", pins: [1, 2]}
+  R129: {role: "BTST1 series resistor (EVM R13)", value: "0R 0603", pins: [1, 2]}
+  R130: {role: "BTST2 series resistor (EVM R23)", value: "0R 0603", pins: [1, 2]}
+  R131: {role: "Q101 gate resistor, from HIDRV1 (EVM R8)", value: "0R 0603", pins: [1, 2]}
+  R132: {role: "Q102 gate resistor, from LODRV1 (EVM R20)", value: "0R 0603", pins: [1, 2]}
+  R133: {role: "Q103 gate resistor, from LODRV2 (EVM R17)", value: "0R 0603", pins: [1, 2]}
+  R134: {role: "Q104 gate resistor, from HIDRV2 (EVM R3)", value: "0R 0603", pins: [1, 2]}
+
+  # Placeholders and EVM-only networks (bq25756evm.md 5.1, 5.3)
+  R135: {role: "SW1 snubber resistor (EVM R14)", value: "3.3R 0.75 W 1206, placeholder value", pins: [1, 2], dnp: true}
+  R136: {role: "SW2 snubber resistor (EVM R15)", value: "3.3R 0.75 W 1206, placeholder value", pins: [1, 2], dnp: true}
+  R137: {role: "ICHG series RC resistor (EVM R201)", value: "1.8k 5% 0603", pins: [1, 2],
+         note: "On the EVM (fitted), not in the datasheet figure. No DC effect on the ICHG setting"}
+  R138: {role: "ILIM_HIZ series RC resistor (EVM R200)", value: "1.8k 5% 0603", pins: [1, 2]}
+  R139: {role: "input damping resistor (EVM R10; Fig 7-1 shows 2.4 ohm + 100 uF)", value: "10R 1% 1206 0.75 W", pins: [1, 2], dnp: true,
+         note: "Footprint only. The polymer bulk capacitors (40 mohm ESR) already damp the input; fit if the PV cable rings at bring-up"}
+
+  # Input capacitors, PV side: 100 V parts (bulk_caps.md section A1, option (a) of CONCERNS 1: seven 100SXV15M = 84 uF at -20%; section A2 for the ceramics)
+  C101: {role: "input bulk, panel side of R101", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
+  C102: {role: "input bulk, panel side of R101", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
+  C103: {role: "input bulk, panel side of R101", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
+  C104: {role: "input bulk, converter side of R101", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
+  C105: {role: "input bulk, converter side of R101", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
+  C106: {role: "input bulk, converter side of R101", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
+  C107: {role: "input bulk, converter side of R101", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md,
+         note: "C101 to C107 are 12.0 mm tall: over the 8.0 mm limit, open with CAD (bulk_caps.md CONCERNS 1)"}
+  C108: {role: "buck input loop ceramic, at Q101/Q102", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C109: {role: "buck input loop ceramic, at Q101/Q102", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C110: {role: "buck input loop ceramic, at Q101/Q102", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C111: {role: "buck input loop ceramic, at Q101/Q102", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md,
+         note: "Quantity 4 is by analogy with the EVM's five ceramics on this node; bulk_caps.md gives no count for ceramics used with the polymer parts"}
+  C112: {role: "buck input loop high-frequency ceramic, closest to Q101/Q102 (EVM C80)", value: "100 nF 10% 100 V X7R 0603", pins: [1, 2]}
+
+  # Pin capacitors, PV side (pin rows 32, 33, 29, 30; Fig 7-1 p.59)
+  C113: {role: "VAC pin capacitor, at pins 32/33 ('1 uF from pin to PGND', p.5)", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2]}
+  C114: {role: "VAC pin high-frequency capacitor (EVM C19 / C200)", value: "100 nF 10% 100 V X7R 0603", pins: [1, 2]}
+  C115: {role: "ACP to ACN differential filter", value: "470 nF 10% 16 V X7R 0603", pins: [1, 2],
+         note: "EVM C34 rating. Sees only the sense voltage (abs max 0.3 V, p.6), not the PV voltage"}
+  C116: {role: "ACP to PGND", value: "100 nF 10% 100 V X7R 0603", pins: [1, 2]}
+  C117: {role: "ACN to PGND (optional per p.5, fitted in Fig 7-1)", value: "100 nF 10% 100 V X7R 0603", pins: [1, 2]}
+
+  # Bootstrap and gate-drive supply capacitors (pin rows 20, 23, 24, 26, p.4; EVM C12, C18, C22, C26)
+  C118: {role: "BTST1 bootstrap capacitor, to SW1", value: "100 nF 10% 25 V X7R 0603", pins: [1, 2]}
+  C119: {role: "BTST2 bootstrap capacitor, to SW2", value: "100 nF 10% 25 V X7R 0603", pins: [1, 2]}
+  C120: {role: "REGN capacitor", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2]}
+  C121: {role: "DRV_SUP capacitor", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2]}
+
+  # Output capacitors, battery side (bulk_caps.md section B1 and CONCERNS 7: two 25SVPF100M; section B2 for the 22 uF 25 V ceramic)
+  C122: {role: "boost output loop ceramic, at Q103/Q104", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 10% 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C123: {role: "boost output loop ceramic, at Q103/Q104", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 10% 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C124: {role: "boost output loop ceramic, at Q103/Q104", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 10% 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C125: {role: "boost output loop ceramic, at Q103/Q104", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 10% 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md,
+         note: "25 V, not 50 V, because bulk_caps.md B2 names this part. Its DC-bias value at 14.6 V is NOT FOUND there, so these four are not counted toward the 80 uF; quantity is by analogy with the EVM"}
+  C126: {role: "boost output loop high-frequency ceramic, closest to Q103/Q104 (EVM C17)", value: "100 nF 10% 50 V X7R 0603", pins: [1, 2]}
+  C127: {role: "output bulk, converter side of R102", part: 25SVPF100M, lcsc: C136279, value: "100 uF 20% 25 V polymer, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
+  C128: {role: "output bulk, battery side of R102", part: 25SVPF100M, lcsc: C136279, value: "100 uF 20% 25 V polymer, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md,
+         note: "C127 and C128: leakage 500 uA max each at rated voltage (bulk_caps.md CONCERNS 5) against the 1 mA idle budget. Open"}
+
+  # Pin capacitors, battery side (pin rows 13, 14, p.4; Fig 7-1)
+  C129: {role: "SRP to SRN differential filter", value: "470 nF 10% 16 V X7R 0603", pins: [1, 2], note: "EVM C35 rating; sees only the sense voltage"}
+  C130: {role: "SRP to PGND", value: "100 nF 10% 50 V X7R 0603", pins: [1, 2]}
+  C131: {role: "SRN to PGND (optional per p.4, fitted in Fig 7-1)", value: "100 nF 10% 50 V X7R 0603", pins: [1, 2]}
+
+  # Placeholders and EVM-only networks
+  C132: {role: "SW1 snubber capacitor (EVM C14)", value: "33 pF 100 V C0G 0603, placeholder value", pins: [1, 2], dnp: true}
+  C133: {role: "SW2 snubber capacitor (EVM C15)", value: "33 pF 100 V C0G 0603, placeholder value", pins: [1, 2], dnp: true}
+  C134: {role: "ICHG series RC capacitor (EVM C201)", value: "100 nF 10% 10 V X7R 0603", pins: [1, 2]}
+  C135: {role: "ILIM_HIZ series RC capacitor (EVM C202)", value: "100 nF 10% 10 V X7R 0603", pins: [1, 2]}
+  C136: {role: "input damping capacitor (EVM C13)", part: HMK325B7225KN-T, lcsc: C92775, value: "2.2 uF 10% 100 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md, dnp: true}
+
+  # Test points (EVM list, bq25756evm.md 5.3: TP46 VSYS, TP18 SW1, TP19 SW2, TP41 P_OUT, TP1 REGN, TP8 TS, TP15 DRV_SUP, TP17 ICHG, TP7 ILIM_HIZ, PGND)
+  TP101: {role: "test point CHG_VIN (converter input, after R101)", pins: [1]}
+  TP102: {role: "test point SW1", pins: [1]}
+  TP103: {role: "test point SW2", pins: [1]}
+  TP104: {role: "test point CHG_OUT (converter output, before R102)", pins: [1]}
+  TP105: {role: "test point REGN", pins: [1]}
+  TP106: {role: "test point TS node", pins: [1]}
+  TP107: {role: "test point DRV_SUP", pins: [1]}
+  TP108: {role: "test point ICHG (2.0 V in regulation = charge current monitor, p.8, p.24)", pins: [1]}
+  TP109: {role: "test point ILIM_HIZ", pins: [1]}
+  TP110: {role: "test point GND at the charger, scope ground", pins: [1]}
+
+nets:
+  # ---- Input side ----
+  # PV_POS is the panel side of RAC_SNS. Fig 7-1 (p.59): VAC taken from the panel side of RAC_SNS with 1 uF to PGND; pin 32 row
+  # "1 uF from pin to PGND" (p.5); pin 33 row "ACOV/ACUV resistor divider must be connected relative to pin 33" (p.5);
+  # pin 30 ACP = PV side of RAC_SNS through 10 ohm (p.5, Fig 7-1). Bulk split either side of RAC_SNS (p.61).
+  PV_POS:    {pins: [R101.1, R103.1, U101.32, U101.33, R107.1, C113.1, C114.1, C101.P, C102.P, C103.P, R139.1]}
+  # Converter input node = buck high-side FET drain. Pin 29 ACN = converter side of RAC_SNS through 10 ohm (p.5).
+  CHG_VIN:   {class: power-high, v: 87.1, i: 7.3, pins: [R101.2, R104.1, Q101.D, C104.P, C105.P, C106.P, C107.P, C108.1, C109.1, C110.1, C111.1, C112.1, TP101.1],
+              note: "PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 87.1 V is the PV TVS clamp"}
+  # Input sense filter, Fig 7-1 (p.59): 470 nF ACP to ACN, 100 nF each to PGND. Pins 29, 30 (p.5).
+  CHG_ACP:   {class: analog-sense, v: 87.1, pins: [U101.30, R103.2, C115.1, C116.1], note: "Kelvin from the centre of the R101 pad, pair with CHG_ACN (layout priority 9, p.71). ACP to ACN abs max 0.3 V"}
+  CHG_ACN:   {class: analog-sense, v: 87.1, pins: [U101.29, R104.2, C115.2, C117.1]}
+  # ACUV / ACOV divider, bq25756.md 5.5 (p.20): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. Pins 34, 35 (p.5).
+  CHG_ACUV:  {class: analog-sense, v: 6.9, pins: [U101.34, R107.2, R108.1], note: "1.1 V threshold; 87.1 V x 87.5k / 1087.5k = 7.0 V in a surge. High impedance: keep away from SW1"}
+  CHG_ACOV:  {class: analog-sense, v: 1.9, pins: [U101.35, R108.2, R109.1]}
+  # EVM input damping network footprint (bq25756evm.md 5.1: R10 + C13 from VIN to PGND), DNP.
+  CHG_VIN_DAMP: {class: power-high, v: 87.1, i: 0.3, pins: [R139.2, C136.1], note: "DNP footprint pair"}
+
+  # ---- Power stage ----
+  # Pin 28 SW1 "Source of buck HS FET, drain of buck LS FET" (p.5); inductor between SW1 and SW2 (pin 18 row, p.4);
+  # BTST1 capacitor returns to SW1 (pin 26 row, p.4). Snubber and Schottky footprints per bq25756evm.md 5.1.
+  CHG_SW1:   {class: power-high, v: 87.1, i: 8.2, pins: [U101.28, Q101.S, Q102.D, L101.1, C118.2, R135.1, D103.K, TP102.1],
+              note: "switch node, abs max 85 V / -2 V DC on the pin (p.6). 8.14 A rms, 10.6 A peak (srp1265a.md section 8). Keep the copper small"}
+  # Pin 18 SW2 "Source of boost HS FET, drain of boost LS FET" (p.4); BTST2 capacitor returns to SW2 (pin 20 row, p.4).
+  CHG_SW2:   {class: power-high, v: 26.0, i: 8.2, pins: [U101.18, Q104.S, Q103.D, L101.2, C119.2, R136.1, D104.A, TP103.1],
+              note: "switch node, swings 0 to CHG_OUT"}
+  # Gate drives, 0 ohm footprints as the EVM. Pins 27, 25, 21, 19 (p.4): see the mapping comment at the top of the file.
+  CHG_HIDRV1: {class: signal, v: 92.3, pins: [U101.27, R131.1], note: "rides on SW1 (SW1 + REGN). Route paired with the SW1 return, >= 20 mil, away from LODRV (layout priority 7, p.71)"}
+  CHG_Q101_G: {class: signal, v: 92.3, pins: [R131.2, Q101.G]}
+  CHG_LODRV1: {class: signal, v: 5.2, pins: [U101.25, R132.1], note: ">= 20 mil over ground plane (layout priority 6, p.71)"}
+  CHG_Q102_G: {class: signal, v: 5.2, pins: [R132.2, Q102.G]}
+  CHG_LODRV2: {class: signal, v: 5.2, pins: [U101.21, R133.1]}
+  CHG_Q103_G: {class: signal, v: 5.2, pins: [R133.2, Q103.G]}
+  CHG_HIDRV2: {class: signal, v: 31.2, pins: [U101.19, R134.1], note: "rides on SW2. Route paired with the SW2 return"}
+  CHG_Q104_G: {class: signal, v: 31.2, pins: [R134.2, Q104.G]}
+  # Bootstrap: 100 nF BTSTx to SWx (pin rows 20, 26, p.4); external Schottky from DRV_SUP and 0 ohm in each BTST line
+  # (bq25756evm.md 5.2: D3/R13/C12 on BTST1, D2/R23/C18 on BTST2, R120 from DRV_SUP). Fig 7-1 draws the diodes without a part (CONCERNS 16).
+  CHG_BTST1:   {class: signal, v: 92.3, pins: [U101.26, R129.1], note: "14 V max relative to SW1 (p.6)"}
+  CHG_BTST1_C: {class: signal, v: 92.3, pins: [R129.2, C118.1, D101.K]}
+  CHG_BTST2:   {class: signal, v: 31.2, pins: [U101.20, R130.1], note: "14 V max relative to SW2 (p.6)"}
+  CHG_BTST2_C: {class: signal, v: 31.2, pins: [R130.2, C119.1, D102.K]}
+  CHG_BST_A:   {class: signal, v: 5.2, pins: [R128.2, D101.A, D102.A]}
+  # REGN: 4.7 uF to power ground (pin 24 row, p.4); feeds the TS divider (p.27) and DRV_SUP through 10 ohm (Fig 7-1, p.59).
+  CHG_REGN:    {class: power, v: 5.2, i: 0.07, pins: [U101.24, C120.1, R127.1, R119.1, TP105.1], note: "internal 5 V LDO, abs max 6 V. Off without PV. Not for any other load"}
+  # DRV_SUP: 4.7 uF to power ground (pin 23 row, p.4).
+  CHG_DRV_SUP: {class: power, v: 5.2, i: 0.07, pins: [U101.23, C121.1, R127.2, R128.1, TP107.1], note: "capacitor as close as possible to the IC (layout priority 5, p.71)"}
+  # DNP snubber mid nodes (bq25756evm.md 5.1: R14 + C14 SW1 to PGND, R15 + C15 SW2 to PGND).
+  CHG_SNB1:  {class: signal, v: 87.1, pins: [R135.2, C132.1], note: "DNP footprint pair"}
+  CHG_SNB2:  {class: signal, v: 26.0, pins: [R136.2, C133.1], note: "DNP footprint pair"}
+
+  # ---- Output side ----
+  # Converter output = boost high-side FET drain (Fig 7-1: 80 uF from the Q4 drain to PGND, then RBAT_SNS). Pin 14 SRP =
+  # converter side of RBAT_SNS through 10 ohm (p.4). D104 as EVM D8 (SW2 to P_OUT).
+  CHG_OUT:   {class: power-high, v: 26.0, i: 8.5, pins: [Q104.D, R102.1, R105.1, C122.1, C123.1, C124.1, C125.1, C126.1, C127.P, D104.K, TP104.1],
+              note: "8.44 A is the worst-case ICHG ceiling (calc section 2). Boost output loop: C122 to C126 right at Q103/Q104 (layout priority 2, p.71)"}
+  # Battery side of RBAT_SNS. Pin 13 SRN through 10 ohm (p.4). FB divider top from the battery node (pin 12 row, p.4; Fig 7-1).
+  VBAT_SYS:  {pins: [R102.2, R106.1, R110.1, C128.P]}
+  # Output sense filter, Fig 7-1 (p.59): 470 nF SRP to SRN, 100 nF each to PGND. Pins 13, 14 (p.4).
+  CHG_SRP:   {class: analog-sense, v: 26.0, pins: [U101.14, R105.2, C129.1, C130.1], note: "Kelvin from the centre of the R102 pad, pair with CHG_SRN (layout priority 9, p.71). SRP to SRN abs max 0.3 V"}
+  CHG_SRN:   {class: analog-sense, v: 26.0, pins: [U101.13, R106.2, C129.2, C131.1]}
+  # FB divider, pins 11, 12 (p.4): bottom of the divider to FBG, "not to ground". Switched leg per calc section 1: FB -> RSW -> Q105 -> GND.
+  CHG_FB:    {class: analog-sense, v: 1.6, pins: [U101.12, R110.2, R111.1, R112.1], note: "1.536 V. High impedance: short, guarded from SW nodes (layout priority 10, p.71)"}
+  CHG_FBG:   {class: analog-sense, v: 1.6, pins: [U101.11, R111.2], note: "driven to PGND by the IC while charging, high impedance otherwise (p.4)"}
+  CHG_FB_SW: {class: analog-sense, v: 1.6, pins: [R112.2, Q105.D], note: "Q105 source goes to GND, not FBG"}
+  CHG_VABS:  {pins: [Q105.G, R113.1]}
+
+  # ---- Programming pins ----
+  # ICHG, pin 9 (p.4): resistor to PGND, never floating. Second resistor through Q106 per calc section 2. Series RC as EVM R201 + C201.
+  CHG_ICHG:    {class: analog-sense, v: 2.0, pins: [U101.9, R114.1, R115.1, R137.1, TP108.1], note: "ground return of R114 short to the IC ground (layout priority 8, p.71)"}
+  CHG_ICHG_SW: {class: analog-sense, v: 2.0, pins: [R115.2, Q106.D]}
+  CHG_ICHG_RC: {class: analog-sense, v: 2.0, pins: [R137.2, C134.1]}
+  CHG_ICHG_HI: {pins: [Q106.G, R116.1]}
+  # ILIM_HIZ, pin 10 (p.4): resistor to PGND. Above 3.7 V forces HIZ (p.10): no pull-up of any kind. Series RC as EVM R200 + C202.
+  CHG_ILIM:    {class: analog-sense, v: 2.0, pins: [U101.10, R117.1, R138.1, TP109.1]}
+  CHG_ILIM_RC: {class: analog-sense, v: 2.0, pins: [R138.2, C135.1]}
+  # FSW_SYNC, pin 36 (p.5, p.22): resistor to PGND, "do not leave floating".
+  CHG_FSW:     {class: analog-sense, v: 1.0, pins: [U101.36, R118.1], note: "pin voltage not given in bq25756.md; abs max 6 V"}
+  # TS, pin 8 (p.4, figure p.27): RT1 REGN to TS, RT2 TS to PGND, NTC in parallel with RT2 on J101. The datasheet asks for no capacitor here: none fitted.
+  CHG_TS:      {class: analog-sense, v: 5.2, pins: [U101.8, R119.2, R120.1, J101.1, TP106.1], note: "leaves the board on the NTC lead. Abs max 6 V"}
+
+  # ---- Logic ----
+  # I2C, pins 1, 2 (p.3). The single pull-up pair is in B8.
+  I2C_A_SCL: {pins: [U101.1]}
+  I2C_A_SDA: {pins: [U101.2]}
+  # Open-drain outputs with 10 k pull-ups, pins 3, 4, 5, 6 (p.3).
+  CHG_INT_N: {pins: [U101.3, R123.1]}
+  CHG_STAT1: {pins: [U101.4, R124.1]}
+  CHG_STAT2: {pins: [U101.5, R125.1]}
+  CHG_PG_N:  {pins: [U101.6, R126.1]}
+  # CE, pin 7 (p.3): active low, must not float. Both strap footprints; one fitted (Gate 1).
+  CHG_CE_N:  {pins: [U101.7, R121.1, R122.1]}
+  "+3V3_AON": {pins: [R121.2, R123.2, R124.2, R125.2, R126.2]}
+
+  # ---- Ground ----
+  # Pin 17 "Tie this pin directly to PGND" (p.4); pin 22 PGND, low-side driver return (p.4); pin 37 thermal pad, vias
+  # star-connecting to PGND and the ground plane (p.5). One GND net (see _shared.yaml); the returns are kept local by placement.
+  GND: {pins: [U101.17, U101.22, U101.37,
+               Q102.S, Q103.S, Q105.S, Q106.S, D103.A, J101.2,
+               R109.2, R113.2, R114.2, R116.2, R117.2, R118.2, R120.2, R122.2,
+               C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2,
+               C113.2, C114.2, C116.2, C117.2, C120.2, C121.2,
+               C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C128.N, C130.2, C131.2,
+               C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1]}
+
+nc:
+  U101.15: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM's BAT_DRV net is a shared-PCB artefact)"
+  U101.16: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM's BAT_SRC net is a shared-PCB artefact)"
+  U101.31: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.5). Isolated pad, no copper, no test point (the EVM's ACDRV net is a shared-PCB artefact)"
