@@ -187,3 +187,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - `prelim_ports.py pod`: module 120 along the slant x 81 out x 45 thick, bottom level with A's bottom, inner face following A's side wall then its slant; battery lying 39 thick. Dock on A's side wall (Maxnetic 6-pin, two pins, four magnets drawn on the pod face). Ports all on A's bottom wall as in the kit style. 29 of 29 checks; pod 1.33 mm from Starlink's STEP.
 - Real-dish differences from the picture: kit 457 wide (picture 330) because A is as wide as the dish at the bottom and the pods stand outside it; pod back face 53.6, 14 mm proud of A's 39.6, because part of each pod lies over the dish back (7.6 high there) and the pack is 39 thick. Higher up the slant the kit narrows (401 at the knee) but the pods get 20 mm proud.
 - Not modelled: pod hollowing (drawn solid round the battery), key, catch, gasket, LEDs; magnets alone are not retention.
+
+## Iteration 25, 29 Nov: pods moved up onto the slanted sides (preliminary)
+- Adi: move the pods farther up A and closer to the reference picture.
+- `prelim_ports.py pod2`: each pod (126 along the slant x 90 out x 45 thick, 7 mm back-edge chamfers) starts at the knee and runs up the slanted side to dish y -5, pitched 7 degrees so its underside follows the dish back (1.13 mm clear of Starlink's STEP). Dock on the slanted wall at about y -95: Maxnetic, two pins, four magnets drawn. A's lower side walls are free, so the ports are the flush layout again (button on the right side wall).
+- Numbers: kit 414 wide (was 452). Pod back face 46.8 at its lower end rising to 60.7 at its upper end; A is 39.6, so the pods stand 7 to 21 mm proud. Cause: the dish back beside the slant rises from 0 at the bottom corner to about 15 at y -50, and the pack is 39 thick against A's 39.6 total.
+- 29 of 29 checks. Still blocks: pod drawn solid round the battery, no key, catch, gasket, lights.
