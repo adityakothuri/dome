@@ -68,7 +68,13 @@ def main():
         for i, (x, y) in enumerate(L["seal"]["screws"]):
             ax.text(x, y, str(i + 1), fontsize=6, color="b", ha="center", va="center")
         ax.add_patch(Rectangle((-130, -149.5), 260, 299, fc="none", ec="grey", ls=":"))
-        ax.set_aspect("equal"); ax.set_xlim(-165, 140); ax.set_ylim(-255, -35)
+        dk, bs = L["dock"], L["dock"]["B_shell"]
+        for side, x0 in (("near", L["A"]["outline"]["x0"] - bs["out_x"]), ("far", L["A"]["outline"]["x1"])):
+            yc = dk[side]["centre_y"]
+            ax.add_patch(Rectangle((x0, yc - bs["along_y"] / 2), bs["out_x"], bs["along_y"], fc="#cdb7e6", alpha=0.4, ec="#5b2a86"))
+            ax.text(x0 + bs["out_x"] / 2, yc, "B pack", ha="center", fontsize=9)
+            ax.plot([dk[side]["wall_x"]] * 2, [yc - 19, yc + 19], color="r", lw=3)
+        ax.set_aspect("equal"); ax.set_xlim(-290, 215); ax.set_ylim(-255, 155)
         ax.set_title(f"A base cut {dcut:.0f} mm behind the recess floor (black = shell material edges). Dotted = dish outline. "
                      "x to the right = seen through the dish from the sky side", fontsize=9)
         fig.tight_layout(); fig.savefig(out / f"a_plan_d{dcut:.0f}.png", dpi=100); plt.close(fig)

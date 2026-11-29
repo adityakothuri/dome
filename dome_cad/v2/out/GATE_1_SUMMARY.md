@@ -69,3 +69,31 @@ What it costs: two glands and two MC4 cable ends instead of two panel MC4s (abou
 6. **B ports on the board:** 2 instead of 3?
 
 Also still needed from you (prompt 2.4): the Pi stack height as you will ship it, one B pack and the CU-K157 measured with calipers, where their leads come out, and whether the Ethernet cable from the Pi to the dish stays (I assumed yes, from your 19 Nov note).
+
+---
+
+## Update, 29 Nov: what happened after "continue"
+
+You wrote "continue" and "work recursively" without picking options, so I went ahead on my recommendations (F4, bay ports with solar on pigtails, CU-K157, B flush with A, 2 B ports, a separate table stand). Each one can still be changed until Gate 2. Nothing is printed or measured.
+
+A now exists as real CAD (`out/step/dome_v2_A_base.step`, `dome_v2_A_lid.step`), built from `layout/layout.json` and checked on every build: 43 of 43 checks pass, and the closest it comes to Starlink's own dish model is 0.89 mm. Pictures: `out/views/a_plan_d33.png`, `a_plan_d12.png`, `a_section_*.png`.
+
+Numbers that moved once the details went in:
+
+| | Gate 1 block | Now | Why |
+|---|---|---|---|
+| A | 222 x 195 x 37.8 | 236 x 201 x 36.9 | A sealed lid needs an 8 mm band on every wall for the O-ring and its screws; the lid became 1.5 mm aluminium, which took 0.9 mm off |
+| Hang below the dish | 90 | 96.5 | room for the lid screws under the Pi |
+| Kit width | 470 | 492 | wider A, and each B pack needs 4 mm more for its connector |
+| Lid screws | 6 (prompt) | 13 | with 6, the lid edge bows about 1 mm between screws and the seal leaks |
+
+Things I changed that you should know about:
+
+1. **Aluminium lid.** One laser-cut, black anodised 1.5 mm sheet instead of a printed lid with a plate in it. It is the heat sink for the board, it is stiffer on the seal, and it looks and feels better. Risk: the Pi's WiFi can then only leave through the plastic side walls. Needs a range test; a printed lid fits the same base.
+2. **AudioMoth port.** The USB-C bulkhead with the moulded cable cannot be routed inside. I switched to the same bulkhead with a wire header (MP002443, size not yet verified).
+3. **The two B docks are at different heights** (24.5 mm apart), so the pack on the far side clears the dish's raised back. The same pack still fits either side.
+4. **Mill-Max connector on a small carrier board.** Without it each dock needs about 15 mm behind the wall instead of 4. It means two soldered wires per carrier, which the PCB prompt bans. The PCB session will not design it until you say yes.
+
+New questions for you are 10 to 12 in `state/QUESTIONS.md` (Mill-Max drawings or a sample pair, soldering on the carrier, the battery's 18 AWG leads against a 15 A fuse).
+
+Not modelled yet: the Starlink adapter and latch, the dock itself (latch, alignment pins, gasket), strap slot, drip edges, corner radii, the table stand. Then the full audits and Gate 2.
