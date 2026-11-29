@@ -1,0 +1,3005 @@
+
+=== PAGE 1 ===
+                                                                                                                                   LM5123-Q1
+                                                                                       SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+      LM5123-Q1 2.2MHz Wide VIN Low-IQ Synchronous Boost Controller with VOUT
+                                     Tracking
+1 Features                                                                    – Selectable switching mode (FPWM, diode
+                                                                                  emulation, skip mode)
+•   AEC-Q100 qualified for automotive applications                      •     EMI mitigation
+    – Temperature grade 1: –40°C to +125°C, TA                                – Optional programmable spread spectrum
+•   Functional Safety-Capable                                                 – Lead-less package
+    – Documentation available to aid functional safety                  •     Programmability and flexibility
+       system design                                                          – Dynamic VOUT tracking
+•   Suited for wide operating range automotive battery                        – Dynamic switching frequency programming
+    powered applications                                                      – Programmable line UVLO
+    – 3.8V to 42V input operating range                                       – Adjustable soft start
+    – Dynamically programmable VOUT from 5V to                                – Adaptive dead-time
+       20V, or from 15V to 57V                                                – PGOOD indicator
+    – Minimum boost input 0.8V when BIAS ≥ 3.8V                         •     Integrated protection features
+    – Bypass operation when VSUPPLY > VLOAD                                   – Cycle-by-cycle peak current limit
+•   Minimized battery drain                                                   – Overvoltage protection
+    – Shutdown current ≤ 3μA                                                  – HB-SW short protection
+    – Automatic mode transition                                               – Thermal shutdown
+    – Battery drain in deep sleep ≤ 11μA (bypass
+       operation, charge pump off)
+                                                                        2 Applications
+    – Battery drain in deep sleep ≤ 38μA (bypass                        •     Automotive audio power supply with tracking
+       operation, charge pump on)                                       •     Automotive LED bias supply
+    – BIAS IQ in sleep ≤ 13μA (skip mode)                               •     Automotive HVAC controller supply
+    – Strong 5V MOSFET drivers                                          •     Automotive motor power supply
+•   Small solution size and low cost
+    – Maximum switching frequency 2.2MHz                                3 Description
+    – Internal boot diode                                               The LM5123-Q1 device is a wide input range
+    – Constant peak current limit over VIN                              synchronous boost controller that employs peak
+    – Supports DCR inductor current sensing                             current mode control.
+    – QFN-20 with wettable flanks
+•   Avoid AM band interference and crosstalk                                                 Package Information
+                                                                              PART NUMBER              PACKAGE(1)            BODY SIZE (NOM)
+    – Optional clock synchronization
+    – Switching frequency from 100kHz to 2.2MHz                                LM5123-Q1                 QFN (20)             3.5mm × 3.5mm
+
+                                                                        (1)    For all available packages, see the orderable addendum at
+                                                                               the end of the data sheet.
+                                              VLOAD                VSUPPLY
+
+
+                                                           VOUT     BIAS        VCC
+
+                                                           HB                    RT
+
+                          VSUPPLY                          HO                    SS
+
+                                                           SW
+                                                                               COMP
+
+                                                           LO                  MODE         VDD(MCU)
+
+                                                           PGND                AGND
+
+                                                           CSN                PGOOD                       Power Good
+                        VSUPPLY                                                                           Indicator to MCU
+                                                           CSP                  VREF
+
+                                                           UVLO SYNC/DITHER     TRK
+                                                                                                       Envelope
+                                                                                                       tracking input
+                                                                                                       from MCU
+
+
+
+                                                       Typical Application
+
+     An IMPORTANT NOTICE at the end of this data sheet addresses availability, warranty, changes, use in safety-critical applications,
+     intellectual property matters and other important disclaimers. PRODUCTION DATA.
+
+=== PAGE 2 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                                                 www.ti.com
+
+
+                                                                        Table of Contents
+1 Features............................................................................1     8.1 Application Information............................................. 33
+2 Applications..................................................................... 1       8.2 Typical Application.................................................... 33
+3 Description.......................................................................1       8.3 System Example....................................................... 36
+4 Description (continued).................................................. 3             9 Power Supply Recommendations................................37
+5 Pin Configuration and Functions...................................4                     10 Layout...........................................................................37
+6 Specifications.................................................................. 6        10.1 Layout Guidelines................................................... 37
+  6.1 Absolute Maximum Ratings........................................ 6                    10.2 Layout Example...................................................... 38
+  6.2 ESD Ratings............................................................... 6        11 Device and Documentation Support..........................39
+  6.3 Recommended Operating Conditions.........................7                            11.1 Device Support........................................................39
+  6.4 Thermal Information....................................................7              11.2 Receiving Notification of Documentation Updates.. 39
+  6.5 Electrical Characteristics.............................................7              11.3 Support Resources................................................. 39
+  6.6 Typical Characteristics.............................................. 12              11.4 Trademarks............................................................. 39
+7 Detailed Description......................................................15              11.5 Electrostatic Discharge Caution.............................. 39
+  7.1 Overview................................................................... 15        11.6 Glossary.................................................................. 39
+  7.2 Functional Block Diagram......................................... 15                12 Revision History.......................................................... 39
+  7.3 Feature Description...................................................16            13 Mechanical, Packaging, and Orderable
+  7.4 Device Functional Modes..........................................29                   Information.................................................................... 40
+8 Application and Implementation.................................. 33
+
+
+
+
+2       Submit Document Feedback                                                                                         Copyright © 2025 Texas Instruments Incorporated
+
+                                                                    Product Folder Links: LM5123-Q1
+
+=== PAGE 3 ===
+                                                                                                                   LM5123-Q1
+www.ti.com                                                                     SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+4 Description (continued)
+The device features a low shutdown IQ and a low IQ sleep mode, which minimizes battery drain at no and
+light load condition. The device also supports an ultra-low IQ deep sleep mode with bypass operation, which
+eliminates the need for an external bypass switch when the supply voltage is greater than the boost output
+regulation target. The output voltage can be dynamically programmed by using the tracking function.
+The wide input range of the device supports automotive cold-crank and load dump. The minimum input voltage
+can be as low as 0.8V when BIAS is equal to or greater than 3.8V. The switching frequency is dynamically
+programmed with an external resistor from 100kHz to 2.2MHz. Switching at 2.2MHz minimizes AM band
+interference and allows a small solution size and fast transient response. Controller architectures simplify
+thermal management at harsh ambient temperature conditions when compared to converter architectures.
+The device has built-in protection features such as peak current limit, which is constant over VIN, overvoltage
+protection, and thermal shutdown. External clock synchronization, programmable spread spectrum modulation,
+and a lead-less package with minimal parasitic, help to reduce EMI and avoid cross talk. Additional features
+include line UVLO, FPWM, diode emulation, DCR inductor current sensing, programmable soft start, and a
+power-good indicator.
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                 Submit Document Feedback     3
+                                                  Product Folder Links: LM5123-Q1
+
+=== PAGE 4 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                                www.ti.com
+
+5 Pin Configuration and Functions
+
+
+
+                                                     COMP   AGND   TRK    SS    VREF/ RANGE
+
+                                                     20     19     18     17    16
+
+                                      CSP      1                                              15   RT
+
+                                      CSN      2                                              14   SYNC/DITHER/VH/CP
+
+                                VOUT/SENSE     3                   EP                         13   UVLO/EN
+
+                                    PGOOD      4                                              12   MODE
+
+                                        HO     5                                              11 LO
+
+                                                      6     7      8      9     10
+
+                                                            HB
+                                                     SW                   VCC
+                                                                   BIAS         PGND
+
+                           20-Pin QFN with Wettable Flanks RGR Package (Top View)
+
+                                                   Table 5-1. Pin Functions
+                 Pin
+                                      I/O(1)                                                            Description
+         Name              NO.
+          CSP               1           I      Current sense amplifier input. The pin operates as the positive input pin.
+          CSN               2           I      Current sense amplifier input. The pin operates as the negative input pin.
+                                               Output voltage sensing pin. An internal feedback resistor voltage divider is connected
+                                               from the pin to AGND. Connect a 0.1μF local VOUT capacitor from the pin to ground.
+      VOUT/SENSE            3           I
+                                               High-side MOSFET drain voltage sensing pin. Connect the pin to the drain of the high-
+                                               side MOSFET through a short, low inductance path.
+                                               Power-good indicator with open-drain output stage. The pin is grounded when the output
+        PGOOD               4          O
+                                               voltage is less than the undervoltage threshold. The pin can be left floating if not used.
+                                               High-side gate driver output. Connect directly to the gate of the high-side N-channel
+           HO               5          O
+                                               MOSFET through a short, low inductance path.
+                                               Switching node connection and the high-side MOSFET source voltage sensing pin.
+                                               Connect directly to the source of the high-side N-channel MOSFET and the drain of the
+          SW                6           P
+                                               low-side N-channel MOSFET through a short, low inductance path. Connect to PGND
+                                               for a non-synchronous boost configuration.
+                                               High-side driver supply for bootstrap gate drive. Boot diode is internally connected from
+           HB               7           P      VCC to this pin. Connect a 0.1μF capacitor between this pin and SW. Connect to VCC
+                                               for a non-synchronous boost configuration.
+                                               Supply voltage input to the VCC regulator. Connect a 1μF local BIAS capacitor from the
+          BIAS              8           P
+                                               pin to ground.
+                                               Output of the internal VCC regulator and supply voltage input of the internal MOSFET
+          VCC               9           P
+                                               drivers. Connect a 4.7μF capacitor between the pin and PGND.
+                                               Power-ground pin. Connect directly to the source of the low-side N-channel MOSFET
+         PGND               10         G
+                                               and the power ground plane through a short, low inductance path.
+                                               Low-side gate driver output. Connect directly to the gate of the low-side N-channel
+           LO               11         O
+                                               MOSFET through a short, low inductance path.
+
+
+
+
+4     Submit Document Feedback                                                                                 Copyright © 2025 Texas Instruments Incorporated
+
+                                                   Product Folder Links: LM5123-Q1
+
+=== PAGE 5 ===
+                                                                                                                                          LM5123-Q1
+www.ti.com                                                                                    SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+                                                       Table 5-1. Pin Functions (continued)
+                    Pin
+                                              I/O(1)                                              Description
+            Name                  NO.
+                                                           Device switching mode (FPWM, diode emulation, or skip) selection pin. The device is
+                                                           configured to skip mode if the pin is open or if a resistor that is greater than 500kΩ
+                                                           is connected from the pin to AGND during initial power-on. The device is configured
+                                                           to FPWM mode by connecting the pin to VCC or if the pin voltage is greater than
+            MODE                   12              I
+                                                           2.0V during power-on. The device is configured to diode emulation mode by connecting
+                                                           the pin to ground or the pin voltage is less than 0.4V during initial power-on. The
+                                                           switching mode can be dynamically programmed between FPWM and the DE mode
+                                                           during operation.
+                                                           Enable pin. The pin enables and disables the device. If the pin is less than 0.35V, the
+                                                           device shuts down. The pin must be raised above 0.65V to enable the device.
+
+          UVLO/EN                  13              I       Undervoltage lockout programming pin. The converter start-up and shutdown levels can
+                                                           be programmed by connecting the pin to the supply voltage through a resistor voltage
+                                                           divider. The low-side UVLO resistor must be connected to AGND. Connect to BIAS if not
+                                                           used.
+                                                           Synchronization clock input. The internal oscillator can be synchronized to an external
+                                                           clock during operation. Connect to AGND if not used.
+                                                           Clock dithering and spread spectrum modulation frequency programming pin. If a
+                                                           capacitor is connected between the pin and AGND, the clock dithering and spread
+                                                           spectrum function is activated. During the dithering operation, the capacitor is charged
+                                                           and discharged with an internal 20μA current source or sink. As the voltage on the pin
+                                                           ramps up and down, the oscillator frequency is modulated between –6% and +5% of the
+   SYNC/DITHER/VH/CP               14             I/O      nominal frequency set by the RT resistor. The clock dithering and spread spectrum can
+                                                           be deactivated during operation by pulling down the pin to ground.
+                                                           VCC hold pin. If the pin is greater than 2.0V, the device holds the VCC pin voltage when
+                                                           the EN pin is grounded, which helps to restart quickly without reconfiguration.
+                                                           Charge pump enable pin. If the pin is greater than 2.0V, the internal charge pump
+                                                           maintains the HB pin voltage above its HB UVLO threshold for bypass operation, which
+                                                           allows the high-side switch to turn on 100% during bypass operation.
+                                                           Switching frequency setting pin. If no external clock is applied to the SYNC pin, the
+              RT                   15              I       switching frequency is programmed by a single resistor between the pin and AGND.
+                                                           Switching frequency is dynamically programmable during operation.
+                                                           1.0V internal reference voltage output. Connect a 470pF capacitor from the pin to
+                                                           AGND. The VOUT regulation target can be programmed by connecting a resistor voltage
+                                                           divider from the pin to TRK. The resistance from the pin to AGND must be always
+                                                           greater than 20kΩ if used. Connect the low-side resistor of the divider to AGND.
+
+       VREF/RANGE                  16             I/O      VOUT range selection pin. Lower VOUT range (5V to 20V) is selected if the resistance
+                                                           from the pin to AGND is in the range of 75kΩ and 100kΩ during initial power-on. Upper
+                                                           VOUT range (15V to 57V) is selected if the resistance from the pin to AGND is in the
+                                                           range of 20kΩ and 35kΩ during initial power-on. Boost converter output voltage can be
+                                                           dynamically programmed within the pre-programmed range. The accuracy of the output
+                                                           voltage regulation is specified within the selected range.
+                                                           Soft-start time programming pin. An external capacitor and an internal current source set
+              SS                   17             I/O      the ramp rate of the internal error amplifier reference during soft start. The device forces
+                                                           diode emulation during soft-start time.
+                                                           Output regulation target programming pin. The VOUT regulation target can be
+                                                           programmed by connecting the pin to VREF through a resistor voltage divider or by
+             TRK                   18              I
+                                                           controlling the pin voltage directly from a D/A. The recommended operating range of the
+                                                           pin is from 0.25V to 1.0V.
+            AGND                   19             G        Analog ground pin. Connect to the analog ground plane through a wide and short path.
+                                                           Output of the internal transconductance error amplifier. Connect the loop compensation
+            COMP                   20             O
+                                                           components between the pin and AGND.
+                                                           Exposed pad of the package. The EP must be soldered to a large analog ground plane
+              EP                   —              —
+                                                           to reduce thermal resistance.
+
+(1)    G = Ground, I = Input, O = Output, P = Power
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                    Submit Document Feedback               5
+                                                            Product Folder Links: LM5123-Q1
+
+=== PAGE 6 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                          www.ti.com
+
+6 Specifications
+6.1 Absolute Maximum Ratings
+Over the recommended operating junction temperature range (unless otherwise specified)(1)
+                                                                                                            MIN               MAX         UNIT
+                          BIAS to AGND                                                                      –0.3                50
+                          UVLO to AGND                                                                      –0.3       BIAS + 0.3
+                          CSP to AGND                                                                       –0.3                50
+                          CSP to CSN                                                                        –0.3                0.3
+                          VOUT to AGND                                                                      –0.3                65
+                          HB to AGND                                                                        –0.3                65
+                          HB to SW                                                                          –0.3             5.8(3)
+    Input(2)                                                                                                                                V
+                          SW to AGND                                                                        -0.3                60
+                          SW to AGND (50ns)                                                                   –1
+                          SW to AGND (10ns)                                                                   –5
+                          MODE, SYNC, TRK to AGND                                                           –0.3                5.5
+                          PGOOD to AGND                                                                     –0.3      VOUT + 0.3
+                          RT to AGND                                                                        –0.3                2.5
+                          PGND to AGND                                                                      –0.3                0.3
+                          VCC to AGND                                                                       –0.3             5.8(3)
+                          HO to SW (50ns)                                                                     –1
+    Output(2)                                                                                                                               V
+                          LO to PGND (50ns)                                                                   –1
+                          VREF, SS, COMP to AGND(4)                                                         –0.3                5.5
+    Operating junction temperature, TJ (5)                                                                  –40                150
+                                                                                                                                            °C
+    Storage temperature, TSTG                                                                               –55                150
+
+(1)          Stresses beyond those listed under Absolute Maximum Ratings may cause permanent damage to the device. These are stress
+             ratings only, which do not imply functional operation of the device at these or any other conditions beyond those indicated under
+             Recommended Operating Conditions. Exposure to absolute-maximum-rated conditions for extended periods may affect device
+             reliability.
+(2)          It is not allowed to apply an external voltage directly to VREF, COMP, SS, RT, LO, HO pins.
+(3)          Operating lifetime is de-rated when the pin voltage is greater than 5.5V.
+(4)          Maximum VREF pin sourcing current is 50uA.
+(5)          High junction temperatures degrade operating lifetimes. Operating lifetime is de-rated for junction temperatures greater than 125°C.
+
+
+6.2 ESD Ratings
+                                                                                                                                VALUE            UNIT
+                                  Human-body model (HBM), per AEC Q100-002(1)
+                                                                                                                                 ±2000
+                                  HBM ESD Classification Level 2
+                Electrostatic
+    V(ESD)                                                                                                                                        V
+                discharge         Charged-device model (CDM), per AEC Q100-011           All pins                                ±500
+                                  CDM ESD Classification Level C4B                       Corner pins                             ±750
+
+(1)          AEC Q100-002 indicates that HBM stressing shall be in accordance with the ANSI/ESDA/JEDEC JS-001 specification.
+
+
+
+
+6            Submit Document Feedback                                                                    Copyright © 2025 Texas Instruments Incorporated
+
+                                                            Product Folder Links: LM5123-Q1
+
+=== PAGE 7 ===
+                                                                                                                                       LM5123-Q1
+www.ti.com                                                                                SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+6.3 Recommended Operating Conditions
+Over the recommended operating junction temperature range (unless otherwise specified)(1)
+                                                                                                         MIN            NOM      MAX         UNIT
+ VSUPPLY(BOOST)            Boost Converter Input (when BIAS ≥ 3.8V)                                        0.8                        42
+ VLOAD(BOOST)              Boost Converter Output                                                           5                         57
+ VBIAS                     BIAS Input                                                                      3.8                        42
+ VUVLO                     UVLO Input                                                                       0                         42
+                                                                                                                                              V
+ VCSP, VCSN                Current Sense Input                                                             0.8                        42
+ VVOUT                     Boost Output Sense                                                               5                         57
+ VTRK                      TRK Input                                                                     0.25                     1(3)
+ VSYNC                     Synchronization Pulse Input                                                      0                    5.25
+ fSW                       Typical Switching Frequency                                                    100                    2200
+                                                                                                                                             kHz
+ fSYNC                     Synchronization Pulse Frequency                                                200                    2200
+ TJ                        Operating Junction Temperature(2)                                              –40                     150         °C
+
+(1)      Operating Ratings are conditions under the device is intended to be functional. For specifications and test conditions, see Electrical
+         Characteristics
+(2)      High junction temperatures degrade operating lifetimes. Operating lifetime is de-rated for junction temperatures greater than 125°C.
+(3)      The maximum TRK pin voltage is limited to 0.95V when upper VOUT range is selected.
+
+
+6.4 Thermal Information
+                                                                                                           LM5123-Q1
+                                        THERMAL METRIC(1)                                                   RGR(QFN)                       UNIT
+                                                                                                             20 PINS
+ RqJA             Junction-to-ambient thermal resistance                                                         43.3                      °C/W
+ RqJC(top)        Junction-to-case (top) thermal resistance                                                      39.9                      °C/W
+ RqJB             Junction-to-board thermal resistance                                                           17.8                      °C/W
+ yJT              Junction-to-top characterization parameter                                                      0.8                      °C/W
+ yJB              Junction-to-board characterization parameter                                                   17.8                      °C/W
+ RqJC(bot)        Junction-to-case (bottom) thermal resistance                                                    5.3                      °C/W
+
+(1)      For more information about traditional and new thermal metrics, see the Semiconductor and IC Package Thermal Metrics.
+
+
+6.5 Electrical Characteristics
+Typical values correspond to TJ = 25 °C. Minimum and maximum limits apply over TJ = -40 °C to 125 °C. Unless otherwise
+stated, VBIAS = 12V, VVOUT = 12V, RT = 9.09kΩ, , RVREF = 65kΩ
+                       PARAMETER                                     TEST CONDITIONS                      MIN           TYP   MAX           UNIT
+ SUPPLY CURRENT(BIAS, VCC, VOUT)
+ IBIAS-SD               BIAS current in shutdown           VUVLO = 0V, VOUT = 11.3V                                     2.5       5          µA
+                        BIAS current in deep sleep
+                        (Skip or Diode emulation mode,     VUVLO = 2.5V, VTRK = 0.25V, VSYNC =
+ IBIAS-DS1                                                                                                               10     16           µA
+                        Charge pump off, VCC is            0V, VOUT = 12V
+                        supplied by BIAS)
+                        BIAS current in deep sleep
+                                                     VUVLO = 2.5V, VTRK = 0.25V, VSYNC =
+ IBIAS-DS2              (FPWM mode, Charge pump off,                                                                     40     69           µA
+                                                     0V, VOUT = 12V
+                        VCC is supplied by BIAS)
+                        BIAS current in deep sleep
+                        (Skip or Diode emulation mode,     VUVLO = 2.5V, VTRK = 0.25V, VSYNC =
+ IBIAS-DS3                                                                                                               32     60           µA
+                        Charge pump on, VCC is             2.5V, VOUT = 12V
+                        supplied by BIAS)
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                  Submit Document Feedback           7
+                                                         Product Folder Links: LM5123-Q1
+
+=== PAGE 8 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                               www.ti.com
+
+6.5 Electrical Characteristics (continued)
+Typical values correspond to TJ = 25 °C. Minimum and maximum limits apply over TJ = -40 °C to 125 °C. Unless otherwise
+stated, VBIAS = 12V, VVOUT = 12V, RT = 9.09kΩ, , RVREF = 65kΩ
+                      PARAMETER                                     TEST CONDITIONS              MIN        TYP       MAX        UNIT
+                      BIAS current in deep sleep
+                                                  VUVLO = 2.5V, VTRK = 0.25V, VSYNC =
+    IBIAS-DS4         (FPWM mode, Charge pump on,                                                            114        154       µA
+                                                  2.5V, VOUT = 12V
+                      VCC is supplied by BIAS)
+                      BIAS current in sleep (Skip    VUVLO = 2.5V, VTRK = 0.25V, MODE =
+    IBIAS-SLEEP                                                                                               13       17.5       µA
+                      mode, VCC is supplied by BIAS) OPEN, VOUT = 5V
+                      BIAS current in active (Non-
+                                                        VUVLO = 2.5V, VTRK = 0.6V, MODE =
+    IBIAS-ACTIVE      switching, VCC is supplied by                                                          1.2        1.5       mA
+                                                        VCC
+                      BIAS)
+    IVOUT-SD          VOUT current in shutdown          VUVLO = 0V, VOUT = 11.3V                                          1       µA
+                      VOUT current in deep sleep        VUVLO = 2.5V, VTRK = 0.25V, VOUT =
+    IVOUT-DS                                                                                                 1.2        1.5       µA
+                      (Diode emulation mode)            12V
+                      VOUT current in active (Non-      VUVLO = 2.5V, VTRK = 0.6V, MODE =
+    IVOUT-ACTIVE                                                                                              42         55       µA
+                      switching)                        VCC
+    IBATTERY-SD       Battery drain in shutdown         VUVLO = 0V, VOUT = 11.3V                             2.5          5       µA
+                      Battery drain in deep sleep (Skip
+                                                        VUVLO = 2.5V, VTRK = 0.25V, VSYNC =
+    IBATTERY-DS1      or Diode emulation mode,                                                                11         17       µA
+                                                        0V
+                      Charge pump off)
+                      Battery drain in deep
+                                                        VUVLO = 2.5V, VTRK = 0.25V, VSYNC =
+    IBATTERY-DS2      sleep (FPWM mode, Charge                                                                41         70       µA
+                                                        0V
+                      pump off)
+                      Battery drain in deep sleep (Skip
+                                                        VUVLO = 2.5V, VTRK = 0.25V, VSYNC =
+    IBATTERY-DS3      or Diode Emulation mode,                                                                33         62       µA
+                                                        2.5V
+                      Charge pump on)
+                      Battery drain in deep
+                                                        VUVLO = 2.5V, VTRK = 0.25V, VSYNC =
+    IBATTERY-DS4      sleep (FPWM mode, Charge                                                               115        155       µA
+                                                        2.5V
+                      pump on)
+    ENABLE, UVLO
+    VEN-RISING        Enable threshold                  EN rising                                0.45       0.55       0.65        V
+    VEN-FALLING       Enable threshold                  EN falling                               0.35       0.45       0.55        V
+    VEN-HYS           Enable hysteresis                 EN falling                                 55         90        130       mV
+                      UVLO pull-down hysteresis
+    IUVLO-HYS                                           VUVLO = 0.7V                                8         10         12       µA
+                      current
+    VUVLO-RISING      UVLO threshold                    UVLO rising                              1.05        1.1       1.15        V
+    VUVLO-FALLING     UVLO threshold                    UVLO falling                            1.025      1.075      1.125        V
+    VUVLO-HYS         UVLO hysteresis                   UVLO falling                                          25                  mV
+    SYNC/DITHER/VH/CP
+                      SYNC threshold/SYNC detection
+    VSYNC-RISING                                    SYNC rising                                                           2        V
+                      threshold
+    VSYNC-FALLING     SYNC threshold                    SYNC falling                              0.4                              V
+                      Minimum SYNC pull up pulse
+                                                                                                                        100        ns
+                      width
+    IDITHER           Dither source/sink current                                                   16         21         26       µA
+    ΔfSW1             fSW Modulation (Upper Limit)                                                             5                   %
+    ΔfSW2             fSW Modulation (Lower Limit)                                                            –6                   %
+    VDITHER-FALLING   Dither disable threshold                                                   0.65       0.75       0.85        V
+    VCC
+    VVCC-REG1         VCC regulation                    IVCC = 100mA                             4.75          5       5.25        V
+    VVCC-REG2         VCC regulation                    No load                                  4.75          5       5.25        V
+    VVCC-REG3         VCC regulation during dropout     VBIAS = 3.8V, IVCC = 100mA               3.45                              V
+
+8         Submit Document Feedback                                                            Copyright © 2025 Texas Instruments Incorporated
+
+                                                      Product Folder Links: LM5123-Q1
+
+=== PAGE 9 ===
+                                                                                                                               LM5123-Q1
+www.ti.com                                                                             SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+6.5 Electrical Characteristics (continued)
+Typical values correspond to TJ = 25 °C. Minimum and maximum limits apply over TJ = -40 °C to 125 °C. Unless otherwise
+stated, VBIAS = 12V, VVOUT = 12V, RT = 9.09kΩ, , RVREF = 65kΩ
+                      PARAMETER                                       TEST CONDITIONS               MIN        TYP     MAX       UNIT
+ VVCC-UVLO-RISING      VCC UVLO threshold                 VCC rising                                3.55       3.65     3.75      V
+ VVCC-UVLO-FALLING     VCC UVLO threshold                 VCC falling                                3.2        3.3      3.4      V
+ IVCC-CL               VCC sourcing current limit         VVCC = 4V                                 100                          mA
+ CONFIGURATION (MODE)
+ VMODE-RISING          FPWM mode threshold                MODE rising                                                    2.0      V
+ VMODE-FALLING         Diode emulation mode threshold MODE falling                                   0.4                          V
+ RT
+ VRT                   RT regulation                                                                            0.5               V
+ VREF, TRK, VOUT
+ VREF                  VREF regulation target                                                       0.99          1    1.005      V
+                       VOUT regulation target1 with
+                                                          VREF resistor divider to make VTRK =
+ VOUT-REG              resistor divider (Lower VOUT                                                4.915          5    5.085      V
+                                                          0.25V, RVREF = 65kΩ
+                       range)
+                       VOUT regulation target2 with
+                                                          VREF resistor divider to make VTRK =
+ VOUT-REG              resistor divider (Lower VOUT                                                  9.9         10     10.1      V
+                                                          0.5V, RVREF = 65kΩ
+                       range)
+                       VOUT regulation target3 with
+                                                          VREF resistor divider to make VTRK =
+ VOUT-REG              resistor divider (Lower VOUT                                                 19.8         20     20.2      V
+                                                          1.0V, RVREF = 65kΩ
+                       range)
+                       VOUT regulation target4 with
+                                                          VREF resistor divider to make VTRK =
+ VOUT-REG              resistor divider (Upper VOUT                                                14.74         15    15.24      V
+                                                          0.25V, RVREF = 35kΩ
+                       range)
+                       VOUT regulation target5 with
+                                                          VREF resistor divider to make VTRK =
+ VOUT-REG              resistor divider (Upper VOUT                                                 29.7         30     30.3      V
+                                                          0.5V, RVREF = 35kΩ
+                       range)
+                       VOUT regulation target6 with
+                                                          VREF resistor divider to make VTRK =
+ VOUT-REG              resistor divider (Upper VOUT                                                56.43         57    57.57      V
+                                                          0.95V, RVREF = 35kΩ
+                       range)
+                       VOUT regulation target1 using
+ VOUT-REG                                                 VTRK = 0.25V, RVREF = 65kΩ                4.91          5     5.09      V
+                       TRK (Lower VOUT range)
+                       VOUT regulation target2 using
+ VOUT-REG                                                 VTRK = 0.5V, RVREF = 65kΩ                 9.88         10    10.11      V
+                       TRK (Lower VOUT range)
+                       VOUT regulation target3 using
+ VOUT-REG                                                 VTRK = 1.0V, RVREF = 65kΩ                 19.8         20     20.2      V
+                       TRK (Lower VOUT range)
+                       VOUT regulation target4 using
+ VOUT-REG                                                 VTRK = 0.25V, RVREF = 35kΩ               14.71         15    15.25      V
+                       TRK (Upper VOUT range)
+                       VOUT regulation target5 using
+ VOUT-REG                                                 VTRK = 0.5V, RVREF = 35kΩ                 29.6         30     30.3      V
+                       TRK (Upper VOUT range)
+                       VOUT regulation target6 using
+ VOUT-REG                                                 VTRK = 0.95V, RVREF = 35kΩ               56.45         57     57.5      V
+                       TRK (Upper VOUT range)
+ ITRK                  TRK bias current                                                                                   1      uA
+ SOFT START, DE to FPWM TRANSITION
+ ISS                   Soft-start current                                                            17          20      23      µA
+ VSS-DONE              MODE transition start              SS rising                                  1.3        1.5      1.7      V
+ RSS                   SS pull-down switch RDSON                                                                 30      70       Ω
+ VSS-DIS               SS discharge detection threshold                                              30          50      75      mV
+ VSS-FB                internal SS to FB clamp            VFB=0V                                                 55      75      mV
+ CURRENT SENSE (CSP, CSN, SW, SENSE)
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                            Submit Document Feedback     9
+                                                       Product Folder Links: LM5123-Q1
+
+=== PAGE 10 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                  www.ti.com
+
+6.5 Electrical Characteristics (continued)
+Typical values correspond to TJ = 25 °C. Minimum and maximum limits apply over TJ = -40 °C to 125 °C. Unless otherwise
+stated, VBIAS = 12V, VVOUT = 12V, RT = 9.09kΩ, , RVREF = 65kΩ
+                   PARAMETER                                      TEST CONDITIONS                   MIN        TYP       MAX        UNIT
+                    Peak slope compensation
+ VSLOPE                                                  Referenced to CS input                                  45                  mV
+                    amplitude
+ ACS                Current sense amplifier gain         CSP=3.0V                                                10                  V/V
+                    Current sense amplifier gain         CSP=1.5V                                                10                  V/V
+                    Positive peak current limit
+ VCLTH                                                   CSP=3.0V, MODE = GND                         54         60         66       mV
+                    threshold (CSP-CSN)
+                    Positive peak current limit
+                                                         CSP=1.5V, MODE = GND                         51         60         72       mV
+                    threshold (CSP-CSN)
+ VZCD-DE            ZCD threshold (SW-SENSE)             MODE = GND                                               4                  mV
+ ICSN               CSN bias current                                                                                         1       µA
+ ICSP               CSP bias current                                                                            110                  µA
+ BOOT FAULT PROTECTION (HB)
+                    Maximum replenish pulse cycles                                                                4                 cycles
+                    Replenish off cycles                                                                         12                 cycles
+                    Number of sets to enter hiccup
+                                                                                                                  4                  sets
+                    mode protection
+                    Off-cycle during hiccup mode off                                                            512                 cycles
+ ERROR AMPLIFIER (COMP)
+ Gm                 Transconductance                                                                              1                 mA/V
+                    Maximum COMP sourcing
+ ISOURCE-MAX                                             VCOMP=0V                                     95                             µA
+                    current
+ ISINK-MAX          Maximum COMP sinking current VCOMP=1.8V                                           90                             µA
+ VCLAMP-MAX         COMP maximum clamp voltage           COMP rising                                 1.8        2.2       2.55        V
+                    COMP minimum clamp voltage,
+ VCLAMP-MIN         active in sleep and deep sleep       COMP falling                                          0.25                   V
+                    mode.
+ PULSE WIDTH MODULATION (PWM)
+ fSW1               Switching frequency                  RT = 220kΩ                                   85        100        115       kHz
+ fSW2               Switching frequency                  RT = 9.09kΩ                               1980       2200       2420        kHz
+ tON-MIN            Minimum controllable on-time         RT = 9.09kΩ                                  14         20         50        ns
+ tOFF-MIN           Minimum forced off-time              RT = 9.09kΩ                                  70         95        115        ns
+ DMAX1              Maximum duty cycle limit             RT = 220kΩ                                   90         94         98        %
+ DMAX2              Maximum duty cycle limit             RT = 9.09kΩ                                  75         80         83        %
+ LOW IQ SLEEP MODE
+ VWAKE              Internal wakeup threshold            VOUT falling (referenced to VOUT-REG)                 98.5                   %
+                    Sleep to Wake-up delay               RT = 9.09kΩ                                              5                   us
+ PGOOD, OVP
+                    Overvoltage threshold (OVP
+ VOVTH-RISING                                            VOUT rising (referece to VOUT-REG)        104.5        108        111        %
+                    threshold)
+                    Overvoltage threshold (OVP
+ VOVTH-FALLING                                           VOUT falling (referece to VOUT-REG)       100.5        105        109        %
+                    threshold)
+                    Undervoltage threshold (PGOOD
+ VUVTH-RISING                                     VOUT rising (referece to VOUT-REG)                91.5         94         98        %
+                    threshold)
+                    Undervoltage threshold (PGOOD
+ VUVTH-FALLING                                    VOUT falling (referece to VOUT-REG)               89.5         92       95.5        %
+                    threshold)
+                    UV comparator deglich filter         Rising edge                                             26                   µs
+
+
+10      Submit Document Feedback                                                                 Copyright © 2025 Texas Instruments Incorporated
+
+                                                       Product Folder Links: LM5123-Q1
+
+=== PAGE 11 ===
+                                                                                                                            LM5123-Q1
+www.ti.com                                                                          SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+6.5 Electrical Characteristics (continued)
+Typical values correspond to TJ = 25 °C. Minimum and maximum limits apply over TJ = -40 °C to 125 °C. Unless otherwise
+stated, VBIAS = 12V, VVOUT = 12V, RT = 9.09kΩ, , RVREF = 65kΩ
+                      PARAMETER                                   TEST CONDITIONS                MIN        TYP     MAX       UNIT
+                       UV comparator deglich filter      Falling edge                                         21               µs
+ RPGOOD                PGOOD pull-down switch RDSON                                                           90     180       Ω
+                       Minimum BIAS for valid PGOOD                                                                   2.5      V
+ MOSFET DRIVER
+                       High-state voltage drop (HO
+                                                         100mA sinking                                      0.08     0.15      V
+                       driver)
+                       Low-state voltage drop (HO
+                                                         100mA sourcing                                     0.04      0.1      V
+                       driver)
+                       High-state voltage drop (LO
+                                                         100mA sinking                                      0.08     0.17      V
+                       driver)
+                       Low-state voltage drop (LO
+                                                         100mA sourcing                                     0.04      0.1      V
+                       driver)
+ VHB-UVLO              HB-SW UVLO threshold              HB-SW falling                            2.2        2.5      3.0      V
+ IHB-SLEEP             HB quiescent current in sleep     HB-SW = 5V                                          3.5       7      µA
+ tDHL                  HO off to LO on deadtime                                                               20               ns
+ tDLH                  LO off to HO on deadtime                                                               22               ns
+                       HB diode resistance                                                                   1.2               Ω
+ THERMAL SHUTDOWN
+ TTSD-RISING           Thermal shutdown threshold        Temperature rising                                  175               °C
+ TTSD-HYS              Thermal shutdown hysteresis                                                            15               °C
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                         Submit Document Feedback     11
+                                                       Product Folder Links: LM5123-Q1
+
+=== PAGE 12 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                                                                 www.ti.com
+
+6.6 Typical Characteristics
+                       2400                                                                                          2.42
+                       2200                                                                                          2.38
+                       2000                                                                                          2.34
+                       1800                                                                                           2.3
+                       1600
+
+
+
+
+     Frequency (kHz)                                                                               Frequency (MHz)
+                                                                                                                     2.26
+                       1400
+                                                                                                                     2.22
+                       1200
+                                                                                                                     2.18
+                       1000
+                        800                                                                                          2.14
+
+                        600                                                                                           2.1
+                        400                                                                                          2.06
+                        200                                                                                          2.02
+                            0                                                                                        1.98
+                                5 6 7 8 10         20      30 40 50 70     100         200   300                         -40    -20   0        20     40    60    80 100   120   140   160
+                                                        RT Resistor (k)                                                                             Te mperature (°C)
+                                  Figure 6-1. Frequency vs RT Resistance                                                        Figure 6-2. Frequency vs Temperature
+                                                                                                                                        (RT = 9.09kΩ, 2.2MHz)
+                       115                                                                                           1240
+                       112
+                                                                                                                     1220
+                       109
+                       106                                                                                           1200
+
+
+
+
+     Frequency (kHz)
+                       103
+
+                                                                                                   IBIAS (uA)
+                                                                                                                     1180
+                       100
+                                                                                                                     1160
+                        97
+                        94                                                                                           1140
+                        91
+                                                                                                                     1120
+                        88
+                        85                                                                                           1100
+                          -40      -20   0    20     40    60    80 100          120   140   160                            0     5       10        15   20     25   30    35    40    45
+                                                    Te mperature (°C)                                                                                    VBIAS (V)
+                                   Figure 6-3. Frequency vs Temperature                                                         Figure 6-4. VBIAS vs IBIAS (Active Mode)
+                                           (RT = 220kΩ, 100kHz)
+                       36                                                                                             12
+
+                       35
+                                                                                                                     11.5
+                       34
+                       33                                                                                             11
+                       32
+
+     IBIAS (uA)                                                                                    IBIAS (uA)
+                       31                                                                                            10.5
+
+                       30
+                                                                                                                      10
+                       29
+                       28                                                                                             9.5
+                       27
+                                                                                                                        9
+                       26
+                                                                                                                            0     5    10       15       20     25   30    35    40    45
+                            0       5    10    15         20     25   30     35        40    45
+                                                                                                                                                         VBIAS (V)
+                                                          VBIAS (V)
+                                                                                                          Figure 6-6. VBIAS vs IBIAS (Bypass Mode, Charge Pump Off)
+            Figure 6-5. VBIAS vs IBIAS (Bypass Mode, Charge Pump On)
+
+
+
+
+12                     Submit Document Feedback                                                                                                Copyright © 2025 Texas Instruments Incorporated
+
+                                                                                 Product Folder Links: LM5123-Q1
+
+=== PAGE 13 ===
+                                                                                                                                                                                           LM5123-Q1
+www.ti.com                                                                                                                                 SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+6.6 Typical Characteristics (continued)
+                                        4                                                                                       5.5
+                                                                                                                                 5
+                                                                                                                                4.5
+                                       3.5                                                                                       4
+                                                                                                                                3.5
+
+
+   IBIAS (uA)                                                                                                      VVCC (V)
+                                                                                                                                 3
+                                        3
+                                                                                                                                2.5
+                                                                                                                                 2
+
+                                       2.5                                                                                      1.5
+                                                                                                                                 1
+                                                                                                                                0.5
+                                        2                                                                                        0
+                                             0      5    10    15     20     25        30    35      40    45                         0     5       10        15   20     25   30    35    40    45
+                                                                      VBIAS (V)                                                                                    VBIAS (V)
+                                                 Figure 6-7. VBIAS vs IBIAS (Shutdown Mode)                                                         Figure 6-8. VBIAS vs VVCC
+                                       5.5
+                                        5
+                                       4.5
+                                        4
+                                       3.5
+
+   VVCC (V)
+                                        3
+                                       2.5
+                                        2
+                                       1.5
+                                        1
+                                       0.5
+                                             0     20    40    60     80    100    120      140     160   180
+                                                                      IVCC (mA)
+                                                          Figure 6-9. VVCC vs IVCC                                                        Figure 6-10. VVCC vs Peak Driver Current
+                                       66                                                                                       66
+                                                                                                                                65
+
+
+
+
+   Peak Current Limit Threshold (mV)
+                                       64                                                                                       64
+                                                                                                                                63
+                                       62                                                                                       62
+
+
+
+                                                                                                                   VCLTH (mV)
+                                                                                                                                61
+                                       60                                                                                       60
+                                                                                                                                59
+                                       58                                                                                       58
+                                                                                                                                57
+                                       56                                                                                       56
+                                                                                                                                55
+                                       54                                                                                       54
+                                            0       5     10     15      20       25        30       35    40                     -40     -20   0        20     40    60    80 100   120   140   160
+                                                                      VCSP (V)                                                                                 Te mperature (°C)
+                                        Figure 6-11. Peak Current Limit Threshold vs VCSP                                        Figure 6-12. Peak Current Limit Threshold VCLTH vs
+                                                                                                                                               Temperature (CSP = 3V)
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                                                                     Submit Document Feedback           13
+                                                                                                 Product Folder Links: LM5123-Q1
+
+=== PAGE 14 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                                                                                www.ti.com
+
+6.6 Typical Characteristics (continued)
+                              120                                                                                                      5
+                              119                                                                                                     4.5
+                              118                                                                                                      4
+
+
+
+
+                                                                                                             VOUT sink current (uA)
+                              117                                                                                                     3.5
+                              116                                                                                                      3
+
+     ICSP (uA)
+                              115                                                                                                     2.5
+                              114                                                                                                      2
+                              113                                                                                                     1.5
+                              112                                                                                                      1
+                              111                                                                                                     0.5
+                              110                                                                                                      0
+                                -40     -20   0   20    40    60    80 100              120   140   160                                     0    5     10        15     20     25    30         35    40
+                                                       Te mperature (°C)                                                                                              VOUT (V)
+                                    Figure 6-13. ICSP vs Temperature (Active Mode)                                                    Figure 6-14. VOUT Sink Current vs VOUT (Deep Sleep)
+                               1.5                                                                                                     1.01
+                              1.46                                                                                                    1.008
+
+                              1.42                                                                                                    1.006
+
+
+
+
+     VOUT sink current (uA)
+                              1.38                                                                                                    1.004
+
+                              1.34                                                                                                    1.002
+
+                                                                                                             VREF (V)
+                               1.3                                                                                                          1
+
+                              1.26                                                                                                    0.998
+
+                              1.22                                                                                                    0.996
+
+                              1.18                                                                                                    0.994
+
+                              1.14                                                                                                    0.992
+
+                               1.1                                                                                                     0.99
+                                  -40   -20   0   20    40    60    80 100              120   140   160                                    -40   -20   0    20     40    60    80 100     120   140   160
+                                                       Te mperature (°C)                                                                                          Te mperature (°C)
+
+       Figure 6-15. VOUT Sink Current vs Temperature (Deep Sleep)                                                                                 Figure 6-16. VREF vs Temperature
+
+                                                                         94
+
+                                                                         92
+
+                                                                         90
+
+                                                                         88
+
+                                                              DMAX (%)   86
+
+                                                                         84
+
+                                                                         82
+
+                                                                         80
+
+                                                                         78
+                                                                              0   250     500   750     1000 1250 1500 1750 2000 2250
+                                                                                                      Frequency (kHz)             DMAX
+                                                                                        Figure 6-17. DMAX vs Frequency
+
+
+
+
+14                            Submit Document Feedback                                                                                                      Copyright © 2025 Texas Instruments Incorporated
+
+                                                                                        Product Folder Links: LM5123-Q1
+
+=== PAGE 15 ===
+                                                                                                                                                                                                                       LM5123-Q1
+www.ti.com                                                                                                                                    SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+7 Detailed Description
+7.1 Overview
+The LM5123-Q1 device is a wide input range synchronous boost controller that employs peak current mode
+control. The device features a low shutdown IQ and a low IQ sleep mode, which minimizes battery drain at no
+and light load condition. The device also supports an ultra-low IQ deep sleep mode with bypass operation, which
+eliminates the need for an external bypass switch when the supply voltage is greater than the boost output
+regulation target. The output voltage can be dynamically programmed using the tracking function.
+The wide input range of the device supports automotive cold-crank and load dump. The minimum input voltage
+can be as low as 0.8V when BIAS is equal to or greater than 3.8V. The switching frequency is dynamically
+programmed with an external resistor from 100kHz to 2.2MHz. Switching at 2.2MHz minimizes AM band
+interference and allows for a small solution size and fast transient response. Controller architecture simplifies
+thermal management at harsh ambient temperature conditions when compared to converter architectures.
+The device has built-in protection features such as peak current limit, which is constant over VIN, overvoltage
+protection, and thermal shutdown. External clock synchronization, programmable spread spectrum modulation,
+and a lead-less package with minimal parasitic help reduce EMI and avoid cross talk. Additional features include
+the following:
+•       Line UVLO
+•       FPWM
+•       Diode emulation
+•       DCR inductor current sensing
+•       Programmable soft start
+•       Power-good indicator
+7.2 Functional Block Diagram
+                                   VLOAD
+                                                      VOUT/SENSE
+                                                                                +
+                                                                                ±                                              Min. Peak C/L                                     VCC_EN                VREF / RANGE
+                       COUT                                 CP                                                                  Comparator
+                                                                                VZCDTH                                                                                                                   1V
+                                                                     BIAS                                                               +      VCS
+                                                                                                  ZCD                                                                    VOUT                                                      CVREF
+                     RLOAD                            HB                                                                                        SKIP                                           RANGE
+                                                                            VCC              Comparator
+                                                                                                          +                             ±      10mV                                                            TRK      RVREFT
+                                   QH                 HO                                 Q    S                    DE/SKIP                                                           +            Reference
+                                                                                                          ±                         PWM       Peak
+                                                                                                              SW                                                                                  generator             RVREFB
+                                                      SW                                 Q    R                                   Comparator 450mV                                   ±
+      VSUPPLY                                                                                                                               +      ±                                         FB
+                                                                                                                                      +              VCS                                                      AGND
+                                                      VCC                                                                                                                                         Bypass
+CIN             RS            LM                                                                                                                              +                                    Mode
+                                                                                                                                        ±                     ±
+                                   QL                 LO                                 Q     S
+                                                                                                                                                              0.3V                                               ISS
+                                                                                                                          Peak C/L
+                                                      PGND                               Q     R                         Comparator                VCS
+                                                                                                                                        +
+                                                                                                          CLK                                      VCLTH                                                        SS
+                                                      CSN                                                                               ±                                                                                Css
+                                                                  ±
+                                                                   ACS            VCS                                                                                                                         COMP
+                                                      CSP
+                                                                  +
+                                            VSUPPLY
+                                                      BIAS                                                                                                                                 25us                                  RCOMP
+                                                                           VCC                                                                           VUVTH       +          UV         Delay              PGOOD
+                                                                                                      VCC
+                                                                         Regulator
+                                                             ±                                                               VCC_EN2                                 ±
+                                                      VEN                                    VCC                                                                                                                                 CCOMP
+                                                                                                                                                         FB                                4-cycle
+                                                                                             UVLO                                           CLK,
+                                                             +     VCC_EN1                                                                                           +                      Delay
+                                                                                                                   CP Enable                DMAX
+                                        RUVLOT                                                    VCC_OK                                                 VOVTH       ±      OV
+                                                                                                                                                                                          Bypass Mode
+                                                                            ±
+                                                                                                                                                                                         (Only LM5152)
+                                        RUVLOB        EN/UVLO       VUVLO                                     Ready          SYNC /
+                                                                            +                                                            Clock                                                                 MODE
+                                                                                                                             DITHER     Generator                               FPWM          Switching Mode
+                                                                                                                             Selector                                             DE
+                                                      IUVLO-HYS                              TSD                                                                                                 Selector
+                                                                                                                                                                                 SKIP
+                                                                                                     SYNC/DITHER/VH/CP                              RT
+
+
+
+
+                                                                                                                                                    RT
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                                                                                          Submit Document Feedback                    15
+                                                                                     Product Folder Links: LM5123-Q1
+
+=== PAGE 16 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                  www.ti.com
+
+7.3 Feature Description
+                                                               Note
+      Read through Section 7.4 before reading the feature description of the device. It is recommended to
+      understand which device functional modes and what type of light load switching modes are supported
+      by the device.
+      The parameters or thresholds values mentioned in this section are reference values unless otherwise
+      specified. Refer to the Electrical Characteristics to find the minimum, maximum, and typical values.
+
+7.3.1 Device Enable/Disable (EN, VH Pin)
+The device shuts down when EN is less than the EN threshold (VEN) and VH is less than the SYNC threshold
+(VSYNC). The device is enabled when EN is greater than VEN or VH is greater than VSYNC. The VH pin provides a
+40μs internal delay before the device shuts down.
+During shutdown, a 33kΩ internal pulldown resistor on the EN pin is connected to GND to prevent a false turn-on
+when the pin is floating. Once EN goes above the EN threshold (VEN), the 33kΩ resistor is disconnected and the
+IUVLO-HYS current source is enabled to provide the UVLO functionality. The IUVLO-HYS current is designed to avoid
+chatter around the EN threshold voltage.
+                            VSUPPLY
+
+
+                         RUVLOT                                                VCC • VVCC-UVLO
+                                       RUVLOS      EN/UVLO
+                                                                      ±                            Ready
+                         RUVLOB                               VUVLO                                to start
+                                       CUVLO                          +
+                                                          IUVLO-HYS
+                                                                                                  TSD
+                                                                          PD                      Configuration
+
+
+
+                                                                      +
+                                                               VEN                                    Enable
+                                                       33 k           ±                                VCC
+
+                                                                                  VH • VSYNC
+                                                          PD
+                                                                                Configuration
+
+
+
+
+                                                Figure 7-1. EN/UVLO Circuit
+
+7.3.2 High Voltage VCC Regulator (BIAS, VCC Pin)
+The device features a high voltage 5V VCC regulator, which is sourced from the BIAS pin. The internal VCC
+regulator turns on 50μs after the device is enabled and the 120μs device configuration starts when VCC is
+above the VCC UVLO threshold (VVCC-UVLO). The device configuration is reset when the device shuts down or
+VCC falls down below 2.2V. The preferred way to reconfigure the device is to shut down the device. During the
+configuration time, the light load switching mode and VOUT range are selected.
+The high voltage VCC regulator allows the connection of the BIAS pin directly to supply voltages from 3.8V to
+42V. When BIAS is less than the 5V VCC regulation target (VVCC-REG), the VCC output tracks the BIAS pin
+voltage with a small dropout voltage, which is caused by the 1.7Ω resistance of the VCC regulator.
+The recommended VCC capacitor value is 4.7μF. The VCC capacitor should be populated between VCC and
+PGND as close to the device as possible. The recommended BIAS capacitor value is 1.0μF. The BIAS capacitor
+must be populated between BIAS and PGND close to the device.
+
+
+
+
+16    Submit Document Feedback                                                                   Copyright © 2025 Texas Instruments Incorporated
+
+                                                 Product Folder Links: LM5123-Q1
+
+=== PAGE 17 ===
+                                                                                                                                     LM5123-Q1
+www.ti.com                                                                                       SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+
+                                                                  BIAS                   VCC
+
+
+
+                                                  1.0 …F                                              4.7 …F
+                                                                     5-V VCC
+                                                                    Regulator
+
+
+
+                                                  Figure 7-2. High Voltage VCC Regulator
+
+The VCC regulator features a VCC current limit function that prevents device damage when the VCC pin is
+shorted to ground accidentally. The minimum sourcing capability of the VCC regulator is 100mA (IVCC-CL) during
+either the device configuration time or active mode operation. The minimum sourcing capability of the VCC
+regulator is reduced to 1mA during sleep mode or deep sleep mode, or when EN is less than VEN and VH
+is greater than VSYNC. The VCC regulator supplies the internal drivers and other internal circuits. The external
+MOSFETs must be carefully selected to make the driver current consumption less than IVCC-CL. The driver
+current consumption can be calculated in Equation 1.
+
+      IG = 2 × QG@5V × fSW                                                                                                               (1)
+
+where
+•    QG@5V is the N-channel MOSFET gate charge at 5V gate-source voltage.
+If VIN operation below 3.8V is required, the BIAS pin must be connected to the output of the boost converter
+(VLOAD). By connecting the BIAS pin to VLOAD, the boost converter input voltage (VSUPPLY) can drop down to
+0.8V if BIAS is greater than 3.8V. See Section 7.3.17 for more detailed information about the minimum VSUPPLY.
+7.3.3 Light Load Switching Mode Selection (MODE Pin)
+The light load switching mode is selected during the device configuration. The device is configured to skip mode
+when the MODE pin is floating or a resistor that is greater than 500kΩ is connected between MODE and AGND
+during the device configuration. Once the device is configured to skip mode, the light load switching mode
+cannot be changed until the user reconfigures the device.
+If the MODE pin voltage is less than 0.4V (VMODE-FALLING) or grounded during the device configuration, the
+device is configured to diode emulation (DE) mode. If the MODE pin voltage is greater than 2.0V (VMODE-RISING)
+or connected to VCC during the device configuration, the device is configured to forced PWM (FPWM) mode. If
+the device is configured to DE or FPWM mode, light load switching mode can be dynamically changed between
+DE and FPWM modes during operation without reconfiguration.
+
+
+
+                                                                         Closed during
+                                                                         configuration
+
+                                                           MODE            MODE           FPWM or DE
+                                                                          Selector        SKIP
+
+
+
+                                                                         Closed during
+                                                                         configuration
+
+
+
+
+                                                      Figure 7-3. MODE Selection Circuit
+
+7.3.4 VOUT Range Selection (RANGE Pin)
+The programmable VOUT range is selected during the device configuration and it cannot be changed until the
+user reconfigures the device. Lower VOUT range (5V to 20V) is selected if the resistance from VREF to AGND
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                   Submit Document Feedback     17
+                                                            Product Folder Links: LM5123-Q1
+
+=== PAGE 18 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                 www.ti.com
+
+
+(RVREFT + RVREFB) is in the range of 75kΩ to 100kΩ during the device configuration. Upper VOUT range (15V
+to 57V) is selected if the resistance from VREF to AGND is in the range of 20kΩ to 35kΩ during the device
+configuration. The accuracy of the VOUT regulation is specified within the selected range.
+7.3.5 Line Undervoltage Lockout (UVLO Pin)
+When UVLO is greater than the UVLO threshold (VUVLO), the device enters active mode if the device
+configuration is finished. UVLO hysteresis is accomplished with an internal 25mV voltage hysteresis (VUVLO-HYS)
+at the UVLO pin, and an additional 10μA current sink (IUVLO-HYS) that is switched on or off. When the UVLO
+pin voltage exceeds VUVLO, the current sink is disabled to quickly raise the voltage at the UVLO pin. When the
+UVLO pin voltage falls below VUVLO or during the device configuration time, the current sink is enabled, causing
+the voltage at the UVLO pin to fall quickly.
+The external UVLO resistor voltage divider (RUVLOT, RUVLOB) must be designed so that the voltage at the UVLO
+pin is greater than VUVLO when VSUPPLY is in the desired operating range. The values of RUVLOT and RUVLOB can
+be calculated as follows.
+
+                                  V
+                    VSUPPLY_ON − V UVLO_RISING × VSUPPLY_OFF
+                                  UVLO_FALLING
+         RUVLOT =                     IUVLO_HYS                                                                     (2)
+
+                      VUVLO_FALLING × RUVLOT
+         RUVLOB = V                                                                                                 (3)
+                     SUPPLY_OFF − VUVLO_FALLING
+
+A UVLO capacitor (CUVLO) is required in case VSUPPLY drops below VSUPPLY-OFF momentarily during the start-up
+or during a severe load transient at the low input voltage. If the required UVLO capacitor is large, an additional
+series UVLO resistor (RUVLOS) can be used to quickly raise the voltage at the UVLO pin when IUVLO-HYS is
+disabled.
+The UVLO pin can be connected to the BIAS pin if not used. Drive the UVLO pin through a minimum of a 5kΩ
+resistor if the BIAS pin voltage is less than the UVLO pin voltage in any conditions.
+7.3.6 Fast Restart Using VCC HOLD (VH Pin)
+The device is prepared for a fast start or restart when VH is greater than VSYNC. The device configuration is
+completed and the VCC regulator is active. The device stops switching, but keeps the VCC regulator active
+when EN is less than VEN and VH is greater than VSYNC (see Figure 7-5).
+
+
+
+
+18    Submit Document Feedback                                                  Copyright © 2025 Texas Instruments Incorporated
+
+                                              Product Folder Links: LM5123-Q1
+
+=== PAGE 19 ===
+                                                                                                                                       LM5123-Q1
+www.ti.com                                                                                     SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+                             3.8 V
+
+
+                 BIAS
+
+                                          VUVLO
+
+                                    VEN
+
+                 UVLO/
+                  EN
+                                                   VVCC-UVLO
+
+                                                                120-µs (Typ.)                        120-µs (Typ.)
+                                                                configuration                        configuration
+                  VCC                                               time                                 time
+                                                                                        VTRK
+                                          50-µs (Typ.)
+                                     internal start-up delay
+                   SS
+
+
+
+
+                    LO
+
+
+                                                                VLOAD x VTRK
+                                                       SS =
+                                                                VLOAD(TARGET)
+
+
+
+
+                   VLOAD
+
+
+        Figure 7-4. Boost Start-Up Waveforms Case 1: Start-Up by EN/UVLO, Restart when VH < VSYNC
+
+
+                            3.8 V
+
+
+                BIAS
+
+                                          VUVLO
+
+                                    VEN
+
+                UVLO/
+                 EN
+                                                  VVCC-UVLO
+
+                                                               120-µs (Typ.)
+                                                               configuration
+                 VCC                                               time
+                                                                                       VTRK
+                                         50-µs (Typ.)
+                                    internal start-up delay
+                  SS
+
+
+
+
+                   LO
+
+
+                                                               VLOAD x VTRK
+                                                      SS =
+                                                               VLOAD(TARGET)
+
+
+
+
+                  VLOAD
+
+
+        Figure 7-5. Boost Start-Up Waveforms Case 2: Start-Up by EN/UVLO, Restart when VH > VSYNC
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                      Submit Document Feedback   19
+                                                                  Product Folder Links: LM5123-Q1
+
+=== PAGE 20 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                            www.ti.com
+
+7.3.7 Adjustable Output Regulation Target (VOUT, TRK, VREF Pin)
+The VOUT regulation target (VOUT-REG) is adjustable by programming the TRK pin voltage, which is the reference
+of the internal error amplifier. The accuracy of VOUT-REG is given when the TRK voltage is between 0.25V and
+1.0V. The high impedance TRK pin allows users to program the pin voltage directly by a D/A converter or by
+connecting to a resistor voltage divider (RVREFT, RVREFB) between VREF and AGND.
+The device provides a 1V voltage reference (VREF), which can be used to program the TRK pin voltage through
+a resistor voltage divider. It is not recommended to use VREF as a reference voltage of an external circuit
+because the device periodically disables VREF in sleep or deep sleep mode. For stability reasons, the VREF
+capacitor (CVREF) should be between 330pF and 1nF. 470pF is recommended.
+When RVREFT and RVREFB are used to program the TRK pin voltage, VOUT-REG can be calculated as follows.
+Lower VOUT Range
+                        20 × RVREFB
+         VOUT_REG = R                                                                                                          (4)
+                       VREFB + RVREFT
+
+Upper VOUT Range
+                        60 × RVREFB
+         VOUT_REG = R                                                                                                          (5)
+                       VREFB + RVREFT
+
+The TRK pin voltage can be dynamically programmed in active mode, which makes an envelope tracking power
+supply design easy. When designing a tracking power supply, it is required to adjust the TRK pin voltage slow
+enough so that the VOUT pin voltage can track the command and the internal overvoltage or undervoltage
+comparator is not triggered during the transient operation. An RC filter must be used at the TRK pin to slow
+down the slew rate of the command signal at the TRK pin, especially when a step input is applied. When a
+trapezoidal or sinusoidal input is applied, the slew rate or the frequency of the command signal must be limited.
+
+                                                VREF                                              VREF
+
+
+                        CVREF                                            CVREF
+                                 RVREFT         TRK                                RVREF
+
+                                 RVREFB                                    RFTRK                  TRK
+
+                                                AGND
+                                                                                                  AGND
+                                                                                 CFTRK
+
+
+
+                                          (a)                                               (b)
+
+                       Figure 7-6. TRK Control (a) Using VREF (b) by External Step Input
+
+In FPWM operation, VOUT-REG tracks the TRK pin voltage immediately and during deep sleep mode. While in
+skip or diode mode operation, VOUT-REG tracks the TRK pin voltage with a maximum of a 20ms delay during
+deep sleep mode to save power. Take extra care when programming TRK if VSUPPLY is greater than VOUT-REG
+in any conditions. The device enters active mode with a 5μs delay if VLOAD falls below VOUT-REG in deep sleep
+mode, but the device enters active mode with maximum of a 20ms delay if VOUT-REG is increased by TRK above
+VLOAD in deep sleep mode.
+7.3.8 Overvoltage Protection (VOUT Pin)
+The device provides an overvoltage protection (OVP) for boost converter output. The OVP comparator monitors
+the VOUT pin through an internal resistor voltage divider. If the VOUT pin voltage rises above the overvoltage
+threshold (VOVTH), OVP is activated. When OVP is triggered, the device turns off the low-side driver and turns on
+the high-side driver until zero current is detected in diode emulation or skip mode. In FPWM mode, the low-side
+driver is not turned off when the OVP is triggered.
+
+
+
+20    Submit Document Feedback                                                             Copyright © 2025 Texas Instruments Incorporated
+
+                                                 Product Folder Links: LM5123-Q1
+
+=== PAGE 21 ===
+                                                                                                                                LM5123-Q1
+www.ti.com                                                                                  SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+After at least 40μs in OVP status, the device enters deep sleep mode and turns on the high-side driver 100%.
+The recommended VOUT capacitor (CVOUT) is 0.1μF.
+7.3.9 Power Good Indicator (PGOOD Pin)
+The device provides a power-good indicator (PGOOD) to simplify sequencing and supervision. PGOOD is an
+open-drain output and a pullup resistor between 5kΩ and 100kΩ can be externally connected. The PGOOD
+switch opens when the VOUT pin voltage is greater than the undervoltage threshold (VUVTH). The PGOOD pin
+is pulled down to ground when the VOUT pin voltage is less than VUVTH, UVLO is less than VUVLO, VCC is
+less than VVCC-UVLO, or during thermal shutdown. A 26μs rising and 21μs falling deglitch filter prevents any false
+pulldown of the PGOOD due to transients. The PGOOD pin voltage cannot be greater than VVOUT + 0.3V.
+
+                                                                             26 us Delay
+                                                     VUVTH                   21 us Delay       PGOOD
+                                                                +     UV
+                                                                –
+                                                     FB                      4-cycle
+                                                                +             Delay
+                                                     VOVTH      –    OV
+
+
+
+
+                                                          Figure 7-7. PGOOD Indicator
+
+7.3.10 Dynamically Programmable Switching Frequency (RT)
+The switching frequency of the device is set by a single RT resistor connected between RT and AGND if no
+external synchronization clock is applied to the SYNC pin. The resistor value to set the RT switching frequency
+(RT) is calculated as follows.
+
+                             10
+           RT = f2 . 21 × 10      − 955                                                                                             (6)
+                    RT typical
+
+The RT pin is regulated to 0.5V by an internal RT regulator when the device is in active mode or during the
+device configuration. The switching frequency can be dynamically programmed during operation as shown in
+Figure 7-8.
+
+
+                                                                                       RT
+
+
+
+                                                   Higher FSW
+
+
+
+
+                                                  Figure 7-8. Frequency Hopping Example
+
+7.3.11 External Clock Synchronization (SYNC Pin)
+The switching frequency of the device can be synchronized to an external clock by directly applying an
+external pulse signal to the SYNC pin. The internal clock is synchronized at the rising edge of the external
+synchronization pulse using an internal PLL. Connect the SYNC pin to ground if not used.
+The external synchronization pulse must be greater than VSYNC in the high logic state and must be less
+than VSYNC in the low logic state. The duty cycle of the external synchronization pulse is not limited, but the
+minimum on-pulse and the minimum off-pulse widths must be greater than 100ns. The frequency of the external
+synchronization pulse must satisfy Equation 7 and Equation 8.
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                              Submit Document Feedback     21
+                                                             Product Folder Links: LM5123-Q1
+
+=== PAGE 22 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                www.ti.com
+
+
+                                                                                                                                   (7)
+
+     0.75 u fRT(typical) d fSYNC d 1.5 u fRT(typical)
+                                                                                                                                   (8)
+
+For example, a RT resistor is required for typical 350kHz switching to cover 263kHz to 525kHz clock
+synchronization without changing the RT resistor.
+
+                                                     RSYNC
+                                                                  SYNC
+
+
+
+
+               SYNC rising threshold
+
+
+              SYNC falling threshold
+
+                SYNC
+
+
+
+
+                   RT programmed           7 cycles         ~150us           Clock          2 cycles        RT programmed
+                      switching        PLL enable delay   PLL lock time   Synchronized   SYNC exit delay       switching
+
+                                        Figure 7-9. External Clock Synchronization
+
+Drive the SYNC pin through a minimum 1kΩ resistor if the BIAS pin voltage is less than the SYNC pin voltage in
+any conditions.
+7.3.12 Programmable Spread Spectrum (DITHER Pin)
+The device provides an optional programmable spread spectrum (clock dithering) function that is activated by
+connecting a capacitor between DITHER and AGND. A triangular waveform centered at 1.0V is generated
+across the dither capacitor. This triangular waveform modulates the oscillator frequency by –6% to +5% of the
+frequency set by the RT resistor. The dither capacitance value sets the rate of the low frequency modulation.
+
+
+
+
+22    Submit Document Feedback                                                                 Copyright © 2025 Texas Instruments Incorporated
+
+                                                     Product Folder Links: LM5123-Q1
+
+=== PAGE 23 ===
+                                                                                                                                       LM5123-Q1
+www.ti.com                                                                                        SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+
+
+                                                                           DITHER
+                                                    CDITHER
+
+
+
+
+                                                         IDITHER = -20uA
+                        1.0V +7.0%
+
+
+                        1.0V -7.0%
+
+                           IDITHER = 20uA                                                                   Dither disable threshold
+                                                                                TMOD = 1 / fMOD
+                  DITHER
+
+
+
+                                                                      Clock dithering                            RT programmed
+                              RT programmed
+                                                                                                                    switching
+                                 switching
+
+                                             Figure 7-10. Switching Frequency Dithering
+
+For the dithering circuit to effectively reduce peak EMI, the modulation frequency must be much less than the RT
+switching frequency. The dither capacitance, which is required for a given modulation frequency (fMOD), can be
+calculated from Equation 9. Setting the fMOD to 9kHz or 10kHz is a good starting point.
+
+                             20μA
+           CDITHER = f                                                                                                                     (9)
+                           MOD × 0 . 29V
+
+Connecting DITHER to AGND deactivates clock dithering, and the internal oscillator operates at a fixed
+frequency set by the RT resistor. Clock dithering is also disabled when an external synchronization pulse is
+applied.
+
+
+                                                                                         DITHER
+
+
+
+
+                                                  No Dither
+
+
+
+
+                                            Figure 7-11. Dynamic Dither On/Off Example
+
+7.3.13 Programmable Soft Start (SS Pin)
+The soft-start feature helps the converter gradually reach the steady state operating point. To reduce start-up
+stresses and surges, the device regulates the error amplifier reference to the SS pin voltage or the TRK pin
+voltage (VTRK), whichever is lower.
+The internal 20μA soft-start (ISS) current turns on 120μs after the VCC pin crosses VVCC-UVLO. ISS gradually
+increases the voltage on an external soft-start capacitor (CSS). This results in a gradual rise of the output
+voltage.
+In FPWM mode, the device forces diode emulation while the SS pin voltage is less than 1.5V. When the SS pin
+voltage is greater than 1.5V, the device changes the zero current detection (ZCD) threshold gradually from 4mV
+to –145mV to achieve a smooth transition from diode emulation to FPWM mode.
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                      Submit Document Feedback    23
+                                                          Product Folder Links: LM5123-Q1
+
+=== PAGE 24 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                          www.ti.com
+
+
+
+
+                                    VCC
+                                    UVLO
+                                                                          ISS=20uA
+
+
+                             VCC
+
+                                                                                 1.5V
+
+
+                                                                   VTRK
+
+                            SS
+                                                                                Transient period
+                                                   120us
+                                                   delay   Forced Diode
+                                                            Emulation
+
+                             Figure 7-12. Soft Start and Smooth Transition to FPWM
+
+In boost topology, the soft-start time (tSS) varies with the input supply voltage because the boost output voltage
+is equal to the boost input voltage at the beginning of the soft-start switching. tSS in boost topology is calculated
+with Equation 10.
+
+                       CSS      V
+         tSS = VTRK × 20μA × 1 − VSUPPLY                                                                                    (10)
+                                     LOAD
+
+In general, it is recommended to choose a soft-start time long enough so that the converter can start up without
+going into an overcurrent state. If the device is used for a pre-boost in automotive application, it is recommended
+to use 100pF CSS to reach steady state as soon as possible.
+The device also features an internal SS-to-FB clamp (VSS-FB), which clamps SS 55mV above FB and is activated
+if 256 consecutive switching cycles occur with current limit. The SS-to-FB clamp is deactivated if 32 consecutive
+switching cycles occur without exceeding the current limit threshold. This clamp helps to minimize surges after
+output shorts or over load situations. The device can enter deep sleep mode when SS is greater than 1.5V. It is
+not recommended to pulldown SS to stop switching.
+7.3.14 Wide Bandwidth Transconductance Error Amplifier and PWM (TRK, COMP Pin)
+The device includes an internal feedback resistor voltage divider. The internal feedback resistor voltage divider
+is connected to the negative input of the internal transconductance error amplifier, and the TRK pin voltage
+programs the positive input of the internal transconductance error amplifier after the soft start is finished. The
+internal transconductance error amplifier features high output resistance (RO = 10MΩ) and wide bandwidth (BW
+= 3MHz) and sinks (or sources) current, which is proportional to the difference between the negative and the
+positive inputs of the error amplifier.
+The output of the error amplifier is connected to the COMP pin, allowing the use of a Type-2 loop compensation
+network. RCOMP, CCOMP, and an optional CHF loop compensation components configure the error amplifier gain
+and phase characteristics to achieve a stable loop response. This compensation network creates a pole at very
+low frequency, a mid-band zero, and a high frequency pole.
+The PWM comparator in Figure 7-13 compares the sum of the amplified sensed inductor current and the slope
+compensation ramp with the sum of the COMP pin voltage and a –0.3V internal offset, and terminates the
+present cycle if the sum of the amplified sensed inductor current and the slope compensation ramp is greater
+than the sum of the COMP pin voltage and the –0.3V internal offset.
+
+
+
+
+24    Submit Document Feedback                                                           Copyright © 2025 Texas Instruments Incorporated
+
+                                              Product Folder Links: LM5123-Q1
+
+=== PAGE 25 ===
+                                                                                                                                                      LM5123-Q1
+www.ti.com                                                                                                 SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+                                                                    RS                                                  VSUPPLY
+
+
+
+
+                                                  CSN                                CSP
+                                                                    VSLOPE
+                                                                    +        ±
+
+                                                          ±     +          VCC_EN
+                                                                                                            VREF
+                                                Gain=10                                              1V
+                                                                 VOUT                                                         CVREF
+
+                                            +                                                                TRK            RVREFT
+                                                                                 +          Reference
+                                          ±                 +
+                                                            ±                                                               RVREFB
+                                                                                            generator
+                                    PWM                                          ±
+                                  Comparator                                           FB
+                                                          0.3V                                             AGND
+                                                        DC offset                           Bypass
+                                                                                             Mode
+
+                                                                                                                ISS
+
+
+
+                                                                         COMP                                   SS
+                                                                                                                              Css
+
+
+
+                                                                          RCOMP
+                                                     CHF
+                                                   (optional)
+
+                                                                          CCOMP
+
+
+
+
+                               Figure 7-13. Error Amplifier, Current Sense Amplifier, and PWM
+
+7.3.15 Current Sensing and Slope Compensation (CSP, CSN Pin)
+The device features a current sense amplifier with an effective gain of 10 (ACS), and provides an internal slope
+compensation ramp to the PWM comparator to prevent a subharmonic oscillation at high duty cycle. The device
+generates the 45mV peak slope compensation ramp (VSLOPE) at the input of the current sense amplifier, which is
+a 0.45V peak (at 100% duty cycle) slope compensation ramp at the PWM comparator input.
+According to peak current mode control theory, the slope of the slope compensation ramp must be greater than
+at least half of the sensed inductor current falling slope to prevent subharmonic oscillation at high duty cycle.
+Therefore, the minimum amount of the slope compensation must satisfy Equation 11.
+
+      0.5 × (VLOAD - VSUPPLY) / LM × RS × Margin < VSLOPE × fSW (in Boost)                                                                               (11)
+
+where
+•    1.5-1.7 is recommended as the margin to cover non-ideal factors.
+
+                                                   V
+                                                                                                                VCOMP
+                                                                                             0.3V offset
+
+                                                                         Internal Slope
+                                                                         Compensation                   0.45V x D
+
+
+
+
+                                                                                        Sensed Inductor
+                                                                                      Current (10 x Rs x ILM)
+
+
+                                                    Figure 7-14. PWM Comparator Input
+
+Copyright © 2025 Texas Instruments Incorporated                                                                                     Submit Document Feedback    25
+                                                                Product Folder Links: LM5123-Q1
+
+=== PAGE 26 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                          www.ti.com
+
+7.3.16 Constant Peak Current Limit (CSP, CSN Pin)
+When the CSP-CSN voltage exceeds the 60mV cycle-by-cycle current limit threshold (VCLTH), the current limit
+comparator immediately terminates the LO output. The device provides an constant peak current limit whose
+peak inductor current limit is constant over the input and output voltage. For the case where the inductor
+current can overshoot, such as inductor saturation, the current limit comparator skips pulses until the current has
+decayed below the current limit threshold.
+                                                                RS                             VSUPPLY
+
+
+
+
+                                                         CSN              CSP
+
+                                                               ±     +
+                                                   Gain=10
+                                                                         CS Amplifier
+
+                                                           +
+
+                                                           ±       0.6V
+                                         Current Limit
+                                         Comparator
+
+
+                                       Figure 7-15. Current Limit Comparator
+
+Cycle-by-cycle peak current limit is calculated as follows:
+
+                 0.06
+     IPEAK CL
+                  RS
+                                                                                                                                            (12)
+                                         V
+
+                                                          Current Limit = 0.6V
+
+
+
+
+                                                                           Sensed Inductor
+                                                                         Current (10 x Rs x ILM)
+
+
+                                    Figure 7-16. Current Limit Comparator Input
+
+Boost converters have a natural pass-through path from the supply to the load through the high-side MOSFET
+body diode. Due to this path, boost converters cannot provide the peak current limit protection when the output
+voltage is close to or less than the input supply voltage, especially the peak current limit protection that does not
+work during the minimum on time (tON-MIN).
+7.3.17 Maximum Duty Cycle and Minimum Controllable On-Time Limits
+The device provides the maximum duty cycle limit (DMAX) and minimum off time to cover the non-ideal factors
+caused by resistive elements. DMAX decides the minimum input supply voltage (VSUPPLY(MIN)), which can achieve
+the target output voltage (VLOAD) during CCM operation, but VSUPPLY(MIN), which can achieve the target output
+voltage during DCM operation, is not limited by DMAX. VSUPPLY(MIN), which can achieve the target output voltage
+during CCM operation, can be estimated as follows. See also Figure 6-17.
+
+     VSUPPLY(MIN) ≈ VLOAD × (1 - DMAX) + ISUPPLY(MAX) × (RDCR + RS + RDS(ON))                                                               (13)
+
+where
+• ISUPPLY(MAX) is the maximum input current at VSUPPLY(MIN).
+• RDCR is the DC resistance of the inductor.
+• RDS(ON) is the turn-on resistance of the MOSFET.
+
+
+26    Submit Document Feedback                                                                           Copyright © 2025 Texas Instruments Incorporated
+
+                                                Product Folder Links: LM5123-Q1
+
+=== PAGE 27 ===
+                                                                                                                            LM5123-Q1
+www.ti.com                                                                             SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+At very light-load condition or when VSUPPLY is close to VOUT-REG, the device skips the low-side driver pulses if
+the required on time is less than tON-MIN. This pulse skipping appears as a random behavior. If VSUPPLY is further
+increased to the voltage higher than VOUT-REG, the required on time becomes 0 and eventually the device can
+start bypass operation, which turns on the high-side driver 100% when the VOUT pin voltage is greater than
+VOVTH.
+7.3.18 Deep Sleep Mode and Bypass Operation (HO, CP Pin)
+When SS is greater than 1.5V, the device enters deep sleep mode after at least 40μs in OVP status. The device
+re-enters active mode if VOUT falls down below VOVP. During bypass operation, the loss, which is caused by the
+body diode of the high-side MOSFET, is minimized. See Section 7.4.1.5 for more information.
+
+
+
+         Boost
+         Output
+
+
+         Boost                                                      Bypass Operation
+         Input
+                                              Pulse                                                   Pulse
+                                             Skipping                                                Skipping
+      HO-SW
+
+                                              Pulse                                                   Pulse
+                                             Skipping                                                Skipping
+    LO-PGND
+
+
+
+
+                                   Figure 7-17. PWM to Bypass Transition in CCM Operation
+
+
+
+          Boost
+          Output
+
+
+         Boost                                                      Bypass Operation
+         Input
+                     Diode Emulation          Pulse                                                   Pulse        Diode Emulation
+                                             Skipping                                                Skipping
+      HO-SW
+
+                                              Pulse                                                   Pulse
+                                             Skipping                                                Skipping
+    LO-PGND
+
+
+
+
+                                   Figure 7-18. PWM to Bypass Transition in DCM Operation
+
+7.3.19 MOSFET Drivers, Integrated Boot Diode, and Hiccup Mode Fault Protection (LO, HO, HB Pin)
+The device provides N-channel logic MOSFET drivers, which can source a peak current of 2.2A and sink a peak
+current of 3.3A. The LO driver is powered by VCC, and is enabled when EN is greater than VEN and VCC is
+greater than VVCC-UVLO. The HO driver is powered by HB, and is enabled when EN is greater than VEN and
+HB-SW voltage is greater than HB UVLO threshold (VHB-UVLO).
+When the SW pin voltage is approximately 0V by turning on the low-side MOSFET, the CHB is charged from VCC
+through the internal boot diode. The recommended value of the CHB is 0.1μF.
+The LO and HO outputs are controlled with an adaptive dead-time methodology, which makes sure that both
+outputs are not turned on at the same time. When the device commands LO to be turned on, the adaptive
+dead-time logic first turns off HO and waits for HO-SW voltage to drop. LO is then turned on after a small delay
+
+Copyright © 2025 Texas Instruments Incorporated                                                         Submit Document Feedback     27
+                                                        Product Folder Links: LM5123-Q1
+
+=== PAGE 28 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                            www.ti.com
+
+
+(tDHL). Similarly, the HO driver turn-on is delayed until the LO-PGND voltage has discharged. HO is then turned
+on after a small delay (tDLH).
+If the BIAS pin voltage is below the 5V VCC regulation target, take extra care when selecting the MOSFETs.
+The gate plateau voltage of the MOSFET switch must be less than the BIAS pin voltage to completely enhance
+the MOSFET, especially during start-up at low BIAS pin voltage. If the driver output voltage is lower than the
+MOSFET gate plateau voltage during start-up, the converter may not start up properly and it can stick at the
+maximum duty cycle in a high-power dissipation state. This condition can be avoided by selecting a lower
+threshold MOSFET or by turning on the device when the BIAS pin voltage is sufficient. Care should be taken
+when the converter operates in bypass at any conditions. During the bypass operation, the minimum HO-SW
+voltage is 3.75V.
+
+
+                                                                                               VCC
+                                                                               DHB
+
+                                                                 Qpump
+                                                                                                HB
+                                                         ZCD
+                                                                     Delay                      HO
+                                               Level
+                                               Shifter                                          SW
+                                                                 Adaptive
+                                                                 Deadtime
+                                                                                     VCC
+
+                             PWM                                     Delay                      LO
+
+                                                                                                PGND
+
+
+                              Figure 7-19. Driver Structure with Internal Boot Diode
+
+The hiccup mode fault protection is triggered by the HB UVLO. If the HB-SW voltage is less than the HB UVLO
+threshold (VHB-UVLO), the LO turns on by force for 75ns to replenish the boost capacitor. The device allows
+up to four consecutive replenish switching. After the maximum four consecutive boot replenish switching, the
+device skips switching for 12 cycles. If the device fails to replenish the boost capacitor after the four sets of the
+four consecutive replenish switching, the device stops switching and enters 512 cycles of hiccup mode off time.
+During the hiccup mode off time, PGOOD and SS are grounded.
+If required, the slew rate of the switching node voltage can be adjusted by adding a gate resistor in parallel with
+a pulldown PNP transistor. Extra care should be taken when adding the gate resistor because it can decrease
+the effective dead time.
+
+
+                                                               RGL
+                                                         LO
+
+                                                                             QGL
+                                                   PGND
+
+
+
+                                           Figure 7-20. Slew Rate Control
+
+7.3.20 Thermal Shutdown Protection
+An internal thermal shutdown (TSD) is provided to protect the device if the junction temperature (TJ) exceeds
+175°C. When TSD is activated, the device is forced into a low-power thermal shutdown state with the MOSFET
+drivers and the VCC regulator disabled. After the TJ is reduced (typical hysteresis is 15⁰C), the device restarts.
+The TSD is disabled during sleep or deep sleep mode.
+
+
+
+
+28    Submit Document Feedback                                                             Copyright © 2025 Texas Instruments Incorporated
+
+                                              Product Folder Links: LM5123-Q1
+
+=== PAGE 29 ===
+                                                                                                                   LM5123-Q1
+www.ti.com                                                                     SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+7.4 Device Functional Modes
+7.4.1 Device Status
+7.4.1.1 Shutdown Mode
+When EN is less than VEN and VH is less than VSYNC, the device shuts down, consuming 3μA from BIAS. In
+shutdown mode, COMP, SS, and PGOOD are grounded. The device is enabled when EN is greater than VEN or
+VH is greater than VSYNC.
+7.4.1.2 Configuration Mode
+When the device is enabled initially, the 120μs device configuration starts if VCC is greater than VVCC-UVLO.
+During device configuration, the light load switching mode and VOUT range are selected. The device
+configuration is reset when the device shuts down or VCC falls down below 2.2V. The preferred way to
+reconfigure the device is to shut down the device. During the configuration time, a 33kΩ internal EN pulldown
+resistor is connected, the minimum sourcing capability of the VCC regulator is 100mA and the RT pin is
+regulated to 0.5V by the internal RT regulator.
+7.4.1.3 Active Mode
+After the 120μs initial device configuration is finished, the device enters active mode with all functions enabled if
+UVLO is greater than VUVLO. In active mode, a soft-start sequence starts and the error amplifier is enabled.
+7.4.1.4 Sleep Mode
+When skip mode is selected as the light load switching mode and SS is greater than 1.5V, the device enters
+sleep mode if the low-side driver skips switching for 16 consecutive cycles. Once the device enters sleep mode,
+the device cannot re-enter active mode during 8μs minimum sleep time. During sleep mode, the device stops the
+internal oscillator to reduce the operating current, disables UVLO comparator, disables the error amplifier, and
+parks the COMP pin at 0.25V. The device re-enters active mode if the VOUT pin voltage falls down below the
+wake up threshold (VWAKE), which is 1.1% lower than VOUT-REG.
+7.4.1.5 Deep Sleep Mode
+When SS is greater than 1.5V, the device enters deep sleep mode after four cycles in OVP status. During deep
+sleep mode, the device stops the internal oscillator to reduce the operating current, disables UVLO comparator,
+disables the error amplifier, and parks the COMP pin at 0.25V.
+In FPWM or DE mode, the device re-enters active mode if VOUT falls down below VOVTH. In skip mode, the
+device re-enters active mode if VOUT falls down below VOVTH, then immediately enters sleep mode after 16
+consecutive cycles of pulse skipping.
+7.4.2 Light Load Switching Mode
+The device provides three light load switching modes. Inductor current waveforms in each mode are different at
+the light or no load condition.
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                 Submit Document Feedback    29
+                                                  Product Folder Links: LM5123-Q1
+
+=== PAGE 30 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                           www.ti.com
+
+
+     Inductor
+                 Inductor current coducts continuously.
+      Current
+                    Negative current flow is allowed.
+
+
+
+          0A
+
+
+
+
+                                                                                   (a)
+
+     Inductor
+      Current
+                                                    Random pulse skip                             Random pulse skip
+                                                   when the required tON                         when the required tON
+                                                    is less than tON-MIN                          is less than tON-MIN
+          0A
+
+
+                                                                                   (b)
+
+
+
+
+     Inductor
+                             Minimum peak inductor                                                The channel enters sleep mode after 16
+      Current
+                                current is limited                                                      consecutive pulse skipping
+                                                                           IPEAK-MIN=10mV / RS
+
+          0A
+
+                                                                                   (c)
+
+
+      Figure 7-21. Inductor Current Waveform at Light Load (a) FPWM (b) Diode Emulation (c) Skip Mode
+
+7.4.2.1 Forced PWM (FPWM) Mode
+In FPWM mode, the inductor current conducts continuously at light or no load conditions, allowing a continuous
+conduction mode (CCM) operation. The benefits of FPWM mode are a fast light load to heavy load transient
+response and constant switching frequency at light or no load conditions. The maximum reverse current is
+limited to 145mV/RDS(ON) in FPWM mode.
+7.4.2.2 Diode Emulation (DE) Mode
+In diode emulation (DE) mode, inductor current flow is allowed only in one direction – from the input source to
+the output load. The device monitors the SENSE-SW voltage during the high-side switch on time and turns off
+the high-side switch for the remainder of the PWM cycle when the SENSE-SW voltage falls down below the
+5mV zero current detection (ZCD) threshold (V ZCD). The benefit of the diode emulation is a higher efficiency than
+FPWM mode efficiency at light load condition.
+
+
+
+
+30      Submit Document Feedback                                                                        Copyright © 2025 Texas Instruments Incorporated
+
+                                                          Product Folder Links: LM5123-Q1
+
+=== PAGE 31 ===
+                                                                                                                         LM5123-Q1
+www.ti.com                                                                           SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+
+
+SENSE + 5mV
+
+
+
+
+ SW
+                                                  ZCD                                                      ZCD
+
+
+
+
+ HO-SW
+
+
+
+
+ LO1
+
+
+
+                       Dead-time
+
+                                                   Figure 7-22. Zero Current Detection
+
+7.4.2.3 Forced Diode Emulation Operation in FPWM Mode
+During soft start, the device forces diode emulation while the SS pin voltage is less than 1.5V. When the SS
+pin is greater than 1.5V, the device reduces the zero current detection (ZCD) threshold down to –145mV. The
+peak-to-peak inductor current must satisfy Equation 14 for a proper FPWM operation at no load.
+
+            IPP × RDS on
+                  2      < 145mV                                                                                           (14)
+
+7.4.2.4 Skip Mode
+When skip mode is selected as the light load switching mode, the device enters sleep mode when the pulse
+skip counter detects 16 consecutive cycles of pulse skipping in the active mode, and re-enters the active mode if
+VOUT falls down below VWAKE.
+The light load efficiency can be increased by entering sleep mode more frequently and staying in sleep mode
+longer. In skip mode and when SS is greater than 1.5V, the device works in the diode emulation, but the
+minimum peak current is limited to 10mV/RS once the low-side driver turns on. By limiting the minimum peak
+current, the boost converter is able to supply more current than what is required when switching, and enters
+sleep mode more frequently and stays longer in the sleep mode.
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                       Submit Document Feedback    31
+                                                        Product Folder Links: LM5123-Q1
+
+=== PAGE 32 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                 www.ti.com
+
+                                               VWAKE
+                                                          +                      Active Mode
+                                                                      S    Q
+                                               VOUT
+                                                          ±
+                                                                                 Sleep Mode
+                                                                      R    Q
+
+                                                   16-cycle
+                                    Pulse Skip
+                                                   Pulse Skip
+                                                   Counter
+
+
+
+
+           VOUT-REG
+           VOUT
+           VWAKE
+
+
+           COMP
+                                                                            0.25V
+
+
+
+
+             LO
+
+                                                                                                5us wake-up delay
+                                                   16 consecutive
+                                                   pulse skipping
+
+                                 Active Mode                               Sleep Mode                     Active Mode
+                                                                    (8 us minimum sleep time)
+
+                                               Figure 7-23. Skip Mode Operation
+
+When skip mode is selected as the light load switching mode, LM should be selected for the peak inductor to
+reach the 10m-V minimum peak current limit before LO turns off by DMAX at the minimum VSUPPLY.
+
+
+
+
+32    Submit Document Feedback                                                                  Copyright © 2025 Texas Instruments Incorporated
+
+                                                       Product Folder Links: LM5123-Q1
+
+=== PAGE 33 ===
+                                                                                                                                                LM5123-Q1
+www.ti.com                                                                                           SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+8 Application and Implementation
+                                                                                    Note
+       Information in the following applications sections is not part of the TI component specification,
+       and TI does not warrant its accuracy or completeness. TI’s customers are responsible for
+       determining suitability of components for their purposes, as well as validating and testing their design
+       implementation to confirm system functionality.
+
+8.1 Application Information
+The device integrates several optional features to meet system design requirements, including input UVLO,
+programmable soft start, clock synchronization, spread spectrum, and selectable light load switching mode.
+Each application incorporates these features as needed for a more comprehensive design. Refer to the
+LM5123EVM-BST User's Guide for more information.
+8.2 Typical Application
+Figure 8-1 shows all optional components to design a boost converter.
+                                                                                                   VSUPPLY
+                                                                                         CVOUT               CBIAS
+
+                                          VLOAD                                                                              CVCC
+                                                                                            VOUT    BIAS              VCC
+                                                  +                                CHB
+                            RLOAD                                          SW               HB
+                                                  ±                                                                    RT
+                                                       COUT2    COUT1
+                                                                                   RGH                                           RT
+                                                                      QH                     HO                        SS
+                    VSUPPLY                                                                                                             CCOMP
+                                                                           QGH                                                  CSS
+                              +                                 LM                          SW
+                                                      RS                                                             COMP
+                                                                      QL           RGL                                         RCOMP
+                              ±   CIN2     CIN1                                              LO                      MODE
+                                                                           QGL
+                                                                                            PGND                     AGND
+                                                               RFCS                                                             RPU
+                       VSUPPLY                                                              CSN                 PGOOD
+                                                                                 CFCS                                                  CVREF
+                                                                                            CSP                      VREF
+                   RUVLOT
+                                         RUVLOS
+                                                                                            UVLO SYNC/DITHER          TRK
+                                                                                                                             RVREFT    RVREFB
+                   RUVLOB
+                                         CUVLO
+                                                                                                    CDITHER
+
+
+                     Figure 8-1. Typical Synchronous Boost Converter with Optional Components
+
+8.2.1 Design Requirements
+Table 8-1 shows the intended input, output, and performance parameters for this application example.
+                                                       Table 8-1. Design Example Parameters
+                              DESIGN PARAMETER                                                                              VALUE
+                 Minimum input supply voltage (VSUPPLY(MIN))                                                                  9V
+                         Target output voltage (VLOAD)                                                                        24V
+                         Maximum load current (ILOAD)                                                                       4A (96W)
+                       Typical switching frequency (fSW)                                                                    440kHz
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                               Submit Document Feedback   33
+                                                                 Product Folder Links: LM5123-Q1
+
+=== PAGE 34 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                  www.ti.com
+
+8.2.2 Detailed Design Procedure
+Use the Quick Start Calculator to expedite the process of designing of a regulator for a given application.
+Refer to the LM5123EVM-BST User's Guide for recommended components and typical application curves.
+8.2.2.1 Application Ideas
+For applications requiring the lowest cost with minimum conduction loss, inductor DC resistance (DCR) can be
+used to sense the inductor current rather than using a sense resistor. RDCRC and C DCRC must meet Equation 15
+to match a time constant.
+
+                                                               LM      RDCR
+
+
+
+
+                                             VSUPPLY
+
+                                                             CDCRC     RDCRC
+
+
+
+
+                                                         CSP        CSN
+
+
+
+                                          Figure 8-2. DCR Current Sensing
+
+          LM
+         RDCR = RDCRC × CDCRC                                                                                                       (15)
+
+If required, an additional PGOOD delay can be programmed using an external circuit.
+                                           VDD_MCU
+
+
+                                                   PGOOD : Internal 25us pull-down and pull-up delay
+
+                                 PGOOD
+                                                                      VDD_MCU
+
+
+
+
+                                                                               /RESET (with additional delay)
+
+                                                             CDELAY
+
+
+
+
+                                         Figure 8-3. Additional PGOOD Delay
+
+
+
+
+34    Submit Document Feedback                                                                   Copyright © 2025 Texas Instruments Incorporated
+
+                                              Product Folder Links: LM5123-Q1
+
+=== PAGE 35 ===
+                                                                                                                                                                                           LM5123-Q1
+www.ti.com                                                                                                                                         SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+8.2.3 Application Curves
+
+                    100                                                                                                                  100
+                     95
+                     90                                                                                                                  80
+                     85
+
+
+
+
+   Efficiency (%)                                                                                                       Efficiency (%)
+                     80                                                                                                                  60
+                     75
+                     70                                                                                                                  40
+                                                                                                        18V_EFF
+                     65                                                                                 14V_EFF
+                     60                                                                                 12V_EFF                          20
+                                                                                                        10V_EFF                                                                        SKIP MODE
+                     55                                                                                 8V_EFF                                                                         FPWM MODE
+                     50                                                                                                                   0
+                          0   0.8   1.6   2.4   3.2        4                  4.8       5.6       6.4     7.2     8                       0.001         0.021    0.041       0.061     0.081        0.1
+                                                      IOUT (A)                                                                                                       IOUT (A)
+  Figure 8-4. Efficiency vs. IOUT, VOUT = 24V (FPWM)                                                                         Figure 8-5. Efficiency vs. IOUT, VOUT = 24V Light
+                                                                                                                                                   Load
+                                                                             24.4
+                                                                                                                                                         VIN = 18V
+                                                                             24.3                                                                        VIN = 14V
+                                                                                                                                                         VIN = 12V
+                                                                             24.2                                                                        VIN = 10V
+                                                                                                                                                         VIN = 8V
+
+
+
+
+                                                        Output Voltage (V)
+                                                                             24.1
+
+                                                                              24
+
+                                                                             23.9
+
+                                                                             23.8
+
+                                                                             23.7
+
+                                                                             23.6
+                                                                                    0         1           2       3      4                     5    6       7        8
+                                                                                                                      IOUT (A)
+                                                                                        Figure 8-6. 24V Load Regulation
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                                                                          Submit Document Feedback         35
+                                                                                              Product Folder Links: LM5123-Q1
+
+=== PAGE 36 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                       www.ti.com
+
+8.3 System Example
+Use LM5123 in LED application. The TRK pin can be used to control head-room.
+
+                                                                                                     TPS92515 Buck
+                                                                                                     LED Driver
+
+
+
+                                                                                 VLOAD
+                                                                                                     TPS92515 Buck
+                                                                                                     LED Driver
+
+
+
+
+                                                                  VOUT/SENSE             BIAS VCC             MCU VDD
+               High-side MOSFET can turn
+                on 100% when car battery
+                voltage is in normal range                        HB      SYNC/DITHER/VH/QP
+
+ Car Battery            VSUPPLY                                   HO                      PGOOD
+
+                                                                  SW                          RT                  Power Good
+                                                                                                                  indicator to
+                                                                  LO                           SS                    MCU
+
+                                                                  PGND                      COMP
+
+                                                                  CSN                       MODE    VCC
+
+                                                                  CSP               REF/ RANGE
+                                         Enable from MCU
+                                                                  UVLO/EN        AGND        TRK           RVREF
+
+
+
+                                                                                                              RFTRK
+
+                                                                                                                                  Dynamic
+                                                                                                                                 Headroom
+                                                                                                          CFTRK
+                                                                                                                                  Control
+
+
+
+                                                 Figure 8-7. LM5123 in LED Application
+
+To configure non-synchronous boost converter, connect SW to PGND, and connect HB to VCC.
+                                                                         VLOAD
+
+
+                                                                                             VOUT
+                                                                                    VCC
+                                                                                             HB
+
+                                                VSUPPLY                                      HO
+
+                                                                                             SW
+
+
+                                                                                             LO
+
+                                                                                             PGND
+
+                                                                                             CSN
+
+                                                                                             CSP
+
+
+                                         Figure 8-8. Non-Synchronous Boost Configuration
+
+
+
+
+36    Submit Document Feedback                                                                       Copyright © 2025 Texas Instruments Incorporated
+
+                                                           Product Folder Links: LM5123-Q1
+
+=== PAGE 37 ===
+                                                                                                                   LM5123-Q1
+www.ti.com                                                                     SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+9 Power Supply Recommendations
+The device is designed to operate from a power supply or a battery that has a voltage range is from 0.8V to 42V.
+The input power supply must be able to supply the maximum boost supply voltage and handle the maximum
+input current at 0.8V. The impedance of the power supply and battery including cables must be low enough that
+an input current transient does not cause an excessive drop. Additional input ceramic capacitors can be required
+at the supply input of the converter.
+10 Layout
+10.1 Layout Guidelines
+The performance of switching converters heavily depends on the quality of the PCB layout. The following
+guidelines will help users design a PCB with the best power conversion performance, thermal performance, and
+minimize generation of unwanted EMI.
+•    Place CVCC, CBIAS, CHB, and CVOUT as close to the device. Make direct connections to the pins.
+•    Place QH, QL, and COUT. Make the switching loop (COUT to QH to QL to COUT) as small as possible. A small
+     size ceramic capacitor helps to minimize the loop length. Leave a copper area near the drain connection of
+     QH for a thermal dissipation.
+•    Place LM, RS, and CIN. Make the loop (CIN to RS to LM to CIN) as small as possible. A small size ceramic
+     capacitor helps to minimize the loop length.
+•    Connect RS to CSP-CSN. The CSP-CSN traces must be routed in parallel and surrounded by ground.
+•    Connect VOUT, HO, and SW. These traces must be routed in parallel using a short, low inductance path.
+     VOUT must be directly connected the drain connection of QH. SW must be directly connected to the source
+     connection of QH
+•    Connect LO and PGND. The LO-PGND traces must be routed in parallel using a short, low inductance path.
+     PGND must be directly connected the source connection of QL.
+•    Place RCOMP, CCOMP, CSS, CVREF, RVREFT, RVREFB, RT, and RUVLOB as close to the device, and connect to a
+     common analog ground plane.
+•    Connect the power ground plane (the source connection of the QL) to EP through PGND. Connect the
+     common analog ground plane to EP through AGND. PGND and AGND must be connected underneath the
+     device.
+•    Add several vias under EP to help conduct heat away from the device. Connect the vias to a large analog
+     ground plane on the bottom layer.
+•    Do not connect COUT and CIN grounds underneath the device and through the large analog ground plane that
+     is connected to EP.
+
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                 Submit Document Feedback    37
+                                                  Product Folder Links: LM5123-Q1
+
+=== PAGE 38 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                                                                                                                           www.ti.com
+
+10.2 Layout Example
+                                                                                          Analog Ground Plane
+                                                                                      (Connect to EP via AGND pin)
+
+                                                                                       CCOMP                                             RVREFB
+                                                                                                                      CSS CVREF
+                                                                                       RCOMP
+                                                                                                                                         RVREFT
+
+
+
+                                                                                               COMP    AGND
+                                                                                                                        SS
+                                                                                                              TRK
+                                                                                                                                 VREF
+                                                                   To RS             CSP                                                 RT        RT
+
+                                           Top Layer               To RS             CSN                                                SYNC
+
+                                                                           CVOUT     VOUT                     EP                        UVLO      RUVLOB
+                                         Bottom Layer
+                                                                                     PGOOD                                              MODE
+
+                                          Inner Layer       To MCU                   HO                                                  LO
+                                                                                                                                                  To RUVLOT
+
+                                                                                               SW      HB     BIAS      VCC      PGND
+
+
+
+
+                                                                                                                                                               Power Ground Plane
+                                                                                                 CHB                      CVCC
+
+                                                        VLOAD                                    To             CBIAS
+                                                                                               VSUPPLY
+
+
+                                         GND                COUT
+
+
+
+
+                                                                                                                                                           (Connect to EP and PGND pin)
+                                                            COUT
+                                                                              QH                                     QL
+
+                                                            COUT
+
+
+
+
+                                                                             RS
+                                                             CIN
+                                                                                                                                  }u‰}v vš •]Ì • }v[š
+                                                            CIN                                                                    match with actual
+                                                                                               LM
+
+                                         GND                CIN       To
+                                                                     CSP      To
+                                                                             CSN
+
+                                                        VSUPPLY
+                                                                   Figure 10-1. PCB Layout Example
+
+
+
+
+38     Submit Document Feedback                                                                                                                                                           Copyright © 2025 Texas Instruments Incorporated
+
+                                                                       Product Folder Links: LM5123-Q1
+
+=== PAGE 39 ===
+                                                                                                                                                   LM5123-Q1
+www.ti.com                                                                                        SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025
+
+
+11 Device and Documentation Support
+11.1 Device Support
+11.1.1 Third-Party Products Disclaimer
+TI'S PUBLICATION OF INFORMATION REGARDING THIRD-PARTY PRODUCTS OR SERVICES DOES NOT
+CONSTITUTE AN ENDORSEMENT REGARDING THE SUITABILITY OF SUCH PRODUCTS OR SERVICES
+OR A WARRANTY, REPRESENTATION OR ENDORSEMENT OF SUCH PRODUCTS OR SERVICES, EITHER
+ALONE OR IN COMBINATION WITH ANY TI PRODUCT OR SERVICE.
+11.2 Receiving Notification of Documentation Updates
+To receive notification of documentation updates, navigate to the device product folder on ti.com. Click on
+Notifications to register and receive a weekly digest of any product information that has changed. For change
+details, review the revision history included in any revised document.
+11.3 Support Resources
+TI E2E™ support forums are an engineer's go-to source for fast, verified answers and design help — straight
+from the experts. Search existing answers or ask your own question to get the quick design help you need.
+Linked content is provided "AS IS" by the respective contributors. They do not constitute TI specifications and do
+not necessarily reflect TI's views; see TI's Terms of Use.
+11.4 Trademarks
+TI E2E™ is a trademark of Texas Instruments.
+All trademarks are the property of their respective owners.
+11.5 Electrostatic Discharge Caution
+                    This integrated circuit can be damaged by ESD. Texas Instruments recommends that all integrated circuits be handled
+                    with appropriate precautions. Failure to observe proper handling and installation procedures can cause damage.
+                    ESD damage can range from subtle performance degradation to complete device failure. Precision integrated circuits may
+                    be more susceptible to damage because very small parametric changes could cause the device not to meet its published
+                    specifications.
+
+
+11.6 Glossary
+ TI Glossary              This glossary lists and explains terms, acronyms, and definitions.
+
+12 Revision History
+NOTE: Page numbers for previous revisions may differ from page numbers in the current version.
+Changes from Revision B (January 2022) to Revision C (November 2025)                                                               Page
+• Updated table to include SW to AGND (10ns) -5V MIN..................................................................................... 6
+
+
+
+Changes from Revision A (December 2021) to Revision B (January 2022)                                                                                      Page
+• Updated Bias current and battery drain in deep sleep....................................................................................... 7
+• Updated overvoltage (OVP) and undervoltage threshold (PGOOD).................................................................. 7
+• Updated dead time............................................................................................................................................. 7
+• Updated HB diode resistance.............................................................................................................................7
+• Updated VOUT regulation target voltages..........................................................................................................7
+
+
+
+Changes from Revision * (December 2020) to Revision A (December 2021)                                                  Page
+• Changed document status from Advance Information to Production Data.........................................................1
+
+
+
+Copyright © 2025 Texas Instruments Incorporated                                                                          Submit Document Feedback              39
+                                                             Product Folder Links: LM5123-Q1
+
+=== PAGE 40 ===
+LM5123-Q1
+SLVSFF1C – DECEMBER 2021 – REVISED NOVEMBER 2025                                                                 www.ti.com
+
+13 Mechanical, Packaging, and Orderable Information
+The following pages include mechanical, packaging, and orderable information. This information is the most
+current data available for the designated devices. This data is subject to change without notice and revision of
+this document. For browser-based versions of this data sheet, refer to the left-hand navigation.
+
+
+
+
+40    Submit Document Feedback                                                  Copyright © 2025 Texas Instruments Incorporated
+
+                                              Product Folder Links: LM5123-Q1
+
+=== PAGE 41 ===
+                                                                                                                                                                      PACKAGE OPTION ADDENDUM
+
+       www.ti.com                                                                                                                                                                                                   21-May-2025
+
+
+
+
+PACKAGING INFORMATION
+
+       Orderable part number          Status     Material type      Package | Pins      Package qty | Carrier        RoHS             Lead finish/              MSL rating/               Op temp (°C)          Part marking
+                                        (1)            (2)                                                             (3)            Ball material             Peak reflow                                           (6)
+                                                                                                                                            (4)                      (5)
+
+         LM5123QRGRRQ1                Active      Production       VQFN (RGR) | 20       3000 | LARGE T&R             Yes                NIPDAU           Level-2-260C-1 YEAR              -40 to 150              LM5123
+        LM5123QRGRRQ1.A               Active      Production       VQFN (RGR) | 20       3000 | LARGE T&R               -                NIPDAU           Level-2-260C-1 YEAR              -40 to 150              LM5123
+
+(1)
+      Status: For more details on status, see our product life cycle.
+
+(2)
+   Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance,
+reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional
+waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+
+(3)
+      RoHS values: Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+
+(4)
+   Lead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum
+column width.
+
+(5)
+  MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown.
+Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+
+(6)
+      Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two
+combined represent the entire part marking for that device.
+
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and
+makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative
+and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers
+and other limited information may not be available for release.
+
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+
+
+
+
+                                                                                                          Addendum-Page 1
+
+=== PAGE 42 ===
+                                                                               PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                                                        8-Apr-2025
+
+
+
+TAPE AND REEL INFORMATION
+
+       REEL DIMENSIONS                                                                      TAPE DIMENSIONS
+                                                                                       K0       P1
+
+
+
+                                                                                                                       B0 W
+                                        Reel
+                                      Diameter
+                                                                                    Cavity           A0
+                                                                A0   Dimension designed to accommodate the component width
+                                                                B0   Dimension designed to accommodate the component length
+                                                                K0   Dimension designed to accommodate the component thickness
+                                                                W    Overall width of the carrier tape
+                                                                P1   Pitch between successive cavity centers
+
+
+                                       Reel Width (W1)
+                              QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+
+                                                                                                      Sprocket Holes
+
+
+                                                 Q1        Q2          Q1    Q2
+
+                                                 Q3        Q4          Q3    Q4                  User Direction of Feed
+
+
+
+                                                            Pocket Quadrants
+
+
+*All dimensions are nominal
+             Device           Package Package Pins              SPQ       Reel   Reel   A0                   B0         K0     P1     W     Pin1
+                               Type Drawing                             Diameter Width (mm)                 (mm)       (mm)   (mm)   (mm) Quadrant
+                                                                          (mm) W1 (mm)
+    LM5123QRGRRQ1              VQFN     RGR           20        3000        330.0        12.4        3.75   3.75       1.15   8.0    12.0    Q2
+
+
+
+
+                                                                      Pack Materials-Page 1
+
+=== PAGE 43 ===
+                                                                PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                              8-Apr-2025
+
+
+
+ TAPE AND REEL BOX DIMENSIONS
+
+
+
+
+                                                               Width (mm)
+                                                                              H
+
+
+
+
+                      W                                   L
+
+
+
+
+*All dimensions are nominal
+             Device           Package Type   Package Drawing   Pins         SPQ    Length (mm)   Width (mm)   Height (mm)
+    LM5123QRGRRQ1                VQFN             RGR           20          3000      367.0        367.0         35.0
+
+
+
+
+                                                        Pack Materials-Page 2
+
+=== PAGE 44 ===
+                                                                  GENERIC PACKAGE VIEW
+RGR 20                                                                     VQFN - 1 mm max height
+3.5 x 3.5, 0.5 mm pitch                                                     PLASTIC QUAD FLATPACK - NO LEAD
+
+
+
+
+               This image is a representation of the package family, actual package may vary.
+                             Refer to the product data sheet for package details.
+
+
+
+
+                                                                                                   4228482/A
+
+
+
+
+                                                    www.ti.com
+
+=== PAGE 45 ===
+                                                                                                       PACKAGE OUTLINE
+ RGR0020C                                                                                            VQFN - 1 mm max height
+                                                                                                      PLASTIC QUAD FLATPACK - NO LEAD
+
+
+
+
+                                                             3.65
+                                            B                                           A
+                                                             3.35
+
+
+
+
+                                                                                       3.65
+                      PIN 1 INDEX AREA                                                 3.35
+
+
+                                                                                                                                     0.1 MIN
+
+
+
+
+                                                                                                                 (0.13)
+
+                                                                                                              SECTION A-A
+                                                                                                                     TYPICAL
+                                1.0
+                                0.8
+
+                                                                                              C
+
+
+                                                                                                    SEATING PLANE
+                                     0.05                                                          0.08 C
+                                     0.00
+
+
+                                                            2X 2
+                                                            SYMM                                                               (0.2) TYP
+                                                    6                       10
+                            EXPOSED
+                         THERMAL PAD
+                                                5                           A     11   A                    (0.16)
+                                                                                                              TYP
+
+                                        SYMM                    21
+                              2X 2                                                          2.05 0.1
+
+
+                                  16X 0.5
+                                                1
+                                                                                  15              0.30
+                                                                                            20X
+                                                                                                  0.18
+                                  PIN 1 ID           20                    16                      0.1    C A B
+                                                                     0.5                           0.05
+                                                               20X
+                                                                     0.3
+
+
+
+                                                                                                                           4225699/B 05/2020
+
+NOTES:
+
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+   per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. The package thermal pad must be soldered to the printed circuit board for thermal and mechanical performance.
+
+
+
+
+                                                                     www.ti.com
+
+=== PAGE 46 ===
+                                                                                        EXAMPLE BOARD LAYOUT
+ RGR0020C                                                                                             VQFN - 1 mm max height
+                                                                                                       PLASTIC QUAD FLATPACK - NO LEAD
+
+
+
+
+                                                                     (2.05)
+
+                                                                    SYMM
+
+
+                                                   20                                       16    SEE SOLDER MASK
+                                                                                                  DETAIL
+
+
+                          20X (0.6)
+
+                                                                                                         15
+                       20X (0.24)     1
+
+
+                                                                                                                   (2.05)
+                          16X (0.5)                                       21                                  SYMM
+                                                                                                                            (3.3)
+
+                    (0.775)
+
+
+
+                                      5
+                                                                                                         11
+                     (R0.05) TYP
+
+                   ( 0.2) TYP
+                           VIA
+                                                      6                                10
+                                               (0.775)
+
+                                                                     (3.3)
+
+                                                      LAND PATTERN EXAMPLE
+                                                          EXPOSED METAL SHOWN
+                                                               SCALE: 20X
+
+
+
+
+                                                                                          0.07 MIN
+                         0.07 MAX                                                     ALL AROUND
+                     ALL AROUND
+                                                                                                                     METAL UNDER
+                                                          METAL EDGE                                                 SOLDER MASK
+
+
+                EXPOSED METAL
+                                                          SOLDER MASK              EXPOSED                           SOLDER MASK
+                                                          OPENING                    METAL                           OPENING
+
+
+                                    NON SOLDER MASK
+                                        DEFINED                                             SOLDER MASK DEFINED
+                                      (PREFERRED)
+
+                                                          SOLDER MASK DETAILS
+                                                                                                                             4225699/B 05/2020
+NOTES: (continued)
+
+4. This package is designed to be soldered to a thermal pad on the board. For more information, see Texas Instruments literature
+   number SLUA271 (www.ti.com/lit/slua271).
+5. Vias are optional depending on application, refer to device data sheet. If any vias are implemented, refer to their locations shown
+   on this view. It is recommended that vias under paste be filled, plugged or tented.
+
+
+
+
+                                                                        www.ti.com
+
+=== PAGE 47 ===
+                                                                                    EXAMPLE STENCIL DESIGN
+ RGR0020C                                                                                        VQFN - 1 mm max height
+                                                                                                 PLASTIC QUAD FLATPACK - NO LEAD
+
+
+
+
+                                                                                    (0.56) TYP
+
+
+                                                  20                                16
+
+
+                       20X (0.6)
+
+
+
+                      20X (0.24)   1                                                              15
+
+
+
+
+                     16X (0.5)                                                                         (0.56) TYP
+                                                                    21
+            SYMM                                                                                                    (3.3)
+
+
+
+                                                                                                   4X (0.92)
+                   (R0.05) TYP
+                                   5
+                                                                                                  11
+
+
+
+
+                                                  6                                      10
+                                                                        4X (0.92)
+                                                               SYMM
+
+
+                                                                (3.3)
+
+
+
+                                                  SOLDER PASTE EXAMPLE
+                                                BASED ON 0.125 MM THICK STENCIL
+                                                          SCALE: 20X
+
+                                                     EXPOSED PAD 21
+                                   81% PRINTED SOLDER COVERAGE BY AREA UNDER PACKAGE
+
+
+
+
+                                                                                                                      4225699/B 05/2020
+
+NOTES: (continued)
+
+6. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+  design recommendations.
+
+
+
+
+                                                                  www.ti.com
+
+=== PAGE 48 ===
+                                         IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS”
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully
+indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources.
+TI’s products are provided subject to TI’s Terms of Sale, TI’s General Quality Guidelines, or other applicable terms available either on
+ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable
+warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, TI products
+are standard, catalog, general purpose devices.
+TI objects to and rejects any additional or different terms you may propose.
+IMPORTANT NOTICE
+
+                                                Copyright © 2025, Texas Instruments Incorporated
+                                                                Last updated 10/2025
