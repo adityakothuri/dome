@@ -38,9 +38,12 @@ R_DISCH = 200.0                       # p.6 SW discharge when disabled
 PG_SINK_MIN = 10e-3                   # p.6
 IQ_NSW, I_SHDN = 45e-6, 3e-6          # p.5 typ
 COUT_EFF_EACH = 35e-6 / 2             # p.20: two GRM32ER71E226KE15L "give 35 uF effective at 5 V bias"
-R_EN_PD = 8.2e3                       # R1007, EN pull-down to AGND: B10_pi.yaml after F-39 (CRITIC revision M1; was 10 k)
+R_EN_PD = 4.7e3                       # R1007, EN pull-down to AGND: B10_pi.yaml after F-40 (10 k -> 8.2 k in F-39, CRITIC revision M1 -> 4.7 k)
+R_EN_PD_F39 = 8.2e3
+V3_LO, V3_HI = 3.135, 3.47            # +3V3_AON envelope: RP2350 supply minimum (always_on.md section 3 and concern 6: calculated rail 3.24 to 3.39 V) / highest figure in the block files
 R_FORCE = 2.2e3                       # R1022, force-on series resistor from JP1001: B10_pi.yaml (D-016 F9)
-R_SHDN_PD, R_SHDN_SER = 8.2e3, 1.0e3  # R1019 (Q1002 gate pull-down, MCU side) and R1015 (gate series): B10_pi.yaml after F-39 (R1019 was 10 k)
+R_SHDN_PD, R_SHDN_SER = 4.7e3, 1.0e3  # R1019 (Q1002 gate pull-down, MCU side) and R1015 (gate series): B10_pi.yaml after F-40 (R1019 was 10 k, then 8.2 k)
+NX_VTH_MIN_25, NX_VTH_MIN_85 = 0.5, 0.33   # NX138BK threshold minimum at 25 C (nx138bk.md section 5, p.7) and about 0.33 V at 85 C (Fig. 12, p.9 [curve])
 E9_LEAK = 120e-6                      # rp2350a.md 6a (DS p.1359): "typically around 120 uA"; no maximum
 MODE_R = 10.0e3                       # Table 6-1 (p.13): 10 k = 500 kHz + ILIM-1
 R7 = 10.0e3                           # Table 7-2 (p.19): TI's bottom resistor
@@ -523,31 +526,39 @@ P(f"The TPS56837's EN floats ON: internal pull-up current {EN_IP*1e6:.0f} uA typ
   f"(p.5, p.14). **Both are typ-only values: the datasheet gives no minimum and no maximum.** OFF is guaranteed below the falling threshold minimum, "
   f"{EN_FALL_MIN:.1f} V; ON is guaranteed above the rising threshold maximum, {EN_RISE_MAX} V (p.5).\n")
 P("| Pull-down to AGND | EN voltage, typ 1 uA | EN voltage if the pull-up were 10 x typ (10 uA, ASSUMED margin) | EN voltage at 40 uA (10 x of pull-up + hysteresis) | Load on the MCU pin at 3.3 V |\n|---|---|---|---|---|")
-for rpd in (R_EN_PD, 10e3, 47e3, 100e3):
-    P(f"| {fmt(rpd)}{' (R1007, as drawn)' if rpd == R_EN_PD else ' (previous)' if rpd == 10e3 else ''} | {EN_IP*rpd*1e3:.0f} mV | {10*EN_IP*rpd*1e3:.0f} mV | {10*(EN_IP+EN_IH)*rpd*1e3:.0f} mV | {3.3/rpd*1e6:.0f} uA |")
+for rpd in (R_EN_PD, R_EN_PD_F39, 10e3, 47e3, 100e3):
+    P(f"| {fmt(rpd)}{' (R1007, as drawn)' if rpd == R_EN_PD else ' (F-39)' if rpd == R_EN_PD_F39 else ' (before F-39)' if rpd == 10e3 else ''} | {EN_IP*rpd*1e3:.0f} mV | {10*EN_IP*rpd*1e3:.0f} mV | {10*(EN_IP+EN_IH)*rpd*1e3:.0f} mV | {3.3/rpd*1e6:.0f} uA |")
 P("")
 v_e9 = (E9_LEAK + EN_IP) * R_EN_PD
 P(f"- Largest pull-down that still holds OFF with a 10 x margin on the typ current: {EN_FALL_MIN/(10*EN_IP)/1e3:.0f} k [calc]. "
-  f"**R1007 = {fmt(R_EN_PD)}** (`B10_pi.yaml` since F-39, CRITIC revision M1; was 10.0 k): {EN_IP*R_EN_PD*1e3:.1f} mV typ, {10*(EN_IP+EN_IH)*R_EN_PD*1e3:.0f} mV even at 40 uA, "
-  f"against {EN_FALL_MIN:.1f} V. Margin {EN_FALL_MIN/(10*(EN_IP+EN_IH)*R_EN_PD):.0f} x at 40 uA, whatever the real maximum is (it was 25 x with 10 k).")
-P(f"- **Against RP2350 erratum E9** (`rp2350a.md` 6a, DS p.1359, p.1360: an A2 pad with its input buffer on, between VIL and VIH, sources \"typically around 120 uA\"; "
+  f"**R1007 = {fmt(R_EN_PD)}** (`B10_pi.yaml` since F-40; 10.0 k, then {fmt(R_EN_PD_F39)} in F-39): {EN_IP*R_EN_PD*1e3:.1f} mV typ, {10*(EN_IP+EN_IH)*R_EN_PD*1e3:.0f} mV even at 40 uA, "
+  f"against {EN_FALL_MIN:.1f} V. Margin {EN_FALL_MIN/(10*(EN_IP+EN_IH)*R_EN_PD):.1f} x at 40 uA, whatever the real maximum is ({EN_FALL_MIN/(10*(EN_IP+EN_IH)*10e3):.1f} x with 10 k; an earlier issue printed 25 x, a slip).")
+v_e9_old = (E9_LEAK + EN_IP) * R_EN_PD_F39
+P(f"- **RP2350 erratum E9** (`rp2350a.md` 6a, DS p.1359, p.1360: a pad with its input buffer on sources \"typically around 120 uA\" while it sits between VIL and VIH; "
   f"\"8.2 k or less will overcome\" it): if that current still flowed through R1007, EN would sit at (120 + {EN_IP*1e6:.0f}) uA x {fmt(R_EN_PD)} = **{v_e9:.3f} V against the {EN_FALL_MIN:.2f} V guaranteed-off level: "
-  f"{(EN_FALL_MIN-v_e9)*1e3:.0f} mV of margin**, on a typical-only leak figure and a 1 % resistor ({(E9_LEAK + EN_IP) * R_EN_PD * 1.01:.3f} V at +1 %). With 10 k it was {(E9_LEAK + EN_IP) * 10e3:.2f} V (over). "
-  f"The rising threshold is {EN_RISE_TYP} V typ / {EN_RISE_MAX} V max, so the rail would not START from that state, but a rail already on is only guaranteed to stop below {EN_FALL_MIN:.1f} V. "
-  f"4.7 k would give {(E9_LEAK + EN_IP) * 4.7e3:.2f} V. The erratum gives no pad voltage for 8.2 k; the leak is absent after reset (input enable clear), so a blank MCU is not affected. F-39 open point: bench check on an A2 part.")
+  f"{(EN_FALL_MIN-v_e9)*1e3:.0f} mV of margin** ({(E9_LEAK + EN_IP) * R_EN_PD * 1.01:.3f} V with the resistor at +1 %). The pull-down holds EN under {EN_FALL_MIN:.1f} V up to a leak of "
+  f"{(EN_FALL_MIN / R_EN_PD - EN_IP) * 1e6:.0f} uA, {(EN_FALL_MIN / R_EN_PD - EN_IP) / E9_LEAK:.2f} x the erratum's typical figure (no maximum is given). "
+  f"With {fmt(R_EN_PD_F39)} it was {v_e9_old:.3f} V, {(EN_FALL_MIN - v_e9_old)*1e3:.0f} mV of margin; with 10 k {(E9_LEAK + EN_IP) * 10e3:.2f} V (over). "
+  f"The rising threshold is {EN_RISE_TYP} V typ / {EN_RISE_MAX} V max. The leak is absent after reset (input enable clear), so a blank MCU is not affected. Bench check on an A2 part is still owed (F-40).")
 P(f"- MCU drive level: RP2350 VOH is 2.62 V minimum on a 3.3 V supply (`rp2350a.md`, DS p.1337, p.1338, Table 1683), above the {EN_RISE_MAX} V maximum rising threshold; "
   f"VOL is 0.5 V maximum, below the {EN_FALL_MIN:.1f} V minimum falling threshold. 3.3 V is under the 5.5 V recommended and 6 V absolute EN limits (p.4). "
-  f"R1007 costs {3.3/R_EN_PD*1e3:.2f} mA from the always-on rail only while the Pi is on (0.33 mA with 10 k).")
+  f"R1007 costs {3.3/R_EN_PD*1e3:.2f} mA ({V3_HI/R_EN_PD*1e3:.2f} mA at {V3_HI} V) from the always-on rail only while the Pi is on (0.33 mA with 10 k, {3.3/R_EN_PD_F39*1e3:.2f} mA with {fmt(R_EN_PD_F39)}); nothing in the idle state, where PI_5V_EN rests low.")
 P(f"- A blank, resetting or absent MCU leaves the pin high-impedance (RP2350 GPIOs reset to input with pull-down, `rp2350b.md` pin table), so the {fmt(R_EN_PD)} wins: rail OFF. "
   "The pull-down sits at the buck's AGND, not at the MCU.")
-fo = [V3_F * R_EN_PD * (1 + a_) / (R_EN_PD * (1 + a_) + R_FORCE * (1 + b_)) for V3_F, a_, b_ in ((3.47, 0, 0), (3.30, 0, 0), (3.2, -0.01, 0.01))]
-P(f"- **Force-on jumper JP1001 (REL-009, D-016 F9): +3V3_AON through R1022 {fmt(R_FORCE)} against R1007 {fmt(R_EN_PD)}.** EN = {fo[0]:.2f} V at a 3.47 V rail, {fo[1]:.2f} V at 3.30 V, "
-  f"{fo[2]:.2f} V at 3.2 V with both resistors 1 % the wrong way [calc]; with 10 k it was {3.47*10/12.2:.2f} / {3.30*10/12.2:.2f} V. All above the {EN_RISE_MAX} V maximum rising threshold "
-  f"({fo[2]/EN_RISE_MAX:.1f} x) and under the 5.5 V recommended maximum (p.4). The jumper takes {3.47/(R_EN_PD+R_FORCE)*1e3:.2f} mA from the always-on rail while fitted. "
-  f"It works only while the MCU pin is high-impedance: a pin driving low wins, sinking {3.47/R_FORCE*1e3:.1f} mA through R1022.")
-P("- Watchdog power-cycle (MCU-005): the MCU drives `PI_5V_EN` low; the buck stops and its 200 ohm SW discharge (p.15) empties the buck-side capacitors "
-  f"(time constant {R_DISCH*c_buck*1e3:.0f} ms). **The ideal diode blocks that discharge from the Pi side**, so the Pi-side 22 uF and the Pi's own capacitors are "
-  "emptied only by the Pi's load. Firmware should hold EN low for a fixed time (seconds) rather than rely on a voltage reading.")
+fo = [V3_F * R_EN_PD * (1 + a_) / (R_EN_PD * (1 + a_) + R_FORCE * (1 + b_)) for V3_F, a_, b_ in ((V3_HI, 0, 0), (3.30, 0, 0), (V3_LO, -0.01, 0.01))]
+fo_old = [V3_F * R_EN_PD_F39 * (1 + a_) / (R_EN_PD_F39 * (1 + a_) + R_FORCE * (1 + b_)) for V3_F, a_, b_ in ((V3_HI, 0, 0), (3.30, 0, 0), (V3_LO, -0.01, 0.01))]
+# the pin's own pull-up current (1 + 3 uA typ) sources into the node and helps: left out, the worst case is without it
+P(f"- **Force-on jumper JP1001 (REL-009, D-016 F9): +3V3_AON through R1022 {fmt(R_FORCE)} against R1007 {fmt(R_EN_PD)}.** EN = {fo[0]:.2f} V at a {V3_HI} V rail, {fo[1]:.2f} V at 3.30 V, "
+  f"**{fo[2]:.2f} V at {V3_LO} V with both resistors 1 % the wrong way** [calc]; with {fmt(R_EN_PD_F39)} it was {fo_old[0]:.2f} / {fo_old[1]:.2f} / {fo_old[2]:.2f} V. "
+  f"Against the {EN_RISE_MAX} V maximum rising threshold (p.5): {fo[2]/EN_RISE_MAX:.2f} x, {(fo[2]-EN_RISE_MAX)*1e3:.0f} mV of margin (it was {fo_old[2]/EN_RISE_MAX:.2f} x); under the 5.5 V recommended maximum (p.4). "
+  f"The divider would stop turning the rail on only below a rail of {EN_RISE_MAX * (R_EN_PD * 0.99 + R_FORCE * 1.01) / (R_EN_PD * 0.99):.2f} V. "
+  f"The jumper takes {V3_HI/(R_EN_PD+R_FORCE)*1e3:.2f} mA from the always-on rail while fitted (it was {V3_HI/(R_EN_PD_F39+R_FORCE)*1e3:.2f} mA). "
+  f"It works only while the MCU pin is high-impedance: a pin driving low wins, sinking {V3_HI/R_FORCE*1e3:.1f} mA through R1022.")
+v_g = E9_LEAK * R_SHDN_PD
+P(f"- **Shutdown-request stage (R1019 {fmt(R_SHDN_PD)} on PI_SHDN_REQ, MCU side of the {fmt(R_SHDN_SER)} gate resistor of Q1002, NX138BK):** no divider is formed, the gate follows the pad. "
+  f"If the 120 uA flowed the gate would be at {v_g:.2f} V (it was {E9_LEAK * 8.2e3:.2f} V with 8.2 k). The NX138BK's threshold minimum is {NX_VTH_MIN_25} V at 25 C (`nx138bk.md` section 5, p.7) and about {NX_VTH_MIN_85} V at 85 C "
+  f"(Fig. 12, p.9 [curve]), defined at 250 uA of drain current: **{v_g:.2f} V is still {(v_g - NX_VTH_MIN_25)*1e3:.0f} mV above the 25 C minimum**, so a low-threshold part could pull the Pi's shutdown line. "
+  f"A value that passes on numbers at 85 C would be {NX_VTH_MIN_85 / E9_LEAK / 1e3:.2f} k or less (2.2 k gives {E9_LEAK * 2.2e3:.2f} V). Not a pass on paper: decision or bench check (CONCERNS).")
 P("- EN must never be tied to VBAT (14.6 V against a 6 V absolute maximum, p.4): the force-on jumper lifts EN from the always-on 3.3 V rail through R1022, as above.\n")
 
 # ---------------------------------------------------------------- 8. PG
@@ -742,7 +753,8 @@ C.append(f"**FET is below TI's RDS(on) window** ({FET_RDS_45[1]*1e3} mohm agains
 C.append(f"**Charge-pump voltage at a 5 V anode is not specified.** Guaranteed >= {CP_V_AT_3V2_MIN:.0f} V at 3.2 V and {CP_ON[0]} V at 12 V (p.7); nothing in between. "
          f"The margin over the {VCAP_UVLO_RISE[2]} V release threshold is {CP_V_AT_3V2_MIN-VCAP_UVLO_RISE[2]:.1f} V at the 3.2 V point. Measure VCAP - ANODE at 5.0 V in on the first board.")
 C.append(f"**EN pull-up currents are typ only** (1 uA, 3 uA; no max, p.5). The {fmt(R_EN_PD)} pull-down has a {EN_FALL_MIN/(10*(EN_IP+EN_IH)*R_EN_PD):.0f} x margin against 40 uA, so the OFF default with a blank MCU does not depend on the missing maximum. "
-         f"**Against the RP2350 E9 leak the margin is {(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD)*1e3:.0f} mV** ({(E9_LEAK + EN_IP) * R_EN_PD:.3f} V against {EN_FALL_MIN:.2f} V, typical leak figure): not a pass on numbers (section 7).")
+         f"**Against the RP2350 E9 leak the margin is {(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD)*1e3:.0f} mV** ({(E9_LEAK + EN_IP) * R_EN_PD:.3f} V against {EN_FALL_MIN:.2f} V with R1007 {fmt(R_EN_PD)}, typical leak figure; it was {(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD_F39)*1e3:.0f} mV with 8.2 k). "
+         f"The same leak on PI_SHDN_REQ leaves the Q1002 gate at {E9_LEAK * R_SHDN_PD:.2f} V against the NX138BK's {NX_VTH_MIN_25} V minimum threshold: not met on numbers (section 7).")
 C.append(f"**Inductor fails the 80 % rule in a fault.** With the part's own roll-off curve the fault peak is {pk_fault_t:.1f} to {pk_fault_c:.1f} A, {pk_fault_c/L_ISAT[0]*100:.0f} % of the {L_ISAT[0]} A figure "
          f"(margin {(L_ISAT[0]/pk_fault_c-1)*100:.0f} %); normal operation is {pk_norm_c/L_ISAT[0]*100:.0f} %. Soft saturation and the {IHS[0]} A peak limit bound it, so it is a derating failure, not a collapse. "
          f"Vishay IHLP4040DZER3R3M01 (C845075, stock 509, {IHLP_ISAT} A typ) passes at {pk_ihlp/IHLP_ISAT*100:.0f} % but is 4 x the price, {IHLP_DCR[1]*1e3:.1f} mohm, a different footprint and barely in stock. "
@@ -779,7 +791,7 @@ bom = [
     ("C in", f"{N_IN} x 10 uF + 0.1 uF", "50 V X7R 1206 CL31B106KBHNNNE + 50 V X7R 0402", "C89632, 455,617", f"was {N_IN_OLD}; 0.1 uF across pins 8 / 9"),
     ("C boot + R4", "0.1 uF + 0 ohm", "50 V X7R 0402", "generic", ""),
     ("C SS", "47 nF", "X7R 0402", "generic", f"{tss*1e3:.1f} ms"),
-    ("R EN pull-down (R1007)", fmt(R_EN_PD), "1 %", "generic", "to AGND; MCU GPIO7 drives EN. Was 10.0 k (F-39)"),
+    ("R EN pull-down (R1007)", fmt(R_EN_PD), "1 %", "generic", "to AGND; MCU GPIO7 drives EN. Was 10.0 k, then 8.2 k (F-39, F-40)"),
     ("R force-on (R1022) + JP1001", fmt(R_FORCE), "1 %", "generic", "+3V3_AON to EN through a normally open jumper (D-016 F9)"),
     ("R PG pull-up (R1008)", "100 k", "1 %", "generic", "to +3V3_AON"),
     ("J1001", "Molex 43045-1401", f"14 circuits, {J1001_A_24} A per circuit at {HARNESS_AWG} AWG (24-circuit column)", "C587604, 845 (connectors.md slot 6)", f"+5 V on {J1001_5V[0]}, {J1001_5V[1]}; GND on {J1001_GND[0]}, {J1001_GND[1]}, {J1001_GND[2]} (D-016 F1 rev 3)"),
@@ -793,14 +805,17 @@ for r in bom:
 P("")
 
 out[CHANGES_AT:CHANGES_AT] = [
-    "## Changes in this revision (2026-11-29, after D-014, D-016 F1 rev 3, F-39)\n",
+    "## Changes in this revision (2026-11-29, after D-014, D-016 F1 rev 3, F-39, F-40)\n",
+    f"0. **F-40: EN pull-down R1007 and shutdown-stage pull-down R1019 are {fmt(R_EN_PD)}** (were {fmt(R_EN_PD_F39)}). Section 7 recomputed: EN at the erratum's 120 uA {(E9_LEAK + EN_IP) * R_EN_PD:.3f} V "
+    f"({(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD)*1e3:.0f} mV under the {EN_FALL_MIN:.2f} V off level; was {(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD_F39)*1e3:.0f} mV); force-on divider R1022 / R1007 {fo[0]:.2f} V at {V3_HI} V, {fo[2]:.2f} V worst at a {V3_LO} V rail "
+    f"against the {EN_RISE_MAX} V threshold maximum ({fo[2]/EN_RISE_MAX:.2f} x; was {fo_old[2]/EN_RISE_MAX:.2f} x); R1007 load {3.3/R_EN_PD*1e3:.2f} mA while the Pi is on. New line on the Q1002 gate: {E9_LEAK * R_SHDN_PD:.2f} V against the NX138BK's {NX_VTH_MIN_25} V minimum threshold, not met on numbers. "
+    "`B10_pi.yaml` JP1001 note still quotes the 8.2 k divider figures (2.74 V): stale wording there, not edited.",
     f"1. **Harness wire is {HARNESS_AWG} AWG (D-014)**, {AWG_MOHM_PER_M:.1f} mohm/m, where this calc had 22 AWG at {AWG22_OLD:.0f} mohm/m. Section 2 and everything that follows from the drop are recalculated: "
     f"worst drop {drop_max*1e3:.0f} mV (was 200), typical {drop_typ*1e3:.0f} mV (was 110); harness loss at 5 A {I_PI**2*harness(80,20,N_5V,N_GND,False)[2]:.2f} / {I_PI**2*harness(100,60,N_5V,N_GND,True)[2]:.2f} W (was 0.45 / 0.85). The set point stays {aD[1]:.3f} V: header {aD[0]-drop_max:.3f} V worst at 5 A (was 4.874), "
     f"{aD[2]-VAK_REG[0]:.3f} V at no load (unchanged).",
     f"2. **Per-circuit connector loading with the final J1001 table** (new section 2.1): +5 V on circuits {J1001_5V[0]}, {J1001_5V[1]}, GND on {J1001_GND[0]}, {J1001_GND[1]}, {J1001_GND[2]}; "
     f"{I_PI/N_5V:.1f} A per +5 V circuit = {I_PI/N_5V/J1001_A_24*100:.0f} % of {J1001_A_24} A at {HARNESS_AWG} AWG (it was {I_PI/N_5V/J1001_A_24_22AWG*100:.0f} % of {J1001_A_24_22AWG} A at 22 AWG).",
-    f"3. **EN pull-down R1007 is {fmt(R_EN_PD)}** (was 10.0 k): section 7 table, the force-on divider with R1022 ({fo[0]:.2f} V at 3.47 V, {fo[2]:.2f} V worst) and the margin against the RP2350 E9 leak "
-    f"({(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD)*1e3:.0f} mV) are new. The Pi shutdown-stage pull-down R1019 is {fmt(R_SHDN_PD)} too; it is on the MCU side of the gate resistor, forms no divider and enters no number here.",
+    f"3. (F-39) EN pull-down R1007 went from 10.0 k to 8.2 k: section 7 table, the force-on divider with R1022 and the margin against the RP2350 E9 leak were added. Superseded by item 0.",
     f"4. Sensitivity row added: the Micro-Fit specification's own contact and crimp limits at the board end give {drop_spec*1e3:.0f} mV worst and a header of {aD[0]-drop_spec:.3f} V. Baseline unchanged.",
     "5. PG pull-up note: the conflict with `gpio_map.md` is closed (both 100 k). BOM table: R1007, R1022, R1008, J1001 rows.\n",
     "### Earlier revision (2026-11-29, after F-34), kept\n",

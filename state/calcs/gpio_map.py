@@ -9,6 +9,9 @@ or an ADC net on a non-ADC pin.
 Revised 2026-11-29 (F-39): the enable pull-down values are no longer typed here. Each one is read from its block file in
 state/intent/ (read-only) at run time, and the script fails if a pull-down named below is missing, is not on its net, or is
 above the 8.2 k of RP2350 erratum E9 without being listed as a known exception.
+
+Revised again 2026-11-29 (F-40): the block files now give every enable pull-down as 4.7 k. The values are still read, not typed;
+the text and the pull-down table now put the pad voltage at the erratum's 120 uA against the off level of the part on each net.
 """
 import pathlib
 import re
@@ -48,7 +51,30 @@ PULLDOWN = {
 }
 E9_MAX = 8.2e3          # "an external pull-down of 8.2 k or less" (state/datasheets/rp2350a.md 6a, DS p.1359, p.1360)
 E9_LEAK = 120e-6        # "typically around 120 uA" (same place); typical only, no maximum
-KNOWN_OVER = {"LOAD_EN"}   # R601 is still 10 k: the hub block was left out of the F-39 pass (PHASE1_FINDINGS F-39, first line)
+KNOWN_OVER = set()         # empty since F-40: R601 (LOAD_EN) was the one exception while the hub block was being redesigned; it is 4.7 k now
+PD_F40 = 4.7e3             # the value F-40 gives for all 17 (PHASE1_FINDINGS F-40); used only for the text, the table uses what is read
+# Off level of the part on each enable net: (volts, what it is, source file with page, extra current the part itself sources into the net in A, note).
+# Read from the datasheet summaries named; nothing from memory.
+NX = (0.5, "NX138BK gate threshold minimum at 25 C (defined at 250 uA; about 0.33 V at 85 C, Fig. 12 p.9 [curve])", "nx138bk.md section 5 (p.7)", 0.0)
+OFFLVL = {
+    "PI_SHDN_REQ": NX + ("FET on = shutdown request to the Pi",),
+    "PI_5V_EN": (1.00, "TPS56837 EN falling threshold minimum", "calcs/pi_rail.md section 7 (tps56837.md p.5)", 1e-6, "pin sources 1 uA typ"),
+    "CHG_CE_N": (0.4, "BQ25756 CE VIL maximum (CE low = charging allowed)", "bq25756.md 5.12 (p.13)", 0.0, "above VIL the charger is not guaranteed enabled: loss of charging, the safe direction"),
+    "CHG_ICHG_HI": NX + ("FET on = high charge ceiling",),
+    "CHG_VABS": NX + ("FET on = absorb level; 1 uA of drain current already shifts the hold voltage by 0.25 V (F-36)",),
+    "LOAD_EN": (1.027, "LM74502 EN/UVLO falling threshold minimum", "lm74502.md section 5 (p.5)", 0.0, ""),
+    "PORT1_EN": (0.8, "SN74LVC1G74 VIL maximum at 3 to 3.6 V", "sn74lvc1g74.md section 4 (p.6)", 0.0, ""),
+    "PORT1_ARM": (0.8, "SN74LVC1G74 VIL maximum at 3 to 3.6 V", "sn74lvc1g74.md section 4 (p.6)", 0.0, ""),
+    "PORT2_EN": (0.8, "SN74LVC1G74 VIL maximum at 3 to 3.6 V", "sn74lvc1g74.md section 4 (p.6)", 0.0, ""),
+    "PORT2_ARM": (0.8, "SN74LVC1G74 VIL maximum at 3 to 3.6 V", "sn74lvc1g74.md section 4 (p.6)", 0.0, ""),
+    "SL_SW_EN": (0.41, "LM74910 EN falling threshold V(ENF) minimum (rising threshold minimum 0.6 V)", "lm74910-q1.md section 5 (p.7)", 0.0, "a switch that is off stays off below 0.6 V; one that is on is only guaranteed to shut down below 0.41 V"),
+    "SL_BOOST_EN": (1.025, "LM5123 UVLO falling threshold minimum (no switching below it)", "lm5123-q1.md 5.1 (p.8)", 0.0, "the EN part of the same pin has a falling minimum of 0.35 V: above it the controller may leave shutdown without switching"),
+    "SP1_EN": (0.8, "TPS16630 SHDN off level", "calcs/spares.md section 5a (tps1663.md p.9)", 10e-6, "pin sources up to 10 uA"),
+    "SP2_EN": (0.8, "TPS16630 SHDN off level", "calcs/spares.md section 5a (tps1663.md p.9)", 10e-6, "pin sources up to 10 uA"),
+    "AM_EN": (0.66, "TPS2553 EN threshold minimum", "tps2553.md section 5 (p.6)", 0.0, ""),
+    "ENV_EN": (0.66, "TPS2553 EN threshold minimum", "tps2553.md section 5 (p.6)", 0.0, ""),
+    "BTN_LED": NX + ("FET on = LED lit: harmless",),
+}
 pd_err = []
 
 
@@ -103,7 +129,7 @@ M = [
     (15, "CHG_VABS", "out", "SIO", None, "B1 FB divider leg FET", f"{k('CHG_VABS')} pull-down R113: 13.5 V hold voltage with a blank MCU"),
     (16, "INA_ALERT_N", "in", "SIO", None, "B5 INA228 ALERT", PU),
     (17, "RTC_INT_N", "in", "SIO", None, "B9 RV-3028 INT", PU + ". Wake source"),
-    (18, "LOAD_EN", "out", "SIO", None, "B6 LM74502 EN", pd("LOAD_EN", ". **Still above 8.2 k in `B03_hub.yaml`** (the hub was left out of the F-39 pass)" if (PDV["LOAD_EN"] or 0) > E9_MAX else "")),
+    (18, "LOAD_EN", "out", "SIO", None, "B6 LM74502 EN", pd("LOAD_EN", ". **Still above 8.2 k in `B03_hub.yaml`**" if (PDV["LOAD_EN"] or 0) > E9_MAX else ". High whenever the load disconnect is closed: the pull-down then carries current all the time (design rule 1)")),
     (19, "PORT1_EN", "out", "SIO", None, "B4 port 1 latch data input", pd("PORT1_EN", ". Port closes only after PORT1_ARM clocks this in")),
     (20, "PORT1_OC_N", "in", "SIO", None, "B4 port 1 latch output read-back", "high = port commanded on; goes low when the hardware trip clears the latch"),
     (21, "PORT2_EN", "out", "SIO", None, "B4 port 2", pd("PORT2_EN")),
@@ -168,13 +194,17 @@ L = ["# RP2350B GPIO map\n",
      f"**Check result: {'PASS, 48 of 48 GPIOs assigned, no double booking, every peripheral function exists on its pin' if not errors else 'FAIL'}**\n"]
 for e in errors:
     L.append(f"- ERROR: {e}")
-L += ["## Changes in this revision (2026-11-29, after F-39)\n",
-      f"1. **Enable pull-downs are 8.2 k where the block files now say so** (CRITIC revision M1, RP2350 erratum E9): {n_pd_ok} of {len(PULLDOWN)} nets, each value read from its block file by the script, not typed. "
-      "The table rows and design rule 1 follow.",
-      "2. **" + (", ".join(f"{n_} ({PULLDOWN[n_][0]}) is still {PDV[n_]/1e3:g} k in `{PULLDOWN[n_][1]}`" for n_ in over) + ":** the hub block was left out of the F-39 pass. It is the load-disconnect enable, the master cut for every load. Needs the same change (not made here: the block files are read-only for this calc)."
-               if over else "No enable pull-down above 8.2 k is left in the block files.**"),
-      "3. New section \"Enable pull-downs as read from the block files\" with the pad voltage each resistor would leave if the erratum's leak still flowed.",
-      "4. PI_SHDN_REQ row: the pull-down is on the MCU side of the gate resistor (D-016 F10). CHG_CE_N row names the strap pair. Nothing else in the map is changed; no pin moved.\n"]
+vals = sorted({v for v in PDV.values() if v is not None})
+all_f40 = vals == [PD_F40]
+not_met = [n_ for n_ in PULLDOWN if PDV[n_] is not None and (E9_LEAK + OFFLVL[n_][3]) * PDV[n_] >= OFFLVL[n_][0]]
+L += ["## Changes in this revision (2026-11-29, after F-40)\n",
+      (f"1. **All {len(PULLDOWN)} enable pull-downs are {PD_F40/1e3:g} k in the block files** (F-40; they were 8.2 k after F-39, 10 k before), LOAD_EN (R601) included: the exception list in the script is empty. "
+       if all_f40 else f"1. **Enable pull-down values as read from the block files: {', '.join(f'{v/1e3:g} k' for v in vals)}** (F-40 expected {PD_F40/1e3:g} k everywhere). ")
+      + "Each value is read from its block file by the script, not typed. Table rows, design rule 1 and the pull-down section follow; every place that said 8.2 k is updated.",
+      f"2. **Pull-down section extended:** the pad voltage at the erratum's 120 uA ({E9_LEAK*PD_F40:.2f} V with {PD_F40/1e3:g} k; it was {E9_LEAK*8.2e3:.2f} V) is now put against the off level of the part on each net, with the source of each level. "
+      f"{len(PULLDOWN) - len(not_met)} of {len(PULLDOWN)} nets are under their level on numbers; **{len(not_met)} are not: {', '.join(not_met)}**.",
+      "3. Design rule 1: the cost of a line held high is recomputed, and LOAD_EN is named as the enable that is high in every state with the load disconnect closed (`calcs/idle_budget.md`, section \"Enable pull-downs\").",
+      "4. No pin moved; the check logic (double booking, function per pin, pull-down present, on its net, 8.2 k or less) is unchanged.\n"]
 L += ["| GPIO | Pkg pin | Net | Dir | Function (datasheet column) | Pad | Block | Default state / note |", "|---|---|---|---|---|---|---|---|"]
 for g, net, d, col, want, block, note in M:
     row = table[g]
@@ -189,9 +219,11 @@ L += ["",
       "- Not wired to the MCU at all: battery voltage and net current (INA228 over I2C), PV voltage and charge current (BQ25756 ADC registers over I2C, SNS-008), board temperature (SHT40, INA228 die).",
       "",
       "## Design rules that go with the map",
-      f"1. Every enable net has an external pull-down of 8.2 k or less (`rp2350a.md` 6a, DS p.1359, p.1360: \"an external pull-down of 8.2 k or less\"), and firmware leaves the input buffer off on output-only pins (F-19, erratum E9). "
-      f"Each enable held high costs 3.3 V / 8.2 k = {3.3/8.2e3*1e3:.2f} mA at 3.3 V (0.33 mA with the old 10 k) [calc]. In the idle state of `calcs/idle_budget.md` every one of them rests low; "
-      "the one that can be high at night is CHG_CE_N (conditional line there)."
+      f"1. Every enable net has an external pull-down of 8.2 k or less (`rp2350a.md` 6a, DS p.1359, p.1360: \"an external pull-down of 8.2 k or less\"); the block files use {PD_F40/1e3:g} k on all {len(PULLDOWN)} since F-40. "
+      "Firmware leaves the input buffer off on output-only pins (F-19, erratum E9). "
+      f"Each enable held high costs 3.3 V / {PD_F40/1e3:g} k = {3.3/PD_F40*1e3:.2f} mA at 3.3 V ({3.47/PD_F40*1e3:.2f} mA at 3.47 V; {3.3/8.2e3*1e3:.2f} mA with 8.2 k, 0.33 mA with 10 k) [calc], "
+      f"about {0.333*3.3/PD_F40*1e6:.0f} to {0.417*3.47/PD_F40*1e6:.0f} uA at the battery (`calcs/idle_budget.md`). In the idle state of that file every one of them rests low. "
+      "The ones that can be high at night are CHG_CE_N, CHG_VABS and CHG_ICHG_HI (firmware rules) and **LOAD_EN, which is high whenever the load disconnect is closed**."
       + (f" **Not yet met by: {', '.join(over)}.**" if over else ""),
       "2. GPIO40 to 47 are not fault tolerant: no more than IOVDD + 0.5 V, which is 0.5 V when the 3.3 V rail is down. Every ADC source that can be live with the rail down gets a high-value divider and a clamp.",
       "3. Wire-ORed fault lines (SP_FLT_N, AUX_FLT_N) rely on every source being open-drain: TPS16630 FLT (`tps1663.md`, p.6), TPS2553 FAULT (`tps2553.md`, p.4). The env-port switch is not chosen yet; if its fault pin is not open-drain it cannot share AUX_FLT_N.",
@@ -199,20 +231,34 @@ L += ["",
       "5. Pin order within a group may change at placement to shorten routes. Any change is made here first and the script re-run; the schematic follows this file.",
       "",
       "## Enable pull-downs as read from the block files\n",
-      "| Net | GPIO | Resistor | Value in the block file | Block file | 8.2 k or less (E9)? | Pad voltage if the E9 leak of about 120 uA still flowed [calc] |",
-      "|---|---|---|---|---|---|---|"]
+      "| Net | GPIO | Resistor | Value in the block file | Block file | 8.2 k or less (E9)? | Pad voltage if the E9 leak of about 120 uA still flowed [calc] | Off level of the part on the net | Source | Margin | Leak the resistor carries before that level |",
+      "|---|---|---|---|---|---|---|---|---|---|---|"]
 gp = {m_[1]: m_[0] for m_ in M}
 for net, (ref, fname) in sorted(PULLDOWN.items(), key=lambda x: gp[x[0]]):
     v = PDV[net]
-    L.append(f"| {net} | {gp[net]} | {ref} | {k(net)} | `state/intent/{fname}` | {'?' if v is None else 'yes' if v <= E9_MAX else '**NO**'} | {'?' if v is None else f'{E9_LEAK*v:.2f} V'} |")
+    lvl, what, srcf, iself, note = OFFLVL[net]
+    if v is None:
+        L.append(f"| {net} | {gp[net]} | {ref} | ? | `state/intent/{fname}` | ? | ? | {lvl} V | `{srcf}` | ? | ? |")
+        continue
+    vp = (E9_LEAK + iself) * v
+    marg = f"under by {lvl - vp:.2f} V" if vp < lvl else f"**OVER by {vp - lvl:.2f} V**"
+    L.append(f"| {net} | {gp[net]} | {ref} | {k(net)} | `state/intent/{fname}` | {'yes' if v <= E9_MAX else '**NO**'} | {vp:.2f} V{' (incl. the pin current)' if iself else ''} | "
+             f"{lvl} V: {what}{'. ' + note if note else ''} | `{srcf}` | {marg} | {(lvl / v - iself) * 1e6:.0f} uA ({(lvl / v - iself) / E9_LEAK:.2f} x typ) |")
 L += ["",
-      f"- The last column is 120 uA x R: {E9_LEAK*8.2e3:.2f} V with 8.2 k, {E9_LEAK*10e3:.2f} V with 10 k. The datasheet says only that 8.2 k or less \"will overcome the erroneous leakage\" "
+      f"- The pad-voltage column is (120 uA + what the part's own pin sources) x R: {E9_LEAK*PD_F40:.2f} V with {PD_F40/1e3:g} k, {E9_LEAK*8.2e3:.2f} V with 8.2 k, {E9_LEAK*10e3:.2f} V with 10 k. The datasheet says only that 8.2 k or less \"will overcome the erroneous leakage\" "
       "(the leak flows while the pad is between VIL and VIH, and VIL is 0.8 V: `rp2350a.md` section 5, DS p.1337); it gives no pad voltage and no maximum for the 120 uA. "
-      "So the column is a bound for a pad that the resistor did NOT pull out of the leak region, not a prediction.",
-      "- Whether that bound is under each load's guaranteed-off level is worked where the load is: `calcs/pi_rail.md` section 7 (buck EN, 1.0 V), `calcs/spares.md` section 5a (SHDN, 0.8 V), "
-      "`calcs/port_switch.md` section 4.1 (flip-flop inputs). The NX138BK gates (CHG_VABS, CHG_ICHG_HI, PI_SHDN_REQ, BTN_LED) have a 0.5 V minimum threshold at 25 C (`nx138bk.md` section 5, p.7): "
-      f"{E9_LEAK*8.2e3:.2f} V is above it. F-39 open point: bench check on an A2 part, or a lower value (4.7 k gives {E9_LEAK*4.7e3:.2f} V).",
-      "- Not in this table: the 100 k pull-downs on the MCU INPUT nets PI_HEARTBEAT (R1014) and PI_3V3_PRESENT (R1018) in `B10_pi.yaml`. They are not enables; 100 k cannot hold an affected pad low (F-39).",
+      "So the column is a bound for a pad that the resistor did NOT pull out of the leak region, not a prediction. The last column is the leak current at which the bound reaches the off level.",
+      f"- **Under their level on numbers with {PD_F40/1e3:g} k ({len(PULLDOWN) - len(not_met)} nets):** " + ", ".join(n_ for n_ in sorted(PULLDOWN, key=lambda x: gp[x]) if n_ not in not_met) + ". "
+      "Detail where the load is: `calcs/pi_rail.md` section 7 (buck EN), `calcs/spares.md` section 5a (SHDN), `calcs/port_switch.md` section 4.5 (flip-flop inputs).",
+      (f"- **Not under their level on numbers ({len(not_met)} nets): " + ", ".join(not_met) + ".** "
+       f"The four NX138BK gates (CHG_VABS, CHG_ICHG_HI, PI_SHDN_REQ, BTN_LED) have a 0.5 V minimum threshold at 25 C and about 0.33 V at 85 C (`nx138bk.md` section 5, p.7; Fig. 12, p.9 [curve]): {E9_LEAK*PD_F40:.2f} V is above both. "
+       f"CHG_CE_N needs 0.4 V or less to be a guaranteed low (`bq25756.md` 5.12, p.13). SL_SW_EN is under the LM74910's 0.6 V rising minimum, so an off switch stays off, but over the 0.41 V below which an on switch is guaranteed to shut down. "
+       f"A pull-down that puts all of them under their level at 85 C would be {0.33/E9_LEAK/1e3:.2f} k or less (2.2 k: {E9_LEAK*2.2e3:.2f} V, {3.3/2.2e3*1e3:.1f} mA while high). "
+       "Consequences if it happened: CHG_VABS / CHG_ICHG_HI raise the charge voltage or current setting; PI_SHDN_REQ asks the Pi to shut down; CHG_CE_N stops charging; BTN_LED lights. "
+       "Decision or a bench check on an A2 part (F-40 still owes it); keeping the input buffer off on these output-only pins removes the leak on any stepping." if not_met else "- Every net is under its level on numbers."),
+      f"- Thin but inside: AM_EN and ENV_EN, {0.66 - E9_LEAK*PD_F40:.2f} V under the TPS2553's 0.66 V minimum threshold (a leak of {0.66/PD_F40*1e6:.0f} uA, {0.66/PD_F40/E9_LEAK:.2f} x the typical figure, would reach it).",
+      "- Not in this table: the 100 k pull-downs on the MCU INPUT nets PI_HEARTBEAT (R1014) and PI_3V3_PRESENT (R1018) in `B10_pi.yaml`, and the port read-back series resistors R411 / R441 "
+      "(10 k, MCU inputs; `calcs/port_switch.md` section 4.5 recommends 2.2 k). They are not enables; 100 k cannot hold an affected pad low (F-39).",
       "",
       "## Not yet covered",
       "- Charger STAT pins could be dropped (the same status is in I2C registers) if two more pins are needed; MCU-004 lists them, so they stay.",

@@ -85,8 +85,9 @@ R_FILT = 10.0                   # R502, R503 (B03_hub.yaml)
 # battery TVS SMDJ16A Brightking (tvs_bat_smdj16a.md, p.1, p.2)
 TVS_VRWM, TVS_VBR, TVS_VC, TVS_IPP = 16.0, (17.8, 19.7), 26.0, 115.4
 TVS_TC = 0.001                  # ASSUMED 0.1 %/C (Littelfuse figure; Brightking gives none, tvs_bat_smdj16a.md section 8)
-# Fitted gate network values (B03_hub.yaml, read-only): C303 22 nF + R304 10 k on U301; C603 2.2 nF + R603 1 k on U601; C301 0.47 uF, C601 0.22 uF
-C303_FIT, C603_FIT, C301_FIT, C601_FIT = 22e-9, 2.2e-9, 0.47e-6, 0.22e-6
+# Fitted gate network values (B03_hub.yaml, read-only): C303 22 nF + R304 10 k on U301; C603 3.3 nF + R603 1 k on U601 (was 2.2 nF until F-40); C301 0.47 uF, C601 0.22 uF
+C303_FIT, C603_FIT, C301_FIT, C601_FIT = 22e-9, 3.3e-9, 0.47e-6, 0.22e-6
+C603_OLD = 2.2e-9
 # loads on the battery path (other calcs)
 SL_BRK = (9.5, 12.0, 14.7)      # boost_lm5123.md section 12: timed breaker min / typ / max
 SL_FAST = (13.5, 15.2, 17.6)    # fast trip
@@ -490,12 +491,15 @@ slew0 = IG[1] / FET_CRSS[0]
 c303_1a, c603_1a = e12(IG[1] * C_BUS / 1.0), e12(IG[1] * C_VLOAD / 1.0)
 f3, f6 = fit["U301"][0], fit["U601"][0]
 P(f"- **U301 as fitted (C303 {C303_FIT * 1e9:.0f} nF, chosen for the old {C_BUS_OLD * 1e6:.0f} uF): {f3[0]:.2f} / {f3[1]:.2f} / {f3[2]:.2f} A into the {C_BUS * 1e6:.0f} uF now on the bus**, "
-  f"ramp {fit['U301'][1] * 1e3:.1f} ms typ. Lower than the 1 A target, on the safe side; `B03_hub.yaml` and `battery_input_stage.md` 4.7 still quote 0.61 / 0.92 / 1.18 A into 337 uF. "
+  f"ramp {fit['U301'][1] * 1e3:.1f} ms typ. Lower than the 1 A target, on the safe side; `battery_input_stage.md` 4.7 uses the same figures, the C303 role text in `B03_hub.yaml` still quotes 0.61 / 0.92 / 1.18 A into 337 uF (stale wording). "
   f"The formula value for 1 A is now {c303_1a * 1e9:.0f} nF. Keeping {C303_FIT * 1e9:.0f} nF needs no change to the clamp timing of `battery_input_stage.md` 4.4 (R304 x C303, R312 x C305); "
   f"changing it to {c303_1a * 1e9:.0f} nF would need that section re-run. Decision, not made here.")
-P(f"- **U601 as fitted (C603 {C603_FIT * 1e9:.1f} nF, chosen for {C_VLOAD_OLD * 1e6:.1f} uF): {f6[0]:.2f} / {f6[1]:.2f} / {f6[2]:.2f} A into the {C_VLOAD * 1e6:.1f} uF now on VLOAD** "
-  f"(five buck input capacitors, not three), ramp {fit['U601'][1] * 1e3:.2f} ms typ: **over the 1 A target by up to {f6[2] / 1.0:.1f} x**, though far inside the FET's safe area and under the pack's {I_PACK} A. "
-  f"The formula value for 1 A is now {c603_1a * 1e9:.1f} nF ({IG[0] * C_VLOAD / c603_1a:.2f} / {IG[1] * C_VLOAD / c603_1a:.2f} / {IG[2] * C_VLOAD / c603_1a:.2f} A). CONCERN 5.")
+f6_old = tuple(g * C_VLOAD / C603_OLD for g in IG)
+P(f"- **U601 as fitted (C603 {C603_FIT * 1e9:.1f} nF in `B03_hub.yaml` since F-40; was {C603_OLD * 1e9:.1f} nF, chosen for {C_VLOAD_OLD * 1e6:.1f} uF): "
+  f"{f6[0]:.2f} / {f6[1]:.2f} / {f6[2]:.2f} A into the {C_VLOAD * 1e6:.1f} uF now on VLOAD** (five buck input capacitors, not three), ramp {fit['U601'][1] * 1e3:.2f} ms typ at 14.6 V. "
+  f"With {C603_OLD * 1e9:.1f} nF it was {f6_old[0]:.2f} / {f6_old[1]:.2f} / {f6_old[2]:.2f} A. The formula value for 1 A is {c603_1a * 1e9:.1f} nF"
+  f"{': the fitted part is that value' if c603_1a == C603_FIT else ': NOT the fitted value'}. At the highest gate current (77 uA) the inrush is {f6[2]:.2f} A, "
+  f"{f6[2] / I_PACK * 100:.0f} % of the pack's {I_PACK} A, far inside the FET's safe area (table). The gate node sees up to {VB_MAX + 13.9:.1f} V in normal use on the 100 V part.")
 P(f"- For 3 A the formula gives {e12(IG[1] * C_BUS / 3.0) * 1e9:.1f} nF and {e12(IG[1] * C_VLOAD / 3.0) * 1e9:.2f} nF. 1 A is the better target: it is well under the pack's {I_PACK} A, "
   "the ramp is still only a few milliseconds, and the FET stays far inside its safe area. The U601 values are small enough that the FET's own gate-drain "
   f"capacitance ({FET_CRSS[0] * 1e12:.0f} pF typ at 25 V, more at low voltage) adds noticeably to them: the real inrush will be below the formula figure.")
@@ -530,10 +534,10 @@ cc = [
     "black lead (section 5). Needs the pack's NTC wiring confirmed and a look in B1 (series resistor and clamp on the TS node).",
     f"**Connector at {I_PACK / CONN_A * 100:.0f} %:** {I_PACK} A on the {CONN_A:.0f} A rating of the 4-circuit HCS housing at 20 AWG (HCS spec p.9; {I_POLY / CONN_A * 100:.1f} % at the polyswitch level), "
     f"against {I_PACK / CONN_A_2CKT * 100:.0f} % in the 2-circuit housing, with no derating figure for 70 C air. INT-003 exception for Adi either way (D-017 point 2). Section 1.1.",
-    f"**Inrush capacitors no longer match the capacitance they were chosen for** (section 6). C303 {C303_FIT * 1e9:.0f} nF now gives {f3[0]:.2f} / {f3[1]:.2f} / {f3[2]:.2f} A into {C_BUS * 1e6:.0f} uF "
-    f"(was about 1 A into {C_BUS_OLD * 1e6:.0f} uF): lower, acceptable, but `B03_hub.yaml` and `battery_input_stage.md` 4.7 quote the old figure. "
-    f"C603 {C603_FIT * 1e9:.1f} nF now gives {f6[0]:.2f} / {f6[1]:.2f} / {f6[2]:.2f} A into {C_VLOAD * 1e6:.1f} uF (was about 1 A into {C_VLOAD_OLD * 1e6:.1f} uF): "
-    f"{c603_1a * 1e9:.1f} nF restores about 1 A, or the higher figure is accepted. Either is a change or a note in `B03_hub.yaml` (not edited here).",
+    f"**Inrush on U301 is below the 1 A target; U601 is on it since F-40** (section 6). C303 {C303_FIT * 1e9:.0f} nF gives {f3[0]:.2f} / {f3[1]:.2f} / {f3[2]:.2f} A into {C_BUS * 1e6:.0f} uF "
+    f"(it was chosen for {C_BUS_OLD * 1e6:.0f} uF): lower, acceptable, kept so that the clamp timing of `battery_input_stage.md` 4.4 stands. "
+    f"C603 is now {C603_FIT * 1e9:.1f} nF in `B03_hub.yaml`: {f6[0]:.2f} / {f6[1]:.2f} / {f6[2]:.2f} A into {C_VLOAD * 1e6:.1f} uF (with {C603_OLD * 1e9:.1f} nF it was up to {IG[2] * C_VLOAD / C603_OLD:.2f} A). "
+    f"The C603 role text in `B03_hub.yaml` still says \"into the 35 uF on VLOAD ... 0.64 / 0.97 / 1.24 A\": stale wording, the value is right (not edited here).",
     f"**Voltage at the board is {lo * I_PACK * 1e3:.0f} to {hi * I_PACK * 1e3:.0f} mV below the pack at {I_PACK} A** (20 AWG leads are the largest term). The board's real minimum input "
     f"at full current is about {v_lo:.1f} V, and the INA228 bus reading needs I x R compensation or a recovery hysteresis above about {r_bank * I_PACK:.2f} V. Section 5.",
     "**Fuse holder is hand-fitted and its seated height is a bound, not a figure** (8.4 to 15.0 mm); Keystone names the fuse \"897 series\" where Littelfuse says 0891 "
@@ -570,12 +574,14 @@ for n in nf:
     P(f"- {n}")
 
 out[CHANGES_AT:CHANGES_AT] = [
-    "## Changes in this revision (2026-11-29, after D-016 F3, D-017, F-36 to F-39)\n",
+    "## Changes in this revision (2026-11-29, after D-016 F3, D-017, F-36 to F-40)\n",
     f"1. **Charger output capacitors are the parts now in `B01_charger.yaml`:** four 35SVPF39M (35 V) and four CL31B106KBHNNNE (50 V), with 100 V 100 nF parts; no 25 V part is left. "
     f"Section 2 redone: the lowest-rated capacitors are at {TVS_VC / 35 * 100:.0f} % (25 C) / {v_hot / 35 * 100:.0f} % (hot) of rating at the TVS clamp, where the 25 V parts were at "
     f"{TVS_VC / 25 * 100:.0f} / {v_hot / 25 * 100:.0f} %.",
     f"2. **Bus capacitance for inrush: {C_BUS * 1e6:.0f} uF** (was {C_BUS_OLD * 1e6:.0f} uF); VLOAD {C_VLOAD * 1e6:.1f} uF (was {C_VLOAD_OLD * 1e6:.1f} uF: five buck input capacitors since F-36). "
-    f"Section 6 now shows the fitted C303 / C603 against these: {f3[1]:.2f} A typ on U301, {f6[1]:.2f} A typ on U601.",
+    f"Section 6 shows the fitted C303 / C603 against these: {f3[1]:.2f} A typ on U301, {f6[1]:.2f} A typ on U601.",
+    f"2a. **C603 is {C603_FIT * 1e9:.1f} nF (F-40; was {C603_OLD * 1e9:.1f} nF).** U601 inrush line in section 6 updated: {f6[0]:.2f} / {f6[1]:.2f} / {f6[2]:.2f} A (was {IG[0] * C_VLOAD / C603_OLD:.2f} / {IG[1] * C_VLOAD / C603_OLD:.2f} / {IG[2] * C_VLOAD / C603_OLD:.2f} A), "
+    f"ramp {fit['U601'][1] * 1e3:.2f} ms; charge-pump capacitor check redone with {C603_FIT * 1e9:.1f} nF; concern 5 reworded.",
     f"3. **Section 4 (reversed pack) replaced by a pointer to `battery_input_stage.md`** (D-017). The 22 k bypass, the Schottky-clamp study and the R303 table are gone with the circuit they described.",
     f"4. **Q302 is BSC014N06NS (60 V):** pair resistance {(FET_RON_TYP + Q2_RON_TYP) * 1e3:.2f} mohm typ at 25 C to {(FET_RON_125 + Q2_RON_125) * 1e3:.2f} mohm at 125 C in section 5 "
     f"(was {2 * FET_RON_TYP * 1e3:.2f} to {2 * FET_RON_125 * 1e3:.2f}); path total {lo * 1e3:.1f} to {hi * 1e3:.1f} mohm, {lo * I_PACK * 1e3:.0f} to {hi * I_PACK * 1e3:.0f} mV at {I_PACK} A.",

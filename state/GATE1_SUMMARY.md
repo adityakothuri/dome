@@ -42,7 +42,7 @@ Independent checks run on it (reports in `state/CRITIC/`):
 | port_switch | Dock ports trip in hardware at +/-10 A and latch off |
 | spares | Limit 3.06 to 3.66 A as drawn |
 | battery_side, battery_input_stage | 10 A low-profile fuse; reverse-battery stage with a plug-present loop |
-| idle_budget | Typical 252 to 608 uA; worst case over 1 mA (section 7, item 6) |
+| idle_budget | Typical 252 to 608 uA; worst case over 1 mA (section 7, item 6). Each enable held high costs 234 to 308 uA more |
 | thermal | Box sheds about 8 W; typical day puts 9 to 12 W in it (section 7, item 1) |
 | derating | 99 rows: 64 pass, 15 fail, 10 not found |
 | trace_widths, layer_count | Widths by the older IPC formula; 4 layers proposed |
@@ -97,7 +97,10 @@ Most important first. Each has its evidence file.
 - Thirteen parts that decide ratings are still to be chosen (isolation links, Starlink surge clamp, several Schottkys, two sense resistors). `scripts/intent_check.py` lists parts without a datasheet file or LCSC number.
 - Whether JLC can fit the Molex through-hole headers, or they are fitted by hand.
 - NTC type of the pack and where its lead returns; protection of the charger's temperature pin against a reversed plug.
-- The RP2350 pad erratum: enable pull-downs are 4.7 k on paper; needs a bench check on a real part.
+- The RP2350 pad erratum (E9) only affects stepping A2; A3 and A4 are fixed (datasheet p.1359). JLC's listing (C42415655) does not state the stepping, so the board is designed for A2: enable pull-downs 4.7 k, port read-back 2.2 k. Six enable nets still do not pass on numbers at 4.7 k if the part is A2 (four FET gates, charger CE, Starlink switch enable). Check the package marking on delivery, or bench-test.
+- The battery stage's enable clamp diode has no stated hot leakage maximum; the stage may fail to enable when hot if leakage is several times typical. Its cold forward drop is about 0.1 V over the pin limit below roughly 6 to 15 C, at 10 to 41 uA for under half a second. Both go to the bench list.
+- Hot-plug overshoot on the battery input: about 56 to 58 V estimated on a 60 V switch when a reversed pack meets a live bus. A surge clamp on the pack side (SMDJ15CA) is proposed but not yet in the netlist; needs a scope capture with a real pack.
+- Spare-current and port-voltage readings pass through a slow buffer; a 33 pF capacitor at each ADC pin is added for the spares, and the same question is open for the port-voltage readings.
 - Layer-count price, IPC-2152 check, and the pack's internal resistance and short-circuit current.
 
 ## 9. Teach-back (answers get recorded in DECISIONS.md)

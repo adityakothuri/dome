@@ -44,8 +44,10 @@ components:
   R1311: {role: "output 2 R(ILIM), ILIM to GND at the pin (limit 3.06 / 3.36 / 3.66 A)", value: "5.36k 1% 0603", pins: [1, 2], note: "LEFT at 5.36 k: DECISION OPEN, 4.75 k / 5.9 k as R1301 (F-36)"}
 
   # Current monitor and its filter (tps1663.md pin row 14 p.6; section 5 'Current monitor', p.24 eq. 9; CONCERNS 12; arithmetic item 3 above)
-  R1302: {role: "output 1 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)", value: "20.0k 1% 0603", pins: [1, 2], note: "F-36, calcs/spares.md section 3 option C: was 26.7 k. Keeps IMON inside the follower's input range (2.30 V at a 3.2 V rail)"}
-  R1312: {role: "output 2 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)", value: "20.0k 1% 0603", pins: [1, 2], note: "F-36: was 26.7 k"}
+  R1302: {role: "output 1 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)", value: "18.2k 1% 0603", pins: [1, 2], note: "F-41: 18.2 k for 11 % input-range margin on the buffer (calcs/spares.md revision); earlier text: F-36, calcs/spares.md section 3 option C: was 26.7 k. Keeps IMON inside the follower's input range (2.30 V at a 3.2 V rail)"}
+  R1312: {role: "output 2 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)", value: "18.2k 1% 0603", pins: [1, 2], note: "F-41: 18.2 k (calcs/spares.md revision); was 20.0 k, before that 26.7 k"}
+  C1305: {role: "charge reservoir at the SP1_IMON ADC pin so the sample does not sag (calcs/spares.md revision, F-41)", value: "33 pF 5% 50 V C0G 0402", pins: [1, 2]}
+  C1315: {role: "charge reservoir at the SP2_IMON ADC pin", value: "33 pF 5% 50 V C0G 0402", pins: [1, 2]}
   R1303: {role: "output 1 IMON series resistor to the follower input (U1303 +IN A)", value: "10k 1% 0603", pins: [1, 2],
           note: "F-36, calcs/spares.md option C: was 1 k to the ADC. 'The IMON pin must not have a bypass capacitor' (p.25): the 100 nF sits after this resistor. With IMON at its 5 V clamp the op-amp input diode carries (5 - 3.2 - 0.3) V / 10 k = 0.15 mA, under the 1 mA guidance (tlv8802.md section 8, p.17)"}
   R1313: {role: "output 2 IMON series resistor to the follower input (U1303 +IN B)", value: "10k 1% 0603", pins: [1, 2], note: "F-36: was 1 k"}
@@ -107,7 +109,7 @@ nets:
   # F-36: IMON -> 10 k -> 100 nF and U1303 +IN A (pin 3); OUT A (pin 1) tied to -IN A (pin 2) = follower; 1 k to the ADC net.
   SP1_IMON_FILT: {class: analog-sense, v: 3.8, pins: [R1303.2, C1303.1, U1303.3], note: "follower input. Held to V+ + 0.3 V by the op-amp input diode if IMON goes to its 5 V clamp (0.15 mA through R1303). High impedance: short and guarded"}
   SP1_IMON_BUF:  {class: analog-sense, v: 3.47, pins: [U1303.1, U1303.2, R1305.1]}
-  SP1_IMON: {pins: [R1305.2]}
+  SP1_IMON: {pins: [R1305.2, C1305.1]}
   # Pin 13 SHDN (active low): low = off; floats ON, so the pull-down is on this net at the pin (p.6, p.9, p.16, p.25; section 6).
   SP1_EN:   {pins: [U1301.13, R1304.1]}
 
@@ -120,7 +122,7 @@ nets:
   # F-36: channel B of U1303: +IN B pin 5, -IN B pin 6, OUT B pin 7.
   SP2_IMON_FILT: {class: analog-sense, v: 3.8, pins: [R1313.2, C1313.1, U1303.5], note: "as SP1_IMON_FILT"}
   SP2_IMON_BUF:  {class: analog-sense, v: 3.47, pins: [U1303.7, U1303.6, R1315.1]}
-  SP2_IMON: {pins: [R1315.2]}
+  SP2_IMON: {pins: [R1315.2, C1315.1]}
   SP2_EN:   {pins: [U1302.13, R1314.1]}
 
   # ---- Shared fault line ----
@@ -132,7 +134,7 @@ nets:
   # Pin 9 GND (p.6). Pin 21 PowerPAD "Connect PowerPAD to GND plane for heat sinking. Do not use PowerPAD as the only electrical connection to GND" (p.6, p.32).
   # Pin 8 OVP unused -> GND: the datasheet gives NO instruction for an unused OVP pin; GND is tps1663.md's inference (pin row 8, CONCERNS 10:
   # 0 V is inside the 0 to 4 V recommended range and below the 1.2 V trip). Never to IN (abs max 5.5 V, p.7).
-  GND: {pins: [U1301.9, U1301.21, U1301.8, C1301.2, C1302.2, R1301.2, R1302.2, C1303.2, C1304.2, R1304.2, D1301.A, J1301.1,
+  GND: {pins: [C1305.2, C1315.2, U1301.9, U1301.21, U1301.8, C1301.2, C1302.2, R1301.2, R1302.2, C1303.2, C1304.2, R1304.2, D1301.A, J1301.1,
                U1302.9, U1302.21, U1302.8, C1311.2, C1312.2, R1311.2, R1312.2, C1313.2, C1314.2, R1314.2, D1302.A, J1302.1,
                U1303.4, C1321.2]}   # U1303 pin 4 V- (tlv8802.md section 2, p.3)
 

@@ -48,7 +48,7 @@ components:
   # QUESTION (CRITIC 2026-11-29 revision M1, a series resistor, NOT changed): R411 / R441 feed the latch Q to an MCU INPUT through 10 k. On an
   # RP2350 A2 a low has to be driven 'with a low impedance source of 8.2 k or less' (rp2350a.md 6a, DS p.1359): through 10 k a tripped port
   # (Q low) may read as still on. 8.2 k or less would meet the erratum; the value is port_switch.md's (section 4.1) and needs its owner.
-  R411: {role: "PORT1_OC_N series resistor: read-back of Q", value: "10k 1%", pins: [1, 2]}
+  R411: {role: "PORT1_OC_N series resistor: read-back of Q", value: "2.2k 1%" , note: "was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)", pins: [1, 2]}
   # port voltage sense: port_switch.md section 8, section 11; tlv8802.md section 2 (buffer is the shared U464, half A)
   R412: {role: "port 1 voltage divider top, part 1 of 2", value: "215k 0.1% 0805", pins: [1, 2]}
   R413: {role: "port 1 voltage divider top, part 2 of 2", value: "215k 0.1% 0805", pins: [1, 2]}
@@ -96,7 +96,7 @@ components:
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down on the latch D input, no divider. port_switch.md still says 10 k: the calc text needs the same change"}
   R440: {role: "PORT2_ARM pull-down: no clock edge with a blank MCU (MCU-008)", value: "4.7k 1%", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down on the latch CLK input, no divider. A pad drifting up through the latch thresholds (VIL 0.8 V, VIH 2 V at 3 to 3.6 V, sn74lvc1g74.md section 5) would be a clock edge"}
-  R441: {role: "PORT2_OC_N series resistor: read-back of Q", value: "10k 1%", pins: [1, 2]}
+  R441: {role: "PORT2_OC_N series resistor: read-back of Q", value: "2.2k 1%" , note: "was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)", pins: [1, 2]}
   # port voltage sense: port_switch.md section 8, section 11; tlv8802.md section 2 (buffer is the shared U464, half B)
   R442: {role: "port 2 voltage divider top, part 1 of 2", value: "215k 0.1% 0805", pins: [1, 2]}
   R443: {role: "port 2 voltage divider top, part 2 of 2", value: "215k 0.1% 0805", pins: [1, 2]}

@@ -793,6 +793,13 @@ components:
     - 2
     role: output 1 C(dVdT), dVdT to GND (6.7 ms ramp at 14.6 V; 0.10 A into 47 uF)
     value: 22 nF 10% X7R 0603, >= 16 V
+  C1305:
+    block: B13
+    pins:
+    - 1
+    - 2
+    role: charge reservoir at the SP1_IMON ADC pin so the sample does not sag (calcs/spares.md revision, F-41)
+    value: 33 pF 5% 50 V C0G 0402
   C131:
     block: B1
     note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on a 26.0 V-clamp net (52 %)'
@@ -832,6 +839,13 @@ components:
     - 2
     role: output 2 C(dVdT), dVdT to GND (6.7 ms ramp at 14.6 V; 0.10 A into 47 uF)
     value: 22 nF 10% X7R 0603, >= 16 V
+  C1315:
+    block: B13
+    pins:
+    - 1
+    - 2
+    role: charge reservoir at the SP2_IMON ADC pin
+    value: 33 pF 5% 50 V C0G 0402
   C132:
     block: B1
     dnp: true
@@ -1005,7 +1019,7 @@ components:
     - 1
     - 2
     role: U301 VS bypass
-    value: 0.1 uF 50 V X7R 0603
+    value: 0.1 uF 100 V X7R 0603
   C303:
     block: B3
     note: 'F-35, calcs/battery_side.md section 6. From R304 to GND. Sees up to 28.5 V (gate node): 57 % of 50 V'
@@ -3096,12 +3110,13 @@ components:
     value: 5.36k 1% 0603
   R1302:
     block: B13
-    note: 'F-36, calcs/spares.md section 3 option C: was 26.7 k. Keeps IMON inside the follower''s input range (2.30 V at a 3.2 V rail)'
+    note: 'F-41: 18.2 k for 11 % input-range margin on the buffer (calcs/spares.md revision); earlier text: F-36, calcs/spares.md section 3 option C: was 26.7 k.
+      Keeps IMON inside the follower''s input range (2.30 V at a 3.2 V rail)'
     pins:
     - 1
     - 2
     role: output 1 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)
-    value: 20.0k 1% 0603
+    value: 18.2k 1% 0603
   R1303:
     block: B13
     note: 'F-36, calcs/spares.md option C: was 1 k to the ADC. ''The IMON pin must not have a bypass capacitor'' (p.25): the 100 nF sits after this resistor. With
@@ -3147,12 +3162,12 @@ components:
     value: 5.36k 1% 0603
   R1312:
     block: B13
-    note: 'F-36: was 26.7 k'
+    note: 'F-41: 18.2 k (calcs/spares.md revision); was 20.0 k, before that 26.7 k'
     pins:
     - 1
     - 2
     role: output 2 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)
-    value: 20.0k 1% 0603
+    value: 18.2k 1% 0603
   R1313:
     block: B13
     note: 'F-36: was 1 k'
@@ -3612,11 +3627,12 @@ components:
     value: 4.7k 1%
   R411:
     block: B4
+    note: was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)
     pins:
     - 1
     - 2
     role: 'PORT1_OC_N series resistor: read-back of Q'
-    value: 10k 1%
+    value: 2.2k 1%
   R412:
     block: B4
     pins:
@@ -3727,11 +3743,12 @@ components:
     value: 4.7k 1%
   R441:
     block: B4
+    note: was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)
     pins:
     - 1
     - 2
     role: 'PORT2_OC_N series resistor: read-back of Q'
-    value: 10k 1%
+    value: 2.2k 1%
   R442:
     block: B4
     pins:
@@ -5709,6 +5726,8 @@ nets:
     - J1201.1
     - J1201.3
     - TP1202.2
+    - C1305.2
+    - C1315.2
     - U1301.9
     - U1301.21
     - U1301.8
@@ -7267,6 +7286,7 @@ nets:
     pins:
     - U801.57
     - R1305.2
+    - C1305.1
     v: 3.47
   SP1_IMON_BUF:
     class: analog-sense
@@ -7329,6 +7349,7 @@ nets:
     pins:
     - U801.58
     - R1315.2
+    - C1315.1
     v: 3.47
   SP2_IMON_BUF:
     class: analog-sense

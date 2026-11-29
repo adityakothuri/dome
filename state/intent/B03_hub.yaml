@@ -58,7 +58,7 @@ components:
          note: "FOOTPRINT: pin 1 = cathode (K). 0.21 V typ at 3.9 uA, 25 C (curve, extrapolated): calcs/battery_input_stage.md 4.4. Carries no sustained current in normal use (the FET channel is in parallel)"}
   D302: {role: "leakage return on the bank bus with a reversed pack: anode GND, cathode BAT_BANK", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
          note: "FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). With Q303 in the bypass it carries only the leakage of Q302 and Q303 (1.1 uA max at 25 C): bus at about -0.17 V typ against the -0.3 V pin limits, where the old stage gave -0.34 V at 0.66 mA (calcs/battery_input_stage.md 4.3). Typical curve, extrapolated: bench test B1. Its own leakage is a line for the idle budget"}
-  C302: {role: "U301 VS bypass", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  C302: {role: "U301 VS bypass", value: "0.1 uF 100 V X7R 0603", pins: [1, 2]}
   D301: {role: "battery bus TVS, unidirectional", part: SMDJ16A, lcsc: C310106, pins: [A, K], ds: state/datasheets/tvs_bat_smdj16a.md}
   TP301: {role: "test point battery + after fuse", pins: [1]}
   TP302: {role: "test point BAT_BANK", pins: [1]}
