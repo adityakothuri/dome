@@ -94,6 +94,28 @@ def main():
     cav = prism(plan(WALL), FLOOR, LID_IN).cut(dish_keepout(FLOOR + 0.1, WALL)).clean()
     lid = prism(plan(0), LID_IN, TOP)
     base = body.cut(box(-400, 400, -400, 100, LID_IN, TOP + 1)).cut(cav).clean()
+    # seal land: the wall top widens inward to carry the O-ring groove, on a 45 degree underside so it prints open side up
+    S = L["seal"]
+    inn = S["land_w"] - WALL
+    land = prism(plan(WALL), LID_IN - S["rim_h"] - inn, LID_IN).intersect(cav)
+    land = land.cut(prism(plan(S["land_w"]), LID_IN - S["rim_h"], LID_IN + 1))
+    taper = cq.Workplane("XY").workplane(offset=LID_IN - S["rim_h"]).polyline(plan(S["land_w"])).close().extrude(-inn, taper=-45).val()
+    land = land.cut(taper)
+    base = base.fuse(land)
+    # lid screw bosses, full height from the floor, merged with the land
+    bosses = None
+    for x, y in S["screws"]:
+        c = cq.Solid.makeCylinder(S["boss_d"] / 2, 60, cq.Vector(x, y, -20)).intersect(cav)
+        bosses = c if bosses is None else bosses.fuse(c)
+    base = base.fuse(bosses).clean()
+    g0 = S["groove_from_outer"]
+    groove = prism(plan(g0), LID_IN - S["groove_depth"], LID_IN + 1).cut(prism(plan(g0 + S["groove_w"]), LID_IN - S["groove_depth"] - 1, LID_IN + 2))
+    base = base.cut(groove)
+    for x, y in S["screws"]:
+        base = base.cut(cq.Solid.makeCylinder(S["insert_hole_d"] / 2, S["insert_depth"], cq.Vector(x, y, LID_IN - S["insert_depth"])))
+        lid = lid.cut(cq.Solid.makeCylinder(S["lid_hole_d"] / 2, 10, cq.Vector(x, y, LID_IN - 1)))
+    base = base.clean()
+    cav = cav.cut(land).cut(bosses)
 
     for n, s in (("A_base", base), ("A_lid", lid), ("A_cavity", cav)):
         check(f"{n}: one valid solid", s.isValid() and len(s.Solids()) == 1, f"{len(s.Solids())} solid(s), {s.Volume()/1000:.0f} cm3")
@@ -108,7 +130,7 @@ def main():
         s = box(b[0], b[1], b[2], b[3], d[0], d[1])
         solids[k] = s
         out = s.Volume() - vol_common(s, cav)
-        check(f"{k} inside the cavity", out < 0.5, f"{out:.1f} mm3 outside")
+        check(f"{k} inside the free cavity (clear of walls, seal land, bosses)", out < 0.5, f"{out:.1f} mm3 outside")
     names = list(solids)
     for i in range(len(names)):
         for j in range(i + 1, len(names)):
@@ -128,6 +150,13 @@ def main():
             check(f"A vs the dish STEP, {side}: gap 0.5 to 2.5 mm", 0.5 <= g <= 2.5, f"{g:.2f} mm")
 
     bbx = body.BoundingBox()
+    span, sc = 0.0, S["screws"]
+    for i in range(len(sc)):
+        span = max(span, ((sc[i][0] - sc[(i + 1) % len(sc)][0]) ** 2 + (sc[i][1] - sc[(i + 1) % len(sc)][1]) ** 2) ** 0.5)
+    check("lid screws: longest span between neighbours <= 95 mm", span <= 95, f"{span:.0f} mm, {len(sc)} screws")
+    sq = 1 - (S["groove_depth"]) / S["cord_d"]
+    fill = 3.14159 * S["cord_d"] ** 2 / 4 / (S["groove_w"] * S["groove_depth"])
+    check("O-ring squeeze 15 to 25 %, groove fill <= 85 %", 0.15 <= sq <= 0.25 and fill <= 0.85, f"squeeze {sq*100:.0f} %, fill {fill*100:.0f} %")
     check("A thickness <= 37.8", bbx.zmax - 0.0 <= 37.81, f"{bbx.zmax:.1f} behind the recess floor; {bbx.xlen:.1f} x {bbx.ylen:.1f} in plan")
     vshell = base.Volume() + lid.Volume()
     print(f"shell volume {vshell/1000:.0f} cm3 -> {vshell/1000*1.07:.0f} g in ASA (solid walls)")

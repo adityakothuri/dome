@@ -23,3 +23,20 @@ Found: the right B pack laps the dish by 55 mm and needs up to 3.4 mm of undersi
 Open risks: R1 to R6
 Schedule: Gate 1 material ready 28 Nov, one to two days ahead of the prompt
 Next: STOP at HUMAN GATE 1 (`out/GATE_1_SUMMARY.md`). After approval: `pcb_envelope/` v1 to the PCB session (due 1 Dec), then Phase 3 shell CAD against the Starlink STEP
+
+## Iteration 3 (29 Nov 2026)
+Requirement: G1, E-1, E-2 (envelope v1 to the PCB session), then A-1, A-4 (first shell)
+Changed: new `layout/layout.json` (single source of truth for the chosen plan), `scripts/envelope_export.py`, `pcb_envelope/`, `PCB_PROMPT_SYNC.md`, `scripts/build_a.py`, `scripts/views_a.py`
+Gate 1: Adi wrote "continue" and "work recursively, AFK". Taken as go-ahead on the recommendations (D9); no option-by-option pick, so all six stay open until Gate 2
+Corrections sent to the PCB session: height above the board is uniform (15.6), the spare room is under the board; "left" in my drawings is the view through the dish
+Found while building:
+- the dock needs a carrier board to fit behind the wall (D10); the PCB session will not design it until Adi says yes, and it means soldered wires (QUESTIONS 11)
+- the PV glands hit the Pi: bay wall moved to x -62, vent moved onto that wall
+- the recess wall leans: side gap raised to 2.0, battery moved 2 mm down
+- a face-sealed lid needs 13 screws and an 8 mm band on every wall (D13)
+Checks (`state/build_a_checks.json`): 25 of 25. Validity pass (base, lid, cavity: one solid each); interference 0 hits, parts 3.0 mm apart at the closest; dish fit 0.89 mm min gap, 0 mm3 common with Starlink's STEP (both sides); walls not scanned yet; symmetry n/a
+Dims now: A 235.9 x 201 x 37.8, kit 492 x 201 x 37.8, B past the dish sides 152 / 80, hang 96.5, shell about 320 g
+Not in the model yet: ports and connector bodies, board and Pi bosses, heat spreader, adapter and latch, strap slot, drip edges, corner radii, B packs
+Open risks: R1 to R8
+Schedule: envelope v1 delivered 29 Nov (due 1 Dec)
+Next: A-5 / A-6 port holes with connector bodies as parts, then A-12 bosses, A-10 spreader, A-3 adapter
