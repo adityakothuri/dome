@@ -62,3 +62,12 @@ My reply (misfits only):
 - Solder-pad carrier goes to Adi with the alternative (12 mm behind each wall for a real header, A about 243 mm wide).
 - Envelope re-exported (bay side wall, gland and vent positions, battery 2 mm down). Board, bosses and edge map unchanged.
 What this changes on the board: see RISKS R-008 to R-010 and DECISIONS D-012.
+
+## 2026-11-29, exchange 8: envelope re-export after the shell got its seal, screws and ports
+Files re-copied to `refs/pcb_envelope/`. Board, bosses and frame unchanged.
+- Room past the edges: bottom 19.0 mm and only for Xb 0..50 (Xb 50..70 has the USB bulkhead body below: vertical connectors only there); top 22.2 mm; battery edge 3.5 mm; wall edge 8.8 mm. Lid screw posts just off the board at (73.4, 12), (73.4, 82) and both top corners.
+- **Mated heights (CAD's numbers from its PARTS.md section 9, to be checked against `datasheets/connectors.md`):** vertical Mini-Fit Jr does not fit under 15.6 mm (header 12.8 + plug + wire); right-angle Mini-Fit Jr needs about 32 mm past the edge, which no edge has. Vertical Micro-Fit mates at 17.6 mm: does not fit. Right-angle Micro-Fit (10.3 high, 14.0 receptacle) fits the top edge and just fits the bottom edge.
+- CAD offers: board can move 3 mm toward the top wall, or one edge can get more room by growing A.
+- AudioMoth: bulkhead changed to MP002443 with a wire header inside, so the board side is a JST GH 4-pin (VBUS, D-, D+, GND) on the bottom edge at Xb 35..50. No second USB-C. (CAD's D14, for Adi.)
+- PV glands about 75 mm of 14 AWG from the bottom edge at Xb 0..20. A is now 235.9 x 201 x 37.8.
+Effect here: every power connector choice (battery, ports, PV, spares) has to be re-made around right-angle parts on the top and bottom edges, or low vertical parts. The floorplan's vertical headers on the Xb 0 and Xb 70 edges are no longer valid as drawn. To settle when `connectors.md` lands, before the floorplan goes to Gate 1.
