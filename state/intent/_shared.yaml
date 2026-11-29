@@ -1,0 +1,55 @@
+# Nets that cross block boundaries. Only these names may appear in more than one block file.
+shared:
+  GND:          {class: power-high, v: 0, i: 15, note: "one ground net; star point at the hub. Power-stage returns are kept local by placement, not by a separate net"}
+  PV_POS:       {class: power-high, v: 87.1, i: 7.3, note: "PV positive after the fuse and TVS. B2 -> B1 input, B7 solar leg"}
+  VBAT_SYS:     {class: power-high, v: 26.0, i: 15, note: "system side of the INA228 shunt: charger output, load-disconnect input, always-on battery leg. 9.2 to 14.6 V; 26.0 V is the battery TVS clamp"}
+  BAT_BANK:     {class: power-high, v: 26.0, i: 15, note: "bank side of the shunt: battery A (after its fuse) and both port switches"}
+  VLOAD:        {class: power-high, v: 26.0, i: 12, note: "after the load disconnect (B6): Pi buck, Starlink switch, spare switches"}
+  +3V3_AON:     {class: power, v: 3.47, i: 0.15, note: "always-on 3.3 V (B7)"}
+  +5V_PI:       {class: power-high, v: 5.3, i: 5, note: "after the ideal diode, to the Pi harness; also feeds the AudioMoth USB switch"}
+  I2C_A_SDA:    {class: signal, v: 3.47, note: "bus A, MCU master, one pull-up pair in B8"}
+  I2C_A_SCL:    {class: signal, v: 3.47}
+  CHG_INT_N:    {class: signal, v: 3.47}
+  CHG_STAT1:    {class: signal, v: 3.47}
+  CHG_STAT2:    {class: signal, v: 3.47}
+  CHG_PG_N:     {class: signal, v: 3.47}
+  CHG_CE_N:     {class: signal, v: 3.47}
+  CHG_ICHG_HI:  {class: signal, v: 3.47}
+  CHG_VABS:     {class: signal, v: 3.47}
+  INA_ALERT_N:  {class: signal, v: 3.47}
+  RTC_INT_N:    {class: signal, v: 3.47}
+  LOAD_EN:      {class: signal, v: 3.47}
+  PORT1_EN:     {class: signal, v: 3.47}
+  PORT1_OC_N:   {class: signal, v: 3.47}
+  PORT1_VSENSE: {class: analog-sense, v: 3.47}
+  PORT1_ISENSE: {class: analog-sense, v: 3.47}
+  PORT2_EN:     {class: signal, v: 3.47}
+  PORT2_OC_N:   {class: signal, v: 3.47}
+  PORT2_VSENSE: {class: analog-sense, v: 3.47}
+  PORT2_ISENSE: {class: analog-sense, v: 3.47}
+  SL_SW_EN:     {class: signal, v: 3.47}
+  SL_BOOST_EN:  {class: signal, v: 3.47}
+  SL_PG:        {class: signal, v: 3.47}
+  SL_FLT_N:     {class: signal, v: 3.47}
+  SL_IMON:      {class: analog-sense, v: 3.47}
+  SL_VOUT_SENSE: {class: analog-sense, v: 3.47}
+  SP1_EN:       {class: signal, v: 3.47}
+  SP2_EN:       {class: signal, v: 3.47}
+  SP_FLT_N:     {class: signal, v: 3.47}
+  SP1_IMON:     {class: analog-sense, v: 3.47}
+  SP2_IMON:     {class: analog-sense, v: 3.47}
+  AM_EN:        {class: signal, v: 3.47}
+  ENV_EN:       {class: signal, v: 3.47}
+  AUX_FLT_N:    {class: signal, v: 3.47}
+  PI_5V_EN:     {class: signal, v: 3.47}
+  PI_5V_PG:     {class: signal, v: 3.47}
+  PI_HEARTBEAT: {class: signal, v: 3.47}
+  PI_SHDN_REQ_N: {class: signal, v: 3.47}
+  PI_3V3_PRESENT: {class: signal, v: 3.47}
+  I2C_PI_SDA:   {class: signal, v: 3.47, note: "MCU side of the Pi-link isolator"}
+  I2C_PI_SCL:   {class: signal, v: 3.47}
+  BTN_N:        {class: signal, v: 3.47}
+  BTN_LED:      {class: signal, v: 3.47}
+  LED_STATUS:   {class: signal, v: 3.47}
+  DBG_UART_TX:  {class: signal, v: 3.47}
+  DBG_UART_RX:  {class: signal, v: 3.47}

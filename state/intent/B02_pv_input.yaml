@@ -1,0 +1,21 @@
+block: B2
+title: PV input protection
+sources: [state/calcs/pv_input.md, state/datasheets/bsc070n10ls5.md, state/datasheets/tvs_pv_5.0smdj58a.md, state/datasheets/connectors.md]
+status: "PROPOSED (D-011). Connector J201 and fuse F201 part numbers wait for connectors.md"
+components:
+  J201: {role: "PV input header, 2 circuits, 14 AWG", part: TBD, lcsc: TBD, pins: 2, ds: MISSING}
+  F201: {role: "PV fuse 10 A, DC rating >= 65 V", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING}
+  D201: {role: "PV TVS, bidirectional 5 kW, 54 V stand-off", part: 5.0SMDJ54CA/TR13, lcsc: C522701, pins: [1, 2], ds: MISSING,
+         note: "values read from refs/datasheets/5.0smdj_brightking.pdf p.3 in calcs/pv_input.md; needs its own datasheet file"}
+  Q201: {role: "reverse-polarity FET in the PV return", part: BSC070N10LS5ATMA1, lcsc: C3278731, pins: [D, G, S], ds: state/datasheets/bsc070n10ls5.md}
+  R201: {role: "Q201 gate feed from PV+", value: "100k 1%, working voltage >= 100 V (1206, or 2 x 49.9k 0805)", pins: [1, 2]}
+  R202: {role: "Q201 gate discharge", value: "1M 1% 0603", pins: [1, 2]}
+  D202: {role: "Q201 gate clamp, 12 V zener", part: BZT52C12, lcsc: TBD, pins: [A, K], ds: MISSING}
+  TP201: {role: "test point PV+ after fuse", pins: [1]}
+  TP202: {role: "test point PV return (not ground)", pins: [1]}
+nets:
+  PV_CONN_P: {class: power-high, v: 87.1, i: 7.3, pins: [J201.1, F201.1], note: "connector PV+ pin to the fuse. Pin 1 = PV+ is an intent choice; the keyed plug fixes it"}
+  PV_POS:    {pins: [F201.2, D201.1, R201.1, TP201.1]}
+  PV_NEG:    {class: power-high, v: 87.1, i: 7.3, pins: [J201.2, D201.2, Q201.D, TP202.1], note: "PV return. NOT ground: never bond to GND, chassis or battery negative"}
+  PV_Q_G:    {class: signal, v: 14, pins: [R201.2, Q201.G, R202.1, D202.K], note: "clamped to about 12 V above GND; about -0.7 V with a reversed string"}
+  GND:       {pins: [Q201.S, R202.2, D202.A]}

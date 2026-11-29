@@ -1,0 +1,119 @@
+components:
+  D201:
+    block: B2
+    ds: MISSING
+    lcsc: C522701
+    note: values read from refs/datasheets/5.0smdj_brightking.pdf p.3 in calcs/pv_input.md; needs its own datasheet file
+    part: 5.0SMDJ54CA/TR13
+    pins:
+    - 1
+    - 2
+    role: PV TVS, bidirectional 5 kW, 54 V stand-off
+  D202:
+    block: B2
+    ds: MISSING
+    lcsc: TBD
+    part: BZT52C12
+    pins:
+    - A
+    - K
+    role: Q201 gate clamp, 12 V zener
+  F201:
+    block: B2
+    ds: MISSING
+    lcsc: TBD
+    part: TBD
+    pins:
+    - 1
+    - 2
+    role: PV fuse 10 A, DC rating >= 65 V
+  J201:
+    block: B2
+    ds: MISSING
+    lcsc: TBD
+    part: TBD
+    pins: 2
+    role: PV input header, 2 circuits, 14 AWG
+  Q201:
+    block: B2
+    ds: state/datasheets/bsc070n10ls5.md
+    lcsc: C3278731
+    part: BSC070N10LS5ATMA1
+    pins:
+    - D
+    - G
+    - S
+    role: reverse-polarity FET in the PV return
+  R201:
+    block: B2
+    pins:
+    - 1
+    - 2
+    role: Q201 gate feed from PV+
+    value: 100k 1%, working voltage >= 100 V (1206, or 2 x 49.9k 0805)
+  R202:
+    block: B2
+    pins:
+    - 1
+    - 2
+    role: Q201 gate discharge
+    value: 1M 1% 0603
+  TP201:
+    block: B2
+    pins:
+    - 1
+    role: test point PV+ after fuse
+  TP202:
+    block: B2
+    pins:
+    - 1
+    role: test point PV return (not ground)
+generated_by: scripts/intent_check.py from state/intent/*.yaml; do not edit by hand
+nc: {}
+nets:
+  GND:
+    class: power-high
+    i: 15
+    note: one ground net; star point at the hub. Power-stage returns are kept local by placement, not by a separate net
+    pins:
+    - Q201.S
+    - R202.2
+    - D202.A
+    v: 0
+  PV_CONN_P:
+    class: power-high
+    i: 7.3
+    note: connector PV+ pin to the fuse. Pin 1 = PV+ is an intent choice; the keyed plug fixes it
+    pins:
+    - J201.1
+    - F201.1
+    v: 87.1
+  PV_NEG:
+    class: power-high
+    i: 7.3
+    note: 'PV return. NOT ground: never bond to GND, chassis or battery negative'
+    pins:
+    - J201.2
+    - D201.2
+    - Q201.D
+    - TP202.1
+    v: 87.1
+  PV_POS:
+    class: power-high
+    i: 7.3
+    note: PV positive after the fuse and TVS. B2 -> B1 input, B7 solar leg
+    pins:
+    - F201.2
+    - D201.1
+    - R201.1
+    - TP201.1
+    v: 87.1
+  PV_Q_G:
+    class: signal
+    note: clamped to about 12 V above GND; about -0.7 V with a reversed string
+    pins:
+    - R201.2
+    - Q201.G
+    - R202.1
+    - D202.K
+    v: 14
