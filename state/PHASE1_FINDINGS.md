@@ -175,3 +175,15 @@ Design closes on paper: 30 V +/-1.1 %, 435 kHz, SRP1265A-6R8M, 5 mohm sense (lim
 - Compensation (14.3 k / 6.8 nF / 120 pF) is a model result: load-step test at bring-up. TI's EVM values would give only 8 degrees of margin here.
 - Low-battery cut-off moved to the input switch's UVLO ladder: opens between 8.77 and 9.82 V.
 - TI's calculator was read (formulas and stored values match on 19 points) but not run.
+
+## F-26  CRITICAL  Pack-port switch design (`state/calcs/port_switch.md`; new datasheet files ina186, ref33xx, sn74lvc1g74, tlv8802, tvs_port_smdj15ca, shunt_wsl2512)
+Proposal per port: 2 mohm shunt on the bus side, INA186A2 (low bias, replaces the INA181), fixed references REF3312 / REF3325 shared by both ports, TLV7022 window trip at +/-10 A (9.35 to 10.72 A), and a flip-flop latch (SN74LVC1G74) held clear by a supervisor during rail ramp. A port closes only when PORTn_EN is high AND PORTn_ARM gets a rising edge; a trip opens it until firmware re-arms. Standing drain with both ports on is about 0.23 mA typical, 0.34 mA maximum. No single IC does this job with stock.
+Open points, plainly:
+- **40 V FETs have no margin when a shorted port is opened:** bus plus clamp reaches 39 to 43 V for an assumed 0.25 to 0.5 uH loop. 60 V FETs recommended (candidates stocked, datasheets not yet read). Gate 1 decision, and it changes the part for all three switch positions if one BOM line is wanted.
+- Peak fault current before turn-off is 54 to 199 A depending on loop inductance (assumed); every speed figure of the amplifier is typical. Bench test required: short each port, both directions, MCU held in reset.
+- A port short pulls about 4.6 V out of the bus for microseconds (on 80 uF): other blocks must ride through.
+- **Nothing equalises a pack to the bus.** Closing a port with more than about 1 V of difference trips it. How a pack at a different state of charge gets connected is a system decision (charge it up through the port's body-diode path, a pre-charge resistor, or wait for the voltages to cross).
+- Port voltage reading is +/-0.52 V uncalibrated: the 0.2 V rule (PWR-028) is met only if firmware calibrates the port channel against the INA228.
+- A port that is on stays on through an MCU reset or hang.
+- Uses both spare GPIOs (PORT1_ARM on GPIO31, PORT2_ARM on GPIO39): `calcs/gpio_map.md` updated, no pin is spare now.
+- A latched false trip with a hung MCU disconnects a pack: 24 h switching test needed with the charger and boost running.

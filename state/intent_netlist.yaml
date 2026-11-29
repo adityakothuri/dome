@@ -494,6 +494,41 @@ components:
     - 2
     role: U1501 VDD decoupling, at the pin (Figure 1, p.3)
     value: 100 nF 16 V X7R 0402
+  C1601:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: U1601 IN bypass, at the pin (pin 1 row, p.4)
+    value: 100 nF 16 V X7R 0402
+  C1602:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: 'U1601 IN local bulk: holds the MCU rail during a cable short. My addition'
+    value: 10 uF 10 V X7R 0805
+  C1603:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: 'ENV_3V3 output capacitor. Kept small: no discharge in the switch. My value, the datasheet gives none for non-USB use'
+    value: 1 uF 16 V X7R 0603
+  C1604:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: U1602 VREF2 filter, as close to the pin as possible (p.18, p.22)
+    value: 100 pF 50 V C0G 0402
+  C1701:
+    block: B17
+    pins:
+    - 1
+    - 2
+    role: button debounce capacitor, MCU side
+    value: 100 nF 16 V X7R 0402
   C1801:
     block: B8
     pins:
@@ -851,6 +886,47 @@ components:
     - VBUS
     - GND
     role: low-capacitance USB ESD array on AM_DP, AM_DM and AM_VBUS, at J1401
+  D1601:
+    block: B16
+    ds: MISSING
+    lcsc: C7519
+    note: pins are function names; numbers, working voltage and clamp level at a 3.3 V rail come from its datasheet later
+    part: USBLC6-2SC6
+    pins:
+    - IO1_A
+    - IO1_B
+    - IO2_A
+    - IO2_B
+    - VBUS
+    - GND
+    role: ESD array on ENV_SDA, ENV_SCL and ENV_3V3, at J1601 (same part as D1401 and D1801)
+  D1701:
+    block: B17
+    ds: MISSING
+    lcsc: C84374
+    part: PESD5V0S1BL,315
+    pins:
+    - 1
+    - 2
+    role: ESD diode on UI_BTN, at J1701
+  D1702:
+    block: B17
+    ds: MISSING
+    lcsc: C84374
+    part: PESD5V0S1BL,315
+    pins:
+    - 1
+    - 2
+    role: ESD diode on UI_LED_K, at J1701
+  D1703:
+    block: B17
+    ds: MISSING
+    lcsc: C84374
+    part: PESD5V0S1BL,315
+    pins:
+    - 1
+    - 2
+    role: ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)
   D1801:
     block: B8
     ds: MISSING
@@ -988,6 +1064,22 @@ components:
     part: SM04B-GHS-TB
     pins: 4
     role: USB data from a Pi USB port, inside cable
+  J1601:
+    block: B16
+    ds: MISSING
+    lcsc: C189895
+    note: 'pin order is an intent choice, UNVERIFIED: the Qwiic order is not written in any repo file. Pin 1 position must be checked against the JST drawing'
+    part: SM04B-GHS-TB
+    pins: 4
+    role: env sensor cable to the M8 bulkhead (BME688 + SHTC3)
+  J1701:
+    block: B17
+    ds: MISSING
+    lcsc: C189895
+    note: 'decided order: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND. Pin 1 position must be checked against the JST drawing'
+    part: SM04B-GHS-TB
+    pins: 4
+    role: panel button with LED ring
   J1801:
     block: B8
     ds: MISSING
@@ -1164,6 +1256,17 @@ components:
     - S
     role: ICHG second-resistor switch (on = 8 A ceiling, off = 3 A)
     value: 2N7002 class N-FET, SOT-23
+  Q1701:
+    block: B17
+    ds: MISSING
+    lcsc: C8545
+    note: gate threshold against a 3.3 V drive at -40 C and the pin order must be taken from its datasheet
+    part: 2N7002
+    pins:
+    - D
+    - G
+    - S
+    role: LED ring low-side switch
   Q201:
     block: B2
     ds: state/datasheets/bsc070n10ls5.md
@@ -1703,6 +1806,105 @@ components:
     - 2
     role: 'VBUS bleed: the TPS2553 has no output discharge (CONCERN 3). My addition'
     value: 4.7k 1% 0603
+  R1601:
+    block: B16
+    note: at the ILIM pin, traces as short as possible (p.16, p.25)
+    pins:
+    - 1
+    - 2
+    role: U1601 current-limit resistor, about 0.13 A (see header)
+    value: 210k 1% 0402
+  R1602:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: 'ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)'
+    value: 10k 1% 0402
+  R1603:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: ENV_3V3 bleed, so the rail and the isolator enable fall in a defined time (see header)
+    value: 10k 1% 0402
+  R1604:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: U1602 VREF2 resistor, mandatory, never direct (p.11, p.21)
+    value: 200k 1% 0402
+  R1605:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: U1602 EN from ENV_3V3 (see header)
+    value: 10k 1% 0402
+  R1606:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: cable-side SDA pull-up to ENV_3V3
+    value: 4.7k 1% 0402
+  R1607:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: SDA series resistor between connector / ESD and isolator (see header)
+    value: 47 ohm 1% 0402
+  R1608:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: SCL series resistor between connector / ESD and isolator (see header)
+    value: 47 ohm 1% 0402
+  R1609:
+    block: B16
+    pins:
+    - 1
+    - 2
+    role: cable-side SCL pull-up to ENV_3V3
+    value: 4.7k 1% 0402
+  R1701:
+    block: B17
+    pins:
+    - 1
+    - 2
+    role: LED anode feed resistor from +3V3_AON; also limits a harness short on pin 1
+    value: TBD pending the button's datasheet, 0603
+  R1702:
+    block: B17
+    pins:
+    - 1
+    - 2
+    role: LED series resistor footprint, cathode to FET drain
+    value: TBD pending the button's datasheet (may be 0 ohm), 0603
+  R1703:
+    block: B17
+    pins:
+    - 1
+    - 2
+    role: 'BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)'
+    value: 10k 1% 0402
+  R1704:
+    block: B17
+    pins:
+    - 1
+    - 2
+    role: button series resistor, connector to MCU
+    value: 1k 1% 0402
+  R1705:
+    block: B17
+    pins:
+    - 1
+    - 2
+    role: BTN_N pull-up to +3V3_AON (gpio_map.md GPIO37)
+    value: 10k 1% 0402
   R1801:
     block: B8
     pins:
@@ -2090,6 +2292,11 @@ components:
     pins:
     - 1
     role: test pad, Pi port VBUS (unused)
+  TP1601:
+    block: B16
+    pins:
+    - 1
+    role: test point ENV_3V3
   TP1801:
     block: B8
     pins:
@@ -2250,6 +2457,21 @@ components:
     part: SHT40-AD1P-R2
     pins: 4
     role: inside humidity and temperature sensor, 0x44, with removable protective cover (board is coated, SPEC production rules)
+  U1601:
+    block: B16
+    ds: state/datasheets/tps2553.md
+    lcsc: C55266
+    note: SOT-23 numbering only. Marking must read 2553, not 2552 (CONCERN 1)
+    part: TPS2553DBVR
+    pins: 6
+    role: env port 3.3 V switch, active-high enable, constant-current limit
+  U1602:
+    block: B16
+    ds: state/datasheets/pca9306.md
+    lcsc: C123752
+    part: PCA9306DCTR
+    pins: 8
+    role: isolating switch between bus A and the sensor cable
   U1801:
     block: B8
     ds: state/datasheets/tps3840.md
@@ -2399,6 +2621,11 @@ nets:
     - R1403.2
     - U1501.3
     - C1501.1
+    - U1601.1
+    - C1601.1
+    - C1602.1
+    - R1701.1
+    - R1705.2
     v: 3.47
   +5V_PI:
     class: power-high
@@ -2560,6 +2787,7 @@ nets:
     - U801.42
     - U1401.4
     - R1403.1
+    - U1601.4
     v: 3.47
   BATA_CN:
     class: power-high
@@ -2615,11 +2843,16 @@ nets:
     class: signal
     pins:
     - U801.47
+    - Q1701.G
+    - R1703.1
     v: 3.47
   BTN_N:
     class: signal
     pins:
     - U801.46
+    - R1704.2
+    - R1705.1
+    - C1701.1
     v: 3.47
   CHG_ACN:
     class: analog-sense
@@ -3002,10 +3235,78 @@ nets:
     - U801.43
     - TP1803.1
     v: 3.47
+  ENV_3V3:
+    class: power
+    i: 0.16
+    note: i = IOSmax with resistor tolerance (152 mA). A dead short draws that from +3V3_AON, the MCU's own rail
+    pins:
+    - U1601.6
+    - C1603.1
+    - R1603.1
+    - U1602.2
+    - R1604.1
+    - R1605.1
+    - R1606.2
+    - R1609.2
+    - D1601.VBUS
+    - J1601.2
+    - TP1601.1
+    v: 3.47
   ENV_EN:
     class: signal
     pins:
     - U801.40
+    - U1601.3
+    - R1602.1
+    v: 3.47
+  ENV_ILIM:
+    class: signal
+    pins:
+    - U1601.5
+    - R1601.1
+    v: 3.47
+  ENV_ISO_EN:
+    class: signal
+    pins:
+    - U1602.8
+    - R1605.2
+    v: 3.47
+  ENV_SCL:
+    class: signal
+    pins:
+    - J1601.4
+    - D1601.IO2_A
+    - D1601.IO2_B
+    - R1609.1
+    - R1608.1
+    v: 3.47
+  ENV_SCL_SW:
+    class: signal
+    pins:
+    - U1602.3
+    - R1608.2
+    v: 3.47
+  ENV_SDA:
+    class: signal
+    pins:
+    - J1601.3
+    - D1601.IO1_A
+    - D1601.IO1_B
+    - R1606.1
+    - R1607.1
+    v: 3.47
+  ENV_SDA_SW:
+    class: signal
+    pins:
+    - U1602.4
+    - R1607.2
+    v: 3.47
+  ENV_VREF2:
+    class: signal
+    pins:
+    - U1602.7
+    - R1604.2
+    - C1604.1
     v: 3.47
   GND:
     class: power-high
@@ -3179,6 +3480,24 @@ nets:
     - J1402.4
     - U1501.4
     - C1501.2
+    - U1601.2
+    - C1601.2
+    - C1602.2
+    - R1601.2
+    - R1602.2
+    - C1603.2
+    - R1603.2
+    - U1602.1
+    - C1604.2
+    - D1601.GND
+    - J1601.1
+    - J1701.4
+    - Q1701.S
+    - R1703.2
+    - C1701.2
+    - D1701.2
+    - D1702.2
+    - D1703.2
     v: 0
   HUB_FG1:
     class: signal
@@ -3265,6 +3584,7 @@ nets:
     - R810.2
     - U901.3
     - U1501.2
+    - U1602.6
     v: 3.47
   I2C_A_SDA:
     class: signal
@@ -3276,6 +3596,7 @@ nets:
     - R809.2
     - U901.4
     - U1501.1
+    - U1602.5
     v: 3.47
   I2C_PI_SCL:
     class: signal
@@ -3760,6 +4081,12 @@ nets:
     - L1001.1
     - C1011.2
     v: 26.0
+  PORT1_ARM:
+    class: signal
+    pins:
+    - U801.39
+    - TP803.1
+    v: 3.47
   PORT1_EN:
     class: signal
     pins:
@@ -3779,6 +4106,12 @@ nets:
     class: analog-sense
     pins:
     - U801.49
+    v: 3.47
+  PORT2_ARM:
+    class: signal
+    pins:
+    - U801.48
+    - TP804.1
     v: 3.47
   PORT2_EN:
     class: signal
@@ -3906,22 +4239,37 @@ nets:
     pins:
     - U801.58
     v: 3.47
-  SPARE_GPIO31:
-    class: signal
-    pins:
-    - U801.39
-    - TP803.1
-    v: 3.47
-  SPARE_GPIO39:
-    class: signal
-    pins:
-    - U801.48
-    - TP804.1
-    v: 3.47
   SP_FLT_N:
     class: signal
     pins:
     - U801.37
+    v: 3.47
+  UI_BTN:
+    class: signal
+    pins:
+    - J1701.3
+    - R1704.1
+    - D1701.1
+    v: 3.47
+  UI_LED_A:
+    class: signal
+    pins:
+    - J1701.1
+    - R1701.2
+    - D1703.1
+    v: 3.47
+  UI_LED_D:
+    class: signal
+    pins:
+    - R1702.2
+    - Q1701.D
+    v: 3.47
+  UI_LED_K:
+    class: signal
+    pins:
+    - J1701.2
+    - R1702.1
+    - D1702.1
     v: 3.47
   VBAT_SYS:
     class: power-high

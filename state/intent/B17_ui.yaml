@@ -1,0 +1,48 @@
+# Intent netlist: panel button with LED ring (B17).
+#
+# LED drive: the button's LED voltage and current are not known (no datasheet in the repo), so the ring is switched
+#   low-side by Q1701 from BTN_LED (GPIO38, PWM; gpio_map.md) and both resistor values wait for the button's datasheet.
+#   Pin 1 does NOT carry +3V3_AON directly: R1701 sits between the rail and the connector so that a harness short of
+#   pin 1 to ground cannot pull down the MCU's own rail. R1702 is the drain-side footprint the task asks for; the LED
+#   current is set by R1701 + R1702 together (one of them may end up 0 ohm). If the ring needs more than 3.3 V this
+#   block must change (anode from another rail): open until the button is chosen.
+# Button: contact between pin 3 and pin 4 (GND). 10 k pull-up and 100 nF on the MCU side of the 1 k series resistor.
+#   Pressed level at the MCU = 3.3 V x 1 k / 11 k = 0.30 V (my arithmetic), under the RP2350 VIL of 0.8 V quoted in
+#   i2c_isolation.md section 2. Debounce: release 10 k x 100 nF = 1 ms, press 1 k x 100 nF = 0.1 ms; firmware debounces further.
+#   BTN_N is a wake source (gpio_map.md GPIO37) and idles high from +3V3_AON with the MCU blank.
+block: B17
+title: UI, panel button with LED ring
+sources: [state/calcs/gpio_map.md, state/SPEC.md (B17, connector table), requirements PRT-012 MCU-008]
+status: "PROPOSED. Open: button part and its LED voltage / current (R1701, R1702 values), 2N7002 and ESD diode datasheet files,
+  connectors.md does not exist (GH pin 1 position). SPEC row B17 says RGB status LED; a 4-pin header carries one LED ring only"
+components:
+  J1701: {role: "panel button with LED ring", part: SM04B-GHS-TB, lcsc: C189895, pins: 4, ds: MISSING,
+          note: "decided order: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND. Pin 1 position must be checked against the JST drawing"}
+  # --- LED ring driver (decided: low-side N-FET, 10 k gate pull-down, series resistor value TBD)
+  R1701: {role: "LED anode feed resistor from +3V3_AON; also limits a harness short on pin 1", value: "TBD pending the button's datasheet, 0603", pins: [1, 2]}
+  R1702: {role: "LED series resistor footprint, cathode to FET drain", value: "TBD pending the button's datasheet (may be 0 ohm), 0603", pins: [1, 2]}
+  Q1701: {role: "LED ring low-side switch", part: 2N7002, lcsc: C8545, pins: [D, G, S], ds: MISSING,
+          note: "gate threshold against a 3.3 V drive at -40 C and the pin order must be taken from its datasheet"}
+  R1703: {role: "BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)", value: "10k 1% 0402", pins: [1, 2]}
+  # --- button input (decided: 1 k series, 10 k pull-up and 100 nF on the MCU side)
+  R1704: {role: "button series resistor, connector to MCU", value: "1k 1% 0402", pins: [1, 2]}
+  R1705: {role: "BTN_N pull-up to +3V3_AON (gpio_map.md GPIO37)", value: "10k 1% 0402", pins: [1, 2]}
+  C1701: {role: "button debounce capacitor, MCU side", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  # --- ESD at the connector (PRT-012). Chosen with scripts/stock_q.py on 2026-11-29: C84374 Nexperia, stock 69,709
+  D1701: {role: "ESD diode on UI_BTN, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: MISSING}
+  D1702: {role: "ESD diode on UI_LED_K, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: MISSING}
+  D1703: {role: "ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: MISSING}
+nets:
+  # always-on rail: LED anode feed and button pull-up
+  +3V3_AON:  {pins: [R1701.1, R1705.2]}
+  # J1701 pin 1: LED anode side, behind R1701
+  UI_LED_A:  {class: signal, v: 3.47, pins: [J1701.1, R1701.2, D1703.1]}
+  # J1701 pin 2: LED cathode, to the FET drain via R1702
+  UI_LED_K:  {class: signal, v: 3.47, pins: [J1701.2, R1702.1, D1702.1]}
+  UI_LED_D:  {class: signal, v: 3.47, pins: [R1702.2, Q1701.D]}
+  # gate from GPIO38 (gpio_map.md), pull-down at the FET
+  BTN_LED:   {pins: [Q1701.G, R1703.1]}
+  # J1701 pin 3: button contact, ESD diode at the connector, then 1 k to the MCU net
+  UI_BTN:    {class: signal, v: 3.47, pins: [J1701.3, R1704.1, D1701.1]}
+  BTN_N:     {pins: [R1704.2, R1705.1, C1701.1]}
+  GND:       {pins: [J1701.4, Q1701.S, R1703.2, C1701.2, D1701.2, D1702.2, D1703.2]}

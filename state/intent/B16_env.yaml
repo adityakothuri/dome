@@ -1,0 +1,101 @@
+# Intent netlist: outside environmental sensor port (B16). Switched, current-limited 3.3 V + isolated I2C on a cable.
+#
+# Switch: TPS2553 on 3.3 V. VIN recommended range is 2.5 to 6.5 V and UVLO is 2.45 V max rising (tps2553.md section 4
+#   and section 5, p.5 to p.7), so +3V3_AON (3.3 V nominal, 3.47 V max) is inside the operating range.
+#   The TPS22916 of SPEC row B16 was rejected: no current limit or short-circuit protection on a cable that leaves the
+#   box, and a 0.4 mm WCSP that cannot be coated or inspected (tps22916.md CONCERNS 1, 2, 3).
+# Current limit, tps2553.md section 8 (p.16, p.17; RILIM in kohm, mA):
+#   IOSmin = 25230 / R^1.016   IOSnom = 23950 / R^0.977   IOSmax = 22980 / R^0.94
+#   R1601 = 210 k:  min 110.3  typ 129.0  max 150.8 mA  (equations alone; the datasheet table row is 110 / 130 / 150, p.6)
+#                   min 109.2  typ 129.0  max 152.3 mA  (with the 1% resistor tolerance)
+#   210 k is inside the 15 k to 232 k recommended range (p.4, p.5).
+# FAULT joins AUX_FLT_N (open drain, p.4). The single pull-up is R1403 in B14; none here.
+#
+# I2C isolator enable: taken from ENV_3V3, not from ENV_EN. Reasons, from pca9306.md and i2c_isolation.md:
+#   - EN is the gate of both pass FETs; "EN low = Disconnect" and the ports are high impedance (pca9306.md section 5, p.1, p.16).
+#   - The files forbid EN high while the reference rail is at 0 V: it "turns the reference transistor on towards a dead
+#     VREF1" and connects our pull-ups to the dead side; EN must never come from an RP2350 push-pull pin
+#     (pca9306.md CONCERN 2, i2c_isolation.md CONCERN 5). ENV_EN is such a pin, and ENV_EN high with ENV_3V3 at 0 V
+#     happens for real: during the switch's turn-on time (3 ms max), in UVLO, and whenever a shorted cable holds the
+#     switch in current limit or thermal shutdown.
+#   - With VREF1, VREF2 (200 k) and EN (10 k) all on ENV_3V3, as the Pi link does with PI_3V3 (i2c_isolation.md
+#     section 3, Figure 8-5 p.13), port off means all three are 0 V with no firmware involved, and a cable that shorts
+#     its 3.3 V also opens the isolator by itself, so bus A (charger, monitor, RTC) keeps running.
+#   - Cost: the TPS2553 has no output discharge (tps2553.md CONCERN 3), so ENV_3V3 and with it EN would decay only
+#     through the sensor. R1603 bleeds the rail so "off" is reached in a defined time (about 5 time constants of
+#     10 k x the capacitance on the rail: 50 ms for 1 uF; the cable and sensor board add to it).
+#   - This differs from gpio_map.md GPIO32 ("env port switch EN + its I2C isolator EN"): ENV_EN now reaches the
+#     isolator only through the switch. To be recorded in DECISIONS.md.
+#   - Not covered: a cable fault that holds SDA or SCL low while the port is on and its 3.3 V is healthy still stalls
+#     bus A until firmware drops ENV_EN (i2c_map.md firmware rule). The PCA9306 is a switch, not a buffer (p.19).
+#
+# Series resistors R1607, R1608 = 47 ohm, between the connector / ESD array and the isolator: they limit what is left
+#   of an ESD strike after D1601 into the PCA9306 (2 kV HBM only, pca9306.md CONCERN 7) and damp the cable edge.
+#   Cost in low level (my arithmetic): sensor pulling low sinks its own 4.7 k (0.70 mA) plus bus A's 10 k (0.33 mA);
+#   only the 0.33 mA crosses 47 ohm + 7 ohm RON max (p.6) = 18 mV added at the MCU. MCU pulling low: 0.70 mA x 54 ohm
+#   = 38 mV added at the sensor (more if the sensor board carries its own pull-ups: not known).
+# Cable-side pull-ups 4.7 k to ENV_3V3: total with bus A 10 k = 3.2 k, 1.03 mA, under the 3 mA / 6 mA figures
+#   (pca9306.md section 8, p.18).
+#
+# J1601 pin order: SPEC B16 and SNS-003 / CON-007 say "Qwiic pinout" but NO file in this repo writes the order down.
+#   The order below (1 GND, 2 3V3, 3 SDA, 4 SCL) is an INTENT CHOICE, UNVERIFIED. It must be checked against the
+#   Qwiic specification and against the sensor-end cable before the schematic.
+block: B16
+title: Outside environmental sensor port (switched 3.3 V, isolated I2C)
+sources: [state/datasheets/tps2553.md, state/datasheets/pca9306.md, state/datasheets/i2c_isolation.md, state/datasheets/tps22916.md (why rejected),
+          state/calcs/i2c_map.md, state/calcs/gpio_map.md, state/SPEC.md (B16), requirements PWR-027 PRT-010 SNS-003 MCU-008]
+status: "PROPOSED. Open: Qwiic pin order UNVERIFIED, connectors.md does not exist (GH pin 1 position), USBLC6-2SC6 pin numbers,
+  isolator enable source differs from gpio_map.md, switch part differs from SPEC row B16 (TPS22916)"
+components:
+  # --- power switch: tps2553.md section 2 pin table (SOT-23 DBV, p.4)
+  U1601: {role: "env port 3.3 V switch, active-high enable, constant-current limit", part: TPS2553DBVR, lcsc: C55266, pins: 6,
+          ds: state/datasheets/tps2553.md, note: "SOT-23 numbering only. Marking must read 2553, not 2552 (CONCERN 1)"}
+  C1601: {role: "U1601 IN bypass, at the pin (pin 1 row, p.4)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  C1602: {role: "U1601 IN local bulk: holds the MCU rail during a cable short. My addition", value: "10 uF 10 V X7R 0805", pins: [1, 2]}
+  R1601: {role: "U1601 current-limit resistor, about 0.13 A (see header)", value: "210k 1% 0402", pins: [1, 2],
+          note: "at the ILIM pin, traces as short as possible (p.16, p.25)"}
+  R1602: {role: "ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)", value: "10k 1% 0402", pins: [1, 2]}
+  C1603: {role: "ENV_3V3 output capacitor. Kept small: no discharge in the switch. My value, the datasheet gives none for non-USB use", value: "1 uF 16 V X7R 0603", pins: [1, 2]}
+  R1603: {role: "ENV_3V3 bleed, so the rail and the isolator enable fall in a defined time (see header)", value: "10k 1% 0402", pins: [1, 2]}
+  # --- I2C isolator: pca9306.md section 2 pin table (DCT, p.4); wiring per i2c_isolation.md section 3 (Figure 8-5, p.13)
+  U1602: {role: "isolating switch between bus A and the sensor cable", part: PCA9306DCTR, lcsc: C123752, pins: 8, ds: state/datasheets/pca9306.md}
+  R1604: {role: "U1602 VREF2 resistor, mandatory, never direct (p.11, p.21)", value: "200k 1% 0402", pins: [1, 2]}
+  C1604: {role: "U1602 VREF2 filter, as close to the pin as possible (p.18, p.22)", value: "100 pF 50 V C0G 0402", pins: [1, 2]}
+  R1605: {role: "U1602 EN from ENV_3V3 (see header)", value: "10k 1% 0402", pins: [1, 2]}
+  R1606: {role: "cable-side SDA pull-up to ENV_3V3", value: "4.7k 1% 0402", pins: [1, 2]}
+  R1609: {role: "cable-side SCL pull-up to ENV_3V3", value: "4.7k 1% 0402", pins: [1, 2]}
+  R1607: {role: "SDA series resistor between connector / ESD and isolator (see header)", value: "47 ohm 1% 0402", pins: [1, 2]}
+  R1608: {role: "SCL series resistor between connector / ESD and isolator (see header)", value: "47 ohm 1% 0402", pins: [1, 2]}
+  # --- ESD at the connector (PRT-010). Chosen with scripts/stock_q.py on 2026-11-29: C7519 STMicroelectronics, stock 46,686
+  D1601: {role: "ESD array on ENV_SDA, ENV_SCL and ENV_3V3, at J1601 (same part as D1401 and D1801)", part: USBLC6-2SC6, lcsc: C7519,
+          pins: [IO1_A, IO1_B, IO2_A, IO2_B, VBUS, GND], ds: MISSING,
+          note: "pins are function names; numbers, working voltage and clamp level at a 3.3 V rail come from its datasheet later"}
+  J1601: {role: "env sensor cable to the M8 bulkhead (BME688 + SHTC3)", part: SM04B-GHS-TB, lcsc: C189895, pins: 4, ds: MISSING,
+          note: "pin order is an intent choice, UNVERIFIED: the Qwiic order is not written in any repo file. Pin 1 position must be checked against the JST drawing"}
+  TP1601: {role: "test point ENV_3V3", pins: [1]}
+nets:
+  # tps2553.md pin 1 IN (p.4): 3.3 V always-on rail, 100 nF at the pin
+  +3V3_AON:  {pins: [U1601.1, C1601.1, C1602.1]}
+  # tps2553.md pin 6 OUT (p.4). pca9306.md pin 2 VREF1: direct to the supply (p.21). Pull-ups, 200 k and EN resistor all on this rail
+  ENV_3V3:   {class: power, v: 3.47, i: 0.16, pins: [U1601.6, C1603.1, R1603.1, U1602.2, R1604.1, R1605.1, R1606.2, R1609.2, D1601.VBUS, J1601.2, TP1601.1],
+              note: "i = IOSmax with resistor tolerance (152 mA). A dead short draws that from +3V3_AON, the MCU's own rail"}
+  # tps2553.md pin 5 ILIM (p.4): resistor to GND only
+  ENV_ILIM:  {class: signal, v: 3.47, pins: [U1601.5, R1601.1]}
+  # tps2553.md pin 3 EN (p.4), section 6: external pull-down mandatory
+  ENV_EN:    {pins: [U1601.3, R1602.1]}
+  # tps2553.md pin 4 FAULT (p.4): open drain, pull-up is R1403 in B14
+  AUX_FLT_N: {pins: [U1601.4]}
+  # pca9306.md pin 7 VREF2 (p.4): 200 k to the rail, 100 pF to GND
+  ENV_VREF2: {class: signal, v: 3.47, pins: [U1602.7, R1604.2, C1604.1]}
+  # pca9306.md pin 8 EN (p.4): from ENV_3V3 through 10 k, Figure 8-5 (p.13)
+  ENV_ISO_EN: {class: signal, v: 3.47, pins: [U1602.8, R1605.2]}
+  # pca9306.md pins 5 SDA2, 6 SCL2 (p.4): side 2 = bus A, pull-ups are B8's pair to +3V3_AON (i2c_isolation.md section 3 puts the always-on side on side 2)
+  I2C_A_SDA: {pins: [U1602.5]}
+  I2C_A_SCL: {pins: [U1602.6]}
+  # pca9306.md pins 4 SDA1, 3 SCL1 (p.4): side 1 = cable, behind the series resistors
+  ENV_SDA_SW: {class: signal, v: 3.47, pins: [U1602.4, R1607.2]}
+  ENV_SCL_SW: {class: signal, v: 3.47, pins: [U1602.3, R1608.2]}
+  # cable side: connector, ESD array, pull-up, series resistor. J1601 order: intent choice, UNVERIFIED (see header)
+  ENV_SDA:   {class: signal, v: 3.47, pins: [J1601.3, D1601.IO1_A, D1601.IO1_B, R1606.1, R1607.1]}
+  ENV_SCL:   {class: signal, v: 3.47, pins: [J1601.4, D1601.IO2_A, D1601.IO2_B, R1609.1, R1608.1]}
+  GND:       {pins: [U1601.2, C1601.2, C1602.2, R1601.2, R1602.2, C1603.2, R1603.2, U1602.1, C1604.2, D1601.GND, J1601.1]}
