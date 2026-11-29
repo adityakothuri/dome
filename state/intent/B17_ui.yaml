@@ -26,7 +26,7 @@ components:
   R1702: {role: "LED series resistor footprint, cathode to FET drain", value: "TBD pending the button's datasheet (may be 0 ohm), 0603", pins: [1, 2]}
   Q1701: {role: "LED ring low-side switch", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
           note: "D-016 F10 / F-36: replaces 2N7002 (not specified at a 3.3 V gate). Pins 1 G, 2 S, 3 D (nx138bk.md section 2, DS p.2). Threshold about 1.65 V max at -40 C against a 2.62 V minimum drive. About 20 mA: 0.1 V drop max at 25 C, about 0.145 V at 85 C, to count against the LED forward voltage (nx138bk.md concern 3)"}
-  R1703: {role: "BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)", value: "8.2k 1% 0402", pins: [1, 2],
+  R1703: {role: "BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)", value: "4.7k 1% 0402", pins: [1, 2],
           note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no divider. Costs 0.42 mA from the always-on rail at 100 % PWM [calc]"}
   # --- button input (decided: 1 k series, 10 k pull-up and 100 nF on the MCU side)
   R1704: {role: "button series resistor, connector to MCU", value: "1k 1% 0402", pins: [1, 2]}

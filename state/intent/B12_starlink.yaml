@@ -52,9 +52,9 @@ components:
 
   # Logic-side resistors (calc sections 10, 12 'Default off' and BOM 'RPD x2', 'RFLT'; gpio_map.md GPIO23, GPIO24, GPIO26; lm74910-q1.md pin row 12, Figure 9-1 p.26)
   R1210: {role: "RFLT, FLT pull-up to +3V3_AON", value: "10k 1% 0603", pins: [1, 2]}
-  R1211: {role: "SL_SW_EN pull-down: switch OFF with a blank MCU (PWR-009, MCU-008)", value: "8.2k 1% 0603", pins: [1, 2],
+  R1211: {role: "SL_SW_EN pull-down: switch OFF with a blank MCU (PWR-009, MCU-008)", value: "4.7k 1% 0603", pins: [1, 2],
           note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down on the EN + SLEEP pins, no divider. MCU pin high drives 0.42 mA into it at 3.47 V [calc]"}
-  R1220: {role: "SL_BOOST_EN pull-down, MCU side of R1219: boost OFF with a blank MCU (MCU-008)", value: "8.2k 1% 0603", pins: [1, 2],
+  R1220: {role: "SL_BOOST_EN pull-down, MCU side of R1219: boost OFF with a blank MCU (MCU-008)", value: "4.7k 1% 0603", pins: [1, 2],
           note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. It is on the MCU side of the 10 k series resistor R1219, so it forms no divider with it: UVLO/EN still gets the pin voltage through R1219 (which stays 10 k: >= 5 k is required, p.18)"}
 
   # SL_VIN clamp (calc section 13 PRT-005 "A clamp diode on VSL_IN is required", CONCERNS 12 and BOM 'D clamp'; lm74910-q1.md p.38)

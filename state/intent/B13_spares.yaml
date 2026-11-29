@@ -66,9 +66,9 @@ components:
   C1314: {role: "output 2 C(dVdT), dVdT to GND (6.7 ms ramp at 14.6 V; 0.10 A into 47 uF)", value: "22 nF 10% X7R 0603, >= 16 V", pins: [1, 2]}
 
   # Default OFF (tps1663.md pin row 13 and section 6 "SHDN floats ON"; gpio_map.md GPIO27, GPIO28; F-17; MCU-008; arithmetic item 1 above)
-  R1304: {role: "SP1_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "8.2k 1% 0603", pins: [1, 2],
+  R1304: {role: "SP1_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "4.7k 1% 0603", pins: [1, 2],
           note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Numbers in arithmetic item 1 above. MANDATORY: if this resistor is missing or open the output is ON (tps1663.md CONCERNS 5)"}
-  R1314: {role: "SP2_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "8.2k 1% 0603", pins: [1, 2],
+  R1314: {role: "SP2_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "4.7k 1% 0603", pins: [1, 2],
           note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Numbers in arithmetic item 1 above. MANDATORY: if this resistor is missing or open the output is ON"}
 
   # Fault line (tps1663.md pin row 15 p.6: open drain; gpio_map.md GPIO29 and rule 3: both FLT pins wire-ORed, one 10 k to +3V3_AON)

@@ -58,7 +58,7 @@ components:
   C1602: {role: "U1601 IN local bulk: holds the MCU rail during a cable short. My addition", value: "10 uF 10 V X7R 0805", pins: [1, 2]}
   R1601: {role: "U1601 current-limit resistor, about 0.13 A (see header)", value: "210k 1% 0402", pins: [1, 2],
           note: "at the ILIM pin, traces as short as possible (p.16, p.25)"}
-  R1602: {role: "ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)", value: "8.2k 1% 0402", pins: [1, 2],
+  R1602: {role: "ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)", value: "4.7k 1% 0402", pins: [1, 2],
           note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down at the EN pin, no divider. Costs 0.42 mA from the always-on rail while the port is on [calc]"}
   C1603: {role: "ENV_3V3 output capacitor. Kept small: no discharge in the switch. My value, the datasheet gives none for non-USB use", value: "1 uF 16 V X7R 0603", pins: [1, 2]}
   R1603: {role: "ENV_3V3 bleed, so the rail and the isolator enable fall in a defined time (see header)", value: "10k 1% 0402", pins: [1, 2]}

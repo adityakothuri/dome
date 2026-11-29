@@ -72,13 +72,13 @@ components:
   R110: {role: "FB RTOP, CHG_BAT to FB (CRITIC 2026-11-29 revision L1: the text said VBAT_SYS; the net was already CHG_BAT)", value: "249k 0.1% 0805", pins: [1, 2]}
   R111: {role: "FB RBOT, FB to FBG (always fitted: 13.5 V hold)", value: "32.0k 0.1% 0603", pins: [1, 2]}
   R112: {role: "FB RSW, FB to Q105 drain (in parallel when Q105 is on: 14.2 V absorb)", value: "523k 1% 0603", pins: [1, 2]}
-  R113: {role: "Q105 gate pull-down (MCU-008)", value: "8.2k 1% 0603", pins: [1, 2],
+  R113: {role: "Q105 gate pull-down (MCU-008)", value: "4.7k 1% 0603", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no series resistor, no divider. NX138BK threshold 0.5 V min at 25 C, 0.33 V at 85 C (nx138bk.md section 5, p.7, Fig. 12 p.9): a gate left above that moves the hold voltage toward absorb; the file states only that 8.2 k overcomes the leak, not the pad voltage left: bench check on an A2 part"}
 
   # ICHG (bq25756.md 5.2 eq. 4 p.24; calc section 2), ILIM_HIZ (5.4 p.29; calc section 3), FSW (5.10 Table 6-2 p.22; calc section 6)
   R114: {role: "RICHG1, ICHG to PGND (3.0 A default ceiling)", value: "16.5k 1% 0603", pins: [1, 2]}
   R115: {role: "RICHG2, ICHG to Q106 drain (in parallel when Q106 is on: 8.0 A)", value: "10k 1% 0603", pins: [1, 2]}
-  R116: {role: "Q106 gate pull-down", value: "8.2k 1% 0603", pins: [1, 2],
+  R116: {role: "Q106 gate pull-down", value: "4.7k 1% 0603", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no divider. As R113: a gate left above the 0.5 V minimum threshold raises the charge ceiling toward 8 A"}
   R117: {role: "RILIM, ILIM_HIZ to PGND (7.0 A input limit with 5 mohm RAC_SNS)", value: "2.87k 1% 0603", pins: [1, 2]}
   R118: {role: "RFSW, FSW_SYNC to PGND (250 kHz)", value: "133k 1% 0603", pins: [1, 2]}
@@ -92,7 +92,7 @@ components:
   # CE strap pair: "CE pin must be pulled HIGH or LOW, do not leave floating" (pin 7 row, p.3). ONE of the two is fitted.
   R121: {role: "CE pull-up to +3V3_AON (charger OFF with a blank MCU)", value: "10k 1% 0603", pins: [1, 2], dnp: true,
          note: "Gate 1 decision (D-009 item 1, bq25756.md CONCERNS 2): fit R121 or R122, never both, never neither"}
-  R122: {role: "CE pull-down to GND (charger ON with a blank MCU)", value: "8.2k 1% 0603", pins: [1, 2],
+  R122: {role: "CE pull-down to GND (charger ON with a blank MCU)", value: "4.7k 1% 0603", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Costs 0.42 mA while the MCU holds CE high (charger disabled) [calc]: count it in the idle budget if that state is held without PV. The DNP alternative R121 is a pull-up and stays 10 k: the erratum says the pull-up direction still works (rp2350b.md 5.1). Drawn as the fitted one because the calc's 13.5 V / 3 A no-firmware defaults assume the charger runs without the MCU. Gate 1 decides"}
 
   # Open-drain outputs, 10 k to the pull-up rail (pin rows 3, 4, 5, 6, p.3). Abs max 6 V on INT/STAT1/STAT2, 40 V on PG (p.6): 3.47 V is inside.

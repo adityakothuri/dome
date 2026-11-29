@@ -59,9 +59,12 @@ BAT_ALWAYS = [
     ("Battery TVS leakage", 1, 2, "datasheets/tvs_bat_smdj16a.md"),
     ("Diode-OR and FET leakages", 0.5, 5, "calcs/always_on.md, bsc070n10ls5.md (25 C limits)"),
     ("Leakage-return diode D302 PMEG10010ELR at 14.6 V (kept by D-017; not in the stage total)", D302_TYP[25], D302_TYP[85] * D302_X,
-     "datasheets/pmeg10010elr.md section 5 (p.5, Fig. 5 p.6): typ column = 25 C typical; max column = 85 C typical [curve] x 7 (ASSUMED, the sheet gives NO maximum). See section 'Diodes D302, D303'"),
+     "datasheets/pmeg10010elr.md section 5 (p.5, Fig. 5 p.6): typ column = 25 C typical; max column = 85 C typical [curve] x 7 (ASSUMED, the sheet gives NO maximum). See section 'Diodes D302, D303, D305'"),
     ("Gate-clamp feed diode D303 PMEG10010ELR at 14.6 V (new, D-017; not in the stage total) + Q304 collector cutoff", D302_TYP[25] + Q304_ICEX, D302_TYP[85] * D302_X + Q304_ICEX,
      "same part and bias as D302 (calcs/battery_input_stage.md 4.4, 4.8 fourth row); Q304 MMBT3904L 50 nA max (datasheets/mmbt3904l.md section 5, p.2), no typical: maximum in both columns"),
+    ("Enable clamp diode D305 PMEG10010ELR at about 4.9 V (added after the battery-stage critic; not in the stage total)", D302_TYP[25], D302_TYP[85] * D302_X,
+     "intent B03_hub.yaml D305 (anode GND, cathode on the enable delay node HUB_RB_ENF, one third of the pack voltage); same leakage figures as D302, which are for 10 to 15 V, so an upper estimate at 4.9 V. "
+     "Its leakage is drawn through the 440 k enable feed and adds to the battery current by at most its own value"),
     ("NX138BK Q105 (FB leg) and Q106 (ICHG leg) off-state leakage, 2 parts", 2, 2,
      "datasheets/nx138bk.md section 5 (p.7): IDSS 1 uA max each at 60 V, 25 C; no typical, nothing above 25 C (NOT FOUND): 25 C maximum in both columns. "
      "Q105 is bounded at 18.9 uA by R110 + R112 whatever the FET does. Whether the ICHG pin is biased with no PV is NOT FOUND"),
@@ -126,6 +129,9 @@ L = ["# Idle budget: battery current with the Pi off (PWR-010)\n",
      f"3. **Added: D303 (gate-clamp feed diode, same PMEG10010ELR) with Q304's collector cutoff**, {D302_TYP[25] + Q304_ICEX:.3f} uA typ / {D302_TYP[85] * D302_X + Q304_ICEX:.2f} uA max. "
      "It is the only always-biased part of the new stage that the stage figure leaves out and that carries bias in normal use. Checked and not added: D304 (in parallel with the conducting Q301, no reverse voltage), "
      "Q303 (on, no off-state leakage path), R303 (no voltage across it with the pack on the bus), C304 and C305 (ceramic, no leakage figure in any file).",
+     f"3a. **Added: D305 (enable clamp diode, PMEG10010ELR), new in `B03_hub.yaml` after the battery-stage critic** (DECISIONS D-017 as amended): {D302_TYP[25]:.3f} uA typ / {D302_TYP[85] * D302_X:.0f} uA ASSUMED hot maximum. "
+     f"`battery_input_stage.md` 4.8 does not know this part yet. For the budget it is nothing; for the enable threshold it is not: {D302_TYP[85] * D302_X:.0f} uA through the divider's 147 k source would lower EN by "
+     f"{D302_TYP[85] * D302_X * 1e-6 * 146.7e3:.1f} V (about {D302_TYP[85] * 1e-6 * 146.7e3:.2f} V at the 1 uA typical figure): the block file already asks for that recheck, in that calc, not here.",
      f"4. **Conditional line added for the CE pull-down R122, now 8.2 k (F-39):** {CE_HI[1]:.0f} / {CE_HI[2]:.0f} uA at the battery if firmware holds the charger disabled (CE high) with no PV. Not in the totals.",
      "5. Earlier the same day (kept): four 35SVPF39M polymers at 273 uA max each; TLV8802 buffer; conditional switched FB leg; NX138BK rows; battery A = CU-JAS351; env port switch; PG pull-up 100 k.",
      f"6. **Headline:** typical {typ_lo:.0f} to {typ_hi:.0f} uA and worst case {w_lo:.0f} to {w_hi:.0f} uA before the polymers (previous issue: 228 to 585 and 476 to 1125); "
@@ -144,14 +150,14 @@ L.append(f"| {OSCON[0]} | not stated | {OSCON[2]:g} | {OSCON[3]} |")
 L.append(f"| CONDITIONAL, not in the totals: {FB_LEG[0]} | {FB_LEG[1]:.1f} | {FB_LEG[2]:.1f} | {FB_LEG[3]} |")
 L.append(f"| CONDITIONAL, not in the totals: {CE_HI[0]} | {CE_HI[1]:.0f} | {CE_HI[2]:.0f} | {CE_HI[3]} |")
 L += ["",
-      "### Diodes D302, D303 against temperature (`pmeg10010elr.md` section 5; reverse voltage 10 to 15 V; figures per diode)\n",
+      "### Diodes D302, D303, D305 against temperature (`pmeg10010elr.md` section 5; reverse voltage 10 to 15 V; figures per diode)\n",
       "| Junction temperature | Typical leakage (uA) | Basis | Maximum |",
       "|---|---|---|---|",
       f"| 25 C | {D302_TYP[25]:.3f} | Table 7 (p.5), typ at 10 V | not given (the only 25 C maximum is 150 nA at 100 V) |",
       f"| 60 C | {D302_TYP[60]:.1f} | log interpolation between the 25 C and 85 C curves, made in `pmeg10010elr.md`: an estimate, not a datasheet figure | not given |",
       f"| 85 C | {D302_TYP[85]:.1f} | Fig. 5 (p.6) [curve] | not given; {D302_TYP[85]*D302_X:.0f} uA if the 125 C max / typ ratio of {D302_X:.0f} applied (ASSUMED) |",
       "",
-      f"The two diodes do not move the result: at most {2*D302_TYP[85]*D302_X:.0f} uA ASSUMED hot for the pair, {100*2*D302_TYP[85]*D302_X/LIMIT:.1f} % of the 1 mA line. "
+      f"The three diodes (D302, D303, D305) do not move the result: at most {3*D302_TYP[85]*D302_X:.0f} uA ASSUMED hot together, {100*3*D302_TYP[85]*D302_X/LIMIT:.1f} % of the 1 mA line. "
       "D702 (same part, the solar leg of the diode-OR) is reverse biased by the battery at night as well; it is inside the \"Diode-OR and FET leakages\" row.",
       "",
       "## Totals at the battery (polymer capacitor leakage NOT included in the first two columns, see below)\n",
@@ -213,7 +219,7 @@ L += ["",
       "4. The MCU must sleep in a P1 state. Awake it draws about 15.5 mA at 3.3 V (about 5 mA at the battery). The typical-only P1.0 figure (166 uA) is the second-largest line on the 3.3 V rail; P1.3 (RAM off) would save about 100 uA.",
       "5. The Pi buck's power-good pull-up (100 k, R1008) costs 33 uA whenever the Pi is off with the load disconnect closed; a 1 M pull-up would cut it to 3 uA (check the MCU pin's leakage first). `gpio_map.md` now says 100 k as well.",
       "6. With both ports on, the port sense and controllers add about 150 uA at the battery. A B pack adds 4.5 Ah, so this is immaterial in energy terms, but it counts against the 1 mA line as written.",
-      f"7. The new small parts do not matter: D302 and D303 at most {D302_TYP[85]*D302_X:.0f} uA each (ASSUMED hot maximum), the TLV8802 buffer 1.3 uA, three NX138BK 1 uA each at 25 C (hot: NOT FOUND). "
+      f"7. The new small parts do not matter: D302, D303 and D305 at most {D302_TYP[85]*D302_X:.0f} uA each (ASSUMED hot maximum), the TLV8802 buffer 1.3 uA, three NX138BK 1 uA each at 25 C (hot: NOT FOUND). "
       "The redesigned battery input stage adds 23.6 uA typical / 26.4 uA maximum over the old one. "
       f"The switched FB leg is {FB_LEG[2]:.0f} uA if firmware leaves CHG_VABS high in the dark: small, but it is a firmware rule, not a hardware guarantee.",
       f"8. **Self-drain with battery A = CU-JAS351, {PACK_WH} Wh, {PACK_AH} Ah** (D-015; SPEC 1.1 B-pack row for the capacity; all of it taken as usable, the pack's own self-discharge is NOT FOUND). "

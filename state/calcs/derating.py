@@ -2,7 +2,8 @@
 """Derating table for the power-path parts that have a datasheet file (REL-002, INT-003). Writes derating.md.
 
 Scope: FETs, diodes, TVS parts, inductors, sense resistors, fuses, connectors and bulk capacitors named in
-state/intent/B01, B02, B03, B04, B07, B10, B12, B13 (read-only; `part:` and `ds:` fields as they stood on 2026-11-29).
+state/intent/B01, B02, B03, B04, B07, B10, B12, B13 (read-only; `part:` and `ds:` fields as they stood on 2026-11-29,
+after D-017 and the F-39 pass).
 
 Nothing is typed from memory and nothing is estimated here:
 - every RATING names a file in state/datasheets/ and the page that file cites;
@@ -34,6 +35,7 @@ AO = "calcs/always_on.md"
 PI = "calcs/pi_rail.md"
 PS = "calcs/port_switch.md"
 SP = "calcs/spares.md"
+BI = "calcs/battery_input_stage.md"
 
 # values copied from calcs, used more than once
 CLAMP_PV = 87.1          # V, PV TVS at full pulse current: calcs/pv_input.md section 2
@@ -63,11 +65,24 @@ A(("FET", "Q201", "BSC070N10LS5", "drain current, input limit maximum", 14, "A",
 A(("FET", "Q105 (B1 FB leg)", "NX138BKVL", "VDS, FB node at the highest register code", 60, "V", "nx138bk.md section 3 (p.3)", 1.566, f"{CH} section 1", "V80", "small-signal part, listed because it is a FET in B01"))
 A(("FET", "Q106 (B1 ICHG leg)", "NX138BKVL", "VDS", 60, "V", "nx138bk.md section 3 (p.3)", None, "NOT FOUND in a calc (nx138bk.md section 11 item 5, a datasheet-notes file, says <= 3.47 V on any drain)", "V80", ""))
 A(("FET", "Q1002 (B10 Pi shutdown stage)", "NX138BKVL", "VDS", 60, "V", "nx138bk.md section 3 (p.3)", None, "NOT FOUND in a calc (same pointer: <= 3.47 V)", "V80", ""))
-A(("FET", "Q301 (B3 reverse-battery, battery side)", "SQJA36EP", "VDS, battery TVS clamp, hot", 40, "V", "sqja36ep.md section 3 (p.1)", CLAMP_BAT[1], f"{BS} section 2 (row Q301, Q302)", "V80", "65 % at 25 C"))
-A(("FET", "Q302 (B3 reverse-battery, bus side)", "SQJA36EP", "VDS, reversed pack with the bank live", 40, "V", "sqja36ep.md section 3 (p.1)", 29.2, f"{BS} section 4.1", "V80", ""))
-A(("FET", "Q302", "SQJA36EP", "VDS, reversed pack AND the bus at the full TVS clamp", 40, "V", "sqja36ep.md section 3 (p.1)", 40.6, f"{BS} section 4.1, concern 9", "V80",
-   "double event; a 60 V FET is proposed there"))
-A(("FET", "Q301, Q302", "SQJA36EP", "drain current, battery A maximum", 234, "A", "sqja36ep.md section 3 (p.1): 234 A at TC 125 C (no ambient-rated figure in the file)", 7.3, f"{BS} section 5", "I80", "case-rated figure; loss 110 to 203 mW for the pair"))
+A(("FET", "Q301 (B3 input stage, battery side)", "SQJA36EP", "VDS, battery TVS clamp, hot", 40, "V", "sqja36ep.md section 3 (p.1)", CLAMP_BAT[1], f"{BS} section 2 (row Q301)", "V80",
+   f"65 % at 25 C. With the stage off and the bus at 0 V it holds the pack voltage, 14.6 V = 36 % ({BI} section 4.6)"))
+A(("FET", "Q302 (B3 input stage, bus side; D-017)", "BSC014N06NS", "VDS, reversed pack with the bank live", 60, "V", "bsc014n06ns.md section 5 (p.5): V(BR)DSS minimum", 29.2, f"{BI} section 4.6", "V80",
+   "was SQJA36EP, 40 V: 73 %"))
+A(("FET", "Q302", "BSC014N06NS", "VDS, reversed pack AND the bus at the full TVS clamp", 60, "V", "bsc014n06ns.md section 5 (p.5)", 40.6, f"{BI} section 4.6", "V80",
+   "double event. Was 102 % of the 40 V part: this row was a FAIL in the previous issue"))
+A(("FET", "Q301", "SQJA36EP", "drain current, battery A maximum", 234, "A", "sqja36ep.md section 3 (p.1): 234 A at TC 125 C (no ambient-rated figure in the file)", 7.3, f"{BS} section 5", "I80", "case-rated figure"))
+A(("FET", "Q302", "BSC014N06NS", "drain current, battery A maximum", 31, "A", "bsc014n06ns.md section 3 (Table 2, p.3): 31 A at TA 25 C, RthJA 50 K/W. No 45 C figure (NOT FOUND)", 7.3, f"{BS} section 5", "I80",
+   f"ambient-rated figure. Loss for the pair 143 mW at 25 C max, 221 mW at 125 C ({BI} section 4.5)"))
+A(("FET", "Q301, Q302", "SQJA36EP / BSC014N06NS", "gate to source, highest gate drive", 20, "V", "sqja36ep.md section 3 (p.1): VGS +/-20 V; bsc014n06ns.md section 3 (Table 2, p.3): -20 to +20 V", 13.9, f"{BI} section 4.6", "V80",
+   f"with a reversed pack the clamp Q304 holds it near 0 V; without the clamp it would be 8.7 V (bus dead) or 17.5 V (bus live) ({BI} section 4.4)"))
+A(("FET", "Q303 (B3 bypass switch; D-017)", "BSS84L", "VDS, bus dead, pack reversed", 50, "V", "bss84l.md section 3 (p.1)", 14.6, f"{BI} section 4.2, section 4.6", "V80", ""))
+A(("FET", "Q303", "BSS84L", "gate to source at the 26.0 V bus clamp (0.6 x bus)", 20, "V", "bss84l.md section 3 (p.1): VGS +/-20 V", 15.6, f"{BI} section 4.2", "V80",
+   "2 points inside the rule, in a clamped surge only; 8.8 V = 44 % at 14.6 V. At the hot clamp (27.6 V) 0.6 x bus is 16.6 V = 83 % [calc]: not in that calc, which uses 26.0 V"))
+A(("FET", "Q303", "BSS84L", "drain current, reversed pack on a live 14.6 V bus (through R303)", 0.130, "A", "bss84l.md section 3 (p.1): 130 mA at TA 25 C", 6.2e-3, f"{BI} section 4.2", "I80", "body diode 3.1 mA while a pack pre-charges a dead bus"))
+A(("FET", "Q304 (B3 gate clamp; D-017)", "MMBT3904L", "collector to emitter = the FET gate drive", 40, "V", "mmbt3904l.md section 3 (p.1): VCEO", 13.9, f"{BI} section 4.4, section 4.6", "V80", "bipolar transistor, listed with the FETs of the stage"))
+A(("FET", "Q304", "MMBT3904L", "reverse base-emitter voltage if D303 leaked", 6.0, "V", "mmbt3904l.md section 3 (p.1): VEBO", 1.3, f"{BI} section 4.4", "V80", ""))
+A(("FET", "Q304", "MMBT3904L", "collector current, C303 discharging with the bus live (peak)", 0.200, "A", "mmbt3904l.md section 3 (p.1): IC continuous", 2.9e-3, f"{BI} section 4.4", "I80", "a pulse of about 220 us"))
 A(("FET", "Q601, Q602 (B6 load disconnect)", "SQJA36EP", "VDS, battery TVS clamp, hot", 40, "V", "sqja36ep.md section 3 (p.1)", CLAMP_BAT[1], f"{BS} section 2 (row Q601, Q602, Q1201)", "V80", "65 % at 25 C"))
 A(("FET", "Q601, Q602", "SQJA36EP", "drain current, Starlink 66 W + Pi 5 A at 9.2 V", 234, "A", "sqja36ep.md section 3 (p.1): 234 A at TC 125 C", 10.9, f"{BS} section 1.2 (base load row)", "I80", "PWR-023. Both spares at their limit would add 2 x 3.66 A (calcs/spares.md section 1)"))
 A(("FET", "Q1201, Q1202 (B12 input switch)", "SQJA36EP", "VDS, battery TVS clamp", 40, "V", "sqja36ep.md section 3 (p.1)", CLAMP_BAT[1], f"{BO} section 12 (26.0 V = 65 %); hot figure {BS} section 2", "V80", ""))
@@ -88,9 +103,17 @@ A(("Diode", "D101, D102", "PMEG10010ELR", "average forward current (bootstrap re
 A(("Diode", "D103 (DNP, across Q102)", "FSV12100V", "reverse voltage, PV TVS at full pulse", 100, "V", "fsv12100v.md section 3 (p.1)", CLAMP_PV, f"{PV} section 2", "V80", "footprint only, not fitted"))
 A(("Diode", "D104 (DNP, across Q104)", "FSV12100V", "reverse voltage, battery TVS clamp, hot", 100, "V", "fsv12100v.md section 3 (p.1)", CLAMP_BAT[1], f"{BS} section 2 (row Q103, Q104: the same two nodes)", "V80", "footprint only, not fitted"))
 A(("Diode", "D202 (B2 gate clamp)", "BZT52C12", "dissipation at 0.75 mA (87 V surge) x 12.7 V max", 0.370, "W", "bzt52c12.md section 3 (D p.2): 370 mW at 25 C ambient", 0.75e-3 * 12.7, f"{PV} section 3 (0.75 mA) x VZ max [calc]", "NONE",
-   "runs at 0.40 to 0.75 mA, below its 5 mA test current (F-34). Intent says ds: MISSING; the file exists"))
-A(("Diode", "D302 (B3 reversed-pack clamp)", "PMEG10010ELR", "reverse voltage, battery TVS clamp, hot", 100, "V", "pmeg10010elr.md section 3 (p.2)", CLAMP_BAT[1], f"{BS} section 4.2", "V80", "forward duty: 0.66 mA with a reversed pack"))
-A(("Diode", "D701 (B7 battery leg)", "PMEG10010ELR", "reverse voltage in a PV surge", 100, "V", "pmeg10010elr.md section 3 (p.2)", 71, f"{AO} section 1, section 12", "V80", "43 V steady. Intent says ds: MISSING; the file exists"))
+   "runs at 0.40 to 0.75 mA, below its 5 mA test current (F-34)"))
+A(("Diode", "D302 (B3 leakage return on BAT_BANK)", "PMEG10010ELR", "reverse voltage, battery TVS clamp, hot", 100, "V", "pmeg10010elr.md section 3 (p.2)", CLAMP_BAT[1], f"{BS} section 2 (row D302, D303)", "V80",
+   f"forward duty with a reversed pack on a dead bus is now leakage only, 1.1 uA at 25 C ({BI} section 4.3); it was 0.66 mA with the 22 k bypass"))
+A(("Diode", "D303 (B3 gate-clamp feed; D-017)", "PMEG10010ELR", "reverse voltage, source node at the bus clamp", 100, "V", "pmeg10010elr.md section 3 (p.2)", 26.0, f"{BI} section 4.6", "V80", "14.6 V in normal use"))
+A(("Diode", "D305 (B3 enable clamp; added after the battery-stage critic)", "PMEG10010ELR", "reverse voltage, enable delay node at the bus clamp", 100, "V", "pmeg10010elr.md section 3 (p.2)", 8.7, f"{BI} section 4.6 (C304 row: the same node; D305 itself is not in that calc yet)", "V80",
+   "4.9 V in normal use. Conducts only after a reversed pack is unplugged (B03_hub.yaml D305 note)"))
+A(("Diode", "D304 (B3, across Q301; D-017)", "PMEG10010ELR", "reverse voltage, stage off with a pack fitted", 100, "V", "pmeg10010elr.md section 3 (p.2)", 14.6, f"{BI} section 4.6", "V80",
+   "no reverse voltage while the stage conducts"))
+A(("Diode", "D304", "PMEG10010ELR", "forward current with a reversed pack (clamp base current + Q302 leakage)", 1, "A", "pmeg10010elr.md section 3 (p.2): IF(AV) 1 A", 3.9e-6, f"{BI} section 4.4", "NONE",
+   "carries no sustained current in normal use (the FET channel is in parallel). Its forward VOLTAGE is the open point: 0.21 V typ at 25 C against the 0.3 V SRC pin limit, bench test B1"))
+A(("Diode", "D701 (B7 battery leg)", "PMEG10010ELR", "reverse voltage in a PV surge", 100, "V", "pmeg10010elr.md section 3 (p.2)", 71, f"{AO} section 1, section 12", "V80", "43 V steady"))
 A(("Diode", "D701", "PMEG10010ELR", "forward current", 1, "A", "pmeg10010elr.md section 3 (p.2): IF(AV) 1 A", 0.067, f"{AO} section 12 (67 mA)", "NONE", ""))
 A(("Diode", "D702 (B7 solar leg)", "PMEG10010ELR", "reverse voltage, battery TVS clamp", 100, "V", "pmeg10010elr.md section 3 (p.2)", 26, f"{AO} section 1", "V80", "14.6 V steady = 15 %. Surge current 0.43 A against IFSM 50 A"))
 
@@ -107,7 +130,7 @@ A(("TVS", "D301", "SMDJ16A", "peak pulse current", 115.4, "A", "tvs_bat_smdj16a.
 A(("TVS", "D401, D431 (B4 ports)", "SMDJ15CA", "stand-off against the port maximum", 15.0, "V", "tvs_port_smdj15ca.md section 5 (p.2)", VBUS, f"{PS} section 5.1", "NONE", "must not conduct at -14.6 V with a reversed pack"))
 A(("TVS", "D401, D431", "SMDJ15CA", "peak current when the port FETs open on a short (0.5 uH ASSUMED there)", 123.0, "A", "tvs_port_smdj15ca.md section 5 (p.2): IPP 10/1000 us", 126, f"{PS} section 5", "NONE",
    "microseconds long, so the 10/1000 us rating is not the right yardstick; 199 A with 0.25 uH. The port FET it protects is not chosen (no datasheet file)"))
-A(("TVS", "D703 (B7 OR node)", "SMBJ58A", "stand-off against the steady OR node maximum", 58.0, "V", "smbj58a.md section 5 (p.3)", 51.7, f"{AO} section 1, section 12", "NONE", "Intent says ds: MISSING; the file exists"))
+A(("TVS", "D703 (B7 OR node)", "SMBJ58A", "stand-off against the steady OR node maximum", 58.0, "V", "smbj58a.md section 5 (p.3)", 51.7, f"{AO} section 1, section 12", "NONE", ""))
 A(("TVS", "D703 -> U701 VIN", "SMBJ58A", "OR node clamp at 85 C against the LM5163 VIN rating", 100, "V", "lm5163.md section 3 (p.4), as cited in calcs/pv_input.md section 1", 79.8, f"{AO} section 1", "V80",
    "0.2 V inside the line; F-34 says the 79.8 V figure cannot be confirmed against the datasheet file's breakdown band"))
 A(("TVS", "D703", "SMBJ58A", "pulse power", 600, "W", "smbj58a.md section 3 (p.2)", 32, f"{AO} section 1, section 12", "NONE", ""))
@@ -123,7 +146,7 @@ A(("Inductor", "L1001 (B10)", "MWSA1004S-3R3MT", "normal worst peak against Isat
 A(("Inductor", "L1001", "MWSA1004S-3R3MT", "FAULT peak (valley limit maximum, worst part) against Isat", 12.8, "A", "mwsa1004s-3r3mt.md section 5 (p.8)", 11.9, f"{PI} section 4, concern 10", "I80",
    "fault only. IHLP4040DZER3R3M01 passes at 63 % (same section)"))
 A(("Inductor", "L1001", "MWSA1004S-3R3MT", "RMS current against the heat rating", 9.5, "A", "mwsa1004s-3r3mt.md section 5 (p.8)", 5.05, f"{PI} section 4", "I80", ""))
-A(("Inductor", "L701 (B7)", "SRN6045TA-470M", "peak-limit maximum against Isat (typ)", 2.0, "A", "srn6045ta-470m.md section 5 (p.1): typical, not a minimum", 0.87, f"{AO} section 3, section 12", "I80", "Intent says ds: MISSING; the file exists"))
+A(("Inductor", "L701 (B7)", "SRN6045TA-470M", "peak-limit maximum against Isat (typ)", 2.0, "A", "srn6045ta-470m.md section 5 (p.1): typical, not a minimum", 0.87, f"{AO} section 3, section 12", "I80", ""))
 A(("Inductor", "L701", "SRN6045TA-470M", "RMS current against Irms (typ)", 1.6, "A", "srn6045ta-470m.md section 5 (p.1)", 0.15, f"{AO} section 3, section 12", "I80", ""))
 
 # ---- sense resistors
@@ -132,7 +155,7 @@ A(("Sense resistor", "R501 (B5 bank shunt)", "CSS2H-2512R-1L00F", "dissipation, 
 A(("Sense resistor", "R401, R431 (B4 port shunts)", "WSL25122L000FEA", "dissipation at the highest trip, 10.7 A", 1.0, "W", "shunt_wsl2512.md section 3 (p.1): 1 W at 70 C", 0.23, f"{PS} section 3", "P50",
    "27 % / 38 % of the rating derated to an 85 / 110 C board (calcs/thermal.md section 4.2, derating curve ASSUMED there)"))
 A(("Sense resistor", "R101 (B1 RAC_SNS)", "WSL25125L000FEA", "dissipation at the 7.3 A input limit", 1.0, "W", "shunt_wsl2512.md section 3 (p.1): WSL2512 family, 1 W at 70 C", 0.27, f"{CH} section 3", "P50",
-   "Intent says ds: MISSING; shunt_wsl2512.md covers the WSL2512 family, written for the 2 mohm value"))
+   "shunt_wsl2512.md covers the WSL2512 family and is written for the 2 mohm value (B01_charger.yaml R101 note)"))
 A(("Sense resistor", "R102 (B1 RBAT_SNS)", "WSL25125L000FEA", "dissipation at the ceiling maximum", 1.0, "W", "shunt_wsl2512.md section 3 (p.1)", ICHG_MAX ** 2 * 5e-3, f"{CH} section 2 [calc: {ICHG_MAX}^2 x 5 mohm]", "P50",
    "0.32 W at 8 A. Against the rating derated to a 110 C board it is 53 % at 8 A (calcs/thermal.md section 4.2: MARGINAL)"))
 
@@ -146,14 +169,20 @@ A(("Fuse", "F201 (B2 PV)", "0451010.MRL", "input current limit maximum", 10, "A"
 A(("Fuse", "F201", "0451010.MRL", "voltage, PV TVS at full pulse", 125, "V", "connectors.md section 10.3 (F451 p.1)", CLAMP_PV, f"{PV} section 2", "V80", "52 V cold Voc = 42 %. Interrupts only 50 A at 125 V DC"))
 
 # ---- connectors
-A(("Connector", "J301 (B3 battery A)", "Molex 39-30-1020, HCS 45750, 20 AWG", "current per circuit", 9.0, "A", "HCS spec p.9 as cited in calcs/battery_side.md section 1.1 and DECISIONS.md D-015. No derating for 70 C air is given", 7.3, f"{BS} section 1.1", "CONN80",
-   "78 % at the 7 A polyswitch level. Open point in D-015"))
+A(("Connector", "J301 (B3 battery A; 4 circuits since D-017)", "Molex 39-30-1040, HCS 45750, 20 AWG", "current per power circuit (two of four carry it)", 8.0, "A",
+   "refs/datasheets/txt/molex_ps-45750-001-001_minifit_plus_hcs.txt p.9 (wire-to-board, 20 AWG, dual row 4 circuits), as cited in calcs/battery_side.md section 1.1; connectors.md. No derating for 70 C air is given", 7.3, f"{BS} section 1.1", "CONN80",
+   "87.5 % at the 7 A polyswitch level. Was 81 % of 9 A in the 2-circuit housing. The table is for all circuits powered; here two carry microamps (argument, not a table figure). INT-003 exception for Adi (D-017 point 2)"))
 A(("Connector", "J201 (B2 PV)", "Molex 39-30-1060, HCS 16 AWG, 2 of 6 circuits", "current per circuit", None, "A",
    "RATING PAGE NOT FOUND: intent B02 and D-014 say 10 A for a 2x3 housing; connectors.md has HCS rows for 16 AWG 2-circuit (12.5 A) and 4-circuit (11.5 A, HCS-PS p.9), none for 6 circuits at 16 AWG", ILIM_MAX, f"{CH} section 3", "CONN80",
    "73 % if the 10 A figure holds"))
 A(("Connector", "J1001 (B10 Pi harness), +5 V circuits", "Molex 43045-1401", "current per circuit, two circuits sharing 5 A", 4.5, "A", "connectors.md slot 6 (UF3-PS p.8): 20 AWG, 24-circuit column", 2.5, f"{PI} section 2", "CONN80",
-   f"{PI} section 2 assumes 22 AWG (3.5 A, 71 %), D-014 says 20 AWG: to be made one. A single pin carrying 5 A would be 111 %. Pi-end socket rating NOT FOUND"))
-A(("Connector", "J1201 (B12 Starlink)", "Molex 43045-0400", "current, all 2.2 A on one of the two +30 V circuits", 5.5, "A", "connectors.md slot 4 (UF3-PS p.8): 20 AWG, 6-circuit column", 2.2, f"{BO} section 1", "CONN80", "two circuits per pole fitted (by column)"))
+   f"{PI} section 2.1: +5 V on circuits 13, 14, GND on 4, 5, 12 (D-016 F1 rev 3), 20 AWG as D-014 (the calc had 22 AWG, 71 % of 3.5 A). GND circuits 1.67 A = 37 %. Pi-end socket rating NOT FOUND"))
+A(("Connector", "J1001, +5 V circuits", "Molex 43045-1401", "current per circuit, partial short just under the buck's limit (9.8 A on two circuits)", 4.5, "A", "connectors.md slot 6 (UF3-PS p.8)", 4.9, f"{PI} section 10, section 2.1", "CONN80",
+   "fault state with no time limit: nothing limits between 5 A and the valley limit. One open +5 V circuit at 5 A is 111 % (same section)"))
+A(("Connector", "J1201 (B12 Starlink), selector JP1201 in the normal position 2-1", "Molex 43045-0400", "current, all 2.2 A on one of the two +30 V circuits", 5.5, "A", "connectors.md slot 4 (UF3-PS p.8): 20 AWG, 6-circuit column", 2.2, f"{BO} section 1", "CONN80", "two circuits per pole fitted (by column)"))
+A(("Connector", "J1201, selector JP1201 in the bypass position 2-3", "Molex 43045-0400", "current per circuit with the switched battery bus on the output", 5.5, "A", "connectors.md slot 4 (UF3-PS p.8)", None,
+   "NOT FOUND in a calc (B12_starlink.yaml JP1201 note, a block file: 4.5 to 7.2 A for 66 W at 14.6 to 9.2 V, i.e. 82 to 131 % on one circuit, 41 to 65 % if the two circuits share; bring-up / emergency position only)", "CONN80",
+   "the separate bypass link JP1202 no longer exists (CRITIC revision H3): one 3-position selector, so both paths cannot be fitted together"))
 A(("Connector", "J1301, J1302 (B13 spares)", "Molex 43045-0200", "highest current limit", 7.0, "A", "connectors.md slot 5 (UF3-PS p.8): 20 AWG, 2 circuit", 3.66, f"{SP} section 1", "CONN80", "with 4.75 k: 4.13 A = 59 %"))
 
 # ---- bulk capacitors
@@ -164,8 +193,8 @@ A(("Bulk capacitor", "C108 to C111 (B1 input loop), C136 (DNP)", "HMK325C7475KN-
    f"exception already logged there. At the ACOV maximum {ACOV_MAX} V: {ACOV_MAX:.0f} %. 87 % at the TVS clamp"))
 A(("Bulk capacitor", "C122 to C125 (B1 output loop)", "CL31B106KBHNNNE (ceramic)", "continuous voltage, bus maximum", 50, "V", "cl31b106kbhnnne.md (W table; C p.27)", VBUS, f"{BS} section 2 (steady state)", "C50",
    "52 % / 55 % at the 26.0 / 27.6 V clamp"))
-A(("Bulk capacitor", "C127, C137, C128, C138 (B1 output)", "35SVPF39M (polymer)", "voltage, battery TVS clamp, hot", 35, "V", "bulk_caps.md section B1 (svpf p.2). Surge rating NOT FOUND", CLAMP_BAT[1], f"{BS} section 2 (35 V row, C1213: same part, same bus clamp)", "V80",
-   f"{BS} section 2 still lists C127 / C128 as the old 25 V parts: stale. 42 % at 14.6 V"))
+A(("Bulk capacitor", "C127, C137, C128, C138 (B1 output)", "35SVPF39M (polymer)", "voltage, battery TVS clamp, hot", 35, "V", "bulk_caps.md section B1 (svpf p.2). Surge rating NOT FOUND", CLAMP_BAT[1], f"{BS} section 2 (35SVPF39M row)", "V80",
+   "74 % at 25 C, 42 % at 14.6 V"))
 A(("Bulk capacitor", "C127, C137, C128, C138", "35SVPF39M", "ripple current", 2.8, "A", "bulk_caps.md section B1 (svpf p.2): 2800 mA rms at 100 kHz, 105 C", None, "NOT FOUND in a calc", "NONE", ""))
 A(("Bulk capacitor", "C1213 (B12 input)", "35SVPF39M", "voltage, battery TVS clamp, hot", 35, "V", "bulk_caps.md section B1 (svpf p.2)", CLAMP_BAT[1], f"{BS} section 2; {BO} section 8", "V80", "74 % at 25 C"))
 A(("Bulk capacitor", "C1213", "35SVPF39M", "ripple current, worst", 2.8, "A", "bulk_caps.md section B1 (svpf p.2)", 0.60, f"{BO} section 8", "NONE", ""))
@@ -180,6 +209,19 @@ A(("Bulk capacitor", "C1002 to C1005 (B10 output, Pi side)", "GRM32ER71E226KE15L
 A(("Bulk capacitor", "C1007 to C1009, C1015, C1016 (B10 input)", "CL31B106KBHNNNE (ceramic)", "continuous voltage, bus maximum", 50, "V", "cl31b106kbhnnne.md (W table; C p.27)", VBUS, f"{BS} section 2 (steady state)", "C50",
    "52 % / 55 % at the clamp (calcs/battery_side.md section 2, buck input row)"))
 
+# ---- ceramics raised to 100 V after CRITIC revision M2 (generic parts: the rating is the block-file value, there is no datasheet file)
+RAISED = "block-file value (generic X7R part, no file in state/datasheets/): 100 V since CRITIC 2026-11-29 revision M2, was 50 V"
+A(("Small ceramic raised to 100 V", "C126, C130, C131 (B1: CHG_OUT, SRP, SRN)", "100 nF X7R 0603", "continuous voltage, bus maximum", 100, "V", RAISED + " (B01_charger.yaml)", VBUS, f"{BS} section 2 (100 V ceramics)", "C50",
+   f"was 29 % of 50 V. At the clamp {CLAMP_BAT[0]:.0f} % / {CLAMP_BAT[1]:.0f} % hot (was 52 % / 55 %)"))
+A(("Small ceramic raised to 100 V", "C1201 (VLOAD), C1202 (SL_CD), C1204, C1214 (SL_VIN) (B12)", "0.1 uF / 1 uF X7R", "continuous voltage, bus maximum", 100, "V", RAISED + " (B12_starlink.yaml)", VBUS, f"{BS} section 2 (100 V ceramics)", "C50",
+   f"was 29 % of 50 V. At the clamp {CLAMP_BAT[0]:.0f} % / {CLAMP_BAT[1]:.0f} % hot. C1203 (charge pump, CAP to VS) went from 25 V to 50 V in the same pass: 14.1 V = 28 % by the block file's own figure, not in a calc"))
+A(("Small ceramic raised to 100 V", "C1301, C1311 (VLOAD), C1302, C1312 (SP1_OUT, SP2_OUT) (B13)", "1 uF X7R 0805", "continuous voltage, bus maximum", 100, "V", RAISED + " (B13_spares.yaml)", VBUS, f"{BS} section 2 (100 V ceramics)", "C50",
+   f"was 29 % of 50 V. At the clamp {CLAMP_BAT[0]:.0f} % / {CLAMP_BAT[1]:.0f} % hot"))
+
+A(("Small ceramic raised to 100 V", "C303 (U301 Cdvdt), C603 (U601 Cdvdt) (B3 gate capacitors)", "22 nF / 2.2 nF X7R 0603", "continuous voltage, gate node = bus maximum + gate drive", 100, "V",
+   "block-file value (generic X7R part, no file in state/datasheets/): 100 V since the battery-stage critic (DECISIONS D-017 as amended), was 50 V (B03_hub.yaml)", VBUS + 13.9, f"{BI} section 4.6 [calc: 14.6 V + 13.9 V gate drive]", "C50",
+   f"was 57 % of 50 V: over the ceramic rule. With the bus at the clamp {CLAMP_BAT[0] + 13.9:.1f} V = {CLAMP_BAT[0] + 13.9:.0f} % (C603; 80 % of 50 V before)"))
+
 # ------------------------------------------------------------------ parts in the eight blocks left out, and why
 EXCLUDED = [
     ("Q401, Q402, Q431, Q432 (port FETs)", "part TBD, ds MISSING (60 V class proposed; calcs/port_switch.md section 5 shows 98 to 107 % of 40 V with the SQJA36EP)"),
@@ -187,7 +229,10 @@ EXCLUDED = [
     ("R1201 (2 mohm), R1212 (5 mohm) boost sense resistors", "part TBD, ds MISSING"),
     ("D1201, D1202, D1203, D1204 (B12 clamps and output TVS)", "part TBD, ds MISSING"),
     ("D1301, D1302 (B13 freewheel diodes)", "part TBD, ds MISSING (calcs/spares.md section 6 sets the requirement)"),
-    ("JP101, JP1002, JP1201, JP1202 (isolation and bypass links)", "part TBD, ds MISSING"),
+    ("JP101, JP1002 (isolation links), JP1201 (3-position Starlink output selector: boost / bypass)", "part TBD, ds MISSING. JP1202 no longer exists (CRITIC revision H3: merged into JP1201)"),
+    ("R303 (B3 bypass resistor, 4.7 k 1206)", "part not chosen; 181 mW with a reversed pack on a live bus is 73 % of a 0.25 W rating that calcs/battery_input_stage.md section 4.2 marks ASSUMED"),
+    ("C303, C304, C305, C301, C302 (B3 input-stage ceramics)", "generic parts, no datasheet file. calcs/battery_input_stage.md section 4.6: C304 4.9 V of 25 V = 19 % (8.7 V at the clamp), C305 14.6 V of 50 V = 29 %. C303 and C603 are in the 100 V group above"),
+    ("JP301 (B3 plug-loop solder jumper), R305 to R312", "signal parts, microamps"),
     ("R701 (47 ohm pulse resistor), C704", "part TBD, ds MISSING"),
     ("J101 (NTC header)", "signal connector, not in the power path"),
 ]
@@ -209,6 +254,7 @@ L = ["# Derating table: power-path parts with a datasheet file (REL-002, INT-003
      "(read-only, as they stood on 2026-11-29) whose part has a file in `state/datasheets/`. Ratings name that file and the datasheet page it cites. "
      "Operating values are copied from the calc named beside them; [calc] marks arithmetic done here on numbers that are both in that calc. "
      "**Nothing is estimated: where no calc gives the operating value the row says NOT FOUND.**\n",
+     "@@CHANGES@@",
      "## Rules used\n",
      "`state/SPEC.md` was searched for \"derat\", \"80 %\" and \"80%\". **It states one derating rule, for connectors (section 1.3), and the two TVS conditions in row B2 of section 1.2.** "
      "The voltage, current and ceramic rules that REL-002 points to (\"per 16.1\") are in `design/DOME_A_PCB_MEGA_PROMPT.md` section 16.1 and are repeated in `state/datasheets/_BRIEF.md`; "
@@ -222,8 +268,8 @@ L += ["",
       "Verdicts: PASS, FAIL, NOT FOUND (rating page or operating value missing), NO RULE (ratio for information).\n"]
 
 fails, missing, norule = [], [], 0
-for grp in ("FET", "Diode", "TVS", "Inductor", "Sense resistor", "Fuse", "Connector", "Bulk capacitor"):
-    L += [f"## {grp}s\n", "| Ref | Part | Quantity | Rating (file, page) | Worst-case operating value (calc, section) | Ratio | Rule | Verdict | Note |", "|---|---|---|---|---|---|---|---|---|"]
+for grp in ("FET", "Diode", "TVS", "Inductor", "Sense resistor", "Fuse", "Connector", "Bulk capacitor", "Small ceramic raised to 100 V"):
+    L += [f"## {grp}s\n" if not grp.startswith("Small") else "## Small ceramics raised to 100 V (CRITIC revision M2)\n", "| Ref | Part | Quantity | Rating (file, page) | Worst-case operating value (calc, section) | Ratio | Rule | Verdict | Note |", "|---|---|---|---|---|---|---|---|---|"]
     for g, refs, part, qty, rate, unit, rsrc, op, osrc, rule, note in R:
         if g != grp:
             continue
@@ -251,8 +297,8 @@ L += ["## Parts in these blocks that are not in the table\n", "| Parts | Why |",
 for a, b in EXCLUDED:
     L.append(f"| {a} | {b} |")
 L += ["",
-      "Stale `ds:` fields seen while reading the intent (the datasheet file exists, the block file still says MISSING): D701, D702 (`pmeg10010elr.md`), D703 (`smbj58a.md`), "
-      "L701 (`srn6045ta-470m.md`), D202 (`bzt52c12.md`), R101 / R102 (`shunt_wsl2512.md`, family file). Not edited here.\n",
+      "`ds:` fields: the stale MISSING entries listed in the previous issue (D701, D702, D703, L701, D202, R101, R102) now name their files in the block files. "
+      "Still `ds: MISSING` in the blocks read: JP101 (B01), R701 and C704 (B07), and the TBD parts in the table above.\n",
       f"## FAIL rows ({len(fails)})\n"]
 for i, (refs, part, qty, op, rate, ratio, rule, osrc, note) in enumerate(fails, 1):
     L.append(f"{i}. **{refs}, {part}:** {qty}: {op} against {rate} = {ratio} (rule {rule}, limit {RULES[rule][0]*100:.0f} %). Source {osrc}." + (f" {note[0].upper() + note[1:]}." if note else ""))
@@ -260,9 +306,24 @@ L += ["", f"## NOT FOUND rows ({len(missing)})\n"]
 for i, (refs, part, qty, src) in enumerate(missing, 1):
     L.append(f"{i}. **{refs}, {part}:** {qty}. {src}.")
 n_rows = len(R)
+n_pass = n_rows - len(fails) - len(missing) - norule
+PREV = dict(rows=81, p=48, f=15, nf=9, nr=9)      # previous issue of derating.md (PHASE1_FINDINGS F-38)
+L[L.index("@@CHANGES@@")] = "\n".join([
+    "## Changes in this revision (2026-11-29, after D-017 and F-39)\n",
+    "1. **Battery A input stage as `B03_hub.yaml` now has it (D-017).** Q302 is BSC014N06NS, 60 V: 29.2 V = 49 % and 40.6 V = 68 % (the 40.6 V row was a FAIL at 102 % of 40 V). "
+    "New rows with operating values from `battery_input_stage.md`: Q303 BSS84L (3 rows), Q304 MMBT3904L (3 rows), D303 and D304 PMEG10010ELR (3 rows), the gate-to-source row for Q301 / Q302. "
+    "D302 is kept, re-described as the leakage return. Q301 and Q302 have separate current rows (different parts).",
+    "2. **J301 is the 4-circuit Molex 39-30-1040: 8 A at 20 AWG** (HCS specification p.9), so 7.3 A is 91 % (was 81 % of 9 A). Still a FAIL, by more.",
+    "3. **Starlink: one 3-position selector JP1201; JP1202 is gone.** The J1201 row is split into the normal position (2.2 A) and the bypass position (no calc gives its current: NOT FOUND, block-file figures in the row).",
+    "4. **Ceramics raised to 100 V** (C126, C130, C131; C1201, C1202, C1204, C1214; C1301, C1311, C1302, C1312): new group, 15 % continuous (was 29 % of 50 V). "
+    "The two gate capacitors C303 and C603, raised to 100 V after the battery-stage critic, are in it at 29 % (were 57 % of 50 V). D305 (enable clamp, same critic) has a row. "
+    "These are generic parts with no datasheet file; the rating is the block-file value and the group says so.",
+    "5. J1001: 20 AWG in `pi_rail.md` now agrees with D-014 (2.5 A = 56 % of 4.5 A); a row is added for the partial-short case (4.9 A per circuit, 109 %).",
+    "6. Rows whose source section moved in `battery_side.md` (reversed-pack section is now a pointer) cite `battery_input_stage.md` instead. Stale `ds: MISSING` remarks removed (the block files were corrected).",
+    f"7. **Counts: {n_rows} rows (was {PREV['rows']}): PASS {n_pass} (was {PREV['p']}), FAIL {len(fails)} (was {PREV['f']}), NOT FOUND {len(missing)} (was {PREV['nf']}), NO RULE {norule} (was {PREV['nr']}).**\n"])
 L += ["",
       "## Counts\n",
-      f"- Rows: {n_rows}. PASS {n_rows - len(fails) - len(missing) - norule}, FAIL {len(fails)}, NOT FOUND {len(missing)}, NO RULE {norule}.",
+      f"- Rows: {n_rows}. PASS {n_pass}, FAIL {len(fails)}, NOT FOUND {len(missing)}, NO RULE {norule}.",
       "- Not in any datasheet file read for this table: a current rating at 45 C ambient for any FET (ratings are at TA 25 C, TA 100 C or case temperature); "
       "surge-voltage ratings of the polymer capacitors; the Mini-Fit HCS rating at 70 C air; the 451 fuse's temperature re-rating.",
       ]

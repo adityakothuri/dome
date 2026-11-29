@@ -332,7 +332,9 @@ P(f"- 50 V ceramics (C122..C125 on CHG_OUT; C1007..C1009, C1015, C1016, C1010 on
   f"the clamp is {TVS_VC / 50 * 100:.0f} % at 25 C and {v_hot / 50 * 100:.0f} % hot, in a surge only. These two groups are the parts the block files list as "
   "\"not changed\" under CRITIC revision M2: decision stays open there (no 100 V 10 uF part has a datasheet file).")
 P(f"- 100 V ceramics (C126, C130, C131 in B1; C1201, C1202, C1204, C1214 in B12; C1301, C1311, C1302, C1312 in B13; all 50 V before CRITIC revision M2): "
-  f"{VB_MAX} V is {VB_MAX / 100 * 100:.0f} %, the clamp {TVS_VC / 100 * 100:.0f} % / {v_hot / 100 * 100:.0f} % hot (was {TVS_VC / 50 * 100:.0f} % / {v_hot / 50 * 100:.0f} % of 50 V).")
+  f"{VB_MAX} V is {VB_MAX / 100 * 100:.0f} %, the clamp {TVS_VC / 100 * 100:.0f} % / {v_hot / 100 * 100:.0f} % hot (was {TVS_VC / 50 * 100:.0f} % / {v_hot / 50 * 100:.0f} % of 50 V). "
+  f"The gate capacitors C303 and C603 are 100 V as well since the battery-stage critic (B03_hub.yaml): the gate node is up to {VB_MAX + 13.9:.1f} V in normal use ({(VB_MAX + 13.9):.0f} %), "
+  f"{TVS_VC + 13.9:.1f} V with the bus at the clamp (gate drive 13.9 V, `battery_input_stage.md` 4.6).")
 P(f"- Stand-off: {TVS_VRWM} V against 1.1 x {VB_MAX} = {1.1 * VB_MAX:.2f} V: short by {1.1 * VB_MAX - TVS_VRWM:.2f} V (already logged, tvs_bat_smdj16a.md concern 1).")
 P("- D301 is the unidirectional part and must stay unidirectional. With a reversed pack the bus is no longer pulled down through a bypass resistor (Q303 is off with the bus dead); "
   "the leakage that remains returns through D302 (`battery_input_stage.md` 4.3).\n")
@@ -378,7 +380,9 @@ P("## 4. Reversed pack on J301: moved to `state/calcs/battery_input_stage.md`\n"
 P("The walk through the old D-013 stage (22 k bypass straight across the block, enable tied to VS), its Schottky-clamp fix and the R303 study that stood here are withdrawn: "
   "that stage does not exist any more. The battery A input is the D-017 circuit (`state/intent/B03_hub.yaml`; DECISIONS.md D-017), and its reversed-pack analysis is "
   f"`{BIS}`: section 3 (circuit), 4.3 (reversed pack on a dead bus), 4.4 (gate clamp and the SRC pin), 4.6 (voltage ratings), 5 (the eight cases), 7 (bench tests B1 to B8). "
-  "Nothing is recalculated here. Figures quoted from that file because other sections or other calcs use them:\n")
+  "Nothing is recalculated here. **DECISIONS.md D-017 as amended after the independent critic (`state/CRITIC/2026-11-29_battery_input_stage.md`) says the stage does NOT fully close PRT-009**: "
+  "three windows remain in which a reversed pack meets closed FETs, and the block file has since gained an enable clamp (D305 + R313) that the calc file does not yet contain. "
+  "The figures below are those of the calc file as it stands; they are quoted because other sections or other calcs use them:\n")
 table(["Quantity", "Value in battery_input_stage.md", "Section there", "Was, with the D-013 stage (previous issue of this file)"], [
     ["BAT_BANK with a reversed pack on a dead bus", "about -0.17 V typ at 25 C (leakage only, 1.1 uA); -0.3 V limit; paper pass on a typical curve, bench B1", "4.3", "-0.34 V at 25 C, -0.46 V at -40 C, at 0.66 mA through the 22 k"],
     ["Q302 drain to source, reversed pack, bus live", f"{2 * VB_MAX:.1f} V = {2 * VB_MAX / Q2_VDS * 100:.0f} % of {Q2_VDS:.0f} V; {TVS_VC + VB_MAX:.1f} V = {(TVS_VC + VB_MAX) / Q2_VDS * 100:.0f} % at the TVS clamp", "4.6",

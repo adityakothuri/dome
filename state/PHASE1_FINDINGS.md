@@ -319,3 +319,13 @@ Open after this pass:
 - 100 k pull-downs on three MCU input nets (Pi heartbeat, Pi 3.3 V present, Starlink power-good) cannot hold an affected pad low: they may read high when off.
 - USB-C CC resistor value is in no datasheet file. GH top-entry pin 1 positions and LCSC numbers to confirm.
 - Calcs that still say 10 k or name the old bypass link: `gpio_map`, `port_switch`, `pi_rail`, `spares`, `derating`.
+
+## F-40  Calc refresh against the revised blocks; battery stage critic (`state/CRITIC/2026-11-29_battery_input_stage.md`)
+- Battery stage: 0 critical, 2 high. PRT-009 is NOT fully closed (three windows, see D-017 as amended). Enable pin clamp added (D305, R313).
+- Capacitors at the bus clamp: now 74 to 79 % of 35 V (was 104 to 110 % of 25 V). Bus capacitance 231 uF, VLOAD 57 uF: inrush about 0.4 to 0.8 A on the battery switch; the load switch's gate capacitor goes 2.2 -> 3.3 nF for about 1 A.
+- Battery header at 91 % of the 4-circuit rating (8 A at 20 AWG, HCS spec p.9).
+- Idle budget: typical 252 to 608 uA, worst 516 to 1165 uA without polymers, 1608 to 2257 uA with them. PWR-010 worst case still not met. Holding the charger's CE high at night costs 134 to 176 uA: firmware rule.
+- Pi header: 4.884 V worst at 5 A with 20 AWG (floor 4.86 V); with the Micro-Fit spec's full contact + crimp resistance the margin is 1 mV. A partial short can run 4.9 A through one +5 V circuit (109 %).
+- **Enable pull-downs lowered again, 8.2 k -> 4.7 k (17 resistors, including the load-disconnect one):** at the erratum's 120 uA an 8.2 k pull-down leaves the pad at 0.98 V, above the spare switch's 0.8 V off level and 8 mV under the Pi buck's enable threshold. 4.7 k gives about 0.56 V. Bench check on a real part still owed. Port read-back series resistors (10 k) have the same problem and wait for the flip-flop's output-low figure.
+- Derating table: 99 rows, 64 pass, 15 fail (list in `calcs/derating.md`), 10 not found.
+- Still stale: `spares.md` sections 2 to 4 (old IMON circuit), `battery_input_stage.md` (no D305 / R313, old bus capacitance), calc texts that quote 8.2 k.

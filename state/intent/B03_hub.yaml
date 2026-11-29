@@ -83,9 +83,9 @@ components:
   C601: {role: "U601 charge pump capacitor, VCAP to VS", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
   C602: {role: "U601 VS bypass", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
   R603: {role: "RG, isolation resistor from the U601 GATE node to C603 (LM74502 Figure 8-2, p.12)", value: "1k 1% 0603", pins: [1, 2], note: "F-35. Value is a proposal: the datasheet gives none"}
-  C603: {role: "Cdvdt for U601: inrush into the 35 uF on VLOAD about 1 A (0.64 / 0.97 / 1.24 A)", value: "2.2 nF 10% 100 V X7R 0603", pins: [1, 2],
+  C603: {role: "Cdvdt for U601: inrush into the 35 uF on VLOAD about 1 A (0.64 / 0.97 / 1.24 A)", value: "3.3 nF 10% 100 V X7R 0603", pins: [1, 2],
          note: "F-35, calcs/battery_side.md section 6. From R603 to GND. Sees up to 40 V (gate node at the bus clamp): 80 % of 50 V, in a surge only. B6 is the master cut: measure the turn-off time with R603 + C603 fitted. C601 stays 0.22 uF (2.2 nF + 2 x 6.6 nF = 15.4 nF, x 10 = 0.154 uF [calc])"}
-  R601: {role: "LOAD_EN pull-down: loads OFF with a blank MCU (MCU-008)", value: "10k 1% 0402", pins: [1, 2]}
+  R601: {role: "LOAD_EN pull-down: loads OFF with a blank MCU (MCU-008)", value: "4.7k 1% 0402", pins: [1, 2], note2: "4.7 k since F-40: at the RP2350 pad erratum leak of 120 uA an 8.2 k pull-down leaves the pad near 1.0 V, above several enable thresholds; 4.7 k gives about 0.56 V. Bench check on a real part still owed"}
   R602: {role: "force-on jumper series resistor", value: "1k 1% 0402", pins: [1, 2]}
   JP601: {role: "force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low wins", pins: [1, 2]}
   TP601: {role: "test point VLOAD", pins: [1]}
