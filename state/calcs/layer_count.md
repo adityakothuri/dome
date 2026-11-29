@@ -13,7 +13,7 @@ Status: PROPOSED for Gate 1. Inputs: `calcs/trace_widths.md`, `state/floorplan.m
 
 ## What breaks with 2 layers (numbers)
 1. **No continuous ground under the converters.** The charger and the boost each switch more than 10 A at 250 to 440 kHz. On 2 layers the bottom would have to be both the ground return and the second half of the 15 A bus, which `calcs/trace_widths.md` puts at 8.3 mm wide on one 1 oz layer (4.2 mm per layer if doubled). The bus shapes would cut the ground into islands exactly under the switch nodes.
-2. **QFN-80 fan-out.** The RP2350B has 80 pads at 0.4 mm pitch with 48 GPIOs in use (`calcs/gpio_map.md`), 11 supply pins that each need a capacitor within 2 mm, and a ground pad that needs vias. With one signal layer and no inner layers the escape routes would have to cross the ground under the chip.
+2. **QFN-80 fan-out is not the argument.** Raspberry Pi's own minimal RP2350 boards are 2-layer with parts on top (`datasheets/rp2350b.md`, HW p.5), so the MCU alone does not force 4 layers. What it adds is 48 used GPIOs (`calcs/gpio_map.md`) leaving the chip in all four directions on the same board as the bus shapes of point 1; on 2 layers those tracks and the bus would compete for the bottom layer.
 3. **Sense lines.** INA228 shunt Kelvin pair, charger ACP/ACN and SRP/SRN pairs, and the port current-sense pairs must run over unbroken ground away from switch nodes. There is no room for that next to 8 mm bus shapes on a 70 mm wide board.
 4. **USB pair.** 90 ohm differential needs a reference plane at a known distance; on a 1.6 mm 2-layer board the pair would be about 1 mm wide per track to reach it (geometry not calculated here; JLCPCB's impedance calculator gives the number at layout).
 
