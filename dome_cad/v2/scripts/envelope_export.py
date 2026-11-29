@@ -113,7 +113,7 @@ def main():
 
     # ---- heat_path.json, harness_routes.json, dock_carrier.json
     (OUT / "heat_path.json").write_text(json.dumps(dict(BR["heat"], lid_inner_above_board=round(lid_in - B["top_d"], 2),
-        spreader="6061 plate let into the lid's outer (shady) face over the hot zone, about 9.5 mm of aluminium from the lid face to the pad",
+        spreader="the lid itself is 1.5 mm aluminium sheet (whole outer face sheds the heat); a 7.1 mm aluminium pedestal bonded under it reaches the pad over the hot zone",
         rule="hot parts in the outer and upper part of the board, at least 10 mm (Xb >= 7) from the battery edge; nothing sinks heat into the floor (the dish is under it)"), indent=1))
     (OUT / "harness_routes.json").write_text(json.dumps(dict(frame=L["meta"]["board_frame"], routes=L["harness"],
         note="lengths are block-level estimates, +/- 20 mm until the shell CAD"), indent=1))

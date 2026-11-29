@@ -9,12 +9,13 @@
  "levels_d": {
   "recess_floor": 0.0,
   "adapter_plate_top": 3.0,
-  "lid_outer": 37.8,
-  "lid_t": 2.4,
+  "lid_outer": 36.9,
+  "lid_t": 1.5,
   "floor_t": 2.4,
   "wall_t": 2.6,
   "dish_gap": 1.0,
-  "note": "A's outer face is one flat plane at d 37.8. The dish side follows the dish with a 1.0 mm gap"
+  "note": "A's outer face is one flat plane at d 36.9. The dish side follows the dish with a 1.0 mm gap. Below the dish's bottom edge (the Pi row) the floor is 2 mm lower, toward the sky side, where nothing is in the way",
+  "hang_floor_outer": -2.0
  },
  "dish_model": {
   "what": "Planes A's dish side is built from. Fitted to the 1 mm ray-cast of Starlink's STEP; every build then checks the result against the STEP itself.",
@@ -85,12 +86,38 @@
     -178.0
    ],
    "d": [
-    2.4,
-    27.0
+    3.4,
+    27.5
    ],
    "mass_g": 130,
    "note": "Pi 5 on NVMe Base Duo, 12 mm standoffs (assumed). Low part of the stack: boards, 40-pin header, SSD. Box = the 56 mm board width exactly (nothing plugs into the Pi's long sides: it is powered through the header) and 4 mm past the FFC end",
-   "status": "assumed"
+   "status": "assumed",
+   "posts": {
+    "holes": [
+     [
+      -37.5,
+      -230.5
+     ],
+     [
+      20.5,
+      -230.5
+     ],
+     [
+      -37.5,
+      -181.5
+     ],
+     [
+      20.5,
+      -181.5
+     ]
+    ],
+    "post_d": 6.0,
+    "top_d": 3.4,
+    "insert": "M2.5 x 4 brass heat-set",
+    "hole_d": 3.2,
+    "hole_depth": 4.3,
+    "note": "Pi 5 pattern 58 x 49, 3.5 from the board's FFC end and long edges; the NVMe Base Duo bolts to the same four holes. Status assumed until the stack is measured"
+   }
   },
   "pi_plug": {
    "box": [
@@ -100,8 +127,8 @@
     -178.0
    ],
    "d": [
-    2.4,
-    34.1
+    3.4,
+    35.1
    ],
    "zone": true
   },
@@ -124,8 +151,8 @@
     -178.0
    ],
    "d": [
-    2.4,
-    34.1
+    3.4,
+    35.1
    ],
    "note": "the Pi's USB / RJ45 sockets, the only part of the stack that reaches 31.2",
    "status": "assumed"
@@ -198,7 +225,7 @@
     94.0
    ],
    "battery_min_gap": 10.0,
-   "note": "aluminium spreader let into the lid over the hot zone, underside 9.0 above the board top (inductor tops <= 8.0, 1.0 pad); screwed blocks down to 2.0 over the FET groups. The PCB session sends the hot zone and block x, y after placement"
+   "note": "the lid is a 1.5 mm aluminium sheet. Over the hot zone an aluminium pedestal (about 48 x 60 x 7.1, thermal epoxy to the lid) comes down to 9.0 above the board top (inductor tops <= 8.0, 1.0 pad); blocks screwed to the pedestal come down to 2.0 over the FET groups. The PCB session sends the hot zone and block x, y after placement"
   },
   "past_edges": {
    "bottom": 19.0,
@@ -209,7 +236,11 @@
    "top": 22.2,
    "inner": 3.5,
    "outer": 8.8,
-   "note": "mm of clear room past each board edge, from the board top to 10.5 above it. Bottom edge: 19.0 for Xb 0..50 (then the nuts of the roof ports); none for Xb 50..70, where the USB bulkhead's body is, so connectors there must be vertical"
+   "note": "mm of clear room past each board edge, from the board top to 10.5 above it. Bottom edge: 19.0 for Xb 0..50 (then the nuts of the roof ports); none for Xb 50..70, where the USB bulkhead's body is, so connectors there must be vertical. Top edge: 22.2 for Xb 6..69 (lid screw posts at both corners)",
+   "top_xb": [
+    6,
+    69
+   ]
   }
  },
  "ports": {
@@ -486,8 +517,8 @@
   "insert": "M3 x 5.7 brass heat-set, blind",
   "screws": [
    [
-    -146.4,
-    -53
+    -145.4,
+    -54
    ],
    [
     -70,
@@ -498,8 +529,8 @@
     -53
    ],
    [
-    73.5,
-    -53
+    72.5,
+    -54
    ],
    [
     73.5,
@@ -510,24 +541,24 @@
     -173.5
    ],
    [
-    73.5,
-    -238
+    72.5,
+    -237.5
    ],
    [
     10,
     -238
    ],
    [
-    -54,
-    -238
+    -53,
+    -237
    ],
    [
     -54,
     -191
    ],
    [
-    -146.4,
-    -183
+    -145.4,
+    -184
    ],
    [
     -146.4,
@@ -539,5 +570,12 @@
    ]
   ],
   "screws_note": "listed in order round the perimeter"
+ },
+ "lid": {
+  "material": "5052-H32 aluminium sheet, 1.5 mm, laser cut, black anodised",
+  "t": 1.5,
+  "mass_note": "about 175 g; a printed 2.4 mm ASA lid of the same outline (about 110 g) fits the same base for test fits",
+  "why": "it is the heat spreader (the whole outer face sheds the board's 12 to 14 W), 8 times stiffer than 2.4 mm ASA on the seal, and 0.9 mm thinner",
+  "risk": "WiFi from the Pi now leaves only through the plastic walls: test range (RISKS R9)"
  }
 }

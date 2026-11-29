@@ -23,6 +23,7 @@ LV, DM, A = L["levels_d"], L["dish_model"], L["A"]
 TOP = LV["lid_outer"]
 LID_IN = TOP - LV["lid_t"]
 WALL, FLOOR, GAP = LV["wall_t"], LV["floor_t"], LV["dish_gap"]
+HANG = LV["hang_floor_outer"]
 CHECKS = []
 
 
@@ -54,6 +55,8 @@ def dish_keepout(raise_d, grow):
     y_top = 60.0
     # 1. the adapter plate level over the whole dish footprint
     ko = box(-hx, hx, by, y_top, -60, LV["adapter_plate_top"] + raise_d)
+    # beside the dish (not below its bottom edge) the floor stays at the recess-floor level
+    ko = ko.fuse(box(-400, 400, by, y_top, -60, 0.0 + raise_d))
     # 2. the flanks: under both planes, outside the recess wall line
     fo, fc = DM["flank_outer"], DM["flank_crown"]
     for s in (-1, 1):
@@ -90,8 +93,8 @@ def vol_common(a, b):
 
 
 def main():
-    body = prism(plan(0), 0.0, TOP).cut(dish_keepout(0.0, 0.0)).clean()
-    cav = prism(plan(WALL), FLOOR, LID_IN).cut(dish_keepout(FLOOR + 0.1, WALL)).clean()
+    body = prism(plan(0), HANG, TOP).cut(dish_keepout(0.0, 0.0)).clean()
+    cav = prism(plan(WALL), HANG + FLOOR, LID_IN).cut(dish_keepout(FLOOR + 0.1, WALL)).clean()
     lid = prism(plan(0), LID_IN, TOP)
     base = body.cut(box(-400, 400, -400, 100, LID_IN, TOP + 1)).cut(cav).clean()
     # seal land: the wall top widens inward to carry the O-ring groove, on a 45 degree underside so it prints open side up
@@ -114,6 +117,27 @@ def main():
     for x, y in S["screws"]:
         base = base.cut(cq.Solid.makeCylinder(S["insert_hole_d"] / 2, S["insert_depth"], cq.Vector(x, y, LID_IN - S["insert_depth"])))
         lid = lid.cut(cq.Solid.makeCylinder(S["lid_hole_d"] / 2, 10, cq.Vector(x, y, LID_IN - 1)))
+    # board bosses and rests, Pi posts: stand on the floor
+    bd, br = L["parts"]["board"], L["board_rules"]
+    posts, keep = [], []
+    for b_ in br["bosses"] + br["rests"]:
+        x, y = bd["x0"] - b_["xb"], bd["y0"] + b_["yb"]
+        screw = b_["id"].startswith("H")
+        r = 3.5 if screw else 2.0
+        posts.append((cq.Solid.makeCylinder(r, 60, cq.Vector(x, y, -20)).intersect(cav).intersect(box(-400, 400, -400, 100, -20, bd["bottom_d"])),
+                      (x, y, bd["bottom_d"], 2.0, 5.9) if screw else None))
+        keep.append(cq.Solid.makeCylinder((br["boss"]["bottom_keepout_d"] if screw else 5.0) / 2, 60, cq.Vector(x, y, -20)))
+    pp = L["parts"]["pi_stack"]["posts"]
+    for x, y in pp["holes"]:
+        posts.append((cq.Solid.makeCylinder(pp["post_d"] / 2, 60, cq.Vector(x, y, -20)).intersect(cav).intersect(box(-400, 400, -400, 100, -20, pp["top_d"])),
+                      (x, y, pp["top_d"], pp["hole_d"] / 2, pp["hole_depth"])))
+    for solid, hole in posts:
+        base = base.fuse(solid)
+    for solid, hole in posts:
+        if hole:
+            x, y, top, r, depth = hole
+            base = base.cut(cq.Solid.makeCylinder(r, depth, cq.Vector(x, y, top - depth)))
+        cav = cav.cut(solid)
     # ports: a hole through the wall, and the connector's body inside as a part (nut against the wall, then the body)
     port_bodies = {}
     for k, pt in L["ports"].items():
@@ -131,17 +155,21 @@ def main():
         check(f"{n}: one valid solid", s.isValid() and len(s.Solids()) == 1, f"{len(s.Solids())} solid(s), {s.Volume()/1000:.0f} cm3")
 
     # parts inside the cavity
-    bd = L["parts"]["board"]
     boxes = {k: (v["box"], v["d"]) for k, v in L["parts"].items() if "box" in v}
     boxes["board+parts"] = ([bd["x0"] - bd["w"], bd["x0"], bd["y0"], bd["y0"] + bd["l"]],
                             [bd["bottom_d"] - L["board_rules"]["bottom_part_max"], bd["top_d"] + L["board_rules"]["top_part_max"]])
     pe = L["board_rules"]["past_edges"]
     bx0, bx1, by0, by1 = boxes["board+parts"][0]
     boxes["board plugs, bottom edge"] = ([bx1 - pe["bottom_xb"][1], bx1 - pe["bottom_xb"][0], by0 - pe["bottom"], by0], [bd["top_d"], bd["top_d"] + 10.5])
-    boxes["board plugs, top edge"] = ([bx0, bx1 - 6, by1, by1 + pe["top"] - 0.1], [bd["top_d"], bd["top_d"] + 10.5])
+    boxes["board plugs, top edge"] = ([bx1 - pe["top_xb"][1], bx1 - pe["top_xb"][0], by1, by1 + pe["top"] - 0.1], [bd["top_d"], bd["top_d"] + 10.5])
     solids = {}
     for k, (b, d) in boxes.items():
         s = box(b[0], b[1], b[2], b[3], d[0], d[1])
+        if k == "board+parts":
+            under = box(b[0], b[1], b[2], b[3], d[0], bd["bottom_d"])
+            for c in keep:
+                under = under.cut(c)
+            s = box(b[0], b[1], b[2], b[3], bd["bottom_d"], d[1]).fuse(under)
         solids[k] = s
         out = s.Volume() - vol_common(s, cav)
         check(f"{k} inside the free cavity (clear of walls, seal land, bosses)", out < 0.5, f"{out:.1f} mm3 outside")
@@ -175,6 +203,9 @@ def main():
             check(f"A vs the dish STEP, {side}: no interference", v < 0.01, f"{v:.2f} mm3")
             check(f"A vs the dish STEP, {side}: gap 0.5 to 2.5 mm", 0.5 <= g <= 2.5, f"{g:.2f} mm")
 
+    skin = min(p_[1][2] - p_[1][4] for p_ in posts if p_[1]) - HANG
+    floor_skin = min((h[2] - h[4]) - (HANG if h[1] < DM["bottom_y"] else -99) for s_, h in posts if h and h[1] < DM["bottom_y"])
+    check("Pi post insert holes leave >= 1.0 mm of floor", floor_skin >= 1.0, f"{floor_skin:.2f} mm")
     bbx = body.BoundingBox()
     span, sc = 0.0, S["screws"]
     for i in range(len(sc)):
@@ -183,7 +214,7 @@ def main():
     sq = 1 - (S["groove_depth"]) / S["cord_d"]
     fill = 3.14159 * S["cord_d"] ** 2 / 4 / (S["groove_w"] * S["groove_depth"])
     check("O-ring squeeze 15 to 25 %, groove fill <= 85 %", 0.15 <= sq <= 0.25 and fill <= 0.85, f"squeeze {sq*100:.0f} %, fill {fill*100:.0f} %")
-    check("A thickness <= 37.8", bbx.zmax - 0.0 <= 37.81, f"{bbx.zmax:.1f} behind the recess floor; {bbx.xlen:.1f} x {bbx.ylen:.1f} in plan")
+    check("A thickness <= 37.0 behind the recess floor", bbx.zmax <= 37.0 and True, f"{bbx.zmax:.1f} behind the recess floor; {bbx.xlen:.1f} x {bbx.ylen:.1f} in plan")
     vshell = base.Volume() + lid.Volume()
     print(f"shell volume {vshell/1000:.0f} cm3 -> {vshell/1000*1.07:.0f} g in ASA (solid walls)")
 

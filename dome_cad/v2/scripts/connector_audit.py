@@ -30,7 +30,7 @@ from matplotlib.patches import Rectangle, Polygon
 V2 = Path(__file__).resolve().parent.parent
 C = json.loads((V2 / "layout" / "ports.json").read_text())
 HAND = C["hand_mm"]
-T_OUT = 37.8
+T_OUT = 36.9
 TREE_R = 125.0
 STEP = 3.0
 

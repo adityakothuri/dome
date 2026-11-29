@@ -50,3 +50,12 @@ Connector audit rerun on the new outline: unchanged (O4 passes P1, P2a, P2b, P4;
 Dims now: A 235.9 x 201 x 37.8, kit 492 wide, hang 96.5, shell about 320 g
 Open risks: R1 to R8, plus QUESTIONS 10 to 12
 Next: A-12 board and Pi bosses, A-10 spreader, A-3 adapter and latch, A-13 strap, A-11 drip edges, corner radii, wall scan; then Phase 4 (B pack and dock)
+
+## Iteration 5 (29 Nov 2026)
+Requirement: A-12 board and Pi mounting, A-10 heat path, A-2 thickness
+Changed: `layout.json` (`lid`, `levels_d`, Pi posts, screw positions), `build_a.py` (5 board bosses, 2 rests, 4 Pi posts, lowered Pi-row floor)
+Checks: 43 of 43. Validity pass; interference 0; dish fit 0.89 mm; O-ring 23 % / 73 %; screw span 93 mm; Pi insert holes leave 1.1 mm of floor; walls not scanned; symmetry n/a
+Dims now: A 235.9 x 201 x 36.9, kit 492 wide, hang 96.5; base about 185 g ASA, lid about 175 g aluminium
+PCB session: accepts the AudioMoth JST GH; is building a connector table and will ask for edge room only after it (R11)
+Open risks: R1 to R11
+Next: corner radii, A-3 adapter and latch, A-13 strap, A-11 drip edges, A-15 Starlink exit, wall scan; then Phase 4 (B pack and dock)

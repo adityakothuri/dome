@@ -10,3 +10,7 @@
 | R6 | Schedule: prompt wants Gate 1 on 29 to 30 Nov. Floorplan study is done 28 Nov; the connector usability audit needs the vendor drawings first | me | Report any slip in PROGRESS.md the same day |
 | R7 | Maxnetic contact resistance up to 25 mohm per pin: up to about 17 mohm in the dock loop, 0.12 V and 0.9 W at 7.3 A worst case, inside a plastic wall | me / PCB | Thermally open backing behind the dock (metal clip or the carrier's copper); PCB session budgets the drop in its port logic |
 | R8 | MC4 contacts start at 2.5 mm2 (14 AWG); an unbroken pigtail to the board's PV header needs a header that takes 14 AWG | PCB session | Told 28 Nov; header choice is theirs |
+
+| R9 | 29 Nov | Aluminium lid (D15) and the dish in front leave only A's plastic side walls for the Pi's WiFi (camera-trap hotspot). Range may drop | Adi (test) | Test with the printed lid against the aluminium one before ordering more than one plate; fallback is the printed lid with an inset plate, or an external antenna port |
+| R10 | 29 Nov | MP002443 (USB-C bulkhead with a wire header) is assumed to share MP002445's housing; not verified | me | Read its drawing before the port hole is frozen; fallback is an M8 socket for the AudioMoth |
+| R11 | 29 Nov | Board connectors: Mini-Fit Jr does not fit the lid room (15.6) or any edge; 14 AWG PV has no Micro-Fit. PCB session is working out a connector table | PCB session, me | Give one edge more room if its table needs it |
