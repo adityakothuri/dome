@@ -85,6 +85,20 @@ What: a 2-layer board of about 45 x 15 mm per B dock, carrying the Mill-Max Maxn
 Cost to the schedule: small if the outline and Maxnetic footprint arrive by Dec 3; it rides the same JLCPCB order. It gets the same checks as the main board (ERC, DRC, footprint audit against the Mill-Max drawing).
 Open: who solders the Maxnetic parts to the carrier (JLCPCB will not stock them); temperature-rating exception for the Maxnetic (+80 C max vs the +85 C rule, REL-001); up to 0.12 V and 0.9 W worst case across a dock at 7.3 A.
 
+## D-011  PV input protection architecture (B2)
+Status: PROPOSED for Gate 1. Evidence: `state/calcs/pv_input.md`.
+1. TVS: bidirectional 5 kW, 54 V stand-off (Brightking 5.0SMDJ54CA/TR13, C522701) across the connector after the fuse. Stand-off margin 1.05 at the -10 C burn-in case, 1.13 at Salonga, instead of the SPEC's 1.1: no real part meets 1.1 and the 85 V clamp limit together.
+2. Reverse polarity: 100 V low-side N-FET in the PV return (same part as the charger FETs), as approved in the old design. No ideal-diode controller: the LM74700 named as an example in the SPEC cannot survive behind any usable TVS.
+3. Night backfeed: no added part; rests on the power-stage topology and EN_REV = 0, to be measured at bring-up.
+4. Exceptions to rule on: BQ25756 at over 80 % of its rating during a surge (unavoidable), 100 V parts over 80 % above 38 A of surge, PWR-016's wording.
+
+## D-012  Battery A facts from the vendor page change B3 and the charger defaults
+Status: PROPOSED for Gate 1. Source: CAD_SYNC exchange 7; RISKS R-008, R-009, R-010.
+1. Battery connector becomes six circuits (discharge pair, charge pair, gauge pair), power pins on separate nets joined by links (R-008).
+2. Main battery fuse 10 A instead of 15 A: the pack cannot deliver more than 7 A and its leads are 18 AWG. The B-pack ports keep their own electronic trip. SPEC says 15 A (B3, PRT-003), so this is Adi's call; the requirement text is not changed.
+3. No-firmware charge ceiling: `calcs/charger_bq25756.md` proposes about 3.0 A (2.88 to 3.18 A). The A pack's standard charge is 1.32 A and its maximum 3.4 A, so 3.0 A is inside the maximum by 7 to 15 % but 2.3 times the standard rate. Choice for Adi: keep 3.0 A, or set the default to about 1.3 A and let firmware raise it.
+4. Charge temperature sensing by an added NTC lead on the A pack (R-010).
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)

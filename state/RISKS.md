@@ -8,3 +8,13 @@
 | R-004 | LOW | Section 17 (boss's X post) is empty. | Sections 0 to 12 win on any conflict anyway. | Adi | OPEN |
 | R-005 | HIGH | Schedule: Phases 0 and 1 are due Nov 30, Gate 1 Dec 2. Phase 0 finished Nov 28; Phase 1 datasheets in progress the same day. | On track. Flag at once on any slip. | Agent | OPEN |
 | R-007 | MEDIUM | pdftotext loses min/typ/max column position on single-value rows (critic C-01..C-03). bq25756 (p.9 to 14) and lm5123-q1 (p.9 to 11) electrical tables have not had a rendered-page column check. | Before any calc uses a bq25756 or lm5123 limit as a min or max, check that row on the rendered page. The charger calc's constants (VFB, KICHG, KILIM, VREF_ACUV/ACOV) are three-column rows, so position is unambiguous. | Agent | OPEN |
+
+## R-008  CRITICAL  A pack has separate charge and discharge lead pairs; how its protection board treats them is unknown
+The CU-K157 page lists a charge pair and a discharge pair (source: CAD_SYNC exchange 7). The SPEC assumes one two-way battery port (2+/2- paralleled). If the pack's protection board is a separate-port type, joining the pairs on the board could let charge current enter through the discharge lead and bypass the pack's over-charge cut-off, or block charging altogether. The BQ25756 still limits voltage to the set point, but cell-level protection would be lost.
+Mitigation in the design: battery connector with six circuits (D+, D-, C+, C-, gauge x2) and the four power pins brought to separate nets joined by fitted links, so either wiring can be built without a respin. Needed from Adi or BatterySpace: the protection board's datasheet or a meter check on a real pack (continuity C- to D-, C+ to D+). Until then B3 is drawn with links and the question is on the Gate 1 list.
+
+## R-009  HIGH  A pack alone cannot carry the worst-case load
+The A pack's protection limits discharge to 7 A (7.3 A polyswitch). SPEC 1.1 gives about 9 A worst case at 10.5 V (Starlink 60 W peak is already about 6.5 to 7 A). With no B pack attached the pack will cut out when the Pi and Starlink peak together. This is a system fact, not a board fault; firmware must not run Starlink and a busy Pi from A alone at low battery, or a B pack must be present. For Adi at Gate 1.
+
+## R-010  HIGH  Charge temperature cut-off has no sensor to read
+PWR-006 wants the pack NTC on the charger's TS pin. The A pack has no NTC lead. The B pack's NTC cannot reach the board through a 3+/3- dock connector. Proposal: a 10 k NTC on a two-wire lead (JST GH) taped to the A pack, read by the BQ25756 TS pin; part and curve to be chosen so `calcs/charger_bq25756.md` section on TS can use real B-values. Needs a harness entry and Adi's yes.

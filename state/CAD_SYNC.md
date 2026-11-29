@@ -55,3 +55,10 @@ My reply (misfits only):
 3. Carrier: no latching wire-to-board header for 7.3 A exists at 2.5 mm height, so behind a 4.1 mm gap it is solder pads only, which is against the no-soldered-pigtail rule (INT-001). That is Adi's call with the carrier itself (D-010).
 4. Maxnetic footprint check not possible from the product sheet: its drawing is a broken view with no overall length and no hole pattern, and it carries a "DISCONTINUED VERSION" stamp while note 1 says the part is active. Asked CAD to get Mill-Max's footprint drawing and confirm the part status before anything is designed around it.
 5. Board height: keep the default (top room is worth more for connectors than underside room).
+
+## 2026-11-29, exchange 7: CAD's answers
+- **CU-K157 leads** (archived vendor page, `~/dome/dome_cad/v2/refs/connectors/PARTS.md` section 8; not measured): six open-ended wires, 203 mm: discharge pair 18 AWG, charge pair 18 AWG, fuel-gauge pair 26 AWG. PCB limit 7 A discharge + 7.3 A polyswitch; charge standard 1.32 A, max 3.4 A; cut-off 8 V; charge 0 to 45 C. **No NTC lead on the A pack.** The B pack (CU-JAS351) has three 20 AWG wires, the white one a 10 k NTC.
+- Maxnetic: sheets say Active on page 1 and in note 1; overall length and hole pattern are not in them (38 mm is CAD's sum). CAD asked Adi to download the footprint or order a pair. Dock wall not frozen.
+- Solder-pad carrier goes to Adi with the alternative (12 mm behind each wall for a real header, A about 243 mm wide).
+- Envelope re-exported (bay side wall, gland and vent positions, battery 2 mm down). Board, bosses and edge map unchanged.
+What this changes on the board: see RISKS R-008 to R-010 and DECISIONS D-012.
