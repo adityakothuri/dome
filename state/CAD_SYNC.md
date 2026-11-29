@@ -76,3 +76,10 @@ Effect here: every power connector choice (battery, ports, PV, spares) has to be
 - Lid is now a 1.5 mm aluminium sheet (CAD decision D15, for Adi at CAD's Gate 2). Interface unchanged: pedestal to 9.0 mm above the board over the hot zone, blocks to 2.0 mm over the FETs, 15.6 mm usable elsewhere. `heat_path.json` re-copied.
 - CAD's rough figure for `calcs/thermal.md`: about 0.047 m2 of lid in still air, roughly 35 C over ambient at 13 W if all heat leaves through the lid. Unverified estimate; at 45 C ambient that is a lid at about 80 C and the box interior hotter still, so the thermal calc must use it as the starting air/board temperature, not 45 C.
 - CAD waits for my connector table and will not grow A before it. The bottom edge at Xb 0..20 can get more than 19 mm for PV if I say how much and at what height.
+
+## 2026-11-29, exchange 10: heat requests accepted by CAD
+- Hot zone now Xb 16..54, Yb 22..100, pedestal 9.0 mm above the board; steps down to 7.5 mm over the two inductors (positions owed after placement).
+- Fourth small block over the Pi 5 V regulator (about Xb 25..40, Yb 8..20): accepted.
+- Lid finish: light-coloured coating, never bare. CAD adds an insulating rib between battery and board and takes the Pi's SoC to the lid. The Pi row is 3 mm from the battery's end, so Pi heat reaches the pack.
+- FET blocks: CAD can hold about +/-0.3 mm on the stack. My answer: stay at 2.0 mm above the board with a 1.0 mm soft gap pad. At 1.5 mm the nominal gap over a 1.0 to 1.2 mm part is 0.3 to 0.5 mm, the same size as the tolerance, so a block could bear on a FET or miss the pad entirely. `calcs/thermal.md` already uses the 2.0 mm figure.
+- Envelope files re-copied to `refs/pcb_envelope/`.
