@@ -40,7 +40,9 @@ M = [
     (5, "PI_SHDN_REQ", "out", "SIO", None, "B10", "active high; 10 k pull-down at the gate of an N-FET that pulls the Pi line low (PRT-014)"),
     (6, "PI_3V3_PRESENT", "in", "SIO", None, "B10", "Pi 3.3 V through a series resistor; FT pad"),
     (7, "PI_5V_EN", "out", "SIO", None, "B10 buck EN", PD + ". Also the watchdog power-cycle path (MCU-005)"),
-    (8, "PI_5V_PG", "in", "SIO", None, "B10 buck PG", PU),
+    (8, "PI_5V_PG", "in", "SIO", None, "B10 buck PG",
+     "open-drain source, 100 k pull-up to +3V3_AON (R1008; TI's value, calcs/pi_rail.md section 8: 33 uA while PG is low, not the 330 uA of 10 k). "
+     "PG reads high with the buck's VIN below 2 V: qualify with PI_5V_EN and LOAD_EN"),
     (9, "CHG_INT_N", "in", "SIO", None, "B1 BQ25756 INT", PU),
     (10, "CHG_STAT1", "in", "SIO", None, "B1 STAT1", PU),
     (11, "CHG_STAT2", "in", "SIO", None, "B1 STAT2", PU),

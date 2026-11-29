@@ -295,3 +295,12 @@ A fresh worker wrote its own netlists for the charger, the Starlink rail and the
 - Spare latch-off is reset by firmware (enable low then high); one fault line serves both outputs.
 - Output pin goes to about -0.43 V at inductive turn-off against a -0.3 V limit even with TI's recommended Schottky: bench capture needed. Freewheel diode still to choose (FSV12100V is the only candidate with a datasheet file, stock 956).
 - `calcs/thermal.md` counts the spares at 3 A; at 3.4 A each switch is 0.61 W.
+
+## F-37  HIGH  Independent critic on the revised intent blocks (`state/CRITIC/2026-11-29_intent_revision.md`): 0 critical, 4 high, 10 medium
+Connector numbering (12 connectors, 68 circuits), new part pins and polarity, and reset defaults of 17 enable pins all agree with the datasheet files. Findings:
+- **H1 The reverse-battery block does not block a reversed pack when the bus is already live:** the 22 k bypass powers the controller from the bus, so the FETs are on before pack A is plugged in, and the LM74502 has no reverse-current blocking. PRT-009 fails in this case too. Stage is being redesigned (`calcs/battery_input_stage.md`).
+- **H2** The inrush capacitor on that stage's gate may turn the FETs on with a reversed pack (datasheet silent). Part of the same redesign.
+- **H3** Starlink output link and bypass link fitted together make a current loop no protection sees. Fix: one 3-position selector so only one can be fitted.
+- **H4** Pi harness table from D-016 put +5 V directly above the two ID pins (not 5 V tolerant) and the Pi's 3.3 V above a ground. New table: 1 to 3 GND; 4 Pi 3.3 V present; 5 heartbeat; 6, 7 empty; 8 shutdown request; 9 SDA; 10 SCL; 11 ID_SD; 12 ID_SC; 13, 14 +5 V. This replaces the F1 row of D-016.
+- M1 Enable pull-downs are 10 k; the RP2350 pad erratum needs 8.2 k or less. M2 four ceramics over 50 % of rating. M3 bypass mode over one connector circuit's rating. M4 battery header same part as the docks, 81 %. M5 PV nets at 87.1 V must not be shown as passing. M6 Pi USB data header still mates with the env header. M7 spare-current buffer has thin input-range margin and unspecified behaviour with its rail dead. M8 ESD array pin count, stale datasheet fields. M9 thirteen rating-deciding parts still to choose. M10 dummy-load points need real pads.
+Fixes for H3, H4, M1, M2, M6, M8, M10 are in progress in the block files.
