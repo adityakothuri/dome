@@ -244,3 +244,14 @@ Paper estimate on assumed textbook coefficients; individual temperatures are goo
 
 ## F-32  HIGH  Battery A changed to the 57.6 Wh pack; enclosure envelope on hold (DECISIONS D-015, RISKS R-012)
 The hub block is revised to a 2-circuit battery header plus the pack's NTC lead; intent check still passes. Two earlier risks close (split leads, no NTC). The board outline is no longer fixed, so the floorplan waits for CAD. Calcs that used the old pack's limits (7 A, 3.4 A charge, 1.32 A standard): `charger_bq25756.md` charge default discussion, `idle_budget.md` autonomy figures if they used 199 Wh, `thermal.md` battery charge limit (45 C: unchanged). To be re-read.
+
+## F-33  N-version re-derivation written (`state/nversion/`, notes in `state/nversion/NOTES.md`); diff against the intent blocks is running
+A fresh worker wrote its own netlists for the charger, the Starlink rail and the Pi rail without seeing mine. Independence caveat (its own words): `datasheets/2n7002.md`, D-015 and the charger calc section 4b leak a few designators and net names. Points it raised that stand on their own, before the diff:
+- **Fuse against load:** the boost calc sized the Starlink breaker against a 15 A fuse; the proposal is now 10 A. The boost alone draws 7.0 to 8.0 A from the bus before the Pi's 1.9 to 2.95 A. One pack cannot feed that (R-009), and with a 10 A fuse on battery A the bank must share it. See `calcs/battery_side.md`.
+- **`calcs/pi_rail.md` is stale against `datasheets/rpi5.md`:** the Pi's 5.25 V ceiling is known now; the 76.8 k option reaches 5.295 V at the buck. Set point to be re-chosen.
+- **AudioMoth switch hangs on +5V_PI** in `_shared.yaml` while the Pi calc says nothing may load the Pi side of the ideal-diode FET.
+- **Back-power not fully closed:** with the Pi on its own USB-C and our rail dead, 0.56 mA flows into +3V3_AON through the isolator pull-ups, and two signal lines put 3.3 V on unpowered MCU pads through 10 k.
+- 2N7002 at a 3.3 V gate: threshold 2.5 V max, no on-resistance given below 5 V, MCU output minimum 2.62 V. A logic-level FET is needed for the three places it is used.
+- REL-005 asks for a TVS on the Starlink line; the boost calc has none. REL-009 force-on needs switch-then-boost sequencing that no file designs.
+- Charger CE default: D-009 wants off by default, PWR-030 wants charging without the MCU. Still Adi's call.
+- PG pull-up 10 k (GPIO map) vs 100 k (Pi calc); EEPROM address 0x50 vs 0x53 open; Pi power button is not a header signal; `mwsa1004s.txt` is empty.
