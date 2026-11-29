@@ -10,8 +10,8 @@ Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-r
 import json
 import sys
 
-STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit") else "flush"
-FL = STYLE in ("flush", "kit")                 # kit = flush + the two B packs docked on the side walls
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing") else "flush"
+FL = STYLE in ("flush", "kit", "wing")                 # kit = flush + the two B packs docked on the side walls
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
 sys.argv = [sys.argv[0], "across"]
 import cadquery as cq  # noqa: E402
@@ -23,7 +23,7 @@ CH = 20.0
 ye, yk, yt, HW = PV.y_end, PV.y_knee, PV.Y_TOP, PV.HALF_W
 if STYLE == "corner":
     PV.OUTLINE = [(-PV.ow(yt), yt), (PV.ow(yt), yt), (HW, yk), (HW, ye + CH), (HW - CH, ye), (-HW + CH, ye), (-HW, ye + CH), (-HW, yk)]
-if STYLE not in ("notch", "flush", "kit"):
+if not (FL or STYLE == "notch"):
     PV.BAT["x"] = (-102.0, 108.0)                   # battery 3 mm toward the left, so the button and USB socket have 25 mm behind the right wall
 if FL:
     # one continuous outline: the trapezoid runs on up the recess to y -12 (over the Starlink plugs, which sit in a tunnel under
@@ -77,7 +77,7 @@ if STYLE == "notch":
     P["port_vent"] = port((-118.0, NY, 31.5), (0, -1, 0), **VENT8)
 if STYLE == "notch":
     pass
-elif STYLE == "kit":
+elif STYLE in ("kit", "wing"):
     # both side walls carry a B dock, so everything else is on the bottom wall: solar lead + button at the left end, USB + vent at the right
     P["port_pv1"] = port((113.5, ye, 31.0), (0, -1, 0), **LEADP)
     P["port_button"] = port((114.0, ye, 14.5), (0, -1, 0), **BUTTON16)
@@ -175,6 +175,44 @@ def a_dock(sgn):
     return dict(spring=spring, carrier=carrier), cut
 
 
+# ---------------------------------------------------------------- B packs swept along A's slanted sides (wing style)
+import math  # noqa: E402
+W_T = -180.0                                    # y of the wing's lower inner corner on A's slant line (slid down until the dish is 1 mm under the wing)
+W_LA, W_WP = 139.0, 126.5                       # shell along the slant, and out from it
+U = (-0.6 / math.hypot(0.6, 1), 1 / math.hypot(0.6, 1)); N = (U[1], -U[0])
+W_S = (36.4 - 0.6 * W_T + 0.5 * N[0], W_T + 0.5 * N[1])
+W_ANG = math.degrees(math.atan2(U[1], U[0]))
+W_AC = (-95.0 - W_T) / U[1]                     # dock centre along the slant (dish y about -95)
+
+
+def place(shape, sgn):
+    """Local frame (a along the slant from the lower inner corner, y = -(distance out from A)) -> d space, left side; mirrored for the right."""
+    out = shape.rotate(V(0, 0, 0), V(0, 0, 1), W_ANG).translate(V(W_S[0], W_S[1], 0))
+    return out if sgn > 0 else out.mirror("YZ")
+
+
+def b_wing(sgn):
+    d0 = B_D0
+    outer = cq.Workplane(obj=box(0, W_LA, -W_WP, 0, d0, d0 + B_T - 1.5)).edges("|Z").fillet(12.0).val()
+    cavity = box(2.4, W_LA - 2.4, -W_WP + 2.4, -2.4, d0 + 2.4, d0 + B_T)
+    lid = cq.Workplane(obj=box(0, W_LA, -W_WP, 0, d0 + B_T - 1.5, d0 + B_T)).edges("|Z").fillet(12.0).val()
+    cell = box(3.5, 135.5, -W_WP + 3.4, -W_WP + 3.4 + 109.0, d0 + 3.4, d0 + 22.4)
+    target = box(W_AC - 19, W_AC + 19, -10.7, 0.6, DOCK_D - 4.0, DOCK_D + 4.0)
+    fuse = box(20, 52, -12.0, -4.0, d0 + 5.0, d0 + 15.0)
+    pins = cyl((W_AC - 24, 0.0, DOCK_D - 6.0), (0, 1, 0), 2.5, 5.0).fuse(cyl((W_AC + 24, 0.0, DOCK_D + 6.0), (0, 1, 0), 2.5, 5.0))
+    shell = outer.cut(cavity).cut(target).clean()
+    return {k: place(v, sgn) for k, v in dict(shell=shell, lid=lid, cell=cell, target=target, fuse=fuse, pins=pins).items()}
+
+
+def a_dock_wing(sgn):
+    """A's side of the dock, on the slanted wall: the wall's outer face is local y = 0.5."""
+    spring = box(W_AC - 19, W_AC + 19, 0.1, 0.5 + WALL + 2.5, DOCK_D - 3.0, DOCK_D + 3.0).fuse(box(W_AC - 11, W_AC + 11, 0.5 + WALL + 4.1, 0.5 + WALL + 7.3, DOCK_D - 1.0, DOCK_D + 1.0))
+    carrier = box(W_AC - 21, W_AC + 21, 0.5 + WALL + 2.5, 0.5 + WALL + 4.1, DOCK_D - 6.0, DOCK_D + 6.0)
+    cut = box(W_AC - 19.2, W_AC + 19.2, -0.5, 0.5 + WALL + 1, DOCK_D - 3.2, DOCK_D + 3.2)
+    cut = cut.fuse(cyl((W_AC - 24, -0.5, DOCK_D - 6.0), (0, 1, 0), 2.7, 6.0)).fuse(cyl((W_AC + 24, -0.5, DOCK_D + 6.0), (0, 1, 0), 2.7, 6.0))
+    return dict(spring=place(spring, sgn), carrier=place(carrier, sgn)), place(cut, sgn)
+
+
 def wire(pts, r, t0, t1):
     vs = [V(*q) for q in pts]
     edge = cq.Edge.makeSpline(vs, tangents=[V(*t0), V(*t1)])
@@ -188,7 +226,7 @@ if STYLE == "notch":
     # USB lead (4 mm) from the right pocket to the Pi's plug room
     WIRES["wire_usb"] = wire([(-118, NY + WALL + 18, 15.0), (-115, -150, 26), (-106.3, -138, 34.0), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
 
-if STYLE == "kit":
+if STYLE in ("kit", "wing"):
     WIRES["wire_pv"] = wire([(113.5, ye + WALL + 5, 31.0), (112, -185, 33), (107.5, -165, 34.5), (106.3, -140, 34.5), (106.0, -128, 34.5), (96, -118, 26)], 2.6, (0, 1, 0), (-1, 1, -1))
     WIRES["wire_usb"] = wire([(-116.5, ye + WALL + 18, 14.5), (-112, -176, 27), (-107.5, -165, 34.3), (-106.3, -140, 34.3), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
 elif FL:
@@ -209,6 +247,13 @@ def main():
     for b, h in P.values():
         base = base.cut(h)
     BP, AD = {}, {}
+    if STYLE == "wing":
+        for sgn, n in ((1, "L"), (-1, "R")):
+            d, cut = a_dock_wing(sgn)
+            base = base.cut(cut)
+            AD.update({f"dock_{k}{n}": v for k, v in d.items()})
+            b = b_wing(sgn)
+            BP.update({f"bshell_{n}": b["shell"], f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"], f"bfuse_{n}": b["fuse"], f"bpins_{n}": b["pins"]})
     if STYLE == "kit":
         for sgn, n in ((1, "L"), (-1, "R")):
             d, cut = a_dock(sgn)
@@ -227,10 +272,10 @@ def main():
     check("base is one valid solid", base.isValid() and len(base.Solids()) == 1, f"{len(base.Solids())} solid(s)")
     inner = {k: (v.mirror("YZ") if k.startswith(("pi_", "board")) else v) for k, v in dict(battery=PV.battery(), **PV.pi_stack(), **PV.board()).items()}
     ports = {k: v[0] for k, v in P.items()}
-    if STYLE == "kit":
+    if STYLE in ("kit", "wing"):
         bad = []
         for k, sld in AD.items():
-            for a, t in list(inner.items()) + list(ports.items()):
+            for a, t in list(inner.items()) + list(ports.items()) + list(WIRES.items()):
                 if a not in ("pi_plug_room", "port_buttonring") and BA.vol_common(sld, t) > 0.01:
                     bad.append(f"{k} / {a}")
         for n in "LR":
@@ -242,8 +287,8 @@ def main():
             if v > 0.01:
                 bad.append(f"B pack {n} / A shell {v:.1f} mm3")
         check("docks: spring halves and carriers clear of A's parts and ports; B packs clear of A; B contents inside their shells", not bad, ", ".join(bad))
-        w = 2 * (HW + 2.0 + B_OUT)
-        check("kit size", True, f"{w:.0f} wide with both B packs; B shell {B_OUT:.1f} x {B_LEN:.0f} x {B_T:.1f}, back face flush with A")
+        bbx = BP["bshell_L"].BoundingBox()
+        check("kit size", True, f"{2 * bbx.xmax:.0f} wide with both B packs; B shell {W_WP if STYLE == 'wing' else B_OUT:.1f} x {B_LEN:.0f} x {B_T:.1f}, back face flush with A; B spans y {bbx.ymin:.0f}..{bbx.ymax:.0f}")
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid)
         check(f"{k} clear of the shell and lid", v < 0.01, f"{v:.2f} mm3")
@@ -288,9 +333,9 @@ def main():
         abb = ad.BoundingBox()
         check("v1 latch plate (v41 adapter, as it is) fits under this box without touching it", v < 1.0,
               f"{v:.1f} mm3 common; plate spans x {abb.xmin:.0f}..{abb.xmax:.0f}, y {abb.ymin:.0f}..{abb.ymax:.0f}, d {abb.zmin:.1f}..{abb.zmax:.1f}")
-        if STYLE == "kit":
+        if STYLE in ("kit", "wing"):
             v, g = BA.vol_common(BP["bshell_L"], dish_d), BA.dist(BP["bshell_L"], dish_d)
-            check("B pack (with its edge hook) vs the dish STEP: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
+            check("B pack vs the dish STEP: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
         for k, s in LEADS.items():
             part = s if k == "lead_dc" else s.mirror("YZ")
             v = BA.vol_common(part, dish_d)
