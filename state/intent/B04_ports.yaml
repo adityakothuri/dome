@@ -125,7 +125,7 @@ components:
 nets:
   # --- port 1 ---
   # power path: port_switch.md section 0 and section 1: bus -> shunt -> Q1 (D,S) -> SRC -> Q2 (S,D) -> port. lm74502.md Figure 9-1 (p.14), pin table (p.3)
-  P1_SH:     {class: power-high, v: 26.0, i: 7.3, pins: [R401.2, Q401.D, R403.1], note: "FET end of the shunt; R403.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7.3 A = pack limit, hardware trip 10.72 A max"}
+  P1_SH:     {class: power-high, v: 26.0, i: 7.3, pins: [R401.2, Q401.D, R403.1, U401.5, C401.2, C402.1], note: "FET end of the shunt; R403.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7.3 A = pack limit, hardware trip 10.72 A max"}
   P1_SRC:    {class: power-high, v: 26.0, i: 7.3, pins: [Q401.S, Q402.S, U401.8], note: "common source. Follows the port negative through Q402's body diode on a fault (about -24.5 V, port_switch.md 5.1)"}
   P1_GATE:   {class: signal, v: 40, pins: [U401.6, Q401.G, Q402.G], note: "up to 13.9 V above SRC (lm74502.md section 5)"}
   P1_VCAP:   {class: signal, v: 40, pins: [U401.4, C401.1], note: "charge pump, referenced to VS"}
@@ -153,7 +153,7 @@ nets:
   PORT1_VSENSE: {pins: [R415.2]}
   # --- port 2 ---
   # power path: port_switch.md section 0 and section 1: bus -> shunt -> Q1 (D,S) -> SRC -> Q2 (S,D) -> port. lm74502.md Figure 9-1 (p.14), pin table (p.3)
-  P2_SH:     {class: power-high, v: 26.0, i: 7.3, pins: [R431.2, Q431.D, R433.1], note: "FET end of the shunt; R433.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7.3 A = pack limit, hardware trip 10.72 A max"}
+  P2_SH:     {class: power-high, v: 26.0, i: 7.3, pins: [R431.2, Q431.D, R433.1, U431.5, C431.2, C432.1], note: "FET end of the shunt; R433.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7.3 A = pack limit, hardware trip 10.72 A max"}
   P2_SRC:    {class: power-high, v: 26.0, i: 7.3, pins: [Q431.S, Q432.S, U431.8], note: "common source. Follows the port negative through Q432's body diode on a fault (about -24.5 V, port_switch.md 5.1)"}
   P2_GATE:   {class: signal, v: 40, pins: [U431.6, Q431.G, Q432.G], note: "up to 13.9 V above SRC (lm74502.md section 5)"}
   P2_VCAP:   {class: signal, v: 40, pins: [U431.4, C431.1], note: "charge pump, referenced to VS"}
@@ -188,8 +188,8 @@ nets:
   # supervisor output feeds both CLR_N pull-ups: port_switch.md section 4; tps3840.md pin 1
   PS_SUP_RST_N: {class: signal, v: 3.47, pins: [U463.1, R405.2, R435.2], note: "low while the 3.3 V rail is below 2.857 to 2.944 V; valid from 0.3 V (PL version)"}
   # LM74502 VS = bus (port_switch.md section 0, section 7), 0.1 uF VS to GND, 0.22 uF VCAP to VS (section 11); shunt terminal 1 and the IN+ Kelvin tap on the bus end
-  BAT_BANK:  {pins: [R401.1, R402.1, U401.5, C401.2, C402.1,
-                     R431.1, R432.1, U431.5, C431.2, C432.1]}
+  BAT_BANK:  {pins: [R401.1, R402.1,
+                     R431.1, R432.1,]}
   # 3.3 V supplies: ina186.md pins 1 (VS), 2 (ENABLE to VS); tlv7022.md pin 8; sn74lvc1g74.md pins 8 (VCC), 7 (PRE_N to 3V3); ref33xx.md pin 1; tps3840.md pin 2; tlv8802.md pin 8
   +3V3_AON:  {pins: [U402.1, U402.2, C404.1, U403.8, C406.1, U404.8, U404.7, C407.1,
                      U432.1, U432.2, C434.1, U433.8, C436.1, U434.8, U434.7, C437.1,

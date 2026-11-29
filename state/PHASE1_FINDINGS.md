@@ -207,3 +207,7 @@ Open points, plainly:
 - Starlink power-good is pulled up to the boost's own VCC through a divider, not the always-on rail, because the pin may not exceed the output voltage, which is 0 V when the switch is off.
 - The shared VLOAD net is entered as 12 A continuous; the Starlink breaker passes up to 14.7 A for 1.6 ms and 17.6 A at the fast trip.
 - Parts still to choose and read: both sense resistors, three clamp Schottkys (one of them required for safety, F-25), freewheel diodes, the output headers.
+
+## F-29  Intent netlist complete at first issue
+`state/intent_netlist.yaml` built from 13 block files: 510 components, 268 nets, 1378 pins, 28 no-connects. `scripts/intent_check.py`: PASS (every pin on exactly one net or listed as no-connect, no net shared between blocks outside `_shared.yaml`, no single-pin nets). The checker lists 95 notes: parts with no datasheet file or no LCSC number yet. Each block's pins were re-read against the pin tables by the worker that wrote it; the independent audit is in `state/CRITIC/`.
+Change made by me after the port block was written: the port controllers' supply pin and its capacitors sit on the FET drain (after the shunt), as TI's Figure 9-1 draws it, not on the bank node before the shunt. Reason: the datasheet says the source pin must never be above the supply pin (`datasheets/lm74502.md` concern 8).
