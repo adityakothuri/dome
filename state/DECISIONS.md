@@ -66,6 +66,7 @@ Status: PROPOSED for Gate 1. Evidence for every line is in `state/PHASE1_FINDING
 | B15 humidity | SHT40 | board is conformal coated (F-16) | **SHT40-AD1P-R2** (protective cover) | C45924513, 1,118 | |
 | new | | only 4 MCU ADC inputs (F-15) | 8:1 analogue mux (TMUX1208PWR candidate, C494728, 20,768) | | needs datasheet file |
 | new | | brown-out on a slow solar-only start (F-15) | reset supervisor on RUN (TPS3839 / TPS3808 family in stock) | | needs datasheet file |
+| B8 MCU | RP2350A (QFN-60, 30 GPIO, 4 ADC) | pin count: about 34 digital signals + 8 analogue once every EN, fault and sense line is counted (F-15); the A needs a mux AND an I/O expander | **RP2350B** (QFN-80, 48 GPIO, 8 ADC): removes both extra chips | C42415655, 7,493 | pin table being extracted; 10 x 10 mm instead of 7 x 7 |
 | new | | Pi I2C must be isolated from the MCU bus (F-15) | bus switch or a second MCU I2C port for the Pi link | | topology choice in Phase 2 |
 
 Kept as specified: BQ25756RRVR (C19272232, 5,321), LM74502 for B6, INA228AIDGSR (C2887910, 681: thin), RP2350A (C42411118, 5,625), RV-3028-C7 (C3019759, 1,788), TPS2553DBVR (C55266, 39,102), LM5123-Q1 (C3188675, 1,663).
