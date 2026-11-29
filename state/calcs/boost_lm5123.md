@@ -8,18 +8,21 @@ Sources: `state/datasheets/lm5123-q1.md`, `lm5123evm.md`, `lm74910-q1.md`, `srp1
 
 **Values confirmed on a rendered datasheet page (min / typ / max column position checked by eye, 110 dpi):**
 
+- LM5123-Q1 p.6 (absolute maximums): BIAS 50 V, UVLO BIAS + 0.3 V, CSP 50 V, VOUT 65 V, SW 60 V, PGOOD VOUT + 0.3 V, VCC 5.8 V, all in the MAX column; -0.3 V in the MIN column; note 4: VREF sources 50 uA maximum.
 - LM5123-Q1 p.8: EN rising 0.45 / 0.55 / 0.65 V, EN falling 0.35 / 0.45 / 0.55 V, UVLO rising 1.05 / 1.1 / 1.15 V, UVLO falling 1.025 / 1.075 / 1.125 V, UVLO hysteresis current 8 / 10 / 12 uA, VCC 4.75 / 5 / 5.25 V, BIAS active current 1.2 typ / 1.5 max mA.
 - LM5123-Q1 p.9: VREF 0.99 / 1 / 1.005 V, VOUT at TRK 0.5 V 29.7 / 30 / 30.3 V, TRK bias 1 uA in the MAX column, soft-start current 17 / 20 / 23 uA, VCC current limit 100 mA in the MIN column.
 - LM5123-Q1 p.10: current limit 54 / 60 / 66 mV, slope compensation 45 mV in the TYP column only, sense gain 10 TYP only, CSN bias 1 uA MAX, Gm 1 mA/V TYP only, fSW 85 / 100 / 115 kHz and 1980 / 2200 / 2420 kHz, DMAX 90 / 94 / 98 % and 75 / 80 / 83 %, minimum off-time 70 / 95 / 115 ns, OVP rising 104.5 / 108 / 111 %, PGOOD falling 89.5 / 92 / 95.5 %.
+- LM5123-Q1 p.11: dead times 20 ns and 22 ns in the TYP column only; LO driver drop at 100 mA 0.08 typ / 0.17 max V (high state) and 0.04 typ / 0.1 max V (low state); PGOOD switch 90 typ / 180 max ohm.
 - LM74910-Q1 p.7: EN rising 0.6 / 0.8 / 1.05 V, EN falling 0.41 / 0.7 / 0.98 V, EN current 200 nA MAX, IQ 630 typ / 750 max uA, UVLO rising 0.585 / 0.6 / 0.63 V, falling 0.533 / 0.55 / 0.573 V, SW switch 10 / 22.5 / 46 ohm, sense offset -2.1 / +2.1 mV, IMON scaling 82 / 90 / 97, ILIM comparator rising 1.08 / 1.22 / 1.32 V, ISCP bias 9.5 / 10.5 / 12 uA.
 - LM74910-Q1 p.8: short-circuit threshold 17.86 / 20 / 22.77 mV (31 mV typ with 1 k), IMON accuracy +/-12.5 % at 20 mV, TMR source 65 / 85 / 97 uA, TMR trip 1.1 / 1.2 / 1.4 V, forward regulation 3.6 / 10.5 / 13.4 mV, DGATE drive 9.2 / 11.5 / 14 V.
 - LM74910-Q1 p.9: HGATE drive 10 / 11.1 / 14.5 V, HGATE source 39 / 55 / 75 uA, HGATE sink 128 mA in the MIN column, UVLO turn-off deglitch 5 typ / 7 max us.
+- LM74910-Q1 p.10: short-circuit turn-off delay 3 typ / 5.5 max us; overcurrent and retry delays TYP only.
 - NTMFS5C670NL p.1, p.2: 60 V, VGS +/-20 V, RDS(on) at 4.5 V 7.0 typ / 8.8 max mohm, VGS(th) 1.2 min / 2.0 max V, gFS 82 S typ, QG 9.0 nC, QGS 4.5 nC, QGD 2.0 nC, Coss 640 pF, QRR 19 nC (all TYP column only), VSD 0.9 typ / 1.2 max V, RthJA 41 C/W, ID 12 A at TA 100 C.
 - SQJA36EP p.1, p.2: 40 V, VGS +/-20 V, RDS(on) 1.03 typ / 1.24 max mohm, 1.90 mohm max at 125 C, VGS(th) 2.5 / 3.0 / 3.5 V, Ciss 5309 typ / 6636 max pF, gFS 95 S typ, VSD 1.1 V max, RthJA 68 C/W.
 - SRP1265A p.1: 6.8 uH +/-20 %, DCR 9.5 typ / 11.5 max mohm, Irms 11.5 A, Isat 18 A, height 6.2 +/-0.3 mm. p.3: inductance and temperature-rise curves for the 6R8M (300 dpi crop).
 - HMK325C7475KN p.2: DC-bias, temperature, ESR and ripple-heating curves (130 dpi).
 
-NOT re-rendered (taken from the .md files as written there): LM5123 p.6 absolute maximums, p.7 thermal table, p.11 dead times (typ only, used for a loss estimate); LM74910 p.5 absolute maximums, p.10 timing rows; OS-CON tables (clean multi-column text); TVS table.
+NOT re-rendered by me (taken from the .md files as written there): LM5123 p.7 thermal table (single values, not min / max); LM74910 p.5 absolute maximums (`lm74910-q1.md` records that it was checked against the rendered page) and p.6 thermal table; OS-CON tables (each column is named in its header: ESR max, allowable ripple); TVS table (columns named in the header).
 
 ## 1. Block, nets and operating points
 
@@ -139,7 +142,7 @@ Chosen: RS = 5 mohm 1 %, Kelvin sensed, between CIN and the inductor. Sense filt
 | 14.6 | typical | 6.58 | 5854 | 19556 | **3.34** | 1.5 to 1.7 |
 | 14.6 | worst | 5.22 | 7444 | 16461 | **2.21** | 1.5 to 1.7 |
 
-- Lowest margin 1.57, at 9.2 V with L -20 %, fSW at its assumed minimum and RS +1 % all at once. It meets 1.5 everywhere and 1.7 from 10.5 V up in the typical case. Theory needs 1.0. Check for sub-harmonic ripple on the bench at the lowest input voltage.
+- Lowest margin 1.57, at 9.2 V with L -20 %, fSW at its assumed minimum and RS +1 % all at once. Every corner meets 1.5; every corner except that one meets 1.7. Theory needs 1.0. Check for sub-harmonic ripple on the bench at the lowest input voltage.
 
 ## 6. Boost FETs QL / QH: NTMFS5C670NL, one per position
 
@@ -173,6 +176,7 @@ Junction temperature, Tj = reference + P x RthJA, RthJA = 41 C/W on 650 mm2 of 2
 
 - QL is the hot part: 1.80 W at 10.5 V and 2.09 W at 9.2 V, mostly switching loss. It passes only if the board gives it about 41 C/W, which onsemi ties to 650 mm2 of 2 oz copper. With 53 C/W or worse it fails at 10.5 V from a 60 C board.
 - The switching term rests on TI's unchecked 5 ohm driver constant and on typical gate charges. Cross-reference: the EVM's low-side FETs (two of this part in parallel) read 58 to 60 C at 8 V in, 200 W, no airflow (`lm5123evm.md` section 8, p.10 of the guide), on a 94 x 79 mm four-layer board with 2 oz outer copper. That suggests the formula is pessimistic, but the EVM has far more copper than Dome A will.
+- Second estimate of the switching term from the datasheet's own driver figures: LO drop at 100 mA is 0.17 V max high and 0.1 V max low (p.11), that is 1.7 ohm and 1.0 ohm [calc], plus ASSUMED 1 ohm inside the FET. That gives 0.38 W instead of 0.83 W at 10.5 V, QL total 1.35 W, 116 C from a 60 C board. The table above keeps TI's harsher 5 ohm figure as the budget.
 - Voltage: 30 V is 50 % of 60 V; the highest overvoltage threshold 33.7 V is 56 % (limit 80 % = 48 V). That leaves 14.3 V for switch-node ringing before the 80 % line.
 - Current: QL RMS 6.66 A at 9.2 V is 55 % of the 12 A rating at TA 100 C (p.1); limit 80 %.
 - Gate: VCC 5.25 V max is 26 % of +/-20 V. Driver current IG = 2 x QG(5 V) x fSW = 2 x 10 nC x 505 kHz = 10.1 mA against the 100 mA minimum VCC limit (p.17 eq. 1, p.9). QG at 5 V is interpolated between the 4.5 V and 10 V figures [calc].
@@ -310,7 +314,7 @@ Datasheet facts: EN below 0.35 V (min falling) is shutdown with COMP, SS and PGO
 
 **Why not a battery divider on this pin (datasheet eq. 2, 3).** I worked it and rejected it for three reasons:
 
-1. Stopping the boost does not unload the battery. The QH body diode still passes VSL_IN to the Starlink (p.26). At the SQH diode drop of 0.9 to 1.2 V and, say, 5 A, QH would dissipate 4.5 to 6.0 W [calc]: far more than its 0.40 W when running. A low-battery cut-off must open the input switch, not stop the boost.
+1. Stopping the boost does not unload the battery. The QH body diode still passes VSL_IN to the Starlink (p.26). At the QH diode drop of 0.9 to 1.2 V and, say, 5 A, QH would dissipate 4.5 to 6.0 W [calc]: far more than its 0.40 W when running. A low-battery cut-off must open the input switch, not stop the boost.
 2. Tolerance. For on 10.0 V / off 9.5 V the equations give RUVLOT 27.9 k, RUVLOB 3.56 k. With the p.8 threshold spread and 1 % resistors the real window is on 9.3 to 10.7 V, off 8.9 to 10.1 V [calc]: wider than the gap between the 9.2 V floor and the 10.5 V design minimum.
 3. A divider that only drops the pin below the 1.1 V UVLO level, not below the 0.35 V EN level, leaves the part enabled but idle. The datasheet says SS and COMP are grounded in shutdown (p.29); it does not say they are reset in that in-between state, so a restart could come without soft start.
 
@@ -367,7 +371,7 @@ Chosen: RSENSE = 2 mohm 1 % (given), RSET = 49.9 ohm 1 % (TI: 50 to 100 ohm, p.3
 |---|---|---|
 | Breaker min above the boost input current at 10.5 V | 9.5 A against 6.98 A: 1.35 x | pass |
 | Breaker min above the boost input current at 9.2 V | 9.5 A against 7.97 A: 1.19 x | pass |
-| Short-circuit min above the boost's own peak limit max | 13.5 A against 13.33 A | pass: a boost in current limit cannot fire the fast trip |
+| Short-circuit min above the boost's own peak limit max | 13.5 A against 13.33 A | pass by only 0.2 A. The switch carries the average, not the inductor peak (CIN supplies the ripple), so the real gap is about 1.4 A |
 | Breaker max against the 15 A fuse | 14.7 A | below the fuse rating by 0.3 A; the fuse also carries every other load |
 | Short-circuit max against the 15 A fuse | 17.6 A | ABOVE the fuse rating; lasts at most the breaker time below |
 | Boost held in its own current limit: average input | 8.9 to 12.1 A | overlaps the breaker window 9.5 to 14.7 A: the breaker may or may not trip in a sustained overload |
@@ -390,7 +394,7 @@ Chosen: RSENSE = 2 mohm 1 % (given), RSET = 49.9 ohm 1 % (TI: 50 to 100 ohm, p.3
 | 15.2 A (short circuit, typ) | 1.95 | 2.38 | 2.82 | 2949 |
 | 17.6 A (short circuit, max) | 2.28 | 2.75 | 3.23 | 3407 |
 
-- Accuracy: scaling 82 / 90 / 97 (-9 % / +8 %) and +/-2.1 mV offset (p.7). At 7 A the reading is 0.82 to 1.39 V, that is about 5.3 to 8.9 A indicated. Below about 1.0 A a part with negative offset reads zero. Good enough to see "Starlink on, drawing about the right power"; not for energy accounting. A zero reading taken with the boost off removes the offset.
+- Accuracy: scaling 82 / 90 / 97 (-9 % / +8 %) and +/-2.1 mV offset (p.7). At 7 A the reading is 0.82 to 1.39 V, that is about 5.3 to 8.9 A indicated. Below about 1.0 A a part with negative offset reads zero. Good enough to see "Starlink on, drawing about the right power"; not for energy accounting. A reading taken with the switch on and the boost off shows a positive offset and lets firmware subtract it; a negative offset cannot be seen.
 - Pad protection: the ADC pads are not fault tolerant (abs max IOVDD + 0.5 V, and the ADC input must not exceed IOVDD, `rp2350a.md` DS p.1336). IMON is a current source rated to 5.5 V abs max (p.5). By sizing it stays at or under 3.23 V for any current the switch passes for longer than 5.5 us. For the microseconds of a hard short, fit 1 k in series and 100 nF at the ADC pin (time constant 0.53 ms): even with IMON at 6 V the pin moves 220 mV in 5.5 us [calc]. Add a Schottky from the pin to +3V3_AON as the single-fault clamp `gpio_map.md` calls for.
 - ADC loading: source resistance 4.32 k + 1 k against the ADC's 100 k minimum input (`rp2350a.md` DS p.1339) reads up to 5.1 % low [calc].
 
@@ -409,7 +413,7 @@ Chosen: RSENSE = 2 mohm 1 % (given), RSET = 49.9 ohm 1 % (TI: 50 to 100 ohm, p.3
 | RSENSE dissipation at 7.97 A / at breaker max | 127 mW / 432 mW | 2 W class (no datasheet file yet) | 6 % / 22 % | 80 % |
 | Total drop bus to VSL_IN at 7.97 A | 46 mV | | | |
 
-- Q1 is an ideal diode: the controller holds 10.5 mV typ (3.6 to 13.4 mV) across it while I x RDS(on) is smaller than that, which with 1.03 mohm is the case below about 10 A (p.8, p.18). So Q1's loss is current x 13.4 mV at most, not I2R. Its gate then sits near threshold (2.5 to 3.5 V, p.2) by design; the LM74910 datasheet's FET-selection text sets no threshold limit (p.33).
+- Q1 is an ideal diode: the controller holds 10.5 mV typ (3.6 to 13.4 mV) across it while I x RDS(on) is smaller than that, which with 1.03 mohm is the case below about 10 A (p.8, p.18). So Q1's loss is the larger of current x 13.4 mV and I2R at the hot 1.90 mohm; the table uses the larger. At light load its gate sits near threshold (2.5 to 3.5 V, p.2) by design; the LM74910 datasheet's FET-selection text sets no threshold limit (p.33).
 - Charge-pump capacitor: at least 10 x (Ciss Q1 + Ciss Q2) = 133 nF using the 6636 pF maximum (p.31, sqja36ep p.2). Chosen 0.47 uF 25 V X7R (the DC-bias loss of this small part at 13 V is not in the repo; 0.47 uF leaves a factor of 3.5).
 - Exposed pad RTN: solder to an isolated island with NO net (p.4). VS and C on the common-drain node, 0.1 uF VS to GND; 0.1 uF A to GND (p.4, p.6).
 
@@ -486,7 +490,7 @@ All losses are computed at the input current for the 90 % sizing efficiency, typ
 
 - The estimate is 94.5 % at 10.5 V. The sizing figure of 90 % used for every current above is therefore conservative by about 0.33 A at 10.5 V.
 - Reference point: the EVM measures about 95 to 96.5 % near 2.4 A at 24 V out for 8 to 18 V in (`lm5123evm.md` section 8, read from a figure). No 30 V data exists.
-- Inductor temperature: 17 C rise at 7.0 A DC [curve p.3], plus the core loss: about 82 C from a 60 C board, against a 150 C limit that includes self-heating (p.1).
+- Inductor temperature: 17 C rise at 7.0 A DC [curve p.3], plus the core loss: about 82 C from a 60 C board (5 C ASSUMED for the core loss), against a 150 C limit that includes self-heating (p.1).
 - LM5123: 149 mW at 14.6 V x 43.3 C/W (p.7) = 6 C rise: 66 C from a 60 C board, against the 125 C derating point (p.6).
 - LM74910: 11 mW. Junction at board temperature.
 - Heat to remove from this block: about 3.8 W at 10.5 V in, 3.1 W at 12.8 V, at the full 66 W. The Starlink's average is lower than its peak, so the average heat is lower.
@@ -497,20 +501,20 @@ All losses are computed at the input current for the 90 % sizing efficiency, typ
 - MODE (pin 12) to AGND: diode emulation, a defined strap, no reverse current from the 30 V rail into the battery (p.17, p.30). Pin 14 to AGND (p.5).
 - CVCC 4.7 uF, CBIAS 1.0 uF (p.16), CHB 0.1 uF (p.27), CVOUT 0.1 uF (p.21), CVREF 470 pF (p.20). The EVM fits 100 nF at BIAS and leaves CVOUT empty; follow the datasheet (`lm5123evm.md` concern 4).
 - BIAS / CSP see VSL_IN: 14.6 V, or 26.0 V at the TVS clamp, against 50 V abs max (p.6): 52 %.
-- PGOOD: pull up to VCC, never to the always-on 3.3 V rail (pin limit VOUT + 0.3 V, p.6; `lm5123-q1.md` concern 4). 56 k from VCC to PGOOD and 100 k from PGOOD to GND give 3.04 / 3.21 / 3.37 V at `SL_PG` [calc]; pull-up value inside TI's 5 k to 100 k (p.21).
+- PGOOD: pull up to VCC, never to the always-on 3.3 V rail (pin limit VOUT + 0.3 V, p.6; `lm5123-q1.md` concern 4). 56 k from VCC to PGOOD and 100 k from PGOOD to GND give 3.04 / 3.21 / 3.37 V at `SL_PG` [calc]; pull-up value inside TI's 5 k to 100 k (p.21). GPIO25 is a fault-tolerant pad (`calcs/gpio_map.md`); its limit with IOVDD present is 5.5 V (`rp2350a.md` DS p.1336).
 - Gate resistor footprints at 0 ohm and an unpopulated RC snubber footprint across QH, as on the EVM (`lm5123evm.md` 5.1).
 
 ## CONCERNS
 
-1. **QL junction temperature depends on copper that is not yet drawn.** 1.80 W at 10.5 V (2.09 W at 9.2 V). From a 60 C board it reaches 134 C (146 C at 9.2 V) against a 155 C limit, and only if the layout achieves 41 C/W (650 mm2 of 2 oz copper in onsemi's note). Above 53 C/W it fails. The loss figure uses TI's unchecked 5 ohm driver constant and typical-only gate charges. Needs a thermal measurement at 10.5 V and 66 W; if hot, lower fSW (RT) or use two FETs in parallel as the EVM does.
+1. **QL junction temperature depends on copper that is not yet drawn.** 1.80 W at 10.5 V (2.09 W at 9.2 V). From a 60 C board it reaches 134 C (146 C at 9.2 V) against a 155 C limit, and only if the layout achieves 41 C/W (650 mm2 of 2 oz copper in onsemi's note). Above 53 C/W it fails. The loss figure uses TI's unchecked 5 ohm driver constant and typical-only gate charges; with the datasheet's own driver figures it is 1.35 W and 116 C. Needs a thermal measurement at 10.5 V and 66 W; if hot, lower fSW (RT) or use two FETs in parallel as the EVM does.
 2. **The inductor's table and its curve disagree on saturation.** Table: 18 A for a 20 % drop. Curve on p.3: 20 % down at about 14.7 A, about 29 % down at 18 A. PWR-019 passes either way (2.05 x or 1.68 x against 1.25 x), but the boost's maximum current limit of 13.33 A is 91 % of the curve figure and 74 % of the table figure. Neither figure is labelled min or typ, and there is no data hot. The part is single-sourced (stock 1,721).
 3. **Current-limit margin at 9.2 V is thin.** Minimum limit 10.69 A against a worst-case peak of 9.66 A (1.11 x), with L -20 %, the lowest assumed fSW and 90 % efficiency. At 10.5 V it is 1.22 x. The hardware undervoltage ladder removes the input between 8.8 and 9.8 V, so 9.2 V is reachable only at the edge.
-4. **Slope-compensation margin is 1.57 at the worst corner** (9.2 V, L -20 %, slow oscillator), under TI's 1.5 to 1.7 guidance only if 1.7 is taken as the rule. The 45 mV ramp is typical-only. Look for sub-harmonic ripple at low input voltage on the bench.
+4. **Slope-compensation margin is 1.57 at the worst corner** (9.2 V, L -20 %, slow oscillator). TI recommends 1.5 to 1.7: it clears 1.5 and misses 1.7 at that one corner. The 45 mV ramp is typical-only. Look for sub-harmonic ripple at low input voltage on the bench.
 5. **The switching-frequency tolerance at 435 kHz is assumed (+/-15 %).** The datasheet tests only 100 kHz and 2.2 MHz. Ripple, peak current and slope margin all lean on it.
 6. **Compensation is a model result.** 14.3 k / 6.8 nF / 120 pF gives at least 61 deg and 13 dB over 324 corners in TI's own small-signal model, with typical Gm. TI fitted twice its own calculated CCOMP on the EVM. Not valid until a load-step or loop measurement is done at 30 V.
 7. **Output capacitance is below TI's default target.** 43 uF minimum effective against 75 uF for a 1 % dip; expected dip 0.52 V (1.7 %) on a 1.1 A step. The ceramic DC-bias figure (-38 % at 30 V) is read from a "reference only" curve. More capacitance means more 8 x 12 mm cans or more 1210s.
 8. **The output OS-CON is 12.0 mm tall** (100SXV15M). It cannot go under the heat spreader (8.0 mm). The 8 mm alternatives have stock 297 and 6. Placement must be agreed with CAD.
-9. **An output overload that pulls VSL_30V below the bus is not limited by anything fast.** Between the boost's reach and the breaker (9.5 to 14.7 A) a soft short of about 1 ohm draws 10 to 14 A through QH. If the boost is disabled that is the QH body diode at up to 18 W. The breaker may not trip at all below 14.7 A. Firmware must watch `SL_PG`, `SL_VOUT_SENSE` and `SL_IMON` and open the switch within tens of milliseconds. Not proven in hardware.
+9. **An output overload that pulls VSL_30V below the bus is not limited by anything fast.** The boost cannot limit it (p.26) and the breaker only acts somewhere between 9.5 and 14.7 A. A soft short of about 1 ohm draws 10 to 14 A through QH and may never trip the breaker. With the boost disabled that current is in the QH body diode: up to 18 W. Firmware must watch `SL_PG`, `SL_VOUT_SENSE` and `SL_IMON` and open the switch within tens of milliseconds. Not proven in hardware.
 10. **Breaker and fast-trip levels against the 15 A fuse.** Breaker 9.5 / 12.0 / 14.7 A; fast trip 13.5 / 15.2 / 17.6 A. The fast trip's maximum is above the fuse rating, and the breaker's maximum plus the Pi's current is too. Worst timed let-through 0.50 A2s. The fuse's I2t curve is not in the repo, so selectivity is unproven.
 11. **The breaker tolerance is incomplete.** The datasheet gives no tolerance for the breaker in amps or for the ratio inside eq. 3. The window above uses only the comparator, the +/-2.1 mV offset and 1 % resistors. The offset alone is +/-1.05 A on 2 mohm. A 3 mohm sense resistor would tighten everything by a third at 191 mW; not adopted because 2 mohm was given.
 12. **A Schottky clamp from PGND to VSL_IN is required and not yet chosen.** On an output short the inductor (about 40 A) would drive VSL_IN far below ground after Q2 opens; LM74910 OUT is rated to -1 V, LM5123 BIAS / CSP to -0.3 V, and the input OS-CON is polarised. The surge rating needed (about 40 A for about 100 us) is my estimate. No datasheet file.

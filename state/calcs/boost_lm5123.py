@@ -35,7 +35,7 @@ FUSE_A = 15.0                    # main battery fuse (SPEC B3)
 V33, V33_TOL = 3.3, 0.03         # always-on logic rail; +/-3 % ASSUMED (regulator calc not done yet)
 TVS_CLAMP = 26.0                 # tvs_bat_smdj16a.md (p.2): SMDJ16A max clamp at 115.4 A
 
-# ---- LM5123-Q1 (state/datasheets/lm5123-q1.md; columns confirmed on rendered pages 8, 9, 10)
+# ---- LM5123-Q1 (state/datasheets/lm5123-q1.md; columns confirmed on rendered pages 6, 8, 9, 10, 11)
 VREF = (0.99, 1.0, 1.005)                    # p.9
 VOUT_30 = (29.7, 30.0, 30.3)                 # p.9, divider makes TRK = 0.5 V, upper range
 KFB_HIGH = 60.0                              # p.20 eq. 5
@@ -60,7 +60,9 @@ VCC = (4.75, 5.0, 5.25)                      # p.8
 IVCC_CL_MIN = 0.100                          # p.9
 IBIAS_ACT_MAX = 1.5e-3                       # p.8
 GM = 1e-3                                    # p.10, typ only
-T_DHL, T_DLH = 20e-9, 22e-9                  # p.11 typ (page not re-rendered; typ only, used for a loss estimate)
+T_DHL, T_DLH = 20e-9, 22e-9                  # p.11, typ only
+DRV_UP_MAX, DRV_DN_MAX = 0.17 / 0.1, 0.10 / 0.1   # p.11: LO driver drop at 100 mA, high state 0.17 V max, low state 0.1 V max -> ohms [calc]
+RG_FET_ASSUMED = 1.0                         # ASSUMED: the onsemi datasheet gives no internal gate resistance
 DMAX_MIN = 0.75                              # p.10: lowest DMAX in the table (2.2 MHz); 0.90 min at 100 kHz
 OVP_R = (1.045, 1.08, 1.11)                  # p.10
 UV_F = (0.895, 0.92, 0.955)                  # p.10 (PGOOD falling)
@@ -108,7 +110,7 @@ S_VSD_MAX = 1.1
 S_SOA_1MS, S_SOA_10MS = 30.0, 15.0
 S_SOA_HOT = 0.60                             # [calc] linear derating to zero at 175 C, 85 C case (assumption in sqja36ep.md)
 
-# ---- LM74910-Q1 (state/datasheets/lm74910-q1.md; columns confirmed on rendered pages 7, 8, 9)
+# ---- LM74910-Q1 (state/datasheets/lm74910-q1.md; columns confirmed on rendered pages 7, 8, 9, 10)
 EN_R_MAX, EN_F_MIN = 1.05, 0.41              # p.7
 IEN_MAX = 200e-9                             # p.7
 IQ_ON_MAX = 750e-6                           # p.7
@@ -192,6 +194,8 @@ P("Sources: `state/datasheets/lm5123-q1.md`, `lm5123evm.md`, `lm74910-q1.md`, `s
   "(p.N) below is the page in that part's datasheet. ASSUMED = not from a datasheet. [calc] = my arithmetic. "
   "[curve] = read by eye from a datasheet figure. QS = TI quick-start spreadsheet SLVRBJ1.\n")
 P("**Values confirmed on a rendered datasheet page (min / typ / max column position checked by eye, 110 dpi):**\n")
+P("- LM5123-Q1 p.6 (absolute maximums): BIAS 50 V, UVLO BIAS + 0.3 V, CSP 50 V, VOUT 65 V, SW 60 V, PGOOD VOUT + 0.3 V, VCC 5.8 V, "
+  "all in the MAX column; -0.3 V in the MIN column; note 4: VREF sources 50 uA maximum.")
 P("- LM5123-Q1 p.8: EN rising 0.45 / 0.55 / 0.65 V, EN falling 0.35 / 0.45 / 0.55 V, UVLO rising 1.05 / 1.1 / 1.15 V, "
   "UVLO falling 1.025 / 1.075 / 1.125 V, UVLO hysteresis current 8 / 10 / 12 uA, VCC 4.75 / 5 / 5.25 V, "
   "BIAS active current 1.2 typ / 1.5 max mA.")
@@ -200,6 +204,8 @@ P("- LM5123-Q1 p.9: VREF 0.99 / 1 / 1.005 V, VOUT at TRK 0.5 V 29.7 / 30 / 30.3 
 P("- LM5123-Q1 p.10: current limit 54 / 60 / 66 mV, slope compensation 45 mV in the TYP column only, sense gain 10 TYP only, "
   "CSN bias 1 uA MAX, Gm 1 mA/V TYP only, fSW 85 / 100 / 115 kHz and 1980 / 2200 / 2420 kHz, DMAX 90 / 94 / 98 % and "
   "75 / 80 / 83 %, minimum off-time 70 / 95 / 115 ns, OVP rising 104.5 / 108 / 111 %, PGOOD falling 89.5 / 92 / 95.5 %.")
+P("- LM5123-Q1 p.11: dead times 20 ns and 22 ns in the TYP column only; LO driver drop at 100 mA 0.08 typ / 0.17 max V (high state) and "
+  "0.04 typ / 0.1 max V (low state); PGOOD switch 90 typ / 180 max ohm.")
 P("- LM74910-Q1 p.7: EN rising 0.6 / 0.8 / 1.05 V, EN falling 0.41 / 0.7 / 0.98 V, EN current 200 nA MAX, IQ 630 typ / 750 max uA, "
   "UVLO rising 0.585 / 0.6 / 0.63 V, falling 0.533 / 0.55 / 0.573 V, SW switch 10 / 22.5 / 46 ohm, sense offset -2.1 / +2.1 mV, "
   "IMON scaling 82 / 90 / 97, ILIM comparator rising 1.08 / 1.22 / 1.32 V, ISCP bias 9.5 / 10.5 / 12 uA.")
@@ -207,6 +213,7 @@ P("- LM74910-Q1 p.8: short-circuit threshold 17.86 / 20 / 22.77 mV (31 mV typ wi
   "TMR source 65 / 85 / 97 uA, TMR trip 1.1 / 1.2 / 1.4 V, forward regulation 3.6 / 10.5 / 13.4 mV, DGATE drive 9.2 / 11.5 / 14 V.")
 P("- LM74910-Q1 p.9: HGATE drive 10 / 11.1 / 14.5 V, HGATE source 39 / 55 / 75 uA, HGATE sink 128 mA in the MIN column, "
   "UVLO turn-off deglitch 5 typ / 7 max us.")
+P("- LM74910-Q1 p.10: short-circuit turn-off delay 3 typ / 5.5 max us; overcurrent and retry delays TYP only.")
 P("- NTMFS5C670NL p.1, p.2: 60 V, VGS +/-20 V, RDS(on) at 4.5 V 7.0 typ / 8.8 max mohm, VGS(th) 1.2 min / 2.0 max V, "
   "gFS 82 S typ, QG 9.0 nC, QGS 4.5 nC, QGD 2.0 nC, Coss 640 pF, QRR 19 nC (all TYP column only), VSD 0.9 typ / 1.2 max V, "
   "RthJA 41 C/W, ID 12 A at TA 100 C.")
@@ -215,9 +222,9 @@ P("- SQJA36EP p.1, p.2: 40 V, VGS +/-20 V, RDS(on) 1.03 typ / 1.24 max mohm, 1.9
 P("- SRP1265A p.1: 6.8 uH +/-20 %, DCR 9.5 typ / 11.5 max mohm, Irms 11.5 A, Isat 18 A, height 6.2 +/-0.3 mm. "
   "p.3: inductance and temperature-rise curves for the 6R8M (300 dpi crop).")
 P("- HMK325C7475KN p.2: DC-bias, temperature, ESR and ripple-heating curves (130 dpi).\n")
-P("NOT re-rendered (taken from the .md files as written there): LM5123 p.6 absolute maximums, p.7 thermal table, "
-  "p.11 dead times (typ only, used for a loss estimate); LM74910 p.5 absolute maximums, p.10 timing rows; "
-  "OS-CON tables (clean multi-column text); TVS table.\n")
+P("NOT re-rendered by me (taken from the .md files as written there): LM5123 p.7 thermal table (single values, not min / max); "
+  "LM74910 p.5 absolute maximums (`lm74910-q1.md` records that it was checked against the rendered page) and p.6 thermal table; "
+  "OS-CON tables (each column is named in its header: ESR max, allowable ripple); TVS table (columns named in the header).\n")
 
 # ---------------------------------------------------------------- 1. block and operating points
 P("## 1. Block, nets and operating points\n")
@@ -362,8 +369,8 @@ for v in (V_SURV, V_MIN, V_MAX):
         slope_min = min(slope_min, rhs / lhs)
         P(f"| {v} | {nm} | {lpk*1e6:.2f} | {lhs:.0f} | {rhs:.0f} | **{rhs/lhs:.2f}** | 1.5 to 1.7 |")
 P("")
-P(f"- Lowest margin {slope_min:.2f}, at 9.2 V with L -20 %, fSW at its assumed minimum and RS +1 % all at once. It meets 1.5 everywhere and "
-  "1.7 from 10.5 V up in the typical case. Theory needs 1.0. Check for sub-harmonic ripple on the bench at the lowest input voltage.")
+P(f"- Lowest margin {slope_min:.2f}, at 9.2 V with L -20 %, fSW at its assumed minimum and RS +1 % all at once. Every corner meets 1.5; "
+  "every corner except that one meets 1.7. Theory needs 1.0. Check for sub-harmonic ripple on the bench at the lowest input voltage.")
 
 # ---------------------------------------------------------------- 6. FETs
 P("\n## 6. Boost FETs QL / QH: NTMFS5C670NL, one per position\n")
@@ -437,6 +444,15 @@ P(f"- QL is the hot part: {LOSS[V_MIN]['QL']:.2f} W at 10.5 V and {r92['QL']:.2f
 P("- The switching term rests on TI's unchecked 5 ohm driver constant and on typical gate charges. Cross-reference: the EVM's low-side FETs "
   "(two of this part in parallel) read 58 to 60 C at 8 V in, 200 W, no airflow (`lm5123evm.md` section 8, p.10 of the guide), on a 94 x 79 mm "
   "four-layer board with 2 oz outer copper. That suggests the formula is pessimistic, but the EVM has far more copper than Dome A will.")
+_o = LOSS[V_MIN]["o"]
+_vsp = Q_VTH[1] + _o["iin"] / Q_GFS
+_tr2 = (Q_QGD + Q_QGS / 2) * (DRV_UP_MAX + RG_FET_ASSUMED) / (VCC[0] - _vsp)
+_tf2 = (Q_QGD + Q_QGS / 2) * (DRV_DN_MAX + RG_FET_ASSUMED) / _vsp
+_psw2 = VOUT * _o["iin"] / 2 * fsw * (_tr2 + _tf2)
+QL_ALT = LOSS[V_MIN]["QL"] - LOSS[V_MIN]["ls_sw"] + _psw2
+P(f"- Second estimate of the switching term from the datasheet's own driver figures: LO drop at 100 mA is 0.17 V max high and 0.1 V max low (p.11), "
+  f"that is {DRV_UP_MAX:.1f} ohm and {DRV_DN_MAX:.1f} ohm [calc], plus ASSUMED 1 ohm inside the FET. That gives {_psw2:.2f} W instead of {LOSS[V_MIN]['ls_sw']:.2f} W at 10.5 V, "
+  f"QL total {QL_ALT:.2f} W, {T_BOARD + QL_ALT*Q_RTH_JA:.0f} C from a 60 C board. The table above keeps TI's harsher 5 ohm figure as the budget.")
 P(f"- Voltage: 30 V is {30/Q_VDS*100:.0f} % of 60 V; the highest overvoltage threshold {VOVP_MAX:.1f} V is {VOVP_MAX/Q_VDS*100:.0f} % (limit 80 % = 48 V). "
   f"That leaves {0.8*Q_VDS - VOVP_MAX:.1f} V for switch-node ringing before the 80 % line.")
 P(f"- Current: QL RMS {r92['irms_ls']:.2f} A at 9.2 V is {r92['irms_ls']/Q_ID_TA100*100:.0f} % of the 12 A rating at TA 100 C (p.1); limit 80 %.")
@@ -762,7 +778,7 @@ on_lo = VUVLO_R[0] * (1 + ruv_t * 0.99 / (ruv_b * 1.01)) + IUVLO_HYS[0] * ruv_t 
 on_hi = VUVLO_R[2] * (1 + ruv_t * 1.01 / (ruv_b * 0.99)) + IUVLO_HYS[2] * ruv_t * 1.01
 off_lo = VUVLO_F[0] * (1 + ruv_t * 0.99 / (ruv_b * 1.01))
 off_hi = VUVLO_F[2] * (1 + ruv_t * 1.01 / (ruv_b * 0.99))
-P(f"1. Stopping the boost does not unload the battery. The QH body diode still passes VSL_IN to the Starlink (p.26). At the SQH diode drop of "
+P(f"1. Stopping the boost does not unload the battery. The QH body diode still passes VSL_IN to the Starlink (p.26). At the QH diode drop of "
   f"{Q_VSD[0]} to {Q_VSD[1]} V and, say, 5 A, QH would dissipate {Q_VSD[0]*5:.1f} to {Q_VSD[1]*5:.1f} W [calc]: far more than its {LOSS[V_MIN]['QH']:.2f} W when running. "
   "A low-battery cut-off must open the input switch, not stop the boost.")
 P(f"2. Tolerance. For on 10.0 V / off 9.5 V the equations give RUVLOT {ruv_t/1e3:.1f} k, RUVLOB {ruv_b/1e3:.2f} k. With the p.8 threshold spread and 1 % resistors "
@@ -857,7 +873,7 @@ i_boost_lim_avg = (ilim[0] - OPS[(V_MIN, "worst")]["rip"] / 2, ilim[2] - OPS[(V_
 P("| Check | Numbers | Result |\n|---|---|---|")
 P(f"| Breaker min above the boost input current at 10.5 V | {i_cb[0]:.1f} A against {iin105:.2f} A: {i_cb[0]/iin105:.2f} x | pass |")
 P(f"| Breaker min above the boost input current at 9.2 V | {i_cb[0]:.1f} A against {iin92:.2f} A: {i_cb[0]/iin92:.2f} x | pass |")
-P(f"| Short-circuit min above the boost's own peak limit max | {i_scp[0]:.1f} A against {ilim[2]:.2f} A | {'pass: a boost in current limit cannot fire the fast trip' if i_scp[0] > ilim[2] else 'FAIL'} |")
+P(f"| Short-circuit min above the boost's own peak limit max | {i_scp[0]:.1f} A against {ilim[2]:.2f} A | {('pass by only ' + format(i_scp[0] - ilim[2], '.1f') + ' A. The switch carries the average, not the inductor peak (CIN supplies the ripple), so the real gap is about ' + format(i_scp[0] - i_boost_lim_avg[1], '.1f') + ' A') if i_scp[0] > ilim[2] else 'FAIL'} |")
 P(f"| Breaker max against the {FUSE_A:.0f} A fuse | {i_cb[2]:.1f} A | {'below the fuse rating' if i_cb[2] < FUSE_A else 'ABOVE the fuse rating'} by {FUSE_A - i_cb[2]:.1f} A; the fuse also carries every other load |")
 P(f"| Short-circuit max against the {FUSE_A:.0f} A fuse | {i_scp[2]:.1f} A | ABOVE the fuse rating; lasts at most the breaker time below |")
 P(f"| Boost held in its own current limit: average input | {i_boost_lim_avg[0]:.1f} to {i_boost_lim_avg[1]:.1f} A | overlaps the breaker window {i_cb[0]:.1f} to {i_cb[2]:.1f} A: the breaker may or may not trip in a sustained overload |")
@@ -902,7 +918,7 @@ for nm, i in (("0 A", 0.0), ("7 A", 7.0), (f"{iin92:.2f} A (66 W at 9.2 V)", iin
 P("")
 P(f"- Accuracy: scaling 82 / 90 / 97 (-9 % / +8 %) and +/-2.1 mV offset (p.7). At 7 A the reading is {vimon(7,'min'):.2f} to {vimon(7,'max'):.2f} V, "
   f"that is about {vimon(7,'min')/(gain*RSNS):.1f} to {vimon(7,'max')/(gain*RSNS):.1f} A indicated. Below about {V_OFFSET/RSNS:.1f} A a part with negative offset reads zero. "
-  "Good enough to see \"Starlink on, drawing about the right power\"; not for energy accounting. A zero reading taken with the boost off removes the offset.")
+  "Good enough to see \"Starlink on, drawing about the right power\"; not for energy accounting. A reading taken with the switch on and the boost off shows a positive offset and lets firmware subtract it; a negative offset cannot be seen.")
 P("- Pad protection: the ADC pads are not fault tolerant (abs max IOVDD + 0.5 V, and the ADC input must not exceed IOVDD, `rp2350a.md` DS p.1336). "
   f"IMON is a current source rated to 5.5 V abs max (p.5). By sizing it stays at or under {vimon(i_scp[2],'max'):.2f} V for any current the switch passes for longer than 5.5 us. "
   f"For the microseconds of a hard short, fit 1 k in series and 100 nF at the ADC pin (time constant {(RIMON+1e3)*100e-9*1e3:.2f} ms): even with IMON at 6 V the pin moves "
@@ -929,7 +945,7 @@ P(f"| RSENSE dissipation at {iin92:.2f} A / at breaker max | {iin92**2*RSNS*1e3:
 P(f"| Total drop bus to VSL_IN at {iin92:.2f} A | {(max(V_AC_REG[2], iin92*S_RDS[2]) + iin92*(RSNS + S_RDS[2]))*1e3:.0f} mV | | | |")
 P("")
 P(f"- Q1 is an ideal diode: the controller holds 10.5 mV typ (3.6 to 13.4 mV) across it while I x RDS(on) is smaller than that, which with 1.03 mohm is the case "
-  f"below about {V_AC_REG[1]/S_RDS[0]:.0f} A (p.8, p.18). So Q1's loss is current x 13.4 mV at most, not I2R. Its gate then sits near threshold (2.5 to 3.5 V, p.2) "
+  f"below about {V_AC_REG[1]/S_RDS[0]:.0f} A (p.8, p.18). So Q1's loss is the larger of current x 13.4 mV and I2R at the hot 1.90 mohm; the table uses the larger. At light load its gate sits near threshold (2.5 to 3.5 V, p.2) "
   "by design; the LM74910 datasheet's FET-selection text sets no threshold limit (p.33).")
 ccap_min = 10 * 2 * S_CISS_MAX
 P(f"- Charge-pump capacitor: at least 10 x (Ciss Q1 + Ciss Q2) = {ccap_min*1e9:.0f} nF using the 6636 pF maximum (p.31, sqja36ep p.2). Chosen 0.47 uF 25 V X7R "
@@ -1049,7 +1065,7 @@ P(f"- The estimate is {eta_est*100:.1f} % at 10.5 V. The sizing figure of {ETA_S
 P("- Reference point: the EVM measures about 95 to 96.5 % near 2.4 A at 24 V out for 8 to 18 V in (`lm5123evm.md` section 8, read from a figure). No 30 V data exists.")
 r = LOSS[V_MIN]
 irise = interp(L_RISE, r["o"]["rms"])
-P(f"- Inductor temperature: {irise:.0f} C rise at {r['o']['rms']:.1f} A DC [curve p.3], plus the core loss: about {T_BOARD + irise + 5:.0f} C from a 60 C board, "
+P(f"- Inductor temperature: {irise:.0f} C rise at {r['o']['rms']:.1f} A DC [curve p.3], plus the core loss: about {T_BOARD + irise + 5:.0f} C from a 60 C board (5 C ASSUMED for the core loss), "
   "against a 150 C limit that includes self-heating (p.1).")
 p_ic = LOSS[V_MAX]["U_boost"]
 P(f"- LM5123: {p_ic*1e3:.0f} mW at 14.6 V x 43.3 C/W (p.7) = {p_ic*RTH_JA_IC:.0f} C rise: {T_BOARD + p_ic*RTH_JA_IC:.0f} C from a 60 C board, against the 125 C derating point (p.6).")
@@ -1065,7 +1081,8 @@ P("- CVCC 4.7 uF, CBIAS 1.0 uF (p.16), CHB 0.1 uF (p.27), CVOUT 0.1 uF (p.21), C
 P(f"- BIAS / CSP see VSL_IN: 14.6 V, or {TVS_CLAMP} V at the TVS clamp, against 50 V abs max (p.6): {TVS_CLAMP/50*100:.0f} %.")
 RPG_T, RPG_B = 56e3, 100e3
 P(f"- PGOOD: pull up to VCC, never to the always-on 3.3 V rail (pin limit VOUT + 0.3 V, p.6; `lm5123-q1.md` concern 4). {fmt(RPG_T)} from VCC to PGOOD and {fmt(RPG_B)} from PGOOD to GND "
-  f"give {VCC[0]*RPG_B/(RPG_T+RPG_B):.2f} / {VCC[1]*RPG_B/(RPG_T+RPG_B):.2f} / {VCC[2]*RPG_B/(RPG_T+RPG_B):.2f} V at `SL_PG` [calc]; pull-up value inside TI's 5 k to 100 k (p.21).")
+  f"give {VCC[0]*RPG_B/(RPG_T+RPG_B):.2f} / {VCC[1]*RPG_B/(RPG_T+RPG_B):.2f} / {VCC[2]*RPG_B/(RPG_T+RPG_B):.2f} V at `SL_PG` [calc]; pull-up value inside TI's 5 k to 100 k (p.21). "
+  "GPIO25 is a fault-tolerant pad (`calcs/gpio_map.md`); its limit with IOVDD present is 5.5 V (`rp2350a.md` DS p.1336).")
 P("- Gate resistor footprints at 0 ohm and an unpopulated RC snubber footprint across QH, as on the EVM (`lm5123evm.md` 5.1).")
 
 # ---------------------------------------------------------------- CONCERNS
@@ -1074,13 +1091,13 @@ C = []
 C.append(f"**QL junction temperature depends on copper that is not yet drawn.** {LOSS[V_MIN]['QL']:.2f} W at 10.5 V ({LOSS[V_SURV]['QL']:.2f} W at 9.2 V). From a 60 C board it "
          f"reaches {T_BOARD + LOSS[V_MIN]['QL']*Q_RTH_JA:.0f} C ({T_BOARD + LOSS[V_SURV]['QL']*Q_RTH_JA:.0f} C at 9.2 V) against a {tj_lim:.0f} C limit, and only if the layout achieves "
          f"{Q_RTH_JA:.0f} C/W (650 mm2 of 2 oz copper in onsemi's note). Above {(tj_lim - T_BOARD)/LOSS[V_MIN]['QL']:.0f} C/W it fails. The loss figure uses TI's unchecked 5 ohm driver "
-         "constant and typical-only gate charges. Needs a thermal measurement at 10.5 V and 66 W; if hot, lower fSW (RT) or use two FETs in parallel as the EVM does.")
+         f"constant and typical-only gate charges; with the datasheet's own driver figures it is {QL_ALT:.2f} W and {T_BOARD + QL_ALT*Q_RTH_JA:.0f} C. Needs a thermal measurement at 10.5 V and 66 W; if hot, lower fSW (RT) or use two FETs in parallel as the EVM does.")
 C.append(f"**The inductor's table and its curve disagree on saturation.** Table: 18 A for a 20 % drop. Curve on p.3: 20 % down at about 14.7 A, about 29 % down at 18 A. "
          f"PWR-019 passes either way ({L_ISAT/pk105:.2f} x or {ISAT_CURVE/pk105:.2f} x against 1.25 x), but the boost's maximum current limit of {ilim[2]:.2f} A is {ilim[2]/ISAT_CURVE*100:.0f} % of the "
          f"curve figure and {ilim[2]/L_ISAT*100:.0f} % of the table figure. Neither figure is labelled min or typ, and there is no data hot. The part is single-sourced (stock 1,721).")
 C.append(f"**Current-limit margin at 9.2 V is thin.** Minimum limit {ilim[0]:.2f} A against a worst-case peak of {pk92:.2f} A ({ilim[0]/pk92:.2f} x), with L -20 %, the lowest assumed fSW and "
          f"90 % efficiency. At 10.5 V it is {ilim[0]/pk105:.2f} x. The hardware undervoltage ladder removes the input between {lo[0]:.1f} and {hi[0]:.1f} V, so 9.2 V is reachable only at the edge.")
-C.append(f"**Slope-compensation margin is {slope_min:.2f} at the worst corner** (9.2 V, L -20 %, slow oscillator), under TI's 1.5 to 1.7 guidance only if 1.7 is taken as the rule. "
+C.append(f"**Slope-compensation margin is {slope_min:.2f} at the worst corner** (9.2 V, L -20 %, slow oscillator). TI recommends 1.5 to 1.7: it clears 1.5 and misses 1.7 at that one corner. "
          "The 45 mV ramp is typical-only. Look for sub-harmonic ripple at low input voltage on the bench.")
 C.append("**The switching-frequency tolerance at 435 kHz is assumed (+/-15 %).** The datasheet tests only 100 kHz and 2.2 MHz. Ripple, peak current and slope margin all lean on it.")
 C.append(f"**Compensation is a model result.** {fmt(RCOMP)} / {cfmt(CCOMP)} / {cfmt(CHF)} gives at least {CH[2][6]:.0f} deg and {CH[3][7]:.0f} dB over 324 corners in TI's own small-signal model, "
@@ -1088,8 +1105,8 @@ C.append(f"**Compensation is a model result.** {fmt(RCOMP)} / {cfmt(CCOMP)} / {c
 C.append(f"**Output capacitance is below TI's default target.** {co_min*1e6:.0f} uF minimum effective against {DA['Cout_min']*1e6:.0f} uF for a 1 % dip; expected dip {dev:.2f} V ({dev/30*100:.1f} %) on a 1.1 A step. "
          "The ceramic DC-bias figure (-38 % at 30 V) is read from a \"reference only\" curve. More capacitance means more 8 x 12 mm cans or more 1210s.")
 C.append("**The output OS-CON is 12.0 mm tall** (100SXV15M). It cannot go under the heat spreader (8.0 mm). The 8 mm alternatives have stock 297 and 6. Placement must be agreed with CAD.")
-C.append(f"**An output overload that pulls VSL_30V below the bus is not limited by anything fast.** Between the boost's reach and the breaker ({i_cb[0]:.1f} to {i_cb[2]:.1f} A) a "
-         f"soft short of about 1 ohm draws 10 to 14 A through QH. If the boost is disabled that is the QH body diode at up to {Q_VSD[1]*i_cb[2]:.0f} W. The breaker may not trip at all below {i_cb[2]:.1f} A. "
+C.append(f"**An output overload that pulls VSL_30V below the bus is not limited by anything fast.** The boost cannot limit it (p.26) and the breaker only acts somewhere between {i_cb[0]:.1f} and {i_cb[2]:.1f} A. "
+         f"A soft short of about 1 ohm draws 10 to 14 A through QH and may never trip the breaker. With the boost disabled that current is in the QH body diode: up to {Q_VSD[1]*i_cb[2]:.0f} W. "
          "Firmware must watch `SL_PG`, `SL_VOUT_SENSE` and `SL_IMON` and open the switch within tens of milliseconds. Not proven in hardware.")
 C.append(f"**Breaker and fast-trip levels against the 15 A fuse.** Breaker {i_cb[0]:.1f} / {i_cb[1]:.1f} / {i_cb[2]:.1f} A; fast trip {i_scp[0]:.1f} / {i_scp[1]:.1f} / {i_scp[2]:.1f} A. The fast trip's maximum is above the fuse rating, "
          f"and the breaker's maximum plus the Pi's current is too. Worst timed let-through {i_scp[2]**2*t_oc[2]:.2f} A2s. The fuse's I2t curve is not in the repo, so selectivity is unproven.")

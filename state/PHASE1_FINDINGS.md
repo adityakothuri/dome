@@ -162,3 +162,16 @@ Always-on rail (B7):
 - **RTC supply ramp:** the rail rises at 0.69 to 1.89 V/ms against the RTC's 0.1 to 1 V/ms limit. A 1 k + 4.7 uF filter on the RTC supply fixes the ramp but leaves the I2C pins above the RTC's supply for a few ms: unresolved.
 - 0.1 % feedback resistors required (3.24 to 3.39 V); high-impedance nodes must be coated and carry no test points.
 - The ripple network is derived from the datasheet equation, which disagrees with TI's own example by a factor of two: scope check at bring-up.
+
+## F-25  HIGH  Starlink 30 V stage calc (`state/calcs/boost_lm5123.md`)
+Design closes on paper: 30 V +/-1.1 %, 435 kHz, SRP1265A-6R8M, 5 mohm sense (limit 10.7 to 13.3 A), one NTMFS5C670NL per position, efficiency estimate 94.5 % at 10.5 V (3.8 W of heat). Open points, plainly:
+- **Low-side FET runs hot:** 1.8 to 2.1 W, junction about 134 C from a 60 C board against a 155 C limit, and only with about 650 mm2 of 2 oz copper or the spreader block on it. Fails above 53 C/W.
+- **Current-limit margin at 9.2 V is 1.11x** (10.69 A minimum limit against a 9.66 A worst peak); 1.22x at 10.5 V. The inductor's table and curve disagree on saturation (18 A against about 14.7 A at 20 % drop).
+- **A clamp Schottky from ground to the boost input is required and not yet chosen:** on an output short the inductor would drive that node far below the -1 V / -0.3 V pin limits.
+- **A soft short (about 1 ohm) is not caught by any fast protection;** firmware must watch PGOOD, the 30 V sense and IMON. A dead short retries every 1.54 s for ever unless firmware latches it off.
+- Breaker and fast-trip maxima (14.7 A, 17.6 A) are above a 15 A fuse rating, and far above the 10 A fuse proposed in D-012: the fuse's I2t has to be checked against 0.50 A2s once the fuse is chosen.
+- **Turn-on order is a firmware duty:** switch on, wait 60 ms, then boost on. With the switch on and the boost off the Starlink is fed battery voltage through the high-side FET's body diode.
+- Output capacitor OS-CON is 12.0 mm tall: cannot sit under the heat spreader.
+- Compensation (14.3 k / 6.8 nF / 120 pF) is a model result: load-step test at bring-up. TI's EVM values would give only 8 degrees of margin here.
+- Low-battery cut-off moved to the input switch's UVLO ladder: opens between 8.77 and 9.82 V.
+- TI's calculator was read (formulas and stored values match on 19 points) but not run.
