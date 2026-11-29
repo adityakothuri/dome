@@ -30,3 +30,5 @@ Critic: `state/CRITIC/2026-11-28_phase1_pin_tables.md` (independent re-check of 
 Honest gaps: several orchestrating subagents said they did not re-check their own sub-workers' page citations; the critic pass covers pin tables only, and the full pin-by-pin audit (20.1) still runs after schematic capture. Missing datasheet files: analogue mux, reset supervisor, port current-sense part, B16 replacement, TVS parts, power FETs, inductors, connectors. LM5123 has no worked design example: TI calculator or EVM guide still to fetch.
 Requirements: 0/172  (CRITICAL open: 38, HIGH open: 102)
 Next: (1) read the critic report and fix any pin-table error; (2) Phase 2: `intent_netlist.yaml` block by block starting with B1, calcs in `state/calcs/` (PV input protection first, then charger FB/ICHG/ILIM/ACUV/ACOV), I2C and GPIO maps, floorplan in the 70 x 100 F4 outline, layer-count justification (must cost 6 layers: the EVM is 6); (3) fetch datasheets for the missing parts listed above.
+
+Correction to iteration 2: the count is 33 datasheet files (20 original, 13 candidates), not 36.
