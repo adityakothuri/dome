@@ -70,3 +70,18 @@ Honest gaps: floorplan is out of date and cannot be redrawn until CAD issues a n
 Schedule: Gate 1 (Dec 2) is AT RISK because the envelope is open (R-012). Everything else for Gate 1 can be ready on time.
 Requirements: 0/172  (CRITICAL open: 38, HIGH open: 102)
 Next: (1) take in the two workers' results, log, commit; (2) B13 spares calc, derating table, mix-up table; (3) N-version re-derivation of the charger, port switch and boost blocks by fresh workers; (4) critic on thermal, connectors and the revised hub; (5) when CAD sends the new envelope: redraw the floorplan with the D-014 connector strips; (6) Gate 1 summary with teach-back questions, then STOP for Adi. No placement before sign-off.
+
+## Iteration 5  (2026-11-29)
+Target: close the Phase 2 package short of the floorplan; independent checks; Gate 1 draft
+Changed:
+- Small-part datasheet files (16) and `nx138bk`, `bsc014n06ns`, `bss84l`, `mmbt3904l`, `fuses_lowprofile`; findings F-34 to F-41.
+- Calcs new or revised: `battery_side`, `battery_input_stage`, `spares`, `derating` (new); `pi_rail` (5.160 V), `idle_budget`, `thermal`, `gpio_map`, `port_switch`, `charger_bq25756`.
+- N-version re-derivation of charger, Starlink and Pi blocks (`state/nversion/`), diff and disposition (D-016).
+- Intent netlist revised three times: 551 components, 284 nets, check PASS. Battery A input stage redesigned (D-017).
+- `state/GATE1_SUMMARY.md` draft.
+Evidence: the files above.
+Critic: `state/CRITIC/2026-11-29_nversion_diff.md`, `_intent_revision.md` (0 critical, 4 high: all acted on), `_battery_input_stage.md` (0 critical, 2 high: one fixed, one is a decision for Adi: PRT-009 not fully closed).
+Honest gaps: no floorplan (board outline with CAD, R-012); PRT-009 open; PWR-010 worst case not met on paper; 15 derating fails; thirteen rating-deciding parts not chosen; port-voltage buffer settling not reworked; SMDJ15CA on the pack side proposed but not in the netlist; some block notes quote superseded values; no bench data for anything.
+Schedule: Gate 1 (Dec 2) AT RISK, waiting on the enclosure outline.
+Requirements: 0/172
+Next: (1) when the CAD session sends the new envelope: copy it to `refs/pcb_envelope/`, redraw `scripts/floorplan.py` with the D-014 connector strips and the D-017 4-circuit battery header, send CAD the inductor and block positions; (2) put the floorplan into `state/GATE1_SUMMARY.md` and remove DRAFT; (3) STOP for Adi's sign-off in `state/DECISIONS.md`. Smaller items that can be done while waiting: choose the thirteen open parts with datasheet files, rework `port_switch.md` section 8, add the pack-side TVS to B03, clean stale notes. No placement before sign-off.
