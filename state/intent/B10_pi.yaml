@@ -1,0 +1,185 @@
+block: B10
+also_blocks: [11]
+title: Pi 5 V supply (TPS56837 buck + LM74700 ideal diode), Pi harness, Pi-link I2C isolator, HAT ID EEPROM
+sources: [state/calcs/pi_rail.md, state/datasheets/tps56837.md, state/datasheets/lm74700-q1.md, state/datasheets/sqja36ep.md (alternatives table),
+          state/datasheets/cat24c32.md, state/datasheets/hat_plus.md, state/datasheets/pca9306.md, state/datasheets/i2c_isolation.md,
+          state/calcs/i2c_map.md, state/calcs/gpio_map.md, state/datasheets/bulk_caps.md]
+status: "PROPOSED for Gate 1. IC pin numbers are from the pin tables: tps56837.md section 2 (Table 4-1, p.3), lm74700-q1.md section 2b (DBV, Table 5-1, p.3), pca9306.md section 2 (DCT, Table 5-1, p.4), cat24c32.md section 2 (p.1 drawing). Values are from calcs/pi_rail.md, unchanged. The 5.208 V set point (R1002 76.8 k) is the calc's proposal and is a Gate 1 decision. J1001 part and pin numbering wait for connectors.md."
+
+components:
+  # ================= B10: buck =================
+  # tps56837.md section 2 pin table; pi_rail.md BOM
+  U1001: {role: "Pi 5 V buck, 8 A, Eco-mode", part: TPS56837RPAR, lcsc: C22428366, pins: 10, ds: state/datasheets/tps56837.md,
+          note: "VQFN-HR 10, no exposed pad (p.3, p.31). Use the RPA0010A land pattern, not a generic QFN-10"}
+
+  # MODE (pi_rail.md section 1; tps56837.md pin 10 row, Table 6-1 p.13)
+  R1001: {role: "MODE resistor to AGND: 500 kHz, ILIM-1 (valley 6 / 7.2 / 8.5 A)", value: "10k 1% 0402", pins: [1, 2],
+          note: "latched at start-up; a wrong value picks 800 or 1200 kHz. Short node, inside the coat, no test point (tps56837.md concern 3)"}
+
+  # Feedback divider, loop-injection resistor, feed-forward branch (pi_rail.md section 3; tps56837.md Equation 6 p.18, Figure 7-1 p.17, Table 7-2 p.19)
+  R1002: {role: "R6, FB top resistor", value: "76.8k 0.1% 0402 or 0603", pins: [1, 2],
+          note: "PROPOSED set point 5.208 V (buck output 5.121 to 5.295 V): GATE 1 DECISION. 75.0 k gives the SPEC's 5.100 V. PWR-007 and MEC-001c cannot both pass (pi_rail.md section 3, concerns 1, 2)"}
+  R1003: {role: "R7, FB bottom resistor to AGND", value: "10k 0.1% 0402 or 0603", pins: [1, 2]}
+  R1004: {role: "R5, loop-injection resistor between the buck output and the top of the divider (TI EVM)", value: "49.9R 1% 0402", pins: [1, 2],
+          note: "its buck-output end is a separate sense trace from the output capacitors, ANODE side of the FET (layout rule 9, p.23; pi_rail.md section 3 last bullet)"}
+  R1005: {role: "R8, feed-forward series resistor (branch across R6)", value: "0R 0402", pins: [1, 2]}
+  C1001: {role: "C10, feed-forward capacitor (branch across R6)", value: "150 pF 50 V C0G 0402", pins: [1, 2]}
+
+  # Inductor (pi_rail.md section 4)
+  L1001: {role: "buck inductor, SW to the buck output", part: MWSA1004S-3R3MT, lcsc: C408483, value: "3.3 uH 20 %, Isat 12.8 A, 11.8 mohm max, 4.0 mm high", pins: [1, 2], ds: MISSING,
+          note: "Sunlord catalogue data only; fault peak 11.0 A is 86 % of Isat. Get the part's own specification sheet before capture (pi_rail.md section 4, concern 10)"}
+
+  # Output capacitors, buck side of the FET (pi_rail.md section 5; bulk_caps.md B2)
+  C1002: {role: "buck output capacitor at the inductor", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1003: {role: "buck output capacitor at the inductor", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1004: {role: "buck output capacitor at the inductor", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md,
+          note: "these three are also the LM74700 ANODE capacitance (>= 22 nF required, lm74700-q1.md p.5; pi_rail.md BOM 'C ANODE')"}
+
+  # Input capacitors (pi_rail.md section 5; tps56837.md pin 8 row, p.20)
+  C1007: {role: "buck input capacitor", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 50 V X7R 1206", pins: [1, 2], ds: MISSING,
+          note: "DC-bias derating at 14.6 V and ripple-current rating NOT FOUND (pi_rail.md section 5, concern 11)"}
+  C1008: {role: "buck input capacitor", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 50 V X7R 1206", pins: [1, 2], ds: MISSING}
+  C1009: {role: "buck input capacitor", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 50 V X7R 1206", pins: [1, 2], ds: MISSING}
+  C1010: {role: "buck input high-frequency capacitor, directly across pins 8 and 9", value: "0.1 uF 50 V X7R 0402", pins: [1, 2]}
+
+  # Bootstrap (pi_rail.md section 5 last bullet; tps56837.md pin 7 row p.3, p.21; EVM R4 p.17)
+  C1011: {role: "bootstrap capacitor, BOOT to SW through R1006", value: "0.1 uF 50 V X7R 0402", pins: [1, 2]}
+  R1006: {role: "R4, bootstrap series resistor (TI EVM)", value: "0R 0402", pins: [1, 2],
+          note: "tps56837.md says only 'in series with the bootstrap capacitor'; drawn on the BOOT pin side. Check against Figure 7-1 (p.17) at capture"}
+
+  # Soft start (pi_rail.md section 6; tps56837.md pin 5 row, Equation 1 p.13)
+  C1012: {role: "CSS, SS to AGND: 4.7 ms soft start", value: "47 nF X7R 0402", pins: [1, 2], note: "nothing else on SS; trace away from SW (p.23)"}
+
+  # EN default OFF (pi_rail.md section 7; tps56837.md pin 1 row, concern 1; gpio_map.md GPIO7)
+  R1007: {role: "PI_5V_EN pull-down to AGND: Pi rail OFF with a blank MCU (MCU-008)", value: "10.0k 1% 0402", pins: [1, 2],
+          note: "EN floats ON (1 uA + 3 uA internal pull-up, typ only). 10 k holds 400 mV even at 40 uA against the 1.0 V minimum falling threshold. Placed at the buck, not at the MCU"}
+
+  # PG (pi_rail.md section 8; tps56837.md pin 4 row p.15)
+  R1008: {role: "PI_5V_PG pull-up to +3V3_AON", value: "100k 1% 0402", pins: [1, 2],
+          note: "pi_rail.md value (TI's). gpio_map.md GPIO8 says 10 k: conflict logged as pi_rail.md concern 14 (10 k costs 330 uA whenever the Pi is off with the bus live). PG reads 'good' with VIN below 2 V: firmware qualifies it with EN and LOAD_EN"}
+
+  # ================= B10: ideal diode =================
+  # pi_rail.md section 9 (Figure 10-1 topology, p.16); lm74700-q1.md section 2b (DBV pin table), section 8
+  U1002: {role: "ideal diode controller, buck output to +5V_PI (PRT-006)", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md,
+          note: "SOT-23-6 (DBV) pin numbering, NOT the DDF numbering. pi_rail.md section 9 takes the DBV because the DDF is not stocked; lm74700-q1.md's DDF preference was for the 50 V PV node"}
+  Q1001: {role: "ideal diode FET: source = buck output, drain = +5V_PI", part: BSC014N04LS, lcsc: C2760081, value: "40 V, 1.9 mohm max at 4.5 V, TDSON-8", pins: [D, G, S], ds: MISSING,
+          note: "values are in sqja36ep.md 'Alternatives considered' and pi_rail.md section 9 (from refs/datasheets/bsc014n04ls.pdf); it has no file and no pin table in state/datasheets. Below TI's RDS(on) window: runs in regulated mode at all loads (pi_rail.md concern 7)"}
+  C1013: {role: "charge pump capacitor, VCAP to ANODE (not to GND)", value: "0.1 uF 50 V X7R 0603", pins: [1, 2], note: ">= 0.1 uF and >= 10 x Ciss (60 nF) (p.17; pi_rail.md section 9)"}
+
+  # Pi side of the FET, at the harness connector (pi_rail.md section 5 and BOM 'C out (Pi side of FET)'; lm74700-q1.md CATHODE >= 0.1 uF, p.5, p.17)
+  C1005: {role: "Pi-side bulk capacitor at J1001", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1006: {role: "LM74700 CATHODE capacitor", value: "0.1 uF 50 V X7R 0402", pins: [1, 2]}
+
+  # ================= B10: Pi harness connector =================
+  # Pin assignment is an intent choice (task brief). Header pin numbers of the Pi itself are NOT in hat_plus.md (section 5): the harness drawing needs its own source
+  J1001: {role: "Pi harness header, 14 circuits", part: TBD, lcsc: TBD, pins: 14, ds: MISSING,
+          note: "1, 2 = +5V_PI; 8, 9, 10 = GND, chosen so 5 V and ground sit in different rows of a 2 x 7 header: MUST be re-checked against the chosen header's numbering. 2.5 A per 5 V circuit, 1.67 A per GND circuit: terminal rating unchecked (INT-003, pi_rail.md concern 4). No ESD parts on harness lines (inside the box; pca9306.md concern 7)"}
+
+  # ================= B10: Pi-link I2C isolator =================
+  # i2c_isolation.md section 3 (topology drawing and pin-by-pin table); pca9306.md section 2 pin table (DCT), section 8 (Figure 8-5 switch configuration, p.13)
+  U1003: {role: "Pi-link I2C isolating switch: side 1 = Pi, side 2 = RP2350", part: PCA9306DCTR, lcsc: C123752, pins: 8, ds: state/datasheets/pca9306.md,
+          note: "passive FET switch, no supply pin. Off whenever PI_3V3 is 0 V. Place next to J1001"}
+  R1009: {role: "VREF2 resistor to PI_3V3", value: "200k 1% 0402", pins: [1, 2], note: "mandatory, VREF2 never direct to a rail (p.11, p.21)"}
+  C1014: {role: "VREF2 filter capacitor to GND, at the pin", value: "100 pF 50 V C0G 0402", pins: [1, 2], note: "p.18, p.22"}
+  R1010: {role: "EN resistor to PI_3V3 (EN follows the Pi's own 3.3 V)", value: "10k 1% 0402", pins: [1, 2],
+          note: "EN is never driven by the MCU (i2c_isolation.md concern 5; pca9306.md concern 2)"}
+  R1011: {role: "I2C_PI_SDA pull-up to +3V3_AON (MCU side)", value: "10k 1% 0402", pins: [1, 2]}
+  R1012: {role: "I2C_PI_SCL pull-up to +3V3_AON (MCU side)", value: "10k 1% 0402", pins: [1, 2],
+          note: "no pull-ups of ours on the Pi side: the Pi has about 2 k to its own 3.3 V on GPIO2 / GPIO3 (hat_plus.md section 2, spec p.5)"}
+
+  # ================= B10: Pi signals (PRT-014) =================
+  # Values: 1 k series, 100 k pull, from the task brief; no datasheet file gives another value. gpio_map.md GPIO4, GPIO5, GPIO6
+  R1013: {role: "PI_HEARTBEAT series resistor, harness to MCU", value: "1k 1% 0402", pins: [1, 2],
+          note: "limits the current if the MCU pin is ever driven against the Pi GPIO: 3.3 mA at 3.3 V"}
+  R1014: {role: "PI_HEARTBEAT pull-down, MCU side: reads low with the Pi off or the harness unplugged", value: "100k 1% 0402", pins: [1, 2],
+          note: "a pull-down cannot back-power the Pi. UNVERIFIED: 100 k is weaker than a Pi pad pull (value not in hat_plus.md); if the chosen Pi GPIO boots with a pad pull-up the MCU may read high until the Pi drives the pin. Choose a Pi GPIO that boots pulled down or lower this value"}
+  R1015: {role: "PI_SHDN series resistor, MCU open-drain output to the harness", value: "1k 1% 0402", pins: [1, 2],
+          note: "MCU drives open-drain only (gpio_map.md GPIO5). Low level at the Pi = MCU VOL + 33 mV. If firmware ever drove the pin high with the Pi off, this resistor is the only limit (3.3 mA into the Pi pad): firmware rule"}
+  R1016: {role: "PI_SHDN pull-up to PI_3V3, harness side: the high level is the Pi's own rail, never ours", value: "100k 1% 0402", pins: [1, 2]}
+  R1017: {role: "PI_3V3_PRESENT series resistor from PI_3V3", value: "1k 1% 0402", pins: [1, 2],
+          note: "MCU pin (FT pad) sees at most the Pi's 3.3 V, also with the MCU rail dead (3.63 V limit at IOVDD = 0, i2c_isolation.md section 2)"}
+  R1018: {role: "PI_3V3_PRESENT pull-down, MCU side: reads low with the Pi off", value: "100k 1% 0402", pins: [1, 2]}
+
+  # ================= B10: test points =================
+  TP1001: {role: "test point PI_5V_BUCK (buck output, ANODE side)", pins: [1]}
+  TP1002: {role: "test point +5V_PI (Pi side of the ideal diode)", pins: [1]}
+  TP1003: {role: "test point PI_3V3 (the Pi's own 3.3 V)", pins: [1]}
+  TP1004: {role: "test pad, spare harness circuit 13", pins: [1]}
+  TP1005: {role: "test pad, spare harness circuit 14", pins: [1]}
+
+  # ================= B11: HAT ID EEPROM =================
+  # cat24c32.md section 2 pin table, section 7 (address), section 8; hat_plus.md 4.1 to 4.4; i2c_map.md bus B
+  U1101: {role: "HAT+ ID EEPROM on ID_SD / ID_SC, powered from the Pi's 3.3 V", part: CAT24C32WI-GT3, lcsc: C81193, pins: 8, ds: state/datasheets/cat24c32.md,
+          note: "SOIC-8. The datasheet prints only pin 1; pins 2 to 8 follow the p.1 drawing by position (cat24c32.md concern 6): check the symbol by position (A0, A1, A2, VSS down the left; VCC, WP, SCL, SDA down the right). Address 0x50 = Standard class (i2c_map.md bus B)"}
+  R1101: {role: "ID_SD pull-up to PI_3V3", value: "3.9k 1% 0402", pins: [1, 2], note: "'required 3.9K ohm pull-up resistors to 3.3V' (HAT+ spec p.6, p.13; hat_plus.md 4.1)"}
+  R1102: {role: "ID_SC pull-up to PI_3V3", value: "3.9k 1% 0402", pins: [1, 2], note: "HAT+ spec p.6, p.13"}
+  R1103: {role: "WP pull-up to PI_3V3: array write-protected unless TP1101 is pulled low", value: "1k 1% 0402", pins: [1, 2],
+          note: "'pulled-up to 3.3V with a 1K ohm resistor' (HAT+ spec p.8; hat_plus.md 4.3). Must be stiff: WP pull-down sinks up to 120 uA, anything above 8.25 k is not guaranteed to reach VIH (cat24c32.md section 8, p.4)"}
+  C1101: {role: "U1101 VCC decoupling", value: "100 nF 16 V X7R 0402", pins: [1, 2], note: "our choice: the datasheet states no value (cat24c32.md pin 8 row)"}
+  TP1101: {role: "write-enable test pad on WP: drive low to program the EEPROM", pins: [1],
+           note: "HAT+ spec p.8 (hat_plus.md 4.3). Must stay reachable after conformal coating (cat24c32.md concern 7)"}
+
+nets:
+  # ---- buck input: tps56837.md pin 8 row (p.3, p.20); pi_rail.md section 5 (0.1 uF directly across pins 8 and 9)
+  VLOAD:        {pins: [U1001.8, C1007.1, C1008.1, C1009.1, C1010.1]}
+  # ---- switch node and bootstrap: tps56837.md pin 6 and pin 7 rows; pi_rail.md sections 4, 5
+  PI_SW:        {class: power-high, v: 26.0, i: 6.3, pins: [U1001.6, L1001.1, C1011.2],
+                 note: "inductor and bootstrap capacitor only. 6.27 A normal worst peak, 11.0 A in a fault. 26.0 V = battery TVS clamp (pin abs max 32 V)"}
+  PI_BOOT:      {class: signal, v: 32.0, pins: [U1001.7, R1006.1], note: "SW + 6 V at most"}
+  PI_BOOT_C:    {class: signal, v: 32.0, pins: [R1006.2, C1011.1]}
+  # ---- buck output = ideal diode ANODE side: pi_rail.md section 9 (buck output to FET source and ANODE; EN tied to ANODE; VCAP capacitor to ANODE);
+  #      lm74700-q1.md 2b rows 6 (ANODE), 3 (EN), 1 (VCAP); R1004 sense take-off per pi_rail.md section 3
+  PI_5V_BUCK:   {class: power-high, v: 5.3, i: 5, pins: [L1001.2, C1002.1, C1003.1, C1004.1, R1004.1, Q1001.S, U1002.6, U1002.3, C1013.2, TP1001.1],
+                 note: "5.121 to 5.295 V with the proposed divider. Any 5 V LED or sense divider goes on THIS side of the FET, never on +5V_PI (pi_rail.md section 9)"}
+  # ---- feedback: tps56837.md pin 2 row, Figure 7-1 (p.17): R5 above the divider, R8 + C10 across R6; pi_rail.md section 3
+  PI_FB_TOP:    {class: analog-sense, v: 5.3, pins: [R1004.2, R1002.1, R1005.1]}
+  PI_FF:        {class: analog-sense, v: 5.3, pins: [R1005.2, C1001.1]}
+  PI_FB:        {class: analog-sense, v: 0.61, pins: [U1001.2, R1002.2, R1003.1, C1001.2], note: "small node, parts at the IC, away from SW (p.23)"}
+  # ---- SS and MODE: tps56837.md pin 5 and pin 10 rows; pi_rail.md sections 1, 6
+  PI_SS:        {class: analog-sense, v: 5.5, pins: [U1001.5, C1012.1]}
+  PI_MODE:      {class: analog-sense, v: 5.5, pins: [U1001.10, R1001.1]}
+  # ---- EN and PG: tps56837.md pin 1 and pin 4 rows; pi_rail.md sections 7, 8; gpio_map.md GPIO7, GPIO8
+  PI_5V_EN:     {pins: [U1001.1, R1007.1]}
+  PI_5V_PG:     {pins: [U1001.4, R1008.1]}
+  # ---- ideal diode gate and charge pump: lm74700-q1.md 2b rows 5 (GATE), 1 (VCAP); pi_rail.md section 9
+  PI_OR_GATE:   {class: signal, v: 19.2, pins: [U1002.5, Q1001.G], note: "up to 13.9 V above the anode. Short, direct (p.23)"}
+  PI_OR_VCAP:   {class: signal, v: 19.2, pins: [U1002.1, C1013.1], note: "up to 13.9 V above the anode"}
+  # ---- Pi side of the FET: lm74700-q1.md 2b row 4 (CATHODE = FET drain); pi_rail.md sections 5, 9; J1001 pins 1, 2 (intent choice)
+  +5V_PI:       {pins: [Q1001.D, U1002.4, C1005.1, C1006.1, J1001.1, J1001.2, TP1002.1]}
+  # ---- the Pi's own 3.3 V, an INPUT to this board (hat_plus.md concern 3; cat24c32.md concern 3; i2c_isolation.md section 3; DECISIONS D-009 item 4)
+  #      Feeds only: EEPROM VCC and its pull-ups, PCA9306 VREF1 / VREF2 resistor / EN resistor, the PI_SHDN pull-up, the PI_3V3_PRESENT sense
+  PI_3V3:       {class: power, v: 3.3, i: 0.01, pins: [J1001.3, U1101.8, C1101.1, R1101.1, R1102.1, R1103.1, U1003.2, R1009.1, R1010.1, R1016.1, R1017.1, TP1003.1],
+                 note: "never joined to +3V3_AON. Tolerance of the Pi's 3.3 V rail and the load allowed on its header pin are NOT FOUND in the repo (hat_plus.md section 9). Our load: under 5 mA while the EEPROM is written"}
+  # ---- ID bus: only the EEPROM and the two 3.9 k pull-ups may be on these nets (hat_plus.md 4.1, spec p.6); cat24c32.md pin 5, 6 rows. ID_SD = GPIO0, ID_SC = GPIO1 (spec p.19)
+  PI_ID_SD:     {class: signal, v: 3.3, pins: [J1001.4, U1101.5, R1101.2], note: "no test point, nothing else (HAT+ spec p.6)"}
+  PI_ID_SC:     {class: signal, v: 3.3, pins: [J1001.5, U1101.6, R1102.2], note: "no test point, nothing else (HAT+ spec p.6)"}
+  # ---- WP: cat24c32.md pin 7 row; hat_plus.md 4.3
+  PI_ID_WP:     {class: signal, v: 3.3, pins: [U1101.7, R1103.2, TP1101.1]}
+  # ---- Pi link, Pi side (side 1): i2c_isolation.md section 3 table (4 SDA1, 3 SCL1); pca9306.md pin 3, 4 rows
+  #      UNVERIFIED: that GPIO2 is SDA and GPIO3 is SCL is not in hat_plus.md (i2c_isolation.md concern 7). The RP2350 side is fixed per pin: confirm before capture
+  PI_SDA:       {class: signal, v: 3.3, pins: [J1001.6, U1003.4], note: "Pi GPIO2. Pulled up by the Pi (about 2 k, hat_plus.md section 2, spec p.5); none on this board"}
+  PI_SCL:       {class: signal, v: 3.3, pins: [J1001.7, U1003.3], note: "Pi GPIO3. Pulled up by the Pi; none on this board"}
+  # ---- Pi link, MCU side (side 2): i2c_isolation.md section 3 table (5 SDA2, 6 SCL2), 10 k each to +3V3_AON; gpio_map.md GPIO2, GPIO3
+  I2C_PI_SDA:   {pins: [U1003.5, R1011.1]}
+  I2C_PI_SCL:   {pins: [U1003.6, R1012.1]}
+  # ---- isolator reference and enable: i2c_isolation.md section 3 table (7 VREF2: 200 k to PI_3V3 + 100 pF; 8 EN: PI_3V3 through 10 k); pca9306.md pin 7, 8 rows
+  PI_ISO_VREF2: {class: signal, v: 3.3, pins: [U1003.7, R1009.2, C1014.1]}
+  PI_ISO_EN:    {class: signal, v: 3.3, pins: [U1003.8, R1010.2]}
+  # ---- Pi signals (PRT-014; task brief; gpio_map.md GPIO4 to GPIO6). J1001 pins 11, 12: intent choice
+  PI_HEARTBEAT_H: {class: signal, v: 3.3, pins: [J1001.11, R1013.1], note: "from a Pi GPIO (which one: not decided)"}
+  PI_HEARTBEAT:   {pins: [R1013.2, R1014.1]}
+  PI_SHDN_H:      {class: signal, v: 3.3, pins: [J1001.12, R1015.2, R1016.2], note: "to a Pi GPIO (which one: not decided). High = PI_3V3 through 100 k, low = MCU open drain through 1 k"}
+  PI_SHDN_REQ_N:  {pins: [R1015.1]}
+  PI_3V3_PRESENT: {pins: [R1017.2, R1018.1]}
+  # ---- spare harness circuits to test pads (task brief)
+  PI_SPARE13:   {class: signal, v: 3.3, pins: [J1001.13, TP1004.1]}
+  PI_SPARE14:   {class: signal, v: 3.3, pins: [J1001.14, TP1005.1]}
+  # ---- always-on rail: PG pull-up (pi_rail.md section 8) and the MCU-side I2C pull-ups (i2c_isolation.md section 3)
+  +3V3_AON:     {pins: [R1008.2, R1011.2, R1012.2]}
+  # ---- ground. One GND net (_shared.yaml): U1001 AGND (pin 3) and its island parts (R1001, R1003, C1012, R1007) join PGND (pin 9) at a single point by layout
+  #      (tps56837.md pin 3 row, p.3, p.23). U1002 GND = pin 2 (2b). U1003 GND = pin 1. U1101: VSS = pin 4; A0, A1, A2 (pins 1, 2, 3) tied directly to GND = 0x50
+  #      (i2c_map.md bus B; cat24c32.md pin 1 to 3 rows 'tie directly, not through a resistor'). J1001 pins 8, 9, 10: intent choice
+  GND:          {pins: [U1001.3, U1001.9, R1001.2, R1003.2, C1012.2, R1007.2, C1002.2, C1003.2, C1004.2, C1007.2, C1008.2, C1009.2, C1010.2,
+                        U1002.2, C1005.2, C1006.2, J1001.8, J1001.9, J1001.10,
+                        U1003.1, C1014.2, R1014.2, R1018.2,
+                        U1101.1, U1101.2, U1101.3, U1101.4, C1101.2]}

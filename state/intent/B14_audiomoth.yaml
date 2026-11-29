@@ -1,0 +1,75 @@
+# Intent netlist: AudioMoth USB port (B14). Switched, current-limited 5 V + USB 2.0 data pass-through.
+#
+# Current limit, tps2553.md section 8 (equations from datasheet p.16, p.17; RILIM in kohm, result in mA):
+#   IOSmin = 25230 / R^1.016   IOSnom = 23950 / R^0.977   IOSmax = 22980 / R^0.94
+#   R1401 = 52.3 k:  min 452.8  typ 501.6  max 557.1 mA  (equations alone)
+#                    min 448.3  typ 501.6  max 562.4 mA  (with the 1% resistor tolerance; same as TI's table, p.20, p.21)
+#   Neighbours checked: 49.9 k = 474.9 / 525.1 / 582.3; 53.6 k = 441.7 / 489.7 / 544.4.
+#   The AudioMoth's real peak current is still not measured (tps2553.md CONCERN 5): IOSmin 448 mA must stay above it.
+# Output capacitor: "downstream facing ports are bypassed with at least 120 uF per hub" (tps2553.md pin 6 row, p.23),
+#   plus 100 nF on the output (layout rule 2, p.25). 150 uF -20% = 120 uF.
+#   Charge time at the minimum limit: 150 uF x 5.3 V / 0.448 A = 1.8 ms, under the 3 ms minimum FAULT deglitch (p.7).
+# FAULT pull-up to +3V3_AON while IN is 5 V: FAULT abs max is 7 V to GND, independent of IN (tps2553.md section 3, p.5).
+#   Sink current through 10 k = 0.35 mA, under the 10 mA limit (p.5); VOL 180 mV max at 1 mA (p.7).
+# EN: 3.3 V drive clears VIH 1.1 V (p.5). EN has no internal pull (CONCERN 1): R1402 holds the port OFF with a blank MCU.
+#
+# J1401 / J1402 swapped (both GH 4-pin): pins 2, 3, 4 are identical on both (D-, D+, GND), so data still connects.
+#   - Bulkhead cable in J1402: the AudioMoth's VBUS lands on pin 1 = test pad only. It gets no 5 V from this board and
+#     the MCU cannot power-cycle it. Nothing is damaged.
+#   - Pi cable in J1401: the Pi port's VBUS lands on AM_VBUS = U1401 OUT, C1403, R1404, D1401. With the switch off the
+#     Pi port charges 150 uF (inrush, may trip the Pi's port limit) and feeds R1404 (1.1 mA). With the switch on, OUT
+#     and IN are both the Pi's 5 V domain; if OUT sits more than 95 to 190 mV above IN for 3 to 7 ms the switch opens
+#     and FAULT asserts (tps2553.md section 5 and CONCERN 6, p.7, p.15). 5 V on OUT is inside the 7 V abs max (p.5).
+#     With +5V_PI off the Pi port is off too. Nothing is damaged.
+#   - Result: harmless but the port does not work, and the ESD array then faces the inside cable. The two headers must
+#     still be made non-interchangeable (see the J1401 / J1402 notes).
+block: B14
+title: AudioMoth USB power switch and USB data pass-through
+sources: [state/datasheets/tps2553.md, state/calcs/gpio_map.md, state/SPEC.md (B14), requirements PWR-026 PRT-011 MCU-008]
+status: "PROPOSED. Open: connectors.md does not exist (GH pin 1 position), USBLC6-2SC6 pin numbers, C1403 part, AudioMoth peak
+  current. SPEC row B14 and the connector table still say USB-A receptacle; this block uses a GH 4-pin header to the bulkhead as decided"
+components:
+  # --- power switch: tps2553.md section 2 pin table (SOT-23 DBV, p.4) and Figure 9-6 (p.23)
+  U1401: {role: "AudioMoth VBUS switch, active-high enable, constant-current limit", part: TPS2553DBVR, lcsc: C55266, pins: 6,
+          ds: state/datasheets/tps2553.md, note: "SOT-23 numbering only; the WSON pinout is different. Marking must read 2553, not 2552 (CONCERN 1)"}
+  C1401: {role: "U1401 IN bypass, at the pin (pin 1 row, p.4)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  C1402: {role: "U1401 IN local bulk (input transients, p.21). My addition, not a datasheet value", value: "10 uF 16 V X7R 0805", pins: [1, 2]}
+  R1401: {role: "U1401 current-limit resistor, about 0.5 A (see header)", value: "52.3k 1% 0402", pins: [1, 2],
+          note: "at the ILIM pin, traces as short as possible (p.16, p.25)"}
+  R1402: {role: "AM_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO30)", value: "10k 1% 0402", pins: [1, 2]}
+  R1403: {role: "AUX_FLT_N pull-up, the only one on this net (B16 adds none)", value: "10k 1% 0402", pins: [1, 2]}
+  C1403: {role: "VBUS output capacitor, USB guidance >= 120 uF (p.23)", value: "150 uF 20% 10 V polymer or aluminium electrolytic", part: TBD, lcsc: TBD,
+          pins: [P, N], ds: MISSING}
+  C1404: {role: "VBUS output ceramic next to C1403 (p.25)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R1404: {role: "VBUS bleed: the TPS2553 has no output discharge (CONCERN 3). My addition", value: "4.7k 1% 0603", pins: [1, 2],
+          note: "150 uF x 4.7 k = 0.7 s time constant; firmware holds AM_EN low for several seconds to power-cycle. Costs 1.1 mA while the port is on"}
+  # --- ESD at the outside-facing connector (PRT-011)
+  D1401: {role: "low-capacitance USB ESD array on AM_DP, AM_DM and AM_VBUS, at J1401", part: USBLC6-2SC6, lcsc: C7519,
+          pins: [IO1_A, IO1_B, IO2_A, IO2_B, VBUS, GND], ds: MISSING,
+          note: "pins are function names; numbers come from its datasheet later. IO1_A / IO1_B are the two pins of one channel, IO2_A / IO2_B of the other"}
+  # --- connectors
+  J1401: {role: "to the IP67 USB bulkhead (AudioMoth), outside-facing", part: SM04B-GHS-TB, lcsc: C189895, pins: 4, ds: MISSING,
+          note: "pin 1 position must be checked against the JST drawing. Must be made non-interchangeable with J1402 (different orientation, position and silk label, or a keyed / coloured harness) or proven harmless if swapped: see header analysis"}
+  J1402: {role: "USB data from a Pi USB port, inside cable", part: SM04B-GHS-TB, lcsc: C189895, pins: 4, ds: MISSING,
+          note: "pin 1 position must be checked against the JST drawing. Pin 1 (Pi VBUS) is deliberately unused: test pad only. Must not be interchangeable with J1401"}
+  TP1401: {role: "test point AM_VBUS", pins: [1]}
+  TP1402: {role: "test pad, Pi port VBUS (unused)", pins: [1]}
+nets:
+  # tps2553.md pin table rows 1, 2 (p.4): IN from the 5 V rail with 100 nF at the pin
+  +5V_PI:    {pins: [U1401.1, C1401.1, C1402.1]}
+  # tps2553.md pin 6 OUT (p.4), output capacitance (p.23, p.25); decided J1401 pin order: 1 VBUS, 2 D-, 3 D+, 4 GND
+  AM_VBUS:   {class: power, v: 5.3, i: 0.57, pins: [U1401.6, C1403.P, C1404.1, R1404.1, D1401.VBUS, J1401.1, TP1401.1],
+              note: "i = IOSmax with resistor tolerance (562 mA). Floats when off, bled by R1404"}
+  # tps2553.md pin 5 ILIM (p.4): resistor to GND only, never driven (p.19)
+  AM_ILIM:   {class: signal, v: 3.47, pins: [U1401.5, R1401.1]}
+  # tps2553.md pin 3 EN (p.4), section 6: external pull-down mandatory
+  AM_EN:     {pins: [U1401.3, R1402.1]}
+  # tps2553.md pin 4 FAULT (p.4): active-low open drain, wire-ORed with U1601 (gpio_map.md rule 3)
+  AUX_FLT_N: {pins: [U1401.4, R1403.1]}
+  +3V3_AON:  {pins: [R1403.2]}
+  # USB 2.0 data straight through, J1402 (Pi) to J1401 (bulkhead); SPEC B14: 90 ohm diff pair, short. ESD array at J1401
+  AM_DP:     {class: diff-pair, v: 3.6, pins: [J1402.3, J1401.3, D1401.IO1_A, D1401.IO1_B], note: "route through the two IO1 pins, no stub"}
+  AM_DM:     {class: diff-pair, v: 3.6, pins: [J1402.2, J1401.2, D1401.IO2_A, D1401.IO2_B], note: "route through the two IO2 pins, no stub"}
+  # decided: the Pi port's VBUS goes nowhere on the board
+  AM_PI_VBUS: {class: power, v: 5.3, i: 0, pins: [J1402.1, TP1402.1], note: "Pi port VBUS, deliberately unused"}
+  GND:       {pins: [U1401.2, C1401.2, C1402.2, R1401.2, R1402.2, C1403.N, C1404.2, R1404.2, D1401.GND, J1401.4, J1402.4]}

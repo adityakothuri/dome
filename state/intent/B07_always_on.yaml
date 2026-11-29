@@ -1,0 +1,91 @@
+block: B7
+title: Always-on 3.3 V rail (LM5163 buck behind the battery / solar diode-OR)
+sources: [state/calcs/always_on.md, state/datasheets/lm5163.md, state/calcs/pv_input.md (section 5), state/datasheets/bulk_caps.md]
+status: "PROPOSED for Gate 1. Every U701 pin number is from the pin table in lm5163.md section 2 (datasheet Table 4-1, p.3; pad 9 from p.36). Every value is from calcs/always_on.md, unchanged. This rail is never MCU controlled: EN/UVLO is fed only by the divider."
+
+components:
+  # ---- Diode-OR and input clamp (always_on.md section 1 circuit and "Parts"; pv_input.md section 5)
+  D701: {role: "D_BAT, battery leg of the diode-OR (anode VBAT_SYS, cathode OR node)", part: PMEG10010ELR, lcsc: C179426, value: "Schottky 100 V 1 A, SOD123W", pins: [A, K], ds: MISSING,
+         note: "LCSC order code PMEG10010ELRX. Low-leakage type: do not substitute a generic SS110 / B1100 (always_on.md section 1, BOM). PDF is refs/datasheets/pmeg10010elr.pdf; no file in state/datasheets yet"}
+  D702: {role: "D_PV, solar leg of the diode-OR (anode PV_POS, cathode to R701)", part: PMEG10010ELR, lcsc: C179426, value: "Schottky 100 V 1 A, SOD123W", pins: [A, K], ds: MISSING}
+  R701: {role: "R_PV, series resistor between D_PV and the OR node", part: TBD, lcsc: TBD, value: "47 ohm 1% 1206 pulse-withstanding thick film", pins: [1, 2], ds: MISSING,
+         note: "9 W for about 1 ms in a full surge (about 12 mJ). Part and its single-pulse curve must be chosen and read before capture (always_on.md section 1, concern 9)"}
+  D703: {role: "OR-node TVS, unidirectional, cathode to the OR node", part: SMBJ58A-13-F, lcsc: C135085, value: "58 V stand-off, 600 W, SMB", pins: [A, K], ds: MISSING,
+         note: "worst clamp at the OR node 75.3 V at 25 C, 77.9 V at 60 C, 79.8 V at 85 C against the 80 V limit (always_on.md section 1, concern 2). PDF is refs/datasheets/smbj_diodes.pdf; no file in state/datasheets yet"}
+
+  # ---- Regulator (lm5163.md section 2 pin table; always_on.md BOM)
+  U701: {role: "always-on 3.3 V buck", part: LM5163DDAR, lcsc: C2873264, pins: 9, ds: state/datasheets/lm5163.md,
+         note: "SO PowerPAD-8 plus exposed pad = pin 9 (p.36). Pin 1 is the ground; the pad has no internal connection and is tied to GND on the board (p.3)"}
+
+  # ---- Input capacitors at pins 2 and 1 (always_on.md section 8; bulk_caps.md A2)
+  C701: {role: "input capacitor at VIN / GND", part: HMK325B7225KN-T, lcsc: C92775, value: "2.2 uF 100 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C702: {role: "input capacitor at VIN / GND", part: HMK325B7225KN-T, lcsc: C92775, value: "2.2 uF 100 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C703: {role: "input capacitor at VIN / GND", part: HMK325B7225KN-T, lcsc: C92775, value: "2.2 uF 100 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md,
+         note: "three parts keep >= 2.2 uF effective up to about 60 V. 52 V steady is 52 % of rating: logged exception to the ceramic 50 % rule (always_on.md section 8)"}
+
+  # ---- EN / UVLO divider: on 7.51 V, off 7.01 V at the OR node (always_on.md section 7; lm5163.md Equations 13, 14, p.14)
+  R706: {role: "RUV1 upper half, OR node to the divider mid node", value: "499k 1% 0805", pins: [1, 2]}
+  R707: {role: "RUV1 lower half, divider mid node to EN/UVLO", value: "499k 1% 0805", pins: [1, 2],
+         note: "two in series (998 k): each sees 32 V in a surge, 21 V steady"}
+  R708: {role: "RUV2, EN/UVLO to GND", value: "249k 1% 0603", pins: [1, 2]}
+
+  # ---- On-time resistor: 301 kHz (always_on.md section 2; lm5163.md pin 4 row, p.12, p.25)
+  R702: {role: "RRON, RON to GND", value: "27.4k 1% 0402", pins: [1, 2], note: "right at pin 4, under 20 pF of stray capacitance, no test point (p.25)"}
+
+  # ---- Bootstrap (always_on.md section 6; lm5163.md pin 7 row, p.3, p.4, p.12)
+  C704: {role: "bootstrap capacitor, BST to SW, nothing else on BST", part: TBD, lcsc: TBD, value: "2.2 nF 50 V +/-5 % X7R or C0G 0402", pins: [1, 2], ds: MISSING,
+         note: "ABSOLUTE MAXIMUM item: 1.5 nF min, 2.5 nF max (p.4). Lock the BOM line 'do not substitute'; a habitual 100 nF destroys U701. Part to choose (always_on.md BOM)"}
+
+  # ---- Inductor (always_on.md section 3)
+  L701: {role: "buck inductor, SW to +3V3_AON", part: SRN6045TA-470M, lcsc: C5151734, value: "47 uH 20 %, Isat 2.0 A, Irms 1.6 A, 200 mohm, 4.5 mm high", pins: [1, 2], ds: MISSING,
+         note: "semi-shielded: keep away from the INA228 shunt traces and the RTC crystal. PDF is refs/datasheets/srn6045ta.pdf; no file in state/datasheets yet"}
+
+  # ---- Feedback divider: 3.300 V before the injection offset (always_on.md section 4; lm5163.md Equation 10, p.12)
+  R703: {role: "RFB1, +3V3_AON to FB", value: "357k 0.1% 0603", pins: [1, 2], note: "0.1 % is required: 1 % parts put the rail low end at 3.21 V (always_on.md section 4)"}
+  R704: {role: "RFB2, FB to GND", value: "204k 0.1% 0603", pins: [1, 2]}
+
+  # ---- Type 3 ripple-injection network (always_on.md section 5; lm5163.md Table 6-1 p.11, Equations 24 to 26 p.19, p.20)
+  R705: {role: "RA, SW to the ripple node", value: "121k 1% 0805", pins: [1, 2],
+         note: "sees the full switch-node swing: check the working-voltage rating. Fallback 60.4 k if the first-board scope check shows burst switching (always_on.md section 5, concern 3)"}
+  C705: {role: "CA, ripple node to VOUT", value: "3.3 nF 50 V C0G or X7R 0402 / 0603", pins: [1, 2]}
+  C706: {role: "CB, ripple node to FB", value: "100 pF 50 V C0G 0402", pins: [1, 2]}
+
+  # ---- Output capacitor at the inductor (always_on.md section 8; bulk_caps.md B2)
+  C707: {role: "output capacitor", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C708: {role: "second output capacitor footprint, not fitted", part: GRM32ER71E226KE15L, lcsc: C21397, value: "22 uF 25 V X7R 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md, dnp: true,
+         note: "always_on.md BOM 'second footprint optional'; fit only if the ADC reference needs less sleep ripple. Keep the whole rail under about 47 uF nominal (section 8)"}
+
+  # ---- PGOOD (always_on.md BOM 'R PGOOD'; lm5163.md pin 6 row, p.3, p.14)
+  R709: {role: "PGOOD pull-up to +3V3_AON", value: "100k 1% 0402", pins: [1, 2],
+         note: "PGOOD goes nowhere else: the MCU reset comes from the B8 supervisor. The datasheet has no rule for an unused PGOOD pin (lm5163.md section 12), so the pull-up is fitted"}
+
+  # ---- Test points: OR node and the rail only. None on FB, RON or EN/UVLO (always_on.md concern 8)
+  TP701: {role: "test point OR node (U701 VIN)", pins: [1], note: "up to 52 V steady, 80 V in a surge"}
+  TP702: {role: "test point +3V3_AON at the regulator output", pins: [1]}
+
+nets:
+  # ---- diode-OR legs: always_on.md section 1 circuit; pv_input.md section 5
+  VBAT_SYS:  {pins: [D701.A]}
+  PV_POS:    {pins: [D702.A]}
+  AON_PV_K:  {class: power-high, v: 87.1, i: 0.07, pins: [D702.K, R701.1],
+              note: "between D_PV and R_PV. 87.1 V is the main PV TVS clamp (pv_input.md), diode drop not credited; 0.43 A for the length of a surge, 67 mA at a 150 mA load from an 8.6 V source"}
+  # ---- OR node = U701 pin 2 VIN: always_on.md section 1 (TVS cathode here), section 7 (divider top), section 8 (capacitors at pins 2 / 1)
+  AON_VIN:   {class: power-high, v: 79.8, i: 0.07, pins: [D701.K, R701.2, D703.K, C701.1, C702.1, C703.1, U701.2, R706.1, TP701.1],
+              note: "OR node. 8.60 V at the lowest battery voltage, 51.7 V steady on cold PV, clamp 79.8 V worst case at 85 C (limit 80 V = 80 % of the LM5163's 100 V)"}
+  # ---- EN/UVLO divider: always_on.md section 7; lm5163.md pin 3 row. No MCU connection, no test point (concern 8)
+  AON_UV_MID: {class: analog-sense, v: 48.0, pins: [R706.2, R707.1], note: "mid point of the two 499 k; high impedance, inside the conformal coat"}
+  AON_UVLO:  {class: analog-sense, v: 16.0, pins: [R707.2, R708.1, U701.3], note: "16.0 V at the 80 V clamp (pin rated 100 V). 1 uA of surface leakage moves the threshold about 1.0 V: keep away from pin 2"}
+  # ---- RON: always_on.md section 2; lm5163.md pin 4 row
+  AON_RON:   {class: analog-sense, v: 5.5, pins: [U701.4, R702.1], note: "under 20 pF to GND (p.25): shortest possible, no test point"}
+  # ---- FB and ripple network: always_on.md sections 4, 5; lm5163.md pin 5 row
+  AON_FB:    {class: analog-sense, v: 1.3, pins: [U701.5, R703.2, R704.1, C706.2], note: "130 k node: both resistors at the pin, no test point, away from SW and VIN (p.25, p.26)"}
+  AON_RIPPLE: {class: analog-sense, v: 3.5, pins: [R705.2, C705.1, C706.1], note: "RA / CA / CB junction"}
+  # ---- switch node and bootstrap: lm5163.md pin 8 and pin 7 rows; always_on.md sections 3, 5, 6
+  AON_SW:    {class: power-high, v: 79.8, i: 0.5, pins: [U701.8, L701.1, C704.2, R705.1], note: "minimum copper area (p.24). 0.5 A is the IC rating; planned load 0.15 A, peak limit 0.87 A max"}
+  AON_BST:   {class: signal, v: 85.3, pins: [U701.7, C704.1], note: "SW + 5.5 V. Only the 2.2 nF capacitor"}
+  # ---- PGOOD: lm5163.md pin 6 row; always_on.md BOM
+  AON_PGOOD: {class: signal, v: 3.47, pins: [U701.6, R709.1]}
+  # ---- output: always_on.md sections 4, 5, 8 (divider top and CA to VOUT, output capacitor at the inductor)
+  +3V3_AON:  {pins: [L701.2, C707.1, C708.1, R703.1, C705.2, R709.2, TP702.1]}
+  # ---- ground: lm5163.md pin 1 and EP rows (EP soldered to the GND pin and plane, p.3); returns of every part above
+  GND:       {pins: [U701.1, U701.9, D703.A, C701.2, C702.2, C703.2, R708.2, R702.2, R704.2, C707.2, C708.2]}

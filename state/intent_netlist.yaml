@@ -8,6 +8,92 @@ components:
     - P
     - N
     role: CR2032 coin-cell holder
+  C1001:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: C10, feed-forward capacitor (branch across R6)
+    value: 150 pF 50 V C0G 0402
+  C1002:
+    block: B10
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C21397
+    part: GRM32ER71E226KE15L
+    pins:
+    - 1
+    - 2
+    role: buck output capacitor at the inductor
+    value: 22 uF 25 V X7R 1210
+  C1003:
+    block: B10
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C21397
+    part: GRM32ER71E226KE15L
+    pins:
+    - 1
+    - 2
+    role: buck output capacitor at the inductor
+    value: 22 uF 25 V X7R 1210
+  C1004:
+    block: B10
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C21397
+    note: these three are also the LM74700 ANODE capacitance (>= 22 nF required, lm74700-q1.md p.5; pi_rail.md BOM 'C ANODE')
+    part: GRM32ER71E226KE15L
+    pins:
+    - 1
+    - 2
+    role: buck output capacitor at the inductor
+    value: 22 uF 25 V X7R 1210
+  C1005:
+    block: B10
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C21397
+    part: GRM32ER71E226KE15L
+    pins:
+    - 1
+    - 2
+    role: Pi-side bulk capacitor at J1001
+    value: 22 uF 25 V X7R 1210
+  C1006:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: LM74700 CATHODE capacitor
+    value: 0.1 uF 50 V X7R 0402
+  C1007:
+    block: B10
+    ds: MISSING
+    lcsc: C89632
+    note: DC-bias derating at 14.6 V and ripple-current rating NOT FOUND (pi_rail.md section 5, concern 11)
+    part: CL31B106KBHNNNE
+    pins:
+    - 1
+    - 2
+    role: buck input capacitor
+    value: 10 uF 50 V X7R 1206
+  C1008:
+    block: B10
+    ds: MISSING
+    lcsc: C89632
+    part: CL31B106KBHNNNE
+    pins:
+    - 1
+    - 2
+    role: buck input capacitor
+    value: 10 uF 50 V X7R 1206
+  C1009:
+    block: B10
+    ds: MISSING
+    lcsc: C89632
+    part: CL31B106KBHNNNE
+    pins:
+    - 1
+    - 2
+    role: buck input capacitor
+    value: 10 uF 50 V X7R 1206
   C101:
     block: B1
     ds: state/datasheets/bulk_caps.md
@@ -18,6 +104,44 @@ components:
     - N
     role: input bulk, panel side of R101
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
+  C1010:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: buck input high-frequency capacitor, directly across pins 8 and 9
+    value: 0.1 uF 50 V X7R 0402
+  C1011:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: bootstrap capacitor, BOOT to SW through R1006
+    value: 0.1 uF 50 V X7R 0402
+  C1012:
+    block: B10
+    note: nothing else on SS; trace away from SW (p.23)
+    pins:
+    - 1
+    - 2
+    role: 'CSS, SS to AGND: 4.7 ms soft start'
+    value: 47 nF X7R 0402
+  C1013:
+    block: B10
+    note: '>= 0.1 uF and >= 10 x Ciss (60 nF) (p.17; pi_rail.md section 9)'
+    pins:
+    - 1
+    - 2
+    role: charge pump capacitor, VCAP to ANODE (not to GND)
+    value: 0.1 uF 50 V X7R 0603
+  C1014:
+    block: B10
+    note: p.18, p.22
+    pins:
+    - 1
+    - 2
+    role: VREF2 filter capacitor to GND, at the pin
+    value: 100 pF 50 V C0G 0402
   C102:
     block: B1
     ds: state/datasheets/bulk_caps.md
@@ -109,6 +233,14 @@ components:
     - 2
     role: buck input loop ceramic, at Q101/Q102
     value: 4.7 uF 10% 100 V X7S 1210
+  C1101:
+    block: B10
+    note: 'our choice: the datasheet states no value (cat24c32.md pin 8 row)'
+    pins:
+    - 1
+    - 2
+    role: U1101 VCC decoupling
+    value: 100 nF 16 V X7R 0402
   C111:
     block: B1
     ds: state/datasheets/bulk_caps.md
@@ -324,6 +456,44 @@ components:
     - 2
     role: input damping capacitor (EVM C13)
     value: 2.2 uF 10% 100 V X7R 1210
+  C1401:
+    block: B14
+    pins:
+    - 1
+    - 2
+    role: U1401 IN bypass, at the pin (pin 1 row, p.4)
+    value: 100 nF 16 V X7R 0402
+  C1402:
+    block: B14
+    pins:
+    - 1
+    - 2
+    role: U1401 IN local bulk (input transients, p.21). My addition, not a datasheet value
+    value: 10 uF 16 V X7R 0805
+  C1403:
+    block: B14
+    ds: MISSING
+    lcsc: TBD
+    part: TBD
+    pins:
+    - P
+    - N
+    role: VBUS output capacitor, USB guidance >= 120 uF (p.23)
+    value: 150 uF 20% 10 V polymer or aluminium electrolytic
+  C1404:
+    block: B14
+    pins:
+    - 1
+    - 2
+    role: VBUS output ceramic next to C1403 (p.25)
+    value: 100 nF 16 V X7R 0402
+  C1501:
+    block: B15
+    pins:
+    - 1
+    - 2
+    role: U1501 VDD decoupling, at the pin (Figure 1, p.3)
+    value: 100 nF 16 V X7R 0402
   C1801:
     block: B8
     pins:
@@ -380,6 +550,86 @@ components:
     - 2
     role: U601 VS bypass
     value: 0.1 uF 50 V X7R 0603
+  C701:
+    block: B7
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C92775
+    part: HMK325B7225KN-T
+    pins:
+    - 1
+    - 2
+    role: input capacitor at VIN / GND
+    value: 2.2 uF 100 V X7R 1210
+  C702:
+    block: B7
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C92775
+    part: HMK325B7225KN-T
+    pins:
+    - 1
+    - 2
+    role: input capacitor at VIN / GND
+    value: 2.2 uF 100 V X7R 1210
+  C703:
+    block: B7
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C92775
+    note: 'three parts keep >= 2.2 uF effective up to about 60 V. 52 V steady is 52 % of rating: logged exception to the ceramic 50 % rule (always_on.md section 8)'
+    part: HMK325B7225KN-T
+    pins:
+    - 1
+    - 2
+    role: input capacitor at VIN / GND
+    value: 2.2 uF 100 V X7R 1210
+  C704:
+    block: B7
+    ds: MISSING
+    lcsc: TBD
+    note: 'ABSOLUTE MAXIMUM item: 1.5 nF min, 2.5 nF max (p.4). Lock the BOM line ''do not substitute''; a habitual 100 nF destroys U701. Part to choose (always_on.md
+      BOM)'
+    part: TBD
+    pins:
+    - 1
+    - 2
+    role: bootstrap capacitor, BST to SW, nothing else on BST
+    value: 2.2 nF 50 V +/-5 % X7R or C0G 0402
+  C705:
+    block: B7
+    pins:
+    - 1
+    - 2
+    role: CA, ripple node to VOUT
+    value: 3.3 nF 50 V C0G or X7R 0402 / 0603
+  C706:
+    block: B7
+    pins:
+    - 1
+    - 2
+    role: CB, ripple node to FB
+    value: 100 pF 50 V C0G 0402
+  C707:
+    block: B7
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C21397
+    part: GRM32ER71E226KE15L
+    pins:
+    - 1
+    - 2
+    role: output capacitor
+    value: 22 uF 25 V X7R 1210
+  C708:
+    block: B7
+    dnp: true
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C21397
+    note: always_on.md BOM 'second footprint optional'; fit only if the ADC reference needs less sleep ripple. Keep the whole rail under about 47 uF nominal (section
+      8)
+    part: GRM32ER71E226KE15L
+    pins:
+    - 1
+    - 2
+    role: second output capacitor footprint, not fitted
+    value: 22 uF 25 V X7R 1210
   C801:
     block: B8
     pins:
@@ -587,6 +837,20 @@ components:
     - K
     role: Schottky footprint across the boost high-side FET Q104 (EVM D8)
     value: Schottky 12 A 100 V, TO-277
+  D1401:
+    block: B14
+    ds: MISSING
+    lcsc: C7519
+    note: pins are function names; numbers come from its datasheet later. IO1_A / IO1_B are the two pins of one channel, IO2_A / IO2_B of the other
+    part: USBLC6-2SC6
+    pins:
+    - IO1_A
+    - IO1_B
+    - IO2_A
+    - IO2_B
+    - VBUS
+    - GND
+    role: low-capacitance USB ESD array on AM_DP, AM_DM and AM_VBUS, at J1401
   D1801:
     block: B8
     ds: MISSING
@@ -637,6 +901,40 @@ components:
     - A
     - K
     role: battery bus TVS, unidirectional
+  D701:
+    block: B7
+    ds: MISSING
+    lcsc: C179426
+    note: 'LCSC order code PMEG10010ELRX. Low-leakage type: do not substitute a generic SS110 / B1100 (always_on.md section 1, BOM). PDF is refs/datasheets/pmeg10010elr.pdf;
+      no file in state/datasheets yet'
+    part: PMEG10010ELR
+    pins:
+    - A
+    - K
+    role: D_BAT, battery leg of the diode-OR (anode VBAT_SYS, cathode OR node)
+    value: Schottky 100 V 1 A, SOD123W
+  D702:
+    block: B7
+    ds: MISSING
+    lcsc: C179426
+    part: PMEG10010ELR
+    pins:
+    - A
+    - K
+    role: D_PV, solar leg of the diode-OR (anode PV_POS, cathode to R701)
+    value: Schottky 100 V 1 A, SOD123W
+  D703:
+    block: B7
+    ds: MISSING
+    lcsc: C135085
+    note: worst clamp at the OR node 75.3 V at 25 C, 77.9 V at 60 C, 79.8 V at 85 C against the 80 V limit (always_on.md section 1, concern 2). PDF is refs/datasheets/smbj_diodes.pdf;
+      no file in state/datasheets yet
+    part: SMBJ58A-13-F
+    pins:
+    - A
+    - K
+    role: OR-node TVS, unidirectional, cathode to the OR node
+    value: 58 V stand-off, 600 W, SMB
   F201:
     block: B2
     ds: MISSING
@@ -655,6 +953,16 @@ components:
     - 1
     - 2
     role: main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012)
+  J1001:
+    block: B10
+    ds: MISSING
+    lcsc: TBD
+    note: '1, 2 = +5V_PI; 8, 9, 10 = GND, chosen so 5 V and ground sit in different rows of a 2 x 7 header: MUST be re-checked against the chosen header''s numbering.
+      2.5 A per 5 V circuit, 1.67 A per GND circuit: terminal rating unchecked (INT-003, pi_rail.md concern 4). No ESD parts on harness lines (inside the box; pca9306.md
+      concern 7)'
+    part: TBD
+    pins: 14
+    role: Pi harness header, 14 circuits
   J101:
     block: B1
     ds: MISSING
@@ -663,6 +971,23 @@ components:
     part: TBD
     pins: 2
     role: battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)
+  J1401:
+    block: B14
+    ds: MISSING
+    lcsc: C189895
+    note: 'pin 1 position must be checked against the JST drawing. Must be made non-interchangeable with J1402 (different orientation, position and silk label, or
+      a keyed / coloured harness) or proven harmless if swapped: see header analysis'
+    part: SM04B-GHS-TB
+    pins: 4
+    role: to the IP67 USB bulkhead (AudioMoth), outside-facing
+  J1402:
+    block: B14
+    ds: MISSING
+    lcsc: C189895
+    note: 'pin 1 position must be checked against the JST drawing. Pin 1 (Pi VBUS) is deliberately unused: test pad only. Must not be interchangeable with J1401'
+    part: SM04B-GHS-TB
+    pins: 4
+    role: USB data from a Pi USB port, inside cable
   J1801:
     block: B8
     ds: MISSING
@@ -716,6 +1041,17 @@ components:
     - 1
     - 2
     role: force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008)
+  L1001:
+    block: B10
+    ds: MISSING
+    lcsc: C408483
+    note: Sunlord catalogue data only; fault peak 11.0 A is 86 % of Isat. Get the part's own specification sheet before capture (pi_rail.md section 4, concern 10)
+    part: MWSA1004S-3R3MT
+    pins:
+    - 1
+    - 2
+    role: buck inductor, SW to the buck output
+    value: 3.3 uH 20 %, Isat 12.8 A, 11.8 mohm max, 4.0 mm high
   L101:
     block: B1
     ds: state/datasheets/srp1265a.md
@@ -726,6 +1062,17 @@ components:
     - 2
     role: power inductor between SW1 and SW2
     value: 10 uH 20%, Isat 15.5 A, Irms 10 A
+  L701:
+    block: B7
+    ds: MISSING
+    lcsc: C5151734
+    note: 'semi-shielded: keep away from the INA228 shunt traces and the RTC crystal. PDF is refs/datasheets/srn6045ta.pdf; no file in state/datasheets yet'
+    part: SRN6045TA-470M
+    pins:
+    - 1
+    - 2
+    role: buck inductor, SW to +3V3_AON
+    value: 47 uH 20 %, Isat 2.0 A, Irms 1.6 A, 200 mohm, 4.5 mm high
   L801:
     block: B8
     ds: MISSING
@@ -737,6 +1084,19 @@ components:
     - 2
     role: core regulator inductor (HW L1). Pin 1 = dot end = DVDD side, pin 2 = VREG_LX (HW p.7 Figure 4)
     value: 3.3 uH 0806, polarity marked
+  Q1001:
+    block: B10
+    ds: MISSING
+    lcsc: C2760081
+    note: 'values are in sqja36ep.md ''Alternatives considered'' and pi_rail.md section 9 (from refs/datasheets/bsc014n04ls.pdf); it has no file and no pin table
+      in state/datasheets. Below TI''s RDS(on) window: runs in regulated mode at all loads (pi_rail.md concern 7)'
+    part: BSC014N04LS
+    pins:
+    - D
+    - G
+    - S
+    role: 'ideal diode FET: source = buck output, drain = +5V_PI'
+    value: 40 V, 1.9 mohm max at 4.5 V, TDSON-8
   Q101:
     block: B1
     ds: state/datasheets/bsc070n10ls5.md
@@ -854,6 +1214,79 @@ components:
     - G
     - S
     role: load disconnect FET, load side (Figure 9-1 Q2)
+  R1001:
+    block: B10
+    note: latched at start-up; a wrong value picks 800 or 1200 kHz. Short node, inside the coat, no test point (tps56837.md concern 3)
+    pins:
+    - 1
+    - 2
+    role: 'MODE resistor to AGND: 500 kHz, ILIM-1 (valley 6 / 7.2 / 8.5 A)'
+    value: 10k 1% 0402
+  R1002:
+    block: B10
+    note: 'PROPOSED set point 5.208 V (buck output 5.121 to 5.295 V): GATE 1 DECISION. 75.0 k gives the SPEC''s 5.100 V. PWR-007 and MEC-001c cannot both pass (pi_rail.md
+      section 3, concerns 1, 2)'
+    pins:
+    - 1
+    - 2
+    role: R6, FB top resistor
+    value: 76.8k 0.1% 0402 or 0603
+  R1003:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: R7, FB bottom resistor to AGND
+    value: 10k 0.1% 0402 or 0603
+  R1004:
+    block: B10
+    note: its buck-output end is a separate sense trace from the output capacitors, ANODE side of the FET (layout rule 9, p.23; pi_rail.md section 3 last bullet)
+    pins:
+    - 1
+    - 2
+    role: R5, loop-injection resistor between the buck output and the top of the divider (TI EVM)
+    value: 49.9R 1% 0402
+  R1005:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: R8, feed-forward series resistor (branch across R6)
+    value: 0R 0402
+  R1006:
+    block: B10
+    note: tps56837.md says only 'in series with the bootstrap capacitor'; drawn on the BOOT pin side. Check against Figure 7-1 (p.17) at capture
+    pins:
+    - 1
+    - 2
+    role: R4, bootstrap series resistor (TI EVM)
+    value: 0R 0402
+  R1007:
+    block: B10
+    note: EN floats ON (1 uA + 3 uA internal pull-up, typ only). 10 k holds 400 mV even at 40 uA against the 1.0 V minimum falling threshold. Placed at the buck,
+      not at the MCU
+    pins:
+    - 1
+    - 2
+    role: 'PI_5V_EN pull-down to AGND: Pi rail OFF with a blank MCU (MCU-008)'
+    value: 10.0k 1% 0402
+  R1008:
+    block: B10
+    note: 'pi_rail.md value (TI''s). gpio_map.md GPIO8 says 10 k: conflict logged as pi_rail.md concern 14 (10 k costs 330 uA whenever the Pi is off with the bus
+      live). PG reads ''good'' with VIN below 2 V: firmware qualifies it with EN and LOAD_EN'
+    pins:
+    - 1
+    - 2
+    role: PI_5V_PG pull-up to +3V3_AON
+    value: 100k 1% 0402
+  R1009:
+    block: B10
+    note: mandatory, VREF2 never direct to a rail (p.11, p.21)
+    pins:
+    - 1
+    - 2
+    role: VREF2 resistor to PI_3V3
+    value: 200k 1% 0402
   R101:
     block: B1
     ds: MISSING
@@ -865,6 +1298,77 @@ components:
     - 2
     role: RAC_SNS input current sense, Kelvin
     value: 5 mohm 1% 2512 1 W
+  R1010:
+    block: B10
+    note: EN is never driven by the MCU (i2c_isolation.md concern 5; pca9306.md concern 2)
+    pins:
+    - 1
+    - 2
+    role: EN resistor to PI_3V3 (EN follows the Pi's own 3.3 V)
+    value: 10k 1% 0402
+  R1011:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: I2C_PI_SDA pull-up to +3V3_AON (MCU side)
+    value: 10k 1% 0402
+  R1012:
+    block: B10
+    note: 'no pull-ups of ours on the Pi side: the Pi has about 2 k to its own 3.3 V on GPIO2 / GPIO3 (hat_plus.md section 2, spec p.5)'
+    pins:
+    - 1
+    - 2
+    role: I2C_PI_SCL pull-up to +3V3_AON (MCU side)
+    value: 10k 1% 0402
+  R1013:
+    block: B10
+    note: 'limits the current if the MCU pin is ever driven against the Pi GPIO: 3.3 mA at 3.3 V'
+    pins:
+    - 1
+    - 2
+    role: PI_HEARTBEAT series resistor, harness to MCU
+    value: 1k 1% 0402
+  R1014:
+    block: B10
+    note: 'a pull-down cannot back-power the Pi. UNVERIFIED: 100 k is weaker than a Pi pad pull (value not in hat_plus.md); if the chosen Pi GPIO boots with a pad
+      pull-up the MCU may read high until the Pi drives the pin. Choose a Pi GPIO that boots pulled down or lower this value'
+    pins:
+    - 1
+    - 2
+    role: 'PI_HEARTBEAT pull-down, MCU side: reads low with the Pi off or the harness unplugged'
+    value: 100k 1% 0402
+  R1015:
+    block: B10
+    note: 'MCU drives open-drain only (gpio_map.md GPIO5). Low level at the Pi = MCU VOL + 33 mV. If firmware ever drove the pin high with the Pi off, this resistor
+      is the only limit (3.3 mA into the Pi pad): firmware rule'
+    pins:
+    - 1
+    - 2
+    role: PI_SHDN series resistor, MCU open-drain output to the harness
+    value: 1k 1% 0402
+  R1016:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: 'PI_SHDN pull-up to PI_3V3, harness side: the high level is the Pi''s own rail, never ours'
+    value: 100k 1% 0402
+  R1017:
+    block: B10
+    note: MCU pin (FT pad) sees at most the Pi's 3.3 V, also with the MCU rail dead (3.63 V limit at IOVDD = 0, i2c_isolation.md section 2)
+    pins:
+    - 1
+    - 2
+    role: PI_3V3_PRESENT series resistor from PI_3V3
+    value: 1k 1% 0402
+  R1018:
+    block: B10
+    pins:
+    - 1
+    - 2
+    role: 'PI_3V3_PRESENT pull-down, MCU side: reads low with the Pi off'
+    value: 100k 1% 0402
   R102:
     block: B1
     ds: MISSING
@@ -932,6 +1436,31 @@ components:
     - 2
     role: FB RTOP, VBAT_SYS to FB
     value: 249k 0.1% 0805
+  R1101:
+    block: B10
+    note: '''required 3.9K ohm pull-up resistors to 3.3V'' (HAT+ spec p.6, p.13; hat_plus.md 4.1)'
+    pins:
+    - 1
+    - 2
+    role: ID_SD pull-up to PI_3V3
+    value: 3.9k 1% 0402
+  R1102:
+    block: B10
+    note: HAT+ spec p.6, p.13
+    pins:
+    - 1
+    - 2
+    role: ID_SC pull-up to PI_3V3
+    value: 3.9k 1% 0402
+  R1103:
+    block: B10
+    note: '''pulled-up to 3.3V with a 1K ohm resistor'' (HAT+ spec p.8; hat_plus.md 4.3). Must be stiff: WP pull-down sinks up to 120 uA, anything above 8.25 k is
+      not guaranteed to reach VIH (cat24c32.md section 8, p.4)'
+    pins:
+    - 1
+    - 2
+    role: 'WP pull-up to PI_3V3: array write-protected unless TP1101 is pulled low'
+    value: 1k 1% 0402
   R111:
     block: B1
     pins:
@@ -1144,6 +1673,36 @@ components:
     - 2
     role: input damping resistor (EVM R10; Fig 7-1 shows 2.4 ohm + 100 uF)
     value: 10R 1% 1206 0.75 W
+  R1401:
+    block: B14
+    note: at the ILIM pin, traces as short as possible (p.16, p.25)
+    pins:
+    - 1
+    - 2
+    role: U1401 current-limit resistor, about 0.5 A (see header)
+    value: 52.3k 1% 0402
+  R1402:
+    block: B14
+    pins:
+    - 1
+    - 2
+    role: 'AM_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO30)'
+    value: 10k 1% 0402
+  R1403:
+    block: B14
+    pins:
+    - 1
+    - 2
+    role: AUX_FLT_N pull-up, the only one on this net (B16 adds none)
+    value: 10k 1% 0402
+  R1404:
+    block: B14
+    note: 150 uF x 4.7 k = 0.7 s time constant; firmware holds AM_EN low for several seconds to power-cycle. Costs 1.1 mA while the port is on
+    pins:
+    - 1
+    - 2
+    role: 'VBUS bleed: the TPS2553 has no output discharge (CONCERN 3). My addition'
+    value: 4.7k 1% 0603
   R1801:
     block: B8
     pins:
@@ -1253,6 +1812,81 @@ components:
     - 2
     role: force-on jumper series resistor
     value: 1k 1% 0402
+  R701:
+    block: B7
+    ds: MISSING
+    lcsc: TBD
+    note: 9 W for about 1 ms in a full surge (about 12 mJ). Part and its single-pulse curve must be chosen and read before capture (always_on.md section 1, concern
+      9)
+    part: TBD
+    pins:
+    - 1
+    - 2
+    role: R_PV, series resistor between D_PV and the OR node
+    value: 47 ohm 1% 1206 pulse-withstanding thick film
+  R702:
+    block: B7
+    note: right at pin 4, under 20 pF of stray capacitance, no test point (p.25)
+    pins:
+    - 1
+    - 2
+    role: RRON, RON to GND
+    value: 27.4k 1% 0402
+  R703:
+    block: B7
+    note: '0.1 % is required: 1 % parts put the rail low end at 3.21 V (always_on.md section 4)'
+    pins:
+    - 1
+    - 2
+    role: RFB1, +3V3_AON to FB
+    value: 357k 0.1% 0603
+  R704:
+    block: B7
+    pins:
+    - 1
+    - 2
+    role: RFB2, FB to GND
+    value: 204k 0.1% 0603
+  R705:
+    block: B7
+    note: 'sees the full switch-node swing: check the working-voltage rating. Fallback 60.4 k if the first-board scope check shows burst switching (always_on.md section
+      5, concern 3)'
+    pins:
+    - 1
+    - 2
+    role: RA, SW to the ripple node
+    value: 121k 1% 0805
+  R706:
+    block: B7
+    pins:
+    - 1
+    - 2
+    role: RUV1 upper half, OR node to the divider mid node
+    value: 499k 1% 0805
+  R707:
+    block: B7
+    note: 'two in series (998 k): each sees 32 V in a surge, 21 V steady'
+    pins:
+    - 1
+    - 2
+    role: RUV1 lower half, divider mid node to EN/UVLO
+    value: 499k 1% 0805
+  R708:
+    block: B7
+    pins:
+    - 1
+    - 2
+    role: RUV2, EN/UVLO to GND
+    value: 249k 1% 0603
+  R709:
+    block: B7
+    note: 'PGOOD goes nowhere else: the MCU reset comes from the B8 supervisor. The datasheet has no rule for an unused PGOOD pin (lm5163.md section 12), so the pull-up
+      is fitted'
+    pins:
+    - 1
+    - 2
+    role: PGOOD pull-up to +3V3_AON
+    value: 100k 1% 0402
   R801:
     block: B8
     pins:
@@ -1365,6 +1999,31 @@ components:
     - 1
     - 2
     role: RUN (reset) button (HW SW2)
+  TP1001:
+    block: B10
+    pins:
+    - 1
+    role: test point PI_5V_BUCK (buck output, ANODE side)
+  TP1002:
+    block: B10
+    pins:
+    - 1
+    role: test point +5V_PI (Pi side of the ideal diode)
+  TP1003:
+    block: B10
+    pins:
+    - 1
+    role: test point PI_3V3 (the Pi's own 3.3 V)
+  TP1004:
+    block: B10
+    pins:
+    - 1
+    role: test pad, spare harness circuit 13
+  TP1005:
+    block: B10
+    pins:
+    - 1
+    role: test pad, spare harness circuit 14
   TP101:
     block: B1
     pins:
@@ -1415,6 +2074,22 @@ components:
     pins:
     - 1
     role: test point GND at the charger, scope ground
+  TP1101:
+    block: B10
+    note: HAT+ spec p.8 (hat_plus.md 4.3). Must stay reachable after conformal coating (cat24c32.md concern 7)
+    pins:
+    - 1
+    role: 'write-enable test pad on WP: drive low to program the EEPROM'
+  TP1401:
+    block: B14
+    pins:
+    - 1
+    role: test point AM_VBUS
+  TP1402:
+    block: B14
+    pins:
+    - 1
+    role: test pad, Pi port VBUS (unused)
   TP1801:
     block: B8
     pins:
@@ -1485,6 +2160,17 @@ components:
     pins:
     - 1
     role: test point VLOAD
+  TP701:
+    block: B7
+    note: up to 52 V steady, 80 V in a surge
+    pins:
+    - 1
+    role: test point OR node (U701 VIN)
+  TP702:
+    block: B7
+    pins:
+    - 1
+    role: test point +3V3_AON at the regulator output
   TP801:
     block: B8
     pins:
@@ -1505,6 +2191,31 @@ components:
     pins:
     - 1
     role: test pad spare GPIO39
+  U1001:
+    block: B10
+    ds: state/datasheets/tps56837.md
+    lcsc: C22428366
+    note: VQFN-HR 10, no exposed pad (p.3, p.31). Use the RPA0010A land pattern, not a generic QFN-10
+    part: TPS56837RPAR
+    pins: 10
+    role: Pi 5 V buck, 8 A, Eco-mode
+  U1002:
+    block: B10
+    ds: state/datasheets/lm74700-q1.md
+    lcsc: C2941042
+    note: SOT-23-6 (DBV) pin numbering, NOT the DDF numbering. pi_rail.md section 9 takes the DBV because the DDF is not stocked; lm74700-q1.md's DDF preference was
+      for the 50 V PV node
+    part: LM74700QDBVRQ1
+    pins: 6
+    role: ideal diode controller, buck output to +5V_PI (PRT-006)
+  U1003:
+    block: B10
+    ds: state/datasheets/pca9306.md
+    lcsc: C123752
+    note: passive FET switch, no supply pin. Off whenever PI_3V3 is 0 V. Place next to J1001
+    part: PCA9306DCTR
+    pins: 8
+    role: 'Pi-link I2C isolating switch: side 1 = Pi, side 2 = RP2350'
   U101:
     block: B1
     ds: state/datasheets/bq25756.md
@@ -1513,6 +2224,32 @@ components:
     part: BQ25756RRVR
     pins: 37
     role: buck-boost charger controller
+  U1101:
+    block: B10
+    ds: state/datasheets/cat24c32.md
+    lcsc: C81193
+    note: 'SOIC-8. The datasheet prints only pin 1; pins 2 to 8 follow the p.1 drawing by position (cat24c32.md concern 6): check the symbol by position (A0, A1,
+      A2, VSS down the left; VCC, WP, SCL, SDA down the right). Address 0x50 = Standard class (i2c_map.md bus B)'
+    part: CAT24C32WI-GT3
+    pins: 8
+    role: HAT+ ID EEPROM on ID_SD / ID_SC, powered from the Pi's 3.3 V
+  U1401:
+    block: B14
+    ds: state/datasheets/tps2553.md
+    lcsc: C55266
+    note: SOT-23 numbering only; the WSON pinout is different. Marking must read 2553, not 2552 (CONCERN 1)
+    part: TPS2553DBVR
+    pins: 6
+    role: AudioMoth VBUS switch, active-high enable, constant-current limit
+  U1501:
+    block: B15
+    ds: state/datasheets/sht40.md
+    lcsc: C45924513
+    note: '4 pins only: the footprint must have NO centre pad and no copper under the body (p.16). Thin traces, milled slots, away from heat (design guide p.8, p.11).
+      Peel the cover after coating (DG p.16). No board wash (HI p.5). Reflow in the last cycle (HI p.5)'
+    part: SHT40-AD1P-R2
+    pins: 4
+    role: inside humidity and temperature sensor, 0x44, with removable protective cover (board is coated, SPEC production rules)
   U1801:
     block: B8
     ds: state/datasheets/tps3840.md
@@ -1542,6 +2279,14 @@ components:
     part: LM74502DDFR
     pins: 8
     role: load disconnect controller
+  U701:
+    block: B7
+    ds: state/datasheets/lm5163.md
+    lcsc: C2873264
+    note: SO PowerPAD-8 plus exposed pad = pin 9 (p.36). Pin 1 is the ground; the pad has no internal connection and is tied to GND on the board (p.3)
+    part: LM5163DDAR
+    pins: 9
+    role: always-on 3.3 V buck
   U801:
     block: B8
     ds: state/datasheets/rp2350b.md
@@ -1604,6 +2349,13 @@ nets:
     - C502.1
     - R504.2
     - JP601.1
+    - L701.2
+    - C707.1
+    - C708.1
+    - R703.1
+    - C705.2
+    - R709.2
+    - TP702.1
     - U801.5
     - C807.1
     - U801.15
@@ -1641,16 +2393,173 @@ nets:
     - C1801.1
     - R1804.1
     - TP801.1
+    - R1008.2
+    - R1011.2
+    - R1012.2
+    - R1403.2
+    - U1501.3
+    - C1501.1
     v: 3.47
+  +5V_PI:
+    class: power-high
+    i: 5
+    note: after the ideal diode, to the Pi harness; also feeds the AudioMoth USB switch
+    pins:
+    - Q1001.D
+    - U1002.4
+    - C1005.1
+    - C1006.1
+    - J1001.1
+    - J1001.2
+    - TP1002.1
+    - U1401.1
+    - C1401.1
+    - C1402.1
+    v: 5.3
+  AM_DM:
+    class: diff-pair
+    note: route through the two IO2 pins, no stub
+    pins:
+    - J1402.2
+    - J1401.2
+    - D1401.IO2_A
+    - D1401.IO2_B
+    v: 3.6
+  AM_DP:
+    class: diff-pair
+    note: route through the two IO1 pins, no stub
+    pins:
+    - J1402.3
+    - J1401.3
+    - D1401.IO1_A
+    - D1401.IO1_B
+    v: 3.6
   AM_EN:
     class: signal
     pins:
     - U801.38
+    - U1401.3
+    - R1402.1
     v: 3.47
+  AM_ILIM:
+    class: signal
+    pins:
+    - U1401.5
+    - R1401.1
+    v: 3.47
+  AM_PI_VBUS:
+    class: power
+    i: 0
+    note: Pi port VBUS, deliberately unused
+    pins:
+    - J1402.1
+    - TP1402.1
+    v: 5.3
+  AM_VBUS:
+    class: power
+    i: 0.57
+    note: i = IOSmax with resistor tolerance (562 mA). Floats when off, bled by R1404
+    pins:
+    - U1401.6
+    - C1403.P
+    - C1404.1
+    - R1404.1
+    - D1401.VBUS
+    - J1401.1
+    - TP1401.1
+    v: 5.3
+  AON_BST:
+    class: signal
+    note: SW + 5.5 V. Only the 2.2 nF capacitor
+    pins:
+    - U701.7
+    - C704.1
+    v: 85.3
+  AON_FB:
+    class: analog-sense
+    note: '130 k node: both resistors at the pin, no test point, away from SW and VIN (p.25, p.26)'
+    pins:
+    - U701.5
+    - R703.2
+    - R704.1
+    - C706.2
+    v: 1.3
+  AON_PGOOD:
+    class: signal
+    pins:
+    - U701.6
+    - R709.1
+    v: 3.47
+  AON_PV_K:
+    class: power-high
+    i: 0.07
+    note: between D_PV and R_PV. 87.1 V is the main PV TVS clamp (pv_input.md), diode drop not credited; 0.43 A for the length of a surge, 67 mA at a 150 mA load
+      from an 8.6 V source
+    pins:
+    - D702.K
+    - R701.1
+    v: 87.1
+  AON_RIPPLE:
+    class: analog-sense
+    note: RA / CA / CB junction
+    pins:
+    - R705.2
+    - C705.1
+    - C706.1
+    v: 3.5
+  AON_RON:
+    class: analog-sense
+    note: 'under 20 pF to GND (p.25): shortest possible, no test point'
+    pins:
+    - U701.4
+    - R702.1
+    v: 5.5
+  AON_SW:
+    class: power-high
+    i: 0.5
+    note: minimum copper area (p.24). 0.5 A is the IC rating; planned load 0.15 A, peak limit 0.87 A max
+    pins:
+    - U701.8
+    - L701.1
+    - C704.2
+    - R705.1
+    v: 79.8
+  AON_UVLO:
+    class: analog-sense
+    note: '16.0 V at the 80 V clamp (pin rated 100 V). 1 uA of surface leakage moves the threshold about 1.0 V: keep away from pin 2'
+    pins:
+    - R707.2
+    - R708.1
+    - U701.3
+    v: 16.0
+  AON_UV_MID:
+    class: analog-sense
+    note: mid point of the two 499 k; high impedance, inside the conformal coat
+    pins:
+    - R706.2
+    - R707.1
+    v: 48.0
+  AON_VIN:
+    class: power-high
+    i: 0.07
+    note: OR node. 8.60 V at the lowest battery voltage, 51.7 V steady on cold PV, clamp 79.8 V worst case at 85 C (limit 80 V = 80 % of the LM5163's 100 V)
+    pins:
+    - D701.K
+    - R701.2
+    - D703.K
+    - C701.1
+    - C702.1
+    - C703.1
+    - U701.2
+    - R706.1
+    - TP701.1
+    v: 79.8
   AUX_FLT_N:
     class: signal
     pins:
     - U801.42
+    - U1401.4
+    - R1403.1
     v: 3.47
   BATA_CN:
     class: power-high
@@ -2171,6 +3080,17 @@ nets:
     - C602.2
     - R601.2
     - TP305.1
+    - U701.1
+    - U701.9
+    - D703.A
+    - C701.2
+    - C702.2
+    - C703.2
+    - R708.2
+    - R702.2
+    - R704.2
+    - C707.2
+    - C708.2
     - U801.81
     - U801.62
     - C801.2
@@ -2218,6 +3138,47 @@ nets:
     - J1802.2
     - TP1805.1
     - D1802.K
+    - U1001.3
+    - U1001.9
+    - R1001.2
+    - R1003.2
+    - C1012.2
+    - R1007.2
+    - C1002.2
+    - C1003.2
+    - C1004.2
+    - C1007.2
+    - C1008.2
+    - C1009.2
+    - C1010.2
+    - U1002.2
+    - C1005.2
+    - C1006.2
+    - J1001.8
+    - J1001.9
+    - J1001.10
+    - U1003.1
+    - C1014.2
+    - R1014.2
+    - R1018.2
+    - U1101.1
+    - U1101.2
+    - U1101.3
+    - U1101.4
+    - C1101.2
+    - U1401.2
+    - C1401.2
+    - C1402.2
+    - R1401.2
+    - R1402.2
+    - C1403.N
+    - C1404.2
+    - R1404.2
+    - D1401.GND
+    - J1401.4
+    - J1402.4
+    - U1501.4
+    - C1501.2
     v: 0
   HUB_FG1:
     class: signal
@@ -2303,6 +3264,7 @@ nets:
     - U801.78
     - R810.2
     - U901.3
+    - U1501.2
     v: 3.47
   I2C_A_SDA:
     class: signal
@@ -2313,17 +3275,22 @@ nets:
     - U801.77
     - R809.2
     - U901.4
+    - U1501.1
     v: 3.47
   I2C_PI_SCL:
     class: signal
     pins:
     - U801.80
+    - U1003.6
+    - R1012.1
     v: 3.47
   I2C_PI_SDA:
     class: signal
     note: MCU side of the Pi-link isolator
     pins:
     - U801.79
+    - U1003.5
+    - R1011.1
     v: 3.47
   INA_ALERT_N:
     class: signal
@@ -2577,31 +3544,222 @@ nets:
     - Y801.3
     - C820.1
     v: 3.47
+  PI_3V3:
+    class: power
+    i: 0.01
+    note: 'never joined to +3V3_AON. Tolerance of the Pi''s 3.3 V rail and the load allowed on its header pin are NOT FOUND in the repo (hat_plus.md section 9). Our
+      load: under 5 mA while the EEPROM is written'
+    pins:
+    - J1001.3
+    - U1101.8
+    - C1101.1
+    - R1101.1
+    - R1102.1
+    - R1103.1
+    - U1003.2
+    - R1009.1
+    - R1010.1
+    - R1016.1
+    - R1017.1
+    - TP1003.1
+    v: 3.3
   PI_3V3_PRESENT:
     class: signal
     pins:
     - U801.3
+    - R1017.2
+    - R1018.1
     v: 3.47
+  PI_5V_BUCK:
+    class: power-high
+    i: 5
+    note: 5.121 to 5.295 V with the proposed divider. Any 5 V LED or sense divider goes on THIS side of the FET, never on +5V_PI (pi_rail.md section 9)
+    pins:
+    - L1001.2
+    - C1002.1
+    - C1003.1
+    - C1004.1
+    - R1004.1
+    - Q1001.S
+    - U1002.6
+    - U1002.3
+    - C1013.2
+    - TP1001.1
+    v: 5.3
   PI_5V_EN:
     class: signal
     pins:
     - U801.4
+    - U1001.1
+    - R1007.1
     v: 3.47
   PI_5V_PG:
     class: signal
     pins:
     - U801.6
+    - U1001.4
+    - R1008.1
     v: 3.47
+  PI_BOOT:
+    class: signal
+    note: SW + 6 V at most
+    pins:
+    - U1001.7
+    - R1006.1
+    v: 32.0
+  PI_BOOT_C:
+    class: signal
+    pins:
+    - R1006.2
+    - C1011.1
+    v: 32.0
+  PI_FB:
+    class: analog-sense
+    note: small node, parts at the IC, away from SW (p.23)
+    pins:
+    - U1001.2
+    - R1002.2
+    - R1003.1
+    - C1001.2
+    v: 0.61
+  PI_FB_TOP:
+    class: analog-sense
+    pins:
+    - R1004.2
+    - R1002.1
+    - R1005.1
+    v: 5.3
+  PI_FF:
+    class: analog-sense
+    pins:
+    - R1005.2
+    - C1001.1
+    v: 5.3
   PI_HEARTBEAT:
     class: signal
     pins:
     - U801.1
+    - R1013.2
+    - R1014.1
     v: 3.47
+  PI_HEARTBEAT_H:
+    class: signal
+    note: 'from a Pi GPIO (which one: not decided)'
+    pins:
+    - J1001.11
+    - R1013.1
+    v: 3.3
+  PI_ID_SC:
+    class: signal
+    note: no test point, nothing else (HAT+ spec p.6)
+    pins:
+    - J1001.5
+    - U1101.6
+    - R1102.2
+    v: 3.3
+  PI_ID_SD:
+    class: signal
+    note: no test point, nothing else (HAT+ spec p.6)
+    pins:
+    - J1001.4
+    - U1101.5
+    - R1101.2
+    v: 3.3
+  PI_ID_WP:
+    class: signal
+    pins:
+    - U1101.7
+    - R1103.2
+    - TP1101.1
+    v: 3.3
+  PI_ISO_EN:
+    class: signal
+    pins:
+    - U1003.8
+    - R1010.2
+    v: 3.3
+  PI_ISO_VREF2:
+    class: signal
+    pins:
+    - U1003.7
+    - R1009.2
+    - C1014.1
+    v: 3.3
+  PI_MODE:
+    class: analog-sense
+    pins:
+    - U1001.10
+    - R1001.1
+    v: 5.5
+  PI_OR_GATE:
+    class: signal
+    note: up to 13.9 V above the anode. Short, direct (p.23)
+    pins:
+    - U1002.5
+    - Q1001.G
+    v: 19.2
+  PI_OR_VCAP:
+    class: signal
+    note: up to 13.9 V above the anode
+    pins:
+    - U1002.1
+    - C1013.1
+    v: 19.2
+  PI_SCL:
+    class: signal
+    note: Pi GPIO3. Pulled up by the Pi; none on this board
+    pins:
+    - J1001.7
+    - U1003.3
+    v: 3.3
+  PI_SDA:
+    class: signal
+    note: Pi GPIO2. Pulled up by the Pi (about 2 k, hat_plus.md section 2, spec p.5); none on this board
+    pins:
+    - J1001.6
+    - U1003.4
+    v: 3.3
+  PI_SHDN_H:
+    class: signal
+    note: 'to a Pi GPIO (which one: not decided). High = PI_3V3 through 100 k, low = MCU open drain through 1 k'
+    pins:
+    - J1001.12
+    - R1015.2
+    - R1016.2
+    v: 3.3
   PI_SHDN_REQ_N:
     class: signal
     pins:
     - U801.2
+    - R1015.1
     v: 3.47
+  PI_SPARE13:
+    class: signal
+    pins:
+    - J1001.13
+    - TP1004.1
+    v: 3.3
+  PI_SPARE14:
+    class: signal
+    pins:
+    - J1001.14
+    - TP1005.1
+    v: 3.3
+  PI_SS:
+    class: analog-sense
+    pins:
+    - U1001.5
+    - C1012.1
+    v: 5.5
+  PI_SW:
+    class: power-high
+    i: 6.3
+    note: inductor and bootstrap capacitor only. 6.27 A normal worst peak, 11.0 A in a fault. 26.0 V = battery TVS clamp (pin abs max 32 V)
+    pins:
+    - U1001.6
+    - L1001.1
+    - C1011.2
+    v: 26.0
   PORT1_EN:
     class: signal
     pins:
@@ -2680,6 +3838,7 @@ nets:
     - D201.1
     - R201.1
     - TP201.1
+    - D702.A
     v: 87.1
   PV_Q_G:
     class: signal
@@ -2780,6 +3939,7 @@ nets:
     - C601.2
     - C602.1
     - TP501.1
+    - D701.A
     v: 26.0
   VLOAD:
     class: power-high
@@ -2788,4 +3948,9 @@ nets:
     pins:
     - Q602.D
     - TP601.1
+    - U1001.8
+    - C1007.1
+    - C1008.1
+    - C1009.1
+    - C1010.1
     v: 26.0

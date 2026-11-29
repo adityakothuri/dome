@@ -578,7 +578,8 @@ C.append(f"**A port short dips the whole bus.** The fault takes {sim_nom[3] * 1e
 C.append("**A latched trip with a hung or absent MCU leaves that B pack disconnected until someone intervenes.** That is the "
          "requested behaviour, but a false trip now costs a pack. Sources of false trips: the INA186's capacitive input stage can "
          "amplify shunt transients of 10 mV (5 A) lasting hundreds of nanoseconds even beyond its bandwidth (`ina186.md`), and its "
-         "common-mode step figure shows output spikes. The 10 ohm + 22 nF input filter and the 10 A (1 V) threshold are the defence; "
+         "common-mode step figure shows output spikes; the shunt's own inductance (up to 5 nH, `shunt_wsl2512.md`) makes any current edge "
+         "of 4 A/us or faster look like more than 10 A for as long as it lasts. The 10 ohm + 22 nF input filter and the 10 A (1 V) threshold are the defence; "
          "TI's own example filter (100 ohm, 22 nF) would be quieter and add 4.4 us, about 60 A more peak current at 0.5 uH. Bench test 3.")
 C.append(f"**Uncalibrated, the port voltage reading cannot prove 0.2 V** (+/-{(e_rail + e_div + e_os + e_q) * 1e3:.0f} mV worst case, "
          f"dominated by the 3.3 V rail as ADC reference, ASSUMED +/-3 %). PWR-028 is met only with the firmware self-calibration of "
