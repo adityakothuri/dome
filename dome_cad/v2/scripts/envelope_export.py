@@ -104,8 +104,8 @@ def main():
     dk = L["dock"]
     for side in ("near", "far"):
         xw = dk[side]["wall_x"]
-        xb, yb = to_board(xw, dk["centre_y"])
-        ops["dock_" + side] = dict(at=[xw, dk["centre_y"], dk["centre_d"]], dir=[-1 if side == "near" else 1, 0, 0], part=dk["connector"]["A_half"],
+        xb, yb = to_board(xw, dk[side]["centre_y"])
+        ops["dock_" + side] = dict(at=[xw, dk[side]["centre_y"], dk["centre_d"]], dir=[-1 if side == "near" else 1, 0, 0], part=dk["connector"]["A_half"],
                                    size=dk["connector"]["body"], at_board=[round(xb, 1), round(yb, 1), round(dk["centre_d"] - B["top_d"], 1)],
                                    board_edge_point=[70, 50] if side == "near" else [8, 100])
     (OUT / "openings.json").write_text(json.dumps(dict(frame=L["meta"]["frame"], board_frame=L["meta"]["board_frame"], openings=ops,
@@ -200,8 +200,8 @@ def main():
     rect(x_lo, x_hi, y_lo, y_hi, "PARTS")
     msp.add_text("board 70 x 100", height=4, dxfattribs={"layer": "PARTS"}).set_placement((x_lo + 3, y_lo + 3))
     bs = dk["B_shell"]
-    rect(o["x0"] - bs["out_x"], o["x0"], bs["y"][0], bs["y"][1], "B_PACKS")
-    rect(o["x1"], o["x1"] + bs["out_x"], bs["y"][0], bs["y"][1], "B_PACKS")
+    rect(o["x0"] - bs["out_x"], o["x0"], dk["near"]["centre_y"] - bs["along_y"] / 2, dk["near"]["centre_y"] + bs["along_y"] / 2, "B_PACKS")
+    rect(o["x1"], o["x1"] + bs["out_x"], dk["far"]["centre_y"] - bs["along_y"] / 2, dk["far"]["centre_y"] + bs["along_y"] / 2, "B_PACKS")
     rect(-130, 130, -149.5, 149.5, "DISH")
     for k, p in L["ports"].items():
         msp.add_circle(p["at"][:2], p.get("hole_d", 12) / 2, dxfattribs={"layer": "PORTS"})

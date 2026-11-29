@@ -26,14 +26,14 @@
 | O0 | USB AudioMoth | P3 | y | y | y | - | y | y | PASS | clear |
 | O0 | USB AudioMoth | P4 | y | - | - | - | - | - | **FAIL** | bulkhead stands proud of the bottom face: it snags and takes the kit's weight when set down |
 | O1 | MC4 + | P1 | n | n | n | n | n | y | **FAIL** | blocked: plug, stroke, bend, hand, tool |
-| O1 | MC4 + | P2a | y | y | n | n | y | y | **FAIL** | blocked: hand, tool |
-| O1 | MC4 + | P2b | y | y | n | n | y | y | **FAIL** | blocked: hand, tool |
+| O1 | MC4 + | P2a | y | y | y | n | y | y | **FAIL** | blocked: tool |
+| O1 | MC4 + | P2b | y | y | y | n | y | y | **FAIL** | blocked: tool |
 | O1 | MC4 + | P3 | y | y | n | n | y | y | **FAIL** | blocked: hand, tool |
 | O1 | MC4 + | P4 | y | - | - | - | - | - | PASS | protected inside the kit's outline |
 | O1 | MC4 - | P1 | n | n | n | n | n | y | **FAIL** | blocked: plug, stroke, bend, hand, tool |
-| O1 | MC4 - | P2a | y | y | y | n | y | y | **FAIL** | blocked: tool |
-| O1 | MC4 - | P2b | y | y | y | n | y | y | **FAIL** | blocked: tool |
-| O1 | MC4 - | P3 | y | y | n | n | y | y | **FAIL** | blocked: hand, tool |
+| O1 | MC4 - | P2a | y | y | y | y | y | y | PASS | clear |
+| O1 | MC4 - | P2b | y | y | y | y | y | y | PASS | clear |
+| O1 | MC4 - | P3 | y | y | n | y | y | y | **FAIL** | blocked: hand |
 | O1 | MC4 - | P4 | y | - | - | - | - | - | **FAIL** | bulkhead stands proud of the bottom face: it snags and takes the kit's weight when set down |
 | O1 | Button | P1 | y | y | - | - | n | y | **FAIL** | blocked: bend |
 | O1 | Button | P2a | y | y | - | - | y | y | PASS | clear |
@@ -45,10 +45,10 @@
 | O1 | M8 sensor | P2b | y | y | n | - | - | y | **FAIL** | blocked: hand |
 | O1 | M8 sensor | P3 | y | y | n | - | - | y | **FAIL** | blocked: hand |
 | O1 | M8 sensor | P4 | y | - | - | - | - | - | PASS | protected inside the kit's outline |
-| O1 | USB AudioMoth | P1 | y | y | n | - | n | y | **FAIL** | blocked: bend, hand |
-| O1 | USB AudioMoth | P2a | y | y | n | - | y | y | **FAIL** | blocked: hand |
-| O1 | USB AudioMoth | P2b | y | y | n | - | y | y | **FAIL** | blocked: hand |
-| O1 | USB AudioMoth | P3 | y | y | n | - | y | y | **FAIL** | blocked: hand |
+| O1 | USB AudioMoth | P1 | n | y | n | - | n | y | **FAIL** | blocked: plug, bend, hand |
+| O1 | USB AudioMoth | P2a | n | y | n | - | y | y | **FAIL** | blocked: plug, hand |
+| O1 | USB AudioMoth | P2b | n | y | n | - | y | y | **FAIL** | blocked: plug, hand |
+| O1 | USB AudioMoth | P3 | n | y | n | - | y | y | **FAIL** | blocked: plug, hand |
 | O1 | USB AudioMoth | P4 | y | - | - | - | - | - | PASS | protected inside the kit's outline |
 | O2 | MC4 + | P1 | n | n | n | n | n | y | **FAIL** | blocked: plug, stroke, bend, hand, tool |
 | O2 | MC4 + | P2a | n | y | y | n | y | y | **FAIL** | blocked: plug, tool |
