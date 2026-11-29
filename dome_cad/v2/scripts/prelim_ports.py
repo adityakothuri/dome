@@ -10,7 +10,8 @@ Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-r
 import json
 import sys
 
-STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush") else "flush"
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit") else "flush"
+FL = STYLE in ("flush", "kit")                 # kit = flush + the two B packs docked on the side walls
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
 sys.argv = [sys.argv[0], "across"]
 import cadquery as cq  # noqa: E402
@@ -22,9 +23,9 @@ CH = 20.0
 ye, yk, yt, HW = PV.y_end, PV.y_knee, PV.Y_TOP, PV.HALF_W
 if STYLE == "corner":
     PV.OUTLINE = [(-PV.ow(yt), yt), (PV.ow(yt), yt), (HW, yk), (HW, ye + CH), (HW - CH, ye), (-HW + CH, ye), (-HW, ye + CH), (-HW, yk)]
-if STYLE not in ("notch", "flush"):
+if STYLE not in ("notch", "flush", "kit"):
     PV.BAT["x"] = (-102.0, 108.0)                   # battery 3 mm toward the left, so the button and USB socket have 25 mm behind the right wall
-if STYLE == "flush":
+if FL:
     # one continuous outline: the trapezoid runs on up the recess to y -12 (over the Starlink plugs, which sit in a tunnel under
     # the floor), square bottom corners, no pockets
     yt = -12.0
@@ -64,7 +65,7 @@ S = 0.70711
 P = {}
 NX, NY = 108.6, -178.0                          # notch style: a pocket cut out of each bottom corner, x beyond NX, below NY
 LEADP = dict(hole_r=4.2, out=[(7.0, 0, 6), (4.0, 6, 40)], inside=[(4.0, 0, 5)])                                  # fixed twin-core solar lead, entry glued and potted
-BUTTON16 = dict(hole_r=8.1, out=[(9.5, 0, 2.5)], inside=[(9.5, 0, 3), (8.0, 3, 15)])                            # 16 mm lit push button (size assumed)
+BUTTON16 = dict(hole_r=8.1, out=[(9.5, 0, 2.5)], inside=[(9.0, 0, 3), (8.0, 3, 15)])                            # 16 mm lit push button (size assumed)
 RING16 = dict(hole_r=0.1, out=[(6.5, 2.5, 0.6)], inside=[])
 USBS = dict(hole_r=6.1, out=[(9.0, 0, 3), (7.5, 3, 8)], inside=[(9.0, 0, 3), (6.0, 3, 15)])                      # small sealed USB-C socket, M12 thread, with cap (size assumed)
 VENT8 = dict(hole_r=4.1, out=[(6.5, 0, 4)], inside=[(6.5, 0, 3), (4.0, 3, 5)])
@@ -76,6 +77,13 @@ if STYLE == "notch":
     P["port_vent"] = port((-118.0, NY, 31.5), (0, -1, 0), **VENT8)
 if STYLE == "notch":
     pass
+elif STYLE == "kit":
+    # both side walls carry a B dock, so everything else is on the bottom wall: solar lead + button at the left end, USB + vent at the right
+    P["port_pv1"] = port((113.5, ye, 31.0), (0, -1, 0), **LEADP)
+    P["port_button"] = port((114.0, ye, 14.5), (0, -1, 0), **BUTTON16)
+    P["port_buttonring"] = port((114.0, ye, 14.5), (0, -1, 0), **RING16)
+    P["port_usb"] = port((-116.5, ye, 14.5), (0, -1, 0), **USBS)
+    P["port_vent"] = port((-113.0, ye, 31.5), (0, -1, 0), **VENT8)
 elif STYLE == "flush":
     P["port_pv1"] = port((118.0, ye, 13.0), (0, -1, 0), **LEADP)          # left end of the bottom wall: fixed solar lead
     P["port_vent"] = port((118.0, ye, 30.0), (0, -1, 0), **VENT8)
@@ -120,13 +128,51 @@ def lead_flush(x_box, x_dish, plug):
     return boss.fuse(cable).fuse(plug)
 
 
-if STYLE == "flush":
+if FL:
     lead = lead_flush
-LX = 12.0 if STYLE == "flush" else 18.0
+LX = 12.0 if FL else 18.0
 LEADS = {
-    "lead_dc": lead(LX, 10.5, cyl((10.5, 12.0, 7.5), (0, -1, 0), 5.5, 16.0).fuse(cyl((10.5, 1.0 if STYLE == "flush" else -3.0, 7.5), (0, 0, 1), 4.5, 8.0))),
-    "lead_eth": lead(-LX, -10.5, box(-16.7, -4.3, -4.0 if STYLE == "flush" else -8.0, 12.0, 2.7, 12.3).fuse(cyl((-10.5, 1.0 if STYLE == "flush" else -3.0, 9.0), (0, 0, 1), 4.5, 6.0))),
+    "lead_dc": lead(LX, 10.5, cyl((10.5, 12.0, 7.5), (0, -1, 0), 5.5, 16.0).fuse(cyl((10.5, 1.0 if FL else -3.0, 7.5), (0, 0, 1), 4.5, 8.0))),
+    "lead_eth": lead(-LX, -10.5, box(-16.7, -4.3, -4.0 if FL else -8.0, 12.0, 2.7, 12.3).fuse(cyl((-10.5, 1.0 if FL else -3.0, 9.0), (0, 0, 1), 4.5, 6.0))),
 }
+
+
+# ---------------------------------------------------------------- B packs (kit style)
+DOCK_Y, B_T, B_OUT, B_LEN = -178.0, 24.9, 126.5, 139.0      # dock centre on A's side wall; B shell thickness, reach, length
+B_D0 = PV.TOP1_IN + PV.LID_T - B_T                                      # B's back face is flush with A's
+DOCK_D = B_D0 + B_T / 2
+
+
+def b_pack(sgn):
+    """One B pack on the side sgn (+1 = real left). The same part serves both sides turned over: everything is symmetric about mid-thickness."""
+    X = lambda a, b: sorted((sgn * a, sgn * b))
+    x0, x1 = HW + 2.0, HW + 2.0 + B_OUT                                  # 2 mm clear of the dish's side edge; a plinth closes the gap at the dock
+    y0, y1 = ye, ye + B_LEN
+    outer = box(*X(x0, x1), y0, y1, B_D0, B_D0 + B_T - 1.5)
+    outer = cq.Workplane(obj=outer).edges("|Z").fillet(10.0).val()
+    plinth = box(*X(HW + 0.5, x0 + 1), yk - 2.0, ye + 2.0, B_D0 + 2.0, B_D0 + B_T - 3.5) if False else box(*X(HW + 0.5, x0 + 1), ye + 3.0, yk - 3.0, B_D0 + 2.0, B_D0 + B_T - 3.5)
+    cavity = box(*X(x0 + 2.4, x1 - 2.4), y0 + 2.4, y1 - 2.4, B_D0 + 2.4, B_D0 + B_T)
+    shell = outer.fuse(plinth).cut(cavity).clean()
+    lid = cq.Workplane(obj=box(*X(x0, x1), y0, y1, B_D0 + B_T - 1.5, B_D0 + B_T)).edges("|Z").fillet(10.0).val()
+    cell = box(*X(x1 - 3.4 - 109.0, x1 - 3.4), y0 + 3.5, y0 + 3.5 + 132.0, B_D0 + 3.4, B_D0 + 3.4 + 19.0)
+    target = box(*X(HW + 0.5, HW + 0.5 + 11.3), DOCK_Y - 19.0, DOCK_Y + 19.0, DOCK_D - 4.0, DOCK_D + 4.0)     # Maxnetic target half 38 x 8, 11.33 tall
+    fuse = box(*X(x0 + 4.0, x0 + 12.0), DOCK_Y + 30.0, DOCK_Y + 62.0, B_D0 + 5.0, B_D0 + 15.0)                 # inline fuse holder (size assumed)
+    pins = cyl((sgn * (HW + 0.5), DOCK_Y - 12.0, DOCK_D - 8.0), (-sgn, 0, 0), 2.5, 5.0).fuse(cyl((sgn * (HW + 0.5), DOCK_Y + 12.0, DOCK_D + 8.0), (-sgn, 0, 0), 2.5, 5.0))
+    shell = shell.cut(target)
+    # hook over the dish's side edge near the pack's top end, so the pack cannot swing away from the dish
+    hook = box(*X(HW + 0.6, x0 + 1), y1 - 45.0, y1 - 20.0, -16.6, B_D0 + 2.0).fuse(box(*X(HW - 7.0, x0 + 1), y1 - 45.0, y1 - 20.0, -16.6, -14.6))
+    return dict(shell=shell, lid=lid, cell=cell, target=target, fuse=fuse, pins=pins, hook=hook)
+
+
+def a_dock(sgn):
+    """What A needs for one dock: the spring half on a small carrier behind the side wall, and two pin sockets."""
+    X = lambda a, b: sorted((sgn * a, sgn * b))
+    spring = box(*X(HW - WALL - 2.5, HW + 0.4), DOCK_Y - 19.0, DOCK_Y + 19.0, DOCK_D - 3.0, DOCK_D + 3.0)                 # body 6.9 tall: 2.5 behind the wall, through it, pins at the face
+    spring = spring.fuse(box(*X(HW - WALL - 7.3, HW - WALL - 4.1), DOCK_Y - 11.0, DOCK_Y + 11.0, DOCK_D - 1.0, DOCK_D + 1.0))   # solder tails behind the carrier
+    carrier = box(*X(HW - WALL - 4.1, HW - WALL - 2.5), DOCK_Y - 21.0, DOCK_Y + 21.0, DOCK_D - 6.0, DOCK_D + 6.0)
+    cut = box(*X(HW - WALL - 1, HW + 1), DOCK_Y - 19.2, DOCK_Y + 19.2, DOCK_D - 3.2, DOCK_D + 3.2)
+    cut = cut.fuse(cyl((sgn * (HW + 1), DOCK_Y - 12.0, DOCK_D - 8.0), (-sgn, 0, 0), 2.7, 6.0)).fuse(cyl((sgn * (HW + 1), DOCK_Y + 12.0, DOCK_D + 8.0), (-sgn, 0, 0), 2.7, 6.0))
+    return dict(spring=spring, carrier=carrier), cut
 
 
 def wire(pts, r, t0, t1):
@@ -142,7 +188,10 @@ if STYLE == "notch":
     # USB lead (4 mm) from the right pocket to the Pi's plug room
     WIRES["wire_usb"] = wire([(-118, NY + WALL + 18, 15.0), (-115, -150, 26), (-106.3, -138, 34.0), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
 
-if STYLE == "flush":
+if STYLE == "kit":
+    WIRES["wire_pv"] = wire([(113.5, ye + WALL + 5, 31.0), (112, -185, 33), (107.5, -165, 34.5), (106.3, -140, 34.5), (106.0, -128, 34.5), (96, -118, 26)], 2.6, (0, 1, 0), (-1, 1, -1))
+    WIRES["wire_usb"] = wire([(-116.5, ye + WALL + 18, 14.5), (-112, -176, 27), (-107.5, -165, 34.3), (-106.3, -140, 34.3), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
+elif FL:
     WIRES["wire_pv"] = wire([(118, ye + WALL + 5, 13.0), (117, -165, 24), (106.3, -140, 34.5), (106.0, -128, 34.5), (96, -118, 26)], 2.6, (0, 1, 0), (-1, 1, -1))
     WIRES["wire_usb"] = wire([(-118, ye + WALL + 18, 15.0), (-112, -176, 27), (-107.5, -165, 34.3), (-106.3, -140, 34.3), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
 
@@ -159,8 +208,16 @@ def main():
     base = body.cut(PV.keepout(0.0, 0.0)).cut(cav.cut(PV.keepout(PV.FLOOR, WALL)))
     for b, h in P.values():
         base = base.cut(h)
+    BP, AD = {}, {}
+    if STYLE == "kit":
+        for sgn, n in ((1, "L"), (-1, "R")):
+            d, cut = a_dock(sgn)
+            base = base.cut(cut)
+            AD.update({f"dock_{k}{n}": v for k, v in d.items()})
+            b = b_pack(sgn)
+            BP.update({f"bshell_{n}": b["shell"].fuse(b["hook"]), f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"], f"bfuse_{n}": b["fuse"], f"bpins_{n}": b["pins"]})
     for x in (LX, -LX):
-        base = base.cut(cyl((x, yt + 1, 27.0 if STYLE == "flush" else 33.5), (0, -1, 0), 2.7, WALL + 2))
+        base = base.cut(cyl((x, yt + 1, 27.0 if FL else 33.5), (0, -1, 0), 2.7, WALL + 2))
     base = base.clean()
     lid = PV.outline_solid(0, PV.TOP1_IN, PV.TOP1_IN + PV.LID_T)
     if STYLE == "notch":
@@ -170,6 +227,23 @@ def main():
     check("base is one valid solid", base.isValid() and len(base.Solids()) == 1, f"{len(base.Solids())} solid(s)")
     inner = {k: (v.mirror("YZ") if k.startswith(("pi_", "board")) else v) for k, v in dict(battery=PV.battery(), **PV.pi_stack(), **PV.board()).items()}
     ports = {k: v[0] for k, v in P.items()}
+    if STYLE == "kit":
+        bad = []
+        for k, sld in AD.items():
+            for a, t in list(inner.items()) + list(ports.items()):
+                if a not in ("pi_plug_room", "port_buttonring") and BA.vol_common(sld, t) > 0.01:
+                    bad.append(f"{k} / {a}")
+        for n in "LR":
+            sh = BP[f"bshell_{n}"]
+            for a in (f"bcell_{n}", f"bfuse_{n}"):
+                if BA.vol_common(sh, BP[a]) > 0.01:
+                    bad.append(f"bshell_{n} / {a}")
+            v = BA.vol_common(sh, base) + BA.vol_common(BP[f"bpins_{n}"], base)
+            if v > 0.01:
+                bad.append(f"B pack {n} / A shell {v:.1f} mm3")
+        check("docks: spring halves and carriers clear of A's parts and ports; B packs clear of A; B contents inside their shells", not bad, ", ".join(bad))
+        w = 2 * (HW + 2.0 + B_OUT)
+        check("kit size", True, f"{w:.0f} wide with both B packs; B shell {B_OUT:.1f} x {B_LEN:.0f} x {B_T:.1f}, back face flush with A")
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid)
         check(f"{k} clear of the shell and lid", v < 0.01, f"{v:.2f} mm3")
@@ -214,11 +288,14 @@ def main():
         abb = ad.BoundingBox()
         check("v1 latch plate (v41 adapter, as it is) fits under this box without touching it", v < 1.0,
               f"{v:.1f} mm3 common; plate spans x {abb.xmin:.0f}..{abb.xmax:.0f}, y {abb.ymin:.0f}..{abb.ymax:.0f}, d {abb.zmin:.1f}..{abb.zmax:.1f}")
+        if STYLE == "kit":
+            v, g = BA.vol_common(BP["bshell_L"], dish_d), BA.dist(BP["bshell_L"], dish_d)
+            check("B pack (with its edge hook) vs the dish STEP: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
         for k, s in LEADS.items():
             part = s if k == "lead_dc" else s.mirror("YZ")
             v = BA.vol_common(part, dish_d)
             check(f"{k} vs the dish STEP (plug inside the socket excepted)", v < 400.0, f"{v:.0f} mm3 common, all of it the plug in its socket if small")
-    allp = dict(base=base, lid=lid, **inner, **ports, **LEADS, **WIRES)
+    allp = dict(base=base, lid=lid, **inner, **ports, **LEADS, **WIRES, **AD, **BP)
     comp = cq.Compound.makeCompound([BA.to_dish(s) for s in allp.values()])
     cq.exporters.export(cq.Workplane(obj=comp), str(V2 / "out" / "step" / f"prelim_ports_{STYLE}_assembly.step"))
     (V2 / "state" / f"prelim_ports_{STYLE}_checks.json").write_text(json.dumps(CHECKS, indent=1))
@@ -228,6 +305,9 @@ def main():
         import prelim_trap_render as R
         R.SUB.update(port_pv1=(0.75, 0.1, 0.1), port_pv2=(0.75, 0.1, 0.1), port_usb=(0.1, 0.35, 0.75), port_button=(0.75, 0.75, 0.78),
                      port_buttonring=(0.2, 0.9, 0.4), port_vent=(0.15, 0.15, 0.15), port_m8=(0.85, 0.6, 0.1), lead_dc=(0.1, 0.1, 0.1), lead_eth=(0.1, 0.35, 0.75), wire_pv=(0.85, 0.1, 0.1), wire_usb=(0.1, 0.35, 0.75))
+        for n in "LR":
+            R.SUB.update({f"bshell_{n}": (0.80, 0.80, 0.78), f"lid_b{n}": (0.20, 0.21, 0.23), f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1),
+                          f"bfuse_{n}": (0.9, 0.5, 0.1), f"bpins_{n}": (0.6, 0.6, 0.6), f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2)})
         R.render(allp, dish, V2 / "out" / "views", PV.TOP1_IN, prefix=f"prelim_ports_{STYLE}")
         R.extra_shots(allp, dish, V2 / "out" / "views", f"prelim_ports_{STYLE}")
 
