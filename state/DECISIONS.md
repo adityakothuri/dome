@@ -165,6 +165,17 @@ Open points:
 | F20 to F25 | Documentation only; taken into the intent revision. |
 The intent blocks are revised in one pass after the Pi rail re-run and the FET choice land.
 
+## D-017  Battery A input stage redesigned (replaces the D-013 circuit; reopens the battery rows of D-014 and D-015)
+Status: PROPOSED for Gate 1. Requirement: PRT-009. Evidence: `state/calcs/battery_input_stage.md`, `state/CRITIC/2026-11-29_intent_revision.md` H1, H2, `state/intent/B03_hub.yaml`.
+Why: the D-013 stage did not block a reversed pack plugged onto a live bus, and pulled a dead bus below ground. From the two power pins alone an empty connector and a cut-off pack look the same, so any circuit that can recover a cut-off pack also energises an empty connector.
+Circuit: LM74502 with back-to-back FETs as before, supply on the pack side. Its enable now runs through a wire loop in the battery plug, so the FETs are off with no plug (on 0.2 to 0.6 s after mating, off 1.0 to 1.6 s after unplugging). The bypass that recovers a cut-off pack is 4.7 k through a P-FET that conducts only when the bus is above 1.5 to 3.3 V. A transistor clamps gate to source when the source node goes negative. Bus-side FET is a 60 V part.
+Cost: battery header becomes 4 circuits (Molex 39-30-1040: +, -, and the two loop pins), about 0.3 mohm more resistance, standing current 68.6 uA typical / 91.4 uA maximum (was 45 / 65), ten more small parts.
+On paper it passes all eight cases set for it; none is bench-tested. Bench tests B1 to B8 are listed in the calc; B1 and B2 (reversed supply on a dead bus and onto a live bus) must be run before any pack is connected.
+Points for Adi:
+1. 4-circuit battery plug with a loop wire: accept, or keep the 2-circuit plug (solder jumper JP301 closed) and log an exception to PRT-009 for a reversed pack plugged onto a live bus.
+2. Connector rating: 20 AWG in a 4-circuit housing is rated 8 A by the maker's table (7.3 A is 91 %), although only two circuits carry current. INT-003 exception needed either way (2-circuit is 81 %).
+3. Not covered: a pack that is both reversed and cut off; a plug held half-mated; mis-crimps into the loop positions; the NTC lead with a reversed pack (charger TS pin); cold margin below about -18 C rests on typical curves.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)
