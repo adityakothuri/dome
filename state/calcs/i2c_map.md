@@ -16,7 +16,7 @@ One pull-up pair, to +3V3_AON. Every device's pin limit is VDD + 0.3 V or 6 V ab
 
 Collisions on bus A: none among the four on-board devices (0x40, 0x44, 0x52, 0x6B). The two off-board sensor addresses must be confirmed from their datasheets before SNS-004 can pass.
 
-Off-board segment: the env port leaves the box on a cable. Its SDA/SCL get series resistors and an ESD array (PRT-010), and its 3.3 V is switched. Open choice for the intent netlist: put the off-board segment directly on bus A (simple; a shorted cable can hold the whole MCU bus low) or on the MCU's second I2C peripheral (isolates it). Recommendation: a separate MCU I2C port for the off-board cable if the pin count allows it (it does on the RP2350B).
+Off-board segment (decided 2026-11-29 with the GPIO map): the RP2350 has only two I2C controllers and the second is the Pi link, so the env sensor cable sits on bus A behind its own PCA9306 isolator (same part as the Pi link), enabled by ENV_EN together with the port's switched 3.3 V. With the port off the cable is disconnected from bus A; with it on, a shorted cable can stall bus A until firmware drops ENV_EN (firmware rule: I2C timeout, then port off). SDA/SCL also get series resistors and an ESD array (PRT-010).
 
 ## Bus B: Pi ID bus (ID_SD / ID_SC, Pi GPIO0 / GPIO1)
 Only the HAT ID EEPROM. Powered and pulled up (3.9 k) from the Pi's own 3.3 V, which reaches the board on a new harness wire (D-009 item 4).

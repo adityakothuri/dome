@@ -1,0 +1,79 @@
+{
+ "frame": "Looking at the board's part side from the lid: Xb = board_x0 - x (0 at the battery-side long edge, 70 at the outer long edge), Yb = y - board_y0 (0 at the bottom short edge, by the Pi row), Zb = d - board_top_d. Right-handed.",
+ "routes": [
+  {
+   "id": "bat",
+   "from_edge": "inner long (Xb 0), Yb 40..60",
+   "to": "battery leads",
+   "len": 60,
+   "awg": 18,
+   "bend_r": 10
+  },
+  {
+   "id": "dock_near",
+   "from_edge": "outer long (Xb 70), Yb 40..60",
+   "to": "near dock carrier",
+   "len": 40,
+   "awg": 16,
+   "bend_r": 10
+  },
+  {
+   "id": "dock_far",
+   "from_edge": "top short (Yb 100), Xb 2..14",
+   "to": "far dock carrier",
+   "len": 235,
+   "awg": 16,
+   "bend_r": 10,
+   "route": "8 mm channel between the battery's top end (y -58) and A's top wall, then down the 4.6 mm gap between the battery and the far wall. Never over the battery"
+  },
+  {
+   "id": "starlink",
+   "from_edge": "top short (Yb 100), Xb 16..30",
+   "to": "starlink_exit",
+   "len": 85,
+   "awg": 18,
+   "bend_r": 10
+  },
+  {
+   "id": "pv",
+   "from_edge": "bottom short (Yb 0), Xb 0..20 (nearest the Pi row's side wall)",
+   "to": "pv glands",
+   "len": 75,
+   "awg": 14,
+   "bend_r": 15
+  },
+  {
+   "id": "pi",
+   "from_edge": "bottom short (Yb 0), Xb 20..50",
+   "to": "Pi 40-pin header",
+   "len": 80,
+   "awg": "ribbon / 22",
+   "bend_r": 8
+  },
+  {
+   "id": "button",
+   "from_edge": "bottom short or first 20 mm of a long edge",
+   "to": "button",
+   "len": 45,
+   "awg": 26,
+   "bend_r": 5
+  },
+  {
+   "id": "usb_audiomoth",
+   "from_edge": "bottom short (Yb 0), Xb 35..50",
+   "to": "USB bulkhead tail (100 +/- 25 mm, USB-C plug)",
+   "len": 100,
+   "awg": "moulded",
+   "bend_r": 16
+  },
+  {
+   "id": "m8_sensor",
+   "from_edge": "bottom short or outer long, Yb 0..20",
+   "to": "M8 bulkhead",
+   "len": 40,
+   "awg": 26,
+   "bend_r": 5
+  }
+ ],
+ "note": "lengths are block-level estimates, +/- 20 mm until the shell CAD"
+}

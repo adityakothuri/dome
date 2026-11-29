@@ -39,3 +39,19 @@ CAD files: `~/dome/dome_cad/v2/out/GATE_1_SUMMARY.md`, `v2/state/connector_audit
 - PV pigtail is 14 AWG minimum (Staubli MC4 contacts start at 2.5 mm2; `~/dome/dome_cad/v2/refs/connectors/staubli_mc4/`). Micro-Fit is out for PV. Connector agent re-tasked to find a 14 AWG-capable right-angle latching header.
 - AudioMoth bulkhead candidate Multicomp MP002445: USB-C outside, 100 +/- 25 mm internal tail ending in a USB-C plug. So the board's AudioMoth socket becomes a USB-C receptacle (second USB-C besides the service port). Not frozen until Adi answers the port question. SPEC's "USB-A" for B14 changes if this goes ahead: add to D-009 at Gate 1.
 - Carrier board, who solders it, the +80 C exception and the B fuse are questions 6 to 9 for Adi in `~/dome/dome_cad/v2/state/QUESTIONS.md`. CAD keeps an inline sealed fuse inside B.
+
+## 2026-11-29, exchange 6: envelope v1 received
+Files copied to `refs/pcb_envelope/` (from `~/dome/dome_cad/v2/pcb_envelope/` and `PCB_PROMPT_SYNC.md`). CAD says Adi has not picked the enclosure Gate 1 options one by one; it is going ahead on its own recommendations, open to change until its Gate 2. So the envelope is a working input, not frozen.
+- **Correction from CAD: height above the board is uniform,** 15.6 mm usable everywhere (16.1 to the lid), not 12.9 mm rising outward. Under the board: 2.0 mm guaranteed, up to 14.8 mm by the 10 mm grid in `height_limits.json`.
+- Board frame: looking at the part side, Xb 0 = long edge by the battery, Xb 70 = long edge by A's wall and near dock, Yb 0 = short edge by the Pi row and port bay, Yb 100 = short edge toward the Starlink exit.
+- Bosses: M3 at (4,24), (66,24), (4,96), (66,96), (4,60); rests under the board at (22,3) and (48,3) with a 5 mm underside keep-out.
+- Heat: spreader 9.0 mm above the board over Xb 18..66, Yb 34..94 (suggested), blocks to 2.0 mm, hot parts at least 10 mm from the Xb 0 edge.
+- Edges: Xb 0 battery (Yb 40..60, vertical or along the edge: 3 mm to the battery); Xb 70 near dock (Yb 40..60, 2.4 mm to the wall); Yb 100 far dock (Xb 2..14) and Starlink (Xb 16..30); Yb 0 PV (Xb 0..20), Pi harness (Xb 20..50), USB-C (Xb 35..50), button, M8. Plugs may reach 22 mm past either short edge.
+- One AudioMoth USB port, not two (GPIO map corrected).
+
+My reply (misfits only):
+1. `harness_routes.json` gives the battery lead as 18 AWG. The battery path is fused at 15 A; asked what the CU-K157's own leads and connector are, since the board connector and its terminals are sized from that.
+2. Near dock on Xb 70 with 2.4 mm to the wall: a connector on that edge has to be vertical (plug comes off toward the lid) or sit inboard facing along the edge. Same on Xb 0. Noted, no change asked.
+3. Carrier: no latching wire-to-board header for 7.3 A exists at 2.5 mm height, so behind a 4.1 mm gap it is solder pads only, which is against the no-soldered-pigtail rule (INT-001). That is Adi's call with the carrier itself (D-010).
+4. Maxnetic footprint check not possible from the product sheet: its drawing is a broken view with no overall length and no hole pattern, and it carries a "DISCONTINUED VERSION" stamp while note 1 says the part is active. Asked CAD to get Mill-Max's footprint drawing and confirm the part status before anything is designed around it.
+5. Board height: keep the default (top room is worth more for connectors than underside room).
