@@ -106,3 +106,10 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - flat: 248 wide x 200 tall x 39.6 thick, hangs 88. edge (battery on its long edge, front 2 mm behind the dish's front face): 248 x 156, 39.6 thick above and 77.9 deep at the battery (66.9 behind the recess floor), hangs 44. 18 of 18 checks each, shell 0.99 mm from Starlink's STEP.
 - Thickness of the upper part is set by the Pi stack alone (37.6 assumed); the board's parts end at 22.1.
 - Same gaps as iteration 10: no seal, screws, ports, docks, plug cover, posts, fillets.
+
+## Iteration 12, 29 Nov: Pi and board pushed up, battery alternatives
+- Adi: right direction; push the board and Pi up further; check two battery links; CAD with the second (R567).
+- Pi turned sockets-up: its USB / Ethernet plugs (d 21.6+) now sit over a tunnel in A's floor that covers the Starlink plugs (d up to 15), and the RJ45 faces the dish's Ethernet port. The battery moves up to 1.5 mm under the board. Board bridge under the Pi's lower end cut to 6 mm; board 11,785 mm2.
+- `prelim_vert.py` re-run: flat 248 x 208 x 39.6, hang 70 (was 88); edge hang 38 (was 44), 77.9 deep at the battery. 18 of 18 each, 0.99 mm to Starlink's STEP.
+- The Pi cannot go higher: its base (d 6.4) would meet the Starlink plugs and their cable bend (to about y -40, assumed bend room, not measured).
+- Batteries read on the vendor pages 29 Nov: product 266 (16 A, 140 x 56 x 65 brick, UN38.3 passed, charge max 6.6 A): too thick for a slab. PR-CU-R567 (7 A, 210 x 72 x 28, UN38.3 passed): modelled. Same bar shape: CU-JAS440 8 Ah 102.4 Wh 210 x 72 x 28 (over 100 Wh, not UN38.3 tested); CU-J248 20 A 210 x 72 x 40 and CU-J249 16 A 211 x 68 x 42 (both not UN38.3 tested).

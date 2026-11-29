@@ -1,4 +1,4 @@
-"""PRELIMINARY, Adi's layout of 29 Nov (third sketch): Pi upright in the middle of the recess, the board a U
+"""PRELIMINARY, Adi's layout of 29 Nov (third sketch): Pi upright in the middle of the recess with its sockets up (their plugs pass over the Starlink plugs), the board a U
 that hugs it inside the recess trapezoid (the Pi's plugs and cables pass over the board), battery below.
 Two variants:  flat  = bar battery lying flat below the dish edge
                edge  = bar battery standing on its long edge below the dish edge, its front level with the dish face
@@ -35,32 +35,33 @@ def check(name, ok, value=""):
 # ---------------------------------------------------------------- layout, d space
 PCB_T, PI_STANDOFF, USB_H = 1.6, 12.0, 16.0
 PI_X = (-28.0, 28.0)                           # the 56 mm board width
-PI_BASE_Y = (-133.5, -46.0)                    # NVMe Base Duo, 87.5 long
-PI_Y = (-131.0, -46.0)                         # Pi 5 board, 85 long; sockets at the bottom end, 3 past the edge; flex loop above (to y -42)
+PI_BASE_Y = (-130.5, -43.0)                    # NVMe Base Duo, 87.5 long
+PI_Y = (-128.0, -43.0)                         # Pi 5 board, 85 long; sockets at the TOP end (toward the Starlink ports), 3 past the edge; flex loop below (to y -134.5)
 PI_D0 = PLATE + FLOOR + 0.9
 PI_SOCK_D0 = PI_D0 + PCB_T + PI_STANDOFF + PCB_T
 PI_TOP = PI_SOCK_D0 + USB_H
-PLUG_Y = (-159.0, -134.0)                      # room for plugs in the Pi's sockets; they pass over the board's bridge
+PLUG_Y = (-40.0, -15.0)                        # room for plugs in the Pi's sockets: above the tunnel the Starlink plugs sit in
+TUNNEL = dict(x=27.0, y0=-40.0, top=15.0)      # A's floor steps up over the Starlink plugs and their cable bend (plugs are d 2.2..13)
 
 hw = lambda y: 32.0 - 0.6 * y                  # board edge: 4.5 inside the recess wall's top line
-YT, YB_BOARD, NOTCH, BRIDGE = -44.0, -146.0, 29.0, -136.0
+YT, YB_BOARD, NOTCH, BRIDGE = -44.0, -141.5, 29.0, -135.5
 BOARD = [(-hw(YB_BOARD), YB_BOARD), (hw(YB_BOARD), YB_BOARD), (hw(YT), YT), (NOTCH, YT), (NOTCH, BRIDGE), (-NOTCH, BRIDGE), (-NOTCH, YT), (-hw(YT), YT)]
 BOARD_D0 = PLATE + FLOOR + 2.0                 # 2 mm under the board
 BOARD_PARTS = 13.0
 
 BAT_L, BAT_W, BAT_T = 210.0, 72.0, 28.0        # BatterySpace PR-CU-R567
 if VAR == "flat":
-    BAT = dict(x=(-105, 105), y=(-161.0 - BAT_W, -161.0), d=(PLATE + FLOOR + 0.5, PLATE + FLOOR + 0.5 + BAT_T))
+    BAT = dict(x=(-105, 105), y=(YB_BOARD - 1.5 - BAT_W, YB_BOARD - 1.5), d=(PLATE + FLOOR + 0.5, PLATE + FLOOR + 0.5 + BAT_T))
     HANG_SKIN = PLATE
 else:
-    BAT = dict(x=(-105, 105), y=(-161.0 - BAT_T, -161.0), d=(DROP + FLOOR + 0.5, DROP + FLOOR + 0.5 + BAT_W))
+    BAT = dict(x=(-105, 105), y=(-154.5 - BAT_T, -154.5), d=(DROP + FLOOR + 0.5, DROP + FLOOR + 0.5 + BAT_W))
     HANG_SKIN = DROP
 TOP1_IN = max(PI_TOP, BOARD_D0 + PCB_T + BOARD_PARTS, BAT["d"][1] + 1.0 if VAR == "flat" else 0) + 0.5
 TOP2_IN = BAT["d"][1] + 1.5
-STEP_Y = -157.0                                # edge variant: the taller battery housing starts here
+STEP_Y = BAT["y"][1] + 1.0 + WALL               # edge variant: the taller battery housing starts here
 ow = lambda y: 36.4 - 0.6 * y                  # A's skin: 2 mm inside the recess wall's top line
 y_end = BAT["y"][0] - 2.0 - WALL
-OUTLINE = [(-ow(-38), -38.0), (ow(-38), -38.0), (ow(YB), YB), (111.5, YB - 16), (111.5, y_end), (-111.5, y_end), (-111.5, YB - 16), (-ow(YB), YB)]
+OUTLINE = [(-ow(-12), -12.0), (ow(-12), -12.0), (ow(YB), YB), (111.5, YB - 16), (111.5, y_end), (-111.5, y_end), (-111.5, YB - 16), (-ow(YB), YB)]
 R_CORNER = 8.0
 
 
@@ -85,16 +86,18 @@ def outline_solid(off, d0, d1):
 def keepout(raise_d, grow):
     ko = BA.dish_keepout(raise_d, grow)
     by = BA.DM["bottom_y"] - BA.DM["edge_gap"] - grow
-    return ko.fuse(box(-400, 400, -400, by, -60, HANG_SKIN + raise_d)).clean()
+    ko = ko.fuse(box(-400, 400, -400, by, -60, HANG_SKIN + raise_d))
+    t = TUNNEL
+    return ko.fuse(box(-t["x"] - grow, t["x"] + grow, t["y0"] - grow, 60, -60, t["top"] + raise_d)).clean()
 
 
 def pi_stack():
     x0, x1 = PI_X
     d = PI_D0
     P = {"pi_nvme_base": box(x0, x1, PI_BASE_Y[0], PI_BASE_Y[1], d, d + PCB_T),
-         "pi_ssd": box(x0 + 17, x0 + 39, -128, -48, d + PCB_T + 5.0, d + PCB_T + 8.5)}
+         "pi_ssd": box(x0 + 17, x0 + 39, -127, -47, d + PCB_T + 5.0, d + PCB_T + 8.5)}
     st = None
-    for y in (PI_Y[1] - 3.5, PI_Y[1] - 61.5):
+    for y in (PI_Y[0] + 3.5, PI_Y[0] + 61.5):
         for x in (x0 + 3.5, x1 - 3.5):
             c = cq.Solid.makeCylinder(2.5, PI_STANDOFF, cq.Vector(x, y, d + PCB_T))
             st = c if st is None else st.fuse(c)
@@ -102,12 +105,12 @@ def pi_stack():
     p = d + PCB_T + PI_STANDOFF
     P["pi_board"] = box(x0, x1, PI_Y[0], PI_Y[1], p, p + PCB_T)
     t = p + PCB_T
-    s = box(x0 + 22.5, x0 + 35.7, PI_Y[0] - 3, PI_Y[0] + 14.5, t, t + USB_H)
-    s = s.fuse(box(x0 + 40.4, x0 + 53.6, PI_Y[0] - 3, PI_Y[0] + 14.5, t, t + USB_H))
-    s = s.fuse(box(x0 + 2.2, x0 + 18.2, PI_Y[0] - 3, PI_Y[0] + 18.5, t, t + 13.5))
+    s = box(x0 + 22.5, x0 + 35.7, PI_Y[1] - 14.5, PI_Y[1] + 3, t, t + USB_H)
+    s = s.fuse(box(x0 + 40.4, x0 + 53.6, PI_Y[1] - 14.5, PI_Y[1] + 3, t, t + USB_H))
+    s = s.fuse(box(x0 + 2.2, x0 + 18.2, PI_Y[1] - 18.5, PI_Y[1] + 3, t, t + 13.5))
     P["pi_sockets"] = s
-    P["pi_header"] = box(x1 - 6.0, x1 - 1.0, PI_Y[1] - 58, PI_Y[1] - 7, t, t + 8.5)
-    P["pi_soc"] = box(x0 + 22, x0 + 39, PI_Y[1] - 39, PI_Y[1] - 22, t, t + 2.4)
+    P["pi_header"] = box(x1 - 6.0, x1 - 1.0, PI_Y[0] + 7, PI_Y[0] + 58, t, t + 8.5)
+    P["pi_soc"] = box(x0 + 22, x0 + 39, PI_Y[0] + 22, PI_Y[0] + 39, t, t + 2.4)
     P["pi_plug_room"] = box(x0, x1, PLUG_Y[0], PLUG_Y[1], PI_SOCK_D0, PI_TOP)
     return P
 
@@ -125,16 +128,16 @@ def board():
     for s, widths in ((1, (10, 6, 6, 10, 7, 7)), (-1, (14, 25))):   # right-angle headers set back from the bottom edge, facing the battery
         x = 36.0
         for w in widths:
-            c = blk(*sorted((s * x, s * (x + w))), -144.0, -131.2, 9.6)
+            c = blk(*sorted((s * x, s * (x + w))), YB_BOARD + 1.0, YB_BOARD + 13.8, 9.6)
             conn = c if conn is None else conn.fuse(c)
             x += w + 1.5
     P["board_connectors"] = conn
     caps = None
     for i in range(7):                                              # 12 mm polymer caps
-        c = cq.Solid.makeCylinder(4.15, 12.0, cq.Vector(-36 - 2.2 * i, -62 - 10.5 * i, t))
+        c = cq.Solid.makeCylinder(4.15, 12.0, cq.Vector(-36 - 2.2 * i, -56 - 10.5 * i, t))
         caps = c if caps is None else caps.fuse(c)
     P["board_caps"] = caps
-    P["board_inductors"] = blk(38, 50, -110, -98, 6.5).fuse(blk(54, 66, -110, -98, 6.5)).fuse(blk(38, 50, -90, -78, 6.5))
+    P["board_inductors"] = blk(38, 50, -106, -94, 6.5).fuse(blk(54, 66, -106, -94, 6.5)).fuse(blk(38, 50, -88, -76, 6.5))
     return P
 
 
