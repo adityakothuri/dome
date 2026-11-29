@@ -61,8 +61,10 @@ TOP2_IN = BAT["d"][1] + 1.5
 STEP_Y = BAT["y"][1] + 1.0 + WALL               # edge variant: the taller battery housing starts here
 ow = lambda y: 36.4 - 0.6 * y                  # A's skin: 2 mm inside the recess wall's top line
 y_end = BAT["y"][0] - 2.0 - WALL
-OUTLINE = [(-ow(-12), -12.0), (ow(-12), -12.0), (ow(YB), YB), (111.5, YB - 16), (111.5, y_end), (-111.5, y_end), (-111.5, YB - 16), (-ow(YB), YB)]
-R_CORNER = 8.0
+HALF_W = 130.0                                 # below the dish the box is a plain rectangle as wide as the dish (Adi, 29 Nov)
+y_knee = (36.4 - HALF_W) / 0.6                 # where the trapezoid's slanted sides reach the dish width (about 6.5 below the dish edge)
+OUTLINE = [(-ow(-12), -12.0), (ow(-12), -12.0), (HALF_W, y_knee), (HALF_W, y_end), (-HALF_W, y_end), (-HALF_W, y_knee)]
+R_CORNER = 10.0
 
 
 def outline_pts(off):
