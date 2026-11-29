@@ -145,3 +145,20 @@ All part numbers below are proposals for Gate 1. Page cites are in the named fil
 - Bus A pull-ups 10 k as the BQ25756 asks: the bus is effectively 100 kHz.
 - No VBUS detect on the service port (no free pin; the guide has none).
 - No datasheet files yet: core inductor AOTA-B201610S3R3-101-T (C42411119), crystal ABM8-272-T3 (C20625731), coin-cell holder, USB-C socket, buttons, LED.
+
+## F-24  HIGH  Pi rail and always-on rail calcs (`state/calcs/pi_rail.md`, `always_on.md`)
+Pi rail (B10):
+- **PWR-007 (5.1 V +/-2 % at the buck) and 5.0 V at the Pi header at 5 A cannot both be met.** Drop to the header is 110 mV typical, 200 mV worst case (assumed wire and contact resistances). At 5.10 V the header sees 4.82 to 4.90 V. Reaching 5.0 V needs a 5.20 to 5.29 V set point. Proposed 5.208 V (76.8 k / 10.0 k, 0.1 %): outside the +2 % line. Adi's call.
+- **The Pi 5's allowed 5 V input range is in no file in the repo,** so PWR-018 cannot pass yet. Being fetched from Raspberry Pi's documentation.
+- **No over-voltage protection for the Pi** now that the eFuse is replaced by an ideal diode: a buck high-side failure puts up to 14.6 V on the Pi. The eFuse the SPEC named did clamp this. To weigh at Gate 1 (options: keep an eFuse with over-voltage clamp, or add a crowbar).
+- Overcurrent is loose: the buck limits between 6.6 and 9.8 A.
+- Ideal diode LM74700 + BSC014N04LS at a 5 V anode: charge-pump voltage at 5 V is not specified and the FET is below TI's resistance window. Bench items.
+- Buck junction 78 to 84 C with EVM-class copper; fails (138 C) without thermal vias.
+- Inductor proposal Sunlord MWSA1004S-3R3MT (C408483): thin datasheet.
+Always-on rail (B7):
+- **Idle current is an estimate:** about 56 uA at the battery for 0.1 mA of 3.3 V load, 122 uA for 0.3 mA, 356 uA for 1 mA (pessimistic 85 / 168 / 460 uA). Each 1 mA on the 3.3 V rail costs about 0.33 mA at the battery. No datasheet efficiency data exists for this operating point: bench measurement needed (PWR-010 stays open).
+- Solar-leg clamp: 47 ohm + SMBJ58A at the OR node keeps the LM5163 input under 80 V, but only just (77.9 V at 60 C, 79.8 V at 85 C).
+- **Dead battery at dawn: the rail will hiccup** (about every 254 ms) until the panel can hold the MCU's boot current. Firmware must do nothing irreversible early in boot.
+- **RTC supply ramp:** the rail rises at 0.69 to 1.89 V/ms against the RTC's 0.1 to 1 V/ms limit. A 1 k + 4.7 uF filter on the RTC supply fixes the ramp but leaves the I2C pins above the RTC's supply for a few ms: unresolved.
+- 0.1 % feedback resistors required (3.24 to 3.39 V); high-impedance nodes must be coated and carry no test points.
+- The ripple network is derived from the datasheet equation, which disagrees with TI's own example by a factor of two: scope check at bring-up.
