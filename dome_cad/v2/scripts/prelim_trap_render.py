@@ -77,3 +77,19 @@ def render(shapes, dish, out, top, prefix="prelim_trap"):
     shot(flat(closed), out / (prefix + "_4_side.png"), (1, 0, 0), (0, 0, -1), focal=(0, 0, -16), zoom=1.0, size=(1500, 700))
     # 5 close on the inside without the dish
     shot(flat([n for n in inside if n != "dish"]), out / (prefix + "_5_inside.png"), (0.25, -0.55, -0.8), (0, 0, -1), focal=(0, -100, -26), zoom=1.0)
+
+
+def extra_shots(shapes, dish, out, prefix):
+    """Two more closed views for the port models: from the real right-hand side and from below."""
+    acts = {}
+    for k, s in shapes.items():
+        col = SUB.get(k, COL.get(k.split("_")[0], (0.6, 0.6, 0.6)))
+        if col is None or k.startswith(("pi_", "board", "battery")):
+            continue
+        acts[k] = actor(polydata(s.mirror("XY").translate(cq.Vector(0, 0, -6.46)), 0.12), col)
+    if dish is not None:
+        acts["dish"] = actor(polydata(dish, 0.6), COL["dish"], edges=False)
+    flat = [a for v in acts.values() for a in v]
+    shot(flat, out / (prefix + "_6_right_closed.png"), (-0.75, -0.55, -0.6), (0, 0, -1), focal=(0, -110, -26), zoom=1.5)
+    shot(flat, out / (prefix + "_7_left_closed.png"), (0.75, -0.55, -0.6), (0, 0, -1), focal=(0, -110, -26), zoom=1.5)
+    shot(flat, out / (prefix + "_8_back_closed.png"), (0, 0, -1), (0, 1, 0), focal=(0, -60, -16), zoom=1.3)

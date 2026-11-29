@@ -1,0 +1,161 @@
+"""PRELIMINARY: the Pi-across trapezoid (prelim_vert.py across) with every port modelled as a body.
+Two styles to compare:  corner = bottom corners cut at 45 degrees, solar and USB on the cut faces
+                        side   = square corners, solar on the left side wall, button and USB on the right
+Common: Starlink power lead out of the top-left and Ethernet lead out of the top-right, both with right-angle plugs
+at the dish; Pi mirrored so its sockets are on the right; one lit push button on the right side wall.
+Left / right = as you stand behind the dish (left is dish +x).
+
+Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-render]
+"""
+import json
+import sys
+
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side") else "corner"
+FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
+sys.argv = [sys.argv[0], "across"]
+import cadquery as cq  # noqa: E402
+import prelim_vert as PV  # noqa: E402
+
+BA, box, WALL = PV.BA, PV.box, PV.WALL
+V2, ROOT = PV.V2, PV.ROOT
+CH = 20.0
+ye, yk, yt, HW = PV.y_end, PV.y_knee, PV.Y_TOP, PV.HALF_W
+if STYLE == "corner":
+    PV.OUTLINE = [(-PV.ow(yt), yt), (PV.ow(yt), yt), (HW, yk), (HW, ye + CH), (HW - CH, ye), (-HW + CH, ye), (-HW, ye + CH), (-HW, yk)]
+PV.BAT["x"] = (-102.0, 108.0)                   # battery 3 mm toward the left, so the button and USB socket have 25 mm behind the right wall
+CHECKS = PV.CHECKS
+check = PV.check
+V = cq.Vector
+
+
+def cyl(at, direction, r, length):
+    return cq.Solid.makeCylinder(r, length, V(*at), V(*direction))
+
+
+def port(at, n, hole_r, out, inside):
+    """at = point on the wall's outer face, n = outward unit vector. out / inside = lists of (radius, start, length) along n / -n.
+    Returns (body solid, hole solid)."""
+    body = None
+    for r, s, l in out:
+        c = cyl([a + s * k for a, k in zip(at, n)], n, r, l)
+        body = c if body is None else body.fuse(c)
+    m = [-k for k in n]
+    for r, s, l in inside:
+        c = cyl([a + (WALL + s) * k for a, k in zip(at, m)], m, r, l)
+        body = c if body is None else body.fuse(c)
+    hole = cyl([a + 1.0 * k for a, k in zip(at, n)], m, hole_r, WALL + 2.0)
+    return body, hole
+
+
+GLAND = dict(hole_r=6.1, out=[(8.5, 0, 9), (6.5, 9, 9), (3.0, 18, 30)], inside=[(9.0, 0, 3), (6.0, 3, 6)])       # M12 gland + 6 mm cable stub
+USB = dict(hole_r=8.0, out=[(11.0, 0, 3), (9.0, 3, 9)], inside=[(11.9, 0, 4), (7.5, 4, 14)])                     # sealed USB-C socket with screw cap (size assumed)
+BUTTON = dict(hole_r=9.6, out=[(11.5, 0, 2.5)], inside=[(12.0, 0, 3), (9.5, 3, 17)])                            # 19 mm lit push button, short body (size assumed)
+RING = dict(hole_r=0.1, out=[(8.0, 2.5, 0.6)], inside=[])                                                       # its light ring, for the picture
+VENT = dict(hole_r=6.1, out=[(8.5, 0, 6)], inside=[(9.0, 0, 3), (6.0, 3, 5)])
+GLAND16 = dict(hole_r=8.1, out=[(10.5, 0, 10), (8.0, 10, 10), (4.0, 20, 30)], inside=[(11.0, 0, 3.5), (8.0, 3.5, 6)])  # M16 gland, one twin-core solar cable
+M8 = dict(hole_r=4.1, out=[(6.0, 0, 9)], inside=[(6.5, 0, 3), (4.0, 3, 8)])
+S = 0.70711
+P = {}
+if STYLE == "corner":
+    cl, cr = (HW - CH / 2, ye + CH / 2), (-HW + CH / 2, ye + CH / 2)
+    nl, tl = (S, -S, 0), (S, S)
+    P["port_pv1"] = port((cl[0], cl[1], 21.0), nl, **GLAND16)
+    P["port_usb"] = port((cr[0], cr[1], 21.0), (-S, -S, 0), **USB)
+    P["port_button"] = port((-HW, -168.0, 21.0), (-1, 0, 0), **BUTTON)
+    P["port_buttonring"] = port((-HW, -168.0, 21.0), (-1, 0, 0), **RING)
+    P["port_vent"] = port((HW, -168.0, 12.5), (1, 0, 0), **VENT)
+    P["port_m8"] = port((HW, -168.0, 29.0), (1, 0, 0), **M8)
+else:
+    P["port_pv1"] = port((HW, -166.0, 26.0), (1, 0, 0), **GLAND)
+    P["port_pv2"] = port((HW, -188.0, 26.0), (1, 0, 0), **GLAND)
+    P["port_vent"] = port((HW, -177.0, 11.5), (1, 0, 0), **VENT)
+    P["port_button"] = port((-HW, -166.0, 21.0), (-1, 0, 0), **BUTTON)
+    P["port_buttonring"] = port((-HW, -166.0, 21.0), (-1, 0, 0), **RING)
+    P["port_usb"] = port((-HW, -188.5, 18.0), (-1, 0, 0), **USB)
+    P["port_m8"] = port((-115.0, ye, 31.0), (0, -1, 0), **M8)
+
+
+def lead(x_box, x_dish, plug):
+    """Fixed lead: potted entry boss on the top wall, cable over to a right-angle plug in the dish's socket (d 7.5)."""
+    d_exit = 33.5
+    boss = cyl((x_box, yt, d_exit), (0, 1, 0), 6.0, 6.0)
+    pts = [V(x_box, yt - 4, d_exit), V(x_box * 0.8 + x_dish * 0.2, yt + 12, d_exit - 1.5), V(x_dish, -9, 25.0), V(x_dish, -3.0, 14.0)]
+    edge = cq.Edge.makeSpline(pts, tangents=[V(0, 1, 0), V(0, 0.3, -1)])
+    cable = cq.Workplane(cq.Plane(origin=pts[0], xDir=V(1, 0, 0), normal=V(0, 1, 0))).circle(2.6).sweep(cq.Workplane(obj=cq.Wire.assembleEdges([edge]))).val()
+    return boss.fuse(cable).fuse(plug)
+
+
+LEADS = {
+    "lead_dc": lead(18.0, 10.5, cyl((10.5, 12.0, 7.5), (0, -1, 0), 5.5, 16.0).fuse(cyl((10.5, -3.0, 7.5), (0, 0, 1), 4.5, 8.0))),
+    "lead_eth": lead(-18.0, -10.5, box(-16.7, -4.3, -8.0, 12.0, 2.7, 12.3).fuse(cyl((-10.5, -3.0, 9.0), (0, 0, 1), 4.5, 6.0))),
+}
+
+
+def main():
+    body = PV.outline_solid(0, -60, PV.TOP1_IN)
+    cav = PV.outline_solid(WALL, -60, PV.TOP1_IN + 1)
+    base = body.cut(PV.keepout(0.0, 0.0)).cut(cav.cut(PV.keepout(PV.FLOOR, WALL)))
+    for b, h in P.values():
+        base = base.cut(h)
+    for x in (18.0, -18.0):
+        base = base.cut(cyl((x, yt + 1, 33.5), (0, -1, 0), 2.7, WALL + 2))
+    base = base.clean()
+    lid = PV.outline_solid(0, PV.TOP1_IN, PV.TOP1_IN + PV.LID_T)
+    check("base is one valid solid", base.isValid() and len(base.Solids()) == 1, f"{len(base.Solids())} solid(s)")
+    inner = {k: (v.mirror("YZ") if k.startswith(("pi_", "board")) else v) for k, v in dict(battery=PV.battery(), **PV.pi_stack(), **PV.board()).items()}
+    ports = {k: v[0] for k, v in P.items()}
+    for k, s in inner.items():
+        v = BA.vol_common(s, base) + BA.vol_common(s, lid)
+        check(f"{k} clear of the shell and lid", v < 0.01, f"{v:.2f} mm3")
+    clash = []
+    names = list(inner)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if a.split("_")[0] != b.split("_")[0] and BA.vol_common(inner[a], inner[b]) > 0.01:
+                clash.append(f"{a} / {b}")
+    for k, s in ports.items():
+        if k == "port_buttonring":
+            continue
+        for a, t in inner.items():
+            if BA.vol_common(s, t) > 0.01:
+                clash.append(f"{k} / {a}")
+        for k2, s2 in ports.items():
+            if k2 > k and "button" not in (k + k2) and BA.vol_common(s, s2) > 0.01:
+                clash.append(f"{k} / {k2}")
+        v = BA.vol_common(s, lid)
+        if v > 0.01:
+            clash.append(f"{k} / lid")
+    check("no part or port body overlaps another", not clash, ", ".join(clash))
+    for k, s in LEADS.items():
+        hit = [a for a, t in inner.items() if a != "pi_plug_room" and BA.vol_common(s, t) > 0.01]
+        check(f"{k} clear of the parts inside", not hit, ", ".join(hit))
+    bb = base.BoundingBox()
+    check("size", True, f"{bb.xlen:.0f} wide x {bb.ylen:.0f} tall x {PV.TOP1_IN + PV.LID_T:.1f} thick, hangs {PV.YB - bb.ymin:.0f} below the dish")
+    dish = None
+    if "--no-dish" not in FLAGS:
+        dish = cq.importers.importStep(str(ROOT / "references" / "Starlink_G4_Mini_Dish.stp")).val()
+        dish_d = dish.intersect(cq.Solid.makeBox(160, 320, 60, V(0, -160, -40))).mirror("XY").translate(V(0, 0, -6.46))
+        half = box(0, 400, -400, 100, -100, 100)
+        for side, part in (("+x side", base.intersect(half)), ("-x side (mirrored)", base.mirror("YZ").intersect(half))):
+            v, g = BA.vol_common(part, dish_d), BA.dist(part, dish_d)
+            check(f"shell vs the dish STEP, {side}: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
+        for k, s in LEADS.items():
+            part = s if k == "lead_dc" else s.mirror("YZ")
+            v = BA.vol_common(part, dish_d)
+            check(f"{k} vs the dish STEP (plug inside the socket excepted)", v < 400.0, f"{v:.0f} mm3 common, all of it the plug in its socket if small")
+    allp = dict(base=base, lid=lid, **inner, **ports, **LEADS)
+    comp = cq.Compound.makeCompound([BA.to_dish(s) for s in allp.values()])
+    cq.exporters.export(cq.Workplane(obj=comp), str(V2 / "out" / "step" / f"prelim_ports_{STYLE}_assembly.step"))
+    (V2 / "state" / f"prelim_ports_{STYLE}_checks.json").write_text(json.dumps(CHECKS, indent=1))
+    fails = [c for c in CHECKS if not c["ok"]]
+    print(f"{len(CHECKS) - len(fails)} of {len(CHECKS)} checks pass")
+    if "--no-render" not in FLAGS:
+        import prelim_trap_render as R
+        R.SUB.update(port_pv1=(0.75, 0.1, 0.1), port_pv2=(0.75, 0.1, 0.1), port_usb=(0.1, 0.35, 0.75), port_button=(0.75, 0.75, 0.78),
+                     port_buttonring=(0.2, 0.9, 0.4), port_vent=(0.15, 0.15, 0.15), port_m8=(0.85, 0.6, 0.1), lead_dc=(0.1, 0.1, 0.1), lead_eth=(0.1, 0.35, 0.75))
+        R.render(allp, dish, V2 / "out" / "views", PV.TOP1_IN, prefix=f"prelim_ports_{STYLE}")
+        R.extra_shots(allp, dish, V2 / "out" / "views", f"prelim_ports_{STYLE}")
+
+
+if __name__ == "__main__":
+    main()
