@@ -99,3 +99,10 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - The battery sets the thickness (28 mm pack over the low sides). Board is a U with 8,050 mm2; Starlink plugs pass under it.
 - Not modelled: seal, screws, ports, B docks, Starlink plug cover and cable path, latch plate tie-in, mounting posts, fillets. Pi stack height still assumed (Duo, 12 mm standoffs).
 - Outputs: `out/step/prelim_trap_{base,lid,assembly}.step`, `out/views/prelim_trap_*.png`.
+
+## Iteration 11, 29 Nov: Adi's third sketch, two battery variants (preliminary)
+- Adi: not the Pi lying across. Pi upright in the middle, board hugging it tight (cables run over the board), battery below; one CAD with the battery flat, one with it vertical.
+- `scripts/prelim_vert.py flat|edge`: trapezoid shell inside the recess (2 mm from the recess wall), Pi upright (top just under the Starlink plugs, sockets down), U-shaped board 12,820 mm2 on the recess floor level with 0.5 mm to the Pi, the Pi's plug room over the board's bridge, R567 bar battery below the dish edge.
+- flat: 248 wide x 200 tall x 39.6 thick, hangs 88. edge (battery on its long edge, front 2 mm behind the dish's front face): 248 x 156, 39.6 thick above and 77.9 deep at the battery (66.9 behind the recess floor), hangs 44. 18 of 18 checks each, shell 0.99 mm from Starlink's STEP.
+- Thickness of the upper part is set by the Pi stack alone (37.6 assumed); the board's parts end at 22.1.
+- Same gaps as iteration 10: no seal, screws, ports, docks, plug cover, posts, fillets.

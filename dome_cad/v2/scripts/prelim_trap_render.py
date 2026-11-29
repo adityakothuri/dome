@@ -54,7 +54,7 @@ def shot(actors, path, direction, up, focal=(0, -80, 10), zoom=1.0, size=(1500, 
     print(path)
 
 
-def render(shapes, dish, out, top):
+def render(shapes, dish, out, top, prefix="prelim_trap"):
     """shapes: name -> solid in d space. Pictures are in d space too (dish converted), d up = looking at the back of the dish."""
     acts = {}
     for k, s in shapes.items():
@@ -65,15 +65,15 @@ def render(shapes, dish, out, top):
     if dish is not None:
         acts["dish"] = actor(polydata(dish, 0.6), COL["dish"], edges=False)
     flat = lambda names: [a for n in names for a in acts[n]]
-    inside = [n for n in acts if n not in ("lid",)]
-    closed = [n for n in ("base", "lid", "dish") if n in acts]
+    inside = [n for n in acts if not n.startswith("lid")]
+    closed = [n for n in acts if n == "base" or n == "dish" or n.startswith("lid")]
     # 1 straight on from behind, lid off (x to the left as in real life: looking along -d, y up)
-    shot(flat(inside), out / "prelim_trap_1_back_open.png", (0, 0, -1), (0, 1, 0), focal=(0, 0, -16), zoom=1.0)
+    shot(flat(inside), out / (prefix + "_1_back_open.png"), (0, 0, -1), (0, 1, 0), focal=(0, 0, -16), zoom=1.0)
     # 2 three-quarter from behind and below, lid off
-    shot(flat(inside), out / "prelim_trap_2_iso_open.png", (0.45, -0.75, -0.7), (0, 0, -1), focal=(0, -60, -16), zoom=1.15)
+    shot(flat(inside), out / (prefix + "_2_iso_open.png"), (0.45, -0.75, -0.7), (0, 0, -1), focal=(0, -60, -16), zoom=1.15)
     # 3 same, lid on
-    shot(flat(closed), out / "prelim_trap_3_iso_closed.png", (0.45, -0.75, -0.7), (0, 0, -1), focal=(0, -60, -16), zoom=1.15)
+    shot(flat(closed), out / (prefix + "_3_iso_closed.png"), (0.45, -0.75, -0.7), (0, 0, -1), focal=(0, -60, -16), zoom=1.15)
     # 4 side view: thickness against the dish
-    shot(flat(closed), out / "prelim_trap_4_side.png", (1, 0, 0), (0, 0, -1), focal=(0, 0, -16), zoom=1.0, size=(1500, 700))
+    shot(flat(closed), out / (prefix + "_4_side.png"), (1, 0, 0), (0, 0, -1), focal=(0, 0, -16), zoom=1.0, size=(1500, 700))
     # 5 close on the inside without the dish
-    shot(flat([n for n in inside if n != "dish"]), out / "prelim_trap_5_inside.png", (0.25, -0.55, -0.8), (0, 0, -1), focal=(0, -100, -26), zoom=1.0)
+    shot(flat([n for n in inside if n != "dish"]), out / (prefix + "_5_inside.png"), (0.25, -0.55, -0.8), (0, 0, -1), focal=(0, -100, -26), zoom=1.0)
