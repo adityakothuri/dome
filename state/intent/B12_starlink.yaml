@@ -1,0 +1,251 @@
+block: B12
+title: Starlink 30 V rail, LM74910-Q1 input switch + LM5123-Q1 synchronous boost
+sources: [state/calcs/boost_lm5123.md, state/datasheets/lm74910-q1.md, state/datasheets/lm5123-q1.md, state/datasheets/lm5123evm.md,
+          state/datasheets/sqja36ep.md, state/datasheets/ntmfs5c670nl.md, state/datasheets/srp1265a.md, state/datasheets/bulk_caps.md,
+          state/calcs/gpio_map.md]
+status: "PROPOSED for Gate 1. U1201 pin numbers are from lm74910-q1.md section 2 (datasheet Table 5-1, p.3, p.4); U1202 pin numbers from lm5123-q1.md section 2 (Table 5-1, p.4, p.5). Every value is from calcs/boost_lm5123.md (sections named per group, and its BOM table), unchanged. Net names: the calc's VBAT = VLOAD here, VSL_IN = SL_VIN, VSL_30V = SL_30V."
+
+# Arrangement (calcs/boost_lm5123.md section 1; lm74910-q1.md section 8, Figure 9-1 p.26, and section 6 "Topology first"):
+#   VLOAD -> Q1201 (ideal-diode FET, SOURCE on the input and pin A) -> common-drain node SL_CD (VS, C, CAP capacitor, RSET, RISCP,
+#   one end of RSENSE) -> R1201 2 mohm -> SL_SNS (CS-, Q1202 DRAIN) -> Q1202 (disconnect FET, SOURCE on OUT) -> SL_VIN
+#   -> CIN -> R1212 5 mohm -> L1201 -> SL_SW -> Q1204 (QH: source SW, drain SL_30V) -> COUT -> J1201. Q1203 (QL) from SL_SW to GND.
+components:
+  U1201: {role: "ideal-diode + circuit-breaker controller for the Starlink input switch", part: LM74910QRGERQ1, lcsc: C22427891, pins: 25,
+          ds: state/datasheets/lm74910-q1.md, note: "VQFN-24 (RGE) plus exposed pad RTN = pad 25 (land pattern p.49). Pad 25 is soldered to an isolated island with NO net: never GND"}
+  U1202: {role: "30 V synchronous boost controller", part: LM5123QRGRRQ1, lcsc: C3188675, pins: 21, ds: state/datasheets/lm5123-q1.md,
+          note: "VQFN-20 (RGR) plus exposed pad EP = pad 21 (p.45, p.46)"}
+
+  # Input switch FETs and sense resistor (calc section 12 "Switch FETs Q1, Q2" and BOM; sqja36ep.md section 2; lm74910-q1.md Figure 9-1 p.26)
+  Q1201: {role: "input switch Q1, ideal-diode FET: source on VLOAD, drain on the common-drain node", part: SQJA36EP-T1_GE3, lcsc: C2761031, value: "40 V 1.24 mohm max at 10 V", pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
+  Q1202: {role: "input switch Q2, disconnect FET: drain on the sense resistor, source on SL_VIN", part: SQJA36EP-T1_GE3, lcsc: C2761031, value: "40 V 1.24 mohm max at 10 V", pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
+  R1201: {role: "RSENSE, switch current sense, Kelvin, between the common-drain node and Q1202 drain", part: TBD, lcsc: TBD, value: "2 mohm 1% 2512, >= 2 W", pins: [1, 2], ds: MISSING,
+          note: "calc CONCERNS 21: no datasheet file; the rating is the requirement to buy against. 127 mW at 7.97 A, 432 mW at the breaker maximum (calc section 12)"}
+
+  # LM74910 programming parts (calc section 12 and BOM; equations lm74910-q1.md section 8: p.19 eq. 3, p.22 eq. 6, p.23 eq. 7, p.20 eq. 4, 5)
+  R1202: {role: "RSET, common-drain end of RSENSE (Kelvin) to CS+", value: "49.9R 1% 0603", pins: [1, 2]}
+  R1203: {role: "RISCP, common-drain node to ISCP (fast trip 13.5 / 15.2 / 17.6 A)", value: "1k 1% 0603", pins: [1, 2]}
+  R1204: {role: "RILIM, ILIM to GND (breaker 9.5 / 12.0 / 14.7 A)", value: "24.9k 1% 0603", pins: [1, 2]}
+  R1205: {role: "RIMON, IMON to GND (156 mV per amp; 3.23 V max at the highest fast-trip level)", value: "4.32k 1% 0603", pins: [1, 2]}
+  R1206: {role: "IMON series resistor to the ADC filter", value: "1k 1% 0603", pins: [1, 2]}
+  C1208: {role: "IMON filter capacitor at the ADC pin (0.53 ms with R1205 + R1206)", value: "100 nF 10% X7R 0603", pins: [1, 2]}
+  D1202: {role: "SL_IMON clamp to +3V3_AON (single-fault clamp for the non-fault-tolerant ADC pad)", part: TBD, lcsc: TBD, value: "small-signal Schottky, SOD-323", pins: [A, K], ds: MISSING,
+          note: "calc section 12 'Pad protection' and CONCERNS 21: no part chosen. Pad limit IOVDD + 0.5 V, 0.5 V with the rail down (gpio_map.md rule 2). Forward drop and reverse leakage into the 5.3 k source must be read from its datasheet"}
+  C1205: {role: "CTMR, TMR to GND (breaker 0.69 / 0.99 / 1.61 ms, retry 1.54 s)", value: "68 nF 10% X7R 0603, >= 16 V", pins: [1, 2]}
+
+  # LM74910 UVLO ladder from the SW pin (calc section 10 "Low-battery cut-off": R1 100 k, R2 6.34 k, CUV 0.1 uF across R2; lm74910-q1.md p.23, p.32 eq. 14, p.33)
+  R1207: {role: "UVLO ladder R1, SW pin to UVLO", value: "100k 1% 0603", pins: [1, 2]}
+  R1208: {role: "UVLO ladder R2, UVLO to GND (opens 8.77 / 9.23 / 9.82 V, may close 9.63 / 10.06 / 10.79 V)", value: "6.34k 1% 0603", pins: [1, 2]}
+  C1207: {role: "CUV, across R1208", value: "0.1 uF 10% X7R 0603", pins: [1, 2], note: "voltage rating not given in the calc; the node sits near 0.6 to 0.9 V"}
+
+  # LM74910 gate slew network (calc section 13 "Inrush": Cdvdt 33 nF, RG 1 k in series, HGATE to GND; lm74910-q1.md p.19 Figure 8-2, p.26)
+  R1209: {role: "RG, HGATE to Cdvdt", value: "1k 1% 0603", pins: [1, 2], note: "the datasheet gives no value (p.19); 1 k is the calc's choice, to be confirmed by a short-circuit test"}
+  C1206: {role: "Cdvdt, RG to GND (inrush 0.13 to 0.37 A on-board)", value: "33 nF 10% 50 V X7R 0603", pins: [1, 2]}
+
+  # LM74910 pin capacitors (calc section 12 last bullets and BOM 'CCAP', 'CVS, CA, COUT pin'; lm74910-q1.md pin rows 2, 22, 23 p.3, p.4; p.31)
+  C1201: {role: "CA, pin A to GND", value: "0.1 uF 10% 50 V X7R 0603", pins: [1, 2]}
+  C1202: {role: "CVS, pin VS to GND, close to the pin (layout item 7, p.40)", value: "0.1 uF 10% 50 V X7R 0603", pins: [1, 2]}
+  C1203: {role: "CCAP, charge pump capacitor, CAP to VS", value: "0.47 uF 10% 25 V X7R 0603 or 0805", pins: [1, 2], note: ">= 10 x (Ciss Q1 + Ciss Q2) = 133 nF (p.31). Keep away from the FETs (layout item 8, p.40)"}
+  C1204: {role: "COUT pin capacitor, pin OUT to GND", value: "0.1 uF 10% 50 V X7R 0603", pins: [1, 2]}
+
+  # Logic-side resistors (calc sections 10, 12 'Default off' and BOM 'RPD x2', 'RFLT'; gpio_map.md GPIO23, GPIO24, GPIO26; lm74910-q1.md pin row 12, Figure 9-1 p.26)
+  R1210: {role: "RFLT, FLT pull-up to +3V3_AON", value: "10k 1% 0603", pins: [1, 2]}
+  R1211: {role: "SL_SW_EN pull-down: switch OFF with a blank MCU (PWR-009, MCU-008)", value: "10k 1% 0603", pins: [1, 2]}
+  R1220: {role: "SL_BOOST_EN pull-down, MCU side of R1219: boost OFF with a blank MCU (MCU-008)", value: "10k 1% 0603", pins: [1, 2]}
+
+  # SL_VIN clamp (calc section 13 PRT-005 "A clamp diode on VSL_IN is required", CONCERNS 12 and BOM 'D clamp'; lm74910-q1.md p.38)
+  D1201: {role: "SL_VIN negative clamp: Schottky, anode GND, cathode SL_VIN", part: TBD, lcsc: TBD, value: "Schottky >= 40 V, surge about 40 A for about 100 us, SMA or SMB", pins: [A, K], ds: MISSING,
+          note: "REQUIRED (calc CONCERNS 12). Protects LM74910 OUT (-1 V), LM5123 BIAS / CSP (-0.3 V) and the polarised C1213 when Q1202 opens on an output short. The surge figure is the calc's estimate"}
+
+  # Boost input capacitors on SL_VIN (calc section 8 and BOM 'CIN ceramic', 'CIN bulk', 'CBIAS'; bulk_caps.md)
+  C1209: {role: "CIN ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1210: {role: "CIN ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1211: {role: "CIN ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1212: {role: "CIN ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1213: {role: "CIN bulk, damps the input tank", part: 35SVPF39M, lcsc: C189474, value: "39 uF 20% 35 V polymer, 30 mohm, 7.0 mm tall", pins: [P, N], ds: state/datasheets/bulk_caps.md,
+          note: "35 V, not 25 V: the 26.0 V battery TVS clamp is 74% of 35 V (calc section 8)"}
+  C1214: {role: "CBIAS, BIAS to PGND, close to the pin (p.16)", value: "1 uF 10% 50 V X7R 0805", pins: [1, 2], note: "the EVM fits 100 nF; follow the datasheet (calc section 15)"}
+
+  # Boost power stage (calc sections 4, 5, 6 and BOM; lm5123-q1.md pin rows 1, 2, 5, 6, 11 p.4; lm5123evm.md 5.1; srp1265a.md section 2; ntmfs5c670nl.md section 2)
+  R1212: {role: "RS, boost current sense, Kelvin, between CIN and the inductor", part: TBD, lcsc: TBD, value: "5 mohm 1% 2512, >= 2 W", pins: [1, 2], ds: MISSING,
+          note: "calc CONCERNS 21: no datasheet file. Limit 10.69 / 12.00 / 13.33 A; 0.25 W at 10.5 V, 0.89 W at the maximum limit (calc section 5)"}
+  R1213: {role: "CSP filter resistor, from the SL_VIN side of RS (EVM R5)", value: "0R 0603", pins: [1, 2], note: "do not mirror the 100 ohm here: CSP draws 110 uA (calc section 5)"}
+  R1214: {role: "RCSN, CSN filter resistor, from the inductor side of RS (EVM R6)", value: "100R 1% 0603", pins: [1, 2]}
+  C1215: {role: "CCS, CSP to CSN at the IC (EVM C27)", value: "100 pF 5% 50 V C0G 0603", pins: [1, 2]}
+  L1201: {role: "boost inductor, pin 1 on the sense-resistor side, pin 2 on the switch node", part: SRP1265A-6R8M, lcsc: C2041326, value: "6.8 uH 20%, Isat 18 A (table), Irms 11.5 A, DCR 11.5 mohm max", pins: [1, 2], ds: state/datasheets/srp1265a.md}
+  Q1203: {role: "QL, boost low-side FET: drain SW, source PGND", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V 8.8 mohm max at 4.5 V", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md,
+          note: "the hot part: 1.80 W at 10.5 V; needs about 41 C/W = 650 mm2 of 2 oz copper (calc CONCERNS 1)"}
+  Q1204: {role: "QH, boost high-side (synchronous) FET: source SW, drain SL_30V", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V 8.8 mohm max at 4.5 V", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md}
+  R1223: {role: "QL gate resistor footprint, from LO (EVM R7)", value: "0R 0603", pins: [1, 2]}
+  R1224: {role: "QH gate resistor footprint, from HO (EVM R10)", value: "0R 0603", pins: [1, 2]}
+  R1225: {role: "snubber resistor, SW to the snubber capacitor, across QH (EVM R1)", value: "2R 0.5 W 1210", pins: [1, 2], dnp: true}
+  C1236: {role: "snubber capacitor, to SL_30V (EVM C1)", value: "2.2 nF 100 V X7R 0603", pins: [1, 2], dnp: true}
+
+  # LM5123 support parts (calc sections 2, 3, 9, 10, 11, 15 and BOM; lm5123-q1.md pin rows 4, 7, 9, 13, 15 to 18, 20 p.4, p.5)
+  C1216: {role: "CVCC, VCC to PGND, as close as possible (p.4, p.16)", value: "4.7 uF 10% X7R or X6S, >= 16 V, 0603 or 0805", pins: [1, 2]}
+  C1217: {role: "CHB, bootstrap capacitor, HB to SW (p.4, p.27)", value: "0.1 uF 10% X7R 0603, >= 25 V", pins: [1, 2]}
+  R1215: {role: "RT, RT to AGND (434.6 kHz)", value: "49.9k 1% 0603", pins: [1, 2]}
+  R1216: {role: "RVREFT, VREF/RANGE to TRK", value: "15.0k 0.1% 0603", pins: [1, 2],
+          note: "SCHEMATIC REVIEW LINE: R1216 + R1217 must total 20 k to 35 k. 35 k to 75 k is undefined, 75 k to 100 k silently selects the 5 to 20 V range (p.18; calc section 2)"}
+  R1217: {role: "RVREFB, TRK to AGND (TRK = 0.5 V, VOUT 29.67 / 30.00 / 30.33 V)", value: "15.0k 0.1% 0603", pins: [1, 2]}
+  C1220: {role: "CVREF, VREF/RANGE to AGND (p.5, p.20)", value: "470 pF 5% 50 V C0G 0603", pins: [1, 2]}
+  R1218: {role: "RCOMP, COMP to CCOMP", value: "14.3k 1% 0603", pins: [1, 2]}
+  C1221: {role: "CCOMP, RCOMP to AGND", value: "6.8 nF 10% 50 V C0G or X7R 0603", pins: [1, 2]}
+  C1222: {role: "CHF, COMP to AGND", value: "120 pF 5% 50 V C0G 0603", pins: [1, 2]}
+  C1219: {role: "CSS, SS to AGND (ramp 12.7 / 16.2 / 21.0 ms at 10.5 V)", value: "1 uF 10% X7R 0603, >= 16 V", pins: [1, 2]}
+  R1219: {role: "REN, series resistor SL_BOOST_EN to UVLO/EN (>= 5 k required, p.18)", value: "10k 1% 0603", pins: [1, 2]}
+  C1218: {role: "CEN, UVLO/EN to AGND at the IC", value: "100 pF 0603", pins: [1, 2], note: "dielectric and voltage not given in the calc; the EVM's C37 in this position is 100 pF 50 V C0G (lm5123evm.md 5.4)"}
+  R1221: {role: "RPG top, VCC to PGOOD", value: "56k 1% 0603", pins: [1, 2]}
+  R1222: {role: "RPG bottom, PGOOD to GND (SL_PG = 3.04 / 3.21 / 3.37 V when good)", value: "100k 1% 0603", pins: [1, 2]}
+
+  # Output capacitors on SL_30V (calc section 7 and BOM 'COUT ceramic', 'COUT bulk', 'COUT HF, CVOUT'; lm5123-q1.md pin row 3 p.4, p.21; bulk_caps.md)
+  C1223: {role: "CVOUT, VOUT/SENSE pin to ground, at the pin (p.4, p.21)", value: "0.1 uF 10% 100 V X7R 0603", pins: [1, 2], note: "DNP on the EVM; the datasheet requires it (calc section 15)"}
+  C1224: {role: "COUT high-frequency ceramic at QH/QL, switching loop", value: "0.1 uF 10% 100 V X7R 0603", pins: [1, 2]}
+  C1225: {role: "COUT high-frequency ceramic at QH/QL, switching loop", value: "0.1 uF 10% 100 V X7R 0603", pins: [1, 2]}
+  C1226: {role: "COUT ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1227: {role: "COUT ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1228: {role: "COUT ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1229: {role: "COUT ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1230: {role: "COUT ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1231: {role: "COUT ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1232: {role: "COUT ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1233: {role: "COUT ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C1234: {role: "COUT bulk", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 40 mohm, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md}
+  C1235: {role: "COUT bulk", part: 100SXV15M, lcsc: C542593, value: "15 uF 20% 100 V polymer, 40 mohm, 8 x 11.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md,
+          note: "C1234 and C1235 are 12.0 mm tall: outside the 8.0 mm heat-spreader zone (calc CONCERNS 8)"}
+
+  # Bleed / sense divider and its clamp (calc section 13 "What discharges the output capacitors" and BOM 'R bleed / sense'; gpio_map.md GPIO45 "divider + clamp" and rule 2)
+  R1226: {role: "bleed / sense divider top, SL_30V to SL_VOUT_SENSE (74 mW at 30 V)", value: "10k 1% 1206, 0.25 W, 200 V class", pins: [1, 2]}
+  R1227: {role: "bleed / sense divider bottom, SL_VOUT_SENSE to GND (2.73 V at 30 V, 3.06 V at 33.7 V)", value: "1k 1% 0603", pins: [1, 2]}
+  D1203: {role: "SL_VOUT_SENSE clamp to +3V3_AON (ADC pad is not fault tolerant)", part: TBD, lcsc: TBD, value: "small-signal Schottky, SOD-323", pins: [A, K], ds: MISSING,
+          note: "NOT in the calc's BOM table: added because gpio_map.md (GPIO45, rule 2) asks for divider + clamp. Same part as D1202 intended"}
+
+  J1201: {role: "Starlink 30 V output header, 4 circuits (pins 1, 2 = +30 V; pins 3, 4 = GND)", part: TBD, lcsc: TBD, pins: 4, ds: MISSING,
+          note: "pin order is an intent choice and must be re-checked against the chosen header's numbering so + and - land where the harness expects. Rating to buy against: 33.7 V, 2.2 A continuous"}
+
+  TP1201: {role: "test point SL_VIN (boost input, after the switch)", pins: [1]}
+  TP1202: {role: "test point SL_30V", pins: [1]}
+  TP1203: {role: "test point SW node (measure ringing on the first board, calc CONCERNS 20)", pins: [1]}
+  TP1204: {role: "test point LM5123 VCC", pins: [1]}
+
+nets:
+  # ---- LM74910 input switch: power path ----
+  # lm74910-q1.md pin rows 2 (A "To Q1 source", 0.1 uF min A to GND, p.3, p.6) and section 8 topology (Figure 9-1 p.26: VBATT to Q1 source and pin A).
+  VLOAD:     {pins: [Q1201.S, U1201.2, C1201.1]}
+  # Pin 1 DGATE "To the gate of the ideal-diode FET Q1" (p.3).
+  SL_DGATE:  {class: signal, v: 40, pins: [U1201.1, Q1201.G], note: "up to 14 V above pin A (p.8); 26.0 V bus clamp + 14 V. Short trace (layout item 5, p.40)"}
+  # Common-drain node: pin 22 VS "middle point of the common drain back to back MOSFET configuration", 100 nF VS to GND (p.4);
+  # pin 24 C "To Q1 drain" (p.4); pin 23 CAP capacitor returns to VS (p.4); RSET and RISCP start here (p.26, p.31, p.32; calc BOM
+  # 'RSET: VS to CS+' and tied-pins line 'ISCP through RISCP to the common-drain node').
+  SL_CD:     {class: power-high, v: 26.0, i: 8.0, pins: [Q1201.D, U1201.24, U1201.22, C1202.1, C1203.2, R1201.1, R1202.1, R1203.1],
+              note: "7.97 A at 66 W and 9.2 V (calc section 1); breaker lets 14.7 A max through for 1.61 ms. R1202 takes its Kelvin tap at the R1201 pad (layout item 4, p.40)"}
+  # Pin 20 CS+ through RSET 50 to 100 ohm to the VS end of RSENSE (p.4 with the 'mohm' typo corrected by p.31).
+  SL_CSP_SW: {class: analog-sense, v: 26.0, pins: [U1201.20, R1202.2], note: "CS+ to CS- abs max +/-0.3 V (p.5)"}
+  # Pin 18 ISCP through RISCP to the common-drain side of RSENSE (p.4, p.22 eq. 6, p.32).
+  SL_ISCP:   {class: analog-sense, v: 26.0, pins: [U1201.18, R1203.2], note: "ISCP to CS- abs max +/-0.3 V (p.5)"}
+  # Pin 19 CS- Kelvin to the Q2-drain end of RSENSE (p.4, p.40); Figure 9-1: other end of RSENSE to CS- and Q2 drain (p.26).
+  SL_SNS:    {class: power-high, v: 26.0, i: 8.0, pins: [R1201.2, U1201.19, Q1202.D], note: "pin 19 takes its Kelvin tap at the R1201 pad"}
+  # Pin 14 HGATE "To Q2 gate"; RG + Cdvdt from the gate to GND (p.4, p.19, p.26; calc section 13).
+  SL_HGATE:  {class: signal, v: 40.5, pins: [U1201.14, Q1202.G, R1209.1], note: "up to 14.5 V above OUT (p.9)"}
+  SL_DVDT:   {class: signal, v: 40.5, pins: [R1209.2, C1206.1]}
+  # Pin 23 CAP: capacitor across CAP and VS (p.4, p.31).
+  SL_CAP:    {class: signal, v: 40.1, pins: [U1201.23, C1203.1], note: "charge pump, up to 14.1 V above VS (p.8); abs max CAP to VS 15 V (p.5)"}
+  # Switch output = boost input. Pin 15 OUT = Q2 source (p.4), 0.1 uF at the pin (p.31). Clamp Schottky GND to SL_VIN (calc section 13,
+  # CONCERNS 12). CIN on this node, then RS (calc sections 1, 5, 8). LM5123 pin 8 BIAS direct to the switched bus, 1 uF to PGND
+  # (lm5123-q1.md pin row 8, p.4, p.16; section 4). CSP filter resistor from the supply side of RS (pin row 1, p.4, p.25, p.33; EVM R5).
+  SL_VIN:    {class: power-high, v: 26.0, i: 8.0, pins: [Q1202.S, U1201.15, C1204.1, D1201.K, C1209.1, C1210.1, C1211.1, C1212.1, C1213.P,
+                                                         R1212.1, R1213.1, U1202.8, C1214.1, TP1201.1],
+              note: "0 V with SL_SW_EN low (PWR-021). 9.2 to 14.6 V when on; 26.0 V is the battery TVS clamp. Must not go below -1 V (LM74910 OUT) / -0.3 V (LM5123 BIAS, CSP): D1201. Nothing else on the board may connect to this net (calc section 13, PWR-021 item 1). R1213 takes its Kelvin tap at the R1212 pad"}
+
+  # ---- LM74910: ladder, timer, limits, monitor ----
+  # Pin 3 SW = top of the UVLO ladder; the internal A-to-SW switch opens with EN low (p.3, p.24). Pin 4 UVLO: ladder SW to UVLO to GND (p.3). Calc section 10.
+  SL_LADDER: {class: signal, v: 26.0, pins: [U1201.3, R1207.1], note: "I(SW) abs max 10 mA (p.5); ladder draws 120 uA only while on. Never tie SW to VS (lm74910-q1.md concern 12)"}
+  SL_UVLO:   {class: analog-sense, v: 1.6, pins: [U1201.4, R1207.2, R1208.1, C1207.1], note: "0.6 V rising / 0.55 V falling (p.7). 1.55 V at the 26.0 V clamp"}
+  # Pin 9 TMR: capacitor to GND (p.4). Abs max 5.5 V (p.5). Calc section 12 'Timer'.
+  SL_TMR:    {class: analog-sense, v: 1.4, pins: [U1201.9, C1205.1]}
+  # Pin 11 ILIM: resistor to GND (p.4). Abs max 5.5 V (p.5). Calc section 12.
+  SL_ILIM:   {class: analog-sense, v: 1.4, pins: [U1201.11, R1204.1]}
+  # Pin 10 IMON: resistor to GND, then 1 k in series to the ADC with 100 nF at the ADC pin and a Schottky to +3V3_AON (p.4; calc section 12 'Current monitor').
+  SL_IMON_RAW: {class: analog-sense, v: 5.5, pins: [U1201.10, R1205.1, R1206.1], note: "<= 3.23 V for any current lasting over 5.5 us; a current source rated 5.5 V abs max with a 6 V internal clamp drawn (p.5, p.17)"}
+  SL_IMON:   {pins: [R1206.2, C1208.1, D1202.A]}
+
+  # ---- LM74910: logic ----
+  # Pin 6 EN from the MCU with an external pull-down (p.4; no internal pull stated, section 6). Pin 7 SLEEP "should be tied to EN" (p.25):
+  # SLEEP low with EN high would feed the output through the internal 7 ohm switch (p.24). Calc section 12 'Default off'.
+  SL_SW_EN:  {pins: [U1201.6, U1201.7, R1211.1]}
+  # Pin 12 FLT open drain, 10 k to the MCU supply (p.4, Figure 9-1 p.26).
+  SL_FLT_N:  {pins: [U1201.12, R1210.1]}
+
+  # ---- Boost power stage ----
+  # RS between CIN and the inductor; CSN filter resistor from the inductor side (lm5123-q1.md pin row 2, p.4, p.25, p.33; EVM R6; calc section 5).
+  SL_L_IN:   {class: power-high, v: 26.0, i: 8.1, pins: [R1212.2, R1214.1, L1201.1], note: "inductor current 8.03 A rms, 9.66 A peak worst case at 9.2 V (calc section 4). R1214 takes its Kelvin tap at the R1212 pad"}
+  # Pins 1, 2: CSP / CSN with 100 pF across at the IC (EVM C27; calc section 5). Route as a pair surrounded by ground (p.37).
+  SL_CSP:    {class: analog-sense, v: 26.0, pins: [U1202.1, R1213.2, C1215.1], note: "CSP to CSN abs max +/-0.3 V (p.6)"}
+  SL_CSN:    {class: analog-sense, v: 26.0, pins: [U1202.2, R1214.2, C1215.2]}
+  # Pin 6 SW "Direct to QH source and QL drain" (p.4); pin 7 HB capacitor returns to SW (p.4); inductor pin 2 (srp1265a.md section 2);
+  # DNP snubber from SW across QH (lm5123evm.md 5.1: C1 + R1 from SW to VOUT).
+  SL_SW:     {class: power-high, v: 33.7, i: 8.1, pins: [U1202.6, L1201.2, Q1203.D, Q1204.S, C1217.2, R1225.1, TP1203.1],
+              note: "switch node, abs max 60 V on the pin (p.6); 30 V plateau, 33.7 V at the highest overvoltage threshold, plus ringing. Edges 8 to 10 ns. Keep the copper small"}
+  # Pins 11 LO / 5 HO to the gates through 0 ohm footprints (p.4; EVM R7 to R10; calc section 15).
+  SL_LO:     {class: signal, v: 5.25, pins: [U1202.11, R1223.1], note: "route with PGND, short (layout item 6, p.37)"}
+  SL_QL_G:   {class: signal, v: 5.25, pins: [R1223.2, Q1203.G]}
+  SL_HO:     {class: signal, v: 39.0, pins: [U1202.5, R1224.1], note: "rides on SW (SW + VCC). Route with SW, short (layout item 5, p.37)"}
+  SL_QH_G:   {class: signal, v: 39.0, pins: [R1224.2, Q1204.G]}
+  # Pin 7 HB: 0.1 uF between HB and SW; the boot diode is internal (p.4, p.27).
+  SL_HB:     {class: signal, v: 39.0, pins: [U1202.7, C1217.1], note: "HB to SW abs max 5.8 V (p.6)"}
+  SL_SNB:    {class: signal, v: 33.7, pins: [R1225.2, C1236.1], note: "DNP footprint pair"}
+
+  # ---- Boost output ----
+  # QH drain; pin 3 VOUT/SENSE "Connect to QH drain through a short, low inductance path", 0.1 uF at the pin (p.4, p.21); output capacitors (calc section 7);
+  # bleed / sense divider top (calc section 13); J1201 pins 1, 2 (intent choice, see the component note). No output TVS: the calc asks for none.
+  SL_30V:    {class: power-high, v: 33.7, i: 2.2, pins: [Q1204.D, U1202.3, C1223.1, C1224.1, C1225.1,
+                                                         C1226.1, C1227.1, C1228.1, C1229.1, C1230.1, C1231.1, C1232.1, C1233.1, C1234.P, C1235.P,
+                                                         C1236.2, R1226.1, J1201.1, J1201.2, TP1202.1],
+              note: "29.67 / 30.00 / 30.33 V regulated; overvoltage threshold up to 33.7 V. Leaves the board. Switching loop COUT - QH - QL: C1224, C1225 right at the FETs (layout item 2, p.37). Bus voltage minus a diode drop while the switch is on and the boost off (calc CONCERNS 15)"}
+  # Divider mid-point = ADC node, with the clamp to +3V3_AON (calc section 13; gpio_map.md GPIO45).
+  SL_VOUT_SENSE: {pins: [R1226.2, R1227.1, D1203.A]}
+
+  # ---- LM5123 support pins ----
+  # Pin 9 VCC: 4.7 uF to PGND (p.4, p.16). Also the PGOOD pull-up source (below).
+  SL_VCC:    {class: power, v: 5.25, i: 0.1, pins: [U1202.9, C1216.1, R1221.1, TP1204.1], note: "internal 5 V regulator, abs max 5.8 V (p.6). Exists only while the switch is on and the boost enabled. Not for any other load"}
+  # Pin 4 PGOOD: open drain, pull-up 5 k to 100 k (p.21). PULL-UP RAIL = VCC (pin 9), through R1221 with R1222 to GND, NOT +3V3_AON:
+  # the pin must not exceed VOUT + 0.3 V (p.6, p.21), and VOUT is 0 V whenever the input switch is off, so an always-on 3.3 V pull-up
+  # would put 3.3 V on a pin limited to 0.3 V (lm5123-q1.md pin row 4 and CONCERN 4; calc section 15). VCC dies with the boost.
+  SL_PG:     {pins: [U1202.4, R1221.2, R1222.1]}
+  # Pin 13 UVLO/EN: MCU drive through >= 5 k because BIAS can be below the pin (abs max BIAS + 0.3 V, p.6, p.18); 100 pF at the pin;
+  # external pull-down on the MCU side. NOT tied to BIAS (lm5123-q1.md pin row 13, CONCERNS 5, 6; calc section 10 "Chosen: logic drive").
+  SL_BOOST_EN: {pins: [R1219.1, R1220.1]}
+  SL_UVLO_EN: {class: signal, v: 3.47, pins: [U1202.13, R1219.2, C1218.1], note: "firmware: never raise SL_BOOST_EN with SL_SW_EN low; switch first, >= 60 ms, check SL_FLT_N, then boost (calc section 13)"}
+  # Pin 15 RT: single resistor to AGND, no external voltage (p.5, p.6). Calc section 3.
+  SL_RT:     {class: analog-sense, v: 0.5, pins: [U1202.15, R1215.1]}
+  # Pin 16 VREF/RANGE: 470 pF to AGND, top of the divider; pin 18 TRK: divider mid-point (p.5, p.20 eq. 5). Calc section 2.
+  SL_VREF:   {class: analog-sense, v: 1.0, pins: [U1202.16, C1220.1, R1216.1], note: "sources 50 uA max (p.6); feeds nothing else (p.20)"}
+  SL_TRK:    {class: analog-sense, v: 0.5, pins: [U1202.18, R1216.2, R1217.1]}
+  # Pin 17 SS: capacitor to AGND (p.5, p.23). Calc section 11.
+  SL_SS:     {class: analog-sense, v: 5.5, pins: [U1202.17, C1219.1], note: "never pulled down externally (p.24)"}
+  # Pin 20 COMP: RCOMP + CCOMP in series to AGND, CHF to AGND (p.5, p.24). Calc section 9 step 3.
+  SL_COMP:   {class: analog-sense, v: 2.55, pins: [U1202.20, R1218.1, C1222.1]}
+  SL_COMP_RC: {class: analog-sense, v: 2.55, pins: [R1218.2, C1221.1]}
+
+  # ---- Pull-up rail ----
+  "+3V3_AON": {pins: [R1210.2, D1202.K, D1203.K]}
+
+  # ---- Ground ----
+  # U1201: pin 13 GND (p.4); pin 5 OV unused "connect OV pin to ground" (p.24; calc tied-pins line).
+  # U1202: pin 10 PGND direct to QL source (p.4); pin 19 AGND (p.5); pin 21 EP "must be soldered to a large analog ground plane" (p.5);
+  # pin 12 MODE to ground = diode emulation (p.5, p.17; calc section 15); pin 14 SYNC/DITHER/VH/CP "Connect to AGND if not used" (p.5).
+  # One GND net (see _shared.yaml): AGND and PGND join under U1202 (layout items 8 to 10, p.37); RT, VREF, TRK, SS, COMP and UVLO/EN
+  # parts return to the analog ground area, CIN / COUT / QL to power ground, by placement.
+  GND: {pins: [U1201.13, U1201.5, C1201.2, C1202.2, C1204.2, C1205.2, C1206.2, C1207.2, C1208.2,
+               R1204.2, R1205.2, R1208.2, R1211.2, D1201.A,
+               C1209.2, C1210.2, C1211.2, C1212.2, C1213.N, C1214.2,
+               U1202.10, U1202.12, U1202.14, U1202.19, U1202.21, Q1203.S,
+               C1216.2, C1218.2, C1219.2, C1220.2, C1221.2, C1222.2, R1215.2, R1217.2, R1220.2, R1222.2,
+               C1223.2, C1224.2, C1225.2, C1226.2, C1227.2, C1228.2, C1229.2, C1230.2, C1231.2, C1232.2, C1233.2, C1234.N, C1235.N,
+               R1227.2, J1201.3, J1201.4]}
+
+nc:
+  U1201.8: "NC, no connect (lm74910-q1.md pin table, p.4)"
+  U1201.16: "SLEEP_OV: 'When not used SLEEP_OV pin can be left floating' (lm74910-q1.md pin table, p.25). SLEEP mode is not used (SLEEP tied to EN); calc tied-pins line 'SLEEP_OV open'"
+  U1201.17: "NC, no connect (lm74910-q1.md pin table, p.4)"
+  U1201.21: "NC, no connect (lm74910-q1.md pin table, p.4)"
+  U1201.25: "RTN exposed pad: 'Leave exposed pad floating. Do not connect to GND plane' (lm74910-q1.md pin table, p.4). Must still be soldered (p.48): isolated copper island with NO net"
