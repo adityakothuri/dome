@@ -76,6 +76,29 @@ PROPOSAL: ACOV about 57 V (above the 52 V cold Voc so a cold dawn does not lock 
 - Divider current at 36 V: 33 uA from the panel, none from the battery.
 - Trade-off to decide at Gate 1: with no firmware (EN_MPPT = 0 at power-up, F-10) the charger pulls the string down to this 15 V floor, far below its 36 V maximum-power point, so fallback harvest is roughly 40% of full. A 30 V floor would give near-full fallback harvest but would stop the charger tracking a half-shaded string. Recommended: the low floor, because firmware MPPT is the normal mode and shade is the normal condition.
 
+
+### 4b. Variant if the 54 V PV TVS is approved (D-011): ACOV must sit between cold Voc and 54 V
+
+PWR-001 wants ACOV above the cold Voc (51.64 V, design 52 V) and below the TVS stand-off. With a 54 V part the window is 2.4 V wide, so the divider needs 0.1 % resistors from the E192 series and the target is 53.0 V.
+
+| Resistor | Value |
+|---|---|
+| R1 (VAC to ACUV) | 1 M 0.1% |
+| R2 (ACUV to ACOV) | 63.4 k 0.1% |
+| R3 (ACOV to PGND) | 24.6 k 0.1% |
+
+| Threshold | Min | Typ | Max |
+|---|---|---|---|
+| ACOV, IC reference spread only (V) | 52.37 | 53.07 | 53.34 |
+| ACOV, plus 0.1 % resistors, worst case (V) | 52.26 | 53.07 | 53.45 |
+| ACOV, plus 1 % resistors, worst case (V) | 51.32 | 53.07 | 54.41 |
+| ACUV, charging stops below (V) | 13.54 | 13.60 | 13.67 |
+| Input-regulation floor, no firmware (V) | 14.81 | 14.96 | 15.11 |
+
+- With 0.1 % resistors the ACOV minimum stays above the 51.64 V cold Voc and the maximum under 54 V. With 1 % resistors it does not: the minimum falls below the cold Voc, which would lock the charger out on the coldest mornings.
+- The margin between cold Voc and the ACOV minimum is about 0.5 V. If the real panel's temperature coefficient is worse than the assumed -0.35 %/C the charger stops at dawn on the coldest days until the string voltage sags under load. This is the price of the lower TVS; it only bites in the Dallas burn-in case, not at Salonga (47.6 V).
+- `state/intent/B01_charger.yaml` currently carries the section 4 values (64.9 k / 22.6 k). It takes these values if D-011 is approved.
+
 ## 5. Battery temperature window: TS divider for 0 to 45 C (PWR-006, F-11)
 
 The register options for the hot cut-off are 50 / 55 / 60 / 65 C only, and registers are lost on a watchdog reset. So the divider is re-biased to put the IC's default hot threshold (34.375% of REGN, 'T5') at 45 C and its default cold threshold (73.25%, 'T1') at 0 C. No firmware needed for the SPEC's window.

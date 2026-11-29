@@ -125,3 +125,13 @@ All part numbers below are proposals for Gate 1. Page cites are in the named fil
 - **Battery TVS:** SMDJ16A (C310106) clamps at 26.0 V at full pulse current: 65 % of 40 V FETs.
 - **Input bulk:** 100SXV15M x7 is 12.0 mm tall (outer third of the board only). HMK325C7475KN keeps about 1.7 uF of 4.7 uF at 52 V.
 - **Output bulk:** 25SVPF100M polymers leak up to 500 uA each, which alone breaks the 1 mA idle budget if they sit on the battery side of the disconnect. 22 uF 25 V X7R 1210 is the alternative; its capacitance at 14.6 V bias was not found.
+
+## F-22  HIGH  Charger intent block written (`state/intent/B01_charger.yaml`): open points
+- All 37 BQ25756 pins re-read against the pin table by the worker that wrote the block: no mismatch. Still owed: an independent pin audit by a different worker (section 20.1).
+- **ACOV divider depends on the TVS decision (D-011).** With the 54 V TVS the window between cold Voc and the stand-off is 2.4 V wide: `calcs/charger_bq25756.md` section 4b gives 1 M / 63.4 k / 24.6 k in 0.1 % parts (ACOV 52.26 to 53.45 V). The block still carries the 57 V values until D-011 is ruled on.
+- `datasheets/bsc070n10ls5.md` names the boost FETs the EVM's way (Q3 high side, Q4 low side); the intent block uses the datasheet figure's roles (Q103 boost low side, Q104 boost high side). Naming only; the file needs a note.
+- Older files quote the 58 V TVS clamp (93.6 V); the intent files use the 54 V part's 87.1 V. They converge when D-011 is ruled on.
+- Input bulk as proposed is seven 12.0 mm capacitors: taller than the 8.0 mm allowed under the heat spreader, so they must sit outside the spreader zone or a lower part must be found.
+- Output polymer capacitors leak up to 500 uA each: two of them alone can equal the whole 1 mA idle budget. Needs a ceramic-only output or a measured leakage figure.
+- Charge-enable pin drawn with the pull-down fitted (charger runs with a blank MCU at the safe 13.5 V / 3 A defaults) and the pull-up as an empty footprint: Gate 1 decision.
+- Parts with no datasheet file yet: 2N7002 (C8545), bootstrap Schottky V1FM10-M3/H (C3758930, voltage rating unconfirmed), FSV12100V (empty footprints), sense resistor WSL25125L000FEA (C844900), NTC header.

@@ -158,6 +158,29 @@ P("- Trade-off to decide at Gate 1: with no firmware (EN_MPPT = 0 at power-up, F
   "would give near-full fallback harvest but would stop the charger tracking a half-shaded string. Recommended: the low floor, "
   "because firmware MPPT is the normal mode and shade is the normal condition.\n")
 
+# ---------------------------------------------------------------- 4b. ACOV if the 54 V TVS is approved
+P("\n### 4b. Variant if the 54 V PV TVS is approved (D-011): ACOV must sit between cold Voc and 54 V\n")
+P("PWR-001 wants ACOV above the cold Voc (51.64 V, design 52 V) and below the TVS stand-off. With a 54 V part the window is 2.4 V wide, "
+  "so the divider needs 0.1 % resistors from the E192 series and the target is 53.0 V.\n")
+ACOV_B = 53.04  # centres the window between 51.64 V and 54 V given the reference spread
+r3b = nearest(S * VREF_ACOV[1] / ACOV_B, 192)
+r2b = nearest(S * VREF_ACUV[1] / acuv_t - r3b, 192)
+Sb = RAC1 + r2b + r3b
+P("| Resistor | Value |\n|---|---|")
+P(f"| R1 (VAC to ACUV) | {fmt(RAC1)} 0.1% |\n| R2 (ACUV to ACOV) | {fmt(r2b)} 0.1% |\n| R3 (ACOV to PGND) | {fmt(r3b)} 0.1% |\n")
+P("| Threshold | Min | Typ | Max |\n|---|---|---|---|")
+for tol, lab in ((0.0, "IC reference spread only"), (0.002, "plus 0.1 % resistors, worst case"), (0.02, "plus 1 % resistors, worst case")):
+    lo = VREF_ACOV[0] * Sb / r3b * (1 - tol)
+    hi = VREF_ACOV[2] * Sb / r3b * (1 + tol)
+    P(f"| ACOV, {lab} (V) | {lo:.2f} | {VREF_ACOV[1] * Sb / r3b:.2f} | {hi:.2f} |")
+uvb = [v * Sb / (r2b + r3b) for v in VREF_ACUV]
+dpb = [v * Sb / (r2b + r3b) for v in VACUV_DPM]
+P(f"| ACUV, charging stops below (V) | {uvb[0]:.2f} | {uvb[1]:.2f} | {uvb[2]:.2f} |")
+P(f"| Input-regulation floor, no firmware (V) | {dpb[0]:.2f} | {dpb[1]:.2f} | {dpb[2]:.2f} |")
+P("\n- With 0.1 % resistors the ACOV minimum stays above the 51.64 V cold Voc and the maximum under 54 V. With 1 % resistors it does not: the minimum falls below the cold Voc, which would lock the charger out on the coldest mornings.")
+P("- The margin between cold Voc and the ACOV minimum is about 0.5 V. If the real panel's temperature coefficient is worse than the assumed -0.35 %/C the charger stops at dawn on the coldest days until the string voltage sags under load. This is the price of the lower TVS; it only bites in the Dallas burn-in case, not at Salonga (47.6 V).")
+P("- `state/intent/B01_charger.yaml` currently carries the section 4 values (64.9 k / 22.6 k). It takes these values if D-011 is approved.\n")
+
 # ---------------------------------------------------------------- 5. TS divider
 P("## 5. Battery temperature window: TS divider for 0 to 45 C (PWR-006, F-11)\n")
 P("The register options for the hot cut-off are 50 / 55 / 60 / 65 C only, and registers are lost on a watchdog reset. "
