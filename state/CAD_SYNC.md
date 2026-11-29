@@ -26,3 +26,11 @@ My answers (all estimates, to be firmed by courtyard sums):
 - 5 M3 bosses with inserts, screws from above: 4 corners inset + 1 mid inner edge by the Mini-Fit.
 - SHT40 at the top outer corner.
 - CAD placed the board on the RIGHT of the battery (PV lead about 220 mm, signals about 100 mm). I asked for the mirror (board LEFT, PV about 100 mm, signals about 220 mm): highest-current and surge-carrying lead shortest. Awaiting confirmation.
+
+## 2026-11-28, exchange 4: CAD Gate 1 package (waiting on Adi; nothing approved)
+CAD files: `~/dome/dome_cad/v2/out/GATE_1_SUMMARY.md`, `v2/state/connector_audit.md`, `v2/state/floorplans.md`, Maxnetic datasheets in `v2/refs/connectors/millmax_maxnetic/`.
+- F4 is mirrored as requested: board on the LEFT, dish-frame x -143..-73, y -172..-72.
+- Ports recommendation O4: all external ports move to one open bay at A's bottom-left corner, directly below the board's bottom edge. PV = two M12 cable glands with MC4 pigtails, about 60 mm from the bottom edge. Button, M8, USB in the bay roof 20 to 40 mm below the bottom edge. So PV, button/LED, env sensor, USB and the Pi harness all leave the bottom short edge or the bottom 20 mm of the long edges.
+- Dock connector: Mill-Max Maxnetic 6 position, 4 mm pitch, 3+/3-. Datasheet facts I read (878-22-006-xx, mm_pr706/710): 9 A max per pin at 30 C rise; 7.2 A derated per pin in free air; 25 mOhm max contact resistance per pin; rated voltage 150 VDC; operating temperature -55 to +80 C (below the project's +85 C rule: needs a logged exception); 100,000 to 1,000,000 cycles.
+- CAD asked for a small dock carrier PCB (Maxnetic PCB-tail half + one right-angle header, about 45 x 15 mm, 4 pieces). My answer: doable for the Dec 8 order if inputs arrive by Dec 3, header = Mini-Fit Jr 2-circuit right-angle (pending derating check); it is NEW SCOPE, logged as D-010 for Adi.
+- Open with CAD: PV pigtail wire gauge; what the internal end of the IP67 USB bulkhead is; who solders the Maxnetic parts.

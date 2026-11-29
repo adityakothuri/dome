@@ -1,0 +1,2317 @@
+
+=== PAGE 1 ===
+                               Product             Order             Technical                 Tools &                         Support &
+                               Folder              Now               Documents                 Software                        Community
+
+
+
+                                                                                                                                                              TCA9803
+                                                                                                         SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+                            TCA9803 Level-Translating I2C Bus Buffer/Repeater
+1 Features                                                                        3 Description
+•
+1   Two-channel bidirectional buffer                                              The TCA9803 is a dual-channel bidirectional buffer
+                                                                                  intended for I2C bus and SMBus/PMBus systems. It
+•   Integrated current source on B-side, requires no                              provides bidirectional level shifting (up-translation and
+    external B-side resistors                                                     down-translation) between low voltages (down to 0.8
+•   Ultra-low power consumption                                                   V) and higher voltages (1.65 V to 3.6 V). The
+•   No static-voltage offset, low VOL                                             TCA9803 features an internal current source on the
+                                                                                  B-side of the device, allowing the removal of external
+•   I2C bus and SMBus compatible
+                                                                                  pull-up resistors on the B-side. The current source
+•   Operating supply voltage range of 0.8 V to 3.6 V                              also provides an improved rise time and ultra-low
+    on A-side                                                                     power consumption.
+•   Operating supply voltage range of 1.65 V to 3.6 V                             The TCA9803 is able to provide true buffering (rather
+    on B-side                                                                     than a pass-FET solution) without using a static
+•   Active-high repeater enable input                                             voltage offset or incremental offset. This means that
+•   Powered-off high impedance I2C bus pins on A-                                 the VOL on both the A and B sides of the TCA9803
+    side                                                                          are very low (approximately 0.2 V), helping to
+                                                                                  eliminate communication issues as a result of fixed
+•   Powered-off back-power protection I2C bus pins                                VIL thresholds. Another key feature of the TCA9803 is
+•   Support for clock stretching and multiple master                              that there are no power sequencing requirements, or
+    arbitration                                                                   power supply dependencies. VCCA can be greater
+•   Family of current source options from 0.5 mA to 3                             than, less than, or equal to VCCB. This gives the
+                                                                                  system designer flexibility with how the TCA9803 is
+    mA
+                                                                                  used.
+2 Applications                                                                    The TCA9803 is part of a four device family with
+                                                                                  varying current source strengths (see the Device
+•   Servers                                                                       Comparison Table).
+•   Routers (routing equipment)
+•   Industrial equipment                                                                                         Device Information(1)
+•   Personal computers                                                              PART NUMBER                                PACKAGE                BODY SIZE (NOM)
+                                                                                  TCA9803                            VSSOP (8)                        3.00 mm × 3.00 mm
+•   Power-sensitive applications
+                                                                                  (1) For all available packages, see the orderable addendum at
+                                                                                      the end of the data sheet.
+
+                                                                                                                  Device Comparison
+                                                                                                  Part Number                                       ICS: Current Source
+                                                                                                                                                       Value (Typical)
+                                                                                                      TCA9800                                            0.54 mA
+                                                                                                      TCA9801                                             1.1 mA
+                                                                                                      TCA9802                                             2.2 mA
+                                                                                                      TCA9803                                             3.3 mA
+
+                                                           Simplified Schematic
+
+
+                                                                 1                   8
+                                                                VCCA                VCCB
+                                                            3   SDAA                SDAB   6
+
+                             I2C or SMBus Master
+                                                            2   SCLA    TCA9803                                       I2C Slave Devices
+                                (e.g. Processor)
+
+                                                            5   EN                  SCLB   7
+                                                                         GND
+                                                                           4
+
+
+
+                                                                                                 Copyright © 2017, Texas Instruments Incorporated
+
+
+
+1
+
+
+
+
+      An IMPORTANT NOTICE at the end of this data sheet addresses availability, warranty, changes, use in safety-critical applications,
+      intellectual property matters and other important disclaimers. PRODUCTION DATA.
+
+=== PAGE 2 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                                                        www.ti.com
+
+
+                                                                          Table of Contents
+    1   Features .................................................................. 1              9.2 Functional Block Diagram ....................................... 11
+    2   Applications ........................................................... 1                 9.3 Feature Description................................................. 12
+    3   Description ............................................................. 1                9.4 Device Functional Modes........................................ 13
+    4   Revision History..................................................... 2              10 Application and Implementation........................ 16
+                                                                                                   10.1 Application Information.......................................... 16
+    5   Device Comparison Table..................................... 3
+                                                                                                   10.2 Typical Application ................................................ 18
+    6   Pin Configuration and Functions ......................... 3
+                                                                                             11 Power Supply Recommendations ..................... 29
+    7   Specifications......................................................... 4
+        7.1    Absolute Maximum Ratings ...................................... 4             12 Layout................................................................... 30
+                                                                                                   12.1 Layout Guidelines ................................................. 30
+        7.2    ESD Ratings.............................................................. 4
+                                                                                                   12.2 Layout Example .................................................... 30
+        7.3    Recommended Operating Conditions....................... 4
+        7.4    Thermal Information .................................................. 4      13 Device and Documentation Support ................. 31
+        7.5    Electrical Characteristics........................................... 5             13.1    Documentation Support ........................................ 31
+        7.6    Timing Requirements ................................................ 6              13.2    Receiving Notification of Documentation Updates 31
+        7.7    Switching Characteristics .......................................... 6              13.3    Support Resources ............................................... 31
+        7.8    Typical Characteristics .............................................. 7            13.4    Trademarks ........................................................... 31
+                                                                                                   13.5    Electrostatic Discharge Caution ............................ 31
+    8   Parameter Measurement Information .................. 9
+                                                                                                   13.6    Glossary ................................................................ 31
+    9   Detailed Description ............................................ 10
+        9.1 Overview ................................................................. 10    14 Mechanical, Packaging, and Orderable
+                                                                                                Information ........................................................... 31
+
+
+
+4 Revision History
+Changes from Revision A (March 2017) to Revision B                                                                                                                            Page
+
+•   Added last sentence: "When enable is a logic LOW while VCCB is powered on, the internal current source on B
+    side is still enabled...." to the Active-High Repeater Enable Input section........................................................................... 12
+
+
+Changes from Original (March 2017) to Revision A                                                                                                                              Page
+
+•   Updated ICS typical values in Device Comparison Table........................................................................................................ 3
+
+
+
+
+2       Submit Documentation Feedback                                                                         Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                                        Product Folder Links: TCA9803
+
+=== PAGE 3 ===
+                                                                                                                                     TCA9803
+www.ti.com                                                                                      SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+5 Device Comparison Table
+
+                                     Part Number                                                   ICS: Current Source Value (Typical)
+                                        TCA9800                                                                 0.54 mA
+                                        TCA9801                                                                  1.1 mA
+                                        TCA9802                                                                  2.2 mA
+                                        TCA9803                                                                  3.3 mA
+
+
+
+6 Pin Configuration and Functions
+
+                                                                     DGK Package
+                                                                     8-Pin VSSOP
+                                                                       Top View
+
+
+
+                                                  VCCA           1                  8      VCCB
+
+                                                    SCLA         2                  7      SCLB
+
+                                                    SDAA         3                  6      SDAB
+
+                                                    GND          4                  5      EN
+
+
+
+                                                               Not to scale
+
+
+                                                                 Pin Functions
+        PIN
+                            TYPE                                                        DESCRIPTION
+NO.         NAME
+1           VCCA           Supply          A-side supply voltage (0.8 V to 3.6 V)
+2             SCLA           I/O           Serial clock bus, A-side. Connect to VCCA through a pull-up resistor, even if unused
+3           SDAA             I/O           Serial data bus, A-side. Connect to VCCA through a pull-up resistor, even if unused
+4             GND             —            Ground
+5             EN               I           Active-high repeater enable input, referenced to VCCA
+                                           Serial data bus, B-side. Do NOT connect to VCCB through a pull-up resistor for proper operation. If
+6           SDAB             I/O
+                                           unused, leave floating
+                                           Serial clock bus, B-side. Do NOT connect to VCCB through a pull-up resistor for proper operation. If
+7             SCLB           I/O
+                                           unused, leave floating
+8           VCCB           Supply          B-side and device supply voltage (1.65 V to 3.6 V)
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                  Submit Documentation Feedback              3
+                                                           Product Folder Links: TCA9803
+
+=== PAGE 4 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                          www.ti.com
+
+
+7 Specifications
+7.1 Absolute Maximum Ratings
+over operating free-air temperature range (unless otherwise noted) (1)
+                                                                                                           MIN              MAX             UNIT
+VCCA                         Supply voltage on A-side                                                      –0.5                 4            V
+VCCB                         Supply voltage on B-side                                                      –0.5                 4            V
+VEN                          Enable input voltage                                                          –0.5                 4            V
+VI/O                         I2C bus voltage                                                               –0.5                 4            V
+IOL                          Maximum SDAA, SCLA IOL current                                                                     20          mA
+                             Input clamp current (SDAB/SCLB)                                                                    –20         mA
+IIK
+                             Input clamp current (EN, VCCA, VCCB, SDAA, SCLA)                                                   –20         mA
+                             Output clamp current (SDAB/SCLB)                                                                   –20         mA
+IOK
+                             Output clamp current (EN, VCCA, VCCB, SDAA, SCLA)                                                  –20         mA
+Operating junction
+                             TJ                                                                                                 130          °C
+temperature
+Storage temperature          Tstg                                                                          –60                  150          °C
+
+(1)    Stresses beyond those listed under Absolute Maximum Ratings may cause permanent damage to the device. These are stress ratings
+       only and functional operation of the device at these or any other conditions beyond those indicated under Recommended Operating
+       Conditions is not implied. Exposure to absolute-maximum-rated conditions for extended periods may affect device reliability.
+
+7.2 ESD Ratings
+                                                                                                                 VALUE                UNIT
+                                               Human body model (HBM), per ANSI/ESDA/JEDEC JS-
+                                                                                                                  ±2000
+                                               001, all pins (1)
+V(ESD)            Electrostatic discharge                                                                                              V
+                                               Charged device model (CDM), per JEDEC specification
+                                                                                                                  ±1000
+                                               JESD22-C101, all pins (2)
+
+(1)    JEDEC document JEP155 states that 500-V HBM allows safe manufacturing with a standard ESD control process.
+(2)    JEDEC document JEP157 states that 250-V CDM allows safe manufacturing with a standard ESD control process.
+
+7.3 Recommended Operating Conditions
+over operating free-air temperature range (unless otherwise noted)
+                                                                                                MIN                  MAX              UNIT
+TA                 Operating free-air temperature                                                –40                  125              °C
+VCCA               Supply voltage                                                                0.8                      3.6          V
+VCCB               Supply voltage                                                               1.65                      3.6          V
+                                                 SDAA, SCLA                                          0                    3.6
+VI/O               Input-output voltage          SDAB, SCLB                                          0                    3.6          V
+                                                 EN                                                  0                    3.6
+
+
+7.4 Thermal Information
+                                                                                                     TCA9803
+                                                        (1)
+                                    THERMAL METRIC                                              DGK (VSSOP)                           UNIT
+                                                                                                     8 PINS
+RθJA                     Junction-to-ambient thermal resistance                                          174.1                        °C/W
+RθJC(top)                Junction-to-case (top) thermal resistance                                        85                          °C/W
+RθJB                     Junction-to-board thermal resistance                                            104.4                        °C/W
+ΨJT                      Junction-to-top characterization parameter                                      18.3                         °C/W
+ΨJB                      Junction-to-board characterization parameter                                    102.8                        °C/W
+
+(1)    For more information about traditional and new thermal metrics, see the Semiconductor and IC Package Thermal Metrics application
+       report.
+
+
+4         Submit Documentation Feedback                                                    Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                         Product Folder Links: TCA9803
+
+=== PAGE 5 ===
+                                                                                                                                         TCA9803
+www.ti.com                                                                                       SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+7.5 Electrical Characteristics
+over operating free-air temperature range (unless otherwise noted)
+                             PARAMETER                                         TEST CONDITIONS                  MIN TYP (1)      MAX       UNIT
+OUTPUT CHARACTERISTICS
+                                                     SDAA, SCLA         IOL = 6 mA, VILB = 0 V                          0.04     0.13
+VOL             Low-level output voltage                                                                                                     V
+                                                     SDAB, SCLB         VIA = 0 V                                       0.22     0.26
+IEXT-I (2)      Allowed input leakage current of ICS                    SDAB, SCLB                                 0              100       µA
+         (2)
+IEXT-O          Allowed output leakage current of ICS                   SDAB, SCLB                                 0              200       µA
+ICS             Current source value                                                                                      3.3               mA
+                Current source tolerance                                                                        –25                25       %
+INPUT CHARACTERISTICS
+REN             Enable pin pull-up                                                                              150      250      450       kΩ
+                                                                                                               0.7 ×
+                                                                        SDAA, SCLA                                               VCCA
+                                                                                                               VCCA
+                                                                                                               0.7 ×
+VIH             High-level input voltage                                SDAB, SCLB (3)                                           VCCB        V
+                                                                                                               VCCB
+                                                                                                               0.7 ×
+                                                                        EN                                                       VCCA
+                                                                                                               VCCA
+                                                                                                                                 0.3 ×
+                                                                        SDAA, SCLA                                 0
+                                                                                                                                 VCCA
+                                                                                                                                 0.3 ×
+VIL             Low-level input voltage                                 SDAB, SCLB (4) (3)                         0                         V
+                                                                                                                                 VCCB
+                                                                                                                                 0.3 ×
+                                                                        EN                                         0
+                                                                                                                                 VCCA
+IILC            Low-level input current contention                      SDAB, SCLB (4)                         1000                         µA
+RILC            Low-level allowed pull-down resistance                  SDAB, SCLB (3)                                            150       Ω
+CBUS            Bus capacitance limit                                   SDAB, SCLB (5)                             0              400       pF
+DC CHARACTERISTICS
+                                                                        VCCA rising and falling; VCCB =
+                                                     VCCA                                                        0.3    0.55       0.8
+                                                                        1.65 or 3.6 V
+UVLO            Under-voltage lock out                                                                                                       V
+                                                                        VCCB rising; VCCA = 0.8 or 3.6 V         1.3    1.51       1.6
+                                                     VCCB
+                                                                        VCCB falling; VCCA = 0.8 or 3.6 V        1.2      1.4      1.6
+                                                     SDAA = SCLA =      VCCA = 0.8 V                                      0.1        7
+                                                     VCCA or            VCCA = 1.8 V                                      0.1        8
+ICCA            Quiescent supply current for VCCA    GND, SDAB =                                                                            µA
+                                                     SCLB = open,       VCCA = 2.5 V                                      0.2        9
+                                                     EN = VCCA          VCCA = 3.6 V                                      0.2      12
+                                                     Both channels      VCCB = 1.8 V                                      44       75
+                                                     high, SDAA =
+                                                                        VCCB = 2.5 V                                      47       80
+                                                     SCLA = pulled
+                                                     up to                                                                                  µA
+                                                     VCCA, SDAB =
+                                                                        VCCB = 3.6 V                                      52       90
+                                                     SCLB = open,
+ICCB            Quiescent supply current for VCCB    EN = VCCA
+                                                     Both channels VCCB = 1.8 V                                           6.4      7.7
+                                                     low, SDAA =
+                                                                   VCCB = 2.5 V                                           6.5      7.8
+                                                     SCLA = GND.
+                                                                                                                                            mA
+                                                     SDAB = SCLB =
+                                                     open, EN =    VCCB = 3.6 V                                           6.7      7.9
+                                                     VCCA
+
+
+
+(1)    All typical values are at nominal supply voltage (1.8 V) and TA = 25 °C unless otherwise specified.
+(2)    SDAB, SCLB may not sink current from external sources. It is required that no source of external current be used on these pins for
+       proper device operation due to the internal current source.
+(3)    Parameter specified by design. Not tested in production.
+(4)    VIL specification is for the first low-level seen by the SDAB and SCLB pins. IILC must also be satisfied in order to be interpreted as a low.
+(5)    SDAB, SCLB have a maximum supported capacitive load for device operation. If this load capacitance maximum is violated, the device
+       does not function properly. SDAA, SCLA have no maximum capacitance limit.
+Copyright © 2017–2020, Texas Instruments Incorporated                                                     Submit Documentation Feedback            5
+                                                            Product Folder Links: TCA9803
+
+=== PAGE 6 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                              www.ti.com
+
+
+Electrical Characteristics (continued)
+over operating free-air temperature range (unless otherwise noted)
+                              PARAMETER                                        TEST CONDITIONS                      MIN TYP (1)     MAX          UNIT
+                                                                        VCCA = VCCB = 1.8 V,
+ICCA + ICCB Total quiescent supply current                              SDAA/SCLA = VCCA,                                    45                   µA
+                                                                        SDAB/SCLB = VCCB
+                                                                        VI = VCCA, EN = GND                                          ±10
+                                                     SDAA, SCLA
+II               Input leakage current                                  VI = GND, EN = GND                                           ±10          µA
+                                                     SDAB, SCLB         VCCB = 0 V, VI = 3.6 V                                       ±10
+                                                     SDAA, SCLA         VI = 0 V or 3.3 V, f = 1 MHz                          2       10
+CIO              I/O Capacitance                                                                                                                  pF
+                                                     SDAB, SCLB         VCCB = GND, VI = 0 V, f = 1 MHz                       8
+
+
+7.6 Timing Requirements
+                                   PARAMETER                                                 MIN             TYP           MAX             UNIT
+fSCL(MAX)         Max SCL clock frequency                                                    400                                           kHz
+                                                    Port A                                                     57             70
+                                                    Port B; VCCB = 1.65 V                                      11             25
+tr (1)            Rise time                                                                                                                 ns
+                                                    Port B; VCCB = 2.5 V                                       16             40
+                                                    Port B; VCCB = 3.6 V                                       24             65
+                                                    Port A                                                      9             30
+tf (1)            Fall time                                                                                                                 ns
+                                                    Port B                                                     35             75
+                                                    Port A to Port B                                           75           200
+tPHL (1)          Propagation delay high-to-low                                                                                             ns
+                                                    Port B to Port A                                           85           250
+                                                    Port A to Port B                                           15             90
+tPLH (1)          Propagation delay low-to-high                                                                                             ns
+                                                    Port B to Port A                                         120            260
+
+(1)      Times are specified with loads of 1.35 kΩ and 50 pF on A-side and 50 pF on B-side. Different load resistance and capacitance alter the
+         rise and fall times, thereby changing the propagation delay.
+
+7.7 Switching Characteristics
+over operating free-air temperature range (unless otherwise noted)
+                                   PARAMETER                                                 MIN            TYP            MAX             UNIT
+tstartup                 Startup time                                                                         60            350             µs
+ten                      Enable time                                                                         280           1000             ns
+tdis                     Disable time                                                                        700           1800             ns
+
+
+
+
+6           Submit Documentation Feedback                                                          Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                             Product Folder Links: TCA9803
+
+=== PAGE 7 ===
+                                                                                                                                                                                                                             TCA9803
+www.ti.com                                                                                                                                                                      SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+7.8 Typical Characteristics
+
+                                    3.4                                                                                                                     60
+                                                                                                                                                                          1.8 V
+                                                                                                                                                            55            2.5 V
+
+
+
+
+                                                                                                                         VOL - Output Low Voltage (mV)
+                                    3.3                                                                                                                     50            3.3 V
+
+
+
+
+       ICS - Current Source (mA)
+                                                                                                                                                            45
+                                                                                                                                                                  IOLA = 6 mA
+                                    3.2                                                                                                                     40
+                                                                                                                                                            35
+                                    3.1                                                                                                                     30
+                                                                                                                                                            25
+                                      3                                                            1.8 V                                                    20
+                                                                                                   2.5 V
+                                                                                                   3.3 V                                                    15
+                                    2.9                                                                                                                     10
+                                      -40      -25   -10    5    20 35 50 65 80            95     110 125                                                     -40      -25    -10      5    20 35 50 65 80             95   110 125
+                                                           TA - Ambient Temperature (°C)                   D001
+                                                                                                                                                                                      TA - Ambient Temperature (°C)              D002
+                                      Figure 1. Current Source vs Ambient Temperature for                                                                             Figure 2. A-Side Output Low Voltage vs Ambient
+                                                          Different VCCB                                                                                                Temperature for Different VCCB (IOLA = 6 mA)
+                                    210                                                                                                                     150
+                                                  -40qC                                                                                                                      -40qC
+                                    180           25qC                                                                                                                       25qC
+
+
+
+
+    VOL - Output Low Voltage (mV)                                                                                 VOL - Output Low Voltage (mV)
+                                                  85qC                                                                                                      125              85qC
+                                                  125qC                                                                                                                      125qC
+                                    150
+                                                                                                                                                            100
+                                    120       VCCB = 1.65 V                                                                                                            VCCB = 2.5 V
+                                                                                                                                                             75
+                                     90
+                                                                                                                                                             50
+                                     60
+
+                                     30                                                                                                                      25
+
+
+                                      0                                                                                                                       0
+                                          0      2     4      6     8   10    12     14    16     18   20                                                         0      2        4      6      8   10    12     14    16   18   20
+                                                           IOLA - Low Level Current (mA)                   D003
+                                                                                                                                                                                       IOLA - Low Level Current (mA)             D004
+                                    Figure 3. A-Side Output Low Voltage vs Low Level Current                                                                Figure 4. A-Side Output Low Voltage vs Low Level Current
+                                                  for Different TA (VCCB = 1.65 V)                                                                                         for Different TA (VCCB = 2.5 V)
+                                    120                                                                                                                       3
+                                                  -40qC                                                                                                                   0.8 V
+
+
+
+
+                                                                                                                     ICCA - Operating Current A-Side (µA)
+                                    105           25qC                                                                                                                    1.8 V
+                                                                                                                                                            2.5
+
+
+
+
+    VOL - Ouput Low Voltage (mV)
+                                                  85qC                                                                                                                    2.5 V
+                                     90           125qC                                                                                                                   3.6 V
+                                                                                                                                                              2
+                                     75
+
+                                     60                                                                                                                     1.5
+
+                                     45
+                                                                                                                                                              1
+                                     30
+                                                                                                                                                            0.5
+                                     15
+
+                                      0                                                                                                                       0
+                                          0      2     4      6     8   10    12     14    16     18   20                                                     -40       -25    -10     5    20 35 50 65 80             95   110 125
+                                                           IOLA - Low Level Current (mA)                   D005
+                                                                                                                                                                                      TA - Ambient Temperature (°C)              D006
+                                    Figure 5. A-Side Output Low Voltage vs Low Level Current                                                      Figure 6. Operating Current A-Side vs Ambient Temperature
+                                                   for Different TA (VCCB = 3.6 V)                                                                          for Different VCCA (A-Side = VCCA & GND)
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                                                                                                      Submit Documentation Feedback                7
+                                                                                                Product Folder Links: TCA9803
+
+=== PAGE 8 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                                                                                                      www.ti.com
+
+
+Typical Characteristics (continued)
+                                           65                                                                                                             7.5
+                                                     1.8 V                                                                                                          1.8 V
+
+
+
+
+    ICCB - Operating Current B-Side (µA)                                                                          ICCB - Operating Current B-Side (mA)
+                                                     2.5 V                                                                                                          2.5 V
+                                           60        3.3 V                                                                                                          3.3 V
+                                                                                                                                                         7.25
+
+                                           55 SDAB = VCCB                                                                                                     SDAB = GND
+                                              SCLB = VCCB                                                                                                   7 SCLB = GND
+                                           50
+                                                                                                                                                         6.75
+                                           45
+
+                                                                                                                                                          6.5
+                                           40
+
+
+                                           35                                                                                                            6.25
+                                             -40   -25   -10    5    20 35 50 65 80            95   110 125                                                 -40   -25   -10    5    20 35 50 65 80            95   110 125
+                                                               TA - Ambient Temperature (°C)             D007
+                                                                                                                                                                              TA - Ambient Temperature (°C)             D008
+                            Figure 7. Operating Current B-Side vs Ambient Temperature                                                                    Figure 8. Operating Current B-Side vs Ambient Temperature
+                                         for Different VCCB (B-Side = VCCB)                                                                                           for Different VCCB (B-Side = GND)
+
+
+
+
+8                                          Submit Documentation Feedback                                                                                                 Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                                                                Product Folder Links: TCA9803
+
+=== PAGE 9 ===
+                                                                                                                                                                  TCA9803
+www.ti.com                                                                                        SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+8 Parameter Measurement Information
+ External                                                                   External
+pull-down                                                                  pull-down      Off                   On                                          Off
+                Off             On                       Off
+ (A-side)                                                                   (B-side)
+
+
+                                                                            B Side                    tf:B                                               tr:B
+ A Side                      tf:B                 tr:A
+                                                                                       0.7 VCCB                                            tPLH:AB                      0.7 VCCB
+            0.7 VCCA                               0.7 VCCA
+                                                                                          0.3 VCCB           VOL (1)                           VOL (3)            0.3 VCCB
+                                                                                                                              VOL (2)
+                0.3 VCCA             0.3 VCCA
+
+                                                                                            tPHL:BA
+                   tPHL:AB                                                                                             tf:A                                tr:A
+                                          tf:A                   tr:B       A Side
+                                                                                                                                        tPLH:BA
+ B Side                                                                                         0.7 VCCA                                                 0.7 VCCA
+                                                  tPLH:AB
+                       0.7 VCCB                                 0.7 VCCB
+                                                                                                   0.3 VCCA                                         0.3 VCCA
+
+                             0.3 VCCB                       0.3 VCCB
+
+
+                                                                           1) The VOL of only the external device, pulling down on the bus
+                                                                           2) The VOL of both the external device and the TCA980x translator
+                                                                           3) The VOL of only the TCA980x, after the external device releases
+
+  Figure 9. Propagation Delay and Transition Times                          Figure 10. Propagation Delay for B-Side to A-Side
+                 for A-Side to B-Side
+
+                                                                                                                                   0.7 VCC B
+                 UVLOB                                                     SDAB
+  VCCB            (Max)                                                    SCLB                                                                          0.3 VCC B
+
+                  tstartup
+
+
+
+
+                              0.9 VCC A
+SDAA
+                                                                              EN                                  0.5 VCC A                                 0.5 VCC A
+SCLA
+
+
+
+                                                                            1) VCCA is powered, SDAA/SCLA are connected to GND
+
+   1) VCCA is powered, SDAB/SCLB are connected to GND
+               Figure 11. Startup Time (tstartup)                            Figure 12. Enable and Disable Time (ten and tdis)
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                           Submit Documentation Feedback                                  9
+                                                            Product Folder Links: TCA9803
+
+=== PAGE 10 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                           www.ti.com
+
+
+9 Detailed Description
+
+9.1 Overview
+The TCA9803 is a dual-channel bidirectional buffer intended for I2C bus and SMBus/PMBus systems. It provides
+bidirectional level shifting (up-translation and down-translation) between low voltages (down to 0.8 V) and higher
+voltages (1.65 V to 3.6 V). The TCA9803 features an internal current source on the B-side of the device, allowing
+the removal of external pull-up resistors on the B-side. The current source also provides an improved rise time
+and ultra-low power consumption.
+The TCA9803 is able to provide true buffering (rather than a pass-FET solution) without using a static voltage
+offset or incremental offset. This means that the VOL on both the A and B sides of the TCA9803 are very low
+(approximately 0.2 V), helping to eliminate communication issues as a result of fixed VIL thresholds. Another key
+feature of the TCA9803 is that there are no power sequencing requirements, or power supply dependencies.
+VCCA can be greater than, less than, or equal to VCCB. This gives the system designer flexibility with how the
+TCA9803 is used.
+The TCA9803 is part of a four device family with varying current source strengths (see the Device Comparison
+Table).
+
+
+
+
+10     Submit Documentation Feedback                                            Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                Product Folder Links: TCA9803
+
+=== PAGE 11 ===
+                                                                                                                                TCA9803
+www.ti.com                                                                                    SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+9.2 Functional Block Diagram
+
+                                                 VCCA                                       VCCB
+                                                        1                                     8
+
+                                                                                                   VCCB
+
+
+                                                                                                          ICS
+                            3                                                                                     6
+                  SDAA                                                                                                SDAB
+
+
+
+
+                                                                                                   VCCB
+
+
+                                                                                                          ICS
+                           2                                                                                      7
+                 SCLA                                                                                                 SCLB
+
+
+
+
+                                          VCCA
+
+
+                                                REN
+                            5
+                     EN
+
+
+                                                                           4
+                                                                       GND
+            For proper device operation, no external current sources (pull-up resistors) must be used on the SDAB and SCLB
+            ports
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                 Submit Documentation Feedback     11
+                                                            Product Folder Links: TCA9803
+
+=== PAGE 12 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                           www.ti.com
+
+
+9.3 Feature Description
+9.3.1 Integrated Current Source
+The TCA980x family has an integrated current source on the B side. By using an integrated current source, the
+device is able to measure current to determine if an external device is pulling down on the bus or not. This
+innovative detection method removes the need for a static voltage offset on the B side.
+
+9.3.2 Ultra-Low Power Consumption
+The TCA980x family features ultra low power consumption, to help maximum battery life, or cut down on power
+dissipation in sensitive applications.
+
+9.3.3 No Static-Voltage Offset
+The TCA980x family has no static-voltage offset, which are commonly used in buffered translators to prevent a
+device lock-up situation where the buffer's own output low could trip the input low threshold. The removal of the
+static voltage offset is significant because it allows the device to have low a low VOL on the B side, which helps
+prevents communication issues that arise from connecting a static-voltage offset output device to an input with
+an input low threshold which is below the static voltage VOL.
+
+9.3.4 Active-High Repeater Enable Input
+The TCA980x has an active-high enable (EN) input with an internal pull-up to VCCA, which allows the user to
+select when the repeater is active. This can be used to isolate a badly behaved slave on power-up reset. The EN
+input must change state only when the global bus and repeater port are in an idle state. to prevent system or
+communication failures. When enable is a logic LOW while VCCB is powered on, the internal current source on
+B side is still enabled. The enable pin does not disable the internal current source.
+
+9.3.5 Powered Off High Impedance I2C Bus Pins on A-Side
+The SCLA and SDAA pins enters a high impedance state when either VCCA or VCCB fall below their UVLO
+voltages. These pins are safe to continue having I2C communication on, even when the device is disabled or has
+no power.
+The SCLB and SDAB pins remain powered by their current source (ICS), even when VCCA is below UVLO.
+When VCCB falls below UVLO, the current source turns off, and a weak pull-up is connected to prevent the B-
+pins from floating. This is intended behavior, because no external pull-up resistors are to be used on the SDAB
+or SCLB pins. This behavior prevents the bus pins from floating, and allows it to follow VCCB.
+
+9.3.6 Powered-Off Back-Power Protection for I2C Bus Pins
+All I2C bus pins has protection circuitry to prevent current from flowing to the VCC pins from the I2C bus pins.
+
+9.3.7 Clock Stretching and Multiple Master Arbitration Support
+The TCA980x family supports clock stretching and multiple master arbitration methods, and helps to minimize
+overshoot during these hand offs between master and slave (or multiple masters).
+
+
+
+
+12     Submit Documentation Feedback                                            Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                Product Folder Links: TCA9803
+
+=== PAGE 13 ===
+                                                                                                                                    TCA9803
+www.ti.com                                                                                    SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+9.4 Device Functional Modes
+Table 1 shows the TCA980x function table.
+
+                                                        Table 1. Enable Function Table
+                   INPUT
+                                                                                         FUNCTION
+                     EN
+                     L                                                                Outputs disabled
+                                                                                        SDAA = SDAB
+                     H
+                                                                                        SCLA = SCLB
+
+Table 2 lists the TCA980x B-Side current source functions.
+
+                                           Table 2. B-Side Current Source Function Table
+                   VCCB                                                                  FUNCTION
+                     L                                  Current sources disabled, weak pull-up is connected with back-power protection
+                     H                                                            Current sources enabled
+
+
+9.4.1 Device Operation Considerations
+
+9.4.1.1 B-Side Input Low (VIL/IILC/RILC)
+The TCA980x family utilizes the current source on the B side to determine whether an external device is driving
+the bus low, or if it is driving the bus low itself. As such, there are some parameters that must be met to ensure a
+successful transmission of a low from the B-side to the A-side. These parameters are listed in Table 3.
+
+                                             Table 3. B-side Input Low-Level Parameters
+             PARAMETER                                            SHORT DESCRIPTION                                 DETAILED INFORMATION
+                                         The input voltage that is interpreted as a low. On the B-side, IILC must
+VIL      Low-level input voltage                                                                                    See the VILC & IILC section
+                                         also be satisfied to maintain a low
+         Low-level input current         The minimum amount of current that an external device must be sinking
+IILC                                                                                                                See the VILC & IILC section
+         (contention)                    from the TCA980x to transmit a low. VIL must also be satisfied
+         Low-level allowed pull-         The maximum allowed pull-down resistance of an external device in
+RILC                                                                                                                   See the RILC section
+         down resistance                 order to successful transmit a low
+
+
+9.4.1.1.1 VILC & IILC
+The IILC parameter is the minimum amount of current that the external device must sink from the TCA980x in
+order for the TCA980x to accept the low on the B-side.
+In order for the TCA980x to accept a low on the B-side, both VIL and IILC parameters must be satisfied. In an idle
+bus condition (both A and B sides are high), meeting the VIL threshold with an external device pull-down meets
+the IILC requirement, since the pull-down has to sink the entire ICS (current source value) current before the
+voltage on the pin falls.
+In a contention situation (the A-side is being driven low externally, and the B-side is driven low by the TCA980x),
+the VIL requirement is already satisfied by the TCA980x alone (Since the output low voltage is less than the VIL
+threshold). In order for a device on the B-side to over-drive the A-side, it must sink the IILC value for the TCA980x
+to accept that the low is now being driven by the B-side. This helps reduce or eliminate overshoot during the
+hand off between a slave an master during a clock-stretching event, or an acknowledge.
+External pull-up resistors on the B-side are not allowed for this reason. As the additional current provided by
+them may hinder an external device from being able to satisfy the TCA980x's IILC requirement. For more
+information on this and allowed external current into the device, see the Input and Output Leakage Current (IEXT-
+I/IEXT-O) section.
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                  Submit Documentation Feedback          13
+                                                          Product Folder Links: TCA9803
+
+=== PAGE 14 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                     www.ti.com
+
+9.4.1.1.2 RILC
+The RILC parameter describes the maximum allowed pull-down resistance. This parameter comes from the
+combination of IILC and ICS, and states the maximum resistance that can satisfy the IILC parameter. Note that
+series resistors on the bus are going to affect this, as seen with other types of buffers (voltage delta across the
+series resistor. This increases the effective VOL of the external device pulling the bus low).
+The calculated resistance of the internal pull-down FET of an external device can be calculated from the VOL and
+IOL measurements of the external device in question using Equation 1. Take care to consider any series resistors
+placed in the path from the TCA980x to any external device. Note that RPD is the calculated resistance of the
+internal pull-down FET, and not a resistor to ground. This is for determining if the external device's output
+characteristics meet the TCA980x RILC requirement (150 Ω).
+         RPD    VOL / IOL
+                                                                                                                                             (1)
+
+9.4.1.2 Input and Output Leakage Current (IEXT-I/IEXT-O)
+The Input external current (IEXT-I) and output external current (IEXT-O) parameters describe the amount of parasitic
+current either injected into the device or pulled from the device (such as leakage from ESD cells) without
+affecting device operation as shown in Table 4.
+
+                                   Table 4. B-Side Input and Output Leakage Current
+                                                                                                                             DETAILED
+           PARAMETER                                             SHORT DESCRIPTION
+                                                                                                                           INFORMATION
+                                   Current that is external, but pulled up to supply, leaking current into the TCA980x      See the IEXT-I
+IEXT-I    Input leakage current
+                                   B-side. An example is a leaky ESD cell from VCC, or an external pull-up resistor.          section
+                                   Current that is pulled from the TCA980x B-side. ESD cells are the most common
+                                                                                                                            See the IEXT-O
+IEXT-O    Output leakage current   form of output leakage. Care must be taken not to violate this spec, otherwise the
+                                                                                                                               section
+                                   leakage current can create a false low.
+
+
+9.4.1.2.1 IEXT-I
+IEXT-I is a current source that is external to the TCA980x B-side, but leaks current into the device. This type of
+input leakage may not exceed the IEXT-I maximum spec, or else the minimum IILC value does not apply.
+
+                                     TCA980x              VCCB                                                  I2C Slave
+
+
+                                                                  ICS
+
+
+     A-Side                                                                B-Side
+
+
+
+
+                                                    Figure 13. IEXT-I Example
+
+As shown in Figure 13, IEXT-I is a source of additional current into the device, shown as a leaky ESD cell. The
+user must keep IEXT-I as close to 0 as possible, since the TCA980x has a current source as a pull-up internally,
+and uses this current source to help detect which side is driving a low. As IEXT-I increases, it increases the
+minimum IILC value, requiring that an external device sink more current from the TCA980x in order to transmit a
+low. There must be no external pull-up resistor on the B-side to contribute to IEXT-I.
+
+
+
+
+14       Submit Documentation Feedback                                                    Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                    Product Folder Links: TCA9803
+
+=== PAGE 15 ===
+                                                                                                                          TCA9803
+www.ti.com                                                                              SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+9.4.1.2.2 IEXT-O
+IEXT-O is an unintentional current from the TCA980x's internal current source that is external. Leaking ESD cells
+are a common contributor to leakage current. This type of input leakage may not exceed the IEXT-O maximum
+spec, or else the TCA980x can interpret this excessive current as an external device transmitting a low, causing
+the bus to latch. It is important to consider the total sum of I2C slave device's leakage to ground, and that it does
+not violate IEXT-O. An example showing a typical IEXT-O leakage path through an ESD cell is shown in Figure 14.
+
+                                          TCA980x            VCCB                                          I2C Slave
+
+
+                                                                    ICS
+
+
+      A-Side                                                                B-Side
+
+
+
+
+                                                        Figure 14. IEXT-O Example
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                          Submit Documentation Feedback      15
+                                                        Product Folder Links: TCA9803
+
+=== PAGE 16 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                           www.ti.com
+
+
+10 Application and Implementation
+
+                                                        NOTE
+            Information in the following applications sections is not part of the TI component
+            specification, and TI does not warrant its accuracy or completeness. TI’s customers are
+            responsible for determining suitability of components for their purposes. Customers should
+            validate and test their design implementation to confirm system functionality.
+
+
+10.1 Application Information
+10.1.1 Device Selection Guide
+The TCA980x family has 4 different variants, with different strengths of the internal current source as shown in
+Table 5.
+
+                                                Table 5. TCA980x Family
+                               Part Number                                              ICS: Current Source Value
+                                 TCA9800                                                          0.54 mA
+                                 TCA9801                                                           1.1 mA
+                                 TCA9802                                                           2.2 mA
+                                 TCA9803                                                           3.3 mA
+
+It is acceptable to select the TCA9803 as the default, since it is able to drive 400-pF bus capacitance loads at
+400 kHz. For system designers looking to optimize selection, see the Detailed Design Procedure section for
+single device for detailed examples of how to select a part number for a specific application.
+
+10.1.2 Special Considerations for the B-side
+The TCA980x supports many types of connections between other TCA980x and other buffers/translators. Care
+must be taken to ensure that all of the B-side requirements be satisfied. For example, FET/pass-gate based
+translators typically cannot be used on the B-side, because they require pull-up resistors on both sides, and
+when one side is pulling low, the FET/switch closes, likely causing IEXT-I to be violated (See the IEXT-I section for
+more information).
+The FET or Pass-Gate Translators and Buffered Translators/Level-shifters sections list some use-cases that are
+not supported or require special considerations when connected to the B-ports, note that these considerations
+only apply to the B-side of the TCA980x family.
+
+10.1.2.1 FET or Pass-Gate Translators
+Some translators are based on pass-gates for translation support. In most of the use cases, external pull-up
+resistors are required to pull the bus to the voltage rail.
+
+
+
+
+16     Submit Documentation Feedback                                            Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                Product Folder Links: TCA9803
+
+=== PAGE 17 ===
+                                                                                                                                     TCA9803
+www.ti.com                                                                                  SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+
+                            1.65 V                                       3.3 V                                  1.65 V
+
+
+
+
+                 5k                    5k                                                                5k              5k
+
+                                            VCCA        VCCB                               VCCB    VCCA
+
+                                                 TCA980x
+
+               SDA                          SDAA        SDAB                                                                  SDA
+
+                SCL                          SCLA       SCLB                                                                  SCL
+BUS
+                                                                                             FET Based
+MASTER                                                                                                                                    SLAVE
+400 kHz                                     EN                                                                                           400 kHz
+
+                                                                                                  Copyright © 2017, Texas Instruments Incorporated
+
+                            Figure 15. Incorrect B-Side Pass-Gate Based Translator Use Case
+
+
+                            1.65 V                                       3.3 V                                  1.65 V
+
+
+
+
+                                                               5k                 5k                     5k              5k
+
+                                            VCCB        VCCA                               VCCB    VCCA
+
+                                                 TCA980x
+
+               SDA                          SDAB        SDAA                                                                  SDA
+
+                SCL                          SCLB       SCLA                                                                  SCL
+BUS
+                                                                                             FET Based
+MASTER                                                                                                                                    SLAVE
+400 kHz                                     EN                                                                                           400 kHz
+                         Open Drain
+
+                                                                                                  Copyright © 2017, Texas Instruments Incorporated
+
+                                     Figure 16. A-Side Pass-Gate Based Translator Use Case
+
+As shown in Figure 15, it may appear that this use case is valid, but actually it is not. When either the TCA980x
+B-side or the slave pull down on the bus, the FET isolating the bus closes (low RDS_ON) and current from the 5-
+kΩ resistor is observed by the TCA980x, violating IEXT-I. See the IEXT-I section for more information.
+Figure 16 shows the correct way to pair with a FET base translator (connecting to the A-side).
+Rather than using a FET-based translator, it is recommended that a buffered translator be used, such as another
+TCA980x or a TCA9517. See the Typical Application section for single device for more information on concerns
+with B-side connections to buffered translators.
+
+10.1.2.2 Buffered Translators/Level-shifters
+The TCA980x family supports connections with buffered translators, but care must be taken to ensure that no
+operating conditions be violated. In a general sense, the following must be avoided on the B-side ports of the
+TCA980x:
+• Sources of current other than the individual TCA980x (B-side of the other TCA980x, external pull-up resistors,
+   current sources, rise time accelerators, etc)
+• Static-voltage offset buffer outputs (B-side of the TCA9517, etc)
+• Outputs with RILC (equivalent pull-down resistance) > 150 Ω
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                              Submit Documentation Feedback               17
+                                                           Product Folder Links: TCA9803
+
+=== PAGE 18 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                   www.ti.com
+
+
+It is important to note that these special operating requirements apply only to the B-side ports of the TCA980x.
+For example, the TCA9517 B-side can be safely connected to the A-side of the TCA980x, but not to the B-side of
+the TCA980x. However, it is OK to connect the A-side of the TCA9517 to the B-side (or A-side) of the TCA980x,
+because the A-side does not have a static voltage offset based output.
+Figure 17 shows an example of the incorrect connection on the B-side to a buffer with a static voltage offset
+output. The reason this is unacceptable is because the equivalent output resistance of the output buffer is
+greater than the maximum RILC allowed. See the RILC section for more information.
+
+                       1.65 V                                      3.3 V                                   1.65 V
+
+
+
+
+              5k                 5k                                                               5k                5k
+
+                                      VCCA      VCCB                                 VCCB     VCCA
+
+                                           TCA980x                                    T/PCA9517
+             SDA                      SDAA      SDAB                                 SDAB     SDAA                       SDA
+
+             SCL                       SCLA     SCLB                                 SCLB     SCLA                       SCL
+BUS
+MASTER                                                                                                                               SLAVE
+400 kHz                               EN                                                                                            400 kHz
+
+                                                                                             Copyright © 2017, Texas Instruments Incorporated
+
+                      Figure 17. Incorrect B-Side Static Voltage Offset Buffer Connection
+
+
+                       1.65 V                                      3.3 V                                     5V
+
+
+
+
+              5k                 5k                                                               5k                5k
+
+                                      VCCA      VCCB                                 VCCA     VCCB
+
+                                           TCA980x                                    T/PCA9517
+             SDA                      SDAA      SDAB                                 SDAA     SDAB                       SDA
+
+             SCL                       SCLA     SCLB                                 SCLA     SCLB                       SCL
+BUS
+MASTER                                                                                                                               SLAVE
+400 kHz                               EN                                                                                            400 kHz
+
+                                                                                             Copyright © 2017, Texas Instruments Incorporated
+
+                                 Figure 18. Correct Connection With Other Buffers
+
+
+                                                     NOTE
+            Decoupling capacitors are not shown to keep the illustration simple. Decoupling capacitors
+            (1 µF and 0.1 µF) must be placed close to each power supply pin.
+
+As shown in Figure 18, this connection is acceptable for use on the B-side ports of the TCA980x, because the
+equivalent RILC of the A-side of this example buffer is less than 150 Ω.
+
+10.2 Typical Application
+10.2.1 Single Device
+The typical application for the TCA980x family is to be used as a buffering translator, where the VCCA and VCCB
+are at different values in order to level-shift the I2C bus voltages.
+
+18     Submit Documentation Feedback                                                  Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                     Product Folder Links: TCA9803
+
+=== PAGE 19 ===
+                                                                                                                                 TCA9803
+www.ti.com                                                                                   SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+Typical Application (continued)
+It is critical to note that there are no external sources of current allowed on the B-side ports, since this can affect
+device operation as shown in the IEXT-I section.
+
+                                                  1.2 V                                     3.3 V
+
+
+
+                                      5k                    5k
+                                                                 VCCA VCCB
+                                                                  TCA980x
+                                    SDA                          SDAA SDAB                              SDA
+                                    SCL                          SCLA SCLB                              SCL
+                      BUS
+                      MASTER                                                                                       SLAVE
+                      400 kHz                                    EN                                               400 kHz
+                                                                              Copyright © 2017, Texas Instruments Incorporated
+
+                       Figure 19. Typical Level-Shifting Application Example (Master on A-side)
+
+
+                                                        NOTE
+               Decoupling capacitors are not shown to keep the illustration simple. Decoupling capacitors
+               (1 µF and 0.1 µF) must be placed close to each power supply pin.
+
+As shown in Figure 20, the I2C master can be on the B-side, and that it is ok to have VCCA > VCCB. The only
+requirements are that no external source of current (pull-up resistor or current source) be on the B-pins of the
+TCA980x, and that both VCCA/VCCB values are within the recommended range. As a note, since the EN pin is
+referenced to the VCCA supply voltage, when the master is on the A-side, the system designer must ensure that
+the enable pin voltage is pulled up to VCCA (either with an external or the internal pull-up resistor) to ensure that
+the device is enabled.
+
+                                                 1.65 V                                   3.3 V
+
+
+
+                                                                             5k                     5k
+                                                                 VCCB VCCA
+                                                                  TCA980x
+                                    SDA                          SDAB SDAA                              SDA
+                                    SCL                          SCLB SCLA                              SCL
+                      BUS
+                      MASTER                                                                                       SLAVE
+                      400 kHz                                    EN                                               400 kHz
+                                                                              Copyright © 2017, Texas Instruments Incorporated
+
+                       Figure 20. Typical Level-Shifting Application Example (Master on B-side)
+
+
+                                                        NOTE
+               Decoupling capacitors are not shown to keep the illustration simple. Decoupling capacitors
+               (1 µF and 0.1 µF) must be placed close to each power supply pin.
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                 Submit Documentation Feedback    19
+                                                          Product Folder Links: TCA9803
+
+=== PAGE 20 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                    www.ti.com
+
+
+Typical Application (continued)
+10.2.1.1 Design Requirements
+The system designer must first select the correct variant of the TCA980x family for the load. In order to do this,
+the information in Table 6 must be known. The setup in Figure 19 is used for these example design
+requirements.
+CL is the capacitance of the bus, including the pin capacitance of each slave device connected, and the
+capacitance of the board trace. It is possible to estimate the bus capacitance by summing up the pin
+capacitances of each slave device on the node (using 10-pF per slave is a safe estimate, since this is the
+maximum allowed per the I2C specification), but trace capacitance requires an estimation through simulation or
+by getting the capacitance per unit length from the board manufacturer.
+
+                                                  Table 6. Design Requirements
+     Parameter                           Description                   Acceptable Range                 Example Value/Target
+                          Load capacitance (bus capacitance) on B-
+          CL                                                              up to 400 pF                           100 pF
+                                            side
+           tr                             Rise time                       up to 300 ns                          ≤ 150 ns
+          VCCA                       VCCA supply voltage                   0.8 V-3.6 V                            1.2 V
+          VCCB                       VCCB supply voltage                  1.65 V-3.6 V                            3.3 V
+          fSCL                       I2C clock frequency                                                        400 kHz
+
+
+10.2.1.2 Detailed Design Procedure
+Selection of the correct device is important for designers wanting optimize power consumption while transmitting.
+Selecting the pull-up resistor required for the A-side is well documented already, see the I2C Bus Pullup Resistor
+Calculation application report. The rest of this section deals only with selection of a device based on the B-side
+design requirements.
+Since the B-ports of the TCA980x family have an integrated current source, the rise time is easily calculated with
+Equation 2. The graphs in the Application Curves section show the maximum capacitance load that each device
+can drive (based on minimum ICS value) to achieve a desired rise time, for different VCCB voltages.
+                     (0.4 u VCCB )
+     tr         CL
+                          I CS                                                                                                            (2)
+The target design requirements example is intended for 400-kHz I2C, so the appropriate selection graph to use is
+Figure 22, and specifically Figure 27 since VCCB supply voltage is 3.3 V. In Figure 21, the graph has the
+appropriate regions shaded to help illustrate how to select the appropriate device. When looking at the general
+selection graphs, note that voltage line shifts evenly between the 1.65 V and 3.6 V traces in the general selection
+graphs. For example, if VCCB in another example is 2.5 V, then the selection graph is based on a line in the
+middle of the 1.65 V and the 3.6 V trace.
+As shown in Figure 21, the shaded region is the appropriate region based on design requirements listed in
+Table 6. Any line that touches this shaded region is able to meet the design requirements. In this example, the
+TCA9803 and the TCA9802 both are able to satisfy the design requirements, since they both touch the shaded
+region. The TCA9800 and the TCA9801 both fall below the shaded region. While the TCA9801 is able to meet a
+rise time of about 190 ns at 100 pF (acceptable by the fast-mode rise time requirements), the design target in
+this example was ≤ 150 ns. This is a consideration a system designer can make, sacrificing rise time for a lower-
+power device, but in this example, the 150 ns limit is going to be upheld).
+
+
+
+
+20     Submit Documentation Feedback                                                     Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                       Product Folder Links: TCA9803
+
+=== PAGE 21 ===
+                                                                                                                                                            TCA9803
+www.ti.com                                                                                                                SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+                                                                     400
+                                                                                   TCA9800
+                                                                                   TCA9801
+                                                                                   TCA9802
+
+
+
+
+                                         Max Capacitance Load (pF)
+                                                                     300           TCA9803
+
+                                                                               VCCB = 3.3 V
+
+                                                                     200
+
+
+
+                                                                     100
+
+
+
+                                                                       0
+                                                                           0         50       100        150       200   250    300
+                                                                                                 tr - Rise Time (ns)             D001
+
+
+                          Figure 21. Selection Guide Based on Example Design Requirements
+
+
+                                                        NOTE
+               Decoupling capacitors are not shown to keep the illustration simple. Decoupling capacitors
+               (1 µF and 0.1 µF) must be placed close to each power supply pin.
+
+Based on the selection graph shown above, the TCA9802 is selected, since it is the lowest-power device's trace
+(grey trace) which touches the shaded region. The TCA9803 may also be used without any consequences.
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                                            Submit Documentation Feedback      21
+                                                                                      Product Folder Links: TCA9803
+
+=== PAGE 22 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                                                                                              www.ti.com
+
+
+10.2.1.3 Application Curves
+The application curves can be used to select the appropriate part for a given design requirement, or to estimate
+the rise-time.
+
+                                 400                                                                                                       400
+                                                                     TCA9803 (1.65 V)                                                                                          TCA9803 (1.65 V)
+
+
+                                 300                                                                                                       300
+
+
+
+
+     Max Capacitance (pF)                                                                                      Max Capacitance (pF)
+                                                  TCA9801 (1.65 V)                                                                                          TCA9801 (1.65 V)
+                                                                                       TCA9803 (3.6 V)                                                                                          TCA9803 (3.6 V)
+
+                                 200                                                                                                       200
+                                                                   TCA9802 (1.65 V)                                                                                         TCA9802 (1.65 V)
+                                             TCA9800 (1.65 V)                                                                                          TCA9800 (1.65 V)
+                                                                              TCA9802 (3.6 V)                                                                                          TCA9802 (3.6 V)
+                                 100                                                                                                       100
+
+                                                                                TCA9801 (3.6 V)                                                                                          TCA9801 (3.6 V)
+
+                                                                   TCA9800 (3.6 V)                                                                                          TCA9800 (3.6 V)
+                                   0                                                                                                         0
+                                       0     30    60      90     120 150 180 210        240     270   300                                       0     30    60     90     120 150 180 210        240     270   300
+                                                                tr - Rise Time (ns)                     D001
+                                                                                                                                                                         tr - Rise Time (ns)                     D001
+                                 Figure 22. Maximum Load Capacitance vs Rise Time (400-                                                    Figure 23. Maximum Load Capacitance vs Rise Time (100-
+                                                       kHz I2C)                                                                                                  kHz I2C)
+
+
+
+                                 400                                                                                                       400
+                                               TCA9800                                                                                                   TCA9800
+                                               TCA9801                                                                                                   TCA9801
+                                               TCA9802                                                                                                   TCA9802
+
+
+
+
+     Max Capacitance Load (pF)                                                                                 Max Capacitance Load (pF)
+                                 300           TCA9803                                                                                     300           TCA9803
+
+                                           VCCB = 1.65 V                                                                                             VCCB = 1.8 V
+
+                                 200                                                                                                       200
+
+
+
+                                 100                                                                                                       100
+
+
+
+                                   0                                                                                                         0
+                                       0          50        100        150       200       250         300                                       0          50       100        150       200       250         300
+                                                               tr - Rise Time (ns)                      D001
+                                                                                                                                                                        tr - Rise Time (ns)                      D001
+                                 Figure 24. Maximum Load Capacitance vs Rise Time (400-                                                    Figure 25. Maximum Load Capacitance vs Rise Time (400-
+                                                 kHz I2C, VCCB = 1.65 V)                                                                                    kHz I2C, VCCB = 1.8 V)
+
+                                 400                                                                                                       400
+                                               TCA9800                                                                                                   TCA9800
+                                               TCA9801                                                                                                   TCA9801
+                                               TCA9802                                                                                                   TCA9802
+
+
+
+
+     Max Capacitance Load (pF)                                                                                 Max Capacitance Load (pF)
+                                 300           TCA9803                                                                                     300           TCA9803
+
+                                           VCCB = 2.5 V                                                                                              VCCB = 3.3 V
+
+                                 200                                                                                                       200
+
+
+
+                                 100                                                                                                       100
+
+
+
+                                   0                                                                                                         0
+                                       0          50        100        150       200       250         300                                       0          50       100        150       200       250         300
+                                                               tr - Rise Time (ns)                      D001
+                                                                                                                                                                        tr - Rise Time (ns)                      D001
+                                 Figure 26. Maximum Load Capacitance vs Rise Time (400-                                                    Figure 27. Maximum Load Capacitance vs Rise Time (400-
+                                                  kHz I2C, VCCB = 2.5 V)                                                                                    kHz I2C, VCCB = 3.3 V)
+
+
+
+
+22                                Submit Documentation Feedback                                                                                              Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                                                            Product Folder Links: TCA9803
+
+=== PAGE 23 ===
+                                                                                                                                                                   TCA9803
+www.ti.com                                                                                                                     SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+                                                                      400
+                                                                                    TCA9800
+                                                                                    TCA9801
+                                                                                    TCA9802
+
+
+
+
+                                          Max Capacitance Load (pF)
+                                                                      300           TCA9803
+
+                                                                                VCCB = 3.6 V
+
+                                                                      200
+
+
+
+                                                                      100
+
+
+
+                                                                        0
+                                                                            0         50        100        150       200      250     300
+                                                                                                   tr - Rise Time (ns)                  D001
+                                 Figure 28. Maximum Load Capacitance vs Rise Time (400-kHz I2C, VCCB = 3.6 V)
+
+
+10.2.2 Buffering Without Level-Shifting
+The TCA980x family supports buffering use cases which do not need level-shifting or voltage-translation.
+It is critical to note that there are no external sources of current allowed on the B-side ports, since this can affect
+device operation as shown in the IEXT-I section.
+
+                                                                                                     2.5 V
+
+
+
+                                      5k                                                   5k
+                                                                                                VCCA VCCB
+                                                                                                 TCA980x
+                                    SDA                                                         SDAA SDAB                                   SDA
+                                    SCL                                                         SCLA SCLB                                   SCL
+                      BUS
+                      MASTER                                                                                                                         SLAVE
+                      400 kHz                                                                   EN                                                  400 kHz
+                                                                                                                Copyright © 2017, Texas Instruments Incorporated
+
+                                     Figure 29. Buffering Use Case Without Level-Shifting
+
+
+                                                          NOTE
+                 Decoupling capacitors are not shown to keep the illustration simple. Decoupling capacitors
+                 (1 µF and 0.1 µF) must be placed close to each power supply pin.
+
+
+10.2.2.1 Design Requirements
+The system designer must first select the correct variant of the TCA980x family for the load. In order to do this,
+the information in Table 7 must be known. The setup in Figure 29 is used for these example design
+requirements.
+
+                                                                                   Table 7. Design Requirements
+      Parameter                                               Description                                  Acceptable Range                     Example Value/Target
+                           Load capacitance (bus capacitance) on B-
+           CL                                                                                                  up to 400 pF                             200 pF
+                                             side
+            tr                                                        Rise time                                up to 300 ns                            ≤ 300 ns
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                                                   Submit Documentation Feedback    23
+                                                                                       Product Folder Links: TCA9803
+
+=== PAGE 24 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                                                  www.ti.com
+
+
+                                                               Table 7. Design Requirements (continued)
+     Parameter                                                Description                         Acceptable Range                    Example Value/Target
+        VCCA                    VCCA supply voltage                                                    0.8 V-3.6 V                              2.5 V
+        VCCB                    VCCB supply voltage                                                   1.65 V-3.6 V                              2.5 V
+        fSCL                     I2C clock frequency                                                                                          400 kHz
+
+
+10.2.2.2 Detailed Design Procedure
+Selecting the pull-up resistor required for the A-side is well documented already, see the I2C Bus Pullup Resistor
+Calculation application report. The rest of this section deals only with selection of a device based on the B-side
+design requirements.
+Selection process of each device is identical to the procedure described in the Device Selection Guide section,
+except that it must be done for each individual TCA980x. This section jumps straight to the selection graphs to
+show the selection process. See the Detailed Design Procedure section for single device for detailed information.
+As shown in Figure 30, the shaded region is the appropriate region based on design requirements listed in
+Table 7. Any line that touches this shaded region is able to meet the design requirements. In this example, the
+TCA9803, TCA9802, and TCA9801 are able to satisfy the design requirements, since they all touch the shaded
+region. The TCA9800 falls below the shaded region.
+Based on the selection graph shown above, the TCA9801 is selected, since it is the lowest-power device which
+touches the shaded region (red trace). The TCA9803 or the TCA9802 may also be used without any
+consequences.
+
+10.2.2.3 Application Curve
+                                                              400
+                                                                            TCA9800
+                                                                            TCA9801
+                                                                            TCA9802
+
+
+
+
+                                  Max Capacitance Load (pF)
+                                                              300           TCA9803
+
+                                                                        VCCB = 2.5 V
+
+                                                              200
+
+
+
+                                                              100
+
+
+
+                                                                0
+                                                                    0         50       100        150       200      250      300
+                                                                                          tr - Rise Time (ns)                  D001
+
+
+                     Figure 30. Selection Guide Based On Example Design Requirements
+
+10.2.3 Parallel Device Use Case
+The TCA980x family supports multiple TCA980x used in parallel. The A-sides of the TCA980x are allowed to be
+connected together.
+It is critical to note that there are no external sources of current allowed on the B-side ports, since this can affect
+device operation shown in the IEXT-I section.
+NOTE: B-sides of TCA980x devices may never be connected to each other, because the IEXT-I specification limit
+is violated. See the IEXT-I section for more information.
+NOTE: The B-side may not be connected to another translator if it uses a static-voltage offset. The RILC spec is
+violated since the static voltage offset adjusts the output resistance to ground to be outside of the RILC spec
+requirement, causing the TCA980x to be unable to recognize a low.
+
+
+
+
+24     Submit Documentation Feedback                                                                                   Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                                               Product Folder Links: TCA9803
+
+=== PAGE 25 ===
+                                                                                                                                  TCA9803
+www.ti.com                                                                                    SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+
+
+                                                 1.65 V                                       3.3 V
+
+
+
+                                      5k                    5k
+                                                                 VCCA VCCB
+                                                                  TCA980x
+                                    SDA                          SDAA SDAB                               SDA
+                                    SCL                          SCLA SCLB                               SCL
+                      BUS
+                      MASTER                                                                                        SLAVE
+                      400 kHz                                    EN                                                400 kHz
+
+
+                                                                      1.65 V              BUS B
+
+
+
+
+                                                                 VCCA VCCB
+                                                                  TCA980x
+                                                                 SDAA SDAB                               SDA
+                                                                 SCLA SCLB                               SCL
+                                                                                                                    SLAVE
+                                                                 EN                                                400 kHz
+
+
+                                               BUS A                                      BUS C
+                                                                               Copyright © 2017, Texas Instruments Incorporated
+
+                                                        Figure 31. Parallel Use Case
+
+
+                                                          NOTE
+                 Decoupling capacitors are not shown to keep the illustration simple. Decoupling capacitors
+                 (1 µF and 0.1 µF) must be placed close to each power supply pin.
+
+
+10.2.3.1 Design Requirements
+The system designer must first select the correct variant of the TCA980x family for the load. In order to do this,
+the information shown in Table 8 and Table 9 must be known. The setup in Figure 31 is used for these example
+design requirements.
+
+                                               Table 8. Design Requirements for Bus B
+      Parameter                            Description                    Acceptable Range                     Example Value/Target
+                           Load capacitance (bus capacitance) on B-
+           CL                                                                  up to 400 pF                            300 pF
+                                             side
+            tr                               Rise time                         up to 300 ns                           ≤ 300 ns
+          VCCA                         VCCA supply voltage                     0.8 V-3.6 V                              1.65 V
+          VCCB                         VCCB supply voltage                     1.65 V-3.6 V                             3.3 V
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                  Submit Documentation Feedback    25
+                                                          Product Folder Links: TCA9803
+
+=== PAGE 26 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                                                                                        www.ti.com
+
+
+                                                                     Table 8. Design Requirements for Bus B (continued)
+                                 Parameter                                 Description                    Acceptable Range                                                  Example Value/Target
+                                   fSCL                                I2C clock frequency                                                                                           400 kHz
+
+
+                                                                                Table 9. Design Requirements for Bus C
+                                 Parameter                                 Description                    Acceptable Range                                                  Example Value/Target
+                                                           Load capacitance (bus capacitance) on B-
+                                       CL                                                                                     up to 400 pF                                            40 pF
+                                                                             side
+                                       tr                                    Rise time                                         up to 300 ns                                         ≤ 300 ns
+                                   VCCA                               VCCA supply voltage                                               0.8 V-3.6 V                                   1.65 V
+                                   VCCB                               VCCB supply voltage                                      1.65 V-3.6 V                                           1.65 V
+                                   fSCL                                I2C clock frequency                                                                                           400 kHz
+
+
+10.2.3.2 Detailed Design Procedure
+Selecting the pull-up resistor required for the A-side (Bus A) is well documented already, see the I2C Bus Pullup
+Resistor Calculation application report. The rest of this section deals only with selection of a device based on the
+B-side design requirements.
+Selection process of each device is identical to the procedure described in the Device Selection Guide section,
+except that it must be done for each individual TCA980x. This section jumps straight to the selection graphs to
+show the selection process. See the Detailed Design Procedure section for single device for detailed information.
+Based on Figure 32, the TCA9802 or the TCA9803 are the devices which are able to meet the design
+requirements. The TCA9802 is the most optimized selection, but the TCA9803 can be used without issue.
+Based on Figure 33, all 4 variants of the TCA980x family meet the design requirements. The TCA9800 is the
+most optimized selection, but any of the variants can be used without issue.
+As the system designer, the choice can be made to go for the most optimized part selections (TCA9802 for bus
+B and TCA9800 for bus C), but it is also ok to use the TCA9802 or the TCA9803 on both busses, because they
+both satisfy the design requirements of both busses.
+
+10.2.3.3 Application Curves
+
+                                 400                                                                                                     400
+                                                TCA9800                                                                                                TCA9800
+                                                TCA9801                                                                                                TCA9801
+                                                TCA9802                                                                                                TCA9802
+
+
+
+
+     Max Capacitance Load (pF)                                                                              Max Capacitance Load (pF)
+                                 300            TCA9803                                                                                  300           TCA9803
+
+                                            VCCB = 3.3 V                                                                                           VCCB = 1.65 V
+
+                                 200                                                                                                     200
+
+
+
+                                 100                                                                                                     100
+
+
+
+                                   0                                                                                                       0
+                                       0          50        100        150       200     250     300                                           0         50        100        150       200    250      300
+                                                               tr - Rise Time (ns)                D001
+                                                                                                                                                                      tr - Rise Time (ns)                D001
+                                   Figure 32. Selection Guide Based On Example Design                                                      Figure 33. Selection Guide Based On Example Design
+                                                  Requirements for Bus B                                                                                  Requirements for Bus C
+
+
+10.2.4 Series Device Use Case
+The TCA980x family supports multiple TCA980x used in series. It is acceptable to connect A sides together, or
+have A sides connect to B sides, but B-sides may never be connected together.
+It is critical to note that there are no external sources of current allowed on the B-side ports, since this can affect
+device operation as shown in the IEXT-I section.
+26                                Submit Documentation Feedback                                                                                            Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                                                          Product Folder Links: TCA9803
+
+=== PAGE 27 ===
+                                                                                                                                        TCA9803
+www.ti.com                                                                                     SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+NOTE: B-sides of TCA980x devices may never be connected to each other, because the IEXT-I specification limit
+is violated. See the IEXT-I for more information.
+NOTE: The B-side may not be connected to another translator if it uses a static-voltage offset. The RILC spec is
+violated since the static voltage offset adjusts the output resistance to ground to be outside of the RILC spec
+requirement, causing the TCA980x to be unable to recognize a low.
+
+                           1.65 V                                      3.3 V                                      1.65 V
+
+
+
+                  5k                  5k
+                                            VCCA VCCB                                        VCCA VCCB
+                                             TCA980x                                           TCA980x
+                 SDA                        SDAA SDAB                                        SDAA SDAB                          SDA
+                 SCL                        SCLA SCLB                                        SCLA SCLB                          SCL
+BUS
+MASTER                                                                                                                                    SLAVE
+400 kHz                                     EN                                                EN                                         400 kHz
+
+
+                          BUS A                                       BUS B                                       BUS C
+                                                                                                     Copyright © 2017, Texas Instruments Incorporated
+
+
+                                                         Figure 34. Series Use Case
+
+
+                                                          NOTE
+                 Decoupling capacitors are not shown to keep the illustration simple. Decoupling capacitors
+                 (1 µF and 0.1 µF) must be placed close to each power supply pin.
+
+
+10.2.4.1 Design Requirements
+The system designer must first select the correct variant of the TCA980x family for the load. In order to do this,
+the information in Table 10 and Table 11 must be known. The setup in Figure 34 is used for these example
+design requirements.
+
+                                     Table 10. Design Requirements for Bus B / 1st TCA980x
+      Parameter                             Description                   Acceptable Range                   Example Value/Target
+                           Load capacitance (bus capacitance) on B-
+           CL                                                                  up to 400 pF                            300 pF
+                                             side
+            tr                               Rise time                         up to 300 ns                           ≤ 200 ns
+          VCCA                         VCCA supply voltage                     0.8 V-3.6 V                             1.65 V
+          VCCB                         VCCB supply voltage                     1.65 V-3.6 V                             3.3 V
+                                        2
+          fSCL                          I C clock frequency                                                           400 kHz
+
+
+                                    Table 11. Design Requirements for Bus C / 2nd TCA980x
+      Parameter                             Description                   Acceptable Range                   Example Value/Target
+                           Load capacitance (bus capacitance) on B-
+           CL                                                                  up to 400 pF                            100 pF
+                                             side
+            tr                               Rise time                         up to 300 ns                           ≤ 250 ns
+          VCCA                         VCCA supply voltage                     0.8 V-3.6 V                              3.3 V
+          VCCB                         VCCB supply voltage                     1.65 V-3.6 V                            1.65 V
+          fSCL                          I2C clock frequency                                                           400 kHz
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                                 Submit Documentation Feedback               27
+                                                          Product Folder Links: TCA9803
+
+=== PAGE 28 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                                                www.ti.com
+
+
+10.2.4.2 Detailed Design Procedure
+Selecting the pull-up resistor required for the A-side (Bus A) is well documented already, see the I2C Bus Pullup
+Resistor Calculation application report. The rest of this section deals only with selection of a device based on the
+B-side design requirements.
+Selection process of each device is identical to the procedure described in the Device Selection Guide section,
+except that it must be done for each individual TCA980x. This section jumps straight to the selection graphs to
+show the selection process. See the Detailed Design Procedure section for single device for detailed information.
+                                                              400
+                                                                            TCA9800
+                                                                            TCA9801
+                                                                            TCA9802
+
+
+
+
+                                  Max Capacitance Load (pF)
+                                                              300           TCA9803
+
+                                                                        VCCB = 3.3 V
+
+                                                              200
+
+
+
+                                                              100
+
+
+
+                                                                0
+                                                                    0         50        100        150       200   250      300
+                                                                                           tr - Rise Time (ns)               D001
+
+
+               Figure 35. Selection Guide Based On Example Design Requirements for Bus B
+
+Based on Figure 35, the TCA9803 is the only device which can satisfy the design requirements. Had the rise
+time requirement been ≤ 300 ns, then the TCA9802 also works, but the design requirement was 200 ns.
+Based on Figure 36, all 4 variants of the TCA980x family meet the design requirements. The TCA9800 is the
+most optimized selection, but any of the variants can be used without issue.
+As the system designer, the choice can be made to go for the most optimized part selections (TCA9803 for bus
+B and TCA9800 for bus C), but it is also ok to use the TCA9803 on both busses, because it can satisfy the
+design requirements of both busses.
+
+10.2.4.3 Application Curve
+                                                              400
+                                                                            TCA9800
+                                                                            TCA9801
+                                                                            TCA9802
+
+
+
+
+                                  Max Capacitance Load (pF)
+                                                              300           TCA9803
+
+                                                                        VCCB = 1.65 V
+
+                                                              200
+
+
+
+                                                              100
+
+
+
+                                                                0
+                                                                    0         50        100        150       200   250      300
+                                                                                           tr - Rise Time (ns)               D001
+
+
+                Figure 36. Selection Guide Based on Example Design Requirements for Bus C
+
+
+
+
+28     Submit Documentation Feedback                                                                                 Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                                               Product Folder Links: TCA9803
+
+=== PAGE 29 ===
+                                                                                                                          TCA9803
+www.ti.com                                                                              SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+11 Power Supply Recommendations
+The following need to be ensured when designing with the TCA980x family:
+• VCCA is within the recommended voltage range
+• VCCB is within the recommended voltage range
+There are no supply sequencing requirements, VCCA may ramp before, after, or at the same time as VCCB.
+There are no supply dependency requirements. VCCA may be greater than, less than, or equal to VCCB. Each
+supply has its own requirement of voltage range, but there is no required relationship between VCCA and VCCB
+values.
+It is recommended that decoupling capacitors be used on the power supplies (0.1 µF and 1 µF) and that they be
+placed as close as possible to the VCCA and VCCB pins.
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                          Submit Documentation Feedback      29
+                                                        Product Folder Links: TCA9803
+
+=== PAGE 30 ===
+TCA9803
+SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020                                                                                 www.ti.com
+
+
+12 Layout
+
+12.1 Layout Guidelines
+There are no special considerations required for most I2C translators, but there are common practices which are
+always recommended.
+It is recommended that decoupling capacitors be used on the power supplies (0.1 µF and 1 µF) and that they be
+placed as close as possible to the VCCA and VCCB pins.
+
+12.2 Layout Example
+
+                                        = Via to GND Plane
+
+
+
+            0402 Cap                                                                                               0402 Cap
+
+
+
+       To VCCA Plane        VCCA                                                             VCCB            To VCCB Plane
+
+
+
+                            SCLA                                                             SCLB
+
+
+
+                            SDAA                                                             SDAB
+
+
+
+                            GND                                                                EN
+
+
+
+
+                                       Figure 37. TCA980x DGK Layout Example
+
+
+
+
+30     Submit Documentation Feedback                                            Copyright © 2017–2020, Texas Instruments Incorporated
+
+                                                Product Folder Links: TCA9803
+
+=== PAGE 31 ===
+                                                                                                                            TCA9803
+www.ti.com                                                                              SCPS267B – MARCH 2017 – REVISED FEBRUARY 2020
+
+
+13 Device and Documentation Support
+
+13.1 Documentation Support
+For related documentation see the following:
+• I2C Bus Pull-Up Resistor Calculation
+• Maximum Clock Frequency of I2C Bus Using Repeaters
+• Introduction to Logic
+• Understanding the I2C Bus
+• Choosing the Correct I2C Device for New Designs
+
+13.2 Receiving Notification of Documentation Updates
+To receive notification of documentation updates, navigate to the device product folder on ti.com. In the upper
+right corner, click on Alert me to register and receive a weekly digest of any product information that has
+changed. For change details, review the revision history included in any revised document.
+
+13.3 Support Resources
+TI E2E™ support forums are an engineer's go-to source for fast, verified answers and design help — straight
+from the experts. Search existing answers or ask your own question to get the quick design help you need.
+Linked content is provided "AS IS" by the respective contributors. They do not constitute TI specifications and do
+not necessarily reflect TI's views; see TI's Terms of Use.
+
+13.4 Trademarks
+E2E is a trademark of Texas Instruments.
+All other trademarks are the property of their respective owners.
+13.5 Electrostatic Discharge Caution
+          This integrated circuit can be damaged by ESD. Texas Instruments recommends that all integrated circuits be handled with
+          appropriate precautions. Failure to observe proper handling and installation procedures can cause damage.
+          ESD damage can range from subtle performance degradation to complete device failure. Precision integrated circuits may be more
+          susceptible to damage because very small parametric changes could cause the device not to meet its published specifications.
+
+13.6 Glossary
+SLYZ022 — TI Glossary.
+   This glossary lists and explains terms, acronyms, and definitions.
+
+14 Mechanical, Packaging, and Orderable Information
+The following pages include mechanical, packaging, and orderable information. This information is the most
+current data available for the designated devices. This data is subject to change without notice and revision of
+this document. For browser-based versions of this data sheet, refer to the left-hand navigation.
+
+
+
+
+Copyright © 2017–2020, Texas Instruments Incorporated                                           Submit Documentation Feedback        31
+                                                        Product Folder Links: TCA9803
+
+=== PAGE 32 ===
+                                                                                                                                                                      PACKAGE OPTION ADDENDUM
+
+       www.ti.com                                                                                                                                                                                                    15-Jul-2026
+
+
+
+
+PACKAGING INFORMATION
+
+       Orderable part number          Status     Material type      Package | Pins      Package qty | Carrier        RoHS             Lead finish/              MSL rating/               Op temp (°C)          Part marking
+                                        (1)            (2)                                                             (3)            Ball material             Peak reflow                                           (6)
+                                                                                                                                            (4)                      (5)
+
+           TCA9803DGKR                Active      Production       VSSOP (DGK) | 8       2500 | LARGE T&R             Yes             NIPDAU | SN          Level-1-260C-UNLIM              -40 to 125                15C
+                                                                                                                                      | NIPDAUAG
+          TCA9803DGKR.A               Active      Production       VSSOP (DGK) | 8       2500 | LARGE T&R             Yes                NIPDAU            Level-1-260C-UNLIM              -40 to 125                15C
+           TCA9803DGKT                Active      Production       VSSOP (DGK) | 8        250 | SMALL T&R             Yes             NIPDAU | SN          Level-1-260C-UNLIM              -40 to 125                15C
+                                                                                                                                      | NIPDAUAG
+          TCA9803DGKT.A               Active      Production       VSSOP (DGK) | 8        250 | SMALL T&R             Yes                NIPDAU            Level-1-260C-UNLIM              -40 to 125                15C
+
+(1)
+      Status: For more details on status, see our product life cycle.
+
+(2)
+   Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance,
+reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional
+waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+
+(3)
+      RoHS values: Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+
+(4)
+   Lead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum
+column width.
+
+(5)
+  MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown.
+Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+
+(6)
+      Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two
+combined represent the entire part marking for that device.
+
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and
+makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative
+and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers
+and other limited information may not be available for release.
+
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+
+
+
+
+                                                                                                          Addendum-Page 1
+
+=== PAGE 33 ===
+                                                                              PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                                                      15-Apr-2026
+
+
+
+TAPE AND REEL INFORMATION
+
+       REEL DIMENSIONS                                                                     TAPE DIMENSIONS
+                                                                                      K0       P1
+
+
+
+                                                                                                                     B0 W
+                                        Reel
+                                      Diameter
+                                                                                   Cavity           A0
+                                                               A0   Dimension designed to accommodate the component width
+                                                               B0   Dimension designed to accommodate the component length
+                                                               K0   Dimension designed to accommodate the component thickness
+                                                               W    Overall width of the carrier tape
+                                                               P1   Pitch between successive cavity centers
+
+
+                                       Reel Width (W1)
+                              QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+
+                                                                                                    Sprocket Holes
+
+
+                                                 Q1       Q2          Q1    Q2
+
+                                                 Q3       Q4          Q3    Q4                  User Direction of Feed
+
+
+
+                                                           Pocket Quadrants
+
+
+*All dimensions are nominal
+             Device           Package Package Pins             SPQ        Reel   Reel   A0                 B0         K0     P1     W     Pin1
+                               Type Drawing                             Diameter Width (mm)               (mm)       (mm)   (mm)   (mm) Quadrant
+                                                                          (mm) W1 (mm)
+     TCA9803DGKR              VSSOP     DGK           8        2500        330.0        12.4        5.3    3.4       1.4    8.0    12.0    Q1
+     TCA9803DGKR              VSSOP     DGK           8        2500        330.0        12.4        5.3    3.4       1.4    8.0    12.0    Q1
+      TCA9803DGKT             VSSOP     DGK           8         250        330.0        12.4        5.3    3.4       1.4    8.0    12.0    Q1
+
+
+
+
+                                                                      Pack Materials-Page 1
+
+=== PAGE 34 ===
+                                                                PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                              15-Apr-2026
+
+
+
+ TAPE AND REEL BOX DIMENSIONS
+
+
+
+
+                                                               Width (mm)
+                                                                              H
+
+
+
+
+                      W                                   L
+
+
+
+
+*All dimensions are nominal
+             Device           Package Type   Package Drawing   Pins         SPQ    Length (mm)   Width (mm)   Height (mm)
+      TCA9803DGKR               VSSOP             DGK           8           2500      364.0        364.0         27.0
+      TCA9803DGKR               VSSOP             DGK           8           2500      353.0        353.0         32.0
+      TCA9803DGKT               VSSOP             DGK           8           250       353.0        353.0         32.0
+
+
+
+
+                                                        Pack Materials-Page 2
+
+=== PAGE 35 ===
+                                                                                                        PACKAGE OUTLINE
+DGK0008A                                                 SCALE 4.000
+                                                                                                VSSOP - 1.1 mm max height
+                                                                                                                 SMALL OUTLINE PACKAGE
+
+
+
+
+                                                                                                                   C
+                                          5.05
+                                               TYP
+          A                               4.75
+                                                                                                               0.1 C
+                                               PIN 1 INDEX AREA
+                                                                                                                                      SEATING
+                                                                                                                                      PLANE
+                                                                                         6X 0.65
+                                                                              8
+                1
+
+
+                                                                                            2X
+        3.1
+                                                                                           1.95
+        2.9
+       NOTE 3
+
+
+                4
+                                                                              5                 0.38
+                                                                                           8X
+                                                                                                0.25
+                                            3.1                                                  0.13   C A B
+                     B
+                                            2.9
+                                           NOTE 4
+
+
+
+
+                                                                                         0.23
+                                                                                         0.13
+
+
+
+
+                                          SEE DETAIL A
+                                                                                                   0.25
+                                                                                                   GAGE PLANE
+
+                                                                                                                                        1.1 MAX
+
+
+
+
+                                                                                                         0.7                              0.15
+                                                                                  0 -8                   0.4                              0.05
+                                                                                                                   DETAIL A
+                                                                                                                         A 20
+
+
+
+
+                                                                                                                       TYPICAL
+
+                                                                                                                                4214862/A 04/2023
+                                                                                                PowerPAD is a trademark of Texas Instruments.
+NOTES:
+
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+   per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not
+   exceed 0.15 mm per side.
+4. This dimension does not include interlead flash. Interlead flash shall not exceed 0.25 mm per side.
+5. Reference JEDEC registration MO-187.
+
+
+
+
+                                                                       www.ti.com
+
+=== PAGE 36 ===
+                                                                                          EXAMPLE BOARD LAYOUT
+                                                                                             TM
+DGK0008A                                                                                          VSSOP - 1.1 mm max height
+                                                                                                                  SMALL OUTLINE PACKAGE
+
+
+
+
+                                                                            SYMM
+                                        8X (1.4)                                                                    (R0.05) TYP
+
+
+
+                    8X (0.45)    1                                                                          8
+
+
+
+                                                                                                                 SYMM
+
+
+
+                       6X (0.65)
+                                                                                                            5
+                                   4
+
+
+                                                                                                                SEE DETAILS
+
+                                                                            (4.4)
+
+                                                       LAND PATTERN EXAMPLE
+                                                          EXPOSED METAL SHOWN
+                                                               SCALE: 15X
+
+
+
+
+                   SOLDER MASK                                                      METAL UNDER                   SOLDER MASK
+                                                      METAL
+                       OPENING                                                      SOLDER MASK                   OPENING
+
+
+          EXPOSED METAL                                                                                                  EXPOSED METAL
+
+                                        0.05 MAX                                                        0.05 MIN
+                                        ALL AROUND                                                      ALL AROUND
+
+                                NON-SOLDER MASK                                                    SOLDER MASK
+                                    DEFINED                                                          DEFINED
+                                  (PREFERRED)
+                                                           SOLDER MASK DETAILS
+                                                                   15.000
+
+
+
+
+                                                                                                                            4214862/A 04/2023
+NOTES: (continued)
+
+ 6. Publication IPC-7351 may have alternate designs.
+ 7. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+ 8. Vias are optional depending on application, refer to device data sheet. If any vias are implemented, refer to their locations shown
+    on this view. It is recommended that vias under paste be filled, plugged or tented.
+ 9. Size of metal pad may vary due to creepage requirement.
+
+
+
+
+                                                                             www.ti.com
+
+=== PAGE 37 ===
+                                                                              EXAMPLE STENCIL DESIGN
+                                                                                     TM
+DGK0008A                                                                                  VSSOP - 1.1 mm max height
+                                                                                                         SMALL OUTLINE PACKAGE
+
+
+
+
+                                                                SYMM
+
+                                        8X (1.4)                                                            (R0.05) TYP
+
+
+                     8X (0.45)      1                                                                8
+
+
+
+                                                                                                         SYMM
+
+
+
+                        6X (0.65)
+                                                                                                     5
+                                    4
+
+
+
+
+                                                                 (4.4)
+
+
+
+                                                   SOLDER PASTE EXAMPLE
+                                                              SCALE: 15X
+
+
+
+
+                                                                                                                  4214862/A 04/2023
+NOTES: (continued)
+
+11. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+    design recommendations.
+12. Board assembly site may have different recommendations for stencil design.
+
+
+
+
+                                                                 www.ti.com
+
+=== PAGE 38 ===
+                                         IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS”
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully
+indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources.
+TI’s products are provided subject to TI’s Terms of Sale, TI’s General Quality Guidelines, or other applicable terms available either on
+ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable
+warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, TI products
+are standard, catalog, general purpose devices.
+TI objects to and rejects any additional or different terms you may propose.
+IMPORTANT NOTICE
+
+                                                Copyright © 2026, Texas Instruments Incorporated
+                                                                Last updated 10/2025

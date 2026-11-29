@@ -79,6 +79,12 @@ Status: PROPOSED for Gate 1
 4. **Pi harness** gains a Pi 3.3 V wire for the ID EEPROM (F-15); CON-006's pin list grows by one.
 5. **Component height:** 5 mm top-side limit for power-stage parts is not achievable for the charger and boost inductors at these currents; proposal 8.0 mm, agreed with CAD (`state/CAD_SYNC.md`).
 
+## D-010  Dock carrier board (asked for by the CAD session)
+Status: PROPOSED, needs Adi's approval (new scope: a second, tiny PCB design not in the mega prompt)
+What: a 2-layer board of about 45 x 15 mm per B dock, carrying the Mill-Max Maxnetic PCB-tail half and one right-angle Mini-Fit Jr header, 3 pins paralleled per pole. 4 pieces (2 in A, 2 in the B packs). Why: Adi does not solder, and solder-cup Maxnetic parts would need hand-wired pigtails, which the no-pigtail rule (INT-001) forbids.
+Cost to the schedule: small if the outline and Maxnetic footprint arrive by Dec 3; it rides the same JLCPCB order. It gets the same checks as the main board (ERC, DRC, footprint audit against the Mill-Max drawing).
+Open: who solders the Maxnetic parts to the carrier (JLCPCB will not stock them); temperature-rating exception for the Maxnetic (+80 C max vs the +85 C rule, REL-001); up to 0.12 V and 0.9 W worst case across a dock at 7.3 A.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)
