@@ -10,8 +10,8 @@ Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-r
 import json
 import sys
 
-STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing", "up1", "up2") else "flush"
-FL = STYLE in ("flush", "kit", "wing", "up1", "up2")
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing", "up1", "up2", "rear") else "flush"
+FL = STYLE in ("flush", "kit", "wing", "up1", "up2", "rear")
 UP = STYLE in ("up1", "up2")                    # B packs upright beside the trapezoid, joined to it by one arm at mid height                 # kit = flush + the two B packs docked on the side walls
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
 sys.argv = [sys.argv[0], "across"]
@@ -85,7 +85,7 @@ elif STYLE in ("kit", "wing") or UP:
     P["port_buttonring"] = port((114.0, ye, 14.5), (0, -1, 0), **RING16)
     P["port_usb"] = port((-116.5, ye, 14.5), (0, -1, 0), **USBS)
     P["port_vent"] = port((-113.0, ye, 31.5), (0, -1, 0), **VENT8)
-elif STYLE == "flush":
+elif STYLE in ("flush", "rear"):
     P["port_pv1"] = port((118.0, ye, 13.0), (0, -1, 0), **LEADP)          # left end of the bottom wall: fixed solar lead
     P["port_vent"] = port((118.0, ye, 30.0), (0, -1, 0), **VENT8)
     P["port_usb"] = port((-118.0, ye, 15.0), (0, -1, 0), **USBS)           # right end of the bottom wall: AudioMoth USB
@@ -255,6 +255,37 @@ def a_dock_up(sgn):
     return dict(spring=place(spring, sgn), carrier=place(carrier, sgn)), place(cut, sgn)
 
 
+# ---------------------------------------------------------------- B packs laid on A's back face, side by side (rear style)
+# Reference geometry: dual battery plates (two packs side by side on one flat face) and lay-on snap packs with a face-on multi-pin connector.
+R_D0 = PV.TOP1_IN + PV.LID_T + 0.5              # 0.5 mm for a gasket between A's back and the pack
+R_T = 24.4                                      # 2.4 floor + 19 pack + 1.5 clear + 1.5 lid
+R_Y0, R_Y1 = ye, ye + 139.0
+R_CX, R_CY = 6.0, -75.0                         # connector centre: in a 14 mm zone along the packs' meeting edge, over the Pi board where A has depth under its lid
+
+
+def b_rear(sgn):
+    X = lambda a, b: sorted((sgn * a, sgn * b))
+    x0, x1 = 0.5, HW
+    outer = cq.Workplane(obj=box(*X(x0, x1), R_Y0, R_Y1, R_D0, R_D0 + R_T)).edges("|Z").fillet(8.0).faces(">Z").edges().chamfer(2.0).val()
+    lid = outer.intersect(box(-400, 400, -400, 400, R_D0 + R_T - 1.5, R_D0 + R_T + 1))
+    cavity = box(*X(x0 + 2.4, x1 - 2.4), R_Y0 + 2.4, R_Y1 - 2.4, R_D0 + 2.4, R_D0 + R_T - 1.5)
+    target = box(*X(R_CX - 4, R_CX + 4), R_CY - 19, R_CY + 19, R_D0 - 0.4, R_D0 + 11.3)
+    shell = outer.cut(lid).cut(cavity).cut(target).clean()
+    cell = box(*X(x1 - 3.4 - 109.0, x1 - 3.4), R_Y0 + 3.5, R_Y0 + 135.5, R_D0 + 2.9, R_D0 + 21.9)
+    return dict(shell=shell, lid=lid, cell=cell, target=target)
+
+
+def a_dock_rear(sgn):
+    X = lambda a, b: sorted((sgn * a, sgn * b))
+    top = PV.TOP1_IN + PV.LID_T
+    spring = box(*X(R_CX - 3, R_CX + 3), R_CY - 19, R_CY + 19, top - 6.5, top + 0.4).fuse(box(*X(R_CX - 1, R_CX + 1), R_CY - 11, R_CY + 11, top - 11.3, top - 8.1))
+    carrier = box(*X(R_CX - 5, R_CX + 5), R_CY - 21, R_CY + 21, top - 8.1, top - 6.5)
+    cut = box(*X(R_CX - 3.2, R_CX + 3.2), R_CY - 19.2, R_CY + 19.2, top - 3, top + 1)
+    pegs = cyl((sgn * 60.0, R_Y0 + 20.0, top), (0, 0, 1), 3.0, 4.0).fuse(cyl((sgn * 105.0, R_Y0 + 20.0, top), (0, 0, 1), 3.0, 4.0))
+    latch = box(*X(30, 52), R_Y1 + 0.3, R_Y1 + 6.0, top, top + 7.0)                     # sprung catch on A's back at the pack's upper edge (block only)
+    return dict(spring=spring, carrier=carrier, pegs=pegs, latch=latch), cut
+
+
 def wire(pts, r, t0, t1):
     vs = [V(*q) for q in pts]
     edge = cq.Edge.makeSpline(vs, tangents=[V(*t0), V(*t1)])
@@ -296,6 +327,14 @@ def main():
             AD.update({f"dock_{k}{n}": v for k, v in d.items()})
             b = b_wing(sgn)
             BP.update({f"bshell_{n}": b["shell"], f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"], f"bfuse_{n}": b["fuse"], f"bpins_{n}": b["pins"]})
+    LIDCUT = []
+    if STYLE == "rear":
+        for sgn, n in ((1, "L"), (-1, "R")):
+            d, cut = a_dock_rear(sgn)
+            LIDCUT.append(cut)
+            AD.update({f"dock_{k}{n}": v for k, v in d.items()})
+            b = b_rear(sgn)
+            BP.update({f"bshell_{n}": b["shell"].cut(d["pegs"]), f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"]})
     if UP:
         for sgn, n in ((1, "L"), (-1, "R")):
             d, cut = a_dock_up(sgn)
@@ -318,10 +357,12 @@ def main():
         for sgn in (1, -1):
             x0, x1 = sorted((sgn * NX, sgn * 200.0))
             lid = lid.cut(box(x0, x1, ye - 20, NY, -100, 200))
+    for c in LIDCUT:
+        lid = lid.cut(c)
     check("base is one valid solid", base.isValid() and len(base.Solids()) == 1, f"{len(base.Solids())} solid(s)")
     inner = {k: (v.mirror("YZ") if k.startswith(("pi_", "board")) else v) for k, v in dict(battery=PV.battery(), **PV.pi_stack(), **PV.board()).items()}
     ports = {k: v[0] for k, v in P.items()}
-    if STYLE in ("kit", "wing") or UP:
+    if STYLE in ("kit", "wing", "rear") or UP:
         bad = []
         for k, sld in AD.items():
             for a, t in list(inner.items()) + list(ports.items()) + list(WIRES.items()):
@@ -332,10 +373,12 @@ def main():
             for a in [q for q in (f"bcell_{n}", f"bfuse_{n}") if q in BP]:
                 if BA.vol_common(sh, BP[a]) > 0.01:
                     bad.append(f"bshell_{n} / {a}")
-            v = BA.vol_common(sh, base) + BA.vol_common(BP[f"bpins_{n}"], base)
+            v = BA.vol_common(sh, base) + (BA.vol_common(BP[f"bpins_{n}"], base) if f"bpins_{n}" in BP else BA.vol_common(sh, lid) + sum(BA.vol_common(sh, q) for q in LEADS.values()) + sum(BA.vol_common(sh, q) for q in ports.values()))
             if v > 0.01:
                 bad.append(f"B pack {n} / A shell {v:.1f} mm3")
         check("docks: spring halves and carriers clear of A's parts and ports; B packs clear of A; B contents inside their shells", not bad, ", ".join(bad))
+        if STYLE == "rear":
+            check("thickness with the packs on", True, f"{R_D0 + R_T:.1f} behind the recess floor over the lower {R_Y1 - R_Y0:.0f} mm; {PV.TOP1_IN + PV.LID_T:.1f} above that and with the packs off")
         bbx = BP["bshell_L"].BoundingBox()
         check("kit size", True, f"{2 * bbx.xmax:.0f} wide with both B packs; B shell {UP_W if UP else (W_WP if STYLE == 'wing' else B_OUT):.1f} x {B_LEN:.0f} x {B_T:.1f}, back face flush with A; B spans y {bbx.ymin:.0f}..{bbx.ymax:.0f}")
     for k, s in inner.items():
@@ -382,7 +425,7 @@ def main():
         abb = ad.BoundingBox()
         check("v1 latch plate (v41 adapter, as it is) fits under this box without touching it", v < 1.0,
               f"{v:.1f} mm3 common; plate spans x {abb.xmin:.0f}..{abb.xmax:.0f}, y {abb.ymin:.0f}..{abb.ymax:.0f}, d {abb.zmin:.1f}..{abb.zmax:.1f}")
-        if STYLE in ("kit", "wing") or UP:
+        if STYLE in ("kit", "wing", "rear") or UP:
             v, g = BA.vol_common(BP["bshell_L"], dish_d), BA.dist(BP["bshell_L"], dish_d)
             check("B pack vs the dish STEP: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
         for k, s in LEADS.items():
@@ -401,7 +444,7 @@ def main():
                      port_buttonring=(0.2, 0.9, 0.4), port_vent=(0.15, 0.15, 0.15), port_m8=(0.85, 0.6, 0.1), lead_dc=(0.1, 0.1, 0.1), lead_eth=(0.1, 0.35, 0.75), wire_pv=(0.85, 0.1, 0.1), wire_usb=(0.1, 0.35, 0.75))
         for n in "LR":
             R.SUB.update({f"bshell_{n}": (0.80, 0.80, 0.78), f"lid_b{n}": (0.20, 0.21, 0.23), f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1),
-                          f"bfuse_{n}": (0.9, 0.5, 0.1), f"bpins_{n}": (0.6, 0.6, 0.6), f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2)})
+                          f"bfuse_{n}": (0.9, 0.5, 0.1), f"bpins_{n}": (0.6, 0.6, 0.6), f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2), f"dock_pegs{n}": (0.6, 0.6, 0.6), f"dock_latch{n}": (0.9, 0.45, 0.1)})
         R.render(allp, dish, V2 / "out" / "views", PV.TOP1_IN, prefix=f"prelim_ports_{STYLE}")
         R.extra_shots(allp, dish, V2 / "out" / "views", f"prelim_ports_{STYLE}")
 
