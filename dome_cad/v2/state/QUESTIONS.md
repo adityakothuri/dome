@@ -22,3 +22,10 @@ Opened 28 Nov 2026. Each item says what I am assuming until you answer.
 3. CU-K157: L x W x T, mass (brief says 880 g, vendor 751 g), and where its three lead pairs come out.
 4. Do you already own the CU-K157 and the B packs, or are they still to order?
 5. The solar panels' real datasheet (the PCB session needs Voc / Vmp; I need the cable diameter for the MC4 bend radius).
+
+## Added 28 Nov, from the PCB session's reply to the Gate 1 package
+
+6. **Dock carrier board (new scope, needs your approval).** A small board (about 45 x 15) per dock carrying the PCB-tail Maxnetic half and a Mini-Fit Jr 2-circuit right-angle header, so nobody solders wire into cups and each dock harness is a plain 2-wire jumper. 4 pieces (2 in A, 2 in the B packs). The PCB session can put it on its 8 Dec order if it has my outline, holes, the Maxnetic footprint and the height behind the wall by 3 Dec.
+7. **Who solders the Maxnetic onto the carrier?** It is a through-hole Mill-Max part that JLCPCB does not stock. Either JLCPCB sources it (lead-time risk for 8 Dec) or the bare carriers and the Mill-Max parts go to whoever builds the harnesses. One row of joints per board either way.
+8. **Maxnetic is rated -55 to +80 C**; the PCB project's rule is +85 C for every part. The dock wall will not reach 80 C, but it needs a written exception from you.
+9. **Fuse in B.** The prompt (4.1) asks for a fuse on B's positive lead. The PCB session would leave it off the carrier because the pack has its own 7.3 A polyswitch and BMS. I keep the prompt's inline sealed fuse (Littelfuse FHM, 7.5 A) inside B unless you say otherwise.
