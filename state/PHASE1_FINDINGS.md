@@ -311,3 +311,11 @@ Fixes for H3, H4, M1, M2, M6, M8, M10 are in progress in the block files.
 - **GPIO map:** Pi power-good pull-up corrected to 100 k; check PASS 48 of 48.
 - **Derating table:** 81 rows: 48 pass, 15 fail, 9 not found, 9 with no applicable rule. Fails: PV TVS against both SPEC conditions (D-011); 100 V PV-side parts at 87 % during a surge; PV-side 100 V ceramics at 52 %; battery header 81 %; main fuse at 117 % of its hot rating if Starlink + Pi run from battery A alone (10.9 A); battery TVS clamp at 86 % of the Pi buck limit when hot; Q302 at 102 % of 40 V for reversed pack plus surge; charger inductor 81 to 86 % of rms rating; Pi inductor 93 % of saturation in a fault.
 - Stale items to clean: `battery_side.md` still lists the 25 V capacitors; Pi harness gauge 22 AWG in the calc against 20 AWG in D-014; PV fuse resistance and Starlink lead gauge in the thermal script.
+
+## F-39  Critic fixes applied to the block files (all except the hub, which is being redesigned)
+Pi harness table rev 3 (D-016 F1); Starlink links replaced by one 3-position selector; fourteen enable pull-downs 10 k -> 8.2 k (RP2350 pad erratum); ceramics on 26 V-clamp nets raised to 100 V; Pi USB data header now 7 circuits; ESD arrays carry all six pins; dummy-load pads at the three isolation links.
+Open after this pass:
+- **Is 8.2 k enough on every enable pin?** If the erratum's 120 uA still flowed, the pad would sit near 1.0 V: above the spare switch's 0.8 V off level and the NX138BK's 0.5 V minimum threshold. 4.7 k would give about 0.6 V. Needs a bench check or a lower value.
+- 100 k pull-downs on three MCU input nets (Pi heartbeat, Pi 3.3 V present, Starlink power-good) cannot hold an affected pad low: they may read high when off.
+- USB-C CC resistor value is in no datasheet file. GH top-entry pin 1 positions and LCSC numbers to confirm.
+- Calcs that still say 10 k or name the old bypass link: `gpio_map`, `port_switch`, `pi_rail`, `spares`, `derating`.

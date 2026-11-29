@@ -42,12 +42,13 @@
 #   Qwiic specification and against the sensor-end cable before the schematic.
 block: B16
 title: Outside environmental sensor port (switched 3.3 V, isolated I2C)
-sources: [state/datasheets/tps2553.md, state/datasheets/pca9306.md, state/datasheets/i2c_isolation.md, state/datasheets/tps22916.md (why rejected),
+sources: [state/datasheets/tps2553.md, state/datasheets/usblc6-2sc6.md, state/datasheets/pca9306.md, state/datasheets/i2c_isolation.md, state/datasheets/tps22916.md (why rejected),
           state/calcs/i2c_map.md, state/calcs/gpio_map.md, state/SPEC.md (B16), requirements PWR-027 PRT-010 SNS-003 MCU-008,
           state/datasheets/connectors.md, state/DECISIONS.md (D-014)]
 status: "PROPOSED. Revised 2026-11-29 (D-014): J1601 = JST GH 4 circuits, TOP entry (was side entry); it keeps the 4 circuits CON-007 fixes.
   The differing counts of the AudioMoth (5) and button (6) headers that keep their plugs out of this one depart from CON-008 / CON-009
-  ('4-pin') and WAIT FOR APPROVAL. Open: Qwiic pin order UNVERIFIED, GH pin 1 position on the top-entry footprint, USBLC6-2SC6 pin numbers,
+  ('4-pin') and WAIT FOR APPROVAL. Revised again after CRITIC 2026-11-29 intent revision: D1601 by datasheet pin number (M8), ENV_EN pull-down 8.2 k (M1).
+  Open: Qwiic pin order UNVERIFIED, GH pin 1 position on the top-entry footprint,
   isolator enable source differs from gpio_map.md, switch part differs from SPEC row B16 (TPS22916)"
 components:
   # --- power switch: tps2553.md section 2 pin table (SOT-23 DBV, p.4)
@@ -57,7 +58,8 @@ components:
   C1602: {role: "U1601 IN local bulk: holds the MCU rail during a cable short. My addition", value: "10 uF 10 V X7R 0805", pins: [1, 2]}
   R1601: {role: "U1601 current-limit resistor, about 0.13 A (see header)", value: "210k 1% 0402", pins: [1, 2],
           note: "at the ILIM pin, traces as short as possible (p.16, p.25)"}
-  R1602: {role: "ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)", value: "10k 1% 0402", pins: [1, 2]}
+  R1602: {role: "ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)", value: "8.2k 1% 0402", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down at the EN pin, no divider. Costs 0.42 mA from the always-on rail while the port is on [calc]"}
   C1603: {role: "ENV_3V3 output capacitor. Kept small: no discharge in the switch. My value, the datasheet gives none for non-USB use", value: "1 uF 16 V X7R 0603", pins: [1, 2]}
   R1603: {role: "ENV_3V3 bleed, so the rail and the isolator enable fall in a defined time (see header)", value: "10k 1% 0402", pins: [1, 2]}
   # --- I2C isolator: pca9306.md section 2 pin table (DCT, p.4); wiring per i2c_isolation.md section 3 (Figure 8-5, p.13)
@@ -71,8 +73,8 @@ components:
   R1608: {role: "SCL series resistor between connector / ESD and isolator (see header)", value: "47 ohm 1% 0402", pins: [1, 2]}
   # --- ESD at the connector (PRT-010). Chosen with scripts/stock_q.py on 2026-11-29: C7519 STMicroelectronics, stock 46,686
   D1601: {role: "ESD array on ENV_SDA, ENV_SCL and ENV_3V3, at J1601 (same part as D1401 and D1801)", part: USBLC6-2SC6, lcsc: C7519,
-          pins: [IO1_A, IO1_B, IO2_A, IO2_B, VBUS, GND], ds: MISSING,
-          note: "pins are function names; numbers, working voltage and clamp level at a 3.3 V rail come from its datasheet later"}
+          pins: 6, ds: state/datasheets/usblc6-2sc6.md,
+          note: "CRITIC 2026-11-29 revision M8: datasheet pin numbers (usblc6-2sc6.md section 2, Figure 1 p.1): 1 = I/O1, 2 = GND, 3 = I/O2, 4 = I/O2, 5 = VBUS, 6 = I/O1. SDA on I/O1 (1, 6), SCL on I/O2 (3, 4), pin 5 on ENV_3V3. From the file: the clamp level is set by the internal 6 V-minimum transil, not by the 3.3 V on pin 5: 12 V max at 1 A, 17 V at 5 A (p.2), so it limits the energy and R1607 / R1608 and the PCA9306 take the rest (concern 1). Pin 5 and the pull-ups R1606 / R1609 are on the same switched rail, as concern 2 requires. No clamp figure for a 3.3 V system and no leakage at 3.3 V in the datasheet (NOT FOUND list)"}
   J1601: {role: "env sensor cable to the M8 bulkhead (BME688 + SHTC3)", part: BM04B-GHS-TBT, lcsc: TBD, value: "JST GH 4 circuits, top entry, SMT, 1.25 mm pitch", pins: 4, ds: state/datasheets/connectors.md,
           note: "D-014: top entry, 4 circuits (all four used, none in nc). CON-008 / CON-009 say 4-pin for the other GH headers too; giving those 5 and 6 circuits so they cannot mate here WAITS FOR APPROVAL (D-014 point 4). Part number from the GH sheet's top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file. Pin order (1 GND, 2 3V3, 3 SDA, 4 SCL) is an intent choice, UNVERIFIED: the Qwiic order is not written in any repo file (connectors.md NOT FOUND list)"}
   TP1601: {role: "test point ENV_3V3", pins: [1]}
@@ -80,7 +82,7 @@ nets:
   # tps2553.md pin 1 IN (p.4): 3.3 V always-on rail, 100 nF at the pin
   +3V3_AON:  {pins: [U1601.1, C1601.1, C1602.1]}
   # tps2553.md pin 6 OUT (p.4). pca9306.md pin 2 VREF1: direct to the supply (p.21). Pull-ups, 200 k and EN resistor all on this rail
-  ENV_3V3:   {class: power, v: 3.47, i: 0.16, pins: [U1601.6, C1603.1, R1603.1, U1602.2, R1604.1, R1605.1, R1606.2, R1609.2, D1601.VBUS, J1601.2, TP1601.1],
+  ENV_3V3:   {class: power, v: 3.47, i: 0.16, pins: [U1601.6, C1603.1, R1603.1, U1602.2, R1604.1, R1605.1, R1606.2, R1609.2, D1601.5, J1601.2, TP1601.1],   # D1601 pin 5 = VBUS (usblc6-2sc6.md section 2, p.1; M8)
               note: "i = IOSmax with resistor tolerance (152 mA). A dead short draws that from +3V3_AON, the MCU's own rail"}
   # tps2553.md pin 5 ILIM (p.4): resistor to GND only
   ENV_ILIM:  {class: signal, v: 3.47, pins: [U1601.5, R1601.1]}
@@ -99,6 +101,6 @@ nets:
   ENV_SDA_SW: {class: signal, v: 3.47, pins: [U1602.4, R1607.2]}
   ENV_SCL_SW: {class: signal, v: 3.47, pins: [U1602.3, R1608.2]}
   # cable side: connector, ESD array, pull-up, series resistor. J1601 order: intent choice, UNVERIFIED (see header)
-  ENV_SDA:   {class: signal, v: 3.47, pins: [J1601.3, D1601.IO1_A, D1601.IO1_B, R1606.1, R1607.1]}
-  ENV_SCL:   {class: signal, v: 3.47, pins: [J1601.4, D1601.IO2_A, D1601.IO2_B, R1609.1, R1608.1]}
-  GND:       {pins: [U1601.2, C1601.2, C1602.2, R1601.2, R1602.2, C1603.2, R1603.2, U1602.1, C1604.2, D1601.GND, J1601.1]}
+  ENV_SDA:   {class: signal, v: 3.47, pins: [J1601.3, D1601.1, D1601.6, R1606.1, R1607.1]}   # D1601 pins 1, 6 = I/O1 (CRITIC 2026-11-29 revision M8)
+  ENV_SCL:   {class: signal, v: 3.47, pins: [J1601.4, D1601.3, D1601.4, R1609.1, R1608.1]}   # D1601 pins 3, 4 = I/O2 (CRITIC 2026-11-29 revision M8)
+  GND:       {pins: [U1601.2, C1601.2, C1602.2, R1601.2, R1602.2, C1603.2, R1603.2, U1602.1, C1604.2, D1601.2, J1601.1]}   # D1601 pin 2 = GND (M8)

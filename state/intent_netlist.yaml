@@ -350,33 +350,37 @@ components:
     value: 4.7 uF 10% 25 V X7R 0805
   C1201:
     block: B12
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on VLOAD, whose declared 26.0 V (battery TVS clamp) is 52 % of 50 V; 14.6 V normal. Same value as C1223'
     pins:
     - 1
     - 2
     role: CA, pin A to GND
-    value: 0.1 uF 10% 50 V X7R 0603
+    value: 0.1 uF 10% 100 V X7R 0603
   C1202:
     block: B12
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SL_CD (26.0 V declared = 52 %)'
     pins:
     - 1
     - 2
     role: CVS, pin VS to GND, close to the pin (layout item 7, p.40)
-    value: 0.1 uF 10% 50 V X7R 0603
+    value: 0.1 uF 10% 100 V X7R 0603
   C1203:
     block: B12
-    note: '>= 10 x (Ciss Q1 + Ciss Q2) = 133 nF (p.31). Keep away from the FETs (layout item 8, p.40)'
+    note: 'CRITIC 2026-11-29 revision M2: was 25 V. CAP sits up to 14.1 V above VS (p.8; abs max 15 V, p.5): 56 % of 25 V, 28 % of 50 V. 0805 because a 0.47 uF 50
+      V X7R in 0603 is not confirmed. >= 10 x (Ciss Q1 + Ciss Q2) = 133 nF (p.31). Keep away from the FETs (layout item 8, p.40)'
     pins:
     - 1
     - 2
     role: CCAP, charge pump capacitor, CAP to VS
-    value: 0.47 uF 10% 25 V X7R 0603 or 0805
+    value: 0.47 uF 10% 50 V X7R 0805
   C1204:
     block: B12
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SL_VIN (26.0 V declared = 52 %)'
     pins:
     - 1
     - 2
     role: COUT pin capacitor, pin OUT to GND
-    value: 0.1 uF 10% 50 V X7R 0603
+    value: 0.1 uF 10% 100 V X7R 0603
   C1205:
     block: B12
     pins:
@@ -386,11 +390,14 @@ components:
     value: 68 nF 10% X7R 0603, >= 16 V
   C1206:
     block: B12
+    note: 'CRITIC 2026-11-29 revision M2: was 50 V. SL_DVDT follows HGATE: up to 14.6 + 14.5 = 29.1 V in normal use (58 % of 50 V), 40.5 V at the bus clamp. 100 V:
+      29 % and 41 %. A 33 nF 100 V X7R in 0603 has to be confirmed in stock; 0805 otherwise. DC-bias loss at 29 V is not in any repo file: it shortens the inrush
+      ramp (calc section 13), check on the first board'
     pins:
     - 1
     - 2
     role: Cdvdt, RG to GND (inrush 0.13 to 0.37 A on-board)
-    value: 33 nF 10% 50 V X7R 0603
+    value: 33 nF 10% 100 V X7R 0603
   C1207:
     block: B12
     note: voltage rating not given in the calc; the node sits near 0.6 to 0.9 V
@@ -466,12 +473,13 @@ components:
     value: 39 uF 20% 35 V polymer, 30 mohm, 7.0 mm tall
   C1214:
     block: B12
-    note: the EVM fits 100 nF; follow the datasheet (calc section 15)
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SL_VIN (26.0 V declared = 52 %); same value as C113 in B1. The EVM fits 100 nF; follow the datasheet
+      (calc section 15)'
     pins:
     - 1
     - 2
     role: CBIAS, BIAS to PGND, close to the pin (p.16)
-    value: 1 uF 10% 50 V X7R 0805
+    value: 1 uF 10% 100 V X7R 0805
   C1215:
     block: B12
     pins:
@@ -707,11 +715,12 @@ components:
     value: 10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)
   C126:
     block: B1
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on CHG_OUT, whose declared 26.0 V (battery TVS clamp) is 52 % of 50 V; 14.6 V normal. Same value as C112'
     pins:
     - 1
     - 2
     role: boost output loop high-frequency ceramic, closest to Q103/Q104 (EVM C17)
-    value: 100 nF 10% 50 V X7R 0603
+    value: 100 nF 10% 100 V X7R 0603
   C127:
     block: B1
     ds: state/datasheets/bulk_caps.md
@@ -744,26 +753,30 @@ components:
     value: 470 nF 10% 16 V X7R 0603
   C130:
     block: B1
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on a 26.0 V-clamp net (52 %). Same value as C116'
     pins:
     - 1
     - 2
     role: SRP to PGND
-    value: 100 nF 10% 50 V X7R 0603
+    value: 100 nF 10% 100 V X7R 0603
   C1301:
     block: B13
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on VLOAD, whose declared 26.0 V (battery TVS clamp) is 52 % of 50 V; 14.6 V normal. Same value as C113
+      in B1. DC-bias loss at 14.6 V is not in any repo file; the datasheet minimum is 0.1 uF'
     pins:
     - 1
     - 2
     role: output 1 input capacitor, IN to GND at the pins (layout item 1, p.31)
-    value: 1 uF 10% 50 V X7R 0805
+    value: 1 uF 10% 100 V X7R 0805
   C1302:
     block: B13
-    note: 1 uF is the datasheet's own test condition (p.8); the minimum is 0.1 uF (p.7)
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SP1_OUT (26.0 V declared = 52 %). 1 uF is the datasheet''s own test condition (p.8); the minimum is
+      0.1 uF (p.7)'
     pins:
     - 1
     - 2
     role: output 1 output capacitor, OUT to GND
-    value: 1 uF 10% 50 V X7R 0805
+    value: 1 uF 10% 100 V X7R 0805
   C1303:
     block: B13
     note: 'F-36: moved from the ADC pin to the op-amp input'
@@ -782,25 +795,28 @@ components:
     value: 22 nF 10% X7R 0603, >= 16 V
   C131:
     block: B1
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on a 26.0 V-clamp net (52 %)'
     pins:
     - 1
     - 2
     role: SRN to PGND (optional per p.4, fitted in Fig 7-1)
-    value: 100 nF 10% 50 V X7R 0603
+    value: 100 nF 10% 100 V X7R 0603
   C1311:
     block: B13
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V (as C1301)'
     pins:
     - 1
     - 2
     role: output 2 input capacitor, IN to GND at the pins
-    value: 1 uF 10% 50 V X7R 0805
+    value: 1 uF 10% 100 V X7R 0805
   C1312:
     block: B13
+    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V (as C1302)'
     pins:
     - 1
     - 2
     role: output 2 output capacitor, OUT to GND
-    value: 1 uF 10% 50 V X7R 0805
+    value: 1 uF 10% 100 V X7R 0805
   C1313:
     block: B13
     note: 'F-36: moved from the ADC pin to the op-amp input'
@@ -1531,7 +1547,9 @@ components:
     block: B12
     ds: MISSING
     lcsc: TBD
-    note: D-016 F6. Part to choose with its own datasheet file; no pin number is assumed. With the bypass JP1202 fitted it sits on the battery bus and never conducts
+    note: 'D-016 F6. Part to choose with its own datasheet file; no pin number is assumed. With JP1201 in the bypass position (2-3) it sits on the battery bus and
+      does not conduct until 36 V or more, and the ideal diode Q1201 blocks the way back to the battery TVS: a cable surge then reaches C1213 (35 V) and Q1201 / Q1202
+      (40 V) unclamped (CRITIC 2026-11-29 revision M3 b). That is one reason the bypass position is a bench mode with no outdoor cable (see JP1201)'
     part: TBD
     pins:
     - A
@@ -1562,36 +1580,31 @@ components:
     value: Schottky, rating to be set with the part (bus 26.0 V clamp, load current up to 3.66 A at turn-off)
   D1401:
     block: B14
-    ds: MISSING
+    ds: state/datasheets/usblc6-2sc6.md
     lcsc: C7519
-    note: pins are function names; numbers come from its datasheet later. IO1_A / IO1_B are the two pins of one channel, IO2_A / IO2_B of the other
+    note: 'CRITIC 2026-11-29 revision M8: datasheet pin numbers (usblc6-2sc6.md section 2, Figure 1 p.1, confirmed there on the rendered page): 1 = I/O1, 2 = GND,
+      3 = I/O2, 4 = I/O2, 5 = VBUS, 6 = I/O1. Pins 1 and 6 are one node inside the package, pins 3 and 4 the other: each data line runs through its pair. Which line
+      takes which channel is free: D+ on I/O1, D- on I/O2 here. BOM must carry C7519 (ST), not a same-named clone (concern 10)'
     part: USBLC6-2SC6
-    pins:
-    - IO1_A
-    - IO1_B
-    - IO2_A
-    - IO2_B
-    - VBUS
-    - GND
+    pins: 6
     role: low-capacitance USB ESD array on AM_DP, AM_DM and AM_VBUS, at J1401
   D1601:
     block: B16
-    ds: MISSING
+    ds: state/datasheets/usblc6-2sc6.md
     lcsc: C7519
-    note: pins are function names; numbers, working voltage and clamp level at a 3.3 V rail come from its datasheet later
+    note: 'CRITIC 2026-11-29 revision M8: datasheet pin numbers (usblc6-2sc6.md section 2, Figure 1 p.1): 1 = I/O1, 2 = GND, 3 = I/O2, 4 = I/O2, 5 = VBUS, 6 = I/O1.
+      SDA on I/O1 (1, 6), SCL on I/O2 (3, 4), pin 5 on ENV_3V3. From the file: the clamp level is set by the internal 6 V-minimum transil, not by the 3.3 V on pin
+      5: 12 V max at 1 A, 17 V at 5 A (p.2), so it limits the energy and R1607 / R1608 and the PCA9306 take the rest (concern 1). Pin 5 and the pull-ups R1606 / R1609
+      are on the same switched rail, as concern 2 requires. No clamp figure for a 3.3 V system and no leakage at 3.3 V in the datasheet (NOT FOUND list)'
     part: USBLC6-2SC6
-    pins:
-    - IO1_A
-    - IO1_B
-    - IO2_A
-    - IO2_B
-    - VBUS
-    - GND
+    pins: 6
     role: ESD array on ENV_SDA, ENV_SCL and ENV_3V3, at J1601 (same part as D1401 and D1801)
   D1701:
     block: B17
-    ds: MISSING
+    ds: state/datasheets/pesd5v0s1bl.md
     lcsc: C84374
+    note: 'ds field: CRITIC 2026-11-29 revision M8. Pins 1 = K1, 2 = K2 (pesd5v0s1bl.md section 2, Table 2 p.2): two diodes back to back, bidirectional, no polarity;
+      pin 1 on the line and pin 2 on GND is a free choice. Same for D1702, D1703'
     part: PESD5V0S1BL,315
     pins:
     - 1
@@ -1599,7 +1612,7 @@ components:
     role: ESD diode on UI_BTN, at J1701
   D1702:
     block: B17
-    ds: MISSING
+    ds: state/datasheets/pesd5v0s1bl.md
     lcsc: C84374
     part: PESD5V0S1BL,315
     pins:
@@ -1608,7 +1621,7 @@ components:
     role: ESD diode on UI_LED_K, at J1701
   D1703:
     block: B17
-    ds: MISSING
+    ds: state/datasheets/pesd5v0s1bl.md
     lcsc: C84374
     part: PESD5V0S1BL,315
     pins:
@@ -1617,16 +1630,14 @@ components:
     role: ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)
   D1801:
     block: B8
-    ds: MISSING
+    ds: state/datasheets/usblc6-2sc6.md
     lcsc: C7519
-    note: 'STMicroelectronics, SOT-23-6, JLC stock 46,686 on 2026-11-29. Pins are given by FUNCTION only: the 6 pin numbers, the capacitance and the VBUS rating must
-      be read from the datasheet before capture'
+    note: 'CRITIC 2026-11-29 revision M8: was four function names for a six-pin part. Datasheet pin numbers (usblc6-2sc6.md section 2, Figure 1 p.1, confirmed there
+      on the rendered page): 1 = I/O1, 2 = GND, 3 = I/O2, 4 = I/O2, 5 = VBUS, 6 = I/O1. D+ on I/O1 (pins 1 and 6), D- on I/O2 (pins 3 and 4): each line runs through
+      its pair. 3.5 pF max per line to GND, leakage 150 nA max at 5.25 V, VBUS breakdown 6 V min (Table 2, p.2); no absolute maximum VBUS voltage is given (section
+      3). STMicroelectronics C7519, not a same-named clone (concern 10)'
     part: USBLC6-2SC6
-    pins:
-    - IO1
-    - IO2
-    - VBUS
-    - GND
+    pins: 6
     role: 'USB ESD array: D+, D- and VBUS clamp'
   D1802:
     block: B8
@@ -1650,8 +1661,10 @@ components:
     role: PV TVS, bidirectional 5 kW, 54 V stand-off
   D202:
     block: B2
-    ds: MISSING
+    ds: state/datasheets/bzt52c12.md
     lcsc: TBD
+    note: 'ds field: CRITIC 2026-11-29 revision M8, the file now exists. Maker not yet chosen (bzt52c12.md header), so lcsc stays TBD. Neither sheet read numbers
+      the two terminals (bzt52c12.md section 2): pins stay [A, K]; the footprint pad at the band is the cathode'
     part: BZT52C12
     pins:
     - A
@@ -1701,10 +1714,10 @@ components:
     value: 15 V stand-off, 24.4 V clamp at 123 A
   D701:
     block: B7
-    ds: MISSING
+    ds: state/datasheets/pmeg10010elr.md
     lcsc: C179426
-    note: 'LCSC order code PMEG10010ELRX. Low-leakage type: do not substitute a generic SS110 / B1100 (always_on.md section 1, BOM). PDF is refs/datasheets/pmeg10010elr.pdf;
-      no file in state/datasheets yet'
+    note: 'ds field: CRITIC 2026-11-29 revision M8, the file now exists. FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1).
+      LCSC order code PMEG10010ELRX. Low-leakage type: do not substitute a generic SS110 / B1100 (always_on.md section 1, BOM)'
     part: PMEG10010ELR
     pins:
     - A
@@ -1713,8 +1726,9 @@ components:
     value: Schottky 100 V 1 A, SOD123W
   D702:
     block: B7
-    ds: MISSING
+    ds: state/datasheets/pmeg10010elr.md
     lcsc: C179426
+    note: 'ds field: CRITIC 2026-11-29 revision M8. Pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1)'
     part: PMEG10010ELR
     pins:
     - A
@@ -1723,10 +1737,11 @@ components:
     value: Schottky 100 V 1 A, SOD123W
   D703:
     block: B7
-    ds: MISSING
+    ds: state/datasheets/smbj58a.md
     lcsc: C135085
-    note: worst clamp at the OR node 75.3 V at 25 C, 77.9 V at 60 C, 79.8 V at 85 C against the 80 V limit (always_on.md section 1, concern 2). PDF is refs/datasheets/smbj_diodes.pdf;
-      no file in state/datasheets yet
+    note: 'ds field: CRITIC 2026-11-29 revision M8, the file now exists. The datasheet does not number the terminals (smbj58a.md section 2, p.1, p.5): pins stay [A,
+      K]; the pad at the band is the cathode. Worst clamp at the OR node 75.3 V at 25 C, 77.9 V at 60 C, 79.8 V at 85 C against the 80 V limit (always_on.md section
+      1, concern 2)'
     part: SMBJ58A-13-F
     pins:
     - A
@@ -1765,10 +1780,11 @@ components:
     block: B10
     ds: state/datasheets/connectors.md
     lcsc: C587604
-    note: 'D-014, D-016 F1 (pin table in the comment above; replaces 1, 2 = +5 V / 8, 9, 10 = GND). Circuit 1 position to be CONFIRMED ON THE FOOTPRINT (connectors.md
-      slot 6; UF3-RA p.1). 2 x +5 V at 2.5 A each = 56 % of 4.5 A; either pin alone at 5 A is 111 % (UF3-PS p.8): keep both 5 V wires the same length. 3 x GND. Gold
-      header needs gold terminals 43030-0002 (CON-010). Stock 845 (connectors.md slot 6). No power-button circuit: CON-006 cannot be met as worded (D-016 F19, OPEN).
-      No ESD parts on harness lines (inside the box; pca9306.md concern 7)'
+    note: 'D-014. Pin table re-issued, CRITIC 2026-11-29 revision H4 (comment above; replaces the D-016 F1 table). Circuits 6, 7 carry no terminal: they sit under
+      +5 V. OPEN: ID_SC on 12 is the row neighbour of +5 V on 13 (QUESTION above). Circuit 1 position to be CONFIRMED ON THE FOOTPRINT (connectors.md slot 6; UF3-RA
+      p.1). 2 x +5 V at 2.5 A each = 56 % of 4.5 A; either pin alone at 5 A is 111 % (UF3-PS p.8): keep both 5 V wires the same length. 3 x GND. Gold header needs
+      gold terminals 43030-0002 (CON-010). Stock 845 (connectors.md slot 6). No power-button circuit: CON-006 cannot be met as worded (D-016 F19, OPEN). No ESD parts
+      on harness lines (inside the box; pca9306.md concern 7)'
     part: Molex 43045-1401
     pins: 14
     role: Pi harness header, 14 circuits, right angle
@@ -1793,8 +1809,8 @@ components:
     lcsc: C122413
     note: 'D-014, D-016 F2 (was by row: 1, 2 = +30 V; 3, 4 = GND, which would short the rail through a harness made to connectors.md). Numbering: connectors.md slot
       4 (UF3-RA p.1): 1 bottom right, 2 bottom left, 3 above 1, 4 above 2. That 3 sits above 1 is INFERRED there: CONFIRM ON THE FOOTPRINT. By column, a partly inserted
-      2-circuit spare plug sees GND + GND or 30 V + 30 V (connectors.md section 14 item 3). 2.2 A on one 20 AWG circuit is 40 % of 5.5 A; two wires per pole are optional,
-      do not count on sharing'
+      2-circuit spare plug sees GND + GND or 30 V + 30 V (connectors.md section 14 item 3). 2.2 A on one 20 AWG circuit is 40 % of 5.5 A; two wires per pole are optional
+      in the normal 30 V position and MANDATORY in the bypass position of JP1201 (CRITIC 2026-11-29 revision M3), do not count on sharing'
     part: Molex 43045-0400
     pins: 4
     role: 'Starlink 30 V output header, 2x2 right angle, wired BY COLUMN: circuits 1 and 3 = GND, circuits 2 and 4 = +30 V'
@@ -1836,12 +1852,17 @@ components:
   J1402:
     block: B14
     ds: state/datasheets/connectors.md
-    lcsc: C189895
-    note: 'NOT changed in this revision (see the QUESTION above). ds field updated: connectors.md slot 7 covers this side-entry part (GH p.3); No. 1 circuit is the
-      left-most signal pad seen from the mounting surface with the mating opening at the bottom. Pin 1 (Pi VBUS) is deliberately unused: test pad only'
-    part: SM04B-GHS-TB
-    pins: 4
-    role: USB data from a Pi USB port, inside cable
+    lcsc: TBD
+    note: 'CRITIC 2026-11-29 revision M6: was SM04B-GHS-TB (4 circuits, side entry, C189895). Part number from the GH sheet''s top-entry column, 7-circuit row (refs/datasheets/txt/jst_gh.txt,
+      GH p.3: BM07B-GHS-TBT, A 7.50 mm, B 12.00 mm; connectors.md slot 7: top entry is BM0xB-GHS-TBT, label carries (LF)(SN)). Housing GHR-07V-S by the series pattern:
+      CONFIRM on the sheet. Circuits 1 to 4 keep the order they had; 5, 6, 7 carry no terminal (nc). 1 A per circuit at AWG 26, 50 V, 7.3 mm mated. No. 1 circuit
+      is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint.
+      LCSC number not in any repo file. Pin 1 (Pi VBUS) is deliberately unused: test pad only. CON-008 / CON-009 say 4-pin: this count WAITS FOR APPROVAL with the
+      others (D-014 point 4)'
+    part: BM07B-GHS-TBT
+    pins: 7
+    role: 'USB data from a Pi USB port, inside cable: 1 Pi VBUS (test pad only), 2 D-, 3 D+, 4 GND, 5 to 7 not used'
+    value: JST GH 7 circuits, top entry, SMT, 1.25 mm pitch
   J1601:
     block: B16
     ds: state/datasheets/connectors.md
@@ -1944,9 +1965,10 @@ components:
     role: B-pack port 2 header, 2 circuits
   JP1001:
     block: B10
-    note: 'D-016 F9. Fitted: +3V3_AON -> R1022 2.2 k -> EN, against R1007 10 k: 3.47 V x 10 / 12.2 = 2.84 V, above the 1.26 V maximum rising threshold and under the
-      5.5 V recommended maximum (tps56837.md pin 1 row, DS p.4, p.5). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low
-      wins. Covers the Pi rail only; the Starlink force-on is OPEN (D-016 F9)'
+    note: 'D-016 F9. Fitted: +3V3_AON -> R1022 2.2 k -> EN, against R1007 8.2 k (CRITIC 2026-11-29 revision M1, was 10 k: 2.84 V): 3.47 V x 8.2 / 10.4 = 2.74 V; 2.60
+      V at 3.30 V; 2.51 V at a 3.2 V rail with both resistors 1 % the wrong way [calc]. All above the 1.26 V maximum rising threshold and under the 5.5 V recommended
+      maximum (tps56837.md pin 1 row, DS p.4, p.5). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low wins. Covers the
+      Pi rail only; the Starlink force-on is OPEN (D-016 F9)'
     pins:
     - 1
     - 2
@@ -1982,29 +2004,27 @@ components:
     block: B12
     ds: MISSING
     lcsc: TBD
-    note: 'D-016 F7. NEVER FIT BOTH JP1201 AND JP1202: together they tie the 30 V output to the boost input. The sense divider R1226 and the LM5123 VOUT pin stay
-      on the boost side, so the boost regulates with the link out'
+    note: 'CRITIC 2026-11-29 revision H3 (D-016 F7 and F8 merged). Pad numbers are this footprint''s own (1 - 2 - 3 in a row), not from a datasheet: no part is chosen.
+      NORMAL 2-1: 2.2 A at 30 V. The sense divider R1226 and the LM5123 VOUT pin stay on the boost side (pad 1), so the boost regulates with the link out or in 2-3,
+      into its own capacitors or a dummy load on TP1202. BYPASS 2-3 (CRITIC 2026-11-29 revision M3): J1201 gets the switched battery bus, 9.2 to 14.6 V, still behind
+      the LM74910 switch. The same 66 W (2.2 A x 30 V) taken at bus voltage is 4.5 A at 14.6 V, 5.5 A at 12 V, 6.3 A at 10.5 V, 7.2 A at 9.2 V [calc]; whether the
+      dish runs from 9.2 to 14.6 V at all, and what it draws there, is in no repo file. One 20 AWG circuit of J1201 is 5.5 A, 4.4 A at 80 % (connectors.md slot 4):
+      BYPASS EXCEEDS ONE CIRCUIT''S DERATED RATING at every bus voltage and its full rating below 12 V. It is a BRING-UP / EMERGENCY MODE ONLY: both circuits per
+      pole wired (2 + 4 and 1 + 3, not counted as sharing), short bench cable, no outdoor cable (see D1204). What limits the current in that mode: only the load itself
+      and the LM74910: breaker 9.5 / 12.0 / 14.7 A for 0.69 to 1.61 ms (R1204, C1205), fast trip 13.5 / 15.2 / 17.6 A (R1203), and the UVLO ladder opening at 8.77
+      to 9.82 V. Nothing holds it under 4.4 A, and a steady current up to the breaker level is not interrupted. Firmware in bypass: SL_BOOST_EN stays low. Silkscreen:
+      ''30V'' at pad 1, ''BYPASS VBAT'' at pad 3'
     part: TBD
     pins:
     - 1
     - 2
-    role: boost output isolation link, SL_30V to SL_OUT, FITTED by default (REL-006)
-    value: 0 ohm link or low-milliohm jumper part with a datasheet current rating >= 2.75 A (2.2 A / 0.8), >= 50 V
-  JP1202:
-    block: B12
-    dnp: true
-    ds: MISSING
-    lcsc: TBD
-    note: 'D-016 F8. DNP. NEVER FIT BOTH JP1201 AND JP1202: fit this one only with JP1201 removed. It then puts the switched battery bus (9.2 to 14.6 V) on J1201;
-      the path stays behind the LM74910 switch, so the breaker still protects it. J1201 carries 5.5 A per 20 AWG circuit: the load on the bypass must stay inside
-      that. Mark ''never fit both'' on the schematic and the silkscreen'
-    part: TBD
-    pins:
-    - 1
-    - 2
-    role: boost bypass link, switched boost input SL_VIN to SL_OUT, NOT FITTED (REL-008)
-    value: 0 ohm link or low-milliohm jumper part with a datasheet current rating >= 10 A (8 A breaker-limited / 0.8); same footprint as JP1201 only if the chosen
-      part carries 10 A
+    - 3
+    role: 'Starlink output source selector, ONE 3-position link: pad 2 (centre, common) = SL_OUT; pad 1 = SL_30V (boost output: NORMAL position, link fitted 2-1 by
+      default, also the REL-006 isolation link); pad 3 = SL_VIN (boost bypass, REL-008: bring-up / emergency position, never the delivered state). One link body bridges
+      the centre pad to ONE side only'
+    value: '3 pads in a row for one 2-terminal 0 ohm link or low-milliohm jumper part, the two positions overlapping on the centre pad (or a 3-pin header position
+      with one shunt of the same rating). Position 2-1 (30 V): datasheet current rating >= 2.75 A (2.2 A / 0.8), >= 50 V. Position 2-3 (bypass): >= 10 A (8.0 A, the
+      SL_VIN net current, / 0.8), >= 50 V. One part type must meet the 10 A figure; the open gap must stand 33.7 V'
   JP601:
     block: B3
     pins:
@@ -2046,9 +2066,10 @@ components:
     value: 6.8 uH 20%, Isat 18 A (table), Irms 11.5 A, DCR 11.5 mohm max
   L701:
     block: B7
-    ds: MISSING
+    ds: state/datasheets/srn6045ta-470m.md
     lcsc: C5151734
-    note: 'semi-shielded: keep away from the INA228 shunt traces and the RTC crystal. PDF is refs/datasheets/srn6045ta.pdf; no file in state/datasheets yet'
+    note: 'ds field: CRITIC 2026-11-29 revision M8, the file now exists. No polarity or start-of-winding mark; the datasheet does not number the terminals (srn6045ta-470m.md
+      section 2, p.1). Semi-shielded: keep away from the INA228 shunt traces and the RTC crystal'
     part: SRN6045TA-470M
     pins:
     - 1
@@ -2057,9 +2078,11 @@ components:
     value: 47 uH 20 %, Isat 2.0 A, Irms 1.6 A, 200 mohm, 4.5 mm high
   L801:
     block: B8
-    ds: MISSING
+    ds: state/datasheets/aota-b201610s3r3-101-t.md
     lcsc: C42411119
-    note: Abracon part named by HW p.8; no substitute (rp2350a.md CONCERN 11). Orientation must be kept at assembly
+    note: 'ds field: CRITIC 2026-11-29 revision M8. The Abracon sheet does not number the terminals (section 2, p.4): it marks a white dot (''+'') end. ''Pin 1 =
+      dot end = DVDD side'' is the Raspberry Pi schematic''s convention (HW p.7 Figure 4), kept here. Abracon part named by HW p.8; no substitute (rp2350a.md CONCERN
+      11). Orientation must be kept at assembly'
     part: AOTA-B201610S3R3-101-T
     pins:
     - 1
@@ -2362,13 +2385,16 @@ components:
     value: 0R 0402
   R1007:
     block: B10
-    note: EN floats ON (1 uA + 3 uA internal pull-up, typ only). 10 k holds 400 mV even at 40 uA against the 1.0 V minimum falling threshold. Placed at the buck,
-      not at the MCU
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. EN floats ON (1 uA
+      + 3 uA internal pull-up, typ only): 8.2 k holds 328 mV even at 40 uA against the 1.0 V minimum falling threshold [calc]. If the full 120 uA still flowed it
+      would be 0.98 V + the EN current = about 1.0 V, AT the threshold: the file gives no pad voltage with 8.2 k fitted, only that the leak stops below VIL; bench
+      check on an A2 part, or 4.7 k (0.58 V). Placed at the buck, not at the MCU. MCU pin high drives 0.42 mA into it at 3.47 V'
     pins:
     - 1
     - 2
     role: 'PI_5V_EN pull-down to AGND: Pi rail OFF with a blank MCU (MCU-008)'
-    value: 10.0k 1% 0402
+    value: 8.2k 1% 0402
   R1008:
     block: B10
     note: 'Checked 2026-11-29: calcs/pi_rail.md section 8 chooses 100 k (TI''s value, DS p.15); calcs/gpio_map.md GPIO8 row says ''10 k pull-up to +3V3_AON''. MISMATCH,
@@ -2389,9 +2415,11 @@ components:
     value: 200k 1% 0402
   R101:
     block: B1
-    ds: MISSING
+    ds: state/datasheets/shunt_wsl2512.md
     lcsc: C844900
-    note: EVM R2 part, stock 2639. 0.27 W at 7.3 A (calc section 3)
+    note: 'ds field: CRITIC 2026-11-29 revision M8. The file is written for the 2 mohm value of the same series (Vishay 30100): part-number structure, 1.0 W at 70
+      C and the 0.0005 to 0.5 ohm range are on p.1; its TCR row covers 1 to 2.9 mohm only, the 5 mohm TCR is not in the file. EVM R2 part, stock 2639. 0.27 W at 7.3
+      A (calc section 3)'
     part: WSL25125L000FEA
     pins:
     - 1
@@ -2469,18 +2497,21 @@ components:
     value: 100k 1% 0402
   R1019:
     block: B10
-    note: 'D-016 F10: moved from the gate side of R1015 so the gate is no longer divided to 10 / 11 of the pin voltage (2.38 V at VOH min 2.62 V, below the 2.5 V
-      RDS(on) test condition; nx138bk.md concern 1). The gate still discharges through R1015 + R1019 = 11 k'
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. D-016 F10: it sits
+      on the MCU side of R1015, so there is no divider: the gate gets the full pin voltage (2.62 V at VOH min, above the 2.5 V RDS(on) test condition; nx138bk.md
+      concern 1). The gate discharges through R1015 + R1019 = 9.2 k (was 11 k). The NX138BK threshold is 0.5 V min at 25 C, 0.33 V at 85 C (nx138bk.md section 5,
+      p.7, Fig. 12 p.9): the pull-down must hold the pad well under VIL, which the file states only as ''overcomes the leakage''; bench check on an A2 part'
     pins:
     - 1
     - 2
     role: 'Q1002 gate pull-down, on the MCU side of R1015 (net PI_SHDN_REQ): no shutdown request with the MCU blank, in reset or in BOOTSEL'
-    value: 10k 1% 0402
+    value: 8.2k 1% 0402
   R102:
     block: B1
-    ds: MISSING
+    ds: state/datasheets/shunt_wsl2512.md
     lcsc: C844900
-    note: 0.32 W at 8 A = 32% of 1 W (calc section 2). The EVM uses a 5 W 4320 part here (R24)
+    note: 'ds field: CRITIC 2026-11-29 revision M8 (as R101). 0.32 W at 8 A = 32% of 1 W (calc section 2). The EVM uses a 5 W 4320 part here (R24)'
     part: WSL25125L000FEA
     pins:
     - 1
@@ -2569,7 +2600,7 @@ components:
     pins:
     - 1
     - 2
-    role: FB RTOP, VBAT_SYS to FB
+    role: 'FB RTOP, CHG_BAT to FB (CRITIC 2026-11-29 revision L1: the text said VBAT_SYS; the net was already CHG_BAT)'
     value: 249k 0.1% 0805
   R1101:
     block: B10
@@ -2612,11 +2643,15 @@ components:
     value: 523k 1% 0603
   R113:
     block: B1
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Gate directly on the
+      MCU net, no series resistor, no divider. NX138BK threshold 0.5 V min at 25 C, 0.33 V at 85 C (nx138bk.md section 5, p.7, Fig. 12 p.9): a gate left above that
+      moves the hold voltage toward absorb; the file states only that 8.2 k overcomes the leak, not the pad voltage left: bench check on an A2 part'
     pins:
     - 1
     - 2
     role: Q105 gate pull-down (MCU-008)
-    value: 10k 1% 0603
+    value: 8.2k 1% 0603
   R114:
     block: B1
     pins:
@@ -2633,11 +2668,14 @@ components:
     value: 10k 1% 0603
   R116:
     block: B1
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Gate directly on the
+      MCU net, no divider. As R113: a gate left above the 0.5 V minimum threshold raises the charge ceiling toward 8 A'
     pins:
     - 1
     - 2
     role: Q106 gate pull-down
-    value: 10k 1% 0603
+    value: 8.2k 1% 0603
   R117:
     block: B1
     pins:
@@ -2752,11 +2790,14 @@ components:
     value: 10k 1% 0603
   R1211:
     block: B12
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Plain pull-down on
+      the EN + SLEEP pins, no divider. MCU pin high drives 0.42 mA into it at 3.47 V [calc]'
     pins:
     - 1
     - 2
     role: 'SL_SW_EN pull-down: switch OFF with a blank MCU (PWR-009, MCU-008)'
-    value: 10k 1% 0603
+    value: 8.2k 1% 0603
   R1212:
     block: B12
     ds: MISSING
@@ -2822,19 +2863,26 @@ components:
     value: 10k 1% 0603
   R122:
     block: B1
-    note: Drawn as the fitted one because the calc's 13.5 V / 3 A no-firmware defaults assume the charger runs without the MCU. Gate 1 decides
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Costs 0.42 mA while
+      the MCU holds CE high (charger disabled) [calc]: count it in the idle budget if that state is held without PV. The DNP alternative R121 is a pull-up and stays
+      10 k: the erratum says the pull-up direction still works (rp2350b.md 5.1). Drawn as the fitted one because the calc''s 13.5 V / 3 A no-firmware defaults assume
+      the charger runs without the MCU. Gate 1 decides'
     pins:
     - 1
     - 2
     role: CE pull-down to GND (charger ON with a blank MCU)
-    value: 10k 1% 0603
+    value: 8.2k 1% 0603
   R1220:
     block: B12
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. It is on the MCU side
+      of the 10 k series resistor R1219, so it forms no divider with it: UVLO/EN still gets the pin voltage through R1219 (which stays 10 k: >= 5 k is required, p.18)'
     pins:
     - 1
     - 2
     role: 'SL_BOOST_EN pull-down, MCU side of R1219: boost OFF with a blank MCU (MCU-008)'
-    value: 10k 1% 0603
+    value: 8.2k 1% 0603
   R1221:
     block: B12
     pins:
@@ -2971,12 +3019,14 @@ components:
     value: 10k 1% 0603
   R1304:
     block: B13
-    note: 'MANDATORY: if this resistor is missing or open the output is ON (tps1663.md CONCERNS 5)'
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Numbers in arithmetic
+      item 1 above. MANDATORY: if this resistor is missing or open the output is ON (tps1663.md CONCERNS 5)'
     pins:
     - 1
     - 2
     role: 'SP1_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)'
-    value: 10k 1% 0603
+    value: 8.2k 1% 0603
   R1305:
     block: B13
     note: 'F-36: -1.0 % worst case into the ADC''s 100 k minimum. No capacitor at the ADC pad (tlv8802.md section 8: series resistance for ADC inputs, loads over
@@ -3019,12 +3069,14 @@ components:
     value: 10k 1% 0603
   R1314:
     block: B13
-    note: 'MANDATORY: if this resistor is missing or open the output is ON'
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Numbers in arithmetic
+      item 1 above. MANDATORY: if this resistor is missing or open the output is ON'
     pins:
     - 1
     - 2
     role: 'SP2_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)'
-    value: 10k 1% 0603
+    value: 8.2k 1% 0603
   R1315:
     block: B13
     note: F-36
@@ -3121,11 +3173,14 @@ components:
     value: 52.3k 1% 0402
   R1402:
     block: B14
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Plain pull-down at
+      the EN pin, no divider. EN VIH is 1.1 V (p.5); the file gives no pad voltage with 8.2 k fitted, only that the leak stops: bench check on an A2 part'
     pins:
     - 1
     - 2
     role: 'AM_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO30)'
-    value: 10k 1% 0402
+    value: 8.2k 1% 0402
   R1403:
     block: B14
     pins:
@@ -3151,11 +3206,14 @@ components:
     value: 210k 1% 0402
   R1602:
     block: B16
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Plain pull-down at
+      the EN pin, no divider. Costs 0.42 mA from the always-on rail while the port is on [calc]'
     pins:
     - 1
     - 2
     role: 'ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)'
-    value: 10k 1% 0402
+    value: 8.2k 1% 0402
   R1603:
     block: B16
     pins:
@@ -3221,11 +3279,14 @@ components:
     value: TBD pending the button's datasheet (may be 0 ohm), 0603
   R1703:
     block: B17
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Gate directly on the
+      MCU net, no divider. Costs 0.42 mA from the always-on rail at 100 % PWM [calc]'
     pins:
     - 1
     - 2
     role: 'BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)'
-    value: 10k 1% 0402
+    value: 8.2k 1% 0402
   R1704:
     block: B17
     pins:
@@ -3367,18 +3428,25 @@ components:
     value: 1M 1%
   R409:
     block: B4
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Plain pull-down on
+      the latch D input, no divider. port_switch.md still says 10 k: the calc text needs the same change'
     pins:
     - 1
     - 2
     role: 'PORT1_EN pull-down: D low with a blank MCU (MCU-008)'
-    value: 10k 1%
+    value: 8.2k 1%
   R410:
     block: B4
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Plain pull-down on
+      the latch CLK input, no divider. A pad drifting up through the latch thresholds (VIL 0.8 V, VIH 2 V at 3 to 3.6 V, sn74lvc1g74.md section 5) would be a clock
+      edge'
     pins:
     - 1
     - 2
     role: 'PORT1_ARM pull-down: no clock edge with a blank MCU (MCU-008)'
-    value: 10k 1%
+    value: 8.2k 1%
   R411:
     block: B4
     pins:
@@ -3475,18 +3543,25 @@ components:
     value: 1M 1%
   R439:
     block: B4
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Plain pull-down on
+      the latch D input, no divider. port_switch.md still says 10 k: the calc text needs the same change'
     pins:
     - 1
     - 2
     role: 'PORT2_EN pull-down: D low with a blank MCU (MCU-008)'
-    value: 10k 1%
+    value: 8.2k 1%
   R440:
     block: B4
+    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
+      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Plain pull-down on
+      the latch CLK input, no divider. A pad drifting up through the latch thresholds (VIL 0.8 V, VIH 2 V at 3 to 3.6 V, sn74lvc1g74.md section 5) would be a clock
+      edge'
     pins:
     - 1
     - 2
     role: 'PORT2_ARM pull-down: no clock edge with a blank MCU (MCU-008)'
-    value: 10k 1%
+    value: 8.2k 1%
   R441:
     block: B4
     pins:
@@ -3787,9 +3862,15 @@ components:
     role: RUN (reset) button (HW SW2)
   TP1001:
     block: B10
+    note: 'CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal. Pad size and copper width for 5 A are set at layout; no datasheet
+      figure is claimed here. Also the meter point for the buck output'
     pins:
     - 1
-    role: test point PI_5V_BUCK (buck output, ANODE side)
+    - 2
+    role: 'dummy-load pad pair for the Pi buck with JP1002 out (a load terminal, NOT a probe point): pad 1 = PI_5V_BUCK (buck side of JP1002), pad 2 = GND, beside
+      JP1002'
+    value: 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 5 A continuous at 5.3 V (the rail's full load;
+      the buck valley limit is 6 / 7.2 / 8.5 A)
   TP1002:
     block: B10
     pins:
@@ -3858,9 +3939,15 @@ components:
     role: 'write-enable test pad on WP: drive low to program the EEPROM'
   TP111:
     block: B1
+    note: 'CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal (D-016 F7). Pad size and copper width are set at layout; no datasheet
+      figure is claimed here. Also the meter point for the charger output'
     pins:
     - 1
-    role: 'test point CHG_BAT (charger output after R102, before the isolation link JP101): dummy-load and meter point with the link out (D-016 F7)'
+    - 2
+    role: 'dummy-load pad pair for the charger with JP101 out (a load terminal, NOT a probe point): pad 1 = CHG_BAT (charger output after R102, charger side of JP101),
+      pad 2 = GND, beside JP101'
+    value: 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 8.5 A continuous at 14.6 V (3.03 A at the default
+      ceiling, 8.44 A worst case with CHG_ICHG_HI high)
   TP1201:
     block: B12
     pins:
@@ -3868,9 +3955,14 @@ components:
     role: test point SL_VIN (boost input, after the switch)
   TP1202:
     block: B12
+    note: 'CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal. Pad size and copper width are set at layout; no datasheet figure
+      is claimed here. Also the meter point for the boost output'
     pins:
     - 1
-    role: test point SL_30V (boost side of JP1201)
+    - 2
+    role: 'dummy-load pad pair for the boost with JP1201 out (a load terminal, NOT a probe point): pad 1 = SL_30V (boost side of JP1201), pad 2 = GND, beside JP1201'
+    value: 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 2.2 A continuous at 30 V (66 W load), spacing
+      for 33.7 V
   TP1203:
     block: B12
     pins:
@@ -4302,20 +4394,25 @@ components:
     role: real-time clock, I2C 0x52
   Y801:
     block: B8
-    ds: MISSING
+    ds: state/datasheets/abm8-272-t3.md
     lcsc: C20625731
-    note: pad numbers are those of the HW schematic (HW p.23); no crystal datasheet file in the repo. No substitute (rp2350a.md CONCERN 12)
+    note: 'ds field: CRITIC 2026-11-29 revision M8. Pad numbers agree with the datasheet sketch (abm8-272-t3.md section 2, p.2): the crystal is on the diagonal pads
+      1 and 3; pads 2 and 4 have no stated function and are grounded as on the HW schematic (HW p.23). No substitute (rp2350a.md CONCERN 12)'
     part: ABM8-272-T3
     pins: 4
     role: 12 MHz crystal (HW X1), 4 pads
     value: 12 MHz, CL 10 pF
 generated_by: scripts/intent_check.py from state/intent/*.yaml; do not edit by hand
 nc:
-  J1001.11: not used (D-016 F1). No terminal in the harness plug. It sits above I2C SDA (circuit 4), not above a power circuit
-  J1001.12: not used (D-016 F1). No terminal in the harness plug. It sits above I2C SCL (circuit 5). Could carry a power-button lead if CON-006 is redesigned (D-016
-    F19, OPEN)
+  J1001.6: 'not connected (CRITIC 2026-11-29 revision H4). No terminal in the harness plug. It sits directly under +5 V (circuit 13): kept empty so that nothing is
+    below a 5 V circuit'
+  J1001.7: not connected (CRITIC 2026-11-29 revision H4). No terminal in the harness plug. It sits directly under +5 V (circuit 14). Not to be used for a power-button
+    lead (CON-006, D-016 F19 OPEN) for the same reason
   J1401.5: 'fifth circuit, not used: it is there only to make the header a different count from the env (4) and button (6) headers (D-014; connectors.md section 14
     proposal 1 ''one spare or shield pin''). No terminal in the plug unless a cable shield is later assigned to it'
+  J1402.5: 'not used, no terminal in the plug: the circuit exists only to give this header its own count (CRITIC 2026-11-29 revision M6)'
+  J1402.6: not used, as circuit 5 (CRITIC 2026-11-29 revision M6)
+  J1402.7: not used, as circuit 5 (CRITIC 2026-11-29 revision M6)
   J1701.5: 'not used: the block has one LED ring (anode on 1, cathode on 2) and no separate LED lines. The circuit exists to make this header a different count from
     the env (4) and AudioMoth (5) headers (D-014). Free for a second LED line if an RGB ring is chosen'
   J1701.6: not used, as circuit 5 (D-014)
@@ -4479,21 +4576,21 @@ nets:
     v: 5.3
   AM_DM:
     class: diff-pair
-    note: route through the two IO2 pins, no stub
+    note: D1401 pins 3 and 4 = I/O2 (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8). Route through the two pins, no stub
     pins:
     - J1402.2
     - J1401.2
-    - D1401.IO2_A
-    - D1401.IO2_B
+    - D1401.3
+    - D1401.4
     v: 3.6
   AM_DP:
     class: diff-pair
-    note: route through the two IO1 pins, no stub
+    note: D1401 pins 1 and 6 = I/O1 (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8). Route through the two pins, no stub
     pins:
     - J1402.3
     - J1401.3
-    - D1401.IO1_A
-    - D1401.IO1_B
+    - D1401.1
+    - D1401.6
     v: 3.6
   AM_EN:
     class: signal
@@ -4525,7 +4622,7 @@ nets:
     - C1403.P
     - C1404.1
     - R1404.1
-    - D1401.VBUS
+    - D1401.5
     - J1401.1
     - TP1401.1
     v: 5.3
@@ -5090,7 +5187,7 @@ nets:
     - R1605.1
     - R1606.2
     - R1609.2
-    - D1601.VBUS
+    - D1601.5
     - J1601.2
     - TP1601.1
     v: 3.47
@@ -5117,8 +5214,8 @@ nets:
     class: signal
     pins:
     - J1601.4
-    - D1601.IO2_A
-    - D1601.IO2_B
+    - D1601.3
+    - D1601.4
     - R1609.1
     - R1608.1
     v: 3.47
@@ -5132,8 +5229,8 @@ nets:
     class: signal
     pins:
     - J1601.3
-    - D1601.IO1_A
-    - D1601.IO1_B
+    - D1601.1
+    - D1601.6
     - R1606.1
     - R1607.1
     v: 3.47
@@ -5208,6 +5305,7 @@ nets:
     - C135.2
     - C136.2
     - TP110.1
+    - TP111.2
     - Q201.S
     - R202.2
     - D202.A
@@ -5326,7 +5424,7 @@ nets:
     - J1801.SH
     - R1801.2
     - R1802.2
-    - D1801.GND
+    - D1801.2
     - SW1801.2
     - R1803.2
     - U1801.3
@@ -5356,9 +5454,10 @@ nets:
     - C1005.2
     - C1006.2
     - C1017.2
-    - J1001.1
-    - J1001.2
-    - J1001.3
+    - J1001.4
+    - J1001.5
+    - J1001.12
+    - TP1001.2
     - U1003.1
     - C1014.2
     - R1014.2
@@ -5421,6 +5520,7 @@ nets:
     - D1204.A
     - J1201.1
     - J1201.3
+    - TP1202.2
     - U1301.9
     - U1301.21
     - U1301.8
@@ -5455,7 +5555,7 @@ nets:
     - C1403.N
     - C1404.2
     - R1404.2
-    - D1401.GND
+    - D1401.2
     - J1401.4
     - J1402.4
     - U1501.4
@@ -5469,7 +5569,7 @@ nets:
     - R1603.2
     - U1602.1
     - C1604.2
-    - D1601.GND
+    - D1601.2
     - J1601.1
     - J1701.4
     - Q1701.S
@@ -5777,7 +5877,8 @@ nets:
     - R808.2
     - J1801.A7
     - J1801.B7
-    - D1801.IO2
+    - D1801.3
+    - D1801.4
     v: 3.47
   MCU_USB_CONN_DP:
     class: diff-pair
@@ -5785,7 +5886,8 @@ nets:
     - R807.2
     - J1801.A6
     - J1801.B6
-    - D1801.IO1
+    - D1801.1
+    - D1801.6
     v: 3.47
   MCU_USB_DM:
     class: diff-pair
@@ -5809,7 +5911,7 @@ nets:
     - J1801.A9
     - J1801.B4
     - J1801.B9
-    - D1801.VBUS
+    - D1801.5
     - TP1801.1
     v: 5.5
   MCU_VREG_AVDD:
@@ -6110,8 +6212,8 @@ nets:
   PI_3V3:
     class: power
     i: 0.01
-    note: 'never joined to +3V3_AON. Tolerance of the Pi''s 3.3 V rail and the load allowed on its header pin are NOT FOUND in the repo (hat_plus.md section 9). Our
-      load: under 5 mA while the EEPROM is written'
+    note: 'J1001 circuit 4 (CRITIC 2026-11-29 revision H4, was 8: above GND). Never joined to +3V3_AON. Tolerance of the Pi''s 3.3 V rail and the load allowed on
+      its header pin are NOT FOUND in the repo (hat_plus.md section 9). Our load: under 5 mA while the EEPROM is written'
     pins:
     - J1001.8
     - U1101.8
@@ -6232,24 +6334,27 @@ nets:
     v: 3.47
   PI_HEARTBEAT_H:
     class: signal
-    note: 'from a Pi GPIO (which one: not decided). Input network kept as it was (D-016 F14)'
+    note: 'J1001 circuit 1 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 9). From a Pi
+      GPIO (which one: not decided). Input network kept as it was (D-016 F14)'
     pins:
-    - J1001.9
+    - J1001.1
     - R1013.1
     v: 3.3
   PI_ID_SC:
     class: signal
-    note: no test point, nothing else (HAT+ spec p.6)
+    note: 'J1001 circuit 11 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 7: under +5 V).
+      Now on circuit 11; circuit 12 beside +5 V is GND (D-016 F1 rev 3). No test point, nothing else (HAT+ spec p.6)'
     pins:
-    - J1001.7
+    - J1001.11
     - U1101.6
     - R1102.2
     v: 3.3
   PI_ID_SD:
     class: signal
-    note: no test point, nothing else (HAT+ spec p.6)
+    note: 'J1001 circuit 10 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 6: under +5 V).
+      No test point, nothing else (HAT+ spec p.6)'
     pins:
-    - J1001.6
+    - J1001.10
     - U1101.5
     - R1101.2
     v: 3.3
@@ -6295,16 +6400,18 @@ nets:
     v: 19.2
   PI_SCL:
     class: signal
-    note: Pi GPIO3. Pulled up by the Pi; none on this board
+    note: J1001 circuit 3 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 5). Pi GPIO3. Pulled
+      up by the Pi; none on this board
     pins:
-    - J1001.5
+    - J1001.3
     - U1003.3
     v: 3.3
   PI_SDA:
     class: signal
-    note: Pi GPIO2. Pulled up by the Pi (about 2 k, hat_plus.md section 2, spec p.5); none on this board
+    note: J1001 circuit 2 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 4). Pi GPIO2. Pulled
+      up by the Pi (about 2 k, hat_plus.md section 2, spec p.5); none on this board
     pins:
-    - J1001.4
+    - J1001.2
     - U1003.4
     v: 3.3
   PI_SHDN_D:
@@ -6323,10 +6430,11 @@ nets:
     v: 3.47
   PI_SHDN_H:
     class: signal
-    note: 'to a Pi GPIO (which one: not decided). Active low at the Pi: high = PI_3V3 through 10 k, low = Q1002 on through R1021 330 ohm (D-016 F15), about 0.11 V.
-      Changed after the independent review (CRITIC 2026-11-29, mcu/load F1): a bare MCU pin left this line at 0.9 to 1.8 V in reset'
+    note: 'J1001 circuit 9 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 10). To a Pi GPIO
+      (which one: not decided). Active low at the Pi: high = PI_3V3 through 10 k, low = Q1002 on through R1021 330 ohm (D-016 F15), about 0.11 V. Changed after the
+      independent review (CRITIC 2026-11-29, mcu/load F1): a bare MCU pin left this line at 0.9 to 1.8 V in reset'
     pins:
-    - J1001.10
+    - J1001.9
     - R1021.1
     - R1016.2
     v: 3.3
@@ -6526,8 +6634,9 @@ nets:
   SL_30V:
     class: power-high
     i: 2.2
-    note: '29.67 / 30.00 / 30.33 V regulated; overvoltage threshold up to 33.7 V. Boost side of the isolation link JP1201. Switching loop COUT - QH - QL: C1224, C1225
-      right at the FETs (layout item 2, p.37). Bus voltage minus a diode drop while the switch is on and the boost off (calc CONCERNS 15)'
+    note: '29.67 / 30.00 / 30.33 V regulated; overvoltage threshold up to 33.7 V. Boost side of the selector JP1201 (pad 1); TP1202.1 = + pad of the dummy-load pair
+      (M10). Switching loop COUT - QH - QL: C1224, C1225 right at the FETs (layout item 2, p.37). Bus voltage minus a diode drop while the switch is on and the boost
+      off (calc CONCERNS 15)'
     pins:
     - Q1204.D
     - U1202.3
@@ -6709,11 +6818,10 @@ nets:
   SL_OUT:
     class: power-high
     i: 2.2
-    note: 'Starlink connector +. Leaves the board. Normal: SL_30V through JP1201. With JP1202 fitted INSTEAD of JP1201 it carries the switched battery bus, up to
-      the breaker limit (8 A class), not 2.2 A: size the copper for that. NEVER FIT BOTH LINKS'
+    note: 'Starlink connector +. Leaves the board. Normal (link 2-1): SL_30V, 2.2 A. Bypass (link 2-3, bring-up / emergency only): the switched battery bus, 4.5 to
+      7.2 A for the same 66 W and up to the breaker level in a fault: size the copper from JP1201 to J1201 for 8 A. The connector is NOT rated for that (see JP1201)'
     pins:
     - JP1201.2
-    - JP1202.2
     - D1204.K
     - J1201.2
     - J1201.4
@@ -6831,9 +6939,9 @@ nets:
   SL_VIN:
     class: power-high
     i: 8.0
-    note: 'JP1202 (DNP bypass link, D-016 F8) is the one exception to ''nothing else on this net''. 0 V with SL_SW_EN low (PWR-021). 9.2 to 14.6 V when on; 26.0 V
-      is the battery TVS clamp. Must not go below -1 V (LM74910 OUT) / -0.3 V (LM5123 BIAS, CSP): D1201. Nothing else on the board may connect to this net (calc section
-      13, PWR-021 item 1). R1213 takes its Kelvin tap at the R1212 pad'
+    note: 'JP1201 pad 3 (bypass position of the output selector, CRITIC 2026-11-29 revision H3; was JP1202.1) is the one exception to ''nothing else on this net''.
+      0 V with SL_SW_EN low (PWR-021). 9.2 to 14.6 V when on; 26.0 V is the battery TVS clamp. Must not go below -1 V (LM74910 OUT) / -0.3 V (LM5123 BIAS, CSP): D1201.
+      Nothing else on the board may connect to this net (calc section 13, PWR-021 item 1). R1213 takes its Kelvin tap at the R1212 pad'
     pins:
     - Q1202.S
     - U1201.15
@@ -6848,7 +6956,7 @@ nets:
     - R1213.1
     - U1202.8
     - C1214.1
-    - JP1202.1
+    - JP1201.3
     - TP1201.1
     v: 26.0
   SL_VOUT_SENSE:

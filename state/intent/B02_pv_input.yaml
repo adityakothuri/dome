@@ -1,6 +1,6 @@
 block: B2
 title: PV input protection
-sources: [state/calcs/pv_input.md, state/datasheets/bsc070n10ls5.md, state/datasheets/tvs_pv_5.0smdj58a.md, state/datasheets/connectors.md]
+sources: [state/calcs/pv_input.md, state/datasheets/bsc070n10ls5.md, state/datasheets/tvs_pv_5.0smdj58a.md, state/datasheets/connectors.md, state/datasheets/bzt52c12.md]
 status: "PROPOSED (D-011). Revised 2026-11-29: J201 = Molex 39-30-1060, two of six circuits used (D-014); F201 = 0451010.MRL as the proposal, still open for decision (F-31)"
 components:
   # J201 circuit choice (D-014; connectors.md slot 1.2 numbering from MF-RA p.1, slot 3.3 and section 14 proposal 2 and note A):
@@ -21,7 +21,8 @@ components:
   Q201: {role: "reverse-polarity FET in the PV return", part: BSC070N10LS5ATMA1, lcsc: C3278731, pins: [D, G, S], ds: state/datasheets/bsc070n10ls5.md}
   R201: {role: "Q201 gate feed from PV+", value: "100k 1%, working voltage >= 100 V (1206, or 2 x 49.9k 0805)", pins: [1, 2]}
   R202: {role: "Q201 gate discharge", value: "1M 1% 0603", pins: [1, 2]}
-  D202: {role: "Q201 gate clamp, 12 V zener", part: BZT52C12, lcsc: TBD, pins: [A, K], ds: MISSING}
+  D202: {role: "Q201 gate clamp, 12 V zener", part: BZT52C12, lcsc: TBD, pins: [A, K], ds: state/datasheets/bzt52c12.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8, the file now exists. Maker not yet chosen (bzt52c12.md header), so lcsc stays TBD. Neither sheet read numbers the two terminals (bzt52c12.md section 2): pins stay [A, K]; the footprint pad at the band is the cathode"}
   TP201: {role: "test point PV+ after fuse", pins: [1]}
   TP202: {role: "test point PV return (not ground)", pins: [1]}
 nets:

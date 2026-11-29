@@ -5,7 +5,7 @@ sources: [state/calcs/pi_rail.md, state/datasheets/tps56837.md, state/datasheets
           state/datasheets/cat24c32.md, state/datasheets/hat_plus.md, state/datasheets/pca9306.md, state/datasheets/i2c_isolation.md,
           state/calcs/i2c_map.md, state/calcs/gpio_map.md, state/datasheets/bulk_caps.md, state/datasheets/connectors.md, state/datasheets/nx138bk.md,
           state/datasheets/cl31b106kbhnnne.md, state/datasheets/bsc014n04ls.md, state/datasheets/mwsa1004s-3r3mt.md, state/DECISIONS.md (D-014, D-016)]
-status: "PROPOSED for Gate 1. IC pin numbers are from the pin tables: tps56837.md section 2 (Table 4-1, p.3), lm74700-q1.md section 2b (DBV, Table 5-1, p.3), pca9306.md section 2 (DCT, Table 5-1, p.4), cat24c32.md section 2 (p.1 drawing). Values are from calcs/pi_rail.md as revised 2026-11-29 (F-36): set point 5.160 V (R1002 75.0 k + R1020 1.00 k over R1003 10.0 k, 0.1 %), five input capacitors. Revised for D-016: J1001 = Molex 43045-1401 with the F1 pin table, NX138BKVL and gate pull-down on the MCU side (F10), 330 ohm in the shutdown line (F15), isolation link JP1002 and 100 nF at ANODE (F7, F16), force-on jumper JP1001 + 2.2 k (F9)."
+status: "PROPOSED for Gate 1. IC pin numbers are from the pin tables: tps56837.md section 2 (Table 4-1, p.3), lm74700-q1.md section 2b (DBV, Table 5-1, p.3), pca9306.md section 2 (DCT, Table 5-1, p.4), cat24c32.md section 2 (p.1 drawing). Values are from calcs/pi_rail.md as revised 2026-11-29 (F-36): set point 5.160 V (R1002 75.0 k + R1020 1.00 k over R1003 10.0 k, 0.1 %), five input capacitors. Revised for D-016: J1001 = Molex 43045-1401 with the F1 pin table, NX138BKVL and gate pull-down on the MCU side (F10), 330 ohm in the shutdown line (F15), isolation link JP1002 and 100 nF at ANODE (F7, F16), force-on jumper JP1001 + 2.2 k (F9). Revised again after CRITIC 2026-11-29 intent revision: J1001 pin table RE-ISSUED (H4, replaces the F1 table), PI_5V_EN and PI_SHDN_REQ pull-downs 8.2 k (M1), TP1001 is a dummy-load pad pair (M10)."
 
 components:
   # ================= B10: buck =================
@@ -38,6 +38,10 @@ components:
           note: "these three are also the LM74700 ANODE capacitance (>= 22 nF required, lm74700-q1.md p.5; pi_rail.md BOM 'C ANODE')"}
 
   # Input capacitors (pi_rail.md section 5; tps56837.md pin 8 row, p.20)
+  # LISTED, NOT CHANGED (CRITIC 2026-11-29 revision M2 follow-up, ceramics on a net declared above 50 % of their rating): C1007, C1008, C1009,
+  #   C1015, C1016 (CL31B106KBHNNNE, 50 V) and C1010 (0.1 uF 50 V 0402) on VLOAD: 14.6 V normal = 29 %, the 26.0 V battery TVS clamp = 52 %
+  #   in a surge only. The 10 uF count rests on this part's DC-bias data (F-36) and no 100 V 10 uF part has a datasheet file; C1010 is an
+  #   0402 across pins 8 and 9 and a 100 V part in that size is not confirmed. Needs a decision if the rule is read at the clamp level.
   C1007: {role: "buck input capacitor, 1 of 5", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 50 V X7R 1206", pins: [1, 2], ds: state/datasheets/cl31b106kbhnnne.md,
           note: "F-36, pi_rail.md section 5 and concern 11: FIVE pieces (was three). The part keeps 37.6 % at 14.6 V (maker's typical curve): 3 pieces are 10.2 uF with tolerance, at TI's 10 uF floor; 5 give 13.7 uF with every derating and 182 mV input ripple against an ASSUMED 200 mV target"}
   C1008: {role: "buck input capacitor, 2 of 5", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 50 V X7R 1206", pins: [1, 2], ds: state/datasheets/cl31b106kbhnnne.md}
@@ -55,11 +59,11 @@ components:
   C1012: {role: "CSS, SS to AGND: 4.7 ms soft start", value: "47 nF X7R 0402", pins: [1, 2], note: "nothing else on SS; trace away from SW (p.23)"}
 
   # EN default OFF (pi_rail.md section 7; tps56837.md pin 1 row, concern 1; gpio_map.md GPIO7)
-  R1007: {role: "PI_5V_EN pull-down to AGND: Pi rail OFF with a blank MCU (MCU-008)", value: "10.0k 1% 0402", pins: [1, 2],
-          note: "EN floats ON (1 uA + 3 uA internal pull-up, typ only). 10 k holds 400 mV even at 40 uA against the 1.0 V minimum falling threshold. Placed at the buck, not at the MCU"}
+  R1007: {role: "PI_5V_EN pull-down to AGND: Pi rail OFF with a blank MCU (MCU-008)", value: "8.2k 1% 0402", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. EN floats ON (1 uA + 3 uA internal pull-up, typ only): 8.2 k holds 328 mV even at 40 uA against the 1.0 V minimum falling threshold [calc]. If the full 120 uA still flowed it would be 0.98 V + the EN current = about 1.0 V, AT the threshold: the file gives no pad voltage with 8.2 k fitted, only that the leak stops below VIL; bench check on an A2 part, or 4.7 k (0.58 V). Placed at the buck, not at the MCU. MCU pin high drives 0.42 mA into it at 3.47 V"}
   # Force-on without firmware (D-016 F9, REL-009; pi_rail.md section 7 last bullet: EN is lifted from the always-on 3.3 V through a resistor, never from VBAT)
   JP1001: {role: "Pi rail force-on jumper, 2-pin 2.54 mm header, NORMALLY OPEN (REL-009)", pins: [1, 2],
-           note: "D-016 F9. Fitted: +3V3_AON -> R1022 2.2 k -> EN, against R1007 10 k: 3.47 V x 10 / 12.2 = 2.84 V, above the 1.26 V maximum rising threshold and under the 5.5 V recommended maximum (tps56837.md pin 1 row, DS p.4, p.5). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low wins. Covers the Pi rail only; the Starlink force-on is OPEN (D-016 F9)"}
+           note: "D-016 F9. Fitted: +3V3_AON -> R1022 2.2 k -> EN, against R1007 8.2 k (CRITIC 2026-11-29 revision M1, was 10 k: 2.84 V): 3.47 V x 8.2 / 10.4 = 2.74 V; 2.60 V at 3.30 V; 2.51 V at a 3.2 V rail with both resistors 1 % the wrong way [calc]. All above the 1.26 V maximum rising threshold and under the 5.5 V recommended maximum (tps56837.md pin 1 row, DS p.4, p.5). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low wins. Covers the Pi rail only; the Starlink force-on is OPEN (D-016 F9)"}
   R1022: {role: "force-on series resistor, JP1001 to the buck EN pin", value: "2.2k 1% 0402", pins: [1, 2], note: "D-016 F9. Limits the MCU pin current to 1.6 mA if it drives low with the jumper fitted [calc]"}
 
   # PG (pi_rail.md section 8; tps56837.md pin 4 row p.15)
@@ -85,13 +89,30 @@ components:
 
   # ================= B10: Pi harness connector =================
   # Pin assignment is an intent choice (task brief). Header pin numbers of the Pi itself are NOT in hat_plus.md (section 5): the harness drawing needs its own source
-  # D-016 F1 table, used for board AND harness (numbering: connectors.md slot 6, UF3-RA p.1: bottom row 1 to 7 from the right end seen
-  # into the mating face, top row 8 to 14, 14 top-left; hole pattern: front row nearest the pegs = 1 to 7, back row = 8 to 14):
-  #   bottom row: 1, 2, 3 = GND; 4 = I2C SDA; 5 = I2C SCL; 6 = ID_SD; 7 = ID_SC
-  #   top row:    8 = Pi 3.3 V present (PI_3V3); 9 = heartbeat; 10 = shutdown request; 11, 12 = not used; 13, 14 = +5 V
-  #   No column holds +5 V and GND (columns 6 / 13 and 7 / 14 carry ID_SD / ID_SC under the two +5 V circuits).
+  # CRITIC 2026-11-29 revision H4: pin table RE-ISSUED, used for board AND harness. It replaces the D-016 F1 table (which had ID_SD / ID_SC
+  # under +5 V and PI_3V3 above GND). Numbering: connectors.md slot 6 (UF3-RA p.1): bottom row 1 to 7 from the right end seen into the
+  # mating face, top row 8 to 14, 14 top-left, so circuit k + 7 sits above circuit k; hole pattern: front row nearest the pegs = 1 to 7,
+  # back row = 8 to 14.
+  #   bottom row: 1, 2, 3 = GND; 4 = Pi 3.3 V present (PI_3V3); 5 = heartbeat; 6, 7 = not connected (they sit under +5 V)
+  #   top row:    8 = shutdown request; 9 = I2C SDA; 10 = I2C SCL; 11 = ID_SD; 12 = ID_SC; 13, 14 = +5 V
+  #   Columns (k, k + 7): (1, 8) GND / shutdown request; (2, 9) GND / SDA; (3, 10) GND / SCL; (4, 11) PI_3V3 / ID_SD; (5, 12) heartbeat / ID_SC;
+  #   (6, 13) empty / +5 V; (7, 14) empty / +5 V.
+  #   Checked: no column holds a supply and ground (PI_3V3 shares its column with ID_SD, +5 V with empty circuits), and nothing is above
+  #   or below a +5 V circuit. A 2-circuit plug (one column, connectors.md section 14 item 3) partly pushed in finds GND + one 3.3 V
+  #   signal, two 3.3 V lines, or +5 V + an empty circuit.
+  # RESOLVED (D-016 F1 rev 3, applied): final table is bottom row 1 heartbeat, 2 SDA, 3 SCL, 4 GND, 5 GND, 6 and 7 empty; top row 8 PI_3V3, 9 shutdown, 10 ID_SD, 11 ID_SC, 12 GND, 13 and 14 +5 V. Comment lines around this one describe the rev 2 table that it replaces. Old question text: QUESTION (H4 is NOT fully closed by this table): circuit 12 (ID_SC = Pi GPIO1) is the ROW neighbour of circuit 13 (+5 V), 3.0 mm
+  #   away. A bridge between 12 and 13 (stray strand at the crimps, solder bridge at the header pins) puts the 5.07 to 5.25 V, 5 A rail
+  #   straight on GPIO1 with nothing in series: Pi GPIO 'aren't 5 V tolerant ... can cause permanent damage to your Raspberry Pi's SoC'
+  #   (rpi5.md section 2, [DOC-GPIO] 'Inputs') and 'a 5 V to signal short ... is fatal to the Pi' (rpi5.md concern 9). On this board the
+  #   same short puts 5 V on U1101 pin 6 (SCL) and feeds PI_3V3 through R1102: (5.25 - 3.3) V / 3.9 k = 0.5 mA [calc].
+  #   So 'no 5 V circuit beside a Pi signal' still fails at 12 / 13. With 12 circuits in use and 2 free, the two free ones can sit under
+  #   +5 V (as here) or one of them beside it, not both. A table that meets every rule puts a GROUND beside +5 V instead of a signal:
+  #     bottom 1 = heartbeat, 2 = SDA, 3 = SCL, 4 = GND, 5 = GND, 6, 7 = empty; top 8 = PI_3V3, 9 = shutdown request, 10 = ID_SD,
+  #     11 = ID_SC, 12 = GND, 13, 14 = +5 V. Columns: (1, 8) heartbeat / PI_3V3, (2, 9) SDA / shutdown, (3, 10) SCL / ID_SD,
+  #     (4, 11) GND / ID_SC, (5, 12) GND / GND, (6, 13) and (7, 14) empty / +5 V. A 12 / 13 bridge is then +5 V to GND: the buck goes
+  #     into current limit, the Pi is not harmed. NOT applied here (the table above is the one instructed); needs a decision.
   J1001: {role: "Pi harness header, 14 circuits, right angle", part: "Molex 43045-1401", lcsc: C587604, value: "Micro-Fit 3.0 dual row right angle, 14 circuits, 15 u\" select gold; 4.5 A per circuit at 20 AWG (24-circuit column)", pins: 14, ds: state/datasheets/connectors.md,
-          note: "D-014, D-016 F1 (pin table in the comment above; replaces 1, 2 = +5 V / 8, 9, 10 = GND). Circuit 1 position to be CONFIRMED ON THE FOOTPRINT (connectors.md slot 6; UF3-RA p.1). 2 x +5 V at 2.5 A each = 56 % of 4.5 A; either pin alone at 5 A is 111 % (UF3-PS p.8): keep both 5 V wires the same length. 3 x GND. Gold header needs gold terminals 43030-0002 (CON-010). Stock 845 (connectors.md slot 6). No power-button circuit: CON-006 cannot be met as worded (D-016 F19, OPEN). No ESD parts on harness lines (inside the box; pca9306.md concern 7)"}
+          note: "D-014. Pin table re-issued, CRITIC 2026-11-29 revision H4 (comment above; replaces the D-016 F1 table). Circuits 6, 7 carry no terminal: they sit under +5 V. OPEN: ID_SC on 12 is the row neighbour of +5 V on 13 (QUESTION above). Circuit 1 position to be CONFIRMED ON THE FOOTPRINT (connectors.md slot 6; UF3-RA p.1). 2 x +5 V at 2.5 A each = 56 % of 4.5 A; either pin alone at 5 A is 111 % (UF3-PS p.8): keep both 5 V wires the same length. 3 x GND. Gold header needs gold terminals 43030-0002 (CON-010). Stock 845 (connectors.md slot 6). No power-button circuit: CON-006 cannot be met as worded (D-016 F19, OPEN). No ESD parts on harness lines (inside the box; pca9306.md concern 7)"}
 
   # ================= B10: Pi-link I2C isolator =================
   # i2c_isolation.md section 3 (topology drawing and pin-by-pin table); pca9306.md section 2 pin table (DCT), section 8 (Figure 8-5 switch configuration, p.13)
@@ -109,11 +130,15 @@ components:
   # Values: 1 k series, 100 k pull, from the task brief; no datasheet file gives another value. gpio_map.md GPIO4, GPIO5, GPIO6
   R1013: {role: "PI_HEARTBEAT series resistor, harness to MCU", value: "1k 1% 0402", pins: [1, 2],
           note: "limits the current if the MCU pin is ever driven against the Pi GPIO: 3.3 mA at 3.3 V"}
+  # QUESTION (CRITIC 2026-11-29 revision M1, outside the 10 k list, NOT changed): R1014 and R1018 are 100 k pull-downs on MCU INPUT nets, where
+  # the input buffer is on by definition. On an A2 part 120 uA x 100 k cannot be held low: both would read HIGH (Pi 'alive', Pi 3.3 V
+  # 'present') with the Pi off (rp2350a.md 6a, DS p.1359). 8.2 k would meet the erratum; cost on R1018: 3.3 V x 8.2 / 9.2 = 2.93 V at the
+  # pin and 0.36 mA from the Pi's 3.3 V [calc]. Needs a decision (value, or stepping A3 / A4 guaranteed).
   R1014: {role: "PI_HEARTBEAT pull-down, MCU side: reads low with the Pi off or the harness unplugged", value: "100k 1% 0402", pins: [1, 2],
           note: "a pull-down cannot back-power the Pi. UNVERIFIED: 100 k is weaker than a Pi pad pull (value not in hat_plus.md); if the chosen Pi GPIO boots with a pad pull-up the MCU may read high until the Pi drives the pin. Choose a Pi GPIO that boots pulled down or lower this value"}
   R1015: {role: "Q1002 gate series resistor from the MCU", value: "1k 1% 0402", pins: [1, 2]}
-  R1019: {role: "Q1002 gate pull-down, on the MCU side of R1015 (net PI_SHDN_REQ): no shutdown request with the MCU blank, in reset or in BOOTSEL", value: "10k 1% 0402", pins: [1, 2],
-          note: "D-016 F10: moved from the gate side of R1015 so the gate is no longer divided to 10 / 11 of the pin voltage (2.38 V at VOH min 2.62 V, below the 2.5 V RDS(on) test condition; nx138bk.md concern 1). The gate still discharges through R1015 + R1019 = 11 k"}
+  R1019: {role: "Q1002 gate pull-down, on the MCU side of R1015 (net PI_SHDN_REQ): no shutdown request with the MCU blank, in reset or in BOOTSEL", value: "8.2k 1% 0402", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. D-016 F10: it sits on the MCU side of R1015, so there is no divider: the gate gets the full pin voltage (2.62 V at VOH min, above the 2.5 V RDS(on) test condition; nx138bk.md concern 1). The gate discharges through R1015 + R1019 = 9.2 k (was 11 k). The NX138BK threshold is 0.5 V min at 25 C, 0.33 V at 85 C (nx138bk.md section 5, p.7, Fig. 12 p.9): the pull-down must hold the pad well under VIL, which the file states only as 'overcomes the leakage'; bench check on an A2 part"}
   Q1002: {role: "open-drain stage for the Pi shutdown request: only ever sinks, so it cannot back-power the Pi (PRT-014)", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
           note: "D-016 F10 / F-36: replaces 2N7002. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, DS p.2). Sinks 0.33 mA"}
   R1021: {role: "series resistor in the Pi shutdown line, between Q1002 drain and the harness", value: "330R 1% 0402", pins: [1, 2],
@@ -124,10 +149,12 @@ components:
   R1018: {role: "PI_3V3_PRESENT pull-down, MCU side: reads low with the Pi off", value: "100k 1% 0402", pins: [1, 2]}
 
   # ================= B10: test points =================
-  TP1001: {role: "test point PI_5V_BUCK (buck output, ANODE side)", pins: [1]}
+  TP1001: {role: "dummy-load pad pair for the Pi buck with JP1002 out (a load terminal, NOT a probe point): pad 1 = PI_5V_BUCK (buck side of JP1002), pad 2 = GND, beside JP1002",
+           value: "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 5 A continuous at 5.3 V (the rail's full load; the buck valley limit is 6 / 7.2 / 8.5 A)", pins: [1, 2],
+           note: "CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal. Pad size and copper width for 5 A are set at layout; no datasheet figure is claimed here. Also the meter point for the buck output"}
   TP1002: {role: "test point +5V_PI (Pi side of the ideal diode)", pins: [1]}
   TP1003: {role: "test point PI_3V3 (the Pi's own 3.3 V)", pins: [1]}
-  # TP1004, TP1005 (spare harness circuits 13, 14) removed: D-016 F1 puts +5 V on 13, 14; the unused circuits 11, 12 are in nc
+  # TP1004, TP1005 (spare harness circuits 13, 14) removed: +5 V is on 13, 14; the unused circuits 6, 7 are in nc (CRITIC 2026-11-29 revision H4)
 
   # ================= B11: HAT ID EEPROM =================
   # cat24c32.md section 2 pin table, section 7 (address), section 8; hat_plus.md 4.1 to 4.4; i2c_map.md bus B
@@ -151,7 +178,7 @@ nets:
   PI_BOOT_C:    {class: signal, v: 32.0, pins: [R1006.2, C1011.1]}
   # ---- buck output = ideal diode ANODE side: pi_rail.md section 9 (buck output to FET source and ANODE; EN tied to ANODE; VCAP capacitor to ANODE);
   #      lm74700-q1.md 2b rows 6 (ANODE), 3 (EN), 1 (VCAP); R1004 sense take-off per pi_rail.md section 3
-  PI_5V_BUCK:   {class: power-high, v: 5.3, i: 5, pins: [L1001.2, C1002.1, C1003.1, C1004.1, R1004.1, JP1002.1, TP1001.1],
+  PI_5V_BUCK:   {class: power-high, v: 5.3, i: 5, pins: [L1001.2, C1002.1, C1003.1, C1004.1, R1004.1, JP1002.1, TP1001.1],   # TP1001.1 = + pad of the dummy-load pair (M10)
                  note: "5.074 to 5.247 V with the 5.160 V divider (F-36). Buck side of the isolation link JP1002 (D-016 F7): inductor, output capacitors, FB take-off. Any 5 V LED or sense divider goes on the buck / ANODE side of the FET, never on +5V_PI (pi_rail.md section 9)"}
   # ---- diode side of the isolation link: FET source, ANODE (pin 6), EN (pin 3) tied to ANODE, VCAP capacitor return, 100 nF at the pin (D-016 F7, F16)
   PI_5V_ANODE:  {class: power-high, v: 5.3, i: 5, pins: [JP1002.2, Q1001.S, U1002.6, U1002.3, C1013.2, C1017.1],
@@ -171,31 +198,31 @@ nets:
   # ---- ideal diode gate and charge pump: lm74700-q1.md 2b rows 5 (GATE), 1 (VCAP); pi_rail.md section 9
   PI_OR_GATE:   {class: signal, v: 19.2, pins: [U1002.5, Q1001.G], note: "up to 13.9 V above the anode. Short, direct (p.23)"}
   PI_OR_VCAP:   {class: signal, v: 19.2, pins: [U1002.1, C1013.1], note: "up to 13.9 V above the anode"}
-  # ---- Pi side of the FET: lm74700-q1.md 2b row 4 (CATHODE = FET drain); pi_rail.md sections 5, 9; J1001 circuits 13, 14 (D-016 F1)
+  # ---- Pi side of the FET: lm74700-q1.md 2b row 4 (CATHODE = FET drain); pi_rail.md sections 5, 9; J1001 circuits 13, 14 (unchanged by CRITIC 2026-11-29 revision H4)
   +5V_PI:       {pins: [Q1001.D, U1002.4, C1005.1, C1006.1, J1001.13, J1001.14, TP1002.1]}
   # ---- the Pi's own 3.3 V, an INPUT to this board (hat_plus.md concern 3; cat24c32.md concern 3; i2c_isolation.md section 3; DECISIONS D-009 item 4)
   #      Feeds only: EEPROM VCC and its pull-ups, PCA9306 VREF1 / VREF2 resistor / EN resistor, the PI_SHDN pull-up, the PI_3V3_PRESENT sense
   PI_3V3:       {class: power, v: 3.3, i: 0.01, pins: [J1001.8, U1101.8, C1101.1, R1101.1, R1102.1, R1103.1, U1003.2, R1009.1, R1010.1, R1016.1, R1017.1, TP1003.1],
-                 note: "never joined to +3V3_AON. Tolerance of the Pi's 3.3 V rail and the load allowed on its header pin are NOT FOUND in the repo (hat_plus.md section 9). Our load: under 5 mA while the EEPROM is written"}
+                 note: "J1001 circuit 4 (CRITIC 2026-11-29 revision H4, was 8: above GND). Never joined to +3V3_AON. Tolerance of the Pi's 3.3 V rail and the load allowed on its header pin are NOT FOUND in the repo (hat_plus.md section 9). Our load: under 5 mA while the EEPROM is written"}
   # ---- ID bus: only the EEPROM and the two 3.9 k pull-ups may be on these nets (hat_plus.md 4.1, spec p.6); cat24c32.md pin 5, 6 rows. ID_SD = GPIO0, ID_SC = GPIO1 (spec p.19)
-  PI_ID_SD:     {class: signal, v: 3.3, pins: [J1001.6, U1101.5, R1101.2], note: "no test point, nothing else (HAT+ spec p.6)"}
-  PI_ID_SC:     {class: signal, v: 3.3, pins: [J1001.7, U1101.6, R1102.2], note: "no test point, nothing else (HAT+ spec p.6)"}
+  PI_ID_SD:     {class: signal, v: 3.3, pins: [J1001.10, U1101.5, R1101.2], note: "J1001 circuit 10 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 6: under +5 V). No test point, nothing else (HAT+ spec p.6)"}
+  PI_ID_SC:     {class: signal, v: 3.3, pins: [J1001.11, U1101.6, R1102.2], note: "J1001 circuit 11 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 7: under +5 V). Now on circuit 11; circuit 12 beside +5 V is GND (D-016 F1 rev 3). No test point, nothing else (HAT+ spec p.6)"}
   # ---- WP: cat24c32.md pin 7 row; hat_plus.md 4.3
   PI_ID_WP:     {class: signal, v: 3.3, pins: [U1101.7, R1103.2, TP1101.1]}
   # ---- Pi link, Pi side (side 1): i2c_isolation.md section 3 table (4 SDA1, 3 SCL1); pca9306.md pin 3, 4 rows
   #      UNVERIFIED: that GPIO2 is SDA and GPIO3 is SCL is not in hat_plus.md (i2c_isolation.md concern 7). The RP2350 side is fixed per pin: confirm before capture
-  PI_SDA:       {class: signal, v: 3.3, pins: [J1001.4, U1003.4], note: "Pi GPIO2. Pulled up by the Pi (about 2 k, hat_plus.md section 2, spec p.5); none on this board"}
-  PI_SCL:       {class: signal, v: 3.3, pins: [J1001.5, U1003.3], note: "Pi GPIO3. Pulled up by the Pi; none on this board"}
+  PI_SDA:       {class: signal, v: 3.3, pins: [J1001.2, U1003.4], note: "J1001 circuit 2 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 4). Pi GPIO2. Pulled up by the Pi (about 2 k, hat_plus.md section 2, spec p.5); none on this board"}
+  PI_SCL:       {class: signal, v: 3.3, pins: [J1001.3, U1003.3], note: "J1001 circuit 3 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 5). Pi GPIO3. Pulled up by the Pi; none on this board"}
   # ---- Pi link, MCU side (side 2): i2c_isolation.md section 3 table (5 SDA2, 6 SCL2), 10 k each to +3V3_AON; gpio_map.md GPIO2, GPIO3
   I2C_PI_SDA:   {pins: [U1003.5, R1011.1]}
   I2C_PI_SCL:   {pins: [U1003.6, R1012.1]}
   # ---- isolator reference and enable: i2c_isolation.md section 3 table (7 VREF2: 200 k to PI_3V3 + 100 pF; 8 EN: PI_3V3 through 10 k); pca9306.md pin 7, 8 rows
   PI_ISO_VREF2: {class: signal, v: 3.3, pins: [U1003.7, R1009.2, C1014.1]}
   PI_ISO_EN:    {class: signal, v: 3.3, pins: [U1003.8, R1010.2]}
-  # ---- Pi signals (PRT-014; task brief; gpio_map.md GPIO4 to GPIO6). J1001 circuits 9, 10 (D-016 F1)
-  PI_HEARTBEAT_H: {class: signal, v: 3.3, pins: [J1001.9, R1013.1], note: "from a Pi GPIO (which one: not decided). Input network kept as it was (D-016 F14)"}
+  # ---- Pi signals (PRT-014; task brief; gpio_map.md GPIO4 to GPIO6). J1001 circuits 5 (heartbeat) and 8 (shutdown request) (CRITIC 2026-11-29 revision H4)
+  PI_HEARTBEAT_H: {class: signal, v: 3.3, pins: [J1001.1, R1013.1], note: "J1001 circuit 1 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 9). From a Pi GPIO (which one: not decided). Input network kept as it was (D-016 F14)"}
   PI_HEARTBEAT:   {pins: [R1013.2, R1014.1]}
-  PI_SHDN_H:      {class: signal, v: 3.3, pins: [J1001.10, R1021.1, R1016.2], note: "to a Pi GPIO (which one: not decided). Active low at the Pi: high = PI_3V3 through 10 k, low = Q1002 on through R1021 330 ohm (D-016 F15), about 0.11 V. Changed after the independent review (CRITIC 2026-11-29, mcu/load F1): a bare MCU pin left this line at 0.9 to 1.8 V in reset"}
+  PI_SHDN_H:      {class: signal, v: 3.3, pins: [J1001.9, R1021.1, R1016.2], note: "J1001 circuit 9 (final table D-016 F1 rev 3; earlier text in this note describes the rev 2 position) (CRITIC 2026-11-29 revision H4, was 10). To a Pi GPIO (which one: not decided). Active low at the Pi: high = PI_3V3 through 10 k, low = Q1002 on through R1021 330 ohm (D-016 F15), about 0.11 V. Changed after the independent review (CRITIC 2026-11-29, mcu/load F1): a bare MCU pin left this line at 0.9 to 1.8 V in reset"}
   PI_SHDN_D:      {class: signal, v: 3.3, pins: [R1021.2, Q1002.D], note: "Q1002 drain behind the 330 ohm (D-016 F15)"}
   PI_SHDN_REQ:    {pins: [R1015.1, R1019.1]}
   PI_SHDN_G:      {class: signal, v: 3.47, pins: [R1015.2, Q1002.G], note: "gate behind 1 k; the pull-down R1019 is on PI_SHDN_REQ (D-016 F10)"}
@@ -204,12 +231,12 @@ nets:
   +3V3_AON:     {pins: [R1008.2, R1011.2, R1012.2, JP1001.1]}
   # ---- ground. One GND net (_shared.yaml): U1001 AGND (pin 3) and its island parts (R1001, R1003, C1012, R1007) join PGND (pin 9) at a single point by layout
   #      (tps56837.md pin 3 row, p.3, p.23). U1002 GND = pin 2 (2b). U1003 GND = pin 1. U1101: VSS = pin 4; A0, A1, A2 (pins 1, 2, 3) tied directly to GND = 0x50
-  #      (i2c_map.md bus B; cat24c32.md pin 1 to 3 rows 'tie directly, not through a resistor'). J1001 circuits 1, 2, 3 (D-016 F1)
+  #      (i2c_map.md bus B; cat24c32.md pin 1 to 3 rows 'tie directly, not through a resistor'). J1001 circuits 1, 2, 3 (unchanged by CRITIC 2026-11-29 revision H4). TP1001.2 = return pad of the dummy-load pair (M10)
   GND:          {pins: [Q1002.S, R1019.2, U1001.3, U1001.9, R1001.2, R1003.2, C1012.2, R1007.2, C1002.2, C1003.2, C1004.2, C1007.2, C1008.2, C1009.2, C1015.2, C1016.2, C1010.2,
-                        U1002.2, C1005.2, C1006.2, C1017.2, J1001.1, J1001.2, J1001.3,
+                        U1002.2, C1005.2, C1006.2, C1017.2, J1001.4, J1001.5, J1001.12, TP1001.2,
                         U1003.1, C1014.2, R1014.2, R1018.2,
                         U1101.1, U1101.2, U1101.3, U1101.4, C1101.2]}
 
 nc:
-  J1001.11: "not used (D-016 F1). No terminal in the harness plug. It sits above I2C SDA (circuit 4), not above a power circuit"
-  J1001.12: "not used (D-016 F1). No terminal in the harness plug. It sits above I2C SCL (circuit 5). Could carry a power-button lead if CON-006 is redesigned (D-016 F19, OPEN)"
+  J1001.6: "not connected (CRITIC 2026-11-29 revision H4). No terminal in the harness plug. It sits directly under +5 V (circuit 13): kept empty so that nothing is below a 5 V circuit"
+  J1001.7: "not connected (CRITIC 2026-11-29 revision H4). No terminal in the harness plug. It sits directly under +5 V (circuit 14). Not to be used for a power-button lead (CON-006, D-016 F19 OPEN) for the same reason"

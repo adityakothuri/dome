@@ -143,14 +143,14 @@ Open points:
 171 IC and connector pins compared: 150 same, 21 different. No IC pin differs except the charger's CE and FBG straps; the rest are connector pin-outs and parts present in one set only. Each difference, fixed or explained:
 | Diff | Disposition |
 |---|---|
-| F1 Pi harness pin-out differs, +5 V and GND exchanged between the two sets | FIX. One table, used for board and harness: bottom row 1, 2, 3 = GND; 4 = I2C SDA; 5 = I2C SCL; 6 = ID_SD; 7 = ID_SC; top row 8 = Pi 3.3 V present; 9 = heartbeat; 10 = shutdown request; 11, 12 = not used; 13, 14 = +5 V. No column holds +5 V and GND. Circuit 1 position to be confirmed on the footprint (connectors.md slot 6). |
+| F1 Pi harness pin-out differs, +5 V and GND exchanged between the two sets | FIX, table rev 3 (after two critic rounds: rev 1 put +5 V above the ID pins, rev 2 put ID_SC beside +5 V). One table for board and harness: bottom row 1 = heartbeat; 2 = I2C SDA; 3 = I2C SCL; 4, 5 = GND; 6, 7 = empty; top row 8 = Pi 3.3 V present; 9 = shutdown request; 10 = ID_SD; 11 = ID_SC; 12 = GND; 13, 14 = +5 V. Nothing sits under +5 V, its only row neighbour is GND, no column holds a supply and ground. Circuit 1 position to be confirmed on the footprint. |
 | F2 Starlink header by row vs by column | FIX. By column: 1, 3 = GND; 2, 4 = +30 V (connectors.md section 14 item 3). |
 | F3 Charger output capacitors | FIX. 35 V polymers on both sides of the battery sense resistor and 50 V ceramics at the half-bridge; leakage sum redone in the idle budget. |
 | F4 ACOV divider | FIX with D-011: 1 M / 63.4 k / 24.6 k 0.1 % (calc section 4b). Reverts if Adi rejects the 54 V TVS. |
 | F5 Charger inductor | KEEP mine (SRP1265A-100M): the other part can leave the controller's L/DCR window. 81 % of rms rating stays a Gate 1 exception. |
 | F6 No TVS on the Starlink output | FIX. Add, part to choose with a datasheet file (REL-005). |
 | F7 No isolation links | FIX. One fitted link at the charger output, boost output and Pi buck output, each with a rated part (REL-006). |
-| F8 No boost bypass | FIX. DNP link, marked never to be fitted together with the output link (REL-008). |
+| F8 No boost bypass | FIX. One 3-position selector (boost output / bypass) so both can never be fitted (critic H3). Bypass is a bring-up or emergency mode only: it exceeds one connector circuit's derated rating (REL-008). |
 | F9 Force-on without firmware | FIX for the Pi rail (jumper + 2.2 k to the buck enable). Starlink force-on needs a switch-then-boost delay: OPEN, Adi to say whether REL-009 covers the Starlink. |
 | F10 Pi shutdown FET gate divider | FIX. Logic-level FET (being chosen), pull-down on the MCU side of the series resistor. Same FET for the other two 2N7002 positions. |
 | F11 Charger CE default | OPEN for Adi: D-009 (off by default) against PWR-030 (charge without the MCU). |

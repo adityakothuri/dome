@@ -12,11 +12,11 @@
 #   BTN_N is a wake source (gpio_map.md GPIO37) and idles high from +3V3_AON with the MCU blank.
 block: B17
 title: UI, panel button with LED ring
-sources: [state/calcs/gpio_map.md, state/SPEC.md (B17, connector table), requirements PRT-012 MCU-008,
+sources: [state/calcs/gpio_map.md, state/SPEC.md (B17, connector table), requirements PRT-012 MCU-008, state/datasheets/pesd5v0s1bl.md,
           state/datasheets/connectors.md, state/datasheets/nx138bk.md, state/DECISIONS.md (D-014, D-016)]
 status: "PROPOSED. Revised 2026-11-29: J1701 = JST GH 6 circuits, top entry (D-014); Q1701 = NX138BKVL (D-016 F10). CON-008 / CON-009 say
-  '4-pin': the 6-circuit header WAITS FOR APPROVAL. Open: button part and its LED voltage / current (R1701, R1702 values), ESD diode
-  ds fields, GH pin 1 position on the top-entry footprint. SPEC row B17 says RGB status LED; this block has one LED ring only, so
+  '4-pin': the 6-circuit header WAITS FOR APPROVAL. Revised again after CRITIC 2026-11-29
+  intent revision: BTN_LED pull-down 8.2 k (M1), ESD diode ds fields (M8). Open: button part and its LED voltage / current (R1701, R1702 values), GH pin 1 position on the top-entry footprint. SPEC row B17 says RGB status LED; this block has one LED ring only, so
   circuits 5 and 6 are unused (they could carry separate LED lines if an RGB ring is chosen)"
 components:
   J1701: {role: "panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND, 5 and 6 not used", part: BM06B-GHS-TBT, lcsc: TBD, value: "JST GH 6 circuits, top entry, SMT, 1.25 mm pitch", pins: 6, ds: state/datasheets/connectors.md,
@@ -26,15 +26,17 @@ components:
   R1702: {role: "LED series resistor footprint, cathode to FET drain", value: "TBD pending the button's datasheet (may be 0 ohm), 0603", pins: [1, 2]}
   Q1701: {role: "LED ring low-side switch", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
           note: "D-016 F10 / F-36: replaces 2N7002 (not specified at a 3.3 V gate). Pins 1 G, 2 S, 3 D (nx138bk.md section 2, DS p.2). Threshold about 1.65 V max at -40 C against a 2.62 V minimum drive. About 20 mA: 0.1 V drop max at 25 C, about 0.145 V at 85 C, to count against the LED forward voltage (nx138bk.md concern 3)"}
-  R1703: {role: "BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)", value: "10k 1% 0402", pins: [1, 2]}
+  R1703: {role: "BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)", value: "8.2k 1% 0402", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no divider. Costs 0.42 mA from the always-on rail at 100 % PWM [calc]"}
   # --- button input (decided: 1 k series, 10 k pull-up and 100 nF on the MCU side)
   R1704: {role: "button series resistor, connector to MCU", value: "1k 1% 0402", pins: [1, 2]}
   R1705: {role: "BTN_N pull-up to +3V3_AON (gpio_map.md GPIO37)", value: "10k 1% 0402", pins: [1, 2]}
   C1701: {role: "button debounce capacitor, MCU side", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # --- ESD at the connector (PRT-012). Chosen with scripts/stock_q.py on 2026-11-29: C84374 Nexperia, stock 69,709
-  D1701: {role: "ESD diode on UI_BTN, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: MISSING}
-  D1702: {role: "ESD diode on UI_LED_K, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: MISSING}
-  D1703: {role: "ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: MISSING}
+  D1701: {role: "ESD diode on UI_BTN, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md,
+          note: "ds field: CRITIC 2026-11-29 revision M8. Pins 1 = K1, 2 = K2 (pesd5v0s1bl.md section 2, Table 2 p.2): two diodes back to back, bidirectional, no polarity; pin 1 on the line and pin 2 on GND is a free choice. Same for D1702, D1703"}
+  D1702: {role: "ESD diode on UI_LED_K, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md}
+  D1703: {role: "ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md}
 nets:
   # always-on rail: LED anode feed and button pull-up
   +3V3_AON:  {pins: [R1701.1, R1705.2]}

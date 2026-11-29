@@ -3,13 +3,14 @@ title: Starlink 30 V rail, LM74910-Q1 input switch + LM5123-Q1 synchronous boost
 sources: [state/calcs/boost_lm5123.md, state/datasheets/lm74910-q1.md, state/datasheets/lm5123-q1.md, state/datasheets/lm5123evm.md,
           state/datasheets/sqja36ep.md, state/datasheets/ntmfs5c670nl.md, state/datasheets/srp1265a.md, state/datasheets/bulk_caps.md,
           state/calcs/gpio_map.md, state/datasheets/connectors.md, state/DECISIONS.md (D-014, D-016)]
-status: "PROPOSED for Gate 1. Revised 2026-11-29 for D-016: J1201 = Molex 43045-0400 wired by column (F2), output TVS D1204 (F6), fitted output isolation link JP1201 (F7), DNP boost bypass link JP1202 (F8); these four are not in the calc. U1201 pin numbers are from lm74910-q1.md section 2 (datasheet Table 5-1, p.3, p.4); U1202 pin numbers from lm5123-q1.md section 2 (Table 5-1, p.4, p.5). Every value is from calcs/boost_lm5123.md (sections named per group, and its BOM table), unchanged. Net names: the calc's VBAT = VLOAD here, VSL_IN = SL_VIN, VSL_30V = SL_30V."
+status: "PROPOSED for Gate 1. Revised 2026-11-29 for D-016: J1201 = Molex 43045-0400 wired by column (F2), output TVS D1204 (F6), output link (F7) and boost bypass (F8); these are not in the calc. Revised again after CRITIC 2026-11-29 intent revision: JP1201 + JP1202 merged into ONE 3-position selector JP1201 (H3, M3), SL_SW_EN / SL_BOOST_EN pull-downs 8.2 k (M1), C1206 100 V and C1203 50 V plus four more pin capacitors to 100 V (M2), TP1202 is a dummy-load pad pair (M10). U1201 pin numbers are from lm74910-q1.md section 2 (datasheet Table 5-1, p.3, p.4); U1202 pin numbers from lm5123-q1.md section 2 (Table 5-1, p.4, p.5). Every value is from calcs/boost_lm5123.md (sections named per group, and its BOM table), unchanged. Net names: the calc's VBAT = VLOAD here, VSL_IN = SL_VIN, VSL_30V = SL_30V."
 
 # Arrangement (calcs/boost_lm5123.md section 1; lm74910-q1.md section 8, Figure 9-1 p.26, and section 6 "Topology first"):
 #   VLOAD -> Q1201 (ideal-diode FET, SOURCE on the input and pin A) -> common-drain node SL_CD (VS, C, CAP capacitor, RSET, RISCP,
 #   one end of RSENSE) -> R1201 2 mohm -> SL_SNS (CS-, Q1202 DRAIN) -> Q1202 (disconnect FET, SOURCE on OUT) -> SL_VIN
-#   -> CIN -> R1212 5 mohm -> L1201 -> SL_SW -> Q1204 (QH: source SW, drain SL_30V) -> COUT -> JP1201 (fitted link) -> SL_OUT -> J1201. Q1203 (QL) from SL_SW to GND.
-#   DNP bypass JP1202 from SL_VIN straight to SL_OUT (REL-008). NEVER FIT BOTH JP1201 and JP1202.
+#   -> CIN -> R1212 5 mohm -> L1201 -> SL_SW -> Q1204 (QH: source SW, drain SL_30V) -> COUT -> JP1201 pad 1 -> pad 2 (link fitted 2-1) -> SL_OUT -> J1201.
+#   Q1203 (QL) from SL_SW to GND. Bypass (REL-008): the SAME link moved to 2-3 takes SL_OUT from SL_VIN instead.
+#   CRITIC 2026-11-29 revision H3: one 3-position selector, common pad on SL_OUT, so the boost output can never be tied to its own input.
 components:
   U1201: {role: "ideal-diode + circuit-breaker controller for the Starlink input switch", part: LM74910QRGERQ1, lcsc: C22427891, pins: 25,
           ds: state/datasheets/lm74910-q1.md, note: "VQFN-24 (RGE) plus exposed pad RTN = pad 25 (land pattern p.49). Pad 25 is soldered to an isolated island with NO net: never GND"}
@@ -40,18 +41,21 @@ components:
 
   # LM74910 gate slew network (calc section 13 "Inrush": Cdvdt 33 nF, RG 1 k in series, HGATE to GND; lm74910-q1.md p.19 Figure 8-2, p.26)
   R1209: {role: "RG, HGATE to Cdvdt", value: "1k 1% 0603", pins: [1, 2], note: "the datasheet gives no value (p.19); 1 k is the calc's choice, to be confirmed by a short-circuit test"}
-  C1206: {role: "Cdvdt, RG to GND (inrush 0.13 to 0.37 A on-board)", value: "33 nF 10% 50 V X7R 0603", pins: [1, 2]}
+  C1206: {role: "Cdvdt, RG to GND (inrush 0.13 to 0.37 A on-board)", value: "33 nF 10% 100 V X7R 0603", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M2: was 50 V. SL_DVDT follows HGATE: up to 14.6 + 14.5 = 29.1 V in normal use (58 % of 50 V), 40.5 V at the bus clamp. 100 V: 29 % and 41 %. A 33 nF 100 V X7R in 0603 has to be confirmed in stock; 0805 otherwise. DC-bias loss at 29 V is not in any repo file: it shortens the inrush ramp (calc section 13), check on the first board"}
 
   # LM74910 pin capacitors (calc section 12 last bullets and BOM 'CCAP', 'CVS, CA, COUT pin'; lm74910-q1.md pin rows 2, 22, 23 p.3, p.4; p.31)
-  C1201: {role: "CA, pin A to GND", value: "0.1 uF 10% 50 V X7R 0603", pins: [1, 2]}
-  C1202: {role: "CVS, pin VS to GND, close to the pin (layout item 7, p.40)", value: "0.1 uF 10% 50 V X7R 0603", pins: [1, 2]}
-  C1203: {role: "CCAP, charge pump capacitor, CAP to VS", value: "0.47 uF 10% 25 V X7R 0603 or 0805", pins: [1, 2], note: ">= 10 x (Ciss Q1 + Ciss Q2) = 133 nF (p.31). Keep away from the FETs (layout item 8, p.40)"}
-  C1204: {role: "COUT pin capacitor, pin OUT to GND", value: "0.1 uF 10% 50 V X7R 0603", pins: [1, 2]}
+  C1201: {role: "CA, pin A to GND", value: "0.1 uF 10% 100 V X7R 0603", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on VLOAD, whose declared 26.0 V (battery TVS clamp) is 52 % of 50 V; 14.6 V normal. Same value as C1223"}
+  C1202: {role: "CVS, pin VS to GND, close to the pin (layout item 7, p.40)", value: "0.1 uF 10% 100 V X7R 0603", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SL_CD (26.0 V declared = 52 %)"}
+  C1203: {role: "CCAP, charge pump capacitor, CAP to VS", value: "0.47 uF 10% 50 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2: was 25 V. CAP sits up to 14.1 V above VS (p.8; abs max 15 V, p.5): 56 % of 25 V, 28 % of 50 V. 0805 because a 0.47 uF 50 V X7R in 0603 is not confirmed. >= 10 x (Ciss Q1 + Ciss Q2) = 133 nF (p.31). Keep away from the FETs (layout item 8, p.40)"}
+  C1204: {role: "COUT pin capacitor, pin OUT to GND", value: "0.1 uF 10% 100 V X7R 0603", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SL_VIN (26.0 V declared = 52 %)"}
 
   # Logic-side resistors (calc sections 10, 12 'Default off' and BOM 'RPD x2', 'RFLT'; gpio_map.md GPIO23, GPIO24, GPIO26; lm74910-q1.md pin row 12, Figure 9-1 p.26)
   R1210: {role: "RFLT, FLT pull-up to +3V3_AON", value: "10k 1% 0603", pins: [1, 2]}
-  R1211: {role: "SL_SW_EN pull-down: switch OFF with a blank MCU (PWR-009, MCU-008)", value: "10k 1% 0603", pins: [1, 2]}
-  R1220: {role: "SL_BOOST_EN pull-down, MCU side of R1219: boost OFF with a blank MCU (MCU-008)", value: "10k 1% 0603", pins: [1, 2]}
+  R1211: {role: "SL_SW_EN pull-down: switch OFF with a blank MCU (PWR-009, MCU-008)", value: "8.2k 1% 0603", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down on the EN + SLEEP pins, no divider. MCU pin high drives 0.42 mA into it at 3.47 V [calc]"}
+  R1220: {role: "SL_BOOST_EN pull-down, MCU side of R1219: boost OFF with a blank MCU (MCU-008)", value: "8.2k 1% 0603", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. It is on the MCU side of the 10 k series resistor R1219, so it forms no divider with it: UVLO/EN still gets the pin voltage through R1219 (which stays 10 k: >= 5 k is required, p.18)"}
 
   # SL_VIN clamp (calc section 13 PRT-005 "A clamp diode on VSL_IN is required", CONCERNS 12 and BOM 'D clamp'; lm74910-q1.md p.38)
   D1201: {role: "SL_VIN negative clamp: Schottky, anode GND, cathode SL_VIN", part: TBD, lcsc: TBD, value: "Schottky >= 40 V, surge about 40 A for about 100 us, SMA or SMB", pins: [A, K], ds: MISSING,
@@ -64,7 +68,7 @@ components:
   C1212: {role: "CIN ceramic", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
   C1213: {role: "CIN bulk, damps the input tank", part: 35SVPF39M, lcsc: C189474, value: "39 uF 20% 35 V polymer, 30 mohm, 7.0 mm tall", pins: [P, N], ds: state/datasheets/bulk_caps.md,
           note: "35 V, not 25 V: the 26.0 V battery TVS clamp is 74% of 35 V (calc section 8)"}
-  C1214: {role: "CBIAS, BIAS to PGND, close to the pin (p.16)", value: "1 uF 10% 50 V X7R 0805", pins: [1, 2], note: "the EVM fits 100 nF; follow the datasheet (calc section 15)"}
+  C1214: {role: "CBIAS, BIAS to PGND, close to the pin (p.16)", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SL_VIN (26.0 V declared = 52 %); same value as C113 in B1. The EVM fits 100 nF; follow the datasheet (calc section 15)"}
 
   # Boost power stage (calc sections 4, 5, 6 and BOM; lm5123-q1.md pin rows 1, 2, 5, 6, 11 p.4; lm5123evm.md 5.1; srp1265a.md section 2; ntmfs5c670nl.md section 2)
   R1212: {role: "RS, boost current sense, Kelvin, between CIN and the inductor", part: TBD, lcsc: TBD, value: "5 mohm 1% 2512, >= 2 W", pins: [1, 2], ds: MISSING,
@@ -121,18 +125,23 @@ components:
           note: "NOT in the calc's BOM table: added because gpio_map.md (GPIO45, rule 2) asks for divider + clamp. Same part as D1202 intended"}
 
   J1201: {role: "Starlink 30 V output header, 2x2 right angle, wired BY COLUMN: circuits 1 and 3 = GND, circuits 2 and 4 = +30 V", part: "Molex 43045-0400", lcsc: C122413, value: "Micro-Fit 3.0 dual row right angle, 4 circuits, tin; 600 V; 20 AWG 5.5 A per circuit (6-circuit column)", pins: 4, ds: state/datasheets/connectors.md,
-          note: "D-014, D-016 F2 (was by row: 1, 2 = +30 V; 3, 4 = GND, which would short the rail through a harness made to connectors.md). Numbering: connectors.md slot 4 (UF3-RA p.1): 1 bottom right, 2 bottom left, 3 above 1, 4 above 2. That 3 sits above 1 is INFERRED there: CONFIRM ON THE FOOTPRINT. By column, a partly inserted 2-circuit spare plug sees GND + GND or 30 V + 30 V (connectors.md section 14 item 3). 2.2 A on one 20 AWG circuit is 40 % of 5.5 A; two wires per pole are optional, do not count on sharing"}
+          note: "D-014, D-016 F2 (was by row: 1, 2 = +30 V; 3, 4 = GND, which would short the rail through a harness made to connectors.md). Numbering: connectors.md slot 4 (UF3-RA p.1): 1 bottom right, 2 bottom left, 3 above 1, 4 above 2. That 3 sits above 1 is INFERRED there: CONFIRM ON THE FOOTPRINT. By column, a partly inserted 2-circuit spare plug sees GND + GND or 30 V + 30 V (connectors.md section 14 item 3). 2.2 A on one 20 AWG circuit is 40 % of 5.5 A; two wires per pole are optional in the normal 30 V position and MANDATORY in the bypass position of JP1201 (CRITIC 2026-11-29 revision M3), do not count on sharing"}
 
   # Output protection and links (none of these is in calcs/boost_lm5123.md; D-016 F6, F7, F8)
   D1204: {role: "TVS on the Starlink output at J1201, anode GND, cathode SL_OUT (REL-005: the cable leaves the enclosure)", part: TBD, lcsc: TBD, value: "unidirectional TVS, stand-off >= 36 V (above the 33.7 V overvoltage threshold maximum), clamp < 60 V at the surge current (LM5123 SW abs max 60 V, 60 V FETs)", pins: [A, K], ds: MISSING,
-          note: "D-016 F6. Part to choose with its own datasheet file; no pin number is assumed. With the bypass JP1202 fitted it sits on the battery bus and never conducts"}
-  JP1201: {role: "boost output isolation link, SL_30V to SL_OUT, FITTED by default (REL-006)", part: TBD, lcsc: TBD, value: "0 ohm link or low-milliohm jumper part with a datasheet current rating >= 2.75 A (2.2 A / 0.8), >= 50 V", pins: [1, 2], ds: MISSING,
-           note: "D-016 F7. NEVER FIT BOTH JP1201 AND JP1202: together they tie the 30 V output to the boost input. The sense divider R1226 and the LM5123 VOUT pin stay on the boost side, so the boost regulates with the link out"}
-  JP1202: {role: "boost bypass link, switched boost input SL_VIN to SL_OUT, NOT FITTED (REL-008)", part: TBD, lcsc: TBD, value: "0 ohm link or low-milliohm jumper part with a datasheet current rating >= 10 A (8 A breaker-limited / 0.8); same footprint as JP1201 only if the chosen part carries 10 A", pins: [1, 2], ds: MISSING, dnp: true,
-           note: "D-016 F8. DNP. NEVER FIT BOTH JP1201 AND JP1202: fit this one only with JP1201 removed. It then puts the switched battery bus (9.2 to 14.6 V) on J1201; the path stays behind the LM74910 switch, so the breaker still protects it. J1201 carries 5.5 A per 20 AWG circuit: the load on the bypass must stay inside that. Mark 'never fit both' on the schematic and the silkscreen"}
+          note: "D-016 F6. Part to choose with its own datasheet file; no pin number is assumed. With JP1201 in the bypass position (2-3) it sits on the battery bus and does not conduct until 36 V or more, and the ideal diode Q1201 blocks the way back to the battery TVS: a cable surge then reaches C1213 (35 V) and Q1201 / Q1202 (40 V) unclamped (CRITIC 2026-11-29 revision M3 b). That is one reason the bypass position is a bench mode with no outdoor cable (see JP1201)"}
+  # CRITIC 2026-11-29 revision H3: JP1201 (boost output link) and JP1202 (DNP bypass link) are replaced by ONE 3-position selector. With two
+  # separate links, both fitted tied SL_30V to SL_VIN: the boost drove its own input, the current circulated outside the LM74910 sense
+  # resistor at up to the 10.69 / 12.00 / 13.33 A peak limit and no protection saw it. One link body on a shared centre pad can only be in
+  # one position. JP1202 no longer exists; 'never fit both' is deleted.
+  JP1201: {role: "Starlink output source selector, ONE 3-position link: pad 2 (centre, common) = SL_OUT; pad 1 = SL_30V (boost output: NORMAL position, link fitted 2-1 by default, also the REL-006 isolation link); pad 3 = SL_VIN (boost bypass, REL-008: bring-up / emergency position, never the delivered state). One link body bridges the centre pad to ONE side only", part: TBD, lcsc: TBD,
+           value: "3 pads in a row for one 2-terminal 0 ohm link or low-milliohm jumper part, the two positions overlapping on the centre pad (or a 3-pin header position with one shunt of the same rating). Position 2-1 (30 V): datasheet current rating >= 2.75 A (2.2 A / 0.8), >= 50 V. Position 2-3 (bypass): >= 10 A (8.0 A, the SL_VIN net current, / 0.8), >= 50 V. One part type must meet the 10 A figure; the open gap must stand 33.7 V", pins: [1, 2, 3], ds: MISSING,
+           note: "CRITIC 2026-11-29 revision H3 (D-016 F7 and F8 merged). Pad numbers are this footprint's own (1 - 2 - 3 in a row), not from a datasheet: no part is chosen. NORMAL 2-1: 2.2 A at 30 V. The sense divider R1226 and the LM5123 VOUT pin stay on the boost side (pad 1), so the boost regulates with the link out or in 2-3, into its own capacitors or a dummy load on TP1202. BYPASS 2-3 (CRITIC 2026-11-29 revision M3): J1201 gets the switched battery bus, 9.2 to 14.6 V, still behind the LM74910 switch. The same 66 W (2.2 A x 30 V) taken at bus voltage is 4.5 A at 14.6 V, 5.5 A at 12 V, 6.3 A at 10.5 V, 7.2 A at 9.2 V [calc]; whether the dish runs from 9.2 to 14.6 V at all, and what it draws there, is in no repo file. One 20 AWG circuit of J1201 is 5.5 A, 4.4 A at 80 % (connectors.md slot 4): BYPASS EXCEEDS ONE CIRCUIT'S DERATED RATING at every bus voltage and its full rating below 12 V. It is a BRING-UP / EMERGENCY MODE ONLY: both circuits per pole wired (2 + 4 and 1 + 3, not counted as sharing), short bench cable, no outdoor cable (see D1204). What limits the current in that mode: only the load itself and the LM74910: breaker 9.5 / 12.0 / 14.7 A for 0.69 to 1.61 ms (R1204, C1205), fast trip 13.5 / 15.2 / 17.6 A (R1203), and the UVLO ladder opening at 8.77 to 9.82 V. Nothing holds it under 4.4 A, and a steady current up to the breaker level is not interrupted. Firmware in bypass: SL_BOOST_EN stays low. Silkscreen: '30V' at pad 1, 'BYPASS VBAT' at pad 3"}
 
   TP1201: {role: "test point SL_VIN (boost input, after the switch)", pins: [1]}
-  TP1202: {role: "test point SL_30V (boost side of JP1201)", pins: [1]}
+  TP1202: {role: "dummy-load pad pair for the boost with JP1201 out (a load terminal, NOT a probe point): pad 1 = SL_30V (boost side of JP1201), pad 2 = GND, beside JP1201",
+           value: "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 2.2 A continuous at 30 V (66 W load), spacing for 33.7 V", pins: [1, 2],
+           note: "CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal. Pad size and copper width are set at layout; no datasheet figure is claimed here. Also the meter point for the boost output"}
   TP1203: {role: "test point SW node (measure ringing on the first board, calc CONCERNS 20)", pins: [1]}
   TP1204: {role: "test point LM5123 VCC", pins: [1]}
 
@@ -162,8 +171,8 @@ nets:
   # CONCERNS 12). CIN on this node, then RS (calc sections 1, 5, 8). LM5123 pin 8 BIAS direct to the switched bus, 1 uF to PGND
   # (lm5123-q1.md pin row 8, p.4, p.16; section 4). CSP filter resistor from the supply side of RS (pin row 1, p.4, p.25, p.33; EVM R5).
   SL_VIN:    {class: power-high, v: 26.0, i: 8.0, pins: [Q1202.S, U1201.15, C1204.1, D1201.K, C1209.1, C1210.1, C1211.1, C1212.1, C1213.P,
-                                                         R1212.1, R1213.1, U1202.8, C1214.1, JP1202.1, TP1201.1],
-              note: "JP1202 (DNP bypass link, D-016 F8) is the one exception to 'nothing else on this net'. 0 V with SL_SW_EN low (PWR-021). 9.2 to 14.6 V when on; 26.0 V is the battery TVS clamp. Must not go below -1 V (LM74910 OUT) / -0.3 V (LM5123 BIAS, CSP): D1201. Nothing else on the board may connect to this net (calc section 13, PWR-021 item 1). R1213 takes its Kelvin tap at the R1212 pad"}
+                                                         R1212.1, R1213.1, U1202.8, C1214.1, JP1201.3, TP1201.1],
+              note: "JP1201 pad 3 (bypass position of the output selector, CRITIC 2026-11-29 revision H3; was JP1202.1) is the one exception to 'nothing else on this net'. 0 V with SL_SW_EN low (PWR-021). 9.2 to 14.6 V when on; 26.0 V is the battery TVS clamp. Must not go below -1 V (LM74910 OUT) / -0.3 V (LM5123 BIAS, CSP): D1201. Nothing else on the board may connect to this net (calc section 13, PWR-021 item 1). R1213 takes its Kelvin tap at the R1212 pad"}
 
   # ---- LM74910: ladder, timer, limits, monitor ----
   # Pin 3 SW = top of the UVLO ladder; the internal A-to-SW switch opens with EN low (p.3, p.24). Pin 4 UVLO: ladder SW to UVLO to GND (p.3). Calc section 10.
@@ -205,14 +214,14 @@ nets:
 
   # ---- Boost output ----
   # QH drain; pin 3 VOUT/SENSE "Connect to QH drain through a short, low inductance path", 0.1 uF at the pin (p.4, p.21); output capacitors (calc section 7);
-  # bleed / sense divider top (calc section 13); then the fitted isolation link JP1201 to SL_OUT (D-016 F7). The calc asks for no output TVS; D1204 is added on SL_OUT for REL-005 (D-016 F6).
+  # bleed / sense divider top (calc section 13); then pad 1 of the output selector JP1201 (link fitted 2-1 = normal; CRITIC 2026-11-29 revision H3). The calc asks for no output TVS; D1204 is added on SL_OUT for REL-005 (D-016 F6).
   SL_30V:    {class: power-high, v: 33.7, i: 2.2, pins: [Q1204.D, U1202.3, C1223.1, C1224.1, C1225.1,
                                                          C1226.1, C1227.1, C1228.1, C1229.1, C1230.1, C1231.1, C1232.1, C1233.1, C1234.P, C1235.P,
                                                          C1236.2, R1226.1, JP1201.1, TP1202.1],
-              note: "29.67 / 30.00 / 30.33 V regulated; overvoltage threshold up to 33.7 V. Boost side of the isolation link JP1201. Switching loop COUT - QH - QL: C1224, C1225 right at the FETs (layout item 2, p.37). Bus voltage minus a diode drop while the switch is on and the boost off (calc CONCERNS 15)"}
-  # Connector side of the links: J1201 circuits 2 and 4 (by column, D-016 F2), output TVS (F6), fitted link JP1201 (F7), DNP bypass JP1202 (F8).
-  SL_OUT:    {class: power-high, v: 33.7, i: 2.2, pins: [JP1201.2, JP1202.2, D1204.K, J1201.2, J1201.4],
-              note: "Starlink connector +. Leaves the board. Normal: SL_30V through JP1201. With JP1202 fitted INSTEAD of JP1201 it carries the switched battery bus, up to the breaker limit (8 A class), not 2.2 A: size the copper for that. NEVER FIT BOTH LINKS"}
+              note: "29.67 / 30.00 / 30.33 V regulated; overvoltage threshold up to 33.7 V. Boost side of the selector JP1201 (pad 1); TP1202.1 = + pad of the dummy-load pair (M10). Switching loop COUT - QH - QL: C1224, C1225 right at the FETs (layout item 2, p.37). Bus voltage minus a diode drop while the switch is on and the boost off (calc CONCERNS 15)"}
+  # Connector side of the selector: J1201 circuits 2 and 4 (by column, D-016 F2), output TVS (F6), JP1201 centre pad 2 (CRITIC 2026-11-29 revision H3; was JP1201.2 + JP1202.2).
+  SL_OUT:    {class: power-high, v: 33.7, i: 2.2, pins: [JP1201.2, D1204.K, J1201.2, J1201.4],
+              note: "Starlink connector +. Leaves the board. Normal (link 2-1): SL_30V, 2.2 A. Bypass (link 2-3, bring-up / emergency only): the switched battery bus, 4.5 to 7.2 A for the same 66 W and up to the breaker level in a fault: size the copper from JP1201 to J1201 for 8 A. The connector is NOT rated for that (see JP1201)"}
   # Divider mid-point = ADC node, with the clamp to +3V3_AON (calc section 13; gpio_map.md GPIO45).
   SL_VOUT_SENSE: {pins: [R1226.2, R1227.1, D1203.A]}
 
@@ -222,6 +231,9 @@ nets:
   # Pin 4 PGOOD: open drain, pull-up 5 k to 100 k (p.21). PULL-UP RAIL = VCC (pin 9), through R1221 with R1222 to GND, NOT +3V3_AON:
   # the pin must not exceed VOUT + 0.3 V (p.6, p.21), and VOUT is 0 V whenever the input switch is off, so an always-on 3.3 V pull-up
   # would put 3.3 V on a pin limited to 0.3 V (lm5123-q1.md pin row 4 and CONCERN 4; calc section 15). VCC dies with the boost.
+  # QUESTION (CRITIC 2026-11-29 revision M1, outside the 10 k list, NOT changed): SL_PG is an MCU INPUT held low only by R1222 100 k when the boost
+  # is off (VCC dead). On an RP2350 A2 the pad then sits near 2.2 V (120 uA x 100 k cannot be held low; rp2350a.md 6a, DS p.1359) and can
+  # read 'power good' with the boost off. R1221 / R1222 set the good level from VCC, so a lower pair changes that calc. Needs a decision.
   SL_PG:     {pins: [U1202.4, R1221.2, R1222.1]}
   # Pin 13 UVLO/EN: MCU drive through >= 5 k because BIAS can be below the pin (abs max BIAS + 0.3 V, p.6, p.18); 100 pF at the pin;
   # external pull-down on the MCU side. NOT tied to BIAS (lm5123-q1.md pin row 13, CONCERNS 5, 6; calc section 10 "Chosen: logic drive").
@@ -253,7 +265,7 @@ nets:
                U1202.10, U1202.12, U1202.14, U1202.19, U1202.21, Q1203.S,
                C1216.2, C1218.2, C1219.2, C1220.2, C1221.2, C1222.2, R1215.2, R1217.2, R1220.2, R1222.2,
                C1223.2, C1224.2, C1225.2, C1226.2, C1227.2, C1228.2, C1229.2, C1230.2, C1231.2, C1232.2, C1233.2, C1234.N, C1235.N,
-               R1227.2, D1204.A, J1201.1, J1201.3]}
+               R1227.2, D1204.A, J1201.1, J1201.3, TP1202.2]}   # TP1202.2 = return pad of the dummy-load pair (M10)
 
 nc:
   U1201.8: "NC, no connect (lm74910-q1.md pin table, p.4)"

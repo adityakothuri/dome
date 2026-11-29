@@ -1,17 +1,19 @@
 block: B7
 title: Always-on 3.3 V rail (LM5163 buck behind the battery / solar diode-OR)
-sources: [state/calcs/always_on.md, state/datasheets/lm5163.md, state/calcs/pv_input.md (section 5), state/datasheets/bulk_caps.md]
+sources: [state/calcs/always_on.md, state/datasheets/lm5163.md, state/calcs/pv_input.md (section 5), state/datasheets/bulk_caps.md,
+          state/datasheets/pmeg10010elr.md, state/datasheets/smbj58a.md, state/datasheets/srn6045ta-470m.md]
 status: "PROPOSED for Gate 1. Every U701 pin number is from the pin table in lm5163.md section 2 (datasheet Table 4-1, p.3; pad 9 from p.36). Every value is from calcs/always_on.md, unchanged. This rail is never MCU controlled: EN/UVLO is fed only by the divider."
 
 components:
   # ---- Diode-OR and input clamp (always_on.md section 1 circuit and "Parts"; pv_input.md section 5)
-  D701: {role: "D_BAT, battery leg of the diode-OR (anode VBAT_SYS, cathode OR node)", part: PMEG10010ELR, lcsc: C179426, value: "Schottky 100 V 1 A, SOD123W", pins: [A, K], ds: MISSING,
-         note: "LCSC order code PMEG10010ELRX. Low-leakage type: do not substitute a generic SS110 / B1100 (always_on.md section 1, BOM). PDF is refs/datasheets/pmeg10010elr.pdf; no file in state/datasheets yet"}
-  D702: {role: "D_PV, solar leg of the diode-OR (anode PV_POS, cathode to R701)", part: PMEG10010ELR, lcsc: C179426, value: "Schottky 100 V 1 A, SOD123W", pins: [A, K], ds: MISSING}
+  D701: {role: "D_BAT, battery leg of the diode-OR (anode VBAT_SYS, cathode OR node)", part: PMEG10010ELR, lcsc: C179426, value: "Schottky 100 V 1 A, SOD123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8, the file now exists. FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). LCSC order code PMEG10010ELRX. Low-leakage type: do not substitute a generic SS110 / B1100 (always_on.md section 1, BOM)"}
+  D702: {role: "D_PV, solar leg of the diode-OR (anode PV_POS, cathode to R701)", part: PMEG10010ELR, lcsc: C179426, value: "Schottky 100 V 1 A, SOD123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8. Pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1)"}
   R701: {role: "R_PV, series resistor between D_PV and the OR node", part: TBD, lcsc: TBD, value: "47 ohm 1% 1206 pulse-withstanding thick film", pins: [1, 2], ds: MISSING,
          note: "9 W for about 1 ms in a full surge (about 12 mJ). Part and its single-pulse curve must be chosen and read before capture (always_on.md section 1, concern 9)"}
-  D703: {role: "OR-node TVS, unidirectional, cathode to the OR node", part: SMBJ58A-13-F, lcsc: C135085, value: "58 V stand-off, 600 W, SMB", pins: [A, K], ds: MISSING,
-         note: "worst clamp at the OR node 75.3 V at 25 C, 77.9 V at 60 C, 79.8 V at 85 C against the 80 V limit (always_on.md section 1, concern 2). PDF is refs/datasheets/smbj_diodes.pdf; no file in state/datasheets yet"}
+  D703: {role: "OR-node TVS, unidirectional, cathode to the OR node", part: SMBJ58A-13-F, lcsc: C135085, value: "58 V stand-off, 600 W, SMB", pins: [A, K], ds: state/datasheets/smbj58a.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8, the file now exists. The datasheet does not number the terminals (smbj58a.md section 2, p.1, p.5): pins stay [A, K]; the pad at the band is the cathode. Worst clamp at the OR node 75.3 V at 25 C, 77.9 V at 60 C, 79.8 V at 85 C against the 80 V limit (always_on.md section 1, concern 2)"}
 
   # ---- Regulator (lm5163.md section 2 pin table; always_on.md BOM)
   U701: {role: "always-on 3.3 V buck", part: LM5163DDAR, lcsc: C2873264, pins: 9, ds: state/datasheets/lm5163.md,
@@ -37,8 +39,8 @@ components:
          note: "ABSOLUTE MAXIMUM item: 1.5 nF min, 2.5 nF max (p.4). Lock the BOM line 'do not substitute'; a habitual 100 nF destroys U701. Part to choose (always_on.md BOM)"}
 
   # ---- Inductor (always_on.md section 3)
-  L701: {role: "buck inductor, SW to +3V3_AON", part: SRN6045TA-470M, lcsc: C5151734, value: "47 uH 20 %, Isat 2.0 A, Irms 1.6 A, 200 mohm, 4.5 mm high", pins: [1, 2], ds: MISSING,
-         note: "semi-shielded: keep away from the INA228 shunt traces and the RTC crystal. PDF is refs/datasheets/srn6045ta.pdf; no file in state/datasheets yet"}
+  L701: {role: "buck inductor, SW to +3V3_AON", part: SRN6045TA-470M, lcsc: C5151734, value: "47 uH 20 %, Isat 2.0 A, Irms 1.6 A, 200 mohm, 4.5 mm high", pins: [1, 2], ds: state/datasheets/srn6045ta-470m.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8, the file now exists. No polarity or start-of-winding mark; the datasheet does not number the terminals (srn6045ta-470m.md section 2, p.1). Semi-shielded: keep away from the INA228 shunt traces and the RTC crystal"}
 
   # ---- Feedback divider: 3.300 V before the injection offset (always_on.md section 4; lm5163.md Equation 10, p.12)
   R703: {role: "RFB1, +3V3_AON to FB", value: "357k 0.1% 0603", pins: [1, 2], note: "0.1 % is required: 1 % parts put the rail low end at 3.21 V (always_on.md section 4)"}

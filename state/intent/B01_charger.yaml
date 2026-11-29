@@ -4,7 +4,7 @@ sources: [state/datasheets/bq25756.md, state/datasheets/bq25756evm.md, state/cal
           state/datasheets/srp1265a.md, state/datasheets/bulk_caps.md, state/calcs/pv_input.md, state/calcs/gpio_map.md,
           state/datasheets/pmeg10010elr.md, state/datasheets/nx138bk.md, state/datasheets/cl31b106kbhnnne.md, state/datasheets/fsv12100v.md,
           state/datasheets/connectors.md, state/DECISIONS.md (D-014, D-015, D-016)]
-status: "PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md. Revised 2026-11-29 for D-016: ACUV / ACOV divider to calc section 4b (F4), 35 V / 50 V output capacitors (F3), PMEG bootstrap diodes (F13), NX138BKVL (F10), output isolation link JP101 (F7), DNP TS stand-in R140 (F17), J101 part (D-014)."
+status: "PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md. Revised 2026-11-29 for D-016: ACUV / ACOV divider to calc section 4b (F4), 35 V / 50 V output capacitors (F3), PMEG bootstrap diodes (F13), NX138BKVL (F10), output isolation link JP101 (F7), DNP TS stand-in R140 (F17), J101 part (D-014). Revised again after CRITIC 2026-11-29 intent revision: gate and CE pull-downs 8.2 k (M1), C126 / C130 / C131 to 100 V (M2), TP111 is a dummy-load pad pair (M10), R101 / R102 ds fields (M8)."
 
 # FET roles and gate mapping. Dome A uses the DATASHEET names (Fig 7-1, bq25756.md 8.2: "Q1 buck high side, Q2 buck low
 # side, Q3 boost low side, Q4 boost high side"). The EVM swaps the two boost names (its Q3 is boost high side, its Q4 boost
@@ -51,10 +51,10 @@ components:
           note: "D-016 F7. FB (R110), SRN (R106) and the battery-side output capacitors stay on the charger side (CHG_BAT), so with the link out the charger regulates into a dummy load on TP111. A generic 0 ohm chip resistor has no usable current rating at 8 A: the part must be one whose datasheet states it. Candidate already on the board with a datasheet file: CSS2H-2512R-1L00F 1 mohm (5 W, css2h-2512r-1l00f.md), 71 mW at 8.44 A [calc]; not chosen here. Adds its resistance between the charger and the INA228 shunt: check the drop"}
 
   # Current sense resistors (bq25756.md 4 p.7, 5.2 p.24, 8.2 p.59; EVM R2; calc sections 2, 3)
-  R101: {role: "RAC_SNS input current sense, Kelvin", part: WSL25125L000FEA, lcsc: C844900, value: "5 mohm 1% 2512 1 W", pins: [1, 2], ds: MISSING,
-         note: "EVM R2 part, stock 2639. 0.27 W at 7.3 A (calc section 3)"}
-  R102: {role: "RBAT_SNS battery current sense, Kelvin. Must be 5 mohm (p.24, p.62)", part: WSL25125L000FEA, lcsc: C844900, value: "5 mohm 1% 2512 1 W", pins: [1, 2], ds: MISSING,
-         note: "0.32 W at 8 A = 32% of 1 W (calc section 2). The EVM uses a 5 W 4320 part here (R24)"}
+  R101: {role: "RAC_SNS input current sense, Kelvin", part: WSL25125L000FEA, lcsc: C844900, value: "5 mohm 1% 2512 1 W", pins: [1, 2], ds: state/datasheets/shunt_wsl2512.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8. The file is written for the 2 mohm value of the same series (Vishay 30100): part-number structure, 1.0 W at 70 C and the 0.0005 to 0.5 ohm range are on p.1; its TCR row covers 1 to 2.9 mohm only, the 5 mohm TCR is not in the file. EVM R2 part, stock 2639. 0.27 W at 7.3 A (calc section 3)"}
+  R102: {role: "RBAT_SNS battery current sense, Kelvin. Must be 5 mohm (p.24, p.62)", part: WSL25125L000FEA, lcsc: C844900, value: "5 mohm 1% 2512 1 W", pins: [1, 2], ds: state/datasheets/shunt_wsl2512.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8 (as R101). 0.32 W at 8 A = 32% of 1 W (calc section 2). The EVM uses a 5 W 4320 part here (R24)"}
 
   # Sense filters (bq25756.md 8.2 Fig 7-1 p.59: 10 ohm each side, 470 nF across, 100 nF each to PGND; pin rows 13, 14, 29, 30)
   R103: {role: "ACP filter resistor, from the PV side of R101", value: "10R 1% 0603", pins: [1, 2]}
@@ -69,15 +69,17 @@ components:
   R109: {role: "RAC3, ACOV to PGND", value: "24.6k 0.1% 0603", pins: [1, 2], note: "D-016 F4 (calc section 4b): was 22.6k 1 %. E192 value"}
 
   # FB divider with the MCU-switched leg (bq25756.md 5.1 eq. 10 p.60; calc section 1)
-  R110: {role: "FB RTOP, VBAT_SYS to FB", value: "249k 0.1% 0805", pins: [1, 2]}
+  R110: {role: "FB RTOP, CHG_BAT to FB (CRITIC 2026-11-29 revision L1: the text said VBAT_SYS; the net was already CHG_BAT)", value: "249k 0.1% 0805", pins: [1, 2]}
   R111: {role: "FB RBOT, FB to FBG (always fitted: 13.5 V hold)", value: "32.0k 0.1% 0603", pins: [1, 2]}
   R112: {role: "FB RSW, FB to Q105 drain (in parallel when Q105 is on: 14.2 V absorb)", value: "523k 1% 0603", pins: [1, 2]}
-  R113: {role: "Q105 gate pull-down (MCU-008)", value: "10k 1% 0603", pins: [1, 2]}
+  R113: {role: "Q105 gate pull-down (MCU-008)", value: "8.2k 1% 0603", pins: [1, 2],
+         note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no series resistor, no divider. NX138BK threshold 0.5 V min at 25 C, 0.33 V at 85 C (nx138bk.md section 5, p.7, Fig. 12 p.9): a gate left above that moves the hold voltage toward absorb; the file states only that 8.2 k overcomes the leak, not the pad voltage left: bench check on an A2 part"}
 
   # ICHG (bq25756.md 5.2 eq. 4 p.24; calc section 2), ILIM_HIZ (5.4 p.29; calc section 3), FSW (5.10 Table 6-2 p.22; calc section 6)
   R114: {role: "RICHG1, ICHG to PGND (3.0 A default ceiling)", value: "16.5k 1% 0603", pins: [1, 2]}
   R115: {role: "RICHG2, ICHG to Q106 drain (in parallel when Q106 is on: 8.0 A)", value: "10k 1% 0603", pins: [1, 2]}
-  R116: {role: "Q106 gate pull-down", value: "10k 1% 0603", pins: [1, 2]}
+  R116: {role: "Q106 gate pull-down", value: "8.2k 1% 0603", pins: [1, 2],
+         note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no divider. As R113: a gate left above the 0.5 V minimum threshold raises the charge ceiling toward 8 A"}
   R117: {role: "RILIM, ILIM_HIZ to PGND (7.0 A input limit with 5 mohm RAC_SNS)", value: "2.87k 1% 0603", pins: [1, 2]}
   R118: {role: "RFSW, FSW_SYNC to PGND (250 kHz)", value: "133k 1% 0603", pins: [1, 2]}
 
@@ -90,8 +92,8 @@ components:
   # CE strap pair: "CE pin must be pulled HIGH or LOW, do not leave floating" (pin 7 row, p.3). ONE of the two is fitted.
   R121: {role: "CE pull-up to +3V3_AON (charger OFF with a blank MCU)", value: "10k 1% 0603", pins: [1, 2], dnp: true,
          note: "Gate 1 decision (D-009 item 1, bq25756.md CONCERNS 2): fit R121 or R122, never both, never neither"}
-  R122: {role: "CE pull-down to GND (charger ON with a blank MCU)", value: "10k 1% 0603", pins: [1, 2],
-         note: "Drawn as the fitted one because the calc's 13.5 V / 3 A no-firmware defaults assume the charger runs without the MCU. Gate 1 decides"}
+  R122: {role: "CE pull-down to GND (charger ON with a blank MCU)", value: "8.2k 1% 0603", pins: [1, 2],
+         note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Costs 0.42 mA while the MCU holds CE high (charger disabled) [calc]: count it in the idle budget if that state is held without PV. The DNP alternative R121 is a pull-up and stays 10 k: the erratum says the pull-up direction still works (rp2350b.md 5.1). Drawn as the fitted one because the calc's 13.5 V / 3 A no-firmware defaults assume the charger runs without the MCU. Gate 1 decides"}
 
   # Open-drain outputs, 10 k to the pull-up rail (pin rows 3, 4, 5, 6, p.3). Abs max 6 V on INT/STAT1/STAT2, 40 V on PG (p.6): 3.47 V is inside.
   R123: {role: "INT pull-up", value: "10k 1% 0603", pins: [1, 2]}
@@ -148,6 +150,11 @@ components:
   C120: {role: "REGN capacitor", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2]}
   C121: {role: "DRV_SUP capacitor", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2]}
 
+  # LISTED, NOT CHANGED (CRITIC 2026-11-29 revision M2 follow-up, ceramics on a net declared above 50 % of their rating):
+  #   C122 to C125 (CL31B106KBHNNNE, 50 V) on CHG_OUT: 14.6 V normal = 29 %, the 26.0 V TVS clamp = 52 % in a surge only. Part and count
+  #   are fixed by the D-016 F3 capacitance sum and its DC-bias data; no 100 V 10 uF part has a datasheet file.
+  #   C108 to C114, C116, C117 (100 V) and the DNP C132, C136 on the PV side: 52 V cold Voc = 52 % in normal use, 87.1 V clamp = 87 %
+  #   (critic M5). Logged in D-011 / pv_input.md, waits for Adi; not to be shown as passing.
   # Output capacitors (D-016 F3). No 25 V part is left on the 26.0 V-clamp nets (CHG_OUT, CHG_BAT, VBAT_SYS): 35 V polymers on both
   # sides of R102, split equally, and 50 V ceramics at the half-bridge.
   # Count [calc], against "COUT 80 uF minimum value after derating" (bq25756.md section 4, DS p.7; p.65) and "distribute equally on
@@ -165,7 +172,7 @@ components:
   C124: {role: "boost output loop ceramic, at Q103/Q104", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)", pins: [1, 2], ds: state/datasheets/cl31b106kbhnnne.md, note: "D-016 F3"}
   C125: {role: "boost output loop ceramic, at Q103/Q104", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)", pins: [1, 2], ds: state/datasheets/cl31b106kbhnnne.md,
          note: "D-016 F3. Four pieces by analogy with the EVM; counted at 3.4 uF each (typical bias curve x 0.9), 13.5 uF together"}
-  C126: {role: "boost output loop high-frequency ceramic, closest to Q103/Q104 (EVM C17)", value: "100 nF 10% 50 V X7R 0603", pins: [1, 2]}
+  C126: {role: "boost output loop high-frequency ceramic, closest to Q103/Q104 (EVM C17)", value: "100 nF 10% 100 V X7R 0603", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on CHG_OUT, whose declared 26.0 V (battery TVS clamp) is 52 % of 50 V; 14.6 V normal. Same value as C112"}
   C127: {role: "output bulk, converter side of R102", part: 35SVPF39M, lcsc: C189474, value: "39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md,
          note: "D-016 F3: replaces 25SVPF100M (25 V). 14.6 V is 42 % of 35 V, the 26.0 V clamp 74 %. Surge-voltage rating of the SVPF series NOT FOUND (bulk_caps.md)"}
   C137: {role: "output bulk, converter side of R102", part: 35SVPF39M, lcsc: C189474, value: "39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm", pins: [P, N], ds: state/datasheets/bulk_caps.md, note: "D-016 F3, added"}
@@ -176,8 +183,8 @@ components:
 
   # Pin capacitors, battery side (pin rows 13, 14, p.4; Fig 7-1)
   C129: {role: "SRP to SRN differential filter", value: "470 nF 10% 16 V X7R 0603", pins: [1, 2], note: "EVM C35 rating; sees only the sense voltage"}
-  C130: {role: "SRP to PGND", value: "100 nF 10% 50 V X7R 0603", pins: [1, 2]}
-  C131: {role: "SRN to PGND (optional per p.4, fitted in Fig 7-1)", value: "100 nF 10% 50 V X7R 0603", pins: [1, 2]}
+  C130: {role: "SRP to PGND", value: "100 nF 10% 100 V X7R 0603", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on a 26.0 V-clamp net (52 %). Same value as C116"}
+  C131: {role: "SRN to PGND (optional per p.4, fitted in Fig 7-1)", value: "100 nF 10% 100 V X7R 0603", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on a 26.0 V-clamp net (52 %)"}
 
   # Placeholders and EVM-only networks
   C132: {role: "SW1 snubber capacitor (EVM C14)", value: "33 pF 100 V C0G 0603, placeholder value", pins: [1, 2], dnp: true}
@@ -197,7 +204,9 @@ components:
   TP108: {role: "test point ICHG (2.0 V in regulation = charge current monitor, p.8, p.24)", pins: [1]}
   TP109: {role: "test point ILIM_HIZ", pins: [1]}
   TP110: {role: "test point GND at the charger, scope ground", pins: [1]}
-  TP111: {role: "test point CHG_BAT (charger output after R102, before the isolation link JP101): dummy-load and meter point with the link out (D-016 F7)", pins: [1]}
+  TP111: {role: "dummy-load pad pair for the charger with JP101 out (a load terminal, NOT a probe point): pad 1 = CHG_BAT (charger output after R102, charger side of JP101), pad 2 = GND, beside JP101",
+          value: "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 8.5 A continuous at 14.6 V (3.03 A at the default ceiling, 8.44 A worst case with CHG_ICHG_HI high)", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal (D-016 F7). Pad size and copper width are set at layout; no datasheet figure is claimed here. Also the meter point for the charger output"}
 
 nets:
   # ---- Input side ----
@@ -257,7 +266,7 @@ nets:
   # Battery side of RBAT_SNS, charger side of the isolation link (D-016 F7). Pin 13 SRN through 10 ohm (p.4). FB divider top from the
   # battery node (pin 12 row, p.4; Fig 7-1): met with JP101 fitted. With JP101 out, FB and SRN still see the charger's own output, so it
   # regulates into a dummy load on TP111 (REL-006).
-  CHG_BAT:   {class: power-high, v: 26.0, i: 8.5, pins: [R102.2, R106.1, R110.1, C128.P, C138.P, JP101.1, TP111.1],
+  CHG_BAT:   {class: power-high, v: 26.0, i: 8.5, pins: [R102.2, R106.1, R110.1, C128.P, C138.P, JP101.1, TP111.1],   # TP111.1 = + pad of the dummy-load pair (M10)
               note: "charger output after RBAT_SNS, before the isolation link. Same voltage as VBAT_SYS with JP101 fitted. D-016 F7"}
   VBAT_SYS:  {pins: [JP101.2]}
   # Output sense filter, Fig 7-1 (p.59): 470 nF SRP to SRN, 100 nF each to PGND. Pins 13, 14 (p.4).
@@ -305,7 +314,7 @@ nets:
                C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2,
                C113.2, C114.2, C116.2, C117.2, C120.2, C121.2,
                C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C137.N, C128.N, C138.N, C130.2, C131.2,
-               C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1]}
+               C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1, TP111.2]}   # TP111.2 = return pad of the dummy-load pair (CRITIC 2026-11-29 revision M10)
 
 nc:
   U101.15: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM's BAT_DRV net is a shared-PCB artefact)"

@@ -2,13 +2,17 @@ block: B13
 title: Two spare 12 V outputs, one TPS16630 eFuse each
 sources: [state/datasheets/tps1663.md, state/DECISIONS.md (D-008, D-014), state/PHASE1_FINDINGS.md (F-17, F-36), state/calcs/gpio_map.md,
           state/calcs/spares.md, state/datasheets/tlv8802.md, state/datasheets/connectors.md]
-status: "PROPOSED for Gate 1. U1301 / U1302 pin numbers are from tps1663.md section 2, the TPS16630 HTSSOP-20 (PWP) table (datasheet Table 5-1, p.5, p.6); U1303 from tlv8802.md section 2 (DGK, p.3). Revised 2026-11-29 from calcs/spares.md (F-36): current reading through one TLV8802 follower (option C), clamp diodes D1303 / D1313 removed, J1301 / J1302 = Molex 43045-0200 (D-014). The arithmetic in the comments below is the earlier working: item 3 (IMON) is superseded by calcs/spares.md sections 2 and 3. Output 1 uses references 1301 to 1309, output 2 uses 1311 to 1319, identical circuits; R1320 is the one shared FLT pull-up; U1303 and C1321 are shared."
+status: "PROPOSED for Gate 1. U1301 / U1302 pin numbers are from tps1663.md section 2, the TPS16630 HTSSOP-20 (PWP) table (datasheet Table 5-1, p.5, p.6); U1303 from tlv8802.md section 2 (DGK, p.3). Revised 2026-11-29 from calcs/spares.md (F-36): current reading through one TLV8802 follower (option C), clamp diodes D1303 / D1313 removed, J1301 / J1302 = Molex 43045-0200 (D-014). The arithmetic in the comments below is the earlier working: item 3 (IMON) is superseded by calcs/spares.md sections 2 and 3. Output 1 uses references 1301 to 1309, output 2 uses 1311 to 1319, identical circuits; R1320 is the one shared FLT pull-up; U1303 and C1321 are shared. Revised again after CRITIC 2026-11-29 intent revision: SHDN pull-downs 8.2 k (M1), input / output capacitors 100 V (M2 follow-up)."
 
 # Arithmetic (all inputs from tps1663.md section 5, which cites the datasheet pages):
 # 1. SHDN pull-down. The pin has an internal pull-up, 1000 k to 2.7 V (block diagram p.16), open-circuit voltage 3.3 V max (p.9),
 #    and sources up to 10 uA at 0 V (I(SHDN), p.9; "the pull down must have sinking capability of at least 10 uA", p.25).
 #    OFF needs the pin below 0.8 V (p.9, p.25). With 10 k: 10 uA x 10 k = 0.10 V, 8 times under 0.8 V. Ceiling 0.8 V / 10 uA = 80 k.
 #    Cross-check with the resistor model: 3.3 V x 10 k / (1000 k + 10 k) = 0.033 V. 10 k holds OFF. ON: a 3.3 V GPIO (>= 2 V needed) drives 0.33 mA into it.
+#    CRITIC 2026-11-29 revision M1: R1304 / R1314 are now 8.2 k (RP2350 erratum E9: external pull-down of 8.2 k or less, rp2350b.md concern 3, DS p.1360).
+#    10 uA x 8.2 k = 0.082 V; resistor model 3.3 V x 8.2 / 1008.2 = 0.027 V; ON drive 3.47 V / 8.2 k = 0.42 mA. If the E9 leak of 120 uA still
+#    flowed: 130 uA x 8.2 k = 1.07 V, ABOVE the 0.8 V OFF level: the erratum text says 8.2 k overcomes the leak (it flows only between VIL and
+#    VIH) but gives no pad voltage, so this pin is the one to check on an A2 part; 4.7 k gives 0.61 V in the same worst case.
 # 2. Current limit. I(OL) = 18 / R(ILIM), A and kohm (p.20 eq. 6). Target about 3.4 A: 18 / 3.4 = 5.29 k. E96 neighbours 5.23 k (3.44 A)
 #    and 5.36 k (3.36 A); 5.36 k is the value tps1663.md works (section 5, CONCERNS 11). With 5.36 k 1 % and +/-8 % accuracy
 #    (ASSUMED in tps1663.md from the 2 A row; the datasheet has no 3 A row):
@@ -30,10 +34,10 @@ components:
   U1302: {role: "spare output 2 eFuse (switch, 3.4 A limit, current monitor)", part: TPS16630PWPR, lcsc: C1849461, pins: 21, ds: state/datasheets/tps1663.md}
 
   # Input and output capacitors (tps1663.md pin rows 1 to 3 and 18 to 20: >= 0.1 uF IN to GND p.25, p.31, >= 0.1 uF OUT p.7; section 8 item 5: "at least 1 uF at the input" where surge is expected, p.31)
-  C1301: {role: "output 1 input capacitor, IN to GND at the pins (layout item 1, p.31)", value: "1 uF 10% 50 V X7R 0805", pins: [1, 2]}
-  C1311: {role: "output 2 input capacitor, IN to GND at the pins", value: "1 uF 10% 50 V X7R 0805", pins: [1, 2]}
-  C1302: {role: "output 1 output capacitor, OUT to GND", value: "1 uF 10% 50 V X7R 0805", pins: [1, 2], note: "1 uF is the datasheet's own test condition (p.8); the minimum is 0.1 uF (p.7)"}
-  C1312: {role: "output 2 output capacitor, OUT to GND", value: "1 uF 10% 50 V X7R 0805", pins: [1, 2]}
+  C1301: {role: "output 1 input capacitor, IN to GND at the pins (layout item 1, p.31)", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on VLOAD, whose declared 26.0 V (battery TVS clamp) is 52 % of 50 V; 14.6 V normal. Same value as C113 in B1. DC-bias loss at 14.6 V is not in any repo file; the datasheet minimum is 0.1 uF"}
+  C1311: {role: "output 2 input capacitor, IN to GND at the pins", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V (as C1301)"}
+  C1302: {role: "output 1 output capacitor, OUT to GND", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SP1_OUT (26.0 V declared = 52 %). 1 uF is the datasheet's own test condition (p.8); the minimum is 0.1 uF (p.7)"}
+  C1312: {role: "output 2 output capacitor, OUT to GND", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V (as C1302)"}
 
   # Current limit (tps1663.md pin row 11 p.6, p.7; section 5 'Current limit', p.20 eq. 6; arithmetic item 2 above)
   R1301: {role: "output 1 R(ILIM), ILIM to GND at the pin (limit 3.06 / 3.36 / 3.66 A)", value: "5.36k 1% 0603", pins: [1, 2], note: "LEFT at 5.36 k: DECISION OPEN (F-36, calcs/spares.md section 1). With 5.36 k a steady 3.4 A load can trip (minimum limit 3.06 A). 4.75 k always carries 3.4 A (3.45 / 3.79 / 4.13 A); 5.9 k never exceeds 3.4 A (2.78 / 3.05 / 3.33 A). The SPEC gives no spare-output current. Short trace, no coupling to switching signals (layout item 4, p.32). Open or short = output held OFF (p.21)"}
@@ -62,10 +66,10 @@ components:
   C1314: {role: "output 2 C(dVdT), dVdT to GND (6.7 ms ramp at 14.6 V; 0.10 A into 47 uF)", value: "22 nF 10% X7R 0603, >= 16 V", pins: [1, 2]}
 
   # Default OFF (tps1663.md pin row 13 and section 6 "SHDN floats ON"; gpio_map.md GPIO27, GPIO28; F-17; MCU-008; arithmetic item 1 above)
-  R1304: {role: "SP1_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "10k 1% 0603", pins: [1, 2],
-          note: "MANDATORY: if this resistor is missing or open the output is ON (tps1663.md CONCERNS 5)"}
-  R1314: {role: "SP2_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "10k 1% 0603", pins: [1, 2],
-          note: "MANDATORY: if this resistor is missing or open the output is ON"}
+  R1304: {role: "SP1_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "8.2k 1% 0603", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Numbers in arithmetic item 1 above. MANDATORY: if this resistor is missing or open the output is ON (tps1663.md CONCERNS 5)"}
+  R1314: {role: "SP2_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "8.2k 1% 0603", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Numbers in arithmetic item 1 above. MANDATORY: if this resistor is missing or open the output is ON"}
 
   # Fault line (tps1663.md pin row 15 p.6: open drain; gpio_map.md GPIO29 and rule 3: both FLT pins wire-ORed, one 10 k to +3V3_AON)
   R1320: {role: "SP_FLT_N pull-up to +3V3_AON, the only one for both devices", value: "10k 1% 0603", pins: [1, 2]}

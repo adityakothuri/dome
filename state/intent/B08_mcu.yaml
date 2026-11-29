@@ -7,9 +7,9 @@ also_blocks: [9, 18]
 title: Supervisor MCU (RP2350B, flash, crystal, core regulator), RTC, service USB-C and debug
 sources: [state/calcs/gpio_map.md, state/calcs/i2c_map.md, state/datasheets/rp2350b.md, state/datasheets/rp2350_minimal_design.md,
           state/datasheets/rp2350a.md, state/datasheets/w25q128jv.md, state/datasheets/rv-3028-c7.md, state/datasheets/tps3840.md,
-          state/datasheets/connectors.md]
+          state/datasheets/connectors.md, state/datasheets/usblc6-2sc6.md, state/datasheets/abm8-272-t3.md, state/datasheets/aota-b201610s3r3-101-t.md]
 status: "PROPOSED. Revised 2026-11-29 (D-014): J1801 = HRO TYPE-C-31-M-12, pin names from connectors.md slot 8.1. Open: shell-leg naming on the footprint (QUESTION at J1801), CC pull-down value (no source in the repo), ADC_AVDD filter
-  resistor value, USB ESD array pin numbers, coin-cell holder, buttons, LED. TPS3840DL30 cannot keep the MCU in reset below 3.135 V
+  resistor value, coin-cell holder, buttons, LED. Revised again after CRITIC 2026-11-29 intent revision (M8): D1801 has all six datasheet pins; ds fields of D1801, L801, Y801. TPS3840DL30 cannot keep the MCU in reset below 3.135 V
   (tps3840.md verdict): needs a human decision"
 
 components:
@@ -19,8 +19,8 @@ components:
 
   # ---- B8: core regulator, exactly the HW reference: rp2350b.md 4.3 / 4.4 (HW p.8, p.23), rp2350_minimal_design.md 2.2
   L801: {role: "core regulator inductor (HW L1). Pin 1 = dot end = DVDD side, pin 2 = VREG_LX (HW p.7 Figure 4)", part: AOTA-B201610S3R3-101-T,
-         lcsc: C42411119, value: "3.3 uH 0806, polarity marked", pins: [1, 2], ds: MISSING,
-         note: "Abracon part named by HW p.8; no substitute (rp2350a.md CONCERN 11). Orientation must be kept at assembly"}
+         lcsc: C42411119, value: "3.3 uH 0806, polarity marked", pins: [1, 2], ds: state/datasheets/aota-b201610s3r3-101-t.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8. The Abracon sheet does not number the terminals (section 2, p.4): it marks a white dot ('+') end. 'Pin 1 = dot end = DVDD side' is the Raspberry Pi schematic's convention (HW p.7 Figure 4), kept here. Abracon part named by HW p.8; no substitute (rp2350a.md CONCERN 11). Orientation must be kept at assembly"}
   C801: {role: "VREG_VIN input capacitor (HW C6)", value: "4.7 uF 0402 6.3 V X5R 20%", pins: [1, 2]}
   C802: {role: "regulator output capacitor at L801 / VREG_FB (HW C7)", value: "4.7 uF 0402 6.3 V X5R 20%", pins: [1, 2]}
   R801: {role: "VREG_AVDD filter resistor (HW R3)", value: "33R 1% 0402", pins: [1, 2]}
@@ -51,8 +51,8 @@ components:
   C817: {role: "ADC_AVDD pin 59 decoupling (DS p.402)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
 
   # ---- B8: crystal. rp2350b.md 4.3 / 4.4 (HW p.14, p.23): X1 pad 1 = XIN, pad 3 = R2 / C4, pads 2 and 4 = GND
-  Y801: {role: "12 MHz crystal (HW X1), 4 pads", part: ABM8-272-T3, lcsc: C20625731, value: "12 MHz, CL 10 pF", pins: 4, ds: MISSING,
-         note: "pad numbers are those of the HW schematic (HW p.23); no crystal datasheet file in the repo. No substitute (rp2350a.md CONCERN 12)"}
+  Y801: {role: "12 MHz crystal (HW X1), 4 pads", part: ABM8-272-T3, lcsc: C20625731, value: "12 MHz, CL 10 pF", pins: 4, ds: state/datasheets/abm8-272-t3.md,
+         note: "ds field: CRITIC 2026-11-29 revision M8. Pad numbers agree with the datasheet sketch (abm8-272-t3.md section 2, p.2): the crystal is on the diagonal pads 1 and 3; pads 2 and 4 have no stated function and are grounded as on the HW schematic (HW p.23). No substitute (rp2350a.md CONCERN 12)"}
   C819: {role: "crystal load capacitor on XIN (HW C3)", value: "15 pF 0402 50 V C0G 5%", pins: [1, 2]}
   C820: {role: "crystal load capacitor on the crystal side of R803 (HW C4)", value: "15 pF 0402 50 V C0G 5%", pins: [1, 2]}
   R803: {role: "XOUT series resistor (HW R2)", value: "1k 1% 0402", pins: [1, 2]}
@@ -105,11 +105,17 @@ components:
   J1801: {role: "service USB-C receptacle, USB 2.0, device (UFP), right angle, lid-off use", part: "HRO TYPE-C-31-M-12", lcsc: C165948, value: "16 pin USB Type-C receptacle, SMD + 4 through-hole shell legs, 5 A / 20 V, 3.26 mm high",
           pins: [A1, A4, A5, A6, A7, A8, A9, A12, B1, B4, B5, B6, B7, B8, B9, B12, SH], ds: state/datasheets/connectors.md,
           note: "D-014. Pin names and functions from connectors.md slot 8.1 (USBC-RA p.1). On the footprint the four end pads are shared: A1/B12, A4/B9, B4/A9, B1/A12 (12 pads for 16 names; pad order left to right in the top view: A1/B12, A4/B9, B8, A5, B7, A6, A7, B6, A8, B5, B4/A9, B1/A12). SH = the 4 shell legs as one pin (QUESTION above). Rated -30 to +80 C, short of -40 to +85 C: unused in the field, a storage-temperature question (connectors.md concern 21). Sits at the board edge ('PCB EDGE' line on the drawing)"}
+  # QUESTION (CRITIC 2026-11-29 revision M8, still open): the value of the CC pull-downs R1801 / R1802. Searched state/datasheets/ on
+  # 2026-11-29: connectors.md slot 8 (the HRO drawing states nothing on CC), rp2350_minimal_design.md (Micro-USB, 'no CC resistors are
+  # shown', concern 4), rp2350b.md: no file gives Rd. The USB Type-C specification is not in the repo. No value is written from memory.
+  # Until it is sourced the port is not usable from a C-to-C host.
   R1801: {role: "CC1 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo)", pins: [1, 2]}
   R1802: {role: "CC2 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo)", pins: [1, 2]}
-  D1801: {role: "USB ESD array: D+, D- and VBUS clamp", part: USBLC6-2SC6, lcsc: C7519, pins: [IO1, IO2, VBUS, GND], ds: MISSING,
-          note: "STMicroelectronics, SOT-23-6, JLC stock 46,686 on 2026-11-29. Pins are given by FUNCTION only: the 6 pin numbers, the
-            capacitance and the VBUS rating must be read from the datasheet before capture"}
+  D1801: {role: "USB ESD array: D+, D- and VBUS clamp", part: USBLC6-2SC6, lcsc: C7519, pins: 6, ds: state/datasheets/usblc6-2sc6.md,
+          note: "CRITIC 2026-11-29 revision M8: was four function names for a six-pin part. Datasheet pin numbers (usblc6-2sc6.md section 2, Figure 1 p.1, confirmed there
+            on the rendered page): 1 = I/O1, 2 = GND, 3 = I/O2, 4 = I/O2, 5 = VBUS, 6 = I/O1. D+ on I/O1 (pins 1 and 6), D- on I/O2 (pins 3 and 4): each line
+            runs through its pair. 3.5 pF max per line to GND, leakage 150 nA max at 5.25 V, VBUS breakdown 6 V min (Table 2, p.2); no absolute maximum
+            VBUS voltage is given (section 3). STMicroelectronics C7519, not a same-named clone (concern 10)"}
   TP1801: {role: "test point USB VBUS (not a supply of this board)", pins: [1]}
 
   # ---- B18: BOOTSEL and RUN buttons (HW p.23: SW1 on USB_BOOT to GND; SW2 from RUN to R4 1 k to GND)
@@ -230,7 +236,7 @@ nets:
       - J1801.SH
       - R1801.2
       - R1802.2
-      - D1801.GND
+      - D1801.2    # GND (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8)
       # buttons, supervisor GND (tps3840.md pin 3), SWD pad 2, UART ground pad, LED
       - SW1801.2
       - R1803.2
@@ -275,11 +281,11 @@ nets:
   # ---- USB (rp2350b.md pins 67 DP, 66 DM; 27 ohm series, DS p.1335). Connector side: Type-C standard names, see J1801 note
   MCU_USB_DP:      {class: diff-pair, v: 3.47, pins: [U801.67, R807.1]}
   MCU_USB_DM:      {class: diff-pair, v: 3.47, pins: [U801.66, R808.1]}
-  MCU_USB_CONN_DP: {class: diff-pair, v: 3.47, pins: [R807.2, J1801.A6, J1801.B6, D1801.IO1]}
-  MCU_USB_CONN_DM: {class: diff-pair, v: 3.47, pins: [R808.2, J1801.A7, J1801.B7, D1801.IO2]}
+  MCU_USB_CONN_DP: {class: diff-pair, v: 3.47, pins: [R807.2, J1801.A6, J1801.B6, D1801.1, D1801.6]}   # D1801 pins 1, 6 = I/O1 (CRITIC 2026-11-29 revision M8)
+  MCU_USB_CONN_DM: {class: diff-pair, v: 3.47, pins: [R808.2, J1801.A7, J1801.B7, D1801.3, D1801.4]}   # D1801 pins 3, 4 = I/O2 (CRITIC 2026-11-29 revision M8)
   MCU_USB_CC1:     {class: signal, v: 5.5, pins: [J1801.A5, R1801.1]}
   MCU_USB_CC2:     {class: signal, v: 5.5, pins: [J1801.B5, R1802.1]}
-  MCU_USB_VBUS:    {class: power, v: 5.5, i: 0.001, pins: [J1801.A4, J1801.A9, J1801.B4, J1801.B9, D1801.VBUS, TP1801.1],
+  MCU_USB_VBUS:    {class: power, v: 5.5, i: 0.001, pins: [J1801.A4, J1801.A9, J1801.B4, J1801.B9, D1801.5, TP1801.1],   # D1801 pin 5 = VBUS (M8)
                     note: "NOT a supply: the board is battery powered. No VBUS detect: the HW guide has none (rp2350_minimal_design.md 2.6) and no GPIO
                       is allocated. v is the USB 5 V bus allowance, not a repo-sourced figure"}
 
