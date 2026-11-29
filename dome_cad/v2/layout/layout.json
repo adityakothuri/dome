@@ -1,0 +1,78 @@
+{
+ "meta": {
+  "what": "Dome A v2 layout: the single source of truth for the chosen plan (floorplan F4, ports O4). Every script builds from this file.",
+  "frame": "Dish frame from Starlink's STEP: x across the dish, +y to the dish's top edge, +z to the sky. d = mm behind the recess floor = -6.46 - z. NOTE: the study drawings plot x to the right, which is the view THROUGH the dish from the sky side. Standing behind the dish, +x is on your left.",
+  "board_frame": "Looking at the board's part side from the lid: Xb = board_x0 - x (0 at the battery-side long edge, 70 at the outer long edge), Yb = y - board_y0 (0 at the bottom short edge, by the Pi row), Zb = d - board_top_d. Right-handed.",
+  "status": "datasheet or assumed sizes; nothing printed or measured. Adi: 'continue' / 'work recursively' on 29 Nov, taken as go-ahead on the Gate 1 recommendations (DECISIONS D9)",
+  "rev": "v1, 29 Nov 2026"
+ },
+ "levels_d": {
+  "recess_floor": 0.0,
+  "adapter_plate_top": 3.0,
+  "lid_outer": 37.8,
+  "lid_t": 2.4,
+  "floor_t": 2.4,
+  "wall_t": 2.6,
+  "dish_gap": 1.0,
+  "note": "A's outer face is one flat plane at d 37.8. The dish side follows the dish with a 1.0 mm gap"
+ },
+ "A": {
+  "outline": {"x0": -150.0, "x1": 77.0, "y0": -240.0, "y1": -45.0},
+  "bay": {"x0": -150.0, "x1": -47.0, "y0": -240.0, "y1": -193.0, "note": "open notch at the bottom corner under the board; its roof (y -193) carries the button, M8 and USB; the Pi row's side wall (x -47) carries the two PV glands"},
+  "corner_r": 12.0,
+  "note": "227 x 195 x 37.8. 4.5 mm wider than the Gate 1 block (222.5): each side wall moved out 2.2 mm so the dock carrier board fits behind it (D10)"
+ },
+ "parts": {
+  "battery": {"box": [-69.5, 69.5, -170.0, -58.0], "d": [6.4, 34.4], "body": [137, 110, 28], "clear": 1.0, "mass_g": 880, "pn": "BatterySpace CU-K157", "status": "datasheet size, lead exit unknown"},
+  "pi_stack": {"box": [-50.0, 42.0, -235.0, -173.0], "d": [2.4, 34.1], "mass_g": 130, "note": "Pi 5 on NVMe Base Duo, 12 mm standoffs (assumed 31.2 tall), USB / RJ45 end at +x", "status": "assumed"},
+  "pi_plug": {"box": [42.0, 67.0, -235.0, -173.0], "d": [2.4, 34.1], "zone": true},
+  "board": {"x0": -73.0, "y0": -172.0, "w": 70.0, "l": 100.0, "t": 1.6, "bottom_d": 17.7, "top_d": 19.3, "mass_g": 90,
+   "note": "dish x -143..-73, y -172..-72. Flat, parallel to the lid. The shelf floor under it follows the dish; its highest point (dish 11.8 + 1.0 gap + 2.4 floor = 15.2) is under the battery-side top corner, and the board stands 2.5 above that"}
+ },
+ "board_rules": {
+  "top_part_max": 15.6,
+  "top_note": "uniform over the whole board: lid inner face is 16.1 above the board top, 0.5 kept clear",
+  "bottom_part_max": 2.0,
+  "bottom_note": "guaranteed everywhere (2.5 standoff, 0.5 clear). More room exists under the outer and lower parts of the board (table in height_limits.json)",
+  "bosses": [
+   {"id": "H1", "xb": 4.0, "yb": 24.0}, {"id": "H2", "xb": 66.0, "yb": 24.0},
+   {"id": "H3", "xb": 4.0, "yb": 96.0}, {"id": "H4", "xb": 66.0, "yb": 96.0},
+   {"id": "H5", "xb": 4.0, "yb": 60.0}
+  ],
+  "boss": {"screw": "M3 x 6 pan head, 316 stainless, from the part side", "insert": "M3 x 5.7 brass heat-set", "hole_d": 3.2, "top_keepout_d": 6.5, "bottom_keepout_d": 7.5},
+  "rests": [{"id": "R1", "xb": 22.0, "yb": 3.0}, {"id": "R2", "xb": 48.0, "yb": 3.0}],
+  "rest_note": "plain 4 mm posts under the bottom edge, no screw, so pushing a plug in does not bend the board; bottom keep-out 5 mm round each",
+  "heat": {"plate_under_above_board": 9.0, "block_under_above_board": 2.0, "block_size": [15, 20], "blocks_max": 3,
+   "suggested_hot_zone_b": [18.0, 66.0, 34.0, 94.0], "battery_min_gap": 10.0,
+   "note": "aluminium spreader let into the lid over the hot zone, underside 9.0 above the board top (inductor tops <= 8.0, 1.0 pad); screwed blocks down to 2.0 over the FET groups. The PCB session sends the hot zone and block x, y after placement"}
+ },
+ "ports": {
+  "pv_pos": {"at": [-47.0, -207.0, 19.0], "dir": [-1, 0, 0], "part": "Lapp Skintop M12 53111000 + 200 mm 14 AWG lead + Staubli MC4", "hole_d": 12.2},
+  "pv_neg": {"at": [-47.0, -227.0, 19.0], "dir": [-1, 0, 0], "part": "Lapp Skintop M12 53111000 + 200 mm 14 AWG lead + Staubli MC4", "hole_d": 12.2},
+  "button": {"at": [-88.0, -193.0, 11.0], "dir": [0, -1, 0], "part": "E-Switch PV0H240SS-331", "hole_d": 12.0, "inside_len": 20.0},
+  "usb_audiomoth": {"at": [-116.0, -193.0, 11.0], "dir": [0, -1, 0], "part": "Multicomp MP002445 (USB-C, 100 mm tail to a USB-C plug)", "hole_d": 16.0, "inside_len": 21.0},
+  "m8_sensor": {"at": [-136.0, -193.0, 11.0], "dir": [0, -1, 0], "part": "Phoenix 1456093 M8 4-pin", "hole_d": 10.1, "inside_len": 5.0},
+  "vent": {"at": [-60.0, -193.0, 11.0], "dir": [0, -1, 0], "part": "Gore PMF100320 M12 x 1.5", "hole_d": 12.0, "inside_len": 10.0},
+  "starlink_exit": {"at": [0.0, -45.0, 9.0], "dir": [0, 1, 0], "part": "sealed exit into the recess for the Starlink DC lead and the Pi's Ethernet cable", "status": "position to be fixed in the shell CAD against the adapter"}
+ },
+ "dock": {
+  "connector": {"A_half": "Mill-Max 878-22-006-10-011101 (spring pins, PCB tail)", "B_half": "Mill-Max 879-20-006-10-011000 (shrouded target, PCB tail)", "body": [38.0, 8.0], "A_h": 6.91, "B_h": 7.62, "pitch": 4.0, "pins": "3+ / 3-"},
+  "centre_y": -123.5, "centre_d": 24.9,
+  "near": {"wall_x": -150.0, "side": "outer long edge of the board"},
+  "far": {"wall_x": 77.0, "side": "past the battery"},
+  "plinth_proud": 4.3,
+  "carrier": {"size": [45.0, 15.0, 1.6], "behind_wall": 4.1, "note": "stands on the wall's inner face, long side along y; wires soldered flat to pads or a low header. Needs Adi's yes before it is ordered (QUESTIONS 6)"},
+  "B_shell": {"along_y": 139.0, "out_x": 128.0, "d": [12.0, 37.8], "y": [-193.0, -54.0], "mass_g": 640, "note": "flush with A's outer face (Gate 1 decision 5, recommended option)"}
+ },
+ "harness": [
+  {"id": "bat", "from_edge": "inner long (Xb 0), Yb 40..60", "to": "battery leads", "len": 60, "awg": 18, "bend_r": 10},
+  {"id": "dock_near", "from_edge": "outer long (Xb 70), Yb 40..60", "to": "near dock carrier", "len": 40, "awg": 16, "bend_r": 10},
+  {"id": "dock_far", "from_edge": "top short (Yb 100), Xb 2..14", "to": "far dock carrier", "len": 235, "awg": 16, "bend_r": 10, "route": "8 mm channel between the battery's top end (y -58) and A's top wall, then down the 4.6 mm gap between the battery and the far wall. Never over the battery"},
+  {"id": "starlink", "from_edge": "top short (Yb 100), Xb 16..30", "to": "starlink_exit", "len": 85, "awg": 18, "bend_r": 10},
+  {"id": "pv", "from_edge": "bottom short (Yb 0), Xb 0..20 (nearest the Pi row's side wall)", "to": "pv glands", "len": 75, "awg": 14, "bend_r": 15},
+  {"id": "pi", "from_edge": "bottom short (Yb 0), Xb 20..50", "to": "Pi 40-pin header", "len": 80, "awg": "ribbon / 22", "bend_r": 8},
+  {"id": "button", "from_edge": "bottom short or first 20 mm of a long edge", "to": "button", "len": 45, "awg": 26, "bend_r": 5},
+  {"id": "usb_audiomoth", "from_edge": "bottom short (Yb 0), Xb 35..50", "to": "USB bulkhead tail (100 +/- 25 mm, USB-C plug)", "len": 100, "awg": "moulded", "bend_r": 16},
+  {"id": "m8_sensor", "from_edge": "bottom short or outer long, Yb 0..20", "to": "M8 bulkhead", "len": 40, "awg": 26, "bend_r": 5}
+ ]
+}
