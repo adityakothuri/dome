@@ -48,6 +48,36 @@ On 2026-11-28 the CAD session (dome-cad-c1) reported that Adi gave it DOME_ENCLO
 Effect here if confirmed: 2 board-side B ports instead of 3 (CON-002 already says "per the approved port count"); the board can be a plain rectangle beside the Pi instead of an L; D-005's script-derived envelope is no longer needed.
 What I sent back (rough, all labelled estimates): area 6,500 to 7,500 mm2 wanted (5,800 floor), rectangle preferred, >= 45 mm wide at power stages, height asks, connector families and edge wishes, heat about 12 to 14 W worst case, M3 holes, 1.6 mm board. Verified 2026-11-28 against `~/Downloads/DOME_ENCLOSURE_MEGA_PROMPT (1).md` (the newer of two copies, 397 lines): line 15 rounded rectangular box, lines 97-98 B dock left and right, line 252 "the box has 2 physical docks ... flag the decision for Adi", line 379 envelope v1 on Dec 1. So the box and dock count are Adi's own instruction; the only open point is whether to keep a third board-side port for chaining. Working assumption (ASSUMED): 2 ports, no third.
 
+## D-008  Part substitutions proposed after Phase 1 (hard rule 6: nothing is swapped until approved)
+Status: PROPOSED for Gate 1. Evidence for every line is in `state/PHASE1_FINDINGS.md` (F-xx) and the named datasheet files. Stock is JLCPCB assembly stock on 2026-11-28.
+
+| Block | SPEC starting part | Problem (finding) | Proposed | LCSC, stock | Still open |
+|---|---|---|---|---|---|
+| B7 always-on 3.3 V | TPS62933 | 32 V abs max, cannot sit on the solar leg (F-01) | **LM5163DDAR** | C2873264, 5,097 | idle current at 3.3 V out must be measured (F-18) |
+| B10 Pi buck | TPS56637 (6 A) | 83% of rating, thermally marginal (F-05) | **TPS56837RPAR** (8 A), MODE 10.0 k | C22428366, 9,634 | none on paper |
+| B10 Pi reverse blocking | TPS25947 eFuse | 91% of rating, up to 225 mV drop (F-05); LM73100 is no better (F-17) | **Ideal-diode controller + external N-FET** on the 5.1 V rail (LM74700-Q1 candidate, C2941042, 6,295) | | calc in Phase 2; overcurrent then rests on the buck limit; this removes a part SPEC names |
+| B4 pack ports (x2, D-007) | TPS1HB08 high-side switch | blocks one way only; not stocked (F-02); no single IC does both-way conduct + both-way block (F-17) | **LM74502 + back-to-back N-FETs per port** + shunt + sense amplifier with hardware overcurrent trip | LM74502DDFR C3236215, 11,779 | bidirectional sense/trip part not chosen yet |
+| B12 Starlink input switch | TPS1HB08 | not stocked (F-03) | **LM74910-Q1** (or LM74900-Q1) + 2 N-FETs + 2 mOhm sense | C22427891, 1,001 / C20345498, 3,000 | trip level vs the 15 A fuse |
+| B13 spare outputs | TPS2HB16 dual | 4 in stock (F-03) | **2 x TPS16630PWPR** | C1849461, 1,637 | SHDN floats ON: default-OFF rests on a pull-down per output |
+| B16 sensor port switch | TPS22916 | no current limit, 0.4 mm WCSP bare die (F-13) | a current-limited switch in a leaded/DFN package | | part not chosen yet |
+| B2 PV ideal diode | LM74700 | 65 V ANODE vs surge clamp (F-04) | **no swap proposed yet**: protection stage to be designed in Phase 2 (F-18) | | |
+| B8 flash | W25Q128 | | full part number **W25Q128JVSIQ** (QE fixed = 1) | C97521, 61,017 (Basic) | |
+| B11 ID EEPROM | 24C32 | | **CAT24C32WI-GT3** | C81193, 7,475 | powered from the Pi's 3.3 V via a new harness wire |
+| B15 humidity | SHT40 | board is conformal coated (F-16) | **SHT40-AD1P-R2** (protective cover) | C45924513, 1,118 | |
+| new | | only 4 MCU ADC inputs (F-15) | 8:1 analogue mux (TMUX1208PWR candidate, C494728, 20,768) | | needs datasheet file |
+| new | | brown-out on a slow solar-only start (F-15) | reset supervisor on RUN (TPS3839 / TPS3808 family in stock) | | needs datasheet file |
+| new | | Pi I2C must be isolated from the MCU bus (F-15) | bus switch or a second MCU I2C port for the Pi link | | topology choice in Phase 2 |
+
+Kept as specified: BQ25756RRVR (C19272232, 5,321), LM74502 for B6, INA228AIDGSR (C2887910, 681: thin), RP2350A (C42411118, 5,625), RV-3028-C7 (C3019759, 1,788), TPS2553DBVR (C55266, 39,102), LM5123-Q1 (C3188675, 1,663).
+
+## D-009  SPEC changes proposed after Phase 1 (need Adi's approval; SPEC.md is not edited until then)
+Status: PROPOSED for Gate 1
+1. **Charge current ceiling (PWR-003).** SPEC: ICHG resistor sets an 8 A hard ceiling. Problem: with blank or hung firmware the BQ25756 charges at that ceiling on its own, into a lone A pack rated about 3.4 A (F-09), and TI advises thermal monitoring above 5 A in open air (F-16). Proposal: CE pin pulled to "charge off" by default with a fallback jumper, and the hardware ceiling set for one pack, with the MCU switching in a second ICHG resistor as packs are added. Max with A + 2 B packs: 3.4 + 2 x 4.5 = 12.4 A standard charge, still capped at 8 A.
+2. **B-port count** 3 to 2 (D-007).
+3. **Board shape** L to a 70 x 100 rectangle (D-007, `state/CAD_SYNC.md`), pending Adi's floorplan pick on the CAD side.
+4. **Pi harness** gains a Pi 3.3 V wire for the ID EEPROM (F-15); CON-006's pin list grows by one.
+5. **Component height:** 5 mm top-side limit for power-stage parts is not achievable for the charger and boost inductors at these currents; proposal 8.0 mm, agreed with CAD (`state/CAD_SYNC.md`).
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)
