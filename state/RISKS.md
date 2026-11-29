@@ -21,3 +21,11 @@ PWR-006 wants the pack NTC on the charger's TS pin. The A pack has no NTC lead. 
 
 ## R-011  CRITICAL  The sealed box cannot shed the heat (F-30)
 About 8 W can leave the box at 70 C inside and 45 C outside; the typical load puts in 9 to 12 W and the worst case 35 to 40 W. Consequences: inside air about 72 C on a typical 45 C day, battery A above its 45 C charge limit most of the time, and a Pi at 25 W cannot be sustained. This is a system and enclosure problem, not something the board can fix: the board can only measure temperature and shed load. Needs Adi and the CAD session before placement: lid finish and shading, a cap on Pi power, where the battery sits relative to the heat, and whether the deployment's real ambient (forest shade, about 25 to 35 C) is the design case instead of 45 C. All numbers are estimates on assumed coefficients; a heated mock-up box would settle it in a day.
+
+## Update 2026-11-29 (battery A changed to CU-JAS351, DECISIONS D-015)
+- R-008: CLOSED. The new pack has one + and one - lead.
+- R-010: CLOSED in principle. The new pack has a 10 k NTC lead; its beta value is still unknown.
+- R-009: OPEN, figures changed: pack limit 7.3 A (7 A polyswitch) against about 9 A worst-case load.
+
+## R-012  HIGH  Enclosure envelope is under re-study; the floorplan has no fixed board outline
+CAD is re-drawing A around the 19 mm pack (board may turn, move or change outline, height limit may drop to 13 mm). The connector plan (D-014) and the area ask (7,500 to 7,900 mm2) are with CAD. Until a new envelope arrives the floorplan in `state/floorplan.md` is out of date and cannot be redrawn. This puts the Gate 1 date (Dec 2) at risk: Gate 1 needs a floorplan.

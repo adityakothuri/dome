@@ -125,6 +125,20 @@ Points for Adi:
 6. Mini-Fit Jr tin headers: field-life basis is 65 C for 3 years; HCS and Micro-Fit 10 years.
 7. Who fits the through-hole Molex headers (JLC or by hand) is open until JLC's parts page is checked (CON-013).
 
+## D-015  Battery A is the BatterySpace 57.6 Wh pack (CU-JAS351), the same pack as B
+Status: DESIGN INPUT CHANGED by Adi on 29 Nov, as recorded by the enclosure session (`~/dome/dome_cad/v2/state/DECISIONS.md` D18: "im using the 57 wh batteryspace battery"). Not said to this session directly: to be confirmed at Gate 1. SPEC 1.1 still names the CU-K157 and is not edited.
+Vendor-page facts (not measured): 3 leads, 305 mm, 20 AWG (red +, black -, white 10 k NTC); protection limit 12 A plus 7 A polyswitch; max discharge 7.3 A; charge standard 4.5 A, max 5.625 A to 14.6 V; cut-off 9.2 V; charge -10 to 45 C. Kit is 173 Wh, not 199.
+What changes on the board:
+1. Battery header J301 is 2 circuits plus the NTC lead on J101 (`state/intent/B03_hub.yaml`, `B01_charger.yaml`). The links R301/R302 and the gauge test points are gone. This replaces D-012 items 1 and 4 and the battery row of D-014.
+2. R-008 (split charge / discharge leads) and R-010 (no NTC) are closed. R-009 stays: one pack still cannot carry the worst-case load alone.
+3. The no-firmware charge ceiling of about 3.0 A is now below the pack's standard 4.5 A: D-012 item 3 is no longer a concern.
+4. Fuse: 10 A still proposed (pack limit 7.3 A, 20 AWG leads).
+Open points:
+- The pack's 20 AWG leads at 7.3 A are 81 % of the Mini-Fit HCS rating for 20 AWG (9 A, 2-circuit housing); at the 7 A polyswitch level 78 %.
+- The battery header is now the same 2-circuit part as the dock ports. A swap puts an identical pack on a port or on the battery input: no over-voltage, but the battery input has no port switch. A 2x2 housing would tell them apart but is rated 8 A at 20 AWG (7.3 A is 91 %). Adi to choose.
+- The NTC's beta value is not on the vendor page, and it is not known whether the white lead returns to pack - inside the pack. The TS divider still assumes B3380.
+- The enclosure is being re-studied around the thinner pack (CAD_SYNC exchange 12): the 70 x 100 board position is on hold, so the floorplan cannot be finished for Gate 1 until CAD issues a new envelope.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)

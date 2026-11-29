@@ -241,3 +241,6 @@ Paper estimate on assumed textbook coefficients; individual temperatures are goo
 - **Pedestal clash:** the heat pedestal (9.0 mm) covers the top edge where 11.6 mm mated connectors now sit. Asked CAD to end it at Yb 84.
 - **Area:** connector strips take Yb 0..20 (Xb 0..50) and Yb 84..100. Circuits need about 4,300 mm2 plus corridors and about 4,500 mm2 is left: short by roughly 350 to 900 mm2. Asked CAD whether the board can grow 6 mm toward the wall (nothing plugs in there now). Fallback: parts on the underside (two-sided assembly).
 - JLC assembly of the Molex headers is unconfirmed (the live stock lookup finds none of them); 39-30-1060 has no LCSC number found. USB-C parts and the coin-cell holder are rated -30 / -25 C at the cold end, not -40 C.
+
+## F-32  HIGH  Battery A changed to the 57.6 Wh pack; enclosure envelope on hold (DECISIONS D-015, RISKS R-012)
+The hub block is revised to a 2-circuit battery header plus the pack's NTC lead; intent check still passes. Two earlier risks close (split leads, no NTC). The board outline is no longer fixed, so the floorplan waits for CAD. Calcs that used the old pack's limits (7 A, 3.4 A charge, 1.32 A standard): `charger_bq25756.md` charge default discussion, `idle_budget.md` autonomy figures if they used 199 Wh, `thermal.md` battery charge limit (45 C: unchanged). To be re-read.

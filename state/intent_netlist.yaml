@@ -1670,7 +1670,8 @@ components:
     block: B1
     ds: MISSING
     lcsc: TBD
-    note: 10 k B3380 NTC on a lead (calc section 5, value ASSUMED there). Connector family waits for connectors.md
+    note: 'takes the white 10 k NTC lead of the CU-JAS351 pack and a ground return (D-015). NTC beta is NOT on the vendor page: the TS divider in calc section 5 still
+      rests on an assumed B3380. JST GH 2-pin top entry proposed (D-014)'
     part: TBD
     pins: 2
     role: battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)
@@ -1773,12 +1774,13 @@ components:
     role: PV input header, 2 circuits, 14 AWG
   J301:
     block: B3
-    ds: MISSING
-    lcsc: TBD
-    note: pin order is an intent choice and must be re-checked against the chosen header's numbering so + and - sit in opposite rows
-    part: TBD
-    pins: 6
-    role: 'battery A header, 6 circuits: discharge pair, charge pair, gauge pair'
+    ds: state/datasheets/connectors.md
+    lcsc: C240832
+    note: 'D-014 / D-015. Circuit 1 (board side) = pack -, circuit 2 (latch side) = pack +, same as the dock ports (connectors.md slot 2). HCS terminals 45750 for
+      20 AWG: 9 A in a 2-circuit housing, 7 A is 78 %'
+    part: Molex 39-30-1020
+    pins: 2
+    role: 'battery A header, 2 circuits (pack CU-JAS351: red +, black -, 20 AWG; its white NTC lead goes to J101 in B1)'
   J401:
     block: B4
     ds: MISSING
@@ -3006,20 +3008,6 @@ components:
     - 2
     role: Q201 gate discharge
     value: 1M 1% 0603
-  R301:
-    block: B3
-    pins:
-    - 1
-    - 2
-    role: 'link: pack charge + lead joined to discharge + lead (R-008)'
-    value: 0 ohm jumper rated >= 5 A (2512)
-  R302:
-    block: B3
-    pins:
-    - 1
-    - 2
-    role: 'link: pack charge - lead joined to ground (R-008)'
-    value: 0 ohm jumper rated >= 5 A (2512)
   R303:
     block: B3
     pins:
@@ -3668,16 +3656,6 @@ components:
     pins:
     - 1
     role: test point BAT_BANK
-  TP303:
-    block: B3
-    pins:
-    - 1
-    role: test point pack gauge lead 1
-  TP304:
-    block: B3
-    pins:
-    - 1
-    role: test point pack gauge lead 2
   TP305:
     block: B3
     pins:
@@ -4326,31 +4304,6 @@ nets:
     - R1403.1
     - U1601.4
     v: 3.47
-  BATA_CN:
-    class: power-high
-    i: 3.4
-    note: pack charge -
-    pins:
-    - J301.5
-    - R302.1
-    v: 14.6
-  BATA_CP:
-    class: power-high
-    i: 3.4
-    note: pack charge +
-    pins:
-    - J301.2
-    - R301.1
-    v: 14.6
-  BATA_DP:
-    class: power-high
-    i: 7
-    note: pack discharge +, 18 AWG, 7 A pack limit
-    pins:
-    - J301.1
-    - F301.1
-    - R301.2
-    v: 14.6
   BATA_F:
     class: power-high
     i: 10
@@ -4364,6 +4317,14 @@ nets:
     - C302.1
     - TP301.1
     - R303.1
+    v: 14.6
+  BATA_P:
+    class: power-high
+    i: 7.3
+    note: pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)
+    pins:
+    - J301.2
+    - F301.1
     v: 14.6
   BAT_BANK:
     class: power-high
@@ -4909,8 +4870,7 @@ nets:
     - Q201.S
     - R202.2
     - D202.A
-    - J301.4
-    - R302.2
+    - J301.1
     - U301.2
     - U301.7
     - C302.2
@@ -5169,19 +5129,6 @@ nets:
     - D1702.2
     - D1703.2
     v: 0
-  HUB_FG1:
-    class: signal
-    note: 'pack gauge lead, function unknown: test point only'
-    pins:
-    - J301.3
-    - TP303.1
-    v: 14.6
-  HUB_FG2:
-    class: signal
-    pins:
-    - J301.6
-    - TP304.1
-    v: 14.6
   HUB_FORCE:
     class: signal
     pins:

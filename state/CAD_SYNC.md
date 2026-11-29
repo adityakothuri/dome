@@ -90,3 +90,8 @@ Changes for CAD: PV lead 16 AWG; near dock harness leaves the top edge (about 10
 Asks: (1) pedestal ends at Yb 84, full 15.6 mm over Yb 84..100; (2) can the board grow to Xb 76 with notches round the lid screw posts, H2/H4 moved to about Xb 72. Fallback is two-sided assembly.
 Corrections to CAD's numbers: right-angle Micro-Fit is 8.77 / 10.81 mm (not 10.3); Mini-Fit needs 23.4 mm from the mating face (their 32 mm is from the back of the header).
 Waiting for CAD's answer before the floorplan is redrawn.
+
+## 2026-11-29, exchange 12: battery A changed, envelope on hold
+From CAD: Adi changed A's pack to the BatterySpace CU-JAS351 (same as B): 132 x 109 x 19 mm, 3 leads 305 mm 20 AWG incl. 10 k NTC, 7.3 A max discharge, charge 4.5 A standard / 5.625 A max (their D18). A's thickness is now set by the Pi stack and the board; Adi wants A smaller; the board may turn, move beside the Pi or change outline. CAD asked me to hold placement, will size the new envelope for 7,500 to 7,900 mm2, and asked for the tallest parts and whether 13 mm height would work.
+My answer: hold acknowledged. 13 mm works if the fuse is solved: tallest parts are the 12.0 mm input polymer caps (0.9 mm margin, must sit outside the pedestal), then mated Mini-Fit about 11.6 and Micro-Fit 10.81 (11.0 to unlatch). Do not go below 13. Area figure is right. Need two straight edges with 20 to 24 mm past them (about 54 mm and 45 mm of edge), hot zone away from the battery, and the clear height under the Pi if it sits over the board. Battery connector becomes 2 power + NTC.
+Logged as DECISIONS D-015, RISKS R-012.

@@ -1,14 +1,12 @@
 block: B3
 also_blocks: [5, 6]
 title: Battery A port, reverse-battery block, battery monitor, load disconnect
-sources: [state/datasheets/lm74502.md, state/datasheets/ina228.md, state/datasheets/sqja36ep.md, state/datasheets/tvs_bat_smdj16a.md, state/RISKS.md (R-008), state/DECISIONS.md (D-012, D-013)]
-status: "PROPOSED. J301 and F301 part numbers wait for connectors.md. The reverse-battery stage (U301, Q301, Q302) is an addition to the SPEC (D-013)"
+sources: [state/datasheets/lm74502.md, state/datasheets/ina228.md, state/datasheets/sqja36ep.md, state/datasheets/tvs_bat_smdj16a.md, state/datasheets/connectors.md, state/DECISIONS.md (D-012, D-013, D-014, D-015)]
+status: "PROPOSED. Battery A is the CU-JAS351 pack since 29 Nov (D-015). F301 part waits for calcs/battery_side.md. The reverse-battery stage (U301, Q301, Q302) is an addition to the SPEC (D-013)"
 components:
   # --- B3 battery A port ---
-  J301: {role: "battery A header, 6 circuits: discharge pair, charge pair, gauge pair", part: TBD, lcsc: TBD, pins: 6, ds: MISSING,
-         note: "pin order is an intent choice and must be re-checked against the chosen header's numbering so + and - sit in opposite rows"}
-  R301: {role: "link: pack charge + lead joined to discharge + lead (R-008)", value: "0 ohm jumper rated >= 5 A (2512)", pins: [1, 2]}
-  R302: {role: "link: pack charge - lead joined to ground (R-008)", value: "0 ohm jumper rated >= 5 A (2512)", pins: [1, 2]}
+  J301: {role: "battery A header, 2 circuits (pack CU-JAS351: red +, black -, 20 AWG; its white NTC lead goes to J101 in B1)", part: "Molex 39-30-1020", lcsc: C240832, pins: 2, ds: state/datasheets/connectors.md,
+         note: "D-014 / D-015. Circuit 1 (board side) = pack -, circuit 2 (latch side) = pack +, same as the dock ports (connectors.md slot 2). HCS terminals 45750 for 20 AWG: 9 A in a 2-circuit housing, 7 A is 78 %"}
   F301: {role: "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012)", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING}
   U301: {role: "reverse-battery block controller, always on", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md}
   Q301: {role: "reverse-battery block FET, battery side (Figure 9-1 Q1)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
@@ -19,8 +17,6 @@ components:
   D301: {role: "battery bus TVS, unidirectional", part: SMDJ16A, lcsc: C310106, pins: [A, K], ds: state/datasheets/tvs_bat_smdj16a.md}
   TP301: {role: "test point battery + after fuse", pins: [1]}
   TP302: {role: "test point BAT_BANK", pins: [1]}
-  TP303: {role: "test point pack gauge lead 1", pins: [1]}
-  TP304: {role: "test point pack gauge lead 2", pins: [1]}
   TP305: {role: "ground post for a scope or meter", pins: [1]}
   # --- B5 battery monitor ---
   R501: {role: "bank current shunt", value: "1 mohm 1% 2512, >= 2 W", part: CSS2H-2512R-1L00F, lcsc: C4175647, pins: [1, 2], ds: MISSING}
@@ -43,11 +39,7 @@ components:
   TP601: {role: "test point VLOAD", pins: [1]}
 nets:
   # J301 pin order: intent choice (see component note)
-  BATA_DP:   {class: power-high, v: 14.6, i: 7, pins: [J301.1, F301.1, R301.2], note: "pack discharge +, 18 AWG, 7 A pack limit"}
-  BATA_CP:   {class: power-high, v: 14.6, i: 3.4, pins: [J301.2, R301.1], note: "pack charge +"}
-  BATA_CN:   {class: power-high, v: 14.6, i: 3.4, pins: [J301.5, R302.1], note: "pack charge -"}
-  HUB_FG1:   {class: signal, v: 14.6, pins: [J301.3, TP303.1], note: "pack gauge lead, function unknown: test point only"}
-  HUB_FG2:   {class: signal, v: 14.6, pins: [J301.6, TP304.1]}
+  BATA_P:    {class: power-high, v: 14.6, i: 7.3, pins: [J301.2, F301.1], note: "pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)"}
   # reverse-battery block: lm74502.md section 8, Figure 9-1 (p.14) with EN/UVLO tied to VS for always-on (pin 1 row, p.3)
   BATA_F:    {class: power-high, v: 14.6, i: 10, pins: [F301.2, Q301.D, U301.5, U301.1, C301.2, C302.1, TP301.1, R303.1], note: "after the fuse. -14.6 V with a reversed pack: U301 keeps the FETs off (lm74502.md section 6)"}
   HUB_RB_SRC: {class: power-high, v: 14.6, i: 10, pins: [Q301.S, Q302.S, U301.8]}
@@ -69,7 +61,7 @@ nets:
   VLOAD:     {pins: [Q602.D, TP601.1]}
   LOAD_EN:   {pins: [U601.1, R601.1, R602.1]}
   HUB_FORCE: {class: signal, v: 3.47, pins: [R602.2, JP601.2]}
-  GND:       {pins: [J301.4, R302.2, U301.2, U301.7, C302.2, D301.A, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1]}
+  GND:       {pins: [J301.1, U301.2, U301.7, C302.2, D301.A, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1]}
 nc:
   U301.3: "N.C, no connection (lm74502.md pin table, p.3)"
   U601.3: "N.C, no connection (lm74502.md pin table, p.3)"
