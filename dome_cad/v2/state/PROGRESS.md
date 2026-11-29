@@ -68,3 +68,12 @@ Dims now: A 235.9 x 201 x 36.9, B 139 x 128 x 24.9, kit 492 wide, hang 96.5
 Bottom-edge plug room for the board is 19 mm for Xb 0..48 (told to the PCB session as 0..50; the re-exported height_limits.json has 0..48)
 Open risks: R1 to R11
 Next: A-3 adapter and latch from the v41 parts, A-15 Starlink exit, A-13 strap, A-11 drip edges, wall scan; Phase 4 dock detail (carrier pocket, alignment pins, latch, gasket, travel cap)
+
+## Iteration 7 (29 Nov 2026)
+Requirement: A-3 Starlink adapter (first half: A on the existing latch plate)
+Changed: `layout.json` (`adapter`, plate top 3.1), `build_a.py` (5 blind-insert bosses for the adapter screws; checks against the v41 plate and tip)
+Checks: 50 of 50. A rests on the v41 plate with 0.06 mm gap and no overlap; 0.50 mm clear of the v41 rails, nose blocks and plug well; all 5 adapter screws pass through solid plate; dish fit 0.89 mm
+Dims now: unchanged (A 235.9 x 201 x 36.9, kit 492 wide)
+Not done in A-3: the adapter as one new solid (plate with the new holes + tip with rails, nose blocks, plug well and cover), and the cable path from A's Starlink exit to the dish's plugs. The latch itself is v41's, verified in CAD only, never on a real dish
+Open risks: R1 to R11
+Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 strap, A-11 drip edges, wall scan; Phase 4 dock detail; then section 9 audits (seeded faults, reviewer) and Gate 2

@@ -149,6 +149,15 @@ def main():
             x, y, top, r, depth = hole
             base = base.cut(cq.Solid.makeCylinder(r, depth, cq.Vector(x, y, top - depth)))
         cav = cav.cut(solid)
+    # adapter screws: blind inserts pressed in from underneath, in short bosses on the recess floor
+    AD = L["adapter"]
+    for x, y in AD["screws"]:
+        c = cq.Solid.makeCylinder(AD["boss_d"] / 2, 60, cq.Vector(x, y, -20)).intersect(cav).intersect(box(-400, 400, -400, 100, -20, AD["boss_top_d"]))
+        if c.Volume() > 1:
+            base = base.fuse(c)
+            cav = cav.cut(c)
+    for x, y in AD["screws"]:
+        base = base.cut(cq.Solid.makeCylinder(AD["hole_d"] / 2, AD["hole_depth"] + 1, cq.Vector(x, y, LV["adapter_plate_top"] - 1)))
     # ports: a hole through the wall, and the connector's body inside as a part (nut against the wall, then the body)
     port_bodies = {}
     for k, pt in L["ports"].items():
@@ -217,6 +226,18 @@ def main():
     skin = min(p_[1][2] - p_[1][4] for p_ in posts if p_[1]) - HANG
     floor_skin = min((h[2] - h[4]) - (HANG if h[1] < DM["bottom_y"] else -99) for s_, h in posts if h and h[1] < DM["bottom_y"])
     check("Pi post insert holes leave >= 1.0 mm of floor", floor_skin >= 1.0, f"{floor_skin:.2f} mm")
+    if "--no-dish" not in sys.argv:
+        imp = lambda n: cq.importers.importStep(str(ROOT / "step" / n)).val().mirror("XY").translate(cq.Vector(0, 0, -6.46))
+        plate = imp("dome_A_v41_adapter.step")
+        v, g = vol_common(base, plate), dist(base, plate)
+        check("A base sits on the v41 adapter plate: no overlap, gap <= 0.2", v < 0.01 and g <= 0.2, f"{v:.2f} mm3, gap {g:.2f}")
+        tip = imp("dome_A_v41_base.step").intersect(box(-200, 200, -44.5, 60, -10, 27.1))
+        v, g = vol_common(base, tip), dist(base, tip)
+        check("A base clear of the v41 tip (rails, nose blocks, plug well)", v < 0.01 and g >= 0.3, f"{v:.2f} mm3, gap {g:.2f}")
+        for x, y in AD["screws"]:
+            col = cq.Solid.makeCylinder(1.7, 2.9, cq.Vector(x, y, 0.1))
+            inside = vol_common(col, plate) / col.Volume()
+            check(f"adapter screw ({x}, {y}) passes through solid plate", inside > 0.95, f"{inside*100:.0f} % of the screw's path is plate")
     bbx = body.BoundingBox()
     span, sc = 0.0, S["screws"]
     for i in range(len(sc)):
