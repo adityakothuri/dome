@@ -198,3 +198,12 @@ Open points, plainly:
 - A halted Pi 5 draws 1 to 1.4 W unless the rail is cut or `POWER_OFF_ON_HALT=1` is set.
 - The Pi 5 is rated 0 to 70 C: it does not meet the -40 to +85 C parts rule (not a board part, but it shares the box).
 - The Pi's power button is not on the 40-pin header (J2 pads only).
+
+## F-28  MEDIUM  Starlink and spare-output intent blocks written (`state/intent/B12_starlink.yaml`, `B13_spares.yaml`)
+- Every pin of U1201 (25), U1202 (21), U1301 and U1302 (21 each) re-read against its pin table by the worker that wrote it: no mismatch. Independent audit still owed.
+- **Spare-output current reading may be up to about 22 % low:** the IMON source resistance is 27.7 k against the ADC's 100 k minimum input resistance. Needs a calc (there is no calc file for B13 yet) or a buffer.
+- No clamp on the spare IMON lines: only the RC protects the ADC pad during a fast trip.
+- Spare outputs latch off after a fault (MODE open) and reset by toggling the enable: a choice to confirm.
+- Starlink power-good is pulled up to the boost's own VCC through a divider, not the always-on rail, because the pin may not exceed the output voltage, which is 0 V when the switch is off.
+- The shared VLOAD net is entered as 12 A continuous; the Starlink breaker passes up to 14.7 A for 1.6 ms and 17.6 A at the fast trip.
+- Parts still to choose and read: both sense resistors, three clamp Schottkys (one of them required for safety, F-25), freewheel diodes, the output headers.
