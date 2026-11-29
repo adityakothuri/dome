@@ -90,3 +90,12 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Result (overhang below the dish edge / thickness): all on the dish back 20 / 40.0; Pi in a strip 62 / 33.5 (37.5 without dropping the strip floor); battery alone in the recess 80 / 28.5. Zero overhang costs 46. Picture `out/views/floorplan_low_overhang.png`, script `scripts/floorplan_low_overhang.py`.
 - Not included yet: walls between parts, seal band and screws, ports, docks, harness room, Starlink cable path. Each adds a few mm.
 - Next: Adi picks; then rebuild layout.json and the shell for that plan.
+
+## Iteration 10, 29 Nov: preliminary trapezoid slab (Adi's second sketch)
+- Adi: thin slab, trapezoid like the PeakDo, Pi + board in the upper part, a bar battery along the bottom; find a battery that fits; make a preliminary CAD model.
+- Battery found (candidate, not ordered, not decided): BatterySpace PR-CU-R567, 12.8 V 6.6 Ah 84 Wh, 8 x 26650 side by side, 210 x 72 x 28, 726 g, 18 AWG 12 in leads, 7 A PCB + 7 A polyswitch, charge 1.32 A standard / 3.3 A max, build to order 5 days, $120.75 (vendor page read 29 Nov). No one-row 57.6 Wh 18650 pack found as a stock item.
+- `scripts/prelim_trap.py` (+ `prelim_trap_render.py`): shell + lid + real-size parts. 18 of 18 checks: one valid solid, every part clear of the shell and of each other, shell clear of Starlink's STEP on both sides (gap 0.90).
+- Result: 257 wide x 158 tall x 41.7 thick, hangs 32 mm below the dish. Levels: Pi top 37.6, battery 10.7 to 38.7 (it sits partly over the recess sides), board underside 23.7, board parts to 38.3.
+- The battery sets the thickness (28 mm pack over the low sides). Board is a U with 8,050 mm2; Starlink plugs pass under it.
+- Not modelled: seal, screws, ports, B docks, Starlink plug cover and cable path, latch plate tie-in, mounting posts, fillets. Pi stack height still assumed (Duo, 12 mm standoffs).
+- Outputs: `out/step/prelim_trap_{base,lid,assembly}.step`, `out/views/prelim_trap_*.png`.
