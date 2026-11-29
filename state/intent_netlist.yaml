@@ -1013,7 +1013,7 @@ components:
     - 1
     - 2
     role: 'Cdvdt for U301: inrush into the 337 uF bus about 1 A (0.61 / 0.92 / 1.18 A over IGATE 40 to 77 uA)'
-    value: 22 nF 10% 50 V X7R 0603
+    value: 22 nF 10% 100 V X7R 0603
   C304:
     block: B3
     note: 'sees 4.9 V (8.7 V at the bus clamp); -4.9 V with a reversed pack (ceramic). EN may follow VS negative: lm74502.md section 3, p.4'
@@ -1234,7 +1234,7 @@ components:
     - 1
     - 2
     role: 'Cdvdt for U601: inrush into the 35 uF on VLOAD about 1 A (0.64 / 0.97 / 1.24 A)'
-    value: 2.2 nF 10% 50 V X7R 0603
+    value: 2.2 nF 10% 100 V X7R 0603
   C701:
     block: B7
     ds: state/datasheets/bulk_caps.md
@@ -1731,6 +1731,19 @@ components:
     - K
     role: 'Schottky in parallel with the Q301 body diode: anode on the source node, cathode BATA_F. Keeps U301 SRC within 0.3 V of VS with a reversed pack (lm74502.md
       section 3, p.4)'
+    value: Schottky 1 A, 100 V, SOD-123W
+  D305:
+    block: B3
+    ds: state/datasheets/pmeg10010elr.md
+    lcsc: C179426
+    note: 'pin 1 = cathode (p.1). Forward drop at 33 to 66 uA at -40 C to be checked against 0.3 V: bench test B1/B2. Its leakage (about 1 uA typ at 85 C) pulls the
+      enable divider down by under 0.3 V: recheck the on threshold'
+    part: PMEG10010ELRX
+    pins:
+    - A
+    - K
+    role: 'EN clamp: anode GND, cathode on the enable delay node. Stops C304 holding the EN pin below its limit after a reversed pack is unplugged (CRITIC 2026-11-29
+      battery stage finding 1)'
     value: Schottky 1 A, 100 V, SOD-123W
   D401:
     block: B4
@@ -3508,6 +3521,14 @@ components:
     - 1
     - 2
     role: 'Q304 pulse base feed, in series with C305: 1.3 mA at the edge'
+    value: 10k 1% 0603
+  R313:
+    block: B3
+    note: CRITIC 2026-11-29 battery stage finding 1
+    pins:
+    - 1
+    - 2
+    role: series resistor between the enable delay node and U301 pin 1
     value: 10k 1% 0603
   R401:
     block: B4
@@ -5476,6 +5497,7 @@ nets:
     - D301.A
     - D302.A
     - D303.A
+    - D305.A
     - C303.2
     - C304.2
     - R307.2
@@ -5857,12 +5879,21 @@ nets:
     v: 28.5
   HUB_RB_EN:
     class: signal
-    note: U301 EN/UVLO (lm74502.md pin 1, p.3). One third of BATA_F; 8.7 V at the bus clamp; -4.9 V with a reversed pack (allowed while VS <= 0, p.4)
+    note: U301 EN/UVLO (lm74502.md pin 1, p.3; abs min -0.3 V when VS > 0, V(VS) when VS <= 0, p.4). R313 limits the pin current if the D305 drop exceeds 0.3 V cold
+    pins:
+    - R313.2
+    - U301.1
+    v: 4.9
+  HUB_RB_ENF:
+    class: signal
+    note: 'enable delay node. One third of BATA_F; 8.7 V at the bus clamp. With a reversed pack C304 would hold about -4.9 V after the pack is removed: D305 now clamps
+      it near -0.2 V (CRITIC 2026-11-29 battery stage finding 1)'
     pins:
     - R308.2
-    - U301.1
     - R309.1
     - C304.1
+    - D305.K
+    - R313.1
     - TP303.1
     v: 4.9
   HUB_RB_G:

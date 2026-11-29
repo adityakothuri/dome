@@ -38,6 +38,10 @@ R_DISCH = 200.0                       # p.6 SW discharge when disabled
 PG_SINK_MIN = 10e-3                   # p.6
 IQ_NSW, I_SHDN = 45e-6, 3e-6          # p.5 typ
 COUT_EFF_EACH = 35e-6 / 2             # p.20: two GRM32ER71E226KE15L "give 35 uF effective at 5 V bias"
+R_EN_PD = 8.2e3                       # R1007, EN pull-down to AGND: B10_pi.yaml after F-39 (CRITIC revision M1; was 10 k)
+R_FORCE = 2.2e3                       # R1022, force-on series resistor from JP1001: B10_pi.yaml (D-016 F9)
+R_SHDN_PD, R_SHDN_SER = 8.2e3, 1.0e3  # R1019 (Q1002 gate pull-down, MCU side) and R1015 (gate series): B10_pi.yaml after F-39 (R1019 was 10 k)
+E9_LEAK = 120e-6                      # rp2350a.md 6a (DS p.1359): "typically around 120 uA"; no maximum
 MODE_R = 10.0e3                       # Table 6-1 (p.13): 10 k = 500 kHz + ILIM-1
 R7 = 10.0e3                           # Table 7-2 (p.19): TI's bottom resistor
 CSS = 47e-9                           # Figure 7-1 (p.17): TI's EVM value
@@ -86,10 +90,24 @@ I_PI = 5.0                            # SPEC 1.1
 T_AMB, T_BOARD = 45.0, 60.0           # task / SPEC 16.5
 V_USB_C = 5.25                        # task statement (the Pi's own supply present, our rail off)
 HEIGHT_LIMIT = 8.0                    # mm under the heat spreader (15.6 mm elsewhere), CAD_SYNC.md
-# Harness (refs/pcb_envelope/harness_routes.json route "pi": 80 mm, "ribbon / 22"; MEC-001c limit 100 mm)
-N_5V, N_GND = 2, 3                    # SPEC 1.3: "5.1 V on two circuits, GND on at least three circuits"
-AWG22_MOHM_PER_M = 53.0               # ASSUMED: solid-copper figure for 22 AWG at 20 C; no repo file gives it
-CU_TC = 0.00393                       # ASSUMED copper temperature coefficient per C
+# Harness (refs/pcb_envelope/harness_routes.json route "pi": 80 mm, "ribbon / 22"; MEC-001c limit 100 mm).
+# Wire gauge is 20 AWG: DECISIONS.md D-014 connector table, Pi harness row ("2 x +5 V, 3 x GND, 20 AWG"); B10_pi.yaml J1001. Was 22 AWG here.
+# J1001 circuit table, DECISIONS.md D-016 F1 rev 3 (as in B10_pi.yaml nets +5V_PI and GND): +5 V on circuits 13, 14; GND on 4, 5, 12.
+N_5V, N_GND = 2, 3                    # SPEC 1.3: "5.1 V on two circuits, GND on at least three circuits"; D-016 F1 rev 3
+J1001_5V, J1001_GND = (13, 14), (4, 5, 12)
+HARNESS_AWG = 20
+# PHYSICAL CONSTANT, the same construction as calcs/battery_side.md section 1.3 (IACS annealed copper 1.7241e-8 ohm m at 20 C, AWG diameter
+# rule): 20 AWG = 0.812 mm, 33.3 mohm/m solid; stranding adds to it. 22 AWG by the same rule is 53.0 mohm/m, the figure used before.
+AWG_MOHM_PER_M = 1.7241e-8 / (math.pi * (0.127e-3 * 92 ** ((36 - HARNESS_AWG) / 39)) ** 2 / 4) * 1e3
+AWG22_OLD = 53.0
+CU_TC = 0.00393                       # copper temperature coefficient per C (physical constant, as battery_side.py)
+# J1001 Molex 43045-1401 current per circuit, wire-to-board, 20 AWG: 12-circuit column 5 A, 24-circuit column 4.5 A; no 14-circuit column
+# (state/datasheets/connectors.md slot 6; refs/datasheets/txt/molex_ps-43045-001_microfit.txt p.8, "CURRENT DERATING REFERENCE INFORMATION":
+# reference only, 30 C rise, all circuits powered; the 12-circuit figure is marked interpolated). 22 AWG: 4 A / 3.5 A.
+J1001_A_24, J1001_A_12, J1001_A_24_22AWG = 4.5, 5.0, 3.5
+# Micro-Fit specification limits (same text file p.12, section 6.1 items 1 and 2): contact resistance 10 mohm maximum initial,
+# wire termination (crimp) 5 mohm maximum initial. Used for a sensitivity row only; the baseline keeps the earlier ASSUMED figures.
+UF3_RC_MAX, UF3_CRIMP_MAX = 10e-3, 5e-3
 RC_BOARD = (5e-3, 10e-3)              # ASSUMED typ, max: board-end crimp contact (connector not chosen, no datasheet in repo)
 RC_PI = (10e-3, 20e-3)                # ASSUMED typ, max: 2.54 mm crimp socket on the Pi header pin (no datasheet in repo)
 R_PCB = (1e-3, 2e-3)                  # ASSUMED typ, max each way: board copper between buck, FET and connector
@@ -148,10 +166,10 @@ P(f"- Duty cycle 5.2 V / 9.2 V = {5.2/9.2*100:.0f} %, under the 62 % point where
 P("## 2. Voltage drop from the buck output to the Pi header at 5 A (PWR-018, MEC-001c)\n")
 
 
-def harness(length_mm, temp, n5, ng, worst):
-    rw = AWG22_MOHM_PER_M * 1e-3 * length_mm / 1000 * (1 + CU_TC * (temp - 20))
+def harness(length_mm, temp, n5, ng, worst, rc_board_max=None):
+    rw = AWG_MOHM_PER_M * 1e-3 * length_mm / 1000 * (1 + CU_TC * (temp - 20))
     k = 1 if worst else 0
-    per = rw + RC_BOARD[k] + RC_PI[k]
+    per = rw + (rc_board_max if (worst and rc_board_max) else RC_BOARD[k]) + RC_PI[k]
     return rw, per, per / n5 + per / ng + 2 * R_PCB[k]
 
 
@@ -161,26 +179,54 @@ P(f"Ideal-diode FET: at 5 A the BSC014N04LS drops only {I_PI*FET_RDS_45[1]*1e3:.
   f"The controller therefore holds the drop at **{VAK_REG[0]*1e3:.0f} / {VAK_REG[1]*1e3:.0f} / {VAK_REG[2]*1e3:.0f} mV** (min / typ / max) "
   "at every load from 0 to 5 A [calc from p.6, p.15].\n")
 P(f"Harness assumption (stated, to be confirmed in `out/HARNESS.md`): **{N_5V} x 5 V circuits and {N_GND} x GND circuits** "
-  f"(SPEC 1.3), 22 AWG, {AWG22_MOHM_PER_M:.0f} mohm/m at 20 C (**ASSUMED**), 80 mm (`harness_routes.json`) and the 100 mm limit of MEC-001c. "
+  f"(SPEC 1.3; J1001 circuits {J1001_5V[0]}, {J1001_5V[1]} and {J1001_GND[0]}, {J1001_GND[1]}, {J1001_GND[2]}, D-016 F1 rev 3), **{HARNESS_AWG} AWG (D-014)**, {AWG_MOHM_PER_M:.1f} mohm/m at 20 C "
+  f"(physical constant, solid copper, as `battery_side.md` section 1.3; the previous issue used 22 AWG, {AWG22_OLD:.0f} mohm/m), 80 mm (`harness_routes.json`) and the 100 mm limit of MEC-001c. "
   f"Contact resistance **ASSUMED**: board end {RC_BOARD[0]*1e3:.0f} typ / {RC_BOARD[1]*1e3:.0f} max mohm, Pi-header crimp socket "
   f"{RC_PI[0]*1e3:.0f} typ / {RC_PI[1]*1e3:.0f} max mohm. Board copper **ASSUMED** {R_PCB[0]*1e3:.0f} typ / {R_PCB[1]*1e3:.0f} max mohm each way.\n")
 P("| Case | Wire, one circuit (mohm) | One circuit with 2 contacts (mohm) | Loop resistance (mohm) | Harness + copper drop at 5 A (mV) | + FET (mV) | **Total (mV)** |\n|---|---|---|---|---|---|---|")
 cases = {}
 for name, L, T, n5, ng, worst in (("typical: 80 mm, 20 C, typ contacts", 80, 20, N_5V, N_GND, False),
                                   ("worst: 100 mm, 60 C, max contacts", 100, 60, N_5V, N_GND, True),
-                                  ("worst, if 4 x 5 V and 4 x GND were possible", 100, 60, 4, 4, True)):
-    rw, per, loop = harness(L, T, n5, ng, worst)
+                                  ("worst, if 4 x 5 V and 4 x GND were possible", 100, 60, 4, 4, True),
+                                  ("sensitivity: worst, with the Micro-Fit specification limits at the board end (10 mohm contact + 5 mohm crimp, UF3-PS p.12) in place of the ASSUMED 10 mohm",
+                                   100, 60, N_5V, N_GND, "spec")):
+    rw, per, loop = harness(L, T, n5, ng, bool(worst), (UF3_RC_MAX + UF3_CRIMP_MAX) if worst == "spec" else None)
     vf = VAK_REG[2] if worst else VAK_REG[1]
     tot = I_PI * loop + vf
     cases[name] = tot
     P(f"| {name} | {rw*1e3:.2f} | {per*1e3:.1f} | {loop*1e3:.1f} | {I_PI*loop*1e3:.0f} | {vf*1e3:.0f} | **{tot*1e3:.0f}** |")
-drop_typ, drop_max, drop_4x = list(cases.values())
+drop_typ, drop_max, drop_4x, drop_spec = list(cases.values())
 P("")
 P(f"- The drop is dominated by the **assumed contact resistances**, not by the wire ({harness(100,60,N_5V,N_GND,True)[0]*1e3:.1f} mohm of "
   f"wire against {(RC_BOARD[1]+RC_PI[1])*1e3:.0f} mohm of contacts per circuit in the worst row). The real connector datasheets decide this number.")
-P(f"- Current per 5 V circuit: {I_PI/N_5V:.2f} A; per GND circuit: {I_PI/N_GND:.2f} A. The rating of the Pi-end crimp socket and of the Pi's "
-  "header pins is NOT FOUND in any repo file (`hat_plus.md` section 9), so INT-003 (<= 80 % of terminal rating) cannot be checked yet.")
-P("- The number of 5 V and GND pins on the Pi header is also NOT FOUND in the repo (`hat_plus.md` concern 6); the 4 + 4 row only shows what more circuits would buy.\n")
+P(f"- With {HARNESS_AWG} AWG the wire is {harness(100,60,N_5V,N_GND,True)[0]*1e3:.2f} mohm per circuit in the worst row against {AWG22_OLD*1e-3*0.1*(1+CU_TC*40)*1e3:.2f} mohm with 22 AWG: "
+  f"the loop falls by {(AWG22_OLD-AWG_MOHM_PER_M)*1e-3*0.1*(1+CU_TC*40)*(1/N_5V+1/N_GND)*1e3:.1f} mohm, {I_PI*(AWG22_OLD-AWG_MOHM_PER_M)*1e-3*0.1*(1+CU_TC*40)*(1/N_5V+1/N_GND)*1e3:.0f} mV at 5 A.")
+P(f"- The sensitivity row is not the baseline: it shows that the board-end connector's own specification limits (contact 10 mohm + crimp 5 mohm, maximum initial, "
+  f"`refs/datasheets/txt/molex_ps-43045-001_microfit.txt` p.12) are above the 10 mohm assumed for that end, and would add {(drop_spec-drop_max)*1e3:.0f} mV. Section 3 shows what that does to the header voltage.")
+P("- The number of 5 V and GND pins on the Pi header is NOT FOUND in the repo (`hat_plus.md` concern 6); the 4 + 4 row only shows what more circuits would buy.\n")
+
+P("### 2.1 Current per connector circuit, J1001 (INT-003, CON-006)\n")
+P(f"J1001 = Molex 43045-1401, table of DECISIONS.md D-016 F1 rev 3 as carried by `B10_pi.yaml`: +5 V on circuits {J1001_5V[0]} and {J1001_5V[1]} (top row), GND on circuits "
+  f"{J1001_GND[0]}, {J1001_GND[1]} (bottom row) and {J1001_GND[2]} (top row, the only row neighbour of +5 V); 6 and 7 empty; the rest are signals. "
+  f"Rating per circuit at {HARNESS_AWG} AWG, wire-to-board: {J1001_A_24} A (24-circuit column) and {J1001_A_12:.0f} A (12-circuit column, interpolated); no 14-circuit column exists, the 24-circuit figure is used "
+  "(`connectors.md` slot 6; Micro-Fit specification p.8: reference only, 30 C rise, all circuits powered).\n")
+P(f"| Case | Circuits | Current per circuit | Of {J1001_A_24} A | 80 % rule (SPEC 1.3) |\n|---|---|---|---|---|")
+oc_hi_fwd = None   # filled in section 10; the fault row is written there
+for name, circ, i in ((f"+5 V, {I_PI:.0f} A shared equally", f"{J1001_5V[0]}, {J1001_5V[1]}", I_PI / N_5V),
+                      (f"GND, {I_PI:.0f} A shared equally", f"{J1001_GND[0]}, {J1001_GND[1]}, {J1001_GND[2]}", I_PI / N_GND),
+                      ("+5 V, one circuit open: the other carries all of it", f"{J1001_5V[0]} or {J1001_5V[1]}", I_PI),
+                      ("GND, one circuit open: two carry it", "two of three", I_PI / (N_GND - 1)),
+                      ("GND, two circuits open", "one of three", I_PI)):
+    P(f"| {name} | {circ} | {i:.2f} A | {i/J1001_A_24*100:.0f} % | {'pass' if i <= 0.8*J1001_A_24 else 'FAIL'} |")
+P("")
+P(f"- **Normal use passes: {I_PI/N_5V:.2f} A per +5 V circuit is {I_PI/N_5V/J1001_A_24*100:.0f} % of {J1001_A_24} A, {I_PI/N_GND:.2f} A per GND circuit is {I_PI/N_GND/J1001_A_24*100:.0f} %.** "
+  f"With 22 AWG, as this calc assumed before, the +5 V circuits were at {I_PI/N_5V/J1001_A_24_22AWG*100:.0f} % of {J1001_A_24_22AWG} A.")
+P(f"- Sharing is not guaranteed by the maker (`connectors.md` slot 6: no current-sharing statement found). One open +5 V circuit puts {I_PI:.0f} A on the other, {I_PI/J1001_A_24*100:.0f} % of the "
+  f"30 C-rise figure: over the rule, not destructive. The two +5 V wires must be the same length (B10_pi.yaml J1001 note). The third GND circuit means one open ground still leaves {I_PI/(N_GND-1):.2f} A per circuit ({I_PI/(N_GND-1)/J1001_A_24*100:.0f} %).")
+P("- The table is for all circuits powered; here 5 of 14 carry power current, which is on the safe side (`connectors.md` slot 6).")
+P("- Above 5 A nothing limits the current until the buck's valley limit acts (section 10): the per-circuit figure for that case is given there.")
+P("- **The Pi end is still open:** the rating of the 2.54 mm crimp socket on the Pi's header pins and of the header pins themselves is NOT FOUND in any repo file (`hat_plus.md` section 9), "
+  "so INT-003 can be checked for the board end only.\n")
 
 # ---------------------------------------------------------------- 3. FB divider
 P("## 3. Feedback divider and output voltage (PWR-007, PWR-018)\n")
@@ -284,6 +330,9 @@ P(f"- PWR-007 as worded (5.1 V +/-2 %, 5.00 to 5.20 V at the buck): option D's o
   f"{(aD[2]-5.2)*1e3:.0f} mV in the worst corner. The requirement wording needs the same ruling as before.")
 P(f"- The margins are {(aD[0]-drop_max-PI_FLOOR)*1e3:.0f} and {(PI_CEIL-aD[2]+VAK_REG[0])*1e3:.0f} mV, smaller than a plausible ripple or load-step excursion. They are margins on a calculation whose "
   "largest term (contact resistance) is assumed. Measure the header voltage at 0 A and 5 A on the first board.")
+P(f"- **Sensitivity to the board-end connector's specification limits** (section 2, last row: 10 mohm contact + 5 mohm crimp, maximum initial): worst drop {drop_spec*1e3:.0f} mV instead of {drop_max*1e3:.0f} mV; "
+  f"option D's header at 5 A in the worst corner would be {aD[0]-drop_spec:.3f} V, {abs(aD[0]-drop_spec-PI_FLOOR)*1e3:.0f} mV {'above' if aD[0]-drop_spec >= PI_FLOOR else '**UNDER**'} the {PI_FLOOR:.2f} V floor. "
+  "The baseline assumption (10 mohm maximum at that end) is therefore not covered by the maker's own limit; the set point is NOT changed here.")
 P("- Use 0.1 % resistors: 1 % parts widen the output by about +/-1.8 % of the ratio term, more than the whole slot.")
 P("- Cheaper than moving the set point is lowering the drop: confirm the real contact resistances, use the heaviest wire the Pi-end terminal accepts, keep the harness at 80 mm.")
 P("- Feed-forward branch across R6: 150 pF in series with 0 ohm, as TI's 5 V row (100 to 200 pF, Table 7-2, p.19). TI's 49.9 ohm loop-injection resistor above R6 (R5, p.17) is kept for bench loop measurement.")
@@ -474,27 +523,38 @@ P(f"The TPS56837's EN floats ON: internal pull-up current {EN_IP*1e6:.0f} uA typ
   f"(p.5, p.14). **Both are typ-only values: the datasheet gives no minimum and no maximum.** OFF is guaranteed below the falling threshold minimum, "
   f"{EN_FALL_MIN:.1f} V; ON is guaranteed above the rising threshold maximum, {EN_RISE_MAX} V (p.5).\n")
 P("| Pull-down to AGND | EN voltage, typ 1 uA | EN voltage if the pull-up were 10 x typ (10 uA, ASSUMED margin) | EN voltage at 40 uA (10 x of pull-up + hysteresis) | Load on the MCU pin at 3.3 V |\n|---|---|---|---|---|")
-for rpd in (10e3, 47e3, 100e3):
-    P(f"| {fmt(rpd)} | {EN_IP*rpd*1e3:.0f} mV | {10*EN_IP*rpd*1e3:.0f} mV | {10*(EN_IP+EN_IH)*rpd*1e3:.0f} mV | {3.3/rpd*1e6:.0f} uA |")
+for rpd in (R_EN_PD, 10e3, 47e3, 100e3):
+    P(f"| {fmt(rpd)}{' (R1007, as drawn)' if rpd == R_EN_PD else ' (previous)' if rpd == 10e3 else ''} | {EN_IP*rpd*1e3:.0f} mV | {10*EN_IP*rpd*1e3:.0f} mV | {10*(EN_IP+EN_IH)*rpd*1e3:.0f} mV | {3.3/rpd*1e6:.0f} uA |")
 P("")
+v_e9 = (E9_LEAK + EN_IP) * R_EN_PD
 P(f"- Largest pull-down that still holds OFF with a 10 x margin on the typ current: {EN_FALL_MIN/(10*EN_IP)/1e3:.0f} k [calc]. "
-  f"**Chosen: 10.0 k** (as `calcs/gpio_map.md` GPIO7 `PI_5V_EN`): {EN_IP*10e3*1e3:.0f} mV typ, {10*(EN_IP+EN_IH)*10e3*1e3:.0f} mV even at 40 uA, "
-  f"against {EN_FALL_MIN:.1f} V. Margin 25 x or more whatever the real maximum is.")
+  f"**R1007 = {fmt(R_EN_PD)}** (`B10_pi.yaml` since F-39, CRITIC revision M1; was 10.0 k): {EN_IP*R_EN_PD*1e3:.1f} mV typ, {10*(EN_IP+EN_IH)*R_EN_PD*1e3:.0f} mV even at 40 uA, "
+  f"against {EN_FALL_MIN:.1f} V. Margin {EN_FALL_MIN/(10*(EN_IP+EN_IH)*R_EN_PD):.0f} x at 40 uA, whatever the real maximum is (it was 25 x with 10 k).")
+P(f"- **Against RP2350 erratum E9** (`rp2350a.md` 6a, DS p.1359, p.1360: an A2 pad with its input buffer on, between VIL and VIH, sources \"typically around 120 uA\"; "
+  f"\"8.2 k or less will overcome\" it): if that current still flowed through R1007, EN would sit at (120 + {EN_IP*1e6:.0f}) uA x {fmt(R_EN_PD)} = **{v_e9:.3f} V against the {EN_FALL_MIN:.2f} V guaranteed-off level: "
+  f"{(EN_FALL_MIN-v_e9)*1e3:.0f} mV of margin**, on a typical-only leak figure and a 1 % resistor ({(E9_LEAK + EN_IP) * R_EN_PD * 1.01:.3f} V at +1 %). With 10 k it was {(E9_LEAK + EN_IP) * 10e3:.2f} V (over). "
+  f"The rising threshold is {EN_RISE_TYP} V typ / {EN_RISE_MAX} V max, so the rail would not START from that state, but a rail already on is only guaranteed to stop below {EN_FALL_MIN:.1f} V. "
+  f"4.7 k would give {(E9_LEAK + EN_IP) * 4.7e3:.2f} V. The erratum gives no pad voltage for 8.2 k; the leak is absent after reset (input enable clear), so a blank MCU is not affected. F-39 open point: bench check on an A2 part.")
 P(f"- MCU drive level: RP2350 VOH is 2.62 V minimum on a 3.3 V supply (`rp2350a.md`, DS p.1337, p.1338, Table 1683), above the {EN_RISE_MAX} V maximum rising threshold; "
   f"VOL is 0.5 V maximum, below the {EN_FALL_MIN:.1f} V minimum falling threshold. 3.3 V is under the 5.5 V recommended and 6 V absolute EN limits (p.4). "
-  "The 10 k costs 0.33 mA from the always-on rail only while the Pi is on.")
-P("- A blank, resetting or absent MCU leaves the pin high-impedance (RP2350 GPIOs reset to input with pull-down, `rp2350b.md` pin table), so the 10 k wins: rail OFF. "
+  f"R1007 costs {3.3/R_EN_PD*1e3:.2f} mA from the always-on rail only while the Pi is on (0.33 mA with 10 k).")
+P(f"- A blank, resetting or absent MCU leaves the pin high-impedance (RP2350 GPIOs reset to input with pull-down, `rp2350b.md` pin table), so the {fmt(R_EN_PD)} wins: rail OFF. "
   "The pull-down sits at the buck's AGND, not at the MCU.")
+fo = [V3_F * R_EN_PD * (1 + a_) / (R_EN_PD * (1 + a_) + R_FORCE * (1 + b_)) for V3_F, a_, b_ in ((3.47, 0, 0), (3.30, 0, 0), (3.2, -0.01, 0.01))]
+P(f"- **Force-on jumper JP1001 (REL-009, D-016 F9): +3V3_AON through R1022 {fmt(R_FORCE)} against R1007 {fmt(R_EN_PD)}.** EN = {fo[0]:.2f} V at a 3.47 V rail, {fo[1]:.2f} V at 3.30 V, "
+  f"{fo[2]:.2f} V at 3.2 V with both resistors 1 % the wrong way [calc]; with 10 k it was {3.47*10/12.2:.2f} / {3.30*10/12.2:.2f} V. All above the {EN_RISE_MAX} V maximum rising threshold "
+  f"({fo[2]/EN_RISE_MAX:.1f} x) and under the 5.5 V recommended maximum (p.4). The jumper takes {3.47/(R_EN_PD+R_FORCE)*1e3:.2f} mA from the always-on rail while fitted. "
+  f"It works only while the MCU pin is high-impedance: a pin driving low wins, sinking {3.47/R_FORCE*1e3:.1f} mA through R1022.")
 P("- Watchdog power-cycle (MCU-005): the MCU drives `PI_5V_EN` low; the buck stops and its 200 ohm SW discharge (p.15) empties the buck-side capacitors "
   f"(time constant {R_DISCH*c_buck*1e3:.0f} ms). **The ideal diode blocks that discharge from the Pi side**, so the Pi-side 22 uF and the Pi's own capacitors are "
   "emptied only by the Pi's load. Firmware should hold EN low for a fixed time (seconds) rather than rely on a voltage reading.")
-P("- EN must never be tied to VBAT (14.6 V against a 6 V absolute maximum, p.4). The force-on jumper (REL-009) must lift EN from the always-on 3.3 V rail through a resistor.\n")
+P("- EN must never be tied to VBAT (14.6 V against a 6 V absolute maximum, p.4): the force-on jumper lifts EN from the always-on 3.3 V rail through R1022, as above.\n")
 
 # ---------------------------------------------------------------- 8. PG
 P("## 8. PG pull-up\n")
 P(f"- Open drain, sinks {PG_SINK_MIN*1e3:.0f} mA minimum, pull-up to a rail below 5.5 V; TI recommends 100 k (p.15, p.6). "
   "**Chosen: 100 k to +3V3_AON** (TI's value).")
-P(f"- `calcs/gpio_map.md` GPIO8 currently says 10 k. PG is LOW whenever EN is low and VIN is present (p.16), which is the normal state with the Pi off and the load "
+P(f"- `calcs/gpio_map.md` GPIO8 says 100 k as well (R1008). PG is LOW whenever EN is low and VIN is present (p.16), which is the normal state with the Pi off and the load "
   f"disconnect closed: 10 k would burn {3.3/10e3*1e6:.0f} uA of the always-on rail there, 100 k burns {3.3/100e3*1e6:.0f} uA. Both count against the 1 mA idle budget (PWR-010). "
   "Zero-cost option: no external resistor, MCU internal pull-up enabled only while reading.")
 P("- PG is high-impedance (reads \"good\") when the buck's VIN is below 2 V (Table 6-2, p.16): firmware must qualify PG with EN and the load-disconnect state (`tps56837.md` concern 9).\n")
@@ -594,7 +654,8 @@ duty_h = tss / (tss + HICCUP_X * tss)
 p_bus_lim = UVP * VSET[1] * oc_hi / 0.9
 P(f"- The only current limit left is the buck's valley limit, {ILIM1[0]:.0f} / {ILIM1[1]} / {ILIM1[2]} A (p.5). The load current at which it starts to act is the valley "
   f"limit plus half the ripple (p.15): **{oc_lo:.1f} A at the least, {oc_hi:.1f} A at the most** [calc]. Between 5 A and that, nothing limits: "
-  f"each of the {N_5V} harness 5 V circuits can carry up to {oc_hi/N_5V:.1f} A continuously. The eFuse would have limited at a set value near 5.5 A.")
+  f"each of the {N_5V} harness 5 V circuits (J1001 {J1001_5V[0]}, {J1001_5V[1]}) can carry up to {oc_hi/N_5V:.1f} A continuously, **{oc_hi/N_5V/J1001_A_24*100:.0f} % of the {J1001_A_24} A connector figure** "
+  f"({HARNESS_AWG} AWG, 24-circuit column, section 2.1), and each of the {N_GND} GND circuits {oc_hi/N_GND:.1f} A ({oc_hi/N_GND/J1001_A_24*100:.0f} %). The eFuse would have limited at a set value near 5.5 A.")
 P(f"- Hard short on the harness: the output falls below {UVP*100:.0f} % and after {UVP_WAIT*1e6:.0f} us the buck stops, waits 10.5 x tSS = {HICCUP_X*tss*1e3:.0f} ms and retries "
   f"with a {tss*1e3:.1f} ms soft start (p.6, p.15), for ever (non-latching). During each retry the inductor peak is at most {pk_fault:.1f} A. On-fraction about "
   f"{duty_h*100:.0f} %, so the short carries roughly {oc_hi*duty_h:.1f} A average and {oc_hi*math.sqrt(duty_h):.1f} A RMS [calc]: the wiring and the FET survive it indefinitely.")
@@ -664,9 +725,13 @@ C.append(f"**Set point re-chosen against the Pi's limits: {aD[1]:.3f} V (75.0 k 
          f"PWR-007's +2 % side is exceeded by {(aD[2]-5.2)*1e3:.0f} mV. Adi must rule on the SPEC line, the ceiling, or the harness.")
 C.append(f"**The {PI_CEIL} V ceiling is the Compute Module 5's figure, not a Pi 5 figure** (`rpi5.md` concern 2); no Pi 5 maximum is published. The floor ({PI_FLOOR:.2f} V) is the top of the "
          f"under-voltage warning band, not a reset voltage. PWR-018's \"within the Pi 5 input limits (cited)\" can only be cited against those two numbers.")
-C.append(f"**The drop budget rests on assumed numbers**: 22 AWG at {AWG22_MOHM_PER_M:.0f} mohm/m, contact resistances of {RC_BOARD[1]*1e3:.0f} and {RC_PI[1]*1e3:.0f} mohm max, "
-         f"{N_5V} x 5 V + {N_GND} x GND circuits. Contacts are {((RC_BOARD[1]+RC_PI[1])/harness(100,60,N_5V,N_GND,True)[1])*100:.0f} % of each circuit's resistance. The connector and terminal datasheets are not in the repo.")
-C.append(f"**{I_PI/N_5V:.1f} A per 5 V circuit through the Pi header.** The header-pin and crimp-socket current ratings and the number of 5 V / GND header pins are NOT FOUND in the repo; INT-003 is unchecked and may fail.")
+C.append(f"**The drop budget rests on assumed contact resistances**: {RC_BOARD[1]*1e3:.0f} mohm max at the board end and {RC_PI[1]*1e3:.0f} mohm max at the Pi end, "
+         f"{N_5V} x 5 V + {N_GND} x GND circuits of {HARNESS_AWG} AWG ({AWG_MOHM_PER_M:.1f} mohm/m). Contacts are {((RC_BOARD[1]+RC_PI[1])/harness(100,60,N_5V,N_GND,True)[1])*100:.0f} % of each circuit's resistance. "
+         f"The Micro-Fit specification allows 10 mohm contact + 5 mohm crimp at the board end (p.12): with that the worst-corner header voltage is {aD[0]-drop_spec:.3f} V, "
+         f"{'above' if aD[0]-drop_spec >= PI_FLOOR else 'UNDER'} the {PI_FLOOR:.2f} V floor by {abs(aD[0]-drop_spec-PI_FLOOR)*1e3:.0f} mV (section 3). The Pi-end socket has no datasheet in the repo.")
+C.append(f"**Connector loading, board end: {I_PI/N_5V:.1f} A per +5 V circuit is {I_PI/N_5V/J1001_A_24*100:.0f} % of {J1001_A_24} A and passes; one open +5 V circuit is {I_PI/J1001_A_24*100:.0f} %, "
+         f"and a partial short just under the buck's limit is {oc_hi/N_5V:.1f} A per circuit, {oc_hi/N_5V/J1001_A_24*100:.0f} %** (sections 2.1, 10). "
+         "Pi end: the header-pin and crimp-socket current ratings and the number of 5 V / GND header pins are NOT FOUND in the repo; INT-003 is unchecked there and may fail.")
 C.append(f"**No over-voltage protection for the Pi.** A shorted high-side FET in the buck puts up to 14.6 V on the Pi; the eFuse's OVLO is gone and the LM74700 has none. "
          "Options for Gate 1: accept, or add a 5 V crowbar / OVP stage after the diode (not designed here).")
 C.append(f"**Overcurrent is loose.** Limiting starts between {oc_lo:.1f} and {oc_hi:.1f} A, not at 5 A; a partial short can run {oc_hi/N_5V:.1f} A per 5 V wire for ever. "
@@ -676,7 +741,8 @@ C.append(f"**FET is below TI's RDS(on) window** ({FET_RDS_45[1]*1e3} mohm agains
          "Check on the bench: FET drop at 0.1 A and 5 A, a 0 to 5 A load step, and USB-C plug-in while loaded. An in-window alternative would be a 4 to 8 mohm logic-level 30 or 40 V FET (none read).")
 C.append(f"**Charge-pump voltage at a 5 V anode is not specified.** Guaranteed >= {CP_V_AT_3V2_MIN:.0f} V at 3.2 V and {CP_ON[0]} V at 12 V (p.7); nothing in between. "
          f"The margin over the {VCAP_UVLO_RISE[2]} V release threshold is {CP_V_AT_3V2_MIN-VCAP_UVLO_RISE[2]:.1f} V at the 3.2 V point. Measure VCAP - ANODE at 5.0 V in on the first board.")
-C.append("**EN pull-up currents are typ only** (1 uA, 3 uA; no max, p.5). The 10 k pull-down has a 25 x margin against 40 uA, so the OFF default does not depend on the missing maximum.")
+C.append(f"**EN pull-up currents are typ only** (1 uA, 3 uA; no max, p.5). The {fmt(R_EN_PD)} pull-down has a {EN_FALL_MIN/(10*(EN_IP+EN_IH)*R_EN_PD):.0f} x margin against 40 uA, so the OFF default with a blank MCU does not depend on the missing maximum. "
+         f"**Against the RP2350 E9 leak the margin is {(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD)*1e3:.0f} mV** ({(E9_LEAK + EN_IP) * R_EN_PD:.3f} V against {EN_FALL_MIN:.2f} V, typical leak figure): not a pass on numbers (section 7).")
 C.append(f"**Inductor fails the 80 % rule in a fault.** With the part's own roll-off curve the fault peak is {pk_fault_t:.1f} to {pk_fault_c:.1f} A, {pk_fault_c/L_ISAT[0]*100:.0f} % of the {L_ISAT[0]} A figure "
          f"(margin {(L_ISAT[0]/pk_fault_c-1)*100:.0f} %); normal operation is {pk_norm_c/L_ISAT[0]*100:.0f} %. Soft saturation and the {IHS[0]} A peak limit bound it, so it is a derating failure, not a collapse. "
          f"Vishay IHLP4040DZER3R3M01 (C845075, stock 509, {IHLP_ISAT} A typ) passes at {pk_ihlp/IHLP_ISAT*100:.0f} % but is 4 x the price, {IHLP_DCR[1]*1e3:.1f} mohm, a different footprint and barely in stock. "
@@ -690,7 +756,7 @@ C.append(f"**Body-diode state of the ideal-diode FET: {p_bd[0]:.1f} to {p_bd[1]:
 C.append(f"**Thermal passes only with copper.** {tj['45 C ambient, JEDEC, 95 % efficiency']:.0f} C on a via-less JEDEC board at 95 % (limit 130 C), "
          f"{tj['45 C ambient, TI EVM copper (30 C/W)']:.0f} C on EVM-class copper, {tj['60 C board, PsiJB 17.2 C/W, 95 % efficiency']:.0f} C from a 60 C board. No efficiency data at 9.2 V or 14.6 V.")
 C.append("**Ripple \"within Pi spec\" (PWR-007) cannot be closed**: the Pi's ripple limit is NOT FOUND in the repo and Eco-mode light-load ripple has no datasheet equation. Bench measurement.")
-C.append(f"**PG pull-up conflict with `gpio_map.md`** (10 k there, 100 k here): 10 k costs {3.3/10e3*1e6:.0f} uA from the always-on rail whenever the Pi is off with the bus live.")
+C.append(f"PG pull-up: `gpio_map.md` and `B10_pi.yaml` (R1008) now both say 100 k, as here; the earlier conflict (10 k in the map, {3.3/10e3*1e6:.0f} uA) is closed. 100 k costs {3.3/100e3*1e6:.0f} uA whenever the Pi is off with the bus live.")
 C.append("**The ideal diode stops the buck's discharge resistor from emptying the Pi side**, so a watchdog power-cycle must be timed, not voltage-sensed; and any load placed on the Pi side of the FET drains the Pi's USB-C supply.")
 C.append("**INT-008 is a software item** (EEPROM class / overlay / bootloader setting) that this calc cannot pass; `hat_plus.md` concern 1 stands.")
 for i, c in enumerate(C, 1):
@@ -713,8 +779,10 @@ bom = [
     ("C in", f"{N_IN} x 10 uF + 0.1 uF", "50 V X7R 1206 CL31B106KBHNNNE + 50 V X7R 0402", "C89632, 455,617", f"was {N_IN_OLD}; 0.1 uF across pins 8 / 9"),
     ("C boot + R4", "0.1 uF + 0 ohm", "50 V X7R 0402", "generic", ""),
     ("C SS", "47 nF", "X7R 0402", "generic", f"{tss*1e3:.1f} ms"),
-    ("R EN pull-down", "10.0 k", "1 %", "generic", "to AGND; MCU GPIO7 drives EN"),
-    ("R PG pull-up", "100 k", "1 %", "generic", "to +3V3_AON (gpio_map says 10 k)"),
+    ("R EN pull-down (R1007)", fmt(R_EN_PD), "1 %", "generic", "to AGND; MCU GPIO7 drives EN. Was 10.0 k (F-39)"),
+    ("R force-on (R1022) + JP1001", fmt(R_FORCE), "1 %", "generic", "+3V3_AON to EN through a normally open jumper (D-016 F9)"),
+    ("R PG pull-up (R1008)", "100 k", "1 %", "generic", "to +3V3_AON"),
+    ("J1001", "Molex 43045-1401", f"14 circuits, {J1001_A_24} A per circuit at {HARNESS_AWG} AWG (24-circuit column)", "C587604, 845 (connectors.md slot 6)", f"+5 V on {J1001_5V[0]}, {J1001_5V[1]}; GND on {J1001_GND[0]}, {J1001_GND[1]}, {J1001_GND[2]} (D-016 F1 rev 3)"),
     ("U (ideal diode)", "LM74700QDBVRQ1", "SOT-23-6, EN tied to ANODE", "C2941042, 6,295", ""),
     ("Q (ideal diode)", "BSC014N04LS", "40 V, 1.9 mohm max at 4.5 V, TDSON-8", "C2760081, 7,554", "source = buck output"),
     ("C VCAP", "0.1 uF", "50 V X7R 0603", "generic", "VCAP to ANODE"),
@@ -725,7 +793,17 @@ for r in bom:
 P("")
 
 out[CHANGES_AT:CHANGES_AT] = [
-    "## Changes in this revision (2026-11-29, after F-34)\n",
+    "## Changes in this revision (2026-11-29, after D-014, D-016 F1 rev 3, F-39)\n",
+    f"1. **Harness wire is {HARNESS_AWG} AWG (D-014)**, {AWG_MOHM_PER_M:.1f} mohm/m, where this calc had 22 AWG at {AWG22_OLD:.0f} mohm/m. Section 2 and everything that follows from the drop are recalculated: "
+    f"worst drop {drop_max*1e3:.0f} mV (was 200), typical {drop_typ*1e3:.0f} mV (was 110); harness loss at 5 A {I_PI**2*harness(80,20,N_5V,N_GND,False)[2]:.2f} / {I_PI**2*harness(100,60,N_5V,N_GND,True)[2]:.2f} W (was 0.45 / 0.85). The set point stays {aD[1]:.3f} V: header {aD[0]-drop_max:.3f} V worst at 5 A (was 4.874), "
+    f"{aD[2]-VAK_REG[0]:.3f} V at no load (unchanged).",
+    f"2. **Per-circuit connector loading with the final J1001 table** (new section 2.1): +5 V on circuits {J1001_5V[0]}, {J1001_5V[1]}, GND on {J1001_GND[0]}, {J1001_GND[1]}, {J1001_GND[2]}; "
+    f"{I_PI/N_5V:.1f} A per +5 V circuit = {I_PI/N_5V/J1001_A_24*100:.0f} % of {J1001_A_24} A at {HARNESS_AWG} AWG (it was {I_PI/N_5V/J1001_A_24_22AWG*100:.0f} % of {J1001_A_24_22AWG} A at 22 AWG).",
+    f"3. **EN pull-down R1007 is {fmt(R_EN_PD)}** (was 10.0 k): section 7 table, the force-on divider with R1022 ({fo[0]:.2f} V at 3.47 V, {fo[2]:.2f} V worst) and the margin against the RP2350 E9 leak "
+    f"({(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD)*1e3:.0f} mV) are new. The Pi shutdown-stage pull-down R1019 is {fmt(R_SHDN_PD)} too; it is on the MCU side of the gate resistor, forms no divider and enters no number here.",
+    f"4. Sensitivity row added: the Micro-Fit specification's own contact and crimp limits at the board end give {drop_spec*1e3:.0f} mV worst and a header of {aD[0]-drop_spec:.3f} V. Baseline unchanged.",
+    "5. PG pull-up note: the conflict with `gpio_map.md` is closed (both 100 k). BOM table: R1007, R1022, R1008, J1001 rows.\n",
+    "### Earlier revision (2026-11-29, after F-34), kept\n",
     f"1. **Set point re-chosen against the Pi's limits** (section 3): {aD[1]:.3f} V nominal (R6 = 75.0 k + 1.00 k, R7 = 10.0 k, 0.1 %) replaces {aB[1]:.3f} V. "
     f"Limits used: {PI_FLOOR:.2f} V under-voltage corner and {PI_CEIL} V working ceiling at the header (`rpi5.md`). Options are shown side by side.",
     f"2. **Input capacitors use the maker's DC-bias data** (section 5): {CIN_BIAS[14.6]*100:.0f} % of nominal at 14.6 V; the count goes from {N_IN_OLD} to {N_IN} x 10 uF 50 V 1206.",

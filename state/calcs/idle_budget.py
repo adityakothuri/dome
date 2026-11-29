@@ -8,6 +8,7 @@ a maximum and no typical, the maximum is used in both columns and the line says 
 (typical: 23 uA + 0.333 x I; pessimistic: 43 uA + 0.417 x I), which is itself an estimate, not a measurement.
 
 Revised 2026-11-29 against the intent blocks as they stand after D-015 / D-016 / F-35 / F-36 (state/intent/B*.yaml, read-only).
+Revised again the same day for D-017 (battery A input stage redesigned, calcs/battery_input_stage.md) and F-39.
 """
 import pathlib
 
@@ -36,22 +37,31 @@ INA_CONT = ("INA228 converting continuously", 640, 1100, "datasheets/ina228.md (
 INA_SHDN = ("INA228 in shutdown between one-shot readings (about 1 % duty)", 9, 16, "datasheets/ina228.md: 2.8 / 5 uA shutdown + 1 % of active")
 PORTS_ON_EXTRA = ("extra on the 3.3 V rail with both ports ON", 19, 22, "calcs/port_switch.md section 9 (80.7 - 71.0 per port)")
 
-# Reversed-battery clamp D302 (PMEG10010ELR, anode GND, cathode BAT_BANK): reverse biased by the bus all the time.
+# D302 (PMEG10010ELR, anode GND, cathode BAT_BANK) STILL EXISTS in B03_hub.yaml after D-017 (checked 2026-11-29: components D302, nets
+# BAT_BANK and GND). Its role changed from clamp to leakage return; it is reverse biased by the bus all the time, as before.
+# D303 (same part, anode GND, cathode HUB_RB_CLK) is new with D-017 and is reverse biased by the common-source node (bus voltage) through
+# R310 + R311 whenever the stage is on (battery_input_stage.md 4.4): same bias, same leakage figure.
+# The stage's own total (battery_input_stage.md 4.8: 68.6 / 91.4 uA) is the sum of its first three rows only (45 + 21.2 + 2.4 and
+# 65 + 23.8 + 2.7); its fourth row, the diode and small-FET leakage, is NOT in that total. So D302 keeps its line and D303 gets one.
 # datasheets/pmeg10010elr.md section 5: IR typ 4 nA at 10 V, 25 C (Table 7, p.5); about 0.1 uA at 60 C (log interpolation in that
 # file, not a datasheet value); about 1 uA at 85 C, 10 to 15 V (Fig. 5, p.6) [curve]. NO maximum is given at 10 to 15 V or at 60 / 85 C.
 D302_TYP = {25: 0.004, 60: 0.1, 85: 1.0}
+Q304_ICEX = 0.05    # uA, MMBT3904L collector cutoff maximum (datasheets/mmbt3904l.md section 5, p.2; calcs/battery_input_stage.md 4.4)
 D302_X = 7.0        # ASSUMED: max / typ ratio of the only hot maximum in the sheet (500 uA / 70 uA at 100 V, 125 C, p.5), as calcs/battery_side.md section 4.2
 
 BAT_ALWAYS = [
-    ("Reverse-battery block controller, on", 45, 65, "datasheets/lm74502.md (p.5)"),
+    ("Battery A input stage, on (D-017): U301 45 / 65 + enable network R305 / R308 / R309 with the EN pin sink 21.2 / 23.8 + Q303 gate divider 2.4 / 2.7", 68.6, 91.4,
+     "calcs/battery_input_stage.md section 4.8 (typ at 13.3 V, max at 14.6 V). Was 45 / 65 uA, controller only (datasheets/lm74502.md p.5)"),
     ("Load disconnect controller, off", 0.9, 1.5, "datasheets/lm74502.md (p.5)"),
     ("Two port controllers, off, + FET leakage", 1.8, 5.0, "calcs/port_switch.md section 9"),
     ("BQ25756 battery pins, no PV", 17, 34, "datasheets/bq25756.md 5.8 (p.8): typical only (2x typ, ASSUMED)"),
     ("INA228 VBUS input, 1 Mohm", 12.8, 14.6, "datasheets/ina228.md (p.5), at 12.8 / 14.6 V"),
     ("Battery TVS leakage", 1, 2, "datasheets/tvs_bat_smdj16a.md"),
     ("Diode-OR and FET leakages", 0.5, 5, "calcs/always_on.md, bsc070n10ls5.md (25 C limits)"),
-    ("Reversed-battery clamp D302 PMEG10010ELR at 14.6 V (new, F-35)", D302_TYP[25], D302_TYP[85] * D302_X,
-     "datasheets/pmeg10010elr.md section 5 (p.5, Fig. 5 p.6): typ column = 25 C typical; max column = 85 C typical [curve] x 7 (ASSUMED, the sheet gives NO maximum). See section 'Clamp D302'"),
+    ("Leakage-return diode D302 PMEG10010ELR at 14.6 V (kept by D-017; not in the stage total)", D302_TYP[25], D302_TYP[85] * D302_X,
+     "datasheets/pmeg10010elr.md section 5 (p.5, Fig. 5 p.6): typ column = 25 C typical; max column = 85 C typical [curve] x 7 (ASSUMED, the sheet gives NO maximum). See section 'Diodes D302, D303'"),
+    ("Gate-clamp feed diode D303 PMEG10010ELR at 14.6 V (new, D-017; not in the stage total) + Q304 collector cutoff", D302_TYP[25] + Q304_ICEX, D302_TYP[85] * D302_X + Q304_ICEX,
+     "same part and bias as D302 (calcs/battery_input_stage.md 4.4, 4.8 fourth row); Q304 MMBT3904L 50 nA max (datasheets/mmbt3904l.md section 5, p.2), no typical: maximum in both columns"),
     ("NX138BK Q105 (FB leg) and Q106 (ICHG leg) off-state leakage, 2 parts", 2, 2,
      "datasheets/nx138bk.md section 5 (p.7): IDSS 1 uA max each at 60 V, 25 C; no typical, nothing above 25 C (NOT FOUND): 25 C maximum in both columns. "
      "Q105 is bounded at 18.9 uA by R110 + R112 whatever the FET does. Whether the ICHG pin is biased with no PV is NOT FOUND"),
@@ -71,6 +81,13 @@ OSCON = (f"Charger output polymer capacitors, {N_POLY} x 35SVPF39M (C127, C137, 
 R110, R112 = 249e3, 523e3       # intent B01_charger.yaml R110, R112
 FB_LEG = ("switched FB leg ON (CHG_VABS high) with no PV: only if firmware leaves it on", 12.8 / (R110 + R112) * 1e6, 14.6 / (R110 + R112) * 1e6,
           "DECISIONS.md D-016 F12; intent B01_charger.yaml Q105 note; [calc] V / (249 k + 523 k) at 12.8 / 14.6 V")
+
+# CE pull-down R122 is 8.2 k since F-39 (intent B01_charger.yaml R122; was 10 k). It carries current only while the MCU drives CHG_CE_N
+# high (charger disabled). 3.3 V rail taken as 3.3 V typ / 3.47 V max (the figure B01_charger.yaml uses for its 0.42 mA).
+R122 = 8.2e3
+CE_HI = ("CHG_CE_N held high by the MCU (charger disabled) with no PV, through R122 8.2 k: only if firmware holds that state at night",
+         0.333 * 3.3 / R122 * 1e6, 0.417 * 3.47 / R122 * 1e6,
+         "intent B01_charger.yaml R122 note (F-39: 8.2 k, was 10 k); [calc] V / 8.2 k on the 3.3 V rail, referred to the battery at 0.333 / 0.417")
 
 # Battery A: CU-JAS351, 57.6 Wh (DECISIONS.md D-015), the same pack as the B packs: 12.8 V 4.5 Ah (SPEC.md 1.1, B-pack row).
 PACK_WH, PACK_AH = 57.6, 4.5
@@ -101,20 +118,18 @@ L = ["# Idle budget: battery current with the Pi off (PWR-010)\n",
      "Generated by `state/calcs/idle_budget.py`. **Every number here is from datasheets and estimates; none is measured.** "
      "The conversion from 3.3 V current to battery current uses the estimate in `calcs/always_on.md` (no datasheet efficiency data exists at this operating point). "
      "State: night, no PV, Pi off, Starlink off, spare outputs off, AudioMoth and env port off, load disconnect open, MCU asleep.\n",
-     "## Changes in this revision (2026-11-29, after D-015, D-016, F-35, F-36)\n",
-     f"1. **Charger output polymers are now {N_POLY} x 35SVPF39M** (C127, C137, C128, C138; intent `B01_charger.yaml`, D-016 F3): {POLY_MAX_EACH:.0f} uA max each, "
-     f"**{poly:.0f} uA for the four** (`bulk_caps.md` B1). The 2 x 25SVPF100M row (1000 uA) is gone; no 25 V polymer is left on the bus.",
-     f"2. **Reversed-battery clamp D302 (PMEG10010ELR) added** at 14.6 V reverse: {D302_TYP[25]*1e3:.0f} nA / {D302_TYP[60]:.1f} uA / {D302_TYP[85]:.1f} uA typical at 25 / 60 / 85 C "
-     "(`pmeg10010elr.md`). **The datasheet gives no maximum** at this voltage or at 60 / 85 C.",
-     "3. **TLV8802 buffer U1303 (B13) added:** 0.64 uA typ / 1.3 uA max on the 3.3 V rail (`tlv8802.md` p.5).",
-     f"4. **Switched FB leg added as a conditional line:** {FB_LEG[1]:.1f} / {FB_LEG[2]:.1f} uA from the battery while CHG_VABS is high with no PV (D-016 F12). Not in the totals: "
-     "the firmware rule is CHG_VABS low whenever CHG_PG_N is high.",
-     "5. **NX138BK replaces the 2N7002** (F-36, `nx138bk.md`). The previous issue had no 2N7002 row of its own (small-FET leakage was not counted); rows are now added for "
-     "Q105, Q106 (battery side) and Q1701 (3.3 V rail) at the only figure the sheet gives, 1 uA max at 25 C. Q1002 has no bias with the Pi off.",
-     f"6. **Battery A is the CU-JAS351, {PACK_WH} Wh, {PACK_AH} Ah** (D-015; was 84 Wh, 6.6 Ah): the self-drain figures in \"What this says\" item 8 are redone.",
-     "7. Also brought in from the intent: env port switch U1601 (0.1 / 1 uA, on +3V3_AON, was not listed); PG pull-up row now cites R1008 and `pi_rail.md` section 8.",
-     f"8. **Headline:** typical {typ_lo:.0f} to {typ_hi:.0f} uA and worst case {w_lo:.0f} to {w_hi:.0f} uA before the polymers (previous issue: 226 to 582 and 465 to 1114); "
-     f"with the polymers at their datasheet limit the worst case is {w_lo+poly:.0f} to {w_hi+poly:.0f} uA (previous: 1465 to 2114).\n",
+     "## Changes in this revision (2026-11-29, after D-017 and F-39)\n",
+     "1. **Battery A input stage (U301) is 68.6 uA typical / 91.4 uA maximum** (`battery_input_stage.md` section 4.8), replacing the 45 / 65 uA of the controller alone. "
+     "The figure contains the controller, the enable network through the plug loop (with the EN pin sink) and the Q303 gate divider.",
+     "2. **D302 stays.** It still exists in `B03_hub.yaml` after D-017 (anode GND, cathode BAT_BANK), now as the leakage return, not as a clamp; its row is kept and renamed. "
+     "The stage's 68.6 / 91.4 uA does not contain it (that total leaves out its own leakage row).",
+     f"3. **Added: D303 (gate-clamp feed diode, same PMEG10010ELR) with Q304's collector cutoff**, {D302_TYP[25] + Q304_ICEX:.3f} uA typ / {D302_TYP[85] * D302_X + Q304_ICEX:.2f} uA max. "
+     "It is the only always-biased part of the new stage that the stage figure leaves out and that carries bias in normal use. Checked and not added: D304 (in parallel with the conducting Q301, no reverse voltage), "
+     "Q303 (on, no off-state leakage path), R303 (no voltage across it with the pack on the bus), C304 and C305 (ceramic, no leakage figure in any file).",
+     f"4. **Conditional line added for the CE pull-down R122, now 8.2 k (F-39):** {CE_HI[1]:.0f} / {CE_HI[2]:.0f} uA at the battery if firmware holds the charger disabled (CE high) with no PV. Not in the totals.",
+     "5. Earlier the same day (kept): four 35SVPF39M polymers at 273 uA max each; TLV8802 buffer; conditional switched FB leg; NX138BK rows; battery A = CU-JAS351; env port switch; PG pull-up 100 k.",
+     f"6. **Headline:** typical {typ_lo:.0f} to {typ_hi:.0f} uA and worst case {w_lo:.0f} to {w_hi:.0f} uA before the polymers (previous issue: 228 to 585 and 476 to 1125); "
+     f"with the polymers at their datasheet limit the worst case is {w_lo+poly:.0f} to {w_hi+poly:.0f} uA (previous: 1568 to 2217).\n",
      "## On the 3.3 V rail\n", "| Item | Typ (uA) | Max (uA) | Source |", "|---|---|---|---|"]
 for n, t, m, s in RAIL_ALWAYS + [INA_CONT, INA_SHDN, PORTS_ON_EXTRA]:
     L.append(f"| {n} | {t:g} | {m:g} | {s} |")
@@ -127,15 +142,16 @@ for n, t, m, s in BAT_ALWAYS + [PORTS_ON_BAT]:
     L.append(f"| {n} | {t:g} | {m:g} | {s} |")
 L.append(f"| {OSCON[0]} | not stated | {OSCON[2]:g} | {OSCON[3]} |")
 L.append(f"| CONDITIONAL, not in the totals: {FB_LEG[0]} | {FB_LEG[1]:.1f} | {FB_LEG[2]:.1f} | {FB_LEG[3]} |")
+L.append(f"| CONDITIONAL, not in the totals: {CE_HI[0]} | {CE_HI[1]:.0f} | {CE_HI[2]:.0f} | {CE_HI[3]} |")
 L += ["",
-      "### Clamp D302 against temperature (`pmeg10010elr.md` section 5; reverse voltage 10 to 15 V)\n",
+      "### Diodes D302, D303 against temperature (`pmeg10010elr.md` section 5; reverse voltage 10 to 15 V; figures per diode)\n",
       "| Junction temperature | Typical leakage (uA) | Basis | Maximum |",
       "|---|---|---|---|",
       f"| 25 C | {D302_TYP[25]:.3f} | Table 7 (p.5), typ at 10 V | not given (the only 25 C maximum is 150 nA at 100 V) |",
       f"| 60 C | {D302_TYP[60]:.1f} | log interpolation between the 25 C and 85 C curves, made in `pmeg10010elr.md`: an estimate, not a datasheet figure | not given |",
       f"| 85 C | {D302_TYP[85]:.1f} | Fig. 5 (p.6) [curve] | not given; {D302_TYP[85]*D302_X:.0f} uA if the 125 C max / typ ratio of {D302_X:.0f} applied (ASSUMED) |",
       "",
-      f"The clamp does not move the result: at most {D302_TYP[85]*D302_X:.0f} uA ASSUMED hot, {100*D302_TYP[85]*D302_X/LIMIT:.1f} % of the 1 mA line. "
+      f"The two diodes do not move the result: at most {2*D302_TYP[85]*D302_X:.0f} uA ASSUMED hot for the pair, {100*2*D302_TYP[85]*D302_X/LIMIT:.1f} % of the 1 mA line. "
       "D702 (same part, the solar leg of the diode-OR) is reverse biased by the battery at night as well; it is inside the \"Diode-OR and FET leakages\" row.",
       "",
       "## Totals at the battery (polymer capacitor leakage NOT included in the first two columns, see below)\n",
@@ -146,7 +162,9 @@ for label, ina, on in CASES:
     L.append(f"| {label} | {rt:.0f} / {rm:.0f} | **{bt:.0f}** | **{bm:.0f}** | typ {'yes' if bt < LIMIT else 'NO'}, worst {'yes' if bm < LIMIT else 'NO'} | "
              f"**{bm+poly:.0f}** | {'yes' if bm + poly < LIMIT else 'NO'} |")
 L.append("")
-L.append(f"With the switched FB leg left on, add {FB_LEG[1]:.0f} uA (typ) / {FB_LEG[2]:.0f} uA (max) to any row.")
+L.append(f"With the switched FB leg left on, add {FB_LEG[1]:.0f} uA (typ) / {FB_LEG[2]:.0f} uA (max) to any row. "
+         f"With CHG_CE_N held high at night, add {CE_HI[1]:.0f} / {CE_HI[2]:.0f} uA (the 8.2 k pull-down R122; it was {0.333*3.3/10e3*1e6:.0f} / {0.417*3.47/10e3*1e6:.0f} uA with 10 k and was not listed): "
+         "firmware rule needed, CE low (or the pin released) whenever there is no PV. Every other 8.2 k enable pull-down is on a net that rests low in this state and draws nothing.")
 
 # contributors, referred to the battery (marginal: 0.333 / 0.417 x the 3.3 V current)
 contrib = [(n, 0.333 * t, 0.417 * m, "3.3 V rail") for n, t, m, s in RAIL_ALWAYS + [INA_CONT]]
@@ -184,7 +202,8 @@ L += ["",
       "at the price of continuous coulomb counting (item 2 below).",
       "3. **RP2350 sleep state (P1.0, typical-only figure doubled for the worst column).** P1.3 (RAM off) saves about 100 uA at 3.3 V, about 33 uA at the battery (item 4 below).",
       "4. **Port sense parts, ports off.** The INA186 ENABLE option in `calcs/port_switch.md` section 9 would save 48 uA per off port at 3.3 V; it waits for bench test 9 there.",
-      "5. **Reverse-battery controller U301 (45 / 65 uA):** it is the price of the reverse-battery stage (D-013); no option short of removing the stage.",
+      "5. **Battery A input stage (68.6 / 91.4 uA):** the price of the reverse-battery stage as redesigned (D-017). 23.6 / 26.4 uA of it is the enable network and the gate divider, "
+      "which `battery_input_stage.md` 4.8 says cannot be made lighter without losing the plug-mating delay; no option short of removing the stage.",
       "6. **PG pull-up (33 uA at 3.3 V):** 1 M, or the MCU's internal pull-up enabled only while reading (`pi_rail.md` section 8).",
       "",
       "## What this says",
@@ -194,7 +213,8 @@ L += ["",
       "4. The MCU must sleep in a P1 state. Awake it draws about 15.5 mA at 3.3 V (about 5 mA at the battery). The typical-only P1.0 figure (166 uA) is the second-largest line on the 3.3 V rail; P1.3 (RAM off) would save about 100 uA.",
       "5. The Pi buck's power-good pull-up (100 k, R1008) costs 33 uA whenever the Pi is off with the load disconnect closed; a 1 M pull-up would cut it to 3 uA (check the MCU pin's leakage first). `gpio_map.md` now says 100 k as well.",
       "6. With both ports on, the port sense and controllers add about 150 uA at the battery. A B pack adds 4.5 Ah, so this is immaterial in energy terms, but it counts against the 1 mA line as written.",
-      f"7. The new small parts do not matter: clamp D302 at most {D302_TYP[85]*D302_X:.0f} uA (ASSUMED hot maximum), the TLV8802 buffer 1.3 uA, three NX138BK 1 uA each at 25 C (hot: NOT FOUND). "
+      f"7. The new small parts do not matter: D302 and D303 at most {D302_TYP[85]*D302_X:.0f} uA each (ASSUMED hot maximum), the TLV8802 buffer 1.3 uA, three NX138BK 1 uA each at 25 C (hot: NOT FOUND). "
+      "The redesigned battery input stage adds 23.6 uA typical / 26.4 uA maximum over the old one. "
       f"The switched FB leg is {FB_LEG[2]:.0f} uA if firmware leaves CHG_VABS high in the dark: small, but it is a firmware rule, not a hardware guarantee.",
       f"8. **Self-drain with battery A = CU-JAS351, {PACK_WH} Wh, {PACK_AH} Ah** (D-015; SPEC 1.1 B-pack row for the capacity; all of it taken as usable, the pack's own self-discharge is NOT FOUND). "
       f"1 mA for a day is 24 mAh, {100*24/(PACK_AH*1e3):.2f} % of the pack (was 0.36 % of 6.6 Ah). Time for the board alone to drain a full A pack [calc]: "
@@ -202,6 +222,7 @@ L += ["",
       f"{days(res['B'][3]+poly):.0f} days at {res['B'][3]+poly:.0f} uA (case B worst with the polymers at their limit).",
       "",
       "## Bench measurements this depends on (ACCEPTANCE_TEST.md)",
+      "- Standing current of the battery A input stage alone (`battery_input_stage.md` bench test B5: 91.4 uA or less).",
       "- Battery current in each case above with a microammeter, at 12.8 V and 14.6 V, at room temperature and at 45 C.",
       "- LM5163 input current at 0.1, 0.3 and 1 mA of 3.3 V load.",
       "- Polymer capacitor leakage (35SVPF39M, all four fitted) at 14.6 V after 2 minutes, 1 hour and 24 hours, at room temperature and at 60 C.",

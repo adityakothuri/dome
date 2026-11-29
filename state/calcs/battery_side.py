@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""B3 / B5 battery side: main fuse F301, battery TVS D301, bank shunt R501, reversed-battery walk, drop to VBAT_SYS.
+"""B3 / B5 battery side: main fuse F301, battery TVS D301, bank shunt R501, drop to VBAT_SYS, inrush capacitors.
+The reversed-pack analysis moved to state/calcs/battery_input_stage.py (D-017); section 4 here is a pointer.
 Every constant cites a file in state/datasheets/ (which carries the datasheet page), a datasheet text file in
 refs/datasheets/txt/ with its page, another calc in state/calcs/, or is marked ASSUMED / PHYSICAL CONSTANT / GIVEN.
 Output: state/calcs/battery_side.md
@@ -52,11 +53,19 @@ rerate = lambda t: (110.0 - 0.15 * (t + 40.0)) / 100.0   # [curve] straight line
 NANO = dict(r=5.6e-3, i2t=26.46, ir32=400.0, cont=0.75, rr70=0.96, rr85=0.945)
 # holder Keystone 3557-2 (fuses_lowprofile.md section 2; keystone_3568.pdf catalog p.42)
 HOLDER_A, HOLDER_T, HOLDER_H = 30.0, 145.0, 7.4
-# J301 Mini-Fit Jr 39-30-1020 with HCS terminals: wire-to-board, dual row 2 circuit, 20 AWG = 9 A, 30 C rise, all circuits powered
-# (molex_ps-45750-001-001_minifit_plus_hcs.txt p.9, checked in the text table); contact 10 mohm initial (molex_ps-5556-001-001_minifit.txt p.10)
-CONN_A, R_CONTACT = 9.0, 10e-3
-# SQJA36EP (sqja36ep.md, p.1, p.2)
+# J301 Mini-Fit Jr 39-30-1040 (4 circuits, B03_hub.yaml, D-017) with HCS terminals 45750, 20 AWG.
+# refs/datasheets/txt/molex_ps-45750-001-001_minifit_plus_hcs.txt p.9, section 4.3 "MAXIMUM CURRENT RATING", block WIRE-TO-BOARD, row "20 AWG"
+# (re-read 2026-11-29, text lines 388 to 393): single row 3 / 4 / 5 circuits 9 A / 8.5 A / 8.5 A; dual row 2 circuits 9 A, 4 circuits 8 A,
+# 6 and 8 circuits 7 A, 10 and 12: 6.5 A, 14 to 18: 6 A, 20 to 24: 5.5 A. Note on the same page: "fully loaded connector with all circuits
+# powered ... 30 C maximum temperature rise limit over ambient (room temperature) ... Appropriate de-rating is required" for higher ambient.
+# Same figure in state/datasheets/connectors.md (D-017 text) and B03_hub.yaml J301 note.
+# Contact 10 mohm initial (molex_ps-5556-001-001_minifit.txt p.10; HCS figure NOT FOUND)
+CONN_A, CONN_A_2CKT, R_CONTACT = 8.0, 9.0, 10e-3
+# SQJA36EP (sqja36ep.md, p.1, p.2): Q301, Q601, Q602
 FET_RON, FET_RON_125, FET_VDS, FET_VSD_15A = 1.24e-3, 1.90e-3, 40.0, 1.1
+FET_RON_TYP = 1.03e-3
+# BSC014N06NS (bsc014n06ns.md section 5: p.5 table; 125 C from Diagram 9, p.9 [curve]): Q302 since D-017
+Q2_RON_TYP, Q2_RON, Q2_RON_125, Q2_VDS, Q2_CISS_MAX = 1.2e-3, 1.45e-3, 2.25e-3, 60.0, 8125e-12
 FET_IDSS_25, FET_IDSS_125 = 1e-6, 50e-6
 FET_EAS, FET_IAS = 0.115, 48.0
 # LM74502 (lm74502.md, p.4, p.5)
@@ -76,8 +85,8 @@ R_FILT = 10.0                   # R502, R503 (B03_hub.yaml)
 # battery TVS SMDJ16A Brightking (tvs_bat_smdj16a.md, p.1, p.2)
 TVS_VRWM, TVS_VBR, TVS_VC, TVS_IPP = 16.0, (17.8, 19.7), 26.0, 115.4
 TVS_TC = 0.001                  # ASSUMED 0.1 %/C (Littelfuse figure; Brightking gives none, tvs_bat_smdj16a.md section 8)
-# R303 bypass (B03_hub.yaml)
-R303, R303_P = 22e3, 0.125
+# Fitted gate network values (B03_hub.yaml, read-only): C303 22 nF + R304 10 k on U301; C603 2.2 nF + R603 1 k on U601; C301 0.47 uF, C601 0.22 uF
+C303_FIT, C603_FIT, C301_FIT, C601_FIT = 22e-9, 2.2e-9, 0.47e-6, 0.22e-6
 # loads on the battery path (other calcs)
 SL_BRK = (9.5, 12.0, 14.7)      # boost_lm5123.md section 12: timed breaker min / typ / max
 SL_FAST = (13.5, 15.2, 17.6)    # fast trip
@@ -88,34 +97,39 @@ SP_LIM, SP_T = 3.66, 0.202      # B13_spares.yaml SP1_OUT note: highest limit, h
 PORT_TRIP = (9.35, 10.72)       # port_switch.md: hardware trip window
 PORT_FAULT_PK = (54.0, 199.0)   # port_switch.md: peak fault current for 0.5 / 0.25 uH (ASSUMED there)
 CHG_CEIL = 8.0                  # SPEC 1.5 hard ceiling set by the ICHG resistor
-# bus capacitance that is charged when U301 first closes (B01_charger.yaml C122..C128; bulk_caps.md)
-C_BUS = 2 * 100e-6 * 1.2 + 4 * 22e-6 * 1.1
-# VLOAD capacitance behind U601 with the Starlink switch and spare outputs off: C1007..C1009 3 x 10 uF, C1010 0.1 uF (B10_pi.yaml),
-# C1201 0.1 uF (B12_starlink.yaml), C1301 + C1311 1 uF each (B13_spares.yaml), all +10 %
-C_VLOAD = (3 * 10e-6 + 0.1e-6 + 0.1e-6 + 2 * 1e-6) * 1.1
+# bus capacitance that is charged when U301 first closes (B01_charger.yaml after D-016 F3; bulk_caps.md B1; cl31b106kbhnnne.md):
+# C127, C137, C128, C138 = 4 x 35SVPF39M 39 uF +20 %; C122..C125 = 4 x CL31B106KBHNNNE 10 uF +10 %, taken at 0 V bias (the worst case
+# for the first instant). The 100 nF parts (C126, C130, C131, C501) add 0.4 uF and are left out. JP101 fitted.
+C_BUS = 4 * 39e-6 * 1.2 + 4 * 10e-6 * 1.1
+C_BUS_OLD = 2 * 100e-6 * 1.2 + 4 * 22e-6 * 1.1          # previous issue: 2 x 25SVPF100M + 4 x GRM32ER71E226KE15L
+# VLOAD capacitance behind U601 with the Starlink switch and spare outputs off: C1007..C1009, C1015, C1016 5 x 10 uF (B10_pi.yaml, five
+# since F-36), C1010 0.1 uF, C1201 0.1 uF (B12_starlink.yaml), C1301 + C1311 1 uF each (B13_spares.yaml), all +10 %
+C_VLOAD = (5 * 10e-6 + 0.1e-6 + 0.1e-6 + 2 * 1e-6) * 1.1
+C_VLOAD_OLD = (3 * 10e-6 + 0.1e-6 + 0.1e-6 + 2 * 1e-6) * 1.1
 # LM74502 more (lm74502.md s.5, p.5): POR rising max, EN/UVLO sink max, charge pump source current min / typ / max
 VS_POR_R, EN_SINK_MAX, ICP = 3.9, 5e-6, (162e-6, 300e-6, 600e-6)
 FET_CRSS = (138e-12, 175e-12)   # sqja36ep.md s.5 (p.2), at 25 V
 FET_CISS_MAX = 6636e-12
 SOA_146 = {1e-3: 30.0, 10e-3: 15.0}   # sqja36ep.md SOA at VDS 14.6 V, TC 25 C [curve, +/-40 %]
-# clamp candidate PMEG10010ELR (pmeg10010elr.md; forward curve Fig. 4 p.6 read on a rendered page, typical values, +/-0.03 V)
-PMEG_VF = {-40: (0.417, 0.465), 25: (0.288, 0.348), 85: (0.163, 0.235)}   # V at 0.1 mA, 1 mA [curve]
-PMEG_IR = {25: 4e-9, 60: 0.1e-6, 85: 1e-6}   # typ at 10 to 15 V: 25 C table p.5; 85 C Fig. 5 [curve]; 60 C interpolated in pmeg10010elr.md
-PMEG_IR_MAXF = 7.0             # ASSUMED max/typ ratio (the ratio at 125 C, 100 V, pmeg10010elr.md s.5); no maximum is given at 60 or 85 C
+# battery_input_stage.md values quoted in section 4 (not recalculated here)
+BIS = "state/calcs/battery_input_stage.md"
 
-P("# Battery side: fuse F301, TVS D301, bank shunt R501, reversed pack, drop to VBAT_SYS (B3, B5)\n")
+P("# Battery side: fuse F301, TVS D301, bank shunt R501, drop to VBAT_SYS, inrush (B3, B5)\n")
 P("Generated by `state/calcs/battery_side.py`. Constants come from the files named in the script comments and in each section. "
   "GIVEN = from the task brief / CAD_SYNC exchange 7. ASSUMED = not from a datasheet. [curve] = read by eye from a rendered graph. "
   "Everything is a PROPOSAL for Gate 1. Requirements: PRT-003, PRT-008, PRT-009, PRT-015, PWR-024, SNS-005, INT-005, CON-014.\n")
 P("**Design input (D-015, 29 Nov): battery A is the BatterySpace CU-JAS351, 57.6 Wh** (vendor-page figures, not measured): leads 20 AWG, 305 mm; "
   f"maximum discharge {I_PACK} A, polyswitch {I_POLY:.0f} A, protection limit {I_PROT:.0f} A; charge {I_CHG_STD} A standard, {I_CHG_MAX} A maximum; cut-off {V_CUTOFF} V. "
-  f"J301 is a 2-circuit Mini-Fit Jr with HCS terminals, {CONN_A:.0f} A at 20 AWG (HCS spec p.9). This file replaces the CU-K157 version of the same day.\n")
+  f"J301 is the 4-circuit Mini-Fit Jr 39-30-1040 with HCS terminals (D-017): {CONN_A:.0f} A at 20 AWG in a dual-row 4-circuit housing, wire-to-board "
+  f"(`refs/datasheets/txt/molex_ps-45750-001-001_minifit_plus_hcs.txt` p.9; the 2-circuit column of the same row is {CONN_A_2CKT:.0f} A).\n")
+CHANGES_AT = len(out)
 P("```")
-P(" pack + (red)  --J301.2-- BATA_P --[F301]-- BATA_F --+--D Q301 S--+--S Q302 D--+-- BAT_BANK --[R501 1 mohm]-- VBAT_SYS --> charger out, U601, D701")
-P(" pack - (black)--J301.1-- GND                       |        SRC |            |      |")
-P(" NTC (white)   --J101 (B1)                    U301 VS, EN        U301 SRC     |     D301 SMDJ16A to GND, INA228 IN+/VBUS, both port shunts")
-P("                                                     +------[R303 22k]---------+")
-P("```\n")
+P(" pack + (red)  --J301.3-- BATA_P --[F301]-- BATA_F --+--D Q301 S--+--S Q302 D--+-- BAT_BANK --[R501 1 mohm]-- VBAT_SYS --> charger out, U601, D701")
+P(" pack - (black)--J301.1-- GND                       |   SQJA36EP |  BSC014N06NS  |")
+P(" plug loop     --J301.2 / J301.4 (enable)      U301 VS      U301 SRC          D301 SMDJ16A, D302 to GND, INA228 IN+/VBUS, both port shunts")
+P(" NTC (white)   --J101 (B1)                          +--[R303 4.7k]--Q303 (on only with the bus live)--+")
+P("```")
+P("Input stage as `state/intent/B03_hub.yaml` after D-017; its analysis is `state/calcs/battery_input_stage.md`.\n")
 
 # ================================================================ 1. fuse
 P("## 1. Main battery fuse F301\n")
@@ -150,8 +164,10 @@ P(f"- **The pack's protection board now allows {I_PROT:.0f} A** (the CU-K157 sto
   f"{I_PROT / (10 * rerate(T_BOARD)) * 100:.0f} % of a hot 10 A fuse: in the band where the fuse may open (110 % holds for 100 h minimum, 135 % opens in 0.75 to 120 s). "
   "So a sustained overload from battery A alone can cost a fuse (a site visit) where the polyswitch would have reset by itself. "
   f"A 15 A fuse holds {I_PROT:.0f} A ({I_PROT / (15 * rerate(T_BOARD)) * 100:.0f} % hot).")
-P(f"- Connector: {I_PACK} A is {I_PACK / CONN_A * 100:.0f} % of the {CONN_A:.0f} A rating (20 AWG, 2-circuit, HCS spec p.9), {I_POLY / CONN_A * 100:.0f} % at the polyswitch level: "
-  "one point over the 80 % rule at the maximum, as D-015 already notes. That rating is for a 30 C rise from room temperature; no derating for 70 C air is given.")
+P(f"- Connector: {I_PACK} A is **{I_PACK / CONN_A * 100:.0f} % of the {CONN_A:.0f} A rating** (20 AWG, dual-row 4-circuit, wire-to-board, HCS spec p.9), "
+  f"{I_POLY / CONN_A * 100:.1f} % at the polyswitch level: over the 80 % rule ({0.8 * CONN_A:.1f} A). In the 2-circuit housing it was {I_PACK / CONN_A_2CKT * 100:.0f} % of {CONN_A_2CKT:.0f} A. "
+  "The table is for every circuit powered; here two of the four carry the enable loop's microamps, which is an argument, not a table figure (D-017 point 2). "
+  "The rating is for a 30 C rise from room temperature; the page asks for de-rating at higher ambient and gives no figure for 70 C air (NOT FOUND).")
 P(f"- The fuse sheet gives no continuous-derating rule beyond the curve; its 110 % row means a 10 A fuse must hold 11 A cold, {11 * rerate(T_AIR):.1f} A at {T_AIR:.0f} C [calc].")
 P(f"- Charge direction: {I_CHG_MAX} A maximum is {I_CHG_MAX / (10 * rerate(T_AIR)) * 100:.0f} % of the 10 A fuse at {T_AIR:.0f} C; the standard {I_CHG_STD} A is "
   f"{I_CHG_STD / (10 * rerate(T_AIR)) * 100:.0f} %. The charger's hardware ceiling of {CHG_CEIL:.0f} A (SPEC 1.5) into battery A alone would be "
@@ -181,7 +197,7 @@ table(["Bus-side source", "Current into the fault", "Of the connector rating", "
 i_18 = PORT_TRIP[1] + CHG_CEIL
 P(f"- A 15 A fuse leaves a band up to 20 A in which it is not guaranteed to open at all: one port plus the charger can push {i_18:.1f} A "
   f"({i_18 / CONN_A * 100:.0f} % of the connector rating) through a 20 AWG lead indefinitely. A 10 A fuse closes that band at 13.5 A.")
-P("- **Proposal stays 10 A (0891010)**, because it is the only rating that protects the 20 AWG lead and the 9 A connector, together with a firmware limit that keeps "
+P(f"- **Proposal stays 10 A (0891010)**, because it is the only rating that protects the 20 AWG lead and the {CONN_A:.0f} A connector, together with a firmware limit that keeps "
   f"battery A's own current at or under {I_PACK} A (section 1.2). The price is the nuisance-opening band above about {11 * rerate(T_BOARD):.0f} A. "
   "SPEC B3 and PRT-003 say 15 A, so this stays Adi's decision (D-012 item 2, D-015 item 4). The 15 A part (0891015) fits the same holder; "
   "the 0891 series has no rating between 10 and 15 A (`fuses_lowprofile.md` section 2).\n")
@@ -206,7 +222,7 @@ for n, i, t in ev:
                  f"{i / (10 * rerate(T_BOARD)) * 100:.0f} %", f"{i / (15 * rerate(T_BOARD)) * 100:.0f} %"])
 rows.append(["Base load with no fault: Starlink 66 W + Pi 5 A at 9.2 V", f"{i5:.1f} A", "continuous", "n/a", "n/a", "n/a",
              f"{i5 / (10 * rerate(T_BOARD)) * 100:.0f} %", f"{i5 / (15 * rerate(T_BOARD)) * 100:.0f} %"])
-r_in = R_LEADS_20 + FUSE[10]["r"] + 2 * FET_RON
+r_in = R_LEADS_20 + FUSE[10]["r"] + FET_RON + Q2_RON
 q_c = C_BUS * VB_MAX ** 2 / (2 * r_in)
 rows.append([f"Bus capacitors charged at first turn-on, upper bound C x V^2 / (2 R): {C_BUS * 1e6:.0f} uF, {r_in * 1e3:.1f} mohm loop, pack resistance taken as zero",
              f"<= {VB_MAX / r_in:.0f} A peak", "tens of us", f"{q_c:.2f} A2s", f"{q_c / FUSE[10]['i2t'] * 100:.1f} %", f"{q_c / FUSE[15]['i2t'] * 100:.1f} %", "n/a", "n/a"])
@@ -263,22 +279,27 @@ table(["Surge current through D301", "Clamp at 25 C", f"Clamp at {T_BOARD:.0f} C
       [[n, f"{vc(i):.1f} V", f"{vc(i, k_hot):.1f} V"] for n, i in surge])
 
 pins = [
-    ("U301 LM74502 (reverse block)", "VS (5), EN/UVLO (1) on BATA_F", 65.0, "abs max", "lm74502.md s.3 (p.4)"),
-    ("Q301, Q302 SQJA36EP", "drain to source", FET_VDS, "abs max VDS", "sqja36ep.md s.3 (p.1)"),
+    ("U301 LM74502 (reverse block)", "VS (5) on BATA_F; EN/UVLO (1) at one third of it", 65.0, "abs max", "lm74502.md s.3 (p.4)"),
+    ("Q301 SQJA36EP (battery side)", "drain to source", FET_VDS, "abs max VDS", "sqja36ep.md s.3 (p.1)"),
+    ("Q302 BSC014N06NS (bus side, D-017)", "drain to source", Q2_VDS, "V(BR)DSS min", "bsc014n06ns.md s.3 (p.5)"),
+    ("Q303 BSS84L (bypass switch, source on BAT_BANK)", "drain to source; gate to source at 0.6 x bus", 50.0, "abs max VDS (VGS 15.6 V of 20 V at the clamp)", "bss84l.md s.3 (p.1); battery_input_stage.md 4.2"),
+    ("D302, D303 PMEG10010ELR (B3)", "reverse voltage", 100.0, "reverse voltage", "pmeg10010elr.md s.3 (p.2); battery_input_stage.md 4.6"),
     ("U501 INA228", "IN+ (10), IN- (9), VBUS (8)", 85.0, "abs max", "ina228.md s.3 (p.3)"),
     ("U401, U431 LM74502 (ports)", "VS on the port shunt node", 65.0, "abs max", "lm74502.md s.3 (p.4)"),
     ("U402, U432 INA186A2", "IN+, IN-", 42.0, "abs max", "ina186.md s.3 (p.4)"),
     ("Q401.., port FETs", "drain to source", 60.0, "abs max VDS of the PROPOSED 60 V class (part TBD)", "B04_ports.yaml; port_switch.md concern 1"),
     ("U101 BQ25756", "SRP (14), SRN (13) through 10 ohm; FB through 249 k", 85.0, "abs max", "bq25756.md s.3 (p.6)"),
     ("Q103, Q104 BSC070N10LS5 (charger output side)", "drain to source", 100.0, "abs max VDS", "B01_charger.yaml; bsc070n10ls5.md"),
-    ("C127, C128 25SVPF100M polymer (CHG_OUT / VBAT_SYS)", "rated voltage", 25.0, "RATED voltage; surge rating NOT FOUND", "bulk_caps.md B1, NOT FOUND list"),
-    ("C122..C125 GRM32ER71E226KE15L (CHG_OUT, 5 mohm from VBAT_SYS)", "rated voltage", 25.0, "RATED voltage", "bulk_caps.md B2"),
-    ("D701 PMEG10010ELR (anode on VBAT_SYS)", "forward; reverse rating", 100.0, "reverse voltage (value from B07_always_on.yaml; no datasheet file)", "B07_always_on.yaml"),
+    ("C127, C137 (CHG_OUT), C128, C138 (CHG_BAT) 35SVPF39M polymer", "rated voltage", 35.0, "RATED voltage; surge rating NOT FOUND", "B01_charger.yaml (D-016 F3); bulk_caps.md B1, NOT FOUND list"),
+    ("C122..C125 CL31B106KBHNNNE ceramic (CHG_OUT, 5 mohm from VBAT_SYS)", "rated voltage", 50.0, "RATED voltage", "B01_charger.yaml (D-016 F3); cl31b106kbhnnne.md"),
+    ("C126, C130, C131 100 nF ceramic (CHG_OUT, SRP, SRN)", "rated voltage", 100.0, "RATED voltage (value from B01_charger.yaml; generic part, no datasheet file)", "B01_charger.yaml (CRITIC revision M2)"),
+    ("C1201 (VLOAD), C1202, C1204, C1214 (Starlink switch pins), C1301, C1311, C1302, C1312 (spares)", "rated voltage", 100.0, "RATED voltage (values from the block files; generic parts)", "B12_starlink.yaml, B13_spares.yaml (CRITIC revision M2)"),
+    ("D701 PMEG10010ELR (anode on VBAT_SYS)", "forward; reverse rating", 100.0, "reverse voltage", "pmeg10010elr.md s.3 (p.2)"),
     ("U701 LM5163 (behind D701)", "VIN (2), EN", 100.0, "abs max", "lm5163.md s.3 (p.4)"),
     ("U601 LM74502 (load disconnect)", "VS (5) on VBAT_SYS", 65.0, "abs max", "lm74502.md s.3 (p.4)"),
     ("Q601, Q602, Q1201 SQJA36EP", "drain to source", FET_VDS, "abs max VDS", "sqja36ep.md s.3 (p.1)"),
     ("U1001 TPS56837 (Pi buck, on VLOAD)", "VIN (8)", 32.0, "abs max; recommended max 28 V", "tps56837.md s.3, s.4 (p.4)"),
-    ("C1007..C1010 (buck input)", "rated voltage", 50.0, "RATED voltage", "B10_pi.yaml"),
+    ("C1007..C1009, C1015, C1016 CL31B106KBHNNNE, C1010 (buck input, VLOAD)", "rated voltage", 50.0, "RATED voltage", "B10_pi.yaml"),
     ("U1201 LM74910-Q1 (Starlink switch, on VLOAD)", "A (2)", 70.0, "abs max", "lm74910-q1.md s.3 (p.5)"),
     ("U1202 LM5123-Q1 (behind the Starlink switch)", "BIAS, CSP", 50.0, "abs max", "lm5123-q1.md s.3 (p.6)"),
     ("C1213 (Starlink input bulk, behind the switch)", "rated voltage", 35.0, "RATED voltage", "B12_starlink.yaml note"),
@@ -299,14 +320,22 @@ P(f"- **Lowest IC absolute maximum: TPS56837 VIN, 32 V.** At rated IPP the clamp
 P(f"- The extrapolated {PORT_FAULT_PK[1]:.0f} A point ({vc(PORT_FAULT_PK[1]):.1f} V, {vc(PORT_FAULT_PK[1], k_hot):.1f} V hot) would touch the 32 V limit, but it is "
   "beyond the TVS's rated current on a model that is only a two-point line, and it assumes the whole port fault current commutates into D301; "
   "in the port-trip case the bus-side current that is interrupted is each source's own share. Covered by the port short-circuit bench test already listed in port_switch.md.")
-i25, i25h = i_at(25.0), i_at(25.0, k_hot)
-P(f"- **The 25 V capacitors are the lowest-rated parts on the bus.** C128 (VBAT_SYS), C127 and C122..C125 (CHG_OUT, 5 mohm away) are rated 25 V; "
-  f"the clamp exceeds 25 V above {i25:.0f} A at 25 C and above {i25h:.0f} A at {T_BOARD:.0f} C, reaching {TVS_VC} to {vc(TVS_IPP, k_hot):.1f} V at IPP "
-  f"({TVS_VC / 25 * 100:.0f} to {vc(TVS_IPP, k_hot) / 25 * 100:.0f} % of rating). The polymer part's surge-voltage rating is NOT FOUND (bulk_caps.md). "
-  f"Steady state is fine: {VB_MAX} V is {VB_MAX / 25 * 100:.0f} % of 25 V. Below the ASSUMED 50 A the clamp stays at or under {vc(50, k_hot):.1f} V. "
-  "Either accept on that basis (decision), or use 35 V parts here as B12 already does for the same reason (B12_starlink.yaml C1213 note).")
+v_hot = vc(TVS_IPP, k_hot)
+i28, i28h = i_at(0.8 * 35.0), i_at(0.8 * 35.0, k_hot)
+P(f"- **Capacitors against the clamp (no 25 V part is left on the bus, D-016 F3).** The lowest-rated capacitors are now the four 35 V polymers "
+  f"(C127, C137, C128, C138, and C1213 behind the Starlink switch): the clamp is {TVS_VC} V = {TVS_VC / 35 * 100:.0f} % of 35 V at 25 C and "
+  f"{v_hot:.1f} V = {v_hot / 35 * 100:.0f} % at {T_BOARD:.0f} C, at full rated IPP: **inside the 80 % rule ({0.8 * 35:.0f} V) in both cases**, by "
+  f"{0.8 * 35 - v_hot:.1f} V when hot (the clamp model reaches 28 V only at {i28h:.0f} A hot / {i28:.0f} A at 25 C, beyond IPP). "
+  f"Steady state {VB_MAX} V is {VB_MAX / 35 * 100:.0f} %. The polymer's surge-voltage rating is still NOT FOUND (bulk_caps.md), so the pass rests on the rated voltage. "
+  f"The previous issue had 25 V parts here at {TVS_VC / 25 * 100:.0f} to {v_hot / 25 * 100:.0f} % of rating.")
+P(f"- 50 V ceramics (C122..C125 on CHG_OUT; C1007..C1009, C1015, C1016, C1010 on VLOAD): {VB_MAX} V continuous is {VB_MAX / 50 * 100:.0f} % (ceramic rule: 50 % of the continuous voltage, met); "
+  f"the clamp is {TVS_VC / 50 * 100:.0f} % at 25 C and {v_hot / 50 * 100:.0f} % hot, in a surge only. These two groups are the parts the block files list as "
+  "\"not changed\" under CRITIC revision M2: decision stays open there (no 100 V 10 uF part has a datasheet file).")
+P(f"- 100 V ceramics (C126, C130, C131 in B1; C1201, C1202, C1204, C1214 in B12; C1301, C1311, C1302, C1312 in B13; all 50 V before CRITIC revision M2): "
+  f"{VB_MAX} V is {VB_MAX / 100 * 100:.0f} %, the clamp {TVS_VC / 100 * 100:.0f} % / {v_hot / 100 * 100:.0f} % hot (was {TVS_VC / 50 * 100:.0f} % / {v_hot / 50 * 100:.0f} % of 50 V).")
 P(f"- Stand-off: {TVS_VRWM} V against 1.1 x {VB_MAX} = {1.1 * VB_MAX:.2f} V: short by {1.1 * VB_MAX - TVS_VRWM:.2f} V (already logged, tvs_bat_smdj16a.md concern 1).")
-P("- D301 is the unidirectional part and must stay unidirectional: with a reversed pack its forward junction is what bounds the bus if the clamp of section 4.2 is not fitted.\n")
+P("- D301 is the unidirectional part and must stay unidirectional. With a reversed pack the bus is no longer pulled down through a bypass resistor (Q303 is off with the bus dead); "
+  "the leakage that remains returns through D302 (`battery_input_stage.md` 4.3).\n")
 
 # ================================================================ 3. shunt
 P("## 3. Bank shunt R501 (Bourns CSS2H-2512R-1L00F, 1 mohm 1 %, LCSC C4175647; `state/datasheets/css2h-2512r-1l00f.md`)\n")
@@ -344,141 +373,35 @@ P(f"- Resolution is not the limit: {INA_LSB[1] / RSH * 1e3:.3f} mA per LSB again
 P(f"- Filter resistors R502 / R503 ({R_FILT:.0f} ohm each) against the {INA_RDIFF / 1e3:.0f} kohm typical differential input impedance: "
   f"gain error -{2 * R_FILT / (INA_RDIFF + 2 * R_FILT) * 100:.3f} % [calc], smaller than the shunt tolerance; to be folded into SHUNT_CAL.\n")
 
-# ================================================================ 4. reversed battery
-P("## 4. Reversed pack on J301 (pack + on the GND pin, pack - on the fuse pin: BATA_F = -14.6 V)\n")
-P("### 4.1 Walk from the connector inward\n")
-P("Two bus conditions: (a) nothing else powers the bus (no B pack, no sun); (b) the bank is live at +14.6 V from a B pack or the charger. "
-  "J301 is keyed, so this needs a mis-crimped harness.\n")
-i_a = VB_MAX / R303
-i_b = 2 * VB_MAX / R303
-rows = [
-    ["J301, pack leads, F301", "carry only the leakage below", f"{(IREV[1] + i_a) * 1e3:.2f} mA (a) to {(IREV[1] + i_b) * 1e3:.2f} mA (b)", "fuse never opens; pack drains at about 1 mA", "ok"],
-    ["C302 (VS to GND), C301 (VCAP to VS)", "ceramic, 50 V", f"-{VB_MAX} V across C302", "non-polar", "ok"],
-    ["U301 VS (pin 5)", f"abs max {VS_ABS[0]:.0f} V", f"-{VB_MAX} V; leakage {IREV[0] * 1e6:.0f} uA typ / {IREV[1] * 1e6:.0f} uA max", f"{VB_MAX / 65 * 100:.0f} % of -65 V", "ok"],
-    ["U301 EN/UVLO (pin 1), tied to VS", "abs min = V(VS) when VS <= 0 (lm74502.md s.3)", f"-{VB_MAX} V = V(VS)", "exactly on the limit by construction (same node as VS)", "ok"],
-    ["U301 OV (pin 7), tied to GND", "range V(VS) .. 65 V + V(VS) when VS <= 0", f"0 V against -{VB_MAX} .. +{65 - VB_MAX:.1f} V", "", "ok"],
-    ["U301 GATE", "connected to SRC inside the IC while VS is below POR (lm74502.md s.6)", "VGS = 0", "both FETs off", "ok"],
-    ["Q301 (drain on BATA_F)", "body diode: anode SRC, cathode BATA_F", "FORWARD biased: it pulls SRC down to BATA_F plus its drop at the leakage current",
-     f"carries only Q302's leakage ({FET_IDSS_25 * 1e6:.0f} uA max 25 C, {FET_IDSS_125 * 1e6:.0f} uA max 125 C at 40 V)", "ok"],
-    ["U301 SRC (pin 8)", "abs max V(VS) + 0.3 V when VS <= 0; minimum blank in the table", "about BATA_F + (Q301 body-diode drop at microamps)",
-     "the drop at microamps is NOT FOUND (VSD is given only at 15 A: 1.1 V max). Cannot be shown under 0.3 V from the tables; this is TI's Figure 9-1 circuit unchanged", "NOT PROVEN"],
-    ["Q302 (drain on BAT_BANK)", f"body diode REVERSE biased; VDS abs max {FET_VDS:.0f} V",
-     f"(a) about {VB_MAX:.1f} V; (b) {2 * VB_MAX:.1f} V; (b) with the bus at the {TVS_VC} V clamp: {TVS_VC + VB_MAX:.1f} V",
-     f"(b) {2 * VB_MAX / FET_VDS * 100:.0f} % of 40 V; at the clamp {(TVS_VC + VB_MAX) / FET_VDS * 100:.0f} % (avalanche rated {FET_IAS:.0f} A / {FET_EAS * 1e3:.0f} mJ)",
-     "ok steady; OVER 40 V by 0.6 V only if a full-IPP surge coincides with a reversed pack"],
-    ["R303 (22 k bypass)", f"{R303_P} W (B03_hub.yaml); voltage rating NOT FOUND (part not chosen)",
-     f"(a) {i_a * 1e3:.2f} mA, {VB_MAX ** 2 / R303 * 1e3:.1f} mW; (b) {i_b * 1e3:.2f} mA, {(2 * VB_MAX) ** 2 / R303 * 1e3:.1f} mW at {2 * VB_MAX:.1f} V",
-     f"{(2 * VB_MAX) ** 2 / R303 / R303_P * 100:.0f} % of 0.125 W", "ok"],
-    ["D301 SMDJ16A (anode GND, cathode BAT_BANK)", "forward surge 300 A (8.3 ms); forward drop at 1 mA NOT FOUND",
-     f"(a) FORWARD biased by R303: carries up to {i_a * 1e3:.2f} mA and holds BAT_BANK one junction drop below GND; (b) reverse, {VB_MAX} V, idle", "", "ok for the TVS"],
-    ["Pack NTC lead on J101 (B01_charger.yaml: J101.1 = CHG_TS, U101 pin 8)", "BQ25756 TS abs max -0.3 to 6 V (bq25756.md s.3, p.6)",
-     f"a 3-lead pack can only return its NTC to pack - inside the pack (D-015: not confirmed). If so, a reversed J301 puts -{VB_MAX} V behind the 10 k NTC on the TS node: up to "
-     f"{VB_MAX / 10e3 * 1e3:.2f} mA pulling TS negative", "not on the battery bus, outside R303's path; belongs to B1", "NOT COVERED: new item (CONCERN 4)"],
-]
-table(["Element", "Rating / state", "What it sees", "Note", "Verdict"], rows)
-
-P("**Condition (a) is the problem: R303 pulls the dead bus negative.** With nothing else holding BAT_BANK up, R303 sources up to "
-  f"{i_a * 1e3:.2f} mA out of the bus into the reversed pack. The first path to ground that conducts is D301's forward junction (the charger's two FET body diodes "
-  "in series and the IC protection diodes are in parallel with it). BAT_BANK and VBAT_SYS therefore sit at about minus one silicon junction drop. "
-  "That number is not in any datasheet here (NOT FOUND); about -0.6 V is ASSUMED below as a typical junction drop at under 1 mA.\n")
-neg = [
-    ("U501 INA228", "IN+ (via 10 ohm), VBUS, IN- (via R501 + 10 ohm)", "-0.3 V", f"input current into any pin {INA_IPIN * 1e3:.0f} mA max", "ina228.md s.3 (p.3)"),
-    ("U402, U432 INA186A2", "IN+ (BAT_BANK via 10 ohm), IN- (via the port shunt)", "GND - 0.3 V", "note 3: voltage may exceed the limit if the pin current is limited to 5 mA", "ina186.md s.3 (p.4)"),
-    ("U101 BQ25756", "SRP, SRN (via 10 ohm), FB (via 249 k)", "-0.3 V", "no current-limited exception recorded", "bq25756.md s.3 (p.6)"),
-    ("U601, U401, U431 LM74502", "VS; EN low", "-65 V", "", "lm74502.md s.3 (p.4)"),
-    ("C127, C128 polymer", "reverse voltage", "NOT FOUND", "polarised part", "bulk_caps.md"),
-    ("D701 PMEG10010ELR", "anode on the negative bus, cathode at the OR node", "100 V reverse (pmeg10010elr.md s.3, p.2)", "blocks; LM5163 not involved", "pmeg10010elr.md"),
-    ("U1001 TPS56837, U1201, U1301/2 on VLOAD", "behind U601, which is off", "-0.3 V / -65 V (A pin) / -0.3 V", "VLOAD is not driven; U601's FETs block", "tps56837.md, lm74910-q1.md, tps1663.md"),
-]
-table(["Part", "Pins on the negative bus", "Negative abs max", "Relief", "Source"], [list(r) for r in neg])
-P(f"- **Over the limit on paper as drawn: INA228 (3 pins), INA186 x2 (4 pins) and BQ25756 (SRP, SRN)** see about -0.6 V (ASSUMED) against -0.3 V, with the total current "
-  f"limited to {i_a * 1e3:.2f} mA by R303. PRT-009 cannot be marked passing on these numbers.")
-P(f"- Condition (b), bank live: the bus stays positive, nothing on it sees a negative voltage, R303 dissipates {(2 * VB_MAX) ** 2 / R303 * 1e3:.0f} mW and the B packs "
-  f"discharge into the reversed pack at {i_b * 1e3:.2f} mA. Q302 holds {2 * VB_MAX:.1f} V ({2 * VB_MAX / FET_VDS * 100:.0f} % of 40 V: inside the 80 % rule). "
-  "A 60 V FET here (the class already proposed for the ports) would also cover the clamp case.")
-P("- U301 itself: every pin inside its table except SRC, which cannot be shown either way (row above).\n")
-
-
-def vf(t, i):
-    a, b = PMEG_VF[t]
-    return a + (b - a) * math.log10(i / 1e-4)
-
-
-P("### 4.2 Fix A: Schottky clamp, PMEG10010ELR, anode GND, cathode BAT_BANK (`state/datasheets/pmeg10010elr.md`)\n")
-P("Forward voltage is TYPICAL, read from Fig. 4 (p.6) on a rendered page [curve, +/-0.03 V]: at 0.1 mA / 1 mA it is "
-  + "; ".join(f"{PMEG_VF[t][0]:.2f} / {PMEG_VF[t][1]:.2f} V at {t} C" for t in (-40, 25, 85))
-  + ". The table (p.5) starts at 0.1 A; there is NO maximum at these currents. Values between the two points are a straight line on the log axis [calc].\n")
-rows = []
-for t in (-40, 25, 85):
-    v = vf(t, i_a)
-    rows.append([f"{t} C", f"{i_a * 1e3:.2f} mA", f"-{v:.2f} V", "-0.30 V", "inside" if v <= 0.30 else f"OUTSIDE by {v - 0.30:.2f} V"])
-t_x = 25 + (vf(25, i_a) - 0.30) / (vf(25, i_a) - vf(85, i_a)) * 60
-table(["Junction temperature", "Clamp current (R303 = 22 k)", "BAT_BANK with the clamp (typ)", "Limit of the INA228, INA186, BQ25756 pins", "Verdict"], rows)
-P(f"- **The clamp brings the bus from about -0.6 V (ASSUMED, TVS junction) to -{vf(25, i_a):.2f} V at 25 C and -{vf(-40, i_a):.2f} V at -40 C: better, but still outside -0.3 V "
-  f"below about {t_x:.0f} C** (straight line between the 25 C and 85 C curves [calc]). It is inside only when hot (-{vf(85, i_a):.2f} V at 85 C). "
-  "This is a 100 V low-leakage Schottky; its barrier is what keeps the leakage low and the forward drop high.")
-P("- What it does achieve: all of R303's current goes through one defined part at 0.34 to 0.46 V, a level at which silicon protection junctions pass "
-  "next to nothing, so the 5 mA pin-current basis of the INA228 and INA186 is met with a very large margin. That is an engineering argument, not a datasheet pass.")
-P("- Other duties of the part in this position: reverse voltage 14.6 V steady, 26.0 to 27.6 V at the TVS clamp, against 100 V (p.2); it sits in parallel with D301 and "
-  "takes no part in a positive surge.\n")
-P("Leakage added to the idle budget (the clamp is reverse biased by the bus all the time). `state/calcs/idle_budget.md` totals at the battery: 226 to 582 uA typical, "
-  "465 to 1114 uA with every maximum taken at once.\n")
-rows = []
-for t in (25, 60, 85):
-    ir = PMEG_IR[t]
-    rows.append([f"{t} C", f"{ir * 1e6:.3f} uA" + (" (table, p.5)" if t == 25 else " [curve]" if t == 85 else " (interpolated in pmeg10010elr.md)"),
-                 f"{ir * PMEG_IR_MAXF * 1e6:.2f} uA", f"{ir / 226e-6 * 100:.2f} %", f"{ir * PMEG_IR_MAXF / 1114e-6 * 100:.2f} % of 1114 uA; {ir * PMEG_IR_MAXF / 1000e-6 * 100:.2f} % of the 1 mA line"])
-table(["Temperature", "Typical leakage at 10 to 15 V", f"x {PMEG_IR_MAXF:.0f} (ASSUMED maximum; none is given)", "Typical, as a share of the lowest idle total (226 uA)", "ASSUMED maximum, as a share of the worst case"], rows)
-P("- At most about 1 uA typical (7 uA ASSUMED maximum) at 85 C, 0.1 uA at 60 C: it does not move any line of the idle budget. To be added to `idle_budget.py` "
-  "under \"straight from the battery\" as \"reverse-battery clamp Schottky, 0.1 / 7 uA\" if the part is adopted (not edited here).\n")
-
-P("### 4.3 Fix B: raising R303\n")
-P("What R303 has to do (B03_hub.yaml): with the pack's protection open and the bus held up by the charger or a B pack, feed BATA_F so that U301 starts. "
-  f"From `state/datasheets/lm74502.md` s.5 (p.5): VS must reach the POR rising threshold, {VS_POR_R} V maximum; in operation VS draws {IQ_ON[1] * 1e6:.0f} uA maximum and the "
-  f"EN/UVLO pin (tied to VS) sinks {EN_SINK_MAX * 1e6:.0f} uA maximum. While the charge pump is filling C301 it delivers {ICP[0] * 1e6:.0f} / {ICP[1] * 1e6:.0f} / {ICP[2] * 1e6:.0f} uA "
-  "(min / typ / max at VCAP - VS = 7 V); what the pump takes from VS to do that is NOT FOUND and is ASSUMED here to be at least its output current. "
-  "The pack is assumed truly open (if its protection passes charge current, the pack itself holds BATA_F up and R303 hardly matters).\n")
-i_run = IQ_ON[1] + EN_SINK_MAX
-rows = []
-for r in (10e3, 22e3, 33e3, 47e3, 75e3, 100e3):
-    ic = VB_MAX / r
-    vs_run = [vb - r * i_run for vb in (VB_MIN, VB_NOM)]
-    vs_pump = [VB_MIN - r * (i_run + k) for k in (ICP[0], ICP[1])]
-    ok = lambda v: f"{v:.1f} V" + ("" if v >= VS_POR_R else " FAILS")
-    rows.append([f"{r / 1e3:.0f} k", f"{ic * 1e3:.2f} mA", f"-{vf(-40, ic):.2f} / -{vf(25, ic):.2f} / -{vf(85, ic):.2f} V",
-                 ok(vs_run[0]), ok(vs_run[1]), ok(vs_pump[0]), ok(vs_pump[1]) if vs_pump[1] > 0 else "below 0 V FAILS"])
-table(["R303", "Reversed-pack current", "Clamp voltage with the PMEG10010ELR at -40 / 25 / 85 C (typ)", f"VS running, bus {VB_MIN} V (needs >= {VS_POR_R} V)",
-       f"VS running, bus {VB_NOM} V", f"VS while the pump charges, pump at its minimum current, bus {VB_MIN} V (ASSUMED)", "Same, pump at its typical current"], rows)
-r_run = (VB_MIN - VS_POR_R) / i_run
-r_pump = (VB_MIN - VS_POR_R) / (i_run + ICP[2])
-P(f"- **Raising R303 buys almost nothing on the clamp voltage:** the Schottky line is only about 60 to 70 mV per decade of current [curve], so 22 k to 75 k moves the 25 C figure "
-  f"from -{vf(25, VB_MAX / 22e3):.2f} to -{vf(25, VB_MAX / 75e3):.2f} V and the -40 C figure from -{vf(-40, VB_MAX / 22e3):.2f} to -{vf(-40, VB_MAX / 75e3):.2f} V. "
-  "Without the Schottky the clamp is the TVS junction, whose curve is NOT FOUND; the same slope argument applies.")
-P(f"- **It works against the restart.** In steady running the largest value that still holds VS at {VS_POR_R} V on a {VB_MIN} V bus is {r_run / 1e3:.0f} k [calc: "
-  f"({VB_MIN} - {VS_POR_R}) / {i_run * 1e6:.0f} uA]; with the pump's maximum current ASSUMED drawn from VS it is only {r_pump / 1e3:.1f} k. "
-  "By the pump-charging column the present 22 k is itself marginal at a 9.2 V bus (passes at the pump's minimum current, fails at its typical). C302 (0.1 uF) and the "
-  "POR hysteresis (0.44 to 0.67 V) may let it start in steps; that is what the bench test with a real cut-off pack, already demanded in B03_hub.yaml, has to show. "
-  "If that test is marginal the cure is a SMALLER R303, which the clamp tolerates (10 k: 1.46 mA, about 20 mV more drop).\n")
-
-P("### 4.4 Recommendation\n")
-P("1. **Do not raise R303.** Keep 22 k until the cut-off-pack bench test; be ready to lower it.")
-P(f"2. **Fit the PMEG10010ELR clamp** (already on the BOM as D701 / D702, JLC stock 29,525 per pmeg10010elr.md). It takes the bus from about -0.6 V to -{vf(25, i_a):.2f} V typical "
-  f"at 25 C, costs at most about 7 uA hot, and puts the whole {i_a * 1e3:.2f} mA in a part rated for it. Mind the pinout: pin 1 is the CATHODE (pmeg10010elr.md s.2).")
-P(f"3. **Say plainly that this is not a paper pass:** below about {t_x:.0f} C the typical clamp voltage is still beyond -0.3 V (up to -{vf(-40, i_a):.2f} V at -40 C), and the "
-  "curve has no maximum. PRT-009 then needs either a logged exception (\"-0.46 V worst typical at under 1 mA total, all of it in the clamp\") plus a bench record of "
-  "BAT_BANK with a reversed pack at -20, 25 and 60 C, or a different circuit.")
-P("4. Circuits that could pass on paper, NOT evaluated here (each needs a part read first): a lower-barrier Schottky as the clamp (forward drop under 0.3 V at 1 mA and "
-  "-40 C; its hot leakage will be far higher and must go through the idle budget); or a series diode between BAT_BANK and R303 with the Schottky clamp on the "
-  "R303 side of it, so the bus itself is no longer the clamped node (needs the low-current forward curves of both diodes and the restart margin re-checked with the extra drop).\n")
+# ================================================================ 4. reversed battery: pointer
+P("## 4. Reversed pack on J301: moved to `state/calcs/battery_input_stage.md`\n")
+P("The walk through the old D-013 stage (22 k bypass straight across the block, enable tied to VS), its Schottky-clamp fix and the R303 study that stood here are withdrawn: "
+  "that stage does not exist any more. The battery A input is the D-017 circuit (`state/intent/B03_hub.yaml`; DECISIONS.md D-017), and its reversed-pack analysis is "
+  f"`{BIS}`: section 3 (circuit), 4.3 (reversed pack on a dead bus), 4.4 (gate clamp and the SRC pin), 4.6 (voltage ratings), 5 (the eight cases), 7 (bench tests B1 to B8). "
+  "Nothing is recalculated here. Figures quoted from that file because other sections or other calcs use them:\n")
+table(["Quantity", "Value in battery_input_stage.md", "Section there", "Was, with the D-013 stage (previous issue of this file)"], [
+    ["BAT_BANK with a reversed pack on a dead bus", "about -0.17 V typ at 25 C (leakage only, 1.1 uA); -0.3 V limit; paper pass on a typical curve, bench B1", "4.3", "-0.34 V at 25 C, -0.46 V at -40 C, at 0.66 mA through the 22 k"],
+    ["Q302 drain to source, reversed pack, bus live", f"{2 * VB_MAX:.1f} V = {2 * VB_MAX / Q2_VDS * 100:.0f} % of {Q2_VDS:.0f} V; {TVS_VC + VB_MAX:.1f} V = {(TVS_VC + VB_MAX) / Q2_VDS * 100:.0f} % at the TVS clamp", "4.6",
+     f"{2 * VB_MAX / FET_VDS * 100:.0f} % and {(TVS_VC + VB_MAX) / FET_VDS * 100:.0f} % of {FET_VDS:.0f} V (SQJA36EP)"],
+    ["R303 (4.7 k, behind Q303), reversed pack on a live bus", "6.2 mA, 181 mW = 73 % of 0.25 W (rating ASSUMED there)", "4.2", "22 k: 1.33 mA, 39 mW"],
+    ["U301 start through the bypass at a 9.2 V bus", "VS 6.0 V worst against 3.9 V needed", "4.2", "22 k: marginal (failed at the pump's typical current)"],
+    ["FET pair resistance (SQJA36EP + BSC014N06NS)", "2.69 mohm max at 25 C, 4.15 mohm at 125 C", "4.5", "2.48 / 3.80 mohm (2 x SQJA36EP)"],
+    ["Standing current of the stage", "68.6 uA typ / 91.4 uA max", "4.8", "45 / 65 uA"],
+    ["U301 SRC pin against V(VS) + 0.3 V, reversed pack", "0.21 V typ at 25 C through D304; outside below about -18 C on typical curves; bench B1", "4.4", "NOT PROVEN"],
+])
+P("Still open and NOT covered by that calc (its section 4.3 last bullet and section 6 item 5): **the pack NTC lead on J101.** If the white lead returns to pack - inside the pack "
+  f"(D-015: not confirmed), a reversed battery plug puts -{VB_MAX} V behind the 10 k NTC on the BQ25756 TS pin (abs max -0.3 V, bq25756.md s.3, p.6): up to "
+  f"{VB_MAX / 10e3 * 1e3:.2f} mA. It belongs to B1 (B01_charger.yaml QUESTION at J101). CONCERN 3 below.\n")
 
 # ================================================================ 5. drop
 P(f"## 5. Drop and loss from the pack to VBAT_SYS at {I_PACK} A\n")
 r_fuse_hot = FUSE[10]["vdrop"] / 10.0
 el = [
     (f"Pack leads, 2 x {LEAD_LEN * 1e3:.0f} mm {LEAD_AWG} AWG (off board; PHYSICAL CONSTANT)", R_LEADS_20, R_LEADS_HOT, "20 C / 70 C copper"),
-    ("J301 contacts, + and - (Molex PS-5556 p.10: 10 mohm initial; HCS figure NOT FOUND)", 0.0, 2 * R_CONTACT, "0 / specification limit, two contacts"),
+    ("J301 contacts, + and - (4-circuit header, still one contact per pole; Molex PS-5556 p.10: 10 mohm initial; HCS figure NOT FOUND)", 0.0, 2 * R_CONTACT, "0 / specification limit, two contacts"),
     ("F301 0891010 (cold typ 7.59 mohm; 97 mV at 10 A = 9.7 mohm at rated current)", FUSE[10]["r"], r_fuse_hot, "cold typ / at rated current"),
-    ("Q301 + Q302 SQJA36EP (1.03 mohm typ 25 C; 1.90 mohm max 125 C, each)", 2 * 1.03e-3, 2 * FET_RON_125, "typ 25 C / max 125 C"),
+    (f"Q301 SQJA36EP ({FET_RON_TYP * 1e3:.2f} typ 25 C / {FET_RON_125 * 1e3:.2f} max 125 C) + Q302 BSC014N06NS ({Q2_RON_TYP * 1e3:.1f} typ 25 C, p.5 / about {Q2_RON_125 * 1e3:.2f} at 125 C, Diagram 9 p.9 [curve])",
+     FET_RON_TYP + Q2_RON_TYP, FET_RON_125 + Q2_RON_125, "typ 25 C / max 125 C; pair maximum at 25 C is 2.69 mohm (battery_input_stage.md 4.5)"),
     ("R501 shunt (1 mohm +/-1 %, +/-75 ppm/C)", RSH * 0.99, RSH * (1 + RSH_TOL + RSH_TCR * 60), "min / max"),
     ("Board copper J301 to R501, both poles", None, None, "NOT FOUND: no layout yet (calcs/trace_widths.md gives widths, not lengths)"),
 ]
@@ -512,9 +435,10 @@ P(f"- **The INA228 VBUS pin is on BAT_BANK**, so at {I_PACK} A it reads {r_bank_
   f"{11.0 + r_bank_lo * I_PACK:.2f} to {11.0 + r_bank * I_PACK:.2f} V. Firmware can add I x R back (it knows the current); the rebound when the load drops is the same size, "
   f"so the recovery hysteresis must exceed about {r_bank * I_PACK:.2f} V or the station will cycle.")
 P(f"- Fuse loss at {I_PACK} A: {FUSE[10]['r'] * I_PACK ** 2 * 1e3:.0f} to {r_fuse_hot * I_PACK ** 2 * 1e3:.0f} mW, the largest single loss on the board side of this path, "
-  f"inside an insulated holder in {T_AIR:.0f} C air. A 15 A fuse would lose {FUSE[15]['r'] * I_PACK ** 2 * 1e3:.0f} mW. `calcs/thermal.md` ASSUMED 3 / 6 mohm for the fuse and "
-  "21 mohm/m of 18 AWG (its concern 14): it should take 7.6 / 9.7 mohm and the 20 AWG leads.")
-P(f"- Reverse-block FET pair: {2 * 1.03e-3 * I_PACK ** 2 * 1e3:.0f} to {2 * FET_RON_125 * I_PACK ** 2 * 1e3:.0f} mW at {I_PACK} A; {2 * FET_RON_125 * I_PACK * 1e3:.0f} mV worst.")
+  f"inside an insulated holder in {T_AIR:.0f} C air. A 15 A fuse would lose {FUSE[15]['r'] * I_PACK ** 2 * 1e3:.0f} mW.")
+P(f"- Reverse-block FET pair (SQJA36EP + BSC014N06NS): {(FET_RON_TYP + Q2_RON_TYP) * I_PACK ** 2 * 1e3:.0f} to {(FET_RON_125 + Q2_RON_125) * I_PACK ** 2 * 1e3:.0f} mW at {I_PACK} A; "
+  f"{(FET_RON_125 + Q2_RON_125) * I_PACK * 1e3:.0f} mV worst. With two SQJA36EP it was {2 * FET_RON_TYP * I_PACK ** 2 * 1e3:.0f} to {2 * FET_RON_125 * I_PACK ** 2 * 1e3:.0f} mW and "
+  f"{2 * FET_RON_125 * I_PACK * 1e3:.0f} mV: the 60 V part costs {(Q2_RON_TYP - FET_RON_TYP) * 1e3:.2f} to {(Q2_RON_125 - FET_RON_125) * 1e3:.2f} mohm.")
 P(f"- NTC side effect (B1, noted here because it comes from the same lead): if the pack's NTC returns to pack - inside the pack, the TS divider's ground reference is the far end "
   f"of the black lead. At {I_PACK} A that end sits {R_LEADS_20 / 2 * I_PACK * 1e3:.0f} to {(R_LEADS_HOT / 2 + R_CONTACT) * I_PACK * 1e3:.0f} mV away from board ground "
   "(one lead plus one contact), negative while discharging and positive while charging. To be put through the TS threshold calc in `calcs/charger_bq25756.md`.\n")
@@ -524,9 +448,10 @@ P("## 6. Gate capacitors for inrush control on U301 and U601\n")
 P("Formula from `state/datasheets/lm74502.md` s.8, datasheet p.12 and Figure 8-2 (LM74502 only, not the H version): a capacitor Cdvdt from the GATE node to GND through an "
   f"isolation resistor RG slows the gate ramp; **Cdvdt = IGATE x COUT / IINRUSH**, IGATE = {IG[1] * 1e6:.0f} uA typical ({IG[0] * 1e6:.0f} to {IG[2] * 1e6:.0f} uA, p.5). "
   "Ramp time = COUT x VIN / IINRUSH [calc]. The figure shows a single FET; here GATE drives two, in the same way as the reference circuit of Figure 9-1 (p.14).\n")
-P(f"- U301 charges the bus: C127 + C128 (2 x 100 uF, +20 %) and C122..C125 (4 x 22 uF, +10 %) = **{C_BUS * 1e6:.0f} uF** at 0 V bias (B01_charger.yaml, bulk_caps.md).")
-P(f"- U601 charges VLOAD with the Starlink switch and the spare outputs still off: C1007..C1009, C1010, C1201, C1301, C1311 = **{C_VLOAD * 1e6:.1f} uF** (+10 %) "
-  "(B10_pi.yaml, B12_starlink.yaml, B13_spares.yaml).\n")
+P(f"- U301 charges the bus: C127, C137, C128, C138 (4 x 39 uF 35SVPF39M, +20 %) and C122..C125 (4 x 10 uF CL31B106KBHNNNE, +10 %, at 0 V bias) = **{C_BUS * 1e6:.0f} uF** "
+  f"(B01_charger.yaml after D-016 F3, bulk_caps.md B1). The previous issue had {C_BUS_OLD * 1e6:.0f} uF (2 x 100 uF + 4 x 22 uF, parts that no longer exist).")
+P(f"- U601 charges VLOAD with the Starlink switch and the spare outputs still off: C1007..C1009, C1015, C1016 (five 10 uF since F-36), C1010, C1201, C1301, C1311 = **{C_VLOAD * 1e6:.1f} uF** (+10 %) "
+  f"(B10_pi.yaml, B12_starlink.yaml, B13_spares.yaml). The previous issue had {C_VLOAD_OLD * 1e6:.1f} uF (three 10 uF).\n")
 E24 = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1]
 
 
@@ -546,23 +471,43 @@ for name, c in (("U301 (bus)", C_BUS), ("U601 (VLOAD)", C_VLOAD)):
         soa = SOA_146[10e-3] if t > 1e-3 else SOA_146[1e-3]
         rows.append([name, f"{c * 1e6:.0f} uF", f"{tgt:.0f} A", f"{cd * 1e9:.2f} nF", f"{cs * 1e9:.3g} nF", f"{ir[0]:.2f} / {ir[1]:.2f} / {ir[2]:.2f} A",
                      f"{t * 1e3:.2f} ms", f"{e * 1e3:.0f} mJ", f"{soa:.0f} A x 0.6 x 0.6 = {soa * 0.36:.1f} A; inrush max is {ir[2] / (soa * 0.36) * 100:.0f} % of it"])
+fit = {}
+for name, c, cs in (("U301 (bus), **as fitted: C303**", C_BUS, C303_FIT), ("U601 (VLOAD), **as fitted: C603**", C_VLOAD, C603_FIT)):
+    ir = [k * c / cs for k in IG]
+    t = c * VB_MAX / ir[1]
+    e = 0.5 * c * VB_MAX ** 2
+    soa = SOA_146[10e-3] if t > 1e-3 else SOA_146[1e-3]
+    fit[name[:4]] = (ir, t)
+    rows.append([name, f"{c * 1e6:.0f} uF", "-", "-", f"{cs * 1e9:.3g} nF (B03_hub.yaml)", f"{ir[0]:.2f} / {ir[1]:.2f} / {ir[2]:.2f} A",
+                 f"{t * 1e3:.2f} ms", f"{e * 1e3:.0f} mJ", f"{soa:.0f} A x 0.6 x 0.6 = {soa * 0.36:.1f} A; inrush max is {ir[2] / (soa * 0.36) * 100:.0f} % of it"])
 table(["Controller", "COUT", "Target", "Cdvdt by the formula", "Nearest E12 value", "Inrush with that value at IGATE min / typ / max", "Ramp time at 14.6 V (typ)",
        "Energy in the pass FET (0.5 C V^2)", "SOA of the SQJA36EP at 14.6 V for the next longer pulse [curve], x 0.6 hot x 0.6 reading error"], rows)
 slew0 = IG[1] / FET_CRSS[0]
-P(f"- **Proposed: U301 {e12(IG[1] * C_BUS / 1.0) * 1e9:.0f} nF (about 1 A) and U601 {e12(IG[1] * C_VLOAD / 1.0) * 1e9:.1f} nF (about 1 A)**, 50 V X7R, each with a series RG. "
-  f"For 3 A: {e12(IG[1] * C_BUS / 3.0) * 1e9:.1f} nF and {e12(IG[1] * C_VLOAD / 3.0) * 1e9:.2f} nF. 1 A is the better target: it is well under the pack's {I_PACK} A, "
+c303_1a, c603_1a = e12(IG[1] * C_BUS / 1.0), e12(IG[1] * C_VLOAD / 1.0)
+f3, f6 = fit["U301"][0], fit["U601"][0]
+P(f"- **U301 as fitted (C303 {C303_FIT * 1e9:.0f} nF, chosen for the old {C_BUS_OLD * 1e6:.0f} uF): {f3[0]:.2f} / {f3[1]:.2f} / {f3[2]:.2f} A into the {C_BUS * 1e6:.0f} uF now on the bus**, "
+  f"ramp {fit['U301'][1] * 1e3:.1f} ms typ. Lower than the 1 A target, on the safe side; `B03_hub.yaml` and `battery_input_stage.md` 4.7 still quote 0.61 / 0.92 / 1.18 A into 337 uF. "
+  f"The formula value for 1 A is now {c303_1a * 1e9:.0f} nF. Keeping {C303_FIT * 1e9:.0f} nF needs no change to the clamp timing of `battery_input_stage.md` 4.4 (R304 x C303, R312 x C305); "
+  f"changing it to {c303_1a * 1e9:.0f} nF would need that section re-run. Decision, not made here.")
+P(f"- **U601 as fitted (C603 {C603_FIT * 1e9:.1f} nF, chosen for {C_VLOAD_OLD * 1e6:.1f} uF): {f6[0]:.2f} / {f6[1]:.2f} / {f6[2]:.2f} A into the {C_VLOAD * 1e6:.1f} uF now on VLOAD** "
+  f"(five buck input capacitors, not three), ramp {fit['U601'][1] * 1e3:.2f} ms typ: **over the 1 A target by up to {f6[2] / 1.0:.1f} x**, though far inside the FET's safe area and under the pack's {I_PACK} A. "
+  f"The formula value for 1 A is now {c603_1a * 1e9:.1f} nF ({IG[0] * C_VLOAD / c603_1a:.2f} / {IG[1] * C_VLOAD / c603_1a:.2f} / {IG[2] * C_VLOAD / c603_1a:.2f} A). CONCERN 5.")
+P(f"- For 3 A the formula gives {e12(IG[1] * C_BUS / 3.0) * 1e9:.1f} nF and {e12(IG[1] * C_VLOAD / 3.0) * 1e9:.2f} nF. 1 A is the better target: it is well under the pack's {I_PACK} A, "
   "the ramp is still only a few milliseconds, and the FET stays far inside its safe area. The U601 values are small enough that the FET's own gate-drain "
   f"capacitance ({FET_CRSS[0] * 1e12:.0f} pF typ at 25 V, more at low voltage) adds noticeably to them: the real inrush will be below the formula figure.")
 P(f"- Why it is needed: with no capacitor the only thing slowing the source-follower ramp is that gate-drain capacitance: {IG[1] * 1e6:.0f} uA / {FET_CRSS[0] * 1e12:.0f} pF = "
   f"{slew0 / 1e6:.2f} V/us [calc], which into {C_BUS * 1e6:.0f} uF would ask for {slew0 * C_BUS:.0f} A and into {C_VLOAD * 1e6:.0f} uF for {slew0 * C_VLOAD:.0f} A. "
-  "Order of magnitude only (Crss is given at 25 V), but it means the inrush would be set by the lead and pack resistance, not by the controller.")
-P("- RG: the datasheet gives NO value (lm74502.md NOT FOUND list). B12 uses 1 k for the same job on the LM74910 by choice (B12_starlink.yaml R1209); the same value is proposed here, "
-  "to be confirmed on the bench.")
-cg = e12(IG[1] * C_BUS / 1.0) + 2 * FET_CISS_MAX
-P(f"- Charge pump capacitor: the datasheet asks for C(VCAP) >= 10 x Ciss of the FETs (lm74502.md s.8, p.15). If Cdvdt is counted with the gate load, U301 has "
-  f"{e12(IG[1] * C_BUS / 1.0) * 1e9:.0f} nF + 2 x {FET_CISS_MAX * 1e9:.1f} nF = {cg * 1e9:.0f} nF, and ten times that is {cg * 10 * 1e6:.2f} uF: more than the 0.22 uF of C301. "
-  "Counting Cdvdt this way is my reading, not a datasheet statement; raising C301 to 0.47 uF covers it and lengthens the driver start delay "
-  f"from {T_DRV_EN * 1e3:.1f} to {(75e-6 + 0.47e-6 * 6.5 / 300e-6) * 1e3:.1f} ms (formula p.11).")
+  "Order of magnitude only (Crss is given at 25 V, for the SQJA36EP), but it means the inrush would be set by the lead and pack resistance, not by the controller.")
+P("- RG: the datasheet gives NO value (lm74502.md NOT FOUND list). Fitted: R304 10 k on U301 (raised from 1 k for the gate clamp, `battery_input_stage.md` 4.4: 0.22 ms against the ramp), "
+  "R603 1 k on U601 (as B12 uses on the LM74910, B12_starlink.yaml R1209). Both to be confirmed on the bench.")
+cg3 = C303_FIT + FET_CISS_MAX + Q2_CISS_MAX
+cg6 = C603_FIT + 2 * FET_CISS_MAX
+P(f"- Charge pump capacitor: the datasheet asks for C(VCAP) >= 10 x Ciss of the FETs (lm74502.md s.8, p.15). If Cdvdt is counted with the gate load (my reading, not a datasheet statement): "
+  f"U301 has {C303_FIT * 1e9:.0f} nF + {FET_CISS_MAX * 1e9:.1f} nF (SQJA36EP) + {Q2_CISS_MAX * 1e9:.1f} nF (BSC014N06NS, bsc014n06ns.md p.5) = {cg3 * 1e9:.1f} nF, x 10 = {cg3 * 10 * 1e6:.2f} uF "
+  f"against C301 {C301_FIT * 1e6:.2f} uF: {'met' if C301_FIT >= 10 * cg3 else 'NOT met'} ({C301_FIT / cg3:.1f} x). "
+  f"U601 has {C603_FIT * 1e9:.1f} nF + 2 x {FET_CISS_MAX * 1e9:.1f} nF = {cg6 * 1e9:.1f} nF, x 10 = {cg6 * 10 * 1e6:.3f} uF against C601 {C601_FIT * 1e6:.2f} uF: {'met' if C601_FIT >= 10 * cg6 else 'NOT met'}"
+  f"{'' if c603_1a == C603_FIT else f'; with {c603_1a * 1e9:.1f} nF it would be {(c603_1a + 2 * FET_CISS_MAX) * 10 * 1e6:.3f} uF, still met' if C601_FIT >= 10 * (c603_1a + 2 * FET_CISS_MAX) else '; NOT met with the larger Cdvdt'}. "
+  f"Driver start delay with C301 0.47 uF: {(75e-6 + C301_FIT * 6.5 / 300e-6) * 1e3:.1f} ms typ (formula p.11).")
 P("- Turn-off is not slowed in the same proportion: the controller pulls GATE to SRC through 0.4 to 2 ohm (p.5) and RG isolates the capacitor (p.12). U301 never needs to turn "
   "off quickly; for U601 the turn-off time with RG and Cdvdt fitted should be measured, since B6 is the master cut.")
 P("- A second closure after a brown-out with the bus partly charged, and U601 closing onto a VLOAD that a load is already drawing from, are not covered by the formula: bench items.\n")
@@ -576,54 +521,63 @@ cc = [
     f"**The new pack can deliver up to {I_PROT:.0f} A, and a hot 10 A fuse may open anywhere above about {11 * rerate(T_BOARD):.0f} A.** The full Starlink + Pi load from battery A alone "
     f"({SL_IN_92 + PI_IN[0]:.1f} A) is already in that band, and two spare outputs in limit ({SL_IN_92 + PI_IN[0] + 2 * SP_LIM:.1f} A for 202 ms) is at the fuse's earliest opening time. "
     f"Needs a firmware cap on battery A's own current at {I_PACK} A (R-009), valid in every MCU state, or the 15 A fuse with its weaker lead protection. Section 1.1, 1.2.",
-    f"**R303 pulls the dead bus about one junction drop below ground with a reversed pack** (about -0.6 V ASSUMED; INA228, both INA186 and the BQ25756 sense pins are rated -0.3 V). "
-    f"Evaluated fixes (section 4.2 to 4.4): a PMEG10010ELR clamp from GND to BAT_BANK gives -{vf(-40, i_a):.2f} / -{vf(25, i_a):.2f} / -{vf(85, i_a):.2f} V typical at -40 / 25 / 85 C "
-    f"for at most about 7 uA of extra idle current: recommended, but it is inside -0.3 V only above about {t_x:.0f} C, so PRT-009 still needs a logged exception and a bench record, "
-    "or a different circuit. Raising R303 is NOT recommended: it moves the clamp by tens of millivolts and works against restarting U301 (22 k is already marginal on paper).",
-    f"**Pack NTC lead with a reversed J301 (new with this pack).** If the white lead returns to pack - inside the pack, a reversed battery plug puts -{VB_MAX} V behind the 10 k NTC "
-    "on the BQ25756 TS pin (abs max -0.3 V); the reverse-battery block does not cover J101. In normal use the same connection shifts the TS reference by the drop in the "
+    f"**Pack NTC lead with a reversed J301.** If the white lead returns to pack - inside the pack, a reversed battery plug puts -{VB_MAX} V behind the 10 k NTC "
+    "on the BQ25756 TS pin (abs max -0.3 V); the D-017 stage does not cover J101 (`battery_input_stage.md` 4.3, section 6 item 5). In normal use the same connection shifts the TS reference by the drop in the "
     "black lead (section 5). Needs the pack's NTC wiring confirmed and a look in B1 (series resistor and clamp on the TS node).",
-    "**25 V capacitors on a bus clamped at 26.0 V** (27.6 V hot): C128, C127, C122..C125 exceed their rated voltage above about "
-    f"{i25h:.0f} to {i25:.0f} A of surge. No surge rating found for the polymer part. Decide: accept below an agreed surge level, or 35 V parts. Section 2.",
-    f"**Inrush control is missing on U301 and U601; values now proposed** (section 6): Cdvdt {e12(IG[1] * C_BUS / 1.0) * 1e9:.0f} nF on U301 and "
-    f"{e12(IG[1] * C_VLOAD / 1.0) * 1e9:.1f} nF on U601 for about 1 A, each with a series resistor (1 k proposed, no datasheet value), and C301 raised to 0.47 uF. "
-    "These are new parts for B03_hub.yaml (not edited here).",
+    f"**Connector at {I_PACK / CONN_A * 100:.0f} %:** {I_PACK} A on the {CONN_A:.0f} A rating of the 4-circuit HCS housing at 20 AWG (HCS spec p.9; {I_POLY / CONN_A * 100:.1f} % at the polyswitch level), "
+    f"against {I_PACK / CONN_A_2CKT * 100:.0f} % in the 2-circuit housing, with no derating figure for 70 C air. INT-003 exception for Adi either way (D-017 point 2). Section 1.1.",
+    f"**Inrush capacitors no longer match the capacitance they were chosen for** (section 6). C303 {C303_FIT * 1e9:.0f} nF now gives {f3[0]:.2f} / {f3[1]:.2f} / {f3[2]:.2f} A into {C_BUS * 1e6:.0f} uF "
+    f"(was about 1 A into {C_BUS_OLD * 1e6:.0f} uF): lower, acceptable, but `B03_hub.yaml` and `battery_input_stage.md` 4.7 quote the old figure. "
+    f"C603 {C603_FIT * 1e9:.1f} nF now gives {f6[0]:.2f} / {f6[1]:.2f} / {f6[2]:.2f} A into {C_VLOAD * 1e6:.1f} uF (was about 1 A into {C_VLOAD_OLD * 1e6:.1f} uF): "
+    f"{c603_1a * 1e9:.1f} nF restores about 1 A, or the higher figure is accepted. Either is a change or a note in `B03_hub.yaml` (not edited here).",
     f"**Voltage at the board is {lo * I_PACK * 1e3:.0f} to {hi * I_PACK * 1e3:.0f} mV below the pack at {I_PACK} A** (20 AWG leads are the largest term). The board's real minimum input "
     f"at full current is about {v_lo:.1f} V, and the INA228 bus reading needs I x R compensation or a recovery hysteresis above about {r_bank * I_PACK:.2f} V. Section 5.",
-    f"**Connector at 81 %:** {I_PACK} A on the {CONN_A:.0f} A 2-circuit HCS / 20 AWG rating, with no derating figure for 70 C air (already an open point in D-015).",
-    "**Q302 at 40 V:** a reversed pack with the bank live puts 29.2 V across it (73 %), and 40.6 V if the bus is at the full TVS clamp at that moment. "
-    "A 60 V FET (as proposed for the ports) in the Q302 position removes the exception.",
-    "**U301 SRC pin with a reversed pack cannot be shown inside its limit** (V(VS) + 0.3 V) from datasheet numbers; it is TI's own circuit. Bench item: measure SRC to VS with a reversed pack, hot.",
     "**Fuse holder is hand-fitted and its seated height is a bound, not a figure** (8.4 to 15.0 mm); Keystone names the fuse \"897 series\" where Littelfuse says 0891 "
     "(`fuses_lowprofile.md` concerns 1 to 3). Buy and measure before the footprint is frozen.",
-    "**TPS56837 at the clamp:** 26.0 V is 81 % of 32 V (86 % hot) at full IPP: one to six points over the 80 % rule, inside it below about 82 to 108 A. Already logged in tvs_bat_smdj16a.md concern 5; needs the surge level agreed.",
-    "Housekeeping for other files (not edited here): `calcs/thermal.md` should take the fuse at 7.6 / 9.7 mohm and the 20 AWG leads; `B03_hub.yaml` still shows F301 as TBD and "
-    "R501 as \">= 2 W, ds MISSING\" although `css2h-2512r-1l00f.md` now exists; `idle_budget.py` gets one line if the clamp is adopted.",
+    f"**TPS56837 at the clamp:** {TVS_VC} V is {TVS_VC / 32 * 100:.0f} % of 32 V ({v_hot / 32 * 100:.0f} % hot) at full IPP: one to six points over the 80 % rule, inside it below about "
+    f"{i_at(25.6, k_hot):.0f} to {i_at(25.6):.0f} A. Already logged in tvs_bat_smdj16a.md concern 5; needs the surge level agreed.",
+    "**50 V ceramics on the 26 V-clamp nets** (C122..C125, the five buck input capacitors, C1010): 29 % continuous, 52 to 55 % in a surge. Listed as not changed in the block files "
+    "(no 100 V 10 uF part has a datasheet file). Section 2.",
+    "`battery_input_stage.md` 4.7 and section 5 case 6 use 337 uF for the bus (the old capacitors); that calc is not edited here. Its conclusions hold with the smaller figure (less inrush, less ramp energy).",
 ]
 for n, c in enumerate(cc, 1):
     P(f"{n}. {c}")
 P("")
-P("Dropped since the CU-K157 version: the finding about link R301 sitting upstream of the fuse (R301 and R302 no longer exist, D-015).\n")
+P("Closed since the previous issue: 25 V capacitors on the clamped bus (D-016 F3: 35 V / 50 V / 100 V parts); Q302 at 40 V (D-017: 60 V part); "
+  "R303 pulling a dead bus negative and the unproven SRC pin (D-017, now in `battery_input_stage.md` with bench tests B1, B2); missing inrush parts (now in `B03_hub.yaml`); "
+  "thermal.md housekeeping (done in that file).\n")
 
 P("## 8. NOT FOUND\n")
 nf = [
     "Battery A (CU-JAS351) short-circuit current, internal resistance, and the trip times of its 12 A protection and 7 A polyswitch (sections 1.1 to 1.3).",
     "Ampacity of the pack's 20 AWG leads; a derating of the Mini-Fit HCS current rating for 70 C air.",
     "Whether the pack's NTC returns to pack - inside the pack (D-015 open point).",
-    "Forward voltage of the SMDJ16A at about 1 mA, and of the SQJA36EP body diode at microamps (section 4).",
-    "Maximum forward voltage of the PMEG10010ELR below 0.1 A, and maximum leakage at 60 or 85 C (typical curves only).",
-    "What the LM74502 draws from VS while its charge pump is charging, and its supply current below the POR threshold (section 4.3).",
+    "Reversed-pack items (diode forward voltages at microamps, LM74502 behaviour with VS negative): see the NOT FOUND list of `battery_input_stage.md` section 8.",
     "A value for RG in the LM74502 inrush circuit; turn-on time of the non-H LM74502.",
-    "Surge-voltage and reverse-voltage ratings of the 25SVPF100M (bulk_caps.md).",
+    "Surge-voltage and reverse-voltage ratings of the 35SVPF39M (bulk_caps.md).",
     "Littelfuse pulse-cycle derating for blade fuses; the 0891 time-current chart between the table rows (p.1 graph not read).",
     "Thermal resistance of the CSS2H shunt.",
     "Contact resistance of the Mini-Fit HCS terminal (the standard Mini-Fit figure was used); board copper resistance (no layout).",
-    "Datasheet and voltage rating for R303 (part not chosen).",
+    "A derating of the Mini-Fit HCS table for a housing in which only some circuits carry current (the table is for all circuits powered).",
     "The surge level the battery bus must survive (also open in tvs_bat_smdj16a.md): 20 A and 50 A here are ASSUMED.",
     "Temperature coefficient of the Brightking TVS (0.1 %/C ASSUMED from Littelfuse).",
 ]
 for n in nf:
     P(f"- {n}")
 
+out[CHANGES_AT:CHANGES_AT] = [
+    "## Changes in this revision (2026-11-29, after D-016 F3, D-017, F-36 to F-39)\n",
+    f"1. **Charger output capacitors are the parts now in `B01_charger.yaml`:** four 35SVPF39M (35 V) and four CL31B106KBHNNNE (50 V), with 100 V 100 nF parts; no 25 V part is left. "
+    f"Section 2 redone: the lowest-rated capacitors are at {TVS_VC / 35 * 100:.0f} % (25 C) / {v_hot / 35 * 100:.0f} % (hot) of rating at the TVS clamp, where the 25 V parts were at "
+    f"{TVS_VC / 25 * 100:.0f} / {v_hot / 25 * 100:.0f} %.",
+    f"2. **Bus capacitance for inrush: {C_BUS * 1e6:.0f} uF** (was {C_BUS_OLD * 1e6:.0f} uF); VLOAD {C_VLOAD * 1e6:.1f} uF (was {C_VLOAD_OLD * 1e6:.1f} uF: five buck input capacitors since F-36). "
+    f"Section 6 now shows the fitted C303 / C603 against these: {f3[1]:.2f} A typ on U301, {f6[1]:.2f} A typ on U601.",
+    f"3. **Section 4 (reversed pack) replaced by a pointer to `battery_input_stage.md`** (D-017). The 22 k bypass, the Schottky-clamp study and the R303 table are gone with the circuit they described.",
+    f"4. **Q302 is BSC014N06NS (60 V):** pair resistance {(FET_RON_TYP + Q2_RON_TYP) * 1e3:.2f} mohm typ at 25 C to {(FET_RON_125 + Q2_RON_125) * 1e3:.2f} mohm at 125 C in section 5 "
+    f"(was {2 * FET_RON_TYP * 1e3:.2f} to {2 * FET_RON_125 * 1e3:.2f}); path total {lo * 1e3:.1f} to {hi * 1e3:.1f} mohm, {lo * I_PACK * 1e3:.0f} to {hi * I_PACK * 1e3:.0f} mV at {I_PACK} A.",
+    f"5. **J301 is the 4-circuit header: {CONN_A:.0f} A at 20 AWG** (HCS spec p.9, row re-read), so {I_PACK} A is {I_PACK / CONN_A * 100:.0f} % (was {I_PACK / CONN_A_2CKT * 100:.0f} % of {CONN_A_2CKT:.0f} A). "
+    "Every connector percentage in section 1 follows.",
+    "6. Concerns renumbered: four closed (see the line under the list), two new (inrush capacitors against the new capacitance; 50 V ceramics listed as not changed).\n",
+]
 pathlib.Path(__file__).with_suffix(".md").write_text("\n".join(out) + "\n")
 print("wrote", pathlib.Path(__file__).with_suffix(".md"))

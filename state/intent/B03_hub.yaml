@@ -28,6 +28,8 @@ components:
   R305: {role: "enable feed, BATA_F to the loop (J301 circuit 2)", value: "220k 1% 0603", pins: [1, 2]}
   R308: {role: "enable feed, loop return (J301 circuit 4) to U301 EN/UVLO", value: "220k 1% 0603", pins: [1, 2]}
   R309: {role: "EN/UVLO pull-down: FETs off with no plug or an open loop", value: "220k 1% 0603", pins: [1, 2], note: "EN settles at one third of the pack voltage less up to 0.73 V (5 uA pin sink): 2.3 V at 9.2 V against 1.32 V max rising (lm74502.md section 5, p.5). 21 to 24 uA from the pack"}
+  D305: {role: "EN clamp: anode GND, cathode on the enable delay node. Stops C304 holding the EN pin below its limit after a reversed pack is unplugged (CRITIC 2026-11-29 battery stage finding 1)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md, note: "pin 1 = cathode (p.1). Forward drop at 33 to 66 uA at -40 C to be checked against 0.3 V: bench test B1/B2. Its leakage (about 1 uA typ at 85 C) pulls the enable divider down by under 0.3 V: recheck the on threshold"}
+  R313: {role: "series resistor between the enable delay node and U301 pin 1", value: "10k 1% 0603", pins: [1, 2], note: "CRITIC 2026-11-29 battery stage finding 1"}
   C304: {role: "enable delay: 0.2 to 0.6 s after the loop closes before U301 may drive the gates (the plug's power pins must land first); FETs open 1.0 to 1.6 s after the plug is pulled", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2],
          note: "sees 4.9 V (8.7 V at the bus clamp); -4.9 V with a reversed pack (ceramic). EN may follow VS negative: lm74502.md section 3, p.4"}
   JP301: {role: "loop bridge on the board, solder jumper, NORMALLY OPEN: closes the plug-present loop for bench work without the harness, or as the fallback if the 4-circuit plug is not used", pins: [1, 2],
@@ -40,7 +42,7 @@ components:
   # The figure shows one FET; here GATE drives two as in Figure 9-1 (p.14). The datasheet gives NO value for RG.
   R304: {role: "RG, isolation resistor from the U301 GATE node to C303 (Figure 8-2, p.12)", value: "10k 1% 0603", pins: [1, 2],
          note: "was 1k. Value is a proposal: the datasheet gives none (lm74502.md NOT FOUND list). 10 k so that C303 cannot drag the gates during the edge of a reversed plug-in before Q304 acts (calcs/battery_input_stage.md 4.4); 0.22 ms against a 5 ms ramp. U601's R603 stays 1k"}
-  C303: {role: "Cdvdt for U301: inrush into the 337 uF bus about 1 A (0.61 / 0.92 / 1.18 A over IGATE 40 to 77 uA)", value: "22 nF 10% 50 V X7R 0603", pins: [1, 2],
+  C303: {role: "Cdvdt for U301: inrush into the 337 uF bus about 1 A (0.61 / 0.92 / 1.18 A over IGATE 40 to 77 uA)", value: "22 nF 10% 100 V X7R 0603", pins: [1, 2],
          note: "F-35, calcs/battery_side.md section 6. From R304 to GND. Sees up to 28.5 V (gate node): 57 % of 50 V"}
   # Gate clamp (calcs/battery_input_stage.md 4.4; answers CRITIC revision H2): with a reversed pack the common-source node goes to about -14.4 V while C303 holds the gate side at GND
   # (or at +14.6 V if the bus is live). Q304 shorts gate to source as soon as the source node is below about -0.9 V, without any help from U301.
@@ -81,7 +83,7 @@ components:
   C601: {role: "U601 charge pump capacitor, VCAP to VS", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
   C602: {role: "U601 VS bypass", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
   R603: {role: "RG, isolation resistor from the U601 GATE node to C603 (LM74502 Figure 8-2, p.12)", value: "1k 1% 0603", pins: [1, 2], note: "F-35. Value is a proposal: the datasheet gives none"}
-  C603: {role: "Cdvdt for U601: inrush into the 35 uF on VLOAD about 1 A (0.64 / 0.97 / 1.24 A)", value: "2.2 nF 10% 50 V X7R 0603", pins: [1, 2],
+  C603: {role: "Cdvdt for U601: inrush into the 35 uF on VLOAD about 1 A (0.64 / 0.97 / 1.24 A)", value: "2.2 nF 10% 100 V X7R 0603", pins: [1, 2],
          note: "F-35, calcs/battery_side.md section 6. From R603 to GND. Sees up to 40 V (gate node at the bus clamp): 80 % of 50 V, in a surge only. B6 is the master cut: measure the turn-off time with R603 + C603 fitted. C601 stays 0.22 uF (2.2 nF + 2 x 6.6 nF = 15.4 nF, x 10 = 0.154 uF [calc])"}
   R601: {role: "LOAD_EN pull-down: loads OFF with a blank MCU (MCU-008)", value: "10k 1% 0402", pins: [1, 2]}
   R602: {role: "force-on jumper series resistor", value: "1k 1% 0402", pins: [1, 2]}
@@ -94,7 +96,8 @@ nets:
   BATA_F:    {class: power-high, v: 14.6, i: 10, pins: [F301.2, Q301.D, U301.5, C301.2, C302.1, TP301.1, R303.2, R305.1, D304.K], note: "after the fuse. -14.6 V with a reversed pack: U301 VS is negative, the FETs are off (lm74502.md section 6) and Q304 holds the gates"}
   HUB_PRES_A: {class: signal, v: 14.6, pins: [R305.2, J301.2, JP301.1], note: "loop out. BATA_F behind 220k; -14.6 V with a reversed pack"}
   HUB_PRES_B: {class: signal, v: 14.6, pins: [J301.4, R308.1, JP301.2], note: "loop back"}
-  HUB_RB_EN: {class: signal, v: 4.9, pins: [R308.2, U301.1, R309.1, C304.1, TP303.1], note: "U301 EN/UVLO (lm74502.md pin 1, p.3). One third of BATA_F; 8.7 V at the bus clamp; -4.9 V with a reversed pack (allowed while VS <= 0, p.4)"}
+  HUB_RB_ENF: {class: signal, v: 4.9, pins: [R308.2, R309.1, C304.1, D305.K, R313.1, TP303.1], note: "enable delay node. One third of BATA_F; 8.7 V at the bus clamp. With a reversed pack C304 would hold about -4.9 V after the pack is removed: D305 now clamps it near -0.2 V (CRITIC 2026-11-29 battery stage finding 1)"}
+  HUB_RB_EN: {class: signal, v: 4.9, pins: [R313.2, U301.1], note: "U301 EN/UVLO (lm74502.md pin 1, p.3; abs min -0.3 V when VS > 0, V(VS) when VS <= 0, p.4). R313 limits the pin current if the D305 drop exceeds 0.3 V cold"}
   HUB_RB_SRC: {class: power-high, v: 14.6, i: 10, pins: [Q301.S, Q302.S, U301.8, Q304.E, R310.2, D304.A, TP306.1]}
   HUB_RB_G:  {class: signal, v: 28.5, pins: [U301.6, Q301.G, Q302.G, R304.1, Q304.C, TP304.1], note: "up to 13.9 V above the source node. R304 + C303 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35. Q304 = clamp to the source node"}
   HUB_RB_DVDT: {class: signal, v: 28.5, pins: [R304.2, C303.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
@@ -121,7 +124,7 @@ nets:
   VLOAD:     {pins: [Q602.D, TP601.1]}
   LOAD_EN:   {pins: [U601.1, R601.1, R602.1]}
   HUB_FORCE: {class: signal, v: 3.47, pins: [R602.2, JP601.2]}
-  GND:       {pins: [J301.1, U301.2, U301.7, C302.2, D301.A, D302.A, D303.A, C303.2, C304.2, R307.2, R309.2, C603.2, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1]}
+  GND:       {pins: [J301.1, U301.2, U301.7, C302.2, D301.A, D302.A, D303.A, D305.A, C303.2, C304.2, R307.2, R309.2, C603.2, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1]}
 nc:
   U301.3: "N.C, no connection (lm74502.md pin table, p.3)"
   U601.3: "N.C, no connection (lm74502.md pin table, p.3)"

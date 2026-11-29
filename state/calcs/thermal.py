@@ -74,7 +74,7 @@ V_PI_SET = 5.16                 # pi_rail.md section 3, option D (75.0 k + 1.00 
 PI_BUCK_5A = (1.08, 1.36)       # buck IC + inductor at 96 % / 95 % (TI curve, p.21), pi_rail.md section 11 table
 PI_IND_5A = (0.30, 0.39)        # inductor copper, 25 C / 100 C winding
 PI_DIODE_5A = (0.10, 0.145)     # ideal-diode FET BSC014N04LS
-PI_HARNESS_5A = (0.45, 0.85)    # harness and contacts (ASSUMED resistances there); in the box, not on the board
+PI_HARNESS_5A = (0.42, 0.81)    # harness and contacts, 20 AWG since D-014 (pi_rail.md section 11 table, revision after F-39; was 0.45 / 0.85 at 22 AWG); ASSUMED contact resistances there; in the box, not on the board
 PI_OUT_5A = 25.8                # W at the buck output, 5.16 V x 5 A (pi_rail.md section 11)
 PI_EFF_1A = (0.95, 0.90)        # ASSUMED: no efficiency figure at 1 A in any repo file
 PSIJB_568, RJA_568_EVM, RJA_568_JEDEC, TJ_568 = 17.2, 30.0, 68.1, 150.0   # state/datasheets/tps56837.md section 10 (p.5)
@@ -87,9 +87,18 @@ RJC_36, RJA_36, TJ_36 = 0.3, 68.0, 175.0   # sqja36ep.md section 10 (p.1): RthJA
 R_SH_MAIN, R_SH_PORT = 1e-3, 2e-3          # state/datasheets/ina228.md section 8; state/datasheets/shunt_wsl2512.md
 WSL_P70, WSL_TMAX = 1.0, 170.0  # shunt_wsl2512.md section 3 (p.1, p.2): 1 W at 70 C, -65 to +170 C. Derating curve NOT FOUND
 R_CONTACT = (5e-3, 10e-3)       # per contact. Max: 10 mohm initial, Molex PS-5556 p.10 (battery_side.md section 5; HCS figure NOT FOUND). Typ 5 mohm ASSUMED (pi_rail.md section 2)
-R_FUSE = (3e-3, 6e-3)           # PV fuse only, still ASSUMED here (B02_pv_input.yaml names 0451010.MRL, 5.6 mohm cold; no hot figure taken in this revision)
+# PV fuse F201 = Littelfuse 0451010.MRL (state/intent/B02_pv_input.yaml). Nominal cold resistance 5.6 mohm, "measured at 10% of rated current, 25 C"
+# (refs/datasheets/txt/littelfuse_451_453.txt p.2, 10 A row and note; state/datasheets/connectors.md section 10.3). The sheet has no voltage-drop
+# column and no resistance at rated current: the HOT figure is NOT FOUND. Worst column: ASSUMED = cold x the hot / cold ratio of the main fuse F301
+# (9.70 / 7.59 = 1.28, calcs/battery_side.md section 5), a different fuse family.
+R_FUSE_COLD = 5.6e-3
+R_FUSE = (R_FUSE_COLD, R_FUSE_COLD * 9.70 / 7.59)
+R_FUSE_OLD = (3e-3, 6e-3)       # previous issue: ASSUMED, no part named
 R_FUSE_MAIN = (7.59e-3, 9.70e-3)   # F301 Littelfuse 0891010: cold typ / at rated current (97 mV at 10 A). state/calcs/battery_side.md section 5; fuses_lowprofile.md
-R_AWG18 = 0.021                 # ASSUMED ohm per metre, 18 AWG copper at 20 C (not in a repo file); used for the Starlink lead only
+R_AWG20 = 0.0333                # ohm per metre, 20 AWG solid copper at 20 C: PHYSICAL CONSTANT as worked in calcs/battery_side.md section 1.3 (33.3 mohm/m). Starlink lead: 20 AWG per DECISIONS.md D-014
+R_AWG18_OLD = 0.021             # previous issue: ASSUMED 18 AWG
+# Battery A input stage after D-017: Q301 SQJA36EP + Q302 BSC014N06NS, pair maximum at 25 C / at 125 C (calcs/battery_input_stage.md section 4.5; was 2 x SQJA36EP = 2.48 / 3.80 mohm)
+R_REVBLK = (2.69e-3, 4.15e-3)
 R_LEADS_A = (20.32e-3, 24.31e-3)   # battery A leads, 2 x 305 mm 20 AWG, at 20 C / 70 C copper: battery_side.md section 5 (off the board, inside the box)
 I_A_MAX = 7.3                   # A, battery A (CU-JAS351, 57.6 Wh) maximum discharge: DECISIONS.md D-015; battery_side.md design input
 R_PACK = 0.050                  # ASSUMED pack source resistance (boost_lm5123.md concern 22). battery_side.md section 1.3: NOT FOUND for the CU-JAS351
@@ -185,7 +194,7 @@ def chg(vin, iout, w):
     for _ in range(4):
         r["RAC_SNS 5 mohm"] = iin ** 2 * R_SNS
         r["PV reverse FET"] = iin ** 2 * RDS10[w] * RDS_HOT            # pv_input.md section 3
-        r["PV fuse + connector (ASSUMED)"] = iin ** 2 * (R_FUSE[w] + R_CONTACT[w])
+        r["PV fuse + connector (ASSUMED)"] = iin ** 2 * (R_FUSE[w] + R_CONTACT[w])   # key kept; the fuse is 0451010.MRL, cold figure from its datasheet, hot ASSUMED
         iin = (VOUT * iout + sum(r.values())) / vin
     g = dict(Q1=r["Q1 conduction"] + r["Q1 switching (V x I overlap)"] + r["Q1 output charge"],
              Q2=r["Q2 conduction"] + r["Q2 reverse recovery"] + r["Q2 dead time"],
@@ -289,7 +298,7 @@ def hub(i_load, i_net, w):
     ia = abs(i_net) / 3.0 if w == 0 else min(abs(i_net), I_A_MAX)
     ip = (abs(i_net) - ia) / 2.0
     board = (i_net ** 2 * R_SH_MAIN + 2 * i_load ** 2 * RDS_36[w]                      # bank shunt, load-disconnect pair
-             + ia ** 2 * (R_FUSE_MAIN[w] + 2 * R_CONTACT[w] + 2 * RDS_36[w])           # A: fuse F301 + J301 (2 circuits, one contact per pole) + reverse-battery pair Q301 / Q302
+             + ia ** 2 * (R_FUSE_MAIN[w] + 2 * R_CONTACT[w] + R_REVBLK[w])             # A: fuse F301 + J301 (4-circuit header, still one contact per pole) + input-stage pair Q301 / Q302 (D-017)
              + 2 * ip ** 2 * (2 * RDS_36[w] + R_SH_PORT + 2 * R_CONTACT[w]))           # two ports: pair + shunt + connector loop
     return board, ia ** 2 * R_LEADS_A[w], ia ** 2 * R_PACK, ia
 
@@ -310,7 +319,7 @@ def case(name, vbus, i_chg, chg_key, p_pi, p_sl, w):
     o = {"Pi 5 + NVMe (ASSUMED bound)": p_pi, "Pi harness and contacts": pr["harness"],
          "Battery A leads, 2 x 305 mm 20 AWG (`battery_side.md` section 5)": p_leads,
          "Battery A internal resistance (ASSUMED 50 mohm)": p_pack,
-         "Starlink lead in the box (85 mm 18 AWG + contacts, ASSUMED)": (2.2 * (p_sl / P_SL_SIZED if p_sl < 50 else 1)) ** 2 * (0.17 * R_AWG18 + 2 * R_CONTACT[w])}
+         "Starlink lead in the box (85 mm 20 AWG + contacts; length and contacts ASSUMED)": (2.2 * (p_sl / P_SL_SIZED if p_sl < 50 else 1)) ** 2 * (0.17 * R_AWG20 + 2 * R_CONTACT[w])}
     return dict(name=name, board=b, other=o, bt=sum(b.values()), ot=sum(o.values()), i_load=i_load, i_net=i_chg - i_load,
                 chg=CH[chg_key][w][1] if chg_key else None, bst=bs, pr=pr, i_a=i_a)
 
@@ -331,7 +340,8 @@ P("Sources: charger from section 1 (point (a) for 8 A, point (b) for 3 A); boost
   "column at night; typ uses that file's lighter switching estimate, 0.38 W instead of 0.83 W); Pi rail from `pi_rail.md` section 11 "
   "(96 % / 95 % at 5 A, 25.8 W out at the 5.160 V set point; at 1 A no figure exists, ASSUMED 95 % / 90 %); bus path [calc] from `sqja36ep.md`, `ina228.md`, "
   f"`shunt_wsl2512.md`, the main fuse F301 at {R_FUSE_MAIN[0]*1e3:.1f} / {R_FUSE_MAIN[1]*1e3:.1f} mohm (cold typ / at rated current, `battery_side.md` section 5) and contacts at "
-  "5 (ASSUMED) / 10 mohm (Molex limit, same section); the reverse-battery pair Q301 / Q302 (D-013) is now counted; always-on from `always_on.md` section 12. "
+  f"5 (ASSUMED) / 10 mohm (Molex limit, same section); the battery A input-stage pair Q301 (SQJA36EP) + Q302 (BSC014N06NS) at {R_REVBLK[0]*1e3:.2f} / {R_REVBLK[1]*1e3:.2f} mohm (D-017, `battery_input_stage.md` section 4.5); "
+  f"the PV fuse 0451010.MRL at {R_FUSE[0]*1e3:.1f} mohm cold (datasheet) / {R_FUSE[1]*1e3:.1f} mohm hot (ASSUMED, no hot figure in the sheet); always-on from `always_on.md` section 12. "
   "Typical Starlink power of 30 W is ASSUMED.\n")
 P(f"**Battery A's leads are off the board but inside the box.** 2 x 305 mm of 20 AWG, {R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm (20 C / 70 C): "
   f"**{I_A_MAX**2*R_LEADS_A[0]:.2f} / {I_A_MAX**2*R_LEADS_A[1]:.2f} W at the pack's {I_A_MAX} A maximum** (`battery_side.md` section 5). It is its own row below. "
@@ -835,7 +845,7 @@ conc = [
     f"{RES['i5'][0]['board']-RES['i5'][0]['air']:.0f} C at full board load. The RP2350 (125 C absolute, 85 C ambient rating) and the Maxnetic dock connector ({MAXNETIC_T:.0f} C maximum) have no margin for a board or box above 85 C.",
     "**Polymer capacitor life is not calculated.** The OS-CON parts are rated 1000 h at 125 C (SXV) and 5000 h at 105 C (SVPF) (`bulk_caps.md`). At a 70 to 85 C box for months the life figure matters and is not in any calc.",
     f"**Bus-path resistances: the main fuse, battery A's leads and the contact maximum now come from `battery_side.md` section 5** ({R_FUSE_MAIN[0]*1e3:.1f} / {R_FUSE_MAIN[1]*1e3:.1f} mohm fuse, "
-    f"{R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm leads, 10 mohm per contact). Still ASSUMED: typical contact 5 mohm, the PV fuse (3 / 6 mohm), the Starlink lead (21 mohm/m, 18 AWG; D-014 says 20 AWG), "
+    f"{R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm leads, 10 mohm per contact). The PV fuse is {R_FUSE[0]*1e3:.1f} mohm cold from its datasheet (0451010.MRL); the Starlink lead is 20 AWG ({R_AWG20*1e3:.1f} mohm/m, D-014). Still ASSUMED: typical contact 5 mohm, the PV fuse hot ({R_FUSE[1]*1e3:.1f} mohm: NOT FOUND in the sheet), the Starlink lead length (85 mm), "
     f"and the pack's internal resistance (50 mohm, NOT FOUND for the CU-JAS351), which alone is {I_A_MAX**2*R_PACK:.1f} W at {I_A_MAX} A if the figure is right. "
     f"With battery A at {I_A_MAX} A the fuse is {I_A_MAX**2*R_FUSE_MAIN[0]:.2f} / {I_A_MAX**2*R_FUSE_MAIN[1]:.2f} W and the leads {I_A_MAX**2*R_LEADS_A[0]:.2f} / {I_A_MAX**2*R_LEADS_A[1]:.2f} W: no longer negligible in the night case.",
     f"**2 oz outer copper is recommended, 6 layers is not justified by heat.** 2 oz is worth {J_DES[0][4][0]-J2[0][4][0]:.0f} to {J_DES[0][4][1]-J2[0][4][1]:.0f} C on Q1. The 2 oz design rules against the QFN-80 are still not on disk (`layer_count.md`).",
@@ -849,22 +859,24 @@ P("")
 
 # ================================================================ changes in this revision (inserted near the top)
 # Headline numbers of the previous issue of thermal.md (before F-35 / F-36 / D-015 were taken in), copied from that file's tables.
-OLD = {"i": dict(board=(9.99, 14.28), box=(35.5, 40.2), air=(150, 419)),
-       "ii": dict(board=(5.36, 7.06), box=(31.4, 33.6), air=(144, 381)),
-       "iii": dict(board=(3.76, 6.40), box=(8.8, 11.5), air=(72, 166))}
+OLD = {"i": dict(board=(9.98, 14.29), box=(35.5, 40.3), air=(150, 420)),
+       "ii": dict(board=(5.46, 8.24), box=(31.6, 38.2), air=(145, 422)),
+       "iii": dict(board=(3.76, 6.41), box=(8.8, 11.5), air=(72, 166))}
 OLD_SHED70 = 8.3
-OLD_BOARD_II5_W = 109.0   # previous issue, section 4.2 header: night, Pi 5 W, mean board 94 / 109 C
-chg_lines = ["## Changes in this revision (2026-11-29, after D-015, F-35, F-36)\n",
-             f"1. **Main fuse F301: {R_FUSE_MAIN[0]*1e3:.1f} / {R_FUSE_MAIN[1]*1e3:.1f} mohm** (Littelfuse 0891010 cold typ / at rated current, `battery_side.md` section 5) instead of the ASSUMED 3 / 6 mohm. "
-             f"At {I_A_MAX} A that is {I_A_MAX**2*R_FUSE_MAIN[0]:.2f} / {I_A_MAX**2*R_FUSE_MAIN[1]:.2f} W on the board. J301 is now one contact per pole (2 circuits); the reverse-battery pair Q301 / Q302 is counted.",
-             f"2. **Battery A's leads are a row of their own in the box heat:** 2 x 305 mm 20 AWG, {R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm, {I_A_MAX**2*R_LEADS_A[0]:.2f} / {I_A_MAX**2*R_LEADS_A[1]:.2f} W at {I_A_MAX} A "
-             "(`battery_side.md` section 5), replacing 2 x 203 mm of 18 AWG. Off the board, inside the box. The worst column now puts all of the net battery current, up to "
-             f"{I_A_MAX} A, through battery A (typ still one third). The ASSUMED 50 mohm pack resistance is split out as its own row.",
-             f"3. **Spare outputs at {I_SPARE} A:** {I_SPARE**2*RON_1663[0]:.2f} / {I_SPARE**2*RON_1663[1]:.2f} W each (`spares.md` section 7), was 0.27 / 0.48 W at 3 A. They stay off in the three system cases; the junction table uses the new figure.",
-             f"4. **Pi rail from the revised `pi_rail.md`:** set point {V_PI_SET:.3f} V, {PI_OUT_5A} W out at 5 A, buck + inductor {PI_BUCK_5A[0]:.2f} / {PI_BUCK_5A[1]:.2f} W (was 26.0 W, 1.09 / 1.37 W). "
-             "Inductor copper, ideal-diode FET and harness figures are unchanged there. Not in any table here: the ideal-diode FET's body-diode state, 3.6 to 4.25 W for tens of seconds (`pi_rail.md` section 9), a fault state.",
-             f"5. **Battery A is the CU-JAS351, 57.6 Wh** (D-015): charge allowed {BAT_T_CHG[0]:.0f} to {BAT_T_CHG[1]:.0f} C (upper limit unchanged), it has an NTC lead (R-010 closed), maximum discharge {I_A_MAX} A.",
-             "6. Bank shunt row uses the CSS2H datasheet rating (5 W at a 70 C terminal) instead of the intent's old \"2 W\".",
+OLD_BOARD_II5_W = 137.0   # previous issue, section 4.2 header: night, Pi 5 W, worst column mean board
+i_pv = 7.32               # A, highest input current limit (charger_bq25756.md section 3), for the fuse figures quoted below
+i_sl = 2.2
+chg_lines = ["## Changes in this revision (2026-11-29, after D-014, D-017, F-38, F-39)\n",
+             f"1. **PV fuse F201 is the part named in `B02_pv_input.yaml`, Littelfuse 0451010.MRL: {R_FUSE[0]*1e3:.1f} mohm nominal cold** (`refs/datasheets/txt/littelfuse_451_453.txt` p.2, measured at 10 % of rated current, 25 C; "
+             f"`connectors.md` section 10.3) instead of the ASSUMED {R_FUSE_OLD[0]*1e3:.0f} / {R_FUSE_OLD[1]*1e3:.0f} mohm. **A hot figure is NOT FOUND** (the sheet has no voltage-drop column): the worst column uses "
+             f"{R_FUSE[1]*1e3:.1f} mohm, ASSUMED from the main fuse's hot / cold ratio. At {i_pv} A: {i_pv**2*R_FUSE[0]:.2f} / {i_pv**2*R_FUSE[1]:.2f} W (was {i_pv**2*R_FUSE_OLD[0]:.2f} / {i_pv**2*R_FUSE_OLD[1]:.2f} W).",
+             f"2. **Starlink lead is 20 AWG (D-014):** {R_AWG20*1e3:.1f} mohm/m (physical constant, `battery_side.md` section 1.3) instead of the ASSUMED 18 AWG at {R_AWG18_OLD*1e3:.0f} mohm/m. "
+             f"Wire alone at {i_sl} A: {i_sl**2*0.17*R_AWG20*1e3:.0f} mW (was {i_sl**2*0.17*R_AWG18_OLD*1e3:.0f} mW); the row is dominated by its two contacts. Length (85 mm) still ASSUMED.",
+             f"3. **Battery A input stage per D-017:** Q301 SQJA36EP + Q302 BSC014N06NS, {R_REVBLK[0]*1e3:.2f} / {R_REVBLK[1]*1e3:.2f} mohm for the pair (`battery_input_stage.md` section 4.5) instead of 2 x SQJA36EP "
+             f"({2*RDS_36[0]*1e3:.2f} / {2*RDS_36[1]*1e3:.2f} mohm). At {I_A_MAX} A: {I_A_MAX**2*R_REVBLK[0]*1e3:.0f} / {I_A_MAX**2*R_REVBLK[1]*1e3:.0f} mW (was {I_A_MAX**2*2*RDS_36[0]*1e3:.0f} / {I_A_MAX**2*2*RDS_36[1]*1e3:.0f} mW). "
+             "J301 is the 4-circuit header; it still has one contact per pole in the power path, so the contact term is unchanged. The stage's small parts (68.6 / 91.4 uA standing) are under 2 mW and are not a row.",
+             f"4. **Pi harness from the revised `pi_rail.md`** (20 AWG): {PI_HARNESS_5A[0]:.2f} / {PI_HARNESS_5A[1]:.2f} W at 5 A (was 0.45 / 0.85 W). In the box, not on the board.",
+             "5. Nothing else is touched: charger, boost, Pi buck, spares, always-on and the enclosure model are as in the previous issue.",
              "",
              "**How the headline numbers moved** (typ / worst; inside air = typ losses with nominal coefficients / worst losses with worst coefficients, 45 C outside, shade):\n",
              "| Case | Board total (W), before -> now | Heat in the box (W), before -> now | Inside air at 45 C outside (C), before -> now |",
@@ -876,15 +888,18 @@ for k in ("i", "ii", "iii"):
                      f"{o['air'][0]} / {o['air'][1]} -> **{RES[k][0]['air']:.0f} / {RES[k][1]['air']:.0f}** |")
 d_ii = (CS["ii"][1]["bt"] + CS["ii"][1]["ot"]) - OLD["ii"]["box"][1]
 chg_lines += ["",
-              f"- The typical day and midday barely move (the net battery current is near zero in both). **The night case's worst column rises by {d_ii:.1f} W**: "
-              f"battery A at {CS['ii'][1]['i_a']:.1f} A puts {CS['ii'][1]['other']['Battery A leads, 2 x 305 mm 20 AWG (`battery_side.md` section 5)']:.2f} W into its leads, "
-              f"{CS['ii'][1]['i_a']**2*R_FUSE_MAIN[1]:.2f} W into the fuse and, if the ASSUMED 50 mohm is right, "
-              f"{CS['ii'][1]['other']['Battery A internal resistance (ASSUMED 50 mohm)']:.2f} W into the pack itself.",
+              f"- **No headline number moves by more than 0.03 W or 1 C.** Night case, worst column: {d_ii:+.2f} W in the box "
+              f"(input-stage pair {I_A_MAX**2*(R_REVBLK[1]-2*RDS_36[1])*1e3:+.0f} mW, Pi harness {PI_HARNESS_5A[1]-0.85:+.2f} W, Starlink lead wire {i_sl**2*0.17*(R_AWG20-R_AWG18_OLD)*1e3:+.0f} mW). "
+              f"The PV fuse adds {i_pv**2*(R_FUSE[0]-R_FUSE_OLD[0])*1e3:+.0f} / {i_pv**2*(R_FUSE[1]-R_FUSE_OLD[1])*1e3:+.0f} mW at the highest input current (midday case).",
               f"- Heat the box can shed at 70 C inside and 45 C outside: {OLD_SHED70} W before, {sustain(70, 45):.1f} W now (the enclosure model is unchanged). No conclusion of the previous issue changes.",
               f"- With both spare outputs at {I_SPARE} A as well, add {2*I_SPARE**2*RON_1663[0]:.2f} / {2*I_SPARE**2*RON_1663[1]:.2f} W to any board total.\n"]
 # verdicts of the previous issue's section 4.2 that differ now: (Pi 5 W column worst Tj, verdict), (literal column worst Tj, verdict)
-OLD_V = {"Boost inductor": ((85, "PASS"), (128, "PASS")), "LM5123": ((111, "PASS"), (195, "FAIL")), "TPS56837": ((128, "PASS"), (211, "FAIL")),
-         "Ideal-diode FET": ((111, "PASS"), (194, "FAIL")), "TPS16630": ((114, "PASS"), (198, "FAIL")), "LM5163": ((112, "PASS"), (195, "FAIL"))}
+OLD_V = {"Charger Q1 (buck high side)": ((110, "PASS"), (132, "MARGINAL")), "Charger Q1, bound": ((120, "PASS"), (142, "MARGINAL")), "Charger Q2": ((89, "PASS"), (111, "PASS")),
+         "Charger Q3": ((86, "PASS"), (108, "PASS")), "Charger Q4": ((74, "PASS"), (96, "PASS")), "Charger inductor": ((120, "PASS"), (158, "MARGINAL")),
+         "Boost inductor": ((98, "PASS"), (138, "MARGINAL")), "BQ25756": ((163, "MARGINAL"), (237, "FAIL")), "Boost QL": ((94, "PASS"), (117, "PASS")), "Boost QH": ((74, "PASS"), (98, "PASS")),
+         "LM5123": ((139, "MARGINAL"), (219, "FAIL")), "TPS56837": ((156, "MARGINAL"), (236, "FAIL")), "Pi-rail inductor": ((152, "FAIL"), (232, "FAIL")),
+         "Ideal-diode FET": ((139, "MARGINAL"), (219, "FAIL")), "Switch FETs SQJA36EP": ((145, "PASS"), (226, "FAIL")), "TPS16630": ((144, "MARGINAL"), (224, "FAIL")),
+         "LM5163": ((140, "MARGINAL"), (220, "FAIL")), "PV reverse FET": ((158, "MARGINAL"), (232, "FAIL")), "RP2350": ((139, "MARGINAL"), (219, "FAIL"))}
 moved = []
 for name, _p, _tj, lim, v, p5, lit in VERD:
     for key, ((o5, ov5), (ol, ovl)) in OLD_V.items():
@@ -893,10 +908,8 @@ for name, _p, _tj, lim, v, p5, lit in VERD:
                 moved.append(f"{key} {o5} -> {p5[1]:.0f} C against {lim:.0f} ({ov5} -> {v[1]}, Pi 5 W column)")
             if v[2] != ovl:
                 moved.append(f"{key} {ol} -> {lit[1]:.0f} C against {lim:.0f} ({ovl} -> {v[2]}, literal column)")
-chg_lines += [f"- **Section 4.2, worst column of the night environments:** the box model's own night temperatures with worst losses rise by about "
-              f"{env_of('ii5')[1][1]-OLD_BOARD_II5_W:.0f} C (mean board {OLD_BOARD_II5_W:.0f} -> {env_of('ii5')[1][1]:.0f} C with the Pi at 5 W), because the worst column now carries battery A at {I_A_MAX} A. "
-              "Verdicts that change (typ columns and the design-to column do not): " + "; ".join(moved) + ". "
-              f"More than half of that rise is the ASSUMED 50 mohm pack resistance ({I_A_MAX**2*R_PACK:.2f} of the added W); the pack's real figure is NOT FOUND.\n"]
+chg_lines += [f"- **Section 4.2:** mean board in the night case with the Pi at 5 W, worst column: {OLD_BOARD_II5_W:.0f} -> {env_of('ii5')[1][1]:.0f} C. "
+              "Verdicts that change against the previous issue (all 19 rows compared, both night columns): " + ("; ".join(moved) if moved else "none") + ".\n"]
 out[CHANGES_AT:CHANGES_AT] = chg_lines
 
 pathlib.Path(__file__).with_suffix(".md").write_text("\n".join(out) + "\n")

@@ -6,7 +6,15 @@ Sources: `state/datasheets/tps56837.md`, `lm74700-q1.md`, `hat_plus.md`, `sqja36
 
 **Electrical-table values whose min/typ/max column was confirmed on a rendered page:** TPS56837 p.5 (VFB 0.591 / 0.6 / 0.609 and 0.594 / 0.606, valley limit 6 / 7.2 / 8.5 A and 8 / 9.6 / 11.1 A, EN rising 1.18 typ / 1.26 max, EN falling 1.0 min / 1.07 typ, EN currents typ only, UVLO 4.0 / 4.2 / 4.4 V), p.6 (peak limit 12.75 / 15 / 17.25 A, PG sink 10 mA min, soft-start and UVP rows typ only); LM74700-Q1 p.6 (operating 4 V min, POR rising 3.9 V max, V(AK) regulation 13 / 20 / 29 mV, reverse threshold -17 / -11 / -2 mV, gate source 3 mA min / 11 typ, IQ 80 typ / 130 max uA), p.7 (charge pump 8 V min at 3.2 V, turn-on 10.8 / 12.1 / 12.9 V, turn-off 11.6 / 13 / 13.9 V, VCAP UVLO rising 5.8 / 6.6 / 7.7 V, CATHODE sink 2.2 uA max, reverse turn-off 0.45 typ / 0.75 us max); BSC014N04LS p.4 (VGS(th) 1.2 min / 2 max, RDS(on) 1.5 typ / 1.9 max at 4.5 V, IDSS 1 uA / 100 uA max, Ciss 4300 typ / 6020 max); MWSA1004S-3R3MT p.8 (DCR 11.8 mohm max, Isat 12.8 / 16.0 A, Irms 9.5 / 11.0 A).
 
-## Changes in this revision (2026-11-29, after F-34)
+## Changes in this revision (2026-11-29, after D-014, D-016 F1 rev 3, F-39)
+
+1. **Harness wire is 20 AWG (D-014)**, 33.3 mohm/m, where this calc had 22 AWG at 53 mohm/m. Section 2 and everything that follows from the drop are recalculated: worst drop 190 mV (was 200), typical 104 mV (was 110); harness loss at 5 A 0.42 / 0.81 W (was 0.45 / 0.85). The set point stays 5.160 V: header 4.884 V worst at 5 A (was 4.874), 5.234 V at no load (unchanged).
+2. **Per-circuit connector loading with the final J1001 table** (new section 2.1): +5 V on circuits 13, 14, GND on 4, 5, 12; 2.5 A per +5 V circuit = 56 % of 4.5 A at 20 AWG (it was 71 % of 3.5 A at 22 AWG).
+3. **EN pull-down R1007 is 8.2 k** (was 10.0 k): section 7 table, the force-on divider with R1022 (2.74 V at 3.47 V, 2.51 V worst) and the margin against the RP2350 E9 leak (8 mV) are new. The Pi shutdown-stage pull-down R1019 is 8.2 k too; it is on the MCU side of the gate resistor, forms no divider and enters no number here.
+4. Sensitivity row added: the Micro-Fit specification's own contact and crimp limits at the board end give 211 mV worst and a header of 4.863 V. Baseline unchanged.
+5. PG pull-up note: the conflict with `gpio_map.md` is closed (both 100 k). BOM table: R1007, R1022, R1008, J1001 rows.
+
+### Earlier revision (2026-11-29, after F-34), kept
 
 1. **Set point re-chosen against the Pi's limits** (section 3): 5.160 V nominal (R6 = 75.0 k + 1.00 k, R7 = 10.0 k, 0.1 %) replaces 5.208 V. Limits used: 4.86 V under-voltage corner and 5.25 V working ceiling at the header (`rpi5.md`). Options are shown side by side.
 2. **Input capacitors use the maker's DC-bias data** (section 5): 38 % of nominal at 14.6 V; the count goes from 3 to 5 x 10 uF 50 V 1206.
@@ -24,17 +32,37 @@ Sources: `state/datasheets/tps56837.md`, `lm74700-q1.md`, `hat_plus.md`, `sqja36
 
 Ideal-diode FET: at 5 A the BSC014N04LS drops only 9.5 mV fully on at 25 C (15.2 mV at 125 C, hot factor ASSUMED), which is below the LM74700's 20 mV regulation point. The controller therefore holds the drop at **13 / 20 / 29 mV** (min / typ / max) at every load from 0 to 5 A [calc from p.6, p.15].
 
-Harness assumption (stated, to be confirmed in `out/HARNESS.md`): **2 x 5 V circuits and 3 x GND circuits** (SPEC 1.3), 22 AWG, 53 mohm/m at 20 C (**ASSUMED**), 80 mm (`harness_routes.json`) and the 100 mm limit of MEC-001c. Contact resistance **ASSUMED**: board end 5 typ / 10 max mohm, Pi-header crimp socket 10 typ / 20 max mohm. Board copper **ASSUMED** 1 typ / 2 max mohm each way.
+Harness assumption (stated, to be confirmed in `out/HARNESS.md`): **2 x 5 V circuits and 3 x GND circuits** (SPEC 1.3; J1001 circuits 13, 14 and 4, 5, 12, D-016 F1 rev 3), **20 AWG (D-014)**, 33.3 mohm/m at 20 C (physical constant, solid copper, as `battery_side.md` section 1.3; the previous issue used 22 AWG, 53 mohm/m), 80 mm (`harness_routes.json`) and the 100 mm limit of MEC-001c. Contact resistance **ASSUMED**: board end 5 typ / 10 max mohm, Pi-header crimp socket 10 typ / 20 max mohm. Board copper **ASSUMED** 1 typ / 2 max mohm each way.
 
 | Case | Wire, one circuit (mohm) | One circuit with 2 contacts (mohm) | Loop resistance (mohm) | Harness + copper drop at 5 A (mV) | + FET (mV) | **Total (mV)** |
 |---|---|---|---|---|---|---|
-| typical: 80 mm, 20 C, typ contacts | 4.24 | 19.2 | 18.0 | 90 | 20 | **110** |
-| worst: 100 mm, 60 C, max contacts | 6.13 | 36.1 | 34.1 | 171 | 29 | **200** |
-| worst, if 4 x 5 V and 4 x GND were possible | 6.13 | 36.1 | 22.1 | 110 | 29 | **139** |
+| typical: 80 mm, 20 C, typ contacts | 2.66 | 17.7 | 16.7 | 84 | 20 | **104** |
+| worst: 100 mm, 60 C, max contacts | 3.85 | 33.9 | 32.2 | 161 | 29 | **190** |
+| worst, if 4 x 5 V and 4 x GND were possible | 3.85 | 33.9 | 20.9 | 105 | 29 | **134** |
+| sensitivity: worst, with the Micro-Fit specification limits at the board end (10 mohm contact + 5 mohm crimp, UF3-PS p.12) in place of the ASSUMED 10 mohm | 3.85 | 38.9 | 36.4 | 182 | 29 | **211** |
 
-- The drop is dominated by the **assumed contact resistances**, not by the wire (6.1 mohm of wire against 30 mohm of contacts per circuit in the worst row). The real connector datasheets decide this number.
-- Current per 5 V circuit: 2.50 A; per GND circuit: 1.67 A. The rating of the Pi-end crimp socket and of the Pi's header pins is NOT FOUND in any repo file (`hat_plus.md` section 9), so INT-003 (<= 80 % of terminal rating) cannot be checked yet.
-- The number of 5 V and GND pins on the Pi header is also NOT FOUND in the repo (`hat_plus.md` concern 6); the 4 + 4 row only shows what more circuits would buy.
+- The drop is dominated by the **assumed contact resistances**, not by the wire (3.9 mohm of wire against 30 mohm of contacts per circuit in the worst row). The real connector datasheets decide this number.
+- With 20 AWG the wire is 3.85 mohm per circuit in the worst row against 6.13 mohm with 22 AWG: the loop falls by 1.9 mohm, 9 mV at 5 A.
+- The sensitivity row is not the baseline: it shows that the board-end connector's own specification limits (contact 10 mohm + crimp 5 mohm, maximum initial, `refs/datasheets/txt/molex_ps-43045-001_microfit.txt` p.12) are above the 10 mohm assumed for that end, and would add 21 mV. Section 3 shows what that does to the header voltage.
+- The number of 5 V and GND pins on the Pi header is NOT FOUND in the repo (`hat_plus.md` concern 6); the 4 + 4 row only shows what more circuits would buy.
+
+### 2.1 Current per connector circuit, J1001 (INT-003, CON-006)
+
+J1001 = Molex 43045-1401, table of DECISIONS.md D-016 F1 rev 3 as carried by `B10_pi.yaml`: +5 V on circuits 13 and 14 (top row), GND on circuits 4, 5 (bottom row) and 12 (top row, the only row neighbour of +5 V); 6 and 7 empty; the rest are signals. Rating per circuit at 20 AWG, wire-to-board: 4.5 A (24-circuit column) and 5 A (12-circuit column, interpolated); no 14-circuit column exists, the 24-circuit figure is used (`connectors.md` slot 6; Micro-Fit specification p.8: reference only, 30 C rise, all circuits powered).
+
+| Case | Circuits | Current per circuit | Of 4.5 A | 80 % rule (SPEC 1.3) |
+|---|---|---|---|---|
+| +5 V, 5 A shared equally | 13, 14 | 2.50 A | 56 % | pass |
+| GND, 5 A shared equally | 4, 5, 12 | 1.67 A | 37 % | pass |
+| +5 V, one circuit open: the other carries all of it | 13 or 14 | 5.00 A | 111 % | FAIL |
+| GND, one circuit open: two carry it | two of three | 2.50 A | 56 % | pass |
+| GND, two circuits open | one of three | 5.00 A | 111 % | FAIL |
+
+- **Normal use passes: 2.50 A per +5 V circuit is 56 % of 4.5 A, 1.67 A per GND circuit is 37 %.** With 22 AWG, as this calc assumed before, the +5 V circuits were at 71 % of 3.5 A.
+- Sharing is not guaranteed by the maker (`connectors.md` slot 6: no current-sharing statement found). One open +5 V circuit puts 5 A on the other, 111 % of the 30 C-rise figure: over the rule, not destructive. The two +5 V wires must be the same length (B10_pi.yaml J1001 note). The third GND circuit means one open ground still leaves 2.50 A per circuit (56 %).
+- The table is for all circuits powered; here 5 of 14 carry power current, which is on the safe side (`connectors.md` slot 6).
+- Above 5 A nothing limits the current until the buck's valley limit acts (section 10): the per-circuit figure for that case is given there.
+- **The Pi end is still open:** the rating of the 2.54 mm crimp socket on the Pi's header pins and of the header pins themselves is NOT FOUND in any repo file (`hat_plus.md` section 9), so INT-003 can be checked for the board end only.
 
 ## 3. Feedback divider and output voltage (PWR-007, PWR-018)
 
@@ -42,22 +70,23 @@ Equation 6 (p.18): VOUT = 0.6 V x (1 + R6 / R7), R7 = 10.0 k (Table 7-2, p.19). 
 
 **The Pi's real limits at the header (`rpi5.md` section 2, concerns 2 and 3).** Floor: the Pi 5 flags under-voltage and throttles "below 4.63 V (+/-5%)" ([DOC-PSU], [DOC-CFG]), so a worst-case board can do so at up to **4.86 V** [calc]; Raspberry Pi also says "essential to keep the supply voltage above 4.8 V" ([DOC-CFG]). Ceiling: **no Pi 5 maximum is published**; the only official window is the sister Compute Module 5's "4.75 V to 5.25 V" ([CM5] p.20), taken as the working ceiling of **5.25 V** (`rpi5.md` concern 2). The SPEC's own target is >= 5.0 V at the header at 5 A (SPEC 1.3, MEC-001c).
 
-What is included: VFB 0.591 to 0.609 V over -40 to 150 C (`tps56837.md` p.5), 0.1 % resistors both ways, the ideal-diode FET drop (13 mV minimum at no load, 29 mV maximum at 5 A, section 2), and the harness assumption of section 2 (loop 18.0 mohm typical, 34.1 mohm worst, ASSUMED contacts): 110 mV typical and 200 mV worst at 5 A including the FET. Not included, because no number has been read: output ripple, load-step overshoot and undershoot, the Eco-mode light-load offset, line and load regulation (Figures 7-3, 7-4, p.21).
+What is included: VFB 0.591 to 0.609 V over -40 to 150 C (`tps56837.md` p.5), 0.1 % resistors both ways, the ideal-diode FET drop (13 mV minimum at no load, 29 mV maximum at 5 A, section 2), and the harness assumption of section 2 (loop 16.7 mohm typical, 32.2 mohm worst, ASSUMED contacts): 104 mV typical and 190 mV worst at 5 A including the FET. Not included, because no number has been read: output ripple, load-step overshoot and undershoot, the Eco-mode light-load offset, line and load regulation (Figures 7-3, 7-4, p.21).
 
 | Option | R6 / R7 | Buck output min / typ / max (V) | Header at 5 A, worst drop, min output (V) | Header at 5 A, typical drop, min output / nominal output (V) | Header at no load, max output (V) | Margin to the 4.86 V floor (mV) | Margin to the 5.25 V ceiling (mV) | SPEC >= 5.0 V at 5 A, all corners? | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| A: SPEC value 5.10 V | 75 k / 10 k | 5.015 / 5.100 / 5.186 | 4.815 | 4.904 / 4.990 | 5.173 | -46 | +77 | no | **under the floor at 5 A** |
-| B: previous proposal | 76.8 k / 10 k | 5.121 / 5.208 / 5.295 | 4.921 | 5.011 / 5.098 | 5.282 | +60 | -32 | typical drop only | **over the ceiling at no load** |
-| C: nearest E96 pair to 5.25 V | 78.7 k / 10.2 k | 5.142 / 5.229 / 5.317 | 4.942 | 5.032 / 5.119 | 5.304 | +81 | -54 | typical drop only | **over the ceiling at no load** |
-| D: 75.0 k + 1.00 k in series | 75 k + 1 k / 10 k | 5.074 / 5.160 / 5.247 | 4.874 | 4.963 / 5.050 | 5.234 | +13 | +16 | no | **fits the window** |
-| E: best single E96 pair | 107 k / 14 k | 5.099 / 5.186 / 5.273 | 4.899 | 4.989 / 5.076 | 5.260 | +38 | -10 | no | **over the ceiling at no load** |
+| A: SPEC value 5.10 V | 75 k / 10 k | 5.015 / 5.100 / 5.186 | 4.825 | 4.911 / 4.996 | 5.173 | -37 | +77 | no | **under the floor at 5 A** |
+| B: previous proposal | 76.8 k / 10 k | 5.121 / 5.208 / 5.295 | 4.931 | 5.017 / 5.104 | 5.282 | +69 | -32 | typical drop only | **over the ceiling at no load** |
+| C: nearest E96 pair to 5.25 V | 78.7 k / 10.2 k | 5.142 / 5.229 / 5.317 | 4.952 | 5.038 / 5.126 | 5.304 | +90 | -54 | typical drop only | **over the ceiling at no load** |
+| D: 75.0 k + 1.00 k in series | 75 k + 1 k / 10 k | 5.074 / 5.160 / 5.247 | 4.884 | 4.970 / 5.056 | 5.234 | +22 | +16 | no | **fits the window** |
+| E: best single E96 pair | 107 k / 14 k | 5.099 / 5.186 / 5.273 | 4.909 | 4.995 / 5.082 | 5.260 | +47 | -10 | no | **over the ceiling at no load** |
 
-- **The window is 388 mV wide and this design uses almost all of it**: regulator tolerance band 173 mV (-1.67 % / +1.68 %) plus 187 mV of load-dependent drop. A nominal set point passes both limits only between **5.147 V and 5.176 V** [calc].
+- **The window is 388 mV wide and this design uses almost all of it**: regulator tolerance band 173 mV (-1.67 % / +1.68 %) plus 177 mV of load-dependent drop. A nominal set point passes both limits only between **5.138 V and 5.176 V** [calc].
 - Option A (5.10 V) can put the header at 4.82 V at 5 A with the worst harness: under the 4.86 V under-voltage corner. Options B and C (the previous proposal and above) can reach 5.28 / 5.30 V at no load: over the 5.25 V working ceiling.
-- **The SPEC's "5.0 V at the header at 5 A" cannot be guaranteed under a 5.25 V ceiling with this harness assumption.** It needs a nominal of 5.20 V (typical drop) to 5.29 V (worst drop), against a ceiling-limited maximum of 5.176 V. To guarantee it at 5.176 V the total drop at 5 A must be under 89 mV, i.e. a loop resistance under 12 mohm after the FET's 29 mV [calc]; the assumption here is 18 to 34 mohm. Either the SPEC line becomes "above the Pi's under-voltage threshold", or the harness is made lower-resistance (more 5 V and GND circuits, measured contacts), or a ceiling above 5.25 V is accepted on evidence. Decision for Adi.
-- **RECOMMENDED: option D, R6 = 75.0 k + 1.00 k in series (76.0 k), R7 = 10 k, all 0.1 %: nominal 5.160 V.** Buck output 5.074 to 5.247 V. Header at 5 A: 4.874 V in the worst corner (13 mV above the floor), 5.050 V with nominal parts and the typical drop. Header at no load: 5.234 V at most (16 mV under the ceiling). It is the only option in the table inside both limits; two standard E96 values in series are used because no single E96 pair lands in the 29 mV-wide slot (the best single pair, option E, 107 k / 14 k, gives 5.186 V and misses one limit by 10 mV).
+- **The SPEC's "5.0 V at the header at 5 A" cannot be guaranteed under a 5.25 V ceiling with this harness assumption.** It needs a nominal of 5.19 V (typical drop) to 5.28 V (worst drop), against a ceiling-limited maximum of 5.176 V. To guarantee it at 5.176 V the total drop at 5 A must be under 89 mV, i.e. a loop resistance under 12 mohm after the FET's 29 mV [calc]; the assumption here is 17 to 32 mohm. Either the SPEC line becomes "above the Pi's under-voltage threshold", or the harness is made lower-resistance (more 5 V and GND circuits, measured contacts), or a ceiling above 5.25 V is accepted on evidence. Decision for Adi.
+- **RECOMMENDED: option D, R6 = 75.0 k + 1.00 k in series (76.0 k), R7 = 10 k, all 0.1 %: nominal 5.160 V.** Buck output 5.074 to 5.247 V. Header at 5 A: 4.884 V in the worst corner (22 mV above the floor), 5.056 V with nominal parts and the typical drop. Header at no load: 5.234 V at most (16 mV under the ceiling). It is the only option in the table inside both limits; two standard E96 values in series are used because no single E96 pair lands in the 39 mV-wide slot (the best single pair, option E, 107 k / 14 k, gives 5.186 V and misses one limit by 10 mV).
 - PWR-007 as worded (5.1 V +/-2 %, 5.00 to 5.20 V at the buck): option D's output band is 5.074 to 5.247 V, so it is over the +2 % side by 47 mV in the worst corner. The requirement wording needs the same ruling as before.
-- The margins are 13 and 16 mV, smaller than a plausible ripple or load-step excursion. They are margins on a calculation whose largest term (contact resistance) is assumed. Measure the header voltage at 0 A and 5 A on the first board.
+- The margins are 22 and 16 mV, smaller than a plausible ripple or load-step excursion. They are margins on a calculation whose largest term (contact resistance) is assumed. Measure the header voltage at 0 A and 5 A on the first board.
+- **Sensitivity to the board-end connector's specification limits** (section 2, last row: 10 mohm contact + 5 mohm crimp, maximum initial): worst drop 211 mV instead of 190 mV; option D's header at 5 A in the worst corner would be 4.863 V, 1 mV above the 4.86 V floor. The baseline assumption (10 mohm maximum at that end) is therefore not covered by the maker's own limit; the set point is NOT changed here.
 - Use 0.1 % resistors: 1 % parts widen the output by about +/-1.8 % of the ratio term, more than the whole slot.
 - Cheaper than moving the set point is lowering the drop: confirm the real contact resistances, use the heaviest wire the Pi-end terminal accepts, keep the harness at 80 mm.
 - Feed-forward branch across R6: 150 pF in series with 0 ohm, as TI's 5 V row (100 to 200 pF, Table 7-2, p.19). TI's 49.9 ohm loop-injection resistor above R6 (R5, p.17) is kept for bench loop measurement.
@@ -143,20 +172,23 @@ The TPS56837's EN floats ON: internal pull-up current 1 uA typ below the thresho
 
 | Pull-down to AGND | EN voltage, typ 1 uA | EN voltage if the pull-up were 10 x typ (10 uA, ASSUMED margin) | EN voltage at 40 uA (10 x of pull-up + hysteresis) | Load on the MCU pin at 3.3 V |
 |---|---|---|---|---|
-| 10 k | 10 mV | 100 mV | 400 mV | 330 uA |
+| 8.2 k (R1007, as drawn) | 8 mV | 82 mV | 328 mV | 402 uA |
+| 10 k (previous) | 10 mV | 100 mV | 400 mV | 330 uA |
 | 47 k | 47 mV | 470 mV | 1880 mV | 70 uA |
 | 100 k | 100 mV | 1000 mV | 4000 mV | 33 uA |
 
-- Largest pull-down that still holds OFF with a 10 x margin on the typ current: 100 k [calc]. **Chosen: 10.0 k** (as `calcs/gpio_map.md` GPIO7 `PI_5V_EN`): 10 mV typ, 400 mV even at 40 uA, against 1.0 V. Margin 25 x or more whatever the real maximum is.
-- MCU drive level: RP2350 VOH is 2.62 V minimum on a 3.3 V supply (`rp2350a.md`, DS p.1337, p.1338, Table 1683), above the 1.26 V maximum rising threshold; VOL is 0.5 V maximum, below the 1.0 V minimum falling threshold. 3.3 V is under the 5.5 V recommended and 6 V absolute EN limits (p.4). The 10 k costs 0.33 mA from the always-on rail only while the Pi is on.
-- A blank, resetting or absent MCU leaves the pin high-impedance (RP2350 GPIOs reset to input with pull-down, `rp2350b.md` pin table), so the 10 k wins: rail OFF. The pull-down sits at the buck's AGND, not at the MCU.
+- Largest pull-down that still holds OFF with a 10 x margin on the typ current: 100 k [calc]. **R1007 = 8.2 k** (`B10_pi.yaml` since F-39, CRITIC revision M1; was 10.0 k): 8.2 mV typ, 328 mV even at 40 uA, against 1.0 V. Margin 3 x at 40 uA, whatever the real maximum is (it was 25 x with 10 k).
+- **Against RP2350 erratum E9** (`rp2350a.md` 6a, DS p.1359, p.1360: an A2 pad with its input buffer on, between VIL and VIH, sources "typically around 120 uA"; "8.2 k or less will overcome" it): if that current still flowed through R1007, EN would sit at (120 + 1) uA x 8.2 k = **0.992 V against the 1.00 V guaranteed-off level: 8 mV of margin**, on a typical-only leak figure and a 1 % resistor (1.002 V at +1 %). With 10 k it was 1.21 V (over). The rising threshold is 1.18 V typ / 1.26 V max, so the rail would not START from that state, but a rail already on is only guaranteed to stop below 1.0 V. 4.7 k would give 0.57 V. The erratum gives no pad voltage for 8.2 k; the leak is absent after reset (input enable clear), so a blank MCU is not affected. F-39 open point: bench check on an A2 part.
+- MCU drive level: RP2350 VOH is 2.62 V minimum on a 3.3 V supply (`rp2350a.md`, DS p.1337, p.1338, Table 1683), above the 1.26 V maximum rising threshold; VOL is 0.5 V maximum, below the 1.0 V minimum falling threshold. 3.3 V is under the 5.5 V recommended and 6 V absolute EN limits (p.4). R1007 costs 0.40 mA from the always-on rail only while the Pi is on (0.33 mA with 10 k).
+- A blank, resetting or absent MCU leaves the pin high-impedance (RP2350 GPIOs reset to input with pull-down, `rp2350b.md` pin table), so the 8.2 k wins: rail OFF. The pull-down sits at the buck's AGND, not at the MCU.
+- **Force-on jumper JP1001 (REL-009, D-016 F9): +3V3_AON through R1022 2.2 k against R1007 8.2 k.** EN = 2.74 V at a 3.47 V rail, 2.60 V at 3.30 V, 2.51 V at 3.2 V with both resistors 1 % the wrong way [calc]; with 10 k it was 2.84 / 2.70 V. All above the 1.26 V maximum rising threshold (2.0 x) and under the 5.5 V recommended maximum (p.4). The jumper takes 0.33 mA from the always-on rail while fitted. It works only while the MCU pin is high-impedance: a pin driving low wins, sinking 1.6 mA through R1022.
 - Watchdog power-cycle (MCU-005): the MCU drives `PI_5V_EN` low; the buck stops and its 200 ohm SW discharge (p.15) empties the buck-side capacitors (time constant 10 ms). **The ideal diode blocks that discharge from the Pi side**, so the Pi-side 22 uF and the Pi's own capacitors are emptied only by the Pi's load. Firmware should hold EN low for a fixed time (seconds) rather than rely on a voltage reading.
-- EN must never be tied to VBAT (14.6 V against a 6 V absolute maximum, p.4). The force-on jumper (REL-009) must lift EN from the always-on 3.3 V rail through a resistor.
+- EN must never be tied to VBAT (14.6 V against a 6 V absolute maximum, p.4): the force-on jumper lifts EN from the always-on 3.3 V rail through R1022, as above.
 
 ## 8. PG pull-up
 
 - Open drain, sinks 10 mA minimum, pull-up to a rail below 5.5 V; TI recommends 100 k (p.15, p.6). **Chosen: 100 k to +3V3_AON** (TI's value).
-- `calcs/gpio_map.md` GPIO8 currently says 10 k. PG is LOW whenever EN is low and VIN is present (p.16), which is the normal state with the Pi off and the load disconnect closed: 10 k would burn 330 uA of the always-on rail there, 100 k burns 33 uA. Both count against the 1 mA idle budget (PWR-010). Zero-cost option: no external resistor, MCU internal pull-up enabled only while reading.
+- `calcs/gpio_map.md` GPIO8 says 100 k as well (R1008). PG is LOW whenever EN is low and VIN is present (p.16), which is the normal state with the Pi off and the load disconnect closed: 10 k would burn 330 uA of the always-on rail there, 100 k burns 33 uA. Both count against the 1 mA idle budget (PWR-010). Zero-cost option: no external resistor, MCU internal pull-up enabled only while reading.
 - PG is high-impedance (reads "good") when the buck's VIN is below 2 V (Table 6-2, p.16): firmware must qualify PG with EN and the load-disconnect state (`tps56837.md` concern 9).
 
 ## 9. Ideal diode on the 5 V rail: LM74700-Q1 + BSC014N04LS (PRT-006)
@@ -179,7 +211,7 @@ Topology as the datasheet's Figure 10-1 (p.16): buck output to FET source and AN
 - Diode drop at 5 A: 0.72 V typical, 0.85 V on the "25 C, max" curve, 0.55 V typical at 150 C (Diagram 12, p.8 [curve]). **Dissipation 3.6 to 4.25 W**, against 0.145 W when enhanced and against the FET's 2.5 W rating at 25 C ambient on 6 cm2 (p.3).
 - Steady state at 45 C ambient and 50 K/W: 258 C with the 25 C diode drop, about 183 C even allowing for the drop falling as it heats: **above the 150 C maximum either way. The state cannot be continuous at 5 A.** For the 130 C limit the FET may dissipate 1.7 W, i.e. about 2.0 A through the diode (at the 5 A drop; the drop at lower current was not read), or it needs 20 K/W or better to ambient.
 - **How long it can last at 5 A:** case (a), 5.8 ms, deposits 25 mJ; the junction rises at most RthJC x P = 5.5 C above the case. No concern. Case (b): the junction follows the board copper. With an ASSUMED lumped heat capacity of 2.2 J/K for the FET's 6 cm2 of board (FR4 and copper, not from any datasheet) the time constant is 110 s and the junction reaches 130 C after about **52 s from a 45 C start, 40 s from a 60 C board** [calc, first-order]. Treat it as tens of seconds, and design for the state to be ended within 10 s.
-- What the Pi sees meanwhile: buck output minus 0.72 to 0.85 V minus the harness, about 4.05 to 4.35 V at the header at 5 A: under the 4.86 V under-voltage level, so the Pi throttles or resets and its current falls, which eases the FET.
+- What the Pi sees meanwhile: buck output minus 0.72 to 0.85 V minus the harness, about 4.06 to 4.36 V at the header at 5 A: under the 4.86 V under-voltage level, so the Pi throttles or resets and its current falls, which eases the FET.
 - **The MCU cannot see this state with the present nets**: the 5 V sense divider is on the ANODE side (section 9, last bullets), which still reads a normal buck voltage, and PG stays high. Ways to end it within 10 s: (1) a second, megohm-range sense divider on +5V_PI (it would draw a few uA from the Pi's own USB-C supply when our rail is off); (2) firmware treats a lost Pi heartbeat while PG is good as this fault and drops `PI_5V_EN`; (3) accept and rely on the bring-up check below. Decision needed.
 - Bring-up check: measure ANODE to CATHODE at 0.1 A and 5 A; it must read 13 to 29 mV, not 0.7 V.
 
@@ -193,7 +225,7 @@ Topology as the datasheet's Figure 10-1 (p.16): buck output to FET source and AN
 
 ## 10. Overcurrent behaviour without the eFuse (PRT-005)
 
-- The only current limit left is the buck's valley limit, 6 / 7.2 / 8.5 A (p.5). The load current at which it starts to act is the valley limit plus half the ripple (p.15): **6.6 A at the least, 9.8 A at the most** [calc]. Between 5 A and that, nothing limits: each of the 2 harness 5 V circuits can carry up to 4.9 A continuously. The eFuse would have limited at a set value near 5.5 A.
+- The only current limit left is the buck's valley limit, 6 / 7.2 / 8.5 A (p.5). The load current at which it starts to act is the valley limit plus half the ripple (p.15): **6.6 A at the least, 9.8 A at the most** [calc]. Between 5 A and that, nothing limits: each of the 2 harness 5 V circuits (J1001 13, 14) can carry up to 4.9 A continuously, **108 % of the 4.5 A connector figure** (20 AWG, 24-circuit column, section 2.1), and each of the 3 GND circuits 3.3 A (72 %). The eFuse would have limited at a set value near 5.5 A.
 - Hard short on the harness: the output falls below 65 % and after 256 us the buck stops, waits 10.5 x tSS = 49 ms and retries with a 4.7 ms soft start (p.6, p.15), for ever (non-latching). During each retry the inductor peak is at most 11.0 A. On-fraction about 9 %, so the short carries roughly 0.8 A average and 2.9 A RMS [calc]: the wiring and the FET survive it indefinitely.
 - Does the battery bus sag? No. A buck is a current-limited source: the most it can take from the bus is at the edge of the limit, 3.4 V x 9.8 A / 0.9 = 36 W, i.e. 4.0 A at 9.2 V, against 2.9 A at normal full load. Into a dead short the output power, and with it the bus current, is far lower. The MCU's supply is behind its own OR diode and input capacitors (`calcs/always_on.md`). **PRT-005 is met for this block on paper**; a bench short test is still needed.
 - What is lost with the eFuse, plainly: (a) an adjustable limit close to 5 A; (b) a FLT pin that reported overcurrent and reverse blocking; (c) **over-voltage cut-off**: if the buck's high-side FET fails short the Pi sees battery voltage; the buck's own OVP (125 %, p.6) only stops switching and cannot help. The TPS25947 had an OVLO pin for this (`tps25947.md` concerns 6, 7). The LM74700 has none. See concern 5.
@@ -210,7 +242,7 @@ Output 25.8 W at 5.16 V. Buck efficiency from Figure 7-2 (p.21): 96 % (+/-1 %) a
 | of which IC conduction, 25 C typ RDS(on) | 0.35 | 20.4 / 9.5 mohm, duty 0.40 (p.5); rises with temperature |
 | Ideal-diode FET | 0.10 typ / 0.145 max | section 9 |
 | LM74700 | 0.7 mW | IQ 130 uA max at 12 V (p.6); Figure 7-2 (p.8) [curve] shows a peak of several hundred uA near a 4 to 5 V anode, still under 4 mW |
-| Harness and contacts | 0.45 typ / 0.85 worst | section 2 (ASSUMED resistances); outside the board |
+| Harness and contacts | 0.42 typ / 0.81 worst | section 2 (ASSUMED resistances); outside the board |
 
 Battery current at 5 A and 96 %: 2.92 A at 9.2 V, 2.10 A at 12.8 V, 1.84 A at 14.6 V. Board loss in this block about 1.18 W; battery-to-header efficiency about 94 % typical.
 
@@ -233,21 +265,21 @@ Nothing in this calc changes the finding in `hat_plus.md` (section 4.6, concern 
 
 ## CONCERNS
 
-1. **Set point re-chosen against the Pi's limits: 5.160 V (75.0 k + 1.00 k over 10.0 k, 0.1 %).** Header 4.874 V worst at 5 A (floor 4.86 V), 5.234 V at no load (ceiling 5.25 V): margins of 13 and 16 mV, with ripple and transients not included. The previous 5.208 V proposal could reach 5.28 V at no load. **The SPEC's 5.0 V at the header at 5 A is not guaranteed** (4.96 V in the min-output corner with the typical drop); it needs a nominal of 5.20 to 5.29 V, above what the ceiling allows (5.176 V). PWR-007's +2 % side is exceeded by 47 mV. Adi must rule on the SPEC line, the ceiling, or the harness.
+1. **Set point re-chosen against the Pi's limits: 5.160 V (75.0 k + 1.00 k over 10.0 k, 0.1 %).** Header 4.884 V worst at 5 A (floor 4.86 V), 5.234 V at no load (ceiling 5.25 V): margins of 22 and 16 mV, with ripple and transients not included. The previous 5.208 V proposal could reach 5.28 V at no load. **The SPEC's 5.0 V at the header at 5 A is not guaranteed** (4.97 V in the min-output corner with the typical drop); it needs a nominal of 5.19 to 5.28 V, above what the ceiling allows (5.176 V). PWR-007's +2 % side is exceeded by 47 mV. Adi must rule on the SPEC line, the ceiling, or the harness.
 2. **The 5.25 V ceiling is the Compute Module 5's figure, not a Pi 5 figure** (`rpi5.md` concern 2); no Pi 5 maximum is published. The floor (4.86 V) is the top of the under-voltage warning band, not a reset voltage. PWR-018's "within the Pi 5 input limits (cited)" can only be cited against those two numbers.
-3. **The drop budget rests on assumed numbers**: 22 AWG at 53 mohm/m, contact resistances of 10 and 20 mohm max, 2 x 5 V + 3 x GND circuits. Contacts are 83 % of each circuit's resistance. The connector and terminal datasheets are not in the repo.
-4. **2.5 A per 5 V circuit through the Pi header.** The header-pin and crimp-socket current ratings and the number of 5 V / GND header pins are NOT FOUND in the repo; INT-003 is unchecked and may fail.
+3. **The drop budget rests on assumed contact resistances**: 10 mohm max at the board end and 20 mohm max at the Pi end, 2 x 5 V + 3 x GND circuits of 20 AWG (33.3 mohm/m). Contacts are 89 % of each circuit's resistance. The Micro-Fit specification allows 10 mohm contact + 5 mohm crimp at the board end (p.12): with that the worst-corner header voltage is 4.863 V, above the 4.86 V floor by 1 mV (section 3). The Pi-end socket has no datasheet in the repo.
+4. **Connector loading, board end: 2.5 A per +5 V circuit is 56 % of 4.5 A and passes; one open +5 V circuit is 111 %, and a partial short just under the buck's limit is 4.9 A per circuit, 108 %** (sections 2.1, 10). Pi end: the header-pin and crimp-socket current ratings and the number of 5 V / GND header pins are NOT FOUND in the repo; INT-003 is unchecked there and may fail.
 5. **No over-voltage protection for the Pi.** A shorted high-side FET in the buck puts up to 14.6 V on the Pi; the eFuse's OVLO is gone and the LM74700 has none. Options for Gate 1: accept, or add a 5 V crowbar / OVP stage after the diode (not designed here).
 6. **Overcurrent is loose.** Limiting starts between 6.6 and 9.8 A, not at 5 A; a partial short can run 4.9 A per 5 V wire for ever. A dead short hiccups at about 2.9 A RMS. No fault flag except PG.
 7. **FET is below TI's RDS(on) window** (1.9 mohm against 4 to 10 mohm): the LM74700 runs in regulated mode at all loads. Drop 13 to 29 mV, loss 0.145 W max: good numbers, but a use TI's selection rule does not describe. Check on the bench: FET drop at 0.1 A and 5 A, a 0 to 5 A load step, and USB-C plug-in while loaded. An in-window alternative would be a 4 to 8 mohm logic-level 30 or 40 V FET (none read).
 8. **Charge-pump voltage at a 5 V anode is not specified.** Guaranteed >= 8 V at 3.2 V and 10.8 V at 12 V (p.7); nothing in between. The margin over the 7.7 V release threshold is 0.3 V at the 3.2 V point. Measure VCAP - ANODE at 5.0 V in on the first board.
-9. **EN pull-up currents are typ only** (1 uA, 3 uA; no max, p.5). The 10 k pull-down has a 25 x margin against 40 uA, so the OFF default does not depend on the missing maximum.
+9. **EN pull-up currents are typ only** (1 uA, 3 uA; no max, p.5). The 8.2 k pull-down has a 3 x margin against 40 uA, so the OFF default with a blank MCU does not depend on the missing maximum. **Against the RP2350 E9 leak the margin is 8 mV** (0.992 V against 1.00 V, typical leak figure): not a pass on numbers (section 7).
 10. **Inductor fails the 80 % rule in a fault.** With the part's own roll-off curve the fault peak is 11.6 to 11.9 A, 93 % of the 12.8 A figure (margin 8 %); normal operation is 50 %. Soft saturation and the 12.75 A peak limit bound it, so it is a derating failure, not a collapse. Vishay IHLP4040DZER3R3M01 (C845075, stock 509, 18.6 A typ) passes at 63 % but is 4 x the price, 14.4 mohm, a different footprint and barely in stock. Choose: accept the Sunlord part with the fault-only excursion logged, or change part. Sunlord data is catalogue-only, consumer grade, no core-loss data.
 11. **Input capacitors go from 3 to 5.** The 10 uF 50 V 1206 keeps 38 % at 14.6 V (maker's typical curve): 3 parts are 10.2 uF with tolerance, at TI's 10 uF floor. 5 parts give 13.7 uF with every derating and 182 mV of input ripple against an ASSUMED 200 mV target. Output capacitors still rest on TI's statement (35 uF for two parts at 5 V), not a maker's curve.
 12. **Body-diode state of the ideal-diode FET: 3.6 to 4.25 W at 5 A, sustainable for tens of seconds only** (about 40 to 52 s on an assumed heat capacity; steady state would be 258 C). Harmless for the 5.8 ms of each start. The MCU cannot detect it with the present nets (sense divider on the ANODE side). Pick a detection route (section 9) or accept.
 13. **Thermal passes only with copper.** 137 C on a via-less JEDEC board at 95 % (limit 130 C), 77 C on EVM-class copper, 83 C from a 60 C board. No efficiency data at 9.2 V or 14.6 V.
 14. **Ripple "within Pi spec" (PWR-007) cannot be closed**: the Pi's ripple limit is NOT FOUND in the repo and Eco-mode light-load ripple has no datasheet equation. Bench measurement.
-15. **PG pull-up conflict with `gpio_map.md`** (10 k there, 100 k here): 10 k costs 330 uA from the always-on rail whenever the Pi is off with the bus live.
+15. PG pull-up: `gpio_map.md` and `B10_pi.yaml` (R1008) now both say 100 k, as here; the earlier conflict (10 k in the map, 330 uA) is closed. 100 k costs 33 uA whenever the Pi is off with the bus live.
 16. **The ideal diode stops the buck's discharge resistor from emptying the Pi side**, so a watchdog power-cycle must be timed, not voltage-sensed; and any load placed on the Pi side of the FET drains the Pi's USB-C supply.
 17. **INT-008 is a software item** (EEPROM class / overlay / bootloader setting) that this calc cannot pass; `hat_plus.md` concern 1 stands.
 
@@ -267,8 +299,10 @@ Nothing in this calc changes the finding in `hat_plus.md` (section 4.6, concern 
 | C in | 5 x 10 uF + 0.1 uF | 50 V X7R 1206 CL31B106KBHNNNE + 50 V X7R 0402 | C89632, 455,617 | was 3; 0.1 uF across pins 8 / 9 |
 | C boot + R4 | 0.1 uF + 0 ohm | 50 V X7R 0402 | generic |  |
 | C SS | 47 nF | X7R 0402 | generic | 4.7 ms |
-| R EN pull-down | 10.0 k | 1 % | generic | to AGND; MCU GPIO7 drives EN |
-| R PG pull-up | 100 k | 1 % | generic | to +3V3_AON (gpio_map says 10 k) |
+| R EN pull-down (R1007) | 8.2 k | 1 % | generic | to AGND; MCU GPIO7 drives EN. Was 10.0 k (F-39) |
+| R force-on (R1022) + JP1001 | 2.2 k | 1 % | generic | +3V3_AON to EN through a normally open jumper (D-016 F9) |
+| R PG pull-up (R1008) | 100 k | 1 % | generic | to +3V3_AON |
+| J1001 | Molex 43045-1401 | 14 circuits, 4.5 A per circuit at 20 AWG (24-circuit column) | C587604, 845 (connectors.md slot 6) | +5 V on 13, 14; GND on 4, 5, 12 (D-016 F1 rev 3) |
 | U (ideal diode) | LM74700QDBVRQ1 | SOT-23-6, EN tied to ANODE | C2941042, 6,295 |  |
 | Q (ideal diode) | BSC014N04LS | 40 V, 1.9 mohm max at 4.5 V, TDSON-8 | C2760081, 7,554 | source = buck output |
 | C VCAP | 0.1 uF | 50 V X7R 0603 | generic | VCAP to ANODE |
