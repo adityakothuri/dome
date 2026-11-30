@@ -455,3 +455,13 @@ Evidence: `state/CRITIC/2026-11-30_layout_R4.md`. Both checkers reproduce the re
 - The two failures round 4 admitted are the minor ones: battery return 40 mV at 7 A; the flow runs are acceptable electrically.
 - Earlier review: C1, C2, H4, H5, H8, H9 cured; H1 moved under the Pi buck; H2, H7 partly; H3, H6 not cured.
 Next: fifth round against this list.
+
+## F-55  HIGH  Heat calc re-run for the new enclosure; stale constants refreshed (closes F-51)
+Evidence: `state/calcs/thermal.md` (changes block lists every model change), `boost_lm5123.md`, `wing_ntc.md`, `battery_input_stage.md`, `battery_side.md`, `port_switch.md`. Figures typ / worst, 45 C outside.
+- Box sheds 11.0 W (6.8 to 13.9) at 70 C inside (was 8.3 W); 9.0 W if no heat takes the Pi post. Most of the gain rests on an assumed half of the Pi's heat leaving through the post.
+- Typical day: 9.2 / 11.9 W in the box, inside air 66 / 89 C (was 72 / 167). Starlink + Pi at night: 33.5 / 39.7 W, 122 / 211 C. Full charge + loads: 38.1 / 43.5 W, 124 / 197 C. A 25 W Pi still cannot be cooled. R-011 stays open.
+- Bus copper adds 0.36 / 0.46 W (typical day), 1.97 / 2.48 W (night), 2.56 / 3.24 W (midday).
+- Lid blocks: "FETs only" (69 to 78 mm2) and "with ceramics" (296 mm2) come out nearly equal: charger Q1 92 / 112 C and 93 / 112 C at the design-to set (lid 70 C, board 85 C). A stepped block is best (90 / 109 C). The 1.5 mm pad named for the large blocks does not reach the FET tops (gap about 2.5 mm): Q1 99 / 122 C with it. Q1 at full board load with the Pi at 5 W: PASS to MARGINAL (99 / 136 C against 130).
+- The FET junction-to-top resistance is in neither FET datasheet file (10 to 30 K/W assumed); it decides the "FETs only" result. No datasheet file for battery A exists in `state/datasheets/`; the 45 C charge limit is carried as given.
+- `boost_lm5123`: the SS54 clamp against the LM74910's -1 V pin limit goes from "unknown at 36 A" to "not shown to be met, probably exceeded" (typical curve already 1.00 V at 20 A where the plot ends). Needs a part with a lower drop, a second diode, or a bench capture.
+- `wing_ntc`: error at 70 C grows from 6.9 to 8.2 C; unchanged (2.8 C) at the 0 and 45 C charge limits. Battery stage and port switch: no verdict change; dock headers named Molex 39-30-1020 (trip 10.72 A is 86 % of the contact rating).

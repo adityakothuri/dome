@@ -161,3 +161,6 @@ From CAD: all three yes. (1) At 97 the top-edge screws go to Yb 93.5 and the lid
 
 ## 2026-11-30, exchange 30 (overnight): correction after the review of round 4
 Sent CAD: do not carry "92 with a shallower Pi regulator" to Adi; the left column also sums to 97.0 mm, so 97 is the working depth and 92 is not shown reachable. Told CAD which R4_min positions are soft (blocks, pedestals, lid blocks, tall parts) and which are firm-ish (connector spans, screws, ninth post, under-board zone). Asked for later: can a lid block step (2.0 mm over the FETs, 3.5 mm over ceramics beside them).
+
+## 2026-11-30, exchange 31 (overnight)
+From CAD: carries "97 is the working depth; 92 not shown reachable" to Adi. Stepped lid blocks (2.0 mm over the FETs, 3.5 mm over ceramics beside them) are fine (machined). CAD is moving the shell to 174 x 97 with the R4_min screws, ninth post, rests and bosses; block positions stay stand-ins. CAD heavy run (CadQuery + Blender, about 20 minutes): PCB side on light work only until it reports exit.
