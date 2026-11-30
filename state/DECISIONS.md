@@ -194,6 +194,19 @@ What changes on the board:
 7. Two dock pins in parallel per pole: worst split about 5 A on one pin (69 % of the de-rated figure), one pin open 97 %. Exception to the no-sharing rule for Adi.
 8. Charge temperature limit: none published for either pack; 45 C kept as an assumption.
 
+## D-019  Open items for Adi from the night of 29 to 30 Nov (both sessions worked on assumptions; nothing here is approved)
+1. **Board depth.** The circuit blocks, drawn from real part sizes, do not fit 174 x 66.5 on one side or two (`state/placement/PACKING.md`). The board has to grow toward the top edge, to somewhere between about 76 and 92 mm (1 mm of kit height per mm), with three low blocks under the board, or more depth with nothing under it. Number follows from the second packing round.
+2. **Battery A leads land in the middle of the connector edge** (Xb 84 to 98) instead of the right-hand bay, so power flows one way across the board. The enclosure side says this works.
+3. **Outside environment sensor.** The enclosure side reports you dropped its socket ("I only need AudioMoth and power"). It is still in the SPEC (B16, CON-007) and in the netlist. Drop it from the board too?
+4. **Service USB-C** becomes a vertical socket used with the lid off (no wall opening exists for it).
+5. **Charge current with no firmware:** about 2.2 A recommended instead of 3.0 A (F-43). **8 A charge state** exceeds pack A's maximum even with all three packs.
+6. **Always-on supply's lockout** overlaps the pack's last volt (F-43).
+7. **Pack A's temperature sensor lead** to the charger is unprotected against touching pack + (F-43).
+8. **Dock connector:** two pins in parallel per pole without the maker's word; six-pin Maxnetic carries the wing sensors.
+9. **Two-sided assembly** (three low blocks under the board) if the depth is to stay under about 90 mm.
+10. **Disk space on the Mac:** about 600 MB free; both sessions were stopped by it for part of the night. Nothing was deleted. The enclosure session's size list is in `state/CAD_SYNC.md`.
+11. LM5163 footprint deviation (0.50 mm PV clearance copy) and the hand-fitted Molex Mini-Fit headers (not in JLC's assembly list): see F-47.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)
