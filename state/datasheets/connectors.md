@@ -276,6 +276,7 @@ Mechanical (UF3-RA p.1 image, UF3-REC p.1 image):
 |---|---|
 | Header height | 7.37 mm body, 8.77 mm over the latch ramp (7.37 + 1.40) |
 | Header depth | 9.91 mm body, 12.24 mm over the tails |
+| Tail below the seating plane | 3.18 mm (2-place dimension, general tolerance +/-0.25): 1.6 mm past a 1.57 mm board, 1.86 mm at most; the board peg is drawn about as long | SD-43045-001 rev H1 sheet 1, side view (`refs/datasheets/molex_sd-43045_microfit_ra_header.pdf`); read 30 Nov 2026, round 9 |
 | Width "A" | 2 ckt 6.65, 4 ckt 9.65, 6 ckt 12.65, 14 ckt 24.65 mm |
 | Holes | pins dia 1.02 +/-0.05, 3.00 pitch, rows 3.00 apart; front row 4.32 +/-0.08 from the peg line; pegs dia 3.00 +/-0.05: two pegs "C" apart from 8 circuits up (C = 13.70 mm for 14 ckt), a single peg on the 2, 4 and 6 circuit layouts (drawn with a 1.50 +/-0.05 offset on the 4-circuit layout); recommended board 1.57 mm |
 | Placement rule | header within 10.16 mm max of the PCB edge so the receptacle clears the board | UF3-RA note 7 |

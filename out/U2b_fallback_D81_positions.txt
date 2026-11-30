@@ -1,0 +1,168 @@
+POSITION LIST U2b_fallback: outline U2, band depth D = 81 mm. Frame: Xb 0 = right end of the band, Yb 0 = the band's lower edge. NOT a placement.
+
+fill (top-side module boxes and reserved rectangles / region area):
+  band Xb 0..174, Yb 0..81      14094 mm2, boxes   9431 mm2 = 66.9 %; under the board 1683 mm2
+  right leg                      2580 mm2, boxes   1778 mm2 = 68.9 %
+  left leg                       2580 mm2, boxes   1809 mm2 = 70.1 %
+  whole board                   19254 mm2, boxes  13019 mm2 = 67.6 %
+
+connectors (plug edge, span along that edge, footprint depth into the board):
+  conn_pi        J1001  band lower edge  Xb   27.00..  53.16   reaches Yb 18.17   
+  conn_starlink  J1201  band lower edge  Xb   54.16..  65.32   reaches Yb 20.67   
+  conn_battery   J301   band lower edge  Xb   76.90..  87.16   reaches Yb 25.25   
+  conn_battery2  J321   band lower edge  Xb   88.16..  98.42   reaches Yb 25.25   PROVISIONAL
+  conn_pv        J201   ?                Xb  -15.25..  -0.44   reaches Yb 0.00   
+  conn_dockL     J431   ?                Xb  182.85.. 189.25   reaches Yb 0.00   
+
+screws and posts (M3; 6.5 mm keep-out on top, 7 mm post under):
+  H1   Xb   -8.00, Yb  -56.50   offered (-12.5, -56.5), MOVED 4.5 mm to a free place
+  H4   Xb  186.50, Yb  -56.50   offered position
+  H7   Xb   15.50, Yb   77.50   offered (3.5, 77.5), MOVED 12.0 mm to a free place
+  H8   Xb   91.00, Yb   77.50   offered (87.0, 77.5), MOVED 4.0 mm to a free place
+  H9   Xb  170.50, Yb   77.50   offered position
+  P1   Xb   69.00, Yb    3.50   ADDED post for the 45 mm reach rule (worst point was (56, 0) at 85.0 mm)
+  P2   Xb  129.50, Yb   30.00   ADDED post for the 45 mm reach rule (worst point was (144, 7) at 75.1 mm)
+  P3   Xb   30.00, Yb   22.00   ADDED post for the 45 mm reach rule (worst point was (1, 11) at 68.1 mm)
+  P4   Xb  178.00, Yb   -3.50   ADDED post for the 45 mm reach rule (worst point was (178, 0) at 57.0 mm)
+  P5   Xb  -12.50, Yb  -29.00   ADDED post for the 45 mm reach rule (worst point was (-16, -4) at 52.8 mm)
+  P6   Xb  166.50, Yb  -46.00   ADDED post for the 45 mm reach rule (worst point was (147, -36) at 44.5 mm)
+  NOTE offered screw (23.5, -56.5): NO free place within 12 mm
+  NOTE offered screw (150.5, -56.5): NO free place within 12 mm
+  NOTE offered screw (3.5, 22.0): NO free place within 12 mm
+  NOTE offered screw (170.5, 22.0): NO free place within 12 mm
+
+rests (4 mm round, under the board):
+  R1   Xb   88.16, Yb   26.75   for conn_battery2
+
+pedestals (underside 7.5 mm above the board, 1.0 mm pad on the 6.5 mm inductor):
+  Xb   30.70..  45.70, Yb   49.89..  63.69   charger inductor L101
+  Xb  147.53.. 161.33, Yb  -22.74..  -7.74   boost inductor L1201
+
+stepped lid blocks (one machined block per FET pair):
+  charger: charger buck leg Q101 + Q102
+      2.0 mm step  Xb   17.11..  29.87, Yb   52.74..  58.84  pad 0.80 mm on the FETs
+      3.5 mm step  Xb   10.11..  30.11, Yb   48.24..  63.09  pad 1.40 mm on the ceramics
+  charger: charger boost leg Q103 + Q104
+      2.0 mm step  Xb   47.73..  59.19, Yb   52.74..  58.84  pad 0.80 mm on the FETs
+      3.5 mm step  Xb   46.23..  66.19, Yb   48.24..  63.09  pad 1.70 mm on the ceramics
+  boost: boost pair Q1203 + Q1204
+      2.0 mm step  Xb  148.30.. 159.62, Yb  -29.89.. -23.73  pad 0.90 mm on the FETs
+      3.5 mm step  Xb  147.56.. 167.37, Yb  -38.14.. -23.24  pad 1.40 mm on the ceramics
+
+lid bosses (top wall, 9 wide, 7 deep): Xb 22.75..31.75; Xb 122.75..131.75   (enclosure's pair is Xb 42.50..51.50 and 122.50..131.50; this is the nearest pair 100 to 130 mm apart with nothing too tall under it, 3 mm from lid blocks and clear of the screw heads)
+
+parts counting over 5.0 mm (GH top entry = 7.3 mated + 5 wire = 12.3):
+  F301    15.0 mm (counts 15.0) at Xb    88.8, Yb   33.0  in1           top, band
+  F321    15.0 mm (counts 15.0) at Xb   111.8, Yb   33.0  in2           top, band
+  J101     4.2 mm (counts 12.3) at Xb    71.1, Yb   10.3  ntc1          top, band
+  J102     4.2 mm (counts 12.3) at Xb    71.1, Yb   17.2  ntc2          top, band
+  J1401    4.2 mm (counts 12.3) at Xb   167.9, Yb   45.0  audiomoth     top, band
+  J1402    4.2 mm (counts 12.3) at Xb   152.3, Yb   45.0  audiomoth     top, band
+  J1701    4.2 mm (counts 12.3) at Xb   167.3, Yb   59.6  button        top, band
+  J402     4.2 mm (counts 12.3) at Xb    20.7, Yb   -1.0  port1         top, leg
+  J432     4.2 mm (counts 12.3) at Xb   165.7, Yb   16.0  port2         top, band
+  C101    12.0 mm (counts 12.0) at Xb     5.3, Yb   39.5  charger       top, band
+  C102    12.0 mm (counts 12.0) at Xb     5.3, Yb   52.1  charger       top, band
+  C103    12.0 mm (counts 12.0) at Xb     5.3, Yb   64.7  charger       top, band
+  C104    12.0 mm (counts 12.0) at Xb    14.4, Yb   39.5  charger       top, band
+  C105    12.0 mm (counts 12.0) at Xb    23.4, Yb   39.5  charger       top, band
+  C106    12.0 mm (counts 12.0) at Xb    32.4, Yb   39.5  charger       top, band
+  C107    12.0 mm (counts 12.0) at Xb    41.3, Yb   39.5  charger       top, band
+  C1234   12.0 mm (counts 12.0) at Xb   154.1, Yb  -45.7  boost         top, leg
+  C1235   12.0 mm (counts 12.0) at Xb   154.1, Yb  -54.7  boost         top, leg
+  J201    10.0 mm (counts 10.0) at Xb    -7.8, Yb  -14.1  conn_pv       top, leg
+  J301    10.0 mm (counts 10.0) at Xb    82.0, Yb   14.1  conn_battery  top, band
+  J321    10.0 mm (counts 10.0) at Xb    93.3, Yb   14.1  conn_battery2 top, band
+  J431    10.0 mm (counts 10.0) at Xb   186.1, Yb  -14.1  conn_dockL    top, leg
+  J1001    8.8 mm (counts  8.8) at Xb    40.1, Yb   11.3  conn_pi       top, band
+  J1201    8.8 mm (counts  8.8) at Xb    59.7, Yb    6.8  conn_starlink top, band
+  JP1001   8.6 mm (counts  8.6) at Xb   -13.5, Yb  -38.3  pisig         top, leg
+  JP601    8.6 mm (counts  8.6) at Xb   106.7, Yb   71.8  bar           top, band
+  C1213    7.0 mm (counts  7.0) at Xb   170.2, Yb   -8.9  boost         top, leg
+  C127     7.0 mm (counts  7.0) at Xb    50.2, Yb   40.0  charger       top, band
+  C128     7.0 mm (counts  7.0) at Xb    70.7, Yb   58.2  charger       top, band
+  C137     7.0 mm (counts  7.0) at Xb    59.0, Yb   40.0  charger       top, band
+  C138     7.0 mm (counts  7.0) at Xb    70.7, Yb   46.6  charger       top, band
+  J1801    6.8 mm (counts  6.8) at Xb   156.5, Yb   74.8  usb           top, band
+  L101     6.5 mm (counts  6.5) at Xb    38.2, Yb   56.8  charger       top, band
+  L1201    6.5 mm (counts  6.5) at Xb   154.4, Yb  -15.2  boost         top, leg
+
+lead headers (JST GH, top entry):
+  J402   at Xb    20.7, Yb   -1.0  (port1)
+  J101   at Xb    71.1, Yb   10.3  (ntc1)
+  J102   at Xb    71.1, Yb   17.2  (ntc2)
+  J432   at Xb   165.7, Yb   16.0  (port2)
+  J1401  at Xb   167.9, Yb   45.0  (audiomoth)
+  J1402  at Xb   152.3, Yb   45.0  (audiomoth)
+  J1701  at Xb   167.3, Yb   59.6  (button)
+
+soldered dock lead pads (two plated holes per lead):
+  dock R  port1   + at Xb   13.10, Yb   -6.90; - at Xb    8.10, Yb   -6.90; hole 1.7, pad 3.2, pitch 5.0 mm, 16 AWG
+
+under-board boxes:
+  mcu      Xb  138.00.. 163.23, Yb    0.80..  37.10  2.2 mm tall (U802)
+  aon      Xb   99.20.. 124.50, Yb    0.90..  17.70  4.5 mm tall (L701)
+  ts2      Xb  127.50.. 133.96, Yb    0.90..  18.76  1.1 mm tall (U102)
+  shared   Xb   99.20.. 125.60, Yb   20.00..  28.60  1.4 mm tall (U463)
+reserved (top): tp_mcu      Xb  114.50.. 129.70, Yb   69.75..  75.75  top-side test / debug pads of the under-board block mcu, through-connected (vias)
+reserved (top): tp_shared   Xb  130.50.. 133.90, Yb   76.25..  80.25  top-side test / debug pads of the under-board block shared, through-connected (vias)
+reserved (top): tp_aon      Xb  130.50.. 133.90, Yb   71.75..  75.75  top-side test / debug pads of the under-board block aon, through-connected (vias)
+reserved (top): pads_port1  Xb    6.00..  15.20, Yb   -9.00..  -4.80  dock R lead soldered here: two plated holes 1.7 mm in 3.2 mm pads at 5.0 mm pitch for 16 A
+
+star ground: Xb 79.85, Yb 17.57 (at the battery minus pin (back row): every return meets here (CRITIC H2))
+
+module boxes:
+  aon            b07_aon        bottom rot 180  Xb   99.20.. 124.50, Yb    0.90..  17.70
+  shared         b04_shared     bottom rot 180  Xb   99.20.. 125.60, Yb   20.00..  28.60
+  ts2            b01_ts2        bottom rot  90  Xb  127.50.. 133.96, Yb    0.90..  18.76  PROVISIONAL
+  mcu            b08_mcu        bottom rot 270  Xb  138.00.. 163.23, Yb    0.80..  37.10
+  conn_pv        conn_pv        top    rot 180  Xb  -15.25..  -0.44, Yb  -25.25..   0.00
+  pisig          b11_pi_sig     top    rot  90  Xb  -15.25..  -5.37, Yb  -59.25.. -35.25
+  pi             b10_pi_a       top    rot 270  Xb   -0.99..  26.15, Yb  -59.15.. -30.05
+  pv             b02_pv         top    rot 180  Xb    0.50..  15.78, Yb  -29.75.. -13.01
+  charger        b01_charger_a  top    rot 180  Xb    0.80..  75.14, Yb   33.25..  80.25
+  port1          b04_port       top    rot 270  Xb    5.60..  24.00, Yb   -4.50..  28.15
+  conn_pi        conn_pi        top    rot   0  Xb   27.00..  53.16, Yb    0.00..  18.17
+  conn_starlink  conn_starlink  top    rot   0  Xb   54.16..  65.32, Yb    0.00..  20.67
+  ntc1           b03_ntc        top    rot   0  Xb   67.60..  74.56, Yb    7.00..  13.60
+  ntc2           b03_ntc        top    rot   0  Xb   67.60..  74.56, Yb   13.90..  20.50  PROVISIONAL
+  conn_battery   conn_battery   top    rot   0  Xb   76.90..  87.16, Yb    0.00..  25.25
+  in1            b03_in         top    rot 180  Xb   78.70.. 101.36, Yb   29.40..  54.92
+  bar            b03_bar        top    rot 180  Xb   78.70.. 109.70, Yb   55.22..  73.85
+  conn_battery2  conn_battery   top    rot   0  Xb   88.16..  98.42, Yb    0.00..  25.25  PROVISIONAL
+  in2            b03_in         top    rot 180  Xb  101.66.. 124.32, Yb   29.40..  54.92  PROVISIONAL
+  coin           ui_coin        top    rot  90  Xb  118.72.. 136.22, Yb    0.75..  24.15
+  port2          b04_port       top    rot 180  Xb  136.52.. 169.17, Yb    0.90..  19.30
+  usb            ui_usb         top    rot  90  Xb  136.85.. 161.25, Yb   68.45..  80.25
+  audiomoth      ui_audiomoth   top    rot   0  Xb  142.75.. 173.25, Yb   35.40..  48.30
+  switch         b12_switch     top    rot 180  Xb  143.00.. 169.28, Yb   20.60..  35.10
+  boost          b12_boost_a    top    rot 270  Xb  147.85.. 177.25, Yb  -59.15..  -3.10
+  button         ui_button      top    rot   0  Xb  161.29.. 173.25, Yb   48.60..  62.90
+  sht            b15_sht40      top    rot   0  Xb  169.60.. 173.22, Yb   63.30..  65.30
+  conn_dockL     conn_dock      top    rot 180  Xb  182.85.. 189.25, Yb  -25.25..   0.00
+
+buses drawn (length along the corridor, loss at the entered current, 1 oz outer / 0.0152 mm inner, 20 C, [calc]):
+  PV_NEG           top     3.25 mm wide    3.5 mm   7.3 A    0.53 mohm    3.9 mV   0.03 W
+  PV_POS           top     3.25 mm wide   70.5 mm   7.3 A   10.66 mohm   77.8 mV   0.57 W
+  PORT1            top     6.25 mm wide   10.2 mm  12.0 A    0.81 mohm    9.7 mV   0.12 W
+  5V_PI            top     2.00 mm wide   74.5 mm   5.0 A   18.31 mohm   91.5 mV   0.46 W
+  BATA             top     3.00 mm wide    7.0 mm   7.0 A    1.15 mohm    8.0 mV   0.06 W
+  BATA2            top     3.00 mm wide   18.2 mm   7.0 A    2.99 mohm   20.9 mV   0.15 W
+  BANK_A1          top     3.00 mm wide    9.5 mm   7.0 A    1.56 mohm   10.9 mV   0.08 W
+  BANK_A2          top     3.00 mm wide   30.0 mm   7.0 A    4.91 mohm   34.4 mV   0.24 W
+  VBAT_SYS         top     3.50 mm wide   25.8 mm   8.0 A    3.62 mohm   28.9 mV   0.23 W
+  VLOAD_SL         top     3.25 mm wide   96.0 mm   7.5 A   14.52 mohm  108.9 mV   0.82 W
+  SL_VIN           top     3.25 mm wide   27.8 mm   7.5 A    4.20 mohm   31.5 mV   0.24 W
+  BAT_BANK_P1      bottom  6.25 mm wide  114.0 mm  12.0 A    8.96 mohm  107.6 mV   1.29 W
+  PORT2            bottom  6.25 mm wide   41.8 mm  12.0 A    3.28 mohm   39.4 mV   0.47 W
+  SL_OUT           inner   4.00 mm wide  263.2 mm   2.2 A   74.47 mohm  163.8 mV   0.36 W
+  GND_BATA         bottom  3.00 mm wide   12.2 mm   7.0 A    2.01 mohm   14.0 mV   0.10 W  (ground return)
+  GND_BATA2        bottom  3.00 mm wide   36.2 mm   7.0 A    5.94 mohm   41.6 mV   0.29 W  (ground return)
+  GND_PV_POS       bottom  3.25 mm wide   70.2 mm   7.3 A   10.62 mohm   77.5 mV   0.57 W  (ground return)
+  GND_PV_NEG       bottom  3.25 mm wide    3.2 mm   7.3 A    0.49 mohm    3.6 mV   0.03 W  (ground return)
+  GND_VBAT_SYS     inner1 21.00 mm wide   26.8 mm   8.0 A    1.44 mohm   11.5 mV   0.09 W  (ground return)
+  GND_BANK_A2      bottom  3.00 mm wide    5.2 mm   7.0 A    0.86 mohm    6.0 mV   0.04 W  (ground return)
+  GND_PORT1        bottom  6.25 mm wide    9.2 mm  12.0 A    0.73 mohm    8.7 mV   0.10 W  (ground return)
+  GND_SL_OUT       inner1  3.75 mm wide  193.8 mm   2.2 A   58.46 mohm  128.6 mV   0.28 W  (ground return)
+
+NOT drawn (the generator found no strip): PV_CONN_P (no free top strip of 3.25 mm between its ends); BAT_BANK_P2 (no free top strip of 6.25 mm at the far end); AON_PV (no free inner2 strip of 0.50 mm between its ends); AON_BAT (no free inner2 strip of 0.50 mm between its ends); 3V3_AON (no free inner2 strip of 0.50 mm at the far end); 5V_AM (no free inner2 strip of 0.50 mm at the far end); TS (no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for CHG_TS); L_ts2_charger (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for CHG_REGN, CHG_TS); P1_SENSE (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PORT1_ISENSE, PORT1_VSENSE); P2_SENSE (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PORT2_ISENSE, PORT2_VSENSE); L_shared_mcu (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for I2C_A_SCL, I2C_A_SDA); L_sht_mcu (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for I2C_A_SCL, I2C_A_SDA); L_switch_mcu (no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for SL_IMON); L_port2_shared_3 (no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for P2_NTC_ADC); L_port2_shared_4 (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for P2_VBUF, P2_VDIV); L_port2_shared_5 (no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for PS_VREF_1V25); L_port2_shared_6 (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PS_VTH_HI, PS_VTH_LO); L_port1_shared_3 (no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for P1_NTC_ADC); L_port1_shared_4 (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for P1_VBUF, P1_VDIV); L_port1_shared_5 (no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for PS_VREF_1V25); L_port1_shared_6 (no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PS_VTH_HI, PS_VTH_LO); VLOAD_PI (no free bottom strip of 1.00 mm between its ends); GND_BANK_A1 (no place for a ground via field within 7 mm of the bus end (97.2, 49.8)); GND_BAT_BANK_P1 (no free return strip for 12.0 A on the bottom or in inner 1); GND_VLOAD_SL (no free return strip for 7.5 A on the bottom or in inner 1); GND_SL_VIN (no free return strip for 7.5 A on the bottom or in inner 1); GND_PORT2 (no free return strip for 12.0 A on the bottom or in inner 1); GND_5V_PI (no free return strip for 5.0 A on the bottom or in inner 1)

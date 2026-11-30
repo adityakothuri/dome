@@ -19,7 +19,7 @@ def main():
     P = {pl["id"]: fp.Placed(pl, M[pl["module"]]) for pl in L["modules"]}
     H = L["board"]["h"]
     pr = print
-    pr("POSITION LIST %s: outline U1, band depth D = %.0f mm. Frame: Xb 0 = right end of the band, Yb 0 = the band's lower edge. NOT a placement." % (L["option"], H))
+    pr("POSITION LIST %s: outline %s, band depth D = %.0f mm. Frame: Xb 0 = right end of the band, Yb 0 = the band's lower edge. NOT a placement." % (L["option"], O.name, H))
     pr("\nfill (top-side module boxes and reserved rectangles / region area):")
     regs = [("band Xb 0..174, Yb 0..%.0f" % H, O.band), ("right leg", (-16, -60, 27, 0)), ("left leg", (147, -60, 190, 0))]
     tot_a = tot_b = 0.0

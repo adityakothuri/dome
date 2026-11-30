@@ -1,6 +1,6 @@
 {
  "name": "U2",
- "status": "U2 = U1 with the enclosure's answers of exchange 39 (round 8, 30 Nov 2026): plugs on the leg overhangs, band short ends carry no plug, rail bands trimmed. Right leg kept 43 wide here (it MAY be up to 54: Xb -16..38; see PACKING.md round 8 for why 43 is used). Not approved.",
+ "status": "U2 = U1 with the enclosure's answers of exchange 39 (round 8, 30 Nov 2026): plugs on the leg overhangs, band short ends carry no plug, rail bands trimmed. Right leg kept 43 wide here (it MAY be up to 54: Xb -16..38; see PACKING.md round 8 for why 43 is used). Not approved. Round 9: underside rules and dock carrier positions of CAD_SYNC exchange 40 added (under_zones, under_rail_h_max, under_band_exchange_40, dock_carriers).",
  "frame": "Xb 0 = right end of the band seen from the part side, Yb 0 = the band's lower edge, mm",
  "variants": {
   "U": {
@@ -41,7 +41,7 @@
   "plug_room": "NONE on any leg edge (outer edge 9.6 mm from the side wall, dock carrier in that gap above Yb -22.5; lower edge 2.5 mm from the packs; inner edges 2 to 2.5 mm from the Pi)",
   "max_height_mm": 15.5,
   "height_note": "including any mated top-entry lead header: JST GH is fine, a vertical Micro-Fit (17.64) is not",
-  "under": "nothing but our posts, 11 to 24 mm clear: parts allowed"
+  "under": "CAD_SYNC exchange 40: all 43 x 60 free except our posts; 24.6 mm clear, 10.7 at the inner top corner; parts up to 5 mm"
  },
  "neighbours": [
   {
@@ -268,8 +268,8 @@
     27,
     0
    ],
-   "max_h": 10.0,
-   "what": "under the right leg: 11 to 24 mm clear, no rails; 10.0 = 11 less 1 mm (MY margin)"
+   "max_h": 5.0,
+   "what": "under the right leg: whole 43 x 60 free except our corner posts; 24.6 mm clear over most, 10.7 at the leg's inner top corner (about 13 x 12 mm); parts up to 5 mm fine everywhere (CAD_SYNC exchange 40, answer 1). Was 10.0 (= 11 less 1 mm, my margin) in rounds 6 to 8"
   },
   {
    "rect": [
@@ -278,8 +278,8 @@
     190,
     0
    ],
-   "max_h": 10.0,
-   "what": "under the left leg, same"
+   "max_h": 5.0,
+   "what": "under the left leg: whole 43 x 60 free except our corner posts; 24.6 mm clear over most, 10.7 at the leg's inner top corner (about 13 x 12 mm); parts up to 5 mm fine everywhere (CAD_SYNC exchange 40, answer 1). Was 10.0 (= 11 less 1 mm, my margin) in rounds 6 to 8"
   }
  ],
  "pi_post": [
@@ -348,5 +348,37 @@
  },
  "rail_clear_mm": 7.0,
  "rail_clear_note": "exchange 39 answer D: rail bands trimmed to 7 mm below the underside; through-hole tails up to 6.5 mm are fine over the rails",
- "right_leg_option": "may be up to 54 wide (Xb -16..38), cost: SD card only changeable with the board out; lower stretch then starts at Xb 38"
+ "right_leg_option": "may be up to 54 wide (Xb -16..38), cost: SD card only changeable with the board out; lower stretch then starts at Xb 38",
+ "under_rail_h_max": 5.0,
+ "under_band_exchange_40": "Yb 0..43.9: parts up to 5 mm, now ALSO over the rail bands (rails trimmed to 7 mm below the underside: 2 mm spare). Tunnel roof Xb 57.4..116.6 from Yb 11.9: 12.7 mm clear as before. Above Yb 43.9: 3.5 mm, no parts. (CAD_SYNC exchange 40, answer 2)",
+ "dock_carriers": {
+  "R": {
+   "x": -25.6,
+   "spans": [
+    [
+     -22.5,
+     15.5
+    ],
+    [
+     -51.5,
+     -13.5
+    ]
+   ]
+  },
+  "L": {
+   "x": 199.6,
+   "spans": [
+    [
+     -22.5,
+     15.5
+    ],
+    [
+     -51.5,
+     -13.5
+    ]
+   ]
+  },
+  "note": "CAD_SYNC exchange 40: dock R's carrier is on the right-hand wall beside the right leg, Yb -22.5..15.5 in one shell variant, 29 mm lower (Yb -51.5..-13.5) in the on-edge-wing variant; dock L mirrored. x = the side wall (leg outer edge + 9.6 mm, `legs.plug_room`): the carrier stands in that 9.6 mm gap, its exact lead exit is not given, the wall is the far (longer) assumption. Leads to be about 40 mm or less in both variants"
+ },
+ "coin_cell": "stays on top (CAD_SYNC exchange 40, answer 3)"
 }

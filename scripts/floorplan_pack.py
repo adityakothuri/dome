@@ -743,7 +743,12 @@ def check(path, mods, show_ports=False):
         if not zone and b[3] > UNDER_YB_MAX + 1e-6:
             bad.append("%s reaches Yb %.1f, over the flat step from Yb %.1f (3.5 mm clear)" % (p.id, b[3], UNDER_YB_MAX))
         if band_hit(b, False) or band_hit(b, True):
-            bad.append("%s is under a rail band" % p.id)
+            # round 9 (CAD_SYNC exchange 40, answer 2): on an outline that says so, parts up to `under_rail_h_max` may sit over the trimmed rail bands (rails 7 mm below the underside)
+            rh = O.d.get("under_rail_h_max")
+            if rh is None:
+                bad.append("%s is under a rail band" % p.id)
+            elif hm > rh + 1e-9:
+                bad.append("%s is under a rail band and %.1f mm tall (limit %.1f over the trimmed rails)" % (p.id, hm, rh))
         if b[2] > LEAD_ZONE[0] and hm > UNDER_H_MAX:
             bad.append("%s is in the lead zone Xb %.0f..%.0f (under %.0f mm clear) and is %.1f mm tall" % (p.id, LEAD_ZONE[0], LEAD_ZONE[1], LEAD_ZONE[2], hm))
         for p2, q, d in thpads:
@@ -763,7 +768,7 @@ def check(path, mods, show_ports=False):
         for cid, net, layer, rr, amps, c in allrects:
             if layer == "bottom" and net != "GND" and ov(sq, rr, 1e-4):
                 bad.append("bottom bus %s runs through the Pi buck's bottom copper" % cid)
-    add("under", bad, ("underside: %s (5.0 mm or lower, 1 A or less, no connector, clear of bands and solder joints, solid inner 2 over them; nothing takes the Pi buck's bottom copper)" % ", ".join("%s %.1f mm" % (p.id, p.mod["max_height"]["mm"]) for p in under)) if under else "nothing under the board; nothing takes the Pi buck's bottom copper")
+    add("under", bad, ("underside: %s (5.0 mm or lower, 1 A or less, no connector, clear of the rail bands or within the height the outline file allows over them, clear of solder joints, solid inner 2 over them; nothing takes the Pi buck's bottom copper)" % ", ".join("%s %.1f mm" % (p.id, p.mod["max_height"]["mm"]) for p in under)) if under else "nothing under the board; nothing takes the Pi buck's bottom copper")
 
     # ---- ground: star point, MCU position
     bad = []

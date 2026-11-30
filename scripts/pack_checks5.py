@@ -73,7 +73,12 @@ HOLE_R, HOLE_CLR = 1.6, 0.5  # M3 clearance hole 3.2 mm (ASSUMPTION, as scripts/
 HV_V, HV_METAL = 30.0, 3.0   # PV-voltage pad to enclosure metal (screw head, rest): the working creepage figure of round 3 (SPEC: creepage UNSET)
 SCREW_HEAD_R, REST_R = 3.25, 2.0
 BAND_CLEAR, BOARD_T = 3.5, 1.6   # rail bands: 3.5 mm clear under the board (CAD_SYNC exchange 22); board 1.6 mm (JLC04161H-7628, state/TOOLS.md)
-TAIL = {"MINIFIT": 3.6 + 0.76}   # connectors.md line 130: Mini-Fit tail 3.6 +/-0.76 below the seating plane. Other through-hole kinds: NOT ON FILE
+TAIL = {"MINIFIT": 3.6 + 0.76,   # connectors.md line 130: Mini-Fit tail 3.6 +/-0.76 below the seating plane
+        "MICROFIT": 3.18 + 0.25}  # round 9: Micro-Fit 3.0 right-angle header, tail 3.18 below the seating plane, 2-place tolerance +/-0.25 (Molex SD-43045-001 rev H1 sheet 1,
+                                  # refs/datasheets/molex_sd-43045_microfit_ra_header.pdf; connectors.md Micro-Fit table). Other through-hole kinds (jumper header, USB-C legs, test loops, fuse holder): NOT ON FILE
+UNDER_HAZ_GAP = 1.0      # MY figure (round 9): an under-board module box this close, in plan view, to a switch-node pad, an inductor body or a hot loop on the other side counts as "under" it
+LEADPAD_GAP = 0.5        # the underside-box-to-joint figure of round 3, applied to the soldered dock-lead pads (they are through-hole joints that are not parts)
+DOCK_LEAD_MAX = 40.0     # coordinator, round 9 (CAD_SYNC exchange 40): dock lead "about 40 mm or less in both shell variants", straight line from the carrier to the header face / the + pad
 TAIL_MARGIN = 0.5        # MY figure (the underside-box-to-joint figure of round 3)
 PI_POST = (62.5, -27.5, 17.0)   # aluminium post on the Pi's processor, 17 x 17 (coordinator 30 Nov; CRITIC M7)
 PI_PLUG_ROOM = 7.65 + 19.1      # connectors.md line 346: in front of the 14-circuit Micro-Fit header's face
@@ -366,6 +371,25 @@ def check_leads(X):
             ref, what, q["cx"], q["cy"], start[0], start[1], d, lim, ("  EXCEPTION to %.0f: %s" % (LEAD_MAX, why)) if exc is not None else ""))
         if d > lim:
             bad.append("%s (%s) is %.0f mm from where its lead arrives (limit %.0f)" % (ref, what, d, lim))
+    # round 9: where the dock leads start (outline file `dock_carriers`: wall position and the carrier's span in each shell variant). Straight line, the longer of the variants
+    for side_, hdr, port in (("R", "J401", "port1"), ("L", "J431", "port2")):
+        car = (X.O.d.get("dock_carriers") or {}).get(side_)
+        if not car:
+            continue
+        if hdr in X.byref:
+            pc, qc = X.byref[hdr]
+            pt, how = ((qc["cx"], pc.face[1]) if (pc.out and pc.out[0] == 0) else (pc.face[0], qc["cy"])), "header %s face" % hdr
+        else:
+            lp = next((q_ for q_ in X.L.get("lead_pads", []) if q_.get("port") == port), None)
+            if lp is None:
+                bad.append("dock %s: neither its header %s nor soldered lead pads are in the layout" % (side_, hdr))
+                continue
+            pt, how = tuple(lp["plus"]), "soldered + pad"
+        ds = [dist(pt, (car["x"], min(max(pt[1], a), b))) for a, b in car["spans"]]
+        rows.append("dock %s lead: %s at (%.1f, %.1f); carrier on the wall at Xb %.1f, Yb %s: %s mm straight, limit %.0f" % (
+            side_, how, pt[0], pt[1], car["x"], " or ".join("%.1f..%.1f" % (a, b) for a, b in car["spans"]), " / ".join("%.0f" % d_ for d_ in ds), DOCK_LEAD_MAX))
+        if max(ds) > DOCK_LEAD_MAX:
+            bad.append("dock %s lead: %s at (%.1f, %.1f) is %.0f mm from its carrier (limit %.0f in both shell variants, CAD_SYNC exchange 40)" % (side_, how, pt[0], pt[1], max(ds), DOCK_LEAD_MAX))
     for ld in X.L.get("leads", []):
         if ld.get("max_mm") is not None:
             rows.append("NOTE: the layout states max_mm %.0f for %s: IGNORED, limits are the checker's" % (ld["max_mm"], ld.get("ref")))
@@ -1069,11 +1093,48 @@ def check_posts(X):
     return ("posts", bad, "%d rests and %d screw posts each %.1f mm or more clear of every under-board module box (%s)" % (len(X.rests), len(X.screws), POST_CLR, ", ".join(p.id for p in under) or "none")), []
 
 
+# ---------------------------------------------------------------- round 9: what an under-board block may not sit under
+def check_under_parts(X):
+    """Under-board module BOX against the other side: soldered lead pads (through-hole joints that are not parts), switch-node pads, inductor bodies,
+    hot loops (module files' `hot_loops`: rectangle round the bodies of the loop's parts). Joints of through-hole PARTS, the inner-2 ground over the box and
+    bottom buses through the box are tested in scripts/floorplan_pack.py ('under', 'corridors'); power via fields in the box in 'fields'."""
+    bad, n = [], 0
+    under = [p for p in X.P.values() if p.side == "bottom"]
+    over = [p for p in X.P.values() if p.side != "bottom"]
+    for p in under:
+        b = p.box
+        for lp in X.L.get("lead_pads", []):
+            rad = lp.get("pad", 3.2) / 2
+            for nm in ("plus", "minus"):
+                n += 1
+                g = pt_rect(lp[nm][0], lp[nm][1], b) - rad
+                if g < LEADPAD_GAP - 1e-6:
+                    bad.append("%s is %.2f mm from the soldered %s lead pad (%s) at (%.1f, %.1f): a through-hole joint; %.1f mm wanted" % (p.id, max(g, 0.0), lp.get("lead", "dock"), nm, lp[nm][0], lp[nm][1], LEADPAD_GAP))
+        for o in over:
+            sw = sorted({"%s.%s (%s)" % (q["ref"], d["n"], d["net"]) for q in o.parts for d in q["pads"] if d["net"] in X.switch_nets and gap(b, d["r"]) < UNDER_HAZ_GAP - 1e-6})
+            n += 1
+            if sw:
+                bad.append("%s sits under the switch-node pad(s) %s of %s (%.1f mm in plan wanted, my figure)" % (p.id, ", ".join(sw[:4]) + (" (+%d)" % (len(sw) - 4) if len(sw) > 4 else ""), o.id, UNDER_HAZ_GAP))
+            for q in o.parts:
+                if re.match(r"L\d", q["ref"]) and q["kind"].startswith("L") and not q["kind"].startswith("LINK") and gap(b, q["body"]) < UNDER_HAZ_GAP - 1e-6:
+                    bad.append("%s sits under the inductor %s of %s" % (p.id, q["ref"], o.id))
+            for hl in o.mod.get("hot_loops") or []:
+                qs = [q for q in o.parts if q["ref0"] in hl["parts"]]
+                if not qs:
+                    continue
+                r = (min(q["body"][0] for q in qs), min(q["body"][1] for q in qs), max(q["body"][2] for q in qs), max(q["body"][3] for q in qs))
+                n += 1
+                if gap(b, r) < UNDER_HAZ_GAP - 1e-6:
+                    bad.append("%s sits under the hot loop '%s' of %s (%s; Xb %.1f..%.1f, Yb %.1f..%.1f)" % (p.id, hl["name"], o.id, " ".join(q["ref"] for q in qs), r[0], r[2], r[1], r[3]))
+    return ("under parts", bad, "%d under-board blocks (%s): none under a soldered lead pad, a switch-node pad, an inductor or a hot loop of the other side (%.1f mm in plan, my figure)" % (
+        len(under), ", ".join(p.id for p in under) or "none", UNDER_HAZ_GAP)), []
+
+
 def run(L, P, W, H, O=None):
     """All fifth-round checks: ([(name, bad, okmsg)], [report lines])."""
     X = Ctx(L, P, W, H, O)
     res, lines = [], []
-    for fn in (check_flow, check_leads, check_fields, check_under, check_quiet, check_spacing, check_channels, check_metal, check_posts, check_lid_steps):
+    for fn in (check_flow, check_leads, check_fields, check_under, check_quiet, check_spacing, check_channels, check_metal, check_posts, check_under_parts, check_lid_steps):
         r, ln = fn(X)
         res += r if isinstance(r, list) else [r]
         lines += ln
