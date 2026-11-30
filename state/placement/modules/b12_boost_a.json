@@ -1254,7 +1254,7 @@
   "S side quiet: analogue ground island under the IC's S pins; no switching copper there."
  ],
  "problems": [
-  "Variant a keeps the EVM positions (QH drain faces the capacitors, PGND returns under QH through the plane); its loop estimate is larger than variant b, where the 100 nF pair bridges QL source and QH drain directly."
+  "Variant a keeps the EVM positions (QH drain faces the capacitors; PGND returns to the QL source under QH through the plane). Its three loop parts are nearly in one line, so the centre-polygon estimate (a few mm2) understates the real loop, which is about the QH footprint (roughly 35 mm2, my estimate from the 6.15 x 5.15 body). Variant b, where the 100 nF pair bridges QL source and QH drain directly, is the tighter arrangement; its box is also smaller. The compact variant also leaves about 45 % of its box empty (lower-left corner under the input polymer)."
  ],
  "notes": [
   "lm5123evm.md 7.3 Figure 5-1 (p.14): input ceramics in a row, sense resistor between that row and the inductor, FETs directly after the inductor (low side, then high side), 100 nF capacitors against the high-side FET, then the 4.7 uF group, polymers furthest out; U1 directly beside the FET block with BIAS / VCC / HB capacitors between it and the FETs; current-sense filter at the IC, compensation / VREF / RT packed on the far side",

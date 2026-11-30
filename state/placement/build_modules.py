@@ -172,7 +172,7 @@ def readme():
         for lp in m["hot_loops"]:
             A("| `%s` | %s | %s | %.0f | %s |" % (n, lp["name"], " ".join(lp["parts"]), lp["estimated_loop_area_mm2"], lp["evm"]))
     A("")
-    A("Area = polygon through the part centres in loop order: an upper estimate of the current loop, because the current really closes pad to pad (shorter than centre to centre).")
+    A("Area = polygon through the part centres in loop order. It is a rough figure for comparing variants, not a measurement: where the centres are nearly in one line (b12_boost_a, b10_pi, b07_aon) it understates the loop. Real areas need pad positions from the footprints.")
     A("")
     A("## 7. Sizes that are NOT FOUND or generic (check once against the KiCad footprints)")
     A("")

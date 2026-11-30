@@ -19,7 +19,7 @@ Nothing was added to the schematic or the board. No part was bought or ordered.
 - Courtyard = bounding box of F.CrtYd in the footprint, in the footprint's own orientation (x by y). Body = datasheet maximum unless stated.
 
 
-Counts so far: 55 rows. Source: KiCad standard 27, imported 27, to draw 1. Verdict: FAIL 11, NOT CHECKED 2, PASS 42.
+Counts so far: 71 rows. Source: KiCad standard 31, imported 39, to draw 1. Verdict: FAIL 11, NOT CHECKED 2, PASS 58.
 
 
 ## 1. Parts table
@@ -99,6 +99,27 @@ Counts so far: 55 rows. Source: KiCad standard 27, imported 27, to draw 1. Verdi
 | BZT52C12 | TBD (C43491 Changjing named in F-34) | D202 | `Device:D_Zener (pin 1 = K)` | `Diode_SMD:D_SOD-123` | KiCad standard | **PASS** | No LCSC number in the intent. Pads 0.9 x 1.2, span 4.2 (Diodes Inc layout: X 0.90, Y 0.95, X1 4.05, p.4). Pad 1 = cathode = band is the library convention; the datasheets do not number the terminals | 2.85 x 1.7 x 1.35 (3.85 over the leads) | 4.70 x 2.30 |
 | BSS84LT1G | C82079 | Q303 | `Transistor_FET:BSS84` | `Package_TO_SOT_SMD:SOT-23` | KiCad standard | **PASS** | Symbol 1 G, 2 S, 3 D = datasheet file (1 gate, 2 source, 3 drain, p.1). Generic SOT-23: pads 1 and 2 on one side 1.9 apart, 3 opposite. onsemi case 318 land pattern was not extracted into the datasheet file: not compared number by number | SOT-23, case 318 (dimensions not in the datasheet file) | 3.86 x 3.40 |
 | MMBT3904LT1G | C81464 | Q304 | `Transistor_BJT:MMBT3904 (imported symbol has unnamed pins: do not use)` | `copper-lcsc:SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR` | imported | **PASS** | SOT-23: pads 1.07 x 0.6, pads 1 and 2 on one side 1.9 apart, 3 opposite, rows 2.47 apart. 1 base, 2 emitter, 3 collector (ds p.1) = KiCad MMBT3904 (Q_NPN_BEC). KiCad `Package_TO_SOT_SMD:SOT-23` would do as well. onsemi land pattern not in the datasheet file | SOT-23, case 318 (dimensions not in the datasheet file) | 4.06 x 3.58 |
+
+### E. MCU, memory, timing, sensing and logic ICs
+
+| Part | LCSC | Refs | Symbol | Footprint | Source | Verdict | Reason | Body W x L x H (mm) | Courtyard W x L (mm) |
+|---|---|---|---|---|---|---|---|---|---|
+| RP2350B | C42415655 | U801 | `MCU_RaspberryPi:RP2350B` | `Package_DFN_QFN:QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm` | KiCad standard | **PASS** | 80 pads + EP 81. 20 per side, pitch 0.4, pin 1 top-left, 1 to 20 down the left, 21 to 40 bottom, 41 to 60 right, 61 to 80 top (DS p.1332). Pads 0.2 x 0.8, outer span 10.70, inner 9.10 (DS Fig. 150 p.1328: 0.78 long, 10.573 / 9.013): 0.05 further out. EP 3.4 x 3.4 (DS 3.40), paste in 9 squares. Symbol: all 80 pin numbers and names match the datasheet file; pad 81 = GND (the only ground) | 10.0 x 10.0 x 0.9 | 11.20 x 11.20 |
+| W25Q128JVSIQ | C97521 | U802 | `Memory_Flash:W25Q128JVS` | `Package_SO:SOIC-8_5.3x5.3mm_P1.27mm` | KiCad standard | **PASS** | SOIC-8 208 mil: body 5.28 x 5.28, 7.90 across the leads, pitch 1.27 (p.68). Pads 1.625 x 0.65, span 8.8, inner 5.55. Symbol 8 pins match (pin 7 = /HOLD or /RESET, IO3). JLC Basic part | 5.28 x 7.9 x 2.16 | 9.30 x 5.80 |
+| ABM8-272-T3 | C20625731 | Y801 | `copper-lcsc:ABM8-272-T3_C20625731` | `copper-lcsc:CRYSTAL-SMD_4P-L3.2-W2.5-BL` | imported | **PASS** | Trap checked: crystal on DIAGONAL pads 1 and 3, pads 2 and 4 are the case pads (ds p.2). Footprint numbers the pads 1 bottom-left, 2 bottom-right, 3 top-right, 4 top-left, so 1 and 3 are diagonal; symbol pins 2 and 4 are named GND, 1 and 3 are the crystal. Pads 1.4 x 1.2 at 2.2 x 1.7 centres (ds land 1.4 x 1.1, 0.8 gap along = 2.2 centres, 1.6 across): 0.05 more each side across | 3.4 x 2.7 x 0.8 | 4.79 x 4.09 |
+| RV-3028-C7 | C3019759 | U901 | `copper-lcsc:RV-3028-C7-32.768kHz-1ppm-TA-QC_C3019759` | `copper-lcsc:OSC-SMD_8P-L3.2-W1.5-P0.90-BL` | imported | **PASS** | 8 pads 0.5 x 0.8 on 0.9 pitch, 1 to 4 along one long side left to right, 8 to 5 along the other (ds p.9, p.107). Rows: gap 0.52, overall 2.12 (ds 0.4 and 2.0): each row 0.06 further out. No exposed pad. Symbol 8 pins match. The LCSC number is the TA-QC (1 ppm) ordering code | 3.3 x 1.6 x 0.8 | 4.06 x 2.62 |
+| CAT24C32WI-GT3 | C81193 | U1101 | `copper-lcsc:CAT24C32WI-GT3_C81193` | `copper-lcsc:SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL` | imported | **PASS** | SOIC-8 150 mil (JEDEC MS-012, case 751BD p.16): pitch 1.27, pads 0.57 x 1.95, span 7.36 for a part 5.80 to 6.20 over the leads, inner 3.46 for a 3.80 to 4.00 body. Symbol 8 pins match. KiCad `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` is the equivalent | 5.0 x 6.2 x 1.75 | 5.50 x 7.88 |
+| SHT40-AD1P-R2 | C45924513 | U1501 | `Sensor_Humidity:SHT4x` | `Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad` | KiCad standard | **PASS** | 4 pads 0.5 x 0.3, pitch 0.8, 1.4 across the pad centres, NO centre pad (Sensirion: no copper under the die pad, p.16, Fig. 17). Pin 1 top-left, 2 bottom-left, 3 bottom-right, 4 top-right = Fig. 18 (p.17). Symbol 1 SDA, 2 SCL, 3 VDD, 4 VSS matches | 1.6 x 1.6 x 0.73 (with the membrane) | 2.40 x 2.00 |
+| INA228AIDGSR | TBD | U501 | `Sensor_Energy:INA228` | `Package_SO:TSSOP-10_3x3mm_P0.5mm` | KiCad standard | **PASS** | No LCSC number in the intent. VSSOP-10 (DGS): TI land 10 x 1.45 x 0.3 at 0.5 pitch, rows 4.4 (p.46); KiCad footprint 1.45 x 0.3, rows 4.3: 0.05 per side. KiCad symbol pins 1 A1, 2 A0, 3 Alert, 4 SDA, 5 SCL, 6 VS, 7 GND, 8 VBUS, 9 IN-, 10 IN+ = datasheet file; this footprint is the symbol's default | 3.1 x 5.05 x 1.1 | 6.26 x 3.50 |
+| INA186A2IDDFR | C2869854 | U402 U432 | `copper-lcsc:INA186A2IDDFR_C2869854` | `copper-lcsc:TSOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL` | imported | **PASS** | TI DDF (SOT-23-THIN 8): pads 0.4 x 0.9, pitch 0.65, rows 2.52 (TI DDF0008A land 0.45 x 1.05 at 2.6). Symbol 8 pins match (1 VS, 2 ENABLE, 3 REF, 4 GND, 5 OUT, 6 NC, 7 IN+, 8 IN-) | 2.9 x 2.8 x 1.1 | 3.42 x 3.92 |
+| TLV7022DDFR | C2862588 | U403 U433 | `copper-lcsc:TLV7022DDFR_C2862588` | `copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR` | imported | **PASS** | TI DDF again, a third drawing of the same package: pads 1.25 x 0.35 oval, pitch 0.65, rows 2.45, span 3.70 (TI land 1.05 x 0.45 at 2.6 = 3.65). Pads 0.35 wide for leads up to 0.38. Drawn rotated 90 deg against the other two DDF footprints. Symbol 8 pins match. One DDF footprint for U301 / U401 / U431 / U601, U402 / U432 and U403 / U433 would be tidier (KiCad `Package_TO_SOT_SMD:TSOT-23-8`) | 2.9 x 2.8 x 1.1 | 4.22 x 3.40 |
+| SN74LVC1G74DCUR | C70285 | U404 U434 | `copper-lcsc:SN74LVC1G74DCUR_C70285` | `copper-lcsc:SSOP-8_L2.0-W2.3-P0.50-LS3.1-BR` | imported | **PASS** | DCU (VSSOP-8, 0.5 pitch), 8 pads counter-clockwise, symbol 8 pins match. Doubtful point: pads 0.70 x 0.26 on 2.7 row centres (span 3.4) against TI DCU0008A 0.85 x 0.3 on 3.1 (span 3.95): little toe beyond the lead tips. Section 2 | 2.3 x 3.2 x 0.9 | 3.91 x 2.70 |
+| PCA9306DCTR | C123752 | U1003 U1602 | `Interface:PCA9306DC` | `copper-lcsc:SM8_L3.2-W2.9-P0.65-LS4.3-BL` | imported | **PASS** | DCT (SM8): pads 0.4 x 1.2, pitch 0.65, rows 3.65 (TI DCT0008A land 0.4 x 1.1 at 3.8 rows, as printed in the same drawing in sn74lvc1g74.pdf / pca9306.pdf p.29). Lead span 3.95 to 4.25 (p.28). Symbol 8 pins match the DCT numbering | 3.1 x 4.25 x 1.3 | 3.70 x 5.36 |
+| TLV8802DGKR | C469854 | U464 U1303 | `copper-lcsc:TLV8802DGKR_C469854` | `copper-lcsc:VSSOP-8_L3.0-W3.0-P0.65-LS5.0-BL` | imported | **PASS** | DGK (VSSOP-8, 3 x 3, pitch 0.65): pads 0.36 x 1.66, rows 4.26, span 5.92. The datasheet file gives only the body size; the TI DGK land pattern page was not extracted, so compared with the outline name only (lead span 5.0 in the footprint name). Symbol 8 pins match (1 OUTA, 2 INA-, 3 INA+, 4 V-, 5 INB+, 6 INB-, 7 OUTB, 8 VCC) | 3.0 x 3.0 body (lead span and height not in the datasheet file) | 3.66 x 6.44 |
+| REF3312AIDBZR | C183104 | U461 | `copper-lcsc:REF3312AIDBZR_C183104` | `copper-lcsc:SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR` | imported | **PASS** | DBZ (SOT-23-3): pads 1.0 x 0.65, pads 1 and 2 1.9 apart, rows 2.0, span 3.0 (TI DBZ0003A land 3 x 1.3 x 0.6, rows 2.1, span 3.4; leads 2.10 to 2.64 across). Shorter than TI by 0.2 each side. Symbol 1 IN, 2 OUT, 3 GND matches. The two REF33 parts got two different drawings of one package: KiCad `Package_TO_SOT_SMD:SOT-23` (1.475 x 0.6, span 3.35) suits both | 3.04 x 2.64 x 1.12 | 3.50 x 3.56 |
+| REF3325AIDBZR | C69039 | U462 | `copper-lcsc:REF3325AIDBZR_C69039` | `copper-lcsc:SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR` | imported | **PASS** | DBZ: pads 1.07 x 0.6, rows 2.47, span 3.54 (TI span 3.4, pads 1.3 long): 0.3 less heel than TI. Symbol 1 IN, 2 OUT, 3 GND matches. See the row above | 3.04 x 2.64 x 1.12 | 4.06 x 3.58 |
+| TPS3840DL30DBVR | C2862542 | U1801 | `copper-lcsc:TPS3840DL30DBVR_C2862542` | `copper-lcsc:SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR` | imported | **PASS** | DBV (SOT-23-5): pads 1.1 x 0.6, pitch 0.95, rows 2.6 = TI DBV land (1.1 x 0.6 at 2.6, as on tps2553.pdf p.37). Pins 1 to 3 on one side, 4 and 5 opposite, counter-clockwise. Symbol 1 RESET, 2 VDD, 3 GND, 4 MR / NC, 5 CT matches | 3.05 x 3.0 x 1.45 | 4.22 x 3.61 |
+| TPS3840PL29DBVR | C1852117 | U463 | `copper-lcsc:TPS3840PL29DBVR_C1852117` | `copper-lcsc:SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL` | imported | **PASS** | Same DBV package, a different drawing: pads 0.6 x 1.0, rows 2.2, span 3.2 against TI 2.6 / 3.7. The pads end 0.1 to 0.3 mm beyond the lead tips (leads 2.6 to 3.0 across). Use the footprint of the row above for both (section 2). Symbol matches | 3.05 x 3.0 x 1.45 | 3.48 x 3.72 |
 
 ## 2. Measured against datasheet: every FAIL and every doubtful footprint
 
@@ -284,5 +305,26 @@ on SW1 / the output node (up to 87 V in a surge) check the gap against the board
 | Part terminals | - | - | 0.22 to 0.30 long, 0.47 to 0.55 wide, 0.65 pitch (p.7) |
 
 The imported lands are no larger than the terminals: no fillet on a 1.0 x 0.6 mm leadless part. D1701 to D1703.
+
+### SN74LVC1G74DCUR (PASS)
+| Feature | Footprint | TI DCU0008A example board layout |
+|---|---|---|
+| Pads | 8 x 0.70 x 0.26, pitch 0.5 | 8 x 0.85 x 0.3, pitch 0.5 |
+| Row centre spacing | 2.70 | 3.1 |
+| Span over the pads | 3.40 | 3.95 |
+| Inner gap | 2.00 | 2.25 |
+
+The footprint name itself gives a 3.1 mm lead span, so the pads end about 0.15 mm beyond the lead tips where TI allows about 0.4. It solders (heel fillet intact)
+but leaves little to inspect. If edited: pads 0.85 x 0.30 at x = +/-1.55. KiCad's `VSSOP-8_2.3x2mm_P0.5mm` has 0.35 wide pads (0.15 gaps): not better. U404, U434.
+
+### TPS3840PL29DBVR (PASS)
+| Feature | `SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL` (U463) | `SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR` (U1801) | TI DBV land pattern |
+|---|---|---|---|
+| Pads | 0.6 x 1.0 | 0.6 x 1.1 | 0.6 x 1.1 |
+| Row centre spacing | 2.2 | 2.6 | 2.6 |
+| Span over the pads | **3.2** | 3.7 | 3.7 |
+| Part, across the leads | - | - | 2.6 to 3.0 |
+
+Usable, with a small toe fillet. Simplest: give U463 the same footprint as U1801 (same package, same pin numbering).
 
 

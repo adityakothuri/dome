@@ -1,0 +1,115 @@
+{
+ "module": "conn_starlink",
+ "block": "B12",
+ "title": "Starlink header group: Micro-Fit 3.0 2x2 right-angle + output TVS",
+ "units": "mm",
+ "origin": "lower-left corner of the header courtyard; the board edge is the line 0.5 mm below the mating face (see keep-outs); x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B12_starlink.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "J1201",
+   "part": "Molex 43045-0400",
+   "kind": "MICROFIT_4",
+   "dnp": false,
+   "w": 9.7,
+   "l": 12.3,
+   "h": 8.77,
+   "courtyard_w": 10.2,
+   "courtyard_l": 12.8,
+   "courtyard_rule": "max(body, land) + 0.25 mm per side",
+   "size_source": "connectors.md slots 4 to 6 (UF3-RA p.1): widths as state/floorplan.md (6.7 / 9.7 / 24.7), depth 12.3 with the pin rows, 8.77 high over the latch ramp",
+   "size_flag": "",
+   "x": 5.1,
+   "y": 6.4,
+   "rot": 0,
+   "side": "top",
+   "why": "Starlink header on its edge, wired by column",
+   "role": "Starlink 30 V output header, 2x2 right angle, wired BY COLUMN: circuits 1 and 3 = GND, cir"
+  },
+  {
+   "ref": "D1204",
+   "part": "TBD",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 8.63,
+   "courtyard_l": 6.72,
+   "courtyard_rule": "max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet",
+   "size_flag": "part TBD in the intent: SMC class assumed (as CRITIC C3)",
+   "x": 5.1,
+   "y": 16.46,
+   "rot": 0,
+   "side": "top",
+   "why": "output TVS directly behind the header, between it and the boost output (REL-005; 16.2: protection at every external connector)",
+   "role": "TVS on the Starlink output at J1201, anode GND, cathode SL_OUT (REL-005: the cable leaves "
+  }
+ ],
+ "decoupling": [],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "SL_OUT",
+   "x": 6.6,
+   "y": 19.82,
+   "side_of_box": "N",
+   "current_A": 2.2,
+   "min_copper_mm": 0.6,
+   "note": ""
+  },
+  {
+   "net": "GND",
+   "x": 3.6,
+   "y": 19.82,
+   "side_of_box": "N",
+   "current_A": 2.2,
+   "min_copper_mm": 0.6,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "set-back strip 0.5 mm: board under the plug nose, no parts over 0 mm",
+   "x0": 0.0,
+   "y0": -0.25,
+   "x1": 10.2,
+   "y1": 0.25
+  },
+  {
+   "what": "plug + minimum free wire: 20.35 mm in front of the face = 19.85 mm past the board edge, 3 to 12 mm above the board",
+   "x0": 0.0,
+   "y0": -20.1,
+   "x1": 10.2,
+   "y1": -0.25
+  }
+ ],
+ "bounding_box": {
+  "w": 10.2,
+  "h": 19.82,
+  "area_mm2": 202.2
+ },
+ "courtyard_area_sum_mm2": 188.6,
+ "max_height": {
+  "mm": 8.77,
+  "part": "J1201",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "S side must be a board edge with 19.85 mm of free room past it (BOARD_SHAPE_REQUIREMENTS section 2); a rest under the board behind the plug group, but not under the pin rows."
+ ],
+ "problems": [],
+ "notes": [
+  "Header at rot 0: mating face on the S side, plug arrives from -y. Mated height 10.81 mm, 11.0 mm to work the latch (connectors.md section 13).",
+  "Micro-Fit 3.0 right-angle: 12.3 mm deep including the pin rows (state/floorplan_data.json, checked in CRITIC table row 1b). Peg centre 4.60 mm behind the face; Molex allows the peg at most 10.16 mm from the board edge (UF3-RA note 7), so the face set-back is 5.56 mm at most (CRITIC C2).",
+  "D1204 is TBD in the intent: SMC class assumed."
+ ],
+ "board_edge_y": -0.25,
+ "on_board_area_mm2": 204.7
+}

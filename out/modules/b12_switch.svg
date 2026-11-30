@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="548" height="498" viewBox="0 0 548 498" font-family="Helvetica, Arial, sans-serif">
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#bbb" stroke-width="2"/></pattern><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0b57a4"/></marker><marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3"><circle cx="3" cy="3" r="2.2" fill="#0b57a4"/></marker></defs>
+<rect width="100%" height="100%" fill="#fafafa"/>
+<text x="12" y="22" font-size="15" fill="#111">b12_switch   26.8 x 16.8 mm = 451 mm2, max height 2.5 mm (D1201)</text>
+<text x="12" y="40" font-size="12" fill="#444">B12 Starlink input switch (LM74910-Q1 ideal diode + breaker). 10 px per mm.</text>
+<rect x="140.0" y="190.0" width="267.9" height="168.2" fill="#ffffff" stroke="#333" stroke-width="1.2" stroke-dasharray="6 3"/>
+<rect x="226.2" y="277.2" width="49.0" height="49.0" fill="url(#hatch)" stroke="#888" stroke-width="0.8"><title>exposed pad of U1201 is RTN: isolated copper island, not the ground plane (lm74910-q1.md p.4)</title></rect>
+<text x="228.2" y="286.2" font-size="8.0" fill="#555">exposed pad of </text>
+<rect x="214.0" y="207.7" width="73.5" height="37.5" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1201 TBD h 0.78 mm: RSENSE between the two FETs on the VOUT side of Q1 (Figure 9-28): Kelvin pair to CS+ / CS- straight down to the IC (layout item 4)</title></rect>
+<rect x="218.2" y="210.2" width="65.0" height="32.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="250.8" y="231.3" font-size="14.0" text-anchor="middle" fill="#111">R1201</text>
+<rect x="140.0" y="198.9" width="71.0" height="55.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>Q1201 SQJA36EP-T1_GE3 h 1.10 mm: Q1 ideal-diode FET on the VIN plane to the left: source (VLOAD) W, drain E (Figure 9-28)</title></rect>
+<rect x="144.2" y="201.4" width="62.5" height="50.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="175.5" y="231.3" font-size="14.0" text-anchor="middle" fill="#111">Q1201</text>
+<rect x="290.5" y="198.9" width="71.0" height="55.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>Q1202 SQJA36EP-T1_GE3 h 1.10 mm: Q2 disconnect FET to the right: drain W at RSENSE, source (SL_VIN) E (Figure 9-28)</title></rect>
+<rect x="294.8" y="201.4" width="62.5" height="50.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="326.0" y="231.3" font-size="14.0" text-anchor="middle" fill="#111">Q1202</text>
+<rect x="226.2" y="277.2" width="49.0" height="49.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U1201 LM74910QRGERQ1 h 1.00 mm: below RSENSE, between the FETs. rot 0: pins 19-24 (CS-, CS+, VS, CAP, C) face N to RSENSE; 1-6 (DGATE, A ..) face W to Q1; 13-18 (HGATE, OUT, ISCP) face E to Q2; 7-12 (TMR, IMON, ILIM, FLT) face S (layout items 1, 2, 5)</title></rect>
+<rect x="230.2" y="281.2" width="41.0" height="41.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="250.8" y="306.6" font-size="14.0" text-anchor="middle" fill="#111">U1201</text>
+<rect x="247.2" y="251.2" width="13.0" height="26.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1202 0.1 uF 10% 100 V X7R 0603 h 0.90 mm: CVS at pin 22, close to VS and chip ground (layout item 7; Figure 9-28: CVCAP and CVS at pins 22 to 23)</title></rect>
+<text x="253.8" y="266.1" font-size="7.8" text-anchor="middle" transform="rotate(-90 253.8 264.2)" fill="#111">C1202</text>
+<rect x="226.2" y="247.2" width="17.5" height="30.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1203 0.47 uF 10% 50 V X7R 0805 h 1.35 mm: CCAP at pins 23 / 22; on the IC, not on the FET copper (layout item 8)</title></rect>
+<rect x="228.8" y="252.2" width="12.5" height="20.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="235.0" y="264.1" font-size="9.0" text-anchor="middle" transform="rotate(-90 235.0 262.2)" fill="#111">C1203</text>
+<rect x="262.2" y="251.2" width="13.0" height="26.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1202 49.9R 1% 0603 h 0.55 mm: RSET at CS+ (pin 20), IC end of the Kelvin pair</title></rect>
+<text x="268.8" y="266.1" font-size="7.8" text-anchor="middle" transform="rotate(-90 268.8 264.2)" fill="#111">R1202</text>
+<rect x="213.2" y="277.2" width="13.0" height="26.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1201 0.1 uF 10% 100 V X7R 0603 h 0.90 mm: CA at pin 2</title></rect>
+<text x="219.8" y="292.1" font-size="7.8" text-anchor="middle" transform="rotate(-90 219.8 290.2)" fill="#111">C1201</text>
+<rect x="275.2" y="288.7" width="13.0" height="26.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1204 0.1 uF 10% 100 V X7R 0603 h 0.90 mm: COUT pin capacitor at pin 15</title></rect>
+<text x="281.8" y="303.6" font-size="7.8" text-anchor="middle" transform="rotate(-90 281.8 301.7)" fill="#111">C1204</text>
+<rect x="160.8" y="271.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1207 100k 1% 0603 h 0.55 mm: left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6</title></rect>
+<text x="173.8" y="280.4" font-size="7.8" text-anchor="middle" fill="#111">R1207</text>
+<rect x="186.8" y="271.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1208 6.34k 1% 0603 h 0.55 mm: left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6</title></rect>
+<text x="199.8" y="280.4" font-size="7.8" text-anchor="middle" fill="#111">R1208</text>
+<rect x="160.8" y="284.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1207 0.1 uF 10% X7R 0603 h 0.90 mm: left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6</title></rect>
+<text x="173.8" y="293.4" font-size="7.8" text-anchor="middle" fill="#111">C1207</text>
+<rect x="186.8" y="284.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1211 4.7k 1% 0603 h 0.55 mm: left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6</title></rect>
+<text x="199.8" y="293.4" font-size="7.8" text-anchor="middle" fill="#111">R1211</text>
+<rect x="288.8" y="271.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1203 1k 1% 0603 h 0.55 mm: right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)</title></rect>
+<text x="301.8" y="280.4" font-size="7.8" text-anchor="middle" fill="#111">R1203</text>
+<rect x="314.8" y="271.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1209 1k 1% 0603 h 0.55 mm: right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)</title></rect>
+<text x="327.8" y="280.4" font-size="7.8" text-anchor="middle" fill="#111">R1209</text>
+<rect x="288.8" y="284.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1206 33 nF 10% 100 V X7R 0603 h 0.90 mm: right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)</title></rect>
+<text x="301.8" y="293.4" font-size="7.8" text-anchor="middle" fill="#111">C1206</text>
+<rect x="160.8" y="326.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1204 24.9k 1% 0603 h 0.55 mm: below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up</title></rect>
+<text x="173.8" y="335.9" font-size="7.8" text-anchor="middle" fill="#111">R1204</text>
+<rect x="186.8" y="326.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1205 4.32k 1% 0603 h 0.55 mm: below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up</title></rect>
+<text x="199.8" y="335.9" font-size="7.8" text-anchor="middle" fill="#111">R1205</text>
+<rect x="212.8" y="326.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1206 1k 1% 0603 h 0.55 mm: below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up</title></rect>
+<text x="225.8" y="335.9" font-size="7.8" text-anchor="middle" fill="#111">R1206</text>
+<rect x="238.8" y="326.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1208 100 nF 10% X7R 0603 h 0.90 mm: below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up</title></rect>
+<text x="251.8" y="335.9" font-size="7.8" text-anchor="middle" fill="#111">C1208</text>
+<rect x="264.8" y="326.7" width="32.0" height="18.5" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>D1202 TBD h 1.10 mm: below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up</title></rect>
+<rect x="271.8" y="329.2" width="18.0" height="13.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="280.8" y="339.3" font-size="9.6" text-anchor="middle" fill="#111">D1202</text>
+<rect x="160.8" y="345.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1205 68 nF 10% X7R 0603, >= 16 V h 0.90 mm: below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up</title></rect>
+<text x="173.8" y="354.4" font-size="7.8" text-anchor="middle" fill="#111">C1205</text>
+<rect x="186.8" y="345.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1210 10k 1% 0603 h 0.55 mm: below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up</title></rect>
+<text x="199.8" y="354.4" font-size="7.8" text-anchor="middle" fill="#111">R1210</text>
+<rect x="363.5" y="189.9" width="44.4" height="73.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>D1201 TBD h 2.50 mm: SL_VIN negative clamp Schottky at the switch output (transient parts close, layout item 6)</title></rect>
+<rect x="366.0" y="203.6" width="39.4" height="45.7" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="385.7" y="231.1" font-size="13.3" text-anchor="middle" fill="#111">D1201</text>
+<line x1="140.0" y1="226.4" x2="95.0" y2="226.4" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="91.0" y="229.4" font-size="9.5" text-anchor="end" fill="#0b3d75">VLOAD 7.5 A</text>
+<line x1="407.9" y1="226.4" x2="452.9" y2="226.4" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="456.9" y="229.4" font-size="9.5" text-anchor="start" fill="#0b3d75">SL_VIN 7.5 A</text>
+<line x1="250.7" y1="358.2" x2="250.7" y2="403.2" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="253.7" y="409.2" font-size="9.5" text-anchor="end" fill="#0b3d75" transform="rotate(-90 253.7 409.2)">GND 7.5 A</text>
+<line x1="173.7" y1="358.2" x2="173.7" y2="403.2" stroke="#555" stroke-width="1.2" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="176.7" y="409.2" font-size="9.5" text-anchor="end" fill="#0b3d75" transform="rotate(-90 176.7 409.2)">SL_SW_EN / SL_FLT_N / SL_IMON, +3V3_AON</text>
+<text x="12.0" y="474.2" font-size="12" fill="#222">body height:</text>
+<rect x="92.0" y="464.2" width="16" height="12" fill="#e8e8e8" stroke="#444" stroke-width="0.5"/>
+<text x="112.0" y="474.2" font-size="11" fill="#222">pads only</text>
+<rect x="185.0" y="464.2" width="16" height="12" fill="#cfe3f7" stroke="#444" stroke-width="0.5"/>
+<text x="205.0" y="474.2" font-size="11" fill="#222">to 1.3</text>
+<rect x="257.0" y="464.2" width="16" height="12" fill="#a9d3a5" stroke="#444" stroke-width="0.5"/>
+<text x="277.0" y="474.2" font-size="11" fill="#222">to 2.8</text>
+<rect x="329.0" y="464.2" width="16" height="12" fill="#f6e08a" stroke="#444" stroke-width="0.5"/>
+<text x="349.0" y="474.2" font-size="11" fill="#222">to 5.0</text>
+<rect x="401.0" y="464.2" width="16" height="12" fill="#f3b061" stroke="#444" stroke-width="0.5"/>
+<text x="421.0" y="474.2" font-size="11" fill="#222">to 9.0</text>
+<rect x="473.0" y="464.2" width="16" height="12" fill="#e2696b" stroke="#444" stroke-width="0.5"/>
+<text x="493.0" y="474.2" font-size="11" fill="#222">over 9.0 mm</text>
+<text x="12.0" y="490.2" font-size="11" fill="#222">dashed outline = bounding box; dashed part = not fitted; red = hot loop; blue arrow = port (thick: 3 A or more); hatched = keep-out</text>
+</svg>

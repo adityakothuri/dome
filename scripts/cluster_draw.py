@@ -31,7 +31,7 @@ def dims(p, body=False):
     return (w, l) if p["rot"] % 180 == 0 else (l, w)
 
 
-def draw_module(m, ox, oy, scale):
+def draw_module(m, ox, oy, scale, maxlab=200):
     """Return SVG fragments for one module with its lower-left corner at (ox, oy) px (y up from oy)."""
     bb = m["bounding_box"]
     X = lambda x: ox + x * scale
@@ -78,7 +78,7 @@ def draw_module(m, ox, oy, scale):
         big = (p.get("current_A") or 0) >= 3
         o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f" marker-start="url(#dot)" marker-end="url(#arr)"/>'
                  % (x1, y1, x2, y2, "#0b57a4" if big else "#555", 2.4 if big else 1.2))
-        lab = p["net"] + (" %g A" % p["current_A"] if p.get("current_A") else "")
+        lab = p["net"][:maxlab] + (" %g A" % p["current_A"] if p.get("current_A") else "")
         if dx:
             o.append('<text x="%.1f" y="%.1f" font-size="%.1f" text-anchor="%s" fill="#0b3d75">%s</text>'
                      % (x2 + dx * 4, y2 + 3, 0.95 * scale, "start" if dx > 0 else "end", lab))
@@ -129,7 +129,7 @@ def main():
         open(os.path.join(OUT, m["module"] + ".svg"), "w").write("\n".join(o))
     # one sheet, shelf-packed
     s = 4.0
-    gap, sheet_w = 26.0, 520.0  # mm
+    gap, sheet_w = 44.0, 640.0  # mm
     x = y = gap
     rowh = 0.0
     place = []
@@ -147,7 +147,7 @@ def main():
          '<text x="12" y="22" font-size="16" fill="#111">Dome A placement modules, all at %.0f px per mm (variants _a / _b are alternatives)</text>' % s]
     for m, mx, my in place:
         bb = m["bounding_box"]
-        o += draw_module(m, mx * s, 40 + (my + bb["h"]) * s, s)
+        o += draw_module(m, mx * s, 40 + (my + bb["h"]) * s, s, 22)
         o.append('<text x="%.1f" y="%.1f" font-size="12" fill="#111">%s</text>' % (mx * s, 40 + my * s - 22, m["module"]))
         o.append('<text x="%.1f" y="%.1f" font-size="11" fill="#444">%.1f x %.1f mm, %.0f mm2, h %.1f</text>'
                  % (mx * s, 40 + my * s - 9, bb["w"], bb["h"], bb["area_mm2"], m["max_height"]["mm"]))

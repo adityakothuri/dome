@@ -1,0 +1,103 @@
+{
+ "module": "b15_sht40",
+ "block": "B15",
+ "title": "B15 SHT40 enclosure humidity sensor",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B15_sht40.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "U1501",
+   "part": "SHT40-AD1P-R2",
+   "kind": "SHT40",
+   "dnp": false,
+   "w": 1.6,
+   "l": 1.6,
+   "h": 0.73,
+   "courtyard_w": 2.3,
+   "courtyard_l": 2.1,
+   "courtyard_rule": "max(body, land) + 0.25 mm per side",
+   "size_source": "sht40.md section 1: 1.5 +/-0.1 square, 0.63 +/-0.1 with membrane (p.15, p.16); land 1.4 + 2 x 0.2 (p.16)",
+   "size_flag": "",
+   "x": 1.15,
+   "y": 1.05,
+   "rot": 0,
+   "side": "top",
+   "why": "sensor at a board edge behind isolation slots; no copper under it other than the pin pads (sht40.md p.16, Figure 17 caption)",
+   "role": "inside humidity and temperature sensor, 0x44, with removable protective cover (board is co"
+  },
+  {
+   "ref": "C1501",
+   "part": "100 nF 16 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 2.0,
+   "courtyard_l": 1.0,
+   "courtyard_rule": "max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it",
+   "size_flag": "size GENERIC",
+   "x": 3.1,
+   "y": 1.05,
+   "rot": 90,
+   "side": "top",
+   "why": "VDD decoupling at the pin (sht40.md Figure 1, p.3)",
+   "role": "U1501 VDD decoupling, at the pin (Figure 1, p.3)"
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C1501",
+   "ic": "U1501",
+   "pin": "VDD",
+   "side": "E",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "I2C_A / +3V3_AON / GND (thin traces only, minimal copper)",
+   "x": 3.6,
+   "y": 1.05,
+   "side_of_box": "E",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "no copper, no coating: sensor opening (16.2); slots on three sides when placed",
+   "x0": -1.0,
+   "y0": -1.0,
+   "x1": 2.3,
+   "y1": 3.1
+  }
+ ],
+ "bounding_box": {
+  "w": 3.6,
+  "h": 2.1,
+  "area_mm2": 7.6
+ },
+ "courtyard_area_sum_mm2": 6.8,
+ "max_height": {
+  "mm": 0.73,
+  "part": "U1501",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "A board edge, as far as possible from the charger, boost and buck (BOARD_SHAPE_REQUIREMENTS section 4); the W / N / S sides of the box become slots."
+ ],
+ "problems": [],
+ "notes": [
+  "sht40.md section 1 (p.15, p.16): no solder on the die pad, no copper under the sensor; mega prompt 1.4: SHT40 thermally isolated (slots, keep-away from hot parts, minimal copper)."
+ ]
+}

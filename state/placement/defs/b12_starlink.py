@@ -92,7 +92,7 @@ def boost(variant):
     m.need("The two 12.0 mm output polymers sit at the " + ("NE corner" if A else "E end") + ": outside the 9.0 mm lid pedestal (CRITIC C1).")
     m.need("S side quiet: analogue ground island under the IC's S pins; no switching copper there.")
     if A:
-        m.problem("Variant a keeps the EVM positions (QH drain faces the capacitors, PGND returns under QH through the plane); its loop estimate is larger than variant b, where the 100 nF pair bridges QL source and QH drain directly.")
+        m.problem("Variant a keeps the EVM positions (QH drain faces the capacitors; PGND returns to the QL source under QH through the plane). Its three loop parts are nearly in one line, so the centre-polygon estimate (a few mm2) understates the real loop, which is about the QH footprint (roughly 35 mm2, my estimate from the 6.15 x 5.15 body). Variant b, where the 100 nF pair bridges QL source and QH drain directly, is the tighter arrangement; its box is also smaller. The compact variant also leaves about 45 % of its box empty (lower-left corner under the input polymer).")
     return m
 
 
@@ -111,8 +111,8 @@ def switch():
         m.decouple(c, "U1201", p, s, 2.0)
     u = m.rect("U1201")
     m.flow(["R1207", "R1208", "C1207", "R1211"], m.rect("C1201")[0] - 5.25, u[3] + 0.6, 5.2, "left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6")
-    m.flow(["R1203", "R1209", "C1206", "TP1201"][:3], m.rect("C1204")[2] + 0.05, u[3] + 0.6, 5.2, "right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)")
-    m.flow(["R1204", "R1205", "R1206", "C1208", "D1202", "C1205", "R1210", "R1220"][:7], m.rect("R1207")[0], min(u[1], m.box(["R1207", "R1208", "C1207", "R1211"])[1]) - 0.05, 15.0, "below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up")
+    m.flow(["R1203", "R1209", "C1206"], m.rect("C1204")[2] + 0.05, u[3] + 0.6, 5.2, "right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)")
+    m.flow(["R1204", "R1205", "R1206", "C1208", "D1202", "C1205", "R1210"], m.rect("R1207")[0], min(u[1], m.box(["R1207", "R1208", "C1207", "R1211"])[1]) - 0.05, 15.0, "below the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up")
     m.next("D1201", "Q1202", "E", 0.2, 90, 0, "SL_VIN negative clamp Schottky at the switch output (transient parts close, layout item 6)")
     bx = m.box(list(m.parts))
     m.port("VLOAD", bx[0], m.parts["Q1201"]["y"], "W", 7.5, 3.2, "Starlink input 7.5 A: 3.2 mm on 1 oz outer")

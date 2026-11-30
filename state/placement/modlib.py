@@ -119,12 +119,12 @@ kind("LED0603", 1.6, 0.8, 0.8, (2.1, 0.8), "D1802 is TBD in the intent: 0603 LED
 
 PART_KIND = [  # (regex on the intent 'part' text, kind)
     (r"BQ25756", "QFN36_5x6"), (r"BSC070N10|BSC014N06", "TDSON8"), (r"BSC014N04", "TDSON8FL"),
-    (r"SRP1265A", "L_SRP1265A"), (r"NX138|BSS84|MMBT3904", "SOT23"), (r"PMEG10010", "SOD123W"),
+    (r"SRP1265A", "L_SRP1265A"), (r"NX138|BSS84|MMBT3904|BAS21", "SOT23"), (r"PMEG10010", "SOD123W"),
     (r"FSV12100", "TO277"), (r"BM0(\d)B", "GH_"), (r"WSL2512|CSS2H", "R2512"), (r"100SXV15M", "POLY_E12"),
     (r"HMK325", "C1210"), (r"CL31B", "C1206"), (r"35SVPF39M", "POLY_E7"), (r"39-30-1060", "MINIFIT_6"),
     (r"39-30-1040", "MINIFIT_4"), (r"0451010", "FUSE_2410"), (r"SMDJ", "SMC"), (r"BZT52", "SOD123"),
     (r"0891010", "FUSEHOLDER"), (r"LM74502|INA186|TLV7022", "DDF8"), (r"SQJA36EP", "SO8L"),
-    (r"INA228", "VSSOP10"), (r"SN74LVC1G74DCU", "DCU8"), (r"REF33", "SOT23_REF"),
+    (r"INA228|ADS1115IDGS", "VSSOP10"), (r"SN74LVC1G74DCU", "DCU8"), (r"REF33", "SOT23_REF"),
     (r"TPS3840|TPS2553DBV|LM74700QDBV|USBLC6", "SOT23_5"), (r"TLV8802DGK", "VSSOP8"), (r"LM5163", "SOPWR8"),
     (r"SMBJ58A", "SMB"), (r"SRN6045", "L_SRN6045"), (r"GRM32ER", "C1210H"), (r"RP2350B", "QFN80"),
     (r"AOTA", "L0806"), (r"ABM8", "XTAL3225"), (r"W25Q128JVS", "SOIC8W"), (r"RV-3028", "RV3028"),
@@ -192,7 +192,7 @@ class Module:
         self.name, self.block, self.title, self.origin = name, block, title, origin
         self.variant_group, self.variant = variant_group, variant
         self.parts, self.dec, self.loops, self.ports, self.keep, self.notes = {}, [], [], [], [], []
-        self.needs, self.instances, self.problems = [], None, []
+        self.needs, self.instances, self.problems, self.extra = [], None, [], {}
 
     # ---- geometry helpers
     def _dims(self, k, rot):
@@ -315,7 +315,7 @@ class Module:
             courtyard_area_sum_mm2=round(sum(p["courtyard_w"] * p["courtyard_l"] for p in parts), 1),
             max_height=dict(mm=hmax, part=[p["ref"] for p in parts if p["h"] == hmax][0],
                             over_9mm=[dict(ref=p["ref"], h=p["h"]) for p in parts if p["h"] > 9.0]),
-            needs_from_neighbours=self.needs, problems=self.problems, notes=self.notes)
+            needs_from_neighbours=self.needs, problems=self.problems, notes=self.notes, **self.extra)
         os.makedirs(MOD_DIR, exist_ok=True)
         with open(os.path.join(MOD_DIR, self.name + ".json"), "w") as f:
             json.dump(out, f, indent=1)
