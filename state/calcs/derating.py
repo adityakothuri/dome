@@ -71,8 +71,8 @@ A(("FET", "Q302 (B3 input stage, bus side; D-017)", "BSC014N06NS", "VDS, reverse
    "was SQJA36EP, 40 V: 73 %"))
 A(("FET", "Q302", "BSC014N06NS", "VDS, reversed pack AND the bus at the full TVS clamp", 60, "V", "bsc014n06ns.md section 5 (p.5)", 40.6, f"{BI} section 4.6", "V80",
    "double event. Was 102 % of the 40 V part: this row was a FAIL in the previous issue"))
-A(("FET", "Q301", "SQJA36EP", "drain current, battery A maximum", 234, "A", "sqja36ep.md section 3 (p.1): 234 A at TC 125 C (no ambient-rated figure in the file)", 7.3, f"{BS} section 5", "I80", "case-rated figure"))
-A(("FET", "Q302", "BSC014N06NS", "drain current, battery A maximum", 31, "A", "bsc014n06ns.md section 3 (Table 2, p.3): 31 A at TA 25 C, RthJA 50 K/W. No 45 C figure (NOT FOUND)", 7.3, f"{BS} section 5", "I80",
+A(("FET", "Q301", "SQJA36EP", "drain current, battery A limit (7 A, D-018)", 234, "A", "sqja36ep.md section 3 (p.1): 234 A at TC 125 C (no ambient-rated figure in the file)", 7.0, f"{BS} section 5", "I80", "case-rated figure"))
+A(("FET", "Q302", "BSC014N06NS", "drain current, battery A limit (7 A, D-018)", 31, "A", "bsc014n06ns.md section 3 (Table 2, p.3): 31 A at TA 25 C, RthJA 50 K/W. No 45 C figure (NOT FOUND)", 7.0, f"{BS} section 5", "I80",
    f"ambient-rated figure. Loss for the pair 143 mW at 25 C max, 221 mW at 125 C ({BI} section 4.5)"))
 A(("FET", "Q301, Q302", "SQJA36EP / BSC014N06NS", "gate to source, highest gate drive", 20, "V", "sqja36ep.md section 3 (p.1): VGS +/-20 V; bsc014n06ns.md section 3 (Table 2, p.3): -20 to +20 V", 13.9, f"{BI} section 4.6", "V80",
    f"with a reversed pack the clamp Q304 holds it near 0 V; without the clamp it would be 8.7 V (bus dead) or 17.5 V (bus live) ({BI} section 4.4)"))
@@ -160,18 +160,26 @@ A(("Sense resistor", "R102 (B1 RBAT_SNS)", "WSL25125L000FEA", "dissipation at th
    "0.32 W at 8 A. Against the rating derated to a 110 C board it is 53 % at 8 A (calcs/thermal.md section 4.2: MARGINAL)"))
 
 # ---- fuses
-A(("Fuse", "F301 (B3 main)", "Littelfuse 0891010", "battery A maximum discharge against the fuse re-rated at 70 C", 9.35, "A", "fuses_lowprofile.md section 2 (LPM p.1, p.2 [curve]): 10 A x 93.5 %", 7.3, f"{BS} section 1.1", "I80",
-   "80.0 % if the fuse sits in 85 C air: on the line"))
+A(("Fuse", "F301 (B3 main)", "Littelfuse 0891010", "battery A limit (7 A, D-018) against the fuse re-rated at 70 C", 9.35, "A", "fuses_lowprofile.md section 2 (LPM p.1, p.2 [curve]): 10 A x 93.5 %", 7.0, f"{BS} section 1.1", "I80",
+   "77 % if the fuse sits in 85 C air. Was 78 % / 80 % with the 7.3 A pack"))
 A(("Fuse", "F301", "Littelfuse 0891010", "Starlink 66 W + Pi 5 A from battery A alone, same re-rating", 9.35, "A", "fuses_lowprofile.md section 2 (LPM p.1, p.2)", 10.9, f"{BS} section 1.2", "I80",
-   "in the band where a hot 10 A fuse may open; needs the cap on battery A's current (R-009) in every MCU state"))
+   "over the pack's own 7 A limit as well (D-018): the pack's protection should act first (delay NOT FOUND); needs the cap on battery A's current (R-009) in every MCU state. Figure is the 9.2 V one; `low_voltage.md` 3.1 has it against voltage"))
 A(("Fuse", "F301", "Littelfuse 0891010", "voltage, battery TVS clamp", 58, "V", "fuses_lowprofile.md section 2 (LPM p.1)", CLAMP_BAT[0], f"{BS} section 2", "V80", ""))
 A(("Fuse", "F201 (B2 PV)", "0451010.MRL", "input current limit maximum", 10, "A", "connectors.md section 10.3 (F451 p.1, p.2). Temperature re-rating of the 451 series \"not read\" there", ILIM_MAX, f"{CH} section 3", "I80", "soldered, not field replaceable"))
 A(("Fuse", "F201", "0451010.MRL", "voltage, PV TVS at full pulse", 125, "V", "connectors.md section 10.3 (F451 p.1)", CLAMP_PV, f"{PV} section 2", "V80", "52 V cold Voc = 42 %. Interrupts only 50 A at 125 V DC"))
 
 # ---- connectors
-A(("Connector", "J301 (B3 battery A; 4 circuits since D-017)", "Molex 39-30-1040, HCS 45750, 20 AWG", "current per power circuit (two of four carry it)", 8.0, "A",
-   "refs/datasheets/txt/molex_ps-45750-001-001_minifit_plus_hcs.txt p.9 (wire-to-board, 20 AWG, dual row 4 circuits), as cited in calcs/battery_side.md section 1.1; connectors.md. No derating for 70 C air is given", 7.3, f"{BS} section 1.1", "CONN80",
-   "87.5 % at the 7 A polyswitch level. Was 81 % of 9 A in the 2-circuit housing. The table is for all circuits powered; here two carry microamps (argument, not a table figure). INT-003 exception for Adi (D-017 point 2)"))
+A(("Connector", "J301 (B3 battery A; 4 circuits since D-017)", "Molex 39-30-1040, HCS 45750, 18 AWG (D-018)", "current per power circuit (two of four carry it)", 9.5, "A",
+   "refs/datasheets/txt/molex_ps-45750-001-001_minifit_plus_hcs.txt p.9 (wire-to-board, 18 AWG row, dual row 4 circuits: 9.5 A, re-read for D-018), as cited in calcs/battery_side.md section 1.1. No derating for 70 C air is given", 7.0, f"{BS} section 1.1", "CONN80",
+   "Was a FAIL at 91 % of 8 A with the 20 AWG leads of the previous pack. Closes D-017 point 2 (D-018 item 2). The table is for all circuits powered; here two carry microamps"))
+A(("Connector", "Dock connectors, power pins (2 per pole)", "Mill-Max Maxnetic, six-pin (D-018)", "current in the better pin, worst split on the ASSUMED 10 to 25 mohm spread", 7.2, "A",
+   "DECISIONS.md D-018: 7.2 A de-rated per pin (9 A at a 30 C rise). Enclosure session's figure, NOT a datasheet in this repo; no maker statement on paralleling", 5.0, f"{PS} section 3a", "CONN80",
+   "pass rests on an assumed minimum pin resistance; sharing between parallel contacts needs an exception (D-018 item 7)"))
+A(("Connector", "Dock connectors, power pins", "Mill-Max Maxnetic, six-pin (D-018)", "current in the remaining pin with one pin of a pole open", 7.2, "A",
+   "DECISIONS.md D-018 (as the row above)", 7.0, f"{PS} section 3a", "CONN80", "97 % of the de-rated figure, 78 % of the 30 C-rise figure; not visible to the board"))
+A(("Diode", "D402, D432 (wing NTC input clamp)", "BAS21", "reverse voltage, NTC lead on pack + (14.6 V)", 200, "V", "bas21.md section 3 (p.2)", 14.6, "calcs/wing_ntc.md section 5", "V80", "fault case only; 0.3 V in normal use"))
+A(("IC pin", "U465 ADS1115 AIN0, AIN1", "ADS1115IDGSR", "analog input voltage, NTC lead on pack + (14.6 V), rail at its 3.24 V minimum", 3.54, "V", "ads1115.md section 3 (p.4): VDD + 0.3 V", 2.57, "calcs/wing_ntc.md section 5", "V80",
+   "fault case only; set by a resistor divider, no diode involved. Negative fault: -0.18 V against -0.3 V (60 %). With the 3.3 V rail off the limit is 0.3 V and is exceeded at under 0.1 mA (10 mA allowed): wing_ntc.md section 5"))
 A(("Connector", "J201 (B2 PV)", "Molex 39-30-1060, HCS 16 AWG, 2 of 6 circuits", "current per circuit", None, "A",
    "RATING PAGE NOT FOUND: intent B02 and D-014 say 10 A for a 2x3 housing; connectors.md has HCS rows for 16 AWG 2-circuit (12.5 A) and 4-circuit (11.5 A, HCS-PS p.9), none for 6 circuits at 16 AWG", ILIM_MAX, f"{CH} section 3", "CONN80",
    "73 % if the 10 A figure holds"))
@@ -225,7 +233,7 @@ A(("Small ceramic raised to 100 V", "C303 (U301 Cdvdt), C603 (U601 Cdvdt) (B3 ga
 # ------------------------------------------------------------------ parts in the eight blocks left out, and why
 EXCLUDED = [
     ("Q401, Q402, Q431, Q432 (port FETs)", "part TBD, ds MISSING (60 V class proposed; calcs/port_switch.md section 5 shows 98 to 107 % of 40 V with the SQJA36EP)"),
-    ("J401, J431 (port headers)", "part TBD, ds MISSING in B04_ports.yaml (connectors.md slot 2 names 39-30-1020 with HCS 16 AWG, 12.5 A; 7.3 A would be 58 %, the 10.7 A trip 86 %)"),
+    ("J401, J431 (port headers)", "part TBD, ds MISSING in B04_ports.yaml (connectors.md slot 2 names 39-30-1020 with HCS 16 AWG, 12.5 A; 7 A would be 56 %, the 10.7 A trip 86 %; the dock side is the Maxnetic, see the Connector rows)"),
     ("R1201 (2 mohm), R1212 (5 mohm) boost sense resistors", "part TBD, ds MISSING"),
     ("D1201, D1202, D1203, D1204 (B12 clamps and output TVS)", "part TBD, ds MISSING"),
     ("D1301, D1302 (B13 freewheel diodes)", "part TBD, ds MISSING (calcs/spares.md section 6 sets the requirement)"),
@@ -307,20 +315,25 @@ for i, (refs, part, qty, src) in enumerate(missing, 1):
     L.append(f"{i}. **{refs}, {part}:** {qty}. {src}.")
 n_rows = len(R)
 n_pass = n_rows - len(fails) - len(missing) - norule
-PREV = dict(rows=81, p=48, f=15, nf=9, nr=9)      # previous issue of derating.md (PHASE1_FINDINGS F-38)
+PREV = dict(rows=99, p=64, f=15, nf=10, nr=10)    # previous issue of derating.md (2026-11-29, after D-017 and F-39)
 L[L.index("@@CHANGES@@")] = "\n".join([
-    "## Changes in this revision (2026-11-29, after D-017 and F-39)\n",
+    "## Changes in this revision (2026-11-30, D-018: battery A = PR-CU-R567, wing packs, dock connectors, wing NTC inputs)\n",
+    "1. **Battery A rows at 7 A** (was 7.3 A): Q301, Q302, F301 (75 % at 70 C; was 78 %).",
+    "2. **J301: 9.5 A at 18 AWG** (HCS specification p.9, row re-read), 7 A = 74 %: **PASS** (was FAIL at 91 % of 8 A).",
+    "3. **New rows:** dock connector power pins (worst split on an assumed spread: 69 %, pass on an assumption; one pin open: 97 %, FAIL); BAS21 clamp and ADS1115 input pin of the wing NTC inputs (`wing_ntc.md`).",
+    f"4. **Counts: {n_rows} rows (was {PREV['rows']}): PASS {n_pass} (was {PREV['p']}), FAIL {len(fails)} (was {PREV['f']}), NOT FOUND {len(missing)} (was {PREV['nf']}), NO RULE {norule} (was {PREV['nr']}).**\n",
+    "## Changes in the previous revision (2026-11-29, after D-017 and F-39)\n",
     "1. **Battery A input stage as `B03_hub.yaml` now has it (D-017).** Q302 is BSC014N06NS, 60 V: 29.2 V = 49 % and 40.6 V = 68 % (the 40.6 V row was a FAIL at 102 % of 40 V). "
     "New rows with operating values from `battery_input_stage.md`: Q303 BSS84L (3 rows), Q304 MMBT3904L (3 rows), D303 and D304 PMEG10010ELR (3 rows), the gate-to-source row for Q301 / Q302. "
     "D302 is kept, re-described as the leakage return. Q301 and Q302 have separate current rows (different parts).",
-    "2. **J301 is the 4-circuit Molex 39-30-1040: 8 A at 20 AWG** (HCS specification p.9), so 7.3 A is 91 % (was 81 % of 9 A). Still a FAIL, by more.",
+    "2. J301 became the 4-circuit Molex 39-30-1040 (then 8 A at 20 AWG, 91 %; superseded by item 2 above).",
     "3. **Starlink: one 3-position selector JP1201; JP1202 is gone.** The J1201 row is split into the normal position (2.2 A) and the bypass position (no calc gives its current: NOT FOUND, block-file figures in the row).",
     "4. **Ceramics raised to 100 V** (C126, C130, C131; C1201, C1202, C1204, C1214; C1301, C1311, C1302, C1312): new group, 15 % continuous (was 29 % of 50 V). "
     "The two gate capacitors C303 and C603, raised to 100 V after the battery-stage critic, are in it at 29 % (were 57 % of 50 V). D305 (enable clamp, same critic) has a row. "
     "These are generic parts with no datasheet file; the rating is the block-file value and the group says so.",
     "5. J1001: 20 AWG in `pi_rail.md` now agrees with D-014 (2.5 A = 56 % of 4.5 A); a row is added for the partial-short case (4.9 A per circuit, 109 %).",
     "6. Rows whose source section moved in `battery_side.md` (reversed-pack section is now a pointer) cite `battery_input_stage.md` instead. Stale `ds: MISSING` remarks removed (the block files were corrected).",
-    f"7. **Counts: {n_rows} rows (was {PREV['rows']}): PASS {n_pass} (was {PREV['p']}), FAIL {len(fails)} (was {PREV['f']}), NOT FOUND {len(missing)} (was {PREV['nf']}), NO RULE {norule} (was {PREV['nr']}).**\n"])
+    "7. Counts then: 99 rows: PASS 64, FAIL 15, NOT FOUND 10, NO RULE 10.\n"])
 L += ["",
       "## Counts\n",
       f"- Rows: {n_rows}. PASS {n_pass}, FAIL {len(fails)}, NOT FOUND {len(missing)}, NO RULE {norule}.",

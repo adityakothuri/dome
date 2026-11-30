@@ -99,9 +99,10 @@ R_AWG20 = 0.0333                # ohm per metre, 20 AWG solid copper at 20 C: PH
 R_AWG18_OLD = 0.021             # previous issue: ASSUMED 18 AWG
 # Battery A input stage after D-017: Q301 SQJA36EP + Q302 BSC014N06NS, pair maximum at 25 C / at 125 C (calcs/battery_input_stage.md section 4.5; was 2 x SQJA36EP = 2.48 / 3.80 mohm)
 R_REVBLK = (2.69e-3, 4.15e-3)
-R_LEADS_A = (20.32e-3, 24.31e-3)   # battery A leads, 2 x 305 mm 20 AWG, at 20 C / 70 C copper: battery_side.md section 5 (off the board, inside the box)
-I_A_MAX = 7.3                   # A, battery A (CU-JAS351, 57.6 Wh) maximum discharge: DECISIONS.md D-015; battery_side.md design input
-R_PACK = 0.050                  # ASSUMED pack source resistance (boost_lm5123.md concern 22). battery_side.md section 1.3: NOT FOUND for the CU-JAS351
+R_LEADS_A = (12.80e-3, 15.31e-3)   # battery A leads, 2 x 305 mm 18 AWG (D-018), at 20 C / 70 C copper: battery_side.md section 5 (computed from copper resistivity, flagged there; off the board, inside the enclosure)
+R_LEADS_A_OLD = (20.32e-3, 24.31e-3)   # previous issue: 20 AWG leads of the CU-JAS351
+I_A_MAX, I_A_MAX_OLD = 7.0, 7.3 # A, battery A (PR-CU-R567, 84 Wh "bar") protection limit: DECISIONS.md D-018; battery_side.md design input. Was 7.3 A (D-015)
+R_PACK = 0.050                  # ASSUMED pack source resistance, KEPT AND FLAGGED (boost_lm5123.md concern 22). Internal resistance of the PR-CU-R567: NOT FOUND (battery_side.md section 1.3)
 RON_1663 = (30.44e-3, 53e-3)    # state/datasheets/tps1663.md section 5 (p.8, p.9): typ / max over temperature
 I_SPARE = 3.4                   # A per spare output: state/calcs/spares.md section 7 (0.61 W at 53 mohm); the previous issue used 3 A
 PSIJB_1663, RJA_1663, TJ_1663_REC, TJ_1663 = 10.2, 32.2, 125.0, 150.0   # tps1663.md section 10 (p.7)
@@ -112,14 +113,14 @@ TJ_228 = 150.0                  # ina228.md section 3; die sensor -40 to 125 C, 
 P_PI = {"max": 25.0, "typ": 5.0}   # state/SPEC.md 1.1 (25 W). rpi5.md gives the 5 V / 5 A class and "800mA" typical bare-board
 #                                    current but no dissipation figure: both numbers are ASSUMED bounds, as the task says.
 PI_T_MAX = 70.0                 # state/datasheets/rpi5.md section "Temperature" ([PB] p.3): 0 to 70 C
-BAT_T_CHG = (-10.0, 45.0)       # battery A = CU-JAS351 57.6 Wh: charge allowed -10 to 45 C (DECISIONS.md D-015; SPEC.md 1.1 B-pack row). SPEC 1.5 stops charge below 0 C
+BAT_T_CHG = (0.0, 45.0)         # battery A = PR-CU-R567: NO charge temperature range is published for it or for the wing packs (DECISIONS.md D-018 item 8). 45 C is KEPT AS AN ASSUMPTION; 0 C is SPEC 1.5 (no charge below 0 C)
 MAXNETIC_T = 80.0               # state/CAD_SYNC.md exchange 4 (dock connector -55 to +80 C)
 
 # ================================================================ inputs: enclosure
 A_LID = 0.047                   # m2, state/CAD_SYNC.md exchange 9 (A is 235.9 x 201 mm, exchange 8)
 T_LID = 1.5e-3                  # m, refs/pcb_envelope/heat_path.json "spreader"
-PED = (0.048, 0.060)            # m, heat_path.json note: pedestal about 48 x 60 x 7.1 mm
-PED_GAP, BLOCK_GAP = 9.0e-3, 2.0e-3   # heat_path.json: pedestal and block undersides above the board top
+PED = (0.048, 0.060)            # m, heat_path.json note: pedestal about 48 x 60 mm in plan (STALE: old enclosure). Height 6.5 mm since D-018 (was 7.1 mm): the height is not used in this model
+PED_GAP, BLOCK_GAP = 9.0e-3, 2.0e-3   # pedestal underside above the board top: lid 15.5 mm over the board (D-018) less the 6.5 mm pedestal = 9.0 mm [calc]; same figure as heat_path.json gave before. Block gap 2.0 mm: heat_path.json, STALE
 BLOCK = (0.015, 0.020)          # heat_path.json block_size, blocks_max 3
 BOX_H = 0.0378                  # CAD_SYNC exchange 8: A is 235.9 x 201 x 37.8
 A_SIDE = 2 * (0.2359 + 0.201) * BOX_H          # [calc] side-wall area
@@ -293,7 +294,7 @@ def pi_rail(p_pi, w):
 def hub(i_load, i_net, w):
     """Bus path. i_load through the load-disconnect pair; i_net (charge or discharge) through the main shunt.
     typ: split equally between battery A and two B packs (ASSUMED, as before).
-    worst: battery A carries all of it up to its 7.3 A maximum (D-015), the rest is shared by the two ports.
+    worst: battery A carries all of it up to its 7 A limit (D-018), the rest is shared by the two ports.
     Returns board loss, battery A lead loss (in the box, off the board), pack internal loss (ASSUMED resistance), battery A current."""
     ia = abs(i_net) / 3.0 if w == 0 else min(abs(i_net), I_A_MAX)
     ip = (abs(i_net) - ia) / 2.0
@@ -317,7 +318,7 @@ def case(name, vbus, i_chg, chg_key, p_pi, p_sl, w):
     b["B3 / B4 / B5 / B6 bus path"] = hb
     b["B7 / B8 always-on, MCU, sensors"] = P_AON[w]
     o = {"Pi 5 + NVMe (ASSUMED bound)": p_pi, "Pi harness and contacts": pr["harness"],
-         "Battery A leads, 2 x 305 mm 20 AWG (`battery_side.md` section 5)": p_leads,
+         "Battery A leads, 2 x 305 mm 18 AWG (`battery_side.md` section 5)": p_leads,
          "Battery A internal resistance (ASSUMED 50 mohm)": p_pack,
          "Starlink lead in the box (85 mm 20 AWG + contacts; length and contacts ASSUMED)": (2.2 * (p_sl / P_SL_SIZED if p_sl < 50 else 1)) ** 2 * (0.17 * R_AWG20 + 2 * R_CONTACT[w])}
     return dict(name=name, board=b, other=o, bt=sum(b.values()), ot=sum(o.values()), i_load=i_load, i_net=i_chg - i_load,
@@ -343,11 +344,12 @@ P("Sources: charger from section 1 (point (a) for 8 A, point (b) for 3 A); boost
   f"5 (ASSUMED) / 10 mohm (Molex limit, same section); the battery A input-stage pair Q301 (SQJA36EP) + Q302 (BSC014N06NS) at {R_REVBLK[0]*1e3:.2f} / {R_REVBLK[1]*1e3:.2f} mohm (D-017, `battery_input_stage.md` section 4.5); "
   f"the PV fuse 0451010.MRL at {R_FUSE[0]*1e3:.1f} mohm cold (datasheet) / {R_FUSE[1]*1e3:.1f} mohm hot (ASSUMED, no hot figure in the sheet); always-on from `always_on.md` section 12. "
   "Typical Starlink power of 30 W is ASSUMED.\n")
-P(f"**Battery A's leads are off the board but inside the box.** 2 x 305 mm of 20 AWG, {R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm (20 C / 70 C): "
-  f"**{I_A_MAX**2*R_LEADS_A[0]:.2f} / {I_A_MAX**2*R_LEADS_A[1]:.2f} W at the pack's {I_A_MAX} A maximum** (`battery_side.md` section 5). It is its own row below. "
-  f"How much of the net battery current goes through battery A: typ = one third (A and two B packs share equally, ASSUMED, as before); "
-  f"worst = all of it up to {I_A_MAX} A (the D-015 pack limit), the rest through the two ports. The pack's own internal resistance is NOT FOUND "
-  "(`battery_side.md` section 1.3); the 50 mohm row is ASSUMED and is shown separately so it can be struck out.\n")
+P(f"**Battery A's leads are off the board but inside the enclosure.** 2 x 305 mm of 18 AWG (D-018), {R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm (20 C / 70 C): "
+  f"**{I_A_MAX**2*R_LEADS_A[0]:.2f} / {I_A_MAX**2*R_LEADS_A[1]:.2f} W at the pack's {I_A_MAX:.0f} A limit** (`battery_side.md` section 5; was {I_A_MAX_OLD**2*R_LEADS_A_OLD[0]:.2f} / {I_A_MAX_OLD**2*R_LEADS_A_OLD[1]:.2f} W with 20 AWG at {I_A_MAX_OLD} A). It is its own row below. "
+  f"How much of the net battery current goes through battery A: typ = one third (A and two wing packs share equally, ASSUMED, as before; by capacity A would take 6.6 / 15.6 = 42 %); "
+  f"worst = all of it up to {I_A_MAX:.0f} A (the D-018 pack limit), the rest through the two ports. **The pack's own internal resistance is NOT FOUND** "
+  "(`battery_side.md` section 1.3); the 50 mohm row is the previous issue's ASSUMPTION, kept and flagged, shown separately so it can be struck out. "
+  "Since D-018 the pack is not beside the board: it lies at the bottom of the enclosure with the Pi between it and the board, so this row's heat is released there, not at the board.\n")
 P(f"**Spare outputs:** off in all three cases, as before. Each one at {I_SPARE} A adds {I_SPARE**2*RON_1663[0]:.2f} / {I_SPARE**2*RON_1663[1]:.2f} W on the board "
   f"(`spares.md` section 7: 0.61 W at 53 mohm; the previous issue said 3 A, 0.27 / 0.48 W); both together {2*I_SPARE**2*RON_1663[0]:.2f} / {2*I_SPARE**2*RON_1663[1]:.2f} W, "
   f"plus {2*I_SPARE:.1f} A more through the load-disconnect pair and the bus.\n")
@@ -753,10 +755,12 @@ P("## 7. What the board should do when hot (PROPOSAL for firmware)\n")
 P("### Sensors that exist\n")
 P("| Sensor | Where (floorplan regions) | What it really reads | Use |\n|---|---|---|---|")
 P("| SHT40 | MCU corner, Xb 62 to 69, Yb 1 to 7, behind slots | Inside air at the coolest corner of the board. -40 to 125 C, 0.2 C typ (`sht40.md`) | the box-air number for every threshold below |")
-P("| INA228 die temperature | HUB region, Xb 0 to 20, Yb 38 to 56, on the battery edge | Board temperature beside the bank shunt, 20 mm from the charger. +/-2 C max, range to 125 C (`ina228.md` p.5, p.6) | board temperature; nearest thing to the A pack |")
+P("| INA228 die temperature | HUB region (positions in this table are the previous 70 x 100 floorplan: STALE, see `floorplan.md`) | Board temperature beside the bank shunt. +/-2 C max, range to 125 C (`ina228.md` p.5, p.6) | board temperature only. "
+  "It is no longer a stand-in for the A pack: since D-018 the pack is at the bottom of the enclosure with the Pi between it and the board |")
 P("| RP2350 internal sensor (ADC channel 8 on the QFN-80, `rp2350b.md`) | MCU region, Xb 48 to 70, Yb 0 to 20 | Its own die. Accuracy NOT FOUND in the repo file | cross-check only; alarm if it disagrees with the SHT40 by more than 10 C |")
-P("| BQ25756 TS | pack NTC | **The battery, not the board.** Stops charge at 0 C / 45 C in hardware (`charger_bq25756.md` section 5). Battery A is now the CU-JAS351 with its own 10 k NTC lead on J101 (D-015; R-010 closed); "
-  "the pack itself allows charge from -10 to 45 C. NTC beta and its return path are not confirmed (D-015 open points) | charge cut-off only |")
+P("| BQ25756 TS | 10 k NTC taped to pack A, 2-wire lead to J101 (D-018) | **The battery, not the board.** Stops charge at 0 C / 45 C in hardware (`charger_bq25756.md` section 5). The PR-CU-R567 has no NTC lead of its own and "
+  "publishes no charge temperature range: 45 C is an assumption (D-018 item 8). NTC part and beta are the enclosure side's choice: NOT FOUND | charge cut-off only |")
+P("| Wing pack NTCs (two) | 10 k NTC taped to each wing pack, through two dock pins, to J402 / J432 and the ADS1115 U465 (`wing_ntc.md`) | Each wing pack's surface. A few degrees (`wing_ntc.md` section 6) | firmware opens that pack's port outside 0 to 45 C while charging |")
 P("| BQ25756 die | | No die temperature channel in its ADC (`bq25756.md` section 5, \"No die temperature channel is listed\"). It only shuts down at 150 C | none |")
 P("| Pi 5 SoC | on the Pi | The Pi's own temperature, readable by the Pi and reportable over the I2C link | the Pi sheds its own load |")
 P("")
@@ -800,7 +804,7 @@ for i, (pt, why) in enumerate((
         ("Lid outside: over the pedestal, at the centre, at the far corner", "fin efficiency of the 1.5 mm sheet; the real W/K of the lid"),
         ("Inside air: 10 mm above the charger, beside the Pi, at the SHT40", "offset between the SHT40 and the real air; the 45 C question"),
         ("Board at the INA228, at the RP2350, at a switch-FET pair, at the bank shunt", "mean board temperature; the INA228 offset for the thresholds"),
-        ("A pack surface, at the board end and the far end", "the 45 C charge limit"),
+        ("A pack surface (bottom of the enclosure, under the Pi), at both ends, beside the taped NTC", "the 45 C charge limit; the offset between the NTC and the pack"),
         ("Pi 5 SoC (its own sensor) and NVMe", "what the Pi really dissipates and where it throttles"),
         ("Outside air, shaded, 100 mm from the lid", "reference")), 1):
     P(f"| {i} | {pt} | {why} |")
@@ -820,10 +824,11 @@ conc = [
     f"**The Pi at 25 W cannot be cooled in this box.** Cases (i) and (ii) put {CS['i'][0]['bt']+CS['i'][0]['ot']:.0f} W and {CS['ii'][0]['bt']+CS['ii'][0]['ot']:.0f} W into a box that sheds about "
     f"{sustain(70,45):.0f} W at 70 C inside and 45 C outside ({sustain(70,35):.0f} W at 35 C outside). The model's {RES['i'][0]['air']:.0f} C and {RES['ii'][0]['air']:.0f} C are not reachable: the Pi (0 to 70 C, `rpi5.md`) stops first. "
     "The Pi's sustained power has to be capped by the system design; the board cannot fix it. 25 W and 5 W are both ASSUMED bounds: the Pi's real dissipation is not in the repo.",
-    f"**Battery A (CU-JAS351, 57.6 Wh since D-015) sits in this box and may only be charged from {BAT_T_CHG[0]:.0f} to {BAT_T_CHG[1]:.0f} C** (D-015; SPEC 1.1 B-pack row, 1.5). Inside air is above 45 C whenever the outside is above about {45-(n3['air']-T_AMB):.0f} C "
-    f"on a typical day (rise {n3['air']-T_AMB:.0f} C). By these numbers a correctly working TS cut-off would refuse to charge the A pack on warm afternoons at Salonga's own 25 to 35 C. "
-    "The pack's thermal mass and its place on the floor will help; how much is not known. This is a system finding for Adi. The new pack has an NTC lead (R-010 closed), so the cut-off will act on the pack's real temperature; "
-    f"its leads add up to {I_A_MAX**2*R_LEADS_A[1]:.1f} W inside the box at {I_A_MAX} A.",
+    f"**Battery A (PR-CU-R567, 84 Wh, D-018) is in this enclosure and is charged only between {BAT_T_CHG[0]:.0f} and {BAT_T_CHG[1]:.0f} C** (SPEC 1.5; the vendor publishes no charge temperature range, so 45 C is an ASSUMPTION, D-018 item 8). "
+    f"In this model the inside air is above 45 C whenever the outside is above about {45-(n3['air']-T_AMB):.0f} C on a typical day (rise {n3['air']-T_AMB:.0f} C), so a correctly working TS cut-off would refuse to charge the A pack on warm afternoons at Salonga's own 25 to 35 C. "
+    "**Geometry changed with D-018 and this model does not follow it:** the pack is no longer beside the board. It lies at the bottom of the enclosure and the Pi lies between it and the board, so the nearer heat source for the pack is the Pi (5 to 25 W, ASSUMED bounds), not the board; "
+    "the model has one inside-air node and no pack node, so it cannot say how much warmer or cooler the pack is than that air. No thermal resistance for the new arrangement is invented here: it needs the enclosure session's figures (section \"Stale inputs\" at the top). "
+    f"The NTC taped to the pack reads the pack's surface, so the cut-off acts on the pack's own temperature. The leads add up to {I_A_MAX**2*R_LEADS_A[1]:.2f} W inside the enclosure at {I_A_MAX:.0f} A.",
     f"**Lid finish decides the result.** At 13 W through the lid: {r_p['lid']-T_AMB:.0f} C rise painted or anodised, {r_b['lid']-T_AMB:.0f} C bare (CAD's figure: 35 C). "
     "The lid's finish, its inside face, its tilt and whether the dish shades it are not in any repo file. Bare aluminium is the worst choice; white outside is the best if the sun can reach it "
     f"(dark lid in sun: +{RES['iii'][2]['air']-n3['air']:.0f} C inside; white: +{RES['iii'][3]['air']-n3['air']:.0f} C).",
@@ -846,7 +851,7 @@ conc = [
     "**Polymer capacitor life is not calculated.** The OS-CON parts are rated 1000 h at 125 C (SXV) and 5000 h at 105 C (SVPF) (`bulk_caps.md`). At a 70 to 85 C box for months the life figure matters and is not in any calc.",
     f"**Bus-path resistances: the main fuse, battery A's leads and the contact maximum now come from `battery_side.md` section 5** ({R_FUSE_MAIN[0]*1e3:.1f} / {R_FUSE_MAIN[1]*1e3:.1f} mohm fuse, "
     f"{R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm leads, 10 mohm per contact). The PV fuse is {R_FUSE[0]*1e3:.1f} mohm cold from its datasheet (0451010.MRL); the Starlink lead is 20 AWG ({R_AWG20*1e3:.1f} mohm/m, D-014). Still ASSUMED: typical contact 5 mohm, the PV fuse hot ({R_FUSE[1]*1e3:.1f} mohm: NOT FOUND in the sheet), the Starlink lead length (85 mm), "
-    f"and the pack's internal resistance (50 mohm, NOT FOUND for the CU-JAS351), which alone is {I_A_MAX**2*R_PACK:.1f} W at {I_A_MAX} A if the figure is right. "
+    f"and the pack's internal resistance (50 mohm ASSUMED and flagged, NOT FOUND for the PR-CU-R567), which alone is {I_A_MAX**2*R_PACK:.1f} W at {I_A_MAX:.0f} A if the figure is right. "
     f"With battery A at {I_A_MAX} A the fuse is {I_A_MAX**2*R_FUSE_MAIN[0]:.2f} / {I_A_MAX**2*R_FUSE_MAIN[1]:.2f} W and the leads {I_A_MAX**2*R_LEADS_A[0]:.2f} / {I_A_MAX**2*R_LEADS_A[1]:.2f} W: no longer negligible in the night case.",
     f"**2 oz outer copper is recommended, 6 layers is not justified by heat.** 2 oz is worth {J_DES[0][4][0]-J2[0][4][0]:.0f} to {J_DES[0][4][1]-J2[0][4][1]:.0f} C on Q1. The 2 oz design rules against the QFN-80 are still not on disk (`layer_count.md`).",
     "**All of this is arithmetic on assumed coefficients.** The natural-convection formulas, emissivities, inside film, wall figures and copper-spreading geometry are textbook values, not measurements of this box. "
@@ -859,26 +864,40 @@ P("")
 
 # ================================================================ changes in this revision (inserted near the top)
 # Headline numbers of the previous issue of thermal.md (before F-35 / F-36 / D-015 were taken in), copied from that file's tables.
-OLD = {"i": dict(board=(9.98, 14.29), box=(35.5, 40.3), air=(150, 420)),
-       "ii": dict(board=(5.46, 8.24), box=(31.6, 38.2), air=(145, 422)),
-       "iii": dict(board=(3.76, 6.41), box=(8.8, 11.5), air=(72, 166))}
+OLD = {"i": dict(board=(10.01, 14.30), box=(35.5, 40.3), air=(150, 420)),
+       "ii": dict(board=(5.46, 8.26), box=(31.6, 38.2), air=(145, 422)),
+       "iii": dict(board=(3.76, 6.41), box=(8.8, 11.5), air=(72, 167))}
 OLD_SHED70 = 8.3
-OLD_BOARD_II5_W = 137.0   # previous issue, section 4.2 header: night, Pi 5 W, worst column mean board
+OLD_BOARD_II5_W = 138.0   # previous issue (D-015 pack), section 4.2 header: night, Pi 5 W, worst column mean board
 i_pv = 7.32               # A, highest input current limit (charger_bq25756.md section 3), for the fuse figures quoted below
 i_sl = 2.2
-chg_lines = ["## Changes in this revision (2026-11-29, after D-014, D-017, F-38, F-39)\n",
-             f"1. **PV fuse F201 is the part named in `B02_pv_input.yaml`, Littelfuse 0451010.MRL: {R_FUSE[0]*1e3:.1f} mohm nominal cold** (`refs/datasheets/txt/littelfuse_451_453.txt` p.2, measured at 10 % of rated current, 25 C; "
-             f"`connectors.md` section 10.3) instead of the ASSUMED {R_FUSE_OLD[0]*1e3:.0f} / {R_FUSE_OLD[1]*1e3:.0f} mohm. **A hot figure is NOT FOUND** (the sheet has no voltage-drop column): the worst column uses "
-             f"{R_FUSE[1]*1e3:.1f} mohm, ASSUMED from the main fuse's hot / cold ratio. At {i_pv} A: {i_pv**2*R_FUSE[0]:.2f} / {i_pv**2*R_FUSE[1]:.2f} W (was {i_pv**2*R_FUSE_OLD[0]:.2f} / {i_pv**2*R_FUSE_OLD[1]:.2f} W).",
-             f"2. **Starlink lead is 20 AWG (D-014):** {R_AWG20*1e3:.1f} mohm/m (physical constant, `battery_side.md` section 1.3) instead of the ASSUMED 18 AWG at {R_AWG18_OLD*1e3:.0f} mohm/m. "
-             f"Wire alone at {i_sl} A: {i_sl**2*0.17*R_AWG20*1e3:.0f} mW (was {i_sl**2*0.17*R_AWG18_OLD*1e3:.0f} mW); the row is dominated by its two contacts. Length (85 mm) still ASSUMED.",
-             f"3. **Battery A input stage per D-017:** Q301 SQJA36EP + Q302 BSC014N06NS, {R_REVBLK[0]*1e3:.2f} / {R_REVBLK[1]*1e3:.2f} mohm for the pair (`battery_input_stage.md` section 4.5) instead of 2 x SQJA36EP "
-             f"({2*RDS_36[0]*1e3:.2f} / {2*RDS_36[1]*1e3:.2f} mohm). At {I_A_MAX} A: {I_A_MAX**2*R_REVBLK[0]*1e3:.0f} / {I_A_MAX**2*R_REVBLK[1]*1e3:.0f} mW (was {I_A_MAX**2*2*RDS_36[0]*1e3:.0f} / {I_A_MAX**2*2*RDS_36[1]*1e3:.0f} mW). "
-             "J301 is the 4-circuit header; it still has one contact per pole in the power path, so the contact term is unchanged. The stage's small parts (68.6 / 91.4 uA standing) are under 2 mW and are not a row.",
-             f"4. **Pi harness from the revised `pi_rail.md`** (20 AWG): {PI_HARNESS_5A[0]:.2f} / {PI_HARNESS_5A[1]:.2f} W at 5 A (was 0.45 / 0.85 W). In the box, not on the board.",
-             "5. Nothing else is touched: charger, boost, Pi buck, spares, always-on and the enclosure model are as in the previous issue.",
+chg_lines = ["## Changes in this revision (2026-11-30, D-018: battery A = PR-CU-R567, 84 Wh; board 174 x 66.5 working outline)\n",
+             f"1. **Battery A is the PR-CU-R567 \"bar\":** leads 2 x 305 mm of 18 AWG, {R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm (was {R_LEADS_A_OLD[0]*1e3:.1f} / {R_LEADS_A_OLD[1]*1e3:.1f} mohm, 20 AWG), limit {I_A_MAX:.0f} A (was {I_A_MAX_OLD} A). "
+             f"Lead loss at the limit {I_A_MAX**2*R_LEADS_A[0]:.2f} / {I_A_MAX**2*R_LEADS_A[1]:.2f} W (was {I_A_MAX_OLD**2*R_LEADS_A_OLD[0]:.2f} / {I_A_MAX_OLD**2*R_LEADS_A_OLD[1]:.2f} W). Section 2 and concerns re-computed.",
+             "2. **Pack internal resistance: NOT FOUND for the new pack.** The 50 mohm assumption is kept and flagged; its row can be struck out.",
+             "3. **No battery beside the board any more.** The pack is at the bottom of the enclosure, the Pi lies between it and the board. Text that placed the pack next to the board or used the INA228 as a stand-in for the pack is rewritten "
+             "(section 2 lead paragraph, section 6 sensor table and bench list, the battery concern). No number follows from it: the model has no pack node.",
+             f"4. **Pedestal 6.5 mm tall under a lid 15.5 mm over the board** (D-018): underside {PED_GAP*1e3:.1f} mm above the board, the same gap as before, so the inductor pad thickness of section 4 stands.",
+             f"5. **Charge temperature window:** {BAT_T_CHG[0]:.0f} to {BAT_T_CHG[1]:.0f} C. No range is published for either pack (D-018 item 8); 45 C is an assumption, 0 C is SPEC 1.5. The -10 C figure of the old pack is gone.",
+             "6. Two wing-pack NTC inputs added to the sensor table (`wing_ntc.md`).",
+             "7. Nothing else is touched: charger, boost, Pi buck, spares, always-on losses and the whole enclosure model are as in the previous issue.",
              "",
-             "**How the headline numbers moved** (typ / worst; inside air = typ losses with nominal coefficients / worst losses with worst coefficients, 45 C outside, shade):\n",
+             "### Stale inputs: these are still the OLD enclosure and need the enclosure session's figures before sections 3 to 5 mean anything for the D-018 enclosure\n",
+             "| Input in this file | Value used | Source it came from | What is known now |",
+             "|---|---|---|---|",
+             f"| Lid area | {A_LID} m2 | CAD_SYNC exchange 9 (A was 235.9 x 201 mm) | NOT FOUND for the D-018 enclosure |",
+             f"| Lid sheet thickness, conductivity | {T_LID*1e3:.1f} mm, {K_LID:.0f} W/m.K (ASSUMED alloy) | heat_path.json | NOT FOUND |",
+             f"| Enclosure height, side-wall area | {BOX_H*1e3:.1f} mm, {A_SIDE:.3f} m2 | CAD_SYNC exchange 8 | D-018 gives 15.5 mm over the board and 3.5 mm under; outer size NOT FOUND in this repo |",
+             f"| Lid characteristic length, spreading length | {L_CHAR} m, {L_FIN} m | derived from the old lid | follow the new lid |",
+             f"| Pedestal plan size and position | {PED[0]*1e3:.0f} x {PED[1]*1e3:.0f} mm at old board coordinates | heat_path.json | height 6.5 mm known (D-018); plan size and position on the 174 x 66.5 board NOT FOUND |",
+             f"| Block size and gap | {BLOCK[0]*1e3:.0f} x {BLOCK[1]*1e3:.0f} mm, {BLOCK_GAP*1e3:.1f} mm over the board | heat_path.json | NOT FOUND |",
+             f"| Board area for the board-to-air step | {A_BOARD*1e4:.0f} cm2 (70 x 100) | old floorplan | working outline 174 x 66.5 = 115.7 cm2 (`floorplan.md`; shape not confirmed, D-018 heading). NOT applied: a new board in the old enclosure model would be a hybrid |",
+             f"| Enclosure side's check figure | {CAD_FIGURE[1]:.0f} C rise at {CAD_FIGURE[0]:.0f} W | CAD_SYNC exchange 9 | for the old enclosure |",
+             "| Where the Pi's and the pack's heat go | one inside-air node | this model | Pi now lies between the board and the pack: needs at least a second air node or the enclosure session's resistances. Not invented here |",
+             "| Board coordinates in sections 5 and 6 (Xb, Yb) | old 70 x 100 floorplan | `floorplan.md` previous issue | redrawn on 174 x 66.5; positions here are stale |",
+             "| All film and convection coefficients | section 3.1 | ASSUMED textbook values | unchanged status |",
+             "",
+             "**How the headline numbers moved** (typ / worst; inside air = typ losses with nominal coefficients / worst losses with worst coefficients, 45 C outside, shade; OLD enclosure model in both columns):\n",
              "| Case | Board total (W), before -> now | Heat in the box (W), before -> now | Inside air at 45 C outside (C), before -> now |",
              "|---|---|---|---|"]
 for k in ("i", "ii", "iii"):
@@ -888,9 +907,8 @@ for k in ("i", "ii", "iii"):
                      f"{o['air'][0]} / {o['air'][1]} -> **{RES[k][0]['air']:.0f} / {RES[k][1]['air']:.0f}** |")
 d_ii = (CS["ii"][1]["bt"] + CS["ii"][1]["ot"]) - OLD["ii"]["box"][1]
 chg_lines += ["",
-              f"- **No headline number moves by more than 0.03 W or 1 C.** Night case, worst column: {d_ii:+.2f} W in the box "
-              f"(input-stage pair {I_A_MAX**2*(R_REVBLK[1]-2*RDS_36[1])*1e3:+.0f} mW, Pi harness {PI_HARNESS_5A[1]-0.85:+.2f} W, Starlink lead wire {i_sl**2*0.17*(R_AWG20-R_AWG18_OLD)*1e3:+.0f} mW). "
-              f"The PV fuse adds {i_pv**2*(R_FUSE[0]-R_FUSE_OLD[0])*1e3:+.0f} / {i_pv**2*(R_FUSE[1]-R_FUSE_OLD[1])*1e3:+.0f} mW at the highest input current (midday case).",
+              f"- Night case, worst column: {d_ii:+.2f} W in the box. The only terms that move are battery A's leads and its current cap ({I_A_MAX:.0f} A instead of {I_A_MAX_OLD} A in the worst column: "
+              f"leads {I_A_MAX**2*R_LEADS_A[1]-I_A_MAX_OLD**2*R_LEADS_A_OLD[1]:+.2f} W, assumed pack resistance {(I_A_MAX**2-I_A_MAX_OLD**2)*R_PACK:+.2f} W, and the current that A no longer carries moves to the two ports).",
               f"- Heat the box can shed at 70 C inside and 45 C outside: {OLD_SHED70} W before, {sustain(70, 45):.1f} W now (the enclosure model is unchanged). No conclusion of the previous issue changes.",
               f"- With both spare outputs at {I_SPARE} A as well, add {2*I_SPARE**2*RON_1663[0]:.2f} / {2*I_SPARE**2*RON_1663[1]:.2f} W to any board total.\n"]
 # verdicts of the previous issue's section 4.2 that differ now: (Pi 5 W column worst Tj, verdict), (literal column worst Tj, verdict)

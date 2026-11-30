@@ -174,7 +174,7 @@ P(f"- The fuse sheet gives no continuous-derating rule beyond the curve; its 110
 P(f"- Charge direction: {I_CHG_MAX} A maximum is {I_CHG_MAX / (10 * rerate(T_AIR)) * 100:.0f} % of the 10 A fuse at {T_AIR:.0f} C; the standard {I_CHG_STD} A is "
   f"{I_CHG_STD / (10 * rerate(T_AIR)) * 100:.0f} %. The charger's hardware ceiling of {CHG_CEIL:.0f} A (SPEC 1.5) into battery A alone would be "
   f"{CHG_CEIL / (10 * rerate(T_AIR)) * 100:.0f} % of the fuse, **{CHG_CEIL / I_CHG_MAX * 100:.0f} % of the pack's maximum charge current** and over its {I_PROT:.0f} A protection figure: "
-  "the fuse does not protect the pack against over-rate charging; the ICHG default and firmware do (`charger_bq25756.md` section 8).\n")
+  "the fuse does not protect the pack against over-rate charging; the ICHG default and firmware do (`charger_bq25756.md` section 7).\n")
 
 P("What each rating does for a fault on the pack lead or connector fed from the BUS side (ports and charger pushing current back toward a shorted lead; "
   f"the pack's own polyswitch is not in that loop). Connector {CONN_A} A; ampacity of the pack's {LEAD_AWG} AWG lead NOT FOUND.\n")

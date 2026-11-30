@@ -283,7 +283,7 @@ table(["VBAT_LOWV setting (`bq25756.md` 5.3)", "% of the charge target, min / ty
 P("- The datasheet contradicts itself on which code is the power-up default (`bq25756.md` 5.3 and CONCERNS 5: 66.7 % in Table 6-3, 71.4 % in the register table). Either way a pack that has just come out of its "
   f"{V_CUT:.0f} V cut-off is under the level, where the old 9.2 V pack was at or just under it.")
 P(f"- In precharge the pin ceiling is 20 % of ICHG_MAX: {iprech[0]:.2f} / {iprech[1]:.2f} / {iprech[2]:.2f} A now; it would be {K_ICHG[1] / 38.3 * PRECHG_FRAC:.2f} A with a 1.3 A default and "
-  f"{K_ICHG[1] / 22.6 * PRECHG_FRAC:.2f} A with 2.2 A (`charger_bq25756.md` section 8). The sense resistor carries the loads as well (R102 is between the converter and VBAT_SYS, `B01_charger.yaml`), "
+  f"{K_ICHG[1] / 22.6 * PRECHG_FRAC:.2f} A with 2.2 A (`charger_bq25756.md` section 7). The sense resistor carries the loads as well (R102 is between the converter and VBAT_SYS, `B01_charger.yaml`), "
   "so any load running during precharge comes out of that current. With the load disconnect open only the MCU draws from it.")
 P(f"- A fixed {PRECHG_TMR[1]:.0f} h timer ({PRECHG_TMR[0]} to {PRECHG_TMR[2]} h, p.14) stops charging if the pack has not passed VBAT_LOWV. How much charge a PR-CU-R567 needs to climb from 8 V to 9 to 10 V is NOT FOUND "
   f"(no discharge curve); {iprech[1]:.2f} A for 2 h is {iprech[1] * 2:.2f} Ah, {iprech[1] * 2 / 6.6 * 100:.0f} % of 6.6 Ah, which should be far more than the bottom knee of a LiFePO4 pack holds (ASSUMED, to be seen on the bench).")
@@ -308,14 +308,15 @@ fd = [
     f"**The Starlink UVLO ladder is the only hardware undervoltage cut above the pack's cut-off, and it holds the boost inside its limits: {i_877:.2f} A at {SL_UV_OFF[0]} V is {SL_BRK[0] / i_877:.2f} x under the breaker minimum "
     f"and the peak is {SL_ILIM_MIN / pk_877:.2f} x under the current limit.** Below it the boost would exceed both ({sl_in(V_BOARD_LO):.2f} A at {V_BOARD_LO:.2f} V). No change proposed; the ladder (R1 100 k, R2 6.34 k) becomes a part whose value must not drift: note for the schematic.",
     f"**Always-on rail undervoltage window (off up to {aon_off_bus[1]:.2f} V, on up to {aon_on_bus[1]:.2f} V at the bus) now overlaps the pack's last volt.** Options: (a) leave it: a clean shed, and firmware reads the bus before enabling loads; "
-    f"(b) lower the divider so that turn-on maximum + 0.6 V is under {V_CUT:.0f} V (turn-off minimum would then fall to about {(V_CUT - AON_VF_USED) / AON_ON[2] * AON_OFF[0]:.1f} V, {'under' if (V_CUT - AON_VF_USED) / AON_ON[2] * AON_OFF[0] < AON_VIN_MIN else 'above'} the LM5163's {AON_VIN_MIN:.0f} V minimum input: "
-    "not available without accepting that) [calc]. So (a) is the only option on this part; decision for Adi, and a rule for the firmware port.",
+    f"(b) lower the divider by {(1 - (V_CUT - AON_VF_USED) / AON_ON[2]) * 100:.0f} % so that turn-on maximum + {AON_VF_USED:.1f} V is at {V_CUT:.0f} V: the turn-off minimum then falls to about {(V_CUT - AON_VF_USED) / AON_ON[2] * AON_OFF[0]:.2f} V, "
+    f"{(V_CUT - AON_VF_USED) / AON_ON[2] * AON_OFF[0] - AON_VIN_MIN:.2f} V above the LM5163's {AON_VIN_MIN:.0f} V minimum input (it is {AON_OFF[0] - AON_VIN_MIN:.2f} V now) [calc]; the highest turn-off point at the bus would become {(V_CUT - AON_VF_USED) / AON_ON[2] * AON_OFF[2] + AON_VF_USED:.2f} V, under the {V_BOARD_LO:.2f} V full-current minimum. "
+    "So (b) removes the overlap and costs most of the margin to the regulator's minimum input. Decision for Adi; in either case a rule for the firmware port (read the bus before enabling loads). `always_on.py` is not edited.",
     f"**Pi buck below {v_fold:.2f} V runs with more than 62 % duty, where the TPS56837 may lower its frequency.** Not analysed in `pi_rail.md` (it assumed 57 % at 9.2 V). Regulation is kept on paper (98 % duty supported). "
     "Bench item: 5 A load, sweep the input from 9 V to 7.6 V, look at ripple and inductor current. Reached only if firmware has not cut the Pi at 12 V.",
     f"**`battery_input_stage.py` still assumes a 9.2 V pack and 8.8 V at the board.** Re-done here: switch-on leakage tolerance {bis_leak_ok(V_CUT, EN_R_MAX) * 1e6:.1f} uA (was 5.4), cut-off-pack recovery k {k_pump(V_CUT, ICP[2]):.1f} (was 2.0) at an 8 V bus. "
     "That calc should be re-run with 8.0 V when its 4.1b / 4.2a sections are next opened, and bench B4 should gain an 8.0 V run.",
     f"**Charger precharge window.** A pack just out of its {V_CUT:.0f} V cut-off is under VBAT_LOWV at either possible default; precharge is 20 % of the ICHG pin ceiling and has a 2 h timer. Firmware should write TI's LiFePO4 code (55 %). "
-    "This couples to the ICHG default (`charger_bq25756.md` section 8): a lower default lowers the precharge current in the no-firmware case.",
+    "This couples to the ICHG default (`charger_bq25756.md` section 7): a lower default lowers the precharge current in the no-firmware case.",
     f"**From battery A alone the Starlink cannot run below {v_a_alone:.1f} V** (pack limit {I_PACK:.0f} A). Firmware's {FW_CUT:.0f} V cut covers it with {FW_CUT - v_a_alone:.1f} V; with a hung MCU the pack's protection and F301 are what act. No hardware change proposed.",
 ]
 for n, c in enumerate(fd, 1):

@@ -2,10 +2,12 @@ block: B4
 title: B-pack ports 1 and 2 (bidirectional switch, current sense, latched hardware trip, port voltage sense)
 sources: [state/calcs/port_switch.md, state/calcs/port_switch.py, state/datasheets/lm74502.md, state/datasheets/ina186.md, state/datasheets/ref33xx.md,
           state/datasheets/tlv7022.md, state/datasheets/sn74lvc1g74.md, state/datasheets/tlv8802.md, state/datasheets/tps3840.md,
-          state/datasheets/tvs_port_smdj15ca.md, state/datasheets/shunt_wsl2512.md, state/datasheets/sqja36ep.md]
+          state/datasheets/tvs_port_smdj15ca.md, state/datasheets/shunt_wsl2512.md, state/datasheets/sqja36ep.md,
+          state/calcs/wing_ntc.md, state/datasheets/ads1115.md, state/datasheets/bas21.md]
 status: "PROPOSED for Gate 1. Circuit and every value from port_switch.md; nothing recalculated here. Open: port FET part (60 V, concern 1), port header J401/J431,
   capacitor voltage ratings and the packages the calc does not give. Port 1 = 401 to 429, port 2 = 431 to 459 (same circuit, reference + 30), shared parts = 461 to 499.
-  Shared nets inside this block carry the prefix PS_"
+  Shared nets inside this block carry the prefix PS_. Revised 2026-11-30 for D-018: port current 7 A; wing-pack NTC inputs added from calcs/wing_ntc.md (J402, J432, R416 to R420, R446 to R450, D402, D432,
+  C409, C439, U465, C469): an I2C ADC on bus A at 0x48, no MCU pin. Open there: ESD part for the NTC pins (PRT-013), NTC part number. The dock side is a six-pin Maxnetic (2 + 2 power, 2 NTC): port_switch.md section 3a"
 components:
   # --- port 1 (references 401 to 429) ---
   # power path: port_switch.md section 0 (circuit), section 1 (shunt on the bus side), section 11 (BOM)
@@ -58,6 +60,17 @@ components:
   TP401: {role: "test point P1_PORT", pins: [1]}
   TP402: {role: "test point port 1 amplifier output", pins: [1]}
   TP403: {role: "test point port 1 latch Q", pins: [1]}
+  # wing-pack NTC input, port 1 (calcs/wing_ntc.md section 2; D-018 item 3). The line leaves the board through the dock connector to a part taped on a battery.
+  J402: {role: "dock 1 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)", part: BM02B-GHS-TBT, lcsc: TBD, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
+         note: "same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or to an IC pin"}
+  R416: {role: "wing 1 NTC pull-up from +3V3_AON", value: "47k 1% 0603", pins: [1, 2]}
+  R417: {role: "wing 1 NTC series resistor, connector node to the clamp node", value: "4.7k 1% 0603", pins: [1, 2], note: "46 mW with the lead at -14.6 V (wing_ntc.md section 5)"}
+  D402: {role: "wing 1 NTC negative clamp: anode GND, cathode on the clamp node", part: "BAS21,215", lcsc: C8661, value: "200 V 200 mA switching diode, SOT23", pins: [A, K], ds: state/datasheets/bas21.md,
+         note: "silicon on purpose: leakage on this node is a temperature error (wing_ntc.md section 6). SOT23 pin 1 = A, pin 3 = K, pin 2 not connected (bas21.md section 2)"}
+  R418: {role: "wing 1 NTC divider top, clamp node to the ADC pin", value: "150k 1% 0603", pins: [1, 2]}
+  R419: {role: "wing 1 NTC divider bottom, ADC pin to GND", value: "33k 1% 0603", pins: [1, 2]}
+  R420: {role: "wing 1 NTC return resistor, J402 pin 2 to GND", value: "2.2k 1% 1206", pins: [1, 2], note: "98 mW if the return wire touches pack + (wing_ntc.md section 5): 1206 for that reason"}
+  C409: {role: "filter capacitor at U465 AIN0 (pin 4)", value: "100 nF", pins: [1, 2]}
   # --- port 2 (references 431 to 459) ---
   # power path: port_switch.md section 0 (circuit), section 1 (shunt on the bus side), section 11 (BOM)
   J431: {role: "B-pack port 2 header, 2 circuits", part: TBD, lcsc: TBD, pins: 2, ds: MISSING,
@@ -106,6 +119,17 @@ components:
   TP431: {role: "test point P2_PORT", pins: [1]}
   TP432: {role: "test point port 2 amplifier output", pins: [1]}
   TP433: {role: "test point port 2 latch Q", pins: [1]}
+  # wing-pack NTC input, port 2 (calcs/wing_ntc.md section 2; D-018 item 3). The line leaves the board through the dock connector to a part taped on a battery.
+  J432: {role: "dock 2 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)", part: BM02B-GHS-TBT, lcsc: TBD, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
+         note: "same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or to an IC pin"}
+  R446: {role: "wing 2 NTC pull-up from +3V3_AON", value: "47k 1% 0603", pins: [1, 2]}
+  R447: {role: "wing 2 NTC series resistor, connector node to the clamp node", value: "4.7k 1% 0603", pins: [1, 2], note: "46 mW with the lead at -14.6 V (wing_ntc.md section 5)"}
+  D432: {role: "wing 2 NTC negative clamp: anode GND, cathode on the clamp node", part: "BAS21,215", lcsc: C8661, value: "200 V 200 mA switching diode, SOT23", pins: [A, K], ds: state/datasheets/bas21.md,
+         note: "silicon on purpose: leakage on this node is a temperature error (wing_ntc.md section 6). SOT23 pin 1 = A, pin 3 = K, pin 2 not connected (bas21.md section 2)"}
+  R448: {role: "wing 2 NTC divider top, clamp node to the ADC pin", value: "150k 1% 0603", pins: [1, 2]}
+  R449: {role: "wing 2 NTC divider bottom, ADC pin to GND", value: "33k 1% 0603", pins: [1, 2]}
+  R450: {role: "wing 2 NTC return resistor, J432 pin 2 to GND", value: "2.2k 1% 1206", pins: [1, 2], note: "98 mW if the return wire touches pack + (wing_ntc.md section 5): 1206 for that reason"}
+  C439: {role: "filter capacitor at U465 AIN1 (pin 5)", value: "100 nF", pins: [1, 2]}
   # --- shared by both ports (references 461 to 499): port_switch.md section 0 (last lines), section 3, section 11 ---
   # references: ref33xx.md section 2 (pin table, p.4): 1 uF at IN, 1 uF at OUT
   U461: {role: "1.25 V reference: zero-current level on both INA186 REF pins", part: REF3312AIDBZR, lcsc: C183104, pins: 3, ds: state/datasheets/ref33xx.md}
@@ -127,16 +151,22 @@ components:
   U464: {role: "dual follower between the port voltage dividers and the ADC pads", part: TLV8802DGKR, lcsc: C469854, pins: 8, ds: state/datasheets/tlv8802.md,
          note: "HBM 1 kV, CDM 250 V: ESD-sensitive at assembly, no test point on its pins (tlv8802.md concern 4)"}
   C468: {role: "U464 V+ bypass (pin 8)", value: "0.1 uF", pins: [1, 2]}
+  # wing-pack NTC converter (calcs/wing_ntc.md; ads1115.md section 2 pin table, datasheet Table 4-1 p.3). Chosen with scripts/stock_q.py on 2026-11-29: C37593, stock 70,312
+  # QUESTION (PRT-013, ESD on B-port sense lines): no ESD part is drawn on P1_NTC / P2_NTC / the two return nodes. The dock pins are bare with a wing off. The PESD5V0S1BL used
+  # elsewhere cannot go here (it would conduct from a 14.6 V lead). A part with a stand-off above 14.6 V at J402 / J432 needs choosing, with a datasheet file (wing_ntc.md section 5).
+  U465: {role: "I2C ADC on bus A for the two wing-pack NTCs; AIN3 reads the 3.3 V rail so the readings are ratiometric; address 0x48", part: ADS1115IDGSR, lcsc: C37593, value: "16-bit, 4 inputs, VSSOP-10 (DGS)", pins: 10, ds: state/datasheets/ads1115.md,
+         note: "D-018 item 3: the MCU has no free analogue input and no free pin. Single-shot, 0.5 uA typ in power-down (ads1115.md section 5, p.6). Analog pins must stay within GND - 0.3 V to VDD + 0.3 V (p.4): done by the dividers, wing_ntc.md section 5"}
+  C469: {role: "U465 VDD bypass (pin 8): datasheet 0.1 uF (ads1115.md pin table, p.3)", value: "0.1 uF", pins: [1, 2]}
   TP461: {role: "test point 1.25 V reference", pins: [1]}
   TP462: {role: "test point 2.5 V reference", pins: [1]}
 nets:
   # --- port 1 ---
   # power path: port_switch.md section 0 and section 1: bus -> shunt -> Q1 (D,S) -> SRC -> Q2 (S,D) -> port. lm74502.md Figure 9-1 (p.14), pin table (p.3)
-  P1_SH:     {class: power-high, v: 26.0, i: 7.3, pins: [R401.2, Q401.D, R403.1, U401.5, C401.2, C402.1], note: "FET end of the shunt; R403.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7.3 A = pack limit, hardware trip 10.72 A max"}
-  P1_SRC:    {class: power-high, v: 26.0, i: 7.3, pins: [Q401.S, Q402.S, U401.8], note: "common source. Follows the port negative through Q402's body diode on a fault (about -24.5 V, port_switch.md 5.1)"}
+  P1_SH:     {class: power-high, v: 26.0, i: 7.0, pins: [R401.2, Q401.D, R403.1, U401.5, C401.2, C402.1], note: "FET end of the shunt; R403.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7 A = wing pack limit (D-018; was 7.3 A), hardware trip 10.72 A max"}
+  P1_SRC:    {class: power-high, v: 26.0, i: 7.0, pins: [Q401.S, Q402.S, U401.8], note: "common source. Follows the port negative through Q402's body diode on a fault (about -24.5 V, port_switch.md 5.1)"}
   P1_GATE:   {class: signal, v: 40, pins: [U401.6, Q401.G, Q402.G], note: "up to 13.9 V above SRC (lm74502.md section 5)"}
   P1_VCAP:   {class: signal, v: 40, pins: [U401.4, C401.1], note: "charge pump, referenced to VS"}
-  P1_PORT:   {class: power-high, v: 24.4, i: 7.3, pins: [Q402.D, D401.1, J401.1, R412.1, TP401.1], note: "port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)"}
+  P1_PORT:   {class: power-high, v: 24.4, i: 7.0, pins: [Q402.D, D401.1, J401.1, R412.1, TP401.1], note: "port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)"}
   # current sense: ina186.md pin table (p.3): IN+ (7) on the bus end, IN- (8) on the FET end, 10 ohm each, 22 nF across; port_switch.md section 2 (sign)
   P1_INP:    {class: analog-sense, v: 26.0, pins: [R402.2, C403.1, U402.7]}
   P1_INN:    {class: analog-sense, v: 26.0, pins: [R403.2, C403.2, U402.8]}
@@ -158,13 +188,18 @@ nets:
   P1_VDIV:   {class: analog-sense, v: 3.47, pins: [R413.2, R414.1, C408.1, U464.3], note: "1.955 V at 14.6 V; clamped by the buffer input diodes beyond the rails (34 uA)"}
   P1_VBUF:   {class: analog-sense, v: 3.47, pins: [U464.1, U464.2, R415.1], note: "follower: OUT A tied to -IN A. No test point here (tlv8802.md concern 4)"}
   PORT1_VSENSE: {pins: [R415.2]}
+  # wing-pack NTC input (calcs/wing_ntc.md section 2): 3V3 -[47k]- NTC node -> J pin 1; NTC node -[4.7k]- clamp node (BAS21 to GND) -[150k]- ADC pin -[33k]- GND; J pin 2 -[2.2k]- GND
+  P1_NTC:     {class: analog-sense, v: 14.6, pins: [J402.1, R416.2, R417.1], note: "0.28 to 1.78 V in use (70 to -20 C), 2.64 V with no wing. Leaves the board. 14.6 V = lead on pack +; -14.6 V possible with a reversed pack (wing_ntc.md section 5)"}
+  P1_NTC_RTN: {class: analog-sense, v: 14.6, pins: [J402.2, R420.1], note: "0.1 V in use. Leaves the board. Not tied to GND directly so that a return wire on pack + is limited to 6.7 mA"}
+  P1_NTC_M:   {class: analog-sense, v: 14.6, pins: [R417.2, D402.K, R418.1], note: "clamp node: follows the lead up to +14.6 V, held at one diode drop below GND"}
+  P1_NTC_ADC: {class: analog-sense, v: 3.47, pins: [R418.2, R419.1, C409.1, U465.4], note: "49 to 312 mV in use; 2.61 V max with the lead on pack +, -0.18 V min with it at -14.6 V: inside the ADS1115 pin limits (ads1115.md section 3) without any diode at the pin"}
   # --- port 2 ---
   # power path: port_switch.md section 0 and section 1: bus -> shunt -> Q1 (D,S) -> SRC -> Q2 (S,D) -> port. lm74502.md Figure 9-1 (p.14), pin table (p.3)
-  P2_SH:     {class: power-high, v: 26.0, i: 7.3, pins: [R431.2, Q431.D, R433.1, U431.5, C431.2, C432.1], note: "FET end of the shunt; R433.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7.3 A = pack limit, hardware trip 10.72 A max"}
-  P2_SRC:    {class: power-high, v: 26.0, i: 7.3, pins: [Q431.S, Q432.S, U431.8], note: "common source. Follows the port negative through Q432's body diode on a fault (about -24.5 V, port_switch.md 5.1)"}
+  P2_SH:     {class: power-high, v: 26.0, i: 7.0, pins: [R431.2, Q431.D, R433.1, U431.5, C431.2, C432.1], note: "FET end of the shunt; R433.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7 A = wing pack limit (D-018; was 7.3 A), hardware trip 10.72 A max"}
+  P2_SRC:    {class: power-high, v: 26.0, i: 7.0, pins: [Q431.S, Q432.S, U431.8], note: "common source. Follows the port negative through Q432's body diode on a fault (about -24.5 V, port_switch.md 5.1)"}
   P2_GATE:   {class: signal, v: 40, pins: [U431.6, Q431.G, Q432.G], note: "up to 13.9 V above SRC (lm74502.md section 5)"}
   P2_VCAP:   {class: signal, v: 40, pins: [U431.4, C431.1], note: "charge pump, referenced to VS"}
-  P2_PORT:   {class: power-high, v: 24.4, i: 7.3, pins: [Q432.D, D431.1, J431.1, R442.1, TP431.1], note: "port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)"}
+  P2_PORT:   {class: power-high, v: 24.4, i: 7.0, pins: [Q432.D, D431.1, J431.1, R442.1, TP431.1], note: "port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)"}
   # current sense: ina186.md pin table (p.3): IN+ (7) on the bus end, IN- (8) on the FET end, 10 ohm each, 22 nF across; port_switch.md section 2 (sign)
   P2_INP:    {class: analog-sense, v: 26.0, pins: [R432.2, C433.1, U432.7]}
   P2_INN:    {class: analog-sense, v: 26.0, pins: [R433.2, C433.2, U432.8]}
@@ -186,6 +221,11 @@ nets:
   P2_VDIV:   {class: analog-sense, v: 3.47, pins: [R443.2, R444.1, C438.1, U464.5], note: "1.955 V at 14.6 V; clamped by the buffer input diodes beyond the rails (34 uA)"}
   P2_VBUF:   {class: analog-sense, v: 3.47, pins: [U464.7, U464.6, R445.1], note: "follower: OUT B tied to -IN B. No test point here (tlv8802.md concern 4)"}
   PORT2_VSENSE: {pins: [R445.2]}
+  # wing-pack NTC input (calcs/wing_ntc.md section 2): 3V3 -[47k]- NTC node -> J pin 1; NTC node -[4.7k]- clamp node (BAS21 to GND) -[150k]- ADC pin -[33k]- GND; J pin 2 -[2.2k]- GND
+  P2_NTC:     {class: analog-sense, v: 14.6, pins: [J432.1, R446.2, R447.1], note: "0.28 to 1.78 V in use (70 to -20 C), 2.64 V with no wing. Leaves the board. 14.6 V = lead on pack +; -14.6 V possible with a reversed pack (wing_ntc.md section 5)"}
+  P2_NTC_RTN: {class: analog-sense, v: 14.6, pins: [J432.2, R450.1], note: "0.1 V in use. Leaves the board. Not tied to GND directly so that a return wire on pack + is limited to 6.7 mA"}
+  P2_NTC_M:   {class: analog-sense, v: 14.6, pins: [R447.2, D432.K, R448.1], note: "clamp node: follows the lead up to +14.6 V, held at one diode drop below GND"}
+  P2_NTC_ADC: {class: analog-sense, v: 3.47, pins: [R448.2, R449.1, C439.1, U465.5], note: "49 to 312 mV in use; 2.61 V max with the lead on pack +, -0.18 V min with it at -14.6 V: inside the ADS1115 pin limits (ads1115.md section 3) without any diode at the pin"}
   # --- shared by both ports ---
   # references and threshold string: ref33xx.md pin table (p.4); port_switch.md section 3; ina186.md pin 3 (REF); tlv7022.md pins 3 (INA+ = VTH_HI) and 6 (INB- = VTH_LO)
   PS_VREF_1V25: {class: analog-sense, v: 1.25, pins: [U461.2, C462.1, U402.3, U432.3, TP461.1], note: "REF3312 output straight to both INA186 REF pins"}
@@ -197,17 +237,24 @@ nets:
   # LM74502 VS = bus (port_switch.md section 0, section 7), 0.1 uF VS to GND, 0.22 uF VCAP to VS (section 11); shunt terminal 1 and the IN+ Kelvin tap on the bus end
   BAT_BANK:  {pins: [R401.1, R402.1,
                      R431.1, R432.1,]}
+  # bus A to the wing NTC converter: ads1115.md pins 9 (SDA), 10 (SCL); pull-ups are in B8 (R809, R810). Address 0x48 (ADDR pin 1 to GND), calcs/i2c_map.md
+  I2C_A_SDA: {pins: [U465.9]}
+  I2C_A_SCL: {pins: [U465.10]}
   # 3.3 V supplies: ina186.md pins 1 (VS), 2 (ENABLE to VS); tlv7022.md pin 8; sn74lvc1g74.md pins 8 (VCC), 7 (PRE_N to 3V3); ref33xx.md pin 1; tps3840.md pin 2; tlv8802.md pin 8
   +3V3_AON:  {pins: [U402.1, U402.2, C404.1, U403.8, C406.1, U404.8, U404.7, C407.1,
                      U432.1, U432.2, C434.1, U433.8, C436.1, U434.8, U434.7, C437.1,
-                     U461.1, C461.1, U462.1, C463.1, U463.2, C467.1, U464.8, C468.1]}
+                     U461.1, C461.1, U462.1, C463.1, U463.2, C467.1, U464.8, C468.1,
+                     R416.1, R446.1, U465.8, U465.7, C469.1]}   # U465.7 = AIN3: reads the pull-up supply directly (ads1115.md: absolute input GND to VDD)
   # grounds: lm74502.md pin 2; ina186.md pins 4 (GND), 6 (NC, "can be left floating, grounded, or connected to supply": grounded as its pin table plans);
   # tlv7022.md pin 4; sn74lvc1g74.md pin 4; ref33xx.md pin 3; tps3840.md pin 3; tlv8802.md pin 4; J401/J431 pin 2 (intent choice)
   GND:       {pins: [J401.2, D401.2, U401.2, C402.2, R407.2, R408.2, U402.4, U402.6, C404.2, C405.2, U403.4, C406.2, U404.4, C407.2, R409.2, R410.2, R414.2, C408.2,
                      J431.2, D431.2, U431.2, C432.2, R437.2, R438.2, U432.4, U432.6, C434.2, C435.2, U433.4, C436.2, U434.4, C437.2, R439.2, R440.2, R444.2, C438.2,
-                     U461.3, C461.2, C462.2, U462.3, C463.2, C464.2, R463.2, C465.2, C466.2, U463.3, C467.2, U464.4, C468.2]}
+                     U461.3, C461.2, C462.2, U462.3, C463.2, C464.2, R463.2, C465.2, C466.2, U463.3, C467.2, U464.4, C468.2,
+                     D402.A, R419.2, R420.2, C409.2, D432.A, R449.2, R450.2, C439.2,
+                     U465.3, U465.1, U465.6, C469.2]}   # U465.1 = ADDR to GND (0x48); U465.6 = AIN2 unused, tied to GND as ads1115.md p.29 allows
 nc:
   U401.3: "N.C, no connection (lm74502.md pin table, p.3)"
   U431.3: "N.C, no connection (lm74502.md pin table, p.3)"
   U463.4: "MR: 'MR can be left floating when not in use', internal 100 k pull-up to VDD (tps3840.md pin table, p.4, p.6); calc BOM: MR open"
+  U465.2: "ALERT/RDY: 'If the ALERT/RDY output pin is not used, leave the pin unconnected' (ads1115.md pin table, p.29); no MCU pin is free, firmware polls"
   U463.5: "CT: 'leave floating for the shortest delay', parasitic capacitance under 5 pF (tps3840.md pin table, p.4, p.28); calc BOM: CT open"

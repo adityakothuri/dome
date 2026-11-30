@@ -1100,6 +1100,13 @@ components:
     - 2
     role: divider tap capacitor
     value: 100 nF
+  C409:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: filter capacitor at U465 AIN0 (pin 4)
+    value: 100 nF
   C431:
     block: B4
     pins:
@@ -1156,6 +1163,13 @@ components:
     - 2
     role: divider tap capacitor
     value: 100 nF
+  C439:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: filter capacitor at U465 AIN1 (pin 5)
+    value: 100 nF
   C461:
     block: B4
     pins:
@@ -1211,6 +1225,13 @@ components:
     - 1
     - 2
     role: U464 V+ bypass (pin 8)
+    value: 0.1 uF
+  C469:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'U465 VDD bypass (pin 8): datasheet 0.1 uF (ads1115.md pin table, p.3)'
     value: 0.1 uF
   C501:
     block: B3
@@ -1769,6 +1790,18 @@ components:
     - 2
     role: port 1 TVS, bidirectional, at the port connector
     value: 15 V stand-off, 24.4 V clamp at 123 A
+  D402:
+    block: B4
+    ds: state/datasheets/bas21.md
+    lcsc: C8661
+    note: 'silicon on purpose: leakage on this node is a temperature error (wing_ntc.md section 6). SOT23 pin 1 = A, pin 3 = K, pin 2 not connected (bas21.md section
+      2)'
+    part: BAS21,215
+    pins:
+    - A
+    - K
+    role: 'wing 1 NTC negative clamp: anode GND, cathode on the clamp node'
+    value: 200 V 200 mA switching diode, SOT23
   D431:
     block: B4
     ds: state/datasheets/tvs_port_smdj15ca.md
@@ -1779,6 +1812,18 @@ components:
     - 2
     role: port 2 TVS, bidirectional, at the port connector
     value: 15 V stand-off, 24.4 V clamp at 123 A
+  D432:
+    block: B4
+    ds: state/datasheets/bas21.md
+    lcsc: C8661
+    note: 'silicon on purpose: leakage on this node is a temperature error (wing_ntc.md section 6). SOT23 pin 1 = A, pin 3 = K, pin 2 not connected (bas21.md section
+      2)'
+    part: BAS21,215
+    pins:
+    - A
+    - K
+    role: 'wing 2 NTC negative clamp: anode GND, cathode on the clamp node'
+    value: 200 V 200 mA switching diode, SOT23
   D701:
     block: B7
     ds: state/datasheets/pmeg10010elr.md
@@ -1862,10 +1907,9 @@ components:
     lcsc: TBD
     note: 'D-014 / D-015. Part number from the GH sheet''s top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7: top entry is
       BM0xB-GHS-TBT, label carries (LF)(SN)). No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md describes its position for the side-entry land pattern
-      only, so confirm pin 1 on the top-entry footprint. Takes the white 10 k NTC lead of the CU-JAS351 pack and a ground return. UNCONFIRMED (F-35): whether the
-      pack''s NTC returns to pack minus inside the pack, i.e. whether pin 2 needs a wire at all; if it does return inside the pack the shared return adds 74 to 162
-      mV of error at full current, and a reversed battery plug could put -14.6 V behind the NTC on TS (see the QUESTION above). NTC beta is NOT on the vendor page:
-      the TS divider in calc section 5 still rests on an assumed B3380'
+      only, so confirm pin 1 on the top-entry footprint. Takes the 2-wire lead of the 10 k NTC taped to battery A (D-018: the PR-CU-R567 has no NTC lead of its own);
+      both wires return to the board, so the power lead''s drop no longer shifts the reading. NTC part and beta are NOT FOUND (the enclosure side''s choice): the
+      TS divider in calc section 5 still rests on an assumed B3380. Neither pin is protected against the lead touching a pack terminal (see the QUESTION above)'
     part: BM02B-GHS-TBT
     pins: 2
     role: battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)
@@ -2025,6 +2069,17 @@ components:
     part: TBD
     pins: 2
     role: B-pack port 1 header, 2 circuits
+  J402:
+    block: B4
+    ds: state/datasheets/connectors.md
+    lcsc: TBD
+    note: 'same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the
+      two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or
+      to an IC pin'
+    part: BM02B-GHS-TBT
+    pins: 2
+    role: dock 1 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)
+    value: JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V
   J431:
     block: B4
     ds: MISSING
@@ -2034,6 +2089,17 @@ components:
     part: TBD
     pins: 2
     role: B-pack port 2 header, 2 circuits
+  J432:
+    block: B4
+    ds: state/datasheets/connectors.md
+    lcsc: TBD
+    note: 'same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the
+      two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or
+      to an IC pin'
+    part: BM02B-GHS-TBT
+    pins: 2
+    role: dock 2 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)
+    value: JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V
   JP1001:
     block: B10
     note: 'D-016 F9. Fitted: +3V3_AON -> R1022 2.2 k -> EN, against R1007 8.2 k (CRITIC 2026-11-29 revision M1, was 10 k: 2.84 V): 3.47 V x 8.2 / 10.4 = 2.74 V; 2.60
@@ -3661,6 +3727,43 @@ components:
     - 2
     role: buffer output series resistor to the ADC pad
     value: 1k 1%
+  R416:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: wing 1 NTC pull-up from +3V3_AON
+    value: 47k 1% 0603
+  R417:
+    block: B4
+    note: 46 mW with the lead at -14.6 V (wing_ntc.md section 5)
+    pins:
+    - 1
+    - 2
+    role: wing 1 NTC series resistor, connector node to the clamp node
+    value: 4.7k 1% 0603
+  R418:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: wing 1 NTC divider top, clamp node to the ADC pin
+    value: 150k 1% 0603
+  R419:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: wing 1 NTC divider bottom, ADC pin to GND
+    value: 33k 1% 0603
+  R420:
+    block: B4
+    note: '98 mW if the return wire touches pack + (wing_ntc.md section 5): 1206 for that reason'
+    pins:
+    - 1
+    - 2
+    role: wing 1 NTC return resistor, J402 pin 2 to GND
+    value: 2.2k 1% 1206
   R431:
     block: B4
     ds: state/datasheets/shunt_wsl2512.md
@@ -3777,6 +3880,43 @@ components:
     - 2
     role: buffer output series resistor to the ADC pad
     value: 1k 1%
+  R446:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: wing 2 NTC pull-up from +3V3_AON
+    value: 47k 1% 0603
+  R447:
+    block: B4
+    note: 46 mW with the lead at -14.6 V (wing_ntc.md section 5)
+    pins:
+    - 1
+    - 2
+    role: wing 2 NTC series resistor, connector node to the clamp node
+    value: 4.7k 1% 0603
+  R448:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: wing 2 NTC divider top, clamp node to the ADC pin
+    value: 150k 1% 0603
+  R449:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: wing 2 NTC divider bottom, ADC pin to GND
+    value: 33k 1% 0603
+  R450:
+    block: B4
+    note: '98 mW if the return wire touches pack + (wing_ntc.md section 5): 1206 for that reason'
+    pins:
+    - 1
+    - 2
+    role: wing 2 NTC return resistor, J432 pin 2 to GND
+    value: 2.2k 1% 1206
   R461:
     block: B4
     pins:
@@ -4545,6 +4685,16 @@ components:
     part: TLV8802DGKR
     pins: 8
     role: dual follower between the port voltage dividers and the ADC pads
+  U465:
+    block: B4
+    ds: state/datasheets/ads1115.md
+    lcsc: C37593
+    note: 'D-018 item 3: the MCU has no free analogue input and no free pin. Single-shot, 0.5 uA typ in power-down (ads1115.md section 5, p.6). Analog pins must stay
+      within GND - 0.3 V to VDD + 0.3 V (p.4): done by the dividers, wing_ntc.md section 5'
+    part: ADS1115IDGSR
+    pins: 10
+    role: I2C ADC on bus A for the two wing-pack NTCs; AIN3 reads the 3.3 V rail so the readings are ratiometric; address 0x48
+    value: 16-bit, 4 inputs, VSSOP-10 (DGS)
   U501:
     block: B3
     ds: state/datasheets/ina228.md
@@ -4651,6 +4801,7 @@ nc:
   U431.3: N.C, no connection (lm74502.md pin table, p.3)
   U463.4: 'MR: ''MR can be left floating when not in use'', internal 100 k pull-up to VDD (tps3840.md pin table, p.4, p.6); calc BOM: MR open'
   U463.5: 'CT: ''leave floating for the shortest delay'', parasitic capacitance under 5 pF (tps3840.md pin table, p.4, p.28); calc BOM: CT open'
+  U465.2: 'ALERT/RDY: ''If the ALERT/RDY output pin is not used, leave the pin unconnected'' (ads1115.md pin table, p.29); no MCU pin is free, firmware polls'
   U601.3: N.C, no connection (lm74502.md pin table, p.3)
   U901.1: CLKOUT, push-pull output, no resistor required and nothing in the manual forbids leaving it open (rv-3028-c7.md pin 1, manual p.9, p.103). Firmware stores
     CLKOE = 0
@@ -4693,6 +4844,11 @@ nets:
     - C467.1
     - U464.8
     - C468.1
+    - R416.1
+    - R446.1
+    - U465.8
+    - U465.7
+    - C469.1
     - L701.2
     - C707.1
     - C708.1
@@ -5318,8 +5474,8 @@ nets:
     v: 26.0
   CHG_TS:
     class: analog-sense
-    note: leaves the board on the NTC lead. Abs max 6 V; -0.3 V minimum is NOT protected against a reversed battery plug (QUESTION at J101, F-35). R140 = DNP 10 k
-      stand-in (D-016 F17)
+    note: leaves the board on the NTC lead. Abs max 6 V; NOT protected against the NTC lead touching a pack terminal (QUESTION at J101, calcs/wing_ntc.md section
+      9). R140 = DNP 10 k stand-in (D-016 F17)
     pins:
     - U101.8
     - R119.2
@@ -5580,6 +5736,18 @@ nets:
     - C467.2
     - U464.4
     - C468.2
+    - D402.A
+    - R419.2
+    - R420.2
+    - C409.2
+    - D432.A
+    - R449.2
+    - R450.2
+    - C439.2
+    - U465.3
+    - U465.1
+    - U465.6
+    - C469.2
     - U701.1
     - U701.9
     - D703.A
@@ -5951,6 +6119,7 @@ nets:
     pins:
     - U101.1
     - U501.5
+    - U465.10
     - U801.78
     - R810.2
     - U901.3
@@ -5963,6 +6132,7 @@ nets:
     pins:
     - U101.2
     - U501.4
+    - U465.9
     - U801.77
     - R809.2
     - U901.4
@@ -6287,6 +6457,40 @@ nets:
     - C403.1
     - U402.7
     v: 26.0
+  P1_NTC:
+    class: analog-sense
+    note: 0.28 to 1.78 V in use (70 to -20 C), 2.64 V with no wing. Leaves the board. 14.6 V = lead on pack +; -14.6 V possible with a reversed pack (wing_ntc.md
+      section 5)
+    pins:
+    - J402.1
+    - R416.2
+    - R417.1
+    v: 14.6
+  P1_NTC_ADC:
+    class: analog-sense
+    note: '49 to 312 mV in use; 2.61 V max with the lead on pack +, -0.18 V min with it at -14.6 V: inside the ADS1115 pin limits (ads1115.md section 3) without any
+      diode at the pin'
+    pins:
+    - R418.2
+    - R419.1
+    - C409.1
+    - U465.4
+    v: 3.47
+  P1_NTC_M:
+    class: analog-sense
+    note: 'clamp node: follows the lead up to +14.6 V, held at one diode drop below GND'
+    pins:
+    - R417.2
+    - D402.K
+    - R418.1
+    v: 14.6
+  P1_NTC_RTN:
+    class: analog-sense
+    note: 0.1 V in use. Leaves the board. Not tied to GND directly so that a return wire on pack + is limited to 6.7 mA
+    pins:
+    - J402.2
+    - R420.1
+    v: 14.6
   P1_OV:
     class: signal
     note: 'Q-bar: high = gate off within 1 us max'
@@ -6297,7 +6501,7 @@ nets:
     v: 3.47
   P1_PORT:
     class: power-high
-    i: 7.3
+    i: 7.0
     note: port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)
     pins:
     - Q402.D
@@ -6317,8 +6521,8 @@ nets:
     v: 3.47
   P1_SH:
     class: power-high
-    i: 7.3
-    note: FET end of the shunt; R403.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7.3 A = pack limit, hardware trip 10.72 A max
+    i: 7.0
+    note: FET end of the shunt; R403.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7 A = wing pack limit (D-018; was 7.3 A), hardware trip 10.72 A max
     pins:
     - R401.2
     - Q401.D
@@ -6329,7 +6533,7 @@ nets:
     v: 26.0
   P1_SRC:
     class: power-high
-    i: 7.3
+    i: 7.0
     note: common source. Follows the port negative through Q402's body diode on a fault (about -24.5 V, port_switch.md 5.1)
     pins:
     - Q401.S
@@ -6416,6 +6620,40 @@ nets:
     - C433.1
     - U432.7
     v: 26.0
+  P2_NTC:
+    class: analog-sense
+    note: 0.28 to 1.78 V in use (70 to -20 C), 2.64 V with no wing. Leaves the board. 14.6 V = lead on pack +; -14.6 V possible with a reversed pack (wing_ntc.md
+      section 5)
+    pins:
+    - J432.1
+    - R446.2
+    - R447.1
+    v: 14.6
+  P2_NTC_ADC:
+    class: analog-sense
+    note: '49 to 312 mV in use; 2.61 V max with the lead on pack +, -0.18 V min with it at -14.6 V: inside the ADS1115 pin limits (ads1115.md section 3) without any
+      diode at the pin'
+    pins:
+    - R448.2
+    - R449.1
+    - C439.1
+    - U465.5
+    v: 3.47
+  P2_NTC_M:
+    class: analog-sense
+    note: 'clamp node: follows the lead up to +14.6 V, held at one diode drop below GND'
+    pins:
+    - R447.2
+    - D432.K
+    - R448.1
+    v: 14.6
+  P2_NTC_RTN:
+    class: analog-sense
+    note: 0.1 V in use. Leaves the board. Not tied to GND directly so that a return wire on pack + is limited to 6.7 mA
+    pins:
+    - J432.2
+    - R450.1
+    v: 14.6
   P2_OV:
     class: signal
     note: 'Q-bar: high = gate off within 1 us max'
@@ -6426,7 +6664,7 @@ nets:
     v: 3.47
   P2_PORT:
     class: power-high
-    i: 7.3
+    i: 7.0
     note: port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)
     pins:
     - Q432.D
@@ -6446,8 +6684,8 @@ nets:
     v: 3.47
   P2_SH:
     class: power-high
-    i: 7.3
-    note: FET end of the shunt; R433.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7.3 A = pack limit, hardware trip 10.72 A max
+    i: 7.0
+    note: FET end of the shunt; R433.1 is the Kelvin sense tap. 26.0 V = bus TVS clamp; 7 A = wing pack limit (D-018; was 7.3 A), hardware trip 10.72 A max
     pins:
     - R431.2
     - Q431.D
@@ -6458,7 +6696,7 @@ nets:
     v: 26.0
   P2_SRC:
     class: power-high
-    i: 7.3
+    i: 7.0
     note: common source. Follows the port negative through Q432's body diode on a fault (about -24.5 V, port_switch.md 5.1)
     pins:
     - Q431.S

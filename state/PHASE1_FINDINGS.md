@@ -350,3 +350,15 @@ The script's own PASS only tested typed-in "need" numbers. Findings:
 - **H6** small-signal leads cross the board; wing NTC inputs have no region.
 - **H7** the charger's 12 mm input capacitors carry most of the ripple (ceramics at the FETs are about 6.8 uF effective at 52 V), so they must sit beside the buck FETs, not 20 mm away.
 Consequences: the shape sheet for CAD was corrected (area about 11,000 mm2, floor 9,500; connector strip 25 mm deep; total depth 60 mm or more). The floorplan is redrawn after the block clusters (`state/placement/`) give real bounding boxes. Gate 1 package back to DRAFT.
+
+## F-43  HIGH  Calcs re-run for the bar pack (PR-CU-R567) and LF-H wings; wing temperature inputs designed (`calcs/low_voltage.md`, `calcs/wing_ntc.md`, charger calc section 7)
+- **Lowest board input** at 7 A with a pack at its 8 V cut-off: 7.65 to 7.83 V (was 8.8 V). Starlink drops out first and cleanly (input switch UVLO 8.77 to 9.82 V). **The always-on 3.3 V rail's own UVLO (off 6.65 to 7.93 V, on 7.15 to 8.49 V) now overlaps the pack's last volt:** accept a clean shed with a firmware rule, or lower its divider 6 % (leaves 0.24 V above the LM5163's 6 V minimum). Pi buck below 8.32 V is not analysed (bench sweep).
+- **Charger default:** three options compared. 3.0 A puts pack A at 96 % of its 3.3 A maximum with no firmware. Recommended: 22.6 k (about 2.2 A, 2.10 to 2.32) with 8.66 k for the high state: inside 80 % of every pack's maximum even if one pack takes it all. Not applied to the netlist: Adi's call.
+- **The 8 A charge state exceeds pack A's maximum even with all three packs** (capacity split puts 3.55 A into A, 108 %). With these packs 8 A is for running loads while charging, not for charging alone: touches PWR-003.
+- **Wing temperature inputs:** ADS1115 on bus A at 0x48 (C37593, stock 70,312), no MCU pin used; each dock NTC through a protected divider (survives the lead touching pack + or a reversed pack on paper). Accuracy about 2 to 3 C in the charging range. Added to `B04_ports.yaml`; intent check PASS at 571 components. ESD part for those pins still to choose.
+- **Pack A's NTC lead to the charger's TS pin is unprotected:** a sensor wire on pack + puts 14.6 V on a 6 V pin; the return wire on pack + shorts the pack to ground past the fuse. Protecting it moves the 0 / 45 C thresholds: QUESTION left in B01, decision needed.
+- Battery header 74 % of rating (passes). Fuse 10 A at 75 to 77 % at 7 A. Idle: typical 262 to 646 uA, worst 531 to 1,224 uA before the polymers. Self-drain autonomy of pack A alone: 132 to 1,046 days. Pi at 5 W runs 17 h on A, 40 h on the kit.
+- Dock pins in parallel: worst split 5.0 A in one pin (69 % of de-rated) on an assumed resistance spread; one pin open 97 %, invisible to the board.
+- Derating: 103 rows, 68 pass, 15 fail.
+- Thermal sections 3 to 5 still describe the old enclosure: lid area, wall area and pedestal position needed from the enclosure session.
+- No datasheet in the repo for either pack or the Maxnetic connector.

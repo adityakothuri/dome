@@ -6,27 +6,45 @@ Markers: every input is named with its repo file in the script comments and in t
 
 **The short answer.** The box, not the silicon, is the limit. The SPEC's "45 C inside the box" does not survive: with a 45 C day outside, the air inside is far above 45 C in every case with the Pi and the Starlink running, and the full-power cases (Pi at 25 W) cannot be cooled by a 0.047 m2 lid at all. Numbers in sections 2 and 3; consequences in CONCERNS.
 
-## Changes in this revision (2026-11-29, after D-014, D-017, F-38, F-39)
+## Changes in this revision (2026-11-30, D-018: battery A = PR-CU-R567, 84 Wh; board 174 x 66.5 working outline)
 
-1. **PV fuse F201 is the part named in `B02_pv_input.yaml`, Littelfuse 0451010.MRL: 5.6 mohm nominal cold** (`refs/datasheets/txt/littelfuse_451_453.txt` p.2, measured at 10 % of rated current, 25 C; `connectors.md` section 10.3) instead of the ASSUMED 3 / 6 mohm. **A hot figure is NOT FOUND** (the sheet has no voltage-drop column): the worst column uses 7.2 mohm, ASSUMED from the main fuse's hot / cold ratio. At 7.32 A: 0.30 / 0.38 W (was 0.16 / 0.32 W).
-2. **Starlink lead is 20 AWG (D-014):** 33.3 mohm/m (physical constant, `battery_side.md` section 1.3) instead of the ASSUMED 18 AWG at 21 mohm/m. Wire alone at 2.2 A: 27 mW (was 17 mW); the row is dominated by its two contacts. Length (85 mm) still ASSUMED.
-3. **Battery A input stage per D-017:** Q301 SQJA36EP + Q302 BSC014N06NS, 2.69 / 4.15 mohm for the pair (`battery_input_stage.md` section 4.5) instead of 2 x SQJA36EP (2.48 / 3.80 mohm). At 7.3 A: 143 / 221 mW (was 132 / 203 mW). J301 is the 4-circuit header; it still has one contact per pole in the power path, so the contact term is unchanged. The stage's small parts (68.6 / 91.4 uA standing) are under 2 mW and are not a row.
-4. **Pi harness from the revised `pi_rail.md`** (20 AWG): 0.42 / 0.81 W at 5 A (was 0.45 / 0.85 W). In the box, not on the board.
-5. Nothing else is touched: charger, boost, Pi buck, spares, always-on and the enclosure model are as in the previous issue.
+1. **Battery A is the PR-CU-R567 "bar":** leads 2 x 305 mm of 18 AWG, 12.8 / 15.3 mohm (was 20.3 / 24.3 mohm, 20 AWG), limit 7 A (was 7.3 A). Lead loss at the limit 0.63 / 0.75 W (was 1.08 / 1.30 W). Section 2 and concerns re-computed.
+2. **Pack internal resistance: NOT FOUND for the new pack.** The 50 mohm assumption is kept and flagged; its row can be struck out.
+3. **No battery beside the board any more.** The pack is at the bottom of the enclosure, the Pi lies between it and the board. Text that placed the pack next to the board or used the INA228 as a stand-in for the pack is rewritten (section 2 lead paragraph, section 6 sensor table and bench list, the battery concern). No number follows from it: the model has no pack node.
+4. **Pedestal 6.5 mm tall under a lid 15.5 mm over the board** (D-018): underside 9.0 mm above the board, the same gap as before, so the inductor pad thickness of section 4 stands.
+5. **Charge temperature window:** 0 to 45 C. No range is published for either pack (D-018 item 8); 45 C is an assumption, 0 C is SPEC 1.5. The -10 C figure of the old pack is gone.
+6. Two wing-pack NTC inputs added to the sensor table (`wing_ntc.md`).
+7. Nothing else is touched: charger, boost, Pi buck, spares, always-on losses and the whole enclosure model are as in the previous issue.
 
-**How the headline numbers moved** (typ / worst; inside air = typ losses with nominal coefficients / worst losses with worst coefficients, 45 C outside, shade):
+### Stale inputs: these are still the OLD enclosure and need the enclosure session's figures before sections 3 to 5 mean anything for the D-018 enclosure
+
+| Input in this file | Value used | Source it came from | What is known now |
+|---|---|---|---|
+| Lid area | 0.047 m2 | CAD_SYNC exchange 9 (A was 235.9 x 201 mm) | NOT FOUND for the D-018 enclosure |
+| Lid sheet thickness, conductivity | 1.5 mm, 160 W/m.K (ASSUMED alloy) | heat_path.json | NOT FOUND |
+| Enclosure height, side-wall area | 37.8 mm, 0.033 m2 | CAD_SYNC exchange 8 | D-018 gives 15.5 mm over the board and 3.5 mm under; outer size NOT FOUND in this repo |
+| Lid characteristic length, spreading length | 0.2 m, 0.1 m | derived from the old lid | follow the new lid |
+| Pedestal plan size and position | 48 x 60 mm at old board coordinates | heat_path.json | height 6.5 mm known (D-018); plan size and position on the 174 x 66.5 board NOT FOUND |
+| Block size and gap | 15 x 20 mm, 2.0 mm over the board | heat_path.json | NOT FOUND |
+| Board area for the board-to-air step | 70 cm2 (70 x 100) | old floorplan | working outline 174 x 66.5 = 115.7 cm2 (`floorplan.md`; shape not confirmed, D-018 heading). NOT applied: a new board in the old enclosure model would be a hybrid |
+| Enclosure side's check figure | 35 C rise at 13 W | CAD_SYNC exchange 9 | for the old enclosure |
+| Where the Pi's and the pack's heat go | one inside-air node | this model | Pi now lies between the board and the pack: needs at least a second air node or the enclosure session's resistances. Not invented here |
+| Board coordinates in sections 5 and 6 (Xb, Yb) | old 70 x 100 floorplan | `floorplan.md` previous issue | redrawn on 174 x 66.5; positions here are stale |
+| All film and convection coefficients | section 3.1 | ASSUMED textbook values | unchanged status |
+
+**How the headline numbers moved** (typ / worst; inside air = typ losses with nominal coefficients / worst losses with worst coefficients, 45 C outside, shade; OLD enclosure model in both columns):
 
 | Case | Board total (W), before -> now | Heat in the box (W), before -> now | Inside air at 45 C outside (C), before -> now |
 |---|---|---|---|
-| (i) midday: charge 8 A, Pi 25 W, Starlink 60 W | 9.98 / 14.29 -> 10.01 / 14.30 | 35.5 / 40.3 -> **35.5 / 40.3** | 150 / 420 -> **150 / 420** |
-| (ii) night: Pi 25 W + Starlink 60 W from 10.5 V | 5.46 / 8.24 -> 5.46 / 8.26 | 31.6 / 38.2 -> **31.6 / 38.2** | 145 / 422 -> **145 / 422** |
-| (iii) typical day: charge 3 A, Pi 5 W, Starlink 30 W | 3.76 / 6.41 -> 3.76 / 6.41 | 8.8 / 11.5 -> **8.8 / 11.5** | 72 / 166 -> **72 / 167** |
+| (i) midday: charge 8 A, Pi 25 W, Starlink 60 W | 10.01 / 14.30 -> 10.01 / 14.30 | 35.5 / 40.3 -> **35.5 / 40.3** | 150 / 420 -> **150 / 419** |
+| (ii) night: Pi 25 W + Starlink 60 W from 10.5 V | 5.46 / 8.26 -> 5.46 / 8.13 | 31.6 / 38.2 -> **31.5 / 37.3** | 145 / 422 -> **144 / 414** |
+| (iii) typical day: charge 3 A, Pi 5 W, Starlink 30 W | 3.76 / 6.41 -> 3.76 / 6.41 | 8.8 / 11.5 -> **8.8 / 11.5** | 72 / 167 -> **72 / 167** |
 
-- **No headline number moves by more than 0.03 W or 1 C.** Night case, worst column: -0.05 W in the box (input-stage pair +19 mW, Pi harness -0.04 W, Starlink lead wire +10 mW). The PV fuse adds +139 / +62 mW at the highest input current (midday case).
+- Night case, worst column: -0.94 W in the box. The only terms that move are battery A's leads and its current cap (7 A instead of 7.3 A in the worst column: leads -0.55 W, assumed pack resistance -0.21 W, and the current that A no longer carries moves to the two ports).
 - Heat the box can shed at 70 C inside and 45 C outside: 8.3 W before, 8.3 W now (the enclosure model is unchanged). No conclusion of the previous issue changes.
 - With both spare outputs at 3.4 A as well, add 0.70 / 1.23 W to any board total.
 
-- **Section 4.2:** mean board in the night case with the Pi at 5 W, worst column: 137 -> 138 C. Verdicts that change against the previous issue (all 19 rows compared, both night columns): none.
+- **Section 4.2:** mean board in the night case with the Pi at 5 W, worst column: 138 -> 134 C. Verdicts that change against the previous issue (all 19 rows compared, both night columns): none.
 
 ## 1. Charger loss budget (new: `charger_bq25756.md` has none)
 
@@ -80,7 +98,7 @@ Model: buck mode (PV above the battery) at all four points. Q1 = buck high side,
 
 Sources: charger from section 1 (point (a) for 8 A, point (b) for 3 A); boost from `boost_lm5123.md` sections 6 and 14 (its table is for 66 W out and is used unscaled for the SPEC's 60 W, about 10 % on the safe side; 12.8 V column at midday, 10.5 V column at night; typ uses that file's lighter switching estimate, 0.38 W instead of 0.83 W); Pi rail from `pi_rail.md` section 11 (96 % / 95 % at 5 A, 25.8 W out at the 5.160 V set point; at 1 A no figure exists, ASSUMED 95 % / 90 %); bus path [calc] from `sqja36ep.md`, `ina228.md`, `shunt_wsl2512.md`, the main fuse F301 at 7.6 / 9.7 mohm (cold typ / at rated current, `battery_side.md` section 5) and contacts at 5 (ASSUMED) / 10 mohm (Molex limit, same section); the battery A input-stage pair Q301 (SQJA36EP) + Q302 (BSC014N06NS) at 2.69 / 4.15 mohm (D-017, `battery_input_stage.md` section 4.5); the PV fuse 0451010.MRL at 5.6 mohm cold (datasheet) / 7.2 mohm hot (ASSUMED, no hot figure in the sheet); always-on from `always_on.md` section 12. Typical Starlink power of 30 W is ASSUMED.
 
-**Battery A's leads are off the board but inside the box.** 2 x 305 mm of 20 AWG, 20.3 / 24.3 mohm (20 C / 70 C): **1.08 / 1.30 W at the pack's 7.3 A maximum** (`battery_side.md` section 5). It is its own row below. How much of the net battery current goes through battery A: typ = one third (A and two B packs share equally, ASSUMED, as before); worst = all of it up to 7.3 A (the D-015 pack limit), the rest through the two ports. The pack's own internal resistance is NOT FOUND (`battery_side.md` section 1.3); the 50 mohm row is ASSUMED and is shown separately so it can be struck out.
+**Battery A's leads are off the board but inside the enclosure.** 2 x 305 mm of 18 AWG (D-018), 12.8 / 15.3 mohm (20 C / 70 C): **0.63 / 0.75 W at the pack's 7 A limit** (`battery_side.md` section 5; was 1.08 / 1.30 W with 20 AWG at 7.3 A). It is its own row below. How much of the net battery current goes through battery A: typ = one third (A and two wing packs share equally, ASSUMED, as before; by capacity A would take 6.6 / 15.6 = 42 %); worst = all of it up to 7 A (the D-018 pack limit), the rest through the two ports. **The pack's own internal resistance is NOT FOUND** (`battery_side.md` section 1.3); the 50 mohm row is the previous issue's ASSUMPTION, kept and flagged, shown separately so it can be struck out. Since D-018 the pack is not beside the board: it lies at the bottom of the enclosure with the Pi between it and the board, so this row's heat is released there, not at the board.
 
 **Spare outputs:** off in all three cases, as before. Each one at 3.4 A adds 0.35 / 0.61 W on the board (`spares.md` section 7: 0.61 W at 53 mohm; the previous issue said 3 A, 0.27 / 0.48 W); both together 0.70 / 1.23 W, plus 6.8 A more through the load-disconnect pair and the bus.
 
@@ -91,19 +109,19 @@ Sources: charger from section 1 (point (a) for 8 A, point (b) for 3 A); boost fr
 | B1 charger + PV input | 5.81 / 8.82 | 0.00 / 0.00 | 1.87 / 3.52 |
 | B12 Starlink switch + boost | 2.73 / 3.10 | 3.38 / 3.83 | 1.43 / 1.60 |
 | B10 Pi rail | 1.18 / 1.51 | 1.18 / 1.51 | 0.29 / 0.60 |
-| B3 / B4 / B5 / B6 bus path | 0.13 / 0.22 | 0.75 / 2.26 | 0.02 / 0.03 |
+| B3 / B4 / B5 / B6 bus path | 0.13 / 0.22 | 0.75 / 2.13 | 0.02 / 0.03 |
 | B7 / B8 always-on, MCU, sensors | 0.15 / 0.66 | 0.15 / 0.66 | 0.15 / 0.66 |
-| **Board total** | **10.01 / 14.30** | **5.46 / 8.26** | **3.76 / 6.41** |
+| **Board total** | **10.01 / 14.30** | **5.46 / 8.13** | **3.76 / 6.41** |
 | Pi 5 + NVMe (ASSUMED bound) | 25.00 / 25.00 | 25.00 / 25.00 | 5.00 / 5.00 |
 | Pi harness and contacts | 0.42 / 0.81 | 0.42 / 0.81 | 0.02 / 0.03 |
-| Battery A leads, 2 x 305 mm 20 AWG (`battery_side.md` section 5) | 0.00 / 0.02 | 0.19 / 1.30 | 0.00 / 0.00 |
-| Battery A internal resistance (ASSUMED 50 mohm) | 0.00 / 0.04 | 0.47 / 2.66 | 0.00 / 0.00 |
+| Battery A leads, 2 x 305 mm 18 AWG (`battery_side.md` section 5) | 0.00 / 0.01 | 0.12 / 0.75 | 0.00 / 0.00 |
+| Battery A internal resistance (ASSUMED 50 mohm) | 0.00 / 0.04 | 0.47 / 2.45 | 0.00 / 0.00 |
 | Starlink lead in the box (85 mm 20 AWG + contacts; length and contacts ASSUMED) | 0.08 / 0.12 | 0.08 / 0.12 | 0.02 / 0.03 |
-| **Pi + wiring + pack, in the box, off the board** | **25.5 / 26.0** | **26.2 / 29.9** | **5.0 / 5.1** |
-| **Total heat in the box** | **35.5 / 40.3** | **31.6 / 38.2** | **8.8 / 11.5** |
+| **Pi + wiring + pack, in the box, off the board** | **25.5 / 26.0** | **26.1 / 29.1** | **5.0 / 5.1** |
+| **Total heat in the box** | **35.5 / 40.3** | **31.5 / 37.3** | **8.8 / 11.5** |
 | Load current on the bus (A) | 7.09 / 7.14 | 9.18 / 9.25 | 2.73 / 2.77 |
 | Net battery current, + = charging (A) | 0.91 / 0.86 | -9.18 / -9.25 | 0.27 / 0.23 |
-| of which through battery A, magnitude (A) | 0.30 / 0.86 | 3.06 / 7.30 | 0.09 / 0.23 |
+| of which through battery A, magnitude (A) | 0.30 / 0.86 | 3.06 / 7.00 | 0.09 / 0.23 |
 
 - Midday at full load: the loads take 7.1 A of the charger's 8 A, so only about 0.9 A reaches the packs. "Charging at 8 A" means 8 A out of the charger (that is what RBAT_SNS regulates), not 8 A into the batteries.
 - CAD's 13 W figure matches the **board alone** at midday (10.0 / 14.3 W). It leaves the Pi out. With the Pi the box holds 36 W at midday and 9 W on a typical day.
@@ -143,15 +161,15 @@ typ losses with the nominal coefficients, and worst losses with the worst coeffi
 
 | Case | Heat total (W) typ / worst | Lid mean (C) shade, nominal / worst | Lid at pedestal (C) | **Inside air (C)** shade, nominal / worst | Mean board (C) | Inside air, sun on a dark lid (C) | Inside air, sun on a white lid (C) |
 |---|---|---|---|---|---|---|---|
-| (i) midday: charge 8 A, Pi 25 W, Starlink 60 W | 35.5 / 40.3 | 89 / 223 | 90 / 224 | **150 / 420** | 193 / 524 | 170 | 157 |
-| (ii) night: Pi 25 W + Starlink 60 W from 10.5 V | 31.6 / 38.2 | 84 / 216 | 85 / 216 | **145 / 422** | 176 / 498 | 165 | 152 |
+| (i) midday: charge 8 A, Pi 25 W, Starlink 60 W | 35.5 / 40.3 | 89 / 223 | 90 / 224 | **150 / 419** | 193 / 524 | 170 | 157 |
+| (ii) night: Pi 25 W + Starlink 60 W from 10.5 V | 31.5 / 37.3 | 84 / 213 | 84 / 214 | **144 / 414** | 176 / 489 | 164 | 152 |
 | (iii) typical day: charge 3 A, Pi 5 W, Starlink 30 W | 8.8 / 11.5 | 58 / 114 | 59 / 114 | **72 / 167** | 88 / 217 | 95 | 80 |
-| (i) with the Pi at 5 W | 14.2 / 19.1 | 66 / 147 | 67 / 149 | **83 / 224** | 118 / 319 | 105 | 91 |
-| (ii) with the Pi at 5 W | 9.8 / 16.1 | 59 / 135 | 60 / 135 | **75 / 216** | 95 / 278 | 98 | 83 |
+| (i) with the Pi at 5 W | 14.2 / 19.1 | 66 / 147 | 67 / 149 | **83 / 224** | 118 / 318 | 105 | 91 |
+| (ii) with the Pi at 5 W | 9.7 / 15.4 | 59 / 132 | 60 / 132 | **74 / 208** | 95 / 270 | 98 | 83 |
 
 - **The SPEC's "45 C inside the box" does not survive.** On the typical day (about 9 W in the box) the inside air is about **72 C** with the nominal coefficients (67 C best, 167 C worst), 27 C above the outside air. The mean board temperature is higher again, about 88 C.
-- **The full-power cases cannot be cooled by this enclosure.** With the Pi at 25 W the model gives 150 C (midday) and 145 C (night) of inside air. Those are not real operating temperatures: the Pi is rated 0 to 70 C (`rpi5.md`) and would throttle or die long before. They mean a sustained 25 W Pi in this sealed box is not possible at 45 C outside, with any board.
-- With the Pi held at 5 W and the board at full load the inside air is still 83 C at midday and 75 C at night.
+- **The full-power cases cannot be cooled by this enclosure.** With the Pi at 25 W the model gives 150 C (midday) and 144 C (night) of inside air. Those are not real operating temperatures: the Pi is rated 0 to 70 C (`rpi5.md`) and would throttle or die long before. They mean a sustained 25 W Pi in this sealed box is not possible at 45 C outside, with any board.
+- With the Pi held at 5 W and the board at full load the inside air is still 83 C at midday and 74 C at night.
 - Heat the box can shed for a given inside-air limit (same split as the typical day, nominal coefficients, shade) [calc]:
 
 | Outside air (C) | Total box heat for 70 C inside (W) | For 60 C inside (W) | For 45 C inside (W) |
@@ -175,7 +193,7 @@ typ losses with the nominal coefficients, and worst losses with the worst coeffi
 
 ### 4.2 Table
 
-Environments: **SPEC** = 45 C everywhere inside, as REL-010 is worded. **Design-to** = inside air 70 C, board 85 C, lid at the pedestal 70 C (section 3.3). **Pi 5 W** = the box model's own temperatures (nominal coefficients, 45 C outside, shade; typ / worst losses) for case (i) or (ii) with the board at full load and the Pi at 5 W: inside air 83 / 95 C, mean board 118 / 153 C, lid at the pedestal 67 / 74 C at midday; 75 / 95, 95 / 138 and 60 / 68 C at night. **Literal worst** = case (i) or (ii) exactly as given, Pi at 25 W. Charger parts use case (i), everything else case (ii).
+Environments: **SPEC** = 45 C everywhere inside, as REL-010 is worded. **Design-to** = inside air 70 C, board 85 C, lid at the pedestal 70 C (section 3.3). **Pi 5 W** = the box model's own temperatures (nominal coefficients, 45 C outside, shade; typ / worst losses) for case (i) or (ii) with the board at full load and the Pi at 5 W: inside air 83 / 95 C, mean board 118 / 153 C, lid at the pedestal 67 / 74 C at midday; 74 / 92, 95 / 134 and 60 / 67 C at night. **Literal worst** = case (i) or (ii) exactly as given, Pi at 25 W. Charger parts use case (i), everything else case (ii).
 
 | Part | Loss typ / worst (W) | Path | Rth typ / worst (K/W) | Tj max, limit (C) | Tj SPEC 45 C (C) | **Tj design-to (C), margin to the limit** | **Verdict, design-to** | Tj, Pi 5 W (C) | Verdict, Pi 5 W | Tj literal worst (C) | Verdict, literal |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -185,19 +203,19 @@ Environments: **SPEC** = 45 C everywhere inside, as REL-010 is worded. **Design-
 | Charger Q3 (boost-leg high side, always on) | 0.83 / 0.91 | gap pad to block (0.8 mm on the package, 2.0 mm on the copper beside it, 3 W/m.K ASSUMED) | 9.5 / 12.8 | 150, 130 | 53 / 57 | **78 / 82** (margin 52 / 48) | **PASS** | 76 / 86 | PASS | 98 / 108 | PASS |
 | Charger Q4 (boost-leg low side, off in buck mode) | 0.00 / 0.00 | gap pad to block (0.8 mm on the package, 2.0 mm on the copper beside it, 3 W/m.K ASSUMED) | 9.5 / 12.8 | 150, 130 | 45 / 45 | **70 / 70** (margin 60 / 60) | **PASS** | 68 / 74 | PASS | 91 / 96 | PASS |
 | Charger inductor SRP1265A-100M | 1.40 / 2.14 | pad to the pedestal (2.5 to 3.1 mm thick: the part is 6.2 +/- 0.3 mm, not 8.0) in parallel with its own surface | 6.3 / 9.6 | 150, 130 | 54 / 66 | **82 / 95** (margin 48 / 35) | **PASS** | 87 / 120 | PASS | 120 / 158 | MARGINAL |
-| Boost inductor SRP1265A-6R8M | 0.86 / 0.86 | pad to the pedestal (2.5 to 3.1 mm thick: the part is 6.2 +/- 0.3 mm, not 8.0) in parallel with its own surface | 6.4 / 9.8 | 150, 130 | 50 / 53 | **78 / 83** (margin 52 / 47) | **PASS** | 73 / 98 | PASS | 108 / 139 | MARGINAL |
+| Boost inductor SRP1265A-6R8M | 0.86 / 0.86 | pad to the pedestal (2.5 to 3.1 mm thick: the part is 6.2 +/- 0.3 mm, not 8.0) in parallel with its own surface | 6.4 / 9.8 | 150, 130 | 50 / 53 | **78 / 83** (margin 52 / 47) | **PASS** | 72 / 96 | PASS | 108 / 137 | MARGINAL |
 | BQ25756 (36 V; REGN loss) | 0.35 / 1.03 | thermal pad and vias into the board | 9.8 / 9.8 | 150, 130 | 48 / 55 | **88 / 95** (margin 42 / 35) | **PASS** | 121 / 163 | MARGINAL | 197 / 237 | FAIL |
-| Boost QL (low side), 10.5 V 66 W | 1.35 / 1.80 | gap pad to block (0.8 mm on the package, 2.0 mm on the copper beside it, 3 W/m.K ASSUMED) | 11.0 / 13.7 | 175, 155 | 61 / 71 | **86 / 96** (margin 69 / 59) | **PASS** | 76 / 94 | PASS | 100 / 117 | PASS |
-| Boost QH (high side) | 0.40 / 0.40 | gap pad to block (0.8 mm on the package, 2.0 mm on the copper beside it, 3 W/m.K ASSUMED) | 11.0 / 13.7 | 175, 155 | 50 / 52 | **75 / 77** (margin 80 / 78) | **PASS** | 65 / 74 | PASS | 90 / 98 | PASS |
-| LM5123 | 0.11 / 0.11 | board copper | 17.8 / 17.8 | 150, 130 | 47 / 47 | **87 / 87** (margin 43 / 43) | **PASS** | 97 / 139 | MARGINAL | 178 / 220 | FAIL |
-| TPS56837 (Pi buck) at 5 A | 0.69 / 1.06 | board copper only: no thermal pad, outside the pedestal | 17.2 / 17.2 | 150, 130 | 57 / 63 | **97 / 103** (margin 33 / 27) | **PASS** | 107 / 156 | MARGINAL | 188 / 236 | FAIL |
-| Pi-rail inductor MWSA1004S at 5 A | 0.30 / 0.39 | own surface, on a hot board | 37.6 / 37.6 | 125, 105 | 56 / 60 | **96 / 100** (margin 9 / 5) | **PASS** | 107 / 152 | FAIL | 187 / 232 | FAIL |
-| Ideal-diode FET BSC014N04LS at 5 A | 0.10 / 0.14 | board copper | 7.8 / 10.7 | 150, 130 | 46 / 47 | **86 / 87** (margin 44 / 43) | **PASS** | 96 / 139 | MARGINAL | 177 / 219 | FAIL |
-| Switch FETs SQJA36EP at 15 A, each (pair shares its copper) | 0.28 / 0.43 | board copper | 13.4 / 19.1 | 175, 155 | 49 / 53 | **89 / 93** (margin 66 / 62) | **PASS** | 99 / 146 | PASS | 180 / 226 | FAIL |
-| TPS16630 at 3.4 A, each | 0.35 / 0.61 | PowerPAD into the board | 10.2 / 10.2 | 150, 130 (105 against the 125 C recommended maximum) | 49 / 51 | **89 / 91** (margin 41 / 39) | **PASS** | 99 / 144 | MARGINAL | 180 / 224 | FAIL |
-| LM5163 at 150 mA (ASSUMED load) | 0.17 / 0.17 | board copper | 16.3 / 16.3 | 150, 130 | 48 / 48 | **88 / 88** (margin 42 / 42) | **PASS** | 98 / 140 | MARGINAL | 179 / 220 | FAIL |
+| Boost QL (low side), 10.5 V 66 W | 1.35 / 1.80 | gap pad to block (0.8 mm on the package, 2.0 mm on the copper beside it, 3 W/m.K ASSUMED) | 11.0 / 13.7 | 175, 155 | 61 / 71 | **86 / 96** (margin 69 / 59) | **PASS** | 76 / 93 | PASS | 100 / 116 | PASS |
+| Boost QH (high side) | 0.40 / 0.40 | gap pad to block (0.8 mm on the package, 2.0 mm on the copper beside it, 3 W/m.K ASSUMED) | 11.0 / 13.7 | 175, 155 | 50 / 52 | **75 / 77** (margin 80 / 78) | **PASS** | 65 / 74 | PASS | 90 / 97 | PASS |
+| LM5123 | 0.11 / 0.11 | board copper | 17.8 / 17.8 | 150, 130 | 47 / 47 | **87 / 87** (margin 43 / 43) | **PASS** | 97 / 136 | MARGINAL | 178 / 216 | FAIL |
+| TPS56837 (Pi buck) at 5 A | 0.69 / 1.06 | board copper only: no thermal pad, outside the pedestal | 17.2 / 17.2 | 150, 130 | 57 / 63 | **97 / 103** (margin 33 / 27) | **PASS** | 107 / 152 | MARGINAL | 188 / 232 | FAIL |
+| Pi-rail inductor MWSA1004S at 5 A | 0.30 / 0.39 | own surface, on a hot board | 37.6 / 37.6 | 125, 105 | 56 / 60 | **96 / 100** (margin 9 / 5) | **PASS** | 106 / 149 | FAIL | 187 / 228 | FAIL |
+| Ideal-diode FET BSC014N04LS at 5 A | 0.10 / 0.14 | board copper | 7.8 / 10.7 | 150, 130 | 46 / 47 | **86 / 87** (margin 44 / 43) | **PASS** | 96 / 136 | MARGINAL | 177 / 215 | FAIL |
+| Switch FETs SQJA36EP at 15 A, each (pair shares its copper) | 0.28 / 0.43 | board copper | 13.4 / 19.1 | 175, 155 | 49 / 53 | **89 / 93** (margin 66 / 62) | **PASS** | 99 / 142 | PASS | 180 / 222 | FAIL |
+| TPS16630 at 3.4 A, each | 0.35 / 0.61 | PowerPAD into the board | 10.2 / 10.2 | 150, 130 (105 against the 125 C recommended maximum) | 49 / 51 | **89 / 91** (margin 41 / 39) | **PASS** | 99 / 141 | MARGINAL | 179 / 220 | FAIL |
+| LM5163 at 150 mA (ASSUMED load) | 0.17 / 0.17 | board copper | 16.3 / 16.3 | 150, 130 | 48 / 48 | **88 / 88** (margin 42 / 42) | **PASS** | 98 / 137 | MARGINAL | 178 / 216 | FAIL |
 | PV reverse FET BSC070N10LS5 (18 V point, highest input current) | 0.39 / 0.48 | board copper | 7.4 / 10.9 | 150, 130 | 48 / 50 | **88 / 90** (margin 42 / 40) | **PASS** | 121 / 158 | MARGINAL | 196 / 232 | FAIL |
-| RP2350 (not a hot part; limited by the board) | 0.05 / 0.05 | board copper | 40.5 / 40.5 | 125, 105 | 47 / 47 | **87 / 87** (margin 18 / 18) | **PASS** | 97 / 140 | MARGINAL | 178 / 220 | FAIL |
+| RP2350 (not a hot part; limited by the board) | 0.05 / 0.05 | board copper | 40.5 / 40.5 | 125, 105 | 47 / 47 | **87 / 87** (margin 18 / 18) | **PASS** | 97 / 136 | MARGINAL | 178 / 216 | FAIL |
 
 **Shunts** (no thermal resistance in any file, so they are judged by power). WSL2512: 1 W at 70 C, maximum 170 C (`shunt_wsl2512.md`); the derating curve is NOT FOUND, ASSUMED linear from 70 C to zero at 170 C (for the CSS2H bank shunt that line is the datasheet's own). Rule for sense parts: 50 % (`charger_bq25756.md` section 2).
 
@@ -216,7 +234,7 @@ What the table says:
 - Boost QL runs 16 / 26 C above the pedestal; its 175 C rating gives it more room than the charger FETs have.
 - **Without blocks** (board copper only, design-to environment): charger Q1 109 / 139 C, Q3 97 / 104 C, boost QL 106 / 123 C, charger inductor 127 / 150 C. And then their 6.9 W would also have to leave through the inside air, which section 3 shows it cannot.
 - **In the design-to environment every part passes**, the tightest being the Pi-rail inductor (5 C of margin), the Pi buck (27 C) and charger Q1 (24 C). That environment only exists if firmware sheds load to hold it.
-- **At 45 C outside with the board at full load, the box does not hold that environment even with the Pi at 5 W:** the model puts the mean board at 118 C at midday and 95 C at night. The parts under blocks still pass, because they are tied to the lid. The board-cooled parts are the ones that do not: BQ25756 (121 / 163 C against 130, MARGINAL); LM5123 (97 / 139 C against 130, MARGINAL); TPS56837 (107 / 156 C against 130, MARGINAL); Pi-rail inductor MWSA1004S at 5 A (107 / 152 C against 105, FAIL); Ideal-diode FET BSC014N04LS at 5 A (96 / 139 C against 130, MARGINAL); TPS16630 at 3.4 A (99 / 144 C against 130, MARGINAL); LM5163 at 150 mA (98 / 140 C against 130, MARGINAL); PV reverse FET BSC070N10LS5 (121 / 158 C against 130, MARGINAL); RP2350 (97 / 140 C against 105, MARGINAL).
+- **At 45 C outside with the board at full load, the box does not hold that environment even with the Pi at 5 W:** the model puts the mean board at 118 C at midday and 95 C at night. The parts under blocks still pass, because they are tied to the lid. The board-cooled parts are the ones that do not: BQ25756 (121 / 163 C against 130, MARGINAL); LM5123 (97 / 136 C against 130, MARGINAL); TPS56837 (107 / 152 C against 130, MARGINAL); Pi-rail inductor MWSA1004S at 5 A (106 / 149 C against 105, FAIL); Ideal-diode FET BSC014N04LS at 5 A (96 / 136 C against 130, MARGINAL); TPS16630 at 3.4 A (99 / 141 C against 130, MARGINAL); LM5163 at 150 mA (98 / 137 C against 130, MARGINAL); PV reverse FET BSC070N10LS5 (121 / 158 C against 130, MARGINAL); RP2350 (97 / 136 C against 105, MARGINAL).
 - So the order of failure is: the box, then the board-cooled parts through a hot board, and only last the power FETs. More copper under the board-cooled parts does not help when the board itself has nowhere to send the heat; a conduction path from the board's ground copper to the lid would (for example metal standoffs at the five M3 bosses up to the lid: an idea for CAD, not calculated here).
 - In the literal worst cases (Pi at 25 W) nearly everything fails. That is the box result of section 3 showing up in the table, not a set of part problems.
 
@@ -261,9 +279,10 @@ What the table says:
 | Sensor | Where (floorplan regions) | What it really reads | Use |
 |---|---|---|---|
 | SHT40 | MCU corner, Xb 62 to 69, Yb 1 to 7, behind slots | Inside air at the coolest corner of the board. -40 to 125 C, 0.2 C typ (`sht40.md`) | the box-air number for every threshold below |
-| INA228 die temperature | HUB region, Xb 0 to 20, Yb 38 to 56, on the battery edge | Board temperature beside the bank shunt, 20 mm from the charger. +/-2 C max, range to 125 C (`ina228.md` p.5, p.6) | board temperature; nearest thing to the A pack |
+| INA228 die temperature | HUB region (positions in this table are the previous 70 x 100 floorplan: STALE, see `floorplan.md`) | Board temperature beside the bank shunt. +/-2 C max, range to 125 C (`ina228.md` p.5, p.6) | board temperature only. It is no longer a stand-in for the A pack: since D-018 the pack is at the bottom of the enclosure with the Pi between it and the board |
 | RP2350 internal sensor (ADC channel 8 on the QFN-80, `rp2350b.md`) | MCU region, Xb 48 to 70, Yb 0 to 20 | Its own die. Accuracy NOT FOUND in the repo file | cross-check only; alarm if it disagrees with the SHT40 by more than 10 C |
-| BQ25756 TS | pack NTC | **The battery, not the board.** Stops charge at 0 C / 45 C in hardware (`charger_bq25756.md` section 5). Battery A is now the CU-JAS351 with its own 10 k NTC lead on J101 (D-015; R-010 closed); the pack itself allows charge from -10 to 45 C. NTC beta and its return path are not confirmed (D-015 open points) | charge cut-off only |
+| BQ25756 TS | 10 k NTC taped to pack A, 2-wire lead to J101 (D-018) | **The battery, not the board.** Stops charge at 0 C / 45 C in hardware (`charger_bq25756.md` section 5). The PR-CU-R567 has no NTC lead of its own and publishes no charge temperature range: 45 C is an assumption (D-018 item 8). NTC part and beta are the enclosure side's choice: NOT FOUND | charge cut-off only |
+| Wing pack NTCs (two) | 10 k NTC taped to each wing pack, through two dock pins, to J402 / J432 and the ADS1115 U465 (`wing_ntc.md`) | Each wing pack's surface. A few degrees (`wing_ntc.md` section 6) | firmware opens that pack's port outside 0 to 45 C while charging |
 | BQ25756 die | | No die temperature channel in its ADC (`bq25756.md` section 5, "No die temperature channel is listed"). It only shuts down at 150 C | none |
 | Pi 5 SoC | on the Pi | The Pi's own temperature, readable by the Pi and reportable over the I2C link | the Pi sheds its own load |
 
@@ -302,7 +321,7 @@ Type K or T fine-wire thermocouples, taped or epoxied; box closed and sealed, li
 | 9 | Lid outside: over the pedestal, at the centre, at the far corner | fin efficiency of the 1.5 mm sheet; the real W/K of the lid |
 | 10 | Inside air: 10 mm above the charger, beside the Pi, at the SHT40 | offset between the SHT40 and the real air; the 45 C question |
 | 11 | Board at the INA228, at the RP2350, at a switch-FET pair, at the bank shunt | mean board temperature; the INA228 offset for the thresholds |
-| 12 | A pack surface, at the board end and the far end | the 45 C charge limit |
+| 12 | A pack surface (bottom of the enclosure, under the Pi), at both ends, beside the taped NTC | the 45 C charge limit; the offset between the NTC and the pack |
 | 13 | Pi 5 SoC (its own sensor) and NVMe | what the Pi really dissipates and where it throttles |
 | 14 | Outside air, shaded, 100 mm from the lid | reference |
 
@@ -311,8 +330,8 @@ Runs: (1) charger alone at 3 A and 8 A from a bench supply at 36 V, input and ou
 ## CONCERNS
 
 1. **The SPEC's 45 C inside the box is wrong by about 27 C on a typical day and has no meaning at full load.** Typical day (9 W): inside air about 72 C nominal (67 best, 167 worst), mean board about 88 C, at 45 C outside. Every calc that started from 45 C or from a "60 C board" (`boost_lm5123.md`, `pi_rail.md`, `always_on.md`) used too low a start.
-2. **The Pi at 25 W cannot be cooled in this box.** Cases (i) and (ii) put 36 W and 32 W into a box that sheds about 8 W at 70 C inside and 45 C outside (12 W at 35 C outside). The model's 150 C and 145 C are not reachable: the Pi (0 to 70 C, `rpi5.md`) stops first. The Pi's sustained power has to be capped by the system design; the board cannot fix it. 25 W and 5 W are both ASSUMED bounds: the Pi's real dissipation is not in the repo.
-3. **Battery A (CU-JAS351, 57.6 Wh since D-015) sits in this box and may only be charged from -10 to 45 C** (D-015; SPEC 1.1 B-pack row, 1.5). Inside air is above 45 C whenever the outside is above about 18 C on a typical day (rise 27 C). By these numbers a correctly working TS cut-off would refuse to charge the A pack on warm afternoons at Salonga's own 25 to 35 C. The pack's thermal mass and its place on the floor will help; how much is not known. This is a system finding for Adi. The new pack has an NTC lead (R-010 closed), so the cut-off will act on the pack's real temperature; its leads add up to 1.3 W inside the box at 7.3 A.
+2. **The Pi at 25 W cannot be cooled in this box.** Cases (i) and (ii) put 36 W and 32 W into a box that sheds about 8 W at 70 C inside and 45 C outside (12 W at 35 C outside). The model's 150 C and 144 C are not reachable: the Pi (0 to 70 C, `rpi5.md`) stops first. The Pi's sustained power has to be capped by the system design; the board cannot fix it. 25 W and 5 W are both ASSUMED bounds: the Pi's real dissipation is not in the repo.
+3. **Battery A (PR-CU-R567, 84 Wh, D-018) is in this enclosure and is charged only between 0 and 45 C** (SPEC 1.5; the vendor publishes no charge temperature range, so 45 C is an ASSUMPTION, D-018 item 8). In this model the inside air is above 45 C whenever the outside is above about 18 C on a typical day (rise 27 C), so a correctly working TS cut-off would refuse to charge the A pack on warm afternoons at Salonga's own 25 to 35 C. **Geometry changed with D-018 and this model does not follow it:** the pack is no longer beside the board. It lies at the bottom of the enclosure and the Pi lies between it and the board, so the nearer heat source for the pack is the Pi (5 to 25 W, ASSUMED bounds), not the board; the model has one inside-air node and no pack node, so it cannot say how much warmer or cooler the pack is than that air. No thermal resistance for the new arrangement is invented here: it needs the enclosure session's figures (section "Stale inputs" at the top). The NTC taped to the pack reads the pack's surface, so the cut-off acts on the pack's own temperature. The leads add up to 0.75 W inside the enclosure at 7 A.
 4. **Lid finish decides the result.** At 13 W through the lid: 24 C rise painted or anodised, 44 C bare (CAD's figure: 35 C). The lid's finish, its inside face, its tilt and whether the dish shades it are not in any repo file. Bare aluminium is the worst choice; white outside is the best if the sun can reach it (dark lid in sun: +24 C inside; white: +9 C).
 5. **Charger Q1 carries the most heat: 88 / 106 C against 130 C in the design-to environment (PASS), 85 / 110 C at full load on a 45 C day with the Pi at 5 W (PASS)**, with 1.8 / 2.7 W in it at 36 V and 8 A. About 72 % of that is switching loss from a calculated 32 ns turn-on (5 V drive, 3.2 V plateau). It is a model with typical-only gate charges; it needs the bench efficiency run before anyone trusts either column.
 6. **The 2.0 mm pad over the copper is the biggest resistance in the FET path** (16 K/W from the drain copper to the block; 13 K/W if the pad were 1.5 mm). Junction-to-top of both FET types is NOT FOUND (ASSUMED 10 to 30 K/W), pad conductivity is ASSUMED 3 W/m.K, no pad is named in any repo file. Ask CAD for blocks at 1.5 mm.
@@ -323,7 +342,7 @@ Runs: (1) charger alone at 3 A and 8 A from a bench supply at 36 V, input and ou
 11. **No temperature sensor is in the hot zone and the BQ25756 has no die-temperature reading.** The firmware thresholds lean on the SHT40 in the coolest corner and the INA228 on the battery edge. A hot-zone sensor is proposed; all ADC inputs are taken, so it has to be I2C. Decision for Gate 1.
 12. **The mean board temperature is an estimate with one number behind it** (board to air 8 W/m2.K on 140 cm2). It puts the board 17 C above the inside air on a typical day and 35 C at full board load. The RP2350 (125 C absolute, 85 C ambient rating) and the Maxnetic dock connector (80 C maximum) have no margin for a board or box above 85 C.
 13. **Polymer capacitor life is not calculated.** The OS-CON parts are rated 1000 h at 125 C (SXV) and 5000 h at 105 C (SVPF) (`bulk_caps.md`). At a 70 to 85 C box for months the life figure matters and is not in any calc.
-14. **Bus-path resistances: the main fuse, battery A's leads and the contact maximum now come from `battery_side.md` section 5** (7.6 / 9.7 mohm fuse, 20.3 / 24.3 mohm leads, 10 mohm per contact). The PV fuse is 5.6 mohm cold from its datasheet (0451010.MRL); the Starlink lead is 20 AWG (33.3 mohm/m, D-014). Still ASSUMED: typical contact 5 mohm, the PV fuse hot (7.2 mohm: NOT FOUND in the sheet), the Starlink lead length (85 mm), and the pack's internal resistance (50 mohm, NOT FOUND for the CU-JAS351), which alone is 2.7 W at 7.3 A if the figure is right. With battery A at 7.3 A the fuse is 0.40 / 0.52 W and the leads 1.08 / 1.30 W: no longer negligible in the night case.
+14. **Bus-path resistances: the main fuse, battery A's leads and the contact maximum now come from `battery_side.md` section 5** (7.6 / 9.7 mohm fuse, 12.8 / 15.3 mohm leads, 10 mohm per contact). The PV fuse is 5.6 mohm cold from its datasheet (0451010.MRL); the Starlink lead is 20 AWG (33.3 mohm/m, D-014). Still ASSUMED: typical contact 5 mohm, the PV fuse hot (7.2 mohm: NOT FOUND in the sheet), the Starlink lead length (85 mm), and the pack's internal resistance (50 mohm ASSUMED and flagged, NOT FOUND for the PR-CU-R567), which alone is 2.5 W at 7 A if the figure is right. With battery A at 7.0 A the fuse is 0.37 / 0.48 W and the leads 0.63 / 0.75 W: no longer negligible in the night case.
 15. **2 oz outer copper is recommended, 6 layers is not justified by heat.** 2 oz is worth 1 to 4 C on Q1. The 2 oz design rules against the QFN-80 are still not on disk (`layer_count.md`).
 16. **All of this is arithmetic on assumed coefficients.** The natural-convection formulas, emissivities, inside film, wall figures and copper-spreading geometry are textbook values, not measurements of this box. The ranking of problems (box first, lid finish, pads, then Q1) is robust; the individual temperatures are +/-15 C at best. Section 8 lists what has to be measured.
 17. **Schedule.** Nothing here blocks Gate 1 (Dec 2) by itself, but items 1 to 4 and 7 to 8 need answers from Adi and CAD before placement, and items 2 and 3 can change the enclosure. Reported now, not at Gate 2.

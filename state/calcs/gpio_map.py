@@ -216,7 +216,7 @@ L += ["",
       f"- Outputs {n_out}, inputs {sum(1 for m in M if m[2] == 'in')}, bidirectional {sum(1 for m in M if m[2] == 'IO')}, ADC {sum(1 for m in M if m[2] == 'adc')}, spare {sum(1 for m in M if m[2] == '')}.",
       "- **All 8 ADC inputs are used and no digital pin is spare (the two debug UART pins are the only ones that could be given up).** Any new signal means dropping one or adding an I2C expander.",
       "- Not on GPIOs (dedicated pins, see `datasheets/rp2350b.md`): QSPI flash, USB D+/D-, SWD, RUN, crystal.",
-      "- Not wired to the MCU at all: battery voltage and net current (INA228 over I2C), PV voltage and charge current (BQ25756 ADC registers over I2C, SNS-008), board temperature (SHT40, INA228 die).",
+      "- Not wired to the MCU at all: battery voltage and net current (INA228 over I2C), PV voltage and charge current (BQ25756 ADC registers over I2C, SNS-008), board temperature (SHT40, INA228 die). The two wing-pack NTCs are read by an ADS1115 on bus A at 0x48 (`calcs/wing_ntc.md`, D-018): two new temperature inputs with no MCU pin and no ADC input used.",
       "",
       "## Design rules that go with the map",
       f"1. Every enable net has an external pull-down of 8.2 k or less (`rp2350a.md` 6a, DS p.1359, p.1360: \"an external pull-down of 8.2 k or less\"); the block files use {PD_F40/1e3:g} k on all {len(PULLDOWN)} since F-40. "

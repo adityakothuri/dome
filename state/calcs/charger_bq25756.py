@@ -46,6 +46,11 @@ T_COLD, T_HOT = 0.0, 45.0          # SPEC 1.5: no charge below 0 C or above 45 C
 P("# B1 charger (BQ25756) programming resistors\n")
 P("Constants are from `state/datasheets/bq25756.md` (section and datasheet page in the script comments). "
   "Choices marked PROPOSAL go to Gate 1.\n")
+P("## Changes in this revision (2026-11-30, D-018)\n")
+P("1. **New section 7:** three no-firmware defaults for the ICHG resistor (about 3.0 A, 2.2 A, 1.3 A) against pack A alone, A + one wing and all three packs, with the PV power at each and a recommendation. "
+  "No value in sections 1 to 6 is changed and the intent block is not touched.")
+P("2. Section 2 text already carries the D-018 pack limits (previous revision). The 9.2 V row of the section 6 ripple table is the old pack's cut-off; with the 8 V cut-off the same row gives a lower peak than the worst row, "
+  "so the inductor requirement stands (`low_voltage.md` section 2).\n")
 
 # ---------------------------------------------------------------- 1. charge voltage
 P("## 1. Charge voltage: FB divider with an MCU-switched leg (PWR-002, PWR-017)\n")
@@ -248,6 +253,106 @@ P(f"- L/DCR window for 10 uH: DCR between {L*1e6/L_OVER_DCR[1]:.1f} and {min(L*1
 P("- Candidate from the EVM family in stock: IHLP6767GZER100M11 (listing: 10 uH, 8.89 mohm, 17 A / 19 A). Its datasheet "
   "file is still to be written; listing numbers are not evidence. 8.89 mohm gives L/DCR = 1.12, inside the window.")
 P("- Part height for this 17 mm inductor family must be checked against the 8.0 mm limit agreed with CAD.\n")
+
+# ---------------------------------------------------------------- 7. no-firmware ICHG default for the D-018 packs
+P("## 7. No-firmware charge-current default (RICHG1) for the D-018 packs: three options\n")
+P("Added 2026-11-30 for DECISIONS.md D-018 item 4. **Nothing in `B01_charger.yaml` is changed by this section**: R114 stays 16.5 k and R115 10 k until Adi decides.\n")
+PACKS = {"A": dict(name="A, PR-CU-R567", ah=6.6, std=1.32, mx=3.3), "W": dict(name="wing, LF-H1P6S4R2WRH-V1", ah=57.6 / 12.8, std=2.25, mx=3.45)}   # D-018 (vendor pages); wing Ah = 57.6 Wh / 12.8 V [calc]
+OPTS = [("about 3.0 A (present)", 3.0), ("about 2.2 A", 2.2), ("about 1.3 A (pack A's standard rate)", 1.3)]
+PV_MPP = 36.0 * 5.5        # SPEC 1.1: assumed 2 x 100 W panels in series, Vmp about 36 V, Imp about 5.5 A (OPEN there)
+RULE = 0.80                # mega prompt 16.1 current rule, used here as the yardstick against each pack's MAXIMUM charge current
+P("What the ICHG pin sets (`bq25756.md` 5.2): ICHG_MAX = KICHG / RICHG, KICHG 48 / 50 / 52 A x kohm (p.8), with 1 % on the resistor. "
+  "**The datasheet tests KICHG at RICHG = 10 k, 5 k and 3.33 k only (5, 10 and 15 A).** All three options below use a larger resistor, so the +/-4 % is the datasheet's figure applied outside the points it was tested at; "
+  "the register path is given as +/-3 % at 5 A and +/-5 % at 2 A, and precharge as +/-10 % at 1 A (p.8, p.9), which suggests the error grows as the current falls. "
+  "An accuracy figure for the pin at 1 to 3 A is NOT FOUND; the last column widens the band to +/-5 % (2.2 and 3.0 A) and +/-10 % (1.3 A) as an indication only.\n")
+P("**What the current is.** RBAT_SNS (R102) sits between the converter and VBAT_SYS (`B01_charger.yaml`), so the ceiling is the charger's OUTPUT current: battery charge current plus whatever the loads take at that moment. "
+  "With no firmware the loads are off (LOAD_EN pulled down) and the dock ports are open (PORTn_EN pulled down), so **the no-firmware case is all of the current into pack A alone**. "
+  "The rows with wing packs apply when firmware has closed the ports and then stops setting ICHG_REG (a watchdog reset puts ICHG_REG back to its 20 A maximum, `bq25756.md` 5.2, so the pin is again the only limit).\n")
+opt = []
+for lab, tgt in OPTS:
+    r = nearest(K_ICHG[1] / tgt * 1e3, 96)
+    lo, ty, hi = K_ICHG[0] / (r * 1.01) * 1e3, K_ICHG[1] / r * 1e3, K_ICHG[2] / (r * 0.99) * 1e3
+    r2_ideal = 1 / (1 / (K_ICHG[1] / I_CEILING * 1e3) - 1 / r)
+    r2x = nearest(r2_ideal, 96)
+    rb = 1 / (1 / r + 1 / r2x)
+    wide = 0.10 if tgt < 2 else 0.05
+    opt.append(dict(lab=lab, r=r, lo=lo, ty=ty, hi=hi, r2=r2x, rb=rb, hi8=K_ICHG[2] / (rb * 0.99) * 1e3, ty8=K_ICHG[1] / rb * 1e3, lo8=K_ICHG[0] / (rb * 1.01) * 1e3,
+                    wlo=ty * (1 - wide) / 1.01, whi=ty * (1 + wide) / 0.99, wide=wide))
+P("### 7.1 Resistor values (E96, 1 %)\n")
+P("| Default | RICHG1 (R114) | Ceiling min / typ / max (A) | Indication with the wider band (A) | RICHG2 (R115) for the 8 A firmware ceiling | 8 A state min / typ / max (A) | Precharge (20 %) / termination (10 %) at typ (A) |\n|---|---|---|---|---|---|---|")
+for o in opt:
+    P(f"| {o['lab']} | **{fmt(o['r'])}** | {o['lo']:.2f} / {o['ty']:.2f} / {o['hi']:.2f} | {o['wlo']:.2f} to {o['whi']:.2f} (+/-{o['wide'] * 100:.0f} %) | {fmt(o['r2'])} (parallel {fmt(o['rb'])}) | "
+      f"{o['lo8']:.2f} / {o['ty8']:.2f} / {o['hi8']:.2f} | {o['ty'] * 0.2:.2f} / {o['ty'] * 0.1:.2f} |")
+P("")
+P("- RICHG range allowed: 0 to 100 k (`bq25756.md` section 4, p.7): all three are inside.")
+P("- Precharge and termination follow the pin (20 % and 10 % of ICHG_MAX, p.24). A lower default lowers both; the precharge figure matters for a pack coming out of its 8 V cut-off (`low_voltage.md` section 3.5).\n")
+
+P("### 7.2 Against the packs\n")
+P("Split between packs on the bus: **in proportion to capacity (ASSUMED)**. Reason: same chemistry and cell count on one bus, so at equal state of charge equal C-rate keeps the cell voltages equal. "
+  "It is not guaranteed: a pack that is emptier than the others, or has less resistance in its path (battery A has no port switch and shunt), takes more. So each cell also shows the bound **all of it into that one pack**. "
+  f"Figures are at the TOP of the tolerance band (max column of 7.1). Yardstick: {RULE * 100:.0f} % of the pack's maximum charge current (the 16.1 current rule applied to the pack; the vendor gives no derating of its own).\n")
+confs = [("A alone (the no-firmware case)", ["A"]), ("A + one wing", ["A", "W"]), ("A + two wings", ["A", "W", "W"])]
+
+
+def cell(i, pk):
+    p = PACKS[pk]
+    return f"{i:.2f} A = {i / p['mx'] * 100:.0f} % of max, {i / p['std']:.1f} x standard"
+
+
+head = ["Default (top of tolerance)", "Packs on the bus", "Into pack A, split by capacity", "Into each wing, split by capacity", "Bound: all into pack A", "Bound: all into one wing", f"Inside {RULE * 100:.0f} % of every maximum even at the bound?"]
+P("| " + " | ".join(head) + " |\n|" + "---|" * len(head))
+verdict = {}
+for o in opt:
+    ok_all = True
+    for cn, pk in confs:
+        tot = sum(PACKS[k]["ah"] for k in pk)
+        ia = o["hi"] * PACKS["A"]["ah"] / tot
+        iw = o["hi"] * PACKS["W"]["ah"] / tot if "W" in pk else None
+        ok = o["hi"] <= RULE * PACKS["A"]["mx"] and (iw is None or o["hi"] <= RULE * PACKS["W"]["mx"])
+        ok_all &= ok
+        P(f"| {o['lab']}: {o['hi']:.2f} A | {cn} | {cell(ia, 'A')} | {cell(iw, 'W') if iw else '-'} | {cell(o['hi'], 'A')} | {cell(o['hi'], 'W') if iw else '-'} | {'yes' if ok else '**no**'} |")
+    verdict[o["lab"]] = ok_all
+P("")
+r_edge = nearest(K_ICHG[2] / (RULE * PACKS["A"]["mx"] * 0.99) * 1e3, 96)
+while K_ICHG[2] / (r_edge * 0.99) * 1e3 > RULE * PACKS["A"]["mx"]:
+    r_edge = nearest(r_edge * 1.012, 96)
+P(f"- **3.0 A:** inside pack A's 3.3 A maximum by {(1 - opt[0]['hi'] / 3.3) * 100:.0f} % at the top of tolerance ({(1 - opt[0]['whi'] / 3.3) * 100:.0f} % on the wider band), {opt[0]['ty'] / 1.32:.1f} times its standard rate, "
+  "and that is the normal no-firmware state (A alone), not a corner. With all three packs and an even split it is close to A's standard rate.")
+P(f"- **2.2 A:** {opt[1]['hi'] / 3.3 * 100:.0f} % of A's maximum at the top of tolerance ({opt[1]['whi'] / 3.3 * 100:.0f} % on the wider band), {opt[1]['ty'] / 1.32:.1f} times its standard rate; "
+  f"{opt[1]['hi'] / 3.45 * 100:.0f} % of a wing's maximum and at a wing's standard rate (2.25 A) even if one wing took all of it.")
+P(f"- **1.3 A:** at A's standard rate; a full charge of A alone takes {6.6 / opt[2]['ty']:.1f} h of full sun at the ceiling before taper, against {6.6 / opt[1]['ty']:.1f} h at 2.2 A and {6.6 / opt[0]['ty']:.1f} h at 3.0 A [calc: 6.6 Ah / ceiling].")
+P(f"- Highest E96 value-step that still keeps the top of tolerance inside {RULE * 100:.0f} % of A's maximum ({RULE * 3.3:.2f} A): **{fmt(r_edge)}**, "
+  f"{K_ICHG[0] / (r_edge * 1.01) * 1e3:.2f} / {K_ICHG[1] / r_edge * 1e3:.2f} / {K_ICHG[2] / (r_edge * 0.99) * 1e3:.2f} A. Named so the edge is known; it leaves no room for the wider band.")
+P("- The 8 A state (CHG_ICHG_HI high) is unchanged in purpose by any of these: it is only allowed with all three packs (sum of maxima 10.2 A; A + one wing 6.75 A; A alone 3.3 A). "
+  f"Even split by capacity at the 8 A state's top of tolerance ({opt[1]['hi8']:.2f} A): {opt[1]['hi8'] * 6.6 / 15.6:.2f} A into A ({opt[1]['hi8'] * 6.6 / 15.6 / 3.3 * 100:.0f} % of its maximum), "
+  f"{opt[1]['hi8'] * 4.5 / 15.6:.2f} A into each wing ({opt[1]['hi8'] * 4.5 / 15.6 / 3.45 * 100:.0f} %): **over pack A's maximum on the assumed split**, so with these packs the 8 A state is for running loads from the charger, "
+  "not for charging at 8 A; firmware must hold the battery share down with ICHG_REG. That is a finding for the SPEC's 8 A figure (PWR-003), whatever default is chosen.\n")
+
+P("### 7.3 PV power the charger can take at each default\n")
+P(f"Output power = battery voltage x ceiling. 14.2 V is the absorb target as asked; with no firmware the divider's default target is the 13.5 V hold level (section 1), shown as well. "
+  f"Panel: {PV_MPP:.0f} W at its maximum-power point (SPEC 1.1, ASSUMED 2 x 100 W panels, OPEN there). With no firmware MPPT is off and the string is pulled to the {dpm[1]:.0f} V input-regulation floor (section 4), "
+  "where it gives roughly 40 % of full; canopy shade takes more. Charger efficiency is not in this file (about 96 % at 3 A in `thermal.md` section 1).\n")
+P(f"| Default | Ceiling min / typ / max (A) | Output power at 14.2 V, min / typ / max (W) | At the 13.5 V no-firmware hold level, typ (W) | Typ as a share of the {PV_MPP:.0f} W panel | Share of about 40 % of it ({0.4 * PV_MPP:.0f} W, no-firmware floor) |\n|---|---|---|---|---|---|")
+for o in opt:
+    P(f"| {o['lab']}, {fmt(o['r'])} | {o['lo']:.2f} / {o['ty']:.2f} / {o['hi']:.2f} | {o['lo'] * V_ABSORB:.0f} / {o['ty'] * V_ABSORB:.0f} / {o['hi'] * V_ABSORB:.0f} | {o['ty'] * V_HOLD:.0f} | "
+      f"{o['ty'] * V_ABSORB / PV_MPP * 100:.0f} % | {o['ty'] * V_ABSORB / (0.4 * PV_MPP) * 100:.0f} % |")
+P("")
+P("- At every default the charger, not the panel, is the limit in full sun: the low ceiling leaves most of the panel unused until firmware raises it. How much sun reaches the panels under the canopy is NOT FOUND (no irradiance figure in the repo), "
+  "so how often the panel is the limit instead cannot be said.")
+P(f"- Because the ceiling includes the loads, a board running its Pi at 5 A (about {5.16 * 5 / 0.96:.0f} W at the bus, `pi_rail.md`) with no ICHG_REG control would take all of a 1.3 A ceiling ({opt[2]['ty'] * V_HOLD:.0f} W) and more: "
+  f"the battery would discharge in sunlight. At 2.2 A ({opt[1]['ty'] * V_HOLD:.0f} W) it about breaks even; at 3.0 A ({opt[0]['ty'] * V_HOLD:.0f} W) about {opt[0]['ty'] * V_HOLD - 5.16 * 5 / 0.96:.0f} W is left for the battery. "
+  "With firmware in charge this does not arise (it selects the 8 A state when loads run).\n")
+
+P("### 7.4 Recommendation for Adi\n")
+P(f"**{fmt(opt[1]['r'])} (about 2.2 A; {opt[1]['lo']:.2f} / {opt[1]['ty']:.2f} / {opt[1]['hi']:.2f} A), with R115 = {fmt(opt[1]['r2'])} for the 8 A state.** Reasons:\n")
+P(f"1. The no-firmware state charges pack A alone. 3.0 A puts that pack at {opt[0]['hi'] / 3.3 * 100:.0f} % of its vendor maximum at the top of tolerance, every sunny hour, with an accuracy figure that the datasheet does not give at this current. "
+  f"2.2 A is {opt[1]['hi'] / 3.3 * 100:.0f} %: inside the project's 80 % rule with room for the wider band, and inside it for a wing pack even if one pack took everything.")
+P(f"2. 1.3 A is kindest to pack A but costs the fallback mode its usefulness: {opt[2]['ty'] * V_HOLD:.0f} W at the hold level, {6.6 / opt[2]['ty']:.1f} h of full sun for one charge of A, a precharge current of only {opt[2]['ty'] * 0.2:.2f} A for a pack coming out of cut-off, "
+  "and less than the Pi alone can draw. It is also the option furthest outside the resistor range the datasheet tested.")
+P(f"3. 2.2 A recharges A in about {6.6 / opt[1]['ty']:.1f} h of full sun at the ceiling and is 1.7 times the vendor's standard rate: between \"standard\" and \"maximum\", where the vendor publishes no life figure (NOT FOUND). "
+  "If Adi wants the vendor's standard rate honoured strictly with no firmware, 38.3 k is the answer and the cost is item 2.")
+P("4. Whichever is chosen, R115 has to change with it to keep the 8 A state (table 7.1), and R102 / JP101 / copper ratings do not change (they are sized for the 8 A state).\n")
+P("Not decided here: whether the no-firmware default should be \"charge\" at all (CE pull direction, D-009 against PWR-030, D-016 F11).\n")
 
 pathlib.Path(__file__).with_suffix(".md").write_text("\n".join(out) + "\n")
 print("\n".join(out))

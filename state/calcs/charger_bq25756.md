@@ -2,6 +2,11 @@
 
 Constants are from `state/datasheets/bq25756.md` (section and datasheet page in the script comments). Choices marked PROPOSAL go to Gate 1.
 
+## Changes in this revision (2026-11-30, D-018)
+
+1. **New section 7:** three no-firmware defaults for the ICHG resistor (about 3.0 A, 2.2 A, 1.3 A) against pack A alone, A + one wing and all three packs, with the PV power at each and a recommendation. No value in sections 1 to 6 is changed and the intent block is not touched.
+2. Section 2 text already carries the D-018 pack limits (previous revision). The 9.2 V row of the section 6 ripple table is the old pack's cut-off; with the 8 V cut-off the same row gives a lower peak than the worst row, so the inductor requirement stands (`low_voltage.md` section 2).
+
 ## 1. Charge voltage: FB divider with an MCU-switched leg (PWR-002, PWR-017)
 
 Problem (F-10): the VFB_REG register only spans 1.504 to 1.566 V (3.96%), so 14.2 to 14.4 V and a 13.5 V hold cannot both be reached by register. PROPOSAL: the fixed divider gives the **13.5 V hold** at the POR code, so a blank or hung MCU can never overcharge; the MCU turns on a small N-FET that adds a resistor in parallel with RBOT to raise the target to the 14.2 V absorb level, then trims with VFB_REG.
@@ -139,4 +144,69 @@ Buck-mode ripple (eq. 12): dI = VBAT x (1 - VBAT / VAC) / (fSW x L). Boost-mode 
 - L/DCR window for 10 uH: DCR between 7.9 and 60 mohm.
 - Candidate from the EVM family in stock: IHLP6767GZER100M11 (listing: 10 uH, 8.89 mohm, 17 A / 19 A). Its datasheet file is still to be written; listing numbers are not evidence. 8.89 mohm gives L/DCR = 1.12, inside the window.
 - Part height for this 17 mm inductor family must be checked against the 8.0 mm limit agreed with CAD.
+
+## 7. No-firmware charge-current default (RICHG1) for the D-018 packs: three options
+
+Added 2026-11-30 for DECISIONS.md D-018 item 4. **Nothing in `B01_charger.yaml` is changed by this section**: R114 stays 16.5 k and R115 10 k until Adi decides.
+
+What the ICHG pin sets (`bq25756.md` 5.2): ICHG_MAX = KICHG / RICHG, KICHG 48 / 50 / 52 A x kohm (p.8), with 1 % on the resistor. **The datasheet tests KICHG at RICHG = 10 k, 5 k and 3.33 k only (5, 10 and 15 A).** All three options below use a larger resistor, so the +/-4 % is the datasheet's figure applied outside the points it was tested at; the register path is given as +/-3 % at 5 A and +/-5 % at 2 A, and precharge as +/-10 % at 1 A (p.8, p.9), which suggests the error grows as the current falls. An accuracy figure for the pin at 1 to 3 A is NOT FOUND; the last column widens the band to +/-5 % (2.2 and 3.0 A) and +/-10 % (1.3 A) as an indication only.
+
+**What the current is.** RBAT_SNS (R102) sits between the converter and VBAT_SYS (`B01_charger.yaml`), so the ceiling is the charger's OUTPUT current: battery charge current plus whatever the loads take at that moment. With no firmware the loads are off (LOAD_EN pulled down) and the dock ports are open (PORTn_EN pulled down), so **the no-firmware case is all of the current into pack A alone**. The rows with wing packs apply when firmware has closed the ports and then stops setting ICHG_REG (a watchdog reset puts ICHG_REG back to its 20 A maximum, `bq25756.md` 5.2, so the pin is again the only limit).
+
+### 7.1 Resistor values (E96, 1 %)
+
+| Default | RICHG1 (R114) | Ceiling min / typ / max (A) | Indication with the wider band (A) | RICHG2 (R115) for the 8 A firmware ceiling | 8 A state min / typ / max (A) | Precharge (20 %) / termination (10 %) at typ (A) |
+|---|---|---|---|---|---|---|
+| about 3.0 A (present) | **16.5 k** | 2.88 / 3.03 / 3.18 | 2.85 to 3.21 (+/-5 %) | 10 k (parallel 6.226 k) | 7.63 / 8.03 / 8.44 | 0.61 / 0.30 |
+| about 2.2 A | **22.6 k** | 2.10 / 2.21 / 2.32 | 2.08 to 2.35 (+/-5 %) | 8.66 k (parallel 6.261 k) | 7.59 / 7.99 / 8.39 | 0.44 / 0.22 |
+| about 1.3 A (pack A's standard rate) | **38.3 k** | 1.24 / 1.31 / 1.37 | 1.16 to 1.45 (+/-10 %) | 7.5 k (parallel 6.272 k) | 7.58 / 7.97 / 8.37 | 0.26 / 0.13 |
+
+- RICHG range allowed: 0 to 100 k (`bq25756.md` section 4, p.7): all three are inside.
+- Precharge and termination follow the pin (20 % and 10 % of ICHG_MAX, p.24). A lower default lowers both; the precharge figure matters for a pack coming out of its 8 V cut-off (`low_voltage.md` section 3.5).
+
+### 7.2 Against the packs
+
+Split between packs on the bus: **in proportion to capacity (ASSUMED)**. Reason: same chemistry and cell count on one bus, so at equal state of charge equal C-rate keeps the cell voltages equal. It is not guaranteed: a pack that is emptier than the others, or has less resistance in its path (battery A has no port switch and shunt), takes more. So each cell also shows the bound **all of it into that one pack**. Figures are at the TOP of the tolerance band (max column of 7.1). Yardstick: 80 % of the pack's maximum charge current (the 16.1 current rule applied to the pack; the vendor gives no derating of its own).
+
+| Default (top of tolerance) | Packs on the bus | Into pack A, split by capacity | Into each wing, split by capacity | Bound: all into pack A | Bound: all into one wing | Inside 80 % of every maximum even at the bound? |
+|---|---|---|---|---|---|---|
+| about 3.0 A (present): 3.18 A | A alone (the no-firmware case) | 3.18 A = 96 % of max, 2.4 x standard | - | 3.18 A = 96 % of max, 2.4 x standard | - | **no** |
+| about 3.0 A (present): 3.18 A | A + one wing | 1.89 A = 57 % of max, 1.4 x standard | 1.29 A = 37 % of max, 0.6 x standard | 3.18 A = 96 % of max, 2.4 x standard | 3.18 A = 92 % of max, 1.4 x standard | **no** |
+| about 3.0 A (present): 3.18 A | A + two wings | 1.35 A = 41 % of max, 1.0 x standard | 0.92 A = 27 % of max, 0.4 x standard | 3.18 A = 96 % of max, 2.4 x standard | 3.18 A = 92 % of max, 1.4 x standard | **no** |
+| about 2.2 A: 2.32 A | A alone (the no-firmware case) | 2.32 A = 70 % of max, 1.8 x standard | - | 2.32 A = 70 % of max, 1.8 x standard | - | yes |
+| about 2.2 A: 2.32 A | A + one wing | 1.38 A = 42 % of max, 1.0 x standard | 0.94 A = 27 % of max, 0.4 x standard | 2.32 A = 70 % of max, 1.8 x standard | 2.32 A = 67 % of max, 1.0 x standard | yes |
+| about 2.2 A: 2.32 A | A + two wings | 0.98 A = 30 % of max, 0.7 x standard | 0.67 A = 19 % of max, 0.3 x standard | 2.32 A = 70 % of max, 1.8 x standard | 2.32 A = 67 % of max, 1.0 x standard | yes |
+| about 1.3 A (pack A's standard rate): 1.37 A | A alone (the no-firmware case) | 1.37 A = 42 % of max, 1.0 x standard | - | 1.37 A = 42 % of max, 1.0 x standard | - | yes |
+| about 1.3 A (pack A's standard rate): 1.37 A | A + one wing | 0.82 A = 25 % of max, 0.6 x standard | 0.56 A = 16 % of max, 0.2 x standard | 1.37 A = 42 % of max, 1.0 x standard | 1.37 A = 40 % of max, 0.6 x standard | yes |
+| about 1.3 A (pack A's standard rate): 1.37 A | A + two wings | 0.58 A = 18 % of max, 0.4 x standard | 0.40 A = 11 % of max, 0.2 x standard | 1.37 A = 42 % of max, 1.0 x standard | 1.37 A = 40 % of max, 0.6 x standard | yes |
+
+- **3.0 A:** inside pack A's 3.3 A maximum by 4 % at the top of tolerance (3 % on the wider band), 2.3 times its standard rate, and that is the normal no-firmware state (A alone), not a corner. With all three packs and an even split it is close to A's standard rate.
+- **2.2 A:** 70 % of A's maximum at the top of tolerance (71 % on the wider band), 1.7 times its standard rate; 67 % of a wing's maximum and at a wing's standard rate (2.25 A) even if one wing took all of it.
+- **1.3 A:** at A's standard rate; a full charge of A alone takes 5.1 h of full sun at the ceiling before taper, against 3.0 h at 2.2 A and 2.2 h at 3.0 A [calc: 6.6 Ah / ceiling].
+- Highest E96 value-step that still keeps the top of tolerance inside 80 % of A's maximum (2.64 A): **20 k**, 2.38 / 2.50 / 2.63 A. Named so the edge is known; it leaves no room for the wider band.
+- The 8 A state (CHG_ICHG_HI high) is unchanged in purpose by any of these: it is only allowed with all three packs (sum of maxima 10.2 A; A + one wing 6.75 A; A alone 3.3 A). Even split by capacity at the 8 A state's top of tolerance (8.39 A): 3.55 A into A (108 % of its maximum), 2.42 A into each wing (70 %): **over pack A's maximum on the assumed split**, so with these packs the 8 A state is for running loads from the charger, not for charging at 8 A; firmware must hold the battery share down with ICHG_REG. That is a finding for the SPEC's 8 A figure (PWR-003), whatever default is chosen.
+
+### 7.3 PV power the charger can take at each default
+
+Output power = battery voltage x ceiling. 14.2 V is the absorb target as asked; with no firmware the divider's default target is the 13.5 V hold level (section 1), shown as well. Panel: 198 W at its maximum-power point (SPEC 1.1, ASSUMED 2 x 100 W panels, OPEN there). With no firmware MPPT is off and the string is pulled to the 15 V input-regulation floor (section 4), where it gives roughly 40 % of full; canopy shade takes more. Charger efficiency is not in this file (about 96 % at 3 A in `thermal.md` section 1).
+
+| Default | Ceiling min / typ / max (A) | Output power at 14.2 V, min / typ / max (W) | At the 13.5 V no-firmware hold level, typ (W) | Typ as a share of the 198 W panel | Share of about 40 % of it (79 W, no-firmware floor) |
+|---|---|---|---|---|---|
+| about 3.0 A (present), 16.5 k | 2.88 / 3.03 / 3.18 | 41 / 43 / 45 | 41 | 22 % | 54 % |
+| about 2.2 A, 22.6 k | 2.10 / 2.21 / 2.32 | 30 / 31 / 33 | 30 | 16 % | 40 % |
+| about 1.3 A (pack A's standard rate), 38.3 k | 1.24 / 1.31 / 1.37 | 18 / 19 / 19 | 18 | 9 % | 23 % |
+
+- At every default the charger, not the panel, is the limit in full sun: the low ceiling leaves most of the panel unused until firmware raises it. How much sun reaches the panels under the canopy is NOT FOUND (no irradiance figure in the repo), so how often the panel is the limit instead cannot be said.
+- Because the ceiling includes the loads, a board running its Pi at 5 A (about 27 W at the bus, `pi_rail.md`) with no ICHG_REG control would take all of a 1.3 A ceiling (18 W) and more: the battery would discharge in sunlight. At 2.2 A (30 W) it about breaks even; at 3.0 A (41 W) about 14 W is left for the battery. With firmware in charge this does not arise (it selects the 8 A state when loads run).
+
+### 7.4 Recommendation for Adi
+
+**22.6 k (about 2.2 A; 2.10 / 2.21 / 2.32 A), with R115 = 8.66 k for the 8 A state.** Reasons:
+
+1. The no-firmware state charges pack A alone. 3.0 A puts that pack at 96 % of its vendor maximum at the top of tolerance, every sunny hour, with an accuracy figure that the datasheet does not give at this current. 2.2 A is 70 %: inside the project's 80 % rule with room for the wider band, and inside it for a wing pack even if one pack took everything.
+2. 1.3 A is kindest to pack A but costs the fallback mode its usefulness: 18 W at the hold level, 5.1 h of full sun for one charge of A, a precharge current of only 0.26 A for a pack coming out of cut-off, and less than the Pi alone can draw. It is also the option furthest outside the resistor range the datasheet tested.
+3. 2.2 A recharges A in about 3.0 h of full sun at the ceiling and is 1.7 times the vendor's standard rate: between "standard" and "maximum", where the vendor publishes no life figure (NOT FOUND). If Adi wants the vendor's standard rate honoured strictly with no firmware, 38.3 k is the answer and the cost is item 2.
+4. Whichever is chosen, R115 has to change with it to keep the 8 A state (table 7.1), and R102 / JP101 / copper ratings do not change (they are sized for the 8 A state).
+
+Not decided here: whether the no-firmware default should be "charge" at all (CE pull direction, D-009 against PWR-030, D-016 F11).
 
