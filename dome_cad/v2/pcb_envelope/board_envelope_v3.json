@@ -1,37 +1,246 @@
 {
  "status": "working outline, not frozen (Adi approved the arrangement 29 Nov, D19; board shape still open by his word to the PCB session)",
- "source": "v2/scripts/kit.py, 30 Nov",
+ "source": "v2/scripts/kit.py, 30 Nov (second write)",
  "frame": "Xb 0 = right end seen from behind the dish, Yb 0 = lower edge, heights in mm from the board top unless noted. Enclosure x = Xb - 87, y = Yb - 54.5",
- "board": {"w": 174.0, "h": 66.5, "t": 1.6, "under_clear": 3.5, "over_clear": 15.5, "lid": "2.0 aluminium (printable for a prototype), 0.6 flat gasket", "depth_note": "more depth toward the top edge costs height only, not thickness, up to Yb about 90"},
+ "board": {
+  "w": 174.0,
+  "h": 66.5,
+  "t": 1.6,
+  "under_clear": 3.5,
+  "over_clear": 15.5,
+  "lid": "2.0 aluminium (printable for a prototype), 0.6 flat gasket",
+  "depth_note": "more depth toward the top edge costs height only, not thickness, up to Yb about 90",
+  "depth_options": "PCB session, 30 Nov: one side needs about 12,800 to 14,300 mm2. Shell's preference: B two-sided at 174 x 66.5 > C 174 x 76 > A 174 x 88; limit Yb 90"
+ },
  "keepouts_over": [
-  {"what": "lid-screw boss on the top wall", "xb": [44.5, 53.5], "yb": [59.5, 66.5], "max_part_height": "8.3 at Yb 59.5 falling to 1.3 at Yb 66.5 (45 degree gusset)"},
-  {"what": "lid-screw boss on the top wall", "xb": [120.5, 129.5], "yb": [59.5, 66.5], "max_part_height": "same"}
+  {
+   "what": "lid-screw boss on the top wall",
+   "xb": [
+    44.5,
+    53.5
+   ],
+   "yb": [
+    59.5,
+    66.5
+   ],
+   "max_part_height": "8.3 at Yb 59.5 falling to 1.3 at Yb 66.5 (45 degree gusset)"
+  },
+  {
+   "what": "lid-screw boss on the top wall",
+   "xb": [
+    120.5,
+    129.5
+   ],
+   "yb": [
+    59.5,
+    66.5
+   ],
+   "max_part_height": "same"
+  }
  ],
  "under_board": [
-  {"what": "plug tunnel roof", "xb": [57.4, 116.6], "yb": [11.9, 43.9], "clear_under": 12.7},
-  {"what": "flat step over the dish back", "xb": [0, 174], "yb": [43.9, 66.5], "clear_under": 3.5},
-  {"what": "dish-lock rails along the recess walls", "note": "trimmed to 3.5 under the board; a band about 22 wide running from Xb 36..58 at Yb 0 to Xb 4..26 at Yb 50, mirrored on the left", "clear_under": 3.5},
-  {"what": "elsewhere", "clear_under": "10 to 24"}
+  {
+   "what": "plug tunnel roof",
+   "xb": [
+    57.4,
+    116.6
+   ],
+   "yb": [
+    11.9,
+    43.9
+   ],
+   "clear_under": 12.7
+  },
+  {
+   "what": "flat step over the dish back",
+   "xb": [
+    0,
+    174
+   ],
+   "yb": [
+    43.9,
+    66.5
+   ],
+   "clear_under": 3.5
+  },
+  {
+   "what": "dish-lock rails along the recess walls",
+   "note": "trimmed to 3.5 under the board. Right-side band: Xb 3.8 to 25.8 at Yb 0, running straight to Xb 31.7 to 53.7 at Yb 46.5; mirrored about Xb 87 on the left. No parts underneath inside the band",
+   "clear_under": 3.5
+  },
+  {
+   "what": "elsewhere",
+   "clear_under": "10 to 24"
+  }
  ],
  "plug_room_lower_edge": [
-  {"xb": [0, 29.5], "depth": 59, "h": [-25, 15.5], "note": "bay R; lid post 8.4 dia at Xb 3, Yb -53.5 with a 2 mm web to the wall"},
-  {"xb": [29.5, 39], "depth": 59, "h": [-10, 15.5], "note": "Pi board's SD end, starts Yb -3"},
-  {"xb": [39, 90], "depth": 59, "h": [-1.6, 15.5], "note": "Pi 40-pin header row at Yb -4 to -9, pins toward the lid, top 1.6 below the board top; a 2x20 socket on it would stand to about +4.4"},
-  {"xb": [98.5, 120], "depth": 5.4, "h": [5.9, 15.5], "note": "Pi USB / Ethernet socket block from Yb -5.4, top 5.9 above the board top"},
-  {"xb": [120, 145], "depth": 0, "note": "room for the plugs in the Pi's sockets"},
-  {"xb": [145, 174], "depth": 59, "h": [-25, 15.5], "note": "bay L; lid post at Xb 171, Yb -53.5"}
+  {
+   "xb": [
+    0,
+    29.5
+   ],
+   "depth": 59,
+   "h": [
+    -25,
+    15.5
+   ],
+   "note": "bay R; lid post 8.4 dia at Xb 3, Yb -53.5 with a 2 mm web to the wall"
+  },
+  {
+   "xb": [
+    29.5,
+    39
+   ],
+   "depth": 59,
+   "h": [
+    -10,
+    15.5
+   ],
+   "note": "Pi board's SD end, starts Yb -3"
+  },
+  {
+   "xb": [
+    39,
+    90
+   ],
+   "depth": 59,
+   "h": [
+    -1.6,
+    15.5
+   ],
+   "note": "Pi 40-pin header row at Yb -3 to -8, pins toward the lid, top 1.6 below the board top; a 2x20 socket on it would stand to about +4.4"
+  },
+  {
+   "xb": [
+    98.5,
+    120
+   ],
+   "depth": 5.4,
+   "h": [
+    5.9,
+    15.5
+   ],
+   "note": "Pi USB / Ethernet socket block from Yb -4.4, top 5.9 above the board top"
+  },
+  {
+   "xb": [
+    120,
+    145
+   ],
+   "depth": 0,
+   "note": "room for the plugs in the Pi's sockets"
+  },
+  {
+   "xb": [
+    145,
+    174
+   ],
+   "depth": 59,
+   "h": [
+    -25,
+    15.5
+   ],
+   "note": "bay L; lid post at Xb 171, Yb -53.5"
+  }
  ],
- "bays_beside_short_ends": {"right": {"xb": [-21, 0]}, "left": {"xb": [174, 195]}, "note": "ports and their leads live here, full board depth"},
+ "bays_beside_short_ends": {
+  "right": {
+   "xb": [
+    -21,
+    0
+   ]
+  },
+  "left": {
+   "xb": [
+    174,
+    195
+   ]
+  },
+  "note": "ports and their leads live here, full board depth"
+ },
  "leads_start": {
-  "pv": {"xb": -21, "yb": 27.5, "h": 4.9, "note": "M12 gland in the right wall"},
-  "button": {"xb": -21, "yb": 51.5, "h": 4.9, "note": "E-Switch PV0 wire leads, right wall"},
-  "audiomoth_m8": {"xb": 195, "yb": 27.5, "h": 4.9, "note": "Phoenix 1456093, 4 x 24 AWG, left wall"},
-  "vent": {"xb": 195, "yb": 51.5, "note": "no lead"},
-  "dock_R": {"xb": -17, "yb": [-22.5, 15.5], "h": -9.7, "note": "carrier board behind the right wall, 6 pins: 2+2 power, 2 NTC"},
-  "dock_L": {"xb": 191, "yb": [-22.5, 15.5], "h": -9.7},
-  "battery_A": {"xb": [0, 29], "yb": -60, "note": "assumed: the bar's 12 in leads are brought up into bay R; exit face of the pack unknown until one is in hand; pack-A NTC comes with them"},
-  "pi_40pin": {"xb": [39, 90], "yb": [-9, -4], "h": -1.6},
-  "starlink_exit": {"xb": [114, 117.6], "yb": [18.5, 38.5], "h": [-24.7, -17.7], "note": "opening in the plug tunnel's left side wall, under the board. Reached from bay L by running under the board. Ethernet from the Pi leaves by the same opening"}
+  "pv": {
+   "xb": -8,
+   "yb": [
+    27.9,
+    52.9
+   ],
+   "h": 4.9,
+   "note": "Staubli MC4 panel pair in the right wall (negative lower, positive upper), 12.3 inside the wall + 17 AF nut; two single wires"
+  },
+  "button": {
+   "xb": 195,
+   "yb": 54,
+   "h": 4.9,
+   "note": "E-Switch PV0 wire leads, LEFT wall"
+  },
+  "audiomoth_m8": {
+   "xb": 195,
+   "yb": 27,
+   "h": 4.9,
+   "note": "Phoenix 1456093, 4 x 24 AWG, left wall"
+  },
+  "vent": {
+   "xb": 195,
+   "yb": 40,
+   "note": "left wall, no lead"
+  },
+  "dock_R": {
+   "xb": -17,
+   "yb": [
+    -22.5,
+    15.5
+   ],
+   "h": -9.7,
+   "note": "carrier board behind the right wall, 6 pins: 2+2 power, 2 NTC"
+  },
+  "dock_L": {
+   "xb": 191,
+   "yb": [
+    -22.5,
+    15.5
+   ],
+   "h": -9.7
+  },
+  "battery_A": {
+   "xb": [
+    0,
+    29
+   ],
+   "yb": -60,
+   "note": "assumed: the bar's 12 in leads are brought up into bay R; exit face of the pack unknown until one is in hand; pack-A NTC comes with them"
+  },
+  "pi_40pin": {
+   "xb": [
+    39,
+    90
+   ],
+   "yb": [
+    -8,
+    -3
+   ],
+   "h": -1.6
+  },
+  "starlink_exit": {
+   "xb": [
+    114,
+    117.6
+   ],
+   "yb": [
+    18.5,
+    38.5
+   ],
+   "h": [
+    -24.7,
+    -17.7
+   ],
+   "note": "opening in the plug tunnel's left side wall, under the board. Reached from bay L by running under the board. Ethernet from the Pi leaves by the same opening"
+  },
+  "pi_processor_post": {
+   "xb": 62.5,
+   "yb": -27.5,
+   "note": "17 x 17 aluminium post from the Pi's processor to the lid (heat), not a lead"
+  }
  },
  "screws_taken": "the PCB session's second list (29 Nov): (3.5,3.5) (170.5,24) (3.5,63) (170.5,63) (56,3.5) (122,3.5) (87,63); two on hold at its request",
  "rests": "on hold at the PCB session's request"

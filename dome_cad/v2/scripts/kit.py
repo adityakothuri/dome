@@ -307,13 +307,15 @@ def main():
     try:
         from svg_logo import logo_cutter
         cS, _ = logo_cutter(LOGO["w"], LOGO["depth"], (0.0, LOGO["y"], -6.46 - A_TOP), (-1, 0, 0), (0, 0, -1))
-        cut = to_d(cS.val() if hasattr(cS, "val") else cS)
-        v0 = lid.Volume(); lid = lid.cut(cut).clean()
-        sol = sorted(lid.Solids(), key=lambda q: -q.Volume())
-        for q in sol[1:]:                                                 # letter counters come back as loose pieces: put them back
+        v0 = lid.Volume()
+        ld = BA.to_dish(lid)
+        for q in (cS.val() if hasattr(cS, "val") else cS).Solids():       # one piece at a time, in the dish frame: a compound cut drops the mark and the D
+            ld = ld.cut(q)
+        sol = sorted(ld.Solids(), key=lambda q: -q.Volume())
+        for q in sol[1:]:
             sol[0] = sol[0].fuse(q).clean()
-        lid = sol[0]
-        check("Geologic DOME logo engraved in A's lid", lid.isValid() and v0 - lid.Volume() > 20, f"{LOGO['w']:.0f} mm wide, {LOGO['depth']} deep in the {LID_T} mm lid, {v0 - lid.Volume():.0f} mm3 removed")
+        lid = to_d(sol[0])
+        check("Geologic DOME logo engraved in A's lid", lid.isValid() and v0 - lid.Volume() > 0.9 * 1361.7 * LOGO["depth"] * (LOGO["w"] / 120.0) ** 2, f"{LOGO['w']:.0f} mm wide, {LOGO['depth']} deep in the {LID_T} mm lid, {v0 - lid.Volume():.0f} mm3 removed")
     except Exception as e:                                                # noqa: BLE001
         check("Geologic DOME logo engraved in A's lid", False, repr(e)[:200])
     lid = one(lid, "A lid")
@@ -365,7 +367,11 @@ def main():
     cellw = box(WPK["x"][0] - 0.75, WPK["x"][1] + 0.75, WPK["y"][0] - 0.8, WPK["y"][1] + 0.8, WPK_D0, WPK_D0 + 39.6)
     target = docks["dock_targetL"].intersect(box(WING_X[0] - 0.2, 400, -400, 400, -100, 100))
     target = box(WING_X[0] - 0.2, target.BoundingBox().xmax + 0.3, DOCK["y"][0] - 0.2, DOCK["y"][1] + 0.2, DOCK["d"] - 4.2, DOCK["d"] + 4.2)
-    cav = wing_solid(WPK_D0 - 1.9 + 1.6, WING_TOP - WLID_T + 0.01).intersect(box(WING_X[0] + 1.6, WING_X[1] - 1.6, Y_BOT + 1.6, WING_YTOP - 1.6, -60, 100))
+    wt, x0w, x1w = 1.6, WING_X[0], WING_X[1]
+    cav = cq.Workplane(obj=box(x0w + wt, x1w - wt, Y_BOT + wt, WING_YTOP - wt, WPK_D0 - 1.9 + 1.6, WING_TOP - WLID_T + 0.01)).edges("|Z").fillet(1.0).val()
+    sh = wt * 0.70711                                       # the big corner facet and the rounded corner, moved in by the wall thickness (the first version left the facet open)
+    cav = cav.cut(PV.prism([(x1w - WING_FACET - 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP - WING_FACET - 1 - sh)], -60, 100))
+    cav = cav.intersect(cq.Workplane(obj=box(x0w - 20, x1w - wt, Y_BOT + wt, WING_YTOP + 20, -60, 100)).edges("|Z").fillet(max(R_OUT - wt, 0.5)).val())
     cav = cav.cut(wing_facets(WING_TOP).translate(V(-0.8, -0.8, -1.2))).cut(box(WING_X[0], target.BoundingBox().xmax + 1.4, DOCK["y"][0] - 1.4, DOCK["y"][1] + 1.4, DOCK["d"] - 5.6, DOCK["d"] + 5.6))
     cav = cav.cut(keepout(True, 1.6).translate(V(0, 0, -FLOOR + 1.6))).cut(keepout(True, 1.6).translate(V(-GAP_ON, 0, -FLOOR + 1.6)))
     shellL = wo.cut(wlid).cut(cav).cut(target).fuse(tongue).clean()
@@ -378,6 +384,8 @@ def main():
     v = BA.vol_common(cellw, shellL) + BA.vol_common(cellw, wlidL)
     print("wing pack worst vs base at", [(round(q.Volume(), 2), [round(c, 1) for c in (q.BoundingBox().xmin, q.BoundingBox().xmax, q.BoundingBox().ymin, q.BoundingBox().ymax, q.BoundingBox().zmin, q.BoundingBox().zmax)]) for q in cellw.intersect(shellL).Solids()][:6])
     check("wing pack at its TEDx worst case (111.6 x 72.5 x 39.6) clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
+    ring = wing_solid(-60, 100).intersect(box(-400, 400, -400, 400, 30, 31)).cut(cav)
+    check("wing wall is a closed ring all the way round (no open facet)", len(ring.Solids()) == 1 and ring.Volume() > 300, f"{len(ring.Solids())} piece(s), {ring.Volume():.0f} mm2 of wall section at mid height")
     for sgn, n in ((1, "L"), (-1, "R")):
         m = (lambda s: s) if sgn > 0 else (lambda s: s.mirror("YZ"))
         wings[f"bshell_{n}"], wings[f"lid_b{n}"], wings[f"bcell_{n}"] = m(shellL), m(wlidL), m(cell)
