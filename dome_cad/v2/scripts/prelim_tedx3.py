@@ -50,7 +50,7 @@ BAT = dict(x=_bx, y=_by, d=(_b0, _b0 + 28.0))
 BRD = dict(x=(-87.0, 87.0), y=(-54.5, -9.0))
 BRD_D0 = max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0], BRD["y"][1]), PV.TUNNEL["top"]) + 1.0 + FLOOR + 3.5      # 3.5 under the board: through-hole connector tails reach 2.8 below it
 BRD_AREA = (BRD["x"][1] - BRD["x"][0]) * (BRD["y"][1] - BRD["y"][0])
-A_TOP = max(BAT["d"][1] + 1.0 + 1.0, BRD_D0 + 1.6 + 13.0 + 0.5, PI_TOP + 0.5) + LID_T     # bar allowed 1 mm oversize plus 1 mm over it
+A_TOP = max(BAT["d"][1] + 1.0 + 1.0, BRD_D0 + 1.6 + 15.0 + 0.5, PI_TOP + 0.5) + LID_T     # bar allowed 1 mm oversize plus 1 mm over it; 15 mm over the board for the fuse in its holder (PCB session)
 A_IN = A_TOP - LID_T
 # wing pack, flat, at the wing's lower end as on TEDx
 WING_YTOP = Y_BOT + 156.0                                         # the wing is only as tall as its pack and dock need

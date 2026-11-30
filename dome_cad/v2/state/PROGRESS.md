@@ -317,3 +317,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Numbers: kit 376.8 wide x 187.5 tall, hang 43.0, A 45.0, wings 48.5, 199 Wh, bounding box 3.43 litres (58 Wh per litre). The LF-H-in-A version: 335.6 x 173.0, hang 28.5, A 49.0, wings 53.8, 173 Wh, 3.12 litres (55 Wh per litre). Earlier estimate for the bar version was about 415 wide; moving the ports to the top corners saved about 38 mm.
 - 24 of 24 checks, including the bar 1.5 mm oversize in plan and 1 mm in thickness with 1 mm clearance, and A and the wings against Starlink's STEP.
 - Not modelled: wing screw and lug, seals, Starlink leads, latch plate, kickstand, NTCs, rib.
+
+## Iteration 46, 29 Nov: board room in the bar-battery layout
+- Adi: is this enough area for the PCB right now?
+- Area 7,917 mm2 (174 x 45.5) against the 7,500 to 7,900 the PCB session asked for; it has laid a candidate floorplan on this exact outline that passes its checks. Plug room is better than in that candidate: the whole lower edge now looks over the Pi and the two bays beside it.
+- Found while answering: the tightened A left only 13.5 mm over the board, and the PCB session's fuse holder can be up to 15.0. A raised from 45.0 to 47.0 (15.5 over the board top). The wings are 48.5, so the kit's bounding box does not change. 24 of 24.
+- Not yet re-checked by the PCB session against this layout (it is paused until Adi approves).
