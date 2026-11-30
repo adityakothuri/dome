@@ -91,7 +91,7 @@ for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAM
     o.data.materials.append(M[key])
     objs[f.stem] = o
 # engraved logo: the pocket floors get a bare-aluminium material (0.3 deep in the lid; 0.6 deep in the kickstand plate, whose hinge blocks stand 4 mm proud)
-for nm, lo, hi in (("A_lid", 0.0001, 0.0006), ("stand", 0.0044, 0.0048)):
+for nm, lo, hi in (("A_lid", 0.0001, 0.0006), ("stand", 0.0044, 0.0048), ("stand", 0.0004, 0.0008)):
     ob = objs.get(nm)
     if not ob:
         continue

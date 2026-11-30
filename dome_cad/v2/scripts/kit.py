@@ -82,7 +82,7 @@ LID_T, GASKET = 2.0, 0.6
 A_IN = max(BRD_D0 + 1.6 + 15.5, BAT_NEED, PI_TOP + 0.5)          # lid's inside face: 15.5 over the board top (fuse holder 15.0)
 WALLTOP = A_IN - GASKET
 A_TOP = A_IN + LID_T
-WING_YTOP = Y_BOT + (128.0 if VAR_V else 156.0)       # V: the dock sits in the wing's neck beside the pack, not above it, so the wing is only as tall as its pack
+WING_YTOP = Y_BOT + (160.0 if VAR_V else 156.0)       # V: the dock sits in the wing's neck beside the pack, not above it, so the wing is only as tall as its pack
 WPK = dict(x=(WING_X[0] + 3.1, WING_X[0] + 74.1), y=(Y_BOT + 3.1, Y_BOT + 113.1))
 WPK_D0 = hmax(WPK["x"][0] - 1.5, 130.5, WPK["y"][0], WPK["y"][1] + 1.5) + 1.0 + 1.6 + 0.3
 WLID_T = 1.6
@@ -93,19 +93,21 @@ if VAR_V:
 GAP_ON = 6.0                                     # the wing comes on sideways: its connector nose is 3.2 long and the pins stand 2.9 out of A
 BACK_CH, WING_FACET, R_OUT = LID_T, 34.0, 3.5                     # R 3.5: the worst-case pack corner does not fit inside a 7 mm round
 PORT_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
-PORT_Y = ((-43.0, -18.0) if VAR_W else (-23.6, 1.4) if VAR_U else (-26.6, -1.6))                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
-PORT_L = dict(m8=-48.0, vent=-34.5, button=-20.5) if VAR_W else dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
+PORT_Y = ((-43.0, -18.0) if VAR_W else (-22.6, 2.4) if VAR_V else (-23.6, 1.4) if VAR_U else (-26.6, -1.6))                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
+PORT_L = dict(m8=-48.0, vent=-34.5, button=-20.5) if VAR_W else dict(m8=-25.5, vent=-12.5, button=1.5) if VAR_V else dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
 TAB_Y, TONGUE_Y = ((-80.0,) if VAR_V else (-58.0,)), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
 LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
 A_FACET = 22.0                                   # plan facet on A's top corners (V)
 # kickstand (V): a plate on A's back between the two wings, on two Southco E6-10-224R-50 constant-torque hinges (the TEDx hinge, as measured 18 Nov:
 # each leaf 37.8 wide with two holes 17.8 apart, hole rows 14 from the axis, flat back, 10 mm barrel wholly on the other face, axis 5.0 above the mounting face)
-STAND = dict(hx=50.0, leaf_w=37.8, leaf_len=20.0, leaf_t=3.0, hole_dx=8.9, row=14.0, barrel_r=5.0, axis_h=5.0, half_w=78.0, t=6.0, block_t=10.0, web=10.5, bottom_gap=12.0, open_deg=100.0)
+STAND = dict(hx=80.0, leaf_w=37.8, leaf_len=20.0, leaf_t=3.0, hole_dx=8.9, row=14.0, barrel_r=5.0, axis_h=5.0, t=6.0, block_t=10.0, web=10.5, plate_top=-60.0, rail_w=40.0, bottom_gap=2.0, open_deg=100.0)   # TEDx layout: plate low on A's back, a rail up each side to its hinge
+# wing pack (V): BatterySpace product 266, 12.8 V 6.6 Ah 84 Wh, 16 A, 140 x 56 x 65, 816 g (vendor page, 30 Nov); no tolerance stated: 1.5 mm oversize assumed on each size
+WPACK = dict(across=56.0, along=140.0, deep=65.0, tol=0.75, wh=84.48)
 Y_AX = (Y_TOP - WALL - 8.4 + 4.4) - STAND["row"]   # the fixed leaves' screws go through the lid into bosses on A's top wall
 HINGE_X = [sg * (STAND["hx"] + dx) for sg in (1, -1) for dx in (-STAND["hole_dx"], STAND["hole_dx"])]
 if VAR_U:                                        # no posts in the bays (the legs are there): side bosses instead; top bosses provisional
-    LID_SCREWS = ([(88.0, "top"), (-88.0, "top")] + [(x, "hinge") for x in HINGE_X] if VAR_V else [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")]) + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-40.0, -92.5) if VAR_V else (-46.0, -92.0)) if not (VAR_V and not VAR_W and sg < 0 and yy == -40.0)]     # no boss over the PV plug on the right
+    LID_SCREWS = ([(30.0, "top"), (-30.0, "top")] + [(x, "hinge") for x in HINGE_X] if VAR_V else [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")]) + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-40.0, -92.5) if VAR_V else (-46.0, -92.0)) if not (VAR_V and not VAR_W and sg < 0 and yy == -40.0)]     # no boss over the PV plug on the right
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
 BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
 BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
@@ -367,36 +369,40 @@ def main():
     base = one(base.clean(), "A base")
     lid = lid.clean()
 
-    # ---- kickstand (V): plate, two hinges
-    stand, hinge, poses = None, {}, {}
+    # ---- kickstand (V), laid out like the TEDx one (Adi, 30 Nov): a plate low on A's back, a rail up each side to a hinge near A's top corners,
+    # hinges in plain view. No fillets. Two designs before this were refused (a plain plate; a flush full-back panel under a cap bar).
+    stand, hinge, poses, capbar = None, {}, {}, None
     if VAR_V:
         S = STAND
-        fa = A_TOP                                                    # mounting face = the lid's outer face
-        zb, zp = fa + S["leaf_t"], fa + S["leaf_t"] + S["t"]            # plate: inner face on the moving leaves, outer face
-        y_top, y_bot = Y_AX - S["web"], Y_BOT + S["bottom_gap"]
-        plate = box(-S["half_w"], S["half_w"], y_bot, y_top - 16.0, zb, zp)
-        for sg in (1, -1):                                            # 12 mm facets on the plate's lower corners
-            plate = plate.cut(PV.prism([(sg * (S["half_w"] - 14), y_bot - 1), (sg * (S["half_w"] + 1), y_bot - 1), (sg * (S["half_w"] + 1), y_bot + 14)], zb - 1, zp + 1))
-        plate = plate.cut(tri_prism((-300, y_bot + 2.0, zp), (-300, y_bot - 5, zp + 5), (-300, y_bot - 5, zp - 7), (600, 0, 0)))       # 2 mm chamfer on the foot edge
+        fa = A_TOP
+        zb, zp = fa + S["leaf_t"], fa + S["leaf_t"] + S["t"]
+        axd = fa + S["axis_h"]
+        hw = A_HALF - 0.6
+        y_bot, y_pt, y_rt = Y_BOT + S["bottom_gap"], S["plate_top"], Y_AX - S["web"]
+        plate = box(-hw, hw, y_bot, y_pt, zb, zp)
         for sg in (1, -1):
-            x0, x1 = sorted((sg * (S["hx"] - S["leaf_w"] / 2 - 1.0), sg * (S["hx"] + S["leaf_w"] / 2 + 1.0)))
-            blk = box(x0, x1, y_top - 16.0 - 0.01, y_top, zb, fa + S["leaf_t"] + S["block_t"])                              # hinge block: 10 mm thick for the M4 inserts
-            blk = blk.fuse(tri_prism((x0, y_top - 16.0, zp), (x0, y_top - 16.0, fa + S["leaf_t"] + S["block_t"]), (x0, y_top - 16.0 - (S["block_t"] - S["t"]), zp), (x1 - x0, 0, 0)))   # 45 degree ramp down to the plate
+            plate = plate.cut(PV.prism([(sg * (hw - 8), y_bot - 1), (sg * (hw + 1), y_bot - 1), (sg * (hw + 1), y_bot + 8)], zb - 1, zp + 1))          # 6 mm facets on the lower corners
+            x0, x1 = sorted((sg * (S["hx"] - S["rail_w"] / 2), sg * (S["hx"] + S["rail_w"] / 2)))
+            plate = plate.fuse(box(x0, x1, y_pt - 0.01, y_rt - 16.0, zb, zp))                                                                       # rail
+            blk = box(x0, x1, y_rt - 16.0 - 0.01, y_rt, zb, fa + S["leaf_t"] + S["block_t"])                                                        # hinge head, 10 mm thick for the M4 inserts
+            blk = blk.fuse(tri_prism((x0, y_rt - 16.0, zp), (x0, y_rt - 16.0, fa + S["leaf_t"] + S["block_t"]), (x0, y_rt - 16.0 - (S["block_t"] - S["t"]), zp), (x1 - x0, 0, 0)))   # 45 degree ramp
             plate = plate.fuse(blk)
             for dx in (-S["hole_dx"], S["hole_dx"]):
                 plate = plate.cut(cyl((sg * S["hx"] + dx, Y_AX - S["row"], zb - 0.01), (0, 0, 1), 2.8, 9.0))
                 poses[f"metal__screw_hingem_{len(poses)}"] = cyl((sg * S["hx"] + dx, Y_AX - S["row"], fa + 0.2), (0, 0, 1), 2.0, S["leaf_t"] + 7.0)
             xl0, xl1 = sg * S["hx"] - S["leaf_w"] / 2, sg * S["hx"] + S["leaf_w"] / 2
             n = "L" if sg > 0 else "R"
-            hinge[f"metal__hinge_fixed_{n}"] = box(xl0, xl1, Y_AX + 4.0, Y_AX + S["leaf_len"], fa, fa + S["leaf_t"]).fuse(cyl((xl0, Y_AX, fa + S["axis_h"]), (1, 0, 0), S["barrel_r"], S["leaf_w"]))
-            hinge[f"metal__hinge_moving_{n}"] = box(xl0, xl1, Y_AX - S["leaf_len"], Y_AX - 4.0, fa, fa + S["leaf_t"])
+            hinge[f"black__hinge_fixed_{n}"] = box(xl0, xl1, Y_AX + 4.0, Y_AX + S["leaf_len"], fa, fa + S["leaf_t"]).fuse(cyl((xl0, Y_AX, axd), (1, 0, 0), S["barrel_r"], S["leaf_w"]))
+            hinge[f"black__hinge_moving_{n}"] = box(xl0, xl1, Y_AX - S["leaf_len"], Y_AX - 4.0, fa, fa + S["leaf_t"])
+        plate = plate.cut(tri_prism((-300, y_bot + 2.0, zp), (-300, y_bot - 5, zp + 5), (-300, y_bot - 5, zp - 7), (600, 0, 0)))                     # 2 mm chamfer on the foot edge
+        plate = plate.cut(tri_prism((-300, y_pt - 2.0, zp), (-300, y_pt + 5, zp + 5), (-300, y_pt + 5, zp - 7), (600, 0, 0)).cut(box(-(S["hx"] + S["rail_w"] / 2), -(S["hx"] - S["rail_w"] / 2), -400, 400, -100, 200)).cut(box(S["hx"] - S["rail_w"] / 2, S["hx"] + S["rail_w"] / 2, -400, 400, -100, 200)))   # and on the plate's top edge between and outside the rails
         for q in (fix[k] for k in list(fix) if k.startswith("screw_hinge_")):
             for k in list(hinge):
                 if "fixed" in k:
                     hinge[k] = hinge[k].cut(q)
         try:
             from svg_logo import logo_cutter
-            cS, _ = logo_cutter(LOGO["w"], 0.6, (0.0, (y_bot + y_top - 16.0) / 2, -6.46 - zp), (-1, 0, 0), (0, 0, -1))
+            cS, _ = logo_cutter(LOGO["w"], 0.6, (0.0, (y_bot + y_pt) / 2, -6.46 - zp), (-1, 0, 0), (0, 0, -1))
             pd = BA.to_dish(plate); v0 = plate.Volume()
             for q in (cS.val() if hasattr(cS, "val") else cS).Solids():
                 pd = pd.cut(q)
@@ -407,39 +413,23 @@ def main():
             check("Geologic DOME logo engraved in the kickstand plate", plate.isValid() and v0 - plate.Volume() > 0.9 * 1361.7 * 0.6, f"{LOGO['w']:.0f} mm wide, 0.6 deep in the {S['t']} mm plate, {v0 - plate.Volume():.0f} mm3 removed")
         except Exception as e:                                        # noqa: BLE001
             check("Geologic DOME logo engraved in the kickstand plate", False, repr(e)[:200])
-        stand = one(plate.clean(), "kickstand plate")
-        ax0, ax1 = V(0, Y_AX, fa + S["axis_h"]), V(1, Y_AX, fa + S["axis_h"])
-        swing = lambda sld, deg: sld.rotate(ax0, ax1, deg)
-        v = BA.vol_common(stand, lid) + BA.vol_common(stand, base) + sum(BA.vol_common(stand, h) for h in hinge.values())
-        check("kickstand folded: clear of the lid, the base and its hinges", v < 0.05, f"{v:.2f} mm3")
-        # which way is "open": the foot must move away from the lid (toward larger d)
-        sense = 1 if swing(stand, 90.0).BoundingBox().zmax > stand.BoundingBox().zmax + 50 else -1
-        if sense < 0:
-            swing = lambda sld, deg: sld.rotate(ax0, ax1, -deg)
-            sw = []
-            for deg in (30.0, 60.0, 90.0, S["open_deg"], 115.0):
-                st = swing(stand, deg)
-                v = BA.vol_common(st, lid) + BA.vol_common(st, base) + sum(BA.vol_common(st, h) for k, h in hinge.items() if "fixed" in k)
-                sw.append((deg, round(v, 1), round(st.BoundingBox().zmax, 1)))
-        else:
-            sw = []
-            for deg in (30.0, 60.0, 90.0, S["open_deg"], 115.0):
-                st = swing(stand, deg)
-                v = BA.vol_common(st, lid) + BA.vol_common(st, base) + sum(BA.vol_common(st, h) for k, h in hinge.items() if "fixed" in k)
-                sw.append((deg, round(v, 1), round(st.BoundingBox().zmax, 1)))
-        check("kickstand swings to 115 degrees without touching the lid, the base or the hinges' fixed leaves", all(q[1] < 0.05 for q in sw), f"(angle, overlap mm3, foot height behind the dish): {sw}")
-        # pose for pictures: stand open, with its moving leaves and their screws
+        stand = one(plate.clean(), "kickstand")
+        ax0, ax1 = V(0, Y_AX, axd), V(1, Y_AX, axd)
+        sense = 1 if stand.rotate(ax0, ax1, 90.0).BoundingBox().zmax > stand.BoundingBox().zmax + 50 else -1
+        swing = lambda sld, deg: sld.rotate(ax0, ax1, sense * deg)
+        fixedparts = [lid, base] + [h for k, h in hinge.items() if "fixed" in k]
+        v = sum(BA.vol_common(stand, q) for q in fixedparts)
+        check("kickstand folded: clear of the lid, the base and the hinges", v < 0.05, f"{v:.2f} mm3")
+        sw = [(deg, round(sum(BA.vol_common(swing(stand, deg), q) for q in fixedparts), 1)) for deg in (15.0, 30.0, 60.0, 90.0, S["open_deg"], 115.0)]
+        check("kickstand swings to 115 degrees without touching the lid, the base or the hinges' fixed leaves", all(q[1] < 0.05 for q in sw), f"(angle, overlap mm3): {sw}")
         moving = {k: v for k, v in hinge.items() if "moving" in k}
         opened = {"lid__pose_stand_open": swing(stand, S["open_deg"])}
         opened.update({k.replace("__", "__pose_open_"): swing(v, S["open_deg"]) for k, v in {**moving, **poses}.items()})
         refs.update({k: v for k, v in hinge.items() if "fixed" in k})
         refs.update({k.replace("__", "__standpart_"): v for k, v in {**moving, **poses}.items()})
-        # resting on a table: the wings' lower back corners and the plate's foot edge
         import math
-        foot = swing(box(-1, 1, Y_BOT + S["bottom_gap"], Y_BOT + S["bottom_gap"] + 0.1, fa + S["leaf_t"] + S["t"] - 0.1, fa + S["leaf_t"] + S["t"]), S["open_deg"]).Center()
-        dy_, dd_ = foot.y - Y_BOT, foot.z - 63.3
-        STAND_INFO = dict(axis_y=round(Y_AX, 2), axis_d=round(fa + S["axis_h"], 2), open_deg=S["open_deg"], sense=sense, dish_to_ground_deg=round(math.degrees(math.atan2(dd_, dy_)), 1), foot=[round(foot.y, 1), round(foot.z, 1)])
-        check("kickstand open at 100 degrees: dish angle to the ground (resting on the wings' lower back corners and the plate's foot)", 20.0 < STAND_INFO["dish_to_ground_deg"] < 50.0, json.dumps(STAND_INFO))
+        foot = swing(box(-1, 1, y_bot, y_bot + 0.1, zp - 0.1, zp), S["open_deg"]).Center()
+        STAND_FOOT = (foot.y, foot.z)
     # ---- logo on the lid (engraved; reads upright from behind the dish). In V the kickstand plate covers the lid and carries the logo instead.
     try:
         if VAR_V:
@@ -535,35 +525,45 @@ def main():
     if VAR_V:
         # pack on edge (39 across, 110 along the dish, 71 deep) just beyond the dish's side edge; a neck over the dish back joins it to A and holds the dock
         x0w, xn = WING_X[0], 131.0                               # dish edge at x 130
-        PK = dict(x=(xn + 2.4, xn + 2.4 + 39.0), y=(Y_BOT + 2.9, Y_BOT + 2.9 + 110.0))
-        DB = -13.0                                               # flush with the dish's sky face (d -13.06)
-        pd0 = DB + 1.6 + 0.3 + 0.75
-        x1w = PK["x"][1] + 0.3 + 0.5 + 1.6
-        DT = pd0 + 71.0 + 0.75 + 0.3 + WLID_T
+        WP = WPACK
+        PK = dict(x=(xn + 1.6 + 0.5 + WP["tol"], xn + 1.6 + 0.5 + WP["tol"] + WP["across"]), y=(Y_BOT + 1.6 + 0.5 + WP["tol"], Y_BOT + 1.6 + 0.5 + WP["tol"] + WP["along"]))
+        DB = -10.8                                               # 2.2 mm behind the dish's sky face (d -13.06), so the wing's back is 10 mm proud of A's: the kickstand folds inside that
+        pd0 = DB + 1.6 + 0.3 + WP["tol"]
+        x1w = PK["x"][1] + WP["tol"] + 0.5 + 1.6
+        DT = pd0 + WP["deep"] + WP["tol"] + 0.3 + WLID_T
         yw = WING_YTOP - Y_BOT
-        neck = box(x0w, xn + 0.5, Y_BOT, WING_YTOP, -60, A_TOP).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))
-        ramp = tri_prism((xn - (DT - A_TOP), Y_BOT, A_TOP), (xn + 0.5, Y_BOT, A_TOP), (xn + 0.5, Y_BOT, DT), (0, yw, 0))
+        neck = box(x0w, xn + 0.5, Y_BOT, WING_YTOP, -60, DT).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))     # neck as deep as the pack zone: one flat back, flush with the kickstand panel
+        neck = neck.cut(tri_prism((x0w + 1.0, -300, DT), (x0w - 5, -300, DT + 5), (x0w - 5, -300, DT - 6), (0, 600, 0)))  # 1 mm chamfer at the seam to the panel
+        ramp = box(xn, xn + 0.4, Y_BOT, WING_YTOP, 0.0, DT)
         pz = box(xn, x1w, Y_BOT, WING_YTOP, DB, DT).intersect(cq.Workplane(obj=box(xn - 20, x1w, Y_BOT, WING_YTOP, DB - 1, DT + 1)).edges("|Z").fillet(R_OUT).val())
         e = BACK_CH
         pz = pz.cut(tri_prism((x1w - e, -300, DT), (x1w + 5, -300, DT + 5), (x1w + 5, -300, DT - e - 5), (0, 600, 0))).cut(tri_prism((x1w - e, -300, DB), (x1w + 5, -300, DB + e + 5), (x1w + 5, -300, DB - 5), (0, 600, 0)))
         SL = 12.0                                                 # 45 degree slope on the wing's top end, over the room for the pack's leads
         slope = lambda sh: tri_prism((-300, WING_YTOP - SL - sh, DT), (-300, WING_YTOP + 5, DT - SL - sh - 5), (-300, WING_YTOP + 5, DT + 5), (600, 0, 0))
-        wo = neck.fuse(ramp).fuse(pz).cut(edge_facets(WING_YTOP, DT).intersect(box(xn + 0.5, 400, -400, 400, DT - e - 0.5, DT + 6))).cut(slope(0.0)).clean()
+        wo = neck.fuse(ramp).fuse(pz).cut(edge_facets(WING_YTOP, DT).intersect(box(x0w - 1, 400, -400, 400, DT - e - 0.5, DT + 6))).cut(slope(0.0)).clean()
         wlid = wo.intersect(box(xn + 0.5, 400, -400, 400, DT - WLID_T, DT + 1))
-        pk_refs = KR.lfh_pack_edge(PK, pd0, 1)
+        pk_refs = KR.brick_edge(PK, pd0, WP["deep"], 1)
         cell = pk_refs["blue__lfh_pack"]
-        cellw = box(PK["x"][0] - 0.3, PK["x"][1] + 0.3, PK["y"][0] - 0.8, PK["y"][1] + 0.8, pd0 - 0.75, pd0 + 71.75)
-        cav = box(PK["x"][0] - 0.8, PK["x"][1] + 0.8, PK["y"][0] - 1.3, WING_YTOP - 1.6, DB + 1.6, DT - WLID_T + 0.01).cut(slope(2.263))
-        nc = box(x0w + 1.6, xn - 1.0, Y_BOT + 1.6, DOCK["y"][0] - 3.0, 9.0, A_TOP - 2.5)                   # hollow neck below the dock
+        tl = WP["tol"]
+        cellw = box(PK["x"][0] - tl, PK["x"][1] + tl, PK["y"][0] - tl, PK["y"][1] + tl, pd0 - tl, pd0 + WP["deep"] + tl)
+        cav = box(PK["x"][0] - tl - 0.5, PK["x"][1] + tl + 0.5, PK["y"][0] - tl - 0.5, WING_YTOP - 1.6, DB + 1.6, DT - WLID_T + 0.01).cut(slope(2.263))
+        FW = 16.0                                                 # plan facet on the top outer corner, as on the TEDx wings (as large as the pack's corner allows)
+        wfac = lambda sh: PV.prism([(x1w - FW - 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP - FW - 1 - sh)], -60, 100)
+        wo = wo.cut(wfac(0.0)).clean()
+        cav = cav.cut(wfac(1.6 * 0.70711))
+        wlid = wo.intersect(box(xn + 0.5, 400, -400, 400, DT - WLID_T, DT + 1))
+        gl = 8.0                                                  # engraved panel line on the lid, 8 mm in from its edges, 0.4 deep (TEDx)
+        ring = box(xn + gl, x1w - gl, Y_BOT + gl, WING_YTOP - SL - 4.0, DT - 0.4, DT + 1).cut(box(xn + gl + 0.8, x1w - gl - 0.8, Y_BOT + gl + 0.8, WING_YTOP - SL - 4.8, DT - 1, DT + 2))
+        nc = box(x0w + 1.6, xn - 1.0, Y_BOT + 1.6, DOCK["y"][0] - 3.0, 9.0, DT - 3.0).cut(box(x0w, x0w + 12.0, TAB_Y[0] - 9, TAB_Y[0] + 9, tab_d0 - 3.0, A_TOP + 3.0))                   # hollow neck below the dock
         chan = box(target.BoundingBox().xmax - 2.0, PK["x"][0], PK["y"][1] + 2.0, WING_YTOP - 1.6, 14.0, 30.0)   # the pack's leads to the dock target
         shellL = wo.cut(wlid).cut(cav).cut(nc).cut(chan).cut(target).fuse(tongue).fuse(tabs)
         for k in fix:
             if k.startswith("screw_tabL"):
                 x, y = fix[k].Center().x, fix[k].Center().y
                 shellL = shellL.cut(cyl((x, y, tab_d0 - 1), (0, 0, 1), 1.7, 10)).cut(cq.Solid.makeCone(1.7, 3.0, 1.3, V(x, y, A_TOP - 1.3), V(0, 0, 1)))
-        shellL, wlidL = one(shellL.clean(), "wing base"), one(wlid.clean(), "wing lid")
+        shellL, wlidL = one(shellL.clean(), "wing base"), one(wlid.cut(ring).clean(), "wing lid")
         v = BA.vol_common(cellw, shellL) + BA.vol_common(cellw, wlidL)
-        check("wing pack on edge at its TEDx worst case (39.6 x 111.6 x 72.5) clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
+        check(f"wing pack on edge, 1.5 mm oversize on every size ({WP['across'] + 1.5} x {WP['along'] + 1.5} x {WP['deep'] + 1.5}), clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
         v = BA.vol_common(shellL, box(x1w - 1.0, x1w - 0.6, -140.0, -139.6, 20.0, 24.0))
         check("wing outer wall is solid", v > 0.5, f"{v:.2f} of 0.64 mm3 of a probe in the wall")
         WING_INFO = dict(wide=round(x1w - x0w, 1), tall=round(yw, 1), back=round(DT, 2), proud_of_A=round(DT - A_TOP, 2), front=DB, kit_wide=round(2 * x1w, 1))
@@ -603,11 +603,19 @@ def main():
         refs.update({k.replace("__", f"__{n}_", 1): m(v) for k, v in src.items()})
     v = sum(BA.vol_common(a, b) for a in (shellL, wlidL) for b in (base, lid, gasket))
     check("wing clear of A when home", v < 0.01, f"{v:.2f} mm3")
+    if stand is not None:
+        import math
+        v = sum(BA.vol_common(stand, q) for q in (shellL, wlidL, shellL.mirror("YZ"), wlidL.mirror("YZ")))
+        wing_back = WING_INFO["back"]
+        ang = math.degrees(math.atan2(STAND_FOOT[1] - wing_back, STAND_FOOT[0] - Y_BOT))
+        STAND_INFO = dict(axis_y=round(Y_AX, 2), axis_d=round(A_TOP + STAND["axis_h"], 2), open_deg=STAND["open_deg"], dish_to_ground_deg=round(ang, 1), foot=[round(STAND_FOOT[0], 1), round(STAND_FOOT[1], 1)],
+                          stand_cm3=round(stand.Volume() / 1000, 1), folded_proud_of_wings=round(A_TOP + STAND["leaf_t"] + STAND["t"] - wing_back, 2))
+        check("kickstand folded: clear of both wings; open at 100 degrees the dish stands at a usable angle (on the wings' lower back corners and the plate's foot)", v < 0.05 and 20.0 < ang < 50.0, json.dumps(STAND_INFO))
     v = sum(BA.vol_common(fix[k], b) for k in fix if k.startswith("screw_tabL") for b in (base, wlidL)) + sum(BA.vol_common(fix[k], b) for k in fix if k.startswith("screw_lid") for b in (base, lid, gasket))
     check("screws clear of the parts they pass through", v < 0.05, f"{v:.2f} mm3")
     wb = shellL.BoundingBox()
     size = dict(kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), A_back=round(A_TOP, 2), wing_back=round(WING_INFO["back"] if WING_INFO else WING_TOP, 2), wing=WING_INFO, A_wide=2 * A_HALF,
-                board_mm2=round(BRD_AREA), kit_Wh=173 if VAR_W else 230 if VAR_U else 199, tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9, kit_Wh=230))
+                board_mm2=round(BRD_AREA), kit_Wh=173 if VAR_W else round(115.2 + 2 * WPACK["wh"]) if VAR_V else 230 if VAR_U else 199, tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9, kit_Wh=230))
     check("size", True, json.dumps(size))
     if dish_d is not None:
         half = box(0, 400, -400, 100, -100, 100)
@@ -648,7 +656,7 @@ def main():
         old.unlink()
     manifest = {}
     for k, sld in printed.items():
-        cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"{k}.step")); manifest[k] = dict(kind="made", material={"A_lid": "lid", "A_gasket": "gasket", "latch_plate": "plate", "stand": "lid"}.get(k, "wing" if k.startswith("wing") else "shell"))
+        cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"{k}.step")); manifest[k] = dict(kind="made", material={"A_lid": "lid", "A_gasket": "gasket", "latch_plate": "plate", "stand": "lid", "stand_bar": "lid"}.get(k, "wing" if k.startswith("wing") else "shell"))
     for k, sld in refs.items():
         mat, nm = k.split("__", 1)
         cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"ref_{nm}.step")); manifest[f"ref_{nm}"] = dict(kind="bought", material=mat)

@@ -216,6 +216,14 @@ def lfh_pack_edge(pk, d0, sgn):
     return out if sgn > 0 else {k: v.mirror("YZ") for k, v in out.items()}
 
 
+def brick_edge(pk, d0, deep, sgn):
+    """A brick pack standing on edge in a wing (BatterySpace product 266: 8 x 26650, 140 x 56 x 65): pk gives its x and y spans, deep its depth."""
+    x0, x1 = pk["x"]; y0, y1 = pk["y"]
+    body = cq.Workplane(obj=box(x0, x1, y0, y1, d0, d0 + deep)).edges("|Y").fillet(6.0).val()
+    out = {"blue__lfh_pack": body, "white__lfh_label": box(x1 - 0.05, x1 + 0.15, y0 + 30, y1 - 30, d0 + 14, d0 + deep - 14), "black__lfh_leads": fuse([cyl((x0 + 12 + 3 * i, y1 - 2, d0 + deep - 20), (0, 1, 0), 1.3, 8.0) for i in range(2)])}
+    return out if sgn > 0 else {k: v.mirror("YZ") for k, v in out.items()}
+
+
 def starlink_plugs():
     return {"black__starlink_plugs": box(4, 17, -26, 9, 2.2, 13.0).fuse(box(-17, -4.6, -26, 9, 2.2, 12.0)).fuse(cyl((10.5, -26, 7.5), (0, -1, 0), 2.6, 12)).fuse(cyl((-10.8, -26, 7.0), (0, -1, 0), 2.8, 12))}
 
