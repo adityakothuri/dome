@@ -1665,48 +1665,6 @@
    "pad_flag": ""
   },
   {
-   "ref": "R1219",
-   "part": "10k 1% 0603",
-   "kind": "R0603",
-   "dnp": false,
-   "w": 1.6,
-   "l": 0.8,
-   "h": 0.55,
-   "courtyard_w": 2.96,
-   "courtyard_l": 1.46,
-   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
-   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
-   "size_flag": "",
-   "x": 18.21,
-   "y": 12.73,
-   "rot": 0,
-   "side": "top",
-   "why": "left of the IC: QL gate resistor on the LO pin side, UVLO / EN parts (EVM R15, R21, C37 left of U1), SW test pad",
-   "role": "REN, series resistor SL_BOOST_EN to UVLO/EN (>= 5 k required, p.18)",
-   "pads": [
-    {
-     "n": "1",
-     "net": "SL_BOOST_EN",
-     "x": 17.385,
-     "y": 12.73,
-     "w": 0.8,
-     "h": 0.95,
-     "th": false
-    },
-    {
-     "n": "2",
-     "net": "SL_UVLO_EN",
-     "x": 19.035,
-     "y": 12.73,
-     "w": 0.8,
-     "h": 0.95,
-     "th": false
-    }
-   ],
-   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
-   "pad_flag": ""
-  },
-  {
    "ref": "C1218",
    "part": "100 pF 0603",
    "kind": "C0603",
@@ -2457,18 +2415,18 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 20.57,
-   "y": 12.2,
+   "x": 20.27,
+   "y": 14.75,
    "rot": 90,
    "side": "top",
-   "why": "QH gate resistor AT the gate pad, on the line from the HO pin",
+   "why": "QH gate resistor upright under the Q1204 gate pad, between the HO pin and the gate (lm5123-q1.md layout item 5)",
    "role": "QH gate resistor footprint, from HO (EVM R10)",
    "pads": [
     {
      "n": "1",
      "net": "SL_HO",
-     "x": 20.57,
-     "y": 11.375,
+     "x": 20.27,
+     "y": 13.925,
      "w": 0.95,
      "h": 0.8,
      "th": false
@@ -2476,10 +2434,52 @@
     {
      "n": "2",
      "net": "SL_QH_G",
-     "x": 20.57,
-     "y": 13.025,
+     "x": 20.27,
+     "y": 15.575,
      "w": 0.95,
      "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1219",
+   "part": "10k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 18.21,
+   "y": 12.54,
+   "rot": 0,
+   "side": "top",
+   "why": "left of the IC: QL gate resistor on the LO pin side, UVLO / EN parts (EVM R15, R21, C37 left of U1), SW test pad",
+   "role": "REN, series resistor SL_BOOST_EN to UVLO/EN (>= 5 k required, p.18)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_BOOST_EN",
+     "x": 17.385,
+     "y": 12.54,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "SL_UVLO_EN",
+     "x": 19.035,
+     "y": 12.54,
+     "w": 0.8,
+     "h": 0.95,
      "th": false
     }
    ],

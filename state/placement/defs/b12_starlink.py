@@ -64,7 +64,13 @@ def boost(variant):
     m.hug("C1215", "U1202", 1, "CCS across CSP / CSN AT pins 1 / 2, pad to pin: the Kelvin pair from RS ends here (EVM C27; layout item 4)")
     m.hug("C1223", "U1202", 3, "CVOUT at pin 3, next after CCS (layout item 1)")
     m.hug("R1223", "Q1203", 4, "QL gate resistor AT the gate pad, on the line from the LO pin (lm5123-q1.md layout items 5, 6)")
-    m.hug("R1224", "Q1204", 4, "QH gate resistor AT the gate pad, on the line from the HO pin")
+    # fourth round: the hug found no free place at the gate and left R1224 W of the IC (detour 4.4 mm). It now stands upright in the slot between the SW test pad
+    # and the CVCC capacitor, directly under the Q1204 gate pad: HO pin -> pad 1 (S) -> pad 2 (N) -> gate, 2 mm from the gate pad.
+    m.at("R1224", m.rect("C1216")[0] - 0.74, m.rect("L1201")[1] - 1.50, 90, "QH gate resistor upright under the Q1204 gate pad, between the HO pin and the gate (lm5123-q1.md layout item 5)")
+    _why = m.parts["R1219"]["why"]
+    _at = (m.parts["R1219"]["x"], m.parts["R1219"]["y"])
+    del m.parts["R1219"]      # poured before R1224 took its place: poured again next to where it was
+    m.fill(["R1219"], area, _why, None, _at)
     m.gate("U1202", 11, "R1223", "Q1203", 4.0)
     m.gate("U1202", 5, "R1224", "Q1204", 4.0)
     q3, q4 = m.parts["Q1203"], m.parts["Q1204"]

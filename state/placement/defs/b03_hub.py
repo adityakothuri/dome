@@ -35,11 +35,16 @@ def modules():
     y1 = row[3]
     y0 = y1 - DEPTH
     area = (row[0], y0, row[2], y1)
-    m.next("D301", "F301", "S", 0.2, 0, 0, "battery bus TVS at the fused battery node, directly under the fuse's bus-side end", align="hi")
+    # fourth round: a 7.0 x 7.0 mm place under the fuse end, 2.9 mm in from the S edge, is kept free for the enclosure's NINTH post (window Xb 90..106, Yb 40..50
+    # on the board when the hub is turned 180 over the battery header): 6.5 mm circle on top, 7 mm round underneath. Nothing is poured into it.
+    m.lane("post9", row[0] + 4.2, y0 + 2.9, row[0] + 11.2, y0 + 9.9)
+    m.extra["post9"] = dict(x=4.2 + 3.5, y=2.9 + 3.5, note="centre of the corner kept free for the ninth enclosure post, module frame")
+    m.next("D301", "F301", "S", 0.2, 0, 1.0, "battery bus TVS at the fused battery node, directly under the fuse's bus-side end (1 mm past it: the place for the ninth post is beside it)", align="hi")
+    m.fill(["J101"], area, "pack-A NTC header (top entry) at the battery end of the hub, on the module's S edge: the NTC pair arrives with the battery leads (fourth round: moved here from the charger module; CHG_TS runs to the charger as a small-signal lane)", 0, (m.rect("D301")[2] + 3.7, y0))
     u3, u6, u5 = m.parts["U301"], m.parts["U601"], m.parts["U501"]
     m.fill(["R304", "C303", "Q304", "R310", "R311", "R312", "C305", "D303", "D304"], area, "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky", None, (u3["x"] + 3, u3["y"] - 2))
     m.fill(["R603", "C603", "R601", "R602", "TP601"], area, "gate slew parts RG / Cdvdt, LOAD_EN pull-down, force-on series resistor, VLOAD test pad", None, (u6["x"] - 3, u6["y"] - 2))
-    m.fill(["JP601"], area, "force-on jumper (MCU-008), on the module's S edge for access", 0, (u6["x"] + 4, y0))
+    m.fill(["JP601"], area, "force-on jumper (MCU-008), on the module's S edge for access; fourth round: beside the corner kept for the ninth post, at the fuse end, clear of the buses that pass under the hub and 3 mm or more from the Starlink switch's gate nodes", 0, (row[0] + 18.5, y0))
     m.fill(["R504", "TP501", "TP302"], area, "ALERT pull-up, test pads VBAT_SYS and BAT_BANK beside the shunt", None, (u5["x"] + 5, u5["y"]))
     m.fill(["D302", "TP301", "TP305"], area, "leakage-return Schottky on the bank bus, test pad battery + after the fuse, ground post", None, (m.parts["D301"]["x"] + 8, m.parts["D301"]["y"]))
     m.fill(["D305", "R313", "C304", "R305", "R308", "R309", "JP301", "Q303", "R303", "R306", "R307", "TP303", "TP304", "TP306"], (area[0] + 3.4, area[1], area[2], area[3]),
@@ -47,6 +52,7 @@ def modules():
     for tp_, pin_ in (("TP304", 4), ("TP306", 1)):   # third round (CRITIC M14): gate and common-source test pads AT Q301, not on 24 to 30 mm stubs
         del m.parts[tp_]
         m.hug(tp_, "Q301", pin_, "test pad re-seated at the Q301 %s pad (CRITIC M14: no long stub on the charge-pump gate node)" % ("gate" if pin_ == 4 else "source"))
+    m.unblock()
     bx = m.box(list(m.parts))
     node_b = (m.rect("Q302")[2] + m.rect("R501")[0]) / 2
     node_s = (m.rect("R501")[2] + m.rect("Q601")[0]) / 2
@@ -58,6 +64,7 @@ def modules():
     m.port("VLOAD alternative exit N at the Q602 drain", bx[2] - 2.0, bx[3], "N", 12, 6.1, "same net, when the loads lie N of the hub")
     m.port("GND (star point at the hub)", m.parts["D301"]["x"], bx[1], "S", 15, 8.3)
     m.port("I2C_A / INA_ALERT_N / LOAD_EN, +3V3_AON", m.parts["U501"]["x"], bx[1], "S")
+    m.port("CHG_TS (J101, pack-A NTC lead) to the charger", m.parts["J101"]["x"], bx[1], "S", None, None, "top-entry header: lead rises from the board")
     m.keepout("fuse and holder up to 15.0 mm (seated height to be measured); finger / puller access from above", *m.rect("F301"))
     m.note("lm74502.md section 9 (p.19) and Figure 11-1 (p.20): CIN at VS, GATE / SRC close to the FETs, thick source / drain copper, charge-pump capacitor away from the MOSFET, short gate trace.")
     m.note("ina228.md section 9 (p.39), Figure 10-1: Kelvin connection, bypass at VS / GND, sense traces straight from the shunt pads to pins 10 / 9.")

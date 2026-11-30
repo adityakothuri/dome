@@ -71,7 +71,7 @@ def draw_module(m, ox, oy, scale, maxlab=200):
         o.append('<polygon points="%s" fill="#ff0000" fill-opacity="0.10" stroke="#d00000" stroke-width="1.6"><title>%s: %.0f mm2</title></polygon>'
                  % (pts, lp["name"], lp["estimated_loop_area_mm2"]))
     for i, p in enumerate(m.get("ports", [])):
-        dx, dy = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}[p["side_of_box"]]
+        dx, dy = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}[p["side_of_box"][-2] if p["side_of_box"].startswith("inside") else p["side_of_box"]]   # fourth round: a port standing AT a pad is drawn with the arrow of the edge its lane runs to
         a = 4.5
         x1, y1 = X(p["x"]), Y(p["y"])
         x2, y2 = X(p["x"] + dx * a), Y(p["y"] + dy * a)

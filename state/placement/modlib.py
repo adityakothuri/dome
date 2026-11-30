@@ -854,6 +854,7 @@ def _hug(self, cap, ic, pin, why="", slide=(0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 
 
 
 Module.hug = _hug
+PORT_PAD_MIN = 1.5      # mm2, MY figure: pad copper that counts as a power pad when a port is set (fourth round)
 REF_KIND["J1801"] = "USBC_V"   # third round: vertical service USB-C used with the lid off (coordinator); a PART CHANGE against the netlist
 
 
@@ -872,16 +873,40 @@ def _build2(self):
         if not tok:
             continue
         pads = [q for p in out["parts"] for q in p["pads"] if q["net"] == tok[0]]
+        # Fourth round: a power port may only stand at a POWER pad of its net (pad copper of PORT_PAD_MIN mm2 or more, my figure), where one exists:
+        # the third round let a port jump to the pad of a test point or a small diode on the same net (hub BAT_BANK), which is not where the current is.
+        big = [q for q in pads if q["w"] * q["h"] >= PORT_PAD_MIN - 1e-9]
+        pads = big or pads
         def edge(q):
             c = [("W", q["x"] - q["w"] / 2, (0.0, q["y"])), ("E", bb["w"] - q["x"] - q["w"] / 2, (bb["w"], q["y"])),
                  ("S", q["y"] - q["h"] / 2, (q["x"], 0.0)), ("N", bb["h"] - q["y"] - q["h"] / 2, (q["x"], bb["h"]))]
             same = [t for t in c if t[0] == pt["side_of_box"]]
             best = min(c, key=lambda t: t[1])
             return same[0] if same and same[0][1] <= 3.0 else best
-        cand = sorted(((edge(q)[1] > 3.0, ((q["x"] - pt["x"]) ** 2 + (q["y"] - pt["y"]) ** 2) ** 0.5, edge(q)) for q in pads), key=lambda t: (t[0], t[1]))
+        cand = sorted(((edge(q)[1] > 3.0, ((q["x"] - pt["x"]) ** 2 + (q["y"] - pt["y"]) ** 2) ** 0.5, edge(q), q) for q in pads), key=lambda t: (t[0], t[1]))
         if cand:
-            far, d, (side, de, xy) = cand[0]
-            if (abs(xy[0] - pt["x"]) + abs(xy[1] - pt["y"])) > 0.01:
+            far, d, (side, de, xy), q = cand[0]
+            if far:
+                # no power pad of the net within 3 mm of the box edge: the port is the PAD itself. Ground goes down to the inner-1 plane by a via field
+                # at the pad; any other net needs a free LANE from the pad to the box edge, which scripts/cluster_check.py tests against the courtyards.
+                wl = pt.get("min_copper_mm") or 1.0
+                if tok[0] == "GND":
+                    pt["entry"] = "via field to the inner-1 ground plane at the pad"
+                else:
+                    # the lane starts at the pad's own edge (not its centre) and runs to the box edge
+                    if side == "W":
+                        lane = [0.0, q["y"] - wl / 2, q["x"] - q["w"] / 2, q["y"] + wl / 2]
+                    elif side == "E":
+                        lane = [q["x"] + q["w"] / 2, q["y"] - wl / 2, bb["w"], q["y"] + wl / 2]
+                    elif side == "S":
+                        lane = [q["x"] - wl / 2, 0.0, q["x"] + wl / 2, q["y"] - q["h"] / 2]
+                    else:
+                        lane = [q["x"] - wl / 2, q["y"] + q["h"] / 2, q["x"] + wl / 2, bb["h"]]
+                    pt["lane"] = [round(v, 2) for v in lane]
+                    pt["entry"] = "lane %.1f mm wide from the %s edge to the pad" % (wl, side)
+                pt["note"] = (pt.get("note") or "") + " [fourth round: no power pad of %s within 3 mm of the box edge; port set AT the pad, %.1f mm inside (%s); it was stated at (%.1f, %.1f)]" % (tok[0], de, pt["entry"], pt["x"], pt["y"])
+                pt["x"], pt["y"], pt["side_of_box"] = round(q["x"], 2), round(q["y"], 2), "inside (" + side + ")"
+            elif (abs(xy[0] - pt["x"]) + abs(xy[1] - pt["y"])) > 0.01:
                 pt["note"] = (pt.get("note") or "") + " [third round: port set on the box edge at the nearest %s pad, %.1f mm inside; it was stated at (%.1f, %.1f)]" % (tok[0], max(de, 0), pt["x"], pt["y"])
                 pt["x"], pt["y"], pt["side_of_box"] = round(xy[0], 2), round(xy[1], 2), side
     with open(os.path.join(MOD_DIR, self.name + ".json"), "w") as f:

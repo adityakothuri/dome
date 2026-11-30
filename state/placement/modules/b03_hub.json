@@ -8,6 +8,7 @@
  "variant": null,
  "instances": null,
  "intent_files": [
+  "B01_charger.yaml",
   "B03_hub.yaml"
  ],
  "parts": [
@@ -1062,17 +1063,17 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
    "size_flag": "",
-   "x": 15.4,
+   "x": 16.4,
    "y": 8.15,
    "rot": 0,
    "side": "top",
-   "why": "battery bus TVS at the fused battery node, directly under the fuse's bus-side end",
+   "why": "battery bus TVS at the fused battery node, directly under the fuse's bus-side end (1 mm past it: the place for the ninth post is beside it)",
    "role": "battery bus TVS, unidirectional",
    "pads": [
     {
      "n": "1",
      "net": "BAT_BANK",
-     "x": 12.0,
+     "x": 13.0,
      "y": 8.15,
      "w": 2.5,
      "h": 3.3,
@@ -1081,7 +1082,7 @@
     {
      "n": "2",
      "net": "GND",
-     "x": 18.8,
+     "x": 19.8,
      "y": 8.15,
      "w": 2.5,
      "h": 3.3,
@@ -1089,6 +1090,66 @@
     }
    ],
    "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "J101",
+   "part": "BM02B-GHS-TBT",
+   "kind": "GH_2",
+   "dnp": false,
+   "w": 5.75,
+   "l": 4.05,
+   "h": 4.25,
+   "courtyard_w": 6.96,
+   "courtyard_l": 6.6,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "connectors.md slot 7 (GH p.3): top entry 4.25 high, 4.05 deep; width B = (n - 1) x 1.25 + 4.5 (jst_gh.txt table, as CRITIC C3); land depth +1.0 assumed; courtyard 6.96 x 6.60 = KiCad footprint JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical (state/footprints.json)",
+   "size_flag": "",
+   "x": 25.0,
+   "y": 3.3,
+   "rot": 0,
+   "side": "top",
+   "why": "pack-A NTC header (top entry) at the battery end of the hub, on the module's S edge: the NTC pair arrives with the battery leads (fourth round: moved here from the charger module; CHG_TS runs to the charger as a small-signal lane)",
+   "role": "battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_TS",
+     "x": 24.375,
+     "y": 1.35,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 25.625,
+     "y": 1.35,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 22.525,
+     "y": 4.7,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 27.475,
+     "y": 4.7,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_JST.pretty/JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical.kicad_mod), turned 0",
    "pad_flag": ""
   },
   {
@@ -1365,8 +1426,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 28.675,
-   "y": 5.74,
+   "x": 35.035,
+   "y": 10.16,
    "rot": 90,
    "side": "top",
    "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
@@ -1375,8 +1436,8 @@
     {
      "n": "1",
      "net": "HUB_RB_CLB",
-     "x": 28.675,
-     "y": 4.965,
+     "x": 35.035,
+     "y": 9.385,
      "w": 0.95,
      "h": 0.9,
      "th": false
@@ -1384,8 +1445,8 @@
     {
      "n": "2",
      "net": "HUB_RB_CLC",
-     "x": 28.675,
-     "y": 6.515,
+     "x": 35.035,
+     "y": 10.935,
      "w": 0.95,
      "h": 0.9,
      "th": false
@@ -1408,7 +1469,7 @@
    "size_source": "pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json)",
    "size_flag": "",
    "x": 30.925,
-   "y": 3.16,
+   "y": 3.2,
    "rot": 0,
    "side": "top",
    "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
@@ -1418,7 +1479,7 @@
      "n": "1",
      "net": "HUB_RB_CLK",
      "x": 29.525,
-     "y": 3.16,
+     "y": 3.2,
      "w": 1.2,
      "h": 1.2,
      "th": false
@@ -1427,7 +1488,7 @@
      "n": "2",
      "net": "GND",
      "x": 32.325,
-     "y": 3.16,
+     "y": 3.2,
      "w": 1.2,
      "h": 1.2,
      "th": false
@@ -1449,8 +1510,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json)",
    "size_flag": "",
-   "x": 26.845,
-   "y": 4.97,
+   "x": 24.865,
+   "y": 8.85,
    "rot": 90,
    "side": "top",
    "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
@@ -1459,8 +1520,8 @@
     {
      "n": "1",
      "net": "BATA_F",
-     "x": 26.845,
-     "y": 3.57,
+     "x": 24.865,
+     "y": 7.45,
      "w": 1.2,
      "h": 1.2,
      "th": false
@@ -1468,8 +1529,8 @@
     {
      "n": "2",
      "net": "HUB_RB_SRC",
-     "x": 26.845,
-     "y": 6.37,
+     "x": 24.865,
+     "y": 10.25,
      "w": 1.2,
      "h": 1.2,
      "th": false
@@ -1692,17 +1753,17 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "pz254v-11-02p.md section 1: 2.54 mm pitch, insulator 2.50 + mating pin 6.1 = 8.6 above the board (p.1); courtyard from state/footprints.json (PinHeader_1x02_P2.54mm_Vertical); courtyard 6.09 x 3.54 = KiCad footprint PinHeader_1x02_P2.54mm_Vertical (state/footprints.json)",
    "size_flag": "",
-   "x": 59.24,
+   "x": 18.475,
    "y": 1.77,
    "rot": 0,
    "side": "top",
-   "why": "force-on jumper (MCU-008), on the module's S edge for access",
+   "why": "force-on jumper (MCU-008), on the module's S edge for access; fourth round: beside the corner kept for the ninth post, at the fuse end, clear of the buses that pass under the hub and 3 mm or more from the Starlink switch's gate nodes",
    "role": "force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008). Works only while the MCU p",
    "pads": [
     {
      "n": "1",
      "net": "+3V3_AON",
-     "x": 57.965,
+     "x": 17.2,
      "y": 1.77,
      "w": 1.7,
      "h": 1.7,
@@ -1711,7 +1772,7 @@
     {
      "n": "2",
      "net": "HUB_FORCE",
-     "x": 60.505,
+     "x": 19.74,
      "y": 1.77,
      "w": 1.7,
      "h": 1.7,
@@ -1842,9 +1903,9 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json)",
    "size_flag": "",
-   "x": 23.4,
-   "y": 8.15,
-   "rot": 0,
+   "x": 22.665,
+   "y": 8.85,
+   "rot": 90,
    "side": "top",
    "why": "leakage-return Schottky on the bank bus, test pad battery + after the fuse, ground post",
    "role": "leakage return on the bank bus with a reversed pack: anode GND, cathode BAT_BANK",
@@ -1852,8 +1913,8 @@
     {
      "n": "1",
      "net": "BAT_BANK",
-     "x": 22.0,
-     "y": 8.15,
+     "x": 22.665,
+     "y": 7.45,
      "w": 1.2,
      "h": 1.2,
      "th": false
@@ -1861,8 +1922,8 @@
     {
      "n": "2",
      "net": "GND",
-     "x": 24.8,
-     "y": 8.15,
+     "x": 22.665,
+     "y": 10.25,
      "w": 1.2,
      "h": 1.2,
      "th": false
@@ -1884,8 +1945,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 23.4,
-   "y": 10.5,
+   "x": 34.425,
+   "y": 3.37,
    "rot": 0,
    "side": "top",
    "why": "leakage-return Schottky on the bank bus, test pad battery + after the fuse, ground post",
@@ -1894,8 +1955,8 @@
     {
      "n": "1",
      "net": "BATA_F",
-     "x": 23.4,
-     "y": 10.5,
+     "x": 34.425,
+     "y": 3.37,
      "w": 1.5,
      "h": 1.5,
      "th": false
@@ -1917,8 +1978,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 23.4,
-   "y": 5.8,
+   "x": 14.18,
+   "y": 3.55,
    "rot": 0,
    "side": "top",
    "why": "leakage-return Schottky on the bank bus, test pad battery + after the fuse, ground post",
@@ -1927,8 +1988,8 @@
     {
      "n": "1",
      "net": "GND",
-     "x": 23.4,
-     "y": 5.8,
+     "x": 14.18,
+     "y": 3.55,
      "w": 1.5,
      "h": 1.5,
      "th": false
@@ -1950,8 +2011,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json)",
    "size_flag": "",
-   "x": 14.15,
-   "y": 3.0,
+   "x": 13.18,
+   "y": 1.2,
    "rot": 0,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
@@ -1960,8 +2021,8 @@
     {
      "n": "1",
      "net": "HUB_RB_ENF",
-     "x": 12.75,
-     "y": 3.0,
+     "x": 11.78,
+     "y": 1.2,
      "w": 1.2,
      "h": 1.2,
      "th": false
@@ -1969,8 +2030,8 @@
     {
      "n": "2",
      "net": "GND",
-     "x": 15.55,
-     "y": 3.0,
+     "x": 14.58,
+     "y": 1.2,
      "w": 1.2,
      "h": 1.2,
      "th": false
@@ -1992,8 +2053,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 14.15,
-   "y": 1.17,
+   "x": 9.45,
+   "y": 2.17,
    "rot": 0,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
@@ -2002,8 +2063,8 @@
     {
      "n": "1",
      "net": "HUB_RB_ENF",
-     "x": 13.325,
-     "y": 1.17,
+     "x": 8.625,
+     "y": 2.17,
      "w": 0.8,
      "h": 0.95,
      "th": false
@@ -2011,8 +2072,8 @@
     {
      "n": "2",
      "net": "HUB_RB_EN",
-     "x": 14.975,
-     "y": 1.17,
+     "x": 10.275,
+     "y": 2.17,
      "w": 0.8,
      "h": 0.95,
      "th": false
@@ -2034,9 +2095,9 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0805 size code; no datasheet file in the repo gives it; courtyard 3.40 x 1.96 = KiCad footprint C_0805_2012Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 10.92,
-   "y": 3.02,
-   "rot": 90,
+   "x": 6.27,
+   "y": 1.92,
+   "rot": 0,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "enable delay: 0.2 to 0.6 s after the loop closes before U301 may drive the gates (the plug",
@@ -2044,19 +2105,19 @@
     {
      "n": "1",
      "net": "HUB_RB_ENF",
-     "x": 10.92,
-     "y": 2.07,
-     "w": 1.45,
-     "h": 1.0,
+     "x": 5.32,
+     "y": 1.92,
+     "w": 1.0,
+     "h": 1.45,
      "th": false
     },
     {
      "n": "2",
      "net": "GND",
-     "x": 10.92,
-     "y": 3.97,
-     "w": 1.45,
-     "h": 1.0,
+     "x": 7.22,
+     "y": 1.92,
+     "w": 1.0,
+     "h": 1.45,
      "th": false
     }
    ],
@@ -2076,9 +2137,9 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 17.13,
-   "y": 3.0,
-   "rot": 90,
+   "x": 10.02,
+   "y": 10.63,
+   "rot": 0,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "enable feed, BATA_F to the loop (J301 circuit 2)",
@@ -2086,19 +2147,19 @@
     {
      "n": "1",
      "net": "BATA_F",
-     "x": 17.13,
-     "y": 2.175,
-     "w": 0.95,
-     "h": 0.8,
+     "x": 9.195,
+     "y": 10.63,
+     "w": 0.8,
+     "h": 0.95,
      "th": false
     },
     {
      "n": "2",
      "net": "HUB_PRES_A",
-     "x": 17.13,
-     "y": 3.825,
-     "w": 0.95,
-     "h": 0.8,
+     "x": 10.845,
+     "y": 10.63,
+     "w": 0.8,
+     "h": 0.95,
      "th": false
     }
    ],
@@ -2118,8 +2179,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 17.11,
-   "y": 0.79,
+   "x": 7.06,
+   "y": 10.63,
    "rot": 0,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
@@ -2128,8 +2189,8 @@
     {
      "n": "1",
      "net": "HUB_PRES_B",
-     "x": 16.285,
-     "y": 0.79,
+     "x": 6.235,
+     "y": 10.63,
      "w": 0.8,
      "h": 0.95,
      "th": false
@@ -2137,8 +2198,8 @@
     {
      "n": "2",
      "net": "HUB_RB_ENF",
-     "x": 17.935,
-     "y": 0.79,
+     "x": 7.885,
+     "y": 10.63,
      "w": 0.8,
      "h": 0.95,
      "th": false
@@ -2160,9 +2221,9 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 18.59,
-   "y": 3.0,
-   "rot": 90,
+   "x": 29.96,
+   "y": 1.37,
+   "rot": 0,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "EN/UVLO pull-down: FETs off with no plug or an open loop",
@@ -2170,19 +2231,19 @@
     {
      "n": "1",
      "net": "HUB_RB_ENF",
-     "x": 18.59,
-     "y": 2.175,
-     "w": 0.95,
-     "h": 0.8,
+     "x": 29.135,
+     "y": 1.37,
+     "w": 0.8,
+     "h": 0.95,
      "th": false
     },
     {
      "n": "2",
      "net": "GND",
-     "x": 18.59,
-     "y": 3.825,
-     "w": 0.95,
-     "h": 0.8,
+     "x": 30.785,
+     "y": 1.37,
+     "w": 0.8,
+     "h": 0.95,
      "th": false
     }
    ],
@@ -2202,8 +2263,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "solder jumper JP301: 0603-size pads assumed; courtyard 3.30 x 2.50 = KiCad footprint SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm (state/footprints.json)",
    "size_flag": "size NOT FOUND",
-   "x": 8.69,
-   "y": 3.07,
+   "x": 36.925,
+   "y": 2.97,
    "rot": 90,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
@@ -2212,8 +2273,8 @@
     {
      "n": "1",
      "net": "HUB_PRES_A",
-     "x": 8.69,
-     "y": 2.42,
+     "x": 36.925,
+     "y": 2.32,
      "w": 1.5,
      "h": 1.0,
      "th": false
@@ -2221,8 +2282,8 @@
     {
      "n": "2",
      "net": "HUB_PRES_B",
-     "x": 8.69,
-     "y": 3.72,
+     "x": 36.925,
+     "y": 3.62,
      "w": 1.5,
      "h": 1.0,
      "th": false
@@ -2244,8 +2305,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "nx138bk.md section 1: length 2.8-3.0, width over leads 2.1-2.5, body 1.2-1.4, height 0.9-1.1 (p.11); courtyard 3.86 x 3.40 = KiCad footprint SOT-23 (state/footprints.json)",
    "size_flag": "",
-   "x": 8.8,
-   "y": 6.65,
+   "x": 39.875,
+   "y": 2.51,
    "rot": 90,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
@@ -2254,8 +2315,8 @@
     {
      "n": "1",
      "net": "HUB_BYP_G",
-     "x": 7.85,
-     "y": 5.712,
+     "x": 38.925,
+     "y": 1.572,
      "w": 0.6,
      "h": 1.475,
      "th": false
@@ -2263,8 +2324,8 @@
     {
      "n": "2",
      "net": "BAT_BANK",
-     "x": 9.75,
-     "y": 5.712,
+     "x": 40.825,
+     "y": 1.572,
      "w": 0.6,
      "h": 1.475,
      "th": false
@@ -2272,8 +2333,8 @@
     {
      "n": "3",
      "net": "HUB_BYP_D",
-     "x": 8.8,
-     "y": 7.588,
+     "x": 39.875,
+     "y": 3.448,
      "w": 0.6,
      "h": 1.475,
      "th": false
@@ -2295,8 +2356,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "body as the 1206 capacitor in cl31b106kbhnnne.md (3.2 x 1.6); resistor height generic; courtyard 4.56 x 2.26 = KiCad footprint R_1206_3216Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 20.45,
-   "y": 2.52,
+   "x": 37.115,
+   "y": 6.9,
    "rot": 90,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
@@ -2305,8 +2366,8 @@
     {
      "n": "1",
      "net": "HUB_BYP_D",
-     "x": 20.45,
-     "y": 1.058,
+     "x": 37.115,
+     "y": 5.438,
      "w": 1.75,
      "h": 1.125,
      "th": false
@@ -2314,8 +2375,8 @@
     {
      "n": "2",
      "net": "BATA_F",
-     "x": 20.45,
-     "y": 3.982,
+     "x": 37.115,
+     "y": 8.362,
      "w": 1.75,
      "h": 1.125,
      "th": false
@@ -2337,9 +2398,9 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 6.71,
-   "y": 3.07,
-   "rot": 90,
+   "x": 32.92,
+   "y": 1.37,
+   "rot": 0,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "Q303 gate divider, gate to source (BAT_BANK)",
@@ -2347,19 +2408,19 @@
     {
      "n": "1",
      "net": "BAT_BANK",
-     "x": 6.71,
-     "y": 2.245,
-     "w": 0.95,
-     "h": 0.8,
+     "x": 32.095,
+     "y": 1.37,
+     "w": 0.8,
+     "h": 0.95,
      "th": false
     },
     {
      "n": "2",
      "net": "HUB_BYP_G",
-     "x": 6.71,
-     "y": 3.895,
-     "w": 0.95,
-     "h": 0.8,
+     "x": 33.745,
+     "y": 1.37,
+     "w": 0.8,
+     "h": 0.95,
      "th": false
     }
    ],
@@ -2379,9 +2440,9 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 9.02,
-   "y": 9.31,
-   "rot": 0,
+   "x": 36.495,
+   "y": 10.66,
+   "rot": 90,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "Q303 gate divider, gate to GND",
@@ -2389,19 +2450,19 @@
     {
      "n": "1",
      "net": "HUB_BYP_G",
-     "x": 8.195,
-     "y": 9.31,
-     "w": 0.8,
-     "h": 0.95,
+     "x": 36.495,
+     "y": 9.835,
+     "w": 0.95,
+     "h": 0.8,
      "th": false
     },
     {
      "n": "2",
      "net": "GND",
-     "x": 9.845,
-     "y": 9.31,
-     "w": 0.8,
-     "h": 0.95,
+     "x": 36.495,
+     "y": 11.485,
+     "w": 0.95,
+     "h": 0.8,
      "th": false
     }
    ],
@@ -2421,8 +2482,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 22.83,
-   "y": 3.05,
+   "x": 36.4,
+   "y": 13.39,
    "rot": 0,
    "side": "top",
    "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
@@ -2431,8 +2492,8 @@
     {
      "n": "1",
      "net": "HUB_RB_ENF",
-     "x": 22.83,
-     "y": 3.05,
+     "x": 36.4,
+     "y": 13.39,
      "w": 1.5,
      "h": 1.5,
      "th": false
@@ -2567,21 +2628,35 @@
   },
   {
    "net": "BAT_BANK to the ports",
-   "x": 6.71,
-   "y": 0.0,
-   "side_of_box": "S",
+   "x": 38.9,
+   "y": 15.35,
+   "side_of_box": "inside (N)",
    "current_A": 15,
    "min_copper_mm": 8.3,
-   "note": "VBAT bus 15 A: 8.3 mm (poured, doubled on the bottom); leaves N from the node between Q302 and the shunt [third round: port set on the box edge at the nearest BAT_BANK pad, 1.8 mm inside; it was stated at (36.5, 21.1)]"
+   "note": "VBAT bus 15 A: 8.3 mm (poured, doubled on the bottom); leaves N from the node between Q302 and the shunt [fourth round: no power pad of BAT_BANK within 3 mm of the box edge; port set AT the pad, 4.1 mm inside (lane 8.3 mm wide from the N edge to the pad); it was stated at (36.5, 21.1)]",
+   "lane": [
+    34.75,
+    17.05,
+    43.05,
+    21.11
+   ],
+   "entry": "lane 8.3 mm wide from the N edge to the pad"
   },
   {
    "net": "VBAT_SYS from the charger",
    "x": 44.1,
-   "y": 21.11,
-   "side_of_box": "N",
+   "y": 15.35,
+   "side_of_box": "inside (N)",
    "current_A": 8,
    "min_copper_mm": 3.5,
-   "note": "charger output to hub 8 A: 3.5 mm; lands between the shunt and Q601 [third round: port set on the box edge at the nearest VBAT_SYS pad, 4.1 mm inside; it was stated at (46.5, 21.1)]"
+   "note": "charger output to hub 8 A: 3.5 mm; lands between the shunt and Q601 [fourth round: no power pad of VBAT_SYS within 3 mm of the box edge; port set AT the pad, 4.1 mm inside (lane 3.5 mm wide from the N edge to the pad); it was stated at (46.5, 21.1)]",
+   "lane": [
+    42.35,
+    17.05,
+    45.85,
+    21.11
+   ],
+   "entry": "lane 3.5 mm wide from the N edge to the pad"
   },
   {
    "net": "VLOAD",
@@ -2603,12 +2678,12 @@
   },
   {
    "net": "GND (star point at the hub)",
-   "x": 15.55,
+   "x": 14.18,
    "y": 0.0,
    "side_of_box": "S",
    "current_A": 15,
    "min_copper_mm": 8.3,
-   "note": " [third round: port set on the box edge at the nearest GND pad, 2.4 mm inside; it was stated at (15.4, 0.0)]"
+   "note": " [third round: port set on the box edge at the nearest GND pad, 2.8 mm inside; it was stated at (16.4, 0.0)]"
   },
   {
    "net": "I2C_A / INA_ALERT_N / LOAD_EN, +3V3_AON",
@@ -2618,6 +2693,15 @@
    "current_A": null,
    "min_copper_mm": null,
    "note": ""
+  },
+  {
+   "net": "CHG_TS (J101, pack-A NTC lead) to the charger",
+   "x": 25.0,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": "top-entry header: lead rises from the board"
   }
  ],
  "keepouts": [
@@ -2634,7 +2718,7 @@
   "h": 21.11,
   "area_mm2": 1321.8
  },
- "courtyard_area_sum_mm2": 720.3,
+ "courtyard_area_sum_mm2": 766.2,
  "max_height": {
   "mm": 15.0,
   "part": "F301",
@@ -2658,6 +2742,11 @@
   "Pin sides: DDF8 pins 1-4 on one long side and 5-8 on the other; VSSOP-10 pins 1-5 / 6-10 (pin tables in lm74502.md, ina228.md); pin-1 corner to be confirmed on the footprints.",
   "Straight line (second packing round, 30 Nov): battery in at the W end, VLOAD out at the E end. The bank node is electrically in the middle of the line (between Q302 and the shunt), so BAT_BANK leaves N there, 58 % along the module; taking it to the E end inside the module would add an 8.3 mm strip to the depth. J301 is in conn_battery."
  ],
+ "post9": {
+  "x": 7.7,
+  "y": 6.4,
+  "note": "centre of the corner kept free for the ninth enclosure post, module frame"
+ },
  "extra_checks": {
   "gate_paths": [],
   "boot_paths": [],

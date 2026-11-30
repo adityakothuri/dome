@@ -11,15 +11,19 @@ Placement of a module: `xb`, `yb` = lowest Xb / Yb corner of its box; `mirror` (
 90 degree steps) are applied AS SEEN FROM THE SIDE THE PARTS ARE ON (README.md section 10); `side` top | bottom.
 Seen from the part side Xb grows to the left, so for a top module Xb = xb + W - x', for a bottom module Xb = xb + x'.
 
+Fourth issue (30 Nov 2026): depth limit 97 with 92 preferred (enclosure answer 3); the top-edge screw (60, 88.5) may stand at (80, 88.5), a ninth post is
+allowed in Xb 90..106, Yb 40..50 and the reach is printed with and without it; a second set of lid blocks (3.5 mm above the board, 2.2 mm parts under
+them) is checked beside the first; through-hole pads of another net stop a TOP corridor too; three more small lanes are required (TS, P1_SENSE, P2_SENSE);
+the USB pair must name its reference layer (top over inner 1, or bottom next to a solid inner 2). Layouts are written by scripts/floorplan_gen.py.
 Third issue (30 Nov 2026, after CRITIC 2026-11-30_modules_and_layout_P section 5). Limits come from repo files or the coordinator's notes
 (named at the constants); the ones that are MY figures are grouped under "MY figures" and printed with their check.
 Checks (exit status 1 if any FAIL in any layout):
   modules      every module file placed once (one variant per group; `dropped` lists blocks the layout leaves out); NO MIRROR
-  depth        board depth within 92
+  depth        board depth within 97 (92 preferred: a deeper layout is printed as such)
   inside       boxes inside the board; every part BODY 1.0 mm from the outline
   overlap      no two boxes on the same side overlap
   stretch      edge connectors at rot 0 in their plug-room stretch, battery header in its window, 1 mm between neighbours
-  screws       the enclosure's eight M3 screws (CAD_SYNC exchange 26), each within 5 mm of its position; no part courtyard in the
+  screws       the enclosure's eight M3 screws (CAD_SYNC exchange 26; fourth round: alternative (80, 88.5), ninth post), each within 5 mm of its position; no part courtyard in the
                6.5 mm keep-out (top) or under the 7 mm post (underside). Screws standing in a module's routing room are named
   reach        no board point further than 45 mm from a screw
   rests        not under a solder joint or an underside part, not in a rail band; a rest or screw near every edge connector
@@ -55,7 +59,9 @@ OUT = os.path.join(ROOT, "out")
 
 BOARD_W = 174.0          # refs/pcb_envelope_v3/board_envelope_v3.json board.w
 DEPTH_NOW = 66.5         # same file, board.h
-DEPTH_MAX = 92.0         # enclosure answer 3 of 30 Nov (second round): depth limit 92 (the envelope file says about 90)
+DEPTH_PREF = 92.0        # enclosure answer 3 of 30 Nov (second round): the depth the shell is being built to
+DEPTH_MAX = 97.0         # coordinator, fourth round (enclosure answer 3): "depth up to 97 hits nothing on the enclosure side and costs height only
+                         # (kit 5.2 mm taller); 92 is still preferred". The limit was 92 in the third round; a layout over 92 is printed as such.
 EDGE = 0.75              # box to outline: 1.0 mm part body to edge (mega prompt 19.3) less the 0.25 mm courtyard clearance
 CU_EDGE = 0.5            # copper to edge (mega prompt 5.6)
 PV_CLR = 0.5             # clearance on PV nets (mega prompt 5.6)
@@ -115,6 +121,11 @@ def load_modules():
 
 SCREWS_FIXED = [(35.2, 8.0), (160.0, 8.0), (3.5, 30.0), (170.5, 30.0), (3.5, 88.5), (170.5, 88.5), (60.0, 88.5), (104.5, 88.5)]  # CAD_SYNC exchange 26
 SCREW_MOVE = 5.0         # each may move up to 5 mm (exchange 26)
+# coordinator, fourth round (enclosure answers 1 and 2): the top-edge screw at (60, 88.5) may stand at (80, 88.5) instead; a NINTH post is allowed
+# anywhere in Xb 90..106, Yb 40..50 (default (98, 45); 7 mm round underneath, 6.5 mm circle on top). The reach is printed with and without it.
+SCREW_ALT = {(60.0, 88.5): [(80.0, 88.5)]}
+NINTH_BOX = (90.0, 40.0, 106.0, 50.0)
+LID_B_H, LID_B_PAD, LID_B_CLEAR = 2.2, 1.5, 3.5   # enclosure answer 4: a lid block 3.5 mm above the board over 2.2 mm ceramics, 1.5 mm pad (second rule, reported beside the first)
 WIRE_ALLOW = 5.0         # coordinator, third round: top-entry headers count as mated height + 5 mm of wire
 JUMPER_H = 8.6           # pz254v-11-02p.md: pin header 8.6 mm above the board; shunt height NOT FOUND there
 LID_MIN, LID_H, LID_CLEAR = 6.0, 1.2, 3.0   # enclosure side, third round: blocks >= 6 x 6 mm, nothing over 1.2 mm inside, 3 mm from a boss or a screw post
@@ -136,7 +147,10 @@ RETURN_LEN = (1.3, 10.0)  # a return path may be 1.3 x its bus + 10 mm long
 GND_ISLAND = 25.0        # mm2: a separate bottom ground region this large or larger is a cut
 QUIET_MIN = 10.0         # crystal / ADC parts to the nearest switch-node part, plan view
 SMALL_LANES = [("AON_PV", "PV_POS to the always-on buck's solar leg"), ("AON_BAT", "VBAT_SYS to the always-on buck's battery leg"), ("3V3_AON", "+3V3_AON from the always-on buck to the MCU"),
-               ("5V_AM", "+5V_PI to the AudioMoth port"), ("USB", "USB pair, service socket to the MCU")]
+               ("5V_AM", "+5V_PI to the AudioMoth port"), ("USB", "USB pair, service socket to the MCU"),
+               # added in the fourth round (CRITIC M8, M10, M11 and the coordinator's list): sense lines that leave their module
+               ("TS", "pack-A NTC line CHG_TS, header J101 at the hub to the charger"), ("P1_SENSE", "port 1 sense lines to the shared references / ADC and the MCU"),
+               ("P2_SENSE", "port 2 sense lines to the shared references / ADC and the MCU")]
 
 
 def width_for(amps, outer=True):
@@ -350,7 +364,8 @@ def check(path, mods, show_ports=False):
             bad.append("variant group %s: %d placed, wanted exactly one of %s" % (g, sum(use.get(n, 0) for n in ns), sorted(ns)))
     add("modules", bad, "%d modules, each module file placed once (one variant per group), none mirrored%s" % (len(P), ("; DROPPED by the layout: " + ", ".join(sorted(dropped))) if dropped else ""))
 
-    add("depth", ["board depth %.1f is over the enclosure's limit %.1f by %.1f mm" % (H, DEPTH_MAX, H - DEPTH_MAX)] if H > DEPTH_MAX + 1e-9 else [], "depth %.1f (limit %.1f)" % (H, DEPTH_MAX))
+    add("depth", ["board depth %.1f is over the enclosure's limit %.1f by %.1f mm" % (H, DEPTH_MAX, H - DEPTH_MAX)] if H > DEPTH_MAX + 1e-9 else [],
+        "depth %.1f (limit %.1f; preferred %.1f%s)" % (H, DEPTH_MAX, DEPTH_PREF, ": this layout is %.1f mm OVER the preferred depth" % (H - DEPTH_PREF) if H > DEPTH_PREF + 1e-9 else ""))
 
     bad = []
     for i, s, b in boxes:
@@ -402,16 +417,29 @@ def check(path, mods, show_ports=False):
 
     # ---- screws: the enclosure's eight, fixed keep-outs
     bad, moved = [], []
+    used = set()
     for k, (nx, ny) in enumerate(SCREWS_FIXED):
-        near = [s for s in screws if math.hypot(s["xb"] - nx, s["yb"] - ny) <= SCREW_MOVE + 1e-6]
+        alts = [(nx, ny)] + SCREW_ALT.get((nx, ny), [])
+        near = [(math.hypot(s["xb"] - ax, s["yb"] - ay), s, (ax, ay)) for s in screws for ax, ay in alts if math.hypot(s["xb"] - ax, s["yb"] - ay) <= SCREW_MOVE + 1e-6 and s["id"] not in used]
         if not near:
-            bad.append("no screw within %.0f mm of the enclosure's position (%.1f, %.1f)" % (SCREW_MOVE, nx, ny))
+            bad.append("no screw within %.0f mm of the enclosure's position (%.1f, %.1f)%s" % (SCREW_MOVE, nx, ny, " or its alternative (%.1f, %.1f)" % alts[1] if len(alts) > 1 else ""))
         else:
-            d = math.hypot(near[0]["xb"] - nx, near[0]["yb"] - ny)
-            if d > 0.05:
-                moved.append("%s (%.1f, %.1f) moved %.1f mm from (%.1f, %.1f)" % (near[0]["id"], near[0]["xb"], near[0]["yb"], d, nx, ny))
-    if len(screws) != len(SCREWS_FIXED):
-        bad.append("%d screws in the layout, the enclosure has %d" % (len(screws), len(SCREWS_FIXED)))
+            d, sc, at = min(near, key=lambda t: t[0])
+            used.add(sc["id"])
+            if at != (nx, ny):
+                moved.append("%s (%.1f, %.1f) stands at the ALTERNATIVE (%.1f, %.1f) for (%.1f, %.1f), moved %.1f mm from it" % (sc["id"], sc["xb"], sc["yb"], at[0], at[1], nx, ny, d))
+            elif d > 0.05:
+                moved.append("%s (%.1f, %.1f) moved %.1f mm from (%.1f, %.1f)" % (sc["id"], sc["xb"], sc["yb"], d, nx, ny))
+    ninth = [s for s in screws if s["id"] not in used]
+    for s9 in ninth:
+        if not (NINTH_BOX[0] - 1e-6 <= s9["xb"] <= NINTH_BOX[2] + 1e-6 and NINTH_BOX[1] - 1e-6 <= s9["yb"] <= NINTH_BOX[3] + 1e-6):
+            bad.append("%s (%.1f, %.1f) is neither one of the enclosure's eight nor inside the ninth-post window Xb %.0f..%.0f, Yb %.0f..%.0f" % ((s9["id"], s9["xb"], s9["yb"]) + (NINTH_BOX[0], NINTH_BOX[2], NINTH_BOX[1], NINTH_BOX[3])))
+    if len(ninth) > 1:
+        bad.append("%d extra posts, one ninth post is allowed" % len(ninth))
+    if ninth:
+        moved.append("NINTH post %s at (%.1f, %.1f)" % (ninth[0]["id"], ninth[0]["xb"], ninth[0]["yb"]))
+    if len(screws) - len(ninth) != len(SCREWS_FIXED):
+        bad.append("%d of the enclosure's %d screws are in the layout" % (len(screws) - len(ninth), len(SCREWS_FIXED)))
     in_box = []
     for s in screws:
         if not (SCREW_KEEP / 2 <= s["xb"] <= W - SCREW_KEEP / 2 and SCREW_KEEP / 2 <= s["yb"] <= H - SCREW_KEEP / 2):
@@ -429,15 +457,18 @@ def check(path, mods, show_ports=False):
                 in_box.append("%s in %s" % (s["id"], p.id))
     add("screws", bad, "%d screws at the enclosure's positions; no part courtyard in a 6.5 mm keep-out (top) or under a 7 mm post (underside). Moved: %s. Standing in a module's routing room: %s" % (
         len(screws), "; ".join(moved) or "none", ", ".join(in_box) or "none"))
-    far, where = 0.0, None
-    if screws:
+    def reach(scs):
+        far, where = 0.0, None
         for yy in range(0, int(H) + 1):
             for xx in range(0, int(W) + 1):
-                d = min(math.hypot(xx - s["xb"], yy - s["yb"]) for s in screws)
+                d = min(math.hypot(xx - s["xb"], yy - s["yb"]) for s in scs)
                 if d > far:
                     far, where = d, (xx, yy)
-    add("reach", ["furthest board point (Xb %.0f, Yb %.0f) is %.1f mm from a screw, limit %.0f" % (where[0], where[1], far, SCREW_REACH)] if far > SCREW_REACH or not screws else [],
-        "furthest board point is %.1f mm from a screw (limit %.0f)" % (far, SCREW_REACH))
+        return far, where
+    far, where = reach(screws) if screws else (999.0, (0, 0))
+    far8, where8 = reach([s for s in screws if s not in ninth]) if len(screws) > len(ninth) else (999.0, (0, 0))
+    add("reach", ["furthest board point (Xb %.0f, Yb %.0f) is %.1f mm from a screw, limit %.0f (with the shell's eight alone: %.1f mm at (%.0f, %.0f))" % (where[0], where[1], far, SCREW_REACH, far8, where8[0], where8[1])] if far > SCREW_REACH or not screws else [],
+        "furthest board point is %.1f mm from a screw (limit %.0f)%s" % (far, SCREW_REACH, "; with the shell's eight alone it is %.1f mm at (%.0f, %.0f): the ninth post is what closes this check" % (far8, where8[0], where8[1]) if ninth else ""))
 
     th = [(p.id, q["ref"], q["r"]) for p, q in top_parts if q["kind"].startswith(TH_KINDS) or any(d["th"] for d in q["pads"])]
 
@@ -516,6 +547,35 @@ def check(path, mods, show_ports=False):
                 bad.append("lid block '%s' is %.1f mm from the post of %s (%.0f needed)" % (lb["name"], pt_rect(s["xb"], s["yb"], r) - SCREW_POST / 2, s["id"], LID_CLEAR))
     if len(lids) < 3:
         bad.append("lid blocks: %d found, three FET pairs need one each (charger buck leg, charger boost leg, boost)" % len(lids))
+    # second rule (added, fourth round): the same FET pairs under a block 3.5 mm above the board, 2.2 mm parts allowed under it
+    lids_b = []
+    for b in L.get("lid_blocks_3p5", []):
+        r = (b["xb0"], b["yb0"], b["xb1"], b["yb1"])
+        lids_b.append((b["name"], r))
+        if r[2] - r[0] < LID_MIN - 1e-6 or r[3] - r[1] < LID_MIN - 1e-6:
+            bad.append("3.5 mm lid block '%s' is smaller than %.0f x %.0f" % (b["name"], LID_MIN, LID_MIN))
+        if r[0] < 0 or r[1] < 0 or r[2] > W or r[3] > H:
+            bad.append("3.5 mm lid block '%s' leaves the board" % b["name"])
+        for f in b.get("fets", []):
+            pf, qf = None, None
+            for p in P.values():
+                if p.part(f):
+                    qf = p.part(f)
+            if not qf or not (qf["body"][0] >= r[0] - 1e-6 and qf["body"][1] >= r[1] - 1e-6 and qf["body"][2] <= r[2] + 1e-6 and qf["body"][3] <= r[3] + 1e-6):
+                bad.append("3.5 mm lid block '%s': %s is not wholly under it" % (b["name"], f))
+        for p, q in top_parts:
+            if q["h"] > LID_B_H + 1e-6 and ov(q["body"], r):
+                bad.append("3.5 mm lid block '%s': %s (%s, %.2f mm) is under it, limit %.1f" % (b["name"], q["ref"], p.id, q["h"], LID_B_H))
+        for a, b2 in bosses:
+            if rect_gap(r, (a, H - BOSS_DEPTH, b2, H)) < LID_CLEAR - 1e-6:
+                bad.append("3.5 mm lid block '%s' is %.1f mm from the lid boss at Xb %.1f..%.1f" % (b["name"], rect_gap(r, (a, H - BOSS_DEPTH, b2, H)), a, b2))
+        for sc in screws:
+            if pt_rect(sc["xb"], sc["yb"], r) < SCREW_POST / 2 + LID_CLEAR - 1e-6:
+                bad.append("3.5 mm lid block '%s' is %.1f mm from the post of %s" % (b["name"], pt_rect(sc["xb"], sc["yb"], r) - SCREW_POST / 2, sc["id"]))
+    for i_ in range(len(lids_b)):
+        for j_ in range(i_ + 1, len(lids_b)):
+            if ov(lids_b[i_][1], lids_b[j_][1]):
+                bad.append("3.5 mm lid blocks '%s' and '%s' overlap" % (lids_b[i_][0], lids_b[j_][0]))
     add("lid blocks", bad, "%d lid blocks listed, each %.0f x %.0f mm or more, nothing over %.1f mm under them, %.0f mm from bosses and screw posts: %s" % (
         len(lids), LID_MIN, LID_MIN, LID_H, LID_CLEAR, "; ".join("%s %.1f x %.1f" % (lb["name"], lb["r"][2] - lb["r"][0], lb["r"][3] - lb["r"][1]) for lb in lids)))
 
@@ -671,6 +731,20 @@ def check(path, mods, show_ports=False):
     for rid, what in SMALL_LANES:
         if rid not in have:
             bad.append("required lane %s is missing (%s)" % (rid, what))
+    for c in cor:   # added: the USB pair must name its reference layer, and that layer must be the solid ground (inner 1) next to it
+        if c["id"] != "USB":
+            continue
+        if c.get("_layer") == "top" and c.get("ref_layer") == "inner1":
+            continue          # layer_count.md: the pair on the top layer over the inner-1 ground
+        if c.get("_layer") == "bottom" and c.get("ref_layer") == "inner2":
+            # the MCU is under the board: the pair may run on the bottom next to inner 2, if inner 2 is solid along it (no inner-2 run over any of its rectangles)
+            for r in c["rects"]:
+                rr = (r["xb0"] - 1.0, r["yb0"] - 1.0, r["xb1"] + 1.0, r["yb1"] + 1.0)
+                for cid, net, layer, r2, amps, c2 in allrects:
+                    if layer == "inner2" and ov(rr, r2, 1e-4):
+                        bad.append("USB pair (bottom, reference inner 2): the inner-2 run %s lies over it; its reference layer must be solid there" % cid)
+            continue
+        bad.append("USB pair: must run on the top layer over inner 1 (layer_count.md; rp2350_minimal_design.md item 7), or on the bottom next to a solid inner 2, and say so (`ref_layer`)")
     needs = {r[0]: r for r in REQUIRED}
     paths, juncs = [], {}
     cid_of = {c["id"]: c for c in cor}
@@ -714,6 +788,10 @@ def check(path, mods, show_ports=False):
                 for rs in rests:
                     if pt_rect(rs["xb"], rs["yb"], rr) < REST_D / 2 - 1e-6 and net != "GND":
                         bad.append("%s rect %d (bottom) runs under rest %s" % (c["id"], k, rs["id"]))
+            if layer == "top":   # added in the fourth round: a through-hole pad of another net stands on EVERY layer, the top one included
+                for p, q, d in thpads:
+                    if d["net"] != net and rect_gap(rr, d["r"]) < 0.3 - 1e-6:
+                        bad.append("%s rect %d (top) meets the through-hole pad %s.%s (%s)" % (c["id"], k, q["ref"], d["n"], d["net"]))
             if layer != "top":
                 # through-hole joints and courtyards, via fields of power parts
                 for p, q, d in thpads:
@@ -957,6 +1035,9 @@ def check(path, mods, show_ports=False):
     print("parts counting over 5.0 mm (mega prompt 1.4; GH top entry = %.1f mated + %.0f wire):" % (GH_MATED, WIRE_ALLOW))
     for ref, h, eh, x, y, mid, side in sorted(tall, key=lambda t: (-t[2], t[3])):
         print("  %-6s %4.1f mm%s at Xb %6.1f, Yb %5.1f  (%s, %s)" % (ref, h, (" (counts %.1f)" % eh) if eh != h else "", x, y, mid, side))
+    print("lid blocks, second rule (3.5 mm above the board, parts up to %.1f mm under them, %.1f mm pad):" % (LID_B_H, LID_B_PAD))
+    for n_, r_ in lids_b:
+        print("  %-34s Xb %6.2f..%6.2f, Yb %5.2f..%5.2f  %.1f x %.1f mm = %.0f mm2" % (n_, r_[0], r_[2], r_[1], r_[3], r_[2] - r_[0], r_[3] - r_[1], (r_[2] - r_[0]) * (r_[3] - r_[1])))
     print("lid blocks:")
     for lb in lids:
         print("  %-34s Xb %6.2f..%6.2f, Yb %5.2f..%5.2f  %.1f x %.1f mm" % ((lb["name"],) + (lb["r"][0], lb["r"][2], lb["r"][1], lb["r"][3]) + (lb["r"][2] - lb["r"][0], lb["r"][3] - lb["r"][1])))

@@ -61,9 +61,9 @@ def ui():
     g.at("J1801", 0, 0, 180, "service USB-C, right-angle: mating face N = the module's N edge, which must lie on a board edge")
     j = g.rect("J1801")
     g.next("D1801", "J1801", "S", 0.6, 0, 0, "USB ESD array at the receptacle, before the pair runs to the MCU (16.2; usblc6-2sc6)")
-    area = (j[0] - 4.3, j[3] - 17.6, j[2] + 4.3, j[3])
+    area = (j[0] - 1.0, j[3] - 24.4, j[2] + 1.0, j[3])   # fourth round: 12.6 x 24.4 (was 19.2 x 17.6) so that it stands beside the coin cell's path on the lower edge, over the MCU
     g.fill(["R1801", "R1802", "TP1801"], area, "CC pull-downs at the receptacle, VBUS test pad", None, (j[0] - 1.5, j[1] + 2))
-    g.fill(["SW1801", "SW1802", "R1803", "D1802", "R1805"], area, "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off", 0, corner="bl", gap=0.4)
+    g.fill(["SW1801", "SW1802", "R1803", "D1802", "R1805"], area, "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off", 90, corner="bl", gap=0.4)
     bx = g.box(list(g.parts))
     g.keepout("USB-C plug: in front of the mating face, off the board (plug length is not in any repo file)", j[0], bx[3], j[2], bx[3] + 20.0)
     g.port("USB D+ / D- to the MCU (90 ohm pair)", g.parts["D1801"]["x"], bx[1], "S")

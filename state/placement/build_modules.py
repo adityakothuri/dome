@@ -27,7 +27,7 @@ REGIONS = [
     ("P1", 270, ["b04_port"]),
     ("P2", 270, ["b04_port"]),
     ("AON", 130, ["b07_aon"]),
-    ("PI5V", 320, ["b10_pi_a"]),
+    ("PI5V", 320, ["b10_pi_a", "b11_pi_sig"]),
     ("SLSW", 300, ["b12_switch"]),
     ("SL", 600, ["b12_boost_a"]),
     ("MCU", 400, ["b08_mcu", "b04_shared"]),
@@ -73,6 +73,16 @@ def readme():
       "Checked by `scripts/cluster_check.py`, drawn by `scripts/cluster_draw.py` to `out/modules/` (`all.svg` = every module at one scale). "
       "Do not edit the JSON files or this file by hand: edit the def and re-run.")
     A("")
+    A("**Fourth issue (30 Nov 2026, fourth packing round; `PACKING.md`).** All module check lines pass (24 modules). Changed: "
+      "`b01_charger_a` is 74.3 x 47.0 (was 69.1 x 52.5): panel-side polymers upright in the W column, battery-side polymers and the exit link in a column on the E edge beside R102, "
+      "output leaves at the N / E corner, PV enters at the N / W corner, the dummy-load pads TP111 on the S edge, two places kept free on the S edge for enclosure screws; the pack-A NTC header J101 has moved to `b03_hub`. "
+      "`b10_pi_a` is 29.1 x 27.1 (was 29.5 x 34.9): buck and ideal diode only, output chain folded W under the inductor, +5V_PI out S at the W end, input capacitors turned so that VLOAD is on the N edge; "
+      "the harness signal cluster is the new module `b11_pi_sig` (24.0 x 9.9). `b03_hub`: J101 at the fuse end, a 7 x 7 mm place under the fuse end kept free for the enclosure's ninth post, force-on jumper JP601 beside it. "
+      "`b12_boost_a`: QH gate resistor R1224 upright under the Q1204 gate pad (detour 2.4 mm, was 4.4). `ui_usb` is 11.8 x 24.4 (was 19.2 x 17.6). "
+      "Ports: a power port may only stand at a pad of 1.5 mm2 or more of its net (my figure); where no such pad is within 3 mm of the box edge the port stands AT the pad, with a free lane to the edge "
+      "(checked) or, for ground, a via field to the inner-1 plane: `b02_pv` GND, `b03_hub` BAT_BANK / VBAT_SYS / GND, `conn_spare` GND. Section 4 below and the table in section 1 are generated from the new files; "
+      "sections 9 and 10 are history.")
+    A("")
     A("**Third issue (30 Nov 2026, after `state/CRITIC/2026-11-30_modules_and_layout_P.md`).** Every part now carries its PADS, read from the footprint file named in `state/footprints.json` "
       "(`modlib.fp_read`; stand-ins and typed pads are flagged `STANDIN` / `EST` in each JSON and counted in the checker's `est` column). A module may be ROTATED in 90 degree steps and is NEVER mirrored "
       "(section 10 below, step 2, is withdrawn: the checkers fail on `mirror`). Redrawn from pads: `b01_charger_a` (gate resistors at the gate pads, bootstrap resistors between pin and capacitor, VAC 100 nF nearest, "
@@ -81,7 +91,7 @@ def readme():
       "`b04_shared`, `ui_env` (capacitors re-seated pad to pin), `b13_spares` (second VLOAD entry stated), `ui_usb` (vertical USB-C: a PART CHANGE against the netlist). "
       "WITHDRAWN: `b01_charger_b`, `b10_pi_b`, `b12_boost_b`. Handedness: the charger and the Pi buck exist in ONE handedness each (their notes say why); no module needed a second one. "
       "Power ports are set on the box edge beside the nearest pad of their net. Sections 9 and 10 below are the second issue's notes, kept as history. "
-      "Open in the modules (checker FAIL lines): `b02_pv` GND port 5.0 mm from a ground pad; `b03_hub` VBAT_SYS port 4.1 mm; `b10_pi_a` VLOAD port 3.2 mm (limit 3.0, my figure); `b12_boost_a` QH gate resistor 5.3 mm from the gate; `conn_spare` GND port 3.3 mm.")
+      "The five FAIL lines of the third issue are closed in the fourth (above).")
     A("")
     A("Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library fix and the first packing round: `PACKING.md`). The board outline is not confirmed and Gate 1 is not signed, so nothing here is placed on a board. "
       "Each module is a block arranged around a local origin (lower-left corner of its bounding box, x right, y up, mm, all parts on the top side) "

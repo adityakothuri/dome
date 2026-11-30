@@ -18,7 +18,8 @@ Per module:
   loops       each hot loop is traced through pad positions: consecutive parts must share a net (else it is not a loop);
               area = polygon through the copper centroid of each part's pads on the shared nets. Reported; the 1.2 x EVM rule cannot be judged
               (EVM areas NOT FOUND: bq25756evm.md section 7, lm5123evm.md 7.1)
-  ports       a port that names a net must have a pad of that net within PORT_NEAR of the port point; and it lies on the box
+  ports       a port that names a net must have a pad of that net within PORT_NEAR of the port point; and it lies on the box;
+              a port set AT a pad inside the box (fourth round) needs a free lane to the box edge (ground: via field to the plane)
   keepouts    have area; a keep-out that says 'no part over X mm' holds no part taller than X
   gates       gate-drive path IC pin -> resistor -> gate pad: detour against the straight line <= max_detour_mm
   boots       bootstrap resistor between the IC pin and its capacitor (each hop <= max_mm)
@@ -218,6 +219,22 @@ def check_module(m, intent_val):
                 fails.append("port '%s': the module has no pad on net %s" % (p["net"][:40], net))
             elif min(ds) > PORT_NEAR + EPS:
                 fails.append("port '%s' is %.1f mm from the nearest pad of %s (limit %.1f, my figure)" % (p["net"][:40], min(ds), net, PORT_NEAR))
+        # fourth round (added check): a port that stands AT a pad inside the box needs a free lane from the pad to the box edge
+        # (ground excepted: it drops to the inner-1 plane through a via field at the pad). Any courtyard of a part with no pad on the net blocks it.
+        if p.get("lane"):
+            lr = tuple(p["lane"])
+            net = want[0] if want else None
+            for q in parts:
+                if not any(d["net"] == net for d in q["pads"]):
+                    if ovl(rect(q), lr):
+                        fails.append("port '%s': its lane from the pad to the box edge is blocked by %s" % (p["net"][:40], q["ref"]))
+                    continue
+                for d in q["pads"]:   # a part ON the net may stand in the lane, but none of its pads on another net may
+                    if d["net"] != net and ovl(prect(d), lr):
+                        fails.append("port '%s': its lane crosses pad %s of %s (%s)" % (p["net"][:40], d["n"], q["ref"], d["net"]))
+            info.append("port '%s' stands at the pad, %s" % (p["net"][:40], p.get("entry", "")))
+        elif p.get("entry"):
+            info.append("port '%s' stands at the pad, %s" % (p["net"][:40], p.get("entry", "")))
     # keep-outs
     for k in m.get("keepouts", []):
         if k["x1"] <= k["x0"] or k["y1"] <= k["y0"]:

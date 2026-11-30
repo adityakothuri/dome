@@ -7,14 +7,14 @@ EVM = ("bq25756evm.md Figure 3-2 (p.19): inductor on the centre line, buck pair 
        "pins facing the half-bridges, sense resistors outside the hot loops on the DC side, polymers outboard")
 
 
-DEPTH = {"a": 52.5, "b": 46.0}   # N-S size of the box
+DEPTH = {"a": 47.0, "b": 46.0}   # N-S size of the box
 WIDTH = {"a": 67.5, "b": 77.2}   # W-E size: with DEPTH about courtyard sum x 1.5 = 3550 mm2 (mega prompt 19.1)
 
 
 def build(variant):
     A = variant == "a"
     m = Module("b01_charger_" + variant, "B01",
-               "B1 charger power stage, " + ("through-flow: PV in on the W end, battery out on the E end (polymers in an L on two outer edges)" if A else "same side: PV in and battery out both on the S side, at its two corners"),
+               "B1 charger power stage, " + ("47 mm deep: PV in at the N / W corner, battery out at the N / E corner (panel-side polymers in an L on two outer edges, battery-side polymers in a column on the E edge)" if A else "same side: PV in and battery out both on the S side, at its two corners"),
                variant_group="b01_charger", variant=variant)
     # ---- inductor and the two half-bridges. Third round: every position below is set from PAD positions read from the footprint files.
     # FET footprint (dome-a-local Infineon_PG-TDSON-8_BSC070N10LS5): source pads 1-3 and the gate pad 4 on one side, drain on the other;
@@ -112,57 +112,53 @@ def build(variant):
     x0 = xw - kw / 2 - 0.3
     strip = m.flow(["C104", "C105", "C106", "C107", "C127", "C137"], x0, top + 0.2, 60,
                    "converter-side polymers in one strip directly beyond the ceramic rows: C104-C107 over the buck pair (they carry most of the input ripple, CRITIC H7), C127 / C137 over the boost pair", 90, False)
-    pw, pl = m._dims(m.parts["C101"]["kind"] if "C101" in m.parts else m.parts["C104"]["kind"], 0)
+    # ---- fourth round: 47 mm deep (was 52.5). What gives: (1) the three panel-side polymers stand upright (turned 270, + pad N) in the W column, 3.6 mm narrower;
+    # (2) the battery-side polymers C128 / C138 and the exit link stand in a column BESIDE R102 on the E edge instead of below the boost pair, so the
+    # SRP / SRN Kelvin lane keeps its free run under them; (3) the output leaves at the N / E corner (toward the hub when the module is turned 180);
+    # (4) the controller's small parts spread W and E of the IC in the 5 mm strip below it; (5) the pack-A NTC header J101 has moved to the hub module;
+    # (6) the S / W corner is kept free for the enclosure screw (6.5 mm circle, 3.5 mm from both board edges when the module stands in a board corner).
+    pw, pl = m._dims(m.parts["C104"]["kind"], 90)
     xc = x0 - 0.2 - pw / 2
     ytop = strip[3]
     ybot = ytop - DEPTH[variant]
-    if A:
-        for i, c in enumerate(["C101", "C102", "C103"]):
-            m.at(c, xc, ytop - pl / 2 - i * pl, 0, "panel-side polymer, in a column on the outer (PV) edge beside R101; with the strip above it forms one L-shaped 12 mm zone on two outer edges")
-        col = m.box(["C101", "C102", "C103"])
-        m.fill(["R139", "C136", "TP101"], (col[0], ybot, col[2], col[1] - 0.1), "not fitted input damping R + C (EVM R10, C13) under the panel-side polymers; CHG_VIN test pad", None, corner="tl")
-    else:
-        for i, c in enumerate(["C103", "C102", "C101"]):
-            m.at(c, xc, ybot + pl / 2 + i * pl, 0, "panel-side polymer, in a column on the outer (PV) edge below R101's panel end: PV_POS enters from the S edge under C103")
-        col = m.box(["C101", "C102", "C103"])
-        m.fill(["R139", "C136", "TP101"], (col[0], col[3] + 0.1, col[2], ytop), "not fitted input damping R + C (EVM R10, C13) above the panel-side polymers; CHG_VIN test pad", None, corner="bl")
+    for i, c in enumerate(["C101", "C102", "C103"]):
+        m.at(c, xc, ytop - pl / 2 - i * pl, 270, "panel-side polymer, upright in a column on the outer (PV) edge beside R101, + pad N; with the strip above it forms one L-shaped 12 mm zone on two outer edges")
+    col = m.box(["C101", "C102", "C103"])
     xl = col[0]
-    xr_edge = max(xe + kw / 2 + 0.3, xl + WIDTH[variant])
-    # battery-side polymers and the exit link in the SE corner
-    m.at("JP101", xr_edge - 3.75, ybot + 1.95, 0, "isolation link in the output path at the exit (REL-009): the S / E corner")
-    m.next("TP111", "JP101", "W", 0.1, 0, 0, "dummy-load pads on the charger side of the link", align="lo")
-    jr = m.box(["JP101", "TP111"])
+    m.lane("screw", xl, ybot, xl + 6.1, ybot + 6.1)   # enclosure screw keep-out in the corner (removed again by unblock; nothing is poured into it)
+    m.lane("screw2", xl + 59.2 - 3.3, ybot, xl + 59.2 + 3.3, ybot + 6.1)   # second place kept free on the S edge: the enclosure's top-edge screw at Xb 60 when the module stands at Xb 0.8, turned 180
+    m.extra["screw_s_edge"] = dict(note="6.6 x 6.1 mm kept free of parts on the S edge, centre 59.2 mm from the W edge: enclosure screw (60, 88.5)", x=59.2)
     cw, cl = m._dims(m.parts["C127"]["kind"], 90)
-    m.at("C138", xr_edge - cw / 2, jr[3] + 0.1 + cl / 2, 90, "battery-side polymer at the VBAT_SYS exit, after R102")
-    m.next("C128", "C138", "W", 0, 90, 0, "battery-side polymer below the boost pair, after R102")
-    # ---- quiet side: W of the IC = input sensing, E = output sensing, S = programming, logic, NTC
+    xr_edge = xe + kw / 2 + 0.3 + cw
+    xce = xr_edge - cw / 2
+    r2 = m.rect("R102")
+    m.at("JP101", xr_edge - 1.95, ytop - 3.75, 90, "isolation link in the output path at the exit (REL-009): the N / E corner, the exit toward the hub")
+    m.at("C138", xce, m.rect("JP101")[1] - 0.1 - cl / 2, 270, "battery-side polymer in the E column, next before the exit link")
+    m.next("C128", "C138", "S", 0, 270, 0, "battery-side polymer directly beside R102's battery end (fourth round: beside, not below)")
+    # ---- quiet side: W of the IC = input sensing, E = output sensing, S = programming, logic
     wparts = ["C116", "C117", "R107", "R108", "R109", "R118"]
     eparts = ["C130", "C131", "R127", "R128"]
-    s_parts = ["J101", "Q105", "Q106", "R110", "TP105", "TP107", "TP108", "TP109", "TP110", "TP106",
+    s_parts = ["Q105", "Q106", "R110", "TP105", "TP107", "TP108", "TP109", "TP110", "TP106",
                "R111", "R112", "R113", "R119", "R120", "R140", "R114", "R115", "R116", "R137", "C134", "R117", "R138", "C135",
                "R121", "R122", "R123", "R124", "R125", "R126", "TP104"]
     ymid = m.rect("D103")[1] - 0.1
-    quiet = (col[2] + 0.2, ybot, m.rect("C128")[0] - 0.2, ymid)
+    quiet = (col[2] + 0.2, ybot, xr_edge, ymid)
     m.fill(wparts, quiet, "input-side small parts at the IC's W pins: ACP / ACN filter capacitors, ACUV / ACOV divider, FSW resistor (priority 8 to 10)", None, (m.rect("C113")[0] - 1.0, m.parts["U101"]["y"] - 2.5))
-    m.fill(eparts, (quiet[0], ybot, xr_edge, ymid), "output-side small parts at the IC's E pins: SRP / SRN filter capacitors, REGN to DRV_SUP feed (EVM R120)", None, (m.rect("C129")[2] + 3.0, m.parts["U101"]["y"] + 2.5))
-    sbox = (xl if A else col[2] + 0.2, ybot, m.rect("TP111")[0] - 0.2, ymid)
-    m.fill(["J101"], sbox, "pack-A NTC header on the S edge of the quiet side (top entry), at the output end: the NTC pair arrives with the battery leads", 0, (m.rect("TP111")[0] - 4.0, ybot))
-    m.fill(s_parts[1:], sbox, "quiet side below the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads", None, (0.0, u[1] - 2.0))
+    m.fill(eparts, quiet, "output-side small parts at the IC's E pins: SRP / SRN filter capacitors, REGN to DRV_SUP feed (EVM R120)", None, (m.rect("C129")[2] + 3.0, m.parts["U101"]["y"] + 2.5))
+    m.fill(s_parts, quiet, "quiet side below and beside the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads", None, (0.0, u[1] - 2.0))
+    m.fill(["TP111"], quiet, "dummy-load pads on the charger side of the link (not populated): plated holes, kept on the S edge away from the exit corner so that the buses under the N edge stay clear of them", 0, (xr_edge - 5.0, ybot))
+    m.fill(["R139", "C136", "TP101"], (xl, ybot, quiet[2], col[1] - 0.1), "not fitted input damping R + C (EVM R10, C13) under the panel-side polymers; CHG_VIN test pad", None, (col[2] - 1.0, col[1] - 1.5))
     m.unblock()
     bx = m.box(list(m.parts))
-    if A:
-        m.port("PV_POS", bx[0], m.parts["C102"]["y"], "W", 7.3, 3.1, "PV input 7.3 A: 3.1 mm on 1 oz outer (trace_widths.md)")
-        m.port("VBAT_SYS", bx[2], m.parts["JP101"]["y"], "E", 8, 3.5, "charger output to hub 8 A: 3.5 mm")
-    else:
-        m.port("PV_POS", m.parts["C103"]["x"], bx[1], "S", 7.3, 3.1, "PV input 7.3 A: 3.1 mm on 1 oz outer (trace_widths.md); enters under C103 at the S / W corner")
-        m.port("VBAT_SYS", m.parts["JP101"]["x"], bx[1], "S", 8, 3.5, "charger output to hub 8 A: 3.5 mm; leaves at the S / E corner")
-        m.port("charger output, alternative exit E at the link", bx[2], m.parts["JP101"]["y"], "E", 8, 3.5, "same net (VBAT_SYS): JP101 sits in the corner and touches both edges")
+    m.port("PV_POS", m.parts["C101"]["x"], bx[3], "N", 7.3, 3.1, "PV input 7.3 A: 3.1 mm on 1 oz outer (trace_widths.md); enters N at the + pad of C101, the head of the panel-side column")
+    m.port("VBAT_SYS", m.parts["JP101"]["x"], bx[3], "N", 8, 3.5, "charger output to hub 8 A: 3.5 mm; leaves N at the link in the N / E corner")
+    m.extra["screw_corner"] = dict(note="S / W corner kept free of parts for an enclosure screw: 6.1 x 6.1 mm from the box corner", size=6.1)
     m.keepout("12.0 mm tall zone (C101 to C103)", *col)
     m.keepout("12.0 mm tall zone (C104 to C107)", *m.box(["C104", "C105", "C106", "C107"]))
     bx = m.box(list(m.parts))
-    m.port("GND", m.parts["C105"]["x"], bx[3] if A else m.rect("C105")[3], "N", 13.2, 6.9, "power ground at the ground pads of the converter-side polymers and ceramics; returns through the plane under the stage; the IC pad star point is under U101")
+    m.port("GND", m.parts["C105"]["x"], bx[3], "N", 13.2, 6.9, "power ground at the ground pads of the converter-side polymers and ceramics; returns through the plane under the stage; the IC pad star point is under U101")
     m.port("I2C_A / CHG_INT_N / STAT / PG / CE / ICHG_HI / VABS, +3V3_AON", m.parts["R123"]["x"], bx[1], "S", None, None, "all signal nets leave on the quiet side")
-    m.port("CHG_TS (J101, NTC lead)", m.parts["J101"]["x"], bx[1], "S", None, None, "top-entry header: lead rises from the board")
+    m.port("CHG_TS to J101 (pack-A NTC header, in the hub module since the fourth round)", m.parts["R111"]["x"], bx[1], "S", None, None, "small-signal lane to the hub; keep it off the switch nodes")
     m.loop("buck input loop", ["C112", "Q101", "Q102"], "EVM Fig 3-2: C80 / Q1 / Q2; datasheet Table 9-1 priority 1")
     m.loop("buck input loop through one 4.7 uF", ["C109", "Q101", "Q102"], "EVM row C150 / C42 / C8 / C5 above Q1 / Q2")
     m.loop("boost output loop", ["C126", "Q104", "Q103"], "EVM C17 / Q4 / Q3; priority 2")
@@ -175,8 +171,8 @@ def build(variant):
     m.note("Pin sides of U101 follow the pin split in bq25756.md section 1 (p.3, p.80: 1-10 and 19-28 on the 6 mm sides, 11-18 and 29-36 on the 5 mm sides); pin-1 corner and counter-clockwise order to be confirmed on the footprint.")
     m.note("EVM hot-loop area: NOT FOUND (bq25756evm.md: the figures carry no scale), so the 1.2 x EVM limit of mega prompt 19.3 cannot be evaluated; the loop areas above are absolute estimates.")
     m.note("Coordinator note 1 / CRITIC H7: the seven 12.0 mm input polymers are inside this module, the four converter-side ones directly beside the buck pair.")
-    m.need(("W side" if A else "S side, W corner") + ": PV_POS from PV protection (7.3 A, 3.1 mm). The 12 mm polymer zone is on the W / N outer edges: it must lie outside the lid pedestal (9.0 mm).")
-    m.need(("E side, S corner" if A else "S side, E corner") + ": VBAT_SYS to the hub shunt (8 A, 3.5 mm), through JP101.")
+    m.need("N side, W corner: PV_POS from PV protection (7.3 A, 3.1 mm). The 12 mm polymer zone is on the W / N outer edges: it must lie outside the lid pedestal (9.0 mm).")
+    m.need("N side, E corner: VBAT_SYS to the hub shunt (8 A, 3.5 mm), through JP101.")
     m.need("S side is the quiet side: signals to the MCU, NTC header; keep switching blocks away from it.")
     m.need("Centre band (FETs, inductor) needs the lid pedestal / gap pad above and unbroken ground below (EVM Fig 3-3).")
     if not A:
