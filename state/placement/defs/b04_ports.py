@@ -3,50 +3,55 @@ lm74502.md section 9 (p.19, Figure 11-1); ina186.md section 9 (p.25, Figure 10-2
 from modlib import Module
 
 
+W_BOX, DEPTH = 40.0, 15.2   # courtyard sum x 1.5 = 588 mm2 (mega prompt 19.1): 40.0 x 15.2 = 608
+
+
 def modules():
-    m = Module("b04_port", "B04", "B4 one B-pack port: shunt, back-to-back switch, sense, latched trip (port 1 references; port 2 = +30)")
+    m = Module("b04_port", "B04", "B4 one B-pack port, power row over one logic row: shunt, back-to-back switch, sense, latched trip (port 1 references; port 2 = +30)")
     m.instances = [{"name": "port 1 (dock R)", "ref_offset": 0}, {"name": "port 2 (dock L)", "ref_offset": 30}]
     m.at("R401", 0, 0, 0, "port shunt on the bus side of the FETs: W end = BAT_BANK, E end = FETs; Kelvin pair from the inner pad edges to the INA186 below (ina186 layout items 1, 3)")
     m.next("Q401", "R401", "E", 0.4, 180, 0, "switch FET, bus side: drain W at the shunt, source (common node) E")
     m.next("Q402", "Q401", "E", 0.3, 0, 0, "switch FET, port side: source W against Q401's source, drain (port) E")
-    m.next("D401", "Q402", "E", 0.4, 90, 0, "port TVS at the port side, on the way to the dock header (16.2)", align="hi")
+    m.next("D401", "Q402", "E", 0.4, 0, 0, "port TVS at the port side, in line on the way to the dock header (16.2)", align="hi")
+    row = m.box(list(m.parts))
+    x0, y1 = row[0], row[3]
+    area = (x0, y1 - DEPTH, x0 + W_BOX, y1)
     fb = m.box(["Q401", "Q402"])
     m.next("U401", fb, "S", 0.3, 0, 0, "switch controller directly under the common-source junction: GATE / SRC short to both FETs (lm74502 layout items 2, 5; Figure 11-1)")
     m.next("C402", "U401", "E", 0, 0, 0, "VS bypass at pin 5 (layout item 1)", align="lo")
     m.next("C401", "U401", "S", 0, 0, 0, "charge-pump capacitor at pins 4 / 5, off the FET copper (layout item 4)")
     m.next("U402", "R401", "S", 2.7, 90, 0, "current-sense amplifier under the shunt. rot 90: pins 5-8 (OUT, NC, IN+, IN-) face N to the shunt, 1-4 (VS, ENABLE, REF, GND) face S")
     m.next("C403", "U402", "N", 0, 0, 0, "differential input filter at pins 7 / 8, as close as possible (ina186 layout item 3)")
-    m.next("R402", "C403", "W", 0, 90, 0, align="lo", why= "IN+ filter resistor at the IC end of the Kelvin pair")
-    m.next("R403", "C403", "E", 0, 90, 0, align="lo", why= "IN- filter resistor at the IC end of the Kelvin pair")
-    m.next("C404", "U402", "W", 0, 90, 0, "VS bypass at pin 1 (ina186 layout item 2)", align="lo")
-    for c, ic, s, p in (("C402", "U401", "E", "5 VS"), ("C401", "U401", "S", "4/5 VCAP-VS"), ("C404", "U402", "W", "1 VS")):
+    m.next("R402", "U402", "W", 0, 90, 0, "IN+ filter resistor at the IC end of the Kelvin pair", align="hi")
+    m.next("R403", "U402", "E", 0, 90, 0, "IN- filter resistor at the IC end of the Kelvin pair", align="hi")
+    m.next("C404", "U402", "S", 0, 0, 0, "VS bypass at pin 1 (ina186 layout item 2)")
+    for c, ic, s, p in (("C402", "U401", "E", "5 VS"), ("C401", "U401", "S", "4/5 VCAP-VS"), ("C404", "U402", "S", "1 VS")):
         m.decouple(c, ic, p, s, 2.0)
-    y = min(m.rect("U402")[1], m.rect("C401")[1]) - 0.2
-    x = m.box(list(m.parts))[0]
-    m.at("U403", x + 2.1, y - 1.75, 0, "overcurrent window comparator, next to the amplifier output")
-    m.next("C406", "U403", "E", 0, 0, 0, "VCC bypass at pin 8", align="hi")
-    m.next("U404", "C406", "E", 0.1, 0, 0, "trip latch beside the comparator (wire-OR node is short)", align="hi")
-    m.next("C407", "U404", "E", 0, 0, 0, "VCC bypass at pin 8", align="hi")
+    m.at("J402", area[2] - 3.48, area[1] + 3.3, 0, "wing-pack NTC header (top entry) at the dock end of the module, in the logic row so the power row runs out E unobstructed")
+    m.next("D402", "J402", "W", 0.1, 0, 0, "negative clamp at the header, before the signal runs to the ADC (16.2)", align="lo")
+    u1 = m.parts["U401"]
+    m.fill(["U403"], area, "overcurrent window comparator, next to the amplifier output", 0, (m.parts["U402"]["x"] + 7.5, area[1] + 1.7))
+    m.next("C406", "U403", "E", 0, 90, 0, "VCC bypass at pin 8", align="hi")
+    m.fill(["U404"], area, "trip latch beside the comparator (wire-OR node is short)", 0, (u1["x"] + 9.0, area[1] + 1.4))
+    m.next("C407", "U404", "E", 0, 90, 0, "VCC bypass at pin 8", align="hi")
     m.decouple("C406", "U403", "8 VCC", "E", 2.0)
     m.decouple("C407", "U404", "8 VCC", "E", 2.0)
-    xs = m.rect("C407")[2] + 0.1
-    bx = m.box(list(m.parts))
-    rest = ["R404", "C405", "R405", "R406", "R407", "R408", "R409", "R410", "R411", "R412", "R413", "R414", "C408", "R415", "TP401", "TP402", "TP403"]
-    m.flow(rest, xs, y, bx[2] - xs, "logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads")
-    bx = m.box(list(m.parts))
-    m.at("J402", bx[2] - 3.13, bx[1] - 0.3 - 2.78, 0, "wing-pack NTC header (top entry) on the dock side of the module, beside the dock header's lead")
-    m.next("D402", "J402", "W", 0.1, 90, 0, "negative clamp at the header, before the signal runs to the ADC (16.2)", align="hi")
-    m.flow(["R417", "R416", "R418", "R419", "R420"], bx[2] - 6.25 - 3.6 - 8.0, bx[1] - 0.3, 7.9, "NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor")
+    m.fill(["R417", "R416", "R418", "R419", "R420"], area, "NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor", None, (m.parts["D402"]["x"] - 4, m.parts["D402"]["y"]))
+    m.fill(["R412", "R413", "R414", "C408", "R415"], area, "port voltage divider, fed from the port side by the TVS, with its filter", None, (m.parts["D401"]["x"], m.rect("D401")[1] - 1.5))
+    m.fill(["R404", "C405", "R405", "R406", "R407", "R408", "R409", "R410", "R411", "TP401", "TP402", "TP403"], area,
+           "logic row: ADC filters, EN divider at the controller, pull-downs, test pads", None, (u1["x"] + 2, area[1] + 2))
     bx = m.box(list(m.parts))
     m.port("wing NTC lead (J402, top entry)", m.parts["J402"]["x"], bx[1], "S")
     m.port("BAT_BANK", bx[0], m.parts["R401"]["y"], "W", 12, 6.1, "B port 12 A: 6.1 mm on 1 oz outer (poured, doubled on the bottom)")
-    m.port("PORT+ to the dock header", bx[2], m.parts["D401"]["y"], "E", 12, 6.1)
-    m.port("GND (port return)", bx[2], m.parts["D401"]["y"] - 3.0, "E", 12, 6.1)
+    m.port("PORT+ to the dock header", bx[2], m.parts["D401"]["y"], "E", 12, 6.1, "leaves E from the TVS end of the power row, over the 6.7 mm strip above the NTC header")
+    m.port("PORT+ alternative exit N at the TVS", m.parts["D401"]["x"], bx[3], "N", 12, 6.1)
+    m.port("GND (port return)", m.parts["D401"]["x"], bx[1], "S", 12, 6.1)
     m.port("PORTn_EN / ARM / OC_N / VSENSE / ISENSE, references, +3V3_AON", m.parts["U403"]["x"], bx[1], "S")
     m.note("lm74502.md section 9 (p.19), Figure 11-1 (p.20); ina186.md section 9 (p.25), Figure 10-2 (p.26): Kelvin connection, bypass at VS, CF at the input pins.")
     m.note("Port 2 is the same module with every reference + 30 (R431, Q431 ...). `scripts/cluster_check.py` counts both copies.")
-    m.note("Q401 / Q402 are TBD in the intent (60 V N-FET): 5 x 6 mm SO-8L class assumed. J401 is in conn_dock.")
-    m.need("W side: BAT_BANK from the hub (12 A, 6.1 mm). E side: port + and return to the dock header (12 A); put conn_dock on this side.")
+    m.note("Q401 / Q402 = BSC014N06NS (intent, proposed 30 Nov), courtyard of the Q302 footprint in state/footprints.json. J401 is in conn_dock.")
+    m.note("Reshaped 30 Nov (second packing round) from 29.4 x 22.6 to a power row over one logic row.")
+    m.need("W side: BAT_BANK from the hub (12 A, 6.1 mm). E end (or N at the TVS): port + to the dock header (12 A); put conn_dock at this end.")
     m.need("S side: signals to the MCU and the shared references (b04_shared).")
     return [m, shared()]
 

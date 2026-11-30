@@ -94,6 +94,11 @@ C_PAD_REC = 33e-12                  # recommended C0G at the ADC pin (section 3.
 # ---------------------------------------------------------------- freewheel diode candidate with a datasheet file (state/datasheets/fsv12100v.md)
 FSV_VF_5A, FSV_VF_1A = 0.485, 0.33  # typ at 5 A (table p.2); about 0.33 V at 1 A, 25 C (Fig. 4) [curve]
 FSV_IFSM, FSV_VR = 220.0, 100.0     # p.1
+# ---------------------------------------------------------------- freewheel diodes D1301 / D1302 = SS54, MDD, C22452 (state/datasheets/ss54.md; PROPOSED 2026-11-30, OPEN_PARTS.md section 2)
+SS_VR, SS_IF, SS_IFSM, SS_T_IFSM = 40.0, 5.0, 120.0, 8.3e-3   # section 3 (p.1): VRRM, average forward current, surge (8.3 ms single half sine)
+SS_VF_5A = 0.55                     # section 5 (p.1): maximum instantaneous forward voltage at 5.0 A (25 C). Nothing at other currents or temperatures
+SS_IR = (1e-3, 50e-3)               # section 5 (p.1): maximum DC reverse current at rated voltage (40 V), TA 25 C / TA 100 C. Nothing at 14.6 V or 85 C
+SS_TJ, SS_RTH = 125.0, 60.0         # section 3 (p.1): junction -55 to +125 C; section 5: 60 C/W junction to ambient on 5 x 5 cm copper pads, typical
 
 
 def e96(x):
@@ -381,7 +386,8 @@ P(f"- Cost: {V3_AON_MAX/R_SHDN_PD*1e3:.2f} mA per output from the always-on rail
 # ---------------------------------------------------------------- 6. inductive turn-off
 P("## 6. Inductive load turn-off: what the freewheel diode takes (PRT-017)\n")
 vf = FSV_VF_1A + (FSV_VF_5A - FSV_VF_1A) * (I_MAX - 1) / 4
-P("OUT may not go below -0.3 V and has no pulse allowance (p.7); TI asks for a Schottky from OUT to GND close to the pins for inductive loads (p.31, p.32). D1301 / D1302 are TBD in the intent.\n")
+P("OUT may not go below -0.3 V and has no pulse allowance (p.7); TI asks for a Schottky from OUT to GND close to the pins for inductive loads (p.31, p.32). "
+  "**D1301 / D1302 = SS54 (MDD, C22452, SMA; `ss54.md`), PROPOSED 2026-11-30 in `B13_spares.yaml`: checked in section 6.1.** The energy and time figures below are unchanged.\n")
 P(f"**Assumed load (nothing in the SPEC defines one): an inductance L carrying the highest limit current, {I_MAX:.2f} A, when the switch opens.** Energy = L x I^2 / 2. "
   "Upper bound for the diode: all of it, i.e. a load with no resistance of its own; a real load burns most of it in its own winding. "
   f"Decay time with only the diode drop opposing it: L x I / VF, with VF about {vf:.2f} V at {I_MAX:.2f} A (interpolated between the FSV12100V's 0.33 V at 1 A [curve] and 0.485 V at 5 A typ, `fsv12100v.md`).\n")
@@ -402,6 +408,37 @@ P(f"- **The -0.3 V limit is not met by any Schottky at this current.** About {vf
   "TI recommends exactly this diode while giving -0.3 V with no pulse allowance (p.7, p.31): the datasheet does not reconcile the two. With the diode the pin sees about -0.4 to -0.5 V for milliseconds instead of tens of volts negative. "
   "Logged as a concern; a bench capture of OUT at turn-off with an inductive load is the check.")
 P("- A reversed load plug conducts through this diode (`tps1663.md` concern 7): the eFuse then sees a short and limits, so the diode carries the limit current for up to 202 ms, inside the same ratings.\n")
+
+P("### 6.1 The chosen diode: SS54 (D1301, D1302)\n")
+t_dec = 5e-3 * I_MAX / vf                      # longest decay of the design case (low drop)
+t_dec_ss = 5e-3 * I_MAX / SS_VF_5A             # with the SS54's maximum drop
+i2t_pulse = I_MAX ** 2 * t_dec / 3             # linear decay from I_MAX to zero
+i2t_rated = SS_IFSM ** 2 * SS_T_IFSM / 2       # half sine
+p_leak = [VBUS[2] * i for i in SS_IR]
+P(f"`ss54.md` (MDD sheet p.1): {SS_VR:.0f} V, {SS_IF:.0f} A average, surge {SS_IFSM:.0f} A (8.3 ms single half sine), forward voltage {SS_VF_5A} V maximum at {SS_IF:.0f} A, "
+  f"reverse current {SS_IR[0]*1e3:.0f} mA maximum at 25 C and {SS_IR[1]*1e3:.0f} mA at 100 C, both at rated voltage; junction to {SS_TJ:.0f} C; {SS_RTH:.0f} C/W on 5 x 5 cm pads (typical).\n")
+P("| Check | Stress (this calc) | SS54 figure | Ratio | Verdict |\n|---|---|---|---|---|")
+P(f"| Reverse voltage | {VBUS[2]} V normal; {V_TVS:.0f} V bus TVS clamp; the requirement above is {V_TVS/0.8:.1f} V or more | {SS_VR:.0f} V | {VBUS[2]/SS_VR*100:.0f} % / {V_TVS/SS_VR*100:.0f} % | pass (80 %) |")
+P(f"| **Forward voltage at the turn-off current against the OUT pin's {OUT_ABS_MIN} V** | {I_MAX:.2f} A at the instant of turn-off | {SS_VF_5A} V max at {SS_IF:.0f} A, 25 C: the bound for {I_MAX:.2f} A at 25 C. "
+  f"**At {I_MAX:.2f} A, or cold: NOT FOUND** (Fig. 3 is a typical curve: to confirm on the rendered page) | up to {SS_VF_5A/abs(OUT_ABS_MIN)*100:.0f} % of 0.3 V | "
+  f"**NOT met: OUT goes to about -{SS_VF_5A} V at worst (25 C), {(SS_VF_5A-abs(OUT_ABS_MIN))*1e3:.0f} mV beyond the limit**; more when cold. The FSV12100V interpolation above gave -{vf:.2f} V typ. Same open point as before, now with a maximum figure |")
+P(f"| Pulse: peak current | {I_MAX:.2f} A, decaying | {SS_IF:.0f} A average rating; {SS_IFSM:.0f} A surge | {I_MAX/SS_IF*100:.0f} % of the average figure; {I_MAX/SS_IFSM*100:.0f} % of the surge | pass |")
+P(f"| Pulse: duration and I2t, design case 5 mH | {t_dec_ss*1e3:.0f} ms at the maximum drop to {t_dec*1e3:.0f} ms at {vf:.2f} V; mean current {I_MAX/2:.2f} A; I2t {i2t_pulse:.2f} A2s [calc, linear decay] | {i2t_rated:.0f} A2s (120 A, 8.3 ms half sine) [calc] | {i2t_pulse/i2t_rated*100:.1f} % | pass. The pulse is longer than 8.3 ms but under the continuous rating throughout |")
+P(f"| Pulse: energy, design case | {e_des*1e3:.0f} mJ, all of it taken as heat in the diode (upper bound); mean power {SS_VF_5A*I_MAX/2:.2f} W during the decay | no pulse-energy figure; continuous: {SS_IF:.0f} A x {SS_VF_5A} V = {SS_IF*SS_VF_5A:.2f} W is inside its ratings | {SS_VF_5A*I_MAX/2/(SS_IF*SS_VF_5A)*100:.0f} % of that power, for tens of ms | pass |")
+P(f"| Pulse: 20 mH load | {0.5*20e-3*I_MAX**2*1e3:.0f} mJ over up to {20e-3*I_MAX/vf*1e3:.0f} ms | same | same current, longer | pass on current; not a single-pulse rating question |")
+P(f"| Reversed plug | limit current {I_MAX:.2f} A for up to 202 ms | {SS_IF:.0f} A average | {I_MAX/SS_IF*100:.0f} % | pass |")
+P(f"| **Leakage at {VBUS[2]} V, 85 C board (output ON)** | **NOT FOUND at this voltage and temperature.** Bound from the rated-voltage rows: {SS_IR[0]*1e3:.0f} mA (25 C), {SS_IR[1]*1e3:.0f} mA (100 C) | - | "
+  f"{p_leak[0]*1e3:.0f} mW / {p_leak[1]*1e3:.0f} mW per diode [calc] | on-state loss, see below |")
+P("")
+P(f"- **Leakage is an on-state loss, not an idle one.** The diode sits from SPn_OUT to GND: with the output off there is no voltage across it and no current (the TPS16630's own off current is in section 7). "
+  f"With the output on it leaks from the switched rail to ground. The sheet gives only {SS_IR[0]*1e3:.0f} mA at 25 C and {SS_IR[1]*1e3:.0f} mA at 100 C at 40 V; at {VBUS[2]} V it is lower by an amount the text does not give "
+  "(Fig. 2, typical: to confirm on the rendered page).")
+P(f"- At the bound: {p_leak[1]*1e3:.0f} mW per diode with the output on at 100 C, {2*p_leak[1]:.2f} W for both, against {I_TARGET**2*RON_FULL[2]:.2f} W of conduction loss in each switch (section 7). "
+  f"Self-heating {p_leak[1]:.2f} W x {SS_RTH:.0f} C/W = {p_leak[1]*SS_RTH:.0f} C [calc]: from an 85 C board that is {85 + p_leak[1]*SS_RTH:.0f} C, **over the {SS_TJ:.0f} C junction rating, and leakage rises with temperature (thermal runaway is the failure mode of a hot Schottky)**. "
+  f"With the 25 C figure it is {p_leak[0]*SS_RTH:.1f} C. The real number at {VBUS[2]} V and 85 C lies between and is NOT FOUND: this is the one check the SS54 does not pass on paper.")
+P(f"- The leakage is read as load by IMON: {SS_IR[0]*1e3:.0f} to {SS_IR[1]*1e3:.0f} mA of indicated current at the bound ({SS_IR[1]/I_TARGET*100:.1f} % of {I_TARGET} A), and it counts against the current limit by the same amount.")
+P(f"- For comparison the FSV12100V: about 3 uA at 14.6 V and 25 C, 150 to 250 uA typ at 75 C [curve] (`fsv12100v.md`), 0.485 V typ at 5 A; stock 956. The SS54 is a JLC Basic part with 1.4 million in stock.")
+P(f"- The junction rating is {SS_TJ:.0f} C (SS52 to SS54 column): on an 85 C board that leaves {SS_TJ-85:.0f} C; our own rule of 105 C leaves {105-85:.0f} C, i.e. {20/SS_RTH*1e3:.0f} mW of continuous dissipation per diode on the sheet's pad area.\n")
 
 # ---------------------------------------------------------------- 7. dissipation
 P(f"## 7. Dissipation in each switch at {I_TARGET} A, 85 C board\n")
@@ -439,8 +476,10 @@ C = [
     f"**With the op-amp rail dead and the bus up, the op-amp's output state is not specified** (section 3.3). The input current is bounded ({i_d_norm*1e6:.0f} uA, {i_d_fault*1e3:.2f} mA in a fault) and the state cannot stand, because VLOAD needs LOAD_EN, which is fed from the same rail. No datasheet figure covers the ADC pad in that moment.",
     f"**Latch-off needs firmware to reset it, and one FLT line serves both outputs.** Reset = SPn_EN low >= 10 ms (ASSUMED; minimum not in the datasheet summary) then high. Each retry into a short is up to {p_lim*T_CL[2]:.1f} J. "
     "Identifying the tripped output rests on sampling IMON inside the 129 ms window; FLT behaviour while latched is NOT FOUND and needs a bench check.",
-    f"**OUT goes to about -{vf:.2f} V during inductive turn-off even with the Schottky fitted**, against an abs min of -0.3 V with no pulse allowance (p.7). This is TI's own recommended circuit (p.31); the datasheet does not resolve it. Bench capture needed.",
-    f"**Freewheel diode part is still TBD.** Requirement: >= 40 V, {I_MAX:.2f} A decaying pulse, {e_des*1e3:.0f} mJ for the assumed 5 mH load. FSV12100V (stock 956) is the only candidate with a datasheet file; a cheaper 40 V 3 A-class part needs its datasheet read first.",
+    f"**OUT goes to as much as -{SS_VF_5A} V during inductive turn-off with the SS54 fitted** ({SS_VF_5A} V max at 5 A, 25 C; no figure at {I_MAX:.2f} A or cold), against an abs min of -0.3 V with no pulse allowance (p.7). This is TI's own recommended circuit (p.31); the datasheet does not resolve it. Bench capture needed.",
+    f"**Freewheel diodes D1301 / D1302 = SS54 (PROPOSED): voltage and pulse pass, hot leakage does not pass on paper.** {V_TVS/SS_VR*100:.0f} % of 40 V; {I_MAX:.2f} A decaying against 5 A average and 120 A surge; {e_des*1e3:.0f} mJ for the assumed 5 mH load. "
+    f"Leakage with the output on is given only at 40 V: 1 mA at 25 C, 50 mA at 100 C. At that bound a diode dissipates {VBUS[2]*SS_IR[1]:.2f} W and heats itself by {VBUS[2]*SS_IR[1]*SS_RTH:.0f} C, past its {SS_TJ:.0f} C junction rating from an 85 C board (section 6.1). "
+    "Either the typical curve at 14.6 V is read and shows a safe figure, or the 85 C board case is ruled out for the spare outputs, or a lower-leakage part is used (FSV12100V: 150 to 250 uA typ at 75 C).",
     "**The inductive load is assumed.** No file says what will be plugged into the spare outputs; the 5 mH design case is mine. A larger inductance only lengthens the pulse (the current is capped by the limit).",
     f"**IMON below 0.6 A is unspecified** (p.9, p.12): a camera or fan drawing 0.1 to 0.5 A is read with unknown accuracy whatever is done about the ADC loading.",
     f"**Dissipation is fine: {p_main:.2f} W and about {T_BOARD + PSI_JB*p_main:.0f} C at {I_TARGET} A on an 85 C board**, but `calcs/thermal.md` counts them at 3 A (0.48 W max each); at {I_TARGET} A the pair is {2*p_main:.2f} W.",
@@ -459,13 +498,21 @@ for s in ("A current figure for the spare outputs in `SPEC.md`.",
           "TLV8802: a common-mode range row at 3.3 V (the row is at 5 V; at 3.3 V there is the offset test point at V+ - 0.9 V and the typical curve of Fig. 4); maximum input bias current; forward drop of the input clamp diodes; output behaviour with V+ at 0 V and an input held high; closed-loop output impedance or settling time into a switched capacitor.",
           "Whether a capacitor behind a series resistor on the TPS16630 IMON pin is allowed (only \"no bypass capacitor on the pin\" is stated, p.25); insulation resistance of C1303 / C1313.",
           "Any pulse allowance on the TPS16630 OUT pin's -0.3 V limit.",
+          "SS54: forward voltage at any current other than 5 A or at any temperature other than 25 C; leakage at any voltage other than 40 V or between 25 and 100 C; a surge rating for pulses other than 8.3 ms (Figs. 2, 3, 5 of the sheet: to confirm on the rendered page).",
           "The pad voltage an RP2350 A2 pin settles at with 4.7 k to ground and its input buffer on; a maximum for the E9 leak (120 uA is typical).",
           "The loads that will use the spare outputs (inductance, inrush, steady current)."):
     P(f"- {s}")
 P("")
 
 out[CHANGES_AT:CHANGES_AT] = [
-    "## Changes in this revision (2026-11-29, after F-40; answers CRITIC intent revision M7)\n",
+    "## Changes in this revision (2026-11-30, freewheel diodes D1301 / D1302 = SS54)\n",
+    f"1. **New section 6.1:** the SS54 (`ss54.md`) against the calc's own turn-off case. Reverse voltage {V_TVS/SS_VR*100:.0f} % of 40 V: pass. Pulse: {I_MAX:.2f} A decaying over up to {5e-3*I_MAX/vf*1e3:.0f} ms, {e_des*1e3:.0f} mJ, "
+    f"{I_MAX/SS_IF*100:.0f} % of the 5 A average figure and {I_MAX**2*(5e-3*I_MAX/vf)/3/(SS_IFSM**2*SS_T_IFSM/2)*100:.1f} % of the surge I2t: pass.",
+    f"2. **Forward voltage:** {SS_VF_5A} V maximum at 5 A, 25 C, against the TPS16630 OUT pin's -0.3 V: not met (was \"about -{vf:.2f} V\" from the FSV12100V typical curve). No figure at {I_MAX:.2f} A or cold.",
+    f"3. **Leakage:** not an idle item (no voltage across the diode with the output off). With the output on, bound {SS_IR[0]*1e3:.0f} mA (25 C) to {SS_IR[1]*1e3:.0f} mA (100 C) from the 40 V rows: {VBUS[2]*SS_IR[0]*1e3:.0f} to {VBUS[2]*SS_IR[1]*1e3:.0f} mW per diode; "
+    f"at the hot bound the self-heating ({VBUS[2]*SS_IR[1]*SS_RTH:.0f} C) passes the {SS_TJ:.0f} C junction rating from an 85 C board. Figure at 14.6 V and 85 C: NOT FOUND.",
+    "4. CONCERNS 5 and 6 rewritten in place for the chosen part; one NOT FOUND line added. Nothing else is recalculated.\n",
+    "### Earlier revision (2026-11-29, after F-40; answers CRITIC intent revision M7), kept\n",
     "1. **Sections 2 to 4 rewritten for the circuit now in `B13_spares.yaml`:** R(IMON) 20.0 k, 10 k + 100 nF into the TLV8802 follower U1303, 1 k to the ADC, no clamp diodes. "
     "The option table (A / B / C) and the clamp-diode leakage table of the earlier issue are gone; one line in section 3 keeps the reason for the buffer.",
     f"2. **M7 (a), input range:** follower range {VCM_LO:.3f} V at a {V3[0]} V rail; full scale in current limit {v_fs:.3f} V, {m_fs*1e3:.0f} mV inside ({m_fs/VCM_LO*100:.1f} %). Fast trips are filtered out ({dv_fast*1e3:.0f} mV). "

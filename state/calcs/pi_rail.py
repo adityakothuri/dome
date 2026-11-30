@@ -114,6 +114,14 @@ UF3_RC_MAX, UF3_CRIMP_MAX = 10e-3, 5e-3
 RC_BOARD = (5e-3, 10e-3)              # ASSUMED typ, max: board-end crimp contact (connector not chosen, no datasheet in repo)
 RC_PI = (10e-3, 20e-3)                # ASSUMED typ, max: 2.54 mm crimp socket on the Pi header pin (no datasheet in repo)
 R_PCB = (1e-3, 2e-3)                  # ASSUMED typ, max each way: board copper between buck, FET and connector
+# Isolation link JP1002 = Bourns CSS2H-2512R-1L00F used as a link (B10_pi.yaml, PROPOSED 2026-11-30; state/OPEN_PARTS.md section 4).
+# state/datasheets/css2h-2512r-1l00f.md section 3 (p.1): 1.0 mohm, +/-1 %, 5 W at a 70 C terminal; section 5 (p.1): TCR including terminals +/-75 ppm/C.
+# It sits between PI_5V_BUCK (where FB is taken) and PI_5V_ANODE, so its drop is outside the regulation loop.
+JP_R, JP_TOL, JP_TCR, JP_P = 1.0e-3, 0.01, 75e-6, 5.0
+R_LINK = (JP_R, JP_R * (1 + JP_TOL + JP_TCR * (T_BOARD - 25)))   # typ, max at a 60 C board [calc]; solder joints are inside the ASSUMED R_PCB
+L_FOOTPRINT = "dome-a-local:L_Sunlord_MWSA1004S_11.0x10.0mm"      # state/footprints.json, part MWSA1004S-3R3MT (drawn 2026-11-30, verdict PASS)
+L_FOOTPRINT_OLD = "copper-lcsc:IND-SMD_L11.5-W10.0_FXL1040"       # same entry, "previous": imported, verdict FAIL
+OLD_DROP = (0.104, 0.190, 0.211)      # typ / worst / sensitivity drop of the previous issue (state/calcs/pi_rail.md before this revision), V
 V_HDR_MIN = 5.0                       # SPEC 1.3 / MEC-001c: >= 5.0 V at the Pi header at 5 A
 # Pi 5 limits at the header (state/datasheets/rpi5.md section 2 items 4 and 6, concerns 2 and 3)
 PI_UV_NOM, PI_UV_TOL = 4.63, 0.05     # [DOC-PSU] / [DOC-CFG]: low-voltage detection "below 4.63 V (+/-5%)": cores and GPU throttled
@@ -186,7 +194,10 @@ P(f"Harness assumption (stated, to be confirmed in `out/HARNESS.md`): **{N_5V} x
   f"(physical constant, solid copper, as `battery_side.md` section 1.3; the previous issue used 22 AWG, {AWG22_OLD:.0f} mohm/m), 80 mm (`harness_routes.json`) and the 100 mm limit of MEC-001c. "
   f"Contact resistance **ASSUMED**: board end {RC_BOARD[0]*1e3:.0f} typ / {RC_BOARD[1]*1e3:.0f} max mohm, Pi-header crimp socket "
   f"{RC_PI[0]*1e3:.0f} typ / {RC_PI[1]*1e3:.0f} max mohm. Board copper **ASSUMED** {R_PCB[0]*1e3:.0f} typ / {R_PCB[1]*1e3:.0f} max mohm each way.\n")
-P("| Case | Wire, one circuit (mohm) | One circuit with 2 contacts (mohm) | Loop resistance (mohm) | Harness + copper drop at 5 A (mV) | + FET (mV) | **Total (mV)** |\n|---|---|---|---|---|---|---|")
+P(f"Isolation link JP1002 (new in this revision): CSS2H-2512R-1L00F, {JP_R*1e3:.1f} mohm +/-{JP_TOL*100:.0f} %, +/-{JP_TCR*1e6:.0f} ppm/C including terminals (`css2h-2512r-1l00f.md` sections 3 and 5, p.1), in series between the buck output "
+  f"(PI_5V_BUCK, where the feedback divider is taken) and the ideal-diode FET (PI_5V_ANODE), so the loop does not correct its drop: {I_PI*R_LINK[0]*1e3:.1f} mV typical, "
+  f"{I_PI*R_LINK[1]*1e3:.2f} mV at +1 % and a {T_BOARD:.0f} C board, at 5 A; nothing at no load [calc].\n")
+P("| Case | Wire, one circuit (mohm) | One circuit with 2 contacts (mohm) | Loop resistance (mohm) | Harness + copper drop at 5 A (mV) | + link JP1002 (mV) | + FET (mV) | **Total (mV)** |\n|---|---|---|---|---|---|---|---|")
 cases = {}
 for name, L, T, n5, ng, worst in (("typical: 80 mm, 20 C, typ contacts", 80, 20, N_5V, N_GND, False),
                                   ("worst: 100 mm, 60 C, max contacts", 100, 60, N_5V, N_GND, True),
@@ -195,11 +206,15 @@ for name, L, T, n5, ng, worst in (("typical: 80 mm, 20 C, typ contacts", 80, 20,
                                    100, 60, N_5V, N_GND, "spec")):
     rw, per, loop = harness(L, T, n5, ng, bool(worst), (UF3_RC_MAX + UF3_CRIMP_MAX) if worst == "spec" else None)
     vf = VAK_REG[2] if worst else VAK_REG[1]
-    tot = I_PI * loop + vf
+    v_link = I_PI * R_LINK[1 if worst else 0]
+    tot = I_PI * loop + v_link + vf
     cases[name] = tot
-    P(f"| {name} | {rw*1e3:.2f} | {per*1e3:.1f} | {loop*1e3:.1f} | {I_PI*loop*1e3:.0f} | {vf*1e3:.0f} | **{tot*1e3:.0f}** |")
+    P(f"| {name} | {rw*1e3:.2f} | {per*1e3:.1f} | {loop*1e3:.1f} | {I_PI*loop*1e3:.0f} | {v_link*1e3:.1f} | {vf*1e3:.0f} | **{tot*1e3:.0f}** |")
 drop_typ, drop_max, drop_4x, drop_spec = list(cases.values())
 P("")
+P(f"- **JP1002 adds {I_PI*R_LINK[0]*1e3:.1f} to {I_PI*R_LINK[1]*1e3:.1f} mV at 5 A**: totals {drop_typ*1e3:.0f} mV typical and {drop_max*1e3:.0f} mV worst (were {OLD_DROP[0]*1e3:.0f} and {OLD_DROP[1]*1e3:.0f} without the link). "
+  f"Loss in the link {I_PI**2*R_LINK[1]*1e3:.0f} mW at 5 A = {I_PI**2*R_LINK[1]/JP_P*100:.1f} % of its {JP_P:.0f} W (terminal at or below 70 C; about 4.25 W at an 85 C terminal [curve], same file section 4). "
+  f"The intent asks for >= 6.3 A and <= 2 mohm: {JP_R*1e3:.0f} mohm meets the second; the sheet gives no current rating, only power (sqrt(5 W / 1 mohm) = 70.7 A is arithmetic, `css2h-2512r-1l00f.md` section 3).")
 P(f"- The drop is dominated by the **assumed contact resistances**, not by the wire ({harness(100,60,N_5V,N_GND,True)[0]*1e3:.1f} mohm of "
   f"wire against {(RC_BOARD[1]+RC_PI[1])*1e3:.0f} mohm of contacts per circuit in the worst row). The real connector datasheets decide this number.")
 P(f"- With {HARNESS_AWG} AWG the wire is {harness(100,60,N_5V,N_GND,True)[0]*1e3:.2f} mohm per circuit in the worst row against {AWG22_OLD*1e-3*0.1*(1+CU_TC*40)*1e3:.2f} mohm with 22 AWG: "
@@ -290,7 +305,7 @@ P(f"**The Pi's real limits at the header (`rpi5.md` section 2, concerns 2 and 3)
 P(f"What is included: VFB {VFB_FULL[0]} to {VFB_FULL[2]} V over -40 to 150 C (`tps56837.md` p.5), 0.1 % resistors both ways, the ideal-diode FET drop "
   f"({VAK_REG[0]*1e3:.0f} mV minimum at no load, {VAK_REG[2]*1e3:.0f} mV maximum at 5 A, section 2), and the harness assumption of section 2 "
   f"(loop {harness(80,20,N_5V,N_GND,False)[2]*1e3:.1f} mohm typical, {harness(100,60,N_5V,N_GND,True)[2]*1e3:.1f} mohm worst, ASSUMED contacts): "
-  f"{drop_typ*1e3:.0f} mV typical and {drop_max*1e3:.0f} mV worst at 5 A including the FET. "
+  f"{drop_typ*1e3:.0f} mV typical and {drop_max*1e3:.0f} mV worst at 5 A including the FET and the isolation link JP1002 ({I_PI*R_LINK[1]*1e3:.1f} mV worst). "
   "Not included, because no number has been read: output ripple, load-step overshoot and undershoot, the Eco-mode light-load offset, line and load regulation (Figures 7-3, 7-4, p.21).\n")
 r6e, r7e = best_single_pair()
 opts = [("A: SPEC value 5.10 V", 75.0e3, R7, "75 k"),
@@ -321,7 +336,7 @@ P(f"- Option A (5.10 V) can put the header at {aA[0]-drop_max:.2f} V at 5 A with
 P(f"- **The SPEC's \"{V_HDR_MIN:.1f} V at the header at 5 A\" cannot be guaranteed under a {PI_CEIL} V ceiling with this harness assumption.** It needs a nominal of {need_typ:.2f} V "
   f"(typical drop) to {need_worst:.2f} V (worst drop), against a ceiling-limited maximum of {nom_max_ceil:.3f} V. To guarantee it at {nom_max_ceil:.3f} V the total drop at 5 A "
   f"must be under {(nom_max_ceil*(1-tol_low)-V_HDR_MIN)*1e3:.0f} mV, i.e. a loop resistance under "
-  f"{(nom_max_ceil*(1-tol_low)-V_HDR_MIN-VAK_REG[2])/I_PI*1e3:.0f} mohm after the FET's {VAK_REG[2]*1e3:.0f} mV [calc]; the assumption here is "
+  f"{((nom_max_ceil*(1-tol_low)-V_HDR_MIN-VAK_REG[2])/I_PI-R_LINK[1])*1e3:.0f} mohm after the FET's {VAK_REG[2]*1e3:.0f} mV and the link's {R_LINK[1]*1e3:.2f} mohm [calc]; the assumption here is "
   f"{harness(80,20,N_5V,N_GND,False)[2]*1e3:.0f} to {harness(100,60,N_5V,N_GND,True)[2]*1e3:.0f} mohm. Either the SPEC line becomes \"above the Pi's under-voltage threshold\", "
   "or the harness is made lower-resistance (more 5 V and GND circuits, measured contacts), or a ceiling above 5.25 V is accepted on evidence. Decision for Adi.")
 P(f"- **RECOMMENDED: option D, R6 = 75.0 k + 1.00 k in series (76.0 k), R7 = {fmt(R7)}, all 0.1 %: nominal {aD[1]:.3f} V.** Buck output {aD[0]:.3f} to {aD[2]:.3f} V. "
@@ -336,6 +351,25 @@ P(f"- The margins are {(aD[0]-drop_max-PI_FLOOR)*1e3:.0f} and {(PI_CEIL-aD[2]+VA
 P(f"- **Sensitivity to the board-end connector's specification limits** (section 2, last row: 10 mohm contact + 5 mohm crimp, maximum initial): worst drop {drop_spec*1e3:.0f} mV instead of {drop_max*1e3:.0f} mV; "
   f"option D's header at 5 A in the worst corner would be {aD[0]-drop_spec:.3f} V, {abs(aD[0]-drop_spec-PI_FLOOR)*1e3:.0f} mV {'above' if aD[0]-drop_spec >= PI_FLOOR else '**UNDER**'} the {PI_FLOOR:.2f} V floor. "
   "The baseline assumption (10 mohm maximum at that end) is therefore not covered by the maker's own limit; the set point is NOT changed here.")
+sp_rows = []
+for r20 in sorted([v * 1e2 for v in series(96) if 9.0 <= v < 10.0] + [v * 1e3 for v in series(96) if 1.0 <= v <= 1.16]):
+    mf_, mc_ = margins(75.0e3 + r20, R7)
+    sp_rows.append((r20, vout(0.6, 75.0e3 + r20, R7), mf_, mc_))
+best_sp = max(sp_rows, key=lambda r: min(r[2], r[3]))
+mfD, mcD = margins(76.0e3, R7)
+P(f"- **Does {aD[1]:.3f} V still stand with JP1002 in the path? Yes.** The link takes {I_PI*R_LINK[1]*1e3:.0f} mV from the floor margin only (it carries no current at no load): "
+  f"**{mfD*1e3:.0f} mV above the {PI_FLOOR:.2f} V floor (was 22 mV), {mcD*1e3:.0f} mV under the {PI_CEIL} V ceiling (unchanged)**. The slot for the nominal is now {nom_min_floor:.3f} to {nom_max_ceil:.3f} V "
+  f"({(nom_max_ceil-nom_min_floor)*1e3:.0f} mV wide; its middle is {(nom_min_floor+nom_max_ceil)/2:.4f} V). The two margins are now within {abs(mfD-mcD)*1e3:.1f} mV of each other, so no move helps:\n")
+P("| R1020 (E96, 0.1 %, in series with R1002 75.0 k) | Nominal (V) | Margin to the floor (mV) | Margin to the ceiling (mV) | Smaller margin (mV) |\n|---|---|---|---|---|")
+for r20, vn, mf_, mc_ in sp_rows:
+    if abs(r20 - 1000) <= 80:
+        tag = " (**as drawn**)" if abs(r20 - 1000) < 1 else (" (best)" if r20 == best_sp[0] else "")
+        P(f"| {fmt(r20)}{tag} | {vn:.4f} | {mf_*1e3:+.1f} | {mc_*1e3:+.1f} | {min(mf_, mc_)*1e3:+.1f} |")
+P("")
+P(f"- The best E96 value for R1020 on these numbers is **{fmt(best_sp[0])}** (smaller margin {min(best_sp[2], best_sp[3])*1e3:.1f} mV)"
+  + (": the value in `B10_pi.yaml`. **No resistor change is proposed; the intent block is untouched.**" if abs(best_sp[0] - 1000) < 1 else
+     f" against {min(mfD, mcD)*1e3:.1f} mV as drawn: R1020 1.00 k -> {fmt(best_sp[0])} 0.1 % would be the change. **Not applied: the intent block is untouched.**")
+  + f" One E96 step either way moves the nominal by about {abs(sp_rows[[r[0] for r in sp_rows].index(1000.0) + 1][1] - aD[1])*1e3:.1f} mV, more than the imbalance.")
 P("- Use 0.1 % resistors: 1 % parts widen the output by about +/-1.8 % of the ratio term, more than the whole slot.")
 P("- Cheaper than moving the set point is lowering the drop: confirm the real contact resistances, use the heaviest wire the Pi-end terminal accepts, keep the harness at 80 mm.")
 P("- Feed-forward branch across R6: 150 pF in series with 0 ohm, as TI's 5 V row (100 to 200 pF, Table 7-2, p.19). TI's 49.9 ohm loop-injection resistor above R6 (R5, p.17) is kept for bench loop measurement.")
@@ -370,7 +404,9 @@ P(f"- Peak in an overload or short: valley limit maximum {ILIM1[2]} A + ripple {
 P(f"- **Part: Sunlord MWSA1004S-3R3MT** (LCSC C408483, JLC Extended, assembly stock 1,657 on 2026-11-29, about $0.27). Moulded metal-alloy, "
   f"3.3 uH +/-20 %, DCR {L_DCR_MAX*1e3:.1f} mohm max, saturation current {L_ISAT[0]} A (\"Max.\" column) / {L_ISAT[1]} A typ, heat-rating current "
   f"{L_IRMS[0]} A / {L_IRMS[1]} A (p.8); 10.0 +/-0.3 x 11.0 +/-0.5 x 3.8 +/-0.2 mm, so {L_H_MAX:.1f} mm max against the {HEIGHT_LIMIT:.1f} mm limit (p.2); "
-  f"-40 to +{L_T_MAX:.0f} C including self-heating (p.1).")
+  f"-40 to +{L_T_MAX:.0f} C including self-heating (p.1). "
+  f"Footprint: `{L_FOOTPRINT}` (`state/footprints.json`, drawn 2026-11-30 from the Sunlord land table, two pads 4.1 x 4.1 mm with a 5.4 mm gap, verdict PASS); "
+  f"it replaces the imported `{L_FOOTPRINT_OLD}`, which failed the footprint check and must not be used.")
 P(f"  - Heating: {irms:.2f} A RMS is {irms/L_IRMS[0]*100:.0f} % of the {L_IRMS[0]} A rating (pass). Copper loss {irms**2*L_DCR_MAX:.2f} W at 25 C, "
   f"about {irms**2*L_DCR_MAX*(1+CU_TC*75):.2f} W at a 100 C winding (ASSUMED copper coefficient). Core loss: not in the catalogue.")
 P("")
@@ -428,7 +464,7 @@ P(f"- **In-stock alternative that passes the 80 % rule: Vishay IHLP4040DZER3R3M0
   f"heat rating {IHLP_IHEAT:.1f} A (40 C rise, typ), **saturation {IHLP_ISAT} A (inductance down about 20 %, typ)**, 10.16 x 10.16 mm body, {IHLP_H_MAX:.1f} mm max, -55 to +125 C, 75 V across the part. "
   f"Fault peak with a -20 % part taken at a full 20 % roll-off: {ILIM1[2]} + {r_ihlp:.2f} = {pk_ihlp:.1f} A = **{pk_ihlp/IHLP_ISAT*100:.0f} % of {IHLP_ISAT} A: passes.** "
   f"RMS {irms:.2f} A is {irms/IHLP_IHEAT*100:.0f} % of its heat rating. Cost: copper loss {irms**2*IHLP_DCR[1]:.2f} W against {irms**2*L_DCR_MAX:.2f} W, a different pad pattern "
-  "(\"Typical Pad Layout\", p.1), and a stock of 509, only just over the 500 floor. Both of its current figures are typical, not guaranteed; its saturation curve (p.2 onward) was not read.")
+  f"(\"Typical Pad Layout\", p.1) from `{L_FOOTPRINT}`, and a stock of 509, only just over the 500 floor. Both of its current figures are typical, not guaranteed; its saturation curve (p.2 onward) was not read.")
 P("- Other in-stock 3.3 uH parts of the same 10 x 10 x 4 mm class (cjiang FXL1040-3R3-M, C167229, stock 1,622; Sunltech SLO1040H3R3MTT, C207850, stock 1,721) are listed by JLC at "
   "16 A saturation, the same class as the Sunlord part's typical figure; their datasheets were downloaded but not read, so they are not offered as passing. "
   "Bourns SRP7028A-3R3M (C913186): 12 A saturation, 6 A rated, too close to 5 A. TDK SPM6530T-3R3M (C76856): not read. Sunlord MWSA1205S-3R3MT: stock 85. TI's own EVM part Wurth 744325330 is not stocked at JLC.\n")
@@ -785,7 +821,7 @@ bom = [
     ("R7 (FB bottom)", fmt(R7), "0.1 %", "generic", ""),
     ("C10 + R8 (feed-forward)", "150 pF + 0 ohm", "C0G 50 V", "generic", "TI 5 V row"),
     ("R5 (loop injection)", "49.9 ohm", "1 %", "generic", "TI EVM"),
-    ("L1", "3.3 uH", "Sunlord MWSA1004S-3R3MT, 12.8 A sat, 11.8 mohm, 4.0 mm", "C408483, 1,657", "fails the 80 % rule in a fault (section 4); alternative IHLP4040DZER3R3M01, C845075, 509"),
+    ("L1", "3.3 uH", f"Sunlord MWSA1004S-3R3MT, 12.8 A sat, 11.8 mohm, 4.0 mm; footprint `{L_FOOTPRINT}`", "C408483, 1,657", "fails the 80 % rule in a fault (section 4); alternative IHLP4040DZER3R3M01, C845075, 509"),
     ("C out (buck side)", "3 x 22 uF", "25 V X7R 1210 GRM32ER71E226KE15L", "C21397, 83,929", ""),
     ("C out (Pi side of FET)", "22 uF + 0.1 uF", "25 V X7R 1210 + 50 V X7R 0402", "C21397", "LM74700 CATHODE cap"),
     ("C in", f"{N_IN} x 10 uF + 0.1 uF", "50 V X7R 1206 CL31B106KBHNNNE + 50 V X7R 0402", "C89632, 455,617", f"was {N_IN_OLD}; 0.1 uF across pins 8 / 9"),
@@ -799,13 +835,23 @@ bom = [
     ("Q (ideal diode)", "BSC014N04LS", "40 V, 1.9 mohm max at 4.5 V, TDSON-8", "C2760081, 7,554", "source = buck output"),
     ("C VCAP", "0.1 uF", "50 V X7R 0603", "generic", "VCAP to ANODE"),
     ("C ANODE", "from the buck output caps", ">= 22 nF required", "", "p.5"),
+    ("JP1002 (isolation link)", "1.0 mohm 1 %", "Bourns CSS2H-2512R-1L00F, 2512 metal strip, 5 W; footprint `dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin` (`footprints.json`)", "C4175647, 2,288 (2026-11-30, `OPEN_PARTS.md`)", f"PI_5V_BUCK to PI_5V_ANODE; {I_PI*R_LINK[1]*1e3:.1f} mV at 5 A (section 2)"),
 ]
 for r in bom:
     P("| " + " | ".join(r) + " |")
 P("")
 
 out[CHANGES_AT:CHANGES_AT] = [
-    "## Changes in this revision (2026-11-29, after D-014, D-016 F1 rev 3, F-39, F-40)\n",
+    "## Changes in this revision (2026-11-30, isolation link JP1002 and inductor footprint)\n",
+    f"1. **JP1002 (CSS2H-2512R-1L00F, {JP_R*1e3:.0f} mohm, `css2h-2512r-1l00f.md`) is in the drop from the buck to the header** (section 2, new column): +{I_PI*R_LINK[0]*1e3:.1f} mV typical, +{I_PI*R_LINK[1]*1e3:.2f} mV worst at 5 A. "
+    f"Totals {drop_typ*1e3:.0f} / {drop_max*1e3:.0f} mV (were {OLD_DROP[0]*1e3:.0f} / {OLD_DROP[1]*1e3:.0f}); sensitivity row {drop_spec*1e3:.0f} mV (was {OLD_DROP[2]*1e3:.0f}).",
+    f"2. **Header-voltage table and margins recomputed** (section 3): option D, {aD[1]:.3f} V: header {aD[0]-drop_max:.3f} V worst at 5 A (was 4.884), margin to the {PI_FLOOR:.2f} V floor {(aD[0]-drop_max-PI_FLOOR)*1e3:.0f} mV (was 22), "
+    f"margin to the {PI_CEIL} V ceiling {(PI_CEIL-aD[2]+VAK_REG[0])*1e3:.0f} mV (unchanged: the link carries nothing at no load).",
+    f"2a. **The sensitivity case changes sign:** with the Micro-Fit specification limits at the board end the worst-corner header is {aD[0]-drop_spec:.3f} V, {abs(aD[0]-drop_spec-PI_FLOOR)*1e3:.0f} mV {'above' if aD[0]-drop_spec >= PI_FLOOR else 'UNDER'} the {PI_FLOOR:.2f} V floor (it was 4.863 V, 1 mV above). Still a sensitivity row, not the baseline.",
+    f"3. **The {aD[1]:.3f} V set point stands**; a table of the neighbouring E96 values for R1020 shows no value with a larger smaller-margin (section 3). No resistor change, `B10_pi.yaml` untouched.",
+    f"4. **Inductor footprint named from `state/footprints.json`:** `{L_FOOTPRINT}` (section 4, BOM). BOM row added for JP1002.",
+    "5. Nothing else is recalculated; later sections that quote the header voltage follow the new drop automatically.\n",
+    "### Earlier revision (2026-11-29, after D-014, D-016 F1 rev 3, F-39, F-40), kept\n",
     f"0. **F-40: EN pull-down R1007 and shutdown-stage pull-down R1019 are {fmt(R_EN_PD)}** (were {fmt(R_EN_PD_F39)}). Section 7 recomputed: EN at the erratum's 120 uA {(E9_LEAK + EN_IP) * R_EN_PD:.3f} V "
     f"({(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD)*1e3:.0f} mV under the {EN_FALL_MIN:.2f} V off level; was {(EN_FALL_MIN-(E9_LEAK + EN_IP) * R_EN_PD_F39)*1e3:.0f} mV); force-on divider R1022 / R1007 {fo[0]:.2f} V at {V3_HI} V, {fo[2]:.2f} V worst at a {V3_LO} V rail "
     f"against the {EN_RISE_MAX} V threshold maximum ({fo[2]/EN_RISE_MAX:.2f} x; was {fo_old[2]/EN_RISE_MAX:.2f} x); R1007 load {3.3/R_EN_PD*1e3:.2f} mA while the Pi is on. New line on the Q1002 gate: {E9_LEAK * R_SHDN_PD:.2f} V against the NX138BK's {NX_VTH_MIN_25} V minimum threshold, not met on numbers. "
