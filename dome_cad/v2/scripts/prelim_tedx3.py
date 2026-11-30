@@ -7,7 +7,12 @@ where the board band leaves a 21 mm bay each side. Each wing (LF-H pack flat, TE
 pack and dock need and sits at the bottom of A's side.
 
 Run: .venv/bin/python v2/scripts/prelim_tedx3.py [--no-dish] [--no-render]
-Blocks and shells only: no seals, screws, latch plate tie-in, wing catch, kickstand, Starlink leads.
+Ports are real parts at datasheet sizes (refs/connectors/PARTS.md), all on one line on A's side walls above the wings:
+left (seen from behind) Phoenix 1456093 M8 socket for the AudioMoth and a Gore PolyVent XS; right E-Switch PV0 12 mm
+button with light ring and a Lapp SKINTOP M12 gland for the solar lead. Each wing is held by its magnetic dock, a tongue
+near the bottom and two flush M3 screws through tabs on its lid into A's wall top. The Starlink leads leave A through a
+grommet in the end wall of the plug tunnel. Backs of A and the wings are flush.
+Not modelled: seals, lid screws, latch plate tie-in, kickstand, the leads themselves.
 """
 import json
 import math
@@ -57,14 +62,16 @@ A_IN = A_TOP - LID_T
 WING_YTOP = Y_BOT + 156.0                                         # the wing is only as tall as its pack and dock need
 WPK = dict(x=(WING_X[0] + 3.1, WING_X[0] + 74.1), y=(Y_BOT + 3.1, Y_BOT + 113.1))
 WPK_D0 = hmax(WPK["x"][0] - 1.5, 130.5, WPK["y"][0], WPK["y"][1] + 1.5) + 1.0 + 1.6 + 0.3
-WING_TOP = WPK_D0 + 39.0 + 0.5 + 1.6
+WING_TOP = max(WPK_D0 + 39.0 + 0.5 + 1.6, A_TOP)                  # flush with A's back
 DOCK = dict(y=(WING_YTOP - 40.5, WING_YTOP - 2.5), d=22.0)                              # 6-pin magnetic connector (38 long: 2 + 2 power, 2 for the wing pack's temperature sensor) on A's side wall: above the wing's pack, under A's board
 GAP_ON = 3.0
 BACK_CH, WING_FACET, R_OUT = 3.0, 34.0, 7.0                        # TEDx edge treatment
-PORT_D = max(hmax(A_HALF - 24, A_HALF, -32, -10), 0) + 1.0 + FLOOR + 9.5 + 0.5   # port centre height: a 19 mm nut just clear of the floor at the top corners
-
-
 PLATEAU = hmax(-A_HALF - 2, A_HALF + 2, Y_PLAT - WALL, Y_TOP + 2) + 1.0        # 1 mm over the dish's highest point under the extension
+PORT_D = (PLATEAU + FLOOR + A_IN) / 2                              # every port on one line: mid-height of the side wall over the flat step
+PORT_Y = (-22.0, 3.0)
+TAB_Y, TONGUE_Y = (-58.0, -108.0), -178.0                          # wing fixings: two screw tabs, one tongue
+
+
 
 
 def keepout(raise_d, grow):
@@ -129,12 +136,35 @@ def main():
             c = cyl((sgn * (A_HALF - WALL - st), y, d), (-sgn, 0, 0), r, l); body = c if body is None else body.fuse(c)
         base = base.cut(cyl((sgn * (A_HALF + 1), y, d), (-sgn, 0, 0), hole_r, WALL + 2))
         ports[name] = body
-    PY = -21.0                                                          # on A's side walls, above the wings' top edge
-    port("port_usb", 1, PY, PORT_D, 6.1, [(9.0, 0, 3), (7.5, 3, 8)], [(9.0, 0, 3), (6.0, 3, 15)])          # left: AudioMoth USB, vent
-    port("port_vent", 1, PY + 9.0, PORT_D + 15.5, 3.1, [(5.0, 0, 3)], [(5.0, 0, 3), (3.0, 3, 5)])
-    port("port_button", -1, PY, PORT_D, 8.1, [(9.5, 0, 2.5)], [(9.0, 0, 3), (8.0, 3, 15)])                  # right: button, solar lead
-    ports["port_buttonring"] = cyl((-(A_HALF + 2.5), PY, PORT_D), (-1, 0, 0), 6.5, 0.6)
-    port("port_pv1", -1, PY + 9.0, PORT_D + 15.5, 4.2, [(5.5, 0, 5), (4.0, 5, 40)], [(4.0, 0, 5)])
+    lo, hi = PORT_Y
+    # left: Phoenix 1456093 M8 4-pin socket (hole 10.1, nut 11 AF, flange hex 12, 5 inside) for the AudioMoth lead; Gore PolyVent XS PMF100600 (M6, cap 11.2 x 4.5, thread 7)
+    port("port_m8", 1, lo, PORT_D, 5.05, [(6.35, 0, 3.0), (5.0, 3.0, 10 - WALL - 3.0)], [(6.95, 0, 5.0), (2.2, 5.0, 6.0)])
+    port("port_vent", 1, hi, PORT_D, 3.1, [(5.6, 0, 4.5)], [(5.0, 0, 2.5), (3.0, 2.5, 7 - WALL - 2.5)])
+    # right: E-Switch PV0HW40SS (hole 12, bezel 14 x 1.5, flat button 9, body 15.4 behind the bezel, wire leads); Lapp SKINTOP ST-M 12x1.5 (30 long, thread 8, 15 AF)
+    port("port_button", -1, hi, PORT_D, 6.1, [(7.0, 0, 1.5)], [(8.0, 0, 2.5), (6.0, 2.5, 15.4 - WALL - 2.5), (2.0, 15.4 - WALL, 5.0)])
+    ports["port_buttonring"] = cyl((-(A_HALF + 1.5), hi, PORT_D), (-1, 0, 0), 4.5, 1.2)
+    ports["port_buttoncap"] = cyl((-(A_HALF + 1.5), hi, PORT_D), (-1, 0, 0), 3.7, 1.5)
+    port("port_gland", -1, lo, PORT_D, 6.15, [(8.65, 0, 9.0), (8.0, 9.0, 13.0), (3.0, 22.0, 45.0)], [(8.65, 0, 5.0), (3.0, 5.0, 10.0)])
+    # Starlink leads: grommet through the end wall of the plug tunnel, between the Pi and the board's lower edge
+    t = PV.TUNNEL
+    base = base.cut(box(-10, 10, t["y0"] - WALL - 1, t["y0"] + 1, 7.0, 14.0))
+    ports["port_grommet"] = box(-10, 10, t["y0"] - WALL - 1, t["y0"] + 1, 7.0, 14.0)
+    # wing fixings on A: a boss with an M3 insert under each lid tab, and a blind slot for the tongue
+    fix, tabs, tongue = {}, None, None
+    for sgn, n in ((1, "L"), (-1, "R")):
+        X = lambda a, b: sorted((sgn * a, sgn * b))
+        for i, y in enumerate(TAB_Y):
+            base = base.fuse(box(*X(A_HALF - WALL - 8.5, A_HALF - WALL + 0.1), y - 5, y + 5, A_IN - 9.7, A_IN))
+            notch = box(*X(A_HALF - 9.7, A_HALF + 1), y - 6.2, y + 6.2, A_IN - 1.5, A_TOP + 1)
+            base, lid = base.cut(notch), lid.cut(notch)
+            base = base.cut(cyl((sgn * (A_HALF - 5.0), y, A_IN - 1.4), (0, 0, -1), 2.0, 6.9))      # 4.0 hole for an M3 x 5.7 heat-set insert
+            fix[f"port_screw{n}{i}"] = cyl((sgn * (A_HALF - 5.0), y, A_TOP), (0, 0, -1), 2.8, 1.65).fuse(cyl((sgn * (A_HALF - 5.0), y, A_TOP - 1.65), (0, 0, -1), 1.5, 8.0))
+            if sgn > 0:
+                tb = box(A_HALF - 9.5, WING_X[0] + 0.01, y - 6, y + 6, A_IN - 1.5, A_TOP); tabs = tb if tabs is None else tabs.fuse(tb)
+        base = base.fuse(box(*X(A_HALF - WALL - 1.2, A_HALF - WALL + 0.05), TONGUE_Y - 9, TONGUE_Y + 9, 40.2, 44.8))
+        base = base.cut(box(*X(A_HALF - WALL - 0.1, A_HALF + 1), TONGUE_Y - 7.4, TONGUE_Y + 7.4, 41.2, 43.8))
+    tongue = box(A_HALF - WALL + 0.2, WING_X[0] + 0.01, TONGUE_Y - 7, TONGUE_Y + 7, 41.5, 43.5)
+    base = base.clean()
     docks = {}
     for sgn, n in ((1, "L"), (-1, "R")):
         X = lambda a, b: sorted((sgn * a, sgn * b))
@@ -163,7 +193,9 @@ def main():
         for b in names[i + 1:]:
             if a.split("_")[0] != b.split("_")[0] and BA.vol_common(inner[a], inner[b]) > 0.01:
                 clash.append(f"{a} / {b}")
-    for k, s in list(ports.items()) + list(docks.items()):
+    for k, s in list(ports.items()) + list(docks.items()) + list(fix.items()):
+        if k.startswith("port") and k not in ("port_buttonring", "port_buttoncap") and BA.vol_common(s, base) + (0 if "screw" in k else BA.vol_common(s, lid)) > 0.05:
+            clash.append(f"{k} / A shell {BA.vol_common(s, base) + BA.vol_common(s, lid):.1f} mm3")
         for a, tt in inner.items():
             if k != "port_buttonring" and BA.vol_common(s, tt) > 0.01:
                 clash.append(f"{k} / {a}")
@@ -173,6 +205,7 @@ def main():
     check("no part, port or dock body overlaps another (dock carriers also against A's shell)", not clash, ", ".join(clash))
     worst = box(BAT["x"][0] - 0.75 - 1.0, BAT["x"][1] + 0.75 + 1.0, BAT["y"][0] - 0.75 - 1.0, BAT["y"][1] + 0.75 + 1.0, BAT["d"][0], BAT["d"][1] + 1.0 + 1.0)
     hits = [k for k, sld in list(inner.items()) + list(ports.items()) + list(docks.items()) if k not in ("battery", "port_buttonring") and BA.vol_common(worst, sld) > 0.01]
+    hits += [k for k, sld in fix.items() if BA.vol_common(worst, sld) > 0.01]
     v = BA.vol_common(worst, base) + BA.vol_common(worst, lid)
     check("A's bar battery fits 1.5 mm oversize in length and width, 1 mm in thickness, with 1 mm clearance (211.5 x 73.5 x 29)", v < 0.01 and not hits, f"shell {v:.2f} mm3; touches: {', '.join(hits) or 'nothing'}")
     check("board", True, f"{BRD_AREA:.0f} mm2 (needs 7,500 to 7,900), a plain {BRD['x'][1] - BRD['x'][0]:.0f} x {BRD['y'][1] - BRD['y'][0]:.1f} rectangle beside the Pi and battery in plan, nothing stacked on the Pi; its parts end at d {t + 13:.1f}, lid inside at {A_IN:.1f}")
@@ -182,12 +215,16 @@ def main():
     wlid = wo.intersect(box(-400, 400, -400, 400, WING_TOP - 1.6, WING_TOP + 1))
     cell = box(WPK["x"][0], WPK["x"][1], WPK["y"][0], WPK["y"][1], WPK_D0, WPK_D0 + 39.0)
     target = box(WING_X[0] - 0.2, WING_X[0] + 11.3, DOCK["y"][0], DOCK["y"][1], DOCK["d"] - 4, DOCK["d"] + 4)
-    shellL = wo.cut(wlid).cut(cell).cut(target).clean()
+    shellL = wo.cut(wlid).cut(cell).cut(target).fuse(tongue).clean()
+    wlid = wlid.fuse(tabs).clean()
+    for k in fix:
+        if "screwL" in k:
+            wlid = wlid.cut(fix[k])
     check("wing pack clear of the wing's facets and chamfers", BA.vol_common(cell, wing_facets(WING_TOP)) < 0.01)
     for sgn, n in ((1, "L"), (-1, "R")):
         m = (lambda s: s) if sgn > 0 else (lambda s: s.mirror("YZ"))
         wings[f"bshell_{n}"], wings[f"lid_b{n}"], wings[f"bcell_{n}"], wings[f"btarget_{n}"] = m(shellL), m(wlid), m(cell), m(target)
-    v = BA.vol_common(shellL, base) + BA.vol_common(shellL, lid)
+    v = sum(BA.vol_common(a, b) for a in (shellL, wlid) for b in (base, lid))
     check("wing clear of A when home", v < 0.01, f"{v:.2f} mm3")
     out3 = shellL.translate(V(GAP_ON, 0, 0))
     wb = shellL.BoundingBox()
@@ -204,7 +241,10 @@ def main():
         for nm, part in (("A, +x side", base.intersect(half)), ("A, -x side (mirrored)", base.mirror("YZ").intersect(half)), ("wing, home", shellL), (f"wing, {GAP_ON:.0f} mm out", out3)):
             v, g = BA.vol_common(part, dish_d), BA.dist(part, dish_d)
             check(f"{nm} vs the dish STEP: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
-    allp = dict(base=base, lid=lid, plugs=PV.starlink_plugs(), **inner, **ports, **docks, **wings)
+        for dy in (-8.0, -16.0, -25.0):
+            v = BA.vol_common(base.intersect(half).translate(V(0, dy, 0)), dish_d)
+            check(f"A slid {-dy:.0f} mm down the dish (how the v1 lock goes on): no interference", v < 0.01, f"{v:.2f} mm3")
+    allp = dict(base=base, lid=lid, plugs=PV.starlink_plugs(), **inner, **ports, **docks, **fix, **wings)
     comp = cq.Compound.makeCompound([BA.to_dish(s) for s in allp.values()])
     cq.exporters.export(cq.Workplane(obj=comp), str(V2 / "out" / "step" / "prelim_tedx3_assembly.step"))
     (V2 / "state" / "prelim_tedx3_checks.json").write_text(json.dumps(dict(size=size, checks=CHECKS), indent=1))
@@ -216,7 +256,9 @@ def main():
         import prelim_trap_render as R
         G, T = (0.17, 0.18, 0.20), (0.55, 0.56, 0.59)
         R.COL.update(base=G, lid=G)
-        R.SUB.update(port_pv1=(0.1, 0.1, 0.1), port_usb=(0.1, 0.1, 0.1), port_button=(0.6, 0.6, 0.62), port_buttonring=(0.85, 0.9, 1.0), port_vent=(0.1, 0.1, 0.1),
+        ST = (0.62, 0.63, 0.65)
+        R.SUB.update(port_gland=(0.1, 0.1, 0.1), port_m8=ST, port_button=ST, port_buttoncap=ST, port_buttonring=(0.75, 0.9, 1.0), port_vent=(0.1, 0.1, 0.1), port_grommet=(0.1, 0.1, 0.1),
+                     **{f"port_screw{n}{i}": ST for n in "LR" for i in (0, 1)},
                      board_connectors=(0.95, 0.95, 0.9))
         for n in "LR":
             R.SUB.update({f"bshell_{n}": T, f"lid_b{n}": T, f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1), f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2)})
