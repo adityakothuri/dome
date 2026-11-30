@@ -323,3 +323,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Area 7,917 mm2 (174 x 45.5) against the 7,500 to 7,900 the PCB session asked for; it has laid a candidate floorplan on this exact outline that passes its checks. Plug room is better than in that candidate: the whole lower edge now looks over the Pi and the two bays beside it.
 - Found while answering: the tightened A left only 13.5 mm over the board, and the PCB session's fuse holder can be up to 15.0. A raised from 45.0 to 47.0 (15.5 over the board top). The wings are 48.5, so the kit's bounding box does not change. 24 of 24.
 - Not yet re-checked by the PCB session against this layout (it is paused until Adi approves).
+
+## Iteration 47, 29 Nov: more board room, A extended up the dish back (preliminary)
+- Adi: give the board more space; let the enclosure sit over the recess's upper edges so the board can extend past where it is.
+- `prelim_tedx3.py`: A's top edge moved from y -5 to y +16 (21 mm up the dish back, 3.5 mm past the dish's socket wall). Above y -8 A's underside is one flat step at 24.6, 1 mm over the dish's highest point there (the pyramid's apex, 23.6); the layout.json planes are only fitted up to the recess's top, so they are not used there. Board 174 x 66.5 = 11,571 mm2 (was 7,917; the PCB session asked for 7,500 to 7,900 and at least 44 deep). Board underside 30.5 (was 28.4) because it now passes over the apex; A back 49.1 (was 47.0), 0.6 mm above the wings' 48.5. Kit 376.8 wide x 208.5 tall; hang unchanged at 43.0. 24 of 24 checks; A 0.92 mm from Starlink's STEP.
+- Table from the height map: each extra mm of board depth is free in thickness once the apex is covered (A 49.1 from a top edge at y +5 up to y +40).
+- Consequence to design: the Starlink sockets (y +12.5) are now under A, so the plugs and their leads sit wholly under A's floor; how they are plugged in and how A slides on over them is not worked out.

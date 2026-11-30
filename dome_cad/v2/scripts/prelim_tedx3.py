@@ -33,7 +33,8 @@ def hmax(x0, x1, y0, y1):
 
 # ---------------------------------------------------------------- plan
 A_HALF = 110.6                                                    # 221.2 wide: the 210 mm bar, 3 mm of room at each end, 2.6 walls
-Y_TOP, Y_BOT = -5.0, -192.5
+Y_TOP, Y_BOT = 16.0, -192.5                                        # top edge moved 21 mm up the dish back (Adi, 29 Nov: more room for the board)
+Y_PLAT = -8.0                                                      # above this line A no longer follows the dish: its underside is one flat step over the dish's highest point there
 WING_W = 77.2
 WING_X = (A_HALF + 0.6, A_HALF + 0.6 + WING_W)
 FLOOR0 = PV.PLATE + FLOOR + 0.9                                    # 6.4: lowest level for a part on the recess floor
@@ -47,7 +48,7 @@ _bx, _by = (-105.0, 105.0), (-187.5, -115.5)
 _b0 = max(hmax(_bx[0] - 2.5, _bx[1] + 2.5, _by[0] - 2.5, _by[1] + 2.5) + 1.0 + FLOOR + 0.5, FLOOR0)   # clear of the dish back under its corners, oversize allowance included
 BAT = dict(x=_bx, y=_by, d=(_b0, _b0 + 28.0))
 # board: one rectangle across the top
-BRD = dict(x=(-87.0, 87.0), y=(-54.5, -9.0))
+BRD = dict(x=(-87.0, 87.0), y=(-54.5, Y_TOP - 4.0))
 BRD_D0 = max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0], BRD["y"][1]), PV.TUNNEL["top"]) + 1.0 + FLOOR + 3.5      # 3.5 under the board: through-hole connector tails reach 2.8 below it
 BRD_AREA = (BRD["x"][1] - BRD["x"][0]) * (BRD["y"][1] - BRD["y"][0])
 A_TOP = max(BAT["d"][1] + 1.0 + 1.0, BRD_D0 + 1.6 + 15.0 + 0.5, PI_TOP + 0.5) + LID_T     # bar allowed 1 mm oversize plus 1 mm over it; 15 mm over the board for the fuse in its holder (PCB session)
@@ -61,6 +62,14 @@ DOCK = dict(y=(WING_YTOP - 40.5, WING_YTOP - 2.5), d=22.0)                      
 GAP_ON = 3.0
 BACK_CH, WING_FACET, R_OUT = 3.0, 34.0, 7.0                        # TEDx edge treatment
 PORT_D = max(hmax(A_HALF - 24, A_HALF, -32, -10), 0) + 1.0 + FLOOR + 9.5 + 0.5   # port centre height: a 19 mm nut just clear of the floor at the top corners
+
+
+PLATEAU = hmax(-A_HALF - 2, A_HALF + 2, Y_PLAT - WALL, Y_TOP + 2) + 1.0        # 1 mm over the dish's highest point under the extension
+
+
+def keepout(raise_d, grow):
+    """prelim_vert's dish model, plus the flat step: the planes in layout.json are only fitted up to the recess's top."""
+    return PV.keepout(raise_d, grow).fuse(box(-400, 400, Y_PLAT - grow, 90, -60, PLATEAU + raise_d)).clean()
 
 
 def cyl(at, direction, r, length):
@@ -106,7 +115,7 @@ def pi_parts():
 
 def main():
     print(f"levels: Pi top {PI_TOP:.1f}, A battery {BAT['d'][0]:.1f}..{BAT['d'][1]:.1f}, board underside {BRD_D0:.1f} (parts to {BRD_D0 + 14.6:.1f}), A back {A_TOP:.1f}; wing pack {WPK_D0:.1f}..{WPK_D0 + 39:.1f}, wing back {WING_TOP:.1f}")
-    ko, koc = PV.keepout(0.0, 0.0), PV.keepout(FLOOR, WALL)
+    ko, koc = keepout(0.0, 0.0), keepout(FLOOR, WALL)
     base = a_solid(0, -60, A_IN).cut(ko).cut(a_solid(WALL, -60, A_IN + 1).cut(koc))
     lid = a_solid(0, A_IN, A_TOP)
     ports = {}
@@ -141,7 +150,7 @@ def main():
     t = BRD_D0 + 1.6
     caps = None
     for i in range(7):
-        c = cyl((-4 + 10.5 * i, -17.0, t), (0, 0, 1), 4.15, 12.0); caps = c if caps is None else caps.fuse(c)
+        c = cyl((-4 + 10.5 * i, 0.0, t), (0, 0, 1), 4.15, 12.0); caps = c if caps is None else caps.fuse(c)
     inner["board_caps"] = caps
     inner["board_inductors"] = box(-50, -38, -30, -18, t, t + 6.5).fuse(box(-32, -20, -30, -18, t, t + 6.5)).fuse(box(20, 32, -30, -18, t, t + 6.5))
     inner["board_connectors"] = box(-85, 85, -51.0, -38.2, t, t + 9.6)   # right-angle headers along the whole lower edge, set back 3.5; plugs leave over the Pi and the bays beside it                    # headers along the lower edge, facing the Pi and battery
