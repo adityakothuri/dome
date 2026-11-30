@@ -11,6 +11,11 @@ status: "PROPOSED for Gate 1. Circuit and every value from port_switch.md; nothi
 components:
   # --- port 1 (references 401 to 429) ---
   # power path: port_switch.md section 0 (circuit), section 1 (shunt on the bus side), section 11 (BOM)
+  # QUESTION (2026-11-30, pin order of the dock headers, NOT changed, connectivity untouched): two sources disagree on which circuit of J401 carries port +.
+  #   (a) this block: J401.1 = P1_PORT (port +), J401.2 = GND ("an intent choice").
+  #   (b) state/datasheets/connectors.md slot 2 (Molex 39-30-1020, MF-RA p.1 image): circuit 1 = the BOTTOM pin, nearest the board, planned as PORT-; circuit 2 (top) = PORT+.
+  #       B03_hub.yaml J301 follows (b): pack - on the board-side circuit, "same column and same sense as the 2-circuit dock ports".
+  #   If (a) is built with a harness crimped to (b), the port sees a reversed pack. Adi / the block owner must pick one and make the block, connectors.md and the harness drawing agree before capture.
   J401: {role: "B-pack port 1 header, 2 circuits", part: "Molex 39-30-1020", lcsc: C240832, value: "Mini-Fit Jr 2 circuits, right angle, peg, tin; 600 V; HCS 16 AWG terminals 12.5 A in a 2-circuit housing", pins: 2, ds: state/datasheets/connectors.md,
          note: "pin 1 = port +, pin 2 = GND: an intent choice, to be re-checked against the chosen header's numbering. Current rating NOT FOUND (port_switch.md section 3, concern 13). PROPOSED 2026-11-30 (D-014; state/OPEN_PARTS.md section 6): Molex 39-30-1020, connectors.md slot 2 (MF-RA p.2): 7.0 A against 12.5 A x 0.8 = 10.0 A with HCS 45750 terminals on 16 AWG (HCS-PS p.9) = 70 % of the derated figure; 10.72 A trip = 86 % of 12.5 A. C240832 is the supplier number in connectors.md (LCSC stock 6,500 on 2026-11-30); the JLC assembly lookup returns nothing for this part, so it is a hand-fitted or consigned part. NUMBERING CONFLICT, NOT changed here: connectors.md slot 2 plans circuit 1 (bottom, board side) = PORT- and circuit 2 (top) = PORT+, and J301 puts pack - on the board-side circuit 'same sense as the dock ports'; this block has pin 1 = port +. One of the two must change before capture"}
   R401: {role: "port 1 current shunt RSH, bus side of the FETs; terminal 1 = bus, terminal 2 = Q401 drain (shunt_wsl2512.md section 2)", part: WSL25122L000FEA, lcsc: C844899,
@@ -73,6 +78,11 @@ components:
   C409: {role: "filter capacitor at U465 AIN0 (pin 4)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # --- port 2 (references 431 to 459) ---
   # power path: port_switch.md section 0 (circuit), section 1 (shunt on the bus side), section 11 (BOM)
+  # QUESTION (2026-11-30, pin order of the dock headers, NOT changed, connectivity untouched): two sources disagree on which circuit of J431 carries port +.
+  #   (a) this block: J431.1 = P2_PORT (port +), J431.2 = GND ("an intent choice").
+  #   (b) state/datasheets/connectors.md slot 2 (Molex 39-30-1020, MF-RA p.1 image): circuit 1 = the BOTTOM pin, nearest the board, planned as PORT-; circuit 2 (top) = PORT+.
+  #       B03_hub.yaml J301 follows (b): pack - on the board-side circuit, "same column and same sense as the 2-circuit dock ports".
+  #   If (a) is built with a harness crimped to (b), the port sees a reversed pack. Adi / the block owner must pick one and make the block, connectors.md and the harness drawing agree before capture.
   J431: {role: "B-pack port 2 header, 2 circuits", part: "Molex 39-30-1020", lcsc: C240832, value: "Mini-Fit Jr 2 circuits, right angle, peg, tin; 600 V; HCS 16 AWG terminals 12.5 A in a 2-circuit housing", pins: 2, ds: state/datasheets/connectors.md,
          note: "pin 1 = port +, pin 2 = GND: an intent choice, to be re-checked against the chosen header's numbering. Current rating NOT FOUND (port_switch.md section 3, concern 13). PROPOSED 2026-11-30 (D-014; state/OPEN_PARTS.md section 6): Molex 39-30-1020, connectors.md slot 2 (MF-RA p.2): 7.0 A against 12.5 A x 0.8 = 10.0 A with HCS 45750 terminals on 16 AWG (HCS-PS p.9) = 70 % of the derated figure; 10.72 A trip = 86 % of 12.5 A. C240832 is the supplier number in connectors.md (LCSC stock 6,500 on 2026-11-30); the JLC assembly lookup returns nothing for this part, so it is a hand-fitted or consigned part. NUMBERING CONFLICT, NOT changed here: connectors.md slot 2 plans circuit 1 (bottom, board side) = PORT- and circuit 2 (top) = PORT+, and J301 puts pack - on the board-side circuit 'same sense as the dock ports'; this block has pin 1 = port +. One of the two must change before capture"}
   R431: {role: "port 2 current shunt RSH, bus side of the FETs; terminal 1 = bus, terminal 2 = Q431 drain (shunt_wsl2512.md section 2)", part: WSL25122L000FEA, lcsc: C844899,

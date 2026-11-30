@@ -247,8 +247,8 @@ def check(path, mods, show_ports=False):
         if p.edge_y is None:
             continue
         key = p.pl["module"] + ((":" + p.pl["instance"]) if p.pl["module"] == "conn_dock" else "")
-        if p.rot != 0 or p.side != "top":
-            bad.append("%s is not at rot 0 on top (mating face must point at the lower edge)" % p.id)
+        if p.rot != 0 or p.side != "top" or p.mirror:
+            bad.append("%s is not at rot 0, unmirrored, on top (mating face must point at the lower edge; a keyed header cannot be mirrored)" % p.id)
         if abs(p.y0 + p.edge_y) > 0.011:
             bad.append("%s: box starts at Yb %.2f, its set-back needs %.2f" % (p.id, p.y0, -p.edge_y))
         inside = [n for n, a, b in STRETCHES if p.x0 >= a - 1e-6 and p.x1 <= b + 1e-6]

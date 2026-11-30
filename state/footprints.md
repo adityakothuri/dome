@@ -1,5 +1,16 @@
 # Footprint and symbol library audit (dome-a-core)
 
+## Changelog
+**2026-11-30, library fix (second worker).** Every dimension used was read from the rendered datasheet page named in section 2.
+- All 11 FAIL rows fixed: 5 swapped to a KiCad standard footprint after checking it against the drawing (TPS16630PWPR, Molex 43045-0200, 0451010.MRL, FSV12100V, PESD5V0S1BL), 5 drawn new (MWSA1004S, AOTA with pad 1 at the dot, CSS2H-2512 with Kelvin stubs, WSL2512 2 mohm and 5 mohm), 1 an adjusted copy of the KiCad footprint (LM5163DDAR: the plain KiCad one leaves 0.20 mm between the VIN / SW pads and the grounded pad).
+- Keystone 3557-2 holder drawn (was NOT CHECKED). Three of its figures are not from a drawing: section 2.
+- The seven doubtful PASS footprints decided: 4 adjusted (BSC070N10LS5, BSC014N06NS, SQJA36EP, SN74LVC1G74DCUR), 3 moved to a better existing footprint (SRP1265A-100M, PMEG10010ELR, TPS3840PL29DBVR). None kept as it was.
+- New library `kicad/dome-a-core/libs/dome-a-local.pretty` (11 footprints), registered in `fp-lib-table`. 15 superseded imports renamed `DO_NOT_USE_...`; 4 imported symbols with unnamed pins renamed `DO_NOT_USE_...`; 9 symbol footprint links updated.
+- Correction of the first audit: the onsemi TO-277 figure was misread (anode pad 1.15 along x 1.45 across, copper gap 0.85, not 1.00). Also found: the SQJA36EP import could leave the lead tip off the pad, and its drain land is not Vishay's shape.
+- Verdicts now: PASS 83, NOT CHECKED 15, FAIL 0. Read section 4.6 before schematic capture.
+
+## Scope and method
+
 Written 2026-11-30 by the library preparation worker. Scope: every unique part of `state/intent/B*.yaml` (571 components after the 30 Nov intent revision; 98 table rows).
 Nothing was added to the schematic or the board. No part was bought or ordered.
 
@@ -8,7 +19,8 @@ Nothing was added to the schematic or the board. No part was bought or ordered.
   symbols `kicad/dome-a-core/libs/copper-lcsc.kicad_sym`, footprints `kicad/dome-a-core/libs/copper-lcsc.pretty/` (38 footprints),
   3D models `kicad/dome-a-core/libs/copper-lcsc.3dshapes/`; tables `kicad/dome-a-core/sym-lib-table`, `fp-lib-table` (nickname `copper-lcsc`).
 - "Source": **imported** = converted from the LCSC / EasyEDA drawing into the project library; **KiCad standard** = footprint from
-  KiCad 10's own library (Copper chose it, or named here by hand); **to draw** = no usable footprint exists yet.
+  KiCad 10's own library (Copper chose it, or named here by hand); **drawn** = drawn on 30 Nov from the maker's land pattern, in `dome-a-local`;
+  **adjusted import** / **adjusted KiCad standard** = a copy in `dome-a-local` with the pads changed as section 2 says; **to draw** = no usable footprint exists yet.
 - How each footprint was checked: the `.kicad_mod` was parsed (pad number, position, size, drill, courtyard, fab outline) and compared
   with section 1 of the part's file in `state/datasheets/`, and with the rendered datasheet page where the land pattern is only a drawing.
   Page numbers are datasheet PDF pages in `refs/datasheets/`.
@@ -158,211 +170,262 @@ Counts: 98 rows. Source: KiCad standard 53, adjusted KiCad standard 1, adjusted 
 | Chip resistors 1210, 1 parts | per value, section 3 | R1225 | `Device:R` | `Resistor_SMD:R_1210_3225Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 3.2 x 2.5 (nominal, from the package code) | 4.56 x 3.16 |
 | Chip resistors with NO package in the intent, 30 parts |  | R402 R403 R404 R405 R406 R407 R408 ... (30) | `Device:R` | `` | KiCad standard | **NOT CHECKED** | The intent gives a value but no package (block B4 and others): no footprint can be assigned until the package is written. 0603 was assumed only for the stock lookup in section 3 |  |  |
 
-## 2. Measured against datasheet: every FAIL and every doubtful footprint
+## 2. Measured against datasheet: every former FAIL, every doubtful footprint, and the fuse holder (after the 30 Nov fix)
 
-Footprint coordinates are KiCad footprint coordinates in mm (x right, y down, origin = footprint anchor). "ds" = datasheet.
+Footprint coordinates are KiCad footprint coordinates in mm (x right, y down, origin = footprint anchor). "ds" = datasheet. "Rendered" = the single PDF page was rendered and read as a picture.
+Every "footprint used now" column was read back from the `.kicad_mod` file by script (pad number, position, size, layers, courtyard).
 
-### LM5163DDAR (FAIL)
-| Feature | Footprint | Datasheet (DDA0008B, p.36, p.37) |
-|---|---|---|
-| Lead pads | 8 x 0.6 x 1.8, pitch 1.27, rows 5.54 centre to centre | 8 x 0.6 x 1.55, pitch 1.27, rows 5.4 |
-| Exposed pad 9 (along the body x across) | **2.6 x 1.9** | package pad 2.8 to 3.4 x 2.11 to 2.71; land copper 4.9 x 2.95 with a 3.4 x 2.71 mask opening |
-| Thermal vias | none | 0.2 mm vias on a 1.3 mm grid |
+### LM5163DDAR (was FAIL, fixed: PASS)
+Now `dome-a-local:TI_DDA0008B_HSOIC-8_3.9x4.9mm_P1.27mm_EP2.85x4.9mm_Mask2.71x3.4mm`. Datasheet: TI DDA0008B, lm5163.pdf p.36 (outline), p.37 (land pattern), both rendered.
 
-The land is 0.2 mm shorter and 0.2 mm narrower than the smallest package pad, about half the area of the recommended opening. It would solder,
-but the pad is the heat path of the always-on buck. Change: use the KiCad standard footprint
-`Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm` (name carries TI's numbers; a `_ThermalVias` variant exists). Pad 9 stays the EP,
-so the symbol does not change.
-
-### TPS16630PWPR (FAIL)
-| Feature | Footprint | Datasheet (PWP0020T, p.40 to p.42) |
-|---|---|---|
-| Lead pads | 20 x 1.747 x 0.343 oval, pitch 0.65, rows 5.746 centre to centre | 20 x 1.5 x 0.45, pitch 0.65, rows 5.8 |
-| Exposed pad 21 | 2.585 x 2.585 | package pad 2.16 to 2.96 x 2.21 to 2.96; land 2.96 x 2.96 opening in a 3.4 x 6.5 copper area |
-| Extra pads | 4 through-hole pads, 0.61 pad / 0.305 drill, pad number empty, at (0.52, 0.893), (0.52, -0.307), (-0.68, -0.307), (-0.68, 0.893) | vias 0.2 mm on a 1.3 mm grid, part of the thermal pad net |
-| Anchor | pad pattern centre is at (-0.08, +0.293) | - |
-
-Un-numbered pads get no net: KiCad will flag them against pad 21 and the pour, and a centroid file built from this anchor is 0.3 mm off.
-Change: use the KiCad standard footprint `Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm` (TI's numbers in the name; a
-`_ThermalVias` variant exists). Pad 21 stays the PowerPAD, so the symbol does not change.
-
-### BSC070N10LS5ATMA1 (PASS)
-| Feature | Footprint | Datasheet figure 2 (p.11), outline (p.10) |
-|---|---|---|
-| Source / gate pads 1 to 4 | 0.749 x 1.30, pitch 1.27, y = 2.169 to 3.469 | 0.50 x 0.65, pitch 1.27 |
-| Drain copper (pad 8 + lead pads 5 to 8) | 4.56 wide, y = -3.469 to +1.263 (4.73 long) | 4.41 wide, 4.55 long, with 0.80 deep slots between the four tabs |
-| Gap drain to source row | **0.91** | 1.25 |
-| Overall length | 6.94 | 6.45 |
-
-The parts solder (leads are 0.45 to 0.65 long at the body edge and are fully covered). The difference is the bare-copper gap between drain and
-source / gate on a FET that sees 52 V steady and 87 V in a surge (Q101 to Q104, Q201). 0.91 mm is still above what the board rules need, so this is
-left as PASS, but shortening pads 1 to 4 to 0.9 mm (inner edge at y = 2.57) restores Infineon's 1.25 mm and costs nothing.
-
-### BSC014N06NS (PASS)
-| Feature | Footprint (y relative to the body centre, which is at y = -0.875 of the anchor) | Datasheet (outline p.11, board pads p.12) |
-|---|---|---|
-| Source / gate pads 1 to 4 | 0.50 x 1.00, pitch 1.27, y = 2.15 to 3.15, four separate pads | 0.50 wide, 1.10 long, pitch 1.27; sources fused by a 3.20 x 0.50 bar |
-| Drain land (pad 5) | 4.40 wide, y = -3.25 to +0.85 (4.10 long) | 4.41 wide, 4.55 long |
-| Package drain metal | - | from the body edge to 3.40 to 3.76 inside (E1), that is to y = +0.63 nominal, +0.91 worst case |
-| Gap drain to source row | 1.30 | 1.00 |
-| Numbering | drain = 5 | drain = 5, 6, 7, 8 and pad |
-
-The land covers the nominal drain metal with 0.2 mm to spare; in the worst tolerance case 0.06 mm of the package pad overhangs the land. Usable.
-If the footprint is edited anyway: lengthen pad 5 by 0.4 mm toward the sources. For placement: the anchor is the pad-pattern centre, not the body centre.
-
-### SQJA36EP-T1_GE3 (PASS)
-| Feature | Footprint | Datasheet land pattern (p.8), outline (p.7) |
-|---|---|---|
-| Lead pads 1 to 4 | 0.65 x 1.10, pitch 1.27 | 0.68 x 1.10, pitch 1.27 |
-| Drain land | 5.39 wide ear, 4.25 long | 5.3 wide ear 0.71 long + 3.96 x 3.48 body = 4.19 long |
-| Overall length (drain top edge to lead pad end) | **6.44** | 6.73 |
-| Gap drain land to lead pads | 1.09 | 1.44 |
-| Package overall length E | - | 6.05 to 6.25 |
-
-The lead pad row sits 0.3 mm closer to the drain than Vishay draws it, so the gull-wing toes have about 0.15 mm of land beyond them instead of 0.3 mm.
-It solders; the toe fillet is small. Change if wanted: move pads 1 to 4 outward by 0.3 mm. Five parts use it (Q301, Q601, Q602, Q1201, Q1202).
-
-### Molex 43045-0200 (FAIL)
-| Feature | Imported footprint | KiCad `Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal` | Molex SD-43045-001 p.1, "2 CKT HEADER" |
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
 |---|---|---|---|
-| Pin holes | 2, drill 1.05, 3.00 apart | 2, drill 1.02, 3.00 apart | dia 1.02 +/-0.05, 3.00 +/-0.10 |
-| Peg hole | 3.00, **4.23** from circuit 1 | 3.00, 4.32 from circuit 1 | dia 3.00 +/-0.05, 4.32 +/-0.08 from the circuit 1 row |
+| Lead pads | 8 x 0.6 x 1.8, rows 5.54 | 8 x 1.55 x 0.6, pitch 1.27, rows 5.40 | 8 x 1.55 x 0.6, pitch 1.27, rows 5.4 |
+| Exposed pad 9, copper | **2.6 x 1.9** | 2.85 x 4.9 | 2.95 x 4.9 ("size of metal pad may vary due to creepage requirement", note 9); package pad 2.11 to 2.71 x 2.8 to 3.4 |
+| Mask opening on pad 9 | = copper | 2.71 x 3.4 | 2.71 x 3.4 |
+| Lead pad to pad 9 copper | 0.92 | **0.50** | 0.45 |
+| Numbering | pin 1 at a corner, counter-clockwise | pin 1 top left, counter-clockwise, EP = 9 | same (p.36) |
+| Thermal vias | none | none (add at layout) | 0.2 mm on a 1.3 mm grid |
+
+The plain KiCad `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm`, which the first audit named, was checked first: pad count, numbering, pitch, pad 9 copper (2.95 x 4.9), mask (2.71 x 3.4) and paste are right, but its lead pads are 1.775 long on 5.125 mm centres and end 0.20 mm from the pad 9 copper (TI: 0.45).
+Pin 2 is VIN, fed from the PV leg (up to 87 V), pin 8 is SW, and the pad is ground; PRT-016 asks 0.5 mm on PV nets. So the footprint in use is a copy of the KiCad one with TI's lead pads and 0.1 mm less pad 9 copper.
+This is a deviation from "swap to the KiCad standard footprint": if 0.20 mm is acceptable on this node, the plain KiCad footprint is also correct for the package. Symbol unchanged (pad 9 = EP), its footprint link points at the new name.
+
+### TPS16630PWPR (was FAIL, fixed: PASS)
+Now KiCad `Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm`. Datasheet: TI PWP0020T, tps1663.pdf p.41 (outline), p.42 (land pattern), both rendered.
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
+|---|---|---|---|
+| Lead pads | 20 x 1.747 x 0.343 oval, rows 5.746 | 20 x 1.575 x 0.40, pitch 0.65, rows 5.725 (span 7.30, inner 4.15) | 20 x 1.5 x 0.45, pitch 0.65, rows 5.8 (span 7.30, inner 4.30); leads 0.19 to 0.30 wide |
+| Exposed pad 21, copper | 2.585 x 2.585 | 3.4 x 6.5 | 3.4 x 6.5 |
+| Mask opening on pad 21 | = copper | 2.96 x 2.96 (paste 2.39 x 2.39) | 2.96 x 2.96; package pad 2.16 to 2.96 x 2.21 to 2.96 |
+| Un-numbered pads | **4 through-hole pads with no number** | none | vias 0.2 mm on a 1.3 grid, on the pad net |
+| Anchor | pattern centre at (-0.08, +0.293) | pattern centre at (0, 0) | - |
+| Lead pad to pad 21 copper | - | 0.375 | 0.45 |
+
+Lead pads are 0.05 narrower than TI draws and still wider than the widest lead. Pad 21 stays the PowerPAD; symbol unchanged, footprint link updated. U1301, U1302 are on the battery bus (26 V clamp), not a PV net.
+
+### BSC070N10LS5ATMA1 (PASS, adjusted)
+Now `dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm` (import with one change). Datasheet: Infineon "TDSON-8: Boardpads", bsc070n10ls5.pdf p.11 (rendered).
+
+| Feature | Import | Footprint used now | Datasheet |
+|---|---|---|---|
+| Source / gate pads 1 to 4 | 0.749 x 1.30, y = 2.169 to 3.469 | 0.749 x **0.90**, y = 2.569 to 3.469 | 0.50 x 0.65, pitch 1.27; the row starts 2.575 from the pattern centre (6.45 / 2 - 0.65) |
+| Drain copper (pad 8 + lead pads 5 to 8) | 4.56 wide, y = -3.469 to +1.263 | unchanged | 4.41 wide, 4.55 long, 0.80 slots |
+| Gap drain to source row | **0.91** | 1.31 | 1.25 |
+| Overall length | 6.94 | 6.94 | 6.45 |
+
+Decision: adjust, because Q101 to Q104 and Q201 see 52 V steady and 87 V in a surge and the change costs nothing. The inner pad edge is now where Infineon puts it; the 0.24 mm of extra toe of the import is kept.
+
+### BSC014N06NS (PASS, adjusted)
+Now `dome-a-local:Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm` (import with one change). Datasheet: bsc014n06ns.pdf p.11 (outline), p.12 "TDSON-8 Fused Leads: Boardpads" (both rendered).
+
+| Feature | Import | Footprint used now | Datasheet |
+|---|---|---|---|
+| Source / gate pads 1 to 4 | 0.50 x 1.00, four separate pads | unchanged | 0.50 wide, 1.10 long; sources fused by a 3.20 x 0.50 bar |
+| Drain land (pad 5) | 4.40 wide x 4.10 long | 4.40 wide x **4.40** long (0.30 more toward the sources) | 4.41 x 4.55 |
+| Gap drain to source row | 1.30 | 1.00 | 1.00 |
+| Package drain metal, worst case | overhung the land by 0.06 | inside the land by 0.24 | E1 3.40 to 3.76 (p.11) |
+| Numbering | drain = 5 | drain = 5 | drain = 5 to 8 and the pad |
+
+Decision: adjust. The symbol has the same five pins. For placement: the anchor is still the pad-pattern centre, 0.88 mm off the body centre.
+
+### SQJA36EP-T1_GE3 (PASS, adjusted)
+Now `dome-a-local:Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm` (import with the lead pads moved). Datasheet: sqja36ep.pdf p.7 (case outline 3), p.8 "Recommended Land Pattern PowerPAK SO-8L Single Short Ear" (both rendered).
+
+| Feature | Import | Footprint used now | Datasheet |
+|---|---|---|---|
+| Lead pads 1 to 4 | 0.65 x 1.10, pitch 1.27 | 0.65 x 1.10, moved 0.29 outward | 0.68 x 1.1, pitch 1.27 |
+| Overall length | **6.44** | 6.73 | 6.73 |
+| Lead pads, measured from the drain land | 1.09 to 2.19 | 1.38 to 2.48 | 1.44 to 2.54 |
+| End of the lead foot, from the drain pad edge | - | - | z2 + L1: nominal 2.16, up to 1.19 + 1.22 = 2.41 (p.7) |
+| Drain land (pad 5) | 4.25 long; 5.09 wide bar at the far end, 5.39 wide ears at mid body | unchanged | body 3.96 x 3.48 with ONE ear 5.3 x 0.71 at the far end (4.19 long); package pad D2 4.06 max x E3 3.68 max |
+
+Decision: adjust. With the import the foot tip could be about 0.2 mm off the pad in the worst tolerance case, not just "little toe". Not changed, and different from Vishay: the shape of the drain land (extra ears at mid body). It is all drain copper and covers the package pad. Pin 1 silkscreen dot moved clear of pad 1. Q301, Q601, Q602, Q1201, Q1202.
+
+### Molex 43045-0200 (was FAIL, fixed: PASS)
+Now KiCad `Connector_Molex:Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal`. Datasheet: Molex SD-43045-001 p.1, "PCB LAYOUT: 2 CKT HEADER" (molex_sd-43045_microfit_ra_header.pdf, rendered).
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
+|---|---|---|---|
+| Pin holes | 2, drill 1.05, 3.00 apart | pad 1 at (0, 0), pad 2 at (0, 3.00), drill 1.02 | dia 1.02 +/-0.05, 3.00 +/-0.10 |
+| Peg hole | 3.00, **4.23** from circuit 1 | un-plated 3.00 at (0, -4.32) | dia 3.00 +/-0.05, 4.32 +/-0.08 from circuit 1, on the same line |
 | Circuit 1 | hole nearer the peg | hole nearer the peg | hole nearer the peg |
-| Pads | 2.0 round | 1.5 (pin 1 rounded square) | not given |
+| Pads | 2.0 round | 1.5 (pad 1 rounded square) | not given |
 | Courtyard | 7.26 x 13.60 | 8.16 x 13.67 | body 6.65 x 9.91, 12.24 over the tails |
 
-The imported peg position is 0.09 mm off, 0.01 mm outside Molex's tolerance before any drill tolerance. Change: use the KiCad footprint (J1301, J1302).
+Symbol `Connector_Generic:Conn_01x02`, pins 1, 2 = pads 1, 2. J1301, J1302.
 
-### 0451010.MRL (FAIL)
-| Feature | Imported footprint | KiCad `Fuse:Fuse_Littelfuse-NANO2-451_453` | Littelfuse 451/453 "Recommended pad layout" (p.4) |
+### 0451010.MRL (was FAIL, fixed: PASS)
+Now KiCad `Fuse:Fuse_Littelfuse-NANO2-451_453`. Datasheet: Littelfuse 451/453 "Recommended pad layout", littelfuse_451_453.pdf p.4 (rendered).
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
 |---|---|---|---|
-| Pad size (along the fuse x across) | 2.91 x 2.905 | 1.96 x 3.15 | 1.96 x 3.15 |
+| Pad (along the fuse x across) | 2.91 x 2.905 | 1.96 x 3.15 at +/-2.455 | 1.96 x 3.15 |
 | Gap between pads | **1.75** | 2.95 | 2.95 |
 | Overall | 7.57 | 6.87 | 6.86 |
-| Body | fab 6.15 x 2.73 | fab 6.10 x 2.68 | 6.10 +/-0.20 x 2.69 +/-0.25 x 2.69 +/-0.25, end caps 1.45 |
+| Body | fab 6.15 x 2.73 | fab 6.10 x 2.69 | 6.10 +/-0.20 x 2.69 +/-0.25 x 2.69 +/-0.25, caps 1.45 |
 
-This is the PV fuse (F201): when it opens, the string voltage stands across the gap. Change: use the KiCad footprint.
+F201 is the PV fuse: when it opens the string voltage stands across the 2.95 mm gap. `Device:Fuse` pins 1, 2.
 
-### SRP1265A-100M (PASS)
-| Feature | `IND-SMD_L13.5-W12.5` (given for the 10 uH) | `IND-SMD_L12.6-W12.5-SRP1265A-220M` (given for the 6.8 uH) | Bourns SRP1265A recommended layout (p.1) |
+### Keystone 3557-2 fuse holder (was NOT CHECKED, drawn: PASS with open points)
+Now `dome-a-local:Fuseholder_Keystone_3557-2_LowProfileMini` (drawn). Drawings: keystone_3568.pdf p.1 (= Keystone catalogue p.42; the 3557-2 block rendered at 400 dpi), keystone_3557.pdf p.1 (the clip), littelfuse_lpmini_0891.pdf p.2 (the fuse).
+
+| Feature | Footprint | Drawing |
+|---|---|---|
+| Holes | 4 plated, drill 1.60, at (+/-6.75, +/-1.70) | mounting detail: dia .063 [1.60] (4) PLS on .530 [13.5] x .134 [3.4] |
+| Terminals | pads 1, 1 at the left end, 2, 2 at the right end | one clip has two legs 3.40 apart (clip drawing); two clips 13.46 apart |
+| Body | fab outline 19.8 x 6.8 | .780 [19.8] x .265 [6.8], .290 [7.4] tall, pins .110 [2.8] below the board, pin .062 [1.57] wide |
+| Courtyard | 20.30 x 7.30 (body + 0.25) | - |
+| Fuse | outline 10.9 x 3.8 on Dwgs.User, inside the courtyard | 10.9 x 3.8, 8.4 tall overall |
+| Silkscreen | body outline, 0.45 clear of the pads; dot at the pad 1 end | - |
+| Puller note | Cmts.User box 3 mm around the body + text | none |
+
+From a drawing: hole diameter, hole pattern, body size, height, fuse size, which holes belong to one clip.
+NOT from a drawing:
+- Position of the hole pattern in the body. It is drawn centred and not dimensioned; the pins scale to about 3.1 mm from each end, which is (19.8 - 13.5) / 2 = 3.15. The footprint centres it.
+- Pad diameter 2.6 mm (0.5 mm ring): a layout choice. The two pads of one clip are 0.8 mm apart, same net.
+- The 3 mm finger / puller margin: advisory only. The fuse is pulled straight up.
+- Position of the fuse between the clips (taken as centred).
+Open, unchanged: Keystone says the holder takes the "Low Profile Mini 897 series", the Littelfuse sheet calls the fuse 0891 (fuses_lowprofile.md concern 2); the seated height is on no drawing (8.4 to 15.0 mm); the holder is hand-fitted and not at JLC. `Device:Fuse`, pins 1, 2. F301.
+
+### SRP1265A-100M (PASS, footprint changed)
+Now `copper-lcsc:IND-SMD_L12.6-W12.5-SRP1265A-220M`, the same as L1201. Datasheet: Bourns "Recommended Layout", srp1265a.pdf p.1 (rendered).
+
+| Feature | First import (`IND-SMD_L13.5-W12.5`) | Footprint used now | Datasheet |
 |---|---|---|---|
-| Pad (along x across) | 4.185 x 5.5 | 3.5 x 5.0 | 3.1 x 5.0 |
+| Pad (along x across) | 4.185 x 5.5 | 3.5 x 5.0 at +/-5.75 | 3.1 x 5.0 (14.2 overall, 8.0 gap, 5.0 across) |
 | Gap between pads | 6.6 | 8.0 | 8.0 |
 | Overall | 14.97 | 15.0 | 14.2 |
 
-Both solder. The two parts are the same series and the same case, so one footprint should serve both: `IND-SMD_L12.6-W12.5-SRP1265A-220M`.
+Decision: one footprint for both SRP1265A parts; not redrawn (0.4 mm more toe each end than Bourns). The first import is renamed DO_NOT_USE.
 
-### MWSA1004S-3R3MT (FAIL)
-| Feature | Footprint | Sunlord MWSA1004S (p.2) |
-|---|---|---|
-| Pad along the part (I) | 3.0 | 4.1 typ |
-| Pad across the part (H) | 3.5 | 4.1 typ |
-| Gap between pads (J) | **7.0** | 5.4 typ |
-| Overall | 13.0 | 13.6 |
-| Part terminals | - | length D 2.0 +/-0.5, width E 3.0 +/-0.5; body 11.0 +/-0.5 along the terminals |
+### MWSA1004S-3R3MT (was FAIL, fixed: PASS)
+Now `dome-a-local:L_Sunlord_MWSA1004S_11.0x10.0mm` (drawn). Datasheet: Sunlord table row MWSA1004S, mwsa1004s.pdf p.2 (rendered).
 
-The pad's inner edge is 3.5 mm from centre; a terminal 2.5 mm long on an 11.0 mm body reaches 3.0 mm from centre. This is the 5 A Pi buck inductor (L1001).
-Change: set both pads to 4.1 x 4.1 centred at x = +/-4.75 (gap 5.4, overall 13.6) and keep the courtyard 0.25 mm outside them.
-
-### AOTA-B201610S3R3-101-T (FAIL)
-| Feature | Footprint | Datasheet (p.4) / intent |
-|---|---|---|
-| Pads | 1.0 x 1.6 at x = +/-1.0 (gap 1.0, overall 3.0) | 1.00 x 1.60, gap 1.00 |
-| Pad 1 | at x = -1.0; only the F.Fab pin-1 circle is here | intent B08: pad 1 = dot end = MCU_DVDD (+1V1), from Raspberry Pi's hardware design guide |
-| Polarity dot | F.SilkS dot at (0.90, -1.10) and Dwgs.User dot at (1.00, -0.50): both at **pad 2** | white ink dot marks the "+" end; terminals are not numbered by Abracon |
-| Symbol | `Device:L`, no polarity | - |
-
-If the schematic follows the intent and this footprint is used as it is, the board's dot is on the VREG_LX pad and the part is placed with its dot there: the
-opposite of what Raspberry Pi asks. Change: swap the two pad numbers (so pad 1 is under the dot marks), or keep the footprint and make the dot end pad 2
-in the intent through a DECISIONS entry. Either way the tape orientation (ds p.6) against the placement rotation has to be looked at in the fab's preview.
-
-### CSS2H-2512R-1L00F (FAIL)
-| Feature | KiCad `R_2512_6332Metric` | Bourns CSS2H-2512 "Recommended pad layout" (p.2) |
-|---|---|---|
-| Pad (along x across) | 1.225 x 3.35 | 1.80 x 3.40 |
-| Gap between pads | **4.70** | 3.40 |
-| Overall | 7.15 | 7.00 |
-| Sense connection | none | two sense tracks leaving the INNER edge of each pad, side by side at mid width |
-| Part | - | 6.35 +/-0.15 x 3.05 +/-0.20, resistive element 3.00 ref in the middle |
-
-With the generic pads 0.65 mm of each copper terminal sits over bare board on the inside, and a Kelvin tap taken from the generic pad's inner edge is
-0.65 mm away from where Bourns measures. On a 1 mohm battery shunt (R501, INA228) that is a gain error. Change: draw a footprint with two pads
-1.80 x 3.40 centred at x = +/-2.60 and two small sense pads (numbered 3 and 4) joined to the inner pad edges as in the figure; use a 4-pin shunt symbol.
-
-### WSL25122L000FEA (FAIL)
-| Feature | KiCad `R_2512_6332Metric` | Vishay WSL2512, 0.001 to 0.0049 ohm row (wsl.pdf p.2) |
-|---|---|---|
-| Pad along the part (a) | 1.225 | 3.05 |
-| Pad across (b) | 3.35 | 3.68 |
-| Gap between pads (l) | **4.70** | 1.27 |
-| Part terminal length (T) | - | 2.21 +/-0.254 each end of a 6.35 long part |
-
-The table cells for a and l are merged across the two lowest resistance rows in the text extraction: confirm 3.05 / 1.27 on the rendered page when
-the footprint is drawn. R401, R431 (port current sense into the INA186). "Typical sensing traces" are drawn from the inner pad edges (p.2).
-
-### WSL25125L000FEA (FAIL)
-| Feature | KiCad `R_2512_6332Metric` | Vishay WSL2512, 0.005 to 0.0069 ohm row (wsl.pdf p.2) |
-|---|---|---|
-| Pad along the part (a) | 1.225 | 2.11 |
-| Pad across (b) | 3.35 | 3.68 |
-| Gap between pads (l) | **4.70** | 3.18 |
-| Part terminal length (T) | - | 1.19 +/-0.254 |
-
-R101, R102 are the BQ25756 input and charge current sense resistors: the Kelvin taps set the current regulation accuracy.
-
-### PMEG10010ELR / PMEG10010ELRX (PASS)
-| Feature | Imported `SOD-123FL_L2.7-W1.8-LS3.8-RD` | KiCad `Diode_SMD:Nexperia_CFP3_SOD-123W` | Nexperia Fig. 17 (p.10) |
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
 |---|---|---|---|
-| Solder land | 1.2 x 1.2 | 1.2 x 1.2 | 1.2 x 1.2 (paste 1.1, resist 1.4) |
-| Land centre spacing | 3.27 | 2.80 | 2.9 (a 2.8 dimension is drawn just below it) |
-| Overall over the lands | 4.47 | 4.00 | 4.1; occupied area 4.4 x 2.1 |
+| Pad along the part (I) | 3.0 | 4.1 | 4.1 typ |
+| Pad across the part (H) | 3.5 | 4.1 | 4.1 typ |
+| Gap between pads (J) | **7.0** | 5.4 (pads at +/-4.75) | 5.4 typ |
+| Overall | 13.0 | 13.6 | 13.6 |
+| Body | fab 11.5 x 10.0 | fab 11.0 x 10.0; courtyard 14.10 x 10.80 | B 11.0 +/-0.5 along the terminals, A 10.0 +/-0.3, C 3.8 +/-0.2; terminals D 2.0 +/-0.5, E 3.0 +/-0.5 |
+
+A 2.5 mm terminal on an 11.5 mm body reaches 3.25 mm from the centre; the pad now starts at 2.70 (it started at 3.50). Courtyard is 0.25 outside the pads along x and outside the largest body along y. Silkscreen 0.29 clear of the pads. No polarity. The 3D model of the import is kept.
+
+### AOTA-B201610S3R3-101-T (was FAIL, fixed: PASS)
+Now `dome-a-local:L_Abracon_AOTA-B201610S_Pad1-Dot` (drawn). Datasheet: aota-b201610s3r3-101-t.pdf p.4 (rendered).
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
+|---|---|---|---|
+| Pads | 1.0 x 1.6 at x = +/-1.0 | 1.0 x 1.6 at x = +/-1.0 (gap 1.0, overall 3.0) | 1.00 x 1.60, gap 1.00 |
+| Pad 1 | at x = -1.0, the end WITHOUT the dot | **at x = +1.0, the dot end** | terminals not numbered; white ink dot = "+" end. Intent B08: pad 1 = dot end = MCU_DVDD |
+| Polarity marks | silkscreen and Dwgs.User dots at pad 2 | silkscreen dot beside pad 1 (0.35 clear of it), fab-layer dot inside the body at the pad 1 end | top view: dot in the corner of the "+" end |
+| Body / courtyard | 2.0 x 1.6 / 3.50 x 2.10 | 2.0 x 1.6 / 3.50 x 2.30 | 2.00 +/-0.20 x 1.60 +/-0.20, 1.00 max; terminals 0.60 +/-0.20 |
+
+Geometry and the supplier orientation are those of the import (so the 3D model and a JLC rotation correction still apply); only the pad numbers are swapped. Tape orientation (p.6) against the placement rotation still has to be looked at in the fab preview.
+
+### CSS2H-2512R-1L00F (was FAIL, fixed: PASS)
+Now `dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin` (drawn). Datasheet: Bourns "Recommended Pad Layout", css2h-2512.pdf p.2 (rendered; the figure again at 400 dpi).
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
+|---|---|---|---|
+| Pad (along x across) | 1.225 x 3.35 (generic 2512) | 1.80 x 3.40 at +/-2.60 | 1.80 x 3.40 |
+| Gap between pads | **4.70** | 3.40 | 3.40 |
+| Overall | 7.15 | 7.00 | 7.00 |
+| Sense connection | none | two copper-only stubs 1.45 x 0.40 from the inner pad edges at mid height to 0.30 from the centre, 0.60 apart; no mask opening, no paste; numbered 1 and 2 like the pad they join | sense terminals drawn from the inner edge of each pad at mid height, NOT dimensioned |
+| Part | - | fab 6.35 x 3.05; courtyard 7.50 x 3.90 | 6.35 +/-0.15 x 3.05 +/-0.20, element 3.00 ref |
+
+From the drawing: pad size and gap. NOT from a dimension: stub width (0.40), length and spacing (0.60), scaled from the figure at 98 px/mm.
+The stubs carry the pad numbers 1 and 2, so the part stays a 2-pin `Device:R` as the intent has it (R501 pins [1, 2]); no 4-pin symbol and no net tie. The sense pair to the INA228 is routed from the stub ends.
+
+### WSL25122L000FEA (was FAIL, fixed: PASS)
+Now `dome-a-local:R_Shunt_Vishay_WSL2512_0R001-0R0049` (drawn). Datasheet: Vishay "Solder pad dimensions", wsl.pdf p.2, read on the RENDERED page.
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
+|---|---|---|---|
+| Pad along the part (a) | 1.225 (generic 2512) | 3.05 | 0.120 (3.05): one cell merged over the 0.0005 to 0.00099 and the 0.001 to 0.0049 ohm rows |
+| Pad across (b) | 3.35 | 3.68 | 0.145 (3.68): one cell for all four WSL2512 rows |
+| Gap between pads (l) | **4.70** | 1.27 (pads at +/-2.16, overall 7.37) | 0.050 (1.27): merged over the same two rows as a |
+| Part | - | fab 6.35 x 3.18; courtyard 7.87 x 4.18 | L 6.35, W 3.18, H 0.635, each +/-0.254; terminal T 2.21 +/-0.254 for 0.001 to 0.0049 ohm |
+
+The merged cells are confirmed: 3.05 / 3.68 / 1.27 is right for the 2 mohm part. No tap stubs here (Vishay only sketches "typical sensing traces" leaving the inner pad edges): the sense pair is routed from the inner edges at layout. R401, R431. `Device:R`, pins 1, 2.
+
+### WSL25125L000FEA (was FAIL, fixed: PASS)
+Now `dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069` (drawn). Datasheet: wsl.pdf p.2 (rendered page), WSL2512 row 0.005 to 0.0069 ohm.
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
+|---|---|---|---|
+| Pad along the part (a) | 1.225 (generic 2512) | 2.11 | 0.083 (2.11) |
+| Pad across (b) | 3.35 | 3.68 | 0.145 (3.68) |
+| Gap between pads (l) | **4.70** | 3.18 (pads at +/-2.645, overall 7.40) | 0.125 (3.18) |
+| Part | - | fab 6.35 x 3.18; courtyard 7.90 x 4.18 | L 6.35, W 3.18, H 0.635, each +/-0.254; terminal T 1.19 +/-0.254 |
+
+R101, R102 (BQ25756 current sense): sense pairs from the inner pad edges at layout. `Device:R`, pins 1, 2.
+
+### PMEG10010ELR / PMEG10010ELRX (PASS, footprint changed)
+Now KiCad `Diode_SMD:Nexperia_CFP3_SOD-123W`. Datasheet: Nexperia Fig. 17, pmeg10010elr.pdf p.10 (rendered).
+
+| Feature | Import | Footprint used now | Datasheet |
+|---|---|---|---|
+| Solder land | 1.2 x 1.2 | 1.2 x 1.2 at +/-1.4 | 1.2 x 1.2 (paste 1.1, resist 1.4) |
+| Land centre spacing | 3.27 | 2.80 | 2.8 (the 2.9 drawn above it is the step of the occupied area) |
+| Overall / occupied | 4.47 | 4.00; courtyard 4.50 x 2.20 | occupied area 4.4 x 2.1 |
 | Pad 1 | cathode (bar) | cathode (bar) | pin 1 = cathode (p.2) |
 
-Usable as imported (the leads are covered, with less heel and more toe than Nexperia draws). Swapping to the KiCad footprint costs nothing and matches the
-maker; pad numbering is the same, so the symbol does not change. D101, D102, D303, D305, D701, D702 and the two other refs.
+Decision: swap; the KiCad footprint is the maker's pattern. `Device:D_Schottky` pin 1 = K. All eight refs.
 
-### FSV12100V (FAIL)
-| Feature | Imported footprint | KiCad `Package_TO_SOT_SMD:TO-277A` | onsemi CASE 340BQ, recommended mounting footprint (p.4) |
+### FSV12100V (was FAIL, fixed: PASS)
+Now KiCad `Package_TO_SOT_SMD:TO-277A`. Datasheet: onsemi CASE 340BQ "Recommended mounting footprint", fsv12100v.pdf p.4, re-read at 300 dpi.
+
+**Correction of the first audit.** It read the anode pads as "1.45 min x 1.15 (along x across)" and the gap as 1.00. On the page the 1.45 MIN is ACROSS the part and the 1.15 is ALONG it; "1.00" is the distance from the package centre line to the centre of the cathode pad, and "2.75" from the package centre line to the centres of the anode pads on the other side. The copper gap follows: 2.75 - 1.15 / 2 - (4.65 / 2 - 1.00) = 0.85.
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
 |---|---|---|---|
-| Anode pads 1, 2 (along x across the part) | 1.29 x 1.42 | 1.27 x 1.40 | 1.45 min x 1.15 |
-| Anode pad pitch | **1.86** | 2.08 | 2.10 (lead pitch e 2.00 to 2.20, lead width 1.10 to 1.40) |
-| Cathode pad 3 (along x across) | 5.0 x **3.8** | 4.72 x 4.80 (paste split in 9) | 4.65 min x 4.15 min (package pad 4.23 to 4.90 x 3.25 to 3.70) |
-| Gap cathode pad to anode pads | 0.92 | 0.81 | 1.00 |
-| Numbering | 1, 2 small; 3 large | 1, 2 small; 3 large | 1, 2 anode; 3 cathode |
+| Anode pads 1, 2 (along x across) | 1.29 x 1.42 | 1.27 x 1.40 | 1.15 x 1.45 min; lead width b 1.10 to 1.40 |
+| Anode pad pitch | **1.86** | 2.08 | 2.10 (lead pitch e 2.00 to 2.20) |
+| Cathode pad 3 (along x across) | 5.0 x **3.8** | 4.72 x 4.80 (paste in 9 squares) | 4.65 min x 4.15 min; package pad D2 4.23 to 4.90 x E2 3.25 to 3.70 |
+| Cathode pad centre from the package centre | - | 1.04 | 1.00 |
+| Anode pad centres from the package centre | - | 2.765 | 2.75 |
+| Gap cathode pad to anode pads | 0.92 | 0.81 | 0.85 (calculated from the figure, not printed) |
+| Numbering | 1, 2 small; 3 large | 1, 2 small; 3 large | 1, 2 anode; 3 cathode (p.1) |
 
-With the imported footprint the outer edge of each anode lead can overhang its pad by up to 0.11 mm. Neither footprint has the full 1.00 mm gap;
-on SW1 / the output node (up to 87 V in a surge) check the gap against the board rule when D103 / D104 are placed. They are DNP positions.
+Every KiCad figure is within 0.06 mm of onsemi. One is on the wrong side of a minimum: the anode pad is 1.40 across against 1.45 min; it equals the widest lead. 0.81 mm is above the 0.5 mm of PRT-016; D103 / D104 sit on a node that sees up to 87 V and are DNP positions.
+Symbol `Device:D_Schottky_AAK` (1 A, 2 A, 3 K). The imported symbol is `copper-lcsc:DO_NOT_USE_FSV12100V_C895434`.
 
-### PESD5V0S1BL,315 (FAIL)
-| Feature | Imported footprint | KiCad `Diode_SMD:D_SOD-882` | Nexperia Fig. 10 (p.8) |
+### PESD5V0S1BL,315 (was FAIL, fixed: PASS)
+Now KiCad `Diode_SMD:D_SOD-882`. Datasheet: Nexperia Fig. 10, pesd5v0s1bl.pdf p.8 (rendered).
+
+| Feature | Failed / old footprint | Footprint used now | Datasheet |
 |---|---|---|---|
-| Solder land | 0.3 x 0.6 | 0.4 x 0.7 | 0.4 x 0.7 |
+| Solder land | 0.3 x 0.6 | 0.4 x 0.7 at +/-0.35 | 0.4 x 0.7 |
 | Paste | = land | 0.3 x 0.6 | 0.3 x 0.6 |
 | Pitch | 0.65 | 0.70 | 0.7 |
-| Part terminals | - | - | 0.22 to 0.30 long, 0.47 to 0.55 wide, 0.65 pitch (p.7) |
+| Resist / occupied area | - | courtyard 1.60 x 1.20 | resist 0.5 x 0.8, occupied 1.3 x 0.9 |
 
-The imported lands are no larger than the terminals: no fillet on a 1.0 x 0.6 mm leadless part. D1701 to D1703.
+Bidirectional, no polarity. `Device:D_TVS` pins 1, 2. D1701 to D1703.
 
-### SN74LVC1G74DCUR (PASS)
-| Feature | Footprint | TI DCU0008A example board layout |
-|---|---|---|
-| Pads | 8 x 0.70 x 0.26, pitch 0.5 | 8 x 0.85 x 0.3, pitch 0.5 |
-| Row centre spacing | 2.70 | 3.1 |
-| Span over the pads | 3.40 | 3.95 |
-| Inner gap | 2.00 | 2.25 |
+### SN74LVC1G74DCUR (PASS, adjusted)
+Now `dome-a-local:TI_DCU0008A_VSSOP-8_2.0x2.3mm_P0.5mm` (import with TI's pads). Datasheet: TI DCU0008A, sn74lvc1g74.pdf p.22 (outline), p.23 (land pattern), both rendered.
 
-The footprint name itself gives a 3.1 mm lead span, so the pads end about 0.15 mm beyond the lead tips where TI allows about 0.4. It solders (heel fillet intact)
-but leaves little to inspect. If edited: pads 0.85 x 0.30 at x = +/-1.55. KiCad's `VSSOP-8_2.3x2mm_P0.5mm` has 0.35 wide pads (0.15 gaps): not better. U404, U434.
-
-### TPS3840PL29DBVR (PASS)
-| Feature | `SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL` (U463) | `SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR` (U1801) | TI DBV land pattern |
+| Feature | Import | Footprint used now | Datasheet |
 |---|---|---|---|
-| Pads | 0.6 x 1.0 | 0.6 x 1.1 | 0.6 x 1.1 |
-| Row centre spacing | 2.2 | 2.6 | 2.6 |
-| Span over the pads | **3.2** | 3.7 | 3.7 |
-| Part, across the leads | - | - | 2.6 to 3.0 |
+| Pads | 8 x 0.70 x 0.26, pitch 0.5 | 8 x 0.85 x 0.30, pitch 0.5 | 8 x 0.85 x 0.3, pitch 0.5 |
+| Row centre spacing | 2.70 | 3.10 | 3.1 |
+| Span over the pads | 3.40 | 3.95 | 3.95; leads 3.0 to 3.2 across, 0.17 to 0.25 wide |
 
-Usable, with a small toe fillet. Simplest: give U463 the same footprint as U1801 (same package, same pin numbering).
+Decision: adjust. Silkscreen lines shortened and the pin 1 dot moved so they stay clear of the longer pads; courtyard 4.46 x 2.70. Pin 1 is at the lower right (supplier orientation). U404, U434.
+
+### TPS3840PL29DBVR (PASS, footprint changed)
+Now `copper-lcsc:SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR`, the same as U1801. Datasheet: TI DBV0005A land pattern, tps3840.pdf p.49 (rendered).
+
+| Feature | First import (`SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL`) | Footprint used now | Datasheet |
+|---|---|---|---|
+| Pads | 0.6 x 1.0 | 1.1 x 0.6 at +/-1.30 | 5 x 1.1 x 0.6 |
+| Row centre spacing | 2.2 | 2.6 | 2.6 |
+| Pitch | 0.95 | 0.95 | 0.95 |
+
+Decision: one DBV-5 footprint for U463 and U1801. Pins 1 to 3 on one side, 4 and 5 opposite, counter-clockwise, as TI numbers them. The first import is renamed DO_NOT_USE.
 
 
 ## 3. Passive values and candidate LCSC parts
@@ -516,19 +579,32 @@ voltage at least as high, same dielectric where one is given, stock >= 500; Basi
 
 ## 4. What is missing
 
-### 4.1 Footprints that do not exist yet (to draw or to edit)
-| Part | Refs | What to do | Drawing |
-|---|---|---|---|
-| Keystone 3557-2 fuse holder | F301 | draw: 4 holes dia 1.60 on 13.5 x 3.4, body 19.8 x 6.8 | keystone_3568.pdf p.1 (catalogue p.42), "Mounting detail" of Cat. No. 3557-2 |
-| CSS2H-2512R-1L00F | R501 | draw: pads 1.80 x 3.40, gap 3.40, sense taps from the inner edges | css2h-2512.pdf p.2 |
-| WSL25122L000FEA | R401, R431 | draw: pads 3.05 x 3.68, gap 1.27 (confirm the merged table cells on the page) | wsl.pdf p.2 |
-| WSL25125L000FEA | R101, R102 | draw: pads 2.11 x 3.68, gap 3.18 | wsl.pdf p.2 |
-| MWSA1004S-3R3MT | L1001 | edit the imported footprint: pads 4.1 x 4.1, gap 5.4 | mwsa1004s.pdf p.2 |
-| AOTA-B201610S3R3-101-T | L801 | swap the two pad numbers (dot end = pad 1) or change the intent by a decision | aota-b201610s3r3-101-t.pdf p.4, tape on p.6 |
-| Load pad pairs | TP111, TP1001, TP1202 | pad size is a layout decision (8.5 A, 5 A, 2.2 A) | none |
-| Links and selector | JP101, JP1002, JP1201 | no part chosen | none |
+### 4.1 Footprints drawn, adjusted or swapped on 30 Nov, and what is still missing
+| Part | Refs | Footprint now | How | Drawing |
+|---|---|---|---|---|
+| Keystone 3557-2 fuse holder | F301 | `dome-a-local:Fuseholder_Keystone_3557-2_LowProfileMini` | drawn | keystone_3568.pdf p.1 |
+| CSS2H-2512R-1L00F | R501 | `dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin` | drawn | css2h-2512.pdf p.2 |
+| WSL25122L000FEA | R401, R431 | `dome-a-local:R_Shunt_Vishay_WSL2512_0R001-0R0049` | drawn | wsl.pdf p.2 |
+| WSL25125L000FEA | R101, R102 | `dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069` | drawn | wsl.pdf p.2 |
+| MWSA1004S-3R3MT | L1001 | `dome-a-local:L_Sunlord_MWSA1004S_11.0x10.0mm` | drawn | mwsa1004s.pdf p.2 |
+| AOTA-B201610S3R3-101-T | L801 | `dome-a-local:L_Abracon_AOTA-B201610S_Pad1-Dot` | drawn (pad 1 = dot end) | aota-b201610s3r3-101-t.pdf p.4 |
+| LM5163DDAR | U701 | `dome-a-local:TI_DDA0008B_HSOIC-8_3.9x4.9mm_P1.27mm_EP2.85x4.9mm_Mask2.71x3.4mm` | KiCad footprint adjusted | lm5163.pdf p.37 |
+| BSC070N10LS5ATMA1 | Q101 to Q104, Q201 | `dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm` | import adjusted | bsc070n10ls5.pdf p.11 |
+| BSC014N06NS | Q302 | `dome-a-local:Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm` | import adjusted | bsc014n06ns.pdf p.12 |
+| SQJA36EP-T1_GE3 | Q301, Q601, Q602, Q1201, Q1202 | `dome-a-local:Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm` | import adjusted | sqja36ep.pdf p.8 |
+| SN74LVC1G74DCUR | U404, U434 | `dome-a-local:TI_DCU0008A_VSSOP-8_2.0x2.3mm_P0.5mm` | import adjusted | sn74lvc1g74.pdf p.23 |
+| TPS16630PWPR | U1301, U1302 | `Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm` | KiCad standard | tps1663.pdf p.42 |
+| Molex 43045-0200 | J1301, J1302 | `Connector_Molex:Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal` | KiCad standard | molex_sd-43045_microfit_ra_header.pdf p.1 |
+| 0451010.MRL | F201 | `Fuse:Fuse_Littelfuse-NANO2-451_453` | KiCad standard | littelfuse_451_453.pdf p.4 |
+| FSV12100V | D103, D104 | `Package_TO_SOT_SMD:TO-277A` | KiCad standard | fsv12100v.pdf p.4 |
+| PESD5V0S1BL,315 | D1701 to D1703 | `Diode_SMD:D_SOD-882` | KiCad standard | pesd5v0s1bl.pdf p.8 |
+| PMEG10010ELR / ELRX | D101, D102, D302 to D305, D701, D702 | `Diode_SMD:Nexperia_CFP3_SOD-123W` | KiCad standard | pmeg10010elr.pdf p.10 |
+| SRP1265A-100M | L101 | `copper-lcsc:IND-SMD_L12.6-W12.5-SRP1265A-220M` | other import, shared with L1201 | srp1265a.pdf p.1 |
+| TPS3840PL29DBVR | U463 | `copper-lcsc:SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR` | other import, shared with U1801 | tps3840.pdf p.49 |
 
-Swaps to a KiCad standard footprint (nothing to draw): LM5163DDAR, TPS16630PWPR, Molex 43045-0200, 0451010.MRL, FSV12100V, PESD5V0S1BL: the names are in section 2.
+No row is FAIL any more. Still without a footprint (8 "to draw" rows, all NOT CHECKED because no part or no size is chosen): load pad pairs TP111, TP1001, TP1202; links JP101, JP1002; selector JP1201; port FETs Q401, Q402, Q431, Q432; CR2032 holder BT901; buttons SW1801, SW1802; sense resistors R1201, R1212 (the two WSL2512 footprints fit if WSL parts are chosen); C1403.
+
+Renamed in `copper-lcsc.pretty` so they cannot be picked (15 files, prefix `DO_NOT_USE_`): CONN-TH_43045-0200, ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP2.6, FUSE-SMD_L6.1-W2.7, HTSSOP-20_L6.5-W4.4-P0.65-LS6.4-TL-EP2.58, IND-SMD_L11.5-W10.0_FXL1040, IND-SMD_L13.5-W12.5, IND-SMD_L2.0-W1.6_AOTA-B201610S3R3-101-T, PG-TDSON-8_L5.0-W6.0-P1.27-BL-EP, POWERPAK-SO-8_L4.9-W4.4-P1.27-BL, POWERVDFN-8_L6.2-W5.2-P1.27-LS6.0-BL, SOD-123FL_L2.7-W1.8-LS3.8-RD, SOD-882_L1.0-W0.6-BI, SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL, SSOP-8_L2.0-W2.3-P0.50-LS3.1-BR, TO-277_3P-L5.7-W4.2-LS6.5_SP1060L.
 
 ### 4.2 Parts with no LCSC number in the intent
 Molex 39-30-1060 (J201), JST BM02B / BM04B / BM05B / BM06B / BM07B-GHS-TBT (J101, J402, J432, J1601, J1401, J1701, J1402), INA228AIDGSR (U501), BZT52C12 (D202),
@@ -550,12 +626,23 @@ Molex 43045-1401 has an LCSC number (C587604) but LCSC has no drawing for it: Co
 - V1FM10 is named in F-34 as a footprint trap but is no longer in the intent: the bootstrap diodes D101 / D102 are PMEG10010ELRX. Its file `state/datasheets/v1fm10.md` is unused.
 
 ### 4.5 Things to know when the library is used
-- **The intent changed while this audit ran** (B01, B03, B04 at 00:21 to 00:23 on 30 Nov: 553 to 571 components; BAS21, ADS1115, two more BM02B headers, new 0603 / 1206 values). This file follows the newer intent.
-- Imported symbols with unnamed pins, not to be used: `100SXV15M_C542593`, `FSV12100V_C895434`, `MMBT3904LT1G_C81464`, `430450200_C122431`. The table names the KiCad symbol to use instead.
-- One package, several imported drawings: TI DDF (three), TI DBZ (two), TI DBV-5 (two), SRP1265A (two). The table says which one to keep.
-- No imported footprint has thermal vias in its exposed pad (BQ25756, LM5123, LM74910, LM5163, TPS16630): add them at layout from the datasheet pages cited.
-- Footprint anchor is the pad-pattern centre, not the body centre, on BSC014N06NS (0.88 mm), SQJA36EP, NTMFS5C670NL and TPS16630 (imported): use the courtyard, not the anchor, when planning positions.
-- Every imported footprint is drawn in the supplier's orientation (pin 1 often at lower left or lower right, not KiCad's upper left). Rotation in the placement file must be checked in the fab's preview, most of all for L801, the polarised capacitors and the diodes.
+- **The intent changed while the first audit ran** (B01, B03, B04 at 00:21 to 00:23 on 30 Nov: 553 to 571 components; BAS21, ADS1115, two more BM02B headers, new 0603 / 1206 values). This file follows the newer intent.
+- Two project footprint libraries: `copper-lcsc` (imports) and `dome-a-local` (11 footprints drawn or adjusted by hand, registered in `kicad/dome-a-core/fp-lib-table`).
+- Imported symbols with unnamed pins are renamed and not to be used: `DO_NOT_USE_100SXV15M_C542593` (use `Device:C_Polarized`, pin 1 = "+" = pad 1), `DO_NOT_USE_FSV12100V_C895434` (use `Device:D_Schottky_AAK`, 1 A, 2 A, 3 K), `DO_NOT_USE_MMBT3904LT1G_C81464` (use `Transistor_BJT:MMBT3904`, 1 B, 2 E, 3 C), `DO_NOT_USE_430450200_C122431` (use `Connector_Generic:Conn_01x02`). Pin numbers of the four KiCad symbols were read from KiCad 10's library and compared with the pad numbers.
+- The footprint link inside nine imported symbols was changed to the new footprint (LM5163DDAR, TPS16630PWPR, BSC070N10LS5, BSC014N06NS, SQJA36EP, SN74LVC1G74DCUR, TPS3840PL29DBVR and the two renamed symbols FSV12100V and 430450200).
+- One package, several imported drawings, still: TI DDF (three), TI DBZ (two). DBV-5 and SRP1265A are now one footprint each.
+- No footprint has thermal vias in its exposed pad (BQ25756, LM5123, LM74910, LM5163, TPS16630): add them at layout from the datasheet pages cited.
+- Footprint anchor is the pad-pattern centre, not the body centre, on BSC014N06NS (0.88 mm), SQJA36EP and NTMFS5C670NL: use the courtyard, not the anchor, when planning positions. TPS16630 is now centred.
+- Every imported or adjusted-import footprint is drawn in the supplier's orientation (pin 1 often at lower left or lower right, not KiCad's upper left). Rotation in the placement file must be checked in the fab's preview, most of all for L801, the polarised capacitors and the diodes. Parts moved to KiCad standard footprints (U1301, U1302, F201, D103, D104, D1701 to D1703, the eight PMEG diodes, J1301, J1302) are in KiCad's orientation: a JLC rotation correction tuned for the import no longer applies to them.
+- The shunt Kelvin taps: R501 has copper stubs in the footprint; R101, R102, R401, R431 do not, their sense pairs leave the inner pad edges at layout.
 - JLC class as returned by the lookup: every imported part is Extended except W25Q128JVSIQ (Basic).
 - Seated height of F301 (fuse in its holder) is not on any drawing: 8.4 to 15.0 mm.
 
+### 4.6 Before schematic capture
+1. Use only names WITHOUT the `DO_NOT_USE_` prefix, for footprints and for symbols. The names to use are in the table of section 1 and in `state/footprints.json` (`footprint`, `symbol`; the failed name is in `superseded_footprint`).
+2. Do not run the LCSC import again for the same part numbers: it would write the failed footprints and the unnamed-pin symbols back under their original names, next to the `DO_NOT_USE_` copies, and could put the old footprint links back into the symbols. If an import has to be repeated, check `git status` on `kicad/dome-a-core/libs/` afterwards.
+3. `state/calcs/pi_rail.md` and `state/calcs/pi_rail.py` still name the FXL1040 footprint for L1001. The footprint is now `dome-a-local:L_Sunlord_MWSA1004S_11.0x10.0mm`; those two files were not edited here.
+4. No footprint has thermal vias yet (see 4.5).
+5. The eleven SVG exports in `out/footprints/` (one per `dome-a-local` footprint) were written by `kicad-cli fp export svg` and load, but the files themselves were not all looked at by eye. What was looked at: a second export of ten of them with the reference and value text hidden. `R_Shunt_Vishay_WSL2512_0R005-0R0069` was not looked at as a picture; it comes from the same script as the 2 mohm one and its pads were read back from the file. All eleven and the six KiCad standard footprints loaded through Copper's `library footprint_info`.
+6. The LM5163 footprint is a deliberate deviation from the first audit's "swap to the KiCad standard footprint" (section 2): decide whether to keep it.
+7. Nothing here has been placed on a board or checked by DRC: pad-to-pad clearances inside the footprints against the project rules (PRT-016) are only calculated.
