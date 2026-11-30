@@ -372,3 +372,10 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Honest size: the wing's own volume is about the same (0.51 against 0.53 litre); the gain is 37.6 mm of width and 28 mm of wing height, paid for with 13 mm of depth at the wings. Making the wing flush with A's back instead would put it 13 mm in front of the dish's face.
 - A wing now hangs 60 mm out from A's side wall on two tongues and one screw: not analysed.
 - Fusion: assembly rebuilt from kitV in a new document; pictures `out/render/fusion_kitV__1..5`.
+
+## Iteration 57, 30 Nov: no stacked board; board laid round and over the Pi (R1), working depth 80
+- U as packed by the PCB session: 93 at first, then 76 to 81 placed, withdrawn after its review; estimate 84 to 89 two-sided, 92 one-sided; rectangle 97. The legs were cut off from the band by the short-end connectors.
+- Adi: likes the wings on edge; A "too big and clunky". A stacked version (board over the Pi and packs, A about 232 x 141 x 70) was proposed and refused: "I don't prefer a stacked version. Find the necessary size for the PCB to work properly (biggest priority), and from there see if we can go without a stacked approach. I want the PCB to lay around the Pi (it can be raised if needed, as long as there's space for ports)."
+- R1: the board stays at its level (underside 30.14) and runs over the Pi's low end: band 174 x D plus a connected lower region x -103 to 10.5 (to the socket block) and the left leg; hole for the Pi processor's post, slot over the 40-pin row. Four M2.5 x 8.5 standoffs on the Pi's own holes can carry it. PCB session's estimate for R1: D 68 to 80, "use 80 for any picture"; true one-sided need about 23,000 to 25,000 mm2 (no layout has wired above about 65 % fill); packing with full copper checks still running.
+- `kit.py --V` now builds R1 at D = 80: kit 349.6 x 222.0, A 231.6 x 222 x 50.2, wings 63.3, board 23,310 mm2 gross. MC4 pair moved up 3 mm (PV plugs onto the right overhang). 36 of 36. Renders `kitV_1, 3, 9`; Fusion assembly rebuilt.
+- Costs of R1: the Pi and its SD card come out only after the board.
