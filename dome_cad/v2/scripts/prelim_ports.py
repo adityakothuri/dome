@@ -10,8 +10,8 @@ Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-r
 import json
 import sys
 
-STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band") else "flush"
-FL = STYLE in ("flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band")
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin") else "flush"
+FL = STYLE in ("flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin")
 UP = STYLE in ("up1", "up2")                    # B packs upright beside the trapezoid, joined to it by one arm at mid height                 # kit = flush + the two B packs docked on the side walls
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
 sys.argv = [sys.argv[0], "across"]
@@ -78,6 +78,13 @@ if STYLE == "notch":
     P["port_vent"] = port((-118.0, NY, 31.5), (0, -1, 0), **VENT8)
 if STYLE == "notch":
     pass
+elif STYLE == "chin":
+    # A's bottom wall is the dock, so the ports sit on the two short side walls of A's lower strip
+    P["port_pv1"] = port((HW, -186.0, 21.0), (1, 0, 0), **LEADP)
+    P["port_vent"] = port((HW, -166.0, 21.0), (1, 0, 0), **VENT8)
+    P["port_button"] = port((-HW, -164.0, 21.0), (-1, 0, 0), **BUTTON16)
+    P["port_buttonring"] = port((-HW, -164.0, 21.0), (-1, 0, 0), **RING16)
+    P["port_usb"] = port((-HW, -186.0, 18.0), (-1, 0, 0), **USBS)
 elif STYLE == "top3":
     P["port_pv1"] = port((110.0, ye, 31.0), (0, -1, 0), **LEADP)
     P["port_button"] = port((114.0, ye, 14.5), (0, -1, 0), **BUTTON16)
@@ -473,6 +480,45 @@ def a_dock_top3(sgn):
     return dict(spring=spring, carrier=carrier, pegs=pegs, rim=ring), cut
 
 
+# ---------------------------------------------------------------- B packs as a band under A (chin style)
+# The two LF-H packs lie end to end under A's bottom edge, each in a shell half the dish's width. Together they continue A's
+# lower strip downward at the same width and with the same back face. A's back and sides stay clear (kickstand, ports).
+C_W, C_H, C_T = HW - 0.5, 2.4 + 71.0 + 1.0 + 2.4, 45.0          # each pack: across, tall, thick
+C_Y1 = ye - 0.6                                                  # top face of the band, 0.6 under A's bottom wall (gasket)
+C_D0 = PV.TOP1_IN + PV.LID_T - C_T                               # back face flush with A's
+C_CX, C_DC = 117.0, 21.8                                         # dock: a 4-pin connector standing across the wall's height, in the space beside A's battery
+
+
+def b_chin(sgn):
+    X = lambda a, b: sorted((sgn * a, sgn * b))
+    y0 = C_Y1 - C_H
+    raw = cq.Workplane(obj=box(*X(0.5, 0.5 + C_W), y0, C_Y1, C_D0, C_D0 + C_T)).edges("|Z").fillet(8.0)
+    try:
+        outer = raw.faces(">Z").edges().chamfer(5.0).faces("<Z").edges().chamfer(3.0).val()
+    except Exception:
+        outer = raw.val()
+    lid = outer.intersect(box(-400, 400, -400, 400, C_D0 + C_T - 2.1, C_D0 + C_T + 1))
+    cell = box(*X(3.4, 113.4), y0 + 2.9, y0 + 73.9, C_D0 + 2.9, C_D0 + 41.9)
+    target = box(*X(C_CX - 4, C_CX + 4), C_Y1 - 11.3, C_Y1 + 0.4, C_DC - 15.0, C_DC + 15.0)
+    leds = None
+    for i in range(4):
+        c = box(*X(52 + 5 * i, 54.5 + 5 * i), y0 - 0.3, y0 + 0.6, C_D0 + 30, C_D0 + 32.5)
+        leds = c if leds is None else leds.fuse(c)
+    release = box(*X(20, 40), y0 - 0.3, y0 + 0.8, C_D0 + 18, C_D0 + 26)
+    shell = outer.cut(lid).cut(cell).cut(target).clean()
+    return dict(shell=shell, lid=lid, cell=cell, target=target, leds=leds, slider=release)
+
+
+def a_dock_chin(sgn):
+    X = lambda a, b: sorted((sgn * a, sgn * b))
+    yw = ye                                                       # outer face of A's bottom wall
+    spring = box(*X(C_CX - 3, C_CX + 3), yw - 0.4, yw + WALL + 2.5, C_DC - 15.0, C_DC + 15.0).fuse(box(*X(C_CX - 1, C_CX + 1), yw + WALL + 4.1, yw + WALL + 7.3, C_DC - 8.0, C_DC + 8.0))
+    carrier = box(*X(C_CX - 6, C_CX + 6), yw + WALL + 2.5, yw + WALL + 4.1, C_DC - 16.0, C_DC + 16.0)
+    cut = box(*X(C_CX - 3.2, C_CX + 3.2), yw - 1, yw + WALL + 1, C_DC - 15.2, C_DC + 15.2)
+    studs = cyl((sgn * 35.0, yw, C_DC), (0, -1, 0), 3.0, 4.0).fuse(cyl((sgn * 85.0, yw, C_DC), (0, -1, 0), 3.0, 4.0))
+    return dict(spring=spring, carrier=carrier, pegs=studs), cut
+
+
 def wire(pts, r, t0, t1):
     vs = [V(*q) for q in pts]
     edge = cq.Edge.makeSpline(vs, tangents=[V(*t0), V(*t1)])
@@ -486,7 +532,10 @@ if STYLE == "notch":
     # USB lead (4 mm) from the right pocket to the Pi's plug room
     WIRES["wire_usb"] = wire([(-118, NY + WALL + 18, 15.0), (-115, -150, 26), (-106.3, -138, 34.0), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
 
-if STYLE == "top3":
+if STYLE == "chin":
+    WIRES["wire_pv"] = wire([(HW - WALL - 5, -186.0, 21.0), (114, -176, 27), (107.8, -163, 33.5), (106.4, -140, 34.0), (106.0, -128, 34.0), (96, -118, 26)], 2.6, (-1, 0.3, 0), (-1, 1, -1))
+    WIRES["wire_usb"] = wire([(-HW + WALL + 18, -186.0, 18.0), (-110.5, -180, 23), (-108.8, -172, 30), (-107.2, -160, 34.2), (-106.3, -140, 34.3), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0.6), (1, 0.4, 0))
+elif STYLE == "top3":
     WIRES["wire_pv"] = wire([(110.0, ye + WALL + 5, 31.0), (107.8, -188, 33.0), (106.6, -170, 34.0), (106.3, -140, 34.0), (106.0, -128, 34.0), (96, -118, 26)], 2.6, (0, 1, 0), (-1, 1, -1))
     WIRES["wire_usb"] = wire([(-116.5, ye + WALL + 18, 14.5), (-110, -176, 24), (-107, -168, 33), (-106.3, -140, 34.3), (-105.5, -128, 34.0), (-96, -120, 31), (-75, -106, 30)], 2.0, (0, 1, 0), (1, 0.4, 0))
 elif STYLE in ("kit", "wing", "pod", "hex", "band") or UP:
@@ -550,6 +599,13 @@ def main():
             AD.update({f"dock_{k}{n}": v for k, v in d.items()})
             b = b_pod(sgn)
             BP.update({f"bshell_{n}": b["shell"], f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"], f"bmags_{n}": b["mags"], f"bpins_{n}": b["pins"], f"bbutton_{n}": b["button"]})
+    if STYLE == "chin":
+        for sgn, n in ((1, "L"), (-1, "R")):
+            d, cut = a_dock_chin(sgn)
+            base = base.cut(cut)
+            AD.update({f"dock_{k}{n}": v for k, v in d.items()})
+            b = b_chin(sgn)
+            BP.update({f"bshell_{n}": b["shell"].cut(d["pegs"]), f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"], f"bleds_{n}": b["leds"], f"bslider_{n}": b["slider"]})
     if STYLE == "band":
         for sgn, n in ((1, "L"), (-1, "R")):
             d, cut = a_dock_band(sgn)
@@ -593,7 +649,7 @@ def main():
     check("base is one valid solid", base.isValid() and len(base.Solids()) == 1, f"{len(base.Solids())} solid(s)")
     inner = {k: (v.mirror("YZ") if k.startswith(("pi_", "board")) else v) for k, v in dict(battery=PV.battery(), **PV.pi_stack(), **PV.board()).items()}
     ports = {k: v[0] for k, v in P.items()}
-    if STYLE in ("kit", "wing", "rear", "pod", "pod2", "hex", "top3", "band") or UP:
+    if STYLE in ("kit", "wing", "rear", "pod", "pod2", "hex", "top3", "band", "chin") or UP:
         bad = []
         for k, sld in AD.items():
             for a, t in list(inner.items()) + list(ports.items()) + list(WIRES.items()):
@@ -608,6 +664,9 @@ def main():
             if v > 0.01:
                 bad.append(f"B pack {n} / A shell {v:.1f} mm3")
         check("docks: spring halves and carriers clear of A's parts and ports; B packs clear of A; B contents inside their shells", not bad, ", ".join(bad))
+        if STYLE == "chin":
+            hang = PV.YB - (C_Y1 - C_H)
+            check("chin size", True, f"kit 260 wide; hangs {hang:.0f} below the dish with the packs on ({PV.YB - ye:.0f} without); each pack {C_W:.1f} x {C_H:.1f} x {C_T:.0f}; back face flush with A at {PV.TOP1_IN + PV.LID_T:.1f}, front at {C_D0:.1f}")
         if STYLE == "band":
             check("band size", True, f"kit {2 * (BD_X0 + BD_W):.0f} wide; B {BD_W:.1f} across x {BD_L:.0f} x {BD_T:.0f}, back face flush with A at {PV.TOP1_IN + PV.LID_T:.1f}, front at {BD_D0:.1f}; A's straight side wall {BD_L:.0f} tall")
         if STYLE == "top3":
@@ -670,7 +729,7 @@ def main():
         abb = ad.BoundingBox()
         check("v1 latch plate (v41 adapter, as it is) fits under this box without touching it", v < 1.0,
               f"{v:.1f} mm3 common; plate spans x {abb.xmin:.0f}..{abb.xmax:.0f}, y {abb.ymin:.0f}..{abb.ymax:.0f}, d {abb.zmin:.1f}..{abb.zmax:.1f}")
-        if STYLE in ("kit", "wing", "rear", "pod", "pod2", "hex", "top3", "band") or UP:
+        if STYLE in ("kit", "wing", "rear", "pod", "pod2", "hex", "top3", "band", "chin") or UP:
             v, g = BA.vol_common(BP["bshell_L"], dish_d), BA.dist(BP["bshell_L"], dish_d)
             check("B pack vs the dish STEP: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
         for k, s in LEADS.items():
