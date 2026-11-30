@@ -52,6 +52,8 @@ Independent checks run on it (reports in `state/CRITIC/`):
 
 The 70 x 100 mm floorplan in `state/floorplan.md` is out of date. Battery A changed to a thinner pack (D-015) and the enclosure session is re-drawing Dome A; the board may turn, move or change outline. I gave it what the board needs: about 7,500 to 7,900 mm2, at least 13 mm above the board, two straight edges with 20 to 24 mm of room for plugs (about 54 mm and 45 mm long), hot parts under the lid pedestal and away from the battery. The floorplan is redrawn when the new outline arrives. **Gate 1 cannot close without it.**
 
+Update, later on 29 Nov: the enclosure session sent a candidate outline, not approved by you: a 170 x 45.5 mm rectangle at the top of a 176 x 173 x 49 centre unit, with all three packs changed to the BatterySpace LF-H1P6S4R2WRH-V1 (7 A, 18 AWG leads). On paper the board fits it with one change asked for (one port channel 24 mm wide). Details and my open questions are in `state/CAD_SYNC.md` exchange 13. Nothing in the design files uses it yet. **Please confirm which battery A is: the netlist currently assumes the CU-JAS351 (D-015).**
+
 ## 5. Layer count
 
 4 layers proposed (`state/calcs/layer_count.md`): signal + power / ground / power / signal + power. 6 layers is not ruled out: TI's charger reference board is 6. Not done: a price quote for 4 against 6 layers, and the trace-width check against the newer IPC-2152 charts.
