@@ -40,11 +40,12 @@ def hmax(x0, x1, y0, y1):
 
 
 # ---------------------------------------------------------------- plan
-VAR_V = "--V" in FLAGS                           # variant of U: wing packs on edge beyond the dish's side edge instead of flat on the dish back (Adi, 30 Nov)
+VAR_W = "--W" in FLAGS                           # variant of V: ONE pack in A, board legs run down both sides of the Pi and the pack (Adi, 30 Nov: limit A's size)
+VAR_V = "--V" in FLAGS or VAR_W                           # variant of U: wing packs on edge beyond the dish's side edge instead of flat on the dish back (Adi, 30 Nov)
 VAR_U = "--U" in FLAGS or VAR_V                           # variant: two LF-H packs flat in A instead of the bar, U-shaped board with a leg each side of the Pi (Adi, 30 Nov)
-NAME = "kitV" if VAR_V else "kitU" if VAR_U else "kit"
+NAME = "kitW" if VAR_W else "kitV" if VAR_V else "kitU" if VAR_U else "kit"
 A_HALF = 115.8 if VAR_U else 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
-BRD_DEPTH = (86.0 if ("--U" in FLAGS or "--V" in FLAGS) else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
+BRD_DEPTH = (50.0 if "--W" in FLAGS else 86.0 if ("--U" in FLAGS or "--V" in FLAGS) else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
 WING_W = 77.2
@@ -61,6 +62,11 @@ if VAR_U:                                        # two LF-H packs, 110 x 71 x 39
     BAT = dict(x=(-110.9, 110.9), y=(-188.65, -117.65), d=(_b0, _b0 + 39.0))
     PACKS = [dict(x=(0.9, 110.9), y=BAT["y"]), dict(x=(-110.9, -0.9), y=BAT["y"])]         # 0.3 mm from the tongue slots' backing plates at the worst case
     BAT_NEED = _b0 + 39.6 + 0.3
+if VAR_W:                                        # one pack, centred: it sits wholly over the recess floor, so no flank corner under it
+    _b0 = max(PV.PLATE, PV.HANG_SKIN) + 1.6 + 0.3     # the lower half of the pack hangs below the dish's edge, where A's skin is at its own level
+    BAT = dict(x=(-55.0, 55.0), y=(-188.65, -117.65), d=(_b0, _b0 + 39.0))
+    PACKS = [dict(x=BAT["x"], y=BAT["y"])]
+    BAT_NEED = _b0 + 39.6 + 0.3
 PLAT_FLOOR = 2.0                                 # the flat step is a plain 2 mm floor
 PLATEAU = hmax(-A_HALF - 2, A_HALF + 2, Y_PLAT - WALL, Y_TOP + 2) + 1.0
 BRD = dict(x=(-87.0, 87.0), y=(-54.5, Y_TOP - 4.0))
@@ -68,6 +74,8 @@ BRD_D0 = max(PLATEAU + PLAT_FLOOR, max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0
 BRD_AREA = (BRD["x"][1] - BRD["x"][0]) * (BRD["y"][1] - BRD["y"][0])
 # U (Adi, 30 Nov: "there is nothing on top of the Pi ... U shaped around it"): a leg each side of the Pi, nothing over it. R1 (board over the Pi's low end) was built and refused.
 LEGS = [dict(x=(60.0, 103.0), y=(-114.5, -54.5)), dict(x=(-103.0, -60.0), y=(-114.5, -54.5))] if VAR_U else []
+if VAR_W:
+    LEGS = [dict(x=(60.0, 103.0), y=(-187.5, -54.5)), dict(x=(-103.0, -60.0), y=(-187.5, -54.5))]
 POST_HOLE = dict(x=(-34.0, -15.0), y=(-91.5, -72.5))            # for the Pi processor's heat post
 BRD_AREA += sum((l["x"][1] - l["x"][0]) * (l["y"][1] - l["y"][0]) for l in LEGS)
 LID_T, GASKET = 2.0, 0.6
@@ -85,19 +93,19 @@ if VAR_V:
 GAP_ON = 6.0                                     # the wing comes on sideways: its connector nose is 3.2 long and the pins stand 2.9 out of A
 BACK_CH, WING_FACET, R_OUT = LID_T, 34.0, 3.5                     # R 3.5: the worst-case pack corner does not fit inside a 7 mm round
 PORT_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
-PORT_Y = ((-23.6, 1.4) if VAR_U else (-26.6, -1.6))                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
-PORT_L = dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
+PORT_Y = ((-43.0, -18.0) if VAR_W else (-23.6, 1.4) if VAR_U else (-26.6, -1.6))                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
+PORT_L = dict(m8=-48.0, vent=-34.5, button=-20.5) if VAR_W else dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
 TAB_Y, TONGUE_Y = ((-80.0,) if VAR_V else (-58.0,)), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
 LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
 if VAR_U:                                        # no posts in the bays (the legs are there): side bosses instead; top bosses provisional
-    LID_SCREWS = [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")] + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-46.0, -62.0) if VAR_V else (-46.0, -92.0))]
+    LID_SCREWS = [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")] + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-46.0, -62.0) if VAR_V else (-46.0, -92.0))]
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
 BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
 BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
 BRD_HEADERS = [(-78.5, -45.4), (-26.5, 10.2), (59.0, 81.4)]                                                             # its header groups on the lower edge (x spans)
 if VAR_U:                                        # provisional pattern for the U outline; the PCB session has not packed it yet
-    BRD_SCREWS = [_B(*q) for q in ((3.5, 22.0), (170.5, 22.0), (3.5, BRD_DEPTH - 3.5), (170.5, BRD_DEPTH - 3.5), (87.0, BRD_DEPTH - 3.5), (-12.5, -56.5), (23.5, -56.5), (150.5, -56.5), (186.5, -56.5))]
+    BRD_SCREWS = [_B(*q) for q in ((3.5, 22.0), (170.5, 22.0), (3.5, BRD_DEPTH - 3.5), (170.5, BRD_DEPTH - 3.5), (87.0, BRD_DEPTH - 3.5), (-12.5, -56.5), (23.5, -56.5), (150.5, -56.5), (186.5, -56.5))] + ([_B(*q) for q in ((-12.5, -129.0), (23.5, -129.0), (150.5, -129.0), (186.5, -129.0))] if VAR_W else [])
     BRD_RESTS = []
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
@@ -286,7 +294,7 @@ def main():
         base = base.fuse(grow(cyl((x, y, -60), (0, 0, 1), 3.5, 60 + BRD_D0))).cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
         fix[f"screw_brd_{len(fix)}"] = cyl((x, y, BRD_D0 + 1.6), (0, 0, 1), 2.8, 2.0)
     if VAR_U:                                                     # packs sit on a floor thinned to 1.6 mm, as in the wings; a 1.2 mm rib keeps them apart
-        pocket = box(BAT["x"][0] - 1.3, BAT["x"][1] + 1.3, BAT["y"][0] - 0.9, BAT["y"][1] + 0.9, -60, 60).cut(PV.keepout(1.6, 0.0)).intersect(box(-400, 400, -400, 400, -60, BAT["d"][0] - 0.3 + 0.01))
+        pocket = box(BAT["x"][0] - 1.3, BAT["x"][1] + 1.3, BAT["y"][0] - 0.9, BAT["y"][1] + 0.9, -60, 60).cut(PV.keepout(1.6, 0.0)).intersect(box(-400, 400, -400, 400, -60, BAT["d"][0] + 1.0))
         base = base.cut(pocket)
     for x in ((-85.0, -30.0, 30.0, 85.0) if not VAR_U else ()):
         base = base.fuse(grow(box(x - 1.0, x + 1.0, BAT["y"][0] + 2, BAT["y"][1] - 2, -60, BAT["d"][0])))
@@ -392,7 +400,7 @@ def main():
     v = BA.vol_common(worst, base) + BA.vol_common(worst, lid) + BA.vol_common(worst, gasket)
     cm = worst.intersect(base)
     print("battery worst vs base at", [(round(q.Volume(), 2), [round(c, 1) for c in (q.Center().x, q.Center().y, q.Center().z)]) for q in cm.Solids()][:6])
-    check("A's two packs fit at the TEDx worst case (111.6 x 72.5 x 39.6 each)" if VAR_U else "A's bar battery fits 1.5 mm oversize in length and width, 1 mm in thickness, with 1 mm clearance", v < 0.01 and not hits, f"shell {v:.2f} mm3; touches: {', '.join(hits) or 'nothing'}")
+    check("A's pack fits at the TEDx worst case (111.6 x 72.5 x 39.6)" if VAR_W else "A's two packs fit at the TEDx worst case (111.6 x 72.5 x 39.6 each)" if VAR_U else "A's bar battery fits 1.5 mm oversize in length and width, 1 mm in thickness, with 1 mm clearance", v < 0.01 and not hits, f"shell {v:.2f} mm3; touches: {', '.join(hits) or 'nothing'}")
     lift = sum(BA.vol_common(worst.translate(V(0, 0, dz)), base) for dz in (5.0, 12.0, 20.0, 30.0, 45.0))
     check("the oversize battery drops straight in from the back (nothing overhangs it)", lift < 0.01, f"{lift:.2f} mm3 at 5 lifts")
     check("board", True, f"{BRD_AREA:.0f} mm2, {BRD['x'][1] - BRD['x'][0]:.0f} x {BRD['y'][1] - BRD['y'][0]:.1f}; underside {BRD_D0:.2f}, 3.5 under, {A_IN - t:.1f} over")
@@ -474,7 +482,7 @@ def main():
     check("screws clear of the parts they pass through", v < 0.05, f"{v:.2f} mm3")
     wb = shellL.BoundingBox()
     size = dict(kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), A_back=round(A_TOP, 2), wing_back=round(WING_INFO["back"] if WING_INFO else WING_TOP, 2), wing=WING_INFO, A_wide=2 * A_HALF,
-                board_mm2=round(BRD_AREA), kit_Wh=230 if VAR_U else 199, tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9, kit_Wh=230))
+                board_mm2=round(BRD_AREA), kit_Wh=173 if VAR_W else 230 if VAR_U else 199, tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9, kit_Wh=230))
     check("size", True, json.dumps(size))
     if dish_d is not None:
         half = box(0, 400, -400, 100, -100, 100)

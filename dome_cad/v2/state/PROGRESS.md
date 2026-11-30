@@ -384,3 +384,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Adi: "no. there is nothing on top of the Pi. we need this PCB to be U shaped around it to save space, like the PeakDo schematic I provided earlier." I had misread "it can be raised" as permission to run the board over the Pi's low end.
 - `kit.py --V`: U again (legs 43 x 60 each side of the Pi), working depth D = 86 (middle of the PCB reviewer's 84 to 89 for the two-sided U; not a passing layout). Kit 349.6 x 228.0, A 231.6 x 228 x 50.2, wings 63.3, 230 Wh. 36 of 36. Renders and Fusion assembly rebuilt.
 - PCB session told: R1 dropped, U2 rules stand, one passing D wanted.
+
+## Iteration 59, 30 Nov: one pack in A (variant W)
+- Adi's decisions with the PCB session (its D-022): no 30 V boost (dish straight from the battery), one-sided assembly, 4 layers, two packs in A "one may be dropped later". Then to me: "make it as small as possible and limit A's size. If needed we can run one battery pack inside A instead of 2."
+- `kit.py --W` -> `out/step/kitW/`: one LF-H centred below the Pi, sitting wholly over the recess floor (d 5.0 to 44.0); the board's legs run down both sides of the Pi and the pack (43 x 133 each); band drawn at D = 50 (MY area guess, not a PCB figure: 20,138 mm2 against the PCB session's estimate of what a one-sided board needs). Kit 349.6 x 192.0, A 231.6 x 192 x 48.8, wings 63.3, 173 Wh. 36 of 36. Ports lower on the side walls (band is shallow).
+- Flagged to the PCB session and Adi: Starlink's sheet gives 12 to 48 V for the Mini; a 4-cell pack falls below 12 V near empty, so the dish may drop out first when run straight from the battery.
+- Open with the PCB session: real D for U3; where PV and dock L plug in now that the ports sit beside the overhangs.
