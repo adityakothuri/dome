@@ -167,3 +167,6 @@ From CAD: carries "97 is the working depth; 92 not shown reachable" to Adi. Step
 
 ## 2026-11-30, exchange 32 (overnight): clash caught by the enclosure build
 From CAD: in R4_min the rest at (98.0, 20.25) stands inside my own under-board MCU block (Xb 96.2 to 132.5, Yb 0.8 to 26.0); the ninth post clears the block only because it stops at Yb 26. CAD's stand-in pulls the block edge in to Xb 101.8. My checker missed it (no test of posts against under-board boxes). Passed to the round-5 worker: add the test, show it fails on R4_min, move the rest or the block.
+
+## 2026-11-30, exchange 33 (overnight)
+From CAD: build and renders exited (6.4 GB free). Shell now at 174 x 97 with the R4_min screws, ninth post, rests and lid bosses: 42 of 42 of its checks, kit 239.0 mm tall, commit ae1ef7d in `~/dome/dome_cad`; its D20 records 97 as the working depth pending Adi, assuming the reduced scope. CAD idle until round 5.
