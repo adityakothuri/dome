@@ -517,3 +517,15 @@ Evidence: `state/placement/PACKING.md` round 9; `layout_U2b.json` (D = 76), `lay
 - Thirteen screws and posts are needed in this arrangement (five offered positions used or moved, eight posts added for the 45 mm reach rule; four offered screws have no free place). Starlink plug room overlaps the Pi post by 0.85 mm (not a checker test yet).
 - Micro-Fit tail 3.18 +/- 0.25 mm below the seating plane (Molex drawing in `refs/datasheets/`, now in `connectors.md`): the Pi header over the rail band passes.
 - Checker: one relaxation (under-board parts up to 5 mm over the rail bands, per exchange 40); leg underside limit tightened 10 to 5 mm; new test: no under-board block under lead pads, switch nodes, inductors or hot loops.
+
+## F-62  CRITICAL  Independent review of the U layout: D = 76 / 81 counts boxes, not a board; reviewer's estimate 84 to 89 mm two-sided after rearranging
+Evidence: `state/CRITIC/2026-11-30_layout_U2b.md` (1 critical, 6 high, 11 medium, 8 low). The reviewer's re-run matches `out/U2b_D76_check.txt`.
+- C1: three blocks are enclosed. Port 2 has no bank feed on any layer (coin clip 0.30 mm from its feed end; 2.9 mm free on the bottom against 6.25 needed). The always-on supply is sealed under the coin cell's slide path (+3V3_AON cannot leave). The reference / ADC block has 15 lines with no lane. The underside Starlink connector agreed in exchange 41 lands on battery header 2, the slide path, the always-on supply and the references.
+- H1: the 5 V run to the Pi header (74.5 mm, 18.3 mohm against 2 mohm assumed in `calcs/pi_rail.md`) drops the worst-corner header voltage to about 4.78 V, under the 4.86 V floor. The Pi regulator has to go back beside its header.
+- H2: the MCU sits under the Starlink switch and port 2 FET tabs and shunts (their thermal vias would land in MCU parts) and in the left leg's return path (15 to 50 mV of ground shift estimated).
+- H3: left neck return copper about half of what `calcs/trace_widths.md` asks (26 mm of inner 1 for 21.7 A against about 56 mm).
+- H4: lanes: the under-board cluster walls inner 2 across Xb 99 to 163; 17 required lanes missing; port 1's references are 80 to 110 mm from port 1.
+- H5: the soldered dock R lead goes against INT-001 without a decision; it lies across the PV header (real length 55 to 60 mm, not 39); the 87 V PV strip is 1.12 mm from its joints.
+- H6: BAT_BANK_P1 114 mm on the bottom only, no place for its via field, cuts the bottom ground fill in two.
+- Checker largely cured against the previous review; `zones` and `spacing` have no seeded fault; seeded run was on the 81 mm file. `ui_usb` carries a right-angle part number on vertical geometry.
+- Reviewer's depth estimate: as arranged no depth routes; rearranged, 84 to 89 mm two-sided. CAD told not to use 76 or 81 (exchange 42).
