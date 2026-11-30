@@ -2,8 +2,44 @@
  "name": "U3",
  "status": "Round 11 (30 Nov 2026): candidate from the enclosure, CAD_SYNC exchanges 52 and 53, written down as received by the coordinator. NOT PACKED, and NOT YET READ by the scripts: no layout has been generated or checked on it (PACKING.md Round 11, 'Not done'). Keys below the line 'as_received' are a record, not checker rules, until a generator and the checker use them.",
  "frame": "Xb 0 = right end of the band seen from the part side, Yb 0 = the band's lower edge, mm; band depth D from the layout (board.h)",
- "rects": [[0, 0, 174, "D"], [-16, -54.5, 27, 0], [147, -54.5, 190, 0], [-23, -133, 29, -54.5], [145, -133, 197, -54.5]],
- "band": [0, 0, 174, "D"],
+ "rects": [
+  [
+   0,
+   0,
+   174,
+   "D"
+  ],
+  [
+   -16,
+   -54.5,
+   27,
+   0
+  ],
+  [
+   147,
+   -54.5,
+   190,
+   0
+  ],
+  [
+   -23,
+   -133,
+   29,
+   -54.5
+  ],
+  [
+   145,
+   -133,
+   197,
+   -54.5
+  ]
+ ],
+ "band": [
+  0,
+  0,
+  174,
+  "D"
+ ],
  "as_received": {
   "scope": "ONE battery pack in A (one input stage, one battery header, one pack NTC header, no comparator strip), no boost, one-sided, 4 layers; comparison wanted with TWO packs' worth of battery input",
   "legs": "right Xb -16..27, left Xb 147..190, Yb -133..0 (43 x 133); exchange 53: for Yb -133..-54.5 a leg may be Xb -23..29 (right) or 145..197 (left), 52 mm wide, 78.5 long (the rects above use that widening on both legs); in Yb -58.5..-54.5 the outer 5 mm (beyond Xb -18 / 192) takes only parts under 8 mm; leg depth 133 cannot grow",
@@ -19,5 +55,22 @@
   "starlink_header": "Mini-Fit Jr 2-circuit right-angle 39-30-1020 (state/calcs/starlink_direct.md), 11.6 mm mated: (a) underside over the tunnel roof above Xb 97.5, lead about 70 mm; (b) left end of the lower plug stretch (nearest Xb 98), lead about 170 mm",
   "as_U2": "Pi post, lid bosses, rail bands, tunnel roof as in outline_U2.json",
   "asked": "band as a connector strip, charger in one widened leg, other power blocks down the legs; current and copper per layer at the 43 mm leg top (Yb -54.5..0); smallest D with the full checker passing, D >= 34; kit height 142 + D"
+ },
+ "band_top_corner_cutouts": {
+  "rects_removed": [
+   [
+    0,
+    "D-13",
+    20,
+    "D"
+   ],
+   [
+    154,
+    "D-13",
+    174,
+    "D"
+   ]
+  ],
+  "note": "Round 12: recorded as data; NOT applied to `rects` (scripts/outline.py evaluates only 'D', 'W' and numbers, not 'D-13') and U3 was not packed in round 12"
  }
 }

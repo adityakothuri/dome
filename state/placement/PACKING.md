@@ -1,3 +1,64 @@
+# Packing, Round 12 (30 Nov 2026): two-pack U on outline U2, one-sided: NO PASS. Best layout FAILS 5 of 29 checks at D = 118. No smallest D exists yet
+
+Status in one line: **`layout_U2_2pack_b_D118.json` (G1's arrangement carried to U2, D = 118) passes placement (24 checks) and FAILS `corridors`, `returns`, `flow`, `fields`, `shared nets`. One of the failures cannot be cured by any arrangement or any D on U2 as drawn (R12.2 item 1). No D search was run: there is no passing layout to shrink. U3 one-pack, the dock R header variant, Starlink variant (a), the seeded faults and the review items of `state/CRITIC/2026-11-30_layout_G1.md` were NOT done (R12.6). Nothing placed in KiCad. Nothing committed. No check or limit was changed.** [calc] = checker arithmetic.
+
+Files: `scripts/floorplan_gen_u2c.py` (arrangement, buses), `scripts/make_conn_starlink_mf2.py`; `state/placement/layout_U2_2pack_b_D118.json`; `out/U2_2pack_b_D118_check.txt`; `out/floorplan_U2_2pack_b_D118.svg`; `out/U2_positions.txt`; `state/placement/modules/conn_starlink_mf2.json` (new, PROVISIONAL), `conn_starlink.json` (one key: `variant_group`); `outline_U2.json` (key `band_widening_option`, exchange 55, flag only, not used), `outline_U3.json` (key `band_top_corner_cutouts`, record only).
+NOT made: any `layout_U3_*.json`, `out/seeded_faults_U3.txt` / a U2 seeded-fault run (no passing layout), a D table.
+
+## R12.1 Result [calc, `out/U2_2pack_b_D118_check.txt`]
+
+| Case | Variant | Smallest passing D | Board area mm2 | Fill | What binds |
+|---|---|---|---|---|---|
+| U2, two packs, dock R soldered | Starlink (b), header on the lower stretch | **none found**; tried D = 118 only: FAIL (5 checks) | 25 692 at D 118 | boxes 50.4 %, with top buses 59.5 % | R12.2 |
+| U2, two packs | Starlink (a), header under the band | not built: fails `under` by rule on a one-sided layout (any underside box; and "holds a connector", "more than 1 A stays on top") | - | - | the checker's `under` rules; a decision, not a packing question |
+| U2, two packs, dock R as a header | (b) | not built: a header on the lower stretch is 53 mm or more from the right wall (Xb 27 against the carrier at Xb -25.6), `leads` allows 40 (`DOCK_LEAD_MAX`, exchange 40) | - | - | the 40 mm dock-lead figure; needs the enclosure's yes to about 60 mm |
+| U3, one pack | - | not started | - | - | - |
+
+Why D = 118 and not 100 to 110: the stack under the charger is Pi header 18.2 + 3 + Pi regulator 27.1 + a 14 mm bus strip for port 1 + charger 47.0 + 5 mm lane strip + edge = 116.5. The reviewer's 87 to 94 needs another arrangement (charger not above the Pi regulator); not tried.
+
+## R12.2 Exact failing list at D = 118 and the geometric reason for each
+
+1. `corridors`: **PV_CONN_P and PV_NEG not drawn. PV_CONN_P cannot be drawn on U2 at all.** The PV header (2x3 Mini-Fit, courtyard 14.81) fills the 16 mm overhang. Its two used circuits are in the row nearer the face (pads at Yb -17.4); circuit 3 is the outer one (Xb -12.0). Outward: 2.15 mm between its pad and the copper limit of the leg's edge. Back: the unused second row (Yb -22.9), 0.8 mm between pads. Under the header body: exactly 3.25 mm between the pin row and the peg, with 0 margin. A 3.25 mm strip (7.3 A) has no way out. `layout_U2b*.json` of round 9 has the same missing bus. Cure is on the outline or the part: overhang about 1.5 mm wider outward (Xb -17.5), or PV on circuits that face the leg, or a different header. PV_NEG was drawn (26.5 mm) when routed first; it fails when PV_POS takes the strip beside the header first: three PV strips (3.25 + 3.25 + 7.0) do not fit between the header and the dock R pads (Xb -0.4 to 11.3).
+2. `corridors`: BATA2 not drawn. The headers stand right of their stages (hub line Xb 82 so that a strip passes between charger and bar; headers fixed by the Starlink header at the stretch's left end). Battery A1's lead must jog 13 mm left and A2's 25 mm left in the same 10 mm strip: A1's strip crosses over A2's pin. Cure: hub over its headers (hub line Xb 71), which needs the charger off the bar's level.
+3. `corridors`: PORT1 (to the soldered pads) and PORT2 (12.5 mm wide, at port 2) not drawn in this run; PORT1 was drawn (14.5 mm) and PORT2 at 6.25 mm (49 mm) in the run before the bus order was changed. Order-dependent, not a wall.
+4. `corridors`: "BANK_A2 3.00 mm carries 19 A", "BAT_BANK_P1 6.25 mm carries 24 A": where two strips of BAT_BANK touch, the checker sums their currents. A narrow strip out of the bar joined to a wide one (my way of getting a wide feed out of the bar) is counted as overlap. The bar's own exits are too narrow for a wide feed (also review C1).
+5. `returns`: no return for the two bank feeds (a 14 mm bottom strip under the port 1 feed found no way; port 2's feed is not complete); bottom ground fill cut in two by the bottom copy of SL_VIN (19 008 / 3 620 mm2).
+6. `flow`: returns of the Starlink chain 195 mV (budget 157), of the Pi chain 169 (169). SL_VIN is 106 mm on the bottom (it must cross port 2's bank feed); VLOAD_PI is long on the bottom (it must cross port 1's bank feed). +5V_PI itself: 6.8 mm of 4 mm copper, 0.83 mohm.
+7. `fields`: ground field G_P1_1 on pad L1001.2. `shared nets`: charger-to-MCU and port-1-to-references lanes not found (MCU in the left leg, charger at the right end: 250 mm).
+
+**The structural finding (does not depend on D):** on U2 the docks are on the two overhangs, 190 mm apart, and the hub can stand beside one leg at most (the charger and the PV header take the right end, the battery headers must be on the 71.5 mm lower stretch). So each port's 12 A path from the bank bar is 85 to 120 mm, against 40 + 15 mm in the plan. To stay inside the dock chains' budget (112 mV, 1.05 W with the second pack's lead) the feed has to be 14 to 18 mm wide, with a return as wide. These two strips cross the Pi's and the Starlink's supply, so those go to the bottom and cut the ground fill. On G1 both dock headers stood beside the hub (PORT 6 mm, feeds 20 and 34 mm).
+
+## R12.3 Leg top (band side of each leg, top layer) as drawn at D = 118
+
+| Leg | Bus | A | Copper | State |
+|---|---|---|---|---|
+| right | PV_POS | 7.3 | top 7.0 mm, Xb 0.5..7.5, 98 mm long | drawn; return 7.0 mm on the bottom |
+| right | PV_CONN_P, PV_NEG | 7.3 | top 3.25 each, inside the leg | NOT drawn (R12.2 item 1) |
+| right | port 1 output to the dock R pads | 12 | top 6.25, 14.5 mm | drawn in the earlier run only |
+| left | port 2 output to the dock L pin | 12 | top 6.25, 49 mm (46 mV: too long, port 2 should stand in the leg top) | drawn in the earlier run only |
+| left | lanes to the MCU | - | inner 2 | partly |
+
+Inner layers at the leg tops carry no power in this layout. Figures for U3's 43 mm leg top: not produced.
+
+## R12.4 Buses drawn [calc]
+
+PV_POS 7.0 mm; VBAT_SYS 9.2 mm, 10.4 mV; BATA 23.5 mm, 26.9 mV; BANK_A1 9.5 mm; BANK_A2 29.8 mm, 34.1 mV; port 1 bank feed 10.0 mm at 6.25 + 85.8 mm at 14.0 = 45.5 mV, 0.54 W; VLOAD_SL 16.0 mm; SL_VIN 106 mm at 5.0 on the bottom, 78 mV; +5V_PI 6.8 mm at 4.0, 0.83 mohm. Full table in the check file.
+
+## R12.5 Assumptions
+
+- Starlink header: `conn_starlink_mf2` = the dock header's part record with the TVS behind it (6.7 x 32.15). Bus entered at 7.5 A (file asks 6 A). The def file is not rewritten.
+- Mini-Fit plugs over the Pi post (Xb 54..71): their plug room ends 0.9 mm below the post's top; only the Pi header is tested. Battery A1 header stands there.
+- PV copper is 3.3 mm from the dock R pad rectangle; the checker has no test for it.
+- Dock R soldered: pads at Xb 11.3..20.5, Yb -9.0..-4.8, + pad 39.6 mm from the carrier.
+
+## R12.6 Not done
+
+- A passing U2 layout; the D search; variant (a); the dock R header layout; U3 one-pack; seeded faults; exchange 55's extra width (flag recorded only).
+- Review `2026-11-30_layout_G1.md`: none of items 1 to 5 (module power-lane test, removal of the `through` exemption, budgets from the calcs, tighter MCU / bar / Pi modules, saved inter-block routes). The start at D = 100 was not possible with this arrangement.
+- Next arrangement to try: charger upright at the right end over the leg (PV end down), hub directly left of it over its headers, Pi regulator rebuilt so its test point clears the rail band, ports in the leg tops; and ask the enclosure for the 1.5 mm at the PV overhang and the 60 mm dock R lead.
+
+---
+
 # Packing, Round 11 (30 Nov 2026): outline G1 (ideal one-sided rectangle) PASSES the full checker at 188 x 126 mm. First full PASS in this project
 
 Status in one line: **`layout_G1_188x126.json` passes all 29 checks (23 688 mm2, boxes 55.1 % of the board); 192 x 130 and 200 x 130 pass too. One hand-made arrangement, NOT an optimum. One limit was changed to get there (`flow`, R11.2). Scope is after D-022: no boost, one-sided, two battery inputs. Nothing placed in KiCad. Nothing committed. U3 and U2 were NOT packed.** [calc] = script arithmetic.
