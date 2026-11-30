@@ -68,7 +68,7 @@ M = dict(shell=mat("graphite", (0.022, 0.024, 0.028), 0.48), wing=mat("titanium 
          gold=mat("gold", (0.9, 0.62, 0.18), 0.25, 1.0), blue=mat("shrink wrap", (0.012, 0.09, 0.42), 0.3, coat=0.3),
          alu=mat("aluminium", (0.78, 0.79, 0.8), 0.32, 1.0), white=mat("white", (0.62, 0.62, 0.58), 0.5),
          grey=mat("ferrite", (0.09, 0.09, 0.10), 0.55), glow=mat("light ring", (0.3, 0.7, 1.0), 0.3, emit=(0.25, 0.65, 1.0)),
-         dish=mat("dish", (0.70, 0.70, 0.69), 0.4))
+         dish=mat("dish", (0.70, 0.70, 0.69), 0.4), red=mat("red lead", (0.55, 0.02, 0.02), 0.45))
 
 objs = {}
 for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAME != "kit" else []):
@@ -90,16 +90,18 @@ for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAM
     key = "dish" if f.stem == "dish" else "screw" if "screw" in f.stem else man[f.stem]["material"]
     o.data.materials.append(M[key])
     objs[f.stem] = o
-# engraved logo: the pocket floors in the lid get a bare-aluminium material
-lid = objs.get("A_lid")
-if lid:
-    lid.data.materials.append(M["engrave"])
-    zmin = min(v.co.z for v in lid.data.vertices)
+# engraved logo: the pocket floors get a bare-aluminium material (0.3 deep in the lid; 0.6 deep in the kickstand plate, whose hinge blocks stand 4 mm proud)
+for nm, lo, hi in (("A_lid", 0.0001, 0.0006), ("stand", 0.0044, 0.0048)):
+    ob = objs.get(nm)
+    if not ob:
+        continue
+    ob.data.materials.append(M["engrave"])
+    zmin = min(v.co.z for v in ob.data.vertices)
     n = 0
-    for p in lid.data.polygons:
-        if p.normal.z < -0.9 and 0.0001 < p.center.z - zmin < 0.0006:
+    for p in ob.data.polygons:
+        if p.normal.z < -0.9 and lo < p.center.z - zmin < hi:
             p.material_index = 1; n += 1
-    print("engraved faces", n)
+    print("engraved faces", nm, n)
 
 # backdrop and lights
 bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0.06))
@@ -129,6 +131,10 @@ home = {k: o.location.copy() for k, o in objs.items()}
 
 def group(k):
     n = k[4:] if k.startswith("ref_") else k
+    if k.startswith("pose_"):
+        return "pose"
+    if k == "stand" or n.startswith("standpart"):
+        return "stand"
     if k.startswith("wing_L") or n.startswith(("L_mx_target", "L_mx_pads", "L_lfh")):
         return "wingL"
     if k.startswith("wing_R") or n.startswith(("R_mx_target", "R_mx_pads", "R_lfh")):
@@ -144,12 +150,12 @@ def group(k):
     return "A"
 
 
-def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None):
+def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None, show=()):
     if WANT and name not in WANT:
         return
     for k, o in objs.items():
         g = group(k)
-        o.hide_render = g in hide or k in hide or (k.endswith("_lid") and k.startswith("wing") and "winglid" in hide)
+        o.hide_render = g in hide or k in hide or (k.endswith("_lid") and k.startswith("wing") and "winglid" in hide) or (g == "pose" and "pose" not in show)
         off = Vector((0, 0, 0))
         for gg, v in (move or {}).items():
             if g == gg or (gg == "winglid" and k.startswith("wing") and k.endswith("_lid")):
@@ -174,10 +180,12 @@ def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None):
 C = (0, -0.085, -0.03)
 shot("1_hero", (-0.62, -0.30, -0.98), C, 85)
 shot("2_back", (0, -0.075, -1.5), (0, -0.075, -0.03), 105)
-shot("3_open", (-0.44, -0.34, -0.88), (0, -0.075, -0.03), 75, hide=("lid", "winglid", "tabscrew", "gasket"))
-shot("4_exploded", (-0.55, -0.50, -0.80), (0, -0.09, -0.07), 62, move=dict(wingL=(55, 0, 0), wingR=(-55, 0, 0), lid=(0, 0, -75), gasket=(0, 0, -40), tabscrew=(0, 0, -95), winglid=(0, 0, 0)))
+shot("3_open", (-0.44, -0.34, -0.88), (0, -0.075, -0.03), 75, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))
+shot("4_exploded", (-0.55, -0.50, -0.80), (0, -0.09, -0.07), 62, move=dict(wingL=(55, 0, 0), wingR=(-55, 0, 0), lid=(0, 0, -75), gasket=(0, 0, -40), tabscrew=(0, 0, -95), winglid=(0, 0, 0), stand=(0, 0, -120)))
 shot("5_ports_left", (0.42, -0.02, -0.22), (0.10, -0.02, -0.04), 85)
 shot("6_ports_right", (-0.42, -0.02, -0.22), (-0.10, -0.02, -0.04), 85)
 shot("7_dock", (0.36, -0.30, -0.36), (0.12, -0.07, -0.03), 85, move=dict(wingL=(60, 0, 0)))
 shot("8_side", (1.2, -0.05, -0.02), (0, -0.05, -0.02), 120, ortho=0.36)
-shot("9_inside_top", (0, -0.075, -1.3), (0, -0.075, 0), 92, hide=("lid", "winglid", "tabscrew", "gasket"))
+shot("9_inside_top", (0, -0.075, -1.3), (0, -0.075, 0), 92, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))
+shot("10_stand_open", (-0.75, -0.20, -0.75), (0, -0.05, -0.12), 70, hide=("stand",), show=("pose",))
+shot("11_cables", (-0.10, -0.38, -0.62), (0, -0.07, -0.03), 85, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))

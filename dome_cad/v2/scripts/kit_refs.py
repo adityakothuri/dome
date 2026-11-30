@@ -218,3 +218,65 @@ def lfh_pack_edge(pk, d0, sgn):
 
 def starlink_plugs():
     return {"black__starlink_plugs": box(4, 17, -26, 9, 2.2, 13.0).fuse(box(-17, -4.6, -26, 9, 2.2, 12.0)).fuse(cyl((10.5, -26, 7.5), (0, -1, 0), 2.6, 12)).fuse(cyl((-10.8, -26, 7.0), (0, -1, 0), 2.8, 12))}
+
+
+# ------------------------------------------------------------------ leads and plugs (U4 arrangement, turned Pi)
+def wire(points, r):
+    """Round lead through the given points (straight runs, ball at each bend)."""
+    parts = []
+    for a, b in zip(points[:-1], points[1:]):
+        va, vb = V(*a), V(*b)
+        d = vb - va
+        if d.Length > 1e-6:
+            parts.append(cq.Solid.makeCylinder(r, d.Length, va, d))
+    parts += [cq.Solid.makeSphere(r, V(*q)) for q in points[1:-1]]
+    return fuse(parts)
+
+
+def cables_u4(P):
+    """Every lead inside A for the two-pack U with the turned Pi, as stand-ins routed clear of the parts: battery pairs, dock cables across the Pi,
+    Starlink lead into the plug tunnel, Pi harness, Ethernet, PV pair, AudioMoth and button leads, plus the plugs on the board's lower edge and the
+    MC4 cable connectors outside. P: t (board top), ylow (band's lower edge), a_half, wall, port_d, port_y, port_l, dock (y0, y1, d), tunnel_y0."""
+    t, yl, ah, w = P["t"], P["ylow"], P["a_half"], P["wall"]
+    xi = ah - w
+    out, red, blk, gry = {}, [], [], []
+    plug = lambda x0, x1, sb, h: box(x0, x1, yl + sb - 16.6, yl + sb + 3.0, t + 0.4, t + h)
+    spans = dict(pi=(-12.5, 13.7, 5.0, 7.3), star=(15.0, 21.4, 3.5, 10.0), bat1=(22.6, 32.2, 3.5, 10.0), bat2=(33.4, 43.0, 3.5, 10.0), dockR=(44.2, 50.6, 3.5, 10.0), dockL=(51.8, 58.2, 3.5, 10.0))
+    out["white__plugs_lower_edge"] = fuse([plug(*v) for v in spans.values()])
+    mid = lambda k: (spans[k][0] + spans[k][1]) / 2
+    ye = lambda k: yl + spans[k][2] - 16.6                      # where the wires leave the back of each plug
+    zp = t + 5.5
+
+    def pair(pts, r=1.05, dx=1.4):
+        red.append(wire([(x - dx, y, z) for x, y, z in pts], r)); blk.append(wire([(x + dx, y, z) for x, y, z in pts], r))
+    # battery pairs: each pack's leads leave its upper edge and cross the Pi to their header
+    pair([(14.0, P["pack_top"] + 0.6, 40.0), (14.0, P["pack_top"] + 4, 41.0), (mid("bat2"), -100.0, 41.0), (mid("bat2"), ye("bat2"), zp)])
+    pair([(-14.0, P["pack_top"] + 0.6, 40.0), (-14.0, P["pack_top"] + 4, 41.5), (8.0, -104.0, 41.5), (8.0, -74.5, 39.0), (mid("bat1"), -74.5, zp), (mid("bat1"), ye("bat1"), zp)])
+    # dock cables: carrier on each side wall, under the leg, up beside the Pi, across to the header
+    dy, dd = (P["dock"][0] + P["dock"][1]) / 2, P["dock"][2]
+    pair([(-(xi - 7.0), dy, dd), (-70.0, dy, 14.0), (-48.0, dy, 14.0), (-48.0, -111.0, 41.5), (mid("dockR"), -111.0, 41.5), (mid("dockR"), -98.0, 41.0), (mid("dockR"), ye("dockR"), zp)], r=1.05)
+    pair([(xi - 7.0, dy, dd), (70.0, dy, 14.0), (57.6, dy, 14.0), (57.6, dy, 38.0), (mid("dockL"), -76.0, 38.0), (mid("dockL"), ye("dockL"), zp)], r=1.05)
+    # Starlink lead: out of its plug, back under it, down past the band's lower edge, under the band into the tunnel's end wall, to the dish's DC plug
+    pair([(mid("star"), ye("star"), zp), (mid("star"), ye("star") - 3.0, zp), (mid("star"), ye("star") - 3.0, 27.5), (mid("star"), yl - 2.0, 27.0), (mid("star"), yl - 2.0, 11.0), (10.5, P["tunnel_y0"] - 2.0, 10.5), (10.5, -30.0, 7.6)], r=1.05, dx=1.2)
+    # Pi harness: flat bundle from the Micro-Fit plug across the Pi to a 2x20 socket on its header (far edge after the turn)
+    gry.append(wire([(mid("pi") - 6, ye("pi"), t + 4.0), (mid("pi") - 6, -100.0, 34.0), (20.0, -106.0, 34.0), (20.0, -110.0, 34.0)], 2.2))
+    out["black__pi_gpio_socket"] = box(-5.0, 46.0, -115.4, -110.2, 30.2, 35.0)
+    # Ethernet: low right-angle plug in the Pi's jack (right end), cable under the band into the tunnel's right wall, to the dish's Ethernet socket
+    out["black__eth_plug"] = box(-53.0, -35.2, -76.0, -61.5, 22.0, 35.0)
+    gry.append(wire([(-50.0, -62.0, 28.0), (-50.0, -57.0, 24.0), (-44.0, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
+    # PV pair: MC4 receptacles in the right wall to the PV plug standing on the right overhang
+    out["white__plug_pv"] = box(-108.6, -94.4, yl + 0.5, yl + 20.0, t + 0.4, t + 10.0)
+    red.append(wire([(-(xi - 13.5), P["port_y"][1], P["port_d"]), (-96.5, -8.0, P["port_d"]), (-96.5, yl + 24.0, t + 5.5), (-99.0, yl + 20.0, t + 5.5)], 1.3))
+    blk.append(wire([(-(xi - 13.5), P["port_y"][0], P["port_d"]), (-103.5, yl + 24.0, t + 5.5), (-103.5, yl + 20.0, t + 5.5)], 1.3))
+    # AudioMoth (M8) and button leads to the board's left end
+    gry.append(wire([(xi - 11.0, P["port_l"]["m8"], P["port_d"]), (92.0, P["port_l"]["m8"], P["port_d"]), (84.0, -24.0, t + 4.0), (80.0, -24.0, t + 2.0)], 1.6))
+    gry.append(wire([(xi - 18.0, P["port_l"]["button"], P["port_d"]), (90.0, P["port_l"]["button"], P["port_d"]), (84.0, -8.0, t + 4.0), (80.0, -8.0, t + 2.0)], 1.4))
+    out["white__board_small_headers"] = box(74.0, 81.0, -27.0, -21.0, t, t + 4.3).fuse(box(74.0, 81.0, -11.0, -5.0, t, t + 4.3))
+    # outside: MC4 cable connectors mated on the panel receptacles, and the first 60 mm of PV cable
+    mc = []
+    for y, plug_ in ((P["port_y"][0], False), (P["port_y"][1], True)):
+        L = 37.1 if plug_ else 34.8
+        mc += [cyl((-(ah + L - 17.0), y, P["port_d"]), (-1, 0, 0), 9.4, 62.0), cyl((-(ah + L + 45.0), y, P["port_d"]), (-1, 0, 0), 3.2, 60.0)]
+    out["black__mc4_cable_connectors"] = fuse(mc)
+    out["red__leads_plus"], out["black__leads_minus"], out["grey__leads_signal"] = fuse(red), fuse(blk), fuse(gry)
+    return out

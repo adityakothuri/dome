@@ -17,7 +17,7 @@ LOOK = {"shell": ["Plastic - Matte (Black)", "ABS (Black)"], "wing": ["Plastic -
         "gold": ["Gold - Polished", "Brass - Polished", "Brass - Satin"], "blue": ["Plastic - Glossy (Blue)", "Paint - Enamel Glossy (Blue)"],
         "alu": ["Aluminum - Satin", "Aluminum - Polished"], "white": ["Plastic - Matte (White)", "Plastic - Glossy (White)"],
         "grey": ["Plastic - Matte (Gray)", "Plastic - Matte (Grey)"], "glow": ["LED - SMD 5630 - 60 lm (white)", "Plastic - Translucent Glossy (Blue)", "Plastic - Glossy (Blue)"],
-        "dish": ["Plastic - Glossy (White)", "Plastic - Matte (White)"]}
+        "dish": ["Plastic - Glossy (White)", "Plastic - Matte (White)"], "red": ["Plastic - Glossy (Red)", "Plastic - Matte (Red)", "Paint - Enamel Glossy (Red)"]}
 
 
 def run(_context: str):
@@ -76,8 +76,16 @@ def run(_context: str):
         el = A.component.occurrences.addNewComponent(adsk.core.Matrix3D.create()); el.component.name = "Electronics"
         pt = A.component.occurrences.addNewComponent(adsk.core.Matrix3D.create()); pt.component.name = "Ports and docks"
         n = 0
+        KS = sub("Kickstand (swings on the two hinges)")
+        barrel = None
         for k, m in man.items():
             nm = k[4:] if k.startswith("ref_") else k
+            if m["kind"] == "pose":
+                continue
+            if k == "stand" or nm.startswith("standpart"):
+                imp(NICE.get(k, nm.replace("_", " ")), KIT + k + ".step", KS.component, m["material"])
+                n += 1
+                continue
             if k.startswith("wing_L") or nm.startswith(("L_mx_target", "L_mx_pads", "L_lfh")):
                 tgt = WL.component
             elif k.startswith("wing_R") or nm.startswith(("R_mx_target", "R_mx_pads", "R_lfh")):
@@ -94,7 +102,7 @@ def run(_context: str):
             n += 1
         log.append("imported %d parts" % n)
         A.isGroundToParent = True
-        for o in (A, WL, WR):                       # without this only the first part of a sub-assembly follows its joint
+        for o in (A, WL, WR, KS):                       # without this only the first part of a sub-assembly follows its joint
             col = adsk.core.ObjectCollection.create()
             for i in range(o.component.occurrences.count):
                 col.add(o.component.occurrences.item(i))
@@ -112,6 +120,28 @@ def run(_context: str):
                 log.append("joint " + nm)
             except Exception:
                 log.append("joint failed: " + traceback.format_exc()[-300:])
+        try:                                         # revolute joint about the right hinge's barrel (a 5 mm radius cylinder on its fixed half)
+            cylf = None
+            for o in root.allOccurrences:
+                if o.component.name.startswith("hinge fixed"):
+                    for b in o.bRepBodies:
+                        for f in b.faces:
+                            if f.geometry.surfaceType == adsk.core.SurfaceTypes.CylinderSurfaceType and abs(f.geometry.radius - 0.5) < 0.01:
+                                cylf = f
+                                break
+                if cylf:
+                    break
+            if KS.component.occurrences.count and cylf:
+                geo = adsk.fusion.JointGeometry.createByNonPlanarFace(cylf, adsk.fusion.JointKeyPointTypes.MiddleKeyPoint)
+                ji = root.asBuiltJoints.createInput(KS, A, geo)
+                ji.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)
+                j = root.asBuiltJoints.add(ji)
+                j.name = "Kickstand hinge (0 = folded, about 100 = standing)"
+                log.append("kickstand joint ok")
+            else:
+                log.append("kickstand joint skipped (%s, %s)" % (KS.component.occurrences.count, cylf is not None))
+        except Exception:
+            log.append("kickstand joint failed: " + traceback.format_exc()[-300:])
         app.activeViewport.fit()
         log.append("ok")
     except Exception:

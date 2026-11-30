@@ -31,6 +31,8 @@ def run(_context: str):
         def joints(val_cm):
             for i in range(root.asBuiltJoints.count):
                 j = root.asBuiltJoints.item(i)
+                if "slide" not in j.name:
+                    continue
                 try:
                     j.jointMotion.slideValue = val_cm if "L" in j.name.split("slide")[0] else -val_cm
                 except Exception as e:
@@ -56,7 +58,7 @@ def run(_context: str):
         shot("_3_wings_off", (-45, -30, -80), (0, -8, -3))
         joints(0.0)
         hidden = []
-        for nm in ("A lid", "Lid gasket", "wing L lid", "wing R lid", "pedestal", "pi post"):
+        for nm in ("A lid", "Lid gasket", "wing L lid", "wing R lid", "pedestal", "pi post", "Kickstand"):
             o = find(nm)
             if o:
                 o.isLightBulbOn = False
@@ -66,6 +68,22 @@ def run(_context: str):
         shot("_5_inside", (0, -8, -120), (0, -8, -3))
         for o in hidden:
             o.isLightBulbOn = True
+        import math
+        ks = None
+        for i in range(root.asBuiltJoints.count):
+            j = root.asBuiltJoints.item(i)
+            if j.name.startswith("Kickstand"):
+                ks = j
+        if ks:
+            for sign in (1, -1):                     # open away from the dish: pick the sense that moves the plate's far end to more negative z
+                ks.jointMotion.rotationValue = sign * math.radians(100)
+                adsk.doEvents()
+                o = find("Kickstand")
+                if o and o.boundingBox.minPoint.z * 10 < -150:
+                    break
+            log.append("stand open, min z %.0f mm" % (find("Kickstand").boundingBox.minPoint.z * 10))
+            shot("_6_stand_open", (-75, -20, -75), (0, -5, -12))
+            ks.jointMotion.rotationValue = 0.0
         shot("_1_closed_again", (-45, -30, -80), (0, -8, -3))
     except Exception:
         log.append(traceback.format_exc())
