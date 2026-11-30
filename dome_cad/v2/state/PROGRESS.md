@@ -261,3 +261,8 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Wings: floor stack under the pack cut to 1.0 gap + 1.6 floor + 0.3 pad and 0.5 + 1.6 over it: back at 56.7 (was 58.7). They stay 8 mm proud of A because the pack's inner third lies over the dish's raised back (12.2 high there). Tried rolling the pack 8 degrees with the dish (outer edge 10 mm lower): the pack's top corner then leans 5.4 mm outward and the kit grows about 10 mm wider, so dropped.
 - Kit 305.8 x 176.1, hang 31.6, A 48.7, wings 56.7. 22 of 22 checks.
 - Ways to go lower that cost something else (not done): wings flush with A needs their packs off the raised dish back, kit about 381 wide; A below 48.7 needs a thinner battery than the 39 mm pack.
+
+## Iteration 37, 29 Nov: styling pass on the TEDx-shape kit (preliminary)
+- Adi: it must look very modern and sleek, like a SpaceX piece of hardware.
+- `prelim_tedx.py`: one flat back at 56.7 across A and both wings (A raised from 48.7 to the wings' level; the kit's overall thickness is unchanged and A keeps 8 mm of spare room inside); only the kit's four outer plan corners are rounded (R12), the corners at the two seams are near-sharp (R1.5) with a 0.6 mm seam; 45 degree back facets cut through all three parts at once so they line up: 10 mm along the whole top edge, 3 mm round the sides and bottom (sized so they miss the packs: checked); below the dish's edge the wings come down to A's underside so the bottom edge is one line; one graphite finish. 22 of 22 checks.
+- Not done: A's lid is drawn as one faceted cap (not a flat sheet), logo, port recesses, real shells and seals.

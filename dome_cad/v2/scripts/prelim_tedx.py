@@ -55,7 +55,7 @@ _need = H + 1.0 + 1.6 + 0.3 + (np.broadcast_to(XS[None, :], H.shape) - WPK["x"][
 WPK_D0 = float(_need[_m].max())                  # height of the pack's inner lower edge
 WING_TOP = WPK_D0 + 39.0 / math.cos(math.radians(TILT)) + 0.5 + 1.6     # wing back face at its inner edge (its highest line)
 A_TOP = max(BAT_A["d"][1] + 1.0, BOARD_D0 + 1.6 + 13.0) + 0.5 + LID_T
-TOP, TOP_IN = A_TOP, A_TOP - LID_T
+TOP, TOP_IN = WING_TOP, WING_TOP - LID_T      # one flat back: A is level with the wings (A alone would need A_TOP; the difference is spare room inside A)
 A_MIN_TOP = A_TOP
 
 
@@ -70,14 +70,36 @@ LUG = dict(y=(-22.0, -12.0), d=(28.0, 38.0), out=11.0)   # a lug on A's side tha
 
 def a_plan_solid(off, d0, d1):
     col = box(-A_HALF + off, A_HALF - off, Y_BOT + off, Y_TOP - off, d0, d1)
-    return cq.Workplane(obj=col).edges("|Z").fillet(max(6.0 - off, 1.0)).val()
+    return cq.Workplane(obj=col).edges("|Z").fillet(1.5).val()            # near-sharp corners at the seams, so each seam reads as one fine line
 
 
 def wing_plan_solid(sgn, off, d0, d1, dx=0.0):
     x0, x1 = WING_X
-    s = box(x0 + off, x1 - off, Y_BOT + off, Y_TOP - off, d0, d1)
-    s = cq.Workplane(obj=s).edges("|Z").fillet(max(6.0 - off, 1.0)).val().translate(V(dx, 0, 0))
+    s = cq.Workplane(obj=box(x0 + off, x1 - off, Y_BOT + off, Y_TOP - off, d0, d1)).edges("|Z").fillet(1.5).val()
+    kit = cq.Workplane(obj=box(-x1 + off, x1 - off, Y_BOT + off, Y_TOP - off, d0 - 1, d1 + 1)).edges("|Z").fillet(max(R_KIT - off, 1.0)).val()
+    s = s.intersect(kit).translate(V(dx, 0, 0))                          # only the kit's four outer corners are rounded
     return s if sgn > 0 else s.mirror("YZ")
+
+
+R_KIT = 12.0                                     # plan radius of the kit's four outer corners
+FACET_TOP, FACET_EDGE = 10.0, 3.0                # 45 degree facets on the back: a wide one along the whole top edge, a fine one round the rest
+
+
+def tri_prism(p0, p1, p2, along):
+    w = cq.Wire.makePolygon([V(*p0), V(*p1), V(*p2)], close=True)
+    return cq.Solid.extrudeLinear(w, [], V(*along))
+
+
+def facets():
+    """What the 45 degree facets remove from the kit's back, as one solid (the whole kit is cut by it, so the facets line up across the seams)."""
+    xo = WING_X[1]
+    c, e = FACET_TOP, FACET_EDGE
+    top = tri_prism((-300, Y_TOP - c, TOP), (-300, Y_TOP + 5, TOP - c - 5), (-300, Y_TOP + 5, TOP + 5), (600, 0, 0))
+    bot = tri_prism((-300, Y_BOT + e, TOP), (-300, Y_BOT - 5, TOP + 5), (-300, Y_BOT - 5, TOP - e - 5), (600, 0, 0))
+    out = top.fuse(bot)
+    for sg in (1, -1):
+        out = out.fuse(tri_prism((sg * (xo - e), -300, TOP), (sg * (xo + 5), -300, TOP + 5), (sg * (xo + 5), -300, TOP - e - 5), (0, 600, 0)))
+    return out.clean()
 
 
 def cyl(at, direction, r, length):
@@ -115,7 +137,10 @@ def main():
         lug = box(*X(A_HALF - 0.5, A_HALF + LUG["out"]), LUG["y"][0], LUG["y"][1], *LUG["d"])
         base = base.fuse(lug)
         docks[f"dock_spring{n}"], docks[f"dock_carrier{n}"] = spring, carrier
+    FC = facets()
     base = base.clean()
+    lid = lid.cut(FC)
+    base = base.cut(FC)
     check("A base is one valid solid", base.isValid() and len(base.Solids()) == 1, f"{len(base.Solids())} solid(s)")
     # inside A
     inner = dict(PV.pi_stack())
@@ -150,15 +175,18 @@ def main():
         slab = tilt(box(40, 260, -400, 400, WPK_D0 - 1.9, WPK_D0 + 39.0 + 2.1))
         lidslab = tilt(box(40, 260, -400, 400, WPK_D0 + 39.0 + 0.5, WPK_D0 + 39.0 + 2.2))
         cellL = tilt(box(WPK["x"][0], WPK["x"][1], WPK["y"][0], WPK["y"][1], WPK_D0, WPK_D0 + 39.0))
-        outerL = wing_plan_solid(1, 0, -80, 120).intersect(slab).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))
+        skirt = box(40, 260, -400, PV.YB - 1.0, PV.PLATE, WPK_D0 + 10)             # below the dish's edge the wing comes down to A's underside, so the bottom edge is one line
+        outerL = wing_plan_solid(1, 0, -80, 120).intersect(slab.fuse(skirt)).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))
         wlL = outerL.intersect(lidslab)
         outer, wl = (outerL, wlL) if sgn > 0 else (outerL.mirror("YZ"), wlL.mirror("YZ"))
         cell = cellL if sgn > 0 else cellL.mirror("YZ")
         target = box(*X(WING_X[0] - 0.2, WING_X[0] + 11.3), DOCK["y"][0], DOCK["y"][1], DOCK["d"] - 4, DOCK["d"] + 4)
         pocket = box(*X(WING_X[0] - 1, A_HALF + LUG["out"] + 0.6 + GAP_ON), LUG["y"][0] - 0.5, LUG["y"][1] + 0.5, LUG["d"][0] - 0.5, LUG["d"][1] + 0.5)
         screw_hole = cyl((sgn * lugx, sum(LUG["y"]) / 2, LUG["d"][0] + 2), (0, 0, 1), 1.7, 60)
-        wings[f"bshell_{n}"] = outer.cut(wl).cut(cell).cut(target).cut(pocket).cut(screw_hole).clean()
-        wings[f"lid_b{n}"], wings[f"bcell_{n}"], wings[f"btarget_{n}"] = wl.cut(screw_hole), cell, target
+        wings[f"bshell_{n}"] = outer.cut(wl).cut(cell).cut(target).cut(pocket).cut(screw_hole).cut(FC).clean()
+        wings[f"lid_b{n}"], wings[f"bcell_{n}"], wings[f"btarget_{n}"] = wl.cut(screw_hole).cut(FC), cell, target
+        if BA.vol_common(cell, FC) > 0.01:
+            check(f"wing {n} pack clear of the facets", False, "the facets cut the pack")
         wings[f"bslider_{n}"] = cyl((sgn * lugx, sum(LUG["y"]) / 2, WING_TOP - 3.2), (0, 0, 1), 3.0, 1.8)      # the screw's head, flush in the wing's back
     wl_ = wings["bshell_L"]
     v = BA.vol_common(wl_, base) + BA.vol_common(wl_, lid)
@@ -168,7 +196,7 @@ def main():
     check(f"wing clear of A {GAP_ON:.0f} mm out, where it drops on from behind", v < 0.01, f"{v:.2f} mm3")
     bb = base.BoundingBox(); wb = wings["bshell_L"].BoundingBox()
     wlb = wings["lid_bL"].BoundingBox()
-    size = dict(kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), A_back=round(A_TOP, 1), wing_back_at_A=round(wlb.zmax, 1), wing_back_at_outer_edge=round(wlb.zmax - (WING_X[1] - WING_X[0]) * math.sin(math.radians(TILT)), 1), board_mm2=round(BOARD_AREA),
+    size = dict(back_face=round(TOP, 1), A_could_be=round(A_TOP, 1), kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), A_back=round(A_TOP, 1), wing_back_at_A=round(wlb.zmax, 1), wing_back_at_outer_edge=round(wlb.zmax - (WING_X[1] - WING_X[0]) * math.sin(math.radians(TILT)), 1), board_mm2=round(BOARD_AREA),
                 tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9))
     check("size", True, json.dumps(size))
     dish = None
@@ -189,9 +217,11 @@ def main():
         print("FAIL", c["name"], c["value"])
     if "--no-render" not in FLAGS:
         import prelim_trap_render as R
-        R.SUB.update(port_pv1=(0.75, 0.1, 0.1), port_usb=(0.1, 0.35, 0.75), port_button=(0.75, 0.75, 0.78), port_buttonring=(0.2, 0.9, 0.4), port_vent=(0.15, 0.15, 0.15))
+        G = (0.17, 0.18, 0.20)                                   # one graphite finish for A and the wings
+        R.COL.update(base=G, lid=G)
+        R.SUB.update(port_pv1=(0.1, 0.1, 0.1), port_usb=(0.1, 0.1, 0.1), port_button=(0.6, 0.6, 0.62), port_buttonring=(0.85, 0.9, 1.0), port_vent=(0.1, 0.1, 0.1))
         for n in "LR":
-            R.SUB.update({f"bshell_{n}": (0.62, 0.63, 0.66), f"lid_b{n}": (0.36, 0.37, 0.40), f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1), f"bslider_{n}": (0.8, 0.8, 0.82),
+            R.SUB.update({f"bshell_{n}": G, f"lid_b{n}": G, f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1), f"bslider_{n}": (0.8, 0.8, 0.82),
                           f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2)})
         R.render(allp, dish, V2 / "out" / "views", TOP_IN, prefix="prelim_tedx")
         R.extra_shots(allp, dish, V2 / "out" / "views", "prelim_tedx")
