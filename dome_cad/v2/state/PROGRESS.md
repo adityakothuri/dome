@@ -266,3 +266,10 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Adi: it must look very modern and sleek, like a SpaceX piece of hardware.
 - `prelim_tedx.py`: one flat back at 56.7 across A and both wings (A raised from 48.7 to the wings' level; the kit's overall thickness is unchanged and A keeps 8 mm of spare room inside); only the kit's four outer plan corners are rounded (R12), the corners at the two seams are near-sharp (R1.5) with a 0.6 mm seam; 45 degree back facets cut through all three parts at once so they line up: 10 mm along the whole top edge, 3 mm round the sides and bottom (sized so they miss the packs: checked); below the dish's edge the wings come down to A's underside so the bottom edge is one line; one graphite finish. 22 of 22 checks.
 - Not done: A's lid is drawn as one faceted cap (not a flat sheet), logo, port recesses, real shells and seals.
+
+## Iteration 38, 29 Nov: TEDx edge treatment and battery fit check (preliminary)
+- Adi: chamfer the edges as on the TEDx prototype, make it as sleek as possible, make sure the battery fits in the main body.
+- Edge treatment taken from TEDX_DESIGN "Style" / `tedx_build.py`: one 45 degree back-edge chamfer on every exposed back edge, sized from the wing pack (3.0 mm: keeps 1.6 mm of wall at the pack's edge; TEDx built 1.5); a 34 mm plan facet on each wing's top-outer corner (TEDx cap; the inside is empty there) with the same back chamfer along it; wings' bottom-outer corners R7; seam corners near-sharp; graphite A, titanium-grey wings. Skirt under the wings removed again (empty volume).
+- Battery in A, new check: a box at TEDx's worst-case pack size 111.6 x 72.5 x 39.6 with 1.3 mm a side and 1.5 over it touches nothing (shell, lid, Pi, board, ports, docks). Room at nominal size: 5.5 to the bottom wall, 2.5 to the Pi, 13.5 and 21.5 in the side channels, 9.8 over it. Ports moved 0.5 mm and the vent and lead boss made smaller to pass.
+- 23 of 23 checks. Kit 305.8 x 176.1 x 56.7, hang 31.6.
+- Not done: ports recessed (no room beside the battery for a recess without widening A), logo, facet end blends.

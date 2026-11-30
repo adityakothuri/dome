@@ -81,8 +81,15 @@ def wing_plan_solid(sgn, off, d0, d1, dx=0.0):
     return s if sgn > 0 else s.mirror("YZ")
 
 
-R_KIT = 12.0                                     # plan radius of the kit's four outer corners
-FACET_TOP, FACET_EDGE = 10.0, 3.0                # 45 degree facets on the back: a wide one along the whole top edge, a fine one round the rest
+# Edge treatment as on the TEDx prototype (TEDX_DESIGN section "Style", built by tedx_build.py):
+#  - one 45 degree back-edge chamfer size on every exposed back edge, the largest the tightest edge allows;
+#  - a big 45 degree plan facet on each wing's top-outer corner, where the inside is empty;
+#  - the wings' bottom-outer corners rounded (up to R7); flat faces everywhere else.
+R_KIT = 7.0
+WING_FACET = 34.0                                # TEDx cap for the wing's corner facet
+PACK_WALL_GAP, PACK_TOP_GAP = 3.1, 2.1           # wing pack to the outer / bottom wall face, and to the back face
+BACK_CH = round(min(6.0, PACK_WALL_GAP + PACK_TOP_GAP - 1.6 * 1.4142), 1)     # the chamfer plane keeps 1.6 mm of wall at the pack's edge
+FACET_TOP = FACET_EDGE = BACK_CH
 
 
 def tri_prism(p0, p1, p2, along):
@@ -97,8 +104,19 @@ def facets():
     top = tri_prism((-300, Y_TOP - c, TOP), (-300, Y_TOP + 5, TOP - c - 5), (-300, Y_TOP + 5, TOP + 5), (600, 0, 0))
     bot = tri_prism((-300, Y_BOT + e, TOP), (-300, Y_BOT - 5, TOP + 5), (-300, Y_BOT - 5, TOP - e - 5), (600, 0, 0))
     out = top.fuse(bot)
+    r2 = 0.70711
     for sg in (1, -1):
         out = out.fuse(tri_prism((sg * (xo - e), -300, TOP), (sg * (xo + 5), -300, TOP + 5), (sg * (xo + 5), -300, TOP - e - 5), (0, 600, 0)))
+        # the wing's corner facet: cut the plan corner, then the same back chamfer along the new edge
+        L = WING_FACET
+        out = out.fuse(PV.prism([(sg * (xo - L - 1), Y_TOP + 1), (sg * (xo + 1), Y_TOP + 1), (sg * (xo + 1), Y_TOP - L - 1)], -100, 200))
+        q = (sg * (xo - L - 60 * r2), Y_TOP + 60 * r2)                      # a point on the facet line, 60 mm before its start
+        nin = (-sg * r2, -r2)                                               # into the wing
+        tri = [(q[0] + nin[0] * e * 1.4142, q[1] + nin[1] * e * 1.4142, TOP), (q[0] - nin[0] * 5, q[1] - nin[1] * 5, TOP + 5 * 1.4142 / 1.4142 + 0), (q[0] - nin[0] * 5, q[1] - nin[1] * 5, TOP - e - 5)]
+        tri[1] = (q[0] - nin[0] * 5, q[1] - nin[1] * 5, TOP + 5)
+        tri[0] = (q[0] + nin[0] * e, q[1] + nin[1] * e, TOP)
+        tri[2] = (q[0] - nin[0] * 5, q[1] - nin[1] * 5, TOP - e - 5)
+        out = out.fuse(tri_prism(tri[0], tri[1], tri[2], (sg * r2 * 260, -r2 * 260, 0)))
     return out.clean()
 
 
@@ -122,11 +140,11 @@ def main():
             c = cyl((x, Y_BOT + WALL + s, d), (0, 1, 0), r, l); body = c if body is None else body.fuse(c)
         base = base.cut(cyl((x, Y_BOT - 1, d), (0, 1, 0), hole_r, WALL + 2))
         ports[name] = body
-    port("port_pv1", 66.0, 13.0, 4.2, [(7.0, 0, 6), (4.0, 6, 40)], [(4.0, 0, 5)])
-    port("port_vent", 66.0, 36.0, 4.1, [(6.5, 0, 4)], [(6.5, 0, 3), (4.0, 3, 5)])
-    port("port_usb", -62.0, 15.0, 6.1, [(9.0, 0, 3), (7.5, 3, 8)], [(9.0, 0, 3), (6.0, 3, 15)])
-    port("port_button", -62.0, 36.5, 8.1, [(9.5, 0, 2.5)], [(9.0, 0, 3), (8.0, 3, 15)])
-    ports["port_buttonring"] = cyl((-62.0, Y_BOT - 2.5, 36.5), (0, -1, 0), 6.5, 0.6)
+    port("port_pv1", 66.5, 13.0, 4.2, [(5.5, 0, 5), (4.0, 5, 40)], [(4.0, 0, 5)])
+    port("port_vent", 66.5, 36.0, 3.1, [(5.0, 0, 3)], [(5.0, 0, 3), (3.0, 3, 5)])
+    port("port_usb", -62.5, 15.0, 6.1, [(9.0, 0, 3), (7.5, 3, 8)], [(9.0, 0, 3), (6.0, 3, 15)])
+    port("port_button", -62.5, 36.5, 8.1, [(9.5, 0, 2.5)], [(9.0, 0, 3), (8.0, 3, 15)])
+    ports["port_buttonring"] = cyl((-62.5, Y_BOT - 2.5, 36.5), (0, -1, 0), 6.5, 0.6)
     # docks: spring half in each side wall; a lug below it for the locking screw
     docks = {}
     for sgn, n in ((1, "L"), (-1, "R")):
@@ -166,6 +184,14 @@ def main():
             if k != "port_buttonring" and BA.vol_common(s, tt) > 0.01:
                 clash.append(f"{k} / {a}")
     check("no part, port or dock body overlaps another", not clash, ", ".join(clash))
+    # does A's battery really fit? vendor nominal 110 x 71 x 39; TEDx worst case 111.6 x 72.5 x 39.6; TEDx clearance 1.3 a side, 1.5 over it
+    cx, cy = sum(BAT_A["x"]) / 2, sum(BAT_A["y"]) / 2
+    worst = box(cx - 55.8 - 1.3, cx + 55.8 + 1.3, cy - 36.25 - 1.3, cy + 36.25 + 1.3, BAT_A["d"][0], BAT_A["d"][0] + 39.6 + 1.5)
+    hits = [k for k, sld in list(inner.items()) + list(ports.items()) + list(docks.items()) if k not in ("battery", "port_buttonring") and BA.vol_common(worst, sld) > 0.01]
+    v = BA.vol_common(worst, base) + BA.vol_common(worst, lid)
+    room = dict(to_bottom_wall=round(BAT_A["y"][0] - (Y_BOT + WALL), 1), to_Pi=round(PV.PI_AY[0] - BAT_A["y"][1], 1), left_channel=round((A_HALF - WALL) - BAT_A["x"][1], 1),
+                right_channel=round(BAT_A["x"][0] + (A_HALF - WALL), 1), over_it=round(TOP_IN - BAT_A["d"][1], 1))
+    check("A's battery fits at its worst-case size with clearance (111.6 x 72.5 x 39.6, 1.3 a side, 1.5 over)", v < 0.01 and not hits, f"shell {v:.2f} mm3; touches: {', '.join(hits) or 'nothing'}; room at nominal size {json.dumps(room)}")
     check("board area", True, f"{BOARD_AREA:.0f} mm2 (needs 7,500 to 7,900); parts up to 13 mm end at d {t + 13:.1f}, lid inside at {TOP_IN:.1f}")
     # wings
     wings = {}
@@ -175,8 +201,7 @@ def main():
         slab = tilt(box(40, 260, -400, 400, WPK_D0 - 1.9, WPK_D0 + 39.0 + 2.1))
         lidslab = tilt(box(40, 260, -400, 400, WPK_D0 + 39.0 + 0.5, WPK_D0 + 39.0 + 2.2))
         cellL = tilt(box(WPK["x"][0], WPK["x"][1], WPK["y"][0], WPK["y"][1], WPK_D0, WPK_D0 + 39.0))
-        skirt = box(40, 260, -400, PV.YB - 1.0, PV.PLATE, WPK_D0 + 10)             # below the dish's edge the wing comes down to A's underside, so the bottom edge is one line
-        outerL = wing_plan_solid(1, 0, -80, 120).intersect(slab.fuse(skirt)).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))
+        outerL = wing_plan_solid(1, 0, -80, 120).intersect(slab).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))   # no skirt below the dish: it only added empty volume and a step on the wing's side
         wlL = outerL.intersect(lidslab)
         outer, wl = (outerL, wlL) if sgn > 0 else (outerL.mirror("YZ"), wlL.mirror("YZ"))
         cell = cellL if sgn > 0 else cellL.mirror("YZ")
@@ -217,11 +242,12 @@ def main():
         print("FAIL", c["name"], c["value"])
     if "--no-render" not in FLAGS:
         import prelim_trap_render as R
-        G = (0.17, 0.18, 0.20)                                   # one graphite finish for A and the wings
+        G = (0.17, 0.18, 0.20)                                   # graphite A
+        T = (0.55, 0.56, 0.59)                                   # titanium-grey wings, as on the TEDx build
         R.COL.update(base=G, lid=G)
         R.SUB.update(port_pv1=(0.1, 0.1, 0.1), port_usb=(0.1, 0.1, 0.1), port_button=(0.6, 0.6, 0.62), port_buttonring=(0.85, 0.9, 1.0), port_vent=(0.1, 0.1, 0.1))
         for n in "LR":
-            R.SUB.update({f"bshell_{n}": G, f"lid_b{n}": G, f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1), f"bslider_{n}": (0.8, 0.8, 0.82),
+            R.SUB.update({f"bshell_{n}": T, f"lid_b{n}": T, f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1), f"bslider_{n}": (0.8, 0.8, 0.82),
                           f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2)})
         R.render(allp, dish, V2 / "out" / "views", TOP_IN, prefix="prelim_tedx")
         R.extra_shots(allp, dish, V2 / "out" / "views", "prelim_tedx")
