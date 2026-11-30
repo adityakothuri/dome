@@ -72,22 +72,22 @@ def pi_keepin(dy, d_base):
 # ------------------------------------------------------------------ custom board
 def board(brd, d0, lid_in, headers=None):
     """Xb from the right-hand end seen from behind (x = Xb - 87), Yb from the lower edge, z above the board top.
-    Blocks follow the PCB session's arrangement P of 30 Nov (174 x 92, battery header in the middle): connector spans, two
+    Blocks follow the PCB session's rounds P and R4_min of 30 Nov (battery header in the middle; headers and the under-board block from R4_min, the rest from P): connector spans, two
     pedestals, tall parts and the three low blocks under the board. Stand-ins for space, not a layout."""
     X0, Y0, top = brd["x"][0], brd["y"][0], d0 + 1.6
     W, Hh = brd["x"][1] - brd["x"][0], brd["y"][1] - brd["y"][0]
     C = lambda xb0, xb1, yb0, yb1, z0, z1: box(X0 + xb0, X0 + xb1, Y0 + yb0, Y0 + yb1, top + z0, top + z1)
     U = lambda xb0, xb1, yb0, yb1, h: box(X0 + xb0, X0 + xb1, Y0 + yb0, Y0 + yb1, d0 - h, d0)
     out = {"pcbblack__board": cq.Workplane(obj=box(X0, X0 + W, Y0, Y0 + Hh, d0, top)).edges("|Z").fillet(1.5).val()}
-    minifit = [(4.3, 19.1), (24.2, 30.6), (87.7, 98.0), (163.3, 169.7)]          # PV, dock R, battery A, dock L: Mini-Fit Jr right-angle, body 12.8 deep x 10 high, set back 3.5
-    microfit = [(39.1, 47.3, 0.5), (50.3, 76.5, 5.0), (76.8, 84.9, 0.5), (145.6, 156.8, 0.5)]     # spare 1, Pi harness, spare 2, Starlink: Micro-Fit right-angle
+    minifit = [(7.0, 21.81), (24.5, 30.9), (87.0, 97.26), (149.15, 155.55)]          # PV, dock R, battery A, dock L: Mini-Fit Jr right-angle, body 12.8 deep x 10 high, set back 3.5
+    microfit = [(57.36, 83.52, 5.0), (162.09, 173.25, 0.5)]     # spare 1, Pi harness, spare 2, Starlink: Micro-Fit right-angle
     out["white__board_headers"] = fuse([C(a, b, 3.5, 16.3, 0, 10.0) for a, b in minifit] + [C(a, b, sb, sb + 9.9, 0, 6.9) for a, b, sb in microfit]
                                        + [C(160, 172, 60, 66, 0, 4.3), C(18, 24, 20, 25, 0, 4.3), C(150, 156, 20, 25, 0, 4.3), C(100, 106, 20, 25, 0, 4.3), C(86, 98, 52, 58, 0, 4.3)])
     out["grey__board_power"] = fuse([C(30, 42.5, 40, 52.5, 0, 7.5), C(58, 70.5, 40, 52.5, 0, 7.5), C(112, 124.5, 78.5, 91, 0, 7.5), C(46, 53, 60, 67, 0, 4.0),       # charger, Pi regulator, boost inductors
                                      C(26, 36, 58, 66, 0, 2.0), C(44, 52, 32, 40, 0, 2.0), C(60, 70, 58, 66, 0, 2.0), C(72, 80, 34, 44, 0, 2.0), C(126, 133, 80, 90, 0, 2.0)])    # FET groups
     out["black__board_ics"] = fuse([C(54, 59, 68, 73, 0, 1.0), C(38, 43, 70, 75, 0, 1.0), C(104, 109, 60, 65, 0, 1.0), C(130, 137, 40, 47, 0, 1.2), C(142, 147, 44, 49, 0, 1.0),
                                     C(112, 118, 50, 56, 0, 1.6), C(120, 126, 62, 68, 0, 1.0), C(150, 156, 36, 42, 0, 1.0), C(8, 14, 30, 36, 0, 1.0), C(140, 146, 62, 76, 0, 1.6)]
-                                   + [U(98.0, 123.3, 0.75, 37.05, 2.2), U(123.3, 131.9, 0.75, 27.15, 2.0), U(62.4, 87.7, 24.5, 41.3, 4.5)])                                      # MCU, port references, always-on supply: under the board
+                                   + [U(101.8, 132.5, 0.8, 26.0, 2.2)])                                      # MCU, port references, always-on supply: under the board
     capxy = [(10.6, 49.7), (10.6, 58.7), (10.6, 67.7), (21.5, 85.0), (30.5, 85.0), (39.5, 85.0), (48.4, 85.0), (86.2, 85.0), (95.1, 85.0)]
     out["metal__board_caps"] = fuse([cyl((X0 + xb, Y0 + yb, top), (0, 0, 1), 4.15, 12.0) for xb, yb in capxy] + [cyl((X0 + 136.5, Y0 + 12.4, top), (0, 0, 1), 10.0, 3.2)])   # nine 12 mm capacitors, coin cell
     out["blue__board_fuse"] = C(94.9, 102.9, 31.0, 50.5, 0, 6.0).fuse(C(96.6, 101.2, 31.5, 50.0, 6.0, 15.0))               # blade fuse standing in its holder, up to 15.0

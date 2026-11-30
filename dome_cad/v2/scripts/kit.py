@@ -41,7 +41,7 @@ def hmax(x0, x1, y0, y1):
 
 # ---------------------------------------------------------------- plan
 A_HALF = 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
-BRD_DEPTH = 92.0                                 # PCB session, 30 Nov: working depth (was 66.5); not frozen
+BRD_DEPTH = 97.0                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
 WING_W = 77.2
@@ -74,10 +74,10 @@ PORT_Y = (-26.6, -1.6)                           # right wall: the MC4 pair at i
 PORT_L = dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
 TAB_Y, TONGUE_Y = (-58.0,), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
-LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.45, "top"), (55.5, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
+LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
-BRD_SCREWS = [_B(*p) for p in ((35.2, 8.0), (160.0, 8.0), (3.5, 30.0), (170.5, 30.0), (3.5, 88.5), (170.5, 88.5), (60.0, 88.5), (104.5, 88.5))]     # the shell's pattern, sent to the PCB session 30 Nov
-BRD_RESTS = [_B(*p) for p in ((11.7, 27.6), (28.0, 27.6), (43.2, 16.2), (58.0, 20.6), (81.8, 16.2), (92.5, 27.6), (153.6, 25.4), (166.5, 27.6), (48.5, 59.6), (121.9, 81.6))]   # PCB session, arrangement P
+BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
+BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
 BRD_HEADERS = [(-78.5, -45.4), (-26.5, 10.2), (59.0, 81.4)]                                                             # its header groups on the lower edge (x spans)
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],

@@ -171,11 +171,11 @@ def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None):
 
 C = (0, -0.085, -0.03)
 shot("1_hero", (-0.62, -0.30, -0.98), C, 85)
-shot("2_back", (0, -0.085, -1.3), C, 110)
+shot("2_back", (0, -0.075, -1.5), (0, -0.075, -0.03), 105)
 shot("3_open", (-0.44, -0.34, -0.88), (0, -0.075, -0.03), 75, hide=("lid", "winglid", "tabscrew", "gasket"))
 shot("4_exploded", (-0.55, -0.50, -0.80), (0, -0.09, -0.07), 62, move=dict(wingL=(55, 0, 0), wingR=(-55, 0, 0), lid=(0, 0, -75), gasket=(0, 0, -40), tabscrew=(0, 0, -95), winglid=(0, 0, 0)))
 shot("5_ports_left", (0.42, -0.02, -0.22), (0.10, -0.02, -0.04), 85)
 shot("6_ports_right", (-0.42, -0.02, -0.22), (-0.10, -0.02, -0.04), 85)
 shot("7_dock", (0.36, -0.30, -0.36), (0.12, -0.07, -0.03), 85, move=dict(wingL=(60, 0, 0)))
 shot("8_side", (1.2, -0.05, -0.02), (0, -0.05, -0.02), 120, ortho=0.36)
-shot("9_inside_top", (0, -0.09, -1.0), (0, -0.09, 0), 100, hide=("lid", "winglid", "tabscrew", "gasket"))
+shot("9_inside_top", (0, -0.075, -1.3), (0, -0.075, 0), 92, hide=("lid", "winglid", "tabscrew", "gasket"))
