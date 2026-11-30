@@ -1,3 +1,56 @@
+# Packing, Round 11 (30 Nov 2026): outline G1 (ideal one-sided rectangle) PASSES the full checker at 188 x 126 mm. First full PASS in this project
+
+Status in one line: **`layout_G1_188x126.json` passes all 29 checks (23 688 mm2, boxes 55.1 % of the board); 192 x 130 and 200 x 130 pass too. One hand-made arrangement, NOT an optimum. One limit was changed to get there (`flow`, R11.2). Scope is after D-022: no boost, one-sided, two battery inputs. Nothing placed in KiCad. Nothing committed. U3 and U2 were NOT packed.** [calc] = script arithmetic.
+
+Files: `scripts/floorplan_gen_g1.py` (arrangement and buses), `scripts/pack_seed_faults_g1.py`, `scripts/g1_report.py`; `state/placement/layout_G1_188x126.json`, `layout_G1_192x130.json`, `layout_G1_200x130.json`; `out/G1_188x126_check.txt`, `G1_192x130_check.txt`, `G1_200x130_check.txt`; `out/floorplan_G1_188x126.svg` (and 192x130, 200x130); `out/seeded_faults_G1.txt`; `out/G1_positions.txt`; `out/G1_200x130_check_before_flow_change.txt` (the run in which `flow` was the only failing check); `out/U2b_fallback_D81_recheck_round11_step1.txt`; `state/placement/outline_G1.json` (now read by the scripts), `outline_U3.json` (record only).
+
+## R11.1 Result [calc, checker output]
+
+| Size mm | Aspect | Area mm2 | Boxes / board | Full check | What binds |
+|---|---|---|---|---|---|
+| 200 x 130 | 1.54 | 26 000 | 50.2 % | PASS | start size |
+| 196 x 127.4 | 1.54 | 24 970 | - | PASS (scratch run, an earlier state of the generator; not re-run) | - |
+| 192 x 130 | 1.48 | 24 960 | 52.3 % | PASS | comfortable size (one step up from the smallest) |
+| 188 x 130, 188 x 128 | 1.45 | 24 440 / 24 064 | - | PASS (scratch runs) | - |
+| **188 x 126** | **1.49** | **23 688** | **55.1 %** (58.3 % with top buses) | **PASS** | smallest found |
+| 188 x 124 | - | 23 312 | - | FAIL: overlap (always-on block / MCU 0.4 mm), corridors and returns (PV_NEG finds no 3.25 mm strip) | height: two stacks. (1) headers 25.25 + 4.15 + stage 25.52 + 0.3 + bank bar 18.63 + 4.2 + Pi regulator 27.14 + about 2.7 + Pi header 18.17 = 126.1. (2) references and MCU 53.6 + always-on 16.8 + 3.3 + charger 47.0 + 4 mm lane strip + edge = 125.5 |
+| 186 x 126, 184 x 130 | - | - | FAIL: overlap / access (AudioMoth port against the coin clip and its slide path) | width: left of the Pi regulator the coin clip, its slide path and the AudioMoth port stand side by side; right of the hub line 100 mm is used (charger 74.3 + PV header 25.25) |
+
+- Shrink at the 1.54 aspect in 4 mm steps: 196 x 127.4 passes, 192 x 124.8 does not fit stack (1). So height and width were then shrunk separately; 2 mm steps were tried only at 188 (126 passes, 124 fails) and 126 (186 fails).
+- **About 2 : 1 and 1.2 : 1 were NOT run.** Both need a new arrangement: 2 : 1 (about 220 x 108) needs the Pi stack off the hub column and the always-on block beside the MCU; 1.2 : 1 (about 168 x 140) needs the charger turned or the PV header off the right end. No figure is claimed for either.
+- Longest buses in the 188 x 126 layout (1 oz, 20 C, narrowest width): PV_CONN_P 31.8 mm, 4.80 mohm, 35 mV, 0.26 W at 7.3 A; BAT_BANK_P2 34.2 mm (bottom layer, 12-via fields), 2.69 mohm, 32 mV, 0.39 W at 12 A; BANK_A2 30.0 mm, 34 mV, 0.24 W; VLOAD_SL 23.0 mm, 26 mV, 0.20 W; BAT_BANK_P1 20.0 mm, 19 mV, 0.23 W; VBAT_SYS 18.0 mm, 20 mV. +5V_PI: 4.0 mm of 4 mm copper, 0.49 mohm out, 1.04 mohm back (2.0 allowed each way). Worst chain: battery A2 to dock L, 94 mV / 0.85 W against 112 mV / 1.05 W.
+- 14 screws (reach 42.9 mm), 2 rests, 28 via fields listed in the check file. Every return is drawn; all but one on the bottom fill, GND_BANK_A2 in inner 1 (17.5 mm).
+- Arrangement (R10.1 to R10.3): battery headers on the lower edge, stages and bank bar above; charger along the upper edge with its output corner over the shunt, PV block under its PV port, PV header on the right end; always-on block under the charger's power edge; Pi regulator directly above the bar's load exit, Pi header on the upper edge above it; Starlink switch left of the bar, header on the left end; both ports upright beside the stages with their dock headers on the lower edge beside them; MCU right of port 1 with the references under its ADC side.
+
+## R11.2 Limit-change table (everything that changed in what the checker accepts)
+
+| Check | Old rule | New rule | Reason | Source |
+|---|---|---|---|---|
+| `flow` | FAIL if a derived power chain runs back more than 15 mm along Xb or Yb (`DOUBLE_BACK`, "MY figure" of round 3, no source) | That test is still computed and printed as `WARNING flow` lines (10 in the 188 x 126 run). FAIL now: (a) a bus of the chain is not drawn; (b) the chain's drawn copper drops more mV or loses more W than its budget, out or back; (c) +5V_PI or its return is over 2.0 mohm. Budget of a bus = the plan's own length target at the width `trace_widths.md` asks, 1 oz, 20 C; chain = sum of its buses. With D-022, SL_VIN's target is 15 + 30 mm (it also covers the plan's boost-to-header run) | `flow` was the only failing check at 200 x 130 (`out/G1_200x130_check_before_flow_change.txt`). The stage module alone puts its bank node about 15.7 mm sideways of the battery pin, so no arrangement of these modules can pass 15 mm to loads on both sides. Review 2026-11-30_layout_U2b L5: the long runs are "acceptable electrically" | lengths: this file R10.1, table lines 18 to 30; widths and currents: `state/calcs/trace_widths.md` lines 7 to 16; Pi rail: `state/calcs/pi_rail.md` line 45 ("Board copper ASSUMED 1 typ / 2 max mohm each way"). `battery_side.md` line 206 has NO figure for board copper ("NOT FOUND: no layout yet"); `port_switch.md` has none; `boost_lm5123.md` is out of scope. So the budget for the non-Pi chains comes from the plan's lengths, not from a calc: that is the weak point of this change |
+| `flow`, second pack | chains of J321 could not be derived (its nets are PROVISIONAL, not in the intent): always a FAIL line | geometric part: WARNING; electrical part: the A1 chain's bus list with BATA2 and BANK_A2 | the old line failed on every layout, whatever was drawn | `scripts/pack_checks5.py` `A2_SUB` |
+| scope (D-022) | `b12_boost_a` must be placed; SL_OUT required; three lid blocks | a layout that lists `b12_boost_a` in `dropped`: no boost wanted, SL_OUT not required, the Starlink header's pads are the switch output net SL_VIN, two lid blocks | owner decision | `state/DECISIONS.md` D-022 item 1 |
+| outline data | rail bands, lead zone, vent at (174, 51.5), lead arrival points, Pi post, lower-edge stretches typed in the scripts | the same figures for every older outline; an outline file with `"envelope": "none"` (G1) has none: leads arrive at the nearest board edge, the vent is at the edge nearest the sensor | G1 rules (exchange 47) | `state/placement/outline_G1.json` |
+
+No other limit was touched. Proof that the older results did not move: before the `flow` change `layout_U2b_fallback.json` re-checked identically to `out/U2b_fallback_D81_check.txt` (diff empty, drawing byte-identical; copy in `out/U2b_fallback_D81_recheck_round11_step1.txt`) and the generator reproduced the layout file exactly. After the change only its `flow` lines differ; it still FAILS `flow` (Starlink chain 323 mV against 177).
+
+Seeded faults on `layout_G1_188x126.json` (`out/seeded_faults_G1.txt`): 40 of 40 caught, 8 older faults NOT APPLICABLE on a rectangle and replaced. `flow` has five seeds (drop, loss, 5 V out, 5 V back, missing bus). No seed: `depth` (G1 has no limit), `under parts` (nothing is under the board).
+
+## R11.3 Assumptions
+
+- The ports stand beside the hub with their dock headers on the lower edge, not at the ends: at the ends the bank feeds were 67 to 74 mm and the second pack's dock chains were over budget (129 to 134 mV against 112). G1 lets a lead arrive at any edge.
+- Starlink header drawn as the Micro-Fit module on file, bus at 7.5 A. `starlink_direct.md` asks a 2-circuit Mini-Fit and 6 A: narrower (6.4 against 11.2 mm) and 4.6 mm deeper; 40 mm are free behind it. Module not rebuilt.
+- Plug room is outside the board (30 mm entered for every edge). Screws, rests, bosses, pedestals and lid blocks follow the old lid rules.
+- Via current 1 A, 3.2 mm hole, 3 mm creepage, 40 mm lead figure: as rounds 3 to 10.
+
+## R11.4 Not done
+
+- U3 (exchanges 52, 53) and U2 one-sided: not packed, not started. `outline_U3.json` holds the enclosure's figures as a record; the scripts do not read its corner cut-outs. No D is known for either.
+- 2 : 1 and 1.2 : 1; the one-pack variant; the pre-D-022 layout with the boost (it reached "only `flow` failing" and was not kept as a file).
+- The router proves a strip exists, it is not a route. Copper inside modules is not in the drop figures. `thermal.md` not re-run. Review findings M1, M4, M5, M10, M11 untouched; H1, H2, H6, C1 are answered by this arrangement on G1 only.
+- The size search changes three gaps with the size (`--strip`, `--gpi`, `--my`); 188 x 126 was generated with `--strip 4 --gpi 4.2 --my 17.3`.
+
+---
+
 # Packing, tenth round (30 Nov 2026): connectivity plan and area list written; NO layout packed on any outline (U3, S1, G1, R1). No board size is proven
 
 Status in one line: **the power, return and signal plan is written (R10.1 to R10.3). The U re-arrangement was put on hold by the coordinator. Outline S1 (board stacked over the Pi and the packs, CAD_SYNC exchange 44) is on file as provisional. It was NOT packed: on paper four things bind before any box is placed (R10.5), and two of them need the enclosure's answer. ui_usb is fixed. `zones` and `spacing` have seeded faults (5 of 5 caught). Nothing placed in KiCad. Nothing committed.** [calc] = script arithmetic (`out/S1_budget.txt`).

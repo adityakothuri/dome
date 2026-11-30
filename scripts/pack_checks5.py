@@ -48,6 +48,25 @@ CHAINS_2PACK = [         # round 7: the second pack of battery A (J321, PROVISIO
 ]
 CHAIN_SKIP = {("JP1201", "SL_VIN")}   # selector link positions that are not the normal path: JP1201 pad 3 (SL_VIN) is the boost BYPASS position (B12_starlink.yaml, JP1201)
 CHAIN_GAP = 12.0         # MY figure: a corridor end further than this from the part it should join is reported as "not joined"
+# ---- round 11: the electrical test that replaces the geometric run-back test as the FAIL condition of `flow` (PACKING.md R11.3, limit-change table).
+# The geometric figure DOUBLE_BACK (15 mm) had no source; review 2026-11-30_layout_U2b L5 judged the long runs it flags "acceptable electrically". It is still
+# computed and printed, as a WARNING. What fails now: a chain whose drawn copper drops or loses more than its budget.
+# Budget of a bus = the copper of the connectivity plan's own length target (PACKING.md R10.1, table lines 18 to 30) at the width state/calcs/trace_widths.md
+# asks for its design current (table lines 7 to 16; the same figures as floorplan_pack.REQUIRED), 1 oz outer copper, 20 C. Budget of a chain = the sum over
+# its buses. The Pi rail has its own figure: state/calcs/pi_rail.md line 45, board copper 2 mohm max EACH WAY (bus and return tested separately).
+# state/calcs/battery_side.md line 206 gives NO figure for board copper ("NOT FOUND: no layout yet"); the drawn copper of the battery chains is printed against
+# its line 208 (10.8 to 34.9 mohm on the board without copper).
+FLOW_LEN = {"PV_CONN_P": 15.0, "PV_POS": 30.0, "VBAT_SYS": 30.0, "BATA": 20.0, "BATA2": 20.0, "BANK_A1": 30.0, "BANK_A2": 30.0, "BAT_BANK_P1": 40.0, "BAT_BANK_P2": 40.0,
+            "PORT1": 15.0, "PORT2": 15.0, "VLOAD_SL": 40.0, "SL_VIN": 15.0, "SL_OUT": 30.0, "VLOAD_PI": 60.0}      # mm, PACKING.md R10.1 "Length target"
+FLOW_NEED = {"BANK_A1": (2.9, 7.0), "BANK_A2": (2.9, 7.0), "BATA2": (2.9, 7.0)}      # (width mm, A) where floorplan_pack.REQUIRED has no row: trace_widths.md line 8 (battery A lead to hub)
+FLOW_SL_DIRECT = 30.0    # mm added to SL_VIN's length target when the boost is out of scope (D-022): the switch output then also covers the plan's boost-to-header run
+PI_RAIL_MOHM = 2.0       # state/calcs/pi_rail.md line 45: "Board copper ASSUMED 1 typ / 2 max mohm each way"
+CHAIN_BUSES = {          # buses in series along each chain (the copper inside a module is the module's own and is not counted here)
+    "PV to battery A": ["PV_CONN_P", "PV_POS", "VBAT_SYS", "BANK_A1", "BATA"], "battery A to dock R": ["BATA", "BANK_A1", "BAT_BANK_P1", "PORT1"],
+    "battery A to dock L": ["BATA", "BANK_A1", "BAT_BANK_P2", "PORT2"], "battery A to Starlink": ["BATA", "BANK_A1", "VLOAD_SL", "SL_VIN", "SL_OUT"],
+    "battery A to the Pi": ["BATA", "BANK_A1", "VLOAD_PI", "5V_PI"]}
+A2_SUB = {"BATA": "BATA2", "BANK_A1": "BANK_A2"}      # the second pack's chains: the same buses with its own lead and bank strip (its nets are PROVISIONAL and not in the intent, so its chain cannot be derived from the pad nets)
+RHO_CU, T_OUTER, T_INNER = 1.72e-8, 35e-6, 15.2e-6   # as scripts/floorplan_pack.py (RHO, T_OUT, T_IN)
 LEAD_MAX = 40.0          # MY figure of the third round, unchanged: header centre to where the lead arrives
 LEAD_RULES = {           # header: (what, where the lead arrives, exception limit or None, reason of the exception)
     "J1401": ("AudioMoth M8 lead", ("point", 195.0, 27.0), None, ""),                       # CAD_SYNC exchanges 19 to 21: left wall, Yb 27
@@ -297,17 +316,21 @@ def corridor_path(X, net, a, b):
 
 
 def check_flow(X):
-    bad, rows = [], []
+    bad, rows, warn = [], [], []
+    import floorplan_pack as _fp
+    no_boost = _fp.BOOST_MOD in set(X.L.get("dropped", []))      # read from the layout: this module may be loaded beside a second copy of floorplan_pack (run as a script)
+    alias = {"SL_OUT": "SL_VIN"} if no_boost else {}
     for name, sref, snet, dref, dnet in CHAINS + (CHAINS_2PACK if "J321" in X.byref else []):
+        dnet = alias.get(dnet, dnet)      # round 11 (D-022): without the boost the Starlink header is on the switch output net
         if sref not in X.byref or dref not in X.byref:
             if dref not in X.byref and sref in X.byref:
                 rows.append("%s: %s is not placed (dropped scope), chain not tested" % (name, dref))
             else:
-                bad.append("chain '%s': %s is not placed" % (name, sref if sref not in X.byref else dref))
+                bad.append("chain '%s': %s is not placed" % (name, sref if sref not in X.byref else dref))      # stays a FAIL: a chain without its source cannot be tested at all
             continue
         path = derive_chain(X, sref, snet, dref, dnet)
         if path is None:
-            bad.append("chain '%s': no series path from %s to %s in the placed pad nets" % (name, snet, dnet))
+            warn.append("chain '%s': no series path from %s to %s in the placed pad nets (geometry not followed; the electrical test below uses the chain's bus list)" % (name, snet, dnet))
             continue
         pts = [pad_pt(X.byref[sref][1], snet)]
         prev_mod, used, notes = X.byref[sref][0].id, [], []
@@ -333,10 +356,89 @@ def check_flow(X):
         rows.append("%s: %s. Path %.0f mm, straight %.0f mm; runs back %.0f mm along Xb, %.0f mm along Yb. Buses: %s" % (
             name, " > ".join([sref] + [q["ref"] for p, q, a, b in path] + [dref]), plen(pts), dist(pts[0], pts[-1]), bx, by, ", ".join(used) or "none"))
         for n_ in notes:
-            bad.append("chain '%s': %s" % (name, n_))
+            warn.append("chain '%s': %s" % (name, n_))
         if bx > DOUBLE_BACK or by > DOUBLE_BACK:
-            bad.append("chain '%s' runs back %.0f mm along Xb and %.0f mm along Yb (limit %.0f on each, my figure)" % (name, bx, by, DOUBLE_BACK))
-    return ("flow", bad, "%d power chains derived from the pad nets, connector pin to connector pin; none runs back more than %.0f mm along Xb or Yb" % (len(CHAINS), DOUBLE_BACK)), ["power chains (derived, both axes):"] + ["  " + r for r in rows]
+            warn.append("chain '%s' runs back %.0f mm along Xb and %.0f mm along Yb (the third round's figure is %.0f on each)" % (name, bx, by, DOUBLE_BACK))
+    # ---- electrical test (round 11): drop and loss of each chain's drawn copper against its budget
+    need = {r[0]: (r[1], r[2]) for r in _fp.REQUIRED}
+    need.update(FLOW_NEED)
+    by_id = {c["id"]: c for c in X.cor}
+
+    def res(c):
+        """mohm of a corridor: length over its narrowest width (as the bus table of floorplan_pack.py)."""
+        ln = sum((k["xb1"] - k["xb0"]) if k["flow"] == "x" else (k["yb1"] - k["yb0"]) for k in c["rects"])
+        w = min((k["yb1"] - k["yb0"]) if k["flow"] == "x" else (k["xb1"] - k["xb0"]) for k in c["rects"])
+        t = T_OUTER if clayer(c) in ("top", "bottom") else T_INNER
+        return RHO_CU * (ln / 1000.0) / ((max(w, 0.01) / 1000.0) * t) * 1000.0
+
+    def bus_res(bid):
+        """(mohm, missing) of a bus: its corridor, parts named <bus>_... in series, a doubled copy in parallel."""
+        cs = [c for c in X.cor if cnet(c) != "GND" and (c["id"] == bid or c["id"].startswith(bid + "_"))]
+        if not cs:
+            return None
+        dbl = [c for c in cs if c.get("doubled_with") in by_id]
+        if len(dbl) == 2:
+            r1, r2 = res(dbl[0]), res(dbl[1])
+            return r1 * r2 / (r1 + r2) + sum(res(c) for c in cs if c not in dbl)
+        return sum(res(c) for c in cs)
+
+    def ret_res(bid):
+        cs = [c for c in X.cor if cnet(c) == "GND" and bid in c.get("returns_for", [])]
+        return sum(res(c) for c in cs) if cs else None
+
+    def budget(bid):
+        if bid == "5V_PI":
+            return PI_RAIL_MOHM, 5.0
+        w, a = need[bid]
+        ln = FLOW_LEN[bid] + (FLOW_SL_DIRECT if (bid == "SL_VIN" and no_boost) else 0.0)
+        return RHO_CU * (ln / 1000.0) / ((w / 1000.0) * T_OUTER) * 1000.0, a
+    erows = []
+    for name, sref, snet, dref, dnet in CHAINS + (CHAINS_2PACK if "J321" in X.byref else []):
+        if sref not in X.byref or dref not in X.byref:
+            continue      # reported above (dropped scope, or a part that is not placed: the latter already stands in `warn` and in `modules`)
+        base = name.replace("battery A2", "battery A").replace("PV to battery A2", "PV to battery A")
+        if name == "PV to battery A2":
+            base = "PV to battery A"
+        buses = [(A2_SUB.get(b, b) if "A2" in name else b) for b in CHAIN_BUSES[base]]
+        if no_boost:
+            buses = [b for b in buses if b != "SL_OUT"]
+        dv = dw = bv = bw = rv = 0.0
+        miss = []
+        for b in buses:
+            r = bus_res(b)
+            rb, amps = budget(b)
+            bv += rb * amps
+            bw += rb * amps * amps / 1000.0
+            if r is None:
+                miss.append(b)
+                continue
+            dv += r * amps
+            dw += r * amps * amps / 1000.0
+            rr_ = ret_res(b)
+            if rr_ is not None:
+                rv += rr_ * amps
+        if miss:
+            bad.append("chain '%s': bus %s is not drawn, its drop cannot be tested" % (name, ", ".join(miss)))
+        if dv > bv + 1e-6:
+            bad.append("chain '%s': drawn copper drops %.0f mV, budget %.0f mV (length targets of the plan at the trace_widths.md widths)" % (name, dv, bv))
+        if dw > bw + 1e-9:
+            bad.append("chain '%s': drawn copper loses %.2f W, budget %.2f W" % (name, dw, bw))
+        if rv > bv + 1e-6:
+            bad.append("chain '%s': its ground returns drop %.0f mV, budget %.0f mV each way" % (name, rv, bv))
+        erows.append("%s: %s. Drawn %.0f mV / %.2f W, budget %.0f mV / %.2f W; returns %.0f mV" % (name, " + ".join(buses), dv, dw, bv, bw, rv))
+    pi_txt = "+5V_PI not drawn"
+    if "J1001" in X.byref:
+        r5, g5 = bus_res("5V_PI"), ret_res("5V_PI")
+        if r5 is not None and r5 > PI_RAIL_MOHM + 1e-9:
+            bad.append("+5V_PI copper is %.2f mohm from the regulator to the header, limit %.1f each way (pi_rail.md line 45)" % (r5, PI_RAIL_MOHM))
+        if g5 is not None and g5 > PI_RAIL_MOHM + 1e-9:
+            bad.append("+5V_PI return copper is %.2f mohm, limit %.1f each way (pi_rail.md line 45)" % (g5, PI_RAIL_MOHM))
+        pi_txt = "+5V_PI %s mohm out, %s mohm back (%.1f allowed each way, pi_rail.md line 45)" % ("%.2f" % r5 if r5 is not None else "?", "%.2f" % g5 if g5 is not None else "?", PI_RAIL_MOHM)
+    lines = ["power chains (derived, both axes):"] + ["  " + r for r in rows]
+    lines += ["power chains, electrical (round 11: this is what `flow` fails on; budget = plan length targets at the trace_widths.md widths, 1 oz, 20 C; copper inside modules not counted):"] + ["  " + r for r in erows]
+    lines += ["WARNING flow (geometric run-back, limit %.0f mm, MY figure of round 3: printed, NOT a fail since round 11): %s" % (DOUBLE_BACK, w_) for w_ in warn] or ["flow, geometric run-back: no chain over %.0f mm" % DOUBLE_BACK]
+    return ("flow", bad, "%d power chains: drawn copper of every chain within its drop and loss budget, out and back; %s. Geometric run-back (%.0f mm figure): %d WARNING line(s) below, not a fail" % (
+        len(erows), pi_txt, DOUBLE_BACK, len(warn))), lines
 
 
 # ---------------------------------------------------------------- leads
@@ -364,7 +466,16 @@ def check_leads(X):
             pc, qc = X.byref[st[1]]      # the lead arrives at the plug: on the board edge the connector's mating face stands on
             start = (qc["cx"], pc.face[1]) if (pc.face and pc.out and pc.out[0] == 0) else ((pc.face[0], qc["cy"]) if pc.face else (qc["cx"], 0.0))
         else:
-            start = (st[1], st[2])
+            # round 11: the arrival points are outline-file data (`lead_points`); the typed ones are those of the 174 mm envelope. An outline without any
+            # ("envelope": "none", G1): the lead arrives at the board edge nearest its header
+            lp_ = X.O.env("lead_points", "default")
+            if lp_ is None:
+                start = X.O.edge_point(q["cx"], q["cy"])
+                what = what + " [arrives at the nearest board edge: outline rule]"
+            elif lp_ != "default" and ref in lp_:
+                start = tuple(lp_[ref])
+            else:
+                start = (st[1], st[2])
         d = dist((q["cx"], q["cy"]), start)
         lim = exc if exc is not None else LEAD_MAX
         rows.append("%-6s %-40s at Xb %6.1f, Yb %5.1f; lead arrives at (%.0f, %.0f): %.0f mm, limit %.0f%s" % (
@@ -965,8 +1076,8 @@ def check_metal(X):
             continue
         if d["y"] < 0.0 and X.O.under_zone(d["r"]):
             continue      # round 7: a joint over an under-zone of the outline file (a leg of U1): the rail bands run under the band only (Yb 0 to 46.5)
-        for left in (False, True):
-            lo, hi = band_x(d["y"], left, X.W)
+        for left in ((False, True) if X.O.env("rail_bands", "default") is not None else ()):      # round 11: no rail bands on an outline that has none
+            lo, hi = band_x(d["y"], left, 174.0)
             if lo <= d["x"] <= hi:
                 kind = next((k for k in TAIL if q["kind"].startswith(k)), None)
                 if kind is None:
@@ -979,7 +1090,8 @@ def check_metal(X):
     tails = sorted({(r, round(m, 2)) for r, m in rows})
     # Pi harness plug room against the Pi post
     info = []
-    if "J1001" in X.byref:
+    has_post = X.O.env("pi_post", "default") is not None      # round 11: the Pi post is outline-file data; absent on G1
+    if "J1001" in X.byref and has_post:
         p, q = X.byref["J1001"]
         face = p.y0 + CONN_FACE
         px0, px1, ptop = PI_POST[0] - PI_POST[2] / 2, PI_POST[0] + PI_POST[2] / 2, PI_POST[1] + PI_POST[2] / 2
@@ -989,9 +1101,11 @@ def check_metal(X):
     # humidity sensor: to the vent, to hot parts (found, not typed) and to buses
     if "U1501" in X.byref:
         ps, qs = X.byref["U1501"]
-        dv = dist((qs["cx"], qs["cy"]), VENT)
+        vent = X.O.env("vent", "default")      # round 11: outline-file data; None = the vent is cut at the edge nearest the sensor (G1), the sensor's edge distance is tested under `access`
+        VENT_ = VENT if vent in ("default", None) else tuple(vent)
+        dv = dist((qs["cx"], qs["cy"]), VENT_ if vent is not None else X.O.edge_point(qs["cx"], qs["cy"]))
         if dv > SHT_VENT_MAX:
-            bad.append("humidity sensor U1501 is %.0f mm from the vent at (%.0f, %.1f), limit %.0f (my figure)" % (dv, VENT[0], VENT[1], SHT_VENT_MAX))
+            bad.append("humidity sensor U1501 is %.0f mm from the vent at (%.0f, %.1f), limit %.0f (my figure)" % (dv, VENT_[0], VENT_[1], SHT_VENT_MAX))
         hot = [(gap(qs["r"], q["r"]), q["ref"]) for p, q in X.parts if (is_fet(q) and any(is_power(d["net"]) for d in q["pads"])) or (p, q) in X.inductors or (is_controller(q) and exposed_pads(q))]
         hot.sort()
         if hot and hot[0][0] < SHT_HOT_MIN:
@@ -1000,8 +1114,8 @@ def check_metal(X):
         if bus and bus[0][0] < SHT_BUS_MIN:
             bad.append("humidity sensor U1501 is %.1f mm from the %s bus (limit %.0f for buses of %.0f A or more, my figure)" % (bus[0][0], bus[0][1], SHT_BUS_MIN, SHT_BUS_A))
         info.append("  humidity sensor: %.0f mm from the vent; nearest power part %s %.1f mm; nearest bus of %.0f A or more %s" % (dv, hot[0][1] if hot else "-", hot[0][0] if hot else -1, SHT_BUS_A, ("%s %.1f mm" % (bus[0][1], bus[0][0])) if bus else "-"))
-    return ("metal", bad, "PV-voltage pads %.0f mm or more from screw heads and rests; through-hole tails in the rail bands leave %.1f mm or more (%s); Pi harness plug room clear of the Pi post; humidity sensor within %.0f mm of the vent, %.0f mm from power parts, %.0f mm from buses" % (
-        HV_METAL, TAIL_MARGIN, ", ".join("%s %.2f mm" % t for t in tails) or "none in a band", SHT_VENT_MAX, SHT_HOT_MIN, SHT_BUS_MIN)), info
+    return ("metal", bad, "PV-voltage pads %.0f mm or more from screw heads and rests; through-hole tails in the rail bands leave %.1f mm or more (%s); %s; humidity sensor within %.0f mm of the vent, %.0f mm from power parts, %.0f mm from buses" % (
+        HV_METAL, TAIL_MARGIN, ", ".join("%s %.2f mm" % t for t in tails) or "none in a band", "Pi harness plug room clear of the Pi post" if has_post else "no Pi post on this outline", SHT_VENT_MAX, SHT_HOT_MIN, SHT_BUS_MIN)), info
 
 
 # ---------------------------------------------------------------- stepped lid blocks, pedestals

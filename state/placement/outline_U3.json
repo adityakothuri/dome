@@ -1,0 +1,23 @@
+{
+ "name": "U3",
+ "status": "Round 11 (30 Nov 2026): candidate from the enclosure, CAD_SYNC exchanges 52 and 53, written down as received by the coordinator. NOT PACKED, and NOT YET READ by the scripts: no layout has been generated or checked on it (PACKING.md Round 11, 'Not done'). Keys below the line 'as_received' are a record, not checker rules, until a generator and the checker use them.",
+ "frame": "Xb 0 = right end of the band seen from the part side, Yb 0 = the band's lower edge, mm; band depth D from the layout (board.h)",
+ "rects": [[0, 0, 174, "D"], [-16, -54.5, 27, 0], [147, -54.5, 190, 0], [-23, -133, 29, -54.5], [145, -133, 197, -54.5]],
+ "band": [0, 0, 174, "D"],
+ "as_received": {
+  "scope": "ONE battery pack in A (one input stage, one battery header, one pack NTC header, no comparator strip), no boost, one-sided, 4 layers; comparison wanted with TWO packs' worth of battery input",
+  "legs": "right Xb -16..27, left Xb 147..190, Yb -133..0 (43 x 133); exchange 53: for Yb -133..-54.5 a leg may be Xb -23..29 (right) or 145..197 (left), 52 mm wide, 78.5 long (the rects above use that widening on both legs); in Yb -58.5..-54.5 the outer 5 mm (beyond Xb -18 / 192) takes only parts under 8 mm; leg depth 133 cannot grow",
+  "exchange_52_alternative_widening": "between Yb -62 and -133 a leg up to 6 mm wider toward the middle (right to Xb 33, left from Xb 141): superseded by exchange 53",
+  "walls": "outward wall at Xb -26 / 200; lower ends 2.4 mm from the wall; Pi at Yb -60..0 and the pack at Yb -134..-63 on the inner side at 2 to 4 mm: no plug room on the long edges of the legs or at their lower ends",
+  "over_legs_mm": 15.5,
+  "under_legs": "free, but the board is one-sided: tails and posts only",
+  "band_top_corners": "ports on the box's top wall: at its top edge the band may span Xb 20..154 only; corner cut-outs Xb 0..20 and 154..174 for Yb above D - 13 (NOT in `rects` above: to be added when the scripts read this file)",
+  "D_min_for_overhang_plugs": 34,
+  "plugs": "(q, main) PV plug on the right overhang top edge, dock L on the left overhang, pointing up from Yb 0, 19.9 mm clear needed; (p, fallback) PV and dock L leads soldered to pads on the legs, sources within 30 mm, PV-voltage copper 3 mm from other joints; (r) headers elsewhere",
+  "lower_plug_stretch": "band lower edge Xb 27..98.5 plug-capable (over the Pi board): Pi harness and battery header; battery lead comes up at Yb about -62 between the legs (pack at Xb 32..142, Yb -134..-63)",
+  "dock_R": "soldered low on the right leg; carrier on the right wall at Yb -51.5..-13.5",
+  "starlink_header": "Mini-Fit Jr 2-circuit right-angle 39-30-1020 (state/calcs/starlink_direct.md), 11.6 mm mated: (a) underside over the tunnel roof above Xb 97.5, lead about 70 mm; (b) left end of the lower plug stretch (nearest Xb 98), lead about 170 mm",
+  "as_U2": "Pi post, lid bosses, rail bands, tunnel roof as in outline_U2.json",
+  "asked": "band as a connector strip, charger in one widened leg, other power blocks down the legs; current and copper per layer at the 43 mm leg top (Yb -54.5..0); smallest D with the full checker passing, D >= 34; kit height 142 + D"
+ }
+}

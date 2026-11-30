@@ -6,7 +6,10 @@ A layout names its outline file (`outline_file`) and, where the file leaves the 
 File keys: rects [[x0, y0, x1, y1] ...] (disjoint; "D" = band depth), band [x0, y0, x1, y1], polygon (for the drawing), D_max / D_pref,
 plug_edges [{id, side S | XMIN | XMAX (the way the plug leaves), at, from, to, room, allow [module keys] (absent = any)}], windows {module key: [from, to]},
 screws_fixed / screw_alt / ninth_box (absent = the board side proposes its own pattern), under_zones [{rect, max_h, what}] (underside parts allowed there
-up to max_h; elsewhere the old band rules), no_part_top / no_part_bottom [{rect, what}], neighbours [{id, rect, h, what}], vent [x, y], lead_points {ref: [x, y]}."""
+up to max_h; elsewhere the old band rules), no_part_top / no_part_bottom [{rect, what}], neighbours [{id, rect, h, what}], vent [x, y], lead_points {ref: [x, y]}.
+Round 11: "W" = the layout's board.w, usable wherever "D" is (rects, band, polygon, plug edge at / from / to). Keys of the 174 mm envelope, see Outline.env:
+rail_bands {right: [a0, b0, a1, b1], y1, width}, vent [x, y], lead_points {ref: [x, y]}, pi_post [x, y, size], lead_zone [x0, x1, clear], stretches (bool);
+"envelope": "none" = none of them exists (G1: leads arrive at the board edge nearest their header, the vent is at the edge nearest the sensor)."""
 import json
 import os
 
@@ -25,18 +28,36 @@ def default_dict(W, H):
 
 
 class Outline:
-    def __init__(self, d, D=None):
+    def __init__(self, d, D=None, W=None):
         self.d = d
         self.name = d.get("name", "?")
         self.D = D if D is not None else d.get("D")
-        ev = lambda v: float(self.D) if v == "D" else float(v)
+        self.W = W      # round 11: an outline file may leave the width open too ("W" = the layout's board.w)
+        ev = lambda v: float(self.D) if v == "D" else (float(self.W) if v == "W" else float(v))
+        self.ev = ev
         self.rects = [tuple(ev(v) for v in r) for r in d["rects"]]
         self.band = tuple(ev(v) for v in d["band"])
         self.poly = [(ev(x), ev(y)) for x, y in d.get("polygon", [])]
         self.bbox = (min(r[0] for r in self.rects), min(r[1] for r in self.rects), max(r[2] for r in self.rects), max(r[3] for r in self.rects))
-        self.plug = d.get("plug_edges", [])
+        self.plug = [dict(e, **{k: ev(e[k]) for k in ("at", "from", "to") if k in e}) for e in d.get("plug_edges", [])]
         self.legacy = bool(d.get("legacy"))
         self.area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in self.rects)
+
+    def env(self, key, default=None):
+        """Round 11: things that belonged to the 174 mm envelope (rail bands, vent, lead arrival points, Pi post, lead zone, lower-edge stretches) are
+        outline-file data. A file that names the key gives its own value (null = absent); a file with "envelope": "none" has none of them; every other
+        outline (all files of rounds 6 to 10, and the default rectangle) keeps the figure the scripts had typed in."""
+        if key in self.d:
+            return self.d[key]
+        if self.d.get("envelope") == "none":
+            return None
+        return default
+
+    def edge_point(self, x, y):
+        """Nearest point of the bounding rectangle's edge to (x, y) (plain rectangles: the nearest board edge)."""
+        x0, y0, x1, y1 = self.bbox
+        c = [(abs(x - x0), (x0, y)), (abs(x - x1), (x1, y)), (abs(y - y0), (x, y0)), (abs(y - y1), (x, y1))]
+        return min(c, key=lambda t: t[0])[1]
 
     def cover(self, r):
         return sum(max(0.0, min(r[2], q[2]) - max(r[0], q[0])) * max(0.0, min(r[3], q[3]) - max(r[1], q[1])) for q in self.rects)
@@ -90,5 +111,5 @@ def load(L, root=ROOT):
     f = os.environ.get("PACK_OUTLINE") or L.get("outline_file")
     if f:
         p = f if os.path.isabs(f) else os.path.join(root, f)
-        return Outline(json.load(open(p)), D=H)
-    return Outline(default_dict(W, H), D=H)
+        return Outline(json.load(open(p)), D=H, W=W)
+    return Outline(default_dict(W, H), D=H, W=W)

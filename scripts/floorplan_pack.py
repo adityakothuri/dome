@@ -197,6 +197,18 @@ def intent():
     return _INTENT
 
 
+NET_ALIAS = {}           # round 11 (DECISIONS D-022 item 1): set by scope_alias() from the layout's `dropped` list; empty for every layout that keeps the boost
+BOOST_MOD = "b12_boost_a"
+
+
+def scope_alias(dropped):
+    """D-022: with the 30 V boost removed the Starlink header is fed by the switch output. The header's pads carry the name SL_OUT in the module file
+    (state/intent is not edited); on a layout that drops the boost they are the switch output net SL_VIN."""
+    global NET_ALIAS
+    NET_ALIAS = {"SL_OUT": "SL_VIN"} if BOOST_MOD in set(dropped or ()) else {}
+    return NET_ALIAS
+
+
 def shift_ref(ref, off):
     import re
     m = re.match(r"([A-Z]+)(\d+)$", ref)
@@ -232,6 +244,8 @@ class Placed:
         self.provisional = bool(inst.get("provisional"))
 
         def nren(n):
+            if n in NET_ALIAS:
+                return NET_ALIAS[n]
             if n in ren:
                 return ren[n]
             for rx, to in (nmap if n else []):
@@ -315,8 +329,19 @@ def pt_rect(x, y, r):
     return math.hypot(max(r[0] - x, 0, x - r[2]), max(r[1] - y, 0, y - r[3]))
 
 
+RAILS = "default"      # round 11: set from the outline file by set_outline(); "default" = the 174 mm envelope's bands, None = the outline has none
+
+
+def set_outline(O):
+    """Round 11: take the rail bands from the outline (Outline.env): typed figures for every outline of rounds 2 to 10, absent on a free outline (G1)."""
+    global RAILS
+    RAILS = O.env("rail_bands", "default")
+
+
 def band_hit(r, left):
     """True if rectangle r touches the rail band (parallelogram) on the right (left=False) or its mirror about Xb 87."""
+    if RAILS is None:
+        return False
     a0, b0, a1, b1 = BAND_R
     lo, hi = max(r[1], 0.0), min(r[3], BAND_Y1)
     if hi <= lo:
@@ -343,6 +368,7 @@ def check(path, mods, show_ports=False):
     H = L["board"]["h"]
     W = L["board"]["w"]
     O = outline.load(L)      # round 6: the outline is a polygon (disjoint rectangles) from an outline file; W / H below are the band's width and top edge
+    set_outline(O)
     res, info = [], []
 
     def grow_in(r, m, out):
@@ -353,6 +379,8 @@ def check(path, mods, show_ports=False):
     def add(name, bad, okmsg):
         res.append((name, not bad, "; ".join(bad[:MAXBAD]) + (" (+%d more)" % (len(bad) - MAXBAD) if len(bad) > MAXBAD else "") if bad else okmsg))
 
+    scope_alias(L.get("dropped"))
+    no_boost = BOOST_MOD in set(L.get("dropped", []))
     P = {}
     bad_mod = []
     for pl in L["modules"]:
@@ -398,6 +426,8 @@ def check(path, mods, show_ports=False):
         elif use.get(n, 0):
             bad.append("%s is listed as dropped but is placed" % n)
     for g, ns in groups.items():
+        if all(n in dropped for n in ns) and not any(use.get(n, 0) for n in ns):
+            continue      # round 11 (D-022): a whole variant group may be out of scope (the boost), if the layout says so in `dropped`
         if sum(use.get(n, 0) for n in ns) != 1:
             bad.append("variant group %s: %d placed, wanted exactly one of %s" % (g, sum(use.get(n, 0) for n in ns), sorted(ns)))
     add("modules", bad, "%d modules, each module file placed once (one variant per group), none mirrored%s" % (len(P), ("; DROPPED by the layout: " + ", ".join(sorted(dropped))) if dropped else ""))
@@ -612,7 +642,7 @@ def check(path, mods, show_ports=False):
         for s in screws:
             if pt_rect(s["xb"], s["yb"], r) < SCREW_POST / 2 + LID_CLEAR - 1e-6:
                 bad.append("lid block '%s' is %.1f mm from the post of %s (%.0f needed)" % (lb["name"], pt_rect(s["xb"], s["yb"], r) - SCREW_POST / 2, s["id"], LID_CLEAR))
-    if len(lids) < 3:
+    if len(lids) < (2 if no_boost else 3):
         bad.append("lid blocks: %d found, three FET pairs need one each (charger buck leg, charger boost leg, boost)" % len(lids))
     # second rule (added, fourth round): the same FET pairs under a block 3.5 mm above the board, 2.2 mm parts allowed under it
     lids_b = []
@@ -706,12 +736,13 @@ def check(path, mods, show_ports=False):
         d = O.edge_dist(qs["r"])
         if d > EDGE + SHT_EDGE + 1e-6:
             bad.append("humidity sensor U1501 is %.1f mm from the nearest edge" % d)
-        if W - qs["cx"] > SHT_VENT_MAX:
+        if O.env("vent", "default") is not None and W - qs["cx"] > SHT_VENT_MAX:
             bad.append("humidity sensor U1501 is %.0f mm from the left (vent) end, limit %.0f (my figure)" % (W - qs["cx"], SHT_VENT_MAX))
         dh = min(rect_gap(qs["r"], h["r"]) for h in hotq) if hotq else 999
         if dh < SHT_HOT_MIN:
             bad.append("humidity sensor U1501 is %.1f mm from a hot part, limit %.0f (my figure)" % (dh, SHT_HOT_MIN))
-    add("access", bad, "coin cell path on the board with no box, pad, top copper or part in it; humidity sensor at an edge, within %.0f mm of the vent end and %.0f mm or more from hot parts; USB-C %s" % (
+    add("access", bad, ("coin cell path on the board with no box, pad, top copper or part in it; humidity sensor at an edge, within %.0f mm of the vent end and %.0f mm or more from hot parts; USB-C %s" if O.env("vent", "default") is not None else
+                      "coin cell path on the board with no box, pad, top copper or part in it; humidity sensor at an edge (the outline file places the vent at the edge nearest the sensor: no %.0f mm test) and %.0f mm or more from hot parts; USB-C %s") % (
         SHT_VENT_MAX, SHT_HOT_MIN, "vertical (lid off; PART CHANGE against the netlist)" if qu and qu["kind"].startswith("USBC_V") else "at an edge"))
 
     # ---- underside
@@ -749,7 +780,7 @@ def check(path, mods, show_ports=False):
                 bad.append("%s is under a rail band" % p.id)
             elif hm > rh + 1e-9:
                 bad.append("%s is under a rail band and %.1f mm tall (limit %.1f over the trimmed rails)" % (p.id, hm, rh))
-        if b[2] > LEAD_ZONE[0] and hm > UNDER_H_MAX:
+        if O.env("lead_zone", "default") is not None and b[2] > LEAD_ZONE[0] and hm > UNDER_H_MAX:
             bad.append("%s is in the lead zone Xb %.0f..%.0f (under %.0f mm clear) and is %.1f mm tall" % (p.id, LEAD_ZONE[0], LEAD_ZONE[1], LEAD_ZONE[2], hm))
         for p2, q, d in thpads:
             if p2.side == "top" and rect_gap(b, d["r"]) < 0.5 - 1e-6:
@@ -798,6 +829,8 @@ def check(path, mods, show_ports=False):
     skip = set()
     if "b13_spares" in dropped:
         skip |= {"VLOAD_SP", "SP1_OUT", "SP2_OUT"}
+    if no_boost:      # D-022: no boost, so no 30 V bus; SL_VIN (7.5 A) runs from the switch to the Starlink header and is tested as every other bus
+        skip |= {"SL_OUT"}
     REQUIRED = globals()["REQUIRED"] + (REQUIRED_2PACK if find("J321")[1] else [])
     for rid, need, amps in REQUIRED:
         if rid not in have and rid not in skip:
@@ -1115,7 +1148,7 @@ def check(path, mods, show_ports=False):
     if qm and bm:
         print("  MCU package to the battery minus pin: %.1f mm%s" % (min(rect_gap(qm["r"], d_["r"]) for p, q, d_ in bm), (", to the star ground: %.1f mm" % pt_rect(star["xb"], star["yb"], qm["r"])) if star else ""))
     fets = [find(r)[1] for r in ("Q101", "Q102", "Q103", "Q104") if find(r)[1]]
-    if fets:
+    if fets and O.env("pi_post", "default") is not None:
         cx = sum(f["cx"] for f in fets) / len(fets)
         cy = sum(f["cy"] for f in fets) / len(fets)
         print("  charger FET group centre Xb %.1f, Yb %.1f: %.0f mm from the Pi processor post at (%.1f, %.1f)" % (cx, cy, math.hypot(cx - PI_POST[0], cy - PI_POST[1]), PI_POST[0], PI_POST[1]))
@@ -1129,7 +1162,7 @@ def check(path, mods, show_ports=False):
         print("NO LEAD: %s (%s / %s)" % (nl["what"], nl["module"], nl["ref"]))
     print("RESULT %s: %s" % (L.get("option", "?"), "PASS" if ok else "FAIL (%s)" % ", ".join(n for n, o, d in res if not o)))
     draw(path, L, P, reserved, boxes, th, ok, lids, O)
-    return ok, dict(option=L.get("option"), H=H, fill=100 * top_a / area, fill_c=100 * (top_a + cor_a) / area, ok=ok,
+    return ok, dict(option=L.get("option"), H=H, W=W, fill=100 * top_a / area, fill_c=100 * (top_a + cor_a) / area, ok=ok,
                     fails=[n for n, o, d in res if not o], paths=paths, under=[p.id for p in under], far=far)
 
 
@@ -1143,6 +1176,7 @@ def draw(path, L, P, reserved, boxes, th, ok, lids=(), O=None):
     H, W = L["board"]["h"], L["board"]["w"]
     O = O or outline.load(L)
     S, M = 8.0, 60.0
+    free_env = O.d.get("envelope") == "none"      # round 11: no stretches, Pi post or rail bands to draw; the plug-capable edges are drawn instead
     X1, Y0 = O.bbox[2], O.bbox[1]
     below = 30.0 if Y0 >= 0 else 6.0   # mm drawn below the lowest edge (plug-room stretches of a plain rectangle)
     S = 8.0 if len(O.rects) == 1 else 6.0
@@ -1183,9 +1217,14 @@ def draw(path, L, P, reserved, boxes, th, ok, lids=(), O=None):
     if H > DEPTH_MAX:
         o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#c00" stroke-width="2" stroke-dasharray="8 5"/>' % (X(0), Y(DEPTH_MAX), X(W), Y(DEPTH_MAX)))
         o.append(T(W - 1, DEPTH_MAX + 0.4, "hard limit Yb 90", 10, "#c00", "start"))
-    o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#99c" stroke-dasharray="3 4"/>' % (X(0), Y(UNDER_YB_MAX), X(W), Y(UNDER_YB_MAX)))
+    if not free_env:
+        o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#99c" stroke-dasharray="3 4"/>' % (X(0), Y(UNDER_YB_MAX), X(W), Y(UNDER_YB_MAX)))
     # stretches
-    if len(O.rects) == 1:
+    if free_env:
+        for e in O.plug:
+            a_, b_ = ((e["from"], e["at"]), (e["to"], e["at"])) if e["side"] in ("S", "N") else ((e["at"], e["from"]), (e["at"], e["to"]))
+            o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#16a34a" stroke-width="5" stroke-opacity="0.5"/>' % (X(a_[0]), Y(a_[1]), X(b_[0]), Y(b_[1])))
+    if len(O.rects) == 1 and not free_env:
         for n, a, b in STRETCHES:
             o.append(R((a, -below + 12, b, -0.3), fill="#eef3ee" if "no plug" not in n else "#f3e6e6", stroke="#aaa"))
             o.append(T((a + b) / 2, -below + 14, n, 10, "#555"))
@@ -1194,7 +1233,7 @@ def draw(path, L, P, reserved, boxes, th, ok, lids=(), O=None):
     # bands
     a0, b0, a1, b1 = BAND_R
     ym = min(BAND_Y1, H)
-    for mir in (False, True):
+    for mir in (() if free_env else (False, True)):
         pts = [(a0, 0), (b0, 0), (b0 + (b1 - b0 + a1 - a0 - (a1 - a0)) * 0 + (b1 - b0) * ym / BAND_Y1, ym), (a0 + (a1 - a0) * ym / BAND_Y1, ym)]
         if mir:
             pts = [(174 - x, y) for x, y in pts]
@@ -1296,7 +1335,7 @@ def main():
     for r in rows:
         lp = max(r["paths"], key=lambda p: p[4]) if r["paths"] else None
         print("%-7s %-12s %5.1f %% / %5.1f %%    %-6s %-34s %s" % (
-            r["option"], "174 x %.1f" % r["H"], r["fill"], r["fill_c"], "PASS" if r["ok"] else "FAIL", ", ".join(r["under"]) or "nothing",
+            r["option"], "%.0f x %.1f" % (r.get("W", 174.0), r["H"]), r["fill"], r["fill_c"], "PASS" if r["ok"] else "FAIL", ", ".join(r["under"]) or "nothing",
             "%s %.0f mm" % (lp[0], lp[4]) if lp else "-"))
     return 0 if all(r["ok"] for r in rows) else 1
 

@@ -128,14 +128,16 @@ class Raster:
 
 
 class Gen:
-    def __init__(self, name, H, title, dropped=(), outline_file=None):
+    def __init__(self, name, H, title, dropped=(), outline_file=None, W=None):
         self.H, self.T = H, H - fp.EDGE
+        self.W = W = float(W) if W is not None else globals()["W"]      # round 11: the width comes from the caller (free outlines); default the 174 mm envelope
         self.L = dict(option=name, arrangement="P", board={"w": W, "h": H}, one_sided=False, title=title, modules=[], reserved=[], dropped=list(dropped),
                       unplaced=[], no_lead=[], screws=[], rests=[], lid_blocks=[], lid_steps=[], via_fields=[], pedestals=[], bosses=[], star_ground=None, leads=[],
                       corridors=[], chains=[], junctions={}, unrouted=[], notes=[])
         if outline_file:       # round 7: the board is the outline file's polygon (band depth H); without one it is the 174 x H rectangle of rounds 2 to 5
             self.L["outline_file"] = outline_file
         self.O = outline.load(self.L)
+        fp.set_outline(self.O)
         self.boss_want = (8.05, 138.0)      # enclosure's pair on the 174 x 97 rectangle (left ends); arrangements on another outline set their own
         self.P = {}
 
@@ -416,7 +418,7 @@ class Gen:
         return [(pp["bx"], pp["by"])]
 
     def ctx(self):
-        return c5.Ctx(self.L, self.P, W, self.H)
+        return c5.Ctx(self.L, self.P, self.W, self.H)
 
     def route(self, cid, net, layer, amps, frm, to, width=None, gates=None, ends=(), returns_for=None, why="", start_ok=None, end_ok=None, extra=None, same_ok=(), via=(), quiet=False):
         outer = layer in ("top", "bottom")
@@ -736,7 +738,7 @@ LANE_CAND = 30      # junction places tried per lane at the edge of an under-boa
 LANE_NAMES = {("port1", "mcu"): "P1_SENSE", ("port2", "mcu"): "P2_SENSE", ("hub", "charger"): "TS"}
 
 
-def lanes(g, order=()):
+def lanes(g, order=(), only=None):
     """One lane per pair of modules for every net that must have a lane (pack_checks5.LANE_KINDS) and has none yet: a star to the MCU where the MCU is on
     the net (else to the port references, else to the first module). The lane names the nets it carries; its width is their number at 0.15 / 0.15 mm."""
     X = g.ctx()
@@ -753,6 +755,8 @@ def lanes(g, order=()):
                 groups.setdefault((m, hubm), []).append(n)
     mb = g.P["mcu"].box if "mcu" in g.P else None
     keyf = lambda t: (order.index(t[0]) if t[0] in order else 99, -len(t[1]))
+    if only is not None:      # round 11: a caller may draw some pairs early (before other copper walls them off) and the rest later
+        groups = {k: v for k, v in groups.items() if k in only}
     pend = sorted(groups.items(), key=keyf)
     depth, seen = 0, {}
     while pend:
