@@ -394,3 +394,13 @@ Hand-drawn footprint needed: Keystone 3557-2 fuse holder. 57 passives have no pa
 - **SS54 diodes:** forward drop 0.55 V does not meet the -0.3 V pin limits (no Schottky does: bench capture or a question to TI); hot leakage does not pass on paper (0.73 W and 129 C junction from an 85 C board at the only hot figure given). Options: read the typical curve, or use FSV12100V (stock 956).
 - Idle: case A inside 1 mA by 16 uA worst (polymers excluded); case B 1,226 uA. PWR-010 not shown to pass.
 - `scripts`: `calcs/derating.py` has hard-coded rows and still lists parts as TBD: needs editing for the chosen parts.
+
+## F-49  HIGH  Second packing round (`state/placement/PACKING.md`, `layout_P.json`, `out/floorplan_P.svg`)
+- **Arrangement P (battery A header in the middle of the connector edge, Xb 87.7 to 98.0) at 174 x 92** places all 26 blocks and routes all 17 buses with the MCU, port references and always-on supply under the board. Top side 85 % full. It fails three checks: screw reach (the block boxes leave two free screw circles; screws between parts inside blocks give ten positions, top-left corner still 57 mm away), the right-angle service USB-C (to become vertical), and the AudioMoth header 94 mm from its lead.
+- One-sided is not possible at 92 (top boxes alone 91.6 %). No smaller depth was tried because 92 does not fully pass.
+- Arrangement Q (battery, PV and dock R all in the right bay) is worse: 19 of 26 blocks placed.
+- Power flows one way in P: PV, protection, charger, hub, loads. Longest runs: hub to port 1 119 mm on the bottom layer (0.47 W at 7 A), hub to Pi regulator 164 mm on an inner layer (0.27 W), spare output 184 mm.
+- Two lid pedestals are needed (charger + Pi regulator; boost). Charger FETs 98 mm from the Pi's lid post.
+- No slack: 0.02 to 0.15 mm in three places. Real KiCad courtyards raised the courtyard sum about 10 %.
+- Scope levers for Adi: dropping the environment port and both spare outputs frees about 900 mm2 (about 5 mm of depth); environment port alone about 1.5 mm.
+- Critic on the modules and layout P is running.

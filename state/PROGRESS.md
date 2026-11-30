@@ -94,3 +94,19 @@ Critic: floorplan not yet critic-checked.
 Honest gaps: calcs still on the previous pack where the pack matters (`battery_side`, `battery_input_stage` low-voltage corner, `idle_budget` autonomy, `thermal`); two wing NTC inputs not designed; no envelope export from CAD yet; everything in the F-41 list.
 Requirements: 0/172
 Next: (1) re-run the pack-dependent calcs for PR-CU-R567 / LF-H and the 8 V cut-off; design the two extra temperature inputs; (2) critic on the floorplan; (3) fold results into `state/GATE1_SUMMARY.md`; (4) STOP at HUMAN GATE 1 for Adi's sign-off in `state/DECISIONS.md`. No placement before sign-off.
+
+## Iteration 7  (2026-11-30, overnight, Adi asleep)
+Target: everything ready for placement while the board shape is open; work with the enclosure session
+Changed:
+- Shape requirements sheet for the enclosure side; floorplan inputs in a data file; first floorplan failed its critic (F-42).
+- Calcs for the bar pack and LF-H wings, low-voltage corner, wing temperature inputs (ADS1115), charger default comparison (F-43).
+- 26 block clusters from datasheet sizes with checker and drawings (`state/placement/`, F-44); two packing rounds (F-46, F-49): working outline 174 x 92 with three low blocks under the board, not yet a full pass.
+- Footprint and symbol library audited and fixed: 83 pass, 0 fail, 15 not checked (`state/footprints.md`, `kicad/dome-a-core/libs/`, F-45, F-47).
+- Open parts chosen as proposals (`state/OPEN_PARTS.md`), passives given packages, dock header polarity made consistent; calcs refreshed (F-48).
+- Enclosure exchanges 19 to 25 (`state/CAD_SYNC.md`); open items for Adi in DECISIONS D-019.
+Evidence: the files above. Intent check PASS (571 components, 292 nets). `cluster_check` PASS. `floorplan_pack` FAIL on P (reach, ends, leads).
+Critic: `state/CRITIC/2026-11-29_floorplan.md` (failed, acted on); modules and layout P under review now.
+Honest gaps: no layout passes its checks yet; board depth and two-sided assembly need Adi; `derating.py` rows stale; several datasheet figures to confirm on rendered pages (disk was full for part of the night); nothing through KiCad DRC; no bench data.
+Schedule: Gate 1 (Dec 2) at risk: the floorplan depends on Adi's depth and scope decisions.
+Requirements: 0/172
+Next: (1) take in the critic on modules and layout P; (2) get the screw pattern from the enclosure session and re-pack around it; (3) update `derating.py` and `state/GATE1_SUMMARY.md` with D-019; (4) when Adi rules on depth, two-sided assembly, environment port and spares: final floorplan, then Gate 1 sign-off. No schematic capture or placement before sign-off.
