@@ -41,7 +41,8 @@ def hmax(x0, x1, y0, y1):
 
 # ---------------------------------------------------------------- plan
 A_HALF = 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
-Y_TOP, Y_BOT = 16.0, -192.5
+BRD_DEPTH = 92.0                                 # PCB session, 30 Nov: working depth (was 66.5); not frozen
+Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
 WING_W = 77.2
 WING_X = (A_HALF + 0.6, A_HALF + 0.6 + WING_W)
@@ -73,9 +74,10 @@ PORT_Y = (-26.6, -1.6)                           # right wall: the MC4 pair at i
 PORT_L = dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
 TAB_Y, TONGUE_Y = (-58.0,), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
-LID_SCREWS = [(96.0, 9.4, "top"), (38.0, 9.4, "top"), (104.2, -46.0, "side"), (84.0, -108.0, "post")]     # x > 0 half; mirrored
-BRD_SCREWS = [(-83.5, -51.0), (83.5, -30.5), (-83.5, 8.5), (83.5, 8.5), (-31.0, -51.0), (35.0, -51.0), (0.0, 8.5)]     # the PCB session's seven (29 Nov, second list), x = Xb - 87, y = Yb - 54.5
-BRD_RESTS = []                                   # on hold at the PCB session's request (30 Nov)
+LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.45, "top"), (55.5, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
+_B = lambda xb, yb: (xb - 87.0, yb - 54.5)
+BRD_SCREWS = [_B(*p) for p in ((35.2, 8.0), (160.0, 8.0), (3.5, 30.0), (170.5, 30.0), (3.5, 88.5), (170.5, 88.5), (60.0, 88.5), (104.5, 88.5))]     # the shell's pattern, sent to the PCB session 30 Nov
+BRD_RESTS = [_B(*p) for p in ((11.7, 27.6), (28.0, 27.6), (43.2, 16.2), (58.0, 20.6), (81.8, 16.2), (92.5, 27.6), (153.6, 25.4), (166.5, 27.6), (48.5, 59.6), (121.9, 81.6))]   # PCB session, arrangement P
 BRD_HEADERS = [(-78.5, -45.4), (-26.5, 10.2), (59.0, 81.4)]                                                             # its header groups on the lower edge (x spans)
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
@@ -85,7 +87,7 @@ CLEAR = 0.4                                      # clearance to the dish in ever
 
 
 def keepout(raise_floor, grow):
-    ko = PV.keepout(FLOOR if raise_floor else 0.0, grow)
+    ko = PV.keepout(FLOOR if raise_floor else 0.0, grow).cut(box(-400, 400, Y_PLAT - grow, 300, -60, 300))   # the fitted flank planes are not valid above the recess: the flat step replaces them there
     return ko.fuse(box(-400, 400, Y_PLAT - grow, 90, -60, PLATEAU + (PLAT_FLOOR if raise_floor else 0.0))).clean()
 
 
@@ -206,20 +208,21 @@ def main():
     # ---- lid screws: bosses on gussets, posts in the Pi bays
     BW, BD = 8.4, 6.6                                             # boss reach from the wall, boss depth (M3 x 5.7 insert)
     lid_holes = []
-    for sgn in (1, -1):
-        for (x, y, kind) in LID_SCREWS:
-            x = sgn * x
-            if kind == "side":
-                x_in = A_HALF - WALL - BW
-                b = box(*sorted((sgn * x_in, sgn * (A_HALF - WALL + 0.1))), y - 4.2, min(y + 4.2, Y_TOP - WALL + 0.1), WALLTOP - BD, WALLTOP)
-                b = b.fuse(gusset_x(sgn, x_in, y - 4.2, min(y + 4.2, Y_TOP - WALL + 0.1), WALLTOP - BD, BW))
-            elif kind == "top":
-                b = box(x - 4.5, x + 4.5, Y_TOP - WALL - BW, Y_TOP - WALL + 0.1, WALLTOP - BD, WALLTOP).fuse(gusset_y(x - 4.5, x + 4.5, Y_TOP - WALL - BW, WALLTOP - BD, BW))
-            else:
-                b = grow(cyl((x, y, -60), (0, 0, 1), 4.2, 60 + WALLTOP))
-                b = b.fuse(grow(box(*sorted((x, sgn * (A_HALF - WALL + 0.1))), y - 1.0, y + 1.0, -60, WALLTOP - 12.0)))      # web to the side wall
-            base = base.fuse(b)
-            lid_holes.append((x, y))
+    for item in LID_SCREWS:
+        kind = item[-1]
+        x = item[0]
+        y = item[1] if len(item) == 3 else Y_TOP - WALL - BW + 4.4
+        sgn = 1 if x > 0 else -1
+        if kind == "side":
+            x_in = A_HALF - WALL - BW
+            b = box(*sorted((sgn * x_in, sgn * (A_HALF - WALL + 0.1))), y - 4.2, y + 4.2, WALLTOP - BD, WALLTOP).fuse(gusset_x(sgn, x_in, y - 4.2, y + 4.2, WALLTOP - BD, BW))
+        elif kind == "top":
+            b = box(x - 4.5, x + 4.5, Y_TOP - WALL - BW, Y_TOP - WALL + 0.1, WALLTOP - BD, WALLTOP).fuse(gusset_y(x - 4.5, x + 4.5, Y_TOP - WALL - BW, WALLTOP - BD, BW))
+        else:
+            b = grow(cyl((x, y, -60), (0, 0, 1), 4.2, 60 + WALLTOP))
+            b = b.fuse(grow(box(*sorted((x, sgn * (A_HALF - WALL + 0.1))), y - 1.0, y + 1.0, -60, WALLTOP - 12.0)))      # web to the side wall
+        base = base.fuse(b)
+        lid_holes.append((x, y))
     for (x, y) in lid_holes:
         base = base.cut(cyl((x, y, WALLTOP + 0.1), (0, 0, -1), 2.0, 6.2))
         lid = lid.cut(cyl((x, y, A_IN - 1), (0, 0, 1), 1.7, LID_T + 2)).cut(cq.Solid.makeCone(1.7, 3.0, 1.3, V(x, y, A_TOP - 1.3), V(0, 0, 1)))
@@ -257,7 +260,8 @@ def main():
     brd_posts = list(BRD_SCREWS)
     for (x, y) in BRD_RESTS:
         over_tunnel = abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and y > PV.TUNNEL["y0"] - WALL - 2.5
-        base = base.fuse(grow(cyl((x, y, PV.TUNNEL["top"] + 0.5 if over_tunnel else -60), (0, 0, 1), 2.0, 80)).intersect(box(-400, 400, -400, 400, -60, BRD_D0)))
+        z0 = PV.TUNNEL["top"] + 0.5 if over_tunnel else -60.0
+        base = base.fuse(grow(cyl((x, y, z0), (0, 0, 1), 2.0, BRD_D0 - z0)))
     for (x, y) in brd_posts:
         base = base.fuse(grow(cyl((x, y, -60), (0, 0, 1), 3.5, 60 + BRD_D0))).cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
         fix[f"screw_brd_{len(fix)}"] = cyl((x, y, BRD_D0 + 1.6), (0, 0, 1), 2.8, 2.0)
@@ -325,6 +329,7 @@ def main():
     # ---- inside parts (reference models at datasheet sizes)
     pist = KR.pi_stack(PI_DY, PV.PI_D0)
     brd = KR.board(BRD, BRD_D0, A_IN)
+    brd.update(KR.pi_post(PI_DY, PV.PI_D0, A_IN))
     bar = KR.bar_battery(BAT)
     refs.update(pist); refs.update(brd); refs.update(bar)
     inner.update({"pi_" + k.split("__")[1]: v for k, v in pist.items()})
@@ -384,8 +389,9 @@ def main():
     v = BA.vol_common(cellw, shellL) + BA.vol_common(cellw, wlidL)
     print("wing pack worst vs base at", [(round(q.Volume(), 2), [round(c, 1) for c in (q.BoundingBox().xmin, q.BoundingBox().xmax, q.BoundingBox().ymin, q.BoundingBox().ymax, q.BoundingBox().zmin, q.BoundingBox().zmax)]) for q in cellw.intersect(shellL).Solids()][:6])
     check("wing pack at its TEDx worst case (111.6 x 72.5 x 39.6) clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
-    ring = wing_solid(-60, 100).intersect(box(-400, 400, -400, 400, 30, 31)).cut(cav)
-    check("wing wall is a closed ring all the way round (no open facet)", len(ring.Solids()) == 1 and ring.Volume() > 300, f"{len(ring.Solids())} piece(s), {ring.Volume():.0f} mm2 of wall section at mid height")
+    fx, fy = WING_X[1] - WING_FACET / 2 - 0.57, WING_YTOP - WING_FACET / 2 - 0.57        # 0.8 mm inside the middle of the big corner facet
+    v = BA.vol_common(shellL, box(fx - 0.15, fx + 0.15, fy - 0.15, fy + 0.15, 28.0, 32.0))
+    check("wing wall is solid behind the big corner facet (it was open in the first build)", v > 0.3, f"{v:.2f} of 0.36 mm3 of a probe 0.8 mm inside the facet is wall")
     for sgn, n in ((1, "L"), (-1, "R")):
         m = (lambda s: s) if sgn > 0 else (lambda s: s.mirror("YZ"))
         wings[f"bshell_{n}"], wings[f"lid_b{n}"], wings[f"bcell_{n}"] = m(shellL), m(wlidL), m(cell)

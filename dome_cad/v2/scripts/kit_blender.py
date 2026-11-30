@@ -131,7 +131,7 @@ def group(k):
         return "wingL"
     if k.startswith("wing_R") or n.startswith(("R_mx_target", "R_mx_pads", "R_lfh")):
         return "wingR"
-    if k == "A_lid" or n.startswith(("screw_lid", "pedestal")):
+    if k == "A_lid" or n.startswith(("screw_lid", "pedestal", "pi_post")):
         return "lid"
     if n.startswith("screw_tab"):
         return "tabscrew"
@@ -172,7 +172,7 @@ def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None):
 C = (0, -0.085, -0.03)
 shot("1_hero", (-0.62, -0.30, -0.98), C, 85)
 shot("2_back", (0, -0.085, -1.3), C, 110)
-shot("3_open", (-0.42, -0.36, -0.80), (0, -0.09, -0.03), 75, hide=("lid", "winglid", "tabscrew", "gasket"))
+shot("3_open", (-0.44, -0.34, -0.88), (0, -0.075, -0.03), 75, hide=("lid", "winglid", "tabscrew", "gasket"))
 shot("4_exploded", (-0.55, -0.50, -0.80), (0, -0.09, -0.07), 62, move=dict(wingL=(55, 0, 0), wingR=(-55, 0, 0), lid=(0, 0, -75), gasket=(0, 0, -40), tabscrew=(0, 0, -95), winglid=(0, 0, 0)))
 shot("5_ports_left", (0.42, -0.02, -0.22), (0.10, -0.02, -0.04), 85)
 shot("6_ports_right", (-0.42, -0.02, -0.22), (-0.10, -0.02, -0.04), 85)

@@ -72,30 +72,39 @@ def pi_keepin(dy, d_base):
 # ------------------------------------------------------------------ custom board
 def board(brd, d0, lid_in, headers=None):
     """Xb from the right-hand end seen from behind (x = Xb - 87), Yb from the lower edge, z above the board top.
-    Blocks follow the PCB session's floorplan notes of 30 Nov (spans, pedestal zone, tall parts); positions are provisional."""
+    Blocks follow the PCB session's arrangement P of 30 Nov (174 x 92, battery header in the middle): connector spans, two
+    pedestals, tall parts and the three low blocks under the board. Stand-ins for space, not a layout."""
     X0, Y0, top = brd["x"][0], brd["y"][0], d0 + 1.6
     W, Hh = brd["x"][1] - brd["x"][0], brd["y"][1] - brd["y"][0]
     C = lambda xb0, xb1, yb0, yb1, z0, z1: box(X0 + xb0, X0 + xb1, Y0 + yb0, Y0 + yb1, top + z0, top + z1)
+    U = lambda xb0, xb1, yb0, yb1, h: box(X0 + xb0, X0 + xb1, Y0 + yb0, Y0 + yb1, d0 - h, d0)
     out = {"pcbblack__board": cq.Workplane(obj=box(X0, X0 + W, Y0, Y0 + Hh, d0, top)).edges("|Z").fillet(1.5).val()}
-    minifit = [(8.5, 13.9), (16.0, 29.8), (32.0, 41.6), (163.0, 168.4)]          # dock R, PV, battery A, dock L: Mini-Fit Jr right-angle, body 12.8 deep x 10 high, set back 3.5
-    microfit = [(60.5, 85.2, 5.0), (87.5, 97.2, 0.5), (146.0, 152.7, 0.5), (154.2, 160.9, 0.5)]   # Pi harness, Starlink, spare 1, spare 2: Micro-Fit right-angle, 7.4 deep x 6.9 high
+    minifit = [(4.3, 19.1), (24.2, 30.6), (87.7, 98.0), (163.3, 169.7)]          # PV, dock R, battery A, dock L: Mini-Fit Jr right-angle, body 12.8 deep x 10 high, set back 3.5
+    microfit = [(39.1, 47.3, 0.5), (50.3, 76.5, 5.0), (76.8, 84.9, 0.5), (145.6, 156.8, 0.5)]     # spare 1, Pi harness, spare 2, Starlink: Micro-Fit right-angle
     out["white__board_headers"] = fuse([C(a, b, 3.5, 16.3, 0, 10.0) for a, b in minifit] + [C(a, b, sb, sb + 9.9, 0, 6.9) for a, b, sb in microfit]
-                                       + [C(126, 132, 4, 9, 0, 4.3), C(134, 140, 4, 9, 0, 4.3), C(142, 150, 4, 9, 0, 4.3), C(126, 136, 13, 18, 0, 4.3), C(1.5, 7.5, 23, 29, 0, 4.3)])
-    out["grey__board_power"] = fuse([C(52, 64.5, 26, 38.5, 0, 7.5), C(96, 108.5, 26, 38.5, 0, 7.5), C(74, 81, 30, 37, 0, 4.0),            # two 12.5 mm inductors, Pi regulator inductor
-                                     C(50, 60, 40, 47, 0, 2.0), C(66, 72, 24, 34, 0, 2.0), C(84, 92, 22, 30, 0, 2.0), C(98, 108, 40, 47, 0, 2.0), C(110, 116, 24, 34, 0, 2.0)])   # FET groups
-    out["black__board_ics"] = fuse([C(68, 73, 38, 43, 0, 1.0), C(86, 91, 36, 41, 0, 1.0), C(112, 117, 40, 45, 0, 1.0), C(130, 137, 30, 37, 0, 1.2), C(142, 147, 32, 37, 0, 1.0),
-                                    C(152, 158, 44, 50, 0, 1.6), C(14, 20, 34, 40, 0, 1.0), C(134, 140, 46, 60, 0, 1.6), C(8, 14, 46, 52, 0, 1.0)]
-                                   + [C(120 + 4 * i, 122.2 + 4 * i, 44, 45.2, 0, 0.6) for i in range(3)] + [C(20 + 3.2 * i, 21.6 + 3.2 * i, 8.5 + 0, 9.3, 0, 0.5) for i in range(0)])
-    caps = [cyl((X0 + xb, Y0 + yb, top), (0, 0, 1), 4.15, 12.0) for xb, yb in ((29, 51), (39, 51), (29, 57), (39, 57), (123, 30), (123, 39.5))]
-    out["metal__board_caps"] = fuse(caps + [cyl((X0 + 160, Y0 + 36, top), (0, 0, 1), 10.0, 3.2)])                         # six 12 mm capacitors, coin cell
-    out["blue__board_fuse"] = C(28, 36, 24, 43.5, 0, 6.0).fuse(C(29.7, 34.3, 24.5, 43.0, 6.0, 15.0))                       # blade fuse standing in its holder, up to 15.0
-    out["metal__board_usbc"] = C(150, 159, 22, 29.5, 0, 6.5)
+                                       + [C(160, 172, 60, 66, 0, 4.3), C(18, 24, 20, 25, 0, 4.3), C(150, 156, 20, 25, 0, 4.3), C(100, 106, 20, 25, 0, 4.3), C(86, 98, 52, 58, 0, 4.3)])
+    out["grey__board_power"] = fuse([C(30, 42.5, 40, 52.5, 0, 7.5), C(58, 70.5, 40, 52.5, 0, 7.5), C(112, 124.5, 78.5, 91, 0, 7.5), C(46, 53, 60, 67, 0, 4.0),       # charger, Pi regulator, boost inductors
+                                     C(26, 36, 58, 66, 0, 2.0), C(44, 52, 32, 40, 0, 2.0), C(60, 70, 58, 66, 0, 2.0), C(72, 80, 34, 44, 0, 2.0), C(126, 133, 80, 90, 0, 2.0)])    # FET groups
+    out["black__board_ics"] = fuse([C(54, 59, 68, 73, 0, 1.0), C(38, 43, 70, 75, 0, 1.0), C(104, 109, 60, 65, 0, 1.0), C(130, 137, 40, 47, 0, 1.2), C(142, 147, 44, 49, 0, 1.0),
+                                    C(112, 118, 50, 56, 0, 1.6), C(120, 126, 62, 68, 0, 1.0), C(150, 156, 36, 42, 0, 1.0), C(8, 14, 30, 36, 0, 1.0), C(140, 146, 62, 76, 0, 1.6)]
+                                   + [U(98.0, 123.3, 0.75, 37.05, 2.2), U(123.3, 131.9, 0.75, 27.15, 2.0), U(62.4, 87.7, 24.5, 41.3, 4.5)])                                      # MCU, port references, always-on supply: under the board
+    capxy = [(10.6, 49.7), (10.6, 58.7), (10.6, 67.7), (21.5, 85.0), (30.5, 85.0), (39.5, 85.0), (48.4, 85.0), (86.2, 85.0), (95.1, 85.0)]
+    out["metal__board_caps"] = fuse([cyl((X0 + xb, Y0 + yb, top), (0, 0, 1), 4.15, 12.0) for xb, yb in capxy] + [cyl((X0 + 136.5, Y0 + 12.4, top), (0, 0, 1), 10.0, 3.2)])   # nine 12 mm capacitors, coin cell
+    out["blue__board_fuse"] = C(94.9, 102.9, 31.0, 50.5, 0, 6.0).fuse(C(96.6, 101.2, 31.5, 50.0, 6.0, 15.0))               # blade fuse standing in its holder, up to 15.0
+    out["metal__board_usbc"] = C(160, 169, 77, 84.5, 0, 6.5)
     ped_h = (lid_in - top) - 9.0
-    ped = box(X0 + 46, X0 + 118, Y0 + 20, Y0 + 49, lid_in - ped_h, lid_in)
-    ped = ped.fuse(box(X0 + 51, X0 + 65.5, Y0 + 25, Y0 + 39.5, top + 7.5 + 0.5, lid_in - ped_h + 0.1)).fuse(box(X0 + 95, X0 + 109.5, Y0 + 25, Y0 + 39.5, top + 7.5 + 0.5, lid_in - ped_h + 0.1))
-    out["alu__pedestal"] = ped                                                                                             # bonded under the lid: 9.0 over the board, 0.5 pad over the inductors
-    out["gold__board_screws"] = None
-    return {k: v for k, v in out.items() if v is not None}
+    ped = box(X0 + 22.4, X0 + 82.5, Y0 + 28.5, Y0 + 78.6, lid_in - ped_h, lid_in).fuse(box(X0 + 110.3, X0 + 133.6, Y0 + 77.9, Y0 + 91.25, lid_in - ped_h, lid_in))
+    for a, b, c, d in ((29, 43.5, 39, 53.5), (57, 71.5, 39, 53.5), (111, 125.5, 78, 91.2)):
+        ped = ped.fuse(box(X0 + a, X0 + b, Y0 + c, Y0 + d, top + 8.0, lid_in - ped_h + 0.1))
+    out["alu__pedestal"] = ped                                                                                             # two blocks bonded under the lid: 9.0 over the board, 0.5 pad over the inductors
+    return out
+
+
+def pi_post(dy, d_base, lid_in):
+    """17 x 17 aluminium post from the Pi's processor lid to A's lid (heat path)."""
+    x0, y0 = -55.0, -113.5 + 14.0 + dy
+    top = d_base + 1.6 + 12.0 + 1.6 + 2.4
+    return {"alu__pi_post": box(x0 + 22.0, x0 + 39.0, y0 + 22.0, y0 + 39.0, top + 0.3, lid_in)}
 
 
 # ------------------------------------------------------------------ Mill-Max Maxnetic, 6 position
