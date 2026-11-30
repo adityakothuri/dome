@@ -40,8 +40,10 @@ def hmax(x0, x1, y0, y1):
 
 
 # ---------------------------------------------------------------- plan
-A_HALF = 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
-BRD_DEPTH = 97.0                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
+VAR_U = "--U" in FLAGS                           # variant: two LF-H packs flat in A instead of the bar, U-shaped board with a leg each side of the Pi (Adi, 30 Nov)
+NAME = "kitU" if VAR_U else "kit"
+A_HALF = 115.8 if VAR_U else 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
+BRD_DEPTH = (70.0 if "--U" in FLAGS else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
 WING_W = 77.2
@@ -52,13 +54,21 @@ PI_TOP = PV.PI_TOP
 _bx, _by = (-105.0, 105.0), (-187.5, -115.5)
 _b0 = max(hmax(_bx[0] - 2.5, _bx[1] + 2.5, _by[0] - 2.5, _by[1] + 2.5) + 1.0 + FLOOR + 0.5, PV.PI_D0)
 BAT = dict(x=_bx, y=_by, d=(_b0, _b0 + 28.0))
+BAT_NEED = BAT["d"][1] + 2.0
+if VAR_U:                                        # two LF-H packs, 110 x 71 x 39 each (worst case 111.6 x 72.5 x 39.6), side by side on a 1.6 mm floor
+    _b0 = max(hmax(-113.0, 113.0, -190.0, -116.0) + 1.0 + 1.6 + 0.3 + 0.5, PV.PLATE + 1.6 + 0.3)     # + 0.5: the shell's fitted flank plane sits a little above the measured dish at the packs' upper outer corners
+    BAT = dict(x=(-110.9, 110.9), y=(-188.65, -117.65), d=(_b0, _b0 + 39.0))
+    PACKS = [dict(x=(0.9, 110.9), y=BAT["y"]), dict(x=(-110.9, -0.9), y=BAT["y"])]         # 0.3 mm from the tongue slots' backing plates at the worst case
+    BAT_NEED = _b0 + 39.6 + 0.3
 PLAT_FLOOR = 2.0                                 # the flat step is a plain 2 mm floor
 PLATEAU = hmax(-A_HALF - 2, A_HALF + 2, Y_PLAT - WALL, Y_TOP + 2) + 1.0
 BRD = dict(x=(-87.0, 87.0), y=(-54.5, Y_TOP - 4.0))
 BRD_D0 = max(PLATEAU + PLAT_FLOOR, max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0], Y_PLAT), PV.TUNNEL["top"]) + 1.0 + FLOOR) + 3.5
 BRD_AREA = (BRD["x"][1] - BRD["x"][0]) * (BRD["y"][1] - BRD["y"][0])
+LEGS = [dict(x=(60.0, 103.0), y=(-114.5, -54.5)), dict(x=(-103.0, -60.0), y=(-114.5, -54.5))] if VAR_U else []
+BRD_AREA += sum((l["x"][1] - l["x"][0]) * (l["y"][1] - l["y"][0]) for l in LEGS)
 LID_T, GASKET = 2.0, 0.6
-A_IN = max(BRD_D0 + 1.6 + 15.5, BAT["d"][1] + 2.0, PI_TOP + 0.5)          # lid's inside face: 15.5 over the board top (fuse holder 15.0)
+A_IN = max(BRD_D0 + 1.6 + 15.5, BAT_NEED, PI_TOP + 0.5)          # lid's inside face: 15.5 over the board top (fuse holder 15.0)
 WALLTOP = A_IN - GASKET
 A_TOP = A_IN + LID_T
 WING_YTOP = Y_BOT + 156.0
@@ -75,10 +85,15 @@ PORT_L = dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket,
 TAB_Y, TONGUE_Y = (-58.0,), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
 LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
+if VAR_U:                                        # no posts in the bays (the legs are there): side bosses instead; top bosses provisional
+    LID_SCREWS = [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")] + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in (-46.0, -92.0)]
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
 BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
 BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
 BRD_HEADERS = [(-78.5, -45.4), (-26.5, 10.2), (59.0, 81.4)]                                                             # its header groups on the lower edge (x spans)
+if VAR_U:                                        # provisional pattern for the U outline; the PCB session has not packed it yet
+    BRD_SCREWS = [_B(*q) for q in ((3.5, 22.0), (170.5, 22.0), (3.5, BRD_DEPTH - 3.5), (170.5, BRD_DEPTH - 3.5), (87.0, BRD_DEPTH - 3.5), (-12.5, -56.5), (23.5, -56.5), (150.5, -56.5), (186.5, -56.5))]
+    BRD_RESTS = []
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
            nose_x=(19.0, 41.0), nose_y=(-3.0, 12.5), arm=(19.5, 46.0, -48.5, -42.0), relief=1.8, screws=[(51.5, -38.0), (77.0, -87.0)])
@@ -265,7 +280,10 @@ def main():
     for (x, y) in brd_posts:
         base = base.fuse(grow(cyl((x, y, -60), (0, 0, 1), 3.5, 60 + BRD_D0))).cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
         fix[f"screw_brd_{len(fix)}"] = cyl((x, y, BRD_D0 + 1.6), (0, 0, 1), 2.8, 2.0)
-    for x in (-85.0, -30.0, 30.0, 85.0):
+    if VAR_U:                                                     # packs sit on a floor thinned to 1.6 mm, as in the wings; a 1.2 mm rib keeps them apart
+        pocket = box(BAT["x"][0] - 1.3, BAT["x"][1] + 1.3, BAT["y"][0] - 0.9, BAT["y"][1] + 0.9, -60, 60).cut(PV.keepout(1.6, 0.0)).intersect(box(-400, 400, -400, 400, -60, BAT["d"][0] - 0.3 + 0.01))
+        base = base.cut(pocket)
+    for x in ((-85.0, -30.0, 30.0, 85.0) if not VAR_U else ()):
         base = base.fuse(grow(box(x - 1.0, x + 1.0, BAT["y"][0] + 2, BAT["y"][1] - 2, -60, BAT["d"][0])))
 
     FA = edge_facets(Y_TOP, A_TOP)
@@ -324,18 +342,25 @@ def main():
         check("Geologic DOME logo engraved in A's lid", False, repr(e)[:200])
     lid = one(lid, "A lid")
     gasket = one(base.intersect(box(-400, 400, -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.3)).fuse(
-        base.intersect(box(-400, 400, -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.55))).intersect(box(-400, 400, -400, 400, WALLTOP, A_IN)).clean(), "A gasket (rim and a washer on each post)", pieces=3)
+        base.intersect(box(-400, 400, -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.55))).intersect(box(-400, 400, -400, 400, WALLTOP, A_IN)).clean(), "A gasket" if VAR_U else "A gasket (rim and a washer on each post)", pieces=1 if VAR_U else 3)
 
     # ---- inside parts (reference models at datasheet sizes)
     pist = KR.pi_stack(PI_DY, PV.PI_D0)
     brd = KR.board(BRD, BRD_D0, A_IN)
     brd.update(KR.pi_post(PI_DY, PV.PI_D0, A_IN))
-    bar = KR.bar_battery(BAT)
+    if VAR_U:
+        bar = {}
+        for i, pk in enumerate(PACKS):
+            bar.update({k.replace("__", f"__A{i}_", 1): v for k, v in KR.lfh_pack(pk, BAT["d"][0], 1).items()})
+        brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN)
+        brd.update(KR.pi_post(PI_DY, PV.PI_D0, A_IN))
+    else:
+        bar = KR.bar_battery(BAT)
     refs.update(pist); refs.update(brd); refs.update(bar)
     inner.update({"pi_" + k.split("__")[1]: v for k, v in pist.items()})
     inner["pi_plug_room"] = pi["pi_plug_room"]
     inner.update({"board_" + k.split("__")[1]: v for k, v in brd.items()})
-    inner["battery"] = bar["blue__bar_pack"]
+    inner["battery"] = bar["blue__bar_pack"] if not VAR_U else KR.fuse([v for k, v in bar.items() if "lfh_pack" in k])
     t = BRD_D0 + 1.6
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid) + BA.vol_common(s, gasket)
@@ -353,15 +378,18 @@ def main():
             if not k.startswith("dock_target") and not (k.startswith("screw_brd") and a.startswith("board_board")) and BA.vol_common(s, tt) > 0.01:
                 clash.append(f"{k} / {a}")
     check("no part, port, dock or screw overlaps another part", not clash, ", ".join(clash))
-    worst = box(BAT["x"][0] - 1.75, BAT["x"][1] + 1.75, BAT["y"][0] - 1.75, BAT["y"][1] + 1.75, BAT["d"][0], BAT["d"][1] + 2.0)
-    worst = cq.Workplane(obj=worst).edges("|Y").fillet(12.0).val()
+    if VAR_U:
+        worst = KR.fuse([box(pk["x"][0] - 0.8, pk["x"][1] + 0.8, pk["y"][0] - 0.75, pk["y"][1] + 0.75, BAT["d"][0], BAT["d"][0] + 39.6) for pk in PACKS])
+    else:
+        worst = box(BAT["x"][0] - 1.75, BAT["x"][1] + 1.75, BAT["y"][0] - 1.75, BAT["y"][1] + 1.75, BAT["d"][0], BAT["d"][1] + 2.0)
+        worst = cq.Workplane(obj=worst).edges("|Y").fillet(12.0).val()
     hits = [k for k, sld in list(inner.items()) + list(ports.items()) + list(docks.items()) + list(fix.items()) if k not in ("battery",) and BA.vol_common(worst, sld) > 0.01]
     v = BA.vol_common(worst, base) + BA.vol_common(worst, lid) + BA.vol_common(worst, gasket)
     cm = worst.intersect(base)
     print("battery worst vs base at", [(round(q.Volume(), 2), [round(c, 1) for c in (q.Center().x, q.Center().y, q.Center().z)]) for q in cm.Solids()][:6])
-    check("A's bar battery fits 1.5 mm oversize in length and width, 1 mm in thickness, with 1 mm clearance", v < 0.01 and not hits, f"shell {v:.2f} mm3; touches: {', '.join(hits) or 'nothing'}")
+    check("A's two packs fit at the TEDx worst case (111.6 x 72.5 x 39.6 each)" if VAR_U else "A's bar battery fits 1.5 mm oversize in length and width, 1 mm in thickness, with 1 mm clearance", v < 0.01 and not hits, f"shell {v:.2f} mm3; touches: {', '.join(hits) or 'nothing'}")
     lift = sum(BA.vol_common(worst.translate(V(0, 0, dz)), base) for dz in (5.0, 12.0, 20.0, 30.0, 45.0))
-    check("the oversize bar drops straight in from the back (nothing overhangs it)", lift < 0.01, f"{lift:.2f} mm3 at 5 lifts")
+    check("the oversize battery drops straight in from the back (nothing overhangs it)", lift < 0.01, f"{lift:.2f} mm3 at 5 lifts")
     check("board", True, f"{BRD_AREA:.0f} mm2, {BRD['x'][1] - BRD['x'][0]:.0f} x {BRD['y'][1] - BRD['y'][0]:.1f}; underside {BRD_D0:.2f}, 3.5 under, {A_IN - t:.1f} over")
 
     # ---- wings
@@ -402,7 +430,7 @@ def main():
     check("screws clear of the parts they pass through", v < 0.05, f"{v:.2f} mm3")
     wb = shellL.BoundingBox()
     size = dict(kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), A_back=round(A_TOP, 2), wing_back=round(WING_TOP, 2), A_wide=2 * A_HALF,
-                board_mm2=round(BRD_AREA), kit_Wh=199, tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9, kit_Wh=230))
+                board_mm2=round(BRD_AREA), kit_Wh=230 if VAR_U else 199, tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9, kit_Wh=230))
     check("size", True, json.dumps(size))
     if dish_d is not None:
         half = box(0, 400, -400, 100, -100, 100)
@@ -430,7 +458,7 @@ def main():
     check("Starlink plugs clear of A", v < 0.01, f"{v:.2f} mm3")
 
     # ---- export: every part in the true dish frame
-    out = V2 / "out" / "step" / "kit"
+    out = V2 / "out" / "step" / NAME
     out.mkdir(parents=True, exist_ok=True)
     printed = dict(A_base=base, A_lid=lid, A_gasket=gasket, wing_L_base=wings["bshell_L"], wing_L_lid=wings["lid_bL"], wing_R_base=wings["bshell_R"], wing_R_lid=wings["lid_bR"])
     if adapter is not None:
@@ -447,9 +475,9 @@ def main():
     allp = dict(base=base, lid=lid, gasket=gasket, **{("port_" if k.split("__")[1].split("_")[0] in ("mc4neg", "mc4pos", "m8", "button", "vent") else "ref_") + k: v for k, v in refs.items()}, **wings)
     if adapter is not None:
         allp["adapter"] = adapter
-    cq.exporters.export(cq.Workplane(obj=cq.Compound.makeCompound([BA.to_dish(s) for k, s in allp.items()])), str(V2 / "out" / "step" / "kit_assembly.step"))
+    cq.exporters.export(cq.Workplane(obj=cq.Compound.makeCompound([BA.to_dish(s) for k, s in allp.items()])), str(V2 / "out" / "step" / f"{NAME}_assembly.step"))
     vols = {k: round(s.Volume() / 1000, 1) for k, s in printed.items()}
-    (V2 / "state" / "kit_checks.json").write_text(json.dumps(dict(size=size, printed_cm3=vols, checks=CHECKS), indent=1))
+    (V2 / "state" / f"{NAME}_checks.json").write_text(json.dumps(dict(size=size, printed_cm3=vols, checks=CHECKS), indent=1))
     fails = [c for c in CHECKS if not c["ok"]]
     print("printed volumes, cm3:", vols)
     print(f"{len(CHECKS) - len(fails)} of {len(CHECKS)} checks pass")
@@ -466,8 +494,8 @@ def main():
                 R.SUB[k] = MAT[k.split("_", 1)[1].split("__")[0]]
         for n in "LR":
             R.SUB.update({f"bshell_{n}": T, f"lid_b{n}": T, f"bcell_{n}": None})
-        R.render(allp, dish, V2 / "out" / "views", A_IN, prefix="kit")
-        R.extra_shots(allp, dish, V2 / "out" / "views", "kit")
+        R.render(allp, dish, V2 / "out" / "views", A_IN, prefix=NAME)
+        R.extra_shots(allp, dish, V2 / "out" / "views", NAME)
 
 
 if __name__ == "__main__":

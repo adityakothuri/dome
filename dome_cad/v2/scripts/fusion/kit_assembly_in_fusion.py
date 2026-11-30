@@ -25,11 +25,12 @@ def run(_context: str):
     log = []
     try:
         man = json.load(open(KIT + "manifest.json"))
-        doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         des = adsk.fusion.Design.cast(app.activeProduct)
+        if not (des and app.activeDocument and app.activeDocument.name.startswith("Untitled") and des.rootComponent.occurrences.count == 0):
+            app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+            des = adsk.fusion.Design.cast(app.activeProduct)
         des.designType = adsk.fusion.DesignTypes.ParametricDesignType
         root = des.rootComponent
-        root.name = "Dome v2 kit"
         im = app.importManager
         libs = [app.materialLibraries.item(i) for i in range(app.materialLibraries.count)]
         cache = {}
@@ -81,7 +82,7 @@ def run(_context: str):
                 tgt = WL.component
             elif k.startswith("wing_R") or nm.startswith(("R_mx_target", "R_mx_pads", "R_lfh")):
                 tgt = WR.component
-            elif nm.startswith(("pi_", "nvme", "standoffs", "board", "pedestal", "bar_")):
+            elif nm.startswith(("pi_", "nvme", "standoffs", "board", "pedestal", "bar_", "A0_lfh", "A1_lfh")):
                 tgt = el.component
             elif m["kind"] == "bought" and nm != "starlink_plugs":
                 tgt = pt.component
@@ -93,6 +94,11 @@ def run(_context: str):
             n += 1
         log.append("imported %d parts" % n)
         A.isGroundToParent = True
+        for o in (A, WL, WR):                       # without this only the first part of a sub-assembly follows its joint
+            col = adsk.core.ObjectCollection.create()
+            for i in range(o.component.occurrences.count):
+                col.add(o.component.occurrences.item(i))
+            o.component.rigidGroups.add(col, True).name = o.component.name.split(" (")[0] + " parts"
         for occ, sgn, nm in ((WL, 1, "Wing L slide (0 = docked)"), (WR, -1, "Wing R slide (0 = docked)")):
             try:
                 geo = adsk.fusion.JointGeometry.createByPoint(root.originConstructionPoint)

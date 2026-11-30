@@ -13,12 +13,14 @@ import bpy
 from mathutils import Vector
 
 V2 = Path(__file__).resolve().parents[1]
-MESH, OUT = V2 / "out" / "mesh", V2 / "out" / "render"
+import os
+NAME = os.environ.get("KIT", "kit")
+MESH, OUT = V2 / "out" / ("mesh" if NAME == "kit" else f"mesh_{NAME}"), V2 / "out" / "render"
 OUT.mkdir(exist_ok=True)
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SAMPLES = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 96
 WANT = [a for a in argv if not a.startswith("--") and not a.replace(".", "").isdigit()]
-man = json.loads((V2 / "out" / "step" / "kit" / "manifest.json").read_text())
+man = json.loads((V2 / "out" / "step" / NAME / "manifest.json").read_text())
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -69,7 +71,7 @@ M = dict(shell=mat("graphite", (0.022, 0.024, 0.028), 0.48), wing=mat("titanium 
          dish=mat("dish", (0.70, 0.70, 0.69), 0.4))
 
 objs = {}
-for f in sorted(MESH.glob("*.stl")):
+for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAME != "kit" else []):
     bpy.ops.wm.stl_import(filepath=str(f), global_scale=0.001)
     o = bpy.context.selected_objects[0]
     o.name = f.stem
@@ -164,7 +166,7 @@ def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None):
         cam.data.ortho_scale = ortho
     cam.data.lens = lens
     cam.data.clip_start, cam.data.clip_end = 0.01, 20
-    sc.render.filepath = str(OUT / f"kit_{name}.png")
+    sc.render.filepath = str(OUT / f"{NAME}_{name}.png")
     bpy.ops.render.render(write_still=True)
     print("wrote", sc.render.filepath)
 
