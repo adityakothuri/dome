@@ -216,6 +216,18 @@ Evidence: F-52, F-53, F-54, F-55; `state/placement/PACKING.md`; `state/CRITIC/20
 5. **Heat (R-011), new figures.** Box sheds about 11 W at 70 C inside and 45 C outside (9 W if the Pi's post carries none of its heat); a typical day puts 9 to 12 W in it; Starlink + Pi puts 34 to 40 W. Charger FET at full load with the Pi at 5 W: marginal on the worst-case column (136 C against 130). Stepped lid blocks proposed.
 6. **Starlink input clamp diode (SS54)** is probably not enough to keep the LM74910's pin inside -1 V in a full surge (F-55). Needs a different part or a bench capture before Gate 2.
 
+## D-021  New working direction, 30 Nov morning: two LF-H packs in A, U-shaped board (relayed by the enclosure session; NOT yet confirmed by Adi to this session; nothing here is approved)
+Evidence: `state/CAD_SYNC.md` exchanges 34 to 36; F-56, F-57, F-58; `state/calcs/two_pack_a.md`; `state/placement/outline_U1.json`. Supersedes D-018 (battery A = PR-CU-R567, outline) and D-020 items 1 to 4 if Adi confirms.
+1. **Confirm the direction.** The enclosure session reports Adi judged the 174 x 97 version not worth it and asked for (a) two LF-H1P6S4R2WRH-V1 packs flat in A (four identical packs, 230 Wh) and (b) a board that wraps the Pi. The buildable form is a U: band 174 wide and D deep, plus a 43 x 60 leg each side of the Pi. Shell built at D = 70 as a stand-in: kit 387.2 wide x 212.0 tall x 50.2 thick.
+2. **Band depth D.** By area only: 70 to 74 mm with everything on top, 64 to 67 mm with three small blocks under a leg. No packed layout yet.
+3. **Docks: pluggable or soldered leads.** Pluggable dock headers fit the plug edge only with zero slack and no screw on the lower edge. Soldered dock leads (pluggable at the carrier end) leave about 10 mm spare. Or the right leg narrows to 38 mm for 5 mm more edge.
+4. **Two battery-A inputs.** Two headers, each with its own 10 A fuse and reverse-battery stage (about 1,026 mm2, 32 parts). Shared stage and joined leads are ruled out on reversed-pack grounds (F-57).
+5. **Mismatched packs in A.** Nothing limits current between the two packs. Add a voltage-match gate (as the docks have), or accept a fitting procedure (both packs charged before plugging in)?
+6. **Charge default about 2.2 A** (R114 22.6 k, R115 8.66 k): safe for a single pack. Firmware ceiling 10.35 A for four packs.
+7. **Second A pack's temperature:** a window comparator that stops the charger (11 small parts), bench check needed; or firmware only.
+8. **R-009** (one pack cannot carry Starlink + Pi): much reduced with two packs in A, not closed on the worst-case bound, and back in full if one A pack is absent. Should the board sense each A pack's presence or current (second ADS1115 or per-pack sense)?
+9. Scope questions of D-020 items 2 and 3 (outside-sensor port, spares, parts under the board) stand.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)

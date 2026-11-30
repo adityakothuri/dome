@@ -1,6 +1,6 @@
 # HUMAN GATE 1 package: Dome A core board
 
-Status: **DRAFT, not ready for sign-off** (updated 30 Nov, late). Two things are open: the board shape and depth are not confirmed (Adi, 30 Nov; working number 174 x 97 mm, DECISIONS D-020), and no floorplan passes its checks yet (four packing rounds; the latest independent review, `state/CRITIC/2026-11-30_layout_R4.md`, has 0 critical and 5 high findings; a fifth round is in work). Everything else below is ready to read. Nothing is placed or routed. Requirements passing: 0 of 172 (none can pass before there is a board).
+Status: **DRAFT, not ready for sign-off, and partly out of date** (30 Nov, midday). The direction changed on 30 Nov (DECISIONS D-021, relayed by the enclosure session, to be confirmed by Adi): two LF-H packs in A and a U-shaped board round the Pi. Sections 4 and 7 below still describe the 174 x 97 rectangle and one bar pack; read D-021 and `state/calcs/two_pack_a.md` first. No floorplan passes its checks on any outline yet; the U is being packed. Nothing is placed or routed. Requirements passing: 0 of 172 (none can pass before there is a board).
 
 Sign-off goes in `state/DECISIONS.md` under "HUMAN GATE 1". No placement starts before it.
 
