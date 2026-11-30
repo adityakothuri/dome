@@ -68,10 +68,12 @@ SRC_MIN_AT = lambda vs: -(70.0 - vs)         # abs max SRC with VS > 0 (p.4)
 FET_PART = "BSC014N06NS"
 FET_VDS = 60.0                               # V(BR)DSS min at 25 C (section 3 / 5, p.5)
 FET_RON_TYP, FET_RON = 1.2e-3, 1.45e-3       # VGS 10 V, 25 C, typ / max (section 5, p.5)
-FET_RON_HOT_TYP, FET_RON_HOT = 1.75e-3, 2.25e-3   # at Tj 125 C, typ / max [curve, Diagram 9, p.9]; no figure at 85 C in the file
+FET_RON_HOT_TYP, FET_RON_HOT = 1.78e-3, 2.27e-3   # at Tj 125 C, typ / max: Diagram 9 (p.9), confirmed on the rendered page 2026-11-30 (was 1.75 / 2.25 by eye); 1.52 / 1.90 at 85 C on the same curves
 FET_CISS, FET_CISS_MAX = 6500e-12, 8125e-12  # at VDS 30 V (section 5, p.5)
 FET_CRSS, FET_CRSS_MAX, FET_CRSS_0V = 59e-12, 118e-12, 1300e-12   # at 30 V typ / max (p.5); near 0 V [curve, Diagram 11, p.9]
-FET_GFS, FET_GFS_MIN = 150.0, 75.0           # typ / min at ID 50 A (refs/datasheets/txt/bsc014n06ns.txt static table; OPEN_PARTS.md section 1 gives p.5). No maximum; no figure at 10 to 16 A (Diagram 8 not read)
+FET_GFS, FET_GFS_MIN = 150.0, 75.0           # typ / min at ID 50 A (refs/datasheets/txt/bsc014n06ns.txt static table; OPEN_PARTS.md section 1 gives p.5). No maximum
+FET_GFS_10A, FET_GFS_TRIP, FET_GFS_16A = 65.0, 68.0, 85.0   # typ at 10 A / 10.7 A / 16 A, Tj 25 C: Diagram 8 (p.8), confirmed on the rendered page 2026-11-30 (curve points 54.5 S at 7 A, 79.3 S at 14 A, 100 S at 21 A). No minimum at these currents
+FET_GFS_TRIP_MIN = FET_GFS_TRIP * FET_GFS_MIN / FET_GFS     # ASSUMED: the min / typ ratio of the 50 A row applied at the trip current
 FET_VTH = (2.1, 2.8, 3.3)                    # section 5, p.5
 FET_QG, FET_QGS, FET_QGD, FET_VPL = (89e-9, 104e-9), 28e-9, (16e-9, 21e-9), 4.3   # 0 to 10 V, VDD 30 V, 50 A (section 5, p.5 / p.6)
 FET_RG = (2.0, 3.0)                          # internal gate resistance typ / max (p.5)
@@ -79,9 +81,14 @@ FET_IDM, FET_IAS, FET_EAS = 1028.0, 50.0, 0.580   # section 3 (Table 2, p.3): pu
 FET_IDSS, FET_IDSS_125 = 1e-6, (10e-6, 100e-6)    # at 60 V: max 25 C; typ / max 125 C (p.5)
 FET_ID_TA, FET_ID_TC, FET_RTHJA, FET_TJ = 31.0, 257.0, 50.0, 175.0   # section 3 (p.3), section 10 (p.4): 6 cm2 of 70 um copper
 FET_VGS_MAX = 20.0
-SOA_1MS_146, SOA_10MS_146 = 25.0, 4.5        # A at VDS 14.6 V, TC 25 C [curve, Diagram 3, p.7, 110 dpi render, +/-40 %]
-SOA_1MS_30, SOA_10MS_30 = 5.0, 1.0           # same figure, at VDS 30 V
-SOA_K_READ, SOA_K_HOT = 0.6, 0.6             # the derating this calc already used: -40 % reading error; 60 % for an 85 C case (linear to zero at 175 C, sqja36ep.md assumption; this part is also 175 C)
+# Safe operating area, Diagram 3 (p.7), TC 25 C, single pulse. Confirmed on the rendered page p.7 on 2026-11-30: read from the curve paths of the page
+# (pdftocairo -svg), axes checked by the flat top = 1028 A (ID,pulse, p.3). Was 25 / 4.5 A at 14.6 V and 5 / 1 A at 30 V from a 110 dpi render.
+SOA = {14.6: {10e-6: 598.0, 100e-6: 170.0, 1e-3: 16.2, 10e-3: 3.05},      # A at VDS 14.6 V against pulse length (s)
+       30.0: {10e-6: 291.0, 100e-6: 46.7, 1e-3: 3.84, 10e-3: 0.72}}       # A at VDS 30 V (29.2 V reads 299 / 49.3 / 4.05 / 0.76)
+SOA_1MS_146, SOA_10MS_146, SOA_DC_146 = SOA[14.6][1e-3], SOA[14.6][10e-3], 1.18
+SOA_1MS_30, SOA_10MS_30 = SOA[30.0][1e-3], SOA[30.0][10e-3]
+SOA_K_READ, SOA_K_HOT = 0.6, 0.6             # the derating this calc already used: 0.6 first taken for reading error (kept as margin now that the curve is read from its paths); 60 % for an 85 C case (linear to zero at 175 C, sqja36ep.md assumption; this part is also 175 C)
+FET_VBR_M40 = 58.0                           # V(BR)DSS at Tj -40 C, Diagram 15 (p.10, confirmed on the rendered page; 60.0 V at 25 C, 57.6 V at -55 C on the same line)
 # LM74502 gate figures used with the FET (lm74502.md section 5, p.5): pump voltage, sink
 VG_ON = (10.3, 13.9)                         # charge pump turn-on min / turn-off max, VCAP - VS
 IG_SINK, R_DIS = 2.37, (0.4, 2.0)            # peak gate sink TYP (no min / max); discharge switch RDSON min / max
@@ -160,7 +167,11 @@ P(f"3. **Section 5 (turn-off kick):** the ratio is against {FET_VDS:.0f} V with 
   "which was not counted before. The loop resistance follows the new pair resistance.")
 P("4. **Section 6 (turn-on into a short):** recomputed for both gfs figures and both Ciss figures; the energy is now taken for the worst corner (slowest ramp), not the fastest; "
   "a current comparison is added because the peak is above the derated 1 ms current. The double fault of section 7 has numbers.")
-P("5. **CONCERN 1 is rewritten:** the 60 V part closes \"the 40 V FET has no margin\" on the calc's assumptions (verdict there). Leakage figures in sections 8 and 9 and CONCERN 7 follow the new part. BOM row updated.\n")
+P("5. **CONCERN 1 is rewritten:** the 60 V part closes \"the 40 V FET has no margin\" on the calc's assumptions (verdict there). Leakage figures in sections 8 and 9 and CONCERN 7 follow the new part. BOM row updated.")
+P(f"6. **Rendered-page confirmation (2026-11-30, `bsc014n06ns.md` section 5):** Diagram 3 (p.7) read from the curve paths: SOA at 14.6 V {SOA[14.6][100e-6]:.0f} A for 100 us (new), {SOA_1MS_146} A for 1 ms (was 25), {SOA_10MS_146} A for 10 ms (was 4.5); "
+  f"at 30 V {SOA[30.0][100e-6]} A for 100 us (new), {SOA_1MS_30} A for 1 ms (was 5), {SOA_10MS_30} A for 10 ms (was 1). Diagram 8 (p.8): gfs {FET_GFS_TRIP:.0f} S typ at the trip current (was: only the 50 A row); two rows added to the section 6 table. "
+  f"Diagram 9 (p.9): RDS(on) at 125 C {FET_RON_HOT_TYP * 1e3:.2f} typ / {FET_RON_HOT * 1e3:.2f} max mohm (was 1.75 / 2.25). Diagram 15 (p.10): V(BR)DSS {FET_VBR_M40} V at -40 C. "
+  "Sections 5, 5a, 6 and 7 and CONCERN 1 follow; the assumed t^-0.5 short-pulse slope is replaced by the datasheet's 10 us and 100 us lines. The x 0.6 factor first taken for reading error is kept as margin.\n")
 P("## Changes in the previous revision (2026-11-30, D-018: wing packs LF-H1P6S4R2WRH-V1, six-pin Maxnetic docks)\n")
 P(f"1. **Port continuous current {I_PACK:.0f} A** (was {I_PACK_OLD} A); wing pack maximum charge {I_CHG_MAX} A (was 5.6 A); cut-off \"set at >= {V_CUT_WING:.0f} V\" (was 9.2 V). "
   "The trip window is unchanged; every ratio to the pack limit in sections 2, 3 and 6 is recomputed.")
@@ -525,7 +536,7 @@ P(f"**Against the {FET_VDS:.0f} V rating (was {OLD['vds']:.0f} V):** the worst r
   + (f"the first loop inductance in the search that exceeds {i_at_80:.0f} A is {L_edge * 1e6:.2f} uH ({ipk_edge:.0f} A). " if L_edge else f"no loop down to 0.05 uH reaches {i_at_80:.0f} A. ")
   + f"With the TVS at 85 C its voltages rise by about {(hot_k - 1) * 100:.0f} % (0.1 %/C typ, `tvs_port_smdj15ca.md` p.1): worst row {VBUS[2] + worst_kick[3] * hot_k:.1f} V = "
   f"{(VBUS[2] + worst_kick[3] * hot_k) / FET_VDS * 100:.0f} %, working row {VBUS[2] + tvs_v(sim_nom[2]) * hot_k:.1f} V = {(VBUS[2] + tvs_v(sim_nom[2]) * hot_k) / FET_VDS * 100:.0f} % [calc]. "
-  "V(BR)DSS is the 25 C minimum; its fall at -40 C (Diagram 15) is not in `bsc014n06ns.md`: to confirm on the rendered page. "
+  f"V(BR)DSS is the 25 C minimum; Diagram 15 (confirmed on the rendered page p.10) falls to {FET_VBR_M40} V at -40 C and 57.6 V at -55 C, so the worst row is {(VBUS[2] + worst_kick[3]) / FET_VBR_M40 * 100:.0f} % of the cold figure (80 % of it is {0.8 * FET_VBR_M40:.1f} V). "
   "All of this is beyond the TVS's 123 A, 10/1000 us test point for the rows marked extrapolated.\n")
 P(f"Limits these peaks are compared with: FET pulsed drain current {FET_IDM:.0f} A; FET avalanche rating {FET_EAS * 1e3:.0f} mJ at {FET_IAS:.0f} A "
   f"(single pulse, RGS 25 ohm; not reached, the clamp stays under {FET_VDS:.0f} V); FET VDS {FET_VDS:.0f} V; shunt pulse: {sim_nom[2]:.0f} A for {sim_nom[1] * 1e6:.0f} us is "
@@ -585,6 +596,21 @@ soa_derated = SOA_1MS_146 * SOA_K_READ * SOA_K_HOT
 soa_slope = math.log10(SOA_1MS_146 / SOA_10MS_146)
 
 
+def soa_lim(v, t):
+    """Derated Diagram 3 current at VDS v (14.6 or 30.0) for a pulse of t seconds: log-log between the datasheet lines; the 10 us line is used for anything shorter."""
+    pts = sorted(SOA[v].items())
+    if t <= pts[0][0]:
+        i = pts[0][1]
+    else:
+        for (t1, i1), (t2, i2) in zip(pts, pts[1:]):
+            if t <= t2:
+                i = i1 * (i2 / i1) ** (math.log(t / t1) / math.log(t2 / t1))
+                break
+        else:
+            i = pts[-1][1]
+    return i * SOA_K_READ * SOA_K_HOT
+
+
 def short_corner(ig, ciss, gfs, v=VBUS[2]):
     dv = ig / (2 * ciss)                 # V/s on the two gates before the Miller region
     di = gfs * dv                        # A/s into a shorted port
@@ -594,10 +620,12 @@ def short_corner(ig, ciss, gfs, v=VBUS[2]):
 
 
 corners = [
-    ("fastest: Ig max, Ciss typ (no min), gfs typ (no max)", IG[2], FET_CISS, FET_GFS),
-    ("typical gate current, Ciss typ, gfs typ", IG[1], FET_CISS, FET_GFS),
-    ("Ig min, Ciss typ, gfs typ", IG[0], FET_CISS, FET_GFS),
-    ("slowest: Ig min, Ciss max, gfs min", IG[0], FET_CISS_MAX, FET_GFS_MIN),
+    ("fastest: Ig max, Ciss typ (no min), gfs typ at 50 A (no max)", IG[2], FET_CISS, FET_GFS),
+    ("typical gate current, Ciss typ, gfs typ at 50 A", IG[1], FET_CISS, FET_GFS),
+    ("Ig min, Ciss typ, gfs typ at 50 A", IG[0], FET_CISS, FET_GFS),
+    ("slow: Ig min, Ciss max, gfs min at 50 A", IG[0], FET_CISS_MAX, FET_GFS_MIN),
+    ("typical at the trip current: Ig typ, Ciss typ, gfs typ at 10.7 A (Diagram 8)", IG[1], FET_CISS, FET_GFS_TRIP),
+    ("slowest: Ig min, Ciss max, gfs at 10.7 A x min / typ ratio [ASSUMED]", IG[0], FET_CISS_MAX, FET_GFS_TRIP_MIN),
 ]
 res = [(n,) + short_corner(ig, c, g) for n, ig, c, g in corners]
 dvg = [IG[0] / cg, IG[1] / cg, IG[2] / cg]
@@ -610,28 +638,36 @@ i_pk_max = max(r[3] for r in res)
 P(f"Gate drive {IG[0] * 1e6:.0f} / {IG[1] * 1e6:.0f} / {IG[2] * 1e6:.0f} uA into 2 x {FET_CISS * 1e12:.0f} pF: gate ramp "
   f"{dvg[0] / 1e3:.1f} to {dvg[2] / 1e3:.1f} V/ms (was 3.8 to 7.3 with 2 x {OLD['ciss'] * 1e12:.0f} pF); timing in section 6a.\n")
 P(f"Turn-on into a **shorted port**: the current ramps at gfs x dVg/dt until the trip acts, {I_TRIP_MAX:.2f} A plus {amp_lag * 1e6:.1f} us of lag "
-  f"(amplifier pole, input filter, comparator, LM74502 1 us, gate discharge {T_GATE_Q * 1e6:.2f} us). gfs is given only at 50 A ({FET_GFS_MIN:.0f} min / {FET_GFS:.0f} typ S); "
-  "at 10 to 16 A it is lower (Diagram 8, not read), which slows the ramp and lengthens the pulse.\n")
+  f"(amplifier pole, input filter, comparator, LM74502 1 us, gate discharge {T_GATE_Q * 1e6:.2f} us). The table gives gfs only at 50 A ({FET_GFS_MIN:.0f} min / {FET_GFS:.0f} typ S, p.5). "
+  f"Diagram 8 (typical, 25 C, confirmed on the rendered page p.8) gives {FET_GFS_10A:.0f} S at 10 A, **{FET_GFS_TRIP:.0f} S at the {I_TRIP_MAX:.1f} A trip level** and {FET_GFS_16A:.0f} S at 16 A (150 S at 50 A on the same curve, matching the table). "
+  f"A lower gfs slows the ramp and lengthens the pulse, so the last row uses {FET_GFS_TRIP:.0f} S x {FET_GFS_MIN / FET_GFS:.2f} = {FET_GFS_TRIP_MIN:.0f} S [ASSUMED: the min / typ ratio of the 50 A row applied at the trip current; no minimum is given there]. "
+  "The 150 S rows over-state the peak current and under-state the duration; they are kept as the fast bound.\n")
 P("| Corner | Gate ramp | Current ramp | Current reached | Time in linear mode | Energy 0.5 x 14.6 V x I x t |\n|---|---|---|---|---|---|")
 for n, dv, di, ipk, t, e in res:
     P(f"| {n} | {dv / 1e3:.2f} V/ms | {di / 1e6:.2f} A/us | {ipk:.1f} A | {t * 1e6:.0f} us | {e * 1e3:.1f} mJ |")
 P(f"| before, {OLD['part']} (Ciss {OLD['ciss'] * 1e12:.0f} pF, gfs {OLD['gfs']:.0f} S) | 3.8 to 7.3 V/ms | 0.36 to 0.69 A/us | 12.9 to 14.9 A | 22 to 36 us | 2.3 mJ (fastest corner; 3.4 mJ at the slowest) |")
 P("")
-lim_t = lambda t, i1ms=soa_derated: i1ms * math.sqrt(1e-3 / t)
-P(f"Safe operating area of the {FET_PART} at VDS 14.6 V, TC 25 C, single pulse [curve, Diagram 3, p.7, +/-40 %]: about {SOA_1MS_146:.0f} A for 1 ms, {SOA_10MS_146} A for 10 ms "
-  f"(the {OLD['part']} read {OLD['soa1']:.0f} A and 15 A). With the derating this calc already used (x {SOA_K_READ} reading error, x {SOA_K_HOT} for an 85 C case): "
-  f"**{soa_derated:.1f} A for 1 ms = {soa_derated * VBUS[2]:.0f} mJ** (was 10.8 A, 158 mJ). No 100 us line was read for this part (`bsc014n06ns.md` section 5 has the 1 ms and 10 ms readings only): to confirm on the rendered page.\n")
+S146 = SOA[14.6]
+P(f"Safe operating area of the {FET_PART}, TC 25 C, single pulse [Diagram 3, p.7, **confirmed on the rendered page p.7** on 2026-11-30, read from the curve paths of the page; the flat top reads {FET_IDM:.0f} A, "
+  f"the pulsed-current rating, which checks the axes]. At VDS 14.6 V: {S146[10e-6]:.0f} A for 10 us, **{S146[100e-6]:.0f} A for 100 us**, **{SOA_1MS_146} A for 1 ms**, {SOA_10MS_146} A for 10 ms, {SOA_DC_146} A DC "
+  f"(the earlier 110 dpi reading was 25 A and 4.5 A for 1 and 10 ms; the {OLD['part']} read {OLD['soa1']:.0f} A and 15 A). With the derating this calc already used (x {SOA_K_READ}, first taken for reading error and kept as margin; x {SOA_K_HOT} for an 85 C case): "
+  f"**{soa_derated:.1f} A for 1 ms = {soa_derated * VBUS[2]:.0f} mJ** (was 9.0 A, 131 mJ on the earlier reading), {S146[100e-6] * SOA_K_READ * SOA_K_HOT:.0f} A for 100 us, {S146[10e-6] * SOA_K_READ * SOA_K_HOT:.0f} A for 10 us.\n")
 P("| Check | Stress | Limit | Ratio | Verdict |\n|---|---|---|---|---|")
 P(f"| Energy, worst corner | {e_short * 1e3:.1f} mJ in {t_long * 1e6:.0f} us | {soa_derated * VBUS[2]:.0f} mJ (derated 1 ms point) | {e_short / (soa_derated * VBUS[2] * 1e-3) * 100:.1f} % | inside |")
-P(f"| Peak current against the 1 ms line as read | {i_pk_max:.1f} A | {SOA_1MS_146:.0f} A | {i_pk_max / SOA_1MS_146 * 100:.0f} % | inside |")
+P(f"| Peak current against the 1 ms line as read | {i_pk_max:.1f} A | {SOA_1MS_146} A | {i_pk_max / SOA_1MS_146 * 100:.0f} % | " + ("inside" if i_pk_max < SOA_1MS_146 else "at the 1 ms line: the pass rests on the pulse length") + " |")
 P(f"| Peak current against the derated 1 ms current | {i_pk_max:.1f} A | {soa_derated:.1f} A | {i_pk_max / soa_derated * 100:.0f} % | **over the 1 ms figure**: the pass rests on the pulse being {1e-3 / t_long:.0f} to {1e-3 / min(r[4] for r in res):.0f} times shorter than 1 ms |")
-for n, dv, di, ipk, t, e in (res[0], res[-1]):
-    P(f"| Peak current against the derated line moved to the pulse length with I ~ t^-0.5 [calc, ASSUMED slope], {n.split(':')[0]} corner | {ipk:.1f} A for {t * 1e6:.0f} us | {lim_t(t):.0f} A | {ipk / lim_t(t) * 100:.0f} % | inside on the assumed slope |")
+r6 = []
+for n, dv, di, ipk, t, e in res:
+    lim = soa_lim(14.6, t)
+    r6.append(ipk / lim * 100)
+    P(f"| Peak current against the derated Diagram 3 line at the pulse length (log-log between the datasheet lines), {n.split(':')[0]} corner | {ipk:.1f} A for {t * 1e6:.0f} us | {lim:.0f} A | {ipk / lim * 100:.0f} % | " + ("inside" if ipk < lim else "**over**") + " |")
+worst6 = max(r6)
 P("")
-P(f"The slope between the two readings is t^-{soa_slope:.2f} (25 A at 1 ms, 4.5 A at 10 ms); t^-0.5 is the gentler law and gives less credit for a short pulse. "
+P(f"The lines fall as t^-{math.log10(S146[10e-6] / S146[100e-6]):.2f} from 10 to 100 us, t^-{math.log10(S146[100e-6] / SOA_1MS_146):.2f} from 100 us to 1 ms and t^-{soa_slope:.2f} from 1 to 10 ms, steeper than the t^-0.5 this calc assumed before the 100 us line was read: "
+  "the short-pulse allowance is larger than assumed, the 1 ms and 10 ms allowances are smaller than first read. "
   "The current is a ramp from zero, so the mean is half the peak; that is not credited. The trip latches, so there is no repetition. "
-  f"**Verdict: inside the SOA on energy ({e_short / (soa_derated * VBUS[2] * 1e-3) * 100:.1f} %) and on the assumed short-pulse line; the 100 us line of Diagram 3 must be read before sign-off, "
-  "and bench test 2 measures it.**\n")
+  f"**Verdict: inside the SOA on energy ({e_short / (soa_derated * VBUS[2] * 1e-3) * 100:.1f} %) and on the datasheet's own short-pulse lines ({worst6:.0f} % of the derated line at worst); "
+  "the slowest corner rests on an ASSUMED minimum transconductance, and bench test 2 measures the pulse.**\n")
 P("| Case | Current | VDS on Q1 | Time in linear mode | Energy | Verdict |")
 P("|---|---|---|---|---|---|")
 c_port = 1e-6
@@ -693,12 +729,18 @@ P(f"- Reversed pack on an OFF port: port at -14.6 V, TVS not conducting, Q1 at {
   "Firmware sees \"no pack\" and never arms the port.")
 rv = [short_corner(ig, c, g, v=2 * VBUS[2]) for _, ig, c, g in (corners[0], corners[-1])]
 soa30 = SOA_1MS_30 * SOA_K_READ * SOA_K_HOT
+r7 = [r[2] / soa_lim(30.0, r[3]) * 100 for r in rv]
+worst7 = max(r7)
 P(f"- Reversed pack and firmware arms anyway (double fault): {2 * VBUS[2]:.1f} V around the loop while the gate ramps, so Q1 is in linear mode at about {2 * VBUS[2]:.1f} V instead of {VBUS[2]} V: "
-  f"{rv[0][2]:.1f} A for {rv[0][3] * 1e6:.0f} us ({rv[0][4] * 1e3:.1f} mJ) to {rv[1][2]:.1f} A for {rv[1][3] * 1e6:.0f} us ({rv[1][4] * 1e3:.1f} mJ) [calc, section 6 corners]. "
-  f"SOA at 30 V [curve]: about {SOA_1MS_30:.0f} A for 1 ms, {soa30:.1f} A derated = {soa30 * 30:.0f} mJ: the energy is {rv[1][4] / (soa30 * 30 * 1e-3) * 100:.0f} % of that, but the current is "
-  f"{rv[1][2] / (soa30 * math.sqrt(1e-3 / rv[1][3])) * 100:.0f} % to {rv[0][2] / (soa30 * math.sqrt(1e-3 / rv[0][3])) * 100:.0f} % of the derated line moved to the pulse length with t^-0.5: **not shown to be inside**. "
-  f"After the trip the port clamp holds Q1 at bus + clamp as in section 5 (about {VBUS[2] + vt_nom:.0f} V, {(VBUS[2] + vt_nom) / FET_VDS * 100:.0f} % of {FET_VDS:.0f} V), so the avalanche the 40 V part faced is gone. "
-  "Still a double fault that is not covered; the defence is the firmware rule above. See CONCERN 1.\n")
+  f"{rv[0][2]:.1f} A for {rv[0][3] * 1e6:.0f} us ({rv[0][4] * 1e3:.1f} mJ) to {rv[1][2]:.1f} A for {rv[1][3] * 1e6:.0f} us ({rv[1][4] * 1e3:.1f} mJ) [calc, section 6 fastest and slowest corners]. "
+  f"SOA at VDS 30 V [Diagram 3, confirmed on the rendered page p.7]: {SOA[30.0][10e-6]:.0f} A for 10 us, {SOA[30.0][100e-6]} A for 100 us, {SOA_1MS_30} A for 1 ms, {SOA_10MS_30} A for 10 ms "
+  f"(the earlier reading was 5 A and 1 A for 1 and 10 ms). Derated (x {SOA_K_READ} x {SOA_K_HOT}) and taken at each pulse length between the datasheet lines: "
+  f"{soa_lim(30.0, rv[0][3]):.0f} A at {rv[0][3] * 1e6:.0f} us and {soa_lim(30.0, rv[1][3]):.1f} A at {rv[1][3] * 1e6:.0f} us, so the peak is {r7[0]:.0f} % and {r7[1]:.0f} % of the derated line; "
+  f"the energy is {max(r[4] for r in rv) / (soa30 * 30 * 1e-3) * 100:.0f} % of the derated 1 ms point ({soa30:.2f} A x 30 V x 1 ms = {soa30 * 30:.0f} mJ). "
+  + ("**Inside the derated lines at both corners**, the slow corner on an ASSUMED minimum transconductance (section 6); the lines are for a rectangular pulse at 25 C case and the 29.2 V case is read on the 30 V lines. "
+     if worst7 < 100 else "**Not inside the derated line at the worst corner.** ")
+  + f"After the trip the port clamp holds Q1 at bus + clamp as in section 5 (about {VBUS[2] + vt_nom:.0f} V, {(VBUS[2] + vt_nom) / FET_VDS * 100:.0f} % of {FET_VDS:.0f} V), so the avalanche the 40 V part faced is gone. "
+  "Still a double fault; the first defence is the firmware rule above. See CONCERN 1.\n")
 
 # ---------------------------------------------------------------- 8. voltage sense
 P("## 8. Port-side voltage sense (PWR-028, PRT-013)\n")
@@ -831,9 +873,9 @@ C.append(f"**Closed on the calc's assumptions: with the 60 V {FET_PART} the turn
          f"with the TVS at 85 C about {(VBUS[2] + vt_025 * hot_k) / FET_VDS * 100:.0f} %. The 80 % line (48 V) needs {i_at_80:.0f} A in the clamp; the assumed loop's prospective current is {VBUS[2] / R_LOOP:.0f} A (14.6 V over its resistance), so only a loop of about " + (f"{L_edge * 1e6:.2f} uH" if L_edge else "under 0.05 uH") + f" or less gets there. "
          f"The FET no longer avalanches, so its {FET_IAS:.0f} A avalanche figure is not called on. The series choke (b) and the faster amplifier (c) of the earlier revision are not needed for the voltage. "
          f"What stays open: (i) loop inductance, loop resistance and amplifier speed are ASSUMED or typical, and the TVS line is extrapolated past its 123 A test point: bench test 1 decides; "
-         f"(ii) V(BR)DSS at -40 C is not in `bsc014n06ns.md` (Diagram 15, to confirm on the rendered page); (iii) the part is not AEC-Q101 (the {OLD['part']} is); "
-         f"(iv) turn-on into a short peaks above the derated 1 ms SOA current and passes on pulse length and energy only (section 6); "
-         f"(v) the double fault of section 7 (reversed pack and armed) is not shown to be inside the SOA at 29.2 V; (vi) the part is PROPOSED, not approved.")
+         f"(ii) V(BR)DSS at -40 C is {FET_VBR_M40} V (Diagram 15, confirmed on the rendered page p.10): the worst row above is {(VBUS[2] + vt_025) / FET_VBR_M40 * 100:.0f} % of that; (iii) the part is not AEC-Q101 (the {OLD['part']} is); "
+         f"(iv) turn-on into a short: the peak is above the derated 1 ms SOA current but {worst6:.0f} % or less of the derated Diagram 3 line at the real pulse length, as read from the datasheet's own 10 us / 100 us / 1 ms lines (section 6); "
+         f"(v) the double fault of section 7 (reversed pack and armed) is at {worst7:.0f} % of the derated 30 V lines at worst (" + ("inside" if worst7 < 100 else "**not inside**") + "), the slow corner on an ASSUMED minimum transconductance; (vi) the part is PROPOSED, not approved.")
 C.append(f"**Every speed figure of the amplifier is typical and the loop inductance is assumed.** INA186: 37 kHz, 0.3 V/us (given at "
          f"VS = 5 V), no minimum; its 1 V step in the datasheet figure takes about 10 us. The table in section 5 spans {ipk_15:.0f} to "
          f"{ipk_025:.0f} A for 1.5 to 0.25 uH. The real number must be measured before Gate 3 (bench test 1).")

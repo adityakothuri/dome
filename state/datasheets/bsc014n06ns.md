@@ -3,12 +3,13 @@
 Source: `refs/datasheets/bsc014n06ns.pdf`, Infineon "BSC014N06NS Final datasheet", Revision 2.6, 2024-05-11, 14 pages (text: `refs/datasheets/txt/bsc014n06ns.txt`). Fetched from infineon.com on 2026-11-29.
 Every fact below carries its datasheet page as (p.N). Nothing here is from memory. [calc] marks my arithmetic; [curve] marks a value read by eye from a figure on a rendered page.
 Pages rendered and checked by eye: p.5 (static and dynamic tables: min / typ / max columns), p.7 (Diagram 3, safe operating area), p.9 (Diagram 9, on-resistance against temperature).
+Rendered-page pass of 2026-11-30 (after the disk-full period): p.7 Diagram 3, p.8 Diagrams 7 and 8, p.9 Diagram 9 and p.10 Diagram 15 were read from the curve paths of the page itself (`pdftocairo -svg`, the curves are vector lines), not by eye; each axis was checked against a printed value (Diagram 3 flat top = 1028 A = ID,pulse of p.3; Diagram 9 = 1.19 / 1.45 mohm at 25 C against the 1.2 / 1.45 of p.5; Diagram 8 = 152 S at 49 A against 150 S typ at 50 A; Diagram 15 = 60.0 V at 25 C). p.12 was looked at as an image.
 Stock (JLC assembly lookup, 2026-11-29): `C113391 | BSC014N06NS | Infineon Technologies | TDSON-8-FL | Extended | stock 29816 | 1+ $1.5157`.
 
 ## 1. Package and ordering
 - PG-TDSON-8, 5 x 6 mm class with bottom drain pad; type / ordering code BSC014N06NS, marking 014N06NS (p.1).
 - Outline PG-TDSON-8-U04 (p.11): A (height) 0.90 to 1.20 mm; D 4.80 to 5.35; E 5.70 to 6.10; D1 3.70 to 4.40; E1 3.40 to 3.76; pitch e 1.27; b 0.26 to 0.54; L 0.45 to 0.72. **Height 1.20 mm max.**
-- Footprint: Figures 2 and 3 (p.12, p.13) are drawings only, no numbers in the text. Take the land pattern from the rendered figure, not from the BSC070N10LS5 footprint (D1 / E1 differ).
+- Footprint: Figures 2 and 3 (p.12, p.13) are drawings only, no numbers in the text. "TDSON-8 Fused Leads: Boardpads & Apertures" (confirmed on the rendered page p.12): drain copper 4.41 x 4.55 mm with four 0.60 mm fingers (0.80 deep, 0.67 slots); 1.00 mm from the drain copper to the source-side pads; source pad 3.20 mm wide in all (three fingers 0.50 wide on a 0.77 + 0.50 pitch, 1.10 long, joined by a 0.50 bar), gate pad 0.50 x 1.10 mm, 0.77 mm from the source pad. These are the numbers `footprints.md` already uses for `Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm`. Not the BSC070N10LS5 footprint (D1 / E1 differ).
 - "Fully qualified according to JEDEC for Industrial Applications" (p.1). Not AEC-Q101. 175 C rated, 100 % avalanche tested (p.1).
 
 ## 2. Pin table (p.1)
@@ -42,7 +43,11 @@ Not given as a separate table.
 | IGSS at 20 V | | 10 nA | 100 nA | p.5 |
 | **RDS(on), VGS 10 V, 50 A** | | **1.2 mohm** | **1.45 mohm** | p.5 |
 | RDS(on), VGS 6 V, 12.5 A | | 1.6 mohm | 2.2 mohm | p.5 |
-| RDS(on) at VGS 10 V against Tj (Diagram 9) [curve] | | about 1.75 mohm at 125 C | about 2.25 mohm at 125 C | p.9 |
+| RDS(on) at VGS 10 V, ID 50 A against Tj (Diagram 9) [curve] | | 1.78 mohm at 125 C; 1.52 at 85 C; 1.61 at 100 C | 2.27 mohm at 125 C; 1.90 at 85 C; 2.03 at 100 C | p.9, confirmed on the rendered page p.9 (was about 1.75 / 2.25 by eye) |
+| gfs, VDS > 2 x ID x RDS(on)max, ID 50 A | 75 S | 150 S | | p.5 |
+| gfs against ID, Tj 25 C (Diagram 8, typical) [curve] | | 54 S at 7 A; 65 S at 10 A; 68 S at 10.7 A; 79 S at 14 A; 85 S at 16 A; 100 S at 21 A; 130 S at 35 A; 152 S at 49 A | | p.8, confirmed on the rendered page p.8 |
+| Transfer characteristic ID(VGS), typical (Diagram 7, plotted points every 0.2 V on a 0 to 1200 A axis) [curve] | | 25 C: 0.1 A at 3.4 V, 0.7 A at 3.6 V, 3.9 A at 3.8 V, 15.8 A at 4.0 V, 37 A at 4.2 V. 175 C: 1.4 A at 3.0 V, 3.4 A at 3.2 V, 7.9 A at 3.4 V, 17.6 A at 3.6 V, 33 A at 3.8 V | | p.8, confirmed on the rendered page p.8 |
+| V(BR)DSS against Tj, ID 1 mA (Diagram 15; the line passes through the 60 V minimum at 25 C) [curve] | 57.6 V at -55 C; **58.0 V at -40 C**; 60.0 V at 25 C; 64.5 V at 175 C | | | p.10, confirmed on the rendered page p.10 |
 | RG | | 2 ohm | 3 ohm | p.5 |
 | Ciss / Coss / Crss at VDS 30 V | | 6500 / 1500 / 59 pF | 8125 / 1875 / 118 pF | p.5 |
 | Crss at VDS near 0 V (Diagram 11) [curve] | | about 1300 pF | | p.9 |
@@ -52,7 +57,18 @@ Not given as a separate table.
 | Body diode VSD at 50 A | | 0.84 V | 1.2 V | p.6 |
 | Body diode continuous current | | | 156 A (TC 25 C) | p.6 |
 
-Safe operating area (Diagram 3, p.7, TC 25 C, single pulse) [curve, read from a 110 dpi render of a log-log plot, treat as +/-40 %]: at VDS 14.6 V about 25 A for 1 ms, about 4.5 A for 10 ms, under 1 A DC. At VDS 30 V about 5 A for 1 ms, about 1 A for 10 ms.
+Safe operating area (Diagram 3, p.7, TC 25 C, single pulse, D = 0) [curve], **confirmed on the rendered page p.7 on 2026-11-30, CORRECTED**: read from the curve paths, not by eye. The earlier 110 dpi reading (25 A / 4.5 A / under 1 A at 14.6 V; 5 A / 1 A at 30 V) was 30 to 55 % too high at 1 ms and 10 ms.
+
+| VDS | 1 us | 10 us | 100 us | 1 ms | 10 ms | DC |
+|---|---|---|---|---|---|---|
+| 10 V | 1028 A | 872 A | 249 A | 34.6 A | 6.5 A | 2.5 A |
+| **14.6 V** | 1028 A | 598 A | **170 A** | **16.2 A** | **3.05 A** | 1.18 A |
+| 20 V | 1028 A | 436 A | 105 A | 8.6 A | 1.63 A | 0.63 A |
+| 29.2 V | 1028 A | 299 A | 49.3 A | 4.05 A | 0.76 A | 0.30 A |
+| **30 V** | 1028 A | 291 A | **46.7 A** | **3.84 A** | **0.72 A** | 0.28 A |
+| 40 V | 990 A | 218 A | 26.3 A | 2.16 A | 0.41 A | 0.16 A |
+
+Between 100 us and 1 ms the allowed current at 14.6 V falls as t^-1.02; between 10 and 100 us as t^-0.55; between 1 and 10 ms as t^-0.73 [calc].
 
 ## 6. Default state / 7. I2C
 Not applicable. Enhancement mode: off with VGS = 0.
@@ -60,8 +76,8 @@ Not applicable. Enhancement mode: off with VGS = 0.
 ## 8. Design numbers for Dome A (battery A input stage, `state/calcs/battery_input_stage.md`)
 - Voltage: a reversed 14.6 V pack with the bus live at 14.6 V puts 29.2 V across this FET = 49 % of 60 V; with the bus at the 26.0 V TVS clamp, 40.6 V = 68 %. Inside the 80 % rule (48 V) in both cases [calc].
 - Gate: the LM74502 drives up to 13.9 V (lm74502.md section 5): 70 % of the 20 V rating. On-resistance is specified at 10 V (p.5).
-- Conduction at 7.3 A: 1.45 mohm max gives 10.6 mV and 77 mW; at 125 C about 2.25 mohm, 120 mW [calc].
-- Thermal: 77 to 120 mW x 50 K/W (p.3 note 2 board) = 4 to 6 C rise [calc].
+- Conduction at 7.3 A: 1.45 mohm max gives 10.6 mV and 77 mW; at 125 C 2.27 mohm, 121 mW [calc].
+- Thermal: 77 to 121 mW x 50 K/W (p.3 note 2 board) = 4 to 6 C rise [calc].
 
 ## 9. Layout
 No layout section in the datasheet. Bottom drain pad carries the current and the heat; RthJC 0.5 typ / 0.8 max K/W, RthJA 50 K/W on 6 cm2 of 70 um copper (p.4).
@@ -77,5 +93,7 @@ RthJC 0.5 / 0.8 K/W (typ / max); RthJC top 20 K/W max; RthJA 50 K/W max on the n
 
 ## 12. NOT FOUND
 - IDSS at any voltage other than 60 V or any temperature between 25 and 125 C.
-- A numeric land pattern (drawings only).
+- A numeric land pattern in the text (the numbers are on the drawing of p.12, see section 1).
+- A minimum gfs at any current below 50 A; a maximum gfs.
+- The SOA at a case temperature other than 25 C.
 - AEC qualification.

@@ -29,7 +29,47 @@
    "rot": 0,
    "side": "top",
    "why": "sensor at a board edge behind isolation slots; no copper under it other than the pin pads (sht40.md p.16, Figure 17 caption)",
-   "role": "inside humidity and temperature sensor, 0x44, with removable protective cover (board is co"
+   "role": "inside humidity and temperature sensor, 0x44, with removable protective cover (board is co",
+   "pads": [
+    {
+     "n": "1",
+     "net": "I2C_A_SDA",
+     "x": 0.5,
+     "y": 1.4,
+     "w": 0.5,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "I2C_A_SCL",
+     "x": 0.5,
+     "y": 0.6,
+     "w": 0.5,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "+3V3_AON",
+     "x": 1.9,
+     "y": 0.6,
+     "w": 0.5,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "GND",
+     "x": 1.9,
+     "y": 1.4,
+     "w": 0.5,
+     "h": 0.3,
+     "th": false
+    }
+   ],
+   "pad_source": "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Sensor_Humidity.pretty/Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C1501",
@@ -49,7 +89,29 @@
    "rot": 90,
    "side": "top",
    "why": "VDD decoupling at the pin (sht40.md Figure 1, p.3)",
-   "role": "U1501 VDD decoupling, at the pin (Figure 1, p.3)"
+   "role": "U1501 VDD decoupling, at the pin (Figure 1, p.3)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 3.16,
+     "y": 0.52,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 3.16,
+     "y": 1.48,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   }
  ],
  "decoupling": [
@@ -99,5 +161,13 @@
  "problems": [],
  "notes": [
   "sht40.md section 1 (p.15, p.16): no solder on the die pad, no copper under the sensor; mega prompt 1.4: SHT40 thermally isolated (slots, keep-away from hot parts, minimal copper)."
- ]
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
 }

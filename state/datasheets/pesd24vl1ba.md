@@ -6,7 +6,7 @@ Every fact below carries its datasheet page as (p.N). Nothing here is from memor
 Stock (JLC assembly lookup, 2026-11-30): `C69324 | PESD24VL1BA,115 | Nexperia | SOD-323 | Extended | stock 19770 | 1+ $0.0923` (AEC version PESD24VL1BA-QX, C7508751: 14,645, own sheet not read).
 
 ## 1. Package and ordering
-SOD323 (SC-76), 2 leads, 1.3 mm pitch, body 1.7 x 1.25 x 0.95 mm (p.2). Marking AF (p.2). Outline and soldering footprint are on later pages (not extracted: **to confirm on the rendered page**).
+SOD323 (SC-76), 2 leads, 1.3 mm pitch, body 1.7 x 1.25 x 0.95 mm (p.2). Marking AF (p.2). Outline is Fig. 8 (p.7, not rendered). **Reflow soldering footprint, Fig. 9 (p.8, confirmed on the rendered page p.8): two solder lands 0.6 x 0.6 mm on a 2.2 mm centre-to-centre pitch; solder paste 0.5 x 0.5 mm; occupied area 3.05 x 0.95 mm over the leads and 2.1 x 1.65 mm over the body.** (Wave footprint, Fig. 10: lands 1.5 x 1.2 mm on a 2.9 mm pitch; not used.) This is a smaller land than onsemi's SOD-323 footprint for the BAT54HT1G (0.63 x 0.83 mm pads, 2.22 mm pitch, `bat54ht1g.md`): one SOD-323 footprint can serve both only if it is checked against both drawings.
 
 ## 2. Pin table (p.2)
 | Pin | Symbol | Description | Planned connection on Dome A (proposal) |
@@ -51,4 +51,4 @@ At the J402 / J432 pins, before R416 / R417 / R420, short return to ground.
 5. **Pack A's NTC line (J101, CHG_TS) is a different case**: the BQ25756 TS pin is limited to 6 V (`bq25756.md` p.6) and has nothing in series, so a 40 to 70 V clamp does not protect it. See `state/OPEN_PARTS.md` section 7.
 
 ## 12. NOT FOUND
-Leakage above 25 C; leakage at low bias; soldering footprint numbers (later pages, not extracted).
+Leakage above 25 C; leakage at low bias.

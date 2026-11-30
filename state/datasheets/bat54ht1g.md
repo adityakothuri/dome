@@ -2,13 +2,13 @@
 
 Source: `refs/datasheets/bat54ht1g.pdf`, ON Semiconductor "BAT54HT1 Schottky Barrier Diodes", BAT54HT1/D Rev. 3, October 2005, 4 pages (text: `refs/datasheets/txt/bat54ht1g.txt`). From the supplier link for C21107, 2026-11-30.
 Every fact below carries its datasheet page as (p.N). Nothing here is from memory. [calc] marks my arithmetic; [curve] marks a value read by eye from a figure. PROPOSED part (state/OPEN_PARTS.md), not yet approved by the owner.
-Page 3 (Figures 2 and 3) was read on a rendered image on 2026-11-30.
+Page 3 (Figures 2 and 3) was read on a rendered image on 2026-11-30; page 4 (outline, soldering footprint) on a rendered image in the second pass the same day.
 
 Stock (JLC assembly lookup, 2026-11-30): `C21107 | BAT54HT1G | onsemi | SOD-323 | Extended | stock 141230 | 1+ $0.0324`
 
 ## 1. Package and ordering
 - SOD-323, case 477-02 issue G (p.4): A 0.80 / 0.90 / 1.00 mm; D 1.60 / 1.70 / 1.80; E 1.15 / 1.25 / 1.35; HE 2.30 / 2.50 / 2.70; b 0.25 / 0.32 / 0.4. Height 1.00 mm max.
-- Soldering footprint (p.4): numbers 0.63, 0.83, 1.60 and 2.85 mm; which is pad width, pad length, gap and overall is **to confirm on the rendered page**.
+- Soldering footprint (p.4, confirmed on the rendered page p.4): two pads, each **0.63 mm along the part x 0.83 mm across it**, **1.60 mm between their inner edges**, **2.85 mm over the outer edges** (centre to centre 2.22 mm [calc]). Outline table and STYLE 1 (pin 1 cathode, pin 2 anode; the band is at pin 1) confirmed on the same page; lead length L 0.08 mm min, lead thickness C 0.089 to 0.177 mm.
 - BAT54HT1G = Pb-free, 3000 per reel; marking JV (p.1).
 
 ## 2. Pin table (p.1 symbol, p.4 "STYLE 1")
@@ -62,4 +62,4 @@ Nothing in the sheet. Place each clamp at the ADC pin side of its series resisto
 5. Sheet is from 2005; not AEC (the NSV prefix part, C179609, is the automotive one: not read).
 
 ## 12. NOT FOUND
-Maximum VF below 25 C; maximum leakage above 25 C or below 25 V; which footprint number is which (see section 1).
+Maximum VF below 25 C; maximum leakage above 25 C or below 25 V.

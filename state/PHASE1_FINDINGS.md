@@ -420,3 +420,12 @@ P does not hold as claimed.
 - H9 six of the shell's eight screws land on parts in P.
 - 6 of 15 packing checks do not test what their name says. Of the earlier floorplan findings, five are cured, one partly, three not.
 Third round started: blocks redrawn from footprint pad positions without mirroring, packed around the shell's eight screws, returns and shared-copper currents checked.
+
+## F-51  Rendered-page confirmations for the parts chosen on 30 Nov; derating table rebuilt (130 rows)
+- Three earlier readings were wrong and are corrected in the datasheet files: **BSC014N06NS safe operating area** (1 ms line at 14.6 V is 16.2 A, not 25; at 30 V 3.84 A, not 5), BAS21 leakage at 70 C (1.7 uA, not 1.2), KT-0603R pad width.
+- `port_switch` re-run with the real SOA lines: turn-on into a short is 11.2 A for 134 us, 11.0 mJ: inside (25 % of the derated line at that pulse length). Reversed pack with the port armed: inside, but at 92 % of the derated 30 V line at the slow corner (rests on an assumed minimum transconductance and a kept 0.6 margin factor).
+- SS54 typical curves: 0.48 V at 3.66 A (output pin 177 to 250 mV beyond its -0.3 V limit); leakage at 14.6 V 4 uA at 25 C, 0.23 mA at 75 C, 3.0 mA at 100 C typical (44 mW, not the 730 mW bound).
+- Coin clip BAT-HLD-001: surface-mount, 22.9 x 15.3 x 4.2 mm, the cell slides in at one edge and is pushed out the other; no temperature figure.
+- Derating table: 130 rows, 78 pass, 17 fail, 13 not found, 22 no rule; no TBD parts left. New fails: Starlink output TVS clamp at its rated pulse is 97 % of the 60 V FETs and SW pin and 89 % of the VOUT pin (inside 80 % only up to 23.5 A of surge).
+- Stale constants to refresh: `battery_input_stage.py` and `battery_side.py` (FET on-resistance 2.27 mohm, SOA 3.05 A at 10 ms), `wing_ntc.py` (BAS21 leakage 1.7 uA: one error row 40 % low), three "to confirm" notes in `boost_lm5123.py`, J401 / J431 named TBD in `port_switch.md`.
+- No land pattern exists in the datasheets for SS54, 5.0SMDJ36A or 10TPB150ML: footprints rest on the outline drawings.

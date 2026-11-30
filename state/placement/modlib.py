@@ -431,3 +431,366 @@ class Module:
         with open(os.path.join(MOD_DIR, self.name + ".json"), "w") as f:
             json.dump(out, f, indent=1)
         return out
+
+
+# =====================================================================================================
+# Third round (30 Nov 2026, after CRITIC 2026-11-30_modules_and_layout_P): pads from the footprint FILES.
+# Nothing below is typed in: every pad position is read from the .kicad_mod text named in state/footprints.json
+# (project libraries, or KiCad's own library where that file names one). Parts with no footprint yet get the
+# stand-in named in FP_STANDIN, each listed in the README.
+# A footprint is never mirrored: the KiCad frame (x right, y down, seen from the part side) is turned into this
+# library's frame (x right, y up, seen from the part side) by y -> -y, then ROTATED by base rotation + part rot.
+# =====================================================================================================
+KICAD_FP = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
+LOCAL_FP = os.path.join(ROOT, "kicad", "dome-a-core", "libs")
+FP_STANDIN = {  # ref -> (lib:name, why)
+    "JP101": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "link = CSS2H-2512R-1L00F, same footprint as R501"),
+    "JP1002": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"),
+    "R1201": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "CSS2H-2512K-2L00F, same footprint as R501"),
+    "R1212": ("dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069", "WSLP2512 5 mohm = footprint of R101"),
+    "D1201": ("Diode_SMD:D_SMA", "SS54"), "D1301": ("Diode_SMD:D_SMA", "SS54"), "D1302": ("Diode_SMD:D_SMA", "SS54"),
+    "D1202": ("Diode_SMD:D_SOD-323", "BAT54H"), "D1203": ("Diode_SMD:D_SOD-323", "BAT54H"), "D1204": ("Diode_SMD:D_SMC", "5.0SMDJ36A"),
+    "D1802": ("LED_SMD:LED_0603_1608Metric", "KT-0603R"),
+    "C1403": ("Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D", "10TPB150ML D3L; footprint choice not in footprints.json"),
+    "J401": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "candidate named in footprints.json"),
+    "J431": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "candidate named in footprints.json"),
+}
+# pads typed from a datasheet FILE of the repo because no footprint file exists (each flagged EST in the module JSON):
+# (number, x, y, w, h, through-hole) in the footprint frame x right, y up, origin = courtyard centre
+FP_SYNTH = {
+    "TP2": ([("1", -2.54, 0, 2.6, 2.6, True), ("2", 2.54, 0, 2.6, 2.6, True)], "load pad pair: two plated holes at 5.08 mm, 2.6 mm pads (intent note of TP111 / TP1001 / TP1202)"),
+    "LINK3": ([("1", -5.2, 0, 1.8, 3.4, False), ("2", 0, 0, 1.8, 3.4, False), ("3", 5.2, 0, 1.8, 3.4, False)], "three CSS2H pads in a row (css2h-2512k-2l00f.md section 9)"),
+    "COINCLIP": ([("1", -10.5, 0, 1.8, 5.2, False), ("1", 10.5, 0, 1.8, 5.2, False), ("2", 0, 0, 17.0, 17.0, False)], "bat-hld-001.md section 1: tab pads 1.8 x 5.2 at 21.0 centres (+), dia 17.0 pad under the cell (-); the 17 mm disc is taken as its square"),
+    "PTS526": ([("1", -3.15, 1.85, 0.7, 0.7, False), ("1", 3.15, 1.85, 0.7, 0.7, False), ("2", -3.15, -1.85, 0.7, 0.7, False), ("2", 3.15, -1.85, 0.7, 0.7, False)], "pts526.md section 1 / 9: 7.0 overall, 3.7 row pitch, 0.7 pads; which pads are common is to confirm on the page"),
+    "USBC_V": ([("S", -4.0, 0, 0.9, 2.0, True), ("S", 4.0, 0, 0.9, 2.0, True)] + [("A%d" % (i + 1), -2.75 + 0.5 * i, 1.6, 0.3, 1.05, False) for i in range(12)],
+               "connectors.md slot 8.2 (SHOU HAN TYPE-C 16P LTH6.8, vertical): body 8.94 x 3.16, 6.80 high, leads 1.05 long at 0.50 pitch in two rows, shell legs. Pad table NOT FOUND there: pad positions are a stand-in for area only, treated as a 9 x 7.5 mm part (task figure)"),
+}
+kind("USBC_V", 8.94, 3.16, 6.8, src="connectors.md slot 8.2: vertical USB-C, 8.94 x 3.16 body, 6.80 +/-0.15 high; treated as 9 x 7.5 mm with its leads and shell legs (coordinator, third round). PART CHANGE against the netlist (J1801 is the right-angle HRO part there)", flag="EST", cy=(9.0, 7.5))
+FET_KINDS = ("TDSON8", "TDSON8FL", "SO8L", "DFN5x6", "TO277")
+EDGE_CONN = ("MINIFIT", "MICROFIT")
+_fpfile, _fpcache = {}, {}
+
+
+def fp_name(ref):
+    """lib:name of the footprint of `ref`, or None (then FP_SYNTH by kind, or no pads)."""
+    if not _fpfile:
+        for e in json.load(open(os.path.join(ROOT, "state", "footprints.json"))):
+            n = (e.get("footprint") or "").strip()
+            if re.match(r"^[\w.\-]+:[\w.\-]+$", n):
+                for r in e["refs"]:
+                    _fpfile[r] = n
+        for r, o in FP_SAME_AS.items():
+            if o in _fpfile:
+                _fpfile[r] = _fpfile[o]
+        for r, (n, why) in FP_STANDIN.items():
+            _fpfile[r] = n
+    if ref in _fpfile:
+        return _fpfile[ref]
+    b = _base_kind(ref)[0]
+    return {"TP": "TestPoint:TestPoint_Pad_D1.5mm", "R0402": "Resistor_SMD:R_0402_1005Metric", "C0402": "Capacitor_SMD:C_0402_1005Metric",
+            "R0603": "Resistor_SMD:R_0603_1608Metric", "C0603": "Capacitor_SMD:C_0603_1608Metric", "R0805": "Resistor_SMD:R_0805_2012Metric",
+            "C0805": "Capacitor_SMD:C_0805_2012Metric"}.get(b)
+
+
+def _sexp(txt):
+    tok = re.findall(r'"(?:[^"\\]|\\.)*"|[()]|[^\s()]+', txt)
+    st, cur = [], []
+    for t in tok:
+        if t == "(":
+            st.append(cur)
+            cur = []
+        elif t == ")":
+            done, cur = cur, st.pop()
+            cur.append(done)
+        else:
+            cur.append(t[1:-1] if t.startswith('"') else t)
+    return cur[0]
+
+
+def fp_read(name):
+    """Pads and courtyard of a footprint file, in the KiCad frame turned y-up: {'pads': [(num, x, y, w, h, th)], 'cy': (x0, y0, x1, y1), 'file': path}."""
+    if name in _fpcache:
+        return _fpcache[name]
+    lib, fp = name.split(":")
+    path = os.path.join(LOCAL_FP, lib + ".pretty", fp + ".kicad_mod")
+    if not os.path.exists(path):
+        path = os.path.join(KICAD_FP, lib + ".pretty", fp + ".kicad_mod")
+    t = _sexp(open(path).read())
+    pads, xs, ys = [], [], []
+
+    def get(node, key):
+        for c in node:
+            if isinstance(c, list) and c and c[0] == key:
+                return c
+        return None
+    for n in t:
+        if not isinstance(n, list) or not n:
+            continue
+        if n[0] == "pad":
+            at, size = get(n, "at"), get(n, "size")
+            lay = " ".join(get(n, "layers")[1:]) if get(n, "layers") else ""
+            if n[2] == "np_thru_hole" or ("Cu" not in lay):
+                if n[2] != "np_thru_hole":
+                    continue
+            x, y = float(at[1]), -float(at[2])
+            rot = float(at[3]) if len(at) > 3 else 0.0
+            w, h = float(size[1]), float(size[2])
+            if int(round(rot)) % 180 == 90:
+                w, h = h, w
+            prim = get(n, "primitives")
+            if n[3] == "custom" and prim:   # custom copper: bounding box of the anchor and every primitive point (pad frame, turned by the pad angle)
+                px, py = [-w / 2, w / 2], [-h / 2, h / 2]
+                def walk(q):
+                    for c in q:
+                        if isinstance(c, list):
+                            if c and c[0] == "xy":
+                                ax, ay = _rot(float(c[1]), -float(c[2]), int(round(rot)) % 360)
+                                px.append(ax)
+                                py.append(ay)
+                            else:
+                                walk(c)
+                walk(prim)
+                x, y = x + (min(px) + max(px)) / 2, y + (min(py) + max(py)) / 2
+                w, h = max(px) - min(px), max(py) - min(py)
+            pads.append((n[1], x, y, w, h, n[2] in ("thru_hole", "np_thru_hole")))
+        elif n[0] in ("fp_line", "fp_rect", "fp_poly", "fp_circle") and get(n, "layer") and get(n, "layer")[1] == "F.CrtYd":
+            if n[0] == "fp_circle":
+                c, e = get(n, "center"), get(n, "end")
+                rad = ((float(c[1]) - float(e[1])) ** 2 + (float(c[2]) - float(e[2])) ** 2) ** 0.5
+                xs += [float(c[1]) - rad, float(c[1]) + rad]
+                ys += [-float(c[2]) - rad, -float(c[2]) + rad]
+                continue
+            for key in ("start", "end"):
+                c = get(n, key)
+                if c:
+                    xs.append(float(c[1]))
+                    ys.append(-float(c[2]))
+            pts = get(n, "pts")
+            if pts:
+                for c in pts[1:]:
+                    if isinstance(c, list) and c[0] == "xy":
+                        xs.append(float(c[1]))
+                        ys.append(-float(c[2]))
+    if not xs:   # no courtyard in the file: pad extent + 0.25
+        xs = [p[1] - p[3] / 2 - CLR for p in pads] + [p[1] + p[3] / 2 + CLR for p in pads]
+        ys = [p[2] - p[4] / 2 - CLR for p in pads] + [p[2] + p[4] / 2 + CLR for p in pads]
+    _fpcache[name] = dict(pads=pads, cy=(min(xs), min(ys), max(xs), max(ys)), file=os.path.relpath(path, ROOT) if path.startswith(ROOT) else path)
+    return _fpcache[name]
+
+
+def _rot(x, y, r):
+    r %= 360
+    return {0: (x, y), 90: (-y, x), 180: (-x, -y), 270: (y, -x)}[r]
+
+
+_PINMAP = {  # logical pin names of the intent -> pad numbers of the footprint FILE, per size class.
+    # FETs: pad numbering of the three FET footprint files read as text (S = 1..3, G = 4, D = 5.. / tab); checked in pads_of() by pad size:
+    # the drain is the largest pad, the gate the lone small pad on the source side.
+}
+_base_rot = {}
+
+
+def base_rot(k, name):
+    """Rotation that brings the footprint file into this library's rot-0 convention for size class k (see the comments at KINDS):
+    ICs pin 1 upper left / pins down the W side; FETs drain E; edge connectors mating face S (pads N); two-pad parts pad 1 W."""
+    key = (k, name)
+    if key in _base_rot:
+        return _base_rot[key]
+    f = fp_read(name)
+    d = K[k]
+    base = k.split("#")[0]
+    c = f["cy"]
+    ccx, ccy = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2
+    fw, fl = c[2] - c[0], c[3] - c[1]
+    cands = []
+    for r in (0, 90, 180, 270):
+        w, l = (fw, fl) if r % 180 == 0 else (fl, fw)
+        if abs(w - d["cw"]) < 0.06 and abs(l - d["cl"]) < 0.06:
+            cands.append(r)
+    if not cands:
+        # the size class holds another courtyard than the file: the FILE wins (longer side along the class's longer side)
+        cands = [r for r in (0, 90, 180, 270) if (((fw, fl) if r % 180 == 0 else (fl, fw))[0] >= ((fw, fl) if r % 180 == 0 else (fl, fw))[1]) == (d["cw"] >= d["cl"])] or [0, 90, 180, 270]
+    cu = [p for p in f["pads"] if p[0] not in ("", "MP")]
+
+    def score(r):
+        pp = [(p[0],) + _rot(p[1] - ccx, p[2] - ccy, r) + (p[3] * p[4],) for p in cu]
+        if base in FET_KINDS:
+            dr = [q for q in pp if q[0].isdigit() and int(q[0]) >= (3 if base == "TO277" else 5)]
+            return (-sum(q[1] for q in dr) / len(dr), 0)
+        if base.startswith(EDGE_CONN):
+            th = [q for q in pp]
+            return (-sum(q[2] for q in th) / len(th), 0)
+        one = [q for q in pp if q[0] in ("1", "A1")]
+        if not one:
+            return (0, 0)
+        return (round(min(q[1] for q in one), 3), -round(max(q[2] for q in one), 3))
+    r = min(cands, key=score)
+    _base_rot[key] = r
+    return r
+
+
+def pads_of(ref, k=None):
+    """Pads of `ref` at part rot 0 in this library's frame, origin = courtyard centre: [(number, x, y, w, h, th)], courtyard (w, l), source text, flag."""
+    if k is None:
+        k = kind_of(ref)[0]
+    base = k.split("#")[0]
+    if base in FP_SYNTH:
+        return FP_SYNTH[base][0], (K[k]["cw"], K[k]["cl"]), "typed from " + FP_SYNTH[base][1], "EST"
+    name = fp_name(ref)
+    if not name:
+        return [], (K[k]["cw"], K[k]["cl"]), "no footprint", "NONE"
+    f = fp_read(name)
+    r = base_rot(k, name)
+    c = f["cy"]
+    ccx, ccy = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2
+    out = []
+    for p in f["pads"]:
+        x, y = _rot(p[1] - ccx, p[2] - ccy, r)
+        w, h = (p[3], p[4]) if r % 180 == 0 else (p[4], p[3])
+        out.append((p[0], round(x, 3), round(y, 3), w, h, p[5]))
+    fw, fl = (c[2] - c[0], c[3] - c[1]) if r % 180 == 0 else (c[3] - c[1], c[2] - c[0])
+    return out, (round(fw, 2), round(fl, 2)), "%s (%s), turned %d" % (name, f["file"], r), ("STANDIN" if ref in FP_STANDIN else "")
+
+
+_netof = {}
+
+
+def nets():
+    """(ref, intent pin name) -> net, from state/intent/B*.yaml."""
+    if not _netof:
+        for f in sorted(glob.glob(os.path.join(ROOT, "state", "intent", "B*.yaml"))):
+            d = yaml.safe_load(open(f))
+            for n, v in (d.get("nets") or {}).items():
+                for p in (v or {}).get("pins", []):
+                    r, pin = str(p).split(".", 1)
+                    _netof[(r, pin)] = n
+    return _netof
+
+
+def pad_nets(ref, pads):
+    """Net of each pad: intent pin names are datasheet numbers for ICs and connectors; discretes use D/G/S, A/K, P/N, 1/2."""
+    N = nets()
+    mine = {pin: n for (r, pin), n in N.items() if r == ref}
+    nums = [p[0] for p in pads]
+    out = []
+    if not mine:
+        return [None] * len(pads)
+    if set(mine) <= set(nums):
+        return [mine.get(p[0]) for p in pads]
+    base = _base_kind(ref)[0]
+    if set(mine) <= {"D", "G", "S"}:
+        if base.startswith("SOT23"):   # nx138bk.md / 2n7002.md / bss84l.md pin tables: 1 gate, 2 source, 3 drain
+            m = {"1": "G", "2": "S", "3": "D"}
+        else:                          # state/footprints.md rows of the four power-FET footprints: pads 1 to 3 source, 4 gate, 5 and up drain
+            m = {"1": "S", "2": "S", "3": "S", "4": "G"}
+        return [mine.get(m.get(p[0], "D")) if p[0] not in ("", "MP") else None for p in pads]
+    if set(mine) <= {"B", "E", "C"}:   # mmbt3904l.md pin table: 1 base, 2 emitter, 3 collector
+        return [mine.get({"1": "B", "2": "E", "3": "C"}.get(p[0])) for p in pads]
+    if set(mine) <= {"A", "K"} and base.startswith("SOT23"):   # bas21.md pin table: 1 anode, 2 n.c., 3 cathode
+        return [mine.get({"1": "A", "3": "K"}.get(p[0])) for p in pads]
+    if set(mine) <= {"A", "K"} and base == "TO277":   # fsv12100v.md / KiCad TO-277A: pads 1, 2 anode, pad 3 (tab) cathode
+        return [mine.get({"1": "A", "2": "A", "3": "K"}.get(p[0])) for p in pads]
+    two = {"A": "2", "K": "1", "P": "1", "N": "2"}   # KiCad diode / LED footprints: pad 1 = cathode; polarised capacitors: pad 1 = +
+    return [mine.get(p[0]) or next((n for pin, n in mine.items() if two.get(pin) == p[0]), None) for p in pads]
+
+
+_build0 = Module.build
+
+
+def _build(self):
+    out = _build0(self)
+    bx = min(self.rect(r)[0] for r in self.parts)
+    by = min(self.rect(r)[1] for r in self.parts)
+    for p in out["parts"]:
+        pads, cy, src, flag = pads_of(p["ref"], p["kind"])
+        pn = pad_nets(p["ref"], pads)
+        lst = []
+        for (num, x, y, w, h, th), net in zip(pads, pn):
+            rx, ry = _rot(x, y, p["rot"])
+            ww, hh = (w, h) if p["rot"] % 180 == 0 else (h, w)
+            lst.append(dict(n=num, net=net, x=round(p["x"] + rx, 3), y=round(p["y"] + ry, 3), w=round(ww, 3), h=round(hh, 3), th=th))
+        p["pads"] = lst
+        p["pad_source"] = src
+        p["pad_flag"] = flag
+    out["extra_checks"] = dict(gate_paths=getattr(self, "gates", []), boot_paths=getattr(self, "boots", []), kelvin=getattr(self, "kelv", []),
+                               lid_blocks=getattr(self, "lids", []), far_from=getattr(self, "fars", []))
+    for kv in out["extra_checks"]["kelvin"] + out["extra_checks"]["lid_blocks"]:
+        for key in ("route", "rect"):
+            if key in kv and not kv.get("_shifted"):
+                kv[key] = [[round(q[0] - bx, 3), round(q[1] - by, 3)] for q in kv[key]]
+                kv["_shifted"] = True
+    out["handedness"] = "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+    with open(os.path.join(MOD_DIR, self.name + ".json"), "w") as f:
+        json.dump(out, f, indent=1)
+    return out
+
+
+Module.build = _build
+
+
+def _gate(self, ic, pin, res, fet, max_detour=3.0):
+    """Gate-drive path IC pin -> gate resistor -> FET gate pad: the resistor must lie on the straight line (detour limit is my figure)."""
+    self.__dict__.setdefault("gates", []).append(dict(ic=ic, pin=str(pin), res=res, fet=fet, max_detour_mm=max_detour))
+
+
+def _boot(self, ic, pin, res, cap, max_mm=4.0):
+    """Bootstrap: IC pin -> series resistor -> capacitor; the resistor between the pin and the capacitor (limit is my figure)."""
+    self.__dict__.setdefault("boots", []).append(dict(ic=ic, pin=str(pin), res=res, cap=cap, max_mm=max_mm))
+
+
+def _kelvin(self, name, shunt, route, away_from, width=0.8, min_mm=2.0):
+    """Kelvin pair: a route (polyline, module frame before the final shift) `width` wide for the two traces, which must cross no pad of another net
+    and stay `min_mm` from every pad of the nets in `away_from` (switch nodes). Width and distance are my figures."""
+    self.__dict__.setdefault("kelv", []).append(dict(name=name, shunt=shunt, route=[list(q) for q in route], away_from=away_from, width=width, min_mm=min_mm))
+
+
+def _lid(self, name, x0, y0, x1, y1, fets, max_h=1.2):
+    """Lid block of state/calcs/thermal.md section 5: 15 x 20 mm, nothing taller than max_h inside it, the named FETs inside it."""
+    self.__dict__.setdefault("lids", []).append(dict(name=name, rect=[[x0, y0], [x1, y1]], fets=fets, max_h=max_h))
+
+
+def _far(self, ref, nets_, min_mm, why=""):
+    """A part (test pad, sense part) that must keep `min_mm` (my figure unless `why` names a file) pad to pad from every pad of the nets named."""
+    self.__dict__.setdefault("fars", []).append(dict(ref=ref, nets=nets_, min_mm=min_mm, why=why))
+
+
+Module.gate, Module.boot, Module.kelvin, Module.lid, Module.far = _gate, _boot, _kelvin, _lid, _far
+
+
+def pad_at(m, ref, pin_or_net):
+    """Position of a pad of a part ALREADY placed in Module m (frame before the final shift): by intent pin name / pad number, or by net name."""
+    p = m.parts[ref]
+    pads, cy, src, flag = pads_of(ref, p["kind"])
+    pn = pad_nets(ref, pads)
+    N = nets()
+    want = N.get((ref, str(pin_or_net)), pin_or_net)
+    best = [(q, n) for q, n in zip(pads, pn) if q[0] == str(pin_or_net)] or [(q, n) for q, n in zip(pads, pn) if n == want]
+    if not best:
+        raise KeyError("%s has no pad %s" % (ref, pin_or_net))
+    xs = [_rot(q[1], q[2], p["rot"]) for q, n in best]
+    return (p["x"] + sum(x for x, y in xs) / len(xs), p["y"] + sum(y for x, y in xs) / len(xs))
+
+
+def _block(self, name, x0, y0, x1, y1):
+    """Reserve a lane (Kelvin route, gate lane) so that later fill() calls keep out of it. Removed again by unblock()."""
+    K["_" + name] = dict(w=0, l=0, h=0, cw=round(x1 - x0, 3), cl=round(y1 - y0, 3), src="lane", flag="", cw0=0, cl0=0, src0="")
+    self.parts["_" + name] = dict(kind="_" + name, x=(x0 + x1) / 2, y=(y0 + y1) / 2, rot=0, why="", note="")
+
+
+def _unblock(self):
+    for n in [n for n in self.parts if n.startswith("_")]:
+        del self.parts[n]
+
+
+def _pad_to(self, ref, pin, xy, rot=0, why="", k=None):
+    """Place `ref` at rotation `rot` so that its pad `pin` (intent pin name or net) lies at xy."""
+    kk = k or kind_of(ref)[0]
+    pads, cy, src, flag = pads_of(ref, kk)
+    pn = pad_nets(ref, pads)
+    want = nets().get((ref, str(pin)), pin)
+    sel = [q for q, n in zip(pads, pn) if q[0] == str(pin)] or [q for q, n in zip(pads, pn) if n == want]
+    ox, oy = _rot(sum(q[1] for q in sel) / len(sel), sum(q[2] for q in sel) / len(sel), rot)
+    return self.at(ref, xy[0] - ox, xy[1] - oy, rot, why, k)
+
+
+Module.lane, Module.unblock, Module.pad_to = _block, _unblock, _pad_to

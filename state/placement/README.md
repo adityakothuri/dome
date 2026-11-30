@@ -8,16 +8,14 @@ Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library
 
 | Module | Block | Parts | Bounding box mm | Area mm2 | Courtyard sum mm2 | Fill | Max height mm | Over 9.0 mm | Variant |
 |---|---|---|---|---|---|---|---|---|---|
-| `b01_charger_a` | B01 | 103 | 67.5 x 52.5 | 3544 | 2367 | 67 % | 12.0 (C104) | C104 12.0, C105 12.0, C106 12.0, C107 12.0, C101 12.0, C102 12.0, C103 12.0 | a of b01_charger |
-| `b01_charger_b` | B01 | 103 | 77.2 x 46.0 | 3551 | 2367 | 67 % | 12.0 (C104) | C104 12.0, C105 12.0, C106 12.0, C107 12.0, C103 12.0, C102 12.0, C101 12.0 | b of b01_charger |
+| `b01_charger_a` | B01 | 103 | 69.1 x 52.5 | 3630 | 2367 | 65 % | 12.0 (C104) | C104 12.0, C105 12.0, C106 12.0, C107 12.0, C101 12.0, C102 12.0, C103 12.0 | a of b01_charger |
 | `b02_pv` | B02 | 8 | 15.3 x 16.7 | 256 | 174 | 68 % | 2.8 (D201) | none |  |
 | `b03_hub` | B03 | 53 | 62.6 x 19.0 | 1190 | 720 | 61 % | 15.0 (F301) | F301 15.0 |  |
 | `b04_port` | B04 | 40 | 32.6 x 18.4 | 601 | 392 | 65 % | 4.2 (J402) | none | used 2 times |
 | `b04_shared` | B04 | 21 | 26.4 x 8.6 | 227 | 144 | 64 % | 1.4 (U463) | none |  |
 | `b07_aon` | B07 | 24 | 25.3 x 16.8 | 425 | 283 | 67 % | 4.5 (L701) | none |  |
 | `b08_mcu` | B08 | 54 | 36.3 x 25.2 | 916 | 394 | 43 % | 2.2 (U802) | none |  |
-| `b10_pi_a` | B10 | 56 | 32.5 x 26.6 | 866 | 573 | 66 % | 8.6 (JP1001) | none | a of b10_pi |
-| `b10_pi_b` | B10 | 56 | 61.0 x 16.3 | 995 | 573 | 58 % | 8.6 (JP1001) | none | b of b10_pi |
+| `b10_pi_a` | B10 | 56 | 29.5 x 34.9 | 1031 | 573 | 56 % | 8.6 (JP1001) | none | a of b10_pi |
 | `b12_boost_a` | B12 | 54 | 56.0 x 29.4 | 1648 | 1088 | 66 % | 12.0 (C1234) | C1234 12.0, C1235 12.0 | a of b12_boost |
 | `b12_boost_b` | B12 | 54 | 83.4 x 20.5 | 1713 | 1088 | 64 % | 12.0 (C1234) | C1234 12.0, C1235 12.0 | b of b12_boost |
 | `b12_switch` | B12 | 24 | 26.3 x 14.5 | 381 | 249 | 65 % | 2.5 (D1201) | none |  |
@@ -41,20 +39,20 @@ Fill = courtyard sum / bounding box. Mega prompt 19.1 budgets courtyard sum x 1.
 
 | Region | Floorplan need mm2 | Module(s) | Module box mm2 | Courtyard sum x 1.5 mm2 | Need was |
 |---|---|---|---|---|---|
-| CHG + CHGI | 900 | `b01_charger_a` | 3544 | 3550 | underestimated 3.9 times (short by 2644 mm2) |
+| CHG + CHGI | 900 | `b01_charger_a` | 3630 | 3550 | underestimated 4.0 times (short by 2730 mm2) |
 | PV | 190 | `b02_pv` | 256 | 262 | underestimated 1.3 times (short by 66 mm2) |
 | HUB | 400 | `b03_hub` | 1190 | 1080 | underestimated 3.0 times (short by 790 mm2) |
 | P1 | 270 | `b04_port` | 601 | 588 | underestimated 2.2 times (short by 331 mm2) |
 | P2 | 270 | `b04_port` | 601 | 588 | underestimated 2.2 times (short by 331 mm2) |
 | AON | 130 | `b07_aon` | 425 | 424 | underestimated 3.3 times (short by 295 mm2) |
-| PI5V | 320 | `b10_pi_a` | 866 | 859 | underestimated 2.7 times (short by 546 mm2) |
+| PI5V | 320 | `b10_pi_a` | 1031 | 859 | underestimated 3.2 times (short by 711 mm2) |
 | SLSW | 300 | `b12_switch` | 381 | 374 | underestimated 1.3 times (short by 81 mm2) |
 | SL | 600 | `b12_boost_a` | 1648 | 1633 | underestimated 2.7 times (short by 1048 mm2) |
 | MCU | 400 | `b08_mcu`, `b04_shared` | 1143 | 807 | underestimated 2.9 times (short by 743 mm2) |
 | MCU2 + BTN | 330 | `ui_coin`, `ui_usb`, `ui_audiomoth`, `ui_env`, `ui_button` | 1535 | 1725 | underestimated 4.7 times (short by 1205 mm2) |
 | SP | 280 | `b13_spares` | 448 | 436 | underestimated 1.6 times (short by 168 mm2) |
 | SHT | 30 | `b15_sht40` | 7 | 10 | overestimated (23 mm2 spare) |
-| **Total** | **4420** | | **12644** | **12337** | 2.9 times |
+| **Total** | **4420** | | **12896** | **12337** | 2.9 times |
 
 Connector groups (not in the region needs; the floorplan counts 1330 mm2 for 'connectors and their set-back strips'): `conn_battery` 259 mm2 on the board; `conn_dock` 162 mm2 on the board; `conn_pi` 475 mm2 on the board; `conn_pv` 374 mm2 on the board; `conn_spare` 112 mm2 on the board; `conn_starlink` 231 mm2 on the board. Sum 1612 mm2.
 
@@ -84,14 +82,7 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - E side, S corner: VBAT_SYS to the hub shunt (8 A, 3.5 mm), through JP101.
 - S side is the quiet side: signals to the MCU, NTC header; keep switching blocks away from it.
 - Centre band (FETs, inductor) needs the lid pedestal / gap pad above and unbroken ground below (EVM Fig 3-3).
-- High-current ports: PV_POS on W (7.3 A, 3.1 mm); VBAT_SYS on E (8 A, 3.5 mm); GND on S (13.2 A, 6.9 mm)
-
-**`b01_charger_b`** (B1 charger power stage, same side: PV in and battery out both on the S side, at its two corners)
-- S side, W corner: PV_POS from PV protection (7.3 A, 3.1 mm). The 12 mm polymer zone is on the W / N outer edges: it must lie outside the lid pedestal (9.0 mm).
-- S side, E corner: VBAT_SYS to the hub shunt (8 A, 3.5 mm), through JP101.
-- S side is the quiet side: signals to the MCU, NTC header; keep switching blocks away from it.
-- Centre band (FETs, inductor) needs the lid pedestal / gap pad above and unbroken ground below (EVM Fig 3-3).
-- High-current ports: PV_POS on S (7.3 A, 3.1 mm); VBAT_SYS on S (8 A, 3.5 mm); charger output, alternative exit E at the link on E (8 A, 3.5 mm); GND on S (13.2 A, 6.9 mm)
+- High-current ports: PV_POS on W (7.3 A, 3.1 mm); VBAT_SYS on E (8 A, 3.5 mm); GND on N (13.2 A, 6.9 mm)
 
 **`b02_pv`** (B2 PV input protection: fuse, TVS, reverse-polarity FET in the return)
 - W side: both PV wires from conn_pv (7.3 A, 3.1 mm each). E side: PV_POS and GND to the charger's W side.
@@ -125,13 +116,7 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - N side: VLOAD from the load disconnect (2.7 A, 0.8 mm), entering at the input capacitor row.
 - S side: +5V_PI to the Pi harness header (5 A, 1.8 mm) at the middle of the long side; this side must face conn_pi, as close as possible (drop budget in calcs/pi_rail.md).
 - S side: harness signals to conn_pi and MCU signals; JP1001 (2-pin header, height NOT FOUND) needs access from above.
-- High-current ports: VLOAD on N (2.7 A, 0.8 mm); +5V_PI on S (5 A, 1.8 mm); GND on S (5 A, 1.8 mm)
-
-**`b10_pi_b`** (B10 Pi 5 V buck + ideal diode, long (one line, 5 V out on the S side at the output end))
-- N side: VLOAD from the load disconnect (2.7 A, 0.8 mm), entering at the input capacitor row.
-- S side: +5V_PI to the Pi harness header (5 A, 1.8 mm) at the output (E) end of the long side; this side must face conn_pi, as close as possible (drop budget in calcs/pi_rail.md).
-- S side: harness signals to conn_pi and MCU signals; JP1001 (2-pin header, height NOT FOUND) needs access from above.
-- High-current ports: VLOAD on N (2.7 A, 0.8 mm); +5V_PI on S (5 A, 1.8 mm); GND on S (5 A, 1.8 mm)
+- High-current ports: VLOAD on N (2.7 A, 0.8 mm); +5V_PI on S (5 A, 1.8 mm); GND on N (5 A, 1.8 mm)
 
 **`b12_boost_a`** (B12 30 V boost, folded (input capacitors tucked under the sense resistor and inductor))
 - W side: SL_VIN from the Starlink input switch (7.5 A, 3.2 mm).
@@ -200,27 +185,19 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 
 ## 5. Problems found
 
-- `b01_charger_b`: Variant b has input and output on the same SIDE (S), 55 to 60 mm apart, not on the same end: the stage keeps the EVM line (buck pair - inductor - boost pair), so the two ends of the line are that far apart. A same-END exit needs a 3.5 mm VBAT_SYS strip along the S edge of the board outside the module.
-- `b10_pi_a`: Which package edge carries pins 6 to 9 of the TPS56837 (RPA) is not in tps56837.md: C1010 / the inductor are placed on the N / E edges by assumption. Read the pin drawing (p.3) before placement and rotate the IC if needed; the cluster shape does not change.
-- `b10_pi_b`: Which package edge carries pins 6 to 9 of the TPS56837 (RPA) is not in tps56837.md: C1010 / the inductor are placed on the N / E edges by assumption. Read the pin drawing (p.3) before placement and rotate the IC if needed; the cluster shape does not change.
 - `b12_boost_a`: The 40 x 30 mm asked for in the first packing round is not reachable with the KiCad courtyards: the courtyard sum is now 1088 mm2 (936 with the estimated courtyards), so 40 x 30 would be 91 % full. The folded form at the 19.1 budget (67 %) is 55.6 x 29.4; the same arrangement closes up to about 54 x 27 (75 %) if a 3 mm routing corridor is left free along its S and E sides.
 
 ## 6. Hot loops
 
 | Module | Loop | Parts | Estimated area mm2 | EVM reference |
 |---|---|---|---|---|
-| `b01_charger_a` | buck input loop | C112 Q101 Q102 | 14 | EVM Fig 3-2: C80 / Q1 / Q2; datasheet Table 9-1 priority 1 |
-| `b01_charger_a` | buck input loop incl. 4.7 uF row | C109 Q101 Q102 C110 | 35 | EVM row C150 / C42 / C8 / C5 above Q1 / Q2 |
-| `b01_charger_a` | boost output loop | C126 Q103 Q104 | 14 | EVM C17 / Q4 / Q3; priority 2 |
-| `b01_charger_a` | boost output loop incl. 10 uF row | C123 Q103 Q104 C124 | 31 | EVM row C28 / C40 / C29 / C56 |
-| `b01_charger_b` | buck input loop | C112 Q101 Q102 | 14 | EVM Fig 3-2: C80 / Q1 / Q2; datasheet Table 9-1 priority 1 |
-| `b01_charger_b` | buck input loop incl. 4.7 uF row | C109 Q101 Q102 C110 | 35 | EVM row C150 / C42 / C8 / C5 above Q1 / Q2 |
-| `b01_charger_b` | boost output loop | C126 Q103 Q104 | 14 | EVM C17 / Q4 / Q3; priority 2 |
-| `b01_charger_b` | boost output loop incl. 10 uF row | C123 Q103 Q104 C124 | 31 | EVM row C28 / C40 / C29 / C56 |
+| `b01_charger_a` | buck input loop | C112 Q101 Q102 | 16 | EVM Fig 3-2: C80 / Q1 / Q2; datasheet Table 9-1 priority 1 |
+| `b01_charger_a` | buck input loop through one 4.7 uF | C109 Q101 Q102 | 28 | EVM row C150 / C42 / C8 / C5 above Q1 / Q2 |
+| `b01_charger_a` | boost output loop | C126 Q104 Q103 | 14 | EVM C17 / Q4 / Q3; priority 2 |
+| `b01_charger_a` | boost output loop through one 10 uF | C123 Q104 Q103 | 23 | EVM row C28 / C40 / C29 / C56 |
 | `b07_aon` | input loop CIN - VIN - GND | C701 U701 | 0 | lm5163.md Figure 7-18 (p.25) |
 | `b08_mcu` | core regulator loop VREG_VIN - LX - L - COUT | C801 L801 C802 | 2 | rp2350_minimal_design.md (guide p.6, p.7): C6 close to VREG_VIN, switching current back to VREG_PGND |
-| `b10_pi_a` | buck input loop | C1010 U1001 C1008 | 3 | tps56837.md Figure 7-18 (p.24): CIN and CHF across pins 8 / 9 |
-| `b10_pi_b` | buck input loop | C1010 U1001 C1008 | 3 | tps56837.md Figure 7-18 (p.24): CIN and CHF across pins 8 / 9 |
+| `b10_pi_a` | buck input loop | C1010 U1001 C1008 | 4 | tps56837.md Figure 7-18 (p.24): CIN and CHF across pins 8 / 9 |
 | `b12_boost_a` | switching loop COUT - QH - QL | C1224 Q1204 Q1203 | 13 | EVM Fig 5-1 / 7.4 item 1: 100 nF against the high-side FETs |
 | `b12_boost_a` | switching loop incl. first 4.7 uF | C1226 Q1204 Q1203 | 23 | EVM 4.7 uF column |
 | `b12_boost_a` | input loop CIN - RS - L | C1210 R1212 L1201 | 45 | layout item 3 |

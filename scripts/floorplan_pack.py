@@ -11,30 +11,37 @@ Placement of a module: `xb`, `yb` = lowest Xb / Yb corner of its box; `mirror` (
 90 degree steps) are applied AS SEEN FROM THE SIDE THE PARTS ARE ON (README.md section 10); `side` top | bottom.
 Seen from the part side Xb grows to the left, so for a top module Xb = xb + W - x', for a bottom module Xb = xb + x'.
 
-Every limit below is a number from a repo file or from the coordinator's enclosure notes of 30 Nov (named at the constant).
+Third issue (30 Nov 2026, after CRITIC 2026-11-30_modules_and_layout_P section 5). Limits come from repo files or the coordinator's notes
+(named at the constants); the ones that are MY figures are grouped under "MY figures" and printed with their check.
 Checks (exit status 1 if any FAIL in any layout):
-  depth        board depth within the enclosure's limit (Yb 92, enclosure answer of 30 Nov)
-  inside       every module box inside the board, EDGE mm from the outline (connectors start at the lower edge)
-  overlap      no two boxes on the same side overlap (connector boxes include their set-back strip)
-  stretch      every edge connector at rot 0 on the lower edge, inside a plug-room stretch it is allowed in; the battery header
-               inside the window of the arrangement (P: Xb 84 to 98, Q: up to Xb 42)
-  screws       no top box inside a screw keep-out (6.5 mm), no underside box under a screw post (7 mm), screws inside the board
-  reach        no point of the board further than 45 mm from a screw (1 mm grid)
-  ends         no through-hole pad within 6 mm of a short end
-  rests        4 mm posts: not under a through-hole footprint, not under an underside box, one within REST_NEAR of each
-               edge connector, one within REST_MID of each pedestal centre
-  pedestal     no part over 9.0 mm inside a pedestal rectangle; the rectangles cover the charger and boost contact zones and the Pi buck
-  bosses       two bosses 9 mm wide, centres 100 to 130 mm apart; no part under a boss taller than the boss allows at that depth
-  access       coin cell slide path on the board and free of parts; service USB-C mating face at a board edge; humidity sensor at an edge
-  under        underside boxes: whole modules, 5.0 mm or lower, no port over 1 A, no connector, Yb <= 43.9, outside the two
-               rail bands, not within 6 mm of a short end, not under a through-hole footprint, screw post or rest;
-               none at all in a one-sided option
-  corridors    every required bus present; each rectangle on the board, free of boxes on its layer, clear of screw keep-outs,
-               wide enough across the current, joined to the next one and to both ports; different nets do not overlap;
-               PV rectangles 0.5 mm from other nets' rectangles and boxes; a bottom-layer rectangle not under a through-hole
-               footprint, a rest or a power stage's contact zone
-  leads        every small-signal lead header within LEAD_MAX of the point where its lead arrives
-Reported, not judged: fill, tall-part map, path lengths with drop and loss, distances asked for in the order rules.
+  modules      every module file placed once (one variant per group; `dropped` lists blocks the layout leaves out); NO MIRROR
+  depth        board depth within 92
+  inside       boxes inside the board; every part BODY 1.0 mm from the outline
+  overlap      no two boxes on the same side overlap
+  stretch      edge connectors at rot 0 in their plug-room stretch, battery header in its window, 1 mm between neighbours
+  screws       the enclosure's eight M3 screws (CAD_SYNC exchange 26), each within 5 mm of its position; no part courtyard in the
+               6.5 mm keep-out (top) or under the 7 mm post (underside). Screws standing in a module's routing room are named
+  reach        no board point further than 45 mm from a screw
+  rests        not under a solder joint or an underside part, not in a rail band; a rest or screw near every edge connector
+  pedestal     rectangles hold no header, no jumper and nothing that COUNTS over 9.0 mm (top-entry GH = 7.3 mated + 5 wire;
+               jumper header 8.6); both power inductors are under one
+  lid blocks   every FET pair's block (from the module) is listed in the layout, 6 x 6 mm or more, nothing over 1.2 mm under it,
+               3 mm from lid bosses and screw posts
+  bosses       two 9 mm bosses 100 to 130 mm apart; parts under them within the boss height (mated heights)
+  access       coin cell path on the board with NOTHING of any net in it (no box, pad, top copper, part); humidity sensor at an
+               edge, near the vent end, away from hot parts; USB-C vertical or at an edge
+  under        underside modules: height, 1 A, bands, 0.5 mm from solder joints, lead zone, NO inner-2 run over them;
+               nothing takes the Pi buck's bottom copper
+  ground       star ground point stated, by the battery minus pin; MCU away from both
+  corridors    required buses and small lanes present; widths tested against the SUM of the currents on shared copper
+               (IPC-2221 as state/calcs/trace_widths.py); junctions balance; inner and bottom runs clear of through-hole pads
+               and courtyards, lid-block via fields and thermal-pad ICs; PV clearance; ends joined; length against port distance
+  returns      a ground-return corridor for every bus of 1 A or more, sized and not much longer than the bus; the bottom ground
+               fill stays in one piece (1 mm grid; bottom buses, foreign through-hole pads and screw posts cut it)
+  flow         no power chain runs back along Xb (mega prompt 19.1)
+  zones        hot blocks apart; crystal / ADC parts away from switch nodes; PV-voltage pads away from low-voltage connectors
+  leads        every GH lead header has a lead entry and is within LEAD_MAX of the lead's start
+Reported: fill, parts counting over 5 mm with positions (rule 1.4), lid blocks, bus table with returns, distances.
 """
 import glob
 import json
@@ -106,6 +113,76 @@ def load_modules():
     return {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(os.path.join(MODS, "*.json"))}
 
 
+SCREWS_FIXED = [(35.2, 8.0), (160.0, 8.0), (3.5, 30.0), (170.5, 30.0), (3.5, 88.5), (170.5, 88.5), (60.0, 88.5), (104.5, 88.5)]  # CAD_SYNC exchange 26
+SCREW_MOVE = 5.0         # each may move up to 5 mm (exchange 26)
+WIRE_ALLOW = 5.0         # coordinator, third round: top-entry headers count as mated height + 5 mm of wire
+JUMPER_H = 8.6           # pz254v-11-02p.md: pin header 8.6 mm above the board; shunt height NOT FOUND there
+LID_MIN, LID_H, LID_CLEAR = 6.0, 1.2, 3.0   # enclosure side, third round: blocks >= 6 x 6 mm, nothing over 1.2 mm inside, 3 mm from a boss or a screw post
+LEAD_ZONE = (117.0, 174.0, 8.0)   # exchange 22: under 8 mm clear under the board between Xb 117 and 174 (leads cross)
+PIBUCK_CU = 15.0         # thermal.md section 5 priority 7: about 15 x 15 mm of unbroken copper round the Pi buck on both outer layers
+DT, T_OUT, T_IN = 20.0, 0.035, 0.0152   # state/calcs/trace_widths.py
+# ---- MY figures (no repo file gives them); each is printed with the check that uses it
+MCU_STAR_MIN = 15.0      # MCU package to the star ground point and to the battery minus pin, plan view
+HOT_GAP = 3.0            # between the boxes of two hot blocks
+HOT_MODS = ("b01_charger", "b10_pi", "b12_boost", "b07_aon")
+SHT_VENT_MAX = 30.0      # humidity sensor to the left (vent) end
+SHT_HOT_MIN = 25.0       # humidity sensor to the nearest hot part
+HV_V = 30.0              # a net above this (intent `v`) counts as a PV-voltage net
+HV_CONN_GAP = 3.0        # PV-voltage pad to a low-voltage connector pad (creepage for 60 V coated is NOT SET in state/SPEC.md)
+PLUG_GAP = 1.0           # between the courtyards of neighbouring edge connectors
+DOUBLE_BACK = 15.0       # a power chain may run back along Xb by this much in total
+DETOUR = (1.5, 10.0)     # a bus may be 1.5 x the Manhattan distance of its ports + 10 mm long
+RETURN_LEN = (1.3, 10.0)  # a return path may be 1.3 x its bus + 10 mm long
+GND_ISLAND = 25.0        # mm2: a separate bottom ground region this large or larger is a cut
+QUIET_MIN = 10.0         # crystal / ADC parts to the nearest switch-node part, plan view
+SMALL_LANES = [("AON_PV", "PV_POS to the always-on buck's solar leg"), ("AON_BAT", "VBAT_SYS to the always-on buck's battery leg"), ("3V3_AON", "+3V3_AON from the always-on buck to the MCU"),
+               ("5V_AM", "+5V_PI to the AudioMoth port"), ("USB", "USB pair, service socket to the MCU")]
+
+
+def width_for(amps, outer=True):
+    """state/calcs/trace_widths.py: IPC-2221B, 20 C rise."""
+    k = 0.048 if outer else 0.024
+    a = (amps / (k * DT ** 0.44)) ** (1 / 0.725)
+    return a / ((T_OUT if outer else T_IN) / 0.0254) * 0.0254
+
+
+def eff_h(q):
+    """Height that counts under a lid feature: mated height + wire for top-entry GH headers, the real height of jumper headers."""
+    if q["kind"].startswith("GH_"):
+        return GH_MATED + WIRE_ALLOW
+    if q["kind"].startswith("HDR2"):
+        return max(q["h"], JUMPER_H)
+    return q["h"]
+
+
+_INTENT = {}
+
+
+def intent():
+    if not _INTENT:
+        import yaml
+        nets, nv = {}, {}
+        for f in sorted(glob.glob(os.path.join(ROOT, "state", "intent", "*.yaml"))):
+            d = yaml.safe_load(open(f)) or {}
+            for n, v in (d.get("nets") or {}).items():
+                for pin in (v or {}).get("pins", []):
+                    r, pn = str(pin).split(".", 1)
+                    nets[(r, pn)] = n
+                if (v or {}).get("v") is not None:
+                    nv[n] = max(nv.get(n, 0), float(v["v"]))
+            for n, v in (d.get("shared") or {}).items():
+                if isinstance(v, dict) and v.get("v") is not None:
+                    nv[n] = max(nv.get(n, 0), float(v["v"]))
+        _INTENT.update(nets=nets, v=nv)
+    return _INTENT
+
+
+def shift_ref(ref, off):
+    import re
+    m = re.match(r"([A-Z]+)(\d+)$", ref)
+    return "%s%d" % (m.group(1), int(m.group(2)) + off) if m else ref
+
+
 class Placed:
     """One module on the board: box and every part / port / keep-out in the board frame."""
 
@@ -121,10 +198,34 @@ class Placed:
         self.x1, self.y1 = self.x0 + self.W, self.y0 + self.H
         self.box = (self.x0, 0.0 if self.edge_y is not None else self.y0, self.x1, self.y1)
         self.parts = []
+        off = 0
+        if mod.get("instances"):
+            idx = {"1": 0, "R": 0, "2": 1, "L": 1}.get(str(pl.get("instance", "1")), 0)
+            off = mod["instances"][idx]["ref_offset"]
+        ren = {}
+        if off:
+            N = intent()["nets"]
+            for (r, pn), n in N.items():
+                r2 = shift_ref(r, off)
+                if any(p["ref"] == r for p in mod["parts"]) and (r2, pn) in N:
+                    ren[n] = N[(r2, pn)]
+        self.ren = ren
         for p in mod["parts"]:
             cx, cy = self.pt(p["x"], p["y"])
-            w, l = (p["courtyard_w"], p["courtyard_l"]) if (p["rot"] + self.rot) % 180 == 0 else (p["courtyard_l"], p["courtyard_w"])
-            self.parts.append(dict(ref=p["ref"], kind=p["kind"], h=p["h"], cx=cx, cy=cy, r=(cx - w / 2, cy - l / 2, cx + w / 2, cy + l / 2)))
+            sw = (p["rot"] + self.rot) % 180 != 0
+            w, l = (p["courtyard_l"], p["courtyard_w"]) if sw else (p["courtyard_w"], p["courtyard_l"])
+            bw, bl = (p["l"], p["w"]) if sw else (p["w"], p["l"])
+            pads = []
+            for q in p.get("pads", []):
+                px, py = self.pt(q["x"], q["y"])
+                pw, ph = (q["w"], q["h"]) if self.rot % 180 == 0 else (q["h"], q["w"])
+                pads.append(dict(n=q["n"], net=ren.get(q["net"], q["net"]), x=px, y=py, th=q["th"], r=(px - pw / 2, py - ph / 2, px + pw / 2, py + ph / 2)))
+            self.parts.append(dict(ref=shift_ref(p["ref"], off) if off else p["ref"], ref0=p["ref"], kind=p["kind"], h=p["h"], cx=cx, cy=cy, r=(cx - w / 2, cy - l / 2, cx + w / 2, cy + l / 2),
+                                   body=(cx - bw / 2, cy - bl / 2, cx + bw / 2, cy + bl / 2), pads=pads))
+        self.lids = []
+        for lb in (mod.get("extra_checks") or {}).get("lid_blocks", []):
+            a, b = self.pt(*lb["rect"][0]), self.pt(*lb["rect"][1])
+            self.lids.append(dict(name="%s: %s" % (self.id, lb["name"]), fets=lb["fets"], r=(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))))
         self.ports = [dict(p, bx=self.pt(p["x"], p["y"])[0], by=self.pt(p["x"], p["y"])[1]) for p in mod["ports"]]
         self.keep = []
         for k in mod["keepouts"]:
@@ -144,7 +245,7 @@ class Placed:
 
     def part(self, ref):
         for p in self.parts:
-            if p["ref"] == ref:
+            if p["ref"] == ref or p["ref0"] == ref:
                 return p
         return None
 
@@ -196,26 +297,41 @@ def check(path, mods, show_ports=False):
     L = json.load(open(path))
     H = L["board"]["h"]
     W = L["board"]["w"]
-    res = []     # (check, ok, detail)
-    info = []
+    res, info = [], []
+    NV = intent()["v"]
 
     def add(name, bad, okmsg):
-        res.append((name, not bad, "; ".join(bad[:6]) + (" (+%d more)" % (len(bad) - 6) if len(bad) > 6 else "") if bad else okmsg))
+        res.append((name, not bad, "; ".join(bad[:8]) + (" (+%d more)" % (len(bad) - 8) if len(bad) > 8 else "") if bad else okmsg))
 
     P = {}
+    bad_mod = []
     for pl in L["modules"]:
         if pl["module"] not in mods:
-            res.append(("modules", False, "unknown module %s" % pl["module"]))
+            bad_mod.append("unknown module %s" % pl["module"])
             continue
         P[pl["id"]] = Placed(pl, mods[pl["module"]])
+        if pl.get("mirror"):
+            bad_mod.append("%s (%s) is MIRRORED: a part cannot be mirrored, the arrangement shown cannot be built (CRITIC C1)" % (pl["id"], pl["module"]))
     reserved = L.get("reserved", [])
     boxes = [(p.id, p.side, p.box) for p in P.values()] + [(r["id"], r.get("side", "top"), (r["xb0"], r["yb0"], r["xb1"], r["yb1"])) for r in reserved]
     screws, rests = L.get("screws", []), L.get("rests", [])
     bosses = [tuple(b) for b in L.get("bosses", BOSSES)]
     peds = L.get("pedestals") or ([L["pedestal"]] if L.get("pedestal") else [])
+    dropped = set(L.get("dropped", []))
+    top_parts = [(p, q) for p in P.values() if p.side == "top" for q in p.parts]
+    bot_parts = [(p, q) for p in P.values() if p.side == "bottom" for q in p.parts]
+    allpads = [(p, q, d) for p in P.values() for q in p.parts for d in q["pads"]]
+    thpads = [(p, q, d) for p, q, d in allpads if d["th"]]
 
-    # completeness: every module file used the right number of times (one variant per group)
-    bad = []
+    def find(ref):
+        for p in P.values():
+            q = p.part(ref)
+            if q:
+                return p, q
+        return None, None
+
+    # ---- modules: completeness and no mirroring
+    bad = list(bad_mod)
     use = {}
     for p in P.values():
         use[p.pl["module"]] = use.get(p.pl["module"], 0) + 1
@@ -223,29 +339,31 @@ def check(path, mods, show_ports=False):
     for n, m in mods.items():
         if m.get("variant_group"):
             groups.setdefault(m["variant_group"], []).append(n)
-        else:
+        elif n not in dropped:
             want = len(m["instances"]) if m.get("instances") else 1
             if use.get(n, 0) != want:
                 bad.append("%s placed %d times, wanted %d" % (n, use.get(n, 0), want))
+        elif use.get(n, 0):
+            bad.append("%s is listed as dropped but is placed" % n)
     for g, ns in groups.items():
         if sum(use.get(n, 0) for n in ns) != 1:
-            bad.append("variant group %s: %d placed, wanted exactly one of %s" % (g, sum(use.get(n, 0) for n in ns), ns))
-    add("modules", bad, "%d modules, every module file placed once (one variant per group)" % len(P))
+            bad.append("variant group %s: %d placed, wanted exactly one of %s" % (g, sum(use.get(n, 0) for n in ns), sorted(ns)))
+    add("modules", bad, "%d modules, each module file placed once (one variant per group), none mirrored%s" % (len(P), ("; DROPPED by the layout: " + ", ".join(sorted(dropped))) if dropped else ""))
 
-    # depth
-    add("depth", ["board depth %.1f is over the enclosure's hard limit %.1f by %.1f mm" % (H, DEPTH_MAX, H - DEPTH_MAX)] if H > DEPTH_MAX + 1e-9 else [],
-        "depth %.1f (limit %.1f; today's envelope %.1f, so %+.1f mm of kit height)" % (H, DEPTH_MAX, DEPTH_NOW, H - DEPTH_NOW))
+    add("depth", ["board depth %.1f is over the enclosure's limit %.1f by %.1f mm" % (H, DEPTH_MAX, H - DEPTH_MAX)] if H > DEPTH_MAX + 1e-9 else [], "depth %.1f (limit %.1f)" % (H, DEPTH_MAX))
 
-    # inside
     bad = []
     for i, s, b in boxes:
         lo_y = 0.0 if (i in P and P[i].edge_y is not None) else EDGE
         if b[0] < EDGE - 1e-6 or b[2] > W - EDGE + 1e-6 or b[1] < lo_y - 1e-6 or b[3] > H - EDGE + 1e-6:
             over = max(EDGE - b[0], b[2] - (W - EDGE), lo_y - b[1], b[3] - (H - EDGE))
             bad.append("%s reaches %.2f mm past the allowed area (Xb %.1f..%.1f, Yb %.1f..%.1f)" % (i, over, b[0], b[2], b[1], b[3]))
-    add("inside", bad, "every box inside the board, %.2f mm or more from the outline" % EDGE)
+    for p, q in top_parts + bot_parts:   # part bodies 1.0 mm from the outline (mega prompt 19.3), from the body, not the courtyard
+        d = min(q["body"][0], W - q["body"][2], q["body"][1] if p.edge_y is None else 9, H - q["body"][3])
+        if d < 1.0 - 1e-6:
+            bad.append("%s body is %.2f mm from the outline (1.0 needed)" % (q["ref"], d))
+    add("inside", bad, "every box inside the board, %.2f mm or more from the outline; every part body 1.0 mm or more" % EDGE)
 
-    # overlap
     bad = []
     for a in range(len(boxes)):
         for b in range(a + 1, len(boxes)):
@@ -254,187 +372,225 @@ def check(path, mods, show_ports=False):
                 bad.append("%s / %s (%s) by %.1f x %.1f mm" % (boxes[a][0], boxes[b][0], boxes[a][1], min(ra[2], rb[2]) - max(ra[0], rb[0]), min(ra[3], rb[3]) - max(ra[1], rb[1])))
     add("overlap", bad, "no two boxes on the same side overlap (%d boxes)" % len(boxes))
 
-    # connectors in stretches
-    bad = []
-    spans = []
+    # ---- connectors in stretches, gaps between plugs
+    bad, spans = [], []
     for p in P.values():
         if p.edge_y is None:
             continue
         key = p.pl["module"] + ((":" + p.pl["instance"]) if p.pl["module"] == "conn_dock" else "")
-        if p.rot != 0 or p.side != "top" or p.mirror:
-            bad.append("%s is not at rot 0, unmirrored, on top (mating face must point at the lower edge; a keyed header cannot be mirrored)" % p.id)
+        if p.rot != 0 or p.side != "top":
+            bad.append("%s is not at rot 0 on top (mating face must point at the lower edge)" % p.id)
         if abs(p.y0 + p.edge_y) > 0.011:
             bad.append("%s: box starts at Yb %.2f, its set-back needs %.2f" % (p.id, p.y0, -p.edge_y))
         inside = [n for n, a, b in STRETCHES if p.x0 >= a - 1e-6 and p.x1 <= b + 1e-6]
         allowed = ALLOWED.get(key, [])
-        if key == "conn_battery" and L.get("arrangement") == "P":
+        if key == "conn_battery":
             allowed = ["over the Pi"]
-        if key == "conn_battery" and L.get("arrangement") == "Q":
-            allowed = ["bay R", "Pi SD end", "over the Pi"]   # limited to Xb 42 by BATTERY_WINDOW
-        # a connector may straddle two allowed neighbouring stretches
         lo = min(a for n, a, b in STRETCHES if n in allowed)
         hi = max(b for n, a, b in STRETCHES if n in allowed)
         if p.x0 < lo - 1e-6 or p.x1 > hi + 1e-6:
             bad.append("%s plug span Xb %.1f..%.1f is outside its stretch %s (Xb %.1f..%.1f)" % (p.id, p.x0, p.x1, " / ".join(allowed), lo, hi))
-        bw = BATTERY_WINDOW.get(L.get("arrangement"))
-        if key == "conn_battery" and bw and (p.x0 < bw[0] - 1e-6 or p.x1 > bw[1] + 1e-6):
-            bad.append("%s plug span Xb %.1f..%.1f is outside the battery window of arrangement %s (Xb %.0f..%.0f)" % (p.id, p.x0, p.x1, L.get("arrangement"), bw[0], bw[1]))
+        bw = BATTERY_WINDOW.get(L.get("arrangement"), BATTERY_WINDOW["P"])
+        if key == "conn_battery" and (p.x0 < bw[0] - 1e-6 or p.x1 > bw[1] + 1e-6):
+            bad.append("%s plug span Xb %.1f..%.1f is outside the battery window (Xb %.0f..%.0f)" % (p.id, p.x0, p.x1, bw[0], bw[1]))
         spans.append((p.id, p.x0, p.x1, inside[0] if inside else "straddles", p.y1))
-    add("stretch", bad, "all %d edge connectors at rot 0 inside their plug-room stretches" % len(spans))
+    sp = sorted(spans, key=lambda t: t[1])
+    for a, b in zip(sp, sp[1:]):
+        if b[1] - a[2] < PLUG_GAP - 1e-6:
+            bad.append("%s and %s are %.2f mm apart (plug and finger room: %.1f, my figure)" % (a[0], b[0], b[1] - a[2], PLUG_GAP))
+    add("stretch", bad, "all %d edge connectors at rot 0 inside their plug-room stretches, %.1f mm or more between neighbours" % (len(spans), PLUG_GAP))
 
-    # screws
-    bad = []
+    # ---- screws: the enclosure's eight, fixed keep-outs
+    bad, moved = [], []
+    for k, (nx, ny) in enumerate(SCREWS_FIXED):
+        near = [s for s in screws if math.hypot(s["xb"] - nx, s["yb"] - ny) <= SCREW_MOVE + 1e-6]
+        if not near:
+            bad.append("no screw within %.0f mm of the enclosure's position (%.1f, %.1f)" % (SCREW_MOVE, nx, ny))
+        else:
+            d = math.hypot(near[0]["xb"] - nx, near[0]["yb"] - ny)
+            if d > 0.05:
+                moved.append("%s (%.1f, %.1f) moved %.1f mm from (%.1f, %.1f)" % (near[0]["id"], near[0]["xb"], near[0]["yb"], d, nx, ny))
+    if len(screws) != len(SCREWS_FIXED):
+        bad.append("%d screws in the layout, the enclosure has %d" % (len(screws), len(SCREWS_FIXED)))
+    in_box = []
     for s in screws:
-        if not (SCREW_KEEP / 2 + CU_EDGE <= s["xb"] <= W - SCREW_KEEP / 2 - CU_EDGE and SCREW_KEEP / 2 + CU_EDGE <= s["yb"] <= H - SCREW_KEEP / 2 - CU_EDGE):
+        if not (SCREW_KEEP / 2 <= s["xb"] <= W - SCREW_KEEP / 2 and SCREW_KEEP / 2 <= s["yb"] <= H - SCREW_KEEP / 2):
             bad.append("%s keep-out leaves the board" % s["id"])
-        for i, side, b in boxes:
-            lim = SCREW_KEEP / 2 if side == "top" else SCREW_POST / 2
-            d = pt_rect(s["xb"], s["yb"], b)
-            if d < lim - 1e-6:
-                bad.append("%s is %.2f mm inside the %s of %s" % (i, lim - d, "keep-out" if side == "top" else "post", s["id"]))
-    add("screws", bad, "%d screws, no box in a 6.5 mm keep-out (top) or under a 7 mm post (underside)" % len(screws))
+        for plist, lim, what in ((top_parts, SCREW_KEEP / 2, "keep-out"), (bot_parts, SCREW_POST / 2, "post")):
+            for p, q in plist:
+                d = pt_rect(s["xb"], s["yb"], q["r"])
+                if d < lim - 1e-6:
+                    bad.append("%s (%s) is %.2f mm inside the %s of %s" % (q["ref"], p.id, lim - d, what, s["id"]))
+        for r in reserved:
+            if pt_rect(s["xb"], s["yb"], (r["xb0"], r["yb0"], r["xb1"], r["yb1"])) < SCREW_KEEP / 2 - 1e-6:
+                bad.append("%s is inside the keep-out of %s" % (r["id"], s["id"]))
+        for p in P.values():
+            if pt_rect(s["xb"], s["yb"], p.box) < 1e-6:
+                in_box.append("%s in %s" % (s["id"], p.id))
+    add("screws", bad, "%d screws at the enclosure's positions; no part courtyard in a 6.5 mm keep-out (top) or under a 7 mm post (underside). Moved: %s. Standing in a module's routing room: %s" % (
+        len(screws), "; ".join(moved) or "none", ", ".join(in_box) or "none"))
     far, where = 0.0, None
     if screws:
-        y = 0.0
-        while y <= H + 1e-9:
-            x = 0.0
-            while x <= W + 1e-9:
-                d = min(math.hypot(x - s["xb"], y - s["yb"]) for s in screws)
+        for yy in range(0, int(H) + 1):
+            for xx in range(0, int(W) + 1):
+                d = min(math.hypot(xx - s["xb"], yy - s["yb"]) for s in screws)
                 if d > far:
-                    far, where = d, (x, y)
-                x += 1.0
-            y += 1.0 if y + 1.0 <= H or y >= H else H - y
+                    far, where = d, (xx, yy)
     add("reach", ["furthest board point (Xb %.0f, Yb %.0f) is %.1f mm from a screw, limit %.0f" % (where[0], where[1], far, SCREW_REACH)] if far > SCREW_REACH or not screws else [],
         "furthest board point is %.1f mm from a screw (limit %.0f)" % (far, SCREW_REACH))
 
-    # through-hole footprints (top parts)
-    th = [(p.id, q["ref"], q["r"]) for p in P.values() if p.side == "top" for q in p.parts if q["kind"].startswith(TH_KINDS)]
+    th = [(p.id, q["ref"], q["r"]) for p, q in top_parts if q["kind"].startswith(TH_KINDS) or any(d["th"] for d in q["pads"])]
 
-    # through-hole pads near the short ends
-    bad = []
-    for i, ref, b in th:
-        q = [x for x in P[i].parts if x["ref"] == ref][0]
-        inset = MF_PAD_INSET if q["kind"].startswith("MINIFIT") else UF_PAD_INSET if q["kind"].startswith("MICROFIT") else 0.0
-        if b[0] + inset < END_TH - 1e-6 or b[2] - inset > W - END_TH + 1e-6:
-            bad.append("%s (%s) has through-hole pads within %.0f mm of a short end (pad field Xb %.1f..%.1f)" % (ref, i, END_TH, b[0] + inset, b[2] - inset))
-    add("ends", bad, "no through-hole pad within %.0f mm of a short end" % END_TH)
-
-    # rests
+    # ---- rests
     bad = []
     for r in rests:
         if not (REST_D / 2 <= r["xb"] <= W - REST_D / 2 and REST_D / 2 <= r["yb"] <= H - REST_D / 2):
             bad.append("%s is off the board" % r["id"])
-        for i, ref, b in th:
-            if pt_rect(r["xb"], r["yb"], b) < REST_D / 2 - 1e-6:
-                bad.append("%s is under the through-hole footprint of %s (%s)" % (r["id"], ref, i))
-        for i, side, b in boxes:
-            if side == "bottom" and pt_rect(r["xb"], r["yb"], b) < REST_D / 2 - 1e-6:
-                bad.append("%s is under the underside box %s" % (r["id"], i))
+        for p, q, d in thpads:
+            if pt_rect(r["xb"], r["yb"], d["r"]) < REST_D / 2 + 0.5 - 1e-6:
+                bad.append("%s is under a solder joint of %s (%s)" % (r["id"], q["ref"], p.id))
+        for p, q in bot_parts:
+            if pt_rect(r["xb"], r["yb"], q["r"]) < REST_D / 2 - 1e-6:
+                bad.append("%s is under the underside part %s" % (r["id"], q["ref"]))
+        rr = (r["xb"] - REST_D / 2, r["yb"] - REST_D / 2, r["xb"] + REST_D / 2, r["yb"] + REST_D / 2)
+        if band_hit(rr, False) or band_hit(rr, True):
+            bad.append("%s stands in a rail band (CAD_SYNC exchange 22: nothing under the board there)" % r["id"])
         for s in screws:
             if math.hypot(r["xb"] - s["xb"], r["yb"] - s["yb"]) < (REST_D + SCREW_POST) / 2:
                 bad.append("%s collides with the post of %s" % (r["id"], s["id"]))
     for p in P.values():
-        if p.edge_y is not None and not any(pt_rect(r["xb"], r["yb"], p.box) <= REST_NEAR for r in rests):
-            bad.append("no rest within %.0f mm of %s" % (REST_NEAR, p.id))
-    for ped in peds:
-        pc = ((ped["xb0"] + ped["xb1"]) / 2, (ped["yb0"] + ped["yb1"]) / 2)
-        if not any(math.hypot(r["xb"] - pc[0], r["yb"] - pc[1]) <= REST_MID for r in rests):
-            bad.append("no rest within %.0f mm of the pedestal centre (Xb %.1f, Yb %.1f)" % (REST_MID, pc[0], pc[1]))
-    add("rests", bad, "%d rests: none under a through-hole footprint or an underside box, one near every edge connector and one under the pedestal middle" % len(rests))
+        if p.edge_y is not None and not any(pt_rect(r["xb"], r["yb"], p.box) <= REST_NEAR for r in list(rests) + list(screws)):
+            bad.append("no rest or screw within %.0f mm of %s" % (REST_NEAR, p.id))
+    add("rests", bad, "%d rests: none under a solder joint or an underside part, none in a rail band; a rest or screw within %.0f mm (my figure) of every edge connector" % (len(rests), REST_NEAR))
 
-    # pedestal
-    bad = []
-    tall = []
-    for p in P.values():
-        for q in p.parts:
-            if q["h"] > TALL:
-                tall.append((q["ref"], q["h"], q["cx"], q["cy"], p.id))
+    # ---- pedestals, lid blocks
+    bad, tall = [], []
+    for p, q in top_parts + bot_parts:
+        if eff_h(q) > 5.0:
+            tall.append((q["ref"], q["h"], eff_h(q), q["cx"], q["cy"], p.id, p.side))
+    prs = [(ped["xb0"], ped["yb0"], ped["xb1"], ped["yb1"]) for ped in peds]
     if not peds:
         bad.append("no pedestal rectangle in the layout")
-    else:
-        prs = [(ped["xb0"], ped["yb0"], ped["xb1"], ped["yb1"]) for ped in peds]
-        for a in range(len(prs)):
-            for b in range(a + 1, len(prs)):
-                if ov(prs[a], prs[b]):
-                    bad.append("pedestal rectangles %d and %d overlap" % (a, b))
-        for p in P.values():
-            if p.side != "top":
-                continue
-            for q in p.parts:
-                if q["h"] > PED_CLEAR and any(ov(q["r"], pr) for pr in prs):
-                    bad.append("%s (%.1f mm, %s) is inside a pedestal" % (q["ref"], q["h"], p.id))
-        need = []
-        for p in P.values():
-            for k in p.keep:
-                if "pedestal contact zone" in k["what"]:
-                    need.append((p.id + " contact zone", k["r"]))
-            for ref in ("U1001", "L1001"):
-                q = p.part(ref)
-                if q:
-                    need.append((ref, q["r"]))
-        if len(need) < 4:
-            bad.append("pedestal targets missing (charger zone, boost zone, U1001, L1001): found %d" % len(need))
-        for n, r in need:
-            if not any(r[0] >= pr[0] - 1e-6 and r[1] >= pr[1] - 1e-6 and r[2] <= pr[2] + 1e-6 and r[3] <= pr[3] + 1e-6 for pr in prs):
-                bad.append("%s (Xb %.1f..%.1f, Yb %.1f..%.1f) is not covered" % (n, r[0], r[2], r[1], r[3]))
-    add("pedestal", bad, "%d pedestal rectangle(s) %s cover the charger and boost contact zones and the Pi buck; no part over %.1f mm inside" % (
-        len(peds), "; ".join("Xb %.1f..%.1f, Yb %.1f..%.1f" % (ped["xb0"], ped["xb1"], ped["yb0"], ped["yb1"]) for ped in peds), PED_CLEAR))
-
-    # lid bosses
-    bad = []
-    n_under = 0
+    for a in range(len(prs)):
+        for b in range(a + 1, len(prs)):
+            if ov(prs[a], prs[b]):
+                bad.append("pedestal rectangles %d and %d overlap" % (a, b))
+    for p, q in top_parts:
+        for pr in prs:
+            if ov(q["r"], pr):
+                if eff_h(q) > PED_CLEAR:
+                    bad.append("%s (%s) counts %.1f mm (%s) inside a pedestal of %.1f" % (q["ref"], p.id, eff_h(q), "mated + %.0f mm wire" % WIRE_ALLOW if q["kind"].startswith("GH_") else "body", PED_CLEAR))
+                elif q["kind"].startswith(("HDR2", "GH_", "MINIFIT", "MICROFIT", "USBC")):
+                    bad.append("%s (%s) is a header / jumper inside a pedestal (%.1f mm before its shunt or plug)" % (q["ref"], p.id, eff_h(q)))
+    need = []
     for p in P.values():
-        if p.side != "top":
-            continue
-        for q in p.parts:
-            for a, b in bosses:
-                br = (a, H - BOSS_DEPTH, b, H)
-                if ov(q["r"], br):
-                    n_under += 1
-                    h = GH_MATED if q["kind"].startswith("GH_") else q["h"]
-                    lim = boss_limit(q["r"][3], H)
-                    if h > lim + 1e-6:
-                        bad.append("%s (%s) %.1f mm under the boss at Xb %.1f..%.1f where %.1f mm is allowed" % (q["ref"], p.id, h, a, b, lim))
+        for ref in ("L101", "L1201"):
+            q = p.part(ref)
+            if q:
+                need.append((ref, q["body"]))
+    for n, r in need:
+        if not any(r[0] >= pr[0] - 1e-6 and r[1] >= pr[1] - 1e-6 and r[2] <= pr[2] + 1e-6 and r[3] <= pr[3] + 1e-6 for pr in prs):
+            bad.append("inductor %s (pad to the pedestal, thermal.md section 5 priority 4 / 5) is not under a pedestal" % n)
+    add("pedestal", bad, "%d pedestal rectangle(s) %s: both power inductors under one; no header, jumper or part counting over %.1f mm inside" % (
+        len(peds), "; ".join("Xb %.1f..%.1f, Yb %.1f..%.1f" % pr for pr in prs), PED_CLEAR))
+
+    bad = []
+    lids = [lb for p in P.values() for lb in p.lids]
+    listed = {b["name"]: (b["xb0"], b["yb0"], b["xb1"], b["yb1"]) for b in L.get("lid_blocks", [])}
+    for lb in lids:
+        r = lb["r"]
+        if lb["name"] not in listed or max(abs(a - b) for a, b in zip(listed[lb["name"]], r)) > 0.02:
+            bad.append("lid block '%s' is not listed in the layout with its rectangle (Xb %.2f..%.2f, Yb %.2f..%.2f)" % (lb["name"], r[0], r[2], r[1], r[3]))
+        if r[2] - r[0] < LID_MIN - 1e-6 or r[3] - r[1] < LID_MIN - 1e-6:
+            bad.append("lid block '%s' is smaller than %.0f x %.0f" % (lb["name"], LID_MIN, LID_MIN))
+        if r[0] < 0 or r[1] < 0 or r[2] > W or r[3] > H:
+            bad.append("lid block '%s' leaves the board" % lb["name"])
+        for p, q in top_parts:
+            if q["h"] > LID_H + 1e-6 and ov(q["body"], r):
+                bad.append("lid block '%s': %s (%s, %.2f mm) is under it, limit %.1f" % (lb["name"], q["ref"], p.id, q["h"], LID_H))
+        for a, b in bosses:
+            if rect_gap(r, (a, H - BOSS_DEPTH, b, H)) < LID_CLEAR - 1e-6:
+                bad.append("lid block '%s' is %.1f mm from the lid boss at Xb %.1f..%.1f (%.0f needed)" % (lb["name"], rect_gap(r, (a, H - BOSS_DEPTH, b, H)), a, b, LID_CLEAR))
+        for s in screws:
+            if pt_rect(s["xb"], s["yb"], r) < SCREW_POST / 2 + LID_CLEAR - 1e-6:
+                bad.append("lid block '%s' is %.1f mm from the post of %s (%.0f needed)" % (lb["name"], pt_rect(s["xb"], s["yb"], r) - SCREW_POST / 2, s["id"], LID_CLEAR))
+    if len(lids) < 3:
+        bad.append("lid blocks: %d found, three FET pairs need one each (charger buck leg, charger boost leg, boost)" % len(lids))
+    add("lid blocks", bad, "%d lid blocks listed, each %.0f x %.0f mm or more, nothing over %.1f mm under them, %.0f mm from bosses and screw posts: %s" % (
+        len(lids), LID_MIN, LID_MIN, LID_H, LID_CLEAR, "; ".join("%s %.1f x %.1f" % (lb["name"], lb["r"][2] - lb["r"][0], lb["r"][3] - lb["r"][1]) for lb in lids)))
+
+    # ---- lid bosses
+    bad, n_under = [], 0
+    for p, q in top_parts:
+        for a, b in bosses:
+            if ov(q["r"], (a, H - BOSS_DEPTH, b, H)):
+                n_under += 1
+                lim = boss_limit(q["r"][3], H)
+                if eff_h(q) > lim + 1e-6:
+                    bad.append("%s (%s) counts %.1f mm under the boss at Xb %.1f..%.1f where %.1f mm is allowed" % (q["ref"], p.id, eff_h(q), a, b, lim))
     if len(bosses) != 2 or any(abs((b - a) - BOSS_W) > 1e-6 for a, b in bosses):
         bad.append("two bosses, each %.0f mm wide, are required" % BOSS_W)
     else:
         d = abs((bosses[1][0] + bosses[1][1]) / 2 - (bosses[0][0] + bosses[0][1]) / 2)
         if not (BOSS_APART[0] - 1e-6 <= d <= BOSS_APART[1] + 1e-6):
             bad.append("boss centres are %.1f mm apart, allowed %.0f to %.0f" % (d, BOSS_APART[0], BOSS_APART[1]))
-    add("bosses", bad, "bosses at Xb %s%s; %d parts under them, all within the boss height" % (
-        " and ".join("%.1f..%.1f" % b for b in bosses), "" if bosses == BOSSES else " (PROPOSED: the enclosure's own positions are 20.5..29.5 and 144.5..153.5)", n_under))
+    add("bosses", bad, "bosses at Xb %s; %d parts under them, all within the boss height" % (" and ".join("%.2f..%.2f" % b for b in bosses), n_under))
 
-    # coin cell path, service USB-C, humidity sensor
+    # ---- corridors (parsed first: several later checks need them)
+    cor = [c for c in L.get("corridors", [])]
+    allrects = []   # (id, net, layer, rect, amps, corridor)
+    for c in cor:
+        layer = {"inner": "inner2"}.get(c.get("layer", "top"), c.get("layer", "top"))
+        c["_layer"] = layer
+        for r in c["rects"]:
+            allrects.append((c["id"], c.get("net", c["id"]), layer, (r["xb0"], r["yb0"], r["xb1"], r["yb1"]), c.get("amps", 0), c))
+
+    # ---- access: coin cell path, service USB-C, humidity sensor
     bad = []
     for p in P.values():
         for k in p.keep:
             if SLIDE in k["what"]:
                 r = k["r"]
                 if r[0] < CU_EDGE - 1e-6 or r[1] < CU_EDGE - 1e-6 or r[2] > W - CU_EDGE + 1e-6 or r[3] > H - CU_EDGE + 1e-6:
-                    bad.append("coin cell slide path leaves the board (Xb %.1f..%.1f, Yb %.1f..%.1f): the cell must slide along the board, not out past the edge" % r)
+                    bad.append("coin cell slide path leaves the board (Xb %.1f..%.1f, Yb %.1f..%.1f)" % r)
                 for i, side, b in boxes:
-                    if side == "top" and i != p.id and ov(r, b) and not any(rv["id"] == i and rv.get("h", 1) == 0 for rv in reserved):
-                        bad.append("coin cell slide path is blocked by %s" % i)
+                    if side == "top" and i != p.id and ov(r, b):
+                        bad.append("coin cell path: %s is in it (nothing of any net may be: bare pads would be bridged by the cell)" % i)
+                for p2, q, d in allpads:
+                    if p2.side == "top" and p2.id != p.id and ov(r, d["r"]):
+                        bad.append("coin cell path: pad %s.%s (%s) is in it" % (q["ref"], d["n"], d["net"]))
+                for cid, net, layer, rr, amps, c in allrects:
+                    if layer == "top" and ov(r, rr):
+                        bad.append("coin cell path: top copper of %s is in it" % cid)
                 for sc in screws:
                     if pt_rect(sc["xb"], sc["yb"], r) < SCREW_KEEP / 2 - 1e-6:
-                        bad.append("coin cell slide path is blocked by the head of %s" % sc["id"])
-        q = p.part("J1801")
-        if q:
-            d = min(q["r"][0], W - q["r"][2], q["r"][1], H - q["r"][3])
-            if d > EDGE + 0.01:
-                bad.append("service USB-C J1801 is %.1f mm from the nearest edge: a right-angle receptacle needs its mating face at a board edge" % d)
-        q = p.part("U1501")
-        if q:
-            d = min(q["r"][0], W - q["r"][2], q["r"][1], H - q["r"][3])
-            if d > EDGE + SHT_EDGE + 1e-6:
-                bad.append("humidity sensor U1501 is %.1f mm from the nearest edge (wanted at an edge behind slots)" % d)
-    add("access", bad, "coin cell path on the board and free; USB-C mating face at a board edge; humidity sensor at a board edge")
+                        bad.append("coin cell path is blocked by the head of %s" % sc["id"])
+                for p2, q in top_parts:
+                    if p2.id != p.id and q["h"] > 0 and rect_gap(q["body"], r) < 1e-6:
+                        bad.append("coin cell path: %s stands in it" % q["ref"])
+    pu, qu = find("J1801")
+    if qu and not qu["kind"].startswith("USBC_V"):
+        d = min(qu["r"][0], W - qu["r"][2], qu["r"][1], H - qu["r"][3])
+        if d > EDGE + 0.01:
+            bad.append("service USB-C J1801 is the right-angle part and is %.1f mm from the nearest edge" % d)
+    ps, qs = find("U1501")
+    hotq = [find(r)[1] for r in HOT_PARTS if find(r)[1]]
+    if qs:
+        d = min(qs["r"][0], W - qs["r"][2], qs["r"][1], H - qs["r"][3])
+        if d > EDGE + SHT_EDGE + 1e-6:
+            bad.append("humidity sensor U1501 is %.1f mm from the nearest edge" % d)
+        if W - qs["cx"] > SHT_VENT_MAX:
+            bad.append("humidity sensor U1501 is %.0f mm from the left (vent) end, limit %.0f (my figure)" % (W - qs["cx"], SHT_VENT_MAX))
+        dh = min(rect_gap(qs["r"], h["r"]) for h in hotq) if hotq else 999
+        if dh < SHT_HOT_MIN:
+            bad.append("humidity sensor U1501 is %.1f mm from a hot part, limit %.0f (my figure)" % (dh, SHT_HOT_MIN))
+    add("access", bad, "coin cell path on the board with no box, pad, top copper or part in it; humidity sensor at an edge, within %.0f mm of the vent end and %.0f mm or more from hot parts; USB-C %s" % (
+        SHT_VENT_MAX, SHT_HOT_MIN, "vertical (lid off; PART CHANGE against the netlist)" if qu and qu["kind"].startswith("USBC_V") else "at an edge"))
 
-
-    # underside
+    # ---- underside
     bad = []
     under = [p for p in P.values() if p.side == "bottom"]
-    if L.get("one_sided") and (under or any(r.get("side") == "bottom" for r in reserved)):
+    if L.get("one_sided") and under:
         bad.append("one-sided option has underside boxes: %s" % ", ".join(p.id for p in under))
     for p in under:
         hm = p.mod["max_height"]["mm"]
@@ -458,90 +614,184 @@ def check(path, mods, show_ports=False):
         b = p.box
         if b[3] > UNDER_YB_MAX + 1e-6:
             bad.append("%s reaches Yb %.1f, over the flat step from Yb %.1f (3.5 mm clear)" % (p.id, b[3], UNDER_YB_MAX))
-        if b[0] < UNDER_END - 1e-6 or b[2] > W - UNDER_END + 1e-6:
-            bad.append("%s is within %.0f mm of a short end" % (p.id, UNDER_END))
-        if band_hit(b, False):
-            bad.append("%s is under the right rail band" % p.id)
-        if band_hit(b, True):
-            bad.append("%s is under the left rail band" % p.id)
-        for i, ref, r in th:
-            if ov(b, r):
-                bad.append("%s is under the through-hole footprint of %s (%s)" % (p.id, ref, i))
-    add("under", bad, ("underside: %s (whole modules, %.1f mm or lower, 1 A or less, no connector, clear of bands, tails, posts)" % (", ".join("%s %.1f mm" % (p.id, p.mod["max_height"]["mm"]) for p in under), UNDER_H_MAX)) if under else "nothing under the board")
+        if band_hit(b, False) or band_hit(b, True):
+            bad.append("%s is under a rail band" % p.id)
+        if b[2] > LEAD_ZONE[0] and hm > UNDER_H_MAX:
+            bad.append("%s is in the lead zone Xb %.0f..%.0f (under %.0f mm clear) and is %.1f mm tall" % (p.id, LEAD_ZONE[0], LEAD_ZONE[1], LEAD_ZONE[2], hm))
+        for p2, q, d in thpads:
+            if p2.side == "top" and rect_gap(b, d["r"]) < 0.5 - 1e-6:
+                bad.append("%s is %.2f mm from a solder joint of %s (%s); 0.5 mm wanted (my figure)" % (p.id, rect_gap(b, d["r"]), q["ref"], p2.id))
+        for cid, net, layer, rr, amps, c in allrects:
+            if layer == "inner2" and ov(b, rr, 1e-4):
+                bad.append("%s has the inner-2 run %s over it: the layer next to underside parts must be solid ground (CRITIC H1)" % (p.id, cid))
+    pb, qb = find("U1001")
+    if qb:
+        sq = (qb["cx"] - PIBUCK_CU / 2, qb["cy"] - PIBUCK_CU / 2, qb["cx"] + PIBUCK_CU / 2, qb["cy"] + PIBUCK_CU / 2)
+        for p in under:
+            for q in p.parts:
+                if ov(sq, q["r"]):
+                    bad.append("%s (%s) is under the Pi buck's %.0f x %.0f mm of bottom copper (thermal.md section 5 priority 7)" % (q["ref"], p.id, PIBUCK_CU, PIBUCK_CU))
+                    break
+        for cid, net, layer, rr, amps, c in allrects:
+            if layer == "bottom" and net != "GND" and ov(sq, rr, 1e-4):
+                bad.append("bottom bus %s runs through the Pi buck's bottom copper" % cid)
+    add("under", bad, ("underside: %s (5.0 mm or lower, 1 A or less, no connector, clear of bands and solder joints, solid inner 2 over them; nothing takes the Pi buck's bottom copper)" % ", ".join("%s %.1f mm" % (p.id, p.mod["max_height"]["mm"]) for p in under)) if under else "nothing under the board; nothing takes the Pi buck's bottom copper")
 
-    # corridors
+    # ---- ground: star point, MCU position
     bad = []
-    cor = L.get("corridors", [])
+    star = L.get("star_ground")
+    pm, qm = find("U801")
+    bm = [(p, q, d) for p, q, d in thpads if q["kind"].startswith("MINIFIT_4") and d["net"] == "GND"]
+    if not star:
+        bad.append("no star ground point in the layout (CRITIC H2)")
+    if not bm:
+        bad.append("battery minus pin not found")
+    if star and bm:
+        d = min(math.hypot(star["xb"] - d_["x"], star["yb"] - d_["y"]) for p, q, d_ in bm)
+        if d > 10.0:
+            bad.append("star ground is %.1f mm from the battery minus pin (10 wanted, my figure)" % d)
+    if qm:
+        if star and pt_rect(star["xb"], star["yb"], qm["r"]) < MCU_STAR_MIN:
+            bad.append("MCU package is %.1f mm from the star ground (limit %.0f, my figure)" % (pt_rect(star["xb"], star["yb"], qm["r"]), MCU_STAR_MIN))
+        for p, q, d_ in bm:
+            if rect_gap(qm["r"], d_["r"]) < MCU_STAR_MIN:
+                bad.append("MCU package is %.1f mm from the battery minus pin (limit %.0f, my figure)" % (rect_gap(qm["r"], d_["r"]), MCU_STAR_MIN))
+                break
+    add("ground", bad, "star ground at (%.1f, %.1f) by the battery minus pin; MCU %.0f mm or more from both" % (star["xb"], star["yb"], MCU_STAR_MIN) if star else "")
+
+    # ---- corridors
+    bad = []
     have = {c["id"] for c in cor}
+    skip = set()
+    if "b13_spares" in dropped:
+        skip |= {"VLOAD_SP", "SP1_OUT", "SP2_OUT"}
     for rid, need, amps in REQUIRED:
-        if rid not in have:
+        if rid not in have and rid not in skip:
             bad.append("required bus %s is missing" % rid)
+    for rid, what in SMALL_LANES:
+        if rid not in have:
+            bad.append("required lane %s is missing (%s)" % (rid, what))
     needs = {r[0]: r for r in REQUIRED}
-    paths = []
-    allrects = []
+    paths, juncs = [], {}
+    cid_of = {c["id"]: c for c in cor}
+    endpts = {}
     for c in cor:
-        need = needs.get(c["id"], (None, c.get("need_mm", 0), c.get("amps", 0)))
-        layer = c.get("layer", "top")
-        want = need[1] if layer in ("top", "bottom") else INNER.get(c["id"])
-        if layer == "inner" and want is None:
-            bad.append("%s: an inner-layer run is not allowed for this net (trace_widths.md: thin inner copper)" % c["id"])
-            continue
-        length = 0.0
-        wmin = 1e9
-        prev = None
+        layer = c["_layer"]
+        outer = layer in ("top", "bottom")
+        amps = c.get("amps", needs.get(c["id"], (0, 0, 0))[2])
+        c["_amps"] = amps
+        want = max(width_for(amps, outer), 0.2)
+        if c["id"] in needs and outer:
+            want = max(want, needs[c["id"]][1] - 0.05) if amps >= needs[c["id"]][2] - 1e-6 else want
+        if c["id"] in needs and amps < needs[c["id"]][2] - 1e-6:
+            bad.append("%s is entered at %.1f A, the design current is %.1f A" % (c["id"], amps, needs[c["id"]][2]))
+        if layer in ("inner1", "inner2") and c.get("net", c["id"]) != "GND" and amps > 3.4 + 1e-6:
+            bad.append("%s: %.1f A on a 0.0152 mm inner layer (trace_widths.md: the big currents stay on the outer layers)" % (c["id"], amps))
+        length, wmin, prev = 0.0, 1e9, None
         for k, r in enumerate(c["rects"]):
             rr = (r["xb0"], r["yb0"], r["xb1"], r["yb1"])
             wd = (rr[3] - rr[1]) if r["flow"] == "x" else (rr[2] - rr[0])
             ln = (rr[2] - rr[0]) if r["flow"] == "x" else (rr[3] - rr[1])
             length += ln
             wmin = min(wmin, wd)
-            if wd < want - 1e-6:
-                bad.append("%s rect %d is %.2f mm wide, needs %.1f" % (c["id"], k, wd, want))
+            # current through this rectangle = its own + every other corridor of the same net and layer that shares copper with it
+            shared = sorted({o[0] for o in allrects if o[0] != c["id"] and o[1] == c.get("net", c["id"]) and o[2] == layer and ov(o[3], rr, 1e-4)})
+            tot = amps + sum(cid_of[o]["_amps"] if "_amps" in cid_of[o] else cid_of[o].get("amps", needs.get(o, (0, 0, 0))[2]) for o in shared)
+            w_need = max(width_for(tot, outer), 0.2) if shared else want
+            if wd < w_need - 0.05:
+                bad.append("%s rect %d is %.2f mm wide and carries %.1f A%s: needs %.1f mm" % (c["id"], k, wd, tot, (" (shared with %s)" % ", ".join(shared)) if shared else "", w_need))
             if rr[0] < CU_EDGE - 1e-6 or rr[1] < CU_EDGE - 1e-6 or rr[2] > W - CU_EDGE + 1e-6 or rr[3] > H - CU_EDGE + 1e-6:
                 bad.append("%s rect %d is closer than %.1f mm to the outline or off the board" % (c["id"], k, CU_EDGE))
-            if layer != "inner":
+            net = c.get("net", c["id"])
+            if layer in ("top", "bottom"):
                 for i, side, b in boxes:
-                    if side == layer and ov(rr, b, 1e-4):
+                    if side == layer and ov(rr, b, 1e-4) and i not in c.get("through", []):
                         bad.append("%s rect %d runs through %s" % (c["id"], k, i))
-                    if "PV" in c["id"] and side == layer and not ov(rr, b, 1e-4) and rect_gap(rr, b) < PV_CLR - 1e-6 and i not in c.get("ends", []):
-                        bad.append("%s rect %d is %.2f mm from %s (PV clearance %.1f)" % (c["id"], k, rect_gap(rr, b), i, PV_CLR))
                 for s in screws:
-                    if pt_rect(s["xb"], s["yb"], rr) < SCREW_KEEP / 2 - 1e-6:
+                    if pt_rect(s["xb"], s["yb"], rr) < (SCREW_KEEP if layer == "top" else SCREW_POST) / 2 - 1e-6:
                         bad.append("%s rect %d crosses the keep-out of %s" % (c["id"], k, s["id"]))
-                if layer == "bottom":
+            if layer == "bottom":
+                for rs in rests:
+                    if pt_rect(rs["xb"], rs["yb"], rr) < REST_D / 2 - 1e-6 and net != "GND":
+                        bad.append("%s rect %d (bottom) runs under rest %s" % (c["id"], k, rs["id"]))
+            if layer != "top":
+                # through-hole joints and courtyards, via fields of power parts
+                for p, q, d in thpads:
+                    if d["net"] != net and rect_gap(rr, d["r"]) < 0.3 - 1e-6:
+                        bad.append("%s rect %d (%s) meets the through-hole pad %s.%s (%s)" % (c["id"], k, layer, q["ref"], d["n"], d["net"]))
+                if net != "GND":
                     for i, ref, b in th:
                         if ov(rr, b, 1e-4) and i not in c.get("ends", []):
-                            bad.append("%s rect %d (bottom layer) runs under the through-hole footprint of %s (%s)" % (c["id"], k, ref, i))
-                    for rs in rests:
-                        if pt_rect(rs["xb"], rs["yb"], rr) < REST_D / 2 - 1e-6:
-                            bad.append("%s rect %d (bottom layer) runs under rest %s" % (c["id"], k, rs["id"]))
-                    for p_ in P.values():
-                        for kz in p_.keep:
-                            if NO_BOTTOM_BUS in kz["what"] and ov(rr, kz["r"], 1e-4):
-                                bad.append("%s rect %d (bottom layer) runs under the contact zone of %s" % (c["id"], k, p_.id))
+                            bad.append("%s rect %d (%s) runs through the through-hole courtyard of %s (%s)" % (c["id"], k, layer, ref, i))
+                    for lb in lids:
+                        if ov(rr, lb["r"], 1e-4):
+                            bad.append("%s rect %d (%s) runs under the thermal-via field of lid block '%s'" % (c["id"], k, layer, lb["name"]))
+                    for p, q in top_parts:
+                        if q["kind"].split("#")[0] in ("HTSSOP20", "SOPWR8", "RGR20", "QFN36_5x6", "RPA10") and ov(rr, q["body"], 1e-4):
+                            bad.append("%s rect %d (%s) runs under the thermal pad / via field of %s" % (c["id"], k, layer, q["ref"]))
+            if "PV" in c["id"] or NV.get(net, 0) > HV_V:
+                for i, side, b in boxes:
+                    if side == layer and not ov(rr, b, 1e-4) and rect_gap(rr, b) < PV_CLR - 1e-6 and i not in c.get("ends", []):
+                        bad.append("%s rect %d is %.2f mm from %s (PV clearance %.1f)" % (c["id"], k, rect_gap(rr, b), i, PV_CLR))
             if prev is not None and rect_gap(prev, rr) > 1e-6:
                 bad.append("%s rect %d does not touch rect %d" % (c["id"], k, k - 1))
             prev = rr
-            allrects.append((c["id"], c.get("net", c["id"]), layer, rr))
-        # ends
+        pts = []
         for end, k in (("from", 0), ("to", -1)):
             e = c[end]
+            r = c["rects"][k]
+            rk = (r["xb0"], r["yb0"], r["xb1"], r["yb1"])
+            if "junction" in e:
+                juncs.setdefault(e["junction"], {"in": [], "out": []})["in" if end == "to" else "out"].append(c)
+                jp = L.get("junctions", {}).get(e["junction"])
+                if not jp:
+                    bad.append("%s: junction %s is not in the layout" % (c["id"], e["junction"]))
+                    continue
+                if pt_rect(jp[0], jp[1], rk) > 1.0:
+                    bad.append("%s: junction %s at (%.1f, %.1f) is %.1f mm from the corridor" % (c["id"], e["junction"], jp[0], jp[1], pt_rect(jp[0], jp[1], rk)))
+                pts.append(tuple(jp))
+                continue
             if e["module"] not in P:
                 bad.append("%s: %s module %s is not placed" % (c["id"], end, e["module"]))
                 continue
+            pm_ = P[e["module"]]
+            if "net" in e:   # ends on the pads of a net of that module (nearest pad to the corridor end)
+                cand = [(pt_rect(d["x"], d["y"], rk), d) for q in pm_.parts for d in q["pads"] if d["net"] == e["net"] and (not e.get("ref") or q["ref"] == e["ref"])]
+                if not cand:
+                    bad.append("%s: %s has no pad on net %s" % (c["id"], e["module"], e["net"]))
+                    continue
+                dmin, dd = min(cand, key=lambda t: t[0])
+                if dmin > 1.0:
+                    bad.append("%s: nearest %s pad of %s is %.1f mm from the corridor end" % (c["id"], e["net"], e["module"], dmin))
+                pts.append((dd["x"], dd["y"]))
+                continue
             try:
-                pp = P[e["module"]].port(e["port"])
+                pp = pm_.port(e["port"])
             except KeyError as ex:
                 bad.append(str(ex))
                 continue
-            r = c["rects"][k]
-            d = pt_rect(pp["bx"], pp["by"], (r["xb0"], r["yb0"], r["xb1"], r["yb1"]))
-            if d > 1.0 + (0.0 if layer == "top" else 0.0):
+            d = pt_rect(pp["bx"], pp["by"], rk)
+            if d > 1.0:
                 bad.append("%s: %s port '%s' of %s at (%.1f, %.1f) is %.1f mm from the corridor" % (c["id"], end, e["port"], e["module"], pp["bx"], pp["by"], d))
-        amps = need[2] or c.get("amps", 0)
+            pts.append((pp["bx"], pp["by"]))
+        endpts[c["id"]] = pts
+        if len(pts) == 2 and c.get("net", c["id"]) != "GND":
+            man = abs(pts[0][0] - pts[1][0]) + abs(pts[0][1] - pts[1][1])
+            if length > DETOUR[0] * man + DETOUR[1]:
+                bad.append("%s is %.0f mm long for ports %.0f mm apart (limit %.1f x + %.0f, my figure)" % (c["id"], length, man, DETOUR[0], DETOUR[1]))
+        t_cu = T_OUT if outer else T_IN
         wuse = wmin if wmin < 1e8 else 0
-        rr_ = RHO * (length / 1000.0) / ((want / 1000.0) * (T_CU if layer != "inner" else 15.2e-6)) if want else 0
-        paths.append((c["id"], layer, want, wuse, length, amps, rr_ * 1000, rr_ * amps * 1000, rr_ * amps * amps))
+        rr_ = RHO * (length / 1000.0) / ((max(wuse, 0.01) / 1000.0) * (t_cu / 1000.0)) if wuse else 0
+        paths.append((c["id"], layer, want, wuse, length, amps, rr_ * 1000, rr_ * amps * 1000, rr_ * amps * amps, c.get("returns_for")))
+    for j, v in juncs.items():
+        if len(v["in"]) == 1:
+            out_sum = sum(o["_amps"] for o in v["out"])
+            lim = v["in"][0].get("limit_A")
+            want_a = min(out_sum, lim) if lim else out_sum
+            if v["in"][0]["_amps"] < want_a - 1e-6:
+                bad.append("junction %s: %s feeds it at %.1f A, the branches take %.1f A%s" % (j, v["in"][0]["id"], v["in"][0]["_amps"], out_sum, (" (limited to %.1f A: %s)" % (lim, v["in"][0].get("limit_src", "?"))) if lim else ""))
+        else:
+            bad.append("junction %s has %d feeders, exactly one wanted" % (j, len(v["in"])))
     for a in range(len(allrects)):
         for b in range(a + 1, len(allrects)):
             A, B = allrects[a], allrects[b]
@@ -549,13 +799,128 @@ def check(path, mods, show_ports=False):
                 continue
             if ov(A[3], B[3], 1e-4):
                 bad.append("%s and %s overlap on %s" % (A[0], B[0], A[2]))
-            elif ("PV" in A[0] or "PV" in B[0]) and rect_gap(A[3], B[3]) < PV_CLR - 1e-6:
+            elif (NV.get(A[1], 0) > HV_V or NV.get(B[1], 0) > HV_V or "PV" in A[0] or "PV" in B[0]) and rect_gap(A[3], B[3]) < PV_CLR - 1e-6:
                 bad.append("%s and %s are %.2f mm apart (PV clearance %.1f)" % (A[0], B[0], rect_gap(A[3], B[3]), PV_CLR))
-    add("corridors", bad, "%d buses, %d rectangles: free of boxes, wide enough, joined to their ports" % (len(cor), len(allrects)))
+    add("corridors", bad, "%d corridors, %d rectangles: free of boxes on their layer, wide enough for the SUM of the currents on shared copper, clear of through-hole joints and via fields, joined to their ports" % (len(cor), len(allrects)))
 
-    # lead headers
+    # ---- returns: every power bus has a ground return; bottom ground fill stays in one piece
     bad = []
-    leads = []
+    covered = {}
+    for c in cor:
+        if c.get("net", c["id"]) == "GND":
+            for b in c.get("returns_for", []):
+                covered.setdefault(b, []).append(c)
+    plen = {pp[0]: pp[4] for pp in paths}
+    for c in cor:
+        net = c.get("net", c["id"])
+        if net == "GND" or c["_amps"] < 1.0:
+            continue
+        rets = covered.get(c["id"], [])
+        if not rets:
+            bad.append("%s (%.1f A) has no ground-return corridor" % (c["id"], c["_amps"]))
+            continue
+        if sum(r["_amps"] for r in rets) < c["_amps"] - 1e-6:
+            bad.append("%s (%.1f A): its return corridors are sized for %.1f A" % (c["id"], c["_amps"], sum(r["_amps"] for r in rets)))
+        for r in rets:
+            if plen[r["id"]] > RETURN_LEN[0] * sum(plen[b] for b in r.get("returns_for", []) if b in plen) + RETURN_LEN[1]:
+                bad.append("return %s is %.0f mm long for %.0f mm of bus (limit %.1f x + %.0f, my figure)" % (r["id"], plen[r["id"]], sum(plen[b] for b in r.get("returns_for", []) if b in plen), RETURN_LEN[0], RETURN_LEN[1]))
+    # bottom ground fill connectivity, 1 mm grid
+    nx, ny = int(W), int(H)
+    blocked = [[False] * nx for _ in range(ny)]
+    obst = [rr for cid, net, layer, rr, amps, c in allrects if layer == "bottom" and net != "GND"]
+    obst += [(d["r"][0] - 0.3, d["r"][1] - 0.3, d["r"][2] + 0.3, d["r"][3] + 0.3) for p, q, d in thpads if d["net"] != "GND"]
+    obst += [(s["xb"] - SCREW_POST / 2, s["yb"] - SCREW_POST / 2, s["xb"] + SCREW_POST / 2, s["yb"] + SCREW_POST / 2) for s in screws]
+    for iy in range(ny):
+        for ix in range(nx):
+            cx, cy = ix + 0.5, iy + 0.5
+            if cx < CU_EDGE or cy < CU_EDGE or cx > W - CU_EDGE or cy > H - CU_EDGE:
+                blocked[iy][ix] = True
+                continue
+            for o in obst:
+                if o[0] - 0.25 <= cx <= o[2] + 0.25 and o[1] - 0.25 <= cy <= o[3] + 0.25:
+                    blocked[iy][ix] = True
+                    break
+    seen = [[False] * nx for _ in range(ny)]
+    regions = []
+    for iy in range(ny):
+        for ix in range(nx):
+            if blocked[iy][ix] or seen[iy][ix]:
+                continue
+            stack, n, sx_, sy_ = [(ix, iy)], 0, 0, 0
+            seen[iy][ix] = True
+            while stack:
+                x, y = stack.pop()
+                n += 1
+                sx_ += x
+                sy_ += y
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    x2, y2 = x + dx, y + dy
+                    if 0 <= x2 < nx and 0 <= y2 < ny and not blocked[y2][x2] and not seen[y2][x2]:
+                        seen[y2][x2] = True
+                        stack.append((x2, y2))
+            regions.append((n, sx_ / n + 0.5, sy_ / n + 0.5))
+    regions.sort(reverse=True)
+    big = [r for r in regions if r[0] >= GND_ISLAND]
+    if len(big) > 1:
+        bad.append("the bottom ground fill is cut into %d regions of %.0f mm2 or more by bottom-layer buses: %s" % (len(big), GND_ISLAND, "; ".join("%d mm2 round (%.0f, %.0f)" % r for r in big[:5])))
+    add("returns", bad, "every bus of 1 A or more has a ground-return corridor sized for its current; bottom ground fill in one piece on a 1 mm grid (%d slivers under %.0f mm2 ignored)" % (len(regions) - len(big), GND_ISLAND))
+
+    # ---- flow: no power path doubles back (mega prompt 19.1)
+    bad = []
+    for ch in L.get("chains", []):
+        pts = []
+        for cid in ch["buses"]:
+            if cid in endpts and len(endpts[cid]) == 2:
+                pts += endpts[cid]
+            elif cid not in skip:
+                bad.append("chain '%s': bus %s is missing or unjoined" % (ch["name"], cid))
+        if len(pts) >= 2:
+            tot = sum(abs(b[0] - a[0]) for a, b in zip(pts, pts[1:]))
+            back = (tot - abs(pts[-1][0] - pts[0][0])) / 2
+            ch["_back"] = back
+            if back > DOUBLE_BACK:
+                bad.append("chain '%s' runs back %.0f mm along Xb (limit %.0f, my figure)" % (ch["name"], back, DOUBLE_BACK))
+    if not L.get("chains"):
+        bad.append("no power chains in the layout: one-way flow cannot be tested")
+    add("flow", bad, "power chains: " + "; ".join("%s back %.0f mm" % (ch["name"], ch.get("_back", 0)) for ch in L.get("chains", [])))
+
+    # ---- zones: hot blocks apart, quiet parts away from switch nodes, PV voltage away from low-voltage connectors
+    bad = []
+    hot = [p for p in P.values() if p.pl["module"].startswith(HOT_MODS)]
+    for a in range(len(hot)):
+        for b in range(a + 1, len(hot)):
+            A, B = hot[a], hot[b]
+            g = rect_gap(A.box, B.box) if A.side == B.side else (0.0 if ov(A.box, B.box) else rect_gap(A.box, B.box))
+            if g < HOT_GAP - 1e-6:
+                bad.append("hot blocks %s and %s are %.1f mm apart%s (limit %.0f, my figure)" % (A.id, B.id, g, " (through the board)" if A.side != B.side else "", HOT_GAP))
+    sw = [(r, find(r)) for r in SWITCH_NODE_PARTS]
+    quiet = []
+    for ref, label in (("Y801", "MCU crystal"), ("C817", "MCU ADC supply"), ("U465", "port ADC"), ("U501", "INA228")):
+        p, q = find(ref)
+        if not q:
+            continue
+        ds = sorted((rect_gap(q["r"], s[1][1]["r"]), s[0]) for s in sw if s[1][1])
+        quiet.append((label, ref, p.side, ds[0][1], ds[0][0]))
+        if ds[0][0] < QUIET_MIN:
+            bad.append("%s %s is %.1f mm from the switch-node part %s (limit %.0f, my figure)" % (label, ref, ds[0][0], ds[0][1], QUIET_MIN))
+    hv = [(p, q, d) for p, q, d in allpads if NV.get(d["net"], 0) > HV_V]
+    lvc = [(p, q, d) for p, q, d in allpads if q["kind"].startswith(("MINIFIT", "MICROFIT", "GH_", "USBC", "HDR2", "PADS4")) and NV.get(d["net"], 0) <= HV_V]
+    gaps = {}
+    for p, q, d in hv:
+        for p2, q2, d2 in lvc:
+            if q2["ref"] == q["ref"]:
+                continue
+            g = rect_gap(d["r"], d2["r"])
+            if g < gaps.get(q2["ref"], (1e9,))[0]:
+                gaps[q2["ref"]] = (g, q["ref"], d["net"], p2.id)
+    for ref, (g, r2, net, mid) in sorted(gaps.items(), key=lambda t: t[1][0]):
+        if g < HV_CONN_GAP - 1e-6:
+            bad.append("PV-voltage pad of %s (%s) is %.1f mm from a pad of the low-voltage connector %s in %s (limit %.0f, my figure; creepage for 60 V coated is NOT SET in the SPEC)" % (r2, net, g, ref, mid, HV_CONN_GAP))
+    add("zones", bad, "hot blocks %.0f mm or more apart; crystal / ADC parts %.0f mm or more from switch-node parts; PV-voltage pads %.0f mm or more from low-voltage connector pads (nearest: %s)" % (
+        HOT_GAP, QUIET_MIN, HV_CONN_GAP, "; ".join("%s %.1f mm from %s" % (ref, v[0], v[1]) for ref, v in sorted(gaps.items(), key=lambda t: t[1][0])[:4])))
+
+    # ---- leads
+    bad, leads = [], []
     for ld in L.get("leads", []):
         p = P.get(ld["module"])
         q = p.part(ld["ref"]) if p else None
@@ -563,10 +928,13 @@ def check(path, mods, show_ports=False):
             bad.append("lead header %s / %s not placed" % (ld["module"], ld["ref"]))
             continue
         d = math.hypot(q["cx"] - ld["start"][0], q["cy"] - ld["start"][1])
-        leads.append((ld["ref"], ld["what"], q["cx"], q["cy"], ld["start"], d))
+        leads.append((q["ref"], ld["what"], q["cx"], q["cy"], ld["start"], d))
         if d > ld.get("max_mm", LEAD_MAX):
-            bad.append("%s (%s) is %.0f mm from where its lead starts (limit %.0f)" % (ld["ref"], ld["what"], d, ld.get("max_mm", LEAD_MAX)))
-    add("leads", bad, "%d small-signal lead headers within reach of their lead's start point" % len(leads))
+            bad.append("%s (%s) is %.0f mm from where its lead starts (limit %.0f)" % (q["ref"], ld["what"], d, ld.get("max_mm", LEAD_MAX)))
+    ghs = {q["ref"] for p, q in top_parts if q["kind"].startswith("GH_")}
+    for r in sorted(ghs - {l[0] for l in leads} - {n_["ref"] for n_ in L.get("no_lead", [])}):
+        bad.append("lead header %s has no lead entry in the layout" % r)
+    add("leads", bad, "%d lead headers within %.0f mm (my figure) of where their lead starts" % (len(leads), LEAD_MAX))
 
     # ---------- report
     top_a = sum((b[2] - b[0]) * (b[3] - b[1]) for i, s, b in boxes if s == "top")
@@ -576,90 +944,50 @@ def check(path, mods, show_ports=False):
     ok = all(r[1] for r in res)
     print("=" * 100)
     print("%s  (%s)   board %.1f x %.1f = %.0f mm2" % (os.path.basename(path), L.get("title", ""), W, H, area))
-    print("%-10s %-5s %s" % ("check", "", "detail"))
     for n, o, d in res:
-        print("%-10s %-5s %s" % (n, "PASS" if o else "FAIL", d))
-    print("fill: top boxes %.0f mm2 = %.1f %% of the board; with top corridors (%.0f mm2) %.1f %%; underside boxes %.0f mm2" % (
-        top_a, 100 * top_a / area, cor_a, 100 * (top_a + cor_a) / area, bot_a))
+        print("%-11s %-5s %s" % (n, "PASS" if o else "FAIL", d))
+    print("fill: top boxes %.0f mm2 = %.1f %% of the board; with top corridors (%.0f mm2) %.1f %%; underside boxes %.0f mm2" % (top_a, 100 * top_a / area, cor_a, 100 * (top_a + cor_a) / area, bot_a))
     print("\nconnector spans along the lower edge:")
-    for i, a, b, st, y1 in sorted(spans, key=lambda t: t[1]):
+    for i, a, b, st, y1 in sp:
         print("  %-14s Xb %6.2f .. %6.2f  footprint to Yb %5.2f  %s" % (i, a, b, y1, st))
-    print("tall parts (over %.1f mm):" % TALL)
-    for ref, h, x, y, mid in sorted(tall, key=lambda t: t[2]):
-        print("  %-6s %4.1f mm at Xb %6.1f, Yb %5.1f  (%s)" % (ref, h, x, y, mid))
-    print("bus paths (width on the layer named; drop and loss at the design current, 20 C, [calc]):")
-    for cid, layer, want, wuse, ln, amps, mo, mv, wl in paths:
-        print("  %-12s %-5s need %4.1f mm, narrowest %5.2f mm, length %6.1f mm, %4.1f A: %5.2f mohm, %5.1f mV, %4.2f W" % (cid, layer, want, wuse, ln, amps, mo, mv, wl))
+    print("parts counting over 5.0 mm (mega prompt 1.4; GH top entry = %.1f mated + %.0f wire):" % (GH_MATED, WIRE_ALLOW))
+    for ref, h, eh, x, y, mid, side in sorted(tall, key=lambda t: (-t[2], t[3])):
+        print("  %-6s %4.1f mm%s at Xb %6.1f, Yb %5.1f  (%s, %s)" % (ref, h, (" (counts %.1f)" % eh) if eh != h else "", x, y, mid, side))
+    print("lid blocks:")
+    for lb in lids:
+        print("  %-34s Xb %6.2f..%6.2f, Yb %5.2f..%5.2f  %.1f x %.1f mm" % ((lb["name"],) + (lb["r"][0], lb["r"][2], lb["r"][1], lb["r"][3]) + (lb["r"][2] - lb["r"][0], lb["r"][3] - lb["r"][1])))
+    print("bus paths (drop and loss at the corridor's current over its narrowest width, 20 C, [calc]):")
+    for cid, layer, want, wuse, ln, amps, mo, mv, wl, rf in paths:
+        print("  %-13s %-6s need %4.1f mm, narrowest %5.2f mm, length %6.1f mm, %4.1f A: %5.2f mohm, %5.1f mV, %4.2f W%s" % (cid, layer, want, wuse, ln, amps, mo, mv, wl, ("  return of " + ", ".join(rf)) if rf else ""))
     print("lead headers:")
     for ref, what, x, y, st, d in leads:
-        print("  %-6s %-22s at Xb %6.1f, Yb %5.1f; lead starts at (%.0f, %.0f): %.0f mm" % (ref, what, x, y, st[0], st[1], d))
-    # distances asked for by the order rules
-    def find(ref):
-        for p in P.values():
-            q = p.part(ref)
-            if q:
-                return p, q
-        return None, None
-    sw = [(r, find(r)) for r in SWITCH_NODE_PARTS]
-    print("distances (plan view, courtyard to courtyard):")
-    for ref, label in (("Y801", "MCU crystal"), ("C817", "MCU ADC supply pin 59 (ADC inputs 52-58 beside it)"), ("U465", "port ADC ADS1115"), ("U501", "INA228"), ("U1501", "humidity sensor")):
-        p, q = find(ref)
-        if not q:
-            continue
-        ds = sorted((rect_gap(q["r"], s[1][1]["r"]), s[0], s[1][0].side) for s in sw if s[1][1])
-        d, r2, side2 = ds[0]
-        print("  %-48s %-6s (%s) to nearest switch-node part %s (%s side): %.1f mm" % (label, ref, p.side, r2, side2, d))
-    p, q = find("U1501")
-    if q:
-        hot = sorted((rect_gap(q["r"], find(r)[1]["r"]), r) for r in HOT_PARTS if find(r)[1])
-        cd = sorted((rect_gap(q["r"], r[3]), r[0]) for r in allrects) or [(0, "-")]
-        edge = min(q["r"][0], W - q["r"][2], q["r"][1], H - q["r"][3])
-        print("  humidity sensor: %.1f mm from the nearest board edge, %.1f mm from the nearest hot part (%s), %.1f mm from the nearest bus rectangle (%s)" % (edge, hot[0][0], hot[0][1], cd[0][0], cd[0][1]))
-    pvb = [(i, b) for i, s, b in boxes if i in ("conn_pv", "pv")] + [(r[0], r[3]) for r in allrects if "PV" in r[0]]
-    for p_ in P.values():
-        if p_.edge_y is not None and p_.id != "conn_pv" or any(q["kind"].startswith("GH_") for q in p_.parts):
-            gh = [q["r"] for q in p_.parts if q["kind"].startswith(("GH_", "MINIFIT", "MICROFIT"))]
-            d = min(rect_gap(g, b) for g in gh for i, b in pvb) if gh and pvb else None
-            if d is not None and d < 30:
-                print("  52 V PV copper / parts to the connector in %-14s %.1f mm" % (p_.id + ":", d))
+        print("  %-6s %-40s at Xb %6.1f, Yb %5.1f; lead starts at (%.0f, %.0f): %.0f mm" % (ref, what, x, y, st[0], st[1], d))
+    print("distances (plan view):")
+    for label, ref, side, r2, d in quiet:
+        print("  %-16s %-5s (%s) to the nearest switch-node part %s: %.1f mm" % (label, ref, side, r2, d))
+    if qs:
+        cd = sorted((rect_gap(qs["r"], r[3]), r[0]) for r in allrects) or [(0, "-")]
+        print("  humidity sensor at Xb %.1f, Yb %.1f: %.1f mm from the left end, %.1f mm from the nearest hot part, %.1f mm from the nearest bus (%s)" % (
+            qs["cx"], qs["cy"], W - qs["cx"], min(rect_gap(qs["r"], h["r"]) for h in hotq) if hotq else -1, cd[0][0], cd[0][1]))
+    for ref, (g, r2, net, mid) in sorted(gaps.items(), key=lambda t: t[1][0])[:8]:
+        print("  PV-voltage pad (%s, %s) to low-voltage connector %s (%s): %.1f mm" % (r2, net, ref, mid, g))
+    if qm and bm:
+        print("  MCU package to the battery minus pin: %.1f mm%s" % (min(rect_gap(qm["r"], d_["r"]) for p, q, d_ in bm), (", to the star ground: %.1f mm" % pt_rect(star["xb"], star["yb"], qm["r"])) if star else ""))
     fets = [find(r)[1] for r in ("Q101", "Q102", "Q103", "Q104") if find(r)[1]]
     if fets:
         cx = sum(f["cx"] for f in fets) / len(fets)
         cy = sum(f["cy"] for f in fets) / len(fets)
         print("  charger FET group centre Xb %.1f, Yb %.1f: %.0f mm from the Pi processor post at (%.1f, %.1f)" % (cx, cy, math.hypot(cx - PI_POST[0], cy - PI_POST[1]), PI_POST[0], PI_POST[1]))
-    pp = P.get("conn_pi")
-    if pp:
-        print("  Pi harness header Xb %.1f..%.1f (wanted about %.0f..%.0f)" % (pp.x0, pp.x1, PI_HEADER_WANT[0], PI_HEADER_WANT[1]))
     if show_ports:
         print("ports (board frame):")
         for p in P.values():
-            print("  %-12s %-16s %-6s rot %3d mirror %-5s box Xb %6.2f..%6.2f Yb %5.2f..%5.2f" % (p.id, p.pl["module"], p.side, p.rot, p.mirror, p.box[0], p.box[2], p.box[1], p.box[3]))
+            print("  %-12s %-16s %-6s rot %3d box Xb %6.2f..%6.2f Yb %5.2f..%5.2f" % (p.id, p.pl["module"], p.side, p.rot, p.box[0], p.box[2], p.box[1], p.box[3]))
             for q in p.ports:
                 print("      (%6.2f, %5.2f) %s A  %s" % (q["bx"], q["by"], q["current_A"], q["net"][:70]))
-    wi = L.get("screws_if_allowed_in_module_routing_room")
-    if wi:
-        tparts = [(p_.id, q) for p_ in P.values() if p_.side == "top" for q in p_.parts]
-        clr = min(pt_rect(s_["xb"], s_["yb"], q["r"]) for s_ in wi for i_, q in tparts)
-        far2, wh2 = 0.0, None
-        yy = 0.0
-        while yy <= H + 1e-9:
-            xx = 0.0
-            while xx <= W + 1e-9:
-                d_ = min(math.hypot(xx - s_["xb"], yy - s_["yb"]) for s_ in wi)
-                if d_ > far2:
-                    far2, wh2 = d_, (xx, yy)
-                xx += 1.0
-            yy += 1.0 if yy + 1.0 <= H or yy >= H else H - yy
-        ins = [s_ for s_ in wi if s_.get("inside") not in (None, "free board")]
-        print("WHAT-IF, not part of the verdict: %d screws, %d of them inside a module's box in its routing room (%s): nearest part courtyard %.2f mm from a screw centre (keep-out radius %.2f), "
-              "furthest board point %.1f mm from a screw at (Xb %.0f, Yb %.0f) (limit %.0f); %.0f mm2 of routing room given up"
-              % (len(wi), len(ins), ", ".join(sorted({s_["inside"] for s_ in ins})), clr, SCREW_KEEP / 2, far2, wh2[0], wh2[1], SCREW_REACH, len(ins) * math.pi * (SCREW_KEEP / 2) ** 2))
     for nl in L.get("no_lead", []):
-        print("NO LEAD: %s (%s / %s), %.0f mm2 of board" % (nl["what"], nl["module"], nl["ref"], nl.get("area_mm2", 0)))
-    for u_ in L.get("unplaced", []):
-        print("UNPLACED: %s: %s" % (u_["module"], u_["why"]))
+        print("NO LEAD: %s (%s / %s)" % (nl["what"], nl["module"], nl["ref"]))
     print("RESULT %s: %s" % (L.get("option", "?"), "PASS" if ok else "FAIL (%s)" % ", ".join(n for n, o, d in res if not o)))
-    draw(path, L, P, reserved, boxes, th, ok)
+    draw(path, L, P, reserved, boxes, th, ok, lids)
     return ok, dict(option=L.get("option"), H=H, fill=100 * top_a / area, fill_c=100 * (top_a + cor_a) / area, ok=ok,
                     fails=[n for n, o, d in res if not o], paths=paths, under=[p.id for p in under], far=far)
 
@@ -670,7 +998,7 @@ NETCOL = {"PV": "#d97706", "VBAT": "#7c3aed", "BATA": "#7c3aed", "BAT_": "#b91c1
           "SL_O": "#be185d", "5V_P": "#15803d", "SP1_": "#525252", "SP2_": "#525252"}
 
 
-def draw(path, L, P, reserved, boxes, th, ok):
+def draw(path, L, P, reserved, boxes, th, ok, lids=()):
     H, W = L["board"]["h"], L["board"]["w"]
     S, M = 8.0, 60.0
     below = 30.0   # mm drawn below the lower edge for the plug-room stretches
@@ -693,9 +1021,9 @@ def draw(path, L, P, reserved, boxes, th, ok):
     o.append('<text x="%.0f" y="28" font-size="20">Option %s: %s. Board %.1f x %.1f mm, seen from the part side (Xb 0 at the right). %s</text>' % (
         M, L.get("option", ""), L.get("title", ""), W, H, "CHECK PASS" if ok else "CHECK FAIL"))
     o.append('<text x="%.0f" y="50" font-size="13" fill="#444">solid = top side, dashed blue = under the board, hatched pink = rail bands (no underside parts), grey hatch = lid-screw boss, '
-             'red outline = pedestal 9.0 mm, coloured strips = bus corridors, red squares = parts over 9.0 mm, + = screw, o = rest</text>')
+             'red outline = pedestal 9.0 mm, coloured strips = bus corridors (green = ground returns, dashed = not on top), yellow = lid blocks, red squares = parts over 9.0 mm, + = screw, o = rest</text>')
     o.append(R((0, 0, W, H), fill="#ffffff", stroke="#111", stroke_width=2))
-    if H > DEPTH_NOW:
+    if False:
         o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#888" stroke-dasharray="8 5"/>' % (X(0), Y(DEPTH_NOW), X(W), Y(DEPTH_NOW)))
         o.append(T(W - 1, DEPTH_NOW + 0.4, "today's top edge Yb 66.5", 10, "#666", "start"))
     if H > DEPTH_MAX:
@@ -722,6 +1050,8 @@ def draw(path, L, P, reserved, boxes, th, ok):
     for c in L.get("corridors", []):
         col = NETCOL.get(c["id"][:4], NETCOL.get(c["id"][:2], "#444"))
         for r in c["rects"]:
+            if c.get("net") == "GND":
+                col = "#16a34a"
             o.append(R((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), fill=col, fill_opacity=0.45 if c.get("layer", "top") == "top" else 0.15, stroke=col,
                        stroke_width=1, stroke_dasharray="" if c.get("layer", "top") == "top" else "4 3"))
         r = c["rects"][len(c["rects"]) // 2]
@@ -759,6 +1089,13 @@ def draw(path, L, P, reserved, boxes, th, ok):
             if SLIDE in k["what"]:
                 o.append(R(k["r"], fill="none", stroke="#0e7490", stroke_width=1.5, stroke_dasharray="3 3"))
                 o.append(T((k["r"][0] + k["r"][2]) / 2, (k["r"][1] + k["r"][3]) / 2, "coin cell path", 8, "#0e7490"))
+    for lb in lids:
+        o.append(R(lb["r"], fill="#fde047", fill_opacity=0.35, stroke="#a16207", stroke_width=2))
+        o.append(T((lb["r"][0] + lb["r"][2]) / 2, lb["r"][3] - 1.4, "lid block", 8, "#713f12"))
+    if L.get("star_ground"):
+        sg = L["star_ground"]
+        o.append('<path d="M%.1f %.1f l8 14 l-16 0 z" fill="#16a34a"/>' % (X(sg["xb"]), Y(sg["yb"]) - 9))
+        o.append(T(sg["xb"], sg["yb"] - 2.2, "star ground", 9, "#166534"))
     for s in L.get("screws", []):
         o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#fff" fill-opacity="0.7" stroke="#111" stroke-width="1.5"/>' % (X(s["xb"]), Y(s["yb"]), SCREW_KEEP / 2 * S))
         o.append('<path d="M%.1f %.1f h16 M%.1f %.1f v16" stroke="#111" stroke-width="1.5"/>' % (X(s["xb"]) - 8, Y(s["yb"]), X(s["xb"]), Y(s["yb"]) - 8))

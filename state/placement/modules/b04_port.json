@@ -38,7 +38,29 @@
    "rot": 0,
    "side": "top",
    "why": "port shunt on the bus side of the FETs: W end = BAT_BANK, E end = FETs; Kelvin pair from the inner pad edges to the INA186 below (ina186 layout items 1, 3)",
-   "role": "port 1 current shunt RSH, bus side of the FETs; terminal 1 = bus, terminal 2 = Q401 drain "
+   "role": "port 1 current shunt RSH, bus side of the FETs; terminal 1 = bus, terminal 2 = Q401 drain ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 1.775,
+     "y": 15.605,
+     "w": 3.05,
+     "h": 3.68,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_SH",
+     "x": 6.095,
+     "y": 15.605,
+     "w": 3.05,
+     "h": 3.68,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:R_Shunt_Vishay_WSL2512_0R001-0R0049 (kicad/dome-a-core/libs/dome-a-local.pretty/R_Shunt_Vishay_WSL2512_0R001-0R0049.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "Q401",
@@ -58,7 +80,56 @@
    "rot": 180,
    "side": "top",
    "why": "switch FET, bus side: drain W at the shunt, source (common node) E",
-   "role": "port 1 switch FET, bus side (calc Q1): drain to the shunt, source to SRC"
+   "role": "port 1 switch FET, bus side (calc Q1): drain to the shunt, source to SRC",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_SRC",
+     "x": 14.425,
+     "y": 13.695,
+     "w": 1.0,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_SRC",
+     "x": 14.425,
+     "y": 14.965,
+     "w": 1.0,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "P1_SRC",
+     "x": 14.425,
+     "y": 16.235,
+     "w": 1.0,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "P1_GATE",
+     "x": 14.425,
+     "y": 17.505,
+     "w": 1.0,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "P1_SH",
+     "x": 10.725,
+     "y": 15.6,
+     "w": 4.4,
+     "h": 4.4,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm (kicad/dome-a-core/libs/dome-a-local.pretty/Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm.kicad_mod), turned 270",
+   "pad_flag": ""
   },
   {
    "ref": "Q402",
@@ -78,7 +149,56 @@
    "rot": 0,
    "side": "top",
    "why": "switch FET, port side: source W against Q401's source, drain (port) E",
-   "role": "port 1 switch FET, port side (calc Q2): source to SRC, drain to the port"
+   "role": "port 1 switch FET, port side (calc Q2): source to SRC, drain to the port",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_SRC",
+     "x": 16.235,
+     "y": 17.515,
+     "w": 1.0,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_SRC",
+     "x": 16.235,
+     "y": 16.245,
+     "w": 1.0,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "P1_SRC",
+     "x": 16.235,
+     "y": 14.975,
+     "w": 1.0,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "P1_GATE",
+     "x": 16.235,
+     "y": 13.705,
+     "w": 1.0,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "P1_PORT",
+     "x": 19.935,
+     "y": 15.61,
+     "w": 4.4,
+     "h": 4.4,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm (kicad/dome-a-core/libs/dome-a-local.pretty/Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm.kicad_mod), turned 270",
+   "pad_flag": ""
   },
   {
    "ref": "D401",
@@ -98,7 +218,29 @@
    "rot": 0,
    "side": "top",
    "why": "port TVS at the port side, in line on the way to the dock header (16.2)",
-   "role": "port 1 TVS, bidirectional, at the port connector"
+   "role": "port 1 TVS, bidirectional, at the port connector",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_PORT",
+     "x": 24.29,
+     "y": 15.05,
+     "w": 2.5,
+     "h": 3.3,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 31.09,
+     "y": 15.05,
+     "w": 2.5,
+     "h": 3.3,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "U401",
@@ -118,7 +260,83 @@
    "rot": 0,
    "side": "top",
    "why": "switch controller directly under the common-source junction: GATE / SRC short to both FETs (lm74502 layout items 2, 5; Figure 11-1)",
-   "role": "port 1 switch controller"
+   "role": "port 1 switch controller",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_EN_UVLO",
+     "x": 14.07,
+     "y": 11.775,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 14.07,
+     "y": 11.125,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": null,
+     "x": 14.07,
+     "y": 10.475,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "P1_VCAP",
+     "x": 14.07,
+     "y": 9.825,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "P1_SH",
+     "x": 16.59,
+     "y": 9.825,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "P1_GATE",
+     "x": 16.59,
+     "y": 10.475,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "P1_OV",
+     "x": 16.59,
+     "y": 11.125,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "P1_SRC",
+     "x": 16.59,
+     "y": 11.775,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL (kicad/dome-a-core/libs/copper-lcsc.pretty/SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL.kicad_mod), turned 270",
+   "pad_flag": ""
   },
   {
    "ref": "C402",
@@ -138,7 +356,29 @@
    "rot": 0,
    "side": "top",
    "why": "VS bypass at pin 5 (layout item 1)",
-   "role": "U401 VS bypass (pin 5 to GND)"
+   "role": "U401 VS bypass (pin 5 to GND)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_SH",
+     "x": 17.995,
+     "y": 9.82,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 19.545,
+     "y": 9.82,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C401",
@@ -158,7 +398,29 @@
    "rot": 0,
    "side": "top",
    "why": "charge-pump capacitor at pins 4 / 5, off the FET copper (layout item 4)",
-   "role": "U401 charge pump capacitor, VCAP to VS (pin 4 to pin 5)"
+   "role": "U401 charge pump capacitor, VCAP to VS (pin 4 to pin 5)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_VCAP",
+     "x": 14.555,
+     "y": 8.36,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_SH",
+     "x": 16.105,
+     "y": 8.36,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "U402",
@@ -178,7 +440,83 @@
    "rot": 90,
    "side": "top",
    "why": "current-sense amplifier under the shunt. rot 90: pins 5-8 (OUT, NC, IN+, IN-) face N to the shunt, 1-4 (VS, ENABLE, REF, GND) face S",
-   "role": "port 1 current-sense amplifier, 50 V/V, bidirectional about 1.25 V"
+   "role": "port 1 current-sense amplifier, 50 V/V, bidirectional about 1.25 V",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 2.96,
+     "y": 7.595,
+     "w": 0.4,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "+3V3_AON",
+     "x": 3.61,
+     "y": 7.595,
+     "w": 0.4,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PS_VREF_1V25",
+     "x": 4.26,
+     "y": 7.595,
+     "w": 0.4,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "GND",
+     "x": 4.91,
+     "y": 7.595,
+     "w": 0.4,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "P1_CS_OUT",
+     "x": 4.91,
+     "y": 10.115,
+     "w": 0.4,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "GND",
+     "x": 4.26,
+     "y": 10.115,
+     "w": 0.4,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "P1_INP",
+     "x": 3.61,
+     "y": 10.115,
+     "w": 0.4,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "P1_INN",
+     "x": 2.96,
+     "y": 10.115,
+     "w": 0.4,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:TSOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL (kicad/dome-a-core/libs/copper-lcsc.pretty/TSOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL.kicad_mod), turned 270",
+   "pad_flag": ""
   },
   {
    "ref": "C403",
@@ -198,7 +536,29 @@
    "rot": 0,
    "side": "top",
    "why": "differential input filter at pins 7 / 8, as close as possible (ina186 layout item 3)",
-   "role": "U402 differential input filter, pin 7 to pin 8"
+   "role": "U402 differential input filter, pin 7 to pin 8",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_INP",
+     "x": 3.16,
+     "y": 11.545,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_INN",
+     "x": 4.71,
+     "y": 11.545,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R402",
@@ -218,7 +578,29 @@
    "rot": 90,
    "side": "top",
    "why": "IN+ filter resistor at the IC end of the Kelvin pair",
-   "role": "U402 IN+ filter resistor, Kelvin from the bus end of R401"
+   "role": "U402 IN+ filter resistor, Kelvin from the bus end of R401",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 1.755,
+     "y": 9.375,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_INP",
+     "x": 1.755,
+     "y": 10.395,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R403",
@@ -238,7 +620,29 @@
    "rot": 90,
    "side": "top",
    "why": "IN- filter resistor at the IC end of the Kelvin pair",
-   "role": "U402 IN- filter resistor, Kelvin from the FET end of R401"
+   "role": "U402 IN- filter resistor, Kelvin from the FET end of R401",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_SH",
+     "x": 6.115,
+     "y": 9.375,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_INN",
+     "x": 6.115,
+     "y": 10.395,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C404",
@@ -258,7 +662,29 @@
    "rot": 0,
    "side": "top",
    "why": "VS bypass at pin 1 (ina186 layout item 2)",
-   "role": "U402 VS bypass (pin 1)"
+   "role": "U402 VS bypass (pin 1)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 3.455,
+     "y": 6.435,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 4.415,
+     "y": 6.435,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "J402",
@@ -278,7 +704,47 @@
    "rot": 0,
    "side": "top",
    "why": "wing-pack NTC header (top entry) at the dock end of the module, in the logic row so the power row runs out E unobstructed",
-   "role": "dock 1 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)"
+   "role": "dock 1 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_NTC",
+     "x": 28.545,
+     "y": 1.35,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_NTC_RTN",
+     "x": 29.795,
+     "y": 1.35,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 26.695,
+     "y": 4.7,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 31.645,
+     "y": 4.7,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_JST.pretty/JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "D402",
@@ -298,7 +764,38 @@
    "rot": 0,
    "side": "top",
    "why": "negative clamp at the header, before the signal runs to the ADC (16.2)",
-   "role": "wing 1 NTC negative clamp: anode GND, cathode on the clamp node"
+   "role": "wing 1 NTC negative clamp: anode GND, cathode on the clamp node",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 22.722,
+     "y": 2.65,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": null,
+     "x": 22.722,
+     "y": 0.75,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "P1_NTC_M",
+     "x": 24.598,
+     "y": 1.7,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:SOT-23 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "U403",
@@ -318,7 +815,83 @@
    "rot": 0,
    "side": "top",
    "why": "overcurrent window comparator, next to the amplifier output",
-   "role": "port 1 overcurrent window comparator, open-drain outputs wire-ORed onto CLR_N"
+   "role": "port 1 overcurrent window comparator, open-drain outputs wire-ORed onto CLR_N",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_CLR_N",
+     "x": 10.209,
+     "y": 2.675,
+     "w": 1.252,
+     "h": 0.35,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_CS_OUT",
+     "x": 10.209,
+     "y": 2.025,
+     "w": 1.252,
+     "h": 0.35,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PS_VTH_HI",
+     "x": 10.209,
+     "y": 1.375,
+     "w": 1.252,
+     "h": 0.35,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "GND",
+     "x": 10.209,
+     "y": 0.725,
+     "w": 1.252,
+     "h": 0.35,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "P1_CS_OUT",
+     "x": 12.661,
+     "y": 0.725,
+     "w": 1.252,
+     "h": 0.35,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "PS_VTH_LO",
+     "x": 12.661,
+     "y": 1.375,
+     "w": 1.252,
+     "h": 0.35,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "P1_CLR_N",
+     "x": 12.661,
+     "y": 2.025,
+     "w": 1.252,
+     "h": 0.35,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "+3V3_AON",
+     "x": 12.661,
+     "y": 2.675,
+     "w": 1.252,
+     "h": 0.35,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR (kicad/dome-a-core/libs/copper-lcsc.pretty/SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR.kicad_mod), turned 180",
+   "pad_flag": ""
   },
   {
    "ref": "C406",
@@ -338,7 +911,29 @@
    "rot": 90,
    "side": "top",
    "why": "VCC bypass at pin 8",
-   "role": "U403 VCC bypass (pin 8)"
+   "role": "U403 VCC bypass (pin 8)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 14.005,
+     "y": 2.01,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 14.005,
+     "y": 2.97,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "U404",
@@ -358,7 +953,83 @@
    "rot": 0,
    "side": "top",
    "why": "trip latch beside the comparator (wire-OR node is short)",
-   "role": "port 1 latch: D = PORT1_EN, CLK = PORT1_ARM, CLR_N = trip or rail low"
+   "role": "port 1 latch: D = PORT1_EN, CLK = PORT1_ARM, CLR_N = trip or rail low",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PORT1_ARM",
+     "x": 16.25,
+     "y": 2.15,
+     "w": 0.85,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PORT1_EN",
+     "x": 16.25,
+     "y": 1.65,
+     "w": 0.85,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "P1_OV",
+     "x": 16.25,
+     "y": 1.15,
+     "w": 0.85,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "GND",
+     "x": 16.25,
+     "y": 0.65,
+     "w": 0.85,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "P1_Q",
+     "x": 19.35,
+     "y": 0.65,
+     "w": 0.85,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "P1_CLR_N",
+     "x": 19.35,
+     "y": 1.15,
+     "w": 0.85,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "+3V3_AON",
+     "x": 19.35,
+     "y": 1.65,
+     "w": 0.85,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "+3V3_AON",
+     "x": 19.35,
+     "y": 2.15,
+     "w": 0.85,
+     "h": 0.3,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:TI_DCU0008A_VSSOP-8_2.0x2.3mm_P0.5mm (kicad/dome-a-core/libs/dome-a-local.pretty/TI_DCU0008A_VSSOP-8_2.0x2.3mm_P0.5mm.kicad_mod), turned 180",
+   "pad_flag": ""
   },
   {
    "ref": "C407",
@@ -378,7 +1049,29 @@
    "rot": 90,
    "side": "top",
    "why": "VCC bypass at pin 8",
-   "role": "U404 VCC bypass (pin 8)"
+   "role": "U404 VCC bypass (pin 8)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 20.49,
+     "y": 1.36,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 20.49,
+     "y": 2.32,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R417",
@@ -398,7 +1091,29 @@
    "rot": 0,
    "side": "top",
    "why": "NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor",
-   "role": "wing 1 NTC series resistor, connector node to the clamp node"
+   "role": "wing 1 NTC series resistor, connector node to the clamp node",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_NTC",
+     "x": 18.835,
+     "y": 3.48,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_NTC_M",
+     "x": 20.485,
+     "y": 3.48,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R416",
@@ -418,7 +1133,29 @@
    "rot": 0,
    "side": "top",
    "why": "NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor",
-   "role": "wing 1 NTC pull-up from +3V3_AON"
+   "role": "wing 1 NTC pull-up from +3V3_AON",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 18.835,
+     "y": 4.94,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_NTC",
+     "x": 20.485,
+     "y": 4.94,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R418",
@@ -438,7 +1175,29 @@
    "rot": 90,
    "side": "top",
    "why": "NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor",
-   "role": "wing 1 NTC divider top, clamp node to the ADC pin"
+   "role": "wing 1 NTC divider top, clamp node to the ADC pin",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_NTC_M",
+     "x": 17.45,
+     "y": 3.405,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_NTC_ADC",
+     "x": 17.45,
+     "y": 5.055,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R419",
@@ -458,7 +1217,29 @@
    "rot": 0,
    "side": "top",
    "why": "NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor",
-   "role": "wing 1 NTC divider bottom, ADC pin to GND"
+   "role": "wing 1 NTC divider bottom, ADC pin to GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_NTC_ADC",
+     "x": 21.795,
+     "y": 4.13,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 23.445,
+     "y": 4.13,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R420",
@@ -478,7 +1259,29 @@
    "rot": 0,
    "side": "top",
    "why": "NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor",
-   "role": "wing 1 NTC return resistor, J402 pin 2 to GND"
+   "role": "wing 1 NTC return resistor, J402 pin 2 to GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_NTC_RTN",
+     "x": 18.198,
+     "y": 6.84,
+     "w": 1.125,
+     "h": 1.75,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 21.122,
+     "y": 6.84,
+     "w": 1.125,
+     "h": 1.75,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R412",
@@ -498,7 +1301,29 @@
    "rot": 0,
    "side": "top",
    "why": "port voltage divider, fed from the port side by the TVS, with its filter",
-   "role": "port 1 voltage divider top, part 1 of 2"
+   "role": "port 1 voltage divider top, part 1 of 2",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_PORT",
+     "x": 26.778,
+     "y": 10.2,
+     "w": 1.025,
+     "h": 1.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_VDIV_MID",
+     "x": 28.602,
+     "y": 10.2,
+     "w": 1.025,
+     "h": 1.4,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0805_2012Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R413",
@@ -518,7 +1343,29 @@
    "rot": 0,
    "side": "top",
    "why": "port voltage divider, fed from the port side by the TVS, with its filter",
-   "role": "port 1 voltage divider top, part 2 of 2"
+   "role": "port 1 voltage divider top, part 2 of 2",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_VDIV_MID",
+     "x": 26.778,
+     "y": 8.3,
+     "w": 1.025,
+     "h": 1.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_VDIV",
+     "x": 28.602,
+     "y": 8.3,
+     "w": 1.025,
+     "h": 1.4,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0805_2012Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R414",
@@ -538,7 +1385,29 @@
    "rot": 90,
    "side": "top",
    "why": "port voltage divider, fed from the port side by the TVS, with its filter",
-   "role": "port 1 voltage divider bottom"
+   "role": "port 1 voltage divider bottom",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_VDIV",
+     "x": 25.28,
+     "y": 9.395,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 25.28,
+     "y": 11.045,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C408",
@@ -558,7 +1427,29 @@
    "rot": 90,
    "side": "top",
    "why": "port voltage divider, fed from the port side by the TVS, with its filter",
-   "role": "divider tap capacitor"
+   "role": "divider tap capacitor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_VDIV",
+     "x": 29.83,
+     "y": 9.72,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 29.83,
+     "y": 10.68,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R415",
@@ -578,7 +1469,29 @@
    "rot": 90,
    "side": "top",
    "why": "port voltage divider, fed from the port side by the TVS, with its filter",
-   "role": "buffer output series resistor to the ADC pad"
+   "role": "buffer output series resistor to the ADC pad",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_VBUF",
+     "x": 29.84,
+     "y": 7.85,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PORT1_VSENSE",
+     "x": 29.84,
+     "y": 8.87,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R404",
@@ -598,7 +1511,29 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "ADC filter resistor, after the comparator tap"
+   "role": "ADC filter resistor, after the comparator tap",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_CS_OUT",
+     "x": 15.28,
+     "y": 3.22,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PORT1_ISENSE",
+     "x": 16.3,
+     "y": 3.22,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C405",
@@ -618,7 +1553,29 @@
    "rot": 90,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "ADC filter capacitor on PORT1_ISENSE"
+   "role": "ADC filter capacitor on PORT1_ISENSE",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PORT1_ISENSE",
+     "x": 15.11,
+     "y": 1.36,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 15.11,
+     "y": 2.32,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R405",
@@ -638,7 +1595,29 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "CLR_N pull-up to the supervisor RESET_N output"
+   "role": "CLR_N pull-up to the supervisor RESET_N output",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_CLR_N",
+     "x": 15.28,
+     "y": 4.16,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PS_SUP_RST_N",
+     "x": 16.3,
+     "y": 4.16,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R406",
@@ -658,7 +1637,29 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "EN divider top: Q to U401 EN/UVLO"
+   "role": "EN divider top: Q to U401 EN/UVLO",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_Q",
+     "x": 15.28,
+     "y": 5.1,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "P1_EN_UVLO",
+     "x": 16.3,
+     "y": 5.1,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R407",
@@ -678,7 +1679,29 @@
    "rot": 90,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "EN divider bottom: U401 EN/UVLO to GND"
+   "role": "EN divider bottom: U401 EN/UVLO to GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_EN_UVLO",
+     "x": 14.39,
+     "y": 3.82,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 14.39,
+     "y": 4.84,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R408",
@@ -698,7 +1721,29 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "U401 OV pull-down"
+   "role": "U401 OV pull-down",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_OV",
+     "x": 15.94,
+     "y": 6.18,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 16.96,
+     "y": 6.18,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R409",
@@ -718,7 +1763,29 @@
    "rot": 90,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "PORT1_EN pull-down: D low with a blank MCU (MCU-008)"
+   "role": "PORT1_EN pull-down: D low with a blank MCU (MCU-008)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PORT1_EN",
+     "x": 13.45,
+     "y": 3.82,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 13.45,
+     "y": 4.84,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R410",
@@ -738,7 +1805,29 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "PORT1_ARM pull-down: no clock edge with a blank MCU (MCU-008)"
+   "role": "PORT1_ARM pull-down: no clock edge with a blank MCU (MCU-008)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PORT1_ARM",
+     "x": 14.08,
+     "y": 6.04,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 15.1,
+     "y": 6.04,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R411",
@@ -758,7 +1847,29 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "PORT1_OC_N series resistor: read-back of Q"
+   "role": "PORT1_OC_N series resistor: read-back of Q",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_Q",
+     "x": 15.94,
+     "y": 7.12,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PORT1_OC_N",
+     "x": 16.96,
+     "y": 7.12,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "TP401",
@@ -778,7 +1889,20 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "test point P1_PORT"
+   "role": "test point P1_PORT",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_PORT",
+     "x": 11.73,
+     "y": 4.65,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "TP402",
@@ -798,7 +1922,20 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "test point port 1 amplifier output"
+   "role": "test point port 1 amplifier output",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_CS_OUT",
+     "x": 12.41,
+     "y": 7.15,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "TP403",
@@ -818,7 +1955,20 @@
    "rot": 0,
    "side": "top",
    "why": "logic row: ADC filters, EN divider at the controller, pull-downs, test pads",
-   "role": "test point port 1 latch Q"
+   "role": "test point port 1 latch Q",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_Q",
+     "x": 23.19,
+     "y": 6.11,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
   }
  ],
  "decoupling": [
@@ -937,5 +2087,13 @@
   "Port 2 is the same module with every reference + 30 (R431, Q431 ...). `scripts/cluster_check.py` counts both copies.",
   "Q401 / Q402 = BSC014N06NS (intent, proposed 30 Nov), courtyard of the Q302 footprint in state/footprints.json. J401 is in conn_dock.",
   "Reshaped 30 Nov (second packing round) from 29.4 x 22.6 to a power row over the logic parts. The 37 x 15 asked for is not reachable with the KiCad courtyards at the 19.1 budget (courtyard sum 392 mm2): the power row alone is 32.6 x 6.7 and the Kelvin gap + amplifier under the shunt need 6.6 below it, so the shallowest box is about 40 x 15.2; 32.65 x 18.4 is used because both ports then stand in a 19 mm band or an 18.4 mm column."
- ]
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
 }

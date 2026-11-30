@@ -29,7 +29,92 @@
    "rot": 0,
    "side": "top",
    "why": "buck. rot 0: pins 1-4 (GND, VIN, EN/UVLO, RON) on W, 5-8 (FB, PGOOD, BST, SW) on E",
-   "role": "always-on 3.3 V buck"
+   "role": "always-on 3.3 V buck",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 9.07,
+     "y": 12.655,
+     "w": 1.55,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AON_VIN",
+     "x": 9.07,
+     "y": 11.385,
+     "w": 1.55,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "AON_UVLO",
+     "x": 9.07,
+     "y": 10.115,
+     "w": 1.55,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "AON_RON",
+     "x": 9.07,
+     "y": 8.845,
+     "w": 1.55,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "AON_FB",
+     "x": 14.47,
+     "y": 8.845,
+     "w": 1.55,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "AON_PGOOD",
+     "x": 14.47,
+     "y": 10.115,
+     "w": 1.55,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "AON_BST",
+     "x": 14.47,
+     "y": 11.385,
+     "w": 1.55,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "AON_SW",
+     "x": 14.47,
+     "y": 12.655,
+     "w": 1.55,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "9",
+     "net": "GND",
+     "x": 11.77,
+     "y": 10.75,
+     "w": 2.85,
+     "h": 4.9,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:TI_DDA0008B_HSOIC-8_3.9x4.9mm_P1.27mm_EP2.85x4.9mm_Mask2.71x3.4mm (kicad/dome-a-core/libs/dome-a-local.pretty/TI_DDA0008B_HSOIC-8_3.9x4.9mm_P1.27mm_EP2.85x4.9mm_Mask2.71x3.4mm.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C701",
@@ -49,7 +134,29 @@
    "rot": 90,
    "side": "top",
    "why": "input capacitor as close as possible to VIN / GND (pins 2 / 1): the critical high di/dt loop (layout items 1, 2; Figure 7-18)",
-   "role": "input capacitor at VIN / GND"
+   "role": "input capacitor at VIN / GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_VIN",
+     "x": 6.44,
+     "y": 9.825,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.44,
+     "y": 12.775,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R702",
@@ -69,7 +176,29 @@
    "rot": 0,
    "side": "top",
    "why": "RRON against pin 4, minimal trace: RON is noise sensitive, under 20 pF to ground (layout item 9)",
-   "role": "RRON, RON to GND"
+   "role": "RRON, RON to GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_RON",
+     "x": 6.6,
+     "y": 8.52,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.62,
+     "y": 8.52,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C702",
@@ -89,7 +218,29 @@
    "rot": 0,
    "side": "top",
    "why": "second input capacitor, directly beyond the first",
-   "role": "input capacitor at VIN / GND"
+   "role": "input capacitor at VIN / GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_VIN",
+     "x": 4.265,
+     "y": 15.2,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.215,
+     "y": 15.2,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C703",
@@ -109,7 +260,29 @@
    "rot": 0,
    "side": "top",
    "why": "third input capacitor, beside the second",
-   "role": "input capacitor at VIN / GND"
+   "role": "input capacitor at VIN / GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_VIN",
+     "x": 8.865,
+     "y": 15.2,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 11.815,
+     "y": 15.2,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C704",
@@ -129,7 +302,29 @@
    "rot": 90,
    "side": "top",
    "why": "bootstrap capacitor beside pins 7 / 8 (Figure 7-19: BST capacitor beside pins 7 and 8)",
-   "role": "bootstrap capacitor, BST to SW, nothing else on BST"
+   "role": "bootstrap capacitor, BST to SW, nothing else on BST",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_BST",
+     "x": 15.96,
+     "y": 12.06,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AON_SW",
+     "x": 15.96,
+     "y": 13.02,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R703",
@@ -149,7 +344,29 @@
    "rot": 90,
    "side": "top",
    "why": "RFB1 at the FB pin (pin 5), shortest FB trace (layout item 8)",
-   "role": "RFB1, +3V3_AON to FB"
+   "role": "RFB1, +3V3_AON to FB",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 16.23,
+     "y": 8.705,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AON_FB",
+     "x": 16.23,
+     "y": 10.355,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "L701",
@@ -169,7 +386,29 @@
    "rot": 0,
    "side": "top",
    "why": "inductor close to SW (pin 8), SW copper minimal (layout item 3)",
-   "role": "buck inductor, SW to +3V3_AON"
+   "role": "buck inductor, SW to +3V3_AON",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_SW",
+     "x": 18.95,
+     "y": 11.52,
+     "w": 2.2,
+     "h": 5.72,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "+3V3_AON",
+     "x": 23.95,
+     "y": 11.52,
+     "w": 2.2,
+     "h": 5.72,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:IND-SMD_L6.0-W6.0 (kicad/dome-a-core/libs/copper-lcsc.pretty/IND-SMD_L6.0-W6.0.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C707",
@@ -189,7 +428,29 @@
    "rot": 0,
    "side": "top",
    "why": "output capacitor at the inductor's output side, return to the GND pin and pad",
-   "role": "output capacitor"
+   "role": "output capacitor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 21.525,
+     "y": 6.39,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.475,
+     "y": 6.39,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C708",
@@ -209,7 +470,29 @@
    "rot": 0,
    "side": "top",
    "why": "not fitted second output capacitor footprint",
-   "role": "second output capacitor footprint, not fitted"
+   "role": "second output capacitor footprint, not fitted",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 21.525,
+     "y": 3.19,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.475,
+     "y": 3.19,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "D703",
@@ -229,7 +512,29 @@
    "rot": 0,
    "side": "top",
    "why": "input end: OR-node TVS, the two OR diodes and the solar-leg series resistor, before the input capacitors",
-   "role": "OR-node TVS, unidirectional, cathode to the OR node"
+   "role": "OR-node TVS, unidirectional, cathode to the OR node",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_VIN",
+     "x": 1.5,
+     "y": 2.25,
+     "w": 2.5,
+     "h": 2.3,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.8,
+     "y": 2.25,
+     "w": 2.5,
+     "h": 2.3,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMB (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMB.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "D701",
@@ -249,7 +554,29 @@
    "rot": 0,
    "side": "top",
    "why": "input end: OR-node TVS, the two OR diodes and the solar-leg series resistor, before the input capacitors",
-   "role": "D_BAT, battery leg of the diode-OR (anode VBAT_SYS, cathode OR node)"
+   "role": "D_BAT, battery leg of the diode-OR (anode VBAT_SYS, cathode OR node)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_VIN",
+     "x": 8.15,
+     "y": 1.1,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "VBAT_SYS",
+     "x": 10.95,
+     "y": 1.1,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:Nexperia_CFP3_SOD-123W (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/Nexperia_CFP3_SOD-123W.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "D702",
@@ -269,7 +596,29 @@
    "rot": 0,
    "side": "top",
    "why": "input end: OR-node TVS, the two OR diodes and the solar-leg series resistor, before the input capacitors",
-   "role": "D_PV, solar leg of the diode-OR (anode PV_POS, cathode to R701)"
+   "role": "D_PV, solar leg of the diode-OR (anode PV_POS, cathode to R701)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_PV_K",
+     "x": 12.65,
+     "y": 1.1,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PV_POS",
+     "x": 15.45,
+     "y": 1.1,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:Nexperia_CFP3_SOD-123W (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/Nexperia_CFP3_SOD-123W.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R701",
@@ -289,7 +638,29 @@
    "rot": 90,
    "side": "top",
    "why": "input end: OR-node TVS, the two OR diodes and the solar-leg series resistor, before the input capacitors",
-   "role": "R_PV, series resistor between D_PV and the OR node"
+   "role": "R_PV, series resistor between D_PV and the OR node",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_PV_K",
+     "x": 17.43,
+     "y": 0.818,
+     "w": 1.75,
+     "h": 1.125,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AON_VIN",
+     "x": 17.43,
+     "y": 3.742,
+     "w": 1.75,
+     "h": 1.125,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "TP701",
@@ -309,7 +680,20 @@
    "rot": 0,
    "side": "top",
    "why": "input end: OR-node TVS, the two OR diodes and the solar-leg series resistor, before the input capacitors",
-   "role": "test point OR node (U701 VIN)"
+   "role": "test point OR node (U701 VIN)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_VIN",
+     "x": 8.55,
+     "y": 3.45,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R704",
@@ -329,7 +713,29 @@
    "rot": 0,
    "side": "top",
    "why": "RFB2 at the FB pin, ripple-injection network RA / CA / CB at FB, PGOOD pull-up, output test pad",
-   "role": "RFB2, FB to GND"
+   "role": "RFB2, FB to GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_FB",
+     "x": 16.175,
+     "y": 6.55,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 17.825,
+     "y": 6.55,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R705",
@@ -349,7 +755,29 @@
    "rot": 90,
    "side": "top",
    "why": "RFB2 at the FB pin, ripple-injection network RA / CA / CB at FB, PGOOD pull-up, output test pad",
-   "role": "RA, SW to the ripple node"
+   "role": "RA, SW to the ripple node",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_SW",
+     "x": 19.43,
+     "y": 5.498,
+     "w": 1.4,
+     "h": 1.025,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AON_RIPPLE",
+     "x": 19.43,
+     "y": 7.322,
+     "w": 1.4,
+     "h": 1.025,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0805_2012Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C705",
@@ -369,7 +797,29 @@
    "rot": 0,
    "side": "top",
    "why": "RFB2 at the FB pin, ripple-injection network RA / CA / CB at FB, PGOOD pull-up, output test pad",
-   "role": "CA, ripple node to VOUT"
+   "role": "CA, ripple node to VOUT",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_RIPPLE",
+     "x": 16.52,
+     "y": 5.36,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "+3V3_AON",
+     "x": 17.48,
+     "y": 5.36,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "C706",
@@ -389,7 +839,29 @@
    "rot": 90,
    "side": "top",
    "why": "RFB2 at the FB pin, ripple-injection network RA / CA / CB at FB, PGOOD pull-up, output test pad",
-   "role": "CB, ripple node to FB"
+   "role": "CB, ripple node to FB",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_RIPPLE",
+     "x": 15.06,
+     "y": 6.07,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AON_FB",
+     "x": 15.06,
+     "y": 7.03,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R709",
@@ -409,7 +881,29 @@
    "rot": 0,
    "side": "top",
    "why": "RFB2 at the FB pin, ripple-injection network RA / CA / CB at FB, PGOOD pull-up, output test pad",
-   "role": "PGOOD pull-up to +3V3_AON"
+   "role": "PGOOD pull-up to +3V3_AON",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_PGOOD",
+     "x": 14.65,
+     "y": 5.17,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "+3V3_AON",
+     "x": 15.67,
+     "y": 5.17,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "TP702",
@@ -429,7 +923,20 @@
    "rot": 0,
    "side": "top",
    "why": "RFB2 at the FB pin, ripple-injection network RA / CA / CB at FB, PGOOD pull-up, output test pad",
-   "role": "test point +3V3_AON at the regulator output"
+   "role": "test point +3V3_AON at the regulator output",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 15.05,
+     "y": 3.45,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R708",
@@ -449,7 +956,29 @@
    "rot": 0,
    "side": "top",
    "why": "UVLO divider from the OR node to EN/UVLO (pin 3)",
-   "role": "RUV2, EN/UVLO to GND"
+   "role": "RUV2, EN/UVLO to GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_UVLO",
+     "x": 6.215,
+     "y": 6.55,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.865,
+     "y": 6.55,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R707",
@@ -469,7 +998,29 @@
    "rot": 90,
    "side": "top",
    "why": "UVLO divider from the OR node to EN/UVLO (pin 3)",
-   "role": "RUV1 lower half, divider mid node to EN/UVLO"
+   "role": "RUV1 lower half, divider mid node to EN/UVLO",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_UV_MID",
+     "x": 4.61,
+     "y": 5.638,
+     "w": 1.4,
+     "h": 1.025,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AON_UVLO",
+     "x": 4.61,
+     "y": 7.462,
+     "w": 1.4,
+     "h": 1.025,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0805_2012Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   },
   {
    "ref": "R706",
@@ -489,7 +1040,29 @@
    "rot": 0,
    "side": "top",
    "why": "UVLO divider from the OR node to EN/UVLO (pin 3)",
-   "role": "RUV1 upper half, OR node to the divider mid node"
+   "role": "RUV1 upper half, OR node to the divider mid node",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AON_VIN",
+     "x": 9.288,
+     "y": 6.59,
+     "w": 1.025,
+     "h": 1.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AON_UV_MID",
+     "x": 11.112,
+     "y": 6.59,
+     "w": 1.025,
+     "h": 1.4,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0805_2012Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   }
  ],
  "decoupling": [
@@ -578,5 +1151,13 @@
  "notes": [
   "lm5163.md section 9 (p.24, p.25) items 1 to 10; layout example Figure 7-19 (p.26): single-sided, BST capacitor beside pins 7 and 8, thermal vias under the pad.",
   "FB resistors are above 100 kohm: the VOUT sense trace must stay away from SW, the inductor and VIN, on another layer with ground between (lm5163.md p.25, p.26)."
- ]
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
 }
