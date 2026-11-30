@@ -483,3 +483,10 @@ Evidence: `state/calcs/two_pack_a.md` (script `two_pack_a.py`). No LF-H datashee
 - Charge: default must be safe for one pack: R114 22.6 k (2.10 to 2.32 A), R115 8.66 k. Today's 16.5 k gives up to 3.18 A (92 % of one pack's maximum). Firmware ceiling 10.35 A for a four-pack bank, not 13.8 A, because the A1 / A2 split is unknown.
 - Temperature: four sensors, three inputs. Proposed: A1 on the charger TS pin, A2 on a TLV7022 window comparator that pulls TS low (bench check: does TS near 0 V simply suspend charging). Wings stay firmware-gated. Existing gap: a port stays on through a processor reset, so a wing can charge unwatched.
 - Idle: second stage adds 69 uA typical, 91 uA maximum. Capacity: A 115.2 Wh, kit 230.4 Wh. PRT-009 exposure is worse (every A swap is onto a live bus; 16 silent single-part faults instead of 8; a reversed pack left in place drains the good one at 6.2 mA).
+
+## F-58  MEDIUM  Round 6, first part: checker takes a polygon outline; seeded-fault run 30 of 30; no U layout yet
+Evidence: `scripts/outline.py`, `scripts/pack_seed_faults.py`, `out/seeded_faults_R5_min.txt`, `out/R5_min_check_outline_file.txt`, `state/placement/outline_U1.json`, `outline_R97.json`.
+- The checker reads every edge test from an outline file; on the rectangle it reproduces all 28 results of round 5. The generator still assumes a rectangle.
+- Seeded faults: 30 faults over 28 checks, 30 caught. The run exposed one weak check (a net counted as reaching a block when another lane merely passed within 1 mm); tightened; the R5_min result is unchanged.
+- `outline_U1.json` holds the enclosure's answers (exchange 36). Mini-Fit plug room in the 26.2 mm short-end bay fits by 2.8 mm.
+- Not started: second battery stage as a module (needs the hub split), the three U variants, one-leg variants, review items M4, M8, M11, L2 to L9. The only U numbers remain the area and edge budget of F-56.

@@ -192,8 +192,10 @@ def plen(pts):
 
 
 class Ctx:
-    def __init__(self, L, P, W, H):
+    def __init__(self, L, P, W, H, O=None):
+        import outline
         self.L, self.P, self.W, self.H = L, P, W, H
+        self.O = O or outline.load(L)
         self.cor = L.get("corridors", [])
         self.screws, self.rests = L.get("screws", []), L.get("rests", [])
         self.parts = [(p, q) for p in P.values() for q in p.parts]
@@ -338,7 +340,8 @@ def check_leads(X):
             if st[1] not in X.byref:
                 bad.append("%s: its plug %s is not placed" % (ref, st[1]))
                 continue
-            start = (X.byref[st[1]][1]["cx"], 0.0)
+            pc, qc = X.byref[st[1]]      # the lead arrives at the plug: on the board edge the connector's mating face stands on
+            start = (qc["cx"], pc.face[1]) if (pc.face and pc.out and pc.out[0] == 0) else ((pc.face[0], qc["cy"]) if pc.face else (qc["cx"], 0.0))
         else:
             start = (st[1], st[2])
         d = dist((q["cx"], q["cy"]), start)
@@ -362,7 +365,7 @@ def field_problems(X, f, skip_cor=()):
     fit = int((r[2] - r[0] + 1e-6) / VIA_PITCH) * int((r[3] - r[1] + 1e-6) / VIA_PITCH)
     if fit < need:
         out.append("holds %d vias at %.1f mm pitch, %d needed for %.1f A at %.1f A per via" % (fit, VIA_PITCH, need, f.get("amps", 0), VIA_A))
-    if r[0] < 0.5 or r[1] < 0.5 or r[2] > X.W - 0.5 or r[3] > X.H - 0.5:
+    if not X.O.rect_inside(r, 0.5 - 1e-6):
         out.append("closer than 0.5 mm to the outline")
     for p, q, d in X.pads:
         if (d["th"] or True) and gap(r, d["r"]) < (0.2 if d["net"] == net else 0.3) - 1e-6:
@@ -581,11 +584,13 @@ def lane_kind(net):
 
 
 class Raster:
-    def __init__(self, W, H):
-        self.nx, self.ny = int(math.ceil(W / FINE)), int(math.ceil(H / FINE))
+    def __init__(self, O):
+        self.ox, self.oy = math.floor(O.bbox[0] / GRID) * GRID, math.floor(O.bbox[1] / GRID) * GRID      # origin of the grid: the outline's bounding box (legs reach below Yb 0)
+        self.nx, self.ny = int(math.ceil((O.bbox[2] - self.ox) / FINE)), int(math.ceil((O.bbox[3] - self.oy) / FINE))
         self.c = [bytearray(self.nx) for _ in range(self.ny)]
 
     def rect(self, r, d=0.0):
+        r = (r[0] - self.ox, r[1] - self.oy, r[2] - self.ox, r[3] - self.oy)
         x0, x1 = max(0, int(math.floor((r[0] - d) / FINE + 1e-6))), min(self.nx, int(math.ceil((r[2] + d) / FINE - 1e-6)))
         y0, y1 = max(0, int(math.floor((r[1] - d) / FINE + 1e-6))), min(self.ny, int(math.ceil((r[3] + d) / FINE - 1e-6)))
         if x1 > x0:
@@ -593,6 +598,7 @@ class Raster:
                 self.c[y][x0:x1] = b"\x01" * (x1 - x0)
 
     def disc(self, cx, cy, rad):
+        cx, cy = cx - self.ox, cy - self.oy
         for iy in range(max(0, int((cy - rad) / FINE)), min(self.ny, int((cy + rad) / FINE) + 1)):
             for ix in range(max(0, int((cx - rad) / FINE)), min(self.nx, int((cx + rad) / FINE) + 1)):
                 if math.hypot((ix + 0.5) * FINE - cx, (iy + 0.5) * FINE - cy) < rad:
@@ -603,11 +609,19 @@ LAYERS = ("top", "inner2", "bottom")
 
 
 def build_rasters(X):
-    R = {l: Raster(X.W, X.H) for l in LAYERS}
+    R = {l: Raster(X.O) for l in LAYERS}
+    r0 = R["top"]
+    off = bytearray(r0.nx * r0.ny)
+    for iy in range(r0.ny):      # cells closer than 0.5 mm to the outline, or off the board
+        for ix in range(r0.nx):
+            x, y = r0.ox + (ix + 0.5) * FINE, r0.oy + (iy + 0.5) * FINE
+            if not X.O.rect_inside((x - FINE / 2, y - FINE / 2, x + FINE / 2, y + FINE / 2), 0.5 - 1e-6):
+                off[iy * r0.nx + ix] = 1
     for l in LAYERS:
-        e = 0.5
-        for r in ((0, 0, X.W, e), (0, X.H - e, X.W, X.H), (0, 0, e, X.H), (X.W - e, 0, X.W, X.H)):
-            R[l].rect(r)
+        for iy in range(r0.ny):
+            row = off[iy * r0.nx:(iy + 1) * r0.nx]
+            if any(row):
+                R[l].c[iy] = bytearray(a_ | b_ for a_, b_ in zip(R[l].c[iy], row))
         for s in X.screws:
             R[l].disc(s["xb"], s["yb"], {"top": SCREW_HEAD_R, "bottom": 3.5}.get(l, HOLE_R + HOLE_CLR))
         for p, q, d in X.pads:
@@ -658,7 +672,19 @@ def check_channels(X):
             have += 1
             # reach: every module with a pad of the net must have the lane (or a corridor end) at its box; the lane's pieces must hang together
             rs = [rr(k) for c in cs for k in c["rects"]]
-            miss = [m for m in shared[n] if not any(gap(X.P[m].box, r) <= LANE_REACH for r in rs)]
+            # round 6 (seeded-fault run: a lane that only PASSES a module's box counted as reaching it): a module is reached when a lane of the net ENDS
+            # in it (its from / to end, whose distance to the pad the corridors check tests) or ends on a junction at the edge of its box
+            jn = X.L.get("junctions", {})
+
+            def ends_at(c_, m_):
+                for e_ in ("from", "to"):
+                    if c_[e_].get("module") == m_:
+                        return True
+                    j_ = jn.get(c_[e_].get("junction"))
+                    if j_ and X.P[m_].side == "bottom" and pt_rect(j_[0], j_[1], X.P[m_].box) <= LANE_REACH + c_.get("width_mm", 0) / 2:
+                        return True
+                return False
+            miss = [m for m in shared[n] if not any(ends_at(c_, m) for c_ in cs)]
             if miss and kind:
                 bad_s.append("%s (%s): its lane (%s) does not reach %s" % (n, kind, "+".join(c["id"] for c in cs), ", ".join(miss)))
             elif miss:
@@ -691,17 +717,18 @@ def check_channels(X):
             bad_s.append("%d %s%s without a lane: %s%s" % (len(ns), kind, "s" if len(ns) > 1 else "", ", ".join(ns[:12]), " (+%d)" % (len(ns) - 12) if len(ns) > 12 else ""))
     # ---- channel capacity for the rest
     R = build_rasters(X)
-    cn, cm = int(math.ceil(X.W / GRID)), int(math.ceil(X.H / GRID))
+    gox, goy = R["top"].ox, R["top"].oy
+    cn, cm = int(math.ceil((X.O.bbox[2] - gox) / GRID)), int(math.ceil((X.O.bbox[3] - goy) / GRID))
     k_ = int(round(GRID / FINE))
     inbox = {l: [[False] * cn for _ in range(cm)] for l in LAYERS}
     for p in X.P.values():
         l = "top" if p.side == "top" else "bottom"
         for cy in range(cm):
             for cx in range(cn):
-                if p.box[0] <= (cx + 0.5) * GRID <= p.box[2] and p.box[1] <= (cy + 0.5) * GRID <= p.box[3]:
+                if p.box[0] <= gox + (cx + 0.5) * GRID <= p.box[2] and p.box[1] <= goy + (cy + 0.5) * GRID <= p.box[3]:
                     inbox[l][cy][cx] = True
 
-    solid = [[any(p.side == "bottom" and p.box[0] <= (cx + 0.5) * GRID <= p.box[2] and p.box[1] <= (cy + 0.5) * GRID <= p.box[3] for p in X.P.values()) for cx in range(cn)] for cy in range(cm)]
+    solid = [[any(p.side == "bottom" and p.box[0] <= gox + (cx + 0.5) * GRID <= p.box[2] and p.box[1] <= goy + (cy + 0.5) * GRID <= p.box[3] for p in X.P.values()) for cx in range(cn)] for cy in range(cm)]
 
     def fcell(l, ix, iy):
         return 0 <= ix < R[l].nx and 0 <= iy < R[l].ny and not R[l].c[iy][ix]
@@ -724,7 +751,7 @@ def check_channels(X):
                         t *= MOD_SHARE
                     cap[(l, cx, cy, dx, dy)] = int(t + 1e-6)
     used = {}
-    cell = lambda x, y: (min(cn - 1, max(0, int(x / GRID))), min(cm - 1, max(0, int(y / GRID))))
+    cell = lambda x, y: (min(cn - 1, max(0, int((x - gox) / GRID))), min(cm - 1, max(0, int((y - goy) / GRID))))
 
     def edge(l, a, b):
         (x1, y1), (x2, y2) = sorted((a, b))
@@ -748,7 +775,7 @@ def check_channels(X):
         """Cells a net starts from: its corridor (if it has one), else its first terminal."""
         if n in partly:
             return {(clayer(c) if clayer(c) in LAYERS else "inner2", (cx, cy)) for c in partly[n][1] for k in c["rects"]
-                    for cx in range(cell(k["xb0"], 0)[0], cell(k["xb1"], 0)[0] + 1) for cy in range(cell(0, k["yb0"])[1], cell(0, k["yb1"])[1] + 1)}, t
+                    for cx in range(cell(k["xb0"], goy)[0], cell(k["xb1"], goy)[0] + 1) for cy in range(cell(gox, k["yb0"])[1], cell(gox, k["yb1"])[1] + 1)}, t
         return escape(t[0]), t[1:]
 
     def escape(u):
@@ -836,9 +863,10 @@ def check_channels(X):
         len(shared), have, len(need_lane), len(free_nets), len(free_nets) - len({u.split(" ")[0] for u in unrouted}), len({u.split(" ")[0] for u in unrouted})))
     rows.append("  cut            nets that must cross   tracks that fit: top / inner 2 / bottom   crossings routed: top / inner 2 / bottom")
     for axis, step in (("x", 20.0), ("y", 10.0)):
-        v = step
-        while v < (X.W if axis == "x" else X.H) - 1:
-            ci = int(v / GRID) - 1
+        lo_ = X.O.bbox[0] if axis == "x" else X.O.bbox[1]
+        v = math.floor(lo_ / step) * step + step
+        while v < (X.O.bbox[2] if axis == "x" else X.O.bbox[3]) - 1:
+            ci = int((v - (gox if axis == "x" else goy)) / GRID) - 1
             must = 0
             for n in free_nets:
                 ps = [(d["x"], d["y"]) for m in shared[n].values() for q, d in m]
@@ -856,7 +884,7 @@ def check_channels(X):
             v += step
     if full:
         fx = sorted(full, key=lambda e: (e[0], e[1], e[2]))
-        rows.append("  grid edges used to capacity: %d (%s)" % (len(full), "; ".join("%s Xb %.0f Yb %.0f" % (e[0], (e[1] + 1) * GRID if e[3] else (e[1] + 0.5) * GRID, (e[2] + 1) * GRID if e[4] else (e[2] + 0.5) * GRID) for e in fx[:12]) + (" ..." if len(fx) > 12 else "")))
+        rows.append("  grid edges used to capacity: %d (%s)" % (len(full), "; ".join("%s Xb %.0f Yb %.0f" % (e[0], gox + ((e[1] + 1) * GRID if e[3] else (e[1] + 0.5) * GRID), goy + ((e[2] + 1) * GRID if e[4] else (e[2] + 0.5) * GRID)) for e in fx[:12]) + (" ..." if len(fx) > 12 else "")))
     lens = sorted(((len(v) * GRID, n) for n, v in routes.items()), reverse=True)
     rows.append("  longest channel-routed nets: " + "; ".join("%s %.0f mm" % (n, l) for l, n in lens[:8]))
     r1 = ("shared nets", bad_s, "%d nets join two or more modules: %d on a corridor or lane that reaches every module of the net, %d through the channel routing; every I2C, charger-control, NTC, sense, reference and USB net has a lane" % (len(shared), have, len(free_nets)))
@@ -1023,9 +1051,9 @@ def check_posts(X):
     return ("posts", bad, "%d rests and %d screw posts each %.1f mm or more clear of every under-board module box (%s)" % (len(X.rests), len(X.screws), POST_CLR, ", ".join(p.id for p in under) or "none")), []
 
 
-def run(L, P, W, H):
+def run(L, P, W, H, O=None):
     """All fifth-round checks: ([(name, bad, okmsg)], [report lines])."""
-    X = Ctx(L, P, W, H)
+    X = Ctx(L, P, W, H, O)
     res, lines = [], []
     for fn in (check_flow, check_leads, check_fields, check_under, check_quiet, check_spacing, check_channels, check_metal, check_posts, check_lid_steps):
         r, ln = fn(X)

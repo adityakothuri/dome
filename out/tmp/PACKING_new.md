@@ -1,8 +1,47 @@
-# Packing, fifth round (30 Nov 2026): stricter checker, folded hub, arrangement R5_min, then the direction change to outline L1
+# Packing, sixth round (30 Nov 2026): polygon outline in the checker, seeded-fault run. NO U1 layout yet
 
-Status in one line: **the checker work is done and bites; R5_min (174 x 97) was stopped part-way on the coordinator's word and FAILS 8 checks; the L1 outline has an inputs file and a budget, NOT a packed layout and NOT a polygon-aware checker.** Nothing is a placement. Nothing committed. [calc] = script arithmetic.
+Status in one line: **steps 1 (checker side only) and 2 are done; the generator still routes on a rectangle; the second battery stage is not a module; nothing is packed on U1, so there is no D per variant, no fill, bus or position table.** Nothing committed.
 
-Files: `scripts/pack_checks5.py` (new checks), `scripts/floorplan_pack.py`, `scripts/floorplan_gen.py`, `state/placement/defs/b03_hub.py` (folded hub; round-4 copy in `out/tmp/b03_hub_R4.py`), `state/placement/layout_R5_min.json`, `out/floorplan_R5_min.svg`, `out/R5_min_check.txt`, `out/R4_min_recheck_round5_checker.txt`, `state/placement/outline_L1.json`, `scripts/outline_budget.py`, `out/outline_L1_budget.txt`. Round-4 module files are kept in `out/tmp/modules_R4/` so R4_min can be re-checked (`PACK_MODS=out/tmp/modules_R4`).
+| Step asked | Done | Evidence / what is missing |
+|---|---|---|
+| 1. Outline as a polygon from a file | checker: YES. generator: NO | `scripts/outline.py`; `floorplan_pack.py` and `pack_checks5.py` take every edge test from it. `floorplan_gen.py` (raster, router, furniture, bosses, rests) is unchanged and still assumes Xb 0..174, Yb 0..H |
+| 1. Proof on a rectangle | YES | R5_min checked (a) with no outline file, (b) with `state/placement/outline_R97.json`: same PASS / FAIL on all 28 checks as `out/R5_min_check.txt`, same findings; only the wording of the stretch line differs. Outputs: `out/R5_min_check_round6.txt`, `out/R5_min_check_outline_file.txt` |
+| 1. Probe on U1 | small | two three-module probes on `outline_U1.json`: a PV header on the right short end (turned 90), a port in the right leg and the MCU under the left leg are accepted; a header past the 18 mm stretch, a box across the leg's inner corner and a box half off the leg are each failed (inside, stretch). Not saved as a layout |
+| 2. Seeded-fault run | YES | `scripts/pack_seed_faults.py`, `out/seeded_faults_R5_min.txt`: 30 faults over all 28 checks, 30 caught |
+| 3. Second battery-A stage as a module | NO | `state/calcs/two_pack_a.md` section 6 read (refs + 20, J321, F321, J102; about 11 parts by the charger's TS pin). Needs the hub split into "input stage" and "bar + shunt + load" modules and provisional refs in `modlib.py` / `cluster_check.py` |
+| 4. Three packed U1 variants | NO | depends on 1 (generator) and 3. The round-5 area and edge budget below is still the only U1 figure |
+| 5. One-leg variants, open review items | NO | |
+
+## R6.1 What changed in the checker
+
+| Check | Change | Limit: old -> new, reason |
+|---|---|---|
+| inside, screws, rests, lid blocks, access, corridors, fields, ground fill, reach, channels | "inside the board" and "distance to the outline" come from the outline's rectangles (band + legs); grids start at the outline's bounding box (legs reach Yb -60) | none |
+| stretch | Rewritten. An edge connector's mating face must lie on a plug-capable edge stretch of the outline file, on ANY edge (lower edge, either short end), with its whole span along that edge inside the stretch. Round 5 tested the X span only and only the lower edge | new with an outline file: the stretch must have the plug room `connectors.md` section 13 asks (Mini-Fit 23.4, Micro-Fit 20.35, 14-circuit Micro-Fit 26.75 mm). Not applied to layouts without an outline file (their stretches carry no room figure) |
+| screws | With an outline file that fixes no screws, the pattern is the board side's proposal: positions are not matched, keep-outs and reach still are | none |
+| under | An under-board box wholly inside an `under_zones` rectangle of the outline file (the legs) takes that zone's height; elsewhere the old rules | U1 legs: 10.0 mm = 11 less 1 mm, MY margin |
+| depth | With no `D_max` in the outline file the depth is reported, not judged | none |
+| leads | NTC pairs start at the plug face on whichever edge the connector stands | none |
+| shared nets | A module counts as reached only if a lane of the net ENDS in it (or on a junction at the edge of an under-board box). Before, a lane passing within 1 mm of the box counted | tightened; found by the seeded run (the deleted I2C lane to the hub was not noticed). R5_min result unchanged |
+| all | zones no longer crashes on a layout without switch-node parts | |
+
+## R6.2 Seeded faults (R5_min, 174 x 97)
+
+Caught, one or two per check: mirrored module; part off the board; overlap; header in a no-plug stretch; header set back from the edge; screw on parts; ninth post removed; rest off the board; rest in the MCU box; tall capacitor under a pedestal; lid block missing; stepped block too short; bosses too close; sensor away from the edge; MCU box over the flat step; star ground missing; bus missing; return missing; hot blocks too close; power loop up the board; lead too long; via field missing; bus under FETs; lane under an exposed pad; NTC lane under an inductor; lanes 0.05 mm apart; I2C lane missing; channels walled off; rest beside a PV joint; depth over the limit. One real defect of the checker came out of it (shared nets, above) and is fixed.
+
+## R6.3 Outline U1 as the enclosure answered it (`state/placement/outline_U1.json`)
+
+Band 174 x D, legs Xb -16..27 and 147..190, Yb -60..0; shell stand-in D = 70. Plug edges: lower edge Xb 27..98.5 (71.5), right short end Yb 0..18, left short end Yb 0..20, 26.2 mm to the side wall on both ends (Mini-Fit needs 23.4: fits by 2.8 mm). Under-band rules, Starlink exit and Pi post confirmed unchanged. Nine screws offered, bosses at Xb 47 and 127, soldered dock leads accepted. The optional trade (stretch 76.5 mm with a 38 mm right leg) is recorded, not evaluated.
+
+Header budget on the answered stretches (footprint courtyards, 1 mm between; from `out/outline_U1_budget.txt`, unchanged): lower stretch with Pi + 2 battery + Starlink + 1 dock 68.24 of 71.5 mm (3.26 spare; 8.26 with the 76.5 mm trade); PV 14.81 of 18 on the right end; one dock 6.40 of 20 on the left end. Area estimate of D (not a packing): 73.7 everything on top, 67.1 with three small blocks under a leg, at the 77 % box fill R5_min reached.
+
+---
+
+# Packing, fifth round (30 Nov 2026): stricter checker, folded hub, arrangement R5_min, then the direction change to outline U1
+
+Status in one line: **the checker work is done and bites; R5_min (174 x 97) was stopped part-way on the coordinator's word and FAILS 8 checks; the U1 outline has an inputs file and a budget, NOT a packed layout and NOT a polygon-aware checker.** Nothing is a placement. Nothing committed. [calc] = script arithmetic.
+
+Files: `scripts/pack_checks5.py` (new checks), `scripts/floorplan_pack.py`, `scripts/floorplan_gen.py`, `state/placement/defs/b03_hub.py` (folded hub; round-4 copy in `out/tmp/b03_hub_R4.py`), `state/placement/layout_R5_min.json`, `out/floorplan_R5_min.svg`, `out/R5_min_check.txt`, `out/R4_min_recheck_round5_checker.txt`, `state/placement/outline_U1.json`, `scripts/outline_budget.py`, `out/outline_U1_budget.txt`. Round-4 module files are kept in `out/tmp/modules_R4/` so R4_min can be re-checked (`PACK_MODS=out/tmp/modules_R4`).
 
 ## R5.1 Checker changes (review H4 and the coordinator's two extra items)
 
@@ -101,26 +140,37 @@ Positions that moved against R4_min: rest R3 (98.0, 20.25) -> **(86.0, 20.25)**,
 | M12 | CURED in the module | TVS 8 mm from the node |
 | M4, M8, M11, L2 to L9 | NOT DONE | |
 
-## R5.5 Outline L1 (direction change): what exists and what does not
+## R5.5 Outline U1 (L1 was discarded): what exists and what does not
 
-NOT done: outline as a polygon in the checker and the generator; the second battery-A stage as an instanced module; `layout_L1_min.json`. The checker still assumes a rectangle (W x H) in about 40 places. What follows is a budget from `scripts/outline_budget.py`, not a packing.
+NOT done: the outline as a polygon in the checker and the generator (both still assume a rectangle, W x H, in about 40 places); the second battery-A input stage as an instanced module; `layout_U1_min.json`; any reshaping of modules to 43 mm. What exists: `state/placement/outline_U1.json` (the inputs as given), `scripts/outline_budget.py`, `out/outline_U1_budget.txt`. The numbers below are an AREA and EDGE budget [calc], not a packing; D is a lower estimate until shapes are packed.
 
-(a) Does L pack, at what D [calc, area only]: reduced-scope top boxes 12,703 mm2; second battery header + fuse + input stage + NTC header about 1,184 mm2 (35 parts, 545 mm2 of courtyards at the hub's 57 % fill + 228 mm2 header). At the 77 % box fill R5_min reached: **D about 77 mm with everything on top; about 70 mm if the port references, Pi signal cluster and always-on supply (each 1 A or less) go under the leg with the MCU.** At 80 % fill: 73 and 67 mm. The equal-area D of 70.4 mm is therefore only reachable with the underside of the leg used. Not shown: that the shapes fit (the charger is 74.3 x 47.0; it fits the 77 x 60 leg or needs D of 69.3 mm or more behind a Mini-Fit header on the band).
+Battery change, area: second header 228 mm2 + second fuse and input stage with its NTC header (35 parts, 545 mm2 of courtyards, about 956 mm2 of box at the hub's 57 % fill) = **about 1,184 mm2**. Bank node 14 A: 7.7 mm on one outer layer or 3.9 mm on each of two [IPC-2221, as `trace_widths.py`; not re-run there].
 
-(b) Plug edge: header courtyard widths PV 14.81, dock R 6.40, dock L 6.40, Pi harness 26.16, battery A 2 x 10.26, Starlink 11.16 = 85.45 mm, plus 1 mm between neighbours.
+(a) D from area. Reduced-scope top boxes 12,703 mm2 + 1,184 mm2; fill 77 % is what R5_min reached, 80 % is hopeful.
+
+| Case | U (two legs) | One leg |
+|---|---|---|
+| everything on top, 77 % / 80 % | D 73.7 / 70.1 | 88.6 / 84.9 |
+| port references, Pi signal cluster, always-on supply under a leg (1 A or less), 77 % / 80 % | D 67.1 / 63.7 | 81.9 / 78.6 |
+| equal area to 174 x 97 | 67.3 | 82.2 |
+
+Fits a 43 x 60 leg as drawn (41.5 x 58.5 usable): hub 36.1 x 37.2 (fuse 15.0 mm, under the 15.5 limit by 0.5; seated height still unmeasured), port 32.6 x 18.4, boost upright 29.4 x 56.0, switch, PV block, always-on, references, AudioMoth port, MCU (under). Does not fit: charger 74.3 x 47.0. One leg holds about 1,990 mm2 of boxes. Proposal, not packed: left leg = boost upright + switch (2,029 mm2: full); right leg = port 1 + PV block + always-on supply on top, small blocks under. Hub, both battery stages and the Pi regulator stay on the band behind their headers; charger on the band (so D is 47.0 + what stands in front of it at the least).
+
+(b) Plug edge, footprint courtyards (PV 14.81, dock 6.40, Pi harness 26.16, battery A 10.26 each, Starlink 11.16; 1 mm between):
 
 | Stretch | Headers | Need | Result |
 |---|---|---|---|
-| band lower edge Xb 0..50 | Pi harness + dock R + PV | 49.37 | fits with 0.63 mm, no room for a screw between |
-| leg left edge Yb -60..-22.5 | battery A1 + A2 + dock L + Starlink | 41.08 | SHORT by 3.58 mm |
-| leg left edge | battery A1 + A2 + dock L | 28.92 | fits, 8.58 spare |
-| band lower edge, PV on the right short end | Pi harness + dock R + Starlink | 45.72 | fits, 4.28 spare; needs the "perhaps 15 mm" short end for PV (14.81) |
+| band lower edge Xb 27..98.5 (71.5) | Pi + 2 battery + Starlink + 1 dock | 68.24 | fits, 3.26 spare, no room for a screw between |
+| same | Pi + 2 battery + Starlink + both docks | 75.64 | SHORT by 4.14 |
+| same, dock leads soldered | Pi + 2 battery + Starlink | 60.84 | fits, 10.66 spare (room for one 6.5 mm screw place) |
+| right short end, about 18 | PV | 14.81 | fits, 3.19 spare |
+| left short end, about 18 | one dock | 6.40 | fits, 11.60 spare |
 
-So 87.5 mm is NOT enough as two stretches; it closes only with the 15 mm on the band's right end, or with 4 mm more on the leg's left edge (to Yb -18.5), or the Starlink header on the band over the Pi.
+So the edge is enough with PV on the right end and one dock on a short end (the other dock on the 71.5 mm stretch), with 3 mm to spare. With soldered dock leads it is comfortable and frees 2 x 142 mm2 and 14.8 mm of edge. Pad size and strain-relief hole for a soldered dock lead: NOT DERIVED (no figure for that lead in `state/datasheets`). Plug room of each right-angle header against the 25.6 mm bay: NOT re-checked here (the 20 to 23.4 mm range is the enclosure's).
 
-(c) Blocks for the leg (proposal, not packed): both battery headers on its left edge with both fuses and input stages and the hub behind them, dock L header and port 2, MCU and the three small blocks under it. Band: PV, dock R, Pi harness headers, PV block, port 1, Pi regulator, charger, boost, switch.
+(c) One leg only: by area D is about 82 to 89 mm either side. The left leg takes the boost and switch (the Starlink chain, 1,650 + 381 mm2, off the band); the right leg has only smaller blocks to take (port 1, PV block, always-on: 1,282 mm2). By area the LEFT leg helps more; the board prefers U.
 
-Open inputs flagged: dock R and PV lead arrival (assumed right end of the band); under-band rules assumed unchanged.
+Assumptions flagged: under-band rules unchanged; Starlink exit unchanged; short-end stretch taken as 18 mm.
 
 ---
 
