@@ -228,6 +228,16 @@ Evidence: `state/CAD_SYNC.md` exchanges 34 to 36; F-56, F-57, F-58; `state/calcs
 8. **R-009** (one pack cannot carry Starlink + Pi): much reduced with two packs in A, not closed on the worst-case bound, and back in full if one A pack is absent. Should the board sense each A pack's presence or current (second ADS1115 or per-pack sense)?
 9. Scope questions of D-020 items 2 and 3 (outside-sensor port, spares, parts under the board) stand.
 
+## D-022  Adi's decisions, 30 Nov (given directly to the PCB session, in answer to the shrink study F-65)
+Adi's words: "yes dish runs form battery directly, its two 100w panels in series bu thtat cna be adjusted depending on waht is best for the board, no two sided assembly, six layers is too much as this should be a very ismple board, and yes there will be two packs in dome a but if needed we can get rid fo one."
+1. **Starlink runs from the battery directly: the 30 V boost is removed.** Supersedes the 30 V output of PWR-008 by the owner's decision (the requirement text in SPEC.md is not edited; this entry is the record). The Starlink path keeps its switch and protection. To do: redesign note with currents at 10 to 14.6 V, connector and cable drop, low-voltage behaviour (`state/calcs/starlink_direct.md`), then the netlist change in B12.
+2. **Panels: two 100 W in series today, but the arrangement may change to what suits the board.** To do: compare series against parallel for the board (input voltage rating, capacitors, FETs, current, connector, fuse) in `state/calcs/pv_config.md` and recommend.
+3. **No two-sided assembly.** All surface-mount parts on top. (My reading: a hand-fitted through-hole connector on the underside is not "assembly"; to be confirmed with Adi before relying on it.)
+4. **4 layers.** 6 layers ruled out.
+5. **Two packs in A confirmed** (D-021 item 1 for the packs). One may be dropped if needed for size.
+Also from Adi via the enclosure session (CAD_SYNC exchanges 47 and 50): no stacked board; nothing on top of the Pi; the board is U-shaped round the Pi; the priority is the size the board needs to work properly.
+Consequences: D-020 item 3 (processor under the board) is refused; the U layouts U2b with parts under the band are void; the board is the one-sided U (outline U2) without the boost.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)
