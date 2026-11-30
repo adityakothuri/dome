@@ -10,8 +10,8 @@ Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-r
 import json
 import sys
 
-STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin", "rect") else "flush"
-FL = STYLE in ("flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin", "rect")
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin", "rect", "twing") else "flush"
+FL = STYLE in ("flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin", "rect", "twing")
 UP = STYLE in ("up1", "up2")                    # B packs upright beside the trapezoid, joined to it by one arm at mid height                 # kit = flush + the two B packs docked on the side walls
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
 sys.argv = [sys.argv[0], "across"]
@@ -98,7 +98,7 @@ elif STYLE in ("kit", "wing", "pod", "hex", "band") or UP:
     P["port_buttonring"] = port((114.0, ye, 14.5), (0, -1, 0), **RING16)
     P["port_usb"] = port((-116.5, ye, 14.5), (0, -1, 0), **USBS)
     P["port_vent"] = port((-113.0, ye, 31.5), (0, -1, 0), **VENT8)
-elif STYLE in ("flush", "rear", "pod2", "fin", "rect"):
+elif STYLE in ("flush", "rear", "pod2", "fin", "rect", "twing"):
     P["port_pv1"] = port((118.0, ye, 13.0), (0, -1, 0), **LEADP)          # left end of the bottom wall: fixed solar lead
     P["port_vent"] = port((118.0, ye, 30.0), (0, -1, 0), **VENT8)
     P["port_usb"] = port((-118.0, ye, 15.0), (0, -1, 0), **USBS)           # right end of the bottom wall: AudioMoth USB
@@ -571,6 +571,59 @@ def band_rect(off, d0, d1):
     return cq.Workplane(obj=b).edges("|Z").fillet(max(10.0 - off, 1.0)).val()
 
 
+# ---------------------------------------------------------------- TEDx wings on the trapezoid's slanted sides (twing style)
+# Adi, 29 Nov: keep the thin trapezoid A; add the TEDx side packs along its long (slanted) sides. The TEDx wing box (77.2 wide,
+# 143.7 long, LF-H pack flat at its lower end, connector zone above it, big facet on the top-outer corner, 45 degree back
+# chamfer, titanium grey) lies along each slanted side from the knee upward. Flat back, parallel to A's.
+TW_LA, TW_WP = 168.0, 77.2                     # TEDx wing was 143.7 long; here it runs the whole slanted side so the dock clears the plugs in the Pi
+import numpy as _np  # noqa: E402
+_hf = _np.load(ROOT / "reports" / "dish_heightfield.npz"); _H = _np.nan_to_num(-6.46 - _hf["z"], nan=0.0)
+_gx, _gy = _np.meshgrid(_hf["xs"], _hf["ys"])
+_a = (_gx - Q_S[0]) * U[0] + (_gy - Q_S[1]) * U[1]; _b = (_gx - Q_S[0]) * N[0] + (_gy - Q_S[1]) * N[1]
+_pm = (_a > 1.6) & (_a < 114.6) & (_b > 1.6) & (_b < 75.6)
+TW_PK0 = float(_H[_pm].max()) + 1.0 + 1.6 + 0.3                  # the pack's underside: over the highest bit of dish back under it
+TW_TOP = TW_PK0 + 39.0 + 0.5 + 1.6                               # the wing's back face
+TW_AC = 150.0                                                    # dock centre along the slant: above the Pi's plug room inside A
+TW_DD = 30.0
+if STYLE == "twing":
+    PV.R_CORNER = 5.0                            # tighter top corners on A, so its slanted wall stays straight up to the dock
+
+
+def place_t(shape, sgn):
+    out = shape.rotate(V(0, 0, 0), V(0, 0, 1), W_ANG).translate(V(Q_S[0], Q_S[1], 0))
+    return out if sgn > 0 else out.mirror("YZ")
+
+
+def b_twing(sgn, ko):
+    c = 3.0
+    raw = box(0, TW_LA, -TW_WP, 0, TW_PK0 - 1.9, TW_TOP)
+    raw = raw.cut(PV.prism([(TW_LA - 34.0 - 1, -TW_WP - 1), (TW_LA + 1, -TW_WP - 1), (TW_LA + 1, -TW_WP + 34.0 + 1)], -100, 200))     # TEDx corner facet, top-outer
+    raw = cq.Workplane(obj=raw).edges("|Z").edges(cq.selectors.BoxSelector((-3, -TW_WP - 3, -100), (3, -TW_WP + 3, 200))).fillet(7.0).val()   # bottom-outer corner R7
+    try:
+        raw = cq.Workplane(obj=raw).faces(">Z").edges().chamfer(c).val()
+    except Exception:
+        pass
+    lidL = raw.intersect(box(-50, 400, -400, 50, TW_TOP - 1.6, TW_TOP + 1))
+    cellL = box(3.1, 113.1, -74.1, -3.1, TW_PK0, TW_PK0 + 39.0)
+    outer = place_t(raw, 1).cut(ko).cut(ko.translate(V(-3.0 * N[0], -3.0 * N[1], 0)))        # underside follows the dish, home and 3 mm out
+    lid = place_t(lidL, 1)
+    cell = place_t(cellL, 1)
+    target = place_t(box(TW_AC - 15, TW_AC + 15, -10.7, 0.6, TW_DD - 4.0, TW_DD + 4.0), 1)
+    mags = place_t(cyl((TW_AC - 22, -3.0, TW_DD), (0, 1, 0), 4.0, 3.0).fuse(cyl((60.0, -3.0, TW_DD), (0, 1, 0), 4.0, 3.0)), 1)
+    pins = place_t(cyl((TW_AC + 11, 0.0, TW_DD - 7.0), (0, 1, 0), 2.5, 5.0).fuse(cyl((30.0, 0.0, 26.0), (0, 1, 0), 2.5, 5.0)), 1)
+    shell = outer.cut(lid).cut(cell).cut(target).clean()
+    parts = dict(shell=shell, lid=lid, cell=cell, target=target, mags=mags, pins=pins)
+    return parts if sgn > 0 else {k: v.mirror("YZ") for k, v in parts.items()}
+
+
+def a_dock_twing(sgn):
+    spring = box(TW_AC - 15, TW_AC + 15, 0.1, 0.5 + WALL + 2.5, TW_DD - 3.0, TW_DD + 3.0).fuse(box(TW_AC - 8, TW_AC + 8, 0.5 + WALL + 4.1, 0.5 + WALL + 7.3, TW_DD - 1.0, TW_DD + 1.0))
+    carrier = box(TW_AC - 14.5, TW_AC + 15.5, 0.5 + WALL + 2.5, 0.5 + WALL + 4.1, TW_DD - 6.0, TW_DD + 6.0)
+    cut = box(TW_AC - 15.2, TW_AC + 15.2, -0.5, 0.5 + WALL + 1, TW_DD - 3.2, TW_DD + 3.2)
+    cut = cut.fuse(cyl((TW_AC + 11, -0.5, TW_DD - 7.0), (0, 1, 0), 2.7, 6.0)).fuse(cyl((30.0, -0.5, 26.0), (0, 1, 0), 2.7, 6.0))
+    return dict(spring=place_t(spring, sgn), carrier=place_t(carrier, sgn)), place_t(cut, sgn)
+
+
 def wire(pts, r, t0, t1):
     vs = [V(*q) for q in pts]
     edge = cq.Edge.makeSpline(vs, tangents=[V(*t0), V(*t1)])
@@ -637,6 +690,14 @@ def main():
             b, oop = b_hex(sgn)
             BP.update({f"bshell_{n}": b["shell"], f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"], f"bmags_{n}": b["mags"], f"bpins_{n}": b["pins"]})
         check("B battery inside the pack's outline", oop < 0.01, f"{oop:.1f} mm3 outside")
+    if STYLE == "twing":
+        ko_ = PV.keepout(0.0, 0.0)
+        for sgn, n in ((1, "L"), (-1, "R")):
+            d, cut = a_dock_twing(sgn)
+            base = base.cut(cut)
+            AD.update({f"dock_{k}{n}": v for k, v in d.items()})
+            b = b_twing(sgn, ko_)
+            BP.update({f"bshell_{n}": b["shell"], f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"], f"bmags_{n}": b["mags"], f"bpins_{n}": b["pins"]})
     if STYLE == "fin":
         for sgn, n in ((1, "L"), (-1, "R")):
             d, cut = a_dock_fin(sgn)
@@ -707,8 +768,10 @@ def main():
         lid = lid.cut(c)
     check("base is one valid solid", base.isValid() and len(base.Solids()) == 1, f"{len(base.Solids())} solid(s)")
     inner = {k: (v.mirror("YZ") if k.startswith(("pi_", "board")) else v) for k, v in dict(battery=PV.battery(), **PV.pi_stack(), **PV.board()).items()}
+    if STYLE == "twing":                         # the plugs in the Pi only reach y -45.9 (its uppermost USB socket); trim the allowance to that
+        inner["pi_plug_room"] = inner["pi_plug_room"].intersect(box(-400, 400, -400, -45.4, -100, 200))
     ports = {k: v[0] for k, v in P.items()}
-    if STYLE in ("kit", "wing", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin") or UP:
+    if STYLE in ("kit", "wing", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin", "twing") or UP:
         bad = []
         for k, sld in AD.items():
             for a, t in list(inner.items()) + list(ports.items()) + list(WIRES.items()):
@@ -723,6 +786,9 @@ def main():
             if v > 0.01:
                 bad.append(f"B pack {n} / A shell {v:.1f} mm3")
         check("docks: spring halves and carriers clear of A's parts and ports; B packs clear of A; B contents inside their shells", not bad, ", ".join(bad))
+        if STYLE == "twing":
+            zb = BP["bshell_L"].BoundingBox(); top = PV.TOP1_IN + PV.LID_T
+            check("wing size", True, f"kit {2 * zb.xmax:.0f} wide; wing {TW_LA:.1f} along the slant x {TW_WP:.1f} out, back face {TW_TOP:.1f} against A's {top:.1f} ({TW_TOP - top:.1f} proud); pack underside {TW_PK0:.1f}; wing spans y {zb.ymin:.0f}..{zb.ymax:.0f}")
         if STYLE == "fin":
             zb = BP["bshell_L"].BoundingBox(); zl = BP["lid_bL"].BoundingBox(); top = PV.TOP1_IN + PV.LID_T
             lo = Q_D0 + F_TH / math.cos(math.radians(Q_PITCH))
@@ -799,7 +865,7 @@ def main():
         abb = ad.BoundingBox()
         check("v1 latch plate (v41 adapter, as it is) fits under this box without touching it", v < 1.0,
               f"{v:.1f} mm3 common; plate spans x {abb.xmin:.0f}..{abb.xmax:.0f}, y {abb.ymin:.0f}..{abb.ymax:.0f}, d {abb.zmin:.1f}..{abb.zmax:.1f}")
-        if STYLE in ("kit", "wing", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin") or UP:
+        if STYLE in ("kit", "wing", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin", "twing") or UP:
             v, g = BA.vol_common(BP["bshell_L"], dish_d), BA.dist(BP["bshell_L"], dish_d)
             check("B pack vs the dish STEP: no interference", v < 0.01, f"{v:.2f} mm3, gap {g:.2f} mm")
         for k, s in LEADS.items():
@@ -816,8 +882,10 @@ def main():
         import prelim_trap_render as R
         R.SUB.update(port_pv1=(0.75, 0.1, 0.1), port_pv2=(0.75, 0.1, 0.1), port_usb=(0.1, 0.35, 0.75), port_button=(0.75, 0.75, 0.78),
                      port_buttonring=(0.2, 0.9, 0.4), port_vent=(0.15, 0.15, 0.15), port_m8=(0.85, 0.6, 0.1), lead_dc=(0.1, 0.1, 0.1), lead_eth=(0.1, 0.35, 0.75), wire_pv=(0.85, 0.1, 0.1), wire_usb=(0.1, 0.35, 0.75))
+        if STYLE == "twing":
+            R.COL.update(base=(0.17, 0.18, 0.20), lid=(0.17, 0.18, 0.20))
         for n in "LR":
-            R.SUB.update({f"bshell_{n}": (0.80, 0.80, 0.78), f"lid_b{n}": (0.20, 0.21, 0.23), f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1),
+            R.SUB.update({f"bshell_{n}": (0.55, 0.56, 0.59) if STYLE == "twing" else (0.80, 0.80, 0.78), f"lid_b{n}": (0.55, 0.56, 0.59) if STYLE == "twing" else (0.20, 0.21, 0.23), f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1),
                           f"bfuse_{n}": (0.9, 0.5, 0.1), f"bpins_{n}": (0.6, 0.6, 0.6), f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2), f"dock_pegs{n}": (0.6, 0.6, 0.6), f"dock_latch{n}": (0.9, 0.45, 0.1), f"bmags_{n}": (0.75, 0.75, 0.78), f"bbutton_{n}": (0.9, 0.45, 0.1), f"bslider_{n}": (0.9, 0.45, 0.1), f"bleds_{n}": (0.95, 0.95, 0.9), f"dock_rim{n}": (0.30, 0.31, 0.33)})
         R.render(allp, dish, V2 / "out" / "views", PV.TOP1_IN, prefix=f"prelim_ports_{STYLE}")
         R.extra_shots(allp, dish, V2 / "out" / "views", f"prelim_ports_{STYLE}")
