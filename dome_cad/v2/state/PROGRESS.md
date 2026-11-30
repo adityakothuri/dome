@@ -228,3 +228,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Pack size in every model since iteration 24 is the LF-H at 110 x 71 x 39 (vendor nominal); what differed was which side lay down. His reference picture reads as the pack on edge (module footprint about 120 x 47, 81 tall, kit 330 wide), which I had built lying flat (81 out, 47 thick).
 - `prelim_ports.py fin`: pack on its 110 x 39 side along each slanted side from the knee up. Pod 130 along the slant x 45 out x 77 tall, pitched 7 degrees with the dish back; kit 341 wide. Pod back face 79.1 at its lower end and 93.0 at its upper end, against A's 39.6. Pushes on square to the slanted wall: two pins, four magnets drawn, a 4-pin connector standing in the pod's lower end (assumed about 30 long). Ports as the flush layout. 29 of 29 checks; 1.06 mm to Starlink's STEP.
 - Not modelled: the catch, a rail, the gasket, pod hollowing.
+
+## Iteration 32, 29 Nov: A as a plain rectangular slab (preliminary)
+- Adi rejected the on-edge pods and my proposal to move the batteries out of A. His idea: make A a rectangular slab on the connected (lower) half of the dish back, then add B packs later.
+- `prelim_ports.py rect`: A's outline is a 260 x 191 rectangle (dish y -12 down to -203), underside still following the dish back. 26 of 26 checks; 0.90 mm to Starlink's STEP on both sides. Same parts inside as the flush model, same 39.6 thickness and 54 hang.
+- Gain: two shoulders beside the recess, 11,230 mm2 of floor in total, 14 to 35 mm deep inside (median 28); 10,480 mm2 is deep enough for the board and its parts, 3,750 mm2 for the 28 mm battery. So the board could move into the shoulders and the battery could move up under the Pi (hang would drop; not built). Straight side walls 191 tall for docks.
+- Note: the iteration 28 band style's pack functions were lost when the top3 functions were rewritten; that style no longer builds (it was rejected).

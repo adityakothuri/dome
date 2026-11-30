@@ -10,8 +10,8 @@ Run: .venv/bin/python v2/scripts/prelim_ports.py corner|side [--no-dish] [--no-r
 import json
 import sys
 
-STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin") else "flush"
-FL = STYLE in ("flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin")
+STYLE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("corner", "side", "notch", "flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin", "rect") else "flush"
+FL = STYLE in ("flush", "kit", "wing", "up1", "up2", "rear", "pod", "pod2", "hex", "top3", "band", "chin", "fin", "rect")
 UP = STYLE in ("up1", "up2")                    # B packs upright beside the trapezoid, joined to it by one arm at mid height                 # kit = flush + the two B packs docked on the side walls
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
 sys.argv = [sys.argv[0], "across"]
@@ -98,7 +98,7 @@ elif STYLE in ("kit", "wing", "pod", "hex", "band") or UP:
     P["port_buttonring"] = port((114.0, ye, 14.5), (0, -1, 0), **RING16)
     P["port_usb"] = port((-116.5, ye, 14.5), (0, -1, 0), **USBS)
     P["port_vent"] = port((-113.0, ye, 31.5), (0, -1, 0), **VENT8)
-elif STYLE in ("flush", "rear", "pod2", "fin"):
+elif STYLE in ("flush", "rear", "pod2", "fin", "rect"):
     P["port_pv1"] = port((118.0, ye, 13.0), (0, -1, 0), **LEADP)          # left end of the bottom wall: fixed solar lead
     P["port_vent"] = port((118.0, ye, 30.0), (0, -1, 0), **VENT8)
     P["port_usb"] = port((-118.0, ye, 15.0), (0, -1, 0), **USBS)           # right end of the bottom wall: AudioMoth USB
@@ -559,6 +559,18 @@ def a_dock_fin(sgn):
     return dict(spring=place_q(spring, sgn, False), carrier=place_q(carrier, sgn, False)), place_q(cut, sgn, False)
 
 
+# ---------------------------------------------------------------- A as a plain rectangular slab (rect style)
+# Adi, 29 Nov: A as a rectangle on the lower ("connected") half of the dish back instead of a trapezoid. The slab is the dish's
+# width from its top edge down to A's bottom; its underside still follows the dish back, so the two shoulders beside the recess are shallower.
+# (The band style of iteration 28 used the same helper with a lower top edge; its pack functions were removed with that style.)
+RECT_TOP = float(next((a.split("=")[1] for a in FLAGS if a.startswith("--top=")), -12.0))
+
+
+def band_rect(off, d0, d1):
+    b = box(-HW + off, HW - off, ye + off, RECT_TOP - off, d0, d1)
+    return cq.Workplane(obj=b).edges("|Z").fillet(max(10.0 - off, 1.0)).val()
+
+
 def wire(pts, r, t0, t1):
     vs = [V(*q) for q in pts]
     edge = cq.Edge.makeSpline(vs, tangents=[V(*t0), V(*t1)])
@@ -595,7 +607,7 @@ def main():
             body = body.cut(box(x0, x1, ye - 20, NY, -100, 200))
             g0, g1 = sorted((sgn * (NX - WALL), sgn * 200.0))
             cav = cav.cut(box(g0, g1, ye - 20, NY + WALL, -100, 200))
-    if STYLE == "band":
+    if STYLE in ("band", "rect"):
         body = body.fuse(band_rect(0, -60, PV.TOP1_IN))
         cav = cav.fuse(band_rect(WALL, -60, PV.TOP1_IN + 1))
     base = body.cut(PV.keepout(0.0, 0.0)).cut(cav.cut(PV.keepout(PV.FLOOR, WALL)))
@@ -685,7 +697,7 @@ def main():
         base = base.cut(cyl((x, yt + 1, 27.0 if FL else 33.5), (0, -1, 0), 2.7, WALL + 2))
     base = base.clean()
     lid = PV.outline_solid(0, PV.TOP1_IN, PV.TOP1_IN + PV.LID_T)
-    if STYLE == "band":
+    if STYLE in ("band", "rect"):
         lid = lid.fuse(band_rect(0, PV.TOP1_IN, PV.TOP1_IN + PV.LID_T)).clean()
     if STYLE == "notch":
         for sgn in (1, -1):
@@ -765,6 +777,13 @@ def main():
         hit = [a for a, t in inner.items() if a != "pi_plug_room" and BA.vol_common(s, t) > 0.01]
         v = BA.vol_common(s, base) + BA.vol_common(s, lid)
         check(f"{k} has a clear run from its port to the board / Pi", not hit and v < 0.01, (", ".join(hit) + f" shell {v:.1f} mm3").strip())
+    if STYLE == "rect":
+        import numpy as _np
+        hfz = _np.load(ROOT / "reports" / "dish_heightfield.npz"); Hh = _np.nan_to_num(-6.46 - hfz["z"], nan=0.0)
+        gx_, gy_ = _np.meshgrid(hfz["xs"], hfz["ys"])
+        m = (gy_ < RECT_TOP - WALL) & (gy_ > PV.YB) & (abs(gx_) < HW - WALL) & (abs(gx_) > 36.4 - 0.6 * gy_)
+        depth = PV.TOP1_IN - (Hh[m] + 1.0 + PV.FLOOR)
+        check("room gained in the two shoulders", True, f"{m.sum():.0f} mm2 of floor beside the trapezoid, {depth.min():.0f} to {depth.max():.0f} mm deep inside (median {_np.median(depth):.0f}); {int((depth >= 18.6).sum())} mm2 deep enough for the board (18.6), {int((depth >= 30.5).sum())} mm2 for the 28 mm battery")
     bb = base.BoundingBox()
     check("size", True, f"{bb.xlen:.0f} wide x {bb.ylen:.0f} tall x {PV.TOP1_IN + PV.LID_T:.1f} thick, hangs {PV.YB - bb.ymin:.0f} below the dish")
     dish = None
