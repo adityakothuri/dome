@@ -33,23 +33,23 @@ def hmax(x0, x1, y0, y1):
 
 
 # ---------------------------------------------------------------- plan
-A_HALF = 88.0
+A_HALF = 90.0                                                     # 180 wide: gives the PCB session a 24 mm end channel (its ask, 29 Nov)
 Y_TOP, Y_BOT = -5.0, -178.0
 WING_W = 77.2
 WING_X = (A_HALF + 0.6, A_HALF + 0.6 + WING_W)
 FLOOR0 = PV.PLATE + FLOOR + 0.9                                    # 6.4: lowest level for a part on the recess floor
 
 # Pi upright, sockets down, against the right-hand side of the recess (x < 0)
-PI_X = (-65.0, -9.0)
+PI_X = (-63.4, -7.4)
 PI_BD_Y = (-146.5, -61.5)                                          # Pi board, 85 long; sockets overhang 3 at the bottom, flex loop 4 above
 PI_PLUG_Y = (-174.5, -149.5)
 PI_SOCK_D0 = FLOOR0 + 1.6 + 12.0 + 1.6
 PI_TOP = PI_SOCK_D0 + 16.0
 # A's battery: LF-H 110 x 71 x 39, upright in plan beside the Pi
-BAT = dict(x=(-6.0, 65.0), y=(-167.5, -57.5), d=(FLOOR0, FLOOR0 + 39.0))
+BAT = dict(x=(-4.4, 66.6), y=(-171.5, -61.5), d=(FLOOR0, FLOOR0 + 39.0))
 # board: one rectangle across the top
-BRD = dict(x=(-85.0, 85.0), y=(-54.5, -9.0))
-BRD_D0 = max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0], BRD["y"][1]), PV.TUNNEL["top"]) + 1.0 + FLOOR + 2.0
+BRD = dict(x=(-87.0, 87.0), y=(-54.5, -9.0))
+BRD_D0 = max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0], BRD["y"][1]), PV.TUNNEL["top"]) + 1.0 + FLOOR + 3.5      # 3.5 under the board: through-hole connector tails reach 2.8 below it
 BRD_AREA = (BRD["x"][1] - BRD["x"][0]) * (BRD["y"][1] - BRD["y"][0])
 A_TOP = max(BAT["d"][1] + 0.6 + 1.5, BRD_D0 + 1.6 + 13.0 + 0.5, PI_TOP + 0.5) + LID_T     # battery at its worst-case 39.6 plus 1.5 over it
 A_IN = A_TOP - LID_T
@@ -136,11 +136,11 @@ def main():
             c = cyl((x, Y_BOT + WALL + s, d), (0, 1, 0), r, l); body = c if body is None else body.fuse(c)
         base = base.cut(cyl((x, Y_BOT - 1, d), (0, 1, 0), hole_r, WALL + 2))
         ports[name] = body
-    port("port_pv1", 75.5, 13.0, 4.2, [(5.5, 0, 5), (4.0, 5, 40)], [(4.0, 0, 5)])           # left channel, beside the battery
-    port("port_vent", 75.5, 34.0, 3.1, [(5.0, 0, 3)], [(5.0, 0, 3), (3.0, 3, 5)])
-    port("port_usb", -75.5, 15.0, 6.1, [(9.0, 0, 3), (7.5, 3, 8)], [(9.0, 0, 3), (6.0, 3, 15)])   # right channel, beside the Pi
-    port("port_button", -75.5, 35.5, 8.1, [(9.5, 0, 2.5)], [(9.0, 0, 3), (8.0, 3, 15)])
-    ports["port_buttonring"] = cyl((-75.5, Y_BOT - 2.5, 35.5), (0, -1, 0), 6.5, 0.6)
+    port("port_pv1", -75.4, 13.0, 4.2, [(5.5, 0, 5), (4.0, 5, 40)], [(4.0, 0, 5)])           # right channel (24 wide), beside the Pi: solar lead and vent
+    port("port_vent", -75.4, 34.0, 3.1, [(5.0, 0, 3)], [(5.0, 0, 3), (3.0, 3, 5)])
+    port("port_usb", 78.0, 15.0, 6.1, [(9.0, 0, 3), (7.5, 3, 8)], [(9.0, 0, 3), (6.0, 3, 15)])   # left channel (20.8 wide), beside the battery: AudioMoth USB and button
+    port("port_button", 78.0, 35.5, 8.1, [(9.5, 0, 2.5)], [(9.0, 0, 3), (8.0, 3, 15)])
+    ports["port_buttonring"] = cyl((78.0, Y_BOT - 2.5, 35.5), (0, -1, 0), 6.5, 0.6)
     docks = {}
     for sgn, n in ((1, "L"), (-1, "R")):
         X = lambda a, b: sorted((sgn * a, sgn * b))
@@ -156,10 +156,10 @@ def main():
     t = BRD_D0 + 1.6
     caps = None
     for i in range(7):
-        c = cyl((-60 + 10.5 * i, -20.0, t), (0, 0, 1), 4.15, 12.0); caps = c if caps is None else caps.fuse(c)
+        c = cyl((-4 + 10.5 * i, -17.0, t), (0, 0, 1), 4.15, 12.0); caps = c if caps is None else caps.fuse(c)
     inner["board_caps"] = caps
-    inner["board_inductors"] = box(30, 42, -46, -34, t, t + 6.5).fuse(box(48, 60, -46, -34, t, t + 6.5)).fuse(box(-60, -48, -46, -34, t, t + 6.5))
-    inner["board_connectors"] = box(-30, 20, -53.5, -40.7, t, t + 9.6)                    # headers along the lower edge, facing the Pi and battery
+    inner["board_inductors"] = box(-50, -38, -30, -18, t, t + 6.5).fuse(box(-32, -20, -30, -18, t, t + 6.5)).fuse(box(20, 32, -30, -18, t, t + 6.5))
+    inner["board_connectors"] = box(-62, -9, -51.0, -38.2, t, t + 9.6).fuse(box(-86, -65, -51.0, -38.2, t, t + 9.6)).fuse(box(68, 85, -51.0, -38.2, t, t + 9.6))   # right-angle headers set back 3.5: over the Pi, and in the two end channels                    # headers along the lower edge, facing the Pi and battery
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid)
         check(f"{k} clear of A's shell and lid", v < 0.01, f"{v:.2f} mm3")
