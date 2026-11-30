@@ -20,6 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import floorplan_pack as fp  # noqa: E402
+import pack_checks5 as c5  # noqa: E402
 
 ROOT = fp.ROOT
 MODS = fp.load_modules()
@@ -78,7 +79,7 @@ class Gen:
     def __init__(self, name, H, title, dropped=()):
         self.H, self.T = H, H - fp.EDGE
         self.L = dict(option=name, arrangement="P", board={"w": W, "h": H}, one_sided=False, title=title, modules=[], reserved=[], dropped=list(dropped),
-                      unplaced=[], no_lead=[], screws=[], rests=[], lid_blocks=[], lid_blocks_3p5=[], pedestals=[], bosses=[], star_ground=None, leads=[],
+                      unplaced=[], no_lead=[], screws=[], rests=[], lid_blocks=[], lid_steps=[], via_fields=[], pedestals=[], bosses=[], star_ground=None, leads=[],
                       corridors=[], chains=[], junctions={}, unrouted=[], notes=[])
         self.P = {}
 
@@ -122,8 +123,8 @@ class Gen:
             p, q = self.find(ref)
             if q:
                 b = q["body"]
-                L["pedestals"].append(dict(xb0=round(b[0] - 0.5, 2), yb0=round(b[1] - 0.5, 2), xb1=round(b[2] + 0.5, 2), yb1=round(b[3] + 0.5, 2), clear=9.0,
-                                           what=what + " (pad to the pedestal); the FET pairs have their own lid blocks"))
+                L["pedestals"].append(dict(xb0=round(b[0] - 0.5, 2), yb0=round(b[1] - 0.5, 2), xb1=round(b[2] + 0.5, 2), yb1=round(b[3] + 0.5, 2), clear=7.5,
+                                           what=what + ": pedestal underside 7.5 mm above the board, 1.0 mm pad on the 6.5 mm inductor (thermal.md assumes 1.0); the FET pairs have their own stepped lid blocks"))
         for p in self.P.values():
             for lb in p.lids:
                 r = lb["r"]
@@ -174,6 +175,8 @@ class Gen:
                     return False
                 if any(fp.pt_rect(s["xb"], s["yb"], rr) < 3.5 + 3.0 for s in L["screws"]):
                     return False
+                if any(fp.rect_gap(rr, c5.rr(pd)) < c5.LID_STEP["ped_gap"] for pd in L["pedestals"]):
+                    return False
                 if any(fp.ov(rr, o) for o in blocks):
                     return False
                 return True
@@ -187,8 +190,17 @@ class Gen:
                     if long_ <= 20.0 + 1e-6 and short_ <= 15.0 + 1e-6 and ok(t):
                         r, grew = t, True
             blocks.append(tuple(r))
-            L["lid_blocks_3p5"].append(dict(name=lb["name"], xb0=round(r[0], 2), yb0=round(r[1], 2), xb1=round(r[2], 2), yb1=round(r[3], 2), clear_mm=3.5, pad_mm=1.5, max_part_mm=2.2,
-                                            fets=lb["fets"], area_mm2=round((r[2] - r[0]) * (r[3] - r[1]), 1)))
+            fh = [self.find(f_)[1]["h"] for f_ in lb["fets"]]
+            fb = [self.find(f_)[1]["body"] for f_ in lb["fets"]]
+            inn = (min([lb["xb0"]] + [b_[0] for b_ in fb]), min([lb["yb0"]] + [b_[1] for b_ in fb]), max([lb["xb1"]] + [b_[2] for b_ in fb]), max([lb["yb1"]] + [b_[3] for b_ in fb]))
+            r = [min(r[0], inn[0]), min(r[1], inn[1]), max(r[2], inn[2]), max(r[3], inn[3])]
+            hi = max([q["h"] for p, q in tp if fp.ov(q["body"], tuple(r)) and not fp.ov(q["body"], inn)] or [0.0])
+            L["lid_steps"].append(dict(name=lb["name"], fets=lb["fets"],
+                                       inner=dict(xb0=math.floor(inn[0] * 100) / 100, yb0=math.floor(inn[1] * 100) / 100, xb1=math.ceil(inn[2] * 100) / 100, yb1=math.ceil(inn[3] * 100) / 100, clear_mm=2.0, pad_mm=round(2.0 - max(fh), 2), touches="the tops of %s (%.2f mm)" % (" and ".join(lb["fets"]), max(fh)),
+                                                  area_mm2=round((inn[2] - inn[0]) * (inn[3] - inn[1]), 1)),
+                                       outer=dict(xb0=math.floor(r[0] * 100) / 100, yb0=math.floor(r[1] * 100) / 100, xb1=math.ceil(r[2] * 100) / 100, yb1=math.ceil(r[3] * 100) / 100, clear_mm=3.5, pad_mm=round(3.5 - hi, 2), touches="the ceramics beside the FETs (tallest %.2f mm) and the copper between them" % hi,
+                                                  area_mm2=round((r[2] - r[0]) * (r[3] - r[1]), 1)),
+                                       what="ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"))
         # star ground at the battery minus pin
         bm = [d for p, q, d in self.thpads() if q["kind"].startswith("MINIFIT_4") and d["net"] == "GND"]
         if bm:
@@ -213,6 +225,10 @@ class Gen:
                         continue
                     if any(fp.pt_rect(x, y, q["r"]) < 2.0 + 0.1 for _, q in bp):
                         continue
+                    if any(pp.side == "bottom" and fp.pt_rect(x, y, pp.box) < c5.REST_R + c5.POST_CLR + 0.05 for pp in self.P.values()):
+                        continue      # fifth round: clear of the whole under-board BOX (the enclosure build found rest R3 inside the MCU block)
+                    if any(fp.intent()["v"].get(d["net"], 0) > fp.HV_V and fp.pt_rect(x, y, d["r"]) < c5.REST_R + c5.HV_METAL for _, _, d in th):
+                        continue
                     if fp.band_hit(rr, False) or fp.band_hit(rr, True):
                         continue
                     if any(math.hypot(x - s["xb"], y - s["yb"]) < 5.6 for s in L["screws"]) or any(math.hypot(x - s["xb"], y - s["yb"]) < 4.5 for s in L["rests"]):
@@ -227,9 +243,44 @@ class Gen:
                 L["notes"].append("no place found for a rest near %s" % p.id)
 
     # ---------------- router
-    def raster(self, layer, net, gates, ends, hv, same_ok=()):
+    def raster(self, layer, net, gates, ends, hv, same_ok=(), amps=0.0, quiet=False):
         L, H = self.L, self.H
         R = Raster(H)
+        # fifth round: the same rules scripts/pack_checks5.py tests (under bus, quiet lanes, spacing, fields)
+        for s in L["screws"]:
+            R.disc(s["xb"], s["yb"], c5.HOLE_R + c5.HOLE_CLR + 0.05)
+        for f in L.get("via_fields", []):
+            if f["net"] != net:
+                R.rect(c5.rr(f), 0.2)
+        if layer != "top" and net != "GND":
+            for p, q in self.parts("top"):
+                own = any(d["net"] == net for d in q["pads"])
+                for d in c5.exposed_pads(q):
+                    if d["net"] != net:
+                        R.rect(d["r"], 0.05)
+                if amps >= c5.BUS_AMPS and not own:
+                    if c5.is_fet(q) or c5.is_controller(q):
+                        R.rect(q["body"], 0.05)
+                    for d in q["pads"]:
+                        if d["net"] and c5.sensitive(d["net"]) and p.id not in getattr(self, "relax", ()):
+                            R.rect(d["r"], 0.3)
+            if layer == "inner2":
+                p, q = self.find("U1001")
+                if q:
+                    h_ = c5.PIBUCK_CU / 2
+                    R.rect((q["cx"] - h_, q["cy"] - h_, q["cx"] + h_, q["cy"] + h_))
+        if layer == "inner2":
+            for c in L["corridors"]:
+                if c.get("ref_layer") == "inner2":
+                    for r in c["rects"]:
+                        R.rect((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), 1.05)
+        if quiet:
+            X = self.ctx()
+            for p, q, d in X.pads:
+                if d["net"] in X.switch_nets:
+                    R.rect(d["r"], c5.SWITCH_PAD_GAP + 0.05)
+            for p, q in X.inductors:
+                R.rect(q["body"], 0.05)
         gnd = net == "GND"
         side = {"top": "top", "bottom": "bottom"}.get(layer)
         if side:
@@ -276,8 +327,6 @@ class Gen:
             for p, q in self.parts("top"):
                 if (q["kind"].startswith(fp.TH_KINDS) or any(d["th"] for d in q["pads"])) and p.id not in ends:
                     R.rect(q["r"])
-                if q["kind"].split("#")[0] in ("HTSSOP20", "SOPWR8", "RGR20", "QFN36_5x6", "RPA10"):
-                    R.rect(q["body"])
             for lb in L["lid_blocks"]:
                 R.rect((lb["xb0"], lb["yb0"], lb["xb1"], lb["yb1"]))
         if layer == "bottom" and not gnd:
@@ -291,7 +340,7 @@ class Gen:
             cn = c.get("net", c["id"])
             other_hv = "PV" in c["id"] or fp.intent()["v"].get(cn, 0) > fp.HV_V
             for r in c["rects"]:
-                R.rect((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), 0.55 if (hv or other_hv) and cn != net else 0.05)
+                R.rect((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), 0.55 if (hv or other_hv) and cn != net else (0.2 if cn != net else 0.0))
         e = fp.CU_EDGE
         for rr in ((0, 0, W, e), (0, H - e, W, H), (0, 0, e, H), (W - e, 0, W, H)):
             R.rect(rr)
@@ -309,7 +358,10 @@ class Gen:
         pp = self.P[e["module"]].port(e["port"])
         return [(pp["bx"], pp["by"])]
 
-    def route(self, cid, net, layer, amps, frm, to, width=None, gates=None, ends=(), returns_for=None, why="", start_ok=None, end_ok=None, extra=None, same_ok=(), via=()):
+    def ctx(self):
+        return c5.Ctx(self.L, self.P, W, self.H)
+
+    def route(self, cid, net, layer, amps, frm, to, width=None, gates=None, ends=(), returns_for=None, why="", start_ok=None, end_ok=None, extra=None, same_ok=(), via=(), quiet=False):
         outer = layer in ("top", "bottom")
         need = max(fp.width_for(amps, outer), 0.2)
         req = {r[0]: r for r in fp.REQUIRED}
@@ -325,7 +377,7 @@ class Gen:
                 gates[e["module"]] = None        # ends ON a pad of that module: its box does not stop the corridor (it is named in `through`)
             if "module" in e and e["module"] not in ends:
                 ends.append(e["module"])
-        R = self.raster(layer, net, gates, ends, hv, same_ok)
+        R = self.raster(layer, net, gates, ends, hv, same_ok, amps, quiet)
         h = w / 2
         pitch = STEP * G
         nxn, nyn = int(W / pitch) + 1, int(self.H / pitch) + 1
@@ -344,6 +396,9 @@ class Gen:
                             continue
                         out.append((ix, iy, tx, ty))
             return out
+        onj = lambda x, y, tx, ty: abs(x - tx) <= 0.26 and abs(y - ty) <= 0.26
+        if "junction" in to and end_ok is None and str(to["junction"]).startswith("J_"):
+            end_ok = onj
         S, E = nodes_at(self.target(frm), start_ok), nodes_at(self.target(to), end_ok)
         if (not S or not E) and os.environ.get("GEN_DEBUG"):
             print("DEBUG %s: start targets %s -> %d nodes; far targets %s -> %d nodes" % (cid, [(round(a, 1), round(b, 1)) for a, b in self.target(frm)][:4], len(S), [(round(a, 1), round(b, 1)) for a, b in self.target(to)][:4], len(E)))
@@ -509,166 +564,336 @@ def fp_layer(c):
 
 
 # =====================================================================================================================
-# The arrangement (fourth round). Xb 0 = right end seen from the part side, Yb 0 = lower (connector) edge.
+# Fifth round (30 Nov 2026, after CRITIC 2026-11-30_layout_R4): via fields, lanes with the nets they carry, arrangement R5_min.
+# Xb 0 = right end seen from the part side, Yb 0 = lower (connector) edge.
 # =====================================================================================================================
-def arrange(name, H, full, title):
-    g = Gen(name, H, title, dropped=() if full else ("ui_env", "b13_spares", "conn_spare"))
+def _field(g, fid, net, amps, pt, what="", maxd=None):
+    """Reserve a via-field rectangle for a layer change of `amps` at point pt: the nearest free place that scripts/pack_checks5.field_problems accepts."""
+    n = max(1, math.ceil(amps / c5.VIA_A - 1e-9))
+    X = g.ctx()
+    near = lambda r: fp.pt_rect(pt[0], pt[1], r) < 14.0
+    X.pads = [t for t in X.pads if near(t[2]["r"])]
+    X.parts = [t for t in X.parts if near(t[1]["body"])]
+    shapes = []
+    for k in (1, 2, 3, 4):
+        a, b = math.ceil(n / k), k
+        for sh in ((a, b), (b, a)):
+            if sh not in shapes:
+                shapes.append(sh)
+    best = None
+    for cols, rows in shapes:
+        w, h = cols * c5.VIA_PITCH, rows * c5.VIA_PITCH
+        for iy in range(-20, 21):
+            for ix in range(-20, 21):
+                x0, y0 = round((pt[0] + ix * 0.5) * 4) / 4 - w / 2, round((pt[1] + iy * 0.5) * 4) / 4 - h / 2
+                r = (x0, y0, x0 + w, y0 + h)
+                d = fp.pt_rect(pt[0], pt[1], r)
+                if d > (maxd or c5.FIELD_NEAR - 0.05) or (best and d + 0.01 * (w + h) >= best[0]):
+                    continue
+                f = dict(id=fid, net=net, amps=amps, xb0=r[0], yb0=r[1], xb1=r[2], yb1=r[3], vias=n, **{"for": what})
+                if c5.field_problems(X, f):
+                    continue
+                best = (d + 0.01 * (w + h), f)
+    if best:
+        g.L["via_fields"].append(best[1])
+        return best[1]
+    g.L["notes"].append("NO via-field place for %d vias of %s within %.1f mm of (%.1f, %.1f): %s" % (n, net, c5.FIELD_NEAR, pt[0], pt[1], what))
+    return None
+
+
+def fields(g):
+    """A via field at every layer change of 1 A or more and at every ground-return end that is not a through-hole pin (the checker's rule)."""
+    X = g.ctx()
+    jl = {}
+    for c in g.L["corridors"]:
+        for end in ("from", "to"):
+            if "junction" in c[end]:
+                jl.setdefault(c[end]["junction"], set()).add(c5.clayer(c))
+    n = 0
+    for c in sorted(g.L["corridors"], key=lambda c: -c.get("amps", 0)):
+        amps, net, layer = c.get("amps", 0), c5.cnet(c), c5.clayer(c)
+        if amps < c5.FIELD_AMPS:
+            continue
+        for end in ("from", "to"):
+            kind, pt, pq, d = c5.end_info(X, c, end)
+            rk = c5.rr(c["rects"][0 if end == "from" else -1])
+            need = (kind == "smd" and layer != ("top" if pq[0].side == "top" else "bottom")) or (kind == "junction" and len(jl.get(d, ())) > 1)
+            if not need:
+                continue
+            if any(f["net"] == net and f.get("amps", 0) >= amps - 1e-6 and (c5.gap(c5.rr(f), rk) <= c5.FIELD_NEAR or fp.pt_rect(pt[0], pt[1], c5.rr(f)) <= c5.FIELD_NEAR) for f in g.L["via_fields"]):
+                continue
+            n += 1
+            _field(g, "F%02d" % n, net, amps, pt, "%s, %s end (%s to %s)" % (c["id"], end, layer, "the pad of %s" % pq[1]["ref"] if kind == "smd" else "the other layer at " + str(d)))
+
+
+def ret2(g, buses_, a=None, b=None, amps=None, why=""):
+    """Ground return of a bus (or buses in series / doubled): a strip beside the bus between two real ground ends. An end is the through-hole ground pin
+    of a connector (a = / b = dict(module=..)) or, by default, a ground via field placed at the bus end (bottom fill to the inner-1 plane)."""
+    buses_ = [buses_] if isinstance(buses_, str) else list(buses_)
+    bs = [c for c in g.L["corridors"] if c["id"] in buses_]
+    if not bs:
+        return None
+    amps = amps or max(c["amps"] for c in bs)
+    name = "GND_" + buses_[0]
+    l0, l1 = c5.centre_line(bs[0]), c5.centre_line(bs[-1] if len(bs) > 1 and "doubled_with" not in bs[0] else bs[0])
+    ends = []
+    for k, (spec, pt) in enumerate(((a, l0[0]), (b, l1[-1]))):
+        if spec is not None:
+            ends.append(spec)
+            continue
+        f = _field(g, "G_%s_%d" % (buses_[0], k), "GND", amps, pt, "ground end of the return of %s" % " + ".join(buses_), maxd=7.0)
+        if not f:
+            g.L["unrouted"].append(dict(id=name, why="no place for a ground via field within 7 mm of the bus end (%.1f, %.1f)" % pt))
+            return None
+        jn = "G_%s_%d" % (buses_[0], k)
+        g.L["junctions"][jn] = [round((f["xb0"] + f["xb1"]) / 2, 2), round((f["yb0"] + f["yb1"]) / 2, 2)]
+        ends.append(dict(junction=jn))
+    blen = sum((r["xb1"] - r["xb0"]) if r["flow"] == "x" else (r["yb1"] - r["yb0"]) for c_ in bs for r in c_["rects"]) / (2 if "doubled_with" in bs[0] else 1)
+    ln = lambda c_: sum((r["xb1"] - r["xb0"]) if r["flow"] == "x" else (r["yb1"] - r["yb0"]) for r in c_["rects"])
+    kept = None
+    for layer in ("bottom", "inner1"):
+        n0 = len(g.L["unrouted"])
+        c = g.route(name, "GND", layer, amps, ends[0], ends[1], returns_for=buses_, why=why or "ground return of %s, beside it, between ground via fields / through-hole ground pins" % " + ".join(buses_))
+        del g.L["unrouted"][n0:]
+        if not c:
+            continue
+        if ln(c) <= fp.RETURN_LEN[0] * blen + fp.RETURN_LEN[1]:
+            if kept:
+                g.L["corridors"].remove(kept)
+            return c
+        if kept is None or ln(c) < ln(kept):
+            if kept:
+                g.L["corridors"].remove(kept)
+            kept = c
+        else:
+            g.L["corridors"].remove(c)
+    if kept:
+        return kept
+    g.L["unrouted"].append(dict(id=name, why="no free return strip for %.1f A on the bottom or in inner 1" % amps))
+    return None
+
+
+LANE_NAMES = {("port1", "mcu"): "P1_SENSE", ("port2", "mcu"): "P2_SENSE", ("hub", "charger"): "TS"}
+
+
+def lanes(g, order=()):
+    """One lane per pair of modules for every net that must have a lane (pack_checks5.LANE_KINDS) and has none yet: a star to the MCU where the MCU is on
+    the net (else to the port references, else to the first module). The lane names the nets it carries; its width is their number at 0.15 / 0.15 mm."""
+    X = g.ctx()
+    shared = {n: m for n, m in X.netmods.items() if len(m) >= 2}
+    have = {n for c in g.L["corridors"] for n in [c5.cnet(c)] + list(c.get("carries", []))}
+    groups = {}
+    for n in sorted(shared):
+        if n in have or not c5.lane_kind(n):
+            continue
+        ms = sorted(shared[n])
+        hubm = "mcu" if "mcu" in ms else ("shared" if "shared" in ms else ms[0])
+        for m in ms:
+            if m != hubm:
+                groups.setdefault((m, hubm), []).append(n)
+    mb = g.P["mcu"].box if "mcu" in g.P else None
+    keyf = lambda t: (order.index(t[0]) if t[0] in order else 99, -len(t[1]))
+    pend = sorted(groups.items(), key=keyf)
+    depth, seen = 0, {}
+    while pend:
+        (m, hubm), nets = pend.pop(0)
+        if not nets:
+            continue
+        seen[(m, hubm)] = seen.get((m, hubm), 0) + 1
+        depth = seen[(m, hubm)] - 1
+        w = max(0.5, math.ceil((len(nets) * (c5.TRACK + c5.SPACE) + c5.SPACE) * 4 - 1e-9) / 4.0)
+        cid = LANE_NAMES.get((m, hubm), "L_%s_%s" % (m, hubm)) + ("" if depth == 0 else "_%d" % depth)
+        src = [d for q in g.P[m].parts for d in q["pads"] if d["net"] == nets[0]]
+        sx, sy = sum(d["x"] for d in src) / len(src), sum(d["y"] for d in src) / len(src)
+        why = "lane for %d net%s between %s and %s (%s)" % (len(nets), "s" if len(nets) > 1 else "", m, hubm, ", ".join(sorted({c5.lane_kind(n) for n in nets})))
+        done = None
+        for layer in ("inner2", "bottom"):
+            if hubm == "mcu" and g.P["mcu"].side == "bottom":
+                off = w / 2 + 0.05
+                cand = [(x, mb[3] + off) for x in [mb[0] + 2 + 2.0 * i for i in range(int((mb[2] - mb[0] - 4) / 2.0) + 1)]] + \
+                       [(mb[2] + off, y) for y in [mb[1] + 3 + 2.0 * i for i in range(int((mb[3] - mb[1] - 6) / 2.0) + 1)]] + \
+                       [(mb[0] - off, y) for y in [mb[1] + 3 + 2.0 * i for i in range(int((mb[3] - mb[1] - 6) / 2.0) + 1)]]
+                cand.sort(key=lambda p_: abs(p_[0] - sx) + abs(p_[1] - sy))
+                for k, jp in enumerate(cand[:30]):
+                    jn = "J_" + cid
+                    g.L["junctions"][jn] = [round(jp[0] * 4) / 4, round(jp[1] * 4) / 4]
+                    n0 = len(g.L["unrouted"])
+                    done = g.route(cid, nets[0], layer, 0.02, dict(module=m, net=nets[0]), dict(junction=jn), width=w, quiet=True, extra=dict(carries=nets), why=why + "; goes down to the MCU at the edge of its box")
+                    if done:
+                        break
+                    del g.L["unrouted"][n0:]
+                    del g.L["junctions"][jn]
+            else:
+                n0 = len(g.L["unrouted"])
+                done = g.route(cid, nets[0], layer, 0.02, dict(module=m, net=nets[0]), dict(module=hubm, net=nets[0]), width=w, quiet=True, extra=dict(carries=nets), why=why)
+                if not done:
+                    del g.L["unrouted"][n0:]
+            if done:
+                break
+        if not done and len(nets) > 2 and depth < 3:      # a wide bundle that finds no way is tried as two narrower lanes
+            h_ = len(nets) // 2
+            for part in (nets[:h_], nets[h_:]):
+                pend.append(((m, hubm), list(part)))
+        elif not done:
+            g.L["unrouted"].append(dict(id=cid, why="no free inner-2 or bottom lane of %.2f mm clear of switch nodes for %s" % (w, ", ".join(nets))))
+
+
+def arrange(name, H, title):
+    g = Gen(name, H, title, dropped=("ui_env", "b13_spares", "conn_spare"))
     T = g.T
     ch = MODS["b01_charger_a"]["bounding_box"]
-    # ---- right half: PV and dock R in bay R, Pi harness in the Pi stretch, charger across the top
-    g.place("conn_pv", "conn_pv", 7.0, 3.0, why="PV header in bay R")
-    g.place("conn_dockR", "conn_dock", 24.5, 3.0, instance="R", why="dock R header in bay R, 2.7 mm from the PV header: the PV + strip comes up between them")
-    g.place("conn_pi", "conn_pi", 57.36, 4.5, why="Pi harness header at the left end of the Pi stretch, next to the battery header")
-    g.place("pv", "b02_pv", 7.0, 28.9, rot=90, why="PV protection behind the PV header, 3.4 mm above it: both PV wires leave the header's FRONT-row pins sideways (the back row stands behind them), come up at the two ends of the header and jog into the block from below; PV_POS and ground leave upward into the charger's panel-side column")
-    g.place("port1", "b04_port", 24.7, 26.3, instance="1", why="port 1 behind dock R: bank feed in at its left end, PORT+ out at its right end over the dock pin")
-    g.place("pi", "b10_pi_a", 57.4, 18.4, why="Pi regulator directly behind the Pi harness header (CRITIC H3): VLOAD in on top, +5V_PI out below onto the header's +5 V pins")
-    g.place("charger", "b01_charger_a", 0.8, T - ch["h"], rot=180, why="charger turned 180 (the only handedness, module note): PV column at the right end, IC side on the top edge, polymers toward the lower edge, output corner at its lower left, toward the hub")
-    # ---- battery, hub, loads to the left
-    g.place("conn_battery", "conn_battery", 87.0, 3.0, why="battery A header in its window Xb 84 to 98")
-    g.place("hub", "b03_hub", 86.7, 25.5, rot=180, why="hub over the battery header: fuse end and the pack-A NTC header at the right, load end at the left (bay L side). Turned 180 its bank and charger nodes open toward the lower edge")
-    g.place("conn_dockL", "conn_dock", 149.15, 3.0, instance="L", why="dock L header in bay L")
-    g.place("conn_starlink", "conn_starlink", 162.09, 0.0, why="Starlink header at the outer end of bay L")
-    g.place("coin", "ui_coin", 118.9, 0.75, rot=90, why="coin cell clip on the lower edge in the no-plug stretch; the cell slides toward Xb 99 over bare board")
-    g.place("usb", "ui_usb", 136.7, 0.8, why="vertical service USB-C on the lower edge at the left end of the no-plug stretch, beside the MCU")
-    g.place("switch", "b12_switch", 138.3, 47.8, rot=90, why="Starlink input switch upright above the hub's load end: VLOAD in from below, SL_VIN out on top")
-    g.place("boost", "b12_boost_a", 78.2, 51.5, why="30 V boost above the hub, input end at the left beside the switch, 3 mm from the charger and the Pi regulator")
-    g.place("port2", "b04_port", 134.5, T - 18.5, rot=180, instance="2", why="port 2 on the top edge at the left: bank feed in at its right end, PORT+ out at its left end and down the left end to dock L")
-    g.place("audiomoth", "ui_audiomoth", 155.8, 33.4, rot=90, why="AudioMoth port at the left end, lead header lowest (enclosure side's wish, exchange 26)")
-    g.place("button", "ui_button", 158.9, 64.2, rot=90, why="button header at the left end above the AudioMoth port")
-    g.place("sht", "b15_sht40", 169.6, 87.4, why="humidity sensor on the left short edge (vent end), 25 mm or more from every hot part")
-    g.place("shared", "b04_shared", 78.4, 81.3, why="port references on the top edge at the right end of the boost's row (on TOP: no underside place is left that is clear of the fuse's joints and the rail band)")
-    g.place("pisig", "b11_pi_sig", 110.48, T - 9.95, why="Pi harness signal cluster on the top edge (the place beside the harness header is taken by the always-on supply)")
-    # ---- under the board
-    g.place("mcu", "b08_mcu", 96.2, 0.8, side="bottom", why="MCU under the board between the battery header's joints and the left rail band, below the fuse's joints; the service USB-C stands beside it")
-    if full:
-        g.place("conn_spare1", "conn_spare", 39.0, 0.0, instance="1", why="spare 1 header in the Pi stretch")
-        g.place("conn_spare2", "conn_spare", 48.18, 0.0, instance="2", why="spare 2 header in the Pi stretch")
-        g.L["unplaced"].append(dict(module="b13_spares", why="no free 34.8 x 12.9 mm place: the top edge above the boost holds the port references, the Pi signal cluster and the MCU's test pads"))
-        g.L["unplaced"].append(dict(module="ui_env", why="no free 9.5 x 23.2 mm (or 23.2 x 9.5) place; the enclosure has no socket for it (exchanges 23 to 25)"))
-        g.L["unplaced"].append(dict(module="b07_aon", why="with the spare headers in the Pi stretch its place (Xb 36.0 to 52.8, Yb 0.75 to 26.05) is taken; no other place 3 mm from the charger, boost and Pi regulator is left"))
-    else:
-        g.place("aon", "b07_aon", 57.4 - 3.05 - MODS["b07_aon"]["bounding_box"]["h"], 0.75, rot=90, why="always-on 3.3 V on TOP in the Pi stretch right of the Pi header (no underside place is clear of the rail band and 3 mm from the Pi regulator): 4.5 mm from the Pi regulator, PV-voltage parts 6 mm or more from the dock R and Pi headers")
-    # ---- screws: the shell's eight (top-edge ones 3.5 mm from the top edge), the alternative (80, 88.5) for (60, 88.5), and the ninth post
+    hubb = MODS["b03_hub"]["bounding_box"]
+    # ---- right half: unchanged against R4_min except the Pi signal cluster, which takes the always-on supply's place beside the Pi header
+    g.place("conn_pv", "conn_pv", 7.0, 3.0, why="PV header in bay R (span unchanged)")
+    g.place("conn_dockR", "conn_dock", 24.5, 3.0, instance="R", why="dock R header in bay R (span unchanged)")
+    g.place("conn_pi", "conn_pi", 57.36, 4.5, why="Pi harness header (span unchanged)")
+    g.place("pv", "b02_pv", 7.0, 28.9, rot=90, why="PV protection behind the PV header (unchanged)")
+    g.place("port1", "b04_port", 24.7, 26.3, instance="1", why="port 1 behind dock R (unchanged)")
+    g.place("pi", "b10_pi_a", 57.4, 18.4, why="Pi regulator directly behind the Pi harness header (unchanged)")
+    g.place("charger", "b01_charger_a", 0.8, T - ch["h"], rot=180, why="charger across the top right (unchanged)")
+    g.place("pisig", "b11_pi_sig", 47.4, 0.75, rot=270, why="Pi harness signal cluster BESIDE the Pi harness header, as its own definition asks (CRITIC H1): it was 96 mm away on the top edge")
+    # ---- battery, folded hub, loads
+    g.place("conn_battery", "conn_battery", 87.0, 3.0, why="battery A header (span unchanged)")
+    g.place("hub", "b03_hub", 86.7, 25.5, rot=180, why="folded hub over the battery header: fuse across the header, FET column up to the bank node 13.6 mm left of the battery pin, bank bar across, shunt at the right edge toward the charger, load FETs on its top edge")
+    g.place("conn_dockL", "conn_dock", 149.15, 3.0, instance="L", why="dock L header in bay L (span unchanged)")
+    g.place("conn_starlink", "conn_starlink", 162.09, 0.0, why="Starlink header (span unchanged)")
+    g.place("coin", "ui_coin", 118.9, 0.75, rot=90, why="coin cell clip (unchanged)")
+    g.place("usb", "ui_usb", 136.7, 0.8, why="vertical service USB-C (unchanged)")
+    hx1 = 86.7 + hubb["w"]
+    p2x = round(hx1 + 4.4, 2)
+    g.place("port2", "b04_port", p2x, 25.3, rot=180, instance="2", why="port 2 directly behind dock L (it was on the top edge): bank feed in at its right end from the hub's bank bar, PORT+ out at its left end 6 mm from the dock pin")
+    g.place("audiomoth", "ui_audiomoth", round(p2x + 32.65 + 0.25, 2), 33.4, rot=90, why="AudioMoth port at the left end, lead header lowest (moved %.1f mm left of its R4 place for port 2)" % (p2x + 32.9 - 155.8))
+    g.place("button", "ui_button", 158.9, 64.2, rot=90, why="button header at the left end (unchanged)")
+    g.place("aon", "b07_aon", round(hx1 + 4.1, 2), 44.0, why="always-on 3.3 V between port 2 and the boost: its place beside the Pi header went to the Pi signal cluster; 3 mm or more from the boost")
+    g.place("switch", "b12_switch", 75.6, round(25.5 + hubb["h"] + 0.35, 2), rot=90, why="Starlink input switch upright in the strip right of the boost: VLOAD in at its lower end from the hub's top edge, SL_VIN out at its upper end beside the boost's input")
+    g.place("boost", "b12_boost_a", 90.5, T - 29.4, rot=180, why="30 V boost across the top edge, turned 180: input at its right end beside the switch, power flows left toward bay L")
+    g.place("shared", "b04_shared", 146.8, 78.6, why="port references at the left end above the button (the only free 26.4 x 8.6 mm): 40 mm from port 2, far from port 1")
+    g.place("sht", "b15_sht40", 169.6, 76.4, why="humidity sensor on the left short edge, 26 mm from the vent")
+    g.place("mcu", "b08_mcu", 96.2, 0.8, side="bottom", why="MCU under the board (unchanged)")
+    # ---- screws (enclosure's accepted positions, exchange 29); H8 has to stand in a free pocket of the boost, H9 in the place the hub keeps free
     top = min(H - 3.5, 88.5 + 5.0)
-    g.screw("H1", 34.2, 8.0, (35.2, 8.0), "moved 1.0 mm toward the dock R header: clear of the always-on supply")
-    g.screw("H2", 158.82, 8.0, (160.0, 8.0), "moved 1.2 mm to stand between the dock L and Starlink headers")
-    g.screw("H3", 3.5, 35.0, (3.5, 30.0), "moved 5 mm up: the PV - strip comes round the right end of the PV header under its old place")
+    g.screw("H1", 34.2, 8.0, (35.2, 8.0), "as accepted (exchange 29)")
+    g.screw("H2", 158.82, 8.0, (160.0, 8.0), "as accepted")
+    g.screw("H3", 3.5, 35.0, (3.5, 30.0), "as accepted")
     g.screw("H4", 170.5, 30.0, (170.5, 30.0))
-    g.screw("H5", 3.5, top, (3.5, 88.5), "in the charger's free corner")
-    g.screw("H6", 170.5, top, (170.5, 88.5))
-    g.screw("H7", 60.0, top, (60.0, 88.5), "at the enclosure's own position, in a place kept free in the charger's quiet side; the ALTERNATIVE (80, 88.5) leaves the charger's middle 49 mm from a screw")
-    g.screw("H8", 107.2, min(H - 4.3, 92.7), (104.5, 88.5), "moved 5 mm up and left: the middle of the left half stays within 45 mm of a screw")
-    # ninth post: any point of the window whose 6.5 mm circle is free of part courtyards on top and whose 7 mm post is free underneath
+    g.screw("H5", 3.5, top, (3.5, 88.5), "as accepted")
+    g.screw("H6", 170.5, top, (170.5, 88.5), "as accepted")
+    g.screw("H7", 60.0, top, (60.0, 88.5), "as accepted")
     tp, bp = g.parts("top"), g.parts("bottom")
+    best = None
+    for iy in range(-20, 21):
+        for ix in range(-20, 21):
+            x, y = 104.5 + ix * 0.25, 88.5 + iy * 0.25
+            if math.hypot(x - 104.5, y - 88.5) > 5.0 or y > H - 3.25 or any(fp.pt_rect(x, y, q["r"]) < 3.25 + 0.1 for _, q in tp):
+                continue
+            sc = math.hypot(x - 107.2, y - 92.7)      # as near the accepted (107.2, 92.7) as a free place allows
+            if best is None or sc < best[0]:
+                best = (sc, x, y)
+    if best:
+        g.screw("H8", best[1], best[2], (104.5, 88.5), "in a free pocket of the boost; the accepted position was (107.2, 92.7): MOVED %.1f mm from it" % best[0])
+    else:
+        g.screw("H8", 107.2, min(H - 4.3, 92.7), (104.5, 88.5), "accepted position; NO free pocket found, parts stand in its keep-out")
     best = None
     for iy in range(0, 41):
         for ix in range(0, 65):
             x, y = 90.0 + ix * 0.25, 40.0 + iy * 0.25
             if any(fp.pt_rect(x, y, q["r"]) < 3.25 + 0.1 for _, q in tp) or any(fp.pt_rect(x, y, q["r"]) < 3.5 + 0.1 for _, q in bp):
                 continue
-            sc = abs(y - 40.2) * 3 + abs(x - 98.0)     # as low in the window as it goes: at Yb 40 the post also covers the lower edge between the two lower screws
+            sc = abs(y - 40.25) * 3 + abs(x - 94.75)     # as near the accepted (94.75, 40.25) as the hub's free place allows
             if best is None or sc < best[0]:
                 best = (sc, x, y)
     if best:
-        g.screw("H9", best[1], best[2], (98.0, 45.0), "NINTH post in the window Xb 90..106, Yb 40..50")
-    else:
-        g.L["notes"].append("ninth post: no point of the window Xb 90..106, Yb 40..50 has a free 6.5 mm circle on top")
-    # relay strips for the underside modules (not in the coin cell's path)
-    g.reserve("tp_mcu", (84.0, T - 6.1, 100.5, T - 0.1), "mcu", "top-side test pads and SWD pads of the MCU, through-connected; on the top edge, NOT in the coin cell's path")
+        g.screw("H9", best[1], best[2], (98.0, 45.0), "NINTH post in the place the folded hub keeps free; accepted position was (94.75, 40.25)")
+    g.reserve("tp_mcu", (round(hx1 + 4.1, 2), 61.0, round(hx1 + 4.1 + 17.5, 2), 66.75), "mcu", "top-side test pads and SWD pads of the MCU, through-connected; between the always-on supply and the boost")
     g.furniture()
-    g.L["no_lead"] = []
-    g.L["leads"] = [
-        dict(module="audiomoth", ref="J1401", what="AudioMoth M8 lead", start=[195, 27]),
-        dict(module="audiomoth", ref="J1402", what="Pi-USB cable to the AudioMoth port (inside the box)", start=[110, 0], max_mm=80, max_note="internal cable from the Pi's USB sockets (Xb 98.5 to 120 below the lower edge): 80 mm is the third round's figure"),
-        dict(module="port2", ref="J432", what="wing L NTC pair (with the dock L lead)", start=[152.35, 25.25], max_mm=80, max_note="inside the box, from the back of the dock L header: port 2 stands on the top edge, 80 mm is MY figure for this internal pair"),
-        dict(module="port1", ref="J402", what="wing R NTC pair (with the dock R lead)", start=[26.2, 25.25]),
-        dict(module="hub", ref="J101", what="pack-A NTC pair (with the battery leads)", start=[92.1, 25.25]),
-        dict(module="button", ref="J1701", what="panel button lead", start=[195, 54]),
-    ]
-    buses(g, full)
+    g.L["leads"] = [dict(module=m, ref=r, what=c5.LEAD_RULES[r][0], start=list(c5.LEAD_RULES[r][1][1:]) if c5.LEAD_RULES[r][1][0] == "point" else [g.find(c5.LEAD_RULES[r][1][1])[1]["cx"], 0.0])
+                    for m, r in (("audiomoth", "J1401"), ("audiomoth", "J1402"), ("port2", "J432"), ("port1", "J402"), ("hub", "J101"), ("button", "J1701"))]
+    buses(g)
     return g
 
 
-def buses(g, full):
+def buses(g):
     P = g.P
-    bank = dict(module="hub", net="BAT_BANK", ref="R501")
     gnd = lambda m, ref=None: dict(module=m, net="GND", **({"ref": ref} if ref else {}))
     mb = P["mcu"].box
-    hb, bb = P["hub"].box, P["boost"].box
-    g.L["junctions"] = {"MCU_P1": [mb[0] + 14.0, mb[3] + 1.2], "MCU_P2": [mb[2] - 4.0, mb[3] + 1.2], "MCU_3V3": [mb[0] + 18.0, mb[3] + 1.2],
-                        "VBAT_DOWN": [131.0, round((hb[3] + bb[1]) / 2, 2)]}
-    g.L["junction_note"] = "MCU_P1 / MCU_P2 / MCU_3V3 are the points at the edge of the MCU's underside box where an inner-2 lane goes down to the bottom layer: inner 2 stays solid ground over the box itself (CRITIC H1)"
-    # ---- the USB pair first: it is short and has one way to go
-    g.route("USB", "MCU_USB_CONN_DP", "bottom", 0.05, dict(module="usb", net="MCU_USB_CONN_DP", ref="D1801"), dict(module="mcu", net="MCU_USB_CONN_DP"), width=1.0, gates={"mcu": "parts"},
-            extra=dict(ref_layer="inner2", pair="MCU_USB_CONN_DP / MCU_USB_CONN_DM"), why="USB pair on the BOTTOM next to inner 2 (solid ground here), from vias at the socket's ESD array to the MCU's series resistors: the MCU is under the board")
-    # ---- PV side
-    g.route("PV_CONN_P", "PV_CONN_P", "top", 7.3, dict(module="conn_pv", net="PV_CONN_P"), dict(module="pv", port="PV_CONN_P"), why="PV + from the header's front-row pin 3, out at the left end of the header and up into the fuse")
-    g.route("PV_NEG", "PV_NEG", "top", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pv", port="PV_NEG"), why="PV - from the header's front-row pin 1, round the right end of the header to the reverse-polarity FET")
-    g.route("PV_POS", "PV_POS", "top", 7.3, dict(module="pv", port="PV_POS"), dict(module="charger", port="PV_POS"), why="protected PV + up into the head of the charger's panel-side column")
-    g.ret("PV_POS", gnd("charger"), gnd("pv"), why="PV return: from the charger's ground at the panel-side column to the reverse-polarity FET's source")
-    g.ret("PV_CONN_P", gnd("pv"), gnd("charger"), why="second strip of the PV return (the header wires themselves are a pair: the return of PV + is PV -, drawn as PV_NEG)")
-    g.ret("PV_NEG", gnd("pv"), gnd("charger"), why="third strip of the PV return")
-    # ---- battery side. Bottom layer: these cross under blocks that stand in the way on top (see PACKING.md, layer departures)
-    g.route("BATA", "BATA_P", "top", 7.0, dict(module="conn_battery", net="BATA_P"), dict(module="hub", net="BATA_P", ref="F301"), gates={"hub": "parts"}, why="battery + from the header's back-row pin straight up to the fuse")
-    g.ret("BATA", gnd("hub"), gnd("conn_battery"), layers=("bottom",), why="battery return from the hub's nearest ground pad into the minus pin = the star ground. The pin is boxed in by the + pin behind it, the two presence pins beside it and the fuse's joints: the strip has to go round them")
-    g.route("VBAT_SYS", "VBAT_SYS", "top", 8.0, dict(module="charger", port="VBAT_SYS"), dict(junction="VBAT_DOWN"),
-            why="charger output on top from the charger's exit corner along the strip above the Pi regulator and the hub to a via field left of the bank node")
-    g.route("VBAT_SYS_B", "VBAT_SYS", "bottom", 8.0, dict(junction="VBAT_DOWN"), dict(module="hub", net="VBAT_SYS", ref="R501"),
-            why="charger output, last 18 mm on the BOTTOM under the hub to the shunt's system pad: on top the hub's own parts stand between its top edge and the pad")
-    g.route("BAT_BANK_P1", "BAT_BANK", "bottom", 12.0, dict(module="hub", net="BAT_BANK", ref="Q302"), dict(module="port1", port="BAT_BANK"),
-            why="bank feed of port 1 on the BOTTOM from the bank node (Q302's drain) to port 1's left end. The 12 A run that doubles back (dock R is in bay R, the battery in the middle)")
-    g.route("BAT_BANK_P2", "BAT_BANK", "bottom", 12.0, bank, dict(module="port2", port="BAT_BANK"), start_ok=lambda x, y, tx, ty: y >= ty + 3.0,
-            why="bank feed of port 2 on the BOTTOM from the shunt's bank pad to port 2's right end")
-    g.ret("BAT_BANK_P1", gnd("port1"), gnd("hub"))
-    g.ret("BAT_BANK_P2", gnd("port2"), gnd("hub"))
-    g.route("PORT1", "P1_PORT", "bottom", 12.0, dict(module="port1", port="PORT+ to the dock"), dict(module="conn_dockR", net="P1_PORT"),
-            why="port 1 output on the BOTTOM from the TVS end straight down onto the dock header's back-row pin (the pin is a through-hole joint)")
-    g.ret("PORT1", gnd("conn_dockR"), gnd("port1"))
-    g.route("GND_PORT2", "GND", "bottom", 12.0, gnd("conn_dockL"), gnd("port2"), returns_for=["PORT2"], why="ground return of PORT2, drawn first: straight up from the dock L header's front-row pin")
-    g.route("PORT2", "P2_PORT", "bottom", 12.0, dict(module="port2", port="PORT+ to the dock"), dict(module="conn_dockL", net="P2_PORT"),
-            why="port 2 output on the BOTTOM from its left end down the left end of the board onto the dock L pin")
-    # ---- loads
-    g.route("VLOAD_SL", "VLOAD", "top", 7.5, dict(module="hub", port="VLOAD"), dict(module="switch", port="VLOAD"), why="load bus to the Starlink input switch, up the hub's left end")
-    g.ret("VLOAD_SL", gnd("switch"), gnd("hub", "C602"))
-    g.route("SL_VIN", "SL_VIN", "top", 7.5, dict(module="switch", port="SL_VIN"), dict(module="boost", port="SL_VIN"), why="switch output into the boost's input end")
-    g.ret("SL_VIN", gnd("boost"), gnd("switch"))
-    g.route("5V_PI", "+5V_PI", "top", 5.0, dict(module="pi", port="+5V_PI"), dict(module="conn_pi", net="+5V_PI"), why="+5V_PI from the ideal-diode FET straight down onto the header's +5 V pins")
-    g.ret("5V_PI", gnd("conn_pi"), gnd("pi", "C1005"))
-    g.L["junctions"]["SL_UP"] = [154.5, 55.0]
-    g.route("SL_OUT", "SL_OUT", "inner2", 2.2, dict(module="boost", port="SL_30V / SL_OUT"), dict(junction="SL_UP"), width=4.0, via=[(100.0, 55.5)],
-            why="30 V toward the Starlink header on inner 2 (4 mm for 2.2 A on the thin layer), under the boost's lower edge to a via field between the switch and the AudioMoth port. The boost's output end is at its right, the header in bay L: this run doubles back")
-    g.route("SL_OUT_T", "SL_OUT", "top", 2.2, dict(junction="SL_UP"), dict(module="conn_starlink", net="SL_OUT", ref="J1201"), width=0.75,
-            why="30 V, last part on top (0.75 mm, 0.6 needed) down the hub's left end to the Starlink header: on inner 2 it would have to cross the port 2 sense lane")
-    g.ret(["VBAT_SYS", "VBAT_SYS_B"], gnd("hub"), gnd("charger"))
-    g.ret(["SL_OUT", "SL_OUT_T"], gnd("conn_starlink"), gnd("boost"))
-    # ---- small-signal lanes on inner 2 and the Pi feed. Lanes on one layer cannot cross, so the order under the hub is fixed by way points:
-    # port 1 sense, +3V3_AON and the always-on battery leg run under the hub above the fuse's joints and drop to the MCU's box edge; the Pi feed runs
-    # above the hub's top edge; the AudioMoth 5 V passes between them and under the hub's load exit.
+    g.L["junctions"] = {"MCU_3V3": [mb[0] + 18.0, mb[3] + 0.4]}
+    g.L["junction_note"] = "MCU_* / J_* junctions stand at the edge of the MCU's underside box: an inner-2 lane goes down to the bottom layer there, inner 2 stays solid ground over the box. G_* junctions are the centres of ground via fields"
+    # ---- 1. power on the outer layers
+    g.route("USB", "MCU_USB_CONN_DP", "bottom", 0.05, dict(module="usb", net="MCU_USB_CONN_DP", ref="D1801"), dict(module="mcu", net="MCU_USB_CONN_DP"), width=1.0, gates={"mcu": "parts"}, quiet=True,
+            extra=dict(ref_layer="inner2", pair="MCU_USB_CONN_DP / MCU_USB_CONN_DM", carries=["MCU_USB_CONN_DP", "MCU_USB_CONN_DM"]), why="USB pair on the BOTTOM next to inner 2 (solid ground here), from vias at the socket's ESD array to the MCU's series resistors")
+    g.route("PV_CONN_P", "PV_CONN_P", "top", 7.3, dict(module="conn_pv", net="PV_CONN_P"), dict(module="pv", port="PV_CONN_P"), why="PV + from the header's front-row pin up into the fuse")
+    g.route("PV_NEG", "PV_NEG", "top", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pv", port="PV_NEG"), why="PV - round the right end of the header to the reverse-polarity FET")
+    g.route("PV_POS", "PV_POS", "top", 7.3, dict(module="pv", port="PV_POS"), dict(module="charger", port="PV_POS"), why="protected PV + up into the charger's panel-side column")
+    g.route("BATA", "BATA_P", "top", 7.0, dict(module="conn_battery", net="BATA_P"), dict(module="hub", net="BATA_P", ref="F301"), gates={"hub": "parts"}, why="battery + from the header's back-row pin straight up onto the fuse's pad above it")
+    g.route("VBAT_SYS", "VBAT_SYS", "top", 8.0, dict(module="charger", port="VBAT_SYS"), dict(module="hub", net="VBAT_SYS", ref="R501"), gates={"hub": "parts"},
+            why="charger output on top from the charger's exit corner onto the shunt's system pad at the hub's right edge: one layer, no layer change")
+    g.route("BAT_BANK_P1", "BAT_BANK", "bottom", 12.0, dict(module="hub", net="BAT_BANK", ref="R501"), dict(module="port1", net="BAT_BANK", ref="R401"),
+            why="bank feed of port 1 on the BOTTOM from the shunt's bank pad (right end of the bank bar) to port 1's left end: the top is closed by the charger and the Pi regulator")
+    g.route("BAT_BANK_P2", "BAT_BANK", "top", 6.0, dict(module="hub", net="BAT_BANK", ref="D301"), dict(module="port2", port="BAT_BANK"), width=3.25, gates={"hub": "parts"}, extra=dict(doubled_with="BAT_BANK_P2_B"),
+            why="bank feed of port 2, TOP copy, 3.25 mm (3.0 needed for half of 12 A, trace_widths.md): from the bank bar down the free strip left of the hub into port 2's right end")
+    g.route("BAT_BANK_P2_B", "BAT_BANK", "bottom", 6.0, dict(module="hub", net="BAT_BANK", ref="D301"), dict(module="port2", port="BAT_BANK"), width=3.25, extra=dict(doubled_with="BAT_BANK_P2"),
+            why="bank feed of port 2, BOTTOM copy, the other half of the 12 A")
+    n0 = len(g.L["unrouted"])
+    if not g.route("PORT1", "P1_PORT", "bottom", 12.0, dict(module="port1", port="PORT+ to the dock"), dict(module="conn_dockR", net="P1_PORT"), why="port 1 output on the BOTTOM straight down onto the dock header's pin"):
+        del g.L["unrouted"][n0:]
+        if not g.route("PORT1", "P1_PORT", "bottom", 12.0, dict(module="port1", net="P1_PORT"), dict(module="conn_dockR", net="P1_PORT"), why="port 1 output on the BOTTOM from the nearest pad of the port node that a strip clear of the sense parts can reach, down onto the dock header's pin"):
+            del g.L["unrouted"][n0:]
+            g.relax = ("port1",)
+            g.route("PORT1", "P1_PORT", "bottom", 12.0, dict(module="port1", port="PORT+ to the dock"), dict(module="conn_dockR", net="P1_PORT"),
+                    why="port 1 output on the BOTTOM straight down onto the dock header's pin, UNDER port 1's own sense parts (as R4): no 6.25 mm strip clear of them exists in this module; the checker fails it under 'under bus'")
+            g.relax = ()
+    g.route("PORT2", "P2_PORT", "bottom", 12.0, dict(module="port2", port="PORT+ to the dock"), dict(module="conn_dockL", net="P2_PORT"), why="port 2 output on the BOTTOM from its left end down onto the dock L pin: it was 101 mm")
+    g.route("VLOAD_SL", "VLOAD", "top", 7.5, dict(module="hub", net="VLOAD", ref="Q602"), dict(module="switch", net="VLOAD", ref="Q1201"), gates={"hub": "parts", "switch": "parts"},
+            why="load bus to the Starlink input switch in the strip between the hub and the boost. The switch stands right of the load exit: this run goes back about 20 mm")
+    g.route("SL_VIN", "SL_VIN", "top", 7.5, dict(module="switch", port="SL_VIN"), dict(module="boost", port="SL_VIN"), why="switch output into the boost's input end beside it")
+    g.route("5V_PI", "+5V_PI", "top", 5.0, dict(module="pi", port="+5V_PI"), dict(module="conn_pi", net="+5V_PI"), why="+5V_PI straight down onto the header's +5 V pins (as R4)")
+    fields(g)
+    # ---- 1b. the two inner-2 buses
+    n0 = len(g.L["unrouted"])
+    if not g.route("SL_OUT", "SL_OUT", "inner2", 2.2, dict(module="boost", net="SL_OUT"), dict(module="conn_starlink", net="SL_OUT", ref="J1201"), width=4.0,
+                   why="30 V to the Starlink header on inner 2 (4 mm for 2.2 A on the thin layer), from the boost's output at its left end down the left part of the board onto the header's through-hole pins"):
+        del g.L["unrouted"][n0:]
+        g.route("SL_OUT", "SL_OUT", "bottom", 2.2, dict(module="boost", net="SL_OUT"), dict(module="conn_starlink", net="SL_OUT", ref="J1201"), width=0.75,
+                why="30 V to the Starlink header on the BOTTOM, 0.75 mm (0.6 needed on an outer layer): no 4 mm inner-2 strip is free")
+    # Pi feed: bottom (1.0 mm, 0.8 needed) in the strip between the hub and the boost to a via field in the free zone right of the hub, then a short
+    # 5 mm inner-2 shape under the charger output and the port 1 feed onto the Pi regulator's top edge. In one inner-2 piece it walls inner 2 off (R4, H1).
+    sw = g.P["switch"].box
+    g.L["junctions"]["PI_HOP"] = [round(sw[0] + 4.0, 2), round(sw[1] - 4.5, 2)]
+    n0 = len(g.L["unrouted"])
+    c1 = g.route("VLOAD_PI_B", "VLOAD", "bottom", 2.7, dict(module="hub", net="VLOAD"), dict(junction="PI_HOP"), width=1.0, why="load bus to the Pi regulator, first part on the BOTTOM (1.0 mm; 0.8 needed) from the hub's load exit to a via field right of the hub")
+    c2 = g.route("VLOAD_PI", "VLOAD", "inner2", 2.7, dict(junction="PI_HOP"), dict(module="pi", port="VLOAD"), width=5.0, why="load bus to the Pi regulator, last part: 5 mm inner-2 shape (layer_count.md) under the charger output and the port 1 feed onto the Pi regulator's top edge") if c1 else None
+    if not (c1 and c2):
+        del g.L["unrouted"][n0:]
+        for c_ in (c1, c2):
+            if c_:
+                g.L["corridors"].remove(c_)
+        del g.L["junctions"]["PI_HOP"]
+        c = g.route("VLOAD_PI", "VLOAD", "inner2", 2.7, dict(module="hub", net="VLOAD"), dict(module="pi", port="VLOAD"), width=5.0,
+                    why="load bus to the Pi regulator on inner 2 as ONE 5 mm shape (layer_count.md): the two-part way (bottom, then a short inner-2 hop) found no strip")
+    fields(g)
+    # ---- 2. lanes (inner 2, else bottom): the named ones first, then every other net that must have a lane
     lane = 0.5
-    g.route("TS", "CHG_TS", "inner2", 0.01, dict(module="hub", net="CHG_TS", ref="J101"), dict(module="charger", net="CHG_TS"), width=lane, via=[(67.0, 43.25)],
-            why="pack-A NTC line from the header at the hub to the charger's TS divider: under the strip between the Pi regulator and the charger, then up under the charger's quiet side")
-    g.route("P1_SENSE", "PORT1_ISENSE", "inner2", 0.01, dict(module="port1", net="PORT1_ISENSE"), dict(junction="MCU_P1"), width=1.5, via=[(88.0, 36.25), (108.0, 36.25)],
-            why="port 1 sense bundle (current, voltage, references) to the MCU's ADC pins, 1.5 mm lane; down to the bottom layer at the edge of the MCU's box")
-    g.route("P2_SENSE", "PORT2_ISENSE", "inner2", 0.01, dict(module="port2", net="PORT2_ISENSE"), dict(junction="MCU_P2"), width=1.5, via=[(171.5, 70.0), (156.5, 27.0)],
-            why="port 2 sense bundle to the MCU's ADC pins, 1.5 mm lane: down the left end, then right above the dock L header")
-    if "aon" in P:
-        g.route("AON_PV", "PV_POS", "inner2", 0.15, dict(module="pv", net="PV_POS", ref="D201"), dict(module="aon", net="PV_POS"), width=lane, why="solar leg of the always-on supply (87 V net)")
-        g.route("3V3_AON", "+3V3_AON", "inner2", 0.15, dict(module="aon", net="+3V3_AON", ref="C707"), dict(junction="MCU_3V3"), width=lane, via=[(88.0, 37.75), (112.0, 37.75)],
-                why="+3V3_AON to the MCU (down to the bottom layer at the edge of the MCU's box)")
-        g.route("AON_BAT", "VBAT_SYS", "inner2", 0.15, dict(module="hub", net="VBAT_SYS", ref="TP501"), dict(module="aon", net="VBAT_SYS"), width=lane,
-                why="battery leg of the always-on supply")
-    g.route("5V_AM", "+5V_PI", "inner2", 0.5, dict(module="pi", net="+5V_PI", ref="C1005"), dict(module="audiomoth", port="+5V_PI"), width=lane, via=[(145.0, 28.5), (154.0, 28.5)],
-            why="+5V_PI to the AudioMoth port's VBUS switch, 0.5 mm on inner 2 (0.5 A)")
-    g.route("VLOAD_PI", "VLOAD", "inner2", 2.7, dict(module="hub", port="VLOAD"), dict(module="pi", port="VLOAD"), width=5.0, via=[(149.5, 49.25), (76.0, 49.25)], start_ok=lambda x, y, tx, ty: y >= ty + 3.2,
-            why="load bus to the Pi regulator on inner 2 as a 5 mm shape (layer_count.md), above the hub's top edge: doubles back from the hub's load end to the Pi stretch")
-    g.ret("VLOAD_PI", gnd("pi"), gnd("hub"))
-    g.L["chains"] = [
-        dict(name="PV to the hub", buses=["PV_CONN_P", "PV_POS", "VBAT_SYS", "VBAT_SYS_B"]),
-        dict(name="battery to port 1 (dock R)", buses=["BATA", "BAT_BANK_P1", "PORT1"]),
-        dict(name="battery to port 2 (dock L)", buses=["BATA", "BAT_BANK_P2", "PORT2"]),
-        dict(name="hub to Starlink", buses=["VLOAD_SL", "SL_VIN", "SL_OUT", "SL_OUT_T"]),
-        dict(name="hub to the Pi", buses=["VLOAD_PI", "5V_PI"]),
-    ]
+    g.route("AON_PV", "PV_POS", "inner2", 0.15, dict(module="pv", net="PV_POS", ref="D201"), dict(module="aon", net="PV_POS"), width=lane, why="solar leg of the always-on supply (87 V net): long now, the supply stands left of the hub")
+    g.route("AON_BAT", "VBAT_SYS", "inner2", 0.15, dict(module="hub", net="VBAT_SYS", ref="TP501"), dict(module="aon", net="VBAT_SYS"), width=lane, why="battery leg of the always-on supply")
+    g.route("3V3_AON", "+3V3_AON", "inner2", 0.15, dict(module="aon", net="+3V3_AON", ref="C707"), dict(junction="MCU_3V3"), width=lane, why="+3V3_AON to the MCU")
+    g.route("5V_AM", "+5V_PI", "inner2", 0.5, dict(module="pi", net="+5V_PI", ref="C1005"), dict(module="audiomoth", port="+5V_PI"), width=lane, why="+5V_PI to the AudioMoth port's VBUS switch, 0.5 mm on inner 2 (0.5 A)")
+    lanes(g, order=(("pisig", "conn_pi"), ("pisig", "mcu"), ("hub", "charger"), ("charger", "mcu"), ("port1", "mcu"), ("port2", "shared"), ("port2", "mcu"), ("hub", "mcu"), ("port1", "shared")))
+    # ---- 3. ground returns (after the lanes: a return that finds no bottom strip is drawn in the inner-1 plane): beside each bus, between ground via fields or through-hole ground pins
+    ret2(g, "BATA", a=gnd("conn_battery"), why="battery return: from a ground via field at the fuse end of the bus into the minus pin = the star ground")
+    ret2(g, "PV_POS")
+    ret2(g, "PV_CONN_P", a=None, b=None)
+    ret2(g, "PV_NEG")
+    ret2(g, "VBAT_SYS")
+    ret2(g, "BAT_BANK_P1")
+    ret2(g, ["BAT_BANK_P2", "BAT_BANK_P2_B"], amps=12.0)
+    ret2(g, "PORT1", b=gnd("conn_dockR"))
+    ret2(g, "PORT2", b=gnd("conn_dockL"))
+    ret2(g, "VLOAD_SL")
+    ret2(g, "SL_VIN")
+    ret2(g, "5V_PI", b=gnd("conn_pi"))
+    ret2(g, "SL_OUT", b=gnd("conn_starlink"))
+    ret2(g, ["VLOAD_PI_B", "VLOAD_PI"] if any(c_["id"] == "VLOAD_PI_B" for c_ in g.L["corridors"]) else "VLOAD_PI")
+    fields(g)
 
 
 def main():
@@ -678,16 +903,13 @@ def main():
     if "--try" in args:
         H = float(args[args.index("--try") + 1])
         folder = os.path.join(ROOT, "out", "tmp")
-    files = []
-    for name, full, title in (("R4", True, "fourth round, everything: battery in the middle, charger 47 mm deep across the top right, Pi regulator behind its header"),
-                              ("R4_min", False, "fourth round without the environment port and the spare outputs")):
-        g = arrange(name, H, full, title + " (%.0f mm deep)" % H)
-        files.append(g.save(folder))
-        for u in g.L["unrouted"]:
-            print("UNROUTED %s %s: %s" % (name, u["id"], u["why"]))
-        for n in g.L["notes"]:
-            print("NOTE %s: %s" % (name, n))
-    return files
+    g = arrange("R5_min", H, "fifth round, reduced scope (no environment port, no spare outputs): folded hub, port 2 behind dock L, boost across the top (%.0f mm deep)" % H)
+    f = g.save(folder)
+    for u in g.L["unrouted"]:
+        print("UNROUTED %s: %s" % (u["id"], u["why"]))
+    for n in g.L["notes"]:
+        print("NOTE: %s" % n)
+    return [f]
 
 
 if __name__ == "__main__":

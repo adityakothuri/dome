@@ -14,7 +14,7 @@ Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library
 |---|---|---|---|---|---|---|---|---|---|
 | `b01_charger_a` | B01 | 102 | 74.3 x 47.0 | 3494 | 2321 | 66 % | 12.0 (C104) | C104 12.0, C105 12.0, C106 12.0, C107 12.0, C101 12.0, C102 12.0, C103 12.0 | a of b01_charger |
 | `b02_pv` | B02 | 8 | 15.3 x 16.7 | 256 | 174 | 68 % | 2.8 (D201) | none |  |
-| `b03_hub` | B03 | 54 | 62.6 x 21.1 | 1322 | 766 | 58 % | 15.0 (F301) | F301 15.0 |  |
+| `b03_hub` | B03 | 54 | 36.1 x 37.2 | 1344 | 766 | 57 % | 15.0 (F301) | F301 15.0 |  |
 | `b04_port` | B04 | 40 | 32.6 x 18.4 | 601 | 392 | 65 % | 4.2 (J402) | none | used 2 times |
 | `b04_shared` | B04 | 21 | 26.4 x 8.6 | 227 | 144 | 64 % | 1.4 (U463) | none |  |
 | `b07_aon` | B07 | 24 | 25.3 x 16.8 | 425 | 283 | 67 % | 4.5 (L701) | none |  |
@@ -45,7 +45,7 @@ Fill = courtyard sum / bounding box. Mega prompt 19.1 budgets courtyard sum x 1.
 |---|---|---|---|---|---|
 | CHG + CHGI | 900 | `b01_charger_a` | 3494 | 3481 | underestimated 3.9 times (short by 2594 mm2) |
 | PV | 190 | `b02_pv` | 256 | 262 | underestimated 1.3 times (short by 66 mm2) |
-| HUB | 400 | `b03_hub` | 1322 | 1149 | underestimated 3.3 times (short by 922 mm2) |
+| HUB | 400 | `b03_hub` | 1344 | 1149 | underestimated 3.4 times (short by 944 mm2) |
 | P1 | 270 | `b04_port` | 601 | 588 | underestimated 2.2 times (short by 331 mm2) |
 | P2 | 270 | `b04_port` | 601 | 588 | underestimated 2.2 times (short by 331 mm2) |
 | AON | 130 | `b07_aon` | 425 | 424 | underestimated 3.3 times (short by 295 mm2) |
@@ -56,7 +56,7 @@ Fill = courtyard sum / bounding box. Mega prompt 19.1 budgets courtyard sum x 1.
 | MCU2 + BTN | 330 | `ui_coin`, `ui_usb`, `ui_audiomoth`, `ui_env`, `ui_button` | 1481 | 1725 | underestimated 4.5 times (short by 1151 mm2) |
 | SP | 280 | `b13_spares` | 448 | 436 | underestimated 1.6 times (short by 168 mm2) |
 | SHT | 30 | `b15_sht40` | 7 | 10 | overestimated (23 mm2 spare) |
-| **Total** | **4420** | | **12834** | **12337** | 2.9 times |
+| **Total** | **4420** | | **12856** | **12337** | 2.9 times |
 
 Connector groups (not in the region needs; the floorplan counts 1330 mm2 for 'connectors and their set-back strips'): `conn_battery` 259 mm2 on the board; `conn_dock` 162 mm2 on the board; `conn_pi` 475 mm2 on the board; `conn_pv` 374 mm2 on the board; `conn_spare` 112 mm2 on the board; `conn_starlink` 231 mm2 on the board. Sum 1612 mm2.
 
@@ -93,12 +93,12 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - Nothing at battery voltage or 3.3 V may sit inside or cross this box (52 V next to low-voltage nets, CRITIC 5b).
 - High-current ports: PV_CONN_P from J201 circuit 3 on W (7.3 A, 3.1 mm); PV_NEG from J201 circuit 1 on W (7.3 A, 3.1 mm); PV_POS to the charger (and the always-on solar leg) on E (7.3 A, 3.1 mm); GND on inside (W) (7.3 A, 3.1 mm)
 
-**`b03_hub`** (B3 / B5 / B6 battery hub, straight line W to E: fuse, input stage, bank node, shunt + monitor, load disconnect)
-- W end (or S side under the fuse): battery + from the battery header, 7 A; put conn_battery at this end.
-- N side: BAT_BANK bus to both port switches (15 A, 8.3 mm) from the node at 58 % of the length; VBAT_SYS from the charger (8 A, 3.5 mm) at 74 %.
-- E end: VLOAD to the Pi buck, Starlink switch and spares (12 A, 6.1 mm).
+**`b03_hub`** (B3 / B5 / B6 battery hub, folded: fuse over the battery header, reverse-block FETs up to the bank node above the battery pin, bank bar, shunt + monitor, load disconnect)
+- N side: battery + from the battery header straight below the fuse's W pad, 7 A.
+- W edge: BAT_BANK to port 1 (12 A, bottom layer under the bar) and VBAT_SYS from the charger (8 A, 3.5 mm) onto the shunt's S pad.
+- E edge: the bank bar's lane down to port 2 (12 A, top + bottom); VLOAD E through the free notch to the Starlink switch and back W to the Pi buck.
 - The fuse (up to 15.0 mm) must be outside the lid pedestal and reachable with the lid off.
-- High-current ports: BATA_F / battery + from J301 on N (7 A, 2.9 mm); battery + alternative entry from below (header under the fuse) on S (7 A, 2.9 mm); BAT_BANK to the ports on inside (N) (15 A, 8.3 mm); VBAT_SYS from the charger on inside (N) (8 A, 3.5 mm); VLOAD on E (12 A, 6.1 mm); VLOAD alternative exit N at the Q602 drain on E (12 A, 6.1 mm); GND (star point at the hub) on S (15 A, 8.3 mm)
+- High-current ports: BATA_P / battery + from J301, from below onto the fuse's battery pad on N (7 A, 2.9 mm); BAT_BANK to the ports (bank bar; W end at the shunt's bank pad) on E (15 A, 8.3 mm); VBAT_SYS from the charger on W (8 A, 3.5 mm); VLOAD on S (12 A, 6.1 mm); GND (star point at the hub) on E (15 A, 8.3 mm)
 
 **`b04_port`** (B4 one B-pack port, power row over one logic row: shunt, back-to-back switch, sense, latched trip (port 1 references; port 2 = +30))
 - W side: BAT_BANK from the hub (12 A, 6.1 mm). E end (or N at the TVS): port + to the dock header (12 A); put conn_dock at this end.

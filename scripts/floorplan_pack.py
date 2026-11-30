@@ -54,7 +54,10 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MODS = os.path.join(ROOT, "state", "placement", "modules")
+if os.environ.get("PACK_MODS"):      # re-check of an older layout against the module files it was drawn with (out/tmp/modules_R4 for R4_min)
+    MODS = os.environ["PACK_MODS"]
 OUT = os.path.join(ROOT, "out")
 
 BOARD_W = 174.0          # refs/pcb_envelope_v3/board_envelope_v3.json board.w
@@ -102,7 +105,7 @@ REST_NEAR = 12.0         # a rest this close to each edge connector's box (my fi
 REST_MID = 12.0          # a rest this close to the pedestal centre
 NO_BOTTOM_BUS = "pedestal contact zone"   # my limit: a bottom-layer bus may not run under a power stage's contact zone (thermal-via field)
 SHT_EDGE = 1.0           # my figure: humidity sensor courtyard this close to the outline counts as "at a board edge" (plus EDGE)
-LEAD_MAX = 40.0          # my figure for "near where the lead arrives": header centre to the lead's start point
+# LEAD_MAX, lead start points and exceptions: scripts/pack_checks5.py (fifth round: the checker owns them, the layout cannot set them)
 RHO, T_CU = 1.72e-8, 35e-6   # as CRITIC 2026-11-29_floorplan H2 [calc]
 # required buses: (id, need mm on 1 oz outer copper from state/calcs/trace_widths.md, amps)
 REQUIRED = [
@@ -141,7 +144,7 @@ SHT_HOT_MIN = 25.0       # humidity sensor to the nearest hot part
 HV_V = 30.0              # a net above this (intent `v`) counts as a PV-voltage net
 HV_CONN_GAP = 3.0        # PV-voltage pad to a low-voltage connector pad (creepage for 60 V coated is NOT SET in state/SPEC.md)
 PLUG_GAP = 1.0           # between the courtyards of neighbouring edge connectors
-DOUBLE_BACK = 15.0       # a power chain may run back along Xb by this much in total
+# DOUBLE_BACK and the power chains: scripts/pack_checks5.py (chains are derived from the pad nets, both axes)
 DETOUR = (1.5, 10.0)     # a bus may be 1.5 x the Manhattan distance of its ports + 10 mm long
 RETURN_LEN = (1.3, 10.0)  # a return path may be 1.3 x its bus + 10 mm long
 GND_ISLAND = 25.0        # mm2: a separate bottom ground region this large or larger is a cut
@@ -755,9 +758,18 @@ def check(path, mods, show_ports=False):
         amps = c.get("amps", needs.get(c["id"], (0, 0, 0))[2])
         c["_amps"] = amps
         want = max(width_for(amps, outer), 0.2)
-        if c["id"] in needs and outer:
+        # fifth round: a bus may be DOUBLED (layer_count.md: second copy on the other outer layer). Both copies must be drawn, on different outer layers,
+        # and together carry the design current; each is then sized for its own share (trace_widths.md: "split over top and bottom").
+        twin = cid_of.get(c.get("doubled_with")) if c.get("doubled_with") else None
+        if c.get("doubled_with") and (twin is None or twin.get("doubled_with") != c["id"] or not outer or twin["_layer"] == layer or twin["_layer"] not in ("top", "bottom") or twin.get("net") != c.get("net")):
+            bad.append("%s says it is doubled with %s: that copy is missing, on the same layer or not an outer-layer copy of the same net" % (c["id"], c.get("doubled_with")))
+            twin = None
+        if c["id"] in needs and twin is not None:
+            if amps + twin.get("amps", 0) < needs[c["id"]][2] - 1e-6:
+                bad.append("%s + %s are entered at %.1f A together, the design current is %.1f A" % (c["id"], twin["id"], amps + twin.get("amps", 0), needs[c["id"]][2]))
+        elif c["id"] in needs and outer:
             want = max(want, needs[c["id"]][1] - 0.05) if amps >= needs[c["id"]][2] - 1e-6 else want
-        if c["id"] in needs and amps < needs[c["id"]][2] - 1e-6:
+        if c["id"] in needs and twin is None and amps < needs[c["id"]][2] - 1e-6:
             bad.append("%s is entered at %.1f A, the design current is %.1f A" % (c["id"], amps, needs[c["id"]][2]))
         if layer in ("inner1", "inner2") and c.get("net", c["id"]) != "GND" and amps > 3.4 + 1e-6:
             bad.append("%s: %.1f A on a 0.0152 mm inner layer (trace_widths.md: the big currents stay on the outer layers)" % (c["id"], amps))
@@ -804,9 +816,6 @@ def check(path, mods, show_ports=False):
                     for lb in lids:
                         if ov(rr, lb["r"], 1e-4):
                             bad.append("%s rect %d (%s) runs under the thermal-via field of lid block '%s'" % (c["id"], k, layer, lb["name"]))
-                    for p, q in top_parts:
-                        if q["kind"].split("#")[0] in ("HTSSOP20", "SOPWR8", "RGR20", "QFN36_5x6", "RPA10") and ov(rr, q["body"], 1e-4):
-                            bad.append("%s rect %d (%s) runs under the thermal pad / via field of %s" % (c["id"], k, layer, q["ref"]))
             if "PV" in c["id"] or NV.get(net, 0) > HV_V:
                 for i, side, b in boxes:
                     if side == layer and not ov(rr, b, 1e-4) and rect_gap(rr, b) < PV_CLR - 1e-6 and i not in c.get("ends", []):
@@ -862,6 +871,8 @@ def check(path, mods, show_ports=False):
         rr_ = RHO * (length / 1000.0) / ((max(wuse, 0.01) / 1000.0) * (t_cu / 1000.0)) if wuse else 0
         paths.append((c["id"], layer, want, wuse, length, amps, rr_ * 1000, rr_ * amps * 1000, rr_ * amps * amps, c.get("returns_for")))
     for j, v in juncs.items():
+        if all(o.get("net") == "GND" for o in v["in"] + v["out"]):
+            continue          # a ground via field where a return strip ends (fifth round): tested under 'fields', no current balance to check
         if len(v["in"]) == 1:
             out_sum = sum(o["_amps"] for o in v["out"])
             lim = v["in"][0].get("limit_A")
@@ -946,25 +957,6 @@ def check(path, mods, show_ports=False):
         bad.append("the bottom ground fill is cut into %d regions of %.0f mm2 or more by bottom-layer buses: %s" % (len(big), GND_ISLAND, "; ".join("%d mm2 round (%.0f, %.0f)" % r for r in big[:5])))
     add("returns", bad, "every bus of 1 A or more has a ground-return corridor sized for its current; bottom ground fill in one piece on a 1 mm grid (%d slivers under %.0f mm2 ignored)" % (len(regions) - len(big), GND_ISLAND))
 
-    # ---- flow: no power path doubles back (mega prompt 19.1)
-    bad = []
-    for ch in L.get("chains", []):
-        pts = []
-        for cid in ch["buses"]:
-            if cid in endpts and len(endpts[cid]) == 2:
-                pts += endpts[cid]
-            elif cid not in skip:
-                bad.append("chain '%s': bus %s is missing or unjoined" % (ch["name"], cid))
-        if len(pts) >= 2:
-            tot = sum(abs(b[0] - a[0]) for a, b in zip(pts, pts[1:]))
-            back = (tot - abs(pts[-1][0] - pts[0][0])) / 2
-            ch["_back"] = back
-            if back > DOUBLE_BACK:
-                bad.append("chain '%s' runs back %.0f mm along Xb (limit %.0f, my figure)" % (ch["name"], back, DOUBLE_BACK))
-    if not L.get("chains"):
-        bad.append("no power chains in the layout: one-way flow cannot be tested")
-    add("flow", bad, "power chains: " + "; ".join("%s back %.0f mm" % (ch["name"], ch.get("_back", 0)) for ch in L.get("chains", [])))
-
     # ---- zones: hot blocks apart, quiet parts away from switch nodes, PV voltage away from low-voltage connectors
     bad = []
     hot = [p for p in P.values() if p.pl["module"].startswith(HOT_MODS)]
@@ -1001,23 +993,11 @@ def check(path, mods, show_ports=False):
     add("zones", bad, "hot blocks %.0f mm or more apart; crystal / ADC parts %.0f mm or more from switch-node parts; PV-voltage pads %.0f mm or more from low-voltage connector pads (nearest: %s)" % (
         HOT_GAP, QUIET_MIN, HV_CONN_GAP, "; ".join("%s %.1f mm from %s" % (ref, v[0], v[1]) for ref, v in sorted(gaps.items(), key=lambda t: t[1][0])[:4])))
 
-    # ---- leads
-    bad, leads = [], []
-    for ld in L.get("leads", []):
-        p = P.get(ld["module"])
-        q = p.part(ld["ref"]) if p else None
-        if not q:
-            bad.append("lead header %s / %s not placed" % (ld["module"], ld["ref"]))
-            continue
-        d = math.hypot(q["cx"] - ld["start"][0], q["cy"] - ld["start"][1])
-        leads.append((q["ref"], ld["what"], q["cx"], q["cy"], ld["start"], d))
-        if d > ld.get("max_mm", LEAD_MAX):
-            bad.append("%s (%s) is %.0f mm from where its lead starts (limit %.0f)" % (q["ref"], ld["what"], d, ld.get("max_mm", LEAD_MAX)))
-    ghs = {q["ref"] for p, q in top_parts if q["kind"].startswith("GH_")}
-    for r in sorted(ghs - {l[0] for l in leads} - {n_["ref"] for n_ in L.get("no_lead", [])}):
-        bad.append("lead header %s has no lead entry in the layout" % r)
-    add("leads", bad, "%d lead headers within %.0f mm (my figure) of where their lead starts" % (len(leads), LEAD_MAX))
-
+    # ---- fifth round: flow, leads, via fields, buses under parts, quiet lanes, spacing, shared nets, channels, metal, posts, lid steps (scripts/pack_checks5.py)
+    import pack_checks5 as c5
+    res5, lines5 = c5.run(L, P, W, H)
+    for n5, b5, ok5 in res5:
+        add(n5, b5, ok5)
     # ---------- report
     top_a = sum((b[2] - b[0]) * (b[3] - b[1]) for i, s, b in boxes if s == "top")
     bot_a = sum((b[2] - b[0]) * (b[3] - b[1]) for i, s, b in boxes if s == "bottom")
@@ -1044,9 +1024,8 @@ def check(path, mods, show_ports=False):
     print("bus paths (drop and loss at the corridor's current over its narrowest width, 20 C, [calc]):")
     for cid, layer, want, wuse, ln, amps, mo, mv, wl, rf in paths:
         print("  %-13s %-6s need %4.1f mm, narrowest %5.2f mm, length %6.1f mm, %4.1f A: %5.2f mohm, %5.1f mV, %4.2f W%s" % (cid, layer, want, wuse, ln, amps, mo, mv, wl, ("  return of " + ", ".join(rf)) if rf else ""))
-    print("lead headers:")
-    for ref, what, x, y, st, d in leads:
-        print("  %-6s %-40s at Xb %6.1f, Yb %5.1f; lead starts at (%.0f, %.0f): %.0f mm" % (ref, what, x, y, st[0], st[1], d))
+    for ln5 in lines5:
+        print(ln5)
     print("distances (plan view):")
     for label, ref, side, r2, d in quiet:
         print("  %-16s %-5s (%s) to the nearest switch-node part %s: %.1f mm" % (label, ref, side, r2, d))

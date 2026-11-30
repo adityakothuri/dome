@@ -1,0 +1,24 @@
+{
+ "name": "U1", "status": "CANDIDATE from the enclosure session (coordinator, 30 Nov 2026, fifth round; replaces candidate L1, which is DISCARDED: the Pi cannot move). Not approved. Inputs only: no layout has been packed on it.",
+ "frame": "Xb 0 = right end of the band seen from the part side, Yb 0 = the band's lower edge, mm",
+ "variants": {
+  "U": {"polygon_of_D": "(-16,-60) (27,-60) (27,0) (147,0) (147,-60) (190,-60) (190,0) (174,0) (174,D) (0,D) (0,0) (-16,0)", "equal_area_D": 67.3},
+  "L_right": {"polygon_of_D": "(-16,-60) (27,-60) (27,0) (174,0) (174,D) (0,D) (0,0) (-16,0)", "equal_area_D": 82.2},
+  "L_left": {"polygon_of_D": "(0,0) (147,0) (147,-60) (190,-60) (190,0) (174,0) (174,D) (0,D)", "equal_area_D": 82.2}},
+ "legs": {"right": {"xb": [-16, 27], "yb": [-60, 0]}, "left": {"xb": [147, 190], "yb": [-60, 0]}, "size": "43 x 60 each, overhanging the band's end by 16",
+          "plug_room": "NONE on any leg edge (outer edge 9.6 mm from the side wall, dock carrier in that gap above Yb -22.5; lower edge 2.5 mm from the packs; inner edges 2 to 2.5 mm from the Pi)",
+          "max_height_mm": 15.5, "height_note": "including any mated top-entry lead header: JST GH is fine, a vertical Micro-Fit (17.64) is not",
+          "under": "11 to 24 mm clear, no rails: parts allowed (over 1 A stays on top unless the departure is stated)"},
+ "plug_edges": [
+  {"id": "band_lower", "from": [27, 0], "to": [98.5, 0], "len": 71.5, "note": "over the Pi board, as in R4_min"},
+  {"id": "band_right_end", "edge": "Xb 0", "yb": [0, 18], "len": 18.0, "bay_mm": 25.6, "note": "length 'about 18'"},
+  {"id": "band_left_end", "edge": "Xb 174", "yb": [0, 18], "len": 18.0, "bay_mm": 25.6}],
+ "neighbours": {"pi_board": {"xb": [32, 117]}, "pi_40pin_row": {"xb": [39, 90], "yb": [-8, -3]}, "pi_socket_block": {"xb": [98.5, 120]}, "pi_plug_room": {"xb": [120, 145]}},
+ "under_band": "ASSUMPTION: old rules (rail bands, tunnel, 5 mm zone Yb 0..43.9)",
+ "walls": {"right": "MC4 PV pair", "left": "M8 AudioMoth, vent, button"},
+ "leads": {"docks": "arrive beside each leg (carriers 18 to 20 mm from the band's corners)", "battery_two_packs": "come up at Yb about -62 between the legs, Xb 27..147, to headers on the band's lower edge",
+           "starlink_exit": {"xb": [114, 117.6], "yb": [18.5, 38.5], "status": "ASSUMED unchanged"}},
+ "header_widths_connectors_md": {"pi_harness": 24.7, "battery": 9.6, "starlink": 9.7, "dock": 5.4, "pv": 13.8},
+ "fallback": "dock leads SOLDERED to pads on each leg (no dock header)",
+ "battery_change": "pack A = TWO LF-H1P6S4R2WRH-V1 (7 A each, 18 AWG, no NTC): two battery-A headers, each with its own fuse and input stage, joined at the bank node; two pack-A NTC headers; up to 14 A at the bank node"
+}
