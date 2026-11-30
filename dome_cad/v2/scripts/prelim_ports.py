@@ -425,19 +425,37 @@ T_D0 = PV.TOP1_IN + PV.LID_T + 0.5
 T_CX, T_CY = 118.0, -169.5                      # face-on connector: over the empty space beside A's battery, the only deep spot under A's lid there
 
 
+def top3_plan(off=0.0):
+    """Pack outline on A's back (left pack): upright, outer edge on A's side, upper outer corner cut parallel to A's slanted side
+    as close to the battery's corner as the wall allows."""
+    x0, x1, y0, y1 = HW - T_W, HW, ye, ye + T_L
+    c = (x0 + 73.9 + 3.4) + 0.6 * (y1 - 3.0)             # line x = c - 0.6 y through a point 3.4 outside the battery's upper outer corner
+    pts = [(x0, y0), (x1, y0), (x1, (c - x1) / 0.6), (c - 0.6 * y1, y1), (x0, y1)]
+    w = cq.Workplane("XY").polyline(pts).close()
+    return w.offset2D(off) if off else w
+
+
 def b_top3(sgn):
-    X = lambda a, b: sorted((sgn * a, sgn * b))
-    x1 = HW; x0 = x1 - T_W
-    raw = cq.Workplane(obj=box(*X(x0, x1), ye, ye + T_L, T_D0, T_D0 + T_T)).edges("|Z").fillet(8.0)
+    x0 = HW - T_W
+    raw = top3_plan().extrude(T_T).translate((0, 0, T_D0)).edges("|Z").fillet(7.0)
     try:
-        outer = raw.faces(">Z").edges().chamfer(5.0).val()
+        outer = raw.faces(">Z").edges().chamfer(5.0).faces("<Z").edges().chamfer(1.2).val()     # 5 mm back facets; a small undercut where the pack meets A reads as a shadow line
     except Exception:
         outer = raw.val()
     lid = outer.intersect(box(-400, 400, -400, 400, T_D0 + T_T - 2.1, T_D0 + T_T + 1))
-    cell = box(*X(x0 + 2.9, x0 + 73.9), ye + 3.0, ye + 113.0, T_D0 + 2.9, T_D0 + 41.9)
-    target = box(*X(T_CX - 4, T_CX + 4), T_CY - 19, T_CY + 19, T_D0 - 0.4, T_D0 + 11.3)
+    cell = box(x0 + 2.9, x0 + 73.9, ye + 3.0, ye + 113.0, T_D0 + 2.9, T_D0 + 41.9)
+    target = box(T_CX - 4, T_CX + 4, T_CY - 19, T_CY + 19, T_D0 - 0.4, T_D0 + 11.3)
+    # release slider let into the back face near the upper edge (the catch itself is inside; not modelled)
+    recess = box(x0 + 24, x0 + 50, ye + T_L - 16, ye + T_L - 8, T_D0 + T_T - 1.2, T_D0 + T_T + 1)
+    slider = box(x0 + 26, x0 + 38, ye + T_L - 15, ye + T_L - 9, T_D0 + T_T - 1.2, T_D0 + T_T - 0.2)
+    # four charge lights on the bottom edge face
+    leds = None
+    for i in range(4):
+        c = box(x0 + 30 + 5 * i, x0 + 32.5 + 5 * i, ye - 0.3, ye + 0.6, T_D0 + 30, T_D0 + 32.5)
+        leds = c if leds is None else leds.fuse(c)
     shell = outer.cut(lid).cut(cell).cut(target).clean()
-    return dict(shell=shell, lid=lid, cell=cell, target=target)
+    parts = dict(shell=shell, lid=lid.cut(recess), cell=cell, target=target, slider=slider, leds=leds)
+    return parts if sgn > 0 else {k: v.mirror("YZ") for k, v in parts.items()}
 
 
 def a_dock_top3(sgn):
@@ -447,56 +465,12 @@ def a_dock_top3(sgn):
     carrier = box(*X(T_CX - 4.5, T_CX + 4.5), T_CY - 21, T_CY + 21, top - 8.1, top - 6.5)
     cut = box(*X(T_CX - 3.2, T_CX + 3.2), T_CY - 19.2, T_CY + 19.2, top - 3, top + 1)
     pegs = cyl((sgn * 60.0, ye + 20.0, top), (0, 0, 1), 3.0, 4.0).fuse(cyl((sgn * 100.0, ye + 20.0, top), (0, 0, 1), 3.0, 4.0))
-    latch = box(*X(50, 72), ye + T_L + 0.3, ye + T_L + 6.0, top, top + 7.0)
-    return dict(spring=spring, carrier=carrier, pegs=pegs, latch=latch), cut
-
-
-# ---------------------------------------------------------------- A with a rectangular lower half, B packs on its straight sides (band style)
-# Adi, 29 Nov: make the bottom half of the trapezoid rectangular and attach the B packs to that. A's lower 120 mm is the dish's
-# full width (it gains two "shoulders" over the dish back beside the trapezoid); each B pack docks on a 120 mm tall flat side wall,
-# stands just outside the dish's side edge, and is flush with A at the back, top and bottom.
-BD_L = 120.0                                    # height of A's rectangular part = length of a B pack
-BD_YR = ye + BD_L
-BD_X0 = HW + 1.5                                # B's inner face: 1.5 mm off the dish's side edge
-BD_W = 2.4 + 12.0 + 71.0 + 0.5 + 2.4            # across: wall, connector strip, pack, clearance, wall
-BD_T = 45.0
-BD_D0 = PV.TOP1_IN + PV.LID_T - BD_T            # back face flush with A's
-BD_YC, BD_DC = ye + BD_L / 2, PV.TOP1_IN + PV.LID_T - BD_T / 2
-
-
-def band_rect(off, d0, d1):
-    b = box(-HW + off, HW - off, ye + off, BD_YR - off, d0, d1)
-    return cq.Workplane(obj=b).edges("|Z").fillet(max(10.0 - off, 1.0)).val()
-
-
-def b_band(sgn):
-    X = lambda a, b: sorted((sgn * a, sgn * b))
-    x0, x1 = BD_X0, BD_X0 + BD_W
-    raw = cq.Workplane(obj=box(*X(x0, x1), ye, BD_YR, BD_D0, BD_D0 + BD_T)).edges("|Z").fillet(8.0)
-    try:
-        outer = raw.faces(">Z").edges().chamfer(5.0).faces("<Z").edges().chamfer(3.0).val()
-    except Exception:
-        outer = raw.val()
-    lid = outer.intersect(box(-400, 400, -400, 400, BD_D0 + BD_T - 2.1, BD_D0 + BD_T + 1))
-    cell = box(*X(x0 + 14.4, x0 + 85.4), ye + 5.0, ye + 115.0, BD_D0 + 2.9, BD_D0 + 41.9)
-    target = box(*X(HW + 0.5, x0 + 11.3), BD_YC - 19.0, BD_YC + 19.0, BD_DC - 4.0, BD_DC + 4.0)
-    pins = cyl((sgn * (HW + 0.5), BD_YC - 30.0, BD_DC - 6.0), (-sgn, 0, 0), 2.5, 5.0).fuse(cyl((sgn * (HW + 0.5), BD_YC + 30.0, BD_DC + 6.0), (-sgn, 0, 0), 2.5, 5.0))
-    mags = None
-    for yy, dd in ((BD_YC - 45, BD_DC - 8), (BD_YC + 45, BD_DC - 8), (BD_YC - 45, BD_DC + 8), (BD_YC + 45, BD_DC + 8)):
-        c = cyl((sgn * (HW + 0.5), yy, dd), (sgn, 0, 0), 4.0, 3.0)
-        mags = c if mags is None else mags.fuse(c)
-    plinth = box(*X(HW + 0.5, x0 + 1), BD_YC - 52.0, BD_YC + 52.0, BD_DC - 14.0, BD_DC + 14.0)      # raised pad that meets A's wall; the rest of the face stays 1.5 off the dish edge
-    shell = outer.fuse(plinth).cut(lid).cut(cell).cut(target).clean()
-    return dict(shell=shell, lid=lid, cell=cell, target=target, pins=pins, mags=mags)
-
-
-def a_dock_band(sgn):
-    X = lambda a, b: sorted((sgn * a, sgn * b))
-    spring = box(*X(HW - WALL - 2.5, HW + 0.4), BD_YC - 19.0, BD_YC + 19.0, BD_DC - 3.0, BD_DC + 3.0).fuse(box(*X(HW - WALL - 7.3, HW - WALL - 4.1), BD_YC - 11.0, BD_YC + 11.0, BD_DC - 1.0, BD_DC + 1.0))
-    carrier = box(*X(HW - WALL - 4.1, HW - WALL - 2.5), BD_YC - 21.0, BD_YC + 21.0, BD_DC - 6.0, BD_DC + 6.0)
-    cut = box(*X(HW - WALL - 1, HW + 1), BD_YC - 19.2, BD_YC + 19.2, BD_DC - 3.2, BD_DC + 3.2)
-    cut = cut.fuse(cyl((sgn * (HW + 1), BD_YC - 30.0, BD_DC - 6.0), (-sgn, 0, 0), 2.7, 6.0)).fuse(cyl((sgn * (HW + 1), BD_YC + 30.0, BD_DC + 6.0), (-sgn, 0, 0), 2.7, 6.0))
-    return dict(spring=spring, carrier=carrier), cut
+    # low cradle rim on A's back round the pack, only where A is under it
+    ring = top3_plan(2.4).extrude(1.5).translate((0, 0, top)).val().cut(top3_plan(0.5).extrude(3).translate((0, 0, top - 1)).val())
+    ring = ring.intersect(PV.outline_solid(0, top - 1, top + 3))
+    if sgn < 0:
+        ring = ring.mirror("YZ")
+    return dict(spring=spring, carrier=carrier, pegs=pegs, rim=ring), cut
 
 
 def wire(pts, r, t0, t1):
@@ -589,7 +563,7 @@ def main():
             LIDCUT.append(cut)
             AD.update({f"dock_{k}{n}": v for k, v in d.items()})
             b = b_top3(sgn)
-            BP.update({f"bshell_{n}": b["shell"].cut(d["pegs"]), f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"]})
+            BP.update({f"bshell_{n}": b["shell"].cut(d["pegs"]), f"lid_b{n}": b["lid"], f"bcell_{n}": b["cell"], f"btarget_{n}": b["target"], f"bslider_{n}": b["slider"], f"bleds_{n}": b["leds"]})
     if UP:
         for sgn, n in ((1, "L"), (-1, "R")):
             d, cut = a_dock_up(sgn)
@@ -715,7 +689,7 @@ def main():
                      port_buttonring=(0.2, 0.9, 0.4), port_vent=(0.15, 0.15, 0.15), port_m8=(0.85, 0.6, 0.1), lead_dc=(0.1, 0.1, 0.1), lead_eth=(0.1, 0.35, 0.75), wire_pv=(0.85, 0.1, 0.1), wire_usb=(0.1, 0.35, 0.75))
         for n in "LR":
             R.SUB.update({f"bshell_{n}": (0.80, 0.80, 0.78), f"lid_b{n}": (0.20, 0.21, 0.23), f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1),
-                          f"bfuse_{n}": (0.9, 0.5, 0.1), f"bpins_{n}": (0.6, 0.6, 0.6), f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2), f"dock_pegs{n}": (0.6, 0.6, 0.6), f"dock_latch{n}": (0.9, 0.45, 0.1), f"bmags_{n}": (0.75, 0.75, 0.78), f"bbutton_{n}": (0.9, 0.45, 0.1)})
+                          f"bfuse_{n}": (0.9, 0.5, 0.1), f"bpins_{n}": (0.6, 0.6, 0.6), f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2), f"dock_pegs{n}": (0.6, 0.6, 0.6), f"dock_latch{n}": (0.9, 0.45, 0.1), f"bmags_{n}": (0.75, 0.75, 0.78), f"bbutton_{n}": (0.9, 0.45, 0.1), f"bslider_{n}": (0.9, 0.45, 0.1), f"bleds_{n}": (0.95, 0.95, 0.9), f"dock_rim{n}": (0.30, 0.31, 0.33)})
         R.render(allp, dish, V2 / "out" / "views", PV.TOP1_IN, prefix=f"prelim_ports_{STYLE}")
         R.extra_shots(allp, dish, V2 / "out" / "views", f"prelim_ports_{STYLE}")
 

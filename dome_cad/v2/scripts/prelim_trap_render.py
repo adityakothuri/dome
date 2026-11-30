@@ -66,7 +66,7 @@ def render(shapes, dish, out, top, prefix="prelim_trap"):
         acts["dish"] = actor(polydata(dish, 0.6), COL["dish"], edges=False)
     flat = lambda names: [a for n in names for a in acts[n]]
     inside = [n for n in acts if not n.startswith("lid")]
-    closed = [n for n in acts if n in ("base", "dish") or n.startswith(("lid", "bshell", "port", "lead", "dock_latch"))]
+    closed = [n for n in acts if n in ("base", "dish") or n.startswith(("lid", "bshell", "port", "lead", "dock_latch", "dock_rim", "bslider", "bleds"))]
     # 1 straight on from behind, lid off (x to the left as in real life: looking along -d, y up)
     shot(flat(inside), out / (prefix + "_1_back_open.png"), (0, 0, -1), (0, 1, 0), focal=(0, 0, -16), zoom=1.0)
     # 2 three-quarter from behind and below, lid off
