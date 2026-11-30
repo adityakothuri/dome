@@ -1,8 +1,10 @@
-# Packing, tenth round (30 Nov 2026): connectivity plan written; target changed twice mid-round (U held, then stacked outline S1). NO S1 LAYOUT WAS PACKED. No depth or size is known
+# Packing, tenth round (30 Nov 2026): connectivity plan written; stacked outline S1 (exchanges 44, 46) NOT packed: the 45 mm screw-reach rule leaves no rectangle large enough. No size is known
 
 Status in one line: **the power, return and signal plan is written (R10.1 to R10.3). The U re-arrangement was put on hold by the coordinator. Outline S1 (board stacked over the Pi and the packs, CAD_SYNC exchange 44) is on file as provisional. It was NOT packed: on paper four things bind before any box is placed (R10.5), and two of them need the enclosure's answer. ui_usb is fixed. `zones` and `spacing` have seeded faults (5 of 5 caught). Nothing placed in KiCad. Nothing committed.** [calc] = script arithmetic (`out/S1_budget.txt`).
 
-Files of this round: `state/placement/outline_S1.json` (box frame, provisional); `scripts/s1_budget.py`, `out/S1_budget.txt`; `scripts/pack_seed_faults_r10.py`, `out/seeded_faults_zones_spacing_U2b_fallback.txt`; `state/placement/defs/conn_ui.py`, `modlib.py` (one line), `modules/ui_usb.json`, `README.md` (regenerated, one line).
+**UPDATE after CAD_SYNC exchange 46 (R10.11 below; it supersedes R10.5 items 3, 4, 7 and R10.6 questions 1 to 5): with screw posts only in the two bays beside the Pi and in the row of three between the packs, the largest rectangle the `reach` check can pass is 220 x 72.5 mm = 15 712 mm2 (220 x 79 = 17 114 on the most generous reading). The boxes alone are 15 107 mm2: 96 % fill (88 %), 88 % (81 %) with three blocks under the board. No layout has ever passed even placement above 71 %. So no one-sided or two-sided S1 rectangle can pass the full checker as the supports stand, at any aspect ratio. Packing was stopped there. Three more post places would open 220 x 102 (68 % fill).**
+
+Files of this round: `state/placement/outline_S1.json` (box frame, provisional); `scripts/s1_budget.py`, `out/S1_budget.txt`; `scripts/s1_reach.py`, `out/S1_reach.txt`, `out/S1_reach_whatif_3_more_posts.txt`, `out/S1_reach_whatif_5_more_posts.txt`; `scripts/pack_seed_faults_r10.py`, `out/seeded_faults_zones_spacing_U2b_fallback.txt`; `state/placement/defs/conn_ui.py`, `modlib.py` (one line), `modules/ui_usb.json`, `README.md` (regenerated, one line).
 NOT made: `layout_U3.json`, any `layout_S1_*.json`, `floorplan_S1_*.svg`, `S1_*_check.txt`, `S1_positions.txt`, `seeded_faults_S1.txt`. There is no layout to draw, check or list.
 
 ## R10.1 Connectivity plan: power (does not depend on the outline)
@@ -73,7 +75,7 @@ Verification of the plan = the checker's existing `corridors`, `returns`, `flow`
 | S1 what-if: free rectangle up to 222 x 133, plugs on any edge, screws anywhere | first change | replaced within the hour by the next row |
 | S1 provisional geometry (exchange 44): box frame, packs under everything below Y 75, plug room inside X 2..224 / Y 2..136, arrivals fixed | second change | outline file written; paper budget run; NOT packed (R10.5) |
 
-## R10.5 S1 on paper: what binds before any box is placed [calc]
+## R10.5 S1 on paper: what binds before any box is placed [calc] (written before exchange 46: items 3, 4 and 7 are superseded by R10.11)
 
 | # | Finding | Numbers | Consequence |
 |---|---|---|---|
@@ -92,13 +94,49 @@ Full scope would add 891 mm2 of boxes (environment port, spare switches, two spa
 
 Would turning the Pi end for end help? Not shown either way. It moves the 40-pin row and the post; the post notch is not what binds.
 
-## R10.6 Questions for the enclosure (S1)
+## R10.6 Questions for the enclosure (S1): ANSWERED in exchange 46, see R10.11
 
 1. Where may screw posts stand? Through or between the packs, on the Pi post, or from the lid?
 2. "3 mm above the board top" for plugs over the packs: is it measured to the plug's underside? By our file a right-angle Mini-Fit plug sits about 0.4 mm above the board top (2.5 mm above the pack). If that is not acceptable, the lower edge carries no plug.
 3. May solder tails (up to 2.8 mm) stand over the packs? Assumed no.
 4. Pack lead slot at Y 75: how long may it be, and may two Mini-Fit plugs lie on the board top beside it (about 10.3 x 20 mm of bare board each)?
 5. May a dock lead be longer than 40 mm here (carrier to a top-edge header about 60 mm)?
+
+## R10.11 After exchange 46: the reach rule decides S1 [calc, `scripts/s1_reach.py`, `out/S1_reach.txt`]
+
+Exchange 46 in short: tails up to 2.8 mm and post stubs may stand over the packs; the 3 mm plug rule is withdrawn (every edge is a plug edge); pack leads through a slot at Y 75 with the plugs lying on the board top; dock leads 60 to 80 mm (headers on the top edge or mid-board), board 3 mm from the side walls, up to about 220 wide; screw posts in the bays X 2..55 and X 171..224 at Y 77..133 and, option (b), at X 113.2, Y 5 / 37 / 70. All in `outline_S1.json` (`exchange_46`, `supports`, `box.board_limits`).
+
+Method: an UPPER BOUND, not a layout. A post is assumed at every allowed place. A board point is reached if it lies within 45 mm of one (`floorplan_pack.SCREW_REACH`, the `reach` check). Every rectangle inside X 3..223.4, Y 2..114.25 was tried on a 0.5 mm grid.
+
+| Reading of "posts in the bays" | Largest rectangle reached everywhere | Area less the Pi post notch | Fill, one-sided | Fill, MCU + references + comparator under |
+|---|---|---|---|---|
+| post body inside its bay (safe) | X 3..223, Y 39..111.5 (220 x 72.5) | 15 712 mm2 | 96.1 % | 88.1 % |
+| post centre anywhere in the bay (generous) | X 3..223, Y 34..113 (220 x 79) | 17 114 mm2 | 88.3 % | 80.9 % |
+
+What cuts it:
+- **Lower corners.** Bay posts start at Y 77 (centre 80.5). A corner is reached down to Y 35.6 only [calc].
+- **Between the bays and the row.** The 45 mm circles of the bay post nearest the Pi and of the row post at (113.2, 37) cross at about (68, 39): below Y 39 a strip at X 58..68 is out of reach (mirrored on the left).
+- **Top middle.** Over the Pi there is no post. Above Y 111.5 the strip X 97..129 is out of reach of both the bays and the post at (113.2, 70). A top edge at Y 114.25 passes only on half the width.
+- Narrower boards do not help: the row alone reaches X 68..158; a tall narrow rectangle is 25 to 28 mm wide.
+
+Against the boxes (15 107 mm2, R10.5): 88 to 96 % one-sided. Earlier layouts: 67 to 71 % passed placement and failed wiring; 77 % failed 8 checks. **The three aspect ratios, the 2 mm size search and the two-sided variant were therefore not run: every size inside the reach limit is over 80 % full.** Support (a), the pad on the packs, is not a screw and does not count.
+
+What would open it (what-if runs, post places NOT offered by the enclosure):
+
+| Extra post places | Largest rectangle | Area | Fill one-sided / three under | File |
+|---|---|---|---|---|
+| (40, 37) and (186, 37) through the packs, and the Pi post itself as a board support at (88.7, 108.5) | X 3..223, Y 11.5..114 (220 x 102.5) | 22 265 mm2 | 67.9 % / 62.2 % | `out/S1_reach_whatif_3_more_posts.txt` |
+| those + (40, 5) and (186, 5) | X 3..223, Y 2..114 (220 x 112) | 24 355 mm2 | 62.0 % / 56.9 % | `out/S1_reach_whatif_5_more_posts.txt` |
+
+With the first row a comfortable one-sided board (about 70 % fill) would be about 220 x 100; that is an area figure, not a packed result.
+
+Second thing that will bind once a size exists: `flow` (R10.5 items 5 and 6, hand estimate). Above the slot the band is 37 to 39 mm deep; a battery header and its stage in line need 47.8 mm. With the stage beside its header every chain to a load on the header's other side runs back about 27 mm (limit 15). Dock headers on the top edge (exchange 46 answer 5) remove the worst case; the Starlink and Pi chains still have to be shown.
+
+Heat over the packs (exchange 46 answer 3): not placed, so nothing to report. For the record the charger is 74.3 x 47.0: lying along the top band it reaches at least 8 mm below Y 75; the boost (56 x 29.4) and the Pi regulator (29.1 x 27.1) fit above Y 75 only where no 22 mm deep header stands in front of them.
+
+Questions for the enclosure, replacing R10.6:
+1. May the 45 mm reach rule count the pad on the packs (a) or lid spacers (c) as fixings? If not, are post places near (40, 37) and (186, 37) possible, and may the board be screwed to (or rest on) the Pi post?
+2. Is the top edge needed at Y 114? Below Y 111.5 the top middle is within reach without a new post.
 
 ## R10.7 Checker and module changes. No limit loosened
 
@@ -148,7 +186,7 @@ Not done: any placement on U2 or S1; the checker and generator changes for the b
 
 ## Next
 
-1. Get the enclosure's answers to R10.6 (1, 2 and 4 first).
+1. Get the enclosure's answer on fixings (R10.11 questions 1 and 2). Without it no S1 size can pass `reach`.
 2. Make the checker and generator read the box-frame outline (R10.7 list); re-run R5_min, U1_min_i and U2b_fallback to prove nothing moved.
 3. Pack S1 at 182 x 112 with the plan of R10.1 to R10.3: PV and charger right, pack leads through a slot mid-board if allowed, bar and both stages in the middle, ports at the two ends, Pi regulator at the Pi header left of the post notch, switch and boost at the Starlink header, MCU on top below Y 75 away from the return bands. Full check; then step the lower edge up in 2 mm.
 4. If the U lives instead: dock R pads at Yb -40..-55 on the right leg, Starlink header under the band at Xb 97.5, same plan.
