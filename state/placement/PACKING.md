@@ -1,10 +1,12 @@
-# Packing, tenth round (30 Nov 2026): connectivity plan written; stacked outline S1 (exchanges 44, 46) NOT packed: the 45 mm screw-reach rule leaves no rectangle large enough. No size is known
+# Packing, tenth round (30 Nov 2026): connectivity plan and area list written; NO layout packed on any outline (U3, S1, G1, R1). No board size is proven
 
 Status in one line: **the power, return and signal plan is written (R10.1 to R10.3). The U re-arrangement was put on hold by the coordinator. Outline S1 (board stacked over the Pi and the packs, CAD_SYNC exchange 44) is on file as provisional. It was NOT packed: on paper four things bind before any box is placed (R10.5), and two of them need the enclosure's answer. ui_usb is fixed. `zones` and `spacing` have seeded faults (5 of 5 caught). Nothing placed in KiCad. Nothing committed.** [calc] = script arithmetic (`out/S1_budget.txt`).
 
 **UPDATE after CAD_SYNC exchange 46 (R10.11 below; it supersedes R10.5 items 3, 4, 7 and R10.6 questions 1 to 5): with screw posts only in the two bays beside the Pi and in the row of three between the packs, the largest rectangle the `reach` check can pass is 220 x 72.5 mm = 15 712 mm2 (220 x 79 = 17 114 on the most generous reading). The boxes alone are 15 107 mm2: 96 % fill (88 %), 88 % (81 %) with three blocks under the board. No layout has ever passed even placement above 71 %. So no one-sided or two-sided S1 rectangle can pass the full checker as the supports stand, at any aspect ratio. Packing was stopped there. Three more post places would open 220 x 102 (68 % fill).**
 
-Files of this round: `state/placement/outline_S1.json` (box frame, provisional); `scripts/s1_budget.py`, `out/S1_budget.txt`; `scripts/s1_reach.py`, `out/S1_reach.txt`, `out/S1_reach_whatif_3_more_posts.txt`, `out/S1_reach_whatif_5_more_posts.txt`; `scripts/pack_seed_faults_r10.py`, `out/seeded_faults_zones_spacing_U2b_fallback.txt`; `state/placement/defs/conn_ui.py`, `modlib.py` (one line), `modules/ui_usb.json`, `README.md` (regenerated, one line).
+**UPDATE after CAD_SYNC exchanges 47 and 48 (R10.12): the stacked version is withdrawn. New targets: G1 (ideal one-sided rectangle, the true size) and R1 (round the Pi, raised). G1 was NOT packed: what exists is the area list the enclosure asked for (`out/G1_blocks.txt`) and sizes by fill, which are estimates. R1 was not started.**
+
+Files of this round: `state/placement/outline_S1.json` (box frame, provisional); `scripts/s1_budget.py`, `out/S1_budget.txt`; `scripts/s1_reach.py`, `out/S1_reach.txt`, `out/S1_reach_whatif_3_more_posts.txt`, `out/S1_reach_whatif_5_more_posts.txt`; `scripts/pack_seed_faults_r10.py`, `out/seeded_faults_zones_spacing_U2b_fallback.txt`; `state/placement/outline_G1.json`, `scripts/g1_blocks.py`, `out/G1_blocks.txt`; `state/placement/defs/conn_ui.py`, `modlib.py` (one line), `modules/ui_usb.json`, `README.md` (regenerated, one line).
 NOT made: `layout_U3.json`, any `layout_S1_*.json`, `floorplan_S1_*.svg`, `S1_*_check.txt`, `S1_positions.txt`, `seeded_faults_S1.txt`. There is no layout to draw, check or list.
 
 ## R10.1 Connectivity plan: power (does not depend on the outline)
@@ -138,6 +140,78 @@ Questions for the enclosure, replacing R10.6:
 1. May the 45 mm reach rule count the pad on the packs (a) or lid spacers (c) as fixings? If not, are post places near (40, 37) and (186, 37) possible, and may the board be screwed to (or rest on) the Pi post?
 2. Is the top edge needed at Y 114? Below Y 111.5 the top middle is within reach without a new post.
 
+## R10.12 G1, the ideal one-sided rectangle (exchange 47): area list only, NOT PACKED [calc, `scripts/g1_blocks.py`, `out/G1_blocks.txt`]
+
+`state/placement/outline_G1.json` states the rules (one-sided, 15.5 mm above, plug edges anywhere, screws anywhere on the 45 mm rule, nothing below). The scripts do not read it yet. **No G1 layout was generated or checked. Every size below is area divided by a fill figure, not a result.**
+
+Blocks, reduced scope with two battery inputs and the comparator strip:
+
+| Block | Box mm | mm2 | Tallest mm | Under-board candidate (5 mm or lower, 1 A or less, no connector) |
+|---|---|---|---|---|
+| charger | 74.34 x 47.00 | 3 494 | 12.0 | no |
+| boost | 56.05 x 29.40 | 1 648 | 12.0 | no |
+| MCU | 36.30 x 25.23 | 916 | 2.2 | yes |
+| Pi regulator | 29.10 x 27.14 | 790 | 4.0 | no |
+| port 1, port 2 | 32.65 x 18.40 each | 601 each | 4.2 | no (NTC header) |
+| battery input stage 1, 2 | 22.66 x 25.52 each | 578 each | 15.0 (fuse) | no |
+| bank bar | 31.00 x 18.63 | 578 | 8.6 | no |
+| always-on supply | 25.30 x 16.80 | 425 | 4.5 | yes by the rule; it is a switching regulator (review M6) |
+| coin clip (+ 400 mm2 slide path) | 23.40 x 17.50 | 410 | 4.2 | no |
+| AudioMoth port | 30.50 x 12.90 | 393 | 4.2 | no |
+| Starlink switch | 26.28 x 14.50 | 381 | 2.5 | no |
+| service USB-C | 11.80 x 24.40 | 288 | 6.8 | no |
+| PV block | 15.28 x 16.74 | 256 | 2.8 | no |
+| Pi signal cluster | 24.00 x 9.88 | 237 | 8.6 | no (jumper header) |
+| port references | 26.40 x 8.60 | 227 | 1.4 | yes |
+| button header | 11.96 x 14.30 | 171 | 4.2 | no |
+| comparator strip | 17.86 x 6.46 | 115 | 1.1 | yes |
+| NTC header 1, 2 | 6.96 x 6.60 each | 46 each | 4.2 | no |
+| humidity sensor | 3.62 x 2.00 | 7 | 0.7 | yes (must stay at an edge) |
+| **Blocks** | | **12 786** | | candidates 1 691 (1 258 without the always-on supply and the sensor) |
+
+Edge connectors (footprint to the board edge; plug room is outside the board):
+
+| Connector | Box mm | mm2 | Room in front of the face |
+|---|---|---|---|
+| battery A1, A2 (Mini-Fit 4) | 10.26 x 25.25 each | 259 each | 23.40 |
+| dock R, dock L (Mini-Fit 2) | 6.40 x 25.25 each | 162 each | 23.40 |
+| PV (Mini-Fit 6) | 14.81 x 25.25 | 374 | 23.40 |
+| Pi harness (Micro-Fit 14) | 26.16 x 18.17 | 475 | 26.75 |
+| Starlink (Micro-Fit 4) | 11.16 x 20.67 | 231 | 20.35 |
+| **Connectors** | 85.5 mm of edge + 1 mm between neighbours | **1 921** | |
+
+Boxes + connectors + slide path = **15 107 mm2** one-sided; 13 416 with all five candidates under the board (top-side relay strips for their test pads not counted).
+
+Copper outside the boxes, measured on `layout_U2b_fallback.json` (the only bus-bearing layout; it FAILS six checks and two buses and about 15 lanes are missing, so these are LOW figures):
+
+| Layer | Buses of 1 A or more | Ground returns | Lanes |
+|---|---|---|---|
+| top | 1 140 mm2, of it 872 outside boxes | - | - |
+| inner 1 | - | 1 288 | - |
+| inner 2 | 1 053 | - | 199 |
+| bottom | 973 | 458 | 836 |
+
+Via fields: 26, 223 mm2 on every layer. Screw keep-outs on top: 11 x 33 = 365 mm2. So top-side area outside boxes is at least 872 + 223 + 365 = 1 460 mm2: about 10 % on top of the boxes.
+
+Size by fill (fill = boxes / board):
+
+| Case | Fill | Board mm2 | 2 : 1 | 1.5 : 1 | 1.2 : 1 |
+|---|---|---|---|---|---|
+| one-sided | 75 % | 20 142 | 201 x 100 | 174 x 116 | 155 x 130 |
+| one-sided | 70 % | 21 581 | 208 x 104 | 180 x 120 | 161 x 134 |
+| one-sided | 65 % | 23 241 | 216 x 108 | 187 x 124 | 167 x 139 |
+| one-sided | 60 % | 25 178 | 224 x 112 | 194 x 130 | 174 x 145 |
+| five blocks under | 70 % | 19 166 | 196 x 98 | 170 x 113 | 152 x 126 |
+| five blocks under | 65 % | 20 640 | 203 x 102 | 176 x 117 | 157 x 131 |
+
+- What is known about fill: 67 to 71 % passed placement and failed wiring (U1, U2, U2b); 77 % failed 8 checks (R5_min). No fill has passed the full checker. **My estimate for a one-sided board that wires: 60 to 65 %, 23 000 to 25 000 mm2 (about 190 x 125). It is an estimate. The smallest passing size at each aspect ratio is NOT known.**
+- Underside zone: removes at most 1 691 mm2 of boxes from the top = about 2 400 mm2 of board at 70 % (10 to 11 %). It adds relay strips, inner-2 alleys and the review's H2 / H4 problems.
+- Full scope adds 891 mm2 of boxes (environment port 9.46 x 23.20, spare switches 34.76 x 12.90, two spare headers 8.16 x 13.67): about 1 270 mm2 of board at 70 %, 16.3 mm of plug edge, three buses (6.8 A, 2 x 3.4 A).
+
+Why G1 was not packed: the generator has the width 174 as a constant and the checker has the rail bands, the vent at (174, 51.5), the lead arrival points and the Pi post typed for the 174 mm envelope (list in R10.7). Those changes, then an arrangement that passes `flow` (never passed since round 5), are the work. It was not reached in this round.
+
+For R1 (exchange 48), figures only, nothing placed: the Pi harness header costs 26.16 mm of plug edge (28.2 with gaps) and 475 mm2; its signal cluster 237 mm2; the slot over the 40-pin row (Xb 39..90, Yb -8..-3) 255 mm2 of board with no copper on any layer. Direct mating would save the header and its 26.75 mm of plug room. The charger (74.34 x 47.00) fits the 114.5 x 60 lower region by size with the PV block (15.28 x 16.74) beside it (89.6 of 114.5 mm), but the enclosure now asks for the charger in the band; the post hole at Xb 53..72, Yb -37..-18 and its 15 mm ring for hot blocks cut that region in two either way. M2.5 standoff keep-out: no figure in the repo (NOT FOUND); none was used.
+
 ## R10.7 Checker and module changes. No limit loosened
 
 | Where | Change | Limit: old -> new, reason |
@@ -186,10 +260,10 @@ Not done: any placement on U2 or S1; the checker and generator changes for the b
 
 ## Next
 
-1. Get the enclosure's answer on fixings (R10.11 questions 1 and 2). Without it no S1 size can pass `reach`.
-2. Make the checker and generator read the box-frame outline (R10.7 list); re-run R5_min, U1_min_i and U2b_fallback to prove nothing moved.
-3. Pack S1 at 182 x 112 with the plan of R10.1 to R10.3: PV and charger right, pack leads through a slot mid-board if allowed, bar and both stages in the middle, ports at the two ends, Pi regulator at the Pi header left of the post notch, switch and boost at the Starlink header, MCU on top below Y 75 away from the return bands. Full check; then step the lower edge up in 2 mm.
-4. If the U lives instead: dock R pads at Yb -40..-55 on the right leg, Starlink header under the band at Xb 97.5, same plan.
+1. G1 first (exchange 47). Make `outline.py` evaluate "W", give `floorplan_gen.Gen` the width from the layout, and move the rail bands, vent, lead arrival points and Pi post test behind outline-file keys; re-run R5_min, U1_min_i and U2b_fallback to prove nothing moved.
+2. Write `floorplan_gen_g1.py` by the plan of R10.1 to R10.3. For `flow`: battery headers on the lower edge, stages above them, bank bar above the stages, PV header and charger above the bar, every load connector (docks, Starlink, Pi harness) on the top or side edges above the bar.
+3. Full check at about 190 x 125; then 2 mm steps at 2 : 1, 1.5 : 1 and 1.2 : 1; then the underside variant; seeded faults on the layout delivered.
+4. Then R1 (exchanges 47, 48).
 
 ---
 
