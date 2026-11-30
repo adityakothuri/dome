@@ -441,7 +441,7 @@ class Module:
             flag = d["flag"]
             note = "; ".join(s for s in (p["note"], ("size " + flag) if flag else "") if s)
             parts.append(dict(
-                ref=ref, part=str(c.get("part") or c.get("value") or "")[:80], kind=p["kind"],
+                ref=ref, part=str(p.get("part_override") or c.get("part") or c.get("value") or "")[:200], kind=p["kind"],   # part_override (round 10): a def may name a PROVISIONAL part where the module is not drawn on the netlist part (ui_usb J1801)
                 dnp=bool(c.get("dnp")), w=d["w"], l=d["l"], h=d["h"], courtyard_w=d["cw"], courtyard_l=d["cl"],
                 courtyard_rule="KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + %.2f mm per side" % CLR, size_source=d["src"], size_flag=note,
                 x=round(p["x"] + sx, 3), y=round(p["y"] + sy, 3), rot=p["rot"], side="top",

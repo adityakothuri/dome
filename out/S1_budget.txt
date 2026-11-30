@@ -1,0 +1,85 @@
+S1 paper budget and signal bundles (scripts/s1_budget.py; nothing placed) [calc]
+
+1. Envelope (box frame X from the right inner wall, Y from the bottom inner wall; PROVISIONAL, CAD_SYNC exchange 44 (30 Nov 2026): board stack)
+   plug past the board edge, Mini-Fit (PV, battery, dock): 19.90 mm (module keep-outs: room in front of the face less the set-back)
+   plug past the board edge, Micro-Fit 4 (Starlink):      19.85 mm (module keep-outs: room in front of the face less the set-back)
+   plug past the board edge, Micro-Fit 14 (Pi harness):   21.75 mm (module keep-outs: room in front of the face less the set-back)
+   board top edge at Y 114.25 or lower with the Pi harness header on it (116.10 with PV / Starlink only)
+   board short ends at X 21.9 and 204.1 if a Mini-Fit header stands on each: width 182.2; with no plug on the short ends X 2..224: width 222
+   packs under the board below Y 75: band for parts with solder tails and for edge plugs = Y 75..114.25 = 39.25 mm deep
+
+2. Area: 22 blocks 12786 mm2 + 7 edge-connector footprints 1921 + coin cell slide path 400 = 15107 mm2 (reduced scope, two battery inputs, comparator)
+   board (X span x Y span)             area mm2   fill % note
+   182.2 x 112.2 (Y  2.0..114.25)            20162     74.9 largest with docks on the short ends
+   182.2 x 100.2 (Y 14.0..114.25)            17976     84.0 
+   182.2 x  90.2 (Y 24.0..114.25)            16154     93.5 
+   182.2 x  80.2 (Y 34.0..114.25)            14332    105.4 
+   222.0 x 112.2 (Y  2.0..114.25)            24630     61.3 largest, no plug on a short end
+   222.0 x  80.2 (Y 34.0..114.25)            17526     86.2 
+   fill reached before: 77.2 % (R5_min, FAILED 8 checks), 71.3 % (U2b, FAILED 6), 67 to 69 % (layouts that passed placement only). PACKING.md rounds 5 to 9
+   full scope adds: environment port, spare switches, two spare headers = 891 mm2 of boxes and three more buses (VLOAD_SP 6.8 A, SP1_OUT, SP2_OUT 3.4 A)
+
+3. Parts with solder tails (may not stand over the packs, 0.5 mm under the board, below Y 75): module, part, kind, where in the module (x, y of w x h)
+   b03_bar       JP601  HDR2         (28.0, 2.0) of 31.0 x 18.6, 8.6 mm tall
+   conn_battery  J301   MINIFIT_4    (5.1, 11.1) of 10.3 x 22.2, 10.0 mm tall
+   conn_dock     J401   MINIFIT_2    (3.2, 11.1) of 6.4 x 22.2, 10.0 mm tall
+   conn_pi       J1001  MICROFIT_14  (13.1, 6.8) of 26.2 x 13.7, 8.8 mm tall
+   conn_pv       J201   MINIFIT_6    (7.4, 11.1) of 14.8 x 22.2, 10.0 mm tall
+   conn_starlink J1201  MICROFIT_4   (5.6, 6.8) of 11.2 x 20.7, 8.8 mm tall
+   b03_in        F301   FUSEHOLDER   (10.2, 21.9) of 22.7 x 25.5, 15.0 mm tall
+   b11_pi_sig    JP1001 HDR2         (21.0, 1.8) of 24.0 x 9.9, 8.6 mm tall
+   ui_usb        J1801  USBC_V       (6.3, 19.7) of 11.8 x 24.4, 6.8 mm tall
+   bare plated holes (no tail unless a wire is soldered for the bench): b01_charger_a TP111, b08_mcu J1802, b10_pi_a TP1001, b12_boost_a TP1202
+
+4. Plug edges: header widths PV 14.81, Pi harness 26.16, Starlink 11.16, battery 10.26 x 2, dock 6.40 x 2 = 85.45 mm (+ 1 mm between neighbours)
+   top edge X 21.9..204.1 less the Pi post notch X 79.2..98.2: 163.2 mm free; each short end Y 75..114.25: 39.25 mm
+
+5. Hub geometry against `flow` (no chain may run back more than 15 mm along either axis; scripts/pack_checks5.py DOUBLE_BACK)
+   input stage: battery + in at (3.4, 25.5), bank node out at (16.9, 6.0): 19.6 mm apart along one axis, 13.5 along the other
+   battery header: footprint 22.25 deep behind the edge + 3.0 set-back; port block 32.65 long (bank in at one end, PORT+ out at the other)
+   header + stage in line: 47.77 mm; plug-and-tail band is 39.25 mm deep: the stage cannot stand behind its header inside the band
+
+6. Signal bundles: nets shared by two or more blocks (ground excluded), as a star to the MCU where the MCU is on the net (else to the port references, else to the first block)
+   block          to         nets  by kind (must-have-a-lane kinds named; 'signal' goes through the channel routing; 'power' = a bus of the power plan)
+   charger        aon           2  2 power
+   pv             aon           1  1 power
+   bar            aon           1  1 power
+   conn_pi        audiomoth     1  1 power
+   pi             audiomoth     1  1 power
+   pisig          audiomoth     1  1 power
+   in1            bar           1  1 power
+   in2            bar           1  1 power
+   port1          bar           1  1 power
+   port2          bar           1  1 power
+   pi             bar           1  1 power
+   switch         bar           1  1 power
+   conn_starlink  boost         1  1 power
+   switch         boost         1  1 power
+   ts2            charger       2  1 charger control line; 1 sense / reference / NTC line
+   ntc1           charger       1  1 sense / reference / NTC line
+   in1            conn_battery1     3  1 power; 2 signal
+   in2            conn_battery2     3  3 signal
+   port2          conn_dockL     1  1 power
+   port1          conn_dockR     1  1 power
+   pisig          conn_pi       7  4 I2C bus; 3 signal
+   pv             conn_pv       2  2 power
+   charger        mcu          10  2 I2C bus; 7 charger control line; 1 signal
+   pisig          mcu           6  2 I2C bus; 4 signal
+   port1          mcu           6  2 sense / reference / NTC line; 4 signal
+   port2          mcu           6  2 sense / reference / NTC line; 4 signal
+   bar            mcu           5  2 I2C bus; 3 signal
+   usb            mcu           5  2 differential pair; 3 signal
+   boost          mcu           4  1 sense / reference / NTC line; 3 signal
+   switch         mcu           4  1 sense / reference / NTC line; 3 signal
+   audiomoth      mcu           3  3 signal
+   button         mcu           3  3 signal
+   pi             mcu           3  3 signal
+   shared         mcu           3  2 I2C bus; 1 signal
+   sht            mcu           3  2 I2C bus; 1 signal
+   aon            mcu           1  1 signal
+   coin           mcu           1  1 signal
+   ts2            ntc2          1  1 charger control line
+   pisig          pi            1  1 signal
+   port1          shared        7  6 sense / reference / NTC line; 1 signal
+   port2          shared        7  6 sense / reference / NTC line; 1 signal
+   114 block-to-block net ends in all; 83 nets join two or more blocks

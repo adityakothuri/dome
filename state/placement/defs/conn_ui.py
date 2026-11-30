@@ -58,18 +58,21 @@ def ui():
     out.append(g)
     # ---- service USB-C, buttons, LED
     g = Module("ui_usb", "B08", "Service USB-C with ESD, BOOTSEL / RUN buttons, status LED")
-    g.at("J1801", 0, 0, 180, "service USB-C, right-angle: mating face N = the module's N edge, which must lie on a board edge")
+    g.at("J1801", 0, 0, 180, "service USB-C, VERTICAL (plug from above, lid off): geometry of connectors.md slot 8.2; a PART CHANGE against the netlist, not decided (DECISIONS D-019 item 4 / D-020 item 9)")
+    g.parts["J1801"]["part_override"] = "PROVISIONAL vertical USB-C: SHOU HAN TYPE-C 16P LTH6.8 (LCSC C5187468, connectors.md 8.2). The netlist still names the right-angle HRO TYPE-C-31-M-12; pad table of the vertical part NOT FOUND"
     j = g.rect("J1801")
     g.next("D1801", "J1801", "S", 0.6, 0, 0, "USB ESD array at the receptacle, before the pair runs to the MCU (16.2; usblc6-2sc6)")
     area = (j[0] - 1.0, j[3] - 24.4, j[2] + 1.0, j[3])   # fourth round: 12.6 x 24.4 (was 19.2 x 17.6) so that it stands beside the coin cell's path on the lower edge, over the MCU
     g.fill(["R1801", "R1802", "TP1801"], area, "CC pull-downs at the receptacle, VBUS test pad", None, (j[0] - 1.5, j[1] + 2))
     g.fill(["SW1801", "SW1802", "R1803", "D1802", "R1805"], area, "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off", 90, corner="bl", gap=0.4)
     bx = g.box(list(g.parts))
-    g.keepout("USB-C plug: in front of the mating face, off the board (plug length is not in any repo file)", j[0], bx[3], j[2], bx[3] + 20.0)
+    # round 10 (CRITIC 2026-11-30_layout_U2b M9): the old keep-out was the HORIZONTAL plug's (20 mm past the module's N edge, off the board). The vertical plug stands
+    # ABOVE the socket: the keep-out is the socket's own courtyard, upward (no lid feature, no taller neighbour leaning over it); nothing is asked of the board edge
+    g.keepout("USB-C plug from above (vertical socket): the space over the socket's courtyard up to the lid stays free, lid off for use; plug length is not in any repo file", j[0], j[1], j[2], j[3])
     g.port("USB D+ / D- to the MCU (90 ohm pair)", g.parts["D1801"]["x"], bx[1], "S")
     g.port("BOOTSEL / RUN / LED_STATUS, +3V3_AON", bx[0], (bx[1] + bx[3]) / 2, "W")
-    g.need("N edge on a board edge with room for a USB-C plug beyond it, lid off; the pair to the MCU short and over unbroken ground.")
-    g.note("J1801 is the right-angle HRO TYPE-C-31-M-12 of the netlist; the enclosure has no wall opening for it (enclosure answer 5, 30 Nov): bench use with the lid off. A vertical socket would have 15.5 mm above it anywhere on the board, but is a part change (hard rule 8).")
+    g.need("Reachable from above with the lid off (socket 6.8 mm tall, 15.5 mm clear); the pair to the MCU short and over unbroken ground. No board edge needed.")
+    g.note("J1801: the module is drawn on the VERTICAL socket's geometry (kind USBC_V, pads a stand-in for area: connectors.md 8.2 gives no pad table). The netlist part is the right-angle HRO TYPE-C-31-M-12; the change is asked of Adi and unsigned, so this module is PROVISIONAL (hard rule 6).")
     g.note("SW1801 / SW1802 = PTS526SK15 (proposed 30 Nov), D1802 = KT-0603R.")
     out.append(g)
     # ---- AudioMoth port

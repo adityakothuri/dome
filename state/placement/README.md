@@ -194,7 +194,7 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - J1601 at the end where the env sensor lead arrives; 7.3 mm mated height.
 
 **`ui_usb`** (Service USB-C with ESD, BOOTSEL / RUN buttons, status LED)
-- N edge on a board edge with room for a USB-C plug beyond it, lid off; the pair to the MCU short and over unbroken ground.
+- Reachable from above with the lid off (socket 6.8 mm tall, 15.5 mm clear); the pair to the MCU short and over unbroken ground. No board edge needed.
 
 ## 5. Problems found
 

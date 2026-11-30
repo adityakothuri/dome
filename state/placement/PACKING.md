@@ -1,3 +1,160 @@
+# Packing, tenth round (30 Nov 2026): connectivity plan written; target changed twice mid-round (U held, then stacked outline S1). NO S1 LAYOUT WAS PACKED. No depth or size is known
+
+Status in one line: **the power, return and signal plan is written (R10.1 to R10.3). The U re-arrangement was put on hold by the coordinator. Outline S1 (board stacked over the Pi and the packs, CAD_SYNC exchange 44) is on file as provisional. It was NOT packed: on paper four things bind before any box is placed (R10.5), and two of them need the enclosure's answer. ui_usb is fixed. `zones` and `spacing` have seeded faults (5 of 5 caught). Nothing placed in KiCad. Nothing committed.** [calc] = script arithmetic (`out/S1_budget.txt`).
+
+Files of this round: `state/placement/outline_S1.json` (box frame, provisional); `scripts/s1_budget.py`, `out/S1_budget.txt`; `scripts/pack_seed_faults_r10.py`, `out/seeded_faults_zones_spacing_U2b_fallback.txt`; `state/placement/defs/conn_ui.py`, `modlib.py` (one line), `modules/ui_usb.json`, `README.md` (regenerated, one line).
+NOT made: `layout_U3.json`, any `layout_S1_*.json`, `floorplan_S1_*.svg`, `S1_*_check.txt`, `S1_positions.txt`, `seeded_faults_S1.txt`. There is no layout to draw, check or list.
+
+## R10.1 Connectivity plan: power (does not depend on the outline)
+
+Widths: `trace_widths.md`, 1 oz outer, 20 C. Resistance: 0.49 mohm per square on 1 oz outer, 1.13 mohm per square on inner copper [calc from 1.72e-8 ohm m]. Vias: 1 A each (`trace_widths.md` rule, ASSUMPTION until the plating figure is on file). "Field" = via field at a layer change.
+
+| Bus | A | Layer(s) | Width mm | Length target | Layer change | Rule the placement must make true |
+|---|---|---|---|---|---|---|
+| PV header to PV block (PV_CONN_P, PV_NEG) | 7.3 | top | 3.25 each | under 15 mm | none | block directly behind the header; circuit 3 leaves toward the block, no screw head within 3 mm |
+| PV block to charger (PV_POS) | 7.3 | top | 3.25 | under 30 mm | none | PV block at the charger's panel end (C101 side). 0.5 mm to every other net, 3 mm to enclosure metal and to low-voltage connector pads |
+| Charger to shunt (VBAT_SYS) | 8 | top | 3.5 | under 30 mm | none | bank bar's shunt end faces the charger's output corner |
+| Battery A1 / A2 header to fuse (BATA, BATA2) | 7 each | top | 3.0 | under 20 mm | none (through-hole pin) | each stage touches its header |
+| Stage to bank bar (BANK_A1, BANK_A2) | 7 each | top | 3.0, separate copper | under 30 mm | none | both stages land on the bar from the same side |
+| Bank bar to port 1, to port 2 (BAT_BANK_P1 / P2) | 12 each (7 continuous) | top, 6.25; over 40 mm: top 3.25 + bottom 3.25 | 6.25 or 2 x 3.25 | 40 mm on one layer at most | doubled: 6-via field at each end of the bottom copy | the bottom copy may not cut the ground fill in two: it runs along a board edge or stays under 40 mm |
+| Port to dock header (PORT1, PORT2) | 12 | top | 6.25 | under 15 mm | none (through-hole pin) | port's PORT+ end at the dock pin |
+| Bar to load switch | 12 | inside the bar module | - | - | - | - |
+| Bar to Starlink switch (VLOAD_SL) | 7.5 | top | 3.25 | under 40 mm | none | switch beside the bar's load exit |
+| Switch to boost (SL_VIN) | 7.5 | top | 3.25 | under 15 mm | none | boost input end at the switch output |
+| Boost to Starlink header (SL_OUT) | 2.2 | top 0.75, or inner 2 at 4.0 | 0.75 / 4.0 | under 30 mm | if inner 2: 3 vias each end | header at the boost's output end; never round under-board blocks |
+| Bar to Pi regulator (VLOAD_PI) | 2.7 | top or bottom 1.0, or inner 2 at 5.0 | 1.0 / 5.0 | under 60 mm | 3 vias each end if it changes layer | not under the Pi buck's 15 x 15 mm copper |
+| Pi regulator to Pi header (5V_PI) | 5 | top | 4.0 or wider | 15 mm at most | none | `pi_rail.md` allows 2 mohm each way = 4.1 squares on one outer layer [calc]: 4 mm wide x 16 mm, or 6 mm x 24 mm. A 2.0 mm strip may be only 8 mm long. Longer than that: say the header voltage (each extra mohm costs 5 mV of the 17 mV margin over 4.86 V) |
+| 5 V to the AudioMoth port (5V_AM) | 0.5 | inner 2 | 0.5 | any | single vias | - |
+| Always-on legs (AON_PV, AON_BAT), 3V3_AON | 0.15 | inner 2 or top | 0.5 | AON_PV short: it is an 87 V net | single vias | always-on block between the PV block and the bar, with one free side for its three exits; not under a keep-out |
+
+## R10.2 Connectivity plan: returns to the star ground
+
+Star ground = battery A1 minus pin (back row), as before. Every return runs beside its bus. Inner 1 is the plane; the bottom fill is the second path and must stay in one piece.
+
+| Return of | A | Where it flows | Ends | Rule |
+|---|---|---|---|---|
+| BATA / BATA2 | 7 each | bottom fill + inner 1 under the stage | minus pin of its own header (through-hole) | A2's minus pin joins the star through the bar's ground port, under 30 mm |
+| PV (PV_NEG is switched in the PV block) | 7.3 | inner 1 under PV_POS, charger ground to the bar's ground port | charger GND port, bar GND port | charger and bar adjacent: no other block between |
+| VBAT_SYS | 8 | inner 1 under it | bar GND port | same |
+| Port 1, port 2 | 12 each | bottom strip 6.25 beside the feed, or inner 1 at 36 mm wide | dock header minus pin (through-hole), bar GND port | by `trace_widths.md` inner copper needs 36 mm for 12 A: where a neck is narrower, the bottom strip must exist. Not through the MCU / ADC / reference area |
+| Starlink input (VLOAD_SL, SL_VIN) | 7.5 | inner 1 under them (19 mm needed) | boost GND port, bar GND port | boost and switch on the bar's load side; their return must not pass under the MCU |
+| SL_OUT | 2.2 | inner 1 | Starlink header minus pin | - |
+| 5V_PI | 5 | bottom strip or inner 1 (11 mm) under the bus | Pi header ground pins (through-hole) | same length as the bus: counted twice in the 2 mohm budget (`pi_rail.md` "each way") |
+| VLOAD_PI | 2.7 | inner 1 | Pi regulator GND port | - |
+
+Ground shift across the quiet blocks (MCU, ADS1115, references, comparator): the plan is that NO power return crosses them. Test for a placement: draw the straight band from each load block's ground port to the star point; the MCU, `b04_shared` and `b01_ts2` boxes must lie outside every band wider than the return needs (36 mm for a port, 19 mm for the boost). If one cannot be kept out, the shift is current x 1.13 mohm x squares of inner 1 crossed (the review's figure for U2b: 38 to 51 mV against a port-connect window of about 0.2 V).
+
+## R10.3 Connectivity plan: signal bundles [calc, `out/S1_budget.txt` section 6, from the module pads and `state/intent/B*.yaml`]
+
+83 nets join two or more blocks (ground excluded). As a star to the MCU:
+
+| Bundle | Nets | Of which must have a lane | Layer | Channel rule |
+|---|---|---|---|---|
+| charger to MCU | 10 | 2 I2C, 7 charger control | inner 2 | 3.25 mm lane; one free side of the MCU faces the charger |
+| port 1 to references / to MCU | 7 / 6 | 6 + 2 sense and reference | inner 2 | references within 30 mm of the port they serve, or one 2.25 mm lane with no power block on it. Two ports at opposite ends: references in the middle, lanes of equal length |
+| port 2 to references / to MCU | 7 / 6 | 6 + 2 | inner 2 | same |
+| Pi signal cluster to Pi header / to MCU | 7 / 6 | 4 I2C / 2 I2C | top / inner 2 | cluster touches the header |
+| bar to MCU | 5 | 2 I2C | inner 2 | - |
+| service USB to MCU | 5 | USB pair | top over inner 1 | under 40 mm, no inner-2 run beside it, not under a FET tab |
+| boost, switch to MCU | 4 + 4 | 1 sense each | inner 2 | clear of both inductors by 2 mm |
+| AudioMoth, button, Pi regulator, references, humidity sensor to MCU | 3 each | I2C to the references and the sensor | inner 2 | I2C_A must reach bar, sensor, references, charger: one trunk past all four |
+| NTC headers, comparator strip to charger | 1 + 1 + 2 + 1 | all | inner 2 | comparator strip beside the charger's TS pin side |
+| coin clip, always-on block to MCU | 1 + 1 | none | any | - |
+
+MCU placement that follows: one block, on top (the review's H2 and the S1 rule both point there), with the charger on one side, the bar on another, and the references next to it. Inner 2 keeps a 2 mm alley round any block that needs solid inner 2.
+
+Verification of the plan = the checker's existing `corridors`, `returns`, `flow`, `fields`, `shared nets`, `channels` on a layout. No layout was made, so nothing is verified.
+
+## R10.4 What happened to the targets
+
+| Target | Given | State |
+|---|---|---|
+| U3 on outline U2, connectivity first | start of the round | reading done; plan written; HELD by the coordinator before any box was placed |
+| S1 what-if: free rectangle up to 222 x 133, plugs on any edge, screws anywhere | first change | replaced within the hour by the next row |
+| S1 provisional geometry (exchange 44): box frame, packs under everything below Y 75, plug room inside X 2..224 / Y 2..136, arrivals fixed | second change | outline file written; paper budget run; NOT packed (R10.5) |
+
+## R10.5 S1 on paper: what binds before any box is placed [calc]
+
+| # | Finding | Numbers | Consequence |
+|---|---|---|---|
+| 1 | **Plug room is inside the box, so the board is far smaller than 222 x 133** | top edge at Y 114.25 at most (136 less 21.75 for the Pi harness plug); short ends at X 21.9 and 204.1 if a dock header stands on each | largest board with docks on the short ends 182.2 x 112.2 = 20 160 mm2 after the Pi post notch. Boxes 15 107 mm2: 74.9 % fill at the very largest size. 84 % at Y 14, 93 % at Y 24 |
+| 2 | **The Pi post hole becomes a notch in the top edge** | post Y 100..117, top edge 114.25 | top edge split at X 79.2..98.2 (1 mm clearance, mine). 163 mm of top edge left for 85 mm of headers: enough |
+| 3 | **No right-angle plug may project over the packs, as the files stand** | enclosure rule: 3 mm above the board top. `connectors.md` 1.4: Mini-Fit plug underside about 0.4 mm above the board top; Micro-Fit: no figure | lower edge and the short ends below Y 75 are not plug edges. Plugs only on the top edge and on the short ends at Y 75..114.25 |
+| 4 | **Solder tails cannot stand over the packs** (ASSUMPTION, strict reading of "nothing under the board below Y 75") | packs 0.5 mm under the board; Mini-Fit tail 2.76 mm, Micro-Fit 1.83 mm past the board | all seven headers, both fuse holders, both jumper headers and the USB-C must stand in the band Y 75..114.25: 39.25 mm deep. Everything below Y 75 is surface-mount only |
+| 5 | **The battery input does not fit that band in line** | header 22.25 + stage 25.52 = 47.77 mm against 39.25 | the stage must stand beside its header. Then its chain runs back along Xb (stage ports are 19.6 and 13.5 mm apart) |
+| 6 | **`flow` cannot pass with a battery header and a dock header on the same short end** | both pins are about 14 mm from the end; stage (22.7 wide) and port (32.65 long) stand inboard: the chain goes in about 36 mm and back; limit 15 | either batteries arrive mid-board (the offered slot at Y 75: headers face the slot, plug lies over the board), or the dock lead is longer than 40 mm, or the rule's figure is reviewed by its owner. `flow` has failed in every round since 5 for the same reason: header depth + stage is more than 15 mm |
+| 7 | **Screw posts** | below Y 75 a post passes through a pack; at X 55.7..143.2, Y 77.4..133.4 through the Pi | with posts only where nothing is below, the board's middle (X 99) is 47 mm from the nearest post place: `reach` (45 mm) fails. The first S1 note said "screws anywhere"; exchange 44 is silent |
+| 8 | Charger orientation | 74.3 x 47; PV in and battery out are both on its long N edge, 68 mm apart | PV arrives top right, the bar is mid-board: the charger lies along the top band or stands upright at the right end. Lying, it takes 47 of the 39 mm band: it must reach below Y 75 (allowed: its only hole is a bare load pad pair) |
+
+**Estimate, not a result:** one-sided S1 has room at 182 x 112 (75 % fill, the level at which the U layouts passed placement and failed wiring). It will not be smaller than about 182 x 100 (84 %). Whether it can be wired depends on items 3, 6 and 7. Two-sided above Y 75: the zone is mostly over the Pi (10 mm clear) and under the plug band; it could take the MCU (916 mm2), references (227) and comparator (115): about 1 260 mm2, 6 % of the board, about 7 mm of Y. Not packed.
+
+Full scope would add 891 mm2 of boxes (environment port, spare switches, two spare headers: 16 mm more top edge) and three buses (VLOAD_SP 6.8 A, SP1_OUT / SP2_OUT 3.4 A): about 5 mm of Y at 182 wide.
+
+Would turning the Pi end for end help? Not shown either way. It moves the 40-pin row and the post; the post notch is not what binds.
+
+## R10.6 Questions for the enclosure (S1)
+
+1. Where may screw posts stand? Through or between the packs, on the Pi post, or from the lid?
+2. "3 mm above the board top" for plugs over the packs: is it measured to the plug's underside? By our file a right-angle Mini-Fit plug sits about 0.4 mm above the board top (2.5 mm above the pack). If that is not acceptable, the lower edge carries no plug.
+3. May solder tails (up to 2.8 mm) stand over the packs? Assumed no.
+4. Pack lead slot at Y 75: how long may it be, and may two Mini-Fit plugs lie on the board top beside it (about 10.3 x 20 mm of bare board each)?
+5. May a dock lead be longer than 40 mm here (carrier to a top-edge header about 60 mm)?
+
+## R10.7 Checker and module changes. No limit loosened
+
+| Where | Change | Limit: old -> new, reason |
+|---|---|---|
+| `defs/conn_ui.py`, `ui_usb` | J1801 named as what is drawn: PROVISIONAL vertical socket (SHOU HAN TYPE-C 16P LTH6.8, `connectors.md` 8.2), netlist part named beside it. Horizontal plug keep-out (20 mm past the module's N edge) replaced by the space over the socket. "Needs a board edge" removed | no limit. Review M9. Box unchanged (11.8 x 24.4). The part change itself is still unsigned (D-019 item 4): module stays PROVISIONAL. Pad table of the vertical part: NOT FOUND |
+| `modlib.py` | a def may set `part_override` for a part not drawn on the netlist part | none |
+| `scripts/pack_seed_faults_r10.py` (new) | seeded faults for `zones` (3) and `spacing` (2), each 0.1 mm (0.05 for track spacing) past its limit; catch rule needs the seeded item named in the line | stricter than `pack_seed_faults_u2.py` line 111 (review M7) |
+| `floorplan_pack.py`, `pack_checks5.py`, `outline.py` | NOT changed | - |
+
+Seeded run (`out/seeded_faults_zones_spacing_U2b_fallback.txt`), on `layout_U2b_fallback.json` because no new layout exists: hot blocks 2.9 mm apart (limit 3.0) CAUGHT; port ADC near the Pi buck CAUGHT (reported 5.5 mm from U1001, the nearer part of that block); button header pad 2.9 mm from a PV pad (3.0) CAUGHT; two strips 0.10 mm apart (0.15) CAUGHT; hole wall 0.4 mm from copper (0.5) CAUGHT. 5 of 5. `cluster_check.py` PASS after the ui_usb change; `layout_U2b_fallback.json` gives the same result as before (FAIL: corridors, returns, flow, fields, shared nets, channels).
+
+Changes the checker needs before it can judge an S1 layout (none made): box-frame outline with the board's corner from the layout; board width from the layout in the generator (`floorplan_gen.W` is 174); rail bands off; vent and lead arrival points from the outline file (now typed for the 174 mm envelope); the Pi post as a notch in the outline instead of the plug-room test below the lower edge; a new test "no solder tail, no post below Y 75"; plug edges derived from the box (room = wall distance). Each is a rule of the new outline, not a relaxation.
+
+## R10.8 Review 2026-11-30_layout_U2b: CRITICAL, HIGH, MEDIUM
+
+No new layout exists, so no layout finding is cured. Status is of the plan, the modules and the checker.
+
+| Finding | Status | Evidence |
+|---|---|---|
+| C1 three blocks enclosed; depth claim | NOT cured (no layout). Plan rule written: every block has a free side for its exits; always-on block not under a keep-out | R10.1, R10.3 |
+| H1 5 V run | NOT cured. Budget turned into a geometry rule: 4.1 squares one way | R10.1 |
+| H2 MCU site | NOT cured. Plan: MCU on top, outside every return band | R10.2, R10.3 |
+| H3 left neck returns | NOT cured; U on hold | - |
+| H4 inner 2 walled by under-board blocks | NOT cured. Plan: 2 mm alleys; S1 is one-sided | R10.3 |
+| H5 dock R soldered | NOT cured; U on hold. Enclosure's answer on file: pads low on the right leg reachable in 10 to 25 mm without crossing the PV plug (exchange 43). S1 uses headers (INT-001 kept) | - |
+| H6 port 1 feed 114 mm | NOT cured. Plan rule: over 40 mm doubled, fields at both ends | R10.1 |
+| M1 PV circuit 3 | NOT cured | - |
+| M2 relay strips | NOT cured (none needed one-sided) | - |
+| M3 USB pair | NOT cured. Plan rule written | R10.3 |
+| M4 lid block side gaps, M5 thermal.md re-run, M6 always-on block under the slide path | NOT cured | - |
+| M7 seeded faults | PARTLY: `zones` and `spacing` seeded, strict catch rule, faults just past the limit. Still no seed for depth, flow, shared nets, channels; run is on the old D 81 file | `out/seeded_faults_zones_spacing_U2b_fallback.txt` |
+| M8 checks that do not test the thing | NOT cured (screws moved, posts against rail bands, pedestal 9.0 against 7.5, ground by distance) | - |
+| M9 module honesty, ui_usb | PARTLY: ui_usb name and keep-out fixed; part decision unsigned; `b01_ts2` values, A1 lead protection place, third NTC network untouched | `modules/ui_usb.json` |
+| M10 battery TVS, M11 loop areas and decoupling lists | NOT cured | - |
+
+## R10.9 Assumptions
+
+- All S1 geometry is the enclosure's provisional figure (exchange 44); my own additions are marked ASSUMPTION in `outline_S1.json`: solder tails count as "under the board", 1 mm round the Pi post, bare plated holes allowed over the packs.
+- Via current 1 A, 3.2 mm screw hole, creepage 3 mm, 15 mm flow figure, 40 mm lead figure: as rounds 3 to 9.
+
+## R10.10 Done and not done
+
+Done: reading (review, rounds 5 to 9, outline, generator, checker, calcs, exchanges 39 to 44); connectivity plan as three tables; `outline_S1.json`; S1 paper budget by script; ui_usb fix; seeded faults for `zones` and `spacing`.
+
+Not done: any placement on U2 or S1; the checker and generator changes for the box frame (list in R10.7); the three aspect ratios and the 2 mm size search; the two-sided S1 variant; bus table, fills, positions list, drawings; seeded-fault run on a delivered layout; the plan is not checked against any layout. The work stopped here because the target changed twice and the S1 rules of R10.5 items 3, 6 and 7 decide the arrangement before packing is worth the run.
+
+## Next
+
+1. Get the enclosure's answers to R10.6 (1, 2 and 4 first).
+2. Make the checker and generator read the box-frame outline (R10.7 list); re-run R5_min, U1_min_i and U2b_fallback to prove nothing moved.
+3. Pack S1 at 182 x 112 with the plan of R10.1 to R10.3: PV and charger right, pack leads through a slot mid-board if allowed, bar and both stages in the middle, ports at the two ends, Pi regulator at the Pi header left of the post notch, switch and boost at the Starlink header, MCU on top below Y 75 away from the return bands. Full check; then step the lower edge up in 2 mm.
+4. If the U lives instead: dock R pads at Yb -40..-55 on the right leg, Starlink header under the band at Xb 97.5, same plan.
+
+---
+
 # Packing, ninth round (30 Nov 2026): underside used (U2b), dock R beside the right leg. PLACEMENT PASSES at D = 76; NO layout passes the full checks
 
 Status in one line: **with four low-current blocks under the band the placement checks pass at band depth D = 76 mm (75 fails by 0.9 mm); all on top the same arrangement needs D = 92. With buses drawn, D = 76 and the fallback D = 81 both FAIL 6 of 29 checks (corridors, returns, flow, fields, shared nets, channels). 70 is not reached. One arrangement per case, hand-made, NOT an optimum. Nothing placed in KiCad. Nothing committed.** [calc] = script arithmetic.
