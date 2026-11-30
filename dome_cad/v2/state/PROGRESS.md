@@ -299,3 +299,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Corrected a number I had given it: the Pi's pin header top is level with the board top, not 8.5 above it.
 - Sent it: edge order, dock and PV positions, Starlink lead path (under the board to the tunnel's end wall), LF-H facts from today's vendor page (no NTC lead, no temperature range stated), Maxnetic ratings on file (9 A max / 7.2 A de-rated per pin, length 18 + 4(N-1), nothing on paralleling).
 - For Adi: charger default (about 3.0 A is above the pack's 2.25 A standard rate, under its 3.45 A maximum); Starlink + Pi (about 10.9 A at the bus) cannot run from one 7 A pack.
+
+## Iteration 43, 29 Nov: six-pin dock, PCB session's notes
+- PCB session: the 174 x 45.5 candidate works; it will draw a candidate floorplan and send screw, rest and pedestal positions; no placement until Adi approves. It accepts 2 pins per pole on the Maxnetic as a logged exception (one pin open leaves the other at 97 % of the 7.2 A de-rated figure), and argues for the 6-pin so the wing packs' temperature can be read (no NTC lead on the LF-H; nothing in a 4-pin to carry one).
+- Model: docks changed to the 6-pin (38 long, y -60..-22 on each side wall, d 22.0), which fits above the wing's pack with no other change. Found and fixed: the dock carrier was 0.6 mm into A's floor at its lower end and was not being checked against the shell; that check is now in the build. 24 of 24.
+- Planned, not modelled: 10 k NTC taped to each pack (A's on a 150 mm 26 AWG pair to the board; the wings' through the two extra dock pins); the 3 mm Pi / battery gap kept clear for the Starlink wires; a rib between the board edge and the battery.
+- For Adi from the PCB session: 6-pin or 4-pin dock; charger default current; no stated charge temperature range for the pack (45 C assumed); Starlink + Pi cannot run from one pack.

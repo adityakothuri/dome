@@ -57,7 +57,7 @@ A_IN = A_TOP - LID_T
 WPK = dict(x=(WING_X[0] + 3.1, WING_X[0] + 74.1), y=(Y_BOT + 3.1, Y_BOT + 113.1))
 WPK_D0 = hmax(WPK["x"][0] - 1.5, 130.5, WPK["y"][0], WPK["y"][1] + 1.5) + 1.0 + 1.6 + 0.3
 WING_TOP = WPK_D0 + 39.0 + 0.5 + 1.6
-DOCK = dict(y=(-52.0, -22.0), d=19.5)                              # 4-pin magnetic connector on A's side wall: above the wing's pack, under A's board
+DOCK = dict(y=(-60.0, -22.0), d=22.0)                              # 6-pin magnetic connector (38 long: 2 + 2 power, 2 for the wing pack's temperature sensor) on A's side wall: above the wing's pack, under A's board
 GAP_ON = 3.0
 BACK_CH, WING_FACET, R_OUT = 3.0, 34.0, 7.0                        # TEDx edge treatment
 
@@ -145,7 +145,7 @@ def main():
     for sgn, n in ((1, "L"), (-1, "R")):
         X = lambda a, b: sorted((sgn * a, sgn * b))
         docks[f"dock_spring{n}"] = box(*X(A_HALF - WALL - 2.5, A_HALF + 0.4), DOCK["y"][0], DOCK["y"][1], DOCK["d"] - 3, DOCK["d"] + 3)
-        docks[f"dock_carrier{n}"] = box(*X(A_HALF - WALL - 4.1, A_HALF - WALL - 2.5), DOCK["y"][0] - 2, DOCK["y"][1] + 2, DOCK["d"] - 6, DOCK["d"] + 6)
+        docks[f"dock_carrier{n}"] = box(*X(A_HALF - WALL - 4.1, A_HALF - WALL - 2.5), DOCK["y"][0] - 2, DOCK["y"][1] + 2, DOCK["d"] - 5, DOCK["d"] + 5)
         base = base.cut(box(*X(A_HALF - WALL - 1, A_HALF + 1), DOCK["y"][0] - 0.2, DOCK["y"][1] + 0.2, DOCK["d"] - 3.2, DOCK["d"] + 3.2))
     FA = a_facets(A_TOP)
     base, lid = base.cut(FA).clean(), lid.cut(FA)
@@ -173,7 +173,10 @@ def main():
         for a, tt in inner.items():
             if k != "port_buttonring" and BA.vol_common(s, tt) > 0.01:
                 clash.append(f"{k} / {a}")
-    check("no part, port or dock body overlaps another", not clash, ", ".join(clash))
+    for k, sld in docks.items():
+        if "carrier" in k and BA.vol_common(sld, base) > 0.01:
+            clash.append(f"{k} / A shell {BA.vol_common(sld, base):.1f} mm3")
+    check("no part, port or dock body overlaps another (dock carriers also against A's shell)", not clash, ", ".join(clash))
     cx, cy = sum(BAT["x"]) / 2, sum(BAT["y"]) / 2
     worst = box(cx - 36.25 - 1.3, cx + 36.25 + 1.3, cy - 55.8 - 1.3, cy + 55.8 + 1.3, BAT["d"][0], BAT["d"][0] + 39.6 + 1.5)
     hits = [k for k, sld in list(inner.items()) + list(ports.items()) + list(docks.items()) if k not in ("battery", "port_buttonring") and BA.vol_common(worst, sld) > 0.01]
