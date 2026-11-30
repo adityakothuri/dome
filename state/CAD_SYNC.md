@@ -164,3 +164,6 @@ Sent CAD: do not carry "92 with a shallower Pi regulator" to Adi; the left colum
 
 ## 2026-11-30, exchange 31 (overnight)
 From CAD: carries "97 is the working depth; 92 not shown reachable" to Adi. Stepped lid blocks (2.0 mm over the FETs, 3.5 mm over ceramics beside them) are fine (machined). CAD is moving the shell to 174 x 97 with the R4_min screws, ninth post, rests and bosses; block positions stay stand-ins. CAD heavy run (CadQuery + Blender, about 20 minutes): PCB side on light work only until it reports exit.
+
+## 2026-11-30, exchange 32 (overnight): clash caught by the enclosure build
+From CAD: in R4_min the rest at (98.0, 20.25) stands inside my own under-board MCU block (Xb 96.2 to 132.5, Yb 0.8 to 26.0); the ninth post clears the block only because it stops at Yb 26. CAD's stand-in pulls the block edge in to Xb 101.8. My checker missed it (no test of posts against under-board boxes). Passed to the round-5 worker: add the test, show it fails on R4_min, move the rest or the block.
