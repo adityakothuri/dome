@@ -379,3 +379,8 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - R1: the board stays at its level (underside 30.14) and runs over the Pi's low end: band 174 x D plus a connected lower region x -103 to 10.5 (to the socket block) and the left leg; hole for the Pi processor's post, slot over the 40-pin row. Four M2.5 x 8.5 standoffs on the Pi's own holes can carry it. PCB session's estimate for R1: D 68 to 80, "use 80 for any picture"; true one-sided need about 23,000 to 25,000 mm2 (no layout has wired above about 65 % fill); packing with full copper checks still running.
 - `kit.py --V` now builds R1 at D = 80: kit 349.6 x 222.0, A 231.6 x 222 x 50.2, wings 63.3, board 23,310 mm2 gross. MC4 pair moved up 3 mm (PV plugs onto the right overhang). 36 of 36. Renders `kitV_1, 3, 9`; Fusion assembly rebuilt.
 - Costs of R1: the Pi and its SD card come out only after the board.
+
+## Iteration 58, 30 Nov: R1 refused; back to the U, nothing over the Pi
+- Adi: "no. there is nothing on top of the Pi. we need this PCB to be U shaped around it to save space, like the PeakDo schematic I provided earlier." I had misread "it can be raised" as permission to run the board over the Pi's low end.
+- `kit.py --V`: U again (legs 43 x 60 each side of the Pi), working depth D = 86 (middle of the PCB reviewer's 84 to 89 for the two-sided U; not a passing layout). Kit 349.6 x 228.0, A 231.6 x 228 x 50.2, wings 63.3, 230 Wh. 36 of 36. Renders and Fusion assembly rebuilt.
+- PCB session told: R1 dropped, U2 rules stand, one passing D wanted.
