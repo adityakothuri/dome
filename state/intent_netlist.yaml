@@ -1,13 +1,19 @@
 components:
   BT901:
     block: B8
-    ds: MISSING
-    lcsc: TBD
-    part: TBD
+    ds: state/datasheets/bat-hld-001.md
+    lcsc: C7501066
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): TE / Linx BAT-HLD-001, an all-metal SMT retainer clip (phosphor bronze, nickel finish; bat-hld-001.md,
+      drawing rev E1). P = the clip (two solder tabs, cell can = +); N = the bare 17.0 mm PCB pad under the cell (part of the footprint, must stay free of mask and
+      coating). No plastic, so no polymer temperature limit, but the drawing states NO operating temperature (product spec 108-1691 not read): the -40 C point is
+      not proven on paper. Retention is the clip itself (rev E: ''to increase battery retention''). Nickel, not gold. Height 4.2 mm. JLC stock 661 (Extended): thin.
+      The earlier candidate BS-08-B2AA002 is -25 C (connectors.md slot 9)'
+    part: BAT-HLD-001
     pins:
     - P
     - N
     role: CR2032 coin-cell holder
+    value: CR2032 SMT retainer clip
   C1001:
     block: B10
     pins:
@@ -933,14 +939,18 @@ components:
     value: 10 uF 16 V X7R 0805
   C1403:
     block: B14
-    ds: MISSING
-    lcsc: TBD
-    part: TBD
+    ds: state/datasheets/10tpb150ml.md
+    lcsc: C347536
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Panasonic POSCAP 10TPB150ML, tantalum-polymer (no wet electrolyte, REL-003), 150 uF 20 %, 10 V rated
+      and category voltage at 105 C, -55 to +105 C, 7.3 x 4.3 x 2.8 mm (size D3L), ESR 40 mohm, ripple 2.0 A at 100 kHz, leakage 150 uA max after 5 min (10tpb150ml.md,
+      p.1). 5.3 V = 53 % of 10 V (80 % rule). The leakage flows only while U1401 is on. Endurance 2000 h at 105 C at rated voltage; no life formula in the sheet.
+      Land pattern not in the sheet. JLC stock 1,577 (Extended)'
+    part: 10TPB150ML
     pins:
     - P
     - N
     role: VBUS output capacitor, USB guidance >= 120 uF (p.23)
-    value: 150 uF 20% 10 V polymer or aluminium electrolytic
+    value: 150 uF 20% 10 V tantalum-polymer, 7343 (D3L) 2.8 mm high
   C1404:
     block: B14
     pins:
@@ -1050,189 +1060,189 @@ components:
     - 1
     - 2
     role: U401 charge pump capacitor, VCAP to VS (pin 4 to pin 5)
-    value: 0.22 uF
+    value: 0.22 uF 50 V X7R 0603
   C402:
     block: B4
     pins:
     - 1
     - 2
     role: U401 VS bypass (pin 5 to GND)
-    value: 0.1 uF
+    value: 0.1 uF 50 V X7R 0603
   C403:
     block: B4
     pins:
     - 1
     - 2
     role: U402 differential input filter, pin 7 to pin 8
-    value: 22 nF
+    value: 22 nF 50 V X7R 0603
   C404:
     block: B4
     pins:
     - 1
     - 2
     role: U402 VS bypass (pin 1)
-    value: 0.1 uF
+    value: 0.1 uF 16 V X7R 0402
   C405:
     block: B4
     pins:
     - 1
     - 2
     role: ADC filter capacitor on PORT1_ISENSE
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C406:
     block: B4
     pins:
     - 1
     - 2
     role: U403 VCC bypass (pin 8)
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C407:
     block: B4
     pins:
     - 1
     - 2
     role: U404 VCC bypass (pin 8)
-    value: 0.1 uF
+    value: 0.1 uF 16 V X7R 0402
   C408:
     block: B4
     pins:
     - 1
     - 2
     role: divider tap capacitor
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C409:
     block: B4
     pins:
     - 1
     - 2
     role: filter capacitor at U465 AIN0 (pin 4)
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C431:
     block: B4
     pins:
     - 1
     - 2
     role: U431 charge pump capacitor, VCAP to VS (pin 4 to pin 5)
-    value: 0.22 uF
+    value: 0.22 uF 50 V X7R 0603
   C432:
     block: B4
     pins:
     - 1
     - 2
     role: U431 VS bypass (pin 5 to GND)
-    value: 0.1 uF
+    value: 0.1 uF 50 V X7R 0603
   C433:
     block: B4
     pins:
     - 1
     - 2
     role: U432 differential input filter, pin 7 to pin 8
-    value: 22 nF
+    value: 22 nF 50 V X7R 0603
   C434:
     block: B4
     pins:
     - 1
     - 2
     role: U432 VS bypass (pin 1)
-    value: 0.1 uF
+    value: 0.1 uF 16 V X7R 0402
   C435:
     block: B4
     pins:
     - 1
     - 2
     role: ADC filter capacitor on PORT2_ISENSE
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C436:
     block: B4
     pins:
     - 1
     - 2
     role: U433 VCC bypass (pin 8)
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C437:
     block: B4
     pins:
     - 1
     - 2
     role: U434 VCC bypass (pin 8)
-    value: 0.1 uF
+    value: 0.1 uF 16 V X7R 0402
   C438:
     block: B4
     pins:
     - 1
     - 2
     role: divider tap capacitor
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C439:
     block: B4
     pins:
     - 1
     - 2
     role: filter capacitor at U465 AIN1 (pin 5)
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C461:
     block: B4
     pins:
     - 1
     - 2
     role: U461 input bypass (pin 1)
-    value: 1 uF
+    value: 1 uF 50 V X5R 0603
   C462:
     block: B4
     pins:
     - 1
     - 2
     role: U461 output capacitor (pin 2)
-    value: 1 uF
+    value: 1 uF 50 V X5R 0603
   C463:
     block: B4
     pins:
     - 1
     - 2
     role: U462 input bypass (pin 1)
-    value: 1 uF
+    value: 1 uF 50 V X5R 0603
   C464:
     block: B4
     pins:
     - 1
     - 2
     role: U462 output capacitor (pin 2)
-    value: 1 uF
+    value: 1 uF 50 V X5R 0603
   C465:
     block: B4
     pins:
     - 1
     - 2
     role: VTH_HI tap capacitor
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C466:
     block: B4
     pins:
     - 1
     - 2
     role: VTH_LO tap capacitor
-    value: 100 nF
+    value: 100 nF 16 V X7R 0402
   C467:
     block: B4
     pins:
     - 1
     - 2
     role: 'U463 VDD bypass (pin 2): datasheet minimum 0.1 uF (tps3840.md pin table, p.28)'
-    value: 0.1 uF
+    value: 0.1 uF 16 V X7R 0402
   C468:
     block: B4
     pins:
     - 1
     - 2
     role: U464 V+ bypass (pin 8)
-    value: 0.1 uF
+    value: 0.1 uF 16 V X7R 0402
   C469:
     block: B4
     pins:
     - 1
     - 2
     role: 'U465 VDD bypass (pin 8): datasheet 0.1 uF (ads1115.md pin table, p.3)'
-    value: 0.1 uF
+    value: 0.1 uF 16 V X7R 0402
   C501:
     block: B3
     pins:
@@ -1303,16 +1313,17 @@ components:
     value: 2.2 uF 100 V X7R 1210
   C704:
     block: B7
-    ds: MISSING
-    lcsc: TBD
+    ds: state/datasheets/grm1555c1h222ja01.md
+    lcsc: C385029
     note: 'ABSOLUTE MAXIMUM item: 1.5 nF min, 2.5 nF max (p.4). Lock the BOM line ''do not substitute''; a habitual 100 nF destroys U701. Part to choose (always_on.md
-      BOM)'
-    part: TBD
+      BOM). PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Murata GRM1555C1H222JA01D, C0G, 2200 pF +/-5 %, 50 V, -55 to +125 C, 0 +/-30 ppm/C (grm1555c1h222ja01.md,
+      p.1): 2.09 to 2.31 nF, inside 1.5 to 2.5 nF with no bias or temperature loss to add. JLC stock 23,920 (Extended)'
+    part: GRM1555C1H222JA01D
     pins:
     - 1
     - 2
     role: bootstrap capacitor, BST to SW, nothing else on BST
-    value: 2.2 nF 50 V +/-5 % X7R or C0G 0402
+    value: 2.2 nF 50 V +/-5 % C0G 0402
   C705:
     block: B7
     pins:
@@ -1561,74 +1572,96 @@ components:
     value: Schottky 12 A 100 V, TO-277
   D1201:
     block: B12
-    ds: MISSING
-    lcsc: TBD
-    note: REQUIRED (calc CONCERNS 12). Protects LM74910 OUT (-1 V), LM5123 BIAS / CSP (-0.3 V) and the polarised C1213 when Q1202 opens on an output short. The surge
-      figure is the calc's estimate
-    part: TBD
+    ds: state/datasheets/ss54.md
+    lcsc: C22452
+    note: 'REQUIRED (calc CONCERNS 12). Protects LM74910 OUT (-1 V), LM5123 BIAS / CSP (-0.3 V) and the polarised C1213 when Q1202 opens on an output short. The surge
+      figure is the calc''s estimate. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 2): MDD SS54, 40 V 5 A Schottky, SMA; band = cathode, the sheet numbers no
+      terminals (ss54.md, p.1). VR 40 V against the 26.0 V bus clamp = 65 % (80 % rule); IFSM 120 A for 8.3 ms against the calc''s 40 A for 100 us; VF 0.55 V max
+      at 5 A and 25 C, so SL_VIN is held near -0.55 V at most at 5 A (higher at 40 A: no figure in the sheet), against -1 V (LM74910 OUT) and -0.3 V (LM5123 BIAS
+      / CSP): the -0.3 V pins are NOT covered by any Schottky on numbers, bench capture needed. Leakage 1 mA max at 40 V and 25 C, 50 mA at 100 C: flows from SL_VIN
+      only while the Starlink switch is on. JLC Basic, stock 1,419,224'
+    part: SS54
     pins:
     - A
     - K
     role: 'SL_VIN negative clamp: Schottky, anode GND, cathode SL_VIN'
-    value: Schottky >= 40 V, surge about 40 A for about 100 us, SMA or SMB
+    value: 'Schottky 40 V 5 A, IFSM 120 A, SMA (requirement: >= 40 V, about 40 A for about 100 us)'
   D1202:
     block: B12
-    ds: MISSING
-    lcsc: TBD
+    ds: state/datasheets/bat54ht1g.md
+    lcsc: C21107
     note: 'calc section 12 ''Pad protection'' and CONCERNS 21: no part chosen. Pad limit IOVDD + 0.5 V, 0.5 V with the rail down (gpio_map.md rule 2). Forward drop
-      and reverse leakage into the 5.3 k source must be read from its datasheet'
-    part: TBD
+      and reverse leakage into the 5.3 k source must be read from its datasheet. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 2): onsemi BAT54HT1G, 30 V 200 mA
+      Schottky, SOD-323; pin 1 = cathode, pin 2 = anode (bat54ht1g.md, p.1, p.4). VF 0.32 V max at 1 mA, 0.40 V max at 10 mA at 25 C (p.2); about 0.39 V at 3 mA and
+      -40 C [curve, Fig. 2]: under the pad''s 0.5 V with the 1 k in series limiting the clamp current to about 2.4 mA. Leakage 2 uA max at 25 V and 25 C (p.2); at
+      3.3 V about 2 nA at 25 C and 0.25 uA at 85 C [curve, Fig. 3, typical]: 1.3 mV on the 5.3 k source at 85 C. JLC stock 141,230 (Extended)'
+    part: BAT54HT1G
     pins:
     - A
     - K
     role: SL_IMON clamp to +3V3_AON (single-fault clamp for the non-fault-tolerant ADC pad)
-    value: small-signal Schottky, SOD-323
+    value: Schottky 30 V 200 mA, SOD-323
   D1203:
     block: B12
-    ds: MISSING
-    lcsc: TBD
-    note: 'NOT in the calc''s BOM table: added because gpio_map.md (GPIO45, rule 2) asks for divider + clamp. Same part as D1202 intended'
-    part: TBD
+    ds: state/datasheets/bat54ht1g.md
+    lcsc: C21107
+    note: 'NOT in the calc''s BOM table: added because gpio_map.md (GPIO45, rule 2) asks for divider + clamp. Same part as D1202 intended. PROPOSED 2026-11-30 (state/OPEN_PARTS.md
+      section 2): onsemi BAT54HT1G, 30 V 200 mA Schottky, SOD-323; pin 1 = cathode, pin 2 = anode (bat54ht1g.md, p.1, p.4). With R1227 open the 10 k feeds 2.7 mA
+      at 30 V: VF about 0.36 V at 25 C, about 0.39 V at -40 C [curve, Fig. 2], under 0.5 V. Leakage at 3.3 V about 0.25 uA at 85 C [curve, typical] into 909 ohm:
+      0.2 mV. JLC stock 141,230 (Extended)'
+    part: BAT54HT1G
     pins:
     - A
     - K
     role: SL_VOUT_SENSE clamp to +3V3_AON (ADC pad is not fault tolerant)
-    value: small-signal Schottky, SOD-323
+    value: Schottky 30 V 200 mA, SOD-323
   D1204:
     block: B12
-    ds: MISSING
-    lcsc: TBD
+    ds: state/datasheets/5.0smdj36a.md
+    lcsc: C522690
     note: 'D-016 F6. Part to choose with its own datasheet file; no pin number is assumed. With JP1201 in the bypass position (2-3) it sits on the battery bus and
       does not conduct until 36 V or more, and the ideal diode Q1201 blocks the way back to the battery TVS: a cable surge then reaches C1213 (35 V) and Q1201 / Q1202
-      (40 V) unclamped (CRITIC 2026-11-29 revision M3 b). That is one reason the bypass position is a bench mode with no outdoor cable (see JP1201)'
-    part: TBD
+      (40 V) unclamped (CRITIC 2026-11-29 revision M3 b). That is one reason the bypass position is a bench mode with no outdoor cable (see JP1201). PROPOSED 2026-11-30
+      (state/OPEN_PARTS.md section 2): Brightking 5.0SMDJ36A/TR13, 5 kW unidirectional, SMC; band = cathode, the sheet numbers no terminals (5.0smdj36a.md, p.1, p.3,
+      p.5). VRWM 36.0 V, VBR 40.00 to 44.20 V at 1 mA, VC 58.1 V at 86.1 A (10/1000 us), IR 2 uA. Straight line from VBR max to VC [calc]: 47.4 V at an ASSUMED 20
+      A surge (79 % of 60 V), 52.3 V at 50 A (87 %), 58.1 V at 86.1 A (97 %): the 80 % rule holds up to about 23 A of surge, no 36 V part can do better (VBR max is
+      already 74 % of 60 V). The surge the cable must survive is not defined (as for D201 / D301). JLC stock 1,159 (Extended)'
+    part: 5.0SMDJ36A/TR13
     pins:
     - A
     - K
     role: 'TVS on the Starlink output at J1201, anode GND, cathode SL_OUT (REL-005: the cable leaves the enclosure)'
-    value: unidirectional TVS, stand-off >= 36 V (above the 33.7 V overvoltage threshold maximum), clamp < 60 V at the surge current (LM5123 SW abs max 60 V, 60 V
-      FETs)
+    value: 'unidirectional TVS 5 kW, stand-off 36 V, clamp 58.1 V at 86.1 A (requirement: stand-off >= 36 V (above the 33.7 V overvoltage threshold maximum), clamp
+      < 60 V at the surge current: LM5123 SW abs max 60 V, 60 V FETs)'
   D1301:
     block: B13
-    ds: MISSING
-    lcsc: TBD
-    note: OUT abs min is -0.3 V with no pulse allowance (p.7). A reversed load plug would conduct through this diode (tps1663.md CONCERNS 7)
-    part: TBD
+    ds: state/datasheets/ss54.md
+    lcsc: C22452
+    note: 'OUT abs min is -0.3 V with no pulse allowance (p.7). A reversed load plug would conduct through this diode (tps1663.md CONCERNS 7). PROPOSED 2026-11-30
+      (state/OPEN_PARTS.md section 2): MDD SS54, 40 V 5 A Schottky, SMA; band = cathode, the sheet numbers no terminals (ss54.md, p.1). VR 40 V against the 26.0 V
+      bus clamp = 65 % (spares.md section 6 asks 32.5 V or more); 3.66 A decaying over up to 42 ms against 5 A average and IFSM 120 A (8.3 ms); VF 0.55 V max at 5
+      A, 25 C (the FSV12100V fallback is 0.485 V typ at 5 A, stock 956): OUT sits at about -0.5 V during the pulse, the open -0.3 V point of spares.md concern 6 stays
+      open. Leakage 1 mA max at 40 V, 25 C, only while the output is on, read as load. JLC Basic, stock 1,419,224'
+    part: SS54
     pins:
     - A
     - K
     role: output 1 freewheel / clamp Schottky, anode GND, cathode SP1_OUT
-    value: Schottky, rating to be set with the part (bus 26.0 V clamp, load current up to 3.66 A at turn-off)
+    value: Schottky 40 V 5 A, IFSM 120 A, SMA (bus 26.0 V clamp, load current up to 3.66 A at turn-off)
   D1302:
     block: B13
-    ds: MISSING
-    lcsc: TBD
-    part: TBD
+    ds: state/datasheets/ss54.md
+    lcsc: C22452
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 2): MDD SS54, 40 V 5 A Schottky, SMA; band = cathode, the sheet numbers no terminals (ss54.md, p.1). VR
+      40 V against the 26.0 V bus clamp = 65 % (spares.md section 6 asks 32.5 V or more); 3.66 A decaying over up to 42 ms against 5 A average and IFSM 120 A (8.3
+      ms); VF 0.55 V max at 5 A, 25 C (the FSV12100V fallback is 0.485 V typ at 5 A, stock 956): OUT sits at about -0.5 V during the pulse, the open -0.3 V point
+      of spares.md concern 6 stays open. Leakage 1 mA max at 40 V, 25 C, only while the output is on, read as load. JLC Basic, stock 1,419,224'
+    part: SS54
     pins:
     - A
     - K
     role: output 2 freewheel / clamp Schottky, anode GND, cathode SP2_OUT
-    value: Schottky, rating to be set with the part (bus 26.0 V clamp, load current up to 3.66 A at turn-off)
+    value: Schottky 40 V 5 A, IFSM 120 A, SMA (bus 26.0 V clamp, load current up to 3.66 A at turn-off)
   D1401:
     block: B14
     ds: state/datasheets/usblc6-2sc6.md
@@ -1692,13 +1725,17 @@ components:
     role: 'USB ESD array: D+, D- and VBUS clamp'
   D1802:
     block: B8
-    ds: MISSING
-    lcsc: TBD
-    part: TBD
+    ds: state/datasheets/kt-0603r.md
+    lcsc: C2286
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Hubei KENTO KT-0603R, red, 0603, 1.6 x 0.8 x 0.6 mm; terminal 1 = anode (+), terminal 2 = cathode,
+      green mark at the cathode end (kt-0603r.md, p.2 drawing read on the rendered page). VF 1.8 to 2.4 V at 20 mA, IF 25 mA max, VR 5 V, -40 to +85 C (p.3). JLC
+      Basic, stock 8,292,006'
+    part: KT-0603R
     pins:
     - A
     - K
     role: status LED, lit when LED_STATUS is high
+    value: red LED 0603, VF 1.8 to 2.4 V at 20 mA
   D201:
     block: B2
     ds: state/datasheets/5.0smdj54ca.md
@@ -1713,9 +1750,10 @@ components:
   D202:
     block: B2
     ds: state/datasheets/bzt52c12.md
-    lcsc: TBD
+    lcsc: C43491
     note: 'ds field: CRITIC 2026-11-29 revision M8, the file now exists. Maker not yet chosen (bzt52c12.md header), so lcsc stays TBD. Neither sheet read numbers
-      the two terminals (bzt52c12.md section 2): pins stay [A, K]; the footprint pad at the band is the cathode'
+      the two terminals (bzt52c12.md section 2): pins stay [A, K]; the footprint pad at the band is the cathode. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section
+      8): the Changjing (JSCJ) BZT52C12, SOD-123, C43491, the maker whose sheet bzt52c12.md read (bzt52c_jscj.pdf); JLC stock 188,787 (Extended)'
     part: BZT52C12
     pins:
     - A
@@ -1904,12 +1942,13 @@ components:
   J101:
     block: B1
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: C161690
     note: 'D-014 / D-015. Part number from the GH sheet''s top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7: top entry is
       BM0xB-GHS-TBT, label carries (LF)(SN)). No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md describes its position for the side-entry land pattern
       only, so confirm pin 1 on the top-entry footprint. Takes the 2-wire lead of the 10 k NTC taped to battery A (D-018: the PR-CU-R567 has no NTC lead of its own);
       both wires return to the board, so the power lead''s drop no longer shifts the reading. NTC part and beta are NOT FOUND (the enclosure side''s choice): the
-      TS divider in calc section 5 still rests on an assumed B3380. Neither pin is protected against the lead touching a pack terminal (see the QUESTION above)'
+      TS divider in calc section 5 still rests on an assumed B3380. Neither pin is protected against the lead touching a pack terminal (see the QUESTION above). LCSC
+      number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended).'
     part: BM02B-GHS-TBT
     pins: 2
     role: battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)
@@ -1949,13 +1988,14 @@ components:
   J1401:
     block: B14
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: C189891
     note: 'D-014: 5 circuits so the plug cannot fully mate with the 4-circuit env header or the 6-circuit button header (connectors.md section 14 proposal 1, concern
       19). CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). Part number from the GH sheet''s top-entry column (refs/datasheets/txt/jst_gh.txt,
       GH p.3; connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row
       (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo
       file. With 5 circuits it no longer mates with J1402''s 4-circuit plug, so the J1401 / J1402 swap analysis in the header applies only if this change is rejected.
-      VBUS limit 562 mA max is inside 0.8 A'
+      VBUS limit 562 mA max is inside 0.8 A. LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C189891, JST, JLC stock 32,528 (Extended). The only
+      stocked 5-circuit listing is BM05B-GHS-TBT(LF)(SN)(N): the (N) suffix is not explained in the GH sheet (NOT FOUND), to confirm before ordering'
     part: BM05B-GHS-TBT
     pins: 5
     role: 'to the IP67 USB bulkhead (AudioMoth), outside-facing: 1 VBUS, 2 D-, 3 D+, 4 GND, 5 not used'
@@ -1963,13 +2003,14 @@ components:
   J1402:
     block: B14
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: C5305068
     note: 'CRITIC 2026-11-29 revision M6: was SM04B-GHS-TB (4 circuits, side entry, C189895). Part number from the GH sheet''s top-entry column, 7-circuit row (refs/datasheets/txt/jst_gh.txt,
       GH p.3: BM07B-GHS-TBT, A 7.50 mm, B 12.00 mm; connectors.md slot 7: top entry is BM0xB-GHS-TBT, label carries (LF)(SN)). Housing GHR-07V-S by the series pattern:
       CONFIRM on the sheet. Circuits 1 to 4 keep the order they had; 5, 6, 7 carry no terminal (nc). 1 A per circuit at AWG 26, 50 V, 7.3 mm mated. No. 1 circuit
       is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint.
       LCSC number not in any repo file. Pin 1 (Pi VBUS) is deliberately unused: test pad only. CON-008 / CON-009 say 4-pin: this count WAITS FOR APPROVAL with the
-      others (D-014 point 4)'
+      others (D-014 point 4). LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C5305068, JST, JLC stock 6,964 (Extended). C378970 is the same header
+      with an (N) suffix (17,721), not explained in the GH sheet'
     part: BM07B-GHS-TBT
     pins: 7
     role: 'USB data from a Pi USB port, inside cable: 1 Pi VBUS (test pad only), 2 D-, 3 D+, 4 GND, 5 to 7 not used'
@@ -1977,12 +2018,13 @@ components:
   J1601:
     block: B16
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: C161692
     note: 'D-014: top entry, 4 circuits (all four used, none in nc). CON-008 / CON-009 say 4-pin for the other GH headers too; giving those 5 and 6 circuits so they
       cannot mate here WAITS FOR APPROVAL (D-014 point 4). Part number from the GH sheet''s top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md
       slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md
       gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file. Pin order (1 GND, 2
-      3V3, 3 SDA, 4 SCL) is an intent choice, UNVERIFIED: the Qwiic order is not written in any repo file (connectors.md NOT FOUND list)'
+      3V3, 3 SDA, 4 SCL) is an intent choice, UNVERIFIED: the Qwiic order is not written in any repo file (connectors.md NOT FOUND list). LCSC number PROPOSED 2026-11-30
+      (state/OPEN_PARTS.md section 8): C161692, JST, JLC stock 5,235 (Extended).'
     part: BM04B-GHS-TBT
     pins: 4
     role: env sensor cable to the M8 bulkhead (BME688 + SHTC3)
@@ -1990,12 +2032,13 @@ components:
   J1701:
     block: B17
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: C189892
     note: 'D-014: 6 circuits so the plug cannot fully mate with the 4-circuit env header or the 5-circuit AudioMoth header (connectors.md section 14 proposal 1).
       CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). Circuits 1 to 4 keep the decided order. The block has one LED line pair only, so
       there are no separate LED lines to put on 5 and 6: both are in nc. Part number from the GH sheet''s top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3;
       connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2,
-      p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file'
+      p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file.
+      LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C189892, JST, JLC stock 5,531 (Extended).'
     part: BM06B-GHS-TBT
     pins: 6
     role: 'panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND, 5 and 6 not used'
@@ -2042,7 +2085,9 @@ components:
     lcsc: TBD
     note: 'D-014. Numbering: connectors.md slot 1.2 (MF-RA p.1 image); confirm circuit 1 on the footprint. Circuit choice explained in the comment above. 7.3 A against
       8 A (10 A x 0.8) with HCS 45750-3111 terminals, one terminal per pole (not designed for current sharing, MF-RA p.1 note 10). 16 AWG, not 14 AWG (D-014 point
-      2). LCSC number and stock NOT FOUND (connectors.md section 15); JLC assembly unconfirmed (CON-013). Never mate or unmate live (MF-RA p.1 note 9)'
+      2). LCSC number and stock NOT FOUND (connectors.md section 15); JLC assembly unconfirmed (CON-013). Never mate or unmate live (MF-RA p.1 note 9). 2026-11-30
+      (state/OPEN_PARTS.md section 8): still no LCSC number. The JLC assembly lookup returns nothing for 39-30-1060, 39301060 or 0039301060; the 2- and 4-circuit
+      parts of the family have supplier numbers (C240832, C293510) but are not in the assembly lookup either. Hand-fitted or consigned part'
     part: Molex 39-30-1060
     pins: 6
     role: PV input header, 2x3 right angle, 2 of 6 circuits used (circuit 1 = PV-, circuit 3 = PV+), 16 AWG
@@ -2062,40 +2107,50 @@ components:
       crimped in the battery plug (plug-present interlock)'
   J401:
     block: B4
-    ds: MISSING
-    lcsc: TBD
+    ds: state/datasheets/connectors.md
+    lcsc: C240832
     note: 'pin 1 = port +, pin 2 = GND: an intent choice, to be re-checked against the chosen header''s numbering. Current rating NOT FOUND (port_switch.md section
-      3, concern 13)'
-    part: TBD
+      3, concern 13). PROPOSED 2026-11-30 (D-014; state/OPEN_PARTS.md section 6): Molex 39-30-1020, connectors.md slot 2 (MF-RA p.2): 7.0 A against 12.5 A x 0.8 =
+      10.0 A with HCS 45750 terminals on 16 AWG (HCS-PS p.9) = 70 % of the derated figure; 10.72 A trip = 86 % of 12.5 A. C240832 is the supplier number in connectors.md
+      (LCSC stock 6,500 on 2026-11-30); the JLC assembly lookup returns nothing for this part, so it is a hand-fitted or consigned part. NUMBERING CONFLICT, NOT changed
+      here: connectors.md slot 2 plans circuit 1 (bottom, board side) = PORT- and circuit 2 (top) = PORT+, and J301 puts pack - on the board-side circuit ''same sense
+      as the dock ports''; this block has pin 1 = port +. One of the two must change before capture'
+    part: Molex 39-30-1020
     pins: 2
     role: B-pack port 1 header, 2 circuits
+    value: Mini-Fit Jr 2 circuits, right angle, peg, tin; 600 V; HCS 16 AWG terminals 12.5 A in a 2-circuit housing
   J402:
     block: B4
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: C161690
     note: 'same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the
       two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or
-      to an IC pin'
+      to an IC pin. LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended).'
     part: BM02B-GHS-TBT
     pins: 2
     role: dock 1 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)
     value: JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V
   J431:
     block: B4
-    ds: MISSING
-    lcsc: TBD
+    ds: state/datasheets/connectors.md
+    lcsc: C240832
     note: 'pin 1 = port +, pin 2 = GND: an intent choice, to be re-checked against the chosen header''s numbering. Current rating NOT FOUND (port_switch.md section
-      3, concern 13)'
-    part: TBD
+      3, concern 13). PROPOSED 2026-11-30 (D-014; state/OPEN_PARTS.md section 6): Molex 39-30-1020, connectors.md slot 2 (MF-RA p.2): 7.0 A against 12.5 A x 0.8 =
+      10.0 A with HCS 45750 terminals on 16 AWG (HCS-PS p.9) = 70 % of the derated figure; 10.72 A trip = 86 % of 12.5 A. C240832 is the supplier number in connectors.md
+      (LCSC stock 6,500 on 2026-11-30); the JLC assembly lookup returns nothing for this part, so it is a hand-fitted or consigned part. NUMBERING CONFLICT, NOT changed
+      here: connectors.md slot 2 plans circuit 1 (bottom, board side) = PORT- and circuit 2 (top) = PORT+, and J301 puts pack - on the board-side circuit ''same sense
+      as the dock ports''; this block has pin 1 = port +. One of the two must change before capture'
+    part: Molex 39-30-1020
     pins: 2
     role: B-pack port 2 header, 2 circuits
+    value: Mini-Fit Jr 2 circuits, right angle, peg, tin; 600 V; HCS 16 AWG terminals 12.5 A in a 2-circuit housing
   J432:
     block: B4
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: C161690
     note: 'same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the
       two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or
-      to an IC pin'
+      to an IC pin. LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended).'
     part: BM02B-GHS-TBT
     pins: 2
     role: dock 2 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)
@@ -2105,42 +2160,51 @@ components:
     note: 'D-016 F9. Fitted: +3V3_AON -> R1022 2.2 k -> EN, against R1007 8.2 k (CRITIC 2026-11-29 revision M1, was 10 k: 2.84 V): 3.47 V x 8.2 / 10.4 = 2.74 V; 2.60
       V at 3.30 V; 2.51 V at a 3.2 V rail with both resistors 1 % the wrong way [calc]. All above the 1.26 V maximum rising threshold and under the 5.5 V recommended
       maximum (tps56837.md pin 1 row, DS p.4, p.5). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low wins. Covers the
-      Pi rail only; the Starlink force-on is OPEN (D-016 F9)'
+      Pi rail only; the Starlink force-on is OPEN (D-016 F9). PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): XFCN PZ254V-11-02P, C492401, 1 x 2 pin header 2.54
+      mm, 3 A, -40 to +105 C (state/datasheets/pz254v-11-02p.md, drawing p.1); carries 0.50 mA. NOTE: the first lines of this note still quote R1007 8.2 k; the block
+      and pi_rail.md section 7 have 4.7 k'
     pins:
     - 1
     - 2
     role: Pi rail force-on jumper, 2-pin 2.54 mm header, NORMALLY OPEN (REL-009)
   JP1002:
     block: B10
-    ds: MISSING
-    lcsc: TBD
+    ds: state/datasheets/css2h-2512r-1l00f.md
+    lcsc: C4175647
     note: 'D-016 F7. Sits between the buck output capacitors and the ideal diode, so the Pi side stays behind the diode. FB (R1004) stays on the buck side: with the
       link out the buck regulates into a dummy load on TP1001. Its resistance is inside the header drop budget of pi_rail.md section 2 (margins there are 13 and 16
-      mV): 2 mohm = 10 mV at 5 A, so the calc must be re-run with the chosen part'
-    part: TBD
+      mV): 2 mohm = 10 mV at 5 A, so the calc must be re-run with the chosen part. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): Bourns CSS2H-2512R-1L00F,
+      1.0 mohm 1 %, 5 W at a 70 C terminal (css2h-2512r-1l00f.md section 3, p.1); power rating only, sqrt(5 W / 1 mohm) = 70.7 A [calc], 5 A = 7 %, 25 mW. Drop 5.0
+      mV at 5 A (5.1 mV with tolerance and 75 ppm/C over 40 C): pi_rail.md section 3 does not list the link among its drops, so its 22 mV margin to the 4.86 V floor
+      becomes about 17 mV [calc]; the 16 mV no-load margin to 5.25 V does not move. The calc must be re-run with this term. Footprint = the Bourns pad layout as R501.
+      JLC stock 2,288 (Extended)'
+    part: CSS2H-2512R-1L00F
     pins:
     - 1
     - 2
     role: Pi buck output isolation link, PI_5V_BUCK to PI_5V_ANODE, FITTED by default (REL-006)
-    value: 0 ohm link or low-milliohm jumper part with a datasheet current rating >= 6.3 A (5 A / 0.8), <= 2 mohm
+    value: '1 mohm 1% 2512 metal strip used as the link, 5 W (requirement: >= 6.3 A = 5 A / 0.8, <= 2 mohm)'
   JP101:
     block: B1
-    ds: MISSING
-    lcsc: TBD
+    ds: state/datasheets/css2h-2512r-1l00f.md
+    lcsc: C4175647
     note: 'D-016 F7. FB (R110), SRN (R106) and the battery-side output capacitors stay on the charger side (CHG_BAT), so with the link out the charger regulates into
       a dummy load on TP111. A generic 0 ohm chip resistor has no usable current rating at 8 A: the part must be one whose datasheet states it. Candidate already
       on the board with a datasheet file: CSS2H-2512R-1L00F 1 mohm (5 W, css2h-2512r-1l00f.md), 71 mW at 8.44 A [calc]; not chosen here. Adds its resistance between
-      the charger and the INA228 shunt: check the drop'
-    part: TBD
+      the charger and the INA228 shunt: check the drop. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): Bourns CSS2H-2512R-1L00F, 1.0 mohm 1 %, 5 W at a 70 C
+      terminal (css2h-2512r-1l00f.md section 3, p.1). The sheet gives a power rating, not a current: sqrt(5 W / 1 mohm) = 70.7 A [calc]; 8.44 A is 12 % of that, 71
+      mW (1.4 % of 5 W), 8.4 mV. The drop is outside the FB loop (R110 senses CHG_BAT): the battery sees 8.4 mV less at the 8.44 A ceiling and nothing at the end
+      of charge. Footprint = the Bourns pad layout as R501 (3.40 x 1.80 mm pads, 3.40 mm gap, p.2), sense tabs not used. JLC stock 2,288 (Extended)'
+    part: CSS2H-2512R-1L00F
     pins:
     - 1
     - 2
     role: charger output isolation link, CHG_BAT to VBAT_SYS, FITTED by default (REL-006)
-    value: 0 ohm link or low-milliohm jumper part with a datasheet current rating >= 10.6 A (8.44 A worst-case ICHG ceiling / 0.8), <= 2 mohm
+    value: '1 mohm 1% 2512 metal strip used as the link, 5 W (requirement: >= 10.6 A = 8.44 A / 0.8, <= 2 mohm)'
   JP1201:
     block: B12
-    ds: MISSING
-    lcsc: TBD
+    ds: state/datasheets/css2h-2512r-1l00f.md
+    lcsc: C4175647
     note: 'CRITIC 2026-11-29 revision H3 (D-016 F7 and F8 merged). Pad numbers are this footprint''s own (1 - 2 - 3 in a row), not from a datasheet: no part is chosen.
       NORMAL 2-1: 2.2 A at 30 V. The sense divider R1226 and the LM5123 VOUT pin stay on the boost side (pad 1), so the boost regulates with the link out or in 2-3,
       into its own capacitors or a dummy load on TP1202. BYPASS 2-3 (CRITIC 2026-11-29 revision M3): J1201 gets the switched battery bus, 9.2 to 14.6 V, still behind
@@ -2150,8 +2214,11 @@ components:
       pole wired (2 + 4 and 1 + 3, not counted as sharing), short bench cable, no outdoor cable (see D1204). What limits the current in that mode: only the load itself
       and the LM74910: breaker 9.5 / 12.0 / 14.7 A for 0.69 to 1.61 ms (R1204, C1205), fast trip 13.5 / 15.2 / 17.6 A (R1203), and the UVLO ladder opening at 8.77
       to 9.82 V. Nothing holds it under 4.4 A, and a steady current up to the breaker level is not interrupted. Firmware in bypass: SL_BOOST_EN stays low. Silkscreen:
-      ''30V'' at pad 1, ''BYPASS VBAT'' at pad 3'
-    part: TBD
+      ''30V'' at pad 1, ''BYPASS VBAT'' at pad 3. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): ONE Bourns CSS2H-2512R-1L00F (1.0 mohm, 5 W at a 70 C terminal,
+      css2h-2512r-1l00f.md p.1; power rating only, 70.7 A by sqrt(P / R) [calc]) on a 3-pad footprint: three pads 3.40 x 1.80 mm on a 5.20 mm pitch (the Bourns pad
+      and its 3.40 mm gap, p.2), the part soldered 2-1 or 2-3. 2.2 A = 4.8 mW, 2.2 mV; bypass 8.0 A = 64 mW, 8 mV. The sheet gives no voltage rating for a metal strip;
+      the open position is a 3.40 mm copper gap at 33.7 V. JLC stock 2,288 (Extended)'
+    part: CSS2H-2512R-1L00F
     pins:
     - 1
     - 2
@@ -2165,7 +2232,8 @@ components:
   JP301:
     block: B3
     note: 'CLOSED = the stage behaves as before the redesign for a pack plugged onto a live bus (enhanced FETs at an empty connector): calcs/battery_input_stage.md
-      section 6 item 2. Silkscreen must say so'
+      section 6 item 2. Silkscreen must say so. PROPOSED 2026-11-30: copper only, KiCad Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm (state/footprints.md
+      group F); no purchased part. Loop current is microamps through 220 k'
     pins:
     - 1
     - 2
@@ -2173,6 +2241,8 @@ components:
       plug is not used'
   JP601:
     block: B3
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): XFCN PZ254V-11-02P, C492401, 1 x 2 pin header 2.54 mm, 3 A, -40 to +105 C (state/datasheets/pz254v-11-02p.md,
+      drawing p.1); signal only (3.47 V through 1 k). Fitted without a shunt; JLC stock 833,960 (Extended, through-hole)'
     pins:
     - 1
     - 2
@@ -2450,44 +2520,64 @@ components:
     value: NPN 40 V 200 mA, SOT-23
   Q401:
     block: B4
-    ds: MISSING
-    lcsc: TBD
-    part: 'TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1)'
+    ds: state/datasheets/bsc014n06ns.md
+    lcsc: C113391
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 1): BSC014N06NS, the 60 V part already used at Q302. Pins from bsc014n06ns.md section 2 (p.1): 1, 2, 3
+      = source, 4 = gate, 5 to 8 and the pad = drain. VDS 60 V against bus + clamp 39.1 V (65 %) and 42.7 V at 0.25 uH (71 %); RDS(on) 1.45 mohm max at VGS 10 V (p.5),
+      the LM74502 pump gives 10.3 V or more (lm74502.md p.5); 7.0 A against 31 A at TA 25 C (23 %); VGS 13.9 V against 20 V (70 %). JLC stock 29,816 (Extended). port_switch.py
+      still carries the SQJA36EP constants (Ciss, Crss, gfs, Vth, RDS): sections 5 to 7 and 9 must be re-run for this part before capture'
+    part: BSC014N06NS
     pins:
     - D
     - G
     - S
     role: 'port 1 switch FET, bus side (calc Q1): drain to the shunt, source to SRC'
+    value: 60 V 1.45 mohm max, PG-TDSON-8
   Q402:
     block: B4
-    ds: MISSING
-    lcsc: TBD
-    part: 'TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1)'
+    ds: state/datasheets/bsc014n06ns.md
+    lcsc: C113391
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 1): BSC014N06NS, the 60 V part already used at Q302. Pins from bsc014n06ns.md section 2 (p.1): 1, 2, 3
+      = source, 4 = gate, 5 to 8 and the pad = drain. VDS 60 V against bus + clamp 39.1 V (65 %) and 42.7 V at 0.25 uH (71 %); RDS(on) 1.45 mohm max at VGS 10 V (p.5),
+      the LM74502 pump gives 10.3 V or more (lm74502.md p.5); 7.0 A against 31 A at TA 25 C (23 %); VGS 13.9 V against 20 V (70 %). JLC stock 29,816 (Extended). port_switch.py
+      still carries the SQJA36EP constants (Ciss, Crss, gfs, Vth, RDS): sections 5 to 7 and 9 must be re-run for this part before capture'
+    part: BSC014N06NS
     pins:
     - D
     - G
     - S
     role: 'port 1 switch FET, port side (calc Q2): source to SRC, drain to the port'
+    value: 60 V 1.45 mohm max, PG-TDSON-8
   Q431:
     block: B4
-    ds: MISSING
-    lcsc: TBD
-    part: 'TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1)'
+    ds: state/datasheets/bsc014n06ns.md
+    lcsc: C113391
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 1): BSC014N06NS, the 60 V part already used at Q302. Pins from bsc014n06ns.md section 2 (p.1): 1, 2, 3
+      = source, 4 = gate, 5 to 8 and the pad = drain. VDS 60 V against bus + clamp 39.1 V (65 %) and 42.7 V at 0.25 uH (71 %); RDS(on) 1.45 mohm max at VGS 10 V (p.5),
+      the LM74502 pump gives 10.3 V or more (lm74502.md p.5); 7.0 A against 31 A at TA 25 C (23 %); VGS 13.9 V against 20 V (70 %). JLC stock 29,816 (Extended). port_switch.py
+      still carries the SQJA36EP constants (Ciss, Crss, gfs, Vth, RDS): sections 5 to 7 and 9 must be re-run for this part before capture'
+    part: BSC014N06NS
     pins:
     - D
     - G
     - S
     role: 'port 2 switch FET, bus side (calc Q1): drain to the shunt, source to SRC'
+    value: 60 V 1.45 mohm max, PG-TDSON-8
   Q432:
     block: B4
-    ds: MISSING
-    lcsc: TBD
-    part: 'TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1)'
+    ds: state/datasheets/bsc014n06ns.md
+    lcsc: C113391
+    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 1): BSC014N06NS, the 60 V part already used at Q302. Pins from bsc014n06ns.md section 2 (p.1): 1, 2, 3
+      = source, 4 = gate, 5 to 8 and the pad = drain. VDS 60 V against bus + clamp 39.1 V (65 %) and 42.7 V at 0.25 uH (71 %); RDS(on) 1.45 mohm max at VGS 10 V (p.5),
+      the LM74502 pump gives 10.3 V or more (lm74502.md p.5); 7.0 A against 31 A at TA 25 C (23 %); VGS 13.9 V against 20 V (70 %). JLC stock 29,816 (Extended). port_switch.py
+      still carries the SQJA36EP constants (Ciss, Crss, gfs, Vth, RDS): sections 5 to 7 and 9 must be re-run for this part before capture'
+    part: BSC014N06NS
     pins:
     - D
     - G
     - S
     role: 'port 2 switch FET, port side (calc Q2): source to SRC, drain to the port'
+    value: 60 V 1.45 mohm max, PG-TDSON-8
   Q601:
     block: B3
     ds: state/datasheets/sqja36ep.md
@@ -2880,15 +2970,18 @@ components:
     value: 226k 1% 0603
   R1201:
     block: B12
-    ds: MISSING
-    lcsc: TBD
-    note: 'calc CONCERNS 21: no datasheet file; the rating is the requirement to buy against. 127 mW at 7.97 A, 432 mW at the breaker maximum (calc section 12)'
-    part: TBD
+    ds: state/datasheets/css2h-2512k-2l00f.md
+    lcsc: C2093761
+    note: 'calc CONCERNS 21: no datasheet file; the rating is the requirement to buy against. 127 mW at 7.97 A, 432 mW at the breaker maximum (calc section 12). PROPOSED
+      2026-11-30 (state/OPEN_PARTS.md section 3): Bourns CSS2H-2512K-2L00F, 2.0 mohm 1 %, 5 W at a 70 C terminal, +/-75 ppm/C with terminals, under 5 nH (css2h-2512k-2l00f.md,
+      p.1). 127 mW = 2.5 % and 432 mW = 8.6 % of rating. Kelvin taps from the inner pad edges on the Bourns pad layout (3.40 x 1.80 mm pads, 3.40 mm gap, p.2), the
+      same footprint as R501. JLC stock 2,282 (Extended)'
+    part: CSS2H-2512K-2L00F
     pins:
     - 1
     - 2
     role: RSENSE, switch current sense, Kelvin, between the common-drain node and Q1202 drain
-    value: 2 mohm 1% 2512, >= 2 W
+    value: 2 mohm 1% 2512, 5 W
   R1202:
     block: B12
     pins:
@@ -2974,15 +3067,18 @@ components:
     value: 4.7k 1% 0603
   R1212:
     block: B12
-    ds: MISSING
-    lcsc: TBD
-    note: 'calc CONCERNS 21: no datasheet file. Limit 10.69 / 12.00 / 13.33 A; 0.25 W at 10.5 V, 0.89 W at the maximum limit (calc section 5)'
-    part: TBD
+    ds: state/datasheets/wslp25125l000fea.md
+    lcsc: C844913
+    note: 'calc CONCERNS 21: no datasheet file. Limit 10.69 / 12.00 / 13.33 A; 0.25 W at 10.5 V, 0.89 W at the maximum limit (calc section 5). PROPOSED 2026-11-30
+      (state/OPEN_PARTS.md section 3): Vishay WSLP25125L000FEA, 5 mohm 1 %, 3 W at 70 C, +/-110 ppm/C, AEC-Q200 (wslp25125l000fea.md, p.1, p.2). 0.25 W = 8 % and
+      0.89 W = 30 % of rating. Land pattern p.2: pads a 2.11 x b 3.68 mm, gap l 3.18 mm, the same as R101 / R102 (WSL25125L000FEA); Kelvin traces from the inner pad
+      edges. JLC stock 1,999 (Extended)'
+    part: WSLP25125L000FEA
     pins:
     - 1
     - 2
     role: RS, boost current sense, Kelvin, between CIN and the inductor
-    value: 5 mohm 1% 2512, >= 2 W
+    value: 5 mohm 1% 2512, 3 W
   R1213:
     block: B12
     note: 'do not mirror the 100 ohm here: CSP draws 110 uA (calc section 5)'
@@ -3482,14 +3578,14 @@ components:
     - 1
     - 2
     role: CC1 pull-down (Rd) for a device-only receptacle
-    value: TBD (USB Type-C Rd; no source in the repo)
+    value: TBD (USB Type-C Rd; no source in the repo), 0402
   R1802:
     block: B8
     pins:
     - 1
     - 2
     role: CC2 pull-down (Rd) for a device-only receptacle
-    value: TBD (USB Type-C Rd; no source in the repo)
+    value: TBD (USB Type-C Rd; no source in the repo), 0402
   R1803:
     block: B8
     pins:
@@ -3511,7 +3607,8 @@ components:
     - 1
     - 2
     role: status LED series resistor
-    value: 1k 1% 0402 (at most 3.47 mA even with Vf = 0; final value with the LED choice)
+    value: '1k 1% 0402 (at most 3.47 mA even with Vf = 0; with KT-0603R, PROPOSED 2026-11-30: 0.9 to 1.5 mA at 3.3 V for VF 2.4 to 1.8 V, the 20 mA figures, kt-0603r.md
+      p.3)'
   R201:
     block: B2
     pins:
@@ -3627,49 +3724,49 @@ components:
     - 1
     - 2
     role: U402 IN+ filter resistor, Kelvin from the bus end of R401
-    value: 10 ohm
+    value: 10 ohm 1% 0402
   R403:
     block: B4
     pins:
     - 1
     - 2
     role: U402 IN- filter resistor, Kelvin from the FET end of R401
-    value: 10 ohm
+    value: 10 ohm 1% 0402
   R404:
     block: B4
     pins:
     - 1
     - 2
     role: ADC filter resistor, after the comparator tap
-    value: 1k 1%
+    value: 1k 1% 0402
   R405:
     block: B4
     pins:
     - 1
     - 2
     role: CLR_N pull-up to the supervisor RESET_N output
-    value: 10k 1%
+    value: 10k 1% 0402
   R406:
     block: B4
     pins:
     - 1
     - 2
     role: 'EN divider top: Q to U401 EN/UVLO'
-    value: 100k 1%
+    value: 100k 1% 0402
   R407:
     block: B4
     pins:
     - 1
     - 2
     role: 'EN divider bottom: U401 EN/UVLO to GND'
-    value: 200k 1%
+    value: 200k 1% 0402
   R408:
     block: B4
     pins:
     - 1
     - 2
     role: U401 OV pull-down
-    value: 1M 1%
+    value: 1M 1% 0402
   R409:
     block: B4
     note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
@@ -3679,7 +3776,7 @@ components:
     - 1
     - 2
     role: 'PORT1_EN pull-down: D low with a blank MCU (MCU-008)'
-    value: 4.7k 1%
+    value: 4.7k 1% 0402
   R410:
     block: B4
     note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
@@ -3690,7 +3787,7 @@ components:
     - 1
     - 2
     role: 'PORT1_ARM pull-down: no clock edge with a blank MCU (MCU-008)'
-    value: 4.7k 1%
+    value: 4.7k 1% 0402
   R411:
     block: B4
     note: was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)
@@ -3698,7 +3795,7 @@ components:
     - 1
     - 2
     role: 'PORT1_OC_N series resistor: read-back of Q'
-    value: 2.2k 1%
+    value: 2.2k 1% 0402
   R412:
     block: B4
     pins:
@@ -3719,14 +3816,14 @@ components:
     - 1
     - 2
     role: port 1 voltage divider bottom
-    value: 66.5k 0.1%
+    value: 66.5k 0.1% 0603
   R415:
     block: B4
     pins:
     - 1
     - 2
     role: buffer output series resistor to the ADC pad
-    value: 1k 1%
+    value: 1k 1% 0402
   R416:
     block: B4
     pins:
@@ -3780,49 +3877,49 @@ components:
     - 1
     - 2
     role: U432 IN+ filter resistor, Kelvin from the bus end of R431
-    value: 10 ohm
+    value: 10 ohm 1% 0402
   R433:
     block: B4
     pins:
     - 1
     - 2
     role: U432 IN- filter resistor, Kelvin from the FET end of R431
-    value: 10 ohm
+    value: 10 ohm 1% 0402
   R434:
     block: B4
     pins:
     - 1
     - 2
     role: ADC filter resistor, after the comparator tap
-    value: 1k 1%
+    value: 1k 1% 0402
   R435:
     block: B4
     pins:
     - 1
     - 2
     role: CLR_N pull-up to the supervisor RESET_N output
-    value: 10k 1%
+    value: 10k 1% 0402
   R436:
     block: B4
     pins:
     - 1
     - 2
     role: 'EN divider top: Q to U431 EN/UVLO'
-    value: 100k 1%
+    value: 100k 1% 0402
   R437:
     block: B4
     pins:
     - 1
     - 2
     role: 'EN divider bottom: U431 EN/UVLO to GND'
-    value: 200k 1%
+    value: 200k 1% 0402
   R438:
     block: B4
     pins:
     - 1
     - 2
     role: U431 OV pull-down
-    value: 1M 1%
+    value: 1M 1% 0402
   R439:
     block: B4
     note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
@@ -3832,7 +3929,7 @@ components:
     - 1
     - 2
     role: 'PORT2_EN pull-down: D low with a blank MCU (MCU-008)'
-    value: 4.7k 1%
+    value: 4.7k 1% 0402
   R440:
     block: B4
     note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
@@ -3843,7 +3940,7 @@ components:
     - 1
     - 2
     role: 'PORT2_ARM pull-down: no clock edge with a blank MCU (MCU-008)'
-    value: 4.7k 1%
+    value: 4.7k 1% 0402
   R441:
     block: B4
     note: was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)
@@ -3851,7 +3948,7 @@ components:
     - 1
     - 2
     role: 'PORT2_OC_N series resistor: read-back of Q'
-    value: 2.2k 1%
+    value: 2.2k 1% 0402
   R442:
     block: B4
     pins:
@@ -3872,14 +3969,14 @@ components:
     - 1
     - 2
     role: port 2 voltage divider bottom
-    value: 66.5k 0.1%
+    value: 66.5k 0.1% 0603
   R445:
     block: B4
     pins:
     - 1
     - 2
     role: buffer output series resistor to the ADC pad
-    value: 1k 1%
+    value: 1k 1% 0402
   R446:
     block: B4
     pins:
@@ -3923,21 +4020,21 @@ components:
     - 1
     - 2
     role: 'threshold string top: 2.5 V to VTH_HI'
-    value: 100k 0.1%
+    value: 100k 0.1% 0603
   R462:
     block: B4
     pins:
     - 1
     - 2
     role: 'threshold string middle: VTH_HI to VTH_LO'
-    value: 806k 0.1%
+    value: 806k 0.1% 0805
   R463:
     block: B4
     pins:
     - 1
     - 2
     role: 'threshold string bottom: VTH_LO to GND'
-    value: 100k 0.1%
+    value: 100k 0.1% 0603
   R501:
     block: B3
     ds: state/datasheets/css2h-2512r-1l00f.md
@@ -3997,16 +4094,18 @@ components:
     value: 1k 1% 0603
   R701:
     block: B7
-    ds: MISSING
-    lcsc: TBD
-    note: 9 W for about 1 ms in a full surge (about 12 mJ). Part and its single-pulse curve must be chosen and read before capture (always_on.md section 1, concern
-      9)
-    part: TBD
+    ds: state/datasheets/crcw1206-hp.md
+    lcsc: C3008836
+    note: '9 W for about 1 ms in a full surge (about 12 mJ). Part and its single-pulse curve must be chosen and read before capture (always_on.md section 1, concern
+      9). PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Vishay CRCW120647R0FKEAHP, pulse-proof thick film, 0.75 W at 70 C, 200 V, -55 to +155 C, AEC-Q200 (crcw1206-hp.md,
+      p.1). Single-pulse limit at 1 ms about 80 W [curve, p.5, read by eye, +/-40 %]: the 9 W surge is about 11 % of it. Continuous 19 mW = 2.5 %. JLC stock 4,303
+      (Extended)'
+    part: CRCW120647R0FKEAHP
     pins:
     - 1
     - 2
     role: R_PV, series resistor between D_PV and the OR node
-    value: 47 ohm 1% 1206 pulse-withstanding thick film
+    value: 47 ohm 1% 1206 pulse-proof thick film, 0.75 W
   R702:
     block: B7
     note: right at pin 4, under 20 pF of stray capacitance, no test point (p.25)
@@ -4083,7 +4182,7 @@ components:
     - 1
     - 2
     role: ADC_AVDD series filter resistor, +3V3_AON to pin 59
-    value: 'TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342)'
+    value: 'TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342), 0402'
   R803:
     block: B8
     pins:
@@ -4164,28 +4263,42 @@ components:
     value: 10k 1% 0402
   SW1801:
     block: B8
-    ds: MISSING
-    lcsc: TBD
-    note: '2 logical contacts; a 4-pad tactile switch pairs its pads internally: take the pairing from the part''s datasheet'
-    part: TBD
+    ds: state/datasheets/pts526.md
+    lcsc: C2689521
+    note: '2 logical contacts; a 4-pad tactile switch pairs its pads internally: take the pairing from the part''s datasheet. PROPOSED 2026-11-30 (state/OPEN_PARTS.md
+      section 6): C&K PTS526SK15SMTR2 LFS, 5.2 x 5.2 x 1.5 mm, 250 gf, 200,000 operations, 12 V DC 50 mA, -40 to +85 C (pts526.md, p.1). PINS CHANGED from two logical
+      contacts to the part''s four terminals: 1 and 2 are one contact, 3 and 4 the other (circuit diagram p.2, read on the rendered page), so 1 and 2 take the net
+      the old pin 1 had and 3 and 4 the net the old pin 2 had. JLC stock 15,962 (Extended)'
+    part: PTS526SK15SMTR2 LFS
     pins:
     - 1
     - 2
+    - 3
+    - 4
     role: BOOTSEL button (HW SW1)
+    value: tactile switch SPST-NO, SMT gull wing, 4 terminals
   SW1802:
     block: B8
-    ds: MISSING
-    lcsc: TBD
-    note: as SW1801
-    part: TBD
+    ds: state/datasheets/pts526.md
+    lcsc: C2689521
+    note: 'as SW1801: PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): C&K PTS526SK15SMTR2 LFS, 5.2 x 5.2 x 1.5 mm, 250 gf, 200,000 operations, 12 V DC 50 mA,
+      -40 to +85 C (pts526.md, p.1). PINS CHANGED from two logical contacts to the part''s four terminals: 1 and 2 are one contact, 3 and 4 the other (circuit diagram
+      p.2, read on the rendered page), so 1 and 2 take the net the old pin 1 had and 3 and 4 the net the old pin 2 had. JLC stock 15,962 (Extended)'
+    part: PTS526SK15SMTR2 LFS
     pins:
     - 1
     - 2
+    - 3
+    - 4
     role: RUN (reset) button (HW SW2)
+    value: tactile switch SPST-NO, SMT gull wing, 4 terminals
   TP1001:
     block: B10
     note: 'CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal. Pad size and copper width for 5 A are set at layout; no datasheet
-      figure is claimed here. Also the meter point for the buck output'
+      figure is claimed here. Also the meter point for the buck output. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 5): footprint = two plated holes on a 5.08
+      mm pitch, drill 1.3 mm, pad 2.6 mm (the KiCad footprint TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal, values read from the library file), NOT
+      POPULATED: takes a 5.08 mm screw terminal or two soldered wires. No purchased part. Copper to each hole at least 1.8 mm on an outer 1 oz layer (calcs/trace_widths.md,
+      Pi 5.1 V rail 5 A row), poured, with 4 or more thermal-relief spokes or a solid connection'
     pins:
     - 1
     - 2
@@ -4262,7 +4375,10 @@ components:
   TP111:
     block: B1
     note: 'CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal (D-016 F7). Pad size and copper width are set at layout; no datasheet
-      figure is claimed here. Also the meter point for the charger output'
+      figure is claimed here. Also the meter point for the charger output. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 5): footprint = two plated holes on a
+      5.08 mm pitch, drill 1.3 mm, pad 2.6 mm (the KiCad footprint TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal, values read from the library file),
+      NOT POPULATED: takes a 5.08 mm screw terminal or two soldered wires. No purchased part. Copper to each hole at least 3.5 mm on an outer 1 oz layer (calcs/trace_widths.md,
+      charger output 8 A row), poured, with 4 or more thermal-relief spokes or a solid connection'
     pins:
     - 1
     - 2
@@ -4278,7 +4394,10 @@ components:
   TP1202:
     block: B12
     note: 'CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal. Pad size and copper width are set at layout; no datasheet figure
-      is claimed here. Also the meter point for the boost output'
+      is claimed here. Also the meter point for the boost output. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 5): footprint = two plated holes on a 5.08 mm pitch,
+      drill 1.3 mm, pad 2.6 mm (the KiCad footprint TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal, values read from the library file), NOT POPULATED:
+      takes a 5.08 mm screw terminal or two soldered wires. No purchased part. Copper to each hole at least 0.6 mm on an outer 1 oz layer (calcs/trace_widths.md,
+      Starlink 30 V rail 2.2 A row), poured, with 4 or more thermal-relief spokes or a solid connection; hole-to-hole copper gap 2.48 mm at 33.7 V'
     pins:
     - 1
     - 2
@@ -4698,7 +4817,9 @@ components:
   U501:
     block: B3
     ds: state/datasheets/ina228.md
-    lcsc: TBD
+    lcsc: C2887910
+    note: 'LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C2887910, Texas Instruments INA228AIDGSR, VSSOP-10, JLC stock 679 (Extended): above 500
+      but thin'
     part: INA228AIDGSR
     pins: 10
     role: battery monitor
@@ -5798,7 +5919,8 @@ nets:
     - R1801.2
     - R1802.2
     - D1801.2
-    - SW1801.2
+    - SW1801.3
+    - SW1801.4
     - R1803.2
     - U1801.3
     - C1801.2
@@ -6279,6 +6401,7 @@ nets:
     pins:
     - U801.35
     - SW1802.1
+    - SW1802.2
     - U1801.1
     - R1804.2
     - TP1802.1
@@ -6287,7 +6410,8 @@ nets:
   MCU_RUN_BTN:
     class: signal
     pins:
-    - SW1802.2
+    - SW1802.3
+    - SW1802.4
     - R1803.1
     v: 3.47
   MCU_SUP_CT:
@@ -6315,6 +6439,7 @@ nets:
     pins:
     - R806.2
     - SW1801.1
+    - SW1801.2
     v: 3.47
   MCU_USB_CC1:
     class: signal

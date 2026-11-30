@@ -11,58 +11,58 @@ status: "PROPOSED for Gate 1. Circuit and every value from port_switch.md; nothi
 components:
   # --- port 1 (references 401 to 429) ---
   # power path: port_switch.md section 0 (circuit), section 1 (shunt on the bus side), section 11 (BOM)
-  J401: {role: "B-pack port 1 header, 2 circuits", part: TBD, lcsc: TBD, pins: 2, ds: MISSING,
-         note: "pin 1 = port +, pin 2 = GND: an intent choice, to be re-checked against the chosen header's numbering. Current rating NOT FOUND (port_switch.md section 3, concern 13)"}
+  J401: {role: "B-pack port 1 header, 2 circuits", part: "Molex 39-30-1020", lcsc: C240832, value: "Mini-Fit Jr 2 circuits, right angle, peg, tin; 600 V; HCS 16 AWG terminals 12.5 A in a 2-circuit housing", pins: 2, ds: state/datasheets/connectors.md,
+         note: "pin 1 = port +, pin 2 = GND: an intent choice, to be re-checked against the chosen header's numbering. Current rating NOT FOUND (port_switch.md section 3, concern 13). PROPOSED 2026-11-30 (D-014; state/OPEN_PARTS.md section 6): Molex 39-30-1020, connectors.md slot 2 (MF-RA p.2): 7.0 A against 12.5 A x 0.8 = 10.0 A with HCS 45750 terminals on 16 AWG (HCS-PS p.9) = 70 % of the derated figure; 10.72 A trip = 86 % of 12.5 A. C240832 is the supplier number in connectors.md (LCSC stock 6,500 on 2026-11-30); the JLC assembly lookup returns nothing for this part, so it is a hand-fitted or consigned part. NUMBERING CONFLICT, NOT changed here: connectors.md slot 2 plans circuit 1 (bottom, board side) = PORT- and circuit 2 (top) = PORT+, and J301 puts pack - on the board-side circuit 'same sense as the dock ports'; this block has pin 1 = port +. One of the two must change before capture"}
   R401: {role: "port 1 current shunt RSH, bus side of the FETs; terminal 1 = bus, terminal 2 = Q401 drain (shunt_wsl2512.md section 2)", part: WSL25122L000FEA, lcsc: C844899,
          value: "2 mohm 1% 2512, 1 W", pins: [1, 2], ds: state/datasheets/shunt_wsl2512.md}
-  Q401: {role: "port 1 switch FET, bus side (calc Q1): drain to the shunt, source to SRC", part: "TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1)", lcsc: TBD,
-         pins: [D, G, S], ds: MISSING}
-  Q402: {role: "port 1 switch FET, port side (calc Q2): source to SRC, drain to the port", part: "TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1)", lcsc: TBD,
-         pins: [D, G, S], ds: MISSING}
+  Q401: {role: "port 1 switch FET, bus side (calc Q1): drain to the shunt, source to SRC", part: BSC014N06NS, lcsc: C113391, value: "60 V 1.45 mohm max, PG-TDSON-8",
+         pins: [D, G, S], ds: state/datasheets/bsc014n06ns.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 1): BSC014N06NS, the 60 V part already used at Q302. Pins from bsc014n06ns.md section 2 (p.1): 1, 2, 3 = source, 4 = gate, 5 to 8 and the pad = drain. VDS 60 V against bus + clamp 39.1 V (65 %) and 42.7 V at 0.25 uH (71 %); RDS(on) 1.45 mohm max at VGS 10 V (p.5), the LM74502 pump gives 10.3 V or more (lm74502.md p.5); 7.0 A against 31 A at TA 25 C (23 %); VGS 13.9 V against 20 V (70 %). JLC stock 29,816 (Extended). port_switch.py still carries the SQJA36EP constants (Ciss, Crss, gfs, Vth, RDS): sections 5 to 7 and 9 must be re-run for this part before capture"}
+  Q402: {role: "port 1 switch FET, port side (calc Q2): source to SRC, drain to the port", part: BSC014N06NS, lcsc: C113391, value: "60 V 1.45 mohm max, PG-TDSON-8",
+         pins: [D, G, S], ds: state/datasheets/bsc014n06ns.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 1): BSC014N06NS, the 60 V part already used at Q302. Pins from bsc014n06ns.md section 2 (p.1): 1, 2, 3 = source, 4 = gate, 5 to 8 and the pad = drain. VDS 60 V against bus + clamp 39.1 V (65 %) and 42.7 V at 0.25 uH (71 %); RDS(on) 1.45 mohm max at VGS 10 V (p.5), the LM74502 pump gives 10.3 V or more (lm74502.md p.5); 7.0 A against 31 A at TA 25 C (23 %); VGS 13.9 V against 20 V (70 %). JLC stock 29,816 (Extended). port_switch.py still carries the SQJA36EP constants (Ciss, Crss, gfs, Vth, RDS): sections 5 to 7 and 9 must be re-run for this part before capture"}
   U401: {role: "port 1 switch controller", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md,
          note: "LCSC number copied from B03 (same part); the calc BOM says '(as decided)'"}
-  C401: {role: "U401 charge pump capacitor, VCAP to VS (pin 4 to pin 5)", value: "0.22 uF", pins: [1, 2]}
-  C402: {role: "U401 VS bypass (pin 5 to GND)", value: "0.1 uF", pins: [1, 2]}
+  C401: {role: "U401 charge pump capacitor, VCAP to VS (pin 4 to pin 5)", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
+  C402: {role: "U401 VS bypass (pin 5 to GND)", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
   D401: {role: "port 1 TVS, bidirectional, at the port connector", part: SMDJ15CA, lcsc: C224065, value: "15 V stand-off, 24.4 V clamp at 123 A", pins: [1, 2],
          ds: state/datasheets/tvs_port_smdj15ca.md}
   # current sense: port_switch.md section 2, section 11; ina186.md section 2 (pin table) and section 8 (input filter)
   U402: {role: "port 1 current-sense amplifier, 50 V/V, bidirectional about 1.25 V", part: INA186A2IDDFR, lcsc: C2869854, pins: 8, ds: state/datasheets/ina186.md}
-  R402: {role: "U402 IN+ filter resistor, Kelvin from the bus end of R401", value: "10 ohm", pins: [1, 2]}
-  R403: {role: "U402 IN- filter resistor, Kelvin from the FET end of R401", value: "10 ohm", pins: [1, 2]}
-  C403: {role: "U402 differential input filter, pin 7 to pin 8", value: "22 nF", pins: [1, 2]}
-  C404: {role: "U402 VS bypass (pin 1)", value: "0.1 uF", pins: [1, 2]}
-  R404: {role: "ADC filter resistor, after the comparator tap", value: "1k 1%", pins: [1, 2]}
-  C405: {role: "ADC filter capacitor on PORT1_ISENSE", value: "100 nF", pins: [1, 2]}
+  R402: {role: "U402 IN+ filter resistor, Kelvin from the bus end of R401", value: "10 ohm 1% 0402", pins: [1, 2]}
+  R403: {role: "U402 IN- filter resistor, Kelvin from the FET end of R401", value: "10 ohm 1% 0402", pins: [1, 2]}
+  C403: {role: "U402 differential input filter, pin 7 to pin 8", value: "22 nF 50 V X7R 0603", pins: [1, 2]}
+  C404: {role: "U402 VS bypass (pin 1)", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
+  R404: {role: "ADC filter resistor, after the comparator tap", value: "1k 1% 0402", pins: [1, 2]}
+  C405: {role: "ADC filter capacitor on PORT1_ISENSE", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # window trip: port_switch.md section 3, section 4; tlv7022.md section 2 (pin table) and section 8 (window comparator, Figure 35)
   U403: {role: "port 1 overcurrent window comparator, open-drain outputs wire-ORed onto CLR_N", part: TLV7022DDFR, lcsc: C2862588, pins: 8, ds: state/datasheets/tlv7022.md}
-  C406: {role: "U403 VCC bypass (pin 8)", value: "100 nF", pins: [1, 2]}
-  R405: {role: "CLR_N pull-up to the supervisor RESET_N output", value: "10k 1%", pins: [1, 2]}
+  C406: {role: "U403 VCC bypass (pin 8)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R405: {role: "CLR_N pull-up to the supervisor RESET_N output", value: "10k 1% 0402", pins: [1, 2]}
   # latch: port_switch.md section 4 (truth table), 4.1 (EN divider), section 11; sn74lvc1g74.md section 2 (pin table)
   U404: {role: "port 1 latch: D = PORT1_EN, CLK = PORT1_ARM, CLR_N = trip or rail low", part: SN74LVC1G74DCUR, lcsc: C70285, pins: 8, ds: state/datasheets/sn74lvc1g74.md}
-  C407: {role: "U404 VCC bypass (pin 8)", value: "0.1 uF", pins: [1, 2]}
-  R406: {role: "EN divider top: Q to U401 EN/UVLO", value: "100k 1%", pins: [1, 2]}
-  R407: {role: "EN divider bottom: U401 EN/UVLO to GND", value: "200k 1%", pins: [1, 2]}
-  R408: {role: "U401 OV pull-down", value: "1M 1%", pins: [1, 2]}
-  R409: {role: "PORT1_EN pull-down: D low with a blank MCU (MCU-008)", value: "4.7k 1%", pins: [1, 2],
+  C407: {role: "U404 VCC bypass (pin 8)", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
+  R406: {role: "EN divider top: Q to U401 EN/UVLO", value: "100k 1% 0402", pins: [1, 2]}
+  R407: {role: "EN divider bottom: U401 EN/UVLO to GND", value: "200k 1% 0402", pins: [1, 2]}
+  R408: {role: "U401 OV pull-down", value: "1M 1% 0402", pins: [1, 2]}
+  R409: {role: "PORT1_EN pull-down: D low with a blank MCU (MCU-008)", value: "4.7k 1% 0402", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down on the latch D input, no divider. port_switch.md still says 10 k: the calc text needs the same change"}
-  R410: {role: "PORT1_ARM pull-down: no clock edge with a blank MCU (MCU-008)", value: "4.7k 1%", pins: [1, 2],
+  R410: {role: "PORT1_ARM pull-down: no clock edge with a blank MCU (MCU-008)", value: "4.7k 1% 0402", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down on the latch CLK input, no divider. A pad drifting up through the latch thresholds (VIL 0.8 V, VIH 2 V at 3 to 3.6 V, sn74lvc1g74.md section 5) would be a clock edge"}
   # QUESTION (CRITIC 2026-11-29 revision M1, a series resistor, NOT changed): R411 / R441 feed the latch Q to an MCU INPUT through 10 k. On an
   # RP2350 A2 a low has to be driven 'with a low impedance source of 8.2 k or less' (rp2350a.md 6a, DS p.1359): through 10 k a tripped port
   # (Q low) may read as still on. 8.2 k or less would meet the erratum; the value is port_switch.md's (section 4.1) and needs its owner.
-  R411: {role: "PORT1_OC_N series resistor: read-back of Q", value: "2.2k 1%" , note: "was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)", pins: [1, 2]}
+  R411: {role: "PORT1_OC_N series resistor: read-back of Q", value: "2.2k 1% 0402" , note: "was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)", pins: [1, 2]}
   # port voltage sense: port_switch.md section 8, section 11; tlv8802.md section 2 (buffer is the shared U464, half A)
   R412: {role: "port 1 voltage divider top, part 1 of 2", value: "215k 0.1% 0805", pins: [1, 2]}
   R413: {role: "port 1 voltage divider top, part 2 of 2", value: "215k 0.1% 0805", pins: [1, 2]}
-  R414: {role: "port 1 voltage divider bottom", value: "66.5k 0.1%", pins: [1, 2]}
-  C408: {role: "divider tap capacitor", value: "100 nF", pins: [1, 2]}
-  R415: {role: "buffer output series resistor to the ADC pad", value: "1k 1%", pins: [1, 2]}
+  R414: {role: "port 1 voltage divider bottom", value: "66.5k 0.1% 0603", pins: [1, 2]}
+  C408: {role: "divider tap capacitor", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R415: {role: "buffer output series resistor to the ADC pad", value: "1k 1% 0402", pins: [1, 2]}
   TP401: {role: "test point P1_PORT", pins: [1]}
   TP402: {role: "test point port 1 amplifier output", pins: [1]}
   TP403: {role: "test point port 1 latch Q", pins: [1]}
   # wing-pack NTC input, port 1 (calcs/wing_ntc.md section 2; D-018 item 3). The line leaves the board through the dock connector to a part taped on a battery.
-  J402: {role: "dock 1 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)", part: BM02B-GHS-TBT, lcsc: TBD, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
-         note: "same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or to an IC pin"}
+  J402: {role: "dock 1 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)", part: BM02B-GHS-TBT, lcsc: C161690, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
+         note: "same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or to an IC pin. LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended)."}
   R416: {role: "wing 1 NTC pull-up from +3V3_AON", value: "47k 1% 0603", pins: [1, 2]}
   R417: {role: "wing 1 NTC series resistor, connector node to the clamp node", value: "4.7k 1% 0603", pins: [1, 2], note: "46 mW with the lead at -14.6 V (wing_ntc.md section 5)"}
   D402: {role: "wing 1 NTC negative clamp: anode GND, cathode on the clamp node", part: "BAS21,215", lcsc: C8661, value: "200 V 200 mA switching diode, SOT23", pins: [A, K], ds: state/datasheets/bas21.md,
@@ -70,58 +70,58 @@ components:
   R418: {role: "wing 1 NTC divider top, clamp node to the ADC pin", value: "150k 1% 0603", pins: [1, 2]}
   R419: {role: "wing 1 NTC divider bottom, ADC pin to GND", value: "33k 1% 0603", pins: [1, 2]}
   R420: {role: "wing 1 NTC return resistor, J402 pin 2 to GND", value: "2.2k 1% 1206", pins: [1, 2], note: "98 mW if the return wire touches pack + (wing_ntc.md section 5): 1206 for that reason"}
-  C409: {role: "filter capacitor at U465 AIN0 (pin 4)", value: "100 nF", pins: [1, 2]}
+  C409: {role: "filter capacitor at U465 AIN0 (pin 4)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # --- port 2 (references 431 to 459) ---
   # power path: port_switch.md section 0 (circuit), section 1 (shunt on the bus side), section 11 (BOM)
-  J431: {role: "B-pack port 2 header, 2 circuits", part: TBD, lcsc: TBD, pins: 2, ds: MISSING,
-         note: "pin 1 = port +, pin 2 = GND: an intent choice, to be re-checked against the chosen header's numbering. Current rating NOT FOUND (port_switch.md section 3, concern 13)"}
+  J431: {role: "B-pack port 2 header, 2 circuits", part: "Molex 39-30-1020", lcsc: C240832, value: "Mini-Fit Jr 2 circuits, right angle, peg, tin; 600 V; HCS 16 AWG terminals 12.5 A in a 2-circuit housing", pins: 2, ds: state/datasheets/connectors.md,
+         note: "pin 1 = port +, pin 2 = GND: an intent choice, to be re-checked against the chosen header's numbering. Current rating NOT FOUND (port_switch.md section 3, concern 13). PROPOSED 2026-11-30 (D-014; state/OPEN_PARTS.md section 6): Molex 39-30-1020, connectors.md slot 2 (MF-RA p.2): 7.0 A against 12.5 A x 0.8 = 10.0 A with HCS 45750 terminals on 16 AWG (HCS-PS p.9) = 70 % of the derated figure; 10.72 A trip = 86 % of 12.5 A. C240832 is the supplier number in connectors.md (LCSC stock 6,500 on 2026-11-30); the JLC assembly lookup returns nothing for this part, so it is a hand-fitted or consigned part. NUMBERING CONFLICT, NOT changed here: connectors.md slot 2 plans circuit 1 (bottom, board side) = PORT- and circuit 2 (top) = PORT+, and J301 puts pack - on the board-side circuit 'same sense as the dock ports'; this block has pin 1 = port +. One of the two must change before capture"}
   R431: {role: "port 2 current shunt RSH, bus side of the FETs; terminal 1 = bus, terminal 2 = Q431 drain (shunt_wsl2512.md section 2)", part: WSL25122L000FEA, lcsc: C844899,
          value: "2 mohm 1% 2512, 1 W", pins: [1, 2], ds: state/datasheets/shunt_wsl2512.md}
-  Q431: {role: "port 2 switch FET, bus side (calc Q1): drain to the shunt, source to SRC", part: "TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1)", lcsc: TBD,
-         pins: [D, G, S], ds: MISSING}
-  Q432: {role: "port 2 switch FET, port side (calc Q2): source to SRC, drain to the port", part: "TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1)", lcsc: TBD,
-         pins: [D, G, S], ds: MISSING}
+  Q431: {role: "port 2 switch FET, bus side (calc Q1): drain to the shunt, source to SRC", part: BSC014N06NS, lcsc: C113391, value: "60 V 1.45 mohm max, PG-TDSON-8",
+         pins: [D, G, S], ds: state/datasheets/bsc014n06ns.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 1): BSC014N06NS, the 60 V part already used at Q302. Pins from bsc014n06ns.md section 2 (p.1): 1, 2, 3 = source, 4 = gate, 5 to 8 and the pad = drain. VDS 60 V against bus + clamp 39.1 V (65 %) and 42.7 V at 0.25 uH (71 %); RDS(on) 1.45 mohm max at VGS 10 V (p.5), the LM74502 pump gives 10.3 V or more (lm74502.md p.5); 7.0 A against 31 A at TA 25 C (23 %); VGS 13.9 V against 20 V (70 %). JLC stock 29,816 (Extended). port_switch.py still carries the SQJA36EP constants (Ciss, Crss, gfs, Vth, RDS): sections 5 to 7 and 9 must be re-run for this part before capture"}
+  Q432: {role: "port 2 switch FET, port side (calc Q2): source to SRC, drain to the port", part: BSC014N06NS, lcsc: C113391, value: "60 V 1.45 mohm max, PG-TDSON-8",
+         pins: [D, G, S], ds: state/datasheets/bsc014n06ns.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 1): BSC014N06NS, the 60 V part already used at Q302. Pins from bsc014n06ns.md section 2 (p.1): 1, 2, 3 = source, 4 = gate, 5 to 8 and the pad = drain. VDS 60 V against bus + clamp 39.1 V (65 %) and 42.7 V at 0.25 uH (71 %); RDS(on) 1.45 mohm max at VGS 10 V (p.5), the LM74502 pump gives 10.3 V or more (lm74502.md p.5); 7.0 A against 31 A at TA 25 C (23 %); VGS 13.9 V against 20 V (70 %). JLC stock 29,816 (Extended). port_switch.py still carries the SQJA36EP constants (Ciss, Crss, gfs, Vth, RDS): sections 5 to 7 and 9 must be re-run for this part before capture"}
   U431: {role: "port 2 switch controller", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md,
          note: "LCSC number copied from B03 (same part); the calc BOM says '(as decided)'"}
-  C431: {role: "U431 charge pump capacitor, VCAP to VS (pin 4 to pin 5)", value: "0.22 uF", pins: [1, 2]}
-  C432: {role: "U431 VS bypass (pin 5 to GND)", value: "0.1 uF", pins: [1, 2]}
+  C431: {role: "U431 charge pump capacitor, VCAP to VS (pin 4 to pin 5)", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
+  C432: {role: "U431 VS bypass (pin 5 to GND)", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
   D431: {role: "port 2 TVS, bidirectional, at the port connector", part: SMDJ15CA, lcsc: C224065, value: "15 V stand-off, 24.4 V clamp at 123 A", pins: [1, 2],
          ds: state/datasheets/tvs_port_smdj15ca.md}
   # current sense: port_switch.md section 2, section 11; ina186.md section 2 (pin table) and section 8 (input filter)
   U432: {role: "port 2 current-sense amplifier, 50 V/V, bidirectional about 1.25 V", part: INA186A2IDDFR, lcsc: C2869854, pins: 8, ds: state/datasheets/ina186.md}
-  R432: {role: "U432 IN+ filter resistor, Kelvin from the bus end of R431", value: "10 ohm", pins: [1, 2]}
-  R433: {role: "U432 IN- filter resistor, Kelvin from the FET end of R431", value: "10 ohm", pins: [1, 2]}
-  C433: {role: "U432 differential input filter, pin 7 to pin 8", value: "22 nF", pins: [1, 2]}
-  C434: {role: "U432 VS bypass (pin 1)", value: "0.1 uF", pins: [1, 2]}
-  R434: {role: "ADC filter resistor, after the comparator tap", value: "1k 1%", pins: [1, 2]}
-  C435: {role: "ADC filter capacitor on PORT2_ISENSE", value: "100 nF", pins: [1, 2]}
+  R432: {role: "U432 IN+ filter resistor, Kelvin from the bus end of R431", value: "10 ohm 1% 0402", pins: [1, 2]}
+  R433: {role: "U432 IN- filter resistor, Kelvin from the FET end of R431", value: "10 ohm 1% 0402", pins: [1, 2]}
+  C433: {role: "U432 differential input filter, pin 7 to pin 8", value: "22 nF 50 V X7R 0603", pins: [1, 2]}
+  C434: {role: "U432 VS bypass (pin 1)", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
+  R434: {role: "ADC filter resistor, after the comparator tap", value: "1k 1% 0402", pins: [1, 2]}
+  C435: {role: "ADC filter capacitor on PORT2_ISENSE", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # window trip: port_switch.md section 3, section 4; tlv7022.md section 2 (pin table) and section 8 (window comparator, Figure 35)
   U433: {role: "port 2 overcurrent window comparator, open-drain outputs wire-ORed onto CLR_N", part: TLV7022DDFR, lcsc: C2862588, pins: 8, ds: state/datasheets/tlv7022.md}
-  C436: {role: "U433 VCC bypass (pin 8)", value: "100 nF", pins: [1, 2]}
-  R435: {role: "CLR_N pull-up to the supervisor RESET_N output", value: "10k 1%", pins: [1, 2]}
+  C436: {role: "U433 VCC bypass (pin 8)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R435: {role: "CLR_N pull-up to the supervisor RESET_N output", value: "10k 1% 0402", pins: [1, 2]}
   # latch: port_switch.md section 4 (truth table), 4.1 (EN divider), section 11; sn74lvc1g74.md section 2 (pin table)
   U434: {role: "port 2 latch: D = PORT2_EN, CLK = PORT2_ARM, CLR_N = trip or rail low", part: SN74LVC1G74DCUR, lcsc: C70285, pins: 8, ds: state/datasheets/sn74lvc1g74.md}
-  C437: {role: "U434 VCC bypass (pin 8)", value: "0.1 uF", pins: [1, 2]}
-  R436: {role: "EN divider top: Q to U431 EN/UVLO", value: "100k 1%", pins: [1, 2]}
-  R437: {role: "EN divider bottom: U431 EN/UVLO to GND", value: "200k 1%", pins: [1, 2]}
-  R438: {role: "U431 OV pull-down", value: "1M 1%", pins: [1, 2]}
-  R439: {role: "PORT2_EN pull-down: D low with a blank MCU (MCU-008)", value: "4.7k 1%", pins: [1, 2],
+  C437: {role: "U434 VCC bypass (pin 8)", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
+  R436: {role: "EN divider top: Q to U431 EN/UVLO", value: "100k 1% 0402", pins: [1, 2]}
+  R437: {role: "EN divider bottom: U431 EN/UVLO to GND", value: "200k 1% 0402", pins: [1, 2]}
+  R438: {role: "U431 OV pull-down", value: "1M 1% 0402", pins: [1, 2]}
+  R439: {role: "PORT2_EN pull-down: D low with a blank MCU (MCU-008)", value: "4.7k 1% 0402", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down on the latch D input, no divider. port_switch.md still says 10 k: the calc text needs the same change"}
-  R440: {role: "PORT2_ARM pull-down: no clock edge with a blank MCU (MCU-008)", value: "4.7k 1%", pins: [1, 2],
+  R440: {role: "PORT2_ARM pull-down: no clock edge with a blank MCU (MCU-008)", value: "4.7k 1% 0402", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down on the latch CLK input, no divider. A pad drifting up through the latch thresholds (VIL 0.8 V, VIH 2 V at 3 to 3.6 V, sn74lvc1g74.md section 5) would be a clock edge"}
-  R441: {role: "PORT2_OC_N series resistor: read-back of Q", value: "2.2k 1%" , note: "was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)", pins: [1, 2]}
+  R441: {role: "PORT2_OC_N series resistor: read-back of Q", value: "2.2k 1% 0402" , note: "was 10 k; 2.2 k per calcs/port_switch.md section 4.5 (RP2350 pad erratum E9 on A2 parts, F-41)", pins: [1, 2]}
   # port voltage sense: port_switch.md section 8, section 11; tlv8802.md section 2 (buffer is the shared U464, half B)
   R442: {role: "port 2 voltage divider top, part 1 of 2", value: "215k 0.1% 0805", pins: [1, 2]}
   R443: {role: "port 2 voltage divider top, part 2 of 2", value: "215k 0.1% 0805", pins: [1, 2]}
-  R444: {role: "port 2 voltage divider bottom", value: "66.5k 0.1%", pins: [1, 2]}
-  C438: {role: "divider tap capacitor", value: "100 nF", pins: [1, 2]}
-  R445: {role: "buffer output series resistor to the ADC pad", value: "1k 1%", pins: [1, 2]}
+  R444: {role: "port 2 voltage divider bottom", value: "66.5k 0.1% 0603", pins: [1, 2]}
+  C438: {role: "divider tap capacitor", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R445: {role: "buffer output series resistor to the ADC pad", value: "1k 1% 0402", pins: [1, 2]}
   TP431: {role: "test point P2_PORT", pins: [1]}
   TP432: {role: "test point port 2 amplifier output", pins: [1]}
   TP433: {role: "test point port 2 latch Q", pins: [1]}
   # wing-pack NTC input, port 2 (calcs/wing_ntc.md section 2; D-018 item 3). The line leaves the board through the dock connector to a part taped on a battery.
-  J432: {role: "dock 2 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)", part: BM02B-GHS-TBT, lcsc: TBD, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
-         note: "same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or to an IC pin"}
+  J432: {role: "dock 2 wing-pack NTC header, 2 circuits (pin 1 NTC signal, pin 2 NTC return)", part: BM02B-GHS-TBT, lcsc: C161690, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
+         note: "same part pattern as J101 (B01_charger.yaml): GH top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7). Takes the two NTC pins of the six-pin dock connector (D-018). Confirm pin 1 on the top-entry footprint (same open point as J101). Neither pin goes straight to GND or to an IC pin. LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended)."}
   R446: {role: "wing 2 NTC pull-up from +3V3_AON", value: "47k 1% 0603", pins: [1, 2]}
   R447: {role: "wing 2 NTC series resistor, connector node to the clamp node", value: "4.7k 1% 0603", pins: [1, 2], note: "46 mW with the lead at -14.6 V (wing_ntc.md section 5)"}
   D432: {role: "wing 2 NTC negative clamp: anode GND, cathode on the clamp node", part: "BAS21,215", lcsc: C8661, value: "200 V 200 mA switching diode, SOT23", pins: [A, K], ds: state/datasheets/bas21.md,
@@ -129,34 +129,34 @@ components:
   R448: {role: "wing 2 NTC divider top, clamp node to the ADC pin", value: "150k 1% 0603", pins: [1, 2]}
   R449: {role: "wing 2 NTC divider bottom, ADC pin to GND", value: "33k 1% 0603", pins: [1, 2]}
   R450: {role: "wing 2 NTC return resistor, J432 pin 2 to GND", value: "2.2k 1% 1206", pins: [1, 2], note: "98 mW if the return wire touches pack + (wing_ntc.md section 5): 1206 for that reason"}
-  C439: {role: "filter capacitor at U465 AIN1 (pin 5)", value: "100 nF", pins: [1, 2]}
+  C439: {role: "filter capacitor at U465 AIN1 (pin 5)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # --- shared by both ports (references 461 to 499): port_switch.md section 0 (last lines), section 3, section 11 ---
   # references: ref33xx.md section 2 (pin table, p.4): 1 uF at IN, 1 uF at OUT
   U461: {role: "1.25 V reference: zero-current level on both INA186 REF pins", part: REF3312AIDBZR, lcsc: C183104, pins: 3, ds: state/datasheets/ref33xx.md}
-  C461: {role: "U461 input bypass (pin 1)", value: "1 uF", pins: [1, 2]}
-  C462: {role: "U461 output capacitor (pin 2)", value: "1 uF", pins: [1, 2]}
+  C461: {role: "U461 input bypass (pin 1)", value: "1 uF 50 V X5R 0603", pins: [1, 2]}
+  C462: {role: "U461 output capacitor (pin 2)", value: "1 uF 50 V X5R 0603", pins: [1, 2]}
   U462: {role: "2.5 V reference: source of the trip threshold string", part: REF3325AIDBZR, lcsc: C69039, pins: 3, ds: state/datasheets/ref33xx.md}
-  C463: {role: "U462 input bypass (pin 1)", value: "1 uF", pins: [1, 2]}
-  C464: {role: "U462 output capacitor (pin 2)", value: "1 uF", pins: [1, 2]}
+  C463: {role: "U462 input bypass (pin 1)", value: "1 uF 50 V X5R 0603", pins: [1, 2]}
+  C464: {role: "U462 output capacitor (pin 2)", value: "1 uF 50 V X5R 0603", pins: [1, 2]}
   # threshold string: port_switch.md section 3: 2.5 V -[100k]- VTH_HI 2.2515 V -[806k]- VTH_LO 0.2485 V -[100k]- GND, 100 nF on each tap (section 11)
-  R461: {role: "threshold string top: 2.5 V to VTH_HI", value: "100k 0.1%", pins: [1, 2]}
-  R462: {role: "threshold string middle: VTH_HI to VTH_LO", value: "806k 0.1%", pins: [1, 2]}
-  R463: {role: "threshold string bottom: VTH_LO to GND", value: "100k 0.1%", pins: [1, 2]}
-  C465: {role: "VTH_HI tap capacitor", value: "100 nF", pins: [1, 2]}
-  C466: {role: "VTH_LO tap capacitor", value: "100 nF", pins: [1, 2]}
+  R461: {role: "threshold string top: 2.5 V to VTH_HI", value: "100k 0.1% 0603", pins: [1, 2]}
+  R462: {role: "threshold string middle: VTH_HI to VTH_LO", value: "806k 0.1% 0805", pins: [1, 2]}
+  R463: {role: "threshold string bottom: VTH_LO to GND", value: "100k 0.1% 0603", pins: [1, 2]}
+  C465: {role: "VTH_HI tap capacitor", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  C466: {role: "VTH_LO tap capacitor", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # supervisor: port_switch.md section 4, 4.2, section 11 (push-pull, CT open, MR open); tps3840.md section 2 (pin table for DL and PL in DBV, p.4)
   U463: {role: "3.3 V rail supervisor, push-pull active-low RESET, 2.9 V: source of both CLR_N pull-ups", part: TPS3840PL29DBVR, lcsc: C1852117, pins: 5, ds: state/datasheets/tps3840.md}
-  C467: {role: "U463 VDD bypass (pin 2): datasheet minimum 0.1 uF (tps3840.md pin table, p.28)", value: "0.1 uF", pins: [1, 2]}
+  C467: {role: "U463 VDD bypass (pin 2): datasheet minimum 0.1 uF (tps3840.md pin table, p.28)", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
   # port voltage buffers: port_switch.md section 8, section 11; tlv8802.md section 2 (pin table, p.3): half A = port 1, half B = port 2
   U464: {role: "dual follower between the port voltage dividers and the ADC pads", part: TLV8802DGKR, lcsc: C469854, pins: 8, ds: state/datasheets/tlv8802.md,
          note: "HBM 1 kV, CDM 250 V: ESD-sensitive at assembly, no test point on its pins (tlv8802.md concern 4)"}
-  C468: {role: "U464 V+ bypass (pin 8)", value: "0.1 uF", pins: [1, 2]}
+  C468: {role: "U464 V+ bypass (pin 8)", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
   # wing-pack NTC converter (calcs/wing_ntc.md; ads1115.md section 2 pin table, datasheet Table 4-1 p.3). Chosen with scripts/stock_q.py on 2026-11-29: C37593, stock 70,312
   # QUESTION (PRT-013, ESD on B-port sense lines): no ESD part is drawn on P1_NTC / P2_NTC / the two return nodes. The dock pins are bare with a wing off. The PESD5V0S1BL used
   # elsewhere cannot go here (it would conduct from a 14.6 V lead). A part with a stand-off above 14.6 V at J402 / J432 needs choosing, with a datasheet file (wing_ntc.md section 5).
   U465: {role: "I2C ADC on bus A for the two wing-pack NTCs; AIN3 reads the 3.3 V rail so the readings are ratiometric; address 0x48", part: ADS1115IDGSR, lcsc: C37593, value: "16-bit, 4 inputs, VSSOP-10 (DGS)", pins: 10, ds: state/datasheets/ads1115.md,
          note: "D-018 item 3: the MCU has no free analogue input and no free pin. Single-shot, 0.5 uA typ in power-down (ads1115.md section 5, p.6). Analog pins must stay within GND - 0.3 V to VDD + 0.3 V (p.4): done by the dividers, wing_ntc.md section 5"}
-  C469: {role: "U465 VDD bypass (pin 8): datasheet 0.1 uF (ads1115.md pin table, p.3)", value: "0.1 uF", pins: [1, 2]}
+  C469: {role: "U465 VDD bypass (pin 8): datasheet 0.1 uF (ads1115.md pin table, p.3)", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
   TP461: {role: "test point 1.25 V reference", pins: [1]}
   TP462: {role: "test point 2.5 V reference", pins: [1]}
 nets:

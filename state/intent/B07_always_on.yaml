@@ -10,8 +10,8 @@ components:
          note: "ds field: CRITIC 2026-11-29 revision M8, the file now exists. FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). LCSC order code PMEG10010ELRX. Low-leakage type: do not substitute a generic SS110 / B1100 (always_on.md section 1, BOM)"}
   D702: {role: "D_PV, solar leg of the diode-OR (anode PV_POS, cathode to R701)", part: PMEG10010ELR, lcsc: C179426, value: "Schottky 100 V 1 A, SOD123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
          note: "ds field: CRITIC 2026-11-29 revision M8. Pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1)"}
-  R701: {role: "R_PV, series resistor between D_PV and the OR node", part: TBD, lcsc: TBD, value: "47 ohm 1% 1206 pulse-withstanding thick film", pins: [1, 2], ds: MISSING,
-         note: "9 W for about 1 ms in a full surge (about 12 mJ). Part and its single-pulse curve must be chosen and read before capture (always_on.md section 1, concern 9)"}
+  R701: {role: "R_PV, series resistor between D_PV and the OR node", part: CRCW120647R0FKEAHP, lcsc: C3008836, value: "47 ohm 1% 1206 pulse-proof thick film, 0.75 W", pins: [1, 2], ds: state/datasheets/crcw1206-hp.md,
+         note: "9 W for about 1 ms in a full surge (about 12 mJ). Part and its single-pulse curve must be chosen and read before capture (always_on.md section 1, concern 9). PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Vishay CRCW120647R0FKEAHP, pulse-proof thick film, 0.75 W at 70 C, 200 V, -55 to +155 C, AEC-Q200 (crcw1206-hp.md, p.1). Single-pulse limit at 1 ms about 80 W [curve, p.5, read by eye, +/-40 %]: the 9 W surge is about 11 % of it. Continuous 19 mW = 2.5 %. JLC stock 4,303 (Extended)"}
   D703: {role: "OR-node TVS, unidirectional, cathode to the OR node", part: SMBJ58A-13-F, lcsc: C135085, value: "58 V stand-off, 600 W, SMB", pins: [A, K], ds: state/datasheets/smbj58a.md,
          note: "ds field: CRITIC 2026-11-29 revision M8, the file now exists. The datasheet does not number the terminals (smbj58a.md section 2, p.1, p.5): pins stay [A, K]; the pad at the band is the cathode. Worst clamp at the OR node 75.3 V at 25 C, 77.9 V at 60 C, 79.8 V at 85 C against the 80 V limit (always_on.md section 1, concern 2)"}
 
@@ -35,8 +35,8 @@ components:
   R702: {role: "RRON, RON to GND", value: "27.4k 1% 0402", pins: [1, 2], note: "right at pin 4, under 20 pF of stray capacitance, no test point (p.25)"}
 
   # ---- Bootstrap (always_on.md section 6; lm5163.md pin 7 row, p.3, p.4, p.12)
-  C704: {role: "bootstrap capacitor, BST to SW, nothing else on BST", part: TBD, lcsc: TBD, value: "2.2 nF 50 V +/-5 % X7R or C0G 0402", pins: [1, 2], ds: MISSING,
-         note: "ABSOLUTE MAXIMUM item: 1.5 nF min, 2.5 nF max (p.4). Lock the BOM line 'do not substitute'; a habitual 100 nF destroys U701. Part to choose (always_on.md BOM)"}
+  C704: {role: "bootstrap capacitor, BST to SW, nothing else on BST", part: GRM1555C1H222JA01D, lcsc: C385029, value: "2.2 nF 50 V +/-5 % C0G 0402", pins: [1, 2], ds: state/datasheets/grm1555c1h222ja01.md,
+         note: "ABSOLUTE MAXIMUM item: 1.5 nF min, 2.5 nF max (p.4). Lock the BOM line 'do not substitute'; a habitual 100 nF destroys U701. Part to choose (always_on.md BOM). PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Murata GRM1555C1H222JA01D, C0G, 2200 pF +/-5 %, 50 V, -55 to +125 C, 0 +/-30 ppm/C (grm1555c1h222ja01.md, p.1): 2.09 to 2.31 nF, inside 1.5 to 2.5 nF with no bias or temperature loss to add. JLC stock 23,920 (Extended)"}
 
   # ---- Inductor (always_on.md section 3)
   L701: {role: "buck inductor, SW to +3V3_AON", part: SRN6045TA-470M, lcsc: C5151734, value: "47 uH 20 %, Isat 2.0 A, Irms 1.6 A, 200 mohm, 4.5 mm high", pins: [1, 2], ds: state/datasheets/srn6045ta-470m.md,

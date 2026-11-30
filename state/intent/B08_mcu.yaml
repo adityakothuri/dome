@@ -47,7 +47,7 @@ components:
 
   # ---- B8: ADC_AVDD. rp2350b.md pin 59 and CONCERN 12: own 100 nF close to the pin (DS p.402) and "consider an RC filter".
   # No document in the repo gives a filter resistor value (rp2350_minimal_design.md CONCERN 6), so R802 is TBD.
-  R802: {role: "ADC_AVDD series filter resistor, +3V3_AON to pin 59", value: "TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342)", pins: [1, 2]}
+  R802: {role: "ADC_AVDD series filter resistor, +3V3_AON to pin 59", value: "TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342), 0402", pins: [1, 2]}
   C817: {role: "ADC_AVDD pin 59 decoupling (DS p.402)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
 
   # ---- B8: crystal. rp2350b.md 4.3 / 4.4 (HW p.14, p.23): X1 pad 1 = XIN, pad 3 = R2 / C4, pads 2 and 4 = GND
@@ -91,7 +91,7 @@ components:
   R901: {role: "coin-cell protection resistor, 100 to 1000 ohm allowed (manual p.104 note 1)", value: "1k 1% 0402", pins: [1, 2]}
   R902: {role: "EVI tie to GND: pin must not float (manual p.9, p.103)", value: "10k 1% 0402", pins: [1, 2]}
   R903: {role: "RTC INT pull-up to +3V3_AON (manual p.9: required when used; gpio_map.md GPIO17: 10 k)", value: "10k 1% 0402", pins: [1, 2]}
-  BT901: {role: "CR2032 coin-cell holder", part: TBD, lcsc: TBD, pins: [P, N], ds: MISSING}
+  BT901: {role: "CR2032 coin-cell holder", part: BAT-HLD-001, lcsc: C7501066, value: "CR2032 SMT retainer clip", pins: [P, N], ds: state/datasheets/bat-hld-001.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): TE / Linx BAT-HLD-001, an all-metal SMT retainer clip (phosphor bronze, nickel finish; bat-hld-001.md, drawing rev E1). P = the clip (two solder tabs, cell can = +); N = the bare 17.0 mm PCB pad under the cell (part of the footprint, must stay free of mask and coating). No plastic, so no polymer temperature limit, but the drawing states NO operating temperature (product spec 108-1691 not read): the -40 C point is not proven on paper. Retention is the clip itself (rev E: 'to increase battery retention'). Nickel, not gold. Height 4.2 mm. JLC stock 661 (Extended): thin. The earlier candidate BS-08-B2AA002 is -25 C (connectors.md slot 9)"}
 
   # ---- B18: service USB-C, device only. Not in the HW guide (micro-USB there): rp2350_minimal_design.md CONCERN 4.
   # Pin names: connectors.md slot 8.1 pin table (HRO drawing USBC-RA p.1 signal table, read as an image): A1 GND, A4 VBUS, A5 CC1,
@@ -109,8 +109,8 @@ components:
   # 2026-11-29: connectors.md slot 8 (the HRO drawing states nothing on CC), rp2350_minimal_design.md (Micro-USB, 'no CC resistors are
   # shown', concern 4), rp2350b.md: no file gives Rd. The USB Type-C specification is not in the repo. No value is written from memory.
   # Until it is sourced the port is not usable from a C-to-C host.
-  R1801: {role: "CC1 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo)", pins: [1, 2]}
-  R1802: {role: "CC2 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo)", pins: [1, 2]}
+  R1801: {role: "CC1 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo), 0402", pins: [1, 2]}
+  R1802: {role: "CC2 pull-down (Rd) for a device-only receptacle", value: "TBD (USB Type-C Rd; no source in the repo), 0402", pins: [1, 2]}
   D1801: {role: "USB ESD array: D+, D- and VBUS clamp", part: USBLC6-2SC6, lcsc: C7519, pins: 6, ds: state/datasheets/usblc6-2sc6.md,
           note: "CRITIC 2026-11-29 revision M8: was four function names for a six-pin part. Datasheet pin numbers (usblc6-2sc6.md section 2, Figure 1 p.1, confirmed there
             on the rendered page): 1 = I/O1, 2 = GND, 3 = I/O2, 4 = I/O2, 5 = VBUS, 6 = I/O1. D+ on I/O1 (pins 1 and 6), D- on I/O2 (pins 3 and 4): each line
@@ -119,9 +119,9 @@ components:
   TP1801: {role: "test point USB VBUS (not a supply of this board)", pins: [1]}
 
   # ---- B18: BOOTSEL and RUN buttons (HW p.23: SW1 on USB_BOOT to GND; SW2 from RUN to R4 1 k to GND)
-  SW1801: {role: "BOOTSEL button (HW SW1)", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING,
-           note: "2 logical contacts; a 4-pad tactile switch pairs its pads internally: take the pairing from the part's datasheet"}
-  SW1802: {role: "RUN (reset) button (HW SW2)", part: TBD, lcsc: TBD, pins: [1, 2], ds: MISSING, note: "as SW1801"}
+  SW1801: {role: "BOOTSEL button (HW SW1)", part: "PTS526SK15SMTR2 LFS", lcsc: C2689521, value: "tactile switch SPST-NO, SMT gull wing, 4 terminals", pins: [1, 2, 3, 4], ds: state/datasheets/pts526.md,
+           note: "2 logical contacts; a 4-pad tactile switch pairs its pads internally: take the pairing from the part's datasheet. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): C&K PTS526SK15SMTR2 LFS, 5.2 x 5.2 x 1.5 mm, 250 gf, 200,000 operations, 12 V DC 50 mA, -40 to +85 C (pts526.md, p.1). PINS CHANGED from two logical contacts to the part's four terminals: 1 and 2 are one contact, 3 and 4 the other (circuit diagram p.2, read on the rendered page), so 1 and 2 take the net the old pin 1 had and 3 and 4 the net the old pin 2 had. JLC stock 15,962 (Extended)"}
+  SW1802: {role: "RUN (reset) button (HW SW2)", part: "PTS526SK15SMTR2 LFS", lcsc: C2689521, value: "tactile switch SPST-NO, SMT gull wing, 4 terminals", pins: [1, 2, 3, 4], ds: state/datasheets/pts526.md, note: "as SW1801: PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): C&K PTS526SK15SMTR2 LFS, 5.2 x 5.2 x 1.5 mm, 250 gf, 200,000 operations, 12 V DC 50 mA, -40 to +85 C (pts526.md, p.1). PINS CHANGED from two logical contacts to the part's four terminals: 1 and 2 are one contact, 3 and 4 the other (circuit diagram p.2, read on the rendered page), so 1 and 2 take the net the old pin 1 had and 3 and 4 the net the old pin 2 had. JLC stock 15,962 (Extended)"}
   R1803: {role: "RUN button resistor to GND (HW R4)", value: "1k 1% 0402", pins: [1, 2]}
 
   # ---- B18: reset supervisor. tps3840.md section 2 (p.4) for pins, section 8 "Dome A circuit proposed", CONCERNS 1 to 6
@@ -140,8 +140,8 @@ components:
   TP1803: {role: "debug UART TX pad (MCU output)", pins: [1]}
   TP1804: {role: "debug UART RX pad (MCU input)", pins: [1]}
   TP1805: {role: "ground pad beside the UART pads", pins: [1]}
-  D1802: {role: "status LED, lit when LED_STATUS is high", part: TBD, lcsc: TBD, pins: [A, K], ds: MISSING}
-  R1805: {role: "status LED series resistor", value: "1k 1% 0402 (at most 3.47 mA even with Vf = 0; final value with the LED choice)", pins: [1, 2]}
+  D1802: {role: "status LED, lit when LED_STATUS is high", part: KT-0603R, lcsc: C2286, value: "red LED 0603, VF 1.8 to 2.4 V at 20 mA", pins: [A, K], ds: state/datasheets/kt-0603r.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Hubei KENTO KT-0603R, red, 0603, 1.6 x 0.8 x 0.6 mm; terminal 1 = anode (+), terminal 2 = cathode, green mark at the cathode end (kt-0603r.md, p.2 drawing read on the rendered page). VF 1.8 to 2.4 V at 20 mA, IF 25 mA max, VR 5 V, -40 to +85 C (p.3). JLC Basic, stock 8,292,006"}
+  R1805: {role: "status LED series resistor", value: "1k 1% 0402 (at most 3.47 mA even with Vf = 0; with KT-0603R, PROPOSED 2026-11-30: 0.9 to 1.5 mA at 3.3 V for VF 2.4 to 1.8 V, the 20 mA figures, kt-0603r.md p.3)", pins: [1, 2]}
 
 nets:
   # ---- supplies
@@ -238,7 +238,8 @@ nets:
       - R1802.2
       - D1801.2    # GND (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8)
       # buttons, supervisor GND (tps3840.md pin 3), SWD pad 2, UART ground pad, LED
-      - SW1801.2
+      - SW1801.3
+      - SW1801.4
       - R1803.2
       - U1801.3
       - C1801.2
@@ -267,11 +268,11 @@ nets:
   MCU_QSPI_SD3:  {class: signal, v: 3.47, pins: [U801.70, U802.7]}
   MCU_QSPI_SS:   {class: signal, v: 3.47, pins: [U801.75, R804.1, R806.1], note: "boot strap: nothing else on this net (rp2350a.md CONCERN 13)"}
   MCU_FLASH_SS:  {class: signal, v: 3.47, pins: [R804.2, U802.1, R805.2]}
-  MCU_USB_BOOT:  {class: signal, v: 3.47, pins: [R806.2, SW1801.1], note: "BOOTSEL button side of the 1 k (HW net ~USB_BOOT)"}
+  MCU_USB_BOOT:  {class: signal, v: 3.47, pins: [R806.2, SW1801.1, SW1801.2], note: "BOOTSEL button side of the 1 k (HW net ~USB_BOOT)"}
 
   # ---- RUN (rp2350b.md pin 35; HW p.23; tps3840.md pin 1 RESET open-drain). Internal pull-up about 50 k to IOVDD is the pull-up (DS p.18)
-  MCU_RUN:     {class: signal, v: 3.47, pins: [U801.35, SW1802.1, U1801.1, R1804.2, TP1802.1, J1802.4]}
-  MCU_RUN_BTN: {class: signal, v: 3.47, pins: [SW1802.2, R1803.1]}
+  MCU_RUN:     {class: signal, v: 3.47, pins: [U801.35, SW1802.1, SW1802.2, U1801.1, R1804.2, TP1802.1, J1802.4]}
+  MCU_RUN_BTN: {class: signal, v: 3.47, pins: [SW1802.3, SW1802.4, R1803.1]}
   MCU_SUP_CT:  {class: signal, v: 3.47, pins: [U1801.5, C1802.1], note: "abs max 5.5 V (tps3840.md p.5)"}
 
   # ---- SWD (rp2350b.md pins 33, 34; header order from HW p.23 J4)

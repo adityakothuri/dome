@@ -29,7 +29,11 @@ Status: PREPARATION ONLY. The board outline is not confirmed (state/floorplan.md
 | `conn_pv` | B02 | 1 | 15.3 x 21.4 | 327 | 327 | 100 % | 10.0 (J201) | J201 10.0 |  |
 | `conn_spare` | B13 | 1 | 7.2 x 12.8 | 92 | 92 | 100 % | 8.8 (J1301) | none | used 2 times |
 | `conn_starlink` | B12 | 2 | 10.2 x 19.8 | 202 | 189 | 93 % | 8.8 (J1201) | none |  |
-| `ui_small` | B08+B14+B16+B17 | 54 | 45.6 x 38.9 | 1772 | 1167 | 66 % | 7.0 (C1403) | none |  |
+| `ui_audiomoth` | B14 | 14 | 42.8 x 10.4 | 445 | 270 | 61 % | 7.0 (C1403) | none |  |
+| `ui_button` | B17 | 11 | 11.2 x 11.4 | 129 | 94 | 73 % | 4.2 (J1701) | none |  |
+| `ui_coin` | B08 | 1 | 30.1 x 16.2 | 488 | 488 | 100 % | 5.3 (BT901) | none |  |
+| `ui_env` | B16 | 18 | 27.9 x 7.7 | 213 | 130 | 61 % | 4.2 (J1601) | none |  |
+| `ui_usb` | B08 | 10 | 15.0 x 15.5 | 232 | 186 | 80 % | 3.3 (J1801) | none |  |
 
 Fill = courtyard sum / bounding box. Mega prompt 19.1 budgets courtyard sum x 1.5 per block, i.e. a fill of 67 % or less; a module above that has less than the budgeted routing room inside its own box and needs it from the corridor beside it.
 
@@ -47,10 +51,10 @@ Fill = courtyard sum / bounding box. Mega prompt 19.1 budgets courtyard sum x 1.
 | SLSW | 300 | `b12_switch` | 451 | 346 | underestimated 1.5 times (short by 151 mm2) |
 | SL | 600 | `b12_boost_a` | 1840 | 1405 | underestimated 3.1 times (short by 1240 mm2) |
 | MCU | 400 | `b08_mcu`, `b04_shared` | 1134 | 735 | underestimated 2.8 times (short by 734 mm2) |
-| MCU2 + BTN | 330 | `ui_small` | 1772 | 1751 | underestimated 5.4 times (short by 1442 mm2) |
+| MCU2 + BTN | 330 | `ui_coin`, `ui_usb`, `ui_audiomoth`, `ui_env`, `ui_button` | 1507 | 1751 | underestimated 4.6 times (short by 1177 mm2) |
 | SP | 280 | `b13_spares` | 368 | 425 | underestimated 1.3 times (short by 88 mm2) |
 | SHT | 30 | `b15_sht40` | 8 | 10 | overestimated (22 mm2 spare) |
-| **Total** | **4420** | | **12751** | **11196** | 2.9 times |
+| **Total** | **4420** | | **12486** | **11195** | 2.8 times |
 
 Connector groups (not in the region needs; the floorplan counts 1330 mm2 for 'connectors and their set-back strips'): `conn_battery` 274 mm2 on the board; `conn_dock` 170 mm2 on the board; `conn_pi` 442 mm2 on the board; `conn_pv` 377 mm2 on the board; `conn_spare` 94 mm2 on the board; `conn_starlink` 205 mm2 on the board. Sum 1562 mm2.
 
@@ -180,10 +184,20 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - S side must be a board edge with 19.85 mm of free room past it (BOARD_SHAPE_REQUIREMENTS section 2); a rest under the board behind the plug group, but not under the pin rows.
 - High-current ports: SL_OUT on N (2.2 A, 0.6 mm); GND on N (2.2 A, 0.6 mm)
 
-**`ui_small`** (Small connectors and UI: coin cell, service USB-C, buttons, LED, AudioMoth port, env sensor port, panel button)
-- Coin cell: 20 mm of free slide-out room on its W side at the height of the holder (5.3 mm), or a board edge there.
-- USB-C mating face (N side of its group) toward free space for a plug with the lid off; GH headers need 7.3 mm mated height and finger room above.
-- Quiet region near the MCU; the USB pair to the MCU should be short and over unbroken ground.
+**`ui_audiomoth`** (AudioMoth port: lead header, Pi USB data header, VBUS switch)
+- J1401 at the end where the AudioMoth lead arrives; J1402 takes the USB data cable from a Pi USB socket; 7.3 mm mated height, finger room above.
+
+**`ui_button`** (Panel button + LED ring header with ESD and LED switch)
+- J1701 at the end where the panel button lead arrives; 7.3 mm mated height.
+
+**`ui_coin`** (Coin cell holder (RTC backup))
+- 20 mm of free slide-out room on the W side at the height of the holder (5.3 mm), or a board edge there. Conformal-coat keep-out (16.2).
+
+**`ui_env`** (Env sensor port: lead header, ESD, I2C isolator, 3.3 V switch)
+- J1601 at the end where the env sensor lead arrives; 7.3 mm mated height.
+
+**`ui_usb`** (Service USB-C with ESD, BOOTSEL / RUN buttons, status LED)
+- USB-C mating face (N side) toward free space for a plug with the lid off; the pair to the MCU short and over unbroken ground.
 
 ## 5. Problems found
 

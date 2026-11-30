@@ -79,20 +79,68 @@ def ui():
     m.flow(["R1607", "R1608", "R1606", "R1609", "R1604", "R1605", "C1602", "C1603", "R1601", "R1602", "R1603", "TP1601"], env[0], env[1] - 0.1, env[2] - env[0],
            "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad")
     m.flow(["R1701", "R1702", "Q1701", "R1703", "R1704", "R1705", "C1701"], m.rect("J1701")[0], m.rect("D1701")[1] - 0.1, 11.7, "LED feed and series resistors, LED low-side switch, button series resistor, pull-up and debounce capacitor")
-    bx = m.box(list(m.parts))
-    m.port("USB D+ / D- to the MCU (90 ohm pair)", m.parts["D1801"]["x"], bx[3], "N")
-    m.port("+5V_PI (AudioMoth VBUS source)", bx[2], m.parts["U1401"]["y"], "E", 0.5, 0.3, "0.5 A limit (B14); track 0.3 mm or wider")
-    m.port("+3V3_AON, I2C_A, AM_EN / ENV_EN / AUX_FLT_N / BTN_N / BTN_LED / LED_STATUS, VBACKUP to the RTC", (bx[0] + bx[2]) / 2, bx[1], "S")
-    for j in ("J1401", "J1402", "J1601", "J1701"):
-        r = m.rect(j)
-        m.keepout("%s: plug from above, 7.3 mm mated (connectors.md slot 7); coating keep-out" % j, r[0], r[1], r[2], r[3])
-    m.note("One module for convenience; it is four independent groups (coin cell; USB-C + buttons + LED; AudioMoth port; env port + panel button) that may be separated when the outline is known. Inside each group the ESD part sits at its header (mega prompt 16.2).")
-    m.note("NOT FOUND sizes in this module: SW1801 / SW1802 (TBD), D1802 (TBD), C1403 (TBD), GH land depth. The intent names top-entry BMxxB-GHS-TBT headers; connectors.md slot 7 documents the side-entry SM04B and gives the top-entry height (4.25) and depth (4.05) only.")
-    m.note("BT901 operating range is -25 C (connectors.md slot 9 verdict) and the holder is 30.1 mm long over its pads: it did not fit the floorplan's MCU2 region in either direction (CRITIC C3).")
-    m.need("Coin cell: 20 mm of free slide-out room on its W side at the height of the holder (5.3 mm), or a board edge there.")
-    m.need("USB-C mating face (N side of its group) toward free space for a plug with the lid off; GH headers need 7.3 mm mated height and finger room above.")
-    m.need("Quiet region near the MCU; the USB pair to the MCU should be short and over unbroken ground.")
-    return m
+    return split_ui(m)
+
+
+# The five groups of the former single module `ui_small`. Its note said: "it is four independent groups (coin cell;
+# USB-C + buttons + LED; AudioMoth port; env port + panel button) that may be separated when the outline is known."
+# They are separated here (30 Nov, floorplan packing): the lead headers must sit where their leads arrive
+# (CRITIC 2026-11-29_floorplan H6), which one 45.6 x 38.9 mm box cannot do. Env port and panel button are split as
+# well: they share no part and their leads arrive at different places. Part positions inside each group are
+# unchanged from the single module (same construction above), so every ESD part is still at its header.
+UI_GROUPS = [
+    ("ui_coin", "B08", "Coin cell holder (RTC backup)", ["BT901"]),
+    ("ui_usb", "B08", "Service USB-C with ESD, BOOTSEL / RUN buttons, status LED",
+     ["J1801", "D1801", "R1801", "R1802", "TP1801", "SW1801", "SW1802", "R1803", "D1802", "R1805"]),
+    ("ui_audiomoth", "B14", "AudioMoth port: lead header, Pi USB data header, VBUS switch",
+     ["J1401", "D1401", "J1402", "C1403", "U1401", "C1401", "C1402", "C1404", "R1401", "R1402", "R1403", "R1404", "TP1401", "TP1402"]),
+    ("ui_env", "B16", "Env sensor port: lead header, ESD, I2C isolator, 3.3 V switch",
+     ["J1601", "D1601", "U1602", "C1604", "U1601", "C1601", "R1607", "R1608", "R1606", "R1609", "R1604", "R1605", "C1602", "C1603",
+      "R1601", "R1602", "R1603", "TP1601"]),
+    ("ui_button", "B17", "Panel button + LED ring header with ESD and LED switch",
+     ["J1701", "D1701", "D1702", "D1703", "R1701", "R1702", "Q1701", "R1703", "R1704", "R1705", "C1701"]),
+]
+
+
+def split_ui(whole):
+    out = []
+    used = set()
+    for name, block, title, refs in UI_GROUPS:
+        g = Module(name, block, title)
+        for r in refs:
+            g.parts[r] = dict(whole.parts[r])
+            used.add(r)
+        g.dec = [d for d in whole.dec if d["cap"] in refs]
+        bx = g.box(refs)
+        for j in refs:
+            if j.startswith("J") and g.parts[j]["kind"].startswith("GH_"):
+                r = g.rect(j)
+                g.keepout("%s: plug from above, 7.3 mm mated (connectors.md slot 7); coating keep-out" % j, r[0], r[1], r[2], r[3])
+        if name == "ui_coin":
+            g.keepout("coin cell slide-out room, about 20 mm (connectors.md section 13): free at 5.3 mm height on the W side, or a board edge there", bx[0] - 20.0, bx[1], bx[0], bx[3])
+            g.port("VBACKUP to the RTC", bx[2], (bx[1] + bx[3]) / 2, "E")
+            g.need("20 mm of free slide-out room on the W side at the height of the holder (5.3 mm), or a board edge there. Conformal-coat keep-out (16.2).")
+            g.note("BT901 operating range is -25 C (connectors.md slot 9 verdict); the holder is 30.1 mm long over its pads (CRITIC C3).")
+        elif name == "ui_usb":
+            g.port("USB D+ / D- to the MCU (90 ohm pair)", g.parts["D1801"]["x"], bx[3], "N")
+            g.port("BOOTSEL / RUN / LED_STATUS, +3V3_AON", (bx[0] + bx[2]) / 2, bx[1], "S")
+            g.need("USB-C mating face (N side) toward free space for a plug with the lid off; the pair to the MCU short and over unbroken ground.")
+            g.note("NOT FOUND sizes: SW1801 / SW1802 (TBD), D1802 (TBD). J1801 is the right-angle HRO TYPE-C-31-M-12 of the netlist (CRITIC M1: a vertical part would be a part change).")
+        elif name == "ui_audiomoth":
+            g.port("+5V_PI (AudioMoth VBUS source)", bx[2], g.parts["U1401"]["y"], "E", 0.5, 0.3, "0.5 A limit (B14); track 0.3 mm or wider")
+            g.port("AM_EN / AUX_FLT_N, +3V3_AON", (bx[0] + bx[2]) / 2, bx[1], "S")
+            g.need("J1401 at the end where the AudioMoth lead arrives; J1402 takes the USB data cable from a Pi USB socket; 7.3 mm mated height, finger room above.")
+            g.note("NOT FOUND sizes: C1403 (TBD), GH land depth. Top-entry BMxxB-GHS-TBT headers: connectors.md slot 7 gives the top-entry height (4.25) and depth (4.05) only.")
+        elif name == "ui_env":
+            g.port("I2C_A, ENV_EN, +3V3_AON", (bx[0] + bx[2]) / 2, bx[1], "S")
+            g.need("J1601 at the end where the env sensor lead arrives; 7.3 mm mated height.")
+        else:
+            g.port("BTN_N / BTN_LED, +3V3_AON", (bx[0] + bx[2]) / 2, bx[1], "S")
+            g.need("J1701 at the end where the panel button lead arrives; 7.3 mm mated height.")
+        g.note("One of the five groups split out of the former `ui_small` module; inside the group the ESD part sits at its header (mega prompt 16.2).")
+        out.append(g)
+    assert used == set(whole.parts), sorted(set(whole.parts) - used)
+    return out
 
 
 def modules():
@@ -117,5 +165,4 @@ def modules():
              [("SPn_OUT (circuit 2)", 1.0, 3.4, 1.1), ("GND (circuit 1)", -1.0, 3.4, 1.1)],
              "spare output header on its edge, directly in front of its eFuse",
              instances=[{"name": "spare 1", "ref_offset": 0}, {"name": "spare 2", "ref_offset": 1}], notes=UFN),
-        ui(),
-    ]
+    ] + ui()

@@ -33,7 +33,7 @@ components:
   C304: {role: "enable delay: 0.2 to 0.6 s after the loop closes before U301 may drive the gates (the plug's power pins must land first); FETs open 1.0 to 1.6 s after the plug is pulled", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2],
          note: "sees 4.9 V (8.7 V at the bus clamp); -4.9 V with a reversed pack (ceramic). EN may follow VS negative: lm74502.md section 3, p.4"}
   JP301: {role: "loop bridge on the board, solder jumper, NORMALLY OPEN: closes the plug-present loop for bench work without the harness, or as the fallback if the 4-circuit plug is not used", pins: [1, 2],
-          note: "CLOSED = the stage behaves as before the redesign for a pack plugged onto a live bus (enhanced FETs at an empty connector): calcs/battery_input_stage.md section 6 item 2. Silkscreen must say so"}
+          note: "CLOSED = the stage behaves as before the redesign for a pack plugged onto a live bus (enhanced FETs at an empty connector): calcs/battery_input_stage.md section 6 item 2. Silkscreen must say so. PROPOSED 2026-11-30: copper only, KiCad Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm (state/footprints.md group F); no purchased part. Loop current is microamps through 220 k"}
   C301: {role: "U301 charge pump capacitor, VCAP to VS", value: "0.47 uF 50 V X7R 0603", pins: [1, 2],
          note: "F-35, calcs/battery_side.md section 6: was 0.22 uF. C(VCAP) >= 10 x gate load (lm74502.md section 8, p.15): 22 nF + 6.6 nF + 8.1 nF = 36.8 nF with C303 counted (the calc's reading, not a datasheet statement). Driver start delay 5 to 19 ms"}
   # Inrush gate network (F-35; calcs/battery_side.md section 6). Connection exactly as LM74502 datasheet Figure 8-2 (p.12; lm74502.md
@@ -69,7 +69,7 @@ components:
   # --- B5 battery monitor ---
   R501: {role: "bank current shunt", value: "1 mohm 1% 2512, 5 W at 70 C terminal temperature, +/-75 ppm/C", part: CSS2H-2512R-1L00F, lcsc: C4175647, pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md,
          note: "F-35, calcs/battery_side.md section 3: rated 5 W (was written '>= 2 W'), derating to zero at 170 C. 53 mW at 7.3 A, 225 mW at 15 A = 4.5 % (SNS-005 passes), 480 mW worst continuous. FOOTPRINT: Kelvin taps from the inner pad edges, with the part's own pad size (F-34)"}
-  U501: {role: "battery monitor", part: INA228AIDGSR, lcsc: TBD, pins: 10, ds: state/datasheets/ina228.md}
+  U501: {role: "battery monitor", part: INA228AIDGSR, lcsc: C2887910, pins: 10, ds: state/datasheets/ina228.md, note: "LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C2887910, Texas Instruments INA228AIDGSR, VSSOP-10, JLC stock 679 (Extended): above 500 but thin"}
   R502: {role: "IN+ filter", value: "10 ohm 1% 0603", pins: [1, 2]}
   R503: {role: "IN- filter", value: "10 ohm 1% 0603", pins: [1, 2]}
   C501: {role: "differential filter IN+ to IN-", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
@@ -87,7 +87,7 @@ components:
          note: "F-35, calcs/battery_side.md section 6. From R603 to GND. Sees up to 40 V (gate node at the bus clamp): 80 % of 50 V, in a surge only. B6 is the master cut: measure the turn-off time with R603 + C603 fitted. C601 stays 0.22 uF (2.2 nF + 2 x 6.6 nF = 15.4 nF, x 10 = 0.154 uF [calc])"}
   R601: {role: "LOAD_EN pull-down: loads OFF with a blank MCU (MCU-008)", value: "4.7k 1% 0402", pins: [1, 2], note2: "4.7 k since F-40: at the RP2350 pad erratum leak of 120 uA an 8.2 k pull-down leaves the pad near 1.0 V, above several enable thresholds; 4.7 k gives about 0.56 V. Bench check on a real part still owed"}
   R602: {role: "force-on jumper series resistor", value: "1k 1% 0402", pins: [1, 2]}
-  JP601: {role: "force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low wins", pins: [1, 2]}
+  JP601: {role: "force-on jumper, 2-pin 2.54 mm header, normally open (MCU-008). Works only while the MCU pin is high-impedance (blank MCU or MCU in reset): a pin driving low wins", pins: [1, 2], note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): XFCN PZ254V-11-02P, C492401, 1 x 2 pin header 2.54 mm, 3 A, -40 to +105 C (state/datasheets/pz254v-11-02p.md, drawing p.1); signal only (3.47 V through 1 k). Fitted without a shunt; JLC stock 833,960 (Extended, through-hole)"}
   TP601: {role: "test point VLOAD", pins: [1]}
 nets:
   # J301 circuit order: intent choice (see component note). calcs/battery_input_stage.md 3.1

@@ -31,7 +31,7 @@ REGIONS = [
     ("SLSW", 300, ["b12_switch"]),
     ("SL", 600, ["b12_boost_a"]),
     ("MCU", 400, ["b08_mcu", "b04_shared"]),
-    ("MCU2 + BTN", 300 + 30, ["ui_small"]),
+    ("MCU2 + BTN", 300 + 30, ["ui_coin", "ui_usb", "ui_audiomoth", "ui_env", "ui_button"]),
     ("SP", 280, ["b13_spares"]),
     ("SHT", 30, ["b15_sht40"]),
 ]
