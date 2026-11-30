@@ -12,36 +12,39 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 W, H = 174.0, 66.5
 # plug room on the lower edge (CAD_SYNC exchange 16, 17): open bays either side of the Pi, plugs pass over the Pi
 # except over its sockets
-STRETCH = [("bay R (to Xb 28), then over the Pi", 0, 120, True), ("Pi sockets, no plugs", 120, 145, False), ("bay L", 145, 174, True)]
+STRETCH = [("bay R (to Xb 28), then over the Pi", 0, 98.5, True), ("Pi sockets and their plugs: no plugs from this board", 98.5, 145, False), ("bay L", 145, 174, True)]
 CONN = [
     ("Dock R", 8.5, 13.9, 3.5, 12.8, "Mini-Fit Jr 2 ckt 39-30-1020"),
     ("PV", 16.0, 29.8, 3.5, 12.8, "Mini-Fit Jr 2x3 39-30-1060"),
-    ("Battery A", 33.0, 42.6, 3.5, 12.8, "Mini-Fit Jr 2x2 39-30-1040"),
-    ("Pi harness", 63.0, 87.7, 7.0, 12.3, "Micro-Fit 14 ckt 43045-1401"),
-    ("Starlink", 90.0, 99.7, 0.5, 12.3, "Micro-Fit 2x2 43045-0400"),
-    ("Spare 1", 101.5, 108.2, 0.5, 12.3, "Micro-Fit 2 ckt 43045-0200"),
-    ("Spare 2", 109.7, 116.4, 0.5, 12.3, "Micro-Fit 2 ckt 43045-0200"),
-    ("Dock L", 159.5, 164.9, 3.5, 12.8, "Mini-Fit Jr 2 ckt 39-30-1020"),
+    ("Battery A", 32.0, 41.6, 3.5, 12.8, "Mini-Fit Jr 2x2 39-30-1040"),
+    ("Pi harness", 60.5, 85.2, 7.0, 12.3, "Micro-Fit 14 ckt 43045-1401"),
+    ("Starlink", 87.5, 97.2, 0.5, 12.3, "Micro-Fit 2x2 43045-0400"),
+    ("Spare 1", 146.0, 152.7, 0.5, 12.3, "Micro-Fit 2 ckt 43045-0200"),
+    ("Spare 2", 154.2, 160.9, 0.5, 12.3, "Micro-Fit 2 ckt 43045-0200"),
+    ("Dock L", 163.0, 168.4, 3.5, 12.8, "Mini-Fit Jr 2 ckt 39-30-1020"),
 ]
 R = [
+    ("BTN", "B17 button header", 1, 8, 22, 30, "#b8d4f2", 30, "small top-entry header for the panel button and its LED (lead arrives at this end)"),
     ("PV", "B2 PV protection", 8, 24, 20, 37, "#f4d9a0", 190, "PV fuse, 54 V TVS, reverse FET, gate zener"),
     ("P1", "B4 port for dock R", 8, 24, 37, 56, "#f7e7a6", 270, "switch FETs, shunt, sense, trip; header 25 mm away"),
     ("CHGI", "B1 charger input capacitors", 24, 44, 46, 60, "#f2b8b8", 140, "12 mm input polymers (outside the pedestal), input sense resistor"),
     ("HUB", "B3, B5, B6 battery hub", 26, 46, 20, 46, "#e0c8f0", 400, "fuse holder, input stage, bank shunt + INA228, load disconnect; battery header directly below"),
     ("CHG", "B1 MPPT charger", 46, 74, 20, 49, "#f2b8b8", 760, "BQ25756, 4 FETs, 10 uH inductor, output capacitors, battery sense resistor"),
-    ("AON", "B7 always-on 3.3 V", 46, 60, 49, 60, "#cfe8c4", 130, "diode-OR, LM5163, inductor"),
+    ("AON", "B7 always-on 3.3 V", 46, 60, 49, 59, "#cfe8c4", 130, "diode-OR, LM5163, inductor"),
     ("PI5V", "B10 Pi 5 V", 74, 92, 20, 42, "#f2b8b8", 320, "TPS56837, inductor, ideal-diode FET, link; directly behind the Pi header"),
     ("SLSW", "B12 Starlink input switch", 74, 92, 42, 59, "#f2b8b8", 300, "LM74910, 2 FETs, sense resistor"),
     ("SL", "B12 30 V boost", 92, 118, 20, 46, "#f2b8b8", 600, "LM5123, 2 FETs, inductor, output capacitors, selector link, output TVS at the header"),
-    ("SP", "B13 spare outputs", 118, 130, 20, 46, "#d8d8d8", 280, "2 x TPS16630, buffer, freewheel diodes"),
-    ("MCU", "B8 MCU, B9 RTC", 130, 150, 20, 42, "#b8d4f2", 400, "RP2350B, flash, crystal, core regulator, supervisor"),
-    ("MCU2", "B9, B14 to B18", 126, 150, 3, 20, "#b8d4f2", 330, "coin cell, small top-entry headers (env, AudioMoth, button, NTC x3, Pi USB), vertical service USB-C, buttons, LED"),
-    ("P2", "B4 port for dock L", 152, 168, 20, 40, "#f7e7a6", 270, "same circuit as P1; header directly below"),
-    ("SHT", "B15 box humidity sensor", 164, 172, 46, 56, "#cfe8c4", 30, "SHT40 behind slots, far from the hot zone"),
+    ("MCU", "B8 MCU, B9 RTC", 120, 146, 20, 42, "#b8d4f2", 400, "RP2350B, flash, crystal, core regulator, supervisor"),
+    ("MCU2", "B9, B14 to B18", 126, 144, 3, 20, "#b8d4f2", 300, "coin cell, small top-entry headers (env, AudioMoth, NTC x3, Pi USB), vertical service USB-C, buttons, LED"),
+    ("SP", "B13 spare outputs", 148, 166, 20, 36, "#d8d8d8", 280, "2 x TPS16630, buffer, freewheel diodes; headers directly below"),
+    ("P2", "B4 port for dock L", 148, 166, 36, 52, "#f7e7a6", 270, "same circuit as P1; header 20 mm away"),
+    ("SHT", "B15 box humidity sensor", 152, 160, 54, 62, "#cfe8c4", 30, "SHT40 behind slots, far from the hot zone"),
 ]
-SCREW = [("H1", 3.5, 3.5), ("H2", 170.5, 3.5), ("H3", 3.5, 63), ("H4", 170.5, 63), ("H5", 58, 3.5), ("H6", 122, 3.5), ("H7", 87, 63)]
+SCREW = [("H1", 3.5, 3.5), ("H2", 170.5, 24), ("H3", 3.5, 63), ("H4", 170.5, 63), ("H5", 56, 3.5), ("H6", 122, 3.5), ("H7", 87, 63)]
+# lid-screw bosses overhang the top edge (CAD_SYNC exchange 18): nothing taller than 1.4 mm here
+LOW = [(44, 54, 59.5, 66.5), (120, 130, 59.5, 66.5)]
 SCREW_R = 3.25
-REST = [(11, 20), (23, 20), (38, 20), (75, 22), (95, 16), (105, 16), (113, 16), (162, 20)]
+REST = [(11, 20), (23, 20), (37, 20), (73, 22), (92, 16), (149, 16), (158, 16), (166, 20)]
 HOT = (46, 118, 20, 49)
 TALL = []
 
@@ -60,6 +63,8 @@ for i, (na, a) in enumerate(boxes):
         if a[0] < sx + SCREW_R and sx - SCREW_R < a[1] and a[2] < sy + SCREW_R and sy - SCREW_R < a[3]:
             errs.append(f"{na} covers screw {sn}")
 for r in R:
+    for k in LOW:
+        if ov((r[2], r[3], r[4], r[5]), k): errs.append(f"{r[0]} enters a lid-boss low zone")
     area = (r[3] - r[2]) * (r[5] - r[4])
     if r[7] > area: errs.append(f"{r[0]}: need {r[7]} > area {area:.0f}")
 
@@ -79,6 +84,8 @@ for n, x0, x1, sb, d, part in CONN:
     o.append(f'<rect x="{X(x1)}" y="{Y(sb)}" width="{(x1 - x0) * S}" height="{sb * S}" fill="#999" fill-opacity="0.5"/>')
     o.append(f'<text transform="translate({X(x1) + 11},{Y(sb + 1)}) rotate(-90)" fill="white" font-size="9">{n}</text>')
 o.append(f'<rect x="{X(HOT[1])}" y="{Y(HOT[3])}" width="{(HOT[1] - HOT[0]) * S}" height="{(HOT[3] - HOT[2]) * S}" fill="none" stroke="#c00" stroke-width="2" stroke-dasharray="8 5"/>')
+for k in LOW:
+    o.append(f'<rect x="{X(k[1])}" y="{Y(k[3])}" width="{(k[1] - k[0]) * S}" height="{(k[3] - k[2]) * S}" fill="#888" fill-opacity="0.35" stroke="#444" stroke-dasharray="3 3"/>')
 for sn, sx, sy in SCREW:
     o.append(f'<circle cx="{X(sx)}" cy="{Y(sy)}" r="{SCREW_R * S}" fill="white" stroke="black"/><circle cx="{X(sx)}" cy="{Y(sy)}" r="{1.6 * S}" fill="black"/>')
 for rx, ry in REST:
@@ -114,12 +121,13 @@ T += [f"| | **Total** | | | **{tot:.0f}** | **{need}** | {100 * need / tot:.0f} 
       f"- Pedestal zone asked for: Xb {HOT[0]} to {HOT[1]}, Yb {HOT[2]} to {HOT[3]} (9.0 mm above the board; 7.5 over the charger and boost inductors; blocks to 2.0 over the FET groups; positions after placement).",
       "- Tall parts outside the pedestal: charger input capacitors (12.0 mm) in CHGI, fuse in its holder (up to 15.0 mm, 0.5 mm under the 15.5 mm limit: seated height must be measured) in HUB, connectors (11.6 mm mated).", "",
       "## Power flow", "",
-      "PV header (right end) -> PV protection -> charger -> battery hub right beside it, with the battery A header directly below the hub. From the hub the load bus runs left along the board to the Pi buck (30 mm), the Starlink switch and boost (30 to 50 mm) and the spare switches (75 mm). Port 1 sits beside the PV block near its dock header; port 2 is at the left end by its header, 110 mm of bank bus from the hub. The top 18 mm of the board (Yb 48 to 66.5) is left mostly free for these bus pours, test points and the fallback links.", "",
+      "PV header (right end) -> PV protection -> charger -> battery hub right beside it, with the battery A header directly below the hub. From the hub the load bus runs left along the board to the Pi buck (30 mm), the Starlink switch and boost (30 to 50 mm) and the spare switches (110 mm). Port 1 sits beside the PV block near its dock header; port 2 and the spare switches are at the left end by their headers, 110 mm of bus from the hub. The top 18 mm of the board (Yb 48 to 66.5) is left mostly free for these bus pours, test points and the fallback links.", "",
       "## Weak points of this arrangement", "",
       "- Port 2 is 110 mm of bank bus from the hub (7 A): a wide pour on the top band; drop to be sized in `calcs/trace_widths`.",
       "- Charger input capacitors (12 mm) sit above the hub, 20 mm from the charger's input FETs: the hot loop must close through ceramics at the FETs, the polymers are bulk only.",
       "- The PV block and port 1 share the right end with the dock and PV headers: 52 V and battery-voltage nets are neighbours there; creepage to be set in the rules.",
-      "- Seven screws: two of CAD's provisional positions clash with headers and were moved (lower edge Xb 116 -> 122; added top-middle 87, 63).",
+      "- No plug can leave the lower edge between Xb 98.5 and 145 (the Pi's sockets and the plugs that go into them), so both spare headers sit in bay L and the Starlink header ends 1.3 mm short of that band.",
+      "- Seven screws: lower edge at Xb 56 and 122, top-middle (87, 63), and the lower-left one moved up to (170.5, 24) to make room in bay L. Grey hatched: lid-screw bosses over the top edge, parts under 1.4 mm only.",
       "", f"CHECK: {'PASS' if not errs else errs}"]
 (ROOT / "state/floorplan.md").write_text("\n".join(T) + "\n")
 print("\n".join(T[-1:])); print(f"regions {tot:.0f} mm2, need {need}, connectors {conn_a:.0f}")

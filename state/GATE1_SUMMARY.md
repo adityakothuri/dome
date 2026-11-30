@@ -54,9 +54,9 @@ Independent checks run on it (reports in `state/CRITIC/`):
 
 The outline is the enclosure's approved ground truth (D-018, from the enclosure session's D19): **174 x 66.5 mm**, 15.5 mm over the board, 3.5 mm under it. All connectors sit on the lower long edge, right-angle, set back 0.5 to 7 mm so plug and wire fit. Circuits need about 4,420 mm2 and have 5,280 mm2 of regions on an 11,571 mm2 board, so the top band stays free for bus copper, test points and the fallback links.
 
-Order along the connector edge, right to left: dock R, PV, battery A, Pi harness, Starlink, two spares, (no plugs over the Pi's sockets), dock L. Behind them: PV protection and port 1 at the right end; the battery hub directly behind the battery header; the charger beside the hub; the Pi regulator behind the Pi header; the Starlink switch and boost; spares; processor; port 2 at the left end. The charger, Pi regulator and boost form the hot zone under the lid pedestal (Xb 46 to 118, Yb 20 to 49).
+Order along the connector edge, right to left: dock R, PV, battery A, Pi harness, Starlink, (no plugs from Xb 98.5 to 145, over the Pi's sockets), two spares, dock L. Behind them: PV protection and port 1 at the right end; the battery hub directly behind the battery header; the charger beside the hub; the Pi regulator behind the Pi header; the Starlink switch and boost; processor; spares and port 2 at the left end. The charger, Pi regulator and boost form the hot zone under the lid pedestal (Xb 46 to 118, Yb 20 to 49).
 
-Weak points: port 2 is 110 mm of bus from the hub; the charger's tall input capacitors sit 20 mm from its input FETs; 52 V and battery nets are neighbours at the right end. Battery A is now the 84 Wh bar pack (PR-CU-R567) and the wings are LF-H packs; the netlist and calcs are updated for that only in part (D-018 lists what is still to do).
+Weak points: port 2 and the spare switches are 110 mm of bus from the hub; the Starlink header ends 1.3 mm short of the Pi's socket block; the charger's tall input capacitors sit 20 mm from its input FETs; 52 V and battery nets are neighbours at the right end. Battery A is now the 84 Wh bar pack (PR-CU-R567) and the wings are LF-H packs; the netlist and calcs are updated for that only in part (D-018 lists what is still to do).
 
 ## 5. Layer count
 
