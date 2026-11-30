@@ -1,0 +1,654 @@
+{
+ "option": "Q",
+ "arrangement": "Q",
+ "title": "as the envelope has it: battery A, PV and dock R in bay R (brief comparison, partial)",
+ "board": {
+  "w": 174.0,
+  "h": 92.0
+ },
+ "one_sided": false,
+ "modules": [
+  {
+   "id": "conn_pv",
+   "module": "conn_pv",
+   "xb": 4.3,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "PV header at the outer end of bay R"
+  },
+  {
+   "id": "pv",
+   "module": "b02_pv",
+   "xb": 5.67,
+   "yb": 28.7,
+   "rot": 270,
+   "mirror": true,
+   "side": "top",
+   "why": "PV protection behind the PV header"
+  },
+  {
+   "id": "charger",
+   "module": "b01_charger_b",
+   "xb": 4.29,
+   "yb": 45.25,
+   "rot": 0,
+   "mirror": true,
+   "side": "top",
+   "why": "charger (same-side variant) over the PV block and the hub: PV in at the bottom right corner, output at the bottom left corner straight down into the hub"
+  },
+  {
+   "id": "hub",
+   "module": "b03_hub",
+   "xb": 31.19,
+   "yb": 25.5,
+   "rot": 0,
+   "mirror": true,
+   "side": "top",
+   "why": "hub in one line behind bay R: its charger node directly under the charger's output link"
+  },
+  {
+   "id": "conn_battery",
+   "module": "conn_battery",
+   "xb": 30.11,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A header in bay R / the Pi SD-end stretch (to Xb 40.4)"
+  },
+  {
+   "id": "conn_dockR",
+   "module": "conn_dock",
+   "xb": 19.61,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock R header between the PV and battery headers",
+   "instance": "R"
+  },
+  {
+   "id": "conn_spare1",
+   "module": "conn_spare",
+   "xb": 40.72,
+   "yb": -0.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "spare 1 header, parked",
+   "instance": "1"
+  },
+  {
+   "id": "conn_spare2",
+   "module": "conn_spare",
+   "xb": 49.18,
+   "yb": -0.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "spare 2 header, parked",
+   "instance": "2"
+  },
+  {
+   "id": "conn_pi",
+   "module": "conn_pi",
+   "xb": 57.64,
+   "yb": 4.5,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi harness header in the Pi stretch; the regulator cannot stand behind it (the hub is there)"
+  },
+  {
+   "id": "pi",
+   "module": "b10_pi_a",
+   "xb": 94.12,
+   "yb": 20.3,
+   "rot": 0,
+   "mirror": true,
+   "side": "top",
+   "why": "Pi regulator left of the hub's load end: 30 mm from its header's + 5 V pins"
+  },
+  {
+   "id": "conn_dockL",
+   "module": "conn_dock",
+   "xb": 163.3,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock L header",
+   "instance": "L"
+  },
+  {
+   "id": "conn_starlink",
+   "module": "conn_starlink",
+   "xb": 145.6,
+   "yb": -0.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink header in bay L"
+  },
+  {
+   "id": "port2",
+   "module": "b04_port",
+   "xb": 151.45,
+   "yb": 25.5,
+   "rot": 90,
+   "mirror": true,
+   "side": "top",
+   "why": "port 2 standing over dock L",
+   "instance": "2"
+  },
+  {
+   "id": "boost",
+   "module": "b12_boost_a",
+   "xb": 81.69,
+   "yb": 61.85,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "30 V boost on the top edge left of the charger"
+  },
+  {
+   "id": "switch",
+   "module": "b12_switch",
+   "xb": 93.82,
+   "yb": 47.25,
+   "rot": 0,
+   "mirror": true,
+   "side": "top",
+   "why": "Starlink input switch in the strip under the boost, input end at the hub's load end"
+  },
+  {
+   "id": "button",
+   "module": "ui_button",
+   "xb": 158.95,
+   "yb": 58.7,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "panel button header at the left edge"
+  },
+  {
+   "id": "usb",
+   "module": "ui_usb",
+   "xb": 155.65,
+   "yb": 71.0,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "service USB-C on the left short edge"
+  },
+  {
+   "id": "port1",
+   "module": "b04_port",
+   "xb": 126.95,
+   "yb": 0.75,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "port 1 has no room behind dock R (PV block and hub fill bay R): parked in the pocket, 105 mm from its header",
+   "instance": "1"
+  },
+  {
+   "id": "sht",
+   "module": "b15_sht40",
+   "xb": 0.8,
+   "yb": 87.55,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "humidity sensor on the right short edge"
+  }
+ ],
+ "corridors": [
+  {
+   "id": "PV_CONN_P",
+   "net": "PV_CONN_P",
+   "layer": "top",
+   "from": {
+    "module": "conn_pv",
+    "port": "PV_CONN_P"
+   },
+   "to": {
+    "module": "pv",
+    "port": "PV_CONN_P"
+   },
+   "rects": [
+    {
+     "xb0": 5.95,
+     "yb0": 25.25,
+     "xb1": 9.05,
+     "yb1": 28.7,
+     "flow": "y"
+    }
+   ],
+   "why": "",
+   "ends": [
+    "conn_pv",
+    "pv"
+   ]
+  },
+  {
+   "id": "PV_NEG",
+   "net": "PV_NEG",
+   "layer": "top",
+   "from": {
+    "module": "conn_pv",
+    "port": "PV_NEG"
+   },
+   "to": {
+    "module": "pv",
+    "port": "PV_NEG"
+   },
+   "rects": [
+    {
+     "xb0": 12.13,
+     "yb0": 25.45,
+     "xb1": 17.45,
+     "yb1": 28.55,
+     "flow": "x"
+    }
+   ],
+   "why": "",
+   "ends": [
+    "conn_pv",
+    "pv"
+   ]
+  },
+  {
+   "id": "PV_POS",
+   "net": "PV_POS",
+   "layer": "top",
+   "from": {
+    "module": "pv",
+    "port": "PV_POS"
+   },
+   "to": {
+    "module": "charger",
+    "port": "PV_POS"
+   },
+   "rects": [
+    {
+     "xb0": 9.02,
+     "yb0": 43.98,
+     "xb1": 12.12,
+     "yb1": 45.25,
+     "flow": "y"
+    }
+   ],
+   "why": "",
+   "ends": [
+    "pv",
+    "charger"
+   ]
+  },
+  {
+   "id": "VBAT_SYS",
+   "net": "VBAT_SYS",
+   "layer": "top",
+   "from": {
+    "module": "charger",
+    "port": "VBAT_SYS"
+   },
+   "to": {
+    "module": "hub",
+    "port": "VBAT_SYS from"
+   },
+   "rects": [
+    {
+     "xb0": 75.99,
+     "yb0": 44.5,
+     "xb1": 79.49,
+     "yb1": 45.25,
+     "flow": "y"
+    }
+   ],
+   "why": "0.75 mm: the output link stands directly over the hub's charger node",
+   "ends": [
+    "charger",
+    "hub"
+   ]
+  },
+  {
+   "id": "BATA",
+   "net": "BATA",
+   "layer": "top",
+   "from": {
+    "module": "conn_battery",
+    "port": "battery +"
+   },
+   "to": {
+    "module": "hub",
+    "port": "alternative entry from below"
+   },
+   "rects": [
+    {
+     "xb0": 31.69,
+     "yb0": 25.25,
+     "xb1": 34.59,
+     "yb1": 25.5,
+     "flow": "y"
+    }
+   ],
+   "why": "",
+   "ends": [
+    "conn_battery",
+    "hub"
+   ]
+  },
+  {
+   "id": "PORT2",
+   "net": "PORT2",
+   "layer": "top",
+   "from": {
+    "module": "port2",
+    "port": "PORT+ to the dock"
+   },
+   "to": {
+    "module": "conn_dockL",
+    "port": "PORT+"
+   },
+   "rects": [
+    {
+     "xb0": 163.45,
+     "yb0": 25.25,
+     "xb1": 169.55,
+     "yb1": 25.5,
+     "flow": "y"
+    }
+   ],
+   "why": "",
+   "ends": [
+    "port2",
+    "conn_dockL"
+   ]
+  },
+  {
+   "id": "VLOAD_SL",
+   "net": "VLOAD",
+   "layer": "top",
+   "from": {
+    "module": "hub",
+    "port": "VLOAD alternative"
+   },
+   "to": {
+    "module": "switch",
+    "port": "VLOAD"
+   },
+   "rects": [
+    {
+     "xb0": 90.22,
+     "yb0": 44.5,
+     "xb1": 93.42,
+     "yb1": 59.85,
+     "flow": "y"
+    },
+    {
+     "xb0": 90.22,
+     "yb0": 56.65,
+     "xb1": 93.82,
+     "yb1": 59.85,
+     "flow": "x"
+    }
+   ],
+   "why": "16 mm riser at the hub's load end",
+   "ends": [
+    "hub",
+    "switch"
+   ]
+  },
+  {
+   "id": "VLOAD_PI",
+   "net": "VLOAD",
+   "layer": "inner",
+   "from": {
+    "module": "hub",
+    "port": "VLOAD alternative"
+   },
+   "to": {
+    "module": "pi",
+    "port": "VLOAD"
+   },
+   "rects": [
+    {
+     "xb0": 89.32,
+     "yb0": 44.6,
+     "xb1": 94.32,
+     "yb1": 50.0,
+     "flow": "y"
+    },
+    {
+     "xb0": 89.32,
+     "yb0": 45.0,
+     "xb1": 103.08,
+     "yb1": 50.0,
+     "flow": "x"
+    },
+    {
+     "xb0": 98.08,
+     "yb0": 45.0,
+     "xb1": 103.08,
+     "yb1": 50.0,
+     "flow": "y"
+    }
+   ],
+   "why": "INNER layer 2, 5.0 mm, 12 mm long",
+   "ends": [
+    "hub",
+    "pi"
+   ]
+  },
+  {
+   "id": "5V_PI",
+   "net": "5V_PI",
+   "layer": "top",
+   "from": {
+    "module": "pi",
+    "port": "+5V_PI"
+   },
+   "to": {
+    "module": "conn_pi",
+    "port": "+5V_PI"
+   },
+   "rects": [
+    {
+     "xb0": 75.82,
+     "yb0": 18.25,
+     "xb1": 109.24,
+     "yb1": 20.25,
+     "flow": "x"
+    }
+   ],
+   "why": "top layer, in the 2 mm strip between the header and the hub: 5 A over 32 mm",
+   "ends": [
+    "pi",
+    "conn_pi"
+   ]
+  },
+  {
+   "id": "SL_VIN",
+   "net": "SL_VIN",
+   "layer": "top",
+   "from": {
+    "module": "switch",
+    "port": "SL_VIN"
+   },
+   "to": {
+    "module": "boost",
+    "port": "SL_VIN"
+   },
+   "rects": [
+    {
+     "xb0": 120.1,
+     "yb0": 56.65,
+     "xb1": 141.04,
+     "yb1": 59.85,
+     "flow": "x"
+    },
+    {
+     "xb0": 137.79,
+     "yb0": 56.65,
+     "xb1": 141.04,
+     "yb1": 70.5,
+     "flow": "y"
+    }
+   ],
+   "why": "",
+   "ends": [
+    "switch",
+    "boost"
+   ]
+  }
+ ],
+ "reserved": [],
+ "bosses": [
+  [
+   8.05,
+   17.05
+  ],
+  [
+   138.0,
+   147.0
+  ]
+ ],
+ "pedestals": [
+  {
+   "xb0": 22.43,
+   "yb0": 59.29,
+   "xb1": 62.95,
+   "yb1": 78.59,
+   "clear": 9.0
+  },
+  {
+   "xb0": 100.83,
+   "yb0": 30.41,
+   "xb1": 121.44,
+   "yb1": 41.61,
+   "clear": 9.0
+  },
+  {
+   "xb0": 110.32,
+   "yb0": 77.9,
+   "xb1": 133.56,
+   "yb1": 91.25,
+   "clear": 9.0
+  }
+ ],
+ "screws": [
+  {
+   "id": "H1",
+   "xb": 160.03,
+   "yb": 8.0
+  }
+ ],
+ "rests": [
+  {
+   "id": "R1",
+   "xb": 11.7,
+   "yb": 27.6
+  },
+  {
+   "id": "R2",
+   "xb": 22.8,
+   "yb": 27.6
+  },
+  {
+   "id": "R3",
+   "xb": 35.3,
+   "yb": 27.6
+  },
+  {
+   "id": "R4",
+   "xb": 45.0,
+   "yb": 16.2
+  },
+  {
+   "id": "R5",
+   "xb": 53.5,
+   "yb": 16.2
+  },
+  {
+   "id": "R6",
+   "xb": 72.0,
+   "yb": 20.6
+  },
+  {
+   "id": "R7",
+   "xb": 153.6,
+   "yb": 25.4
+  },
+  {
+   "id": "R8",
+   "xb": 166.5,
+   "yb": 27.6
+  },
+  {
+   "id": "R9",
+   "xb": 42.7,
+   "yb": 69.0
+  },
+  {
+   "id": "R10",
+   "xb": 111.1,
+   "yb": 44.0
+  },
+  {
+   "id": "R11",
+   "xb": 121.9,
+   "yb": 81.7
+  }
+ ],
+ "leads": [
+  {
+   "module": "button",
+   "ref": "J1701",
+   "what": "panel button lead",
+   "start": [
+    195,
+    54
+   ]
+  },
+  {
+   "module": "port2",
+   "ref": "J402",
+   "what": "wing L NTC pair (with the dock L lead)",
+   "start": [
+    166.5,
+    25.25
+   ]
+  },
+  {
+   "module": "port1",
+   "ref": "J402",
+   "what": "wing R NTC pair (with the dock R lead)",
+   "start": [
+    22.8,
+    25.25
+   ]
+  },
+  {
+   "module": "charger",
+   "ref": "J101",
+   "what": "pack-A NTC pair (with the battery leads)",
+   "start": [
+    35.2,
+    25.25
+   ]
+  }
+ ],
+ "unplaced": [
+  {
+   "module": "ui_audiomoth, b13_spares, ui_env, ui_coin (top) and b08_mcu, b04_shared, b07_aon (under the board)",
+   "why": "not placed in this brief comparison. The Pi regulator stands in the pocket at Xb 94 to 127 where P has the coin cell, the env port and, underneath, the MCU; these seven modules were not fitted elsewhere. Top boxes still to place: 1,474 mm2 plus the 350 mm2 coin cell path"
+  },
+  {
+   "module": "buses BAT_BANK_P1, BAT_BANK_P2, PORT1, VLOAD_SP, SL_OUT, SP1_OUT, SP2_OUT",
+   "why": "not drawn. PORT1 would be a 12 A run of about 105 mm on the bottom layer from the pocket to dock R, under the hub, where the fuse holder and jumper tails are in the way"
+  }
+ ]
+}

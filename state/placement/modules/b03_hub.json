@@ -364,11 +364,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
    "size_flag": "",
-   "x": 4.9,
+   "x": 15.4,
    "y": 8.15,
    "rot": 0,
    "side": "top",
-   "why": "battery bus TVS at the fused battery node, close to where the lead comes in",
+   "why": "battery bus TVS at the fused battery node, directly under the fuse's bus-side end",
    "role": "battery bus TVS, unidirectional"
   },
   {
@@ -744,7 +744,7 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json)",
    "size_flag": "",
-   "x": 12.9,
+   "x": 23.4,
    "y": 8.15,
    "rot": 0,
    "side": "top",
@@ -764,8 +764,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 12.9,
-   "y": 5.8,
+   "x": 23.4,
+   "y": 10.5,
    "rot": 0,
    "side": "top",
    "why": "leakage-return Schottky on the bank bus, test pad battery + after the fuse, ground post",
@@ -784,7 +784,7 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 15.4,
+   "x": 23.4,
    "y": 5.8,
    "rot": 0,
    "side": "top",
@@ -808,7 +808,7 @@
    "y": 3.0,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "EN clamp: anode GND, cathode on the enable delay node. Stops C304 holding the EN pin below"
   },
   {
@@ -828,7 +828,7 @@
    "y": 1.17,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "series resistor between the enable delay node and U301 pin 1"
   },
   {
@@ -845,10 +845,10 @@
    "size_source": "EIA 0805 size code; no datasheet file in the repo gives it; courtyard 3.40 x 1.96 = KiCad footprint C_0805_2012Metric (state/footprints.json)",
    "size_flag": "",
    "x": 10.92,
-   "y": 2.85,
+   "y": 3.02,
    "rot": 90,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "enable delay: 0.2 to 0.6 s after the loop closes before U301 may drive the gates (the plug"
   },
   {
@@ -868,7 +868,7 @@
    "y": 3.0,
    "rot": 90,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "enable feed, BATA_F to the loop (J301 circuit 2)"
   },
   {
@@ -888,7 +888,7 @@
    "y": 0.79,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "enable feed, loop return (J301 circuit 4) to U301 EN/UVLO"
   },
   {
@@ -904,11 +904,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 17.38,
-   "y": 5.96,
+   "x": 18.59,
+   "y": 3.0,
    "rot": 90,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "EN/UVLO pull-down: FETs off with no plug or an open loop"
   },
   {
@@ -924,11 +924,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "solder jumper JP301: 0603-size pads assumed; courtyard 3.30 x 2.50 = KiCad footprint SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm (state/footprints.json)",
    "size_flag": "size NOT FOUND",
-   "x": 19.36,
-   "y": 3.17,
+   "x": 8.69,
+   "y": 3.07,
    "rot": 90,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "loop bridge on the board, solder jumper, NORMALLY OPEN: closes the plug-present loop for b"
   },
   {
@@ -944,11 +944,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "nx138bk.md section 1: length 2.8-3.0, width over leads 2.1-2.5, body 1.2-1.4, height 0.9-1.1 (p.11); courtyard 3.86 x 3.40 = KiCad footprint SOT-23 (state/footprints.json)",
    "size_flag": "",
-   "x": 8.24,
-   "y": 2.87,
+   "x": 8.8,
+   "y": 6.65,
    "rot": 90,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "bypass switch, P-channel: source BAT_BANK, drain to R303, gate on the divider R306 / R307."
   },
   {
@@ -964,11 +964,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "body as the 1206 capacitor in cl31b106kbhnnne.md (3.2 x 1.6); resistor height generic; courtyard 4.56 x 2.26 = KiCad footprint R_1206_3216Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 17.43,
-   "y": 8.57,
-   "rot": 0,
+   "x": 20.45,
+   "y": 2.52,
+   "rot": 90,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "bypass resistor from the bus (through Q303) to BATA_F"
   },
   {
@@ -984,11 +984,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 19.59,
-   "y": 5.55,
-   "rot": 0,
+   "x": 6.71,
+   "y": 3.07,
+   "rot": 90,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "Q303 gate divider, gate to source (BAT_BANK)"
   },
   {
@@ -1004,11 +1004,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 20.07,
-   "y": 0.79,
+   "x": 9.02,
+   "y": 9.31,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "Q303 gate divider, gate to GND"
   },
   {
@@ -1024,11 +1024,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 21.86,
+   "x": 22.83,
    "y": 3.05,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "test point U301 EN/UVLO (bench tests B2, B7; a firmware disconnect could be added here lat"
   },
   {
@@ -1044,11 +1044,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 20.96,
-   "y": 7.53,
+   "x": 5.85,
+   "y": 5.8,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "test point reverse-battery gate node (bench tests B1, B2: gate-to-source on a scope)"
   },
   {
@@ -1064,11 +1064,11 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 5.29,
+   "x": 4.73,
    "y": 3.05,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller",
+   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
    "role": "test point reverse-battery common-source node (bench tests B1, B2)"
   }
  ],
@@ -1122,12 +1122,12 @@
   },
   {
    "net": "battery + alternative entry from below (header under the fuse)",
-   "x": 4.15,
+   "x": 1.7,
    "y": 0.0,
    "side_of_box": "S",
    "current_A": 7,
    "min_copper_mm": 2.9,
-   "note": "same net, when conn_battery sits under the fuse end"
+   "note": "same net, when conn_battery sits under the fuse end: a free 3.4 mm strip runs up the W edge to the fuse's battery pad"
   },
   {
    "net": "BAT_BANK to the ports",
@@ -1157,8 +1157,17 @@
    "note": "VLOAD 12 A (_shared.yaml); 12 A row of trace_widths.md: 6.1 mm"
   },
   {
+   "net": "VLOAD alternative exit N at the Q602 drain",
+   "x": 60.63,
+   "y": 19.0,
+   "side_of_box": "N",
+   "current_A": 12,
+   "min_copper_mm": 6.1,
+   "note": "same net, when the loads lie N of the hub"
+  },
+  {
    "net": "GND (star point at the hub)",
-   "x": 4.9,
+   "x": 15.4,
    "y": 0.0,
    "side_of_box": "S",
    "current_A": 15,
@@ -1202,7 +1211,7 @@
  },
  "needs_from_neighbours": [
   "W end (or S side under the fuse): battery + from the battery header, 7 A; put conn_battery at this end.",
-  "N side: BAT_BANK bus to both port switches (15 A, 8.3 mm) from the node at 60 % of the length; VBAT_SYS from the charger (8 A, 3.5 mm) at 73 %.",
+  "N side: BAT_BANK bus to both port switches (15 A, 8.3 mm) from the node at 58 % of the length; VBAT_SYS from the charger (8 A, 3.5 mm) at 74 %.",
   "E end: VLOAD to the Pi buck, Starlink switch and spares (12 A, 6.1 mm).",
   "The fuse (up to 15.0 mm) must be outside the lid pedestal and reachable with the lid off."
  ],
@@ -1211,6 +1220,6 @@
   "lm74502.md section 9 (p.19) and Figure 11-1 (p.20): CIN at VS, GATE / SRC close to the FETs, thick source / drain copper, charge-pump capacitor away from the MOSFET, short gate trace.",
   "ina228.md section 9 (p.39), Figure 10-1: Kelvin connection, bypass at VS / GND, sense traces straight from the shunt pads to pins 10 / 9.",
   "Pin sides: DDF8 pins 1-4 on one long side and 5-8 on the other; VSSOP-10 pins 1-5 / 6-10 (pin tables in lm74502.md, ina228.md); pin-1 corner to be confirmed on the footprints.",
-  "Straight line (second packing round, 30 Nov): battery in at the W end, VLOAD out at the E end. The bank node is electrically in the middle of the line (between Q302 and the shunt), so BAT_BANK leaves N there, 60 % along the module; taking it to the E end inside the module would add an 8.3 mm strip to the depth. J301 is in conn_battery."
+  "Straight line (second packing round, 30 Nov): battery in at the W end, VLOAD out at the E end. The bank node is electrically in the middle of the line (between Q302 and the shunt), so BAT_BANK leaves N there, 58 % along the module; taking it to the E end inside the module would add an 8.3 mm strip to the depth. J301 is in conn_battery."
  ]
 }

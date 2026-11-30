@@ -1,127 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="574" height="556" viewBox="0 0 574 556" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="606" height="514" viewBox="0 0 606 514" font-family="Helvetica, Arial, sans-serif">
 <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#bbb" stroke-width="2"/></pattern><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0b57a4"/></marker><marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3"><circle cx="3" cy="3" r="2.2" fill="#0b57a4"/></marker></defs>
 <rect width="100%" height="100%" fill="#fafafa"/>
-<text x="12" y="22" font-size="15" fill="#111">b04_port   29.4 x 22.6 mm = 663 mm2, max height 4.2 mm (J402)</text>
-<text x="12" y="40" font-size="12" fill="#444">B4 one B-pack port: shunt, back-to-back switch, sense, latched trip (port 1 references; port 2 = +30). 10 px per mm.</text>
-<rect x="140.0" y="190.0" width="293.7" height="225.8" fill="#ffffff" stroke="#333" stroke-width="1.2" stroke-dasharray="6 3"/>
-<rect x="140.0" y="198.7" width="73.5" height="37.5" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R401 WSL25122L000FEA h 0.78 mm: port shunt on the bus side of the FETs: W end = BAT_BANK, E end = FETs; Kelvin pair from the inner pad edges to the INA186 below (ina186 layout items 1, 3)</title></rect>
-<rect x="144.2" y="201.2" width="65.0" height="32.5" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="176.8" y="222.4" font-size="14.0" text-anchor="middle" fill="#111">R401</text>
-<rect x="217.5" y="190.0" width="71.0" height="55.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>Q401 TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1) h 1.10 mm: switch FET, bus side: drain W at the shunt, source (common node) E</title></rect>
-<rect x="221.8" y="192.5" width="62.5" height="50.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="253.0" y="222.4" font-size="14.0" text-anchor="middle" fill="#111">Q401</text>
-<rect x="291.5" y="190.0" width="71.0" height="55.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>Q402 TBD: 60 V N-FET, decision at Gate 1 (port_switch.md concern 1) h 1.10 mm: switch FET, port side: source W against Q401's source, drain (port) E</title></rect>
-<rect x="295.8" y="192.5" width="62.5" height="50.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="327.0" y="222.4" font-size="14.0" text-anchor="middle" fill="#111">Q402</text>
-<rect x="366.5" y="190.0" width="67.2" height="86.3" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>D401 SMDJ15CA h 2.80 mm: port TVS at the port side, on the way to the dock header (16.2)</title></rect>
-<rect x="369.0" y="197.6" width="62.2" height="71.1" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="400.1" y="238.0" font-size="14.0" text-anchor="middle" fill="#111">D401</text>
-<rect x="269.2" y="248.0" width="41.5" height="34.5" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U401 LM74502DDFR h 1.10 mm: switch controller directly under the common-source junction: GATE / SRC short to both FETs (lm74502 layout items 2, 5; Figure 11-1)</title></rect>
-<rect x="281.5" y="250.5" width="17.0" height="29.5" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="290.0" y="270.1" font-size="14.0" text-anchor="middle" fill="#111">U401</text>
-<rect x="310.8" y="269.5" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C402 0.1 uF h 0.90 mm: VS bypass at pin 5 (layout item 1)</title></rect>
-<text x="323.8" y="279.4" font-size="9.8" text-anchor="middle" fill="#111">C402</text>
-<rect x="277.0" y="282.5" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C401 0.22 uF h 0.90 mm: charge-pump capacitor at pins 4 / 5, off the FET copper (layout item 4)</title></rect>
-<text x="290.0" y="292.4" font-size="9.8" text-anchor="middle" fill="#111">C401</text>
-<rect x="159.5" y="263.2" width="34.5" height="41.5" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U402 INA186A2IDDFR h 1.10 mm: current-sense amplifier under the shunt. rot 90: pins 5-8 (OUT, NC, IN+, IN-) face N to the shunt, 1-4 (VS, ENABLE, REF, GND) face S</title></rect>
-<rect x="162.0" y="275.5" width="29.5" height="17.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="176.8" y="288.5" font-size="12.9" text-anchor="middle" fill="#111">U402</text>
-<rect x="163.8" y="250.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C403 22 nF h 0.90 mm: differential input filter at pins 7 / 8, as close as possible (ina186 layout item 3)</title></rect>
-<text x="176.8" y="260.2" font-size="9.8" text-anchor="middle" fill="#111">C403</text>
-<rect x="150.8" y="237.2" width="13.0" height="26.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R402 10 ohm h 0.55 mm: IN+ filter resistor at the IC end of the Kelvin pair</title></rect>
-<text x="157.2" y="252.2" font-size="9.8" text-anchor="middle" transform="rotate(-90 157.2 250.2)" fill="#111">R402</text>
-<rect x="189.8" y="237.2" width="13.0" height="26.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R403 10 ohm h 0.55 mm: IN- filter resistor at the IC end of the Kelvin pair</title></rect>
-<text x="196.2" y="252.2" font-size="9.8" text-anchor="middle" transform="rotate(-90 196.2 250.2)" fill="#111">R403</text>
-<rect x="146.5" y="278.7" width="13.0" height="26.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C404 0.1 uF h 0.90 mm: VS bypass at pin 1 (ina186 layout item 2)</title></rect>
-<text x="153.0" y="293.7" font-size="9.8" text-anchor="middle" transform="rotate(-90 153.0 291.7)" fill="#111">C404</text>
-<rect x="140.2" y="307.0" width="41.5" height="34.5" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U403 TLV7022DDFR h 1.10 mm: overcurrent window comparator, next to the amplifier output</title></rect>
-<rect x="152.5" y="309.5" width="17.0" height="29.5" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="161.0" y="329.1" font-size="14.0" text-anchor="middle" fill="#111">U403</text>
-<rect x="181.8" y="307.0" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C406 100 nF h 0.90 mm: VCC bypass at pin 8</title></rect>
-<text x="194.8" y="316.9" font-size="9.8" text-anchor="middle" fill="#111">C406</text>
-<rect x="208.8" y="307.0" width="36.0" height="25.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U404 SN74LVC1G74DCUR h 0.90 mm: trip latch beside the comparator (wire-OR node is short)</title></rect>
-<rect x="215.2" y="309.5" width="23.0" height="20.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="226.8" y="324.2" font-size="13.5" text-anchor="middle" fill="#111">U404</text>
-<rect x="244.8" y="307.0" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C407 0.1 uF h 0.90 mm: VCC bypass at pin 8</title></rect>
-<text x="257.8" y="316.9" font-size="9.8" text-anchor="middle" fill="#111">C407</text>
-<rect x="271.8" y="306.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R404 1k 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="284.8" y="316.7" font-size="9.8" text-anchor="middle" fill="#111">R404</text>
-<rect x="297.8" y="306.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C405 100 nF h 0.90 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="310.8" y="316.7" font-size="9.8" text-anchor="middle" fill="#111">C405</text>
-<rect x="323.8" y="306.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R405 10k 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="336.8" y="316.7" font-size="9.8" text-anchor="middle" fill="#111">R405</text>
-<rect x="349.8" y="306.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R406 100k 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="362.8" y="316.7" font-size="9.8" text-anchor="middle" fill="#111">R406</text>
-<rect x="375.8" y="306.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R407 200k 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="388.8" y="316.7" font-size="9.8" text-anchor="middle" fill="#111">R407</text>
-<rect x="401.8" y="306.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R408 1M 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="414.8" y="316.7" font-size="9.8" text-anchor="middle" fill="#111">R408</text>
-<rect x="271.8" y="319.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R409 4.7k 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="284.8" y="329.7" font-size="9.8" text-anchor="middle" fill="#111">R409</text>
-<rect x="297.8" y="319.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R410 4.7k 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="310.8" y="329.7" font-size="9.8" text-anchor="middle" fill="#111">R410</text>
-<rect x="323.8" y="319.7" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R411 2.2k 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="336.8" y="329.7" font-size="9.8" text-anchor="middle" fill="#111">R411</text>
-<rect x="349.8" y="319.7" width="30.0" height="17.5" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R412 215k 0.1% 0805 h 0.65 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<rect x="354.8" y="322.2" width="20.0" height="12.5" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="364.8" y="332.4" font-size="11.2" text-anchor="middle" fill="#111">R412</text>
-<rect x="379.8" y="319.7" width="30.0" height="17.5" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R413 215k 0.1% 0805 h 0.65 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<rect x="384.8" y="322.2" width="20.0" height="12.5" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="394.8" y="332.4" font-size="11.2" text-anchor="middle" fill="#111">R413</text>
-<rect x="271.8" y="337.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R414 66.5k 0.1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="284.8" y="347.2" font-size="9.8" text-anchor="middle" fill="#111">R414</text>
-<rect x="297.8" y="337.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C408 100 nF h 0.90 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="310.8" y="347.2" font-size="9.8" text-anchor="middle" fill="#111">C408</text>
-<rect x="323.8" y="337.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R415 1k 1% h 0.55 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<text x="336.8" y="347.2" font-size="9.8" text-anchor="middle" fill="#111">R415</text>
-<rect x="349.8" y="337.2" width="20.0" height="20.0" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP401  h 0.00 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<rect x="352.2" y="339.7" width="15.0" height="15.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="359.8" y="349.3" font-size="6.0" text-anchor="middle" fill="#111">TP401</text>
-<rect x="369.8" y="337.2" width="20.0" height="20.0" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP402  h 0.00 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<rect x="372.2" y="339.7" width="15.0" height="15.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="379.8" y="349.3" font-size="6.0" text-anchor="middle" fill="#111">TP402</text>
-<rect x="389.8" y="337.2" width="20.0" height="20.0" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP403  h 0.00 mm: logic and sense small parts: ADC filters, EN divider at the controller, pull-downs, port voltage divider (fed from the port side by the TVS), test pads</title></rect>
-<rect x="392.2" y="339.7" width="15.0" height="15.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="399.8" y="349.3" font-size="6.0" text-anchor="middle" fill="#111">TP403</text>
-<rect x="371.1" y="360.3" width="62.5" height="55.5" fill="#f6e08a" stroke="#444" stroke-width="0.6"><title>J402 BM02B-GHS-TBT h 4.25 mm: wing-pack NTC header (top entry) on the dock side of the module, beside the dock header's lead</title></rect>
-<rect x="373.6" y="367.8" width="57.5" height="40.5" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="402.4" y="392.9" font-size="14.0" text-anchor="middle" fill="#111">J402</text>
-<rect x="335.1" y="360.3" width="35.0" height="30.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>D402 BAS21,215 h 1.10 mm: negative clamp at the header, before the signal runs to the ADC (16.2)</title></rect>
-<rect x="337.6" y="368.3" width="30.0" height="14.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="352.6" y="379.9" font-size="13.1" text-anchor="middle" fill="#111">D402</text>
-<rect x="255.2" y="360.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R417 4.7k 1% 0603 h 0.55 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
-<text x="268.2" y="370.2" font-size="9.8" text-anchor="middle" fill="#111">R417</text>
-<rect x="281.2" y="360.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R416 47k 1% 0603 h 0.55 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
-<text x="294.2" y="370.2" font-size="9.8" text-anchor="middle" fill="#111">R416</text>
-<rect x="307.2" y="360.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R418 150k 1% 0603 h 0.55 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
-<text x="320.2" y="370.2" font-size="9.8" text-anchor="middle" fill="#111">R418</text>
-<rect x="255.2" y="373.2" width="26.0" height="13.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R419 33k 1% 0603 h 0.55 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
-<text x="268.2" y="383.2" font-size="9.8" text-anchor="middle" fill="#111">R419</text>
-<rect x="281.2" y="373.2" width="42.0" height="21.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R420 2.2k 1% 1206 h 0.70 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
-<rect x="286.2" y="375.7" width="32.0" height="16.0" fill="none" stroke="#777" stroke-width="0.5"/>
-<text x="302.2" y="388.6" font-size="14.0" text-anchor="middle" fill="#111">R420</text>
-<line x1="402.4" y1="415.8" x2="402.4" y2="460.8" stroke="#555" stroke-width="1.2" marker-start="url(#dot)" marker-end="url(#arr)"/>
-<text x="405.4" y="466.8" font-size="9.5" text-anchor="end" fill="#0b3d75" transform="rotate(-90 405.4 466.8)">wing NTC lead (J402, top entry)</text>
-<line x1="140.0" y1="217.5" x2="95.0" y2="217.5" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
-<text x="91.0" y="220.5" font-size="9.5" text-anchor="end" fill="#0b3d75">BAT_BANK 12 A</text>
-<line x1="433.7" y1="233.2" x2="478.7" y2="233.2" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
-<text x="482.7" y="236.2" font-size="9.5" text-anchor="start" fill="#0b3d75">PORT+ to the dock header 12 A</text>
-<line x1="433.7" y1="263.2" x2="478.7" y2="263.2" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
-<text x="482.7" y="266.2" font-size="9.5" text-anchor="start" fill="#0b3d75">GND (port return) 12 A</text>
-<line x1="161.0" y1="415.8" x2="161.0" y2="460.8" stroke="#555" stroke-width="1.2" marker-start="url(#dot)" marker-end="url(#arr)"/>
-<text x="164.0" y="466.8" font-size="9.5" text-anchor="end" fill="#0b3d75" transform="rotate(-90 164.0 466.8)">PORTn_EN / ARM / OC_N / VSENSE / ISENSE, references, +3V3_AON</text>
-<text x="12.0" y="531.8" font-size="12" fill="#222">body height:</text>
-<rect x="92.0" y="521.8" width="16" height="12" fill="#e8e8e8" stroke="#444" stroke-width="0.5"/>
-<text x="112.0" y="531.8" font-size="11" fill="#222">pads only</text>
-<rect x="185.0" y="521.8" width="16" height="12" fill="#cfe3f7" stroke="#444" stroke-width="0.5"/>
-<text x="205.0" y="531.8" font-size="11" fill="#222">to 1.3</text>
-<rect x="257.0" y="521.8" width="16" height="12" fill="#a9d3a5" stroke="#444" stroke-width="0.5"/>
-<text x="277.0" y="531.8" font-size="11" fill="#222">to 2.8</text>
-<rect x="329.0" y="521.8" width="16" height="12" fill="#f6e08a" stroke="#444" stroke-width="0.5"/>
-<text x="349.0" y="531.8" font-size="11" fill="#222">to 5.0</text>
-<rect x="401.0" y="521.8" width="16" height="12" fill="#f3b061" stroke="#444" stroke-width="0.5"/>
-<text x="421.0" y="531.8" font-size="11" fill="#222">to 9.0</text>
-<rect x="473.0" y="521.8" width="16" height="12" fill="#e2696b" stroke="#444" stroke-width="0.5"/>
-<text x="493.0" y="531.8" font-size="11" fill="#222">over 9.0 mm</text>
-<text x="12.0" y="547.8" font-size="11" fill="#222">dashed outline = bounding box; dashed part = not fitted; red = hot loop; blue arrow = port (thick: 3 A or more); hatched = keep-out</text>
+<text x="12" y="22" font-size="15" fill="#111">b04_port   32.6 x 18.4 mm = 601 mm2, max height 4.2 mm (J402)</text>
+<text x="12" y="40" font-size="12" fill="#444">B4 one B-pack port, power row over one logic row: shunt, back-to-back switch, sense, latched trip (port 1 references; port 2 = +30). 10 px per mm.</text>
+<rect x="140.0" y="190.0" width="326.5" height="184.0" fill="#ffffff" stroke="#333" stroke-width="1.2" stroke-dasharray="6 3"/>
+<rect x="140.0" y="197.1" width="78.7" height="41.8" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R401 WSL25122L000FEA h 0.78 mm: port shunt on the bus side of the FETs: W end = BAT_BANK, E end = FETs; Kelvin pair from the inner pad edges to the INA186 below (ina186 layout items 1, 3)</title></rect>
+<rect x="146.8" y="201.7" width="65.0" height="32.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="179.3" y="222.8" font-size="14.0" text-anchor="middle" fill="#111">R401</text>
+<rect x="222.7" y="190.0" width="69.1" height="55.9" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>Q401 BSC014N06NS h 1.20 mm: switch FET, bus side: drain W at the shunt, source (common node) E</title></rect>
+<rect x="226.8" y="191.2" width="61.0" height="53.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="257.2" y="222.8" font-size="14.0" text-anchor="middle" fill="#111">Q401</text>
+<rect x="294.8" y="190.0" width="69.1" height="55.9" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>Q402 BSC014N06NS h 1.20 mm: switch FET, port side: source W against Q401's source, drain (port) E</title></rect>
+<rect x="298.8" y="191.2" width="61.0" height="53.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="329.4" y="222.8" font-size="14.0" text-anchor="middle" fill="#111">Q402</text>
+<rect x="367.9" y="190.0" width="98.0" height="67.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>D401 SMDJ15CA h 2.80 mm: port TVS at the port side, in line on the way to the dock header (16.2)</title></rect>
+<rect x="381.4" y="192.4" width="71.1" height="62.2" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="416.9" y="228.4" font-size="14.0" text-anchor="middle" fill="#111">D401</text>
+<rect x="273.7" y="248.9" width="39.2" height="34.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U401 LM74502DDFR h 1.10 mm: switch controller directly under the common-source junction: GATE / SRC short to both FETs (lm74502 layout items 2, 5; Figure 11-1)</title></rect>
+<rect x="284.8" y="251.2" width="17.0" height="29.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="293.3" y="270.9" font-size="14.0" text-anchor="middle" fill="#111">U401</text>
+<rect x="312.9" y="268.5" width="29.6" height="14.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C402 0.1 uF 50 V X7R 0603 h 0.90 mm: VS bypass at pin 5 (layout item 1)</title></rect>
+<text x="327.7" y="279.6" font-size="10.9" text-anchor="middle" fill="#111">C402</text>
+<rect x="278.5" y="283.1" width="29.6" height="14.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C401 0.22 uF 50 V X7R 0603 h 0.90 mm: charge-pump capacitor at pins 4 / 5, off the FET copper (layout item 4)</title></rect>
+<text x="293.3" y="294.2" font-size="10.9" text-anchor="middle" fill="#111">C401</text>
+<rect x="162.2" y="265.9" width="34.2" height="39.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U402 INA186A2IDDFR h 1.10 mm: current-sense amplifier under the shunt. rot 90: pins 5-8 (OUT, NC, IN+, IN-) face N to the shunt, 1-4 (VS, ENABLE, REF, GND) face S</title></rect>
+<rect x="164.6" y="276.9" width="29.5" height="17.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="179.3" y="289.9" font-size="12.8" text-anchor="middle" fill="#111">U402</text>
+<rect x="164.6" y="251.2" width="29.6" height="14.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C403 22 nF 50 V X7R 0603 h 0.90 mm: differential input filter at pins 7 / 8, as close as possible (ina186 layout item 3)</title></rect>
+<text x="179.3" y="262.4" font-size="10.9" text-anchor="middle" fill="#111">C403</text>
+<rect x="152.8" y="265.9" width="9.4" height="18.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R402 10 ohm 1% 0402 h 0.40 mm: IN+ filter resistor at the IC end of the Kelvin pair</title></rect>
+<text x="157.6" y="277.1" font-size="7.0" text-anchor="middle" transform="rotate(-90 157.6 275.1)" fill="#111">R402</text>
+<rect x="196.4" y="265.9" width="9.4" height="18.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R403 10 ohm 1% 0402 h 0.40 mm: IN- filter resistor at the IC end of the Kelvin pair</title></rect>
+<text x="201.2" y="277.1" font-size="7.0" text-anchor="middle" transform="rotate(-90 201.2 275.1)" fill="#111">R403</text>
+<rect x="170.2" y="305.1" width="18.2" height="9.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C404 0.1 uF 16 V X7R 0402 h 0.60 mm: VS bypass at pin 1 (ina186 layout item 2)</title></rect>
+<text x="179.3" y="312.0" font-size="6.8" text-anchor="middle" fill="#111">C404</text>
+<rect x="396.9" y="308.0" width="69.6" height="66.0" fill="#f6e08a" stroke="#444" stroke-width="0.6"><title>J402 BM02B-GHS-TBT h 4.25 mm: wing-pack NTC header (top entry) at the dock end of the module, in the logic row so the power row runs out E unobstructed</title></rect>
+<rect x="403.0" y="320.8" width="57.5" height="40.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="431.7" y="345.9" font-size="14.0" text-anchor="middle" fill="#111">J402</text>
+<rect x="357.3" y="340.0" width="38.6" height="34.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>D402 BAS21,215 h 1.10 mm: negative clamp at the header, before the signal runs to the ADC (16.2)</title></rect>
+<rect x="369.6" y="342.0" width="14.0" height="30.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="376.6" y="361.9" font-size="14.0" text-anchor="middle" fill="#111">D402</text>
+<rect x="233.2" y="340.0" width="42.2" height="34.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U403 TLV7022DDFR h 1.10 mm: overcurrent window comparator, next to the amplifier output</title></rect>
+<rect x="245.9" y="342.2" width="17.0" height="29.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="254.4" y="361.9" font-size="14.0" text-anchor="middle" fill="#111">U403</text>
+<rect x="275.4" y="340.0" width="9.2" height="18.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C406 100 nF 16 V X7R 0402 h 0.60 mm: VCC bypass at pin 8</title></rect>
+<text x="280.1" y="351.0" font-size="6.8" text-anchor="middle" transform="rotate(-90 280.1 349.1)" fill="#111">C406</text>
+<rect x="295.7" y="346.5" width="44.6" height="27.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U404 SN74LVC1G74DCUR h 0.90 mm: trip latch beside the comparator (wire-OR node is short)</title></rect>
+<rect x="306.5" y="350.0" width="23.0" height="20.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="318.0" y="364.9" font-size="14.0" text-anchor="middle" fill="#111">U404</text>
+<rect x="340.3" y="346.5" width="9.2" height="18.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C407 0.1 uF 16 V X7R 0402 h 0.60 mm: VCC bypass at pin 8</title></rect>
+<text x="344.9" y="357.5" font-size="6.8" text-anchor="middle" transform="rotate(-90 344.9 355.6)" fill="#111">C407</text>
+<rect x="321.8" y="331.9" width="29.6" height="14.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R417 4.7k 1% 0603 h 0.55 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
+<text x="336.6" y="343.0" font-size="10.9" text-anchor="middle" fill="#111">R417</text>
+<rect x="321.8" y="317.3" width="29.6" height="14.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R416 47k 1% 0603 h 0.55 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
+<text x="336.6" y="328.4" font-size="10.9" text-anchor="middle" fill="#111">R416</text>
+<rect x="307.2" y="316.9" width="14.6" height="29.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R418 150k 1% 0603 h 0.55 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
+<text x="314.5" y="333.6" font-size="11.1" text-anchor="middle" transform="rotate(-90 314.5 331.7)" fill="#111">R418</text>
+<rect x="351.4" y="325.4" width="29.6" height="14.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R419 33k 1% 0603 h 0.55 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
+<text x="366.2" y="336.5" font-size="10.9" text-anchor="middle" fill="#111">R419</text>
+<rect x="313.8" y="294.3" width="45.6" height="22.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R420 2.2k 1% 1206 h 0.70 mm: NTC series resistor at the header, pull-up, divider to the ADC pin, return resistor</title></rect>
+<rect x="320.6" y="297.6" width="32.0" height="16.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="336.6" y="310.5" font-size="14.0" text-anchor="middle" fill="#111">R420</text>
+<rect x="400.1" y="262.5" width="33.6" height="19.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R412 215k 0.1% 0805 h 0.65 mm: port voltage divider, fed from the port side by the TVS, with its filter</title></rect>
+<rect x="406.9" y="265.8" width="20.0" height="12.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="416.9" y="276.4" font-size="12.6" text-anchor="middle" fill="#111">R412</text>
+<rect x="400.1" y="281.5" width="33.6" height="19.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R413 215k 0.1% 0805 h 0.65 mm: port voltage divider, fed from the port side by the TVS, with its filter</title></rect>
+<rect x="406.9" y="284.8" width="20.0" height="12.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="416.9" y="295.4" font-size="12.6" text-anchor="middle" fill="#111">R413</text>
+<rect x="385.5" y="257.0" width="14.6" height="29.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R414 66.5k 0.1% 0603 h 0.55 mm: port voltage divider, fed from the port side by the TVS, with its filter</title></rect>
+<text x="392.8" y="273.7" font-size="11.1" text-anchor="middle" transform="rotate(-90 392.8 271.8)" fill="#111">R414</text>
+<rect x="433.7" y="262.9" width="9.2" height="18.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C408 100 nF 16 V X7R 0402 h 0.60 mm: port voltage divider, fed from the port side by the TVS, with its filter</title></rect>
+<text x="438.3" y="273.9" font-size="6.8" text-anchor="middle" transform="rotate(-90 438.3 272.0)" fill="#111">C408</text>
+<rect x="433.7" y="281.1" width="9.4" height="18.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R415 1k 1% 0402 h 0.40 mm: port voltage divider, fed from the port side by the TVS, with its filter</title></rect>
+<text x="438.4" y="292.3" font-size="7.0" text-anchor="middle" transform="rotate(-90 438.4 290.4)" fill="#111">R415</text>
+<rect x="288.6" y="337.1" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R404 1k 1% 0402 h 0.40 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="297.9" y="344.2" font-size="7.0" text-anchor="middle" fill="#111">R404</text>
+<rect x="286.5" y="346.5" width="9.2" height="18.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C405 100 nF 16 V X7R 0402 h 0.60 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="291.1" y="357.5" font-size="6.8" text-anchor="middle" transform="rotate(-90 291.1 355.6)" fill="#111">C405</text>
+<rect x="288.6" y="327.7" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R405 10k 1% 0402 h 0.40 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="297.9" y="334.8" font-size="7.0" text-anchor="middle" fill="#111">R405</text>
+<rect x="288.6" y="318.3" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R406 100k 1% 0402 h 0.40 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="297.9" y="325.4" font-size="7.0" text-anchor="middle" fill="#111">R406</text>
+<rect x="279.2" y="321.4" width="9.4" height="18.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R407 200k 1% 0402 h 0.40 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="283.9" y="332.6" font-size="7.0" text-anchor="middle" transform="rotate(-90 283.9 330.7)" fill="#111">R407</text>
+<rect x="295.2" y="307.5" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R408 1M 1% 0402 h 0.40 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="304.5" y="314.6" font-size="7.0" text-anchor="middle" fill="#111">R408</text>
+<rect x="269.8" y="321.4" width="9.4" height="18.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R409 4.7k 1% 0402 h 0.40 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="274.5" y="332.6" font-size="7.0" text-anchor="middle" transform="rotate(-90 274.5 330.7)" fill="#111">R409</text>
+<rect x="276.6" y="308.9" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R410 4.7k 1% 0402 h 0.40 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="285.9" y="316.0" font-size="7.0" text-anchor="middle" fill="#111">R410</text>
+<rect x="295.2" y="298.1" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R411 2.2k 1% 0402 h 0.40 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<text x="304.5" y="305.2" font-size="7.0" text-anchor="middle" fill="#111">R411</text>
+<rect x="244.8" y="315.0" width="25.0" height="25.0" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP401  h 0.00 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<rect x="249.8" y="320.0" width="15.0" height="15.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="257.3" y="330.1" font-size="7.5" text-anchor="middle" fill="#111">TP401</text>
+<rect x="251.6" y="290.0" width="25.0" height="25.0" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP402  h 0.00 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<rect x="256.6" y="295.0" width="15.0" height="15.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="264.1" y="305.1" font-size="7.5" text-anchor="middle" fill="#111">TP402</text>
+<rect x="359.4" y="300.4" width="25.0" height="25.0" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP403  h 0.00 mm: logic row: ADC filters, EN divider at the controller, pull-downs, test pads</title></rect>
+<rect x="364.4" y="305.4" width="15.0" height="15.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="371.9" y="315.5" font-size="7.5" text-anchor="middle" fill="#111">TP403</text>
+<line x1="431.7" y1="374.0" x2="431.7" y2="419.0" stroke="#555" stroke-width="1.2" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="434.7" y="425.0" font-size="9.5" text-anchor="end" fill="#0b3d75" transform="rotate(-90 434.7 425.0)">wing NTC lead (J402, top entry)</text>
+<line x1="140.0" y1="217.9" x2="95.0" y2="217.9" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="91.0" y="220.9" font-size="9.5" text-anchor="end" fill="#0b3d75">BAT_BANK 12 A</text>
+<line x1="466.5" y1="223.5" x2="511.5" y2="223.5" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="515.5" y="226.5" font-size="9.5" text-anchor="start" fill="#0b3d75">PORT+ to the dock header 12 A</text>
+<line x1="416.9" y1="190.0" x2="416.9" y2="145.0" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="419.9" y="139.0" font-size="9.5" text-anchor="start" fill="#0b3d75" transform="rotate(-90 419.9 139.0)">PORT+ alternative exit N at the TVS 12 A</text>
+<line x1="416.9" y1="374.0" x2="416.9" y2="419.0" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="419.9" y="425.0" font-size="9.5" text-anchor="end" fill="#0b3d75" transform="rotate(-90 419.9 425.0)">GND (port return) 12 A</text>
+<line x1="254.4" y1="374.0" x2="254.4" y2="419.0" stroke="#555" stroke-width="1.2" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="257.4" y="425.0" font-size="9.5" text-anchor="end" fill="#0b3d75" transform="rotate(-90 257.4 425.0)">PORTn_EN / ARM / OC_N / VSENSE / ISENSE, references, +3V3_AON</text>
+<text x="12.0" y="490.0" font-size="12" fill="#222">body height:</text>
+<rect x="92.0" y="480.0" width="16" height="12" fill="#e8e8e8" stroke="#444" stroke-width="0.5"/>
+<text x="112.0" y="490.0" font-size="11" fill="#222">pads only</text>
+<rect x="185.0" y="480.0" width="16" height="12" fill="#cfe3f7" stroke="#444" stroke-width="0.5"/>
+<text x="205.0" y="490.0" font-size="11" fill="#222">to 1.3</text>
+<rect x="257.0" y="480.0" width="16" height="12" fill="#a9d3a5" stroke="#444" stroke-width="0.5"/>
+<text x="277.0" y="490.0" font-size="11" fill="#222">to 2.8</text>
+<rect x="329.0" y="480.0" width="16" height="12" fill="#f6e08a" stroke="#444" stroke-width="0.5"/>
+<text x="349.0" y="490.0" font-size="11" fill="#222">to 5.0</text>
+<rect x="401.0" y="480.0" width="16" height="12" fill="#f3b061" stroke="#444" stroke-width="0.5"/>
+<text x="421.0" y="490.0" font-size="11" fill="#222">to 9.0</text>
+<rect x="473.0" y="480.0" width="16" height="12" fill="#e2696b" stroke="#444" stroke-width="0.5"/>
+<text x="493.0" y="490.0" font-size="11" fill="#222">over 9.0 mm</text>
+<text x="12.0" y="506.0" font-size="11" fill="#222">dashed outline = bounding box; dashed part = not fitted; red = hot loop; blue arrow = port (thick: 3 A or more); hatched = keep-out</text>
 </svg>

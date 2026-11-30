@@ -73,7 +73,7 @@ def readme():
       "Checked by `scripts/cluster_check.py`, drawn by `scripts/cluster_draw.py` to `out/modules/` (`all.svg` = every module at one scale). "
       "Do not edit the JSON files or this file by hand: edit the def and re-run.")
     A("")
-    A("Status: PREPARATION ONLY. The board outline is not confirmed (state/floorplan.md, 30 Nov) and Gate 1 is not signed, so nothing here is placed on a board. "
+    A("Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library fix and the first packing round: `PACKING.md`). The board outline is not confirmed and Gate 1 is not signed, so nothing here is placed on a board. "
       "Each module is a block arranged around a local origin (lower-left corner of its bounding box, x right, y up, mm, all parts on the top side) "
       "that can be dropped into any outline, rotated in 90 degree steps or mirrored. The ports say where its nets enter and leave.")
     A("")
@@ -127,20 +127,20 @@ def readme():
     A("## 3. Rules applied, with their source lines")
     A("")
     for s in [
-        "**Courtyard**: max(body, land pattern) + %.2f mm per side. The body and land numbers come from the datasheet files named per part (`size_source` in each JSON). **The %.2f mm itself is ASSUMED: no file in the repo states a courtyard clearance**; mega prompt 19.3 only says '0 courtyard overlaps'. It is replaced by the KiCad footprint courtyards when the footprints exist." % (modlib.CLR, modlib.CLR),
+        "**Courtyard**: the KiCad footprint courtyard from `state/footprints.json` (30 Nov 2026) for every part whose footprint exists (the two numbers of the file are laid on this library's w / l by the longer-to-longer rule; for the 3-lead SOT-23 parts the longer number is across the leads). Parts whose footprint is not in that file yet (links, load pad pairs, buttons, coin clip, 10TPB150ML, SS54, BAT54H, the dock header) use the courtyard read from the KiCad library file named in section 7 / 8, or max(body, land pattern) + %.2f mm per side from their datasheet file. **That %.2f mm is ASSUMED**; mega prompt 19.3 only says '0 courtyard overlaps'. The decoupling check takes the pad field as 0.25 mm inside every courtyard." % (modlib.CLR, modlib.CLR),
         "**No overlaps**: mega prompt 19.3 '0 courtyard overlaps; every part inside its block region'; Phase 4 exit '0 courtyard overlaps'.",
         "**Decoupling distance**: mega prompt 19.2 'Decoupling caps within 2 mm of their pins, on the same side, smallest value closest'; 19.3 'Every decoupling cap <= 2 mm from its pin'. Checked as: pad field of the capacitor to pad field of the IC, on the side of the IC that carries the pin, 2.0 mm or less.",
         "**Power stages copy the EVM**: mega prompt 19.2 'Each power stage is placed as a copy of its TI EVM / datasheet layout example: same relative positions of input caps, FETs, inductor, output caps and sense resistor, same orientation of the hot loop'. Sources per module in its `notes`.",
         "**Hot-loop priority**: mega prompt Phase 5 'smallest hot-loop area first, then gate-drive loops, then the sense lines'; 19.3 'Hot-loop area per power stage within 1.2 x the EVM's'. Neither EVM file gives a scale (bq25756evm.md section 7: 'The figures carry no scale'; lm5123evm.md 7.1: 'no scale'), so the EVM areas are NOT FOUND and the ratio cannot be computed; absolute estimates are in each JSON.",
         "**Kelvin sensing**: mega prompt 19.2 'Sense resistors with Kelvin pads routed as a pair straight to the IC'; Phase 5 'Sense resistors: Kelvin connections. Feedback traces away from switch nodes.' Every shunt has its filter parts at the IC end and a free straight path for the pair.",
-        "**Same side**: all parts on top. BOARD_SHAPE_REQUIREMENTS section 3: 'Underside: 3.5 mm, bare of parts'; bq25756.md Table 9-1 priority 1: 'Place components on the same side of the board'.",
+        "**Same side**: inside a module all parts are on one side (bq25756.md Table 9-1 priority 1: 'Place components on the same side of the board'). Which whole modules may go under the board is a packing question (`PACKING.md`: only `b08_mcu`, `b04_shared`, `b07_aon` qualify).",
         "**Height**: BOARD_SHAPE_REQUIREMENTS section 3: lid pedestal 9.0 mm over the hot zone, 7.5 mm over the two inductors; mega prompt 1.4 'List every part taller than 5 mm with its position'. Every module lists its parts over 9.0 mm and marks a tall zone keep-out.",
         "**Hot parts**: mega prompt 1.4 'Hot parts (charger FETs and inductor, boost, buck) on top side, spread out, with thermal vias into inner planes'; 16.5 'Spread hot parts'.",
         "**Test points**: mega prompt 16.3 'A labelled test point on every rail, every EN line, every I2C bus and every analog sense line. Test pads >= 1.0 mm, on a 2.54 mm grid where possible'. Pads are 1.5 mm; the 2.54 mm grid is NOT applied inside the modules (it is a board-level grid and depends on the final position): open item for placement.",
         "**Connectors**: mega prompt 19.3 'Every connector on its assigned edge, mating face clear to the board edge'; 'connector keep-outs for plug bodies and fingers'; set-backs and plug room from BOARD_SHAPE_REQUIREMENTS section 2 and CRITIC 2026-11-29_floorplan C2 / H1.",
         "**Port copper**: `min_copper_mm` is the 1 oz outer-layer width from state/calcs/trace_widths.md for that net class.",
         "**Bring-up links**: mega prompt 16.4 '0 ohm links or solder jumpers between each power block's output and its load': each link sits at its module's exit port.",
-        "**Grid / orientation**: mega prompt 19.2 'Parts aligned to a grid, same orientation within a group'. Small parts are packed in rows with courtyards touching; snapping to a grid is left to the board-level step.",
+        "**Grid / orientation**: mega prompt 19.2 'Parts aligned to a grid, same orientation within a group'. Small parts whose position no rule fixes are poured into the free space of the module's box next to the IC they belong to (`Module.fill` in modlib.py), courtyards touching; snapping to a grid is left to the board-level step.",
     ]:
         A("- " + s)
     A("")

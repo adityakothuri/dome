@@ -25,7 +25,7 @@
    "size_source": "0451010.MRL: '2410 package per the stock listing; dimensions page not read' (connectors.md slot 10.3): 6.1 x 2.6 from the size code, height assumed; courtyard 7.38 x 3.66 = KiCad footprint Fuse_Littelfuse-NANO2-451_453 (state/footprints.json)",
    "size_flag": "size NOT FOUND",
    "x": 3.69,
-   "y": 13.51,
+   "y": 14.91,
    "rot": 0,
    "side": "top",
    "why": "PV fuse first after the header: W end from J201 circuit 3, E end = PV_POS",
@@ -44,8 +44,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
    "size_flag": "",
-   "x": 11.23,
-   "y": 10.44,
+   "x": 11.93,
+   "y": 11.84,
    "rot": 90,
    "side": "top",
    "why": "5 kW TVS across PV_POS / PV_NEG right after the fuse, before anything else sees the surge; needs copper at both pads (5.0smdj54ca.md note: rating assumes 8 x 8 mm copper)",
@@ -65,7 +65,7 @@
    "size_source": "bsc070n10ls5.md / bsc014n06ns.md section 1: D 4.80-5.35, E 5.70-6.10, A 1.20 max (p.10 / p.11); land is a drawing only: +0.3 assumed; courtyard 7.44 x 5.90 = KiCad footprint Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm (state/footprints.json)",
    "size_flag": "",
    "x": 3.72,
-   "y": 8.13,
+   "y": 8.73,
    "rot": 180,
    "side": "top",
    "why": "reverse-polarity FET in the PV return: drain (PV_NEG) W toward the header, source (GND) E",
@@ -104,7 +104,7 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 6.18,
+   "x": 6.48,
    "y": 4.03,
    "rot": 0,
    "side": "top",
@@ -164,8 +164,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 13.33,
-   "y": 4.09,
+   "x": 14.03,
+   "y": 5.49,
    "rot": 0,
    "side": "top",
    "why": "test pad PV+ after the fuse",
@@ -178,7 +178,7 @@
   {
    "net": "PV_CONN_P from J201 circuit 3",
    "x": 0.0,
-   "y": 13.51,
+   "y": 14.91,
    "side_of_box": "W",
    "current_A": 7.3,
    "min_copper_mm": 3.1,
@@ -187,7 +187,7 @@
   {
    "net": "PV_NEG from J201 circuit 1",
    "x": 0.0,
-   "y": 8.13,
+   "y": 8.73,
    "side_of_box": "W",
    "current_A": 7.3,
    "min_copper_mm": 3.1,
@@ -195,8 +195,8 @@
   },
   {
    "net": "PV_POS to the charger (and the always-on solar leg)",
-   "x": 14.58,
-   "y": 10.44,
+   "x": 15.28,
+   "y": 11.84,
    "side_of_box": "E",
    "current_A": 7.3,
    "min_copper_mm": 3.1,
@@ -204,8 +204,8 @@
   },
   {
    "net": "GND",
-   "x": 14.58,
-   "y": 8.13,
+   "x": 15.28,
+   "y": 8.73,
    "side_of_box": "E",
    "current_A": 7.3,
    "min_copper_mm": 3.1,
@@ -217,14 +217,14 @@
    "what": "PV nets up to 87 V clamp: 0.5 mm or more to any other net (mega prompt 5.6), no low-voltage part inside this box",
    "x0": 0.0,
    "y0": 0.0,
-   "x1": 14.58,
-   "y1": 15.34
+   "x1": 15.28,
+   "y1": 16.74
   }
  ],
  "bounding_box": {
-  "w": 14.58,
-  "h": 15.34,
-  "area_mm2": 223.7
+  "w": 15.28,
+  "h": 16.74,
+  "area_mm2": 255.8
  },
  "courtyard_area_sum_mm2": 174.5,
  "max_height": {

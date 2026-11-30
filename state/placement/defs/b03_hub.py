@@ -35,32 +35,33 @@ def modules():
     y1 = row[3]
     y0 = y1 - DEPTH
     area = (row[0], y0, row[2], y1)
-    m.next("D301", "F301", "S", 0.2, 0, 0, "battery bus TVS at the fused battery node, close to where the lead comes in", align="lo")
+    m.next("D301", "F301", "S", 0.2, 0, 0, "battery bus TVS at the fused battery node, directly under the fuse's bus-side end", align="hi")
     u3, u6, u5 = m.parts["U301"], m.parts["U601"], m.parts["U501"]
     m.fill(["R304", "C303", "Q304", "R310", "R311", "R312", "C305", "D303", "D304"], area, "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky", None, (u3["x"] + 3, u3["y"] - 2))
     m.fill(["R603", "C603", "R601", "R602", "TP601"], area, "gate slew parts RG / Cdvdt, LOAD_EN pull-down, force-on series resistor, VLOAD test pad", None, (u6["x"] - 3, u6["y"] - 2))
     m.fill(["JP601"], area, "force-on jumper (MCU-008), on the module's S edge for access", 0, (u6["x"] + 4, y0))
     m.fill(["R504", "TP501", "TP302"], area, "ALERT pull-up, test pads VBAT_SYS and BAT_BANK beside the shunt", None, (u5["x"] + 5, u5["y"]))
     m.fill(["D302", "TP301", "TP305"], area, "leakage-return Schottky on the bank bus, test pad battery + after the fuse, ground post", None, (m.parts["D301"]["x"] + 8, m.parts["D301"]["y"]))
-    m.fill(["D305", "R313", "C304", "R305", "R308", "R309", "JP301", "Q303", "R303", "R306", "R307", "TP303", "TP304", "TP306"], area,
-           "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller", None, (m.parts["F301"]["x"] + 4, y0 + 3))
+    m.fill(["D305", "R313", "C304", "R305", "R308", "R309", "JP301", "Q303", "R303", "R306", "R307", "TP303", "TP304", "TP306"], (area[0] + 3.4, area[1], area[2], area[3]),
+           "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below", None, (m.parts["F301"]["x"] + 4, y0 + 3))
     bx = m.box(list(m.parts))
     node_b = (m.rect("Q302")[2] + m.rect("R501")[0]) / 2
     node_s = (m.rect("R501")[2] + m.rect("Q601")[0]) / 2
     m.port("BATA_F / battery + from J301", bx[0], m.parts["F301"]["y"], "W", 7, 2.9, "battery A lead to hub 7 A: 2.9 mm on 1 oz outer")
-    m.port("battery + alternative entry from below (header under the fuse)", m.parts["F301"]["x"] - 6.0, bx[1], "S", 7, 2.9, "same net, when conn_battery sits under the fuse end")
+    m.port("battery + alternative entry from below (header under the fuse)", bx[0] + 1.7, bx[1], "S", 7, 2.9, "same net, when conn_battery sits under the fuse end: a free 3.4 mm strip runs up the W edge to the fuse's battery pad")
     m.port("BAT_BANK to the ports", node_b, bx[3], "N", 15, 8.3, "VBAT bus 15 A: 8.3 mm (poured, doubled on the bottom); leaves N from the node between Q302 and the shunt")
     m.port("VBAT_SYS from the charger", node_s, bx[3], "N", 8, 3.5, "charger output to hub 8 A: 3.5 mm; lands between the shunt and Q601")
     m.port("VLOAD", bx[2], m.parts["Q602"]["y"], "E", 12, 6.1, "VLOAD 12 A (_shared.yaml); 12 A row of trace_widths.md: 6.1 mm")
+    m.port("VLOAD alternative exit N at the Q602 drain", bx[2] - 2.0, bx[3], "N", 12, 6.1, "same net, when the loads lie N of the hub")
     m.port("GND (star point at the hub)", m.parts["D301"]["x"], bx[1], "S", 15, 8.3)
     m.port("I2C_A / INA_ALERT_N / LOAD_EN, +3V3_AON", m.parts["U501"]["x"], bx[1], "S")
     m.keepout("fuse and holder up to 15.0 mm (seated height to be measured); finger / puller access from above", *m.rect("F301"))
     m.note("lm74502.md section 9 (p.19) and Figure 11-1 (p.20): CIN at VS, GATE / SRC close to the FETs, thick source / drain copper, charge-pump capacitor away from the MOSFET, short gate trace.")
     m.note("ina228.md section 9 (p.39), Figure 10-1: Kelvin connection, bypass at VS / GND, sense traces straight from the shunt pads to pins 10 / 9.")
     m.note("Pin sides: DDF8 pins 1-4 on one long side and 5-8 on the other; VSSOP-10 pins 1-5 / 6-10 (pin tables in lm74502.md, ina228.md); pin-1 corner to be confirmed on the footprints.")
-    m.note("Straight line (second packing round, 30 Nov): battery in at the W end, VLOAD out at the E end. The bank node is electrically in the middle of the line (between Q302 and the shunt), so BAT_BANK leaves N there, 60 % along the module; taking it to the E end inside the module would add an 8.3 mm strip to the depth. J301 is in conn_battery.")
+    m.note("Straight line (second packing round, 30 Nov): battery in at the W end, VLOAD out at the E end. The bank node is electrically in the middle of the line (between Q302 and the shunt), so BAT_BANK leaves N there, 58 % along the module; taking it to the E end inside the module would add an 8.3 mm strip to the depth. J301 is in conn_battery.")
     m.need("W end (or S side under the fuse): battery + from the battery header, 7 A; put conn_battery at this end.")
-    m.need("N side: BAT_BANK bus to both port switches (15 A, 8.3 mm) from the node at 60 % of the length; VBAT_SYS from the charger (8 A, 3.5 mm) at 73 %.")
+    m.need("N side: BAT_BANK bus to both port switches (15 A, 8.3 mm) from the node at 58 % of the length; VBAT_SYS from the charger (8 A, 3.5 mm) at 74 %.")
     m.need("E end: VLOAD to the Pi buck, Starlink switch and spares (12 A, 6.1 mm).")
     m.need("The fuse (up to 15.0 mm) must be outside the lid pedestal and reachable with the lid off.")
     return [m]

@@ -1,7 +1,7 @@
 {
  "module": "ui_coin",
  "block": "B08",
- "title": "Coin cell holder (RTC backup)",
+ "title": "Coin cell retainer clip (RTC backup)",
  "units": "mm",
  "origin": "lower-left corner of the bounding box; x right, y up; mm",
  "variant_group": null,
@@ -28,7 +28,7 @@
    "y": 8.75,
    "rot": 0,
    "side": "top",
-   "why": "CR2032 holder; the cell slides out on the W side (connectors.md slot 9: about 20 mm clear on the open side). Conformal-coat keep-out (16.2)",
+   "why": "CR2032 retainer clip, tabs W and E; the cell slides in / out on the S side over the bare 17 mm pad (bat-hld-001.md section 9). Conformal-coat keep-out (16.2)",
    "role": "CR2032 coin-cell holder"
   }
  ],
@@ -47,11 +47,11 @@
  ],
  "keepouts": [
   {
-   "what": "coin cell slide-out room, about 20 mm (connectors.md section 13): free at 5.3 mm height on the W side, or a board edge there",
-   "x0": -20.0,
-   "y0": 0.0,
-   "x1": 0.0,
-   "y1": 17.5
+   "what": "coin cell slide path, 20 mm (the cell is 20 mm across: bat-hld-001.md section 9): bare board or pads only, nothing taller than 0 mm; coating keep-out",
+   "x0": 1.7,
+   "y0": -20.0,
+   "x1": 21.7,
+   "y1": 0.0
   }
  ],
  "bounding_box": {
@@ -66,11 +66,10 @@
   "over_9mm": []
  },
  "needs_from_neighbours": [
-  "20 mm of free slide-out room on the W side at the height of the holder (5.3 mm), or a board edge there. Conformal-coat keep-out (16.2)."
+  "20 mm of bare board on the S side (the open side) for the cell to slide along the board; the enclosure wall is 1.4 mm past the top edge, so the path must lie on the board, along the edge. Nothing conductive within reach above the clip (bat-hld-001.md concern 4)."
  ],
  "problems": [],
  "notes": [
-  "BT901 operating range is -25 C (connectors.md slot 9 verdict); the holder is 30.1 mm long over its pads (CRITIC C3).",
-  "One of the five groups split out of the former `ui_small` module; inside the group the ESD part sits at its header (mega prompt 16.2)."
+  "BT901 = BAT-HLD-001 (proposed 30 Nov): 22.9 x 15.3 x 4.2 mm clip, two tab pads at 21.0 mm centres and a 17 mm bare pad. Which side of the clip is open is taken as the side across the tab axis; confirm on the drawing."
  ]
 }

@@ -2,7 +2,7 @@
 tps56837.md section 9 (p.23, Figure 7-18 p.24); lm74700-q1.md section 9 (p.23, Figures 12-1 / 12-2 p.24)."""
 from modlib import Module
 
-WA, WB = 33.5, 10.5   # widths chosen so each box is about courtyard sum x 1.5 (mega prompt 19.1)
+WA, WB = 32.5, 10.5   # widths chosen so each box is about courtyard sum x 1.5 (mega prompt 19.1)
 SIG = ["R1009", "R1010", "R1011", "R1012", "R1013", "R1014", "R1015", "R1019", "Q1002", "R1021", "R1016", "R1017", "R1018",
        "R1101", "R1102", "R1103", "TP1003", "TP1101", "TP1002"]
 

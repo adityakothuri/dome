@@ -7,8 +7,8 @@ EVM = ("bq25756evm.md Figure 3-2 (p.19): inductor on the centre line, buck pair 
        "pins facing the half-bridges, sense resistors outside the hot loops on the DC side, polymers outboard")
 
 
-DEPTH = {"a": 52.5, "b": 52.5}   # N-S size of the box
-WIDTH = {"a": 67.5, "b": 67.5}   # W-E size: with DEPTH about courtyard sum x 1.5 = 3550 mm2 (mega prompt 19.1)
+DEPTH = {"a": 52.5, "b": 46.0}   # N-S size of the box
+WIDTH = {"a": 67.5, "b": 77.2}   # W-E size: with DEPTH about courtyard sum x 1.5 = 3550 mm2 (mega prompt 19.1)
 
 
 def build(variant):
@@ -92,8 +92,8 @@ def build(variant):
     quiet = (col[2] + 0.2, ybot, m.rect("C128")[0] - 0.2, ymid)
     m.fill(wparts, quiet, "input-side small parts between the IC's W pins and the buck pair: ACP / ACN filter, ACUV / ACOV divider, FSW resistor (priority 8 to 10), buck gate resistors on the way to Q101 / Q102 (EVM R8, R20)", None, (m.rect("C115")[0] - 4.0, u[3]))
     m.fill(eparts, (quiet[0], ybot, xr_edge, ymid), "output-side small parts at the IC's E pins: SRP / SRN filter, boost gate resistors (EVM R17, R3), REGN to DRV_SUP feed (EVM R120)", None, (m.rect("C129")[2] + 4.0, u[3]))
-    sbox = (xl if A else col[2] + 0.2, ybot, m.rect("TP111")[0] - 0.2, min(u[1] - 0.1, ymid) if not A else ymid)
-    m.fill(["J101"], sbox, "NTC header on the S edge of the quiet side (top entry)", 0, (0.0, ybot))
+    sbox = (xl if A else col[2] + 0.2, ybot, m.rect("TP111")[0] - 0.2, ymid)
+    m.fill(["J101"], sbox, "pack-A NTC header on the S edge of the quiet side (top entry), at the output end: the NTC pair arrives with the battery leads", 0, (m.rect("TP111")[0] - 4.0, ybot))
     m.fill(s_parts[1:], sbox, "quiet side below the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads", None, (0.0, u[1] - 2.0))
     bx = m.box(list(m.parts))
     if A:
@@ -102,6 +102,7 @@ def build(variant):
     else:
         m.port("PV_POS", m.parts["C103"]["x"], bx[1], "S", 7.3, 3.1, "PV input 7.3 A: 3.1 mm on 1 oz outer (trace_widths.md); enters under C103 at the S / W corner")
         m.port("VBAT_SYS", m.parts["JP101"]["x"], bx[1], "S", 8, 3.5, "charger output to hub 8 A: 3.5 mm; leaves at the S / E corner")
+        m.port("charger output, alternative exit E at the link", bx[2], m.parts["JP101"]["y"], "E", 8, 3.5, "same net (VBAT_SYS): JP101 sits in the corner and touches both edges")
     m.keepout("12.0 mm tall zone (C101 to C103)", *col)
     m.keepout("12.0 mm tall zone (C104 to C107)", *m.box(["C104", "C105", "C106", "C107"]))
     bx = m.box(list(m.parts))

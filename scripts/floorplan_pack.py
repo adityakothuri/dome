@@ -13,22 +13,26 @@ Seen from the part side Xb grows to the left, so for a top module Xb = xb + W - 
 
 Every limit below is a number from a repo file or from the coordinator's enclosure notes of 30 Nov (named at the constant).
 Checks (exit status 1 if any FAIL in any layout):
-  depth        board depth within the enclosure's hard limit (Yb 90)
+  depth        board depth within the enclosure's limit (Yb 92, enclosure answer of 30 Nov)
   inside       every module box inside the board, EDGE mm from the outline (connectors start at the lower edge)
   overlap      no two boxes on the same side overlap (connector boxes include their set-back strip)
-  stretch      every edge connector at rot 0 on the lower edge, inside a plug-room stretch it is allowed in
+  stretch      every edge connector at rot 0 on the lower edge, inside a plug-room stretch it is allowed in; the battery header
+               inside the window of the arrangement (P: Xb 84 to 98, Q: up to Xb 42)
   screws       no top box inside a screw keep-out (6.5 mm), no underside box under a screw post (7 mm), screws inside the board
   reach        no point of the board further than 45 mm from a screw (1 mm grid)
+  ends         no through-hole pad within 6 mm of a short end
   rests        4 mm posts: not under a through-hole footprint, not under an underside box, one within REST_NEAR of each
-               edge connector, one within REST_MID of the pedestal centre
-  pedestal     no part over 9.0 mm inside the pedestal rectangle; rectangle covers the charger and boost contact zones and the Pi buck
-  bosses       no part under a lid-screw boss taller than the boss allows at that depth
+               edge connector, one within REST_MID of each pedestal centre
+  pedestal     no part over 9.0 mm inside a pedestal rectangle; the rectangles cover the charger and boost contact zones and the Pi buck
+  bosses       two bosses 9 mm wide, centres 100 to 130 mm apart; no part under a boss taller than the boss allows at that depth
+  access       coin cell slide path on the board and free of parts; service USB-C mating face at a board edge; humidity sensor at an edge
   under        underside boxes: whole modules, 5.0 mm or lower, no port over 1 A, no connector, Yb <= 43.9, outside the two
                rail bands, not within 6 mm of a short end, not under a through-hole footprint, screw post or rest;
                none at all in a one-sided option
   corridors    every required bus present; each rectangle on the board, free of boxes on its layer, clear of screw keep-outs,
                wide enough across the current, joined to the next one and to both ports; different nets do not overlap;
-               PV rectangles 0.5 mm from other nets' rectangles and boxes
+               PV rectangles 0.5 mm from other nets' rectangles and boxes; a bottom-layer rectangle not under a through-hole
+               footprint, a rest or a power stage's contact zone
   leads        every small-signal lead header within LEAD_MAX of the point where its lead arrives
 Reported, not judged: fill, tall-part map, path lengths with drop and loss, distances asked for in the order rules.
 """
@@ -44,7 +48,7 @@ OUT = os.path.join(ROOT, "out")
 
 BOARD_W = 174.0          # refs/pcb_envelope_v3/board_envelope_v3.json board.w
 DEPTH_NOW = 66.5         # same file, board.h
-DEPTH_MAX = 90.0         # same file, depth_note; coordinator 30 Nov: hard limit Yb 90
+DEPTH_MAX = 92.0         # enclosure answer 3 of 30 Nov (second round): depth limit 92 (the envelope file says about 90)
 EDGE = 0.75              # box to outline: 1.0 mm part body to edge (mega prompt 19.3) less the 0.25 mm courtyard clearance
 CU_EDGE = 0.5            # copper to edge (mega prompt 5.6)
 PV_CLR = 0.5             # clearance on PV nets (mega prompt 5.6)
@@ -54,7 +58,13 @@ REST_D = 4.0             # rest post diameter (BOARD_SHAPE_REQUIREMENTS 5)
 SCREW_REACH = 45.0       # BOARD_SHAPE_REQUIREMENTS 5
 PED_CLEAR = 9.0          # lid pedestal height over the board (BOARD_SHAPE_REQUIREMENTS 3)
 TALL = 9.0
-BOSSES = [(44.5, 53.5), (120.5, 129.5)]   # Xb; the top 7 mm; envelope keepouts_over, moving with the top edge (coordinator)
+BOSSES = [(20.5, 29.5), (144.5, 153.5)]   # Xb; the top 7 mm. Enclosure answer 2 of 30 Nov (second round): bosses at Xb 25 and 149, each 9 wide;
+BOSS_W, BOSS_APART = 9.0, (100.0, 130.0)  # a layout may propose other positions ("bosses": [[a, b], [a, b]]) if the two centres stay 100 to 130 mm apart
+BATTERY_WINDOW = {"P": (84.0, 98.0), "Q": (0.0, 42.0)}   # task text of the second round: P = battery header at Xb 84 to 98 (confirmed by the enclosure side), Q = bay R to about Xb 42
+END_TH = 6.0             # no through-hole pad within 6 mm of a short end (CAD_SYNC exchange 14, applied in CRITIC 2026-11-29_floorplan row 6c)
+MF_PAD_INSET = 1.7       # Mini-Fit Jr KiCad footprint: outermost pad edge 1.7 mm inside the courtyard side (library file: -3.2 against -1.5)
+UF_PAD_INSET = 3.3       # Micro-Fit 3.0 KiCad footprint: outermost pad edge 3.33 mm inside the courtyard side (library file: -4.08 against -0.75)
+SLIDE = "slide path"     # keep-out name of the coin cell's path (ui_coin)
 BOSS_DEPTH = 7.0
 BOSS_H_IN, BOSS_H_EDGE = 8.3, 1.3
 UNDER_YB_MAX = 43.9      # flat step from Yb 43.9 to the top edge: 3.5 mm, no parts (envelope; coordinator)
@@ -70,13 +80,15 @@ STRETCHES = [  # lower edge, envelope plug_room_lower_edge + task corrections
 ALLOWED = {  # connector module -> stretches its plug may leave from (task text; battery: bay R, the SD-end stretch is flagged)
     "conn_pv": ["bay R"], "conn_battery": ["bay R", "Pi SD end"], "conn_dock:R": ["bay R", "Pi SD end"], "conn_dock:L": ["bay L"],
     "conn_starlink": ["bay L"], "conn_spare": ["over the Pi"], "conn_pi": ["over the Pi"]}
-PI_HEADER_WANT = (72.0, 97.0)
+PI_HEADER_WANT = (39.0, 84.0)   # second round: where its +5 V pin suits the Pi regulator, inside the Pi stretch
 PI_POST = (62.5, -27.5)  # aluminium post on the Pi's processor (coordinator 30 Nov)
-TH_KINDS = ("MINIFIT", "MICROFIT", "FUSEHOLDER", "HDR2", "USBC")  # footprints with solder joints under the board (USBC shell legs: assumed)
+TH_KINDS = ("MINIFIT", "MICROFIT", "FUSEHOLDER", "HDR2", "USBC", "TP2")  # footprints with solder joints under the board (USBC shell legs: assumed)
 CONN_KINDS = ("MINIFIT", "MICROFIT", "GH_", "USBC", "COIN", "PADS4", "HDR2")
 GH_MATED = 7.3           # connectors.md slot 7: top-entry GH mated height
 REST_NEAR = 12.0         # a rest this close to each edge connector's box (my figure for "near each plug group")
 REST_MID = 12.0          # a rest this close to the pedestal centre
+NO_BOTTOM_BUS = "pedestal contact zone"   # my limit: a bottom-layer bus may not run under a power stage's contact zone (thermal-via field)
+SHT_EDGE = 1.0           # my figure: humidity sensor courtyard this close to the outline counts as "at a board edge" (plus EDGE)
 LEAD_MAX = 40.0          # my figure for "near where the lead arrives": header centre to the lead's start point
 RHO, T_CU = 1.72e-8, 35e-6   # as CRITIC 2026-11-29_floorplan H2 [calc]
 # required buses: (id, need mm on 1 oz outer copper from state/calcs/trace_widths.md, amps)
@@ -199,6 +211,8 @@ def check(path, mods, show_ports=False):
     reserved = L.get("reserved", [])
     boxes = [(p.id, p.side, p.box) for p in P.values()] + [(r["id"], r.get("side", "top"), (r["xb0"], r["yb0"], r["xb1"], r["yb1"])) for r in reserved]
     screws, rests = L.get("screws", []), L.get("rests", [])
+    bosses = [tuple(b) for b in L.get("bosses", BOSSES)]
+    peds = L.get("pedestals") or ([L["pedestal"]] if L.get("pedestal") else [])
 
     # completeness: every module file used the right number of times (one variant per group)
     bad = []
@@ -253,11 +267,18 @@ def check(path, mods, show_ports=False):
             bad.append("%s: box starts at Yb %.2f, its set-back needs %.2f" % (p.id, p.y0, -p.edge_y))
         inside = [n for n, a, b in STRETCHES if p.x0 >= a - 1e-6 and p.x1 <= b + 1e-6]
         allowed = ALLOWED.get(key, [])
+        if key == "conn_battery" and L.get("arrangement") == "P":
+            allowed = ["over the Pi"]
+        if key == "conn_battery" and L.get("arrangement") == "Q":
+            allowed = ["bay R", "Pi SD end", "over the Pi"]   # limited to Xb 42 by BATTERY_WINDOW
         # a connector may straddle two allowed neighbouring stretches
         lo = min(a for n, a, b in STRETCHES if n in allowed)
         hi = max(b for n, a, b in STRETCHES if n in allowed)
         if p.x0 < lo - 1e-6 or p.x1 > hi + 1e-6:
             bad.append("%s plug span Xb %.1f..%.1f is outside its stretch %s (Xb %.1f..%.1f)" % (p.id, p.x0, p.x1, " / ".join(allowed), lo, hi))
+        bw = BATTERY_WINDOW.get(L.get("arrangement"))
+        if key == "conn_battery" and bw and (p.x0 < bw[0] - 1e-6 or p.x1 > bw[1] + 1e-6):
+            bad.append("%s plug span Xb %.1f..%.1f is outside the battery window of arrangement %s (Xb %.0f..%.0f)" % (p.id, p.x0, p.x1, L.get("arrangement"), bw[0], bw[1]))
         spans.append((p.id, p.x0, p.x1, inside[0] if inside else "straddles", p.y1))
     add("stretch", bad, "all %d edge connectors at rot 0 inside their plug-room stretches" % len(spans))
 
@@ -289,6 +310,15 @@ def check(path, mods, show_ports=False):
     # through-hole footprints (top parts)
     th = [(p.id, q["ref"], q["r"]) for p in P.values() if p.side == "top" for q in p.parts if q["kind"].startswith(TH_KINDS)]
 
+    # through-hole pads near the short ends
+    bad = []
+    for i, ref, b in th:
+        q = [x for x in P[i].parts if x["ref"] == ref][0]
+        inset = MF_PAD_INSET if q["kind"].startswith("MINIFIT") else UF_PAD_INSET if q["kind"].startswith("MICROFIT") else 0.0
+        if b[0] + inset < END_TH - 1e-6 or b[2] - inset > W - END_TH + 1e-6:
+            bad.append("%s (%s) has through-hole pads within %.0f mm of a short end (pad field Xb %.1f..%.1f)" % (ref, i, END_TH, b[0] + inset, b[2] - inset))
+    add("ends", bad, "no through-hole pad within %.0f mm of a short end" % END_TH)
+
     # rests
     bad = []
     for r in rests:
@@ -306,8 +336,7 @@ def check(path, mods, show_ports=False):
     for p in P.values():
         if p.edge_y is not None and not any(pt_rect(r["xb"], r["yb"], p.box) <= REST_NEAR for r in rests):
             bad.append("no rest within %.0f mm of %s" % (REST_NEAR, p.id))
-    ped = L.get("pedestal")
-    if ped:
+    for ped in peds:
         pc = ((ped["xb0"] + ped["xb1"]) / 2, (ped["yb0"] + ped["yb1"]) / 2)
         if not any(math.hypot(r["xb"] - pc[0], r["yb"] - pc[1]) <= REST_MID for r in rests):
             bad.append("no rest within %.0f mm of the pedestal centre (Xb %.1f, Yb %.1f)" % (REST_MID, pc[0], pc[1]))
@@ -320,16 +349,20 @@ def check(path, mods, show_ports=False):
         for q in p.parts:
             if q["h"] > TALL:
                 tall.append((q["ref"], q["h"], q["cx"], q["cy"], p.id))
-    if not ped:
+    if not peds:
         bad.append("no pedestal rectangle in the layout")
     else:
-        pr = (ped["xb0"], ped["yb0"], ped["xb1"], ped["yb1"])
+        prs = [(ped["xb0"], ped["yb0"], ped["xb1"], ped["yb1"]) for ped in peds]
+        for a in range(len(prs)):
+            for b in range(a + 1, len(prs)):
+                if ov(prs[a], prs[b]):
+                    bad.append("pedestal rectangles %d and %d overlap" % (a, b))
         for p in P.values():
             if p.side != "top":
                 continue
             for q in p.parts:
-                if q["h"] > PED_CLEAR and ov(q["r"], pr):
-                    bad.append("%s (%.1f mm, %s) is inside the pedestal" % (q["ref"], q["h"], p.id))
+                if q["h"] > PED_CLEAR and any(ov(q["r"], pr) for pr in prs):
+                    bad.append("%s (%.1f mm, %s) is inside a pedestal" % (q["ref"], q["h"], p.id))
         need = []
         for p in P.values():
             for k in p.keep:
@@ -342,10 +375,10 @@ def check(path, mods, show_ports=False):
         if len(need) < 4:
             bad.append("pedestal targets missing (charger zone, boost zone, U1001, L1001): found %d" % len(need))
         for n, r in need:
-            if r[0] < pr[0] - 1e-6 or r[1] < pr[1] - 1e-6 or r[2] > pr[2] + 1e-6 or r[3] > pr[3] + 1e-6:
+            if not any(r[0] >= pr[0] - 1e-6 and r[1] >= pr[1] - 1e-6 and r[2] <= pr[2] + 1e-6 and r[3] <= pr[3] + 1e-6 for pr in prs):
                 bad.append("%s (Xb %.1f..%.1f, Yb %.1f..%.1f) is not covered" % (n, r[0], r[2], r[1], r[3]))
-    add("pedestal", bad, "pedestal Xb %.1f..%.1f, Yb %.1f..%.1f covers the charger and boost contact zones and the Pi buck; no part over %.1f mm inside" % (
-        (ped["xb0"], ped["xb1"], ped["yb0"], ped["yb1"], PED_CLEAR) if ped else (0, 0, 0, 0, 0)))
+    add("pedestal", bad, "%d pedestal rectangle(s) %s cover the charger and boost contact zones and the Pi buck; no part over %.1f mm inside" % (
+        len(peds), "; ".join("Xb %.1f..%.1f, Yb %.1f..%.1f" % (ped["xb0"], ped["xb1"], ped["yb0"], ped["yb1"]) for ped in peds), PED_CLEAR))
 
     # lid bosses
     bad = []
@@ -354,7 +387,7 @@ def check(path, mods, show_ports=False):
         if p.side != "top":
             continue
         for q in p.parts:
-            for a, b in BOSSES:
+            for a, b in bosses:
                 br = (a, H - BOSS_DEPTH, b, H)
                 if ov(q["r"], br):
                     n_under += 1
@@ -362,7 +395,41 @@ def check(path, mods, show_ports=False):
                     lim = boss_limit(q["r"][3], H)
                     if h > lim + 1e-6:
                         bad.append("%s (%s) %.1f mm under the boss at Xb %.1f..%.1f where %.1f mm is allowed" % (q["ref"], p.id, h, a, b, lim))
-    add("bosses", bad, "%d parts under the two lid-screw bosses, all within the boss height" % n_under)
+    if len(bosses) != 2 or any(abs((b - a) - BOSS_W) > 1e-6 for a, b in bosses):
+        bad.append("two bosses, each %.0f mm wide, are required" % BOSS_W)
+    else:
+        d = abs((bosses[1][0] + bosses[1][1]) / 2 - (bosses[0][0] + bosses[0][1]) / 2)
+        if not (BOSS_APART[0] - 1e-6 <= d <= BOSS_APART[1] + 1e-6):
+            bad.append("boss centres are %.1f mm apart, allowed %.0f to %.0f" % (d, BOSS_APART[0], BOSS_APART[1]))
+    add("bosses", bad, "bosses at Xb %s%s; %d parts under them, all within the boss height" % (
+        " and ".join("%.1f..%.1f" % b for b in bosses), "" if bosses == BOSSES else " (PROPOSED: the enclosure's own positions are 20.5..29.5 and 144.5..153.5)", n_under))
+
+    # coin cell path, service USB-C, humidity sensor
+    bad = []
+    for p in P.values():
+        for k in p.keep:
+            if SLIDE in k["what"]:
+                r = k["r"]
+                if r[0] < CU_EDGE - 1e-6 or r[1] < CU_EDGE - 1e-6 or r[2] > W - CU_EDGE + 1e-6 or r[3] > H - CU_EDGE + 1e-6:
+                    bad.append("coin cell slide path leaves the board (Xb %.1f..%.1f, Yb %.1f..%.1f): the cell must slide along the board, not out past the edge" % r)
+                for i, side, b in boxes:
+                    if side == "top" and i != p.id and ov(r, b) and not any(rv["id"] == i and rv.get("h", 1) == 0 for rv in reserved):
+                        bad.append("coin cell slide path is blocked by %s" % i)
+                for sc in screws:
+                    if pt_rect(sc["xb"], sc["yb"], r) < SCREW_KEEP / 2 - 1e-6:
+                        bad.append("coin cell slide path is blocked by the head of %s" % sc["id"])
+        q = p.part("J1801")
+        if q:
+            d = min(q["r"][0], W - q["r"][2], q["r"][1], H - q["r"][3])
+            if d > EDGE + 0.01:
+                bad.append("service USB-C J1801 is %.1f mm from the nearest edge: a right-angle receptacle needs its mating face at a board edge" % d)
+        q = p.part("U1501")
+        if q:
+            d = min(q["r"][0], W - q["r"][2], q["r"][1], H - q["r"][3])
+            if d > EDGE + SHT_EDGE + 1e-6:
+                bad.append("humidity sensor U1501 is %.1f mm from the nearest edge (wanted at an edge behind slots)" % d)
+    add("access", bad, "coin cell path on the board and free; USB-C mating face at a board edge; humidity sensor at a board edge")
+
 
     # underside
     bad = []
@@ -441,6 +508,17 @@ def check(path, mods, show_ports=False):
                 for s in screws:
                     if pt_rect(s["xb"], s["yb"], rr) < SCREW_KEEP / 2 - 1e-6:
                         bad.append("%s rect %d crosses the keep-out of %s" % (c["id"], k, s["id"]))
+                if layer == "bottom":
+                    for i, ref, b in th:
+                        if ov(rr, b, 1e-4) and i not in c.get("ends", []):
+                            bad.append("%s rect %d (bottom layer) runs under the through-hole footprint of %s (%s)" % (c["id"], k, ref, i))
+                    for rs in rests:
+                        if pt_rect(rs["xb"], rs["yb"], rr) < REST_D / 2 - 1e-6:
+                            bad.append("%s rect %d (bottom layer) runs under rest %s" % (c["id"], k, rs["id"]))
+                    for p_ in P.values():
+                        for kz in p_.keep:
+                            if NO_BOTTOM_BUS in kz["what"] and ov(rr, kz["r"], 1e-4):
+                                bad.append("%s rect %d (bottom layer) runs under the contact zone of %s" % (c["id"], k, p_.id))
             if prev is not None and rect_gap(prev, rr) > 1e-6:
                 bad.append("%s rect %d does not touch rect %d" % (c["id"], k, k - 1))
             prev = rr
@@ -458,7 +536,7 @@ def check(path, mods, show_ports=False):
                 continue
             r = c["rects"][k]
             d = pt_rect(pp["bx"], pp["by"], (r["xb0"], r["yb0"], r["xb1"], r["yb1"]))
-            if d > 1.0:
+            if d > 1.0 + (0.0 if layer == "top" else 0.0):
                 bad.append("%s: %s port '%s' of %s at (%.1f, %.1f) is %.1f mm from the corridor" % (c["id"], end, e["port"], e["module"], pp["bx"], pp["by"], d))
         amps = need[2] or c.get("amps", 0)
         wuse = wmin if wmin < 1e8 else 0
@@ -558,6 +636,28 @@ def check(path, mods, show_ports=False):
             print("  %-12s %-16s %-6s rot %3d mirror %-5s box Xb %6.2f..%6.2f Yb %5.2f..%5.2f" % (p.id, p.pl["module"], p.side, p.rot, p.mirror, p.box[0], p.box[2], p.box[1], p.box[3]))
             for q in p.ports:
                 print("      (%6.2f, %5.2f) %s A  %s" % (q["bx"], q["by"], q["current_A"], q["net"][:70]))
+    wi = L.get("screws_if_allowed_in_module_routing_room")
+    if wi:
+        tparts = [(p_.id, q) for p_ in P.values() if p_.side == "top" for q in p_.parts]
+        clr = min(pt_rect(s_["xb"], s_["yb"], q["r"]) for s_ in wi for i_, q in tparts)
+        far2, wh2 = 0.0, None
+        yy = 0.0
+        while yy <= H + 1e-9:
+            xx = 0.0
+            while xx <= W + 1e-9:
+                d_ = min(math.hypot(xx - s_["xb"], yy - s_["yb"]) for s_ in wi)
+                if d_ > far2:
+                    far2, wh2 = d_, (xx, yy)
+                xx += 1.0
+            yy += 1.0 if yy + 1.0 <= H or yy >= H else H - yy
+        ins = [s_ for s_ in wi if s_.get("inside") not in (None, "free board")]
+        print("WHAT-IF, not part of the verdict: %d screws, %d of them inside a module's box in its routing room (%s): nearest part courtyard %.2f mm from a screw centre (keep-out radius %.2f), "
+              "furthest board point %.1f mm from a screw at (Xb %.0f, Yb %.0f) (limit %.0f); %.0f mm2 of routing room given up"
+              % (len(wi), len(ins), ", ".join(sorted({s_["inside"] for s_ in ins})), clr, SCREW_KEEP / 2, far2, wh2[0], wh2[1], SCREW_REACH, len(ins) * math.pi * (SCREW_KEEP / 2) ** 2))
+    for nl in L.get("no_lead", []):
+        print("NO LEAD: %s (%s / %s), %.0f mm2 of board" % (nl["what"], nl["module"], nl["ref"], nl.get("area_mm2", 0)))
+    for u_ in L.get("unplaced", []):
+        print("UNPLACED: %s: %s" % (u_["module"], u_["why"]))
     print("RESULT %s: %s" % (L.get("option", "?"), "PASS" if ok else "FAIL (%s)" % ", ".join(n for n, o, d in res if not o)))
     draw(path, L, P, reserved, boxes, th, ok)
     return ok, dict(option=L.get("option"), H=H, fill=100 * top_a / area, fill_c=100 * (top_a + cor_a) / area, ok=ok,
@@ -616,7 +716,7 @@ def draw(path, L, P, reserved, boxes, th, ok):
         if mir:
             pts = [(174 - x, y) for x, y in pts]
         o.append('<polygon points="%s" fill="url(#b)" stroke="#c7a" stroke-width="0.8"/>' % " ".join("%.1f,%.1f" % (X(x), Y(y)) for x, y in pts))
-    for a, b in BOSSES:
+    for a, b in [tuple(x) for x in L.get("bosses", BOSSES)]:
         o.append(R((a, H - BOSS_DEPTH, b, H), fill="url(#h)", stroke="#777"))
     # corridors
     for c in L.get("corridors", []):
@@ -651,10 +751,14 @@ def draw(path, L, P, reserved, boxes, th, ok):
     for r in reserved:
         o.append(R((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), fill="#fff7cc", stroke="#a16207", stroke_width=1))
         o.append(T((r["xb0"] + r["xb1"]) / 2, (r["yb0"] + r["yb1"]) / 2 - 0.4, r["id"], 8, "#713f12"))
-    ped = L.get("pedestal")
-    if ped:
+    for ped in (L.get("pedestals") or ([L["pedestal"]] if L.get("pedestal") else [])):
         o.append(R((ped["xb0"], ped["yb0"], ped["xb1"], ped["yb1"]), fill="none", stroke="#dc2626", stroke_width=2.5, stroke_dasharray="10 4"))
         o.append(T(ped["xb1"] - 1, ped["yb1"] - 2, "pedestal 9.0 mm", 11, "#dc2626", "start"))
+    for p in P.values():
+        for k in p.keep:
+            if SLIDE in k["what"]:
+                o.append(R(k["r"], fill="none", stroke="#0e7490", stroke_width=1.5, stroke_dasharray="3 3"))
+                o.append(T((k["r"][0] + k["r"][2]) / 2, (k["r"][1] + k["r"][3]) / 2, "coin cell path", 8, "#0e7490"))
     for s in L.get("screws", []):
         o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#fff" fill-opacity="0.7" stroke="#111" stroke-width="1.5"/>' % (X(s["xb"]), Y(s["yb"]), SCREW_KEEP / 2 * S))
         o.append('<path d="M%.1f %.1f h16 M%.1f %.1f v16" stroke="#111" stroke-width="1.5"/>' % (X(s["xb"]) - 8, Y(s["yb"]), X(s["xb"]), Y(s["yb"]) - 8))
@@ -682,7 +786,7 @@ def draw(path, L, P, reserved, boxes, th, ok):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     show = "--ports" in sys.argv
-    files = args or sorted(glob.glob(os.path.join(ROOT, "state", "placement", "layout_*.json")))
+    files = args or [f for f in sorted(glob.glob(os.path.join(ROOT, "state", "placement", "layout_*.json"))) if not json.load(open(f)).get("superseded")]
     if not files:
         print("no layout files")
         return 1
