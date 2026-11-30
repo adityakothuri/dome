@@ -50,9 +50,19 @@ D_VR, D_IF = 200.0, 0.2   # section 3 (p.3)
 D_IR_200V = {25: 0.1e-6, 150: 100e-6}   # section 5 (p.4): maximum at VR = 200 V
 
 
+# Maximum line of Fig. 2 (p.4) at VR = 200 V, read from the curve paths of the rendered page (bas21.md section 5, corrected 2026-11-30):
+# the line bows upward on the log scale, so the straight line between the two table maxima was 40 % low at 70 C (1.2 uA against 1.7 uA).
+D_IR_CURVE = {25: 0.1e-6, 30: 0.13e-6, 45: 0.34e-6, 60: 0.89e-6, 70: 1.7e-6, 85: 4.2e-6, 100: 9.9e-6, 125: 36e-6, 150: 100e-6}
+
+
 def d_leak_bound(t):
-    """Upper bound: straight line on the log scale between the two table maxima at 200 V (bas21.md section 5, Fig. 2). No low-voltage figure exists."""
-    return D_IR_200V[25] * 10 ** ((t - 25) / 125.0 * 3.0)
+    """Upper bound: the 200 V maximum line of Fig. 2 (bas21.md section 5), log interpolation between the points read on the rendered page.
+    Below 25 C the first segment's slope is carried on. No low-voltage figure exists."""
+    import math
+    pts = sorted(D_IR_CURVE.items())
+    for (t0, i0), (t1, i1) in zip(pts, pts[1:]):
+        if t <= t1 or t1 == pts[-1][0]:
+            return i0 * 10 ** ((t - t0) / (t1 - t0) * math.log10(i1 / i0))
 
 
 # Chosen values (PROPOSAL; references as in state/intent/B04_ports.yaml: port 1 / port 2)
@@ -296,7 +306,7 @@ rows.append(["Root-sum-square of the same terms"] + [f"{math.sqrt(v):.1f}" for v
 table(["Error term"] + [f"at {t} C (C)" for t in TS], rows)
 P(f"- **About {max(tot_abs[0], tot_abs[2]):.1f} C worst-case stack at the two charge limits (0 and 45 C), about {math.sqrt(max(tot_rss[0], tot_rss[2])):.1f} C root-sum-square: inside \"a few degrees\".** "
   f"At 70 C the stack is {tot_abs[3]:.1f} C, most of it the leakage bound.")
-P(f"- The leakage row uses the BAS21's maximum at 200 V ({d_leak_bound(45) * 1e6:.2f} uA at 45 C, {d_leak_bound(70) * 1e6:.1f} uA at 70 C by the straight line of `bas21.md` section 5) because the sheet has no low-voltage figure. "
+P(f"- The leakage row uses the BAS21's maximum at 200 V ({d_leak_bound(45) * 1e6:.2f} uA at 45 C, {d_leak_bound(70) * 1e6:.1f} uA at 70 C from the maximum line of Fig. 2, `bas21.md` section 5, read on the rendered page; the previous issue used a straight line and had 1.2 uA at 70 C) because the sheet has no low-voltage figure. "
   "At 0.1 to 2.4 V of reverse bias the real leakage should be a small fraction of that (expectation, not a datasheet fact). Bench: measure the reading with a fixed 4.99 k in place of the NTC at 25 and 70 C. "
   "Fallback if it disappoints: a low-leakage diode (BAS116 / BAV199 class, in JLC stock, datasheet to be read) in the same footprint.")
 P("- Why not the Schottky clamp TI suggests (`ads1115.md` section 8): a Schottky to each rail at the pin would need a series resistor of about 100 k to keep its forward drop under 0.3 V in the fault, and its reverse leakage "

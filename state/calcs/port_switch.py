@@ -330,7 +330,11 @@ P(f"- Charge direction: {I_CHG_MAX} A maximum is {I_CHG_MAX / DOCK_IDER * 100:.0
 P(f"- Fault: up to {I_TRIP_MAX:.1f} A before the trip acts and the peak of section 5 for microseconds. A short-time rating for the pins is NOT FOUND.")
 P("- **This is current sharing between parallel contacts, which the project's rules do not allow without an exception** (D-018 item 7: for Adi). "
   "The maker's silence on paralleling, the missing minimum resistance and magnetic (not latched) retention are the reasons it is an exception and not a pass.")
-P(f"- Board side of the dock (J401 / J431, still \"TBD\" in `B04_ports.yaml`): whatever header takes the dock harness needs {I_PACK:.0f} A within 80 % of its rating per circuit, or two circuits per pole with the same caveat.\n")
+J_PORT_A = 12.5     # A per circuit: Molex Mini-Fit Jr 39-30-1020 with HCS 45750 terminals on 16 AWG in a 2-circuit housing (state/datasheets/connectors.md slot 2, HCS-PS p.9; state/OPEN_PARTS.md section 6; state/intent/B04_ports.yaml J401 / J431)
+P(f"- Board side of the dock: J401 / J431 = Molex 39-30-1020 (LCSC C240832), Mini-Fit Jr, 2 circuits, right angle (`B04_ports.yaml`, PROPOSED 30 Nov, D-014; `OPEN_PARTS.md` section 6). "
+  f"With HCS terminals on 16 AWG the rating is {J_PORT_A} A per circuit (`connectors.md` slot 2, HCS-PS p.9): {I_PACK:.0f} A is {I_PACK / (J_PORT_A * 0.8) * 100:.0f} % of the 80 % line (inside), "
+  f"and the highest trip {I_TRIP_MAX:.2f} A is {I_TRIP_MAX / J_PORT_A * 100:.0f} % of the rating, for microseconds only. The rating holds only with the HCS terminals and 16 AWG in the harness. "
+  "Pin order: circuit 1 (board side) = port - / GND, circuit 2 (latch side) = port + (resolved 30 Nov in `B04_ports.yaml`). Not in the JLC assembly lookup: hand-fit or consign.\n")
 
 # ---------------------------------------------------------------- 4. latch
 P("## 4. The latch (PRT-015, MCU-008)\n")
@@ -929,7 +933,7 @@ C.append("**Supply currents are specified at other voltages than ours.** INA186 
 C.append("**New parts not yet in any other file:** TLV8802 (HBM only 1 kV, CDM 250 V: handle as ESD-sensitive at assembly), "
          "TPS3840PL29 (push-pull variant; the repo file recommends the DL30 for the MCU, and a DL part cannot be used here), WSL2512 shunt, "
          "SMDJ15CA. The dock connector (Mill-Max Maxnetic) has no datasheet in the repo: section 3a uses the enclosure session's figures (D-018). "
-         "The board-side port header J401 / J431 is still not chosen.")
+         "The board-side port header J401 / J431 is now named (Molex 39-30-1020, PROPOSED; section 3a): 7 A is 70 % of the 80 % line with HCS terminals on 16 AWG.")
 for n, c in enumerate(C, 1):
     P(f"{n}. {c}")
 P("")

@@ -65,8 +65,8 @@ CONN_A, CONN_A_2CKT, R_CONTACT = 9.5, 10.5, 10e-3
 # SQJA36EP (sqja36ep.md, p.1, p.2): Q301, Q601, Q602
 FET_RON, FET_RON_125, FET_VDS, FET_VSD_15A = 1.24e-3, 1.90e-3, 40.0, 1.1
 FET_RON_TYP = 1.03e-3
-# BSC014N06NS (bsc014n06ns.md section 5: p.5 table; 125 C from Diagram 9, p.9 [curve]): Q302 since D-017
-Q2_RON_TYP, Q2_RON, Q2_RON_125, Q2_VDS, Q2_CISS_MAX = 1.2e-3, 1.45e-3, 2.25e-3, 60.0, 8125e-12
+# BSC014N06NS (bsc014n06ns.md section 5: p.5 table; 125 C maximum 2.27 mohm from Diagram 9, p.9 [curve], confirmed on the rendered page 2026-11-30; was 2.25 by eye): Q302 since D-017
+Q2_RON_TYP, Q2_RON, Q2_RON_125, Q2_VDS, Q2_CISS_MAX = 1.2e-3, 1.45e-3, 2.27e-3, 60.0, 8125e-12
 FET_IDSS_25, FET_IDSS_125 = 1e-6, 50e-6
 FET_EAS, FET_IAS = 0.115, 48.0
 # LM74502 (lm74502.md, p.4, p.5)
@@ -112,7 +112,7 @@ C_VLOAD_OLD = (3 * 10e-6 + 0.1e-6 + 0.1e-6 + 2 * 1e-6) * 1.1
 VS_POR_R, EN_SINK_MAX, ICP = 3.9, 5e-6, (162e-6, 300e-6, 600e-6)
 FET_CRSS = (138e-12, 175e-12)   # sqja36ep.md s.5 (p.2), at 25 V
 FET_CISS_MAX = 6636e-12
-SOA_146 = {1e-3: 30.0, 10e-3: 15.0}   # sqja36ep.md SOA at VDS 14.6 V, TC 25 C [curve, +/-40 %]
+SOA_146 = {1e-3: 30.0, 10e-3: 15.0}   # sqja36ep.md SOA at VDS 14.6 V, TC 25 C [curve, +/-40 %]. This is Q301 / Q601 (SQJA36EP), the FET that takes the ramp. The BSC014N06NS (Q302) line is lower: 16.2 A at 1 ms, 3.05 A at 10 ms (bsc014n06ns.md Diagram 3 p.7, rendered page); it is not used in this file's inrush table
 # battery_input_stage.md values quoted in section 4 (not recalculated here)
 BIS = "state/calcs/battery_input_stage.md"
 
@@ -395,7 +395,7 @@ table(["Quantity", "Value in battery_input_stage.md", "Section there", "Was, wit
      f"{2 * VB_MAX / FET_VDS * 100:.0f} % and {(TVS_VC + VB_MAX) / FET_VDS * 100:.0f} % of {FET_VDS:.0f} V (SQJA36EP)"],
     ["R303 (4.7 k, behind Q303), reversed pack on a live bus", "6.2 mA, 181 mW = 73 % of 0.25 W (rating ASSUMED there)", "4.2", "22 k: 1.33 mA, 39 mW"],
     ["U301 start through the bypass at a 9.2 V bus", "VS 6.0 V worst against 3.9 V needed", "4.2", "22 k: marginal (failed at the pump's typical current)"],
-    ["FET pair resistance (SQJA36EP + BSC014N06NS)", "2.69 mohm max at 25 C, 4.15 mohm at 125 C", "4.5", "2.48 / 3.80 mohm (2 x SQJA36EP)"],
+    ["FET pair resistance (SQJA36EP + BSC014N06NS)", "2.69 mohm max at 25 C, 4.17 mohm at 125 C", "4.5", "2.48 / 3.80 mohm (2 x SQJA36EP)"],
     ["Standing current of the stage", "68.6 uA typ / 91.4 uA max", "4.8", "45 / 65 uA"],
     ["U301 SRC pin against V(VS) + 0.3 V, reversed pack", "0.21 V typ at 25 C through D304; outside below about -18 C on typical curves; bench B1", "4.4", "NOT PROVEN"],
 ])

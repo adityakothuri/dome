@@ -49,8 +49,8 @@ VGS_DRIVE_MAX = 13.9
 # ---------------------------------------------------------------- FETs
 # Q301 SQJA36EP (sqja36ep.md section 5, p.2): pack side, drain on BATA_F
 Q1 = dict(v=40.0, r25=1.24e-3, r125=1.90e-3, ciss=6636e-12, vth=(2.5, 3.0, 3.5))
-# Q302 BSC014N06NS (bsc014n06ns.md section 5, p.5; 125 C from Diagram 9 p.9 [curve]): bus side, drain on BAT_BANK
-Q2 = dict(v=60.0, r25=1.45e-3, r125=2.25e-3, ciss=8125e-12, vth=(2.1, 2.8, 3.3), idss25=1e-6, idss125=100e-6, crss0=1300e-12)
+# Q302 BSC014N06NS (bsc014n06ns.md section 5, p.5; 125 C maximum 2.27 mohm from Diagram 9 p.9 [curve], confirmed on the rendered page 2026-11-30; was 2.25 by eye): bus side, drain on BAT_BANK
+Q2 = dict(v=60.0, r25=1.45e-3, r125=2.27e-3, ciss=8125e-12, vth=(2.1, 2.8, 3.3), idss25=1e-6, idss125=100e-6, crss0=1300e-12)
 # Q303 BSS84L (bss84l.md section 5, p.2 rendered)
 Q3 = dict(v=50.0, vgs=20.0, vth=(0.9, 2.0), ron=10.0, idss25=0.1e-6, idss125=60e-6, i_max=0.130)
 # Q304 MMBT3904L (mmbt3904l.md, p.1, p.2)
@@ -539,7 +539,7 @@ table(["", "FET pair, 25 C max", "FET pair, 125 C max", "Before (2 x SQJA36EP)"]
        [f"Drop at {I_DIS} A discharge", f"{r25 * I_DIS * 1e3:.1f} mV", f"{r125 * I_DIS * 1e3:.1f} mV", f"{2.48e-3 * I_DIS * 1e3:.1f} to {3.8e-3 * I_DIS * 1e3:.1f} mV"],
        [f"Loss at {I_DIS} A", f"{r25 * I_DIS ** 2 * 1e3:.0f} mW", f"{r125 * I_DIS ** 2 * 1e3:.0f} mW", f"{2.48e-3 * I_DIS ** 2 * 1e3:.0f} to {3.8e-3 * I_DIS ** 2 * 1e3:.0f} mW"],
        [f"Drop at {I_CHG} A charge", f"{r25 * I_CHG * 1e3:.1f} mV", f"{r125 * I_CHG * 1e3:.1f} mV", ""]])
-P("- SQJA36EP 1.24 mohm max at 25 C, 1.90 at 125 C (sqja36ep.md p.2); BSC014N06NS 1.45 mohm max at 25 C (p.5), about 2.25 at 125 C (Diagram 9, p.9 [curve]). "
+P("- SQJA36EP 1.24 mohm max at 25 C, 1.90 at 125 C (sqja36ep.md p.2); BSC014N06NS 1.45 mohm max at 25 C (p.5), 2.27 at 125 C (Diagram 9, p.9 [curve], confirmed on the rendered page; was about 2.25). "
   f"The pair is {(r25 - 2.48e-3) * 1e3:.2f} mohm higher at 25 C and {(r125 - 3.8e-3) * 1e3:.2f} mohm higher hot than before: {(r25 - 2.48e-3) * I_DIS * 1e3:.1f} to {(r125 - 3.8e-3) * I_DIS * 1e3:.1f} mV more at 7.3 A [calc]. "
   "That is the price of the 60 V rating. The fuse, leads and shunt of battery_side.md section 5 are unchanged.")
 P("")
@@ -573,7 +573,7 @@ P(f"R304 (10 k, section 4.4) + C303 22 nF from the gate node to GND (LM74502 Fig
 P(f"- The FETs close {T_ON_FAST[TW]:.2f} to {T_ON_SLOW[TW]:.2f} s after the plug goes in (4.1a). During that time the pack pre-charges the dead bus through the body diode of Q303 and R303 "
   f"at up to {VB_MAX / R303 * 1e3:.1f} mA (body diode limit 130 mA, bss84l.md p.2): {VB_MAX / R303 * T_ON_FAST[TW] / C_BUS:.1f} to {min(VB_MAX, VB_MAX / R303 * T_ON_SLOW[TW] / C_BUS):.1f} V on an unloaded {C_BUS * 1e6:.0f} uF bus by the time EN trips [calc, initial slope, upper bound]. Harmless, and it shortens the ramp.")
 P("- The FET that takes the ramp energy when a pack meets a dead bus is still Q301 (SQJA36EP, battery_side.md section 6: 25 mJ). When a low pack meets a live bus it is Q302: "
-  f"only the bus capacitors discharge into the pack, 0.5 x {C_BUS * 1e6:.0f} uF x (14.6 - 9.2)^2 = {0.5 * C_BUS * (VB_MAX - VB_MIN) ** 2 * 1e3:.1f} mJ at most [calc], against about 4.5 A for 10 ms at 14.6 V (bsc014n06ns.md SOA [curve]).")
+  f"only the bus capacitors discharge into the pack, 0.5 x {C_BUS * 1e6:.0f} uF x (14.6 - 9.2)^2 = {0.5 * C_BUS * (VB_MAX - VB_MIN) ** 2 * 1e3:.1f} mJ at most [calc], against 3.05 A for 10 ms and 16.2 A for 1 ms at 14.6 V, case at 25 C (bsc014n06ns.md SOA, Diagram 3 p.7 [curve], confirmed on the rendered page 2026-11-30; the earlier reading of about 4.5 A at 10 ms was too high). The current and length of that pulse are not calculated here, so this is a comparison of sizes, not a pass.")
 P("- The single-FET figure and the missing RG value remain as H2 said: the ramp must be seen on the bench (B6).")
 P("")
 

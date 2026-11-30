@@ -41,7 +41,7 @@ Items: 1 reversed, bus dead. 2 reversed, bus live. 3 both directions at about 2.
 | H. LM5050-1 | FAIL | FAIL | FAIL | FAIL | pass | FAIL | pass | pass | IN, OUT, VS minimum -0.3 V (lm5050-1.md section 3, p.4): a reversed pack is 14.3 V outside the rating without the Figure 31 circuit; one-way |
 | I. LM74502 turned round (VS on the bus), diode + resistor from pack to bus to start | untested | FAIL (same as C) | pass | untested | pass | pass | pass | pass | With the bus dead VS = 0 V and SRC = -14 V: the SRC minimum for VS <= 0 is blank in the table (lm74502.md section 3, p.4). Section 1 still applies |
 | J. Ideal diode for discharge (LM74800) + a third FET with its own LM74502 to permit charge, set by a comparator, held by a current sense or re-tested by a timer | pass | pass on paper | pass | untested | FAIL about 450 uA | pass | pass | pass | Meets section 1 by way (b) or (c). Three power FETs, two controllers, a sense amplifier, a comparator and a latch or timer; no reference design; not drawn |
-| **K. CHOSEN: LM74502 Figure 9-1 unchanged in the power path, enable through a presence loop in the plug, bypass gated by the bus, discrete gate clamp, 60 V bus-side FET** | pass (typ. curve) + bench | **NOT fully covered: three windows remain (section 5)** | pass, 2.69 to 4.15 mohm | on paper only, rests on an assumption (4.2) + bench | 68.6 / 91.4 uA | pass (as before) + bench | pass | pass, needs a 2x2 plug | Sections 3 to 6. Cost: J301 becomes a 4-circuit header with a wire loop in the plug (D-017) |
+| **K. CHOSEN: LM74502 Figure 9-1 unchanged in the power path, enable through a presence loop in the plug, bypass gated by the bus, discrete gate clamp, 60 V bus-side FET** | pass (typ. curve) + bench | **NOT fully covered: three windows remain (section 5)** | pass, 2.69 to 4.17 mohm | on paper only, rests on an assumption (4.2) + bench | 68.6 / 91.4 uA | pass (as before) + bench | pass | pass, needs a 2x2 plug | Sections 3 to 6. Cost: J301 becomes a 4-circuit header with a wire loop in the plug (D-017) |
 
 K is the only row with no outright FAIL, but item 2 is not closed: a reversed pack still meets closed FETs in the three windows of section 5 (D-017 as amended), so PRT-009 needs Adi's written exception for them or a different approach. The price of K is the connector change. If the 4-circuit plug is refused, the board still works with JP301 closed, and it is then option C: item 2 fails for any pack plugged onto a live bus (exception text in section 6 item 2).
 
@@ -221,12 +221,12 @@ With Q303 off and both FET gates held to their sources, the only paths from the 
 
 |  | FET pair, 25 C max | FET pair, 125 C max | Before (2 x SQJA36EP) |
 |---|---|---|---|
-| Resistance | 2.69 mohm | 4.15 mohm | 2.48 to 3.80 mohm |
-| Drop at 7.3 A discharge | 19.6 mV | 30.3 mV | 18.1 to 27.7 mV |
-| Loss at 7.3 A | 143 mW | 221 mW | 132 to 203 mW |
-| Drop at 5.625 A charge | 15.1 mV | 23.3 mV |  |
+| Resistance | 2.69 mohm | 4.17 mohm | 2.48 to 3.80 mohm |
+| Drop at 7.3 A discharge | 19.6 mV | 30.4 mV | 18.1 to 27.7 mV |
+| Loss at 7.3 A | 143 mW | 222 mW | 132 to 203 mW |
+| Drop at 5.625 A charge | 15.1 mV | 23.5 mV |  |
 
-- SQJA36EP 1.24 mohm max at 25 C, 1.90 at 125 C (sqja36ep.md p.2); BSC014N06NS 1.45 mohm max at 25 C (p.5), about 2.25 at 125 C (Diagram 9, p.9 [curve]). The pair is 0.21 mohm higher at 25 C and 0.35 mohm higher hot than before: 1.5 to 2.6 mV more at 7.3 A [calc]. That is the price of the 60 V rating. The fuse, leads and shunt of battery_side.md section 5 are unchanged.
+- SQJA36EP 1.24 mohm max at 25 C, 1.90 at 125 C (sqja36ep.md p.2); BSC014N06NS 1.45 mohm max at 25 C (p.5), 2.27 at 125 C (Diagram 9, p.9 [curve], confirmed on the rendered page; was about 2.25). The pair is 0.21 mohm higher at 25 C and 0.37 mohm higher hot than before: 1.5 to 2.7 mV more at 7.3 A [calc]. That is the price of the 60 V rating. The fuse, leads and shunt of battery_side.md section 5 are unchanged.
 
 ### 4.6 Voltage ratings
 
@@ -252,7 +252,7 @@ Static values only. The plug-in edge on BATA_F is in section 4.9 and is not cove
 
 R304 (10 k, section 4.4) + C303 22 nF from the gate node to GND (LM74502 Figure 8-2, p.12), Cdvdt = IGATE x COUT / IINRUSH. **The bus is 231 uF since D-016 F3** (`battery_side.md` section 6: four 35SVPF39M + four 10 uF; it was 337 uF): 0.42 / 0.63 / 0.81 A at IGATE 40 / 60 / 77 uA [calc], ramp 5.4 ms typical at 14.6 V. Under the 1 A target, on the safe side; the formula value for 1 A would now be 15 nF, and 22 nF is kept so that the clamp timing of 4.4 (R304 x C303, R312 x C305) stands (`battery_side.md` section 6 and concern 5). The 57.4 uF behind the load disconnect is charged later by U601 with its own C603 (3.3 nF, about 1 A), not by this stage. C301 0.47 uF against 10 x (22 nF + 14.8 nF) = 0.37 uF [calc; counting C303 is the calc's reading, as before].
 - The FETs close 0.14 to 0.77 s after the plug goes in (4.1a). During that time the pack pre-charges the dead bus through the body diode of Q303 and R303 at up to 3.1 mA (body diode limit 130 mA, bss84l.md p.2): 1.9 to 10.4 V on an unloaded 231 uF bus by the time EN trips [calc, initial slope, upper bound]. Harmless, and it shortens the ramp.
-- The FET that takes the ramp energy when a pack meets a dead bus is still Q301 (SQJA36EP, battery_side.md section 6: 25 mJ). When a low pack meets a live bus it is Q302: only the bus capacitors discharge into the pack, 0.5 x 231 uF x (14.6 - 9.2)^2 = 3.4 mJ at most [calc], against about 4.5 A for 10 ms at 14.6 V (bsc014n06ns.md SOA [curve]).
+- The FET that takes the ramp energy when a pack meets a dead bus is still Q301 (SQJA36EP, battery_side.md section 6: 25 mJ). When a low pack meets a live bus it is Q302: only the bus capacitors discharge into the pack, 0.5 x 231 uF x (14.6 - 9.2)^2 = 3.4 mJ at most [calc], against 3.05 A for 10 ms and 16.2 A for 1 ms at 14.6 V, case at 25 C (bsc014n06ns.md SOA, Diagram 3 p.7 [curve], confirmed on the rendered page 2026-11-30; the earlier reading of about 4.5 A at 10 ms was too high). The current and length of that pulse are not calculated here, so this is a comparison of sizes, not a pass.
 - The single-FET figure and the missing RG value remain as H2 said: the ramp must be seen on the bench (B6).
 
 ### 4.8 Standing current (pack present, stage on, nothing else changed)
@@ -319,7 +319,7 @@ Verdicts are on paper; nothing is measured. "Windows" are those of D-017 as amen
 | 1. Reversed pack, bus dead, plug in indefinitely | holds on typical diode data | BAT_BANK about -0.17 V typ at 25 C against -0.3 V (4.3); SRC - VS inside 0.3 V only above about -18 C (4.4); gate behaviour of U301 with VS negative is not in the datasheet, the clamp Q304 covers it | B1 (every board) |
 | 1a. Reversed pack removed again | EN pin inside its limit warm; **outside by about 0.1 V for up to 0.4 s when cold**, behind 10 k | 4.1c. Before D305 / R313: -4.9 V for 2.9 s. Strict reading of the table with VS at exactly 0 V: residual | B1, B2: EN pin after removal |
 | **2. Reversed pack plugged onto a live bus** | **NOT fully covered** | Covered: a reversed plug pushed home in one movement onto a connector that has been empty for more than 2.0 s; Q302 then holds 29.2 V static (49 %). **Not covered, a reversed pack meets closed FETs and only F301 and the pack's own protection act: (a) for up to 2.0 s after ANY plug has left a live bus (2.2 to 2.8 s if the bus was at the clamp), i.e. a quick battery swap; (b) if the loop pins mate more than 0.14 to 0.19 s before the power pins (plus 4 to 24 ms of driver start), i.e. a plug held half-mated; (c) if a power terminal is open while the loop stays closed (backed-out terminal, broken pack lead, half-pulled plug), with no time limit.** Also not shown: the plug edge (4.9, Q302 about 93 to 96 % of rating, estimated) | B2 (every board), B7, B10 |
-| 3. Normal pack, both directions | holds | 2.69 mohm max at 25 C, 4.15 at 125 C; gate drive 10.3 to 13.9 V | B3 |
+| 3. Normal pack, both directions | holds | 2.69 mohm max at 25 C, 4.17 at 125 C; gate drive 10.3 to 13.9 V | B3 |
 | 4. Cut-off pack recovered from the bus | on paper only, on an assumption | 12 V bus and above: start shown for a pump taking up to 3.0 x its output. **At a 9.2 V bus only up to 2.0 x (4.2a)**: a hiccup otherwise. What the CU-JAS351 does in cut-off is NOT FOUND | B4, now with a 9.2 V run |
 | 5. Standing current | 68.6 / 91.4 uA | 4.8; diode leakages not in the total | B5 |
 | 6. Inrush, pack onto a dead bus | holds on the formula | 0.42 / 0.63 / 0.81 A into 231 uF; RG has no datasheet value | B6 |

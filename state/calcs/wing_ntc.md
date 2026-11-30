@@ -112,14 +112,14 @@ Each term is the temperature error it causes when firmware computes with nominal
 | ADC gain match between the two ranges and the two inputs, 0.1 % + 0.1 % (max) | -0.09 | -0.08 | -0.10 | -0.15 |
 | ADC input loading left uncorrected (1.01 %, typ impedance) | +0.44 | +0.43 | +0.52 | +0.78 |
 | ADC input loading after the typical correction, impedance 30 % off (ASSUMED spread) | +0.19 | +0.18 | +0.22 | +0.33 |
-| D402 leakage at the 200 V maximum line (upper bound; real bias is under 3 V) | +0.02 | +0.09 | +0.39 | +2.97 |
+| D402 leakage at the 200 V maximum line (upper bound; real bias is under 3 V) | +0.02 | +0.09 | +0.44 | +4.28 |
 | NTC R25 1 % high (ASSUMED tolerance) | -0.22 | -0.26 | -0.30 | -0.35 |
 | NTC beta 1 % high (ASSUMED tolerance) | -0.23 | +0.00 | +0.21 | +0.52 |
-| **Sum of magnitudes** (loading corrected; leakage at its bound) | **1.8** | **1.8** | **2.8** | **6.9** |
-| Root-sum-square of the same terms | 0.8 | 0.8 | 1.1 | 3.4 |
+| **Sum of magnitudes** (loading corrected; leakage at its bound) | **1.8** | **1.8** | **2.8** | **8.2** |
+| Root-sum-square of the same terms | 0.8 | 0.8 | 1.1 | 4.6 |
 
-- **About 2.8 C worst-case stack at the two charge limits (0 and 45 C), about 1.1 C root-sum-square: inside "a few degrees".** At 70 C the stack is 6.9 C, most of it the leakage bound.
-- The leakage row uses the BAS21's maximum at 200 V (0.30 uA at 45 C, 1.2 uA at 70 C by the straight line of `bas21.md` section 5) because the sheet has no low-voltage figure. At 0.1 to 2.4 V of reverse bias the real leakage should be a small fraction of that (expectation, not a datasheet fact). Bench: measure the reading with a fixed 4.99 k in place of the NTC at 25 and 70 C. Fallback if it disappoints: a low-leakage diode (BAS116 / BAV199 class, in JLC stock, datasheet to be read) in the same footprint.
+- **About 2.8 C worst-case stack at the two charge limits (0 and 45 C), about 1.1 C root-sum-square: inside "a few degrees".** At 70 C the stack is 8.2 C, most of it the leakage bound.
+- The leakage row uses the BAS21's maximum at 200 V (0.34 uA at 45 C, 1.7 uA at 70 C from the maximum line of Fig. 2, `bas21.md` section 5, read on the rendered page; the previous issue used a straight line and had 1.2 uA at 70 C) because the sheet has no low-voltage figure. At 0.1 to 2.4 V of reverse bias the real leakage should be a small fraction of that (expectation, not a datasheet fact). Bench: measure the reading with a fixed 4.99 k in place of the NTC at 25 and 70 C. Fallback if it disappoints: a low-leakage diode (BAS116 / BAV199 class, in JLC stock, datasheet to be read) in the same footprint.
 - Why not the Schottky clamp TI suggests (`ads1115.md` section 8): a Schottky to each rail at the pin would need a series resistor of about 100 k to keep its forward drop under 0.3 V in the fault, and its reverse leakage (microamps when warm) across that resistance would be an error of tens of millivolts on a signal of 30 to 300 mV. The divider needs no diode at the pin at all.
 - **Not in the table: the difference between the taped sensor and the cells inside the pack** (thermal contact, self-heating of the pack, where on the pack it is taped). That is likely the largest term and is the enclosure side's; NOT FOUND.
 - Self-heating of the NTC: at most 79 uW [calc]; negligible for any bead (dissipation constant NOT FOUND).

@@ -382,7 +382,8 @@ P(f"- With every tolerance against us the minimum limit is reached at about {vv:
   "output droops; nothing is damaged by the limit itself.")
 P(f"- RS dissipation: {rms105**2*RS:.2f} W at 10.5 V, {rms92**2*RS:.2f} W at 9.2 V, {ilim[2]**2*RS:.2f} W if held at the maximum "
   f"limit [calc]. Against the WSLP2512's {RS_P:.0f} W (P70, p.1): {rms105**2*RS/RS_P*100:.0f} % / {rms92**2*RS/RS_P*100:.0f} % / {ilim[2]**2*RS/RS_P*100:.0f} %. "
-  "Its derating above 70 C is a curve (p.3, to confirm on the rendered page); at a 60 C board none applies if the line starts at 70 C.")
+  f"Derating (p.3, confirmed on the rendered page; `wslp25125l000fea.md` concern 2): full power up to 70 C ambient, then a straight line to zero at 170 C. At a 60 C board none applies; "
+  f"at 85 C the rating is 85 % = {RS_P*0.85:.2f} W and the three figures are {rms105**2*RS/(RS_P*0.85)*100:.0f} % / {rms92**2*RS/(RS_P*0.85)*100:.0f} % / {ilim[2]**2*RS/(RS_P*0.85)*100:.0f} % of it [calc].")
 P("\n**Slope compensation (p.25, eq. 11):** 0.5 x (VLOAD - VSUPPLY) / LM x RS x Margin < VSLOPE x fSW, Margin 1.5 to 1.7. "
   "VSLOPE = 45 mV is a typical-only figure (p.10).\n")
 P("| VIN (V) | Case | L at the peak current (uH) | Left side at margin 1.0 (V/s) | Right side (V/s) | **Margin available** | TI asks |\n|---|---|---|---|---|---|---|")
@@ -1083,10 +1084,10 @@ P("**D1201 = SS54 (MDD, C22452): Schottky from GND (anode) to SL_VIN (cathode).*
 P("| Check | Stress | Rating | Ratio | Verdict |\n|---|---|---|---|---|")
 P(f"| Reverse voltage, normal / battery TVS clamp | {V_MAX} V / {TVS_CLAMP} V | {D1_VR:.0f} V | {V_MAX/D1_VR*100:.0f} % / {TVS_CLAMP/D1_VR*100:.0f} % | pass (80 %) |")
 P(f"| Surge, output short after Q2 opens | about {i_pk_sw:.0f} A falling to zero in about {t_fw*1e6:.0f} us (L x I / (VF + QH body diode {Q_VSD[0]} V) [calc]) | {D1_IFSM:.0f} A, 8.3 ms half sine, single | "
-  f"{i_pk_sw/D1_IFSM*100:.0f} % of the peak; I2t {i2t_d1*1e3:.0f} mA2s against {i2t_rated:.0f} A2s = {i2t_d1/i2t_rated*100:.2f} % [calc] | pass. No rating for pulses other than 8.3 ms in the text (Fig. 5, to confirm on the rendered page) |")
+  f"{i_pk_sw/D1_IFSM*100:.0f} % of the peak; I2t {i2t_d1*1e3:.0f} mA2s against {i2t_rated:.0f} A2s = {i2t_d1/i2t_rated*100:.2f} % [calc] | pass on paper. Fig. 5 (confirmed on the rendered page p.2, `ss54.md` section 5a) is surge against the number of 60 Hz cycles (120 A for 1 cycle, 97 A for 2), not against pulse width: there is no rating for a pulse this short |")
 P(f"| Energy the diode takes | about {0.5*D1_VF5*i_pk_sw*t_fw*1e3:.1f} mJ at {D1_VF5} V (more at the real drop) of the inductor's {e_l*1e3:.1f} mJ | no pulse-energy figure | - | small; the rest goes into the short and the QH diode |")
-P(f"| **Forward voltage against the pin limits** | {D1_VF5} V max at {D1_IF:.0f} A, 25 C. **At {i_pk_sw:.0f} A: NOT FOUND** (Fig. 3 is typical: to confirm on the rendered page) | LM5123 BIAS and CSP -0.3 V (p.6); LM74910 OUT {OUT_NEG_ABS:.0f} V (p.5) | "
-  f"{D1_VF5/0.3*100:.0f} % of 0.3 V already at 5 A; {D1_VF5/abs(OUT_NEG_ABS)*100:.0f} % of 1 V at 5 A | **-0.3 V is NOT met by this or any Schottky; -1 V is met at 5 A and unknown at {i_pk_sw:.0f} A.** Bench capture of SL_VIN on an output short |")
+P(f"| **Forward voltage against the pin limits** | {D1_VF5} V max at {D1_IF:.0f} A, 25 C. Typical, Fig. 3 (confirmed on the rendered page p.2, `ss54.md` section 5a; no temperature printed): 0.54 V at 5 A, 0.70 V at 10 A, 1.00 V at 20 A, where the plot ends. **At {i_pk_sw:.0f} A: NOT FOUND, above the plot** | LM5123 BIAS and CSP -0.3 V (p.6); LM74910 OUT {OUT_NEG_ABS:.0f} V (p.5) | "
+  f"{D1_VF5/0.3*100:.0f} % of 0.3 V already at 5 A; {D1_VF5/abs(OUT_NEG_ABS)*100:.0f} % of 1 V at 5 A | **-0.3 V is NOT met by this or any Schottky. -1 V is met at 5 A; the typical curve is already at 1.00 V at 20 A, so at {i_pk_sw:.0f} A the -1 V limit is NOT shown to be met and is probably exceeded for the first part of the pulse (was: unknown).** Bench capture of SL_VIN on an output short |")
 P(f"| Leakage while the switch is on | at {V_MAX} V: **NOT FOUND**. Bound from the rated-voltage rows: {D1_IR[0]*1e3:.0f} mA (25 C), {D1_IR[1]*1e3:.0f} mA (100 C) | - | "
   f"{V_MAX*D1_IR[0]*1e3:.0f} mW / {V_MAX*D1_IR[1]*1e3:.0f} mW; x {D1_RTH:.0f} C/W = {V_MAX*D1_IR[0]*D1_RTH:.1f} / {V_MAX*D1_IR[1]*D1_RTH:.0f} C rise [calc] | on-state loss only (behind the switch: 0 V when off). At the 100 C bound the rise would pass the {D1_TJ:.0f} C junction limit; the figure at a 60 C board is not in the sheet |")
 P(f"| Junction temperature | 60 C board | {D1_TJ:.0f} C | | lower than the 150 or 175 C of the parts around it |")
@@ -1231,7 +1232,7 @@ C.append(f"**Breaker and fast-trip levels against the 15 A fuse.** Breaker {i_cb
 C.append("**The breaker tolerance is incomplete.** The datasheet gives no tolerance for the breaker in amps or for the ratio inside eq. 3. The window above uses only the comparator, "
          f"the +/-2.1 mV offset and 1 % resistors. The offset alone is +/-{V_OFFSET/RSNS:.2f} A on 2 mohm. A 3 mohm sense resistor would tighten everything by a third at {iin92**2*3e-3*1e3:.0f} mW; not adopted because 2 mohm was given.")
 C.append(f"**The VSL_IN clamp is chosen (D1201 = SS54) and does not meet the -0.3 V pin limit.** On an output short the inductor (about {i_pk_sw:.0f} A) drives VSL_IN below ground after Q2 opens; "
-         f"the SS54 passes on voltage ({TVS_CLAMP/D1_VR*100:.0f} % of 40 V) and surge ({i_pk_sw/D1_IFSM*100:.0f} % of 120 A), but its drop is {D1_VF5} V max at 5 A and not given at {i_pk_sw:.0f} A (section 13a): "
+         f"the SS54 passes on voltage ({TVS_CLAMP/D1_VR*100:.0f} % of 40 V) and surge ({i_pk_sw/D1_IFSM*100:.0f} % of 120 A), but its drop is {D1_VF5} V max at 5 A, typically 1.00 V at 20 A (Fig. 3, rendered page) and not given at {i_pk_sw:.0f} A (section 13a), so the LM74910's -1 V is probably exceeded as well for the first part of the pulse: "
          "LM5123 BIAS / CSP are rated to -0.3 V, LM74910 OUT to -1 V, and the input OS-CON is polarised. No Schottky reaches -0.3 V; whether the pins survive about one diode drop for about 100 us is a bench capture, "
          "or a question for TI. Leakage at 14.6 V and a 60 C board is NOT FOUND (1 mA at 25 C, 50 mA at 100 C at 40 V).")
 C.append(f"**Auto-retry into a short runs for ever** at {t_retry:.2f} s intervals, each one a linear-mode pulse on Q2 of roughly "

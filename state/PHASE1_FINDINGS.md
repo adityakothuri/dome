@@ -444,3 +444,14 @@ Evidence: `state/placement/PACKING.md`, `layout_R4.json`, `layout_R4_min.json`, 
 - Ninth post is required and must sit at Yb 40.0 to 40.6 (used: (94.75, 40.25)); the top-edge screws were assumed to follow the edge to Yb 93.5 at 97 depth; seven of eight shell screws moved 1 to 5 mm.
 - MCU is the only block under the board. Not verified: what the NTC lane passes under inside the charger. `calcs/thermal.md` still not re-run.
 Next: independent critic on R4_min; fifth round on the hub shape, battery return and Pi regulator depth.
+
+## F-54  HIGH  Independent review of the round-4 layout: 0 critical, 5 high, 12 medium, 9 low; not a floorplan to place from
+Evidence: `state/CRITIC/2026-11-30_layout_R4.md`. Both checkers reproduce the reported results.
+- H1: 61 of 78 nets that run between blocks have no reserved lane (main I2C bus, charger control lines, Pi harness signals, port threshold references); 41 must cross an 80 mm wall on inner layer 2 formed by the Pi feed and the Starlink 30 V strip; the Pi signal block is 96 mm from the Pi header. "Every lane drawn" in PACKING.md is wrong.
+- H2: 92 mm is not shown to be reachable: the left column (header, hub, switch, Starlink input strip, port 2) also sums to 97.0 mm. The "Pi regulator 22.8 mm deep" route in F-53 is withdrawn; CAD told (exchange 30).
+- H3: heat path not cured: small lid blocks are 70 to 78 mm2 against the 300 mm2 in `calcs/thermal.md`; the large blocks sit 3.5 mm up with a 1.5 mm pad and miss the 1.2 mm FETs by 0.8 mm.
+- H4: the checker takes limits from the layout under test: flow chains are written by the generator and count Xb only (battery to Pi doubles back 71 mm unseen); the wing L NTC lead passes on an 80 mm limit set in the layout against the 40 mm default; any strip between two ground pads passes the return test. "No check was loosened" in PACKING.md is wrong.
+- H5: the 12 A bottom-only runs: port 2 loop 21.7 mohm (1.06 W at 7 A, 3.1 W at 12 A); PORT2 passes under U1201's exposed pad (the RGE24 package is missing from the checker's thermal-pad list) and under seven FETs and controllers; BAT_BANK_P1 passes under the LM5123's analogue network; no room for the layer-change vias.
+- The two failures round 4 admitted are the minor ones: battery return 40 mV at 7 A; the flow runs are acceptable electrically.
+- Earlier review: C1, C2, H4, H5, H8, H9 cured; H1 moved under the Pi buck; H2, H7 partly; H3, H6 not cured.
+Next: fifth round against this list.
