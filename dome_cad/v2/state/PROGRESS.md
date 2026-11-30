@@ -254,3 +254,10 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Without the ears the board no longer fits beside the Pi, so it is a second layer over the Pi: a plain 140 x 89 rectangle (12,460 mm2), underside at d 39.6 (2 mm above the Pi's sockets), parts to 54.2 under a lid at 57.2. A now uses the thickness (A alone would need 56.2).
 - 22 of 22 checks. Kit 305.8 x 176.1 x 58.7, hang 31.6.
 - Open: the Pi is under the board, so the Pi's processor needs a heat path (window in the board or a side path); the screw and lug are sized by eye; connector length assumed; catch load not summed.
+
+## Iteration 36, 29 Nov: thickness trimmed on the ear-less TEDx shape (preliminary)
+- Adi: yes to this base; minimise space wherever possible; where it is too thick, reduce it.
+- A: the board over the Pi drops from 2 mm above the Pi's sockets to 2 mm above its pin header (underside d 32.1) and is notched round the sockets and their plugs: 9,042 mm2. A's back falls from 58.7 to 48.7 (set equally by the board's 13 mm parts and the 39 mm battery).
+- Wings: floor stack under the pack cut to 1.0 gap + 1.6 floor + 0.3 pad and 0.5 + 1.6 over it: back at 56.7 (was 58.7). They stay 8 mm proud of A because the pack's inner third lies over the dish's raised back (12.2 high there). Tried rolling the pack 8 degrees with the dish (outer edge 10 mm lower): the pack's top corner then leans 5.4 mm outward and the kit grows about 10 mm wider, so dropped.
+- Kit 305.8 x 176.1, hang 31.6, A 48.7, wings 56.7. 22 of 22 checks.
+- Ways to go lower that cost something else (not done): wings flush with A needs their packs off the raised dish back, kit about 381 wide; A below 48.7 needs a thinner battery than the 39 mm pack.

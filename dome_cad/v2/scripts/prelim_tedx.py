@@ -41,21 +41,31 @@ PACK = (110.0, 71.0, 39.0)
 
 # ---------------------------------------------------------------- A's contents (d space)
 BAT_A = dict(x=(-51.0, 59.0), y=(-173.0, -102.0), d=(PV.PLATE + FLOOR + 0.9, PV.PLATE + FLOOR + 0.9 + 39.0))   # 2 mm off centre: the button needs 19 mm beside it
-BOARD_D0 = PV.PI_TOP + 2.0                      # the board is a second layer over the Pi: 2 mm above the Pi's sockets
+BOARD_D0 = PV.PI_SOCK_D0 + 8.5 + 2.0            # the board is a second layer over the Pi, 2 mm above its pin header, notched round its sockets and their plugs
 # no ears (Adi, 29 Nov): the board is one plain rectangle over the Pi, clear of the battery
-BOARD_PLAN = [(-70, -9.0), (70, -9.0), (70, -98.0), (-70, -98.0)]
-BOARD_AREA = 140 * 89.0
+BOARD_PLAN = [(-70, -9.0), (70, -9.0), (70, -41.5), (9.5, -41.5), (9.5, -98.0), (-70, -98.0)]
+BOARD_AREA = 140 * 32.5 + 79.5 * 56.5
 # wing pack: where TEDx had it
 WPK = dict(x=(78.8, 149.8), y=(-178.0, -68.0))
-WPK_D0 = hmax(WPK["x"][0] - 1.5, min(WPK["x"][1], 130), WPK["y"][0], WPK["y"][1] + 1.5) + 1.0 + FLOOR + 0.5
-WING_TOP = WPK_D0 + 39.0 + 1.0 + 2.1
-TOP = WING_TOP                                   # A's back level with the wings'
-TOP_IN = TOP - LID_T
-A_MIN_TOP = max(BAT_A["d"][1] + 1.0, BOARD_D0 + 1.6 + 13.0) + 0.5 + LID_T      # what A alone would need
-WING_D0 = 8.0                                    # wing underside where it is off the dish
+TILT = 0.0                                       # tried 8 degrees (outer edge 10 mm lower): the pack's top corner then leans 5.4 mm outward and the kit grows 10 mm wider, so the pack stays level
+import math  # noqa: E402
+_tt = math.tan(math.radians(TILT))
+_m = (XS[None, :] >= WPK["x"][0] - 1.5) & (XS[None, :] <= 130.5) & (YS[:, None] >= PV.YB) & (YS[:, None] <= WPK["y"][1] + 1.5)
+_need = H + 1.0 + 1.6 + 0.3 + (np.broadcast_to(XS[None, :], H.shape) - WPK["x"][0]) * _tt       # gap, 1.6 floor, pad, plus what the tilt has dropped by there
+WPK_D0 = float(_need[_m].max())                  # height of the pack's inner lower edge
+WING_TOP = WPK_D0 + 39.0 / math.cos(math.radians(TILT)) + 0.5 + 1.6     # wing back face at its inner edge (its highest line)
+A_TOP = max(BAT_A["d"][1] + 1.0, BOARD_D0 + 1.6 + 13.0) + 0.5 + LID_T
+TOP, TOP_IN = A_TOP, A_TOP - LID_T
+A_MIN_TOP = A_TOP
+
+
+def tilt(shape):
+    return shape.rotate(V(WPK["x"][0], 0, WPK_D0), V(WPK["x"][0], 1, WPK_D0), TILT)
+
+
 DOCK = dict(y=(-60.0, -30.0), d=25.0)            # 4-pin connector along y on A's side wall, above the wing's pack and below the board
 GAP_ON = 3.0                                     # the wing drops on this far out from A, then moves in onto the connector
-LUG = dict(y=(-22.0, -12.0), d=(30.0, 40.0), out=11.0)   # a lug on A's side that enters a pocket in the wing; one screw from the back locks them
+LUG = dict(y=(-22.0, -12.0), d=(28.0, 38.0), out=11.0)   # a lug on A's side that enters a pocket in the wing; one screw from the back locks them
 
 
 def a_plan_solid(off, d0, d1):
@@ -75,7 +85,7 @@ def cyl(at, direction, r, length):
 
 
 def main():
-    print(f"levels: board underside {BOARD_D0:.1f}, A battery {BAT_A['d'][0]:.1f}..{BAT_A['d'][1]:.1f}, wing pack {WPK_D0:.1f}..{WPK_D0 + 39:.1f}, back face {TOP:.1f} (A alone would need {A_MIN_TOP:.1f})")
+    print(f"levels: board underside {BOARD_D0:.1f}, A battery {BAT_A['d'][0]:.1f}..{BAT_A['d'][1]:.1f}, A back {A_TOP:.1f}; wing pack inner lower edge {WPK_D0:.1f}, wing back at its inner edge {WING_TOP:.1f}, tilt {TILT:.0f} deg")
     ko, koc = PV.keepout(0.0, 0.0), PV.keepout(FLOOR, WALL)
     base = a_plan_solid(0, -60, TOP_IN).cut(ko).cut(a_plan_solid(WALL, -60, TOP_IN + 1).cut(koc))
     lid = a_plan_solid(0, TOP_IN, TOP)
@@ -90,11 +100,11 @@ def main():
             c = cyl((x, Y_BOT + WALL + s, d), (0, 1, 0), r, l); body = c if body is None else body.fuse(c)
         base = base.cut(cyl((x, Y_BOT - 1, d), (0, 1, 0), hole_r, WALL + 2))
         ports[name] = body
-    port("port_pv1", 66.0, 15.0, 4.2, [(7.0, 0, 6), (4.0, 6, 40)], [(4.0, 0, 5)])
-    port("port_vent", 66.0, 40.0, 4.1, [(6.5, 0, 4)], [(6.5, 0, 3), (4.0, 3, 5)])
+    port("port_pv1", 66.0, 13.0, 4.2, [(7.0, 0, 6), (4.0, 6, 40)], [(4.0, 0, 5)])
+    port("port_vent", 66.0, 36.0, 4.1, [(6.5, 0, 4)], [(6.5, 0, 3), (4.0, 3, 5)])
     port("port_usb", -62.0, 15.0, 6.1, [(9.0, 0, 3), (7.5, 3, 8)], [(9.0, 0, 3), (6.0, 3, 15)])
-    port("port_button", -62.0, 40.0, 8.1, [(9.5, 0, 2.5)], [(9.0, 0, 3), (8.0, 3, 15)])
-    ports["port_buttonring"] = cyl((-62.0, Y_BOT - 2.5, 40.0), (0, -1, 0), 6.5, 0.6)
+    port("port_button", -62.0, 36.5, 8.1, [(9.5, 0, 2.5)], [(9.0, 0, 3), (8.0, 3, 15)])
+    ports["port_buttonring"] = cyl((-62.0, Y_BOT - 2.5, 36.5), (0, -1, 0), 6.5, 0.6)
     # docks: spring half in each side wall; a lug below it for the locking screw
     docks = {}
     for sgn, n in ((1, "L"), (-1, "R")):
@@ -116,7 +126,7 @@ def main():
     for i in range(7):
         c = cyl((-60 + 10.5 * i, -20.0, t), (0, 0, 1), 4.15, 12.0); caps = c if caps is None else caps.fuse(c)
     inner["board_caps"] = caps
-    inner["board_inductors"] = box(20, 32, -46, -34, t, t + 6.5).fuse(box(38, 50, -46, -34, t, t + 6.5)).fuse(box(20, 32, -66, -54, t, t + 6.5))
+    inner["board_inductors"] = box(-40, -28, -76, -64, t, t + 6.5).fuse(box(-22, -10, -76, -64, t, t + 6.5)).fuse(box(-40, -28, -94, -82, t, t + 6.5))
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid)
         check(f"{k} clear of A's shell and lid", v < 0.01, f"{v:.2f} mm3")
@@ -137,15 +147,19 @@ def main():
     lugx = (A_HALF + LUG["out"]) - 5.5
     for sgn, n in ((1, "L"), (-1, "R")):
         X = lambda a, b: sorted((sgn * a, sgn * b))
-        outer = wing_plan_solid(sgn, 0, -60, WING_TOP).cut(ko).cut(ko.translate(V(-sgn * GAP_ON, 0, 0))).cut(box(-400, 400, -400, 400, -100, WING_D0))   # underside clears the dish home and 3 mm out
-        wl = outer.intersect(box(-400, 400, -400, 400, WING_TOP - 2.1, WING_TOP + 1))
-        cell = box(*X(*WPK["x"]), WPK["y"][0], WPK["y"][1], WPK_D0, WPK_D0 + 39.0)
+        slab = tilt(box(40, 260, -400, 400, WPK_D0 - 1.9, WPK_D0 + 39.0 + 2.1))
+        lidslab = tilt(box(40, 260, -400, 400, WPK_D0 + 39.0 + 0.5, WPK_D0 + 39.0 + 2.2))
+        cellL = tilt(box(WPK["x"][0], WPK["x"][1], WPK["y"][0], WPK["y"][1], WPK_D0, WPK_D0 + 39.0))
+        outerL = wing_plan_solid(1, 0, -80, 120).intersect(slab).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))
+        wlL = outerL.intersect(lidslab)
+        outer, wl = (outerL, wlL) if sgn > 0 else (outerL.mirror("YZ"), wlL.mirror("YZ"))
+        cell = cellL if sgn > 0 else cellL.mirror("YZ")
         target = box(*X(WING_X[0] - 0.2, WING_X[0] + 11.3), DOCK["y"][0], DOCK["y"][1], DOCK["d"] - 4, DOCK["d"] + 4)
         pocket = box(*X(WING_X[0] - 1, A_HALF + LUG["out"] + 0.6 + GAP_ON), LUG["y"][0] - 0.5, LUG["y"][1] + 0.5, LUG["d"][0] - 0.5, LUG["d"][1] + 0.5)
         screw_hole = cyl((sgn * lugx, sum(LUG["y"]) / 2, LUG["d"][0] + 2), (0, 0, 1), 1.7, 60)
         wings[f"bshell_{n}"] = outer.cut(wl).cut(cell).cut(target).cut(pocket).cut(screw_hole).clean()
         wings[f"lid_b{n}"], wings[f"bcell_{n}"], wings[f"btarget_{n}"] = wl.cut(screw_hole), cell, target
-        wings[f"bslider_{n}"] = cyl((sgn * lugx, sum(LUG["y"]) / 2, WING_TOP - 1.8), (0, 0, 1), 3.0, 1.8)      # the screw's head, flush in the wing's back
+        wings[f"bslider_{n}"] = cyl((sgn * lugx, sum(LUG["y"]) / 2, WING_TOP - 3.2), (0, 0, 1), 3.0, 1.8)      # the screw's head, flush in the wing's back
     wl_ = wings["bshell_L"]
     v = BA.vol_common(wl_, base) + BA.vol_common(wl_, lid)
     check("wing clear of A when home (the lug sits in its pocket)", v < 0.01, f"{v:.2f} mm3")
@@ -153,8 +167,9 @@ def main():
     v = BA.vol_common(low, base)
     check(f"wing clear of A {GAP_ON:.0f} mm out, where it drops on from behind", v < 0.01, f"{v:.2f} mm3")
     bb = base.BoundingBox(); wb = wings["bshell_L"].BoundingBox()
-    size = dict(kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), back_face=round(TOP, 1),
-                tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9), A_alone_could_be=round(A_MIN_TOP, 1))
+    wlb = wings["lid_bL"].BoundingBox()
+    size = dict(kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), A_back=round(A_TOP, 1), wing_back_at_A=round(wlb.zmax, 1), wing_back_at_outer_edge=round(wlb.zmax - (WING_X[1] - WING_X[0]) * math.sin(math.radians(TILT)), 1), board_mm2=round(BOARD_AREA),
+                tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9))
     check("size", True, json.dumps(size))
     dish = None
     if "--no-dish" not in FLAGS:
