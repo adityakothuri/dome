@@ -1,6 +1,6 @@
 # HUMAN GATE 1 package: Dome A core board
 
-Status: **READY FOR REVIEW.** Written 29 Nov 2026, floorplan added the same night on the approved 174 x 66.5 outline. Open follow-ups from the late battery change are listed in D-018. Nothing is placed or routed. Requirements passing: 0 of 172 (none can pass before there is a board).
+Status: **DRAFT, not ready for sign-off.** Two things are open: the board shape is not confirmed (Adi, 30 Nov), and the floorplan failed its independent check (`state/CRITIC/2026-11-29_floorplan.md`: 3 critical, 7 high) and is being redrawn from real part sizes. Everything else below is ready to read. Nothing is placed or routed. Requirements passing: 0 of 172 (none can pass before there is a board).
 
 Sign-off goes in `state/DECISIONS.md` under "HUMAN GATE 1". No placement starts before it.
 
@@ -48,15 +48,15 @@ Independent checks run on it (reports in `state/CRITIC/`):
 | trace_widths, layer_count | Widths by the older IPC formula; 4 layers proposed |
 | gpio_map, i2c_map | All 48 processor pins assigned, check PASS; two I2C buses, no address clash |
 
-## 4. Floorplan
+## 4. Floorplan: NOT READY
 
-`state/floorplan.md`, drawing `out/floorplan.svg`, script `scripts/floorplan.py` (check PASS: regions inside the board, no overlaps, nothing over a screw, every connector inside a stretch with plug room).
-
-The outline is the enclosure's approved ground truth (D-018, from the enclosure session's D19): **174 x 66.5 mm**, 15.5 mm over the board, 3.5 mm under it. All connectors sit on the lower long edge, right-angle, set back 0.5 to 7 mm so plug and wire fit. Circuits need about 4,420 mm2 and have 5,280 mm2 of regions on an 11,571 mm2 board, so the top band stays free for bus copper, test points and the fallback links.
-
-Order along the connector edge, right to left: dock R, PV, battery A, Pi harness, Starlink, (no plugs from Xb 98.5 to 145, over the Pi's sockets), two spares, dock L. Behind them: PV protection and port 1 at the right end; the battery hub directly behind the battery header; the charger beside the hub; the Pi regulator behind the Pi header; the Starlink switch and boost; processor; spares and port 2 at the left end. The charger, Pi regulator and boost form the hot zone under the lid pedestal (Xb 46 to 118, Yb 20 to 49).
-
-Weak points: port 2 and the spare switches are 110 mm of bus from the hub; the Starlink header ends 1.3 mm short of the Pi's socket block; the charger's tall input capacitors sit 20 mm from its input FETs; 52 V and battery nets are neighbours at the right end. Battery A is now the 84 Wh bar pack (PR-CU-R567) and the wings are LF-H packs; the netlist and calcs are updated for that only in part (D-018 lists what is still to do).
+Working outline 174 x 66.5 mm (D-018); the shape is not confirmed. A floorplan exists (`state/floorplan.md`, inputs in `state/floorplan_data.json`) but it failed its independent check and must not be approved as drawn:
+- Region sizes were about half of what the parts need once the routing allowance is applied: the blocks need about 9,100 mm2 (+/-25 %), so the board is about right in size, not roomy.
+- Mini-Fit connector footprints are 6.6 mm deeper than drawn; four board rests sat under solder joints.
+- Two 12 mm capacitors were inside the lid pedestal zone.
+- The Pi harness header was set back further than Molex allows.
+- Bus corridors were too narrow, and the power path doubled back over the charger.
+Being prepared so the redraw is quick whatever the shape: every block drawn as a cluster from datasheet sizes (`state/placement/`), verified footprints for every part (`state/footprints.md`), what the board needs from any shape (`state/BOARD_SHAPE_REQUIREMENTS.md`).
 
 ## 5. Layer count
 

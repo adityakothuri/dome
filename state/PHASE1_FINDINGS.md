@@ -337,3 +337,16 @@ Open after this pass:
 - Load-switch inrush with 3.3 nF: 0.70 / 1.04 / 1.34 A.
 - If "idle" includes the load disconnect closed, add 278 to 371 uA (PWR-010 state definition to settle).
 - Block text still stale in places (role texts quoting old capacitances and 8.2 k): values are right, notes to be cleaned at schematic capture.
+
+## F-42  CRITICAL  Floorplan failed its independent check (`state/CRITIC/2026-11-29_floorplan.md`): 3 critical, 7 high, 14 medium
+The script's own PASS only tested typed-in "need" numbers. Findings:
+- **C1** two 12.0 mm capacitors (boost output, C1234 / C1235) inside the 9.0 mm pedestal zone.
+- **C2** Pi harness header set back 7.0 mm; Molex's maximum is 5.56 mm (10.16 mm is measured to the peg centre line, 4.60 mm behind the face). `datasheets/connectors.md` slot 6 reads the datum wrongly: to correct.
+- **C3** region needs were about half the real figure: about 9,100 mm2 by the courtyard x 1.5 rule (+/-25 %) against about 9,700 mm2 usable: the board is about 94 % full, not roomy. The coin-cell holder and the 6-pin button header do not fit their regions.
+- **H1** Mini-Fit footprints reach 24.4 mm from the edge (pin rows at 17.4 and 22.9 mm), not 16.3; four rests sat under solder joints; one screw 0.1 mm from a pad.
+- **H2 / H3** no corridor wide enough for the buses (15 A needs 8.3 mm on 1 oz outer copper); the power path doubles back over the charger; the top-middle screw closes the top band.
+- **H4** Starlink lead has about 5 to 7 mm of straight wire against Molex's 12.7 mm.
+- **H5** hot blocks touch; MCU 2 mm from the boost; humidity sensor not on an edge.
+- **H6** small-signal leads cross the board; wing NTC inputs have no region.
+- **H7** the charger's 12 mm input capacitors carry most of the ripple (ceramics at the FETs are about 6.8 uF effective at 52 V), so they must sit beside the buck FETs, not 20 mm away.
+Consequences: the shape sheet for CAD was corrected (area about 11,000 mm2, floor 9,500; connector strip 25 mm deep; total depth 60 mm or more). The floorplan is redrawn after the block clusters (`state/placement/`) give real bounding boxes. Gate 1 package back to DRAFT.

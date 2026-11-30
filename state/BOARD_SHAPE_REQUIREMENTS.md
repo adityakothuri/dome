@@ -6,10 +6,10 @@ Written 30 Nov 2026 for the enclosure session. Adi said on 30 Nov that the board
 
 | Need | Number | Why / source |
 |---|---|---|
-| Circuit area | about 4,420 mm2 of blocks | `state/floorplan.md` region table |
-| Connector strip | about 1,330 mm2 (headers plus their set-back strips) | same |
-| Corridors, screws, bus copper | at least 25 % on top | so about 7,200 mm2 is the practical minimum; 7,500 to 8,000 is comfortable; more is spent on wider copper, not wasted |
-| Depth behind the connector edge | 44 mm minimum, 50 mm or more preferred | the first 17 to 20 mm is headers; the charger and boost stages each want about 25 x 30 mm as a block behind that |
+| Circuit area | about 9,100 mm2 of blocks, +/-25 % (courtyards x 1.5 for routing) | independent check `state/CRITIC/2026-11-29_floorplan.md` C3; replaces the 4,420 mm2 first written here, which was about half the real need. Firm figure follows from the block cluster drawings in `state/placement/` |
+| Connector strip | 25 mm deep along the connector edge | Mini-Fit rear pin row and pads reach 24.4 mm from the edge at 3.5 mm set-back (critic H1) |
+| Board area | about 11,000 mm2; floor about 9,500 mm2 | 174 x 66.5 = 11,571 mm2 is about right, not generous |
+| Depth behind the connector edge | 60 mm total or more (25 mm strip + 35 mm or more for the power stages) | below that the charger cannot keep its input capacitors beside its FETs |
 | One contiguous hot zone | about 70 x 30 mm | charger, Pi regulator and boost side by side under one lid pedestal |
 | Outline | rectangle preferred; an L or a notch is fine if each arm is 44 mm deep or more | long thin arms force the power stages into a line |
 
@@ -22,12 +22,12 @@ All power connectors are right-angle through-hole parts on a board edge (`state/
 | PV (Mini-Fit Jr 2x3) | 13.8 mm | 3.5 mm | 23.4 mm | about 11.6 mm |
 | Battery A (Mini-Fit Jr 2x2, with plug loop) | 9.6 mm | 3.5 mm | 23.4 mm | about 11.6 mm |
 | Dock R, Dock L (Mini-Fit Jr 2 circuit) | 5.4 mm each | 3.5 mm | 23.4 mm | about 11.6 mm |
-| Pi harness (Micro-Fit 14 circuit) | 24.7 mm | 7.0 mm | 26.75 mm | 10.81 mm |
+| Pi harness (Micro-Fit 14 circuit) | 24.7 mm | 5.0 mm (Molex maximum 5.56 mm) | 26.75 mm, so 21.75 mm past the board edge | 10.81 mm |
 | Starlink (Micro-Fit 2x2) | 9.7 mm | 0.5 mm | 20.35 mm | 10.81 mm |
 | Spare 1, Spare 2 (Micro-Fit 2 circuit) | 6.7 mm each | 0.5 mm | 20.35 mm | 10.81 mm |
 
 - Total edge length with plug room: about 82 mm of headers plus 2 mm between bodies and room for screws: **100 mm or more, in runs of at least 16 mm**. It can be split over two edges.
-- "Plug room" means 20 mm clear past the board edge (with the set-backs above), from 3 mm to 12 mm above the board top, plus finger access from above with the lid off.
+- "Plug room" means 20 mm clear past the board edge (21.75 mm for the Pi harness) (with the set-backs above), from 3 mm to 12 mm above the board top, plus finger access from above with the lid off.
 - Through-hole tails come 2.8 mm below the board: 3.5 mm clear under the connector strip.
 - A rest (plain post under the board) behind each plug group, so pushing a plug in does not bend the board.
 - Wanted next to each other: battery header beside the hub and charger; Pi header beside the Pi regulator; PV header at the charger end; each dock header at the end nearest its dock.
@@ -38,7 +38,7 @@ All power connectors are right-angle through-hole parts on a board edge (`state/
 | Item | Height above the board top |
 |---|---|
 | Fuse in its holder | 8.4 to 15.0 mm (not on a drawing; must be measured) |
-| Charger input capacitors | 12.0 mm (+0.1) |
+| Charger input capacitors and the boost's two output capacitors | 12.0 mm (+0.1), outside the pedestal |
 | Mated power plugs | 10.8 to 11.6 mm |
 | Everything else | 7.3 mm or less; inductors 6.5 mm |
 | Lid pedestal over the hot zone | down to 9.0 mm above the board, 7.5 mm over the two inductors, blocks to 2.0 mm over the FET groups |
@@ -62,7 +62,7 @@ So: 15.5 mm over the board works; 13 mm works only if the fuse seats below it. U
 |---|---|
 | Same outline, different surroundings (what is beside each edge) | re-order connectors along the edge; an hour; the floorplan script re-checks |
 | Different length or depth, still a rectangle of 44 mm or more depth | regions move, nothing is redesigned |
-| Depth under 44 mm, or area under about 7,200 mm2 | power stages have to be reshaped or parts go on the underside: avoid |
+| Depth under 60 mm, or area under about 9,500 mm2 | power stages have to be reshaped or parts go on the underside: avoid |
 | Plug room under 100 mm of edge | connectors go inboard facing along the edge, each costing about 36 x 14 mm of board: avoid |
 | After placement has started | every change moves real parts; after routing, a new outline means re-routing |
 
