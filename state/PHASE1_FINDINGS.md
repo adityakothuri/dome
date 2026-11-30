@@ -404,3 +404,19 @@ Hand-drawn footprint needed: Keystone 3557-2 fuse holder. 57 passives have no pa
 - No slack: 0.02 to 0.15 mm in three places. Real KiCad courtyards raised the courtyard sum about 10 %.
 - Scope levers for Adi: dropping the environment port and both spare outputs frees about 900 mm2 (about 5 mm of depth); environment port alone about 1.5 mm.
 - Critic on the modules and layout P is running.
+
+## F-50  CRITICAL  Critic on the block clusters and arrangement P (`state/CRITIC/2026-11-30_modules_and_layout_P.md`): 2 critical, 9 high, 15 medium
+P does not hold as claimed.
+- **C1 Six blocks were placed mirrored** (PV, both ports, Pi regulator, hub, charger). A real part cannot be mirrored: the charger's gate-drive bundles and both Kelvin pairs would cross, and no rotation of the real Pi buck IC gives the mirrored block. The cluster check passed arrangements that cannot exist. Fix: forbid mirroring in the checker; draw the charger and Pi regulator in the handedness the board needs.
+- **C2 The load trunk out of the hub is 3.2 mm wide for 14.3 A** (needs 8.3 mm at 15 A); the checker tested each bus against its own current only.
+- H1 inner layer 2 under the underside blocks is full of bus strips: the 30 V boost output runs under the MCU's crystal and core inductor; inner strips pass through through-hole pins; the checker never tests inner corridors.
+- H2 no return path is drawn or sized; the star ground sits over the MCU; the bottom bank bus cuts the bottom ground fill in two.
+- H3 power still doubles back on five nets (682 mm in all).
+- H4 two lead headers and a jumper stand under pedestal A with 0.4 to 1.7 mm for wires.
+- H5 the coin cell slides over bare MCU test pads.
+- H6 thermal: the lid blocks the thermal calc assumes do not fit the FET groups; the Pi buck loses its bottom copper to the always-on block beneath it; hot blocks touch.
+- H7 charger cluster: switch-node test pads and snubbers inside the sense clusters, gate paths 29 to 38 mm, bootstrap resistors off their line.
+- H8 Pi buck cluster drawn with the inductor on the VIN edge (the footprint in the repo shows the real edges).
+- H9 six of the shell's eight screws land on parts in P.
+- 6 of 15 packing checks do not test what their name says. Of the earlier floorplan findings, five are cured, one partly, three not.
+Third round started: blocks redrawn from footprint pad positions without mirroring, packed around the shell's eight screws, returns and shared-copper currents checked.
