@@ -14,15 +14,15 @@
   {
    "ref": "J1801",
    "part": "HRO TYPE-C-31-M-12",
-   "kind": "USBC",
+   "kind": "USBC_V",
    "dnp": false,
    "w": 8.94,
-   "l": 7.35,
-   "h": 3.26,
+   "l": 3.16,
+   "h": 6.8,
    "courtyard_w": 10.64,
    "courtyard_l": 9.42,
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
-   "size_source": "connectors.md slot 8.1 (USBC-RA p.1): 8.94 wide, 7.35 deep, 3.26 high; land extent assumed; courtyard 10.64 x 9.42 = KiCad footprint USB_C_Receptacle_HRO_TYPE-C-31-M-12 (state/footprints.json)",
+   "size_source": "connectors.md slot 8.2: vertical USB-C, 8.94 x 3.16 body, 6.80 +/-0.15 high; treated as 9 x 7.5 mm with its leads and shell legs (coordinator, third round). PART CHANGE against the netlist (J1801 is the right-angle HRO part there); courtyard 10.64 x 9.42 = KiCad footprint USB_C_Receptacle_HRO_TYPE-C-31-M-12 (state/footprints.json)",
    "size_flag": "",
    "x": 9.62,
    "y": 12.89,
@@ -32,206 +32,134 @@
    "role": "service USB-C receptacle, USB 2.0, device (UFP), right angle, lid-off use",
    "pads": [
     {
-     "n": "",
+     "n": "S",
      "net": null,
-     "x": 12.51,
-     "y": 10.85,
-     "w": 0.65,
-     "h": 0.65,
+     "x": 13.62,
+     "y": 12.89,
+     "w": 0.9,
+     "h": 2.0,
      "th": true
     },
     {
-     "n": "",
+     "n": "S",
      "net": null,
-     "x": 6.73,
-     "y": 10.85,
-     "w": 0.65,
-     "h": 0.65,
+     "x": 5.62,
+     "y": 12.89,
+     "w": 0.9,
+     "h": 2.0,
      "th": true
     },
     {
      "n": "A1",
      "net": "GND",
-     "x": 12.87,
-     "y": 9.405,
-     "w": 0.6,
-     "h": 1.45,
+     "x": 12.37,
+     "y": 11.29,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A2",
+     "net": null,
+     "x": 11.87,
+     "y": 11.29,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A3",
+     "net": null,
+     "x": 11.37,
+     "y": 11.29,
+     "w": 0.3,
+     "h": 1.05,
      "th": false
     },
     {
      "n": "A4",
      "net": "MCU_USB_VBUS",
-     "x": 12.07,
-     "y": 9.405,
-     "w": 0.6,
-     "h": 1.45,
+     "x": 10.87,
+     "y": 11.29,
+     "w": 0.3,
+     "h": 1.05,
      "th": false
     },
     {
      "n": "A5",
      "net": "MCU_USB_CC1",
-     "x": 10.87,
-     "y": 9.405,
+     "x": 10.37,
+     "y": 11.29,
      "w": 0.3,
-     "h": 1.45,
+     "h": 1.05,
      "th": false
     },
     {
      "n": "A6",
      "net": "MCU_USB_CONN_DP",
      "x": 9.87,
-     "y": 9.405,
+     "y": 11.29,
      "w": 0.3,
-     "h": 1.45,
+     "h": 1.05,
      "th": false
     },
     {
      "n": "A7",
      "net": "MCU_USB_CONN_DM",
      "x": 9.37,
-     "y": 9.405,
+     "y": 11.29,
      "w": 0.3,
-     "h": 1.45,
+     "h": 1.05,
      "th": false
     },
     {
      "n": "A8",
      "net": null,
-     "x": 8.37,
-     "y": 9.405,
+     "x": 8.87,
+     "y": 11.29,
      "w": 0.3,
-     "h": 1.45,
+     "h": 1.05,
      "th": false
     },
     {
      "n": "A9",
      "net": "MCU_USB_VBUS",
-     "x": 7.17,
-     "y": 9.405,
-     "w": 0.6,
-     "h": 1.45,
+     "x": 8.37,
+     "y": 11.29,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A10",
+     "net": null,
+     "x": 7.87,
+     "y": 11.29,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A11",
+     "net": null,
+     "x": 7.37,
+     "y": 11.29,
+     "w": 0.3,
+     "h": 1.05,
      "th": false
     },
     {
      "n": "A12",
      "net": "GND",
-     "x": 6.37,
-     "y": 9.405,
-     "w": 0.6,
-     "h": 1.45,
-     "th": false
-    },
-    {
-     "n": "B1",
-     "net": "GND",
-     "x": 6.37,
-     "y": 9.405,
-     "w": 0.6,
-     "h": 1.45,
-     "th": false
-    },
-    {
-     "n": "B4",
-     "net": "MCU_USB_VBUS",
-     "x": 7.17,
-     "y": 9.405,
-     "w": 0.6,
-     "h": 1.45,
-     "th": false
-    },
-    {
-     "n": "B5",
-     "net": "MCU_USB_CC2",
-     "x": 7.87,
-     "y": 9.405,
+     "x": 6.87,
+     "y": 11.29,
      "w": 0.3,
-     "h": 1.45,
+     "h": 1.05,
      "th": false
-    },
-    {
-     "n": "B6",
-     "net": "MCU_USB_CONN_DP",
-     "x": 8.87,
-     "y": 9.405,
-     "w": 0.3,
-     "h": 1.45,
-     "th": false
-    },
-    {
-     "n": "B7",
-     "net": "MCU_USB_CONN_DM",
-     "x": 10.37,
-     "y": 9.405,
-     "w": 0.3,
-     "h": 1.45,
-     "th": false
-    },
-    {
-     "n": "B8",
-     "net": null,
-     "x": 11.37,
-     "y": 9.405,
-     "w": 0.3,
-     "h": 1.45,
-     "th": false
-    },
-    {
-     "n": "B9",
-     "net": "MCU_USB_VBUS",
-     "x": 12.07,
-     "y": 9.405,
-     "w": 0.6,
-     "h": 1.45,
-     "th": false
-    },
-    {
-     "n": "B12",
-     "net": "GND",
-     "x": 12.87,
-     "y": 9.405,
-     "w": 0.6,
-     "h": 1.45,
-     "th": false
-    },
-    {
-     "n": "SH",
-     "net": "GND",
-     "x": 13.94,
-     "y": 10.32,
-     "w": 1.0,
-     "h": 2.1,
-     "th": true
-    },
-    {
-     "n": "SH",
-     "net": "GND",
-     "x": 13.94,
-     "y": 14.5,
-     "w": 1.0,
-     "h": 1.6,
-     "th": true
-    },
-    {
-     "n": "SH",
-     "net": "GND",
-     "x": 5.3,
-     "y": 10.32,
-     "w": 1.0,
-     "h": 2.1,
-     "th": true
-    },
-    {
-     "n": "SH",
-     "net": "GND",
-     "x": 5.3,
-     "y": 14.5,
-     "w": 1.0,
-     "h": 1.6,
-     "th": true
     }
    ],
-   "pad_source": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_USB.pretty/USB_C_Receptacle_HRO_TYPE-C-31-M-12.kicad_mod), turned 0",
-   "pad_flag": ""
+   "pad_source": "typed from connectors.md slot 8.2 (SHOU HAN TYPE-C 16P LTH6.8, vertical): body 8.94 x 3.16, 6.80 high, leads 1.05 long at 0.50 pitch in two rows, shell legs. Pad table NOT FOUND there: pad positions are a stand-in for area only, treated as a 9 x 7.5 mm part (task figure)",
+   "pad_flag": "EST"
   },
   {
    "ref": "D1801",
@@ -713,7 +641,7 @@
  },
  "courtyard_area_sum_mm2": 217.2,
  "max_height": {
-  "mm": 3.26,
+  "mm": 6.8,
   "part": "J1801",
   "over_9mm": []
  },

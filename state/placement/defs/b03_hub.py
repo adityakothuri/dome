@@ -1,6 +1,6 @@
 """B03 battery hub in one straight line: fuse, reverse-battery block (LM74502), bank shunt + INA228, load disconnect (LM74502).
 lm74502.md section 9 (p.19, Figure 11-1 p.20); ina228.md section 9 (p.39, Figure 10-1)."""
-from modlib import Module
+from modlib import Module, pad_at
 
 DEPTH = 19.0   # module depth: courtyard sum x 1.5 over the 59 mm line (mega prompt 19.1)
 
@@ -23,9 +23,9 @@ def modules():
     m.next("U501", "R501", "S", 2.7, 90, 0, "battery monitor under the shunt. rot 90: pins 6-10 (VS, GND, VBUS, IN-, IN+) face N to the shunt, pins 1-5 (A1, A0, ALERT, SDA, SCL) face S")
     m.next("C501", "U501", "N", 0, 0, 0, "differential filter capacitor IN+ to IN- at the pins")
     m.next("R502", "U501", "E", 0, 90, 0, "IN+ filter resistor at the IC end of the Kelvin pair", align="hi")
-    m.next("R503", "U501", "W", 0, 90, 0, "IN- filter resistor at the IC end of the Kelvin pair", align="hi")
-    m.next("C502", "R503", "S", 0, 90, 0, "VS bypass at pin 6, as close as possible (ina228 layout item 2)")
+    m.hug("C502", "U501", 6, "VS bypass AT pin 6, pad to pin (ina228 layout item 2; CRITIC section 5)")
     m.decouple("C502", "U501", "6 VS", "W", 2.0)
+    m.next("R503", "U501", "W", 0, 90, 0, "IN- filter resistor at the IC end of the Kelvin pair", align="hi") if False else m.fill(["R503"], (m.rect("U501")[0] - 6, m.rect("U501")[1] - 3, m.rect("U501")[2] + 6, m.rect("U501")[3] + 6), "IN- filter resistor at the IC end of the Kelvin pair", None, pad_at(m, "U501", 9))
     f6 = m.box(["Q601", "Q602"])
     m.next("U601", f6, "S", 0.3, 0, 0, "load-disconnect controller directly under the common-source junction (Figure 11-1)")
     m.next("C602", "U601", "E", 0, 0, 0, "VS bypass at pin 5 (layout item 1)", align="lo")
@@ -44,6 +44,9 @@ def modules():
     m.fill(["D302", "TP301", "TP305"], area, "leakage-return Schottky on the bank bus, test pad battery + after the fuse, ground post", None, (m.parts["D301"]["x"] + 8, m.parts["D301"]["y"]))
     m.fill(["D305", "R313", "C304", "R305", "R308", "R309", "JP301", "Q303", "R303", "R306", "R307", "TP303", "TP304", "TP306"], (area[0] + 3.4, area[1], area[2], area[3]),
            "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below", None, (m.parts["F301"]["x"] + 4, y0 + 3))
+    for tp_, pin_ in (("TP304", 4), ("TP306", 1)):   # third round (CRITIC M14): gate and common-source test pads AT Q301, not on 24 to 30 mm stubs
+        del m.parts[tp_]
+        m.hug(tp_, "Q301", pin_, "test pad re-seated at the Q301 %s pad (CRITIC M14: no long stub on the charge-pump gate node)" % ("gate" if pin_ == 4 else "source"))
     bx = m.box(list(m.parts))
     node_b = (m.rect("Q302")[2] + m.rect("R501")[0]) / 2
     node_s = (m.rect("R501")[2] + m.rect("Q601")[0]) / 2

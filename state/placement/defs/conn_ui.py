@@ -100,7 +100,7 @@ def ui():
     area = (j[0], j[3] - 23.2, j[0] + 9.9, j[3])
     g.next("D1601", "J1601", "S", 0.1, 0, 0, "ESD array on SDA / SCL / 3.3 V directly at the header (16.2)", align="lo")
     g.next("U1602", "D1601", "S", 2.0, 90, 0, "I2C isolating switch after the series resistors. rot 90: pins 1-4 S, 5-8 N", align="lo")
-    g.next("C1604", "U1602", "E", 0, 90, 0, "VREF2 filter at pin 7, as close as possible (pca9306.md p.18, p.22)", align="hi")
+    g.hug("C1604", "U1602", 7, "VREF2 filter AT pin 7, pad to pin (pca9306.md p.18, p.22)")
     g.decouple("C1604", "U1602", "7 VREF2", "E", 2.0)
     g.at("U1601", area[0] + 1.5 + 2.15, area[1] + 1.81, 0, "env port 3.3 V switch. pins 1-3 W, 4-6 E")
     g.next("C1601", "U1601", "W", 0, 90, 0, "IN bypass at pin 1", align="hi")

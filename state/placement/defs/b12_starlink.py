@@ -58,6 +58,18 @@ def boost(variant):
     m.fill(["R1223", "R1219", "C1218", "R1220", "TP1203"], area, "left of the IC: QL gate resistor on the LO pin side, UVLO / EN parts (EVM R15, R21, C37 left of U1), SW test pad", None, (uc[0] - 5.5, uc[1]))
     m.fill(["R1215", "R1216", "R1217", "C1220", "R1218", "C1221", "C1222", "C1219"], area, "analogue parts on the IC's S pins over a common analogue ground: RT, VREF / TRK divider, compensation, soft start (layout item 7; EVM bottom and left of U1)", None, (uc[0], u[1] - 2.0))
     m.fill(["R1226", "R1227", "D1203", "TP1201"], area, "output end: bleed and sense divider with its clamp; SL_VIN test pad", None, (m.rect("TP1202")[0] - 3, area[1] + 2))
+    # third round (CRITIC M2): CSP / CSN capacitor and the two gate resistors re-seated from pad positions
+    for c_ in ("C1215", "C1223", "R1223", "R1224"):
+        del m.parts[c_]
+    m.hug("C1215", "U1202", 1, "CCS across CSP / CSN AT pins 1 / 2, pad to pin: the Kelvin pair from RS ends here (EVM C27; layout item 4)")
+    m.hug("C1223", "U1202", 3, "CVOUT at pin 3, next after CCS (layout item 1)")
+    m.hug("R1223", "Q1203", 4, "QL gate resistor AT the gate pad, on the line from the LO pin (lm5123-q1.md layout items 5, 6)")
+    m.hug("R1224", "Q1204", 4, "QH gate resistor AT the gate pad, on the line from the HO pin")
+    m.gate("U1202", 11, "R1223", "Q1203", 4.0)
+    m.gate("U1202", 5, "R1224", "Q1204", 4.0)
+    q3, q4 = m.parts["Q1203"], m.parts["Q1204"]
+    m.lid("boost pair Q1203 + Q1204", min(q3["x"], q4["x"]) - 3.075, min(q3["y"], q4["y"]) - 2.575, max(q3["x"], q4["x"]) + 3.075, max(q3["y"], q4["y"]) + 2.575, ["Q1203", "Q1204"])
+    m.far("TP1203", ["SL_CSP", "SL_CSN", "SL_COMP", "SL_VREF", "SL_RT"], 4.0, "CRITIC M2: SW test pad away from the sense pair and the compensation parts (distance is my figure)")
     bx = m.box(list(m.parts))
     m.port("SL_VIN", bx[0], m.parts["C1213"]["y"], "W", 7.5, 3.2, "boost input 7.5 A: 3.2 mm on 1 oz outer")
     m.port("SL_30V / SL_OUT", bx[2], m.parts["JP1201"]["y"], "E", 2.2, 0.6, "30 V rail 2.2 A: 0.6 mm; to D1204 and J1201")
@@ -67,9 +79,9 @@ def boost(variant):
     m.port("SL_BOOST_EN / SL_PG / SL_VOUT_SENSE, +3V3_AON", m.parts["R1215"]["x"], bx[1], "S")
     m.loop("switching loop COUT - QH - QL", ["C1224", "Q1204", "Q1203"], "EVM Fig 5-1 / 7.4 item 1: 100 nF against the high-side FETs")
     m.loop("switching loop incl. first 4.7 uF", ["C1226", "Q1204", "Q1203"], "EVM 4.7 uF column")
-    m.loop("input loop CIN - RS - L", ["C1210", "R1212", "L1201"], "layout item 3")
+    m.loop("input loop CIN - RS - L - QL", ["C1210", "R1212", "L1201", "Q1203"], "layout item 3")
     m.keepout("12.0 mm tall zone (2 x 100SXV15M)", *m.box(["C1234", "C1235"]))
-    m.keepout("pedestal contact zone: FETs 1.1 mm, inductor 6.5 mm", *m.box(["L1201", "Q1203", "Q1204"]))
+    m.keepout("pedestal contact zone (FETs under their lid block, inductor L1201 under the pedestal)", *m.box(["L1201", "Q1203", "Q1204"]))
     m.note(EVMB)
     m.note("lm5123-q1.md section 9 (p.37): 1 CVCC / CBIAS / CHB / CVOUT at the pins; 2 switching loop COUT - QH - QL smallest, copper at the QH drain for heat; 3 loop CIN - RS - LM small; 4 CSP / CSN pair parallel, ground around it; 5 VOUT, HO, SW in parallel, short; 6 LO and PGND in parallel to the QL source; 7 small analogue parts close, common analogue ground; 8 / 9 PGND and AGND joined under the device, vias under EP; 10 COUT and CIN grounds not joined under the device.")
     m.note("Pin sides of U1202: counter-clockwise numbering assumed for the RGR package (5 pins per side, lm5123-q1.md pin table); confirm the pin-1 corner on the footprint.")
@@ -119,4 +131,4 @@ def switch():
 
 
 def modules():
-    return [boost("a"), boost("b"), switch()]
+    return [boost("a"), switch()]   # the strip variant b is withdrawn (third round): no arrangement used it

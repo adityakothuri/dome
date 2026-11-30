@@ -1,194 +1,115 @@
-# Packing the modules onto the board, second round: arrangements P and Q (30 Nov 2026)
+# Packing the modules onto the board, third round: arrangements R3 and R3_min (30 Nov 2026)
 
-Checked by `scripts/floorplan_pack.py` (exit status 1 today). Layouts: `state/placement/layout_P.json`, `layout_Q.json`. Drawings: `out/floorplan_P.svg`, `out/floorplan_Q.svg` (seen from the part side, Xb 0 at the right). Modules: `state/placement/README.md`. [calc] = my arithmetic. Nothing here is a placement; Gate 1 is not signed. The first round's layouts A, B, C are kept as history and marked `superseded` (they were drawn with estimated courtyards and no longer check).
+Checked by `scripts/floorplan_pack.py` (exit status 1 today) and `scripts/cluster_check.py` (exit status 1 today). Layouts: `state/placement/layout_R3.json`, `layout_R3_min.json`. Drawings: `out/floorplan_R3.svg`, `out/floorplan_R3_min.svg` (seen from the part side, Xb 0 at the right), `out/modules/*.svg`. Modules: `state/placement/README.md`. [calc] = my arithmetic. Nothing here is a placement; Gate 1 is not signed. Layouts A, B, C, P, Q are marked `superseded` and kept as history.
 
-Enclosure answers of 30 Nov folded in: P is possible (battery leads and NTC pair at Xb 84 to 98); lid bosses may move if 100 to 130 mm apart; depth limit 92; no env sensor socket; no wall opening for the USB-C; the coin cell may not leave past the top edge; Pi post 17 x 17 at Xb 62.5, Yb -27.5.
+Input: `state/CRITIC/2026-11-30_modules_and_layout_P.md` (2 critical, 9 high, 15 medium), CAD_SYNC exchanges 22 to 26, the coordinator's fixed inputs for this round (board 174 x 92, eight screws, vertical USB-C, 6 mm short-end rule withdrawn) and the enclosure side's note on lid blocks (any rectangle of 6 x 6 mm or more, 2.0 mm above the board, 1.0 mm pad, 3 mm from bosses and screw posts).
 
-## 1. Result
+## 1. Result in one paragraph
 
-**No depth up to 92 passes every check, for either arrangement.** P at 174 x 92 holds every module and every bus and fails three checks: screws (reach), the service USB-C (through-hole pads at a short end) and the AudioMoth lead distance. Q was only carried far enough to compare; it is a partial packing.
+**174 x 92 does not hold the modules once they are drawn from the real pads and not mirrored. Neither layout passes, and neither is complete.** The charger in its only possible handedness is 69.1 x 52.5 mm and the Pi regulator 29.5 x 34.9 mm; arrangement P only closed because both were mirrored and 6.5 and 8.3 mm shallower. R3 places 23 of 26 modules (port 1, the button header and the service USB-C have no place) with one overlap of 2.0 mm; R3_min (environment port and both spares dropped) places every remaining module with two overlaps (2.0 and 5.1 mm). **No bus corridor, return path or power chain is drawn in either layout**: with the boxes not closing, widths, lengths and losses would be invented. The corridors, returns and flow checks therefore FAIL as "missing", not as measured. Less than 174 x 92 is not possible; section 6 says what each failure needs.
 
-| | P: battery in the middle | Q: battery, PV and dock R in bay R |
+## 2. The new checkers run on layout P and the second-round modules (before anything was changed)
+
+This is the proof that the checks test what the critic said they did not. Output kept in the session scratchpad only (not in the repo); the lines below are copied from it.
+
+`floorplan_pack.py` on `layout_P.json`: FAIL on modules (six MIRRORED: pv, port1, pi, hub, charger, port2 = critic C1), inside (L1201 body 0.92 mm, C1801 0.96 mm from the outline = L2), stretch (conn_pi / conn_spare2 0.30 mm apart), screws (six of the eight positions have no screw = H9), reach (104.4 mm), rests (R2, R7 in a rail band = L5), pedestal (J402 and J101 count 12.3 mm, JP1001 a jumper inside = H4), lid blocks (none), access (three relay strips in the coin cell's path = H5; humidity sensor 172 mm from the vent end = M7), under (inner-2 runs SL_OUT, SP1_OUT, SP2_OUT over the MCU and the always-on module = H1; TP1001 joint 0.42 mm from the always-on box = M9), ground (no star point; MCU 13.8 mm from the battery minus pin = H2), corridors (BAT_BANK rects carry 24.0 A on 6.1 mm, VLOAD riser shared = C2 / M4; bottom bus under U1302's pad = M4; five small lanes missing), returns (17 buses without a return = H2), flow (no chains), zones (pi / charger 0.2 mm, pi / aon through the board, charger / boost 0.2 mm = H6; PV-voltage pads 1.0 to 2.6 mm from low-voltage connectors = M12), leads (J1401 94 mm; J1402 has no entry = M10).
+
+`cluster_check.py` on the second-round modules: 56 FAIL lines, among them C502 3.84 mm from INA228 pin 6 (4.84 centre to centre), C114 2.54 mm with the 1 uF nearer (H7), C1011 2.11 mm (H8), C1215 2.59 mm (M2), C1604 2.12 mm, C464 2.98, C468 4.67, "input loop CIN - RS - L is not a loop" and "core regulator loop is not a loop" (M1, M3), ports 4 to 16 mm from any pad of their net (M14). Of the critic's six decoupling examples C701 (3.06 centre to centre) passes the copper-to-copper measure at under 2.0 mm; the other five fail.
+
+## 3. Checker changes
+
+See the docstrings of both scripts for the full lists. Limits that are MY figures (no repo file gives them) are grouped in `floorplan_pack.py` under "MY figures" and printed in the check lines: MCU to star ground and battery minus 15 mm, hot blocks 3 mm apart, humidity sensor within 30 mm of the vent end and 25 mm from hot parts, PV-voltage pad to low-voltage connector pad 3 mm, plugs 1 mm apart, doubling back 15 mm, bus length 1.5 x port distance + 10, return 1.3 x bus + 10, ground island 25 mm2, quiet parts 10 mm from switch-node parts, lead headers 40 mm from the lead start (80 mm for the internal Pi-USB cable), rest or screw within 12 mm of each edge connector, 0.5 mm from an underside box to a solder joint; in `cluster_check.py` port to pad 3.0 mm, gate-path detour 4.0 mm, bootstrap hop 3.0 mm, Kelvin lane 0.8 mm wide and 2.0 mm from switch-node pads, test-pad distances 4 to 5 mm.
+
+**Decoupling measure.** Capacitor pad to pin pad, copper to copper, 2.0 mm. Centre to centre is printed with `-v` but cannot be the limit: an 0402 whose courtyard touches the RP2350's is 2.04 mm centre to centre. That reading is mine and needs the coordinator's agreement.
+
+**Creepage.** `state/SPEC.md` has no figure; `requirements.json` asks for "IPC-2221 creepage for 60 V coated" without a number. It is UNSET. The 3 mm in the zones check is my working figure for "not beside".
+
+## 4. Modules (all redrawn or rebuilt with pads; none mirrored)
+
+| Module | Box mm | Change against the second round | Checker |
+|---|---|---|---|
+| `b01_charger_a` | 69.1 x 52.5 | Redrawn from pads (C1, H7). Gate resistors at the gate pads (detours 1.4 / 2.9 / 0.7 / 1.6 mm against 7 to 11 before); R129 / R130 at pins 26 / 20, 1.6 to 1.9 mm, capacitors 1.8 mm beyond; VAC 100 nF 0.52 mm, 1 uF 0.59 mm; C115 and C129 at their pins; TP102 / TP103 and the snubbers on the S side of the FET pairs; Kelvin lanes 37.9 and 40.9 mm round the outside, no foreign pad in them, 2 mm or more from SW pads; lid blocks 12.8 x 6.1 (Q101 + Q102) and 11.5 x 6.1 (Q103 + Q104). Loops through the pads: buck 100 nF 44 mm2, through one 4.7 uF 58; boost 28 / 35. ONE handedness: buck half W of the inductor with the IC S of it | PASS |
+| `b10_pi_a` | 29.5 x 34.9 | Redrawn from the TPS56837 footprint (H8): C1010 across VIN / PGND on the N edge (0.41 mm), bootstrap resistor at the BOOT pin on the S edge (1.3 mm) and its capacitor 0.9 mm on, inductor S with pad 1 under the SW pin, analogue island W only; VCAP capacitor moved to pin 1. ONE handedness: VLOAD in N, 5 V out S | FAIL: VLOAD port 3.2 mm from a VLOAD pad (my 3.0) |
+| `b12_boost_a` | 56.0 x 29.4 | CSP / CSN capacitor and CVOUT re-seated at pins 1 to 3; QL gate resistor at the gate (detour 2.1 mm); lid block 6.2 x 11.3; input loop now a real loop, 93 mm2; switching loop 30 mm2 | FAIL: QH gate resistor is 5.3 mm from the gate (detour 4.4, limit 4.0): no free place at the gate |
+| `b08_mcu` | 36.3 x 25.2 | Core regulator as Figure 4 of the hardware guide (M3): C801 against the chip at pin 64, C802 beyond it, L801 along the edge with pad 2 over pin 63, R801 / C803 in the column to the right. Loop 1.8 mm2 | PASS |
+| `b03_hub` | 62.6 x 21.1 | C502 at INA228 pin 6; TP304 / TP306 at Q301's gate and source pads (M14). Box 2.1 mm deeper | FAIL: VBAT_SYS port 4.1 mm from a pad |
+| `b13_spares` | 34.8 x 12.9 | Second VLOAD entry stated for channel 2 (M14); nothing moved | PASS |
+| `b04_shared`, `ui_env` | 26.4 x 8.6, 9.5 x 23.2 | C464, C468, C1604 re-seated pad to pin | PASS |
+| `ui_usb` | 19.2 x 17.6 | J1801 = vertical USB-C, 9 x 7.5 mm, 6.8 tall (`connectors.md` slot 8.2). **PART CHANGE against the netlist** (the intent has the right-angle HRO part); its pad table is NOT FOUND, pads are a stand-in | PASS |
+| `b02_pv`, `conn_spare` | unchanged | | FAIL: GND port 5.0 / 3.3 mm from a ground pad |
+| all others | unchanged boxes | pads added, power ports set on the box edge at the nearest pad of their net | PASS |
+| `b01_charger_b`, `b10_pi_b`, `b12_boost_b` | WITHDRAWN | | |
+
+No module needed a second handedness: for the charger and the Pi buck the other handedness would be a mirror image, which does not exist; the same module turned 180 degrees is what the board uses. Modules mirrored in P and now used unmirrored: pv, port, pi, hub, charger.
+
+The lid blocks are far smaller than the 15 x 20 mm (300 mm2) that `state/calcs/thermal.md` section 5 assumes: 78, 70 and 70 mm2. Its junction figures need a re-run before any heat requirement is called met.
+
+## 5. Arrangements R3 and R3_min
+
+Power order right to left as in P: PV header and protection, charger above (turned 180: PV half toward Xb 0, IC side on the top edge, polymers toward the lower edge), hub over the battery header with its load end at the left, loads toward bay L.
+
+### 5.1 Check results
+
+| Check | R3 (everything) | R3_min (no env port, no spares) |
 |---|---|---|
-| Board | 174 x 92.0 | 174 x 92.0 |
-| Modules placed | 26 of 26 | 19 of 26 (see 5) |
-| Top boxes | 13,094 mm2 = 81.8 % | 11,495 mm2 = 71.8 % with seven modules missing |
-| Top boxes + top buses | 85.0 % | 73.5 % |
-| Under the board | `b08_mcu` 2.2 mm, `b07_aon` 4.5 mm, `b04_shared` 1.4 mm; 1,568 mm2 | not placed |
-| Checks that pass | modules, depth, inside, overlap, stretch, screws (the two that exist), rests, pedestal, bosses, access, under, corridors | depth, inside, overlap, stretch, rests, pedestal, bosses, access |
-| Checks that fail | **reach** (104.4 mm, limit 45: only 2 screw sites exist), **ends** (USB-C J1801), **leads** (AudioMoth J1401 94 mm, limit 40) | modules, reach, ends, corridors, leads |
-| PV header to charger | 3.4 + 5.3 + 1.3 mm | same |
-| Charger to hub (VBAT_SYS, 8 A) | 59.7 mm top, 67 mV, 0.54 W | 0.8 mm (the output link stands on the hub's charger node) |
-| Hub to port 1 (bank, 12 A trip level) | 119.4 mm BOTTOM layer, 115 mV, 1.39 W (at 7 A: 67 mV, 0.47 W [calc]) | not routed; port 1 stands 105 mm from dock R |
-| Hub to port 2 | 68.2 mm BOTTOM layer, 66 mV, 0.79 W | not routed |
-| Hub to Starlink switch (7.5 A) | 26.6 mm, 31 mV, 0.23 W | 18.9 mm, 22 mV, 0.16 W |
-| Switch to boost (7.5 A) | 40.1 mm, 46 mV, 0.35 W | 34.8 mm, 40 mV, 0.30 W |
-| Hub to Pi regulator (2.7 A) | 164 mm inner layer 2, 100 mV, 0.27 W | 24.2 mm inner, 15 mV, 0.04 W |
-| Pi regulator to Pi header (5 A) | 0.2 mm | 33.4 mm top, 46 mV, 0.23 W |
-| One-sided possible | no: the three low modules add 1,568 mm2, top boxes alone would be 91.6 % [calc] | no, same sum |
+| modules | FAIL: port 1, button header, USB-C unplaced | PASS, 22 modules |
+| depth, inside, stretch, bosses, access, under, ground, pedestal, lid blocks | PASS | PASS |
+| overlap | FAIL: charger / pv 16.7 x 2.0 mm | FAIL: charger / pv 2.0 mm; charger / port1 32.6 x 5.1 mm |
+| screws | FAIL: H7 (60, 88.5) lands on J101, TP111, C128 of the charger, 2.4 mm inside | same |
+| reach | FAIL: (Xb 98, Yb 24) is 64.3 mm from a screw, limit 45 | same |
+| rests | PASS, 8 | PASS, 6 |
+| corridors, returns, flow | FAIL: nothing drawn | FAIL: nothing drawn |
+| zones | FAIL: always-on C703 (AON_VIN) 0.8 mm in plan from the Pi header's joints; PV fuse F201 1.0 mm from dock R | same, plus always-on R707 0.1 mm from the button header |
+| leads | FAIL: J1401 40.06 mm (limit 40); J101 73 mm | same, plus J1701 128 mm |
+| top fill (boxes, no buses) | 77.2 % with three modules missing; 84.2 % with them [calc] | 78.6 % |
 
-Drops and losses are at the design currents of `calcs/trace_widths.md`, 1 oz, 20 C, as the checker prints them.
+### 5.2 Positions for the enclosure side (both layouts unless noted)
 
-## 2. What changed in the modules (task items 1 and 2)
+- Connector spans (Xb): PV 4.30 to 19.11; dock R 21.00 to 27.40; battery A 87.71 to 97.97; Starlink 145.60 to 156.76; dock L 163.50 to 169.90. R3: spare 1 39.10 to 47.26, Pi harness 48.30 to 74.46, spare 2 75.50 to 83.66. R3_min: Pi harness 57.30 to 83.46.
+- Screws (moved ones): H2 (160.25, 8.0) moved 0.25; H4 (170.5, 28.5) moved 1.5; H6 (170.75, 88.5) moved 0.25; H7 (59.0, 88.25) moved 1.0 and STILL on parts. Unmoved: (35.2, 8.0), (3.5, 30), (3.5, 88.5), (104.5, 88.5).
+- Rests (4 mm): (11.7, 27.6), (15.2, 27.6), (98.8, 27.6), (160.2, 23.0), (163.7, 27.6), (73.4, 20.5); R3 also (43.2, 16.0), (79.6, 16.0).- Pedestals (9.0 mm clear, inductors only): Xb 40.1 to 55.1, Yb 55.4 to 69.2 (L101); Xb 115.9 to 130.9, Yb 61.5 to 75.3 (L1201). No header, jumper or part over 9 mm in either.
+- Lid blocks (2.0 mm above the board, nothing over 1.2 mm under them): Xb 26.51 to 39.26, Yb 58.24 to 64.34; Xb 57.13 to 68.58, Yb 58.24 to 64.34; Xb 131.94 to 138.09, Yb 62.30 to 73.61.
+- Lid bosses: the enclosure's pair fits (Xb 8.0 to 17.0 and 138.0 to 147.0 on the generator's 0.5 mm grid; 8.05 to 17.05 was not re-tested to the last 0.05).
+- Star ground: (90.7, 21.1), at the battery minus pin. MCU package 15.8 mm from the pin, 17.3 mm from the star point.
+- Parts counting over 5 mm: 12.0 mm cans C101 to C103 at Xb 12.9, Yb 43.2 / 52.2 / 61.1; C104 to C107 at Yb 45.0, Xb 23.8 / 32.8 / 41.8 / 50.7; C1234 / C1235 at (153.9, 68.1) / (162.9, 68.1); fuse 15.0 at (86.6, 31.3); Mini-Fit 10.0 at Yb 14.1; Micro-Fit 8.8; jumper headers 8.6 at (101.8, 70.7) and (135.7, 44.8); 7.0 mm cans C127 / C137 at (59.6 / 68.4, 45.5), C128 / C138 at (62.5 / 71.3, 81.5), C1213 at (117.1, 84.2); inductors 6.5 at (47.6, 62.3) and (123.4, 68.4); top-entry GH headers (count 12.3 with plug and wire): J101 (54.7, 88.0), J432 (142.9, 28.8), J1401 (167.8, 56.5), J1402 (152.3, 56.5), R3: J1601 (102.9, 20.6), R3_min: J402 (28.0, 28.8), J1701 (69.0, 31.5).
+- Lead headers: AudioMoth J1401 at (167.8, 56.5), 40 mm from (195, 27); wing L NTC 24 mm; pack-A NTC J101 73 mm from the battery header; button (R3_min only) 128 mm from (195, 54).
+- Under the board: MCU Xb 100.0 to 125.2, Yb 0.8 to 37.1 (2.2 mm); always-on 3.3 V Xb 48.0 to 73.3, Yb 18.2 to 35.0 (4.5 mm); port references Xb 73.4 to 99.8, Yb 35.0 to 43.6 (1.4 mm). Relay pad strips on top at Xb 79.5 to 96, Yb 82.2 to 91.2.
+- Coin cell: clip Xb 128.0 to 145.5, path Xb 108 to 128, Yb 2.5 to 22.5, nothing of any net in it. Humidity sensor at (172.0, 45.4) on the left edge, 33.6 mm from the nearest hot part.
+- Charger FET group centre (47.9, 61.3), 90 mm from the Pi post.
 
-Rebuilt from `state/footprints.json` (KiCad courtyards) and today's parts. The courtyard sum of the circuit modules rose from 7,464 to 8,224 mm2 (+10 %) [calc]. `scripts/cluster_check.py` passes (26 modules, 571 parts, 0 overlaps).
+### 5.3 Buses
 
-| Module | Box mm | mm2 | Fill | Change |
-|---|---|---|---|---|
-| `b01_charger_a` | 67.5 x 52.5 | 3,544 | 67 % | through-flow variant kept: PV in on the W end, battery out at the E / S corner |
-| `b01_charger_b` | 77.2 x 46.0 | 3,551 | 67 % | NEW: PV in and battery out both on the S side, at its two corners (also an E exit at the output link). Replaces the 97 x 34 line variant |
-| `b02_pv` | 15.3 x 16.7 | 256 | 68 % | gaps opened to the budget; PV parts 0.5 mm or more apart |
-| `b03_hub` | 62.6 x 19.0 | 1,190 | 61 % | straight line: battery in at the W end (or from below, a free 3.4 mm strip), VLOAD out at the E end (or N at the last FET). The bank node is electrically between Q302 and the shunt, so BAT_BANK leaves N at 58 % of the length and VBAT_SYS lands at 74 % |
-| `b04_port` (x2) | 32.65 x 18.4 | 601 | 65 % | power row over the logic parts. 37 x 15 is not reachable: the row is 32.6 x 6.7 and the Kelvin gap + amplifier need 6.6 below it; shallowest about 40 x 15.2 |
-| `b04_shared` | 26.4 x 8.6 | 227 | 64 % | two rows (underside) |
-| `b07_aon` | 25.3 x 16.8 | 425 | 67 % | closed up (underside) |
-| `b08_mcu` | 36.3 x 25.2 | 916 | 43 % | overlaps from the larger crystal and flash courtyards removed; left loose on purpose (fan-out) |
-| `b10_pi_a` | 32.5 x 26.6 | 865 | 66 % | 5 V port in the middle of the long S side (at 14.4 of 32.5 mm) |
-| `b10_pi_b` | 61.0 x 16.3 | 995 | 58 % | line; 5 V port on the S side at the output end |
-| `b12_boost_a` | 56.0 x 29.4 | 1,648 | 66 % | folded. 40 x 30 would be 91 % full with real courtyards (courtyard sum 1,088 mm2); closes to about 54 x 27 (75 %) only with a 3 mm corridor along two sides |
-| `b12_boost_b` | 83.4 x 20.5 | 1,713 | 64 % | narrow strip |
-| `b12_switch` | 26.3 x 14.5 | 381 | 65 % | was 55 % |
-| `b13_spares` | 34.8 x 12.9 | 448 | 65 % | two channels side by side (was stacked, 79 %) |
-| `ui_audiomoth` | 30.5 x 12.9 | 393 | 66 % | was 52 % |
-| `ui_button` | 12.0 x 14.3 | 171 | 67 % | was 77 % |
-| `ui_coin` | 23.4 x 17.5 | 410 | one part | BAT-HLD-001 clip; a 20 x 20 mm bare path on its open side |
-| `ui_env` | 9.6 x 23.2 | 223 | 66 % | column; NO LEAD in the enclosure |
-| `ui_usb` | 19.2 x 17.6 | 339 | 64 % | mating face on the module's N edge |
-| connector groups | PV 14.8, battery 10.3, dock 6.4 wide, 25.25 deep from the edge; Pi 26.2 x 18.17; Starlink 11.2 x 20.67; spare 8.2 x 13.67 | | | KiCad courtyards; mating face 0.5 mm inside the front line |
+NOT DRAWN. The table of layer, width, length, current, loss and return asked for does not exist for R3. What is already known without drawing: the Pi regulator stands over the hub, so +5V_PI (5 A) has to cross the hub to reach its header and VLOAD comes back about 40 mm from the hub's load end: critic H3 is NOT cured for the Pi rail. Port 1's bank feed would again be about 100 mm.
 
-Sizes still estimated (flag in README section 7): PTS526 land, 10TPB150ML land (a KiCad 7343 footprint chosen), load pad pairs, JP1201 three-pad link, J1802 pads, F201 body. The clip's open side is taken as across the tab axis.
+## 6. What still fails and the smallest change that would clear it
 
-## 3. Arrangement P at 174 x 92 (layout_P.json)
+1. **Port 1 and the PV block under the charger.** The strip between the connector row (Yb 25.25) and the charger (Yb 38.75) is 13.25 mm; the PV block needs 15.3, port 1 18.4. Smallest: charger 47.2 mm deep or less (now 52.5), or port 1 redrawn 13 mm deep (the second round found about 40 x 15.2 the shallowest), or 5.2 mm more depth (97.2: over the limit). Dropping the env port and the spares frees the strip but not the depth.
+2. **Button header and USB-C (R3).** No free place at the left end. Dropping the spares and the env port gives the USB-C a place on the lower edge; the button header then stands 128 mm from its lead.
+3. **Pi regulator.** 34.9 mm deep; over its header it would need the charger 38.6 mm deep [calc: 91.25 - 18.17 - 34.9 - 0.2]. A wide, shallow redraw (about 40 x 25, chain beside the inductor) was not done.
+4. **Screw H7 (60, 88.5).** Stands in the charger's quiet side. No free 6.5 mm circle within 5 mm. Needs the charger def to reserve it, or the screw moved about 12 mm.
+5. **Screw reach.** With the shell's eight screws the lower middle (Xb 98, Yb 24) is 64 mm from a screw, whatever the packing. Needs a ninth screw near Xb 98 or a decision on the 45 mm rule.
+6. **Pack-A NTC header J101** is in the charger module and ends on the top edge, 73 mm from the battery header. Smallest: move J101 into the hub module (module change only).
+7. **PV voltage beside low-voltage connectors.** PV fuse 1.0 mm from dock R's pads; always-on input parts under the Pi header's joints. Needs the creepage figure set, then 2 mm of spacing.
+8. **Module FAIL lines** in section 4 (three ports, one gate resistor).
+9. **Buses, returns, chains, small lanes**: all still to draw once the boxes close.
 
-Power order along the board, right to left: PV header, PV protection, charger above them, hub over the battery header, loads at the left.
+## 7. Against layout P, finding by finding (critic's numbering)
 
-### 3.1 Positions
+- C1 mirroring: checker fails on it; charger, Pi buck, hub, ports, pv used unmirrored. CURED in the files; the cost is items 1 to 3 above.
+- C2 shared trunk: checker sums currents on shared copper and balances junctions. Not exercised in R3 (no buses).
+- H1 inner layer under underside modules, through-hole pins: checked. Not exercised.
+- H2 returns, star ground: return corridors required, bottom fill connectivity on a 1 mm grid, star point stated and MCU 15.8 / 17.3 mm from it. Returns not drawn.
+- H3 doubling back: flow check exists. NOT CURED for the Pi rail; spares stand at their headers in R3.
+- H4 headers under the pedestal: pedestals are the two inductors only. CURED.
+- H5 coin cell path: nothing of any net in it. CURED.
+- H6 thermal: lid blocks listed and checked; hot blocks 3 mm or more apart; nothing under the Pi buck. `thermal.md` not re-run: OPEN.
+- H7, H8: CURED in the modules (section 4).
+- H9 screws: the eight are in; H7 fails, reach fails.
+- M1 loops from pads: done. M2: partly (QH gate resistor). M3: done. M4, M5: checks exist, not exercised. M6: Pi buck is 3 mm beside the charger, not under its quiet side. M7: humidity sensor at the vent end. M8: fuse and polymer life not looked at. M9: 0.5 mm margin to solder joints checked and met. M10: J1402 has a lead entry (71 mm, internal cable); Starlink lead under the MCU not looked at. M11: USB pair not drawn. M12: item 7 above. M13: list in 5.2. M14: done. M15: JP101 not looked at.
+- Low: L2 body-to-edge now tested (passes); L5 rests tested against the bands; L7 stale constants removed from use. L1, L3, L4, L6 not touched.
 
-| Item | Position (Xb, Yb) |
-|---|---|
-| PV header | Xb 4.30 to 19.11 (first pad at Xb 6.0); PV + pin Xb 7.5, PV - pin Xb 15.9 |
-| Dock R header | Xb 24.22 to 30.62 |
-| Spare 1 header | Xb 39.10 to 47.26 |
-| Pi harness header | Xb 50.30 to 76.46; + 5 V pins at Xb 69.4, under the regulator's 5 V port |
-| Spare 2 header | Xb 76.76 to 84.92 |
-| Battery A header | Xb 87.71 to 97.97 (window 84 to 98); + pin Xb 90.7 |
-| Starlink header | Xb 145.60 to 156.76 |
-| Dock L header | Xb 163.30 to 169.70 (last pad at Xb 168.0) |
-| PV protection | Xb 5.7 to 22.4, Yb 28.7 to 44.0, inputs down |
-| Port 1 | Xb 22.5 to 55.1, Yb 25.5 to 43.9, power row along the connector strip, TVS exit on the dock R pin |
-| Pi regulator (`b10_pi_a`) | Xb 55.2 to 87.7, Yb 18.4 to 45.1 |
-| Hub | Xb 88.8 to 151.4, Yb 25.5 to 44.5; fuse end at the right over the battery + pin |
-| Charger (`b01_charger_b`) | Xb 4.3 to 81.5, Yb 45.25 to 91.25; polymers C104 to C107 along the top edge, C101 to C103 in the right column |
-| Boost (`b12_boost_a`) | Xb 81.7 to 137.7, Yb 61.85 to 91.25; input at the left, 12 mm capacitors at the right |
-| AudioMoth port, spares | Xb 81.7 to 112.2 and 112.4 to 147.2, Yb 48.7 to 61.6 (strip under the boost) |
-| Starlink switch | Xb 141.1 to 155.6, Yb 62.0 to 88.3, standing |
-| Port 2 | Xb 151.45 to 169.85, Yb 25.5 to 58.15, standing over dock L |
-| Panel button header | Xb 158.95 to 173.25, Yb 58.7 to 70.7 |
-| Service USB-C | Xb 155.65 to 173.25, Yb 71.0 to 90.2, mating face on the left short edge |
-| Env port (no lead) | Xb 98.3 to 107.9, Yb 0.75 to 23.95 |
-| Coin cell clip | Xb 127.9 to 145.4, Yb 0.75 to 24.15; the cell slides along the lower edge toward Xb 108 over bare relay pads (Xb 107.9 to 127.9, Yb 2.45 to 22.45) |
-| Humidity sensor | right short edge, Xb 0.8 to 2.8, Yb 87.6 to 91.2 |
-| Under the board | MCU Xb 98.0 to 123.3, Yb 0.75 to 37.05; port references Xb 123.3 to 131.9, Yb 0.75 to 27.15; always-on 3.3 V Xb 62.4 to 87.7, Yb 24.5 to 41.3 |
-| Screws (M3) that fit | H1 (35.16, 8.0), H2 (160.03, 8.0). No other free 6.5 mm circle exists |
-| Rests (4 mm) | R1 (11.7, 27.6) PV; R2 (28.0, 27.6) dock R; R3 (43.2, 16.2) spare 1; R4 (58.0, 20.6) Pi harness; R5 (81.8, 16.2) spare 2; R6 (92.5, 27.6) battery; R7 (153.6, 25.4) Starlink; R8 (166.5, 27.6) dock L; R9 (48.5, 59.6) and R10 (121.9, 81.6) under the two pedestals |
-| Pedestals (9.0 mm) | A: Xb 22.4 to 82.5, Yb 28.5 to 78.6 (charger FETs and inductor, Pi buck). B: Xb 110.3 to 133.6, Yb 77.9 to 91.25 (boost FETs and inductor) |
-| Lid bosses, PROPOSED | Xb 8.05 to 17.05 and 138.0 to 147.0 (centres 129.95 mm apart). The enclosure's own 20.5 to 29.5 would stand on C104 / C105 (12 mm) |
-| Parts over 9.0 mm | C103, C102, C101 at Xb 10.6, Yb 49.7 / 58.7 / 67.7; C104 to C107 at Yb 85.0, Xb 21.5 / 30.5 / 39.5 / 48.4; C1235, C1234 at Yb 85.0, Xb 86.2 / 95.1 (all 12.0 mm); fuse 15.0 mm at (98.9, 40.9); Mini-Fit headers 10.0 mm at Yb 14.1, Xb 11.7 / 27.4 / 92.8 / 166.5. None in a pedestal, none under a boss |
+## 8. Notes
 
-### 3.2 Buses
-
-| Bus | Layer | Need mm | Length mm | Drop / loss | Where |
-|---|---|---|---|---|---|
-| PV + / PV - / PV_POS | top | 3.1 | 3.4 / 5.3 / 1.3 | 4 / 6 / 2 mV | pin to fuse straight; 2.2 mm jog for PV -; TVS node up into the charger's right column |
-| VBAT_SYS | top | 3.5 | 59.7 | 67 mV, 0.54 W | charger's left corner, along the alley Yb 45.1 to 48.6 over the hub, down at Xb 133.6 to 137.1 |
-| BATA | top | 2.9 | 0.2 | 0.3 mV | battery + pin under the hub's entry strip |
-| BAT_BANK to port 1 | BOTTOM | 6.1 | 119.4 | 115 mV, 1.39 W | from the bank node (Xb 125.2, Yb 44.5), along Yb 48.6 to 54.7 under the strip and the charger's quiet side, down at Xb 49.0 to 55.1 under port 1's shunt end |
-| BAT_BANK to port 2 | BOTTOM | 6.1 | 68.2 | 66 mV, 0.79 W | same lane to the left, up under port 2's shunt end |
-| PORT1, PORT2 | top | 6.1 | 0.2 | | TVS exits on the dock pins |
-| VLOAD to switch / spares | top | 3.2 / 2.9 | 26.6 / 17.2 | 31 / 20 mV | riser at the hub's load end (Xb 147.7 to 150.9), 3 mm jog over port 2 |
-| SL_VIN | top | 3.2 | 40.1 | 46 mV, 0.35 W | over the top of the switch, down the 3.3 mm gap to the boost input |
-| 5V_PI | top | 1.8 | 0.2 | | |
-| VLOAD to Pi regulator | INNER 2 | 5.0 | 164 | 100 mV, 0.27 W | riser, Yb 75.2 to 80.2 under boost and charger, down at Xb 59.1 to 64.1 |
-| SL_OUT | INNER 2 | 4.0 | 111.6 | 70 mV, 0.15 W | down at Xb 86 to 90, along Yb 22 to 26 to the Starlink header |
-| SP2_OUT / SP1_OUT | INNER 2 | 6.0 | 103.8 / 183.5 | 67 / 118 mV | under boost and charger to the two parked headers |
-
-Why the inner-layer runs are acceptable: `calcs/trace_widths.md` gives inner widths for exactly these four nets (5, 4, 6, 6 mm at 0.0152 mm copper) and says the 7 A and larger nets cannot go inside; `calcs/layer_count.md` assigns inner 2 to "low-current rails ... the load-bus feed to the Pi buck as a 5 mm shape". All four run over the unbroken inner-1 ground plane. They pass under the charger, the boost and the Pi buck; the ground plane lies between.
-
-**The two bank-bus runs on the bottom layer are my reading, not a rule from a file.** `layer_count.md` gives the bottom layer "a second copy of the high-current shapes ... stitched to the top"; here the bottom carries the only copy, 6.1 mm wide (the 1 oz outer width), under SMT parts only. The first round listed this as a decision for the coordinator. Without it the bank bus has no path past the charger at 92 mm. The 10 mm stub at the bank node carries both ports on 6.1 mm (15 A needs 8.3).
-
-### 3.3 Distances asked for
-
-- Charger FET group centre (Xb 42.7, Yb 68.7): 98 mm from the Pi post. It is NOT in the Xb 90 to 118 the enclosure side asked for; the charger is at the PV end.
-- MCU crystal (under the board): 32.7 mm from the nearest switch-node part, which is the always-on inductor L701, also under the board. MCU ADC supply pin 59: 20.8 mm. Port ADC U465: 43.3 mm. INA228: 40.9 mm.
-- Humidity sensor: on the right short edge, 0.8 mm in; 24.9 mm from the nearest hot part (charger FET Q101); 42.8 mm from the nearest bus. The vent is at the other end of the box.
-- 52 V: PV block courtyard to port 1's wing-NTC header J402: 0.1 mm. PV header courtyard to dock R header courtyard: 5.1 mm; PV - copper to dock R header: 3.9 mm. PV copper to the Pi header: 29.8 mm. The 0.5 mm copper clearance is met; "not next to a low-voltage connector" is NOT met at J402.
-- Lead headers: button 27 mm from (195, 54); AudioMoth 94 mm from (195, 27); wing NTC R 15 mm and L 12 mm from their dock headers; pack-A NTC (J101, in the charger's corner) 40 mm from the battery header. Env header: no lead exists; it is parked in the pocket and costs 223 mm2.
-
-### 3.4 The obstacles, exactly
-
-1. **Screws.** With every module at courtyards x 1.5, only two 6.5 mm circles are free on the whole board: between dock R and spare 1, and between Starlink and dock L, both on the lower edge. Free area is not the problem (2,400 mm2 of the top is neither box nor bus [calc]); it is in slivers. Checked as a what-if, not as a pass: if screws may stand inside a module's box where no part courtyard is within 3.25 mm, ten screws fit (six of them in the charger, boost, hub and spares; 199 mm2 of routing room) and the furthest point is still 56.7 mm away, the top left corner, where USB-C, button and switch leave nothing.
-2. **Service USB-C.** A right-angle receptacle needs an edge. The top edge is 1.4 mm from the wall, the lower edge is plug room for other things, so it stands on the left short edge, where through-hole pads are not wanted within 6 mm. The check fails on purpose: this is the part conflict the enclosure side named.
-3. **AudioMoth header.** The left end has 21.8 mm between the hub's end and the edge; port 2 (over dock L), the button and the USB-C fill it. The AudioMoth block sits under the boost, 94 mm from the M8 entry.
-
-Smallest changes that would clear them, none tested as a full packing:
-- 7 mm more depth (99) for one screw lane across the board: over the limit.
-- Dropping the env port and the spare outputs with their two headers: 223 + 448 + 224 mm2 [calc]; it opens the strip under the boost and two places on the lower edge. The right top corner would still need a screw inside the charger's box.
-- Letting screw keep-outs use the modules' routing room, and one screw site at the top left (USB-C made vertical and moved inboard, which is a part change).
-- Without the 6 mm short-end rule the PV header moves 3.5 mm to the right; that gives slack, not a pass.
-
-### 3.5 Weak points of P as packed
-
-1. The bank bus to port 1 is 119 mm long because the battery is in the middle and dock R at the right end: 0.47 W at 7 A, 1.39 W at the 12 A trip level.
-2. Hot blocks are contiguous: the Pi buck stands directly under the charger's quiet side, the always-on buck is under the Pi buck on the other side of the board. Two pedestals are needed, 60 x 50 and 23 x 13 mm; the enclosure has one of 72 x 29.
-3. No slack: 0.03 mm to the battery window, 0.02 mm between the port-reference module and the left rail band, 0.15 mm between the MCU and the fuse holder's tails, 0.05 mm gaps along the connector strip.
-4. The MCU is under the pocket at Xb 98 to 123; the USB-C is at the top left, about 70 mm away, for a 90 ohm pair that should be short.
-5. Spare outputs: 104 and 184 mm on the inner layer to headers that have no destination.
-6. PV protection touches port 1's end where the wing-NTC header is (0.1 mm between courtyards).
-7. The always-on module's two test pads are relayed 40 mm to the pad strip in the coin cell's path.
-8. Fill 85 % with buses; the first round's arrangement style reached 79 %.
-
-## 4. Recommendation
-
-**P is the arrangement to keep**: one-way power flow (the first round's main defect is gone), every module and bus placed, the three low modules legally under the board. **It does not pass at 92 mm**, and 92 is the limit, so it cannot be frozen as it stands. The decision that unblocks it is not more depth but one of: screws inside the modules' routing room plus a vertical USB-C; or dropping the env port (no lead any more) and the spare outputs (no destination). Either needs the owner, not me.
-
-Q is not better. It shortens charger to hub to nothing, but the hub then lies over the Pi stretch, so the Pi regulator stands 33 mm from its header and takes the pocket P uses for the coin cell and the MCU, and port 1 has no place behind dock R at all.
-
-## 5. Arrangement Q (layout_Q.json): brief comparison, partial
-
-Placed: PV header 4.30 to 19.11, dock R 19.61 to 26.01, battery A 30.11 to 40.37 (limit 42), spares 40.72 to 57.34, Pi header 57.64 to 83.80; PV protection and charger as in P; hub Xb 31.2 to 93.8, Yb 25.5 to 44.5 with its charger node under the charger's output link; Pi regulator Xb 94.1 to 126.6, Yb 20.3 to 46.9; switch in the strip under the boost; boost, port 2, button, USB-C as in P; port 1 parked at Xb 127 to 145, Yb 0.75 to 33.4. One screw site.
-
-Not placed: AudioMoth port, spares, env port, coin cell (1,474 mm2 and the 350 mm2 cell path) and the three underside modules. Not routed: both bank runs, PORT1 (about 105 mm at 12 A under the hub, with the fuse holder and jumper tails in the way), VLOAD to the spares, SL_OUT, the spare outputs. The checker's FAIL lines for Q are for these reasons plus the same two screw-site and USB-C failures as P. I did not try to finish Q.
-
-## 6. What to ask the enclosure side
-
-1. Lid bosses at Xb 8.05 to 17.05 and 138.0 to 147.0 (P), instead of 20.5 to 29.5 and 144.5 to 153.5.
-2. Two pedestals: Xb 22.4 to 82.5, Yb 28.5 to 78.6 and Xb 110.3 to 133.6, Yb 77.9 to 91.25; nothing taller than 9.0 mm is inside either.
-3. Whether "no through-hole pad within 6 mm of a short end" still holds for the v3 shell. It comes from the earlier envelope (CAD_SYNC exchange 14).
-4. Whether the board screws may be fewer or further apart than 45 mm, and where their posts can stand: today only (35.2, 8.0) and (160.0, 8.0).
-5. The M8 AudioMoth lead reaching Xb 107, Yb 58 inside the box (94 mm), or the entry moved up the left wall.
-6. A USB-C plug's room in bay L at Yb 71 to 90, or agreement to a vertical socket.
-7. 20 x 20 mm at the lower edge, Xb 108 to 128, free at board level when the lid is off, for the coin cell.
-8. Rest positions as listed in 3.1.
-9. A few tenths on the battery window (0.03 mm of slack at Xb 98).
-
-## 7. Checker limits that are my own figures, not rules from a file
-
-- Rest within 12 mm of each edge connector and of each pedestal centre.
-- Lead header within 40 mm of its lead's start. For the NTC pairs the "start" is taken as the dock or battery header they arrive with.
-- Humidity sensor "at an edge" = courtyard within 1.75 mm of the outline.
-- USB-C "at an edge" = courtyard within 0.75 mm of the outline; its shell legs counted as through-hole (from the first round).
-- A bottom-layer bus may not pass under a power stage's contact zone, a through-hole footprint or a rest; that bottom-layer buses are allowed at all is my reading of `layer_count.md`.
-- Coin cell path 20 mm long and 20 mm wide, bare pads allowed in it.
-- Pad insets used for the short-end check (1.7 mm Mini-Fit, 3.3 mm Micro-Fit) are read from the KiCad library files, not from a repo file.
-- More than one pedestal rectangle is accepted.
-- A bus rectangle joins a port if the port is within 1.0 mm of it (first round).
-- The what-if screw line is information only.
-
-## 8. Open problems
-
-- P fails reach, ends and leads at 92; no smaller depth was tried because 92 fails.
-- Q is unfinished.
-- Small parts poured into the modules by `Module.fill` and the new drawings have not been looked at by eye; no critic subagent has seen the modules or the layouts.
-- The 15 A bank stub is 6.1 mm wide; the 6.8 A spares feed still has no row in `calcs/trace_widths.md` (2.9 mm used).
-- Thermal effect of the charger over the Pi buck with the always-on buck underneath is not calculated.
-- The generator scripts for the two layouts were throwaway files outside the repo; the layouts are the JSON files.
+- The layout generator is a throwaway script in the session scratchpad, not in the repo; the layouts are the JSON files.
+- Sizes still on stand-ins or typed pads are flagged in each module JSON (`pad_flag`) and counted in `cluster_check.py`'s `est` column.
+- No critic subagent has seen this round. The new drawings were generated, not looked at by eye.

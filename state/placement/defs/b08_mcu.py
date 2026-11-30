@@ -24,10 +24,19 @@ def modules():
                "decoupling for pin %d (%s), in the first ring against the package edge, at the pin's position along the side (guide p.9: decoupling close to the power pins)" % (pin, name))
         m.decouple(c, "U801", "%d %s" % (pin, name), side, 2.0)
     # core regulator: guide p.5 to p.8; datasheet p.412, p.413
-    m.next("L801", "C801", "N", 0, 90, 0.3, "core regulator inductor straight out of VREG_LX (pin 63) beside the VREG_VIN capacitor; dot end to the DVDD side (guide p.7, p.8)")
-    m.next("C802", "L801", "E", 0, 90, 0, "regulator output capacitor at the inductor / VREG_FB (pin 65), away from the inductor's field side (guide p.7)", align="lo")
-    m.next("R801", "C802", "E", 0, 90, 0, "VREG_AVDD filter resistor (pin 61)", align="lo")
-    m.next("C803", "R801", "E", 0, 90, 0, "VREG_AVDD filter capacitor at pin 61", align="lo")
+    # Third round (CRITIC M3): the arrangement of Figure 4 of the hardware guide (rp2350_minimal_design.md section 4 item 1): going out from the chip edge
+    # C6 (here C801, VREG_VIN), then C7 (C802, +1V1), then L1 (L801) lying along the edge with pad 1 (+1V1, dot) on the left and pad 2 (VREG_LX) on the right,
+    # VREG_LX dropping straight to its pin past the capacitors' ground ends; R3 / C9 (R801 / C803) in a column to the right.
+    del m.parts["C801"]
+    m.dec = [d for d in m.dec if d["cap"] != "C801"]
+    from modlib import pad_at
+    vx, vy = pad_at(m, "U801", 64)
+    m.pad_to("C801", 1, (vx - 0.3, m.rect("U801")[3] + 0.47), 0, "C6: regulator input capacitor against the chip edge at VREG_VIN (pin 64), ground pad toward VREG_PGND (pin 62)")
+    m.next("C802", "C801", "N", 0, 0, 0, "C7: regulator output capacitor between the inductor and the chip, +1V1 pad on the left (Figure 4)")
+    m.next("L801", "C802", "N", 0.05, 0, 0.35, "L1 above C7, lying along the chip edge: pad 1 (+1V1, dot) left, pad 2 (VREG_LX) right, straight above pin 63 (Figure 4; guide p.7, p.8)")
+    m.next("R801", "C801", "E", 0.35, 90, 0, "R3: VREG_AVDD filter resistor in the column to the right (pin 61)", align="lo")
+    m.next("C803", "R801", "E", 0, 90, 0, "C9: VREG_AVDD filter capacitor, its ground on its own via (Figure 4)", align="lo")
+    m.decouple("C801", "U801", "64 VREG_VIN", "N", 2.0)
     m.next("R807", "C815", "N", 0, 90, 0.5, "USB D+ series resistor close to the chip (guide p.21: 'Make sure R7 and R8 are close to RP2350')", align="c")
     m.next("R808", "R807", "W", 0, 90, 0, "USB D- series resistor close to the chip")
     # flash over the QSPI pins 70 to 75 (N side, left of centre)
@@ -66,7 +75,7 @@ def modules():
     m.port("GPIO fan-out S (pins 21-40), SWD, RUN", m.parts["J1802"]["x"], bx[1], "S")
     m.port("USB D+ / D- to the service USB-C (90 ohm pair)", m.parts["R807"]["x"], bx[3], "N")
     m.port("GND", 0, bx[1], "S")
-    m.loop("core regulator loop VREG_VIN - LX - L - COUT", ["C801", "L801", "C802"], "rp2350_minimal_design.md (guide p.6, p.7): C6 close to VREG_VIN, switching current back to VREG_PGND")
+    m.loop("core regulator loop VREG_VIN - LX - L - COUT", ["C801", "U801", "L801", "C802"], "rp2350_minimal_design.md (guide p.6, p.7): C6 close to VREG_VIN, switching current back to VREG_PGND")
     lx = m.rect("L801")
     m.keepout("cut the layer-2 copper under the VREG_LX node (rp2350b.md, DS p.412, p.413)", lx[0], lx[1], lx[2], lx[3])
     y = m.rect("Y801")

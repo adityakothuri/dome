@@ -492,7 +492,7 @@ def check(path, mods, show_ports=False):
         if not any(r[0] >= pr[0] - 1e-6 and r[1] >= pr[1] - 1e-6 and r[2] <= pr[2] + 1e-6 and r[3] <= pr[3] + 1e-6 for pr in prs):
             bad.append("inductor %s (pad to the pedestal, thermal.md section 5 priority 4 / 5) is not under a pedestal" % n)
     add("pedestal", bad, "%d pedestal rectangle(s) %s: both power inductors under one; no header, jumper or part counting over %.1f mm inside" % (
-        len(peds), "; ".join("Xb %.1f..%.1f, Yb %.1f..%.1f" % pr for pr in prs), PED_CLEAR))
+        len(peds), "; ".join("Xb %.1f..%.1f, Yb %.1f..%.1f" % (pr[0], pr[2], pr[1], pr[3]) for pr in prs), PED_CLEAR))
 
     bad = []
     lids = [lb for p in P.values() for lb in p.lids]
@@ -811,6 +811,9 @@ def check(path, mods, show_ports=False):
             for b in c.get("returns_for", []):
                 covered.setdefault(b, []).append(c)
     plen = {pp[0]: pp[4] for pp in paths}
+    nobus = [rid for rid, need, amps in REQUIRED if rid not in have and rid not in skip and amps >= 1.0]
+    if nobus:
+        bad.append("%d required buses are not drawn (%s ...): their returns cannot be tested" % (len(nobus), ", ".join(nobus[:4])))
     for c in cor:
         net = c.get("net", c["id"])
         if net == "GND" or c["_amps"] < 1.0:
@@ -904,7 +907,8 @@ def check(path, mods, show_ports=False):
         if ds[0][0] < QUIET_MIN:
             bad.append("%s %s is %.1f mm from the switch-node part %s (limit %.0f, my figure)" % (label, ref, ds[0][0], ds[0][1], QUIET_MIN))
     hv = [(p, q, d) for p, q, d in allpads if NV.get(d["net"], 0) > HV_V]
-    lvc = [(p, q, d) for p, q, d in allpads if q["kind"].startswith(("MINIFIT", "MICROFIT", "GH_", "USBC", "HDR2", "PADS4")) and NV.get(d["net"], 0) <= HV_V]
+    hvparts = {q["ref"] for p, q, d in hv}
+    lvc = [(p, q, d) for p, q, d in allpads if q["kind"].startswith(("MINIFIT", "MICROFIT", "GH_", "USBC", "HDR2", "PADS4")) and q["ref"] not in hvparts and d["net"]]
     gaps = {}
     for p, q, d in hv:
         for p2, q2, d2 in lvc:

@@ -786,6 +786,48 @@
    "pad_flag": ""
   },
   {
+   "ref": "C502",
+   "part": "0.1 uF 16 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 44.16,
+   "y": 11.32,
+   "rot": 0,
+   "side": "top",
+   "why": "VS bypass AT pin 6, pad to pin (ina228 layout item 2; CRITIC section 5)",
+   "role": "U501 VS bypass",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 43.68,
+     "y": 11.32,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 44.64,
+     "y": 11.32,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
    "ref": "R503",
    "part": "10 ohm 1% 0603",
    "kind": "R0603",
@@ -799,7 +841,7 @@
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
    "size_flag": "",
    "x": 39.02,
-   "y": 9.22,
+   "y": 9.72,
    "rot": 90,
    "side": "top",
    "why": "IN- filter resistor at the IC end of the Kelvin pair",
@@ -809,7 +851,7 @@
      "n": "1",
      "net": "VBAT_SYS",
      "x": 39.02,
-     "y": 8.395,
+     "y": 8.895,
      "w": 0.95,
      "h": 0.8,
      "th": false
@@ -818,55 +860,13 @@
      "n": "2",
      "net": "HUB_INN",
      "x": 39.02,
-     "y": 10.045,
+     "y": 10.545,
      "w": 0.95,
      "h": 0.8,
      "th": false
     }
    ],
    "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
-   "pad_flag": ""
-  },
-  {
-   "ref": "C502",
-   "part": "0.1 uF 16 V X7R 0402",
-   "kind": "C0402",
-   "dnp": false,
-   "w": 1.0,
-   "l": 0.5,
-   "h": 0.6,
-   "courtyard_w": 1.82,
-   "courtyard_l": 0.92,
-   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
-   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
-   "size_flag": "",
-   "x": 39.02,
-   "y": 6.83,
-   "rot": 90,
-   "side": "top",
-   "why": "VS bypass at pin 6, as close as possible (ina228 layout item 2)",
-   "role": "U501 VS bypass",
-   "pads": [
-    {
-     "n": "1",
-     "net": "+3V3_AON",
-     "x": 39.02,
-     "y": 6.35,
-     "w": 0.62,
-     "h": 0.56,
-     "th": false
-    },
-    {
-     "n": "2",
-     "net": "GND",
-     "x": 39.02,
-     "y": 7.31,
-     "w": 0.62,
-     "h": 0.56,
-     "th": false
-    }
-   ],
-   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
    "pad_flag": ""
   },
   {
@@ -2454,18 +2454,18 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 5.85,
-   "y": 5.8,
+   "x": 29.19,
+   "y": 19.855,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
+   "why": "test pad re-seated at the Q301 gate pad (CRITIC M14: no long stub on the charge-pump gate node)",
    "role": "test point reverse-battery gate node (bench tests B1, B2: gate-to-source on a scope)",
    "pads": [
     {
      "n": "1",
      "net": "HUB_RB_G",
-     "x": 5.85,
-     "y": 5.8,
+     "x": 29.19,
+     "y": 19.855,
      "w": 1.5,
      "h": 1.5,
      "th": false
@@ -2487,18 +2487,18 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 4.73,
-   "y": 3.05,
+   "x": 26.69,
+   "y": 19.55,
    "rot": 0,
    "side": "top",
-   "why": "enable loop (plug-present), enable delay and clamp, bypass switch Q303 / R303 with its gate divider, test pads: under the fuse, between the battery end and the controller; the 3.4 mm strip at the W edge stays free for the battery + entry from below",
+   "why": "test pad re-seated at the Q301 source pad (CRITIC M14: no long stub on the charge-pump gate node)",
    "role": "test point reverse-battery common-source node (bench tests B1, B2)",
    "pads": [
     {
      "n": "1",
      "net": "HUB_RB_SRC",
-     "x": 4.73,
-     "y": 3.05,
+     "x": 26.69,
+     "y": 19.55,
      "w": 1.5,
      "h": 1.5,
      "th": false
@@ -2549,12 +2549,12 @@
  "ports": [
   {
    "net": "BATA_F / battery + from J301",
-   "x": 0.0,
-   "y": 15.35,
-   "side_of_box": "W",
+   "x": 16.9,
+   "y": 21.11,
+   "side_of_box": "N",
    "current_A": 7,
    "min_copper_mm": 2.9,
-   "note": "battery A lead to hub 7 A: 2.9 mm on 1 oz outer"
+   "note": "battery A lead to hub 7 A: 2.9 mm on 1 oz outer [third round: port set on the box edge at the nearest BATA_F pad, 2.8 mm inside; it was stated at (0.0, 15.3)]"
   },
   {
    "net": "battery + alternative entry from below (header under the fuse)",
@@ -2567,21 +2567,21 @@
   },
   {
    "net": "BAT_BANK to the ports",
-   "x": 36.45,
-   "y": 19.0,
-   "side_of_box": "N",
+   "x": 6.71,
+   "y": 0.0,
+   "side_of_box": "S",
    "current_A": 15,
    "min_copper_mm": 8.3,
-   "note": "VBAT bus 15 A: 8.3 mm (poured, doubled on the bottom); leaves N from the node between Q302 and the shunt"
+   "note": "VBAT bus 15 A: 8.3 mm (poured, doubled on the bottom); leaves N from the node between Q302 and the shunt [third round: port set on the box edge at the nearest BAT_BANK pad, 1.8 mm inside; it was stated at (36.5, 21.1)]"
   },
   {
    "net": "VBAT_SYS from the charger",
-   "x": 46.55,
-   "y": 19.0,
+   "x": 44.1,
+   "y": 21.11,
    "side_of_box": "N",
    "current_A": 8,
    "min_copper_mm": 3.5,
-   "note": "charger output to hub 8 A: 3.5 mm; lands between the shunt and Q601"
+   "note": "charger output to hub 8 A: 3.5 mm; lands between the shunt and Q601 [third round: port set on the box edge at the nearest VBAT_SYS pad, 4.1 mm inside; it was stated at (46.5, 21.1)]"
   },
   {
    "net": "VLOAD",
@@ -2594,21 +2594,21 @@
   },
   {
    "net": "VLOAD alternative exit N at the Q602 drain",
-   "x": 60.63,
-   "y": 19.0,
-   "side_of_box": "N",
+   "x": 62.63,
+   "y": 15.36,
+   "side_of_box": "E",
    "current_A": 12,
    "min_copper_mm": 6.1,
-   "note": "same net, when the loads lie N of the hub"
+   "note": "same net, when the loads lie N of the hub [third round: port set on the box edge at the nearest VLOAD pad, 0.3 mm inside; it was stated at (60.6, 21.1)]"
   },
   {
    "net": "GND (star point at the hub)",
-   "x": 15.4,
+   "x": 15.55,
    "y": 0.0,
    "side_of_box": "S",
    "current_A": 15,
    "min_copper_mm": 8.3,
-   "note": ""
+   "note": " [third round: port set on the box edge at the nearest GND pad, 2.4 mm inside; it was stated at (15.4, 0.0)]"
   },
   {
    "net": "I2C_A / INA_ALERT_N / LOAD_EN, +3V3_AON",
@@ -2631,8 +2631,8 @@
  ],
  "bounding_box": {
   "w": 62.63,
-  "h": 19.0,
-  "area_mm2": 1190.0
+  "h": 21.11,
+  "area_mm2": 1321.8
  },
  "courtyard_area_sum_mm2": 720.3,
  "max_height": {

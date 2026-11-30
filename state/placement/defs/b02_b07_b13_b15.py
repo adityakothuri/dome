@@ -85,6 +85,7 @@ def spares():
            "IMON filters at the follower inputs, output series resistors and ADC reservoir capacitors, shared fault pull-up, output test pads", None, corner="bl")
     bx = m.box(list(m.parts))
     m.port("VLOAD", bx[0], m.parts["U1301"]["y"] + 2.0, "W", 6.8, 1.1, "2 x 3.4 A spare outputs: 1.1 mm each on 1 oz outer (trace_widths.md), sized for twice full load (tps1663 layout item 2); the feed runs along the N edge to the second eFuse")
+    m.port("VLOAD second entry at the U1302 IN pins (channel 2)", m.parts["U1302"]["x"] - 3.0, m.parts["U1302"]["y"] + 2.0, "N", 3.4, 1.1, "CRITIC M14: channel 2's IN pins are 17 mm inside the box from the W port; the feed must reach them along the N edge or from above")
     m.port("SP1_OUT to J1301", m.parts["D1301"]["x"], bx[3], "N", 3.4, 1.1)
     m.port("SP2_OUT to J1302", m.parts["D1302"]["x"], bx[3], "N", 3.4, 1.1)
     m.port("SP1_EN / SP2_EN / SP_FLT_N / SPn_IMON, +3V3_AON", m.parts["U1303"]["x"], bx[1], "S")

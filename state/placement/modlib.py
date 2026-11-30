@@ -794,3 +794,99 @@ def _pad_to(self, ref, pin, xy, rot=0, why="", k=None):
 
 
 Module.lane, Module.unblock, Module.pad_to = _block, _unblock, _pad_to
+
+
+def _hug(self, cap, ic, pin, why="", slide=(0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.0, -2.0, 2.6, -2.6), rots=None):
+    """Place a two-pad capacitor against the courtyard edge of `ic` nearest to pad `pin`, with the capacitor pad that is on the pin's net
+    as close to the pin as the courtyards allow; slides along the edge until it overlaps nothing. Pad positions from the footprint files."""
+    px, py = pad_at(self, ic, pin)
+    net = None
+    p = self.parts[ic]
+    pads, cy, src, flag = pads_of(ic, p["kind"])
+    for q, n in zip(pads, pad_nets(ic, pads)):
+        if q[0] == str(pin):
+            net = n
+    r = self.rect(ic)
+    side = min((("W", px - r[0]), ("E", r[2] - px), ("S", py - r[1]), ("N", r[3] - py)), key=lambda t: t[1])[0]
+    k = kind_of(cap)[0]
+    cpads, ccy, _, _ = pads_of(cap, k)
+    cn = pad_nets(cap, cpads)
+    best = None
+    for rot in (rots or (0, 90, 180, 270)):
+        w, l = self._dims(k, rot)
+        mine = [_rot(q[1], q[2], rot) for q, n in zip(cpads, cn) if n == net]
+        if not mine:
+            raise KeyError("%s has no pad on %s (pin %s of %s)" % (cap, net, pin, ic))
+        ox, oy = mine[0]
+        for s in slide:
+            if side in "WE":
+                x = r[0] - w / 2 if side == "W" else r[2] + w / 2
+                y = py - oy + s
+            else:
+                y = r[1] - l / 2 if side == "S" else r[3] + l / 2
+                x = px - ox + s
+            rc = (x - w / 2, y - l / 2, x + w / 2, y + l / 2)
+            if any(min(rc[2], q[2]) - max(rc[0], q[0]) > 2e-3 and min(rc[3], q[3]) - max(rc[1], q[1]) > 2e-3 for q in (self.rect(o) for o in self.parts)):
+                continue
+            d = ((x + ox - px) ** 2 + (y + oy - py) ** 2) ** 0.5
+            if best is None or d < best[0] - 1e-6:
+                best = (d, x, y, rot)
+    if best is None:   # the edge is full: nearest free place to the pin (both rotations tried at 0 / 90 / 180 / 270 by pad distance)
+        cands = []
+        for rot in (0, 90, 180, 270):
+            w, l = self._dims(k, rot)
+            ox, oy = [_rot(q[1], q[2], rot) for q, n in zip(cpads, cn) if n == net][0]
+            rs = [self.rect(o) for o in self.parts]
+            xs = {q[2] for q in rs} | {q[0] - w for q in rs}
+            ys = {q[3] for q in rs} | {q[1] - l for q in rs}
+            for x0 in xs:
+                for y0 in ys:
+                    if abs(x0 - px) > 8 or abs(y0 - py) > 8:
+                        continue
+                    rc = (x0, y0, x0 + w, y0 + l)
+                    if any(min(rc[2], q[2]) - max(rc[0], q[0]) > 2e-3 and min(rc[3], q[3]) - max(rc[1], q[1]) > 2e-3 for q in rs):
+                        continue
+                    cands.append((((x0 + w / 2 + ox - px) ** 2 + (y0 + l / 2 + oy - py) ** 2) ** 0.5, x0 + w / 2, y0 + l / 2, rot))
+        if not cands:
+            raise ValueError("%s: no free place for %s at %s pin %s" % (self.name, cap, ic, pin))
+        best = min(cands)
+    return self.at(cap, best[1], best[2], best[3], why)
+
+
+Module.hug = _hug
+REF_KIND["J1801"] = "USBC_V"   # third round: vertical service USB-C used with the lid off (coordinator); a PART CHANGE against the netlist
+
+
+_build1 = Module.build
+
+
+def _build2(self):
+    """Third round: a power port is moved onto the box edge beside the nearest PAD of its net (CRITIC 3c / M14: ports must be where the net is)."""
+    out = _build1(self)
+    bb = out["bounding_box"]
+    netn = {q["net"] for p in out["parts"] for q in p["pads"] if q["net"]}
+    for pt in out["ports"]:
+        if not pt.get("current_A"):
+            continue
+        tok = pt.get("nets") or [t for t in re.findall(r"[+\w]+", pt["net"]) if t in netn][:1]
+        if not tok:
+            continue
+        pads = [q for p in out["parts"] for q in p["pads"] if q["net"] == tok[0]]
+        def edge(q):
+            c = [("W", q["x"] - q["w"] / 2, (0.0, q["y"])), ("E", bb["w"] - q["x"] - q["w"] / 2, (bb["w"], q["y"])),
+                 ("S", q["y"] - q["h"] / 2, (q["x"], 0.0)), ("N", bb["h"] - q["y"] - q["h"] / 2, (q["x"], bb["h"]))]
+            same = [t for t in c if t[0] == pt["side_of_box"]]
+            best = min(c, key=lambda t: t[1])
+            return same[0] if same and same[0][1] <= 3.0 else best
+        cand = sorted(((edge(q)[1] > 3.0, ((q["x"] - pt["x"]) ** 2 + (q["y"] - pt["y"]) ** 2) ** 0.5, edge(q)) for q in pads), key=lambda t: (t[0], t[1]))
+        if cand:
+            far, d, (side, de, xy) = cand[0]
+            if (abs(xy[0] - pt["x"]) + abs(xy[1] - pt["y"])) > 0.01:
+                pt["note"] = (pt.get("note") or "") + " [third round: port set on the box edge at the nearest %s pad, %.1f mm inside; it was stated at (%.1f, %.1f)]" % (tok[0], max(de, 0), pt["x"], pt["y"])
+                pt["x"], pt["y"], pt["side_of_box"] = round(xy[0], 2), round(xy[1], 2), side
+    with open(os.path.join(MOD_DIR, self.name + ".json"), "w") as f:
+        json.dump(out, f, indent=1)
+    return out
+
+
+Module.build = _build2

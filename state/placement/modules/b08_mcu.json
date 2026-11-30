@@ -1227,48 +1227,6 @@
    "pad_flag": ""
   },
   {
-   "ref": "C801",
-   "part": "4.7 uF 0402 6.3 V X5R 20%",
-   "kind": "C0402",
-   "dnp": false,
-   "w": 1.0,
-   "l": 0.5,
-   "h": 0.6,
-   "courtyard_w": 1.82,
-   "courtyard_l": 0.92,
-   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
-   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
-   "size_flag": "",
-   "x": 23.18,
-   "y": 18.225,
-   "rot": 90,
-   "side": "top",
-   "why": "decoupling for pin 64 (VREG_VIN), in the first ring against the package edge, at the pin's position along the side (guide p.9: decoupling close to the power pins)",
-   "role": "VREG_VIN input capacitor (HW C6)",
-   "pads": [
-    {
-     "n": "1",
-     "net": "+3V3_AON",
-     "x": 23.18,
-     "y": 17.745,
-     "w": 0.62,
-     "h": 0.56,
-     "th": false
-    },
-    {
-     "n": "2",
-     "net": "GND",
-     "x": 23.18,
-     "y": 18.705,
-     "w": 0.62,
-     "h": 0.56,
-     "th": false
-    }
-   ],
-   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
-   "pad_flag": ""
-  },
-  {
    "ref": "C816",
    "part": "100 nF 0402 25 V X7R 10%",
    "kind": "C0402",
@@ -1395,45 +1353,45 @@
    "pad_flag": ""
   },
   {
-   "ref": "L801",
-   "part": "AOTA-B201610S3R3-101-T",
-   "kind": "L0806",
+   "ref": "C801",
+   "part": "4.7 uF 0402 6.3 V X5R 20%",
+   "kind": "C0402",
    "dnp": false,
-   "w": 2.2,
-   "l": 1.8,
-   "h": 1.0,
-   "courtyard_w": 3.5,
-   "courtyard_l": 2.3,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
-   "size_source": "aota-b201610s3r3-101-t.md: 2.00 +/-0.20 x 1.60 +/-0.20, 1.00 max; land 3.00 x 1.60 (p.4); courtyard 3.50 x 2.30 = KiCad footprint L_Abracon_AOTA-B201610S_Pad1-Dot (state/footprints.json)",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 23.48,
-   "y": 20.885,
-   "rot": 90,
+   "x": 23.36,
+   "y": 17.785,
+   "rot": 0,
    "side": "top",
-   "why": "core regulator inductor straight out of VREG_LX (pin 63) beside the VREG_VIN capacitor; dot end to the DVDD side (guide p.7, p.8)",
-   "role": "core regulator inductor (HW L1). Pin 1 = dot end = DVDD side, pin 2 = VREG_LX (HW p.7 Figu",
+   "why": "C6: regulator input capacitor against the chip edge at VREG_VIN (pin 64), ground pad toward VREG_PGND (pin 62)",
+   "role": "VREG_VIN input capacitor (HW C6)",
    "pads": [
     {
      "n": "1",
-     "net": "MCU_DVDD",
-     "x": 23.48,
-     "y": 19.885,
-     "w": 1.6,
-     "h": 1.0,
+     "net": "+3V3_AON",
+     "x": 22.88,
+     "y": 17.785,
+     "w": 0.56,
+     "h": 0.62,
      "th": false
     },
     {
      "n": "2",
-     "net": "MCU_VREG_LX",
-     "x": 23.48,
-     "y": 21.885,
-     "w": 1.6,
-     "h": 1.0,
+     "net": "GND",
+     "x": 23.84,
+     "y": 17.785,
+     "w": 0.56,
+     "h": 0.62,
      "th": false
     }
    ],
-   "pad_source": "dome-a-local:L_Abracon_AOTA-B201610S_Pad1-Dot (kicad/dome-a-core/libs/dome-a-local.pretty/L_Abracon_AOTA-B201610S_Pad1-Dot.kicad_mod), turned 180",
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
    "pad_flag": ""
   },
   {
@@ -1449,33 +1407,75 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 25.09,
-   "y": 20.045,
-   "rot": 90,
+   "x": 23.36,
+   "y": 18.705,
+   "rot": 0,
    "side": "top",
-   "why": "regulator output capacitor at the inductor / VREG_FB (pin 65), away from the inductor's field side (guide p.7)",
+   "why": "C7: regulator output capacitor between the inductor and the chip, +1V1 pad on the left (Figure 4)",
    "role": "regulator output capacitor at L801 / VREG_FB (HW C7)",
    "pads": [
     {
      "n": "1",
      "net": "MCU_DVDD",
-     "x": 25.09,
-     "y": 19.565,
-     "w": 0.62,
-     "h": 0.56,
+     "x": 22.88,
+     "y": 18.705,
+     "w": 0.56,
+     "h": 0.62,
      "th": false
     },
     {
      "n": "2",
      "net": "GND",
-     "x": 25.09,
-     "y": 20.525,
-     "w": 0.62,
-     "h": 0.56,
+     "x": 23.84,
+     "y": 18.705,
+     "w": 0.56,
+     "h": 0.62,
      "th": false
     }
    ],
    "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "L801",
+   "part": "AOTA-B201610S3R3-101-T",
+   "kind": "L0806",
+   "dnp": false,
+   "w": 2.2,
+   "l": 1.8,
+   "h": 1.0,
+   "courtyard_w": 3.5,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "aota-b201610s3r3-101-t.md: 2.00 +/-0.20 x 1.60 +/-0.20, 1.00 max; land 3.00 x 1.60 (p.4); courtyard 3.50 x 2.30 = KiCad footprint L_Abracon_AOTA-B201610S_Pad1-Dot (state/footprints.json)",
+   "size_flag": "",
+   "x": 23.71,
+   "y": 20.365,
+   "rot": 0,
+   "side": "top",
+   "why": "L1 above C7, lying along the chip edge: pad 1 (+1V1, dot) left, pad 2 (VREG_LX) right, straight above pin 63 (Figure 4; guide p.7, p.8)",
+   "role": "core regulator inductor (HW L1). Pin 1 = dot end = DVDD side, pin 2 = VREG_LX (HW p.7 Figu",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_DVDD",
+     "x": 22.71,
+     "y": 20.365,
+     "w": 1.0,
+     "h": 1.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "MCU_VREG_LX",
+     "x": 24.71,
+     "y": 20.365,
+     "w": 1.0,
+     "h": 1.6,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:L_Abracon_AOTA-B201610S_Pad1-Dot (kicad/dome-a-core/libs/dome-a-local.pretty/L_Abracon_AOTA-B201610S_Pad1-Dot.kicad_mod), turned 180",
    "pad_flag": ""
   },
   {
@@ -1491,18 +1491,18 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 26.02,
-   "y": 20.065,
+   "x": 25.09,
+   "y": 18.255,
    "rot": 90,
    "side": "top",
-   "why": "VREG_AVDD filter resistor (pin 61)",
+   "why": "R3: VREG_AVDD filter resistor in the column to the right (pin 61)",
    "role": "VREG_AVDD filter resistor (HW R3)",
    "pads": [
     {
      "n": "1",
      "net": "+3V3_AON",
-     "x": 26.02,
-     "y": 19.555,
+     "x": 25.09,
+     "y": 17.745,
      "w": 0.64,
      "h": 0.54,
      "th": false
@@ -1510,8 +1510,8 @@
     {
      "n": "2",
      "net": "MCU_VREG_AVDD",
-     "x": 26.02,
-     "y": 20.575,
+     "x": 25.09,
+     "y": 18.765,
      "w": 0.64,
      "h": 0.54,
      "th": false
@@ -1533,18 +1533,18 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 26.95,
-   "y": 20.045,
+   "x": 26.02,
+   "y": 18.235,
    "rot": 90,
    "side": "top",
-   "why": "VREG_AVDD filter capacitor at pin 61",
+   "why": "C9: VREG_AVDD filter capacitor, its ground on its own via (Figure 4)",
    "role": "VREG_AVDD filter capacitor (HW C9)",
    "pads": [
     {
      "n": "1",
      "net": "MCU_VREG_AVDD",
-     "x": 26.95,
-     "y": 19.565,
+     "x": 26.02,
+     "y": 17.755,
      "w": 0.62,
      "h": 0.56,
      "th": false
@@ -1552,8 +1552,8 @@
     {
      "n": "2",
      "net": "GND",
-     "x": 26.95,
-     "y": 20.525,
+     "x": 26.02,
+     "y": 18.715,
      "w": 0.62,
      "h": 0.56,
      "th": false
@@ -3169,13 +3169,6 @@
    "max_mm": 2.0
   },
   {
-   "cap": "C801",
-   "ic": "U801",
-   "pin": "64 VREG_VIN",
-   "side": "N",
-   "max_mm": 2.0
-  },
-  {
    "cap": "C816",
    "ic": "U801",
    "pin": "68 USB_OTP_VDD",
@@ -3193,6 +3186,13 @@
    "cap": "C814",
    "ic": "U801",
    "pin": "76 IOVDD",
+   "side": "N",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C801",
+   "ic": "U801",
+   "pin": "64 VREG_VIN",
    "side": "N",
    "max_mm": 2.0
   },
@@ -3230,10 +3230,11 @@
    "name": "core regulator loop VREG_VIN - LX - L - COUT",
    "parts": [
     "C801",
+    "U801",
     "L801",
     "C802"
    ],
-   "estimated_loop_area_mm2": 2.3,
+   "estimated_loop_area_mm2": 2.4,
    "method": "polygon through the part centres in loop order",
    "evm": "rp2350_minimal_design.md (guide p.6, p.7): C6 close to VREG_VIN, switching current back to VREG_PGND"
   }
@@ -3242,11 +3243,11 @@
   {
    "net": "+3V3_AON",
    "x": 0.0,
-   "y": 14.71,
+   "y": 15.16,
    "side_of_box": "W",
    "current_A": 0.15,
    "min_copper_mm": 0.3,
-   "note": "always-on 3.3 V 0.15 A: 0.3 mm track or wider"
+   "note": "always-on 3.3 V 0.15 A: 0.3 mm track or wider [third round: port set on the box edge at the nearest +3V3_AON pad, 2.4 mm inside; it was stated at (0.0, 14.7)]"
   },
   {
    "net": "ADC inputs (pins 52-58, E side): port / spare / Starlink sense lines",
@@ -3297,10 +3298,10 @@
  "keepouts": [
   {
    "what": "cut the layer-2 copper under the VREG_LX node (rp2350b.md, DS p.412, p.413)",
-   "x0": 22.33,
-   "y0": 19.13,
-   "x1": 24.63,
-   "y1": 22.63
+   "x0": 21.96,
+   "y0": 19.21,
+   "x1": 25.46,
+   "y1": 21.52
   },
   {
    "what": "crystal: no other traces under or beside it",

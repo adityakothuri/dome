@@ -73,6 +73,16 @@ def readme():
       "Checked by `scripts/cluster_check.py`, drawn by `scripts/cluster_draw.py` to `out/modules/` (`all.svg` = every module at one scale). "
       "Do not edit the JSON files or this file by hand: edit the def and re-run.")
     A("")
+    A("**Third issue (30 Nov 2026, after `state/CRITIC/2026-11-30_modules_and_layout_P.md`).** Every part now carries its PADS, read from the footprint file named in `state/footprints.json` "
+      "(`modlib.fp_read`; stand-ins and typed pads are flagged `STANDIN` / `EST` in each JSON and counted in the checker's `est` column). A module may be ROTATED in 90 degree steps and is NEVER mirrored "
+      "(section 10 below, step 2, is withdrawn: the checkers fail on `mirror`). Redrawn from pads: `b01_charger_a` (gate resistors at the gate pads, bootstrap resistors between pin and capacitor, VAC 100 nF nearest, "
+      "switch-node test pads and snubbers at the FETs, Kelvin lanes round the outside, one lid block per FET pair), `b10_pi_a` (VIN / PGND north, SW / BOOT south, analogue side west, as the TPS56837 footprint has them), "
+      "`b12_boost_a` (CSP / CSN capacitor and gate resistors re-seated, lid block), `b08_mcu` core regulator as Figure 4 of the hardware guide, `b03_hub` (VS capacitor at pin 6, gate / source test pads at Q301), "
+      "`b04_shared`, `ui_env` (capacitors re-seated pad to pin), `b13_spares` (second VLOAD entry stated), `ui_usb` (vertical USB-C: a PART CHANGE against the netlist). "
+      "WITHDRAWN: `b01_charger_b`, `b10_pi_b`, `b12_boost_b`. Handedness: the charger and the Pi buck exist in ONE handedness each (their notes say why); no module needed a second one. "
+      "Power ports are set on the box edge beside the nearest pad of their net. Sections 9 and 10 below are the second issue's notes, kept as history. "
+      "Open in the modules (checker FAIL lines): `b02_pv` GND port 5.0 mm from a ground pad; `b03_hub` VBAT_SYS port 4.1 mm; `b10_pi_a` VLOAD port 3.2 mm (limit 3.0, my figure); `b12_boost_a` QH gate resistor 5.3 mm from the gate; `conn_spare` GND port 3.3 mm.")
+    A("")
     A("Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library fix and the first packing round: `PACKING.md`). The board outline is not confirmed and Gate 1 is not signed, so nothing here is placed on a board. "
       "Each module is a block arranged around a local origin (lower-left corner of its bounding box, x right, y up, mm, all parts on the top side) "
       "that can be dropped into any outline, rotated in 90 degree steps or mirrored. The ports say where its nets enter and leave.")
@@ -166,13 +176,17 @@ def readme():
     A("")
     A("## 6. Hot loops")
     A("")
-    A("| Module | Loop | Parts | Estimated area mm2 | EVM reference |")
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "..", "scripts"))
+    import cluster_check
+    A("| Module | Loop | Parts | Area through the pads mm2 | EVM reference |")
     A("|---|---|---|---|---|")
     for n, m in mods.items():
+        by = {p["ref"]: p for p in m["parts"]}
         for lp in m["hot_loops"]:
-            A("| `%s` | %s | %s | %.0f | %s |" % (n, lp["name"], " ".join(lp["parts"]), lp["estimated_loop_area_mm2"], lp["evm"]))
+            a, why = cluster_check.loop_area(by, lp["parts"])
+            A("| `%s` | %s | %s | %s | %s |" % (n, lp["name"], " ".join(lp["parts"]), ("%.0f" % a) if a is not None else "NOT A LOOP: " + why, lp["evm"]))
     A("")
-    A("Area = polygon through the part centres in loop order. It is a rough figure for comparing variants, not a measurement: where the centres are nearly in one line (b12_boost_a, b10_pi, b07_aon) it understates the loop. Real areas need pad positions from the footprints.")
+    A("Area = polygon through the copper centroid of each part's pads on the net it shares with the next part of the loop (`scripts/cluster_check.py`). The 1.2 x EVM rule cannot be judged: neither EVM file has a scale.")
     A("")
     A("## 7. Sizes that are NOT FOUND or generic (check once against the KiCad footprints)")
     A("")

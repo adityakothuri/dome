@@ -1,0 +1,546 @@
+{
+ "option": "R3_min",
+ "arrangement": "P",
+ "board": {
+  "w": 174.0,
+  "h": 92.0
+ },
+ "one_sided": false,
+ "title": "battery in the middle, WITHOUT the environment port and both spare outputs (third round; PARTIAL: see PACKING.md)",
+ "modules": [
+  {
+   "id": "conn_pv",
+   "module": "conn_pv",
+   "xb": 4.3,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "PV header at the outer end of bay R"
+  },
+  {
+   "id": "conn_dockR",
+   "module": "conn_dock",
+   "xb": 21.0,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock R header in bay R, 1.9 mm from the PV header's courtyard",
+   "instance": "R"
+  },
+  {
+   "id": "conn_battery",
+   "module": "conn_battery",
+   "xb": 87.71,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A header in its window Xb 84 to 98"
+  },
+  {
+   "id": "conn_starlink",
+   "module": "conn_starlink",
+   "xb": 145.6,
+   "yb": 0.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink header in bay L"
+  },
+  {
+   "id": "conn_dockL",
+   "module": "conn_dock",
+   "xb": 163.5,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock L header in bay L",
+   "instance": "L"
+  },
+  {
+   "id": "charger",
+   "module": "b01_charger_a",
+   "xb": 6.6,
+   "yb": 38.75,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "charger turned 180: PV half toward Xb 0, output corner toward the hub, polymers toward the lower edge, IC side on the top edge. The only handedness the IC allows (module note)"
+  },
+  {
+   "id": "pv",
+   "module": "b02_pv",
+   "xb": 7.3,
+   "yb": 25.5,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "PV protection behind the PV header; the strip under the charger is 13.25 mm deep and the block needs 15.3: OVERLAPS the charger (reported)"
+  },
+  {
+   "id": "hub",
+   "module": "b03_hub",
+   "xb": 76.5,
+   "yb": 25.5,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "hub over the battery header, fuse end at the right, load end at the left (bay L side)"
+  },
+  {
+   "id": "port2",
+   "module": "b04_port",
+   "xb": 139.4,
+   "yb": 25.5,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "port 2 over dock L and the Starlink header",
+   "instance": "2"
+  },
+  {
+   "id": "pi",
+   "module": "b10_pi_a",
+   "xb": 78.8,
+   "yb": 46.9,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi regulator: VLOAD in on top, 5 V out below. It cannot stand over its header (charger 52.5 + regulator 34.9 + header strip 18.2 = 105.6 mm deep): it stands over the hub, 3.1 mm left of the charger"
+  },
+  {
+   "id": "boost",
+   "module": "b12_boost_a",
+   "xb": 111.3,
+   "yb": 61.85,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "30 V boost turned 180: output end toward bay L, input end at the right, 3.1 mm from the Pi regulator"
+  },
+  {
+   "id": "switch",
+   "module": "b12_switch",
+   "xb": 112.0,
+   "yb": 46.9,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink input switch between the hub's load end and the boost"
+  },
+  {
+   "id": "audiomoth",
+   "module": "ui_audiomoth",
+   "xb": 142.7,
+   "yb": 46.9,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "AudioMoth port at the left end (enclosure side's wish, exchange 26)"
+  },
+  {
+   "id": "coin",
+   "module": "ui_coin",
+   "xb": 128.0,
+   "yb": 0.75,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "coin cell clip on the lower edge in the no-plug stretch; the cell slides toward Xb 108 over bare board"
+  },
+  {
+   "id": "sht",
+   "module": "b15_sht40",
+   "xb": 169.6,
+   "yb": 44.4,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "humidity sensor on the left short edge (vent end)"
+  },
+  {
+   "id": "mcu",
+   "module": "b08_mcu",
+   "xb": 100.0,
+   "yb": 0.8,
+   "rot": 90,
+   "mirror": false,
+   "side": "bottom",
+   "why": "MCU under the board between the rail bands, clear of the battery header's joints"
+  },
+  {
+   "id": "aon",
+   "module": "b07_aon",
+   "xb": 48.0,
+   "yb": 18.2,
+   "rot": 180,
+   "mirror": false,
+   "side": "bottom",
+   "why": "always-on 3.3 V under the Pi header's back strip: 3 mm clear of the charger's box, not under the Pi buck"
+  },
+  {
+   "id": "shared",
+   "module": "b04_shared",
+   "xb": 73.4,
+   "yb": 35.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "bottom",
+   "why": "port references under the hub's fuse end, clear of the fuse holder's joints"
+  },
+  {
+   "id": "conn_pi",
+   "module": "conn_pi",
+   "xb": 57.3,
+   "yb": 4.5,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi harness header moved 9 mm left into the room of spare 1"
+  },
+  {
+   "id": "port1",
+   "module": "b04_port",
+   "xb": 24.5,
+   "yb": 25.5,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "port 1 in the strip under the charger beside dock R: 18.4 mm deep in a 13.25 mm strip, OVERLAPS the charger (reported)",
+   "instance": "1"
+  },
+  {
+   "id": "usb",
+   "module": "ui_usb",
+   "xb": 38.9,
+   "yb": 1.0,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "service USB-C (vertical, lid off) on the lower edge in the room the spare 1 header leaves"
+  },
+  {
+   "id": "button",
+   "module": "ui_button",
+   "xb": 58.0,
+   "yb": 25.5,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "panel button header in the strip under the charger: the only free place; far from its lead (reported)"
+  }
+ ],
+ "reserved": [
+  {
+   "id": "tp_mcu",
+   "xb0": 79.5,
+   "yb0": 82.2,
+   "xb1": 90.5,
+   "yb1": 91.2,
+   "side": "top",
+   "h": 0,
+   "relays": "mcu",
+   "what": "top-side test pads and SWD pads of the MCU, through-connected; NOT in the coin cell's path"
+  },
+  {
+   "id": "tp_shared",
+   "xb0": 91.0,
+   "yb0": 82.2,
+   "xb1": 96.0,
+   "yb1": 85.2,
+   "side": "top",
+   "h": 0,
+   "relays": "shared",
+   "what": "top-side test pads TP461 / TP462"
+  },
+  {
+   "id": "tp_aon",
+   "xb0": 91.0,
+   "yb0": 85.7,
+   "xb1": 96.0,
+   "yb1": 88.7,
+   "side": "top",
+   "h": 0,
+   "relays": "aon",
+   "what": "top-side test pads TP701 / TP702"
+  }
+ ],
+ "dropped": [
+  "ui_env",
+  "b13_spares",
+  "conn_spare"
+ ],
+ "unplaced": [],
+ "no_lead": [],
+ "screws": [
+  {
+   "id": "H1",
+   "xb": 35.2,
+   "yb": 8.0,
+   "nominal": [
+    35.2,
+    8.0
+   ],
+   "moved_mm": 0.0,
+   "clear_mm": 0.45
+  },
+  {
+   "id": "H2",
+   "xb": 160.25,
+   "yb": 8.0,
+   "nominal": [
+    160.0,
+    8.0
+   ],
+   "moved_mm": 0.25,
+   "clear_mm": 0.0
+  },
+  {
+   "id": "H3",
+   "xb": 3.5,
+   "yb": 30.0,
+   "nominal": [
+    3.5,
+    30.0
+   ],
+   "moved_mm": 0.0,
+   "clear_mm": 0.56
+  },
+  {
+   "id": "H4",
+   "xb": 170.5,
+   "yb": 28.5,
+   "nominal": [
+    170.5,
+    30.0
+   ],
+   "moved_mm": 1.5,
+   "clear_mm": 0.05
+  },
+  {
+   "id": "H5",
+   "xb": 3.5,
+   "yb": 88.5,
+   "nominal": [
+    3.5,
+    88.5
+   ],
+   "moved_mm": 0.0,
+   "clear_mm": 17.49
+  },
+  {
+   "id": "H6",
+   "xb": 170.75,
+   "yb": 88.5,
+   "nominal": [
+    170.5,
+    88.5
+   ],
+   "moved_mm": 0.25,
+   "clear_mm": 0.15
+  },
+  {
+   "id": "H7",
+   "xb": 59.0,
+   "yb": 88.25,
+   "nominal": [
+    60.0,
+    88.5
+   ],
+   "moved_mm": 1.03,
+   "clear_mm": -2.39
+  },
+  {
+   "id": "H8",
+   "xb": 104.5,
+   "yb": 88.5,
+   "nominal": [
+    104.5,
+    88.5
+   ],
+   "moved_mm": 0.0,
+   "clear_mm": 3.55
+  }
+ ],
+ "rests": [
+  {
+   "id": "R1",
+   "xb": 11.7,
+   "yb": 27.6,
+   "for": "conn_pv"
+  },
+  {
+   "id": "R2",
+   "xb": 15.2,
+   "yb": 27.6,
+   "for": "conn_dockR"
+  },
+  {
+   "id": "R3",
+   "xb": 98.8,
+   "yb": 27.6,
+   "for": "conn_battery"
+  },
+  {
+   "id": "R4",
+   "xb": 160.2,
+   "yb": 23.0,
+   "for": "conn_starlink"
+  },
+  {
+   "id": "R5",
+   "xb": 163.7,
+   "yb": 27.6,
+   "for": "conn_dockL"
+  },
+  {
+   "id": "R6",
+   "xb": 73.4,
+   "yb": 20.5,
+   "for": "conn_pi"
+  }
+ ],
+ "lid_blocks": [
+  {
+   "name": "charger: charger buck leg Q101 + Q102",
+   "xb0": 26.51,
+   "yb0": 58.24,
+   "xb1": 39.26,
+   "yb1": 64.34,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q101",
+    "Q102"
+   ]
+  },
+  {
+   "name": "charger: charger boost leg Q103 + Q104",
+   "xb0": 57.13,
+   "yb0": 58.24,
+   "xb1": 68.58,
+   "yb1": 64.34,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q103",
+    "Q104"
+   ]
+  },
+  {
+   "name": "boost: boost pair Q1203 + Q1204",
+   "xb0": 131.94,
+   "yb0": 62.3,
+   "xb1": 138.09,
+   "yb1": 73.61,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q1203",
+    "Q1204"
+   ]
+  }
+ ],
+ "pedestals": [
+  {
+   "xb0": 40.1,
+   "yb0": 55.39,
+   "xb1": 55.1,
+   "yb1": 69.19,
+   "clear": 9.0,
+   "what": "charger inductor L101 (pad to the pedestal); the FET pairs have their own lid blocks"
+  },
+  {
+   "xb0": 115.94,
+   "yb0": 61.52,
+   "xb1": 130.94,
+   "yb1": 75.33,
+   "clear": 9.0,
+   "what": "boost inductor L1201 (pad to the pedestal); the FET pairs have their own lid blocks"
+  }
+ ],
+ "bosses": [
+  [
+   8.0,
+   17.0
+  ],
+  [
+   138.0,
+   147.0
+  ]
+ ],
+ "bosses_note": "enclosure's pair is Xb 8.05..17.05 and 138.0..147.0; kept",
+ "star_ground": {
+  "xb": 90.66,
+  "yb": 21.07,
+  "why": "at the battery minus pin's back row, under the hub's fuse end: every return meets here (CRITIC H2)"
+ },
+ "leads": [
+  {
+   "module": "audiomoth",
+   "ref": "J1401",
+   "what": "AudioMoth M8 lead",
+   "start": [
+    195,
+    27
+   ]
+  },
+  {
+   "module": "audiomoth",
+   "ref": "J1402",
+   "what": "Pi-USB cable to the AudioMoth port (inside the box)",
+   "start": [
+    110,
+    0
+   ],
+   "max_mm": 80,
+   "max_note": "internal cable from the Pi's USB sockets (Xb 98.5 to 120 below the lower edge): 80 mm is MY figure"
+  },
+  {
+   "module": "port2",
+   "ref": "J402",
+   "what": "wing L NTC pair (with the dock L lead)",
+   "start": [
+    166.5,
+    25.25
+   ]
+  },
+  {
+   "module": "charger",
+   "ref": "J101",
+   "what": "pack-A NTC pair (with the battery leads)",
+   "start": [
+    92.8,
+    25.25
+   ]
+  },
+  {
+   "module": "button",
+   "ref": "J1701",
+   "what": "panel button lead",
+   "start": [
+    195,
+    54
+   ]
+  },
+  {
+   "module": "port1",
+   "ref": "J402",
+   "what": "wing R NTC pair (with the dock R lead)",
+   "start": [
+    24.2,
+    25.25
+   ]
+  }
+ ],
+ "corridors": [],
+ "chains": [],
+ "junctions": {},
+ "buses_note": "NO bus corridors are drawn in this round: the module packing itself does not close at 174 x 92 (see the modules / overlap lines), so widths, lengths, losses and returns cannot be stated. The corridors, returns and flow checks FAIL for that reason."
+}

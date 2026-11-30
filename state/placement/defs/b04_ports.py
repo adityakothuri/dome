@@ -75,6 +75,9 @@ def shared():
     m.next("C469", "U465", "E", 0, 90, 0, "VDD bypass at pin 8 (ads1115.md pin table, p.3)", align="hi")
     m.next("C409", "U465", "W", 0, 90, 0, "filter capacitor at AIN0 (pin 4)", align="lo")
     m.next("C439", "C409", "W", 0, 90, 0, "filter capacitor at AIN1 (pin 5 is on the other side: short trace under the part)")
+    for c_, ic_, pin_ in (("C464", "U462", 2), ("C468", "U464", 8)):   # third round: re-seated pad to pin once everything else stands
+        del m.parts[c_]
+        m.hug(c_, ic_, pin_, "re-seated against pin %d of %s, capacitor pad to pin pad (CRITIC 2026-11-30 section 5)" % (pin_, ic_))
     for c, ic, s, p in (("C461", "U461", "W", "1 IN"), ("C462", "U461", "E", "2 OUT"), ("C463", "U462", "W", "1 IN"), ("C464", "U462", "E", "2 OUT"),
                         ("C467", "U463", "W", "2 VDD"), ("C468", "U464", "W", "8 V+"), ("C469", "U465", "E", "8 VDD"), ("C409", "U465", "W", "4 AIN0")):
         m.decouple(c, ic, p, s, 2.0)
