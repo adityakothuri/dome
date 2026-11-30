@@ -1,6 +1,6 @@
 # HUMAN GATE 1 package: Dome A core board
 
-Status: **DRAFT, not ready for sign-off.** Written 29 Nov 2026. One required item is missing: the floorplan (the enclosure session is re-drawing the board outline, RISKS R-012). Everything else below is ready to read. Nothing is placed or routed. Requirements passing: 0 of 172 (none can pass before there is a board).
+Status: **READY FOR REVIEW.** Written 29 Nov 2026, floorplan added the same night on the approved 174 x 66.5 outline. Open follow-ups from the late battery change are listed in D-018. Nothing is placed or routed. Requirements passing: 0 of 172 (none can pass before there is a board).
 
 Sign-off goes in `state/DECISIONS.md` under "HUMAN GATE 1". No placement starts before it.
 
@@ -48,13 +48,15 @@ Independent checks run on it (reports in `state/CRITIC/`):
 | trace_widths, layer_count | Widths by the older IPC formula; 4 layers proposed |
 | gpio_map, i2c_map | All 48 processor pins assigned, check PASS; two I2C buses, no address clash |
 
-## 4. Floorplan: NOT READY
+## 4. Floorplan
 
-The 70 x 100 mm floorplan in `state/floorplan.md` is out of date. Battery A changed to a thinner pack (D-015) and the enclosure session is re-drawing Dome A; the board may turn, move or change outline. I gave it what the board needs: about 7,500 to 7,900 mm2, at least 13 mm above the board, two straight edges with 20 to 24 mm of room for plugs (about 54 mm and 45 mm long), hot parts under the lid pedestal and away from the battery. The floorplan is redrawn when the new outline arrives. **Gate 1 cannot close without it.**
+`state/floorplan.md`, drawing `out/floorplan.svg`, script `scripts/floorplan.py` (check PASS: regions inside the board, no overlaps, nothing over a screw, every connector inside a stretch with plug room).
 
-Update, later on 29 Nov: the enclosure session sent a candidate outline, not approved by you: a 170 x 45.5 mm rectangle at the top of a 176 x 173 x 49 centre unit, with all three packs changed to the BatterySpace LF-H1P6S4R2WRH-V1 (7 A, 18 AWG leads). On paper the board fits it with one change asked for (one port channel 24 mm wide). Details and my open questions are in `state/CAD_SYNC.md` exchange 13. The outline was then settled between the two sessions at 174 x 45.5 mm with all connectors on one long edge, and a candidate floorplan for it is drawn and passes its checks: `state/floorplan_candidate.md`, `out/floorplan_candidate.svg` (CAD_SYNC exchange 14). It is a candidate: it needs your approval of the new enclosure direction first. The netlist is not changed for the new pack. **Please confirm (1) the new enclosure direction and this board outline, and (2) which pack battery A is: the netlist assumes the CU-JAS351 (D-015); the enclosure session now has the LF-H1P6S4R2WRH-V1 for all three packs, which has no temperature sensor lead and a 3.45 A maximum charge.**
+The outline is the enclosure's approved ground truth (D-018, from the enclosure session's D19): **174 x 66.5 mm**, 15.5 mm over the board, 3.5 mm under it. All connectors sit on the lower long edge, right-angle, set back 0.5 to 7 mm so plug and wire fit. Circuits need about 4,420 mm2 and have 5,280 mm2 of regions on an 11,571 mm2 board, so the top band stays free for bus copper, test points and the fallback links.
 
-Later still on 29 Nov: the enclosure session reports you want a long bar battery back in A (PR-CU-R567, 84 Wh) and is waiting for your answer on the size cost. If that goes ahead the layout under the board changes again and the candidate floorplan is redrawn; the board outline would stay 174 x 45.5 (CAD_SYNC exchange 15). Battery A has had four definitions today; the netlist stays on the CU-JAS351 until you confirm one. What changes with the pack is small and known: the battery connector, the charge-current default, and whether there is a temperature sensor lead.
+Order along the connector edge, right to left: dock R, PV, battery A, Pi harness, Starlink, two spares, (no plugs over the Pi's sockets), dock L. Behind them: PV protection and port 1 at the right end; the battery hub directly behind the battery header; the charger beside the hub; the Pi regulator behind the Pi header; the Starlink switch and boost; spares; processor; port 2 at the left end. The charger, Pi regulator and boost form the hot zone under the lid pedestal (Xb 46 to 118, Yb 20 to 49).
+
+Weak points: port 2 is 110 mm of bus from the hub; the charger's tall input capacitors sit 20 mm from its input FETs; 52 V and battery nets are neighbours at the right end. Battery A is now the 84 Wh bar pack (PR-CU-R567) and the wings are LF-H packs; the netlist and calcs are updated for that only in part (D-018 lists what is still to do).
 
 ## 5. Layer count
 
@@ -70,7 +72,7 @@ Nothing is swapped until approved. Full text in `state/DECISIONS.md`.
 | D-011 | PV protection: 54 V clamp and a low-side FET; no ideal-diode controller (the part the SPEC names cannot survive behind any usable clamp) |
 | D-013, D-017 | Reverse-battery stage on the battery A input (not in the SPEC) |
 | D-014 | Connectors: all power connectors right-angle on the short edges; PV on 16 AWG; signal connectors with different pin counts |
-| D-015 | Battery A is the 57.6 Wh pack (recorded by the enclosure session as your words; please confirm) |
+| D-018 | Battery A is the 84 Wh bar (PR-CU-R567), wings are LF-H packs, six-pin docks, board 174 x 66.5 (from the enclosure's approved D19) |
 | D-016 | Fixes from the independent re-derivation: surge clamp on the Starlink output, isolation links, Pi force-on jumper, 35 V output capacitors, lower-leakage diodes |
 | F-36 | Logic-level FET NX138BKVL instead of 2N7002; Pi set point 5.160 V; five Pi input capacitors; op-amp buffer on the spare current readings |
 
@@ -79,7 +81,7 @@ Nothing is swapped until approved. Full text in `state/DECISIONS.md`.
 Most important first. Each has its evidence file.
 
 1. **Heat (R-011, `calcs/thermal.md`).** The sealed box sheds about 8 W with 70 C inside and 45 C outside. A typical day puts 9 to 12 W in it, the worst case 35 to 40 W. The battery may only charge below 45 C, and a Pi at 25 W cannot be cooled in this box. Proposal: design to 70 C air and 85 C board, with firmware shedding loads as it heats. Accept, cap the Pi's power, or change the enclosure?
-2. **Battery A current (R-009, `calcs/battery_side.md`).** One pack gives at most 7.3 A; Starlink plus Pi need about 10.9 A. With only battery A connected that load must be refused or limited. Is running Starlink + Pi from battery A alone required?
+2. **Battery A current (R-009, `calcs/battery_side.md`).** One pack gives at most 7 A; Starlink plus Pi need about 10.9 A. With only battery A connected that load must be refused or limited. Is running Starlink + Pi from battery A alone required?
 3. **Reversed battery (PRT-009, D-017).** The new stage needs a 4-pin battery plug with a wire loop, and still leaves three windows where a reversed pack meets closed switches (up to 2 s after a plug leaves a live bus; loop pins mating early; a broken power pin with the loop intact). Accept with a written exception and a keyed, tested harness, or ask for a different approach?
 4. **PV surge clamp (D-011).** Clamp stand-off is 1.04 times the cold voltage (SPEC asks 1.1) and it clamps at 87.1 V against the charger's 85 V limit. No real part meets both SPEC conditions. What surge must the PV input survive?
 5. **Main fuse: 10 A or 15 A (D-012, `calcs/battery_side.md`).** 10 A protects the pack's thin leads; the SPEC says 15 A.
@@ -96,7 +98,7 @@ Most important first. Each has its evidence file.
 
 ## 8. Known gaps (honest list)
 
-- Floorplan and board outline (section 4).
+- Late battery change (D-018): low-voltage corner of the calcs (pack cut-off is now 8 V), battery-side calc and idle / autonomy figures still use the previous pack; two wing temperature inputs have no circuit yet.
 - No bench data: every "passes" above is on paper.
 - Thirteen parts that decide ratings are still to be chosen (isolation links, Starlink surge clamp, several Schottkys, two sense resistors). `scripts/intent_check.py` lists parts without a datasheet file or LCSC number.
 - Whether JLC can fit the Molex through-hole headers, or they are fitted by hand.

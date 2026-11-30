@@ -177,6 +177,23 @@ Points for Adi:
 2. Connector rating: 20 AWG in a 4-circuit housing is rated 8 A by the maker's table (7.3 A is 91 %), although only two circuits carry current. INT-003 exception needed either way (2-circuit is 81 %).
 3. Not covered: a pack that is both reversed and cut off; a plug held half-mated; mis-crimps into the loop positions; the NTC lead with a reversed pack (charger TS pin); cold margin below about -18 C rests on typical curves.
 
+## D-018  Enclosure ground truth D19: board 174 x 66.5 mm, battery A is the 84 Wh bar (PR-CU-R567), wings LF-H, six-pin docks
+Status: DESIGN INPUT, approved by Adi on 29 Nov as recorded by the enclosure session (`~/dome/dome_cad/v2/state/DECISIONS.md` D19: "looks good, lets make this our ground truth reference"; model `v2/scripts/prelim_tedx3.py`, commit c5d08a6). Supersedes D-015 (CU-JAS351) and the 70 x 100 outline. SPEC.md still names the CU-K157 and the old form factor and is not edited: SPEC change for Adi to confirm at Gate 1.
+Facts (vendor pages, not measured):
+- Battery A: BatterySpace PR-CU-R567, 12.8 V 6.6 Ah, 84 Wh, two 18 AWG 12 in leads, 7 A protection + 7 A polyswitch, charge 1.32 A standard / 3.3 A maximum, cut-off 8 V, no NTC lead, no temperature range stated.
+- Wing packs: BatterySpace LF-H1P6S4R2WRH-V1, 57.6 Wh each, 7 A, charge 2.25 A standard / 3.45 A maximum, cut-off "set at >= 8 V", no NTC lead. Kit 199 Wh.
+- Docks: six-pin Mill-Max Maxnetic, 2 + 2 power and 2 for the wing pack's taped NTC. 9 A per pin at 30 C rise, 7.2 A de-rated, 25 mohm max; no maker statement on paralleling pins.
+- Board: 174 x 66.5 mm, 15.5 mm over, 3.5 mm under; all connectors on the lower long edge; Pi lying across below that edge; no battery beside the board.
+What changes on the board:
+1. Floorplan redrawn: `state/floorplan.md`, `out/floorplan.svg` (check PASS).
+2. Battery header stays the 4-circuit Mini-Fit with the plug loop (D-017); with 18 AWG leads 7 A is 74 % of the 9.5 A rating: inside the 80 % rule. Closes point 2 of D-017.
+3. A 10 k NTC is taped to each pack by the enclosure side. A's lead goes to J101. The two wing NTCs arrive through the dock connectors: two more temperature inputs are needed and the MCU has no free analogue input. OPEN: a small multiplexer or an I2C converter; not in the netlist yet.
+4. Charger: no-firmware default about 3.0 A (2.88 to 3.18) is inside A's 3.3 A maximum by 4 % at the top of tolerance and 2.3 times its standard rate. Option: default about 1.3 A. The 8 A ceiling only with all three packs. For Adi.
+5. Ports: 7 A continuous (was 7.3 A); trip unchanged.
+6. Pack cut-off 8 V: the board input can fall to about 7.6 V at full current; the calcs' low-voltage corner (8.8 V) to be re-run.
+7. Two dock pins in parallel per pole: worst split about 5 A on one pin (69 % of the de-rated figure), one pin open 97 %. Exception to the no-sharing rule for Adi.
+8. Charge temperature limit: none published for either pack; 45 C kept as an assumption.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)

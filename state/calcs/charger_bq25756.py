@@ -35,7 +35,7 @@ L_RANGE, L_OVER_DCR = (2.2e-6, 15e-6), (0.05, 1.26)         # 8.3 (p.7, p.61): u
 
 # ---------------------------------------------------------------- system inputs
 V_HOLD, V_ABSORB = 13.5, 14.2      # SPEC 1.5: hold about 13.5 V; charge to 14.2 to 14.4 V
-I_ONE_PACK = 3.0                   # proposal; A pack is CU-JAS351 since D-015: 4.5 A standard, 5.625 A max charge
+I_ONE_PACK = 3.0                   # proposal; A pack is PR-CU-R567 since D-018: 1.32 A standard, 3.3 A max charge; wings LF-H: 2.25 / 3.45 A
 I_CEILING = 8.0                    # SPEC 1.5 / PWR-003
 PV_ISC, PV_FUSE = 6.0, 10.0        # D-004 (old repo connectors.md:121); SPEC B2
 VOC_COLD = 52.0                    # calcs/pv_cold_voc.md
@@ -106,9 +106,12 @@ for name, r in ((f"default, RICHG1 = {fmt(r1)}", r1), (f"MCU FET on, RICHG1 para
 r8 = nearest(K_ICHG[1] / I_CEILING * 1e3, 96)
 P(f"| SPEC as written, single {fmt(r8)} | {fmt(r8)} | {K_ICHG[0]/(r8*1.01)*1e3:.2f} / {K_ICHG[1]/r8*1e3:.2f} / {K_ICHG[2]/(r8*0.99)*1e3:.2f} |")
 P("")
-P(f"- Default ceiling worst case {K_ICHG[2]/(r1*0.99)*1e3:.2f} A against the A pack's 4.5 A standard and 5.625 A max charge "
-  f"(CU-JAS351, DECISIONS D-015; vendor page, not measured): {'inside both' if K_ICHG[2]/(r1*0.99)*1e3 <= 4.5 else 'OVER the standard rate'}. "
-  "The 8 A firmware ceiling is above one pack's 5.625 A maximum: firmware may only raise the ceiling when more than one pack is connected.")
+P(f"- Default ceiling worst case {K_ICHG[2]/(r1*0.99)*1e3:.2f} A against the A pack's 3.3 A maximum charge "
+  f"(PR-CU-R567, DECISIONS D-018; vendor page, not measured): {'inside, by ' + format((3.3 - K_ICHG[2]/(r1*0.99)*1e3)/3.3*100, '.0f') + ' %' if K_ICHG[2]/(r1*0.99)*1e3 <= 3.3 else 'OVER'}; "
+  "it is 2.3 times that pack's 1.32 A standard rate. Wing packs (LF-H): 2.25 A standard, 3.45 A maximum. "
+  "With all three packs connected the sum of the maxima is 10.2 A, with A alone 3.3 A, with A and one wing 6.75 A: "
+  "the 8 A firmware ceiling is only allowed with all three packs; firmware must set the ceiling from the packs it detects. "
+  "Option for Adi: lower the no-firmware default to about 1.3 A (A's standard rate).")
 P(f"- RBAT_SNS dissipation at 8 A: {8**2*5e-3:.2f} W; at the over-current comparator's 24 A minimum trip it is {24**2*5e-3:.1f} W briefly. "
   "A 2512 1 W part is at 32% at 8 A (rule is 50% for sense parts, SNS-005 style).")
 P("- Both options allowed by RICHG's recommended range, 0 to 100 kohm.\n")

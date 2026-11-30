@@ -1,104 +1,126 @@
 #!/usr/bin/env python3
-"""Draw the floorplan to scale (out/floorplan.svg) and write the region table of state/floorplan.md.
+"""Floorplan for the 174 x 66.5 mm outline (enclosure D19, approved by Adi 29 Nov as recorded by the CAD session; CAD_SYNC exchange 17).
 
-Board frame from refs/pcb_envelope (CAD envelope v1): looking at the part side, Xb 0 = long edge by the
-battery, Xb 70 = long edge by the wall and near dock, Yb 0 = short edge by the Pi row and port bay,
-Yb 100 = short edge toward the Starlink exit. The drawing has Yb up. Checks: regions inside the board,
-no two regions overlap, no region covers a boss keep-out, need <= area for every region.
+Frame from the enclosure session: stand behind the dish, look at the part side. Xb 0 = the board's
+RIGHT-hand end, 174 = left end; Yb 0 = lower long edge (the connector edge), 45.5 = top long edge.
+The drawing is as seen (Xb grows to the left). Checks: regions inside the board, no overlap, no
+region or connector over a screw keep-out, need <= area, connectors inside their plug-room stretch.
+Writes out/floorplan.svg and state/floorplan.md.
 """
-import json
-import pathlib
-import sys
-
+import pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-env = ROOT / "refs/pcb_envelope"
-bosses = json.loads((env / "bosses.json").read_text())["bosses"]
-heat = json.loads((env / "heat_path.json").read_text())
-W, H = 70.0, 100.0
-
-# id, name, x0, x1, y0, y1, colour, need_mm2 (estimate), what is in it
+W, H = 174.0, 66.5
+# plug room on the lower edge (CAD_SYNC exchange 16, 17): open bays either side of the Pi, plugs pass over the Pi
+# except over its sockets
+STRETCH = [("bay R (to Xb 28), then over the Pi", 0, 120, True), ("Pi sockets, no plugs", 120, 145, False), ("bay L", 145, 174, True)]
+CONN = [
+    ("Dock R", 8.5, 13.9, 3.5, 12.8, "Mini-Fit Jr 2 ckt 39-30-1020"),
+    ("PV", 16.0, 29.8, 3.5, 12.8, "Mini-Fit Jr 2x3 39-30-1060"),
+    ("Battery A", 33.0, 42.6, 3.5, 12.8, "Mini-Fit Jr 2x2 39-30-1040"),
+    ("Pi harness", 63.0, 87.7, 7.0, 12.3, "Micro-Fit 14 ckt 43045-1401"),
+    ("Starlink", 90.0, 99.7, 0.5, 12.3, "Micro-Fit 2x2 43045-0400"),
+    ("Spare 1", 101.5, 108.2, 0.5, 12.3, "Micro-Fit 2 ckt 43045-0200"),
+    ("Spare 2", 109.7, 116.4, 0.5, 12.3, "Micro-Fit 2 ckt 43045-0200"),
+    ("Dock L", 159.5, 164.9, 3.5, 12.8, "Mini-Fit Jr 2 ckt 39-30-1020"),
+]
 R = [
-    ("PV", "B2 PV input", 0, 20, 0, 20, "#f4d9a0", 330, "PV header, 10 A fuse, 54 V TVS, low-side reverse FET, gate zener"),
-    ("PI5V", "B10 Pi 5 V + B11 ID", 20, 48, 0, 23, "#f2b8b8", 470, "Pi harness header on the edge, TPS56837, inductor, ideal-diode FET, ID EEPROM, Pi-link isolator"),
-    ("MCU", "B8 MCU, B9 RTC, B14, B16, B17, B18", 48, 70, 0, 20, "#b8d4f2", 400, "RP2350B, flash, crystal, RTC + coin cell under the board, reset supervisor, AudioMoth USB-C + switch on the edge, env and button headers on the Xb 70 edge, SHT40 in the corner behind slots, SWD pads"),
-    ("MCU2", "B8 MCU (upper part), service USB-C", 50, 70, 28, 37, "#b8d4f2", 150, "vertical service USB-C, BOOTSEL/RUN buttons, status LED, test pads"),
-    ("AON", "B7 always-on 3.3 V", 8, 20, 23, 37, "#cfe8c4", 130, "diode-OR, LM5163, inductor, solar-leg clamp"),
-    ("CHG", "B1 MPPT charger", 20, 50, 24, 60, "#f2b8b8", 900, "BQ25756, 4 FETs, 10 uH inductor, input and output bulk, both sense resistors"),
-    ("HUB", "B3 battery port, B5 monitor, B6 load disconnect", 0, 20, 38, 56, "#e0c8f0", 300, "battery header (vertical, on the Xb 0 edge), fuse, battery TVS, 1 mohm shunt + INA228, LM74502 + 2 FETs"),
-    ("HUB2", "B3 / B6 (upper part)", 8, 16, 56, 66, "#e0c8f0", 70, "load-disconnect FETs, NTC header, bus test pads"),
-    ("P1", "B4 port 1 (near dock)", 50, 70, 38, 62, "#f7e7a6", 300, "port header (vertical, Xb 70 edge), LM74502 + 2 FETs, shunt, sense amplifier, trip"),
-    ("P2", "B4 port 2 (far dock)", 0, 18, 68, 92, "#f7e7a6", 300, "same circuit as port 1"),
-    ("P2C", "B4 port 2 header", 8, 18, 92, 100, "#f7e7a6", 60, "port 2 header on the Yb 100 edge, clear of boss H3"),
-    ("SL", "B12 Starlink switch + 30 V boost", 18, 52, 62, 100, "#f2b8b8", 1000, "LM74910 + 2 FETs + shunt, LM5123, 6.8 uH inductor, 2 FETs, output polymers, Starlink header on the Yb 100 edge"),
-    ("SP", "B13 spare outputs x2", 52, 70, 64, 92, "#d8d8d8", 330, "2 x TPS16630, 2 headers (vertical, Xb 70 edge)"),
+    ("PV", "B2 PV protection", 8, 24, 20, 37, "#f4d9a0", 190, "PV fuse, 54 V TVS, reverse FET, gate zener"),
+    ("P1", "B4 port for dock R", 8, 24, 37, 56, "#f7e7a6", 270, "switch FETs, shunt, sense, trip; header 25 mm away"),
+    ("CHGI", "B1 charger input capacitors", 24, 44, 46, 60, "#f2b8b8", 140, "12 mm input polymers (outside the pedestal), input sense resistor"),
+    ("HUB", "B3, B5, B6 battery hub", 26, 46, 20, 46, "#e0c8f0", 400, "fuse holder, input stage, bank shunt + INA228, load disconnect; battery header directly below"),
+    ("CHG", "B1 MPPT charger", 46, 74, 20, 49, "#f2b8b8", 760, "BQ25756, 4 FETs, 10 uH inductor, output capacitors, battery sense resistor"),
+    ("AON", "B7 always-on 3.3 V", 46, 60, 49, 60, "#cfe8c4", 130, "diode-OR, LM5163, inductor"),
+    ("PI5V", "B10 Pi 5 V", 74, 92, 20, 42, "#f2b8b8", 320, "TPS56837, inductor, ideal-diode FET, link; directly behind the Pi header"),
+    ("SLSW", "B12 Starlink input switch", 74, 92, 42, 59, "#f2b8b8", 300, "LM74910, 2 FETs, sense resistor"),
+    ("SL", "B12 30 V boost", 92, 118, 20, 46, "#f2b8b8", 600, "LM5123, 2 FETs, inductor, output capacitors, selector link, output TVS at the header"),
+    ("SP", "B13 spare outputs", 118, 130, 20, 46, "#d8d8d8", 280, "2 x TPS16630, buffer, freewheel diodes"),
+    ("MCU", "B8 MCU, B9 RTC", 130, 150, 20, 42, "#b8d4f2", 400, "RP2350B, flash, crystal, core regulator, supervisor"),
+    ("MCU2", "B9, B14 to B18", 126, 150, 3, 20, "#b8d4f2", 330, "coin cell, small top-entry headers (env, AudioMoth, button, NTC x3, Pi USB), vertical service USB-C, buttons, LED"),
+    ("P2", "B4 port for dock L", 152, 168, 20, 40, "#f7e7a6", 270, "same circuit as P1; header directly below"),
+    ("SHT", "B15 box humidity sensor", 164, 172, 46, 56, "#cfe8c4", 30, "SHT40 behind slots, far from the hot zone"),
 ]
-EDGE = [  # connector marks: name, x, y, w, h
-    ("PV", 2, 0, 14, 5), ("Pi harness", 21, 0, 26, 6), ("AM USB-C", 49, 0, 9, 7),
-    ("Battery A", 0, 42, 6, 16), ("Port 1", 64, 44, 6, 12), ("Port 2", 8.5, 94, 9, 6),
-    ("Starlink", 20, 94, 13, 6), ("Spare 1", 65, 66, 5, 8), ("Spare 2", 65, 78, 5, 8),
-    ("Env GH", 66, 9, 4, 5), ("Button GH", 66, 15, 4, 5), ("SHT40", 62, 1, 7, 6),
-]
+SCREW = [("H1", 3.5, 3.5), ("H2", 170.5, 3.5), ("H3", 3.5, 63), ("H4", 170.5, 63), ("H5", 58, 3.5), ("H6", 122, 3.5), ("H7", 87, 63)]
+SCREW_R = 3.25
+REST = [(11, 20), (23, 20), (38, 20), (75, 22), (95, 16), (105, 16), (113, 16), (162, 20)]
+HOT = (46, 118, 20, 49)
+TALL = []
 
 errs = []
-def overlap(a, b):
-    return a[2] < b[3] and b[2] < a[3] and a[4] < b[5] and b[4] < a[5]
-for i, a in enumerate(R):
-    if not (0 <= a[2] < a[3] <= W and 0 <= a[4] < a[5] <= H):
-        errs.append(f"{a[0]} outside the board")
-    area = (a[3] - a[2]) * (a[5] - a[4])
-    if a[7] > area:
-        errs.append(f"{a[0]}: need {a[7]} > area {area:.0f}")
-    for b in R[i + 1:]:
-        if overlap(a, b):
-            errs.append(f"{a[0]} overlaps {b[0]}")
-    for bo in bosses:
-        r = bo["top_keepout_d"] / 2
-        if a[2] - r < bo["xb"] < a[3] + r and a[4] - r < bo["yb"] < a[5] + r:
-            if a[2] < bo["xb"] + r and bo["xb"] - r < a[3] and a[4] < bo["yb"] + r and bo["yb"] - r < a[5]:
-                errs.append(f"{a[0]} covers boss {bo['id']} keep-out")
+def ov(a, b): return a[0] < b[1] and b[0] < a[1] and a[2] < b[3] and b[2] < a[3]
+boxes = [(r[0], (r[2], r[3], r[4], r[5])) for r in R]
+for n, x0, x1, sb, d, part in CONN:
+    boxes.append((n, (x0, x1, 0, sb + d)))
+    st = [s for s in STRETCH if s[1] <= x0 and x1 <= s[2]]
+    if not st or not st[0][3]: errs.append(f"{n} not inside one plug-room stretch")
+for i, (na, a) in enumerate(boxes):
+    if not (0 <= a[0] < a[1] <= W and 0 <= a[2] < a[3] <= H): errs.append(f"{na} outside the board")
+    for nb, b in boxes[i + 1:]:
+        if ov(a, b): errs.append(f"{na} overlaps {nb}")
+    for sn, sx, sy in SCREW:
+        if a[0] < sx + SCREW_R and sx - SCREW_R < a[1] and a[2] < sy + SCREW_R and sy - SCREW_R < a[3]:
+            errs.append(f"{na} covers screw {sn}")
+for r in R:
+    area = (r[3] - r[2]) * (r[5] - r[4])
+    if r[7] > area: errs.append(f"{r[0]}: need {r[7]} > area {area:.0f}")
 
-S = 8  # px per mm
-def X(x): return 40 + x * S
-def Y(y): return 40 + (H - y) * S
-o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{int(80 + W * S + 330)}" height="{int(80 + H * S)}" font-family="Helvetica,Arial,sans-serif" font-size="12">',
+S = 7
+def X(x): return 30 + (W - x) * S
+def Y(y): return 60 + (H - y) * S
+o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{int(60 + W * S)}" height="{int(60 + H * S + 420)}" font-family="Helvetica,Arial,sans-serif" font-size="12">',
      '<rect width="100%" height="100%" fill="white"/>',
-     f'<rect x="{X(0)}" y="{Y(H)}" width="{W * S}" height="{H * S}" fill="#fafafa" stroke="black" stroke-width="2"/>']
-hz = [16, 54, 22, 100]
-o.append(f'<rect x="{X(hz[0])}" y="{Y(hz[3])}" width="{(hz[1] - hz[0]) * S}" height="{(hz[3] - hz[2]) * S}" fill="none" stroke="#c00" stroke-width="2" stroke-dasharray="8 5"/>')
+     f'<text x="30" y="24" font-size="15" font-weight="bold">Dome A core board, floorplan 174 x 66.5 mm (for Gate 1)</text>',
+     f'<text x="30" y="42">Part side, seen from behind the dish. Xb 0 is the right end. Lower edge = connector edge.</text>',
+     f'<rect x="{X(W)}" y="{Y(H)}" width="{W * S}" height="{H * S}" fill="#fafafa" stroke="black" stroke-width="2"/>']
 for rid, name, x0, x1, y0, y1, col, need, what in R:
-    o.append(f'<rect x="{X(x0)}" y="{Y(y1)}" width="{(x1 - x0) * S}" height="{(y1 - y0) * S}" fill="{col}" fill-opacity="0.75" stroke="#555"/>')
-    o.append(f'<text x="{X(x0) + 4}" y="{Y(y1) + 15}" font-weight="bold">{rid}</text>')
-for name, x, y, w, h in EDGE:
-    o.append(f'<rect x="{X(x)}" y="{Y(y + h)}" width="{w * S}" height="{h * S}" fill="#333" fill-opacity="0.8"/>')
-    o.append(f'<text x="{X(x) + 2}" y="{Y(y + h) + 11}" fill="white" font-size="9">{name}</text>')
-for bo in bosses:
-    o.append(f'<circle cx="{X(bo["xb"])}" cy="{Y(bo["yb"])}" r="{bo["top_keepout_d"] / 2 * S}" fill="white" stroke="black"/>')
-    o.append(f'<circle cx="{X(bo["xb"])}" cy="{Y(bo["yb"])}" r="{1.6 * S}" fill="black"/>')
-# power-flow arrows (centre to centre)
-C = {r[0]: ((r[2] + r[3]) / 2, (r[4] + r[5]) / 2) for r in R}
-o.append('<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#06c"/></marker></defs>')
-for a, b in [("PV", "CHG"), ("CHG", "HUB"), ("HUB", "P1"), ("HUB2", "P2"), ("HUB2", "SL"), ("HUB", "PI5V"), ("SL", "SP")]:
-    o.append(f'<line x1="{X(C[a][0])}" y1="{Y(C[a][1])}" x2="{X(C[b][0])}" y2="{Y(C[b][1])}" stroke="#06c" stroke-width="2.5" marker-end="url(#a)"/>')
-lx = X(W) + 30
-o.append(f'<text x="{lx}" y="55" font-size="14" font-weight="bold">Dome A core board, floorplan (70 x 100 mm)</text>')
-o.append(f'<text x="{lx}" y="73">Part side, Yb up. Xb 0 (left) = battery edge.</text>')
-o.append(f'<text x="{lx}" y="89" fill="#c00">Dashed red: heat spreader zone asked for</text>')
-o.append(f'<text x="{lx}" y="105" fill="#06c">Blue arrows: power flow</text>')
-yy = 130
+    o.append(f'<rect x="{X(x1)}" y="{Y(y1)}" width="{(x1 - x0) * S}" height="{(y1 - y0) * S}" fill="{col}" fill-opacity="0.8" stroke="#555"/>')
+    o.append(f'<text x="{X(x1) + 3}" y="{Y(y1) + 14}" font-weight="bold" font-size="11">{rid}</text>')
+for n, x0, x1, sb, d, part in CONN:
+    o.append(f'<rect x="{X(x1)}" y="{Y(sb + d)}" width="{(x1 - x0) * S}" height="{d * S}" fill="#333"/>')
+    o.append(f'<rect x="{X(x1)}" y="{Y(sb)}" width="{(x1 - x0) * S}" height="{sb * S}" fill="#999" fill-opacity="0.5"/>')
+    o.append(f'<text transform="translate({X(x1) + 11},{Y(sb + 1)}) rotate(-90)" fill="white" font-size="9">{n}</text>')
+o.append(f'<rect x="{X(HOT[1])}" y="{Y(HOT[3])}" width="{(HOT[1] - HOT[0]) * S}" height="{(HOT[3] - HOT[2]) * S}" fill="none" stroke="#c00" stroke-width="2" stroke-dasharray="8 5"/>')
+for sn, sx, sy in SCREW:
+    o.append(f'<circle cx="{X(sx)}" cy="{Y(sy)}" r="{SCREW_R * S}" fill="white" stroke="black"/><circle cx="{X(sx)}" cy="{Y(sy)}" r="{1.6 * S}" fill="black"/>')
+for rx, ry in REST:
+    o.append(f'<circle cx="{X(rx)}" cy="{Y(ry)}" r="{2 * S}" fill="none" stroke="#06c" stroke-width="2"/>')
+for n, a, b, ok in STRETCH:
+    o.append(f'<line x1="{X(a)}" y1="{Y(0) + 8}" x2="{X(b)}" y2="{Y(0) + 8}" stroke="{"#0a0" if ok else "#c00"}" stroke-width="5"/>')
+    o.append(f'<text x="{X(b) + 2}" y="{Y(0) + 26}" font-size="10">{n}</text>')
+yy = Y(0) + 56
+o.append(f'<text x="30" y="{yy}" fill="#c00">Dashed red: pedestal zone. Blue rings: rests under the board. Green / red bars: plug room / none.</text>')
 for rid, name, x0, x1, y0, y1, col, need, what in R:
-    o.append(f'<rect x="{lx}" y="{yy - 10}" width="12" height="12" fill="{col}" stroke="#555"/><text x="{lx + 18}" y="{yy}"><tspan font-weight="bold">{rid}</tspan> {name}</text>')
     yy += 18
-o.append(f'<text x="{X(0)}" y="{Y(0) + 18}">Yb 0: Pi row / port bay</text><text x="{X(0)}" y="{Y(H) - 8}">Yb 100: toward Starlink exit</text>')
+    o.append(f'<rect x="30" y="{yy - 10}" width="12" height="12" fill="{col}" stroke="#555"/><text x="48" y="{yy}"><tspan font-weight="bold">{rid}</tspan> {name}: {what}</text>')
 o.append('</svg>')
 (ROOT / "out/floorplan.svg").write_text("\n".join(o))
 
-tot = sum((r[3] - r[2]) * (r[5] - r[4]) for r in R)
-T = ["| Region | Blocks | Xb (mm) | Yb (mm) | Area (mm2) | Need, estimate (mm2) | Fill | Contents |", "|---|---|---|---|---|---|---|---|"]
-for rid, name, x0, x1, y0, y1, col, need, what in R:
+tot = sum((r[3] - r[2]) * (r[5] - r[4]) for r in R); need = sum(r[7] for r in R)
+conn_a = sum((c[2] - c[1]) * (c[3] + c[4]) for c in CONN)
+T = ["# Floorplan, 174 x 66.5 mm outline", "",
+     "Status: PROPOSED for Gate 1. The outline is the enclosure's ground truth D19 (`~/dome/dome_cad/v2/state/DECISIONS.md`, approved by Adi 29 Nov; CAD_SYNC exchange 17). Generated by `scripts/floorplan_candidate.py`; drawing in `out/floorplan.svg`. Region needs are estimates with connector area taken out.", "",
+     "Frame: seen from behind the dish, part side. Xb 0 = right end, 174 = left end. Yb 0 = lower long edge (connectors), 66.5 = top edge. Height: 15.5 mm over the board, 3.5 mm under it.", "",
+     "## Connectors (all on the lower edge, right-angle, through-hole)", "",
+     "| Connector | Part | Xb | Header face set back | Body to Yb |", "|---|---|---|---|---|"]
+for n, x0, x1, sb, d, part in CONN:
+    T.append(f"| {n} | {part} | {x0} to {x1} | {sb} mm | {sb + d:.1f} |")
+T += ["", "## Regions", "", "| Region | Blocks | Xb | Yb | Area mm2 | Need mm2 | Fill | Contents |", "|---|---|---|---|---|---|---|---|"]
+for rid, name, x0, x1, y0, y1, col, nd, what in R:
     a = (x1 - x0) * (y1 - y0)
-    T.append(f"| {rid} | {name} | {x0} to {x1} | {y0} to {y1} | {a:.0f} | {need} | {100 * need / a:.0f} % | {what} |")
-T.append(f"| | **Total assigned** | | | **{tot:.0f}** of 7000 | **{sum(r[7] for r in R)}** | | rest is corridors, bosses and edge clearance |")
-(ROOT / "state/floorplan_table.md").write_text("\n".join(T) + "\n")
-print("\n".join(T))
-print("CHECK:", "PASS" if not errs else errs)
+    T.append(f"| {rid} | {name} | {x0} to {x1} | {y0} to {y1} | {a:.0f} | {nd} | {100 * nd / a:.0f} % | {what} |")
+T += [f"| | **Total** | | | **{tot:.0f}** | **{need}** | {100 * need / tot:.0f} % | board {W * H:.0f} mm2, connectors and their set-back strips {conn_a:.0f} mm2 |", "",
+      "## Screws, rests, heat", "",
+      "- Screws M3, keep-out 6.5 mm: " + ", ".join(f"{n} ({x}, {y})" for n, x, y in SCREW) + ".",
+      "- Rests under the board behind the plug groups: " + ", ".join(f"({x}, {y})" for x, y in REST) + ".",
+      f"- Pedestal zone asked for: Xb {HOT[0]} to {HOT[1]}, Yb {HOT[2]} to {HOT[3]} (9.0 mm above the board; 7.5 over the charger and boost inductors; blocks to 2.0 over the FET groups; positions after placement).",
+      "- Tall parts outside the pedestal: charger input capacitors (12.0 mm) in CHGI, fuse in its holder (up to 15.0 mm, 0.5 mm under the 15.5 mm limit: seated height must be measured) in HUB, connectors (11.6 mm mated).", "",
+      "## Power flow", "",
+      "PV header (right end) -> PV protection -> charger -> battery hub right beside it, with the battery A header directly below the hub. From the hub the load bus runs left along the board to the Pi buck (30 mm), the Starlink switch and boost (30 to 50 mm) and the spare switches (75 mm). Port 1 sits beside the PV block near its dock header; port 2 is at the left end by its header, 110 mm of bank bus from the hub. The top 18 mm of the board (Yb 48 to 66.5) is left mostly free for these bus pours, test points and the fallback links.", "",
+      "## Weak points of this arrangement", "",
+      "- Port 2 is 110 mm of bank bus from the hub (7 A): a wide pour on the top band; drop to be sized in `calcs/trace_widths`.",
+      "- Charger input capacitors (12 mm) sit above the hub, 20 mm from the charger's input FETs: the hot loop must close through ceramics at the FETs, the polymers are bulk only.",
+      "- The PV block and port 1 share the right end with the dock and PV headers: 52 V and battery-voltage nets are neighbours there; creepage to be set in the rules.",
+      "- Seven screws: two of CAD's provisional positions clash with headers and were moved (lower edge Xb 116 -> 122; added top-middle 87, 63).",
+      "", f"CHECK: {'PASS' if not errs else errs}"]
+(ROOT / "state/floorplan.md").write_text("\n".join(T) + "\n")
+print("\n".join(T[-1:])); print(f"regions {tot:.0f} mm2, need {need}, connectors {conn_a:.0f}")
 sys.exit(1 if errs else 0)

@@ -85,3 +85,12 @@ Honest gaps: no floorplan (board outline with CAD, R-012); PRT-009 open; PWR-010
 Schedule: Gate 1 (Dec 2) AT RISK, waiting on the enclosure outline.
 Requirements: 0/172
 Next: (1) when the CAD session sends the new envelope: copy it to `refs/pcb_envelope/`, redraw `scripts/floorplan.py` with the D-014 connector strips and the D-017 4-circuit battery header, send CAD the inductor and block positions; (2) put the floorplan into `state/GATE1_SUMMARY.md` and remove DRAFT; (3) STOP for Adi's sign-off in `state/DECISIONS.md`. Smaller items that can be done while waiting: choose the thirteen open parts with datasheet files, rework `port_switch.md` section 8, add the pack-side TVS to B03, clean stale notes. No placement before sign-off.
+
+## Iteration 6  (2026-11-29, night)
+Target: floorplan on the approved outline; Gate 1 package complete
+Changed: enclosure ground truth taken in (D-018: board 174 x 66.5, battery A = PR-CU-R567 84 Wh, wings LF-H, six-pin docks); `scripts/floorplan.py`, `state/floorplan.md`, `out/floorplan.svg` (check PASS); charger calc text for the new pack limits; `state/GATE1_SUMMARY.md` now READY FOR REVIEW; CAD_SYNC exchanges 13 to 17; R-012 closed.
+Evidence: the files above; `~/dome/dome_cad/v2/state/DECISIONS.md` D19.
+Critic: floorplan not yet critic-checked.
+Honest gaps: calcs still on the previous pack where the pack matters (`battery_side`, `battery_input_stage` low-voltage corner, `idle_budget` autonomy, `thermal`); two wing NTC inputs not designed; no envelope export from CAD yet; everything in the F-41 list.
+Requirements: 0/172
+Next: (1) re-run the pack-dependent calcs for PR-CU-R567 / LF-H and the 8 V cut-off; design the two extra temperature inputs; (2) critic on the floorplan; (3) fold results into `state/GATE1_SUMMARY.md`; (4) STOP at HUMAN GATE 1 for Adi's sign-off in `state/DECISIONS.md`. No placement before sign-off.

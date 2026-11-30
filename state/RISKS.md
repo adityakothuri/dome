@@ -29,3 +29,8 @@ About 8 W can leave the box at 70 C inside and 45 C outside; the typical load pu
 
 ## R-012  HIGH  Enclosure envelope is under re-study; the floorplan has no fixed board outline
 CAD is re-drawing A around the 19 mm pack (board may turn, move or change outline, height limit may drop to 13 mm). The connector plan (D-014) and the area ask (7,500 to 7,900 mm2) are with CAD. Until a new envelope arrives the floorplan in `state/floorplan.md` is out of date and cannot be redrawn. This puts the Gate 1 date (Dec 2) at risk: Gate 1 needs a floorplan.
+
+## Update 2026-11-29 night (DECISIONS D-018)
+- R-012: CLOSED. Outline 174 x 66.5 approved through the enclosure's D19; floorplan redrawn. Remaining exposure: no envelope export files yet (dimensions from messages), and the fuse holder may stand within 0.5 mm of the height limit.
+- R-010: REOPENED in a new form. No pack has an NTC lead; sensors are taped on by the enclosure side. The two wing sensors have no input on the board yet.
+- R-009: OPEN. One pack (7 A) cannot carry Starlink + Pi.
