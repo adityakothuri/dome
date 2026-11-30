@@ -362,3 +362,12 @@ Consequences: the shape sheet for CAD was corrected (area about 11,000 mm2, floo
 - Derating: 103 rows, 68 pass, 15 fail.
 - Thermal sections 3 to 5 still describe the old enclosure: lid area, wall area and pedestal position needed from the enclosure session.
 - No datasheet in the repo for either pack or the Maxnetic connector.
+
+## F-44  HIGH  Block clusters drawn (`state/placement/`, `out/modules/all.svg`): the 174 x 66.5 board does not hold everything on one side
+22 modules from datasheet sizes, `scripts/cluster_check.py` passes (571 components each placed once, no courtyard overlaps, 68 decoupling capacitors within 2.0 mm). Sum of module boxes 12,751 mm2 plus 1,562 mm2 of connector groups = 14,313 mm2; by the courtyard x 1.5 rule 12,758 mm2; board 11,571 mm2. Every region of the earlier floorplan was underestimated by a factor of 1.1 to 5.4 (total 2.9). Options being packed for real (`state/placement/PACKING.md` when done): A one-sided 174 x up to 90; B two-sided at 174 x 66.5; C in between. The enclosure side says depth toward the top edge is free up to about Yb 90 at 1 mm of kit height per mm; width is fixed.
+Open in the modules: hot-loop areas cannot be compared with the EVMs (no scale in the EVM files); TPS56837 pin-edge orientation assumed; sizes of thirteen unchosen parts estimated; 34 passives in the ports block have no package.
+
+## F-45  HIGH  Footprint and symbol readiness (`state/footprints.md`, `state/footprints.json`; library in `kicad/dome-a-core/libs/`)
+98 rows cover all 571 components: 39 imported from LCSC, 47 KiCad standard, 12 to draw. Audit against the datasheet drawings: 71 pass, 11 fail, 16 not checked (parts not chosen). Every IC symbol's pins match its datasheet pin table.
+Fails, each with its fix in the report: LM5163 exposed pad too small; TPS16630 imported footprint has stray holes and narrow pads; Molex 43045-0200 peg position; PV fuse pads (KiCad's Littelfuse NANO2 footprint matches); MWSA1004S imported footprint is another part's; AOTA inductor polarity dot at the wrong pad number; CSS2H shunt and both WSL sense resistors need their own pads, not generic 2512; FSV12100V pad pitch; PESD5V0S1BL lands paste-sized. None of the fixes is applied yet; four imported symbols have unnamed pins and must not be used.
+Hand-drawn footprint needed: Keystone 3557-2 fuse holder. 57 passives have no package written in the intent; several parts have no LCSC number (Molex 39-30-1060, the JST GH headers, INA228, BZT52C12); no in-stock 0.1 % part for 24.6 k, 204 k, 357 k, 806 k.

@@ -1,10 +1,10 @@
 # Footprint and symbol library audit (dome-a-core)
 
-Written 2026-11-30 by the library preparation worker. Scope: every unique part of `state/intent/B*.yaml` (553 components).
+Written 2026-11-30 by the library preparation worker. Scope: every unique part of `state/intent/B*.yaml` (571 components after the 30 Nov intent revision; 98 table rows).
 Nothing was added to the schematic or the board. No part was bought or ordered.
 
 - KiCad project: `kicad/dome-a-core/dome-a-core.kicad_pro` (created 28 Nov, 4-layer JLC template, untouched here).
-- Project library (written by Copper `parts_import`, 60 LCSC numbers asked, 59 imported, 1 refused):
+- Project library (written by Copper `parts_import`: 62 LCSC numbers asked, 61 resolved, 1 refused (C587604); 38 footprints and 28 symbols were converted into the project library, the rest were mapped to KiCad's own):
   symbols `kicad/dome-a-core/libs/copper-lcsc.kicad_sym`, footprints `kicad/dome-a-core/libs/copper-lcsc.pretty/` (38 footprints),
   3D models `kicad/dome-a-core/libs/copper-lcsc.3dshapes/`; tables `kicad/dome-a-core/sym-lib-table`, `fp-lib-table` (nickname `copper-lcsc`).
 - "Source": **imported** = converted from the LCSC / EasyEDA drawing into the project library; **KiCad standard** = footprint from
@@ -19,7 +19,7 @@ Nothing was added to the schematic or the board. No part was bought or ordered.
 - Courtyard = bounding box of F.CrtYd in the footprint, in the footprint's own orientation (x by y). Body = datasheet maximum unless stated.
 
 
-Counts so far: 71 rows. Source: KiCad standard 31, imported 39, to draw 1. Verdict: FAIL 11, NOT CHECKED 2, PASS 58.
+Counts: 98 rows. Source: KiCad standard 47, imported 39, to draw 12. Verdict: FAIL 11, NOT CHECKED 16, PASS 71.
 
 
 ## 1. Parts table
@@ -54,7 +54,7 @@ Counts so far: 71 rows. Source: KiCad standard 31, imported 39, to draw 1. Verdi
 | Molex 43045-0200 | C122431 | J1301 J1302 | `Connector_Generic:Conn_01x02 (imported symbol `copper-lcsc:430450200_C122431` not needed)` | `copper-lcsc:CONN-TH_43045-0200` | imported | **FAIL** | Peg hole is 4.23 mm from the circuit 1 hole; Molex gives 4.32 +/-0.08. Holes drilled 1.05 (ds 1.02 +/-0.05). Use KiCad `Connector_Molex:Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal`, which has 4.32 and 1.02 (section 2). Numbering is right (circuit 1 nearer the peg) | 6.65 x 9.91 x 7.37 (8.77 over the latch ramp) | 7.26 x 13.60 |
 | Molex 43045-0400 | C122413 | J1201 | `Connector_Generic:Conn_02x02_Top_Bottom` | `Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal` | KiCad standard | **PASS** | 4 holes drill 1.02 on 3.00 x 3.00, one 3.00 peg hole 4.32 in front of the circuit 1 row and 1.50 off the column (ds "4 CKT HEADER": 4.32 +/-0.08, 1.50 +/-0.05). Circuits 1, 2 in the row nearest the peg, circuit 1 at the right seen from the component side with the mating face down, 3 above 1, 4 = last circuit | 9.65 x 9.91 x 7.37 (8.77 over the latch ramp) | 11.16 x 13.67 |
 | Molex 43045-1401 | C587604 | J1001 | `Connector_Generic:Conn_02x07_Top_Bottom` | `Connector_Molex:Molex_Micro-Fit_3.0_43045-1400_2x07_P3.00mm_Horizontal` | KiCad standard | **PASS** | Copper import refused (EASYEDA_UNAVAILABLE: LCSC has no drawing). 43045-1401 is the gold finish of 43045-1400 on the same drawing (finish table p.1), so the KiCad 43045-1400 footprint applies: 14 holes drill 1.02, 3.00 pitch, rows 3.00 apart, two 3.00 peg holes 13.70 apart (C), 2.15 from the last-circuit column, 4.32 in front of the circuit 1 row; circuits 1 to 7 in the row nearest the pegs, 8 above 1, 14 = last circuit. All as drawn | 24.65 x 9.91 x 7.37 (8.77 over the latch ramp) | 26.16 x 13.67 |
-| BM02B-GHS-TBT | TBD | J101 | `Connector_Generic_MountingPin:Conn_01x02_MountingPin` | `Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical` | KiCad standard | **PASS** | No LCSC number in the intent. KiCad footprint against JST's top-entry board layout (jst_gh.pdf p.2): signal pads 0.6 x 1.7 on 1.25 pitch (ds 0.6 wide, 3.9 to 5.6 from the far edge of the side pads), two side pads 1.0 x 2.8 with the inner edge 1.35 from the end signal pad centre (ds 1.0, 2.8, 1.35). No. 1 circuit at the right with the signal pads at the top (top entry; the side-entry part is the other way round). Side pads are "MP": tie to GND or leave, a layout decision | 5.75 x 4.05 x 4.25 (7.3 mated) | 6.96 x 6.60 |
+| BM02B-GHS-TBT | TBD | J101 J402 J432 | `Connector_Generic_MountingPin:Conn_01x02_MountingPin` | `Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical` | KiCad standard | **PASS** | No LCSC number in the intent. KiCad footprint against JST's top-entry board layout (jst_gh.pdf p.2): signal pads 0.6 x 1.7 on 1.25 pitch (ds 0.6 wide, 3.9 to 5.6 from the far edge of the side pads), two side pads 1.0 x 2.8 with the inner edge 1.35 from the end signal pad centre (ds 1.0, 2.8, 1.35). No. 1 circuit at the right with the signal pads at the top (top entry; the side-entry part is the other way round). Side pads are "MP": tie to GND or leave, a layout decision | 5.75 x 4.05 x 4.25 (7.3 mated) | 6.96 x 6.60 |
 | BM04B-GHS-TBT | TBD | J1601 | `Connector_Generic_MountingPin:Conn_01x04_MountingPin` | `Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical` | KiCad standard | **PASS** | No LCSC number in the intent. KiCad footprint against JST's top-entry board layout (jst_gh.pdf p.2): signal pads 0.6 x 1.7 on 1.25 pitch (ds 0.6 wide, 3.9 to 5.6 from the far edge of the side pads), two side pads 1.0 x 2.8 with the inner edge 1.35 from the end signal pad centre (ds 1.0, 2.8, 1.35). No. 1 circuit at the right with the signal pads at the top (top entry; the side-entry part is the other way round). Side pads are "MP": tie to GND or leave, a layout decision | 8.25 x 4.05 x 4.25 (7.3 mated) | 9.46 x 6.60 |
 | BM05B-GHS-TBT | TBD | J1401 | `Connector_Generic_MountingPin:Conn_01x05_MountingPin` | `Connector_JST:JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical` | KiCad standard | **PASS** | No LCSC number in the intent. KiCad footprint against JST's top-entry board layout (jst_gh.pdf p.2): signal pads 0.6 x 1.7 on 1.25 pitch (ds 0.6 wide, 3.9 to 5.6 from the far edge of the side pads), two side pads 1.0 x 2.8 with the inner edge 1.35 from the end signal pad centre (ds 1.0, 2.8, 1.35). No. 1 circuit at the right with the signal pads at the top (top entry; the side-entry part is the other way round). Side pads are "MP": tie to GND or leave, a layout decision | 9.50 x 4.05 x 4.25 (7.3 mated) | 10.70 x 6.60 |
 | BM06B-GHS-TBT | TBD | J1701 | `Connector_Generic_MountingPin:Conn_01x06_MountingPin` | `Connector_JST:JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical` | KiCad standard | **PASS** | No LCSC number in the intent. KiCad footprint against JST's top-entry board layout (jst_gh.pdf p.2): signal pads 0.6 x 1.7 on 1.25 pitch (ds 0.6 wide, 3.9 to 5.6 from the far edge of the side pads), two side pads 1.0 x 2.8 with the inner edge 1.35 from the end signal pad centre (ds 1.0, 2.8, 1.35). No. 1 circuit at the right with the signal pads at the top (top entry; the side-entry part is the other way round). Side pads are "MP": tie to GND or leave, a layout decision | 10.75 x 4.05 x 4.25 (7.3 mated) | 11.96 x 6.60 |
@@ -80,9 +80,9 @@ Counts so far: 71 rows. Source: KiCad standard 31, imported 39, to draw 1. Verdi
 | HMK325B7225KN-T | C92775 | C136 C701 C702 C703 | `Device:C` | `Capacitor_SMD:C_1210_3225Metric` | KiCad standard | **PASS** | Generic 1210. 2.1 max thick (p.1, p.2). Maker land pattern not in the repo | 3.5 x 2.7 x 2.1 | 4.60 x 3.20 |
 | GRM32ER71E226KE15L | C21397 | C707 C708 C1002 C1003 C1004 C1005 | `Device:C` | `Capacitor_SMD:C_1210_3225Metric` | KiCad standard | **PASS** | Generic 1210. Body 3.2 +/-0.3 x 2.5 +/-0.2 x 2.5 +/-0.2 (p.1): 2.7 mm tall. Maker land pattern not in the repo | 3.5 x 2.7 x 2.7 | 4.60 x 3.20 |
 | CL31B106KBHNNNE | C89632 | C122 C123 C124 C125 C1007 C1008 C1009 ... (9) | `Device:C` | `Capacitor_SMD:C_1206_3216Metric` | KiCad standard | **PASS** | Generic 1206. Body 3.2 +/-0.2 x 1.6 +/-0.2 x 1.6 +/-0.2. Land pattern NOT FOUND in the files read (cl31b106kbhnnne.md section 9) | 3.4 x 1.8 x 1.8 | 4.60 x 2.30 |
-| CSS2H-2512R-1L00F | C4175647 | R501 | `Device:R (a 4-terminal symbol is better: the Kelvin taps are part of the pad drawing)` | `Resistor_SMD:R_2512_6332Metric` | KiCad standard | **FAIL** | Generic 2512 pads do not fit this shunt: 1.225 x 3.35 with a 4.70 gap against Bourns' 1.80 x 3.40 with a 3.40 gap and sense tracks from the inner pad edges (p.2). To draw (section 2) | 6.5 x 3.25 x 0.78 | 7.66 x 3.86 |
-| WSL25122L000FEA | C844899 | R401 R431 | `Device:R (4-terminal symbol preferred)` | `Resistor_SMD:R_2512_6332Metric` | KiCad standard | **FAIL** | Generic 2512 pads do not fit the 2 mohm WSL2512: Vishay's pad table gives 3.05 x 3.68 pads with a 1.27 gap for 0.001 to 0.0049 ohm (terminals 2.21 long), the generic footprint has 1.225 x 3.35 with a 4.70 gap (wsl.pdf p.2). To draw (section 2) | 6.6 x 3.43 x 0.89 | 7.66 x 3.86 |
-| WSL25125L000FEA | C844900 | R101 R102 | `Device:R (4-terminal symbol preferred)` | `Resistor_SMD:R_2512_6332Metric` | KiCad standard | **FAIL** | Generic 2512 pads do not fit the 5 mohm WSL2512: Vishay gives 2.11 x 3.68 pads with a 3.18 gap for 0.005 to 0.0069 ohm (terminals 1.19 long); the generic footprint has 1.225 x 3.35 with a 4.70 gap (wsl.pdf p.2). To draw (section 2) | 6.6 x 3.43 x 0.89 | 7.66 x 3.86 |
+| CSS2H-2512R-1L00F | C4175647 | R501 | `Device:R (a 4-terminal symbol is better: the Kelvin taps are part of the pad drawing)` | `Resistor_SMD:R_2512_6332Metric (what Copper assigned; not usable)` | to draw | **FAIL** | Generic 2512 pads do not fit this shunt: 1.225 x 3.35 with a 4.70 gap against Bourns' 1.80 x 3.40 with a 3.40 gap and sense tracks from the inner pad edges (p.2). To draw (section 2) | 6.5 x 3.25 x 0.78 | (footprint file not found) |
+| WSL25122L000FEA | C844899 | R401 R431 | `Device:R (4-terminal symbol preferred)` | `Resistor_SMD:R_2512_6332Metric (what Copper assigned; not usable)` | to draw | **FAIL** | Generic 2512 pads do not fit the 2 mohm WSL2512: Vishay's pad table gives 3.05 x 3.68 pads with a 1.27 gap for 0.001 to 0.0049 ohm (terminals 2.21 long), the generic footprint has 1.225 x 3.35 with a 4.70 gap (wsl.pdf p.2). To draw (section 2) | 6.6 x 3.43 x 0.89 | (footprint file not found) |
+| WSL25125L000FEA | C844900 | R101 R102 | `Device:R (4-terminal symbol preferred)` | `Resistor_SMD:R_2512_6332Metric (what Copper assigned; not usable)` | to draw | **FAIL** | Generic 2512 pads do not fit the 5 mohm WSL2512: Vishay gives 2.11 x 3.68 pads with a 3.18 gap for 0.005 to 0.0069 ohm (terminals 1.19 long); the generic footprint has 1.225 x 3.35 with a 4.70 gap (wsl.pdf p.2). To draw (section 2) | 6.6 x 3.43 x 0.89 | (footprint file not found) |
 
 ### D. Diodes and small semiconductors
 
@@ -96,6 +96,7 @@ Counts so far: 71 rows. Source: KiCad standard 31, imported 39, to draw 1. Verdi
 | SMBJ58A-13-F | C135085 | D703 | `Device:D_Zener (pin 1 = K)` | `Diode_SMD:D_SMB` | KiCad standard | **PASS** | Pads 2.5 x 2.3 at 4.30 centres, gap 1.80, span 6.80 = Diodes Inc suggested pad layout exactly (p.6). Unidirectional: pad 1 = cathode = band (terminals are not numbered in the datasheet) | 4.57 x 3.94 x 2.5 (5.59 over the leads) | 7.30 x 4.50 |
 | PESD5V0S1BL,315 | C84374 | D1701 D1702 D1703 | `Device:D_TVS` | `copper-lcsc:SOD-882_L1.0-W0.6-BI` | imported | **FAIL** | Trap checked: it IS a DFN1006-2 / SOD882 two-pad pattern. But the pads are the size of Nexperia's solder PASTE (0.3 x 0.6 at 0.65), not the solder LAND (0.4 x 0.7 at 0.7, Fig. 10 p.8). KiCad `Diode_SMD:D_SOD-882` has the Nexperia numbers: use it (section 2). Bidirectional, no polarity | 1.02 x 0.62 x 0.50 | 2.00 x 1.30 |
 | USBLC6-2SC6 | C7519 | D1401 D1601 D1801 | `Power_Protection:USBLC6-2SC6` | `Package_TO_SOT_SMD:SOT-23-6` | KiCad standard | **PASS** | Pin order checked: symbol 1 I/O1, 2 GND, 3 I/O2, 4 I/O2, 5 VBUS, 6 I/O1 = pin table of the datasheet file. Pads 1.325 x 0.6 at 0.95 pitch, span 3.6 (ST Fig. 22 p.12: 0.60 wide, 0.95 pitch, span 3.50) | 3.05 x 3.0 x 1.45 | 4.10 x 3.40 |
+| BAS21,215 | C8661 | D402 D432 | `Diode:BAS21` | `Package_TO_SOT_SMD:SOT-23` | KiCad standard | **PASS** | Added to the intent on 30 Nov (D402, D432). SOT23, 1.9 pitch, body 2.9 x 1.3 x 1.0 (p.2). Pin 1 anode, 2 not connected, 3 cathode (p.2) = KiCad symbol Diode:BAS21 (1 A, 2 NC, 3 K). Generic SOT-23 pads 1.475 x 0.6; Nexperia reflow footprint not extracted into the datasheet file | 3.0 x 2.5 x 1.1 (SOT23 outline as on nx138bk.pdf p.11) | 3.86 x 3.40 |
 | BZT52C12 | TBD (C43491 Changjing named in F-34) | D202 | `Device:D_Zener (pin 1 = K)` | `Diode_SMD:D_SOD-123` | KiCad standard | **PASS** | No LCSC number in the intent. Pads 0.9 x 1.2, span 4.2 (Diodes Inc layout: X 0.90, Y 0.95, X1 4.05, p.4). Pad 1 = cathode = band is the library convention; the datasheets do not number the terminals | 2.85 x 1.7 x 1.35 (3.85 over the leads) | 4.70 x 2.30 |
 | BSS84LT1G | C82079 | Q303 | `Transistor_FET:BSS84` | `Package_TO_SOT_SMD:SOT-23` | KiCad standard | **PASS** | Symbol 1 G, 2 S, 3 D = datasheet file (1 gate, 2 source, 3 drain, p.1). Generic SOT-23: pads 1 and 2 on one side 1.9 apart, 3 opposite. onsemi case 318 land pattern was not extracted into the datasheet file: not compared number by number | SOT-23, case 318 (dimensions not in the datasheet file) | 3.86 x 3.40 |
 | MMBT3904LT1G | C81464 | Q304 | `Transistor_BJT:MMBT3904 (imported symbol has unnamed pins: do not use)` | `copper-lcsc:SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR` | imported | **PASS** | SOT-23: pads 1.07 x 0.6, pads 1 and 2 on one side 1.9 apart, 3 opposite, rows 2.47 apart. 1 base, 2 emitter, 3 collector (ds p.1) = KiCad MMBT3904 (Q_NPN_BEC). KiCad `Package_TO_SOT_SMD:SOT-23` would do as well. onsemi land pattern not in the datasheet file | SOT-23, case 318 (dimensions not in the datasheet file) | 4.06 x 3.58 |
@@ -111,6 +112,7 @@ Counts so far: 71 rows. Source: KiCad standard 31, imported 39, to draw 1. Verdi
 | CAT24C32WI-GT3 | C81193 | U1101 | `copper-lcsc:CAT24C32WI-GT3_C81193` | `copper-lcsc:SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL` | imported | **PASS** | SOIC-8 150 mil (JEDEC MS-012, case 751BD p.16): pitch 1.27, pads 0.57 x 1.95, span 7.36 for a part 5.80 to 6.20 over the leads, inner 3.46 for a 3.80 to 4.00 body. Symbol 8 pins match. KiCad `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` is the equivalent | 5.0 x 6.2 x 1.75 | 5.50 x 7.88 |
 | SHT40-AD1P-R2 | C45924513 | U1501 | `Sensor_Humidity:SHT4x` | `Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad` | KiCad standard | **PASS** | 4 pads 0.5 x 0.3, pitch 0.8, 1.4 across the pad centres, NO centre pad (Sensirion: no copper under the die pad, p.16, Fig. 17). Pin 1 top-left, 2 bottom-left, 3 bottom-right, 4 top-right = Fig. 18 (p.17). Symbol 1 SDA, 2 SCL, 3 VDD, 4 VSS matches | 1.6 x 1.6 x 0.73 (with the membrane) | 2.40 x 2.00 |
 | INA228AIDGSR | TBD | U501 | `Sensor_Energy:INA228` | `Package_SO:TSSOP-10_3x3mm_P0.5mm` | KiCad standard | **PASS** | No LCSC number in the intent. VSSOP-10 (DGS): TI land 10 x 1.45 x 0.3 at 0.5 pitch, rows 4.4 (p.46); KiCad footprint 1.45 x 0.3, rows 4.3: 0.05 per side. KiCad symbol pins 1 A1, 2 A0, 3 Alert, 4 SDA, 5 SCL, 6 VS, 7 GND, 8 VBUS, 9 IN-, 10 IN+ = datasheet file; this footprint is the symbol's default | 3.1 x 5.05 x 1.1 | 6.26 x 3.50 |
+| ADS1115IDGSR | C37593 | U465 | `Analog_ADC:ADS1115IDGS` | `Package_SO:TSSOP-10_3x3mm_P0.5mm` | KiCad standard | **PASS** | Added to the intent on 30 Nov (U465). VSSOP-10 (DGS): TI land 10 x 1.45 x 0.3, pitch 0.5, rows 4.4 (DGS0010A, ads1115.pdf land pattern page; txt line 3233); KiCad footprint 1.45 x 0.3, rows 4.3: 0.05 per side. Symbol 10 pins match the datasheet file (1 ADDR ... 10 SCL) | 3.1 x 5.05 x 1.1 | 6.26 x 3.50 |
 | INA186A2IDDFR | C2869854 | U402 U432 | `copper-lcsc:INA186A2IDDFR_C2869854` | `copper-lcsc:TSOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL` | imported | **PASS** | TI DDF (SOT-23-THIN 8): pads 0.4 x 0.9, pitch 0.65, rows 2.52 (TI DDF0008A land 0.45 x 1.05 at 2.6). Symbol 8 pins match (1 VS, 2 ENABLE, 3 REF, 4 GND, 5 OUT, 6 NC, 7 IN+, 8 IN-) | 2.9 x 2.8 x 1.1 | 3.42 x 3.92 |
 | TLV7022DDFR | C2862588 | U403 U433 | `copper-lcsc:TLV7022DDFR_C2862588` | `copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR` | imported | **PASS** | TI DDF again, a third drawing of the same package: pads 1.25 x 0.35 oval, pitch 0.65, rows 2.45, span 3.70 (TI land 1.05 x 0.45 at 2.6 = 3.65). Pads 0.35 wide for leads up to 0.38. Drawn rotated 90 deg against the other two DDF footprints. Symbol 8 pins match. One DDF footprint for U301 / U401 / U431 / U601, U402 / U432 and U403 / U433 would be tidier (KiCad `Package_TO_SOT_SMD:TSOT-23-8`) | 2.9 x 2.8 x 1.1 | 4.22 x 3.40 |
 | SN74LVC1G74DCUR | C70285 | U404 U434 | `copper-lcsc:SN74LVC1G74DCUR_C70285` | `copper-lcsc:SSOP-8_L2.0-W2.3-P0.50-LS3.1-BR` | imported | **PASS** | DCU (VSSOP-8, 0.5 pitch), 8 pads counter-clockwise, symbol 8 pins match. Doubtful point: pads 0.70 x 0.26 on 2.7 row centres (span 3.4) against TI DCU0008A 0.85 x 0.3 on 3.1 (span 3.95): little toe beyond the lead tips. Section 2 | 2.3 x 3.2 x 0.9 | 3.91 x 2.70 |
@@ -120,6 +122,41 @@ Counts so far: 71 rows. Source: KiCad standard 31, imported 39, to draw 1. Verdi
 | REF3325AIDBZR | C69039 | U462 | `copper-lcsc:REF3325AIDBZR_C69039` | `copper-lcsc:SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR` | imported | **PASS** | DBZ: pads 1.07 x 0.6, rows 2.47, span 3.54 (TI span 3.4, pads 1.3 long): 0.3 less heel than TI. Symbol 1 IN, 2 OUT, 3 GND matches. See the row above | 3.04 x 2.64 x 1.12 | 4.06 x 3.58 |
 | TPS3840DL30DBVR | C2862542 | U1801 | `copper-lcsc:TPS3840DL30DBVR_C2862542` | `copper-lcsc:SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR` | imported | **PASS** | DBV (SOT-23-5): pads 1.1 x 0.6, pitch 0.95, rows 2.6 = TI DBV land (1.1 x 0.6 at 2.6, as on tps2553.pdf p.37). Pins 1 to 3 on one side, 4 and 5 opposite, counter-clockwise. Symbol 1 RESET, 2 VDD, 3 GND, 4 MR / NC, 5 CT matches | 3.05 x 3.0 x 1.45 | 4.22 x 3.61 |
 | TPS3840PL29DBVR | C1852117 | U463 | `copper-lcsc:TPS3840PL29DBVR_C1852117` | `copper-lcsc:SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL` | imported | **PASS** | Same DBV package, a different drawing: pads 0.6 x 1.0, rows 2.2, span 3.2 against TI 2.6 / 3.7. The pads end 0.1 to 0.3 mm beyond the lead tips (leads 2.6 to 3.0 across). Use the footprint of the row above for both (section 2). Symbol matches | 3.05 x 3.0 x 1.45 | 3.48 x 3.72 |
+
+### F. Test points, jumpers, load pads and parts not yet chosen
+
+| Part | LCSC | Refs | Symbol | Footprint | Source | Verdict | Reason | Body W x L x H (mm) | Courtyard W x L (mm) |
+|---|---|---|---|---|---|---|---|---|---|
+| Test points, 1 pad (53 less the jumpers) |  | TP101 TP102 TP103 TP104 TP105 TP106 TP107 ... (50) | `Connector:TestPoint` | `TestPoint:TestPoint_Pad_D1.5mm (probe pads) / TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted)` | KiCad standard | **PASS** | Generic KiCad footprints, exist. No datasheet part; pad size is a layout choice (section 18 / 20 of the mega prompt decide which are loops) | 1.5 dia pad, 0 high | 2.50 x 2.50 (pad version) |
+| Load pad pairs TP111, TP1001, TP1202 |  | TP111 TP1001 TP1202 | `Connector_Generic:Conn_01x02` | `to choose at layout: two bare pads, or a 5.08 mm 2-pin header position` | to draw | **NOT CHECKED** | The intent leaves pad size and copper width to layout ("no datasheet figure is claimed"): 8.5 A, 5 A and 2.2 A. No part, no drawing |  | (footprint file not found) |
+| 2-pin 2.54 mm jumper header (JP601, JP1001) |  | JP601 JP1001 | `Jumper:Jumper_2_Open` | `Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical` | KiCad standard | **PASS** | Generic KiCad footprint, exists. No part number in the intent, so no datasheet to compare | 5.08 x 2.54 x 8.5 typ (not from a datasheet: no part chosen) | 3.54 x 6.09 |
+| Solder jumper, normally open (JP301) |  | JP301 | `Jumper:SolderJumper_2_Open` | `Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm` | KiCad standard | **PASS** | Generic KiCad footprint, exists. Copper only, no part | 2.3 x 1.5 x 0 | 3.30 x 2.50 |
+| High-current links JP101, JP1002 (part TBD) | TBD | JP101 JP1002 | `Jumper:Jumper_2_Bridged` | `` | to draw | **NOT CHECKED** | No part chosen (intent: 0 ohm link or jumper with a datasheet current rating >= 10.6 A / >= 6.3 A, <= 2 mohm). Footprint follows the part |  |  |
+| Starlink source selector JP1201, 3 pads (part TBD) | TBD | JP1201 | `Jumper:Jumper_3_Bridged12` | `` | to draw | **NOT CHECKED** | No part chosen: three pads in a row for one 2-terminal link, the two positions sharing the centre pad. Pad numbers are the intent's own (1 - 2 - 3). Footprint follows the link part |  |  |
+| Port switch FETs Q401, Q402, Q431, Q432 (60 V N-FET, TBD) | TBD | Q401 Q402 Q431 Q432 | `` | `` | to draw | **NOT CHECKED** | No part chosen (decision at Gate 1, port_switch.md concern 1). No datasheet file |  |  |
+| CR2032 holder BT901 (TBD) | TBD | BT901 | `Device:Battery_Cell` | `` | to draw | **NOT CHECKED** | No part in the intent. connectors.md slot 9 describes MYOUNG BS-08-B2AA002 (C964790): pads 4.3 x 2.8 (-) and 3.5 x 3.8 (+), 25.7 apart, body 24.1 x 15.7 x 5.3. KiCad has BS-07-A1BJ001 only, a different MYOUNG holder: not usable without checking. Could be imported from LCSC once chosen | 24.1 x 15.7 x 5.3 (candidate) |  |
+| Buttons SW1801, SW1802 (TBD) | TBD | SW1801 SW1802 | `Switch:SW_Push` | `` | to draw | **NOT CHECKED** | No part chosen, no datasheet. A 4-pad tactile switch pairs its pads internally: pairing from the part's datasheet |  |  |
+| Status LED D1802 (TBD) | TBD | D1802 | `Device:LED` | `LED_SMD:LED_0603_1608Metric (if an 0603 LED is chosen)` | KiCad standard | **NOT CHECKED** | No part chosen, no datasheet: package and polarity mark unknown |  | (footprint file not found) |
+| Sense resistors R1201 (2 mohm) and R1212 (5 mohm), 2512, >= 2 W (TBD) | TBD | R1201 R1212 | `Device:R (4-terminal preferred)` | `` | to draw | **NOT CHECKED** | No part chosen. NOT the generic 2512 footprint: see the three shunt rows in group C, each maker has its own pad layout |  |  |
+| R701 47 ohm 1206 pulse-withstanding (TBD) | TBD | R701 | `Device:R` | `Resistor_SMD:R_1206_3216Metric` | KiCad standard | **NOT CHECKED** | Generic 1206 exists; the part and its pulse curve are not chosen |  | 4.56 x 2.26 |
+| C704 2.2 nF 50 V 5% 0402 bootstrap (TBD, do not substitute) | TBD | C704 | `Device:C` | `Capacitor_SMD:C_0402_1005Metric` | KiCad standard | **NOT CHECKED** | Generic 0402 exists; the part is not chosen (absolute-maximum item of the LM5163) |  | 1.82 x 0.92 |
+| C1403 150 uF 10 V polymer / electrolytic (TBD) | TBD | C1403 | `Device:C_Polarized` | `` | to draw | **NOT CHECKED** | No part chosen: case size unknown, so no footprint |  |  |
+| Schottky / TVS D1201, D1202, D1203, D1204, D1301, D1302 (TBD) | TBD | D1201 D1202 D1203 D1204 D1301 D1302 | `Device:D_Schottky / Device:D_Zener` | `Diode_SMD:D_SOD-323 (D1202, D1203), Diode_SMD:D_SMA or D_SMB (D1201); others open` | KiCad standard | **NOT CHECKED** | No parts chosen, no datasheet files. The generic KiCad footprints named exist; polarity (pad 1 = cathode) has to be checked against each chosen part |  | (footprint file not found) |
+
+### G. Chip resistors and capacitors given by value only (generic KiCad footprints)
+
+| Part | LCSC | Refs | Symbol | Footprint | Source | Verdict | Reason | Body W x L x H (mm) | Courtyard W x L (mm) |
+|---|---|---|---|---|---|---|---|---|---|
+| Chip capacitors 0402, 44 parts | per value, section 3 | C502 C705 C706 C801 C802 C803 C804 ... (44) | `Device:C` | `Capacitor_SMD:C_0402_1005Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 1.0 x 0.5 (nominal, from the package code) | 1.82 x 0.92 |
+| Chip capacitors 0603, 48 parts | per value, section 3 | C112 C114 C115 C116 C117 C118 C119 ... (48) | `Device:C` | `Capacitor_SMD:C_0603_1608Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 1.6 x 0.8 (nominal, from the package code) | 2.96 x 1.46 |
+| Chip capacitors 0805, 13 parts | per value, section 3 | C113 C120 C121 C304 C818 C1203 C1214 ... (13) | `Device:C` | `Capacitor_SMD:C_0805_2012Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 2.0 x 1.25 (nominal, from the package code) | 3.40 x 1.96 |
+| Chip capacitors with NO package in the intent, 27 parts |  | C401 C402 C403 C404 C405 C406 C407 ... (27) | `Device:C` | `` | KiCad standard | **NOT CHECKED** | The intent gives a value but no package (block B4 and others): no footprint can be assigned until the package is written. 0603 was assumed only for the stock lookup in section 3 |  |  |
+| Chip resistors 0402, 60 parts | per value, section 3 | R504 R601 R602 R702 R709 R801 R803 ... (60) | `Device:R` | `Resistor_SMD:R_0402_1005Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 1.0 x 0.5 (nominal, from the package code) | 1.86 x 0.94 |
+| Chip resistors 0603, 94 parts | per value, section 3 | R103 R104 R105 R106 R108 R109 R111 ... (94) | `Device:R` | `Resistor_SMD:R_0603_1608Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 1.6 x 0.8 (nominal, from the package code) | 2.96 x 1.46 |
+| Chip resistors 0805, 9 parts | per value, section 3 | R110 R128 R412 R413 R442 R443 R705 ... (9) | `Device:R` | `Resistor_SMD:R_0805_2012Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 2.0 x 1.25 (nominal, from the package code) | 3.36 x 1.90 |
+| Chip resistors 1206, 9 parts | per value, section 3 | R107 R135 R136 R139 R201 R303 R420 ... (9) | `Device:R` | `Resistor_SMD:R_1206_3216Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 3.2 x 1.6 (nominal, from the package code) | 4.56 x 2.26 |
+| Chip resistors 1210, 1 parts | per value, section 3 | R1225 | `Device:R` | `Resistor_SMD:R_1210_3225Metric` | KiCad standard | **PASS** | Generic KiCad footprint, checked that it exists in KiCad 10. Nominal body size from the metric code in the footprint name; heights depend on the part chosen | 3.2 x 2.5 (nominal, from the package code) | 4.56 x 3.16 |
+| Chip resistors with NO package in the intent, 30 parts |  | R402 R403 R404 R405 R406 R407 R408 ... (30) | `Device:R` | `` | KiCad standard | **NOT CHECKED** | The intent gives a value but no package (block B4 and others): no footprint can be assigned until the package is written. 0603 was assumed only for the stock lookup in section 3 |  |  |
 
 ## 2. Measured against datasheet: every FAIL and every doubtful footprint
 
@@ -327,4 +364,198 @@ but leaves little to inspect. If edited: pads 0.85 x 0.30 at x = +/-1.55. KiCad'
 
 Usable, with a small toe fillet. Simplest: give U463 the same footprint as U1801 (same package, same pin numbering).
 
+
+## 3. Passive values and candidate LCSC parts
+
+One line per distinct value string in the intent (not merged: "100 nF" and "0.1 uF" are kept as written). Candidate = best row of
+`scripts/stock_q.py` / Copper `parts_search` on 2026-11-30 (live JLC assembly stock), filtered to the same package, value, tolerance at least as tight,
+voltage at least as high, same dielectric where one is given, stock >= 500; Basic before Preferred before Extended, then by stock.
+**Nothing was written to the intent files.** Rows marked (!) need a decision before the number is used.
+
+| Kind | Value as written | Package | Qty | Refs | Candidate LCSC | Maker part | Class | Stock | What the listing says | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C | 0.1 uF 16 V X7R 0402 | 0402 | 2 | C502 C1321 | C1525 | CL05B104KO5NNNC | Basic | 26514997 | 100nF 16V X7R ±10% 0402 |  |
+| C | 0.1 uF 50 V X7R 0402 | 0402 | 4 | C1006 C1010 C1011 C1017 | C307331 | CL05B104KB54PNC | Basic | 20333906 | 100nF 50V X7R ±10% 0402 |  |
+| C | 0.33 uF 0402 X7R 10%, >= 10 V | 0402 | 1 | C1802 | C301942 | 0402B334K160NT | Extended | 21756 | 16V 330nF X7R ±10% 0402 | value text leaves a choice open: read it |
+| C | 100 nF 0402 25 V X7R 10% | 0402 | 17 | C804 C805 C807 C808 C809 C810 C811 ... (17) | C307331 | CL05B104KB54PNC | Basic | 24005815 | 100nF 50V X7R ±10% 0402 |  |
+| C | 100 nF 16 V X7R 0402 | 0402 | 6 | C1101 C1401 C1404 C1501 C1601 C1701 | C1525 | CL05B104KO5NNNC | Basic | 26514997 | 100nF 16V X7R ±10% 0402 |  |
+| C | 100 pF 50 V C0G 0402 | 0402 | 3 | C706 C1014 C1604 | C1546 | 0402CG101J500NT | Basic | 2380260 | 100pF 50V C0G ±5% 0402 |  |
+| C | 15 pF 0402 50 V C0G 5% | 0402 | 2 | C819 C820 | C1548 | 0402CG150J500NT | Basic | 1260033 | 15pF 50V C0G ±5% 0402 |  |
+| C | 150 pF 50 V C0G 0402 | 0402 | 1 | C1001 | C106998 | CC0402JRNPO9BN151 | Extended | 495837 | 150pF 50V NP0 ±5% 0402 |  |
+| C | 3.3 nF 50 V C0G or X7R 0402 / 0603 | 0402 | 1 | C705 | C1518207 | GRM1555C1H332JE01D | Extended | 89707 | 3.3nF 50V C0G ±5% 0402 | value text leaves a choice open: read it |
+| C | 33 pF 5% 50 V C0G 0402 | 0402 | 2 | C1305 C1315 | C1562 | 0402CG330J500NT | Basic | 1562315 | 33pF 50V C0G ±5% 0402 |  |
+| C | 4.7 uF 0402 6.3 V X5R 20% | 0402 | 4 | C801 C802 C803 C806 | C23733 | CL05A475MP5NRNC | Basic | 1858838 | 10V 4.7uF X5R ±20% 0402 |  |
+| C | 47 nF X7R 0402 | 0402 | 1 | C1012 | C880605 | TCC0402X7R473K500AT | Extended | 1246481 | 47nF 50V X7R ±10% 0402 |  |
+| C | 0.1 uF 10% 100 V X7R 0603 | 0603 | 6 | C1201 C1202 C1204 C1223 C1224 C1225 | C15725 | CL10B104KC8NNNC | Extended | 1440458 | 100V 100nF X7R ±10% 0603 |  |
+| C | 0.1 uF 10% X7R 0603 | 0603 | 1 | C1207 | C14663 | CC0603KRX7R9BB104 | Basic | 46521773 | 100nF 50V X7R ±10% 0603 |  |
+| C | 0.1 uF 10% X7R 0603, >= 25 V | 0603 | 1 | C1217 | C14663 | CC0603KRX7R9BB104 | Basic | 46521773 | 100nF 50V X7R ±10% 0603 | value text leaves a choice open: read it |
+| C | 0.1 uF 100 V X7R 0603 | 0603 | 1 | C302 | C15725 | CL10B104KC8NNNC | Extended | 1440458 | 100V 100nF X7R ±10% 0603 |  |
+| C | 0.1 uF 50 V X7R 0603 | 0603 | 3 | C501 C602 C1013 | C14663 | CC0603KRX7R9BB104 | Basic | 46521773 | 100nF 50V X7R ±10% 0603 |  |
+| C | 0.22 uF 50 V X7R 0603 | 0603 | 1 | C601 | C344195 | TCC0603X7R224K500CT | Extended | 480307 | 220nF 50V X7R ±10% 0603 |  |
+| C | 0.47 uF 50 V X7R 0603 | 0603 | 1 | C301 | C513577 | CC0603KRX7R9BB474 | Extended | 1756610 | 470nF 50V X7R ±10% 0603 |  |
+| C | 1 uF 10% X7R 0603, >= 16 V | 0603 | 1 | C1219 | C29936 | CL10B105KA8NNNC | Extended | 2681454 | 1uF 25V X7R ±10% 0603 | value text leaves a choice open: read it |
+| C | 1 uF 16 V X7R 0603 | 0603 | 1 | C1603 | C93816 | 0603B105K160NT | Extended | 633386 | 16V 1uF X7R ±10% 0603 |  |
+| C | 100 nF 10% 10 V X7R 0603 | 0603 | 2 | C134 C135 | C14663 | CC0603KRX7R9BB104 | Basic | 50349394 | 100nF 50V X7R ±10% 0603 |  |
+| C | 100 nF 10% 100 V X7R 0603 | 0603 | 7 | C112 C114 C116 C117 C126 C130 C131 | C15725 | CL10B104KC8NNNC | Extended | 1440458 | 100V 100nF X7R ±10% 0603 |  |
+| C | 100 nF 10% 25 V X7R 0603 | 0603 | 2 | C118 C119 | C14663 | CC0603KRX7R9BB104 | Basic | 50349394 | 100nF 50V X7R ±10% 0603 |  |
+| C | 100 nF 10% X7R 0603 | 0603 | 3 | C1208 C1303 C1313 | C14663 | CC0603KRX7R9BB104 | Basic | 46521773 | 100nF 50V X7R ±10% 0603 |  |
+| C | 100 pF 0603 | 0603 | 1 | C1218 | C14858 | CL10C101JB8NNNC | Basic | 5011436 | 100pF 50V C0G ±5% 0603 | dielectric not stated in the intent |
+| C | 100 pF 5% 50 V C0G 0603 | 0603 | 1 | C1215 | C14858 | CL10C101JB8NNNC | Basic | 5011436 | 100pF 50V C0G ±5% 0603 |  |
+| C | 120 pF 5% 50 V C0G 0603 | 0603 | 1 | C1222 | C107035 | CC0603JRNPO9BN121 | Extended | 991702 | 120pF 50V NP0 ±5% 0603 |  |
+| C | 2.2 nF 100 V X7R 0603 | 0603 | 1 | C1236 | C113804 | CC0603KRX7R0BB222 | Extended | 125678 | 100V 2.2nF X7R ±10% 0603 | DNP: C1236 |
+| C | 22 nF 10% 100 V X7R 0603 | 0603 | 1 | C303 | C313105 | CC0603KRX7R0BB223 | Extended | 72952 | 100V 22nF X7R ±10% 0603 |  |
+| C | 22 nF 10% X7R 0603, >= 16 V | 0603 | 2 | C1304 C1314 | C21122 | CL10B223KB8NNNC | Basic | 945680 | 22nF 50V X7R ±10% 0603 | value text leaves a choice open: read it |
+| C | 3.3 nF 10% 100 V X7R 0603 | 0603 | 1 | C603 | C113805 | CC0603KRX7R0BB332 | Extended | 21606 | 100V 3.3nF X7R ±10% 0603 |  |
+| C | 33 nF 10% 100 V X7R 0603 | 0603 | 1 | C1206 | C576851 | CC0603KRX7R0BB333 | Extended | 9120 | 100V 33nF X7R ±10% 0603 |  |
+| C | 33 pF 100 V C0G 0603, placeholder value | 0603 | 2 | C132 C133 | C576807 | CC0603JRNPO0BN330 | Extended | 22801 | 100V 33pF NP0 ±5% 0603 | value text leaves a choice open: read it; DNP: C132 C133 |
+| C | 4.7 uF 10% X7R or X6S, >= 16 V, 0603 or 0805 | 0603 | 1 | C1216 | C389010 | GRM188Z71C475KE21D | Extended | 98216 | 16V 4.7uF X7R ±10% 0603 | value text leaves a choice open: read it |
+| C | 47 nF 10% 50 V X7R 0603 | 0603 | 1 | C305 | C1622 | CL10B473KB8NNNC | Basic | 1436837 | 47nF 50V X7R ±10% 0603 |  |
+| C | 470 nF 10% 16 V X7R 0603 | 0603 | 2 | C115 C129 | C1623 | CL10B474KA8NNNC | Basic | 817738 | 25V 470nF X7R ±10% 0603 |  |
+| C | 470 pF 5% 50 V C0G 0603 | 0603 | 1 | C1220 | C106211 | CC0603JRNPO9BN471 | Extended | 169005 | 470pF 50V NP0 ±5% 0603 |  |
+| C | 6.8 nF 10% 50 V C0G or X7R 0603 | 0603 | 1 | C1221 | C162241 | GRM1885C1H682JA01D | Extended | 42355 | 50V 6.8nF C0G ±5% 0603 | value text leaves a choice open: read it |
+| C | 68 nF 10% X7R 0603, >= 16 V | 0603 | 1 | C1205 | C31658 | CL10B683KB8NNNC | Preferred | 101071 | 50V 68nF X7R ±10% 0603 | value text leaves a choice open: read it |
+| C | 0.47 uF 10% 50 V X7R 0805 | 0805 | 1 | C1203 | C13967 | CL21B474KBFNNNE | Basic | 939227 | 470nF 50V X7R ±10% 0805 |  |
+| C | 1 uF 10% 100 V X7R 0805 | 0805 | 6 | C113 C1214 C1301 C1302 C1311 C1312 | C5370002 | CC0805KKX7R0BB105 | Extended | 284307 | 100V 1uF X7R ±10% 0805 |  |
+| C | 10 uF 0805 16 V X5R 10% | 0805 | 1 | C818 | C15850 | CL21A106KAYNNNE | Basic | 3710191 | 10uF 25V X5R ±10% 0805 |  |
+| C | 10 uF 10 V X7R 0805 | 0805 | 1 | C1602 | C5189822 | CS2012X7R106M100NRE | Extended | 157941 | 10V 10uF X7R ±20% 0805 |  |
+| C | 10 uF 16 V X7R 0805 | 0805 | 1 | C1402 | C95841 | CL21B106KOQNNNE | Extended | 248832 | 10uF 16V X7R ±10% 0805 |  |
+| C | 4.7 uF 10% 25 V X7R 0805 | 0805 | 3 | C120 C121 C304 | C354262 | CC0805KKX7R8BB475 | Extended | 626597 | 25V 4.7uF X7R ±10% 0805 |  |
+| C | 0.1 uF | - | 9 | C402 C404 C407 C432 C434 C437 C467 ... (9) | C14663 | CC0603KRX7R9BB104 | Basic | 46521773 | 100nF 50V X7R ±10% 0603 | (!) no package in the intent, 0603 assumed for the lookup; dielectric not stated in the intent |
+| C | 0.22 uF | - | 2 | C401 C431 | C21120 | CL10B224KA8NNNC | Basic | 975898 | 220nF 25V X7R ±10% 0603 | (!) no package in the intent, 0603 assumed for the lookup; dielectric not stated in the intent |
+| C | 1 uF | - | 4 | C461 C462 C463 C464 | C15849 | CL10A105KB8NNNC | Basic | 16457344 | 1uF 50V X5R ±10% 0603 | (!) no package in the intent, 0603 assumed for the lookup; dielectric not stated in the intent |
+| C | 100 nF | - | 10 | C405 C406 C408 C409 C435 C436 C438 ... (10) | C14663 | CC0603KRX7R9BB104 | Basic | 46521773 | 100nF 50V X7R ±10% 0603 | (!) no package in the intent, 0603 assumed for the lookup; dielectric not stated in the intent |
+| C | 22 nF | - | 2 | C403 C433 | C21122 | CL10B223KB8NNNC | Basic | 945680 | 22nF 50V X7R ±10% 0603 | (!) no package in the intent, 0603 assumed for the lookup; dielectric not stated in the intent |
+| R | 0R 0402 | 0402 | 3 | R804 R1005 R1006 | C17168 | 0402WGF0000TCE | Basic | 11691449 | 0Ω 50V 62.5mW Thick Film Resistor ±1% ±800ppm/℃ 0402 |  |
+| R | 1.00k 0.1% 0402 or 0603 | 0402 | 1 | R1020 | C852624 | RT0402BRD071KL | Extended | 470369 | 1kΩ 50V 62.5mW Thin Film Resistor ±0.1% ±25ppm/℃ 0402 | value text leaves a choice open: read it |
+| R | 10.0k 0.1% 0402 or 0603 | 0402 | 1 | R1003 | C190095 | RT0402BRD0710KL | Extended | 1953429 | 10kΩ 50V 62.5mW Thin Film Resistor ±0.1% ±25ppm/℃ 0402 | value text leaves a choice open: read it |
+| R | 100k 1% 0402 | 0402 | 5 | R709 R1008 R1014 R1018 R1804 | C25741 | 0402WGF1003TCE | Basic | 10695066 | 100kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 | DNP: R1804 |
+| R | 10k 1% 0402 | 0402 | 15 | R504 R805 R809 R810 R902 R903 R1001 ... (15) | C25744 | 0402WGF1002TCE | Basic | 30158992 | 10kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 | DNP: R805 |
+| R | 1k 1% 0402 | 0402 | 10 | R602 R803 R806 R901 R1013 R1015 R1017 ... (10) | C11702 | 0402WGF1001TCE | Basic | 24720747 | 1kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 1k 1% 0402 (at most 3.47 mA even with Vf = 0; final value with the LED choice) | 0402 | 1 | R1805 | C11702 | 0402WGF1001TCE | Basic | 24720747 | 1kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 2.2k 1% 0402 | 0402 | 1 | R1022 | C25879 | 0402WGF2201TCE | Basic | 3857746 | 2.2kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 200k 1% 0402 | 0402 | 2 | R1009 R1604 | C25764 | 0402WGF2003TCE | Basic | 2984667 | 200kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 210k 1% 0402 | 0402 | 1 | R1601 | C2998176 | FRC0402F2103TS | Extended | 470229 | 210kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 27.4k 1% 0402 | 0402 | 1 | R702 | C5159682 | FRC0402F2742TS | Extended | 214203 | 27.4kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 27R 1% 0402 | 0402 | 2 | R807 R808 | C25100 | 0402WGF270JTCE | Extended | 549268 | 27Ω 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 3.9k 1% 0402 | 0402 | 2 | R1101 R1102 | C51721 | 0402WGF3901TCE | Preferred | 361689 | 3.9kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 330R 1% 0402 | 0402 | 1 | R1021 | C25104 | 0402WGF3300TCE | Basic | 1900214 | 330Ω 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 33R 1% 0402 | 0402 | 1 | R801 | C25105 | 0402WGF330JTCE | Basic | 3790737 | 33Ω 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 4.7k 1% 0402 | 0402 | 8 | R601 R1007 R1019 R1402 R1602 R1606 R1609 R1703 | C25900 | 0402WGF4701TCE | Basic | 11559110 | 4.7kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 47 ohm 1% 0402 | 0402 | 2 | R1607 R1608 | C25118 | 0402WGF470JTCE | Preferred | 1224398 | 47Ω 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 49.9R 1% 0402 | 0402 | 1 | R1004 | C25120 | 0402WGF499JTCE | Basic | 1008591 | 49.9Ω 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 52.3k 1% 0402 | 0402 | 1 | R1401 | C26982 | 0402WGF5232TCE | Extended | 568573 | 50V 52.3kΩ 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402 |  |
+| R | 75.0k 0.1% 0402 or 0603 | 0402 | 1 | R1002 | C319479 | AR02BTC7502 | Extended | 22072 | 25V 62.5mW 75kΩ Thin Film Resistor ±0.1% ±25ppm/℃ 0402 | value text leaves a choice open: read it |
+| R | 0R 0603 | 0603 | 9 | R129 R130 R131 R132 R133 R134 R1213 ... (9) | C21189 | 0603WAF0000T5E | Basic | 13877141 | 0Ω 100mW 75V Thick Film Resistor ±1% 0603 |  |
+| R | 1.8k 5% 0603 | 0603 | 2 | R137 R138 | C4177 | 0603WAF1801T5E | Basic | 410785 | 1.8kΩ 100mW 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 10 ohm 1% 0603 | 0603 | 2 | R502 R503 | C22859 | 0603WAF100JT5E | Basic | 5264990 | 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/℃ 0603 |  |
+| R | 100R 1% 0603 | 0603 | 1 | R1214 | C22775 | 0603WAF1000T5E | Basic | 12447455 | 100mW 100Ω 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 100k 1% 0603 | 0603 | 2 | R1207 R1222 | C25803 | 0603WAF1003T5E | Basic | 13442954 | 100kΩ 100mW 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 10R 1% 0603 | 0603 | 5 | R103 R104 R105 R106 R127 | C22859 | 0603WAF100JT5E | Basic | 5264990 | 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/℃ 0603 |  |
+| R | 10k 1% 0603 | 0603 | 15 | R115 R121 R123 R124 R125 R126 R140 ... (15) | C25804 | 0603WAF1002T5E | Basic | 38166052 | 100mW 10kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 | DNP: R140 R121 |
+| R | 133k 1% 0603 | 0603 | 1 | R118 | C2933141 | FRC0603F1333TS | Extended | 44948 | 100mW 133kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 14.3k 1% 0603 | 0603 | 1 | R1218 | C2933145 | FRC0603F1432TS | Extended | 182731 | 100mW 14.3kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 15.0k 0.1% 0603 | 0603 | 2 | R1216 R1217 | C326733 | RT0603BRD0715KL | Extended | 251151 | 100mW 15kΩ 75V Thin Film Resistor ±0.1% ±25ppm/℃ 0603 |  |
+| R | 150k 1% 0603 | 0603 | 2 | R418 R448 | C22807 | 0603WAF1503T5E | Basic | 734117 | 100mW 150kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 16.5k 1% 0603 | 0603 | 1 | R114 | C2933155 | FRC0603F1652TS | Extended | 44387 | 100mW 16.5kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 18.2k 1% 0603 | 0603 | 2 | R1302 R1312 | C2933164 | FRC0603F1822TS | Extended | 217117 | 100mW 18.2kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 1M 1% 0603 | 0603 | 1 | R202 | C22935 | 0603WAF1004T5E | Basic | 5057367 | 100mW 1MΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 1k 1% 0603 | 0603 | 7 | R603 R1203 R1206 R1209 R1227 R1305 R1315 | C21190 | 0603WAF1001T5E | Basic | 34910721 | 100mW 1kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 2.2M 1% 0603 | 0603 | 1 | R307 | C22938 | 0603WAF2204T5E | Preferred | 144859 | 100mW 2.2MΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 2.87k 1% 0603 | 0603 | 1 | R117 | C2933189 | FRC0603F2871TS | Extended | 180556 | 100mW 2.87kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 204k 0.1% 0603 | 0603 | 1 | R704 | - | - | - | - | - | (!) no in-stock row met the filters |
+| R | 220k 1% 0603 | 0603 | 3 | R305 R308 R309 | C22961 | 0603WAF2203T5E | Basic | 795797 | 100mW 220kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 226k 1% 0603 | 0603 | 1 | R120 | C103432 | RTT032263FTP | Extended | 43495 | 100mW 226kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 24.6k 0.1% 0603 | 0603 | 1 | R109 | - | - | - | - | - | (!) no in-stock row met the filters |
+| R | 24.9k 1% 0603 | 0603 | 1 | R1204 | C137761 | RC0603FR-0724K9L | Extended | 1627724 | 100mW 24.9kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 249k 1% 0603 | 0603 | 1 | R708 | C2933177 | FRC0603F2493TS | Extended | 524297 | 100mW 249kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 3.3M 1% 0603 | 0603 | 1 | R306 | C2933199 | FRC0603F3304TS | Extended | 308203 | 100mW 3.3MΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 32.0k 0.1% 0603 | 0603 | 1 | R111 | C304066 | AR03BTC3202 | Extended | 13233 | 32kΩ 50V 62.5mW Thin Film Resistor ±0.1% ±25ppm/℃ 0603 |  |
+| R | 33k 1% 0603 | 0603 | 2 | R419 R449 | C4216 | 0603WAF3302T5E | Basic | 2548740 | 100mW 33kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 357k 0.1% 0603 | 0603 | 1 | R703 | - | - | - | - | - | (!) no in-stock row met the filters |
+| R | 4.32k 1% 0603 | 0603 | 1 | R1205 | C2933221 | FRC0603F4321TS | Extended | 39150 | 100mW 4.32kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 4.7M 1% 0603 | 0603 | 1 | R311 | C23163 | 0603WAF4704T5E | Preferred | 157615 | 100mW 4.7MΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 4.7k 1% 0603 | 0603 | 10 | R113 R116 R122 R417 R447 R1211 R1220 ... (10) | C23162 | 0603WAF4701T5E | Basic | 17358591 | 100mW 4.7kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 470k 1% 0603 | 0603 | 1 | R310 | C23178 | 0603WAF4703T5E | Basic | 786737 | 100mW 470kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 47k 1% 0603 | 0603 | 2 | R416 R446 | C25819 | 0603WAF4702T5E | Basic | 4427486 | 100mW 47kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 49.9R 1% 0603 | 0603 | 1 | R1202 | C23185 | 0603WAF499JT5E | Basic | 985869 | 100mW 49.9Ω 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 49.9k 1% 0603 | 0603 | 1 | R1215 | C23184 | 0603WAF4992T5E | Basic | 1216422 | 100mW 49.9kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 5.36k 1% 0603 | 0603 | 2 | R1301 R1311 | C25973 | 0603WAF5361T5E | Extended | 24673 | 100mW 5.36kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 523k 1% 0603 | 0603 | 1 | R112 | C5126197 | FRC0603F5233TS | Extended | 113245 | 100mW 523kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 56k 1% 0603 | 0603 | 1 | R1221 | C23206 | 0603WAF5602T5E | Basic | 547135 | 100mW 56kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 6.34k 1% 0603 | 0603 | 1 | R1208 | C23087 | 0603WAF6341T5E | Extended | 34016 | 100mW 6.34kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | 63.4k 0.1% 0603 | 0603 | 1 | R108 | C2684568 | ARG03BTC6342 | Extended | 9680 | 100mW 63.4kΩ 75V Thin Film Resistor ±0.1% ±25ppm/℃ 0603 |  |
+| R | 9.09k 1% 0603 | 0603 | 1 | R119 | C2930134 | FRC0603F9091TS | Extended | 35040 | 100mW 75V 9.09kΩ Thick Film Resistor ±1% ±100ppm/℃ 0603 |  |
+| R | TBD pending the button's datasheet (may be 0 ohm), 0603 | 0603 | 1 | R1702 | - | - | - | - | - | value text leaves a choice open: read it |
+| R | TBD pending the button's datasheet, 0603 | 0603 | 1 | R1701 | - | - | - | - | - | value text leaves a choice open: read it |
+| R | 0R 0805 | 0805 | 1 | R128 | C17477 | 0805W8F0000T5E | Basic | 3420827 | 0Ω 125mW 150V Thick Film Resistor ±1% ±800ppm/℃ 0805 |  |
+| R | 121k 1% 0805 | 0805 | 1 | R705 | C2933296 | FRC0805F1213TS | Extended | 11147 | 121kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 |  |
+| R | 215k 0.1% 0805 | 0805 | 4 | R412 R413 R442 R443 | C2441256 | ARG05BTC2153N | Extended | 4906 | 125mW 150V 215kΩ Thin Film Resistor ±0.1% ±25ppm/℃ 0805 |  |
+| R | 249k 0.1% 0805 | 0805 | 1 | R110 | C7470230 | PTFR0805B249KN9 | Extended | 12351 | 130mW 150V 249kΩ Thin Film Resistor ±0.1% ±10ppm/℃ 0805 |  |
+| R | 499k 1% 0805 | 0805 | 2 | R706 R707 | C17721 | 0805W8F4993T5E | Extended | 123740 | 125mW 150V 499kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 |  |
+| R | 100k 1%, working voltage >= 100 V (1206, or 2 x 49.9k 0805) | 1206 | 1 | R201 | C17900 | 1206W4F1003T5E | Basic | 916459 | 100kΩ 200V 250mW Thick Film Resistor ±1% ±100ppm/℃ 1206 | value text leaves a choice open: read it |
+| R | 10R 1% 1206 0.75 W | 1206 | 1 | R139 | C17903 | 1206W4F100JT5E | Basic | 1508472 | 10Ω 200V 250mW Thick Film Resistor ±1% ±400ppm/℃ 1206 | (!) listing is 0.25 W, the intent asks 0.75 W: not a match; DNP: R139 |
+| R | 10k 1% 1206, 0.25 W, 200 V class | 1206 | 1 | R1226 | C17902 | 1206W4F1002T5E | Basic | 1930250 | 10kΩ 200V 250mW Thick Film Resistor ±1% ±100ppm/℃ 1206 |  |
+| R | 1M 0.1%, working voltage >= 100 V (1206, or 2 x 499k 0.1% 0805) | 1206 | 1 | R107 | C309662 | RT1206BRD071ML | Extended | 43181 | 1MΩ 200V 250mW Thin Film Resistor ±0.1% ±25ppm/℃ 1206 | value text leaves a choice open: read it |
+| R | 2.2k 1% 1206 | 1206 | 2 | R420 R450 | C2930413 | FRC1206F2201TS | Extended | 579109 | 2.2kΩ 200V 250mW Thick Film Resistor ±1% ±100ppm/℃ 1206 |  |
+| R | 3.3R 0.75 W 1206, placeholder value | 1206 | 2 | R135 R136 | C2907471 | FRC1206J3R3 TS | Extended | 639264 | 200V 250mW 3.3Ω Thick Film Resistor ±200ppm/℃ ±5% 1206 | value text leaves a choice open: read it; (!) listing is 0.25 W, the intent asks 0.75 W: not a match; DNP: R135 R136 |
+| R | 4.7k 1% 1206, 0.25 W | 1206 | 1 | R303 | C17936 | 1206W4F4701T5E | Basic | 1703511 | 200V 250mW 4.7kΩ Thick Film Resistor ±1% ±100ppm/℃ 1206 |  |
+| R | 2R 0.5 W 1210 | 1210 | 1 | R1225 | C2999610 | FRC1210F2R00TS | Extended | 229719 | 200V 2Ω 500mW Thick Film Resistor ±1% ±200ppm/℃ 1210 | DNP: R1225 |
+| R | 10 ohm | - | 4 | R402 R403 R432 R433 | C22859 | 0603WAF100JT5E | Basic | 5264990 | 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 100k 0.1% | - | 2 | R461 R463 | C122538 | RT0603BRD07100KL | Extended | 1222407 | 100kΩ 100mW 75V Thin Film Resistor ±0.1% ±25ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 100k 1% | - | 2 | R406 R436 | C25803 | 0603WAF1003T5E | Basic | 13442954 | 100kΩ 100mW 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 10k 1% | - | 2 | R405 R435 | C25804 | 0603WAF1002T5E | Basic | 38166052 | 100mW 10kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 1M 1% | - | 2 | R408 R438 | C22935 | 0603WAF1004T5E | Basic | 5057367 | 100mW 1MΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 1k 1% | - | 4 | R404 R415 R434 R445 | C21190 | 0603WAF1001T5E | Basic | 34910721 | 100mW 1kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 2.2k 1% | - | 2 | R411 R441 | C4190 | 0603WAF2201T5E | Basic | 3614120 | 100mW 2.2kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 200k 1% | - | 2 | R407 R437 | C25811 | 0603WAF2003T5E | Basic | 1462451 | 100mW 200kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 4.7k 1% | - | 4 | R409 R410 R439 R440 | C23162 | 0603WAF4701T5E | Basic | 17358591 | 100mW 4.7kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 66.5k 0.1% | - | 2 | R414 R444 | C2684569 | ARG03BTC6652 | Extended | 2593 | 100mW 66.5kΩ 75V Thin Film Resistor ±0.1% ±25ppm/℃ 0603 | (!) no package in the intent, 0603 assumed for the lookup |
+| R | 806k 0.1% | - | 1 | R462 | - | - | - | - | - | (!) no package in the intent, 0603 assumed for the lookup; (!) no in-stock row met the filters |
+| R | TBD (USB Type-C Rd; no source in the repo) | - | 2 | R1801 R1802 | - | - | - | - | - | (!) no package in the intent, 0603 assumed for the lookup; value text leaves a choice open: read it |
+| R | TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342) | - | 1 | R802 | - | - | - | - | - | (!) no package in the intent, 0603 assumed for the lookup; value text leaves a choice open: read it |
+
+## 4. What is missing
+
+### 4.1 Footprints that do not exist yet (to draw or to edit)
+| Part | Refs | What to do | Drawing |
+|---|---|---|---|
+| Keystone 3557-2 fuse holder | F301 | draw: 4 holes dia 1.60 on 13.5 x 3.4, body 19.8 x 6.8 | keystone_3568.pdf p.1 (catalogue p.42), "Mounting detail" of Cat. No. 3557-2 |
+| CSS2H-2512R-1L00F | R501 | draw: pads 1.80 x 3.40, gap 3.40, sense taps from the inner edges | css2h-2512.pdf p.2 |
+| WSL25122L000FEA | R401, R431 | draw: pads 3.05 x 3.68, gap 1.27 (confirm the merged table cells on the page) | wsl.pdf p.2 |
+| WSL25125L000FEA | R101, R102 | draw: pads 2.11 x 3.68, gap 3.18 | wsl.pdf p.2 |
+| MWSA1004S-3R3MT | L1001 | edit the imported footprint: pads 4.1 x 4.1, gap 5.4 | mwsa1004s.pdf p.2 |
+| AOTA-B201610S3R3-101-T | L801 | swap the two pad numbers (dot end = pad 1) or change the intent by a decision | aota-b201610s3r3-101-t.pdf p.4, tape on p.6 |
+| Load pad pairs | TP111, TP1001, TP1202 | pad size is a layout decision (8.5 A, 5 A, 2.2 A) | none |
+| Links and selector | JP101, JP1002, JP1201 | no part chosen | none |
+
+Swaps to a KiCad standard footprint (nothing to draw): LM5163DDAR, TPS16630PWPR, Molex 43045-0200, 0451010.MRL, FSV12100V, PESD5V0S1BL: the names are in section 2.
+
+### 4.2 Parts with no LCSC number in the intent
+Molex 39-30-1060 (J201), JST BM02B / BM04B / BM05B / BM06B / BM07B-GHS-TBT (J101, J402, J432, J1601, J1401, J1701, J1402), INA228AIDGSR (U501), BZT52C12 (D202),
+the Keystone 3557-2 holder (not in the JLC lookup; C3661987 is the fuse), and every part marked TBD in group F: Q401, Q402, Q431, Q432, J401, J431, JP101, JP1002, JP1201, BT901,
+SW1801, SW1802, D1802, R701, C704, R1201, R1212, C1403, D1201, D1202, D1203, D1204, D1301, D1302. R802, R1801, R1802, R1701, R1702 have no value yet.
+Molex 43045-1401 has an LCSC number (C587604) but LCSC has no drawing for it: Copper refused the import, the KiCad 43045-1400 footprint is used.
+
+### 4.3 Passive values with no candidate, or a candidate that does not meet the text
+- 204k 0.1% 0603
+- 24.6k 0.1% 0603
+- 357k 0.1% 0603
+- 806k 0.1%
+- "3.3R 0.75 W 1206" and "10R 1% 1206 0.75 W": the lookup only returns 0.25 W parts in 1206. A 0.75 W part in 1206 has to be searched by series, or the package changed.
+- Passives in block B4 and a few others carry no package at all (two NOT CHECKED rows in group G).
+
+### 4.4 No datasheet drawing to check against
+- Land pattern not in the repo: 5.0SMDJ54CA and SMDJ16A (Brightking sheets have none; Littelfuse's SMC pad table was used for SMDJ15CA), CL31B106KBHNNNE, HMK325 (both), GRM32ER71E226KE15L,
+  both OS-CON capacitors (Panasonic gives terminals only), TLV8802 DGK and BAS21 / BSS84L / MMBT3904L (the outline pages were not extracted into the datasheet files).
+- V1FM10 is named in F-34 as a footprint trap but is no longer in the intent: the bootstrap diodes D101 / D102 are PMEG10010ELRX. Its file `state/datasheets/v1fm10.md` is unused.
+
+### 4.5 Things to know when the library is used
+- **The intent changed while this audit ran** (B01, B03, B04 at 00:21 to 00:23 on 30 Nov: 553 to 571 components; BAS21, ADS1115, two more BM02B headers, new 0603 / 1206 values). This file follows the newer intent.
+- Imported symbols with unnamed pins, not to be used: `100SXV15M_C542593`, `FSV12100V_C895434`, `MMBT3904LT1G_C81464`, `430450200_C122431`. The table names the KiCad symbol to use instead.
+- One package, several imported drawings: TI DDF (three), TI DBZ (two), TI DBV-5 (two), SRP1265A (two). The table says which one to keep.
+- No imported footprint has thermal vias in its exposed pad (BQ25756, LM5123, LM74910, LM5163, TPS16630): add them at layout from the datasheet pages cited.
+- Footprint anchor is the pad-pattern centre, not the body centre, on BSC014N06NS (0.88 mm), SQJA36EP, NTMFS5C670NL and TPS16630 (imported): use the courtyard, not the anchor, when planning positions.
+- Every imported footprint is drawn in the supplier's orientation (pin 1 often at lower left or lower right, not KiCad's upper left). Rotation in the placement file must be checked in the fab's preview, most of all for L801, the polarised capacitors and the diodes.
+- JLC class as returned by the lookup: every imported part is Extended except W25Q128JVSIQ (Basic).
+- Seated height of F301 (fuse in its holder) is not on any drawing: 8.4 to 15.0 mm.
 
