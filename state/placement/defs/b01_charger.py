@@ -181,5 +181,25 @@ def build(variant):
     return m
 
 
+def ts2():
+    """Round 7, PROVISIONAL (state/calcs/two_pack_a.md section 6, H3): window comparator for the second pack's NTC, its divider and threshold string,
+    and the lead-protection parts of both pack-A NTC leads. None of these references is in the intent (modlib.PROVISIONAL). A small strip that
+    stands beside the charger as near its TS pin (U101 pin 8) as the packing allows; OUTA / OUTB go to CHG_TS on a lane."""
+    m = Module("b01_ts2", "B01", "PROVISIONAL: pack A2 temperature window comparator (TLV7022), divider, threshold string, NTC lead protection (two_pack_a.md section 6)")
+    m.at("U102", 0, 0, 0, "window comparator: outputs (pins 1, 7) wire-ORed onto CHG_TS")
+    m.hug("C139", "U102", 8, "supply bypass at pin 8 (tlv7022.md section 9 item 1)")
+    m.decouple("C139", "U102", "8 VCC", "N", 2.0)
+    u = m.rect("U102")
+    box = (u[0] - 9.0, u[1] - 1.6, u[2] + 9.0, u[3] + 1.6)
+    m.fill(["R143", "R144", "R145"], box, "threshold string REGN -> HI -> LO -> GND at the comparator's reference inputs (pins 3, 6)", None, (u[2] + 1.0, (u[1] + u[3]) / 2))
+    m.fill(["R141", "R142", "R148", "D142", "R149"], box, "A2 divider at the signal inputs (pins 2, 5); lead A2 series resistors and clamp", None, (u[0] - 1.0, (u[1] + u[3]) / 2))
+    m.fill(["R146", "R147", "D141"], box, "lead A1 series resistors and clamp (placeholders: the node split of CHG_TS is not designed)", None, (u[2] + 6.0, (u[1] + u[3]) / 2))
+    bx = m.box(list(m.parts))
+    m.port("CHG_TS / CHG_REGN to the charger (U101 pins 8 / 24), CHG_TS2_IN from J102", m.parts["U102"]["x"], bx[1], "S")
+    m.note("PROVISIONAL module: every part is in modlib.PROVISIONAL with the row of two_pack_a.md section 6 it comes from. Threshold values, the comparator's input polarity and the lead protection are NOT designed; sizes are 0603 / SOD-123W stand-ins.")
+    m.need("Beside the charger, as near U101 pin 8 (TS) and pin 24 (REGN) as the packing allows; a quiet lane for CHG_TS, CHG_REGN and CHG_TS2_IN.")
+    return m
+
+
 def modules():
-    return [build("a")]   # variant b (same-side exits, second round) is withdrawn: with the real pin order the IC side cannot face the hub, see the module note
+    return [build("a"), ts2()]   # variant b (same-side exits, second round) is withdrawn: with the real pin order the IC side cannot face the hub, see the module note

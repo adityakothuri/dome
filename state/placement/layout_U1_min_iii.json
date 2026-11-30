@@ -1,0 +1,3005 @@
+{
+ "option": "U1_min_iii",
+ "arrangement": "P",
+ "board": {
+  "w": 174.0,
+  "h": 93.0
+ },
+ "one_sided": false,
+ "title": "outline U1, variant iii, band depth 93 mm (reduced scope)",
+ "modules": [
+  {
+   "id": "conn_pv",
+   "module": "conn_pv",
+   "xb": 3.0,
+   "yb": 2.5,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "PV header on the right short end (plug leaves toward Xb < 0), Yb 2.5..17.3 of the 0..18 plug-clear stretch; 2.5 mm up so that the +5V_PI bus can pass between it and the leg corner"
+  },
+  {
+   "id": "pv",
+   "module": "b02_pv",
+   "xb": 0.75,
+   "yb": 21.5,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "PV protection directly above the PV header and under the charger's PV corner. It cannot stand on the right leg: no 3.25 mm strip passes the corner between the PV header and the leg's inner edge"
+  },
+  {
+   "id": "charger",
+   "module": "b01_charger_a",
+   "xb": 0.8,
+   "yb": 45.25,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "charger across the top right, in the band: PV in at its right end, output at its lower left corner"
+  },
+  {
+   "id": "pi",
+   "module": "b10_pi_a",
+   "xb": -3.85,
+   "yb": -29.85,
+   "rot": 270,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi regulator at the top of the right leg: +5V_PI leaves at its upper left corner, 20 mm from the Pi header's pins"
+  },
+  {
+   "id": "aon",
+   "module": "b07_aon",
+   "xb": -0.3,
+   "yb": -49.9,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "always-on 3.3 V on the right leg (0.15 A in and out: lanes only), 3 mm from the Pi regulator"
+  },
+  {
+   "id": "conn_pi",
+   "module": "conn_pi",
+   "xb": 27.0,
+   "yb": 4.5,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi harness header at the right end of the lower stretch, 20 mm from the Pi regulator on the right leg"
+  },
+  {
+   "id": "conn_dockR",
+   "module": "conn_dock",
+   "xb": 54.16,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock R header left of the Pi harness header",
+   "instance": "R"
+  },
+  {
+   "id": "conn_starlink",
+   "module": "conn_starlink",
+   "xb": 61.56,
+   "yb": 0.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink header on the lower stretch"
+  },
+  {
+   "id": "conn_battery",
+   "module": "conn_battery",
+   "xb": 76.9,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A1 header",
+   "instance": "1"
+  },
+  {
+   "id": "conn_battery2",
+   "module": "conn_battery",
+   "xb": 88.16,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A2 header (PROVISIONAL J321), 1 mm from A1; ends at Xb 98.42",
+   "instance": "2"
+  },
+  {
+   "id": "pisig",
+   "module": "b11_pi_sig",
+   "xb": -15.2,
+   "yb": -25.0,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi harness signal cluster upright on the right leg beside the Pi regulator (lanes to the header on inner 2)"
+  },
+  {
+   "id": "in1",
+   "module": "b03_in",
+   "xb": 78.7,
+   "yb": 29.4,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A1 input stage above its header",
+   "instance": "1"
+  },
+  {
+   "id": "in2",
+   "module": "b03_in",
+   "xb": 101.66,
+   "yb": 29.4,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A2 input stage (PROVISIONAL) beside the first",
+   "instance": "2"
+  },
+  {
+   "id": "bar",
+   "module": "b03_bar",
+   "xb": 78.7,
+   "yb": 55.22,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "bank bar above the stages: both bank nodes land on its lane from below, shunt at its right end toward the charger output"
+  },
+  {
+   "id": "switch",
+   "module": "b12_switch",
+   "xb": 83.7,
+   "yb": 77.45,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink input switch directly above the bank bar's load exit"
+  },
+  {
+   "id": "boost",
+   "module": "b12_boost_a",
+   "xb": 116.9,
+   "yb": 62.85,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "30 V boost across the top left: input at its right end beside the switch"
+  },
+  {
+   "id": "ntc1",
+   "module": "b03_ntc",
+   "xb": 98.8,
+   "yb": 0.8,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "pack A1 NTC header left of the battery headers",
+   "instance": "1"
+  },
+  {
+   "id": "ntc2",
+   "module": "b03_ntc",
+   "xb": 98.8,
+   "yb": 7.65,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "pack A2 NTC header (PROVISIONAL J102) above it",
+   "instance": "2"
+  },
+  {
+   "id": "port1",
+   "module": "b04_port",
+   "xb": 42.2,
+   "yb": 25.6,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "port 1 in the free zone under the charger above the dock R header: bank feed in at its left end beside the charger output, PORT+ out at its right end and round to the dock pin",
+   "instance": "1"
+  },
+  {
+   "id": "conn_dockL",
+   "module": "conn_dock",
+   "xb": 148.75,
+   "yb": 13.6,
+   "rot": 270,
+   "mirror": false,
+   "side": "top",
+   "why": "dock L header on the left short end, Yb 13.6..20.0 of the 0..20 stretch",
+   "instance": "L"
+  },
+  {
+   "id": "port2",
+   "module": "b04_port",
+   "xb": 142.5,
+   "yb": 20.3,
+   "rot": 270,
+   "mirror": false,
+   "side": "top",
+   "why": "port 2 upright above the dock L header: bank feed in at its top, PORT+ out at its foot onto the header's pin",
+   "instance": "2"
+  },
+  {
+   "id": "shared",
+   "module": "b04_shared",
+   "xb": -14.0,
+   "yb": -59.2,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "port references at the foot of the right leg"
+  },
+  {
+   "id": "button",
+   "module": "ui_button",
+   "xb": 161.2,
+   "yb": 20.3,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "button header at the left end"
+  },
+  {
+   "id": "audiomoth",
+   "module": "ui_audiomoth",
+   "xb": 158.7,
+   "yb": -13.7,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "AudioMoth port across the top of the left leg"
+  },
+  {
+   "id": "coin",
+   "module": "ui_coin",
+   "xb": 148.0,
+   "yb": -31.3,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "coin cell clip on the left leg, its 20 mm slide path below it on the leg"
+  },
+  {
+   "id": "ts2",
+   "module": "b01_ts2",
+   "xb": 156.0,
+   "yb": -59.1,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "PROVISIONAL pack A2 comparator strip at the foot of the left leg: no free place beside the charger at this depth (its TS pin is on the charger's top edge); lanes only"
+  },
+  {
+   "id": "mcu",
+   "module": "b08_mcu",
+   "xb": 163.9,
+   "yb": -59.2,
+   "rot": 90,
+   "mirror": false,
+   "side": "bottom",
+   "why": "MCU UNDER the left leg (10 mm clear there; 2.2 mm tall), upright along the outer edge so that the foot screw at the inner corner keeps its post; nothing on that leg carries over 1 A"
+  },
+  {
+   "id": "usb",
+   "module": "ui_usb",
+   "xb": 110.0,
+   "yb": 0.8,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "service USB-C at the lower edge left of the battery headers (the MCU's place in variant i)"
+  },
+  {
+   "id": "sht",
+   "module": "b15_sht40",
+   "xb": 169.6,
+   "yb": 56.5,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "humidity sensor on the left short edge, 5 mm above the vent"
+  }
+ ],
+ "reserved": [
+  {
+   "id": "tp_mcu",
+   "xb0": 171.0,
+   "yb0": -52.0,
+   "xb1": 188.5,
+   "yb1": -46.25,
+   "side": "top",
+   "h": 0,
+   "relays": "mcu",
+   "what": "top-side test pads and SWD pads of the MCU, through-connected; on the top of the leg's foot over the MCU block, beside the comparator strip"
+  }
+ ],
+ "dropped": [
+  "ui_env",
+  "b13_spares",
+  "conn_spare"
+ ],
+ "unplaced": [],
+ "no_lead": [],
+ "screws": [
+  {
+   "id": "H1",
+   "xb": -12.5,
+   "yb": -47.0,
+   "nominal": [
+    -12.5,
+    -56.5
+   ],
+   "moved_mm": 9.5,
+   "note": "offered (-12.5, -56.5), MOVED 9.5 mm to a free place"
+  },
+  {
+   "id": "H2",
+   "xb": 23.5,
+   "yb": -56.5,
+   "nominal": [
+    23.5,
+    -56.5
+   ],
+   "moved_mm": 0.0,
+   "note": "offered position"
+  },
+  {
+   "id": "H3",
+   "xb": 150.5,
+   "yb": -56.5,
+   "nominal": [
+    150.5,
+    -56.5
+   ],
+   "moved_mm": 0.0,
+   "note": "offered position"
+  },
+  {
+   "id": "H6",
+   "xb": 170.5,
+   "yb": 10.0,
+   "nominal": [
+    170.5,
+    22.0
+   ],
+   "moved_mm": 12.0,
+   "note": "offered (170.5, 22.0), MOVED 12.0 mm to a free place"
+  },
+  {
+   "id": "H7",
+   "xb": 15.5,
+   "yb": 89.5,
+   "nominal": [
+    3.5,
+    89.5
+   ],
+   "moved_mm": 12.0,
+   "note": "offered (3.5, 89.5), MOVED 12.0 mm to a free place"
+  },
+  {
+   "id": "H8",
+   "xb": 81.5,
+   "yb": 89.5,
+   "nominal": [
+    87.0,
+    89.5
+   ],
+   "moved_mm": 5.5,
+   "note": "offered (87.0, 89.5), MOVED 5.5 mm to a free place"
+  },
+  {
+   "id": "H9",
+   "xb": 170.5,
+   "yb": 83.0,
+   "nominal": [
+    170.5,
+    89.5
+   ],
+   "moved_mm": 6.5,
+   "note": "offered (170.5, 89.5), MOVED 6.5 mm to a free place"
+  },
+  {
+   "id": "P1",
+   "xb": 102.0,
+   "yb": 18.0,
+   "nominal": [
+    102.0,
+    18.0
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (85, 3) at 85.6 mm)"
+  },
+  {
+   "id": "P2",
+   "xb": 26.5,
+   "yb": 21.5,
+   "nominal": [
+    26.5,
+    21.5
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (28, 17) at 73.6 mm)"
+  },
+  {
+   "id": "P3",
+   "xb": 124.0,
+   "yb": 59.0,
+   "nominal": [
+    124.0,
+    59.0
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (124, 63) at 50.1 mm)"
+  },
+  {
+   "id": "P4",
+   "xb": -3.0,
+   "yb": -3.5,
+   "nominal": [
+    -3.0,
+    -3.5
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (-16, 0) at 47.1 mm)"
+  },
+  {
+   "id": "P5",
+   "xb": 186.5,
+   "yb": -18.5,
+   "nominal": [
+    186.5,
+    -18.5
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (190, -32) at 46.3 mm)"
+  },
+  {
+   "id": "P6",
+   "xb": 67.0,
+   "yb": 47.5,
+   "nominal": [
+    67.0,
+    47.5
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (65, 46) at 45.6 mm)"
+  }
+ ],
+ "rests": [
+  {
+   "id": "R1",
+   "xb": 61.16,
+   "yb": 25.75,
+   "for": "conn_dockR"
+  },
+  {
+   "id": "R2",
+   "xb": 75.9,
+   "yb": 20.25,
+   "for": "conn_battery"
+  }
+ ],
+ "lid_blocks": [
+  {
+   "name": "charger: charger buck leg Q101 + Q102",
+   "xb0": 17.11,
+   "yb0": 64.74,
+   "xb1": 29.86,
+   "yb1": 70.84,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q101",
+    "Q102"
+   ],
+   "area_mm2": 77.8
+  },
+  {
+   "name": "charger: charger boost leg Q103 + Q104",
+   "xb0": 47.73,
+   "yb0": 64.74,
+   "xb1": 59.18,
+   "yb1": 70.84,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q103",
+    "Q104"
+   ],
+   "area_mm2": 69.8
+  },
+  {
+   "name": "boost: boost pair Q1203 + Q1204",
+   "xb0": 137.53,
+   "yb0": 63.3,
+   "xb1": 143.69,
+   "yb1": 74.61,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q1203",
+    "Q1204"
+   ],
+   "area_mm2": 69.6
+  }
+ ],
+ "lid_steps": [
+  {
+   "name": "charger: charger buck leg Q101 + Q102",
+   "fets": [
+    "Q101",
+    "Q102"
+   ],
+   "inner": {
+    "xb0": 17.11,
+    "yb0": 64.73,
+    "xb1": 29.87,
+    "yb1": 70.84,
+    "clear_mm": 2.0,
+    "pad_mm": 0.8,
+    "touches": "the tops of Q101 and Q102 (1.20 mm)",
+    "area_mm2": 77.8
+   },
+   "outer": {
+    "xb0": 10.11,
+    "yb0": 60.23,
+    "xb1": 30.11,
+    "yb1": 75.09,
+    "clear_mm": 3.5,
+    "pad_mm": 1.4,
+    "touches": "the ceramics beside the FETs (tallest 2.10 mm) and the copper between them",
+    "area_mm2": 297.0
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  },
+  {
+   "name": "charger: charger boost leg Q103 + Q104",
+   "fets": [
+    "Q103",
+    "Q104"
+   ],
+   "inner": {
+    "xb0": 47.73,
+    "yb0": 64.73,
+    "xb1": 59.19,
+    "yb1": 70.84,
+    "clear_mm": 2.0,
+    "pad_mm": 0.8,
+    "touches": "the tops of Q103 and Q104 (1.20 mm)",
+    "area_mm2": 69.9
+   },
+   "outer": {
+    "xb0": 46.23,
+    "yb0": 60.23,
+    "xb1": 66.19,
+    "yb1": 75.09,
+    "clear_mm": 3.5,
+    "pad_mm": 1.7,
+    "touches": "the ceramics beside the FETs (tallest 1.80 mm) and the copper between them",
+    "area_mm2": 296.3
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  },
+  {
+   "name": "boost: boost pair Q1203 + Q1204",
+   "fets": [
+    "Q1203",
+    "Q1204"
+   ],
+   "inner": {
+    "xb0": 137.53,
+    "yb0": 63.3,
+    "xb1": 143.69,
+    "yb1": 74.62,
+    "clear_mm": 2.0,
+    "pad_mm": 0.9,
+    "touches": "the tops of Q1203 and Q1204 (1.10 mm)",
+    "area_mm2": 69.7
+   },
+   "outer": {
+    "xb0": 137.28,
+    "yb0": 59.05,
+    "xb1": 152.19,
+    "yb1": 78.86,
+    "clear_mm": 3.5,
+    "pad_mm": 1.4,
+    "touches": "the ceramics beside the FETs (tallest 2.10 mm) and the copper between them",
+    "area_mm2": 295.4
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  }
+ ],
+ "via_fields": [
+  {
+   "id": "F01",
+   "net": "BAT_BANK",
+   "amps": 12.0,
+   "xb0": 93.75,
+   "yb0": 61.5,
+   "xb1": 97.75,
+   "yb1": 64.5,
+   "vias": 12,
+   "for": "BAT_BANK_P1, from end (bottom to the pad of D301)"
+  },
+  {
+   "id": "F02",
+   "net": "BAT_BANK",
+   "amps": 12.0,
+   "xb0": 75.0,
+   "yb0": 37.25,
+   "xb1": 78.0,
+   "yb1": 41.25,
+   "vias": 12,
+   "for": "BAT_BANK_P1, to end (bottom to the pad of R401)"
+  },
+  {
+   "id": "F03",
+   "net": "BAT_BANK",
+   "amps": 6.0,
+   "xb0": 140.25,
+   "yb0": 49.25,
+   "xb1": 143.25,
+   "yb1": 51.25,
+   "vias": 6,
+   "for": "BAT_BANK_P2_B, to end (bottom to the pad of R431)"
+  },
+  {
+   "id": "F04",
+   "net": "P1_PORT",
+   "amps": 6.0,
+   "xb0": 47.5,
+   "yb0": 36.75,
+   "xb1": 48.5,
+   "yb1": 42.75,
+   "vias": 6,
+   "for": "PORT1_B, from end (bottom to the pad of R412)"
+  },
+  {
+   "id": "F02",
+   "net": "VLOAD",
+   "amps": 2.7,
+   "xb0": -7.0,
+   "yb0": -17.0,
+   "xb1": -4.0,
+   "yb1": -16.0,
+   "vias": 3,
+   "for": "VLOAD_PI, to end (bottom to the pad of C1009)"
+  },
+  {
+   "id": "F03",
+   "net": "SL_OUT",
+   "amps": 2.2,
+   "xb0": 164.5,
+   "yb0": 87.75,
+   "xb1": 165.5,
+   "yb1": 90.75,
+   "vias": 3,
+   "for": "SL_OUT, from end (inner2 to the pad of JP1201)"
+  },
+  {
+   "id": "G_BATA_1",
+   "net": "GND",
+   "amps": 7.0,
+   "xb0": 74.5,
+   "yb0": 29.75,
+   "xb1": 78.5,
+   "yb1": 31.75,
+   "vias": 7,
+   "for": "ground end of the return of BATA"
+  },
+  {
+   "id": "G_BATA2_1",
+   "net": "GND",
+   "amps": 7.0,
+   "xb0": 99.5,
+   "yb0": 31.25,
+   "xb1": 101.5,
+   "yb1": 35.25,
+   "vias": 7,
+   "for": "ground end of the return of BATA2"
+  },
+  {
+   "id": "G_PV_POS_0",
+   "net": "GND",
+   "amps": 7.3,
+   "xb0": 9.0,
+   "yb0": 37.0,
+   "xb1": 13.0,
+   "yb1": 39.0,
+   "vias": 8,
+   "for": "ground end of the return of PV_POS"
+  },
+  {
+   "id": "G_PV_POS_1",
+   "net": "GND",
+   "amps": 7.3,
+   "xb0": 6.5,
+   "yb0": 45.0,
+   "xb1": 10.5,
+   "yb1": 47.0,
+   "vias": 8,
+   "for": "ground end of the return of PV_POS"
+  },
+  {
+   "id": "G_PV_CONN_P_0",
+   "net": "GND",
+   "amps": 7.3,
+   "xb0": 11.0,
+   "yb0": -2.0,
+   "xb1": 15.0,
+   "yb1": 0.0,
+   "vias": 8,
+   "for": "ground end of the return of PV_CONN_P"
+  },
+  {
+   "id": "G_PV_CONN_P_1",
+   "net": "GND",
+   "amps": 7.3,
+   "xb0": 19.5,
+   "yb0": 17.0,
+   "xb1": 21.5,
+   "yb1": 21.0,
+   "vias": 8,
+   "for": "ground end of the return of PV_CONN_P"
+  },
+  {
+   "id": "G_PV_NEG_0",
+   "net": "GND",
+   "amps": 7.3,
+   "xb0": 19.5,
+   "yb0": 17.0,
+   "xb1": 23.5,
+   "yb1": 19.0,
+   "vias": 8,
+   "for": "ground end of the return of PV_NEG"
+  },
+  {
+   "id": "G_PV_NEG_1",
+   "net": "GND",
+   "amps": 7.3,
+   "xb0": 18.0,
+   "yb0": 33.0,
+   "xb1": 22.0,
+   "yb1": 35.0,
+   "vias": 8,
+   "for": "ground end of the return of PV_NEG"
+  },
+  {
+   "id": "G_VBAT_SYS_0",
+   "net": "GND",
+   "amps": 8.0,
+   "xb0": 77.5,
+   "yb0": 52.0,
+   "xb1": 81.5,
+   "yb1": 54.0,
+   "vias": 8,
+   "for": "ground end of the return of VBAT_SYS"
+  },
+  {
+   "id": "G_VBAT_SYS_1",
+   "net": "GND",
+   "amps": 8.0,
+   "xb0": 77.5,
+   "yb0": 52.75,
+   "xb1": 81.5,
+   "yb1": 54.75,
+   "vias": 8,
+   "for": "ground end of the return of VBAT_SYS"
+  },
+  {
+   "id": "G_BANK_A1_0",
+   "net": "GND",
+   "amps": 7.0,
+   "xb0": 99.25,
+   "yb0": 46.75,
+   "xb1": 101.25,
+   "yb1": 50.75,
+   "vias": 7,
+   "for": "ground end of the return of BANK_A1"
+  },
+  {
+   "id": "G_BANK_A1_1",
+   "net": "GND",
+   "amps": 7.0,
+   "xb0": 99.25,
+   "yb0": 59.75,
+   "xb1": 100.25,
+   "yb1": 66.75,
+   "vias": 7,
+   "for": "ground end of the return of BANK_A1"
+  },
+  {
+   "id": "G_BANK_A2_0",
+   "net": "GND",
+   "amps": 7.0,
+   "xb0": 118.75,
+   "yb0": 55.5,
+   "xb1": 119.75,
+   "yb1": 62.5,
+   "vias": 7,
+   "for": "ground end of the return of BANK_A2"
+  },
+  {
+   "id": "G_BANK_A2_1",
+   "net": "GND",
+   "amps": 7.0,
+   "xb0": 99.25,
+   "yb0": 59.75,
+   "xb1": 100.25,
+   "yb1": 66.75,
+   "vias": 7,
+   "for": "ground end of the return of BANK_A2"
+  },
+  {
+   "id": "G_BAT_BANK_P1_0",
+   "net": "GND",
+   "amps": 12.0,
+   "xb0": 88.0,
+   "yb0": 55.5,
+   "xb1": 92.0,
+   "yb1": 58.5,
+   "vias": 12,
+   "for": "ground end of the return of BAT_BANK_P1"
+  },
+  {
+   "id": "G_BAT_BANK_P1_1",
+   "net": "GND",
+   "amps": 12.0,
+   "xb0": 74.5,
+   "yb0": 34.0,
+   "xb1": 78.5,
+   "yb1": 37.0,
+   "vias": 12,
+   "for": "ground end of the return of BAT_BANK_P1"
+  },
+  {
+   "id": "G_SL_VIN_0",
+   "net": "GND",
+   "amps": 7.5,
+   "xb0": 106.0,
+   "yb0": 84.5,
+   "xb1": 110.0,
+   "yb1": 86.5,
+   "vias": 8,
+   "for": "ground end of the return of SL_VIN"
+  },
+  {
+   "id": "G_SL_VIN_1",
+   "net": "GND",
+   "amps": 7.5,
+   "xb0": 116.5,
+   "yb0": 81.5,
+   "xb1": 120.5,
+   "yb1": 83.5,
+   "vias": 8,
+   "for": "ground end of the return of SL_VIN"
+  },
+  {
+   "id": "G_BAT_BANK_P2_0",
+   "net": "GND",
+   "amps": 12.0,
+   "xb0": 99.5,
+   "yb0": 60.0,
+   "xb1": 100.5,
+   "yb1": 72.0,
+   "vias": 12,
+   "for": "ground end of the return of BAT_BANK_P2 + BAT_BANK_P2_B"
+  },
+  {
+   "id": "G_BAT_BANK_P2_1",
+   "net": "GND",
+   "amps": 12.0,
+   "xb0": 141.0,
+   "yb0": 56.5,
+   "xb1": 145.0,
+   "yb1": 59.5,
+   "vias": 12,
+   "for": "ground end of the return of BAT_BANK_P2 + BAT_BANK_P2_B"
+  },
+  {
+   "id": "G_PORT1_0",
+   "net": "GND",
+   "amps": 12.0,
+   "xb0": 36.25,
+   "yb0": 40.5,
+   "xb1": 40.25,
+   "yb1": 43.5,
+   "vias": 12,
+   "for": "ground end of the return of PORT1 + PORT1_B"
+  },
+  {
+   "id": "G_PORT2_0",
+   "net": "GND",
+   "amps": 12.0,
+   "xb0": 141.5,
+   "yb0": 14.0,
+   "xb1": 145.5,
+   "yb1": 17.0,
+   "vias": 12,
+   "for": "ground end of the return of PORT2"
+  },
+  {
+   "id": "G_5V_PI_0",
+   "net": "GND",
+   "amps": 5.0,
+   "xb0": 23.5,
+   "yb0": -7.5,
+   "xb1": 24.5,
+   "yb1": -2.5,
+   "vias": 5,
+   "for": "ground end of the return of 5V_PI"
+  },
+  {
+   "id": "G_SL_OUT_0",
+   "net": "GND",
+   "amps": 2.2,
+   "xb0": 166.5,
+   "yb0": 87.25,
+   "xb1": 169.5,
+   "yb1": 88.25,
+   "vias": 3,
+   "for": "ground end of the return of SL_OUT"
+  },
+  {
+   "id": "G_VLOAD_PI_0",
+   "net": "GND",
+   "amps": 2.7,
+   "xb0": 93.75,
+   "yb0": 64.75,
+   "xb1": 94.75,
+   "yb1": 67.75,
+   "vias": 3,
+   "for": "ground end of the return of VLOAD_PI"
+  },
+  {
+   "id": "G_VLOAD_PI_1",
+   "net": "GND",
+   "amps": 2.7,
+   "xb0": -6.5,
+   "yb0": -15.75,
+   "xb1": -5.5,
+   "yb1": -12.75,
+   "vias": 3,
+   "for": "ground end of the return of VLOAD_PI"
+  }
+ ],
+ "pedestals": [
+  {
+   "xb0": 30.7,
+   "yb0": 61.89,
+   "xb1": 45.7,
+   "yb1": 75.69,
+   "clear": 7.5,
+   "what": "charger inductor L101: pedestal underside 7.5 mm above the board, 1.0 mm pad on the 6.5 mm inductor (thermal.md assumes 1.0); the FET pairs have their own stepped lid blocks"
+  },
+  {
+   "xb0": 121.54,
+   "yb0": 62.52,
+   "xb1": 136.54,
+   "yb1": 76.33,
+   "clear": 7.5,
+   "what": "boost inductor L1201: pedestal underside 7.5 mm above the board, 1.0 mm pad on the 6.5 mm inductor (thermal.md assumes 1.0); the FET pairs have their own stepped lid blocks"
+  }
+ ],
+ "bosses": [
+  [
+   28.75,
+   37.75
+  ],
+  [
+   128.75,
+   137.75
+  ]
+ ],
+ "star_ground": {
+  "xb": 79.85,
+  "yb": 17.57,
+  "why": "at the battery minus pin (back row): every return meets here (CRITIC H2)"
+ },
+ "leads": [
+  {
+   "module": "audiomoth",
+   "ref": "J1401",
+   "what": "AudioMoth M8 lead",
+   "start": [
+    195.0,
+    27.0
+   ]
+  },
+  {
+   "module": "audiomoth",
+   "ref": "J1402",
+   "what": "Pi-USB cable to the AudioMoth port",
+   "start": [
+    110.0,
+    0.0
+   ]
+  },
+  {
+   "module": "port2",
+   "ref": "J432",
+   "what": "wing L NTC pair (with the dock L lead)",
+   "start": [
+    159.875,
+    0.0
+   ]
+  },
+  {
+   "module": "port1",
+   "ref": "J402",
+   "what": "wing R NTC pair (with the dock R lead)",
+   "start": [
+    57.35999999999999,
+    0.0
+   ]
+  },
+  {
+   "module": "in1",
+   "ref": "J101",
+   "what": "pack-A NTC pair (with the battery leads)",
+   "start": [
+    82.03000000000002,
+    0.0
+   ]
+  },
+  {
+   "module": "in2",
+   "ref": "J102",
+   "what": "pack-A2 NTC pair (with the second pack's leads; PROVISIONAL header)",
+   "start": [
+    93.29,
+    0.0
+   ]
+  },
+  {
+   "module": "button",
+   "ref": "J1701",
+   "what": "panel button lead",
+   "start": [
+    195.0,
+    54.0
+   ]
+  }
+ ],
+ "corridors": [
+  {
+   "id": "PV_CONN_P",
+   "net": "PV_CONN_P",
+   "layer": "top",
+   "amps": 7.3,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 13.375,
+     "yb0": 0.375,
+     "xb1": 16.625,
+     "yb1": 5.375,
+     "flow": "y"
+    },
+    {
+     "xb0": 4.875,
+     "yb0": 0.375,
+     "xb1": 13.375,
+     "yb1": 3.625,
+     "flow": "x"
+    },
+    {
+     "xb0": 4.875,
+     "yb0": 3.625,
+     "xb1": 8.125,
+     "yb1": 22.125,
+     "flow": "y"
+    },
+    {
+     "xb0": 8.125,
+     "yb0": 18.875,
+     "xb1": 15.125,
+     "yb1": 22.125,
+     "flow": "x"
+    }
+   ],
+   "why": "PV + from the header's pin round the back of the header up into the fuse",
+   "from": {
+    "module": "conn_pv",
+    "net": "PV_CONN_P"
+   },
+   "to": {
+    "module": "pv",
+    "net": "PV_CONN_P",
+    "ref": "F201"
+   },
+   "through": [
+    "conn_pv",
+    "pv"
+   ],
+   "ends": [
+    "conn_pv",
+    "pv"
+   ]
+  },
+  {
+   "id": "PV_NEG",
+   "net": "PV_NEG",
+   "layer": "top",
+   "amps": 7.3,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 15.875,
+     "yb0": 14.875,
+     "xb1": 19.125,
+     "yb1": 32.625,
+     "flow": "y"
+    }
+   ],
+   "why": "PV - from the header's pin up to the reverse-polarity FET",
+   "from": {
+    "module": "conn_pv",
+    "net": "PV_NEG"
+   },
+   "to": {
+    "module": "pv",
+    "net": "PV_NEG"
+   },
+   "through": [
+    "conn_pv",
+    "pv"
+   ],
+   "ends": [
+    "conn_pv",
+    "pv"
+   ]
+  },
+  {
+   "id": "PV_POS",
+   "net": "PV_POS",
+   "layer": "top",
+   "amps": 7.3,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 5.375,
+     "yb0": 37.375,
+     "xb1": 8.625,
+     "yb1": 44.625,
+     "flow": "y"
+    }
+   ],
+   "why": "protected PV + straight up into the charger's panel-side corner",
+   "from": {
+    "module": "pv",
+    "port": "PV_POS"
+   },
+   "to": {
+    "module": "charger",
+    "port": "PV_POS"
+   },
+   "ends": [
+    "pv",
+    "charger"
+   ]
+  },
+  {
+   "id": "BATA",
+   "net": "BATA_P",
+   "layer": "top",
+   "amps": 7.0,
+   "width_mm": 3.0,
+   "rects": [
+    {
+     "xb0": 79.0,
+     "yb0": 23.75,
+     "xb1": 82.0,
+     "yb1": 30.75,
+     "flow": "y"
+    }
+   ],
+   "why": "battery A1 + from the header's back-row pin up through the strip onto its fuse",
+   "from": {
+    "module": "conn_battery",
+    "net": "BATA_P"
+   },
+   "to": {
+    "module": "in1",
+    "net": "BATA_P",
+    "ref": "F301"
+   },
+   "through": [
+    "in1",
+    "conn_battery"
+   ],
+   "ends": [
+    "conn_battery",
+    "in1"
+   ]
+  },
+  {
+   "id": "BATA2",
+   "net": "BATA2_P",
+   "layer": "top",
+   "amps": 7.0,
+   "width_mm": 3.0,
+   "rects": [
+    {
+     "xb0": 90.25,
+     "yb0": 23.75,
+     "xb1": 93.25,
+     "yb1": 29.25,
+     "flow": "y"
+    },
+    {
+     "xb0": 93.25,
+     "yb0": 26.25,
+     "xb1": 104.5,
+     "yb1": 29.25,
+     "flow": "x"
+    },
+    {
+     "xb0": 101.5,
+     "yb0": 29.25,
+     "xb1": 104.5,
+     "yb1": 30.75,
+     "flow": "y"
+    }
+   ],
+   "why": "battery A2 + (PROVISIONAL) from its header up and along the strip onto its fuse",
+   "from": {
+    "module": "conn_battery2",
+    "net": "BATA2_P"
+   },
+   "to": {
+    "module": "in2",
+    "net": "BATA2_P",
+    "ref": "F321"
+   },
+   "through": [
+    "in2",
+    "conn_battery2"
+   ],
+   "ends": [
+    "conn_battery2",
+    "in2"
+   ]
+  },
+  {
+   "id": "BANK_A1",
+   "net": "BAT_BANK",
+   "layer": "top",
+   "amps": 7.0,
+   "width_mm": 3.0,
+   "rects": [
+    {
+     "xb0": 95.75,
+     "yb0": 49.75,
+     "xb1": 98.75,
+     "yb1": 59.25,
+     "flow": "y"
+    }
+   ],
+   "why": "bank node of stage 1 up onto the bank bar",
+   "from": {
+    "module": "in1",
+    "net": "BAT_BANK",
+    "ref": "Q302"
+   },
+   "to": {
+    "module": "bar",
+    "net": "BAT_BANK",
+    "ref": "D301"
+   },
+   "through": [
+    "in1",
+    "bar"
+   ],
+   "ends": [
+    "in1",
+    "bar"
+   ]
+  },
+  {
+   "id": "BANK_A2",
+   "net": "BAT_BANK",
+   "layer": "top",
+   "amps": 7.0,
+   "width_mm": 3.0,
+   "rects": [
+    {
+     "xb0": 115.25,
+     "yb0": 49.5,
+     "xb1": 118.25,
+     "yb1": 59.25,
+     "flow": "y"
+    },
+    {
+     "xb0": 97.75,
+     "yb0": 56.25,
+     "xb1": 115.25,
+     "yb1": 59.25,
+     "flow": "x"
+    }
+   ],
+   "why": "bank node of stage 2 (PROVISIONAL) up and along onto the bank bar",
+   "from": {
+    "module": "in2",
+    "net": "BAT_BANK",
+    "ref": "Q322"
+   },
+   "to": {
+    "module": "bar",
+    "net": "BAT_BANK",
+    "ref": "D301"
+   },
+   "through": [
+    "in2",
+    "bar"
+   ],
+   "ends": [
+    "in2",
+    "bar"
+   ]
+  },
+  {
+   "id": "VBAT_SYS",
+   "net": "VBAT_SYS",
+   "layer": "top",
+   "amps": 8.0,
+   "width_mm": 3.5,
+   "rects": [
+    {
+     "xb0": 73.75,
+     "yb0": 48.5,
+     "xb1": 77.25,
+     "yb1": 59.5,
+     "flow": "y"
+    },
+    {
+     "xb0": 77.25,
+     "yb0": 56.0,
+     "xb1": 80.0,
+     "yb1": 59.5,
+     "flow": "x"
+    }
+   ],
+   "why": "charger output from the exit link at the charger's lower left corner up the lane between the charger and stage 1 onto the shunt's system pad",
+   "from": {
+    "module": "charger",
+    "net": "VBAT_SYS",
+    "ref": "JP101"
+   },
+   "to": {
+    "module": "bar",
+    "net": "VBAT_SYS",
+    "ref": "R501"
+   },
+   "through": [
+    "bar",
+    "charger"
+   ],
+   "ends": [
+    "charger",
+    "bar"
+   ]
+  },
+  {
+   "id": "BAT_BANK_P1",
+   "net": "BAT_BANK",
+   "layer": "bottom",
+   "amps": 12.0,
+   "width_mm": 6.25,
+   "rects": [
+    {
+     "xb0": 92.375,
+     "yb0": 45.375,
+     "xb1": 98.625,
+     "yb1": 59.125,
+     "flow": "y"
+    },
+    {
+     "xb0": 75.375,
+     "yb0": 45.375,
+     "xb1": 92.375,
+     "yb1": 51.625,
+     "flow": "x"
+    },
+    {
+     "xb0": 75.375,
+     "yb0": 41.875,
+     "xb1": 81.625,
+     "yb1": 45.375,
+     "flow": "y"
+    }
+   ],
+   "why": "bank feed of port 1 on the bottom from the bank bar",
+   "from": {
+    "module": "bar",
+    "net": "BAT_BANK",
+    "ref": "D301"
+   },
+   "to": {
+    "module": "port1",
+    "port": "BAT_BANK"
+   },
+   "ends": [
+    "bar",
+    "port1"
+   ]
+  },
+  {
+   "id": "BAT_BANK_P2_B",
+   "net": "BAT_BANK",
+   "layer": "bottom",
+   "amps": 6.0,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 97.875,
+     "yb0": 51.875,
+     "xb1": 101.125,
+     "yb1": 59.375,
+     "flow": "y"
+    },
+    {
+     "xb0": 101.125,
+     "yb0": 51.875,
+     "xb1": 144.625,
+     "yb1": 55.125,
+     "flow": "x"
+    }
+   ],
+   "why": "bank feed of port 2, BOTTOM copy, the other half of the 12 A",
+   "from": {
+    "module": "bar",
+    "net": "BAT_BANK",
+    "ref": "D301"
+   },
+   "to": {
+    "module": "port2",
+    "port": "BAT_BANK"
+   },
+   "ends": [
+    "bar",
+    "port2"
+   ],
+   "doubled_with": "BAT_BANK_P2"
+  },
+  {
+   "id": "PORT1",
+   "net": "P1_PORT",
+   "layer": "top",
+   "amps": 6.0,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 38.625,
+     "yb0": 22.125,
+     "xb1": 41.875,
+     "yb1": 39.875,
+     "flow": "y"
+    },
+    {
+     "xb0": 41.875,
+     "yb0": 22.125,
+     "xb1": 56.625,
+     "yb1": 25.375,
+     "flow": "x"
+    }
+   ],
+   "why": "port 1 output, TOP copy, 3.25 mm (half of 12 A): round the right end of the port block onto the dock R pin",
+   "from": {
+    "module": "port1",
+    "port": "PORT+ to the dock"
+   },
+   "to": {
+    "module": "conn_dockR",
+    "net": "P1_PORT"
+   },
+   "through": [
+    "conn_dockR"
+   ],
+   "ends": [
+    "port1",
+    "conn_dockR"
+   ],
+   "doubled_with": "PORT1_B"
+  },
+  {
+   "id": "PORT1_B",
+   "net": "P1_PORT",
+   "layer": "bottom",
+   "amps": 6.0,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 40.875,
+     "yb0": 22.375,
+     "xb1": 44.125,
+     "yb1": 39.875,
+     "flow": "y"
+    },
+    {
+     "xb0": 44.125,
+     "yb0": 22.375,
+     "xb1": 56.625,
+     "yb1": 25.625,
+     "flow": "x"
+    }
+   ],
+   "why": "port 1 output, BOTTOM copy, the other half",
+   "from": {
+    "module": "port1",
+    "port": "PORT+ to the dock"
+   },
+   "to": {
+    "module": "conn_dockR",
+    "net": "P1_PORT"
+   },
+   "ends": [
+    "port1",
+    "conn_dockR"
+   ],
+   "doubled_with": "PORT1"
+  },
+  {
+   "id": "PORT2",
+   "net": "P2_PORT",
+   "layer": "top",
+   "amps": 12.0,
+   "width_mm": 6.25,
+   "rects": [
+    {
+     "xb0": 146.125,
+     "yb0": 13.375,
+     "xb1": 152.375,
+     "yb1": 19.625,
+     "flow": "x"
+    }
+   ],
+   "why": "port 2 output down onto the dock L pin",
+   "from": {
+    "module": "port2",
+    "port": "PORT+ to the dock"
+   },
+   "to": {
+    "module": "conn_dockL",
+    "net": "P2_PORT"
+   },
+   "through": [
+    "conn_dockL"
+   ],
+   "ends": [
+    "port2",
+    "conn_dockL"
+   ]
+  },
+  {
+   "id": "SL_VIN",
+   "net": "SL_VIN",
+   "layer": "top",
+   "amps": 7.5,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 110.625,
+     "yb0": 83.375,
+     "xb1": 116.125,
+     "yb1": 86.625,
+     "flow": "x"
+    }
+   ],
+   "why": "switch output into the boost's input end",
+   "from": {
+    "module": "switch",
+    "port": "SL_VIN"
+   },
+   "to": {
+    "module": "boost",
+    "port": "SL_VIN"
+   },
+   "ends": [
+    "switch",
+    "boost"
+   ]
+  },
+  {
+   "id": "5V_PI",
+   "net": "+5V_PI",
+   "layer": "top",
+   "amps": 5.0,
+   "width_mm": 2.0,
+   "rects": [
+    {
+     "xb0": 24.0,
+     "yb0": -2.0,
+     "xb1": 26.0,
+     "yb1": 2.5,
+     "flow": "y"
+    },
+    {
+     "xb0": 26.0,
+     "yb0": 0.5,
+     "xb1": 52.25,
+     "yb1": 2.5,
+     "flow": "x"
+    },
+    {
+     "xb0": 50.25,
+     "yb0": 2.5,
+     "xb1": 52.25,
+     "yb1": 17.25,
+     "flow": "y"
+    },
+    {
+     "xb0": 49.75,
+     "yb0": 15.25,
+     "xb1": 50.25,
+     "yb1": 17.25,
+     "flow": "x"
+    }
+   ],
+   "why": "+5V_PI from the regulator on the right leg past the leg corner onto the header's +5 V pins",
+   "from": {
+    "module": "pi",
+    "port": "+5V_PI"
+   },
+   "to": {
+    "module": "conn_pi",
+    "net": "+5V_PI"
+   },
+   "through": [
+    "conn_pi"
+   ],
+   "ends": [
+    "pi",
+    "conn_pi"
+   ]
+  },
+  {
+   "id": "SL_OUT",
+   "net": "SL_OUT",
+   "layer": "inner",
+   "amps": 2.2,
+   "width_mm": 4.0,
+   "rects": [
+    {
+     "xb0": 162.0,
+     "yb0": 52.0,
+     "xb1": 166.0,
+     "yb1": 89.75,
+     "flow": "y"
+    },
+    {
+     "xb0": 122.0,
+     "yb0": 52.0,
+     "xb1": 162.0,
+     "yb1": 56.0,
+     "flow": "x"
+    },
+    {
+     "xb0": 122.0,
+     "yb0": 25.25,
+     "xb1": 126.0,
+     "yb1": 52.0,
+     "flow": "y"
+    },
+    {
+     "xb0": 69.25,
+     "yb0": 25.25,
+     "xb1": 122.0,
+     "yb1": 29.25,
+     "flow": "x"
+    },
+    {
+     "xb0": 69.25,
+     "yb0": 13.0,
+     "xb1": 73.25,
+     "yb1": 25.25,
+     "flow": "y"
+    }
+   ],
+   "why": "30 V to the Starlink header on inner 2 (4 mm for 2.2 A)",
+   "from": {
+    "module": "boost",
+    "net": "SL_OUT"
+   },
+   "to": {
+    "module": "conn_starlink",
+    "net": "SL_OUT",
+    "ref": "J1201"
+   },
+   "ends": [
+    "boost",
+    "conn_starlink"
+   ]
+  },
+  {
+   "id": "VLOAD_PI",
+   "net": "VLOAD",
+   "layer": "bottom",
+   "amps": 2.7,
+   "width_mm": 1.0,
+   "rects": [
+    {
+     "xb0": 85.5,
+     "yb0": 64.25,
+     "xb1": 90.75,
+     "yb1": 65.25,
+     "flow": "x"
+    },
+    {
+     "xb0": 85.5,
+     "yb0": 62.0,
+     "xb1": 86.5,
+     "yb1": 64.25,
+     "flow": "y"
+    },
+    {
+     "xb0": 0.75,
+     "yb0": 62.0,
+     "xb1": 85.5,
+     "yb1": 63.0,
+     "flow": "x"
+    },
+    {
+     "xb0": 0.75,
+     "yb0": -8.25,
+     "xb1": 1.75,
+     "yb1": 62.0,
+     "flow": "y"
+    },
+    {
+     "xb0": -5.0,
+     "yb0": -8.25,
+     "xb1": 0.75,
+     "yb1": -7.25,
+     "flow": "x"
+    },
+    {
+     "xb0": -5.0,
+     "yb0": -15.75,
+     "xb1": -4.0,
+     "yb1": -8.25,
+     "flow": "y"
+    }
+   ],
+   "why": "load bus to the Pi regulator on the BOTTOM, 1.0 mm (0.8 needed): no 5 mm inner-2 strip is free",
+   "from": {
+    "module": "bar",
+    "net": "VLOAD"
+   },
+   "to": {
+    "module": "pi",
+    "port": "VLOAD"
+   },
+   "ends": [
+    "bar",
+    "pi"
+   ]
+  },
+  {
+   "id": "USB",
+   "net": "MCU_USB_CONN_DP",
+   "layer": "bottom",
+   "amps": 0.05,
+   "width_mm": 1.0,
+   "rects": [
+    {
+     "xb0": 117.0,
+     "yb0": 12.75,
+     "xb1": 148.75,
+     "yb1": 13.75,
+     "flow": "x"
+    },
+    {
+     "xb0": 147.75,
+     "yb0": -38.5,
+     "xb1": 148.75,
+     "yb1": 12.75,
+     "flow": "y"
+    },
+    {
+     "xb0": 148.75,
+     "yb0": -38.5,
+     "xb1": 167.75,
+     "yb1": -37.5,
+     "flow": "x"
+    }
+   ],
+   "why": "USB pair on the BOTTOM next to inner 2 from vias at the socket's ESD array to the MCU's series resistors",
+   "from": {
+    "module": "usb",
+    "net": "MCU_USB_CONN_DP",
+    "ref": "D1801"
+   },
+   "to": {
+    "module": "mcu",
+    "net": "MCU_USB_CONN_DP"
+   },
+   "through": [
+    "mcu",
+    "usb"
+   ],
+   "ends": [
+    "usb",
+    "mcu"
+   ],
+   "ref_layer": "inner2",
+   "pair": "MCU_USB_CONN_DP / MCU_USB_CONN_DM",
+   "carries": [
+    "MCU_USB_CONN_DP",
+    "MCU_USB_CONN_DM"
+   ]
+  },
+  {
+   "id": "AON_PV",
+   "net": "PV_POS",
+   "layer": "inner",
+   "amps": 0.15,
+   "width_mm": 0.5,
+   "rects": [
+    {
+     "xb0": 2.5,
+     "yb0": 32.25,
+     "xb1": 8.75,
+     "yb1": 32.75,
+     "flow": "x"
+    },
+    {
+     "xb0": 2.5,
+     "yb0": -6.5,
+     "xb1": 3.0,
+     "yb1": 32.25,
+     "flow": "y"
+    },
+    {
+     "xb0": 3.0,
+     "yb0": -6.5,
+     "xb1": 15.25,
+     "yb1": -6.0,
+     "flow": "x"
+    },
+    {
+     "xb0": 14.75,
+     "yb0": -48.0,
+     "xb1": 15.25,
+     "yb1": -6.5,
+     "flow": "y"
+    },
+    {
+     "xb0": 9.75,
+     "yb0": -48.0,
+     "xb1": 14.75,
+     "yb1": -47.5,
+     "flow": "x"
+    }
+   ],
+   "why": "solar leg of the always-on supply",
+   "from": {
+    "module": "pv",
+    "net": "PV_POS",
+    "ref": "D201"
+   },
+   "to": {
+    "module": "aon",
+    "net": "PV_POS"
+   },
+   "ends": [
+    "pv",
+    "aon"
+   ]
+  },
+  {
+   "id": "AON_BAT",
+   "net": "VBAT_SYS",
+   "layer": "inner",
+   "amps": 0.15,
+   "width_mm": 0.5,
+   "rects": [
+    {
+     "xb0": 60.75,
+     "yb0": 69.0,
+     "xb1": 90.25,
+     "yb1": 69.5,
+     "flow": "x"
+    },
+    {
+     "xb0": 60.75,
+     "yb0": 0.5,
+     "xb1": 61.25,
+     "yb1": 69.0,
+     "flow": "y"
+    },
+    {
+     "xb0": 16.0,
+     "yb0": 0.5,
+     "xb1": 60.75,
+     "yb1": 1.0,
+     "flow": "x"
+    },
+    {
+     "xb0": 16.0,
+     "yb0": -49.25,
+     "xb1": 16.5,
+     "yb1": 0.5,
+     "flow": "y"
+    },
+    {
+     "xb0": 14.75,
+     "yb0": -49.25,
+     "xb1": 16.0,
+     "yb1": -48.75,
+     "flow": "x"
+    }
+   ],
+   "why": "battery leg of the always-on supply",
+   "from": {
+    "module": "bar",
+    "net": "VBAT_SYS",
+    "ref": "TP501"
+   },
+   "to": {
+    "module": "aon",
+    "net": "VBAT_SYS"
+   },
+   "ends": [
+    "bar",
+    "aon"
+   ]
+  },
+  {
+   "id": "3V3_AON",
+   "net": "+3V3_AON",
+   "layer": "inner",
+   "amps": 0.15,
+   "width_mm": 0.5,
+   "rects": [
+    {
+     "xb0": -7.75,
+     "yb0": -42.75,
+     "xb1": 3.25,
+     "yb1": -42.25,
+     "flow": "x"
+    },
+    {
+     "xb0": -7.75,
+     "yb0": -42.25,
+     "xb1": -7.25,
+     "yb1": -0.5,
+     "flow": "y"
+    },
+    {
+     "xb0": -7.25,
+     "yb0": -1.0,
+     "xb1": 1.75,
+     "yb1": -0.5,
+     "flow": "x"
+    },
+    {
+     "xb0": 1.25,
+     "yb0": -0.5,
+     "xb1": 1.75,
+     "yb1": 87.25,
+     "flow": "y"
+    },
+    {
+     "xb0": 1.75,
+     "yb0": 86.75,
+     "xb1": 161.25,
+     "yb1": 87.25,
+     "flow": "x"
+    },
+    {
+     "xb0": 160.75,
+     "yb0": 87.25,
+     "xb1": 161.25,
+     "yb1": 91.5,
+     "flow": "y"
+    },
+    {
+     "xb0": 161.25,
+     "yb0": 91.0,
+     "xb1": 173.5,
+     "yb1": 91.5,
+     "flow": "x"
+    },
+    {
+     "xb0": 173.0,
+     "yb0": -22.0,
+     "xb1": 173.5,
+     "yb1": 91.0,
+     "flow": "y"
+    },
+    {
+     "xb0": 173.5,
+     "yb0": -22.0,
+     "xb1": 181.25,
+     "yb1": -21.5,
+     "flow": "x"
+    }
+   ],
+   "why": "+3V3_AON to the MCU",
+   "from": {
+    "module": "aon",
+    "net": "+3V3_AON",
+    "ref": "C707"
+   },
+   "to": {
+    "junction": "MCU_3V3"
+   },
+   "ends": [
+    "aon"
+   ]
+  },
+  {
+   "id": "L_pisig_conn_pi",
+   "net": "PI_ID_SC",
+   "layer": "bottom",
+   "amps": 0.02,
+   "width_mm": 1.5,
+   "rects": [
+    {
+     "xb0": -10.5,
+     "yb0": -30.25,
+     "xb1": -9.0,
+     "yb1": -12.0,
+     "flow": "y"
+    },
+    {
+     "xb0": -9.0,
+     "yb0": -30.25,
+     "xb1": 26.5,
+     "yb1": -28.75,
+     "flow": "x"
+    },
+    {
+     "xb0": 25.0,
+     "yb0": -28.75,
+     "xb1": 26.5,
+     "yb1": 2.5,
+     "flow": "y"
+    },
+    {
+     "xb0": 26.5,
+     "yb0": 1.0,
+     "xb1": 51.75,
+     "yb1": 2.5,
+     "flow": "x"
+    },
+    {
+     "xb0": 50.25,
+     "yb0": 2.5,
+     "xb1": 51.75,
+     "yb1": 19.75,
+     "flow": "y"
+    },
+    {
+     "xb0": 40.25,
+     "yb0": 18.25,
+     "xb1": 50.25,
+     "yb1": 19.75,
+     "flow": "x"
+    },
+    {
+     "xb0": 40.25,
+     "yb0": 17.75,
+     "xb1": 41.75,
+     "yb1": 18.25,
+     "flow": "y"
+    }
+   ],
+   "why": "lane for 4 nets between pisig and conn_pi (I2C bus)",
+   "from": {
+    "module": "pisig",
+    "net": "PI_ID_SC"
+   },
+   "to": {
+    "module": "conn_pi",
+    "net": "PI_ID_SC"
+   },
+   "ends": [
+    "pisig",
+    "conn_pi"
+   ],
+   "carries": [
+    "PI_ID_SC",
+    "PI_ID_SD",
+    "PI_SCL",
+    "PI_SDA"
+   ]
+  },
+  {
+   "id": "P2_SENSE",
+   "net": "PORT2_ISENSE",
+   "layer": "inner",
+   "amps": 0.02,
+   "width_mm": 0.75,
+   "rects": [
+    {
+     "xb0": 159.875,
+     "yb0": 36.375,
+     "xb1": 171.875,
+     "yb1": 37.125,
+     "flow": "x"
+    },
+    {
+     "xb0": 171.125,
+     "yb0": 12.375,
+     "xb1": 171.875,
+     "yb1": 36.375,
+     "flow": "y"
+    },
+    {
+     "xb0": 165.875,
+     "yb0": 12.375,
+     "xb1": 171.125,
+     "yb1": 13.125,
+     "flow": "x"
+    },
+    {
+     "xb0": 165.875,
+     "yb0": -22.625,
+     "xb1": 166.625,
+     "yb1": 12.375,
+     "flow": "y"
+    }
+   ],
+   "why": "lane for 2 nets between port2 and mcu (sense / reference / NTC line); goes down to the MCU at the edge of its box",
+   "from": {
+    "module": "port2",
+    "net": "PORT2_ISENSE"
+   },
+   "to": {
+    "junction": "J_P2_SENSE"
+   },
+   "ends": [
+    "port2"
+   ],
+   "carries": [
+    "PORT2_ISENSE",
+    "PORT2_VSENSE"
+   ]
+  },
+  {
+   "id": "L_ntc1_charger",
+   "net": "CHG_TS",
+   "layer": "bottom",
+   "amps": 0.02,
+   "width_mm": 0.5,
+   "rects": [
+    {
+     "xb0": 73.25,
+     "yb0": 2.5,
+     "xb1": 102.25,
+     "yb1": 3.0,
+     "flow": "x"
+    },
+    {
+     "xb0": 73.25,
+     "yb0": 3.0,
+     "xb1": 73.75,
+     "yb1": 61.25,
+     "flow": "y"
+    },
+    {
+     "xb0": 73.75,
+     "yb0": 60.75,
+     "xb1": 98.5,
+     "yb1": 61.25,
+     "flow": "x"
+    },
+    {
+     "xb0": 98.0,
+     "yb0": 61.25,
+     "xb1": 98.5,
+     "yb1": 85.75,
+     "flow": "y"
+    },
+    {
+     "xb0": 50.5,
+     "yb0": 85.25,
+     "xb1": 98.0,
+     "yb1": 85.75,
+     "flow": "x"
+    },
+    {
+     "xb0": 50.5,
+     "yb0": 85.75,
+     "xb1": 51.0,
+     "yb1": 86.5,
+     "flow": "y"
+    }
+   ],
+   "why": "lane for 1 net between ntc1 and charger (sense / reference / NTC line)",
+   "from": {
+    "module": "ntc1",
+    "net": "CHG_TS"
+   },
+   "to": {
+    "module": "charger",
+    "net": "CHG_TS"
+   },
+   "ends": [
+    "ntc1",
+    "charger"
+   ],
+   "carries": [
+    "CHG_TS"
+   ]
+  },
+  {
+   "id": "GND_BATA",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 7.0,
+   "width_mm": 3.0,
+   "rects": [
+    {
+     "xb0": 75.0,
+     "yb0": 18.0,
+     "xb1": 79.25,
+     "yb1": 21.0,
+     "flow": "x"
+    },
+    {
+     "xb0": 75.0,
+     "yb0": 21.0,
+     "xb1": 78.0,
+     "yb1": 30.0,
+     "flow": "y"
+    }
+   ],
+   "why": "battery A1 return into its minus pin",
+   "from": {
+    "module": "conn_battery",
+    "net": "GND"
+   },
+   "to": {
+    "junction": "G_BATA_1"
+   },
+   "ends": [
+    "conn_battery"
+   ],
+   "returns_for": [
+    "BATA"
+   ]
+  },
+  {
+   "id": "GND_BATA2",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 7.0,
+   "width_mm": 3.0,
+   "rects": [
+    {
+     "xb0": 86.25,
+     "yb0": 18.0,
+     "xb1": 90.5,
+     "yb1": 21.0,
+     "flow": "x"
+    },
+    {
+     "xb0": 86.25,
+     "yb0": 21.0,
+     "xb1": 89.25,
+     "yb1": 29.5,
+     "flow": "y"
+    },
+    {
+     "xb0": 89.25,
+     "yb0": 26.5,
+     "xb1": 100.25,
+     "yb1": 29.5,
+     "flow": "x"
+    },
+    {
+     "xb0": 97.25,
+     "yb0": 29.5,
+     "xb1": 100.25,
+     "yb1": 32.5,
+     "flow": "y"
+    }
+   ],
+   "why": "battery A2 return into its minus pin",
+   "from": {
+    "module": "conn_battery2",
+    "net": "GND"
+   },
+   "to": {
+    "junction": "G_BATA2_1"
+   },
+   "ends": [
+    "conn_battery2"
+   ],
+   "returns_for": [
+    "BATA2"
+   ]
+  },
+  {
+   "id": "GND_PV_POS",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 7.3,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 7.375,
+     "yb0": 38.625,
+     "xb1": 10.625,
+     "yb1": 45.375,
+     "flow": "y"
+    }
+   ],
+   "why": "ground return of PV_POS, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_PV_POS_0"
+   },
+   "to": {
+    "junction": "G_PV_POS_1"
+   },
+   "returns_for": [
+    "PV_POS"
+   ]
+  },
+  {
+   "id": "GND_PV_CONN_P",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 7.3,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 4.875,
+     "yb0": -0.375,
+     "xb1": 12.625,
+     "yb1": 2.875,
+     "flow": "x"
+    },
+    {
+     "xb0": 4.875,
+     "yb0": 2.875,
+     "xb1": 8.125,
+     "yb1": 19.375,
+     "flow": "y"
+    },
+    {
+     "xb0": 8.125,
+     "yb0": 16.125,
+     "xb1": 19.875,
+     "yb1": 19.375,
+     "flow": "x"
+    }
+   ],
+   "why": "ground return of PV_CONN_P, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_PV_CONN_P_0"
+   },
+   "to": {
+    "junction": "G_PV_CONN_P_1"
+   },
+   "returns_for": [
+    "PV_CONN_P"
+   ]
+  },
+  {
+   "id": "GND_PV_NEG",
+   "net": "GND",
+   "layer": "inner1",
+   "amps": 7.3,
+   "width_mm": 18.5,
+   "rects": [
+    {
+     "xb0": 5.75,
+     "yb0": 18.75,
+     "xb1": 24.25,
+     "yb1": 37.25,
+     "flow": "x"
+    }
+   ],
+   "why": "ground return of PV_NEG, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_PV_NEG_0"
+   },
+   "to": {
+    "junction": "G_PV_NEG_1"
+   },
+   "returns_for": [
+    "PV_NEG"
+   ]
+  },
+  {
+   "id": "GND_VBAT_SYS",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 8.0,
+   "width_mm": 3.5,
+   "rects": [
+    {
+     "xb0": 77.75,
+     "yb0": 53.25,
+     "xb1": 81.25,
+     "yb1": 56.75,
+     "flow": "x"
+    }
+   ],
+   "why": "ground return of VBAT_SYS, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_VBAT_SYS_0"
+   },
+   "to": {
+    "junction": "G_VBAT_SYS_1"
+   },
+   "returns_for": [
+    "VBAT_SYS"
+   ]
+  },
+  {
+   "id": "GND_BANK_A1",
+   "net": "GND",
+   "layer": "inner1",
+   "amps": 7.0,
+   "width_mm": 17.5,
+   "rects": [
+    {
+     "xb0": 99.25,
+     "yb0": 49.0,
+     "xb1": 116.75,
+     "yb1": 66.5,
+     "flow": "x"
+    }
+   ],
+   "why": "ground return of BANK_A1, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_BANK_A1_0"
+   },
+   "to": {
+    "junction": "G_BANK_A1_1"
+   },
+   "returns_for": [
+    "BANK_A1"
+   ]
+  },
+  {
+   "id": "GND_BANK_A2",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 7.0,
+   "width_mm": 3.0,
+   "rects": [
+    {
+     "xb0": 100.25,
+     "yb0": 59.75,
+     "xb1": 119.0,
+     "yb1": 62.75,
+     "flow": "x"
+    }
+   ],
+   "why": "ground return of BANK_A2, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_BANK_A2_0"
+   },
+   "to": {
+    "junction": "G_BANK_A2_1"
+   },
+   "returns_for": [
+    "BANK_A2"
+   ]
+  },
+  {
+   "id": "GND_SL_VIN",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 7.5,
+   "width_mm": 3.25,
+   "rects": [
+    {
+     "xb0": 108.625,
+     "yb0": 81.875,
+     "xb1": 117.875,
+     "yb1": 85.125,
+     "flow": "x"
+    }
+   ],
+   "why": "ground return of SL_VIN, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_SL_VIN_0"
+   },
+   "to": {
+    "junction": "G_SL_VIN_1"
+   },
+   "returns_for": [
+    "SL_VIN"
+   ]
+  },
+  {
+   "id": "GND_BAT_BANK_P2",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 12.0,
+   "width_mm": 6.25,
+   "rects": [
+    {
+     "xb0": 100.625,
+     "yb0": 62.875,
+     "xb1": 142.375,
+     "yb1": 69.125,
+     "flow": "x"
+    },
+    {
+     "xb0": 136.125,
+     "yb0": 58.375,
+     "xb1": 142.375,
+     "yb1": 62.875,
+     "flow": "y"
+    }
+   ],
+   "why": "ground return of BAT_BANK_P2 + BAT_BANK_P2_B, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_BAT_BANK_P2_0"
+   },
+   "to": {
+    "junction": "G_BAT_BANK_P2_1"
+   },
+   "returns_for": [
+    "BAT_BANK_P2",
+    "BAT_BANK_P2_B"
+   ]
+  },
+  {
+   "id": "GND_PORT1",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 12.0,
+   "width_mm": 6.25,
+   "rects": [
+    {
+     "xb0": 38.875,
+     "yb0": 42.375,
+     "xb1": 45.125,
+     "yb1": 49.375,
+     "flow": "y"
+    },
+    {
+     "xb0": 45.125,
+     "yb0": 43.125,
+     "xb1": 63.125,
+     "yb1": 49.375,
+     "flow": "x"
+    },
+    {
+     "xb0": 56.875,
+     "yb0": 26.125,
+     "xb1": 63.125,
+     "yb1": 43.125,
+     "flow": "y"
+    },
+    {
+     "xb0": 63.125,
+     "yb0": 26.125,
+     "xb1": 65.625,
+     "yb1": 32.375,
+     "flow": "x"
+    },
+    {
+     "xb0": 59.375,
+     "yb0": 14.125,
+     "xb1": 65.625,
+     "yb1": 26.125,
+     "flow": "y"
+    },
+    {
+     "xb0": 58.125,
+     "yb0": 14.125,
+     "xb1": 59.375,
+     "yb1": 20.375,
+     "flow": "x"
+    }
+   ],
+   "why": "ground return of PORT1 + PORT1_B, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_PORT1_0"
+   },
+   "to": {
+    "module": "conn_dockR",
+    "net": "GND"
+   },
+   "ends": [
+    "conn_dockR"
+   ],
+   "returns_for": [
+    "PORT1",
+    "PORT1_B"
+   ]
+  },
+  {
+   "id": "GND_PORT2",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 12.0,
+   "width_mm": 6.25,
+   "rects": [
+    {
+     "xb0": 142.375,
+     "yb0": 16.125,
+     "xb1": 148.625,
+     "yb1": 24.875,
+     "flow": "y"
+    },
+    {
+     "xb0": 148.625,
+     "yb0": 18.625,
+     "xb1": 159.875,
+     "yb1": 24.875,
+     "flow": "x"
+    },
+    {
+     "xb0": 153.625,
+     "yb0": 17.625,
+     "xb1": 159.875,
+     "yb1": 18.625,
+     "flow": "y"
+    }
+   ],
+   "why": "ground return of PORT2, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_PORT2_0"
+   },
+   "to": {
+    "module": "conn_dockL",
+    "net": "GND"
+   },
+   "ends": [
+    "conn_dockL"
+   ],
+   "returns_for": [
+    "PORT2"
+   ]
+  },
+  {
+   "id": "GND_SL_OUT",
+   "net": "GND",
+   "layer": "bottom",
+   "amps": 2.2,
+   "width_mm": 0.75,
+   "rects": [
+    {
+     "xb0": 160.125,
+     "yb0": 86.375,
+     "xb1": 167.625,
+     "yb1": 87.125,
+     "flow": "x"
+    },
+    {
+     "xb0": 160.125,
+     "yb0": 14.125,
+     "xb1": 160.875,
+     "yb1": 86.375,
+     "flow": "y"
+    },
+    {
+     "xb0": 104.125,
+     "yb0": 14.125,
+     "xb1": 160.125,
+     "yb1": 14.875,
+     "flow": "x"
+    },
+    {
+     "xb0": 104.125,
+     "yb0": 1.375,
+     "xb1": 104.875,
+     "yb1": 14.125,
+     "flow": "y"
+    },
+    {
+     "xb0": 64.375,
+     "yb0": 1.375,
+     "xb1": 104.125,
+     "yb1": 2.125,
+     "flow": "x"
+    },
+    {
+     "xb0": 64.375,
+     "yb0": 2.125,
+     "xb1": 65.125,
+     "yb1": 8.875,
+     "flow": "y"
+    }
+   ],
+   "why": "ground return of SL_OUT, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_SL_OUT_0"
+   },
+   "to": {
+    "module": "conn_starlink",
+    "net": "GND"
+   },
+   "ends": [
+    "conn_starlink"
+   ],
+   "returns_for": [
+    "SL_OUT"
+   ]
+  },
+  {
+   "id": "GND_VLOAD_PI",
+   "net": "GND",
+   "layer": "inner1",
+   "amps": 2.7,
+   "width_mm": 4.75,
+   "rects": [
+    {
+     "xb0": 0.625,
+     "yb0": 64.875,
+     "xb1": 93.625,
+     "yb1": 69.625,
+     "flow": "x"
+    },
+    {
+     "xb0": 0.625,
+     "yb0": -13.625,
+     "xb1": 5.375,
+     "yb1": 64.875,
+     "flow": "y"
+    },
+    {
+     "xb0": -5.625,
+     "yb0": -13.625,
+     "xb1": 0.625,
+     "yb1": -8.875,
+     "flow": "x"
+    }
+   ],
+   "why": "ground return of VLOAD_PI, beside it, between ground via fields / through-hole ground pins",
+   "from": {
+    "junction": "G_VLOAD_PI_0"
+   },
+   "to": {
+    "junction": "G_VLOAD_PI_1"
+   },
+   "returns_for": [
+    "VLOAD_PI"
+   ]
+  }
+ ],
+ "chains": [],
+ "junctions": {
+  "MCU_3V3": [
+   181.9,
+   -22.500000000000007
+  ],
+  "J_P2_SENSE": [
+   166.0,
+   -22.5
+  ],
+  "G_BATA_1": [
+   76.5,
+   30.75
+  ],
+  "G_BATA2_1": [
+   100.5,
+   33.25
+  ],
+  "G_PV_POS_0": [
+   11.0,
+   38.0
+  ],
+  "G_PV_POS_1": [
+   8.5,
+   46.0
+  ],
+  "G_PV_CONN_P_0": [
+   13.0,
+   -1.0
+  ],
+  "G_PV_CONN_P_1": [
+   20.5,
+   19.0
+  ],
+  "G_PV_NEG_0": [
+   21.5,
+   18.0
+  ],
+  "G_PV_NEG_1": [
+   20.0,
+   34.0
+  ],
+  "G_VBAT_SYS_0": [
+   79.5,
+   53.0
+  ],
+  "G_VBAT_SYS_1": [
+   79.5,
+   53.75
+  ],
+  "G_BANK_A1_0": [
+   100.25,
+   48.75
+  ],
+  "G_BANK_A1_1": [
+   99.75,
+   63.25
+  ],
+  "G_BANK_A2_0": [
+   119.25,
+   59.0
+  ],
+  "G_BANK_A2_1": [
+   99.75,
+   63.25
+  ],
+  "G_BAT_BANK_P1_0": [
+   90.0,
+   57.0
+  ],
+  "G_BAT_BANK_P1_1": [
+   76.5,
+   35.5
+  ],
+  "G_SL_VIN_0": [
+   108.0,
+   85.5
+  ],
+  "G_SL_VIN_1": [
+   118.5,
+   82.5
+  ],
+  "G_BAT_BANK_P2_0": [
+   100.0,
+   66.0
+  ],
+  "G_BAT_BANK_P2_1": [
+   143.0,
+   58.0
+  ],
+  "G_PORT1_0": [
+   38.25,
+   42.0
+  ],
+  "G_PORT2_0": [
+   143.5,
+   15.5
+  ],
+  "G_5V_PI_0": [
+   24.0,
+   -5.0
+  ],
+  "G_SL_OUT_0": [
+   168.0,
+   87.75
+  ],
+  "G_VLOAD_PI_0": [
+   94.25,
+   66.25
+  ],
+  "G_VLOAD_PI_1": [
+   -6.0,
+   -14.25
+  ]
+ },
+ "unrouted": [
+  {
+   "id": "BAT_BANK_P2",
+   "why": "no free top strip of 3.25 mm between its ends"
+  },
+  {
+   "id": "VLOAD_SL",
+   "why": "no free top strip of 3.25 mm between its ends"
+  },
+  {
+   "id": "5V_AM",
+   "why": "no free inner2 strip of 0.50 mm between its ends"
+  },
+  {
+   "id": "L_pisig_mcu",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for I2C_PI_SCL, I2C_PI_SDA"
+  },
+  {
+   "id": "L_ts2_charger",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for CHG_REGN, CHG_TS"
+  },
+  {
+   "id": "P1_SENSE",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PORT1_ISENSE, PORT1_VSENSE"
+  },
+  {
+   "id": "L_bar_mcu",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for I2C_A_SCL, I2C_A_SDA"
+  },
+  {
+   "id": "L_shared_mcu",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for I2C_A_SCL, I2C_A_SDA"
+  },
+  {
+   "id": "L_sht_mcu",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for I2C_A_SCL, I2C_A_SDA"
+  },
+  {
+   "id": "L_ts2_ntc2",
+   "why": "no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for CHG_TS2_IN"
+  },
+  {
+   "id": "L_switch_mcu",
+   "why": "no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for SL_IMON"
+  },
+  {
+   "id": "L_boost_mcu",
+   "why": "no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for SL_VOUT_SENSE"
+  },
+  {
+   "id": "L_charger_mcu_3",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for CHG_CE_N, CHG_ICHG_HI"
+  },
+  {
+   "id": "L_charger_mcu_4",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for CHG_INT_N, CHG_PG_N"
+  },
+  {
+   "id": "L_charger_mcu_5",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for CHG_STAT1, CHG_STAT2"
+  },
+  {
+   "id": "L_charger_mcu_6",
+   "why": "no free inner-2 or bottom lane of 1.25 mm clear of switch nodes for CHG_VABS, I2C_A_SCL, I2C_A_SDA"
+  },
+  {
+   "id": "L_port2_shared_3",
+   "why": "no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for P2_NTC_ADC"
+  },
+  {
+   "id": "L_port2_shared_4",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for P2_VBUF, P2_VDIV"
+  },
+  {
+   "id": "L_port2_shared_5",
+   "why": "no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for PS_VREF_1V25"
+  },
+  {
+   "id": "L_port2_shared_6",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PS_VTH_HI, PS_VTH_LO"
+  },
+  {
+   "id": "L_port1_shared_3",
+   "why": "no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for P1_NTC_ADC"
+  },
+  {
+   "id": "L_port1_shared_4",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for P1_VBUF, P1_VDIV"
+  },
+  {
+   "id": "L_port1_shared_5",
+   "why": "no free inner-2 or bottom lane of 0.50 mm clear of switch nodes for PS_VREF_1V25"
+  },
+  {
+   "id": "L_port1_shared_6",
+   "why": "no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PS_VTH_HI, PS_VTH_LO"
+  },
+  {
+   "id": "GND_BAT_BANK_P1",
+   "why": "no free return strip for 12.0 A on the bottom or in inner 1"
+  },
+  {
+   "id": "GND_5V_PI",
+   "why": "no free return strip for 5.0 A on the bottom or in inner 1"
+  }
+ ],
+ "notes": [
+  "offered screw (186.5, -56.5): NO free place within 12 mm",
+  "offered screw (3.5, 22.0): NO free place within 12 mm",
+  "NO via-field place for 3 vias of VLOAD within 3.0 mm of (91.1, 65.9): VLOAD_PI, from end (bottom to the pad of Q602)",
+  "NO via-field place for 3 vias of VLOAD within 3.0 mm of (91.1, 65.9): VLOAD_PI, from end (bottom to the pad of Q602)"
+ ],
+ "outline_file": "state/placement/outline_U1.json",
+ "variant": "iii",
+ "bosses_note": "enclosure's pair is Xb 42.50..51.50 and 122.50..131.50; this is the nearest pair 100 to 130 mm apart with nothing too tall under it, 3 mm from lid blocks and clear of the screw heads",
+ "junction_note": "MCU_* / J_* junctions stand at the edge of the MCU's underside box; G_* junctions are the centres of ground via fields"
+}

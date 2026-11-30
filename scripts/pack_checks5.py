@@ -39,6 +39,13 @@ CHAINS = [               # (name, source part, source net, load part, load net):
     ("battery A to Starlink", "J301", "BATA_P", "J1201", "SL_OUT"),
     ("battery A to the Pi", "J301", "BATA_P", "J1001", "+5V_PI"),
 ]
+CHAINS_2PACK = [         # round 7: the second pack of battery A (J321, PROVISIONAL, state/calcs/two_pack_a.md section 6); tested only when J321 is placed
+    ("PV to battery A2", "J201", "PV_CONN_P", "J321", "BATA2_P"),
+    ("battery A2 to dock R", "J321", "BATA2_P", "J401", "P1_PORT"),
+    ("battery A2 to dock L", "J321", "BATA2_P", "J431", "P2_PORT"),
+    ("battery A2 to Starlink", "J321", "BATA2_P", "J1201", "SL_OUT"),
+    ("battery A2 to the Pi", "J321", "BATA2_P", "J1001", "+5V_PI"),
+]
 CHAIN_SKIP = {("JP1201", "SL_VIN")}   # selector link positions that are not the normal path: JP1201 pad 3 (SL_VIN) is the boost BYPASS position (B12_starlink.yaml, JP1201)
 CHAIN_GAP = 12.0         # MY figure: a corridor end further than this from the part it should join is reported as "not joined"
 LEAD_MAX = 40.0          # MY figure of the third round, unchanged: header centre to where the lead arrives
@@ -50,6 +57,7 @@ LEAD_RULES = {           # header: (what, where the lead arrives, exception limi
     "J402": ("wing R NTC pair (with the dock R lead)", ("plug", "J401"), None, ""),         # the pair arrives with the dock lead at the PLUG (lower edge), not at the back of the header
     "J432": ("wing L NTC pair (with the dock L lead)", ("plug", "J431"), None, ""),
     "J101": ("pack-A NTC pair (with the battery leads)", ("plug", "J301"), None, ""),
+    "J102": ("pack-A2 NTC pair (with the second pack's leads; PROVISIONAL header)", ("plug", "J321"), None, ""),   # round 7: same rule, same 40 mm
 }
 VIA_A = 1.0              # A per 0.3 mm via: state/calcs/trace_widths.md "at least one 0.3 mm via per ampere" (rule until the plating figure is on disk: ASSUMPTION)
 VIA_DRILL, VIA_PAD = 0.3, 0.6   # mega prompt 5.6: vias 0.3 / 0.6 mm default
@@ -285,7 +293,7 @@ def corridor_path(X, net, a, b):
 
 def check_flow(X):
     bad, rows = [], []
-    for name, sref, snet, dref, dnet in CHAINS:
+    for name, sref, snet, dref, dnet in CHAINS + (CHAINS_2PACK if "J321" in X.byref else []):
         if sref not in X.byref or dref not in X.byref:
             if dref not in X.byref and sref in X.byref:
                 rows.append("%s: %s is not placed (dropped scope), chain not tested" % (name, dref))
@@ -337,8 +345,16 @@ def check_leads(X):
         what, st, exc, why = LEAD_RULES[ref]
         p, q = X.byref[ref]
         if st[0] == "plug":
-            if st[1] not in X.byref:
+            lp = next((q_ for q_ in X.L.get("lead_pads", []) if q_.get("port") == p.id), None) if st[1] not in X.byref else None
+            if st[1] not in X.byref and lp is None:
                 bad.append("%s: its plug %s is not placed" % (ref, st[1]))
+                continue
+            if lp is not None:      # round 7: the dock lead is SOLDERED (no plug): the NTC pair arrives with it at the layout's lead pads of this port
+                start = tuple(lp["plus"])
+                d = dist((q["cx"], q["cy"]), start)
+                rows.append("%-6s %-40s at Xb %6.1f, Yb %5.1f; lead arrives at its soldered pads (%.0f, %.0f): %.0f mm, limit %.0f" % (ref, what, q["cx"], q["cy"], start[0], start[1], d, LEAD_MAX))
+                if d > LEAD_MAX:
+                    bad.append("%s (%s) is %.0f mm from the soldered pads its lead arrives at (limit %.0f)" % (ref, what, d, LEAD_MAX))
                 continue
             pc, qc = X.byref[st[1]]      # the lead arrives at the plug: on the board edge the connector's mating face stands on
             start = (qc["cx"], pc.face[1]) if (pc.face and pc.out and pc.out[0] == 0) else ((pc.face[0], qc["cy"]) if pc.face else (qc["cx"], 0.0))
@@ -923,6 +939,8 @@ def check_metal(X):
     for p, q, d in X.pads:
         if not d["th"] or p.side != "top" or d["y"] > 46.5:
             continue
+        if d["y"] < 0.0 and X.O.under_zone(d["r"]):
+            continue      # round 7: a joint over an under-zone of the outline file (a leg of U1): the rail bands run under the band only (Yb 0 to 46.5)
         for left in (False, True):
             lo, hi = band_x(d["y"], left, X.W)
             if lo <= d["x"] <= hi:

@@ -27,7 +27,9 @@ Per module:
   lid blocks  a rectangle of 6 x 6 mm or more holding the FET pair with nothing taller than 1.2 mm inside (enclosure side, 30 Nov)
   far         parts that must keep a distance from named nets (switch-node test pads from sense parts and the reverse)
 Across modules:
-  coverage    every intent component once (once per variant of a variant group, once per instance)
+  coverage    every intent component once (once per variant of a variant group, once per instance). Round 7: a reference that is in no intent
+              file FAILS unless its module flags it PROVISIONAL (an instance with `provisional`, or the module's `provisional` list written by
+              state/placement/modlib.py); provisional references are counted and printed on every run, never silently accepted
 Limits that are MY figures (no repo file gives them) are named at the constants. Exit status 1 on any failure.
 """
 import glob
@@ -346,6 +348,7 @@ def main():
             intent[r] = os.path.basename(f)
             intent_val[r] = c.get("value") or c.get("part")
     fails, rows, where, groups, infos, over5 = [], [], {}, {}, [], []
+    provisional = {}
     for f in files:
         m = json.load(open(f))
         name = m["module"]
@@ -354,7 +357,12 @@ def main():
         for inst in (m.get("instances") or [{"ref_offset": 0}]):
             for p in m["parts"]:
                 r = p["ref"] if not inst["ref_offset"] else shift_ref(p["ref"], inst["ref_offset"])
+                r = (inst.get("ref_map") or {}).get(r, r)
                 where.setdefault(r, []).append((name, m.get("variant_group"), m.get("variant")))
+                if inst.get("provisional"):      # round 7: an instance that is not in the intent yet (second battery-A stage)
+                    provisional[r] = (name, "instance '%s': copy of %s; %s" % (inst.get("name", "?"), p["ref"], inst["provisional"]))
+        for pv in m.get("provisional") or []:   # round 7: single provisional parts (state/placement/modlib.py PROVISIONAL)
+            provisional[pv["ref"]] = (name, "footprint as %s; %s" % (pv["like"], pv["source"]))
         if only and not name.startswith(tuple(only)):
             continue
         fl, info, row = check_module(m, intent_val)
@@ -379,8 +387,13 @@ def main():
         for f, rs in sorted(missing.items()):
             fails.append("%s: %d component(s) are in no module: %s" % (f, len(rs), " ".join(rs[:40])))
         for r in where:
-            if r not in intent:
+            if r not in intent and r not in provisional:
                 fails.append("%s is placed in %s but is not in any intent file" % (r, where[r][0][0]))
+            if r not in intent and len(where[r]) > 1:
+                fails.append("provisional %s appears %d times: %s" % (r, len(where[r]), ", ".join(x[0] for x in where[r])))
+        for r in provisional:
+            if r in intent:
+                fails.append("%s is flagged PROVISIONAL in %s but is in %s now: take the flag away" % (r, provisional[r][0], intent[r]))
     print("%-20s %5s %8s %8s %8s %8s %5s %6s %4s %4s %6s %4s  %s" % (
         "module", "parts", "w mm", "h mm", "area", "cy sum", "fill", "max h", "ovl", "dec", "worst", "est", "over 9.0 mm"))
     for name, n, w, h, a, cs, hm, tall, ov_, nd, worst, ne in rows:
@@ -393,6 +406,16 @@ def main():
         for s in infos:
             print("  " + s)
     print("\n%d modules checked, %d intent components, %d placed references" % (len(rows), len(intent), len(where)))
+    if provisional:
+        bym = {}
+        for r, (mn, why) in provisional.items():
+            bym.setdefault(mn, []).append(r)
+        print("\nPROVISIONAL: %d references are placed that are in NO intent file (accepted for the floorplan only; they are proposals of state/calcs/two_pack_a.md section 6):" % len(provisional))
+        for mn in sorted(bym):
+            print("  %-14s %2d: %s" % (mn, len(bym[mn]), " ".join(sorted(bym[mn]))))
+        if verbose:
+            for r in sorted(provisional):
+                print("    %-6s %s" % (r, provisional[r][1]))
     if fails:
         print("\nFAIL (%d)" % len(fails))
         for s in fails:

@@ -1,0 +1,664 @@
+{
+ "module": "ui_usb",
+ "block": "B08",
+ "title": "Service USB-C with ESD, BOOTSEL / RUN buttons, status LED",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B08_mcu.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "J1801",
+   "part": "HRO TYPE-C-31-M-12",
+   "kind": "USBC_V",
+   "dnp": false,
+   "w": 8.94,
+   "l": 3.16,
+   "h": 6.8,
+   "courtyard_w": 10.64,
+   "courtyard_l": 9.42,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "connectors.md slot 8.2: vertical USB-C, 8.94 x 3.16 body, 6.80 +/-0.15 high; treated as 9 x 7.5 mm with its leads and shell legs (coordinator, third round). PART CHANGE against the netlist (J1801 is the right-angle HRO part there); courtyard 10.64 x 9.42 = KiCad footprint USB_C_Receptacle_HRO_TYPE-C-31-M-12 (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.32,
+   "y": 19.69,
+   "rot": 180,
+   "side": "top",
+   "why": "service USB-C, right-angle: mating face N = the module's N edge, which must lie on a board edge",
+   "role": "service USB-C receptacle, USB 2.0, device (UFP), right angle, lid-off use",
+   "pads": [
+    {
+     "n": "S",
+     "net": null,
+     "x": 10.32,
+     "y": 19.69,
+     "w": 0.9,
+     "h": 2.0,
+     "th": true
+    },
+    {
+     "n": "S",
+     "net": null,
+     "x": 2.32,
+     "y": 19.69,
+     "w": 0.9,
+     "h": 2.0,
+     "th": true
+    },
+    {
+     "n": "A1",
+     "net": "GND",
+     "x": 9.07,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A2",
+     "net": null,
+     "x": 8.57,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A3",
+     "net": null,
+     "x": 8.07,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A4",
+     "net": "MCU_USB_VBUS",
+     "x": 7.57,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A5",
+     "net": "MCU_USB_CC1",
+     "x": 7.07,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A6",
+     "net": "MCU_USB_CONN_DP",
+     "x": 6.57,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A7",
+     "net": "MCU_USB_CONN_DM",
+     "x": 6.07,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A8",
+     "net": null,
+     "x": 5.57,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A9",
+     "net": "MCU_USB_VBUS",
+     "x": 5.07,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A10",
+     "net": null,
+     "x": 4.57,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A11",
+     "net": null,
+     "x": 4.07,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    },
+    {
+     "n": "A12",
+     "net": "GND",
+     "x": 3.57,
+     "y": 18.09,
+     "w": 0.3,
+     "h": 1.05,
+     "th": false
+    }
+   ],
+   "pad_source": "typed from connectors.md slot 8.2 (SHOU HAN TYPE-C 16P LTH6.8, vertical): body 8.94 x 3.16, 6.80 high, leads 1.05 long at 0.50 pitch in two rows, shell legs. Pad table NOT FOUND there: pad positions are a stand-in for area only, treated as a 9 x 7.5 mm part (task figure)",
+   "pad_flag": "EST"
+  },
+  {
+   "ref": "D1801",
+   "part": "USBLC6-2SC6",
+   "kind": "SOT23_5",
+   "dnp": false,
+   "w": 1.6,
+   "l": 3.05,
+   "h": 1.45,
+   "courtyard_w": 4.1,
+   "courtyard_l": 3.4,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tps2553.md / tps3840.md section 1: DBV body 2.75-3.05 long, 1.45 max; land 2.6 row spacing + 1.1 pads (tps2553 p.37); courtyard 4.10 x 3.40 = KiCad footprint SOT-23-6 (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.32,
+   "y": 12.68,
+   "rot": 0,
+   "side": "top",
+   "why": "USB ESD array at the receptacle, before the pair runs to the MCU (16.2; usblc6-2sc6)",
+   "role": "USB ESD array: D+, D- and VBUS clamp",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_USB_CONN_DP",
+     "x": 5.183,
+     "y": 13.63,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.183,
+     "y": 12.68,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "MCU_USB_CONN_DM",
+     "x": 5.183,
+     "y": 11.73,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "MCU_USB_CONN_DM",
+     "x": 7.457,
+     "y": 11.73,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "MCU_USB_VBUS",
+     "x": 7.457,
+     "y": 12.68,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "MCU_USB_CONN_DP",
+     "x": 7.457,
+     "y": 13.63,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:SOT-23-6 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1801",
+   "part": "TBD (USB Type-C Rd; no source in the repo), 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 0.47,
+   "y": 16.98,
+   "rot": 90,
+   "side": "top",
+   "why": "CC pull-downs at the receptacle, VBUS test pad",
+   "role": "CC1 pull-down (Rd) for a device-only receptacle",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_USB_CC1",
+     "x": 0.47,
+     "y": 16.47,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 0.47,
+     "y": 17.49,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1802",
+   "part": "TBD (USB Type-C Rd; no source in the repo), 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 0.47,
+   "y": 18.84,
+   "rot": 90,
+   "side": "top",
+   "why": "CC pull-downs at the receptacle, VBUS test pad",
+   "role": "CC2 pull-down (Rd) for a device-only receptacle",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_USB_CC2",
+     "x": 0.47,
+     "y": 18.33,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 0.47,
+     "y": 19.35,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1801",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.25,
+   "y": 13.73,
+   "rot": 0,
+   "side": "top",
+   "why": "CC pull-downs at the receptacle, VBUS test pad",
+   "role": "test point USB VBUS (not a supply of this board)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_USB_VBUS",
+     "x": 1.25,
+     "y": 13.73,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "SW1801",
+   "part": "PTS526SK15SMTR2 LFS",
+   "kind": "PTS526",
+   "dnp": false,
+   "w": 5.2,
+   "l": 5.2,
+   "h": 1.5,
+   "courtyard_w": 7.5,
+   "courtyard_l": 5.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pts526.md section 1 / 9: body 5.2 +/-0.2 square, 6.4 over the leads, 1.5 high; land figures 7 (overall) and 3.7 row pitch + 0.7 pad (p.2), attribution to confirm on the page",
+   "size_flag": "size EST",
+   "x": 2.85,
+   "y": 3.75,
+   "rot": 90,
+   "side": "top",
+   "why": "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off",
+   "role": "BOOTSEL button (HW SW1)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_USB_BOOT",
+     "x": 1.0,
+     "y": 0.6,
+     "w": 0.7,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "MCU_USB_BOOT",
+     "x": 1.0,
+     "y": 6.9,
+     "w": 0.7,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "MCU_USB_BOOT",
+     "x": 4.7,
+     "y": 0.6,
+     "w": 0.7,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "MCU_USB_BOOT",
+     "x": 4.7,
+     "y": 6.9,
+     "w": 0.7,
+     "h": 0.7,
+     "th": false
+    }
+   ],
+   "pad_source": "typed from pts526.md section 1 / 9: 7.0 overall, 3.7 row pitch, 0.7 pads; which pads are common is to confirm on the page",
+   "pad_flag": "EST"
+  },
+  {
+   "ref": "SW1802",
+   "part": "PTS526SK15SMTR2 LFS",
+   "kind": "PTS526",
+   "dnp": false,
+   "w": 5.2,
+   "l": 5.2,
+   "h": 1.5,
+   "courtyard_w": 7.5,
+   "courtyard_l": 5.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pts526.md section 1 / 9: body 5.2 +/-0.2 square, 6.4 over the leads, 1.5 high; land figures 7 (overall) and 3.7 row pitch + 0.7 pad (p.2), attribution to confirm on the page",
+   "size_flag": "size EST",
+   "x": 8.95,
+   "y": 3.75,
+   "rot": 90,
+   "side": "top",
+   "why": "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off",
+   "role": "RUN (reset) button (HW SW2)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_RUN",
+     "x": 7.1,
+     "y": 0.6,
+     "w": 0.7,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "MCU_RUN",
+     "x": 7.1,
+     "y": 6.9,
+     "w": 0.7,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "MCU_RUN",
+     "x": 10.8,
+     "y": 0.6,
+     "w": 0.7,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "MCU_RUN",
+     "x": 10.8,
+     "y": 6.9,
+     "w": 0.7,
+     "h": 0.7,
+     "th": false
+    }
+   ],
+   "pad_source": "typed from pts526.md section 1 / 9: 7.0 overall, 3.7 row pitch, 0.7 pads; which pads are common is to confirm on the page",
+   "pad_flag": "EST"
+  },
+  {
+   "ref": "R1803",
+   "part": "1k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 0.47,
+   "y": 8.83,
+   "rot": 90,
+   "side": "top",
+   "why": "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off",
+   "role": "RUN button resistor to GND (HW R4)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_RUN_BTN",
+     "x": 0.47,
+     "y": 8.32,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 0.47,
+     "y": 9.34,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D1802",
+   "part": "KT-0603R",
+   "kind": "LED0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.6,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "kt-0603r.md section 1: 1.6 x 0.8 x 0.6 (p.2); courtyard read from the KiCad library file LED_SMD/LED_0603_1608Metric (2.96 x 1.46)",
+   "size_flag": "",
+   "x": 2.07,
+   "y": 9.1,
+   "rot": 90,
+   "side": "top",
+   "why": "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off",
+   "role": "status LED, lit when LED_STATUS is high",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 2.07,
+     "y": 8.313,
+     "w": 0.95,
+     "h": 0.875,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "MCU_LED_A",
+     "x": 2.07,
+     "y": 9.887,
+     "w": 0.95,
+     "h": 0.875,
+     "th": false
+    }
+   ],
+   "pad_source": "LED_SMD:LED_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/LED_SMD.pretty/LED_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "R1805",
+   "part": "1k 1% 0402 (at most 3.47 mA even with Vf = 0; with KT-0603R, PROPOSED 2026-11-30",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.37,
+   "y": 8.83,
+   "rot": 90,
+   "side": "top",
+   "why": "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off",
+   "role": "status LED series resistor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "LED_STATUS",
+     "x": 3.37,
+     "y": 8.32,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "MCU_LED_A",
+     "x": 3.37,
+     "y": 9.34,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "USB D+ / D- to the MCU (90 ohm pair)",
+   "x": 6.32,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  },
+  {
+   "net": "BOOTSEL / RUN / LED_STATUS, +3V3_AON",
+   "x": 0.0,
+   "y": 12.2,
+   "side_of_box": "W",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "USB-C plug: in front of the mating face, off the board (plug length is not in any repo file)",
+   "x0": 1.0,
+   "y0": 24.4,
+   "x1": 11.64,
+   "y1": 44.4
+  }
+ ],
+ "bounding_box": {
+  "w": 11.8,
+  "h": 24.4,
+  "area_mm2": 287.9
+ },
+ "courtyard_area_sum_mm2": 217.2,
+ "max_height": {
+  "mm": 6.8,
+  "part": "J1801",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "N edge on a board edge with room for a USB-C plug beyond it, lid off; the pair to the MCU short and over unbroken ground."
+ ],
+ "problems": [],
+ "notes": [
+  "J1801 is the right-angle HRO TYPE-C-31-M-12 of the netlist; the enclosure has no wall opening for it (enclosure answer 5, 30 Nov): bench use with the lid off. A vertical socket would have 15.5 mm above it anywhere on the board, but is a part change (hard rule 8).",
+  "SW1801 / SW1802 = PTS526SK15 (proposed 30 Nov), D1802 = KT-0603R."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

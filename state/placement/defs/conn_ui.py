@@ -1,6 +1,6 @@
 """Connector groups (one module per header group, with the real footprint depths) and the small connectors / UI parts.
 connectors.md slots 1 to 9; CRITIC 2026-11-29_floorplan C2 (Micro-Fit set-back) and H1 (Mini-Fit pin rows); BOARD_SHAPE_REQUIREMENTS section 2."""
-from modlib import Module, K, CONN_FACE
+from modlib import Module, K, CONN_FACE, STAGE2
 
 
 def conn(name, block, ref, title, setback, front, ports, why, extra=None, instances=None, notes=()):
@@ -137,7 +137,9 @@ def modules():
              "PV header on its edge; circuits 1 and 3 in the board-side row at opposite ends (D-014)", notes=MFN),
         conn("conn_battery", "B03", "J301", "Battery A header group: Mini-Fit Jr 2x2 right-angle", 3.5, 23.4,
              [("battery + to F301", 2.1, 7, 2.9), ("battery - / GND", -2.1, 7, 2.9)],
-             "battery header on its edge, directly beside the hub's fuse (BOARD_SHAPE_REQUIREMENTS: battery header beside the hub and charger)", notes=MFN),
+             "battery header on its edge, directly beside the hub's fuse (BOARD_SHAPE_REQUIREMENTS: battery header beside the hub and charger)", notes=MFN,
+             # round 7: battery A is two packs (two_pack_a.md). The second header J321 is PROVISIONAL (not in the intent): reference + 20, nets BATA2_ / HUB2_PRES_
+             instances=[{"name": "battery A1 header", "ref_offset": 0}, dict(STAGE2, name="battery A2 header J321 (PROVISIONAL)", ref_map={})]),
         conn("conn_dock", "B04", "J401", "Dock (B-pack port) header group: Mini-Fit Jr 2 circuit right-angle, used twice", 3.5, 23.4,
              [("PORT+ (circuit 2, back row)", 0.0, 12, 6.1), ("PORT- / GND (circuit 1)", -1.5, 12, 6.1)],
              "dock header on the edge nearest its dock; J401 is TBD in the intent, Molex 39-30-1020 per connectors.md slot 2",

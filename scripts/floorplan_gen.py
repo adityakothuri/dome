@@ -3,6 +3,10 @@
 
   .venv/bin/python scripts/floorplan_gen.py              # write both layouts, then run scripts/floorplan_pack.py on them
   .venv/bin/python scripts/floorplan_gen.py --try 92     # write the same arrangements at another depth to a scratch folder (out/tmp), for the depth report
+  .venv/bin/python scripts/floorplan_gen.py --try 97 --outline state/placement/outline_R97.json   # round 7: R5_min on an outline FILE (proof that the
+                                                         # polygon raster / router / rests / bosses give the same layout on the rectangle)
+Round 7 (30 Nov 2026): raster, router, rests, bosses and lid steps work on the outline of scripts/outline.py (band + legs); the U1 arrangements are in
+scripts/floorplan_gen_u1.py, which uses the Gen class of this file.
 
 What is typed in here is the ARRANGEMENT (which module stands where, turned how) and the list of buses with their layer and width.
 Everything else is computed from the module files: port and pad positions (scripts/floorplan_pack.Placed), the bus rectangles (a maze router on a
@@ -20,6 +24,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import floorplan_pack as fp  # noqa: E402
+import outline  # noqa: E402
 import pack_checks5 as c5  # noqa: E402
 
 ROOT = fp.ROOT
@@ -30,17 +35,63 @@ STEP = 1          # router node pitch in cells (0.25 mm)
 TURN = 6.0        # cost of a bend, mm (keeps the corridors to a few rectangles)
 
 
+_MASK = {}
+
+
+def edge_mask(O, e):
+    """Rows of the raster with 1 where copper may NOT be: off the board or closer than e to the outline (round 7: any outline of disjoint rectangles).
+    A cell is free if the cell grown by e lies on the board; on a plain rectangle this is the four edge strips of rounds 4 to 6."""
+    key = (tuple(O.rects), e)
+    if key in _MASK:
+        return _MASK[key]
+    bx0, by0, bx1, by1 = O.bbox
+    nx, ny = int(round((bx1 - bx0) / G)), int(round((by1 - by0) / G))
+    ys = sorted({r[1] for r in O.rects} | {r[3] for r in O.rects})
+
+    def spans(ya, yb):       # x intervals covered by the board over the whole of ya..yb
+        out = None
+        for a, b in zip(ys, ys[1:]):
+            if b <= ya + 1e-9 or a >= yb - 1e-9:
+                continue
+            iv = sorted((r[0], r[2]) for r in O.rects if r[1] <= a + 1e-9 and r[3] >= b - 1e-9)
+            m = []
+            for lo, hi in iv:
+                if m and lo <= m[-1][1] + 1e-9:
+                    m[-1][1] = max(m[-1][1], hi)
+                else:
+                    m.append([lo, hi])
+            if out is None:
+                out = m
+            else:
+                out = [[max(p[0], q[0]), min(p[1], q[1])] for p in out for q in m if min(p[1], q[1]) > max(p[0], q[0])]
+        return out or []
+    rows = []
+    for iy in range(ny):
+        y = by0 + iy * G
+        row = bytearray(b"\x01" * nx)
+        if y - e >= ys[0] - 1e-9 and y + G + e <= ys[-1] + 1e-9:
+            for lo, hi in spans(y - e, y + G + e):
+                a = max(0, int(math.ceil((lo + e - bx0) / G - 1e-6)))
+                b = min(nx, int(math.floor((hi - e - bx0) / G + 1e-6)))
+                if b > a:
+                    row[a:b] = bytes(b - a)
+        rows.append(row)
+    _MASK[key] = rows
+    return rows
+
+
 class Raster:
-    def __init__(self, H):
-        self.nx, self.ny = int(round(W / G)), int(round(H / G))
-        self.c = [bytearray(self.nx) for _ in range(self.ny)]
+    def __init__(self, O, e=None):
+        self.x0, self.y0, self.x1, self.y1 = O.bbox
+        self.nx, self.ny = int(round((self.x1 - self.x0) / G)), int(round((self.y1 - self.y0) / G))
+        self.c = [bytearray(r) for r in edge_mask(O, e)] if e is not None else [bytearray(self.nx) for _ in range(self.ny)]
         self.S = None
 
     def rect(self, r, infl=0.0):
-        x0 = max(0, int(math.floor((r[0] - infl) / G + 1e-6)))
-        x1 = min(self.nx, int(math.ceil((r[2] + infl) / G - 1e-6)))
-        y0 = max(0, int(math.floor((r[1] - infl) / G + 1e-6)))
-        y1 = min(self.ny, int(math.ceil((r[3] + infl) / G - 1e-6)))
+        x0 = max(0, int(math.floor((r[0] - infl - self.x0) / G + 1e-6)))
+        x1 = min(self.nx, int(math.ceil((r[2] + infl - self.x0) / G - 1e-6)))
+        y0 = max(0, int(math.floor((r[1] - infl - self.y0) / G + 1e-6)))
+        y1 = min(self.ny, int(math.ceil((r[3] + infl - self.y0) / G - 1e-6)))
         if x1 <= x0:
             return
         one = b"\x01" * (x1 - x0)
@@ -48,6 +99,7 @@ class Raster:
             self.c[y][x0:x1] = one
 
     def disc(self, cx, cy, rad):
+        cx, cy = cx - self.x0, cy - self.y0
         for iy in range(max(0, int((cy - rad) / G) - 1), min(self.ny, int((cy + rad) / G) + 2)):
             for ix in range(max(0, int((cx - rad) / G) - 1), min(self.nx, int((cx + rad) / G) + 2)):
                 dx = max(ix * G - cx, 0, cx - (ix + 1) * G)
@@ -67,20 +119,24 @@ class Raster:
         self.S = S
 
     def free(self, x0, y0, x1, y1):
-        if x0 < 0 or y0 < 0 or x1 > W or y1 > self.ny * G:
+        if x0 < self.x0 or y0 < self.y0 or x1 > self.x1 or y1 > self.y1:
             return False
-        a, b = int(math.floor(x0 / G + 1e-6)), int(math.ceil(x1 / G - 1e-6))
-        c, d = int(math.floor(y0 / G + 1e-6)), int(math.ceil(y1 / G - 1e-6))
+        a, b = int(math.floor((x0 - self.x0) / G + 1e-6)), int(math.ceil((x1 - self.x0) / G - 1e-6))
+        c, d = int(math.floor((y0 - self.y0) / G + 1e-6)), int(math.ceil((y1 - self.y0) / G - 1e-6))
         S = self.S
         return S[d][b] - S[c][b] - S[d][a] + S[c][a] == 0
 
 
 class Gen:
-    def __init__(self, name, H, title, dropped=()):
+    def __init__(self, name, H, title, dropped=(), outline_file=None):
         self.H, self.T = H, H - fp.EDGE
         self.L = dict(option=name, arrangement="P", board={"w": W, "h": H}, one_sided=False, title=title, modules=[], reserved=[], dropped=list(dropped),
                       unplaced=[], no_lead=[], screws=[], rests=[], lid_blocks=[], lid_steps=[], via_fields=[], pedestals=[], bosses=[], star_ground=None, leads=[],
                       corridors=[], chains=[], junctions={}, unrouted=[], notes=[])
+        if outline_file:       # round 7: the board is the outline file's polygon (band depth H); without one it is the 174 x H rectangle of rounds 2 to 5
+            self.L["outline_file"] = outline_file
+        self.O = outline.load(self.L)
+        self.boss_want = (8.05, 138.0)      # enclosure's pair on the 174 x 97 rectangle (left ends); arrangements on another outline set their own
         self.P = {}
 
     # ---------------- placement
@@ -116,7 +172,8 @@ class Gen:
 
     # ---------------- derived furniture
     def furniture(self):
-        L, H = self.L, self.H
+        L, H, O = self.L, self.H, self.O
+        B0, B1 = O.band[0], O.band[2]      # the lid bosses stand on the band's top wall
         tp, bp = self.parts("top"), self.parts("bottom")
         # pedestals over the two power inductors, lid blocks from the modules
         for ref, what in (("L101", "charger inductor L101"), ("L1201", "boost inductor L1201")):
@@ -133,10 +190,10 @@ class Gen:
         # lid bosses: the pair nearest to the enclosure's (8.05, 138.0) that has nothing too tall under it and stays 3 mm from every lid block
         best = None
         for i in range(0, 2 * 150):
-            a = 0.75 + i * 0.5
+            a = B0 + 0.75 + i * 0.5
             for j in range(200, 261):
                 b = a + j * 0.5
-                if b + 9 > W - 0.75:
+                if b + 9 > B1 - 0.75:
                     continue
                 ok = True
                 for x0 in (a, b):
@@ -152,14 +209,14 @@ class Gen:
                     if not ok:
                         break
                 if ok:
-                    sc = abs(a - 8.05) + abs(b - 138.0)
+                    sc = abs(a - self.boss_want[0]) + abs(b - self.boss_want[1])
                     if best is None or sc < best[0]:
                         best = (sc, a, b)
         if best:
             L["bosses"] = [[round(best[1], 2), round(best[1] + 9, 2)], [round(best[2], 2), round(best[2] + 9, 2)]]
-            L["bosses_note"] = "enclosure's pair is Xb 8.05..17.05 and 138.0..147.0; this is the nearest pair with nothing too tall under it, 3 mm from lid blocks and clear of the screw heads"
+            L["bosses_note"] = "enclosure's pair is Xb %.2f..%.2f and %.2f..%.2f; this is the nearest pair 100 to 130 mm apart with nothing too tall under it, 3 mm from lid blocks and clear of the screw heads" % (self.boss_want[0], self.boss_want[0] + 9, self.boss_want[1], self.boss_want[1] + 9) if self.boss_want != (8.05, 138.0) else "enclosure's pair is Xb 8.05..17.05 and 138.0..147.0; this is the nearest pair with nothing too tall under it, 3 mm from lid blocks and clear of the screw heads"
         else:
-            L["bosses"] = [[8.05, 17.05], [138.0, 147.0]]
+            L["bosses"] = [[self.boss_want[0], self.boss_want[0] + 9], [self.boss_want[1], self.boss_want[1] + 9]]
             L["bosses_note"] = "NO passing pair found; the enclosure's pair is entered"
         # second lid-block rule: 3.5 mm above the board, parts up to 2.2 mm under it; grown from the first block in 0.25 mm steps, capped at 20 x 15 mm (thermal.md's block)
         blocks = []
@@ -167,7 +224,7 @@ class Gen:
             r = [lb["xb0"], lb["yb0"], lb["xb1"], lb["yb1"]]
 
             def ok(rr):
-                if rr[0] < 0.5 or rr[1] < 0.5 or rr[2] > W - 0.5 or rr[3] > H - 0.5:
+                if not O.rect_inside(rr, 0.5 - 1e-9):
                     return False
                 if any(q["h"] > fp.LID_B_H + 1e-6 and fp.ov(q["body"], rr) for p, q in tp):
                     return False
@@ -215,10 +272,13 @@ class Gen:
             if any(fp.pt_rect(s["xb"], s["yb"], p.box) <= fp.REST_NEAR - 2.0 for s in L["screws"] + L["rests"]):
                 continue
             best = None
-            for iy in range(0, 80):
-                for ix in range(-24, int((p.box[2] - p.box[0]) * 2) + 25):
-                    x, y = p.box[0] + ix * 0.5, p.box[3] + 2.5 + iy * 0.5 - 10.0
-                    if not (2.5 <= x <= W - 2.5 and 2.5 <= y <= H - 2.5) or fp.pt_rect(x, y, p.box) > fp.REST_NEAR - 2.0:
+            if p.out in (None, (0, -1)):      # plug leaves by the lower edge: the search of rounds 4 to 6, behind and beside the header
+                cand = [(p.box[0] + ix * 0.5, p.box[3] + 2.5 + iy * 0.5 - 10.0) for iy in range(0, 80) for ix in range(-24, int((p.box[2] - p.box[0]) * 2) + 25)]
+            else:                             # round 7: a header on a short end: all round its box
+                cand = [(p.box[0] - 12.0 + ix * 0.5, p.box[1] - 12.0 + iy * 0.5) for iy in range(0, int((p.box[3] - p.box[1]) * 2) + 49) for ix in range(0, int((p.box[2] - p.box[0]) * 2) + 49)]
+            for x, y in cand:
+                if True:
+                    if not O.rect_inside((x - 2.0, y - 2.0, x + 2.0, y + 2.0), 0.5 - 1e-9) or fp.pt_rect(x, y, p.box) > fp.REST_NEAR - 2.0:
                         continue
                     rr = (x - 2, y - 2, x + 2, y + 2)
                     if any(fp.pt_rect(x, y, d["r"]) < 2.0 + 0.6 for _, _, d in th):
@@ -245,7 +305,7 @@ class Gen:
     # ---------------- router
     def raster(self, layer, net, gates, ends, hv, same_ok=(), amps=0.0, quiet=False):
         L, H = self.L, self.H
-        R = Raster(H)
+        R = Raster(self.O, fp.CU_EDGE)      # round 7: starts with everything off the board or within 0.5 mm of the outline closed
         # fifth round: the same rules scripts/pack_checks5.py tests (under bus, quiet lanes, spacing, fields)
         for s in L["screws"]:
             R.disc(s["xb"], s["yb"], c5.HOLE_R + c5.HOLE_CLR + 0.05)
@@ -341,9 +401,6 @@ class Gen:
             other_hv = "PV" in c["id"] or fp.intent()["v"].get(cn, 0) > fp.HV_V
             for r in c["rects"]:
                 R.rect((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), 0.55 if (hv or other_hv) and cn != net else (0.2 if cn != net else 0.0))
-        e = fp.CU_EDGE
-        for rr in ((0, 0, W, e), (0, H - e, W, H), (0, 0, e, H), (W - e, 0, W, H)):
-            R.rect(rr)
         R.seal()
         return R
 
@@ -380,13 +437,15 @@ class Gen:
         R = self.raster(layer, net, gates, ends, hv, same_ok, amps, quiet)
         h = w / 2
         pitch = STEP * G
-        nxn, nyn = int(W / pitch) + 1, int(self.H / pitch) + 1
+        bb_ = self.O.bbox
+        ix0, ix1, iy0, iy1 = int(math.ceil(bb_[0] / pitch - 1e-9)), int(math.floor(bb_[2] / pitch + 1e-9)), int(math.ceil(bb_[1] / pitch - 1e-9)), int(math.floor(bb_[3] / pitch + 1e-9))
+        fl = lambda v: int(math.floor(v + 1e-9)) if v < 0 else int(v)      # node index of a coordinate (below zero on the legs)
 
         def nodes_at(pts, okf):
             out = []
             for (tx, ty) in pts:
-                for iy in range(int((ty - h - 1.0) / pitch), int((ty + h + 1.0) / pitch) + 2):
-                    for ix in range(int((tx - h - 1.0) / pitch), int((tx + h + 1.0) / pitch) + 2):
+                for iy in range(fl((ty - h - 1.0) / pitch), fl((ty + h + 1.0) / pitch) + 2):
+                    for ix in range(fl((tx - h - 1.0) / pitch), fl((tx + h + 1.0) / pitch) + 2):
                         x, y = ix * pitch, iy * pitch
                         if not R.free(x - h, y - h, x + h, y + h):
                             continue
@@ -434,7 +493,7 @@ class Gen:
                     break
                 for nd, (dx, dy) in enumerate(DIR):
                     jx, jy = ix + dx, iy + dy
-                    if not (0 <= jx < nxn and 0 <= jy < nyn) or not isfree(jx, jy):
+                    if not (ix0 <= jx <= ix1 and iy0 <= jy <= iy1) or not isfree(jx, jy):
                         continue
                     ng = g_ + pitch + (TURN if nd != d else 0.0)
                     if ng < dist.get((jx, jy, nd), 1e18) - 1e-9:
@@ -456,9 +515,9 @@ class Gen:
         legs = []
         for (vx, vy) in via:      # way points (my steering of the router, stated in the corridor): the nearest free node within 3 mm
             best = None
-            for iy in range(int((vy - 3) / pitch), int((vy + 3) / pitch) + 1):
-                for ix in range(int((vx - 3) / pitch), int((vx + 3) / pitch) + 1):
-                    if 0 <= ix < nxn and 0 <= iy < nyn and isfree(ix, iy):
+            for iy in range(fl((vy - 3) / pitch), fl((vy + 3) / pitch) + 1):
+                for ix in range(fl((vx - 3) / pitch), fl((vx + 3) / pitch) + 1):
+                    if ix0 <= ix <= ix1 and iy0 <= iy <= iy1 and isfree(ix, iy):
                         dd = abs(ix * pitch - vx) + abs(iy * pitch - vy)
                         if best is None or dd < best[0]:
                             best = (dd, ix, iy)
@@ -673,6 +732,7 @@ def ret2(g, buses_, a=None, b=None, amps=None, why=""):
     return None
 
 
+LANE_CAND = 30      # junction places tried per lane at the edge of an under-board MCU box (round 7: scripts/floorplan_gen_u1.py lowers it; run time only)
 LANE_NAMES = {("port1", "mcu"): "P1_SENSE", ("port2", "mcu"): "P2_SENSE", ("hub", "charger"): "TS"}
 
 
@@ -714,7 +774,7 @@ def lanes(g, order=()):
                        [(mb[2] + off, y) for y in [mb[1] + 3 + 2.0 * i for i in range(int((mb[3] - mb[1] - 6) / 2.0) + 1)]] + \
                        [(mb[0] - off, y) for y in [mb[1] + 3 + 2.0 * i for i in range(int((mb[3] - mb[1] - 6) / 2.0) + 1)]]
                 cand.sort(key=lambda p_: abs(p_[0] - sx) + abs(p_[1] - sy))
-                for k, jp in enumerate(cand[:30]):
+                for k, jp in enumerate(cand[:LANE_CAND]):
                     jn = "J_" + cid
                     g.L["junctions"][jn] = [round(jp[0] * 4) / 4, round(jp[1] * 4) / 4]
                     n0 = len(g.L["unrouted"])
@@ -738,8 +798,8 @@ def lanes(g, order=()):
             g.L["unrouted"].append(dict(id=cid, why="no free inner-2 or bottom lane of %.2f mm clear of switch nodes for %s" % (w, ", ".join(nets))))
 
 
-def arrange(name, H, title):
-    g = Gen(name, H, title, dropped=("ui_env", "b13_spares", "conn_spare"))
+def arrange(name, H, title, outline_file=None):
+    g = Gen(name, H, title, dropped=("ui_env", "b13_spares", "conn_spare"), outline_file=outline_file)
     T = g.T
     ch = MODS["b01_charger_a"]["bounding_box"]
     hubb = MODS["b03_hub"]["bounding_box"]
@@ -903,7 +963,10 @@ def main():
     if "--try" in args:
         H = float(args[args.index("--try") + 1])
         folder = os.path.join(ROOT, "out", "tmp")
-    g = arrange("R5_min", H, "fifth round, reduced scope (no environment port, no spare outputs): folded hub, port 2 behind dock L, boost across the top (%.0f mm deep)" % H)
+    of = args[args.index("--outline") + 1] if "--outline" in args else None      # round 7: the same arrangement on an outline file (the rectangle proof: state/placement/outline_R97.json)
+    if of and not folder:
+        folder = os.path.join(ROOT, "out", "tmp")
+    g = arrange("R5_min", H, "fifth round, reduced scope (no environment port, no spare outputs): folded hub, port 2 behind dock L, boost across the top (%.0f mm deep)" % H, of)
     f = g.save(folder)
     for u in g.L["unrouted"]:
         print("UNROUTED %s: %s" % (u["id"], u["why"]))

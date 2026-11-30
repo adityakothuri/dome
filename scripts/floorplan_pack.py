@@ -115,6 +115,7 @@ REQUIRED = [
     ("BAT_BANK_P1", 6.1, 12.0), ("BAT_BANK_P2", 6.1, 12.0), ("PORT1", 6.1, 12.0), ("PORT2", 6.1, 12.0),
     ("VLOAD_PI", 0.8, 2.7), ("VLOAD_SL", 3.2, 7.5), ("VLOAD_SP", 2.9, 6.8), ("SL_VIN", 3.2, 7.5), ("SL_OUT", 0.6, 2.2),
     ("5V_PI", 1.8, 5.0), ("SP1_OUT", 1.1, 3.4), ("SP2_OUT", 1.1, 3.4)]
+REQUIRED_2PACK = [("BATA2", 2.9, 7.0)]   # round 7: second battery-A lead, header J321 to fuse F321 (two_pack_a.md: 7 A per pack, 18 AWG); asked only when J321 is placed
 INNER = {"SL_OUT": 4.0, "SP1_OUT": 6.0, "SP2_OUT": 6.0, "VLOAD_PI": 5.0, "5V_PI": 11.0}  # inner 0.0152 mm widths, trace_widths.md
 SWITCH_NODE_PARTS = ("L101", "Q101", "Q102", "Q103", "Q104", "L1201", "Q1203", "Q1204", "L1001", "U1001", "L701", "U701")
 HOT_PARTS = ("L101", "Q101", "Q102", "Q103", "Q104", "L1201", "Q1203", "Q1204", "L1001", "U1001", "Q1201", "Q1202")
@@ -219,9 +220,28 @@ class Placed:
         self.face, self.out = None, None
         self.parts = []
         off = 0
+        inst = {}
         if mod.get("instances"):
             idx = {"1": 0, "R": 0, "2": 1, "L": 1}.get(str(pl.get("instance", "1")), 0)
-            off = mod["instances"][idx]["ref_offset"]
+            inst = mod["instances"][idx]
+            off = inst["ref_offset"]
+        # round 7: a PROVISIONAL instance (second battery-A stage / header, state/calcs/two_pack_a.md section 6) is not in the intent: its references
+        # are the first instance's + ref_offset (single exceptions in ref_map), its nets are renamed by the instance's net_map (regex, replacement)
+        import re as _re
+        rmap, nmap = inst.get("ref_map") or {}, inst.get("net_map") or []
+        self.provisional = bool(inst.get("provisional"))
+
+        def nren(n):
+            if n in ren:
+                return ren[n]
+            for rx, to in (nmap if n else []):
+                if _re.search(rx, n):
+                    return _re.sub(rx, to, n)
+            return n
+
+        def rref(r):
+            r2 = shift_ref(r, off) if off else r
+            return rmap.get(r2, r2)
         ren = {}
         if off:
             N = intent()["nets"]
@@ -239,8 +259,8 @@ class Placed:
             for q in p.get("pads", []):
                 px, py = self.pt(q["x"], q["y"])
                 pw, ph = (q["w"], q["h"]) if self.rot % 180 == 0 else (q["h"], q["w"])
-                pads.append(dict(n=q["n"], net=ren.get(q["net"], q["net"]), x=px, y=py, th=q["th"], r=(px - pw / 2, py - ph / 2, px + pw / 2, py + ph / 2)))
-            self.parts.append(dict(ref=shift_ref(p["ref"], off) if off else p["ref"], ref0=p["ref"], kind=p["kind"], h=p["h"], cx=cx, cy=cy, r=(cx - w / 2, cy - l / 2, cx + w / 2, cy + l / 2),
+                pads.append(dict(n=q["n"], net=nren(q["net"]), x=px, y=py, th=q["th"], r=(px - pw / 2, py - ph / 2, px + pw / 2, py + ph / 2)))
+            self.parts.append(dict(ref=rref(p["ref"]), ref0=p["ref"], kind=p["kind"], h=p["h"], cx=cx, cy=cy, r=(cx - w / 2, cy - l / 2, cx + w / 2, cy + l / 2),
                                    body=(cx - bw / 2, cy - bl / 2, cx + bw / 2, cy + bl / 2), pads=pads))
         self.lids = []
         for lb in (mod.get("extra_checks") or {}).get("lid_blocks", []):
@@ -270,7 +290,7 @@ class Placed:
 
     def part(self, ref):
         for p in self.parts:
-            if p["ref"] == ref or p["ref0"] == ref:
+            if p["ref"] == ref or (p["ref0"] == ref and not self.provisional):
                 return p
         return None
 
@@ -771,6 +791,7 @@ def check(path, mods, show_ports=False):
     skip = set()
     if "b13_spares" in dropped:
         skip |= {"VLOAD_SP", "SP1_OUT", "SP2_OUT"}
+    REQUIRED = globals()["REQUIRED"] + (REQUIRED_2PACK if find("J321")[1] else [])
     for rid, need, amps in REQUIRED:
         if rid not in have and rid not in skip:
             bad.append("required bus %s is missing" % rid)

@@ -178,11 +178,16 @@ def _load_fp():
         _fp[r] = (a, b, "KiCad library file / see FP_FIXED", "PASS")
     _fp["-"] = None
     for r in sorted(intent()):       # register every courtyard once, in a fixed order
+        if r in PROVISIONAL:
+            continue                 # round 7: after the loop, so that the derived size-class names of rounds 3 to 6 do not move
         try:
             _base_kind(r)
         except KeyError:
             continue
         _with_fp(r, _base_kind(r)[0])
+    for r, v in PROVISIONAL.items():
+        if v[0] in _fp:
+            _fp[r] = _fp[v[0]]
 
 
 def _with_fp(ref, k):
@@ -207,6 +212,37 @@ def _with_fp(ref, k):
 
 _intent = {}
 
+# ---- Round 7 (30 Nov 2026): PROVISIONAL references. NOT in any intent file. They come from the PROPOSAL of state/calcs/two_pack_a.md section 6
+# ("NOT APPLIED"; "the block owner numbers them") and exist here only so that the floorplan has their area and their nets. Each copies the part and
+# the footprint of an existing reference (`like`). Every module that holds one lists it under `provisional` in its JSON; scripts/cluster_check.py
+# prints them as PROVISIONAL and fails on any other reference that is in no intent file. The second battery-A input stage is not listed here: it is
+# the SECOND INSTANCE of module b03_in (references + 20, nets renamed by the instance's `net_map`), flagged `provisional` on the instance.
+TP6 = "state/calcs/two_pack_a.md section 6"
+PROVISIONAL = {
+    # ref: (like, part / value text, role, {pin: net}, source)
+    "U102": ("U403", "TLV7022DDFR", "pack A2 temperature window comparator, open-drain outputs onto CHG_TS (H3)",
+             {"1": "CHG_TS", "7": "CHG_TS", "2": "CHG_TS2", "5": "CHG_TS2", "3": "CHG_TS2_HI", "6": "CHG_TS2_LO", "8": "CHG_REGN", "4": "GND"},
+             TP6 + " row 'add comparator (H3)': VCC = CHG_REGN, OUTA / OUTB -> CHG_TS, inputs CHG_TS2 / CHG_TS2_HI / CHG_TS2_LO. Pin NUMBERS from tlv7022.md section 2 (p.4): 1 OUTA, 2 INA-, 3 INA+, 4 VEE, 5 INB+, 6 INB-, 7 OUTB, 8 VCC; which input takes the signal is copied from U403 and is NOT solved in the calc"),
+    "C139": ("C406", "0.1 uF (0402 as C406: size ASSUMED, the calc names none)", "U102 supply bypass", {"1": "CHG_REGN", "2": "GND"}, TP6 + " row 'add comparator (H3)'"),
+    "R141": ("R119", "9.09k 1% 0603", "A2 divider, REGN to CHG_TS2 (as R119)", {"1": "CHG_REGN", "2": "CHG_TS2"}, TP6 + " row 'add A2 divider (H3)'"),
+    "R142": ("R120", "226k 1% 0603", "A2 divider, CHG_TS2 to GND (as R120)", {"1": "CHG_TS2", "2": "GND"}, TP6 + " row 'add A2 divider (H3)'"),
+    "R143": ("R119", "0.1 % 0603, value to be solved", "threshold string, REGN to CHG_TS2_HI", {"1": "CHG_REGN", "2": "CHG_TS2_HI"}, TP6 + " row 'add threshold string (H3)'"),
+    "R144": ("R119", "0.1 % 0603, value to be solved", "threshold string, CHG_TS2_HI to CHG_TS2_LO", {"1": "CHG_TS2_HI", "2": "CHG_TS2_LO"}, TP6 + " row 'add threshold string (H3)'"),
+    "R145": ("R119", "0.1 % 0603, value to be solved", "threshold string, CHG_TS2_LO to GND", {"1": "CHG_TS2_LO", "2": "GND"}, TP6 + " row 'add threshold string (H3)'"),
+    # lead protection, both A NTC leads: "per lead: 2 series resistors, 1 clamp diode, to be designed with the NTC part". No references are given
+    # in the calc: R146 to R149, D141, D142 are MY placeholders. Sizes: 0603 as R119, diode as D305 (SOD-123W): ASSUMED for area only.
+    "R146": ("R119", "series resistor, to be designed", "lead A1 protection, TS wire (placeholder; node split of CHG_TS not designed)", {"1": "CHG_TS", "2": "CHG_TS"}, TP6 + " row 'add lead protection, both A NTC leads'"),
+    "R147": ("R119", "series resistor, to be designed", "lead A1 protection, return wire (placeholder)", {"1": "GND", "2": "GND"}, TP6 + " row 'add lead protection'"),
+    "D141": ("D305", "clamp diode, to be designed (SOD-123W assumed)", "lead A1 clamp", {"K": "CHG_TS", "A": "GND"}, TP6 + " row 'add lead protection'"),
+    "R148": ("R119", "series resistor, to be designed", "lead A2 protection, TS wire: header side CHG_TS2_IN, divider side CHG_TS2", {"1": "CHG_TS2_IN", "2": "CHG_TS2"}, TP6 + " row 'add lead protection' / row 'add NTC header' (J102.1 = CHG_TS2_IN)"),
+    "R149": ("R119", "series resistor, to be designed", "lead A2 protection, return wire (placeholder)", {"1": "GND", "2": "GND"}, TP6 + " row 'add lead protection'"),
+    "D142": ("D305", "clamp diode, to be designed (SOD-123W assumed)", "lead A2 clamp", {"K": "CHG_TS2", "A": "GND"}, TP6 + " row 'add lead protection'"),
+}
+# second instance of the battery-A input stage (module b03_in) and of the battery header (conn_battery): references + 20, nets renamed as the
+# calc's table says (the first stage keeps today's intent names; the calc's rename of the first stage to BATA1_ / HUB1_ is NOT applied in the intent).
+STAGE2 = dict(name="battery A2 input stage (PROVISIONAL)", ref_offset=20, provisional=TP6 + ": 'Second stage = the first with every reference + 20'",
+              net_map=[["^BATA_", "BATA2_"], ["^HUB_RB_", "HUB2_RB_"], ["^HUB_PRES_", "HUB2_PRES_"], ["^HUB_BYP_", "HUB2_BYP_"]])
+
 
 def intent():
     if not _intent:
@@ -215,6 +251,12 @@ def intent():
             for r, c in d["components"].items():
                 c["_file"] = os.path.basename(f)
                 _intent[r] = c
+        for r, (like, part, role, pn, src) in PROVISIONAL.items():
+            assert r not in _intent, "%s is in an intent file now: take it out of modlib.PROVISIONAL" % r
+            c = dict(_intent[like])
+            c.update(role=role, part=part, value=part, _file="PROVISIONAL", _provisional=dict(like=like, source=src))
+            c.pop("dnp", None)
+            _intent[r] = c
     return _intent
 
 
@@ -227,6 +269,8 @@ def kind_of(ref):
 
 def _base_kind(ref):
     c = intent()[ref]
+    if ref in PROVISIONAL:
+        return _base_kind(PROVISIONAL[ref][0])
     if ref in REF_KIND:
         return REF_KIND[ref], TBD_NOTE.get(ref, "")
     part = str(c.get("part", ""))
@@ -484,6 +528,8 @@ def fp_name(ref):
                 _fpfile[r] = _fpfile[o]
         for r, (n, why) in FP_STANDIN.items():
             _fpfile[r] = n
+    if ref in PROVISIONAL:
+        return fp_name(PROVISIONAL[ref][0])
     if ref in _fpfile:
         return _fpfile[ref]
     b = _base_kind(ref)[0]
@@ -664,6 +710,9 @@ def nets():
                 for p in (v or {}).get("pins", []):
                     r, pin = str(p).split(".", 1)
                     _netof[(r, pin)] = n
+        for r, v in PROVISIONAL.items():
+            for pin, n in v[3].items():
+                _netof[(r, pin)] = n
     return _netof
 
 
@@ -720,6 +769,9 @@ def _build(self):
                 kv[key] = [[round(q[0] - bx, 3), round(q[1] - by, 3)] for q in kv[key]]
                 kv["_shifted"] = True
     out["handedness"] = "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+    prov = [dict(ref=p["ref"], like=PROVISIONAL[p["ref"]][0], part=PROVISIONAL[p["ref"]][1], source=PROVISIONAL[p["ref"]][4]) for p in out["parts"] if p["ref"] in PROVISIONAL]
+    if prov:
+        out["provisional"] = prov
     with open(os.path.join(MOD_DIR, self.name + ".json"), "w") as f:
         json.dump(out, f, indent=1)
     return out
