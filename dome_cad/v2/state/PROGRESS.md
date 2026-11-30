@@ -365,3 +365,10 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - PCB session: two battery headers (not joined), plug edge is tight with the legs (71.5 mm lower stretch + two 18 mm short ends), soldered dock leads acceptable, U preferred to one leg.
 - Fusion (Adi signed in): `scripts/fusion/kit_assembly_in_fusion.py` builds the assembly from `out/step/kitU/` (76 parts; Starlink Mini grounded; Dome A with Electronics and Ports sub-assemblies; Wing L / Wing R each on a slider joint along x, 0 to 40 mm, limits set). Found: only the first part of a sub-assembly followed its joint; a rigid group per sub-assembly fixes it. Viewport pictures `out/render/fusion_kitU__1..5`. Document left open and unsaved.
 - Blender pictures of the variant: `out/render/kitU_1_hero, 2_back, 3_open, 9_inside_top`.
+
+## Iteration 56, 30 Nov: wings on edge beyond the dish's side edge (variant V)
+- Adi: the U version "fails to consolidate"; make the B packs smaller and have them sit perpendicular to the dish instead of flat against it.
+- `kit.py --V` -> `out/step/kitV/`: each wing's LF-H stands on edge (39 across, 110 along the dish, 71 deep) just beyond the dish's side edge (x 130), flush with the dish's sky face (d -13) and 13.1 mm proud of A's back (63.3 against 50.2). A 14.6 mm neck over the dish back joins it to A and holds the dock target, so the dock is beside the pack, not above it: the wing is 58.4 wide x 128 tall (was 77.2 x 156). Kit 349.6 wide (was 387.2), 212.0 tall, 230 Wh. 36 of 36 checks; wing 0.94 mm from Starlink's STEP at home.
+- Honest size: the wing's own volume is about the same (0.51 against 0.53 litre); the gain is 37.6 mm of width and 28 mm of wing height, paid for with 13 mm of depth at the wings. Making the wing flush with A's back instead would put it 13 mm in front of the dish's face.
+- A wing now hangs 60 mm out from A's side wall on two tongues and one screw: not analysed.
+- Fusion: assembly rebuilt from kitV in a new document; pictures `out/render/fusion_kitV__1..5`.

@@ -40,10 +40,11 @@ def hmax(x0, x1, y0, y1):
 
 
 # ---------------------------------------------------------------- plan
-VAR_U = "--U" in FLAGS                           # variant: two LF-H packs flat in A instead of the bar, U-shaped board with a leg each side of the Pi (Adi, 30 Nov)
-NAME = "kitU" if VAR_U else "kit"
+VAR_V = "--V" in FLAGS                           # variant of U: wing packs on edge beyond the dish's side edge instead of flat on the dish back (Adi, 30 Nov)
+VAR_U = "--U" in FLAGS or VAR_V                           # variant: two LF-H packs flat in A instead of the bar, U-shaped board with a leg each side of the Pi (Adi, 30 Nov)
+NAME = "kitV" if VAR_V else "kitU" if VAR_U else "kit"
 A_HALF = 115.8 if VAR_U else 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
-BRD_DEPTH = (70.0 if "--U" in FLAGS else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
+BRD_DEPTH = (70.0 if ("--U" in FLAGS or "--V" in FLAGS) else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
 WING_W = 77.2
@@ -71,22 +72,24 @@ LID_T, GASKET = 2.0, 0.6
 A_IN = max(BRD_D0 + 1.6 + 15.5, BAT_NEED, PI_TOP + 0.5)          # lid's inside face: 15.5 over the board top (fuse holder 15.0)
 WALLTOP = A_IN - GASKET
 A_TOP = A_IN + LID_T
-WING_YTOP = Y_BOT + 156.0
+WING_YTOP = Y_BOT + (128.0 if VAR_V else 156.0)       # V: the dock sits in the wing's neck beside the pack, not above it, so the wing is only as tall as its pack
 WPK = dict(x=(WING_X[0] + 3.1, WING_X[0] + 74.1), y=(Y_BOT + 3.1, Y_BOT + 113.1))
 WPK_D0 = hmax(WPK["x"][0] - 1.5, 130.5, WPK["y"][0], WPK["y"][1] + 1.5) + 1.0 + 1.6 + 0.3
 WLID_T = 1.6
 WING_TOP = max(WPK_D0 + 39.6 + 0.3 + WLID_T, A_TOP)                         # flush with A's back
 DOCK = dict(y=(WING_YTOP - 40.5, WING_YTOP - 2.5), d=22.0)
+if VAR_V:
+    DOCK = dict(y=(-106.0, -68.0), d=22.0)       # as low as A's packs allow: the carrier's lower post must clear them
 GAP_ON = 6.0                                     # the wing comes on sideways: its connector nose is 3.2 long and the pins stand 2.9 out of A
 BACK_CH, WING_FACET, R_OUT = LID_T, 34.0, 3.5                     # R 3.5: the worst-case pack corner does not fit inside a 7 mm round
 PORT_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
 PORT_Y = (-26.6, -1.6)                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
 PORT_L = dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
-TAB_Y, TONGUE_Y = (-58.0,), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
+TAB_Y, TONGUE_Y = ((-80.0,) if VAR_V else (-58.0,)), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
 LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
 if VAR_U:                                        # no posts in the bays (the legs are there): side bosses instead; top bosses provisional
-    LID_SCREWS = [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")] + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in (-46.0, -92.0)]
+    LID_SCREWS = [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")] + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-46.0, -62.0) if VAR_V else (-46.0, -92.0))]
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
 BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
 BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
@@ -394,42 +397,81 @@ def main():
 
     # ---- wings
     wings = {}
-    wo = wing_solid(WPK_D0 - 1.9, WING_TOP).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0))).cut(wing_facets(WING_TOP))
-    wlid = wo.intersect(box(-400, 400, -400, 400, WING_TOP - WLID_T, WING_TOP + 1))
-    cell = KR.lfh_pack(WPK, WPK_D0, 1)["blue__lfh_pack"]
-    cellw = box(WPK["x"][0] - 0.75, WPK["x"][1] + 0.75, WPK["y"][0] - 0.8, WPK["y"][1] + 0.8, WPK_D0, WPK_D0 + 39.6)
     target = docks["dock_targetL"].intersect(box(WING_X[0] - 0.2, 400, -400, 400, -100, 100))
     target = box(WING_X[0] - 0.2, target.BoundingBox().xmax + 0.3, DOCK["y"][0] - 0.2, DOCK["y"][1] + 0.2, DOCK["d"] - 4.2, DOCK["d"] + 4.2)
-    wt, x0w, x1w = 1.6, WING_X[0], WING_X[1]
-    cav = cq.Workplane(obj=box(x0w + wt, x1w - wt, Y_BOT + wt, WING_YTOP - wt, WPK_D0 - 1.9 + 1.6, WING_TOP - WLID_T + 0.01)).edges("|Z").fillet(1.0).val()
-    sh = wt * 0.70711                                       # the big corner facet and the rounded corner, moved in by the wall thickness (the first version left the facet open)
-    cav = cav.cut(PV.prism([(x1w - WING_FACET - 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP - WING_FACET - 1 - sh)], -60, 100))
-    cav = cav.intersect(cq.Workplane(obj=box(x0w - 20, x1w - wt, Y_BOT + wt, WING_YTOP + 20, -60, 100)).edges("|Z").fillet(max(R_OUT - wt, 0.5)).val())
-    cav = cav.cut(wing_facets(WING_TOP).translate(V(-0.8, -0.8, -1.2))).cut(box(WING_X[0], target.BoundingBox().xmax + 1.4, DOCK["y"][0] - 1.4, DOCK["y"][1] + 1.4, DOCK["d"] - 5.6, DOCK["d"] + 5.6))
-    cav = cav.cut(keepout(True, 1.6).translate(V(0, 0, -FLOOR + 1.6))).cut(keepout(True, 1.6).translate(V(-GAP_ON, 0, -FLOOR + 1.6)))
-    shellL = wo.cut(wlid).cut(cav).cut(target).fuse(tongue).clean()
-    wlidL = wlid.fuse(tabs).clean()
-    for k in fix:
-        if k.startswith("screw_tabL"):
-            x, y = fix[k].Center().x, fix[k].Center().y
-            wlidL = wlidL.cut(cyl((x, y, tab_d0 - 1), (0, 0, 1), 1.7, 10)).cut(cq.Solid.makeCone(1.7, 3.0, 1.3, V(x, y, A_TOP - 1.3), V(0, 0, 1)))
-    shellL, wlidL = one(shellL, "wing base"), one(wlidL, "wing lid")
-    v = BA.vol_common(cellw, shellL) + BA.vol_common(cellw, wlidL)
-    print("wing pack worst vs base at", [(round(q.Volume(), 2), [round(c, 1) for c in (q.BoundingBox().xmin, q.BoundingBox().xmax, q.BoundingBox().ymin, q.BoundingBox().ymax, q.BoundingBox().zmin, q.BoundingBox().zmax)]) for q in cellw.intersect(shellL).Solids()][:6])
-    check("wing pack at its TEDx worst case (111.6 x 72.5 x 39.6) clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
-    fx, fy = WING_X[1] - WING_FACET / 2 - 0.57, WING_YTOP - WING_FACET / 2 - 0.57        # 0.8 mm inside the middle of the big corner facet
-    v = BA.vol_common(shellL, box(fx - 0.15, fx + 0.15, fy - 0.15, fy + 0.15, 28.0, 32.0))
-    check("wing wall is solid behind the big corner facet (it was open in the first build)", v > 0.3, f"{v:.2f} of 0.36 mm3 of a probe 0.8 mm inside the facet is wall")
+    if VAR_V:
+        # pack on edge (39 across, 110 along the dish, 71 deep) just beyond the dish's side edge; a neck over the dish back joins it to A and holds the dock
+        x0w, xn = WING_X[0], 131.0                               # dish edge at x 130
+        PK = dict(x=(xn + 2.4, xn + 2.4 + 39.0), y=(Y_BOT + 2.9, Y_BOT + 2.9 + 110.0))
+        DB = -13.0                                               # flush with the dish's sky face (d -13.06)
+        pd0 = DB + 1.6 + 0.3 + 0.75
+        x1w = PK["x"][1] + 0.3 + 0.5 + 1.6
+        DT = pd0 + 71.0 + 0.75 + 0.3 + WLID_T
+        yw = WING_YTOP - Y_BOT
+        neck = box(x0w, xn + 0.5, Y_BOT, WING_YTOP, -60, A_TOP).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))
+        ramp = tri_prism((xn - (DT - A_TOP), Y_BOT, A_TOP), (xn + 0.5, Y_BOT, A_TOP), (xn + 0.5, Y_BOT, DT), (0, yw, 0))
+        pz = box(xn, x1w, Y_BOT, WING_YTOP, DB, DT).intersect(cq.Workplane(obj=box(xn - 20, x1w, Y_BOT, WING_YTOP, DB - 1, DT + 1)).edges("|Z").fillet(R_OUT).val())
+        e = BACK_CH
+        pz = pz.cut(tri_prism((x1w - e, -300, DT), (x1w + 5, -300, DT + 5), (x1w + 5, -300, DT - e - 5), (0, 600, 0))).cut(tri_prism((x1w - e, -300, DB), (x1w + 5, -300, DB + e + 5), (x1w + 5, -300, DB - 5), (0, 600, 0)))
+        wo = neck.fuse(ramp).fuse(pz).cut(edge_facets(WING_YTOP, DT).intersect(box(xn + 0.5, 400, -400, 400, DT - e - 0.5, DT + 6))).clean()
+        wlid = wo.intersect(box(xn + 0.5, 400, -400, 400, DT - WLID_T, DT + 1))
+        pk_refs = KR.lfh_pack_edge(PK, pd0, 1)
+        cell = pk_refs["blue__lfh_pack"]
+        cellw = box(PK["x"][0] - 0.3, PK["x"][1] + 0.3, PK["y"][0] - 0.8, PK["y"][1] + 0.8, pd0 - 0.75, pd0 + 71.75)
+        cav = box(PK["x"][0] - 0.8, PK["x"][1] + 0.8, PK["y"][0] - 1.3, WING_YTOP - 1.6, DB + 1.6, DT - WLID_T + 0.01)
+        nc = box(x0w + 1.6, xn - 1.0, Y_BOT + 1.6, DOCK["y"][0] - 3.0, 9.0, A_TOP - 2.5)                   # hollow neck below the dock
+        chan = box(target.BoundingBox().xmax - 2.0, PK["x"][0], PK["y"][1] + 2.0, WING_YTOP - 1.6, 14.0, 30.0)   # the pack's leads to the dock target
+        shellL = wo.cut(wlid).cut(cav).cut(nc).cut(chan).cut(target).fuse(tongue).fuse(tabs)
+        for k in fix:
+            if k.startswith("screw_tabL"):
+                x, y = fix[k].Center().x, fix[k].Center().y
+                shellL = shellL.cut(cyl((x, y, tab_d0 - 1), (0, 0, 1), 1.7, 10)).cut(cq.Solid.makeCone(1.7, 3.0, 1.3, V(x, y, A_TOP - 1.3), V(0, 0, 1)))
+        shellL, wlidL = one(shellL.clean(), "wing base"), one(wlid.clean(), "wing lid")
+        v = BA.vol_common(cellw, shellL) + BA.vol_common(cellw, wlidL)
+        check("wing pack on edge at its TEDx worst case (39.6 x 111.6 x 72.5) clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
+        v = BA.vol_common(shellL, box(x1w - 1.0, x1w - 0.6, -140.0, -139.6, 20.0, 24.0))
+        check("wing outer wall is solid", v > 0.5, f"{v:.2f} of 0.64 mm3 of a probe in the wall")
+        WING_INFO = dict(wide=round(x1w - x0w, 1), tall=round(yw, 1), back=round(DT, 2), proud_of_A=round(DT - A_TOP, 2), front=DB, kit_wide=round(2 * x1w, 1))
+    else:
+        wo = wing_solid(WPK_D0 - 1.9, WING_TOP).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0))).cut(wing_facets(WING_TOP))
+        wlid = wo.intersect(box(-400, 400, -400, 400, WING_TOP - WLID_T, WING_TOP + 1))
+        cell = KR.lfh_pack(WPK, WPK_D0, 1)["blue__lfh_pack"]
+        cellw = box(WPK["x"][0] - 0.75, WPK["x"][1] + 0.75, WPK["y"][0] - 0.8, WPK["y"][1] + 0.8, WPK_D0, WPK_D0 + 39.6)
+        target = docks["dock_targetL"].intersect(box(WING_X[0] - 0.2, 400, -400, 400, -100, 100))
+        target = box(WING_X[0] - 0.2, target.BoundingBox().xmax + 0.3, DOCK["y"][0] - 0.2, DOCK["y"][1] + 0.2, DOCK["d"] - 4.2, DOCK["d"] + 4.2)
+        wt, x0w, x1w = 1.6, WING_X[0], WING_X[1]
+        cav = cq.Workplane(obj=box(x0w + wt, x1w - wt, Y_BOT + wt, WING_YTOP - wt, WPK_D0 - 1.9 + 1.6, WING_TOP - WLID_T + 0.01)).edges("|Z").fillet(1.0).val()
+        sh = wt * 0.70711                                       # the big corner facet and the rounded corner, moved in by the wall thickness (the first version left the facet open)
+        cav = cav.cut(PV.prism([(x1w - WING_FACET - 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP - WING_FACET - 1 - sh)], -60, 100))
+        cav = cav.intersect(cq.Workplane(obj=box(x0w - 20, x1w - wt, Y_BOT + wt, WING_YTOP + 20, -60, 100)).edges("|Z").fillet(max(R_OUT - wt, 0.5)).val())
+        cav = cav.cut(wing_facets(WING_TOP).translate(V(-0.8, -0.8, -1.2))).cut(box(WING_X[0], target.BoundingBox().xmax + 1.4, DOCK["y"][0] - 1.4, DOCK["y"][1] + 1.4, DOCK["d"] - 5.6, DOCK["d"] + 5.6))
+        cav = cav.cut(keepout(True, 1.6).translate(V(0, 0, -FLOOR + 1.6))).cut(keepout(True, 1.6).translate(V(-GAP_ON, 0, -FLOOR + 1.6)))
+        shellL = wo.cut(wlid).cut(cav).cut(target).fuse(tongue).clean()
+        wlidL = wlid.fuse(tabs).clean()
+        for k in fix:
+            if k.startswith("screw_tabL"):
+                x, y = fix[k].Center().x, fix[k].Center().y
+                wlidL = wlidL.cut(cyl((x, y, tab_d0 - 1), (0, 0, 1), 1.7, 10)).cut(cq.Solid.makeCone(1.7, 3.0, 1.3, V(x, y, A_TOP - 1.3), V(0, 0, 1)))
+        shellL, wlidL = one(shellL, "wing base"), one(wlidL, "wing lid")
+        v = BA.vol_common(cellw, shellL) + BA.vol_common(cellw, wlidL)
+        print("wing pack worst vs base at", [(round(q.Volume(), 2), [round(c, 1) for c in (q.BoundingBox().xmin, q.BoundingBox().xmax, q.BoundingBox().ymin, q.BoundingBox().ymax, q.BoundingBox().zmin, q.BoundingBox().zmax)]) for q in cellw.intersect(shellL).Solids()][:6])
+        check("wing pack at its TEDx worst case (111.6 x 72.5 x 39.6) clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
+        fx, fy = WING_X[1] - WING_FACET / 2 - 0.57, WING_YTOP - WING_FACET / 2 - 0.57        # 0.8 mm inside the middle of the big corner facet
+        v = BA.vol_common(shellL, box(fx - 0.15, fx + 0.15, fy - 0.15, fy + 0.15, 28.0, 32.0))
+        check("wing wall is solid behind the big corner facet (it was open in the first build)", v > 0.3, f"{v:.2f} of 0.36 mm3 of a probe 0.8 mm inside the facet is wall")
+        pk_refs = None
+        WING_INFO = None
     for sgn, n in ((1, "L"), (-1, "R")):
         m = (lambda s: s) if sgn > 0 else (lambda s: s.mirror("YZ"))
         wings[f"bshell_{n}"], wings[f"lid_b{n}"], wings[f"bcell_{n}"] = m(shellL), m(wlidL), m(cell)
-        refs.update({k.replace("__", f"__{n}_", 1): v for k, v in KR.lfh_pack(WPK, WPK_D0, sgn).items()})
+        src = pk_refs if pk_refs is not None else KR.lfh_pack(WPK, WPK_D0, 1)
+        refs.update({k.replace("__", f"__{n}_", 1): m(v) for k, v in src.items()})
     v = sum(BA.vol_common(a, b) for a in (shellL, wlidL) for b in (base, lid, gasket))
     check("wing clear of A when home", v < 0.01, f"{v:.2f} mm3")
     v = sum(BA.vol_common(fix[k], b) for k in fix if k.startswith("screw_tabL") for b in (base, wlidL)) + sum(BA.vol_common(fix[k], b) for k in fix if k.startswith("screw_lid") for b in (base, lid, gasket))
     check("screws clear of the parts they pass through", v < 0.05, f"{v:.2f} mm3")
     wb = shellL.BoundingBox()
-    size = dict(kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), A_back=round(A_TOP, 2), wing_back=round(WING_TOP, 2), A_wide=2 * A_HALF,
+    size = dict(kit_wide=round(2 * wb.xmax, 1), kit_tall=round(Y_TOP - Y_BOT, 1), hang=round(PV.YB - Y_BOT, 1), A_back=round(A_TOP, 2), wing_back=round(WING_INFO["back"] if WING_INFO else WING_TOP, 2), wing=WING_INFO, A_wide=2 * A_HALF,
                 board_mm2=round(BRD_AREA), kit_Wh=230 if VAR_U else 199, tedx=dict(kit_wide=305.8, kit_tall=179.6, hang=31.6, A_back=80.0, wing_back=56.9, kit_Wh=230))
     check("size", True, json.dumps(size))
     if dish_d is not None:
