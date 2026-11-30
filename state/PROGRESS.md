@@ -110,3 +110,18 @@ Honest gaps: no layout passes its checks yet; board depth and two-sided assembly
 Schedule: Gate 1 (Dec 2) at risk: the floorplan depends on Adi's depth and scope decisions.
 Requirements: 0/172
 Next: (1) take in the critic on modules and layout P; (2) get the screw pattern from the enclosure session and re-pack around it; (3) update `derating.py` and `state/GATE1_SUMMARY.md` with D-019; (4) when Adi rules on depth, two-sided assembly, environment port and spares: final floorplan, then Gate 1 sign-off. No schematic capture or placement before sign-off.
+
+## Iteration 8  (2026-11-30, overnight continued, Adi asleep)
+Target: a floorplan that passes its checks at the enclosure's working outline (PLC-001); heat calc for the new enclosure
+Changed:
+- Packing rounds 3 and 4 (F-52, F-53): checkers rewritten, blocks redrawn from pads; 174 x 92 does not fit; 174 x 97 places the reduced scope, fails two checks.
+- Independent review of round 4 (F-54): 0 critical, 5 high. Round 5 started against that list.
+- `calcs/thermal` re-run for the new enclosure, stale constants refreshed (F-55).
+- DECISIONS D-020 (depth 97 working, scope, two-sided assembly); `state/GATE1_SUMMARY.md` brought up to date, still DRAFT.
+- Enclosure exchanges 26 to 31: shell moving to 174 x 97 with the working screws, ninth post, rests and bosses.
+Evidence: `state/placement/PACKING.md`, `layout_R4_min.json`, `state/CRITIC/2026-11-30_layout_R4.md`, `state/calcs/thermal.md`, `state/CAD_SYNC.md`.
+Critic: `state/CRITIC/2026-11-30_layout_R4.md`: layout R4_min not fit to place from.
+Honest gaps: no layout passes; 61 of 78 inter-block signal nets had no reserved path in round 4; heat path through lid blocks rests on assumed FET junction-to-top figures; SS54 clamp on the Starlink input probably insufficient; no pack A datasheet file; `BOARD_SHAPE_REQUIREMENTS.md` area and depth figures predate the packing rounds; nothing through KiCad DRC; no bench data.
+Schedule: Gate 1 (Dec 2) at risk: needs Adi's answers on depth, scope and two-sided assembly (D-020), and a passing floorplan.
+Requirements: 0/172
+Next: (1) take in round 5 (`layout_R5_min.json`): re-run both checkers, independent critic, send positions to CAD; (2) put the passing floorplan into `state/GATE1_SUMMARY.md` section 4; (3) SS54 clamp: choose a part from the datasheets or list for the bench; (4) STOP at HUMAN GATE 1 for Adi's sign-off in `state/DECISIONS.md`. No schematic capture or placement before sign-off.

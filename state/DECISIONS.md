@@ -207,6 +207,15 @@ What changes on the board:
 10. **Disk space on the Mac:** about 600 MB free; both sessions were stopped by it for part of the night. Nothing was deleted. The enclosure session's size list is in `state/CAD_SYNC.md`.
 11. LM5163 footprint deviation (0.50 mm PV clearance copy) and the hand-fitted Molex Mini-Fit headers (not in JLC's assembly list): see F-47.
 
+## D-020  Board depth and scope after packing rounds 3 and 4 (30 Nov; updates D-019 items 1, 3 and 9; nothing here is approved)
+Evidence: F-52, F-53, F-54, F-55; `state/placement/PACKING.md`; `state/CRITIC/2026-11-30_layout_R4.md`; `state/CAD_SYNC.md` exchanges 27 to 31.
+1. **Depth: 97 mm is the working number.** With blocks drawn from real pads, 174 x 92 does not fit: both columns of the board sum to about 97 mm. 92 is not shown to be reachable. The enclosure side says 97 hits nothing; the kit becomes 239.2 mm tall (234.0 at 92, 208.5 at the original 66.5). Adi to accept 97, or say what gives.
+2. **Scope at 97 mm.** Without the outside-sensor port and the two spare outputs, everything has a place (layout not yet passing its checks). With them, the spares, the sensor / UI block and the always-on supply do not all fit on top. Adi to choose: drop the outside-sensor port (the shell already has no socket for it), drop or keep the spares, or allow more blocks under the board.
+3. **Two-sided assembly.** The working layout puts one block under the board: the processor with its flash, clock and regulator (2.2 mm tall). The enclosure side has cleared the space. Costs a second assembly side at JLC. Adi to accept or refuse.
+4. **A ninth support post** under the board near the middle, and seven of the shell's eight screws moved 1 to 5 mm: accepted by the enclosure side, for information.
+5. **Heat (R-011), new figures.** Box sheds about 11 W at 70 C inside and 45 C outside (9 W if the Pi's post carries none of its heat); a typical day puts 9 to 12 W in it; Starlink + Pi puts 34 to 40 W. Charger FET at full load with the Pi at 5 W: marginal on the worst-case column (136 C against 130). Stepped lid blocks proposed.
+6. **Starlink input clamp diode (SS54)** is probably not enough to keep the LM74910's pin inside -1 V in a full surge (F-55). Needs a different part or a bench capture before Gate 2.
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)

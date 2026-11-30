@@ -1,6 +1,6 @@
 # HUMAN GATE 1 package: Dome A core board
 
-Status: **DRAFT, not ready for sign-off.** Two things are open: the board shape is not confirmed (Adi, 30 Nov), and the floorplan failed its independent check (`state/CRITIC/2026-11-29_floorplan.md`: 3 critical, 7 high) and is being redrawn from real part sizes. Everything else below is ready to read. Nothing is placed or routed. Requirements passing: 0 of 172 (none can pass before there is a board).
+Status: **DRAFT, not ready for sign-off** (updated 30 Nov, late). Two things are open: the board shape and depth are not confirmed (Adi, 30 Nov; working number 174 x 97 mm, DECISIONS D-020), and no floorplan passes its checks yet (four packing rounds; the latest independent review, `state/CRITIC/2026-11-30_layout_R4.md`, has 0 critical and 5 high findings; a fifth round is in work). Everything else below is ready to read. Nothing is placed or routed. Requirements passing: 0 of 172 (none can pass before there is a board).
 
 Sign-off goes in `state/DECISIONS.md` under "HUMAN GATE 1". No placement starts before it.
 
@@ -10,7 +10,7 @@ Solar comes in, a charger fills a 4-cell lithium iron phosphate bank (one pack i
 
 ## 2. Intent netlist (what connects to what)
 
-`state/intent_netlist.yaml`, built from 13 block files in `state/intent/`. Check: `scripts/intent_check.py` PASS. 551 components, 284 nets, 1,483 pins.
+`state/intent_netlist.yaml`, built from 13 block files in `state/intent/`. Check: `scripts/intent_check.py` PASS. 571 components, 292 nets.
 
 | Block file | What it is |
 |---|---|
@@ -35,28 +35,35 @@ Independent checks run on it (reports in `state/CRITIC/`):
 | Calc | Headline |
 |---|---|
 | pv_cold_voc, pv_input | Cold open-circuit voltage 52 V. 54 V surge clamp, low-side reverse FET |
-| charger_bq25756 | 14.2 V absorb, 13.5 V hold; 3 A with no firmware, 8 A ceiling with firmware |
+| charger_bq25756 | 14.2 V absorb, 13.5 V hold; 3 A with no firmware as drawn (about 2.2 A recommended for the new pack, D-019 item 5); the 8 A state exceeds pack A's maximum |
 | boost_lm5123 | 30 V, 2.2 A for the Starlink; input breaker 9.5 / 12.0 / 14.7 A |
-| pi_rail | Set point 5.160 V; 4.884 V worst at the Pi header at 5 A, 5.234 V at no load |
+| pi_rail | Set point 5.160 V; 4.86 to 5.23 V at the Pi header; 17 and 16 mV of margin at the two ends |
 | always_on | 3.3 V from battery or solar, whichever is present |
 | port_switch | Dock ports trip in hardware at +/-10 A and latch off |
 | spares | Limit 3.06 to 3.66 A as drawn |
 | battery_side, battery_input_stage | 10 A low-profile fuse; reverse-battery stage with a plug-present loop |
-| idle_budget | Typical 252 to 608 uA; worst case over 1 mA (section 7, item 6). Each enable held high costs 234 to 308 uA more |
-| thermal | Box sheds about 8 W; typical day puts 9 to 12 W in it (section 7, item 1) |
-| derating | 99 rows: 64 pass, 15 fail, 10 not found |
+| idle_budget | Typical 262 to 646 uA; worst case 532 to 1,226 uA before the polymer capacitors' leakage (section 7, item 6) |
+| thermal | Re-run for the new enclosure: box sheds about 11 W at 70 C inside and 45 C outside (9 W if the Pi's post carries none of its heat); typical day puts 9 to 12 W in it; Starlink + Pi 34 to 40 W (section 7, item 1) |
+| low_voltage, wing_ntc | Behaviour down to the pack's 8 V cut-off; wing temperature inputs within 2.8 C at the charge limits |
+| derating | 130 rows: 78 pass, 17 fail, 13 not found, 22 with no rule |
 | trace_widths, layer_count | Widths by the older IPC formula; 4 layers proposed |
 | gpio_map, i2c_map | All 48 processor pins assigned, check PASS; two I2C buses, no address clash |
 
 ## 4. Floorplan: NOT READY
 
-Working outline 174 x 66.5 mm (D-018); the shape is not confirmed. A floorplan exists (`state/floorplan.md`, inputs in `state/floorplan_data.json`) but it failed its independent check and must not be approved as drawn:
-- Region sizes were about half of what the parts need once the routing allowance is applied: the blocks need about 9,100 mm2 (+/-25 %), so the board is about right in size, not roomy.
-- Mini-Fit connector footprints are 6.6 mm deeper than drawn; four board rests sat under solder joints.
-- Two 12 mm capacitors were inside the lid pedestal zone.
-- The Pi harness header was set back further than Molex allows.
-- Bus corridors were too narrow, and the power path doubled back over the charger.
-Being prepared so the redraw is quick whatever the shape: every block drawn as a cluster from datasheet sizes (`state/placement/`), verified footprints for every part (`state/footprints.md`), what the board needs from any shape (`state/BOARD_SHAPE_REQUIREMENTS.md`).
+Working outline 174 x 97 mm (was 174 x 66.5; D-018, D-020). Neither the shape nor the depth is confirmed.
+
+What has been done (`state/placement/`, `state/PHASE1_FINDINGS.md` F-42 to F-54):
+- Every block drawn as a cluster from real footprint pads (24 modules, all pass `scripts/cluster_check.py`); verified footprints for every part (`state/footprints.md`: 83 pass, 0 fail, 15 not checked).
+- Four packing rounds with a checker (`scripts/floorplan_pack.py`) and three independent reviews. Each review found the layout and the checker weaker than reported; each round fixed the previous list.
+
+Where it stands (`state/placement/PACKING.md`, `out/floorplan_R4_min.svg`):
+- 174 x 66.5 and 174 x 92 do not fit. Both columns of the board sum to about 97 mm.
+- At 174 x 97 without the outside-sensor port and spares, every block has a place, with the processor block under the board. The layout fails its own checks on two points and the independent review adds five high findings: most signal routes between blocks have no reserved path; the checker took some limits from the layout it was checking; two 12 A runs on the bottom layer pass under other parts; the lid-block heat path was not proven; 92 mm was claimed reachable and is not.
+- At 174 x 97 with full scope, the spares, the sensor / UI block and the always-on supply do not all fit on top.
+- The enclosure side has accepted the working positions of connectors, screws, a ninth support post, rests and lid bosses (`state/CAD_SYNC.md` exchanges 28 to 31).
+
+A floorplan goes here only when a layout passes its checks and an independent review. What the board needs from any shape: `state/BOARD_SHAPE_REQUIREMENTS.md` (its area and depth figures predate the packing rounds: read 97 mm depth and about 16,900 mm2).
 
 ## 5. Layer count
 
@@ -72,7 +79,8 @@ Nothing is swapped until approved. Full text in `state/DECISIONS.md`.
 | D-011 | PV protection: 54 V clamp and a low-side FET; no ideal-diode controller (the part the SPEC names cannot survive behind any usable clamp) |
 | D-013, D-017 | Reverse-battery stage on the battery A input (not in the SPEC) |
 | D-014 | Connectors: all power connectors right-angle on the short edges; PV on 16 AWG; signal connectors with different pin counts |
-| D-018 | Battery A is the 84 Wh bar (PR-CU-R567), wings are LF-H packs, six-pin docks, board 174 x 66.5 (from the enclosure's approved D19) |
+| D-018, D-020 | Battery A is the 84 Wh bar (PR-CU-R567), wings are LF-H packs, six-pin docks (from the enclosure's approved D19); board 174 x 97 working, not confirmed |
+| D-019 | Battery leads land mid-edge; vertical service USB-C; wing temperature inputs through a small ADC |
 | D-016 | Fixes from the independent re-derivation: surge clamp on the Starlink output, isolation links, Pi force-on jumper, 35 V output capacitors, lower-leakage diodes |
 | F-36 | Logic-level FET NX138BKVL instead of 2N7002; Pi set point 5.160 V; five Pi input capacitors; op-amp buffer on the spare current readings |
 
@@ -80,27 +88,31 @@ Nothing is swapped until approved. Full text in `state/DECISIONS.md`.
 
 Most important first. Each has its evidence file.
 
-1. **Heat (R-011, `calcs/thermal.md`).** The sealed box sheds about 8 W with 70 C inside and 45 C outside. A typical day puts 9 to 12 W in it, the worst case 35 to 40 W. The battery may only charge below 45 C, and a Pi at 25 W cannot be cooled in this box. Proposal: design to 70 C air and 85 C board, with firmware shedding loads as it heats. Accept, cap the Pi's power, or change the enclosure?
+0. **Board depth, scope and two-sided assembly (D-020).** Accept 174 x 97 mm (kit 239.2 mm tall)? Drop the outside-sensor port and / or the spares? Accept the processor block under the board (second assembly side)? The floorplan cannot be finished before these three answers.
+1. **Heat (R-011, `calcs/thermal.md`).** The sealed box sheds about 11 W with 70 C inside and 45 C outside (9 W if the Pi's post carries none of its heat). A typical day puts 9 to 12 W in it, Starlink + Pi 34 to 40 W. The battery may only charge below 45 C, and a Pi at 25 W cannot be cooled in this box. Proposal: design to 70 C air and 85 C board, with firmware shedding loads as it heats. Accept, cap the Pi's power, or change the enclosure?
 2. **Battery A current (R-009, `calcs/battery_side.md`).** One pack gives at most 7 A; Starlink plus Pi need about 10.9 A. With only battery A connected that load must be refused or limited. Is running Starlink + Pi from battery A alone required?
 3. **Reversed battery (PRT-009, D-017).** The new stage needs a 4-pin battery plug with a wire loop, and still leaves three windows where a reversed pack meets closed switches (up to 2 s after a plug leaves a live bus; loop pins mating early; a broken power pin with the loop intact). Accept with a written exception and a keyed, tested harness, or ask for a different approach?
 4. **PV surge clamp (D-011).** Clamp stand-off is 1.04 times the cold voltage (SPEC asks 1.1) and it clamps at 87.1 V against the charger's 85 V limit. No real part meets both SPEC conditions. What surge must the PV input survive?
 5. **Main fuse: 10 A or 15 A (D-012, `calcs/battery_side.md`).** 10 A protects the pack's thin leads; the SPEC says 15 A.
 6. **Idle current (PWR-010, `calcs/idle_budget.md`).** Worst case is over 1 mA on paper: the charger's four polymer capacitors alone may leak 1.09 mA at their datasheet limit, and the battery monitor running continuously with both ports on is 1.17 mA without them. Measure real leakage first, or change the capacitors?
-7. **Charger with a blank processor (D-009 against PWR-030).** As drawn it charges at 3 A without firmware. Off by default instead?
+7. **Charger with a blank processor (D-009 against PWR-030).** As drawn it charges at 3 A without firmware; about 2.2 A is recommended for the new pack. Off by default instead? Also: the 8 A charge state exceeds pack A's maximum (D-019 item 5).
 8. **Pi supply wording (PWR-007, `calcs/pi_rail.md`).** "5.0 V at the header at 5 A" cannot be guaranteed under a 5.25 V ceiling; the header sees 4.86 to 5.23 V. The Pi loses the over-voltage cut-off the SPEC's eFuse would have given. Reword?
 9. **Connector exceptions (D-014, D-017).** Battery header at 81 % (2-pin) or 91 % (4-pin) of rating against the 80 % rule; CON-001's "2 circuits per polarity" is forbidden by Molex; signal headers with 5, 6 and 7 pins where CON-008 / CON-009 say 4.
 10. **Spare outputs (`calcs/spares.md`).** The SPEC gives no current. Always carry 3.4 A (limit up to 4.13 A) or never exceed 3.4 A?
 11. **Force-on without firmware for the Starlink (REL-009).** Needs a switch-then-boost delay circuit that is not designed. Required?
 12. **Pi power button (CON-006).** On the Pi 5 it is a pad pair, not a header pin. Drop it, or solder a lead to the Pi?
 13. **Dock carrier board and solder pads (D-010).** From the enclosure session; still open.
-14. **Derating exceptions (`calcs/derating.md`).** 15 rows over the rules, mostly parts that only exceed 80 % during a full surge, plus two inductors (charger 81 % of rms rating, Pi 93 % of saturation in a fault only).
-15. **The four items the mega prompt asks for before Dec 2:** your real panel model, the dock port count (2, as the enclosure has it), the side connector (Mill-Max Maxnetic or DuraSwap; the Maxnetic footprint is still unverified), and the QR-code URL for the board.
+14. **Derating exceptions (`calcs/derating.md`).** 17 rows over the rules, mostly parts that only exceed 80 % during a full surge, plus two inductors (charger 81 % of rms rating, Pi 93 % of saturation in a fault only).
+15. **Smaller items from D-019:** the always-on supply's lockout overlaps the pack's last volt; pack A's temperature lead is unprotected at the charger pin; dock pins used two in parallel without the maker's word; Mini-Fit headers are hand-fitted (not in JLC's assembly list); LM5163 footprint deviation; confirm battery A is PR-CU-R567.
+16. **The four items the mega prompt asks for before Dec 2:** your real panel model, the dock port count (2, as the enclosure has it), the side connector (Mill-Max Maxnetic or DuraSwap; the Maxnetic footprint is still unverified), and the QR-code URL for the board.
 
 ## 8. Known gaps (honest list)
 
-- Late battery change (D-018): low-voltage corner of the calcs (pack cut-off is now 8 V), battery-side calc and idle / autonomy figures still use the previous pack; two wing temperature inputs have no circuit yet.
+- No battery A datasheet file is in `state/datasheets/`; its figures come from the enclosure decision record. The 45 C charge limit is carried as given.
+- The Starlink input clamp diode (SS54) is probably not enough to keep the switch controller's pin inside its -1 V limit in a full surge (F-55): different part or bench capture.
+- Heat: the FETs' junction-to-top resistance is in neither datasheet (10 to 30 K/W assumed); the share of the Pi's heat leaving through its post is assumed (half).
 - No bench data: every "passes" above is on paper.
-- Thirteen parts that decide ratings are still to be chosen (isolation links, Starlink surge clamp, several Schottkys, two sense resistors). `scripts/intent_check.py` lists parts without a datasheet file or LCSC number.
+- The thirteen rating-deciding parts are chosen as proposals (`state/OPEN_PARTS.md`), not approved.
 - Whether JLC can fit the Molex through-hole headers, or they are fitted by hand.
 - NTC type of the pack and where its lead returns; protection of the charger's temperature pin against a reversed plug.
 - The RP2350 pad erratum (E9) only affects stepping A2; A3 and A4 are fixed (datasheet p.1359). JLC's listing (C42415655) does not state the stepping, so the board is designed for A2: enable pull-downs 4.7 k, port read-back 2.2 k. Six enable nets still do not pass on numbers at 4.7 k if the part is A2 (four FET gates, charger CE, Starlink switch enable). Check the package marking on delivery, or bench-test.
