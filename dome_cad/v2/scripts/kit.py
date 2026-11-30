@@ -45,7 +45,7 @@ VAR_V = "--V" in FLAGS or VAR_W                           # variant of U: wing p
 VAR_U = "--U" in FLAGS or VAR_V                           # variant: two LF-H packs flat in A instead of the bar, U-shaped board with a leg each side of the Pi (Adi, 30 Nov)
 NAME = "kitW" if VAR_W else "kitV" if VAR_V else "kitU" if VAR_U else "kit"
 A_HALF = 115.8 if VAR_U else 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
-BRD_DEPTH = (50.0 if "--W" in FLAGS else 86.0 if ("--U" in FLAGS or "--V" in FLAGS) else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
+BRD_DEPTH = (50.0 if "--W" in FLAGS else 90.0 if ("--U" in FLAGS or "--V" in FLAGS) else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
 WING_W = 77.2
@@ -73,7 +73,7 @@ BRD = dict(x=(-87.0, 87.0), y=(-54.5, Y_TOP - 4.0))
 BRD_D0 = max(PLATEAU + PLAT_FLOOR, max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0], Y_PLAT), PV.TUNNEL["top"]) + 1.0 + FLOOR) + 3.5
 BRD_AREA = (BRD["x"][1] - BRD["x"][0]) * (BRD["y"][1] - BRD["y"][0])
 # U (Adi, 30 Nov: "there is nothing on top of the Pi ... U shaped around it"): a leg each side of the Pi, nothing over it. R1 (board over the Pi's low end) was built and refused.
-LEGS = [dict(x=(60.0, 103.0), y=(-114.5, -54.5)), dict(x=(-103.0, -60.0), y=(-114.5, -54.5))] if VAR_U else []
+LEGS = [dict(x=(60.0, 103.0), y=(-114.5, -54.5)), dict(x=(-103.0, -60.0), y=(-114.5, -54.5)), dict(x=(-109.0, -102.5), y=(-64.5, -54.5))] if VAR_U else []   # last: the right overhang grown 6 mm for the PV header (PCB U4)
 if VAR_W:
     LEGS = [dict(x=(60.0, 103.0), y=(-187.5, -54.5)), dict(x=(-103.0, -60.0), y=(-187.5, -54.5))]
 POST_HOLE = dict(x=(-34.0, -15.0), y=(-91.5, -72.5))            # for the Pi processor's heat post
@@ -99,7 +99,7 @@ TAB_Y, TONGUE_Y = ((-80.0,) if VAR_V else (-58.0,)), (-178.0, -104.0)     # one 
 TAB_REACH, TAB_T = 7.0, 3.5
 LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
 if VAR_U:                                        # no posts in the bays (the legs are there): side bosses instead; top bosses provisional
-    LID_SCREWS = [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")] + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-46.0, -62.0) if VAR_V else (-46.0, -92.0))]
+    LID_SCREWS = [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")] + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-40.0, -92.5) if VAR_V else (-46.0, -92.0))]
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
 BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
 BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
@@ -117,6 +117,14 @@ CLEAR = 0.4                                      # clearance to the dish in ever
 def keepout(raise_floor, grow):
     ko = PV.keepout(FLOOR if raise_floor else 0.0, grow).cut(box(-400, 400, Y_PLAT - grow, 300, -60, 300))   # the fitted flank planes are not valid above the recess: the flat step replaces them there
     return ko.fuse(box(-400, 400, Y_PLAT - grow, 90, -60, PLATEAU + (PLAT_FLOOR if raise_floor else 0.0))).clean()
+
+
+def pi_tf(sld):
+    """U variants (PCB session U4, 30 Nov): the Pi is turned half a turn so its sockets face right, moved 23 mm left and 2 mm toward the packs."""
+    if not VAR_U:
+        return sld
+    c = V(-12.5, -84.5, 0)
+    return sld.rotate(c, c + V(0, 0, 1), 180).translate(V(23.0, -2.0, 0))
 
 
 def cyl(at, direction, r, length):
@@ -219,7 +227,12 @@ def main():
             "metal__vent_nut": KR.hexprism((A_HALF - WALL, PORT_L["vent"], PORT_D), (-1, 0, 0), 10.0, 2.5)}                                   # Gore PMF100600
     add("vent", vent)
     tn = PV.TUNNEL
-    gro = box(tn["x"] - 1, tn["x"] + WALL + 1, -36.0, -16.0, 7.0, 14.0)      # in the tunnel's left side wall (the DC socket's side), under the board: leads drop in bay L and run under the board (PCB session, 30 Nov)
+    if VAR_U:        # turned Pi: the Starlink lead drops past the band's lower edge into the tunnel's end wall; Ethernet enters through the tunnel's right wall
+        gro = box(3.0, 17.0, tn["y0"] - WALL - 1, tn["y0"] + 1, 7.0, 14.0)
+        gro2 = box(-tn["x"] - WALL - 1, -tn["x"] + 1, -36.0, -16.0, 7.0, 14.0)
+        base = base.cut(gro2); ports["port_grommet2"] = gro2
+    else:
+        gro = box(tn["x"] - 1, tn["x"] + WALL + 1, -36.0, -16.0, 7.0, 14.0)
     base = base.cut(gro); ports["port_grommet"] = gro
 
     # ---- docks: Mill-Max Maxnetic, 6 position
@@ -280,7 +293,7 @@ def main():
     tongue = tongue.fuse(box(A_HALF - WALL - 3.1, WING_X[0] + 0.01, TONGUE_Y[1] - 7, TONGUE_Y[1] + 7, 41.5, 43.5)).fuse(cyl((A_HALF - WALL - 1.7, TONGUE_Y[1] - 4.5, 43.5), (0, 1, 0), 0.45, 9.0))
 
     # ---- Pi bosses, board posts, battery rails
-    pi = {k: v.translate(V(0, PI_DY, 0)) for k, v in PV.pi_stack().items()}
+    pi = {k: pi_tf(v.translate(V(0, PI_DY, 0))) for k, v in PV.pi_stack().items()}
     st = pi["pi_standoffs"].BoundingBox()
     pi_holes = [(st.xmin + 2.5, st.ymin + 2.5), (st.xmax - 2.5, st.ymin + 2.5), (st.xmin + 2.5, st.ymax - 2.5), (st.xmax - 2.5, st.ymax - 2.5)]
     for (x, y) in pi_holes:
@@ -358,7 +371,7 @@ def main():
         base.intersect(box(-400, 400, -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.55))).intersect(box(-400, 400, -400, 400, WALLTOP, A_IN)).clean(), "A gasket" if VAR_U else "A gasket (rim and a washer on each post)", pieces=1 if VAR_U else 3)
 
     # ---- inside parts (reference models at datasheet sizes)
-    pist = KR.pi_stack(PI_DY, PV.PI_D0)
+    pist = {k: pi_tf(v) for k, v in KR.pi_stack(PI_DY, PV.PI_D0).items()}
     brd = KR.board(BRD, BRD_D0, A_IN)
     brd.update(KR.pi_post(PI_DY, PV.PI_D0, A_IN))
     if VAR_U:
@@ -366,7 +379,7 @@ def main():
         for i, pk in enumerate(PACKS):
             bar.update({k.replace("__", f"__A{i}_", 1): v for k, v in KR.lfh_pack(pk, BAT["d"][0], 1).items()})
         brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN)
-        brd.update(KR.pi_post(PI_DY, PV.PI_D0, A_IN))
+        brd.update({k: pi_tf(v) for k, v in KR.pi_post(PI_DY, PV.PI_D0, A_IN).items()})
     else:
         bar = KR.bar_battery(BAT)
     refs.update(pist); refs.update(brd); refs.update(bar)
@@ -506,6 +519,8 @@ def main():
     refs.update(KR.starlink_plugs())
     refs.update({f"metal__{k}": v for k, v in fix.items()})
     refs["black__grommet"] = ports["port_grommet"]
+    if "port_grommet2" in ports:
+        refs["black__grommet2"] = ports["port_grommet2"]
     v = BA.vol_common(plugs, base)
     check("Starlink plugs clear of A", v < 0.01, f"{v:.2f} mm3")
 

@@ -111,7 +111,8 @@ def board_u(brd, legs, d0, lid_in, hole=None, slot=None):
         if cut:
             slab = slab.cut(box(cut["x"][0], cut["x"][1], cut["y"][0], cut["y"][1], d0 - 1, top + 1))
     C = lambda xb0, xb1, yb0, yb1, z0, z1: box(X0 + xb0, X0 + xb1, Y0 + yb0, Y0 + yb1, top + z0, top + z1)
-    hd = fuse([C(-15.2, -0.4, -16.3, -3.5, 0, 10.0), C(182.8, 189.3, -16.3, -3.5, 0, 10.0), C(40.0, 66.2, 3.0, 12.9, 0, 6.9)])     # PV and dock L on the overhangs, Pi harness beside the slot
+    spans = ((74.5, 100.7, 5.0, 6.9, 9.9), (102.0, 108.4, 3.5, 10.0, 12.8), (109.6, 119.2, 3.5, 10.0, 12.8), (120.4, 130.0, 3.5, 10.0, 12.8), (131.2, 137.6, 3.5, 10.0, 12.8), (138.8, 145.2, 3.5, 10.0, 12.8))
+    hd = fuse([C(-21.5, -6.7, -9.8, -0.5, 0, 10.0)] + [C(a, b, sb, sb + dp, 0, hh) for a, b, sb, hh, dp in spans])     # PV on the right overhang; Pi harness, Starlink, two battery and two dock headers on the lower stretch (stand-ins)
     return {"pcbblack__board": slab.clean(), "white__board_headers": hd}
 
 
@@ -119,7 +120,7 @@ def pi_post(dy, d_base, lid_in):
     """17 x 17 aluminium post from the Pi's processor lid to A's lid (heat path)."""
     x0, y0 = -55.0, -113.5 + 14.0 + dy
     top = d_base + 1.6 + 12.0 + 1.6 + 2.4
-    return {"alu__pi_post": box(x0 + 22.0, x0 + 39.0, y0 + 22.0, y0 + 39.0, top + 0.3, lid_in)}
+    return {"alu__pi_post": box(x0 + 22.0, x0 + 39.0, y0 + 23.0, y0 + 38.0, top + 0.3, lid_in)}
 
 
 # ------------------------------------------------------------------ Mill-Max Maxnetic, 6 position
