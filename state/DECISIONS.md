@@ -177,7 +177,7 @@ Points for Adi:
 2. Connector rating: 20 AWG in a 4-circuit housing is rated 8 A by the maker's table (7.3 A is 91 %), although only two circuits carry current. INT-003 exception needed either way (2-circuit is 81 %).
 3. Not covered: a pack that is both reversed and cut off; a plug held half-mated; mis-crimps into the loop positions; the NTC lead with a reversed pack (charger TS pin); cold margin below about -18 C rests on typical curves.
 
-## D-018  Enclosure ground truth D19: board 174 x 66.5 mm, battery A is the 84 Wh bar (PR-CU-R567), wings LF-H, six-pin docks
+## D-018  (board shape NOT CONFIRMED: Adi, 30 Nov, said directly to this session that the shape is not confirmed yet; 174 x 66.5 is the working outline only)  Enclosure ground truth D19: board 174 x 66.5 mm, battery A is the 84 Wh bar (PR-CU-R567), wings LF-H, six-pin docks
 Status: DESIGN INPUT, approved by Adi on 29 Nov as recorded by the enclosure session (`~/dome/dome_cad/v2/state/DECISIONS.md` D19: "looks good, lets make this our ground truth reference"; model `v2/scripts/prelim_tedx3.py`, commit c5d08a6). Supersedes D-015 (CU-JAS351) and the 70 x 100 outline. SPEC.md still names the CU-K157 and the old form factor and is not edited: SPEC change for Adi to confirm at Gate 1.
 Facts (vendor pages, not measured):
 - Battery A: BatterySpace PR-CU-R567, 12.8 V 6.6 Ah, 84 Wh, two 18 AWG 12 in leads, 7 A protection + 7 A polyswitch, charge 1.32 A standard / 3.3 A maximum, cut-off 8 V, no NTC lead, no temperature range stated.

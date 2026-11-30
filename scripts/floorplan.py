@@ -9,43 +9,19 @@ Writes out/floorplan.svg and state/floorplan.md.
 """
 import pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-W, H = 174.0, 66.5
-# plug room on the lower edge (CAD_SYNC exchange 16, 17): open bays either side of the Pi, plugs pass over the Pi
-# except over its sockets
-STRETCH = [("bay R (to Xb 28), then over the Pi", 0, 98.5, True), ("Pi sockets and their plugs: no plugs from this board", 98.5, 145, False), ("bay L", 145, 174, True)]
-CONN = [
-    ("Dock R", 8.5, 13.9, 3.5, 12.8, "Mini-Fit Jr 2 ckt 39-30-1020"),
-    ("PV", 16.0, 29.8, 3.5, 12.8, "Mini-Fit Jr 2x3 39-30-1060"),
-    ("Battery A", 32.0, 41.6, 3.5, 12.8, "Mini-Fit Jr 2x2 39-30-1040"),
-    ("Pi harness", 60.5, 85.2, 7.0, 12.3, "Micro-Fit 14 ckt 43045-1401"),
-    ("Starlink", 87.5, 97.2, 0.5, 12.3, "Micro-Fit 2x2 43045-0400"),
-    ("Spare 1", 146.0, 152.7, 0.5, 12.3, "Micro-Fit 2 ckt 43045-0200"),
-    ("Spare 2", 154.2, 160.9, 0.5, 12.3, "Micro-Fit 2 ckt 43045-0200"),
-    ("Dock L", 163.0, 168.4, 3.5, 12.8, "Mini-Fit Jr 2 ckt 39-30-1020"),
-]
-R = [
-    ("BTN", "B17 button header", 1, 8, 22, 30, "#b8d4f2", 30, "small top-entry header for the panel button and its LED (lead arrives at this end)"),
-    ("PV", "B2 PV protection", 8, 24, 20, 37, "#f4d9a0", 190, "PV fuse, 54 V TVS, reverse FET, gate zener"),
-    ("P1", "B4 port for dock R", 8, 24, 37, 56, "#f7e7a6", 270, "switch FETs, shunt, sense, trip; header 25 mm away"),
-    ("CHGI", "B1 charger input capacitors", 24, 44, 46, 60, "#f2b8b8", 140, "12 mm input polymers (outside the pedestal), input sense resistor"),
-    ("HUB", "B3, B5, B6 battery hub", 26, 46, 20, 46, "#e0c8f0", 400, "fuse holder, input stage, bank shunt + INA228, load disconnect; battery header directly below"),
-    ("CHG", "B1 MPPT charger", 46, 74, 20, 49, "#f2b8b8", 760, "BQ25756, 4 FETs, 10 uH inductor, output capacitors, battery sense resistor"),
-    ("AON", "B7 always-on 3.3 V", 46, 60, 49, 59, "#cfe8c4", 130, "diode-OR, LM5163, inductor"),
-    ("PI5V", "B10 Pi 5 V", 74, 92, 20, 42, "#f2b8b8", 320, "TPS56837, inductor, ideal-diode FET, link; directly behind the Pi header"),
-    ("SLSW", "B12 Starlink input switch", 74, 92, 42, 59, "#f2b8b8", 300, "LM74910, 2 FETs, sense resistor"),
-    ("SL", "B12 30 V boost", 92, 118, 20, 46, "#f2b8b8", 600, "LM5123, 2 FETs, inductor, output capacitors, selector link, output TVS at the header"),
-    ("MCU", "B8 MCU, B9 RTC", 120, 146, 20, 42, "#b8d4f2", 400, "RP2350B, flash, crystal, core regulator, supervisor"),
-    ("MCU2", "B9, B14 to B18", 126, 144, 3, 20, "#b8d4f2", 300, "coin cell, small top-entry headers (env, AudioMoth, NTC x3, Pi USB), vertical service USB-C, buttons, LED"),
-    ("SP", "B13 spare outputs", 148, 166, 20, 36, "#d8d8d8", 280, "2 x TPS16630, buffer, freewheel diodes; headers directly below"),
-    ("P2", "B4 port for dock L", 148, 166, 36, 52, "#f7e7a6", 270, "same circuit as P1; header 20 mm away"),
-    ("SHT", "B15 box humidity sensor", 152, 160, 54, 62, "#cfe8c4", 30, "SHT40 behind slots, far from the hot zone"),
-]
-SCREW = [("H1", 3.5, 3.5), ("H2", 170.5, 24), ("H3", 3.5, 63), ("H4", 170.5, 63), ("H5", 56, 3.5), ("H6", 122, 3.5), ("H7", 87, 63)]
-# lid-screw bosses overhang the top edge (CAD_SYNC exchange 18): nothing taller than 1.4 mm here
-LOW = [(44, 54, 59.5, 66.5), (120, 130, 59.5, 66.5)]
-SCREW_R = 3.25
-REST = [(11, 20), (23, 20), (37, 20), (73, 22), (92, 16), (149, 16), (158, 16), (166, 20)]
-HOT = (46, 118, 20, 49)
+import json as _json
+DATA_FILE = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "state/floorplan_data.json"
+_d = _json.loads(DATA_FILE.read_text())
+OUT_TAG = "" if DATA_FILE.name == "floorplan_data.json" else "_" + DATA_FILE.stem.replace("floorplan_", "")
+W, H = _d["board"]["w"], _d["board"]["h"]
+STRETCH = [(t["name"], t["x0"], t["x1"], t["plugs"]) for t in _d["plug_stretches"]]
+CONN = [(c["name"], c["x0"], c["x1"], c["set_back"], c["depth"], c["part"]) for c in _d["connectors"]]
+R = [(r["id"], r["name"], r["x0"], r["x1"], r["y0"], r["y1"], r["colour"], r["need"], r["contents"]) for r in _d["regions"]]
+SCREW = [(t["id"], t["x"], t["y"]) for t in _d["screws"]]
+SCREW_R = _d["screw_keepout_r"]
+LOW = [(k["x0"], k["x1"], k["y0"], k["y1"]) for k in _d["low_zones"]]
+REST = [(t["x"], t["y"]) for t in _d["rests"]]
+HOT = (_d["pedestal"]["x0"], _d["pedestal"]["x1"], _d["pedestal"]["y0"], _d["pedestal"]["y1"])
 TALL = []
 
 errs = []
@@ -73,7 +49,7 @@ def X(x): return 30 + (W - x) * S
 def Y(y): return 60 + (H - y) * S
 o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{int(60 + W * S)}" height="{int(60 + H * S + 420)}" font-family="Helvetica,Arial,sans-serif" font-size="12">',
      '<rect width="100%" height="100%" fill="white"/>',
-     f'<text x="30" y="24" font-size="15" font-weight="bold">Dome A core board, floorplan 174 x 66.5 mm (for Gate 1)</text>',
+     f'<text x="30" y="24" font-size="15" font-weight="bold">Dome A core board, floorplan {W:g} x {H:g} mm: {_d["name"]}</text>',
      f'<text x="30" y="42">Part side, seen from behind the dish. Xb 0 is the right end. Lower edge = connector edge.</text>',
      f'<rect x="{X(W)}" y="{Y(H)}" width="{W * S}" height="{H * S}" fill="#fafafa" stroke="black" stroke-width="2"/>']
 for rid, name, x0, x1, y0, y1, col, need, what in R:
@@ -99,13 +75,13 @@ for rid, name, x0, x1, y0, y1, col, need, what in R:
     yy += 18
     o.append(f'<rect x="30" y="{yy - 10}" width="12" height="12" fill="{col}" stroke="#555"/><text x="48" y="{yy}"><tspan font-weight="bold">{rid}</tspan> {name}: {what}</text>')
 o.append('</svg>')
-(ROOT / "out/floorplan.svg").write_text("\n".join(o))
+(ROOT / f"out/floorplan{OUT_TAG}.svg").write_text("\n".join(o))
 
 tot = sum((r[3] - r[2]) * (r[5] - r[4]) for r in R); need = sum(r[7] for r in R)
 conn_a = sum((c[2] - c[1]) * (c[3] + c[4]) for c in CONN)
-T = ["# Floorplan, 174 x 66.5 mm outline", "",
-     "Status: PROPOSED for Gate 1. The outline is the enclosure's ground truth D19 (`~/dome/dome_cad/v2/state/DECISIONS.md`, approved by Adi 29 Nov; CAD_SYNC exchange 17). Generated by `scripts/floorplan_candidate.py`; drawing in `out/floorplan.svg`. Region needs are estimates with connector area taken out.", "",
-     "Frame: seen from behind the dish, part side. Xb 0 = right end, 174 = left end. Yb 0 = lower long edge (connectors), 66.5 = top edge. Height: 15.5 mm over the board, 3.5 mm under it.", "",
+T = [f"# Floorplan, {W:g} x {H:g} mm: {_d['name']}", "",
+     "Status: WORKING OUTLINE. Adi said on 30 Nov that the board shape is not confirmed. All inputs are in `" + DATA_FILE.name + "`; a new shape is an edit of that file and a re-run. Generated by `scripts/floorplan.py`; drawing in `out/floorplan.svg`. Region needs are estimates with connector area taken out.", "",
+     "Frame: seen from behind the dish, part side. Xb 0 = right end, 174 = left end. Yb 0 = lower long edge (connectors). Height: " + f"{_d['board']['height_over']} mm over the board, {_d['board']['height_under']} mm under it.", "",
      "## Connectors (all on the lower edge, right-angle, through-hole)", "",
      "| Connector | Part | Xb | Header face set back | Body to Yb |", "|---|---|---|---|---|"]
 for n, x0, x1, sb, d, part in CONN:
@@ -129,6 +105,6 @@ T += [f"| | **Total** | | | **{tot:.0f}** | **{need}** | {100 * need / tot:.0f} 
       "- No plug can leave the lower edge between Xb 98.5 and 145 (the Pi's sockets and the plugs that go into them), so both spare headers sit in bay L and the Starlink header ends 1.3 mm short of that band.",
       "- Seven screws: lower edge at Xb 56 and 122, top-middle (87, 63), and the lower-left one moved up to (170.5, 24) to make room in bay L. Grey hatched: lid-screw bosses over the top edge, parts under 1.4 mm only.",
       "", f"CHECK: {'PASS' if not errs else errs}"]
-(ROOT / "state/floorplan.md").write_text("\n".join(T) + "\n")
+(ROOT / f"state/floorplan{OUT_TAG}.md").write_text("\n".join(T) + "\n")
 print("\n".join(T[-1:])); print(f"regions {tot:.0f} mm2, need {need}, connectors {conn_a:.0f}")
 sys.exit(1 if errs else 0)
