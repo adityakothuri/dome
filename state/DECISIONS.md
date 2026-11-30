@@ -238,6 +238,9 @@ Adi's words: "yes dish runs form battery directly, its two 100w panels in series
 Also from Adi via the enclosure session (CAD_SYNC exchanges 47 and 50): no stacked board; nothing on top of the Pi; the board is U-shaped round the Pi; the priority is the size the board needs to work properly.
 Consequences: D-020 item 3 (processor under the board) is refused; the U layouts U2b with parts under the band are void; the board is the one-sided U (outline U2) without the boost.
 
+## D-023  Deviation to be ruled on by Adi: the "no power path doubles back" test in the packing checker (mega prompt section 19.1)
+In round 11 the packing checker's `flow` test (fail if a power chain runs back more than 15 mm; the 15 mm was a round-3 figure with no source) was changed, on the coordinator's instruction, to a warning plus an electrical test (fail if a bus is missing or its copper drop or loss is over budget). The independent review (F-68, H2) points out that this switches off the mega prompt's section 19.1 rule and that the new budgets are not all from calcs. Standing until Adi rules: every remaining flow warning is listed with its drop and loss in each layout's check output; budgets are to be taken from the calcs; the Gate 1 floorplan must show the list. Options for Adi: (a) accept the electrical test in place of the geometric one; (b) require zero doubling back (needs the battery stage module redrawn and probably more area).
+
 ## HUMAN GATE 1  (target Dec 2)
 Status: NOT REACHED
 ## HUMAN GATE 2  (target Dec 5)
