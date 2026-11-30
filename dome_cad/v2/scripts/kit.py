@@ -24,6 +24,7 @@ sys.argv = [sys.argv[0], "across"]
 import numpy as np  # noqa: E402
 import cadquery as cq  # noqa: E402
 import prelim_vert as PV  # noqa: E402
+import kit_refs as KR  # noqa: E402
 
 BA, box, WALL, FLOOR = PV.BA, PV.box, PV.WALL, PV.FLOOR
 V2, ROOT, V = PV.V2, PV.ROOT, cq.Vector
@@ -45,7 +46,7 @@ Y_PLAT = -8.0                                    # above this line A's underside
 WING_W = 77.2
 WING_X = (A_HALF + 0.6, A_HALF + 0.6 + WING_W)
 PLATE = PV.PLATE                                 # top of the latch plate zone under A
-PI_DY = -14.0
+PI_DY = -13.0                                    # 1 mm more than the block model: the Pi's HDMI and USB-C shells overhang its edge toward the bar
 PI_TOP = PV.PI_TOP
 _bx, _by = (-105.0, 105.0), (-187.5, -115.5)
 _b0 = max(hmax(_bx[0] - 2.5, _bx[1] + 2.5, _by[0] - 2.5, _by[1] + 2.5) + 1.0 + FLOOR + 0.5, PV.PI_D0)
@@ -65,15 +66,16 @@ WPK_D0 = hmax(WPK["x"][0] - 1.5, 130.5, WPK["y"][0], WPK["y"][1] + 1.5) + 1.0 + 
 WLID_T = 1.6
 WING_TOP = max(WPK_D0 + 39.6 + 0.3 + WLID_T, A_TOP)                         # flush with A's back
 DOCK = dict(y=(WING_YTOP - 40.5, WING_YTOP - 2.5), d=22.0)
-GAP_ON = 3.0
+GAP_ON = 6.0                                     # the wing comes on sideways: its connector nose is 3.2 long and the pins stand 2.9 out of A
 BACK_CH, WING_FACET, R_OUT = LID_T, 34.0, 3.5                     # R 3.5: the worst-case pack corner does not fit inside a 7 mm round
 PORT_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
-PORT_Y = (-27.0, -3.0)
-TAB_Y, TONGUE_Y = (-58.0, -104.0), -178.0
+PORT_Y = (-26.6, -1.6)                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
+PORT_L = dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
+TAB_Y, TONGUE_Y = (-58.0,), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
-LID_SCREWS = [(104.2, 9.7, "side"), (38.0, 9.4, "top"), (104.2, -46.0, "side"), (84.0, -108.0, "post")]     # x > 0 half; mirrored
+LID_SCREWS = [(96.0, 9.4, "top"), (38.0, 9.4, "top"), (104.2, -46.0, "side"), (84.0, -108.0, "post")]     # x > 0 half; mirrored
 BRD_SCREWS = [(-83.5, -51.0), (83.5, -30.5), (-83.5, 8.5), (83.5, 8.5), (-31.0, -51.0), (35.0, -51.0), (0.0, 8.5)]     # the PCB session's seven (29 Nov, second list), x = Xb - 87, y = Yb - 54.5
-BRD_RESTS = [(-76.0, -34.5), (-64.0, -34.5), (-50.0, -34.5), (-14.0, -32.5), (5.0, -38.5), (62.0, -38.5), (71.0, -38.5), (79.0, -34.5)]
+BRD_RESTS = []                                   # on hold at the PCB session's request (30 Nov)
 BRD_HEADERS = [(-78.5, -45.4), (-26.5, 10.2), (59.0, 81.4)]                                                             # its header groups on the lower edge (x spans)
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
@@ -169,23 +171,37 @@ def main():
         base = base.cut(cyl((sgn * (A_HALF + 1), y, d), (-sgn, 0, 0), hole_r, WALL + 2))
         ports[name] = body
     lo, hi = PORT_Y
-    port("port_m8", 1, lo, PORT_D, 5.05, [(6.35, 0, 3.0), (5.0, 3.0, 10 - WALL - 3.0)], [(6.95, 0, 5.0), (2.2, 5.0, 6.0)])            # Phoenix 1456093
-    port("port_vent", 1, hi, PORT_D, 3.1, [(5.6, 0, 4.5)], [(5.0, 0, 2.5), (3.0, 2.5, 7 - WALL - 2.5)])                               # Gore PMF100600
-    port("port_button", -1, hi, PORT_D, 6.1, [(7.0, 0, 1.5)], [(8.0, 0, 2.5), (6.0, 2.5, 15.4 - WALL - 2.5), (2.0, 15.4 - WALL, 5.0)])  # E-Switch PV0HW40SS
-    ports["port_buttonring"] = cyl((-(A_HALF + 1.5), hi, PORT_D), (-1, 0, 0), 4.5, 1.2)
-    ports["port_buttoncap"] = cyl((-(A_HALF + 1.5), hi, PORT_D), (-1, 0, 0), 3.7, 1.5)
-    port("port_gland", -1, lo, PORT_D, 6.15, [(8.65, 0, 9.0), (8.0, 9.0, 13.0), (3.0, 22.0, 45.0)], [(8.65, 0, 5.0), (3.0, 5.0, 10.0)])   # Lapp SKINTOP ST-M 12x1.5
+    refs = {}
+
+    def side_hole(sgn, y, r):
+        nonlocal base
+        base = base.cut(cyl((sgn * (A_HALF + 1), y, PORT_D), (-sgn, 0, 0), r, WALL + 2))
+
+    def add(prefix, parts):
+        refs.update({k.replace("__", f"__{prefix}_", 1): v for k, v in parts.items()})
+        ports[f"port_{prefix}"] = KR.fuse(list(parts.values()))
+    side_hole(-1, lo, 6.25); add("mc4neg", KR.mc4(-1, A_HALF, WALL, lo, PORT_D, plug=False))      # Staubli PV-ADBP4-S2
+    side_hole(-1, hi, 6.25); add("mc4pos", KR.mc4(-1, A_HALF, WALL, hi, PORT_D, plug=True))       # Staubli PV-ADSP4-S2
+    side_hole(1, PORT_L["m8"], 5.05); add("m8", KR.m8_socket(1, A_HALF, WALL, PORT_L["m8"], PORT_D))
+    side_hole(1, PORT_L["button"], 6.05); add("button", KR.button(1, A_HALF, WALL, PORT_L["button"], PORT_D))
+    base = base.cut(cyl((A_HALF + 1, PORT_L["vent"], PORT_D), (-1, 0, 0), 3.1, WALL + 2))
+    vent = {"black__vent": cyl((A_HALF, PORT_L["vent"], PORT_D), (1, 0, 0), 5.6, 4.5).fuse(cyl((A_HALF, PORT_L["vent"], PORT_D), (-1, 0, 0), 3.0, 7.0)),
+            "metal__vent_nut": KR.hexprism((A_HALF - WALL, PORT_L["vent"], PORT_D), (-1, 0, 0), 10.0, 2.5)}                                   # Gore PMF100600
+    add("vent", vent)
     tn = PV.TUNNEL
     gro = box(tn["x"] - 1, tn["x"] + WALL + 1, -36.0, -16.0, 7.0, 14.0)      # in the tunnel's left side wall (the DC socket's side), under the board: leads drop in bay L and run under the board (PCB session, 30 Nov)
     base = base.cut(gro); ports["port_grommet"] = gro
 
-    # ---- docks
+    # ---- docks: Mill-Max Maxnetic, 6 position
     docks = {}
     for sgn, n in ((1, "L"), (-1, "R")):
         X = lambda a, b: sorted((sgn * a, sgn * b))
-        docks[f"dock_spring{n}"] = box(*X(A_HALF - WALL - 2.5, A_HALF + 0.4), DOCK["y"][0], DOCK["y"][1], DOCK["d"] - 3, DOCK["d"] + 3)
-        docks[f"dock_carrier{n}"] = box(*X(A_HALF - WALL - 4.1, A_HALF - WALL - 2.5), DOCK["y"][0] - 2, DOCK["y"][1] + 2, DOCK["d"] - 5, DOCK["d"] + 5)
-        base = base.cut(box(*X(A_HALF - WALL - 1, A_HALF + 1), DOCK["y"][0] - 0.2, DOCK["y"][1] + 0.2, DOCK["d"] - 3.2, DOCK["d"] + 3.2))
+        inside, target = KR.maxnetic_zones(sgn, A_HALF, WALL, DOCK["y"][0], DOCK["d"])
+        docks[f"dock_inside{n}"], docks[f"dock_target{n}"] = inside, target
+        refs.update({k.replace("__", f"__{n}_", 1): v for k, v in KR.maxnetic(sgn, A_HALF, WALL, DOCK["y"][0], DOCK["d"]).items()})
+        base = base.cut(box(*X(A_HALF - WALL - 1, A_HALF + 1), DOCK["y"][0] - 0.25, DOCK["y"][1] + 0.25, DOCK["d"] - 4.25, DOCK["d"] + 4.25))    # window for the target's shroud
+        for yy in (DOCK["y"][0] - 6.0, DOCK["y"][1] + 6.0):                                                                                       # two posts the carrier board screws to
+            base = base.fuse(box(*X(A_HALF - WALL - 3.75, A_HALF - WALL + 0.1), yy - 2.5, yy + 2.5, DOCK["d"] - 4, DOCK["d"] + 4))
 
     # ---- lid screws: bosses on gussets, posts in the Pi bays
     BW, BD = 8.4, 6.6                                             # boss reach from the wall, boss depth (M3 x 5.7 insert)
@@ -224,9 +240,13 @@ def main():
             fix[f"screw_tab{n}{i}"] = cq.Solid.makeCone(1.5, 2.8, 1.3, V(sx, y, A_TOP - 1.3), V(0, 0, 1)).fuse(cyl((sx, y, A_TOP - 1.3), (0, 0, -1), 1.5, 6.7))
             if sgn > 0:
                 tb = box(A_HALF - TAB_REACH, WING_X[0] + 0.01, y - 6, y + 6, tab_d0, A_TOP); tabs = tb if tabs is None else tabs.fuse(tb)
-        base = base.fuse(box(*X(A_HALF - WALL - 1.2, A_HALF - WALL + 0.05), TONGUE_Y - 9, TONGUE_Y + 9, 40.2, 44.8))
-        base = base.cut(box(*X(A_HALF - WALL - 0.1, A_HALF + 1), TONGUE_Y - 7.4, TONGUE_Y + 7.4, 41.2, 43.8))
-    tongue = box(A_HALF - WALL + 0.2, WING_X[0] + 0.01, TONGUE_Y - 7, TONGUE_Y + 7, 41.5, 43.5)
+        for ty, deep in zip(TONGUE_Y, (0.0, 3.4)):                 # lower slot is blind in the wall (the bar is 1.25 mm behind it); the upper one has a pocket behind
+            base = base.fuse(box(*X(A_HALF - WALL - 1.2 - deep, A_HALF - WALL + 0.05), ty - 9, ty + 9, 40.0, 45.0))
+            base = base.cut(box(*X(A_HALF - WALL - 0.1 - deep, A_HALF + 1), ty - 7.4, ty + 7.4, 41.2, 43.8))
+            if deep:
+                base = base.cut(cyl((sgn * (A_HALF - WALL - 1.7), ty - 5, 43.8), (0, 1, 0), 0.6, 10.0))          # click groove in the pocket roof
+    tongue = box(A_HALF - WALL + 0.2, WING_X[0] + 0.01, TONGUE_Y[0] - 7, TONGUE_Y[0] + 7, 41.5, 43.5)
+    tongue = tongue.fuse(box(A_HALF - WALL - 3.1, WING_X[0] + 0.01, TONGUE_Y[1] - 7, TONGUE_Y[1] + 7, 41.5, 43.5)).fuse(cyl((A_HALF - WALL - 1.7, TONGUE_Y[1] - 4.5, 43.5), (0, 1, 0), 0.45, 9.0))
 
     # ---- Pi bosses, board posts, battery rails
     pi = {k: v.translate(V(0, PI_DY, 0)) for k, v in PV.pi_stack().items()}
@@ -300,20 +320,16 @@ def main():
     gasket = one(base.intersect(box(-400, 400, -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.3)).fuse(
         base.intersect(box(-400, 400, -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.55))).intersect(box(-400, 400, -400, 400, WALLTOP, A_IN)).clean(), "A gasket (rim and a washer on each post)", pieces=3)
 
-    # ---- inside parts
-    inner.update(pi)
-    inner["battery"] = cq.Workplane(obj=box(BAT["x"][0], BAT["x"][1], BAT["y"][0], BAT["y"][1], *BAT["d"])).edges("|Y").fillet(12.0).val()
-    inner["board"] = box(BRD["x"][0], BRD["x"][1], BRD["y"][0], BRD["y"][1], BRD_D0, BRD_D0 + 1.6)
+    # ---- inside parts (reference models at datasheet sizes)
+    pist = KR.pi_stack(PI_DY, PV.PI_D0)
+    brd = KR.board(BRD, BRD_D0, A_IN)
+    bar = KR.bar_battery(BAT)
+    refs.update(pist); refs.update(brd); refs.update(bar)
+    inner.update({"pi_" + k.split("__")[1]: v for k, v in pist.items()})
+    inner["pi_plug_room"] = pi["pi_plug_room"]
+    inner.update({"board_" + k.split("__")[1]: v for k, v in brd.items()})
+    inner["battery"] = bar["blue__bar_pack"]
     t = BRD_D0 + 1.6
-    caps = None
-    for i in range(7):
-        c = cyl((-4 + 10.5 * i, -8.0, t), (0, 0, 1), 4.15, 12.0); caps = c if caps is None else caps.fuse(c)
-    inner["board_caps"] = caps
-    inner["board_inductors"] = box(-50, -38, -30, -18, t, t + 6.5).fuse(box(-32, -20, -30, -18, t, t + 6.5)).fuse(box(20, 32, -30, -18, t, t + 6.5))
-    hd = None
-    for (x0, x1) in BRD_HEADERS:
-        hb = box(x0, x1, -51.0, -38.2, t, t + 9.6); hd = hb if hd is None else hd.fuse(hb)
-    inner["board_connectors"] = hd
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid) + BA.vol_common(s, gasket)
         check(f"{k} clear of A's base, gasket and lid", v < 0.01, f"{v:.2f} mm3")
@@ -324,12 +340,10 @@ def main():
             if a.split("_")[0] != b.split("_")[0] and BA.vol_common(inner[a], inner[b]) > 0.01:
                 clash.append(f"{a} / {b}")
     for k, s in list(ports.items()) + list(docks.items()) + list(fix.items()):
-        if k.startswith("port") and k not in ("port_buttonring", "port_buttoncap") and BA.vol_common(s, base) + BA.vol_common(s, lid) > 0.05:
+        if (k.startswith("port") or k.startswith("dock_inside")) and BA.vol_common(s, base) + BA.vol_common(s, lid) > 0.05:
             clash.append(f"{k} / A shell {BA.vol_common(s, base) + BA.vol_common(s, lid):.1f} mm3")
-        if "carrier" in k and BA.vol_common(s, base) > 0.01:
-            clash.append(f"{k} / A shell {BA.vol_common(s, base):.1f} mm3")
         for a, tt in inner.items():
-            if k not in ("port_buttonring",) and not (k.startswith("screw_brd") and a == "board") and BA.vol_common(s, tt) > 0.01:
+            if not k.startswith("dock_target") and not (k.startswith("screw_brd") and a.startswith("board_board")) and BA.vol_common(s, tt) > 0.01:
                 clash.append(f"{k} / {a}")
     check("no part, port, dock or screw overlaps another part", not clash, ", ".join(clash))
     worst = box(BAT["x"][0] - 1.75, BAT["x"][1] + 1.75, BAT["y"][0] - 1.75, BAT["y"][1] + 1.75, BAT["d"][0], BAT["d"][1] + 2.0)
@@ -347,11 +361,12 @@ def main():
     wings = {}
     wo = wing_solid(WPK_D0 - 1.9, WING_TOP).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0))).cut(wing_facets(WING_TOP))
     wlid = wo.intersect(box(-400, 400, -400, 400, WING_TOP - WLID_T, WING_TOP + 1))
-    cell = box(WPK["x"][0], WPK["x"][1], WPK["y"][0], WPK["y"][1], WPK_D0, WPK_D0 + 39.0)
+    cell = KR.lfh_pack(WPK, WPK_D0, 1)["blue__lfh_pack"]
     cellw = box(WPK["x"][0] - 0.75, WPK["x"][1] + 0.75, WPK["y"][0] - 0.8, WPK["y"][1] + 0.8, WPK_D0, WPK_D0 + 39.6)
-    target = box(WING_X[0] - 0.2, WING_X[0] + 11.3, DOCK["y"][0], DOCK["y"][1], DOCK["d"] - 4, DOCK["d"] + 4)
+    target = docks["dock_targetL"].intersect(box(WING_X[0] - 0.2, 400, -400, 400, -100, 100))
+    target = box(WING_X[0] - 0.2, target.BoundingBox().xmax + 0.3, DOCK["y"][0] - 0.2, DOCK["y"][1] + 0.2, DOCK["d"] - 4.2, DOCK["d"] + 4.2)
     cav = wing_solid(WPK_D0 - 1.9 + 1.6, WING_TOP - WLID_T + 0.01).intersect(box(WING_X[0] + 1.6, WING_X[1] - 1.6, Y_BOT + 1.6, WING_YTOP - 1.6, -60, 100))
-    cav = cav.cut(wing_facets(WING_TOP).translate(V(-0.8, -0.8, -1.2))).cut(box(WING_X[0], WING_X[0] + 13.0, DOCK["y"][0] - 1.2, DOCK["y"][1] + 1.2, DOCK["d"] - 6, DOCK["d"] + 6))
+    cav = cav.cut(wing_facets(WING_TOP).translate(V(-0.8, -0.8, -1.2))).cut(box(WING_X[0], target.BoundingBox().xmax + 1.4, DOCK["y"][0] - 1.4, DOCK["y"][1] + 1.4, DOCK["d"] - 5.6, DOCK["d"] + 5.6))
     cav = cav.cut(keepout(True, 1.6).translate(V(0, 0, -FLOOR + 1.6))).cut(keepout(True, 1.6).translate(V(-GAP_ON, 0, -FLOOR + 1.6)))
     shellL = wo.cut(wlid).cut(cav).cut(target).fuse(tongue).clean()
     wlidL = wlid.fuse(tabs).clean()
@@ -365,7 +380,8 @@ def main():
     check("wing pack at its TEDx worst case (111.6 x 72.5 x 39.6) clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
     for sgn, n in ((1, "L"), (-1, "R")):
         m = (lambda s: s) if sgn > 0 else (lambda s: s.mirror("YZ"))
-        wings[f"bshell_{n}"], wings[f"lid_b{n}"], wings[f"bcell_{n}"], wings[f"btarget_{n}"] = m(shellL), m(wlidL), m(cell), m(target)
+        wings[f"bshell_{n}"], wings[f"lid_b{n}"], wings[f"bcell_{n}"] = m(shellL), m(wlidL), m(cell)
+        refs.update({k.replace("__", f"__{n}_", 1): v for k, v in KR.lfh_pack(WPK, WPK_D0, sgn).items()})
     v = sum(BA.vol_common(a, b) for a in (shellL, wlidL) for b in (base, lid, gasket))
     check("wing clear of A when home", v < 0.01, f"{v:.2f} mm3")
     v = sum(BA.vol_common(fix[k], b) for k in fix if k.startswith("screw_tabL") for b in (base, wlidL)) + sum(BA.vol_common(fix[k], b) for k in fix if k.startswith("screw_lid") for b in (base, lid, gasket))
@@ -393,6 +409,9 @@ def main():
             v = BA.vol_common(adapter, base)
             check("latch plate clear of A's base", v < 0.05, f"{v:.2f} mm3")
     plugs = PV.starlink_plugs()
+    refs.update(KR.starlink_plugs())
+    refs.update({f"metal__{k}": v for k, v in fix.items()})
+    refs["black__grommet"] = ports["port_grommet"]
     v = BA.vol_common(plugs, base)
     check("Starlink plugs clear of A", v < 0.01, f"{v:.2f} mm3")
 
@@ -402,16 +421,19 @@ def main():
     printed = dict(A_base=base, A_lid=lid, A_gasket=gasket, wing_L_base=wings["bshell_L"], wing_L_lid=wings["lid_bL"], wing_R_base=wings["bshell_R"], wing_R_lid=wings["lid_bR"])
     if adapter is not None:
         printed["latch_plate"] = adapter
-    comp = lambda d: cq.Compound.makeCompound(list(d.values()))
-    ref = dict(ref_battery_A=inner["battery"], ref_pack_L=wings["bcell_L"], ref_pack_R=wings["bcell_R"], ref_pi_stack=comp({k: v for k, v in inner.items() if k.startswith("pi_") and k != "pi_plug_room"}),
-               ref_board=comp({k: v for k, v in inner.items() if k.startswith("board")}), ref_ports=comp({k: v for k, v in ports.items() if k != "port_grommet"}), ref_grommet=ports["port_grommet"],
-               ref_docks=comp({**docks, "tL": wings["btarget_L"], "tR": wings["btarget_R"]}), ref_screws=comp(fix), ref_starlink_plugs=plugs)
-    for k, s in {**printed, **ref}.items():
-        cq.exporters.export(cq.Workplane(obj=BA.to_dish(s)), str(out / f"{k}.step"))
-    allp = dict(base=base, lid=lid, gasket=gasket, plugs=plugs, **inner, **ports, **docks, **fix, **wings)
+    for old in out.glob("*.step"):
+        old.unlink()
+    manifest = {}
+    for k, sld in printed.items():
+        cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"{k}.step")); manifest[k] = dict(kind="made", material={"A_lid": "lid", "A_gasket": "gasket", "latch_plate": "plate"}.get(k, "wing" if k.startswith("wing") else "shell"))
+    for k, sld in refs.items():
+        mat, nm = k.split("__", 1)
+        cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"ref_{nm}.step")); manifest[f"ref_{nm}"] = dict(kind="bought", material=mat)
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    allp = dict(base=base, lid=lid, gasket=gasket, **{("port_" if k.split("__")[1].split("_")[0] in ("mc4neg", "mc4pos", "m8", "button", "vent") else "ref_") + k: v for k, v in refs.items()}, **wings)
     if adapter is not None:
         allp["adapter"] = adapter
-    cq.exporters.export(cq.Workplane(obj=cq.Compound.makeCompound([BA.to_dish(s) for k, s in allp.items() if k != "pi_plug_room"])), str(V2 / "out" / "step" / "kit_assembly.step"))
+    cq.exporters.export(cq.Workplane(obj=cq.Compound.makeCompound([BA.to_dish(s) for k, s in allp.items()])), str(V2 / "out" / "step" / "kit_assembly.step"))
     vols = {k: round(s.Volume() / 1000, 1) for k, s in printed.items()}
     (V2 / "state" / "kit_checks.json").write_text(json.dumps(dict(size=size, printed_cm3=vols, checks=CHECKS), indent=1))
     fails = [c for c in CHECKS if not c["ok"]]
@@ -423,9 +445,13 @@ def main():
         import prelim_trap_render as R
         G, T, ST = (0.17, 0.18, 0.20), (0.55, 0.56, 0.59), (0.62, 0.63, 0.65)
         R.COL.update(base=G, lid=(0.13, 0.14, 0.16), gasket=(0.8, 0.3, 0.2), adapter=(0.3, 0.3, 0.32), screw=ST)
-        R.SUB.update(port_gland=(0.1, 0.1, 0.1), port_m8=ST, port_button=ST, port_buttoncap=ST, port_buttonring=(0.75, 0.9, 1.0), port_vent=(0.1, 0.1, 0.1), port_grommet=(0.1, 0.1, 0.1))
+        MAT = dict(pcbgreen=(0.10, 0.42, 0.25), pcbblack=(0.08, 0.09, 0.10), metal=ST, black=(0.07, 0.07, 0.08), gold=(0.85, 0.65, 0.15), blue=(0.16, 0.36, 0.66), alu=(0.75, 0.76, 0.78),
+                   white=(0.92, 0.92, 0.88), grey=(0.33, 0.34, 0.36), glow=(0.55, 0.85, 1.0))
+        for k in allp:
+            if "__" in k:
+                R.SUB[k] = MAT[k.split("_", 1)[1].split("__")[0]]
         for n in "LR":
-            R.SUB.update({f"bshell_{n}": T, f"lid_b{n}": T, f"bcell_{n}": (0.23, 0.44, 0.71), f"btarget_{n}": (0.85, 0.65, 0.1), f"dock_spring{n}": (0.85, 0.65, 0.1), f"dock_carrier{n}": (0.1, 0.45, 0.2)})
+            R.SUB.update({f"bshell_{n}": T, f"lid_b{n}": T, f"bcell_{n}": None})
         R.render(allp, dish, V2 / "out" / "views", A_IN, prefix="kit")
         R.extra_shots(allp, dish, V2 / "out" / "views", "kit")
 
