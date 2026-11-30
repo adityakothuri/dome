@@ -170,10 +170,15 @@ def lead_pads(g):
     out = []
     w = LEAD_PAD["pad"] + 1.0
     for pid, name in (("port2", "dock L"), ("port1", "dock R")):
+        if (pid == "port2" and "conn_dockL" in g.P) or (pid == "port1" and "conn_dockR" in g.P):
+            continue      # that dock plugs in
         p = g.P[pid]
         pp = p.port("PORT+ to the dock")
         x1 = min(p.box[2], pp["bx"])
         r = (round(x1 - LEAD_PAD["pitch"] - w, 2), round(p.box[1] - 0.4 - w, 2), round(x1, 2), round(p.box[1] - 0.4, 2))
+        if not g.O.rect_inside(r, 0.75):      # no board under the port: the pads go above it, starting at its PORT+ end
+            x0 = max(p.box[0], pp["bx"]) if pp["bx"] < (p.box[0] + p.box[2]) / 2 else min(p.box[2], pp["bx"]) - LEAD_PAD["pitch"] - w
+            r = (round(x0 + 0.1, 2), round(p.box[3] + 0.4, 2), round(x0 + 0.1 + LEAD_PAD["pitch"] + w, 2), round(p.box[3] + 0.4 + w, 2))
         g.reserve("pads_" + pid, r, None, "%s lead soldered here: two plated holes %.1f mm in %.1f mm pads at %.1f mm pitch for %d AWG (+ pad at the port's PORT+ end); hole and pad are MY figures" % (name, LEAD_PAD["hole"], LEAD_PAD["pad"], LEAD_PAD["pitch"], LEAD_PAD["awg"]))
         yc = round((r[1] + r[3]) / 2, 2)
         out.append(dict(port=pid, lead=name, xb0=r[0], yb0=r[1], xb1=r[2], yb1=r[3], plus=[round(r[2] - w / 2, 2), yc], minus=[round(r[2] - w / 2 - LEAD_PAD["pitch"], 2), yc], **LEAD_PAD))
@@ -186,7 +191,7 @@ def finish(g, variant, place_only=False):
         lead_pads(g)
     if any(p.side == "bottom" and p.id == "mcu" for p in g.P.values()):
         m = g.P["mcu"].box
-        g.reserve("tp_mcu", (m[0] + 7.1, m[1] + 7.2, m[0] + 24.6, m[1] + 12.95), "mcu", "top-side test pads and SWD pads of the MCU, through-connected; on the top of the leg's foot over the MCU block, beside the comparator strip")
+        g.reserve("tp_mcu", getattr(g, "tp_box", None) or (m[0] + 7.1, m[1] + 7.2, m[0] + 24.6, m[1] + 12.95), "mcu", "top-side test pads and SWD pads of the MCU, through-connected; on the top of the leg's foot over the MCU block, beside the comparator strip")
     g.furniture()
     refs = [("audiomoth", "J1401"), ("audiomoth", "J1402"), ("port2", "J432"), ("port1", "J402"), ("in1", "J101"), ("in2", "J102"), ("button", "J1701")]
     g.L["leads"] = []

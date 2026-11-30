@@ -391,6 +391,8 @@ def check(path, mods, show_ports=False):
             groups.setdefault(m["variant_group"], []).append(n)
         elif n not in dropped:
             want = len(m["instances"]) if m.get("instances") else 1
+            if n == "conn_dock":      # round 8: a dock lead that is SOLDERED (the layout's lead_pads) has no header (enclosure exchanges 36 / 39: soldered dock leads accepted)
+                want -= len(L.get("lead_pads", []))
             if use.get(n, 0) != want:
                 bad.append("%s placed %d times, wanted %d" % (n, use.get(n, 0), want))
         elif use.get(n, 0):

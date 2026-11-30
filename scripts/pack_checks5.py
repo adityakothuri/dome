@@ -948,7 +948,7 @@ def check_metal(X):
                 if kind is None:
                     bad.append("%s.%s (%s) is a through-hole joint in the %s rail band; its tail length is not on file" % (q["ref"], d["n"], q["kind"], "left" if left else "right"))
                 else:
-                    m = BAND_CLEAR - (TAIL[kind] - BOARD_T)
+                    m = float(X.O.d.get("rail_clear_mm", BAND_CLEAR)) - (TAIL[kind] - BOARD_T)      # round 8: the outline file may state the clear height over the rails (U2: 7.0 mm, enclosure exchange 39)
                     if m < TAIL_MARGIN - 1e-6:
                         bad.append("%s.%s tail leaves %.2f mm in the rail band (%.1f wanted)" % (q["ref"], d["n"], m, TAIL_MARGIN))
                     rows.append((q["ref"], m))

@@ -498,3 +498,12 @@ Evidence: `state/placement/PACKING.md` round 7; `layout_U1_min_i/ii/iii.json`; `
 - Why: (1) a right-angle header on a short end of the band takes the first 25 mm of the band exactly where the leg joins it: the PV header leaves 2.0 mm of board at the right leg's corner, the dock L header nearly the same on the left, so the legs are cut off from the band for power; (2) two input stages are 46 mm wide against 21.5 mm of battery headers; the stack headers + strip + stage + bar + switch is 92.7 mm; (3) the PV block cannot stand on its leg and sits under the charger: that column alone needs about 82 mm.
 - Soldered dock leads save no depth. The 38 mm right leg gains nothing. Long runs: Pi regulator feed 176 mm (233 mV), Starlink 30 V 170 mm. Pi harness pins land in the right rail band (Micro-Fit tail length not on file).
 - The F-56 area budget (70 to 74 mm) and the "use 70" advice to the enclosure session were wrong: area alone ignored how the legs connect. Corrected with CAD in exchange 38.
+
+## F-60  HIGH  Round 8: with the corners opened (outline U2) the power columns fit about 69 mm; what binds now is total area
+Evidence: `state/placement/PACKING.md` round 8; `outline_U2.json`; `layout_U2_min.json` (failing); `out/U2_min_D87_placement_check.txt`. Stopped part-way: no U2 layout passes placement, no buses drawn, not seen by a critic.
+- Outline U2 (exchange 39): PV header on the right leg's overhang, dock L header on the left overhang, tails up to 6.5 mm allowed over the rails. Both leg-to-band necks are open (27 mm; buses need about 7 and 10 mm).
+- Column sums: charger column 82 to about 69 mm; hub column 92.7 to about 62.7 mm (bank bar beside the stages; costs a charger output run of about 95 mm, 0.85 W at 8 A, not drawn).
+- Area: reduced-scope blocks, connector footprints and the coin-cell path total 15,107 mm2. Top-side fill at D = 70 would be 87 % (80.5 % with the MCU and port references under a leg); the best fill any round has reached is 77 %. With today's blocks all on top, expect D of 80 to 87. To reach 70, about 1,900 mm2 has to go under the board or the fill has to reach 80 %.
+- One arrangement tried at D = 81 and 87: at 87 it passes 18 of 28 checks; placement failures are small blocks with no home (coin clip with its 20 mm path, always-on supply, MCU).
+- Right leg: 43 mm is the widest that works; at 54 the lower-edge headers no longer fit (61.84 mm against 60.5) and the Pi header's plug room meets the Pi post.
+- Mini-Fit tails 3.6 +/- 0.76 mm (`connectors.md` line 130); Micro-Fit tail length not on file.
