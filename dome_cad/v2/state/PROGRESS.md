@@ -247,3 +247,10 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Numbers: kit 305.8 wide x 176.1 tall, hang 31.6 (as TEDx). One flat back at 58.7 behind the recess floor (TEDx: A 80.0, wings 56.9). The wings set the 58.7 (pack over the dish's raised back at 16.6); A alone would need 48.4, so A has about 10 mm spare inside under its lid.
 - 22 of 22 checks: valid solid, parts clear, wing clear of A home and at the start of its slide, A 0.9 mm class and wing 0.93 / 1.30 mm from Starlink's STEP.
 - Changes versus the trapezoid A: A's battery is the LF-H (57.6 Wh) not the 84 Wh bar; kit 173 Wh with both wings. Not modelled: latch plate tie-in, wing catch (TEDx used a finger and a screw), seals, kickstand, Starlink leads, wing interior beyond the pack.
+
+## Iteration 35, 29 Nov: TEDx shape without the ears (preliminary)
+- Adi: with a magnetic connection the ears are not needed; power goes across magnetically and a support screw can hold the wing.
+- `prelim_tedx.py`: A is a plain column x +/-75.1 (150.2 wide), wings plain rectangles x 75.7..152.9, all y -181.1..-5.0, one flat back at 58.7. Dock on A's side wall: 4-pin magnetic connector along y at y -60..-30, d 25 (above the wing's pack, below A's board); the wing drops on from behind 3 mm out and moves in onto it; a lug on A's side (y -22..-12) enters a pocket in the wing and one screw from the wing's back goes into it. The wing's underside is relieved so it clears the dish both home and 3 mm out.
+- Without the ears the board no longer fits beside the Pi, so it is a second layer over the Pi: a plain 140 x 89 rectangle (12,460 mm2), underside at d 39.6 (2 mm above the Pi's sockets), parts to 54.2 under a lid at 57.2. A now uses the thickness (A alone would need 56.2).
+- 22 of 22 checks. Kit 305.8 x 176.1 x 58.7, hang 31.6.
+- Open: the Pi is under the board, so the Pi's processor needs a heat path (window in the board or a side path); the screw and lug are sized by eye; connector length assumed; catch load not summed.
