@@ -46,7 +46,7 @@ VAR_V = "--V" in FLAGS or VAR_W                           # variant of U: wing p
 VAR_U = "--U" in FLAGS or VAR_V                           # variant: two LF-H packs flat in A instead of the bar, U-shaped board with a leg each side of the Pi (Adi, 30 Nov)
 NAME = "kitW" if VAR_W else "kitV" if VAR_V else "kitU" if VAR_U else "kit"
 A_HALF = 115.8 if VAR_U else 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
-BRD_DEPTH = (50.0 if "--W" in FLAGS else 90.0 if ("--U" in FLAGS or "--V" in FLAGS) else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
+BRD_DEPTH = (50.0 if "--W" in FLAGS else 94.0 if ("--U" in FLAGS or "--V" in FLAGS) else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
 WING_W = 77.2
@@ -77,6 +77,8 @@ BRD_AREA = (BRD["x"][1] - BRD["x"][0]) * (BRD["y"][1] - BRD["y"][0])
 LEGS = [dict(x=(60.0, 103.0), y=(-114.5, -54.5)), dict(x=(-103.0, -60.0), y=(-114.5, -54.5)), dict(x=(-109.0, -102.5), y=(-64.5, -54.5))] if VAR_U else []   # last: the right overhang grown 6 mm for the PV header (PCB U4)
 if VAR_W:
     LEGS = [dict(x=(60.0, 103.0), y=(-187.5, -54.5)), dict(x=(-103.0, -60.0), y=(-187.5, -54.5))]
+if VAR_V and not VAR_W:                          # board audit, 1 Dec: 10 mm side strips beside the band's lower part (free room between the band and the wall ports); the left one is split
+    LEGS += [dict(x=(87.0, 97.0), y=(-54.5, -33.0)), dict(x=(87.0, 97.0), y=(-15.0, 15.0)), dict(x=(-97.0, -87.0), y=(-54.5, 15.0))]   # where the AudioMoth lead comes up past the board's edge
 POST_HOLE = dict(x=(-34.0, -15.0), y=(-91.5, -72.5))            # for the Pi processor's heat post
 BRD_AREA += sum((l["x"][1] - l["x"][0]) * (l["y"][1] - l["y"][0]) for l in LEGS)
 LID_T, GASKET = 2.0, 0.6
@@ -110,12 +112,16 @@ Y_AX = (Y_TOP - WALL - 8.4 + 4.4) - STAND["row"]   # the fixed leaves' screws go
 HINGE_X = [sg * (STAND["hx"] + dx) for sg in (1, -1) for dx in (-STAND["hole_dx"], STAND["hole_dx"])]
 if VAR_U:                                        # no posts in the bays (the legs are there): side bosses instead; top bosses provisional
     LID_SCREWS = ([(30.0, "top"), (-30.0, "top")] + [(x, "hinge") for x in HINGE_X] if VAR_V else [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")]) + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-40.0, -92.5) if VAR_V else (-46.0, -92.0)) if not (VAR_V and not VAR_W and sg < 0 and yy == -40.0)]     # no boss over the PV plug on the right
+BRD_CUTS = []
+if VAR_V and not VAR_W:                          # board audit, 1 Dec: the six bosses on the top wall overhang the board's top edge; without these notches it cannot be lowered in
+    _n0 = Y_TOP - WALL - 8.4 - 1.0
+    BRD_CUTS = [dict(x=(x - 5.2, x + 5.2), y=(_n0, Y_TOP)) for x in (30.0, -30.0)] + [dict(x=(65.9, 120.0), y=(_n0, Y_TOP)), dict(x=(-120.0, -65.9), y=(_n0, Y_TOP))]
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
 BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
 BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
 BRD_HEADERS = [(-78.5, -45.4), (-26.5, 10.2), (59.0, 81.4)]                                                             # its header groups on the lower edge (x spans)
 if VAR_U:                                        # provisional pattern for the U outline; the PCB session has not packed it yet
-    BRD_SCREWS = [_B(*q) for q in ((3.5, 22.0), (170.5, 22.0), (3.5, BRD_DEPTH - 3.5), (170.5, BRD_DEPTH - 3.5), (87.0, BRD_DEPTH - 3.5), (-12.5, -56.5), (23.5, -56.5), (150.5, -56.5), (186.5, -56.5))] + ([_B(*q) for q in ((-12.5, -129.0), (23.5, -129.0), (150.5, -129.0), (186.5, -129.0))] if VAR_W else [])
+    BRD_SCREWS = [_B(*q) for q in ((3.5, 22.0), (170.5, 22.0)) + (((3.5, BRD_DEPTH - 14.0), (170.5, BRD_DEPTH - 14.0), (30.0, BRD_DEPTH - 3.5), (144.0, BRD_DEPTH - 3.5)) if VAR_V and not VAR_W else ((3.5, BRD_DEPTH - 3.5), (170.5, BRD_DEPTH - 3.5))) + ((87.0, BRD_DEPTH - 3.5), (-12.5, -56.5), (23.5, -56.5), (150.5, -56.5), (186.5, -56.5))] + ([_B(*q) for q in ((-12.5, -129.0), (23.5, -129.0), (150.5, -129.0), (186.5, -129.0))] if VAR_W else [])
     if VAR_V and not VAR_W:                      # two more under the plug row on the band's lower edge: nothing held that 170 mm edge while six plugs are pushed in
         BRD_SCREWS += [_B(70.5, 4.5), _B(149.5, 4.5)]
     BRD_RESTS = []
@@ -507,7 +513,8 @@ def main():
         bar = {}
         for i, pk in enumerate(PACKS):
             bar.update({k.replace("__", f"__A{i}_", 1): v for k, v in KR.lfh_pack(pk, BAT["d"][0], 1).items()})
-        brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN)
+        brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN, cuts=BRD_CUTS)
+        globals()["BRD_AREA"] = brd["pcbblack__board"].Volume() / 1.6
         brd.update({k: pi_tf(v) for k, v in KR.pi_post(PI_DY, PV.PI_D0, A_IN - PI_RISE).items()})
     else:
         bar = KR.bar_battery(BAT)
@@ -549,6 +556,10 @@ def main():
             refs["black__desiccant_clips"] = clips
             DESICCANT_AT = found
         check("desiccant: a 45 x 35 x 5 sachet has a place under the lid clear of every part, lead and the board's part room", found is not None, f"centre {found}")
+    if VAR_V and not VAR_W:
+        bs = brd["pcbblack__board"]
+        hit = {dz: round(BA.vol_common(bs.translate(V(0, 0, dz)), base), 1) for dz in (2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 22.0)}
+        check("the board lowers straight into A from the back: no boss, gusset or port body overhangs its outline", max(hit.values()) < 0.05, f"worst {max(hit.values())} mm3 over 10 lifts")
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid) + BA.vol_common(s, gasket)
         check(f"{k} clear of A's base, gasket and lid", v < 0.01, f"{v:.2f} mm3")

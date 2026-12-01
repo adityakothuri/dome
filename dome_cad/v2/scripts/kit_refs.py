@@ -100,14 +100,14 @@ def board(brd, d0, lid_in, headers=None):
     return out
 
 
-def board_u(brd, legs, d0, lid_in, hole=None, slot=None):
+def board_u(brd, legs, d0, lid_in, hole=None, slot=None, cuts=()):
     """Board round the Pi (band + lower regions), outline only: a hole for the Pi processor's heat post, a slot over the Pi's
     40-pin row, a few headers. The PCB session has not packed this outline: no block positions are shown."""
     X0, Y0, top = brd["x"][0], brd["y"][0], d0 + 1.6
     slab = box(brd["x"][0], brd["x"][1], brd["y"][0], brd["y"][1], d0, top)
     for l in legs:
         slab = slab.fuse(box(l["x"][0], l["x"][1], l["y"][0], l["y"][1] + 0.5, d0, top))
-    for cut in (hole, slot):
+    for cut in (hole, slot) + tuple(cuts):
         if cut:
             slab = slab.cut(box(cut["x"][0], cut["x"][1], cut["y"][0], cut["y"][1], d0 - 1, top + 1))
     C = lambda xb0, xb1, yb0, yb1, z0, z1: box(X0 + xb0, X0 + xb1, Y0 + yb0, Y0 + yb1, top + z0, top + z1)

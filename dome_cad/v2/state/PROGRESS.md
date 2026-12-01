@@ -422,3 +422,9 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - A on its own: 2 mm chamfer on the side back edges too. Kickstand plate: 9 mm border, 0.8 mm inset panel with 45 degree walls, logo engraved in the panel, finger scoop at the foot.
 - New check: mated MC4 connectors and 60 mm of cable clear the dish and the right wing. 48 of 48. Renders `kitV_1, 3, 12, 14, 15`.
 - Fusion not rebuilt (disk about 690 MB free, swap high).
+
+## Iteration 64, 1 Dec: supports, board place audit, envelope v4
+- Supports: two screw posts under the board's plug row, tie saddles for the dock leads, lanyard loops in A's top corner facets.
+- Board audit (`scripts/board_audit.py` -> `pcb_envelope/board_envelope_v4.json`, `board_outline_v4.step`). Found and fixed: the six top-wall bosses overhung the board's top edge by 7 mm (it could not be lowered in): notches in the outline; two board screws sat under hinge bosses: screw pattern changed (13 screws). Band depth 94 (the PCB session's expected figure), 10 mm side strips beside the band: 22,306 mm2 against 21,504 for the first passing rectangle. A is 236 tall (was 232).
+- Checks: kit.py --V 51 of 51 (new: the board lowers straight in); board_audit 3 of 3 (lowers in, every screw reachable by a straight driver, 18 mm plug travel over the Pi with the lid's heat post absent).
+- Fusion: 105 parts, views `fusion_kitV__1..6`. CAD only; nothing built.
