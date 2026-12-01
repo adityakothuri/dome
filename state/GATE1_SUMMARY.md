@@ -67,7 +67,7 @@ A floorplan goes here only when a layout passes its checks and an independent re
 
 ## 5. Layer count
 
-4 layers proposed (`state/calcs/layer_count.md`): signal + power / ground / power / signal + power. 6 layers is not ruled out: TI's charger reference board is 6. Not done: a price quote for 4 against 6 layers, and the trace-width check against the newer IPC-2152 charts.
+4 layers, decided by Adi on 30 Nov (D-022; `state/calcs/layer_count.md`): signal + power / ground / power / signal + power. Not done: the trace-width check against the newer IPC-2152 charts.
 
 ## 6. Part substitutions and additions against the SPEC
 
@@ -88,7 +88,12 @@ Nothing is swapped until approved. Full text in `state/DECISIONS.md`.
 
 Most important first. Each has its evidence file.
 
-0. **Board depth, scope and two-sided assembly (D-020).** Accept 174 x 97 mm (kit 239.2 mm tall)? Drop the outside-sensor port and / or the spares? Accept the processor block under the board (second assembly side)? The floorplan cannot be finished before these three answers.
+0. **Answered by Adi on 30 Nov (D-022):** Starlink runs from the battery (no boost stage), parts on one side only, 4 layers, two packs in A (one may go if needed), panel wiring adjustable. Board shape is the enclosure's U round the Pi (D-021, envelope v4). Still needed from this group:
+   - **Netlist changes that follow, to approve before they are applied:** remove the boost block; Starlink switch thresholds (`calcs/starlink_direct.md`); second battery input stage with its own 10 A fuse and a comparator (`calcs/two_pack_a.md`); wing packs as BatterySpace 266 behind the unchanged 10 A port trip (`calcs/mixed_bank.md`).
+   - **Flow rule (D-023).** The mega prompt's "no doubling back" cannot be met geometrically on a U; proposal: judge power paths by voltage drop and loss against the calc budgets, report doubling-back as a warning. Accept?
+   - **Panels in parallel (`calcs/pv_config.md`).** Recommended, a close call; changes the PV clamp and three resistors. Accept?
+   - **Dish at low battery (`calcs/starlink_direct.md`).** Dish off at 12.4 V; whether the dish restarts cleanly from a sagging 4S pack needs a bench test before order.
+   - **Outside sensor socket (CON-007).** In the SPEC, no opening in the enclosure, no header packed. Drop it or add the opening?
 1. **Heat (R-011, `calcs/thermal.md`).** The sealed box sheds about 11 W with 70 C inside and 45 C outside (9 W if the Pi's post carries none of its heat). A typical day puts 9 to 12 W in it, Starlink + Pi 34 to 40 W. The battery may only charge below 45 C, and a Pi at 25 W cannot be cooled in this box. Proposal: design to 70 C air and 85 C board, with firmware shedding loads as it heats. Accept, cap the Pi's power, or change the enclosure?
 2. **Battery A current (R-009, `calcs/battery_side.md`).** One pack gives at most 7 A; Starlink plus Pi need about 10.9 A. With only battery A connected that load must be refused or limited. Is running Starlink + Pi from battery A alone required?
 3. **Reversed battery (PRT-009, D-017).** The new stage needs a 4-pin battery plug with a wire loop, and still leaves three windows where a reversed pack meets closed switches (up to 2 s after a plug leaves a live bus; loop pins mating early; a broken power pin with the loop intact). Accept with a written exception and a keyed, tested harness, or ask for a different approach?
