@@ -125,3 +125,17 @@ Honest gaps: no layout passes; 61 of 78 inter-block signal nets had no reserved 
 Schedule: Gate 1 (Dec 2) at risk: needs Adi's answers on depth, scope and two-sided assembly (D-020), and a passing floorplan.
 Requirements: 0/172
 Next: (1) take in round 5 (`layout_R5_min.json`): re-run both checkers, independent critic, send positions to CAD; (2) put the passing floorplan into `state/GATE1_SUMMARY.md` section 4; (3) SS54 clamp: choose a part from the datasheets or list for the bench; (4) STOP at HUMAN GATE 1 for Adi's sign-off in `state/DECISIONS.md`. No schematic capture or placement before sign-off.
+
+## Iteration 9  (2026-11-30 to 2026-12-01)
+Target: a floorplan that passes its checks on the shape the enclosure can really give (PLC-001)
+Changed:
+- Adi's direct decisions recorded (D-022): Starlink from the battery, no boost; one-sided; 4 layers; two packs in A (one droppable); panels adjustable. D-021 (U shape round the Pi, relayed), D-023 (flow rule: doubling-back is a warning; needs Adi's ruling).
+- Calcs: `two_pack_a`, `starlink_direct`, `pv_config`, `mixed_bank`, `shrink_options`, `thermal` re-run. Proposed netlist changes NOT applied.
+- Packing rounds 5 to 14 (F-56 to F-72): polygon outlines, stricter checker (pads, lanes, balance, routes, stretch, leads), seeded faults. First strict PASS: plain rectangle 192 x 112 mm, 21,504 mm2, seeded faults 68 of 68 (F-72). Not reviewed by a critic.
+- Enclosure exchanges 32 to 62: outline moved from a bar to a U round a turned Pi; envelope v4 (band 174 x 94 with notches, legs, side strips, 13 posts, 22,306 mm2) received 1 Dec. Round 15 (packing on v4) started.
+Evidence: `state/placement/PACKING.md`, `out/G2_192x112_check.txt`, `out/seeded_faults_G2.txt`, `state/CRITIC/2026-11-30_layout_G1.md`, `state/CAD_SYNC.md`.
+Critic: G1 reviewed (1 critical, 3 high; cured or partly cured in G2, PACKING.md R13.5). G2 and V4 not yet reviewed.
+Honest gaps: no pass on the real outline yet; `state/GATE1_SUMMARY.md` sections 4 and 7 out of date; netlist still has the boost and one battery input; no bench data; machine short of disk and memory stopped work for part of 30 Nov.
+Schedule: Gate 1 is due Dec 2. AT RISK: it needs the v4 packing result, a critic pass, the netlist changes Adi must approve, and his sign-off.
+Requirements: 0/172
+Next: (1) take in round 15 (layout_V4_*): re-run the checker myself, independent critic, send CAD the five answers of exchange 62; (2) rewrite GATE1_SUMMARY sections 4 and 7; (3) STOP at HUMAN GATE 1. No schematic capture or placement before sign-off in `state/DECISIONS.md`.
