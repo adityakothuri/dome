@@ -116,6 +116,8 @@ BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
 BRD_HEADERS = [(-78.5, -45.4), (-26.5, 10.2), (59.0, 81.4)]                                                             # its header groups on the lower edge (x spans)
 if VAR_U:                                        # provisional pattern for the U outline; the PCB session has not packed it yet
     BRD_SCREWS = [_B(*q) for q in ((3.5, 22.0), (170.5, 22.0), (3.5, BRD_DEPTH - 3.5), (170.5, BRD_DEPTH - 3.5), (87.0, BRD_DEPTH - 3.5), (-12.5, -56.5), (23.5, -56.5), (150.5, -56.5), (186.5, -56.5))] + ([_B(*q) for q in ((-12.5, -129.0), (23.5, -129.0), (150.5, -129.0), (186.5, -129.0))] if VAR_W else [])
+    if VAR_V and not VAR_W:                      # two more under the plug row on the band's lower edge: nothing held that 170 mm edge while six plugs are pushed in
+        BRD_SCREWS += [_B(70.5, 4.5), _B(149.5, 4.5)]
     BRD_RESTS = []
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
@@ -266,6 +268,35 @@ def main():
         base = base.cut(box(*X(A_HALF - WALL - 1, A_HALF + 1), DOCK["y"][0] - 0.25, DOCK["y"][1] + 0.25, DOCK["d"] - 4.25, DOCK["d"] + 4.25))    # window for the target's shroud
         for yy in (DOCK["y"][0] - 6.0, DOCK["y"][1] + 6.0):                                                                                       # two posts the carrier board screws to
             base = base.fuse(box(*X(A_HALF - WALL - 3.75, A_HALF - WALL + 0.1), yy - 2.5, yy + 2.5, DOCK["d"] - 4, DOCK["d"] + 4))
+
+    if VAR_V and not VAR_W:
+        # ---- tie saddles: the dock leads run about 60 mm along the floor under each leg; one saddle each with a tunnel for a 2.5 mm cable tie
+        dyc = (DOCK["y"][0] + DOCK["y"][1]) / 2
+        for sg in (1, -1):
+            sx = sg * 64.0
+            sad = grow(box(sx - 4.0, sx + 4.0, dyc - 5.0, dyc + 5.0, -60, 12.2)).cut(box(sx - 1.6, sx + 1.6, dyc - 6, dyc + 6, 9.2, 11.0))
+            base = base.fuse(sad)
+        # ---- tether: a lanyard loop in each top corner facet (two 4 mm holes into a solid block, joined inside), for Starlink's drop-stop cord.
+        # It sits toward the top wall: the button's body is below it on the left, the board's corner beside it
+        k = A_HALF + Y_TOP - A_FACET
+        TETHER_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
+        for sg in (1, -1):
+            n, t_ = V(sg / 2 ** 0.5, 1 / 2 ** 0.5, 0), V(sg / 2 ** 0.5, -1 / 2 ** 0.5, 0)
+            c = V(sg * (A_HALF - A_FACET / 2), Y_TOP - A_FACET / 2, 0) + V(sg / 2 ** 0.5, -1 / 2 ** 0.5, 0) * -5.0
+            pc = lambda a, b: [(q.x, q.y) for q in (c + t_ * a[0] + n * b[0], c + t_ * a[1] + n * b[0], c + t_ * a[1] + n * b[1], c + t_ * a[0] + n * b[1])]
+            blk = PV.prism(pc((-9.5, 9.5), (-10.0, 0.5)), PLATEAU, WALLTOP - 1.0).intersect(a_solid(0, -60, WALLTOP))
+            base = base.fuse(blk)
+            bores = None
+            for a in (-4.25, 4.25):
+                p = c + t_ * a + n * 1.0
+                b_ = cyl((p.x, p.y, TETHER_D), (-n.x, -n.y, 0), 2.0, 7.0); bores = b_ if bores is None else bores.fuse(b_)   # ends 0.5 short of the cross bore's far side (no tangent faces)
+            p = c + t_ * -5.0 - n * 4.5
+            bores = bores.fuse(cyl((p.x, p.y, TETHER_D), (t_.x, t_.y, 0), 2.0, 10.0))
+            base = base.cut(bores)
+            inside_A = PV.prism(pc((-40.0, 40.0), (-60.0, 0.0)), -60, 200)
+            leak = BA.vol_common(bores.intersect(inside_A), PV.prism(pc((-40.0, 40.0), (-60.0, 0.0)), -60, 200).cut(blk))
+            check(f"tether loop {'L' if sg > 0 else 'R'}: its bores stay inside the solid corner block (A stays sealed); 4 mm holes 8.5 apart (4.5 mm web), 3.25 mm of solid beside them, 3.5 behind the bend",
+                  leak < 0.01, f"{leak:.2f} mm3 outside the block; loop centre depth {TETHER_D:.1f}")
 
     # ---- lid screws: bosses on gussets, posts in the Pi bays
     BW, BD = 8.4, 6.6                                             # boss reach from the wall, boss depth (M3 x 5.7 insert)
