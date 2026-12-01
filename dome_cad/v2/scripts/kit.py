@@ -20,6 +20,7 @@ import json
 import sys
 
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
+PI_RISE = 5.0 if any(f in FLAGS for f in ("--U", "--V", "--W")) else 0.0   # Adi: Pi held up toward the board's level. 5 mm is the most the leads crossing over it allow (its 2x20 socket and its USB block must stay under them); the board's top is then 5.1 above the Pi's
 sys.argv = [sys.argv[0], "across"]
 import numpy as np  # noqa: E402
 import cadquery as cq  # noqa: E402
@@ -79,7 +80,7 @@ if VAR_W:
 POST_HOLE = dict(x=(-34.0, -15.0), y=(-91.5, -72.5))            # for the Pi processor's heat post
 BRD_AREA += sum((l["x"][1] - l["x"][0]) * (l["y"][1] - l["y"][0]) for l in LEGS)
 LID_T, GASKET = 2.0, 0.6
-A_IN = max(BRD_D0 + 1.6 + 15.5, BAT_NEED, PI_TOP + 0.5)          # lid's inside face: 15.5 over the board top (fuse holder 15.0)
+A_IN = max(BRD_D0 + 1.6 + 15.5, BAT_NEED, PI_TOP + PI_RISE + 0.5)          # lid's inside face: 15.5 over the board top (fuse holder 15.0)
 WALLTOP = A_IN - GASKET
 A_TOP = A_IN + LID_T
 WING_YTOP = Y_BOT + (154.0 if VAR_V else 156.0)   # V: 1.6 wall + 0.5 + 0.75 + 140 pack + 0.75 + 9 mm for the leads to turn + 1.6 wall       # V: the dock sits in the wing's neck beside the pack, not above it, so the wing is only as tall as its pack
@@ -93,8 +94,9 @@ if VAR_V:
 GAP_ON = 6.0                                     # the wing comes on sideways: its connector nose is 3.2 long and the pins stand 2.9 out of A
 BACK_CH, WING_FACET, R_OUT = LID_T, 34.0, 3.5                     # R 3.5: the worst-case pack corner does not fit inside a 7 mm round
 PORT_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
+USB_D = 24.0                                     # AudioMoth socket centre height (V): low on the side wall, under the flat step
 PORT_Y = ((-43.0, -18.0) if VAR_W else (-22.6, 2.4) if VAR_V else (-23.6, 1.4) if VAR_U else (-26.6, -1.6))                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
-PORT_L = dict(m8=-48.0, vent=-34.5, button=-20.5) if VAR_W else dict(m8=-25.5, vent=-12.5, button=1.5) if VAR_V else dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
+PORT_L = dict(m8=-48.0, vent=-34.5, button=-20.5) if VAR_W else dict(m8=-24.0, vent=-3.5, button=9.5) if VAR_V else dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
 TAB_Y, TONGUE_Y = (() if VAR_V else (-58.0,)), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
 LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
@@ -132,7 +134,7 @@ def pi_tf(sld):
     if not VAR_U:
         return sld
     c = V(-12.5, -84.5, 0)
-    return sld.rotate(c, c + V(0, 0, 1), 180).translate(V(23.0, -2.0, 0))
+    return sld.rotate(c, c + V(0, 0, 1), 180).translate(V(23.0, -2.0, PI_RISE))
 
 
 def cyl(at, direction, r, length):
@@ -233,8 +235,14 @@ def main():
         ports[f"port_{prefix}"] = KR.fuse(list(parts.values()))
     side_hole(-1, lo, 6.25); add("mc4neg", KR.mc4(-1, A_HALF, WALL, lo, PORT_D, plug=False))      # Staubli PV-ADBP4-S2
     side_hole(-1, hi, 6.25); add("mc4pos", KR.mc4(-1, A_HALF, WALL, hi, PORT_D, plug=True))       # Staubli PV-ADSP4-S2
-    side_hole(1, PORT_L["m8"], 5.05); add("m8", KR.m8_socket(1, A_HALF, WALL, PORT_L["m8"], PORT_D))
-    side_hole(1, PORT_L["button"], 6.05); add("button", KR.button(1, A_HALF, WALL, PORT_L["button"], PORT_D))
+    if VAR_V:        # AudioMoth: a sealed USB-C socket (Multicomp Pro MP002443: 16 mm hole with two flats, 20.6 AF nut) low on the left wall, below the flat step, so its lead plugs in from outside
+        base = base.cut(cyl((A_HALF + 1, PORT_L["m8"], USB_D), (-1, 0, 0), 8.0, WALL + 2).intersect(box(-400, 400, PORT_L["m8"] - 7.45, PORT_L["m8"] + 7.45, -100, 100)))
+        add("m8", KR.usbc_bulkhead(1, A_HALF, WALL, PORT_L["m8"], USB_D))
+        base = base.cut(cyl((A_HALF + 1, PORT_L["button"], PORT_D), (-1, 0, 0), 7.75, 1.0 + 1.5))          # 1.5 mm spot face: the button's bezel sits flush with the wall
+        side_hole(1, PORT_L["button"], 6.05); add("button", KR.button(1, A_HALF - 1.5, WALL - 1.5, PORT_L["button"], PORT_D))
+    else:
+        side_hole(1, PORT_L["m8"], 5.05); add("m8", KR.m8_socket(1, A_HALF, WALL, PORT_L["m8"], PORT_D))
+        side_hole(1, PORT_L["button"], 6.05); add("button", KR.button(1, A_HALF, WALL, PORT_L["button"], PORT_D))
     base = base.cut(cyl((A_HALF + 1, PORT_L["vent"], PORT_D), (-1, 0, 0), 3.1, WALL + 2))
     vent = {"black__vent": cyl((A_HALF, PORT_L["vent"], PORT_D), (1, 0, 0), 5.6, 4.5).fuse(cyl((A_HALF, PORT_L["vent"], PORT_D), (-1, 0, 0), 3.0, 7.0)),
             "metal__vent_nut": KR.hexprism((A_HALF - WALL, PORT_L["vent"], PORT_D), (-1, 0, 0), 10.0, 2.5)}                                   # Gore PMF100600
@@ -315,7 +323,7 @@ def main():
     st = pi["pi_standoffs"].BoundingBox()
     pi_holes = [(st.xmin + 2.5, st.ymin + 2.5), (st.xmax - 2.5, st.ymin + 2.5), (st.xmin + 2.5, st.ymax - 2.5), (st.xmax - 2.5, st.ymax - 2.5)]
     for (x, y) in pi_holes:
-        base = base.fuse(cyl((x, y, 1.0), (0, 0, 1), 3.4, PV.PI_D0 - 1.0)).cut(cyl((x, y, PV.PI_D0 + 0.01), (0, 0, -1), 1.6, 4.6))       # M2.5 x 4 insert; the boss reaches down into a hole in the latch plate
+        base = base.fuse(cyl((x, y, 1.0), (0, 0, 1), 3.4, PV.PI_D0 + PI_RISE - 1.0)).cut(cyl((x, y, PV.PI_D0 + PI_RISE + 0.01), (0, 0, -1), 1.6, 4.6))       # M2.5 x 4 insert; the boss reaches down into a hole in the latch plate
     brd_posts = list(BRD_SCREWS)
     for (x, y) in BRD_RESTS:
         over_tunnel = abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and y > PV.TUNNEL["y0"] - WALL - 2.5
@@ -331,6 +339,10 @@ def main():
         base = base.fuse(grow(box(x - 1.0, x + 1.0, BAT["y"][0] + 2, BAT["y"][1] - 2, -60, BAT["d"][0])))
 
     FA = edge_facets(Y_TOP, A_TOP)
+    if VAR_V:                                                         # A on its own: its side back edges get the same 2 mm chamfer as the top and bottom
+        e = BACK_CH
+        for sg in (1, -1):
+            FA = FA.fuse(tri_prism((sg * (A_HALF - e), -300, A_TOP), (sg * (A_HALF + 5), -300, A_TOP + 5), (sg * (A_HALF + 5), -300, A_TOP - e - 5), (0, 600, 0)))
     base, lid = base.cut(FA), lid.cut(FA)
 
     # ---- the v1 dish lock
@@ -380,6 +392,10 @@ def main():
         hw = A_HALF - 0.6
         y_bot, y_pt, y_rt = Y_BOT + S["bottom_gap"], S["plate_top"], Y_AX - S["web"]
         plate = box(-hw, hw, y_bot, y_pt, zb, zp)
+        PB, PD = 9.0, 0.8                                             # inset panel: 9 mm border, 0.8 deep, 45 degree walls (no fillets)
+        pocket = (cq.Workplane("XY").workplane(offset=zp + 0.01).center(0, (y_bot + y_pt) / 2).rect(2 * hw - 2 * PB, (y_pt - y_bot) - 2 * PB).extrude(-(PD + 0.01), taper=45).val())
+        plate = plate.cut(pocket)
+        plate = plate.cut(cyl((0, y_bot - 6.0, zp + 1.0), (0, 0, -1), 16.0, 3.5))                                                         # finger scoop in the foot edge, to pull the stand open
         for sg in (1, -1):
             plate = plate.cut(PV.prism([(sg * (hw - 8), y_bot - 1), (sg * (hw + 1), y_bot - 1), (sg * (hw + 1), y_bot + 8)], zb - 1, zp + 1))          # 6 mm facets on the lower corners
             x0, x1 = sorted((sg * (S["hx"] - S["rail_w"] / 2), sg * (S["hx"] + S["rail_w"] / 2)))
@@ -402,7 +418,7 @@ def main():
                     hinge[k] = hinge[k].cut(q)
         try:
             from svg_logo import logo_cutter
-            cS, _ = logo_cutter(LOGO["w"], 0.6, (0.0, (y_bot + y_pt) / 2, -6.46 - zp), (-1, 0, 0), (0, 0, -1))
+            cS, _ = logo_cutter(LOGO["w"], 0.6, (0.0, (y_bot + y_pt) / 2, -6.46 - (zp - PD)), (-1, 0, 0), (0, 0, -1))
             pd = BA.to_dish(plate); v0 = plate.Volume()
             for q in (cS.val() if hasattr(cS, "val") else cS).Solids():
                 pd = pd.cut(q)
@@ -461,7 +477,7 @@ def main():
         for i, pk in enumerate(PACKS):
             bar.update({k.replace("__", f"__A{i}_", 1): v for k, v in KR.lfh_pack(pk, BAT["d"][0], 1).items()})
         brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN)
-        brd.update({k: pi_tf(v) for k, v in KR.pi_post(PI_DY, PV.PI_D0, A_IN).items()})
+        brd.update({k: pi_tf(v) for k, v in KR.pi_post(PI_DY, PV.PI_D0, A_IN - PI_RISE).items()})
     else:
         bar = KR.bar_battery(BAT)
     refs.update(pist); refs.update(brd); refs.update(bar)
@@ -471,7 +487,7 @@ def main():
     cab = {}
     if VAR_V and not VAR_W:
         cab = KR.cables_u4(dict(t=BRD_D0 + 1.6, ylow=BRD["y"][0], a_half=A_HALF, wall=WALL, port_d=PORT_D, port_y=PORT_Y, port_l=PORT_L, dock=(DOCK["y"][0], DOCK["y"][1], DOCK["d"]),
-                                tunnel_y0=PV.TUNNEL["y0"] - WALL, pack_top=BAT["y"][1]))
+                                tunnel_y0=PV.TUNNEL["y0"] - WALL, pack_top=BAT["y"][1], rise=PI_RISE, usb_d=USB_D))
         refs.update({k.replace("__", "__cab_", 1): v for k, v in cab.items()})
     inner["battery"] = bar["blue__bar_pack"] if not VAR_U else KR.fuse([v for k, v in bar.items() if "lfh_pack" in k])
     t = BRD_D0 + 1.6
@@ -714,6 +730,10 @@ def main():
                 v = BA.vol_common(part.translate(V(0, dy, 0)), dish_d)
                 if v > 0.05:
                     slide.append(f"{nm} at {-dy:.1f}: {v:.1f} mm3")
+        mc4 = refs.get("black__cab_mc4_cable_connectors")
+        if mc4 is not None:
+            v = BA.vol_common(mc4, dish_d) + BA.vol_common(mc4, wings["bshell_R"]) + BA.vol_common(mc4, wings["lid_bR"])
+            check("solar: the mated MC4 cable connectors and their first 60 mm of cable clear the dish and the right wing", v < 0.05, f"{v:.2f} mm3")
         check("A slides on along the dish from 25 mm short (7 positions, both sides)", not slide, "; ".join(slide) or "clear")
         if adapter is not None:
             lifts = {dz: round(max(BA.vol_common(p.translate(V(0, 0, dz)), dish_d) for _, p in halves[:2]), 1) for dz in (0.8, 1.6, 2.0, 3.0)}   # several lifts: OCC sometimes returns 0 for one of them

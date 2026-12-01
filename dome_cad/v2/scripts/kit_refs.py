@@ -176,6 +176,16 @@ def m8_socket(sgn, a_half, wall, y, d):
     return out
 
 
+def usbc_bulkhead(sgn, a_half, wall, y, d):
+    """Multicomp Pro MP002443 sealed USB-C socket (datasheet: cutout 16.0 with flats 14.9, 5/8-27 thread, nut 20.6 AF / 23.8 across corners, housing 21 long, IP67 with its cap).
+    The split of the 21 mm between outside and inside is not dimensioned: 4 mm flange outside (assumed), the rest inside; a tethered cap on the flange."""
+    A = lambda r, x0, l: cyl((sgn * (a_half + x0), y, d), (sgn, 0, 0), r, l)
+    I = lambda r, x0, l: cyl((sgn * (a_half - wall - x0), y, d), (-sgn, 0, 0), r, l)
+    body = A(10.0, 0, 4.0).cut(A(4.5, 1.0, 3.1)).fuse(hexprism((sgn * (a_half - wall), y, d), (-sgn, 0, 0), 20.6, 3.0)).fuse(I(7.5, 3.0, 21.0 - 4.0 - wall - 3.0 + 3.0))
+    out = {"metal__usb_body": body, "black__usb_insert": A(4.4, 1.2, 2.0).cut(A(1.3, 1.0, 3.0)) if False else A(4.4, 1.6, 1.4), "black__usb_strain": I(4.0, 21.0 - 4.0 - wall + 3.0, 12.0)}
+    return out
+
+
 def button(sgn, a_half, wall, y, d):
     """E-Switch PV0HW40SS: hole 12, bezel 14 x 1.5, flat button 9, light ring 7.4, body 15.4 behind the bezel, wire leads."""
     A = lambda r, x0, l: cyl((sgn * (a_half + x0), y, d), (sgn, 0, 0), r, l)
@@ -258,28 +268,34 @@ def cables_u4(P):
     def pair(pts, r=1.05, dx=1.4):
         red.append(wire([(x - dx, y, z) for x, y, z in pts], r)); blk.append(wire([(x + dx, y, z) for x, y, z in pts], r))
     # battery pairs: each pack's leads leave its upper edge and cross the Pi to their header
-    pair([(14.0, P["pack_top"] + 0.6, 40.0), (14.0, P["pack_top"] + 4, 41.0), (mid("bat2"), -100.0, 41.0), (mid("bat2"), ye("bat2"), zp)])
-    pair([(-14.0, P["pack_top"] + 0.6, 40.0), (-14.0, P["pack_top"] + 4, 41.5), (8.0, -104.0, 41.5), (8.0, -74.5, 39.0), (mid("bat1"), -74.5, zp), (mid("bat1"), ye("bat1"), zp)])
+    zx = 41.5 + P.get("rise", 0.0) * 0.6                    # height at which leads cross the Pi: over its 2x20 socket and its USB block
+    pair([(14.0, P["pack_top"] + 0.6, 40.0), (14.0, P["pack_top"] + 4, zx), (mid("bat2"), -100.0, zx), (mid("bat2"), ye("bat2"), zp)])
+    pair([(-14.0, P["pack_top"] + 0.6, 40.0), (-14.0, P["pack_top"] + 4, zx), (8.0, -104.0, zx), (8.0, -74.5, zx), (mid("bat1"), -74.5, zp), (mid("bat1"), ye("bat1"), zp)])
     # dock cables: carrier on each side wall, under the leg, up beside the Pi, across to the header
     dy, dd = (P["dock"][0] + P["dock"][1]) / 2, P["dock"][2]
-    pair([(-(xi - 7.0), dy, dd), (-70.0, dy, 14.0), (-48.0, dy, 14.0), (-48.0, -111.0, 41.5), (mid("dockR"), -111.0, 41.5), (mid("dockR"), -98.0, 41.0), (mid("dockR"), ye("dockR"), zp)], r=1.05)
-    pair([(xi - 7.0, dy, dd), (70.0, dy, 14.0), (57.6, dy, 14.0), (57.6, dy, 38.0), (mid("dockL"), -76.0, 38.0), (mid("dockL"), ye("dockL"), zp)], r=1.05)
+    pair([(-(xi - 7.0), dy, dd), (-70.0, dy, 14.0), (-48.0, dy, 14.0), (-48.0, -111.0, zx), (mid("dockR"), -111.0, zx), (mid("dockR"), -98.0, zx), (mid("dockR"), ye("dockR"), zp)], r=1.3)
+    pair([(xi - 7.0, dy, dd), (70.0, dy, 14.0), (56.8, dy, 14.0), (56.8, dy, zx), (mid("dockL"), -76.0, zx), (mid("dockL"), ye("dockL"), zp)], r=1.3)
     # Starlink lead: out of its plug, back under it, down past the band's lower edge, under the band into the tunnel's end wall, to the dish's DC plug
-    pair([(mid("star"), ye("star"), zp), (mid("star"), ye("star") - 3.0, zp), (mid("star"), ye("star") - 3.0, 27.5), (mid("star"), yl - 2.0, 27.0), (mid("star"), yl - 2.0, 11.0), (10.5, P["tunnel_y0"] - 2.0, 10.5), (10.5, -30.0, 7.6)], r=1.05, dx=1.2)
+    xs = 20.5                                                   # drops past the Pi's near edge in the gap between its micro HDMI and camera sockets
+    pair([(mid("star"), ye("star"), zp), (mid("star"), ye("star") - 3.0, zp), (xs, ye("star") - 3.0, zp), (xs, ye("star") - 3.0, 28.5), (xs, yl - 2.0, 28.5), (xs, yl - 2.0, 11.0), (10.5, P["tunnel_y0"] - 2.0, 10.5), (10.5, -30.0, 7.6)], r=1.05, dx=1.2)
     # Pi harness: flat bundle from the Micro-Fit plug across the Pi to a 2x20 socket on its header (far edge after the turn)
-    gry.append(wire([(mid("pi") - 6, ye("pi"), t + 4.0), (mid("pi") - 6, -100.0, 34.0), (20.0, -106.0, 34.0), (20.0, -110.0, 34.0)], 2.2))
-    out["black__pi_gpio_socket"] = box(-5.0, 46.0, -115.4, -110.2, 30.2, 35.0)
+    rz = P.get("rise", 0.0)
+    gry.append(wire([(mid("pi") - 6, ye("pi"), t + 4.0), (mid("pi") - 6, -100.0, 34.0 + rz), (20.0, -106.0, 34.0 + rz), (20.0, -110.0, 34.0 + rz)], 2.2))
+    out["black__pi_gpio_socket"] = box(-5.0, 46.0, -115.4, -110.2, 30.2 + rz, 35.0 + rz)
     # Ethernet: low right-angle plug in the Pi's jack (right end), cable under the band into the tunnel's right wall, to the dish's Ethernet socket
-    out["black__eth_plug"] = box(-53.0, -35.2, -76.0, -61.5, 22.0, 35.0)
-    gry.append(wire([(-50.0, -62.0, 28.0), (-50.0, -57.0, 24.0), (-44.0, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
+    out["black__eth_plug"] = box(-53.0, -35.2, -76.0, -61.5, 22.0 + rz, 35.0 + rz)
+    gry.append(wire([(-50.0, -62.0, 28.0 + rz), (-50.0, -57.0, 24.0 + rz), (-44.0, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
     # PV pair: MC4 receptacles in the right wall to the PV plug standing on the right overhang
     out["white__plug_pv"] = box(-108.6, -94.4, yl + 0.5, yl + 20.0, t + 0.4, t + 10.0)
     red.append(wire([(-(xi - 13.5), P["port_y"][1], P["port_d"]), (-96.5, -8.0, P["port_d"]), (-96.5, yl + 24.0, t + 5.5), (-99.0, yl + 20.0, t + 5.5)], 1.3))
     blk.append(wire([(-(xi - 13.5), P["port_y"][0], P["port_d"]), (-103.5, yl + 24.0, t + 5.5), (-103.5, yl + 20.0, t + 5.5)], 1.3))
     # AudioMoth (M8) and button leads to the board's left end
-    gry.append(wire([(xi - 11.0, P["port_l"]["m8"], P["port_d"]), (92.0, P["port_l"]["m8"], P["port_d"]), (84.0, -24.0, t + 4.0), (80.0, -24.0, t + 2.0)], 1.6))
-    gry.append(wire([(xi - 18.0, P["port_l"]["button"], P["port_d"]), (90.0, P["port_l"]["button"], P["port_d"]), (84.0, -8.0, t + 4.0), (80.0, -8.0, t + 2.0)], 1.4))
-    out["white__board_small_headers"] = box(74.0, 81.0, -27.0, -21.0, t, t + 4.3).fuse(box(74.0, 81.0, -11.0, -5.0, t, t + 4.3))
+    ud = P.get("usb_d", P["port_d"])
+    um = P["port_l"]["m8"]
+    gry.append(wire([(xi - 30.0, um, ud), (89.6, um, ud), (89.6, um, t + 7.0), (84.0, um, t + 7.0), (80.0, um, t + 3.0)], 2.4))   # AudioMoth USB lead from the socket's strain relief to the board's AudioMoth header
+    gry.append(wire([(xi - 18.0, P["port_l"]["button"], P["port_d"]), (90.0, P["port_l"]["button"], P["port_d"]), (84.0, P["port_l"]["button"], t + 4.0), (80.0, P["port_l"]["button"], t + 2.0)], 1.4))
+    hb = lambda yc: box(74.0, 81.0, yc - 3.0, yc + 3.0, t, t + 4.3)
+    out["white__board_small_headers"] = hb(P["port_l"]["m8"]).fuse(hb(P["port_l"]["button"]))
     # outside: MC4 cable connectors mated on the panel receptacles, and the first 60 mm of PV cable
     mc = []
     for y, plug_ in ((P["port_y"][0], False), (P["port_y"][1], True)):

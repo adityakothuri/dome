@@ -413,3 +413,12 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - PCB session: wing ports trip at about 10 A, so product 266's 16 A does not reach the docks; dock cable one 16 AWG per pole plus an NTC pair; buy the 18 AWG lead version of the pack.
 - 46 of 46. Disk: free space fell to 320 MB from swap growth (6 GB); heavy work stopped.
 - Not done: cable clips, tether point, Fusion rebuild of this version, the PCB session's real band depth.
+
+## Iteration 63, 30 Nov: consumer finish pass (design locked, D21)
+- Adi: Pi held up toward the board's level without making A taller; room for the solar connections; easy assembly; a nice LED power button; the AudioMoth plugged in and out from outside; consumer-grade, gorgeous; the kickstand plate was boring.
+- Pi raised 5 mm (`PI_RISE`): the most the leads crossing over it allow; it sits 5.1 mm below the board's top. Fully level would need those leads under the Pi, and the pack-to-Pi gap is 1.6 mm. Dish lead rerouted through the gap between the Pi's micro HDMI and camera sockets; left dock lead moved 0.8 mm off the board's leg; crossing height raised to 44.5.
+- AudioMoth: sealed USB-C socket (Multicomp Pro MP002443, 16 mm hole with flats, 20.6 AF nut, tethered cap) low on the left wall (y -24, d 24), lead to the board's AudioMoth header. A sealed USB-A (Bulgin PX0843/A) needs a 38 mm flange and does not fit any wall: Adi uses a USB-C to micro-USB cable.
+- Button: E-Switch PV0 in a 1.5 mm spot face, bezel flush; vent and button above the flat step at y -3.5 and 9.5.
+- A on its own: 2 mm chamfer on the side back edges too. Kickstand plate: 9 mm border, 0.8 mm inset panel with 45 degree walls, logo engraved in the panel, finger scoop at the foot.
+- New check: mated MC4 connectors and 60 mm of cable clear the dish and the right wing. 48 of 48. Renders `kitV_1, 3, 12, 14, 15`.
+- Fusion not rebuilt (disk about 690 MB free, swap high).

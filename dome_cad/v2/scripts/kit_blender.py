@@ -90,18 +90,28 @@ for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAM
     key = "dish" if f.stem == "dish" else "screw" if "screw" in f.stem else man[f.stem]["material"]
     o.data.materials.append(M[key])
     objs[f.stem] = o
-# engraved logo: the pocket floors get a bare-aluminium material (0.3 deep in the lid; 0.6 deep in the kickstand plate, whose hinge blocks stand 4 mm proud)
-for nm, lo, hi in (("A_lid", 0.0001, 0.0006), ("stand", 0.0044, 0.0048), ("stand", 0.0004, 0.0008)):
+# engraved logo and panel: faces facing out (dish frame -z), sorted by depth below the part's outermost face.
+# Kickstand: hinge heads are its outermost faces (4 mm above the plate), panel floor 0.8 below the plate, logo floor 0.6 below that.
+FIN = {"A_lid": [((0.0001, 0.0006), "engrave")], "stand": [((0.0046, 0.0050), "wing"), ((0.0052, 0.0056), "engrave")]}
+for nm, bands in FIN.items():
     ob = objs.get(nm)
     if not ob:
         continue
-    ob.data.materials.append(M["engrave"])
+    mats = []
+    for _, key in bands:
+        if M[key] not in mats:
+            mats.append(M[key])
+    for m_ in mats:
+        ob.data.materials.append(m_)
     zmin = min(v.co.z for v in ob.data.vertices)
     n = 0
     for p in ob.data.polygons:
-        if p.normal.z < -0.9 and lo < p.center.z - zmin < hi:
-            p.material_index = 1; n += 1
-    print("engraved faces", nm, n)
+        if p.normal.z < -0.9:
+            dz = p.center.z - zmin
+            for (lo, hi), key in bands:
+                if lo < dz < hi:
+                    p.material_index = 1 + mats.index(M[key]); n += 1
+    print("finish faces", nm, n)
 
 # backdrop and lights
 bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0.06))
@@ -190,5 +200,6 @@ shot("9_inside_top", (0, -0.075, -1.3), (0, -0.075, 0), 92, hide=("lid", "wingli
 shot("12_A_alone", (-0.55, -0.50, -0.95), C, 85, hide=("wingL", "wingR"))
 shot("13_A_alone_stand", (-0.75, -0.20, -0.75), (0, -0.05, -0.12), 70, hide=("stand", "wingL", "wingR"), show=("pose",))
 shot("14_A_alone_side", (-0.80, -0.05, -0.30), (0, -0.07, -0.03), 85, hide=("wingL", "wingR"))
+shot("15_A_alone_left", (0.80, 0.02, -0.30), (0.10, -0.03, -0.03), 85, hide=("wingL", "wingR"))
 shot("10_stand_open", (-0.75, -0.20, -0.75), (0, -0.05, -0.12), 70, hide=("stand",), show=("pose",))
 shot("11_cables", (-0.10, -0.38, -0.62), (0, -0.07, -0.03), 85, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))
