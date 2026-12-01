@@ -1,0 +1,87 @@
+POSITION LIST V4_D94: outline V4r, band 174 x 94 mm, board 22071 mm2. Frame: Xb 0 = right end of the band seen from behind, Yb 0 = the band's lower edge. A floorplan, NOT a placement in KiCad.
+status of this layout: see the RESULT line of its check file; dropped from scope: ui_env, b13_spares, conn_spare, b12_boost_a, conn_starlink, conn_starlink_dir
+
+modules (box Xb0..Xb1, Yb0..Yb1; rot as seen from the part side; none mirrored; tallest part with its centre):
+  pv             b02_pv             Xb  -15.25..   1.49  Yb  -44.53.. -29.25  rot 270  tallest D201    2.8 mm at ( -10.4,  -41.2)  PV block directly behind the PV header in the right leg, as G2 (fuse and FET under the header's pins)
+  conn_pv        conn_pv            Xb  -15.25..  -0.44  Yb  -24.75..   0.50  rot 180  tallest J201   10.0 mm at (  -7.8,  -13.6)  PV header on the right leg's top edge (Yb 0.5), plug pointing up; as far right as the leg allows (the overhang
+  charger        b01_charger_a      Xb    0.80..  75.14  Yb   38.25..  85.25  rot 180  tallest C104   12.0 mm at (  14.4,   44.5)  charger along the top right under the hinge notch: PV in at its right end, output at its lower left corner
+  aon            b07_aon            Xb    0.90..  26.20  Yb  -22.00..  -5.20  rot   0  tallest L701    4.5 mm at (   4.8,  -10.5)  always-on 3.3 V in the right leg beside the PV header
+  coin           ui_coin            Xb   13.50..  36.90  Yb    0.75..  18.25  rot 180  tallest BT901   4.2 mm at (  25.2,    9.5)  coin cell clip on the band's lower edge right of the Pi regulator, slide path above it up to the charger
+  pi             b10_pi_a           Xb   46.30..  73.44  Yb    0.75..  26.73  rot 270  tallest L1001   4.0 mm at (  62.2,    8.1)  Pi regulator right of the Pi harness header (turned 270): 5 V out of its upper left corner along the back of t
+  pisig          b11_pi_sig         Xb   46.30..  70.30  Yb   27.30..  37.18  rot   0  tallest JP1001  8.6 mm at (  49.3,   29.1)  Pi harness signal cluster above the Pi regulator
+  ts2            b01_ts2            Xb   63.00..  80.86  Yb   86.00..  92.46  rot   0  tallest U102    1.1 mm at (  73.4,   88.9)  PROVISIONAL pack A2 comparator strip in the strip above the charger, between the notches
+  conn_pi        conn_pi            Xb   73.75..  99.91  Yb    0.00..  18.17  rot   0  tallest J1001   8.8 mm at (  86.8,   11.3)  Pi harness header at the right end of the stretch: the regulator stands right of it
+  in1            b03_in:1           Xb   77.50.. 100.16  Yb   35.50..  61.02  rot 180  tallest F301   15.0 mm at (  87.6,   39.1)  battery A1 input stage; its header is 23 mm to the left (the Pi header is under this stage)
+  bar            b03_bar            Xb   92.45.. 120.45  Yb   61.32..  84.10  rot 180  tallest JP601   8.6 mm at ( 117.4,   82.3)  bank bar above the stages, lane toward them, as G2
+  in2            b03_in:2           Xb  100.46.. 123.12  Yb   35.50..  61.02  rot 180  tallest F321   15.0 mm at ( 110.6,   39.1)  battery A2 input stage (PROVISIONAL); ends at the Starlink header's column
+  conn_battery   conn_battery:1     Xb  100.91.. 111.17  Yb    0.00..  25.25  rot   0  tallest J301   10.0 mm at ( 106.0,   14.1)  battery A1 header
+  conn_battery2  conn_battery:2     Xb  112.17.. 122.43  Yb    0.00..  25.25  rot   0  tallest J321   10.0 mm at ( 117.3,   14.1)  battery A2 header (PROVISIONAL J321)
+  ntc1           b03_ntc:1          Xb  116.50.. 123.10  Yb   26.00..  32.96  rot  90  tallest J101    4.2 mm at ( 119.8,   29.5)  pack A1 NTC header in the strip above the battery headers
+  switch         b12_switch         Xb  123.00.. 137.50  Yb   62.02..  88.30  rot 270  tallest D1201   2.5 mm at ( 126.5,   63.8)  Starlink switch upright over the Starlink header's column: output at its lower end straight down onto the head
+  conn_starlink  conn_starlink_mf2  Xb  123.43.. 130.13  Yb    0.00..  35.15  rot   0  tallest J1201  10.0 mm at ( 126.8,   14.1)  Starlink header + TVS (conn_starlink_mf2, PROVISIONAL): conn_starlink_dir does not fit the stretch
+  port1          b04_port:1         Xb  132.35.. 150.75  Yb   27.00..  59.65  rot 270  tallest J402    4.2 mm at ( 147.4,   30.5)  port 1 upright, raised over the dock R header: PORT+ straight down onto its pin
+  conn_dockR     conn_dock:R        Xb  132.45.. 138.85  Yb    0.00..  25.25  rot   0  tallest J401   10.0 mm at ( 135.7,   14.1)  dock R header under port 1's PORT+ end; the 2.3 mm left over on the stretch are between it and the Starlink he
+  conn_dockL     conn_dock:L        Xb  139.85.. 146.25  Yb    0.00..  25.25  rot   0  tallest J431   10.0 mm at ( 143.1,   14.1)  dock L header at the left end of the stretch, 0.75 mm in (post at Xb 149.5); port 2 beside it
+  audiomoth      ui_audiomoth       Xb  142.70.. 173.20  Yb   60.00..  72.90  rot   0  tallest J1401   4.2 mm at ( 167.8,   69.6)  AudioMoth port at the left end above the two ports, 40 mm from where its lead comes up
+  ntc2           b03_ntc:2          Xb  146.60.. 153.56  Yb    8.20..  14.80  rot   0  tallest J102    4.2 mm at ( 150.1,   11.5)  pack A2 NTC header (PROVISIONAL J102) left of the dock L header
+  usb            ui_usb             Xb  148.00.. 172.40  Yb  -26.60.. -14.80  rot  90  tallest J1801   6.8 mm at ( 167.7,  -20.3)  service USB-C (vertical, lid off) above the MCU
+  shared         b04_shared         Xb  148.00.. 174.40  Yb  -12.00..  -3.40  rot   0  tallest U463    1.4 mm at ( 157.1,   -5.2)  port references at the top of the left leg under port 2
+  mcu            b08_mcu            Xb  150.00.. 180.03  Yb  -52.40.. -27.16  rot   0  tallest U802    2.2 mm at ( 174.2,  -30.1)  MCU in the left leg (quiet: no power bus in the leg)
+  port2          b04_port:2         Xb  151.05.. 169.45  Yb   19.50..  52.15  rot 270  tallest J432    4.2 mm at ( 166.2,   23.0)  port 2 upright at the band's left end beside the dock L header
+  button         ui_button          Xb  152.00.. 166.30  Yb   73.20..  85.16  rot  90  tallest J1701   4.2 mm at ( 163.0,   79.2)  button header at the left end
+  sht            b15_sht40          Xb  179.50.. 183.12  Yb   67.00..  69.00  rot   0  tallest U1501   0.7 mm at ( 181.9,   68.0)  humidity sensor on the left strip's edge, above the vent
+  sl_parts       (reserved area)    Xb  138.00.. 151.50  Yb   73.30..  82.30  AREA ONLY: the seven Starlink parts conn_starlink_mf2 does not hold (JP1221, C1241, R1246, R1247, D1223, TP1221, TP1222; courtyards 96 mm2 at 80 % fil
+
+plug headers (position of the header part, type, the way the plug leaves, plug-room box = the header's span x the room connectors.md asks):
+  conn_pv        J201   MINIFIT_6    centre (  -7.84,  -13.62)  box Xb  -15.25..  -0.44, Yb  -24.75..   0.50  mates toward +Yb (upper edge)  plug room Xb  -15.25..  -0.44, Yb    0.50..  23.90
+  conn_pi        J1001  MICROFIT_14  centre (  86.83,   11.34)  box Xb   73.75..  99.91, Yb    0.00..  18.17  mates toward -Yb (lower edge)  plug room Xb   73.75..  99.91, Yb  -26.75..   0.00
+  conn_battery   J301   MINIFIT_4    centre ( 106.04,   14.12)  box Xb  100.91.. 111.17, Yb    0.00..  25.25  mates toward -Yb (lower edge)  plug room Xb  100.91.. 111.17, Yb  -23.40..   0.00
+  conn_battery2  J321   MINIFIT_4    centre ( 117.30,   14.12)  box Xb  112.17.. 122.43, Yb    0.00..  25.25  mates toward -Yb (lower edge)  plug room Xb  112.17.. 122.43, Yb  -23.40..   0.00
+  conn_starlink  J1201  MINIFIT_2    centre ( 126.78,   14.12)  box Xb  123.43.. 130.13, Yb    0.00..  35.15  mates toward -Yb (lower edge)  plug room Xb  123.43.. 130.13, Yb  -23.40..   0.00
+  conn_dockR     J401   MINIFIT_2    centre ( 135.65,   14.12)  box Xb  132.45.. 138.85, Yb    0.00..  25.25  mates toward -Yb (lower edge)  plug room Xb  132.45.. 138.85, Yb  -23.40..   0.00
+  conn_dockL     J431   MINIFIT_2    centre ( 143.05,   14.12)  box Xb  139.85.. 146.25, Yb    0.00..  25.25  mates toward -Yb (lower edge)  plug room Xb  139.85.. 146.25, Yb  -23.40..   0.00
+
+lead headers (top entry, JST GH; where the checker says the lead arrives):
+  audiomoth  J1401  AudioMoth M8 lead                                lead arrives at (174.0, 30.5)
+  audiomoth  J1402  Pi-USB cable to the AudioMoth port               lead arrives at (73.5, -6.4)
+  port2      J432   wing L NTC pair (with the dock L lead)           lead arrives at (143.1, 0.0)
+  port1      J402   wing R NTC pair (with the dock R lead)           lead arrives at (135.7, 0.0)
+  ntc1       J101   pack-A NTC pair (with the battery leads)         lead arrives at (106.0, 0.0)
+  ntc2       J102   pack-A2 NTC pair (with the second pack's leads; PROVISIONAL header) lead arrives at (117.3, 0.0)
+  button     J1701  panel button lead                                lead arrives at (184.0, 64.0)
+
+posts (M3, 7 mm post under, 6.5 mm keep-out on top):
+  S1   Xb  170.50  Yb   12.00  MOVED from (170.5, 22.0): port 2 stands upright beside the dock L header (Xb 151.05..169.45, Yb 19.5..52.15); 10 mm down the post clears it
+  S2   Xb   -5.00  Yb   64.50  MOVED from (3.5, D-14): the charger's PV end (87 V pads, test point TP101) lies under this corner post at any D; the post goes 9 mm right onto the right strip beside it (under the MC4 pins' level: head 2.0 mm, pins from 3.4)
+  S3   Xb  170.50  Yb   80.00  where the envelope file has it
+  S4   Xb   30.00  Yb   90.50  where the envelope file has it
+  S5   Xb  144.00  Yb   90.50  where the envelope file has it
+  S6   Xb   87.00  Yb   90.50  where the envelope file has it
+  S7   Xb  -12.50  Yb  -56.50  where the envelope file has it
+  S8   Xb   23.50  Yb  -56.50  where the envelope file has it
+  S9   Xb  150.50  Yb  -56.50  where the envelope file has it
+  S10  Xb  186.50  Yb  -56.50  where the envelope file has it
+  S11  Xb   41.60  Yb    4.50  MOVED from (70.5, 4.5): the Pi regulator stands beside the Pi harness header at the right end of the plug stretch (Xb 46.3..73.4); the post goes to the free 8.8 mm of lower edge right of it
+  S12  Xb  149.50  Yb    4.50  where the envelope file has it
+  S13  Xb    3.50  Yb   22.00  where the envelope file has it
+  X1   Xb  107.00  Yb   29.50  ADDED: ADDED post, asked of the enclosure, in the strip between the battery headers and the stages, between the two battery leads: with the 13 posts alone the furthest board points are 49 to 60 mm from a post (limit 45)
+rests (4 mm, ASKED of the enclosure; the envelope has none): R1 (75.75, 10.67) for conn_pi; R2 (126.93, 27.65) for conn_starlink; R3 (-7.75, -10.75) for conn_pv
+pedestals: Xb 30.7..45.7, Yb 54.9..68.7
+star ground: Xb 103.86, Yb 17.57
+
+buses NOT drawn by the generator (15):
+  PV_CONN_P          no free top strip of 3.25 mm between its ends
+  PV_NEG             no free top strip of 3.25 mm between its ends
+  PV_POS             no free top strip of 9.00 mm between its ends
+  VBAT_SYS           no free top strip of 6.50 mm at the far end
+  BAT_BANK_P1        no free top strip of 7.00 mm at the far end
+  BAT_BANK_P2        no free top strip of 7.00 mm between its ends
+  PORT1              no free top strip of 6.25 mm between its ends
+  PORT2              no free top strip of 6.25 mm between its ends
+  VLOAD_SL           no free top strip of 2.50 mm between its ends
+  5V_PI              no free top strip of 4.00 mm at the far end
+  L_slout_mcu        no free strip on inner2 or bottom
+  L_sht_shared       no free strip on inner2 or bottom
+  L_pisig_mcu        no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for I2C_PI_SCL, I2C_PI_SDA
+  L_pisig_conn_pi_1  no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PI_ID_SC, PI_ID_SD
+  L_pisig_conn_pi_2  no free inner-2 or bottom lane of 0.75 mm clear of switch nodes for PI_SCL, PI_SDA

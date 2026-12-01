@@ -1,3 +1,83 @@
+# Packing, Round 15 (1 Dec 2026): enclosure outline "envelope v4" is on file and read by the checker; the board does NOT pass on it at D = 94, 96 or 98. No smallest D exists
+
+Status in one line: **`layout_V4_D94.json` (outline V4r, one-sided, 4 layers, no boost, two battery inputs) FAILS 7 of 34 checks (`reach`, `corridors`, `returns`, `flow`, `leads`, `shared nets`, `routes`); D = 96 fails the same 7, D = 98 fails 6. Area is not what is short (boxes 58.9 % of the board at D 94): 10 of the 16 power buses cannot be drawn, and the reason is the outline's plug positions, not the depth (R15.3). No D search downward was run: there is no passing layout to shrink. Nothing placed in KiCad. Not reviewed by a critic. Nothing committed.** [calc] = checker arithmetic.
+
+Files: `scripts/make_outline_v4.py` (new), `state/placement/outline_V4.json` (the outline exactly as drawn), `state/placement/outline_V4r.json` (the one the layout uses: one relief, three posts moved); `scripts/floorplan_gen_v4.py` (new), `scripts/v4_report.py` (new); `state/placement/layout_V4_D94.json`, `layout_V4_D96.json`, `layout_V4_D98.json`; `out/V4_D94_check.txt`, `V4_D96_check.txt`, `V4_D98_check.txt`; `out/floorplan_V4_D94.svg` (and 96, 98); `out/V4_positions.txt`; `out/seeded_faults_V4.txt`. Changed: `scripts/outline.py`, `scripts/floorplan_pack.py` (one line), `scripts/pack_checks6.py` (R15.2).
+NOT made: `scripts/pack_seed_faults_v4.py`, a D table below 94, a layout with `conn_starlink_dir`.
+
+## R15.1 The outline files [calc, `scripts/make_outline_v4.py`]
+
+- Generated from `dome_cad/v2/pcb_envelope/board_envelope_v4.json` (read only): the 34 edges are chained into the polygon and cut into 11 rectangles; area at D 94 = 22 306.0 mm2, equal to the file's `area_mm2`. D is open: top edge "D", notch floors "D-8", three top posts "D-3.5", two corner posts "D-14"; everything else is fixed from the lower edge (enclosure, 1 Dec). D 84 gives 20 566 mm2, D 98 gives 23 002 mm2.
+- Typed, each flagged in the file's `typed` key: plug stretch Xb 73.5..147 (the file's rule text); its room 29.6 mm (Pi plug's wire exit 11.6 mm past the edge + the 18 mm of audited travel); PV plug room 23.4; the Pi-USB cable's arrival point (73.5, -6.4) from `outline_U4.json` (the v4 file does not have the cable: the GENEROUS reading); vent Yb 51.0 from the enclosure's `kit.py`.
+- `lid_bosses` = the notch spans: the board is cut away under every boss. `height_limits` = the MC4 pins and the button's leads. `screws_fixed` = the 13 posts.
+- **`outline_V4r.json` differs from the outline as drawn in two ways, both to be agreed with the enclosure:** (1) RELIEF: the right strip starts at Yb 24.0 instead of 0.5 (235 mm2 less board, 22 071 mm2 at D 94). The PV header's courtyard is 14.81 mm, the overhang's top edge is 12 mm (Xb -22..-10), and the enclosure's own PV plug stand-in stands over the strip (Xb -10..-7.4): on the outline as drawn `stretch` fails ("conn_pv plug span Xb -15.2..-0.4 is outside its stretch PV overhang top edge (-22.0..-10.0)"). (2) POSTS MOVED more than the checker's 5 mm:
+
+| Post (envelope) | New place | Why |
+|---|---|---|
+| (70.5, 4.5) | (41.6, 4.5) | the Pi regulator stands right of the Pi header, Xb 46.3..73.4 |
+| (170.5, 22) | (170.5, 12) | port 2 stands beside the dock L header, Xb 151.05..169.45 from Yb 19.5 |
+| (3.5, D-14) | (-5.0, 64.5) | the charger's PV end is under it: test point TP101 1.85 mm inside its keep-out, 87 V pads 0.4 mm from its head (3 wanted) |
+| ADDED X1 | (107.0, 29.5) | 45 mm reach rule: with the 13 alone the worst board point is 59.7 mm from a post |
+
+Also asked of the enclosure: three 4 mm rests (the envelope has none): (75.75, 10.67), (126.93, 27.65), (-7.75, -10.75).
+
+## R15.2 Checker and loader changes (none looser)
+
+| File | Change | Effect on older results |
+|---|---|---|
+| `outline.py` | values "D-8", "D-3.5", "W-..." are read (depth or width less a figure) | none: no older file has such a value |
+| `floorplan_pack.py` | `screws_fixed` of an outline file is read through the same evaluation (it crashed on "D-14") | none |
+| `pack_checks6.py` | NEW check `heights` (STRICTER): where the outline file lists `height_limits`, no part of ours may count taller than the limit (top-entry GH headers count mated + wire). Runs only on an outline that has the key | none: 34 checks on V4, 33 on G2 as before |
+
+Proof: `layout_G2_192x112.json` re-checked with these scripts gives output identical to `out/G2_192x112_check.txt` (diff 0 lines), drawing byte-identical, "RESULT G2_192x112: PASS". No limit was changed. No check was skipped.
+
+## R15.3 What is short, and where [calc from the module files and the outline]
+
+1. **The plug row.** Six courtyards + five 1.0 mm gaps: 26.16 (Pi) + 2 x 10.26 (battery) + 2 x 6.40 (dock) + 14.68 (`conn_starlink_dir`) + 5.0 = **79.16 mm on a 73.5 mm stretch: 5.66 mm short.** It closes only with a Starlink header no wider than 9.02 mm. Placed here: `conn_starlink_mf2` (6.70 mm, header + TVS); its seven other kept parts (link, 4.7 uF, divider, clamp, test pads) are an AREA RESERVATION of 13.5 x 9.0 mm beside the switch, their copper NOT drawn. The posts at (70.5, 4.5) and (149.5, 4.5) take another 0.25 + 0.75 mm off the ends (3.25 mm keep-out): spare in the row 1.32 mm.
+2. **The row above the headers.** With all six headers side by side, every block that has to touch a header wants the same 73.5 mm: two input stages 45.62 mm, two ports upright 36.8 mm, Pi regulator 26 to 27 mm, and the Starlink group is 33 to 35 mm deep (it reaches into that row): 108 mm of blocks plus a 9 mm column. In G2 the same headers used 78 mm of edge with 43 mm of gaps for the ports to stand in; here there are no gaps. What it costs in this arrangement:
+   - battery A1 lead 30.0 mm (plan 20): drawn 5.25 mm wide, 2.81 mohm, inside its budget; stages 10 mm higher than in G2 (Yb 35.5) for the two leads to jog;
+   - port 1 has to stand over its header and port 2 past the end of the stretch: neither port output was found (6.25 mm from the TVS pad to the dock pin), neither bank feed (7.0 mm);
+   - Pi regulator right of the Pi header: its 5 V strip has to run 20 mm along the back of the header (pins on the header's far side); not found at 4.0 mm; load bus to it 128.5 mm at 1.0 mm = 63.15 mohm against 36.86.
+3. **PV.** The header stands on the right leg's top edge; the overhang is 10.5 mm deep, the footprint 25.25 mm, so its pins lie 17 to 22 mm down in the leg where the board ends at Xb -16: PV + and PV - were not found (3.25 mm each). The charger's PV port is at (5.3, 38.25): protected PV would be about 85 to 100 mm (plan 30), i.e. 9 to 10.5 mm of 87 V copper up the band's right end; not found at 9.0 mm.
+4. **Charger against the hub.** The charger (74.34 x 47) fits only along the top right under the hinge notch (Yb 38.25..85.25 at D 94). Its output corner is at (73.2, 38.25), the shunt's pad at Yb 73.7, and between the charger (Xb 75.14) and stage 1 (77.5) there are 2.36 mm: charger output not found (6.5 mm).
+5. **The notch over the bank bar.** The bar's load exit (Xb 107.55..113.65, top at Yb 84.1) is under the plain-boss notch (Xb 111.8..122.2, copper to Yb D-8.5): 1.4 mm at D 94. Load bus to the Starlink switch not found at 94 and 96; drawn at 98 (bank node to the Starlink header and back then 16.77 mohm, limit 15.0).
+6. **Posts.** `reach` FAILS: (59, 50) is 48.7 mm from a post (limit 45), under the charger; one more post than the checker's one extra would be needed, or the corner post back at (3.5, D-14) with the charger's PV end moved.
+7. **AudioMoth.** `leads` FAILS: the Pi-USB header J1402 is 109 mm from the Pi's socket block (limit 80) with the port at the left end, where the enclosure has it. Both limits together (40 mm to the lead in the left strip's gap, 80 mm to the Pi) put the port at Xb 125..160, Yb 26..50, where the ports stand.
+
+## R15.4 Result [calc, check files]
+
+| D mm | Board mm2 (V4r) | Boxes | Strict check | RESULT line |
+|---|---|---|---|---|
+| 94 | 22 071 | 58.9 % (61.4 % with top buses) | 27 of 34 pass | `RESULT V4_D94: FAIL (reach, corridors, returns, flow, leads, shared nets, routes)` |
+| 96 | 22 419 | 58.0 % (60.5 %) | 27 of 34 | `RESULT V4_D96: FAIL (reach, corridors, returns, flow, leads, shared nets, routes)` |
+| 98 | 22 767 | 57.1 % (59.7 %) | 28 of 34 | `RESULT V4_D98: FAIL (reach, corridors, returns, flow, leads, shared nets)` |
+| below 94 | - | - | not run | no passing layout to shrink; the stack headers 25.25 + strip 10.25 + stage 25.52 + 0.3 + bar 22.78 = 84.1 already needs D 93 under a notch |
+
+Passing at D 94: modules, depth, inside, overlap, stretch, screws, rests, pedestal, lid blocks, bosses, access, under, ground, zones, fields, under bus, quiet lanes, spacing, channels, metal, posts, under parts, lid steps, pads, lanes, balance, heights.
+
+Buses at D 94: drawn BATA (30.0 mm, 5.25 wide, 2.81 mohm), BATA2 (20.0 mm, 3.5 wide, 2.81 mohm), BANK_A1 and BANK_A2 (5.8 mm each), SL_VIN (28.8 mm, 4.0 wide, 3.53 mohm), VLOAD_PI (128.5 mm, over budget). NOT drawn: PV_CONN_P, PV_NEG, PV_POS, VBAT_SYS, BAT_BANK_P1, BAT_BANK_P2, PORT1, PORT2, VLOAD_SL, 5V_PI, and five signal lanes (Starlink sense, humidity sensor, three Pi harness lanes).
+Key figures: pack balance A1 12.31 / A2 15.41 mohm round trip, worst share 56.4 % (limit 64 %): PASS. +5V_PI: not drawn. Starlink round trip: not drawn at 94; 16.77 mohm at 98 (limit 15.0).
+Flow WARNINGS (D-023), all ten chains, on a layout whose chains are mostly not drawn: worst 'battery A to the Pi' 81 mm back on Xb and 85 on Yb (path 323 mm for 11 straight); 'PV to battery A' 23 / 104; 'battery A2 to Starlink' 51 / 66; 'battery A to Starlink' 42 / 66; 'battery A to dock L' 42 / 38; 'battery A2 to dock L' 36 / 38; 'battery A to dock R' 26 / 35; 'battery A2 to dock R' 21 / 35; 'PV to battery A2' 21 / 104; 'battery A2 to the Pi' 79 / 85.
+
+## R15.5 Seeded faults (`out/seeded_faults_V4.txt`)
+
+The round-13 set was NOT run on V4: no passing layout. 3 of 3 seeds of the new outline data were caught (a GH header under the button's leads: `heights`; a top post moved 8 mm: `screws`; the same arrangement on the outline as drawn: `stretch`, `screws`, `metal`). Every other check has no V4 seed.
+
+## R15.6 Assumptions and things the envelope makes hard to build
+
+- The Pi's heat post is not in the v4 file. `outline_U4.json` has it at Xb 100..117, Yb -38..-23: the checker's plug room of a Mini-Fit at that Xb ends at Yb -23.4, of the Pi header at -26.75. Not entered, not tested. In this arrangement battery 1 and battery 2 stand at Xb 100.9..122.4.
+- Mini-Fit tails: 3.6 +/- 0.76 mm below the seating plane (connectors.md line 130) is 2.0 to 2.76 mm under a 1.6 mm board; the envelope calls 2.0 mm safe and has 3.5 mm of room. Not tested.
+- Six plugs in 73.5 mm with 1.0 mm between courtyards: no finger room between latches; the latch side of each plug faces up (lid off). The stretch has no free edge for a programming header or test points: both are in the left leg with the MCU (service USB-C vertical, lid off).
+- Hand soldering: the strip between the headers and the stages (Yb 25.3..35.5) holds two battery leads, their returns, an NTC header, a rest and the added post.
+- Dock cable figures (160 mm, 1.67 mohm each way) are copied from `outline_U4.json`; the v4 file does not restate them.
+
+## R15.7 Not done, and what would change the answer
+
+- Not done: a passing layout; the D search; `conn_starlink_dir` on the board; the Starlink parts' copper; seeded faults; a second arrangement. One arrangement was tried, and its bus widths were not tuned bus by bus after the first run.
+- What the enclosure could give that removes the causes (to be asked, not assumed): (a) 6 mm more plug stretch, or the Starlink plug on another edge; (b) the two dock plugs at the ends of the stretch with 20 mm of free edge beside each, as G2 has them, so that the ports stand beside their headers; (c) the PV header on an edge where its 25.25 mm footprint has board behind it and the charger's PV end is within 30 mm; (d) no notch over Xb 105..125, or D 98; (e) a post in the middle of the band; (f) the Pi-USB cable's real start point and length.
+
+---
+
 # Packing, Round 13 (30 Nov 2026, finished in round 14's session): stricter checker; ideal rectangle G2 192 x 112 PASSES it, and the seeded-fault run now catches 68 of 68
 
 Status in one line: **`layout_G2_192x112.json` (outline G1, one-sided, 4 layers, no boost, two battery inputs) passes all 33 checks of the strict checker after the four gaps of the first seeded run were closed (21 504 mm2, boxes 61.1 % of the board). 190 x 112 and 192 x 110 FAIL, so 192 x 112 is the smallest PASS of this arrangement in 2 mm steps. Nine geometric doubling-back WARNINGS remain (D-023). Nothing placed in KiCad. Not reviewed by a critic.** [calc] = checker arithmetic.

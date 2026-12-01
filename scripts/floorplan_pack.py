@@ -548,7 +548,7 @@ def check(path, mods, show_ports=False):
     # ---- screws: the enclosure's eight, fixed keep-outs
     bad, moved = [], []
     used = set()
-    fixed = SCREWS_FIXED if O.legacy else [tuple(v) for v in (O.d.get("screws_fixed") or [])]
+    fixed = SCREWS_FIXED if O.legacy else [tuple(O.ev(c) for c in v) for v in (O.d.get("screws_fixed") or [])]      # round 15: "D-3.5" style values (posts that move with the depth)
     alt_ = SCREW_ALT if O.legacy else {tuple(float(v) for v in k_.split(",")): [tuple(a_) for a_ in v_] for k_, v_ in (O.d.get("screw_alt") or {}).items()}
     nbox = NINTH_BOX if O.legacy else O.d.get("ninth_box")
     for k, (nx, ny) in enumerate(fixed):

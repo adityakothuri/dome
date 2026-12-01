@@ -33,7 +33,11 @@ class Outline:
         self.name = d.get("name", "?")
         self.D = D if D is not None else d.get("D")
         self.W = W      # round 11: an outline file may leave the width open too ("W" = the layout's board.w)
-        ev = lambda v: float(self.D) if v == "D" else (float(self.W) if v == "W" else float(v))
+        def ev(v):
+            # round 15: "D-8" / "D+2" / "W-3.5" = the depth or width less / plus a figure (outline V4: notches and top posts move with D)
+            if isinstance(v, str) and v[:1] in ("D", "W"):
+                return float(self.D if v[0] == "D" else self.W) + (float(v[1:]) if len(v) > 1 else 0.0)
+            return float(v)
         self.ev = ev
         self.rects = [tuple(ev(v) for v in r) for r in d["rects"]]
         self.band = tuple(ev(v) for v in d["band"])

@@ -577,10 +577,24 @@ def check_routes(X):
         nr, RAIL_W, st.get("n_saved", 0))), ["supply rails (power-class nets that join two or more modules):"] + rows
 
 
+def check_heights(X):
+    """Round 15 (STRICTER, outline V4): where the outline file lists `height_limits` (things of the enclosure that stand in the part room and do not
+    move: the MC4 pins, the button's leads) no part of ours may be taller than the limit; a top-entry GH header counts mated + wire (floorplan_pack.eff_h)."""
+    import floorplan_pack as fp
+    bad = []
+    hl = X.O.d.get("height_limits") or []
+    for z in hl:
+        r = tuple(X.O.ev(v) for v in z["rect"])
+        for p, q in X.parts:
+            if p.side == "top" and c5.ov(q["r"], r) and fp.eff_h(q) > float(z["max_h"]) + 1e-9:
+                bad.append("%s (%s) counts %.1f mm at Xb %.1f..%.1f, Yb %.1f..%.1f: %s, limit %.1f mm" % (q["ref"], p.id, fp.eff_h(q), r[0], r[2], r[1], r[3], z.get("what", "?"), float(z["max_h"])))
+    return ("heights", bad, "%d height-limited places of the outline file (enclosure parts standing in the part room): no part of ours over the limit under them" % len(hl)), []
+
+
 def run(L, P, W, H, O=None, X=None):
     X = X or c5.LAST_CTX or c5.Ctx(L, P, W, H, O)
     res, lines = [], []
-    for fn in (check_pads, check_lanes, check_balance, check_routes):
+    for fn in (check_pads, check_lanes, check_balance, check_routes) + ((check_heights,) if (X.O is not None and X.O.d.get("height_limits")) else ()):
         r, ln = fn(X)
         res.append(r)
         lines += ln

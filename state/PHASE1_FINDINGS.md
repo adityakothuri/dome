@@ -613,3 +613,14 @@ Evidence: `state/placement/PACKING.md` round 13; `layout_G2_192x112.json`; `out/
 - Modules: bank bar grew to 28.0 x 22.78 (its 15 A lane, review C1); MCU 36.3 to 30.03 wide; Pi regulator 29.1 to 25.98 wide; new Starlink header module (2-circuit Mini-Fit with the parts starlink_direct.md keeps) 14.68 x 29.95.
 - Scope: one-sided, 4 layers, no boost, two battery inputs, no spares, no outside-sensor port; ideal surroundings.
 - The U (outline U4) was not started: the worker was stopped when the Mac ran short of disk (swap at 5.5 GB, 616 MB free). Scratch folder out/tmp/r14 (made by that worker) removed.
+
+## F-73 (2026-12-01): envelope v4 does NOT pass; the cause is where the plugs are, not area (PLC-001)
+Round 15 (`state/placement/PACKING.md` R15; `out/V4_D94_check.txt`, `_D96`, `_D98`). One hand-made arrangement on envelope v4 (22,306 mm2), strict checker: FAIL at D = 94, 96 and 98 (27, 27 and 28 of 34 checks). Failing: reach, corridors, returns, flow, leads, shared nets (and routes at 94 and 96). 10 of 16 power buses could not be drawn. This is "this arrangement does not pass", not proof that none can; bus widths were not tuned.
+Causes, by position:
+- Six plug headers need 79.16 mm on the 73.5 mm stretch with the Starlink header module as designed (5.66 mm short); with the bare 2-circuit header they fit with 1.32 mm spare and no latch finger room.
+- Every header's stage wants the board right above the same 73.5 mm: two battery stages 45.6 mm, two ports 36.8 mm, Pi regulator 26 mm, Starlink group. The stages end up far from their headers, so their buses cross each other.
+- PV header 14.81 mm wide on a 12 mm overhang edge, its plug room over the right strip; charger PV end 85 to 100 mm away.
+- Notch at Xb 111.8 to 122.2 over the bank bar's load exit (1.4 mm left at D = 94).
+- One point 48.7 mm from a post (limit 45); Pi USB lead 109 mm (limit 80), start point not in the v4 file.
+The worker moved three posts and added one in a working copy (`outline_V4r.json`); not agreed with the enclosure. Seeded faults: not run (no passing layout); three seeds of the new outline data caught. Checker changes: stricter only (`heights` check; "D-8" style values); G2 re-check identical, still PASS.
+Not reviewed by a critic. Nothing placed in KiCad.
