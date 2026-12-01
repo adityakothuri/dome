@@ -82,7 +82,7 @@ LID_T, GASKET = 2.0, 0.6
 A_IN = max(BRD_D0 + 1.6 + 15.5, BAT_NEED, PI_TOP + 0.5)          # lid's inside face: 15.5 over the board top (fuse holder 15.0)
 WALLTOP = A_IN - GASKET
 A_TOP = A_IN + LID_T
-WING_YTOP = Y_BOT + (160.0 if VAR_V else 156.0)       # V: the dock sits in the wing's neck beside the pack, not above it, so the wing is only as tall as its pack
+WING_YTOP = Y_BOT + (154.0 if VAR_V else 156.0)   # V: 1.6 wall + 0.5 + 0.75 + 140 pack + 0.75 + 9 mm for the leads to turn + 1.6 wall       # V: the dock sits in the wing's neck beside the pack, not above it, so the wing is only as tall as its pack
 WPK = dict(x=(WING_X[0] + 3.1, WING_X[0] + 74.1), y=(Y_BOT + 3.1, Y_BOT + 113.1))
 WPK_D0 = hmax(WPK["x"][0] - 1.5, 130.5, WPK["y"][0], WPK["y"][1] + 1.5) + 1.0 + 1.6 + 0.3
 WLID_T = 1.6
@@ -95,7 +95,7 @@ BACK_CH, WING_FACET, R_OUT = LID_T, 34.0, 3.5                     # R 3.5: the w
 PORT_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
 PORT_Y = ((-43.0, -18.0) if VAR_W else (-22.6, 2.4) if VAR_V else (-23.6, 1.4) if VAR_U else (-26.6, -1.6))                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
 PORT_L = dict(m8=-48.0, vent=-34.5, button=-20.5) if VAR_W else dict(m8=-25.5, vent=-12.5, button=1.5) if VAR_V else dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
-TAB_Y, TONGUE_Y = ((-80.0,) if VAR_V else (-58.0,)), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
+TAB_Y, TONGUE_Y = (() if VAR_V else (-58.0,)), (-178.0, -104.0)     # one optional lock screw per wing; two tongues, the upper one with a click bump
 TAB_REACH, TAB_T = 7.0, 3.5
 LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
 A_FACET = 22.0                                   # plan facet on A's top corners (V)
@@ -565,7 +565,7 @@ def main():
         pz = box(xn, x1w, Y_BOT, WING_YTOP, DB, DT).intersect(cq.Workplane(obj=box(xn - 20, x1w, Y_BOT, WING_YTOP, DB - 1, DT + 1)).edges("|Z").fillet(R_OUT).val())
         e = BACK_CH
         pz = pz.cut(tri_prism((x1w - e, -300, DT), (x1w + 5, -300, DT + 5), (x1w + 5, -300, DT - e - 5), (0, 600, 0))).cut(tri_prism((x1w - e, -300, DB), (x1w + 5, -300, DB + e + 5), (x1w + 5, -300, DB - 5), (0, 600, 0)))
-        SL = 12.0                                                 # 45 degree slope on the wing's top end, over the room for the pack's leads
+        SL = 8.0                                                  # 45 degree slope on the wing's top end, over the room for the pack's leads
         slope = lambda sh: tri_prism((-300, WING_YTOP - SL - sh, DT), (-300, WING_YTOP + 5, DT - SL - sh - 5), (-300, WING_YTOP + 5, DT + 5), (600, 0, 0))
         wo = neck.fuse(ramp).fuse(pz).cut(edge_facets(WING_YTOP, DT).intersect(box(x0w - 1, 400, -400, 400, DT - e - 0.5, DT + 6))).cut(slope(0.0)).clean()
         wlid = wo.intersect(box(x0w + 3.0, 400, -400, 400, DT - WLID_T, DT + 1))      # the lid also covers the neck, where its two screws go
@@ -574,7 +574,7 @@ def main():
         tl = WP["tol"]
         cellw = box(PK["x"][0] - tl, PK["x"][1] + tl, PK["y"][0] - tl, PK["y"][1] + tl, pd0 - tl, pd0 + WP["deep"] + tl)
         cav = box(PK["x"][0] - tl - 0.5, PK["x"][1] + tl + 0.5, PK["y"][0] - tl - 0.5, WING_YTOP - 1.6, DB + 1.6, DT - WLID_T + 0.01).cut(slope(2.263))
-        FW = 16.0                                                 # plan facet on the top outer corner, as on the TEDx wings (as large as the pack's corner allows)
+        FW = 10.0                                                 # plan facet on the top outer corner, as on the TEDx wings (as large as the pack's corner allows)
         wfac = lambda sh: PV.prism([(x1w - FW - 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP + 1 - sh), (x1w + 1 - sh, WING_YTOP - FW - 1 - sh)], -60, 100)
         wo = wo.cut(wfac(0.0)).clean()
         cav = cav.cut(wfac(1.6 * 0.70711))
@@ -585,9 +585,11 @@ def main():
         nc = box(x0w + 1.6, xn - 1.0, Y_BOT + 1.6, DOCK["y"][0] - 3.0, 9.0, DT - 3.0)
         for (sx, sy) in WSCREW:
             nc = nc.cut(box(sx - 4.5, sx + 4.5, sy - 4.5, sy + 4.5, DT - 10.0, DT))
-        nc = nc.cut(box(x0w, x0w + 12.0, TAB_Y[0] - 9, TAB_Y[0] + 9, tab_d0 - 3.0, A_TOP + 3.0))                   # hollow neck below the dock
+        nc = nc.cut(box(x0w, x0w + 12.0, TAB_Y[0] - 9, TAB_Y[0] + 9, tab_d0 - 3.0, A_TOP + 3.0)) if TAB_Y else nc                   # hollow neck below the dock
         chan = box(target.BoundingBox().xmax - 2.0, PK["x"][0], PK["y"][1] + 2.0, WING_YTOP - 1.6, 14.0, 30.0)   # the pack's leads to the dock target
-        shellL = wo.cut(wlid).cut(cav).cut(nc).cut(chan).cut(target).fuse(tongue).fuse(tabs)
+        shellL = wo.cut(wlid).cut(cav).cut(nc).cut(chan).cut(target).fuse(tongue)
+        if tabs is not None:
+            shellL = shellL.fuse(tabs)
         STRAP_Y = Y_BOT + 70.0                                    # strap guides: two 1.5 mm ribs 27 mm apart on the wing's outer face seat a 25 mm strap round the tree
         for yy in (STRAP_Y - 15.0, STRAP_Y + 13.5):
             shellL = shellL.fuse(box(x1w - 0.01, x1w + 1.5, yy, yy + 1.5, DB + 6.0, DT - 6.0))
@@ -679,6 +681,20 @@ def main():
         WLOAD = dict(wing_kg=round(mass["wing"], 2), hanging_shear_MPa_on_two_tongues=round(mass["wing"] * g / (2 * 14.0 * 2.0), 2), pull_off_at_the_tongues_N_when_lying_flat=round(peel, 1), magnet_hold_N=4.5)
         check("wing hold (hand statics): hanging on a tree the two tongues carry it in shear at under 1 MPa; lying flat the pull at the tongues exceeds the connector magnets, so the lock screw is REQUIRED in the field",
               WLOAD["hanging_shear_MPa_on_two_tongues"] < 1.0, json.dumps(WLOAD))
+        # A on its own (A is a product by itself; the wings are extensions): rests on A's lower back edge and the plate's foot
+        Ap = (Y_BOT + 1.0, A_TOP - 1.0)
+        ma = mass["dish"] + mass["A"] + mass["stand"]
+        cya = (mass["dish"] * com["dish"][0] + mass["A"] * com["A"][0] + mass["stand"] * com["stand"][0]) / ma
+        cda = (mass["dish"] * com["dish"][1] + mass["A"] * com["A"][1] + mass["stand"] * com["stand"][1]) / ma
+        gla = math.hypot(Fp[0] - Ap[0], Fp[1] - Ap[1])
+        uxa, uya = (Fp[0] - Ap[0]) / gla, (Fp[1] - Ap[1]) / gla
+        sca = (cya - Ap[0]) * uxa + (cda - Ap[1]) * uya
+        sha = (Y_AX - Ap[0]) * uxa + (A_TOP + STAND["axis_h"] - Ap[1]) * uya
+        ra = ma * g * sca / gla
+        ALONE = dict(mass_kg=round(ma, 2), dish_to_ground_deg=round(math.degrees(math.atan2(Fp[1] - Ap[1], Fp[0] - Ap[0])), 1), hinge_safety=round(2 * 1.6 / max(ra * abs(gla - sha) / 1000.0, 1e-6), 2),
+                     tip_margin_front_mm=round(sca, 1), tip_margin_back_mm=round(gla - sca, 1))
+        check("A on its own on the kickstand (no wings): usable dish angle, hinges hold with a factor of 1.5 or more, centre of mass 25 mm or more inside both supports",
+              20.0 < ALONE["dish_to_ground_deg"] < 50.0 and ALONE["hinge_safety"] >= 1.5 and min(ALONE["tip_margin_front_mm"], ALONE["tip_margin_back_mm"]) >= 25.0, json.dumps(ALONE))
         check("kickstand folded: clear of both wings; open at 100 degrees the dish stands at a usable angle (on the wings' lower back corners and the plate's foot)", v < 0.05 and 20.0 < ang < 50.0, json.dumps(STAND_INFO))
     v = sum(BA.vol_common(fix[k], b) for k in fix if k.startswith("screw_tabL") for b in (base, wlidL)) + sum(BA.vol_common(fix[k], b) for k in fix if k.startswith("screw_lid") for b in (base, lid, gasket))
     check("screws clear of the parts they pass through", v < 0.05, f"{v:.2f} mm3")
