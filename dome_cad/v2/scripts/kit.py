@@ -475,6 +475,33 @@ def main():
         refs.update({k.replace("__", "__cab_", 1): v for k, v in cab.items()})
     inner["battery"] = bar["blue__bar_pack"] if not VAR_U else KR.fuse([v for k, v in bar.items() if "lfh_pack" in k])
     t = BRD_D0 + 1.6
+    if VAR_V and not VAR_W:                                           # desiccant: a flat 5 g silica gel sachet (about 45 x 35 x 5) held to the lid's underside by two printed clips, over the Pi
+        occupied = [sld for k, sld in inner.items() if k != "pi_plug_room"] + list(cab.values()) + list(ports.values()) + list(docks.values()) + [base]
+        envelope = box(BRD["x"][0], BRD["x"][1], BRD["y"][0], BRD["y"][1], BRD_D0, A_IN)          # the board's whole 15.5 mm of part room is reserved for the PCB session, not just the stand-ins drawn there
+        for l in LEGS:
+            envelope = envelope.fuse(box(l["x"][0], l["x"][1], l["y"][0], l["y"][1], BRD_D0, A_IN))
+        occupied.append(envelope)
+        dsx, dsy, dsz = 45.0, 35.0, 5.0
+        found = None
+        for cy_ in range(-60, -130, -4):
+            for cx_ in range(-40, 44, 4):
+                cand = box(cx_ - dsx / 2, cx_ + dsx / 2, cy_ - dsy / 2, cy_ + dsy / 2, A_IN - dsz, A_IN - 0.01)
+                if all(BA.vol_common(cand.translate(V(0, 0, -0.5)), q) < 0.01 for q in occupied):
+                    found = (cx_, cy_)
+                    break
+            if found:
+                break
+        if found:
+            cx_, cy_ = found
+            inner["desiccant"] = box(cx_ - dsx / 2, cx_ + dsx / 2, cy_ - dsy / 2, cy_ + dsy / 2, A_IN - dsz, A_IN - 0.01)
+            clips = None
+            for sx in (-1, 1):                                        # two printed clips bonded to the lid (the lid is a flat aluminium sheet)
+                c = box(*sorted((cx_ + sx * (dsx / 2 + 0.3), cx_ + sx * (dsx / 2 + 1.5))), cy_ - 8, cy_ + 8, A_IN - dsz - 1.2, A_IN - 0.01)
+                c = c.fuse(box(*sorted((cx_ + sx * (dsx / 2 + 1.5), cx_ + sx * (dsx / 2 - 2.0))), cy_ - 8, cy_ + 8, A_IN - dsz - 1.2, A_IN - dsz - 0.3))
+                clips = c if clips is None else clips.fuse(c)
+            refs["black__desiccant_clips"] = clips
+            DESICCANT_AT = found
+        check("desiccant: a 45 x 35 x 5 sachet has a place under the lid clear of every part, lead and the board's part room", found is not None, f"centre {found}")
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid) + BA.vol_common(s, gasket)
         check(f"{k} clear of A's base, gasket and lid", v < 0.01, f"{v:.2f} mm3")
@@ -561,6 +588,9 @@ def main():
         nc = nc.cut(box(x0w, x0w + 12.0, TAB_Y[0] - 9, TAB_Y[0] + 9, tab_d0 - 3.0, A_TOP + 3.0))                   # hollow neck below the dock
         chan = box(target.BoundingBox().xmax - 2.0, PK["x"][0], PK["y"][1] + 2.0, WING_YTOP - 1.6, 14.0, 30.0)   # the pack's leads to the dock target
         shellL = wo.cut(wlid).cut(cav).cut(nc).cut(chan).cut(target).fuse(tongue).fuse(tabs)
+        STRAP_Y = Y_BOT + 70.0                                    # strap guides: two 1.5 mm ribs 27 mm apart on the wing's outer face seat a 25 mm strap round the tree
+        for yy in (STRAP_Y - 15.0, STRAP_Y + 13.5):
+            shellL = shellL.fuse(box(x1w - 0.01, x1w + 1.5, yy, yy + 1.5, DB + 6.0, DT - 6.0))
         gk_o = box(x0w - 0.6, x0w + 0.6, DOCK["y"][0] - 3.4, DOCK["y"][1] + 3.4, DOCK["d"] - 7.6, DOCK["d"] + 7.6)
         shellL = shellL.cut(box(x0w - 0.1, x0w + 0.6, DOCK["y"][0] - 3.6, DOCK["y"][1] + 3.6, DOCK["d"] - 7.8, DOCK["d"] + 7.8))            # 0.6 mm recess for the dock gasket
         dock_gasket = gk_o.cut(box(x0w - 1, x0w + 1, DOCK["y"][0] - 0.4, DOCK["y"][1] + 0.4, DOCK["d"] - 4.4, DOCK["d"] + 4.4))              # 1.6 mm EPDM foam ring round the connector nose, squeezed to 1.2 between wing and A
@@ -578,6 +608,7 @@ def main():
         check(f"wing pack on edge, 1.5 mm oversize on every size ({WP['across'] + 1.5} x {WP['along'] + 1.5} x {WP['deep'] + 1.5}), clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
         v = BA.vol_common(shellL, box(x1w - 1.0, x1w - 0.6, -140.0, -139.6, 20.0, 24.0))
         check("wing outer wall is solid", v > 0.5, f"{v:.2f} of 0.64 mm3 of a probe in the wall")
+        x1w = x1w + 1.5
         WING_INFO = dict(wide=round(x1w - x0w, 1), tall=round(yw, 1), back=round(DT, 2), proud_of_A=round(DT - A_TOP, 2), front=DB, kit_wide=round(2 * x1w, 1))
     else:
         wo = wing_solid(WPK_D0 - 1.9, WING_TOP).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0))).cut(wing_facets(WING_TOP))
@@ -676,9 +707,16 @@ def main():
     plugs = PV.starlink_plugs()
     refs.update(KR.starlink_plugs())
     refs.update({f"metal__{k}": v for k, v in fix.items()})
-    refs["black__grommet"] = ports["port_grommet"]
+    tn = PV.TUNNEL
+    if VAR_U:                                                         # split EPDM grommets with a hole for each cable (the plugs stay inside the tunnel)
+        ports["port_grommet"] = ports["port_grommet"].cut(cyl((10.0, tn["y0"] - WALL - 2, 10.5), (0, 1, 0), 2.4, 10))
+        ports["port_grommet2"] = ports["port_grommet2"].cut(cyl((-tn["x"] - WALL - 2, -26.0, 10.5), (1, 0, 0), 2.9, 10))
+    refs["gasket__grommet"] = ports["port_grommet"]
     if "port_grommet2" in ports:
-        refs["black__grommet2"] = ports["port_grommet2"]
+        refs["gasket__grommet2"] = ports["port_grommet2"]
+    if VAR_V and not VAR_W:
+        pads = KR.fuse([box(pk["x"][0] + 15, pk["x"][1] - 15, pk["y"][0] + 12, pk["y"][1] - 12, BAT["d"][1], A_IN) for pk in PACKS])
+        refs["gasket__battery_pads"] = pads                           # 1.5 mm closed-cell silicone foam on the lid, squeezed to the gap: holds both packs down when the lid is on
     v = BA.vol_common(plugs, base)
     check("Starlink plugs clear of A", v < 0.01, f"{v:.2f} mm3")
 
@@ -711,6 +749,15 @@ def main():
         allp["adapter"] = adapter
     cq.exporters.export(cq.Workplane(obj=cq.Compound.makeCompound([BA.to_dish(s) for k, s in allp.items()])), str(V2 / "out" / "step" / f"{NAME}_assembly.step"))
     vols = {k: round(s.Volume() / 1000, 1) for k, s in printed.items()}
+    bed = 256.0                                                       # Bambu P1P
+    fit = {}
+    for k, sld in printed.items():
+        bb = sld.BoundingBox()
+        dims = sorted((bb.xlen, bb.ylen, bb.zlen))
+        fit[k] = [round(d, 1) for d in dims]
+    bad = {k: d for k, d in fit.items() if d[2] > bed - 6 or d[1] > bed - 6}
+    grams = {k: round(v * 1.27, 0) for k, v in vols.items() if not k.startswith(("A_lid", "A_gasket"))}
+    check("print audit: every printed part fits the P1P bed (256 x 256 x 256, 3 mm margin each side)", not bad, json.dumps(dict(sizes_mm=fit, too_big=bad, petg_g_solid_upper_bound=grams, total_g_upper_bound=sum(grams.values()))))
     (V2 / "state" / f"{NAME}_checks.json").write_text(json.dumps(dict(size=size, printed_cm3=vols, checks=CHECKS), indent=1))
     fails = [c for c in CHECKS if not c["ok"]]
     print("printed volumes, cm3:", vols)
@@ -721,7 +768,7 @@ def main():
         import prelim_trap_render as R
         G, T, ST = (0.17, 0.18, 0.20), (0.55, 0.56, 0.59), (0.62, 0.63, 0.65)
         R.COL.update(base=G, lid=(0.13, 0.14, 0.16), gasket=(0.8, 0.3, 0.2), adapter=(0.3, 0.3, 0.32), screw=ST)
-        MAT = dict(red=(0.75, 0.08, 0.06), pcbgreen=(0.10, 0.42, 0.25), pcbblack=(0.08, 0.09, 0.10), metal=ST, black=(0.07, 0.07, 0.08), gold=(0.85, 0.65, 0.15), blue=(0.16, 0.36, 0.66), alu=(0.75, 0.76, 0.78),
+        MAT = dict(gasket=(0.75, 0.25, 0.15), lid=(0.13, 0.14, 0.16), red=(0.75, 0.08, 0.06), pcbgreen=(0.10, 0.42, 0.25), pcbblack=(0.08, 0.09, 0.10), metal=ST, black=(0.07, 0.07, 0.08), gold=(0.85, 0.65, 0.15), blue=(0.16, 0.36, 0.66), alu=(0.75, 0.76, 0.78),
                    white=(0.92, 0.92, 0.88), grey=(0.33, 0.34, 0.36), glow=(0.55, 0.85, 1.0))
         for k in allp:
             if "__" in k:
