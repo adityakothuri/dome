@@ -22,7 +22,7 @@
   "plug_edges": "any edge, any stretch; room in front of every face as connectors.md asks (23.4 Mini-Fit, 20.35 Micro-Fit, 26.75 Micro-Fit 14)",
   "screws": "anywhere on the board; 45 mm reach rule; 6.5 mm keep-out on top",
   "below": "no keep-outs, no rail bands, no tunnel, no Pi post, no hole",
-  "leads": "ideal: a lead arrives at the board edge nearest its header; the vent is at the edge nearest the humidity sensor",
+  "leads": "ideal: a lead arrives where `lead_points` declares (round 14; was: the board edge nearest its header); the vent is at the edge nearest the humidity sensor",
   "underside_variant": "a zone of the packer's choosing for blocks of 5 mm or lower, 1 A or less, no connector"
  },
  "aspect_ratios": [
@@ -86,5 +86,20 @@
    "room": 30.0
   }
  ],
- "plug_edges_note": "rules.plug_edges as data: every edge, its whole length; room 30 mm = free space outside the ideal board (more than the 26.75 mm the largest plug asks); no `allow` list = any connector"
+ "plug_edges_note": "rules.plug_edges as data: every edge, its whole length; room 30 mm = free space outside the ideal board (more than the 26.75 mm the largest plug asks); no `allow` list = any connector",
+ "lead_points": {
+  "J1401": [
+   "W",
+   44.2
+  ],
+  "J1402": [
+   "W",
+   59.8
+  ],
+  "J1701": [
+   21.0,
+   0
+  ]
+ },
+ "lead_points_note": "Round 14 (seeded-fault gap c): the nearest-edge rule let a lead header moved anywhere along an edge pass, so every lead header now needs a DECLARED arrival point. G1 is ideal (the enclosure follows the board), so the points are the grommet positions the G2 arrangement chose (layout_G2_192x112.json): AudioMoth M8 and the Pi-USB cable at the left end, button on the lower edge near the right end. Declared by the board side, not by the enclosure."
 }

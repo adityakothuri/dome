@@ -4,7 +4,7 @@ modules     PASS  28 modules, each module file placed once (one variant per grou
 depth       PASS  band depth 112.0; outline G1, 21504 mm2 (the outline file sets no depth limit: the depth is what is being looked for)
 inside      PASS  every box inside the board, 0.75 mm or more from the outline; every part body 1.0 mm or more
 overlap     PASS  no two boxes on the same side overlap (28 boxes)
-stretch     PASS  all 7 edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it, with the plug room connectors.md asks, 1.0 mm or more between neighbours
+stretch     PASS  all 7 edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it, with the plug room connectors.md asks, that room free of the board and of raised neighbours (round 14), 1.0 mm or more between neighbours
 screws      PASS  11 screws PROPOSED by the board side (the outline file fixes none); no part courtyard in a 6.5 mm keep-out (top) or under a 7 mm post (underside). Moved: none. Standing in a module's routing room: H9 in charger, H10 in charger
 reach       PASS  furthest board point is 42.1 mm from a screw (limit 45)
 rests       PASS  2 rests: none under a solder joint or an underside part, none in a rail band; a rest or screw within 12 mm (my figure) of every edge connector
@@ -305,9 +305,9 @@ WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS 
 lead headers:
   J101   pack-A NTC pair (with the battery leads) at Xb   65.0, Yb   4.3; lead arrives at (103, 0): 39 mm, limit 40
   J102   pack-A2 NTC pair (with the second pack's leads; PROVISIONAL header) at Xb  124.4, Yb   7.0; lead arrives at (115, 0): 12 mm, limit 40
-  J1401  AudioMoth M8 lead [arrives at the nearest board edge: outline rule] at Xb  187.9, Yb  44.2; lead arrives at (192, 44): 4 mm, limit 40
-  J1402  Pi-USB cable to the AudioMoth port [arrives at the nearest board edge: outline rule] at Xb  187.9, Yb  59.8; lead arrives at (192, 60): 4 mm, limit 80  EXCEPTION to 40: internal cable from the Pi's USB sockets (Xb 98.5 to 120 below the lower edge, envelope v3), not a field lead; 80 mm is the third round's figure
-  J1701  panel button lead [arrives at the nearest board edge: outline rule] at Xb   21.0, Yb  11.8; lead arrives at (21, 0): 12 mm, limit 40
+  J1401  AudioMoth M8 lead [declared in the outline file] at Xb  187.9, Yb  44.2; lead arrives at (192, 44): 4 mm, limit 40
+  J1402  Pi-USB cable to the AudioMoth port [declared in the outline file] at Xb  187.9, Yb  59.8; lead arrives at (192, 60): 4 mm, limit 80  EXCEPTION to 40: internal cable from the Pi's USB sockets (Xb 98.5 to 120 below the lower edge, envelope v3), not a field lead; 80 mm is the third round's figure
+  J1701  panel button lead [declared in the outline file] at Xb   21.0, Yb  11.8; lead arrives at (21, 0): 12 mm, limit 40
   J402   wing R NTC pair (with the dock R lead)   at Xb   92.7, Yb  23.0; lead arrives at (73, 0): 30 mm, limit 40
   J432   wing L NTC pair (with the dock L lead)   at Xb  164.1, Yb  23.0; lead arrives at (145, 0): 30 mm, limit 40
 via fields (ASSUMPTION 1.0 A per 0.3 / 0.6 mm via until the plating figure is on file):

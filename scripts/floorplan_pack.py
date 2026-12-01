@@ -422,6 +422,8 @@ def check(path, mods, show_ports=False):
     boxes = [(p.id, p.side, p.box) for p in P.values()] + [(r["id"], r.get("side", "top"), (r["xb0"], r["yb0"], r["xb1"], r["yb1"])) for r in reserved]
     screws, rests = L.get("screws", []), L.get("rests", [])
     bosses = [tuple(b) for b in L.get("bosses", BOSSES)]
+    LB = O.d.get("lid_bosses")      # round 14: outline U4 (CAD_SYNC exchange 59): two hinge blocks and two plain bosses on the top wall, positions fixed by the enclosure
+    hinge = [tuple(O.ev(v) for v in r) for r in LB["hinge_blocks_xb"]] if LB else []
     peds = L.get("pedestals") or ([L["pedestal"]] if L.get("pedestal") else [])
     dropped = set(L.get("dropped", []))
     top_parts = [(p, q) for p in P.values() if p.side == "top" for q in p.parts]
@@ -521,6 +523,17 @@ def check(path, mods, show_ports=False):
                 bad.append("%s (%s) needs %.2f mm in front of its mating face (connectors.md section 13), its stretch has %.1f" % (p.id, kind, need, run[2]))
             if not O.legacy and need is None:
                 bad.append("%s (%s): plug room not on file" % (p.id, kind))
+            if not O.legacy and need is not None:
+                # round 14 (seeded-fault gap a): the plug room itself, the plug's span x the room connectors.md asks in front of the face, must be free of
+                # the board (another part of the outline) and of every neighbour that stands above our board's top plane (outline `neighbours`, h > 0)
+                rm = ((lo_, at - need, hi_, at) if side == "S" else (lo_, at, hi_, at + need)) if horiz else ((at - need, lo_, at, hi_) if side == "XMIN" else (at, lo_, at + need, hi_))
+                cov = O.cover((rm[0] + 1e-3, rm[1] + 1e-3, rm[2] - 1e-3, rm[3] - 1e-3))
+                if cov > 1e-3:
+                    bad.append("%s: its plug room (%s %.1f..%.1f, %.2f mm in front of the face) runs into the board itself (%.1f mm2 of the outline in it)" % (p.id, "Xb" if horiz else "Yb", lo_, hi_, need, cov))
+                for nb in O.d.get("neighbours", []):
+                    nr = tuple(O.ev(v) for v in nb["rect"])
+                    if float(nb.get("h", 0)) > 0 and ov(rm, nr, 1e-6):
+                        bad.append("%s: its plug room (%s %.1f..%.1f, %.2f mm in front of the face) runs into the neighbour '%s' (%s)" % (p.id, "Xb" if horiz else "Yb", lo_, hi_, need, nb.get("id", "?"), nb.get("note", nb.get("what", ""))[:60]))
         win = (O.d.get("windows") or {}).get(key)
         if win and (lo_ < win[0] - 1e-6 or hi_ > win[1] + 1e-6):
             bad.append("%s plug span Xb %.1f..%.1f is outside the battery window (Xb %.0f..%.0f)" % (p.id, lo_, hi_, win[0], win[1]))
@@ -530,7 +543,7 @@ def check(path, mods, show_ports=False):
     for a_, b_ in zip(sp, sp[1:]):
         if a_[5] == b_[5] and abs(a_[6] - b_[6]) < 0.011 and b_[1] - a_[2] < PLUG_GAP - 1e-6:
             bad.append("%s and %s are %.2f mm apart (plug and finger room: %.1f, my figure)" % (a_[0], b_[0], b_[1] - a_[2], PLUG_GAP))
-    add("stretch", bad, "all %d edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it%s, %.1f mm or more between neighbours" % (len(spans), "" if O.legacy else ", with the plug room connectors.md asks", PLUG_GAP))
+    add("stretch", bad, "all %d edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it%s, %.1f mm or more between neighbours" % (len(spans), "" if O.legacy else ", with the plug room connectors.md asks, that room free of the board and of raised neighbours (round 14)", PLUG_GAP))
 
     # ---- screws: the enclosure's eight, fixed keep-outs
     bad, moved = [], []
@@ -664,7 +677,7 @@ def check(path, mods, show_ports=False):
         for p, q in top_parts:
             if q["h"] > LID_H + 1e-6 and ov(q["body"], r):
                 bad.append("lid block '%s': %s (%s, %.2f mm) is under it, limit %.1f" % (lb["name"], q["ref"], p.id, q["h"], LID_H))
-        for a, b in bosses:
+        for a, b in bosses + hinge:
             if rect_gap(r, (a, H - BOSS_DEPTH, b, H)) < LID_CLEAR - 1e-6:
                 bad.append("lid block '%s' is %.1f mm from the lid boss at Xb %.1f..%.1f (%.0f needed)" % (lb["name"], rect_gap(r, (a, H - BOSS_DEPTH, b, H)), a, b, LID_CLEAR))
         for s in screws:
@@ -691,7 +704,7 @@ def check(path, mods, show_ports=False):
         for p, q in top_parts:
             if q["h"] > LID_B_H + 1e-6 and ov(q["body"], r):
                 bad.append("3.5 mm lid block '%s': %s (%s, %.2f mm) is under it, limit %.1f" % (b["name"], q["ref"], p.id, q["h"], LID_B_H))
-        for a, b2 in bosses:
+        for a, b2 in bosses + hinge:
             if rect_gap(r, (a, H - BOSS_DEPTH, b2, H)) < LID_CLEAR - 1e-6:
                 bad.append("3.5 mm lid block '%s' is %.1f mm from the lid boss at Xb %.1f..%.1f" % (b["name"], rect_gap(r, (a, H - BOSS_DEPTH, b2, H)), a, b2))
         for sc in screws:
@@ -707,19 +720,23 @@ def check(path, mods, show_ports=False):
     # ---- lid bosses
     bad, n_under = [], 0
     for p, q in top_parts:
-        for a, b in bosses:
+        for a, b in bosses + hinge:
             if ov(q["r"], (a, H - BOSS_DEPTH, b, H)):
                 n_under += 1
                 lim = boss_limit(q["r"][3], H)
                 if eff_h(q) > lim + 1e-6:
                     bad.append("%s (%s) counts %.1f mm under the boss at Xb %.1f..%.1f where %.1f mm is allowed" % (q["ref"], p.id, eff_h(q), a, b, lim))
-    if len(bosses) != 2 or any(abs((b - a) - BOSS_W) > 1e-6 for a, b in bosses):
+    if LB:      # round 14 limit change (table in PACKING.md Round 14): the outline's bosses replace the 100 to 130 mm pair rule; they may not move
+        want = [tuple(O.ev(v) for v in r) for r in LB["plain_bosses_xb"]]
+        if sorted(bosses) != sorted(want):
+            bad.append("the plain lid bosses must stand where the outline file puts them (Xb %s, CAD_SYNC exchange 59); the layout has Xb %s" % (" and ".join("%.1f..%.1f" % w for w in want), " and ".join("%.2f..%.2f" % b for b in bosses)))
+    elif len(bosses) != 2 or any(abs((b - a) - BOSS_W) > 1e-6 for a, b in bosses):
         bad.append("two bosses, each %.0f mm wide, are required" % BOSS_W)
     else:
         d = abs((bosses[1][0] + bosses[1][1]) / 2 - (bosses[0][0] + bosses[0][1]) / 2)
         if not (BOSS_APART[0] - 1e-6 <= d <= BOSS_APART[1] + 1e-6):
             bad.append("boss centres are %.1f mm apart, allowed %.0f to %.0f" % (d, BOSS_APART[0], BOSS_APART[1]))
-    add("bosses", bad, "bosses at Xb %s; %d parts under them, all within the boss height" % (" and ".join("%.2f..%.2f" % b for b in bosses), n_under))
+    add("bosses", bad, "bosses at Xb %s%s; %d parts under them, all within the boss height" % (" and ".join("%.2f..%.2f" % b for b in bosses), (" and hinge blocks at Xb %s (outline file)" % " and ".join("%.1f..%.1f" % b for b in hinge)) if hinge else "", n_under))
 
     # ---- corridors (parsed first: several later checks need them)
     cor = [c for c in L.get("corridors", [])]

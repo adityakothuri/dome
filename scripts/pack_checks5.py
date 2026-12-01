@@ -468,12 +468,16 @@ def check_leads(X):
         else:
             # round 11: the arrival points are outline-file data (`lead_points`); the typed ones are those of the 174 mm envelope. An outline without any
             # ("envelope": "none", G1): the lead arrives at the board edge nearest its header
+            # round 14 (seeded-fault gap c): "the nearest board edge" let a header moved anywhere along an edge pass. An outline file now has to
+            # DECLARE the arrival point of every lead header (`lead_points`, "W" / "D" allowed); an outline without the key fails here, it is not passed
             lp_ = X.O.env("lead_points", "default")
-            if lp_ is None:
-                start = X.O.edge_point(q["cx"], q["cy"])
-                what = what + " [arrives at the nearest board edge: outline rule]"
-            elif lp_ != "default" and ref in lp_:
-                start = tuple(lp_[ref])
+            if lp_ is None or (lp_ != "default" and ref not in lp_):
+                bad.append("%s (%s): the outline file declares no arrival point for its lead (`lead_points`): the test cannot be made, so it fails (round 14)" % (ref, what))
+                rows.append("%-6s %-40s at Xb %6.1f, Yb %5.1f; NO declared arrival point in the outline file" % (ref, what, q["cx"], q["cy"]))
+                continue
+            elif lp_ != "default":
+                start = tuple(X.O.ev(v) for v in lp_[ref][:2])
+                what = what + " [declared in the outline file]"
             else:
                 start = (st[1], st[2])
         d = dist((q["cx"], q["cy"]), start)
@@ -1216,7 +1220,7 @@ def check_lid_steps(X):
     top = [(p, q) for p, q in X.parts if p.side == "top"]
     pairs = [lb for p in X.P.values() for lb in p.lids]
     peds = [rr(p_) for p_ in (X.L.get("pedestals") or [])]
-    bosses = [(a, H - 7.0, b, H) for a, b in X.L.get("bosses", [])]
+    bosses = [(a, H - 7.0, b, H) for a, b in X.L.get("bosses", [])] + [(X.O.ev(a), H - 7.0, X.O.ev(b), H) for a, b in ((X.O.d.get("lid_bosses") or {}).get("hinge_blocks_xb") or [])]
     for lb in pairs:
         st = [s for s in steps if set(s.get("fets", [])) == set(lb["fets"])]
         if not st:

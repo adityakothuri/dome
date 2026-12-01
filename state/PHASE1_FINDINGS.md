@@ -606,3 +606,10 @@ Evidence: `state/calcs/mixed_bank.md` (script `mixed_bank.py`). Relayed change (
 - Voltage-match window 0.2 V is not safe on the 0-ohm bound with a 16 A pack (receiving LF-H up to 5.84 A against 3.45 A): proposed 0.1 V plus opening the port at the 20 ms read-back if the current exceeds the receiving pack's limit. New firmware rules: open a wing's port above about 54 C in discharge; open it when the wing reads zero current or under 9.4 V (a cut-off wing that later releases could otherwise take 6.6 to 9.35 A).
 - Kit 284 Wh; running 56.8 h with the Pi at 5 W; 3.3 h with Pi 25 W plus dish 60 W.
 - Open: exchange 56 says "four 18 AWG" per dock cable, but a 2-circuit Mini-Fit takes one wire per circuit: needs settling with CAD.
+
+## F-72  HIGH  Ideal one-sided rectangle 192 x 112 mm (21,504 mm2) passes the strict checker; seeded faults 68 of 68 caught
+Evidence: `state/placement/PACKING.md` round 13; `layout_G2_192x112.json`; `out/G2_192x112_check.txt` (PASS, 33 checks); `out/seeded_faults_G2.txt` (68 of 68; 14 older seeds not applicable on a rectangle or replaced, listed). Not yet seen by an independent critic.
+- The four gaps of F-70 are closed: plug room checked against the board and every neighbour above the board; lead headers must have declared arrival points (a missing point fails); a doubled bus counts in parallel only where both copies are joined at each end. Two of the four "gaps" were partly seeds built wrong for an outline with plug room on every edge; they were replaced.
+- Modules: bank bar grew to 28.0 x 22.78 (its 15 A lane, review C1); MCU 36.3 to 30.03 wide; Pi regulator 29.1 to 25.98 wide; new Starlink header module (2-circuit Mini-Fit with the parts starlink_direct.md keeps) 14.68 x 29.95.
+- Scope: one-sided, 4 layers, no boost, two battery inputs, no spares, no outside-sensor port; ideal surroundings.
+- The U (outline U4) was not started: the worker was stopped when the Mac ran short of disk (swap at 5.5 GB, 616 MB free). Scratch folder out/tmp/r14 (made by that worker) removed.

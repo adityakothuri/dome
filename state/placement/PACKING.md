@@ -1,3 +1,68 @@
+# Packing, Round 13 (30 Nov 2026, finished in round 14's session): stricter checker; ideal rectangle G2 192 x 112 PASSES it, and the seeded-fault run now catches 68 of 68
+
+Status in one line: **`layout_G2_192x112.json` (outline G1, one-sided, 4 layers, no boost, two battery inputs) passes all 33 checks of the strict checker after the four gaps of the first seeded run were closed (21 504 mm2, boxes 61.1 % of the board). 190 x 112 and 192 x 110 FAIL, so 192 x 112 is the smallest PASS of this arrangement in 2 mm steps. Nine geometric doubling-back WARNINGS remain (D-023). Nothing placed in KiCad. Not reviewed by a critic.** [calc] = checker arithmetic.
+
+Files: `scripts/pack_checks6.py` (new checks), `scripts/pack_checks5.py`, `scripts/floorplan_pack.py`, `scripts/floorplan_gen_g2.py`, `scripts/pack_seed_faults_g2.py`; `state/placement/layout_G2_192x112.json`; `out/G2_192x112_check.txt` (re-run with the round-14 checker), `out/seeded_faults_G2.txt`, `out/floorplan_G2_192x112.svg`, `out/G2_positions.txt`, `out/G1_188x126_recheck_strict.txt`; `state/placement/outline_G1.json` (key `lead_points` added); `state/placement/outline_U4.json` (record, not packed in round 13).
+
+## R13.1 Checker changes (stricter only)
+
+| Check | What was added | Source |
+|---|---|---|
+| `pads` (new) | every outer-layer corridor against every pad of another net in every box; the layout's `through` list is no longer read; PV-voltage copper 0.5 mm from foreign pads and via fields; every bus end of 1 A or more touches a power pad of its net or a declared lane | review H1; mega prompt 5.6 |
+| `lanes` (new) | power lanes a module declares (keep-out `LANE ...`) wide enough for their current, nothing of another net in them | review C1; trace_widths.md |
+| `flow` | chains of both packs; copper inside modules counted; calc budgets where a calc gives one (+5V_PI 2.0 mohm each way, pi_rail.md line 45; bank node to Starlink header and back 15 mohm, starlink_direct.md line 217), else the plan target PER BUS | review H2, D-023 |
+| `balance` (new) | copper from each battery header to the bank node; worst pack share against 64 % | two_pack_a.md lines 40, 182 |
+| `routes` (new) | inter-block routes must be SAVED in the layout and are validated; every supply rail joining two or more modules drawn as corridors of a width for its load | review M2; trace_widths.md line 18 |
+| `stretch` (round 14, gap a) | the plug room in front of each face (plug span x the connectors.md room) must be free of the board itself and of every outline `neighbour` standing above our board's top plane (h > 0) | connectors.md section 13 |
+| `leads` (round 14, gap c) | an outline without the typed 174 mm envelope must DECLARE every lead header's arrival point (`lead_points`, "W"/"D" allowed); a missing point FAILS. The nearest-board-edge rule is gone (it passed a header moved anywhere along an edge) | seeded run of round 13 |
+| `flow` (round 14, gap d) | a doubled bus counts in parallel only if each end of each copy is joined to the other copy by a through-hole pad or a via field of the net touching both; else it is counted as one copy and the chain FAILS. A chain hop whose nearest corridor ends more than 12 mm short of the modules is now reported as "no corridor of NET joins A and B: the bus is not drawn there" (it was "end N mm short") | seeded run of round 13 |
+
+No limit was loosened. Limit changes: none in round 13 beyond those of round 11 (R11.2).
+
+**What the four "gaps" were** (honest): (a) and (b) were partly seeds built wrong for outline G1: G1 has plug room on every edge, so a Starlink header at Xb 110 is no fault there, and "PV header 3 mm in" added 3 mm to Xb, which slides G2's PV header ALONG the upper edge it stands on. The perpendicular move was already caught; the plug-room test above is new and real. (c) was a real gap (nearest-edge rule). (d) seeded only the top copy of a doubled +5V_PI; the bottom copy kept the rail at 1.2 mohm, so the board was not over its limit; the real gap found behind it is that the checker did not test that the two copies are joined at both ends (now tested). The three flow seeds that "failed on another message" appended a rectangle past the corridor's end, which moved the end off its module; their words were also the round-11 message text ("drawn copper drops", now "drawn bus copper drops").
+
+## R13.2 Seeded faults (`out/seeded_faults_G2.txt`)
+
+**68 of 68 caught**; 14 older seeds are NOT APPLICABLE on a rectangle (8, as round 11) or REPLACED (6: the Starlink-at-Xb-110 and PV-slide seeds, the two "longer past the end" flow seeds, the one-copy +5V_PI seed and the 160 mm balance seed). Replacements: no-plug stretch on the Starlink header's edge (outline copy), PV header 3 mm in square to its edge, raised neighbour in the PV plug room, button header moved 45 mm along its edge, the button's declared arrival point removed, both +5V_PI copies narrowed to 52 % (2.10 mohm), bottom +5V_PI copy cut 4 mm short of the header (not joined), port-1 bank feed +90 mm and Pi load bus +150 mm as U-shaped detours that keep both ends, BANK_A2 +53 mm detour (A2 copper about 21 mohm: 65.6 % share). Every check has at least one seed.
+
+## R13.3 Module changes (box w x h mm, before -> after)
+
+| Module | Before | After |
+|---|---|---|
+| b03_bar (bank bar; 15 A lane declared) | 31.0 x 18.63 (577.5 mm2) | 28.0 x 22.78 (637.9 mm2): larger, the lane C1 asked for |
+| b08_mcu | 36.3 x 25.23 (915.9) | 30.03 x 25.24 (757.8) |
+| b10_pi_a (Pi regulator) | 29.1 x 27.14 (789.8) | 25.98 x 27.14 (705.0) |
+| conn_starlink_dir (new: 2-circuit Mini-Fit Starlink header with the parts starlink_direct.md keeps beside it) | - (was the Micro-Fit conn_starlink) | 14.68 x 29.95 (439.7) |
+
+## R13.4 Result [calc]
+
+| Size mm | Area mm2 | Boxes | Strict check |
+|---|---|---|---|
+| G1 188 x 126 (round 11 layout) | 23 688 | 55.1 % | FAIL: corridors, flow, fields, pads, routes (`out/G1_188x126_recheck_strict.txt`) |
+| **G2 192 x 112** | **21 504** | **61.1 % (66.0 % with top buses)** | **PASS (33 of 33)** |
+| G2 190 x 112 | 21 280 | 61.7 % | FAIL: overlap (Pi signal cluster / Starlink header 1.0 mm), returns (no 5V_PI return), fields |
+| G2 192 x 110 | 21 120 | 62.2 % | FAIL: inside (Pi regulator 0.73 mm), overlap, corridors (BAT_BANK_P1 missing), returns, flow, shared nets, lanes, routes |
+
+Key figures at 192 x 112: +5V_PI 1.24 mohm out / 1.72 back (2.0 allowed); bank node to Starlink header and back 9.75 mohm (15 allowed); pack balance A1 6.60 / A2 12.30 mohm round trip, worst share 59.7 % (64 % limit).
+
+Flow WARNINGS left (geometric doubling-back over 15 mm, a warning by D-023 until Adi rules): nine chains; worst 'PV to battery A2' runs back 34 mm on Xb and 33 on Yb (path 271 mm for 127 straight, 235 mV / 1.72 W all copper), 'battery A2 to the Pi' 37 / 26 mm, 'battery A2 to dock R' 30 / 35 mm, 'PV to battery A' 24 / 33, 'battery A to dock R' 20 / 35, 'battery A2 to Starlink' 24 / 3, 'battery A to the Pi' 17 / 26, 'battery A2 to dock L' 12 / 35, 'battery A to dock L' 10 / 35.
+
+## R13.5 Review findings of `state/CRITIC/2026-11-30_layout_G1.md`
+
+| Finding | State |
+|---|---|
+| C1 bank node lane blocked by a via field | CURED: the bar declares a 15 A lane, `lanes` tests it, a seed in it is caught |
+| H1 buses over foreign pads (`through` exemption) | CURED: `pads` reads no exemption list |
+| H2 `flow` budgets are the author's own | PARTLY: Pi and Starlink budgets now from the calcs; the other chains still on plan targets; doubling-back is a warning pending D-023 |
+| H3 size set by the arrangement | PARTLY: 23 688 -> 21 504 mm2; the reviewer's 19 500 to 20 500 not reached |
+| M1 pack balance untested | CURED: `balance` |
+| M2 inter-block nets only as a router result | CURED: routes saved and validated; supply rails drawn |
+| M5 overlapping via fields | CURED (seeded) |
+| Starlink header still the Micro-Fit | CURED on G2: conn_starlink_dir (2-circuit Mini-Fit) |
+| other mediums and lows | NOT re-examined in this round |
+
+---
+
 # Packing, Round 12 (30 Nov 2026): two-pack U on outline U2, one-sided: NO PASS. Best layout FAILS 5 of 29 checks at D = 118. No smallest D exists yet
 
 Status in one line: **`layout_U2_2pack_b_D118.json` (G1's arrangement carried to U2, D = 118) passes placement (24 checks) and FAILS `corridors`, `returns`, `flow`, `fields`, `shared nets`. One of the failures cannot be cured by any arrangement or any D on U2 as drawn (R12.2 item 1). No D search was run: there is no passing layout to shrink. U3 one-pack, the dock R header variant, Starlink variant (a), the seeded faults and the review items of `state/CRITIC/2026-11-30_layout_G1.md` were NOT done (R12.6). Nothing placed in KiCad. Nothing committed. No check or limit was changed.** [calc] = checker arithmetic.

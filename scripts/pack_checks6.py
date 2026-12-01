@@ -269,6 +269,20 @@ def mod_copper(X, p, net, a, b, amps):
     return sq_res(ln, w), ln, w, "ASSUMED %.1f mm (trace_widths width for %.1f A; the module declares no lane)" % (w, amps)
 
 
+def twin_end_joined(X, c, other, end):
+    """Round 14: the `end` of corridor c is joined to the other copy `other` (a doubled bus on another layer) by a through-hole pad of the net that
+    both touch, or by a via field of the net that touches both."""
+    net = c5.cnet(c)
+    rk = c5.rr(c["rects"][0 if end == "from" else -1])
+    for p_, q_, d in X.pads:
+        if d["th"] and d["net"] == net and c5.gap(rk, d["r"]) < 1e-6 and any(c5.gap(c5.rr(k), d["r"]) < 1e-6 for k in other["rects"]):
+            return True
+    for f in X.fields:
+        if f["net"] == net and c5.gap(rk, c5.rr(f)) < 1e-6 and any(c5.gap(c5.rr(k), c5.rr(f)) < 1e-6 for k in other["rects"]):
+            return True
+    return False
+
+
 def trace_chain(X, sref, snet, dref, dnet, ispow):
     """Follow one chain: (parts, points, segments, notes). A segment = dict(kind bus | mod, id, net, mohm, back, mm, amps, how, after=[refs passed])."""
     old = c5.is_power
@@ -289,7 +303,7 @@ def trace_chain(X, sref, snet, dref, dnet, ispow):
         if p.id != prev_mod.id:
             cp = c5.corridor_path(X, a, pts[-1], tgt)
             if cp is None:
-                notes.append("no corridor of %s between %s and %s" % (a, prev_mod.id, p.id))
+                notes.append("no corridor of %s between %s and %s: the bus is not drawn" % (a, prev_mod.id, p.id))
             else:
                 ids = cp[2]
                 amps = max(by_id[i].get("amps", 0) + (by_id.get(by_id[i].get("doubled_with"), {}).get("amps", 0) if by_id[i].get("doubled_with") else 0) for i in ids)
@@ -310,13 +324,18 @@ def trace_chain(X, sref, snet, dref, dnet, ispow):
                         continue      # the second copy of a doubled bus: counted in parallel with the first, once
                     if twin:
                         seen_.add(twin["id"])
+                        miss_ = [e for e in ("from", "to") if not twin_end_joined(X, twin, c, e)] + [e for e in ("from", "to") if not twin_end_joined(X, c, twin, e)]
+                        if miss_:      # round 14 (seeded-fault gap d): a copy carries current only if both its ends are joined to the other copy
+                            notes.append("doubled bus %s + %s: not joined at %s (no through-hole pad of %s and no via field of it touching both copies there): counted as ONE copy" % (
+                                c["id"], twin["id"], " and ".join(sorted(set(miss_))) + " end(s)", a))
+                            twin = None
                     r_ = cres(c) if not twin else cres(c) * cres(twin) / (cres(c) + cres(twin))
                     rb = sum(cres(g) for g in X.cor if c5.cnet(g) == "GND" and i in g.get("returns_for", []))
                     segs.append(dict(kind="bus", id=i if not twin else "%s+%s" % (i, twin["id"]), net=a, mohm=r_, back=rb, mm=clen(c), amps=c.get("amps", 0) + (twin.get("amps", 0) if twin else 0),
                                      how="%s %.2f mm%s" % (c5.clayer(c), c.get("width_mm", 0), (" in parallel with %s %.2f mm" % (c5.clayer(twin), twin.get("width_mm", 0))) if twin else ""), after=list(passed)))
                 open_ = c5.pt_rect(first[0], first[1], prev_mod.box) + c5.pt_rect(last[0], last[1], p.box)
-                if open_ > c5.CHAIN_GAP:
-                    notes.append("corridor(s) %s of %s end %.0f mm short of the boxes of %s and %s" % ("+".join(ids), a, open_, prev_mod.id, p.id))
+                if open_ > c5.CHAIN_GAP:      # round 14: worded as a missing bus (it is one: nothing joins the two modules)
+                    notes.append("no corridor of %s joins %s and %s: the bus is not drawn there (the nearest, %s, ends %.0f mm short of the two boxes)" % (a, prev_mod.id, p.id, "+".join(ids), open_))
                 pts += cp[0]
         else:
             if not amps:

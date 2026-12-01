@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeded-fault run for the STRICT checker of round 13 (scripts/pack_checks6.py and the round-13 changes in floorplan_pack.py / pack_checks5.py).
+"""Seeded-fault run for the STRICT checker of rounds 13 and 14 (scripts/pack_checks6.py and the round-13 changes in floorplan_pack.py / pack_checks5.py).
 The fault lists of rounds 5 to 11 are run as they are (scripts/pack_seed_faults_g1.py), then one or more faults for every test added in round 13, and the
 two checks round 11 left without a seed (`depth`, `under parts`).
   .venv/bin/python scripts/pack_seed_faults_g2.py state/placement/layout_G2_192x112.json > out/seeded_faults_G2.txt
@@ -129,6 +129,144 @@ def faults(L):
     return F
 
 
+# ---------------------------------------------------------------- round 14: the four gaps of the round-13 run, and the seeds that were built wrong
+R14_REPLACED = {      # older seed -> why it is not run here and which round-14 seed replaces it
+    "POLYGON: Starlink header moved to Xb 110 on the lower edge (over the Pi sockets: no plug edge there)":
+        "outline G1 has plug room along every edge, so Xb 110 is no fault here (the U outlines' no-plug stretch does not exist); replaced by R14 seed "
+        "'STRETCH: the Starlink header's edge given a no-plug stretch where the header stands' and 'STRETCH: a raised neighbour put in the PV header's plug room'",
+    "G1: PV header moved 3 mm in from its edge":
+        "that seed added 3 mm to Xb, which on G2 slides the PV header ALONG the upper edge it stands on (no fault); replaced by R14 seed 'STRETCH: PV header moved 3 mm in, square to its edge'",
+    "FLOW: bank feed of port 1 made 90 mm longer (the chains to dock R then drop more than their budget)":
+        "that seed added a rectangle past the corridor's end, so the end no longer reached port 1 and the chain failed as 'not joined'; replaced by R14 seed with a U-shaped detour that keeps both ends",
+    "FLOW: load bus to the Pi regulator made 150 mm longer at 1.0 mm (loss over the chain's budget)":
+        "same fault in the seed (end moved off the regulator); replaced by R14 seed with a detour that keeps both ends",
+    "BALANCE: the second stage's bank strip BANK_A2 made 160 mm longer (its pack then takes too little, the other over 64 %)":
+        "160 mm past the end moved the end and gave only 61.3 %; replaced by R14 seed: a detour that keeps both ends, long enough by the two_pack_a.md model to pass 64 %",
+}
+R14_REPLACED_PREFIX = {"FLOW: +5V_PI strip narrowed to": "that seed narrowed only the top copy of a DOUBLED bus; the bottom copy in parallel kept +5V_PI at 1.2 mohm, under the limit, so it was no fault; "
+                                                          "replaced by R14 seed: both copies narrowed so that the drawn copper is 5 % past 2.0 mohm"}
+
+
+def replaced(what):
+    if what in R14_REPLACED:
+        return R14_REPLACED[what]
+    return next((v for k, v in R14_REPLACED_PREFIX.items() if what.startswith(k)), None)
+
+
+def detour(L, cid, extra):
+    """Make corridor cid about `extra` mm longer with a U-shaped detour in the middle of its longest rectangle; both ends stay where they are."""
+    c = cor(L, cid)
+    k = max(range(len(c["rects"])), key=lambda i: (c["rects"][i]["xb1"] - c["rects"][i]["xb0"]) if c["rects"][i]["flow"] == "x" else (c["rects"][i]["yb1"] - c["rects"][i]["yb0"]))
+    r = c["rects"][k]
+    h = extra / 2.0
+    if r["flow"] == "x":
+        wd = r["yb1"] - r["yb0"]
+        xm = (r["xb0"] + r["xb1"]) / 2 - wd
+        new = [dict(xb0=r["xb0"], yb0=r["yb0"], xb1=xm, yb1=r["yb1"], flow="x"), dict(xb0=xm, yb0=r["yb0"], xb1=xm + wd, yb1=r["yb1"] + h, flow="y"),
+               dict(xb0=xm, yb0=r["yb0"] + h, xb1=xm + 2 * wd, yb1=r["yb1"] + h, flow="x"), dict(xb0=xm + wd, yb0=r["yb0"], xb1=xm + 2 * wd, yb1=r["yb1"] + h, flow="y"),
+               dict(xb0=xm + 2 * wd, yb0=r["yb0"], xb1=r["xb1"], yb1=r["yb1"], flow="x")]
+    else:
+        wd = r["xb1"] - r["xb0"]
+        ym = (r["yb0"] + r["yb1"]) / 2 - wd
+        new = [dict(xb0=r["xb0"], yb0=r["yb0"], xb1=r["xb1"], yb1=ym, flow="y"), dict(xb0=r["xb0"], yb0=ym, xb1=r["xb1"] + h, yb1=ym + wd, flow="x"),
+               dict(xb0=r["xb0"] + h, yb0=ym, xb1=r["xb1"] + h, yb1=ym + 2 * wd, flow="y"), dict(xb0=r["xb0"], yb0=ym + wd, xb1=r["xb1"] + h, yb1=ym + 2 * wd, flow="x"),
+               dict(xb0=r["xb0"], yb0=ym + 2 * wd, xb1=r["xb1"], yb1=r["yb1"], flow="y")]
+    c["rects"][k:k + 1] = new
+
+
+def outline_copy(L, name, change):
+    d = json.load(open(os.path.join(fp.ROOT, L["outline_file"])))
+    change(d)
+    pth = os.path.join(fp.ROOT, "out", "tmp", "r14", "outline_seed_%s.json" % name)
+    os.makedirs(os.path.dirname(pth), exist_ok=True)
+    json.dump(d, open(pth, "w"))
+    L["outline_file"] = os.path.relpath(pth, fp.ROOT)
+
+
+def faults14(L, base):
+    import re
+    P = {pl["id"]: fp.Placed(pl, MODS[pl["module"]]) for pl in L["modules"]}
+    F = []
+
+    def f(check, words, what, fn):
+        F.append((check, words, what, fn, None))
+    W, H = L["board"]["w"], L["board"]["h"]
+    # ---- stretch (gap a)
+    sl = next((p for p in P.values() if p.pl["module"].startswith("conn_starlink")), None)
+    side = {(0, -1): "S", (-1, 0): "XMIN", (1, 0): "XMAX", (0, 1): "N"}
+    if sl is not None and sl.face:
+        sd = side[sl.out]
+        horiz = sd in ("S", "N")
+        lo, hi = (sl.box[0], sl.box[2]) if horiz else (sl.box[1], sl.box[3])
+
+        def noplug(d):
+            O = fp.outline.load(L)
+            new = []
+            for e in d["plug_edges"]:
+                at = O.ev(e["at"])
+                fr, to = O.ev(e["from"]), O.ev(e["to"])
+                if e["side"] == sd and fr < lo < to:
+                    new += [dict(e, id=e["id"] + " (a)", to=lo - 2.0), dict(id="seed: no plug", side=sd, at=at, **{"from": lo - 2.0, "to": hi + 2.0}, room=0.0, allow=[]),
+                            dict(e, id=e["id"] + " (b)", **{"from": hi + 2.0})]
+                else:
+                    new.append(e)
+            d["plug_edges"] = new
+        f("stretch", "outside its stretch", "STRETCH: the Starlink header's edge given a no-plug stretch (room 0, nothing allowed, like the U's 'Pi sockets: no plug') where the header stands (outline copy)",
+          lambda L: outline_copy(L, "noplug", noplug))
+    pv = P.get("conn_pv")
+    if pv is not None and pv.face:
+        f("stretch", "lies on no plug-capable edge", "STRETCH: PV header moved 3 mm in, square to its edge (its mating face 3 mm short of the set-back connectors.md states)",
+          lambda L: mod(L, "conn_pv").update(xb=round(mod(L, "conn_pv")["xb"] - 3.0 * pv.out[0], 3), yb=round(mod(L, "conn_pv")["yb"] - 3.0 * pv.out[1], 3)))
+        fx, fy = pv.face
+        nb = [fx - 2.0, fy + 5.0, fx + 2.0, fy + 9.0] if pv.out == (0, 1) else ([fx - 2.0, fy - 9.0, fx + 2.0, fy - 5.0] if pv.out == (0, -1) else ([fx + 5.0, fy - 2.0, fx + 9.0, fy + 2.0] if pv.out == (1, 0) else [fx - 9.0, fy - 2.0, fx - 5.0, fy + 2.0]))
+        f("stretch", "runs into the neighbour", "STRETCH: a raised neighbour (4 x 4 mm, 5 mm high) put 5 mm in front of the PV header's face, inside its plug room (outline copy)",
+          lambda L: outline_copy(L, "neighbour", lambda d: d.setdefault("neighbours", []).append(dict(id="seed block", rect=nb, h=5.0, note="seeded"))))
+    # ---- leads (gap c)
+    if "button" in P:
+        f("leads", "J1701", "LEADS: button header moved 45 mm along the edge it stands on (inside the board; the nearest-edge rule passed this; limit 40)",
+          lambda L: mod(L, "button").update(xb=round(mod(L, "button")["xb"] + 45.0, 2)))
+        f("leads", "declares no arrival point", "LEADS: the outline's declared arrival point of the button lead removed (the test must fail, not pass vacuously)",
+          lambda L: outline_copy(L, "nolead", lambda d: d.get("lead_points", {}).pop("J1701", None)))
+    # ---- flow (gap d and the seeds built wrong)
+    ids = {c["id"] for c in L["corridors"]}
+    m5 = re.search(r"\+5V_PI ([\d.]+) mohm out", base.get("flow", ("", ""))[1])
+    cs5 = [cor(L, c) for c in ("5V_PI", "5V_PI_B") if c in ids]
+    if m5 and cs5:
+        import pack_checks6 as c6
+        rs = [c6.cres(c) for c in cs5]
+        par = 1.0 / sum(1.0 / r for r in rs)
+        modc = float(m5.group(1)) - par
+        fac = par / (c5.PI_RAIL_MOHM * 1.05 - modc)
+
+        def nar5(L):
+            for c in cs5:
+                for r in cor(L, c["id"])["rects"]:
+                    if r["flow"] == "x":
+                        m, w = (r["yb0"] + r["yb1"]) / 2, (r["yb1"] - r["yb0"]) * fac
+                        r.update(yb0=m - w / 2, yb1=m + w / 2)
+                    else:
+                        m, w = (r["xb0"] + r["xb1"]) / 2, (r["xb1"] - r["xb0"]) * fac
+                        r.update(xb0=m - w / 2, xb1=m + w / 2)
+        f("flow", "+5V_PI copper is", "FLOW: BOTH copies of the doubled +5V_PI bus narrowed to %.0f %% of their width (drawn copper %.2f mohm, 5 %% past the 2.0 mohm limit)" % (100 * fac, c5.PI_RAIL_MOHM * 1.05), nar5)
+        f("flow", "not joined at", "FLOW: the bottom copy of +5V_PI cut 4 mm short of the header (its end no longer joined to the top copy): it may not count in parallel",
+          lambda L: cor(L, "5V_PI_B")["rects"].__setitem__(-1, dict(cor(L, "5V_PI_B")["rects"][-1], **({"xb1": cor(L, "5V_PI_B")["rects"][-1]["xb1"] - 4.0, "xb0": cor(L, "5V_PI_B")["rects"][-1]["xb0"] - 4.0} if cor(L, "5V_PI_B")["rects"][-1]["flow"] == "x" else {"yb1": cor(L, "5V_PI_B")["rects"][-1]["yb1"] - 4.0, "yb0": cor(L, "5V_PI_B")["rects"][-1]["yb0"] - 4.0}))))
+    if "BAT_BANK_P1" in ids:
+        f("flow", "dock R': drawn bus copper drops", "FLOW: bank feed of port 1 made about 90 mm longer by a detour (both ends kept; the chains to dock R then drop more than their budget)", lambda L: detour(L, "BAT_BANK_P1", 90.0))
+    if "VLOAD_PI" in ids:
+        f("flow", "to the Pi': drawn bus copper loses", "FLOW: load bus to the Pi regulator made about 150 mm longer by a detour (both ends kept; loss over the chain's budget)", lambda L: detour(L, "VLOAD_PI", 150.0))
+    mb = re.search(r"A1 ([\d.]+) mohm, A2 ([\d.]+) mohm", base.get("balance", ("", ""))[1])
+    if mb and "BANK_A2" in ids:
+        import pack_checks6 as c6
+        near = min(float(mb.group(1)), float(mb.group(2)))
+        lo_, hi_ = c6.PACK_PATH
+        far_need = (c6.SHARE_MAX * (hi_ + lo_ + near) - hi_) / (1 - c6.SHARE_MAX) + 2.0
+        cb = cor(L, "BANK_A2")
+        wmin = min((r["yb1"] - r["yb0"]) if r["flow"] == "x" else (r["xb1"] - r["xb0"]) for r in cb["rects"])
+        ext = max(0.0, far_need - float(mb.group(2))) * wmin / c6.sq_res(1.0, 1.0)
+        f("balance", "worst A-pack share", "BALANCE: BANK_A2 made about %.0f mm longer by a detour (both ends kept; A2 copper then about %.1f mohm, enough by the two_pack_a.md model to pass 64 %%)" % (ext, far_need), lambda L: detour(L, "BANK_A2", ext))
+    return F
+
+
 def main():
     path = sys.argv[1]
     L0 = json.load(open(path))
@@ -141,7 +279,8 @@ def main():
     for title, mk in (("rounds 5 to 9 (pack_seed_faults_u2.py)", lambda: [(c, w, t, fn, None, True) for c, w, t, fn, *rest in [tuple(x) for x in s2.faults(L0)] if (rest[0] if rest else True)]),
                       ("round 10 (pack_seed_faults_r10.py)", lambda: [(c, w, t, fn, None, need) for c, w, t, fn, need in s10.faults(L0)]),
                       ("round 11 (pack_seed_faults_g1.py)", lambda: [(c, w, t, fn, None, True) for c, w, t, fn in sg.faults(L0)]),
-                      ("round 13 (this file)", lambda: [(c, w, t, fn, undo, True) for c, w, t, fn, undo in faults(L0)])):
+                      ("round 13 (this file)", lambda: [(c, w, t, fn, undo, True) for c, w, t, fn, undo in faults(L0)]),
+                      ("round 14 (this file: the four gaps, and the seeds of earlier rounds that were built wrong)", lambda: [(c, w, t, fn, undo, True) for c, w, t, fn, undo in faults14(L0, base)])):
         try:
             lists.append((title, mk()))
         except Exception as ex:
@@ -149,6 +288,9 @@ def main():
     for title, fl in lists:
         print("-- %s" % title)
         for check, words, what, fn, undo, need in fl:
+            if replaced(what):
+                print("%-12s %-14s %s -> %s" % (check, "REPLACED", what, replaced(what)))
+                continue
             if what in sg.NOT_APPLICABLE:
                 print("%-12s %-14s %s -> replaced on this outline by: %s" % (check, "NOT APPLICABLE", what, sg.NOT_APPLICABLE[what]))
                 continue
