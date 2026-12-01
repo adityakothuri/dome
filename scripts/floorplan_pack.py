@@ -61,7 +61,7 @@ if os.environ.get("PACK_MODS"):      # re-check of an older layout against the m
     MODS = os.environ["PACK_MODS"]
 OUT = os.path.join(ROOT, "out")
 
-MAXBAD = 8               # findings printed per check (scripts/pack_seed_faults.py prints them all)
+MAXBAD = int(os.environ.get("PACK_MAXBAD", 8))   # findings printed per check (scripts/pack_seed_faults.py prints them all; PACK_MAXBAD=999 for a full list)
 BOARD_W = 174.0          # refs/pcb_envelope_v3/board_envelope_v3.json board.w
 DEPTH_NOW = 66.5         # same file, board.h
 DEPTH_PREF = 92.0        # enclosure answer 3 of 30 Nov (second round): the depth the shell is being built to
@@ -115,6 +115,19 @@ REQUIRED = [
     ("BAT_BANK_P1", 6.1, 12.0), ("BAT_BANK_P2", 6.1, 12.0), ("PORT1", 6.1, 12.0), ("PORT2", 6.1, 12.0),
     ("VLOAD_PI", 0.8, 2.7), ("VLOAD_SL", 3.2, 7.5), ("VLOAD_SP", 2.9, 6.8), ("SL_VIN", 3.2, 7.5), ("SL_OUT", 0.6, 2.2),
     ("5V_PI", 1.8, 5.0), ("SP1_OUT", 1.1, 3.4), ("SP2_OUT", 1.1, 3.4)]
+SL_DIRECT_A = 6.0        # round 13, LIMIT CHANGE (PACKING.md R13 table): without the boost (DECISIONS D-022) the Starlink bus is sized for 6 A, not the boost's 7.5 A input:
+                         # state/calcs/starlink_direct.md section 2 / 4 (60 W at 10 V = 6.00 A, the highest row of the connector table; 5 A design, breaker for a 5 A load)
+                         # and its line 217 ("must be redrawn for 6 A"). Width by the formula of trace_widths.py (no 6 A row in trace_widths.md).
+
+
+def required_for(no_boost):
+    """REQUIRED with the Starlink input buses at SL_DIRECT_A when the layout drops the boost."""
+    if not no_boost:
+        return list(REQUIRED)
+    w6 = math.ceil(width_for(SL_DIRECT_A, True) * 10 - 1e-9) / 10.0
+    return [(i, w6, SL_DIRECT_A) if i in ("VLOAD_SL", "SL_VIN") else (i, w, a) for i, w, a in REQUIRED]
+
+
 REQUIRED_2PACK = [("BATA2", 2.9, 7.0)]   # round 7: second battery-A lead, header J321 to fuse F321 (two_pack_a.md: 7 A per pack, 18 AWG); asked only when J321 is placed
 INNER = {"SL_OUT": 4.0, "SP1_OUT": 6.0, "SP2_OUT": 6.0, "VLOAD_PI": 5.0, "5V_PI": 11.0}  # inner 0.0152 mm widths, trace_widths.md
 SWITCH_NODE_PARTS = ("L101", "Q101", "Q102", "Q103", "Q104", "L1201", "Q1203", "Q1204", "L1001", "U1001", "L701", "U701")
@@ -287,9 +300,24 @@ class Placed:
             self.face, self.out = (ex, ey), (int(round(fx - ex)), int(round(fy - ey)))
             self.box = (min(self.x0, ex), min(self.y0, ey), max(self.x1, ex), max(self.y1, ey))
         self.keep = []
+        # round 13 (CRITIC 2026-11-30_layout_G1 C1, H1): a module DECLARES its bus copper and its free channels as keep-outs whose text starts with
+        #   "LANE name=<id> net=<NET> amps=<A> layer=<top|bottom> dir=<x|y> node=<REF> :: text"   copper of that net the module reserves for bus current
+        #   "CHANNEL layer=<top|bottom> :: text"                                                   a strip of the box a foreign bus may cross
+        # (two LANE entries of one name on top and bottom = a doubled lane). scripts/pack_checks6.py tests them; nothing else may be read from the layout.
+        self.lanes, self.channels = [], []
         for k in mod["keepouts"]:
             a, b = self.pt(k["x0"], k["y0"]), self.pt(k["x1"], k["y1"])
-            self.keep.append(dict(what=k["what"], r=(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))))
+            r_ = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+            self.keep.append(dict(what=k["what"], r=r_))
+            head = k["what"].split("::")[0].split()
+            kv = dict(t.split("=", 1) for t in head[1:] if "=" in t)
+            if head and head[0] == "LANE":
+                d_ = kv.get("dir", "x")
+                if self.rot % 180:
+                    d_ = "y" if d_ == "x" else "x"
+                self.lanes.append(dict(name=kv["name"], net=nren(kv["net"]), amps=float(kv["amps"]), layer=kv.get("layer", "top"), dir=d_, node=rref(kv["node"]) if kv.get("node") else None, r=r_, module=self.id))
+            elif head and head[0] == "CHANNEL":
+                self.channels.append(dict(layer=kv.get("layer", "top"), r=r_))
 
     def pt(self, x, y):
         if self.mirror:
@@ -831,7 +859,7 @@ def check(path, mods, show_ports=False):
         skip |= {"VLOAD_SP", "SP1_OUT", "SP2_OUT"}
     if no_boost:      # D-022: no boost, so no 30 V bus; SL_VIN (7.5 A) runs from the switch to the Starlink header and is tested as every other bus
         skip |= {"SL_OUT"}
-    REQUIRED = globals()["REQUIRED"] + (REQUIRED_2PACK if find("J321")[1] else [])
+    REQUIRED = required_for(no_boost) + (REQUIRED_2PACK if find("J321")[1] else [])
     for rid, need, amps in REQUIRED:
         if rid not in have and rid not in skip:
             bad.append("required bus %s is missing" % rid)
@@ -878,6 +906,7 @@ def check(path, mods, show_ports=False):
         if layer in ("inner1", "inner2") and c.get("net", c["id"]) != "GND" and amps > 3.4 + 1e-6:
             bad.append("%s: %.1f A on a 0.0152 mm inner layer (trace_widths.md: the big currents stay on the outer layers)" % (c["id"], amps))
         length, wmin, prev = 0.0, 1e9, None
+        end_mods = {c[e_].get("module") for e_ in ("from", "to")} - {None}
         for k, r in enumerate(c["rects"]):
             rr = (r["xb0"], r["yb0"], r["xb1"], r["yb1"])
             wd = (rr[3] - rr[1]) if r["flow"] == "x" else (rr[2] - rr[0])
@@ -895,8 +924,13 @@ def check(path, mods, show_ports=False):
             net = c.get("net", c["id"])
             if layer in ("top", "bottom"):
                 for i, side, b in boxes:
-                    if side == layer and ov(rr, b, 1e-4) and i not in c.get("through", []):
-                        bad.append("%s rect %d runs through %s" % (c["id"], k, i))
+                    if side == layer and ov(rr, b, 1e-4) and i not in end_mods:
+                        # round 13 (review H1): the layout's `through` list is no longer read. A bus may be inside a box only if it ENDS in that module
+                        # (its pads are then tested one by one under `pads`) or where the module declares a free CHANNEL on that layer
+                        cut = (max(rr[0], b[0]), max(rr[1], b[1]), min(rr[2], b[2]), min(rr[3], b[3]))
+                        chs = [ch["r"] for ch in (P[i].channels if i in P else []) if ch["layer"] == layer]
+                        if not any(cut[0] >= q_[0] - 1e-6 and cut[1] >= q_[1] - 1e-6 and cut[2] <= q_[2] + 1e-6 and cut[3] <= q_[3] + 1e-6 for q_ in chs):
+                            bad.append("%s rect %d runs through %s (not a module it ends in, and not inside a free channel that module declares)" % (c["id"], k, i))
                 for s in screws:
                     if pt_rect(s["xb"], s["yb"], rr) < (SCREW_KEEP if layer == "top" else SCREW_POST) / 2 - 1e-6:
                         bad.append("%s rect %d crosses the keep-out of %s" % (c["id"], k, s["id"]))
@@ -946,6 +980,16 @@ def check(path, mods, show_ports=False):
                 bad.append("%s: %s module %s is not placed" % (c["id"], end, e["module"]))
                 continue
             pm_ = P[e["module"]]
+            if "lane" in e:   # round 13: ends ON a power lane the module declares for this net (tested for touching under `pads`)
+                lz = [z for z in pm_.lanes if z["name"] == e["lane"] and z["net"] == c.get("net", c["id"])]
+                if not lz:
+                    bad.append("%s: %s declares no lane '%s' of %s" % (c["id"], e["module"], e["lane"], c.get("net", c["id"])))
+                    continue
+                z = min(lz, key=lambda z: rect_gap(z["r"], rk))
+                if rect_gap(z["r"], rk) > 1e-6:
+                    bad.append("%s: its %s end is %.2f mm from the lane '%s' of %s" % (c["id"], end, rect_gap(z["r"], rk), e["lane"], e["module"]))
+                pts.append((min(max((rk[0] + rk[2]) / 2, z["r"][0]), z["r"][2]), min(max((rk[1] + rk[3]) / 2, z["r"][1]), z["r"][3])))
+                continue
             if "net" in e:   # ends on the pads of a net of that module (nearest pad to the corridor end)
                 cand = [(pt_rect(d["x"], d["y"], rk), d) for q in pm_.parts for d in q["pads"] if d["net"] == e["net"] and (not e.get("ref") or q["ref"] == e["ref"])]
                 if not cand:
@@ -1025,6 +1069,7 @@ def check(path, mods, show_ports=False):
     nx, ny = int(math.ceil(O.bbox[2])) - gx0, int(math.ceil(O.bbox[3])) - gy0
     blocked = [[False] * nx for _ in range(ny)]
     obst = [rr for cid, net, layer, rr, amps, c in allrects if layer == "bottom" and net != "GND"]
+    obst += [z["r"] for p in P.values() for z in p.lanes if z["layer"] == "bottom" and z["net"] != "GND"]      # round 13: the bottom copy of a module's power lane is bottom copper
     obst += [(d["r"][0] - 0.3, d["r"][1] - 0.3, d["r"][2] + 0.3, d["r"][3] + 0.3) for p, q, d in thpads if d["net"] != "GND"]
     obst += [(s["xb"] - SCREW_POST / 2, s["yb"] - SCREW_POST / 2, s["xb"] + SCREW_POST / 2, s["yb"] + SCREW_POST / 2) for s in screws]
     for iy in range(ny):
@@ -1105,6 +1150,11 @@ def check(path, mods, show_ports=False):
     res5, lines5 = c5.run(L, P, W, H, O)
     for n5, b5, ok5 in res5:
         add(n5, b5, ok5)
+    import pack_checks6 as c6      # round 13: pads, lanes, balance, routes (flow and channels of pack_checks5 call into it)
+    res6, lines6 = c6.run(L, P, W, H, O)
+    for n6, b6, ok6 in res6:
+        add(n6, b6, ok6)
+    lines5 += lines6
     # ---------- report
     top_a = sum((b[2] - b[0]) * (b[3] - b[1]) for i, s, b in boxes if s == "top")
     bot_a = sum((b[2] - b[0]) * (b[3] - b[1]) for i, s, b in boxes if s == "bottom")
@@ -1214,7 +1264,7 @@ def draw(path, L, P, reserved, boxes, th, ok, lids=(), O=None):
     if False:
         o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#888" stroke-dasharray="8 5"/>' % (X(0), Y(DEPTH_NOW), X(W), Y(DEPTH_NOW)))
         o.append(T(W - 1, DEPTH_NOW + 0.4, "today's top edge Yb 66.5", 10, "#666", "start"))
-    if H > DEPTH_MAX:
+    if H > DEPTH_MAX and not free_env:
         o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#c00" stroke-width="2" stroke-dasharray="8 5"/>' % (X(0), Y(DEPTH_MAX), X(W), Y(DEPTH_MAX)))
         o.append(T(W - 1, DEPTH_MAX + 0.4, "hard limit Yb 90", 10, "#c00", "start"))
     if not free_env:
@@ -1272,6 +1322,11 @@ def draw(path, L, P, reserved, boxes, th, ok, lids=(), O=None):
         for q in p.ports:
             if q["current_A"] and q["current_A"] >= 2:
                 o.append('<circle cx="%.1f" cy="%.1f" r="3" fill="#0b57a4"/>' % (X(q["bx"]), Y(q["by"])))
+    for p in P.values():
+        for z in p.lanes:
+            o.append(R(z["r"], fill="#7c3aed", fill_opacity=0.30 if z["layer"] == "top" else 0.10, stroke="#7c3aed", stroke_width=1.2, stroke_dasharray="" if z["layer"] == "top" else "4 3"))
+        for z in p.channels:
+            o.append(R(z["r"], fill="none", stroke="#0891b2", stroke_width=1, stroke_dasharray="2 2"))
     for r in reserved:
         o.append(R((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), fill="#fff7cc", stroke="#a16207", stroke_width=1))
         o.append(T((r["xb0"] + r["xb1"]) / 2, (r["yb0"] + r["yb1"]) / 2 - 0.4, r["id"], 8, "#713f12"))

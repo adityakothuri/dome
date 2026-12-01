@@ -313,7 +313,24 @@ class Gen:
             R.disc(s["xb"], s["yb"], c5.HOLE_R + c5.HOLE_CLR + 0.05)
         for f in L.get("via_fields", []):
             if f["net"] != net:
-                R.rect(c5.rr(f), 0.2)
+                R.rect(c5.rr(f), 0.55 if hv else 0.2)      # round 13: PV-voltage copper keeps 0.5 mm from foreign via fields
+        # round 13 (scripts/pack_checks6.py `pads`, `lanes`): on an outer layer every pad of another net stops the strip, in every box, gate or not;
+        # a power lane another net's module declares is copper of that net
+        HVN = getattr(self, "_hvn", None)
+        if HVN is None:
+            HVN = self._hvn = {n for n, v in fp.intent()["v"].items() if v > fp.HV_V}
+        if layer in ("top", "bottom"):
+            for p in self.P.values():
+                if p.side == layer:
+                    for q in p.parts:
+                        for d in q["pads"]:
+                            if d["net"] != net and not d["th"]:
+                                R.rect(d["r"], 0.55 if (hv or d["net"] in HVN) else 0.2)
+                for z in p.lanes:
+                    if z["net"] != net and z["layer"] == layer:
+                        R.rect(z["r"], 0.2)
+                if p.side == layer and p.id not in gates and p.id not in ends:
+                    pass
         if layer != "top" and net != "GND":
             for p, q in self.parts("top"):
                 own = any(d["net"] == net for d in q["pads"])
@@ -362,7 +379,18 @@ class Gen:
                             if rr[2] > rr[0] and rr[3] > rr[1]:
                                 R.rect(rr)
                 else:
-                    R.rect(p.box, infl)
+                    chs = [ch["r"] for ch in p.channels if ch["layer"] == side]
+                    if not chs:
+                        R.rect(p.box, infl)
+                    else:      # round 13: a box with declared free channels: everything but the channels is closed
+                        b = p.box
+                        ys = sorted({b[1], b[3]} | {v for ch in chs for v in (ch[1], ch[3])})
+                        xs = sorted({b[0], b[2]} | {v for ch in chs for v in (ch[0], ch[2])})
+                        for ya, yb_ in zip(ys, ys[1:]):
+                            for xa, xb_ in zip(xs, xs[1:]):
+                                cx_, cy_ = (xa + xb_) / 2, (ya + yb_) / 2
+                                if not any(ch[0] <= cx_ <= ch[2] and ch[1] <= cy_ <= ch[3] for ch in chs):
+                                    R.rect((xa, ya, xb_, yb_), infl)
             if side == "top":
                 for r in L["reserved"]:
                     R.rect((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), 0.5 if hv else 0.0)
@@ -376,6 +404,8 @@ class Gen:
             for s in L["screws"]:
                 R.disc(s["xb"], s["yb"], 2.0)
         if layer == "bottom" and not gnd:
+            for nb in getattr(self, "no_bottom", ()):      # round 13: strips of the bottom layer an arrangement keeps for the ground fill (a lane along an edge under the headers cuts a sliver off it)
+                R.rect(nb)
             for s in L["rests"]:
                 R.disc(s["xb"], s["yb"], fp.REST_D / 2 + 0.05)
         if layer in ("inner2",):
@@ -410,9 +440,31 @@ class Gen:
         """Points a corridor end may stand on: the port point, the pads of a net, or a junction."""
         if "junction" in e:
             return [tuple(self.L["junctions"][e["junction"]])]
+        if "lane" in e:      # round 13: a power lane the module declares: any point of it at least 1 mm inside (so the strip's end square lies on the lane)
+            out = []
+            for z in self.P[e["module"]].lanes:
+                if z["name"] != e["lane"]:
+                    continue
+                r = z["r"]
+                m_ = min(1.0, (r[2] - r[0]) / 2 - 0.01, (r[3] - r[1]) / 2 - 0.01)
+                nx_, ny_ = max(1, int((r[2] - r[0] - 2 * m_) / 0.5)), max(1, int((r[3] - r[1] - 2 * m_) / 0.5))
+                out += [(r[0] + m_ + (r[2] - r[0] - 2 * m_) * i / nx_, r[1] + m_ + (r[3] - r[1] - 2 * m_) * j / ny_) for i in range(nx_ + 1) for j in range(ny_ + 1)]
+            return out
         if "net" in e:
             ds = self.pads(e["module"], e["net"], e.get("ref"))
             big = [d for d in ds if (d["r"][2] - d["r"][0]) * (d["r"][3] - d["r"][1]) >= 0.5] or ds
+            if getattr(self, "_amps", 0) >= 1.0:
+                # round 13 (pack_checks6 `pads`): a bus end must TOUCH a power pad of its net (1.5 mm2 of pad copper of the net on the part, not a test pad):
+                # the end square has to come within the pad (third value = how near the pad centre)
+                pw = []
+                for q in self.P[e["module"]].parts:
+                    mine = [d for d in q["pads"] if d["net"] == e["net"]]
+                    if not mine or q["ref"].startswith("TP") or (e.get("ref") and q["ref"] != e["ref"]):
+                        continue
+                    if any(d["th"] for d in mine) or e["net"] == "GND" or sum(c5.area(d["r"]) for d in mine) >= 1.5 - 1e-9:
+                        pw += mine
+                if pw:
+                    return [(d["x"], d["y"], max(0.1, min(d["r"][2] - d["r"][0], d["r"][3] - d["r"][1]) / 2 - 0.05)) for d in pw]
             return [(d["x"], d["y"]) for d in big]
         pp = self.P[e["module"]].port(e["port"])
         return [(pp["bx"], pp["by"])]
@@ -423,7 +475,7 @@ class Gen:
     def route(self, cid, net, layer, amps, frm, to, width=None, gates=None, ends=(), returns_for=None, why="", start_ok=None, end_ok=None, extra=None, same_ok=(), via=(), quiet=False):
         outer = layer in ("top", "bottom")
         need = max(fp.width_for(amps, outer), 0.2)
-        req = {r[0]: r for r in fp.REQUIRED}
+        req = {r[0]: r for r in fp.required_for(fp.BOOST_MOD in set(self.L.get("dropped", [])))}
         if cid in req and outer:
             need = max(need, req[cid][1])
         w = width or need
@@ -432,10 +484,11 @@ class Gen:
         hv = "PV" in cid or fp.intent()["v"].get(net, 0) > fp.HV_V
         ends = list(ends)
         for e in (frm, to):
-            if "module" in e and "net" in e and e["module"] not in gates and self.P[e["module"]].side == {"top": "top", "bottom": "bottom"}.get(layer):
+            if "module" in e and ("net" in e or "lane" in e or "port" in e) and e["module"] not in gates and self.P[e["module"]].side == {"top": "top", "bottom": "bottom"}.get(layer):
                 gates[e["module"]] = None        # ends ON a pad of that module: its box does not stop the corridor (it is named in `through`)
             if "module" in e and e["module"] not in ends:
                 ends.append(e["module"])
+        self._amps = amps
         R = self.raster(layer, net, gates, ends, hv, same_ok, amps, quiet)
         h = w / 2
         pitch = STEP * G
@@ -445,13 +498,15 @@ class Gen:
 
         def nodes_at(pts, okf):
             out = []
-            for (tx, ty) in pts:
+            for tp_ in pts:
+                tx, ty = tp_[0], tp_[1]
+                tol = tp_[2] if len(tp_) > 2 else 0.85
                 for iy in range(fl((ty - h - 1.0) / pitch), fl((ty + h + 1.0) / pitch) + 2):
                     for ix in range(fl((tx - h - 1.0) / pitch), fl((tx + h + 1.0) / pitch) + 2):
                         x, y = ix * pitch, iy * pitch
                         if not R.free(x - h, y - h, x + h, y + h):
                             continue
-                        if fp.pt_rect(tx, ty, (x - h, y - h, x + h, y + h)) > 0.85:
+                        if fp.pt_rect(tx, ty, (x - h, y - h, x + h, y + h)) > min(tol, 0.85):
                             continue
                         if okf and not okf(x, y, tx, ty):
                             continue
@@ -462,7 +517,7 @@ class Gen:
             end_ok = onj
         S, E = nodes_at(self.target(frm), start_ok), nodes_at(self.target(to), end_ok)
         if (not S or not E) and os.environ.get("GEN_DEBUG"):
-            print("DEBUG %s: start targets %s -> %d nodes; far targets %s -> %d nodes" % (cid, [(round(a, 1), round(b, 1)) for a, b in self.target(frm)][:4], len(S), [(round(a, 1), round(b, 1)) for a, b in self.target(to)][:4], len(E)))
+            print("DEBUG %s: start targets %s -> %d nodes; far targets %s -> %d nodes" % (cid, [(round(a[0], 1), round(a[1], 1)) for a in self.target(frm)][:4], len(S), [(round(a[0], 1), round(a[1], 1)) for a in self.target(to)][:4], len(E)))
         if not S or not E:
             self.L["unrouted"].append(dict(id=cid, why="no free %s strip of %.2f mm at the %s end" % (layer, w, "start" if not S else "far")))
             return None
@@ -678,13 +733,14 @@ def fields(g):
         for end in ("from", "to"):
             kind, pt, pq, d = c5.end_info(X, c, end)
             rk = c5.rr(c["rects"][0 if end == "from" else -1])
-            need = (kind == "smd" and layer != ("top" if pq[0].side == "top" else "bottom")) or (kind == "junction" and len(jl.get(d, ())) > 1)
+            need = (kind == "smd" and layer != ("top" if pq[0].side == "top" else "bottom")) or (kind == "junction" and len(jl.get(d, ())) > 1) or \
+                   (kind == "lane" and d["layer"] != layer and not any(z["layer"] == layer for z in pq[0].lanes if z["name"] == d["name"]))
             if not need:
                 continue
             if any(f["net"] == net and f.get("amps", 0) >= amps - 1e-6 and (c5.gap(c5.rr(f), rk) <= c5.FIELD_NEAR or fp.pt_rect(pt[0], pt[1], c5.rr(f)) <= c5.FIELD_NEAR) for f in g.L["via_fields"]):
                 continue
             n += 1
-            _field(g, "F%02d" % n, net, amps, pt, "%s, %s end (%s to %s)" % (c["id"], end, layer, "the pad of %s" % pq[1]["ref"] if kind == "smd" else "the other layer at " + str(d)))
+            _field(g, "F%02d" % n, net, amps, pt, "%s, %s end (%s to %s)" % (c["id"], end, layer, "the pad of %s" % pq[1]["ref"] if kind == "smd" else ("the lane '%s'" % d["name"] if kind == "lane" else "the other layer at " + str(d))))
 
 
 def ret2(g, buses_, a=None, b=None, amps=None, why=""):
@@ -772,6 +828,8 @@ def lanes(g, order=(), only=None):
         why = "lane for %d net%s between %s and %s (%s)" % (len(nets), "s" if len(nets) > 1 else "", m, hubm, ", ".join(sorted({c5.lane_kind(n) for n in nets})))
         done = None
         for layer in ("inner2", "bottom"):
+            if layer == "bottom" and getattr(g, "split_first", False) and len(nets) > 1 and depth < 3:
+                break      # round 13: a bundle that finds no inner-2 lane is first split into narrower lanes; only a single net goes to the bottom layer
             if hubm == "mcu" and g.P["mcu"].side == "bottom":
                 off = w / 2 + 0.05
                 cand = [(x, mb[3] + off) for x in [mb[0] + 2 + 2.0 * i for i in range(int((mb[2] - mb[0] - 4) / 2.0) + 1)]] + \
@@ -794,7 +852,7 @@ def lanes(g, order=(), only=None):
                     del g.L["unrouted"][n0:]
             if done:
                 break
-        if not done and len(nets) > 2 and depth < 3:      # a wide bundle that finds no way is tried as two narrower lanes
+        if not done and len(nets) > (1 if getattr(g, "split_first", False) else 2) and depth < 3:      # a wide bundle that finds no way is tried as two narrower lanes
             h_ = len(nets) // 2
             for part in (nets[:h_], nets[h_:]):
                 pend.append(((m, hubm), list(part)))

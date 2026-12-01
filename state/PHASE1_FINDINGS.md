@@ -588,3 +588,11 @@ Evidence: `state/placement/PACKING.md` round 12; `layout_U2_2pack_b_D118.json`; 
 - Dock R as a header on the lower stretch needs a lead of 53 mm or more against the checker's 40 mm lead limit; the underside Starlink header fails the `under` check on a one-sided board (needs Adi's ruling).
 - The stack under the charger in this arrangement is 116.5 mm (Pi header, Pi regulator, 14 mm bus strip, charger, lane strip). The reviewer's 87 to 94 needs a different arrangement, not tried.
 - Meaning: on the U the long dimension is the problem, not the area: power has to travel between two docks at opposite ends through a band that also carries everything else.
+
+## F-70  HIGH  Round 13 (interrupted by a usage limit): stricter checker; tighter rectangle 192 x 112 passes it, but the seeded-fault run shows four real gaps, so the pass is not yet trusted
+Evidence: `scripts/pack_checks6.py`, `scripts/floorplan_gen_g2.py`, `state/placement/layout_G2_192x112.json`, `out/G2_192x112_check.txt` (PASS, boxes 61.1 % of the board), `out/G1_188x126_recheck_strict.txt`, `out/seeded_faults_G2.txt`. The worker stopped at a usage limit before writing its PACKING.md section; nothing below is reviewed.
+- Stricter checker (review F-68): buses tested against other modules' pads (no exemption list), saved routes, rail widths, via fields. Under it the old 188 x 126 layout FAILS (corridors, flow, fields, pads, routes): the review's findings were real and the checker now sees them.
+- Modules tightened: b03_bar, b08_mcu, b10_pi_a (defs and modules changed); a new Starlink header module (2-circuit Mini-Fit) `conn_starlink_dir.json`.
+- New rectangle G2 192 x 112 = 21,504 mm2 passes (one-sided, no boost, two battery inputs). Nine geometric doubling-back warnings remain (D-023), up to 37 mm.
+- Seeded faults: 55 of 64 caught. Four real misses: `stretch` passes a header moved onto an edge with no plug room and a PV header moved 3 mm in from its edge; `leads` passes a button header moved 60 mm; `flow` passes a +5V_PI strip narrowed 5 % past its 2.0 mohm limit. Three more "missed" flow faults did fail, but on a different message. Until these four are fixed the G2 pass is provisional.
+- `outline_U4.json` (turned Pi) exists; U4 not packed. Mixed-bank calc (wing pack 266) stopped before writing anything.

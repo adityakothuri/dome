@@ -1,0 +1,58 @@
+POSITION LIST G2_192x112: outline G1 (ideal one-sided rectangle), 192 x 112 mm = 21504 mm2. Frame: Xb 0 = right end seen from the part side, Yb 0 = lower edge. A floorplan, NOT a placement in KiCad.
+dropped from scope: ui_env, b13_spares, conn_spare, b12_boost_a
+
+modules (box Xb0..Xb1, Yb0..Yb1; rot as seen from the part side; none mirrored):
+  aon            b07_aon          Xb   0.76.. 17.56  Yb  40.97.. 66.27  rot 270  tallest  4.5 mm  always-on 3.3 V upright at the right end under the PV block: its three exits face the charger's panel end (87 
+  pv             b02_pv           Xb   0.76.. 17.50  Yb  66.97.. 82.25  rot 270  tallest  2.8 mm  PV block directly under (behind) the PV header, turned 270: fuse and reverse-polarity FET on its upper edge un
+  conn_pv        conn_pv          Xb   3.80.. 18.61  Yb  86.75..112.00  rot 180  tallest 10.0 mm  PV header on the upper edge at the right end, right of the charger; 3 mm in from the corner so that the PV + s
+  sht            b15_sht40        Xb   4.38..  8.00  Yb   0.85..  2.85  rot   0  tallest  0.7 mm  humidity sensor on the lower edge near the right end
+  button         ui_button        Xb  15.04.. 27.00  Yb   0.85.. 15.15  rot   0  tallest  4.2 mm  button header on the lower edge near the right end
+  charger        b01_charger_a    Xb  22.11.. 96.45  Yb  61.75..108.75  rot 180  tallest 12.0 mm  charger along the upper edge: PV in at its right end, output at its lower left corner beside the shunt
+  usb            ui_usb           Xb  29.20.. 41.00  Yb  12.00.. 36.40  rot   0  tallest  6.8 mm  service USB-C (vertical, lid off) beside the MCU's USB side
+  ts2            b01_ts2          Xb  41.64.. 59.50  Yb   1.00..  7.46  rot   0  tallest  1.1 mm  PROVISIONAL pack A2 comparator strip beside the pack A1 NTC header
+  shared         b04_shared       Xb  42.10.. 68.50  Yb   8.60.. 17.20  rot   0  tallest  1.4 mm  port references directly below the MCU's ADC side
+  mcu            b08_mcu          Xb  43.26.. 68.50  Yb  17.30.. 47.33  rot 270  tallest  2.2 mm  MCU right of port 1 (turned 270): ADC side down toward the port references, USB side toward the socket
+  ntc1           b03_ntc:1        Xb  61.54.. 68.50  Yb   1.00..  7.60  rot   0  tallest  4.2 mm  pack A1 NTC header right of the battery headers
+  conn_dockR     conn_dock:R      Xb  70.20.. 76.60  Yb   0.00.. 25.25  rot   0  tallest 10.0 mm  dock R header on the lower edge beside port 1's PORT+ end
+  port1          b04_port:1       Xb  77.60.. 96.00  Yb  19.50.. 52.15  rot 270  tallest  4.2 mm  port 1 upright right of stage 1: bank feed in at its top end, PORT+ out at its lower end onto the dock R pin
+  conn_battery   conn_battery:1   Xb  98.20..108.46  Yb   0.00.. 25.25  rot   0  tallest 10.0 mm  battery A1 header on the lower edge
+  in1            b03_in:1         Xb 100.00..122.66  Yb  29.40.. 54.92  rot 180  tallest 15.0 mm  battery A1 input stage above its header
+  conn_battery2  conn_battery:2   Xb 109.46..119.72  Yb   0.00.. 25.25  rot   0  tallest 10.0 mm  battery A2 header (PROVISIONAL J321) beside it
+  pi             b10_pi_a         Xb 112.45..139.59  Yb  84.00..109.98  rot 270  tallest  4.0 mm  Pi regulator above the bank bar (turned 270): load bus in on its right side, 5 V out at its upper left corner 
+  bar            b03_bar          Xb 114.95..142.95  Yb  55.22.. 78.00  rot 180  tallest  8.6 mm  bank bar above the stages, its 15 A lane toward them: stage 1's bank node lands over the shunt's bank pad, sta
+  ntc2           b03_ntc:2        Xb 120.94..127.90  Yb   3.75.. 10.35  rot   0  tallest  4.2 mm  pack A2 NTC header (PROVISIONAL J102) left of the battery headers
+  in2            b03_in:2         Xb 122.96..145.62  Yb  29.40.. 54.92  rot 180  tallest 15.0 mm  battery A2 input stage (PROVISIONAL)
+  conn_dockL     conn_dock:L      Xb 141.60..148.00  Yb   0.00.. 25.25  rot   0  tallest 10.0 mm  dock L header on the lower edge beside port 2's PORT+ end
+  conn_pi        conn_pi          Xb 143.09..169.25  Yb  93.83..112.00  rot 180  tallest  8.8 mm  Pi harness header on the upper edge BESIDE the Pi regulator (review H3: not above it)
+  switch         b12_switch       Xb 146.66..172.94  Yb  68.40.. 82.90  rot 180  tallest  2.5 mm  Starlink input switch left of the bank bar: load bus in at its right end, output at its left end
+  port2          b04_port:2       Xb 149.00..167.40  Yb  19.50.. 52.15  rot 270  tallest  4.2 mm  port 2 upright left of stage 2: bank feed in at its top end from the bank lane's left end, PORT+ out at its lo
+  pisig          b11_pi_sig       Xb 151.59..175.59  Yb  83.45.. 93.33  rot   0  tallest  8.6 mm  Pi harness signal cluster directly under the harness header
+  coin           ui_coin          Xb 167.84..191.24  Yb   0.76.. 18.26  rot 180  tallest  4.2 mm  coin cell clip in the lower left corner, its 20 mm slide path above it (lid off)
+  conn_starlink  conn_starlink_dir Xb 176.56..191.24  Yb  79.05..112.00  rot 180  tallest 10.0 mm  Starlink header group (PROVISIONAL, starlink_direct.md) on the upper edge at the left end: its link pad over t
+  audiomoth      ui_audiomoth     Xb 178.34..191.24  Yb  38.90.. 69.40  rot  90  tallest  4.2 mm  AudioMoth port upright at the left end above the coin cell's slide path
+
+edge connectors (plug leaves over this edge; plug room is outside the board):
+  conn_pv        J201   upper edge         span Xb   3.80.. 18.61, footprint reaches 25.25 mm into the board
+  conn_dockR     J401   lower edge         span Xb  70.20.. 76.60, footprint reaches 25.25 mm into the board
+  conn_battery   J301   lower edge         span Xb  98.20..108.46, footprint reaches 25.25 mm into the board
+  conn_battery2  J321   lower edge         span Xb 109.46..119.72, footprint reaches 25.25 mm into the board
+  conn_dockL     J431   lower edge         span Xb 141.60..148.00, footprint reaches 25.25 mm into the board
+  conn_pi        J1001  upper edge         span Xb 143.09..169.25, footprint reaches 18.17 mm into the board
+  conn_starlink  J1201  upper edge         span Xb 176.56..191.24, footprint reaches 32.95 mm into the board
+
+screws (M3, 6.5 mm keep-out on top, 7 mm post under; PROPOSED by the board side):
+  H1   Xb   3.50  Yb   6.50  pattern position (3.5, 3.5), MOVED 3.0 mm to a free place
+  H2   Xb  80.17  Yb   3.50  pattern position (65.2, 3.5), MOVED 15.0 mm to a free place
+  H3   Xb 126.83  Yb  17.50  pattern position (126.8, 3.5), MOVED 14.0 mm to a free place
+  H5   Xb   3.50  Yb  37.00  pattern position (3.5, 56.0), MOVED 19.0 mm to a free place
+  H6   Xb  65.17  Yb  56.00  pattern position
+  H8   Xb 174.50  Yb  56.00  pattern position (188.5, 56.0), MOVED 14.0 mm to a free place
+  H9   Xb  22.50  Yb 108.50  pattern position (3.5, 108.5), MOVED 19.0 mm to a free place
+  H10  Xb  78.67  Yb 108.50  pattern position (65.2, 108.5), MOVED 13.5 mm to a free place
+  H12  Xb 173.00  Yb 108.50  pattern position (188.5, 108.5), MOVED 15.5 mm to a free place
+  P1   Xb 164.00  Yb   3.50  ADDED post for the 45 mm reach rule (worst point was (192, 0) at 58.7 mm)
+  P2   Xb 111.00  Yb  75.00  ADDED post for the 45 mm reach rule (worst point was (122, 74) at 55.4 mm)
+rests (4 mm): R1 (97.20, 20.25) for conn_battery; R2 (148.60, 25.75) for conn_dockL
+lid bosses (top 7 mm): Xb 25.75..34.75 and 125.75..134.75
+pedestals: Xb 52.0..67.0, Yb 78.4..92.2
+star ground: Xb 101.15, Yb 17.57

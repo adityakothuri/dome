@@ -429,7 +429,7 @@ class Module:
     # ---- output
     def build(self):
         self.free_check()
-        rs = [self.rect(r) for r in self.parts]
+        rs = [self.rect(r) for r in self.parts] + [tuple(r) for r in getattr(self, "box_extra", [])]      # round 13: a module may count a declared lane (free copper, no parts) into its box
         bx0, by0 = min(r[0] for r in rs), min(r[1] for r in rs)
         bx1, by1 = max(r[2] for r in rs), max(r[3] for r in rs)
         sx, sy = -bx0, -by0
@@ -748,8 +748,8 @@ _build0 = Module.build
 
 def _build(self):
     out = _build0(self)
-    bx = min(self.rect(r)[0] for r in self.parts)
-    by = min(self.rect(r)[1] for r in self.parts)
+    bx = min([self.rect(r)[0] for r in self.parts] + [r[0] for r in getattr(self, "box_extra", [])])
+    by = min([self.rect(r)[1] for r in self.parts] + [r[1] for r in getattr(self, "box_extra", [])])
     for p in out["parts"]:
         pads, cy, src, flag = pads_of(p["ref"], p["kind"])
         pn = pad_nets(p["ref"], pads)

@@ -51,23 +51,31 @@ def modules():
     m.next("C819", "Y801", "W", 0, 90, 0, "load capacitor on XIN")
     m.next("R803", "Y801", "E", 0, 90, 0, "XOUT series resistor", align="hi")
     m.next("C820", "R803", "E", 0, 90, 0, "load capacitor on the crystal side of R803")
-    bx = m.box(list(m.parts))
-    # RTC and supervisor: W block
-    m.at("U901", bx[0] - 5.3, 3.0, 0, "RTC on the W side, away from the core regulator (NE corner) and every switch node")
+    # Round 13 (CRITIC 2026-11-30_layout_G1 H3: box 2.33 x the courtyards): the RTC / supervisor block no longer stands in a column of its own W of the chip
+    # (7 mm of empty fan-out strip beside it). It lies in the free corner under the flash, W of the crystal: the W side of the chip keeps its fan-out
+    # strip (need below: about 3 mm), nothing is nearer the core regulator or the crystal than before.
+    ring = m.box(list(m.parts))
+    yb_, c19 = m.rect("Y801")[1], m.rect("C819")
+    GW = 2.62 + 1.82 + 0.2 + 0.92 + 4.22 + 0.92
+    X0 = c19[0] - 0.3 - GW
+    m.at("U901", X0 + 1.31, yb_ + 2.03, 0, "RTC in the corner under the flash, W of the crystal: away from the core regulator (NE corner) and every switch node")
     m.next("C901", "U901", "E", 0, 0, 0, "RTC VDD decoupling at pin 7", align="hi")
     m.next("C902", "U901", "E", 0, 0, 0, "RTC VBACKUP decoupling at pin 6", align="lo")
     m.decouple("C901", "U901", "7 VDD", "E", 2.0)
     m.decouple("C902", "U901", "6 VBACKUP", "E", 2.0)
-    m.next("U1801", "U901", "S", 0.6, 0, 0.9, "reset supervisor on RUN (pin 35 is on the S side)")
+    rb = m.box(["U901", "C901", "C902"])
+    m.next("U1801", (rb[0], rb[1], rb[2] + 0.2 + 0.92, rb[3]), "E", 0, 0, 0, "reset supervisor on RUN (pin 35 is on the S side), beside the RTC", align="lo")
     m.next("C1801", "U1801", "W", 0, 90, 0, "supervisor VDD bypass at pin 2")
     m.decouple("C1801", "U1801", "2 VDD", "W", 2.0)
     m.next("C1802", "U1801", "E", 0, 90, 0, "CT delay capacitor at pin 5", align="hi")
     r = m.box(["U901", "C901", "C902", "U1801", "C1801", "C1802"])
-    m.flow(["R901", "R902", "R903", "R1804", "R809", "R810", "TP1802", "TP801"], r[0], r[1] - 0.1, r[2] - r[0], "RTC resistors, I2C bus A pull-ups, RUN pull-up footprint, RUN and 3.3 V test pads")
-    bx = m.box(list(m.parts))
-    m.flow(["C818", "R802", "TP802", "TP803", "TP804", "TP1803", "TP1804", "TP1805"], bx[2] + 0.1, 5.0, 5.3, "E side: 3.3 V bulk, ADC_AVDD series resistor near pin 59, DVDD and spare-GPIO pads, UART pads with their ground pad")
+    m.fill(["R901", "R902", "R903"], (r[0], r[1], r[2], r[1] + 5.6), "RTC resistors against the RTC group", 0, (r[0] + 6.0, r[3]))
+    m.flow(["C818", "R802", "TP802", "TP803", "TP804", "TP1803", "TP1804", "TP1805"], ring[2] + 0.1, 5.0, 5.3, "E side: 3.3 V bulk, ADC_AVDD series resistor near pin 59, DVDD and spare-GPIO pads, UART pads with their ground pad")
     bx = m.box(list(m.parts))
     m.at("J1802", m.rect("C820")[2] + 0.3 + 5.58, bx[1] + 1.77, 0, "SWD pads below SWCLK / SWDIO (pins 33 / 34, S side), reachable with the board installed (16.3)")
+    j = m.rect("J1802")
+    ec = m.box(["C818", "TP1805"])
+    m.fill(["R1804", "R809", "R810", "TP1802", "TP801"], (ec[0], j[3] + 0.1, j[2], ec[3] + 6.0), "I2C bus A pull-ups, RUN pull-up footprint, RUN and 3.3 V test pads: in the strip E of the test-pad column", None, (j[2] - 1.3, j[3] + 3.0))
     bx = m.box(list(m.parts))
     m.port("+3V3_AON", bx[0], m.parts["U901"]["y"], "W", 0.15, 0.3, "always-on 3.3 V 0.15 A: 0.3 mm track or wider")
     m.port("ADC inputs (pins 52-58, E side): port / spare / Starlink sense lines", bx[2], 1.0, "E")

@@ -1,0 +1,322 @@
+{
+ "name": "U4",
+ "status": "Round 13 (30 Nov 2026): the outline of CAD_SYNC exchanges 56 to 58 (turned Pi, widened right overhang, all six plug headers on the lower stretch, hinge bosses on the top wall). RECORD + data for the scripts. NOT PACKED in round 13: no layout_U4_*.json exists (PACKING.md R13.7). Not approved.",
+ "frame": "Xb 0 = right end of the band seen from the part side, Yb 0 = the band's lower edge, mm",
+ "sources": "state/CAD_SYNC.md exchange 56 (what the enclosure opens), exchange 57 (as-built figures of the enclosure model, used here where they differ from 56), exchange 58 (hinge bosses, stand-in lead order, lead headers); under-band rules as state/placement/outline_U2.json (exchanges 39, 40); exchange 59 (bosses)",
+ "rules": {
+  "one_sided": true,
+  "layers": 4,
+  "boost": false,
+  "battery_inputs": 2,
+  "clear_above_mm": 15.5,
+  "under": "nothing fitted under the board"
+ },
+ "rects": [
+  [
+   0,
+   0,
+   174,
+   "D"
+  ],
+  [
+   -16,
+   -60,
+   27,
+   0
+  ],
+  [
+   147,
+   -60,
+   190,
+   0
+  ],
+  [
+   -22,
+   -10,
+   -16,
+   0
+  ],
+  [
+   -17,
+   -15,
+   -16,
+   -10
+  ]
+ ],
+ "band": [
+  0,
+  0,
+  174,
+  "D"
+ ],
+ "polygon": [
+  [
+   -16,
+   -60
+  ],
+  [
+   27,
+   -60
+  ],
+  [
+   27,
+   0
+  ],
+  [
+   147,
+   0
+  ],
+  [
+   147,
+   -60
+  ],
+  [
+   190,
+   -60
+  ],
+  [
+   190,
+   0
+  ],
+  [
+   174,
+   0
+  ],
+  [
+   174,
+   "D"
+  ],
+  [
+   0,
+   "D"
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   -22,
+   0
+  ],
+  [
+   -22,
+   -10
+  ],
+  [
+   -17,
+   -10
+  ],
+  [
+   -17,
+   -15
+  ],
+  [
+   -16,
+   -15
+  ]
+ ],
+ "band_widening_option": {
+  "source": "coordinator / exchange 55",
+  "what": "the band may be up to 183 mm wide (Xb -4.5..178.5) for Yb below 18 and above about 55",
+  "used": false
+ },
+ "left_overhang_option": {
+  "source": "exchange 56 (1)",
+  "what": "the left leg may be widened the same way (to Xb 196 for Yb -10..0)",
+  "used": false,
+  "note": "no header on the left overhang (exchange 56 (2): 'the left overhang header can go')"
+ },
+ "legs": {
+  "right": {
+   "xb": [
+    -16,
+    27
+   ],
+   "yb": [
+    -60,
+    0
+   ],
+   "overhang": "to Xb -22 for Yb -10..0, to Xb -17 for Yb -15..-10 (exchange 57)"
+  },
+  "left": {
+   "xb": [
+    147,
+    190
+   ],
+   "yb": [
+    -60,
+    0
+   ]
+  },
+  "max_height_mm": 15.5,
+  "use": "right leg: PV block reaching the overhang, quiet blocks; left leg: quiet blocks only (coordinator, round 13)"
+ },
+ "neighbours": [
+  {
+   "id": "Pi board (turned)",
+   "rect": [
+    55,
+    -61.5,
+    140,
+    -5.5
+   ],
+   "h": -10.0,
+   "note": "bare Pi board 10 mm below our board top; 4 mm gap to our lower edge (exchange 57)"
+  },
+  {
+   "id": "Pi socket block",
+   "rect": [
+    52,
+    -25,
+    73.5,
+    -6.4
+   ],
+   "h": 5.9,
+   "note": "stands 5.9 mm above our board top from Yb -6.4: nothing may project past our lower edge there below 6.4 mm above the board top; depth of the block not given: drawn to -25"
+  },
+  {
+   "id": "Pi plug room",
+   "rect": [
+    27,
+    -25,
+    52,
+    0
+   ],
+   "h": 0,
+   "note": "plug room of the Pi's sockets, Xb 27..52"
+  },
+  {
+   "id": "Pi 40-pin row",
+   "rect": [
+    82,
+    -58,
+    133,
+    -53
+   ],
+   "h": 0,
+   "note": "on the Pi's far edge: harness about 60 mm longer"
+  }
+ ],
+ "pi_post": [
+  108.5,
+  -30.5,
+  17.0
+ ],
+ "pi_post_note": "exchange 57: Xb 100..117, Yb -38..-23 (17 x 15); the scripts hold a square post (centre, size): entered as centre (108.5, -30.5), 17 wide: 1 mm taller than the real one on each of its Yb sides",
+ "plug_edges": [
+  {
+   "id": "band lower edge over the turned Pi",
+   "side": "S",
+   "at": 0,
+   "from": 73.5,
+   "to": 147.0,
+   "room": 59.0,
+   "note": "the ONLY plug stretch for the six plug headers (Pi harness, battery 1 and 2, dock R, dock L, Starlink); only the bare Pi board beneath"
+  },
+  {
+   "id": "right leg top edge (overhang)",
+   "side": "N",
+   "at": 0,
+   "from": -22.0,
+   "to": 0.0,
+   "room": 23.4,
+   "allow": [
+    "conn_pv"
+   ],
+   "note": "PV header on the leg's top edge, plug toward +Yb, 19.9 mm clear + the header's 3.5 mm set-back (the checker measures from the mating face)"
+  }
+ ],
+ "header_fit_lower_stretch": {
+  "stretch_mm": 73.5,
+  "courtyard_widths_mm": {
+   "conn_pi": 26.16,
+   "conn_battery x2": 20.52,
+   "conn_dock x2": 12.8,
+   "starlink header alone (dock header part)": 6.4
+  },
+  "sum_mm": 65.88,
+  "gaps": "5 x 1.0 mm (floorplan_pack.PLUG_GAP, my figure)",
+  "needed_mm": 70.88,
+  "spare_mm": 2.62,
+  "note": "[calc from the module files] closes ONLY with the Starlink header as the bare 6.4 mm header (its seven kept parts behind it, as conn_starlink_mf2: 6.70 wide -> 71.18, spare 2.32). The round-13 group conn_starlink_dir is 14.68 wide (parts BESIDE the header): 74.16 + 5.0 = 79.16, 5.66 mm too long. A U4 pack needs a deep-and-narrow form of that group"
+ },
+ "starlink_lead_opening": {
+  "xb": [
+   90,
+   104
+  ],
+  "where": "tunnel end wall directly below our lower edge",
+  "header": "about Xb 92..103 on the lower edge, lead 50 to 60 mm"
+ },
+ "ethernet_opening": {
+  "xb": [
+   57,
+   61
+  ],
+  "yb": [
+   18.5,
+   38.5
+  ],
+  "where": "tunnel right wall"
+ },
+ "dock_cable": {
+  "length_mm": 160.0,
+  "gauge": "18 AWG",
+  "conductors_per_pole": 2,
+  "mohm_per_m": 20.9,
+  "source": "length: CAD_SYNC exchange 56 (2): dock R about 110 to 120 mm, dock L about 150 to 160 mm, four 18 AWG each (the longer is entered); resistance: state/calcs/starlink_direct.md line 224 (18 AWG 20.9 mohm/m at 20 C [calc])",
+  "result": "1.67 mohm each way per dock at 160 mm [calc]: 40 mV and 0.48 W at 12 A both ways",
+  "limit_change": "the checker's 40 mm dock-lead limit (pack_checks5.DOCK_LEAD_MAX, exchange 40) does not apply on this outline: no `dock_carriers` key, the dock leads are cables whose resistance is printed in the `flow` rows (pack_checks6.check_flow reads this key). Reason: enclosure exchange 56, dock leads routed as cables; wire is lower resistance than board copper"
+ },
+ "lid_bosses": {
+  "source": "CAD_SYNC exchange 59 (replaces exchange 58's spans)",
+  "hinge_blocks_xb": [
+   [
+    -6.4,
+    20.4
+   ],
+   [
+    153.6,
+    180.4
+   ]
+  ],
+  "plain_bosses_xb": [
+   [
+    52.5,
+    61.5
+   ],
+   [
+    112.5,
+    121.5
+   ]
+  ],
+  "depth": 7,
+  "underside_mm": [
+   8.3,
+   1.3
+  ],
+  "note": "all reach 7 mm over the top edge (Yb D-7..D), underside 8.3 mm above the board top falling to 1.3 at the edge; the plain bosses (centres Xb 57 and 117, 9 wide) may move if they land on tall parts; Xb 23.6..50.4 and 123.6..150.4 are free again. The checker's boss rule (floorplan_pack: two 9 mm bosses 100 to 130 mm apart, read from the layout's `bosses`) fits the two plain bosses (60 mm apart: outside its 100 to 130 figure, a limit to change with the U4 pack); the hinge blocks need a second rule. NOT built in round 13",
+  "side_wall_bosses_yb": [
+   14.5,
+   -38
+  ]
+ },
+ "lead_headers": "AudioMoth and button headers: the enclosure assumed the left end of the band, about Xb 161..168, Yb 27..50 (exchange 58); the layout may place them and report",
+ "stand_in_lead_order": "exchange 58: Pi harness (Xb 74.5..100.7), Starlink, battery 1, battery 2, dock R, dock L (to Xb 145.2). NOTE: exchange 57 puts the Starlink header at about Xb 92..103 over the lead opening, which overlaps the Pi harness span of exchange 58: one of the two must move (open point for the enclosure)",
+ "walls": {
+  "right": "MC4 PV pair",
+  "left": "M8 AudioMoth, vent, button"
+ },
+ "under_band": "CONFIRMED unchanged: rail bands (right Xb 3.8..25.8 at Yb 0 running to 31.7..53.7 at Yb 46.5; left mirrored about Xb 87), tunnel roof Xb 57.4..116.6 from Yb 11.9 (12.7 clear), flat step from Yb 43.9 (3.5 clear), parts up to 5 mm elsewhere",
+ "under_band_exchange_40": "Yb 0..43.9: parts up to 5 mm, now ALSO over the rail bands (rails trimmed to 7 mm below the underside: 2 mm spare). Tunnel roof Xb 57.4..116.6 from Yb 11.9: 12.7 mm clear as before. Above Yb 43.9: 3.5 mm, no parts. (CAD_SYNC exchange 40, answer 2)",
+ "rail_clear_mm": 7.0,
+ "rail_clear_note": "exchange 39 answer D: rail bands trimmed to 7 mm below the underside; through-hole tails up to 6.5 mm are fine over the rails",
+ "under_rail_h_max": 5.0,
+ "vent": [
+  174.0,
+  51.5
+ ],
+ "coin_cell": "stays on top (CAD_SYNC exchange 40, answer 3)",
+ "D_stand_in": 90.0,
+ "D_estimate": "87 to 94 (CRITIC 2026-11-30_layout_G1 section 7); not verified"
+}

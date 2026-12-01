@@ -144,10 +144,28 @@ def check_module(m, intent_val):
     for p in parts:
         if p["rot"] not in (0, 90, 180, 270):
             fails.append("%s rot %s is not a 90 degree step" % (p["ref"], p["rot"]))
-    x0 = min(r[1][0] for r in rs)
-    y0 = min(r[1][1] for r in rs)
-    x1 = max(r[1][2] for r in rs)
-    y1 = max(r[1][3] for r in rs)
+    # round 13: a power lane the module declares (keep-out "LANE ...": free copper, no parts) belongs to the box; the box must be exactly parts + lanes
+    lz = [(k["x0"], k["y0"], k["x1"], k["y1"]) for k in m.get("keepouts", []) if k["what"].startswith("LANE ")]
+    x0 = min([r[1][0] for r in rs] + [z[0] for z in lz])
+    y0 = min([r[1][1] for r in rs] + [z[1] for z in lz])
+    x1 = max([r[1][2] for r in rs] + [z[2] for z in lz])
+    y1 = max([r[1][3] for r in rs] + [z[3] for z in lz])
+    for k in m.get("keepouts", []):      # a declared lane holds no pad of another net and no part without a pad of its net (the layout checker tests the same on the board)
+        if not k["what"].startswith("LANE "):
+            continue
+        kv = dict(t.split("=", 1) for t in k["what"].split("::")[0].split()[1:] if "=" in t)
+        if kv.get("layer", "top") != "top":
+            continue
+        zr = (k["x0"], k["y0"], k["x1"], k["y1"])
+        for p in parts:
+            own = any(q["net"] == kv["net"] for q in p.get("pads", []))
+            for q in p.get("pads", []):
+                pr = (q["x"] - q["w"] / 2, q["y"] - q["h"] / 2, q["x"] + q["w"] / 2, q["y"] + q["h"] / 2)
+                if q["net"] != kv["net"] and min(zr[2], pr[2]) - max(zr[0], pr[0]) > -0.15 + 1e-6 and min(zr[3], pr[3]) - max(zr[1], pr[1]) > -0.15 + 1e-6:
+                    fails.append("lane '%s' (%s): pad %s.%s (%s) is in or within 0.15 mm of it" % (kv.get("name"), kv["net"], p["ref"], q["n"], q["net"]))
+            pr = rect(p)
+            if not own and ovl(zr, pr):
+                fails.append("lane '%s' (%s): the courtyard of %s, a part with no pad on that net, reaches into it" % (kv.get("name"), kv["net"], p["ref"]))
     bb = m["bounding_box"]
     if abs((x1 - x0) - bb["w"]) > 0.02 or abs((y1 - y0) - bb["h"]) > 0.02 or abs(x0) > 0.02 or abs(y0) > 0.02:
         fails.append("bounding box in the file (%s x %s) does not match the parts (%.2f x %.2f from %.2f, %.2f)" % (bb["w"], bb["h"], x1 - x0, y1 - y0, x0, y0))

@@ -537,13 +537,23 @@ def field_problems(X, f, skip_cor=()):
             continue
         if net == "GND" and clayer(c) == "inner1":
             continue
+        hv_ = "PV" in c["id"] or float((intent().get(cnet(c)) or {}).get("v", 0) or 0) > HV_V      # round 13 (review M4): PV-voltage copper keeps 0.5 mm (PACKING.md R10.1)
         for k in c["rects"]:
             if gap(r, rr(k)) < SPACE - 1e-6:
                 out.append("through the %s copper of %s (%s)" % (clayer(c), c["id"], cnet(c)))
                 break
+            if hv_ and gap(r, rr(k)) < 0.5 - 1e-6:
+                out.append("%.2f mm from the PV-voltage copper of %s (0.5 needed)" % (gap(r, rr(k)), c["id"]))
+                break
     for g in X.fields:
         if g is not f and g["net"] != net and gap(r, rr(g)) < SPACE - 1e-6:
             out.append("meets via field %s" % g.get("id", "?"))
+        elif g is not f and g.get("id") != f.get("id") and g["net"] == net and ov(r, rr(g), 1e-4):      # round 13 (review M5): two fields of one net on the same place cannot both hold their vias
+            out.append("overlaps via field %s of the same net by %.2f x %.2f mm: their vias cannot both be there" % (g.get("id", "?"), min(r[2], rr(g)[2]) - max(r[0], rr(g)[0]), min(r[3], rr(g)[3]) - max(r[1], rr(g)[1])))
+    for p in X.P.values():      # round 13 (review C1): a via field of another net may not stand in a power lane a module declares (vias go through every layer)
+        for z in getattr(p, "lanes", []):
+            if z["net"] != net and gap(r, z["r"]) < SPACE - 1e-6:
+                out.append("in the power lane '%s' (%s, %s) of %s" % (z["name"], z["net"], z["layer"], p.id))
     for p in X.P.values():
         if net != "GND" and p.side == "bottom" and ov(r, p.box):
             out.append("in the underside box of %s" % p.id)
@@ -563,6 +573,11 @@ def end_info(X, c, end):
     p = X.P.get(e.get("module"))
     if p is None:
         return ("none", None, None, None)
+    if "lane" in e:      # round 13: the end stands on a power lane the module declares
+        z = next((z for z in getattr(p, "lanes", []) if z["name"] == e["lane"] and z["net"] == cnet(c) and gap(z["r"], rk) < 1e-6), None)
+        if z is None:
+            return ("port", None, None, None)
+        return ("lane", ((rk[0] + rk[2]) / 2, (rk[1] + rk[3]) / 2), (p, None), z)
     if "net" in e:
         cand = [(pt_rect(d["x"], d["y"], rk), q, d) for q in p.parts for d in q["pads"] if d["net"] == e["net"] and (not e.get("ref") or q["ref"] == e["ref"])]
     else:
@@ -614,6 +629,10 @@ def check_fields(X):
                     bad.append("%s: %s end names a via field that is not in the layout" % (c["id"], end))
                 elif d["net"] != net or d.get("amps", 0) < amps - 1e-6 or gap(rr(d), rk) > 1.0:
                     bad.append("%s: via field %s at its %s end is of %s for %.1f A, %.1f mm from the corridor" % (c["id"], d.get("id"), end, d["net"], d.get("amps", 0), gap(rr(d), rk)))
+                continue
+            if kind == "lane":
+                if d["layer"] != layer and not any(z["layer"] == layer for z in pq[0].lanes if z["name"] == d["name"]) and not has_field(net, amps, pt, rk):
+                    bad.append("%s (%s, %.1f A) ends on the %s lane '%s' of %s and has no via field of %d vias within %.0f mm" % (c["id"], layer, amps, d["layer"], d["name"], pq[0].id, math.ceil(amps / VIA_A - 1e-9), FIELD_NEAR))
                 continue
             if kind == "smd":
                 side_layer = "top" if pq[0].side == "top" else "bottom"
@@ -939,7 +958,74 @@ def check_channels(X):
         t = terms(n) or [(0, (0, 0))]
         return max(c[1][0] for c in t) - min(c[1][0] for c in t) + max(c[1][1] for c in t) - min(c[1][1] for c in t)
     unrouted, routes = [], {}
-    for n in sorted(free_nets, key=hp):
+    # round 13 (review M2): the routes are SAVED in the layout (`routes`: net -> [[layer, cx, cy, dx, dy] track edges, ["via", cx, cy, layer a, layer b]]) and
+    # VALIDATED here on this grid: every edge free, no grid edge over its capacity, every terminal of the net joined. A layout without them is routed here as
+    # before (so `channels` still says whether routes exist) and FAILS `routes`. scripts/floorplan_gen*.py save what this router finds (X.routes_out).
+    saved = X.L.get("routes")
+    st = X.route_state = dict(n_free=len(free_nets), n_saved=0, bad=[])
+    if saved is not None:
+        for n in sorted(free_nets, key=hp):
+            t = terms(n)
+            if not t:
+                continue
+            if n not in saved:
+                st["bad"].append("no saved route for %s" % n)
+                unrouted.append("%s (no saved route)" % n)
+                continue
+            par = {}
+
+            def fnd(a):
+                while par.setdefault(a, a) != a:
+                    par[a] = par[par[a]]
+                    a = par[a]
+                return a
+            why, es = None, []
+            for e in saved[n]:
+                if e[0] == "via":
+                    _, x, y, la, lb = e
+                    if not (0 <= x < cn and 0 <= y < cm and la in LAYERS and lb in LAYERS and abs(LAYERS.index(la) - LAYERS.index(lb)) <= 2):
+                        why = "a via off the grid"
+                        break
+                    if not ((freec[lb][y][x] >= 4 and freec[la][y][x] >= 1) or (freec[la][y][x] >= 4 and freec[lb][y][x] >= 1)):
+                        why = "a via at Xb %.0f, Yb %.0f where the layers have no free cell" % (gox + (x + 0.5) * GRID, goy + (y + 0.5) * GRID)
+                        break
+                    par[fnd((la, (x, y)))] = fnd((lb, (x, y)))
+                else:
+                    l, x, y, dx, dy = e
+                    e = (l, x, y, dx, dy)
+                    if cap.get(e, 0) <= 0:
+                        why = "a track on %s at Xb %.0f, Yb %.0f where no track fits" % (l, gox + (x + 0.5) * GRID, goy + (y + 0.5) * GRID)
+                        break
+                    es.append(e)
+                    par[fnd((l, (x, y)))] = fnd((l, (x + dx, y + dy)))
+            if why is None:
+                groups = []
+                if n in partly:
+                    groups.append(sorted(seed(n, t)[0]))
+                groups += [sorted(escape(u)) for u in t]
+                for gcells in groups:
+                    for c_ in gcells[1:]:
+                        par[fnd(gcells[0])] = fnd(c_)
+                if len({fnd(gc[0]) for gc in groups if gc}) > 1:
+                    why = "its saved route does not join all %d ends of the net" % len(groups)
+            if why is None:
+                for e in es:
+                    used[e] = used.get(e, 0) + 1
+                routes[n] = es
+                st["n_saved"] += 1
+            else:
+                st["bad"].append("saved route of %s: %s" % (n, why))
+                unrouted.append("%s (saved route invalid: %s)" % (n, why))
+        over = [e for e, u in used.items() if u > cap.get(e, 0)]
+        if over:
+            e = over[0]
+            st["bad"].append("%d grid edges carry more saved routes than tracks fit (first: %s at Xb %.0f, Yb %.0f: %d routes, %d tracks)" % (len(over), e[0], gox + (e[1] + 0.5) * GRID, goy + (e[2] + 0.5) * GRID, used[e], cap.get(e, 0)))
+            bad_c.append("saved routes exceed the channel capacity on %d grid edges" % len(over))
+        for n in saved:
+            if n not in free_nets:
+                pass      # a saved route of a net that now has a lane: ignored
+    X.routes_out = {}
+    for n in (sorted(free_nets, key=hp) if saved is None else []):
         t = terms(n)
         if not t:
             continue
@@ -1002,9 +1088,13 @@ def check_channels(X):
                 if e:
                     used[e] = used.get(e, 0) + 1
                     path_edges.append(e)
+                else:
+                    X.routes_out.setdefault(n, []).append(["via", s[1][0], s[1][1], s2[0], s[0]])
                 s = s2
             tree.add(s)
         routes[n] = path_edges
+        X.routes_out.setdefault(n, [])
+        X.routes_out[n] += [list(e) for e in path_edges]
     for u in unrouted:
         bad_c.append("no free channel for " + u)
     full = [e for e, u in used.items() if u >= cap.get(e, 0)]
@@ -1244,11 +1334,16 @@ def check_under_parts(X):
         len(under), ", ".join(p.id for p in under) or "none", UNDER_HAZ_GAP)), []
 
 
+LAST_CTX = None
+
+
 def run(L, P, W, H, O=None):
     """All fifth-round checks: ([(name, bad, okmsg)], [report lines])."""
-    X = Ctx(L, P, W, H, O)
+    global LAST_CTX
+    import pack_checks6 as c6
+    X = LAST_CTX = Ctx(L, P, W, H, O)
     res, lines = [], []
-    for fn in (check_flow, check_leads, check_fields, check_under, check_quiet, check_spacing, check_channels, check_metal, check_posts, check_under_parts, check_lid_steps):
+    for fn in (c6.check_flow, check_leads, check_fields, check_under, check_quiet, check_spacing, check_channels, check_metal, check_posts, check_under_parts, check_lid_steps):
         r, ln = fn(X)
         res += r if isinstance(r, list) else [r]
         lines += ln

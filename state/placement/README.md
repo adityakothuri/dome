@@ -15,14 +15,14 @@ Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library
 | `b01_charger_a` | B01 | 102 | 74.3 x 47.0 | 3494 | 2321 | 66 % | 12.0 (C104) | C104 12.0, C105 12.0, C106 12.0, C107 12.0, C101 12.0, C102 12.0, C103 12.0 | a of b01_charger |
 | `b01_ts2` | B01 | 13 | 17.9 x 6.5 | 115 | 75 | 65 % | 1.1 (U102) | none |  |
 | `b02_pv` | B02 | 8 | 15.3 x 16.7 | 256 | 174 | 68 % | 2.8 (D201) | none |  |
-| `b03_bar` | B03 | 23 | 31.0 x 18.6 | 578 | 309 | 54 % | 8.6 (JP601) | none |  |
+| `b03_bar` | B03 | 23 | 28.0 x 22.8 | 638 | 309 | 48 % | 8.6 (JP601) | none |  |
 | `b03_in` | B03 | 30 | 22.7 x 25.5 | 578 | 411 | 71 % | 15.0 (F301) | F301 15.0 | used 2 times |
 | `b03_ntc` | B01 | 1 | 7.0 x 6.6 | 46 | 46 | 100 % | 4.2 (J101) | none | used 2 times |
 | `b04_port` | B04 | 40 | 32.6 x 18.4 | 601 | 392 | 65 % | 4.2 (J402) | none | used 2 times |
 | `b04_shared` | B04 | 21 | 26.4 x 8.6 | 227 | 144 | 64 % | 1.4 (U463) | none |  |
 | `b07_aon` | B07 | 24 | 25.3 x 16.8 | 425 | 283 | 67 % | 4.5 (L701) | none |  |
-| `b08_mcu` | B08 | 54 | 36.3 x 25.2 | 916 | 394 | 43 % | 2.2 (U802) | none |  |
-| `b10_pi_a` | B10 | 32 | 29.1 x 27.1 | 790 | 426 | 54 % | 4.0 (L1001) | none | a of b10_pi |
+| `b08_mcu` | B08 | 54 | 30.0 x 25.2 | 758 | 394 | 52 % | 2.2 (U802) | none |  |
+| `b10_pi_a` | B10 | 32 | 26.0 x 27.1 | 705 | 426 | 60 % | 4.0 (L1001) | none | a of b10_pi |
 | `b11_pi_sig` | B11 | 24 | 24.0 x 9.9 | 237 | 147 | 62 % | 8.6 (JP1001) | none |  |
 | `b12_boost_a` | B12 | 54 | 56.0 x 29.4 | 1648 | 1088 | 66 % | 12.0 (C1234) | C1234 12.0, C1235 12.0 | a of b12_boost |
 | `b12_switch` | B12 | 24 | 26.3 x 14.5 | 381 | 249 | 65 % | 2.5 (D1201) | none |  |
@@ -33,7 +33,9 @@ Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library
 | `conn_pi` | B10 | 1 | 26.2 x 13.7 | 358 | 358 | 100 % | 8.8 (J1001) | none |  |
 | `conn_pv` | B02 | 1 | 14.8 x 22.2 | 330 | 330 | 100 % | 10.0 (J201) | J201 10.0 |  |
 | `conn_spare` | B13 | 1 | 8.2 x 13.7 | 112 | 112 | 100 % | 8.8 (J1301) | none | used 2 times |
-| `conn_starlink` | B12 | 2 | 11.2 x 20.7 | 231 | 218 | 95 % | 8.8 (J1201) | none |  |
+| `conn_starlink` | B12 | 2 | 11.2 x 20.7 | 231 | 218 | 95 % | 8.8 (J1201) | none | microfit4 of conn_starlink |
+| `conn_starlink_dir` | B12 | 9 | 14.7 x 29.9 | 440 | 304 | 69 % | 10.0 (J1201) | J1201 10.0 | dir of conn_starlink |
+| `conn_starlink_mf2` | B12 | 2 | 6.7 x 32.1 | 215 | 208 | 97 % | 10.0 (J1201) | J1201 10.0 | mf2 of conn_starlink |
 | `ui_audiomoth` | B14 | 14 | 30.5 x 12.9 | 393 | 262 | 66 % | 4.2 (J1401) | none |  |
 | `ui_button` | B17 | 11 | 12.0 x 14.3 | 171 | 114 | 67 % | 4.2 (J1701) | none |  |
 | `ui_coin` | B08 | 1 | 23.4 x 17.5 | 410 | 410 | 100 % | 4.2 (BT901) | none |  |
@@ -52,16 +54,16 @@ Fill = courtyard sum / bounding box. Mega prompt 19.1 budgets courtyard sum x 1.
 | P1 | 270 | `b04_port` | 601 | 588 | underestimated 2.2 times (short by 331 mm2) |
 | P2 | 270 | `b04_port` | 601 | 588 | underestimated 2.2 times (short by 331 mm2) |
 | AON | 130 | `b07_aon` | 425 | 424 | underestimated 3.3 times (short by 295 mm2) |
-| PI5V | 320 | `b10_pi_a`, `b11_pi_sig` | 1027 | 859 | underestimated 3.2 times (short by 707 mm2) |
+| PI5V | 320 | `b10_pi_a`, `b11_pi_sig` | 942 | 859 | underestimated 2.9 times (short by 622 mm2) |
 | SLSW | 300 | `b12_switch` | 381 | 374 | underestimated 1.3 times (short by 81 mm2) |
 | SL | 600 | `b12_boost_a` | 1648 | 1633 | underestimated 2.7 times (short by 1048 mm2) |
-| MCU | 400 | `b08_mcu`, `b04_shared` | 1143 | 807 | underestimated 2.9 times (short by 743 mm2) |
+| MCU | 400 | `b08_mcu`, `b04_shared` | 985 | 807 | underestimated 2.5 times (short by 585 mm2) |
 | MCU2 + BTN | 330 | `ui_coin`, `ui_usb`, `ui_audiomoth`, `ui_env`, `ui_button` | 1481 | 1725 | underestimated 4.5 times (short by 1151 mm2) |
 | SP | 280 | `b13_spares` | 448 | 436 | underestimated 1.6 times (short by 168 mm2) |
 | SHT | 30 | `b15_sht40` | 7 | 10 | overestimated (23 mm2 spare) |
-| **Total** | **4020** | | **11512** | **11188** | 2.9 times |
+| **Total** | **4020** | | **11269** | **11188** | 2.8 times |
 
-Connector groups (not in the region needs; the floorplan counts 1330 mm2 for 'connectors and their set-back strips'): `conn_battery` 259 mm2 on the board; `conn_dock` 162 mm2 on the board; `conn_pi` 475 mm2 on the board; `conn_pv` 374 mm2 on the board; `conn_spare` 112 mm2 on the board; `conn_starlink` 231 mm2 on the board. Sum 1612 mm2.
+Connector groups (not in the region needs; the floorplan counts 1330 mm2 for 'connectors and their set-back strips'): `conn_battery` 259 mm2 on the board; `conn_dock` 162 mm2 on the board; `conn_pi` 475 mm2 on the board; `conn_pv` 374 mm2 on the board; `conn_spare` 112 mm2 on the board; `conn_starlink` 231 mm2 on the board; `conn_starlink_dir` 484 mm2 on the board; `conn_starlink_mf2` 236 mm2 on the board. Sum 2331 mm2.
 
 Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (references, supervisor, buffer for both ports) is counted with the MCU region because it is quiet analogue. The floorplan total in state/floorplan.md is 4420 mm2; the independent check (state/CRITIC/2026-11-29_floorplan.md C3) estimated about 9100 mm2 by the x 1.5 rule.
 
@@ -99,11 +101,11 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - Nothing at battery voltage or 3.3 V may sit inside or cross this box (52 V next to low-voltage nets, CRITIC 5b).
 - High-current ports: PV_CONN_P from J201 circuit 3 on W (7.3 A, 3.1 mm); PV_NEG from J201 circuit 1 on W (7.3 A, 3.1 mm); PV_POS to the charger (and the always-on solar leg) on E (7.3 A, 3.1 mm); GND on inside (W) (7.3 A, 3.1 mm)
 
-**`b03_bar`** (B3 / B5 / B6 bank bar: shunt + battery monitor, bus TVS, load disconnect. The battery-A input stages join on the bar)
-- N side: the bank nodes of both battery-A input stages onto the bank bar, 7 A each.
-- W edge: VBAT_SYS from the charger (8 A, 3.5 mm) onto the shunt's S pad; the port feeds (12 A each) leave from the bar.
-- E / S: VLOAD to the Starlink switch and the Pi buck.
-- High-current ports: BAT_BANK (bank bar; the input stages land on it from N, the port feeds leave from it) on N (15 A, 8.3 mm); VBAT_SYS from the charger on W (8 A, 3.5 mm); VLOAD on S (12 A, 6.1 mm); GND (star point at the hub) on S (15 A, 8.3 mm)
+**`b03_bar`** (B3 / B5 / B6 bank bar: 15 A bank lane, shunt + battery monitor, bus TVS, load disconnect. The battery-A input stages join on the lane)
+- N side: the bank nodes of both battery-A input stages onto the bank lane, 7 A each: stage 1 over the shunt's bank pad (W end), stage 2 at the E end.
+- W edge: VBAT_SYS from the charger (8 A, 3.5 mm) onto the shunt's S pad; the port feeds (12 A each) leave from the lane's two ends.
+- S: VLOAD (lane 'vload') to the Starlink switch and the Pi buck.
+- High-current ports: BAT_BANK (bank lane; the input stages land on it from N, the port feeds leave from it) on W (15 A, 8.3 mm); VBAT_SYS from the charger on W (8 A, 3.5 mm); VLOAD on S (12 A, 6.1 mm); GND (star point at the hub) on E (15 A, 8.3 mm)
 
 **`b03_in`** (B3 battery-A input stage (one per pack): fuse over the battery header, LM74502 reverse-block FET pair up to the stage's bank node, bypass, enable loop)
 - N side: battery + from this pack's header straight below the fuse's W pad, 7 A.
@@ -133,7 +135,7 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 **`b10_pi_a`** (B10 Pi 5 V buck + ideal diode, shallow: VLOAD in N, output chain folded W under the inductor, 5 V out S at the header)
 - N side: VLOAD from the load disconnect (2.7 A, 0.8 mm), entering at the input capacitor row.
 - S side: +5V_PI to the Pi harness header (5 A, 1.8 mm) at the W end; the module stands directly behind conn_pi (drop budget in calcs/pi_rail.md).
-- High-current ports: VLOAD on N (2.7 A, 0.8 mm); +5V_PI on S (5 A, 1.8 mm); GND on S (5 A, 1.8 mm)
+- High-current ports: VLOAD on N (2.7 A, 0.8 mm); +5V_PI on S (5 A, 1.8 mm); GND on N (5 A, 1.8 mm)
 
 **`b11_pi_sig`** (B10 / B11 Pi harness signal cluster: I2C isolating switch, HAT ID EEPROM, pull-ups, shutdown stage, force-on jumper)
 - Beside conn_pi (the harness signals are slow: I2C, ID, heartbeat); JP1001 is a 8.6 mm header and needs access from above.
@@ -181,6 +183,14 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - S side must be a board edge with 19.85 mm of free room past it (BOARD_SHAPE_REQUIREMENTS section 2); a rest under the board behind the plug group, but not under the pin rows.
 - High-current ports: SL_OUT on N (2.2 A, 0.6 mm); GND on N (2.2 A, 0.6 mm)
 
+**`conn_starlink_dir`** (Starlink header GROUP, direct from the battery (PROVISIONAL, round 13): Mini-Fit Jr 2 circuit right-angle, output TVS, isolation link, 4.7 uF, sense divider + clamp, test pads)
+- S side must be a board edge with 19.90 mm of free room past it (BOARD_SHAPE_REQUIREMENTS section 2); a rest under the board behind the plug group, but not under the pin rows.
+- High-current ports: SL_VIN (switch output onto the link's pad 1) on N (6 A, 2.4 mm); GND on inside (W) (6 A, 2.4 mm)
+
+**`conn_starlink_mf2`** (Starlink header group (PROVISIONAL, round 12): Mini-Fit Jr 2 circuit right-angle + output TVS behind it)
+- S side must be a board edge with 19.90 mm of free room past it (BOARD_SHAPE_REQUIREMENTS section 2); a rest under the board behind the plug group, but not under the pin rows.
+- High-current ports: SL_OUT on N (6 A, 3.25 mm); GND on W (6 A, 3.25 mm)
+
 **`ui_audiomoth`** (AudioMoth port: lead header, Pi USB data header, VBUS switch)
 - J1401 at the end where the AudioMoth lead arrives; J1402 takes the USB data cable from a Pi USB socket; 7.3 mm mated height, finger room above.
 
@@ -226,7 +236,7 @@ Area = polygon through the copper centroid of each part's pads on the net it sha
 | FUSE_2410 | 6.10 x 2.60 x 2.60 | 7.38 x 3.66 | NOT FOUND | 0451010.MRL: '2410 package per the stock listing; dimensions page not read' (connectors.md slot 10.3): 6.1 x 2.6 from the size code, height assumed; courtyard 7.38 x 3.66 = KiCad footprint Fuse_Littelfuse-NANO2-451_453 (state/footprints.json) | 1 parts: F201 |
 | C7343 | 7.30 x 4.30 x 2.80 | 8.82 x 4.80 | EST | 10tpb150ml.md section 1: D3L 7.3 x 4.3 x 2.8 (p.1); land not in the sheet: courtyard read from the KiCad library file Capacitor_Tantalum_SMD/CP_EIA-7343-31_Kemet-D (8.82 x 4.8), footprint choice not yet in footprints.json | 1 parts: C1403 |
 | PTS526 | 5.20 x 5.20 x 1.50 | 7.50 x 5.70 | EST | pts526.md section 1 / 9: body 5.2 +/-0.2 square, 6.4 over the leads, 1.5 high; land figures 7 (overall) and 3.7 row pitch + 0.7 pad (p.2), attribution to confirm on the page | 2 parts: SW1801 SW1802 |
-| TP2 | 7.68 x 2.60 x 0.00 | 8.18 x 3.10 | EST | load pad pair: two plated holes at 5.08 mm, pad 2.6 mm (intent note of TP111 / TP1001 / TP1202, 30 Nov), NOT populated; courtyard = pads + 0.25 (a fitted terminal block would be 11.17 x 10.81) | 3 parts: TP1001 TP111 TP1202 |
+| TP2 | 7.68 x 2.60 x 0.00 | 8.18 x 3.10 | EST | load pad pair: two plated holes at 5.08 mm, pad 2.6 mm (intent note of TP111 / TP1001 / TP1202, 30 Nov), NOT populated; courtyard = pads + 0.25 (a fitted terminal block would be 11.17 x 10.81) | 4 parts: TP1001 TP111 TP1202 TP1222 |
 | LINK3 | 6.50 x 3.25 x 0.78 | 12.70 x 3.90 | EST | JP1201: three CSS2H pads in a row (pads 3.40 across x 1.80 along, 3.40 between inner edges: css2h-2512k-2l00f.md section 9), the two link positions sharing the centre pad: 2 x 5.2 + 1.8 = 12.2 long [calc]; footprint not drawn yet | 1 parts: JP1201 |
 
 GENERIC = chip size taken from the package code in the intent value text; no datasheet file in the repo gives that chip size. EST = the datasheet file gives the body but not the land or height. NOT FOUND = the part itself is TBD in the intent or its dimensions page was not read.

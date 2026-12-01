@@ -19,7 +19,7 @@ lm74502.md section 9 (p.19, Figure 11-1 p.20); ina228.md section 9 (p.39, Figure
 from modlib import Module, pad_at, STAGE2
 
 DEPTH, ESTRIP = 26.0, 3.5   # input stage: depth of the module and width of the part strip E of the FET column
-BARH = 3.4        # bank bar lane depth (layer_count.md: top + bottom copy, 3.4 mm each per 12 A port feed)
+BARH = 8.3        # bank lane depth, round 13: 15 A on ONE outer 1 oz layer (trace_widths.md line 7: 8.3 mm). Was 3.4 with an undrawn bottom copy (CRITIC 2026-11-30_layout_G1 C1)
 
 
 def put(m, ref, x, yr, net, toward, why):
@@ -92,63 +92,71 @@ def stage():
 
 
 def bar():
-    m = Module("b03_bar", "B03", "B3 / B5 / B6 bank bar: shunt + battery monitor, bus TVS, load disconnect. The battery-A input stages join on the bar")
+    """Round 13 (CRITIC 2026-11-30_layout_G1 C1): the bank bar is a DECLARED power lane, 8.3 mm of top copper for 15 A on one layer (trace_widths.md
+    line 7), across the whole N side of the module. The shunt hangs under it with its bank pad IN the lane (the bank node), the TVS likewise at the far
+    end; the load exit is a declared 6.1 mm lane (12 A row) from the load FET's drain to the S edge. Width 28.0: stage 1's bank node lands on the lane
+    directly over the shunt's bank pad, stage 2's at the lane's far end (23 mm of 8.3 mm copper between the two packs' landings)."""
+    m = Module("b03_bar", "B03", "B3 / B5 / B6 bank bar: 15 A bank lane, shunt + battery monitor, bus TVS, load disconnect. The battery-A input stages join on the lane")
     B = lambda x0, yr0, x1, yr1: (x0, -yr1, x1, -yr0)
-    put(m, "R501", 2.0, 4.0, "BAT_BANK", "N", "bank shunt UPRIGHT at the W end of the bank bar: N pad BAT_BANK = the bar's W end, S pad VBAT_SYS where the charger output lands from the W edge")
+    WB = 28.0
+    m.lane("bar", 0.0, -BARH, WB, 0.0)
+    put(m, "R501", 1.95, BARH - 0.2 - 0.9 + 2.6, "BAT_BANK", "N", "bank shunt UPRIGHT under the W end of the bank lane: N pad BAT_BANK inside the lane = the bank node, S pad VBAT_SYS where the charger output lands from the W edge")
     r5 = m.rect("R501")
     m.parts["R501"]["x"] = round(m.parts["R501"]["x"] - r5[0], 3)      # against the W edge
     r5 = m.rect("R501")
-    WB = 31.0
-    m.lane("bar", r5[2], -BARH, WB, 0.0)
-    m.extra["bank_bar"] = dict(note="free lane for the bank bus, top copper with a copy on the bottom (layer_count.md): module frame of this file (x, yr)", x0=round(r5[2], 2), x1=WB, yr0=0.0, yr1=BARH)
-    ky = (pad_at(m, "R501", "BAT_BANK")[1] + pad_at(m, "R501", "VBAT_SYS")[1]) / 2
-    m.next("U501", (r5[2], ky - 0.1, r5[2], ky + 0.1), "E", 0.3, 0, 0, "battery monitor directly beside the shunt, sense pins facing the shunt: Kelvin pair straight, 0.3 mm, not crossing the bank bar")
-    u5 = m.rect("U501")
-    if u5[3] > -BARH - 0.05:      # keep the monitor under the bar lane
-        m.parts["U501"]["y"] = round(m.parts["U501"]["y"] - (u5[3] + BARH + 0.05), 3)
-        u5 = m.rect("U501")
-    rowy = max(-u5[1], -r5[1]) + 0.3 + 2.9
-    put(m, "Q601", 3.62, rowy, "VBAT_SYS", "W", "load-disconnect FET, bus side: drain (VBAT_SYS) W at the system node under the shunt's S pad, source E")
+    sy = pad_at(m, "R501", "VBAT_SYS")[1]
+    put(m, "Q601", r5[2] + 0.3 + 3.62, -sy, "VBAT_SYS", "W", "load-disconnect FET, bus side: drain (VBAT_SYS) W directly beside the shunt's system pad, source E")
     q6 = m.rect("Q601")
-    if q6[0] < 0:
-        m.parts["Q601"]["x"] = round(m.parts["Q601"]["x"] - q6[0], 3)
+    if q6[3] > -BARH - 0.3:      # under the lane
+        m.parts["Q601"]["y"] = round(m.parts["Q601"]["y"] - (q6[3] + BARH + 0.3), 3)
         q6 = m.rect("Q601")
-    put(m, "Q602", q6[2] + 0.3 + 3.62, rowy, "VLOAD", "E", "load-disconnect FET, load side: source W against Q601's source, drain (VLOAD) E = the load exit")
+    put(m, "Q602", q6[2] + 0.3 + 3.62, -m.parts["Q601"]["y"], "VLOAD", "E", "load-disconnect FET, load side: source W against Q601's source, drain (VLOAD) E = the load exit")
     q62 = m.rect("Q602")
-    put(m, "D301", max(u5[2], q62[2]) + 0.4 + 3.35, BARH + 0.05 + 4.9, "BAT_BANK", "N", "battery bus TVS upright E of the load FET row: bank pad N on the bank bar, ground pad S")
+    vl = pad_at(m, "Q602", "VLOAD")
+    put(m, "D301", WB - 3.35, BARH - 0.2 - 1.25 + 3.4, "BAT_BANK", "N", "battery bus TVS upright under the E end of the bank lane: bank pad N inside the lane, ground pad S")
     d3 = m.rect("D301")
     jx = (q6[2] + q62[0]) / 2
+    DEPTH = 23.0
     m.next("U601", (jx - 0.1, q6[1], jx + 0.1, q6[1]), "S", 0.1, 0, 0, "load-disconnect controller directly under the common-source junction (Figure 11-1)")
     m.next("C602", "U601", "E", 0, 90, 0, "VS bypass at pin 5 (layout item 1)", align="lo")
     m.next("C601", "U601", "S", 0, 0, 0, "charge-pump capacitor at pins 4 / 5")
+    # load exit lane: 6.1 mm (12 A row of trace_widths.md) from the load FET's drain tab straight to the S edge, E of the controller's bypass capacitor
+    LX0 = round(max(vl[0] - 2.1, m.rect("C602")[2] + 0.1), 2)
+    LY1 = round(vl[1] + 2.69, 2)      # N edge of the drain tab (pad 4.25 x 5.39)
+    m.lane("vload", LX0, -DEPTH, LX0 + 6.1, LY1)
     m.decouple("C602", "U601", "5 VS", "W", 2.0)
     m.decouple("C601", "U601", "4/5 VCAP-VS", "N", 2.0)
-    u6 = m.rect("U601")
-    depth = max(-m.rect(r)[1] for r in m.parts if not r.startswith("_")) + 0.0
-    allz = B(0.0, BARH + 0.05, WB, depth)
+    ky = (pad_at(m, "R501", "BAT_BANK")[1] + pad_at(m, "R501", "VBAT_SYS")[1]) / 2
+    m.next("U501", "R501", "S", 0.3, 90, 0, "battery monitor directly under the shunt, sense pins facing it: Kelvin pair from the shunt's inner pad edges straight down, not crossing the bank lane", align="lo")
+    u5 = m.rect("U501")
+    allz = B(0.0, BARH + 0.3, WB, DEPTH)
+    pour(m, ["JP601"], [allz], "force-on jumper (MCU-008)", (WB - 3.0, -DEPTH + 2.0))
     m.fill(["C502"], allz, "VS bypass AT pin 6 (ina228 layout item 2)", None, pad_at(m, "U501", 6))
     m.decouple("C502", "U501", "6 VS", "W", 2.0)
-    pour(m, ["C501", "R502", "R503"], [allz], "INA228 input filter at the IC end of the Kelvin pair", ((u5[0] + u5[2]) / 2, u5[1] - 0.8))
-    pour(m, ["R603", "C603", "R601", "R602", "TP601"], [allz], "gate slew parts RG / Cdvdt, LOAD_EN pull-down, force-on series resistor, VLOAD test pad", (q62[2] + 2.5, q62[1]))
-    pour(m, ["TP302", "D302"], [allz], "BAT_BANK test pad, leakage-return Schottky: at the bar", (d3[2] + 2.0, -BARH - 1.5))
-    pour(m, ["R504", "TP501", "TP305"], [allz], "ALERT pull-up, VBAT_SYS and ground test pads by the monitor", (u5[2] + 1.0, u5[1] - 2.0))
-    pour(m, ["JP601"], [allz], "force-on jumper (MCU-008)", (WB - 3.0, -depth + 2.0))
+    pour(m, ["C501", "R502", "R503"], [allz], "INA228 input filter at the IC end of the Kelvin pair", ((u5[0] + u5[2]) / 2, u5[3] + 0.8))
+    pour(m, ["R603", "C603", "R601", "R602", "TP601"], [allz], "gate slew parts RG / Cdvdt, LOAD_EN pull-down, force-on series resistor, VLOAD test pad: W of the load lane by the controller (the charge-pump node 3 mm or more from the jumper header's pads)", (LX0 - 1.0, q62[1] - 3.0))
+    pour(m, ["TP302", "D302"], [allz], "BAT_BANK test pad, leakage-return Schottky: at the lane", (d3[0] - 2.0, -BARH - 1.5))
+    pour(m, ["R504", "TP501", "TP305"], [allz], "ALERT pull-up, VBAT_SYS and ground test pads by the monitor", (u5[2] + 1.0, u5[1] - 1.0))
     m.unblock()
+    m.box_extra = [(0.0, -BARH, WB, 0.0)]
     bx = m.box(list(m.parts))
+    bx = (min(bx[0], 0.0), bx[1], max(bx[2], WB), 0.0)
+    m.keepout("LANE name=bank net=BAT_BANK amps=15 layer=top dir=x node=R501 :: bank bar: 8.3 mm of top copper for 15 A on one layer (trace_widths.md line 7); the stages' bank nodes land on it from N, the port feeds leave from it", 0.0, -BARH, WB, 0.0)
+    m.keepout("LANE name=vload net=VLOAD amps=12 layer=top dir=y node=Q602 :: load exit: 6.1 mm of top copper (12 A row of trace_widths.md) from the load FET's drain tab to the S edge", LX0, bx[1], LX0 + 6.1, LY1)
     nb = pad_at(m, "R501", "BAT_BANK")
-    m.port("BAT_BANK (bank bar; the input stages land on it from N, the port feeds leave from it)", nb[0], nb[1], "N", 15, 8.3, "VBAT bus 15 A: 8.3 mm on one layer, 4.1 mm on each of two (trace_widths.md); the bar is 3.4 mm on top + bottom per 12 A port feed")
+    m.port("BAT_BANK (bank lane; the input stages land on it from N, the port feeds leave from it)", nb[0], 0.0, "N", 15, 8.3, "VBAT bus 15 A: 8.3 mm on one layer (trace_widths.md line 7): the declared lane 'bank'")
     ns = pad_at(m, "R501", "VBAT_SYS")
     m.port("VBAT_SYS from the charger", bx[0], ns[1], "W", 8, 3.5, "charger output to hub 8 A: 3.5 mm; lands on the shunt's system pad at the W edge")
-    vl = pad_at(m, "Q602", "VLOAD")
-    m.port("VLOAD", vl[0], bx[1], "S", 12, 6.1, "VLOAD 12 A (_shared.yaml); 12 A row of trace_widths.md: 6.1 mm; leaves at the E end of the load FET row")
+    m.port("VLOAD", LX0 + 3.05, bx[1], "S", 12, 6.1, "VLOAD 12 A (_shared.yaml); 12 A row of trace_widths.md: 6.1 mm: the declared lane 'vload'")
     gd = pad_at(m, "D301", "GND")
     m.port("GND (star point at the hub)", gd[0], gd[1], "S", 15, 8.3)
     m.port("I2C_A / INA_ALERT_N / LOAD_EN, +3V3_AON", m.parts["U501"]["x"], bx[1], "S")
     m.note("lm74502.md section 9 (p.19) and Figure 11-1 (p.20); ina228.md section 9 (p.39), Figure 10-1: Kelvin connection, bypass at VS / GND, sense traces straight from the shunt pads to pins 10 / 9.")
     m.note("Seventh round: bank bar module. BAT_BANK gains the second stage's Q322 drain, Q323 source and R326 pad 1 (two_pack_a.md section 6); up to 14 A at the bank node from the two packs.")
-    m.need("N side: the bank nodes of both battery-A input stages onto the bank bar, 7 A each.")
-    m.need("W edge: VBAT_SYS from the charger (8 A, 3.5 mm) onto the shunt's S pad; the port feeds (12 A each) leave from the bar.")
-    m.need("E / S: VLOAD to the Starlink switch and the Pi buck.")
+    m.note("Round 13: lane 8.3 mm (was 3.4 mm with a bottom copy that was never drawn); the lanes are declared as keep-outs 'LANE ...' and tested by scripts/pack_checks6.py.")
+    m.need("N side: the bank nodes of both battery-A input stages onto the bank lane, 7 A each: stage 1 over the shunt's bank pad (W end), stage 2 at the E end.")
+    m.need("W edge: VBAT_SYS from the charger (8 A, 3.5 mm) onto the shunt's S pad; the port feeds (12 A each) leave from the lane's two ends.")
+    m.need("S: VLOAD (lane 'vload') to the Starlink switch and the Pi buck.")
     return m
 
 

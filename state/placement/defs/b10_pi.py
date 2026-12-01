@@ -30,11 +30,13 @@ def build(variant="a"):
     co = m.box(["C1002", "C1003", "C1004"])
     m.next("JP1002", co, "W", 0.3, 180, 0, "isolation link in the buck output, in line W of the output capacitors, buck pad E (16.4)", align="hi")
     m.next("Q1001", "JP1002", "W", 0.3, 180, 0, "ideal-diode FET in line after the link: source (buck side) E, drain (+5V_PI) W", align="hi")
-    m.next("C1005", "Q1001", "W", 0.2, 90, 0, "Pi-side bulk at the FET drain, at the exit to the harness header (Figure 12-1 COUT on the VOUT plane)", align="lo")
     m.next("U1002", "Q1001", "N", 0.2, 90, 0, "ideal-diode controller against the FET: ANODE / GATE / CATHODE short to source / gate / drain (lm74700 layout items 1, 4, 5)")
     m.next("C1013", "U1002", "W", 0, 90, 0, "charge-pump capacitor VCAP to ANODE at pin 1 (lm74700 layout item 3)", align="lo")
     m.next("C1017", "U1002", "E", 0, 90, 0, "ANODE capacitor at pin 3", align="lo")
     m.next("C1006", "C1017", "E", 0, 270, 0, "CATHODE capacitor beside pin 4")
+    # round 13 (CRITIC 2026-11-30_layout_G1 H3, box 1.85 x the courtyards): the Pi-side bulk stands N of the controller group over the FET's drain end
+    # (was W of the FET, a 3.2 mm column of its own down the whole module); the dummy-load pads stand in the free corner over the inductor's output end
+    m.next("C1005", m.box(["U1002", "C1013"]), "N", 0.2, 90, 0, "Pi-side bulk on the VOUT plane over the FET's drain end, + pad toward the drain and the exit (Figure 12-1 COUT)", align="lo")
     m.decouple("C1010", "U1001", "8/9 VIN-PGND", "N", 2.0)
     m.boot("U1001", 7, "R1006", "C1011", 3.0)
     m.decouple("C1013", "U1002", "1 VCAP", "W", 2.0)
@@ -42,9 +44,10 @@ def build(variant="a"):
     an = ["C1012", "R1001", "R1003", "R1002", "R1020", "R1005", "C1001", "R1004", "R1007", "R1022", "R1008"]
     m.flow(an, u[0] - 6.05, u[3], 6.0, "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up")
     ab = m.box(an)
-    m.fill(["TP1001"], (m.rect("C1005")[0], m.rect("U1002")[3] + 0.3, lr[0] - 0.3, ab[1] - 0.3), "dummy-load pads on the buck side of the link (not populated), W of the inductor; fed from the link's buck pad", 0, (lr[0] - 5, lr[1] + 6))
+    m.fill(["TP1001"], (m.rect("C1016")[2] + 0.2, lr[3] + 0.2, max(lr[2], m.rect("C1016")[2] + 8.0), m.rect("C1016")[3]), "dummy-load pads on the buck side of the link (not populated), over the inductor's output end (PI_5V_BUCK pad)", None, (lr[2], lr[3] + 1.5))
     bx = m.box(list(m.parts))
-    c5 = m.rect("C1005")
+    dq = pad_at(m, "Q1001", "D")
+    m.keepout("LANE name=p5 net=+5V_PI amps=5 layer=top dir=y node=Q1001 :: +5V_PI exit: 4.0 mm of top copper from the ideal-diode FET's drain tab to the S edge (pi_rail.md line 45: 2 mohm each way)", m.rect("Q1001")[0] + 0.3, bx[1], m.rect("Q1001")[0] + 4.3, m.rect("Q1001")[1] + 2.5)
     m.port("VLOAD", m.parts["C1009"]["x"], bx[3], "N", 2.7, 0.8, "load bus to the Pi buck 2.7 A: 0.8 mm on 1 oz outer")
     m.port("+5V_PI", pad_at(m, "Q1001", "D")[0], bx[1], "S", 5, 1.8, "Pi 5.1 V rail 5 A: 1.8 mm; straight down from the FET drain / C1005 to J1001")
     m.port("GND", m.parts["C1016"]["x"], bx[3], "N", 5, 1.8, "PGND at the input capacitors; the return of the 5 V rail runs in the plane to the harness header's ground pins")
