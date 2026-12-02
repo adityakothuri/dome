@@ -652,3 +652,20 @@ Today's circuit: 6 to 15 A between A1 and A2 at 0.5 V difference on the zero-ohm
 ## F-79 (2026-12-01): critic on the pack-isolation study: class right, design as drawn NOT FIT (0 critical, 5 high, 9 medium, 6 low)
 Report: `state/CRITIC/2026-12-01_pack_isolation.md`. A1 (two rails, ideal diode each way per pack) is the only class that meets "never" with the MCU dead; no simpler sound class found; LM74700 figures check at the datasheet. Not fit as drawn: H1 the BQ25756 sits on a rail with no battery for part of every day with 196 to 231 uF where TI's EVM guide (p.9) asks for 2000 uF without a battery; restart 2 to 4 times a second after termination (critic's arithmetic); no link back to today's wiring. H2 a reversed pack inside the D-017 windows pulls CHG_BUS and the charger's SRN / FB pins below ground through the charge diode FET's body diode; not calculated. H3 the placeholder FET BSC014N06NS breaks three LM74700 selection rules (datasheet p.17): RDS(on) 2 to 10 times under the window, Vth 3.3 V max against 2.5 V, 10 x Ciss against the 0.1 uF VCAP. H4 no area shown for 32 parts and five power nets. H5 three blocks and six calcs to redo. Medium: M1 the charger feeds the LOWEST pack node, so with packs apart the fullest pack carries the load while all charge current enters the emptiest; M2 INA228 no longer reads charge current; M5 idle case A worst 1067 uA even with gating. Checker: `pack_isolation.py` has fixed-prose conclusions and no assertions. Not verified: charger behaviour on a floating rail (bench only).
 Next: `calcs/pack_isolation_a1.md` to close H1 to H4 on paper (real FET, reversed-plug calc, fallback link to today's topology, bulk capacitance, a packed module); then critic again; Adi's choice of class is owed.
+
+## F-80  Packing round 18 on outline V6 (envelope v5): no pass, D 96 at 32 of 34  (2026-12-01)
+Checker output: `out/V6_D94_check.txt`, `out/V6_D96_check.txt`, `out/V6_D98_check.txt`; layouts `state/placement/layout_V6_D*.json`; handoff `state/placement/ROUND18_HANDOFF.md`.
+- D 96: FAIL (corridors, shared nets). Only signal lanes fail: P2_NTC_ADC lane 300 mm for a 117 mm run, I2C_A does not reach the humidity sensor, I2C_PI and P2_VBUF/P2_VDIV have no lane. `flow` and `inside` pass: Starlink round trip 14.38 of 15.0 mohm, PV_CONN_P 1.93 of 2.38, +5V_PI 1.39 out / 1.13 back.
+- D 94: FAIL, 29 of 34 (overlap, access, corridors, shared nets, metal). D 98: FAIL, 30 of 34.
+- Four posts differ from the envelope's 14. Dock R header starts at Xb 69.04, outside a 73.5..147 stretch.
+- Not done: PACKING.md Round 18 section, `out/V6_positions.txt`, seeded faults, independent critic, D below 94.
+Worker run stopped early at Adi's request to close the session. PLC-001 not passing.
+
+## F-81  Pack isolation A1 follow-up: critic items narrowed, not all closed  (2026-12-01)
+`state/calcs/pack_isolation_a1.py` (43 checks) and `.md` ("Status at stop" at top). Not reviewed by a critic.
+- H3 closed on paper: NTMFS5C670NLT1G (C179626) for the four charge diodes and A1/A2 discharge diodes; BSC027N06LS5ATMA1 (C2802513) for the two dock discharge diodes (`state/datasheets/bsc027n06ls5.md`; footprint not checked). Light-load gate stability is a bench item.
+- H1 open: charger start and restart on a battery-less rail are bench only. Fallback: link JP102 (CHG_BUS to VBAT_SYS) plus one link across each discharge diode restores today's circuit.
+- H2 open: with the charger rail up, a reversed pack takes BQ25756 SRN/SRP outside absolute limits for 6 to 19 us; survival cannot be shown. Today's circuit does the same for 0.1 to 2 ms.
+- H4 open: 16 placements per connection, 72 in all, about 1,544 to 1,765 mm2 placed (7 to 8 % of the board), not the 824 mm2 estimated earlier. Wings only about 1,000 mm2. No module packed.
+- Idle 537 uA typical / 1,094 uA worst. Several figures not grounded at a datasheet page; listed in the status section.
+- For Adi: all four connections or wings only; accept "unplug the panel before changing an A pack"; hold the A1 netlist until a charger EVM bench run.

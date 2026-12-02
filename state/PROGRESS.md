@@ -139,3 +139,17 @@ Honest gaps: no pass on the real outline yet; `state/GATE1_SUMMARY.md` sections 
 Schedule: Gate 1 is due Dec 2. AT RISK: it needs the v4 packing result, a critic pass, the netlist changes Adi must approve, and his sign-off.
 Requirements: 0/172
 Next: (1) take in round 15 (layout_V4_*): re-run the checker myself, independent critic, send CAD the five answers of exchange 62; (2) rewrite GATE1_SUMMARY sections 4 and 7; (3) STOP at HUMAN GATE 1. No schematic capture or placement before sign-off in `state/DECISIONS.md`.
+
+## Iteration 10  (2026-12-01)
+Target: a passing floorplan on the frozen envelope (PLC-001); packs must not charge each other (D-024)
+Changed:
+- Envelope v4 then v5 (frozen, 22,010 mm2, 14 posts) received; packing rounds 15 to 18 (F-73 to F-75, F-80). Best: `layout_V6_D96.json`, 32 of 34.
+- Reference designs studied; `state/refs/CAPTURE_CHECKLIST.md` (F-76). Four fixes proposed, not applied.
+- Whole-design critic: NOT FIT for Gate 1 (F-77). D-024 recorded; pack isolation study, critic, follow-up (F-78, F-79, F-81).
+- `pcb-critic` agent and `dome-kicad` skill written in `~/dome/dome_a_board/.claude/` (uncommitted there).
+Evidence: `out/V6_D*_check.txt`, `state/placement/ROUND18_HANDOFF.md`, `state/calcs/pack_isolation_a1.md`, `state/CRITIC/2026-12-01_*.md`, `state/CAD_SYNC.md` (to exchange 73).
+Critic: whole design NOT FIT; pack isolation as first drawn NOT FIT. Round 18 layout and the A1 follow-up not reviewed.
+Honest gaps: no floorplan passes; netlist stale (boost, one battery input) and no change approved; `scripts/intent_check.py` misses seeded faults (swapped sense pins, flipped polarity, wrong value) and rewrites the netlist file when run; GATE1_SUMMARY sections 4 and 7 stale; thermal and rating calcs not re-run after D-022; no pack or panel datasheet; CAD has not been sent the phase-1 answers.
+Schedule: Gate 1 (Dec 2) WILL SLIP; critic's estimate Dec 4 to 5, order not before Dec 8 to 9. Reported to Adi.
+Requirements: 0/172
+Next: (1) read `state/placement/ROUND18_HANDOFF.md`; finish the four signal lanes at D 96, then seeded faults, `out/V6_positions.txt`, PACKING.md Round 18, pcb-critic; send CAD the five phase-1 answers and the +1,544 to 1,765 mm2 from pack isolation; (2) pcb-critic on `pack_isolation_a1.md`; (3) fix `scripts/intent_check.py`; (4) owed calcs (VLOAD spike at Q1201, ADC_AVDD filter, thermal, ratings); (5) rewrite GATE1_SUMMARY, STOP at HUMAN GATE 1. Waiting on Adi: pack isolation scope, D-023, netlist change batch, spares and CON-007, dish bench test, pack and panel datasheets, scope or dates. No schematic capture or placement before sign-off.
