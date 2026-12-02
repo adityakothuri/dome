@@ -385,3 +385,57 @@ Read these first:
 - `pack_isolation.ideal_diodes` Q433 with U435 (ANODE pin 6, CATHODE pin 4, GATE pin 5; conducts P2_PK -> BAT_BANK). Why: calcs/pack_isolation_a2.md 1.2 table row of U435; lm74700-q1.md 2b (Table 5-1, p.3). Any FET between pack nodes and buses that is not listed here is walked as conducting both ways
 - `pack_isolation.ideal_diodes` Q434 with U436 (ANODE pin 6, CATHODE pin 4, GATE pin 5; conducts P2_PK -> BAT_BANK). Why: calcs/pack_isolation_a2.md 1.2 table row of U436; lm74700-q1.md 2b (Table 5-1, p.3). Any FET between pack nodes and buses that is not listed here is walked as conducting both ways
 - `pack_isolation.ideal_diodes` Q435 with U437 (ANODE pin 6, CATHODE pin 4, GATE pin 5; conducts CHG_BUS -> P2_PK). Why: calcs/pack_isolation_a2.md 1.2 table row of U437; lm74700-q1.md 2b (Table 5-1, p.3). Any FET between pack nodes and buses that is not listed here is walked as conducting both ways
+
+### H9 of the V4 review (2 Dec, later): R23 made closed-world. Rows of `pack_isolation` added or changed
+
+Not committed; nothing here is approved. Finding H9 of `state/CRITIC/2026-12-02_v4_netlist_and_rules.md`: the old R23 walked only parts named R, JP, F, L and diodes with A / K pins, and two table edits silenced it. R23 in `scripts/intent_rules.py` is rewritten; no block file and no `_shared.yaml` was touched. Outputs: `overnight/checks/intent_rules_v4c.txt`, `overnight/checks/intent_seed_faults_v4c.txt`.
+
+Counts: rule failures 42 -> 42, the same 42 lines (R2 6, R4 4, R6 21, R8 5, R11 2, R12 2, R15 1, R18 1); R23 has no FAIL on the real netlist. Seeded faults 126 of 126 -> 155 of 155 (29 new: W01 to W14 = the reviewer's, Y01 to Y15 = added), on the block files and on the synthetic KiCad netlist; 10 blind spots as before; 12 self-tests pass. `intent_check.py --check` PASS.
+
+What the rule does now, in the script (not rows): every fitted part with two or more pins conducts between its pins unless its pin names make it a FET, diode or transistor, or it is a confirmed ideal diode, or it has a row below. The walk stops at GND only (fixed in the script). The packs are found in the netlist (power circuits of every connector whose role starts with battery / pack / B-pack) and `packs` must name exactly those. On every run each row of the table is deleted or edited in turn (77 edits today) and an edit that gives no FAIL is itself a FAIL.
+
+Read these first:
+
+1. **The BQ25756 row (U101) rests on pin types, not on a datasheet sentence.** `bq25756.md` has nothing on whether the logic pins (1 SCL, 2 SDA, 3 INT, 4 STAT1, 5 STAT2, 6 PG, 7 CE) conduct to the power pins. The row takes them as not conducting. If they are taken as conducting, R23 reports all 12 pack pairs: bank, INA228 (walked worst case) or any other part on +3V3_AON, the MCU, CHG_CE_N, the charger, CHG_BUS, the next pack's charge diode. That path is topology only (a 3.3 V rail does not charge a 12 V pack), but the rule has no voltage in it. Every run prints this as a NOTE. Needs a look at the datasheet's functional block diagram or a bench check with the rail down.
+2. **Three more rows carry a real claim** (with the part walked worst case instead, R23 reports 3 to 6 pack pairs, all through +3V3_AON): U401 / U431 (LM74502: EN/UVLO and OV do not conduct to VS / SRC), U402 / U432 (INA186: inputs do not conduct to VS / OUT / REF), U464 (TLV8802: inputs conduct into V+ only, never out of it). Each cites the page. The other rows (U301, U321, U601, U501, J301, J321, J201) make no claim: the part is walked as conducting between all its pins and there is still no path.
+3. **No exemption for capacitors or TVS parts.** They are walked as conductors, and the board still shows no pack-to-pack path. `non_conducting` exists as a form and is empty.
+4. **Packs are recognised by the role text of the connector.** A KiCad netlist without the Description field fails every pack as "not a battery connector" (stated limit).
+
+Changed (13 rows):
+
+- `stop_nets: [GND]`: text unchanged, meaning changed. The script no longer reads it as where to stop; it must equal `[GND]` or R23 fails. Reason: adding BAT_BANK here silenced the rule (H9).
+- `ideal_diodes` Q305 / U302: added `vcap: 1, gnd: 2, en: 3, cvcap: C306, ren: R314, en_from: VLOAD, en_tp: TP308`. Pins: `lm74700-q1.md` 2b (Table 5-1, p.3); parts and feed: `pack_isolation_a2.md` 1.2 bullets, 1.3 B03 lines. So the gate, pump and EN nets and the GND pin are checked.
+- `ideal_diodes` Q306 / U303: same fields, C307, R315, VLOAD, TP309. Same sources.
+- `ideal_diodes` Q307 / U304: same fields, C308, R316, CHG_BUS, TP310. Same sources.
+- `ideal_diodes` Q325 / U322: same fields, C326, R334, VLOAD, TP328. Same sources (stage 2 = copy).
+- `ideal_diodes` Q326 / U323: same fields, C327, R335, VLOAD, TP329. Same sources.
+- `ideal_diodes` Q327 / U324: same fields, C328, R336, CHG_BUS, TP330. Same sources.
+- `ideal_diodes` Q403 / U405: same fields, C410, R421, VLOAD, TP405. `pack_isolation_a2.md` 1.3 B04 lines.
+- `ideal_diodes` Q404 / U406: same fields, C411, R422, VLOAD, TP406. Same.
+- `ideal_diodes` Q405 / U407: same fields, C412, R423, CHG_BUS, TP407. Same.
+- `ideal_diodes` Q433 / U435: same fields, C440, R451, VLOAD, TP435. Same.
+- `ideal_diodes` Q434 / U436: same fields, C441, R452, VLOAD, TP436. Same.
+- `ideal_diodes` Q435 / U437: same fields, C442, R453, CHG_BUS, TP437. Same.
+
+Added (17 rows and one empty table):
+
+- `controller: {part: LM74700QDBV, pins: 6, joined: [[1, 5, 6]]}`: inside of every LM74700. VCAP, GATE and ANODE are one node (pump from ANODE p.13, GATE to VCAP or ANODE p.14, p.15). CATHODE and EN are not joined: 2.2 uA and 3 uA (p.7, p.15), counted as leakage.
+- `other_sources` J201.1: PV return, PV_NEG. A source, not a pack (`connectors.md` 3.3, D-014). Needed because every connector power circuit in reach of a pack must be a pack or be named.
+- `other_sources` J201.3: PV +, PV_CONN_P. Same reason, same source.
+- `other_sources` J1201.2: Starlink output, SL_OUT (D-022, D-027). A load. A source plugged into that header is not covered.
+- `non_conducting: {classes: [], parts: {}}`: empty on purpose (item 3 above).
+- `classified` U101 (BQ25756): power, sense, gate-drive and analog pins joined as one node; pins 1 to 7 not joined. Marked `inferred` (item 1 above).
+- `classified` U301 (LM74502, A1 stage): all pins joined, worst case. No claim.
+- `classified` U321 (LM74502, A2 stage): same row as U301.
+- `classified` U601 (LM74502, load disconnect): same row as U301.
+- `classified` U401 (LM74502, dock 1): pins 4, 5, 6, 8 joined (VCAP to VS p.11, GATE from the pump p.13, GATE to SRC when off p.11, p.12); 1 EN/UVLO and 7 OV not joined (3 uA sink p.12, 110 nA p.6).
+- `classified` U431 (LM74502, dock 2): same row as U401.
+- `classified` U402 (INA186, dock 1): pins 7, 8 joined (one shunt); the rest not joined (bias current 3 nA maximum, p.5).
+- `classified` U432 (INA186, dock 2): same row as U402.
+- `classified` U464 (TLV8802): inputs 2, 3, 5, 6 conduct one way into V+ (pin 8); outputs 1, 7 joined to V+. "Input terminals are diode-clamped to the power-supply rails" (p.4). Its two inputs sit on the dividers of both docks, so this row is what keeps dock 1 and dock 2 apart in the walk.
+- `classified` U501 (INA228): all pins joined, worst case. No claim.
+- `classified` J301 (battery A header): all four circuits joined, worst case. No claim.
+- `classified` J321 (battery A2 header): same row as J301.
+- `classified` J201 (PV header): all circuits joined, worst case. No claim.
+
+Removed: none. The header comment of the table is rewritten to describe the closed world.
