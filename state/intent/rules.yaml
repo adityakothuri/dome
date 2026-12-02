@@ -970,8 +970,16 @@ not_covered:
 # rule ... each pack feeds the loads through its own ideal diode and is charged through its own ideal diode, and no common bidirectional bus joins the
 # packs'; confirmed in D-028 item 1. The walk starts at each pack's + terminal and follows every fitted conducting part of the default build: links,
 # fuses, inductors, shunts and resistors of ANY value both ways; every FET and transistor both ways (taken as on) EXCEPT a listed ideal diode, which
-# conducts source to drain only and only if its controller is wired to it as listed; diodes anode to cathode. It stops at stop_nets. Reaching another
+# conducts source to drain only and only if its controller is wired to it as listed; diodes anode to cathode. Reaching another
 # pack's + terminal is a FAIL. There is no accepted resistance: a path through resistors fails too.
+# CLOSED WORLD since 2 Dec 2026 (critic 2026-12-02_v4_netlist_and_rules.md H9): the walk no longer follows a list of part kinds. EVERY fitted part with two or
+# more pins conducts between its pins unless it is (a) a FET, diode or transistor (read from its pin names), (b) a listed ideal-diode FET whose controller has
+# ALL SIX pins where the row puts them (gate net = FET gate + GATE pin and nothing else; VCAP net = VCAP pin + its capacitor, capacitor to ANODE; GND pin on GND;
+# EN net = EN pin + its resistor + its test pad, resistor to en_from), (c) a part exempted in `non_conducting` (none today: capacitors are walked as conductors too) or (d) a part with a row in `classified` that says
+# which of its pins conduct inside. A part with three or more pins and no row, on a pack node, a bus or any net that can feed a pack, is a FAIL and is walked as
+# conducting between all its pins. Three things are fixed in intent_rules.py and NOT read from this table: the walk stops at GND only (stop_nets below may only
+# repeat that); the packs are found in the netlist (the power circuits of every connector whose role starts with 'battery' / 'pack' / 'B-pack') and `packs` must
+# name exactly those; a part nobody classified conducts. Every run also deletes or edits each row of this table in turn and fails if one such edit gives no FAIL.
 pack_isolation:
   source: "DECISIONS.md D-026 item 2 and D-028 item 1; calcs/pack_isolation_a2.md 1.1 (circuit), 1.2 (controller pin table), 4.2 (level 0 = as built: 'no pack can charge another'); lm74700-q1.md section 2b (Table 5-1, p.3) and the gate-driver modes (p.14: reverse current protection, FET off, body diode blocks)"
   stop_nets: [GND]
@@ -982,16 +990,63 @@ pack_isolation:
     P1: {terminal: J401.2, node: P1_PK, source: "connectors.md slot 2 lines 163, 164 (circuit 2 = PORT+)"}
     P2: {terminal: J431.2, node: P2_PK, source: "as P1"}
   # anode / cathode / gate = controller pin numbers (lm74700-q1.md 2b, Table 5-1 p.3: 6 ANODE, 4 CATHODE, 5 GATE). from / to = calcs/pack_isolation_a2.md 1.2 table.
+  # Added 2 Dec 2026 (H9), every row: vcap / gnd / en = the other three pins of the same table (1 VCAP, 2 GND, 3 EN; the DBV package has six pins and no pad, p.3);
+  # cvcap = the capacitor from VCAP to ANODE, ren / en_from = the EN resistor and the net that feeds it, en_tp = the test pad on EN
+  # (calcs/pack_isolation_a2.md 1.2 first bullet: 'each Dd from VLOAD through its own 10 k; each Dc from CHG_BUS through its own 10 k', 'a clip from its EN pad';
+  # second bullet: 'No 0 ohm part in any gate line and no gate-to-source resistor'; part names: 1.3 change list, component and net lines of B03 / B04).
   ideal_diodes:
-    - {fet: Q305, ctrl: U302, anode: 6, cathode: 4, gate: 5, from: PK_A1, to: BAT_BANK}   # A1 discharge a
-    - {fet: Q306, ctrl: U303, anode: 6, cathode: 4, gate: 5, from: PK_A1, to: BAT_BANK}   # A1 discharge b
-    - {fet: Q307, ctrl: U304, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: PK_A1}   # A1 charge
-    - {fet: Q325, ctrl: U322, anode: 6, cathode: 4, gate: 5, from: PK_A2, to: BAT_BANK}   # A2 discharge a
-    - {fet: Q326, ctrl: U323, anode: 6, cathode: 4, gate: 5, from: PK_A2, to: BAT_BANK}   # A2 discharge b
-    - {fet: Q327, ctrl: U324, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: PK_A2}   # A2 charge
-    - {fet: Q403, ctrl: U405, anode: 6, cathode: 4, gate: 5, from: P1_PK, to: BAT_BANK}   # dock 1 discharge a
-    - {fet: Q404, ctrl: U406, anode: 6, cathode: 4, gate: 5, from: P1_PK, to: BAT_BANK}   # dock 1 discharge b
-    - {fet: Q405, ctrl: U407, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: P1_PK}   # dock 1 charge
-    - {fet: Q433, ctrl: U435, anode: 6, cathode: 4, gate: 5, from: P2_PK, to: BAT_BANK}   # dock 2 discharge a
-    - {fet: Q434, ctrl: U436, anode: 6, cathode: 4, gate: 5, from: P2_PK, to: BAT_BANK}   # dock 2 discharge b
-    - {fet: Q435, ctrl: U437, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: P2_PK}   # dock 2 charge
+    - {fet: Q305, ctrl: U302, anode: 6, cathode: 4, gate: 5, from: PK_A1, to: BAT_BANK, vcap: 1, gnd: 2, en: 3, cvcap: C306, ren: R314, en_from: VLOAD, en_tp: TP308}   # A1 discharge a
+    - {fet: Q306, ctrl: U303, anode: 6, cathode: 4, gate: 5, from: PK_A1, to: BAT_BANK, vcap: 1, gnd: 2, en: 3, cvcap: C307, ren: R315, en_from: VLOAD, en_tp: TP309}   # A1 discharge b
+    - {fet: Q307, ctrl: U304, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: PK_A1, vcap: 1, gnd: 2, en: 3, cvcap: C308, ren: R316, en_from: CHG_BUS, en_tp: TP310}   # A1 charge
+    - {fet: Q325, ctrl: U322, anode: 6, cathode: 4, gate: 5, from: PK_A2, to: BAT_BANK, vcap: 1, gnd: 2, en: 3, cvcap: C326, ren: R334, en_from: VLOAD, en_tp: TP328}   # A2 discharge a
+    - {fet: Q326, ctrl: U323, anode: 6, cathode: 4, gate: 5, from: PK_A2, to: BAT_BANK, vcap: 1, gnd: 2, en: 3, cvcap: C327, ren: R335, en_from: VLOAD, en_tp: TP329}   # A2 discharge b
+    - {fet: Q327, ctrl: U324, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: PK_A2, vcap: 1, gnd: 2, en: 3, cvcap: C328, ren: R336, en_from: CHG_BUS, en_tp: TP330}   # A2 charge
+    - {fet: Q403, ctrl: U405, anode: 6, cathode: 4, gate: 5, from: P1_PK, to: BAT_BANK, vcap: 1, gnd: 2, en: 3, cvcap: C410, ren: R421, en_from: VLOAD, en_tp: TP405}   # dock 1 discharge a
+    - {fet: Q404, ctrl: U406, anode: 6, cathode: 4, gate: 5, from: P1_PK, to: BAT_BANK, vcap: 1, gnd: 2, en: 3, cvcap: C411, ren: R422, en_from: VLOAD, en_tp: TP406}   # dock 1 discharge b
+    - {fet: Q405, ctrl: U407, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: P1_PK, vcap: 1, gnd: 2, en: 3, cvcap: C412, ren: R423, en_from: CHG_BUS, en_tp: TP407}   # dock 1 charge
+    - {fet: Q433, ctrl: U435, anode: 6, cathode: 4, gate: 5, from: P2_PK, to: BAT_BANK, vcap: 1, gnd: 2, en: 3, cvcap: C440, ren: R451, en_from: VLOAD, en_tp: TP435}   # dock 2 discharge a
+    - {fet: Q434, ctrl: U436, anode: 6, cathode: 4, gate: 5, from: P2_PK, to: BAT_BANK, vcap: 1, gnd: 2, en: 3, cvcap: C441, ren: R452, en_from: VLOAD, en_tp: TP436}   # dock 2 discharge b
+    - {fet: Q435, ctrl: U437, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: P2_PK, vcap: 1, gnd: 2, en: 3, cvcap: C442, ren: R453, en_from: CHG_BUS, en_tp: TP437}   # dock 2 charge
+  # Inside of an LM74700 (2 Dec 2026, H9). joined = pins taken as one node, both ways. ANODE powers the device and its charge pump (lm74700-q1.md section 6, p.13);
+  # VCAP is the pump output, referenced to ANODE (2b row 1, p.3); GATE is connected to VCAP in full conduction and to ANODE when off or reverse (section 5 gate
+  # driver modes, p.14, p.15). Not joined: CATHODE (sink current 2.2 uA maximum, p.7), EN (3 uA sink, p.15), GND. Those two currents are leakage: not walked (stated limit).
+  controller:
+    part: LM74700QDBV
+    pins: 6
+    joined: [[1, 5, 6]]
+    source: "lm74700-q1.md section 2b (Table 5-1, p.3), section 5 (CATHODE sink current p.7; gate driver modes p.14, p.15), section 6 (powered from ANODE, p.13)"
+  # Power circuits of connectors that a pack can reach or that can feed a pack, and that are NOT packs (2 Dec 2026, H9). A connector circuit of that kind with no row
+  # here and no row in `packs` is a FAIL. A connector whose role names a battery cannot be listed here.
+  other_sources:
+    J201.1: "PV string return, PV_NEG (connectors.md 3.3 line 238, DECISIONS D-014: circuit 1 = PV-). A source, not a pack"
+    J201.3: "PV string +, PV_CONN_P (connectors.md 3.3 line 238, DECISIONS D-014: circuit 3 = PV+). A source, not a pack: it feeds the charger, which is meant to charge every pack"
+    J1201.2: "Starlink dish output, SL_OUT, behind the LM74910 switch (DECISIONS D-022 item 1, D-027; B12_starlink.yaml J1201 role). A load. NOT covered: something that sources current plugged into this header"
+  # Parts that do not conduct DC (2 Dec 2026, H9). EMPTY ON PURPOSE: with every capacitor, TVS, pad pair and 2-circuit header of the board walked as a conductor
+  # there is still no path from one pack to another, so no exemption is needed and none is given (the run's table self-test fails a row that changes nothing).
+  # Form, if one is ever needed: classes: [{name: capacitor, ref_prefix: C, value: capacitance, source: "..."}] (reference C + number AND a value in pF / nF / uF),
+  # parts: {REF: {nets: [NET1, NET2], source: "..."}} (a 2-pin part, valid only while it sits on exactly those two nets).
+  non_conducting:
+    classes: []
+    parts: {}
+  # Parts with three or more pins on a pack node, a bus or a net that can feed a pack (2 Dec 2026, H9). joined = groups of pins taken as ONE node, both ways;
+  # oneway = [from pin, to pin]; every pin pair not named is declared non-conducting on the source given. pins = pin count of the part; part = start of its part number.
+  # 'inferred' marks a row that rests on the pin TYPES of the datasheet table and not on a sentence about the inside of the part: printed as a NOTE on every run.
+  classified:
+    U101: {part: BQ25756, pins: 37, joined: [[8, 9, 10, 11, 12, 13, 14, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36]],
+           inferred: "BQ25756 pins 1 to 7 (SCL, SDA, INT, STAT1, STAT2, PG, CE) are taken as not conducting to the power and analog pins; the datasheet note has no sentence on that",
+           source: "bq25756.md section 2 pin table (p.3 to p.5). Every power, sense, gate-drive and analog pin is taken as one node (worst case, not a datasheet claim; reverse mode 5.8 p.30 is inside it). Not joined: 1 SCL (I), 2 SDA (IO), 3 INT, 4 STAT1, 5 STAT2, 6 PG (open-drain outputs: they sink to PGND, p.3), 7 CE (logic input, 6 V absolute maximum, p.6); 15, 16, 31 NC; 17, 22, 37 PGND"}
+    U301: &lm74502all {part: LM74502, pins: 8, joined: all, source: "taken as conducting between ALL its pins (worst case; no claim about its inside is made, and none is needed: the walk finds no path even so). lm74502.md section 2 pin table (Table 5-1, p.3) for the pin count"}
+    U321: *lm74502all
+    U601: *lm74502all
+    U401: &lm74502 {part: LM74502, pins: 8, joined: [[4, 5, 6, 8]],
+           source: "lm74502.md section 2 pin table (Table 5-1, p.3): VCAP (4) is the charge pump output, capacitor to VS (5) (p.11); GATE (6) is driven from the pump through a 60 uA source (p.13) and is internally connected to SRC (8) when the device is off (p.11, p.12). Not joined: 1 EN/UVLO (input, 3 uA sink, p.12), 7 OV (input, leakage 110 nA maximum, p.6), 2 GND, 3 N.C"}
+    U431: *lm74502
+    U402: &ina186 {part: INA186, pins: 8, joined: [[7, 8]],
+           source: "ina186.md section 2 pin table (Table 5-1, p.3): 7 IN+ and 8 IN- are the two ends of one shunt, taken as one node (worst case). Not joined to the rest: input bias current 0.5 nA typical, 3 nA maximum (p.5); 6 NC 'no internal connection' (p.3)"}
+    U432: *ina186
+    U464: {part: TLV8802, pins: 8, joined: [[1, 7, 8]], oneway: [[3, 8], [5, 8], [2, 8], [6, 8]],
+           source: "tlv8802.md section 2 pin table and absolute maximum note 3 (p.4): 'Input terminals are diode-clamped to the power-supply rails', so each input (2, 3, 5, 6) conducts INTO V+ (8) when it is above the rail (the rail-down case of tlv8802.md concern 2) and never out of it; outputs 1, 7 taken as joined to V+ (worst case). Input to input: bias current +/-100 fA typical (p.5), no path. 4 = V- = GND"}
+    U501: {part: INA228, pins: 10, joined: all, source: "taken as conducting between ALL its pins (worst case; no claim about its inside is made, and none is needed: the walk finds no path even so). ina228.md section 2 pin table (p.3) for the pin count"}
+    J301: &batthdr {part: "Molex 39-30-1040", pins: 4, joined: all, source: "taken as conducting between ALL its pins (worst case; no claim about its inside is made, and none is needed: the walk finds no path even so). calcs/battery_input_stage.md pin table lines 82 to 85: circuit 3 is the pack + (the terminal the walk starts from), 1 the pack - on GND, 2 and 4 the plug loop"}
+    J321: *batthdr
+    J201: {part: "Molex 39-30-1060", pins: 6, joined: all, source: "taken as conducting between ALL its pins (worst case; no claim about its inside is made, and none is needed: the walk finds no path even so). connectors.md 3.3 line 238 and DECISIONS D-014: the PV string sits between circuit 1 (PV-) and circuit 3 (PV+); circuits 2, 4, 5, 6 are empty"}

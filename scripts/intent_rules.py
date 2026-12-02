@@ -72,12 +72,26 @@ Rules (one function each; ids are stable):
                  return, and the maximum zener voltage under the absolute maximum of that pin
   R23 packiso    pack isolation (DECISIONS D-026 item 2, 'packs must not be ABLE to charge each other'): in the
                  default build no pack terminal can be reached from another pack terminal along conducting parts.
-                 A listed ideal-diode FET conducts source to drain only, and only while its controller is wired to
-                 it as the LM74700 pin table says (ANODE = source, CATHODE = drain, GATE = gate); any other FET or
-                 transistor conducts both ways (worst case: on); a diode conducts anode to cathode; fitted links,
-                 fuses, inductors and resistors conduct both ways. So every pack-to-pack path that exists on the
-                 board must cross at least one ideal diode against its direction, in each direction (two opposing
-                 ideal diodes). Also: every FET on a pack node or a listed bus that is an ideal diode must be listed
+                 CLOSED WORLD (critic 2026-12-02 v4 H9): every fitted part with two or more pins conducts between
+                 its pins, whatever its reference and pin names, unless it is
+                   - a FET (D to S both ways, taken as on; the gate does not conduct), a transistor (all three pins),
+                     a diode with A / K pins (anode to cathode; a zener or TVS both ways);
+                   - a listed ideal-diode FET: source to drain only, and only while ALL SIX controller pins are where
+                     the row puts them: ANODE = source, CATHODE = drain, GATE = gate with nothing else on the gate
+                     net, VCAP + its capacitor alone on the pump net with the capacitor to ANODE, GND on GND, EN +
+                     its resistor + its test pad alone on the EN net with the resistor to the listed feed;
+                   - exempted in rules.yaml non_conducting (empty today: capacitors are walked as conductors);
+                   - a part with three or more pins and a row in rules.yaml classified, which says which pins
+                     conduct inside it (with the datasheet line). Such a part WITHOUT a row, on a pack node, a
+                     bus or any net that can feed a pack, is a FAIL and is walked as conducting between all pins.
+                 So every pack-to-pack path that exists on the board must cross at least one ideal diode against
+                 its direction, in each direction (two opposing ideal diodes).
+                 Not read from the table (a table edit cannot switch them off): the walk stops at GND only; the
+                 packs are the power circuits of every connector whose role starts with battery / pack / B-pack,
+                 and the table must name exactly those; every other connector power circuit in reach of a pack
+                 must be listed as another source. Table self-test on every run: each pack deleted, each pack
+                 node and bus added to stop_nets, each row deleted in turn; an edit that gives no FAIL is a FAIL.
+                 Also: every FET on a pack node or a listed bus that is an ideal diode must be listed
 
 KNOWN LIMITS (also printed at the end of every run):
   - No placement: 'decoupling within 2 mm' is not checked, only presence (R9).
@@ -102,13 +116,19 @@ KNOWN LIMITS (also printed at the end of every run):
   - R11 uses declared net levels; a bidirectional TVS (pins 1, 2) has no orientation to check.
   - R12 covers the relations written in rules.yaml, not every pin of every IC (that is the 20.1 pin audit).
   - R23 is a static walk of the default build: it does not model a failed part (one shorted diode FET or one gate
-    stuck high breaks the guarantee: critic 2026-12-02 pack_isolation_a2 H1), leakage, IC-internal paths, a
-    bidirectional TVS, or a capacitor. A path through resistors of any value is a FAIL (its total resistance is
-    printed): no leakage figure is on file to accept one against (D-026 has no requirement id, critic M10).
+    stuck high breaks the guarantee: critic 2026-12-02 pack_isolation_a2 H1) or leakage (the uA figures of an IC
+    pin). The inside of an IC is what its row in rules.yaml classified says, no more: a wrong row is not caught,
+    and the BQ25756 row rests on pin types (printed as a NOTE). A part with three or more pins that touches no net
+    able to feed a pack needs no row and is not walked. Packs are recognised by the connector's role text: on a
+    KiCad netlist without the Description field every pack fails as 'not a battery connector'. A path through
+    resistors of any value is a FAIL (its total resistance is printed): no leakage figure is on file to accept
+    one against (D-026 has no requirement id, critic M10).
   - On a KiCad netlist: voltage, class and block come from the intent by name; text checks on role / note are skipped.
   - Entries marked 'block file only: NOT independently sourced' in rules.yaml guard against drift only.
 """
 import argparse
+import copy
+import heapq
 import itertools
 import math
 import re
@@ -147,6 +167,7 @@ class Ctx:
         self.mcu = R.get("mcu", "U801")
         self.rails = {k: float(v["v"]) for k, v in (R.get("rails") or {}).items()}
         self._graph = None
+        self._pins = None
 
     # ---- results
     def fail(self, rule, cls, msg):
@@ -169,7 +190,13 @@ class Ctx:
         return parse_ohms(self.value(ref))
 
     def pins(self, ref):
-        return sorted(p for p in self.seen if p.startswith(ref + "."))
+        if self._pins is None:   # index once: `seen` does not change during a run
+            self._pins = {}
+            for p in self.seen:
+                self._pins.setdefault(p.split(".")[0], []).append(p)
+            for v in self._pins.values():
+                v.sort()
+        return list(self._pins.get(ref, ()))
 
     def net_of(self, pin):
         n = self.seen.get(pin)
@@ -1120,35 +1147,90 @@ def r22_zener(c):
 
 
 # ------------------------------------------------------------------------------------------------------------ R23
-def r23_pack_isolation(c):
-    T = c.R.get("pack_isolation")
-    if not T:
-        c.fail("R23", "entry", "rules.yaml has no pack_isolation table: DECISIONS D-026 item 2 is not checked")
-        return
-    src = T["source"]
-    stop = set(T.get("stop_nets") or ["GND"])
-    packs = T["packs"]
+# Closed world (critic 2026-12-02_v4_netlist_and_rules.md H9). Three things are fixed HERE and not in rules.yaml, so that
+# no table edit can switch them off: the one net the walk stops at, the way a pack connector is recognised in the
+# netlist, and the default that a part nobody classified conducts.
+R23_RETURN = "GND"
+R23_PACK_ROLE = re.compile(r"^\s*(battery|[A-Z]-pack|pack)\b", re.I)
+R23_ZENER = re.compile(r"zener|TVS", re.I)
+
+
+def _r23_core(c, T):
+    """One run of the pack-isolation rule on table T. Reads c, writes nothing to it. Returns ([(class, message)], [note])."""
+    fails, notes = [], []
+
+    def fail(cls, msg):
+        fails.append((cls, msg))
+
+    src = T.get("source", "")
+    packs = T.get("packs") or {}
+    pin_names = lambda ref: {p.split(".")[1] for p in c.pins(ref)}
+    pins_on = lambda net: set(c.nets.get(net, {}).get("pins", [])) if net else set()
+
+    # ---- 1. the return net is fixed in code; the table may only repeat it
+    listed_stop = [str(n) for n in (T.get("stop_nets") or [])]
+    if listed_stop != [R23_RETURN]:
+        fail("entry", f"stop_nets of rules.yaml pack_isolation is {listed_stop}: the walk stops at {R23_RETURN} only (fixed in intent_rules.py) and the table "
+                      f"must say exactly [{R23_RETURN}]. Nothing else is taken as a stop")
+    stop = {R23_RETURN}
+
+    # ---- 2. the packs, derived from the netlist: the power circuits (not the return) of every connector whose role names a battery or a pack
+    derived, conn_power = {}, {}
+    for ref in sorted(c.comps):
+        if not re.match(r"J\d+$", ref):
+            continue
+        pw = [p for p in c.pins(ref) if c.net_of(p) and c.net_of(p) != R23_RETURN and c.is_power(c.net_of(p))]
+        for p in pw:
+            conn_power[p] = ref
+        if R23_PACK_ROLE.match(str(c.comps[ref].get("role", "") or "")):
+            if not any(c.net_of(p) == R23_RETURN for p in c.pins(ref)):
+                fail("design", f"battery connector {ref} has no circuit on {R23_RETURN}: the pack return is not where the walk stops")
+            for p in pw:
+                derived[p] = ref
+    table_term = {str(e["terminal"]): name for name, e in packs.items()}
+    for pin in sorted(set(derived) - set(table_term)):
+        fail("entry", f"{pin} is the + circuit of battery connector {derived[pin]} (role: '{str(c.comps[derived[pin]].get('role', ''))[:60]}') and no pack of rules.yaml "
+                      f"pack_isolation packs has it as its terminal: the pack table does not cover every battery connector of the netlist. It is walked as a pack all the same")
+    for pin in sorted(set(table_term) - set(derived)):
+        fail("entry", f"pack {table_term[pin]}: its terminal {pin} is not a power circuit of a connector whose role names a battery or a pack "
+                      f"(the netlist gives {', '.join(sorted(derived)) or 'none'}). {packs[table_term[pin]].get('source', '')}")
+    walk = dict(packs)
+    for pin in sorted(set(derived) - set(table_term)):
+        walk[f"not in the table, {derived[pin]}"] = {"terminal": pin, "source": "derived from the netlist"}
     term = {}
-    for name, e in packs.items():
+    for name, e in walk.items():
         n = c.node(e["terminal"])
         if n is None:
-            c.fail("R23", "entry" if str(e["terminal"]).split(".")[0] not in c.comps else "design", f"pack {name}: its terminal {e['terminal']} is on no net ({e['source']})")
+            fail("entry" if str(e["terminal"]).split(".")[0] not in c.comps else "design", f"pack {name}: its terminal {e['terminal']} is on no net ({e['source']})")
         elif n in term.values():
-            c.fail("R23", "design", f"pack {name}: its terminal {e['terminal']} is on net {n}, the terminal net of pack {next(k for k, v in term.items() if v == n)}: two packs on one net ({e['source']})")
+            fail("design", f"pack {name}: its terminal {e['terminal']} is on net {n}, the terminal net of pack {next(k for k, v in term.items() if v == n)}: two packs on one net ({e['source']})")
         else:
             term[name] = n
-    # ideal diodes: listed, and wired to their controller as the pin table says
-    ideal = {}
-    for d in T.get("ideal_diodes") or []:
+
+    # ---- 3. ideal diodes: listed, and every pin of the controller where the pin table puts it
+    rows = T.get("ideal_diodes") or []
+    cm = T.get("controller") or {}
+    if not cm.get("joined"):
+        fail("entry", "rules.yaml pack_isolation has no controller model (controller: part, pins, joined): the inside of the ideal-diode controllers is not classified")
+    ideal, ctl_of = {}, {}
+    seen_fet, seen_ctl = set(), set()
+    for d in rows:
         fet, ctl = d["fet"], d["ctrl"]
+        if fet in seen_fet or ctl in seen_ctl:
+            fail("entry", f"ideal diode {fet} / {ctl} is listed twice in rules.yaml pack_isolation ideal_diodes: one controller drives one FET")
+        seen_fet.add(fet)
+        seen_ctl.add(ctl)
         if fet not in c.comps or ctl not in c.comps:
-            c.fail("R23", "entry", f"ideal diode {fet} / {ctl} of rules.yaml pack_isolation is not in the netlist")
+            fail("entry", f"ideal diode {fet} / {ctl} of rules.yaml pack_isolation is not in the netlist")
             continue
+        ctl_of[ctl] = d
         s, dr, g = c.net_of(f"{fet}.S"), c.net_of(f"{fet}.D"), c.net_of(f"{fet}.G")
         a, k, gp = c.net_of(f"{ctl}.{d['anode']}"), c.net_of(f"{ctl}.{d['cathode']}"), c.net_of(f"{ctl}.{d['gate']}")
         why = []
         if not c.fitted(ctl):
             why.append(f"controller {ctl} is not fitted")
+        if not c.fitted(fet):
+            why.append(f"{fet} is not fitted")
         if s is None or s != a:
             why.append(f"{fet}.S is on {s}, {ctl}.{d['anode']} (ANODE) on {a}")
         if dr is None or dr != k:
@@ -1158,57 +1240,187 @@ def r23_pack_isolation(c):
         want_a, want_k = c.node(d["from"]), c.node(d["to"])
         if s != want_a or dr != want_k:
             why.append(f"it must conduct from {d['from']} to {d['to']}; its source is on {s} and its drain on {dr}")
+        missing = [f for f in ("gnd", "vcap", "en", "cvcap", "ren", "en_from", "en_tp") if f not in d]
+        if missing:
+            fail("entry", f"ideal diode {fet} / {ctl}: the row of rules.yaml pack_isolation ideal_diodes lacks {', '.join(missing)}: the controller's other pins are not checked")
+            why.append("its table row is incomplete")
+        else:
+            six = {str(d[f]) for f in ("anode", "cathode", "gate", "gnd", "vcap", "en")}
+            if pin_names(ctl) != six or pin_names(fet) != {"D", "G", "S"}:
+                why.append(f"{ctl} has pins {sorted(pin_names(ctl))} (the table names {sorted(six)}) and {fet} has {sorted(pin_names(fet))}: a pin that no row checks")
+            gnd = c.net_of(f"{ctl}.{d['gnd']}")
+            if gnd != R23_RETURN:
+                why.append(f"{ctl}.{d['gnd']} (GND) is on {gnd}, not on {R23_RETURN}")
+            if gp and pins_on(gp) != {f"{fet}.G", f"{ctl}.{d['gate']}"}:
+                why.append(f"gate net {gp} must hold {fet}.G and {ctl}.{d['gate']} only (no second driver, no resistor to a rail, the pump or a bus); it also holds "
+                           f"{', '.join(sorted(pins_on(gp) - {f'{fet}.G', f'{ctl}.' + str(d['gate'])})) or 'nothing'}")
+            vc, cap = c.net_of(f"{ctl}.{d['vcap']}"), d["cvcap"]
+            cap_on = [p for p in c.pins(cap) if c.net_of(p) == vc] if vc else []
+            if not vc or len(cap_on) != 1 or pins_on(vc) != {f"{ctl}.{d['vcap']}", cap_on[0]}:
+                why.append(f"charge-pump net {vc} must hold {ctl}.{d['vcap']} (VCAP) and one pin of {cap} only; it holds {', '.join(sorted(pins_on(vc))) or 'nothing'}")
+            elif not c.fitted(cap) or parse_farads(c.value(cap)) is None or c.other_net(cap, vc) != a:
+                why.append(f"charge-pump capacitor {cap} must be a fitted capacitor from VCAP to ANODE ({a}); it is '{c.value(cap).split(',')[0]}' to {c.other_net(cap, vc)}"
+                           f"{'' if c.fitted(cap) else ', not fitted'}")
+            en, ren, tp = c.net_of(f"{ctl}.{d['en']}"), d["ren"], d["en_tp"]
+            r_on = [p for p in c.pins(ren) if c.net_of(p) == en] if en else []
+            want_en = {f"{ctl}.{d['en']}", f"{tp}.1"} | set(r_on[:1])
+            if not en or len(r_on) != 1 or pins_on(en) != want_en:
+                why.append(f"EN net {en} must hold {ctl}.{d['en']} (EN), one pin of {ren} and {tp}.1 only; it holds {', '.join(sorted(pins_on(en))) or 'nothing'}")
+            elif not c.fitted(ren) or c.ohms(ren) is None or c.other_net(ren, en) != c.node(d["en_from"]):
+                why.append(f"EN resistor {ren} must be a fitted resistor from EN to {d['en_from']}; it is '{c.value(ren).split(',')[0]}' to {c.other_net(ren, en)}"
+                           f"{'' if c.fitted(ren) else ', not fitted'}")
         if why:
-            c.fail("R23", "design", f"ideal diode {fet} with controller {ctl} is not wired as an ideal diode in its listed direction: {'; '.join(why)}. "
-                                    f"It is walked as a part that conducts both ways. {d.get('source', src)}")
+            fail("design", f"ideal diode {fet} with controller {ctl} is not wired as an ideal diode in its listed direction: {'; '.join(why)}. "
+                           f"It is walked as a part that conducts both ways. {d.get('source', src)}")
         else:
             ideal[fet] = (s, dr)
-    listed = {d["fet"] for d in T.get("ideal_diodes") or []}
-    # conducting parts of the default build: (from net, to net, ref, ohm, kind)
-    edges = []
+    listed = {d["fet"] for d in rows}
 
-    def both(a, b, ref, ohm, kind):
+    # ---- 4. every fitted part with two or more pins is classified; what nobody classified conducts
+    edges, unknown, used_rows = [], [], set()
+    classified = T.get("classified") or {}
+    nonc = T.get("non_conducting") or {}
+    cap_rows = [r for r in nonc.get("classes") or [] if r.get("value") == "capacitance" and r.get("ref_prefix")]
+    nonc_parts = nonc.get("parts") or {}
+
+    def one(a, b, ref, ohm, kind):
         if a and b and a != b:
             edges.append((a, b, ref, ohm, kind))
-            edges.append((b, a, ref, ohm, kind))
+
+    def both(a, b, ref, ohm, kind):
+        one(a, b, ref, ohm, kind)
+        one(b, a, ref, ohm, kind)
+
+    def clique(ref, pins, kind):
+        ns = sorted({c.net_of(p) for p in pins} - {None})
+        for a, b in itertools.combinations(ns, 2):
+            both(a, b, ref, 0.0, kind)
+
+    def model(ref, row, kind):
+        """Edges of a multi-pin part from its row: joined = groups of pins that conduct both ways ('all' = every pin, the worst
+        case), oneway = [from pin, to pin]."""
+        have = pin_names(ref)
+        groups = [sorted(have)] if row.get("joined") == "all" else row.get("joined") or []
+        bad = sorted(({str(p) for g in groups for p in g} | {str(p) for pr in row.get("oneway") or [] for p in pr}) - have)
+        if bad:
+            return f"names pin {', '.join(bad)}, which {ref} does not have"
+        if "pins" in row and int(row["pins"]) != len(have):
+            return f"is written for {row['pins']} pins and {ref} has {len(have)}"
+        part = str(c.comps[ref].get("part", "") or "")
+        if part and row.get("part") and not part.startswith(str(row["part"])):
+            return f"is written for {row['part']} and {ref} is '{part}'"
+        for g in groups:
+            clique(ref, [f"{ref}.{p}" for p in g], kind)
+        for a, b in row.get("oneway") or []:
+            one(c.net_of(f"{ref}.{a}"), c.net_of(f"{ref}.{b}"), ref, 0.0, kind + ", one way")
+        return None
 
     for ref in sorted(c.comps):
         if c.build_state(ref) != "fitted":
             continue
-        names = {p.split(".")[1] for p in c.pins(ref)}
+        pins = c.pins(ref)
+        names = pin_names(ref)
+        if len(pins) < 2:
+            continue
+        comp = c.comps[ref]
         if {"D", "S"} <= names:
             if ref in ideal:
-                edges.append((ideal[ref][0], ideal[ref][1], ref, 0.0, "ideal diode, forward"))
+                one(ideal[ref][0], ideal[ref][1], ref, 0.0, "ideal diode, forward")
             else:
                 both(c.net_of(f"{ref}.D"), c.net_of(f"{ref}.S"), ref, 0.0, "FET, taken as on")
         elif names == {"A", "K"}:
             a, k = c.net_of(f"{ref}.A"), c.net_of(f"{ref}.K")
-            if a and k and a != k:
-                edges.append((a, k, ref, 0.0, "diode, forward"))
+            one(a, k, ref, 0.0, "diode, forward")
+            if R23_ZENER.search(f"{comp.get('value', '')} {comp.get('part', '')} {comp.get('role', '')}") or ref in (c.R.get("zener_clamps") or {}):
+                one(k, a, ref, 0.0, "zener / TVS, taken as conducting in breakdown")
         elif {"C", "E"} <= names:
-            both(c.net_of(f"{ref}.C"), c.net_of(f"{ref}.E"), ref, 0.0, "transistor, taken as on")
-        elif len(names) == 2 and re.match(r"(R|JP|F|L)\d+$", ref):
+            clique(ref, pins, "transistor, taken as on")
+        elif ref in ctl_of:
+            err = model(ref, cm, "inside of the ideal-diode controller") if cm.get("joined") else "has no model"
+            if err:
+                fail("entry", f"controller {ref}: the controller model of rules.yaml pack_isolation {err}")
+                unknown.append(ref)
+        elif ref in classified:
+            used_rows.add(ref)
+            err = model(ref, classified[ref], "inside of the part, as its row says")
+            if err:
+                fail("entry", f"{ref}: its row in rules.yaml pack_isolation classified {err}: the row does not describe this part")
+                unknown.append(ref)
+        elif len(pins) == 2:
             a, b = c.two_nets(ref)
+            if any(ref.startswith(r["ref_prefix"]) and re.match(rf"{re.escape(r['ref_prefix'])}\d+$", ref) for r in cap_rows) and parse_farads(c.value(ref)) is not None:
+                continue
+            if ref in nonc_parts:
+                used_rows.add(ref)
+                if sorted(x for x in (a, b) if x) == sorted(str(c.node(n)) for n in nonc_parts[ref].get("nets") or []):
+                    continue
+                fail("entry", f"{ref}: its row in rules.yaml pack_isolation non_conducting is written for the nets {nonc_parts[ref].get('nets')} and the part is on {a} / {b}: walked as conducting")
             o = c.ohms(ref) if ref.startswith("R") else 0.0
-            both(a, b, ref, 0.0 if o is None else o, "resistor" if ref.startswith("R") and o and o > 0.1 else "link / fuse / inductor / shunt")
+            is_r = bool(re.match(r"R\d+$", ref)) and o is not None and o > 0.1
+            kind = "resistor" if is_r else "link / fuse / inductor / shunt" if re.match(r"(R|JP|F|L)\d+$", ref) else "2-pin part with no row, taken as conducting"
+            both(a, b, ref, o if is_r else 0.0, kind)
+        else:
+            unknown.append(ref)
+    for ref in sorted((set(classified) | set(nonc_parts)) - used_rows):
+        fail("entry", f"{ref} has a row in rules.yaml pack_isolation classified / non_conducting that is not used: the part is "
+                      f"{'not in the netlist' if ref not in c.comps else 'not fitted' if c.build_state(ref) != 'fitted' else 'classified by its pins (FET, diode, transistor, controller) or has fewer than 2 pins'}")
+    for ref, row in sorted(classified.items()):
+        if row.get("inferred") and ref in used_rows:
+            notes.append(f"R23 row {ref} rests on pin types, not on a datasheet sentence about its inside: {row['inferred']}")
+
+    nodes = {c.node(e["node"]) for e in packs.values() if e.get("node")} | {c.node(b) for b in T.get("buses") or []} | set(term.values())
+    nodes |= {c.node(d[k]) for d in rows for k in ("from", "to")}
+    nodes -= {None}
+
+    def reach(starts, adj):
+        got, todo = set(starts), list(starts)
+        while todo:
+            u = todo.pop()
+            for v in adj.get(u, ()):
+                if v not in stop and v not in got:
+                    got.add(v)
+                    todo.append(v)
+        return got
+
+    flagged = []
+    while True:
+        fwd, rev = {}, {}
+        for a, b, *_ in edges:
+            fwd.setdefault(a, set()).add(b)
+            rev.setdefault(b, set()).add(a)
+        F, B = reach(term.values(), fwd), reach(term.values(), rev)
+        scope = B | nodes
+        new = [r for r in unknown if r not in flagged and any(c.net_of(p) in scope for p in c.pins(r))]
+        if not new:
+            break
+        for ref in new:
+            flagged.append(ref)
+            on = sorted({c.net_of(p) for p in c.pins(ref)} & scope)
+            comp = c.comps[ref]
+            fail("entry", f"{ref} ({str(comp.get('part') or comp.get('value') or '')[:40]}, {len(c.pins(ref))} pins) has a pin on {', '.join(on)} (a pack node, a bus, or a net "
+                          f"that can feed a pack) and is not classified in rules.yaml pack_isolation (ideal_diodes, classified): nothing is known about its inside, "
+                          f"so it is walked as conducting between all its pins")
+            clique(ref, c.pins(ref), "part with no row, taken as conducting between all its pins")
+
+    # ---- 5. the walk: lowest-resistance path from each pack terminal to every other
     out = {}
     for a, b, ref, o, kind in edges:
         out.setdefault(a, []).append((b, ref, o, kind))
     n_pairs = 0
     for x in sorted(term):
-        # lowest-resistance walk from the terminal of pack x
-        best, prev, todo = {term[x]: 0.0}, {}, [term[x]]
-        while todo:
-            todo.sort(key=lambda n: best[n])
-            u = todo.pop(0)
+        best, prev, heap, done = {term[x]: 0.0}, {}, [(0.0, term[x])], set()
+        while heap:
+            du, u = heapq.heappop(heap)
+            if u in done:
+                continue
+            done.add(u)
             for v, ref, o, kind in out.get(u, []):
                 if v in stop:
                     continue
-                if v not in best or best[u] + o < best[v] - 1e-12:
-                    best[v] = best[u] + o
+                if v not in best or du + o < best[v] - 1e-12:
+                    best[v] = du + o
                     prev[v] = (u, ref, kind)
-                    if v not in todo:
-                        todo.append(v)
+                    heapq.heappush(heap, (best[v], v))
         for y in sorted(term):
             if y == x:
                 continue
@@ -1222,17 +1434,89 @@ def r23_pack_isolation(c):
                 n = u
             text = f"{term[x]} -> " + " -> ".join(reversed(path))
             ohm = best[term[y]]
-            c.fail("R23", "design", f"pack {x} ({packs[x]['terminal']}) can charge pack {y} ({packs[y]['terminal']}): a conducting path exists in the default build"
-                                    f"{f', {ohm:g} ohm of resistors in it' if ohm > 0.1 else ', no resistor in it'}: {text}. {src}")
-    # an ideal-diode FET on a pack node that the table does not list is not checked for direction
-    nodes = {c.node(e["node"]) for e in packs.values() if e.get("node")} | {c.node(b) for b in T.get("buses") or []}
+            fail("design", f"pack {x} ({walk[x]['terminal']}) can charge pack {y} ({walk[y]['terminal']}): a conducting path exists in the default build"
+                           f"{f', {ohm:g} ohm of resistors in it' if ohm > 0.1 else ', no resistor in it'}: {text}. {src}")
+
+    # ---- 6. table guards that need the walk
+    for n in listed_stop:
+        if n != R23_RETURN and c.node(n) in (F | B):
+            fail("entry", f"stop net {n} of rules.yaml pack_isolation can be reached from a pack terminal or can feed one: a net of the pack circuit cannot be a stop")
+    other = {str(k): v for k, v in (T.get("other_sources") or {}).items()}
+    for pin in sorted(conn_power):
+        if pin in derived:
+            if pin in other:
+                fail("entry", f"{pin} is listed in rules.yaml pack_isolation other_sources and its connector {derived[pin]} has the role of a battery connector: it is a pack")
+        elif c.net_of(pin) in (F | B) and pin not in other:
+            fail("entry", f"connector circuit {pin} is on power net {c.net_of(pin)}, which a pack can reach or which can feed a pack, and is neither a pack terminal "
+                          f"nor listed in rules.yaml pack_isolation other_sources with what is plugged there")
+    for pin in sorted(set(other) - set(conn_power)):
+        fail("entry", f"{pin} of rules.yaml pack_isolation other_sources is not a power circuit of a connector in the netlist")
+    # a FET on a pack node or bus that the table does not list is not checked for direction
     for ref in sorted(c.comps):
-        if ref in listed or not ({"D", "S"} <= {p.split(".")[1] for p in c.pins(ref)}):
+        if ref in listed or not ({"D", "S"} <= pin_names(ref)):
             continue
         s, dr = c.net_of(f"{ref}.S"), c.net_of(f"{ref}.D")
         if s in nodes and dr in nodes:
-            c.fail("R23", "entry", f"FET {ref} joins {s} and {dr} (a pack node and a pack node or bus) and is not in rules.yaml pack_isolation ideal_diodes: it is walked as conducting both ways")
-    c.note(f"R23 pack isolation: {len(term)} packs, {len(ideal)} of {len(listed)} listed ideal diodes confirmed, {n_pairs} ordered pack pairs walked (a FAIL line for each pair that conducts)")
+            fail("entry", f"FET {ref} joins {s} and {dr} (a pack node and a pack node or bus) and is not in rules.yaml pack_isolation ideal_diodes: it is walked as conducting both ways")
+    notes.append(f"R23 pack isolation: {len(term)} packs ({len(derived)} battery connector circuits found in the netlist), {len(ideal)} of {len(listed)} listed ideal diodes "
+                 f"confirmed with all six controller pins, {n_pairs} ordered pack pairs walked (a FAIL line for each pair that conducts); {len(B)} nets can feed a pack, "
+                 f"{len(flagged)} unclassified parts on them")
+    return fails, notes
+
+
+def _r23_mutations(T):
+    """Single edits of the table that must each give a new FAIL line (critic H9: 'two table edits switch it off')."""
+    muts = []
+
+    def add(name, fn):
+        muts.append((name, fn))
+
+    for p in T.get("packs") or {}:
+        add(f"pack {p} deleted from packs", lambda t, p=p: t["packs"].pop(p))
+    for n in sorted({str(e.get("node")) for e in (T.get("packs") or {}).values() if e.get("node")} | {str(b) for b in T.get("buses") or []}):
+        add(f"{n} added to stop_nets", lambda t, n=n: t.setdefault("stop_nets", []).append(n))
+    add("stop_nets emptied", lambda t: t.update(stop_nets=[]))
+    for i, d in enumerate(T.get("ideal_diodes") or []):
+        add(f"ideal diode row {d.get('fet')} deleted", lambda t, i=i: t["ideal_diodes"].pop(i))
+        for f in ("gnd", "cvcap", "ren"):
+            if f in d:
+                add(f"field {f} deleted from the row of {d.get('fet')}", lambda t, i=i, f=f: t["ideal_diodes"][i].pop(f))
+    add("controller model deleted", lambda t: t.pop("controller", None))
+    for r in T.get("classified") or {}:
+        add(f"classified row {r} deleted", lambda t, r=r: t["classified"].pop(r))
+    for i, r in enumerate((T.get("non_conducting") or {}).get("classes") or []):
+        add(f"non_conducting class {r.get('name')} deleted", lambda t, i=i: t["non_conducting"]["classes"].pop(i))
+    for p in T.get("other_sources") or {}:
+        add(f"{p} deleted from other_sources", lambda t, p=p: t["other_sources"].pop(p))
+    return muts
+
+
+def r23_pack_isolation(c):
+    T = c.R.get("pack_isolation")
+    if not T:
+        c.fail("R23", "entry", "rules.yaml has no pack_isolation table: DECISIONS D-026 item 2 is not checked")
+        return
+    fails, notes = _r23_core(c, T)
+    for cls, m in fails:
+        c.fail("R23", cls, m)
+    for n in notes:
+        c.note(n)
+    base = {m for _, m in fails}
+    muts = _r23_mutations(T)
+    silent = []
+    for name, fn in muts:
+        t2 = copy.deepcopy(T)
+        try:
+            fn(t2)
+            f2, _ = _r23_core(c, t2)
+        except Exception as e:  # a table the rule cannot read is not silent: the run reports the crash as a FAIL
+            f2 = [("crash", f"{type(e).__name__}: {e}")]
+        if not ({m for _, m in f2} - base):
+            silent.append(name)
+    for s in silent:
+        c.fail("R23", "entry", f"table self-test: '{s}' in rules.yaml pack_isolation gives no new FAIL line: that edit would silence the rule")
+    c.note(f"R23 table self-test: {len(muts)} single edits of rules.yaml pack_isolation tried on this netlist (each pack deleted, each pack node and bus made a stop net, "
+           f"each ideal-diode row and three of its fields deleted, each classified row, class and other source deleted); {len(muts) - len(silent)} give a new FAIL line")
 
 
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),
@@ -1256,7 +1540,8 @@ LIMITS = [
     "R18 uses the current typed on the net (`i`); R20 is nominal only; R21 sees A / K diodes only, not what an IC output or a 2-pin TVS puts on a logic net",
     "rules.yaml and the block files have one author: an expectation taken from a block note or from that author's DECISIONS entry cannot catch a wrong first choice",
     "R23 walks the default build only: one shorted diode FET or one gate stuck high breaks the pack-isolation guarantee and is not modelled (critic 2026-12-02 pack_isolation_a2 H1); "
-    "leakage, IC-internal paths, bidirectional TVS parts and capacitors are not walked",
+    "leakage (uA pin currents) is not walked; the inside of an IC is what its row in rules.yaml pack_isolation classified says (a wrong row is not caught; the BQ25756 row rests on pin types); "
+    "a part with three or more pins on no net that can feed a pack has no row and is not walked; packs are recognised by the connector's role text",
     "pad order of diodes and FETs is not a netlist property: netlist_diff.py compares it where the block note gives the datasheet pads, the 20.2 footprint audit owns the rest",
 ]
 

@@ -28,6 +28,9 @@ N.. = added with this rewrite. B.. = blind spots. X.. = the 18 seeds of the seco
 (2026-12-02_fallbacks_b12r2_checks.md: fallback, option and bring-up parts), each with the rule that ought to catch it.
 V.. = added 2 Dec 2026 for the pack-isolation circuit V4 (D-026, D-028; state/calcs/pack_isolation_a2.md 1.3): ideal diodes,
 their controllers, the second A stage, the charger rail, the fallback links, and the pack-isolation walk R23.
+W.. = the seeds of the review of V4 (2026-12-02_v4_netlist_and_rules.md H9, section 5) against R23: the 7 isolation faults the old walk missed, the 4 it
+caught, the 2 edits of the rules table that silenced it, and its EN seed. Y.. = 15 more of the same kind added with the closed-world rewrite of R23.
+A seed with options rules=fn runs against an edited COPY of rules.yaml (a table edit); every other seed uses the real file.
 
 The synthetic KiCad netlist (emit_kicad) has the structure kicad-cli 10 writes for `--format kicadxml`
 (<export><components><comp ref><value/><fields/><property name="dnp"/>..., <nets><net name><node ref pin
@@ -233,6 +236,58 @@ def add_fet(ref, net_d, net_g, net_s):
     return f
 
 
+def add_part(ref, comp, conn):
+    """A seeded part of any kind: comp = its component entry, conn = {pin: net}."""
+    def f(b):
+        b["components"][ref] = dict(comp)
+        for pin, net in conn.items():
+            b["nets"].setdefault(net, {"pins": []}).setdefault("pins", []).append(f"{ref}.{pin}")
+    return f
+
+
+def nothing(b):
+    """No netlist fault: the seed is an edit of the rules table alone (options: rules=...)."""
+
+
+# Edits of a COPY of rules.yaml (options: rules=fn). The real file is never touched; the faulted copy is passed with --rules.
+def rules_del(*path):
+    def f(r):
+        d = r
+        for k in path[:-1]:
+            d = d[k]
+        del d[path[-1]]
+    return f
+
+
+def rules_stop(net):
+    def f(r):
+        r["pack_isolation"]["stop_nets"].append(net)
+    return f
+
+
+def rules_seq(*fns):
+    def f(r):
+        for fn in fns:
+            fn(r)
+    return f
+
+
+def rules_set(path, value):
+    def f(r):
+        d = r
+        for k in path[:-1]:
+            d = d[k]
+        d[path[-1]] = value
+    return f
+
+
+def rules_row_del(fet, key):
+    def f(r):
+        row = next(d for d in r["pack_isolation"]["ideal_diodes"] if d["fet"] == fet)
+        del row[key]
+    return f
+
+
 def net_v(net, new):
     def f(b):
         assert "v" in b["nets"][net], f"{net} has no typed v in this block"
@@ -256,6 +311,7 @@ B01, B02, B03, B04, B07, B08, B10, B12, B14, B15 = ("B01_charger.yaml", "B02_pv_
 # (id, description, file, transform, want = rule id expected to catch it, options)
 #   options: kicad=False  the fault cannot exist in a KiCad netlist (typed voltage, YAML text, prose)
 #            blind="why"  an intent netlist cannot show it: expected MISSED
+#            rules=fn     the run uses a copy of rules.yaml edited by fn (a table edit that must not silence the rule)
 FAULTS = [
     # ---- the reviewer's 37
     ("S01", "Q101 (buck high side) drain and source swapped", B01, swap("Q101.D", "Q101.S"), "R12", {}),
@@ -393,6 +449,50 @@ FAULTS = [
     ("V31", "BAT_BANK capacitor C310 at the A1 discharge diodes 0.1 uF -> 10 nF with C330 deleted as well (CATHODE minimum 0.1 uF; C503 to C506 are not on file as the diode capacitors)", B03,
      seq(value("C310", "0.1 uF", "10 nF"), delete("C330")), "R9", {}),
     ("V32", "CHG_BUS capacitor C311 at the A1 charge diode deleted (C331 of A2 is on the same net in the same block)", B03, delete("C311"), "R9", {}),
+    # ---- R23 closed world (critic 2026-12-02_v4_netlist_and_rules.md H9, section 5): W = the reviewer's seeds, the 7 that the old walk missed, the 4 it caught,
+    #      the 2 table edits that silenced it and the EN seed it called 'not an isolation fault'; Y = added with the rewrite, same kind
+    ("W01", "0 ohm from the gate of discharge diode Q305 to its charge-pump net (FET permanently on)", B03, add_r("R398", "0R 0603", "A1_DDA_G", "A1_DDA_VCAP"), "R23", {}),
+    ("W02", "10 k from the gate of charge diode Q307 to BAT_BANK", B03, add_r("R398", "10k 1% 0402", "A1_DC_G", "BAT_BANK"), "R23", {}),
+    ("W03", "a Schottky declared with pins [1, 2] (not A / K) from PK_A2 to PK_A1", B03,
+     add_part("D398", {"role": "seeded diode", "part": "PMEG10010ELRX", "value": "Schottky 1 A, 100 V, SOD-123W", "pins": [1, 2]}, {1: "PK_A2", 2: "PK_A1"}), "R23", {}),
+    ("W04", "a ferrite bead between PK_A1 and PK_A2", B03, add_part("FB398", {"role": "seeded ferrite bead", "value": "600 ohm at 100 MHz, 3 A, 0805", "pins": [1, 2]}, {1: "PK_A1", 2: "PK_A2"}), "R23", {}),
+    ("W05", "a switch between PK_A1 and PK_A2", B03, add_part("SW398", {"role": "seeded slide switch", "value": "SPST 6 A", "pins": [1, 2]}, {1: "PK_A1", 2: "PK_A2"}), "R23", {}),
+    ("W06", "an IC with pins on two pack nodes (U390: 1 PK_A1, 2 PK_A2, 3 GND)", B03,
+     add_part("U390", {"role": "seeded IC", "part": "SOME-IC", "value": "3-pin IC", "pins": 3}, {1: "PK_A1", 2: "PK_A2", 3: "GND"}), "R23", {}),
+    ("W07", "GND pin (2) of charge-diode controller U304 on PK_A1", B03, move("U304.2", "PK_A1"), "R23", {}),
+    ("W08", "0 ohm across discharge diode Q305 (PK_A1 to BAT_BANK)", B03, add_r("R398", "0R 1206", "PK_A1", "BAT_BANK"), "R23", {}),
+    ("W09", "100 k between PK_A1 and PK_A2", B03, add_r("R398", "100k 1% 0402", "PK_A1", "PK_A2"), "R23", {}),
+    ("W10", "0 ohm from VLOAD to PK_A1", B03, add_r("R398", "0R 1206", "VLOAD", "PK_A1"), "R23", {}),
+    ("W11", "0 ohm from P2_PK to PK_A1", B04, add_r("R498", "0R 1206", "P2_PK", "PK_A1"), "R23", {}),
+    ("W12", "the same 0 ohm P2_PK to PK_A1, with pack P2 deleted from the rules table (the edit that silenced R23)", B04, add_r("R498", "0R 1206", "P2_PK", "PK_A1"), "R23",
+     {"rules": rules_del("pack_isolation", "packs", "P2")}),
+    ("W13", "Q302.D back on BAT_BANK, with BAT_BANK added to stop_nets in the rules table (the edit that silenced R23)", B03, move("Q302.D", "BAT_BANK"), "R23",
+     {"rules": rules_stop("BAT_BANK")}),
+    ("W14", "an extra 10 k from the EN net of discharge diode U302 to +3V3_AON (the reviewer: 'not an isolation fault; night current')", B03,
+     add_r("R398", "10k 1% 0402", "A1_DDA_EN", "+3V3_AON"), "R23", {}),
+    ("Y01", "a part named C399 with the value 0R between PK_A1 and PK_A2 (a link in a capacitor's reference)", B03, add_r("C399", "0R 0603", "PK_A1", "PK_A2"), "R23", {}),
+    ("Y02", "a 3-pin switch between the two dock pack nodes (SW497: 1 P1_PK, 2 P2_PK, 3 GND)", B04,
+     add_part("SW497", {"role": "seeded changeover switch", "value": "SPDT 6 A", "pins": 3}, {1: "P1_PK", 2: "P2_PK", 3: "GND"}), "R23", {}),
+    ("Y03", "a 2-circuit header between P1_PK and P2_PK (a jumper position)", B04, add_part("J498", {"role": "seeded header, 2 circuits", "value": "2 circuits", "pins": 2}, {1: "P1_PK", 2: "P2_PK"}), "R23", {}),
+    ("Y04", "1 k from the charge-pump net of dock 1 charge diode U407 to BAT_BANK", B04, add_r("R497", "1k 1% 0402", "P1_DC_VCAP", "BAT_BANK"), "R23", {}),
+    ("Y05", "EN resistor R316 of charge diode U304 fed from VLOAD instead of CHG_BUS", B03, move("R316.1", "VLOAD"), "R23", {}),
+    ("Y06", "INA186 U402 IN- (pin 8) on the shunt net of the OTHER dock (P2_INN): the amplifier's inputs bridge the two docks", B04, move("U402.8", "P2_INN"), "R23", {}),
+    ("Y07", "a 2-pin diode with pins [1, 2] from P1_PK to CHG_BUS, around charge diode Q405", B04,
+     add_part("D497", {"role": "seeded diode", "part": "PMEG10010ELRX", "value": "Schottky 1 A, 100 V, SOD-123W", "pins": [1, 2]}, {1: "P1_PK", 2: "CHG_BUS"}), "R23", {}),
+    ("Y08", "a fitted link from the gate of dock 2 charge diode Q435 to its charge-pump net", B04,
+     add_part("JP497", {"role": "seeded link", "value": "0R link 0603", "pins": [1, 2]}, {1: "P2_DC_G", 2: "P2_DC_VCAP"}), "R23", {}),
+    ("Y09", "GND pin (2) of dock 1 charge-diode controller U407 on P1_SH", B04, move("U407.2", "P1_SH"), "R23", {}),
+    ("Y10", "a transistor with its base on P1_PK and its emitter on P2_PK (base-emitter junction as the path; collector on GND)", B04,
+     add_part("Q498", {"role": "seeded NPN", "part": "MMBT3904LT1G", "value": "40 V 200 mA", "pins": ["B", "E", "C"]}, {"B": "P1_PK", "E": "P2_PK", "C": "GND"}), "R23", {}),
+    ("Y11", "a pad pair (TP498, 2 pads) between P1_PK and P2_PK", B04, add_part("TP498", {"role": "seeded pad pair", "pins": 2}, {1: "P1_PK", 2: "P2_PK"}), "R23", {}),
+    ("Y12", "table edit alone: the classified row of the port voltage buffer U464 deleted (its inputs sit on both dock dividers)", B04, nothing, "R23",
+     {"rules": rules_del("pack_isolation", "classified", "U464")}),
+    ("Y13", "table edit alone: pack P2 moved from packs to other_sources (J431.2 called 'not a pack')", B04, nothing, "R23",
+     {"rules": rules_seq(rules_del("pack_isolation", "packs", "P2"), rules_set(("pack_isolation", "other_sources", "J431.2"), "seeded: not a pack"))}),
+    ("Y14", "U304 GND pin on PK_A1 as W07, with the gnd field deleted from the Q307 row of the rules table", B03, move("U304.2", "PK_A1"), "R23",
+     {"rules": rules_row_del("Q307", "gnd")}),
+    ("Y15", "V+ (pin 8) of the port voltage buffer U464 on P2_VDIV instead of +3V3_AON: the input clamp diode of channel A conducts from dock 1's divider into dock 2's", B04,
+     move("U464.8", "P2_VDIV"), "R23", {}),
     ("V33", "one diode FET shorted drain to source, or one gate stuck high (critic 2026-12-02 pack_isolation_a2 H1)", None, None, "-",
      {"blind": "a failed part is not a netlist property: the guarantee is not single-fault tolerant (owner's open question, D-028 item 3a)"}),
     # ---- known blind spots on an intent netlist (expected MISSED)
@@ -423,14 +523,14 @@ def run(cmd):
     return lines, crash, r
 
 
-def run_intent(d):
+def run_intent(d, rules=None):
     a, ca, _ = run([SCRIPTS / "intent_check.py", "--dir", d])
-    b, cb, _ = run([SCRIPTS / "intent_rules.py", "--dir", d, "--rules", SRC / "rules.yaml", "-q"])
+    b, cb, _ = run([SCRIPTS / "intent_rules.py", "--dir", d, "--rules", rules or SRC / "rules.yaml", "-q"])
     return a | b, ca or cb
 
 
-def run_kicad(xml, meta):
-    lines, crash, _ = run([SCRIPTS / "intent_rules.py", "--kicad-netlist", xml, "--dir", meta, "--rules", SRC / "rules.yaml", "-q"])
+def run_kicad(xml, meta, rules=None):
+    lines, crash, _ = run([SCRIPTS / "intent_rules.py", "--kicad-netlist", xml, "--dir", meta, "--rules", rules or SRC / "rules.yaml", "-q"])
     return lines, crash
 
 
@@ -562,13 +662,19 @@ def main():
                 b = yaml.safe_load(f.read_text())
                 fn(b)
                 f.write_text(yaml.safe_dump(b, sort_keys=False, width=200, allow_unicode=True))
-            new, crash = run_intent(d)
+            rules = None
+            if opt.get("rules"):   # a table edit: an edited COPY of rules.yaml, never the real file
+                r = yaml.safe_load((SRC / "rules.yaml").read_text())
+                opt["rules"](r)
+                rules = tmp / f"{fid}_rules.yaml"
+                rules.write_text(yaml.safe_dump(r, sort_keys=False, width=200, allow_unicode=True))
+            new, crash = run_intent(d, rules)
             v1, line = verdict(new - base, crash, want)
             v2 = "n/a"
             if not a.no_kicad and opt.get("kicad", True) and "blind" not in opt:
                 try:
                     emit_kicad(d, d / "net.xml")
-                    knew, kcrash = run_kicad(d / "net.xml", base_dir)
+                    knew, kcrash = run_kicad(d / "net.xml", base_dir, rules)
                     v2, _ = verdict(knew - kbase, kcrash, want)
                 except (ValueError, AssertionError) as e:
                     v2 = "CRASH"
