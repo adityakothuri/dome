@@ -53,8 +53,8 @@ components:
   R1313: {role: "output 2 IMON series resistor to the follower input (U1303 +IN B)", value: "10k 1% 0603", pins: [1, 2], note: "F-36: was 1 k"}
   # D1303, D1313 (Schottky clamps from the ADC nets to +3V3_AON) REMOVED (F-36, calcs/spares.md section 4 and concern 3): every uA of
   # clamp leakage reads as 36 mA of load, and the follower output cannot exceed its own +3V3_AON rail, so the ADC pad needs no clamp.
-  C1303: {role: "output 1 IMON filter capacitor at the follower input, after R1303 (3 ms with R1302 + R1303)", value: "100 nF 10% X7R 0603", pins: [1, 2], note: "F-36: moved from the ADC pin to the op-amp input"}
-  C1313: {role: "output 2 IMON filter capacitor at the follower input, after R1313 (3 ms with R1312 + R1313)", value: "100 nF 10% X7R 0603", pins: [1, 2], note: "F-36: moved from the ADC pin to the op-amp input"}
+  C1303: {role: "output 1 IMON filter capacitor at the follower input, after R1303 (3 ms with R1302 + R1303)", value: "100 nF 10% 16 V X7R 0603", pins: [1, 2], note: "F-36: moved from the ADC pin to the op-amp input"}
+  C1313: {role: "output 2 IMON filter capacitor at the follower input, after R1313 (3 ms with R1312 + R1313)", value: "100 nF 10% 16 V X7R 0603", pins: [1, 2], note: "F-36: moved from the ADC pin to the op-amp input"}
   # Buffer for both IMON lines (F-36; calcs/spares.md section 3 option C). Pin numbers from tlv8802.md section 2 (TLV8802 DGK, DS p.3):
   # 1 OUT A, 2 -IN A, 3 +IN A, 4 V-, 5 +IN B, 6 -IN B, 7 OUT B, 8 V+. Channel A = output 1, channel B = output 2.
   U1303: {role: "dual follower buffering SP1 and SP2 IMON to the ADC pads", part: TLV8802DGKR, lcsc: C469854, value: "dual nanopower op-amp, VSSOP-8 (DGK), 320 nA typ per channel", pins: 8, ds: state/datasheets/tlv8802.md,
