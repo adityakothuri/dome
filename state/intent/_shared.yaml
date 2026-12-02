@@ -4,7 +4,7 @@ shared:
   PV_POS:       {class: power-high, v: 87.1, i: 7.3, note: "PV positive after the fuse and TVS. B2 -> B1 input, B7 solar leg"}
   VBAT_SYS:     {class: power-high, v: 26.0, i: 15, note: "system side of the INA228 shunt: charger output, load-disconnect input, always-on battery leg. 9.2 to 14.6 V; 26.0 V is the battery TVS clamp"}
   BAT_BANK:     {class: power-high, v: 26.0, i: 15, note: "bank side of the shunt: battery A (after its fuse) and both port switches"}
-  VLOAD:        {class: power-high, v: 26.0, i: 12, note: "after the load disconnect (B6): Pi buck, Starlink switch, spare switches"}
+  VLOAD:        {class: power-high, v: 26.0, i: 12, note: "after the load disconnect (B6): Pi buck, Starlink switch, spare switches. Starlink branch (B12): 5.00 A continuous design load; let-through up to its breaker maximum 10.4 A, 14.6 A for up to 1.61 ms (calcs/starlink_direct.md 3.2). i = 12 is NOT re-derived for that: 10.4 A plus the Pi buck input is above it (CRITIC 2026-12-02 M3)"}
   +3V3_AON:     {class: power, v: 3.47, i: 0.15, note: "always-on 3.3 V (B7)"}
   +5V_PI:       {class: power-high, v: 5.3, i: 5, note: "after the ideal diode, to the Pi harness; also feeds the AudioMoth USB switch"}
   I2C_A_SDA:    {class: signal, v: 3.47, note: "bus A, MCU master, one pull-up pair in B8"}
