@@ -1,3 +1,36 @@
+# Packing, Round 16 (1 Dec 2026): outline V5 (exchange 64 terms) is on file; NO V5 layout was packed. No PASS, no D
+
+Status in one line: **`state/placement/outline_V5.json` exists and loads (22 071 mm2 at D 94, 20 331 at 84, 22 767 at 98). No `layout_V5_*.json`, no check file, no positions list, no seeded-fault run exist: the arrangement was worked on paper only and stopped at the left leg (R16.2). Every figure in R16.2 is arithmetic from the module files and the outline, NOT a checker result. Nothing placed in KiCad. Nothing committed.**
+
+Files: `scripts/make_outline_v5.py` (new; imports the edge code of `make_outline_v4.py`, which is unchanged), `state/placement/outline_V5.json` (new). No script of the checker was changed in this round. V4 files untouched.
+
+## R16.1 What outline_V5.json holds (all of it TYPED from CAD_SYNC exchange 64; there is no board_envelope_v5.json)
+
+- Right strip from Yb 24. Plain-boss notches at Xb 38.8..49.2 and 124.8..135.2 (`--notch a` moves the pair; allowed a = 25..51.6).
+- Plug edges: lower stretch Xb 73.5..147 (any connector); left leg inner edge Xb 147, plugs toward -Xb, Yb -52..-1, room 23.4, allowed `conn_dock:R`, `conn_dock:L`, `conn_starlink_dir`; right leg top edge for `conn_pv`.
+- Neighbours: Pi board (h -3.5), 40-pin harness socket (h 9.9), USB / Ethernet block (h 12.5), heat post Xb 101..118, Yb -42..-27 (entered against the whole plug room: stricter than "mated plugs"), MC4 lower body (my box Xb -16..-4 round it).
+- Lead points: J1402 at the Pi's USB mouth (52, -33). Posts: the 13 of the v4 file, no move entered yet. Tails 2.8 mm recorded, not tested.
+
+## R16.2 Why the arrangement stopped: the left leg [arithmetic, module files]
+
+1. **A port does not fit behind its header.** A dock header turned to face -Xb is 25.25 mm deep (Xb 147..172.25). A port upright is 18.4 mm: 25.25 + 18.4 + 0.75 edge = 44.4 mm in a 43 mm leg, 1.4 mm short. So header and port have to be stacked along Yb: 6.4 + 0.5 + 18.4 = 25.3 mm a pair, 50.6 mm for two, in 51 mm of usable edge (posts at Yb -56.5 keep the foot).
+2. **With two pairs the Starlink group cannot be on the leg** (14.68 mm more along the edge). On the lower stretch Pi + two battery + `conn_starlink_dir` is 61.36 mm, 70.4 with 3 mm between plugs: it fits. But the group is 32.95 mm deep and the stages start at Yb 29.4, and "each stage directly behind its header" needs a header pitch of 22.96 mm (stage width), which leaves 12.7 mm between the battery headers that nothing fills.
+3. **The bank node is at the wrong end.** In `b03_in` the battery lead enters at one end and the bank node is 19.5 mm away at the other, so with a stage behind its header the bank lane is at Yb 55 or more. The port shunts in the leg are at Yb -11 to -37. Bank feeds would be about 70 mm (upper pair) and 100 mm (lower pair) against a plan length of 40: 11 and 15 mm wide on one layer. Beside a 32.65 mm port the leg leaves a column of 8.75 mm, and the feed of the lower pair has to pass the upper pair in it. Left strip Xb 174..184 is not board at Yb 22..39.5, so that feed also has to pass inside Xb 174 there.
+4. **One port can be near both.** A port upright across the leg's top (Xb 164.85..183.25, Yb -12..20.65) has its output 4 mm from a header below it and its feed end 35 mm under the lane. There is one such place, not two.
+5. **AudioMoth.** J1401 (lead from the left strip's gap, limit 40 mm) and J1402 (Pi-USB, limit 80 mm from (52, -33)) are 15.55 mm apart in ONE module (`ui_audiomoth`; the USB pair passes through its ESD array). With J1402 on the right leg J1401 is about 180 mm from its lead; with the module at the left J1402 is about 150 mm from the mouth. `leads` fails either way unless the module is split, which puts the USB pair across the board for about 190 mm. That is a design decision, not a placement.
+
+## R16.3 What would make it packable (to be decided, not assumed)
+
+- Left leg 1.5 mm wider (Xb 191.5), so that each port stands behind its header; or dock headers allowed on the lower stretch as well (one each side of the hub, as G2 has them).
+- A stage variant with the bank node at the header end (module rebuild), or the bank bar allowed in the leg top with the battery headers on the leg edge.
+- A ruling on the AudioMoth USB: through the board (split module, long pair) or a cable from the Pi straight to the wall socket (the enclosure asked the same in exchange 64 F).
+
+## R16.4 Not done
+
+A V5 arrangement, generator (`floorplan_gen_v5.py`), any check run, the D search, `pack_seed_faults_v5.py`, `out/V5_positions.txt`, drawings. Bus widths were not tuned because no bus was drawn.
+
+---
+
 # Packing, Round 15 (1 Dec 2026): enclosure outline "envelope v4" is on file and read by the checker; the board does NOT pass on it at D = 94, 96 or 98. No smallest D exists
 
 Status in one line: **`layout_V4_D94.json` (outline V4r, one-sided, 4 layers, no boost, two battery inputs) FAILS 7 of 34 checks (`reach`, `corridors`, `returns`, `flow`, `leads`, `shared nets`, `routes`); D = 96 fails the same 7, D = 98 fails 6. Area is not what is short (boxes 58.9 % of the board at D 94): 10 of the 16 power buses cannot be drawn, and the reason is the outline's plug positions, not the depth (R15.3). No D search downward was run: there is no passing layout to shrink. Nothing placed in KiCad. Not reviewed by a critic. Nothing committed.** [calc] = checker arithmetic.
