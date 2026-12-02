@@ -126,3 +126,13 @@ Re-read this file and the plan below at the start of every loop.
 ### Disagreements with the critic
 - None on substance. One on process: the rule-check review called the first script's 14 of 14 "not the 20.5 test"; agreed, and the 20.5 ten-fault test on the schematic is still owed after capture. The rebuilt script is a Phase 2 gate only.
 - Capacitor rule: the critic says holding the 26 V clamp level against the 50 % rule was an artefact for 13 bus ceramics. I kept both readings visible instead of choosing; Adi or the reviewing engineer decides which reading of section 16.1 applies.
+
+### Loop 7 checks round 3 (diff, fallback rules), loop 8 sourced values into B08 + trace widths + six requirements, loop 9 protection coordination calc
+- Checks at the end: ERC 0, DRC 1 (unchanged all night; the KiCad project is still the empty Phase 0 project). intent_check PASS (542 components, 278 nets). Seeded faults 87 of 87. Rule failures 36 (32 design, 4 data), all listed in `overnight/checks/intent_rules_final.txt`.
+- `state/calcs/protection_coordination.md` (new): 30 of 62 coordination rows fail. Not reviewed by a critic. Loop 8's B08 values not reviewed by a critic either.
+
+## STOPPED (00:45 or so, 2 Dec): every remaining item is BLOCKED or needs Adi
+- BLOCKED: P8 pack isolation into the netlist (bench + rulings), P9 floorplan (behind P8).
+- NEEDS ADI: list above and `overnight/MORNING_REPORT.md` section 4.
+- Not attempted on purpose: schematic capture and placement (Gate 1 unsigned).
+- First thing next session: `state/PROGRESS.md` iteration 11, "Next".

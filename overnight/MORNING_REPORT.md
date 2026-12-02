@@ -14,7 +14,7 @@ There is still no schematic and no board: the project is before Gate 1, and the 
 | Electrical rule script | did not exist | 22 rules; 36 open findings listed, none hidden |
 | Seeded faults caught | 1 of 4 (reviewer's test, 1 Dec) | 87 of 87, 9 blind spots listed |
 | Requirements | 0 of 172 passing | 0 of 178 passing (6 added, nothing marked without evidence) |
-| Loops / commits / critic reports | | 8 loops, 24 commits, 5 reports in `state/CRITIC/2026-12-02_*` |
+| Loops / commits / critic reports | | 9 loops, 26 commits, 5 reports in `state/CRITIC/2026-12-02_*` |
 
 ## 3. What changed, most important first
 1. **Starlink block redrawn for "no boost"** (B12): switch, breaker 6.1 / 8.2 / 10.4 A, a header rated for the dish current, force-on jumper, output clamp moved to where TI draws it.
@@ -31,8 +31,9 @@ There is still no schematic and no board: the project is before Gate 1, and the 
 4. **The Genasun GV-5 fallback cannot be used with two panels in series** (27 V max, common positive). Panels in parallel, another charger, or no fallback (RISKS R-013).
 5. **Schedule (D-025)**: Gate 1 Dec 4 to 5 at best, order Dec 14 to 16, boards Dec 24 to 29. Cut spares, outside-sensor port, rail LEDs?
 6. **Heat**: charger FET 134 C worst case against 130; pack may only charge below 45 C.
-7. My choices on the branch, yours to confirm: Starlink header is the same part as the dock ports (D-027); temperature-lead protection netlisted but not fitted (it moves the cold cut-off to -4.9 C); main fuse 10 A or 15 A.
-8. Requirements the design misses as worded: absorb voltage worst case 14.10 V (asks 14.2 to 14.4), charge ceiling 8.03 A nominal (asks 8 A hard), Pi rail 5.163 V (asks 5.1 V +/-2 %).
+7. **Fuses and breakers do not coordinate** (`state/calcs/protection_coordination.md`, 30 of 62 rows fail): with one pack on the bus, a held dish fault plus the Pi opens the 10 A main fuse before the breaker acts. Options there; my pick is keep 10 A, tighten the breaker after the dish bench test, add a firmware interlock.
+8. My choices on the branch, yours to confirm: Starlink header is the same part as the dock ports (D-027); temperature-lead protection netlisted but not fitted (it moves the cold cut-off to -4.9 C); main fuse 10 A or 15 A.
+9. Requirements the design misses as worded: absorb voltage worst case 14.10 V (asks 14.2 to 14.4), charge ceiling 8.03 A nominal (asks 8 A hard), Pi rail 5.163 V (asks 5.1 V +/-2 %).
 - Rule changes: none loosened. One reading to choose: capacitor voltage against the surge clamp level or the working voltage (both are printed).
 - UNVERIFIED: lead and pack inductance; dish plug rating and start-up current; 18 AWG terminal for the new header; status LED part; pack and panel datasheets.
 
