@@ -253,3 +253,26 @@ Adi, 1 Dec 2026, in answer to the reference-design finding that the LM74502 does
 What it changes: the battery A input stages (B03, and the second stage proposed in `calcs/two_pack_a.md`) and the dock ports (B04) may not let current flow from one pack into another. The same packs still have to be charged from the charger, so a plain ideal diode per pack is not enough on its own.
 Status: requirement recorded. The circuit that meets it is NOT chosen: `state/calcs/pack_isolation.md` (owed) compares the options with numbers. No netlist change until Adi approves one.
 Also asked the same day: an expert critic agent (`dome_a_board/.claude/agents/pcb-critic.md`) and a project skill for the KiCad tools (`dome_a_board/.claude/skills/dome-kicad/SKILL.md`); reference-design studies (F-76).
+
+## D-025 (2026-12-02, overnight): schedule slip and proposed re-plan (PROPOSAL, needs Adi; ground truth section 15, critic H9)
+The section 15 dates cannot be met. Reason: on 1 Dec the whole-design review found the design NOT FIT for Gate 1 (`state/CRITIC/2026-12-01_whole_design.md`): no pack-isolation circuit for D-024, three decisions not yet in the netlist, no floorplan passing on the frozen enclosure outline, no pack or panel datasheet.
+
+| Milestone | Section 15 date | Projected, if Adi rules on the list below on 2 Dec | If rulings come later |
+|---|---|---|---|
+| HUMAN GATE 1 | Dec 2 | Dec 4 to 5 | rulings + 2 to 3 days |
+| HUMAN GATE 2 (schematic) | Dec 5 | Dec 8 to 9 | Gate 1 + 3 to 4 working days |
+| HUMAN GATE 3 and order | Dec 8 | Dec 14 to 16 | Gate 2 + 5 to 7 days |
+| Boards arrive (JLC assembled, expedited, plus hand-fitted headers) | Dec 17 to 19 | Dec 24 to 29 | |
+| Bring-up and burn-in before Jan 2 | 14 days | 4 to 9 days, across the holidays | |
+| Deploy | Jan 4 | Jan 4 only with the cuts below; otherwise mid-January | |
+Source of the estimates: the critic's answer F (same file). They are estimates, not commitments.
+
+Proposed cuts (section 15 scope rule: nice-to-haves first, never protection, derating, fallbacks, test points or verification):
+1. Spare 12 V outputs (B13) and their connectors: out of Rev A. Already absent from every layout since round 15.
+2. Outside-sensor port (B16): out of Rev A. The enclosure has no opening for it.
+3. Rail LEDs and bottom-silk art (section 14): out.
+4. Pack isolation: use the reference-design ideal-diode class (A1) rather than a new custom circuit, or fewer packs.
+
+Rulings needed from Adi on 2 Dec to hold the middle column (each with its evidence in `state/GATE1_SUMMARY.md` section 7 and `overnight/MORNING_REPORT.md`): D-024 reading and circuit class; panels series or parallel; cuts 1 to 3; main fuse 10 A or 15 A; D-023 flow rule; charger behaviour with no firmware; the reversed-battery exception.
+Two tests that need no board and decide parts, to run this week: the dish on a bench supply from 12 to 14.6 V through a series resistor; current between two real packs at a known voltage difference.
+Status: PROPOSAL. Nothing is cut until Adi says so.
