@@ -623,6 +623,20 @@ components:
     - N
     role: output bulk, battery side of R102 (charger side of the isolation link JP101)
     value: 39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm
+  C139:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: U102 VCC bypass (pin 8)
+    value: 100 nF 16 V X7R 0402
+  C140:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'U103 differential filter IN+ to IN-. 100 V: with JP101 out and a charger landed on TP112 it sees the whole rail voltage'
+    value: 0.1 uF 100 V X7R 0603
   C1401:
     block: B14
     pins:
@@ -657,6 +671,48 @@ components:
     - 1
     - 2
     role: VBUS output ceramic next to C1403 (p.25)
+    value: 100 nF 16 V X7R 0402
+  C141:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: U103 VS bypass
+    value: 0.1 uF 16 V X7R 0402
+  C142:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: input filter capacitor at U102 pin 2 (4.7 ms with R150)
+    value: 100 nF 16 V X7R 0402
+  C143:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: input filter capacitor at U102 pin 5 (4.7 ms with R155)
+    value: 100 nF 16 V X7R 0402
+  C144:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: cold tap capacitor
+    value: 100 nF 16 V X7R 0402
+  C145:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: hot tap capacitor
+    value: 100 nF 16 V X7R 0402
+  C146:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: filter capacitor at the ADS1115 tap (U465 AIN2, B04)
     value: 100 nF 16 V X7R 0402
   C1501:
     block: B15
@@ -854,6 +910,41 @@ components:
     - 2
     role: CHG_BUS to GND at the Dc anode of A2 (>= 22 nF, p.5)
     value: 0.1 uF 50 V X7R 0603
+  C351:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: divider tap capacitor at U351 +IN A
+    value: 100 nF 16 V X7R 0402
+  C352:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: U351 V+ bypass (pin 8)
+    value: 0.1 uF 16 V X7R 0402
+  C353:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: one-shot delay capacitor at the gate of Q352 (time constant 10.3 s with R360)
+    value: 4.7 uF 10% 25 V X7R 0805
+  C361:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: divider tap capacitor at U351 +IN B
+    value: 100 nF 16 V X7R 0402
+  C363:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: one-shot delay capacitor at the gate of Q362 (time constant 10.3 s with R370)
+    value: 4.7 uF 10% 25 V X7R 0805
   C401:
     block: B4
     pins:
@@ -1585,6 +1676,29 @@ components:
     - K
     role: 'CHG_BUS negative clamp: anode GND, cathode CHG_BUS, at the battery side of JP101 (section 3)'
     value: Schottky 12 A 100 V, TO-277
+  D108:
+    block: B1
+    dnp: true
+    ds: state/datasheets/bzt52c12.md
+    lcsc: TBD
+    part: BZT52C5V1
+    pins:
+    - A
+    - K
+    role: 'NOT FITTED, as D105: A2 NTC node positive clamp, 5.1 V zener, cathode on the node. With R149 = 2.2 k it holds the node, and so both comparator inputs,
+      at 5.47 V (5.73 V in a surge) against their 7 V limit (ts_lead_protection.md section 2)'
+    value: 5.1 V zener, 500 mW, SOD-123
+  D109:
+    block: B1
+    dnp: true
+    ds: state/datasheets/bat54ht1g.md
+    lcsc: C21107
+    part: BAT54HT1G
+    pins:
+    - A
+    - K
+    role: 'NOT FITTED, as D106: A2 NTC node negative clamp, Schottky, anode GND'
+    value: Schottky 30 V 200 mA, SOD-323
   D1201:
     block: B12
     ds: state/datasheets/ss54.md
@@ -2078,6 +2192,14 @@ components:
     pins: 2
     role: battery NTC header, 2 circuits (pin 1 NTC lead to R141, pin 2 GND)
     value: JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V
+  J102:
+    block: B1
+    ds: state/datasheets/connectors.md
+    lcsc: C161690
+    part: BM02B-GHS-TBT
+    pins: 2
+    role: battery A2 NTC header, 2 circuits (pin 1 NTC lead to R149, pin 2 GND), as J101
+    value: JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V
   J1201:
     block: B12
     ds: state/datasheets/connectors.md
@@ -2218,13 +2340,14 @@ components:
     block: B3
     ds: state/datasheets/connectors.md
     lcsc: C293510
-    note: 'OPEN (V4): the NTC input for this second pack is NOT in the change list (pack_isolation_a2.md 1.3: the second NTC input and its comparator are in B01 and
-      need new references; critic M8); the J101 words in this copied text are stage 1''s. CHANGED from the 2-circuit 39-30-1020 (calcs/battery_input_stage.md sections
-      1 and 6 item 1): needs a DECISIONS entry. Numbering scheme connectors.md section 1.2 (bottom row 1, 2 from the right; top row 3, 4) and section 3.3 (1 and 3
-      are one column): CONFIRM ON THE FOOTPRINT. Circuit 1 (board side) = pack -, circuit 3 (latch side, above 1) = pack +, same column and same sense as the 2-circuit
-      dock ports; circuits 2 and 4 = loop. HCS terminals 45750: 20 AWG in a dual-row 4-circuit housing is 8 A by the table (HCS-PS p.9): 7.3 A is 91 %, 7 A is 87.5
-      %; only two circuits carry current (INT-003 exception for Adi). Stock: connectors.md (LCSC 3,140; not in the JLC assembly lookup: hand-fitted like the other
-      Mini-Fit headers)'
+    note: 'Revision 2 of pack_isolation_a3.md (PROPOSAL): the 10 k NTC of pack A2 goes to its own header J102 and the window comparator U102 in B01 (section 5); the
+      J101 words in the copied text below are stage 1''s. Before revision 2: OPEN (V4): the NTC input for this second pack is NOT in the change list (pack_isolation_a2.md
+      1.3: the second NTC input and its comparator are in B01 and need new references; critic M8); the J101 words in this copied text are stage 1''s. CHANGED from
+      the 2-circuit 39-30-1020 (calcs/battery_input_stage.md sections 1 and 6 item 1): needs a DECISIONS entry. Numbering scheme connectors.md section 1.2 (bottom
+      row 1, 2 from the right; top row 3, 4) and section 3.3 (1 and 3 are one column): CONFIRM ON THE FOOTPRINT. Circuit 1 (board side) = pack -, circuit 3 (latch
+      side, above 1) = pack +, same column and same sense as the 2-circuit dock ports; circuits 2 and 4 = loop. HCS terminals 45750: 20 AWG in a dual-row 4-circuit
+      housing is 8 A by the table (HCS-PS p.9): 7.3 A is 91 %, 7 A is 87.5 %; only two circuits carry current (INT-003 exception for Adi). Stock: connectors.md (LCSC
+      3,140; not in the JLC assembly lookup: hand-fitted like the other Mini-Fit headers)'
     part: Molex 39-30-1040
     pins: 4
     role: 'battery A2 header, 4 circuits: 2 power (pack PR-CU-R567 (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 for a wire loop
@@ -2315,13 +2438,15 @@ components:
     block: B1
     ds: state/datasheets/css2h-2512r-1l00f.md
     lcsc: C4175647
-    note: 'D-016 F7. FB (R110), SRN (R106) and the battery-side output capacitors stay on the charger side (CHG_BAT), so with the link out the charger regulates into
-      a dummy load on TP111. A generic 0 ohm chip resistor has no usable current rating at 8 A: the part must be one whose datasheet states it. Candidate already
-      on the board with a datasheet file: CSS2H-2512R-1L00F 1 mohm (5 W, css2h-2512r-1l00f.md), 71 mW at 8.44 A [calc]; not chosen here. Adds its resistance between
-      the charger and the INA228 shunt: check the drop. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): Bourns CSS2H-2512R-1L00F, 1.0 mohm 1 %, 5 W at a 70 C
-      terminal (css2h-2512r-1l00f.md section 3, p.1). The sheet gives a power rating, not a current: sqrt(5 W / 1 mohm) = 70.7 A [calc]; 8.44 A is 12 % of that, 71
-      mW (1.4 % of 5 W), 8.4 mV. The drop is outside the FB loop (R110 senses CHG_BAT): the battery sees 8.4 mV less at the 8.44 A ceiling and nothing at the end
-      of charge. Footprint = the Bourns pad layout as R501 (3.40 x 1.80 mm pads, 3.40 mm gap, p.2), sense tabs not used. JLC stock 2,288 (Extended)'
+    note: 'FOOTPRINT (revision 2 of pack_isolation_a3.md, section 7): Kelvin taps from the inner pad edges, as R501: this link is the shunt of the charge monitor
+      U103 (R152 / R153). With the link removed (REL-006) U103 reads no current and sees the rail voltage across its inputs. Before revision 2: D-016 F7. FB (R110),
+      SRN (R106) and the battery-side output capacitors stay on the charger side (CHG_BAT), so with the link out the charger regulates into a dummy load on TP111.
+      A generic 0 ohm chip resistor has no usable current rating at 8 A: the part must be one whose datasheet states it. Candidate already on the board with a datasheet
+      file: CSS2H-2512R-1L00F 1 mohm (5 W, css2h-2512r-1l00f.md), 71 mW at 8.44 A [calc]; not chosen here. Adds its resistance between the charger and the INA228
+      shunt: check the drop. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): Bourns CSS2H-2512R-1L00F, 1.0 mohm 1 %, 5 W at a 70 C terminal (css2h-2512r-1l00f.md
+      section 3, p.1). The sheet gives a power rating, not a current: sqrt(5 W / 1 mohm) = 70.7 A [calc]; 8.44 A is 12 % of that, 71 mW (1.4 % of 5 W), 8.4 mV. The
+      drop is outside the FB loop (R110 senses CHG_BAT): the battery sees 8.4 mV less at the 8.44 A ceiling and nothing at the end of charge. Footprint = the Bourns
+      pad layout as R501 (3.40 x 1.80 mm pads, 3.40 mm gap, p.2), sense tabs not used. JLC stock 2,288 (Extended)'
     part: CSS2H-2512R-1L00F
     pins:
     - 1
@@ -2617,6 +2742,7 @@ components:
     value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q106:
     block: B1
+    dnp: true
     ds: state/datasheets/nx138bk.md
     lcsc: C551589
     note: 'D-016 F10. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Off leakage of 1 uA raises the 3.03 A default ceiling by 0.83 %: not a problem (nx138bk.md concern
@@ -2854,6 +2980,56 @@ components:
     - S
     role: 'charge diode Dc of A2: source CHG_BUS, drain PK_A2'
     value: 60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)
+  Q351:
+    block: B3
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2), as Q105
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'test load switch of PK_A1: drain to R355, source GND, gate behind R359. On from the rising edge of A1_OFF until Q352 switches it off again'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q352:
+    block: B3
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2), as Q105
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'test load time limit (one-shot): drain on the gate of Q351, source GND, gate on the delay node R360 / C353. Switches the test load off some seconds after
+      A1_OFF went high, so a stage that is HELD off does not load its pack. Own circuit, not from a reference design: bench'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q361:
+    block: B3
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2), as Q105
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'test load switch of PK_A2: drain to R365, source GND, gate behind R369. On from the rising edge of A2_OFF until Q362 switches it off again'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q362:
+    block: B3
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2), as Q105
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'test load time limit (one-shot): drain on the gate of Q361, source GND, gate on the delay node R370 / C363. Switches the test load off some seconds after
+      A2_OFF went high, so a stage that is HELD off does not load its pack. Own circuit, not from a reference design: bench'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q401:
     block: B4
     ds: state/datasheets/bsc014n06ns.md
@@ -2920,6 +3096,32 @@ components:
     - S
     role: 'charge diode Dc of P1: source CHG_BUS, drain P1_PK'
     value: 60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)
+  Q406:
+    block: B4
+    ds: state/datasheets/bss84l.md
+    lcsc: C82079
+    note: 'pin 1 gate, 2 source, 3 drain; body diode anode on the drain (bss84l.md section 2, p.1, p.5): a live wing reaches P1_PK through R424 and this diode with
+      the switch off (pack_isolation_a3.md 1.4)'
+    part: BSS84LT1G
+    pins:
+    - G
+    - S
+    - D
+    role: 'recovery bypass switch of port 1, P-channel: source P1_PK, drain to R424. OFF by default: its gate is tied to its source by R425 and is pulled down only
+      while firmware holds P1_WAKE high (through R426 / Q407)'
+    value: -50 V, 10 ohm max at -5 V, SOT-23
+  Q407:
+    block: B4
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2), as Q105
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'bypass gate switch of port 1: drain to R426, source GND, gate on P1_WAKE behind R428. On only while firmware holds P1_WAKE high'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q431:
     block: B4
     ds: state/datasheets/bsc014n06ns.md
@@ -2986,6 +3188,32 @@ components:
     - S
     role: 'charge diode Dc of P2: source CHG_BUS, drain P2_PK'
     value: 60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)
+  Q436:
+    block: B4
+    ds: state/datasheets/bss84l.md
+    lcsc: C82079
+    note: 'pin 1 gate, 2 source, 3 drain; body diode anode on the drain (bss84l.md section 2, p.1, p.5): a live wing reaches P2_PK through R454 and this diode with
+      the switch off (pack_isolation_a3.md 1.4)'
+    part: BSS84LT1G
+    pins:
+    - G
+    - S
+    - D
+    role: 'recovery bypass switch of port 2, P-channel: source P2_PK, drain to R454. OFF by default: its gate is tied to its source by R455 and is pulled down only
+      while firmware holds P2_WAKE high (through R456 / Q437)'
+    value: -50 V, 10 ohm max at -5 V, SOT-23
+  Q437:
+    block: B4
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2), as Q105
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'bypass gate switch of port 2: drain to R456, source GND, gate on P2_WAKE behind R458. On only while firmware holds P2_WAKE high'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q601:
     block: B3
     ds: state/datasheets/sqja36ep.md
@@ -3329,10 +3557,11 @@ components:
     pins:
     - 1
     - 2
-    role: RICHG1, ICHG to PGND (3.0 A default ceiling)
-    value: 16.5k 1% 0603
+    role: 'RICHG1, ICHG to PGND (2.2 A nominal by KICHG = 50 A kohm; NOT VERIFIED: KICHG is specified at 10 k, 5 k and 3.33 k only, bq25756.md 5.2, p.8)'
+    value: 22.6k 1% 0603
   R115:
     block: B1
+    dnp: true
     pins:
     - 1
     - 2
@@ -3346,7 +3575,7 @@ components:
     pins:
     - 1
     - 2
-    role: Q106 gate pull-down
+    role: 'CHG_ICHG_HI pull-down (was the Q106 gate pull-down). STAYS FITTED with Q106 and R115 not fitted: it holds the unused MCU pin GPIO14 low'
     value: 4.7k 1% 0603
   R117:
     block: B1
@@ -3747,6 +3976,115 @@ components:
     - 2
     role: 'CHG_BUS bleed to GND: discharges the dead rail (dawn power-on reset, wait time of section 3.5)'
     value: 22k 1% 0603
+  R144:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: RT1 of the A2 input, REGN to the A2 NTC node (the R119 value)
+    value: 9.09k 1% 0603
+  R145:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'RT2 of the A2 input, upper part: A2 NTC node to the ADS1115 tap. R145 + R154 = 226.2 k (the R120 value)'
+    value: 182k 1% 0603
+  R146:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'threshold string top: REGN to the cold tap'
+    value: 26.7k 0.1% 0603
+  R147:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'threshold string middle: cold tap to hot tap'
+    value: 37.4k 0.1% 0603
+  R148:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'threshold string bottom: hot tap to PGND'
+    value: 34.8k 0.1% 0603
+  R149:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'A2 NTC lead series position, J102 pin 1 to the A2 NTC node. FITTED AS 0R, as R141: the protected option (2.2 k here, D108, D109) waits for the same ruling
+      (ts_lead_protection.md) and then covers the TS pin AND both comparator inputs'
+    value: 0R 1206
+  R150:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'input filter and series resistor, A2 NTC node to U102 INA- (pin 2). Limits the current in the input clamp to VEE with the node below ground. It does NOT
+      protect the pin against a positive overvoltage: the inputs have no clamp to VCC (tlv7022.md section 3, p.5)'
+    value: 47k 1% 0603
+  R151:
+    block: B1
+    dnp: true
+    pins:
+    - 1
+    - 2
+    role: bench stand-in for the A2 NTC, across J102, as R140
+    value: 10k 1% 0603
+  R152:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'U103 IN+ filter, from the Kelvin tap of JP101 on the charger side (CHG_BAT): positive = current into the packs'
+    value: 10 ohm 1% 0603
+  R153:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: U103 IN- filter, from the Kelvin tap of JP101 on the rail side (CHG_BUS)
+    value: 10 ohm 1% 0603
+  R154:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'RT2 of the A2 input, lower part: ADS1115 tap to PGND'
+    value: 44.2k 1% 0603
+  R155:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: input filter and series resistor, A2 NTC node to U102 INB+ (pin 5); as R150. Source resistance of the hysteresis feedback R157
+    value: 47k 1% 0603
+  R156:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'hysteresis feedback of channel A (cold): CHG_TS to U102 pin 3. Own circuit, not from the datasheet (it shows feedback for the push-pull part only, tlv7022.md
+      p.17): bench'
+    value: 3.3M 1% 0603
+  R157:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'hysteresis feedback of channel B (hot): CHG_TS to U102 pin 5. As R156'
+    value: 2.2M 1% 0603
+  R158:
+    block: B1
+    pins:
+    - 1
+    - 2
+    role: 'cold tap to U102 INA+ (pin 3): source resistance of the hysteresis feedback R156, so that the feedback does not move the string'
+    value: 47k 1% 0603
   R1701:
     block: B17
     pins:
@@ -4051,6 +4389,156 @@ components:
     - 2
     role: 'U324 EN (pin 3) feed from CHG_BUS: on whenever the charger rail is up'
     value: 10k 1% 0402
+  R351:
+    block: B3
+    note: 'OPEN: no part number. A 0.1 % megohm part with moisture and sulfur data is NOT ON FILE (REL-004, ground truth 16.1; critic 2026-12-02 pack_isolation_a3
+      M-5). Guard ring and coating at layout'
+    pins:
+    - 1
+    - 2
+    role: PK_A1 voltage divider top, part 1 of 2
+    value: 1.00M 0.1% 0805
+  R352:
+    block: B3
+    note: 'OPEN: part number, as R351'
+    pins:
+    - 1
+    - 2
+    role: PK_A1 voltage divider top, part 2 of 2
+    value: 1.00M 0.1% 0805
+  R353:
+    block: B3
+    note: 'OPEN: part number, as R351'
+    pins:
+    - 1
+    - 2
+    role: PK_A1 voltage divider bottom
+    value: 309k 0.1% 0603
+  R354:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: buffer output series resistor to the ADC pad (GPIO46 / ADC6)
+    value: 1k 1% 0402
+  R355:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'test load, PK_A1 to Q351 drain: pulls the pack node down against the 4.7 k bypass for the isolation test'
+    value: 2.2k 1% 1206
+  R356:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'A1_OFF pull-down: stage enabled and test load off with a blank MCU (MCU-008). 2.2 k, not the 4.7 k of the other enables: the gate behind this net must
+      stay under the NX138BK threshold with the E9 pad leak'
+    value: 2.2k 1% 0402
+  R357:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: series resistor, A1_OFF to U301 OV (pin 7)
+    value: 100k 1% 0402
+  R358:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'U301 OV (pin 7) pull-down: stage enabled if the series path opens. With R357 it puts 0.77 x the line on OV'
+    value: 330k 1% 0402
+  R359:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'series resistor, A1_OFF to the gate of Q351: a drain-gate short of Q351 cannot lift the MCU pin over its limit; also the load of Q352'
+    value: 22k 1% 0402
+  R360:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: one-shot delay resistor, A1_OFF to the gate of Q352
+    value: 2.2M 1% 0603
+  R361:
+    block: B3
+    note: 'OPEN: no part number. A 0.1 % megohm part with moisture and sulfur data is NOT ON FILE (REL-004, ground truth 16.1; critic 2026-12-02 pack_isolation_a3
+      M-5). Guard ring and coating at layout'
+    pins:
+    - 1
+    - 2
+    role: PK_A2 voltage divider top, part 1 of 2
+    value: 1.00M 0.1% 0805
+  R362:
+    block: B3
+    note: 'OPEN: part number, as R361'
+    pins:
+    - 1
+    - 2
+    role: PK_A2 voltage divider top, part 2 of 2
+    value: 1.00M 0.1% 0805
+  R363:
+    block: B3
+    note: 'OPEN: part number, as R361'
+    pins:
+    - 1
+    - 2
+    role: PK_A2 voltage divider bottom
+    value: 309k 0.1% 0603
+  R364:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: buffer output series resistor to the ADC pad (GPIO47 / ADC7)
+    value: 1k 1% 0402
+  R365:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'test load, PK_A2 to Q361 drain: pulls the pack node down against the 4.7 k bypass for the isolation test'
+    value: 2.2k 1% 1206
+  R366:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'A2_OFF pull-down: stage enabled and test load off with a blank MCU (MCU-008). 2.2 k, not the 4.7 k of the other enables: the gate behind this net must
+      stay under the NX138BK threshold with the E9 pad leak'
+    value: 2.2k 1% 0402
+  R367:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: series resistor, A2_OFF to U321 OV (pin 7)
+    value: 100k 1% 0402
+  R368:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'U321 OV (pin 7) pull-down: stage enabled if the series path opens. With R367 it puts 0.77 x the line on OV'
+    value: 330k 1% 0402
+  R369:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'series resistor, A2_OFF to the gate of Q361: a drain-gate short of Q361 cannot lift the MCU pin over its limit; also the load of Q362'
+    value: 22k 1% 0402
+  R370:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: one-shot delay resistor, A2_OFF to the gate of Q362
+    value: 2.2M 1% 0603
   R401:
     block: B4
     ds: state/datasheets/shunt_wsl2512.md
@@ -4225,6 +4713,43 @@ components:
     - 2
     role: 'U407 EN (pin 3) feed from CHG_BUS: on whenever the charger rail is up'
     value: 10k 1% 0402
+  R424:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'recovery bypass resistor, Q406 drain to P1_PORT: lifts a wing whose protection has cut off, and so powers U401 (VS is on the port), while the bypass is
+      pulsed'
+    value: 4.7k 1% 1206, 0.25 W
+  R425:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'Q406 gate to source (P1_PK): holds the bypass off whenever Q407 is off'
+    value: 4.7k 1% 0603
+  R426:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'Q406 gate to Q407 drain: with R425 it sets the gate at 0.41 x the pack node while pulsed'
+    value: 3.3k 1% 0603
+  R427:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'P1_WAKE pull-down: bypass off with a blank MCU, an MCU in reset and an unpowered MCU (MCU-008, PRT-004). 2.2 k, as the stage-off lines: the gate must stay
+      under the NX138BK threshold with the E9 pad leak'
+    value: 2.2k 1% 0402
+  R428:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'series resistor, P1_WAKE to the gate of Q407: a drain-gate short of Q407 cannot lift the MCU pin over its limit'
+    value: 22k 1% 0402
   R431:
     block: B4
     ds: state/datasheets/shunt_wsl2512.md
@@ -4399,6 +4924,43 @@ components:
     - 2
     role: 'U437 EN (pin 3) feed from CHG_BUS: on whenever the charger rail is up'
     value: 10k 1% 0402
+  R454:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'recovery bypass resistor, Q436 drain to P2_PORT: lifts a wing whose protection has cut off, and so powers U431 (VS is on the port), while the bypass is
+      pulsed'
+    value: 4.7k 1% 1206, 0.25 W
+  R455:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'Q436 gate to source (P2_PK): holds the bypass off whenever Q437 is off'
+    value: 4.7k 1% 0603
+  R456:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'Q436 gate to Q437 drain: with R455 it sets the gate at 0.41 x the pack node while pulsed'
+    value: 3.3k 1% 0603
+  R457:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'P2_WAKE pull-down: bypass off with a blank MCU, an MCU in reset and an unpowered MCU (MCU-008, PRT-004). 2.2 k, as the stage-off lines: the gate must stay
+      under the NX138BK threshold with the E9 pad leak'
+    value: 2.2k 1% 0402
+  R458:
+    block: B4
+    pins:
+    - 1
+    - 2
+    role: 'series resistor, P2_WAKE to the gate of Q437: a drain-gate short of Q437 cannot lift the MCU pin over its limit'
+    value: 22k 1% 0402
   R461:
     block: B4
     pins:
@@ -4805,6 +5367,11 @@ components:
       battery landing pad pair (a load terminal, NOT a probe point): pad 1 = CHG_BUS (V4 PROPOSAL (D-028), pack_isolation_a2.md 4.3: was VBAT_SYS) (battery side of
       JP101), pad 2 = GND, beside JP101 on the side away from TP111 (REL-007)'
     value: 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper as TP111 (8.5 A continuous at 14.6 V)
+  TP113:
+    block: B1
+    pins:
+    - 1
+    role: 'test pad CHG_BUS: scope and meter point of the charger rail (REL-012; review L5). Not a load terminal'
   TP1201:
     block: B12
     pins:
@@ -5124,32 +5691,32 @@ components:
     block: B8
     pins:
     - 1
-    role: test pad spare GPIO27 (was SP1_EN)
+    role: test pad A1_OFF (GPIO27)
   TP808:
     block: B8
     pins:
     - 1
-    role: test pad spare GPIO28 (was SP2_EN)
+    role: test pad A2_OFF (GPIO28)
   TP809:
     block: B8
     pins:
     - 1
-    role: test pad spare GPIO29 (was SP_FLT_N)
+    role: 'test pad P1_WAKE (GPIO29): recovery bypass line of dock 1'
   TP810:
     block: B8
     pins:
     - 1
-    role: test pad spare GPIO32 (was ENV_EN)
+    role: 'test pad P2_WAKE (GPIO32): recovery bypass line of dock 2'
   TP811:
     block: B8
     pins:
     - 1
-    role: test pad spare GPIO46 / ADC6 (was SP1_IMON)
+    role: test pad PK_A1_VSENSE (GPIO46 / ADC6)
   TP812:
     block: B8
     pins:
     - 1
-    role: test pad spare GPIO47 / ADC7 (was SP2_IMON)
+    role: test pad PK_A2_VSENSE (GPIO47 / ADC7)
   U1001:
     block: B10
     ds: state/datasheets/tps56837.md
@@ -5183,6 +5750,24 @@ components:
     part: BQ25756RRVR
     pins: 37
     role: buck-boost charger controller
+  U102:
+    block: B1
+    ds: state/datasheets/tlv7022.md
+    lcsc: C2862588
+    note: 'pins 1 OUTA, 2 INA-, 3 INA+, 4 VEE, 5 INB+, 6 INB-, 7 OUTB, 8 VCC (tlv7022.md section 2, p.4). Supplied from REGN. Inputs: 7 V absolute maximum, no clamp
+      to VCC (p.5): with R149 a link and the lead on a pack terminal they see the pack voltage, as the TS pin does (open ruling)'
+    part: TLV7022DDFR
+    pins: 8
+    role: 'A2 temperature window comparator: either open-drain output pulls CHG_TS low when the A2 NTC node is outside the cold / hot window'
+  U103:
+    block: B1
+    ds: state/datasheets/ina228.md
+    lcsc: C2887910
+    note: 'pins 1 A1, 2 A0, 3 ALERT, 4 SDA, 5 SCL, 6 VS, 7 GND, 8 VBUS, 9 IN-, 10 IN+ (ina228.md section 2, Table 5-1, p.3); address Table 7-2 (p.19): A1 = GND, A0
+      = VS is 1000001 = 0x41; U501 is 0x40 (A1 = A0 = GND)'
+    part: INA228AIDGSR
+    pins: 10
+    role: 'charge monitor: shunt = the 1 mohm link JP101 (Kelvin taps), bus voltage = CHG_BUS. I2C 0x41 (A1 = GND, A0 = VS)'
   U1101:
     block: B10
     ds: state/datasheets/cat24c32.md
@@ -5289,6 +5874,14 @@ components:
     part: LM74700QDBVRQ1
     pins: 6
     role: 'charge diode Dc of A2 controller: ANODE CHG_BUS, CATHODE PK_A2'
+  U351:
+    block: B3
+    ds: state/datasheets/tlv8802.md
+    lcsc: C469854
+    note: 'pins as U464: 1 OUT A, 2 -IN A, 3 +IN A, 4 V-, 5 +IN B, 6 -IN B, 7 OUT B, 8 V+ (tlv8802.md section 2, p.3)'
+    part: TLV8802DGKR
+    pins: 8
+    role: dual follower between the two A pack-node dividers and the ADC pads (half A = A1, half B = A2), as U464 in B04
   U401:
     block: B4
     ds: state/datasheets/lm74502.md
@@ -5428,8 +6021,9 @@ components:
     block: B4
     ds: state/datasheets/ads1115.md
     lcsc: C37593
-    note: 'D-018 item 3: the MCU has no free analogue input and no free pin. Single-shot, 0.5 uA typ in power-down (ads1115.md section 5, p.6). Analog pins must stay
-      within GND - 0.3 V to VDD + 0.3 V (p.4): done by the dividers, wing_ntc.md section 5'
+    note: 'AIN2 (pin 6) reads the A2 NTC divider tap CHG_TS2_ADC from B01 (pack_isolation_a3.md section 5); it was tied to GND as a spare. Before revision 2: D-018
+      item 3: the MCU has no free analogue input and no free pin. Single-shot, 0.5 uA typ in power-down (ads1115.md section 5, p.6). Analog pins must stay within
+      GND - 0.3 V to VDD + 0.3 V (p.4): done by the dividers, wing_ntc.md section 5'
     part: ADS1115IDGSR
     pins: 10
     role: I2C ADC on bus A for the two wing-pack NTCs; AIN3 reads the 3.3 V rail so the readings are ratiometric; address 0x48
@@ -5518,6 +6112,7 @@ nc:
     artefact)'
   U101.31: 'NC: ''Leave this pin floating, do not tie to PGND'' (bq25756.md pin table, p.5). Isolated pad, no copper, no test point (the EVM''s ACDRV net is a shared-PCB
     artefact)'
+  U103.3: 'ALERT: ''Can be left floating if unused'' (ina228.md pin table, p.39); firmware polls'
   U1201.16: 'SLEEP_OV: ''When not used SLEEP_OV pin can be left floating'' (lm74910-q1.md pin table, p.25). SLEEP mode is not used (SLEEP tied to EN); calc tied-pins
     line ''SLEEP_OV open'''
   U1201.17: NC, no connect (lm74910-q1.md pin table, p.4)
@@ -5548,10 +6143,15 @@ nets:
     - R125.2
     - R126.2
     - R142.2
+    - U103.2
+    - U103.6
+    - C141.1
     - U501.6
     - C502.1
     - R504.2
     - JP601.1
+    - U351.8
+    - C352.1
     - U402.1
     - U402.2
     - C404.1
@@ -5716,6 +6316,72 @@ nets:
     - U303.1
     - C307.1
     v: 40
+  A1_OFF:
+    class: signal
+    note: 'MCU GPIO27: high = A stage U301 open (LM74502 OV) and its test load on for the one-shot time. Pull-down R356 in B03'
+    pins:
+    - R359.1
+    - R360.1
+    - R356.1
+    - R357.1
+    - U801.28
+    - TP807.1
+    v: 3.47
+  A1_OV:
+    class: signal
+    note: LM74502 OV used as a logic off input (lm74502.md section 8, p.18, p.19), as P1_OV in B04
+    pins:
+    - R357.2
+    - R358.1
+    - U301.7
+    v: 3.47
+  A1_TST:
+    class: signal
+    note: test load mid node
+    pins:
+    - R355.2
+    - Q351.D
+    v: 26.0
+  A1_TSTD:
+    class: signal
+    note: one-shot delay node
+    pins:
+    - Q352.G
+    - R360.2
+    - C353.1
+    v: 3.47
+  A1_TSTG:
+    class: signal
+    note: test FET gate, behind 22 k
+    pins:
+    - Q351.G
+    - R359.2
+    - Q352.D
+    v: 3.47
+  A1_VBUF:
+    class: analog-sense
+    note: follower output
+    pins:
+    - U351.1
+    - U351.2
+    - R354.1
+    v: 3.47
+  A1_VDIV:
+    class: analog-sense
+    note: 1.954 V at 14.6 V; clamped by the buffer input diode beyond the rail
+    pins:
+    - U351.3
+    - R352.2
+    - R353.1
+    - C351.1
+    v: 3.47
+  A1_VDIV_MID:
+    class: analog-sense
+    note: junction of the two 1.00 M parts
+    pins:
+    - R351.2
+    - R352.1
+    v: 26.0
   A2_DC_EN:
     class: signal
     note: EN behind 10 k. Floating = off (3 uA sink, p.15)
@@ -5782,6 +6448,72 @@ nets:
     - U323.1
     - C327.1
     v: 40
+  A2_OFF:
+    class: signal
+    note: 'MCU GPIO28: high = A stage U321 open (LM74502 OV) and its test load on for the one-shot time. Pull-down R366 in B03'
+    pins:
+    - R369.1
+    - R370.1
+    - R366.1
+    - R367.1
+    - U801.36
+    - TP808.1
+    v: 3.47
+  A2_OV:
+    class: signal
+    note: LM74502 OV used as a logic off input (lm74502.md section 8, p.18, p.19), as P1_OV in B04
+    pins:
+    - R367.2
+    - R368.1
+    - U321.7
+    v: 3.47
+  A2_TST:
+    class: signal
+    note: test load mid node
+    pins:
+    - R365.2
+    - Q361.D
+    v: 26.0
+  A2_TSTD:
+    class: signal
+    note: one-shot delay node
+    pins:
+    - Q362.G
+    - R370.2
+    - C363.1
+    v: 3.47
+  A2_TSTG:
+    class: signal
+    note: test FET gate, behind 22 k
+    pins:
+    - Q361.G
+    - R369.2
+    - Q362.D
+    v: 3.47
+  A2_VBUF:
+    class: analog-sense
+    note: follower output
+    pins:
+    - U351.6
+    - U351.7
+    - R364.1
+    v: 3.47
+  A2_VDIV:
+    class: analog-sense
+    note: 1.954 V at 14.6 V; clamped by the buffer input diode beyond the rail
+    pins:
+    - U351.5
+    - R362.2
+    - R363.1
+    - C361.1
+    v: 3.47
+  A2_VDIV_MID:
+    class: analog-sense
+    note: junction of the two 1.00 M parts
+    pins:
+    - R361.2
+    - R362.1
+    v: 26.0
   AM_DM:
     class: diff-pair
     note: D1401 pins 3 and 4 = I/O2 (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8). Route through the two pins, no stub
@@ -6094,6 +6826,7 @@ nets:
     - C138.P
     - JP101.1
     - TP111.1
+    - R152.1
     v: 26.0
   CHG_BST_A:
     class: signal
@@ -6142,6 +6875,9 @@ nets:
     - JP104.1
     - JP101.2
     - TP112.1
+    - TP113.1
+    - U103.8
+    - R153.1
     - Q307.S
     - U304.6
     - C308.2
@@ -6277,6 +7013,21 @@ nets:
     - R138.2
     - C135.1
     v: 2.0
+  CHG_INN:
+    class: analog-sense
+    pins:
+    - U103.9
+    - R153.2
+    - C140.2
+    v: 26.0
+  CHG_INP:
+    class: analog-sense
+    note: Kelvin, pair with CHG_INN
+    pins:
+    - U103.10
+    - R152.2
+    - C140.1
+    v: 26.0
   CHG_INT_N:
     class: signal
     pins:
@@ -6357,6 +7108,10 @@ nets:
     - R127.1
     - R119.1
     - TP105.1
+    - R144.1
+    - R146.1
+    - U102.8
+    - C139.1
     v: 5.2
   CHG_SNB1:
     class: signal
@@ -6443,7 +7198,85 @@ nets:
     - D105.K
     - D106.K
     - TP106.1
+    - R156.1
+    - R157.1
+    - U102.1
+    - U102.7
     v: 5.73
+  CHG_TS2:
+    class: analog-sense
+    note: 'A2 NTC node: a second copy of the TS divider. Level typed as CHG_TS (the protected option). With R149 a link and the lead on a pack terminal it is 14.6
+      V, 26.0 V in a surge: open ruling, as CHG_TS'
+    pins:
+    - R144.2
+    - R145.1
+    - R149.2
+    - R150.1
+    - R155.1
+    - D108.K
+    - D109.K
+    v: 5.73
+  CHG_TS2_ADC:
+    class: analog-sense
+    note: tap of the A2 NTC divider (R145 / R154 in B01, 0.195 x the node) to the spare ADS1115 input AIN2 (U465 pin 6, B04). 1.0 V at most in use; with the lead
+      on a pack terminal and R149 a link the input clamp of U465 carries 0.12 mA
+    pins:
+    - R145.2
+    - R154.1
+    - C146.1
+    - U465.6
+    v: 3.47
+  CHG_TS2_INA:
+    class: analog-sense
+    note: U102 pin 2 behind 47 k
+    pins:
+    - R150.2
+    - C142.1
+    - U102.2
+    v: 5.73
+  CHG_TS2_INB:
+    class: analog-sense
+    note: U102 pin 5 behind 47 k, with the feedback R157
+    pins:
+    - R155.2
+    - C143.1
+    - R157.2
+    - U102.5
+    v: 5.73
+  CHG_TS2_LEAD:
+    class: analog-sense
+    note: leaves the board on the A2 NTC lead, as CHG_TS_LEAD
+    pins:
+    - J102.1
+    - R149.1
+    - R151.1
+    v: 26.0
+  CHG_TS_COLD:
+    class: analog-sense
+    note: cold fraction of REGN
+    pins:
+    - R146.2
+    - R147.1
+    - C144.1
+    - R158.1
+    v: 5.2
+  CHG_TS_COLDF:
+    class: analog-sense
+    note: 'U102 pin 3: cold tap behind 47 k, with the feedback R156'
+    pins:
+    - R158.2
+    - R156.2
+    - U102.3
+    v: 5.2
+  CHG_TS_HOT:
+    class: analog-sense
+    note: hot fraction of REGN
+    pins:
+    - R147.2
+    - R148.1
+    - C145.1
+    - U102.6
+    v: 5.2
   CHG_TS_LEAD:
     class: analog-sense
     note: 'leaves the board on the NTC lead. 0.8 to 4.4 V in use, 70 to -20 C with the present R119 / R120 [calc: node voltage less the drop in R141]; follows a pack
@@ -6563,13 +7396,28 @@ nets:
     - TP111.2
     - D107.A
     - R143.2
+    - J102.2
+    - R154.2
+    - C146.2
+    - R148.2
+    - C144.2
+    - C145.2
+    - C142.2
+    - C143.2
+    - R151.2
+    - U102.4
+    - C139.2
+    - D108.A
+    - D109.A
+    - U103.1
+    - U103.7
+    - C141.2
     - Q201.S
     - R202.2
     - D202.A
     - TP203.2
     - J301.1
     - U301.2
-    - U301.7
     - C302.2
     - D301.A
     - D302.A
@@ -6609,7 +7457,6 @@ nets:
     - C331.2
     - J321.1
     - U321.2
-    - U321.7
     - C322.2
     - D322.A
     - D323.A
@@ -6618,6 +7465,22 @@ nets:
     - C324.2
     - R327.2
     - R329.2
+    - U351.4
+    - C352.2
+    - R353.2
+    - C351.2
+    - Q351.S
+    - Q352.S
+    - C353.2
+    - R356.2
+    - R358.2
+    - R363.2
+    - C361.2
+    - Q361.S
+    - Q362.S
+    - C363.2
+    - R366.2
+    - R368.2
     - J401.1
     - D401.2
     - U401.2
@@ -6677,7 +7540,6 @@ nets:
     - C439.2
     - U465.3
     - U465.1
-    - U465.6
     - C469.2
     - D404.A
     - U405.2
@@ -6693,6 +7555,10 @@ nets:
     - C443.2
     - C444.2
     - C445.2
+    - Q407.S
+    - R427.2
+    - Q437.S
+    - R457.2
     - U701.1
     - U701.9
     - D703.A
@@ -7106,6 +7972,7 @@ nets:
     class: signal
     pins:
     - U101.1
+    - U103.5
     - U501.5
     - U465.10
     - U801.78
@@ -7118,6 +7985,7 @@ nets:
     note: bus A, MCU master, one pull-up pair in B8
     pins:
     - U101.2
+    - U103.4
     - U501.4
     - U465.9
     - U801.77
@@ -7399,6 +8267,28 @@ nets:
     - Y801.3
     - C820.1
     v: 3.47
+  P1_BYP_D:
+    class: signal
+    note: 6.2 mA at most (reversed wing while pulsed)
+    pins:
+    - Q406.D
+    - R424.1
+    v: 26.0
+  P1_BYP_G:
+    class: signal
+    note: at the pack node while the bypass is off; 0.41 x the pack node while pulsed
+    pins:
+    - Q406.G
+    - R425.2
+    - R426.1
+    v: 26.0
+  P1_BYP_GL:
+    class: signal
+    note: at the pack node while Q407 is off
+    pins:
+    - R426.2
+    - Q407.D
+    v: 26.0
   P1_CLR_N:
     class: signal
     note: low = trip (OUT > VTH_HI or OUT < VTH_LO) or 3.3 V rail below 2.9 V
@@ -7576,6 +8466,8 @@ nets:
     - JP401.1
     - R401.1
     - R402.1
+    - Q406.S
+    - R425.1
     v: 26.0
   P1_PORT:
     class: power-high
@@ -7591,6 +8483,7 @@ nets:
     - U401.5
     - C401.2
     - C402.1
+    - R424.2
     v: 24.4
   P1_Q:
     class: signal
@@ -7651,6 +8544,43 @@ nets:
     - R412.2
     - R413.1
     v: 24.4
+  P1_WAKE:
+    class: signal
+    note: 'MCU GPIO29: high = recovery bypass of dock 1 on (firmware pulse only). Pull-down R427 in B04'
+    pins:
+    - R427.1
+    - R428.1
+    - U801.37
+    - TP809.1
+    v: 3.47
+  P1_WAKE_G:
+    class: signal
+    pins:
+    - Q407.G
+    - R428.2
+    v: 3.47
+  P2_BYP_D:
+    class: signal
+    note: 6.2 mA at most (reversed wing while pulsed)
+    pins:
+    - Q436.D
+    - R454.1
+    v: 26.0
+  P2_BYP_G:
+    class: signal
+    note: at the pack node while the bypass is off; 0.41 x the pack node while pulsed
+    pins:
+    - Q436.G
+    - R455.2
+    - R456.1
+    v: 26.0
+  P2_BYP_GL:
+    class: signal
+    note: at the pack node while Q437 is off
+    pins:
+    - R456.2
+    - Q437.D
+    v: 26.0
   P2_CLR_N:
     class: signal
     note: low = trip (OUT > VTH_HI or OUT < VTH_LO) or 3.3 V rail below 2.9 V
@@ -7828,6 +8758,8 @@ nets:
     - JP431.1
     - R431.1
     - R432.1
+    - Q436.S
+    - R455.1
     v: 26.0
   P2_PORT:
     class: power-high
@@ -7843,6 +8775,7 @@ nets:
     - U431.5
     - C431.2
     - C432.1
+    - R454.2
     v: 24.4
   P2_Q:
     class: signal
@@ -7903,6 +8836,21 @@ nets:
     - R442.2
     - R443.1
     v: 24.4
+  P2_WAKE:
+    class: signal
+    note: 'MCU GPIO32: high = recovery bypass of dock 2 on (firmware pulse only). Pull-down R457 in B04'
+    pins:
+    - R457.1
+    - R458.1
+    - U801.40
+    - TP810.1
+    v: 3.47
+  P2_WAKE_G:
+    class: signal
+    pins:
+    - Q437.G
+    - R458.2
+    v: 3.47
   PI_3V3:
     class: power
     i: 0.01
@@ -8177,7 +9125,17 @@ nets:
     - Q303.S
     - R306.1
     - D302.K
+    - R351.1
+    - R355.1
     v: 26.0
+  PK_A1_VSENSE:
+    class: analog-sense
+    note: 'MCU GPIO46 / ADC6: pack node PK_A1 through 2 x 1.00 M / 309 k and U351 (B03)'
+    pins:
+    - R354.2
+    - U801.57
+    - TP811.1
+    v: 3.47
   PK_A2:
     class: power-high
     i: 10
@@ -8199,7 +9157,17 @@ nets:
     - R326.1
     - Q322.D
     - D322.K
+    - R361.1
+    - R365.1
     v: 26.0
+  PK_A2_VSENSE:
+    class: analog-sense
+    note: 'MCU GPIO47 / ADC7: pack node PK_A2 through 2 x 1.00 M / 309 k and U351 (B03)'
+    pins:
+    - R364.2
+    - U801.58
+    - TP812.1
+    v: 3.47
   PORT1_ARM:
     class: signal
     pins:
@@ -8571,42 +9539,6 @@ nets:
     pins:
     - U801.26
     - TP806.1
-    v: 3.47
-  SPARE_GPIO27:
-    class: signal
-    pins:
-    - U801.28
-    - TP807.1
-    v: 3.47
-  SPARE_GPIO28:
-    class: signal
-    pins:
-    - U801.36
-    - TP808.1
-    v: 3.47
-  SPARE_GPIO29:
-    class: signal
-    pins:
-    - U801.37
-    - TP809.1
-    v: 3.47
-  SPARE_GPIO32:
-    class: signal
-    pins:
-    - U801.40
-    - TP810.1
-    v: 3.47
-  SPARE_GPIO46:
-    class: signal
-    pins:
-    - U801.57
-    - TP811.1
-    v: 3.47
-  SPARE_GPIO47:
-    class: signal
-    pins:
-    - U801.58
-    - TP812.1
     v: 3.47
   UI_BTN:
     class: signal

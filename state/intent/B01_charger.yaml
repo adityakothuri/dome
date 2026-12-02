@@ -6,7 +6,7 @@ sources: [state/datasheets/bq25756.md, state/datasheets/bq25756evm.md, state/cal
           state/datasheets/connectors.md, state/DECISIONS.md (D-014, D-015, D-016),
           state/calcs/ts_lead_protection.md, state/datasheets/bat54ht1g.md, state/datasheets/bzt52c12.md,
           state/calcs/pack_isolation_a2.md, state/datasheets/css2h-2512r-1l00f.md, state/DECISIONS.md (D-026, D-028)]
-status: "OPEN (V4): SECOND A PACK NTC INPUT NOT DESIGNED. Pack A2 (J321, B03) has no temperature input to the charger: J101 / TS takes the NTC of pack A1 only, so A2 is charged with no hardware 0 / 45 C cut-off (PWR-006); the second input and its comparator of two_pack_a.md section 4 are not in the V4 change list and have no references (pack_isolation_a2.md 1.3, critic 2026-12-02 pack_isolation_a2 M8). Not designed here. PROPOSAL / UNVERIFIED (D-028, 2 Dec 2026): pack isolation variant V4 applied from state/calcs/pack_isolation_a2.md section 1.3 / 1.4 on the review branch. The battery circuit stays UNVERIFIED until the BQ25756EVM bench test (pack_isolation_a2.md 5.3); critic verdict state/CRITIC/2026-12-02_pack_isolation_a2.md: NOT FIT for capture. Charge diodes are NOT doubled and the reversed-pack exception of section 3.4 is accepted (D-028 item 3, agent's picks, not yet answered by the owner). In this block: JP101.2 and TP112.1 move from VBAT_SYS to the new charger rail CHG_BUS; D107, R143 fitted; JP103, JP104 footprints only. NOT in the list and still OPEN: the NTC input for the second A pack (pack_isolation_a2.md 1.3, critic M8). Before this: PROPOSAL 2026-12-01 on the review branch (critic 2026-12-01 H4 and M8; NOT approved, no DECISIONS.md entry yet): external-charger fallback (REL-007) = CE disable link JP102 with pull-up R142 on the new net CHG_CE_PIN, battery landing pad pair TP112 on VBAT_SYS; TS lead protection = R141, D105, D106 and the new net CHG_TS_LEAD (calcs/ts_lead_protection.md). R119 / R120 are NOT yet changed: with R141 fitted and the divider as it is, the hot cut-off sits at 64 C; R141 goes in only together with the divider change of that calc's section 4. Before this: PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md. Revised 2026-11-29 for D-016: ACUV / ACOV divider to calc section 4b (F4), 35 V / 50 V output capacitors (F3), PMEG bootstrap diodes (F13), NX138BKVL (F10), output isolation link JP101 (F7), DNP TS stand-in R140 (F17), J101 part (D-014). Revised again after CRITIC 2026-11-29 intent revision: gate and CE pull-downs 8.2 k (M1), C126 / C130 / C131 to 100 V (M2), TP111 is a dummy-load pad pair (M10), R101 / R102 ds fields (M8)."
+status: "PROPOSAL / UNVERIFIED (2 Dec 2026): revision 2 of state/calcs/pack_isolation_a3.md applied (changes 2, 4, 5, 7: TP113; R114 22.6 k with Q106 / R115 not fitted; A2 NTC input J102 / U102 with R144 to R158; charge monitor U103 on JP101). Pending the BQ25756EVM bench test (charge current and termination at RICHG 22.6 k: NOT VERIFIED; TS pulled low by U102; start on the empty rail) and the owner's rulings: (a) 22.6 k or 30.1 k and the 8 A state dropped (PWR-003, FWH-002); (b) one A pack outside 0 to 45 C stops charging for all, no cool / warm band for A2; (c) two INA228 as 'the shunt' (SNS-001, INT-002); (d) NTC lead protection R141 / R149 with D105 / D106 / D108 / D109 (now the TS pin and both inputs of U102). The sentence below on the missing second NTC input is superseded: the input is drawn here as a proposal. Before revision 2: OPEN (V4): SECOND A PACK NTC INPUT NOT DESIGNED. Pack A2 (J321, B03) has no temperature input to the charger: J101 / TS takes the NTC of pack A1 only, so A2 is charged with no hardware 0 / 45 C cut-off (PWR-006); the second input and its comparator of two_pack_a.md section 4 are not in the V4 change list and have no references (pack_isolation_a2.md 1.3, critic 2026-12-02 pack_isolation_a2 M8). Not designed here. PROPOSAL / UNVERIFIED (D-028, 2 Dec 2026): pack isolation variant V4 applied from state/calcs/pack_isolation_a2.md section 1.3 / 1.4 on the review branch. The battery circuit stays UNVERIFIED until the BQ25756EVM bench test (pack_isolation_a2.md 5.3); critic verdict state/CRITIC/2026-12-02_pack_isolation_a2.md: NOT FIT for capture. Charge diodes are NOT doubled and the reversed-pack exception of section 3.4 is accepted (D-028 item 3, agent's picks, not yet answered by the owner). In this block: JP101.2 and TP112.1 move from VBAT_SYS to the new charger rail CHG_BUS; D107, R143 fitted; JP103, JP104 footprints only. NOT in the list and still OPEN: the NTC input for the second A pack (pack_isolation_a2.md 1.3, critic M8). Before this: PROPOSAL 2026-12-01 on the review branch (critic 2026-12-01 H4 and M8; NOT approved, no DECISIONS.md entry yet): external-charger fallback (REL-007) = CE disable link JP102 with pull-up R142 on the new net CHG_CE_PIN, battery landing pad pair TP112 on VBAT_SYS; TS lead protection = R141, D105, D106 and the new net CHG_TS_LEAD (calcs/ts_lead_protection.md). R119 / R120 are NOT yet changed: with R141 fitted and the divider as it is, the hot cut-off sits at 64 C; R141 goes in only together with the divider change of that calc's section 4. Before this: PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md. Revised 2026-11-29 for D-016: ACUV / ACOV divider to calc section 4b (F4), 35 V / 50 V output capacitors (F3), PMEG bootstrap diodes (F13), NX138BKVL (F10), output isolation link JP101 (F7), DNP TS stand-in R140 (F17), J101 part (D-014). Revised again after CRITIC 2026-11-29 intent revision: gate and CE pull-downs 8.2 k (M1), C126 / C130 / C131 to 100 V (M2), TP111 is a dummy-load pad pair (M10), R101 / R102 ds fields (M8)."
 
 # FET roles and gate mapping. Dome A uses the DATASHEET names (Fig 7-1, bq25756.md 8.2: "Q1 buck high side, Q2 buck low
 # side, Q3 boost low side, Q4 boost high side"). The EVM swaps the two boost names (its Q3 is boost high side, its Q4 boost
@@ -31,7 +31,7 @@ components:
   Q105: {role: "FB divider absorb-leg switch (on = 14.2 V absorb, off = 13.5 V hold)", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
          note: "D-016 F10. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). OPEN ITEM (F-36, nx138bk.md concern 2): hot off-state leakage is not specified (IDSS 1 uA max at 60 V, 25 C only, p.7); every 1 nA through the off FET raises the hold voltage by 0.25 mV, 1 uA by 0.25 V, capped at the 14.2 V absorb level by R112. Measure the hold voltage at 85 C on the first board or fit BSS138LT1G here only: decision open. Source returns to GND, not FBG (D-016 F12): costs about 19 uA from the battery when CHG_VABS is high with no PV; firmware rule: CHG_VABS low whenever CHG_PG_N is high"}
   Q106: {role: "ICHG second-resistor switch (on = 8 A ceiling, off = 3 A)", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
-         note: "D-016 F10. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Off leakage of 1 uA raises the 3.03 A default ceiling by 0.83 %: not a problem (nx138bk.md concern 2)"}
+         note: "D-016 F10. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Off leakage of 1 uA raises the 3.03 A default ceiling by 0.83 %: not a problem (nx138bk.md concern 2)", dnp: true}
 
   # Bootstrap diodes and DNP power Schottkys (bq25756evm.md 5.1, 5.2, p.15; BOM p.22)
   D101: {role: "bootstrap diode, DRV_SUP to BTST1 capacitor node (EVM D3)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
@@ -58,7 +58,7 @@ components:
   J101: {role: "battery NTC header, 2 circuits (pin 1 NTC lead to R141, pin 2 GND)", part: BM02B-GHS-TBT, lcsc: C161690, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
          note: "D-014 / D-015. Part number from the GH sheet's top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7: top entry is BM0xB-GHS-TBT, label carries (LF)(SN)). No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md describes its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. Takes the 2-wire lead of the 10 k NTC taped to battery A (D-018: the PR-CU-R567 has no NTC lead of its own); both wires return to the board, so the power lead's drop no longer shifts the reading. NTC part and beta are NOT FOUND (the enclosure side's choice): the TS divider in calc section 5 still rests on an assumed B3380. Pin 1 goes to the TS node through R141 with clamps D105 / D106 (PROPOSAL 2026-12-01); pin 2 is still straight on GND and is not protected against the return wire touching pack + (see the QUESTION above). LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended)."}
   JP101: {role: "charger output isolation link, CHG_BAT to CHG_BUS (V4 PROPOSAL (D-028): was VBAT_SYS), FITTED by default (REL-006)", part: CSS2H-2512R-1L00F, lcsc: C4175647, value: "1 mohm 1% 2512 metal strip used as the link, 5 W (requirement: >= 10.6 A = 8.44 A / 0.8, <= 2 mohm)", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md,
-          note: "D-016 F7. FB (R110), SRN (R106) and the battery-side output capacitors stay on the charger side (CHG_BAT), so with the link out the charger regulates into a dummy load on TP111. A generic 0 ohm chip resistor has no usable current rating at 8 A: the part must be one whose datasheet states it. Candidate already on the board with a datasheet file: CSS2H-2512R-1L00F 1 mohm (5 W, css2h-2512r-1l00f.md), 71 mW at 8.44 A [calc]; not chosen here. Adds its resistance between the charger and the INA228 shunt: check the drop. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): Bourns CSS2H-2512R-1L00F, 1.0 mohm 1 %, 5 W at a 70 C terminal (css2h-2512r-1l00f.md section 3, p.1). The sheet gives a power rating, not a current: sqrt(5 W / 1 mohm) = 70.7 A [calc]; 8.44 A is 12 % of that, 71 mW (1.4 % of 5 W), 8.4 mV. The drop is outside the FB loop (R110 senses CHG_BAT): the battery sees 8.4 mV less at the 8.44 A ceiling and nothing at the end of charge. Footprint = the Bourns pad layout as R501 (3.40 x 1.80 mm pads, 3.40 mm gap, p.2), sense tabs not used. JLC stock 2,288 (Extended)"}
+          note: "FOOTPRINT (revision 2 of pack_isolation_a3.md, section 7): Kelvin taps from the inner pad edges, as R501: this link is the shunt of the charge monitor U103 (R152 / R153). With the link removed (REL-006) U103 reads no current and sees the rail voltage across its inputs. Before revision 2: D-016 F7. FB (R110), SRN (R106) and the battery-side output capacitors stay on the charger side (CHG_BAT), so with the link out the charger regulates into a dummy load on TP111. A generic 0 ohm chip resistor has no usable current rating at 8 A: the part must be one whose datasheet states it. Candidate already on the board with a datasheet file: CSS2H-2512R-1L00F 1 mohm (5 W, css2h-2512r-1l00f.md), 71 mW at 8.44 A [calc]; not chosen here. Adds its resistance between the charger and the INA228 shunt: check the drop. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): Bourns CSS2H-2512R-1L00F, 1.0 mohm 1 %, 5 W at a 70 C terminal (css2h-2512r-1l00f.md section 3, p.1). The sheet gives a power rating, not a current: sqrt(5 W / 1 mohm) = 70.7 A [calc]; 8.44 A is 12 % of that, 71 mW (1.4 % of 5 W), 8.4 mV. The drop is outside the FB loop (R110 senses CHG_BAT): the battery sees 8.4 mV less at the 8.44 A ceiling and nothing at the end of charge. Footprint = the Bourns pad layout as R501 (3.40 x 1.80 mm pads, 3.40 mm gap, p.2), sense tabs not used. JLC stock 2,288 (Extended)"}
 
   # Current sense resistors (bq25756.md 4 p.7, 5.2 p.24, 8.2 p.59; EVM R2; calc sections 2, 3)
   R101: {role: "RAC_SNS input current sense, Kelvin", part: WSL25125L000FEA, lcsc: C844900, value: "5 mohm 1% 2512 1 W", pins: [1, 2], ds: state/datasheets/shunt_wsl2512.md,
@@ -86,9 +86,9 @@ components:
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no series resistor, no divider. NX138BK threshold 0.5 V min at 25 C, 0.33 V at 85 C (nx138bk.md section 5, p.7, Fig. 12 p.9): a gate left above that moves the hold voltage toward absorb; the file states only that 8.2 k overcomes the leak, not the pad voltage left: bench check on an A2 part"}
 
   # ICHG (bq25756.md 5.2 eq. 4 p.24; calc section 2), ILIM_HIZ (5.4 p.29; calc section 3), FSW (5.10 Table 6-2 p.22; calc section 6)
-  R114: {role: "RICHG1, ICHG to PGND (3.0 A default ceiling)", value: "16.5k 1% 0603", pins: [1, 2]}
-  R115: {role: "RICHG2, ICHG to Q106 drain (in parallel when Q106 is on: 8.0 A)", value: "10k 1% 0603", pins: [1, 2]}
-  R116: {role: "Q106 gate pull-down", value: "4.7k 1% 0603", pins: [1, 2],
+  R114: {role: "RICHG1, ICHG to PGND (2.2 A nominal by KICHG = 50 A kohm; NOT VERIFIED: KICHG is specified at 10 k, 5 k and 3.33 k only, bq25756.md 5.2, p.8)", value: "22.6k 1% 0603", pins: [1, 2]}
+  R115: {role: "RICHG2, ICHG to Q106 drain (in parallel when Q106 is on: 8.0 A)", value: "10k 1% 0603", pins: [1, 2], dnp: true}
+  R116: {role: "CHG_ICHG_HI pull-down (was the Q106 gate pull-down). STAYS FITTED with Q106 and R115 not fitted: it holds the unused MCU pin GPIO14 low", value: "4.7k 1% 0603", pins: [1, 2],
          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no divider. As R113: a gate left above the 0.5 V minimum threshold raises the charge ceiling toward 8 A"}
   R117: {role: "RILIM, ILIM_HIZ to PGND (7.0 A input limit with 5 mohm RAC_SNS)", value: "2.87k 1% 0603", pins: [1, 2]}
   R118: {role: "RFSW, FSW_SYNC to PGND (250 kHz)", value: "133k 1% 0603", pins: [1, 2]}
@@ -245,6 +245,38 @@ components:
   JP103: {role: "fallback level A link, CHG_BUS to PK_A1 (across the charge diode of A1), NOT FITTED (section 4)", part: CSS2H-2512R-1L00F, lcsc: C4175647, value: "1 mohm 1% 2512 strip", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md, dnp: true}
   JP104: {role: "fallback level B link, CHG_BUS to VBAT_SYS, NOT FITTED (section 4)", part: CSS2H-2512R-1L00F, lcsc: C4175647, value: "1 mohm 1% 2512 strip", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md, dnp: true}
 
+  # --- H2 of the review of V4, revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): probe pad on the charger rail (section 2). Lines copied from its B01 fragment ---
+  TP113: {role: "test pad CHG_BUS: scope and meter point of the charger rail (REL-012; review L5). Not a load terminal", pins: [1]}
+  # --- H5 of the review of V4, revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): A2 NTC window comparator on TS (section 5). Lines copied from its B01 fragment ---
+  J102: {role: "battery A2 NTC header, 2 circuits (pin 1 NTC lead to R149, pin 2 GND), as J101", part: BM02B-GHS-TBT, lcsc: C161690, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md}
+  R144: {role: "RT1 of the A2 input, REGN to the A2 NTC node (the R119 value)", value: "9.09k 1% 0603", pins: [1, 2]}
+  R145: {role: "RT2 of the A2 input, upper part: A2 NTC node to the ADS1115 tap. R145 + R154 = 226.2 k (the R120 value)", value: "182k 1% 0603", pins: [1, 2]}
+  R154: {role: "RT2 of the A2 input, lower part: ADS1115 tap to PGND", value: "44.2k 1% 0603", pins: [1, 2]}
+  C146: {role: "filter capacitor at the ADS1115 tap (U465 AIN2, B04)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R146: {role: "threshold string top: REGN to the cold tap", value: "26.7k 0.1% 0603", pins: [1, 2]}
+  R147: {role: "threshold string middle: cold tap to hot tap", value: "37.4k 0.1% 0603", pins: [1, 2]}
+  R148: {role: "threshold string bottom: hot tap to PGND", value: "34.8k 0.1% 0603", pins: [1, 2]}
+  C144: {role: "cold tap capacitor", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  C145: {role: "hot tap capacitor", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R149: {role: "A2 NTC lead series position, J102 pin 1 to the A2 NTC node. FITTED AS 0R, as R141: the protected option (2.2 k here, D108, D109) waits for the same ruling (ts_lead_protection.md) and then covers the TS pin AND both comparator inputs", value: "0R 1206", pins: [1, 2]}
+  R150: {role: "input filter and series resistor, A2 NTC node to U102 INA- (pin 2). Limits the current in the input clamp to VEE with the node below ground. It does NOT protect the pin against a positive overvoltage: the inputs have no clamp to VCC (tlv7022.md section 3, p.5)", value: "47k 1% 0603", pins: [1, 2]}
+  R155: {role: "input filter and series resistor, A2 NTC node to U102 INB+ (pin 5); as R150. Source resistance of the hysteresis feedback R157", value: "47k 1% 0603", pins: [1, 2]}
+  C142: {role: "input filter capacitor at U102 pin 2 (4.7 ms with R150)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  C143: {role: "input filter capacitor at U102 pin 5 (4.7 ms with R155)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R158: {role: "cold tap to U102 INA+ (pin 3): source resistance of the hysteresis feedback R156, so that the feedback does not move the string", value: "47k 1% 0603", pins: [1, 2]}
+  R156: {role: "hysteresis feedback of channel A (cold): CHG_TS to U102 pin 3. Own circuit, not from the datasheet (it shows feedback for the push-pull part only, tlv7022.md p.17): bench", value: "3.3M 1% 0603", pins: [1, 2]}
+  R157: {role: "hysteresis feedback of channel B (hot): CHG_TS to U102 pin 5. As R156", value: "2.2M 1% 0603", pins: [1, 2]}
+  R151: {role: "bench stand-in for the A2 NTC, across J102, as R140", value: "10k 1% 0603", pins: [1, 2], dnp: true}
+  U102: {role: "A2 temperature window comparator: either open-drain output pulls CHG_TS low when the A2 NTC node is outside the cold / hot window", part: TLV7022DDFR, lcsc: C2862588, pins: 8, ds: state/datasheets/tlv7022.md, note: "pins 1 OUTA, 2 INA-, 3 INA+, 4 VEE, 5 INB+, 6 INB-, 7 OUTB, 8 VCC (tlv7022.md section 2, p.4). Supplied from REGN. Inputs: 7 V absolute maximum, no clamp to VCC (p.5): with R149 a link and the lead on a pack terminal they see the pack voltage, as the TS pin does (open ruling)"}
+  C139: {role: "U102 VCC bypass (pin 8)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  D108: {dnp: true, role: "NOT FITTED, as D105: A2 NTC node positive clamp, 5.1 V zener, cathode on the node. With R149 = 2.2 k it holds the node, and so both comparator inputs, at 5.47 V (5.73 V in a surge) against their 7 V limit (ts_lead_protection.md section 2)", part: BZT52C5V1, lcsc: TBD, value: "5.1 V zener, 500 mW, SOD-123", pins: [A, K], ds: state/datasheets/bzt52c12.md}
+  D109: {dnp: true, role: "NOT FITTED, as D106: A2 NTC node negative clamp, Schottky, anode GND", part: BAT54HT1G, lcsc: C21107, value: "Schottky 30 V 200 mA, SOD-323", pins: [A, K], ds: state/datasheets/bat54ht1g.md}
+  # --- M1 of the review of V4, revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): charge monitor across JP101 (section 7). Lines copied from its B01 fragment ---
+  U103: {role: "charge monitor: shunt = the 1 mohm link JP101 (Kelvin taps), bus voltage = CHG_BUS. I2C 0x41 (A1 = GND, A0 = VS)", part: INA228AIDGSR, lcsc: C2887910, pins: 10, ds: state/datasheets/ina228.md, note: "pins 1 A1, 2 A0, 3 ALERT, 4 SDA, 5 SCL, 6 VS, 7 GND, 8 VBUS, 9 IN-, 10 IN+ (ina228.md section 2, Table 5-1, p.3); address Table 7-2 (p.19): A1 = GND, A0 = VS is 1000001 = 0x41; U501 is 0x40 (A1 = A0 = GND)"}
+  R152: {role: "U103 IN+ filter, from the Kelvin tap of JP101 on the charger side (CHG_BAT): positive = current into the packs", value: "10 ohm 1% 0603", pins: [1, 2]}
+  R153: {role: "U103 IN- filter, from the Kelvin tap of JP101 on the rail side (CHG_BUS)", value: "10 ohm 1% 0603", pins: [1, 2]}
+  C140: {role: "U103 differential filter IN+ to IN-. 100 V: with JP101 out and a charger landed on TP112 it sees the whole rail voltage", value: "0.1 uF 100 V X7R 0603", pins: [1, 2]}
+  C141: {role: "U103 VS bypass", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
 nets:
   # ---- Input side ----
   # PV_POS is the panel side of RAC_SNS. Fig 7-1 (p.59): VAC taken from the panel side of RAC_SNS with 1 uF to PGND; pin 32 row
@@ -288,7 +320,7 @@ nets:
   CHG_BTST2_C: {class: signal, v: 31.2, pins: [R130.2, C119.1, D102.K]}
   CHG_BST_A:   {class: signal, v: 5.2, pins: [R128.2, D101.A, D102.A]}
   # REGN: 4.7 uF to power ground (pin 24 row, p.4); feeds the TS divider (p.27) and DRV_SUP through 10 ohm (Fig 7-1, p.59).
-  CHG_REGN:    {class: power, v: 5.2, i: 0.07, pins: [U101.24, C120.1, R127.1, R119.1, TP105.1], note: "internal 5 V LDO, abs max 6 V. Off without PV. Not for any other load"}
+  CHG_REGN:    {class: power, v: 5.2, i: 0.07, pins: [U101.24, C120.1, R127.1, R119.1, TP105.1, R144.1, R146.1, U102.8, C139.1], note: "internal 5 V LDO, abs max 6 V. Off without PV. Not for any other load"}
   # DRV_SUP: 4.7 uF to power ground (pin 23 row, p.4).
   CHG_DRV_SUP: {class: power, v: 5.2, i: 0.07, pins: [U101.23, C121.1, R127.2, R128.1, TP107.1], note: "capacitor as close as possible to the IC (layout priority 5, p.71)"}
   # DNP snubber mid nodes (bq25756evm.md 5.1: R14 + C14 SW1 to PGND, R15 + C15 SW2 to PGND).
@@ -303,10 +335,10 @@ nets:
   # Battery side of RBAT_SNS, charger side of the isolation link (D-016 F7). Pin 13 SRN through 10 ohm (p.4). FB divider top from the
   # battery node (pin 12 row, p.4; Fig 7-1): met with JP101 fitted. With JP101 out, FB and SRN still see the charger's own output, so it
   # regulates into a dummy load on TP111 (REL-006).
-  CHG_BAT:   {class: power-high, v: 26.0, i: 8.5, pins: [R102.2, R106.1, R110.1, C128.P, C138.P, JP101.1, TP111.1],   # TP111.1 = + pad of the dummy-load pair (M10)
+  CHG_BAT:   {class: power-high, v: 26.0, i: 8.5, pins: [R102.2, R106.1, R110.1, C128.P, C138.P, JP101.1, TP111.1, R152.1],   # TP111.1 = + pad of the dummy-load pair (M10)
               note: "charger output after RBAT_SNS, before the isolation link. Same voltage as VBAT_SYS with JP101 fitted. D-016 F7"}
   # V4 PROPOSAL (D-028), pack_isolation_a2.md 1.3: JP101.2 and TP112.1 moved from VBAT_SYS to CHG_BUS. Class, v, i and note of CHG_BUS and PK_A1: _shared.yaml
-  CHG_BUS:   {pins: [D107.K, R143.1, JP103.1, JP104.1, JP101.2, TP112.1]}
+  CHG_BUS:   {pins: [D107.K, R143.1, JP103.1, JP104.1, JP101.2, TP112.1, TP113.1, U103.8, R153.1]}
   PK_A1:     {pins: [JP103.2]}   # pack node of A1, defined in B03; JP103 is NOT FITTED (fallback level A)
   VBAT_SYS:  {pins: [JP104.2]}   # JP104 is NOT FITTED (fallback level B)
   # Output sense filter, Fig 7-1 (p.59): 470 nF SRP to SRN, 100 nF each to PGND. Pins 13, 14 (p.4).
@@ -331,13 +363,13 @@ nets:
   CHG_FSW:     {class: analog-sense, v: 1.0, pins: [U101.36, R118.1], note: "pin voltage not given in bq25756.md; abs max 6 V"}
   # TS, pin 8 (p.4, figure p.27): RT1 REGN to TS, RT2 TS to PGND, NTC in parallel with RT2 on J101. The datasheet asks for no capacitor here: none fitted.
   # PROPOSAL 2026-12-01 (calcs/ts_lead_protection.md): the NTC now reaches the TS node through R141; D105 / D106 clamp the node.
-  CHG_TS:      {class: analog-sense, v: 5.73, pins: [U101.8, R119.2, R120.1, R141.2, D105.K, D106.K, TP106.1], note: "TS node, on the board only. 5.2 V in use (REGN maximum, NTC unplugged); 5.73 V worst with the lead on pack + at the 26.0 V clamp level, -0.40 V worst with it at -14.6 V (calcs/ts_lead_protection.md section 2). Abs max 6 V, -0.3 V. High impedance: the leakage of D105 and D106 is a temperature error"}
+  CHG_TS:      {class: analog-sense, v: 5.73, pins: [U101.8, R119.2, R120.1, R141.2, D105.K, D106.K, TP106.1, R156.1, R157.1, U102.1, U102.7], note: "TS node, on the board only. 5.2 V in use (REGN maximum, NTC unplugged); 5.73 V worst with the lead on pack + at the 26.0 V clamp level, -0.40 V worst with it at -14.6 V (calcs/ts_lead_protection.md section 2). Abs max 6 V, -0.3 V. High impedance: the leakage of D105 and D106 is a temperature error"}
   CHG_TS_LEAD: {class: analog-sense, v: 26.0, pins: [J101.1, R141.1, R140.1], note: "leaves the board on the NTC lead. 0.8 to 4.4 V in use, 70 to -20 C with the present R119 / R120 [calc: node voltage less the drop in R141]; follows a pack terminal if the lead touches one: 14.6 V, 26.0 V at the bus clamp level, -14.6 V with a reversed pack. R140 = DNP 10 k stand-in (D-016 F17)"}
 
   # ---- Logic ----
   # I2C, pins 1, 2 (p.3). The single pull-up pair is in B8.
-  I2C_A_SCL: {pins: [U101.1]}
-  I2C_A_SDA: {pins: [U101.2]}
+  I2C_A_SCL: {pins: [U101.1, U103.5]}
+  I2C_A_SDA: {pins: [U101.2, U103.4]}
   # Open-drain outputs with 10 k pull-ups, pins 3, 4, 5, 6 (p.3).
   CHG_INT_N: {pins: [U101.3, R123.1]}
   CHG_STAT1: {pins: [U101.4, R124.1]}
@@ -347,7 +379,7 @@ nets:
   # PROPOSAL 2026-12-01 (REL-007): the MCU net and the straps stop at JP102; the pin has its own pull-up R142, so it never floats with the link out.
   CHG_CE_N:  {pins: [JP102.1, R121.1, R122.1]}
   CHG_CE_PIN: {class: signal, v: 3.47, pins: [U101.7, JP102.2, R142.1], note: "U101 pin 7 behind the disable link. Same level as CHG_CE_N with JP102 fitted; pulled to +3V3_AON by R142 (charger off) with JP102 out. Abs max 6 V (p.6)"}
-  "+3V3_AON": {pins: [R121.2, R123.2, R124.2, R125.2, R126.2, R142.2]}
+  "+3V3_AON": {pins: [R121.2, R123.2, R124.2, R125.2, R126.2, R142.2, U103.2, U103.6, C141.1]}
 
   # ---- Ground ----
   # Pin 17 "Tie this pin directly to PGND" (p.4); pin 22 PGND, low-side driver return (p.4); pin 37 thermal pad, vias
@@ -358,9 +390,21 @@ nets:
                C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2,
                C113.2, C114.2, C116.2, C117.2, C120.2, C121.2,
                C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C137.N, C128.N, C138.N, C130.2, C131.2,
-               C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1, TP111.2, D107.A, R143.2]}   # TP111.2 = return pad of the dummy-load pair (CRITIC 2026-11-29 revision M10)
+               C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1, TP111.2, D107.A, R143.2, J102.2, R154.2, C146.2, R148.2, C144.2, C145.2, C142.2, C143.2, R151.2, U102.4, C139.2, D108.A, D109.A, U103.1, U103.7, C141.2]}   # TP111.2 = return pad of the dummy-load pair (CRITIC 2026-11-29 revision M10)
 
+  # --- revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): nets of the parts added above; shared nets (class, v in _shared.yaml) carry pins only ---
+  CHG_TS2_LEAD: {class: analog-sense, v: 26.0, pins: [J102.1, R149.1, R151.1], note: "leaves the board on the A2 NTC lead, as CHG_TS_LEAD"}
+  CHG_TS2: {class: analog-sense, v: 5.73, pins: [R144.2, R145.1, R149.2, R150.1, R155.1, D108.K, D109.K], note: "A2 NTC node: a second copy of the TS divider. Level typed as CHG_TS (the protected option). With R149 a link and the lead on a pack terminal it is 14.6 V, 26.0 V in a surge: open ruling, as CHG_TS"}
+  CHG_TS2_ADC: {pins: [R145.2, R154.1, C146.1]}
+  CHG_TS_COLD: {class: analog-sense, v: 5.2, pins: [R146.2, R147.1, C144.1, R158.1], note: "cold fraction of REGN"}
+  CHG_TS_HOT: {class: analog-sense, v: 5.2, pins: [R147.2, R148.1, C145.1, U102.6], note: "hot fraction of REGN"}
+  CHG_TS2_INA: {class: analog-sense, v: 5.73, pins: [R150.2, C142.1, U102.2], note: "U102 pin 2 behind 47 k"}
+  CHG_TS2_INB: {class: analog-sense, v: 5.73, pins: [R155.2, C143.1, R157.2, U102.5], note: "U102 pin 5 behind 47 k, with the feedback R157"}
+  CHG_TS_COLDF: {class: analog-sense, v: 5.2, pins: [R158.2, R156.2, U102.3], note: "U102 pin 3: cold tap behind 47 k, with the feedback R156"}
+  CHG_INN: {class: analog-sense, v: 26.0, pins: [U103.9, R153.2, C140.2]}
+  CHG_INP: {class: analog-sense, v: 26.0, pins: [U103.10, R152.2, C140.1], note: "Kelvin, pair with CHG_INN"}
 nc:
+  U103.3: "ALERT: 'Can be left floating if unused' (ina228.md pin table, p.39); firmware polls"
   U101.15: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM's BAT_DRV net is a shared-PCB artefact)"
   U101.16: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM's BAT_SRC net is a shared-PCB artefact)"
   U101.31: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.5). Isolated pad, no copper, no test point (the EVM's ACDRV net is a shared-PCB artefact)"

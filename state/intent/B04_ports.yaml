@@ -5,7 +5,7 @@ sources: [state/calcs/port_switch.md, state/calcs/port_switch.py, state/datashee
           state/datasheets/tvs_port_smdj15ca.md, state/datasheets/shunt_wsl2512.md, state/datasheets/sqja36ep.md,
           state/calcs/wing_ntc.md, state/datasheets/ads1115.md, state/datasheets/bas21.md,
           state/calcs/pack_isolation_a2.md, state/datasheets/lm74700-q1.md, state/datasheets/ntmfs5c670nl.md, state/datasheets/pmeg10010elr.md, state/datasheets/css2h-2512r-1l00f.md, state/DECISIONS.md (D-026, D-028)]
-status: "PROPOSAL / UNVERIFIED (D-028, 2 Dec 2026): pack isolation variant V4 applied from state/calcs/pack_isolation_a2.md section 1.3 / 1.4 on the review branch. The battery circuit stays UNVERIFIED until the BQ25756EVM bench test (pack_isolation_a2.md 5.3); critic verdict state/CRITIC/2026-12-02_pack_isolation_a2.md: NOT FIT for capture. Charge diodes are NOT doubled and the reversed-pack exception of section 3.4 is accepted (D-028 item 3, agent's picks, not yet answered by the owner). In this block: each dock gets two discharge diodes and one charge diode on a new pack node P1_PK / P2_PK (board side of the shunt, which leaves BAT_BANK); the port controller supply U401.5 / U431.5 with C401.2 / C431.2 and C402.1 / C432.1 moves from P1_SH / P2_SH to the port side P1_PORT / P2_PORT (pack_isolation_a2.md 1.4), with D403 / D433 across Q402 / Q432 and D404 / D434 on the pack nodes. calcs/port_switch.md is NOT re-derived for this: its sections 0, 5, 5.1, 6, 7, 8, 9 and 11 still describe VS on a stiff bus (pack_isolation_a2.md 1.4 lists what its owner has to redo before capture). A wing in protection cut-off cannot be recovered by the board (critic H4). Before this: PROPOSED for Gate 1. Circuit and every value from port_switch.md; nothing recalculated here. Open: port FET part (60 V, concern 1), port header J401/J431,
+status: "PROPOSAL / UNVERIFIED (2 Dec 2026): revision 2 of state/calcs/pack_isolation_a3.md applied (change 1: GATED recovery bypass Q406 / Q407, Q436 / Q437 on P1_WAKE / P2_WAKE; change 5: U465 AIN2 reads the A2 NTC tap CHG_TS2_ADC). Pending the BQ25756EVM bench test, the LF-H release behaviour (no pack datasheet) and the owner's ruling on PRT-004: gated bypass (dock pins dead unless firmware pulses; no recovery of a wing without firmware) or the always-on bypass. port_switch.md sections 7 to 9 are NOT re-run. Before revision 2: PROPOSAL / UNVERIFIED (D-028, 2 Dec 2026): pack isolation variant V4 applied from state/calcs/pack_isolation_a2.md section 1.3 / 1.4 on the review branch. The battery circuit stays UNVERIFIED until the BQ25756EVM bench test (pack_isolation_a2.md 5.3); critic verdict state/CRITIC/2026-12-02_pack_isolation_a2.md: NOT FIT for capture. Charge diodes are NOT doubled and the reversed-pack exception of section 3.4 is accepted (D-028 item 3, agent's picks, not yet answered by the owner). In this block: each dock gets two discharge diodes and one charge diode on a new pack node P1_PK / P2_PK (board side of the shunt, which leaves BAT_BANK); the port controller supply U401.5 / U431.5 with C401.2 / C431.2 and C402.1 / C432.1 moves from P1_SH / P2_SH to the port side P1_PORT / P2_PORT (pack_isolation_a2.md 1.4), with D403 / D433 across Q402 / Q432 and D404 / D434 on the pack nodes. calcs/port_switch.md is NOT re-derived for this: its sections 0, 5, 5.1, 6, 7, 8, 9 and 11 still describe VS on a stiff bus (pack_isolation_a2.md 1.4 lists what its owner has to redo before capture). A wing in protection cut-off cannot be recovered by the board (critic H4). Before this: PROPOSED for Gate 1. Circuit and every value from port_switch.md; nothing recalculated here. Open: port FET part (60 V, concern 1), port header J401/J431,
   capacitor voltage ratings and the packages the calc does not give. Port 1 = 401 to 429, port 2 = 431 to 459 (same circuit, reference + 30), shared parts = 461 to 499.
   Shared nets inside this block carry the prefix PS_. Revised 2026-11-30 for D-018: port current 7 A; wing-pack NTC inputs added from calcs/wing_ntc.md (J402, J432, R416 to R420, R446 to R450, D402, D432,
   C409, C439, U465, C469): an I2C ADC on bus A at 0x48, no MCU pin. Open there: ESD part for the NTC pins (PRT-013), NTC part number. The dock side is a six-pin Maxnetic (2 + 2 power, 2 NTC): port_switch.md section 3a"
@@ -216,10 +216,25 @@ components:
   # QUESTION (PRT-013, ESD on B-port sense lines): no ESD part is drawn on P1_NTC / P2_NTC / the two return nodes. The dock pins are bare with a wing off. The PESD5V0S1BL used
   # elsewhere cannot go here (it would conduct from a 14.6 V lead). A part with a stand-off above 14.6 V at J402 / J432 needs choosing, with a datasheet file (wing_ntc.md section 5).
   U465: {role: "I2C ADC on bus A for the two wing-pack NTCs; AIN3 reads the 3.3 V rail so the readings are ratiometric; address 0x48", part: ADS1115IDGSR, lcsc: C37593, value: "16-bit, 4 inputs, VSSOP-10 (DGS)", pins: 10, ds: state/datasheets/ads1115.md,
-         note: "D-018 item 3: the MCU has no free analogue input and no free pin. Single-shot, 0.5 uA typ in power-down (ads1115.md section 5, p.6). Analog pins must stay within GND - 0.3 V to VDD + 0.3 V (p.4): done by the dividers, wing_ntc.md section 5"}
+         note: "AIN2 (pin 6) reads the A2 NTC divider tap CHG_TS2_ADC from B01 (pack_isolation_a3.md section 5); it was tied to GND as a spare. Before revision 2: D-018 item 3: the MCU has no free analogue input and no free pin. Single-shot, 0.5 uA typ in power-down (ads1115.md section 5, p.6). Analog pins must stay within GND - 0.3 V to VDD + 0.3 V (p.4): done by the dividers, wing_ntc.md section 5"}
   C469: {role: "U465 VDD bypass (pin 8): datasheet 0.1 uF (ads1115.md pin table, p.3)", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
   TP461: {role: "test point 1.25 V reference", pins: [1]}
   TP462: {role: "test point 2.5 V reference", pins: [1]}
+  # --- H1 of the review of V4, revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): gated dock recovery bypass (section 1). Lines copied from its B04 fragment ---
+  Q406: {role: "recovery bypass switch of port 1, P-channel: source P1_PK, drain to R424. OFF by default: its gate is tied to its source by R425 and is pulled down only while firmware holds P1_WAKE high (through R426 / Q407)", part: BSS84LT1G, lcsc: C82079, value: "-50 V, 10 ohm max at -5 V, SOT-23", pins: [G, S, D], ds: state/datasheets/bss84l.md, note: "pin 1 gate, 2 source, 3 drain; body diode anode on the drain (bss84l.md section 2, p.1, p.5): a live wing reaches P1_PK through R424 and this diode with the switch off (pack_isolation_a3.md 1.4)"}
+  R424: {role: "recovery bypass resistor, Q406 drain to P1_PORT: lifts a wing whose protection has cut off, and so powers U401 (VS is on the port), while the bypass is pulsed", value: "4.7k 1% 1206, 0.25 W", pins: [1, 2]}
+  R425: {role: "Q406 gate to source (P1_PK): holds the bypass off whenever Q407 is off", value: "4.7k 1% 0603", pins: [1, 2]}
+  R426: {role: "Q406 gate to Q407 drain: with R425 it sets the gate at 0.41 x the pack node while pulsed", value: "3.3k 1% 0603", pins: [1, 2]}
+  Q407: {role: "bypass gate switch of port 1: drain to R426, source GND, gate on P1_WAKE behind R428. On only while firmware holds P1_WAKE high", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md, note: "pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2), as Q105"}
+  R427: {role: "P1_WAKE pull-down: bypass off with a blank MCU, an MCU in reset and an unpowered MCU (MCU-008, PRT-004). 2.2 k, as the stage-off lines: the gate must stay under the NX138BK threshold with the E9 pad leak", value: "2.2k 1% 0402", pins: [1, 2]}
+  R428: {role: "series resistor, P1_WAKE to the gate of Q407: a drain-gate short of Q407 cannot lift the MCU pin over its limit", value: "22k 1% 0402", pins: [1, 2]}
+  Q436: {role: "recovery bypass switch of port 2, P-channel: source P2_PK, drain to R454. OFF by default: its gate is tied to its source by R455 and is pulled down only while firmware holds P2_WAKE high (through R456 / Q437)", part: BSS84LT1G, lcsc: C82079, value: "-50 V, 10 ohm max at -5 V, SOT-23", pins: [G, S, D], ds: state/datasheets/bss84l.md, note: "pin 1 gate, 2 source, 3 drain; body diode anode on the drain (bss84l.md section 2, p.1, p.5): a live wing reaches P2_PK through R454 and this diode with the switch off (pack_isolation_a3.md 1.4)"}
+  R454: {role: "recovery bypass resistor, Q436 drain to P2_PORT: lifts a wing whose protection has cut off, and so powers U431 (VS is on the port), while the bypass is pulsed", value: "4.7k 1% 1206, 0.25 W", pins: [1, 2]}
+  R455: {role: "Q436 gate to source (P2_PK): holds the bypass off whenever Q437 is off", value: "4.7k 1% 0603", pins: [1, 2]}
+  R456: {role: "Q436 gate to Q437 drain: with R455 it sets the gate at 0.41 x the pack node while pulsed", value: "3.3k 1% 0603", pins: [1, 2]}
+  Q437: {role: "bypass gate switch of port 2: drain to R456, source GND, gate on P2_WAKE behind R458. On only while firmware holds P2_WAKE high", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md, note: "pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2), as Q105"}
+  R457: {role: "P2_WAKE pull-down: bypass off with a blank MCU, an MCU in reset and an unpowered MCU (MCU-008, PRT-004). 2.2 k, as the stage-off lines: the gate must stay under the NX138BK threshold with the E9 pad leak", value: "2.2k 1% 0402", pins: [1, 2]}
+  R458: {role: "series resistor, P2_WAKE to the gate of Q437: a drain-gate short of Q437 cannot lift the MCU pin over its limit", value: "22k 1% 0402", pins: [1, 2]}
 nets:
   # --- port 1 ---
   # power path: port_switch.md section 0 and section 1: bus -> shunt -> Q1 (D,S) -> SRC -> Q2 (S,D) -> port. lm74502.md Figure 9-1 (p.14), pin table (p.3)
@@ -227,7 +242,7 @@ nets:
   P1_SRC:    {class: power-high, v: 26.0, i: 7.0, pins: [Q401.S, Q402.S, U401.8, D403.A], note: "common source. Follows the port negative through Q402's body diode on a fault (about -24.5 V, port_switch.md 5.1)"}
   P1_GATE:   {class: signal, v: 40, pins: [U401.6, Q401.G, Q402.G], note: "up to 13.9 V above SRC (lm74502.md section 5)"}
   P1_VCAP:   {class: signal, v: 40, pins: [U401.4, C401.1], note: "charge pump, referenced to VS"}
-  P1_PORT:   {class: power-high, v: 24.4, i: 7.0, pins: [Q402.D, D401.1, J401.2, R412.1, TP401.1, D403.K, U401.5, C401.2, C402.1], note: "port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)"}
+  P1_PORT:   {class: power-high, v: 24.4, i: 7.0, pins: [Q402.D, D401.1, J401.2, R412.1, TP401.1, D403.K, U401.5, C401.2, C402.1, R424.2], note: "port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)"}
   # current sense: ina186.md pin table (p.3): IN+ (7) on the bus end, IN- (8) on the FET end, 10 ohm each, 22 nF across; port_switch.md section 2 (sign)
   P1_INP:    {class: analog-sense, v: 26.0, pins: [R402.2, C403.1, U402.7]}
   P1_INN:    {class: analog-sense, v: 26.0, pins: [R403.2, C403.2, U402.8]}
@@ -255,7 +270,7 @@ nets:
   P1_NTC_M:   {class: analog-sense, v: 14.6, pins: [R417.2, D402.K, R418.1], note: "clamp node: follows the lead up to +14.6 V, held at one diode drop below GND"}
   P1_NTC_ADC: {class: analog-sense, v: 3.47, pins: [R418.2, R419.1, C409.1, U465.4], note: "49 to 312 mV in use; 2.61 V max with the lead on pack +, -0.18 V min with it at -14.6 V: inside the ADS1115 pin limits (ads1115.md section 3) without any diode at the pin"}
   # pack isolation, variant V4 (V4 PROPOSAL (D-028)): pack_isolation_a2.md 1.3
-  P1_PK: {class: power-high, v: 26.0, i: 7.0, pins: [D404.K, Q403.S, U405.6, C410.2, Q404.S, U406.6, C411.2, Q405.D, U407.4, C413.1, TP404.1, JP401.1, R401.1, R402.1], note: "pack node of dock 1 on the board side of its shunt: Dd anodes, Dc cathode. Not joined to any other pack node. Leak return to GND by its own Schottky (about -0.2 V with a reversed pack)"}
+  P1_PK: {class: power-high, v: 26.0, i: 7.0, pins: [D404.K, Q403.S, U405.6, C410.2, Q404.S, U406.6, C411.2, Q405.D, U407.4, C413.1, TP404.1, JP401.1, R401.1, R402.1, Q406.S, R425.1], note: "pack node of dock 1 on the board side of its shunt: Dd anodes, Dc cathode. Not joined to any other pack node. Leak return to GND by its own Schottky (about -0.2 V with a reversed pack)"}
   P1_DDA_G: {class: signal, v: 40, pins: [Q403.G, U405.5], note: "gate, up to 13.9 V above P1_PK (p.7). Direct, short (p.23): no series part"}
   P1_DDA_VCAP: {class: signal, v: 40, pins: [U405.1, C410.1], note: "charge pump, referenced to ANODE (p.3)"}
   P1_DDA_EN: {class: signal, v: 26.0, pins: [U405.3, R421.2, TP405.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
@@ -271,7 +286,7 @@ nets:
   P2_SRC:    {class: power-high, v: 26.0, i: 7.0, pins: [Q431.S, Q432.S, U431.8, D433.A], note: "common source. Follows the port negative through Q432's body diode on a fault (about -24.5 V, port_switch.md 5.1)"}
   P2_GATE:   {class: signal, v: 40, pins: [U431.6, Q431.G, Q432.G], note: "up to 13.9 V above SRC (lm74502.md section 5)"}
   P2_VCAP:   {class: signal, v: 40, pins: [U431.4, C431.1], note: "charge pump, referenced to VS"}
-  P2_PORT:   {class: power-high, v: 24.4, i: 7.0, pins: [Q432.D, D431.1, J431.2, R442.1, TP431.1, D433.K, U431.5, C431.2, C432.1], note: "port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)"}
+  P2_PORT:   {class: power-high, v: 24.4, i: 7.0, pins: [Q432.D, D431.1, J431.2, R442.1, TP431.1, D433.K, U431.5, C431.2, C432.1, R454.2], note: "port +. 24.4 V = port TVS clamp, either sign; -14.6 V with a reversed pack. TVS at the connector, before the divider (tvs_port_smdj15ca.md section 2)"}
   # current sense: ina186.md pin table (p.3): IN+ (7) on the bus end, IN- (8) on the FET end, 10 ohm each, 22 nF across; port_switch.md section 2 (sign)
   P2_INP:    {class: analog-sense, v: 26.0, pins: [R432.2, C433.1, U432.7]}
   P2_INN:    {class: analog-sense, v: 26.0, pins: [R433.2, C433.2, U432.8]}
@@ -299,7 +314,7 @@ nets:
   P2_NTC_M:   {class: analog-sense, v: 14.6, pins: [R447.2, D432.K, R448.1], note: "clamp node: follows the lead up to +14.6 V, held at one diode drop below GND"}
   P2_NTC_ADC: {class: analog-sense, v: 3.47, pins: [R448.2, R449.1, C439.1, U465.5], note: "49 to 312 mV in use; 2.61 V max with the lead on pack +, -0.18 V min with it at -14.6 V: inside the ADS1115 pin limits (ads1115.md section 3) without any diode at the pin"}
   # pack isolation, variant V4 (V4 PROPOSAL (D-028)): pack_isolation_a2.md 1.3
-  P2_PK: {class: power-high, v: 26.0, i: 7.0, pins: [D434.K, Q433.S, U435.6, C440.2, Q434.S, U436.6, C441.2, Q435.D, U437.4, C443.1, TP434.1, JP431.1, R431.1, R432.1], note: "pack node of dock 2 on the board side of its shunt: Dd anodes, Dc cathode. Not joined to any other pack node. Leak return to GND by its own Schottky (about -0.2 V with a reversed pack)"}
+  P2_PK: {class: power-high, v: 26.0, i: 7.0, pins: [D434.K, Q433.S, U435.6, C440.2, Q434.S, U436.6, C441.2, Q435.D, U437.4, C443.1, TP434.1, JP431.1, R431.1, R432.1, Q436.S, R455.1], note: "pack node of dock 2 on the board side of its shunt: Dd anodes, Dc cathode. Not joined to any other pack node. Leak return to GND by its own Schottky (about -0.2 V with a reversed pack)"}
   P2_DDA_G: {class: signal, v: 40, pins: [Q433.G, U435.5], note: "gate, up to 13.9 V above P2_PK (p.7). Direct, short (p.23): no series part"}
   P2_DDA_VCAP: {class: signal, v: 40, pins: [U435.1, C440.1], note: "charge pump, referenced to ANODE (p.3)"}
   P2_DDA_EN: {class: signal, v: 26.0, pins: [U435.3, R451.2, TP435.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
@@ -336,7 +351,19 @@ nets:
                      J431.1, D431.2, U431.2, C432.2, R437.2, R438.2, U432.4, U432.6, C434.2, C435.2, U433.4, C436.2, U434.4, C437.2, R439.2, R440.2, R444.2, C438.2,
                      U461.3, C461.2, C462.2, U462.3, C463.2, C464.2, R463.2, C465.2, C466.2, U463.3, C467.2, U464.4, C468.2,
                      D402.A, R419.2, R420.2, C409.2, D432.A, R449.2, R450.2, C439.2,
-                     U465.3, U465.1, U465.6, C469.2, D404.A, U405.2, U406.2, U407.2, C413.2, C414.2, C415.2, D434.A, U435.2, U436.2, U437.2, C443.2, C444.2, C445.2]}   # U465.1 = ADDR to GND (0x48); U465.6 = AIN2 unused, tied to GND as ads1115.md p.29 allows
+                     U465.3, U465.1, C469.2, D404.A, U405.2, U406.2, U407.2, C413.2, C414.2, C415.2, D434.A, U435.2, U436.2, U437.2, C443.2, C444.2, C445.2, Q407.S, R427.2, Q437.S, R457.2]}   # U465.1 = ADDR to GND (0x48); U465.6 = AIN2 unused, tied to GND as ads1115.md p.29 allows
+  # --- revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): nets of the parts added above; shared nets (class, v in _shared.yaml) carry pins only ---
+  P1_BYP_G: {class: signal, v: 26.0, pins: [Q406.G, R425.2, R426.1], note: "at the pack node while the bypass is off; 0.41 x the pack node while pulsed"}
+  P1_BYP_D: {class: signal, v: 26.0, pins: [Q406.D, R424.1], note: "6.2 mA at most (reversed wing while pulsed)"}
+  P1_BYP_GL: {class: signal, v: 26.0, pins: [R426.2, Q407.D], note: "at the pack node while Q407 is off"}
+  P1_WAKE_G: {class: signal, v: 3.47, pins: [Q407.G, R428.2]}
+  P1_WAKE: {pins: [R427.1, R428.1]}
+  P2_BYP_G: {class: signal, v: 26.0, pins: [Q436.G, R455.2, R456.1], note: "at the pack node while the bypass is off; 0.41 x the pack node while pulsed"}
+  P2_BYP_D: {class: signal, v: 26.0, pins: [Q436.D, R454.1], note: "6.2 mA at most (reversed wing while pulsed)"}
+  P2_BYP_GL: {class: signal, v: 26.0, pins: [R456.2, Q437.D], note: "at the pack node while Q437 is off"}
+  P2_WAKE_G: {class: signal, v: 3.47, pins: [Q437.G, R458.2]}
+  P2_WAKE: {pins: [R457.1, R458.1]}
+  CHG_TS2_ADC: {pins: [U465.6]}
 nc:
   U401.3: "N.C, no connection (lm74502.md pin table, p.3)"
   U431.3: "N.C, no connection (lm74502.md pin table, p.3)"

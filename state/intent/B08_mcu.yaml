@@ -10,7 +10,7 @@ sources: [state/calcs/gpio_map.md, state/calcs/i2c_map.md, state/datasheets/rp23
           state/datasheets/connectors.md, state/datasheets/usblc6-2sc6.md, state/datasheets/abm8-272-t3.md, state/datasheets/aota-b201610s3r3-101-t.md,
           state/datasheets/usb_type_c_rd.md, state/datasheets/cl05a475mp5nrnc.md, refs/datasheets/pico-2-datasheet.pdf (p.15, ADC_AVDD filter; text in refs/datasheets/txt/pico-2-datasheet.txt line 599),
           state/datasheets/kt-0603r.md, state/datasheets/pts526.md, state/datasheets/bat-hld-001.md, state/DECISIONS.md (D-022, D-028)]
-status: "PROPOSED. Revised 2026-11-29 (D-014): J1801 = HRO TYPE-C-31-M-12, pin names from connectors.md slot 8.1. Open: shell-leg naming on the footprint (QUESTION at J1801); part for the new ADC_AVDD capacitor C822 (2.2 uF, lcsc TBD) and whether the Pico 2's 1 ohm R9 is wanted;
+status: "PROPOSAL / UNVERIFIED (2 Dec 2026): revision 2 of state/calcs/pack_isolation_a3.md applied: the six pins freed by D-028 are used (GPIO27 A1_OFF, GPIO28 A2_OFF, GPIO29 P1_WAKE, GPIO32 P2_WAKE, GPIO46 / ADC6 PK_A1_VSENSE, GPIO47 / ADC7 PK_A2_VSENSE). Pending the owner's rulings on B01 / B03 / B04 (their status lines) and on spending all six freed pins (spare after this: GPIO24, GPIO25, held for the boost under D-026 item 1). Before revision 2: PROPOSED. Revised 2026-11-29 (D-014): J1801 = HRO TYPE-C-31-M-12, pin names from connectors.md slot 8.1. Open: shell-leg naming on the footprint (QUESTION at J1801); part for the new ADC_AVDD capacitor C822 (2.2 uF, lcsc TBD) and whether the Pico 2's 1 ohm R9 is wanted;
   C801 / C803 keep about 1.2 uF in circuit and C818 has to sit at pin 64 to make up CIN (placement, critic 2026-12-02 M5). No longer open (critic 2026-12-02 L1): CC pull-downs R1801 / R1802 = 5.1 k (usb_type_c_rd.md, TC p.236),
   ADC_AVDD filter resistor R802 = 200R (Pico 2 p.15), coin-cell holder BT901, buttons SW1801 / SW1802 and LED D1802 (parts PROPOSED 2026-11-30). Revised 2026-12-02 (D-028 items 2, 3d): the six MCU pins of the cut blocks B13 / B16 are spare
   test pads TP807 to TP812. Revised again after CRITIC 2026-11-29 intent revision (M8): D1801 has all six datasheet pins; ds fields of D1801, L801, Y801. TPS3840DL30 cannot keep the MCU in reset below 3.135 V
@@ -90,13 +90,13 @@ components:
   TP804: {role: "test pad spare GPIO39", pins: [1]}
   TP805: {role: "test pad spare GPIO24", pins: [1]}
   TP806: {role: "test pad spare GPIO25", pins: [1]}
-  # D-028 items 2 and 3d (2026-12-02): B13 (spare outputs) and B16 (env port) are cut; their six MCU pins go to test pads, as GPIO24 / GPIO25 did (D-022)
-  TP807: {role: "test pad spare GPIO27 (was SP1_EN)", pins: [1]}
-  TP808: {role: "test pad spare GPIO28 (was SP2_EN)", pins: [1]}
-  TP809: {role: "test pad spare GPIO29 (was SP_FLT_N)", pins: [1]}
-  TP810: {role: "test pad spare GPIO32 (was ENV_EN)", pins: [1]}
-  TP811: {role: "test pad spare GPIO46 / ADC6 (was SP1_IMON)", pins: [1]}
-  TP812: {role: "test pad spare GPIO47 / ADC7 (was SP2_IMON)", pins: [1]}
+  # D-028 items 2 and 3d (2026-12-02): B13 (spare outputs) and B16 (env port) are cut; their six MCU pins go to test pads, as GPIO24 / GPIO25 did (D-022). Since revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL, 2 Dec 2026) the six pins carry A1_OFF, A2_OFF, P1_WAKE, P2_WAKE, PK_A1_VSENSE, PK_A2_VSENSE and the pads stay on them
+  TP807: {role: "test pad A1_OFF (GPIO27)", pins: [1]}
+  TP808: {role: "test pad A2_OFF (GPIO28)", pins: [1]}
+  TP809: {role: "test pad P1_WAKE (GPIO29): recovery bypass line of dock 1", pins: [1]}
+  TP810: {role: "test pad P2_WAKE (GPIO32): recovery bypass line of dock 2", pins: [1]}
+  TP811: {role: "test pad PK_A1_VSENSE (GPIO46 / ADC6)", pins: [1]}
+  TP812: {role: "test pad PK_A2_VSENSE (GPIO47 / ADC7)", pins: [1]}
 
   # ---- B9: RTC. rv-3028-c7.md section 2 (manual p.9) for pins; section 8 circuit 7.2 (manual p.104) for the parts
   U901: {role: "real-time clock, I2C 0x52", part: RV-3028-C7, lcsc: C3019759, pins: 8, ds: state/datasheets/rv-3028-c7.md,
@@ -324,12 +324,6 @@ nets:
   # (were SP1_EN, SP2_EN, SP_FLT_N, ENV_EN, SP1_IMON, SP2_IMON). Same form as SPARE_GPIO24 / 25. Package pins: the lines these replace (gpio_map.md -> rp2350b.md section 3).
   # Their pull-downs (R1304, R1314, R1602) and the SP_FLT_N pull-up (R1320) left with the blocks: the pads float. gpio_map.md still carries the old names: to be updated there.
   # Bus A loses the env isolator U1602 (one branch fewer); AUX_FLT_N stays: the AudioMoth switch U1401 and its pull-up R1403 (B14) still use it.
-  SPARE_GPIO27: {class: signal, v: 3.47, pins: [U801.28, TP807.1]}
-  SPARE_GPIO28: {class: signal, v: 3.47, pins: [U801.36, TP808.1]}
-  SPARE_GPIO29: {class: signal, v: 3.47, pins: [U801.37, TP809.1]}
-  SPARE_GPIO32: {class: signal, v: 3.47, pins: [U801.40, TP810.1]}
-  SPARE_GPIO46: {class: signal, v: 3.47, pins: [U801.57, TP811.1]}
-  SPARE_GPIO47: {class: signal, v: 3.47, pins: [U801.58, TP812.1]}
 
   # ---- shared GPIO nets: gpio_map.md GPIO -> package pin (rp2350b.md section 3). GPIO number in the trailing comment
   I2C_A_SDA:      {pins: [U801.77, R809.2, U901.4]}   # GPIO0; RTC SDA = pin 4 (manual p.9)
@@ -372,6 +366,13 @@ nets:
   SL_IMON:        {pins: [U801.55]}   # GPIO44 ADC4
   SL_VOUT_SENSE:  {pins: [U801.56]}   # GPIO45 ADC5
 
+  # --- revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): nets of the parts added above; shared nets (class, v in _shared.yaml) carry pins only ---
+  P1_WAKE: {pins: [U801.37, TP809.1]}
+  P2_WAKE: {pins: [U801.40, TP810.1]}
+  PK_A1_VSENSE: {pins: [U801.57, TP811.1]}
+  A1_OFF: {pins: [U801.28, TP807.1]}
+  PK_A2_VSENSE: {pins: [U801.58, TP812.1]}
+  A2_OFF: {pins: [U801.36, TP808.1]}
 nc:
   U901.1: "CLKOUT, push-pull output, no resistor required and nothing in the manual forbids leaving it open (rv-3028-c7.md pin 1, manual p.9, p.103). Firmware stores CLKOE = 0"
   U1801.4: "MR, internal 100 k pull-up: 'MR can be left floating when not in use' (tps3840.md pin 4, p.4). The reset button is on RUN as in the HW guide"

@@ -22,7 +22,8 @@ kept (PAD line), K2 a not-fitted part fitted (DNP line), K3 a value changed (VAL
 self-tests and counted as failed self-tests if missed.
 
 Seed sources: S.. = the independent reviewer's 37 seeds (state/CRITIC/2026-12-02_intent_rule_checks.md; S02 and
-S05d re-targeted because commit 9f6831b removed their parts: S02 now moves the Pi shutdown gate pull-down R1019 to
+S05d re-targeted because commit 9f6831b removed their parts; S07d and S24 re-targeted to R114 at 22.6k and A07 made a known blind spot on 2 Dec 2026, because revision 2 of
+pack_isolation_a3 changed R114 and left R115 / Q106 as footprints: S02 now moves the Pi shutdown gate pull-down R1019 to
 the FET side of series R1015, S05d swaps the two circuits of the present J1201). A.. = the first author's 14.
 N.. = added with this rewrite. B.. = blind spots. X.. = the 18 seeds of the second independent review
 (2026-12-02_fallbacks_b12r2_checks.md: fallback, option and bring-up parts), each with the rule that ought to catch it.
@@ -30,6 +31,9 @@ V.. = added 2 Dec 2026 for the pack-isolation circuit V4 (D-026, D-028; state/ca
 their controllers, the second A stage, the charger rail, the fallback links, and the pack-isolation walk R23.
 W.. = the seeds of the review of V4 (2026-12-02_v4_netlist_and_rules.md H9, section 5) against R23: the 7 isolation faults the old walk missed, the 4 it
 caught, the 2 edits of the rules table that silenced it, and its EN seed. Y.. = 15 more of the same kind added with the closed-world rewrite of R23.
+Z.. = added 2 Dec 2026 for revision 2 of state/calcs/pack_isolation_a3.md (gated dock bypass, A pack sense / stage-off / test load, A2 NTC comparator,
+charge monitor): the seven self-consistent faults its reviewer found passing the first issue's checks (2026-12-02_pack_isolation_a3.md section 5; Z01 to Z07),
+and 15 more on the new parts and their rule rows.
 A seed with options rules=fn runs against an edited COPY of rules.yaml (a table edit); every other seed uses the real file.
 
 The synthetic KiCad netlist (emit_kicad) has the structure kicad-cli 10 writes for `--format kicadxml`
@@ -245,6 +249,16 @@ def add_part(ref, comp, conn):
     return f
 
 
+def tst_com(b):
+    """Seed Z01: the two A test loads share one new net (a self-consistent edit: class and v typed as on the nets it replaces)."""
+    b["nets"]["TST_COM"] = {"class": "signal", "v": 26.0, "pins": []}
+    for pin in ("R355.2", "R365.2", "Q351.D", "Q361.D"):
+        move(pin, "TST_COM")(b)
+    for n in ("A1_TST", "A2_TST"):
+        assert not b["nets"][n]["pins"]
+        del b["nets"][n]
+
+
 def nothing(b):
     """No netlist fault: the seed is an edit of the rules table alone (options: rules=...)."""
 
@@ -330,7 +344,7 @@ FAULTS = [
     ("S07a", "Pi buck FB bottom R1003 10.0k -> 1.00k (46 V asked of a 5 V rail)", B10, value("R1003", "10.0k", "1.00k"), "R4", {}),
     ("S07b", "always-on buck FB bottom R704 204k -> 20.4k (22 V on the 3.3 V rail)", B07, value("R704", "204k", "20.4k"), "R4", {}),
     ("S07c", "charger ACOV bottom R109 24.6k -> 2.46k", B01, value("R109", "24.6k", "2.46k"), "R4", {}),
-    ("S07d", "charger RICHG1 R114 16.5k -> 1.65k", B01, value("R114", "16.5k", "1.65k"), "R4", {}),
+    ("S07d", "charger RICHG1 R114 22.6k -> 2.26k (re-targeted 2 Dec 2026: R114 was 16.5k before revision 2 of pack_isolation_a3; same decade error)", B01, value("R114", "22.6k", "2.26k"), "R4", {}),
     ("S08", "INA228 A1 (U501.1) from GND to +3V3_AON: 0x44 = the SHT40", B03, move("U501.1", "+3V3_AON"), "R3", {}),
     ("S09", "LOAD_EN pull-down R601 4.7k -> 470k", B03, value("R601", "4.7k", "470k"), "R2", {}),
     ("S10", "polymer C127 reversed", B01, swap("C127.P", "C127.N"), "R6", {}),
@@ -348,7 +362,7 @@ FAULTS = [
     ("S21", "INT pull-up R123 to +5V_PI", B01, move("R123.2", "+5V_PI"), "R7", {}),
     ("S22", "U101 SRP pin put on the CHG_SRN net", B01, move("U101.14", "CHG_SRN"), "R1", {}),
     ("S23", "U101 FB and FBG swapped", B01, swap("U101.12", "U101.11"), "R4", {}),
-    ("S24", "R115 10k -> 0R (crashed the old script)", B01, value("R115", "10k", "0R"), "R4", {}),
+    ("S24", "R114 22.6k -> 0R (a 0 ohm set-point resistor crashed the old script; re-targeted 2 Dec 2026 from R115, which is a not-fitted footprint since revision 2 of pack_isolation_a3)", B01, value("R114", "22.6k", "0R"), "R4", {}),
     ("S25", "bus A pull-up R809 10k -> 100R", B08, value("R809", "10k", "100R"), "R3", {}),
     ("S26", "CE strap R122 not fitted (R121 already DNP)", B01, dnp("R122"), "R2", {}),
     ("S27", "PV_POS declared 48 V, not 87.1 V, in _shared.yaml", "_shared.yaml", shared_v("PV_POS", 48), "R13", {"kicad": False}),
@@ -359,7 +373,9 @@ FAULTS = [
     ("A04", "flip dock header J401 polarity", B04, swap("J401.1", "J401.2"), "R5", {}),
     ("A05", "flip dock header J431 polarity", B04, swap("J431.1", "J431.2"), "R5", {}),
     ("A06", "FB bottom resistor R111 32.0k -> 3.20k", B01, value("R111", "32.0k", "3.20k"), "R4", {}),
-    ("A07", "ICHG resistor R115 10k -> 1k", B01, value("R115", "10k", "1k"), "R4", {}),
+    ("A07", "ICHG resistor R115 10k -> 1k", B01, value("R115", "10k", "1k"), "R4",
+     {"blind": "since revision 2 of pack_isolation_a3 (2 Dec 2026) R115 and Q106 are not-fitted footprints: the R4 row 'charge current ceiling, Q106 on' fails at 'R115 is not fitted' on the unfaulted netlist, "
+               "before it reads the value. It was CAUGHT while R115 was fitted. The row is left failing for the owner (PWR-003)"}),
     ("A08", "load-enable pull-down R601 not fitted", B03, dnp("R601"), "R2", {}),
     ("A09", "load-enable pull-down R601 removed", B03, delete("R601"), "R2", {}),
     ("A10", "bus A SDA pull-up R809 not fitted", B08, dnp("R809"), "R3", {}),
@@ -496,6 +512,34 @@ FAULTS = [
     ("V33", "one diode FET shorted drain to source, or one gate stuck high (critic 2026-12-02 pack_isolation_a2 H1)", None, None, "-",
      {"blind": "a failed part is not a netlist property: the guarantee is not single-fault tolerant (owner's open question, D-028 item 3a)"}),
     # ---- known blind spots on an intent netlist (expected MISSED)
+    # ---- revision 2 of pack_isolation_a3 (2 Dec 2026): the new circuits of B01 / B03 / B04 / B08. Z01 to Z07 = the reviewer's seven
+    ("Z01", "both A test loads on one new net TST_COM (4.4 k between PK_A1 and PK_A2): R355.2, R365.2, Q351.D, Q361.D", B03, tst_com, "R23", {}),
+    ("Z02", "A2 comparator inputs swapped on channel A (U102.2 and U102.3: cold comparator inverted)", B01, swap("U102.2", "U102.3"), "R12", {}),
+    ("Z03", "charge monitor polarity swapped (U103.9 IN- and U103.10 IN+: charge reads negative)", B01, swap("U103.9", "U103.10"), "R1", {}),
+    ("Z04", "charge monitor A0 strap (U103.2) to GND: address 0x40, collides with U501", B01, move("U103.2", "GND"), "R3", {}),
+    ("Z05", "dock 1 bypass P-FET reversed (Q406.S and Q406.D swapped)", B04, swap("Q406.S", "Q406.D"), "R12", {}),
+    ("Z06", "stage-off lines crossed at the controllers (U301.7 on A2_OV, U321.7 on A1_OV: each line opens the other stage)", B03, swap("U301.7", "U321.7"), "R12", {}),
+    ("Z07", "R114 value 22.6k -> 2.26k (22 A with no firmware)", B01, value("R114", "22.6k", "2.26k"), "R4", {}),
+    ("Z08", "OV series resistor R357 100k -> 1M: the stage-off line no longer reaches the OV threshold on VOH minimum", B03, value("R357", "100k", "1M"), "R4", {}),
+    ("Z09", "dock 1 wake line pull-down R427 not fitted: the bypass gate switch floats with a blank MCU", B04, dnp("R427"), "R2", {}),
+    ("Z10", "dock 1 bypass gate resistor R425 from the gate to GND instead of to the source: the bypass is on whenever the pack node is up", B04, move("R425.1", "GND"), "R12", {}),
+    ("Z11", "charge monitor bus pin U103.8 on CHG_BAT (charger side of the link)", B01, move("U103.8", "CHG_BAT"), "R12", {}),
+    ("Z12", "A2 comparator supplied from +3V3_AON instead of REGN (U102.8): thresholds no longer a ratio of REGN", B01, move("U102.8", "+3V3_AON"), "R12", {}),
+    ("Z13", "dock 1 bypass resistor to the port of dock 2 (R424.2 on P2_PORT): pack node of dock 1 to the wing of dock 2", B04, move("R424.2", "P2_PORT"), "R23", {}),
+    ("Z14", "MCU stage-off lines crossed at the MCU (U801.28 and U801.36 swapped)", B08, swap("U801.28", "U801.36"), "R12", {}),
+    ("Z15", "A2 NTC zener D108 fitted (the protection option before the owner's ruling and without its divider change)", B01, undnp("D108"), "R16", {}),
+    ("Z16", "R116 not fitted: CHG_ICHG_HI (GPIO14) ends on an empty pad", B01, dnp("R116"), "R16", {}),
+    ("Z17", "one-shot capacitor C353 4.7 uF -> 47 nF: the test load is cut after milliseconds", B03, value("C353", "4.7 uF", "47 nF"), "R20", {}),
+    ("Z18", "sense buffer half B on the A1 divider (U351.5 on A1_VDIV: both ADC pins read pack A1)", B03, move("U351.5", "A1_VDIV"), "R12", {}),
+    ("Z19", "hysteresis feedback R157 on the hot tap instead of pin 5 (negative feedback on channel B)", B01, move("R157.2", "CHG_TS_HOT"), "R12", {}),
+    ("Z20", "A2 sense divider top on pack A1 (R361.1 on PK_A1)", B03, move("R361.1", "PK_A1"), "R12", {}),
+    ("Z21", "ADS1115 AIN2 back on GND (U465.6): the A2 NTC node is no longer readable", B04, move("U465.6", "GND"), "R12", {}),
+    ("Z22", "table edit alone: the classified row of the charge monitor U103 set to 'joined: all' (CHG_BUS joined to +3V3_AON and, through U501's row, to BAT_BANK)", B01, nothing, "R23",
+     {"rules": rules_set(("pack_isolation", "classified", "U103", "joined"), "all")}),
+    ("Z23", "table edit alone: the classified rows of U301 / U321 back to 'joined: all' (the stage-off lines then join the MCU to both A packs)", B03, nothing, "R23",
+     {"rules": rules_seq(rules_set(("pack_isolation", "classified", "U301", "joined"), "all"))}),
+    ("Z24", "A1 test FET gate straight on the MCU line, series resistor bypassed (Q351.G on A1_OFF): a drain-gate short reaches the pin", B03, move("Q351.G", "A1_OFF"), "R12", {}),
+    ("Z25", "gate switch of dock 1 on the wake line of dock 2 (Q407.G on P2_WAKE_G: one MCU line opens both bypasses, the other none)", B04, move("Q407.G", "P2_WAKE_G"), "R12", {}),
     ("B01", "10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)", B01, value("C122", "1206", "0402"), "R6",
      {"blind": "no DC-bias data in the rules: 16.1 'after DC-bias derating' is not checked"}),
     ("B02", "Q101 part number changed to a 30 V FET with the value text left alone (silent substitution)", B01, field("Q101", "part", "SOME-30V-FET"), "R\\d+",

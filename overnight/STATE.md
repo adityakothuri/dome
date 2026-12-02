@@ -439,3 +439,216 @@ Added (17 rows and one empty table):
 - `classified` J201 (PV header): all circuits joined, worst case. No claim.
 
 Removed: none. The header comment of the table is rewritten to describe the closed world.
+
+### A3R2 (2 Dec, later): revision 2 of `state/calcs/pack_isolation_a3.md` applied to B01 / B03 / B04 / B08. Rows of `state/intent/rules.yaml` added or changed
+
+Every row below carries `A3R2` in its `source`. Rows were added for the NEW parts and nets only. No existing row was removed and no limit or window of an existing row was changed. Four existing rows were changed and are listed first: two made stricter (R9), one narrowed (R23, U301 / U321), one text entry (not_covered). 109 rows added, 4 changed (2 of the 4 made stricter, 1 narrowed, 1 text).
+
+**CHANGED (4): read these first**
+
+- `R9 supply_pins`: CHANGED U101 (BQ25756) and U501 (INA228 bank monitor), made STRICTER: `caps` now names the pin's own capacitor (U101 pin 24: C120; U501 pin 6: C502). Reason: the bypass capacitors of the new parts (C139 on CHG_REGN in B01, C352 on +3V3_AON in B03) sit on the same net in the same block and would have stood in for a missing C120 / C502; old seed S15 (C502 deleted) was MISSED until this was added. No pin and no source removed
+- `not_covered`: CHANGED the last entry: was 'The NTC input of the second A pack: not in the netlist at all (B01 / B03 status lines)'; the input is now in the netlist (J102 / U102), and the entry lists what of the new circuits no rule computes
+- `R23 pack_isolation classified`: CHANGED U301 and U321 (LM74502 of the two A stages): were 'joined: all'; now joined [[1, 2, 3, 4, 5, 6, 8]]: pin 7 (OV) is taken out of the joined set and nothing else. Reason: the OV pins are now driven from the MCU lines A1_OFF / A2_OFF through 100 k, and the worst-case row joined those lines to the pack; lm74502.md p.6 gives 110 nA maximum leakage for the pin (an input), the claim the U401 / U431 row already makes for the same part. U601 keeps 'joined: all'. THIS NARROWS A WORST-CASE ROW: for the owner to approve. Without it R23 reports a path between every pair of packs through the MCU
+
+**Existing rows that now FAIL and were left as they are (2, both R4, both encode PWR-003 as written; your ruling on the 8 A state and FWH-002 decides them):**
+
+- `setpoints` "charge current ceiling, default (Q106 off)": expects 3.03 A; R114 is 22.6 k, 2.21 A by KICHG (NOT VERIFIED at that value). New FAIL line.
+- `setpoints` "charge current ceiling, Q106 on": it failed before (8.03 A nominal over the 8.0 A window); it now fails at "R115 is not fitted". Same row, different line.
+
+**ADDED (109)**
+
+- `R1 sense_pairs`
+  - ADDED 'INA228 charge monitor on the charger output link': U103.10 / U103.9 across JP101, IN+ on the charger side (anchor R102.2), IN- on the rail side (anchor Q307.S), filter 100 ohm or less
+- `R2 mcu_enable_nets`
+  - ADDED A1_OFF: MCU line, default off, pull-down 8.2 k or less directly to GND, off level 0.5 V (NX138BK gate), E9 bound
+  - ADDED A2_OFF: MCU line, default off, pull-down 8.2 k or less directly to GND, off level 0.5 V (NX138BK gate), E9 bound
+  - ADDED P1_WAKE: MCU line, default off, pull-down 8.2 k or less directly to GND, off level 0.5 V (NX138BK gate), E9 bound
+  - ADDED P2_WAKE: MCU line, default off, pull-down 8.2 k or less directly to GND, off level 0.5 V (NX138BK gate), E9 bound
+- `R2 enable_pins`
+  - ADDED Q351.G (A1 test load FET gate): off_low, 0.5 V
+  - ADDED Q361.G (A2 test load FET gate): off_low, 0.5 V
+  - ADDED Q407.G (dock 1 recovery bypass gate switch): off_low, 0.5 V
+  - ADDED Q437.G (dock 2 recovery bypass gate switch): off_low, 0.5 V
+  - ADDED U301.7 (battery A1 stage LM74502 OV (stage-off input: low = stage enabled)): off_low, 1.165 V, 0.11 uA pin current
+  - ADDED U321.7 (battery A2 stage LM74502 OV (stage-off input: low = stage enabled)): off_low, 1.165 V, 0.11 uA pin current
+- `R3 i2c bus_A devices`
+  - ADDED U103 (INA228 charge monitor): SDA pin 4, SCL pin 5, address 0x41 resolved from its strap pins 1 (A1) and 2 (A0) through the 16-row table of ina228.md Table 7-2; a collision with any other device on bus A is a FAIL as for the others
+- `R4 setpoints`
+  - ADDED 'charge current ceiling, no firmware, revision 2 (R114 22.6 k; Q106 not fitted)': k * 1000 / r1, window [null, 3.3], expect 2.212
+  - ADDED 'A1 stage-off: LM74502 OV pin level with the MCU line at its VOH minimum': voh * rp / (rs + rp), window [1.333, null], expect 2.533
+  - ADDED 'A2 stage-off: LM74502 OV pin level with the MCU line at its VOH minimum': voh * rp / (rs + rp), window [1.333, null], expect 2.533
+  - ADDED 'A1 pack node sense: divider ratio into the follower': (t + b) / b, window [7.07, null], expect 7.472
+  - ADDED 'A2 pack node sense: divider ratio into the follower': (t + b) / b, window [7.07, null], expect 7.472
+  - ADDED 'dock 1 recovery bypass: P-FET gate-source at the 26 V clamp while pulsed': v * gs / (gs + gd), window [5.0, 16.0], expect 15.275
+  - ADDED 'dock 2 recovery bypass: P-FET gate-source at the 26 V clamp while pulsed': v * gs / (gs + gd), window [5.0, 16.0], expect 15.275
+  - ADDED 'A2 NTC divider: cold cut-off of the charger's own fraction on the A2 copy (NTC B3380 ASSUMED)': 1 / (1 / 298.15 + log((1 / (1 / (k * rt1 / (1 - k)) - 1 / rt2) - rs) / 10000) / b) - 273.15, expect 0.2
+  - ADDED 'A2 NTC divider: hot cut-off of the charger's own fraction on the A2 copy (NTC B3380 ASSUMED)': 1 / (1 / 298.15 + log((1 / (1 / (k * rt1 / (1 - k)) - 1 / rt2) - rs) / 10000) / b) - 273.15, expect 45.2
+  - ADDED 'A2 NTC comparator: cold tap of the threshold string': (mid + bot) / (top + mid + bot) * 100, window [72.25, 74.25], expect 73.0
+  - ADDED 'A2 NTC comparator: hot tap of the threshold string': bot / (top + mid + bot) * 100, window [34.375, 36.2], expect 35.19
+- `R5 connectors`
+  - ADDED J102 (A2 NTC header): pin 1 must reach the A2 NTC node (R144.2), pin 2 GND
+- `R9 supply_pins`
+  - ADDED U102 pin 8 (VCC), U103 pin 6 (VS), U351 pin 8 (V+): a fitted capacitor to GND on the pin's net in the same block, and it must be the part's own named capacitor (C139, C141, C352)
+- `R12 relations`
+  - ADDED same: [Q406.S, Q405.D, R401.1]
+  - ADDED between: R424, a: Q406.D, b: J401.2
+  - ADDED between: R425, a: Q406.G, b: Q406.S
+  - ADDED between: R426, a: Q406.G, b: Q407.D
+  - ADDED same: [Q407.S, GND]
+  - ADDED between: R428, a: U801.37, b: Q407.G
+  - ADDED between: R427, a: U801.37, b: GND
+  - ADDED same: [Q436.S, Q435.D, R431.1]
+  - ADDED between: R454, a: Q436.D, b: J431.2
+  - ADDED between: R455, a: Q436.G, b: Q436.S
+  - ADDED between: R456, a: Q436.G, b: Q437.D
+  - ADDED same: [Q437.S, GND]
+  - ADDED between: R458, a: U801.40, b: Q437.G
+  - ADDED between: R457, a: U801.40, b: GND
+  - ADDED same: [R351.1, R355.1, Q302.D]
+  - ADDED same: [U301.6, Q302.G]
+  - ADDED between: R352, a: R351.2, b: U351.3
+  - ADDED between: R353, a: U351.3, b: GND
+  - ADDED same: [U351.1, U351.2]
+  - ADDED between: R354, a: U351.1, b: U801.57
+  - ADDED between: R355, a: Q302.D, b: Q351.D
+  - ADDED same: [Q351.S, Q352.S, GND]
+  - ADDED between: R359, a: U801.28, b: Q351.G
+  - ADDED same: [Q352.D, Q351.G]
+  - ADDED between: R360, a: U801.28, b: Q352.G
+  - ADDED between: C353, a: Q352.G, b: GND
+  - ADDED between: R357, a: U801.28, b: U301.7
+  - ADDED between: R358, a: U301.7, b: GND
+  - ADDED between: R356, a: U801.28, b: GND
+  - ADDED same: [R361.1, R365.1, Q322.D]
+  - ADDED same: [U321.6, Q322.G]
+  - ADDED between: R362, a: R361.2, b: U351.5
+  - ADDED between: R363, a: U351.5, b: GND
+  - ADDED same: [U351.7, U351.6]
+  - ADDED between: R364, a: U351.7, b: U801.58
+  - ADDED between: R365, a: Q322.D, b: Q361.D
+  - ADDED same: [Q361.S, Q362.S, GND]
+  - ADDED between: R369, a: U801.36, b: Q361.G
+  - ADDED same: [Q362.D, Q361.G]
+  - ADDED between: R370, a: U801.36, b: Q362.G
+  - ADDED between: C363, a: Q362.G, b: GND
+  - ADDED between: R367, a: U801.36, b: U321.7
+  - ADDED between: R368, a: U321.7, b: GND
+  - ADDED between: R366, a: U801.36, b: GND
+  - ADDED same: [U351.8, "+3V3_AON"]
+  - ADDED same: [U351.4, GND]
+  - ADDED same: [U102.1, U102.7, U101.8]
+  - ADDED same: [U102.8, U101.24]
+  - ADDED same: [U102.4, GND]
+  - ADDED between: R144, a: U101.24, b: R149.2
+  - ADDED between: R145, a: R149.2, b: U465.6
+  - ADDED between: R154, a: U465.6, b: GND
+  - ADDED between: R149, a: J102.1, b: R144.2
+  - ADDED between: R150, a: R149.2, b: U102.2
+  - ADDED between: R155, a: R149.2, b: U102.5
+  - ADDED between: R158, a: R146.2, b: U102.3
+  - ADDED same: [U102.6, R147.2, R148.1]
+  - ADDED between: R156, a: U101.8, b: U102.3
+  - ADDED between: R157, a: U101.8, b: U102.5
+  - ADDED between: C142, a: U102.2, b: GND
+  - ADDED between: C143, a: U102.5, b: GND
+  - ADDED same: [JP101.1, R102.2]
+  - ADDED same: [U103.8, JP101.2]
+  - ADDED between: R152, a: JP101.1, b: U103.10
+  - ADDED between: R153, a: JP101.2, b: U103.9
+  - ADDED between: C140, a: U103.10, b: U103.9
+  - ADDED same: [U103.6, U103.2, "+3V3_AON"]
+  - ADDED same: [U103.1, U103.7, GND]
+- `R15 rail_sources`
+  - ADDED 'dock 1 port from its own pack node through the recovery bypass': P1_PORT must be reached from Q405.D through Q406 and R424
+  - ADDED 'dock 2 port from its own pack node through the recovery bypass': P2_PORT must be reached from Q435.D through Q436 and R454
+- `R16 default_build`
+  - ADDED R149: fitted
+  - ADDED D108: not_fitted
+  - ADDED D109: not_fitted
+  - ADDED R151: not_fitted
+  - ADDED Q106: not_fitted
+  - ADDED R115: not_fitted
+  - ADDED R116: fitted
+- `R20 timing_caps`
+  - ADDED 'A1 test load one-shot: time constant': C353 between Q352.G and GND, 2.2 M x C = 10.34 s
+  - ADDED 'A2 test load one-shot: time constant': C363 between Q362.G and GND, 2.2 M x C = 10.34 s
+- `R22 zener_clamps`
+  - ADDED D108 (BZT52C5V1, 4.8 / 5.1 / 5.4 V) on the A2 NTC node, against 6.0 V (the REGN limit, lower than the comparator's 7 V)
+- `R23 pack_isolation classified`
+  - ADDED U351 (TLV8802): joined [[1, 7, 8]], one way [[3, 8], [5, 8], [2, 8], [6, 8]]
+  - ADDED U102 (TLV7022): joined all (worst case)
+  - ADDED U103 (INA228): joined [[8, 9, 10]] [INFERRED row: printed as a NOTE on every run]
+  - ADDED U465 (ADS1115): joined [[1, 2, 7, 8, 9, 10]], one way [[4, 8], [5, 8], [6, 8]]
+
+**Seeded faults (`scripts/intent_seed_faults.py`):** 25 added (Z01 to Z25: the reviewer's seven of `state/CRITIC/2026-12-02_pack_isolation_a3.md` section 5, and 18 on the new parts and rows; Z22 / Z23 put the U103 and U301 rows back to "joined: all" and must give an R23 path). Three old seeds touched because R114 changed and R115 / Q106 became footprints: S07d and S24 re-targeted to R114 at 22.6 k (same faults: a decade error, a 0 ohm set-point resistor); A07 (R115 10 k to 1 k) is now a KNOWN BLIND SPOT, because the 8 A row fails at "not fitted" before it reads the value. Results: `overnight/checks/intent_seed_faults_v5.txt`; rules: `overnight/checks/intent_rules_v5.txt`.
+
+## Floorplan checker changes for Adi to review (2 Dec, V4)
+
+Checker version **V7c**: `scripts/floorplan_pack_v7.py` (wrapper) + `scripts/pack_checks7.py` (new checks) + `state/placement/underside_V6.json` (underside limits) + `scripts/pack_seed_faults_v7.py`. The older checker files (`floorplan_pack.py`, `pack_checks5.py`, `pack_checks6.py`, `outline.py`, every `pack_seed_faults*.py`) are byte-identical (`git diff` empty); V7c loads them and installs its own functions over two of theirs at run time. Not committed. Not reviewed by a critic. `.venv/bin/python scripts/floorplan_pack_v7.py --tables` prints every table below from the code.
+
+**No limit was relaxed.** One older rule is NOT APPLIED on outline V6 and is listed as item U0; one group of older chains is replaced because the power flow they describe no longer exists (item C0). Everything else is added or stricter. The other 32 checks print the same text, character for character, under the older checker and under V7c on all three layouts below.
+
+Why (PACKING.md R19.4): the older `flow` and `balance` start at net `BATA_P`, renamed `BATA1_P` on 2 Dec, so they failed on any layout. A plain rename would have been worse than the failure: the older derivation follows not-fitted links, so it would have walked each pack to the bank through the fallback links JP302 / JP322 / JP401 / JP431 and never looked at a cell (seen in a trial run: `J301 > F301 > Q301 > Q302 > JP302`).
+
+### Chains (check `flow`, replaced)
+- C0 REMOVED: 'battery A to dock R', 'battery A to dock L' (and the A2 pair) of `pack_checks5.CHAINS`. Source: D-026 item 2, D-028 item 1: a dock is a pack; that current would be one pack charging another. The docks are covered by C1 and C2.
+- C1 ADDED, 4 charge chains: 'PV to pack A1 / pack A2 / dock R pack / dock L pack' = J201 (PV_CONN_P) to J301 (BATA1_P), J321 (BATA2_P), J401 (P1_PORT), J431 (P2_PORT). Each must pass JP101 and the pack's own charge FET (Q307, Q327, Q405, Q435) and may not touch BAT_BANK or another pack's node. Source: `pack_isolation_a2.md` 1.1 drawing; nets and pins `B02_pv_input.yaml`, `B03_hub.yaml`, `B04_ports.yaml`; the FETs are found from the netlist at run time (source on CHG_BUS, drain on the pack node).
+- C2 RENAMED / RE-DERIVED, 8 discharge chains: 'pack A1 / pack A2 / dock R pack / dock L pack to Starlink / to the Pi' (were 'battery A / A2 to Starlink / the Pi'; the two dock packs are new sources). Each must pass one of the pack's own discharge FETs (Q305 / Q306, Q325 / Q326, Q403 / Q404, Q433 / Q434) and R501, and may not touch CHG_BUS or another pack's node. Same sources.
+- C3 ADDED: every chain is derived through FITTED parts only (`dnp` in the netlist or the module file is no path). Source: `B01_charger.yaml` JP103 / JP104, `B03_hub.yaml` JP302 / JP322, `B04_ports.yaml` JP401 / JP431 "NOT FITTED".
+- C4 ADDED: on CHG_BUS, BAT_BANK and the four pack nodes the bus between two modules is the run of strips that really joins them (ends the layout enters, strips that touch, junctions), not the nearest strips of the net within 12 mm (`pack_checks5.CHAIN_GAP`, which stays for every older net). Source: the rule `pack_checks6.check_rails` already uses for supply rails.
+- C5 UNCHANGED, carried over: bus not drawn, doubled copies joined, per-bus plan target, chain drop / loss / return budget, Starlink bank node to header and back 15 mohm (`starlink_direct.md` line 217), +5V_PI 2.0 mohm each way (`pi_rail.md` line 45), doubling-back as a WARNING (D-023). One tightening: a bus gets its plan target once per chain (the older code gave one per corridor of the bus).
+
+### Design currents and widths of the new buses (check `flow`, also applied in `balance`; added)
+- I1 CHG_BUS: 8.5 A, 3.8 mm. Source: `_shared.yaml` CHG_BUS i = 8.5; `trace_widths.md` row "Charger output: CHG_OUT, CHG_BAT 8.5 A". Every branch at the full figure: all of ICHG can enter one pack (`pack_isolation.md` section 3, table row "Charging, 2 to 4 packs"). The old bus in this place (VBAT_SYS) was 8.0 A, 3.5 mm.
+- I2 PK_A1, PK_A2 and the BAT_BANK branch of each A cell: 10 A, 4.7 mm. Source: `_shared.yaml` PK_A1 i = 10, `B03_hub.yaml` PK_A2 i = 10; `trace_widths.md` row "Battery A after the fuse 10 A". STRICTER than the copper it replaces (BANK_A1 / BANK_A2: 7 A, 2.9 mm). **OPEN for Adi / the netlist owner:** if 7.3 A (the pack limit) is meant, the netlist `i` must say so; the checker reads it at run time.
+- I3 P1_PK, P2_PK and the BAT_BANK branch of each dock cell: 12 A, 6.1 mm. The netlist says i = 7.0; the older checker tested this copper (BAT_BANK_P1 / P2) at 12 A, and the higher figure is KEPT (`pack_checks7.OLD_FLOOR`).
+- I4 each such bus must be entered at that current or more and be that wide at its narrowest (0.05 mm tolerance, as the older width tests). The older width test follows the ENTERED current, so a bus entered low passed it.
+
+### Resistance budgets (check `flow`; method unchanged: plan length target of PACKING.md R10.1 at the `trace_widths.md` width, 1 oz outer, 20 C)
+- B1 ADDED, charger rail to each pack (all CHG_BUS bus copper from JP101 to that pack's charge FET): 30 mm at 3.8 mm = 3.88 mohm (33 mV, 0.28 W at 8.5 A). Source: R10.1 row "Charger to shunt (VBAT_SYS) under 30 mm", INHERITED because CHG_BUS took that bus's job. **OPEN: R10.1 has no V4 row; a dock cell more than 30 mm of copper from JP101 fails until the plan's owner writes one.**
+- B2 ADDED, A pack: pack-node bus + BAT_BANK branch TOGETHER: 30 mm at 4.7 mm = 3.14 mohm (31 mV, 0.31 W at 10 A). Source: R10.1 row "Stage to bank bar (BANK_A1, BANK_A2) under 30 mm": one old bus is now two in series and they share the one target. The old figure was 5.08 mohm (30 mm at 2.9 mm, 7 A).
+- B3 ADDED, dock pack: pack-node bus + BAT_BANK branch TOGETHER: 40 mm at 6.1 mm = 3.22 mohm (39 mV, 0.46 W at 12 A). Source: R10.1 row "Bank bar to port 1, to port 2: 40 mm". Same figure as the old BAT_BANK_P1 / P2 target, now covering both buses.
+- B4 UNCHANGED per-bus targets: PV_CONN_P 2.38, PV_POS 4.76, BATA / BATA2 3.39, PORT1 / PORT2 1.21, VLOAD_SL 8.19, SL_VIN 3.07 (15 + 30 mm, D-022), VLOAD_PI 36.86 mohm.
+- B5 ADDED: VBAT_SYS (4.21 mohm) is tested directly, because no V4 chain passes it any more (outside the bar it is only the fallback path of JP104, not fitted).
+
+### Required buses (check `corridors`): NOT changed
+- R1 `floorplan_pack.REQUIRED` is as it was: PV_CONN_P, PV_NEG, PV_POS, VBAT_SYS, BATA, BATA2, BAT_BANK_P1, BAT_BANK_P2, PORT1, PORT2, VLOAD_PI, VLOAD_SL, SL_VIN, 5V_PI at their old widths and currents. The V4 buses are required by NET through C1 / C2 / C4 (a chain whose bus is missing fails `flow` by name), not by corridor id, so a layout cannot satisfy them with a name.
+- R2 **OPEN, not changed:** VBAT_SYS is still required as an 8 A, 3.5 mm bus although in V4 it only serves the not-fitted fallback link JP104; BATA / BATA2 are still 7.0 A, 2.9 mm although the netlist says 7.3 A (3.1 mm); PORT1 / PORT2 are still 12 A although the netlist says 7.0. Each is an older figure I was told to leave; the owner decides.
+
+### Pack balance (check `balance`, replaced)
+- P1 UNCHANGED model and limit for the two A packs alone: paths 16.2 / 21.5 mohm, limit 64 % (`two_pack_a.md` lines 40, 182), now on the V4 path header > stage > pack node > own discharge FETs > R501.
+- P2 ADDED, four sources: for each pack, its own path at the low corner and the other three at the high corner, plus the drawn copper; limit 64 % for every pack. Sources: model `mixed_bank.md` section 1, path tables its section 0 (A 16.2 / 41.5 mohm, wing 23.1 / 107.2 mohm); limit `two_pack_a.md` line 182 (7 A at 10.9 A), applied to the wings because their continuous limit is the same 7 A (`mixed_bank.md` section 7 table). Without board copper the code gives 59.1 % (LF-H) and 42.9 % (wing), the calc file's 59 % and 43 %.
+- P3 ADDED: a pack whose header is in the netlist and not on the board fails (the older check passed "one battery input"); every path must pass its own discharge FETs; the buses on it must meet I1 to I4.
+- P4 **OPEN:** the path tables were written before V4 (no discharge-FET pair in them; an equal resistance added to every path only lowers the worst share); the LM74700's 20 mV regulation at light load is not modelled (bench T12). The four-source limit is far from binding: it took three buses narrowed to 0.05 mm to reach it in the seeded run.
+
+### Isolation (check `isolation`, added)
+- S1 the pack table of `pack_checks7.py` must equal the netlist: four pack nodes found from the FET pins, each header pin on its net, JP101 fitted on CHG_BUS. A renamed net now fails by name. Source: `state/intent/*.yaml` at run time.
+- S2 every diode FET of every cell placed and not marked `dnp`.
+- S3 per pack, a charge walk and a discharge walk through fitted parts (the rules of C1 / C2).
+- S4 no copper joins two of PK_A1, PK_A2, P1_PK, P2_PK, CHG_BUS, BAT_BANK, VBAT_SYS: a strip touching a pad, lane, via field or strip of another of them, a junction shared by two of them, an end entered on another of them. Source: D-026 item 2, `pack_isolation_a2.md` 1.1. The walk between packs at netlist level stays with `scripts/intent_rules.py` rule R23.
+
+### Underside (check `underside`, added; table `state/placement/underside_V6.json`, every figure from CAD_SYNC exchange 75)
+- U0 **THE ONE OLDER RULE NOT APPLIED:** `floorplan_pack.UNDER_YB_MAX` ("no underside box above Yb 43.9, flat step") on outline V6 only. Why: it is a feature of envelope v3; `outline_V6.json` says `envelope: none` and exchange 75 says the 3.5 mm is clear over the whole outline. No layout on V6 has ever had an underside box, so no earlier result changes. Every other `under` rule stays (layout `one_sided` flag, 5.0 mm module height, 1 A, no connector, relay strip for test pads, 0.5 mm from solder joints, solid inner 2, Pi buck copper), and so do `posts` (box 0.5 mm clear of a post) and `under parts`.
+- U1 part height 1.5 mm or less, from the part's `h` in its module file.
+- U2 5.0 mm or more from every post centre, measured to the courtyard (older rule: 3.5 mm).
+- U3 1.0 mm clear of Xb 170.8..174 / Yb 27.5..33.5 and Xb -22..-20.8 / Yb -10..-5.
+- U4 nothing in Yb 0..3. **ASSUMED:** over every Xb (exchange 75 gives no span). OPEN for CAD.
+- U5 below Yb 0 (both legs, PV overhang) only R, C, L, FB references. **ASSUMED:** diodes, links, test pads are not "passives". OPEN for CAD.
+- U6 no part on a bottom-layer bus or lane of a net it has no pad on, nor on the bottom copy of a module's power lane.
+- U7 no part on a bottom ground-return strip; the bottom ground fill of the `returns` check (same 1 mm grid, same obstacles, same 25 mm2) must not fall into more pieces when the underside courtyards are cut out of it. **MY reading:** the whole courtyard is taken as a cut-out (strict).
+- U8 a module file that marks single parts for the other side fails (the checker places whole modules on one side).
+- U9 not checked, printed in the table: coat both sides; board sag; the lead stand-in at Xb 30.7..35.3 (inside the Yb 0..3 strip).
+- U10 **OPEN, nothing added:** no rule keeps underside parts out from under the thermal-via fields of top-side FETs (the cell's small parts under its FET row, R19.5); exchange 75 does not speak of it and the older `under bus` rule covers buses only. `outline_V6.json` still says `one_sided: true` and "nothing fitted under the board" in its typed `rules` text (not read by any check; not edited). R19.4 items 3 and 4 (spare buses skipped through `dropped`; HOT_PARTS and lid blocks do not know the twelve cell FETs) are untouched.
+
+### Results with V7c (files `out/V7c_*`)
+- Three layouts, older checker run today against V7c, per check: `out/V7c_old_vs_new.txt`. The 32 untouched checks have the same result and the same text on all three. **Nothing that failed under the older checker passes under V7c.** `flow` and `balance` still fail on all three, now for reasons in the layout:
+
+| Layout | Older checker today | V7c | `flow` / `balance` under V7c fail on |
+|---|---|---|---|
+| V6_D96 (round-18 modules) | 30 pass / 4 fail (corridors, flow, shared nets, balance) | 31 / 5 of 36 (+ `isolation` FAIL, `underside` PASS) | a layout from before V4: no cells on the board, every pack reaches the bank and the charger without one (`out/V7c_V6_D96_check.txt`) |
+| V7_D96 | 21 / 13 | 23 / 13 of 36 (`isolation` PASS, `underside` PASS) | flow: 4 buses not drawn, 12 entered under their design current, 8 too narrow, 10 over a V4 target, 4 Starlink round trips over 15 mohm, 9 chain budgets; balance: 18 findings of the same two kinds (`out/V7c_V7_D96_check.txt`) |
+| V7_D112 | 24 / 10 | 26 / 10 of 36 (`isolation` PASS, `underside` PASS) | flow: 4 not drawn, 9 under current, 7 too narrow, 9 over a V4 target, 4 Starlink, 1 older bus over its plan target, 8 chain budgets; balance: 12 findings (`out/V7c_V7_D112_check.txt`) |
+
+- What the V7 layouts' findings mean: PV_POS is not drawn; the charger rail reaches A2 and dock L only as 0.5 mm supply-rail strips; dock R's pack node and dock L's bank branch likewise; the A pack-node strips are 3.0 mm at 7 A against the netlist's 10 A (item I2); the charger rail to A1 is 4.48 mohm against 3.88. The two-A-pack share is 58 % and the four-source worst share 53 % at D 112 (both inside 64 %), but `balance` fails because the copper those figures stand on is not bus copper.
+- Seeded faults (`out/V7c_seeded_faults.txt`, `scripts/pack_seed_faults_v7.py`): **34 of 34** faults for the new and replaced checks caught on `layout_V7_D112.json` (a pack node sent straight to the bank in three forms, cell removed, cell not fitted, netlist net renamed, CHG_BUS missing to A1 and to dock R, CHG_BUS starved by width and by entered current, CHG_BUS and node + bank over budget, balance of two and of four sources, a pack header missing; underside: control passes, then 2.0 mm part, 3.0 and 4.5 mm from a post, IC on a leg, part in Yb 0..3, on a bottom bus, on a ground-return strip, ground fill cut, 0.5 mm from a 2.1 mm zone, part marked for the other side, and three older rules shown still alive). The older lists of rounds 5 to 14, older checker against V7c: on `layout_G2_192x112.json` (round-18 modules) the older checker catches 64, V7c catches the same 64 (one under its V4 chain name), 0 lost; on `layout_V7_D112.json` 29 and 29, 0 lost, V7c catches 1 more.
+- Limits of this evidence: there is no passing V4 layout, so "caught" means the check fails with words its unseeded line did not hold (the rule of the older seed scripts); the control for the underside rules is a test module, not a design module; the older lists could only be re-run against today's netlist, on which the older `flow` / `balance` already fail for A1.
