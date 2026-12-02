@@ -3,8 +3,10 @@ also_blocks: [5, 6]
 title: Battery A port, reverse-battery block, battery monitor, load disconnect
 sources: [state/datasheets/lm74502.md, state/datasheets/ina228.md, state/datasheets/sqja36ep.md, state/datasheets/tvs_bat_smdj16a.md, state/datasheets/connectors.md, state/DECISIONS.md (D-012, D-013, D-014, D-015),
           state/calcs/battery_side.md, state/calcs/battery_input_stage.md, state/datasheets/fuses_lowprofile.md, state/datasheets/css2h-2512r-1l00f.md, state/datasheets/pmeg10010elr.md,
-          state/datasheets/bsc014n06ns.md, state/datasheets/bss84l.md, state/datasheets/mmbt3904l.md]
-status: "PROPOSED. Battery A is the PR-CU-R567 (D-018; was CU-JAS351) pack since 29 Nov (D-015). Battery A input stage REDESIGNED 2026-11-29 from calcs/battery_input_stage.md after CRITIC revision H1 / H2 and calcs/battery_side.md section 4: U301 enable through a presence loop in the battery plug (J301 becomes 4 circuits: needs a DECISIONS entry, reopens the battery row of D-014 / D-015), bypass R303 gated by the bus (Q303), discrete gate clamp (Q304), 60 V bus-side FET (Q302). PRT-009 stays OPEN until the bench tests B1, B2, B4 of that calc are run and a critic has seen it. The reverse-battery stage is an addition to the SPEC (D-013)"
+          state/datasheets/bsc014n06ns.md, state/datasheets/bss84l.md, state/datasheets/mmbt3904l.md,
+          state/calcs/pack_isolation_a2.md, state/calcs/two_pack_a.md, state/datasheets/lm74700-q1.md, state/datasheets/ntmfs5c670nl.md, state/datasheets/tvs_port_smdj15ca.md,
+          state/datasheets/bulk_caps.md, state/DECISIONS.md (D-026, D-028)]
+status: "PROPOSAL / UNVERIFIED (D-028, 2 Dec 2026): pack isolation variant V4 applied from state/calcs/pack_isolation_a2.md section 1.3 / 1.4 on the review branch. The battery circuit stays UNVERIFIED until the BQ25756EVM bench test (pack_isolation_a2.md 5.3); critic verdict state/CRITIC/2026-12-02_pack_isolation_a2.md: NOT FIT for capture. Charge diodes are NOT doubled and the reversed-pack exception of section 3.4 is accepted (D-028 item 3, agent's picks, not yet answered by the owner). In this block: stage 1 renamed BATA1_ / HUB1_ and its bus-side pins (Q302.D, Q303.S, R306.1, D302.K) moved from BAT_BANK to the pack node PK_A1; three ideal diodes per A pack (two discharge, one charge: LM74700QDBVRQ1 + NTMFS5C670NLT1G); pack-side TVS D306 / D326; BAT_BANK bulk C503 to C506; second A stage (references + 20, J321 to D322). OPEN: C305 / C325 need a 47 nF 100 V 0603 part (none on file); the second pack's NTC input (B01) is not in the change list. Before this: PROPOSED. Battery A is the PR-CU-R567 (D-018; was CU-JAS351) pack since 29 Nov (D-015). Battery A input stage REDESIGNED 2026-11-29 from calcs/battery_input_stage.md after CRITIC revision H1 / H2 and calcs/battery_side.md section 4: U301 enable through a presence loop in the battery plug (J301 becomes 4 circuits: needs a DECISIONS entry, reopens the battery row of D-014 / D-015), bypass R303 gated by the bus (Q303), discrete gate clamp (Q304), 60 V bus-side FET (Q302). PRT-009 stays OPEN until the bench tests B1, B2, B4 of that calc are run and a critic has seen it. The reverse-battery stage is an addition to the SPEC (D-013)"
 components:
   # --- B3 battery A port ---
   # Everything from J301 to BAT_BANK: state/calcs/battery_input_stage.md (section 3 = circuit, 3.1 = pin by pin, 4 = numbers, 5 = the eight cases, 7 = bench tests).
@@ -16,16 +18,16 @@ components:
   Q301: {role: "reverse-battery block FET, battery side (Figure 9-1 Q1). Its body diode conducts when the pack is reversed", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
   Q302: {role: "reverse-battery block FET, bus side (Figure 9-1 Q2): the FET that holds off a reversed pack, 29.2 V with the bus live (49 % of 60 V), 40.6 V at the TVS clamp (68 %)", part: BSC014N06NS, lcsc: C113391, value: "60 V, 1.45 mohm max at 10 V, PG-TDSON-8", pins: [D, G, S], ds: state/datasheets/bsc014n06ns.md,
          note: "CHANGED from SQJA36EP (40 V: 102 % at the clamp). calcs/battery_input_stage.md 4.5, 4.6. FOOTPRINT: pins 1-3 source, 4 gate, 5-8 + pad drain (bsc014n06ns.md section 2, p.1); own land pattern (p.12, p.13). Pair resistance 2.69 mohm max at 25 C (was 2.48)"}
-  # Recovery bypass (calcs/battery_input_stage.md 4.2): BAT_BANK -> Q303 -> R303 -> BATA_F. It lifts a pack whose protection has cut off and powers U301 from the bus
+  # Recovery bypass (calcs/battery_input_stage.md 4.2): BAT_BANK -> Q303 -> R303 -> BATA1_F. It lifts a pack whose protection has cut off and powers U301 from the bus
   # (CRITIC 2026-11-29 power F-1). Q303 is on only while the bus is above 1.5 to 3.3 V, so a reversed pack cannot pull a dead bus down through R303 (battery_side.md section 4.1).
-  R303: {role: "bypass resistor from the bus (through Q303) to BATA_F", value: "4.7k 1% 1206, 0.25 W", pins: [1, 2],
+  R303: {role: "bypass resistor from the bus (through Q303) to BATA1_F", value: "4.7k 1% 1206, 0.25 W", pins: [1, 2],
          note: "was 22k 0805 straight across the block. 181 mW (73 %) with a reversed pack on a live 14.6 V bus, 6.2 mA; 3.1 mA available at an empty J301 pin. U301 starts through it down to a 9.2 V bus (VS 6.0 V worst)"}
-  Q303: {role: "bypass switch, P-channel: source BAT_BANK, drain to R303, gate on the divider R306 / R307. Off when the bus is dead", part: BSS84LT1G, lcsc: C82079, value: "-50 V, 10 ohm max at -5 V, SOT-23", pins: [G, S, D], ds: state/datasheets/bss84l.md,
+  Q303: {role: "bypass switch, P-channel: source PK_A1 (V4 PROPOSAL (D-028): was BAT_BANK), drain to R303, gate on the divider R306 / R307. Off when the bus is dead", part: BSS84LT1G, lcsc: C82079, value: "-50 V, 10 ohm max at -5 V, SOT-23", pins: [G, S, D], ds: state/datasheets/bss84l.md,
          note: "FOOTPRINT: pin 1 gate, 2 source, 3 drain (bss84l.md section 2, p.1, p.5). VGS = -0.6 x bus: -8.8 V at 14.6 V, -15.6 V at the 26 V clamp (78 % of 20 V)"}
-  R306: {role: "Q303 gate divider, gate to source (BAT_BANK)", value: "3.3M 1% 0603", pins: [1, 2]}
+  R306: {role: "Q303 gate divider, gate to source (PK_A1; V4 PROPOSAL (D-028): was BAT_BANK)", value: "3.3M 1% 0603", pins: [1, 2]}
   R307: {role: "Q303 gate divider, gate to GND", value: "2.2M 1% 0603", pins: [1, 2], note: "divider current 2.7 uA at 14.6 V"}
-  # Plug-present interlock and enable delay (calcs/battery_input_stage.md 4.1): BATA_F -> R305 -> J301.2 -> loop in the plug -> J301.4 -> R308 -> EN node; R309 + C304 to GND.
-  R305: {role: "enable feed, BATA_F to the loop (J301 circuit 2)", value: "220k 1% 0603", pins: [1, 2]}
+  # Plug-present interlock and enable delay (calcs/battery_input_stage.md 4.1): BATA1_F -> R305 -> J301.2 -> loop in the plug -> J301.4 -> R308 -> EN node; R309 + C304 to GND.
+  R305: {role: "enable feed, BATA1_F to the loop (J301 circuit 2)", value: "220k 1% 0603", pins: [1, 2]}
   R308: {role: "enable feed, loop return (J301 circuit 4) to U301 EN/UVLO", value: "220k 1% 0603", pins: [1, 2]}
   R309: {role: "EN/UVLO pull-down: FETs off with no plug or an open loop", value: "220k 1% 0603", pins: [1, 2], note: "EN settles at one third of the pack voltage less up to 0.73 V (5 uA pin sink): 2.3 V at 9.2 V against 1.32 V max rising (lm74502.md section 5, p.5). 21 to 24 uA from the pack"}
   D305: {role: "EN clamp: anode GND, cathode on the enable delay node. Stops C304 holding the EN pin below its limit after a reversed pack is unplugged (CRITIC 2026-11-29 battery stage finding 1)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md, note: "pin 1 = cathode (p.1). Forward drop at 33 to 66 uA at -40 C to be checked against 0.3 V: bench test B1/B2. Its leakage (about 1 uA typ at 85 C) pulls the enable divider down by under 0.3 V: recheck the on threshold"}
@@ -53,10 +55,11 @@ components:
   R310: {role: "Q304 base to emitter: holds the clamp off in normal use", value: "470k 1% 0603", pins: [1, 2]}
   R311: {role: "Q304 steady base feed (reversed pack): 2.9 uA", value: "4.7M 1% 0603", pins: [1, 2]}
   R312: {role: "Q304 pulse base feed, in series with C305: 1.3 mA at the edge", value: "10k 1% 0603", pins: [1, 2]}
-  C305: {role: "Q304 pulse base feed capacitor: 470 us with R312, longer than the 220 us of R304 x C303", value: "47 nF 10% 50 V X7R 0603", pins: [1, 2]}
-  D304: {role: "Schottky in parallel with the Q301 body diode: anode on the source node, cathode BATA_F. Keeps U301 SRC within 0.3 V of VS with a reversed pack (lm74502.md section 3, p.4)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+  C305: {role: "Q304 pulse base feed capacitor: 470 us with R312, longer than the 220 us of R304 x C303", value: "47 nF 100 V X7R 0603", pins: [1, 2],
+         note: "V4 PROPOSAL (D-028): was 47 nF 10% 50 V. It sees the pack-side clamp voltage, up to 48 V (pack_isolation_a2.md 1.3, 3.3). OPEN: a 47 nF 100 V 0603 part is NOT ON FILE, to be chosen"}
+  D304: {role: "Schottky in parallel with the Q301 body diode: anode on the source node, cathode BATA1_F. Keeps U301 SRC within 0.3 V of VS with a reversed pack (lm74502.md section 3, p.4)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
          note: "FOOTPRINT: pin 1 = cathode (K). 0.21 V typ at 3.9 uA, 25 C (curve, extrapolated): calcs/battery_input_stage.md 4.4. Carries no sustained current in normal use (the FET channel is in parallel)"}
-  D302: {role: "leakage return on the bank bus with a reversed pack: anode GND, cathode BAT_BANK", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+  D302: {role: "leakage return on the pack node PK_A1 with a reversed pack: anode GND, cathode PK_A1 (V4 PROPOSAL (D-028), pack_isolation_a2.md 1.3: moved with Q302 / Q303 from the bank bus BAT_BANK)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
          note: "FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). With Q303 in the bypass it carries only the leakage of Q302 and Q303 (1.1 uA max at 25 C): bus at about -0.17 V typ against the -0.3 V pin limits, where the old stage gave -0.34 V at 0.66 mA (calcs/battery_input_stage.md 4.3). Typical curve, extrapolated: bench test B1. Its own leakage is a line for the idle budget"}
   C302: {role: "U301 VS bypass", value: "0.1 uF 100 V X7R 0603", pins: [1, 2]}
   D301: {role: "battery bus TVS, unidirectional", part: SMDJ16A, lcsc: C310106, pins: [A, K], ds: state/datasheets/tvs_bat_smdj16a.md}
@@ -66,6 +69,102 @@ components:
   TP304: {role: "test point reverse-battery gate node (bench tests B1, B2: gate-to-source on a scope)", pins: [1]}
   TP306: {role: "test point reverse-battery common-source node (bench tests B1, B2)", pins: [1]}
   TP305: {role: "ground post for a scope or meter", pins: [1]}
+  # --- pack isolation, variant V4 (PROPOSAL / UNVERIFIED, D-028): state/calcs/pack_isolation_a2.md section 1.3. The lines of the three groups below are copied from its B03 fragment ---
+  # Each pack node PKn: two discharge diodes Dd-a / Dd-b (source PKn, drain BAT_BANK) and one charge diode Dc (source CHG_BUS, drain PKn). Controller pins: lm74700-q1.md 2b (Table 5-1, p.3):
+  # 1 VCAP, 2 GND, 3 EN, 4 CATHODE, 5 GATE, 6 ANODE. VCAP capacitor from pin 1 to pin 6. No part in any gate line (p.23). Stage 1's bus-side pins Q302.D, Q303.S, R306.1, D302.K are on PK_A1.
+  # A1: isolation parts
+  D306: {role: "pack-side clamp, bidirectional, BATA1_F to GND at J301 (battery_input_stage.md 4.9 option 1; section 3)", part: SMDJ15CA, lcsc: C224065, value: "15 V stand-off, 24.4 V clamp at 123 A", pins: [1, 2], ds: state/datasheets/tvs_port_smdj15ca.md}
+  Q305: {role: "discharge diode Dd-a of A1: source PK_A1, drain BAT_BANK", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
+  U302: {role: "discharge diode Dd-a of A1 controller: ANODE PK_A1, CATHODE BAT_BANK", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
+  C306: {role: "U302 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
+  R314: {role: "U302 EN (pin 3) feed from VLOAD: high with the loads on, shutdown at night", value: "10k 1% 0402", pins: [1, 2]}
+  TP308: {role: "test pad on U302 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
+  Q306: {role: "discharge diode Dd-b of A1 (second of the pair, section 2): source PK_A1, drain BAT_BANK", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
+  U303: {role: "discharge diode Dd-b of A1 (second of the pair, section 2) controller: ANODE PK_A1, CATHODE BAT_BANK", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
+  C307: {role: "U303 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
+  R315: {role: "U303 EN (pin 3) feed from VLOAD: as the first; own resistor so one open part cannot switch both off", value: "10k 1% 0402", pins: [1, 2]}
+  TP309: {role: "test pad on U303 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
+  Q307: {role: "charge diode Dc of A1: source CHG_BUS, drain PK_A1", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
+  U304: {role: "charge diode Dc of A1 controller: ANODE CHG_BUS, CATHODE PK_A1", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
+  C308: {role: "U304 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
+  R316: {role: "U304 EN (pin 3) feed from CHG_BUS: on whenever the charger rail is up", value: "10k 1% 0402", pins: [1, 2]}
+  TP310: {role: "test pad on U304 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
+  C309: {role: "PK_A1 to GND: Dd ANODE >= 22 nF and Dc CATHODE >= 0.1 uF (p.5, p.17)", value: "1 uF 50 V X5R 0603", pins: [1, 2]}
+  C310: {role: "BAT_BANK to GND at the Dd cathodes of A1 (>= 0.1 uF, p.5)", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  C311: {role: "CHG_BUS to GND at the Dc anode of A1 (>= 22 nF, p.5)", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  TP307: {role: "test point PK_A1", pins: [1]}
+  JP302: {role: "fallback level B link across the Dd pair of A1, PK_A1 to BAT_BANK, NOT FITTED (section 4)", part: CSS2H-2512R-1L00F, lcsc: C4175647, value: "1 mohm 1% 2512 strip", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md, dnp: true}
+  # --- B3 battery A2 port: second A stage = every stage-1 line above with reference + 20 and nets BATA2_ / HUB2_ / PK_A2 (pack_isolation_a2.md 1.3 table; two_pack_a.md section 6). ---
+  # Role and note text is stage 1's with the references and net names replaced; figures in it were computed for stage 1 and NOT re-derived for stage 2.
+  J321: {role: "battery A2 header, 4 circuits: 2 power (pack PR-CU-R567 (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 for a wire loop crimped in the battery plug (plug-present interlock)", part: "Molex 39-30-1040", lcsc: C293510, pins: 4, ds: state/datasheets/connectors.md,
+         note: "OPEN (V4): the NTC input for this second pack is NOT in the change list (pack_isolation_a2.md 1.3: the second NTC input and its comparator are in B01 and need new references; critic M8); the J101 words in this copied text are stage 1's. CHANGED from the 2-circuit 39-30-1020 (calcs/battery_input_stage.md sections 1 and 6 item 1): needs a DECISIONS entry. Numbering scheme connectors.md section 1.2 (bottom row 1, 2 from the right; top row 3, 4) and section 3.3 (1 and 3 are one column): CONFIRM ON THE FOOTPRINT. Circuit 1 (board side) = pack -, circuit 3 (latch side, above 1) = pack +, same column and same sense as the 2-circuit dock ports; circuits 2 and 4 = loop. HCS terminals 45750: 20 AWG in a dual-row 4-circuit housing is 8 A by the table (HCS-PS p.9): 7.3 A is 91 %, 7 A is 87.5 %; only two circuits carry current (INT-003 exception for Adi). Stock: connectors.md (LCSC 3,140; not in the JLC assembly lookup: hand-fitted like the other Mini-Fit headers)"}
+  F321: {role: "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012): low-profile MINI blade fuse in a board holder", part: "Littelfuse 0891010.NXS in Keystone 3557-2 holder", lcsc: C3661987, value: "10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C", pins: [1, 2], ds: state/datasheets/fuses_lowprofile.md,
+         note: "F-35; calcs/battery_side.md section 1; fuses_lowprofile.md section 2 (LPM p.1, p.2; K42). The LCSC number is the FUSE; the Keystone 3557-2 holder is through-hole and HAND-FITTED (not in the JLC lookup). The footprint is the holder: 4 holes dia 1.60 on 13.5 x 3.4 mm, two per pole; pins [1, 2] here are the two poles. Seated height is a bound, 8.4 to 15.0 mm, not a drawing figure, and Keystone names the fuse series '897' where Littelfuse says 0891: buy and measure before the footprint is frozen. 10 A against 15 A stays Adi's decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder"}
+  U321: {role: "reverse-battery block controller. VS on the pack side as TI Figure 9-1 (a reversed pack makes VS negative: off). EN/UVLO comes through the plug loop, so the FETs are off with no plug", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md}
+  Q321: {role: "reverse-battery block FET, battery side (Figure 9-1 Q1). Its body diode conducts when the pack is reversed", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
+  Q322: {role: "reverse-battery block FET, bus side (Figure 9-1 Q2): the FET that holds off a reversed pack, 29.2 V with the bus live (49 % of 60 V), 40.6 V at the TVS clamp (68 %)", part: BSC014N06NS, lcsc: C113391, value: "60 V, 1.45 mohm max at 10 V, PG-TDSON-8", pins: [D, G, S], ds: state/datasheets/bsc014n06ns.md,
+         note: "CHANGED from SQJA36EP (40 V: 102 % at the clamp). calcs/battery_input_stage.md 4.5, 4.6. FOOTPRINT: pins 1-3 source, 4 gate, 5-8 + pad drain (bsc014n06ns.md section 2, p.1); own land pattern (p.12, p.13). Pair resistance 2.69 mohm max at 25 C (was 2.48)"}
+  R323: {role: "bypass resistor from the bus (through Q323) to BATA2_F", value: "4.7k 1% 1206, 0.25 W", pins: [1, 2],
+         note: "was 22k 0805 straight across the block. 181 mW (73 %) with a reversed pack on a live 14.6 V bus, 6.2 mA; 3.1 mA available at an empty J321 pin. U321 starts through it down to a 9.2 V bus (VS 6.0 V worst)"}
+  Q323: {role: "bypass switch, P-channel: source PK_A2 (V4 PROPOSAL (D-028): was BAT_BANK), drain to R323, gate on the divider R326 / R327. Off when the bus is dead", part: BSS84LT1G, lcsc: C82079, value: "-50 V, 10 ohm max at -5 V, SOT-23", pins: [G, S, D], ds: state/datasheets/bss84l.md,
+         note: "FOOTPRINT: pin 1 gate, 2 source, 3 drain (bss84l.md section 2, p.1, p.5). VGS = -0.6 x bus: -8.8 V at 14.6 V, -15.6 V at the 26 V clamp (78 % of 20 V)"}
+  R326: {role: "Q323 gate divider, gate to source (PK_A2; V4 PROPOSAL (D-028): was BAT_BANK)", value: "3.3M 1% 0603", pins: [1, 2]}
+  R327: {role: "Q323 gate divider, gate to GND", value: "2.2M 1% 0603", pins: [1, 2], note: "divider current 2.7 uA at 14.6 V"}
+  R325: {role: "enable feed, BATA2_F to the loop (J321 circuit 2)", value: "220k 1% 0603", pins: [1, 2]}
+  R328: {role: "enable feed, loop return (J321 circuit 4) to U321 EN/UVLO", value: "220k 1% 0603", pins: [1, 2]}
+  R329: {role: "EN/UVLO pull-down: FETs off with no plug or an open loop", value: "220k 1% 0603", pins: [1, 2], note: "EN settles at one third of the pack voltage less up to 0.73 V (5 uA pin sink): 2.3 V at 9.2 V against 1.32 V max rising (lm74502.md section 5, p.5). 21 to 24 uA from the pack"}
+  D325: {role: "EN clamp: anode GND, cathode on the enable delay node. Stops C324 holding the EN pin below its limit after a reversed pack is unplugged (CRITIC 2026-11-29 battery stage finding 1)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md, note: "pin 1 = cathode (p.1). Forward drop at 33 to 66 uA at -40 C to be checked against 0.3 V: bench test B1/B2. Its leakage (about 1 uA typ at 85 C) pulls the enable divider down by under 0.3 V: recheck the on threshold"}
+  R333: {role: "series resistor between the enable delay node and U321 pin 1", value: "10k 1% 0603", pins: [1, 2], note: "CRITIC 2026-11-29 battery stage finding 1"}
+  C324: {role: "enable delay: 0.2 to 0.6 s after the loop closes before U321 may drive the gates (the plug's power pins must land first); FETs open 1.0 to 1.6 s after the plug is pulled", value: "4.7 uF 10% 25 V X7R 0805", pins: [1, 2],
+         note: "sees 4.9 V (8.7 V at the bus clamp); -4.9 V with a reversed pack (ceramic). EN may follow VS negative: lm74502.md section 3, p.4"}
+  JP321: {role: "loop bridge on the board, solder jumper, NORMALLY OPEN: closes the plug-present loop for bench work without the harness, or as the fallback if the 4-circuit plug is not used", pins: [1, 2],
+          note: "CLOSED = the stage behaves as before the redesign for a pack plugged onto a live bus (enhanced FETs at an empty connector): calcs/battery_input_stage.md section 6 item 2. Silkscreen must say so. PROPOSED 2026-11-30: copper only, KiCad Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm (state/footprints.md group F); no purchased part. Loop current is microamps through 220 k"}
+  C321: {role: "U321 charge pump capacitor, VCAP to VS", value: "0.47 uF 50 V X7R 0603", pins: [1, 2],
+         note: "F-35, calcs/battery_side.md section 6: was 0.22 uF. C(VCAP) >= 10 x gate load (lm74502.md section 8, p.15): 22 nF + 6.6 nF + 8.1 nF = 36.8 nF with C323 counted (the calc's reading, not a datasheet statement). Driver start delay 5 to 19 ms"}
+  R324: {role: "RG, isolation resistor from the U321 GATE node to C323 (Figure 8-2, p.12)", value: "10k 1% 0603", pins: [1, 2],
+         note: "was 1k. Value is a proposal: the datasheet gives none (lm74502.md NOT FOUND list). 10 k so that C323 cannot drag the gates during the edge of a reversed plug-in before Q324 acts (calcs/battery_input_stage.md 4.4); 0.22 ms against a 5 ms ramp. U601's R603 stays 1k"}
+  C323: {role: "Cdvdt for U321: inrush into the 337 uF bus about 1 A (0.61 / 0.92 / 1.18 A over IGATE 40 to 77 uA)", value: "22 nF 10% 100 V X7R 0603", pins: [1, 2],
+         note: "F-35, calcs/battery_side.md section 6. From R324 to GND. Sees up to 28.5 V (gate node): 57 % of 50 V"}
+  Q324: {role: "gate-to-source clamp for Q321 / Q322 when the source node is negative: collector on the gates, emitter on the sources", part: MMBT3904LT1G, lcsc: C81464, value: "NPN 40 V 200 mA, SOT-23", pins: [B, E, C], ds: state/datasheets/mmbt3904l.md,
+         note: "FOOTPRINT: pin 1 base, 2 emitter, 3 collector (mmbt3904l.md section 2, p.1, p.10). My addition, not from a reference design: bench test B1 / B2"}
+  D323: {role: "clamp base feed diode: anode GND, cathode to R331 / R332. Conducts only when the source node is below GND", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+         note: "FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). Reverse 14.6 V in normal use, 26 V at the bus clamp"}
+  R330: {role: "Q324 base to emitter: holds the clamp off in normal use", value: "470k 1% 0603", pins: [1, 2]}
+  R331: {role: "Q324 steady base feed (reversed pack): 2.9 uA", value: "4.7M 1% 0603", pins: [1, 2]}
+  R332: {role: "Q324 pulse base feed, in series with C325: 1.3 mA at the edge", value: "10k 1% 0603", pins: [1, 2]}
+  C325: {role: "Q324 pulse base feed capacitor: 470 us with R332, longer than the 220 us of R324 x C323", value: "47 nF 100 V X7R 0603", pins: [1, 2],
+         note: "V4 PROPOSAL (D-028): was 47 nF 10% 50 V. It sees the pack-side clamp voltage, up to 48 V (pack_isolation_a2.md 1.3, 3.3). OPEN: a 47 nF 100 V 0603 part is NOT ON FILE, to be chosen"}
+  D324: {role: "Schottky in parallel with the Q321 body diode: anode on the source node, cathode BATA2_F. Keeps U321 SRC within 0.3 V of VS with a reversed pack (lm74502.md section 3, p.4)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+         note: "FOOTPRINT: pin 1 = cathode (K). 0.21 V typ at 3.9 uA, 25 C (curve, extrapolated): calcs/battery_input_stage.md 4.4. Carries no sustained current in normal use (the FET channel is in parallel)"}
+  C322: {role: "U321 VS bypass", value: "0.1 uF 100 V X7R 0603", pins: [1, 2]}
+  TP321: {role: "test point battery + after fuse", pins: [1]}
+  TP323: {role: "test point U321 EN/UVLO (bench tests B2, B7; a firmware disconnect could be added here later)", pins: [1]}
+  TP324: {role: "test point reverse-battery gate node (bench tests B1, B2: gate-to-source on a scope)", pins: [1]}
+  TP326: {role: "test point reverse-battery common-source node (bench tests B1, B2)", pins: [1]}
+  D322: {role: "leakage return on the pack node PK_A2 with a reversed pack: anode GND, cathode PK_A2 (V4 PROPOSAL (D-028), pack_isolation_a2.md 1.3: moved with Q322 / Q323 from the bank bus BAT_BANK)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
+         note: "FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). With Q323 in the bypass it carries only the leakage of Q322 and Q323 (1.1 uA max at 25 C): bus at about -0.17 V typ against the -0.3 V pin limits, where the old stage gave -0.34 V at 0.66 mA (calcs/battery_input_stage.md 4.3). Typical curve, extrapolated: bench test B1. Its own leakage is a line for the idle budget"}
+  # A2: isolation parts
+  D326: {role: "pack-side clamp of stage 2, BATA2_F to GND at J321", part: SMDJ15CA, lcsc: C224065, value: "15 V stand-off, 24.4 V clamp at 123 A", pins: [1, 2], ds: state/datasheets/tvs_port_smdj15ca.md}
+  Q325: {role: "discharge diode Dd-a of A2: source PK_A2, drain BAT_BANK", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
+  U322: {role: "discharge diode Dd-a of A2 controller: ANODE PK_A2, CATHODE BAT_BANK", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
+  C326: {role: "U322 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
+  R334: {role: "U322 EN (pin 3) feed from VLOAD: high with the loads on, shutdown at night", value: "10k 1% 0402", pins: [1, 2]}
+  TP328: {role: "test pad on U322 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
+  Q326: {role: "discharge diode Dd-b of A2 (second of the pair, section 2): source PK_A2, drain BAT_BANK", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
+  U323: {role: "discharge diode Dd-b of A2 (second of the pair, section 2) controller: ANODE PK_A2, CATHODE BAT_BANK", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
+  C327: {role: "U323 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
+  R335: {role: "U323 EN (pin 3) feed from VLOAD: as the first; own resistor so one open part cannot switch both off", value: "10k 1% 0402", pins: [1, 2]}
+  TP329: {role: "test pad on U323 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
+  Q327: {role: "charge diode Dc of A2: source CHG_BUS, drain PK_A2", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
+  U324: {role: "charge diode Dc of A2 controller: ANODE CHG_BUS, CATHODE PK_A2", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
+  C328: {role: "U324 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
+  R336: {role: "U324 EN (pin 3) feed from CHG_BUS: on whenever the charger rail is up", value: "10k 1% 0402", pins: [1, 2]}
+  TP330: {role: "test pad on U324 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
+  C329: {role: "PK_A2 to GND: Dd ANODE >= 22 nF and Dc CATHODE >= 0.1 uF (p.5, p.17)", value: "1 uF 50 V X5R 0603", pins: [1, 2]}
+  C330: {role: "BAT_BANK to GND at the Dd cathodes of A2 (>= 0.1 uF, p.5)", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  C331: {role: "CHG_BUS to GND at the Dc anode of A2 (>= 22 nF, p.5)", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
+  TP327: {role: "test point PK_A2", pins: [1]}
+  JP322: {role: "fallback level B link across the Dd pair of A2, PK_A2 to BAT_BANK, NOT FITTED (section 4)", part: CSS2H-2512R-1L00F, lcsc: C4175647, value: "1 mohm 1% 2512 strip", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md, dnp: true}
   # --- B5 battery monitor ---
   R501: {role: "bank current shunt", value: "1 mohm 1% 2512, 5 W at 70 C terminal temperature, +/-75 ppm/C", part: CSS2H-2512R-1L00F, lcsc: C4175647, pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md,
          note: "F-35, calcs/battery_side.md section 3: rated 5 W (was written '>= 2 W'), derating to zero at 170 C. 53 mW at 7.3 A, 225 mW at 15 A = 4.5 % (SNS-005 passes), 480 mW worst continuous. FOOTPRINT: Kelvin taps from the inner pad edges, with the part's own pad size (F-34)"}
@@ -76,6 +175,11 @@ components:
   C502: {role: "U501 VS bypass", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
   R504: {role: "ALERT pull-up", value: "10k 1% 0402", pins: [1, 2]}
   TP501: {role: "test point VBAT_SYS", pins: [1]}
+  # BAT_BANK bulk (V4 PROPOSAL (D-028), pack_isolation_a2.md 1.3): the charger's polymers stay on the charger rail, so the bank node gets its own ceramics
+  C503: {role: "BAT_BANK bulk (the polymers stay on the charger rail)", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C504: {role: "BAT_BANK bulk (the polymers stay on the charger rail)", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C505: {role: "BAT_BANK bulk (the polymers stay on the charger rail)", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
+  C506: {role: "BAT_BANK bulk (the polymers stay on the charger rail)", part: CL31B106KBHNNNE, lcsc: C89632, value: "10 uF 10% 50 V X7R 1206", pins: [1, 2], ds: state/datasheets/bulk_caps.md}
   # --- B6 load disconnect ---
   U601: {role: "load disconnect controller", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md}
   Q601: {role: "load disconnect FET, bus side (Figure 9-1 Q1)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
@@ -91,23 +195,61 @@ components:
   TP601: {role: "test point VLOAD", pins: [1]}
 nets:
   # J301 circuit order: intent choice (see component note). calcs/battery_input_stage.md 3.1
-  BATA_P:    {class: power-high, v: 14.6, i: 7.3, pins: [J301.3, F301.1], note: "pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)"}
+  BATA1_P:    {class: power-high, v: 14.6, i: 7.3, pins: [J301.3, F301.1], note: "pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)"}
   # reverse-battery block: lm74502.md section 8, Figure 9-1 (p.14). EN/UVLO is NOT tied to VS: it comes back through the plug loop
-  BATA_F:    {class: power-high, v: 14.6, i: 10, pins: [F301.2, Q301.D, U301.5, C301.2, C302.1, TP301.1, R303.2, R305.1, D304.K], note: "after the fuse. -14.6 V with a reversed pack: U301 VS is negative, the FETs are off (lm74502.md section 6) and Q304 holds the gates"}
-  HUB_PRES_A: {class: signal, v: 14.6, pins: [R305.2, J301.2, JP301.1], note: "loop out. BATA_F behind 220k; -14.6 V with a reversed pack"}
-  HUB_PRES_B: {class: signal, v: 14.6, pins: [J301.4, R308.1, JP301.2], note: "loop back"}
-  HUB_RB_ENF: {class: signal, v: 4.9, pins: [R308.2, R309.1, C304.1, D305.K, R313.1, TP303.1], note: "enable delay node. One third of BATA_F; 8.7 V at the bus clamp. With a reversed pack C304 would hold about -4.9 V after the pack is removed: D305 now clamps it near -0.2 V (CRITIC 2026-11-29 battery stage finding 1)"}
-  HUB_RB_EN: {class: signal, v: 4.9, pins: [R313.2, U301.1], note: "U301 EN/UVLO (lm74502.md pin 1, p.3; abs min -0.3 V when VS > 0, V(VS) when VS <= 0, p.4). R313 limits the pin current if the D305 drop exceeds 0.3 V cold"}
-  HUB_RB_SRC: {class: power-high, v: 14.6, i: 10, pins: [Q301.S, Q302.S, U301.8, Q304.E, R310.2, D304.A, TP306.1]}
-  HUB_RB_G:  {class: signal, v: 28.5, pins: [U301.6, Q301.G, Q302.G, R304.1, Q304.C, TP304.1], note: "up to 13.9 V above the source node. R304 + C303 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35. Q304 = clamp to the source node"}
-  HUB_RB_DVDT: {class: signal, v: 28.5, pins: [R304.2, C303.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
-  HUB_RB_VCAP: {class: signal, v: 28.5, pins: [U301.4, C301.1]}
-  HUB_RB_CLB: {class: signal, v: 14.6, pins: [Q304.B, R310.1, R311.1, C305.1], note: "clamp base. At the source-node voltage in normal use"}
-  HUB_RB_CLK: {class: signal, v: 14.6, pins: [D303.K, R311.2, R312.1], note: "clamp feed, cathode of D303"}
-  HUB_RB_CLC: {class: signal, v: 14.6, pins: [R312.2, C305.2], note: "mid node of the pulse feed (R312 to C305)"}
-  HUB_BYP_G: {class: signal, v: 10.4, pins: [Q303.G, R306.2, R307.1], note: "0.4 x bus: 5.8 V at 14.6 V, 10.4 V at the 26 V clamp"}
-  HUB_BYP_D: {class: signal, v: 14.6, pins: [Q303.D, R303.1], note: "6.2 mA at most (reversed pack, live bus)"}
-  BAT_BANK:  {pins: [Q303.S, R306.1, Q302.D, D301.K, D302.K, R501.1, R502.1, U501.8, TP302.1]}
+  BATA1_F:    {class: power-high, v: 14.6, i: 10, pins: [F301.2, Q301.D, U301.5, C301.2, C302.1, TP301.1, R303.2, R305.1, D304.K, D306.1], note: "after the fuse. -14.6 V with a reversed pack: U301 VS is negative, the FETs are off (lm74502.md section 6) and Q304 holds the gates"}
+  HUB1_PRES_A: {class: signal, v: 14.6, pins: [R305.2, J301.2, JP301.1], note: "loop out. BATA1_F behind 220k; -14.6 V with a reversed pack"}
+  HUB1_PRES_B: {class: signal, v: 14.6, pins: [J301.4, R308.1, JP301.2], note: "loop back"}
+  HUB1_RB_ENF: {class: signal, v: 4.9, pins: [R308.2, R309.1, C304.1, D305.K, R313.1, TP303.1], note: "enable delay node. One third of BATA1_F; 8.7 V at the bus clamp. With a reversed pack C304 would hold about -4.9 V after the pack is removed: D305 now clamps it near -0.2 V (CRITIC 2026-11-29 battery stage finding 1)"}
+  HUB1_RB_EN: {class: signal, v: 4.9, pins: [R313.2, U301.1], note: "U301 EN/UVLO (lm74502.md pin 1, p.3; abs min -0.3 V when VS > 0, V(VS) when VS <= 0, p.4). R313 limits the pin current if the D305 drop exceeds 0.3 V cold"}
+  HUB1_RB_SRC: {class: power-high, v: 14.6, i: 10, pins: [Q301.S, Q302.S, U301.8, Q304.E, R310.2, D304.A, TP306.1]}
+  HUB1_RB_G:  {class: signal, v: 28.5, pins: [U301.6, Q301.G, Q302.G, R304.1, Q304.C, TP304.1], note: "up to 13.9 V above the source node. R304 + C303 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35. Q304 = clamp to the source node"}
+  HUB1_RB_DVDT: {class: signal, v: 28.5, pins: [R304.2, C303.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
+  HUB1_RB_VCAP: {class: signal, v: 28.5, pins: [U301.4, C301.1]}
+  HUB1_RB_CLB: {class: signal, v: 14.6, pins: [Q304.B, R310.1, R311.1, C305.1], note: "clamp base. At the source-node voltage in normal use"}
+  HUB1_RB_CLK: {class: signal, v: 14.6, pins: [D303.K, R311.2, R312.1], note: "clamp feed, cathode of D303"}
+  HUB1_RB_CLC: {class: signal, v: 14.6, pins: [R312.2, C305.2], note: "mid node of the pulse feed (R312 to C305)"}
+  HUB1_BYP_G: {class: signal, v: 10.4, pins: [Q303.G, R306.2, R307.1], note: "0.4 x bus: 5.8 V at 14.6 V, 10.4 V at the 26 V clamp"}
+  HUB1_BYP_D: {class: signal, v: 14.6, pins: [Q303.D, R303.1], note: "6.2 mA at most (reversed pack, live bus)"}
+  BAT_BANK:  {pins: [D301.K, R501.1, R502.1, U501.8, TP302.1, Q305.D, U302.4, Q306.D, U303.4, C310.1, JP302.2, C503.1, C504.1, C505.1, C506.1, Q325.D, U322.4, Q326.D, U323.4, C330.1, JP322.2]}
+  # --- pack isolation, variant V4 (V4 PROPOSAL (D-028)): pack_isolation_a2.md 1.3. CHG_BUS and PK_A1 are shared nets (class, v, i, note in _shared.yaml) ---
+  CHG_BUS:   {pins: [Q307.S, U304.6, C308.2, R316.1, C311.1, Q327.S, U324.6, C328.2, R336.1, C331.1]}
+  PK_A1:     {pins: [Q305.S, U302.6, C306.2, Q306.S, U303.6, C307.2, Q307.D, U304.4, C309.1, TP307.1, JP302.1, Q302.D, Q303.S, R306.1, D302.K]}
+  PK_A2:     {class: power-high, v: 26.0, i: 10, pins: [Q325.S, U322.6, C326.2, Q326.S, U323.6, C327.2, Q327.D, U324.4, C329.1, TP327.1, JP322.1, Q323.S, R326.1, Q322.D, D322.K], note: "pack node of A2 behind its D-017 stage: Dd anodes, Dc cathode. Not joined to any other pack node. Leak return to GND by its own Schottky (about -0.2 V with a reversed pack)"}
+  A1_DDA_G: {class: signal, v: 40, pins: [Q305.G, U302.5], note: "gate, up to 13.9 V above PK_A1 (p.7). Direct, short (p.23): no series part"}
+  A1_DDA_VCAP: {class: signal, v: 40, pins: [U302.1, C306.1], note: "charge pump, referenced to ANODE (p.3)"}
+  A1_DDA_EN: {class: signal, v: 26.0, pins: [U302.3, R314.2, TP308.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
+  A1_DDB_G: {class: signal, v: 40, pins: [Q306.G, U303.5], note: "gate, up to 13.9 V above PK_A1 (p.7). Direct, short (p.23): no series part"}
+  A1_DDB_VCAP: {class: signal, v: 40, pins: [U303.1, C307.1], note: "charge pump, referenced to ANODE (p.3)"}
+  A1_DDB_EN: {class: signal, v: 26.0, pins: [U303.3, R315.2, TP309.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
+  A1_DC_G: {class: signal, v: 40, pins: [Q307.G, U304.5], note: "gate, up to 13.9 V above CHG_BUS (p.7). Direct, short (p.23): no series part"}
+  A1_DC_VCAP: {class: signal, v: 40, pins: [U304.1, C308.1], note: "charge pump, referenced to ANODE (p.3)"}
+  A1_DC_EN: {class: signal, v: 26.0, pins: [U304.3, R316.2, TP310.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
+  # second A stage: copies of the stage-1 nets (class, v, i as those nets)
+  BATA2_P:    {class: power-high, v: 14.6, i: 7.3, pins: [J321.3, F321.1], note: "pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)"}
+  BATA2_F:    {class: power-high, v: 14.6, i: 10, pins: [F321.2, Q321.D, U321.5, C321.2, C322.1, TP321.1, R323.2, R325.1, D324.K, D326.1], note: "after the fuse. -14.6 V with a reversed pack: U321 VS is negative, the FETs are off (lm74502.md section 6) and Q324 holds the gates"}
+  HUB2_PRES_A: {class: signal, v: 14.6, pins: [R325.2, J321.2, JP321.1], note: "loop out. BATA2_F behind 220k; -14.6 V with a reversed pack"}
+  HUB2_PRES_B: {class: signal, v: 14.6, pins: [J321.4, R328.1, JP321.2], note: "loop back"}
+  HUB2_RB_ENF: {class: signal, v: 4.9, pins: [R328.2, R329.1, C324.1, D325.K, R333.1, TP323.1], note: "enable delay node. One third of BATA2_F; 8.7 V at the bus clamp. With a reversed pack C324 would hold about -4.9 V after the pack is removed: D325 now clamps it near -0.2 V (CRITIC 2026-11-29 battery stage finding 1)"}
+  HUB2_RB_EN: {class: signal, v: 4.9, pins: [R333.2, U321.1], note: "U321 EN/UVLO (lm74502.md pin 1, p.3; abs min -0.3 V when VS > 0, V(VS) when VS <= 0, p.4). R333 limits the pin current if the D325 drop exceeds 0.3 V cold"}
+  HUB2_RB_SRC: {class: power-high, v: 14.6, i: 10, pins: [Q321.S, Q322.S, U321.8, Q324.E, R330.2, D324.A, TP326.1]}
+  HUB2_RB_G:  {class: signal, v: 28.5, pins: [U321.6, Q321.G, Q322.G, R324.1, Q324.C, TP324.1], note: "up to 13.9 V above the source node. R324 + C323 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35. Q324 = clamp to the source node"}
+  HUB2_RB_DVDT: {class: signal, v: 28.5, pins: [R324.2, C323.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
+  HUB2_RB_VCAP: {class: signal, v: 28.5, pins: [U321.4, C321.1]}
+  HUB2_RB_CLB: {class: signal, v: 14.6, pins: [Q324.B, R330.1, R331.1, C325.1], note: "clamp base. At the source-node voltage in normal use"}
+  HUB2_RB_CLK: {class: signal, v: 14.6, pins: [D323.K, R331.2, R332.1], note: "clamp feed, cathode of D323"}
+  HUB2_RB_CLC: {class: signal, v: 14.6, pins: [R332.2, C325.2], note: "mid node of the pulse feed (R332 to C325)"}
+  HUB2_BYP_G: {class: signal, v: 10.4, pins: [Q323.G, R326.2, R327.1], note: "0.4 x bus: 5.8 V at 14.6 V, 10.4 V at the 26 V clamp"}
+  HUB2_BYP_D: {class: signal, v: 14.6, pins: [Q323.D, R323.1], note: "6.2 mA at most (reversed pack, live bus)"}
+  A2_DDA_G: {class: signal, v: 40, pins: [Q325.G, U322.5], note: "gate, up to 13.9 V above PK_A2 (p.7). Direct, short (p.23): no series part"}
+  A2_DDA_VCAP: {class: signal, v: 40, pins: [U322.1, C326.1], note: "charge pump, referenced to ANODE (p.3)"}
+  A2_DDA_EN: {class: signal, v: 26.0, pins: [U322.3, R334.2, TP328.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
+  A2_DDB_G: {class: signal, v: 40, pins: [Q326.G, U323.5], note: "gate, up to 13.9 V above PK_A2 (p.7). Direct, short (p.23): no series part"}
+  A2_DDB_VCAP: {class: signal, v: 40, pins: [U323.1, C327.1], note: "charge pump, referenced to ANODE (p.3)"}
+  A2_DDB_EN: {class: signal, v: 26.0, pins: [U323.3, R335.2, TP329.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
+  A2_DC_G: {class: signal, v: 40, pins: [Q327.G, U324.5], note: "gate, up to 13.9 V above CHG_BUS (p.7). Direct, short (p.23): no series part"}
+  A2_DC_VCAP: {class: signal, v: 40, pins: [U324.1, C328.1], note: "charge pump, referenced to ANODE (p.3)"}
+  A2_DC_EN: {class: signal, v: 26.0, pins: [U324.3, R336.2, TP330.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
   # INA228: ina228.md pin table (p.3), filter figure (p.35). Positive reading = bank discharging into the system
   HUB_INP:   {class: analog-sense, v: 26, pins: [R502.2, C501.1, U501.10]}
   HUB_INN:   {class: analog-sense, v: 26, pins: [R503.2, C501.2, U501.9]}
@@ -121,10 +263,11 @@ nets:
   HUB_LD_G:  {class: signal, v: 40, pins: [U601.6, Q601.G, Q602.G, R603.1], note: "R603 + C603 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35"}
   HUB_LD_DVDT: {class: signal, v: 40, pins: [R603.2, C603.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
   HUB_LD_VCAP: {class: signal, v: 40, pins: [U601.4, C601.1]}
-  VLOAD:     {pins: [Q602.D, TP601.1]}
+  VLOAD:     {pins: [Q602.D, TP601.1, R314.1, R315.1, R334.1, R335.1]}
   LOAD_EN:   {pins: [U601.1, R601.1, R602.1]}
   HUB_FORCE: {class: signal, v: 3.47, pins: [R602.2, JP601.2]}
-  GND:       {pins: [J301.1, U301.2, U301.7, C302.2, D301.A, D302.A, D303.A, D305.A, C303.2, C304.2, R307.2, R309.2, C603.2, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1]}
+  GND:       {pins: [J301.1, U301.2, U301.7, C302.2, D301.A, D302.A, D303.A, D305.A, C303.2, C304.2, R307.2, R309.2, C603.2, U501.1, U501.2, U501.7, C502.2, U601.2, U601.7, C602.2, R601.2, TP305.1, D306.2, U302.2, U303.2, U304.2, C309.2, C310.2, C311.2, C503.2, C504.2, C505.2, C506.2, D326.2, U322.2, U323.2, U324.2, C329.2, C330.2, C331.2, J321.1, U321.2, U321.7, C322.2, D322.A, D323.A, D325.A, C323.2, C324.2, R327.2, R329.2]}
 nc:
   U301.3: "N.C, no connection (lm74502.md pin table, p.3)"
   U601.3: "N.C, no connection (lm74502.md pin table, p.3)"
+  U321.3: "N.C, no connection (lm74502.md pin table, p.3); copy of U301.3"
