@@ -42,5 +42,8 @@ Rules:
 
 ## Blocks and files
 B01_charger, B02_pv_input, B03_hub (B3 battery port + B5 monitor + B6 load disconnect), B04_ports, B07_always_on,
-B08_mcu (B8 + B9 RTC + B18 debug), B10_pi (B10 + B11), B12_starlink, B13_spares, B14_audiomoth, B15_sht40,
-B16_env, B17_ui.
+B08_mcu (B8 + B9 RTC + B18 debug), B10_pi (B10 + B11), B12_starlink, B14_audiomoth, B15_sht40, B17_ui.
+
+Cut blocks are kept in `state/intent/removed/` (moved with `git mv`, not loaded: the loader reads `state/intent/B*.yaml` only):
+B13_spares (spare 12 V outputs) and B16_env (outside sensor port), both cut on 2 Dec 2026 (DECISIONS D-028 items 3d and 2).
+Their MCU pins are spare test pads in B08 (SPARE_GPIO27, 28, 29, 32, 46, 47).

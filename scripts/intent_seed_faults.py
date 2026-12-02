@@ -26,6 +26,8 @@ S05d re-targeted because commit 9f6831b removed their parts: S02 now moves the P
 the FET side of series R1015, S05d swaps the two circuits of the present J1201). A.. = the first author's 14.
 N.. = added with this rewrite. B.. = blind spots. X.. = the 18 seeds of the second independent review
 (2026-12-02_fallbacks_b12r2_checks.md: fallback, option and bring-up parts), each with the rule that ought to catch it.
+V.. = added 2 Dec 2026 for the pack-isolation circuit V4 (D-026, D-028; state/calcs/pack_isolation_a2.md 1.3): ideal diodes,
+their controllers, the second A stage, the charger rail, the fallback links, and the pack-isolation walk R23.
 
 The synthetic KiCad netlist (emit_kicad) has the structure kicad-cli 10 writes for `--format kicadxml`
 (<export><components><comp ref><value/><fields/><property name="dnp"/>..., <nets><net name><node ref pin
@@ -215,6 +217,29 @@ def add_conn(ref, net1, net2):
     return f
 
 
+def add_d(ref, part, net_a, net_k):
+    def f(b):
+        b["components"][ref] = {"role": "seeded diode", "part": part, "value": "Schottky 1 A, 100 V, SOD-123W", "pins": ["A", "K"]}
+        b["nets"].setdefault(net_a, {"pins": []}).setdefault("pins", []).append(f"{ref}.A")
+        b["nets"].setdefault(net_k, {"pins": []}).setdefault("pins", []).append(f"{ref}.K")
+    return f
+
+
+def add_fet(ref, net_d, net_g, net_s):
+    def f(b):
+        b["components"][ref] = {"role": "seeded FET", "part": "NTMFS5C670NLT1G", "value": "60 V", "pins": ["D", "G", "S"]}
+        for pin, net in (("D", net_d), ("G", net_g), ("S", net_s)):
+            b["nets"].setdefault(net, {"pins": []}).setdefault("pins", []).append(f"{ref}.{pin}")
+    return f
+
+
+def net_v(net, new):
+    def f(b):
+        assert "v" in b["nets"][net], f"{net} has no typed v in this block"
+        b["nets"][net]["v"] = new
+    return f
+
+
 def text_append_dup(ref_line):
     """Text-level fault: a second definition of a key in the same mapping (needs the raw file, not the parsed one)."""
     def f(text):
@@ -310,7 +335,7 @@ FAULTS = [
     ("X02", "charger disable link JP102 not fitted: charger off for good", B01, dnp("JP102"), "R16", {}),
     ("X03", "CE pull-up R142 returned to GND: removing JP102 no longer disables the charger", B01, move("R142.2", "GND"), "R17", {}),
     ("X04", "always-on link JP701 not fitted: +3V3_AON has no source", B07, dnp("JP701"), "R15", {}),
-    ("X05", "external-charger pad TP112.1 on CHG_BAT instead of VBAT_SYS", B01, move("TP112.1", "CHG_BAT"), "R17", {}),
+    ("X05", "external-charger pad TP112.1 on CHG_BAT instead of CHG_BUS (text of 2 Dec: the pad moved from VBAT_SYS to CHG_BUS with V4)", B01, move("TP112.1", "CHG_BAT"), "R17", {}),
     ("X06", "external-charger pad TP203.2 on PV_NEG instead of GND", B02, move("TP203.2", "PV_NEG"), "R17", {}),
     ("X07", "R1228 straight to +3V3_AON, JP1203 left out: dish ON with a blank MCU", B12, seq(delete("JP1203"), move("R1228.1", "+3V3_AON")), "R2", {}),
     ("X08", "Starlink breaker R1204 back to 24.9 k", B12, value("R1204", "36.5k", "24.9k"), "R4", {}),
@@ -326,6 +351,50 @@ FAULTS = [
     ("X16", "breaker timer C1205 68 nF -> 6.8 uF: breaker waits 0.1 s", B12, value("C1205", "68 nF", "6.8 uF"), "R20", {}),
     ("X17", "NTC bench stand-in R140 left fitted: hot cut-off at 26 C, no cold cut-off", B01, undnp("R140"), "R16", {}),
     ("X18", "CE straps R121 and R122 both fitted", B01, undnp("R121"), "R2", {}),
+    # ---- pack isolation V4 (2 Dec 2026): the new circuit of B01 / B03 / B04
+    ("V01", "discharge diode FET Q305 (A1) drain and source swapped: it conducts bank to pack", B03, swap("Q305.D", "Q305.S"), "R12", {}),
+    ("V01b", "the same fault against the pack-isolation walk: Q305 reversed", B03, swap("Q305.D", "Q305.S"), "R23", {}),
+    ("V02", "charge diode FET Q307 (A1) drain and source swapped: pack A1 feeds the charger rail", B03, swap("Q307.D", "Q307.S"), "R12", {}),
+    ("V02b", "the same fault against the pack-isolation walk: Q307 reversed", B03, swap("Q307.D", "Q307.S"), "R23", {}),
+    ("V03", "controller U302 ANODE (pin 6) and CATHODE (pin 4) swapped", B03, swap("U302.4", "U302.6"), "R12", {}),
+    ("V03b", "the same fault against the pack-isolation walk: U302 ANODE / CATHODE swapped", B03, swap("U302.4", "U302.6"), "R23", {}),
+    ("V04", "controller U437 (dock 2 charge diode) ANODE and CATHODE swapped", B04, swap("U437.4", "U437.6"), "R12", {}),
+    ("V05", "pack A1 tied straight to BAT_BANK, past its diodes: Q302.D back on BAT_BANK (the wiring before V4)", B03, move("Q302.D", "BAT_BANK"), "R23", {}),
+    ("V06", "two packs shorted together: 0 ohm link between PK_A1 and PK_A2", B03, add_r("R399", "0R 0603", "PK_A1", "PK_A2"), "R23", {}),
+    ("V07", "fallback level B link JP302 (PK_A1 to BAT_BANK) fitted", B03, undnp("JP302"), "R16", {}),
+    ("V07b", "the same fault against the pack-isolation walk: JP302 fitted", B03, undnp("JP302"), "R23", {}),
+    ("V08", "fallback level A link JP103 (CHG_BUS to PK_A1) fitted: pack A1 can charge the others", B01, undnp("JP103"), "R16", {}),
+    ("V08b", "the same fault against the pack-isolation walk: JP103 fitted", B01, undnp("JP103"), "R23", {}),
+    ("V09", "second A pack fuse F321 10 A -> 30 A", B03, value("F321", "10 A", "30 A"), "R19", {}),
+    ("V10", "controller supply pin on the wrong net: U324.6 (ANODE of the A2 charge diode) on BAT_BANK instead of CHG_BUS", B03, move("U324.6", "BAT_BANK"), "R12", {}),
+    ("V11", "charger landed on VBAT_SYS instead of CHG_BUS: JP101.2 back on VBAT_SYS (no pack is charged)", B01, move("JP101.2", "VBAT_SYS"), "R17", {}),
+    ("V11b", "the same fault against the source walk: the charger no longer reaches the charger rail and the pack nodes", B01, move("JP101.2", "VBAT_SYS"), "R15", {}),
+    ("V12", "external-charger pad TP112.1 on VBAT_SYS instead of CHG_BUS (it would charge nothing)", B01, move("TP112.1", "VBAT_SYS"), "R17", {}),
+    ("V13", "discharge diode enable R314 fed from CHG_BUS instead of VLOAD (diode off whenever the sun is down)", B03, move("R314.1", "CHG_BUS"), "R12", {}),
+    ("V14", "charge-pump capacitor C306 from VCAP to GND instead of VCAP to ANODE", B03, move("C306.2", "GND"), "R12", {}),
+    ("V15", "second A header J321 circuits 1 and 3 swapped (pack reversed at the header)", B03, swap("J321.1", "J321.3"), "R5", {}),
+    ("V16", "second A stage EN/UVLO pull-down R329 not fitted", B03, dnp("R329"), "R2", {}),
+    ("V17", "gate of Q306 taken to the other controller's GATE net (two FETs on U302, U303 drives nothing)", B03, move("Q306.G", "A1_DDA_G"), "R12", {}),
+    ("V18", "charger rail clamp D107 reversed (anode on CHG_BUS)", B01, swap("D107.A", "D107.K"), "R11", {}),
+    ("V19", "pack-side clamp D326 of the second A stage not fitted", B03, dnp("D326"), "R16", {}),
+    ("V20", "dock 1 tied straight to BAT_BANK, past its diodes: shunt R401.1 back on BAT_BANK (the wiring before V4)", B04, move("R401.1", "BAT_BANK"), "R23", {}),
+    ("V21", "charge diode FET Q435 (dock 2) drain and source swapped", B04, swap("Q435.D", "Q435.S"), "R12", {}),
+    ("V22", "fallback level B link JP104 (CHG_BUS to VBAT_SYS) fitted alone", B01, undnp("JP104"), "R16", {}),
+    ("V22b", "the same fault against the pack-isolation walk: JP104 fitted", B01, undnp("JP104"), "R23", {}),
+    ("V23", "second A stage enable divider bottom R329 220k -> 22k (the stage needs 26 V to enable)", B03, value("R329", "220k", "22k"), "R4", {}),
+    ("V24", "a plain Schottky from PK_A2 to PK_A1 (pack A2 charges pack A1 through a diode)", B03, add_d("D399", "PMEG10010ELRX", "PK_A2", "PK_A1"), "R23", {}),
+    ("V25", "second discharge controller U303 of A1 deleted (Q306 gate floats)", B03, delete("U303"), "R12", {}),
+    ("V26", "pack node capacitor C413 (P1_PK to GND: ANODE of the Dd pair, CATHODE of Dc) deleted", B04, delete("C413"), "R9", {}),
+    ("V27", "charge-pump capacitor C306 0.47 uF -> 47 nF (under the 0.1 uF minimum)", B03, value("C306", "0.47 uF", "47 nF"), "R12", {}),
+    ("V28", "discharge diode enable resistor R315 10k -> 1M", B03, value("R315", "10k", "1M"), "R12", {}),
+    ("V29", "pack node PK_A2 typed 14.6 V instead of 26.0 V", B03, net_v("PK_A2", 14.6), "R13", {"kicad": False}),
+    ("V30", "an extra FET with no controller between BAT_BANK (source) and PK_A1 (drain), not in the ideal-diode list", B03,
+     add_fet("Q399", "PK_A1", "A1_DDA_G", "BAT_BANK"), "R23", {}),
+    ("V31", "BAT_BANK capacitor C310 at the A1 discharge diodes 0.1 uF -> 10 nF with C330 deleted as well (CATHODE minimum 0.1 uF; C503 to C506 are not on file as the diode capacitors)", B03,
+     seq(value("C310", "0.1 uF", "10 nF"), delete("C330")), "R9", {}),
+    ("V32", "CHG_BUS capacitor C311 at the A1 charge diode deleted (C331 of A2 is on the same net in the same block)", B03, delete("C311"), "R9", {}),
+    ("V33", "one diode FET shorted drain to source, or one gate stuck high (critic 2026-12-02 pack_isolation_a2 H1)", None, None, "-",
+     {"blind": "a failed part is not a netlist property: the guarantee is not single-fault tolerant (owner's open question, D-028 item 3a)"}),
     # ---- known blind spots on an intent netlist (expected MISSED)
     ("B01", "10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)", B01, value("C122", "1206", "0402"), "R6",
      {"blind": "no DC-bias data in the rules: 16.1 'after DC-bias derating' is not checked"}),

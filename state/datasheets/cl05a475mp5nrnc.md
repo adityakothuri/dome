@@ -20,6 +20,8 @@ Stock (JLC assembly lookup, 2026-12-01): `C23733 | CL05A475MP5NRNC | Samsung Ele
 | 3.47 V | -65.3 % | 1.63 uF | 1.30 uF |
 | 5.0 V | -77.5 % | 1.06 uF | 0.85 uF |
 
+**Capacitance against AC level (W, ACVolt; 0 V DC, 25 C, 1 kHz per the data's labels `vdc 0.0`, `degC 25.0`, `dsDcFre 1000`), typical:** -30.0 % at 0.01 V (the lowest level given), minimum -30.8 % at 0.0111 V, +0.08 % at 2 V (the curve's stated maximum). Source: `refs/datasheets/cl05a475mp5nrn_samsung_weblib.html` line 3047 (`"graphType" : "ACVolt"`); the text extract kept only this curve's header (txt lines 232, 233). Added 2 Dec 2026 (critic 2026-12-02 M5). The DC-bias table above is at a 1.0 V signal; in circuit the signal is millivolts. Rough combined figure at 3.30 V: 1.73 uF x 0.70 = 1.2 uF typical, about 1.0 uF with the -20 % tolerance; at 1.10 V: 3.89 x 0.70 = 2.7 uF typical [calc; multiplying the two curves is an approximation, the page gives no curve with both applied].
+
 **Capacitance against temperature, no bias (W, TCC):** -0.8 % at -40 C, 0 at 25 C, -6.0 % at 60 C, -11.8 % at 85 C.
 **With bias (W, BiasTCC; the bias voltage of this curve is not labelled in the data):** flat within 1 % from -55 to +85 C around -75 %.
 **Impedance (W, |Z|_R; no bias, 25 C; frequency axis consistent with MHz):** |Z| minimum 6.3 mohm near x = 4.5; R about 4.9 mohm at 1, 5.1 mohm at 3, 13 mohm at 10.

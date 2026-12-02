@@ -45,10 +45,13 @@ Rules (one function each; ids are stable):
   R7  logic      no 3.3 V-only pin on a higher rail, directly or through fitted resistors (DC solve), and no net
                  holding such a pin typed above its rail
   R8  tbd        no fitted part with a TBD or placeholder value, an open part decision, or no LCSC number
-  R9  decouple   the net of every IC supply pin has a fitted capacitor to GND in the same block (presence only)
+  R9  decouple   the net of every IC supply pin has a fitted capacitor to GND in the same block (presence only);
+                 where an entry names the capacitor of a pin (`caps`) that part must be the one, and where it gives a
+                 datasheet minimum (`min_uF`) the nominal value must reach it (the ideal-diode controllers)
   R10 rails      no 0 ohm part, link, shunt, fuse or jumper between two power rails unless listed as intended
   R11 diode      A / K parts: cathode on the higher net (anode on GND for a clamp), exceptions listed
-  R12 pins       pin relations of the reference circuits (FET drain / gate / source, switch nodes, bootstrap)
+  R12 pins       pin relations of the reference circuits (FET drain / gate / source, switch nodes, bootstrap);
+                 a `between` capacitor may carry a minimum value, a `via_r` pair a maximum resistance
   R13 levels     the voltage typed on a net agrees with the sourced rail table
   R14 baseline   accepted-open-findings mechanism (the list is empty until the owner accepts something)
   R15 source     every rail of the rules.yaml rail table has a named source, and a fitted path from it in the default
@@ -67,6 +70,14 @@ Rules (one function each; ids are stable):
                  other end on that domain's rail or on GND, nowhere else
   R22 zener      every zener is listed: part number, zener voltage, cathode on the pin it protects, anode on its
                  return, and the maximum zener voltage under the absolute maximum of that pin
+  R23 packiso    pack isolation (DECISIONS D-026 item 2, 'packs must not be ABLE to charge each other'): in the
+                 default build no pack terminal can be reached from another pack terminal along conducting parts.
+                 A listed ideal-diode FET conducts source to drain only, and only while its controller is wired to
+                 it as the LM74700 pin table says (ANODE = source, CATHODE = drain, GATE = gate); any other FET or
+                 transistor conducts both ways (worst case: on); a diode conducts anode to cathode; fitted links,
+                 fuses, inductors and resistors conduct both ways. So every pack-to-pack path that exists on the
+                 board must cross at least one ideal diode against its direction, in each direction (two opposing
+                 ideal diodes). Also: every FET on a pack node or a listed bus that is an ideal diode must be listed
 
 KNOWN LIMITS (also printed at the end of every run):
   - No placement: 'decoupling within 2 mm' is not checked, only presence (R9).
@@ -90,6 +101,10 @@ KNOWN LIMITS (also printed at the end of every run):
   - R4 corners assume each quantity is monotonic between its limits; 'nominal_only' entries have no spread at all.
   - R11 uses declared net levels; a bidirectional TVS (pins 1, 2) has no orientation to check.
   - R12 covers the relations written in rules.yaml, not every pin of every IC (that is the 20.1 pin audit).
+  - R23 is a static walk of the default build: it does not model a failed part (one shorted diode FET or one gate
+    stuck high breaks the guarantee: critic 2026-12-02 pack_isolation_a2 H1), leakage, IC-internal paths, a
+    bidirectional TVS, or a capacitor. A path through resistors of any value is a FAIL (its total resistance is
+    printed): no leakage figure is on file to accept one against (D-026 has no requirement id, critic M10).
   - On a KiCad netlist: voltage, class and block come from the intent by name; text checks on role / note are skipped.
   - Entries marked 'block file only: NOT independently sourced' in rules.yaml guard against drift only.
 """
@@ -750,6 +765,22 @@ def r9_decoupling(c):
             good = [x for x in caps if c.fitted(x) and c.comps[x].get("block") == blk and c.other_net(x, n) == "GND"]
             if not good:
                 c.fail("R9", "design", f"{ref}.{pin} (supply pin on {n}): no fitted capacitor from {n} to GND in block {blk} ({e['source']})")
+                continue
+            named = (e.get("caps") or {}).get(pin)
+            if named:                 # the capacitor(s) the change list names for THIS pin of THIS part must be the ones found
+                lost = [x for x in named if x not in good]
+                if lost:
+                    c.fail("R9", "design", f"{ref}.{pin} (supply pin on {n}): its own capacitor {', '.join(lost)} is missing, not fitted, or not between {n} and GND in block {blk} "
+                                           f"(other capacitors on the net do not count for this pin) ({e['source']})")
+                    continue
+                good = list(named)
+            need = (e.get("min_uF") or {}).get(pin)
+            if need is not None:      # nominal capacitance from the net to GND in the block (no DC-bias derating)
+                have = [parse_farads(c.value(x)) for x in good]
+                if None in have:
+                    c.fail("R9", "data", f"{ref}.{pin} (supply pin on {n}): the value of {good[have.index(None)]} does not start with a capacitance; minimum {need:g} uF cannot be checked ({e['source']})")
+                elif sum(have) * 1e6 < need - 1e-12:
+                    c.fail("R9", "design", f"{ref}.{pin} (supply pin on {n}): {sum(have) * 1e6:g} uF nominal from {n} to GND in block {blk} ({', '.join(good)}); the datasheet minimum is {need:g} uF ({e['source']})")
 
 
 # ------------------------------------------------------------------------------------------------------------ R10
@@ -809,6 +840,14 @@ def r12_relations(c):
             want = {c.root(c.node(r["a"]) or "?a"), c.root(c.node(r["b"]) or "?b")}
             if part not in c.comps or ends != want:
                 c.fail("R12", "design", f"{part} must sit between {r['a']} ({c.node(r['a'])}) and {r['b']} ({c.node(r['b'])}); it is on {c.two_nets(part)}. {r['source']}")
+            elif r.get("min_uF") is not None:
+                f = parse_farads(c.value(part))
+                if not c.fitted(part):
+                    c.fail("R12", "design", f"{part} between {r['a']} and {r['b']} is not fitted. {r['source']}")
+                elif f is None:
+                    c.fail("R12", "data", f"{part}: the value '{c.value(part)[:30]}' does not start with a capacitance; minimum {r['min_uF']:g} uF cannot be checked. {r['source']}")
+                elif f * 1e6 < r["min_uF"] - 1e-12:
+                    c.fail("R12", "design", f"{part} between {r['a']} and {r['b']} is {f * 1e6:g} uF; the minimum is {r['min_uF']:g} uF. {r['source']}")
 
 
 # ------------------------------------------------------------------------------------------------------------ R13
@@ -1080,11 +1119,127 @@ def r22_zener(c):
             c.fail("R22", "design", f"{ref}{tag}: maximum zener voltage {vmax:g} V is not under the {e['abs_max']:g} V absolute maximum of {e['protects']}. {e['source']}")
 
 
+# ------------------------------------------------------------------------------------------------------------ R23
+def r23_pack_isolation(c):
+    T = c.R.get("pack_isolation")
+    if not T:
+        c.fail("R23", "entry", "rules.yaml has no pack_isolation table: DECISIONS D-026 item 2 is not checked")
+        return
+    src = T["source"]
+    stop = set(T.get("stop_nets") or ["GND"])
+    packs = T["packs"]
+    term = {}
+    for name, e in packs.items():
+        n = c.node(e["terminal"])
+        if n is None:
+            c.fail("R23", "entry" if str(e["terminal"]).split(".")[0] not in c.comps else "design", f"pack {name}: its terminal {e['terminal']} is on no net ({e['source']})")
+        elif n in term.values():
+            c.fail("R23", "design", f"pack {name}: its terminal {e['terminal']} is on net {n}, the terminal net of pack {next(k for k, v in term.items() if v == n)}: two packs on one net ({e['source']})")
+        else:
+            term[name] = n
+    # ideal diodes: listed, and wired to their controller as the pin table says
+    ideal = {}
+    for d in T.get("ideal_diodes") or []:
+        fet, ctl = d["fet"], d["ctrl"]
+        if fet not in c.comps or ctl not in c.comps:
+            c.fail("R23", "entry", f"ideal diode {fet} / {ctl} of rules.yaml pack_isolation is not in the netlist")
+            continue
+        s, dr, g = c.net_of(f"{fet}.S"), c.net_of(f"{fet}.D"), c.net_of(f"{fet}.G")
+        a, k, gp = c.net_of(f"{ctl}.{d['anode']}"), c.net_of(f"{ctl}.{d['cathode']}"), c.net_of(f"{ctl}.{d['gate']}")
+        why = []
+        if not c.fitted(ctl):
+            why.append(f"controller {ctl} is not fitted")
+        if s is None or s != a:
+            why.append(f"{fet}.S is on {s}, {ctl}.{d['anode']} (ANODE) on {a}")
+        if dr is None or dr != k:
+            why.append(f"{fet}.D is on {dr}, {ctl}.{d['cathode']} (CATHODE) on {k}")
+        if g is None or g != gp:
+            why.append(f"{fet}.G is on {g}, {ctl}.{d['gate']} (GATE) on {gp}")
+        want_a, want_k = c.node(d["from"]), c.node(d["to"])
+        if s != want_a or dr != want_k:
+            why.append(f"it must conduct from {d['from']} to {d['to']}; its source is on {s} and its drain on {dr}")
+        if why:
+            c.fail("R23", "design", f"ideal diode {fet} with controller {ctl} is not wired as an ideal diode in its listed direction: {'; '.join(why)}. "
+                                    f"It is walked as a part that conducts both ways. {d.get('source', src)}")
+        else:
+            ideal[fet] = (s, dr)
+    listed = {d["fet"] for d in T.get("ideal_diodes") or []}
+    # conducting parts of the default build: (from net, to net, ref, ohm, kind)
+    edges = []
+
+    def both(a, b, ref, ohm, kind):
+        if a and b and a != b:
+            edges.append((a, b, ref, ohm, kind))
+            edges.append((b, a, ref, ohm, kind))
+
+    for ref in sorted(c.comps):
+        if c.build_state(ref) != "fitted":
+            continue
+        names = {p.split(".")[1] for p in c.pins(ref)}
+        if {"D", "S"} <= names:
+            if ref in ideal:
+                edges.append((ideal[ref][0], ideal[ref][1], ref, 0.0, "ideal diode, forward"))
+            else:
+                both(c.net_of(f"{ref}.D"), c.net_of(f"{ref}.S"), ref, 0.0, "FET, taken as on")
+        elif names == {"A", "K"}:
+            a, k = c.net_of(f"{ref}.A"), c.net_of(f"{ref}.K")
+            if a and k and a != k:
+                edges.append((a, k, ref, 0.0, "diode, forward"))
+        elif {"C", "E"} <= names:
+            both(c.net_of(f"{ref}.C"), c.net_of(f"{ref}.E"), ref, 0.0, "transistor, taken as on")
+        elif len(names) == 2 and re.match(r"(R|JP|F|L)\d+$", ref):
+            a, b = c.two_nets(ref)
+            o = c.ohms(ref) if ref.startswith("R") else 0.0
+            both(a, b, ref, 0.0 if o is None else o, "resistor" if ref.startswith("R") and o and o > 0.1 else "link / fuse / inductor / shunt")
+    out = {}
+    for a, b, ref, o, kind in edges:
+        out.setdefault(a, []).append((b, ref, o, kind))
+    n_pairs = 0
+    for x in sorted(term):
+        # lowest-resistance walk from the terminal of pack x
+        best, prev, todo = {term[x]: 0.0}, {}, [term[x]]
+        while todo:
+            todo.sort(key=lambda n: best[n])
+            u = todo.pop(0)
+            for v, ref, o, kind in out.get(u, []):
+                if v in stop:
+                    continue
+                if v not in best or best[u] + o < best[v] - 1e-12:
+                    best[v] = best[u] + o
+                    prev[v] = (u, ref, kind)
+                    if v not in todo:
+                        todo.append(v)
+        for y in sorted(term):
+            if y == x:
+                continue
+            n_pairs += 1
+            if term[y] not in best:
+                continue
+            path, n = [], term[y]
+            while n != term[x]:
+                u, ref, kind = prev[n]
+                path.append(f"{ref} ({kind}) -> {n}")
+                n = u
+            text = f"{term[x]} -> " + " -> ".join(reversed(path))
+            ohm = best[term[y]]
+            c.fail("R23", "design", f"pack {x} ({packs[x]['terminal']}) can charge pack {y} ({packs[y]['terminal']}): a conducting path exists in the default build"
+                                    f"{f', {ohm:g} ohm of resistors in it' if ohm > 0.1 else ', no resistor in it'}: {text}. {src}")
+    # an ideal-diode FET on a pack node that the table does not list is not checked for direction
+    nodes = {c.node(e["node"]) for e in packs.values() if e.get("node")} | {c.node(b) for b in T.get("buses") or []}
+    for ref in sorted(c.comps):
+        if ref in listed or not ({"D", "S"} <= {p.split(".")[1] for p in c.pins(ref)}):
+            continue
+        s, dr = c.net_of(f"{ref}.S"), c.net_of(f"{ref}.D")
+        if s in nodes and dr in nodes:
+            c.fail("R23", "entry", f"FET {ref} joins {s} and {dr} (a pack node and a pack node or bus) and is not in rules.yaml pack_isolation ideal_diodes: it is walked as conducting both ways")
+    c.note(f"R23 pack isolation: {len(term)} packs, {len(ideal)} of {len(listed)} listed ideal diodes confirmed, {n_pairs} ordered pack pairs walked (a FAIL line for each pair that conducts)")
+
+
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),
          ("R7", r7_logic), ("R8", r8_tbd), ("R9", r9_decoupling), ("R10", r10_rails), ("R11", r11_diodes),
          ("R12", r12_relations), ("R13", r13_levels), ("R15", r15_sources), ("R16", r16_build),
          ("R17", r17_fallback), ("R18", r18_connector_rating), ("R19", r19_fuses), ("R20", r20_timing), ("R21", r21_clamp_return),
-         ("R22", r22_zener)]
+         ("R22", r22_zener), ("R23", r23_pack_isolation)]
 
 LIMITS = [
     "no placement: decoupling is checked for presence in the block, not for the 2 mm distance (R9)",
@@ -1100,6 +1255,8 @@ LIMITS = [
     "R16 / R17 hold the default build and the fallback wiring where the block notes put them: they do not show that a fallback works (the external-charger landing is under a STOP note, critic C1)",
     "R18 uses the current typed on the net (`i`); R20 is nominal only; R21 sees A / K diodes only, not what an IC output or a 2-pin TVS puts on a logic net",
     "rules.yaml and the block files have one author: an expectation taken from a block note or from that author's DECISIONS entry cannot catch a wrong first choice",
+    "R23 walks the default build only: one shorted diode FET or one gate stuck high breaks the pack-isolation guarantee and is not modelled (critic 2026-12-02 pack_isolation_a2 H1); "
+    "leakage, IC-internal paths, bidirectional TVS parts and capacitors are not walked",
     "pad order of diodes and FETs is not a netlist property: netlist_diff.py compares it where the block note gives the datasheet pads, the 20.2 footprint audit owns the rest",
 ]
 

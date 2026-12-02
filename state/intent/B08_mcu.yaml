@@ -7,9 +7,13 @@ also_blocks: [9, 18]
 title: Supervisor MCU (RP2350B, flash, crystal, core regulator), RTC, service USB-C and debug
 sources: [state/calcs/gpio_map.md, state/calcs/i2c_map.md, state/datasheets/rp2350b.md, state/datasheets/rp2350_minimal_design.md,
           state/datasheets/rp2350a.md, state/datasheets/w25q128jv.md, state/datasheets/rv-3028-c7.md, state/datasheets/tps3840.md,
-          state/datasheets/connectors.md, state/datasheets/usblc6-2sc6.md, state/datasheets/abm8-272-t3.md, state/datasheets/aota-b201610s3r3-101-t.md]
-status: "PROPOSED. Revised 2026-11-29 (D-014): J1801 = HRO TYPE-C-31-M-12, pin names from connectors.md slot 8.1. Open: shell-leg naming on the footprint (QUESTION at J1801), CC pull-down value (no source in the repo), ADC_AVDD filter
-  resistor value, coin-cell holder, buttons, LED. Revised again after CRITIC 2026-11-29 intent revision (M8): D1801 has all six datasheet pins; ds fields of D1801, L801, Y801. TPS3840DL30 cannot keep the MCU in reset below 3.135 V
+          state/datasheets/connectors.md, state/datasheets/usblc6-2sc6.md, state/datasheets/abm8-272-t3.md, state/datasheets/aota-b201610s3r3-101-t.md,
+          state/datasheets/usb_type_c_rd.md, state/datasheets/cl05a475mp5nrnc.md, refs/datasheets/pico-2-datasheet.pdf (p.15, ADC_AVDD filter; text in refs/datasheets/txt/pico-2-datasheet.txt line 599),
+          state/datasheets/kt-0603r.md, state/datasheets/pts526.md, state/datasheets/bat-hld-001.md, state/DECISIONS.md (D-022, D-028)]
+status: "PROPOSED. Revised 2026-11-29 (D-014): J1801 = HRO TYPE-C-31-M-12, pin names from connectors.md slot 8.1. Open: shell-leg naming on the footprint (QUESTION at J1801); part for the new ADC_AVDD capacitor C822 (2.2 uF, lcsc TBD) and whether the Pico 2's 1 ohm R9 is wanted;
+  C801 / C803 keep about 1.2 uF in circuit and C818 has to sit at pin 64 to make up CIN (placement, critic 2026-12-02 M5). No longer open (critic 2026-12-02 L1): CC pull-downs R1801 / R1802 = 5.1 k (usb_type_c_rd.md, TC p.236),
+  ADC_AVDD filter resistor R802 = 200R (Pico 2 p.15), coin-cell holder BT901, buttons SW1801 / SW1802 and LED D1802 (parts PROPOSED 2026-11-30). Revised 2026-12-02 (D-028 items 2, 3d): the six MCU pins of the cut blocks B13 / B16 are spare
+  test pads TP807 to TP812. Revised again after CRITIC 2026-11-29 intent revision (M8): D1801 has all six datasheet pins; ds fields of D1801, L801, Y801. TPS3840DL30 cannot keep the MCU in reset below 3.135 V
   (tps3840.md verdict): needs a human decision"
 
 components:
@@ -21,16 +25,16 @@ components:
   L801: {role: "core regulator inductor (HW L1). Pin 1 = dot end = DVDD side, pin 2 = VREG_LX (HW p.7 Figure 4)", part: AOTA-B201610S3R3-101-T,
          lcsc: C42411119, value: "3.3 uH 0806, polarity marked", pins: [1, 2], ds: state/datasheets/aota-b201610s3r3-101-t.md,
          note: "ds field: CRITIC 2026-11-29 revision M8. The Abracon sheet does not number the terminals (section 2, p.4): it marks a white dot ('+') end. 'Pin 1 = dot end = DVDD side' is the Raspberry Pi schematic's convention (HW p.7 Figure 4), kept here. Abracon part named by HW p.8; no substitute (rp2350a.md CONCERN 11). Orientation must be kept at assembly"}
-  C801: {role: "VREG_VIN input capacitor (HW C6)", value: "4.7 uF 0402 10 V X5R 20%", part: CL05A475MP5NRNC, lcsc: C23733, pins: [1, 2], ds: state/datasheets/cl05a475mp5nrnc.md, note: "10 V instead of the guide's 6.3 V (HW p.21, p.23) for the 50 % rule: 3.47 V = 34.7 %. DS p.402, p.413: CIN at least 4.7 uF, 50 mohm max. Typical capacitance left at 3.3 V: 1.73 uF (-63.2 %, Samsung DC-bias curve; cl05a475mp5nrnc.md concern 1): the guide gives no effective minimum. JLC Basic, stock 4,589,610 (2026-12-01)"}
-  C802: {role: "regulator output capacitor at L801 / VREG_FB (HW C7)", value: "4.7 uF 0402 6.3 V X5R 20%", pins: [1, 2]}
+  C801: {role: "VREG_VIN input capacitor (HW C6)", value: "4.7 uF 0402 10 V X5R 20%", part: CL05A475MP5NRNC, lcsc: C23733, pins: [1, 2], ds: state/datasheets/cl05a475mp5nrnc.md, note: "10 V instead of the guide's 6.3 V (HW p.21, p.23) for the 50 % rule: 3.47 V = 34.7 %. DS p.402, p.413: CIN at least 4.7 uF, 50 mohm max. Capacitance left under DC bias alone, typical, 25 C: 1.73 uF at 3.30 V (-63.2 %), 1.63 uF at 3.47 V (-65.3 %); with the -20 % tolerance 1.38 / 1.30 uF (cl05a475mp5nrnc.md section 5, Samsung DC-bias curve; concern 1). The DC-bias figures are taken with a 1.0 V test signal (W, DCBias labels). The same Samsung page has an AC-level curve (graphType ACVolt, 0 V DC, 25 C, 1 kHz: -30.0 % at 10 mV, refs/datasheets/cl05a475mp5nrn_samsung_weblib.html line 3047; cl05a475mp5nrnc.md section 5), and in circuit the signal is millivolts: rough in-circuit figure 1.73 x 0.70 = 1.2 uF typical, about 1.0 uF with the tolerance [calc; multiplying the two curves is an approximation; critic 2026-12-02 M5]. That is a quarter of the 'at least 4.7 uF' of DS p.413; the guide gives no effective minimum and the maker's boards use the same class of part (HW p.8, p.21, p.23): copied, not verified margin. PLACEMENT: C801 at pin 64 with its own low-impedance ground return to the QFN pad (DS p.402, p.412, p.413; rp2350a.md layout rules 3, 4, 6); C818 beside it (see C818). Bring-up: scope the 1.1 V rail ripple and start-up. JLC Basic, stock 4,589,610 (2026-12-01)"}
+  C802: {role: "regulator output capacitor at L801 / VREG_FB (HW C7)", value: "4.7 uF 0402 10 V X5R 20%", part: CL05A475MP5NRNC, lcsc: C23733, pins: [1, 2], ds: state/datasheets/cl05a475mp5nrnc.md, note: "PROPOSED 2026-12-02 (critic 2026-12-02 L2): was '4.7 uF 0402 6.3 V X5R 20%' with no part. The part on file for this position is the 10 V CL05A475MP5NRNC, C23733 (cl05a475mp5nrnc.md title line: 'proposed for C801, C803 (and C802, C806)'; state/OPEN_PARTS.md line 272 maps C801, C802, C803, C806 to C23733). The guide's own part is 4.7 uF 0402 6.3 V X5R 20 % with no maker part number (HW p.21, p.23; rp2350_minimal_design.md line 33): a 10 V part of the same value, case and dielectric, the owner may still ask for the 6.3 V one. At 1.10 V DC: 3.89 uF typical, 3.11 uF with the -20 % tolerance (cl05a475mp5nrnc.md section 5, concern 5); DS p.413: COUT must be 4.7 uF +/-20 %, max 250 mohm, max 6 nH (rp2350a.md line 283); ESL of this part NOT FOUND (same note, section 12). The AC-level curve of C801's note applies here too (about x 0.70 at 10 mV, typical)"}
   R801: {role: "VREG_AVDD filter resistor (HW R3)", value: "33R 1% 0402", pins: [1, 2]}
-  C803: {role: "VREG_AVDD filter capacitor (HW C9)", value: "4.7 uF 0402 10 V X5R 20%", part: CL05A475MP5NRNC, lcsc: C23733, pins: [1, 2], ds: state/datasheets/cl05a475mp5nrnc.md, note: "as C801. HW p.8: 33 ohm and 4.7 uF. With 1.73 uF left at 3.3 V the R801 / C803 corner is about 2.8 kHz instead of 1.0 kHz nominal [calc]"}
+  C803: {role: "VREG_AVDD filter capacitor (HW C9)", value: "4.7 uF 0402 10 V X5R 20%", part: CL05A475MP5NRNC, lcsc: C23733, pins: [1, 2], ds: state/datasheets/cl05a475mp5nrnc.md, note: "as C801, including its effective-capacitance figures (1.73 uF typical under DC bias alone, about 1.2 uF typical in circuit, about 1.0 uF with the tolerance: cl05a475mp5nrnc.md section 5 and the AC-level curve cited at C801). HW p.8: 33 ohm and 4.7 uF. R801 / C803 corner: 1.0 kHz nominal, 2.8 kHz with 1.73 uF, about 4.0 kHz with 1.2 uF [calc]. PLACEMENT: own short ground path, no via shared with the C801 / C802 ground (DS p.413; rp2350a.md layout rule 6)"}
 
   # ---- B8: DVDD decoupling. rp2350b.md 4.2 and CONCERN 4: 100 nF at pins 10 and 51, 4.7 uF at pin 32 (DS p.401, p.413).
   # The HW board fits 100 nF on all three (HW p.23); rp2350b.md says follow the datasheet. Judgement call, reported.
   C804: {role: "DVDD pin 10 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
   C805: {role: "DVDD pin 51 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
-  C806: {role: "DVDD pin 32 decoupling (bottom-edge pin, furthest from the regulator)", value: "4.7 uF 0402 6.3 V X5R 20%", pins: [1, 2]}
+  C806: {role: "DVDD pin 32 decoupling (bottom-edge pin, furthest from the regulator)", value: "4.7 uF 0402 10 V X5R 20%", part: CL05A475MP5NRNC, lcsc: C23733, pins: [1, 2], ds: state/datasheets/cl05a475mp5nrnc.md, note: "PROPOSED 2026-12-02 (critic 2026-12-02 L2): as C802 (was '6.3 V' with no part; C23733 per cl05a475mp5nrnc.md title line and state/OPEN_PARTS.md line 272). 3.89 uF typical at 1.10 V DC. DS p.413: a second 4.7 uF on the VOUT net at this DVDD pin, not near LX / COUT (rp2350a.md layout rule 8; rp2350b.md 4.2)"}
 
   # ---- B8: 3.3 V decoupling, one 100 nF per supply pin (HW p.9 rule; rp2350b.md 4.2 count for a 4-layer board: 11) + bulk (HW C19)
   C807: {role: "IOVDD pin 5 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
@@ -43,12 +47,14 @@ components:
   C814: {role: "IOVDD pin 76 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
   C815: {role: "QSPI_IOVDD pin 69 decoupling", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
   C816: {role: "USB_OTP_VDD pin 68 decoupling (DS p.402)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
-  C818: {role: "+3V3 bulk at the MCU (HW C19)", value: "10 uF 0805 16 V X5R 10%", pins: [1, 2]}
+  C818: {role: "+3V3 bulk at the MCU (HW C19)", value: "10 uF 0805 16 V X5R 10%", pins: [1, 2], note: "PLACEMENT (critic 2026-12-02 M5; PROPOSAL, to be carried into the floorplan constraints): at VREG_VIN pin 64, beside C801 and on C801's ground return, so that it adds to CIN. Basis: DS p.413 'CIN should be at least 4.7 uF' with 50 mohm max, DS p.402 '4.7 uF ... close to the chip's VREG_VIN pin', CIN with its own low-impedance path to the QFN ground pad (DS p.412; rp2350a.md lines 282, 298, 301), against about 1.2 uF left in C801. The datasheet and the guide do NOT say that the bulk capacitor may make up CIN (HW C19 is listed only as 'Bulk', rp2350_minimal_design.md line 54): this is the reviewer's proposal. The DC-bias curve of this 10 uF part at 3.3 V is not read here. Alternative: a second 4.7 uF at pin 64"}
 
   # ---- B8: ADC_AVDD. rp2350b.md pin 59 and CONCERN 12: own 100 nF close to the pin (DS p.402) and "consider an RC filter".
-  # No document in the repo gives a filter resistor value (rp2350_minimal_design.md CONCERN 6), so R802 is TBD.
-  R802: {role: "ADC_AVDD series filter resistor, +3V3_AON to pin 59", value: "200R 1% 0402", pins: [1, 2], note: "Pico 2 value: 'R-C filter (201 ohm into 2.2 uF)' (pico-2-datasheet.pdf p.15); no value in the RP2350 datasheet or guide (DS p.970, p.402). Drop 28 mV at 142 uA typ (DS p.1345), 36 mV with the temperature sensor on (DS p.970): 3.099 V at the pin with the rail at 3.135 V, limit 2.97 V (DS p.402) [calc]. Corner 7.96 kHz with C817 100 nF alone [calc]. The ADC reference sits about 1 % under the rail and moves with ADC current: calibrate in firmware. JLC C25087 (Basic, stock 1,329,742)"}
+  # The RP2350 datasheet and the hardware guide give no filter values (rp2350_minimal_design.md CONCERN 6: the guide ties pin 59 straight to +3V3). The values are the Pico 2's:
+  # "R-C filter (201 ohm into 2.2 uF)" (pico-2-datasheet.pdf p.15, section 5.3; refs/datasheets/txt/pico-2-datasheet.txt line 599). R802 = 200R, C822 = 2.2 uF (added 2026-12-02, critic M4), C817 = the 100 nF at the pin (DS p.402).
+  R802: {role: "ADC_AVDD series filter resistor, +3V3_AON to pin 59", value: "200R 1% 0402", pins: [1, 2], note: "Pico 2 value: 'R-C filter (201 ohm into 2.2 uF)' (pico-2-datasheet.pdf p.15); no value in the RP2350 datasheet or guide (DS p.970, p.402). Drop 28 mV at 142 uA typ (DS p.1345), 36 mV with the temperature sensor on (DS p.970): 3.099 V at the pin with the rail at 3.135 V, limit 2.97 V (DS p.402) [calc]. Corner 346 Hz with C822 2.2 uF + C817 100 nF nominal [calc; 7.96 kHz with C817 alone, the state before 2026-12-02, critic M4]; the DC-bias loss of C822 is not in that figure (no part chosen). The Pico 2 also has a 1 ohm resistor R9, 'designed to (maybe) help with shunt references that would otherwise become unstable when directly connected to 2.2 uF' (same page): NOT fitted here, no shunt reference is used; where R9 sits is on the Pico 2 schematic, which is not on file. REL-004 (anti-sulfur part in a sense path, or a logged reason): OPEN for this resistor (critic L4). The PWR-028 error budget (port_switch.md line 364) has no line for this drop yet (critic M4). The ADC reference sits about 1 % under the rail and moves with ADC current: calibrate in firmware. JLC C25087 (Basic, stock 1,329,742)"}
   C817: {role: "ADC_AVDD pin 59 decoupling (DS p.402)", value: "100 nF 0402 25 V X7R 10%", pins: [1, 2]}
+  C822: {role: "ADC_AVDD filter capacitor, the 2.2 uF of the Pico 2 filter that R802 is copied from", value: "2.2 uF 0402 10 V X5R 20%", lcsc: TBD, pins: [1, 2], note: "ADDED 2026-12-02 (critic 2026-12-02 M4: R802 was fitted with half of the circuit it cites). Value: 'R-C filter (201 ohm into 2.2 uF)' (pico-2-datasheet.pdf p.15; refs/datasheets/txt/pico-2-datasheet.txt line 599). OPEN: the Pico 2 text gives the capacitance only. Case, 10 V rating (3.47 V = 35 % [calc], ceramic 50 % rule of ground truth 16.1) and X5R are this block's choice, written as the 4.7 uF parts of this block are; no 2.2 uF part is on file (lcsc TBD, no DC-bias curve read). Alternative on file: the 4.7 uF CL05A475MP5NRNC (about 1.2 uF in circuit at 3.3 V). At the pin with C817, same ground as pin 59"}
 
   # ---- B8: crystal. rp2350b.md 4.3 / 4.4 (HW p.14, p.23): X1 pad 1 = XIN, pad 3 = R2 / C4, pads 2 and 4 = GND
   Y801: {role: "12 MHz crystal (HW X1), 4 pads", part: ABM8-272-T3, lcsc: C20625731, value: "12 MHz, CL 10 pF", pins: 4, ds: state/datasheets/abm8-272-t3.md,
@@ -84,6 +90,13 @@ components:
   TP804: {role: "test pad spare GPIO39", pins: [1]}
   TP805: {role: "test pad spare GPIO24", pins: [1]}
   TP806: {role: "test pad spare GPIO25", pins: [1]}
+  # D-028 items 2 and 3d (2026-12-02): B13 (spare outputs) and B16 (env port) are cut; their six MCU pins go to test pads, as GPIO24 / GPIO25 did (D-022)
+  TP807: {role: "test pad spare GPIO27 (was SP1_EN)", pins: [1]}
+  TP808: {role: "test pad spare GPIO28 (was SP2_EN)", pins: [1]}
+  TP809: {role: "test pad spare GPIO29 (was SP_FLT_N)", pins: [1]}
+  TP810: {role: "test pad spare GPIO32 (was ENV_EN)", pins: [1]}
+  TP811: {role: "test pad spare GPIO46 / ADC6 (was SP1_IMON)", pins: [1]}
+  TP812: {role: "test pad spare GPIO47 / ADC7 (was SP2_IMON)", pins: [1]}
 
   # ---- B9: RTC. rv-3028-c7.md section 2 (manual p.9) for pins; section 8 circuit 7.2 (manual p.104) for the parts
   U901: {role: "real-time clock, I2C 0x52", part: RV-3028-C7, lcsc: C3019759, pins: 8, ds: state/datasheets/rv-3028-c7.md,
@@ -102,15 +115,14 @@ components:
   # QUESTION: the shell. The drawing has 4 through-hole shell legs that are 'not in the table'; connectors.md lists 'shell pin
   # numbering' as NOT FOUND and leaves the connection to 'chassis / GND per layout decision'. It is kept here as ONE logical pin SH tied
   # to GND (as the RP2350 hardware guide does on its connector, HW p.21). To confirm: the pad names of the four legs on the footprint,
-  # and whether the shell goes straight to GND or through an R / C. Also still open: the CC resistor value (the drawing states nothing;
-  # the USB Type-C specification is not in the repo), so R1801 / R1802 stay TBD.
+  # and whether the shell goes straight to GND or through an R / C. The CC resistor value is no longer open: Rd = 5.1 k per pin
+  # (usb_type_c_rd.md section 2: USB Type-C spec R2.0 p.236 Table 4-25, p.170), written at R1801 / R1802 below (critic 2026-12-02 L1).
   J1801: {role: "service USB-C receptacle, USB 2.0, device (UFP), right angle, lid-off use", part: "HRO TYPE-C-31-M-12", lcsc: C165948, value: "16 pin USB Type-C receptacle, SMD + 4 through-hole shell legs, 5 A / 20 V, 3.26 mm high",
           pins: [A1, A4, A5, A6, A7, A8, A9, A12, B1, B4, B5, B6, B7, B8, B9, B12, SH], ds: state/datasheets/connectors.md,
           note: "D-014. Pin names and functions from connectors.md slot 8.1 (USBC-RA p.1). On the footprint the four end pads are shared: A1/B12, A4/B9, B4/A9, B1/A12 (12 pads for 16 names; pad order left to right in the top view: A1/B12, A4/B9, B8, A5, B7, A6, A7, B6, A8, B5, B4/A9, B1/A12). SH = the 4 shell legs as one pin (QUESTION above). Rated -30 to +80 C, short of -40 to +85 C: unused in the field, a storage-temperature question (connectors.md concern 21). Sits at the board edge ('PCB EDGE' line on the drawing)"}
-  # QUESTION (CRITIC 2026-11-29 revision M8, still open): the value of the CC pull-downs R1801 / R1802. Searched state/datasheets/ on
-  # 2026-11-29: connectors.md slot 8 (the HRO drawing states nothing on CC), rp2350_minimal_design.md (Micro-USB, 'no CC resistors are
-  # shown', concern 4), rp2350b.md: no file gives Rd. The USB Type-C specification is not in the repo. No value is written from memory.
-  # Until it is sourced the port is not usable from a C-to-C host.
+  # CC pull-downs (CRITIC 2026-11-29 revision M8, CLOSED 2026-12-01): the value was searched for in state/datasheets/ on 2026-11-29 and not found; it is now sourced from the
+  # USB Type-C specification R2.0 (state/datasheets/usb_type_c_rd.md: TC p.236 Table 4-25, 5.1 k +/-10 % or better; TC p.170, one resistor per CC pin). Still stated there as concerns:
+  # no ESD part on the CC pins and no VBUS sense (usb_type_c_rd.md concerns 2, 4; critic 2026-12-02 L3): lid-off service port, to be written down as a decision.
   R1801: {role: "CC1 pull-down (Rd) for a device-only receptacle", value: "5.1k 1% 0402", pins: [1, 2], note: "Rd = 5.1 k to GND, one resistor per CC pin; +/-10 % or better (USB Type-C spec R2.0 p.236 Table 4-25, p.170; usb_type_c_rd.md). 0.8 mW at the 2.04 V pin maximum [calc]. JLC C25905 (Basic, stock 4,611,219 on 2026-12-01)"}
   R1802: {role: "CC2 pull-down (Rd) for a device-only receptacle", value: "5.1k 1% 0402", pins: [1, 2], note: "as R1801 (usb_type_c_rd.md)"}
   D1801: {role: "USB ESD array: D+, D- and VBUS clamp", part: USBLC6-2SC6, lcsc: C7519, pins: 6, ds: state/datasheets/usblc6-2sc6.md,
@@ -216,6 +228,7 @@ nets:
       - C816.2
       - C817.2
       - C818.2
+      - C822.2
       # crystal pads 2 and 4, load capacitors (HW p.23)
       - Y801.2
       - Y801.4
@@ -255,7 +268,7 @@ nets:
                   note: "1.1 V core, 1.05 to 1.16 V (DS p.1341). VREG_FB is fed from the output capacitor C802 (DS p.413). Abs max 1.21 V"}
   MCU_VREG_LX:   {class: power, v: 3.47, i: 0.2, pins: [U801.63, L801.2], note: "switch node: shortest possible, layer-2 copper cut-out under it (rp2350a.md layout 5)"}
   MCU_VREG_AVDD: {class: power, v: 3.47, i: 0.001, pins: [R801.2, C803.1, U801.61], note: "about 200 uA (HW p.8); minimum 3.135 V at the pin"}
-  MCU_ADC_AVDD:  {class: power, v: 3.47, i: 0.001, pins: [R802.2, C817.1, U801.59], note: "ADC supply and reference; compromised below 2.97 V (DS p.1342). i is an allowance, not a datasheet figure"}
+  MCU_ADC_AVDD:  {class: power, v: 3.47, i: 0.001, pins: [R802.2, C817.1, C822.1, U801.59], note: "ADC supply and reference; compromised below 2.97 V (DS p.1342). ADC current 142 uA typical (DS p.1345), about 40 uA more with the temperature sensor on (DS p.970), about 20 uA more while sampling (Pico 2 p.15): i = 1 mA is an allowance above those figures"}
 
   # ---- crystal (HW p.23)
   MCU_XIN:    {class: signal, v: 3.47, pins: [U801.30, Y801.1, C819.1]}
@@ -307,6 +320,16 @@ nets:
   # first written in this file (SPARE_GPIO31 / SPARE_GPIO39 to TP803 / TP804). gpio_map.md still carries the old names: to be updated there.
   SPARE_GPIO24: {class: signal, v: 3.47, pins: [U801.25, TP805.1]}
   SPARE_GPIO25: {class: signal, v: 3.47, pins: [U801.26, TP806.1]}
+  # D-028 item 2 (B16 env port leaves the board) and item 3d (B13 spare outputs cut, agent's pick, flagged for the owner), 2026-12-02: GPIO27, 28, 29, 32, 46, 47 are freed
+  # (were SP1_EN, SP2_EN, SP_FLT_N, ENV_EN, SP1_IMON, SP2_IMON). Same form as SPARE_GPIO24 / 25. Package pins: the lines these replace (gpio_map.md -> rp2350b.md section 3).
+  # Their pull-downs (R1304, R1314, R1602) and the SP_FLT_N pull-up (R1320) left with the blocks: the pads float. gpio_map.md still carries the old names: to be updated there.
+  # Bus A loses the env isolator U1602 (one branch fewer); AUX_FLT_N stays: the AudioMoth switch U1401 and its pull-up R1403 (B14) still use it.
+  SPARE_GPIO27: {class: signal, v: 3.47, pins: [U801.28, TP807.1]}
+  SPARE_GPIO28: {class: signal, v: 3.47, pins: [U801.36, TP808.1]}
+  SPARE_GPIO29: {class: signal, v: 3.47, pins: [U801.37, TP809.1]}
+  SPARE_GPIO32: {class: signal, v: 3.47, pins: [U801.40, TP810.1]}
+  SPARE_GPIO46: {class: signal, v: 3.47, pins: [U801.57, TP811.1]}
+  SPARE_GPIO47: {class: signal, v: 3.47, pins: [U801.58, TP812.1]}
 
   # ---- shared GPIO nets: gpio_map.md GPIO -> package pin (rp2350b.md section 3). GPIO number in the trailing comment
   I2C_A_SDA:      {pins: [U801.77, R809.2, U901.4]}   # GPIO0; RTC SDA = pin 4 (manual p.9)
@@ -334,12 +357,8 @@ nets:
   PORT2_OC_N:     {pins: [U801.22]}   # GPIO22
   SL_SW_EN:       {pins: [U801.23]}   # GPIO23
   SL_FLT_N:       {pins: [U801.27]}   # GPIO26
-  SP1_EN:         {pins: [U801.28]}   # GPIO27
-  SP2_EN:         {pins: [U801.36]}   # GPIO28
-  SP_FLT_N:       {pins: [U801.37]}   # GPIO29
   AM_EN:          {pins: [U801.38]}   # GPIO30
-  ENV_EN:         {pins: [U801.40]}   # GPIO32
-  AUX_FLT_N:      {pins: [U801.42]}   # GPIO33
+  AUX_FLT_N:      {pins: [U801.42]}   # GPIO33; AudioMoth switch fault only since D-028 (the env switch U1601 is gone); pull-up R1403 is in B14
   DBG_UART_TX:    {pins: [U801.43, TP1803.1]}   # GPIO34
   DBG_UART_RX:    {pins: [U801.44, TP1804.1]}   # GPIO35
   LED_STATUS:     {pins: [U801.45, R1805.1]}    # GPIO36
@@ -352,8 +371,6 @@ nets:
   PORT2_ISENSE:   {pins: [U801.54]}   # GPIO43 ADC3
   SL_IMON:        {pins: [U801.55]}   # GPIO44 ADC4
   SL_VOUT_SENSE:  {pins: [U801.56]}   # GPIO45 ADC5
-  SP1_IMON:       {pins: [U801.57]}   # GPIO46 ADC6
-  SP2_IMON:       {pins: [U801.58]}   # GPIO47 ADC7
 
 nc:
   U901.1: "CLKOUT, push-pull output, no resistor required and nothing in the manual forbids leaving it open (rv-3028-c7.md pin 1, manual p.9, p.103). Firmware stores CLKOE = 0"

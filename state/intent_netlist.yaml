@@ -552,47 +552,6 @@ components:
     - 2
     role: SRP to PGND
     value: 100 nF 10% 100 V X7R 0603
-  C1301:
-    block: B13
-    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on VLOAD, whose declared 26.0 V (battery TVS clamp) is 52 % of 50 V; 14.6 V normal. Same value as C113
-      in B1. DC-bias loss at 14.6 V is not in any repo file; the datasheet minimum is 0.1 uF'
-    pins:
-    - 1
-    - 2
-    role: output 1 input capacitor, IN to GND at the pins (layout item 1, p.31)
-    value: 1 uF 10% 100 V X7R 0805
-  C1302:
-    block: B13
-    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SP1_OUT (26.0 V declared = 52 %). 1 uF is the datasheet''s own test condition (p.8); the minimum is
-      0.1 uF (p.7)'
-    pins:
-    - 1
-    - 2
-    role: output 1 output capacitor, OUT to GND
-    value: 1 uF 10% 100 V X7R 0805
-  C1303:
-    block: B13
-    note: 'F-36: moved from the ADC pin to the op-amp input'
-    pins:
-    - 1
-    - 2
-    role: output 1 IMON filter capacitor at the follower input, after R1303 (3 ms with R1302 + R1303)
-    value: 100 nF 10% 16 V X7R 0603
-  C1304:
-    block: B13
-    note: pin abs max 5.5 V, capacitor voltage up to 4.75 V (p.7, p.9)
-    pins:
-    - 1
-    - 2
-    role: output 1 C(dVdT), dVdT to GND (6.7 ms ramp at 14.6 V; 0.10 A into 47 uF)
-    value: 22 nF 10% X7R 0603, >= 16 V
-  C1305:
-    block: B13
-    pins:
-    - 1
-    - 2
-    role: charge reservoir at the SP1_IMON ADC pin so the sample does not sag (calcs/spares.md revision, F-41)
-    value: 33 pF 5% 50 V C0G 0402
   C131:
     block: B1
     note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V on a 26.0 V-clamp net (52 %)'
@@ -601,44 +560,6 @@ components:
     - 2
     role: SRN to PGND (optional per p.4, fitted in Fig 7-1)
     value: 100 nF 10% 100 V X7R 0603
-  C1311:
-    block: B13
-    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V (as C1301)'
-    pins:
-    - 1
-    - 2
-    role: output 2 input capacitor, IN to GND at the pins
-    value: 1 uF 10% 100 V X7R 0805
-  C1312:
-    block: B13
-    note: 'CRITIC 2026-11-29 revision M2 follow-up: was 50 V (as C1302)'
-    pins:
-    - 1
-    - 2
-    role: output 2 output capacitor, OUT to GND
-    value: 1 uF 10% 100 V X7R 0805
-  C1313:
-    block: B13
-    note: 'F-36: moved from the ADC pin to the op-amp input'
-    pins:
-    - 1
-    - 2
-    role: output 2 IMON filter capacitor at the follower input, after R1313 (3 ms with R1312 + R1313)
-    value: 100 nF 10% 16 V X7R 0603
-  C1314:
-    block: B13
-    pins:
-    - 1
-    - 2
-    role: output 2 C(dVdT), dVdT to GND (6.7 ms ramp at 14.6 V; 0.10 A into 47 uF)
-    value: 22 nF 10% X7R 0603, >= 16 V
-  C1315:
-    block: B13
-    pins:
-    - 1
-    - 2
-    role: charge reservoir at the SP2_IMON ADC pin
-    value: 33 pF 5% 50 V C0G 0402
   C132:
     block: B1
     dnp: true
@@ -647,14 +568,6 @@ components:
     - 2
     role: SW1 snubber capacitor (EVM C14)
     value: 33 pF 100 V C0G 0603, placeholder value
-  C1321:
-    block: B13
-    note: F-36, calcs/spares.md option C
-    pins:
-    - 1
-    - 2
-    role: U1303 V+ decoupling
-    value: 0.1 uF 16 V X7R 0402
   C133:
     block: B1
     dnp: true
@@ -752,34 +665,6 @@ components:
     - 2
     role: U1501 VDD decoupling, at the pin (Figure 1, p.3)
     value: 100 nF 16 V X7R 0402
-  C1601:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: U1601 IN bypass, at the pin (pin 1 row, p.4)
-    value: 100 nF 16 V X7R 0402
-  C1602:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: 'U1601 IN local bulk: holds the MCU rail during a cable short. My addition'
-    value: 10 uF 10 V X7R 0805
-  C1603:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: 'ENV_3V3 output capacitor. Kept small: no discharge in the switch. My value, the datasheet gives none for non-USB use'
-    value: 1 uF 16 V X7R 0603
-  C1604:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: U1602 VREF2 filter, as close to the pin as possible (p.18, p.22)
-    value: 100 pF 50 V C0G 0402
   C1701:
     block: B17
     pins:
@@ -1404,8 +1289,15 @@ components:
     block: B8
     ds: state/datasheets/cl05a475mp5nrnc.md
     lcsc: C23733
-    note: '10 V instead of the guide''s 6.3 V (HW p.21, p.23) for the 50 % rule: 3.47 V = 34.7 %. DS p.402, p.413: CIN at least 4.7 uF, 50 mohm max. Typical capacitance
-      left at 3.3 V: 1.73 uF (-63.2 %, Samsung DC-bias curve; cl05a475mp5nrnc.md concern 1): the guide gives no effective minimum. JLC Basic, stock 4,589,610 (2026-12-01)'
+    note: '10 V instead of the guide''s 6.3 V (HW p.21, p.23) for the 50 % rule: 3.47 V = 34.7 %. DS p.402, p.413: CIN at least 4.7 uF, 50 mohm max. Capacitance left
+      under DC bias alone, typical, 25 C: 1.73 uF at 3.30 V (-63.2 %), 1.63 uF at 3.47 V (-65.3 %); with the -20 % tolerance 1.38 / 1.30 uF (cl05a475mp5nrnc.md section
+      5, Samsung DC-bias curve; concern 1). The DC-bias figures are taken with a 1.0 V test signal (W, DCBias labels). The same Samsung page has an AC-level curve
+      (graphType ACVolt, 0 V DC, 25 C, 1 kHz: -30.0 % at 10 mV, refs/datasheets/cl05a475mp5nrn_samsung_weblib.html line 3047; cl05a475mp5nrnc.md section 5), and in
+      circuit the signal is millivolts: rough in-circuit figure 1.73 x 0.70 = 1.2 uF typical, about 1.0 uF with the tolerance [calc; multiplying the two curves is
+      an approximation; critic 2026-12-02 M5]. That is a quarter of the ''at least 4.7 uF'' of DS p.413; the guide gives no effective minimum and the maker''s boards
+      use the same class of part (HW p.8, p.21, p.23): copied, not verified margin. PLACEMENT: C801 at pin 64 with its own low-impedance ground return to the QFN
+      pad (DS p.402, p.412, p.413; rp2350a.md layout rules 3, 4, 6); C818 beside it (see C818). Bring-up: scope the 1.1 V rail ripple and start-up. JLC Basic, stock
+      4,589,610 (2026-12-01)'
     part: CL05A475MP5NRNC
     pins:
     - 1
@@ -1414,16 +1306,27 @@ components:
     value: 4.7 uF 0402 10 V X5R 20%
   C802:
     block: B8
+    ds: state/datasheets/cl05a475mp5nrnc.md
+    lcsc: C23733
+    note: 'PROPOSED 2026-12-02 (critic 2026-12-02 L2): was ''4.7 uF 0402 6.3 V X5R 20%'' with no part. The part on file for this position is the 10 V CL05A475MP5NRNC,
+      C23733 (cl05a475mp5nrnc.md title line: ''proposed for C801, C803 (and C802, C806)''; state/OPEN_PARTS.md line 272 maps C801, C802, C803, C806 to C23733). The
+      guide''s own part is 4.7 uF 0402 6.3 V X5R 20 % with no maker part number (HW p.21, p.23; rp2350_minimal_design.md line 33): a 10 V part of the same value,
+      case and dielectric, the owner may still ask for the 6.3 V one. At 1.10 V DC: 3.89 uF typical, 3.11 uF with the -20 % tolerance (cl05a475mp5nrnc.md section
+      5, concern 5); DS p.413: COUT must be 4.7 uF +/-20 %, max 250 mohm, max 6 nH (rp2350a.md line 283); ESL of this part NOT FOUND (same note, section 12). The
+      AC-level curve of C801''s note applies here too (about x 0.70 at 10 mV, typical)'
+    part: CL05A475MP5NRNC
     pins:
     - 1
     - 2
     role: regulator output capacitor at L801 / VREG_FB (HW C7)
-    value: 4.7 uF 0402 6.3 V X5R 20%
+    value: 4.7 uF 0402 10 V X5R 20%
   C803:
     block: B8
     ds: state/datasheets/cl05a475mp5nrnc.md
     lcsc: C23733
-    note: 'as C801. HW p.8: 33 ohm and 4.7 uF. With 1.73 uF left at 3.3 V the R801 / C803 corner is about 2.8 kHz instead of 1.0 kHz nominal [calc]'
+    note: 'as C801, including its effective-capacitance figures (1.73 uF typical under DC bias alone, about 1.2 uF typical in circuit, about 1.0 uF with the tolerance:
+      cl05a475mp5nrnc.md section 5 and the AC-level curve cited at C801). HW p.8: 33 ohm and 4.7 uF. R801 / C803 corner: 1.0 kHz nominal, 2.8 kHz with 1.73 uF, about
+      4.0 kHz with 1.2 uF [calc]. PLACEMENT: own short ground path, no via shared with the C801 / C802 ground (DS p.413; rp2350a.md layout rule 6)'
     part: CL05A475MP5NRNC
     pins:
     - 1
@@ -1446,11 +1349,16 @@ components:
     value: 100 nF 0402 25 V X7R 10%
   C806:
     block: B8
+    ds: state/datasheets/cl05a475mp5nrnc.md
+    lcsc: C23733
+    note: 'PROPOSED 2026-12-02 (critic 2026-12-02 L2): as C802 (was ''6.3 V'' with no part; C23733 per cl05a475mp5nrnc.md title line and state/OPEN_PARTS.md line
+      272). 3.89 uF typical at 1.10 V DC. DS p.413: a second 4.7 uF on the VOUT net at this DVDD pin, not near LX / COUT (rp2350a.md layout rule 8; rp2350b.md 4.2)'
+    part: CL05A475MP5NRNC
     pins:
     - 1
     - 2
     role: DVDD pin 32 decoupling (bottom-edge pin, furthest from the regulator)
-    value: 4.7 uF 0402 6.3 V X5R 20%
+    value: 4.7 uF 0402 10 V X5R 20%
   C807:
     block: B8
     pins:
@@ -1530,6 +1438,11 @@ components:
     value: 100 nF 0402 25 V X7R 10%
   C818:
     block: B8
+    note: 'PLACEMENT (critic 2026-12-02 M5; PROPOSAL, to be carried into the floorplan constraints): at VREG_VIN pin 64, beside C801 and on C801''s ground return,
+      so that it adds to CIN. Basis: DS p.413 ''CIN should be at least 4.7 uF'' with 50 mohm max, DS p.402 ''4.7 uF ... close to the chip''s VREG_VIN pin'', CIN with
+      its own low-impedance path to the QFN ground pad (DS p.412; rp2350a.md lines 282, 298, 301), against about 1.2 uF left in C801. The datasheet and the guide
+      do NOT say that the bulk capacitor may make up CIN (HW C19 is listed only as ''Bulk'', rp2350_minimal_design.md line 54): this is the reviewer''s proposal.
+      The DC-bias curve of this 10 uF part at 3.3 V is not read here. Alternative: a second 4.7 uF at pin 64'
     pins:
     - 1
     - 2
@@ -1556,6 +1469,18 @@ components:
     - 2
     role: flash VCC decoupling (HW C2)
     value: 100 nF 0402 25 V X7R 10%
+  C822:
+    block: B8
+    lcsc: TBD
+    note: 'ADDED 2026-12-02 (critic 2026-12-02 M4: R802 was fitted with half of the circuit it cites). Value: ''R-C filter (201 ohm into 2.2 uF)'' (pico-2-datasheet.pdf
+      p.15; refs/datasheets/txt/pico-2-datasheet.txt line 599). OPEN: the Pico 2 text gives the capacitance only. Case, 10 V rating (3.47 V = 35 % [calc], ceramic
+      50 % rule of ground truth 16.1) and X5R are this block''s choice, written as the 4.7 uF parts of this block are; no 2.2 uF part is on file (lcsc TBD, no DC-bias
+      curve read). Alternative on file: the 4.7 uF CL05A475MP5NRNC (about 1.2 uF in circuit at 3.3 V). At the pin with C817, same ground as pin 59'
+    pins:
+    - 1
+    - 2
+    role: ADC_AVDD filter capacitor, the 2.2 uF of the Pico 2 filter that R802 is copied from
+    value: 2.2 uF 0402 10 V X5R 20%
   C901:
     block: B8
     pins:
@@ -1727,35 +1652,6 @@ components:
     - K
     role: 'TVS on the Starlink output at J1201, anode GND, cathode SL_OUT (REL-005: the lead leaves the enclosure)'
     value: unidirectional TVS 3 kW, SMC; stand-off 16.0 V, breakdown 17.80 to 19.70 V at 1 mA, clamp 26.0 V at 115.4 A (10/1000 us)
-  D1301:
-    block: B13
-    ds: state/datasheets/ss54.md
-    lcsc: C22452
-    note: 'OUT abs min is -0.3 V with no pulse allowance (p.7). A reversed load plug would conduct through this diode (tps1663.md CONCERNS 7). PROPOSED 2026-11-30
-      (state/OPEN_PARTS.md section 2): MDD SS54, 40 V 5 A Schottky, SMA; band = cathode, the sheet numbers no terminals (ss54.md, p.1). VR 40 V against the 26.0 V
-      bus clamp = 65 % (spares.md section 6 asks 32.5 V or more); 3.66 A decaying over up to 42 ms against 5 A average and IFSM 120 A (8.3 ms); VF 0.55 V max at 5
-      A, 25 C (the FSV12100V fallback is 0.485 V typ at 5 A, stock 956): OUT sits at about -0.5 V during the pulse, the open -0.3 V point of spares.md concern 6 stays
-      open. Leakage 1 mA max at 40 V, 25 C, only while the output is on, read as load. JLC Basic, stock 1,419,224'
-    part: SS54
-    pins:
-    - A
-    - K
-    role: output 1 freewheel / clamp Schottky, anode GND, cathode SP1_OUT
-    value: Schottky 40 V 5 A, IFSM 120 A, SMA (bus 26.0 V clamp, load current up to 3.66 A at turn-off)
-  D1302:
-    block: B13
-    ds: state/datasheets/ss54.md
-    lcsc: C22452
-    note: 'PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 2): MDD SS54, 40 V 5 A Schottky, SMA; band = cathode, the sheet numbers no terminals (ss54.md, p.1). VR
-      40 V against the 26.0 V bus clamp = 65 % (spares.md section 6 asks 32.5 V or more); 3.66 A decaying over up to 42 ms against 5 A average and IFSM 120 A (8.3
-      ms); VF 0.55 V max at 5 A, 25 C (the FSV12100V fallback is 0.485 V typ at 5 A, stock 956): OUT sits at about -0.5 V during the pulse, the open -0.3 V point
-      of spares.md concern 6 stays open. Leakage 1 mA max at 40 V, 25 C, only while the output is on, read as load. JLC Basic, stock 1,419,224'
-    part: SS54
-    pins:
-    - A
-    - K
-    role: output 2 freewheel / clamp Schottky, anode GND, cathode SP2_OUT
-    value: Schottky 40 V 5 A, IFSM 120 A, SMA (bus 26.0 V clamp, load current up to 3.66 A at turn-off)
   D1401:
     block: B14
     ds: state/datasheets/usblc6-2sc6.md
@@ -1766,17 +1662,6 @@ components:
     part: USBLC6-2SC6
     pins: 6
     role: low-capacitance USB ESD array on AM_DP, AM_DM and AM_VBUS, at J1401
-  D1601:
-    block: B16
-    ds: state/datasheets/usblc6-2sc6.md
-    lcsc: C7519
-    note: 'CRITIC 2026-11-29 revision M8: datasheet pin numbers (usblc6-2sc6.md section 2, Figure 1 p.1): 1 = I/O1, 2 = GND, 3 = I/O2, 4 = I/O2, 5 = VBUS, 6 = I/O1.
-      SDA on I/O1 (1, 6), SCL on I/O2 (3, 4), pin 5 on ENV_3V3. From the file: the clamp level is set by the internal 6 V-minimum transil, not by the 3.3 V on pin
-      5: 12 V max at 1 A, 17 V at 5 A (p.2), so it limits the energy and R1607 / R1608 and the PCA9306 take the rest (concern 1). Pin 5 and the pull-ups R1606 / R1609
-      are on the same switched rail, as concern 2 requires. No clamp figure for a 3.3 V system and no leakage at 3.3 V in the datasheet (NOT FOUND list)'
-    part: USBLC6-2SC6
-    pins: 6
-    role: ESD array on ENV_SDA, ENV_SCL and ENV_3V3, at J1601 (same part as D1401 and D1801)
   D1701:
     block: B17
     ds: state/datasheets/pesd5v0s1bl.md
@@ -2223,26 +2108,6 @@ components:
     role: 'Starlink output header (switched battery bus), 2 circuits: circuit 1 = GND (minus, board-side circuit), circuit 2 = SL_OUT (plus, latch-side circuit),
       the polarity of the dock headers J401 / J431'
     value: 'Mini-Fit Jr 2 circuits, right angle, peg, tin; 600 V; HCS terminals in a 2-circuit housing: 18 AWG 10.5 A, 16 AWG 12.5 A'
-  J1301:
-    block: B13
-    ds: state/datasheets/connectors.md
-    lcsc: C122431
-    note: 'D-014. Circuit order per connectors.md slot 5 (UF3-RA p.1, ''2 CKT HEADER'' layout): circuit 1 = the hole nearer the peg (board-side pin) = GND, circuit
-      2 = switched VBAT. This REVERSES the earlier intent choice (pin 1 = output). Highest limit 3.66 A is 65 % of 5.6 A (7 A x 0.8, UF3-PS p.8); 74 % if R1301 becomes
-      4.75 k. Same part as J1302 on purpose: both are the same switched output (D-014 point 5)'
-    part: Molex 43045-0200
-    pins: 2
-    role: spare 12 V output 1 header, 2 circuits, right angle (circuit 1 GND, circuit 2 SP1_OUT)
-    value: Micro-Fit 3.0 right angle, 2 circuits, tin; 600 V; 20 AWG 7 A per circuit
-  J1302:
-    block: B13
-    ds: state/datasheets/connectors.md
-    lcsc: C122431
-    note: 'D-014. As J1301: circuit 1 = GND, circuit 2 = SP2_OUT (connectors.md slot 5)'
-    part: Molex 43045-0200
-    pins: 2
-    role: spare 12 V output 2 header, 2 circuits, right angle (circuit 1 GND, circuit 2 SP2_OUT)
-    value: Micro-Fit 3.0 right angle, 2 circuits, tin; 600 V; 20 AWG 7 A per circuit
   J1401:
     block: B14
     ds: state/datasheets/connectors.md
@@ -2273,20 +2138,6 @@ components:
     pins: 7
     role: 'USB data from a Pi USB port, inside cable: 1 Pi VBUS (test pad only), 2 D-, 3 D+, 4 GND, 5 to 7 not used'
     value: JST GH 7 circuits, top entry, SMT, 1.25 mm pitch
-  J1601:
-    block: B16
-    ds: state/datasheets/connectors.md
-    lcsc: C161692
-    note: 'D-014: top entry, 4 circuits (all four used, none in nc). CON-008 / CON-009 say 4-pin for the other GH headers too; giving those 5 and 6 circuits so they
-      cannot mate here WAITS FOR APPROVAL (D-014 point 4). Part number from the GH sheet''s top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md
-      slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md
-      gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file. Pin order (1 GND, 2
-      3V3, 3 SDA, 4 SCL) is an intent choice, UNVERIFIED: the Qwiic order is not written in any repo file (connectors.md NOT FOUND list). LCSC number PROPOSED 2026-11-30
-      (state/OPEN_PARTS.md section 8): C161692, JST, JLC stock 5,235 (Extended).'
-    part: BM04B-GHS-TBT
-    pins: 4
-    role: env sensor cable to the M8 bulkhead (BME688 + SHTC3)
-    value: JST GH 4 circuits, top entry, SMT, 1.25 mm pitch
   J1701:
     block: B17
     ds: state/datasheets/connectors.md
@@ -3754,53 +3605,6 @@ components:
     - 2
     role: BTST2 series resistor (EVM R23)
     value: 0R 0603
-  R1301:
-    block: B13
-    note: 'LEFT at 5.36 k: DECISION OPEN (F-36, calcs/spares.md section 1). With 5.36 k a steady 3.4 A load can trip (minimum limit 3.06 A). 4.75 k always carries
-      3.4 A (3.45 / 3.79 / 4.13 A); 5.9 k never exceeds 3.4 A (2.78 / 3.05 / 3.33 A). The SPEC gives no spare-output current. Short trace, no coupling to switching
-      signals (layout item 4, p.32). Open or short = output held OFF (p.21)'
-    pins:
-    - 1
-    - 2
-    role: output 1 R(ILIM), ILIM to GND at the pin (limit 3.06 / 3.36 / 3.66 A)
-    value: 5.36k 1% 0603
-  R1302:
-    block: B13
-    note: 'F-41: 18.2 k for 11 % input-range margin on the buffer (calcs/spares.md revision); earlier text: F-36, calcs/spares.md section 3 option C: was 26.7 k.
-      Keeps IMON inside the follower''s input range (2.30 V at a 3.2 V rail)'
-    pins:
-    - 1
-    - 2
-    role: output 1 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)
-    value: 18.2k 1% 0603
-  R1303:
-    block: B13
-    note: 'F-36, calcs/spares.md option C: was 1 k to the ADC. ''The IMON pin must not have a bypass capacitor'' (p.25): the 100 nF sits after this resistor. With
-      IMON at its 5 V clamp the op-amp input diode carries (5 - 3.2 - 0.3) V / 10 k = 0.15 mA, under the 1 mA guidance (tlv8802.md section 8, p.17)'
-    pins:
-    - 1
-    - 2
-    role: output 1 IMON series resistor to the follower input (U1303 +IN A)
-    value: 10k 1% 0603
-  R1304:
-    block: B13
-    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
-      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Numbers in arithmetic
-      item 1 above. MANDATORY: if this resistor is missing or open the output is ON (tps1663.md CONCERNS 5)'
-    pins:
-    - 1
-    - 2
-    role: 'SP1_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)'
-    value: 4.7k 1% 0603
-  R1305:
-    block: B13
-    note: 'F-36: -1.0 % worst case into the ADC''s 100 k minimum. No capacitor at the ADC pad (tlv8802.md section 8: series resistance for ADC inputs, loads over
-      50 pF need isolation, p.13, p.17)'
-    pins:
-    - 1
-    - 2
-    role: output 1 follower output series resistor to the ADC pin
-    value: 1k 1% 0603
   R131:
     block: B1
     pins:
@@ -3808,48 +3612,6 @@ components:
     - 2
     role: Q101 gate resistor, from HIDRV1 (EVM R8)
     value: 0R 0603
-  R1311:
-    block: B13
-    note: 'LEFT at 5.36 k: DECISION OPEN, 4.75 k / 5.9 k as R1301 (F-36)'
-    pins:
-    - 1
-    - 2
-    role: output 2 R(ILIM), ILIM to GND at the pin (limit 3.06 / 3.36 / 3.66 A)
-    value: 5.36k 1% 0603
-  R1312:
-    block: B13
-    note: 'F-41: 18.2 k (calcs/spares.md revision); was 20.0 k, before that 26.7 k'
-    pins:
-    - 1
-    - 2
-    role: output 2 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)
-    value: 18.2k 1% 0603
-  R1313:
-    block: B13
-    note: 'F-36: was 1 k'
-    pins:
-    - 1
-    - 2
-    role: output 2 IMON series resistor to the follower input (U1303 +IN B)
-    value: 10k 1% 0603
-  R1314:
-    block: B13
-    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
-      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Numbers in arithmetic
-      item 1 above. MANDATORY: if this resistor is missing or open the output is ON'
-    pins:
-    - 1
-    - 2
-    role: 'SP2_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)'
-    value: 4.7k 1% 0603
-  R1315:
-    block: B13
-    note: F-36
-    pins:
-    - 1
-    - 2
-    role: output 2 follower output series resistor to the ADC pin
-    value: 1k 1% 0603
   R132:
     block: B1
     pins:
@@ -3857,13 +3619,6 @@ components:
     - 2
     role: Q102 gate resistor, from LODRV1 (EVM R20)
     value: 0R 0603
-  R1320:
-    block: B13
-    pins:
-    - 1
-    - 2
-    role: SP_FLT_N pull-up to +3V3_AON, the only one for both devices
-    value: 10k 1% 0603
   R133:
     block: B1
     pins:
@@ -3951,7 +3706,7 @@ components:
     pins:
     - 1
     - 2
-    role: AUX_FLT_N pull-up, the only one on this net (B16 adds none)
+    role: AUX_FLT_N pull-up, the only one on this net (U1401 is the only driver since B16 was cut, D-028 item 2)
     value: 10k 1% 0402
   R1404:
     block: B14
@@ -3992,73 +3747,6 @@ components:
     - 2
     role: 'CHG_BUS bleed to GND: discharges the dead rail (dawn power-on reset, wait time of section 3.5)'
     value: 22k 1% 0603
-  R1601:
-    block: B16
-    note: at the ILIM pin, traces as short as possible (p.16, p.25)
-    pins:
-    - 1
-    - 2
-    role: U1601 current-limit resistor, about 0.13 A (see header)
-    value: 210k 1% 0402
-  R1602:
-    block: B16
-    note: 'CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with
-      its input buffer on sources about 120 uA while it sits between VIL and VIH, and ''an external pull-down of 8.2 k or less'' overcomes it. Plain pull-down at
-      the EN pin, no divider. Costs 0.42 mA from the always-on rail while the port is on [calc]'
-    pins:
-    - 1
-    - 2
-    role: 'ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)'
-    value: 4.7k 1% 0402
-  R1603:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: ENV_3V3 bleed, so the rail and the isolator enable fall in a defined time (see header)
-    value: 10k 1% 0402
-  R1604:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: U1602 VREF2 resistor, mandatory, never direct (p.11, p.21)
-    value: 200k 1% 0402
-  R1605:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: U1602 EN from ENV_3V3 (see header)
-    value: 10k 1% 0402
-  R1606:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: cable-side SDA pull-up to ENV_3V3
-    value: 4.7k 1% 0402
-  R1607:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: SDA series resistor between connector / ESD and isolator (see header)
-    value: 47 ohm 1% 0402
-  R1608:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: SCL series resistor between connector / ESD and isolator (see header)
-    value: 47 ohm 1% 0402
-  R1609:
-    block: B16
-    pins:
-    - 1
-    - 2
-    role: cable-side SCL pull-up to ENV_3V3
-    value: 4.7k 1% 0402
   R1701:
     block: B17
     pins:
@@ -4878,8 +4566,11 @@ components:
     block: B8
     note: 'Pico 2 value: ''R-C filter (201 ohm into 2.2 uF)'' (pico-2-datasheet.pdf p.15); no value in the RP2350 datasheet or guide (DS p.970, p.402). Drop 28 mV
       at 142 uA typ (DS p.1345), 36 mV with the temperature sensor on (DS p.970): 3.099 V at the pin with the rail at 3.135 V, limit 2.97 V (DS p.402) [calc]. Corner
-      7.96 kHz with C817 100 nF alone [calc]. The ADC reference sits about 1 % under the rail and moves with ADC current: calibrate in firmware. JLC C25087 (Basic,
-      stock 1,329,742)'
+      346 Hz with C822 2.2 uF + C817 100 nF nominal [calc; 7.96 kHz with C817 alone, the state before 2026-12-02, critic M4]; the DC-bias loss of C822 is not in that
+      figure (no part chosen). The Pico 2 also has a 1 ohm resistor R9, ''designed to (maybe) help with shunt references that would otherwise become unstable when
+      directly connected to 2.2 uF'' (same page): NOT fitted here, no shunt reference is used; where R9 sits is on the Pico 2 schematic, which is not on file. REL-004
+      (anti-sulfur part in a sense path, or a logged reason): OPEN for this resistor (critic L4). The PWR-028 error budget (port_switch.md line 364) has no line for
+      this drop yet (critic M4). The ADC reference sits about 1 % under the rail and moves with ADC current: calibrate in firmware. JLC C25087 (Basic, stock 1,329,742)'
     pins:
     - 1
     - 2
@@ -5090,14 +4781,21 @@ components:
       ceiling, 8.44 A worst case with CHG_ICHG_HI high)
   TP112:
     block: B1
-    note: 'V4 PROPOSAL (D-028): pad 1 is now on CHG_BUS; an external source there must be a current-limited CC / CV supply of no more than 14.21 V and 3.45 A (pack_isolation_a2.md
-      4.3). The sentences below about VBAT_SYS, the INA228 shunt and the battery fuse describe the circuit before D-028 and are NOT rewritten (critic 2026-12-02 pack_isolation_a2
-      L5). TP112: land the BATTERY + and - wires of an external solar charger here, only with JP101 and JP102 removed. PROPOSAL 2026-12-01 (critic 2026-12-01 H4,
-      ground truth 16.4). Same footprint and copper as TP111 (two plated holes on a 5.08 mm pitch, NOT POPULATED, no purchased part). The current enters VBAT_SYS
-      where the BQ25756''s would, so it passes the INA228 shunt and the battery fuse as normal. What is lost with an external charger: the hardware 0 / 45 C charge
-      cut-off (the NTC on J101 goes to the BQ25756 only), the MCU''s control of charge voltage and current, and CHG_PG_N / STAT. UNVERIFIED for the Genasun GV-5 (no
-      datasheet on file): output current, charge voltage, whether it has a temperature cut-off of its own, wire size. Never fit TP111 and TP112 the wrong way round:
-      TP111 is the BQ25756''s own output'
+    note: 'STOP NOTE IN THE ROLE STANDS: nothing is landed here until the owner has chosen the fallback charger and its manual is on file. The circuit as it now is
+      (V4 PROPOSAL, D-028; pack_isolation_a2.md 4.3; rewritten 2 Dec 2026, critic 2026-12-02 pack_isolation_a2 L5): pad 1 is on CHG_BUS, the charger rail on the battery
+      side of JP101. No pack is on that rail. A source landed here charges each pack through that pack''s own charge ideal diode (Q307 for A1, Q327 for A2, Q405 for
+      dock 1, Q435 for dock 2), lowest pack first; nothing can flow back out of a pack into the source or into another pack, and a reversed source is caught by D107
+      (12 A Schottky to GND). The source must be a current-limited CC / CV supply of no more than 14.21 V and 3.45 A: all of it can enter one pack, there is no per-pack
+      limit without firmware (4.3). A charger that has to see a battery before it starts sees none on CHG_BUS; 4.3 then asks for JP103 (fallback level A), which lets
+      pack A1 charge the others and so breaks D-026 in one direction (critic 2026-12-02 pack_isolation_a2 H7): the owner has not ruled. The charge current that enters
+      here does NOT pass the INA228 shunt R501 (R501 is between BAT_BANK and VBAT_SYS and carries the load current only); it reaches an A pack through that pack''s
+      stage and fuse (F301 / F321) and a dock pack through its port shunt and switch. The A packs have no charge-current sense of their own (pack_isolation_a2.md
+      1.1). TP112: land the BATTERY + and - wires of an external solar charger here, only with JP101 and JP102 removed (with JP101 out the BQ25756 is off the rail
+      altogether, 4.3). PROPOSAL 2026-12-01 (critic 2026-12-01 H4, ground truth 16.4). Same footprint and copper as TP111 (two plated holes on a 5.08 mm pitch, NOT
+      POPULATED, no purchased part). What is lost with an external charger: the hardware 0 / 45 C charge cut-off (the NTC on J101 goes to the BQ25756 only; pack A2
+      has no NTC input at all, see the status line), the MCU''s control of charge voltage and current, and CHG_PG_N / STAT. UNVERIFIED for the Genasun GV-5 (no datasheet
+      on file): output current, charge voltage, whether it has a temperature cut-off of its own, wire size. Never fit TP111 and TP112 the wrong way round: TP111 is
+      the BQ25756''s own output'
     pins:
     - 1
     - 2
@@ -5124,16 +4822,6 @@ components:
     - 2
     role: 'dummy-load pad pair for the switch with JP1201 out (a load terminal, NOT a probe point): pad 1 = SL_VIN (switch side of JP1201), pad 2 = GND, beside JP1201'
     value: 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for the SL_VIN current
-  TP1301:
-    block: B13
-    pins:
-    - 1
-    role: test point SP1_OUT
-  TP1302:
-    block: B13
-    pins:
-    - 1
-    role: test point SP2_OUT
   TP1401:
     block: B14
     pins:
@@ -5144,11 +4832,6 @@ components:
     pins:
     - 1
     role: test pad, Pi port VBUS (unused)
-  TP1601:
-    block: B16
-    pins:
-    - 1
-    role: test point ENV_3V3
   TP1801:
     block: B8
     pins:
@@ -5437,6 +5120,36 @@ components:
     pins:
     - 1
     role: test pad spare GPIO25
+  TP807:
+    block: B8
+    pins:
+    - 1
+    role: test pad spare GPIO27 (was SP1_EN)
+  TP808:
+    block: B8
+    pins:
+    - 1
+    role: test pad spare GPIO28 (was SP2_EN)
+  TP809:
+    block: B8
+    pins:
+    - 1
+    role: test pad spare GPIO29 (was SP_FLT_N)
+  TP810:
+    block: B8
+    pins:
+    - 1
+    role: test pad spare GPIO32 (was ENV_EN)
+  TP811:
+    block: B8
+    pins:
+    - 1
+    role: test pad spare GPIO46 / ADC6 (was SP1_IMON)
+  TP812:
+    block: B8
+    pins:
+    - 1
+    role: test pad spare GPIO47 / ADC7 (was SP2_IMON)
   U1001:
     block: B10
     ds: state/datasheets/tps56837.md
@@ -5487,32 +5200,6 @@ components:
     part: LM74910QRGERQ1
     pins: 25
     role: ideal-diode + circuit-breaker controller for the Starlink input switch
-  U1301:
-    block: B13
-    ds: state/datasheets/tps1663.md
-    lcsc: C1849461
-    note: HTSSOP-20 (PWP) plus PowerPAD = pad 21 (p.41). D-008. Confirm on the LCSC page that C1849461 is the PWPR and not TPS16637 (pin 8 PLIM) before the footprint
-      is drawn (tps1663.md CONCERNS 17)
-    part: TPS16630PWPR
-    pins: 21
-    role: spare output 1 eFuse (switch, 3.4 A limit, current monitor)
-  U1302:
-    block: B13
-    ds: state/datasheets/tps1663.md
-    lcsc: C1849461
-    part: TPS16630PWPR
-    pins: 21
-    role: spare output 2 eFuse (switch, 3.4 A limit, current monitor)
-  U1303:
-    block: B13
-    ds: state/datasheets/tlv8802.md
-    lcsc: C469854
-    note: 'F-36. Powered from +3V3_AON, the rail calcs/spares.md names (same rail as the MCU, so its output cannot be above the ADC supply). Same part as the B4 port-voltage
-      follower. Slow (6 kHz): telemetry only, the trip is in the eFuse. 0.64 uA typ / 1.3 uA max from the always-on rail'
-    part: TLV8802DGKR
-    pins: 8
-    role: dual follower buffering SP1 and SP2 IMON to the ADC pads
-    value: dual nanopower op-amp, VSSOP-8 (DGK), 320 nA typ per channel
   U1401:
     block: B14
     ds: state/datasheets/tps2553.md
@@ -5530,21 +5217,6 @@ components:
     part: SHT40-AD1P-R2
     pins: 4
     role: inside humidity and temperature sensor, 0x44, with removable protective cover (board is coated, SPEC production rules)
-  U1601:
-    block: B16
-    ds: state/datasheets/tps2553.md
-    lcsc: C55266
-    note: SOT-23 numbering only. Marking must read 2553, not 2552 (CONCERN 1)
-    part: TPS2553DBVR
-    pins: 6
-    role: env port 3.3 V switch, active-high enable, constant-current limit
-  U1602:
-    block: B16
-    ds: state/datasheets/pca9306.md
-    lcsc: C123752
-    part: PCA9306DCTR
-    pins: 8
-    role: isolating switch between bus A and the sensor cable
   U1801:
     block: B8
     ds: state/datasheets/tps3840.md
@@ -5853,17 +5525,6 @@ nc:
   U1201.25: 'RTN exposed pad: ''Leave exposed pad floating. Do not connect to GND plane'' (lm74910-q1.md pin table, p.4). Must still be soldered (p.48): isolated
     copper island with NO net'
   U1201.8: NC, no connect (lm74910-q1.md pin table, p.4)
-  U1301.12: MODE left open = latch off after an overload (tps1663.md pin row 12, p.9, p.26; internal 1.2 M to 3 V, p.16). Open is the safe default (section 6); GND
-    would be auto-retry every 648 ms for ever. Reset by toggling SP1_EN. Human decision at Gate 1 (CONCERNS 8)
-  U1301.16: 'PGOOD not used: ''Unused: GND or floating'' (tps1663.md pin row 16, p.6). Left floating'
-  U1301.17: N.C, no connect (tps1663.md pin table, p.6)
-  U1301.4: N.C, no connect (tps1663.md pin table, p.6)
-  U1301.5: N.C, no connect (tps1663.md pin table, p.6)
-  U1302.12: MODE left open = latch off after an overload (tps1663.md pin row 12, p.9, p.26). Reset by toggling SP2_EN. Human decision at Gate 1 (CONCERNS 8)
-  U1302.16: 'PGOOD not used: ''Unused: GND or floating'' (tps1663.md pin row 16, p.6). Left floating'
-  U1302.17: N.C, no connect (tps1663.md pin table, p.6)
-  U1302.4: N.C, no connect (tps1663.md pin table, p.6)
-  U1302.5: N.C, no connect (tps1663.md pin table, p.6)
   U1801.4: 'MR, internal 100 k pull-up: ''MR can be left floating when not in use'' (tps3840.md pin 4, p.4). The reset button is on RUN as in the HW guide'
   U301.3: N.C, no connection (lm74502.md pin table, p.3)
   U321.3: N.C, no connection (lm74502.md pin table, p.3); copy of U301.3
@@ -5967,15 +5628,9 @@ nets:
     - D1202.K
     - D1203.K
     - JP1203.1
-    - R1320.2
-    - U1303.8
-    - C1321.1
     - R1403.2
     - U1501.3
     - C1501.1
-    - U1601.1
-    - C1601.1
-    - C1602.1
     - R1701.1
     - R1705.2
     v: 3.47
@@ -6287,7 +5942,6 @@ nets:
     - U801.42
     - U1401.4
     - R1403.1
-    - U1601.4
     v: 3.47
   BATA1_F:
     class: power-high
@@ -6340,7 +5994,11 @@ nets:
   BAT_BANK:
     class: power-high
     i: 15
-    note: 'bank side of the shunt: battery A (after its fuse) and both port switches'
+    note: 'bank side of the shunt R501: the drains (cathode side) of the eight discharge ideal diodes, two per pack node (PK_A1, PK_A2, P1_PK, P2_PK), with the bus
+      TVS D301, the bulk C503 to C506 and the INA228 bus-voltage pin (U501.8). No pack and no charger is on this net since V4 (D-028): each pack reaches it only through
+      its own pair of discharge diodes, and no fitted part leads from it back to a pack node (pack_isolation_a2.md 1.1). It sits one discharge-diode drop under the
+      highest pack node: 13 to 57 mV with the loads on, a body diode with them off (same section). The links JP302, JP322, JP401, JP431 to the pack nodes are NOT
+      FITTED (fallback level B)'
     pins:
     - D301.K
     - R501.1
@@ -6841,79 +6499,6 @@ nets:
     - U801.43
     - TP1803.1
     v: 3.47
-  ENV_3V3:
-    class: power
-    i: 0.16
-    note: i = IOSmax with resistor tolerance (152 mA). A dead short draws that from +3V3_AON, the MCU's own rail
-    pins:
-    - U1601.6
-    - C1603.1
-    - R1603.1
-    - U1602.2
-    - R1604.1
-    - R1605.1
-    - R1606.2
-    - R1609.2
-    - D1601.5
-    - J1601.2
-    - TP1601.1
-    v: 3.47
-  ENV_EN:
-    class: signal
-    pins:
-    - U801.40
-    - U1601.3
-    - R1602.1
-    v: 3.47
-  ENV_ILIM:
-    class: signal
-    pins:
-    - U1601.5
-    - R1601.1
-    v: 3.47
-  ENV_ISO_EN:
-    class: signal
-    pins:
-    - U1602.8
-    - R1605.2
-    v: 3.47
-  ENV_SCL:
-    class: signal
-    pins:
-    - J1601.4
-    - D1601.3
-    - D1601.4
-    - R1609.1
-    - R1608.1
-    v: 3.47
-  ENV_SCL_SW:
-    class: signal
-    pins:
-    - U1602.3
-    - R1608.2
-    v: 3.47
-  ENV_SDA:
-    class: signal
-    pins:
-    - J1601.3
-    - D1601.1
-    - D1601.6
-    - R1606.1
-    - R1607.1
-    v: 3.47
-  ENV_SDA_SW:
-    class: signal
-    pins:
-    - U1602.4
-    - R1607.2
-    v: 3.47
-  ENV_VREF2:
-    class: signal
-    pins:
-    - U1602.7
-    - R1604.2
-    - C1604.1
-    v: 3.47
   GND:
     class: power-high
     i: 15
@@ -7140,6 +6725,7 @@ nets:
     - C816.2
     - C817.2
     - C818.2
+    - C822.2
     - Y801.2
     - Y801.4
     - C819.2
@@ -7225,34 +6811,6 @@ nets:
     - D1204.A
     - J1201.1
     - TP1202.2
-    - C1305.2
-    - C1315.2
-    - U1301.9
-    - U1301.21
-    - U1301.8
-    - C1301.2
-    - C1302.2
-    - R1301.2
-    - R1302.2
-    - C1303.2
-    - C1304.2
-    - R1304.2
-    - D1301.A
-    - J1301.1
-    - U1302.9
-    - U1302.21
-    - U1302.8
-    - C1311.2
-    - C1312.2
-    - R1311.2
-    - R1312.2
-    - C1313.2
-    - C1314.2
-    - R1314.2
-    - D1302.A
-    - J1302.1
-    - U1303.4
-    - C1321.2
     - U1401.2
     - C1401.2
     - C1402.2
@@ -7266,17 +6824,6 @@ nets:
     - J1402.4
     - U1501.4
     - C1501.2
-    - U1601.2
-    - C1601.2
-    - C1602.2
-    - R1601.2
-    - R1602.2
-    - C1603.2
-    - R1603.2
-    - U1602.1
-    - C1604.2
-    - D1601.2
-    - J1601.1
     - J1701.4
     - Q1701.S
     - R1703.2
@@ -7565,7 +7112,6 @@ nets:
     - R810.2
     - U901.3
     - U1501.2
-    - U1602.6
     v: 3.47
   I2C_A_SDA:
     class: signal
@@ -7578,7 +7124,6 @@ nets:
     - R809.2
     - U901.4
     - U1501.1
-    - U1602.5
     v: 3.47
   I2C_PI_SCL:
     class: signal
@@ -7619,10 +7164,12 @@ nets:
   MCU_ADC_AVDD:
     class: power
     i: 0.001
-    note: ADC supply and reference; compromised below 2.97 V (DS p.1342). i is an allowance, not a datasheet figure
+    note: 'ADC supply and reference; compromised below 2.97 V (DS p.1342). ADC current 142 uA typical (DS p.1345), about 40 uA more with the temperature sensor on
+      (DS p.970), about 20 uA more while sampling (Pico 2 p.15): i = 1 mA is an allowance above those figures'
     pins:
     - R802.2
     - C817.1
+    - C822.1
     - U801.59
     v: 3.47
   MCU_DVDD:
@@ -9013,131 +8560,6 @@ nets:
     - R1227.1
     - D1203.A
     v: 3.47
-  SP1_DVDT:
-    class: analog-sense
-    pins:
-    - U1301.10
-    - C1304.1
-    v: 4.75
-  SP1_EN:
-    class: signal
-    pins:
-    - U801.28
-    - U1301.13
-    - R1304.1
-    v: 3.47
-  SP1_ILIM:
-    class: analog-sense
-    pins:
-    - U1301.11
-    - R1301.1
-    v: 5.5
-  SP1_IMON:
-    class: analog-sense
-    pins:
-    - U801.57
-    - R1305.2
-    - C1305.1
-    v: 3.47
-  SP1_IMON_BUF:
-    class: analog-sense
-    pins:
-    - U1303.1
-    - U1303.2
-    - R1305.1
-    v: 3.47
-  SP1_IMON_FILT:
-    class: analog-sense
-    note: 'follower input. Held to V+ + 0.3 V by the op-amp input diode if IMON goes to its 5 V clamp (0.15 mA through R1303). High impedance: short and guarded'
-    pins:
-    - R1303.2
-    - C1303.1
-    - U1303.3
-    v: 3.8
-  SP1_IMON_RAW:
-    class: analog-sense
-    note: <= 2.19 V in current limit with R(IMON) 20 k (F-36); the pin has a 5 V internal clamp (p.16) and can exceed 3.3 V for microseconds in a fast trip (2 x I(OL))
-    pins:
-    - U1301.14
-    - R1302.1
-    - R1303.1
-    v: 5.0
-  SP1_OUT:
-    class: power-high
-    i: 3.7
-    note: 'bus voltage minus up to 159 mV at 3 A. 3.66 A is the highest current-limit value, held up to 202 ms. Leaves the board. No reverse-current blocking: a source
-      on this pin back-feeds VLOAD through the FET body diode (tps1663.md CONCERNS 6)'
-    pins:
-    - U1301.18
-    - U1301.19
-    - U1301.20
-    - C1302.1
-    - D1301.K
-    - J1301.2
-    - TP1301.1
-    v: 26.0
-  SP2_DVDT:
-    class: analog-sense
-    pins:
-    - U1302.10
-    - C1314.1
-    v: 4.75
-  SP2_EN:
-    class: signal
-    pins:
-    - U801.36
-    - U1302.13
-    - R1314.1
-    v: 3.47
-  SP2_ILIM:
-    class: analog-sense
-    pins:
-    - U1302.11
-    - R1311.1
-    v: 5.5
-  SP2_IMON:
-    class: analog-sense
-    pins:
-    - U801.58
-    - R1315.2
-    - C1315.1
-    v: 3.47
-  SP2_IMON_BUF:
-    class: analog-sense
-    pins:
-    - U1303.7
-    - U1303.6
-    - R1315.1
-    v: 3.47
-  SP2_IMON_FILT:
-    class: analog-sense
-    note: as SP1_IMON_FILT
-    pins:
-    - R1313.2
-    - C1313.1
-    - U1303.5
-    v: 3.8
-  SP2_IMON_RAW:
-    class: analog-sense
-    note: as SP1_IMON_RAW
-    pins:
-    - U1302.14
-    - R1312.1
-    - R1313.1
-    v: 5.0
-  SP2_OUT:
-    class: power-high
-    i: 3.7
-    note: as SP1_OUT
-    pins:
-    - U1302.18
-    - U1302.19
-    - U1302.20
-    - C1312.1
-    - D1302.K
-    - J1302.2
-    - TP1302.1
-    v: 26.0
   SPARE_GPIO24:
     class: signal
     pins:
@@ -9150,13 +8572,41 @@ nets:
     - U801.26
     - TP806.1
     v: 3.47
-  SP_FLT_N:
+  SPARE_GPIO27:
+    class: signal
+    pins:
+    - U801.28
+    - TP807.1
+    v: 3.47
+  SPARE_GPIO28:
+    class: signal
+    pins:
+    - U801.36
+    - TP808.1
+    v: 3.47
+  SPARE_GPIO29:
     class: signal
     pins:
     - U801.37
-    - U1301.15
-    - U1302.15
-    - R1320.1
+    - TP809.1
+    v: 3.47
+  SPARE_GPIO32:
+    class: signal
+    pins:
+    - U801.40
+    - TP810.1
+    v: 3.47
+  SPARE_GPIO46:
+    class: signal
+    pins:
+    - U801.57
+    - TP811.1
+    v: 3.47
+  SPARE_GPIO47:
+    class: signal
+    pins:
+    - U801.58
+    - TP812.1
     v: 3.47
   UI_BTN:
     class: signal
@@ -9188,7 +8638,9 @@ nets:
   VBAT_SYS:
     class: power-high
     i: 15
-    note: 'system side of the INA228 shunt: charger output, load-disconnect input, always-on battery leg. 9.2 to 14.6 V; 26.0 V is the battery TVS clamp'
+    note: 'system side of the INA228 shunt R501: load-disconnect input (U601, Q601) and the battery leg of the always-on supply (D701). Fed only from BAT_BANK through
+      R501. Since V4 (D-028) the charger output is NOT on this net: it is on CHG_BUS; the only part between the two is JP104, NOT FITTED (fallback level B, pack_isolation_a2.md
+      4.2). 9.2 to 14.6 V; 26.0 V is the battery TVS clamp'
     pins:
     - JP104.2
     - R501.2
@@ -9203,9 +8655,9 @@ nets:
   VLOAD:
     class: power-high
     i: 12
-    note: 'after the load disconnect (B6): Pi buck, Starlink switch, spare switches. Starlink branch (B12): 5.00 A continuous design load; let-through up to its breaker
-      maximum 10.4 A, 14.6 A for up to 1.61 ms (calcs/starlink_direct.md 3.2). i = 12 is NOT re-derived for that: 10.4 A plus the Pi buck input is above it (CRITIC
-      2026-12-02 M3)'
+    note: 'after the load disconnect (B6): Pi buck, Starlink switch, EN feed of the discharge ideal diodes (B03, B04). The spare switches (B13) are cut (D-028 item
+      3d). Starlink branch (B12): 5.00 A continuous design load; let-through up to its breaker maximum 10.4 A, 14.6 A for up to 1.61 ms (calcs/starlink_direct.md
+      3.2). i = 12 is NOT re-derived for that: 10.4 A plus the Pi buck input is above it (CRITIC 2026-12-02 M3)'
     pins:
     - Q602.D
     - TP601.1
@@ -9227,16 +8679,4 @@ nets:
     - Q1201.S
     - U1201.2
     - C1201.1
-    - U1301.1
-    - U1301.2
-    - U1301.3
-    - U1301.6
-    - U1301.7
-    - C1301.1
-    - U1302.1
-    - U1302.2
-    - U1302.3
-    - U1302.6
-    - U1302.7
-    - C1311.1
     v: 26.0

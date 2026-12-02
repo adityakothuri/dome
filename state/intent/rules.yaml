@@ -2,6 +2,8 @@
 # First written 1 Dec 2026 (commit a76593e); rewritten 1 Dec 2026 (overnight) after critic 2026-12-02_intent_rule_checks.md.
 # Extended 1 Dec 2026 (late) after critic 2026-12-02_fallbacks_b12r2_checks.md: R15 to R22, the fallback set-points of R4,
 # the E9 bound as FAIL lines, the third capacitor reading (R6f).
+# Extended 2 Dec 2026 for pack isolation V4 (D-026, D-028): rows for the new parts of B01 / B03 / B04, renamed anchors, R23. Every row added or
+# changed that day carries 'V4' in its source; the list for the owner is in overnight/STATE.md ('Rule changes for Adi to review (2 Dec, V4)').
 # Every entry has a source: a repo file, with the datasheet page where the note gives one. Nothing here is from memory.
 # ONE AUTHOR wrote this file and the block files. An entry whose source is a block note, or a DECISIONS.md entry the
 # same author wrote and the owner has not approved (D-027), guards against drift only (critic L6, 'structural limit').
@@ -28,6 +30,12 @@ rails:
   BAT_BANK:   {v: 26.0, source: "same"}
   VLOAD:      {v: 26.0, source: "same (after the load disconnect)"}
   PV_POS:     {v: 87.1, source: "calcs/pv_input.md line 27: 5.0SMDJ54CA clamp 87.1 V at 57.5 A"}
+  # V4, 2 Dec 2026: the charger rail and the four pack nodes, at the level the change list types on them (calcs/pack_isolation_a2.md 1.3 net lines: v 26.0). Listed so that R13 guards the typed value and R15 asks for a source.
+  CHG_BUS:    {v: 26.0, source: "V4, 2 Dec 2026: calcs/pack_isolation_a2.md 1.3 (B01 fragment, CHG_BUS net line); state/intent/_shared.yaml CHG_BUS"}
+  PK_A1:      {v: 26.0, source: "V4, 2 Dec 2026: calcs/pack_isolation_a2.md 1.3; state/intent/_shared.yaml PK_A1"}
+  PK_A2:      {v: 26.0, source: "V4, 2 Dec 2026: calcs/pack_isolation_a2.md 1.3 (stage 2 = stage 1 with PK_A2); B03_hub.yaml PK_A2"}
+  P1_PK:      {v: 26.0, source: "V4, 2 Dec 2026: calcs/pack_isolation_a2.md 1.3 (B04 fragment); B04_ports.yaml P1_PK"}
+  P2_PK:      {v: 26.0, source: "V4, 2 Dec 2026: calcs/pack_isolation_a2.md 1.3 (B04 fragment); B04_ports.yaml P2_PK"}
 
 # Steady-state working voltage of nets whose typed `v` is a surge clamp level (R6). `level` matches every net typed
 # at exactly that voltage; `nets` names nets. Nets that match nothing are taken at their typed `v` for both readings.
@@ -46,8 +54,8 @@ sense_pairs:
      source: "bq25756.md pin table (Table 4-1 p.5): ACP = PV side of RAC_SNS, ACN = converter side; pin 33 VAC = protected PV node; Fig 7-1 p.59 (10 ohm each side)"}
   - {name: "BQ25756 battery sense", shunt: R102, pos: U101.14, neg: U101.13, pos_end_has: Q104.D, max_series_ohm: 10,
      source: "bq25756.md pin table (p.4): SRP = converter side of RBAT_SNS, SRN = battery side; 8.2 Fig 7-1 p.59: RBAT_SNS between the Q4 output and the battery node, 10 ohm each side"}
-  - {name: "INA228 bank shunt", shunt: R501, pos: U501.10, neg: U501.9, pos_end_has: Q302.D, neg_end_has: JP101.2, max_series_ohm: 100,
-     source: "ina228.md pins 9, 10 (p.3); filter resistor 100 ohm or less (line 155, p.34, p.35). Which end is IN+ (bank side, so discharge reads positive): block file only: NOT independently sourced"}
+  - {name: "INA228 bank shunt", shunt: R501, pos: U501.10, neg: U501.9, pos_end_has: Q305.D, neg_end_has: Q601.D, max_series_ohm: 100,
+     source: "ina228.md pins 9, 10 (p.3); filter resistor 100 ohm or less (line 155, p.34, p.35). Which end is IN+ (bank side, so discharge reads positive): block file only: NOT independently sourced. V4, 2 Dec 2026, anchors renamed only: the bank end was named by Q302.D and the system end by JP101.2; the change list moves both pins off these nets (Q302.D to PK_A1, JP101.2 to CHG_BUS) and leaves R501 where it is, BAT_BANK to VBAT_SYS (calcs/pack_isolation_a2.md 1.1 third bullet, 1.3). Bank end now named by Q305.D (drain of a discharge diode, 1.2 table: CATHODE = BAT_BANK), system end by Q601.D (load-disconnect input, lm74502.md Figure 9-1 p.14)"}
 
 # ---------------------------------------------------------------------------------------------------------------
 # R2. Enables.
@@ -71,11 +79,8 @@ mcu_enable_nets:
   - {net: PORT1_EN,    off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6) VIL max"}
   - {net: PORT2_EN,    off_below: 0.8,   source: "same"}
   - {net: SL_SW_EN,    off_below: 0.41,  source: "calcs/gpio_map.md; lm74910-q1.md section 5 (p.7) V(ENF) min"}
-  - {net: SP1_EN,      off_below: 0.8,   pin_source_uA: 10, source: "calcs/gpio_map.md; tps1663.md p.9 SHDN 0.8 V, sources up to 10 uA"}
-  - {net: SP2_EN,      off_below: 0.8,   pin_source_uA: 10, source: "same"}
   - {net: AM_EN,       off_below: 0.66,  source: "calcs/gpio_map.md; tps2553.md section 5 (p.6) EN threshold min"}
   - {net: PORT1_ARM,   off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6)"}
-  - {net: ENV_EN,      off_below: 0.66,  source: "calcs/gpio_map.md; tps2553.md section 5 (p.6)"}
   - {net: BTN_LED,     off_below: 0.5,   source: "calcs/gpio_map.md; nx138bk.md section 5 (p.7)"}
   - {net: PORT2_ARM,   off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6)"}
 
@@ -88,6 +93,8 @@ enable_pins:
      source: "lm74502.md pin table row 1 (p.3); EN/UVLO falling threshold min 1.027 V (line 96, p.5); ground truth 1.5"}
   - {pin: U301.1,  name: "battery A stage LM74502 EN/UVLO (on only through the plug loop)", mode: off_low, off_below: 1.027,
      source: "lm74502.md row 1 (p.3), p.5; DECISIONS D-017 (enable runs through a wire loop in the battery plug: off with no plug)"}
+  - {pin: U321.1,  name: "battery A2 stage LM74502 EN/UVLO (on only through the plug loop)", mode: off_low, off_below: 1.027,
+     source: "V4, 2 Dec 2026: copy of the U301.1 row for the second A stage (calcs/pack_isolation_a2.md 1.3 stage-2 table: U321 = copy of U301). lm74502.md row 1 (p.3), p.5; DECISIONS D-017"}
   - {pin: U401.1,  name: "port 1 LM74502 EN/UVLO", mode: off_low, off_below: 1.027, source: "lm74502.md row 1 (p.3), p.5; calcs/port_switch.md section 4"}
   - {pin: U431.1,  name: "port 2 LM74502 EN/UVLO", mode: off_low, off_below: 1.027, source: "same"}
   - {pin: U404.2,  name: "port 1 latch D", mode: off_low, off_below: 0.8, source: "sn74lvc1g74.md pin table row 2; VIL max 0.8 V (section 4, p.6)"}
@@ -98,11 +105,7 @@ enable_pins:
      source: "tps56837.md pin table row 1 (p.3): floating = ON; falling threshold min 1.0 V, Ip 1 uA + Ih 3 uA typ (p.5, p.14)"}
   - {pin: U1201.6, name: "Starlink LM74910 EN", mode: off_low, off_below: 0.41, source: "lm74910-q1.md pin table row 6 (p.4); V(ENF) min 0.41 V (p.7)"}
   - {pin: U1201.7, name: "Starlink LM74910 SLEEP (tied to EN)", mode: off_low, off_below: 0.41, source: "lm74910-q1.md row 7 (p.4, p.25); V(SLEEPF) min 0.41 V (p.9)"}
-  - {pin: U1301.13, name: "spare 1 TPS16630 SHDN (floats ON)", mode: off_low, off_below: 0.8, pin_source_uA: 10,
-     source: "tps1663.md section 2, HTSSOP-20 (PWP) pin table row 13 (Table 5-1 p.6): floating = ON; V(SHUTF) 0.8 V, I(SHDN) 10 uA (p.9)"}
-  - {pin: U1302.13, name: "spare 2 TPS16630 SHDN (floats ON)", mode: off_low, off_below: 0.8, pin_source_uA: 10, source: "same"}
   - {pin: U1401.3, name: "AudioMoth TPS2553 EN", mode: off_low, off_below: 0.66, source: "tps2553.md pin table row 3 (p.4); threshold min 0.66 V (p.6)"}
-  - {pin: U1601.3, name: "env port TPS2553 EN", mode: off_low, off_below: 0.66, source: "same"}
   - {pin: Q105.G,  name: "FB absorb-leg FET gate", mode: off_low, off_below: 0.5, source: "nx138bk.md section 5 (p.7) VGSth min 0.5 V at 25 C; calcs/gpio_map.md"}
   - {pin: Q106.G,  name: "ICHG high-ceiling FET gate", mode: off_low, off_below: 0.5, source: "same"}
   - {pin: Q1002.G, name: "Pi shutdown-request FET gate", mode: off_low, off_below: 0.5, source: "same"}
@@ -136,16 +139,6 @@ i2c:
               strap: {pins: [1], vs: 8, table: {"GND": 0x48, "VS": 0x49, "SDA": 0x4A, "SCL": 0x4B}}}
       U901:  {sda: 4, scl: 3, addr: 0x52, source: "rv-3028-c7.md pin table rows 3 SCL, 4 SDA (p.9); address 1010010b fixed (p.93)"}
       U1501: {sda: 1, scl: 2, addr: 0x44, source: "sht40.md pin table rows 1 SDA, 2 SCL (p.17); SHT40-AD1P = 0x44 (p.21, p.22)"}
-      U1602: {sda: 5, scl: 6, role: isolator, source: "pca9306.md pin table rows 5 SDA2, 6 SCL2 (p.4)"}
-  env_cable:
-    sda: [ENV_SDA, ENV_SDA_SW]
-    scl: [ENV_SCL, ENV_SCL_SW]
-    pullups: 1
-    pullup_rail: ENV_3V3
-    source: "B16_env.yaml header (cable-side pull-ups to the switched rail). block file only: NOT independently sourced. Off-board addresses (BME688, SHTC3) are NOT VERIFIED (calcs/i2c_map.md): not checked"
-    devices:
-      U1602: {sda: 4, scl: 3, role: isolator, source: "pca9306.md pin table rows 3 SCL1, 4 SDA1 (p.4)"}
-    others: [J1601, D1601]
   pi_id:
     sda: [PI_ID_SD]
     scl: [PI_ID_SC]
@@ -318,12 +311,20 @@ setpoints:
     source: "tps56837.md: VFB 0.591 / 0.6 / 0.609 V over -40 to 150 C (p.5), pin table row 2 FB (p.3); R5 49.9 ohm between VOUT and the top of the divider (p.18) is in the chain. calcs/pi_rail.md section 3 option D"
   - name: "battery A stage: pack voltage needed to enable (LM74502 EN/UVLO rising, through the plug loop)"
     unit: V
-    legs: {ra: {r: [R305], from: U301.5, to: J301.2}, rb: {r: [R308], from: J301.4, to: HUB_RB_ENF}, rc: {r: [R309], from: HUB_RB_ENF, to: GND}}
+    legs: {ra: {r: [R305], from: U301.5, to: J301.2}, rb: {r: [R308], from: J301.4, to: HUB1_RB_ENF}, rc: {r: [R309], from: HUB1_RB_ENF, to: GND}}
     const: {vth: [1.16, 1.24, 1.32]}
     expr: "vth * (ra + rb + rc) / rc"
     window: [null, 8.0]
     window_source: "calcs/starlink_direct.md line 17 (two_pack_a.md section 0): pack cut-off 'set at >= 8 V': the stage must enable at the lowest pack voltage. D305 leakage (battery_input_stage.md 4.1b) is not in the equation"
-    source: "lm74502.md: EN/UVLO rising 1.16 / 1.24 / 1.32 V (p.5), UVLO by divider (p.12); calcs/battery_input_stage.md section 3 item 1 (R305 220 k, loop, R308 220 k, R309 220 k)"
+    source: "lm74502.md: EN/UVLO rising 1.16 / 1.24 / 1.32 V (p.5), UVLO by divider (p.12); calcs/battery_input_stage.md section 3 item 1 (R305 220 k, loop, R308 220 k, R309 220 k). V4, 2 Dec 2026: node renamed HUB_RB_ENF -> HUB1_RB_ENF (calcs/pack_isolation_a2.md 1.3: rename of two_pack_a.md section 6)"
+  - name: "battery A2 stage: pack voltage needed to enable (LM74502 EN/UVLO rising, through the plug loop)"
+    unit: V
+    legs: {ra: {r: [R325], from: U321.5, to: J321.2}, rb: {r: [R328], from: J321.4, to: HUB2_RB_ENF}, rc: {r: [R329], from: HUB2_RB_ENF, to: GND}}
+    const: {vth: [1.16, 1.24, 1.32]}
+    expr: "vth * (ra + rb + rc) / rc"
+    window: [null, 8.0]
+    window_source: "as the battery A stage entry (calcs/starlink_direct.md line 17: pack cut-off 'set at >= 8 V')"
+    source: "V4, 2 Dec 2026: copy of the battery A stage entry for the second A stage (calcs/pack_isolation_a2.md 1.3 stage-2 table: R325, R328, R329 = copies of R305, R308, R309, 220 k each; nets HUB2_). lm74502.md: EN/UVLO rising 1.16 / 1.24 / 1.32 V (p.5), UVLO by divider (p.12)"
   - name: "port 1 EN/UVLO level with the latch output high"
     unit: V
     legs: {rt: {r: [R406], from: U404.5, to: U401.1}, rb: {r: [R407], from: U401.1, to: GND}}
@@ -378,20 +379,6 @@ setpoints:
     window: [10.39, null]
     window_source: "calcs/starlink_direct.md section 3.2 RISCP table: the fast-trip minimum must be above the breaker's maximum (10.39 A)"
     source: "lm74910-q1.md: VSNS_SCP = 10.5 uA x RISCP + 20 mV (eq. 6 and 10, p.22, p.32); ISCP bias 9.5 / 10.5 / 12 uA (p.7); SCP threshold 17.86 / 20 / 22.77 mV (p.8). calcs/starlink_direct.md section 3.2 proposed set (RISCP 499R: 11.13 / 12.62 / 14.60 A), chosen in DECISIONS.md D-027 (the author's own entry, not approved by the owner: drift guard only, critic L6)"
-  - name: "spare output 1 current limit (TPS16630 ILIM), nominal"
-    unit: A
-    legs: {rilim: {r: [R1301], from: U1301.11, to: GND}}
-    expr: "18 / (rilim / 1000)"
-    expect: 3.36
-    nominal_only: true
-    source: "tps1663.md: I(OL) = 18 / R(ILIM) (p.20 eq. 6), pin table row 11 (HTSSOP). calcs/spares.md line 34 (3.06 / 3.36 / 3.66 A with an ASSUMED +/-8 %). '3.4 A' is not defined in the SPEC (spares.md concern 1): no window"
-  - name: "spare output 2 current limit (TPS16630 ILIM), nominal"
-    unit: A
-    legs: {rilim: {r: [R1311], from: U1302.11, to: GND}}
-    expr: "18 / (rilim / 1000)"
-    expect: 3.36
-    nominal_only: true
-    source: "as spare output 1"
   - name: "AudioMoth port current limit (TPS2553), nominal"
     unit: A
     legs: {rilim: {r: [R1401], from: U1401.5, to: GND}}
@@ -400,14 +387,6 @@ setpoints:
     expect_tol_abs: 0.025
     nominal_only: true
     source: "tps2553.md section 8: IOSnom = 23950 / RILIM^0.977 mA, RILIM in kohm (p.16, p.17); pin table row 5. Target 'about 0.5 A': B14_audiomoth.yaml header. block file only: NOT independently sourced"
-  - name: "env port current limit (TPS2553), nominal"
-    unit: A
-    legs: {rilim: {r: [R1601], from: U1601.5, to: GND}}
-    expr: "23950 / (rilim / 1000) ** 0.977 / 1000"
-    expect: 0.13
-    expect_tol_abs: 0.007
-    nominal_only: true
-    source: "tps2553.md section 8 (p.16, p.17). Target 'about 0.13 A': B16_env.yaml header. block file only: NOT independently sourced"
 
   # ---- fallback and force-on levels (critic 2026-12-02 fallbacks H4, X03, X11). v33 = the always-on rail: 3.135 V is the
   # lowest level the RP2350 allows (calcs/always_on.md line 105), 3.47 V the rail table's maximum; the block notes use the same three.
@@ -466,8 +445,10 @@ connectors:
           source: "bq25756.md pin table row 8 (TS, p.4) for where pin 1 must lead. Which circuit is the TS lead and which the return: block file only: NOT independently sourced (calcs/wing_ntc.md section 9 only repeats the block)"}
   J201:  {pins: {1: PV_NEG, 2: NC, 3: PV_CONN_P, 4: NC, 5: NC, 6: NC},
           source: "connectors.md 3.3 line 238 and DECISIONS D-014 (2 of 6 circuits used: 1 and 3, the rest empty). Which of the two is PV+ (circuit 3) and which PV- (circuit 1): block file only: NOT independently sourced"}
-  J301:  {pins: {1: GND, 2: HUB_PRES_A, 3: BATA_P, 4: HUB_PRES_B},
-          source: "calcs/battery_input_stage.md pin table lines 82 to 85 (circuit 1 pack -, 3 pack + to F301, 2 loop out, 4 loop back); DECISIONS D-017"}
+  J301:  {pins: {1: GND, 2: HUB1_PRES_A, 3: BATA1_P, 4: HUB1_PRES_B},
+          source: "calcs/battery_input_stage.md pin table lines 82 to 85 (circuit 1 pack -, 3 pack + to F301, 2 loop out, 4 loop back); DECISIONS D-017. V4, 2 Dec 2026: net names only, HUB_PRES_ -> HUB1_PRES_, BATA_P -> BATA1_P (calcs/pack_isolation_a2.md 1.3: rename of two_pack_a.md section 6)"}
+  J321:  {pins: {1: GND, 2: HUB2_PRES_A, 3: BATA2_P, 4: HUB2_PRES_B},
+          source: "V4, 2 Dec 2026: second A header = J301 with reference + 20 and nets BATA2_ / HUB2_ (calcs/pack_isolation_a2.md 1.3 stage-2 table: J321 copy of J301, Molex 39-30-1040). Circuit order as J301: calcs/battery_input_stage.md pin table lines 82 to 85; DECISIONS D-017"}
   J401:  {pins: {1: GND, 2: P1_PORT}, source: "connectors.md slot 2 lines 163, 164: circuit 1 (bottom) = PORT-, circuit 2 (top) = PORT+"}
   J431:  {pins: {1: GND, 2: P2_PORT}, source: "same"}
   J402:  {pins: {1: P1_NTC, 2: P1_NTC_RTN}, source: "calcs/wing_ntc.md section 2 diagram (line 26): J402.1 NTC signal, J402.2 return through R420"}
@@ -476,14 +457,10 @@ connectors:
           source: "DECISIONS.md D-016 F1 table rev 3 (line 146): bottom row 1 heartbeat, 2 SDA, 3 SCL, 4, 5 GND, 6, 7 empty; top row 8 Pi 3.3 V, 9 shutdown request, 10 ID_SD, 11 ID_SC, 12 GND, 13, 14 +5 V. connectors.md slot 6 carries an OLDER proposal that differs: not used"}
   J1201: {pins: {1: GND, 2: SL_OUT},
           source: "DRIFT GUARD ONLY: DECISIONS.md D-027 is the netlist author's own entry of the same night, NOT approved by the owner, and INT-004 is not met with this part (critic 2026-12-02 fallbacks H2, L6). D-027 (line 288): J1201 = Mini-Fit Jr 2-circuit 39-30-1020, the dock-port part; connectors.md slot 2 lines 163, 164 for that part: circuit 1 (bottom) = minus, circuit 2 (top) = plus. (connectors.md slot 4, the 4-circuit Micro-Fit, is superseded: its own correction note of 2026-12-01)"}
-  J1301: {pins: {1: GND, 2: SP1_OUT}, source: "connectors.md slot 5 table: circuit 1 GND, circuit 2 switched VBAT"}
-  J1302: {pins: {1: GND, 2: SP2_OUT}, source: "same"}
   J1401: {pins: {1: AM_VBUS, 2: AM_DM, 3: AM_DP, 4: GND, 5: NC},
           source: "connectors.md slot 7 planned connections: AudioMoth VBUS, D-, D+, GND on pins 1 to 4. Pin 5 unused: block file only"}
   J1402: {pins: {1: AM_PI_VBUS, 2: AM_DM, 3: AM_DP, 4: GND, 5: NC, 6: NC, 7: NC},
           source: "block file only: NOT independently sourced (connectors.md slot 7: 'USB data in from the Pi: to be assigned')"}
-  J1601: {pins: {1: GND, 2: ENV_3V3, 3: ENV_SDA, 4: ENV_SCL},
-          source: "block file only: NOT independently sourced (connectors.md slot 7: 'per Qwiic'; the Qwiic order is NOT in any document read)"}
   J1701: {pins: {1: UI_LED_A, 2: UI_LED_K, 3: UI_BTN, 4: GND, 5: NC, 6: NC},
           source: "block file only: NOT independently sourced (connectors.md slot 7: 'Button + LED: to be assigned')"}
   J1801: {pins: {A1: GND, A4: MCU_USB_VBUS, A5: MCU_USB_CC1, A6: MCU_USB_CONN_DP, A7: MCU_USB_CONN_DM, A8: NC, A9: MCU_USB_VBUS, A12: GND,
@@ -509,6 +486,20 @@ logic_domains:
 supply_pins:
   U101:  {pins: [23, 24, 32, 33], source: "bq25756.md pin table rows 23 DRV_SUP, 24 REGN, 32, 33 VAC (p.4, p.5)"}
   U301:  {pins: [5], source: "lm74502.md pin table row 5 VS (p.3)"}
+  # V4, 2 Dec 2026: the second A stage controller and the twelve ideal-diode controllers. caps = the capacitor the change list puts at that pin of that controller; min_uF = the datasheet minimum per pin, against the nominal value of the named capacitor(s).
+  U321:  {pins: [5], source: "V4, 2 Dec 2026: copy of U301 (calcs/pack_isolation_a2.md 1.3 stage-2 table). lm74502.md pin table row 5 VS (p.3)"}
+  U302:  {pins: [6, 4], caps: {6: [C309], 4: [C310]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: lm74700-q1.md section 2b (DBV, Table 5-1 p.3) rows 6 ANODE ('input power'; >= 22 nF external capacitance, p.5, p.17) and 4 CATHODE (>= 0.1 uF, p.5, p.17); calcs/pack_isolation_a2.md 1.2 pin table; the capacitor named per pin is the one whose role in the change list puts it at this diode (calcs/pack_isolation_a2.md 1.3: 'PKn to GND: Dd ANODE >= 22 nF and Dc CATHODE >= 0.1 uF', 'BAT_BANK to GND at the Dd cathodes', 'CHG_BUS to GND at the Dc anode')"}
+  U303:  {pins: [6, 4], caps: {6: [C309], 4: [C310]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C309 on ANODE, C310 on CATHODE"}
+  U304:  {pins: [6, 4], caps: {6: [C311], 4: [C309]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C311 on ANODE, C309 on CATHODE"}
+  U322:  {pins: [6, 4], caps: {6: [C329], 4: [C330]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C329 on ANODE, C330 on CATHODE"}
+  U323:  {pins: [6, 4], caps: {6: [C329], 4: [C330]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C329 on ANODE, C330 on CATHODE"}
+  U324:  {pins: [6, 4], caps: {6: [C331], 4: [C329]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C331 on ANODE, C329 on CATHODE"}
+  U405:  {pins: [6, 4], caps: {6: [C413], 4: [C414]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C413 on ANODE, C414 on CATHODE"}
+  U406:  {pins: [6, 4], caps: {6: [C413], 4: [C414]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C413 on ANODE, C414 on CATHODE"}
+  U407:  {pins: [6, 4], caps: {6: [C415], 4: [C413]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C415 on ANODE, C413 on CATHODE"}
+  U435:  {pins: [6, 4], caps: {6: [C443], 4: [C444]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C443 on ANODE, C444 on CATHODE"}
+  U436:  {pins: [6, 4], caps: {6: [C443], 4: [C444]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C443 on ANODE, C444 on CATHODE"}
+  U437:  {pins: [6, 4], caps: {6: [C445], 4: [C443]}, min_uF: {6: 0.022, 4: 0.1}, source: "V4, 2 Dec 2026: as U302; C445 on ANODE, C443 on CATHODE"}
   U401:  {pins: [5], source: "same"}
   U431:  {pins: [5], source: "same"}
   U601:  {pins: [5], source: "same"}
@@ -533,16 +524,11 @@ supply_pins:
   U1002: {pins: [6], source: "lm74700-q1.md section 2b (DBV) row 6 ANODE (p.3)"}
   U1101: {pins: [8], source: "cat24c32.md pin table row 8 VCC (p.2)"}
   U1201: {pins: [2, 22], source: "lm74910-q1.md pin table rows 2 A (0.1 uF min A to GND, p.6), 22 VS (p.4)"}
-  U1301: {pins: [1, 2, 3, 6], source: "tps1663.md section 2 (HTSSOP) rows 1 to 3 IN, 6 P_IN (p.5)"}
-  U1302: {pins: [1, 2, 3, 6], source: "same"}
-  U1303: {pins: [8], source: "tlv8802.md pin table row 8 V+"}
   U1401: {pins: [1], source: "tps2553.md pin table row 1 IN (p.4)"}
   U1501: {pins: [3], source: "sht40.md pin table row 3 VDD (p.17)"}
-  U1601: {pins: [1], source: "tps2553.md pin table row 1 IN (p.4)"}
   U1801: {pins: [2], source: "tps3840.md pin table row 2 VDD (p.28)"}
 no_supply_pin:
   U1003: "PCA9306: passive FET switch, VREF1 / VREF2 are references, not supplies (pca9306.md pin table rows 2, 7, p.4)"
-  U1602: "same"
 
 # ---------------------------------------------------------------------------------------------------------------
 # R10. Two power rails joined. Any fitted part of 0.1 ohm or less (0 ohm, link, shunt) and any jumper whose two pins
@@ -550,20 +536,30 @@ no_supply_pin:
 intended_links:
   R101:   "RAC_SNS, charger input current sense, PV_POS to CHG_VIN (bq25756.md Fig 7-1 p.59)"
   R102:   "RBAT_SNS, charger output current sense, CHG_OUT to CHG_BAT (bq25756.md Fig 7-1 p.59)"
-  JP101:  "charger output isolation link, CHG_BAT to VBAT_SYS (REL-006; DECISIONS D-016 F7)"
+  JP101:  "charger output isolation link, CHG_BAT to CHG_BUS (REL-006; DECISIONS D-016 F7). V4, 2 Dec 2026: text only, was 'CHG_BAT to VBAT_SYS' (calcs/pack_isolation_a2.md 1.3: JP101.2 VBAT_SYS -> CHG_BUS)"
   R501:   "bank current shunt, BAT_BANK to VBAT_SYS (ina228.md; B03_hub.yaml)"
-  R401:   "port 1 current shunt, BAT_BANK to P1_SH (calcs/port_switch.md)"
-  R431:   "port 2 current shunt, BAT_BANK to P2_SH (calcs/port_switch.md)"
+  R401:   "port 1 current shunt, P1_PK to P1_SH (calcs/port_switch.md). V4, 2 Dec 2026: text only, was 'BAT_BANK to P1_SH' (calcs/pack_isolation_a2.md 1.3: R401.1 BAT_BANK -> P1_PK)"
+  R431:   "port 2 current shunt, P2_PK to P2_SH (calcs/port_switch.md). V4, 2 Dec 2026: text only, was 'BAT_BANK to P2_SH' (calcs/pack_isolation_a2.md 1.3: R431.1 BAT_BANK -> P2_PK)"
   JP1002: "Pi buck output isolation link, PI_5V_BUCK to PI_5V_ANODE (REL-006; DECISIONS D-016 F7)"
   R1201:  "Starlink switch RSENSE, SL_CD to SL_SNS (lm74910-q1.md topology p.26)"
   JP1201: "Starlink output isolation link, SL_VIN to SL_OUT (REL-006)"
   JP701:  "always-on regulator output isolation link, AON_3V3_REG to +3V3_AON (REL-006; B07_always_on.yaml PROPOSAL 2026-12-01, not yet in DECISIONS.md)"
   F201:   "PV fuse, PV_CONN_P to PV_POS (calcs/pv_input.md)"
-  F301:   "battery fuse, BATA_P to BATA_F (calcs/battery_input_stage.md)"
+  F301:   "battery fuse, BATA1_P to BATA1_F (calcs/battery_input_stage.md). V4, 2 Dec 2026: text only, nets renamed BATA_ -> BATA1_"
+  F321:   "V4, 2 Dec 2026: battery A2 fuse, BATA2_P to BATA2_F: copy of F301 for the second A stage (calcs/pack_isolation_a2.md 1.3 stage-2 table)"
+  # V4, 2 Dec 2026: the six fallback links of calcs/pack_isolation_a2.md 4.2. All NOT FITTED in the default build (R16 holds that; R23 fails if one is fitted): listed here because a link between two power rails must be named.
+  JP103:  "V4, 2 Dec 2026: fallback level A link, CHG_BUS to PK_A1, across the charge diode of A1, NOT FITTED (calcs/pack_isolation_a2.md 1.3 B01 fragment, 4.2 level A). Fitted, it lets pack A1 charge the others: D-026 broken in one direction"
+  JP104:  "V4, 2 Dec 2026: fallback level B link, CHG_BUS to VBAT_SYS, NOT FITTED (calcs/pack_isolation_a2.md 1.3 B01 fragment, 4.2 level B)"
+  JP302:  "V4, 2 Dec 2026: fallback level B link across the discharge pair of A1, PK_A1 to BAT_BANK, NOT FITTED (calcs/pack_isolation_a2.md 1.3 B03 fragment, 4.2 level B)"
+  JP322:  "V4, 2 Dec 2026: as JP302 for A2, PK_A2 to BAT_BANK, NOT FITTED"
+  JP401:  "V4, 2 Dec 2026: as JP302 for dock 1, P1_PK to BAT_BANK, NOT FITTED (calcs/pack_isolation_a2.md 1.3 B04 fragment, 4.2 level B)"
+  JP431:  "V4, 2 Dec 2026: as JP401 for dock 2, P2_PK to BAT_BANK, NOT FITTED"
 
 # ---------------------------------------------------------------------------------------------------------------
 # R11. Diode orientation. Rule for every part with pins A, K: the cathode is on the higher net (anode on GND for a
 # clamp to ground). Exceptions, each with its reason:
+# V4, 2 Dec 2026: D403 / D433 (Schottky across the port-side FET of each dock, anode on the common source) FAIL this rule on the typed levels (P1_SRC 26.0 V, P1_PORT 24.4 V) and are NOT listed here:
+# the dock arrangement with VS on the port side is unreviewed (calcs/pack_isolation_a2.md 1.4; critic 2026-12-02 pack_isolation_a2 M3, L6; port_switch.md not re-derived). Only the owner adds an exception.
 diode_exceptions:
   D1802: "status LED: conducts forward from MCU_LED_A to GND by design (kt-0603r.md; B08_mcu.yaml role 'lit when LED_STATUS is high')"
 
@@ -592,6 +588,8 @@ relations:
   - {same: [Q301.G, Q302.G, U301.6], source: "lm74502.md line 149: GATE to both gates"}
   - {same: [Q401.S, Q402.S, U401.8], source: "lm74502.md line 149 (Figure 9-1 p.14)"}
   - {same: [Q401.G, Q402.G, U401.6], source: "same"}
+  # V4, 2 Dec 2026: the Q401.D / Q431.D rows below are LEFT AS THEY WERE and FAIL: the change list moves U401.5 / U431.5 (VS) to the port side (calcs/pack_isolation_a2.md 1.3 B04, 1.4 chosen row: 'TI Figure 9-1 with the pack as the supply',
+  # which would make Q402 / Q432 the Figure 9-1 Q1). Not re-pointed: that arrangement puts SRC above VS in one current direction (critic M3), a wing in cut-off cannot power the controller (critic H4), and port_switch.md is not re-derived.
   - {same: [Q401.D, U401.5], source: "same: VIN to Q1 drain and to VS"}
   - {same: [Q431.S, Q432.S, U431.8], source: "same"}
   - {same: [Q431.G, Q432.G, U431.6], source: "same"}
@@ -610,6 +608,73 @@ relations:
   - {same: [Q1202.S, U1201.15], source: "lm74910-q1.md row 15 OUT (p.4): Q2 source"}
   - {same: [U1201.6, U1201.7], source: "lm74910-q1.md row 7 (p.25): SLEEP tied to EN when the sleep feature is not used"}
   - {same: [U1201.5, GND], source: "lm74910-q1.md row 5 OV (p.24): 'connect OV pin to ground' when unused"}
+  # V4, 2 Dec 2026: second A stage = the three Q301 / Q302 / U301 rows with reference + 20 (calcs/pack_isolation_a2.md 1.3 stage-2 table)
+  - {same: [Q321.D, U321.5], source: "V4, 2 Dec 2026: copy of the Q301.D row. lm74502.md line 149 (Figure 9-1 p.14): VIN to Q1 drain and to VS"}
+  - {same: [Q321.S, Q322.S, U321.8], source: "V4, 2 Dec 2026: copy of the Q301.S row. lm74502.md line 149: Q1 and Q2 sources joined at the SRC pin"}
+  - {same: [Q321.G, Q322.G, U321.6], source: "V4, 2 Dec 2026: copy of the Q301.G row. lm74502.md line 149: GATE to both gates"}
+  # V4, 2 Dec 2026: the twelve ideal diodes. Per diode, in the form of the Q1001 / U1002 rows: FET source = ANODE (pin 6) = the net the diode conducts FROM; FET drain = CATHODE (pin 4) = the net it conducts TO;
+  # gate = GATE (pin 5); charge-pump capacitor between VCAP (pin 1) and ANODE, 0.1 uF minimum; EN (pin 3) fed through one resistor of at most 10 k from VLOAD (discharge) or CHG_BUS (charge).
+  # Pins: lm74700-q1.md section 2b (Table 5-1, p.3). Nets per pin: calcs/pack_isolation_a2.md 1.2 table. Capacitor: lm74700-q1.md section 4 (p.5): VCAP to ANODE 0.1 uF minimum. EN: calcs/pack_isolation_a2.md 1.2 first bullet.
+  - {same: [Q305.S, U302.6, PK_A1], source: "V4, 2 Dec 2026: A1 discharge a diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = PK_A1"}
+  - {same: [Q305.D, U302.4, BAT_BANK], source: "V4, 2 Dec 2026: A1 discharge a diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = BAT_BANK"}
+  - {same: [Q305.G, U302.5], source: "V4, 2 Dec 2026: A1 discharge a diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C306, a: U302.1, b: U302.6, min_uF: 0.1, source: "V4, 2 Dec 2026: A1 discharge a diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U302.3, VLOAD], max_ohm: 10000, source: "V4, 2 Dec 2026: A1 discharge a diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from VLOAD through its own 10 k (R314; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q306.S, U303.6, PK_A1], source: "V4, 2 Dec 2026: A1 discharge b diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = PK_A1"}
+  - {same: [Q306.D, U303.4, BAT_BANK], source: "V4, 2 Dec 2026: A1 discharge b diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = BAT_BANK"}
+  - {same: [Q306.G, U303.5], source: "V4, 2 Dec 2026: A1 discharge b diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C307, a: U303.1, b: U303.6, min_uF: 0.1, source: "V4, 2 Dec 2026: A1 discharge b diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U303.3, VLOAD], max_ohm: 10000, source: "V4, 2 Dec 2026: A1 discharge b diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from VLOAD through its own 10 k (R315; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q307.S, U304.6, CHG_BUS], source: "V4, 2 Dec 2026: A1 charge diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = CHG_BUS"}
+  - {same: [Q307.D, U304.4, PK_A1], source: "V4, 2 Dec 2026: A1 charge diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = PK_A1"}
+  - {same: [Q307.G, U304.5], source: "V4, 2 Dec 2026: A1 charge diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C308, a: U304.1, b: U304.6, min_uF: 0.1, source: "V4, 2 Dec 2026: A1 charge diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U304.3, CHG_BUS], max_ohm: 10000, source: "V4, 2 Dec 2026: A1 charge diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from CHG_BUS through its own 10 k (R316; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q325.S, U322.6, PK_A2], source: "V4, 2 Dec 2026: A2 discharge a diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = PK_A2"}
+  - {same: [Q325.D, U322.4, BAT_BANK], source: "V4, 2 Dec 2026: A2 discharge a diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = BAT_BANK"}
+  - {same: [Q325.G, U322.5], source: "V4, 2 Dec 2026: A2 discharge a diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C326, a: U322.1, b: U322.6, min_uF: 0.1, source: "V4, 2 Dec 2026: A2 discharge a diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U322.3, VLOAD], max_ohm: 10000, source: "V4, 2 Dec 2026: A2 discharge a diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from VLOAD through its own 10 k (R334; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q326.S, U323.6, PK_A2], source: "V4, 2 Dec 2026: A2 discharge b diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = PK_A2"}
+  - {same: [Q326.D, U323.4, BAT_BANK], source: "V4, 2 Dec 2026: A2 discharge b diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = BAT_BANK"}
+  - {same: [Q326.G, U323.5], source: "V4, 2 Dec 2026: A2 discharge b diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C327, a: U323.1, b: U323.6, min_uF: 0.1, source: "V4, 2 Dec 2026: A2 discharge b diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U323.3, VLOAD], max_ohm: 10000, source: "V4, 2 Dec 2026: A2 discharge b diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from VLOAD through its own 10 k (R335; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q327.S, U324.6, CHG_BUS], source: "V4, 2 Dec 2026: A2 charge diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = CHG_BUS"}
+  - {same: [Q327.D, U324.4, PK_A2], source: "V4, 2 Dec 2026: A2 charge diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = PK_A2"}
+  - {same: [Q327.G, U324.5], source: "V4, 2 Dec 2026: A2 charge diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C328, a: U324.1, b: U324.6, min_uF: 0.1, source: "V4, 2 Dec 2026: A2 charge diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U324.3, CHG_BUS], max_ohm: 10000, source: "V4, 2 Dec 2026: A2 charge diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from CHG_BUS through its own 10 k (R336; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q403.S, U405.6, P1_PK], source: "V4, 2 Dec 2026: dock 1 discharge a diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = P1_PK"}
+  - {same: [Q403.D, U405.4, BAT_BANK], source: "V4, 2 Dec 2026: dock 1 discharge a diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = BAT_BANK"}
+  - {same: [Q403.G, U405.5], source: "V4, 2 Dec 2026: dock 1 discharge a diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C410, a: U405.1, b: U405.6, min_uF: 0.1, source: "V4, 2 Dec 2026: dock 1 discharge a diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U405.3, VLOAD], max_ohm: 10000, source: "V4, 2 Dec 2026: dock 1 discharge a diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from VLOAD through its own 10 k (R421; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q404.S, U406.6, P1_PK], source: "V4, 2 Dec 2026: dock 1 discharge b diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = P1_PK"}
+  - {same: [Q404.D, U406.4, BAT_BANK], source: "V4, 2 Dec 2026: dock 1 discharge b diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = BAT_BANK"}
+  - {same: [Q404.G, U406.5], source: "V4, 2 Dec 2026: dock 1 discharge b diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C411, a: U406.1, b: U406.6, min_uF: 0.1, source: "V4, 2 Dec 2026: dock 1 discharge b diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U406.3, VLOAD], max_ohm: 10000, source: "V4, 2 Dec 2026: dock 1 discharge b diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from VLOAD through its own 10 k (R422; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q405.S, U407.6, CHG_BUS], source: "V4, 2 Dec 2026: dock 1 charge diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = CHG_BUS"}
+  - {same: [Q405.D, U407.4, P1_PK], source: "V4, 2 Dec 2026: dock 1 charge diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = P1_PK"}
+  - {same: [Q405.G, U407.5], source: "V4, 2 Dec 2026: dock 1 charge diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C412, a: U407.1, b: U407.6, min_uF: 0.1, source: "V4, 2 Dec 2026: dock 1 charge diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U407.3, CHG_BUS], max_ohm: 10000, source: "V4, 2 Dec 2026: dock 1 charge diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from CHG_BUS through its own 10 k (R423; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q433.S, U435.6, P2_PK], source: "V4, 2 Dec 2026: dock 2 discharge a diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = P2_PK"}
+  - {same: [Q433.D, U435.4, BAT_BANK], source: "V4, 2 Dec 2026: dock 2 discharge a diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = BAT_BANK"}
+  - {same: [Q433.G, U435.5], source: "V4, 2 Dec 2026: dock 2 discharge a diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C440, a: U435.1, b: U435.6, min_uF: 0.1, source: "V4, 2 Dec 2026: dock 2 discharge a diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U435.3, VLOAD], max_ohm: 10000, source: "V4, 2 Dec 2026: dock 2 discharge a diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from VLOAD through its own 10 k (R451; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q434.S, U436.6, P2_PK], source: "V4, 2 Dec 2026: dock 2 discharge b diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = P2_PK"}
+  - {same: [Q434.D, U436.4, BAT_BANK], source: "V4, 2 Dec 2026: dock 2 discharge b diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = BAT_BANK"}
+  - {same: [Q434.G, U436.5], source: "V4, 2 Dec 2026: dock 2 discharge b diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C441, a: U436.1, b: U436.6, min_uF: 0.1, source: "V4, 2 Dec 2026: dock 2 discharge b diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U436.3, VLOAD], max_ohm: 10000, source: "V4, 2 Dec 2026: dock 2 discharge b diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from VLOAD through its own 10 k (R452; calcs/pack_isolation_a2.md 1.2 first bullet)"}
+  - {same: [Q435.S, U437.6, CHG_BUS], source: "V4, 2 Dec 2026: dock 2 charge diode: lm74700-q1.md 2b row 6 ANODE (p.3): source of the external FET; calcs/pack_isolation_a2.md 1.2: ANODE = CHG_BUS"}
+  - {same: [Q435.D, U437.4, P2_PK], source: "V4, 2 Dec 2026: dock 2 charge diode: lm74700-q1.md 2b row 4 CATHODE (p.3): drain of the external FET; calcs/pack_isolation_a2.md 1.2: CATHODE = P2_PK"}
+  - {same: [Q435.G, U437.5], source: "V4, 2 Dec 2026: dock 2 charge diode: lm74700-q1.md 2b row 5 GATE (p.3); no part in the gate line (calcs/pack_isolation_a2.md 1.2 second bullet, p.23)"}
+  - {between: C442, a: U437.1, b: U437.6, min_uF: 0.1, source: "V4, 2 Dec 2026: dock 2 charge diode: lm74700-q1.md 2b row 1 VCAP (p.3): capacitor VCAP to ANODE, 0.1 uF minimum (section 4, p.5; p.17)"}
+  - {via_r: [U437.3, CHG_BUS], max_ohm: 10000, source: "V4, 2 Dec 2026: dock 2 charge diode: EN (lm74700-q1.md 2b row 3, p.3; floating = off, p.15) from CHG_BUS through its own 10 k (R453; calcs/pack_isolation_a2.md 1.2 first bullet)"}
 
 # ---------------------------------------------------------------------------------------------------------------
 # R15. Source per rail. Every net of the `rails` table (GND aside) needs at least one entry. The walk starts at the
@@ -619,12 +684,35 @@ relations:
 rail_sources:
   - {name: "always-on 3.3 V from its regulator", rail: "+3V3_AON", source: L701.2,
      source_text: "B07_always_on.yaml L701 role ('SW to the regulator output AON_3V3_REG') and JP701 role ('AON_3V3_REG to +3V3_AON, FITTED by default', REL-006); lm5163.md pin table (p.3)"}
+  # V4, 2 Dec 2026: this row is LEFT AS IT WAS and FAILS on purpose. Under V4 the charger output is on CHG_BUS and reaches VBAT_SYS only through a pack node (charge diode, pack node, discharge diode:
+  # calcs/pack_isolation_a2.md 1.1). PWR-004 / PWR-005 are worded for a charger on the battery bus and the owner has not ruled on that; the charger on a rail with no battery is critic H3, OPEN.
+  # No pass part was added to make it pass. The rows 'charger rail from the charger output' and 'pack node ... from the charger output' below check what V4 intends.
   - {name: "battery bus from the charger output", rail: VBAT_SYS, source: R102.2,
      source_text: "B01_charger.yaml JP101 role ('CHG_BAT to VBAT_SYS, FITTED by default', REL-006); PWR-004; bq25756.md Fig 7-1 (p.59): battery side of RBAT_SNS"}
-  - {name: "battery bus from the battery A header", rail: VBAT_SYS, source: J301.3, via: [Q301, Q302],
-     source_text: "calcs/battery_input_stage.md line 50: J301 circuit 3 -> F301 -> BATA_F -> Q301 -> HUB_RB_SRC -> Q302 -> BAT_BANK; then the bank shunt R501 (ina228.md; intended_links)"}
-  - {name: "bank node from the battery A header", rail: BAT_BANK, source: J301.3, via: [Q301, Q302],
-     source_text: "calcs/battery_input_stage.md line 50"}
+  # V4, 2 Dec 2026, CHANGED, for the owner to review: the two battery A rows below had via: [Q301, Q302]. Reason: the change list re-nets Q302.D from BAT_BANK to PK_A1 and puts the discharge diodes Q305 / Q306
+  # (source PK_A1, drain BAT_BANK) between the pack node and the bank (calcs/pack_isolation_a2.md 1.3 B03: 'Re-netted: Q302.D BAT_BANK -> PK_A1'; 1.1 diagram). The path the rows describe now runs through those FETs,
+  # so they are named as pass parts. Nothing is excepted: the row still fails if the stage FETs, the fuse or both discharge diodes are missing or not fitted. Direction is NOT seen by this walk (R12, R23 hold it).
+  - {name: "battery bus from the battery A header", rail: VBAT_SYS, source: J301.3, via: [Q301, Q302, Q305, Q306],
+     source_text: "calcs/battery_input_stage.md line 50: J301 circuit 3 -> F301 -> BATA_F -> Q301 -> HUB_RB_SRC -> Q302; then PK_A1 -> discharge diodes Q305 / Q306 -> BAT_BANK; then the bank shunt R501 (ina228.md; intended_links). V4, 2 Dec 2026, via CHANGED from [Q301, Q302]: the change list re-nets Q302.D from BAT_BANK to PK_A1 and puts the discharge diodes Q305 / Q306 (source PK_A1, drain BAT_BANK) between the pack node and the bank (calcs/pack_isolation_a2.md 1.3 B03 'Re-netted: Q302.D BAT_BANK -> PK_A1'; 1.1 diagram), so the path of this row now runs through them and they are named as pass parts. No exception: the row still fails without the fuse, the stage FETs or both discharge diodes"}
+  - {name: "bank node from the battery A header", rail: BAT_BANK, source: J301.3, via: [Q301, Q302, Q305, Q306],
+     source_text: "calcs/battery_input_stage.md line 50. V4, 2 Dec 2026, via CHANGED from [Q301, Q302]: the change list re-nets Q302.D from BAT_BANK to PK_A1 and puts the discharge diodes Q305 / Q306 (source PK_A1, drain BAT_BANK) between the pack node and the bank (calcs/pack_isolation_a2.md 1.3 B03 'Re-netted: Q302.D BAT_BANK -> PK_A1'; 1.1 diagram), so the path of this row now runs through them and they are named as pass parts. No exception: the row still fails without the fuse, the stage FETs or both discharge diodes"}
+  # V4, 2 Dec 2026, ADDED: the same walk for the other three packs, the charger rail, and the charger to every pack node (D-028 item 1: 'the solar panels should be able to charge all of them').
+  - {name: "bank node from the battery A2 header", rail: BAT_BANK, source: J321.3, via: [Q321, Q322, Q325, Q326],
+     source_text: "V4, 2 Dec 2026: second A stage, copy of the battery A row (calcs/pack_isolation_a2.md 1.3 stage-2 table; discharge diodes Q325 / Q326: source PK_A2, drain BAT_BANK)"}
+  - {name: "bank node from the dock 1 header", rail: BAT_BANK, source: J401.2, via: [Q402, Q401, Q403, Q404],
+     source_text: "V4, 2 Dec 2026: J401 circuit 2 (PORT+, connectors.md slot 2 lines 163, 164) -> port switch Q402 / Q401 -> shunt R401 -> P1_PK -> discharge diodes Q403 / Q404 -> BAT_BANK (calcs/pack_isolation_a2.md 1.1, 1.3 B04)"}
+  - {name: "bank node from the dock 2 header", rail: BAT_BANK, source: J431.2, via: [Q432, Q431, Q433, Q434],
+     source_text: "V4, 2 Dec 2026: as dock 1 (Q432 / Q431, R431, P2_PK, Q433 / Q434)"}
+  - {name: "charger rail from the charger output", rail: CHG_BUS, source: R102.2,
+     source_text: "V4, 2 Dec 2026: B01_charger.yaml JP101 role ('CHG_BAT to CHG_BUS ... FITTED by default', REL-006); calcs/pack_isolation_a2.md 1.3 B01 (JP101.2 VBAT_SYS -> CHG_BUS); bq25756.md Fig 7-1 (p.59): battery side of RBAT_SNS"}
+  - {name: "pack node A1 from the charger output", rail: PK_A1, source: R102.2, via: [Q307],
+     source_text: "V4, 2 Dec 2026: D-028 item 1 (the panels must charge ALL packs); calcs/pack_isolation_a2.md 1.1: CHG_BUS -> charge diode (Q307: source CHG_BUS, drain PK_A1) -> pack node"}
+  - {name: "pack node A2 from the charger output", rail: PK_A2, source: R102.2, via: [Q327],
+     source_text: "V4, 2 Dec 2026: as pack node A1 (Q327: source CHG_BUS, drain PK_A2)"}
+  - {name: "pack node dock 1 from the charger output", rail: P1_PK, source: R102.2, via: [Q405],
+     source_text: "V4, 2 Dec 2026: as pack node A1 (Q405: source CHG_BUS, drain P1_PK)"}
+  - {name: "pack node dock 2 from the charger output", rail: P2_PK, source: R102.2, via: [Q435],
+     source_text: "V4, 2 Dec 2026: as pack node A1 (Q435: source CHG_BUS, drain P2_PK)"}
   - {name: "switched load bus from the battery bus", rail: VLOAD, source: R501.2, via: [Q601, Q602],
      source_text: "lm74502.md line 149 (Figure 9-1 p.14): two back-to-back FETs between VIN and the load; B03_hub.yaml nets VBAT_SYS, HUB_LD_SRC, VLOAD"}
   - {name: "PV node from the PV header", rail: PV_POS, source: J201.3,
@@ -652,6 +740,14 @@ default_build:
   - {ref: JP1002, state: fitted,     source: "B10_pi.yaml JP1002 role: 'Pi buck output isolation link ... FITTED by default (REL-006)'"}
   - {ref: JP1201, state: fitted,     source: "B12_starlink.yaml JP1201 role: 'Fitted by default; the only path to J1201' (REL-006)"}
   - {ref: JP1203, state: open,       source: "B12_starlink.yaml JP1203 role: 'Starlink force-on jumper ... NORMALLY OPEN (REL-009)'"}
+  # V4, 2 Dec 2026: links of the pack-isolation change (calcs/pack_isolation_a2.md 4.2, level 0 row: 'JP101 fitted; JP103, JP104, JP302, JP322, JP401, JP431 open') and the loop bridge of the second A stage
+  - {ref: JP103,  state: not_fitted, source: "V4, 2 Dec 2026: B01_charger.yaml JP103 role: 'fallback level A link ... NOT FITTED'; calcs/pack_isolation_a2.md 4.2 level 0"}
+  - {ref: JP104,  state: not_fitted, source: "V4, 2 Dec 2026: B01_charger.yaml JP104 role: 'fallback level B link ... NOT FITTED'; calcs/pack_isolation_a2.md 4.2 level 0"}
+  - {ref: JP302,  state: not_fitted, source: "V4, 2 Dec 2026: B03_hub.yaml JP302 role: 'fallback level B link across the Dd pair of A1 ... NOT FITTED'; calcs/pack_isolation_a2.md 4.2 level 0"}
+  - {ref: JP322,  state: not_fitted, source: "V4, 2 Dec 2026: B03_hub.yaml JP322 role: as JP302 for A2; calcs/pack_isolation_a2.md 4.2 level 0"}
+  - {ref: JP401,  state: not_fitted, source: "V4, 2 Dec 2026: B04_ports.yaml JP401 role: 'fallback level B link across the Dd pair of P1 ... NOT FITTED'; calcs/pack_isolation_a2.md 4.2 level 0"}
+  - {ref: JP431,  state: not_fitted, source: "V4, 2 Dec 2026: B04_ports.yaml JP431 role: as JP401 for P2; calcs/pack_isolation_a2.md 4.2 level 0"}
+  - {ref: JP321,  state: open,       source: "V4, 2 Dec 2026: copy of the JP301 row for the second A stage. B03_hub.yaml JP321 role: 'loop bridge on the board, solder jumper, NORMALLY OPEN'"}
   # option parts of the charger
   - {ref: R122,   state: fitted,     source: "B01_charger.yaml R122 note: 'Drawn as the fitted one' (charger ON with a blank MCU); the choice itself is a Gate 1 decision (D-009 item 1)"}
   - {ref: R121,   state: not_fitted, source: "B01_charger.yaml R121 note: 'fit R121 or R122, never both, never neither'"}
@@ -686,6 +782,17 @@ default_build:
   - {ref: D1204,  state: fitted,     source: "B12_starlink.yaml D1204 role: 'TVS on the Starlink output at J1201' (REL-005)"}
   - {ref: D1202,  state: fitted,     source: "B12_starlink.yaml D1202 role: 'SL_IMON clamp to +3V3_AON'; calcs/gpio_map.md rule 2 (line 81)"}
   - {ref: D1203,  state: fitted,     source: "B12_starlink.yaml D1203 role: 'SL_VOUT_SENSE clamp to +3V3_AON'; calcs/gpio_map.md rule 2 (line 81)"}
+  # V4, 2 Dec 2026: protection parts of the pack-isolation change that must be there (calcs/pack_isolation_a2.md 1.3 fragments; none is marked dnp there)
+  - {ref: D107,   state: fitted,     source: "V4, 2 Dec 2026: B01_charger.yaml D107 role: 'CHG_BUS negative clamp'; calcs/pack_isolation_a2.md 1.3 B01, 4.3 (catches a reversed external source)"}
+  - {ref: R143,   state: fitted,     source: "V4, 2 Dec 2026: B01_charger.yaml R143 role: 'CHG_BUS bleed to GND'; calcs/pack_isolation_a2.md 1.3 B01 (removed only for fallback level A / B, 4.2)"}
+  - {ref: D306,   state: fitted,     source: "V4, 2 Dec 2026: B03_hub.yaml D306 role: 'pack-side clamp, bidirectional, BATA1_F to GND at J301'; calcs/pack_isolation_a2.md 1.3 B03, section 3"}
+  - {ref: D326,   state: fitted,     source: "V4, 2 Dec 2026: B03_hub.yaml D326 role: 'pack-side clamp of stage 2'; calcs/pack_isolation_a2.md 1.3 B03"}
+  - {ref: D302,   state: fitted,     source: "V4, 2 Dec 2026: B03_hub.yaml D302 role: 'leakage return on the pack node PK_A1 with a reversed pack'; calcs/pack_isolation_a2.md 1.3 ('D302 moves with them')"}
+  - {ref: D322,   state: fitted,     source: "V4, 2 Dec 2026: B03_hub.yaml D322 role: as D302 for PK_A2; calcs/pack_isolation_a2.md 1.3 stage-2 table"}
+  - {ref: D403,   state: fitted,     source: "V4, 2 Dec 2026: B04_ports.yaml D403 role: 'Schottky across the body diode of Q402'; calcs/pack_isolation_a2.md 1.4 (chosen row)"}
+  - {ref: D433,   state: fitted,     source: "V4, 2 Dec 2026: B04_ports.yaml D433 role: as D403 for dock 2; calcs/pack_isolation_a2.md 1.4"}
+  - {ref: D404,   state: fitted,     source: "V4, 2 Dec 2026: B04_ports.yaml D404 role: 'leakage return of P1_PK'; calcs/pack_isolation_a2.md 1.4 (INA186 inputs, -0.3 V limit)"}
+  - {ref: D434,   state: fitted,     source: "V4, 2 Dec 2026: B04_ports.yaml D434 role: as D404 for dock 2; calcs/pack_isolation_a2.md 1.4"}
 exactly_one_fitted:
   - {refs: [R121, R122], source: "bq25756.md pin table row 7 (p.3): 'CE pin must be pulled HIGH or LOW, do not leave floating'; B01_charger.yaml: 'fit R121 or R122, never both, never neither'"}
 
@@ -704,8 +811,8 @@ fallback_wiring:
   - {name: "charger dummy-load pads TP111 on the charger side of JP101", same: [TP111.1, JP101.1, R102.2],
      source: "B01_charger.yaml TP111 role ('pad 1 = CHG_BAT (charger output after R102, charger side of JP101)'); D-016 F7"}
   - {name: "charger dummy-load pads TP111 return", same: [TP111.2, GND], source: "B01_charger.yaml TP111 role ('pad 2 = GND')"}
-  - {name: "external-charger battery pads TP112 on the bus side of JP101 (STOP note, critic C1)", same: [TP112.1, JP101.2, R501.2],
-     source: "B01_charger.yaml TP112 role ('pad 1 = VBAT_SYS (battery-bus side of JP101)'); REL-007; ground truth 16.4"}
+  - {name: "external-charger battery pads TP112 on the charger rail CHG_BUS, battery side of JP101 (STOP note, critic C1)", same: [TP112.1, JP101.2, D107.K, CHG_BUS],
+     source: "B01_charger.yaml TP112 role ('pad 1 = CHG_BUS ... (battery side of JP101)'); REL-007; ground truth 16.4. V4, 2 Dec 2026, renamed: was 'on the bus side of JP101', same: [TP112.1, JP101.2, R501.2] with the role text 'pad 1 = VBAT_SYS'. calcs/pack_isolation_a2.md 1.3 (TP112.1 VBAT_SYS -> CHG_BUS) and 4.3 (under V4 a pad on VBAT_SYS would not charge anything; on CHG_BUS a reversed source is caught by D107, hence D107.K in the row). The pad must NOT be on VBAT_SYS any more"}
   - {name: "external-charger battery pads TP112 return (STOP note, critic C1)", same: [TP112.2, GND], source: "B01_charger.yaml TP112 role ('pad 2 = GND')"}
   - {name: "external-charger PV pads TP203 after the fuse (STOP note, critic C1)", same: [TP203.1, F201.2],
      source: "B02_pv_input.yaml TP203 role ('pad 1 = PV_POS (PV+ after the fuse F201 and the TVS D201)')"}
@@ -737,6 +844,55 @@ fallback_wiring:
   - {name: "load force-on series resistor R602 at EN/UVLO", same: [R602.1, U601.1], source: "B03_hub.yaml net LOAD_EN; lm74502.md pin table row 1 (p.3)"}
   - {name: "PV gate turn-off diode D203 across R201", same: [D203.A, Q201.G, R201.2], source: "B02_pv_input.yaml D203 role ('anode on the gate net, cathode on PV_POS'); calcs/pv_negative_surge.md section 6 option C"}
   - {name: "PV gate turn-off diode D203 cathode on PV+", same: [D203.K, R201.1, F201.2], source: "B02_pv_input.yaml D203 role"}
+  # V4, 2 Dec 2026: clamp, bleed, fallback links, enable test pads and pack-node parts of the pack-isolation change (calcs/pack_isolation_a2.md 1.3 fragments, 4.2). Drift guard, as the rows above.
+  - {name: "charger rail clamp D107 at the battery side of JP101", same: [D107.K, JP101.2], source: "V4, 2 Dec 2026: B01_charger.yaml D107 role ('anode GND, cathode CHG_BUS, at the battery side of JP101')"}
+  - {name: "charger rail clamp D107 return", same: [D107.A, GND], source: "V4, 2 Dec 2026: B01_charger.yaml D107 role"}
+  - {name: "charger rail bleed R143", same: [R143.1, JP101.2], source: "V4, 2 Dec 2026: B01_charger.yaml R143 role ('CHG_BUS bleed to GND')"}
+  - {name: "charger rail bleed R143 return", same: [R143.2, GND], source: "V4, 2 Dec 2026: B01_charger.yaml R143 role"}
+  - {name: "fallback level A link JP103 across the charge diode of A1: rail end", same: [JP103.1, Q307.S, JP101.2], source: "V4, 2 Dec 2026: B01_charger.yaml JP103 role ('CHG_BUS to PK_A1 (across the charge diode of A1)'); calcs/pack_isolation_a2.md 4.2 level A"}
+  - {name: "fallback level A link JP103 across the charge diode of A1: pack end", same: [JP103.2, Q307.D], source: "V4, 2 Dec 2026: as the rail end"}
+  - {name: "fallback level B link JP104: charger rail end", same: [JP104.1, JP101.2], source: "V4, 2 Dec 2026: B01_charger.yaml JP104 role ('CHG_BUS to VBAT_SYS'); calcs/pack_isolation_a2.md 4.2 level B"}
+  - {name: "fallback level B link JP104: system end of the bank shunt", same: [JP104.2, R501.2], source: "V4, 2 Dec 2026: as the rail end"}
+  - {name: "fallback level B link JP302 across the discharge pair of A1: pack end", same: [JP302.1, Q305.S], source: "V4, 2 Dec 2026: B03_hub.yaml JP302 role (pack node to BAT_BANK, across the Dd pair); calcs/pack_isolation_a2.md 4.2 level B"}
+  - {name: "fallback level B link JP302 across the discharge pair of A1: bank end", same: [JP302.2, Q305.D, R501.1], source: "V4, 2 Dec 2026: as the pack end"}
+  - {name: "fallback level B link JP322 across the discharge pair of A2: pack end", same: [JP322.1, Q325.S], source: "V4, 2 Dec 2026: B03_hub.yaml JP322 role (pack node to BAT_BANK, across the Dd pair); calcs/pack_isolation_a2.md 4.2 level B"}
+  - {name: "fallback level B link JP322 across the discharge pair of A2: bank end", same: [JP322.2, Q325.D, R501.1], source: "V4, 2 Dec 2026: as the pack end"}
+  - {name: "fallback level B link JP401 across the discharge pair of dock 1: pack end", same: [JP401.1, Q403.S], source: "V4, 2 Dec 2026: B04_ports.yaml JP401 role (pack node to BAT_BANK, across the Dd pair); calcs/pack_isolation_a2.md 4.2 level B"}
+  - {name: "fallback level B link JP401 across the discharge pair of dock 1: bank end", same: [JP401.2, Q403.D, R501.1], source: "V4, 2 Dec 2026: as the pack end"}
+  - {name: "fallback level B link JP431 across the discharge pair of dock 2: pack end", same: [JP431.1, Q433.S], source: "V4, 2 Dec 2026: B04_ports.yaml JP431 role (pack node to BAT_BANK, across the Dd pair); calcs/pack_isolation_a2.md 4.2 level B"}
+  - {name: "fallback level B link JP431 across the discharge pair of dock 2: bank end", same: [JP431.2, Q433.D, R501.1], source: "V4, 2 Dec 2026: as the pack end"}
+  - {name: "enable test pad TP308 on the EN pin of U302", same: [TP308.1, U302.3], source: "V4, 2 Dec 2026: block role of TP308 ('test pad on U302 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP309 on the EN pin of U303", same: [TP309.1, U303.3], source: "V4, 2 Dec 2026: block role of TP309 ('test pad on U303 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP310 on the EN pin of U304", same: [TP310.1, U304.3], source: "V4, 2 Dec 2026: block role of TP310 ('test pad on U304 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP328 on the EN pin of U322", same: [TP328.1, U322.3], source: "V4, 2 Dec 2026: block role of TP328 ('test pad on U322 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP329 on the EN pin of U323", same: [TP329.1, U323.3], source: "V4, 2 Dec 2026: block role of TP329 ('test pad on U323 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP330 on the EN pin of U324", same: [TP330.1, U324.3], source: "V4, 2 Dec 2026: block role of TP330 ('test pad on U324 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP405 on the EN pin of U405", same: [TP405.1, U405.3], source: "V4, 2 Dec 2026: block role of TP405 ('test pad on U405 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP406 on the EN pin of U406", same: [TP406.1, U406.3], source: "V4, 2 Dec 2026: block role of TP406 ('test pad on U406 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP407 on the EN pin of U407", same: [TP407.1, U407.3], source: "V4, 2 Dec 2026: block role of TP407 ('test pad on U407 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP435 on the EN pin of U435", same: [TP435.1, U435.3], source: "V4, 2 Dec 2026: block role of TP435 ('test pad on U435 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP436 on the EN pin of U436", same: [TP436.1, U436.3], source: "V4, 2 Dec 2026: block role of TP436 ('test pad on U436 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "enable test pad TP437 on the EN pin of U437", same: [TP437.1, U437.3], source: "V4, 2 Dec 2026: block role of TP437 ('test pad on U437 EN'; bring-up, test T13); calcs/pack_isolation_a2.md 1.2 first bullet"}
+  - {name: "leak return D302 on the pack node PK_A1", same: [D302.K, Q302.D, PK_A1], source: "V4, 2 Dec 2026: block role of D302 ('anode GND, cathode PK_A1'); calcs/pack_isolation_a2.md 1.3 / 1.4"}
+  - {name: "leak return D302 return", same: [D302.A, GND], source: "V4, 2 Dec 2026: block role of D302"}
+  - {name: "leak return D322 on the pack node PK_A2", same: [D322.K, Q322.D, PK_A2], source: "V4, 2 Dec 2026: block role of D322 ('anode GND, cathode PK_A2'); calcs/pack_isolation_a2.md 1.3 / 1.4"}
+  - {name: "leak return D322 return", same: [D322.A, GND], source: "V4, 2 Dec 2026: block role of D322"}
+  - {name: "leak return D404 on the pack node P1_PK", same: [D404.K, R401.1, P1_PK], source: "V4, 2 Dec 2026: block role of D404 ('anode GND, cathode P1_PK'); calcs/pack_isolation_a2.md 1.3 / 1.4"}
+  - {name: "leak return D404 return", same: [D404.A, GND], source: "V4, 2 Dec 2026: block role of D404"}
+  - {name: "leak return D434 on the pack node P2_PK", same: [D434.K, R431.1, P2_PK], source: "V4, 2 Dec 2026: block role of D434 ('anode GND, cathode P2_PK'); calcs/pack_isolation_a2.md 1.3 / 1.4"}
+  - {name: "leak return D434 return", same: [D434.A, GND], source: "V4, 2 Dec 2026: block role of D434"}
+  - {name: "pack-side clamp D306 after the fuse at J301", same: [D306.1, F301.2], source: "V4, 2 Dec 2026: B03_hub.yaml D306 role (pack-side clamp, fused pack + to GND); calcs/pack_isolation_a2.md 1.3 B03"}
+  - {name: "pack-side clamp D306 return", same: [D306.2, GND], source: "V4, 2 Dec 2026: B03_hub.yaml D306 role"}
+  - {name: "pack-side clamp D326 after the fuse at J321", same: [D326.1, F321.2], source: "V4, 2 Dec 2026: B03_hub.yaml D326 role (pack-side clamp, fused pack + to GND); calcs/pack_isolation_a2.md 1.3 B03"}
+  - {name: "pack-side clamp D326 return", same: [D326.2, GND], source: "V4, 2 Dec 2026: B03_hub.yaml D326 role"}
+  - {name: "Schottky D304 across the pack-side FET Q301 of the A1 stage: anode on the common source", same: [D304.A, Q301.S], source: "V4, 2 Dec 2026: block role of D304 (in parallel with the body diode of Q301; lm74502.md section 3, p.4: SRC within 0.3 V of VS)"}
+  - {name: "Schottky D304 across the pack-side FET Q301 of the A1 stage: cathode on the pack side", same: [D304.K, Q301.D], source: "V4, 2 Dec 2026: as the anode row"}
+  - {name: "Schottky D324 across the pack-side FET Q321 of the A2 stage: anode on the common source", same: [D324.A, Q321.S], source: "V4, 2 Dec 2026: block role of D324 (in parallel with the body diode of Q321; lm74502.md section 3, p.4: SRC within 0.3 V of VS)"}
+  - {name: "Schottky D324 across the pack-side FET Q321 of the A2 stage: cathode on the pack side", same: [D324.K, Q321.D], source: "V4, 2 Dec 2026: as the anode row"}
+  - {name: "Schottky D403 across the pack-side FET Q402 of dock 1: anode on the common source", same: [D403.A, Q402.S], source: "V4, 2 Dec 2026: block role of D403 (in parallel with the body diode of Q402; lm74502.md section 3, p.4: SRC within 0.3 V of VS)"}
+  - {name: "Schottky D403 across the pack-side FET Q402 of dock 1: cathode on the pack side", same: [D403.K, Q402.D], source: "V4, 2 Dec 2026: as the anode row"}
+  - {name: "Schottky D433 across the pack-side FET Q432 of dock 2: anode on the common source", same: [D433.A, Q432.S], source: "V4, 2 Dec 2026: block role of D433 (in parallel with the body diode of Q432; lm74502.md section 3, p.4: SRC within 0.3 V of VS)"}
+  - {name: "Schottky D433 across the pack-side FET Q432 of dock 2: cathode on the pack side", same: [D433.K, Q432.D], source: "V4, 2 Dec 2026: as the anode row"}
 
 # ---------------------------------------------------------------------------------------------------------------
 # R18. Connector current. amps = the terminal's rated current per circuit for the wire gauge used, from the maker's
@@ -748,16 +904,14 @@ connector_ratings:
   J1201: {part: "39-30-1020", amps: 10.5, source: "connectors.md line 171: HCS wire-to-board, 18 AWG, 2 circuit: 10.5 A (HCS-PS p.9); B12_starlink.yaml J1201 note (lead: 18 AWG). The net's 10.4 A is the breaker maximum; the design load is 5.00 A (calcs/starlink_direct.md 3.2)"}
   J401:  {part: "39-30-1020", amps: 12.5, source: "connectors.md line 170: HCS 45750 wire-to-board, 16 AWG, dual row 2 circuit: 12.5 A (HCS-PS p.9); line 631 (HCS 16 AWG terminals required)"}
   J431:  {part: "39-30-1020", amps: 12.5, source: "as J401"}
-  J1301: {part: "43045-0200", amps: 7.0,  source: "connectors.md line 310: Micro-Fit 2 circuit, wire-to-board, 20 AWG 7 A (UF3-PS p.8)"}
-  J1302: {part: "43045-0200", amps: 7.0,  source: "as J1301"}
   J1001: {part: "43045-1401", amps: 4.5,  source: "connectors.md slot 6 lines 324, 325: 24 circuit column, 20 AWG 4.5 A; 'No 14-circuit column exists: use the 24-circuit column as the safe figure' (UF3-PS p.8); two circuits carry the 5 V (line 328)"}
   J1401: {part: "BM05B-GHS-TBT", amps: 1.0, source: "connectors.md slot 7 table: JST GH current 1.0 A AC/DC, AWG 26 (GH p.1)"}
-  J1601: {part: "BM04B-GHS-TBT", amps: 1.0, source: "as J1401"}
 
 # ---------------------------------------------------------------------------------------------------------------
 # R19. Fuses. Every F part must be listed. amps = the value the calc uses; part = the series the calc names.
 fuses:
   F301: {amps: 10, part: "0891010", source: "datasheets/fuses_lowprofile.md line 132 (recommendation: option A, Littelfuse 0891010, 10 A) and line 38 (I2t 102 A2s); calcs/starlink_direct.md line 154 ('Each A pack has its own 10 A fuse 0891010'). SPEC and PRT-003 say 15 A: the 10 A is a PROPOSAL (B03_hub.yaml F301 role, D-012), not approved: this entry guards drift from the value the calcs were run with"}
+  F321: {amps: 10, part: "0891010", source: "V4, 2 Dec 2026: copy of F301 for the second A pack (calcs/pack_isolation_a2.md 1.3 stage-2 table: F321 = Littelfuse 0891010.NXS, 10 A); calcs/starlink_direct.md line 154 ('Each A pack has its own 10 A fuse 0891010'); datasheets/fuses_lowprofile.md lines 132, 38. Same PROPOSAL status as F301 (SPEC and PRT-003 say 15 A)"}
   F201: {amps: 10, part: "0451010", source: "requirements.json line 1045 ('PV fuse rated 10 A with DC voltage rating >= cold string Voc'); connectors.md line 529 (recommendation 0451010.MRL); calcs/charger_bq25756.md line 56 (ILIM at or below 80 % of the 10 A PV fuse)"}
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -793,18 +947,51 @@ accepted_open: []
 # ---------------------------------------------------------------------------------------------------------------
 # Expectations that could NOT be sourced from a repo file and are therefore not checked (printed by the script).
 not_covered:
-  - "Connector current for J201 (PV, 39-30-1060: no line for HCS 16 AWG in a 6-circuit housing was found in connectors.md; the block's '10 A' cites D-014 only), J301 (battery A, 39-30-1040 on 18 AWG leads: only the 16 AWG 4-circuit figure is on file, connectors.md line 236), J1801 (USB-C VBUS)"
+  - "Connector current for J201 (PV, 39-30-1060: no line for HCS 16 AWG in a 6-circuit housing was found in connectors.md; the block's '10 A' cites D-014 only), J301 and J321 (battery A1 / A2, 39-30-1040 on 18 AWG leads: only the 16 AWG 4-circuit figure is on file, connectors.md line 236), J1801 (USB-C VBUS)"
   - "Connector identity against the mix-up rule (INT-004: J401, J431 and J1201 are one part; critic H2), connector voltage rating, plating, terminal part numbers"
   - "Fuse voltage rating, interrupting rating and the fuse against what is behind it (F301 hot against the Starlink breaker maximum plus the Pi: critic H1; that table is asked of calcs/starlink_direct.md)"
   - "Whether a fallback works once used: the external charger on TP112 / TP203 (critic C1, STOP note), the TS option A levels with D105 below its knee (critic M2), the dish on the force-on jumper with no low-battery cut (critic M7)"
-  - "Timing parts other than C1205: LM74910 Cdvdt C1206, TPS56837 soft start, LM5163 RON R702, TPS16630 dVdT"
+  - "Timing parts other than C1205: LM74910 Cdvdt C1206, TPS56837 soft start, LM5163 RON R702"
   - "TVS parts (stand-off, clamp) against the pins behind them: calcs/pv_input.md, battery_side.md and derating.py own them; R22 covers zeners only"
   - "Protection parts not named in default_build (the list there is what the block notes call out; a protection part missing from both the netlist and that list is not seen)"
-  - "I2C pull-up value range on the env cable segment and on the Pi link (no sourced limit read; only bus A and the ID bus have one)"
-  - "I2C addresses of the off-board env sensors (BME688, SHTC3: NOT VERIFIED in calcs/i2c_map.md, no datasheet file)"
+  - "I2C pull-up value range on the Pi link (no sourced limit read; only bus A and the ID bus have one)"
   - "USB Type-C Rd value on CC1 / CC2 (R1801, R1802 are TBD: 'no source in the repo')"
   - "Port over-current trip in amps (INA186 gain and reference tolerance not read from a datasheet note for this rule; only the two threshold voltages are checked)"
   - "LM74502 OV pins U401.7 / U431.7 driven by the latch's Q-bar (a logic use of the OV comparator; no set-point to compute)"
-  - "TPS56837 MODE resistor R1001 and soft-start capacitor; LM5163 RON resistor R702; LM74910 CTMR, IMON scaling; TPS16630 dVdT, IMON scaling (value checks not written)"
+  - "TPS56837 MODE resistor R1001 and soft-start capacitor; LM5163 RON resistor R702; LM74910 CTMR, IMON scaling (value checks not written)"
   - "A lower limit for the always-on 3.3 V rail, and the +/-0.7 % VFB figure for junctions outside 0 to 85 C"
   - "Which Pi GPIO carries heartbeat and shutdown request ('not decided' in B10_pi.yaml)"
+  - "Pack isolation with one failed part (a shorted diode FET or a gate stuck high: critic 2026-12-02 pack_isolation_a2 H1), leakage between packs (no figure: D-026 has no requirement id, critic M10), the dock LM74502 with VS on the port side (SRC above VS, critic M3; R12 still holds the Figure 9-1 pairing Q401.D = U401.5 and FAILS), the charger on a rail with no battery (critic H3)"
+  - "Ideal-diode capacitors per controller: R9 holds the named capacitor on the right net with its minimum value, not its distance from the controller (placement); FET ratings and the EN resistor value below 10 k"
+  - "The NTC input of the second A pack: not in the netlist at all (B01 / B03 status lines)"
+
+# ---------------------------------------------------------------------------------------------------------------
+# R23. Pack isolation (V4, 2 Dec 2026; new rule). DECISIONS.md D-026 item 2: 'Packs must not be ABLE to charge each other ... a hardware guarantee, not a firmware
+# rule ... each pack feeds the loads through its own ideal diode and is charged through its own ideal diode, and no common bidirectional bus joins the
+# packs'; confirmed in D-028 item 1. The walk starts at each pack's + terminal and follows every fitted conducting part of the default build: links,
+# fuses, inductors, shunts and resistors of ANY value both ways; every FET and transistor both ways (taken as on) EXCEPT a listed ideal diode, which
+# conducts source to drain only and only if its controller is wired to it as listed; diodes anode to cathode. It stops at stop_nets. Reaching another
+# pack's + terminal is a FAIL. There is no accepted resistance: a path through resistors fails too.
+pack_isolation:
+  source: "DECISIONS.md D-026 item 2 and D-028 item 1; calcs/pack_isolation_a2.md 1.1 (circuit), 1.2 (controller pin table), 4.2 (level 0 = as built: 'no pack can charge another'); lm74700-q1.md section 2b (Table 5-1, p.3) and the gate-driver modes (p.14: reverse current protection, FET off, body diode blocks)"
+  stop_nets: [GND]
+  buses: [BAT_BANK, CHG_BUS, VBAT_SYS]
+  packs:
+    A1: {terminal: J301.3, node: PK_A1, source: "calcs/battery_input_stage.md pin table lines 82 to 85 (J301 circuit 3 = pack +)"}
+    A2: {terminal: J321.3, node: PK_A2, source: "calcs/pack_isolation_a2.md 1.3 stage-2 table (J321 = copy of J301)"}
+    P1: {terminal: J401.2, node: P1_PK, source: "connectors.md slot 2 lines 163, 164 (circuit 2 = PORT+)"}
+    P2: {terminal: J431.2, node: P2_PK, source: "as P1"}
+  # anode / cathode / gate = controller pin numbers (lm74700-q1.md 2b, Table 5-1 p.3: 6 ANODE, 4 CATHODE, 5 GATE). from / to = calcs/pack_isolation_a2.md 1.2 table.
+  ideal_diodes:
+    - {fet: Q305, ctrl: U302, anode: 6, cathode: 4, gate: 5, from: PK_A1, to: BAT_BANK}   # A1 discharge a
+    - {fet: Q306, ctrl: U303, anode: 6, cathode: 4, gate: 5, from: PK_A1, to: BAT_BANK}   # A1 discharge b
+    - {fet: Q307, ctrl: U304, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: PK_A1}   # A1 charge
+    - {fet: Q325, ctrl: U322, anode: 6, cathode: 4, gate: 5, from: PK_A2, to: BAT_BANK}   # A2 discharge a
+    - {fet: Q326, ctrl: U323, anode: 6, cathode: 4, gate: 5, from: PK_A2, to: BAT_BANK}   # A2 discharge b
+    - {fet: Q327, ctrl: U324, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: PK_A2}   # A2 charge
+    - {fet: Q403, ctrl: U405, anode: 6, cathode: 4, gate: 5, from: P1_PK, to: BAT_BANK}   # dock 1 discharge a
+    - {fet: Q404, ctrl: U406, anode: 6, cathode: 4, gate: 5, from: P1_PK, to: BAT_BANK}   # dock 1 discharge b
+    - {fet: Q405, ctrl: U407, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: P1_PK}   # dock 1 charge
+    - {fet: Q433, ctrl: U435, anode: 6, cathode: 4, gate: 5, from: P2_PK, to: BAT_BANK}   # dock 2 discharge a
+    - {fet: Q434, ctrl: U436, anode: 6, cathode: 4, gate: 5, from: P2_PK, to: BAT_BANK}   # dock 2 discharge b
+    - {fet: Q435, ctrl: U437, anode: 6, cathode: 4, gate: 5, from: CHG_BUS, to: P2_PK}   # dock 2 charge
