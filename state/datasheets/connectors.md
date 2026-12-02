@@ -246,6 +246,8 @@ Vertical Mega-Fit 76829-0002 (MEGA-V p.1 image): header 14.80 mm tall, 12.48 mm 
 
 ## Slot 4. Starlink output (30 V, 2.2 A): Micro-Fit 3.0 4 circuit right-angle, Molex 43045-0400
 
+**Correction, 2026-12-01 (slot text below not rewritten):** "+30 V, 2.2 A" is the plan before `state/DECISIONS.md` D-022 item 1; the output is now the switched battery bus (9.2 to 14.6 V) at a design current of 5.00 A, and one 20 AWG contact per pole is then 114 % of this header's derated 4.40 A (OVER): see `state/calcs/starlink_direct.md` section 4 and `state/intent/B12_starlink.yaml` J1201 (part not changed, rating OPEN).
+
 | Item | Value | Source |
 |---|---|---|
 | Part | 43045-0400: dual row right angle through-hole header, 4 ckt, finish A (tin), LCP 94V-0 black, brass terminals | UF3-RA p.1 chart and notes (image) |

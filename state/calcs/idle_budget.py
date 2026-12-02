@@ -9,6 +9,10 @@ a maximum and no typical, the maximum is used in both columns and the line says 
 
 Revised 2026-11-29 against the intent blocks as they stand after D-015 / D-016 / F-35 / F-36 (state/intent/B*.yaml, read-only).
 Revised again the same day for D-017 (battery A input stage redesigned, calcs/battery_input_stage.md) and F-39.
+
+Revised 2026-12-01 for D-022 item 1 (the 30 V Starlink boost is removed; CRITIC 2026-12-01 whole design, M3): the SL_BOOST_EN pull-down
+R1220 leaves the enable table, the "parts chosen" table follows state/intent/B12_starlink.yaml as it now stands (read-only), and one line
+OUTSIDE the totals says what a second battery A stage and the pack-isolation parts would add. Neither of those is decided; neither is counted.
 """
 import pathlib
 
@@ -51,6 +55,7 @@ ADS_PD = ("ADS1115 U465 in power-down between single-shot readings (new, D-018)"
           "datasheets/ads1115.md section 5 (p.6): power-down 0.5 uA typ, 2 uA max at 25 C, 5 uA max over temperature; 150 uA while converting (about 8 ms per reading at 128 SPS) is not counted")
 RAIL_ALWAYS += [NTC_OPEN, ADS_PD]
 # ADC pad clamps D1202 (SL_IMON) and D1203 (SL_VOUT_SENSE) = BAT54HT1G, cathode on +3V3_AON (intent B12_starlink.yaml, PROPOSED 2026-11-30).
+# Both STAY after D-022 (B12_starlink.yaml as revised 2026-12-01; starlink_direct.md 7.2).
 # With the Starlink off both lines sit at 0 V (R1205 + R1206 and R1227 to ground), so each diode is reverse biased by the full rail, always.
 # datasheets/bat54ht1g.md section 5: the only guaranteed leakage is 2 uA max at VR 25 V, 25 C (p.2). At 3.3 V, Figure 3 (p.3) [curve, typical]:
 # about 2 nA at 25 C, 0.25 uA at 85 C, 25 uA at 125 C. No maximum above 25 C or below 25 V.
@@ -58,9 +63,14 @@ BAT54_TYP = {25: 0.002, 85: 0.25, 125: 25.0}     # uA each, typical, at 3.3 V
 BAT54_MAX25 = 2.0                                # uA each, the 25 C / 25 V maximum
 CLAMPS = ("ADC clamp diodes D1202 + D1203, BAT54HT1G, 2 parts, reverse biased by the rail (new, parts chosen 2026-11-30)", 2 * BAT54_TYP[25], 2 * BAT54_MAX25,
           "datasheets/bat54ht1g.md section 5: typ column = 2 nA each at 3.3 V, 25 C (Fig. 3, p.3) [curve]; max column = the only guaranteed row, 2 uA each at 25 V, 25 C (p.2). "
-          "Hot: 0.25 uA each typical at 85 C [curve], no maximum (NOT FOUND). calcs/boost_lm5123.md section 13a")
+          "Hot: 0.25 uA each typical at 85 C [curve], no maximum (NOT FOUND). Both stay after D-022: intent B12_starlink.yaml D1202, D1203; calcs/starlink_direct.md 7.2")
 RAIL_ALWAYS += [CLAMPS]
-# Previous issue (before this revision), for the before / after lines: state/calcs/idle_budget.md as generated for D-018
+# Issue of 2026-11-30 (parts chosen that day, boost still present), for the before / after lines of the D-022 revision:
+# state/calcs/idle_budget.md as committed before this revision (git: the file at 9f6831b), rounded as printed there.
+PREV_1130 = {"typ": (262, 646), "worst": (532, 1226), "worst_poly": (1624, 2318),
+             "A": (472, 984, 2076), "B": (646, 1226, 2318), "C": (262, 532, 1624), "D": (436, 774, 1866)}   # typ, worst, worst + polymers
+N_PD_1130 = 17      # enable pull-downs in that issue (with R1220)
+# Issue before that, for the before / after lines of the 2026-11-30 revision: state/calcs/idle_budget.md as generated for D-018
 PREV = {"typ": (262, 646), "worst": (531, 1224), "worst_poly": (1623, 2316), "A": (472, 983), "B": (646, 1224), "C": (262, 531), "D": (436, 772)}
 
 # D302 (PMEG10010ELR, anode GND, cathode BAT_BANK) STILL EXISTS in B03_hub.yaml after D-017 (checked 2026-11-29: components D302, nets
@@ -134,7 +144,6 @@ PULLDOWNS = [
     ("PI_5V_EN", "R1007", "B10_pi.yaml", "low (Pi off)", "while the Pi is on"),
     ("PI_SHDN_REQ", "R1019", "B10_pi.yaml", "low", "during a shutdown request"),
     ("SL_SW_EN", "R1211", "B12_starlink.yaml", "low (Starlink off)", "while the Starlink is on"),
-    ("SL_BOOST_EN", "R1220", "B12_starlink.yaml", "low", "while the Starlink is on"),
     ("SP1_EN", "R1304", "B13_spares.yaml", "low", "while spare output 1 is on"),
     ("SP2_EN", "R1314", "B13_spares.yaml", "low", "while spare output 2 is on"),
     ("AM_EN", "R1402", "B14_audiomoth.yaml", "low", "while the AudioMoth port is on"),
@@ -143,6 +152,18 @@ PULLDOWNS = [
 ]
 PD_33 = (3.3 / PD_VAL * 1e6, 3.47 / PD_VAL * 1e6)                    # uA on the 3.3 V rail, typ / max rail
 PD_BAT = (0.333 * PD_33[0], 0.417 * PD_33[1])                        # uA at the battery, marginal
+
+# NOT IN THE NETLIST, NOT IN THE TOTALS (D-021 item 4, D-024, D-026 item 2): a second battery A input stage and the pack-isolation parts.
+# D-026 item 2 (1 Dec 2026, about 23:00) decides the CLASS of pack isolation (two-rail ideal diodes, "A1"); the circuit is still a proposal
+# (calcs/pack_isolation_a1.md, under review) and no block file has it. D-026 item 1: the boost may return if it fits; it would not change
+# the totals here (it sits behind the open Starlink switch in the idle state), only bring R1220 back into the enable table.
+# Second stage: the D-017 stage figure again (BAT_ALWAYS row 0: 68.6 / 91.4 uA, calcs/two_pack_a.md section 0 quoting battery_input_stage.md 4.8)
+# plus two more reverse-biased PMEG10010ELR at the ASSUMED hot maximum (two_pack_a.md 5.4: "two more reverse-biased diodes at the ASSUMED 7 uA
+# hot maximum each. The bus diode D302 is shared and not doubled").
+STAGE2 = (BAT_ALWAYS[0][1] + 2 * D302_TYP[25], BAT_ALWAYS[0][2] + 2 * D302_TYP[85] * D302_X)
+# Pack isolation, variant A1: results QUOTED from calcs/pack_isolation_a1.md section 7 (its table; it already contains the second stage). Not recomputed here.
+# case -> (today with the second stage: typ, worst, worst + polymers; A1 gated by VLOAD: typ, worst; A1 always enabled: typ, worst), uA
+ISO_A1 = {"A": ((541, 1089, 2181), (537, 1094), (701, 1361)), "B": ((715, 1331, 2423), (716, 1362), (1044, 1896))}
 
 # Battery A: PR-CU-R567, 84 Wh, 12.8 V 6.6 Ah (DECISIONS.md D-018; vendor page, not measured). Wing packs: LF-H1P6S4R2WRH-V1, 57.6 Wh each
 # (D-018); their capacity in Ah is 57.6 / 12.8 = 4.5 Ah [calc]. Kit = A + two wings = 199.2 Wh, 15.6 Ah.
@@ -177,7 +198,25 @@ L = ["# Idle budget: battery current with the Pi off (PWR-010)\n",
      "Generated by `state/calcs/idle_budget.py`. **Every number here is from datasheets and estimates; none is measured.** "
      "The conversion from 3.3 V current to battery current uses the estimate in `calcs/always_on.md` (no datasheet efficiency data exists at this operating point). "
      "State: night, no PV, Pi off, Starlink off, spare outputs off, AudioMoth and env port off, load disconnect open, MCU asleep.\n",
-     "## Changes in this revision (2026-11-30, parts chosen the same day: `state/OPEN_PARTS.md`)\n",
+     "## Changes in this revision (2026-12-01, D-022 item 1: the 30 V Starlink boost is removed)\n",
+     "Asked for by the whole-design review (`state/CRITIC/2026-12-01_whole_design.md`, M3: \"one battery stage, boost present\"). Block file read: `state/intent/B12_starlink.yaml` as revised on 2026-12-01 (read-only).\n",
+     "1. **What the boost had in this budget: nothing in the totals.** The idle state has the Starlink switch open, so SL_VIN and everything behind it sat at 0 V: the LM5123, its capacitors (ceramics and the polymers C1213, C1234, C1235) "
+     "and its dividers never had a row, and none is removed (`starlink_direct.md` 7.2: \"LM5123 behind the open switch: 0\"). The LM74910 has no row either: its supply is VLOAD, which is dead with the load disconnect open.",
+     f"2. **Removed: R1220, the SL_BOOST_EN pull-down**, from the enable table ({len(PULLDOWNS)} pull-downs now, {N_PD_1130} before). It drew nothing in the idle state (net low); while the dish is on, the board draws {PD_BAT[0]:.0f} / {PD_BAT[1]:.0f} uA less at the battery.",
+     "3. **Kept: the two ADC clamps D1202, D1203** (both stay in B12). **Re-pointed in the \"parts chosen\" table, still 0 V across them in idle and still not counted:** D1201 (SS54) is now on SL_OUT at J1201; "
+     "D1204 is now an SMDJ16A (was 5.0SMDJ36A); the boost sense resistor R1212 is gone from the series-element row; C1209 (4.7 uF, SL_OUT) added to the list.",
+     f"4. **Totals, before -> after (uA at the battery):** " + "; ".join(
+         f"case {c_} typical {PREV_1130[c_][0]} -> {res[c_][2]:.0f}, worst {PREV_1130[c_][1]} -> {res[c_][3]:.0f}, worst with the polymers {PREV_1130[c_][2]} -> {res[c_][3] + poly:.0f}" for c_ in "ABCD")
+     + f". **Change: {max(abs(res[c_][2] - PREV_1130[c_][0]) for c_ in 'ABCD'):.0f} uA typical, {max(abs(res[c_][3] - PREV_1130[c_][1]) for c_ in 'ABCD'):.0f} uA worst (rounding of the printed figures only).** "
+     f"Against the 1 mA of PWR-010: typical {typ_lo:.0f} to {typ_hi:.0f} uA, inside; worst without the polymers {w_lo:.0f} to {w_hi:.0f} uA, case B over; worst with the polymers {w_lo + poly:.0f} to {w_hi + poly:.0f} uA, every case over. "
+     "**The PWR-010 verdict is unchanged: not shown to pass; not marked.**",
+     f"5. **NOT in the totals, because not in the netlist (D-021 item 4; D-024; D-026 item 2 decides the isolation class, the circuit is still a proposal):** a second battery A input stage would add {STAGE2[0]:.1f} uA typical / {STAGE2[1]:.1f} uA maximum "
+     f"(case A {res['A'][2] + STAGE2[0]:.0f} / {res['A'][3] + STAGE2[1]:.0f} uA, over the line on the worst column); the pack-isolation parts move case A to {ISO_A1['A'][1][0]} / {ISO_A1['A'][1][1]} uA if gated, "
+     f"{ISO_A1['A'][2][0]} / {ISO_A1['A'][2][1]} uA if always enabled. New section \"Not in the netlist, not counted\" below, from `two_pack_a.md` section 0 and `pack_isolation_a1.md` section 7.",
+     "5a. **D-026 item 1 (1 Dec 2026, about 23:00): the boost may come back if a passing floorplan has room.** If it does, R1220 returns to the enable table and the totals stay as they are: in the idle state the boost sits behind the open Starlink switch at 0 V.",
+     "6. **Not updated here (outside this revision's scope, flagged):** item 8 and item 9 of \"What this says\" still use battery A = PR-CU-R567, 84 Wh (D-018). D-021 item 1 and D-022 item 5 make battery A two LF-H packs; "
+     "the autonomy table for that is in `two_pack_a.md` 5.4, not here.\n",
+     "## Changes in the revision of 2026-11-30 (parts chosen the same day: `state/OPEN_PARTS.md`)\n",
      f"1. **Added on the 3.3 V rail: the two ADC clamp diodes D1202, D1203 (BAT54HT1G)**, {CLAMPS[1]:.3f} uA typ / {CLAMPS[2]:.0f} uA max on the rail, {0.333 * CLAMPS[1]:.3f} / {0.417 * CLAMPS[2]:.1f} uA at the battery. "
      "They were in the NOT FOUND list as \"no part, no datasheet\". The maximum is the sheet's only guaranteed row (25 V, 25 C); hot there is a typical curve only.",
      "2. **Checked and not added (0 V across them in the idle state):** SS54 at D1201 (SL_VIN, behind the LM74910 switch) and at D1301 / D1302 (spare outputs, behind the TPS16630s); "
@@ -243,12 +282,13 @@ L += ["",
       "|---|---|---|---|---|",
       f"| BAT54HT1G, D1202 / D1203 | anode SL_IMON / SL_VOUT_SENSE, cathode +3V3_AON (`B12_starlink.yaml`) | the whole rail, reverse, always (lines at 0 V with the Starlink off) | **yes, new row:** {CLAMPS[1]:.3f} / {CLAMPS[2]:.0f} uA on the rail | "
       f"{BAT54_TYP[25]*1e3:.0f} nA typ at 25 C, {BAT54_TYP[85]} uA typ at 85 C each [curve]; {BAT54_MAX25:.0f} uA max at 25 V, 25 C (`bat54ht1g.md`) |",
-      "| SS54, D1201 | anode GND, cathode SL_VIN (`B12_starlink.yaml`: \"0 V with SL_SW_EN low\", behind Q1202) | 0 V | no | not given at 14.6 V; 1 mA (25 C) / 50 mA (100 C) at 40 V (`ss54.md`): an on-state loss, `boost_lm5123.md` section 13a |",
+      "| SS54, D1201 | anode GND, cathode SL_OUT at J1201 since D-022 (`B12_starlink.yaml`; it was on SL_VIN). SL_OUT is behind Q1202 and the link JP1201; SL_VIN is \"0 V with SL_SW_EN low\" | 0 V | no | not given at 14.6 V; 1 mA (25 C) / 50 mA (100 C) at 40 V (`ss54.md`): an on-state loss, `starlink_direct.md` 7.1 |",
       "| SS54, D1301 / D1302 | anode GND, cathode SP1_OUT / SP2_OUT (`B13_spares.yaml`), behind U1301 / U1302 | 0 V with the outputs off (and VLOAD dead in this state) | no | same figures; `spares.md` section 6.1 |",
-      "| 5.0SMDJ36A, D1204 | cathode SL_OUT at J1201 (`B12_starlink.yaml`) | 0 V | no | 2 uA max at 36 V (`5.0smdj36a.md`), only while the output is on |",
+      "| SMDJ16A, D1204 (since D-022; was 5.0SMDJ36A) | cathode SL_OUT at J1201 (`B12_starlink.yaml`) | 0 V | no | 2 uA max at its 16 V stand-off (`tvs_bat_smdj16a.md` section 5, p.2), only while the output is on |",
+      "| HMK325C7475KN-TE, C1209 (4.7 uF ceramic kept on SL_OUT, D-022) | SL_OUT to GND (`B12_starlink.yaml`) | 0 V | no | ceramic: no leakage figure in any file (NOT FOUND) |",
       "| 10TPB150ML, C1403 | AM_VBUS to GND (`B14_audiomoth.yaml`), output side of U1401 (TPS2553), whose input is +5V_PI | 0 V: the Pi rail is off, and U1401 is off | **no: not powered in idle** | 150 uA max after 5 min at rated voltage (`10tpb150ml.md`), only while the AudioMoth port is on |",
       "| BSC014N06NS, Q401 / Q402 / Q431 / Q432 | port switches, bus side drain on the bus through the shunt (`B04_ports.yaml`) | bus voltage across Q401 / Q431 with the port off | already in \"Two port controllers, off, + FET leakage\": unchanged | 1 uA max at 25 C, 10 uA typ / 100 uA max at 125 C, at 60 V (`bsc014n06ns.md`); nothing at 60 C |",
-      "| CSS2H-2512 links and sense resistors (JP101, JP1002, JP1201, R1201), WSLP2512 (R1212) | series elements | - | no leakage path | - |",
+      "| CSS2H-2512 links and sense resistors (JP101, JP1002, JP1201, R1201) | series elements; the boost sense resistor R1212 (WSLP2512) is gone with D-022 | - | no leakage path | - |",
       "| KT-0603R, D1802 | status LED from LED_STATUS through R1805 (`B08_mcu.yaml`) | 0 V with the MCU asleep and the pin low | no | 0.9 to 1.5 mA while lit (`OPEN_PARTS.md` section 6) |",
       "| ADS1115, U465 | wing NTC converter on +3V3_AON | powered | already present (power-down row), unchanged | - |",
       "| PESD24VL1BA (four, dock NTC lines) | PROPOSED but NOT in the netlist (`OPEN_PARTS.md` section 7) | would sit on lines fed from +3V3_AON through 47 k | not counted | 1 nA typ / 50 nA max each at 24 V, 25 C (`OPEN_PARTS.md` section 7, from `pesd24vl1ba.md`): at most 0.2 uA for four if they are added |",
@@ -270,7 +310,7 @@ L.append(f"With the switched FB leg left on, add {FB_LEG[1]:.0f} uA (typ) / {FB_
          "Every other enable pull-down is on a net that rests low in this state and draws nothing (section \"Enable pull-downs\" below).")
 L += ["",
       f"## Enable pull-downs ({PD_VAL/1e3:g} k since F-40): which carry current, and when\n",
-      f"All 17 are {PD_VAL/1e3:g} k in the block files (`PHASE1_FINDINGS.md` F-40; values as read by `calcs/gpio_map.py`). A pull-down takes current only while the MCU drives its net high: "
+      f"All {len(PULLDOWNS)} are {PD_VAL/1e3:g} k in the block files ({N_PD_1130} before D-022: R1220 on SL_BOOST_EN went with the boost) (`PHASE1_FINDINGS.md` F-40; values as read by `calcs/gpio_map.py`). A pull-down takes current only while the MCU drives its net high: "
       f"3.3 V / {PD_VAL/1e3:g} k = {PD_33[0]:.0f} uA on the 3.3 V rail ({PD_33[1]:.0f} uA at 3.47 V), which is {PD_BAT[0]:.0f} uA typ / {PD_BAT[1]:.0f} uA pessimistic at the battery "
       f"(conversion 0.333 / 0.417, `calcs/always_on.md`) [calc]. With 8.2 k it was {0.333*3.3/8.2e3*1e6:.0f} / {0.417*3.47/8.2e3*1e6:.0f} uA, with 10 k {0.333*3.3/10e3*1e6:.0f} / {0.417*3.47/10e3*1e6:.0f} uA.\n",
       "| Net | Pull-down | Block file | Level in the idle state of this file | Driven high by the MCU | Battery current while high, typ / max (uA) |",
@@ -278,7 +318,7 @@ L += ["",
 for net, ref, fn, idle, when in PULLDOWNS:
     L.append(f"| {net} | {ref} | `{fn}` | {idle} | {when} | {PD_BAT[0]:.0f} / {PD_BAT[1]:.0f} |")
 L += ["",
-      "- **In the idle state of this file (night, no PV, Pi off, loads off, load disconnect open, MCU asleep) no MCU pin drives an enable net high: the 17 pull-downs add 0 uA.** "
+      f"- **In the idle state of this file (night, no PV, Pi off, loads off, load disconnect open, MCU asleep) no MCU pin drives an enable net high: the {len(PULLDOWNS)} pull-downs add 0 uA.** "
       "This rests on firmware (and on the MCU's sleep state keeping its outputs low), not on hardware.",
       f"- **Nets that can be high in a night state, each {PD_BAT[0]:.0f} / {PD_BAT[1]:.0f} uA at the battery:** "
       "(1) CHG_CE_N if firmware holds the charger disabled (conditional line above); "
@@ -300,6 +340,24 @@ contrib += [(n, t, m, "battery") for n, t, m, s in BAT_ALWAYS]
 contrib.append(("3.3 V converter's own no-load input current (the fit's constant term)", 23, 43, "battery"))
 contrib.sort(key=lambda x: -x[2])
 L += ["",
+      "## Not in the netlist, not counted: second battery A stage and pack isolation\n",
+      "**None of this is in the totals above or in the verdict below.** Neither circuit is in a block file. D-021 item 4 (two battery A inputs) is not applied; D-024 with D-026 item 2 decides that packs must not be able to charge each other and names the class (two-rail ideal diodes, A1), "
+      "but the circuit is still a proposal under review (`pack_isolation_a1.md`). The line is here so that the totals are not read as final.\n",
+      "| What | Adds or gives (uA at the battery) | Case A typ / worst (line: 1000) | Case B typ / worst | Source |",
+      "|---|---|---|---|---|",
+      f"| Second battery A input stage, same circuit as the first (D-017) | +{BAT_ALWAYS[0][1]} typ / +{BAT_ALWAYS[0][2]} max for the stage, + two reverse-biased diodes at {2 * D302_TYP[25]:.3f} typ / {2 * D302_TYP[85] * D302_X:.0f} (ASSUMED hot maximum) = +{STAGE2[0]:.1f} / +{STAGE2[1]:.1f} | "
+      f"{res['A'][2] + STAGE2[0]:.0f} / **{res['A'][3] + STAGE2[1]:.0f}** ({'OVER' if res['A'][3] + STAGE2[1] > LIMIT else 'inside'}); with the polymers {res['A'][3] + STAGE2[1] + poly:.0f} | "
+      f"{res['B'][2] + STAGE2[0]:.0f} / **{res['B'][3] + STAGE2[1]:.0f}** ({'OVER' if res['B'][3] + STAGE2[1] > LIMIT else 'inside'}); with the polymers {res['B'][3] + STAGE2[1] + poly:.0f} | "
+      "`two_pack_a.md` section 0 (stage figure, from `battery_input_stage.md` 4.8) and 5.4 (the diodes; its table has 541 / 1089 / 2181 and 715 / 1331 / 2423; a difference of 1 uA is rounding) [calc here from the same inputs] |",
+      f"| Pack isolation, variant A1, on top of the second stage, diode controllers **gated by VLOAD** | as quoted | {ISO_A1['A'][1][0]} / **{ISO_A1['A'][1][1]}** ({'OVER' if ISO_A1['A'][1][1] > LIMIT else 'inside'}); polymers no longer on the battery at night | "
+      f"{ISO_A1['B'][1][0]} / **{ISO_A1['B'][1][1]}** ({'OVER' if ISO_A1['B'][1][1] > LIMIT else 'inside'}) | `pack_isolation_a1.md` section 7, QUOTED, not recomputed |",
+      f"| the same, diode controllers **always enabled** | as quoted | {ISO_A1['A'][2][0]} / **{ISO_A1['A'][2][1]}** ({'OVER' if ISO_A1['A'][2][1] > LIMIT else 'inside'}) | "
+      f"{ISO_A1['B'][2][0]} / **{ISO_A1['B'][2][1]}** ({'OVER' if ISO_A1['B'][2][1] > LIMIT else 'inside'}) | `pack_isolation_a1.md` section 7, QUOTED |",
+      "",
+      "- `pack_isolation_a1.md` section 7 takes the charger's battery pins (17 / 34 uA) and the four polymers (up to 1092 uA) off the battery at night and adds, per connected pack, a diode controller in shutdown or enabled, two CATHODE pin currents and the blocking FET's leakage: its own list, not repeated here.",
+      "- A second-pack temperature input on the ADS1115 would add about 19 uA typical at the battery (`two_pack_a.md` 5.4): also not counted.",
+      "- With either addition the worst column of case A is over the 1 mA line; typical figures stay under it except case B with the isolation parts always enabled.",
+      "",
       "## Is the 1 mA line (PWR-010) met?\n",
       f"- **Typical: yes for everything that has a typical figure** ({typ_lo:.0f} to {typ_hi:.0f} uA, {100*typ_lo/LIMIT:.0f} to {100*typ_hi/LIMIT:.0f} % of the line). "
       "**But the four polymer capacitors have no typical leakage figure at all** (`bulk_caps.md` NOT FOUND list), so a typical total for the board as drawn cannot be stated from datasheets.",
@@ -383,10 +441,20 @@ L += ["",
       "- Whether the BQ25756 ICHG pin is biased with no PV (decides if Q106's leakage flows at night).",
       "- A ceramic-only capacitor count from `bulk_caps.md` (no DC-bias curve for its 22 uF 25 V part); leakage or insulation resistance of the CL31B106KBHNNNE.",
       "- BAT54HT1G (D1202, D1203): a maximum leakage at 3.3 V, or at any temperature above 25 C (`bat54ht1g.md` section 12). The part and a 25 C figure are now in the budget.",
-      "- SS54 leakage at 14.6 V at any temperature (`ss54.md` section 12): not an idle item, but it is the on-state figure for the Starlink input and the spare outputs.",
+      "- SS54 leakage at 14.6 V at any temperature (`ss54.md` section 12): not an idle item, but it is the on-state figure for the Starlink output (D1201 on SL_OUT since D-022) and the spare outputs.",
       "- The packs' own self-discharge and protection-board drain (PR-CU-R567, LF-H1P6S4R2WRH-V1); usable capacity between the firmware's 11.0 V cut and the 8 V cut-off.",
       "- The wing NTC part and its beta (the 70 C resistance used for the maximum column is from B = 3380, ASSUMED in `wing_ntc.md`).",
       ]
+# The quoted "today with the second stage" figures of pack_isolation_a1.md section 7 must agree with this file's own sums, or the quote is stale.
+for c_ in "AB":
+    q = ISO_A1[c_][0]
+    assert abs(res[c_][2] + STAGE2[0] - q[0]) <= 1 and abs(res[c_][3] + STAGE2[1] - q[1]) <= 1 and abs(res[c_][3] + STAGE2[1] + poly - q[2]) <= 1, \
+        f"case {c_}: this file gives {res[c_][2] + STAGE2[0]:.1f} / {res[c_][3] + STAGE2[1]:.1f} / {res[c_][3] + STAGE2[1] + poly:.1f}, pack_isolation_a1.md section 7 quotes {q}"
+# No pull-down may be listed whose resistor is not in its block file (read-only check; R1220 left B12 with D-022).
+import re as _re
+for net_, ref_, fn_, *_ in PULLDOWNS:
+    txt_ = (pathlib.Path(__file__).resolve().parent.parent / "intent" / fn_).read_text()
+    assert _re.search(r"^\s*" + ref_ + r": \{", txt_, _re.M), f"{ref_} ({net_}) is not in {fn_}"
 (pathlib.Path(__file__).parent / "idle_budget.md").write_text("\n".join(L) + "\n")
 i0 = L.index("## Is the 1 mA line (PWR-010) met?\n")
 print("\n".join(L[i0:i0 + 4]))

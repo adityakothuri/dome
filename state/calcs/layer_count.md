@@ -31,3 +31,121 @@ If (1) fails on 4 layers, the answer is 6 layers and the schedule risk is report
 
 ## Stack-up named
 JLC04161H-7628, 1.6 mm, as created by the project template. USB pair impedance: 90 ohm differential on the top layer over inner 1; track width and gap from JLCPCB's impedance calculator for this stack at layout time (not from memory). The pair is short: Pi USB header to the AudioMoth USB-C socket, both in or beside the MCU region, and the RP2350's own pair to the service socket.
+
+## Revision 2026-12-02: without the Starlink boost
+
+Status: PROPOSED for Gate 1; PLC-005 is not marked. Written by hand in the overnight session of 1 to 2 Dec 2026 (this file has no generator script; `git log` shows two hand-written commits, 7eff52e and 4ff3b14). Asked for by `state/CRITIC/2026-12-01_whole_design.md` M3 ("`layer_count.md` argues 4 layers partly from the boost"). Everything above this heading is the text of 29 Nov and is kept as history; where the two disagree, this section is the current one. [calc] = my arithmetic from numbers in the named file. NOT ON FILE = no file in this repo gives the number; nothing is filled in from memory.
+
+Files used: `state/DECISIONS.md` D-022, D-026; `state/intent/_shared.yaml`; `state/intent/B12_starlink.yaml` (as revised in commit 9f6831b); `state/calcs/trace_widths.md`; `out/V6_D96_check.txt` (written 1 Dec 22:14); `state/datasheets/bq25756.md`, `bq25756evm.md`, `tps56837.md`, `lm5163.md`, `rp2350a.md`, `rp2350b.md`; `state/calcs/charger_bq25756.md`, `pi_rail.md`, `always_on.md`, `boost_lm5123.md`, `gpio_map.md`; `state/calcs/thermal.md` as re-run without the boost on 1 Dec (commit 90a2005; lines 297, 314, 393 to 405); `kicad/dome-a-core/dome-a-core.kicad_pcb` (stack-up).
+
+### R0. What has changed since the text above
+
+| Then (29 Nov) | Now | Source |
+|---|---|---|
+| Three converters: charger, 66 W boost, Pi buck | The boost is removed; the dish runs from the switched battery bus. The boost "may be added" back only if a passing floorplan has room | D-022 item 1; D-026 item 1; `B12_starlink.yaml` |
+| "6 layers is the fallback, not dismissed" | 6 layers is ruled out by the owner. That sentence, the whole section "What 6 layers would add", and "if (1) fails on 4 layers, the answer is 6 layers" are void | D-022 item 4 |
+| Parts could go under the board (coin-cell holder on the bottom) | One-sided assembly: every part on top, "underside boxes 0 mm2" | D-022 item 3; `V6_D96_check.txt` line "fill" |
+| Board 70 x 100 mm | Outline V6: band 174 x 96 mm plus legs round the Pi, 22,358 mm2 | `V6_D96_check.txt` line 2 |
+| "48 used GPIOs" | 46 used, 2 spare | `gpio_map.md` (re-run 1 Dec) |
+| No layout to count | One layout candidate with every bus and signal lane drawn per layer: `layout_V6_D96.json`. **It is not an approved floorplan: its check ends "RESULT V6_D96: FAIL (corridors, shared nets)".** It has two battery inputs (not in the netlist yet) and no pack-isolation parts (D-026 item 2) | `V6_D96_check.txt` last lines; `state/PROGRESS.md` line 146 |
+| "on a 1.6 mm 2-layer board the pair would be about 1 mm wide per track" | Withdrawn: that figure has no source on file (R3 item 6) | - |
+| "4.2 mm per layer at 15 A" | `trace_widths.md` says about 3 mm on each of two layers (its formula is not linear in current); in V6_D96 the 15 A lane is drawn 8.30 mm on one layer | `trace_widths.md` "What this says"; `V6_D96_check.txt` "module power lanes" |
+
+### R1. What switches and what carries current on the board as it now is
+
+| Item | Current | Switching frequency | Source |
+|---|---|---|---|
+| Charger BQ25756, four-FET buck-boost: switch nodes and inductor | 13.2 A (required saturation current; worst peak 10.6 A) | 250 kHz (212 to 288) | `trace_widths.md` row 5; `charger_bq25756.md` lines 128, 142 |
+| Pi buck TPS56837 | 5 A out; valley limit 6 / 7.2 / 8.5 A | 500 kHz | `_shared.yaml` +5V_PI; `pi_rail.md` line 37 |
+| Always-on LM5163 | 0.15 A rail | 301 kHz | `_shared.yaml` +3V3_AON; `always_on.md` line 61 |
+| RP2350 core regulator | NOT ON FILE in these calcs | NOT ON FILE in these calcs | named as switch node MCU_VREG_LX in `V6_D96_check.txt` |
+| **Gone:** LM5123 boost | 7.5 A input, 2.2 A at 30 V out | 434.6 kHz | `trace_widths.md` rows 7 and 10 (stale rows, that file is not re-run here); `boost_lm5123.md` line 74 |
+| DC buses | GND 15 A, BAT_BANK 15 A, VBAT_SYS 15 A, VLOAD 12 A, PV_POS 7.3 A, +5V_PI 5 A | - | `_shared.yaml` |
+| Starlink path, now DC at bus voltage | 8.0 A declared on SL_CD, SL_SNS, SL_VIN, SL_OUT; the layout candidate sizes these for 6.0 A | - | `B12_starlink.yaml` nets; `V6_D96_check.txt` rows VLOAD_SL, SL_VIN |
+
+The switch nodes the checker finds are AON_SW, CHG_SW1, CHG_SW2, MCU_VREG_LX and PI_SW (`V6_D96_check.txt`, "switch nodes found"). Point 1 of the old text ("the charger and the boost each switch more than 10 A at 250 to 440 kHz") is now true of the charger only. The board still has two converters of 5 A or more (charger, Pi buck) and a QFN-80 microcontroller, which is the case the ground truth names in section 19.5.
+
+### R2. What each layer carries
+
+Stack as stored in the board file (`dome-a-core.kicad_pcb`, stack-up block): F.Cu 0.035 mm; prepreg 0.2104 mm; In1.Cu 0.0152 mm; core 1.065 mm; In2.Cu 0.0152 mm; prepreg 0.2104 mm; B.Cu 0.035 mm. The name JLC04161H-7628 is the old text's; it is not written in the board file.
+
+Counted from the "bus paths" list of `V6_D96_check.txt` (75 corridors; one line each with layer, needed width, narrowest width, length, current). Areas are narrowest width x length, summed [calc]; the file's own figure for the top is 1,791 mm2, mine 1,790.
+
+| Layer | Corridors | Of them 1 A or more | Small-signal lanes | Drawn area, share of 22,358 mm2 [calc] | What is on it |
+|---|---|---|---|---|---|
+| Top, 0.035 mm | 16 | 15, 307.4 mm in all | 1, 8.8 mm | 1,790 mm2, 8.0 % | Every part (boxes 13,130 mm2 = 58.7 % of the board; 66.7 % with the corridors). PV_POS 7.3 A, 7.00 mm wide. Bank to port feeds 12 A, 6.25 and 6.75 mm. Battery leads 7 A, 3.0 to 3.5 mm. Inside the modules: bank lane 15 A, 8.30 mm; load lane 12 A, 6.10 mm |
+| Inner 1, 0.0152 mm | 6 | 6, 254.8 mm | 0 | 3,869 mm2, 17.3 % | Ground only. The six entries are return strips: GND_VBAT_SYS 8 A (25.0 mm drawn, 20.8 needed), GND_PV_CONN_P 7.3 A (20.0 / 18.3), GND_BAT_BANK_P2 6 A (18.5 / 14.0), GND_5V_PI 5 A (20.0 / 10.9), GND_PI_DOWN 2.7 A (9.0 / 4.6), GND_VLOAD_PI 2.7 A (4.75 / 4.6). No other net appears on this layer anywhere in the list |
+| Inner 2, 0.0152 mm | 26 | 1: VLOAD_PI, 2.7 A, 4.75 mm x 73.5 mm (17.51 mohm, 47.3 mV) | 25, 1,936.1 mm | 1,717 mm2, 7.7 % | Signals and the 3.3 V distribution: 25 of the 35 small-signal lanes, 75 % of their length (1,936 of 2,577 mm [calc]). One power bus, the Pi buck's feed. "no inner-2 copper under the Pi buck" (row "under bus") |
+| Bottom, 0.035 mm | 27 | 18, 470.3 mm | 9, 631.8 mm | 3,639 mm2, 16.3 % | VBAT_SYS 8 A, 14.00 mm x 64.5 mm (its only copy). SL_VIN 6 A, 8.00 mm x 70.8 mm (its only copy). Second copies of PV_CONN_P and 5V_PI. 12 of the 20 ground-return strips. Ground fill elsewhere, "in one piece on a 1 mm grid" (row "returns"). No parts |
+
+On top of the lanes, 34 signal nets between modules are routed on a 2 mm channel grid ("channel capacity" table). At the busiest cut (Xb = 80) 24 nets cross: 11 on inner 2, 13 on the bottom. Over all 26 cuts the most routed on one layer is 2 on top, 15 on inner 2, 13 on the bottom.
+
+Against the layer table of 29 Nov: top and inner 1 are as described there. Inner 2 is as described (small rails, slow signals, the Pi feed at about 5 mm). The bottom is not "a second copy of the high-current shapes": in this candidate it holds the only copy of two buses and most of the ground returns.
+
+### R3. What would break on 2 layers, item by item
+
+Each item ends with one of: BREAKS, DOES NOT BREAK, NOT CHECKED, NOT ON FILE.
+
+1. **A ground plane close under the switching stages. BREAKS the makers' guidance; by how much in volts or dB is NOT ON FILE.**
+   - Distance from the top copper to the nearest plane: 0.2104 mm on this stack (prepreg). On a 2-layer board of the same thickness the nearest other copper is the bottom, 0.2104 + 0.0152 + 1.065 + 0.0152 + 0.2104 = 1.516 mm away [calc], 7.2 times further. (JLCPCB's own 2-layer stack-up: NOT ON FILE.)
+   - BQ25756 datasheet layout list (`bq25756.md` section 9, p.71, p.72): item 6, low-side gate drive, "a ground plane close to the low side gate drive traces is recommended"; under the figures (p.72), "Connect all analog grounds to a dedicated low-impedance copper plane, which is tied to the power ground underneath the IC exposed pad"; pin table (p.5), thermal pad vias "star-connecting to PGND and ground plane". The datasheet's layout example gives no layer count (`bq25756.md` section 9, last bullet).
+   - TI's evaluation board for this charger: layer 2 is "a continuous ground plane over the whole board", no slots, "including directly under the two half-bridges and the inductor" (`bq25756evm.md` section 7, Figure 3-3, p.19); 6 layers, 2 oz, 112 x 84 mm (Table 2-2, p.6).
+   - TPS56837 datasheet layout list (`tps56837.md` section 9, p.23): item 1, "Four-layer PCB with maximum ground plane for thermal performance"; items 13 and 14, inner layer 1 is PGND and AGND, inner layer 2 is PGND for heat.
+   - LM5163 datasheet layout list (`lm5163.md` section 9, p.24, p.25): item 5, "Use a ground plane in one of the middle layers for shielding and heat".
+   - On 2 layers the bottom would have to be that plane and also carry everything the bottom and inner 2 carry now: 27 + 26 = 53 corridors, 470.3 + 631.8 + 73.5 + 1,936.1 = 3,112 mm of them [calc], plus the six return strips of inner 1 (254.8 mm) and the 34 channel-routed nets. Each is a slot in the only ground layer. On 4 layers inner 1 has none.
+   - What is NOT ON FILE: any loop-inductance, ringing or emissions figure for either stack. No calc in `state/calcs/` computes one. So this item rests on three makers' written guidance and on the distance ratio, not on a computed EMI number. A reviewer who wants the number will not find it here.
+2. **Ground returns for the buses. DOES NOT BREAK on area; whether the ground stays in one piece is NOT CHECKED.** The six inner-1 return strips need 3,869 mm2 as drawn on 0.0152 mm copper. On an outer 0.035 mm layer the same currents need 0.8 to 3.5 mm of width by the formula of `trace_widths.py` (2.7 A 0.8 mm; 5 A 1.8 mm; 6 A 2.3 mm; 7.3 A 3.1 mm; 8 A 3.5 mm), about 510 mm2 for the same lengths [calc]. The bottom would then hold 3,639 (its own) + 510 (returns) + 57 (VLOAD_PI at 0.8 mm) + 1,368 (inner 2's signal lanes as drawn) = about 5,575 mm2, 24.9 % of the board [calc]. There is room. The checker has never been run with the inner layers forbidden, so "bottom ground in one piece" and "no bus under a FET or a controller" (rows "returns", "under bus") are not shown for that case.
+3. **Current capacity. DOES NOT BREAK.** Every bus of 6 A or more in V6_D96 is already on the top or the bottom; the inner layers carry one 2.7 A bus and returns. `trace_widths.md` says why: 7 A needs about 17 mm on the 0.0152 mm inner copper. A 2-layer board has the same two outer layers. Point 1 of the old text used the 8.3 mm bus width as a 2-layer argument; the width is the same on either board, and what it costs on 2 layers is ground continuity, which is item 1.
+4. **Number of signals. DOES NOT BREAK on capacity; fit is NOT CHECKED.** At the cuts that any net crosses, the bottom alone has room for 102 to 414 tracks at 0.15 / 0.15 mm, against at most 24 nets ("channel capacity" table). But the same table reports 229 grid edges already used to capacity, the ones it lists all on the bottom, and the candidate already fails "shared nets" on 4 layers (4 nets "must have a lane and have none"). With inner 2 gone, its 25 lanes and up to 15 crossings per cut move to the bottom.
+5. **Microcontroller fan-out. DOES NOT BREAK.** Raspberry Pi's two minimal RP2350 boards are 2-layer with parts on top only (`rp2350b.md` section 4, HW p.5). Unchanged from the old text.
+6. **USB pair at 90 ohm. NOT ON FILE for either board.** The only geometry on file is Raspberry Pi's: 0.8 mm tracks with a 0.15 mm gap on a 1 mm 2-layer board (`rp2350a.md` layout item 12, HW p.16), with the note that it does not transfer to our stack. A geometry for a 1.6 mm 2-layer board and one for this 4-layer stack are both not calculated. In V6_D96 the USB corridor is on the bottom, 1.00 mm wide, 80.5 mm long.
+7. **Heat. DOES NOT DECIDE for the FETs; NOT ON FILE for the Pi buck.** `thermal.md` (line 297) models FET heat spreading as 6.5 K/W with all four layers stitched and 9.4 K/W on the two outer layers only (geometry ASSUMED there), uses the outer-only figure in its worst column, and says "the stack's 0.0152 mm inner layers are close to useless for heat". So its worst column already is the 2-layer case for the FETs. For the TPS56837 the datasheet's 30 C/W is "Effective junction-to-ambient thermal resistance (4-layer TI EVM)", 76 x 76 mm, 2-1-1-2 oz (`tps56837.md` sections 9 and 10, p.5, p.23), which gives a 32 C rise at 1.06 W (same file; 1.06 W is also the worst-column loss in `thermal.md` line 314, whose junction figure for this part is 97 / 103 C on board copper). No 2-layer figure exists for it; the JEDEC figure of 68.1 C/W "without GND thermal vias" (p.5) would give 72 C [calc] and is not a 2-layer figure either.
+8. **Cost and lead time. NOT ON FILE.** No JLCPCB price or lead time for a 2-layer or a 4-layer board of this outline is in the repo (the old text says NOT QUOTED; `PHASE1_FINDINGS.md` line 552 lists "JLC price for 6 layers and two-sided assembly" as not on file, and no other price is recorded). What 2 layers would save cannot be stated.
+
+### R4. Is 2 layers now a real option?
+
+**Not for this spin, and not shown impossible.** Nothing on file proves a 2-layer board fails; nothing on file shows one that works.
+
+What the removal of the boost changed: one of three converters is gone, and with it the only other stage above 10 A, its 434.6 kHz switch node, and a 1,648 mm2 block (`shrink_options.md` section 4). The old argument "two converters above 10 A over one ground" no longer holds. What is left is one 13.2 A buck-boost at 250 kHz, one 5 A buck at 500 kHz and two small regulators.
+
+For 2 layers, from R3: current capacity (item 3), signal count (item 4), microcontroller fan-out (item 5) and FET heat on the model on file (item 7) do not need the inner layers. The inner copper carries one 2.7 A bus. One-sided assembly leaves the whole bottom free of parts. The owner wants "a very simple board" (D-022).
+
+Against 2 layers:
+1. Item 1 of R3. Three of the four switching parts' datasheets ask in writing for a ground plane that a 2-layer board can only give 7.2 times further away and cut by every bus and signal on the bottom; the charger's evaluation board has that plane unbroken under the whole power stage.
+2. No 2-layer layout exists. The only candidate uses inner 1 for nothing but ground and inner 2 for 75 % of the signal lane length, and still fails 2 checks on lanes.
+3. There is one board spin (ground truth 0.1: "copy proven reference designs instead of being clever"). A 2-layer charger layout is further from TI's 6-layer reference than the 4-layer one already is (`bq25756evm.md` concern 1).
+4. The saving is unknown (item 8).
+5. D-022 item 4 records 4 layers. D-026 item 1 allows the boost back if it fits, which would bring back a second high-current converter.
+
+What would make 2 layers a real option. None of these exists today:
+1. A run of the packing checker on outline V6 with the inner layers forbidden: every corridor placed, bottom ground in one piece, no slot under CHG_SW1, CHG_SW2 or PI_SW.
+2. Hot-loop and gate-loop inductance of the charger with the return 1.516 mm away against 0.2104 mm, and what that does to the switch-node overshoot against the FET rating.
+3. A junction temperature for the TPS56837 at 5 A on 2-layer copper.
+4. A 90 ohm geometry for the USB pair on the 2-layer stack.
+5. A JLCPCB quote for 2 and 4 layers on this outline, assembled, with lead time.
+
+**Recommendation: stay at 4 layers on the stack in the board file, as D-022 item 4 has it.** Inner 1 solid ground with no tracks. Inner 2 signals, the 3.3 V distribution and the Pi buck's feed. Every bus of 6 A or more on the outer layers.
+
+Weak points of the 4-layer case that a reviewer should know:
+- The inner layers are not there for current or for FET heat (R3 items 3 and 7). They buy an unbroken reference plane 0.21 mm under the power stages and about 1.9 m of signal lanes kept off the ground layer. If item 1 of R3 is not accepted as a reason, the case for 4 layers on file is weak.
+- 2 oz outer copper (SPEC 1.4, `thermal.md` section 6 recommendation): its price and JLCPCB's 2 oz track and gap rules against the 0.4 mm pitch QFN-80 are NOT ON FILE.
+- Widths are from the IPC-2221 formula; the IPC-2152 check the requirement names is not done (`trace_widths.md` header). `trace_widths.md` still has the two boost rows and has no 6 A or 8 A Starlink row.
+- The block file declares 8.0 A on the Starlink nets and asks for copper sized for it; the layout candidate sizes them for 6.0 A. The long runs are 8.00 mm wide, above the 3.5 mm that 8 A needs. The module lane "slout" at J1201 is 2.50 mm wide and 6.4 mm long, under 3.5 mm. That is a layout item, not a layer-count item; listed so it is not lost.
+- The candidate layout is not an approved floorplan, has a second battery input that is not in the netlist, and has no pack-isolation parts. The counts in R2 will move when those land.
+
+If the boost comes back (D-026 item 1): R1 regains a 434.6 kHz converter with 7.5 A at its input, point 1 of the old text applies again, and the case against 2 layers gets stronger. No floorplan with the boost has been checked on outline V6.
+
+### R5. NOT ON FILE and ASSUMED inputs that this section's conclusion rests on
+
+| Input | Status | Where it would decide |
+|---|---|---|
+| Loop inductance, ringing or emissions of the charger on a 2-layer against a 4-layer stack | NOT ON FILE | R3 item 1, the only item that speaks against 2 layers on technical grounds |
+| A 2-layer run of the packing checker | does not exist | R3 items 2 and 4 |
+| JLCPCB price and lead time, 2 against 4 layers; 2 oz outer copper price and design rules | NOT ON FILE | R3 item 8; the 2 oz recommendation |
+| JLCPCB 2-layer stack-up (board and copper thickness) | NOT ON FILE; same 1.6 mm thickness taken for the 1.516 mm figure | R3 item 1 |
+| USB 90 ohm geometry on either stack | NOT ON FILE | R3 item 6 |
+| TPS56837 thermal resistance on 2-layer copper | NOT ON FILE | R3 item 7 |
+| FET heat-spreading geometry (3 mm to 15 mm radius) behind the 6.5 and 9.4 K/W | ASSUMED in `thermal.md` | R3 item 7 |
+| Module-internal copper widths in V6_D96 | ASSUMED in the check file (its "ASSUMED" rows) | R2 areas inside the module boxes are not counted here at all |
+| The stack-up name JLC04161H-7628 | from the old text; the board file stores the thicknesses, not the name | R2 |
+| Widths by IPC-2221, not IPC-2152 | stated in `trace_widths.md` | every "needed" width in R2 and R3 item 2 |

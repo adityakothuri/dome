@@ -12,6 +12,10 @@ above the 8.2 k of RP2350 erratum E9 without being listed as a known exception.
 
 Revised again 2026-11-29 (F-40): the block files now give every enable pull-down as 4.7 k. The values are still read, not typed;
 the text and the pull-down table now put the pad voltage at the erratum's 120 uA against the off level of the part on each net.
+
+Revised 2026-12-01 (D-022 item 1, CRITIC 2026-12-01 whole design M3): the Starlink boost is removed. SL_BOOST_EN (GPIO24) and SL_PG (GPIO25)
+no longer exist; both pins are spare on test pads, as state/intent/B08_mcu.yaml has them (SPARE_GPIO24 on TP805, SPARE_GPIO25 on TP806).
+The spare rows are checked against that block file (read-only): net name, package pin and test pad.
 """
 import pathlib
 import re
@@ -45,14 +49,15 @@ PULLDOWN = {
     "LOAD_EN": ("R601", "B03_hub.yaml"),
     "PORT1_EN": ("R409", "B04_ports.yaml"), "PORT1_ARM": ("R410", "B04_ports.yaml"),
     "PORT2_EN": ("R439", "B04_ports.yaml"), "PORT2_ARM": ("R440", "B04_ports.yaml"),
-    "SL_SW_EN": ("R1211", "B12_starlink.yaml"), "SL_BOOST_EN": ("R1220", "B12_starlink.yaml"),
+    "SL_SW_EN": ("R1211", "B12_starlink.yaml"),
     "SP1_EN": ("R1304", "B13_spares.yaml"), "SP2_EN": ("R1314", "B13_spares.yaml"),
     "AM_EN": ("R1402", "B14_audiomoth.yaml"), "ENV_EN": ("R1602", "B16_env.yaml"), "BTN_LED": ("R1703", "B17_ui.yaml"),
 }
 E9_MAX = 8.2e3          # "an external pull-down of 8.2 k or less" (state/datasheets/rp2350a.md 6a, DS p.1359, p.1360)
 E9_LEAK = 120e-6        # "typically around 120 uA" (same place); typical only, no maximum
 KNOWN_OVER = set()         # empty since F-40: R601 (LOAD_EN) was the one exception while the hub block was being redesigned; it is 4.7 k now
-PD_F40 = 4.7e3             # the value F-40 gives for all 17 (PHASE1_FINDINGS F-40); used only for the text, the table uses what is read
+PD_F40 = 4.7e3             # the value F-40 gives for every enable pull-down (PHASE1_FINDINGS F-40; 17 then, 16 since R1220 went with the boost, D-022); used only for the text, the table uses what is read
+N_PD_BEFORE_D022 = 17      # enable pull-downs in the previous issue of this file (state/calcs/gpio_map.md as generated 2026-11-29, with SL_BOOST_EN / R1220)
 # Off level of the part on each enable net: (volts, what it is, source file with page, extra current the part itself sources into the net in A, note).
 # Read from the datasheet summaries named; nothing from memory.
 NX = (0.5, "NX138BK gate threshold minimum at 25 C (defined at 250 uA; about 0.33 V at 85 C, Fig. 12 p.9 [curve])", "nx138bk.md section 5 (p.7)", 0.0)
@@ -68,7 +73,6 @@ OFFLVL = {
     "PORT2_EN": (0.8, "SN74LVC1G74 VIL maximum at 3 to 3.6 V", "sn74lvc1g74.md section 4 (p.6)", 0.0, ""),
     "PORT2_ARM": (0.8, "SN74LVC1G74 VIL maximum at 3 to 3.6 V", "sn74lvc1g74.md section 4 (p.6)", 0.0, ""),
     "SL_SW_EN": (0.41, "LM74910 EN falling threshold V(ENF) minimum (rising threshold minimum 0.6 V)", "lm74910-q1.md section 5 (p.7)", 0.0, "a switch that is off stays off below 0.6 V; one that is on is only guaranteed to shut down below 0.41 V"),
-    "SL_BOOST_EN": (1.025, "LM5123 UVLO falling threshold minimum (no switching below it)", "lm5123-q1.md 5.1 (p.8)", 0.0, "the EN part of the same pin has a falling minimum of 0.35 V: above it the controller may leave shutdown without switching"),
     "SP1_EN": (0.8, "TPS16630 SHDN off level", "calcs/spares.md section 5a (tps1663.md p.9)", 10e-6, "pin sources up to 10 uA"),
     "SP2_EN": (0.8, "TPS16630 SHDN off level", "calcs/spares.md section 5a (tps1663.md p.9)", 10e-6, "pin sources up to 10 uA"),
     "AM_EN": (0.66, "TPS2553 EN threshold minimum", "tps2553.md section 5 (p.6)", 0.0, ""),
@@ -135,8 +139,8 @@ M = [
     (21, "PORT2_EN", "out", "SIO", None, "B4 port 2", pd("PORT2_EN")),
     (22, "PORT2_OC_N", "in", "SIO", None, "B4 port 2", "as port 1"),
     (23, "SL_SW_EN", "out", "SIO", None, "B12 LM74910 EN", pd("SL_SW_EN")),
-    (24, "SL_BOOST_EN", "out", "SIO", None, "B12 LM5123 UVLO/EN", pd("SL_BOOST_EN", ", on the MCU side of the series resistor R1219")),
-    (25, "SL_PG", "in", "SIO", None, "B12 LM5123 PGOOD", "open-drain; pull-up rail limited by the LM5123 pin rule, see its file"),
+    (24, "SPARE_GPIO24", "", "spare", None, "spare, test pad TP805 (B08)", "freed by D-022 item 1 (was SL_BOOST_EN). No external part on the pin, only the test pad. How firmware parks an unused pin is not in any repo file; erratum E9 applies if its input buffer is left on (`rp2350a.md` 6a)"),
+    (25, "SPARE_GPIO25", "", "spare", None, "spare, test pad TP806 (B08)", "freed by D-022 item 1 (was SL_PG). As GPIO24"),
     (26, "SL_FLT_N", "in", "SIO", None, "B12 LM74910 FLT", PU),
     (27, "SP1_EN", "out", "SIO", None, "B13 spare 1 TPS16630 SHDN", pd("SP1_EN", " (the pin floats ON by itself, F-17)")),
     (28, "SP2_EN", "out", "SIO", None, "B13 spare 2", pd("SP2_EN")),
@@ -156,7 +160,7 @@ M = [
     (42, "PORT2_VSENSE", "adc", "ADC", "ADC2", "B4 port 2 port-side voltage", "divider + clamp"),
     (43, "PORT2_ISENSE", "adc", "ADC", "ADC3", "B4 port 2 INA181 output", ""),
     (44, "SL_IMON", "adc", "ADC", "ADC4", "B12 LM74910 IMON", "clamped"),
-    (45, "SL_VOUT_SENSE", "adc", "ADC", "ADC5", "B12 30 V rail divider", "divider + clamp; also proves 0 V when off (PWR-021)"),
+    (45, "SL_VOUT_SENSE", "adc", "ADC", "ADC5", "B12 Starlink output divider on SL_OUT (switched battery bus since D-022; R1226 27 k / R1227 3.3 k)", "divider + clamp; also proves 0 V when off (PWR-021)"),
     (46, "SP1_IMON", "adc", "ADC", "ADC6", "B13 spare 1 TPS16630 IMON", ""),
     (47, "SP2_IMON", "adc", "ADC", "ADC7", "B13 spare 2 TPS16630 IMON", ""),
 ]
@@ -177,6 +181,29 @@ for g, net, d, col, want, block, note in M:
         errors.append(f"GPIO{g}: datasheet ADC cell is '{row['ADC']}', map wants '{want}'")
     if col != "ADC" and d != "" and row["ADC"] and col == "SIO":
         errors.append(f"GPIO{g}: digital net on an ADC pad")
+# Spare pins: each must exist in state/intent/B08_mcu.yaml (read-only) as a net of the same name on the MCU package pin the datasheet
+# table gives for that GPIO, with a test pad on it.
+b08 = (ROOT / "state/intent/B08_mcu.yaml").read_text()
+spare_tp = {}
+for g, net, d, col, want, block, note in M:
+    if col != "spare":
+        continue
+    n = re.search(r"^\s*" + re.escape(net) + r":\s*\{[^\n]*pins: \[([^\]]*)\]", b08, re.M)
+    if not n:
+        errors.append(f"spare net {net} not found in B08_mcu.yaml")
+        continue
+    pins = [x.strip() for x in n.group(1).split(",")]
+    if f"U801.{table[g]['pin']}" not in pins:
+        errors.append(f"{net}: B08_mcu.yaml has {pins}, the datasheet table puts GPIO{g} on package pin {table[g]['pin']}")
+    tps = [x.split(".")[0] for x in pins if x.startswith("TP")]
+    if not tps:
+        errors.append(f"{net}: no test pad on the net in B08_mcu.yaml")
+    spare_tp[g] = tps[0] if tps else "?"
+    if tps and tps[0] not in block:
+        errors.append(f"{net}: map says '{block}', B08_mcu.yaml has {tps[0]}")
+for gone in ("SL_BOOST_EN", "SL_PG"):
+    if re.search(r"^\s*" + gone + r":", b08, re.M) or re.search(r"^\s*" + gone + r":", (ROOT / "state/intent/B12_starlink.yaml").read_text(), re.M):
+        errors.append(f"net {gone} still exists in a block file: this map no longer has it")
 missing = sorted(set(range(48)) - seen_g)
 if missing:
     errors.append(f"GPIOs with no entry: {missing}")
@@ -185,19 +212,29 @@ for net in PULLDOWN:
     if net not in seen_n:
         errors.append(f"pull-down table names a net that is not in the map: {net}")
 
+n_spare = sum(1 for m_ in M if m_[2] == "")
+n_adc = sum(1 for m_ in M if m_[2] == "adc")
+n_adc_pads = sum(1 for g_ in table if table[g_]["ADC"])
 n_pd_ok = sum(1 for n_ in PULLDOWN if PDV[n_] is not None and PDV[n_] <= E9_MAX)
 over = [n_ for n_ in PULLDOWN if PDV[n_] is not None and PDV[n_] > E9_MAX]
 L = ["# RP2350B GPIO map\n",
      "Generated by `state/calcs/gpio_map.py`, which parses the function table in `state/datasheets/rp2350b.md` section 3 "
      "(RP2350 datasheet p.541, p.542) and checks every row. Requirements: MCU-004, MCU-009, MCU-013, MCU-014. "
      "Depends on the RP2350B being approved in place of the RP2350A (D-008). Pin numbers are QFN-80 package pins from the same file.\n",
-     f"**Check result: {'PASS, 48 of 48 GPIOs assigned, no double booking, every peripheral function exists on its pin' if not errors else 'FAIL'}**\n"]
+     f"**Check result: {f'PASS, {48 - n_spare} of 48 GPIOs assigned, {n_spare} spare on test pads, no double booking, every peripheral function exists on its pin' if not errors else 'FAIL'}**\n"]
 for e in errors:
     L.append(f"- ERROR: {e}")
 vals = sorted({v for v in PDV.values() if v is not None})
 all_f40 = vals == [PD_F40]
 not_met = [n_ for n_ in PULLDOWN if PDV[n_] is not None and (E9_LEAK + OFFLVL[n_][3]) * PDV[n_] >= OFFLVL[n_][0]]
-L += ["## Changes in this revision (2026-11-29, after F-40)\n",
+L += ["## Changes in this revision (2026-12-01, D-022 item 1: the Starlink boost is removed)\n",
+      f"1. **GPIO24 and GPIO25 are spare.** SL_BOOST_EN (GPIO24, output to the LM5123 UVLO/EN pin) and SL_PG (GPIO25, input from its PGOOD pin) went with the boost (`DECISIONS.md` D-022 item 1; `state/intent/B12_starlink.yaml` no longer has either net). "
+      f"`state/intent/B08_mcu.yaml` has them as SPARE_GPIO24 on {spare_tp.get(24, '?')} and SPARE_GPIO25 on {spare_tp.get(25, '?')}; the script now checks the two spare rows against that file (net, package pin, test pad).",
+      f"2. **Enable pull-downs: {len(PULLDOWN)}, was {N_PD_BEFORE_D022}.** R1220 (SL_BOOST_EN) is gone, with its row in the pull-down table and its off-level entry (LM5123 UVLO threshold).",
+      f"3. Counts: {n_spare} spare digital pins (was 0); ADC inputs {n_adc} of {n_adc_pads} used, unchanged. GPIO45 SL_VOUT_SENSE now reads the divider on SL_OUT, the switched battery bus, not a 30 V rail (`B12_starlink.yaml` R1226 / R1227).",
+      "4. No other pin moved. Not done here: inputs for a second A pack (presence, NTC, per-pack current: CRITIC 2026-12-01 M3) are NOT allocated, because neither circuit is in a block file (D-021 item 4; D-024 and D-026 item 2); see \"Not yet covered\".",
+      "5. D-026 item 1 (1 Dec 2026, about 23:00): the boost may come back if a passing floorplan has room. If it does, GPIO24 and GPIO25 go back to SL_BOOST_EN and SL_PG as in the previous issue of this file (block file at git bd4deaa), and the two pins are no longer free for the pack-isolation signals.\n",
+      "## Changes in the revision of 2026-11-29 (after F-40)\n",
       (f"1. **All {len(PULLDOWN)} enable pull-downs are {PD_F40/1e3:g} k in the block files** (F-40; they were 8.2 k after F-39, 10 k before), LOAD_EN (R601) included: the exception list in the script is empty. "
        if all_f40 else f"1. **Enable pull-down values as read from the block files: {', '.join(f'{v/1e3:g} k' for v in vals)}** (F-40 expected {PD_F40/1e3:g} k everywhere). ")
       + "Each value is read from its block file by the script, not typed. Table rows, design rule 1 and the pull-down section follow; every place that said 8.2 k is updated.",
@@ -208,13 +245,15 @@ L += ["## Changes in this revision (2026-11-29, after F-40)\n",
 L += ["| GPIO | Pkg pin | Net | Dir | Function (datasheet column) | Pad | Block | Default state / note |", "|---|---|---|---|---|---|---|---|"]
 for g, net, d, col, want, block, note in M:
     row = table[g]
-    fn = "SIO (F5)" if col == "SIO" else f"{want} ({col})"
+    fn = "SIO (F5)" if col == "SIO" else "none (spare)" if col == "spare" else f"{want} ({col})"
+    d = d or "-"
     L.append(f"| {g} | {row['pin']} | {net} | {d} | {fn} | {row['pad']} | {block} | {note} |")
 n_out = sum(1 for m in M if m[2] == "out")
 L += ["",
       "## Counts",
       f"- Outputs {n_out}, inputs {sum(1 for m in M if m[2] == 'in')}, bidirectional {sum(1 for m in M if m[2] == 'IO')}, ADC {sum(1 for m in M if m[2] == 'adc')}, spare {sum(1 for m in M if m[2] == '')}.",
-      "- **All 8 ADC inputs are used and no digital pin is spare (the two debug UART pins are the only ones that could be given up).** Any new signal means dropping one or adding an I2C expander.",
+      f"- **ADC inputs: {n_adc} of {n_adc_pads} used" + (", none free" if n_adc == n_adc_pads else "") + f". Spare digital pins: {n_spare}" + (" (" + ", ".join(f"GPIO{m_[0]} on {spare_tp.get(m_[0], '?')}" for m_ in M if m_[2] == "") + ")" if n_spare else "")
+      + ".** A new digital signal can take a spare pin; a new analog signal still means dropping one or adding a converter on I2C (the two debug UART pins are digital only as well).",
       "- Not on GPIOs (dedicated pins, see `datasheets/rp2350b.md`): QSPI flash, USB D+/D-, SWD, RUN, crystal.",
       "- Not wired to the MCU at all: battery voltage and net current (INA228 over I2C), PV voltage and charge current (BQ25756 ADC registers over I2C, SNS-008), board temperature (SHT40, INA228 die). The two wing-pack NTCs are read by an ADS1115 on bus A at 0x48 (`calcs/wing_ntc.md`, D-018): two new temperature inputs with no MCU pin and no ADC input used.",
       "",
@@ -261,6 +300,8 @@ L += ["",
       "(10 k, MCU inputs; `calcs/port_switch.md` section 4.5 recommends 2.2 k). They are not enables; 100 k cannot hold an affected pad low (F-39).",
       "",
       "## Not yet covered",
+      "- Signals for a second battery A stage and for pack isolation (pack presence, second pack NTC, per-pack current: `two_pack_a.md`, `pack_isolation_a1.md`) are not in this map: no circuit is in a block file (D-021 item 4; D-026 item 2 decides the isolation class only). "
+      f"What the map can offer today: {n_spare} digital pins" + (" (GPIO24, GPIO25)" if n_spare == 2 else "") + f" and {n_adc_pads - n_adc} ADC inputs.",
       "- Charger STAT pins could be dropped (the same status is in I2C registers) if two more pins are needed; MCU-004 lists them, so they stay.",
       "- The port overcurrent trip latches in hardware (flip-flop per port, `calcs/port_switch.md`); PORTn_ARM re-arms it.",
       ]
