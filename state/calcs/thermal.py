@@ -46,27 +46,36 @@ PSIJB_BQ, RJA_BQ = 9.8, 29.4    # section 10 (p.7)
 TJ_BQ = 150.0                   # section 3 (p.6) abs max; recommended 125 C (p.7)
 # state/datasheets/srp1265a.md (Bourns p.1)
 DCR_CHG = (13.2e-3, 16.5e-3)    # section 5: 10 uH, typ / max at 25 C
-DCR_BST = (9.5e-3, 11.5e-3)     # section 5: 6.8 uH
-IRMS_CHG, IRMS_BST = 10.0, 11.5  # section 5: current for a 40 C rise
+IRMS_CHG = 10.0                 # section 5: current for a 40 C rise
 T_IND = 150.0                   # section 4: operating limit, self-heating included
 IND_L, IND_W, IND_H = 13.5e-3, 12.5e-3, (5.9e-3, 6.5e-3)   # section 1: body, height 6.2 +/- 0.3 mm
 CU_TC = 0.00393                 # ASSUMED: copper resistance coefficient per C (physical constant, not in a repo file)
 
-# ================================================================ inputs: boost (B12), state/calcs/boost_lm5123.md sections 6 and 14
-# name: (W at 10.5 V, W at 12.8 V, exponent of load current used to scale to 30 W [calc])   all at 66 W out
-BOOST = {
-    "QL conduction": (0.46, 0.28, 2), "QL switching": (0.83, 0.68, 1), "QL recovery": (0.26, 0.26, 0),
-    "QL Coss": (0.25, 0.25, 0), "QH conduction": (0.25, 0.21, 2), "QH dead time": (0.15, 0.13, 1),
-    "L copper": (0.68, 0.46, 2), "L core": (0.18, 0.20, 0), "RS 5 mohm": (0.25, 0.17, 2),
-    "LM5123": (0.11, 0.13, 0), "COUT ESR": (0.04, 0.03, 2), "bleed": (0.08, 0.08, 0),
-    "Q1 ideal diode": (0.09, 0.08, 1), "RSENSE 2 mohm": (0.10, 0.07, 2), "Q2 disconnect": (0.09, 0.06, 2),
-    "LM74910": (0.01, 0.01, 0),
-}
-QL_SW_ALT = 0.38 / 0.83         # section 6: second estimate of QL switching with the datasheet driver figures (0.38 W vs 0.83 W)
-P_SL_SIZED = 66.0               # section 1: all boost numbers are at 66 W (30 V x 2.2 A); used as is for the SPEC's 60 W
-F_BST, L_BST = 434.6e3, 6.8e-6  # section 3, section 4
-RJC_670, RJA_670, TJ_670 = 2.4, 41.0, 175.0     # state/datasheets/ntmfs5c670nl.md section 10 (p.1), section 3 (p.1)
-PSIJB_5123, TJ_5123 = 17.8, 150.0               # state/datasheets/lm5123-q1.md section 10 (p.7); derated above 125 C
+# ================================================================ inputs: reference point for the charger's core-loss estimate
+# The only core-loss figure in the repo is for the 6.8 uH SRP1265A of the 30 V converter that D-022 removed: 0.18 W at 10.5 V in, 30 V out
+# (state/calcs/boost_lm5123.md section 14, TI's generic fit; frequency section 3, inductance section 4). The converter is gone; the figure is
+# kept ONLY as the point core_est() scales the charger inductor from. Bourns gives no core-loss data (srp1265a.md NOT FOUND).
+P_CORE_REF, V_CORE_REF = 0.18, (10.5, 30.0)
+F_CORE_REF, L_CORE_REF = 434.6e3, 6.8e-6
+
+# ================================================================ inputs: Starlink switch (B12 after D-022: dish fed at bus voltage, no 30 V converter)
+# state/calcs/starlink_direct.md (a calculation and PROPOSAL; state/DECISIONS.md D-022 item 1 is the decision)
+P_SL_MAX, V_SL_MIN = 60.0, 12.0     # section 0: dish 60 W maximum (PARTS.md section 11); 12.0 V = the dish sheet's minimum input
+I_SL_DESIGN = P_SL_MAX / V_SL_MIN   # section 2: design current 5.00 A [calc]
+P_SL_AVG = (25.0, 40.0)             # section 0: average band of the dish (PARTS.md section 11)
+V_SL_FW = 12.4                      # section 5.3: PROPOSED dish-off threshold at the bank node (SPEC 1.5 has 12.0 V on load today)
+V_SL_DAY, V_SL_NIGHT = 12.8, 10.5   # section 7.1: voltage at the switch taken for the cases of section 2 (12.8 V by day, 10.5 V in the night bound)
+VREG_Q1 = (10.5e-3, 13.4e-3)        # section 3.1: Q1201 is an ideal diode, held at 10.5 typ / 13.4 max mV until I x RDS(on) is larger (lm74910-q1.md section 5, p.8)
+RDS_36_TYP = 1.03e-3                # section 0: SQJA36EP typ at 25 C (sqja36ep.md p.1, p.2). The worst column uses RDS_36[1] below (1.90 mohm, max at 125 C), as that section does
+R_SL_SNS = (2.0e-3, 2.0e-3 * 1.013)  # section 3.1: R1201 CSS2H-2512K-2L00F 2 mohm; worst +1.3 % (1 % + temperature term, starlink_direct.py RSENSE_TOL)
+R_SL_LINK = (1.0e-3, 1.01e-3)       # section 3.1 (link column), section 5 table: JP1201, CSS2H-2512R-1L00F used as a link
+IQ_74910 = (630e-6, 750e-6)         # section 7.2: LM74910 supply current while on, typ / max (lm74910-q1.md p.7)
+R_SL_LADDER = 100e3 + 5.49e3        # section 3.4: R1207 + the interim R1208 (PROPOSED; the netlisted 6.34 k moves the loss by microwatts)
+R_SL_DIV = 27e3 + 3.3e3             # section 1: sense divider on SL_OUT (PROPOSED)
+R_SL_PD, V_SL_EN = 4.7e3, (3.3, 3.47)   # section 7.1 (starlink_direct.py b12_loss): SL_SW_EN pull-down, held high from the 3.3 V rail, typ / max
+R_SL_OUT = 4.9e-3                   # ohm, section 7.1: SL_OUT strip + return once redrawn for 6 A. ASSUMED there (no layout). As drawn for 2.2 A it was 112 mohm round trip
+R_AWG18 = 0.0209                    # ohm per metre at 20 C, section 5 (wire table) [calc there from copper resistivity]
+L_SL_LEAD, T_LEAD_HOT = 0.17, 70.0  # m, C: section 5.1 / 7.1, lead from a header on the lower edge, hot = 70 C. Length and gauge are that file's open question Q2: ASSUMED
 
 # ================================================================ inputs: Pi rail (B10), state/calcs/pi_rail.md section 11
 # (revision of 2026-11-29: set point 5.160 V, output 25.8 W at 5 A; the previous issue used 5.21 V, 26.0 W, 1.09 / 1.37 W)
@@ -95,7 +104,6 @@ R_FUSE_COLD = 5.6e-3
 R_FUSE = (R_FUSE_COLD, R_FUSE_COLD * 9.70 / 7.59)
 R_FUSE_OLD = (3e-3, 6e-3)       # previous issue: ASSUMED, no part named
 R_FUSE_MAIN = (7.59e-3, 9.70e-3)   # F301 Littelfuse 0891010: cold typ / at rated current (97 mV at 10 A). state/calcs/battery_side.md section 5; fuses_lowprofile.md
-R_AWG20 = 0.0333                # ohm per metre, 20 AWG solid copper at 20 C: PHYSICAL CONSTANT as worked in calcs/battery_side.md section 1.3 (33.3 mohm/m). Starlink lead: 20 AWG per DECISIONS.md D-014
 R_AWG18_OLD = 0.021             # previous issue: ASSUMED 18 AWG
 # Battery A input stage after D-017: Q301 SQJA36EP + Q302 BSC014N06NS, pair maximum at 25 C / at 125 C (calcs/battery_input_stage.md section 4.5; was 2 x SQJA36EP = 2.48 / 3.80 mohm)
 R_REVBLK = (2.69e-3, 4.17e-3)   # 4.17 since the 30 Nov refresh of battery_input_stage.py (BSC014N06NS 2.27 mohm at 125 C, rendered page); was 4.15
@@ -130,25 +138,24 @@ A_BOARD_OLD = 0.174 * 0.0665    # previous working outline (the previous issue s
 POST = (0.017, 0.017)           # m, ENC exchange 22: aluminium post from the Pi processor to the lid, 17 x 17 mm
 POST_DIST = 0.102               # m, PACKING.md section 4.1: charger FET group centre is 102 mm from the Pi post (input of this revision: about 100 mm)
 # Lid contact blocks over the FET pairs: PACKING.md section 3, table "Lid block area per FET pair".
-# order: charger buck pair Q101 + Q102, charger boost-leg pair Q103 + Q104, Starlink boost pair Q1203 + Q1204
+# order: charger buck pair Q101 + Q102, charger boost-leg pair Q103 + Q104. (The third block of that table, over Q1203 + Q1204, left with the 30 V converter: D-022.)
 # h = block underside above the board; h_top = block underside above the board over the FET packages (None = the pad does not reach them)
 RULES = {
-    "A": dict(name="FETs only", h=2.0e-3, h_top=2.0e-3, area=(78e-6, 70e-6, 69e-6), size=("12.8 x 6.1", "11.4 x 6.1", "6.1 x 11.3")),
+    "A": dict(name="FETs only", h=2.0e-3, h_top=2.0e-3, area=(78e-6, 70e-6), size=("12.8 x 6.1", "11.4 x 6.1")),
     "B": dict(name="FETs + neighbouring 2 mm ceramics, flat block, pad fills the gap over the FETs", h=3.5e-3, h_top=3.5e-3,
-              area=(297e-6, 296e-6, 295e-6), size=("20.0 x 14.9", "20.0 x 14.9", "14.9 x 19.8")),
+              area=(297e-6, 296e-6), size=("20.0 x 14.9", "20.0 x 14.9")),
     "B_dry": dict(name="as B, but the 1.5 mm pad PACKING.md names: it does not reach the FET packages", h=3.5e-3, h_top=None,
-                  area=(297e-6, 296e-6, 295e-6), size=("20.0 x 14.9", "20.0 x 14.9", "14.9 x 19.8")),
+                  area=(297e-6, 296e-6), size=("20.0 x 14.9", "20.0 x 14.9")),
     "B_step": dict(name="as B, block stepped down to 2.0 mm over the FETs", h=3.5e-3, h_top=2.0e-3,
-                   area=(297e-6, 296e-6, 295e-6), size=("20.0 x 14.9", "20.0 x 14.9", "14.9 x 19.8")),
+                   area=(297e-6, 296e-6), size=("20.0 x 14.9", "20.0 x 14.9")),
 }
 RULE = "A"                      # rule used for sections 3, 4.2 and 6: the blocks as drawn today ("FETs only")
 BLOCK_OLD = 300e-6              # m2, what the previous issue assumed per block (15 x 20 mm, 2.0 mm over the board)
 CERAMIC_SHARE = (0.3, 0.5)      # ASSUMED share of the copper under a rule-B block that the ceramics' own pads take (typ / worst): NOT FOUND, range 0.2 to 0.6
 A_PKG = 30e-6                   # m2, top face of a 5 x 6 mm FET package (bsc070n10ls5.md p.10: D 4.80 to 5.35, E 5.70 to 6.10), nominal as in the previous issue
 FET_H_070 = (1.05e-3, 0.90e-3)  # BSC070N10LS5 height 0.90 to 1.20 mm (bsc070n10ls5.md p.10): typ = middle [calc], worst = lowest (thickest pad)
-FET_H_670 = (1.00e-3, 0.90e-3)  # NTMFS5C670NL height 0.90 / 1.00 / 1.10 mm (ntmfs5c670nl.md p.6): nominal, lowest
-# Pedestals over the two inductors: PACKING.md section 4.1 (Xb 30.7 to 45.7, Yb 65.9 to 79.7 and Xb 114.6 to 129.6, Yb 67.4 to 81.2)
-PED_PLAN = 0.015 * 0.0138       # m2 each
+# Pedestal over the charger inductor: PACKING.md section 4.1 (Xb 30.7 to 45.7, Yb 65.9 to 79.7). Its second pedestal (Xb 114.6 to 129.6) was the removed converter's
+PED_PLAN = 0.015 * 0.0138       # m2
 PED_PAD = (1.0e-3, 1.3e-3)      # m, gap pad on the inductor top. ASSUMED 1.0 mm (input of this revision); worst + 0.3 mm = the part's height tolerance (srp1265a.md)
 PED_CLEAR = 9.0e-3              # m, PACKING.md section 4.1 says the pedestals are "9.0 mm clear": with a 6.2 +/- 0.3 mm part that is a 2.5 to 3.1 mm pad, not 1.0 mm
 CAD_FIGURE = (13.0, 35.0)       # OLD enclosure: CAD_SYNC exchange 9, "roughly 35 C over ambient at 13 W". No such check figure exists for the new lid
@@ -192,13 +199,15 @@ BUS = [
     ("BAT_BANK_P2 (bottom)", 4.3e-3, strip(6.25, 48.5), 12.0, "port"),
     ("PORT1 (bottom)", 1.3e-3, strip(6.25, 17.2), 12.0, "port"),
     ("PORT2 (bottom only, 101.2 mm)", 8.0e-3, strip(6.25, 71.5), 12.0, "port"),
-    ("VLOAD_SL (top)", 2.3e-3, strip(19.25, 19.2, CU_INNER), 7.5, "sl_in"),
-    ("SL_VIN (top)", 4.1e-3, strip(3.25, 5.2), 7.5, "sl_in"),
-    ("SL_OUT + SL_OUT_T, Starlink 30 V (inner 2 + top)", 55.7e-3, strip(0.75, 85.8), 2.2, "sl_out"),
+    ("VLOAD_SL (top)", 2.3e-3, strip(19.25, 19.2, CU_INNER), 7.5, "sl"),
+    ("SL_VIN (top)", 4.1e-3, strip(3.25, 5.2), 7.5, "sl"),
+    ("SL_OUT to the dish header, to be redrawn for 6 A: ASSUMED, forward + return in one figure (`starlink_direct.md` 7.1)", R_SL_OUT, 0.0, 6.0, "sl"),
     ("VLOAD_PI, Pi feed (inner 2)", 24.2e-3, strip(1.0, 131.2), 2.7, "pi_in"),
     ("5V_PI (top)", 1.0e-3, strip(2.0, 13.0), 5.0, "pi_out"),
 ]
 BUS_KEY = "Bus copper between the blocks (`PACKING.md` section 5)"
+B12_KEY = "B12 Starlink switch (no 30 V converter: D-022)"
+SL_LEAD_KEY = "Starlink lead in the box (0.17 m of 18 AWG + contacts; length, gauge and contacts ASSUMED)"
 PI_KEY = "Pi 5 + NVMe (ASSUMED bound)"
 # Idle: night, no PV, Pi off, loads off, load disconnect open. state/calcs/idle_budget.md "Totals at the battery", case A: 472 uA typ / 984 uA every maximum
 P_IDLE = (472e-6 * 12.8, 984e-6 * 14.6)
@@ -213,13 +222,13 @@ def bus_loss(cur, w):
 # ================================================================ 1. charger loss budget
 def core_est(rip, L, fsw):
     """Core loss of the 10 uH SRP1265A. Bourns gives no core-loss data (srp1265a.md NOT FOUND).
-    Scaled from the only figure in the repo: 0.18 W for the 6.8 uH part of the same series in the boost at 10.5 V
+    Scaled from the only figure in the repo: 0.18 W for the 6.8 uH part of the same series in the removed 30 V converter at 10.5 V in
     (boost_lm5123.md section 14, TI's generic fit). Flux swing ~ L x dI / N, N ~ sqrt(L). Exponents ASSUMED."""
-    rip_b = 10.5 * (1 - 10.5 / 30.0) / (L_BST * F_BST)
-    br = (L * rip) / (L_BST * rip_b) / math.sqrt(L_CHG / L_BST)
-    fr = fsw / F_BST
-    vals = [0.18 * fr ** a * br ** b for a in (1.2, 1.6) for b in (2.0, 2.5)]
-    return 0.18 * fr ** 1.4 * br ** 2.2, 2.0 * max(vals)
+    rip_b = V_CORE_REF[0] * (1 - V_CORE_REF[0] / V_CORE_REF[1]) / (L_CORE_REF * F_CORE_REF)
+    br = (L * rip) / (L_CORE_REF * rip_b) / math.sqrt(L_CHG / L_CORE_REF)
+    fr = fsw / F_CORE_REF
+    vals = [P_CORE_REF * fr ** a * br ** b for a in (1.2, 1.6) for b in (2.0, 2.5)]
+    return P_CORE_REF * fr ** 1.4 * br ** 2.2, 2.0 * max(vals)
 
 
 def chg(vin, iout, w):
@@ -296,7 +305,7 @@ P("- **Switching-loss model (Q1):** P = 0.5 x VIN x (Ivalley x ton + Ipeak x tof
 P("- Q1 output charge 0.5 x VIN x Qoss x fSW (eq. 28), Qoss 41 / 54 nC at 50 V used unscaled. Q2 reverse recovery VIN x Qrr x fSW "
   "(eq. 33), Qrr 12 / 24 nC; TI books it to the low side, physically most of it lands in Q1. Q2 dead time VF x (Ivalley + Ipeak) x fSW x 45 ns (eq. 34).")
 P("- Inductor copper: IL_RMS^2 x DCR (13.2 typ / 16.5 max mohm, `srp1265a.md`) at a 100 C / 125 C winding (copper coefficient ASSUMED 0.393 %/C). "
-  "Core loss: NOT FOUND for this part; scaled from the boost's 0.18 W (`boost_lm5123.md` section 14) with ASSUMED exponents. ESTIMATE.")
+  "Core loss: NOT FOUND for this part; scaled from the 0.18 W of the 6.8 uH part in the removed 30 V converter (`boost_lm5123.md` section 14, the only core-loss figure on file) with ASSUMED exponents. ESTIMATE.")
 P("- IC: PREGN = (VAC - VREGN) x QG(total) x fSW (`bq25756.md` section 10, p.21) + the 5 V gate energy + quiescent. Typ counts the two "
   "switching FETs, worst counts all four (the datasheet does not say whether the idle leg refreshes its bootstrap). QG at 5 V is NOT FOUND: "
   "the 4.5 V figure x 5 / 4.5. Quiescent current while switching is NOT FOUND: 0.75 mA (not switching, p.8) typ, ASSUMED 3 mA worst.")
@@ -328,17 +337,19 @@ P("- No TI figure exists to check this against: the EVM guide has no efficiency 
 
 
 # ================================================================ 2. heat per block, four system cases
-def boost(col, scale, w):
-    """col 0 = 10.5 V, 1 = 12.8 V; scale = load / 66 W; w = 0 uses the lighter QL switching estimate."""
-    r = {}
-    for k, (a, b, e) in BOOST.items():
-        v = (a, b)[col] * scale ** e
-        if k == "QL switching" and w == 0:
-            v *= QL_SW_ALT
-        r[k] = v
-    g = dict(QL=sum(v for k, v in r.items() if k.startswith("QL")), QH=sum(v for k, v in r.items() if k.startswith("QH")),
-             L=r["L copper"] + r["L core"], IC=r["LM5123"], RS=r["RS 5 mohm"], total=sum(r.values()))
-    return g
+def sl_switch(v, p_dish, w):
+    """B12 with the dish drawing p_dish W at v volts (constant power: ASSUMED in starlink_direct.md section 2). Same terms as
+    starlink_direct.py b12_loss (its section 7.1): both FETs, sense resistor, link, LM74910 supply, ladder, sense divider, enable pull-down.
+    D1201's leakage is not in it (no figure at 14.6 V in ss54.md). w = 0 typical, 1 worst."""
+    if p_dish == 0:
+        return dict(i=0.0, power=0.0, total=0.0)
+    i = p_dish / v
+    rds = (RDS_36_TYP, RDS_36[1])[w]
+    r = {"Q1201 ideal diode": max(VREG_Q1[w] * i, i ** 2 * rds), "Q1202 disconnect": i ** 2 * rds,
+         "R1201 2 mohm": i ** 2 * R_SL_SNS[w], "link JP1201": i ** 2 * R_SL_LINK[w]}
+    power = sum(r.values())
+    r["LM74910, ladder, divider, pull-down"] = IQ_74910[w] * v + v ** 2 / R_SL_LADDER + v ** 2 / R_SL_DIV + V_SL_EN[w] ** 2 / R_SL_PD
+    return dict(r, i=i, power=power, total=sum(r.values()))
 
 
 def pi_rail(p_pi, w):
@@ -367,28 +378,25 @@ def case(name, vbus, i_chg, chg_key, p_pi, p_sl, w):
     b = {}
     if chg_key:
         b["B1 charger + PV input"] = CH[chg_key][w][1]["total"]
-    col = 0 if vbus < 11.5 else 1
-    p_sl_eff = 0.0 if p_sl == 0 else (p_sl if p_sl < 50 else P_SL_SIZED)
-    bs = boost(col, p_sl_eff / P_SL_SIZED, w) if p_sl else dict(QL=0.0, QH=0.0, L=0.0, IC=0.0, RS=0.0, total=0.0)
-    b["B12 Starlink switch + boost"] = bs["total"]
+    sw = sl_switch(V_SL_NIGHT if vbus < 11.5 else V_SL_DAY, p_sl, w)
+    b[B12_KEY] = sw["total"]
     pr = pi_rail(p_pi, w)
     b["B10 Pi rail"] = pr["board"]
-    i_load = (pr["inp"] + p_sl_eff + bs["total"]) / vbus
+    i_load = (pr["inp"] + p_sl + sw["total"]) / vbus
     hb, p_leads, p_pack, i_a, i_p = hub(i_load, i_chg - i_load, w)
     b["B3 / B4 / B5 / B6 bus path"] = hb
     b["B7 / B8 always-on, MCU, sensors"] = P_IDLE[w] if idle else P_AON[w]
     # currents in the buses between the blocks (PACKING.md section 5)
     cur = dict(pv=CH[chg_key][w][1]["iin"] if chg_key else 0.0, chg=i_chg, a=i_a, port=i_p,
-               sl_in=(p_sl_eff + bs["total"]) / vbus, sl_out=2.2 * p_sl_eff / P_SL_SIZED,
-               pi_in=pr["inp"] / vbus, pi_out=5.0 if p_pi >= 20 else p_pi * 1.03 / V_PI_SET)
+               sl=sw["i"], pi_in=pr["inp"] / vbus, pi_out=5.0 if p_pi >= 20 else p_pi * 1.03 / V_PI_SET)
     bl = bus_loss(cur, w)
     b[BUS_KEY] = sum(bl.values())
     o = {PI_KEY: p_pi, "Pi harness and contacts": pr["harness"],
          "Battery A leads, 2 x 305 mm 18 AWG (`battery_side.md` section 5)": p_leads,
          "Battery A internal resistance (ASSUMED 50 mohm)": p_pack,
-         "Starlink lead in the box (85 mm 20 AWG + contacts; length and contacts ASSUMED)": (2.2 * p_sl_eff / P_SL_SIZED) ** 2 * (0.17 * R_AWG20 + 2 * R_CONTACT[w])}
+         SL_LEAD_KEY: sw["i"] ** 2 * (2 * L_SL_LEAD * R_AWG18 * (1.0, 1 + CU_TC * (T_LEAD_HOT - 20.0))[w] + 2 * R_CONTACT[w])}
     return dict(name=name, board=b, other=o, bt=sum(b.values()), ot=sum(o.values()), i_load=i_load, i_net=i_chg - i_load,
-                chg=CH[chg_key][w][1] if chg_key else None, bst=bs, pr=pr, i_a=i_a, cur=cur, bus=bl)
+                chg=CH[chg_key][w][1] if chg_key else None, sw=sw, pr=pr, i_a=i_a, cur=cur, bus=bl)
 
 
 CASES = {
@@ -404,16 +412,31 @@ CS = {k: (case(*v, 0), case(*v, 1)) for k, v in CASES.items()}
 
 K2 = ("0", "iii", "ii", "i")     # idle, typical day, Starlink + Pi (night), full charge + loads (midday)
 P("## 2. Heat per block and total, four system cases\n")
-P("Sources: charger from section 1 (point (a) for 8 A, point (b) for 3 A); boost from `boost_lm5123.md` sections 6 and 14 "
-  "(its table is for 66 W out and is used unscaled for the SPEC's 60 W, about 10 % on the safe side; 12.8 V column at midday, 10.5 V "
-  "column at night; typ uses that file's lighter switching estimate, 0.38 W instead of 0.83 W); Pi rail from `pi_rail.md` section 11 "
+P("Sources: charger from section 1 (point (a) for 8 A, point (b) for 3 A); Starlink switch from `starlink_direct.md` sections 2, 3.1 and 7.1 "
+  "(the dish is fed at bus voltage since D-022: no 30 V converter; the dish is a constant-power load, ASSUMED there; switch voltage 12.8 V by day and 10.5 V in the night bound, as its 7.1; "
+  "60 W is taken as 60 W, no longer as the converter's 66 W; table below); Pi rail from `pi_rail.md` section 11 "
   "(96 % / 95 % at 5 A, 25.8 W out at the 5.160 V set point; at 1 A no figure exists, ASSUMED 95 % / 90 %); bus path [calc] from `sqja36ep.md`, `ina228.md`, "
   f"`shunt_wsl2512.md`, the main fuse F301 at {R_FUSE_MAIN[0]*1e3:.1f} / {R_FUSE_MAIN[1]*1e3:.1f} mohm (cold typ / at rated current, `battery_side.md` section 5) and contacts at "
   f"5 (ASSUMED) / 10 mohm (Molex limit, same section); the battery A input-stage pair Q301 (SQJA36EP) + Q302 (BSC014N06NS) at {R_REVBLK[0]*1e3:.2f} / {R_REVBLK[1]*1e3:.2f} mohm (D-017, `battery_input_stage.md` section 4.5); "
   f"the PV fuse 0451010.MRL at {R_FUSE[0]*1e3:.1f} mohm cold (datasheet) / {R_FUSE[1]*1e3:.1f} mohm hot (ASSUMED, no hot figure in the sheet); always-on from `always_on.md` section 12; "
   f"idle (night, Pi and loads off, load disconnect open) {P_IDLE[0]*1e3:.0f} / {P_IDLE[1]*1e3:.0f} mW from `idle_budget.md` (472 / 984 uA at the battery, case A). "
-  "Typical Starlink power of 30 W is ASSUMED.\n")
-P("**Bus copper between the blocks is new in this issue** (`PACKING.md` section 5, working arrangement R4_min on 174 x 97, 1 oz copper). Each bus is scaled from its design current to the current of the case (loss goes with current squared). "
+  "Typical Starlink power of 30 W is ASSUMED (inside the 25 to 40 W average band of `starlink_direct.md` section 0).\n")
+SW_V = (14.6, 13.6, 12.8, V_SL_FW, V_SL_MIN, 11.0, V_SL_NIGHT)
+SW_NOTE = {14.6: "bank full", 12.8: "nominal; the day cases", V_SL_FW: "PROPOSED dish-off threshold at the bank node (`starlink_direct.md` 5.3)",
+           V_SL_MIN: "dish sheet minimum: the design point; firmware's dish-off level today (SPEC 1.5)", 11.0: "bound: firmware cuts every load (SPEC 1.5)", V_SL_NIGHT: "bound: the night case (ii)"}
+P("**Starlink switch (B12) loss at the dish current over the bank's range** [calc, terms and figures of `starlink_direct.md` 3.1 and 7.1]: Q1201 as an ideal diode (10.5 typ / 13.4 max mV x I, or I^2 x RDS(on) if larger), "
+  "Q1202 at 1.03 mohm typ / 1.90 mohm hot max, R1201 2 mohm, the 1 mohm link, and the LM74910 with its ladder, sense divider and enable pull-down. Current = dish power / voltage at the switch.\n")
+P("| Voltage at the switch (V) | " + " | ".join(f"{pw:.0f} W: current (A); B12 loss typ / worst (W)" for pw in (*P_SL_AVG, P_SL_MAX)) + " | Note |")
+P("|---|---|---|---|---|")
+for v_ in SW_V:
+    P(f"| {v_:.1f} | " + " | ".join(f"{pw / v_:.2f}; {sl_switch(v_, pw, 0)['total']:.2f} / {sl_switch(v_, pw, 1)['total']:.2f}" for pw in (*P_SL_AVG, P_SL_MAX)) + f" | {SW_NOTE.get(v_, '')} |")
+P("")
+_d0, _d1 = sl_switch(V_SL_MIN, P_SL_MAX, 0), sl_switch(V_SL_MIN, P_SL_MAX, 1)
+P(f"- At the design current ({I_SL_DESIGN:.2f} A, 60 W at 12.0 V) the four power parts lose "
+  f"{_d0['power']*1e3:.0f} / {_d1['power']*1e3:.0f} mW (`starlink_direct.md` 3.1 has 153 / 190 mW); the whole block {_d0['total']:.2f} / {_d1['total']:.2f} W. "
+  "With the 30 V converter the same block was 2.7 to 3.8 W at 60 W in the 30 Nov issue of this file.")
+P("- Below 12.0 V the dish is outside its sheet; what it draws there is not on file (`starlink_direct.md` section 2). The 11.0 and 10.5 V rows are bounds, not predictions.\n")
+P("**Bus copper between the blocks** (`PACKING.md` section 5, working arrangement R4_min on 174 x 97, 1 oz copper). Each bus is scaled from its design current to the current of the case (loss goes with current squared). "
   "Forward strip from the table's mohm column; return strip [calc] from the width and length the table gives for it, same copper figures. typ = copper at 20 C as in that table; worst = copper at 85 C (x 1.26). "
   "The return figure is on the high side: the real return also spreads into the inner-1 ground plane.\n")
 P("| Bus | Forward (mohm) | Return (mohm) [calc] | Design current (A) | Loss at the design current, forward + return (W) | " + " | ".join(CASES[k][0].split(":")[0] + " typ (A; W)" for k in K2[1:]) + " |")
@@ -426,7 +449,9 @@ P(f"- The two long bottom-only runs, PORT2 (1.15 W) and BAT_BANK_P1 (1.10 W), re
   "(typ: the three packs share equally; worst: battery A takes up to 7 A and the ports the rest), so they add little here. "
   f"Bound for one wing pack alone carrying the whole night load ({abs(CS['ii'][1]['i_net']):.1f} A through dock L: BAT_BANK_P2 + PORT2, forward + return, hot copper): "
   f"{CS['ii'][1]['i_net']**2*sum(rf+rr for n, rf, rr, _i, key in BUS if n.startswith(('BAT_BANK_P2', 'PORT2')))*(1+CU_TC*(T_CU_HOT-20)):.2f} W.")
-P("- Starlink 30 V: 0.10 W (inner 2) + 0.17 W (top) forward and 0.27 W return at 2.2 A. Pi feed: 0.18 W forward and 0.47 W return at 2.7 A (a 1.0 mm return strip 131 mm long). Charger output: 0.66 W forward and 0.58 W return at 8 A.\n")
+P("- Pi feed: 0.18 W forward and 0.47 W return at 2.7 A (a 1.0 mm return strip 131 mm long). Charger output: 0.66 W forward and 0.58 W return at 8 A.")
+P(f"- **The dish output strip is not drawn for its new current.** `PACKING.md` drew SL_OUT for 2.2 A at 30 V (0.75 mm, 112 mohm round trip): left like that it would lose {I_SL_DESIGN**2*0.1119:.1f} W at {I_SL_DESIGN:.0f} A. "
+  f"The row above is the {R_SL_OUT*1e3:.1f} mohm round trip that `starlink_direct.md` 7.1 ASSUMES for a strip redrawn for 6 A; there is no layout behind it. VLOAD_SL and SL_VIN are as drawn (for 7.5 A).\n")
 P(f"**Battery A's leads are off the board but inside the enclosure.** 2 x 305 mm of 18 AWG (D-018), {R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm (20 C / 70 C): "
   f"**{I_A_MAX**2*R_LEADS_A[0]:.2f} / {I_A_MAX**2*R_LEADS_A[1]:.2f} W at the pack's {I_A_MAX:.0f} A limit** (`battery_side.md` section 5; was {I_A_MAX_OLD**2*R_LEADS_A_OLD[0]:.2f} / {I_A_MAX_OLD**2*R_LEADS_A_OLD[1]:.2f} W with 20 AWG at {I_A_MAX_OLD} A). It is its own row below. "
   f"How much of the net battery current goes through battery A: typ = one third (A and two wing packs share equally, ASSUMED, as before; by capacity A would take 6.6 / 15.6 = 42 %); "
@@ -436,11 +461,11 @@ P(f"**Battery A's leads are off the board but inside the enclosure.** 2 x 305 mm
 P(f"**Spare outputs:** off in all cases, as before. Each one at {I_SPARE} A adds {I_SPARE**2*RON_1663[0]:.2f} / {I_SPARE**2*RON_1663[1]:.2f} W on the board "
   f"(`spares.md` section 7: 0.61 W at 53 mohm; the previous issue said 3 A, 0.27 / 0.48 W); both together {2*I_SPARE**2*RON_1663[0]:.2f} / {2*I_SPARE**2*RON_1663[1]:.2f} W, "
   f"plus {2*I_SPARE:.1f} A more through the load-disconnect pair and the bus.\n")
-P("**The Starlink dish itself is outside the box.** Its 30 to 60 W is not box heat; only the boost's loss and a few centimetres of "
+P("**The Starlink dish itself is outside the box.** Its 30 to 60 W is not box heat; only the switch's loss and a few centimetres of "
   "lead are. The Pi's power is box heat in full. Cooling surfaces are the lid and the free faces the enclosure session lists (section 3); nothing else is counted.\n")
 P("| Block | " + " | ".join(CASES[k][0] + ", typ / worst (W)" for k in K2) + " |")
 P("|---|---|---|---|---|")
-for blk in ("B1 charger + PV input", "B12 Starlink switch + boost", "B10 Pi rail", "B3 / B4 / B5 / B6 bus path", BUS_KEY, "B7 / B8 always-on, MCU, sensors"):
+for blk in ("B1 charger + PV input", B12_KEY, "B10 Pi rail", "B3 / B4 / B5 / B6 bus path", BUS_KEY, "B7 / B8 always-on, MCU, sensors"):
     P(f"| {blk} | " + " | ".join(tw((CS[k][0]["board"].get(blk, 0), CS[k][1]["board"].get(blk, 0))) for k in K2) + " |")
 P("| **Board total** | " + " | ".join("**" + tw((CS[k][0]["bt"], CS[k][1]["bt"])) + "**" for k in K2) + " |")
 for o in CS["i"][0]["other"]:
@@ -453,6 +478,8 @@ P("| of which through battery A, magnitude (A) | " + " | ".join(tw((CS[k][0]["i_
 P("")
 P(f"- Midday at full load: the loads take {CS['i'][0]['i_load']:.1f} A of the charger's 8 A, so only about {CS['i'][0]['i_net']:.1f} A "
   "reaches the packs. \"Charging at 8 A\" means 8 A out of the charger (that is what RBAT_SNS regulates), not 8 A into the batteries.")
+P(f"- **Case (ii) is a bound, not an operating point any more.** Firmware switches the dish off below 12.0 V on load (SPEC 1.5; {V_SL_FW} V at the bank node is PROPOSED in `starlink_direct.md` 5.3), so \"60 W from 10.5 V\" needs a dish that still runs there and firmware that has not acted. "
+  f"It is kept so the night column can be compared with the 30 Nov issue. At {V_SL_FW} V the switch carries {P_SL_MAX/V_SL_FW:.2f} A and B12 loses {sl_switch(V_SL_FW, P_SL_MAX, 0)['total']:.2f} / {sl_switch(V_SL_FW, P_SL_MAX, 1)['total']:.2f} W.")
 P(f"- The board alone makes {CS['i'][0]['bt']:.1f} / {CS['i'][1]['bt']:.1f} W at midday. "
   f"With the Pi the box holds {CS['i'][0]['bt']+CS['i'][0]['ot']:.0f} W at midday and {CS['iii'][0]['bt']+CS['iii'][0]['ot']:.0f} W on a typical day.\n")
 
@@ -460,7 +487,7 @@ P(f"- The board alone makes {CS['i'][0]['bt']:.1f} / {CS['i'][1]['bt']:.1f} W at
 # ================================================================ 3. box air and lid temperature
 def contact_area(rule, which=None):
     blk = RULES[rule]["area"]
-    d = dict(chg=blk[0] + blk[1] + PED_PLAN, bst=blk[2] + PED_PLAN, pi=POST[0] * POST[1])
+    d = dict(chg=blk[0] + blk[1] + PED_PLAN, pi=POST[0] * POST[1])
     return d[which] if which else sum(d.values())
 
 
@@ -547,7 +574,7 @@ def ind_free_r(irms, dcr_typ):
     return 40.0 / (irms ** 2 * dcr_typ)
 
 
-R_IND_CHG, R_IND_BST = ind_free_r(IRMS_CHG, DCR_CHG[0]), ind_free_r(IRMS_BST, DCR_BST[0])
+R_IND_CHG = ind_free_r(IRMS_CHG, DCR_CHG[0])
 R_IND_PI = ind_free_r(PI_IND_IRATED, PI_IND_DCR)
 
 
@@ -561,36 +588,25 @@ def two_path(p, r1, t1, r2, t2):
 
 
 def padded(c):
-    """Loss of the parts that sit under a block or a pedestal: charger Q1 to Q3 and inductor, boost QL, QH and inductor."""
-    q = c["bst"]["QL"] + c["bst"]["QH"] + c["bst"]["L"]
-    if c["chg"]:
-        q += c["chg"]["Q1"] + c["chg"]["Q2"] + c["chg"]["Q3"] + c["chg"]["L"]
-    return q
+    """Loss of the parts that sit under a block or a pedestal: charger Q1 to Q3 and inductor."""
+    g = c["chg"]
+    return g["Q1"] + g["Q2"] + g["Q3"] + g["L"] if g else 0.0
 
 
-def lid_split(c, w, rule, t_chg, t_bst, t_board, s=1.0, cu=CU_1OZ):
-    """Heat that the padded parts of one case send into the lid, by cluster. Parts with no loss are left out
+def lid_split(c, w, rule, t_chg, t_board, s=1.0, cu=CU_1OZ):
+    """Heat that the padded parts of one case send into the lid (all of them are the charger's). Parts with no loss are left out
     (their pads would also carry a little board heat to the lid: not counted, on the safe side)."""
+    if not c["chg"]:
+        return 0.0
     sp2 = 2 * spread_r(w, cu)
-    q = dict(chg=0.0, bst=0.0)
-    if c["chg"]:
-        g = c["chg"]
-        for blk, names in ((0, ("Q1", "Q2")), (1, ("Q3",))):
-            pb = sum(g[n] for n in names) * s
-            rtop, rring, _ = fet_paths(rule, blk, w, cu, FET_H_070)
-            for n in names:
-                q["chg"] += fet_solve(g[n] * s, RJC_070[w], rtop, rring, sp2, t_chg + pb * R_JOINT, t_board)[1]
-        rp = ind_pad_r(w)
-        q["chg"] += (two_path(g["L"] * s, rp, t_chg, R_IND_CHG, t_board) - t_chg) / rp
-    b = c["bst"]
-    if b["total"] > 0:
-        pb = (b["QL"] + b["QH"]) * s
-        rtop, rring, _ = fet_paths(rule, 2, w, cu, FET_H_670)
-        for n in ("QL", "QH"):
-            q["bst"] += fet_solve(b[n] * s, RJC_670, rtop, rring, sp2, t_bst + pb * R_JOINT, t_board)[1]
-        rp = ind_pad_r(w)
-        q["bst"] += (two_path(b["L"] * s, rp, t_bst, R_IND_BST, t_board) - t_bst) / rp
-    return q
+    g, q = c["chg"], 0.0
+    for blk, names in ((0, ("Q1", "Q2")), (1, ("Q3",))):
+        pb = sum(g[n] for n in names) * s
+        rtop, rring, _ = fet_paths(rule, blk, w, cu, FET_H_070)
+        for n in names:
+            q += fet_solve(g[n] * s, RJC_070[w], rtop, rring, sp2, t_chg + pb * R_JOINT, t_board)[1]
+    rp = ind_pad_r(w)
+    return q + (two_path(g["L"] * s, rp, t_chg, R_IND_CHG, t_board) - t_chg) / rp
 
 
 def solve(key, w, envname, ta=T_AMB, s=1.0, rule=RULE):
@@ -599,17 +615,15 @@ def solve(key, w, envname, ta=T_AMB, s=1.0, rule=RULE):
     c, e = CS[key][w], ENV[envname]
     bt, ot = c["bt"] * s, c["ot"] * s
     q_post = e["f_post"] * c["other"][PI_KEY] * s
-    q = dict(chg=0.0, bst=0.0)
+    q_chg = 0.0
     for _ in range(40):
-        qc = q["chg"] + q["bst"] + q_post
+        qc = q_chg + q_post
         r = box(qc, bt + ot - qc, ta, e, rule)
-        t_board = r["air"] + (bt - q["chg"] - q["bst"]) / (e["h_board"] * 2 * A_BOARD)
-        t_chg = r["lid"] + q["chg"] * r_lid_local(r, contact_area(rule, "chg"))
-        t_bst = r["lid"] + q["bst"] * r_lid_local(r, contact_area(rule, "bst"))
-        new = lid_split(c, w, rule, t_chg, t_bst, t_board, s)
-        q = {k: 0.5 * q[k] + 0.5 * new[k] for k in q}
-    r.update(board=t_board, t_chg=t_chg, t_bst=t_bst, t_post=r["lid"] + q_post * r_lid_local(r, contact_area(rule, "pi")),
-             q_chg=q["chg"], q_bst=q["bst"], q_post=q_post, q_metal=q["chg"] + q["bst"] + q_post, q_tot=bt + ot)
+        t_board = r["air"] + (bt - q_chg) / (e["h_board"] * 2 * A_BOARD)
+        t_chg = r["lid"] + q_chg * r_lid_local(r, contact_area(rule, "chg"))
+        q_chg = 0.5 * q_chg + 0.5 * lid_split(c, w, rule, t_chg, t_board, s)
+    r.update(board=t_board, t_chg=t_chg, t_post=r["lid"] + q_post * r_lid_local(r, contact_area(rule, "pi")),
+             q_chg=q_chg, q_post=q_post, q_metal=q_chg + q_post, q_tot=bt + ot)
     return r
 
 
@@ -634,7 +648,7 @@ P("### 3.1 Model and the coefficients assumed\n")
 P(f"Nodes: outside air, lid, inside air, mean board. The lid is {T_LID*1e3:.1f} mm aluminium, black anodised, {A_LID*1e4:.0f} cm2, on a {GASKET*1e3:.1f} mm silicone gasket "
   f"over a printed plastic base (enclosure session's rough figures, `CAD_SYNC.md`). The other free faces are {A_FACES*1e4:.0f} cm2 of printed plastic (95 + 54 + 26 + 95). "
   f"Free inside air is about {V_AIR*1e3:.1f} litre; that only sets how fast the air follows, not where it ends, so no number here uses it. No face is in direct sun (enclosure session), so the sun cases of the previous issue are gone.\n")
-P("Heat reaches the lid by metal in three places: the charger's two blocks and its inductor pedestal, the boost's block and its pedestal, and the 17 x 17 mm aluminium post from the Pi processor "
+P("Heat reaches the lid by metal in two places: the charger's two blocks and its inductor pedestal, and the 17 x 17 mm aluminium post from the Pi processor "
   f"(about {POST_DIST*1e3:.0f} mm from the charger FETs, `PACKING.md` section 4.1). All other heat goes into the inside air and has to cross an air film to the lid, or leave through the plastic faces. "
   "The gasket and the plastic base are taken as no path from the lid to anything else. "
   "**New in this issue:** how much of a padded part's heat goes up into the lid and how much goes down into the board is no longer a fixed share (0.85 / 0.75 / 0.6 before). "
@@ -670,15 +684,15 @@ P("- Radiation is more than half of what the lid sheds. It assumes the lid can s
 
 P("### 3.3 Results at 45 C and 35 C outside\n")
 P("typ losses with the nominal coefficients, and worst losses with the worst coefficients (lid facing down, lowest emissivity, weakest films, least Pi heat through the post, all at once). "
-  f"Lid blocks by the rule \"{RULES[RULE]['name']}\" (78, 70 and 69 mm2); the other rule changes the box result by little and is given under the table. Shade: no face is in direct sun.\n")
-P("| Case | Heat total (W) typ / worst | Into the lid by metal (W), nominal: charger + boost + Pi post | Lid mean (C), nominal / worst | Lid at the charger blocks (C) | **Inside air at 45 C outside (C)**, nominal / worst | Mean board (C) | **Inside air at 35 C outside (C)**, nominal / worst |")
+  f"Lid blocks by the rule \"{RULES[RULE]['name']}\" (78 and 70 mm2); the other rule changes the box result by little and is given under the table. Shade: no face is in direct sun.\n")
+P("| Case | Heat total (W) typ / worst | Into the lid by metal (W), nominal: charger + Pi post | Lid mean (C), nominal / worst | Lid at the charger blocks (C) | **Inside air at 45 C outside (C)**, nominal / worst | Mean board (C) | **Inside air at 35 C outside (C)**, nominal / worst |")
 P("|---|---|---|---|---|---|---|---|")
 for k in ROWS3:
     n, wv, n35, w35 = RES[k]
-    P(f"| {CASES[k][0]} | {CS[k][0]['bt']+CS[k][0]['ot']:.1f} / {CS[k][1]['bt']+CS[k][1]['ot']:.1f} | {n['q_chg']:.1f} + {n['q_bst']:.1f} + {n['q_post']:.1f} | {n['lid']:.0f} / {wv['lid']:.0f} | "
+    P(f"| {CASES[k][0]} | {CS[k][0]['bt']+CS[k][0]['ot']:.1f} / {CS[k][1]['bt']+CS[k][1]['ot']:.1f} | {n['q_chg']:.1f} + {n['q_post']:.1f} | {n['lid']:.0f} / {wv['lid']:.0f} | "
       f"{n['t_chg']:.0f} / {wv['t_chg']:.0f} | **{n['air']:.0f} / {wv['air']:.0f}** | {n['board']:.0f} / {wv['board']:.0f} | **{n35['air']:.0f} / {w35['air']:.0f}** |")
 P("")
-P(f"- With the larger blocks (\"FETs + neighbouring 2 mm ceramics\", 296 mm2 each) the inside air at 45 C outside, nominal, is "
+P(f"- With the larger blocks (\"FETs + neighbouring 2 mm ceramics\", 296 and 297 mm2) the inside air at 45 C outside, nominal, is "
   + ", ".join(f"{RES_B[k]['air']:.0f} C in {CASES[k][0].split(':')[0]}" for k in ("iii", "ii", "i")) + f": within {max(abs(RES_B[k]['air']-RES[k][0]['air']) for k in ROWS3):.0f} C of the table. The block rule decides FET temperatures (section 4.3), not the box.")
 P(f"- **The SPEC's \"45 C inside the box\" does not survive.** On the typical day (about {CS['iii'][0]['bt']+CS['iii'][0]['ot']:.0f} W in the box) "
   f"the inside air is about **{n3['air']:.0f} C** with the nominal coefficients ({bst['air']:.0f} C best, {RES['iii'][1]['air']:.0f} C worst) at 45 C outside, "
@@ -712,12 +726,11 @@ P(f"- **Battery pack A** may be charged only below {BAT_T_CHG[1]:.0f} C (input o
 # ================================================================ 4. junction temperatures
 def junctions(tlid, tboard, tair, cu=CU_1OZ, n_inner=2, inner=CU_INNER, blocks=True, rule=RULE, ped_pad=None):
     """Returns rows: (part, loss typ/worst, path text, R typ/worst, Tj typ/worst, Tj max).
-    tlid = (lid at the charger contacts, lid at the boost contacts), each a (typ, worst) pair; tboard / tair are (typ, worst) pairs.
+    tlid = lid at the charger contacts; tlid / tboard / tair are (typ, worst) pairs.
     Parts are at their own full load whatever the system case."""
     rows = []
     a = (CH["a"][0][1], CH["a"][1][1])
     d = (CH["d"][0][1], CH["d"][1][1])
-    b10 = (boost(0, 1.0, 0), boost(0, 1.0, 1))
     sp = [spread_r(w, cu, inner, n_inner) for w in (0, 1)]
     R = RULES[rule]
 
@@ -740,29 +753,23 @@ def junctions(tlid, tboard, tair, cu=CU_1OZ, n_inner=2, inner=CU_INNER, blocks=T
         rows.append((name, p, path, r, tj, tjmax))
 
     blkA = [a[w]["Q1"] + a[w]["Q2"] for w in (0, 1)]
-    tc, tb = tlid
+    tc = tlid
     fet_under_block("Charger Q1 (buck high side), 36 V 8 A", [a[w]["Q1"] for w in (0, 1)], RJC_070, TJ_070, blkA, 0, tc, FET_H_070)
     fet_under_block("Charger Q1, bound: 50 V 8 A", [d[w]["Q1"] for w in (0, 1)], RJC_070, TJ_070, [d[w]["Q1"] + d[w]["Q2"] for w in (0, 1)], 0, tc, FET_H_070)
     fet_under_block("Charger Q2 (buck low side)", [a[w]["Q2"] for w in (0, 1)], RJC_070, TJ_070, blkA, 0, tc, FET_H_070)
     fet_under_block("Charger Q3 (boost-leg high side, always on)", [a[w]["Q3"] for w in (0, 1)], RJC_070, TJ_070, [a[w]["Q3"] for w in (0, 1)], 1, tc, FET_H_070)
     fet_under_block("Charger Q4 (boost-leg low side, off in buck mode)", [0.0, 0.0], RJC_070, TJ_070, [a[w]["Q3"] for w in (0, 1)], 1, tc, FET_H_070)
-    for nm, pl, rfree, tl in (("Charger inductor SRP1265A-100M", [a[w]["L"] for w in (0, 1)], R_IND_CHG, tc),
-                              ("Boost inductor SRP1265A-6R8M", [b10[w]["L"] for w in (0, 1)], R_IND_BST, tb)):
-        if blocks:
-            rp = [ind_pad_r(w, ped_pad[w] if ped_pad else None) for w in (0, 1)]
-            pd = ped_pad or PED_PAD
-            tj = [two_path(pl[w], rp[w], tl[w], rfree, tboard[w]) for w in (0, 1)]
-            rows.append((nm, pl, f"pad to its pedestal ({pd[0]*1e3:.1f} to {pd[1]*1e3:.1f} mm thick, ASSUMED) in parallel with its own surface",
-                         [1 / (1 / rp[w] + 1 / rfree) for w in (0, 1)], tj, T_IND))
-        else:
-            rows.append((nm, pl, "own surface only", [rfree, rfree], [tboard[w] + pl[w] * rfree for w in (0, 1)], T_IND))
+    nm, pl = "Charger inductor SRP1265A-100M", [a[w]["L"] for w in (0, 1)]
+    if blocks:
+        rp = [ind_pad_r(w, ped_pad[w] if ped_pad else None) for w in (0, 1)]
+        pd = ped_pad or PED_PAD
+        tj = [two_path(pl[w], rp[w], tc[w], R_IND_CHG, tboard[w]) for w in (0, 1)]
+        rows.append((nm, pl, f"pad to its pedestal ({pd[0]*1e3:.1f} to {pd[1]*1e3:.1f} mm thick, ASSUMED) in parallel with its own surface",
+                     [1 / (1 / rp[w] + 1 / R_IND_CHG) for w in (0, 1)], tj, T_IND))
+    else:
+        rows.append((nm, pl, "own surface only", [R_IND_CHG, R_IND_CHG], [tboard[w] + pl[w] * R_IND_CHG for w in (0, 1)], T_IND))
     pic = [a[w]["IC"] for w in (0, 1)]
     rows.append(("BQ25756 (36 V; REGN loss)", pic, "thermal pad and vias into the board", [PSIJB_BQ] * 2, [tboard[w] + pic[w] * PSIJB_BQ for w in (0, 1)], TJ_BQ))
-    blkC = [b10[w]["QL"] + b10[w]["QH"] for w in (0, 1)]
-    fet_under_block("Boost QL (low side), 10.5 V 66 W", [b10[w]["QL"] for w in (0, 1)], (RJC_670, RJC_670), TJ_670, blkC, 2, tb, FET_H_670)
-    fet_under_block("Boost QH (high side)", [b10[w]["QH"] for w in (0, 1)], (RJC_670, RJC_670), TJ_670, blkC, 2, tb, FET_H_670)
-    p = [b10[w]["IC"] for w in (0, 1)]
-    rows.append(("LM5123", p, "board copper", [PSIJB_5123] * 2, [tboard[w] + p[w] * PSIJB_5123 for w in (0, 1)], TJ_5123))
     p = [PI_BUCK_5A[0] - PI_IND_5A[1], PI_BUCK_5A[1] - PI_IND_5A[0]]
     rows.append(("TPS56837 (Pi buck) at 5 A", p, "board copper only: no thermal pad, no block", [PSIJB_568] * 2,
                  [tboard[w] + p[w] * PSIJB_568 for w in (0, 1)], TJ_568))
@@ -774,6 +781,8 @@ def junctions(tlid, tboard, tair, cu=CU_1OZ, n_inner=2, inner=CU_INNER, blocks=T
     p = [15 ** 2 * RDS_36[w] for w in (0, 1)]
     r = [RJC_36 + 2 * sp[w] for w in (0, 1)]
     rows.append(("Switch FETs SQJA36EP at 15 A, each (pair shares its copper)", p, "board copper", r, [tboard[w] + p[w] * r[w] for w in (0, 1)], TJ_36))
+    p = [sl_switch(V_SL_MIN, P_SL_MAX, w)["Q1201 ideal diode"] for w in (0, 1)]
+    rows.append((f"Starlink switch Q1201 SQJA36EP (ideal diode) at {I_SL_DESIGN:.2f} A; Q1202 loses less", p, "board copper", r, [tboard[w] + p[w] * r[w] for w in (0, 1)], TJ_36))
     p = [I_SPARE ** 2 * RON_1663[w] for w in (0, 1)]
     rows.append((f"TPS16630 at {I_SPARE} A, each", p, "PowerPAD into the board", [PSIJB_1663] * 2, [tboard[w] + p[w] * PSIJB_1663 for w in (0, 1)], TJ_1663))
     rows.append(("LM5163 at 150 mA (ASSUMED load)", [P_5163] * 2, "board copper", [PSIJB_5163] * 2, [tboard[w] + P_5163 * PSIJB_5163 for w in (0, 1)], TJ_5163))
@@ -791,13 +800,13 @@ def verdict(tj, lim):
 # the environments
 P45 = (T_AMB, T_AMB)
 PD = (T_DESIGN_AIR, T_DESIGN_AIR)
-E_SPEC = ((P45, P45), P45, P45)
-E_DESIGN = ((PD, PD), (T_DESIGN_BOARD, T_DESIGN_BOARD), PD)
+E_SPEC = (P45, P45, P45)
+E_DESIGN = (PD, (T_DESIGN_BOARD, T_DESIGN_BOARD), PD)
 
 
 def env_of(key, rule=RULE):
     n, wv = solve(key, 0, "nominal", rule=rule), solve(key, 1, "nominal", rule=rule)     # nominal box, typ / worst losses
-    return ((n["t_chg"], wv["t_chg"]), (n["t_bst"], wv["t_bst"])), (n["board"], wv["board"]), (n["air"], wv["air"])
+    return (n["t_chg"], wv["t_chg"]), (n["board"], wv["board"]), (n["air"], wv["air"])
 
 
 EV = {(k, ru): env_of(k, ru) for k in ("i", "ii", "i5", "ii5") for ru in ("A", "B")}
@@ -805,37 +814,36 @@ J_SPEC = junctions(*E_SPEC)
 J_DES = junctions(*E_DESIGN)
 J_I, J_II = junctions(*EV[("i", RULE)]), junctions(*EV[("ii", RULE)])
 J_I5, J_II5 = junctions(*EV[("i5", RULE)]), junctions(*EV[("ii5", RULE)])
-NIGHT = ("Boost", "LM5123", "TPS56837", "Pi-rail", "Ideal-diode", "Switch FETs", "TPS16630", "LM5163", "RP2350")
+NIGHT = ("Starlink switch", "TPS56837", "Pi-rail", "Ideal-diode", "Switch FETs", "TPS16630", "LM5163", "RP2350")
 ra0, ra1 = fet_paths("A", 0, 0), fet_paths("A", 0, 1)
 rb0, rb1 = fet_paths("B", 0, 0), fet_paths("B", 0, 1)
 
 P("## 4. Junction temperature of every hot part\n")
 P("### 4.1 Thermal paths and where each resistance comes from\n")
 P(f"- **FETs under a block: three resistances now, not one.** (1) Junction through the package top and the pad into the block: pad thickness = block height less the FET's height "
-  f"(BSC070N10LS5 0.90 to 1.20 mm, `bsc070n10ls5.md` p.10; NTMFS5C670NL 0.90 to 1.10 mm, `ntmfs5c670nl.md` p.6) over 30 mm2, plus junction-to-top, which is NOT FOUND in either FET file: ASSUMED 10 (typ) to 30 (worst) K/W. "
+  f"(BSC070N10LS5 0.90 to 1.20 mm, `bsc070n10ls5.md` p.10) over 30 mm2, plus junction-to-top, which is NOT FOUND in the FET file: ASSUMED 10 (typ) to 30 (worst) K/W. "
   "(2) Junction to the drain pad (RthJC from the FET file), then from the copper beside the package up through the pad into the block. (3) From the same drain copper sideways into the board "
   "(the board-cooled figure below, twice, because a pair shares its copper). The previous issue had (1) and (2) only, with a fixed ring of copper 16 mm x 4 mm under every block. "
   f"Pad {K_PAD:.0f} W/m.K ASSUMED (no repo file names a pad). Block to lid joint {R_JOINT} K/W ASSUMED, times the block's whole load.")
-P(f"- **Rule A, \"FETs only\"** (block 2.0 mm above the board, 78 / 70 / 69 mm2, `PACKING.md` section 3): the block is hardly bigger than the two packages (2 x 30 mm2), so path (2) has only "
+P(f"- **Rule A, \"FETs only\"** (block 2.0 mm above the board, 78 / 70 mm2, `PACKING.md` section 3): the block is hardly bigger than the two packages (2 x 30 mm2), so path (2) has only "
   f"{(78-60)/2:.0f} mm2 of copper per FET: {ra0[1]:.0f} K/W. Path (1): {ra0[2]*1e3:.2f} to {ra1[2]*1e3:.2f} mm of pad = {ra0[2]/(K_PAD*A_PKG):.1f} to {ra1[2]/(K_PAD*A_PKG):.1f} K/W, plus the unknown junction-to-top: {ra0[0]:.0f} / {ra1[0]:.0f} K/W. "
-  f"**Junction to block if the block were the only way out: {fet_block_r(RJC_070[0],0,'A'):.1f} / {fet_block_r(RJC_070[1],1,'A'):.1f} K/W for the charger buck pair** "
-  f"({fet_block_r(RJC_670,0,'A',2,fet_h=FET_H_670):.1f} / {fet_block_r(RJC_670,1,'A',2,fet_h=FET_H_670):.1f} K/W for the boost pair). The previous issue had 9.5 / 12.8 and 11.0 / 13.7 K/W with 300 mm2 blocks. "
+  f"**Junction to block if the block were the only way out: {fet_block_r(RJC_070[0],0,'A'):.1f} / {fet_block_r(RJC_070[1],1,'A'):.1f} K/W for the charger buck pair.** The issue before 30 Nov had 9.5 / 12.8 K/W with 300 mm2 blocks. "
   "Under this rule nearly everything rests on the junction-to-top figure that no datasheet file gives.")
-P(f"- **Rule B, \"FETs + neighbouring 2 mm ceramics\"** (block 3.5 mm above the board, 295 to 297 mm2): the copper ring is back (16 mm x 4 mm ASSUMED, less {CERAMIC_SHARE[0]*100:.0f} / {CERAMIC_SHARE[1]*100:.0f} % ASSUMED for the ceramics' own pads) "
+P(f"- **Rule B, \"FETs + neighbouring 2 mm ceramics\"** (block 3.5 mm above the board, 296 and 297 mm2): the copper ring is back (16 mm x 4 mm ASSUMED, less {CERAMIC_SHARE[0]*100:.0f} / {CERAMIC_SHARE[1]*100:.0f} % ASSUMED for the ceramics' own pads) "
   f"but under 3.5 mm of pad: {rb0[1]:.0f} / {rb1[1]:.0f} K/W. Over the FET packages the gap is {rb0[2]*1e3:.2f} to {rb1[2]*1e3:.2f} mm. **`PACKING.md` names a 1.5 mm pad for this rule: that pad touches the 2.2 mm ceramics but does not reach the FETs.** "
   f"Three variants are therefore carried in section 4.3: B = pad material fills the whole gap over the FETs ({rb0[0]:.0f} / {rb1[0]:.0f} K/W through the top; junction to block alone {fet_block_r(RJC_070[0],0,'B'):.1f} / {fet_block_r(RJC_070[1],1,'B'):.1f} K/W); "
   f"B-dry = the 1.5 mm pad as named, copper ring only ({fet_block_r(RJC_070[0],0,'B_dry'):.1f} / {fet_block_r(RJC_070[1],1,'B_dry'):.1f} K/W); "
   f"B-step = the block steps down to 2.0 mm over the FETs ({fet_block_r(RJC_070[0],0,'B_step'):.1f} / {fet_block_r(RJC_070[1],1,'B_step'):.1f} K/W).")
-P(f"- **Inductors under their pedestals** (15 x 13.8 mm each, `PACKING.md` section 4.1). Pad on the top face ({IND_L*1e3:.1f} x {IND_W*1e3:.1f} mm, `srp1265a.md`). **Pad thickness ASSUMED {PED_PAD[0]*1e3:.1f} mm** "
-  f"(worst {PED_PAD[1]*1e3:.1f} mm: the part is 6.2 +/- 0.3 mm tall), which needs the pedestal underside about 7.2 mm above the board. `PACKING.md` gives the pedestals as \"9.0 mm clear\"; "
+P(f"- **The charger inductor under its pedestal** (15 x 13.8 mm, `PACKING.md` section 4.1). Pad on the top face ({IND_L*1e3:.1f} x {IND_W*1e3:.1f} mm, `srp1265a.md`). **Pad thickness ASSUMED {PED_PAD[0]*1e3:.1f} mm** "
+  f"(worst {PED_PAD[1]*1e3:.1f} mm: the part is 6.2 +/- 0.3 mm tall), which needs the pedestal underside about 7.2 mm above the board. `PACKING.md` gives the pedestal as \"9.0 mm clear\"; "
   f"at 9.0 mm the pad would be {(PED_CLEAR-IND_H[1])*1e3:.1f} to {(PED_CLEAR-IND_H[0])*1e3:.1f} mm. Both are worked (section 4.3). Winding to top face NOT FOUND: ASSUMED 3 to 8 K/W. "
-  f"In parallel, the part's own cooling, taken from its rating: 40 C rise at Irms with DCR typ gives {R_IND_CHG:.0f} K/W (10 uH) and {R_IND_BST:.0f} K/W (6.8 uH) [calc from `srp1265a.md` section 5].")
+  f"In parallel, the part's own cooling, taken from its rating: 40 C rise at Irms with DCR typ gives {R_IND_CHG:.0f} K/W (10 uH) [calc from `srp1265a.md` section 5].")
 P(f"- **Board-cooled ICs:** junction = board temperature + loss x PsiJB (each part's datasheet file, section 10). "
   f"**Board-cooled FETs:** RthJC + spreading in the copper from a 3 mm to a 15 mm radius (ASSUMED geometry): {spread_r(0):.1f} K/W with all four layers "
   f"stitched (typ), {spread_r(1):.1f} K/W on the two outer layers only (worst) [calc]. For comparison the datasheet board figures are 50 K/W "
-  "(BSC070N10LS5, 6 cm2 of 70 um), 41 K/W (NTMFS5C670NL, 650 mm2 of 2 oz) and 68 K/W (SQJA36EP, 1 inch square): those are junction to still air "
+  "(BSC070N10LS5, 6 cm2 of 70 um) and 68 K/W (SQJA36EP, 1 inch square): those are junction to still air "
   "and already include the board-to-air step, which here is in the board temperature.")
-P(f"- Every part is taken at its own full load (charger 8 A, boost 66 W at 10.5 V, Pi rail 5 A, switches 15 A, spares {I_SPARE} A), whatever the box case.")
+P(f"- Every part is taken at its own full load (charger 8 A, Starlink switch {I_SL_DESIGN:.2f} A, Pi rail 5 A, bus switches 15 A, spares {I_SPARE} A), whatever the box case.")
 P("- Limit = the part's maximum junction - 20 C (`_BRIEF.md`, REL-010). PASS: the worst column is inside the limit. MARGINAL: only the typ column is. FAIL: neither.\n")
 
 P("### 4.2 Table\n")
@@ -843,8 +851,8 @@ e5, e5n = EV[("i5", RULE)], EV[("ii5", RULE)]
 P(f"Lid blocks by rule A (\"FETs only\", as drawn today); both rules side by side in section 4.3. Rth for the parts under blocks = junction to block alone; the Tj columns also use the path into the board. "
   f"Environments: **SPEC** = 45 C everywhere inside, as REL-010 is worded. **Design-to** = inside air {T_DESIGN_AIR:.0f} C, board {T_DESIGN_BOARD:.0f} C, lid at the blocks "
   f"{T_DESIGN_AIR:.0f} C (section 3.3). **Pi 5 W** = the box model's own temperatures (nominal coefficients, 45 C outside; typ / worst losses) for case (i) or (ii) with the board at full load and the Pi at 5 W: "
-  f"inside air {e5[2][0]:.0f} / {e5[2][1]:.0f} C, mean board {e5[1][0]:.0f} / {e5[1][1]:.0f} C, lid at the charger blocks {e5[0][0][0]:.0f} / {e5[0][0][1]:.0f} C at midday; "
-  f"{e5n[2][0]:.0f} / {e5n[2][1]:.0f}, {e5n[1][0]:.0f} / {e5n[1][1]:.0f} and (lid at the boost block) {e5n[0][1][0]:.0f} / {e5n[0][1][1]:.0f} C at night. "
+  f"inside air {e5[2][0]:.0f} / {e5[2][1]:.0f} C, mean board {e5[1][0]:.0f} / {e5[1][1]:.0f} C, lid at the charger blocks {e5[0][0]:.0f} / {e5[0][1]:.0f} C at midday; "
+  f"inside air {e5n[2][0]:.0f} / {e5n[2][1]:.0f} and mean board {e5n[1][0]:.0f} / {e5n[1][1]:.0f} C at night (no block is in use then). "
   "**Literal worst** = case (i) or (ii) exactly as given, Pi at 25 W. Charger parts use case (i), everything else case (ii).\n")
 P("| Part | Loss typ / worst (W) | Path | Rth typ / worst (K/W) | Tj max, limit (C) | Tj SPEC 45 C (C) | **Tj design-to (C), margin to the limit** | **Verdict, design-to** | Tj, Pi 5 W (C) | Verdict, Pi 5 W | Tj literal worst (C) | Verdict, literal |")
 P("|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -871,8 +879,7 @@ for nm, amps, rr, rate in (("Bank shunt 1 mohm (INA228), CSS2H-2512R-1L00F: 5 W 
                            ("Port shunt 2 mohm WSL2512, at the highest trip 10.7 A", 10.7, R_SH_PORT, WSL_P70),
                            ("Charger RBAT_SNS 5 mohm 2512 1 W, 8 A", 8.0, R_SNS, 1.0),
                            ("Charger RAC_SNS 5 mohm 2512 1 W, 7.3 A input limit", 7.32, R_SNS, 1.0),
-                           ("Boost RS 5 mohm 2512 (2 W asked in `boost_lm5123.md`), 9.2 V", 8.0, 5e-3, 2.0),
-                           ("Starlink RSENSE 2 mohm 2512, 7.7 A", 7.66, 2e-3, 1.0)):
+                           (f"Starlink RSENSE R1201 2 mohm 2512, dish design current (was 7.7 A; rating kept at the 1 W of the previous issue: the part named since, CSS2H-2512K-2L00F, is 5 W in `derating.md`)", I_SL_DESIGN, R_SL_SNS[0], 1.0)):
     pw = amps ** 2 * rr
     d85, d110 = rate * (WSL_TMAX - 85) / (WSL_TMAX - 70), rate * (WSL_TMAX - 110) / (WSL_TMAX - 70)
     vd = "PASS" if pw / d110 <= 0.5 else ("MARGINAL" if pw / d85 <= 0.5 else "FAIL")
@@ -881,7 +888,6 @@ for nm, amps, rr, rate in (("Bank shunt 1 mohm (INA228), CSS2H-2512R-1L00F: 5 W 
 P("")
 q1 = VERD[0]
 dq1 = [J_DES[0][4][w] - T_DESIGN_AIR for w in (0, 1)]
-dql = [J_DES[8][4][w] - T_DESIGN_AIR for w in (0, 1)]
 dq1_3 = []
 for w in (0, 1):
     _g = CH["b"][w][1]
@@ -889,11 +895,11 @@ for w in (0, 1):
     dq1_3.append(fet_solve(_g["Q1"], RJC_070[w], _rt, _rr, 2 * spread_r(w), T_DESIGN_AIR + (_g["Q1"] + _g["Q2"]) * R_JOINT, T_DESIGN_BOARD)[0] - T_DESIGN_AIR)
 J_NB = junctions(*E_DESIGN, blocks=False)
 J4 = {ru: junctions(*E_DESIGN, rule=ru) for ru in RULES}
-J5 = {ru: (junctions(*EV[("i5", ru)], rule=ru), junctions(*EV[("ii5", ru)], rule=ru)) for ru in ("A", "B")}
+J5 = {ru: junctions(*EV[("i5", ru)], rule=ru) for ru in ("A", "B")}
 J_PED9 = junctions(*E_DESIGN, ped_pad=(PED_CLEAR - IND_H[1], PED_CLEAR - IND_H[0]))
-FET_ROWS = (0, 1, 2, 3, 8, 9)
-# previous issue (300 mm2 blocks, old model), section 4.2: design-to and Pi 5 W columns, typ / worst
-OLD_FET = {0: ((88, 106), (85, 110)), 1: ((92, 116), (90, 120)), 2: ((79, 85), (76, 89)), 3: ((78, 82), (76, 86)), 8: ((86, 96), (76, 93)), 9: ((75, 77), (65, 74))}
+FET_ROWS = (0, 1, 2, 3)
+# issue before 30 Nov (300 mm2 blocks, old model), section 4.2: design-to and Pi 5 W columns, typ / worst
+OLD_FET = {0: ((88, 106), (85, 110)), 1: ((92, 116), (90, 120)), 2: ((79, 85), (76, 89)), 3: ((78, 82), (76, 86))}
 
 
 def cell(tj, lim):
@@ -902,13 +908,15 @@ def cell(tj, lim):
 
 P("What the table says:\n")
 P(f"- **Charger Q1 carries the most heat of any part on the board and is the hottest of the parts under blocks.** With the blocks as drawn (rule A) it runs {dq1[0]:.0f} / {dq1[1]:.0f} C above the lid at its block at 8 A "
-  f"(and {dq1_3[0]:.0f} / {dq1_3[1]:.0f} C at 3 A) with the board at 85 C. The previous issue had 18 / 36 C. It stays under 130 C only while the lid at the block is under about {130-dq1[1]:.0f} C (worst) to {130-dq1[0]:.0f} C (typ).")
+  f"(and {dq1_3[0]:.0f} / {dq1_3[1]:.0f} C at 3 A) with the board at 85 C. The issue before 30 Nov had 18 / 36 C. It stays under 130 C only while the lid at the block is under about {130-dq1[1]:.0f} C (worst) to {130-dq1[0]:.0f} C (typ).")
 P(f"- Under rule A the block takes only part of Q1's heat: junction to block alone is {J_DES[0][3][0]:.1f} / {J_DES[0][3][1]:.1f} K/W, so "
   f"if the block were the only way out Q1 would be at {T_DESIGN_AIR + J_DES[0][1][0]*J_DES[0][3][0] + (CH['a'][0][1]['Q1']+CH['a'][0][1]['Q2'])*R_JOINT:.0f} / "
   f"{T_DESIGN_AIR + J_DES[0][1][1]*J_DES[0][3][1] + (CH['a'][1][1]['Q1']+CH['a'][1][1]['Q2'])*R_JOINT:.0f} C. The rest goes down into the board, which is why the table's figure is lower and why it moves with the board temperature.")
-P(f"- Boost QL runs {dql[0]:.0f} / {dql[1]:.0f} C above the lid at its block; its 175 C rating gives it more room than the charger FETs have.")
+_sq = next(v for v in VERD if v[0].startswith("Starlink switch"))
+P(f"- The Starlink switch is not a hot part any more: Q1201 loses {_sq[1][0]*1e3:.0f} / {_sq[1][1]*1e3:.0f} mW at {I_SL_DESIGN:.2f} A and sits {_sq[2][0]-T_DESIGN_BOARD:.1f} / {_sq[2][1]-T_DESIGN_BOARD:.1f} C above the board. "
+  "The 30 V converter's two FETs, inductor and controller (four rows of the previous issue) are gone with it.")
 P(f"- **Without blocks** (board copper only, design-to environment): charger Q1 {J_NB[0][4][0]:.0f} / {J_NB[0][4][1]:.0f} C, Q3 {J_NB[3][4][0]:.0f} / {J_NB[3][4][1]:.0f} C, "
-  f"boost QL {J_NB[8][4][0]:.0f} / {J_NB[8][4][1]:.0f} C, charger inductor {J_NB[5][4][0]:.0f} / {J_NB[5][4][1]:.0f} C. And then their {padded(CS['i'][0]):.1f} W would also have to leave "
+  f"charger inductor {J_NB[5][4][0]:.0f} / {J_NB[5][4][1]:.0f} C. And then their {padded(CS['i'][0]):.1f} W would also have to leave "
   "through the inside air, which section 3 shows it cannot.")
 def short(nm):
     return "Charger Q1 at the 50 V bound" if ", bound" in nm else nm.split(" (")[0].split(",")[0]
@@ -927,45 +935,43 @@ P("- In the literal worst cases (Pi at 25 W) nearly everything fails. That is th
 
 P("### 4.3 FET junctions under both lid-block rules\n")
 P("Design-to environment (lid at the blocks 70 C, board 85 C). Tj typ / worst in C and the verdict against Tj max - 20 C. Rule names as in section 4.1.\n")
-P("| FET | Previous issue (300 mm2 block, 2.0 mm, old model) | **Rule A: FETs only (78 / 70 / 69 mm2, 2.0 mm)** | **Rule B: with ceramics (296 mm2, 3.5 mm), pad fills the gap** | B-dry: 1.5 mm pad as named, not touching the FETs | B-step: block stepped to 2.0 mm over the FETs |")
+P("| FET | Issue before 30 Nov (300 mm2 block, 2.0 mm, old model) | **Rule A: FETs only (78 / 70 mm2, 2.0 mm)** | **Rule B: with ceramics (296 mm2, 3.5 mm), pad fills the gap** | B-dry: 1.5 mm pad as named, not touching the FETs | B-step: block stepped to 2.0 mm over the FETs |")
 P("|---|---|---|---|---|---|")
 for i in FET_ROWS:
     lim = J_DES[i][5] - 20
     P(f"| {J_DES[i][0]} | {OLD_FET[i][0][0]} / {OLD_FET[i][0][1]} PASS | **{cell(J4['A'][i][4], lim)}** | **{cell(J4['B'][i][4], lim)}** | {cell(J4['B_dry'][i][4], lim)} | {cell(J4['B_step'][i][4], lim)} |")
 P("| Junction to block alone, charger buck pair (K/W) | 9.5 / 12.8 | " + " | ".join(f"{J4[ru][0][3][0]:.1f} / {J4[ru][0][3][1]:.1f}" for ru in ("A", "B", "B_dry", "B_step")) + " |")
 P("")
-P("The box model's own temperatures at 45 C outside, board at full load, Pi at 5 W (charger FETs: midday; boost FETs: night):\n")
-P("| FET | Previous issue | **Rule A** | **Rule B** |\n|---|---|---|---|")
+P("The box model's own temperatures at 45 C outside, board at full load, Pi at 5 W (midday case):\n")
+P("| FET | Issue before 30 Nov | **Rule A** | **Rule B** |\n|---|---|---|---|")
 for i in FET_ROWS:
     lim = J_DES[i][5] - 20
-    nt = J_DES[i][0].startswith(NIGHT)
-    P(f"| {J_DES[i][0]} | {OLD_FET[i][1][0]} / {OLD_FET[i][1][1]} | **{cell(J5['A'][1 if nt else 0][i][4], lim)}** | **{cell(J5['B'][1 if nt else 0][i][4], lim)}** |")
+    P(f"| {J_DES[i][0]} | {OLD_FET[i][1][0]} / {OLD_FET[i][1][1]} | **{cell(J5['A'][i][4], lim)}** | **{cell(J5['B'][i][4], lim)}** |")
 P("")
-P(f"- **Neither rule gives back the previous issue's numbers.** The old 300 mm2 figure assumed a block 2.0 mm above the board with free copper all round each FET. Rule A keeps the 2.0 mm but has no copper under the block; "
+P(f"- **Neither rule gives back the numbers of the issue before 30 Nov.** The old 300 mm2 figure assumed a block 2.0 mm above the board with free copper all round each FET. Rule A keeps the 2.0 mm but has no copper under the block; "
   "rule B has the copper but under 3.5 mm of pad and with a thick pad (or none) over the packages.")
 _qa, _qb, _qs = J4["A"][0][4], J4["B"][0][4], J4["B_step"][0][4]
 P(f"- Charger Q1, typ column: rule A {_qa[0]:.0f} C, rule B {_qb[0]:.0f} C. Worst column: rule A {_qa[1]:.0f} C, rule B {_qb[1]:.0f} C. "
   f"Rule A lives on the package-top path, so it swings with the junction-to-top figure (10 to 30 K/W ASSUMED): {_qa[1]-_qa[0]:.0f} C between its columns against {_qb[1]-_qb[0]:.0f} C for rule B, "
   f"which also has the path through the copper. B-step (big block, stepped down over the FETs) has both paths at their best: {_qs[0]:.0f} / {_qs[1]:.0f} C.")
 P("- B-dry is what `PACKING.md` describes today (1.5 mm pad under a flat block 3.5 mm up). It leaves the FET tops in air. If rule B is chosen the pad over the FETs has to be about 2.5 mm, or the block has to step.")
-P(f"- Inductors, design-to: with the ASSUMED 1.0 mm pad {J_DES[5][4][0]:.0f} / {J_DES[5][4][1]:.0f} C (charger) and {J_DES[6][4][0]:.0f} / {J_DES[6][4][1]:.0f} C (boost); "
-  f"with the pedestals at 9.0 mm clear ({(PED_CLEAR-IND_H[1])*1e3:.1f} to {(PED_CLEAR-IND_H[0])*1e3:.1f} mm pad) {J_PED9[5][4][0]:.0f} / {J_PED9[5][4][1]:.0f} and {J_PED9[6][4][0]:.0f} / {J_PED9[6][4][1]:.0f} C. Limit 130 C: both pass; the pad thickness is worth "
-  f"{J_PED9[5][4][1]-J_DES[5][4][1]:.0f} C on the charger inductor's worst column.\n")
+P(f"- Charger inductor, design-to: with the ASSUMED 1.0 mm pad {J_DES[5][4][0]:.0f} / {J_DES[5][4][1]:.0f} C; "
+  f"with the pedestal at 9.0 mm clear ({(PED_CLEAR-IND_H[1])*1e3:.1f} to {(PED_CLEAR-IND_H[0])*1e3:.1f} mm pad) {J_PED9[5][4][0]:.0f} / {J_PED9[5][4][1]:.0f} C. Limit 130 C: both pass; the pad thickness is worth "
+  f"{J_PED9[5][4][1]-J_DES[5][4][1]:.0f} C on its worst column.\n")
 
 # ================================================================ 5. blocks and pads
 P("## 5. Which parts need a block or a pad, in priority order\n")
-a0, a1, b0, b1 = CH["a"][0][1], CH["a"][1][1], boost(0, 1, 0), boost(0, 1, 1)
+a0, a1 = CH["a"][0][1], CH["a"][1][1]
 P("Positions are the working numbers of `PACKING.md` section 4.1 (arrangement R4_min, 174 x 97; not a placement, Gate 1 not signed).\n")
 P("| Priority | Parts | Heat typ / worst (W) | Rule A block (2.0 mm above the board) | Rule B block (3.5 mm above the board) | What it needs |\n|---|---|---|---|---|---|")
 P(f"| 1 | Charger Q1 + Q2 (buck leg, Q101 + Q102) | {a0['Q1']+a0['Q2']:.1f} / {a1['Q1']+a1['Q2']:.1f} | 12.8 x 6.1 = 78 mm2, Xb 17.11 to 29.86, Yb 68.74 to 74.84 | 20.0 x 14.9 = 297 mm2, Xb 11.11 to 31.11, Yb 64.24 to 79.09 | the hottest pair: the first to get the larger or stepped block |")
-P(f"| 2 | Boost QL + QH (Q1203 + Q1204) | {b0['QL']+b0['QH']:.1f} / {b1['QL']+b1['QH']:.1f} | 6.1 x 11.3 = 69 mm2, Xb 107.47 to 113.61, Yb 69.14 to 80.44 | 14.9 x 19.8 = 295 mm2, Xb 100.22 to 115.11, Yb 64.89 to 84.69 | same |")
-P(f"| 3 | Charger Q3 + Q4 (boost leg, Q103 + Q104) | {a0['Q3']:.1f} / {a1['Q3']:.1f} | 11.4 x 6.1 = 70 mm2, Xb 47.73 to 59.18, Yb 68.74 to 74.84 | 20.0 x 14.9 = 296 mm2, Xb 45.23 to 65.18, Yb 64.24 to 79.09 | Q4 is idle in buck mode but takes Q2's role whenever the string is below the battery |")
-P(f"| 4 | Charger inductor L101 | {a0['L']:.1f} / {a1['L']:.1f} | pedestal 15 x 13.8 mm, Xb 30.7 to 45.7, Yb 65.9 to 79.7 | same | pad on its top face. **1.0 mm pad ASSUMED here; the pedestal is listed at 9.0 mm clear, which gives 2.5 to 3.1 mm.** One of the two has to change |")
-P(f"| 5 | Boost inductor L1201 | {b0['L']:.1f} / {b1['L']:.1f} | pedestal 15 x 13.8 mm, Xb 114.6 to 129.6, Yb 67.4 to 81.2 | same | same pad question |")
-P(f"| 6 | BQ25756 | {a0['IC']:.2f} / {a1['IC']:.2f} | none | none | 16 vias in the thermal pad (`bq25756.md` p.81), ground copper on both outer layers |")
-P(f"| 7 | TPS56837 + Pi inductor | {PI_BUCK_5A[0]:.2f} / {PI_BUCK_5A[1]:.2f} | none | none | board copper only. Via array at PGND and wide pours at VIN / SW, as `pi_rail.md` section 11 already demands. About 15 x 15 mm of unbroken copper on both outer layers |")
-P("| 8 | Switch FET pairs, shunts, eFuses | under 1 each | none | none | the bus pours they already sit in |")
+P(f"| 2 | Charger Q3 + Q4 (boost leg, Q103 + Q104) | {a0['Q3']:.1f} / {a1['Q3']:.1f} | 11.4 x 6.1 = 70 mm2, Xb 47.73 to 59.18, Yb 68.74 to 74.84 | 20.0 x 14.9 = 296 mm2, Xb 45.23 to 65.18, Yb 64.24 to 79.09 | Q4 is idle in buck mode but takes Q2's role whenever the string is below the battery |")
+P(f"| 3 | Charger inductor L101 | {a0['L']:.1f} / {a1['L']:.1f} | pedestal 15 x 13.8 mm, Xb 30.7 to 45.7, Yb 65.9 to 79.7 | same | pad on its top face. **1.0 mm pad ASSUMED here; the pedestal is listed at 9.0 mm clear, which gives 2.5 to 3.1 mm.** One of the two has to change |")
+P(f"| 4 | BQ25756 | {a0['IC']:.2f} / {a1['IC']:.2f} | none | none | 16 vias in the thermal pad (`bq25756.md` p.81), ground copper on both outer layers |")
+P(f"| 5 | TPS56837 + Pi inductor | {PI_BUCK_5A[0]:.2f} / {PI_BUCK_5A[1]:.2f} | none | none | board copper only. Via array at PGND and wide pours at VIN / SW, as `pi_rail.md` section 11 already demands. About 15 x 15 mm of unbroken copper on both outer layers |")
+P("| 6 | Switch FET pairs (the Starlink switch among them), shunts, eFuses | under 1 each | none | none | the bus pours they already sit in |")
 P("")
+P("The block over Q1203 + Q1204 (69 / 295 mm2) and the pedestal over L1201 in `PACKING.md` belong to the removed 30 V converter: the lid needs neither (D-022).\n")
 P("**Which rule?** By these numbers:")
 P(f"1. Rule A as drawn: charger Q1 {cell(J4['A'][0][4], 130)} in the design-to set. Small, simple, 2.0 mm pad gap. Its result hangs on the FETs' junction-to-top resistance, which no datasheet file gives.")
 P(f"2. Rule B with the gap over the FETs filled: charger Q1 {cell(J4['B'][0][4], 130)}. Needs about 2.5 mm of pad over the FETs and 1.5 mm over the ceramics (two pad thicknesses under one flat block), and pads pressing on 2 mm ceramics.")
@@ -979,12 +985,12 @@ J2 = junctions(*E_DESIGN, cu=2 * CU_1OZ)
 J6 = junctions(*E_DESIGN, n_inner=4, inner=CU_1OZ)
 P("## 6. Is 4 layers with the `layer_count.md` stack-up thermally adequate?\n")
 P("| Part, design-to environment | 4 layers, 1 oz outer, 0.5 oz inner (the stack in `layer_count.md`) | 4 layers, 2 oz outer | 6 layers, 1 oz on all (ASSUMED stack) |\n|---|---|---|---|")
-for i in (0, 3, 8, 11, 13, 14):
+for i in (0, 3, 7, 9, 10):
     P(f"| {J_DES[i][0]} | {J_DES[i][4][0]:.0f} / {J_DES[i][4][1]:.0f} C | {J2[i][4][0]:.0f} / {J2[i][4][1]:.0f} C | {J6[i][4][0]:.0f} / {J6[i][4][1]:.0f} C |")
 P("")
 P(f"- **4 layers is thermally adequate, and 6 layers would not fix anything that is wrong.** With the small blocks a good part of the FETs' heat goes into the board, so the copper that "
   f"matters is the outer layers around the FETs and around the board-cooled parts. 2 oz outer copper is worth about "
-  f"{J_DES[0][4][0]-J2[0][4][0]:.0f} to {J_DES[0][4][1]-J2[0][4][1]:.0f} C on charger Q1 (1 to 4 C in the previous issue, when the blocks took most of the heat) and {J_DES[14][4][1]-J2[14][4][1]:.0f} C on a switch FET at 15 A; "
+  f"{J_DES[0][4][0]-J2[0][4][0]:.0f} to {J_DES[0][4][1]-J2[0][4][1]:.0f} C on charger Q1 (1 to 4 C in the issue before 30 Nov, when the blocks took most of the heat) and {J_DES[10][4][1]-J2[10][4][1]:.0f} C on a switch FET at 15 A; "
   f"6 layers changes charger Q1 by {J_DES[0][4][0]-J6[0][4][0]:.0f} / {J_DES[0][4][1]-J6[0][4][1]:.0f} C (the worst column counts outer layers only) and the board-cooled parts by a few degrees.")
 P("- **Recommendation: 4 layers with 2 oz outer copper.** It is the cheap half of the gain, it also halves the bus-copper loss "
   "(`trace_widths.md`), and it is what the SPEC already asks for (1.4). The open item is unchanged from `layer_count.md`: JLCPCB's 2 oz track and "
@@ -1007,13 +1013,13 @@ P("| Wing pack NTCs (two) | 10 k NTC taped to each wing pack, through two dock p
 P("| BQ25756 die | | No die temperature channel in its ADC (`bq25756.md` section 5, \"No die temperature channel is listed\"). It only shuts down at 150 C | none |")
 P("| Pi 5 SoC | on the Pi | The Pi's own temperature, readable by the Pi and reportable over the I2C link | the Pi sheds its own load |")
 P("")
-P("**No sensor sits in the hot zone.** Nothing reads the charger FETs, the boost FETs or the lid. All eight ADC inputs are used (`port_switch.md` concern 5), "
+P("**No sensor sits in the hot zone.** Nothing reads the charger FETs or the lid. All eight ADC inputs are used (`port_switch.md` concern 5), "
   "so an NTC cannot simply be added. PROPOSAL for Gate 1: one I2C temperature sensor on the board between charger Q1 and the inductor "
   "(part to be chosen with a datasheet file and an address check against `i2c_map.md`; nothing is added silently).\n")
 P("### Thresholds\n")
 P(f"From the numbers (blocks as drawn, board 15 C warmer than the lid as in the design-to set): Q1 runs {dq1[1]:.0f} C above the lid at its block at 8 A and {dq1_3[1]:.0f} C at 3 A (worst columns): {T_DESIGN_AIR+dq1[1]:.0f} C and {T_DESIGN_AIR+dq1_3[1]:.0f} C at a 70 C lid, against 130 C. "
   f"So 3 A has about {130-T_DESIGN_AIR-dq1_3[1]:.0f} C of room there and 8 A about {130-T_DESIGN_AIR-dq1[1]:.0f} C. The charger makes "
-  f"{CH['a'][0][1]['total']:.1f} W at 8 A and {CH['b'][0][1]['total']:.1f} W at 3 A; the boost {boost(1,1,0)['total']:.1f} W at 60 W and nothing when off.\n")
+  f"{CH['a'][0][1]['total']:.1f} W at 8 A and {CH['b'][0][1]['total']:.1f} W at 3 A; the Starlink switch {sl_switch(V_SL_DAY, P_SL_MAX, 0)['total']:.2f} W with the dish at 60 W and nothing when off.\n")
 P("| Level | Trigger (either sensor), 60 s average | Action | Release |\n|---|---|---|---|")
 P("| 1 | SHT40 air >= 55 C, or INA228 die >= 70 C | Charge current limit to 3 A (drop the ICHG parallel leg, or the register). Log it | air <= 50 C and die <= 65 C |")
 P("| 2 | air >= 62 C, or die >= 78 C | Starlink to its night pattern (15 min every 2 h, SPEC 1.5) even by day. Ask the Pi to drop its load | air <= 57 C |")
@@ -1036,7 +1042,7 @@ LVL_TXT = {0: "no shedding", 1: "level 1 (charge limited to 3 A)", 2: "level 2 (
 P(f"- **What these thresholds mean with this model's numbers** (nominal coefficients; the worst set is in brackets): the typical day (Pi 5 W, Starlink 30 W, charge 3 A) gives "
   + "; ".join(f"{r_['air']:.0f} C inside at {ta_:.0f} C outside: {LVL_TXT[level(r_['air'])]} ({solve('iii', 1, 'worst', ta=ta_)['air']:.0f} C: {LVL_TXT[level(solve('iii', 1, 'worst', ta=ta_)['air'])].split(' (')[0]})"
               for ta_, r_ in ((45.0, n3), (35.0, n35), (25.0, n25)))
-  + ". The previous issue had 72, 62 and 53 C (level 3, level 2, none). The SHT40 sits in the coolest corner and will read lower than this mean air figure: the thresholds have to be re-set from the bring-up measurements.\n")
+  + ". The 30 Nov issue, with the 30 V converter, had 66, 57 and 47 C (level 2, level 1, none). The SHT40 sits in the coolest corner and will read lower than this mean air figure: the thresholds have to be re-set from the bring-up measurements.\n")
 
 # ================================================================ 8. bring-up measurements
 P("## 8. Measurements needed at bring-up (thermocouple points)\n")
@@ -1048,10 +1054,9 @@ for i, (pt, why) in enumerate((
         ("Charger Q2 and Q3 drain tab copper", "loss split between the three FETs (the switching model)"),
         ("Charger inductor, side of the body", "core loss is an estimate with no data behind it"),
         ("BQ25756 package top (PsiJT 0.2 C/W, `bq25756.md` section 10)", "REGN loss; whether the idle leg switches"),
-        ("Boost QL and QH drain tab copper", "the 0.83 W / 0.38 W switching question in `boost_lm5123.md` concern 1"),
-        ("Boost inductor body", "same as the charger's"),
+        ("Starlink switch Q1201 and Q1202 drain copper, and R1201", "0.15 to 0.19 W at 5 A on paper (`starlink_direct.md` 3.1); the ideal diode's regulation voltage decides Q1201's share"),
         ("TPS56837 package top (PsiJT 1.4 C/W) and its inductor", "only big part with no block"),
-        ("Each block and each pedestal, on the metal; the Pi post at both ends", "pad drop = FET tab - block; how much of the Pi's heat the post takes"),
+        ("Each block and the pedestal, on the metal; the Pi post at both ends", "pad drop = FET tab - block; how much of the Pi's heat the post takes"),
         ("Lid outside: over the charger blocks, over the Pi post, at the centre, at the far corner", "how even the 2.0 mm sheet is; the real W/K of the lid"),
         ("Inside air: 10 mm above the charger, beside the Pi, at the SHT40", "offset between the SHT40 and the real air; the 45 C question"),
         ("Board at the INA228, at the RP2350, at a switch-FET pair, at the bank shunt", "mean board temperature; the INA228 offset for the thresholds"),
@@ -1061,9 +1066,9 @@ for i, (pt, why) in enumerate((
     P(f"| {i} | {pt} | {why} |")
 P("")
 P("Runs: (1) charger alone at 3 A and 8 A from a bench supply at 36 V, input and output power measured (gives the real loss to set against section 1); "
-  "(2) boost alone at 30 W and 60 W from 10.5 V and 12.8 V; (3) Pi rail at 1 A and 5 A; (4) the system cases of section 2 with the real Pi and a dummy load for the dish; "
+  "(2) Starlink switch alone at 2.5 A and 5 A from 12.0 V and 14.6 V into a dummy load (drop across the switch against `starlink_direct.md` 3.1); (3) Pi rail at 1 A and 5 A; (4) the system cases of section 2 with the real Pi and a dummy load for the dish; "
   "(5) case (iii) with the lid facing down and facing up, to bracket the tilt; (6) the level 1 to 4 firmware actions, checked by heating the box. "
-  "Also measure SW1 and the boost switch node edges with a scope: the switching-loss rows rest on calculated edge times.\n")
+  "Also measure the charger's SW1 edges with a scope: the switching-loss rows rest on calculated edge times.\n")
 
 # ================================================================ CONCERNS
 q1v, q3v = VERD[0], VERD[3]
@@ -1073,7 +1078,7 @@ P("## CONCERNS\n")
 conc = [
     f"**The SPEC's 45 C inside the box is wrong by about {n3['air']-T_AMB:.0f} C on a typical day and has no meaning at full load.** Typical day "
     f"({CS['iii'][0]['bt']+CS['iii'][0]['ot']:.0f} W): inside air about {n3['air']:.0f} C nominal ({bst['air']:.0f} best, {RES['iii'][1]['air']:.0f} worst), mean board about {n3['board']:.0f} C, at 45 C outside; {RES['iii'][2]['air']:.0f} C inside at 35 C outside. "
-    "Every calc that started from 45 C or from a \"60 C board\" (`boost_lm5123.md`, `pi_rail.md`, `always_on.md`) used too low a start.",
+    "Every calc that started from 45 C or from a \"60 C board\" (`pi_rail.md`, `always_on.md`) used too low a start.",
     f"**The Pi at 25 W cannot be cooled in this box, post or no post.** Cases (i) and (ii) put {CS['i'][0]['bt']+CS['i'][0]['ot']:.0f} W and {CS['ii'][0]['bt']+CS['ii'][0]['ot']:.0f} W into a box that sheds about "
     f"{SHED[70.0][T_AMB][0]:.0f} W at 70 C inside and 45 C outside ({SHED[70.0][T_AMB2][0]:.0f} W at 35 C outside). The model's {RES['i'][0]['air']:.0f} C and {RES['ii'][0]['air']:.0f} C are not reachable: the Pi (0 to 70 C, `rpi5.md`) stops first. "
     "The Pi's sustained power has to be capped by the system design; the board cannot fix it. 25 W and 5 W are both ASSUMED bounds: the Pi's real dissipation is not in the repo. "
@@ -1089,14 +1094,14 @@ conc = [
     "It is a model with typical-only gate charges; it needs the bench efficiency run before anyone trusts either column.",
     f"**The lid-block rule is not decided and neither rule matches the 300 mm2 the previous issue assumed.** Junction to block alone for the charger buck pair: 9.5 / 12.8 K/W before; {J4['A'][0][3][0]:.1f} / {J4['A'][0][3][1]:.1f} K/W with the 78 mm2 block (rule A), "
     f"{J4['B'][0][3][0]:.1f} / {J4['B'][0][3][1]:.1f} K/W with the 296 mm2 block and the gap over the FETs filled (rule B), {J4['B_dry'][0][3][0]:.1f} / {J4['B_dry'][0][3][1]:.1f} K/W with the 1.5 mm pad `PACKING.md` names (it does not touch the FETs), "
-    f"{J4['B_step'][0][3][0]:.1f} / {J4['B_step'][0][3][1]:.1f} K/W with a stepped block. Junction-to-top of both FET types is NOT FOUND (ASSUMED 10 to 30 K/W) and decides rule A; pad conductivity is ASSUMED 3 W/m.K, no pad is named in any repo file.",
+    f"{J4['B_step'][0][3][0]:.1f} / {J4['B_step'][0][3][1]:.1f} K/W with a stepped block. Junction-to-top of the BSC070N10LS5 is NOT FOUND (ASSUMED 10 to 30 K/W) and decides rule A; pad conductivity is ASSUMED 3 W/m.K, no pad is named in any repo file.",
     f"**Inductor pad: 1.0 mm is assumed here, the listed pedestal height gives 2.5 to 3.1 mm.** SRP1265A is 6.2 +/- 0.3 mm tall; `PACKING.md` lists the pedestals at 9.0 mm clear. With 1.0 mm the charger inductor is at {J_DES[5][4][0]:.0f} / {J_DES[5][4][1]:.0f} C in the design-to set, "
     f"with the thick pad {J_PED9[5][4][0]:.0f} / {J_PED9[5][4][1]:.0f} C (limit 130). Both pass; the enclosure side has to say which it builds.",
     f"**Bus copper is now in the budget and two 12 A runs are on the bottom layer only.** Between the blocks the copper adds {CS['i'][0]['board'][BUS_KEY]:.2f} / {CS['i'][1]['board'][BUS_KEY]:.2f} W at midday, {CS['ii'][0]['board'][BUS_KEY]:.2f} / {CS['ii'][1]['board'][BUS_KEY]:.2f} W at night and "
     f"{CS['iii'][0]['board'][BUS_KEY]:.2f} / {CS['iii'][1]['board'][BUS_KEY]:.2f} W on the typical day (forward and return strips; the return figure is on the high side because the real return also uses the inner-1 plane). "
     f"PORT2 (1.15 W) and BAT_BANK_P1 (1.10 W) reach their listed loss only at the 12 A port figure, which no case here reaches: the highest port current in the cases is {max(CS[k][w]['cur']['port'] for k in CS for w in (0,1)):.1f} A. "
     f"All four port-path runs at 12 A together would be {p12_fwd:.2f} W forward, {p12_all:.2f} W with returns, spread along about 100 mm of board, away from any block. The charger's own \"copper and capacitor ESR\" row (ASSUMED) may overlap the charger-output bus by up to {8**2*2e-3:.2f} / {8**2*5e-3:.2f} W.",
-    f"**Charger core loss has no data.** {CH['a'][0][0]['L core (ESTIMATE)']:.2f} / {CH['a'][1][0]['L core (ESTIMATE)']:.2f} W is scaled from a generic TI fit for a different inductance. "
+    f"**Charger core loss has no data.** {CH['a'][0][0]['L core (ESTIMATE)']:.2f} / {CH['a'][1][0]['L core (ESTIMATE)']:.2f} W is scaled from a generic TI fit for a different inductance, worked for the 30 V converter that has since been removed (`boost_lm5123.md` section 14). "
     f"The inductor is at {VERD[5][2][0]:.0f} / {VERD[5][2][1]:.0f} C in the design-to environment against 130 C, and at 81 % of its Irms rating (`srp1265a.md` concern 1).",
     f"**BQ25756 dissipation is {CH['a'][0][1]['IC']:.2f} / {CH['a'][1][1]['IC']:.2f} W at 36 V and up to {CH['d'][1][1]['IC']:.2f} W at 50 V** against TI's 1 W REGN limit. The spread is whether two or four FETs' gates switch in buck mode "
     "(not stated in the datasheet file), the 5 V gate charge (NOT FOUND) and the switching quiescent current (NOT FOUND). Its junction is recommended to 125 C; the 130 C limit used here is from the 150 C absolute maximum.",
@@ -1105,8 +1110,8 @@ conc = [
     f"**The mean board temperature is an estimate with one number behind it** (board to air {ENV['nominal']['h_board']:.0f} W/m2.K on {2*A_BOARD*1e4:.0f} cm2). It puts the board {n3['board']-n3['air']:.0f} C above the inside air on a typical day and "
     f"{RES['i5'][0]['board']-RES['i5'][0]['air']:.0f} C at full board load. Under the board there is only 3.5 mm of air (D-018), so the lower face may do less than assumed. The RP2350 (125 C absolute, 85 C ambient rating) and the Maxnetic dock connector ({MAXNETIC_T:.0f} C maximum) have no margin for a board or box above 85 C.",
     "**Polymer capacitor life is not calculated.** The OS-CON parts are rated 1000 h at 125 C (SXV) and 5000 h at 105 C (SVPF) (`bulk_caps.md`). At a 70 to 85 C box for months the life figure matters and is not in any calc.",
-    f"**Bus-path part resistances** (unchanged): main fuse {R_FUSE_MAIN[0]*1e3:.1f} / {R_FUSE_MAIN[1]*1e3:.1f} mohm, battery A leads {R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm, 10 mohm per contact (`battery_side.md` section 5); PV fuse {R_FUSE[0]*1e3:.1f} mohm cold (0451010.MRL datasheet); Starlink lead 20 AWG ({R_AWG20*1e3:.1f} mohm/m, D-014). "
-    f"Still ASSUMED: typical contact 5 mohm, the PV fuse hot ({R_FUSE[1]*1e3:.1f} mohm: NOT FOUND in the sheet), the Starlink lead length (85 mm), "
+    f"**Bus-path part resistances** (unchanged): main fuse {R_FUSE_MAIN[0]*1e3:.1f} / {R_FUSE_MAIN[1]*1e3:.1f} mohm, battery A leads {R_LEADS_A[0]*1e3:.1f} / {R_LEADS_A[1]*1e3:.1f} mohm, 10 mohm per contact (`battery_side.md` section 5); PV fuse {R_FUSE[0]*1e3:.1f} mohm cold (0451010.MRL datasheet). "
+    f"Still ASSUMED: typical contact 5 mohm, the PV fuse hot ({R_FUSE[1]*1e3:.1f} mohm: NOT FOUND in the sheet), the Starlink lead ({L_SL_LEAD} m of 18 AWG, {R_AWG18*1e3:.1f} mohm/m, as `starlink_direct.md` 7.1; its length and gauge are that file's open question Q2), "
     f"and the pack's internal resistance (50 mohm ASSUMED and flagged, NOT FOUND for the PR-CU-R567), which alone is {I_A_MAX**2*R_PACK:.1f} W at {I_A_MAX:.0f} A if the figure is right. That row is counted as box heat although the pack may be outside the box: on the safe side, and it can be struck out.",
     f"**2 oz outer copper is recommended, 6 layers is not justified by heat.** 2 oz is worth {J_DES[0][4][0]-J2[0][4][0]:.0f} to {J_DES[0][4][1]-J2[0][4][1]:.0f} C on Q1 and would halve the bus-copper loss of concern 8. The 2 oz design rules against the QFN-80 are still not on disk (`layer_count.md`).",
     "**All of this is arithmetic on assumed coefficients.** The natural-convection formulas, emissivity, inside film, plastic-face figure, Pi post share and copper-spreading geometry are textbook values or guesses with a range, not measurements of this box. "
@@ -1118,95 +1123,155 @@ for i, cmsg in enumerate(conc, 1):
 P("")
 
 # ================================================================ changes in this revision (inserted near the top)
-# Headline numbers of the previous issue of thermal.md (30 Nov, D-018 issue, OLD enclosure model: 0.047 m2 lid 1.5 mm, 70 x 100 board in the model,
-# three 300 mm2 blocks, fixed 0.75 conduction share, no bus copper, no Pi post), copied from that file's tables.
+# Headline numbers of the previous issue of thermal.md (30 Nov 2026, with the 30 V converter), copied from that file's tables (sections 2, 3.3 and 4.2).
+# The lid figures at 35 C outside were not printed in that issue: they were read out of the same script's RES table before this change was made.
+OLD_LOAD = {"iii": 2.73, "ii": 9.18, "i": 7.09}     # A, typ: row "Load current on the bus" of that issue's section 2 table
 ENV["nominal, no Pi post"] = dict(ENV["nominal"], f_post=0.0)
 SHED_NOPOST = sustain(70.0, T_AMB, "nominal, no Pi post")
-OLD = {"i": dict(board=(10.01, 14.30), box=(35.5, 40.3), air=(150, 419), brd=(193, 524)),
-       "ii": dict(board=(5.46, 8.13), box=(31.5, 37.3), air=(144, 414), brd=(176, 489)),
-       "iii": dict(board=(3.76, 6.41), box=(8.8, 11.5), air=(72, 167), brd=(88, 217))}
-OLD_SHED = {(70, 45): 8.3, (60, 45): 4.9, (70, 35): 11.5, (60, 35): 8.1}
-OLD_AIR35_III = 62
-chg_lines = ["## Changes in this revision (2026-11-30, re-run of sections 3 to 5: new enclosure figures, board 174 x 97, lid blocks as drawn, bus copper)\n",
-             f"1. **Enclosure model replaced** with the enclosure session's rough figures: lid {A_LID*1e4:.0f} cm2, {T_LID*1e3:.1f} mm aluminium, black anodised, on a {GASKET*1e3:.1f} mm silicone gasket over a printed base (was 470 cm2, 1.5 mm, finish unknown); "
-             f"other free faces {A_FACES*1e4:.0f} cm2 of plastic (was 330 cm2 of side wall, counted only in the nominal set); free air about 1.0 litre; no face in direct sun (sun columns removed); inside height 15.5 mm over the board.",
-             f"2. **Pi post:** a 17 x 17 mm aluminium post takes the Pi processor to the lid, about {POST_DIST*1e3:.0f} mm from the charger FETs. A share of the Pi's heat ({ENV['worst']['f_post']} / {ENV['nominal']['f_post']} / {ENV['best']['f_post']}, ASSUMED) now goes straight into the lid instead of into the inside air.",
-             f"3. **Board 174 x 97, 4 layers:** {2*A_BOARD*1e4:.0f} cm2 of surface for the board-to-air step (the old model still had 140 cm2 from the 70 x 100 board).",
-             "4. **Lid blocks as drawn:** 78, 70 and 69 mm2 under the \"FETs only\" rule, or 295 to 297 mm2 over the neighbouring 2 mm ceramics with a thicker pad (`PACKING.md` section 3). The previous issue assumed 300 mm2 at 2.0 mm. "
-             "Both rules are worked (section 4.3). Two pedestals of 15 x 13.8 mm over the inductors replace the old 48 x 60 mm pedestal; inductor pad 1.0 mm ASSUMED.",
-             "5. **Model changes that go with it (not inputs):** the split of a padded part's heat between lid and board is computed from the pad resistances instead of a fixed 0.85 / 0.75 / 0.6; "
-             "the FETs under blocks get a path down into the board as well as up into the block; the lid temperature at a contact includes the squeeze out of a small contact into the sheet; "
-             "the worst coefficient set is a black anodised lid facing down (emissivity 0.80), no longer a bare lid (0.10). FET height for the pad thickness is the datasheet range, not a flat 1.2 mm.",
-             f"6. **Bus copper between the blocks added** to the board heat (`PACKING.md` section 5, arrangement R4_min): {CS['i'][0]['board'][BUS_KEY]:.2f} / {CS['i'][1]['board'][BUS_KEY]:.2f} W at midday, "
-             f"{CS['ii'][0]['board'][BUS_KEY]:.2f} / {CS['ii'][1]['board'][BUS_KEY]:.2f} W at night, {CS['iii'][0]['board'][BUS_KEY]:.2f} / {CS['iii'][1]['board'][BUS_KEY]:.2f} W on the typical day. Table in section 2.",
-             f"7. **Idle case added** ({P_IDLE[0]*1e3:.0f} / {P_IDLE[1]*1e3:.0f} mW, `idle_budget.md`).",
-             f"8. **Battery A:** charge allowed below {BAT_T_CHG[1]:.0f} C, pack under or near the box. No pack file is in `state/datasheets/`; the figure is carried as given (D-018 item 8). No pack node in the model.",
-             "9. Not touched: sections 1 (charger losses), the part losses of section 2, 6 (layers; numbers follow the new FET model), 7 (thresholds; the read-out against the model is recomputed) and 8.",
+OLD = {"iii": dict(board=(4.13, 6.87), b12=(1.43, 1.60), box=(9.2, 11.9), air=(66, 89), lid=(60, 71), air35=(57, 80), lid35=(51, 62)),
+       "ii": dict(board=(7.44, 10.61), b12=(3.38, 3.83), box=(33.5, 39.7), air=(122, 211), lid=(91, 113), air35=(113, 204), lid35=(83, 106)),
+       "i": dict(board=(12.57, 17.54), b12=(2.73, 3.10), box=(38.1, 43.5), air=(124, 197), lid=(97, 119), air35=(116, 190), lid35=(89, 113)),
+       "i5": dict(board=(11.25, 16.23), b12=(2.73, 3.10), box=(16.4, 21.8), air=(81, 119), lid=(70, 88), air35=(72, 111), lid35=(62, 80)),
+       "ii5": dict(board=(5.44, 8.58), b12=(3.38, 3.83), box=(10.9, 16.9), air=(73, 120), lid=(62, 78), air35=(63, 112), lid35=(53, 70))}
+OLD_SHED = {(70, 45): 11.0, (60, 45): 6.3, (70, 35): 15.4, (60, 35): 10.7}
+OLD_SHED_NOPOST = 9.0
+# section 4.2 of the previous issue: (Tj typ, Tj worst, verdict) for the design-to, Pi 5 W and literal-worst columns
+OLD_V = {"Charger Q1 (buck high side)": ((92, 112, "PASS"), (99, 136, "MARGINAL"), (133, 171, "FAIL")), "Charger Q1, bound": ((95, 121, "PASS"), (102, 146, "MARGINAL"), (136, 180, "FAIL")),
+         "Charger Q2": ((85, 92, "PASS"), (92, 117, "PASS"), (126, 151, "MARGINAL")), "Charger Q3": ((85, 91, "PASS"), (92, 116, "PASS"), (126, 152, "MARGINAL")),
+         "Charger Q4": ((79, 79, "PASS"), (86, 105, "PASS"), (120, 140, "MARGINAL")), "Charger inductor": ((78, 91, "PASS"), (84, 109, "PASS"), (113, 139, "MARGINAL")),
+         "BQ25756": ((88, 95, "PASS"), (97, 128, "PASS"), (136, 169, "FAIL")), "TPS56837": ((97, 103, "PASS"), (94, 128, "PASS"), (144, 180, "FAIL")),
+         "Pi-rail inductor": ((96, 100, "PASS"), (93, 124, "MARGINAL"), (144, 176, "FAIL")), "Ideal-diode FET": ((86, 87, "PASS"), (83, 111, "PASS"), (133, 163, "FAIL")),
+         "Switch FETs SQJA36EP": ((89, 93, "PASS"), (86, 118, "PASS"), (136, 170, "MARGINAL")), "TPS16630": ((89, 91, "PASS"), (85, 116, "PASS"), (136, 168, "FAIL")),
+         "LM5163": ((88, 88, "PASS"), (85, 112, "PASS"), (135, 164, "FAIL")), "PV reverse FET": ((88, 90, "PASS"), (96, 123, "PASS"), (135, 164, "FAIL")),
+         "RP2350": ((87, 87, "PASS"), (84, 112, "MARGINAL"), (134, 164, "FAIL"))}
+# rows of that section that no longer exist (parts removed by D-022): design-to, Pi 5 W, literal worst, limit
+OLD_GONE = (("Boost QL (low side), 10.5 V 66 W", "90 / 103", "86 / 120", "128 / 163", 155), ("Boost QH (high side)", "82 / 85", "78 / 102", "120 / 144", 155),
+            ("Boost inductor SRP1265A-6R8M", "76 / 81", "71 / 90", "104 / 124", 130), ("LM5123", "87 / 87", "84 / 112", "134 / 163", 130))
+K_HEAD = ("iii", "ii", "i", "i5", "ii5")
+IS_FET = ("Charger Q", "Ideal-diode FET", "Switch FETs", "Starlink switch", "PV reverse FET")
+FETS_NOW = [v for v in VERD if v[0].startswith(IS_FET)]
+hot = [max(FETS_NOW, key=lambda v: v[col][1]) for col in (2, 5, 6)]       # hottest FET, worst column: design-to, Pi 5 W, literal
+q1, q1b = VERD[0], VERD[1]
+marg = (f"**Yes, still marginal: {q1[5][0]:.0f} / {q1[5][1]:.0f} C against {q1[3]:.0f} C** (typ inside the limit, worst over it)" if q1[4][1] == "MARGINAL"
+        else f"**No: {q1[5][0]:.0f} / {q1[5][1]:.0f} C against {q1[3]:.0f} C, {q1[4][1]}**")
+chg_lines = ["## Changes in this revision (2026-12-02)\n",
+             "Re-run for `state/DECISIONS.md` D-022 item 1: the Starlink Mini is fed from the battery bus and the 30 V converter (LM5123, Q1203, Q1204, L1201, R1212, its output capacitors) is off the board. "
+             "The input switch stays (LM74910 with Q1201, Q1202, R1201) and now carries the dish current at battery voltage. Figures for it are those of `starlink_direct.md` sections 2, 3.1 and 7.1. Asked for by the whole-design review of 1 Dec (H3, M3).\n",
+             "### What changed, exactly\n",
+             "1. **Section 2, block B12:** the converter's loss table (16 lines from `boost_lm5123.md` sections 6 and 14, worked at 66 W) is removed. In its place: Q1201 as an ideal diode, Q1202, R1201, the output link, and the LM74910 with its small resistors, "
+             f"at dish power / switch voltage. {I_SL_DESIGN:.2f} A at the design point (60 W at 12.0 V); a table over 14.6 to 10.5 V is added. 60 W is taken as 60 W (the converter was sized for 66 W and that figure was used before).",
+             f"2. **Load current on the bus** no longer carries the converter's loss or the extra 6 W: midday {OLD_LOAD['i']:.2f} -> {CS['i'][0]['i_load']:.2f} A, night bound {OLD_LOAD['ii']:.2f} -> {CS['ii'][0]['i_load']:.2f} A, typical day {OLD_LOAD['iii']:.2f} -> {CS['iii'][0]['i_load']:.2f} A (typ). "
+             "The bus-path block and the bus copper follow from that.",
+             f"3. **Bus copper:** VLOAD_SL and SL_VIN carry the dish current (was the converter's input current). The 30 V output strip (55.7 mohm + return, drawn for 2.2 A) is replaced by the {R_SL_OUT*1e3:.1f} mohm round trip that `starlink_direct.md` 7.1 ASSUMES for a strip redrawn for 6 A.",
+             f"4. **Starlink lead in the box:** {L_SL_LEAD} m of 18 AWG at the dish current (was 85 mm of 20 AWG at 2.2 A). Length and gauge ASSUMED, as in `starlink_direct.md` 7.1.",
+             "5. **Lid model:** the third lid block (over Q1203 + Q1204) and the second inductor pedestal are removed from the contact area and from the heat that reaches the lid by metal. Two blocks and one pedestal are left, all the charger's, plus the Pi post.",
+             "6. **Junction table (4.2):** the rows Boost QL, Boost QH, Boost inductor and LM5123 are removed. One row is added for the Starlink switch FET Q1201 at the dish current. The shunt table loses the boost's 5 mohm sense resistor; the Starlink sense resistor is taken at 5.00 A (was 7.7 A).",
+             "7. **Sections 4.3, 5, 6, 7 and 8:** boost FET rows, the boost block and pedestal in the priority list, the boost thermocouple points and the boost-alone bench run are removed; a Starlink-switch point and run replace them.",
+             "8. **Kept on purpose:** the charger's core-loss estimate is still scaled from the 0.18 W worked for the removed converter's 6.8 uH inductor (`boost_lm5123.md` section 14). It is the only core-loss figure on file; the row stays marked ESTIMATE. "
+             "The names \"boost leg\" and \"boost-leg\" in this file are the BQ25756's own second half-bridge (Q103, Q104), which stays.",
+             "9. **Case (ii), night, 60 W from 10.5 V,** is kept as a bound for comparison. The dish is switched off below 12.0 V on load (SPEC 1.5), so it is no longer an operating point (section 2).",
+             "10. Every other input, coefficient and ASSUMED flag is as it was. Where sections 1 to 8 say \"the previous issue\" without a date they still mean the comparison the 30 Nov re-run made with the issue before it (old enclosure model); those sentences were left alone.",
              "",
-             "### Inputs that are still missing or assumed (each carried with a range)\n",
-             "| Input | Value used (range) | Status |",
-             "|---|---|---|",
-             f"| Lid outline, short side | {L_CHAR*1e3:.0f} mm | ASSUMED from the 180 mm wide body; only the area is given |",
-             f"| Lid emissivity, black anodised | {ENV['nominal']['eps']} ({ENV['worst']['eps']} to {ENV['best']['eps']}) | ASSUMED; needs the anodiser's figure or a measurement |",
-             "| Lid tilt, what the lid faces, inner-face finish | upright nominal, facing down worst | NOT FOUND in any repo file |",
-             f"| Lid alloy conductivity | {K_LID:.0f} W/m.K (130 to 220) | ASSUMED, alloy not named |",
-             f"| Plastic faces: wall thickness, material | {ENV['nominal']['u_wall']} W/m2.K ({ENV['worst']['u_wall']} to {ENV['best']['u_wall']}) | ASSUMED |",
-             f"| Share of the Pi's heat through the post; post length and pads | {ENV['nominal']['f_post']} ({ENV['worst']['f_post']} to {ENV['best']['f_post']}) | NOT FOUND; \"Pi processor path to the lid not designed\" in the enclosure session's first figures |",
-             "| Pi dissipation | 5 W typical, 25 W maximum | ASSUMED bounds (SPEC 1.1 gives 25 W; `rpi5.md` has no dissipation figure) |",
-             f"| Gap pad: material, conductivity | {K_PAD:.0f} W/m.K (1.5 to 6) | ASSUMED, no pad named |",
-             f"| Gap pad on the inductors | {PED_PAD[0]*1e3:.1f} mm ({PED_PAD[0]*1e3:.1f} to {PED_PAD[1]*1e3:.1f}; 2.5 to 3.1 if the pedestal stays at 9.0 mm) | ASSUMED, as asked for this revision |",
-             f"| FET junction to package top | {RJT_FET[0]:.0f} to {RJT_FET[1]:.0f} K/W | NOT FOUND in `bsc070n10ls5.md` or `ntmfs5c670nl.md` |",
-             f"| Inductor winding to top face | {R_IND_INT[0]:.0f} to {R_IND_INT[1]:.0f} K/W | NOT FOUND in `srp1265a.md` |",
-             f"| Copper under a rule-B block taken by the ceramics | {CERAMIC_SHARE[0]*100:.0f} % ({CERAMIC_SHARE[0]*100:.0f} to {CERAMIC_SHARE[1]*100:.0f}) | ASSUMED |",
-             f"| Block to lid joint | {R_JOINT} K/W | ASSUMED |",
-             "| Inside air film, board-to-air film, convection formulas | section 3.1 | ASSUMED textbook values |",
-             "| Battery A: charge temperature limit, internal resistance, where it sits against the box | 45 C; 50 mohm; no node | 45 C as given, no pack datasheet file; resistance NOT FOUND |",
-             "| Bus copper | `PACKING.md` section 5 | working arrangement R4_min, fails two of its own checks, not a placement |",
+             "### Not changed, and still out of date against D-021 and D-022 (reported, not fixed here)\n",
+             "- **Battery side:** the bus path still has ONE battery A pack (the PR-CU-R567 bar: 7 A limit, 2 x 305 mm leads, one fuse, one input stage) and two wing packs. D-021 / D-022 item 5 put two LF-H packs in A. The second input stage and the pack-isolation circuit (D-024) are not decided, so they are not modelled. "
+             f"At stake: the bus-path block ({CS['i'][0]['board']['B3 / B4 / B5 / B6 bus path']:.2f} / {CS['i'][1]['board']['B3 / B4 / B5 / B6 bus path']:.2f} W at midday) and the battery A lead and pack rows.",
+             "- **Board and bus copper:** 174 x 97 mm and the R4_min arrangement of `PACKING.md`. D-022 makes the board a one-sided U and that arrangement is void; the bus-copper table and the board area are still its figures. Lid block and pedestal positions likewise.",
+             "- **Outside-air design point, pack charge limit, Pi power:** unchanged inputs (45 C and 35 C outside; 45 C pack charge limit carried without a pack datasheet; Pi 5 W / 25 W ASSUMED bounds).",
              "",
-             "**Headline numbers, previous issue -> now** (typ / worst; inside air = typ losses with nominal coefficients / worst losses with worst coefficients, 45 C outside, shade):\n",
-             "| Case | Board total (W) | Heat in the box (W) | Inside air at 45 C outside (C) | Mean board (C) |",
-             "|---|---|---|---|---|"]
-for k in ("i", "ii", "iii"):
-    o = OLD[k]
-    chg_lines.append(f"| {CASES[k][0]} | {o['board'][0]:.2f} / {o['board'][1]:.2f} -> **{CS[k][0]['bt']:.2f} / {CS[k][1]['bt']:.2f}** | "
+             "### Headline numbers: 30 Nov issue (with the 30 V converter) -> this issue\n",
+             "typ / worst losses. Inside air and lid: typ losses with the nominal coefficients / worst losses with the worst coefficients, shade. Lid = the lid's mean temperature.\n",
+             "| Case | B12 on the board (W) | Board total (W) | **Heat in the box (W)** | **Inside air at 45 C outside (C)** | Lid at 45 C outside (C) | **Inside air at 35 C outside (C)** | Lid at 35 C outside (C) |",
+             "|---|---|---|---|---|---|---|---|"]
+for k in K_HEAD:
+    o, r4 = OLD[k], RES[k]
+    chg_lines.append(f"| {CASES[k][0]} | {o['b12'][0]:.2f} / {o['b12'][1]:.2f} -> **{CS[k][0]['board'][B12_KEY]:.2f} / {CS[k][1]['board'][B12_KEY]:.2f}** | "
+                     f"{o['board'][0]:.2f} / {o['board'][1]:.2f} -> **{CS[k][0]['bt']:.2f} / {CS[k][1]['bt']:.2f}** | "
                      f"{o['box'][0]:.1f} / {o['box'][1]:.1f} -> **{CS[k][0]['bt']+CS[k][0]['ot']:.1f} / {CS[k][1]['bt']+CS[k][1]['ot']:.1f}** | "
-                     f"{o['air'][0]} / {o['air'][1]} -> **{RES[k][0]['air']:.0f} / {RES[k][1]['air']:.0f}** | {o['brd'][0]} / {o['brd'][1]} -> **{RES[k][0]['board']:.0f} / {RES[k][1]['board']:.0f}** |")
+                     f"{o['air'][0]} / {o['air'][1]} -> **{r4[0]['air']:.0f} / {r4[1]['air']:.0f}** | {o['lid'][0]} / {o['lid'][1]} -> **{r4[0]['lid']:.0f} / {r4[1]['lid']:.0f}** | "
+                     f"{o['air35'][0]} / {o['air35'][1]} -> **{r4[2]['air']:.0f} / {r4[3]['air']:.0f}** | {o['lid35'][0]} / {o['lid35'][1]} -> **{r4[2]['lid']:.0f} / {r4[3]['lid']:.0f}** |")
 chg_lines += ["",
-              f"- Heat the box sheds at 70 C inside (typical-day split): {OLD_SHED[(70,45)]} -> **{SHED[70.0][T_AMB][0]:.1f} W** at 45 C outside ({SHED_NOPOST:.1f} W if no heat took the Pi post), {OLD_SHED[(70,35)]} -> **{SHED[70.0][T_AMB2][0]:.1f} W** at 35 C outside. "
-              f"At 60 C inside: {OLD_SHED[(60,45)]} -> **{SHED[60.0][T_AMB][0]:.1f} W** and {OLD_SHED[(60,35)]} -> **{SHED[60.0][T_AMB2][0]:.1f} W**.",
-              f"- Typical day at 35 C outside: inside air {OLD_AIR35_III} -> **{RES['iii'][2]['air']:.0f} C**.",
-              "- Why the nominal figures moved: the lid is the same size, so the lid by itself sheds what it did. The Pi post takes an ASSUMED half of the Pi's heat past the inside air (the weak link), which helps most where the Pi is most of the heat; the larger board also sits closer to the air temperature. "
-              "Against that, the small blocks send less FET heat into the lid and more into the board, and the bus copper adds board heat.",
-              "- Why the worst figures fell so far: the previous worst set was a bare aluminium lid facing down with no help from the walls. The lid is now stated black anodised, so the worst set keeps it anodised (0.80). That one change is most of the drop; it is a change of input, not of margin.",
-              f"- With both spare outputs at {I_SPARE} A as well, add {2*I_SPARE**2*RON_1663[0]:.2f} / {2*I_SPARE**2*RON_1663[1]:.2f} W to any board total.\n"]
-# verdicts of the previous issue's section 4.2: (design-to worst Tj, verdict), (Pi 5 W worst Tj, verdict), (literal worst Tj, verdict)
-OLD_V = {"Charger Q1 (buck high side)": ((106, "PASS"), (110, "PASS"), (132, "MARGINAL")), "Charger Q1, bound": ((116, "PASS"), (120, "PASS"), (142, "MARGINAL")),
-         "Charger Q2": ((85, "PASS"), (89, "PASS"), (111, "PASS")), "Charger Q3": ((82, "PASS"), (86, "PASS"), (108, "PASS")), "Charger Q4": ((70, "PASS"), (74, "PASS"), (96, "PASS")),
-         "Charger inductor": ((95, "PASS"), (120, "PASS"), (158, "MARGINAL")), "Boost inductor": ((83, "PASS"), (96, "PASS"), (137, "MARGINAL")),
-         "BQ25756": ((95, "PASS"), (163, "MARGINAL"), (237, "FAIL")), "Boost QL": ((96, "PASS"), (93, "PASS"), (116, "PASS")), "Boost QH": ((77, "PASS"), (74, "PASS"), (97, "PASS")),
-         "LM5123": ((87, "PASS"), (136, "MARGINAL"), (216, "FAIL")), "TPS56837": ((103, "PASS"), (152, "MARGINAL"), (232, "FAIL")), "Pi-rail inductor": ((100, "PASS"), (149, "FAIL"), (228, "FAIL")),
-         "Ideal-diode FET": ((87, "PASS"), (136, "MARGINAL"), (215, "FAIL")), "Switch FETs SQJA36EP": ((93, "PASS"), (142, "PASS"), (222, "FAIL")), "TPS16630": ((91, "PASS"), (141, "MARGINAL"), (220, "FAIL")),
-         "LM5163": ((88, "PASS"), (137, "MARGINAL"), (216, "FAIL")), "PV reverse FET": ((90, "PASS"), (158, "MARGINAL"), (232, "FAIL")), "RP2350": ((87, "PASS"), (136, "MARGINAL"), (216, "FAIL"))}
+              f"- Heat the box sheds at 70 C inside (typical-day split, nominal): {OLD_SHED[(70,45)]} -> **{SHED[70.0][T_AMB][0]:.1f} W** at 45 C outside ({OLD_SHED_NOPOST} -> {SHED_NOPOST:.1f} W if no heat took the Pi post), {OLD_SHED[(70,35)]} -> **{SHED[70.0][T_AMB2][0]:.1f} W** at 35 C outside. "
+              f"At 60 C inside: {OLD_SHED[(60,45)]} -> **{SHED[60.0][T_AMB][0]:.1f} W** and {OLD_SHED[(60,35)]} -> **{SHED[60.0][T_AMB2][0]:.1f} W**. "
+              "The box and its coefficients are the same. The figure is a little lower because it is worked on the typical-day split of heat, and in that split the converter's lid block and pedestal took some heat into the lid by metal; that path left with the converter.",
+              "- **Why some worst-column air figures rise although the heat fell** (night 211 -> 224 C, midday 197 -> 201 C, both far outside anything real): in the model a lid block is also a metal path from a hot board to the lid. "
+              "In the 30 Nov issue the converter's block and pedestal carried more into the lid than the converter lost (night, worst: 7.8 W through them against 3.1 W of loss in the parts under them; nominal 4.7 against 2.6 W). "
+              "With the block gone that board heat has to cross the inside air. The nominal columns still fall in every case. It is the argument of section 4.2 again: a metal path from the board's copper to the lid is worth having whether or not a hot part sits under it.",
+              f"- `starlink_direct.md` 7.1 estimated the box totals after the change at 7.8 / 10.3 W (typical day), 29.9 / 35.5 W (night) and 35.1 / 40.0 W (midday) by subtracting from the old table. "
+              f"This re-run gives {CS['iii'][0]['bt']+CS['iii'][0]['ot']:.1f} / {CS['iii'][1]['bt']+CS['iii'][1]['ot']:.1f}, {CS['ii'][0]['bt']+CS['ii'][0]['ot']:.1f} / {CS['ii'][1]['bt']+CS['ii'][1]['ot']:.1f} and {CS['i'][0]['bt']+CS['i'][0]['ot']:.1f} / {CS['i'][1]['bt']+CS['i'][1]['ot']:.1f} W. "
+              "Differences come from what the patch could not follow: the bus path and its copper at the lower load current, the lead with its contacts, and the 60 W in place of 66 W.",
+              f"- With both spare outputs at {I_SPARE} A as well, add {2*I_SPARE**2*RON_1663[0]:.2f} / {2*I_SPARE**2*RON_1663[1]:.2f} W to any board total.\n",
+              "### FET junctions: 30 Nov issue -> this issue (Tj typ / worst in C, rule A blocks as drawn)\n",
+              "| FET | Limit (C) | Design-to (lid 70 C, board 85 C) | 45 C outside, board at full load, Pi 5 W | Literal worst (Pi 25 W) |",
+              "|---|---|---|---|---|"]
+for v in (q1, q1b):
+    o = next(ov for key, ov in OLD_V.items() if v[0].startswith(key))
+    chg_lines.append(f"| {v[0]} | {v[3]:.0f} | " + " | ".join(f"{ot[0]} / {ot[1]} {ot[2]} -> **{now[0]:.0f} / {now[1]:.0f} {nv}**" for ot, now, nv in zip(o, (v[2], v[5], v[6]), v[4])) + " |")
+for nm, d_, p5_, l_, lim_ in OLD_GONE[:2]:
+    chg_lines.append(f"| {nm} | {lim_} | {d_} -> removed | {p5_} -> removed | {l_} -> removed |")
+chg_lines += ["",
+              f"- **Worst FET junction now** (highest worst-column figure among the FET rows of 4.2): design-to {short(hot[0][0])} {hot[0][2][1]:.0f} C against {hot[0][3]:.0f}; "
+              f"Pi 5 W {short(hot[1][0])} {hot[1][5][1]:.0f} C against {hot[1][3]:.0f}; literal worst {short(hot[2][0])} {hot[2][6][1]:.0f} C against {hot[2][3]:.0f}. "
+              "In the 30 Nov issue the same three were the charger Q1 bound at 121, 146 and 180 C. The 50 V row is a bound the PV string cannot reach (section 1); the real full-power point is the 36 V row.",
+              f"- **Is the charger FET still \"marginal on the worst-case column\" (D-020 item 5: 136 C against 130 C)?** {marg} for charger Q1 at 36 V and 8 A with the Pi at 5 W on a 45 C day. "
+              f"It was 99 / 136 C. Taking the converter off the board cools the box and the board around Q1 by a few degrees; it does not touch Q1's own {CH['a'][0][1]['Q1']:.1f} / {CH['a'][1][1]['Q1']:.1f} W or the small lid block over it. "
+              f"In the design-to environment Q1 is {q1[2][0]:.0f} / {q1[2][1]:.0f} C ({q1[4][0]}), as before: that environment is fixed by definition and none of Q1's inputs changed.\n",
+              "**Section 4.2 verdicts that changed against the 30 Nov issue** (worst-column Tj shown; rule A blocks):\n"]
 moved = []
 for name, _p, tj, lim, v, p5, lit in VERD:
     for key, olds in OLD_V.items():
         if name.startswith(key):
-            for (ot, ov), now_t, nv, col in zip(olds, (tj[1], p5[1], lit[1]), v, ("design-to", "Pi 5 W", "literal worst")):
+            for (_t, ot, ov), now_t, nv, col in zip(olds, (tj[1], p5[1], lit[1]), v, ("design-to", "Pi 5 W", "literal worst")):
                 if nv != ov:
                     moved.append(f"{key}, {col}: {ot} -> {now_t:.0f} C against {lim:.0f} ({ov} -> {nv})")
-chg_lines += ["**Section 4.2 verdicts that changed against the previous issue** (19 rows, three columns each; worst-column Tj shown; rule A blocks):\n"]
 chg_lines += [f"- {m}" for m in moved] if moved else ["- none"]
-chg_lines += ["",
-              f"- Charger Q1 in the design-to set, typ / worst: 88 / 106 C before; {J4['A'][0][4][0]:.0f} / {J4['A'][0][4][1]:.0f} C with the blocks as drawn (rule A); {J4['B'][0][4][0]:.0f} / {J4['B'][0][4][1]:.0f} C with the larger blocks and the gap over the FETs filled (rule B). "
-              f"Boost QL: 86 / 96 C before; {J4['A'][8][4][0]:.0f} / {J4['A'][8][4][1]:.0f} C (A); {J4['B'][8][4][0]:.0f} / {J4['B'][8][4][1]:.0f} C (B).",
-              "- The Pi 5 W and literal columns improve mainly because the worst-case box is no longer a bare lid and the Pi post exists; none of the board's own losses fell.\n"]
-SHORT = [f"**The short answer.** The box, not the silicon, is still the limit. The new lid is the same size as the old one. At 70 C inside the box sheds {SHED[70.0][T_AMB][0]:.1f} W on a 45 C day and {SHED[70.0][T_AMB2][0]:.1f} W on a 35 C day (nominal; 8.3 and 11.5 W before). "
-         f"Most of that gain is the Pi post, on an ASSUMED half of the Pi's heat going through it: with no heat through the post the figure is {SHED_NOPOST:.1f} W. "
-         f"The typical day ({CS['iii'][0]['bt']+CS['iii'][0]['ot']:.1f} W) gives about {n3['air']:.0f} C inside at 45 C outside and {RES['iii'][2]['air']:.0f} C at 35 C outside; the SPEC's \"45 C inside the box\" does not survive. "
-         f"The full-power cases (Pi at 25 W, {CS['ii'][0]['bt']+CS['ii'][0]['ot']:.0f} to {CS['i'][0]['bt']+CS['i'][0]['ot']:.0f} W) cannot be cooled by this lid, with or without the Pi post. "
-         f"The lid blocks as drawn (78, 70, 69 mm2) pass about half the heat per degree of the 300 mm2 assumed before (junction to block {J4['A'][0][3][0]:.1f} / {J4['A'][0][3][1]:.1f} K/W against 9.5 / 12.8); more of the FETs' heat now goes into the board. "
-         f"Charger Q1 goes from 88 / 106 C to {J4['A'][0][4][0]:.0f} / {J4['A'][0][4][1]:.0f} C in the design-to set ({verdict(J4['A'][0][4], 130)}); "
-         f"with the larger blocks {J4['B'][0][4][0]:.0f} / {J4['B'][0][4][1]:.0f} C ({verdict(J4['B'][0][4], 130)}), and only if the pad reaches the FET tops. On a 45 C day at full board load with the Pi at 5 W it is {VERD[0][5][0]:.0f} / {VERD[0][5][1]:.0f} C ({VERD[0][4][1]}; PASS before). Numbers in sections 2 to 4; consequences in CONCERNS.\n"]
+chg_lines += ["- Rows removed with their parts (design-to; Pi 5 W; literal worst; limit): " + "; ".join(f"{nm} ({d_}; {p5_}; {l_}; {lim_})" for nm, d_, p5_, l_, lim_ in OLD_GONE) + ".",
+              "",
+              "### Inputs that are still missing or assumed (each carried with a range)\n",
+              "| Input | Value used (range) | Status |",
+              "|---|---|---|",
+              "| Dish below 12 V: what it draws, whether it runs | constant power (25, 40, 60 W) | ASSUMED in `starlink_direct.md` section 2; its sheet stops at 12 V. Bench test B1 there |",
+              f"| Dish output strip SL_OUT, forward + return | {R_SL_OUT*1e3:.1f} mohm | ASSUMED in `starlink_direct.md` 7.1; no layout. 112 mohm as drawn for 2.2 A |",
+              f"| Starlink lead inside the box | {L_SL_LEAD} m of 18 AWG, 20 C / {T_LEAD_HOT:.0f} C, + 2 contacts at 5 / 10 mohm | ASSUMED (length, gauge and header are open questions Q1, Q2 of `starlink_direct.md`); contact typ ASSUMED |",
+              "| LM74910 ladder and sense divider values | 100 k + 5.49 k; 27 k + 3.3 k | PROPOSED in `starlink_direct.md` (sections 3.4 and 1), not approved; worth under 10 mW either way |",
+              "| Charger inductor core loss | scaled from 0.18 W for another inductance | NOT FOUND for the part (`srp1265a.md`); reference worked for the removed converter |",
+              f"| Lid outline, short side | {L_CHAR*1e3:.0f} mm | ASSUMED from the 180 mm wide body; only the area is given |",
+              f"| Lid emissivity, black anodised | {ENV['nominal']['eps']} ({ENV['worst']['eps']} to {ENV['best']['eps']}) | ASSUMED; needs the anodiser's figure or a measurement |",
+              "| Lid tilt, what the lid faces, inner-face finish | upright nominal, facing down worst | NOT FOUND in any repo file |",
+              f"| Lid alloy conductivity | {K_LID:.0f} W/m.K (130 to 220) | ASSUMED, alloy not named |",
+              f"| Plastic faces: wall thickness, material | {ENV['nominal']['u_wall']} W/m2.K ({ENV['worst']['u_wall']} to {ENV['best']['u_wall']}) | ASSUMED |",
+              f"| Share of the Pi's heat through the post; post length and pads | {ENV['nominal']['f_post']} ({ENV['worst']['f_post']} to {ENV['best']['f_post']}) | NOT FOUND; \"Pi processor path to the lid not designed\" in the enclosure session's first figures |",
+              "| Pi dissipation | 5 W typical, 25 W maximum | ASSUMED bounds (SPEC 1.1 gives 25 W; `rpi5.md` has no dissipation figure) |",
+              f"| Gap pad: material, conductivity | {K_PAD:.0f} W/m.K (1.5 to 6) | ASSUMED, no pad named |",
+              f"| Gap pad on the charger inductor | {PED_PAD[0]*1e3:.1f} mm ({PED_PAD[0]*1e3:.1f} to {PED_PAD[1]*1e3:.1f}; 2.5 to 3.1 if the pedestal stays at 9.0 mm) | ASSUMED, as asked for the 30 Nov revision |",
+              f"| FET junction to package top | {RJT_FET[0]:.0f} to {RJT_FET[1]:.0f} K/W | NOT FOUND in `bsc070n10ls5.md` |",
+              f"| Inductor winding to top face | {R_IND_INT[0]:.0f} to {R_IND_INT[1]:.0f} K/W | NOT FOUND in `srp1265a.md` |",
+              f"| Copper under a rule-B block taken by the ceramics | {CERAMIC_SHARE[0]*100:.0f} % ({CERAMIC_SHARE[0]*100:.0f} to {CERAMIC_SHARE[1]*100:.0f}) | ASSUMED |",
+              f"| Block to lid joint | {R_JOINT} K/W | ASSUMED |",
+              "| Inside air film, board-to-air film, convection formulas | section 3.1 | ASSUMED textbook values |",
+              "| Battery A: charge temperature limit, internal resistance, where it sits against the box | 45 C; 50 mohm; no node | 45 C as given, no pack datasheet file; resistance NOT FOUND |",
+              "| Bus copper | `PACKING.md` section 5 | arrangement R4_min, void since D-022 (U-shaped board), not a placement |",
+              "",
+              "### What the 30 Nov revision changed (kept for the record; its own before / after numbers are in that issue, in git)\n",
+              f"1. **Enclosure model replaced** with the enclosure session's rough figures: lid {A_LID*1e4:.0f} cm2, {T_LID*1e3:.1f} mm aluminium, black anodised, on a {GASKET*1e3:.1f} mm silicone gasket over a printed base (was 470 cm2, 1.5 mm, finish unknown); "
+              f"other free faces {A_FACES*1e4:.0f} cm2 of plastic (was 330 cm2 of side wall, counted only in the nominal set); free air about 1.0 litre; no face in direct sun (sun columns removed); inside height 15.5 mm over the board.",
+              f"2. **Pi post:** a 17 x 17 mm aluminium post takes the Pi processor to the lid, about {POST_DIST*1e3:.0f} mm from the charger FETs. A share of the Pi's heat ({ENV['worst']['f_post']} / {ENV['nominal']['f_post']} / {ENV['best']['f_post']}, ASSUMED) goes straight into the lid instead of into the inside air.",
+              f"3. **Board 174 x 97, 4 layers:** {2*A_BOARD*1e4:.0f} cm2 of surface for the board-to-air step (the model before had 140 cm2 from the 70 x 100 board).",
+              "4. **Lid blocks as drawn** under the \"FETs only\" rule, or the larger blocks over the neighbouring 2 mm ceramics with a thicker pad (`PACKING.md` section 3). The issue before assumed 300 mm2 at 2.0 mm. "
+              "Both rules are worked (section 4.3). Pedestals of 15 x 13.8 mm over the inductors replaced the old 48 x 60 mm pedestal; inductor pad 1.0 mm ASSUMED.",
+              "5. **Model changes that went with it (not inputs):** the split of a padded part's heat between lid and board is computed from the pad resistances instead of a fixed 0.85 / 0.75 / 0.6; "
+              "the FETs under blocks get a path down into the board as well as up into the block; the lid temperature at a contact includes the squeeze out of a small contact into the sheet; "
+              "the worst coefficient set is a black anodised lid facing down (emissivity 0.80), no longer a bare lid (0.10). FET height for the pad thickness is the datasheet range, not a flat 1.2 mm.",
+              "6. **Bus copper between the blocks added** to the board heat (`PACKING.md` section 5, arrangement R4_min). Table in section 2.",
+              f"7. **Idle case added** ({P_IDLE[0]*1e3:.0f} / {P_IDLE[1]*1e3:.0f} mW, `idle_budget.md`).",
+              f"8. **Battery A:** charge allowed below {BAT_T_CHG[1]:.0f} C, pack under or near the box. No pack file is in `state/datasheets/`; the figure is carried as given (D-018 item 8). No pack node in the model.\n"]
+SHORT = [f"**The short answer.** The box, not the silicon, is still the limit. Taking the 30 V converter off the board (D-022) removes {OLD['iii']['box'][0]-(CS['iii'][0]['bt']+CS['iii'][0]['ot']):.1f} W from the typical day "
+         f"({OLD['iii']['box'][0]} -> {CS['iii'][0]['bt']+CS['iii'][0]['ot']:.1f} W) and {OLD['i']['box'][0]-(CS['i'][0]['bt']+CS['i'][0]['ot']):.1f} W from midday at full load ({OLD['i']['box'][0]} -> {CS['i'][0]['bt']+CS['i'][0]['ot']:.1f} W). "
+         f"The Starlink switch that is left loses {sl_switch(V_SL_MIN, P_SL_MAX, 0)['total']:.2f} / {sl_switch(V_SL_MIN, P_SL_MAX, 1)['total']:.2f} W at the dish's {I_SL_DESIGN:.2f} A. "
+         f"The box itself is unchanged: on the typical-day split it sheds {SHED[70.0][T_AMB][0]:.1f} W at 70 C inside on a 45 C day and {SHED[70.0][T_AMB2][0]:.1f} W on a 35 C day (nominal; {OLD_SHED[(70,45)]} and {OLD_SHED[(70,35)]} W before, when the converter's lid block also took heat by metal), {SHED_NOPOST:.1f} W if no heat takes the Pi post (an ASSUMED half of the Pi's heat does). "
+         f"The typical day now gives about {n3['air']:.0f} C inside at 45 C outside ({OLD['iii']['air'][0]} before) and {RES['iii'][2]['air']:.0f} C at 35 C outside ({OLD['iii']['air35'][0]} before); the SPEC's \"45 C inside the box\" still does not survive. "
+         f"The full-power cases (Pi at 25 W, {CS['ii'][0]['bt']+CS['ii'][0]['ot']:.0f} to {CS['i'][0]['bt']+CS['i'][0]['ot']:.0f} W) still cannot be cooled by this lid. "
+         f"Charger Q1 is unchanged in the design-to set ({J4['A'][0][4][0]:.0f} / {J4['A'][0][4][1]:.0f} C, {verdict(J4['A'][0][4], 130)}); on a 45 C day at full board load with the Pi at 5 W it is {VERD[0][5][0]:.0f} / {VERD[0][5][1]:.0f} C against 130 ({VERD[0][4][1]}; 99 / 136 before). "
+         "The bus path still models one battery A pack and the board is still the 174 x 97 arrangement: both are out of date and are listed under the changes below. Numbers in sections 2 to 4; consequences in CONCERNS.\n"]
 out[CHANGES_AT:CHANGES_AT] = chg_lines
 out[SHORT_AT:SHORT_AT] = SHORT
 pathlib.Path(__file__).with_suffix(".md").write_text("\n".join(out) + "\n")
