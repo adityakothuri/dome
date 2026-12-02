@@ -1,7 +1,8 @@
 block: B2
 title: PV input protection
-sources: [state/calcs/pv_input.md, state/datasheets/bsc070n10ls5.md, state/datasheets/tvs_pv_5.0smdj58a.md, state/datasheets/connectors.md, state/datasheets/bzt52c12.md]
-status: "PROPOSED (D-011). Revised 2026-11-29: J201 = Molex 39-30-1060, two of six circuits used (D-014); F201 = 0451010.MRL as the proposal, still open for decision (F-31)"
+sources: [state/calcs/pv_input.md, state/datasheets/bsc070n10ls5.md, state/datasheets/tvs_pv_5.0smdj58a.md, state/datasheets/connectors.md, state/datasheets/bzt52c12.md,
+          state/calcs/pv_negative_surge.md, state/datasheets/bas21.md]
+status: "PROPOSAL 2026-12-01 on the review branch (critic 2026-12-01 M5 and H4; NOT approved, no DECISIONS.md entry yet): D203 across R201 (calcs/pv_negative_surge.md section 6, option C); TP203 = PV landing pad pair for an external charger (REL-007). Before this: PROPOSED (D-011). Revised 2026-11-29: J201 = Molex 39-30-1060, two of six circuits used (D-014); F201 = 0451010.MRL as the proposal, still open for decision (F-31)"
 components:
   # J201 circuit choice (D-014; connectors.md slot 1.2 numbering from MF-RA p.1, slot 3.3 and section 14 proposal 2 and note A):
   #   bottom (board-side) row = circuits 1, 2, 3 from the right end seen into the mating face; top (latch) row = 4, 5, 6; the columns are
@@ -23,14 +24,27 @@ components:
   R202: {role: "Q201 gate discharge", value: "1M 1% 0603", pins: [1, 2]}
   D202: {role: "Q201 gate clamp, 12 V zener", part: BZT52C12, lcsc: C43491, pins: [A, K], ds: state/datasheets/bzt52c12.md,
          note: "ds field: CRITIC 2026-11-29 revision M8, the file now exists. Maker not yet chosen (bzt52c12.md header), so lcsc stays TBD. Neither sheet read numbers the two terminals (bzt52c12.md section 2): pins stay [A, K]; the footprint pad at the band is the cathode. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): the Changjing (JSCJ) BZT52C12, SOD-123, C43491, the maker whose sheet bzt52c12.md read (bzt52c_jscj.pdf); JLC stock 188,787 (Extended)"}
+  D203: {role: "Q201 fast gate turn-off diode across R201: anode on the gate net, cathode on PV_POS", part: "BAS21,215", lcsc: C8661, value: "200 V 200 mA switching diode, SOT23", pins: [A, K], ds: state/datasheets/bas21.md,
+         note: "D203: makes the reverse-polarity FET Q201 let go as soon as PV+ collapses, so a negative surge in daylight meets a blocking FET and the TVS instead of the charger's body diodes. PROPOSAL 2026-12-01 (critic 2026-12-01 M5; calcs/pv_negative_surge.md section 6, option C). Same part as D402 / D432 (B04). SOT23 pin 1 = A, pin 3 = K, pin 2 not connected (bas21.md section 2, p.2). The gate follows PV+ down within one diode drop: about 0.6 V on the gate with PV+ at 0 V, against Q201's 1.1 V minimum threshold (the calc's figures; threshold when hot NOT in the calc). Reverse voltage in use = PV+ less the 12 V gate clamp: 40 V at 52 V, 75 V at the 87.1 V clamp = 38 % of 200 V [calc]; leakage 100 nA max at 200 V, 25 C (bas21.md section 5, p.4) beside 0.4 mA in R201. Peak current = Ciss x dV/dt against 9 A for 1 us (bas21.md section 3, p.3). With a reversed string it is in series with D202 from GND to PV_POS, in parallel with R201: Q201 is off and blocks, so only its leakage flows (calc section 5). Bench check: calc section 6"}
   TP201: {role: "test point PV+ after fuse", pins: [1]}
   TP202: {role: "test point PV return (not ground)", pins: [1]}
+  # External-charger PV landing (PROPOSAL 2026-12-01; REL-007, ground truth 16.4, critic 2026-12-01 H4). Battery side: TP112 in B01_charger.yaml.
+  # PV- IS NOT BOARD GROUND ON THIS BOARD: Q201 sits in the return, between PV_NEG (drain) and GND (source). A charger whose PV- and battery -
+  # terminals are common inside it has its battery - on GND (TP112 pad 2), so its PV- is on GND too, whatever it is wired to. If that PV- were landed
+  # on PV_NEG the charger would join PV_NEG to GND and short Q201 drain to source: no reverse-polarity protection (a reversed string would then drive
+  # its short-circuit current through the body diodes of Q102 / Q101 and take the VAC pin below -0.3 V), and D203's turn-off would do nothing.
+  # So pad 2 of the landing is GND (the board side of Q201), NOT PV_NEG: the charger's PV current returns through Q201 exactly as the BQ25756's does,
+  # and Q201, F201, D201 and D203 protect it as they protect the board. A charger whose PV+ and battery + are common cannot be landed at all: it
+  # would join PV_POS to VBAT_SYS. Which kind the Genasun GV-5 is: UNVERIFIED (no datasheet on file).
+  TP203: {role: "external-charger PV landing pad pair (a load terminal, NOT a probe point): pad 1 = PV_POS (PV+ after the fuse F201 and the TVS D201), pad 2 = GND (the board side of Q201, NOT PV_NEG), near J201 (REL-007)",
+          value: "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 7.3 A continuous, spacing for 87.1 V", pins: [1, 2],
+          note: "TP203: land the PV + and PV - wires of an external solar charger here; the panel stays plugged into J201. Same footprint as TP111 (two plated holes on a 5.08 mm pitch, NOT POPULATED, no purchased part); copper to each hole at least 3.1 mm on an outer 1 oz layer (calcs/trace_widths.md, PV input 7.3 A row). Pad 2 is GND on purpose: see the comment above. The BQ25756's input stays on PV_POS in parallel (off with JP102 out: 1 mA max into its VAC pin, bq25756.md 5.8, p.8, plus 125 uF of input capacitors across the external charger's input); the always-on rail's solar leg (D702) keeps working. UNVERIFIED for the Genasun GV-5 (no datasheet on file): whether its PV - and battery - are common, its maximum PV input voltage and current, and whether it tolerates the capacitors. The only figure on file beside it is a panel of 'Voc <= 22 V' (calcs/pv_config.md, REL-007 row), against this board's string at 52 V cold and 87.1 V at the clamp: DO NOT connect it to this string until its input limit is read from its own datasheet"}
 nets:
   PV_CONN_P: {class: power-high, v: 87.1, i: 7.3, pins: [J201.3, F201.1], note: "connector PV+ (circuit 3, bottom row, far end from circuit 1) to the fuse. D-014; choice explained at J201"}
-  PV_POS:    {pins: [F201.2, D201.1, R201.1, TP201.1]}
+  PV_POS:    {pins: [F201.2, D201.1, R201.1, TP201.1, D203.K, TP203.1]}   # D203.K: cathode on PV+ (pv_negative_surge.md option C); TP203.1 = + pad of the external-charger PV landing
   PV_NEG:    {class: power-high, v: 87.1, i: 7.3, pins: [J201.1, D201.2, Q201.D, TP202.1], note: "PV return (J201 circuit 1, D-014). NOT ground: never bond to GND, chassis or battery negative"}
-  PV_Q_G:    {class: signal, v: 14, pins: [R201.2, Q201.G, R202.1, D202.K], note: "clamped to about 12 V above GND; about -0.7 V with a reversed string"}
-  GND:       {pins: [Q201.S, R202.2, D202.A]}
+  PV_Q_G:    {class: signal, v: 14, pins: [R201.2, Q201.G, R202.1, D202.K, D203.A], note: "clamped to about 12 V above GND; about -0.7 V with a reversed string. D203 pulls it down with PV+ (one diode drop above PV_POS) when PV+ falls below it"}
+  GND:       {pins: [Q201.S, R202.2, D202.A, TP203.2]}   # TP203.2 = return pad of the external-charger PV landing: GND, not PV_NEG (see the comment at TP203)
 nc:
   J201.2: "empty circuit between PV- (1) and PV+ (3) in the bottom row; no terminal in the plug. Kept empty so PV+ and PV- are not neighbours (D-014, connectors.md section 14 note A)"
   J201.4: "empty circuit above PV- (same column as circuit 1): a partly inserted 2-circuit pack plug finds no second contact here (D-014)"

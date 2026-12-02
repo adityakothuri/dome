@@ -3,8 +3,9 @@ title: BQ25756 solar buck-boost charger
 sources: [state/datasheets/bq25756.md, state/datasheets/bq25756evm.md, state/calcs/charger_bq25756.md, state/datasheets/bsc070n10ls5.md,
           state/datasheets/srp1265a.md, state/datasheets/bulk_caps.md, state/calcs/pv_input.md, state/calcs/gpio_map.md,
           state/datasheets/pmeg10010elr.md, state/datasheets/nx138bk.md, state/datasheets/cl31b106kbhnnne.md, state/datasheets/fsv12100v.md,
-          state/datasheets/connectors.md, state/DECISIONS.md (D-014, D-015, D-016)]
-status: "PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md. Revised 2026-11-29 for D-016: ACUV / ACOV divider to calc section 4b (F4), 35 V / 50 V output capacitors (F3), PMEG bootstrap diodes (F13), NX138BKVL (F10), output isolation link JP101 (F7), DNP TS stand-in R140 (F17), J101 part (D-014). Revised again after CRITIC 2026-11-29 intent revision: gate and CE pull-downs 8.2 k (M1), C126 / C130 / C131 to 100 V (M2), TP111 is a dummy-load pad pair (M10), R101 / R102 ds fields (M8)."
+          state/datasheets/connectors.md, state/DECISIONS.md (D-014, D-015, D-016),
+          state/calcs/ts_lead_protection.md, state/datasheets/bat54ht1g.md, state/datasheets/bzt52c12.md]
+status: "PROPOSAL 2026-12-01 on the review branch (critic 2026-12-01 H4 and M8; NOT approved, no DECISIONS.md entry yet): external-charger fallback (REL-007) = CE disable link JP102 with pull-up R142 on the new net CHG_CE_PIN, battery landing pad pair TP112 on VBAT_SYS; TS lead protection = R141, D105, D106 and the new net CHG_TS_LEAD (calcs/ts_lead_protection.md). R119 / R120 are NOT yet changed: with R141 fitted and the divider as it is, the hot cut-off sits at 64 C; R141 goes in only together with the divider change of that calc's section 4. Before this: PROPOSED for Gate 1. Every U101 pin number is from the pin table in bq25756.md section 2 (datasheet Table 4-1, p.3 to p.5). Resistor values are from calcs/charger_bq25756.md. Revised 2026-11-29 for D-016: ACUV / ACOV divider to calc section 4b (F4), 35 V / 50 V output capacitors (F3), PMEG bootstrap diodes (F13), NX138BKVL (F10), output isolation link JP101 (F7), DNP TS stand-in R140 (F17), J101 part (D-014). Revised again after CRITIC 2026-11-29 intent revision: gate and CE pull-downs 8.2 k (M1), C126 / C130 / C131 to 100 V (M2), TP111 is a dummy-load pad pair (M10), R101 / R102 ds fields (M8)."
 
 # FET roles and gate mapping. Dome A uses the DATASHEET names (Fig 7-1, bq25756.md 8.2: "Q1 buck high side, Q2 buck low
 # side, Q3 boost low side, Q4 boost high side"). The EVM swaps the two boost names (its Q3 is boost high side, its Q4 boost
@@ -45,11 +46,16 @@ components:
   # Battery A (PR-CU-R567) has no NTC lead; a 10 k NTC is taped to the pack and comes to J101 on its own 2-wire lead, so the reversed-J301 case
   # of the previous issue no longer reaches TS. What remains: (a) the TS-side wire touching pack + puts 14.6 V straight on CHG_TS (pin limit
   # 6 V, -0.3 V; bq25756.md section 3, p.6), with nothing between J101.1 and the pin; (b) the return wire touching pack + shorts the pack to
-  # board ground through J101.2, in a loop that does not pass through F301. No circuit is drawn for it here: a resistor in each leg plus a clamp
-  # on the TS node moves the 0 C / 45 C thresholds, so RT1 / RT2 (R119, R120) would have to be re-solved in calc section 5 with the real NTC;
-  # the alternative (read this NTC on the spare ADS1115 input in B4 and fit R140) gives up the charger's hardware cut-off. Needs a decision.
-  J101: {role: "battery NTC header, 2 circuits (pin 1 TS node, pin 2 GND)", part: BM02B-GHS-TBT, lcsc: C161690, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
-         note: "D-014 / D-015. Part number from the GH sheet's top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7: top entry is BM0xB-GHS-TBT, label carries (LF)(SN)). No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md describes its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. Takes the 2-wire lead of the 10 k NTC taped to battery A (D-018: the PR-CU-R567 has no NTC lead of its own); both wires return to the board, so the power lead's drop no longer shifts the reading. NTC part and beta are NOT FOUND (the enclosure side's choice): the TS divider in calc section 5 still rests on an assumed B3380. Neither pin is protected against the lead touching a pack terminal (see the QUESTION above). LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended)."}
+  # board ground through J101.2, in a loop that does not pass through F301.
+  # PROPOSAL 2026-12-01 for (a) (critic 2026-12-01 M8; calcs/ts_lead_protection.md): R141 2.2 k between J101.1 and the TS node, D105 (5.1 V zener)
+  # and D106 (Schottky) from the TS node to GND. Pin with the lead on pack +: 5.47 V at 14.6 V, 5.73 V at the 26.0 V clamp level (limit 6 V).
+  # Pin with the lead at -14.6 V: -0.40 V on the diode's maximum row against -0.3 V: OUTSIDE by 0.10 V, not shown as passing (calc section 2).
+  # R141 is in the NTC branch: with R119 / R120 as they are the hot cut-off moves from 45.2 C to 64.4 C. The divider change (R119 13.7 k, R120
+  # not fitted: hot 44.6 C, cold -4.9 C; both on 0 C and 45 C is not possible with more than 613 ohm in series) is in calc section 4 and is
+  # NOT applied here: it is Adi's decision, together with R141 or not at all.
+  # (b) stays OPEN: no resistor in the return leg (it would double the threshold shift).
+  J101: {role: "battery NTC header, 2 circuits (pin 1 NTC lead to R141, pin 2 GND)", part: BM02B-GHS-TBT, lcsc: C161690, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md,
+         note: "D-014 / D-015. Part number from the GH sheet's top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7: top entry is BM0xB-GHS-TBT, label carries (LF)(SN)). No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md describes its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. Takes the 2-wire lead of the 10 k NTC taped to battery A (D-018: the PR-CU-R567 has no NTC lead of its own); both wires return to the board, so the power lead's drop no longer shifts the reading. NTC part and beta are NOT FOUND (the enclosure side's choice): the TS divider in calc section 5 still rests on an assumed B3380. Pin 1 goes to the TS node through R141 with clamps D105 / D106 (PROPOSAL 2026-12-01); pin 2 is still straight on GND and is not protected against the return wire touching pack + (see the QUESTION above). LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended)."}
   JP101: {role: "charger output isolation link, CHG_BAT to VBAT_SYS, FITTED by default (REL-006)", part: CSS2H-2512R-1L00F, lcsc: C4175647, value: "1 mohm 1% 2512 metal strip used as the link, 5 W (requirement: >= 10.6 A = 8.44 A / 0.8, <= 2 mohm)", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md,
           note: "D-016 F7. FB (R110), SRN (R106) and the battery-side output capacitors stay on the charger side (CHG_BAT), so with the link out the charger regulates into a dummy load on TP111. A generic 0 ohm chip resistor has no usable current rating at 8 A: the part must be one whose datasheet states it. Candidate already on the board with a datasheet file: CSS2H-2512R-1L00F 1 mohm (5 W, css2h-2512r-1l00f.md), 71 mW at 8.44 A [calc]; not chosen here. Adds its resistance between the charger and the INA228 shunt: check the drop. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 4): Bourns CSS2H-2512R-1L00F, 1.0 mohm 1 %, 5 W at a 70 C terminal (css2h-2512r-1l00f.md section 3, p.1). The sheet gives a power rating, not a current: sqrt(5 W / 1 mohm) = 70.7 A [calc]; 8.44 A is 12 % of that, 71 mW (1.4 % of 5 W), 8.4 mV. The drop is outside the FB loop (R110 senses CHG_BAT): the battery sees 8.4 mV less at the 8.44 A ceiling and nothing at the end of charge. Footprint = the Bourns pad layout as R501 (3.40 x 1.80 mm pads, 3.40 mm gap, p.2), sense tabs not used. JLC stock 2,288 (Extended)"}
 
@@ -89,10 +95,27 @@ components:
   # TS divider (bq25756.md 5.7 p.27 figure; calc section 5)
   R119: {role: "RT1, REGN to TS", value: "9.09k 1% 0603", pins: [1, 2]}
   R120: {role: "RT2, TS to PGND", value: "226k 1% 0603", pins: [1, 2]}
-  R140: {role: "bench stand-in for the NTC, across the NTC connector (CHG_TS to GND, in parallel with J101)", value: "10k 1% 0603", pins: [1, 2], dnp: true,
-         note: "D-016 F17. DNP. Without an NTC plugged in TS reads a cold fault and the board will not charge on the bench (EVM R41 / JP6). Fit ONLY for bench work and remove before a pack with its NTC is connected"}
+  R140: {role: "bench stand-in for the NTC, across the NTC connector (CHG_TS_LEAD to GND, in parallel with J101, on the lead side of R141)", value: "10k 1% 0603", pins: [1, 2], dnp: true,
+         note: "D-016 F17. DNP. Without an NTC plugged in TS reads a cold fault and the board will not charge on the bench (EVM R41 / JP6). Fit ONLY for bench work and remove before a pack with its NTC is connected. PROPOSAL 2026-12-01: moved to the lead side of R141 so that it stands in for the NTC with the same series resistance"}
+  # TS lead protection (PROPOSAL 2026-12-01, critic 2026-12-01 M8; calcs/ts_lead_protection.md). Lead -> R141 -> TS node; D105 and D106 from the TS node to GND.
+  R141: {role: "TS lead series position, J101 pin 1 to the TS node. FITTED AS 0R (a link) in Rev A as netlisted: the protected option is 2.2k 1% 1206 TOGETHER WITH D105, D106, R119 = 13.7k and R120 not fitted (calcs/ts_lead_protection.md); 2.2k with the divider unchanged would move the hot charge cut-off from 45.2 C to 64.4 C, so it is never fitted alone. Needs the owner's ruling (overnight N-6)", value: "0R 1206", pins: [1, 2],
+         note: "R141: limits the current when the NTC wire touches a pack terminal; do not replace it with a link. 4.2 mA with the lead on pack + (14.6 V), 9.3 mA at the 26.0 V clamp level, 6.6 mA at -14.6 V; 95 mW worst steady case = 38 % of an ASSUMED 0.25 W 1206 (calcs/ts_lead_protection.md section 2; the R420 value and size of B04). NOT TO BE FITTED WITH THE PRESENT R119 / R120: it is in the NTC branch and moves the hot cut-off from 45.2 C to 64.4 C; the divider change is in that calc's section 4 (R119 13.7 k, R120 not fitted) and waits for Adi"}
+  D105: {dnp: true, role: "NOT FITTED until the owner rules on the TS protection option (see R141). TS node positive clamp: 5.1 V zener, cathode on the TS node, anode GND", part: BZT52C5V1, lcsc: TBD, value: "5.1 V zener (4.8 to 5.4 V at 5 mA), 500 mW, SOD-123", pins: [A, K], ds: state/datasheets/bzt52c12.md,
+         note: "D105: keeps the charger's TS pin under 6 V if the NTC wire touches battery +. NEW BOM LINE (reason: nothing on the BOM clamps between REGN's 5.2 V and the pin's 6 V; calcs/ts_lead_protection.md section 1). Same family and the same two datasheets as D202 (bzt52c12.md sources): the BZT52C5V1 row (4.8 / 5.1 / 5.4 V at 5 mA, 60 ohm max, 2 uA max at 2.0 V) is read from refs/datasheets/txt/bzt52c_diodes.txt (Diodes Inc p.2) and bzt52c_jscj.txt (p.2); bzt52c12.md itself carries only the 12 V row and needs this row added. Neither sheet numbers the terminals: pins stay [A, K], the pad at the band is the cathode. UNVERIFIED: its current at 3.5 to 4.8 V (the cold threshold and the NTC-unplugged level) and its leakage when hot: bench check in the calc's section 3 before it is trusted. LCSC number NOT chosen: the JLC lookup of 2026-12-01 lists no part from a maker whose sheet is in the repo"}
+  D106: {dnp: true, role: "NOT FITTED until the owner rules on the TS protection option (see R141). TS node negative clamp: Schottky, anode GND, cathode on the TS node", part: BAT54HT1G, lcsc: C21107, value: "Schottky 30 V 200 mA, SOD-323", pins: [A, K], ds: state/datasheets/bat54ht1g.md,
+         note: "D106: holds the charger's TS pin near ground if the NTC wire touches the minus of a reversed pack. Same part as D1202 / D1203 (B12). Pin 1 = cathode, pin 2 = anode (bat54ht1g.md section 2, p.1, p.4). Schottky on purpose: the pin limit is -0.3 V (bq25756.md section 3, p.6). At 6.6 mA it holds -0.40 V on the 10 mA maximum row (bat54ht1g.md section 5, p.2): OUTSIDE the limit by 0.10 V, about -0.33 V typical; not shown as passing (calcs/ts_lead_protection.md section 2). Leakage 0.25 uA typ at 85 C moves the hot cut-off by 0.05 C"}
 
   # CE strap pair: "CE pin must be pulled HIGH or LOW, do not leave floating" (pin 7 row, p.3). ONE of the two is fitted.
+  # PROPOSAL 2026-12-01 (REL-007, ground truth 16.4 'BQ25756 disabled by removing a jumper'; critic 2026-12-01 H4): the strap pair and the MCU now
+  # reach pin 7 through the link JP102; R142 pulls the pin itself high. JP102 out = CE high whatever the MCU or the straps do. This is the EVM's
+  # arrangement (bq25756evm.md: R56 10 k pull-up on /CE, JP13 'shunt to enable ... open to disable', p.7, p.17) with the MCU on the jumper's far side.
+  # What CE high does (bq25756.md): charging stops outright (p.3, p.23); REGN is enabled only when charging is enabled (5.9, p.21), so the gate
+  # drive has no supply and Q101 to Q104 stay off; the VAC pin still draws 0.75 mA typ / 1 mA max from the panel (5.8, p.8).
+  # Firmware must leave DIS_CE_PIN (REG0x17 bit 4, default 0, p.43) at 0, or the pin is ignored. JP101 out is what isolates the output either way.
+  JP102: {role: "charger disable link, CHG_CE_N (MCU and strap side) to CHG_CE_PIN (U101 pin 7), FITTED by default (REL-007)", value: "0R 0603", pins: [1, 2],
+          note: "JP102: remove to switch the BQ25756 off for good (external charger fitted, or charger faulty); refit to give control back to the MCU. A soldered 0 ohm link, not a header with a shunt: a shunt that falls off would stop charging (pz254v-11-02p.md concern 3). Same generic part as R129 to R134; carries only the pull-up current (14 uA), so its rating does not matter"}
+  R142: {role: "CE pin pull-up to +3V3_AON, on the pin side of JP102", value: "249k 1% 0603", pins: [1, 2],
+         note: "R142: holds the charger off when JP102 is out. The R708 value. JP102 fitted, R122 fitted: pin at 3.47 V x 4.7 / 253.7 = 0.064 V, 0.066 V with both 1 % the wrong way, against VIL 0.4 V max (bq25756.md 5.12, p.13) [calc]; this adds to whatever the RP2350 E9 bench check on R122 finds. JP102 out: 3.135 V - 1 uA (CE leakage max, p.13) x 251.5 k = 2.88 V against VIH 1.3 V min [calc]. 14 uA from the always-on rail while CE is low: not yet in idle_budget.md. 100 k would be firmer when high and puts 0.16 V on the low level"}
   R121: {role: "CE pull-up to +3V3_AON (charger OFF with a blank MCU)", value: "10k 1% 0603", pins: [1, 2], dnp: true,
          note: "Gate 1 decision (D-009 item 1, bq25756.md CONCERNS 2): fit R121 or R122, never both, never neither"}
   R122: {role: "CE pull-down to GND (charger ON with a blank MCU)", value: "4.7k 1% 0603", pins: [1, 2],
@@ -210,6 +233,9 @@ components:
   TP111: {role: "dummy-load pad pair for the charger with JP101 out (a load terminal, NOT a probe point): pad 1 = CHG_BAT (charger output after R102, charger side of JP101), pad 2 = GND, beside JP101",
           value: "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 8.5 A continuous at 14.6 V (3.03 A at the default ceiling, 8.44 A worst case with CHG_ICHG_HI high)", pins: [1, 2],
           note: "CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal (D-016 F7). Pad size and copper width are set at layout; no datasheet figure is claimed here. Also the meter point for the charger output. PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 5): footprint = two plated holes on a 5.08 mm pitch, drill 1.3 mm, pad 2.6 mm (the KiCad footprint TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal, values read from the library file), NOT POPULATED: takes a 5.08 mm screw terminal or two soldered wires. No purchased part. Copper to each hole at least 3.5 mm on an outer 1 oz layer (calcs/trace_widths.md, charger output 8 A row), poured, with 4 or more thermal-relief spokes or a solid connection"}
+  TP112: {role: "external-charger battery landing pad pair (a load terminal, NOT a probe point): pad 1 = VBAT_SYS (battery-bus side of JP101), pad 2 = GND, beside JP101 on the side away from TP111 (REL-007)",
+          value: "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper as TP111 (8.5 A continuous at 14.6 V)", pins: [1, 2],
+          note: "TP112: land the BATTERY + and - wires of an external solar charger here, only with JP101 and JP102 removed. PROPOSAL 2026-12-01 (critic 2026-12-01 H4, ground truth 16.4). Same footprint and copper as TP111 (two plated holes on a 5.08 mm pitch, NOT POPULATED, no purchased part). The current enters VBAT_SYS where the BQ25756's would, so it passes the INA228 shunt and the battery fuse as normal. What is lost with an external charger: the hardware 0 / 45 C charge cut-off (the NTC on J101 goes to the BQ25756 only), the MCU's control of charge voltage and current, and CHG_PG_N / STAT. UNVERIFIED for the Genasun GV-5 (no datasheet on file): output current, charge voltage, whether it has a temperature cut-off of its own, wire size. Never fit TP111 and TP112 the wrong way round: TP111 is the BQ25756's own output"}
 
 nets:
   # ---- Input side ----
@@ -271,7 +297,7 @@ nets:
   # regulates into a dummy load on TP111 (REL-006).
   CHG_BAT:   {class: power-high, v: 26.0, i: 8.5, pins: [R102.2, R106.1, R110.1, C128.P, C138.P, JP101.1, TP111.1],   # TP111.1 = + pad of the dummy-load pair (M10)
               note: "charger output after RBAT_SNS, before the isolation link. Same voltage as VBAT_SYS with JP101 fitted. D-016 F7"}
-  VBAT_SYS:  {pins: [JP101.2]}
+  VBAT_SYS:  {pins: [JP101.2, TP112.1]}   # TP112.1 = + pad of the external-charger battery landing (PROPOSAL 2026-12-01, REL-007)
   # Output sense filter, Fig 7-1 (p.59): 470 nF SRP to SRN, 100 nF each to PGND. Pins 13, 14 (p.4).
   CHG_SRP:   {class: analog-sense, v: 26.0, pins: [U101.14, R105.2, C129.1, C130.1], note: "Kelvin from the centre of the R102 pad, pair with CHG_SRN (layout priority 9, p.71). SRP to SRN abs max 0.3 V"}
   CHG_SRN:   {class: analog-sense, v: 26.0, pins: [U101.13, R106.2, C129.2, C131.1]}
@@ -293,7 +319,9 @@ nets:
   # FSW_SYNC, pin 36 (p.5, p.22): resistor to PGND, "do not leave floating".
   CHG_FSW:     {class: analog-sense, v: 1.0, pins: [U101.36, R118.1], note: "pin voltage not given in bq25756.md; abs max 6 V"}
   # TS, pin 8 (p.4, figure p.27): RT1 REGN to TS, RT2 TS to PGND, NTC in parallel with RT2 on J101. The datasheet asks for no capacitor here: none fitted.
-  CHG_TS:      {class: analog-sense, v: 5.2, pins: [U101.8, R119.2, R120.1, R140.1, J101.1, TP106.1], note: "leaves the board on the NTC lead. Abs max 6 V; NOT protected against the NTC lead touching a pack terminal (QUESTION at J101, calcs/wing_ntc.md section 9). R140 = DNP 10 k stand-in (D-016 F17)"}
+  # PROPOSAL 2026-12-01 (calcs/ts_lead_protection.md): the NTC now reaches the TS node through R141; D105 / D106 clamp the node.
+  CHG_TS:      {class: analog-sense, v: 5.73, pins: [U101.8, R119.2, R120.1, R141.2, D105.K, D106.K, TP106.1], note: "TS node, on the board only. 5.2 V in use (REGN maximum, NTC unplugged); 5.73 V worst with the lead on pack + at the 26.0 V clamp level, -0.40 V worst with it at -14.6 V (calcs/ts_lead_protection.md section 2). Abs max 6 V, -0.3 V. High impedance: the leakage of D105 and D106 is a temperature error"}
+  CHG_TS_LEAD: {class: analog-sense, v: 26.0, pins: [J101.1, R141.1, R140.1], note: "leaves the board on the NTC lead. 0.8 to 4.4 V in use, 70 to -20 C with the present R119 / R120 [calc: node voltage less the drop in R141]; follows a pack terminal if the lead touches one: 14.6 V, 26.0 V at the bus clamp level, -14.6 V with a reversed pack. R140 = DNP 10 k stand-in (D-016 F17)"}
 
   # ---- Logic ----
   # I2C, pins 1, 2 (p.3). The single pull-up pair is in B8.
@@ -305,14 +333,16 @@ nets:
   CHG_STAT2: {pins: [U101.5, R125.1]}
   CHG_PG_N:  {pins: [U101.6, R126.1]}
   # CE, pin 7 (p.3): active low, must not float. Both strap footprints; one fitted (Gate 1).
-  CHG_CE_N:  {pins: [U101.7, R121.1, R122.1]}
-  "+3V3_AON": {pins: [R121.2, R123.2, R124.2, R125.2, R126.2]}
+  # PROPOSAL 2026-12-01 (REL-007): the MCU net and the straps stop at JP102; the pin has its own pull-up R142, so it never floats with the link out.
+  CHG_CE_N:  {pins: [JP102.1, R121.1, R122.1]}
+  CHG_CE_PIN: {class: signal, v: 3.47, pins: [U101.7, JP102.2, R142.1], note: "U101 pin 7 behind the disable link. Same level as CHG_CE_N with JP102 fitted; pulled to +3V3_AON by R142 (charger off) with JP102 out. Abs max 6 V (p.6)"}
+  "+3V3_AON": {pins: [R121.2, R123.2, R124.2, R125.2, R126.2, R142.2]}
 
   # ---- Ground ----
   # Pin 17 "Tie this pin directly to PGND" (p.4); pin 22 PGND, low-side driver return (p.4); pin 37 thermal pad, vias
   # star-connecting to PGND and the ground plane (p.5). One GND net (see _shared.yaml); the returns are kept local by placement.
   GND: {pins: [U101.17, U101.22, U101.37,
-               Q102.S, Q103.S, Q105.S, Q106.S, D103.A, J101.2,
+               Q102.S, Q103.S, Q105.S, Q106.S, D103.A, J101.2, D105.A, D106.A, TP112.2,   # D105 / D106 = TS clamps, TP112.2 = return pad of the external-charger battery landing (PROPOSAL 2026-12-01)
                R109.2, R113.2, R114.2, R116.2, R117.2, R118.2, R120.2, R122.2, R140.2,
                C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2,
                C113.2, C114.2, C116.2, C117.2, C120.2, C121.2,

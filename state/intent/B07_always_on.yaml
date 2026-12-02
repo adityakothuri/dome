@@ -1,8 +1,8 @@
 block: B7
 title: Always-on 3.3 V rail (LM5163 buck behind the battery / solar diode-OR)
 sources: [state/calcs/always_on.md, state/datasheets/lm5163.md, state/calcs/pv_input.md (section 5), state/datasheets/bulk_caps.md,
-          state/datasheets/pmeg10010elr.md, state/datasheets/smbj58a.md, state/datasheets/srn6045ta-470m.md]
-status: "PROPOSED for Gate 1. Every U701 pin number is from the pin table in lm5163.md section 2 (datasheet Table 4-1, p.3; pad 9 from p.36). Every value is from calcs/always_on.md, unchanged. This rail is never MCU controlled: EN/UVLO is fed only by the divider."
+          state/datasheets/pmeg10010elr.md, state/datasheets/smbj58a.md, state/datasheets/srn6045ta-470m.md, state/datasheets/css2h-2512r-1l00f.md]
+status: "PROPOSAL 2026-12-01 on the review branch (critic 2026-12-01 H4 last bullet, ground truth 16.4 '3.3 V -> MCU', REL-006; NOT approved, no DECISIONS.md entry yet): isolation link JP701 between the regulator output (new net AON_3V3_REG) and +3V3_AON, pad group TP703 (dummy load on the regulator side, bench feed on the rail side). Inductor, output capacitors, feedback divider, ripple network and the PGOOD pull-up are on the regulator side. No value is changed. Before this: PROPOSED for Gate 1. Every U701 pin number is from the pin table in lm5163.md section 2 (datasheet Table 4-1, p.3; pad 9 from p.36). Every value is from calcs/always_on.md, unchanged. This rail is never MCU controlled: EN/UVLO is fed only by the divider."
 
 components:
   # ---- Diode-OR and input clamp (always_on.md section 1 circuit and "Parts"; pv_input.md section 5)
@@ -39,11 +39,11 @@ components:
          note: "ABSOLUTE MAXIMUM item: 1.5 nF min, 2.5 nF max (p.4). Lock the BOM line 'do not substitute'; a habitual 100 nF destroys U701. Part to choose (always_on.md BOM). PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Murata GRM1555C1H222JA01D, C0G, 2200 pF +/-5 %, 50 V, -55 to +125 C, 0 +/-30 ppm/C (grm1555c1h222ja01.md, p.1): 2.09 to 2.31 nF, inside 1.5 to 2.5 nF with no bias or temperature loss to add. JLC stock 23,920 (Extended)"}
 
   # ---- Inductor (always_on.md section 3)
-  L701: {role: "buck inductor, SW to +3V3_AON", part: SRN6045TA-470M, lcsc: C5151734, value: "47 uH 20 %, Isat 2.0 A, Irms 1.6 A, 200 mohm, 4.5 mm high", pins: [1, 2], ds: state/datasheets/srn6045ta-470m.md,
+  L701: {role: "buck inductor, SW to the regulator output AON_3V3_REG (the regulator side of JP701)", part: SRN6045TA-470M, lcsc: C5151734, value: "47 uH 20 %, Isat 2.0 A, Irms 1.6 A, 200 mohm, 4.5 mm high", pins: [1, 2], ds: state/datasheets/srn6045ta-470m.md,
          note: "ds field: CRITIC 2026-11-29 revision M8, the file now exists. No polarity or start-of-winding mark; the datasheet does not number the terminals (srn6045ta-470m.md section 2, p.1). Semi-shielded: keep away from the INA228 shunt traces and the RTC crystal"}
 
   # ---- Feedback divider: 3.300 V before the injection offset (always_on.md section 4; lm5163.md Equation 10, p.12)
-  R703: {role: "RFB1, +3V3_AON to FB", value: "357k 0.1% 0603", pins: [1, 2], note: "0.1 % is required: 1 % parts put the rail low end at 3.21 V (always_on.md section 4)"}
+  R703: {role: "RFB1, regulator output (AON_3V3_REG, regulator side of JP701) to FB", value: "357k 0.1% 0603", pins: [1, 2], note: "0.1 % is required: 1 % parts put the rail low end at 3.21 V (always_on.md section 4)"}
   R704: {role: "RFB2, FB to GND", value: "204k 0.1% 0603", pins: [1, 2]}
 
   # ---- Type 3 ripple-injection network (always_on.md section 5; lm5163.md Table 6-1 p.11, Equations 24 to 26 p.19, p.20)
@@ -58,12 +58,19 @@ components:
          note: "always_on.md BOM 'second footprint optional'; fit only if the ADC reference needs less sleep ripple. Keep the whole rail under about 47 uF nominal (section 8)"}
 
   # ---- PGOOD (always_on.md BOM 'R PGOOD'; lm5163.md pin 6 row, p.3, p.14)
-  R709: {role: "PGOOD pull-up to +3V3_AON", value: "100k 1% 0402", pins: [1, 2],
-         note: "PGOOD goes nowhere else: the MCU reset comes from the B8 supervisor. The datasheet has no rule for an unused PGOOD pin (lm5163.md section 12), so the pull-up is fitted"}
+  R709: {role: "PGOOD pull-up to the regulator output (AON_3V3_REG)", value: "100k 1% 0402", pins: [1, 2],
+         note: "PGOOD goes nowhere else: the MCU reset comes from the B8 supervisor. The datasheet has no rule for an unused PGOOD pin (lm5163.md section 12), so the pull-up is fitted. PROPOSAL 2026-12-01: taken from the regulator side of JP701, so a bench supply on the rail with the link out puts nothing on the pin of an unpowered U701"}
+
+  # ---- Output isolation link (PROPOSAL 2026-12-01; ground truth 16.4, REL-006, critic 2026-12-01 H4). Pattern of JP101 / TP111 and JP1002 / TP1001.
+  JP701: {role: "always-on regulator output isolation link, AON_3V3_REG to +3V3_AON, FITTED by default (REL-006)", part: CSS2H-2512R-1L00F, lcsc: C4175647, value: "1 mohm 1% 2512 metal strip used as the link, 5 W (requirement: >= 0.19 A = 0.15 A / 0.8)", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md,
+          note: "JP701: remove to cut the 3.3 V regulator off from the MCU and everything else on the always-on rail (bring-up of U701 alone, or feeding the rail from a bench supply on TP703). FB (R703), the ripple network (C705), the output capacitors and the PGOOD pull-up stay on the regulator side, so with the link out U701 regulates into a dummy load on TP703 pads 1 and 2. Part: the same Bourns CSS2H-2512R-1L00F as JP101 and JP1002, 1.0 mohm 1 %, 5 W at a 70 C terminal (css2h-2512r-1l00f.md section 3, p.1), chosen because it is the only link on the BOM whose datasheet is in the repo: 0.15 A x 1 mohm = 0.15 mV, 23 uW [calc]; no new BOM line. It is far larger than 0.15 A needs. The small alternative is the generic 0R 0805 of R128: its current rating is UNVERIFIED (no datasheet file for generic resistors); 0.87 A is the most U701 can deliver (the peak limit on AON_SW). The drop is outside the FB loop. Footprint = the Bourns pad layout as R501"}
 
   # ---- Test points: OR node and the rail only. None on FB, RON or EN/UVLO (always_on.md concern 8)
   TP701: {role: "test point OR node (U701 VIN)", pins: [1], note: "up to 52 V steady, 80 V in a surge"}
-  TP702: {role: "test point +3V3_AON at the regulator output", pins: [1]}
+  TP702: {role: "test point at the regulator output (AON_3V3_REG, regulator side of JP701)", pins: [1], note: "PROPOSAL 2026-12-01: was on +3V3_AON. Same voltage with JP701 fitted; the rail's own points are TP703 pad 3 and TP801 (B8)"}
+  TP703: {role: "pad group of three beside JP701 (load and feed terminals, NOT probe points): pad 1 = AON_3V3_REG (regulator side of JP701), pad 2 = GND, pad 3 = +3V3_AON (rail side of JP701)",
+          value: "3 bare solder pads for wire leads in a row on a 2.54 mm pitch, pad 2 in the middle; pads and copper for 0.5 A at 3.47 V", pins: [1, 2, 3],
+          note: "TP703: with JP701 out, a dummy load goes on pads 1 and 2 (regulator alone), or a 3.3 V bench supply on pads 3 (+) and 2 (-) (MCU alone, regulator isolated). PROPOSAL 2026-12-01. Bench supply: 3.3 V, not above 3.47 V, current limit 0.2 A; ONLY with JP701 out (what U701 does with its output driven while unpowered is UNVERIFIED). A wire from pad 1 to pad 3 stands in for a lost JP701. Pad size is set at layout (test pads >= 1.0 mm, ground truth 16.3); no purchased part, no datasheet figure claimed. 0.5 A = the IC rating on AON_SW"}
 
 nets:
   # ---- diode-OR legs: always_on.md section 1 circuit; pv_input.md section 5
@@ -88,6 +95,10 @@ nets:
   # ---- PGOOD: lm5163.md pin 6 row; always_on.md BOM
   AON_PGOOD: {class: signal, v: 3.47, pins: [U701.6, R709.1]}
   # ---- output: always_on.md sections 4, 5, 8 (divider top and CA to VOUT, output capacitor at the inductor)
-  +3V3_AON:  {pins: [L701.2, C707.1, C708.1, R703.1, C705.2, R709.2, TP702.1]}
-  # ---- ground: lm5163.md pin 1 and EP rows (EP soldered to the GND pin and plane, p.3); returns of every part above
-  GND:       {pins: [U701.1, U701.9, D703.A, C701.2, C702.2, C703.2, R708.2, R702.2, R704.2, C707.2, C708.2]}
+  # PROPOSAL 2026-12-01: the regulator's own output is AON_3V3_REG; it reaches the shared rail only through JP701 (ground truth 16.4, REL-006).
+  # With JP701 out, FB and the output capacitors still see the regulator's output, so it regulates into a dummy load on TP703 pads 1 / 2.
+  AON_3V3_REG: {class: power, v: 3.47, i: 0.15, pins: [L701.2, C707.1, C708.1, R703.1, C705.2, R709.2, JP701.1, TP702.1, TP703.1],   # TP703.1 = + pad for the dummy load
+                note: "regulator output before the isolation link: inductor, output capacitors, FB take-off, ripple network, PGOOD pull-up. Same voltage as +3V3_AON with JP701 fitted"}
+  +3V3_AON:  {pins: [JP701.2, TP703.3]}   # TP703.3 = + pad for a 3.3 V bench supply with JP701 out
+  # ---- ground: lm5163.md pin 1 and EP rows (EP soldered to the GND pin and plane, p.3); returns of every part above. TP703.2 = return pad of the pad group
+  GND:       {pins: [U701.1, U701.9, D703.A, C701.2, C702.2, C703.2, R708.2, R702.2, R704.2, C707.2, C708.2, TP703.2]}
