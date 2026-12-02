@@ -82,6 +82,8 @@ components:
   TP802: {role: "test point DVDD (1.1 V core)", pins: [1]}
   TP803: {role: "test pad spare GPIO31", pins: [1]}
   TP804: {role: "test pad spare GPIO39", pins: [1]}
+  TP805: {role: "test pad spare GPIO24", pins: [1]}
+  TP806: {role: "test pad spare GPIO25", pins: [1]}
 
   # ---- B9: RTC. rv-3028-c7.md section 2 (manual p.9) for pins; section 8 circuit 7.2 (manual p.104) for the parts
   U901: {role: "real-time clock, I2C 0x52", part: RV-3028-C7, lcsc: C3019759, pins: 8, ds: state/datasheets/rv-3028-c7.md,
@@ -301,6 +303,10 @@ nets:
   # ---- spare GPIOs to test pads (names as in gpio_map.md)
   PORT1_ARM: {pins: [U801.39, TP803.1]}
   PORT2_ARM: {pins: [U801.48, TP804.1]}
+  # D-022 item 1 (2026-12-01): GPIO24 and GPIO25 are freed (B12 no longer has SL_BOOST_EN and SL_PG). Written the way the two spare pins were
+  # first written in this file (SPARE_GPIO31 / SPARE_GPIO39 to TP803 / TP804). gpio_map.md still carries the old names: to be updated there.
+  SPARE_GPIO24: {class: signal, v: 3.47, pins: [U801.25, TP805.1]}
+  SPARE_GPIO25: {class: signal, v: 3.47, pins: [U801.26, TP806.1]}
 
   # ---- shared GPIO nets: gpio_map.md GPIO -> package pin (rp2350b.md section 3). GPIO number in the trailing comment
   I2C_A_SDA:      {pins: [U801.77, R809.2, U901.4]}   # GPIO0; RTC SDA = pin 4 (manual p.9)
@@ -327,8 +333,6 @@ nets:
   PORT2_EN:       {pins: [U801.21]}   # GPIO21
   PORT2_OC_N:     {pins: [U801.22]}   # GPIO22
   SL_SW_EN:       {pins: [U801.23]}   # GPIO23
-  SL_BOOST_EN:    {pins: [U801.25]}   # GPIO24
-  SL_PG:          {pins: [U801.26]}   # GPIO25
   SL_FLT_N:       {pins: [U801.27]}   # GPIO26
   SP1_EN:         {pins: [U801.28]}   # GPIO27
   SP2_EN:         {pins: [U801.36]}   # GPIO28
