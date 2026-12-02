@@ -1,47 +1,576 @@
-# Expectations the intent netlist is checked against by scripts/intent_rules.py (ground truth 20.4).
-# Written 2 Dec 2026. Every entry has a source. These are expectations taken from datasheets, calcs and
-# decisions, kept apart from the block files on purpose: a slip in a block file must disagree with this file.
+# Expectations the netlist is checked against by scripts/intent_rules.py (ground truth 6 item 4, 20.4).
+# First written 1 Dec 2026 (commit a76593e); rewritten 1 Dec 2026 (overnight) after critic 2026-12-02_intent_rule_checks.md.
+# Every entry has a source: a repo file, with the datasheet page where the note gives one. Nothing here is from memory.
+# These expectations are kept apart from the block files on purpose: a slip in a block file must disagree with this
+# file. Where the ONLY source of an entry is the block file itself the entry says
+#   "block file only: NOT independently sourced"
+# and then guards against later drift only, not against a wrong first choice.
 # Do not edit an entry to make a check pass; change it only with a DECISIONS.md entry.
+# A node is a pin ("U101.12") or a net name ("GND"). Pins are preferred: they do not depend on a net's name.
 
-mcu: U801            # nets with a pin of this part must not exceed the +3V3_AON voltage
-logic_rail: "+3V3_AON"
+mcu: U801
 
-# Enable nets that must have a fitted resistor to GND (ground truth 1.5: all loads default OFF; 20.4).
-# Every net that ends in _EN or _ARM and has an MCU pin is checked as well, without being listed here.
-en_default_low:
-  - {net: LOAD_EN, source: "ground truth 1.5; lm74502.md EN"}
-  - {net: PI_5V_EN, source: "ground truth 1.5"}
-  - {net: SL_SW_EN, source: "ground truth 1.5; PWR-009"}
+# ---------------------------------------------------------------------------------------------------------------
+# Rail voltages (highest level). Used as fixed sources by the DC solver of R2 and R7, and compared with the `v`
+# typed on the net (R13): a typed value that drifts from this table is a FAIL, so the logic-level and capacitor rules
+# do not rest only on the typed number (critic H4, seed S27).
+# Power-class nets that are NOT listed here are taken at their typed `v` and counted in a NOTE.
+rails:
+  GND:        {v: 0,    source: "state/intent/_shared.yaml GND"}
+  "+3V3_AON": {v: 3.47, source: "state/intent/_shared.yaml; calcs/idle_budget.md line 54 ('max at 3.47 V'); lm5163.md section 8 item 3 gives 3.350 V from VREF alone (p.5) before resistor tolerance and ripple offset"}
+  "+5V_PI":   {v: 5.3,  source: "state/intent/_shared.yaml; calcs/pi_rail.md section 3 option D: buck output maximum 5.247 V"}
+  PI_3V3:     {v: 3.3,  source: "rpi5.md concern 9 (Pi GPIO are 3.3 V, not 5 V tolerant); the rail's own tolerance is NOT FOUND (hat_plus.md section 9)"}
+  VBAT_SYS:   {v: 26.0, source: "calcs/battery_side.md line 106: SMDJ16A VC 26.0 V at IPP (battery bus TVS clamp)"}
+  BAT_BANK:   {v: 26.0, source: "same"}
+  VLOAD:      {v: 26.0, source: "same (after the load disconnect)"}
+  PV_POS:     {v: 87.1, source: "calcs/pv_input.md line 27: 5.0SMDJ54CA clamp 87.1 V at 57.5 A"}
 
-# Current-sense pairs. pos / neg = IC pins; each must reach its own end of the shunt through at most one
-# series filter resistor, and that end of the shunt must be the net that holds `pos_end_has` / `neg_end_has`.
+# Steady-state working voltage of nets whose typed `v` is a surge clamp level (R6). `level` matches every net typed
+# at exactly that voltage; `nets` names nets. Nets that match nothing are taken at their typed `v` for both readings.
+operating_points:
+  - {level: 26.0, steady: 14.6, source: "_shared.yaml VBAT_SYS note: '9.2 to 14.6 V; 26.0 V is the battery TVS clamp'; calcs/battery_side.md line 106"}
+  - {level: 24.4, steady: 14.6, source: "tvs_port_smdj15ca.md line 41 (VC 24.4 V); the port sits on the battery bus, 14.6 V full (_shared.yaml VBAT_SYS note)"}
+  - {level: 87.1, steady: 52.0, source: "calcs/charger_bq25756.md section 4b: cold Voc 51.64 V, design 52 V; B01_charger.yaml 'LISTED, NOT CHANGED' comment (52 V = 52 %)"}
+  - {level: 79.8, steady: 51.7, source: "calcs/always_on.md line 55: 'OR node steady maximum is the cold string voltage minus a diode, 51.7 V'; 79.8 V is the 85 C clamp (line 51)"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R1. Current-sense pairs. pos / neg = IC pins; each must reach its own end of the shunt through at most one series
+# filter resistor of at most max_series_ohm, and that end must be the net that holds pos_end_has / neg_end_has.
+# If only one of the two anchors is given the other pin must reach the other end.
 sense_pairs:
-  - {name: "BQ25756 input sense", shunt: R101, pos: U101.30, neg: U101.29, pos_end_has: F201.2, neg_end_has: Q101.D,
-     source: "bq25756.md pin table (Table 4-1 p.5): ACP = PV side of RAC_SNS, ACN = converter side; Fig 7-1 p.59"}
-  - {name: "BQ25756 battery sense", shunt: R102, pos: U101.14, neg: U101.13, pos_end_has: Q104.D, neg_end_has: JP101.1,
-     source: "bq25756.md pin table (p.4): SRP = converter side of RBAT_SNS, SRN = battery side; Fig 7-1 p.59"}
-  - {name: "INA228 bank shunt", shunt: R501, pos: U501.10, neg: U501.9, pos_end_has: Q302.D, neg_end_has: JP101.2,
-     source: "ina228.md pins 9, 10 (p.3) and section 8; B03 intent: IN+ on the bank side so discharge reads positive (critic 2026-12-01 verified)"}
+  - {name: "BQ25756 input sense", shunt: R101, pos: U101.30, neg: U101.29, pos_end_has: U101.33, max_series_ohm: 10,
+     source: "bq25756.md pin table (Table 4-1 p.5): ACP = PV side of RAC_SNS, ACN = converter side; pin 33 VAC = protected PV node; Fig 7-1 p.59 (10 ohm each side)"}
+  - {name: "BQ25756 battery sense", shunt: R102, pos: U101.14, neg: U101.13, pos_end_has: Q104.D, max_series_ohm: 10,
+     source: "bq25756.md pin table (p.4): SRP = converter side of RBAT_SNS, SRN = battery side; 8.2 Fig 7-1 p.59: RBAT_SNS between the Q4 output and the battery node, 10 ohm each side"}
+  - {name: "INA228 bank shunt", shunt: R501, pos: U501.10, neg: U501.9, pos_end_has: Q302.D, neg_end_has: JP101.2, max_series_ohm: 100,
+     source: "ina228.md pins 9, 10 (p.3); filter resistor 100 ohm or less (line 155, p.34, p.35). Which end is IN+ (bank side, so discharge reads positive): block file only: NOT independently sourced"}
 
-# Set-points computed from the resistor values in the netlist.
-setpoints:
-  - {name: "charge voltage, hold (no firmware)", kind: divider, vref: 1.536, top: [R110], bottom: [R111], extra_bottom_ohm: 33, min: 13.4, max: 13.6,
-     source: "bq25756.md: VFB 1.536 V (p.8), eq. 10 and RFBG 33 ohm (p.60, p.61); calcs/charger_bq25756.md section 1"}
-  - {name: "charge voltage, absorb (Q105 on)", kind: divider, vref: 1.536, top: [R110], bottom: [R111, R112], extra_bottom_ohm: 33, min: 14.2, max: 14.4,
-     source: "PWR-002 (14.2 to 14.4 V); same equation"}
-  - {name: "charge current ceiling, Q106 on", kind: k_over_r, k: 50000, r: [R114, R115], min: 7.5, max: 8.5,
-     source: "PWR-003 (8 A hard ceiling); bq25756.md KICHG 50 A x kohm (p.8), eq. 4 (p.24)"}
+# ---------------------------------------------------------------------------------------------------------------
+# R2. Enables.
+# mcu_enable_nets: nets the MCU drives that must default OFF with a blank MCU. Each needs a fitted resistor of
+# max_pulldown_ohm or less DIRECTLY from the net to GND (calcs/gpio_map.md design rule 1 and check logic item 4:
+# 'pull-down present, on its net, 8.2 k or less'). off_below and pin_source_uA are the calc's own table columns and
+# are used for the E9 bound, which is printed as WARN (the calc owns that finding), not as FAIL.
+max_pulldown_ohm: 8200
+max_pulldown_source: "rp2350a.md 6a (DS p.1359): 'low impedance source of 8.2 k or less will overcome the erroneous leakage'; calcs/gpio_map.md design rule 1"
+e9_leak_uA: 120
+e9_source: "rp2350a.md 6a (DS p.1359): pad sources 'typically around 120 uA' (typical only, no maximum); calcs/gpio_map.md pull-down table"
+mcu_enable_nets:
+  - {net: PI_SHDN_REQ, off_below: 0.5,   source: "calcs/gpio_map.md pull-down table; nx138bk.md section 5 (p.7) VGSth min"}
+  - {net: PI_5V_EN,    off_below: 1.0,   pin_source_uA: 1,  source: "calcs/gpio_map.md; tps56837.md p.5 EN falling min 1.0 V, pull-up 1 uA typ"}
+  - {net: CHG_CE_N,    off_below: 0.4,   source: "calcs/gpio_map.md; bq25756.md 5.12 (p.13) CE VIL max"}
+  - {net: CHG_ICHG_HI, off_below: 0.5,   source: "calcs/gpio_map.md; nx138bk.md section 5 (p.7)"}
+  - {net: CHG_VABS,    off_below: 0.5,   source: "calcs/gpio_map.md; nx138bk.md section 5 (p.7)"}
+  - {net: LOAD_EN,     off_below: 1.027, source: "calcs/gpio_map.md; lm74502.md section 5 (p.5) EN/UVLO falling min"}
+  - {net: PORT1_EN,    off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6) VIL max"}
+  - {net: PORT2_EN,    off_below: 0.8,   source: "same"}
+  - {net: SL_SW_EN,    off_below: 0.41,  source: "calcs/gpio_map.md; lm74910-q1.md section 5 (p.7) V(ENF) min"}
+  - {net: SP1_EN,      off_below: 0.8,   pin_source_uA: 10, source: "calcs/gpio_map.md; tps1663.md p.9 SHDN 0.8 V, sources up to 10 uA"}
+  - {net: SP2_EN,      off_below: 0.8,   pin_source_uA: 10, source: "same"}
+  - {net: AM_EN,       off_below: 0.66,  source: "calcs/gpio_map.md; tps2553.md section 5 (p.6) EN threshold min"}
+  - {net: PORT1_ARM,   off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6)"}
+  - {net: ENV_EN,      off_below: 0.66,  source: "calcs/gpio_map.md; tps2553.md section 5 (p.6)"}
+  - {net: BTN_LED,     off_below: 0.5,   source: "calcs/gpio_map.md; nx138bk.md section 5 (p.7)"}
+  - {net: PORT2_ARM,   off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6)"}
 
-# Connector circuits that decide polarity. A harness is built from these.
-connector_pins:
-  J401: {1: GND, 2: P1_PORT, source: "B04_ports.yaml RESOLVED 2026-11-30: circuit 1 = GND, circuit 2 = port +"}
-  J431: {1: GND, 2: P2_PORT, source: "same"}
+# enable_pins: the IC pin itself. mode off_low: with every IC pin (the MCU's included) high-impedance and open
+# jumpers open, the pin must have a DC path to GND, sit at 0 V (no fitted resistor may pull it toward a rail except
+# through an open JP part), and stay below off_below when pin_source_uA flows out of the pin.
+# mode defined: the pin must not float and must sit at or below vil or at or above vih.
+enable_pins:
+  - {pin: U601.1,  name: "load disconnect LM74502 EN/UVLO", mode: off_low, off_below: 1.027,
+     source: "lm74502.md pin table row 1 (p.3); EN/UVLO falling threshold min 1.027 V (line 96, p.5); ground truth 1.5"}
+  - {pin: U301.1,  name: "battery A stage LM74502 EN/UVLO (on only through the plug loop)", mode: off_low, off_below: 1.027,
+     source: "lm74502.md row 1 (p.3), p.5; DECISIONS D-017 (enable runs through a wire loop in the battery plug: off with no plug)"}
+  - {pin: U401.1,  name: "port 1 LM74502 EN/UVLO", mode: off_low, off_below: 1.027, source: "lm74502.md row 1 (p.3), p.5; calcs/port_switch.md section 4"}
+  - {pin: U431.1,  name: "port 2 LM74502 EN/UVLO", mode: off_low, off_below: 1.027, source: "same"}
+  - {pin: U404.2,  name: "port 1 latch D", mode: off_low, off_below: 0.8, source: "sn74lvc1g74.md pin table row 2; VIL max 0.8 V (section 4, p.6)"}
+  - {pin: U404.1,  name: "port 1 latch CLK", mode: off_low, off_below: 0.8, source: "sn74lvc1g74.md pin table row 1; section 4 (p.6)"}
+  - {pin: U434.2,  name: "port 2 latch D", mode: off_low, off_below: 0.8, source: "as U404"}
+  - {pin: U434.1,  name: "port 2 latch CLK", mode: off_low, off_below: 0.8, source: "as U404"}
+  - {pin: U1001.1, name: "Pi buck TPS56837 EN (floats ON)", mode: off_low, off_below: 1.0, pin_source_uA: 4,
+     source: "tps56837.md pin table row 1 (p.3): floating = ON; falling threshold min 1.0 V, Ip 1 uA + Ih 3 uA typ (p.5, p.14)"}
+  - {pin: U1201.6, name: "Starlink LM74910 EN", mode: off_low, off_below: 0.41, source: "lm74910-q1.md pin table row 6 (p.4); V(ENF) min 0.41 V (p.7)"}
+  - {pin: U1201.7, name: "Starlink LM74910 SLEEP (tied to EN)", mode: off_low, off_below: 0.41, source: "lm74910-q1.md row 7 (p.4, p.25); V(SLEEPF) min 0.41 V (p.9)"}
+  - {pin: U1301.13, name: "spare 1 TPS16630 SHDN (floats ON)", mode: off_low, off_below: 0.8, pin_source_uA: 10,
+     source: "tps1663.md section 2, HTSSOP-20 (PWP) pin table row 13 (Table 5-1 p.6): floating = ON; V(SHUTF) 0.8 V, I(SHDN) 10 uA (p.9)"}
+  - {pin: U1302.13, name: "spare 2 TPS16630 SHDN (floats ON)", mode: off_low, off_below: 0.8, pin_source_uA: 10, source: "same"}
+  - {pin: U1401.3, name: "AudioMoth TPS2553 EN", mode: off_low, off_below: 0.66, source: "tps2553.md pin table row 3 (p.4); threshold min 0.66 V (p.6)"}
+  - {pin: U1601.3, name: "env port TPS2553 EN", mode: off_low, off_below: 0.66, source: "same"}
+  - {pin: Q105.G,  name: "FB absorb-leg FET gate", mode: off_low, off_below: 0.5, source: "nx138bk.md section 5 (p.7) VGSth min 0.5 V at 25 C; calcs/gpio_map.md"}
+  - {pin: Q106.G,  name: "ICHG high-ceiling FET gate", mode: off_low, off_below: 0.5, source: "same"}
+  - {pin: Q1002.G, name: "Pi shutdown-request FET gate", mode: off_low, off_below: 0.5, source: "same"}
+  - {pin: Q1701.G, name: "LED ring FET gate", mode: off_low, off_below: 0.5, source: "same"}
+  - {pin: U101.7,  name: "BQ25756 CE (active low)", mode: defined, vil: 0.4, vih: 1.3,
+     source: "bq25756.md pin table row 7 (p.3): 'CE pin must be pulled HIGH or LOW, do not leave floating'; thresholds 1.3 V high / 0.4 V low (line 348, p.13). Which default (charger on or off with a blank MCU) is a Gate 1 decision (D-009 item 1): not checked"}
 
-# I2C buses: one pull-up per line; every IC with a pin on the bus must be listed with its address.
+# ---------------------------------------------------------------------------------------------------------------
+# R3. I2C. Per bus: the line nets, the number of fitted pull-ups expected per line, the rail they must go to, the
+# allowed value, and every part with a pin on the bus (SDA / SCL pin numbers from the datasheet pin table).
+# `addr` = fixed address; `strap` = address pins resolved through the datasheet's table (token per pin: GND, VS,
+# SDA, SCL); `expect` = the address calcs/i2c_map.md gives.
 i2c:
   bus_A:
-    sda: I2C_A_SDA
-    scl: I2C_A_SCL
+    sda: [I2C_A_SDA]
+    scl: [I2C_A_SCL]
+    pullups: 1
     pullup_rail: "+3V3_AON"
-    devices: {U101: 0x6B, U501: 0x40, U465: 0x48, U901: 0x52, U1501: 0x44, U801: master, U1602: isolator}
-    source: "calcs/i2c_map.md bus A table (each address from its datasheet file)"
+    pullup_ohm: [1023, 10000]
+    pullup_source: "max 10 k: bq25756.md pin table rows 1, 2 (p.3) 'through a 10k resistor', ina228.md Figure 8-2 (p.35), sht40.md Figure 1 (p.3). min 1023 ohm [calc: (3.47 V - 0.4 V) / 3 mA, ina228.md line 85 (p.6) VOL 0.4 V max at 3 mA]"
+    source: "calcs/i2c_map.md bus A table"
+    devices:
+      U801:  {sda: 77, scl: 78, role: master, source: "calcs/gpio_map.md rows GPIO0, GPIO1 (pins 77, 78; rp2350b.md pin table)"}
+      U101:  {sda: 2, scl: 1, addr: 0x6B, source: "bq25756.md pin table rows 1 SCL, 2 SDA (p.3); calcs/i2c_map.md"}
+      U501:  {sda: 4, scl: 5, expect: 0x40, source: "ina228.md pin table rows 4 SDA, 5 SCL, 1 A1, 2 A0, 6 VS (p.3); Table 7-2 (p.19)",
+              strap: {pins: [1, 2], vs: 6, table: {"GND,GND": 0x40, "GND,VS": 0x41, "GND,SDA": 0x42, "GND,SCL": 0x43,
+                                                   "VS,GND": 0x44, "VS,VS": 0x45, "VS,SDA": 0x46, "VS,SCL": 0x47,
+                                                   "SDA,GND": 0x48, "SDA,VS": 0x49, "SDA,SDA": 0x4A, "SDA,SCL": 0x4B,
+                                                   "SCL,GND": 0x4C, "SCL,VS": 0x4D, "SCL,SDA": 0x4E, "SCL,SCL": 0x4F}}}
+      U465:  {sda: 9, scl: 10, expect: 0x48, source: "ads1115.md pin table rows 9 SDA, 10 SCL, 1 ADDR, 8 VDD (p.3); Table 7-2 (p.20)",
+              strap: {pins: [1], vs: 8, table: {"GND": 0x48, "VS": 0x49, "SDA": 0x4A, "SCL": 0x4B}}}
+      U901:  {sda: 4, scl: 3, addr: 0x52, source: "rv-3028-c7.md pin table rows 3 SCL, 4 SDA (p.9); address 1010010b fixed (p.93)"}
+      U1501: {sda: 1, scl: 2, addr: 0x44, source: "sht40.md pin table rows 1 SDA, 2 SCL (p.17); SHT40-AD1P = 0x44 (p.21, p.22)"}
+      U1602: {sda: 5, scl: 6, role: isolator, source: "pca9306.md pin table rows 5 SDA2, 6 SCL2 (p.4)"}
+  env_cable:
+    sda: [ENV_SDA, ENV_SDA_SW]
+    scl: [ENV_SCL, ENV_SCL_SW]
+    pullups: 1
+    pullup_rail: ENV_3V3
+    source: "B16_env.yaml header (cable-side pull-ups to the switched rail). block file only: NOT independently sourced. Off-board addresses (BME688, SHTC3) are NOT VERIFIED (calcs/i2c_map.md): not checked"
+    devices:
+      U1602: {sda: 4, scl: 3, role: isolator, source: "pca9306.md pin table rows 3 SCL1, 4 SDA1 (p.4)"}
+    others: [J1601, D1601]
+  pi_id:
+    sda: [PI_ID_SD]
+    scl: [PI_ID_SC]
+    pullups: 1
+    pullup_rail: PI_3V3
+    pullup_ohm: [3900, 3900]
+    pullup_source: "hat_plus.md line 59 (HAT+ spec p.6): 'the required 3.9K ohm pull-up resistors to 3.3V'"
+    source: "calcs/i2c_map.md bus B; hat_plus.md section 4.1 (ID_SD = GPIO0 = data, ID_SC = GPIO1 = clock)"
+    devices:
+      U1101: {sda: 5, scl: 6, expect: 0x50, source: "cat24c32.md pin table rows 5 SDA, 6 SCL, 1 A0, 2 A1, 3 A2, 8 VCC (p.2); address 1010 A2 A1 A0 (p.6) [calc for the eight rows]; calcs/i2c_map.md bus B: 0x50",
+              strap: {pins: [3, 2, 1], vs: 8, table: {"GND,GND,GND": 0x50, "GND,GND,VS": 0x51, "GND,VS,GND": 0x52, "GND,VS,VS": 0x53,
+                                                      "VS,GND,GND": 0x54, "VS,GND,VS": 0x55, "VS,VS,GND": 0x56, "VS,VS,VS": 0x57}}}
+    others: [J1001]
+  pi_link_mcu_side:
+    sda: [I2C_PI_SDA]
+    scl: [I2C_PI_SCL]
+    pullups: 1
+    pullup_rail: "+3V3_AON"
+    source: "calcs/i2c_map.md bus C; pca9306.md pin table rows 5, 6 (pull-up to the side-2 supply, p.17)"
+    devices:
+      U801:  {sda: 79, scl: 80, role: slave, source: "calcs/gpio_map.md rows GPIO2, GPIO3 (pins 79, 80)"}
+      U1003: {sda: 5, scl: 6, role: isolator, source: "pca9306.md pin table rows 5 SDA2, 6 SCL2 (p.4)"}
+  pi_link_pi_side:
+    sda: [PI_SDA]
+    scl: [PI_SCL]
+    pullups: 0
+    source: "calcs/i2c_map.md bus C: the Pi has its own pull-ups of about 2 k; none on this board (hat_plus.md section 2, spec p.5)"
+    devices:
+      U1003: {sda: 4, scl: 3, role: isolator, source: "pca9306.md pin table rows 3 SCL1, 4 SDA1 (p.4)"}
+    others: [J1001]
+
+# ---------------------------------------------------------------------------------------------------------------
+# R4. Set-points and thresholds, computed from the netlist's own resistor values.
+#   legs:     name -> a series chain of FITTED resistors that must run from node `from` to node `to` (topology check).
+#             optional: true = the two nodes may also be the same net (leg = 0 ohm).
+#   const:    name -> [min, typ, max] from the datasheet note, or one number.
+#   expr:     the equation (par(a, b, ...) = parallel; log = natural log).
+#   window:   [min, max] (null = open). The NOMINAL and the WORST CASE (datasheet spread and resistor tolerance read
+#             from the value string) must both be inside. Taken from the requirement or the calc, never widened.
+#   expect:   the figure the calc file states for the nominal; the netlist must reproduce it within expect_tol
+#             (default 1 %). This catches a wrong value where no window is sourced.
+#   requires: other parts the equation's constants depend on ({ref, ohm}).
+#   same_net: extra node groups that must share a net.
+setpoints:
+  - name: "charger hold voltage, no firmware (Q105 off)"
+    unit: V
+    legs: {top: {r: [R110], from: CHG_BAT, to: U101.12}, bot: {r: [R111], from: U101.12, to: U101.11}}
+    const: {vfb: [1.52832, 1.536, 1.54368], rfbg: [33, 33, 55]}
+    expr: "vfb * (1 + top / (bot + rfbg))"
+    window: [13.4, 13.6]
+    window_source: "window of the first issue of this file (a76593e), kept, not widened. PWR-017 says 'hold at about 13.5 V' and gives no tolerance; calcs/charger_bq25756.md section 1 worst case 13.385 to 13.579 V"
+    expect: 13.476
+    source: "bq25756.md 5.1: VFB 1.536 V +/-0.5 % for TJ 0 to 85 C (p.8; +/-0.7 % over -40 to 125 C is NOT used here), eq. 10 (p.60), RFBG 33 ohm typ / 55 max (p.8, p.61); pin table rows 11 FBG, 12 FB (p.4): divider from the battery terminals, bottom to FBG. calcs/charger_bq25756.md section 1"
+  - name: "charger absorb voltage (Q105 on)"
+    unit: V
+    legs: {top: {r: [R110], from: CHG_BAT, to: U101.12}, bot: {r: [R111], from: U101.12, to: U101.11}, sw: {r: [R112], from: U101.12, to: Q105.D}}
+    const: {vfb: [1.52832, 1.536, 1.54368], rfbg: [33, 33, 55]}
+    expr: "vfb * (1 + top / par(bot + rfbg, sw))"
+    window: [14.2, 14.4]
+    window_source: "requirements.json PWR-002: 'FB divider gives 14.2 to 14.4 V +/-0.5%'"
+    expect: 14.205
+    same_net: [[Q105.S, GND]]
+    source: "as the hold entry; the switched leg returns to GND through Q105, not to FBG (DECISIONS D-016 F12). Q105 on-resistance (5 ohm max, nx138bk.md) is not in the equation"
+  - name: "charge current ceiling, default (Q106 off)"
+    unit: A
+    legs: {r1: {r: [R114], from: U101.9, to: GND}}
+    const: {k: [48, 50, 52]}
+    expr: "k * 1000 / r1"
+    window: [null, 3.3]
+    window_source: "calcs/charger_bq25756.md section 2: A pack maximum charge 3.3 A (PR-CU-R567, DECISIONS D-018)"
+    expect: 3.03
+    requires: [{ref: R102, ohm: 0.005, source: "bq25756.md 5.2 (p.24): KICHG holds for RBAT_SNS = 5 mohm; 8.2 (p.62) 'fixed at 5 mohm'; PWR-003"}]
+    source: "bq25756.md 5.2: KICHG 48 / 50 / 52 A x kohm (p.8), eq. 4 ICHG_MAX = KICHG / RICHG (p.24); pin table row 9 (p.4): resistor to PGND"
+  - name: "charge current ceiling, Q106 on"
+    unit: A
+    legs: {r1: {r: [R114], from: U101.9, to: GND}, r2: {r: [R115], from: U101.9, to: Q106.D}}
+    const: {k: [48, 50, 52]}
+    expr: "k * 1000 / par(r1, r2)"
+    window: [7.5, 8.0]
+    window_source: "max 8.0: requirements.json PWR-003 'ICHG resistor sets an 8 A hard ceiling' (read as a ceiling on the worst case; the owner has not said nominal or worst case). min 7.5: first issue of this file, kept"
+    expect: 8.03
+    same_net: [[Q106.S, GND]]
+    requires: [{ref: R102, ohm: 0.005, source: "bq25756.md 5.2 (p.24), 8.2 (p.62); PWR-003"}]
+    source: "as the default entry; calcs/charger_bq25756.md section 2 (7.63 / 8.03 / 8.44 A)"
+  - name: "charger input current limit (ILIM_HIZ)"
+    unit: A
+    legs: {r: {r: [R117], from: U101.10, to: GND}}
+    const: {k: [19.2, 20.0, 20.8]}
+    expr: "k * 1000 / r"
+    window: [6.0, 8.0]
+    window_source: "calcs/charger_bq25756.md section 3 (PWR-014): above the string Isc 6 A, at or below 80 % of the 10 A PV fuse"
+    expect: 6.97
+    requires: [{ref: R101, ohm: 0.005, source: "bq25756.md 5.4 (p.29): KILIM = 50 x 2 / 5 = 20 A x kohm with a 5 mohm RAC_SNS"}]
+    source: "bq25756.md 5.4: KILIM 48 / 50 / 52 A x kohm at 2 mohm (p.9), scaled to 19.2 / 20 / 20.8 at 5 mohm (p.29); pin table row 10 (p.4)"
+  - name: "charger ACUV (charging stops below)"
+    unit: V
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
+    const: {vref: [1.095, 1.1, 1.106]}
+    expr: "vref * (r1 + r2 + r3) / (r2 + r3)"
+    expect: 13.60
+    source: "bq25756.md 5.5: VREF_ACUV 1.095 / 1.1 / 1.106 V (p.8), eq. 2 (p.20), divider from pin 33 (p.5): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. calcs/charger_bq25756.md section 4b. No window: none is stated in a requirement"
+  - name: "charger ACOV (charging stops above)"
+    unit: V
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
+    const: {vref: [1.184, 1.2, 1.206]}
+    expr: "vref * (r1 + r2 + r3) / r3"
+    window: [51.64, 54.0]
+    window_source: "calcs/charger_bq25756.md section 4b (PWR-001): above the cold Voc 51.64 V, below the 54 V TVS stand-off"
+    expect: 53.07
+    source: "bq25756.md 5.5: VREF_ACOV 1.184 / 1.2 / 1.206 V (p.8), eq. 1 (p.20)"
+  - name: "charger switching-frequency resistor (250 kHz row)"
+    unit: kohm
+    legs: {r: {r: [R118], from: U101.36, to: GND}}
+    expr: "r / 1000"
+    expect: 133
+    source: "bq25756.md 5.10 Table 6-2 (p.22): 133 kohm = 250 kHz; pin table row 36 (p.5): resistor to PGND. calcs/charger_bq25756.md section 6"
+  - name: "charger TS cold cut-off (T1, NTC B3380 ASSUMED)"
+    unit: C
+    legs: {rt1: {r: [R119], from: U101.24, to: U101.8}, rt2: {r: [R120], from: U101.8, to: GND}, rs: {r: [R141], from: J101.1, to: U101.8, optional: true}}
+    const: {k: 0.7325, b: 3380}
+    expr: "1 / (1 / 298.15 + log((1 / (1 / (k * rt1 / (1 - k)) - 1 / rt2) - rs) / 10000) / b) - 273.15"
+    expect: 0.2
+    expect_tol_abs: 1.0
+    nominal_only: true
+    source: "bq25756.md 5.7: VT1_RISE 73.25 % of REGN typ (p.10, p.11), divider RT1 REGN to TS, RT2 TS to PGND, NTC in parallel with RT2 (p.27). calcs/charger_bq25756.md section 5: lands at 0.2 C with a 10 k B3380 NTC (ASSUMED there; the NTC part is NOT FOUND). A resistor in the NTC lead (rs) is subtracted from the NTC value. Typical only: threshold and NTC spread not computed"
+  - name: "charger TS hot cut-off (T5, NTC B3380 ASSUMED)"
+    unit: C
+    legs: {rt1: {r: [R119], from: U101.24, to: U101.8}, rt2: {r: [R120], from: U101.8, to: GND}, rs: {r: [R141], from: J101.1, to: U101.8, optional: true}}
+    const: {k: 0.34375, b: 3380}
+    expr: "1 / (1 / 298.15 + log((1 / (1 / (k * rt1 / (1 - k)) - 1 / rt2) - rs) / 10000) / b) - 273.15"
+    expect: 45.2
+    expect_tol_abs: 1.0
+    nominal_only: true
+    source: "bq25756.md 5.7: VT5_FALL 34.375 % typ (p.10, p.11). calcs/charger_bq25756.md section 5: lands at 45.2 C. As the cold entry"
+  - name: "always-on 3.3 V regulator output (LM5163 FB)"
+    unit: V
+    legs: {top: {r: [R703], from: L701.2, to: U701.5}, bot: {r: [R704], from: U701.5, to: GND}}
+    const: {vref: [1.181, 1.2, 1.218]}
+    expr: "vref * (1 + top / bot)"
+    window: [null, 3.63]
+    window_source: "rp2350a.md line 143: IOVDD absolute maximum 3.63 V. No lower limit is sourced: none tested"
+    expect: 3.300
+    source: "lm5163.md: VREF 1.181 / 1.2 / 1.218 V (p.5), eq. 10 (p.12), pin table row 5 FB (p.3). calcs/always_on.md line 94. The ripple-injection DC offset (about +30 mV, lm5163.md concern 6) is not in the equation"
+  - name: "always-on regulator turn-on (LM5163 EN/UVLO rising)"
+    unit: V
+    legs: {ruv1: {r: [R706, R707], from: U701.2, to: U701.3}, ruv2: {r: [R708], from: U701.3, to: GND}}
+    const: {vth: [1.45, 1.5, 1.55]}
+    expr: "vth * (1 + ruv1 / ruv2)"
+    window: [null, 8.6]
+    window_source: "calcs/always_on.md line 145: below the lowest battery voltage at the regulator, 9.2 V - 0.60 V = 8.60 V"
+    expect: 7.51
+    source: "lm5163.md: EN/UVLO enable threshold rising 1.45 / 1.5 / 1.55 V (p.5), eq. 13 (p.14), pin table row 3 (p.3). calcs/always_on.md lines 137 to 145"
+  - name: "always-on regulator turn-off (LM5163 EN/UVLO falling)"
+    unit: V
+    legs: {ruv1: {r: [R706, R707], from: U701.2, to: U701.3}, ruv2: {r: [R708], from: U701.3, to: GND}}
+    const: {vth: [1.35, 1.4, 1.44]}
+    expr: "vth * (1 + ruv1 / ruv2)"
+    window: [6.0, null]
+    window_source: "calcs/always_on.md line 145: the turn-off minimum must stay above the regulator's 6 V minimum input (lm5163.md p.4)"
+    expect: 7.01
+    source: "lm5163.md: enable threshold falling 1.35 / 1.4 / 1.44 V (p.5), eq. 14 (p.14)"
+  - name: "Pi 5 V buck output (TPS56837 FB)"
+    unit: V
+    legs: {top: {r: [R1004, R1002, R1020], from: L1001.2, to: U1001.2}, bot: {r: [R1003], from: U1001.2, to: GND}}
+    const: {vfb: [0.591, 0.6, 0.609]}
+    expr: "vfb * (1 + top / bot)"
+    window: [4.998, 5.202]
+    window_source: "requirements.json PWR-007: 'Pi 5 V rail 5.1 V +/-2%'. calcs/pi_rail.md section 3 chose 5.160 V on purpose for the harness drop (buck output 5.074 to 5.247 V): the requirement's window is used here as instructed, so the worst case is expected to FAIL until the owner rules"
+    expect: 5.160
+    source: "tps56837.md: VFB 0.591 / 0.6 / 0.609 V over -40 to 150 C (p.5), pin table row 2 FB (p.3); R5 49.9 ohm between VOUT and the top of the divider (p.18) is in the chain. calcs/pi_rail.md section 3 option D"
+  - name: "battery A stage: pack voltage needed to enable (LM74502 EN/UVLO rising, through the plug loop)"
+    unit: V
+    legs: {ra: {r: [R305], from: U301.5, to: J301.2}, rb: {r: [R308], from: J301.4, to: HUB_RB_ENF}, rc: {r: [R309], from: HUB_RB_ENF, to: GND}}
+    const: {vth: [1.16, 1.24, 1.32]}
+    expr: "vth * (ra + rb + rc) / rc"
+    window: [null, 8.0]
+    window_source: "calcs/starlink_direct.md line 17 (two_pack_a.md section 0): pack cut-off 'set at >= 8 V': the stage must enable at the lowest pack voltage. D305 leakage (battery_input_stage.md 4.1b) is not in the equation"
+    source: "lm74502.md: EN/UVLO rising 1.16 / 1.24 / 1.32 V (p.5), UVLO by divider (p.12); calcs/battery_input_stage.md section 3 item 1 (R305 220 k, loop, R308 220 k, R309 220 k)"
+  - name: "port 1 EN/UVLO level with the latch output high"
+    unit: V
+    legs: {rt: {r: [R406], from: U404.5, to: U401.1}, rb: {r: [R407], from: U401.1, to: GND}}
+    const: {v33: [3.248, 3.3, 3.35]}
+    expr: "v33 * rb / (rt + rb)"
+    window: [1.32, null]
+    window_source: "lm74502.md line 95: EN/UVLO rising threshold maximum 1.32 V (p.5): the switch must turn on"
+    source: "sn74lvc1g74.md pin table row 5 Q; lm74502.md row 1; 3.3 V rail 3.248 to 3.350 V from the LM5163 reference alone (lm5163.md section 8 item 3 [calc]). VOH drop of the latch not in the equation"
+  - name: "port 2 EN/UVLO level with the latch output high"
+    unit: V
+    legs: {rt: {r: [R436], from: U434.5, to: U431.1}, rb: {r: [R437], from: U431.1, to: GND}}
+    const: {v33: [3.248, 3.3, 3.35]}
+    expr: "v33 * rb / (rt + rb)"
+    window: [1.32, null]
+    window_source: "as port 1"
+    source: "as port 1"
+  - name: "port over-current window, upper threshold"
+    unit: V
+    legs: {r1: {r: [R461], from: U462.2, to: U403.3}, r2: {r: [R462], from: U403.3, to: U403.6}, r3: {r: [R463], from: U403.6, to: GND}}
+    const: {vref: 2.5}
+    expr: "vref * (r2 + r3) / (r1 + r2 + r3)"
+    expect: 2.2515
+    same_net: [[U403.3, U433.3], [U403.6, U433.6]]
+    source: "calcs/port_switch.md line 87: VTH_HI = 2.2515 V from the 2.5 V reference through 100 k / 806 k / 100 k. Reference tolerance not in the equation"
+  - name: "port over-current window, lower threshold"
+    unit: V
+    legs: {r1: {r: [R461], from: U462.2, to: U403.3}, r2: {r: [R462], from: U403.3, to: U403.6}, r3: {r: [R463], from: U403.6, to: GND}}
+    const: {vref: 2.5}
+    expr: "vref * r3 / (r1 + r2 + r3)"
+    expect: 0.2485
+    source: "calcs/port_switch.md line 87: VTH_LO = 0.2485 V"
+  - name: "Starlink switch UVLO, opens (LM74910 UVLO falling)"
+    unit: V
+    legs: {r1: {r: [R1207], from: U1201.3, to: U1201.4}, r2: {r: [R1208], from: U1201.4, to: GND}}
+    const: {vth: [0.533, 0.55, 0.573]}
+    expr: "vth * (1 + r1 / r2)"
+    expect: 9.23
+    source: "lm74910-q1.md control pins table: UVLO falling 0.533 / 0.55 / 0.573 V (p.7); pin table rows 3 SW, 4 UVLO (ladder from SW to UVLO to GND, p.3). calcs/starlink_direct.md line 54 (opens 8.77 / 9.23 / 9.82 V). That calc marks the R1208 value OPEN until a bench test: no window"
+  - name: "Starlink switch breaker level (LM74910 ILIM), nominal"
+    unit: A
+    legs: {rset: {r: [R1202], from: U1201.22, to: U1201.20}, rsense: {r: [R1201], from: U1201.22, to: U1201.19}, rilim: {r: [R1204], from: U1201.11, to: GND}}
+    expr: "12 * rset / (rsense * rilim)"
+    expect: 8.20
+    nominal_only: true
+    source: "lm74910-q1.md: R(ILIM) = 12 x RSET / (RSENSE x ILIM) (eq. 3 and 11, p.19, p.32); pin table rows 11, 19, 20, 22. calcs/starlink_direct.md section 3.2 proposed set for the 5 A dish (RILIM 36.5 k: 6.11 / 8.20 / 10.39 A), chosen in DECISIONS.md D-027. Comparator spread not in the equation: nominal only"
+  - name: "Starlink switch fast trip (LM74910 ISCP)"
+    unit: A
+    legs: {riscp: {r: [R1203], from: U1201.22, to: U1201.18}, rsense: {r: [R1201], from: U1201.22, to: U1201.19}}
+    const: {ib: [0.0000095, 0.0000105, 0.000012], vscp: [0.01786, 0.020, 0.02277]}
+    expr: "(ib * riscp + vscp) / rsense"
+    expect: 12.62
+    window: [10.39, null]
+    window_source: "calcs/starlink_direct.md section 3.2 RISCP table: the fast-trip minimum must be above the breaker's maximum (10.39 A)"
+    source: "lm74910-q1.md: VSNS_SCP = 10.5 uA x RISCP + 20 mV (eq. 6 and 10, p.22, p.32); ISCP bias 9.5 / 10.5 / 12 uA (p.7); SCP threshold 17.86 / 20 / 22.77 mV (p.8). calcs/starlink_direct.md section 3.2 proposed set (RISCP 499R: 11.13 / 12.62 / 14.60 A), chosen in DECISIONS.md D-027"
+  - name: "spare output 1 current limit (TPS16630 ILIM), nominal"
+    unit: A
+    legs: {rilim: {r: [R1301], from: U1301.11, to: GND}}
+    expr: "18 / (rilim / 1000)"
+    expect: 3.36
+    nominal_only: true
+    source: "tps1663.md: I(OL) = 18 / R(ILIM) (p.20 eq. 6), pin table row 11 (HTSSOP). calcs/spares.md line 34 (3.06 / 3.36 / 3.66 A with an ASSUMED +/-8 %). '3.4 A' is not defined in the SPEC (spares.md concern 1): no window"
+  - name: "spare output 2 current limit (TPS16630 ILIM), nominal"
+    unit: A
+    legs: {rilim: {r: [R1311], from: U1302.11, to: GND}}
+    expr: "18 / (rilim / 1000)"
+    expect: 3.36
+    nominal_only: true
+    source: "as spare output 1"
+  - name: "AudioMoth port current limit (TPS2553), nominal"
+    unit: A
+    legs: {rilim: {r: [R1401], from: U1401.5, to: GND}}
+    expr: "23950 / (rilim / 1000) ** 0.977 / 1000"
+    expect: 0.5
+    expect_tol_abs: 0.025
+    nominal_only: true
+    source: "tps2553.md section 8: IOSnom = 23950 / RILIM^0.977 mA, RILIM in kohm (p.16, p.17); pin table row 5. Target 'about 0.5 A': B14_audiomoth.yaml header. block file only: NOT independently sourced"
+  - name: "env port current limit (TPS2553), nominal"
+    unit: A
+    legs: {rilim: {r: [R1601], from: U1601.5, to: GND}}
+    expr: "23950 / (rilim / 1000) ** 0.977 / 1000"
+    expect: 0.13
+    expect_tol_abs: 0.007
+    nominal_only: true
+    source: "tps2553.md section 8 (p.16, p.17). Target 'about 0.13 A': B16_env.yaml header. block file only: NOT independently sourced"
+
+# ---------------------------------------------------------------------------------------------------------------
+# R5. Connectors. EVERY connector (reference J...) must be listed; an unlisted one is a FAIL. A value is the expected
+# net, NC, or {reaches: node} (same net as the node, or through one fitted resistor).
+connectors:
+  J101:  {pins: {1: {reaches: U101.8}, 2: GND},
+          source: "bq25756.md pin table row 8 (TS, p.4) for where pin 1 must lead. Which circuit is the TS lead and which the return: block file only: NOT independently sourced (calcs/wing_ntc.md section 9 only repeats the block)"}
+  J201:  {pins: {1: PV_NEG, 2: NC, 3: PV_CONN_P, 4: NC, 5: NC, 6: NC},
+          source: "connectors.md 3.3 line 238 and DECISIONS D-014 (2 of 6 circuits used: 1 and 3, the rest empty). Which of the two is PV+ (circuit 3) and which PV- (circuit 1): block file only: NOT independently sourced"}
+  J301:  {pins: {1: GND, 2: HUB_PRES_A, 3: BATA_P, 4: HUB_PRES_B},
+          source: "calcs/battery_input_stage.md pin table lines 82 to 85 (circuit 1 pack -, 3 pack + to F301, 2 loop out, 4 loop back); DECISIONS D-017"}
+  J401:  {pins: {1: GND, 2: P1_PORT}, source: "connectors.md slot 2 lines 163, 164: circuit 1 (bottom) = PORT-, circuit 2 (top) = PORT+"}
+  J431:  {pins: {1: GND, 2: P2_PORT}, source: "same"}
+  J402:  {pins: {1: P1_NTC, 2: P1_NTC_RTN}, source: "calcs/wing_ntc.md section 2 diagram (line 26): J402.1 NTC signal, J402.2 return through R420"}
+  J432:  {pins: {1: P2_NTC, 2: P2_NTC_RTN}, source: "calcs/wing_ntc.md section 2 (dock 2 as dock 1)"}
+  J1001: {pins: {1: PI_HEARTBEAT_H, 2: PI_SDA, 3: PI_SCL, 4: GND, 5: GND, 6: NC, 7: NC, 8: PI_3V3, 9: PI_SHDN_H, 10: PI_ID_SD, 11: PI_ID_SC, 12: GND, 13: "+5V_PI", 14: "+5V_PI"},
+          source: "DECISIONS.md D-016 F1 table rev 3 (line 146): bottom row 1 heartbeat, 2 SDA, 3 SCL, 4, 5 GND, 6, 7 empty; top row 8 Pi 3.3 V, 9 shutdown request, 10 ID_SD, 11 ID_SC, 12 GND, 13, 14 +5 V. connectors.md slot 6 carries an OLDER proposal that differs: not used"}
+  J1201: {pins: {1: GND, 2: SL_OUT},
+          source: "DECISIONS.md D-027 (line 288): J1201 = Mini-Fit Jr 2-circuit 39-30-1020, the dock-port part; connectors.md slot 2 lines 163, 164 for that part: circuit 1 (bottom) = minus, circuit 2 (top) = plus. (connectors.md slot 4, the 4-circuit Micro-Fit, is superseded: its own correction note of 2026-12-01)"}
+  J1301: {pins: {1: GND, 2: SP1_OUT}, source: "connectors.md slot 5 table: circuit 1 GND, circuit 2 switched VBAT"}
+  J1302: {pins: {1: GND, 2: SP2_OUT}, source: "same"}
+  J1401: {pins: {1: AM_VBUS, 2: AM_DM, 3: AM_DP, 4: GND, 5: NC},
+          source: "connectors.md slot 7 planned connections: AudioMoth VBUS, D-, D+, GND on pins 1 to 4. Pin 5 unused: block file only"}
+  J1402: {pins: {1: AM_PI_VBUS, 2: AM_DM, 3: AM_DP, 4: GND, 5: NC, 6: NC, 7: NC},
+          source: "block file only: NOT independently sourced (connectors.md slot 7: 'USB data in from the Pi: to be assigned')"}
+  J1601: {pins: {1: GND, 2: ENV_3V3, 3: ENV_SDA, 4: ENV_SCL},
+          source: "block file only: NOT independently sourced (connectors.md slot 7: 'per Qwiic'; the Qwiic order is NOT in any document read)"}
+  J1701: {pins: {1: UI_LED_A, 2: UI_LED_K, 3: UI_BTN, 4: GND, 5: NC, 6: NC},
+          source: "block file only: NOT independently sourced (connectors.md slot 7: 'Button + LED: to be assigned')"}
+  J1801: {pins: {A1: GND, A4: MCU_USB_VBUS, A5: MCU_USB_CC1, A6: MCU_USB_CONN_DP, A7: MCU_USB_CONN_DM, A8: NC, A9: MCU_USB_VBUS, A12: GND,
+                 B1: GND, B4: MCU_USB_VBUS, B5: MCU_USB_CC2, B6: MCU_USB_CONN_DP, B7: MCU_USB_CONN_DM, B8: NC, B9: MCU_USB_VBUS, B12: GND, SH: GND},
+          source: "connectors.md 8.1 pin table (USBC-RA p.1): A1 / A12 / B1 / B12 GND, A4 / A9 / B4 / B9 VBUS, A5 CC1, B5 CC2, A6 / B6 D+, A7 / B7 D-, A8 / B8 no connect. Shell to GND: block file only"}
+  J1802: {pins: {1: MCU_SWCLK, 2: GND, 3: MCU_SWDIO, 4: MCU_RUN}, source: "block file only: NOT independently sourced (DNP bare pads)"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R7. Logic levels. Each domain: pins that must never sit above the domain's rail. The rule fails a pin whose net is
+# a higher rail, and a pin whose DC level (all fitted resistors, rails at their highest level, IC pins open) is higher.
+logic_domains:
+  - {name: "RP2350 pads", rail: "+3V3_AON", parts: [U801],
+     source: "rp2350a.md lines 143 to 148: IOVDD max 3.63 V; standard pads IOVDD + 0.5 V; ground truth 20.4 'no 3.3 V GPIO on a 5 V net'"}
+  - {name: "Pi GPIO on the harness", rail: PI_3V3, pins: [J1001.1, J1001.2, J1001.3, J1001.9, J1001.10, J1001.11],
+     source: "rpi5.md line 108 and concern 9: 'GPIO pins operate at 3.3 V and aren't 5 V tolerant'; PRT-014; circuits from DECISIONS D-016 F1 rev 3"}
+  - {name: "ADS1115 analog inputs", rail: "+3V3_AON", pins: [U465.4, U465.5, U465.6, U465.7],
+     source: "ads1115.md pin table rows 4 to 7: 'absolute GND to VDD' (p.4)"}
+  - {name: "SHT40 bus pins", rail: "+3V3_AON", pins: [U1501.1, U1501.2], source: "sht40.md pin table rows 1, 2: abs max VDD + 0.3 V"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R9. Decoupling presence: the net of every listed supply pin must have at least one fitted capacitor to GND in the
+# same block. Pin numbers are the supply rows of each part's pin table in its datasheet note.
+supply_pins:
+  U101:  {pins: [23, 24, 32, 33], source: "bq25756.md pin table rows 23 DRV_SUP, 24 REGN, 32, 33 VAC (p.4, p.5)"}
+  U301:  {pins: [5], source: "lm74502.md pin table row 5 VS (p.3)"}
+  U401:  {pins: [5], source: "same"}
+  U431:  {pins: [5], source: "same"}
+  U601:  {pins: [5], source: "same"}
+  U402:  {pins: [1], source: "ina186.md pin table row 1 VS"}
+  U432:  {pins: [1], source: "same"}
+  U403:  {pins: [8], source: "tlv7022.md pin table row 8 VCC"}
+  U433:  {pins: [8], source: "same"}
+  U404:  {pins: [8], source: "sn74lvc1g74.md pin table row 8 VCC (p.12)"}
+  U434:  {pins: [8], source: "same"}
+  U461:  {pins: [1], source: "ref33xx.md pin table row 1 IN"}
+  U462:  {pins: [1], source: "same"}
+  U463:  {pins: [2], source: "tps3840.md pin table row 2 VDD (p.28)"}
+  U464:  {pins: [8], source: "tlv8802.md pin table row 8 V+"}
+  U465:  {pins: [8], source: "ads1115.md pin table row 8 VDD (p.3)"}
+  U501:  {pins: [6], source: "ina228.md pin table row 6 VS (p.3)"}
+  U701:  {pins: [2], source: "lm5163.md pin table row 2 VIN (p.3)"}
+  U801:  {pins: [5, 10, 15, 24, 29, 32, 41, 50, 51, 59, 60, 61, 64, 68, 69, 76],
+          source: "rp2350b.md pin table: IOVDD 5, 15, 24, 29, 41, 50, 60, 76; DVDD 10, 32, 51; ADC_AVDD 59; VREG_AVDD 61; VREG_VIN 64; USB_OTP_VDD 68; QSPI_IOVDD 69"}
+  U802:  {pins: [8], source: "w25q128jv.md pin table row 8 VCC"}
+  U901:  {pins: [6, 7], source: "rv-3028-c7.md pin table rows 6 VBACKUP, 7 VDD (p.9, p.103, p.104)"}
+  U1001: {pins: [8], source: "tps56837.md pin table row 8 VIN (p.3)"}
+  U1002: {pins: [6], source: "lm74700-q1.md section 2b (DBV) row 6 ANODE (p.3)"}
+  U1101: {pins: [8], source: "cat24c32.md pin table row 8 VCC (p.2)"}
+  U1201: {pins: [2, 22], source: "lm74910-q1.md pin table rows 2 A (0.1 uF min A to GND, p.6), 22 VS (p.4)"}
+  U1301: {pins: [1, 2, 3, 6], source: "tps1663.md section 2 (HTSSOP) rows 1 to 3 IN, 6 P_IN (p.5)"}
+  U1302: {pins: [1, 2, 3, 6], source: "same"}
+  U1303: {pins: [8], source: "tlv8802.md pin table row 8 V+"}
+  U1401: {pins: [1], source: "tps2553.md pin table row 1 IN (p.4)"}
+  U1501: {pins: [3], source: "sht40.md pin table row 3 VDD (p.17)"}
+  U1601: {pins: [1], source: "tps2553.md pin table row 1 IN (p.4)"}
+  U1801: {pins: [2], source: "tps3840.md pin table row 2 VDD (p.28)"}
+no_supply_pin:
+  U1003: "PCA9306: passive FET switch, VREF1 / VREF2 are references, not supplies (pca9306.md pin table rows 2, 7, p.4)"
+  U1602: "same"
+
+# ---------------------------------------------------------------------------------------------------------------
+# R10. Two power rails joined. Any fitted part of 0.1 ohm or less (0 ohm, link, shunt) and any jumper whose two pins
+# are on two different power-class nets must be listed here with its purpose.
+intended_links:
+  R101:   "RAC_SNS, charger input current sense, PV_POS to CHG_VIN (bq25756.md Fig 7-1 p.59)"
+  R102:   "RBAT_SNS, charger output current sense, CHG_OUT to CHG_BAT (bq25756.md Fig 7-1 p.59)"
+  JP101:  "charger output isolation link, CHG_BAT to VBAT_SYS (REL-006; DECISIONS D-016 F7)"
+  R501:   "bank current shunt, BAT_BANK to VBAT_SYS (ina228.md; B03_hub.yaml)"
+  R401:   "port 1 current shunt, BAT_BANK to P1_SH (calcs/port_switch.md)"
+  R431:   "port 2 current shunt, BAT_BANK to P2_SH (calcs/port_switch.md)"
+  JP1002: "Pi buck output isolation link, PI_5V_BUCK to PI_5V_ANODE (REL-006; DECISIONS D-016 F7)"
+  R1201:  "Starlink switch RSENSE, SL_CD to SL_SNS (lm74910-q1.md topology p.26)"
+  JP1201: "Starlink output isolation link, SL_VIN to SL_OUT (REL-006)"
+  JP701:  "always-on regulator output isolation link, AON_3V3_REG to +3V3_AON (REL-006; B07_always_on.yaml PROPOSAL 2026-12-01, not yet in DECISIONS.md)"
+  F201:   "PV fuse, PV_CONN_P to PV_POS (calcs/pv_input.md)"
+  F301:   "battery fuse, BATA_P to BATA_F (calcs/battery_input_stage.md)"
+
+# ---------------------------------------------------------------------------------------------------------------
+# R11. Diode orientation. Rule for every part with pins A, K: the cathode is on the higher net (anode on GND for a
+# clamp to ground). Exceptions, each with its reason:
+diode_exceptions:
+  D1802: "status LED: conducts forward from MCU_LED_A to GND by design (kt-0603r.md; B08_mcu.yaml role 'lit when LED_STATUS is high')"
+
+# ---------------------------------------------------------------------------------------------------------------
+# R12. Pin relations from the reference circuits (critic M5). same: the nodes share one net. via_r: the two nodes
+# share a net or are joined by one fitted resistor. between: the 2-pin part sits between the two nodes, either way round.
+relations:
+  - {same: [Q101.S, Q102.D, U101.28], source: "bq25756.md pin table row 28 SW1 (p.5): 'Source of buck HS FET, drain of buck LS FET'"}
+  - {same: [Q104.S, Q103.D, U101.18], source: "bq25756.md row 18 SW2 (p.4): 'Source of boost HS FET, drain of boost LS FET'"}
+  - {between: L101, a: U101.28, b: U101.18, source: "bq25756.md row 18 (p.4): inductor between SW1 and SW2"}
+  - {via_r: [Q101.G, U101.27], source: "bq25756.md row 27 HIDRV1 (p.4): to buck HS N-FET gate"}
+  - {via_r: [Q102.G, U101.25], source: "bq25756.md row 25 LODRV1 (p.4): to buck LS N-FET gate"}
+  - {via_r: [Q103.G, U101.21], source: "bq25756.md row 21 LODRV2 (p.4): to boost LS N-FET gate"}
+  - {via_r: [Q104.G, U101.19], source: "bq25756.md row 19 HIDRV2 (p.4): to boost HS N-FET gate"}
+  - {via_r: [Q101.D, U101.29], source: "bq25756.md row 29 ACN (p.5): converter side of RAC_SNS = buck HS FET drain (Fig 7-1 p.59)"}
+  - {via_r: [Q104.D, U101.14], source: "bq25756.md row 14 SRP (p.4): converter side of RBAT_SNS = Q4 output (8.2, Fig 7-1 p.59)"}
+  - {same: [Q102.S, Q103.S, U101.22, U101.17, U101.37, GND], source: "bq25756.md rows 17, 22 PGND, 37 thermal pad (p.4, p.5); low-side FET sources to PGND (Fig 7-1 p.59)"}
+  - {between: C118, a: U101.28, b: D101.K, source: "bq25756.md row 26 BTST1 (p.4): capacitor BTST1 to SW1; bq25756evm.md 5.2 (diode D3 to the capacitor node)"}
+  - {between: C119, a: U101.18, b: D102.K, source: "bq25756.md row 20 BTST2 (p.4): capacitor BTST2 to SW2; bq25756evm.md 5.2"}
+  - {via_r: [U101.26, D101.K], source: "bq25756.md row 26 (p.4); bq25756evm.md 5.2 (0 ohm R13 in the BTST1 line)"}
+  - {via_r: [U101.20, D102.K], source: "bq25756.md row 20 (p.4); bq25756evm.md 5.2 (0 ohm R23)"}
+  - {same: [Q201.S, GND], source: "calcs/pv_input.md line 46: reverse-polarity FET in the PV return, source to board ground"}
+  - {same: [Q201.D, J201.1], source: "calcs/pv_input.md line 46: drain to the connector's PV- pin (J201 circuit 1 by the block's own choice)"}
+  - {same: [Q301.D, U301.5], source: "lm74502.md line 149 (Figure 9-1 p.14): VIN to Q1 drain and to VS"}
+  - {same: [Q301.S, Q302.S, U301.8], source: "lm74502.md line 149: Q1 and Q2 sources joined at the SRC pin"}
+  - {same: [Q301.G, Q302.G, U301.6], source: "lm74502.md line 149: GATE to both gates"}
+  - {same: [Q401.S, Q402.S, U401.8], source: "lm74502.md line 149 (Figure 9-1 p.14)"}
+  - {same: [Q401.G, Q402.G, U401.6], source: "same"}
+  - {same: [Q401.D, U401.5], source: "same: VIN to Q1 drain and to VS"}
+  - {same: [Q431.S, Q432.S, U431.8], source: "same"}
+  - {same: [Q431.G, Q432.G, U431.6], source: "same"}
+  - {same: [Q431.D, U431.5], source: "same"}
+  - {same: [Q601.S, Q602.S, U601.8], source: "same"}
+  - {same: [Q601.G, Q602.G, U601.6], source: "same"}
+  - {same: [Q601.D, U601.5], source: "same"}
+  - {same: [Q1001.S, U1002.6], source: "lm74700-q1.md section 2b row 6 ANODE (p.3): source of the external FET"}
+  - {same: [Q1001.D, U1002.4], source: "lm74700-q1.md row 4 CATHODE (p.3): drain of the external FET"}
+  - {same: [Q1001.G, U1002.5], source: "lm74700-q1.md row 5 GATE (p.3)"}
+  - {same: [Q1201.S, U1201.2], source: "lm74910-q1.md topology (line 339, p.26): VBATT to Q1 source and pin A"}
+  - {same: [Q1201.G, U1201.1], source: "lm74910-q1.md pin table row 1 DGATE (p.3)"}
+  - {same: [Q1201.D, U1201.24, U1201.22], source: "lm74910-q1.md rows 24 C (Q1 drain), 22 VS (common-drain node) (p.4)"}
+  - {same: [Q1202.D, U1201.19], source: "lm74910-q1.md line 339: other end of RSENSE to CS- and Q2 drain"}
+  - {same: [Q1202.G, U1201.14], source: "lm74910-q1.md row 14 HGATE (p.4)"}
+  - {same: [Q1202.S, U1201.15], source: "lm74910-q1.md row 15 OUT (p.4): Q2 source"}
+  - {same: [U1201.6, U1201.7], source: "lm74910-q1.md row 7 (p.25): SLEEP tied to EN when the sleep feature is not used"}
+  - {same: [U1201.5, GND], source: "lm74910-q1.md row 5 OV (p.24): 'connect OV pin to ground' when unused"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R14. Accepted open findings (critic M3). An entry is {line: "<start of a FAIL line, after 'FAIL '>", id: "<DECISIONS
+# or RISKS id that accepts it>", owner: "<who>"}, for example {line: "R6a [design] C801 ", id: "D-0xx", owner: "Adi"}. Exit code: 1 on any FAIL that is not accepted AND on any entry here that
+# no longer fires. Accepted findings stay listed in the output; this is not a waiver.
+# EMPTY ON PURPOSE: no finding has been accepted by the owner. Only Adi adds entries, with a DECISIONS.md id.
+accepted_open: []
+
+# ---------------------------------------------------------------------------------------------------------------
+# Expectations that could NOT be sourced from a repo file and are therefore not checked (printed by the script).
+not_covered:
+  - "I2C pull-up value range on the env cable segment and on the Pi link (no sourced limit read; only bus A and the ID bus have one)"
+  - "I2C addresses of the off-board env sensors (BME688, SHTC3: NOT VERIFIED in calcs/i2c_map.md, no datasheet file)"
+  - "USB Type-C Rd value on CC1 / CC2 (R1801, R1802 are TBD: 'no source in the repo')"
+  - "Port over-current trip in amps (INA186 gain and reference tolerance not read from a datasheet note for this rule; only the two threshold voltages are checked)"
+  - "LM74502 OV pins U401.7 / U431.7 driven by the latch's Q-bar (a logic use of the OV comparator; no set-point to compute)"
+  - "TPS56837 MODE resistor R1001 and soft-start capacitor; LM5163 RON resistor R702; LM74910 CTMR, IMON scaling; TPS16630 dVdT, IMON scaling (value checks not written)"
+  - "A lower limit for the always-on 3.3 V rail, and the +/-0.7 % VFB figure for junctions outside 0 to 85 C"
+  - "Which Pi GPIO carries heartbeat and shutdown request ('not decided' in B10_pi.yaml)"

@@ -1,7 +1,9 @@
 # Intent netlist: format and shared names
 
 `state/intent_netlist.yaml` is BUILT from the per-block files here by `scripts/intent_check.py`
-(run with `.venv/bin/python scripts/intent_check.py`). Edit the block files, never the built file.
+(check with `.venv/bin/python scripts/intent_check.py --check`, which also fails if the built file is stale; rebuild
+deliberately with the same command without `--check`). Electrical rules: `scripts/intent_rules.py` against
+`state/intent/rules.yaml`. Edit the block files, never the built file.
 It is written before the schematic and is what the schematic's exported netlist is diffed against.
 Once approved at Gate 1 it changes only through a DECISIONS.md entry.
 
