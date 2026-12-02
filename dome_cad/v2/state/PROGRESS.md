@@ -436,3 +436,11 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - `pcb_envelope/board_envelope_v5.json` and `board_outline_v5.step`: frozen; v4 removed. `MANUFACTURING.md` written.
 - kit.py --V 53 of 53; board_audit 3 of 3; Fusion 107 parts. CAD only.
 - Open: the PCB layout has not passed on this outline; AudioMoth bulkhead part number; lead re-routing waits for final header positions.
+
+## Iteration 66, 1 to 2 Dec: the critic (CRITIC.md), FEA, print audit, fixes
+- `CRITIC.md` fixes the tests and limits; `scripts/kit_fea.py` (text-to-cad: netgen + CalculiX), `scripts/kit_print_audit.py` (mesh checks, wall thickness, OrcaSlicer), `scripts/critic_report.py` -> `state/CRITIC_REPORT.md`. An independent read-only review found 12 defects (3 blockers).
+- Failed first, then fixed: lid seal (11 mm lift: hook lip on the bottom wall, sixth lid screw back, four small soft pads, lid 0.6 mm higher; now 0.08 mm); printed tether loop (SF 0.89: replaced by two ears on the lid, SF 3.7); hinge bosses (0.6 mm under the insert and one hole of each pair filled in by a build bug: one block per hinge, 11 deep); strap (would have crossed the dish's face: strap bars on the wings, ribs over the wall's depth, SF 2.0); side cover (tongues alone SF 0.8: two M3 screws into A's wall, SF 2.3); wing dock leads had no path (channel added, check added); wing had a closed void and floating bosses; no lock on wings (tab screw back at y -80); dock carrier had no fixing (two M2.5); grommets (round holes, cables made up after threading); lid edge was a knife edge (1 mm chamfer); thin skins (latch-plate screw pockets 0.65 -> 2.1; kickstand hinge holes: thread-forming screws); kickstand print orientation (lid side down).
+- A is 231.6 x 237.6 x 50.8; kit 400.4 wide (strap bars). Board place unchanged (22,010 mm2, part room 17.1).
+- kit.py --V 56 of 56; board_audit 3 of 3; FEA 9 of 9; all 9 printed parts sliced (A base 19 h 44 min, 406 g, placed at 12.2 / 16.0 without a brim).
+- Verdict: PASS with two open items for Adi (F2 part numbers, F3 heat). Model limits written in CRITIC.md: S3 holds the wall (hinge moment assumed into the lid), S2 models the leaf as a preloaded joint. Nothing printed or tested.
+- Disk fell to 300 MB twice during ray casting and slicing (swap); the slicer's g-code and the FEA field files were deleted afterwards (regenerable).

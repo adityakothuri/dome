@@ -1,0 +1,234 @@
+"""FEA for the Dome v2 kit (variant V), the critic's S tests (v2/CRITIC.md). Solver: text-to-cad `cad step solve` (netgen + CalculiX).
+Run one case at a time (8 GB machine):  source ~/dome/tools/cad_env.sh && .venv/bin/python v2/scripts/kit_fea.py S1 [S2 ...]
+Reads v2/out/step/kitV/, writes v2/out/fea/<case>/ and v2/state/fea_summary.json. CAD only: nothing printed or load-tested."""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import cadquery as cq
+
+ROOT = Path(__file__).resolve().parents[2]
+V2 = ROOT / "v2"
+sys.path.insert(0, str(ROOT / "scripts"))
+import fea_t2c as F  # noqa: E402
+
+K = V2 / "out" / "step" / "kitV"
+F.OUT = V2 / "out" / "fea"
+F.OUT.mkdir(parents=True, exist_ok=True)
+V = cq.Vector
+ASA = {"name": "ASA (yield across layers)", "E_MPa": 2379, "nu": 0.35, "yield_MPa": 32, "density_t_per_mm3": 1.07e-9}
+AL = {"name": "5052-H32", "E_MPa": 70300, "nu": 0.33, "yield_MPa": 193, "density_t_per_mm3": 2.68e-9}
+T_SLIP = 2.7                                         # N m, Southco E6-10-224R-50, the larger of its two slip torques
+RIM_N_PER_MM = 0.2                                   # gasket reaction: closed-cell silicone at 25 % squeeze, about 0.077 MPa on a 2.6 mm land
+PAD_MPA = 0.03                                       # pack pads: SOFT foam only (Poron 4701-30 class at 40 % squeeze); a firm sponge would be 3 times this
+load = lambda n: cq.importers.importStep(str(K / f"{n}.step")).val()
+box = lambda x0, x1, y0, y1, z0, z1: cq.Solid.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
+
+
+def fresh(case):
+    r = F.OUT / case / "result.json"
+    if r.exists():
+        r.replace(r.with_name("result_prev.json"))
+
+
+def save(name, sld):
+    p = F.OUT / f"{name}.step"
+    cq.exporters.export(cq.Workplane(obj=sld), str(p))
+    return p
+
+
+def S1():
+    """Lid seal: the lid held at its screws and along its bottom edge by the base's hook lip (the 1 mm chamfer under the lip)."""
+    lid, pads = load("A_lid"), load("ref_battery_pads")
+    bb = lid.BoundingBox()
+    m = lid
+    for s in pads.Solids():
+        b = s.BoundingBox()
+        m = m.fuse(box(b.xmin, b.xmax, b.ymin, b.ymax, bb.zmax, bb.zmax + 0.2))
+    step = save("S1_lid", m)
+    fresh("S1")
+    fs = F.faces(step)
+    screws = [f["ref"] for f in fs if f["type"] in ("cylinder", "cone") and f["area"] > 5]
+    lipf = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] is not None and f["n"][1] < -0.6 and f["n"][2] < -0.6 and abs(f["c"][1] - bb.ymin) < 3 and f["area"] > 100]
+    padf = [f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and abs(f["c"][2] - (bb.zmax + 0.2)) < 0.05]
+    rim = [f for f in fs if f["type"] == "plane" and f["n"] is not None and abs(f["n"][2]) < 0.99 and f["area"] > 20 and f["ref"] not in lipf]
+    per = 2 * ((bb.xmax - bb.xmin) + (bb.ymax - bb.ymin)) - 4 * 22 * (2 - math.sqrt(2)) * 0.5
+    tot = RIM_N_PER_MM * per
+    arim = sum(f["area"] for f in rim)
+    assert len(screws) >= 10 and len(padf) == 4 and len(rim) >= 6 and len(lipf) == 1, (len(screws), len(padf), len(rim), len(lipf))
+    loads = [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -tot * f["area"] / arim]} for f in rim]
+    loads += [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -PAD_MPA * f["area"]]} for f in padf]
+    st = {"material": AL, "fixtures": [{"faces": screws + lipf, "type": "fixed"}], "loads": loads, "margin": 3, "mesh": {"size_mm": 6.0}}
+    r = F.solve("S1", step, st)
+    r.update(rim_N=round(tot, 1), pads_N=round(sum(PAD_MPA * f["area"] for f in padf), 1), screws=len(screws), need="max displacement < 0.15 mm, SF >= 3")
+    r["pass"] = bool(r.get("disp_mm") is not None and r["disp_mm"] < 0.15 and (r.get("sf") or 0) >= 3)
+    return r
+
+
+def _run(case, step, st, need_sf, extra=None):
+    fresh(case)
+    r = F.solve(case, step, st)
+    r.update(extra or {}, need=f"SF >= {need_sf}")
+    r["pass"] = bool((r.get("sf") or 0) >= need_sf)
+    return r
+
+
+def _cut_planes(fs, planes, tol=0.05):
+    """faces lying on the coupon's cut planes: planes = [(axis index, value)]"""
+    return [f["ref"] for f in fs if f["type"] == "plane" and any(abs(f["c"][i] - v) < tol and f["n"] is not None and abs(abs(f["n"][i]) - 1) < 1e-3 for i, v in planes)]
+
+
+def S2(joint=True):
+    """Kickstand rail at the hinge's slip torque: one rail and its hinge block, loaded at the plate end.
+    joint=True (the reported case): the moving leaf is a 3 mm steel plate clamped to the block by two screws, a preloaded joint: the screw
+    holes are held and the leaf's seat is held along its normal. joint=False holds the two 3.4 mm holes alone, which makes each hole carry
+    half the hinge moment as a clamped pin; the solver flags that peak as a fixture singularity. Both are written to the summary."""
+    st_ = load("stand")
+    bb = st_.BoundingBox()
+    y0 = -62.0
+    m = st_.intersect(box(40.0, 130.0, y0, bb.ymax + 1, bb.zmin - 1, bb.zmax + 1))
+    mb = m.BoundingBox()
+    step0 = save("S2_rail_holes_only", m)
+    fs0 = F.faces(step0)
+    hy = [f["c"][1] for f in fs0 if f["type"] == "cylinder" and 20 < f["area"] < 250 and f["c"][1] > bb.ymax - 40]
+    yh = sum(hy) / len(hy)                                         # hole row: 14 mm from the hinge axis; the leaf runs from 20 to 4 mm from it, the block ends 10.5 from it
+    m = m.fuse(box(80.0 - 18.9, 80.0 + 18.9, yh - 6.0, min(yh + 3.5, mb.ymax), mb.zmax, mb.zmax + 0.2)) if joint else m
+    step = save("S2_rail" if joint else "S2_rail_holes_only", m)
+    fs = F.faces(step)
+    holes = [f for f in fs if f["type"] == "cylinder" and 20 < f["area"] < 250 and f["c"][1] > bb.ymax - 40]
+    seat = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and abs(f["c"][2] - (mb.zmax + 0.2)) < 0.05]
+    end = _cut_planes(fs, [(1, y0)])
+    assert len(holes) >= 2 and end and (len(seat) == 1 or not joint), (len(holes), len(end), len(seat))
+    L = yh - y0
+    Fz = T_SLIP * 1000.0 / L
+    fx = [{"faces": [f["ref"] for f in holes], "type": "fixed"}] + ([{"faces": seat, "type": "roller"}] if joint else [])
+    st = {"material": ASA, "fixtures": fx, "loads": [{"faces": end, "type": "force", "vector_N": [0, 0, -Fz]}], "margin": 2, "mesh": {"size_mm": 3.0}}
+    return _run("S2" if joint else "S2_holes_only", step, st, 2.0, dict(lever_mm=round(L, 1), force_N=round(Fz, 1), model="preloaded joint: holes held, leaf seat held along its normal" if joint else "holes only"))
+
+
+def S3():
+    """Hinge bosses on A's top wall: the fixed leaf pried by the slip torque about its far edge, 6 mm from the screws: 225 N out of each
+    M4 insert bore and the same 450 N pressed back onto the wall top under the leaf's edge (through the lid)."""
+    b_ = load("A_base")
+    bb = b_.BoundingBox()
+    x0, y0 = 45.0, bb.ymax - 30.0
+    m = b_.intersect(box(x0, bb.xmax + 1, y0, bb.ymax + 1, bb.zmin - 1, bb.zmax + 1))
+    m = max(m.Solids(), key=lambda q: q.Volume())
+    ztop = m.BoundingBox().zmin                                    # wall top (lid side is -z)
+    m = m.fuse(box(62.0, 93.0, bb.ymax - 2.4, bb.ymax - 0.3, ztop - 0.2, ztop))      # where the leaf's far edge bears, through the lid
+    step = save("S3_hinge_boss", m)
+    fs = F.faces(step)
+    bores = [f for f in fs if f["type"] == "cylinder" and 60 < f["area"] < 140 and abs(f["c"][1] - (bb.ymax - 6.6)) < 3.5 and any(abs(f["c"][0] - x) < 3.5 for x in (71.1, 88.9))]
+    heel = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] == (0, 0, -1) and abs(f["c"][2] - (ztop - 0.2)) < 0.05]
+    hold = _cut_planes(fs, [(0, x0), (1, y0)])
+    # MODEL LIMIT, stated: the hinge's 2.7 N m as a whole goes into the 2 mm aluminium lid the leaf is screwed through (about 200 times stiffer in
+    # bending than this wall) and from there to all the lid's fixings. This case tests what is left for the print: the pull-out of the two
+    # inserts from the boss block. So the top wall's outer face is held as well as the cut faces. Not proven here: the lid and base as an assembly.
+    hold += [f["ref"] for f in fs if f["type"] == "plane" and f["n"] == (0, 1, 0) and abs(f["c"][1] - bb.ymax) < 0.05 and f["area"] > 200]
+    assert len(bores) == 2 and len(heel) == 1 and len(hold) >= 3, (len(bores), len(heel), len(hold))
+    pull = T_SLIP * 1000.0 / 6.0 / 2
+    st = {"material": ASA, "fixtures": [{"faces": hold, "type": "fixed"}],
+          "loads": [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -pull]} for f in bores] + [{"faces": heel, "type": "force", "vector_N": [0, 0, 2 * pull]}], "margin": 2, "mesh": {"size_mm": 2.5}}
+    return _run("S3", step, st, 2.0, dict(pull_per_insert_N=round(pull, 1)))
+
+
+def S4():
+    """Tether ear on the lid: 500 N on its hole, pulling straight out of the corner facet."""
+    lid = load("A_lid")
+    bb = lid.BoundingBox()
+    x0, y0 = bb.xmax - 45.0, bb.ymax - 45.0
+    m = lid.intersect(box(x0, bb.xmax + 1, y0, bb.ymax + 1, bb.zmin - 1, bb.zmax + 1))
+    m = max(m.Solids(), key=lambda q: q.Volume())
+    step = save("S4_tether_ear", m)
+    fs = F.faces(step)
+    r2 = math.sqrt(0.5)
+    hc = (115.8 - 11.0 + 4.5 * r2, bb.ymax - 11.0 + 4.5 * r2)
+    hole = [f for f in fs if f["type"] == "cylinder" and math.hypot(f["c"][0] - hc[0], f["c"][1] - hc[1]) < 1.0]
+    hold = _cut_planes(fs, [(0, x0), (1, y0)])
+    assert hole and len(hold) >= 2, (len(hole), len(hold), hc)
+    st = {"material": AL, "fixtures": [{"faces": hold, "type": "fixed"}], "loads": [{"faces": [f["ref"] for f in hole], "type": "force", "vector_N": [500 * r2, 500 * r2, 0]}], "margin": 2, "mesh": {"size_mm": 1.5}}
+    return _run("S4", step, st, 1.5)
+
+
+def S5(sign=-1):
+    """Wing tongues: 50 N hand press on the wing's outer face (toward the tree for sign -1), tongues held."""
+    w = load("wing_L_base")
+    bb = w.BoundingBox()
+    step = save("S5_wing", w)
+    fs = F.faces(step)
+    xin = bb.xmin
+    tong = [f["ref"] for f in fs if f["type"] == "plane" and f["c"][0] < xin + 5.5 and f["n"] is not None and abs(f["n"][2]) > 0.99 and f["area"] > 20]
+    outer = [f for f in fs if f["type"] == "plane" and f["n"] == (1, 0, 0) and f["area"] > 1500]
+    assert len(tong) >= 4 and outer, (len(tong), len(outer))
+    st = {"material": ASA, "fixtures": [{"faces": tong, "type": "fixed"}], "loads": [{"faces": [outer[0]["ref"]], "type": "force", "vector_N": [0, 0, sign * 50.0]}], "margin": 2, "mesh": {"size_mm": 5.0}}
+    return _run("S5" if sign < 0 else "S5b", step, st, 1.5, dict(tongue_faces=len(tong)))
+
+
+def S6():
+    """20 N sideways on the kickstand's foot, both hinge blocks held at their insert bores. The logo and the inset panel are filled back in
+    (the mesher cannot map their sub-mm faces); that adds no strength where the stress is, at the rails."""
+    st_ = load("stand")
+    bb = st_.BoundingBox()
+    col = st_.intersect(box(-1, 1, bb.ymin + 20, bb.ymin + 22, bb.zmin - 1, bb.zmax + 1)).BoundingBox()
+    m = st_.fuse(box(bb.xmin + 12, bb.xmax - 12, bb.ymin + 12, -66.0, col.zmin + 0.05, col.zmax + 0.9)).clean()
+    step = save("S6_stand", m)
+    fs = F.faces(step)
+    holes = [f["ref"] for f in fs if f["type"] == "cylinder" and 20 < f["area"] < 250 and f["c"][1] > bb.ymax - 40]
+    foot = [f for f in fs if f["type"] == "plane" and f["n"] == (0, -1, 0) and abs(f["c"][1] - bb.ymin) < 0.3]
+    assert len(holes) >= 4 and foot, (len(holes), len(foot))
+    foot = max(foot, key=lambda f: f["area"])
+    st = {"material": ASA, "fixtures": [{"faces": holes, "type": "fixed"}], "loads": [{"faces": [foot["ref"]], "type": "force", "vector_N": [20.0, 0, 0]}], "margin": 2, "mesh": {"size_mm": 5.0}}
+    return _run("S6", step, st, 1.5)
+
+
+def S7():
+    """Strap bar on the wing: 200 N from the strap, pulling the bar toward the tree."""
+    w = load("wing_L_base")
+    bb = w.BoundingBox()
+    fsw = None
+    x0 = bb.xmax - 12.0
+    solids = w.intersect(box(x0, bb.xmax + 1, -400, 400, bb.zmin - 1, bb.zmax + 1))
+    bar_y = None
+    m = w.intersect(box(x0, bb.xmax + 1, -175.0, -75.0, bb.zmin - 1, bb.zmax + 1))
+    m = max(m.Solids(), key=lambda q: q.Volume())
+    step = save("S7_strap_bar", m)
+    fs = F.faces(step)
+    barf = sorted([f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and f["c"][0] > bb.xmax - 4.5 and 50 < f["area"] < 200], key=lambda f: -f["c"][2])[:1]   # the bar's face away from the tree, where the strap bears
+    hold = _cut_planes(fs, [(0, x0), (1, -175.0), (1, -75.0)])
+    assert len(barf) == 1 and len(hold) >= 3, ([(round(f["area"], 1), [round(float(v), 1) for v in f["c"]]) for f in fs if f["type"] == "plane" and f["c"][0] > bb.xmax - 3.5], len(hold))
+    st = {"material": ASA, "fixtures": [{"faces": hold, "type": "fixed"}], "loads": [{"faces": [barf[0]["ref"]], "type": "force", "vector_N": [0, 0, -200.0]}], "margin": 2, "mesh": {"size_mm": 2.5}}
+    return _run("S7", step, st, 1.5)
+
+
+def S7b():
+    """Strap bar on the side cover (A used alone): 200 N toward the tree. The cover is held at its two M3 screw holes; its inner face slides on A's wall."""
+    w = load("cover_L")
+    bb = w.BoundingBox()
+    step = save("S7b_cover", w)
+    fs = F.faces(step)
+    hole = [f["ref"] for f in fs if f["type"] == "cylinder" and f["area"] < 40 and any(abs(f["c"][1] - y) < 0.5 for y in (-112.5, -69.0)) and f["c"][0] < 118.5]
+    inner = sorted([f for f in fs if f["type"] == "plane" and f["n"] == (-1, 0, 0) and abs(f["c"][0] - 115.8) < 0.05], key=lambda f: -f["area"])[:1]
+    barf = sorted([f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and f["c"][0] > bb.xmax - 4.5 and 50 < f["area"] < 200], key=lambda f: -f["c"][2])[:1]
+    assert len(hole) >= 2 and inner and barf, (len(hole), len(inner), len(barf))
+    st = {"material": ASA, "fixtures": [{"faces": hole, "type": "fixed"}, {"faces": [inner[0]["ref"]], "type": "roller"}], "loads": [{"faces": [barf[0]["ref"]], "type": "force", "vector_N": [0, 0, -200.0]}], "margin": 2, "mesh": {"size_mm": 2.5}}
+    return _run("S7b", step, st, 1.5)
+
+
+CASES = {"S1": S1, "S2": S2, "S2_holes_only": lambda: S2(False), "S3": S3, "S4": S4, "S5": S5, "S5b": lambda: S5(1), "S6": S6, "S7": S7, "S7b": S7b}
+
+
+def main(names):
+    sp = V2 / "state" / "fea_summary.json"
+    out = json.loads(sp.read_text()) if sp.exists() else {}
+    for n in names:
+        r = CASES[n]()
+        out[n] = r
+        print(n, {k: r.get(k) for k in ("ok", "need", "peak_gauss_MPa", "peak_MPa", "sf", "disp_mm", "applied_N", "reaction_N", "mesh", "pass", "error")})
+        sp.write_text(json.dumps(out, indent=1, default=str))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:] or list(CASES))

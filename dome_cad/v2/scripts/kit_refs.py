@@ -112,7 +112,7 @@ def board_u(brd, legs, d0, lid_in, hole=None, slot=None, cuts=()):
             slab = slab.cut(box(cut["x"][0], cut["x"][1], cut["y"][0], cut["y"][1], d0 - 1, top + 1))
     C = lambda xb0, xb1, yb0, yb1, z0, z1: box(X0 + xb0, X0 + xb1, Y0 + yb0, Y0 + yb1, top + z0, top + z1)
     spans = ((74.5, 100.7, 5.0, 6.9, 9.9), (102.0, 108.4, 3.5, 10.0, 12.8), (109.6, 119.2, 3.5, 10.0, 12.8), (120.4, 130.0, 3.5, 10.0, 12.8), (131.2, 137.6, 3.5, 10.0, 12.8), (138.8, 145.2, 3.5, 10.0, 12.8))
-    hd = fuse([C(-21.5, -6.7, -9.8, -0.5, 0, 10.0)] + [C(a, b, sb, sb + dp, 0, hh) for a, b, sb, hh, dp in spans])     # PV on the right overhang; Pi harness, Starlink, two battery and two dock headers on the lower stretch (stand-ins)
+    hd = fuse([C(-12.2, 2.6, -9.0, 0.5, 0, 10.0)] + [C(a, b, sb, sb + dp, 0, hh) for a, b, sb, hh, dp in spans])     # PV on the right overhang; Pi harness, Starlink, two battery and two dock headers on the lower stretch (stand-ins)
     return {"pcbblack__board": slab.clean(), "white__board_headers": hd}
 
 
@@ -136,7 +136,7 @@ def maxnetic(sgn, a_half, wall, y0, d):
     tails = [cyl((sgn * (xi - 3.75), yc - 10 + 4 * i, d), (-sgn, 0, 0), 0.51, 3.18) for i in range(6)]
     out["gold__mx_pins"] = fuse(pins + tails)
     out["metal__mx_magnets"] = fuse([cyl((sgn * (xi + 3.0), y, d), (sgn, 0, 0), 2.0, 0.2) for y in (y0 + 4, y0 + 34)])
-    out["pcbgreen__mx_carrier"] = box(*X(xi - 3.75 - 1.6, xi - 3.75), y0 - 3, y0 + 41, d - 6, d + 6)
+    out["pcbgreen__mx_carrier"] = box(*X(xi - 3.75 - 1.6, xi - 3.75), y0 - 8.5, y0 + 46.5, d - 6, d + 6)     # reaches both posts: two M2.5 thread-forming screws
     # target: rim on the flange, body 7.62 back from the rim, solder cups 8.0 more
     rim = xi
     body = box(*X(rim, rim + 7.62), y0, y0 + 38, d - 4, d + 4).cut(box(*X(rim - 0.1, rim + 4.32), yc - 12.3, yc + 12.3, d - 3.15, d + 3.15))
@@ -149,7 +149,7 @@ def maxnetic_zones(sgn, a_half, wall, y0, d):
     """(spring half + carrier inside A, target inside the wing, nose that crosses the gap) as plain blocks for the checks"""
     X = lambda a, b: sorted((sgn * a, sgn * b))
     xi = a_half - wall
-    inside = box(*X(xi - 3.75 - 1.6 - 1.8, xi), y0 - 3, y0 + 41, d - 6, d + 6)
+    inside = box(*X(xi - 3.75 - 1.6 - 1.8, xi), y0 - 3, y0 + 41, d - 6, d + 6).fuse(box(*X(xi - 3.75 - 1.6 - 1.8, xi - 3.75), y0 - 8.5, y0 + 46.5, d - 6, d + 6))
     target = box(*X(xi, xi + 7.62 + 8.0), y0, y0 + 38, d - 4, d + 4)
     return inside, target
 
@@ -288,9 +288,9 @@ def cables_u4(P):
     out["black__pi_usb_plug"] = box(-53.0 + px, -35.2 + px, -112.0, -99.0, 23.0 + rz, 31.0 + rz)     # right-angle USB-A plug in the Pi's lower USB 2 socket, 17.8 long: NO part number yet (lead to the board's USB header not drawn)
     gry.append(wire([(-50.0 + px, -62.0, 28.0 + rz), (-50.0 + px, -57.0, 24.0 + rz), (-44.0 + px, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
     # PV pair: MC4 receptacles in the right wall to the PV plug standing on the right overhang
-    out["white__plug_pv"] = box(-108.6, -94.4, yl + 0.5, yl + 20.0, t + 0.4, t + 10.0)
-    red.append(wire([(-(xi - 13.5), P["port_y"][1], P["port_d"]), (-96.5, -8.0, P["port_d"]), (-96.5, yl + 24.0, t + 5.5), (-99.0, yl + 20.0, t + 5.5)], 1.3))
-    blk.append(wire([(-(xi - 13.5), P["port_y"][0], P["port_d"]), (-103.5, yl + 24.0, t + 5.5), (-103.5, yl + 20.0, t + 5.5)], 1.3))
+    out["white__plug_pv"] = box(-99.2, -84.4, yl + 0.5, yl + 23.9, t + 0.4, t + 11.6)        # PV plug on the right leg's top edge, mating +Yb (PCB session, 1 Dec; working position)
+    red.append(wire([(-(xi - 13.5), P["port_y"][1], P["port_d"]), (-96.5, -8.0, P["port_d"]), (-95.0, yl + 27.0, t + 6.0), (-95.0, yl + 23.9, t + 6.0)], 1.3))
+    blk.append(wire([(-(xi - 13.5), P["port_y"][0], P["port_d"]), (-89.0, yl + 28.5, t + 6.0), (-89.0, yl + 23.9, t + 6.0)], 1.3))
     # AudioMoth (M8) and button leads to the board's left end
     ud = P.get("usb_d", P["port_d"])
     um = P["port_l"]["m8"]

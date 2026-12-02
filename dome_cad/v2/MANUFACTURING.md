@@ -8,13 +8,13 @@ Everything here is from CAD and datasheets. Nothing has been printed, assembled,
 | Part | Qty | Size (mm) | Process | Material | Colour |
 | --- | --- | --- | --- | --- | --- |
 | A base | 1 | 232 x 236 x 47 | print | ASA (field) / PETG (fit prototype) | light grey |
-| A lid | 1 | 232 x 236 x 2 | laser cut sheet, countersink, deburr | aluminium 5052 or 6061, 2.0 mm | black anodised |
-| A gasket | 1 | lid outline, 0.6 thick | die or knife cut | silicone or EPDM sheet, Shore 40 to 50A | any |
+| A lid | 1 | 232 x 236 x 2, two tether ears on the top corners | laser cut sheet; then 1 mm x 45 degree chamfer on the back edge all round (the bottom edge's chamfer is what sits under the base's lip), countersink 6 holes, deburr | aluminium 5052-H32, 2.0 mm | black anodised |
+| A gasket | 1 | lid outline, 1.0 thick squeezed to 0.6 | die or knife cut | closed-cell silicone sponge (NOT solid sheet: the lid's fixings were checked for a sponge's 0.2 N per mm) | any |
 | Latch plate | 1 | 160 x 227 x 4.2 | print | ASA (PA12 better: its latch arms flex) | any, hidden |
 | Wing base | 2 (L, R mirror) | 84 x 154 x 70 | print | ASA | light grey |
 | Wing lid | 2 | 73 x 147 x 1.6 | print | ASA | light grey |
-| Kickstand | 1 | 203 x 230 x 10 | print | ASA | light grey or black |
-| Side cover | 2 (L, R mirror) | 125 x 32 x 5, 11 g | print | ASA | as A base |
+| Kickstand | 1 | 205 x 230 x 10 | print, lid-side face down (logo up) | ASA | light grey or black |
+| Side cover | 2 (L, R mirror) | 126 x 37 x 17, 14 g, with a strap bar | print on edge, as the A base | ASA | as A base |
 | Desiccant clips | 2 | small | print, bond to the lid | ASA | any |
 
 All printed parts fit a 256 mm bed. About 1.1 kg of filament if printed solid; less with infill.
@@ -28,7 +28,7 @@ All printed parts fit a 256 mm bed. About 1.1 kg of filament if printed solid; l
   3. Print ASA at a print service or on an enclosed printer.
 - **PETG on the P1P as it is** is right for the first fit prototype (does the board drop in, do the plugs reach, does it latch on the dish). Do not field it.
 - ASA settings as a starting point: 0.2 mm layers, 4 walls, 5 top and bottom layers, nozzle 260 C, bed 100 C. Not tuned on your machine.
-- Orientation: A base and wing bases dish side down; lids, kickstand and covers flat, outer face down; latch plate with the latch teeth up. Supports only where the print audit names them. CHECK: no slicing has been done for this version.
+- Orientation: A base, wing bases and side covers dish side down; wing lids back face down; kickstand lid-side face down (logo up); latch plate with the latch teeth up. Supports and slicing results per part are in `state/print_audit.json`.
 
 ## 3. Colour
 
@@ -44,7 +44,7 @@ All printed parts fit a 256 mm bed. About 1.1 kg of filament if printed solid; l
 | Wing lid | bead of MS polymer on the rim plus two M3 screws |
 | Wing to A | 1.6 mm EPDM foam ring round the dock nose, squeezed to 1.2 |
 | Side cover to A (A alone) | the same foam ring |
-| Starlink DC and Ethernet leads | two split EPDM grommets in the plug tunnel walls |
+| Starlink DC and Ethernet leads | two flanged push-in grommets in 7.8 mm round holes in the plug tunnel walls, plus a bead of RTV. The cables are threaded first and their inside plugs fitted after (an RJ45 will not pass). DC lead: one jacketed 2-core cable, 5 mm. Grommet part number: OPEN |
 | Pressure | Gore PolyVent PMF100600 (M6) on the left wall |
 | Inside | 5 g silica gel sachet under the lid; conformal coat on the board |
 
@@ -59,11 +59,12 @@ FDM layer lines can weep. Before trusting a printed A in rain: 30 minutes under 
 | Power button, left wall | E-Switch PV0 series, 12 mm, lit ring, IP67 | sealed by itself |
 | Vent, left wall | Gore PMF100600 | never cover it |
 | Wing docks, both sides | Mill-Max Maxnetic 6 position (spring half in A, target in the wing) | the printed side cover with its foam ring |
-| Tether | two 4 mm holes in each top corner of A | 3 mm cord to the tree, as Starlink asks for every mount |
+| Tether | an ear with a 5.5 mm hole on the lid at each top corner | 3 to 4 mm cord to the tree, as Starlink asks for every mount |
+| Strap | a bar on each wing's outer face, and on each side cover when A is used alone | 25 mm strap: thread each end round a bar and back on itself. The strap goes round the tree only, never across the dish's face |
 
 ## 6. Bought hardware (from the model)
 
-- Heat-set inserts: M3 x 5.7 for the lid (5), the board (14) and the wing lids (4); M4 for the hinge leaves (4 in A, 4 in the kickstand); M2.5 x 4 for the Pi (4). All A2 or A4 stainless screws: the forest is wet.
+- Heat-set inserts: M3 x 5.7 for the lid (6), the board (14), the wing lids (4), the wing lock tabs (2) and the side cover screws (4); M4 for the hinge leaves in A (4). The kickstand's four hinge screws are 4 mm x 10 thread-forming screws for plastic into 3.4 mm pilot holes (an insert there would leave a 0.7 mm wall); M2.5 x 4 for the Pi (4). All A2 or A4 stainless screws: the forest is wet.
 - Hinges: 2 x Southco E6-10-224R-50 (constant torque).
 - Batteries: 2 x BatterySpace LF-H1P6S4R2WRH-V1 in A; 1 x BatterySpace product 266 (18 AWG lead version) in each wing. 284 Wh for the kit.
 - Foam: 1.5 mm closed-cell silicone pads on the lid over A's packs.
@@ -72,14 +73,14 @@ FDM layer lines can weep. Before trusting a printed A in rain: 30 minutes under 
 ## 7. Order of assembly (checked in CAD only)
 
 1. Inserts into A base, wing bases and kickstand (soldering iron, about 250 C for ASA).
-2. Ports into A's walls: MC4 pair, USB-C, button, vent. Dock spring halves on their carrier boards.
+2. Ports into A's walls: MC4 pair, USB-C, button, then the vent (its nut is 1 mm from the button's: thin open spanners). Dock spring halves on their carrier boards: bed each flange in RTV silicone against the wall and fix the carrier with two M2.5 x 5 thread-forming screws; pot the back of the spring half (the connector itself has no IP rating).
 3. Latch plate onto A's underside.
 4. Pi stack onto its four bosses.
 5. Board: lowers straight in, 14 screws, all reachable from the open back.
 6. Plugs: Pi harness, Starlink, docks, PV, AudioMoth, button. Tie the dock leads to their saddles.
 7. Packs in last; their two plugs.
-8. Gasket, lid with its heat post, desiccant and foam pads; lid screws; hinge leaves and kickstand.
-9. Wings: pack in, plug to the dock target, lid on with sealant and two screws.
+8. Gasket; lid with its heat post, desiccant and four soft foam pads: tilt its bottom edge in under the base's lip, lower it, then the six lid screws and the hinge leaves with the kickstand.
+9. Wings: pack in, plug to the dock target, lid on with sealant and two screws. Each wing locks to A with one M3 screw through its tab. A alone: a side cover each side, two M3 x 8 each, with the same foam ring as a wing.
 
 ## 8. Not verified, in order of risk
 
