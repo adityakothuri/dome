@@ -5,6 +5,7 @@ Every constant names the repo file (and section or datasheet page) it comes from
 ASSUMED = not in any repo file. [calc] = arithmetic here. NOT FOUND = looked for, not in the repo.
 This is a paper estimate for Gate 1. It marks no requirement as passing.
 """
+import json
 import math
 import pathlib
 
@@ -132,7 +133,15 @@ T_LID = 2.0e-3                  # m, ENC: 2.0 mm aluminium, black anodised
 GASKET = 0.6e-3                 # m, ENC: silicone gasket between the lid and the printed plastic base. No heat path from lid to base is counted
 A_FACES = (95 + 54 + 26 + 95) * 1e-4   # m2, ENC: the other free faces, printed plastic
 V_AIR = 1.0e-3                  # m3, ENC: free inside air about 1.0 litre (steady state: not used in any number)
-H_INSIDE = 15.5e-3              # m, lid inner face above the board top (DECISIONS.md D-018; ENC)
+# Lid inner face above the board top: READ from the enclosure's frozen envelope file (read only, the same file scripts/make_outline_v6.py reads),
+# key board.room_over. It was typed here as 15.5 mm until 2 Dec 2026 (DECISIONS.md D-018: the lid height of the 174 x 66.5 enclosure of 29 Nov);
+# the enclosure has since raised the lid and 15.5 mm is now only its part-height limit (CAD_SYNC.md, entry of 2 Dec). No file, no result.
+ENVELOPE = pathlib.Path("/Users/sandhyakothuri/dome/dome_cad/v2/pcb_envelope/board_envelope_v5.json")
+if not ENVELOPE.is_file():
+    raise SystemExit(f"thermal.py: enclosure envelope file not found: {ENVELOPE} (the lid height board.room_over is read from it; nothing written)")
+H_INSIDE = float(json.loads(ENVELOPE.read_text())["board"]["room_over"]) * 1e-3   # m
+if not 5e-3 < H_INSIDE < 60e-3:
+    raise SystemExit(f"thermal.py: board.room_over in {ENVELOPE} is {H_INSIDE*1e3} mm: not a lid height (nothing written)")
 A_BOARD = 0.174 * 0.097         # m2, working board 174 x 97 (state/placement/PACKING.md, fourth round); 4 layers
 A_BOARD_OLD = 0.174 * 0.0665    # previous working outline (the previous issue still used the 70 x 100 board in its enclosure model)
 POST = (0.017, 0.017)           # m, ENC exchange 22: aluminium post from the Pi processor to the lid, 17 x 17 mm
@@ -1253,7 +1262,7 @@ chg_lines += ["- Rows removed with their parts (design-to; Pi 5 W; literal worst
               "",
               "### What the 30 Nov revision changed (kept for the record; its own before / after numbers are in that issue, in git)\n",
               f"1. **Enclosure model replaced** with the enclosure session's rough figures: lid {A_LID*1e4:.0f} cm2, {T_LID*1e3:.1f} mm aluminium, black anodised, on a {GASKET*1e3:.1f} mm silicone gasket over a printed base (was 470 cm2, 1.5 mm, finish unknown); "
-              f"other free faces {A_FACES*1e4:.0f} cm2 of plastic (was 330 cm2 of side wall, counted only in the nominal set); free air about 1.0 litre; no face in direct sun (sun columns removed); inside height 15.5 mm over the board.",
+              f"other free faces {A_FACES*1e4:.0f} cm2 of plastic (was 330 cm2 of side wall, counted only in the nominal set); free air about 1.0 litre; no face in direct sun (sun columns removed); inside height 15.5 mm over the board (the lid of that enclosure; since 2 Dec read from `board_envelope_v5.json` `board.room_over`: {H_INSIDE*1e3:.1f} mm).",
               f"2. **Pi post:** a 17 x 17 mm aluminium post takes the Pi processor to the lid, about {POST_DIST*1e3:.0f} mm from the charger FETs. A share of the Pi's heat ({ENV['worst']['f_post']} / {ENV['nominal']['f_post']} / {ENV['best']['f_post']}, ASSUMED) goes straight into the lid instead of into the inside air.",
               f"3. **Board 174 x 97, 4 layers:** {2*A_BOARD*1e4:.0f} cm2 of surface for the board-to-air step (the model before had 140 cm2 from the 70 x 100 board).",
               "4. **Lid blocks as drawn** under the \"FETs only\" rule, or the larger blocks over the neighbouring 2 mm ceramics with a thicker pad (`PACKING.md` section 3). The issue before assumed 300 mm2 at 2.0 mm. "
