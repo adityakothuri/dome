@@ -258,6 +258,7 @@ def cables_u4(P):
     t, yl, ah, w = P["t"], P["ylow"], P["a_half"], P["wall"]
     xi = ah - w
     out, red, blk, gry = {}, [], [], []
+    px = P.get("pi_dx", 0.0)                                    # the Pi's sideways move since these routes were drawn
     plug = lambda x0, x1, sb, h: box(x0, x1, yl + sb - 16.6, yl + sb + 3.0, t + 0.4, t + h)
     spans = dict(pi=(-12.5, 13.7, 5.0, 7.3), star=(15.0, 21.4, 3.5, 10.0), bat1=(22.6, 32.2, 3.5, 10.0), bat2=(33.4, 43.0, 3.5, 10.0), dockR=(44.2, 50.6, 3.5, 10.0), dockL=(51.8, 58.2, 3.5, 10.0))
     out["white__plugs_lower_edge"] = fuse([plug(*v) for v in spans.values()])
@@ -270,21 +271,22 @@ def cables_u4(P):
     # battery pairs: each pack's leads leave its upper edge and cross the Pi to their header
     zx = 41.5 + P.get("rise", 0.0) * 0.6                    # height at which leads cross the Pi: over its 2x20 socket and its USB block
     pair([(14.0, P["pack_top"] + 0.6, 40.0), (14.0, P["pack_top"] + 4, zx), (mid("bat2"), -100.0, zx), (mid("bat2"), ye("bat2"), zp)])
-    pair([(-14.0, P["pack_top"] + 0.6, 40.0), (-14.0, P["pack_top"] + 4, zx), (8.0, -104.0, zx), (8.0, -74.5, zx), (mid("bat1"), -74.5, zp), (mid("bat1"), ye("bat1"), zp)])
+    pair([(-14.0, P["pack_top"] + 0.6, 40.0), (-14.0, P["pack_top"] + 4, zx), (8.0 + px, -104.0, zx), (8.0 + px, -74.5, zx), (mid("bat1"), -74.5, zp), (mid("bat1"), ye("bat1"), zp)])
     # dock cables: carrier on each side wall, under the leg, up beside the Pi, across to the header
     dy, dd = (P["dock"][0] + P["dock"][1]) / 2, P["dock"][2]
     pair([(-(xi - 7.0), dy, dd), (-70.0, dy, 14.0), (-48.0, dy, 14.0), (-48.0, -111.0, zx), (mid("dockR"), -111.0, zx), (mid("dockR"), -98.0, zx), (mid("dockR"), ye("dockR"), zp)], r=1.3)
     pair([(xi - 7.0, dy, dd), (70.0, dy, 14.0), (56.8, dy, 14.0), (56.8, dy, zx), (mid("dockL"), -76.0, zx), (mid("dockL"), ye("dockL"), zp)], r=1.3)
     # Starlink lead: out of its plug, back under it, down past the band's lower edge, under the band into the tunnel's end wall, to the dish's DC plug
-    xs = 20.5                                                   # drops past the Pi's near edge in the gap between its micro HDMI and camera sockets
+    xs = 20.5 + px                                                   # drops past the Pi's near edge in the gap between its micro HDMI and camera sockets
     pair([(mid("star"), ye("star"), zp), (mid("star"), ye("star") - 3.0, zp), (xs, ye("star") - 3.0, zp), (xs, ye("star") - 3.0, 28.5), (xs, yl - 2.0, 28.5), (xs, yl - 2.0, 11.0), (10.5, P["tunnel_y0"] - 2.0, 10.5), (10.5, -30.0, 7.6)], r=1.05, dx=1.2)
     # Pi harness: flat bundle from the Micro-Fit plug across the Pi to a 2x20 socket on its header (far edge after the turn)
     rz = P.get("rise", 0.0)
-    gry.append(wire([(mid("pi") - 6, ye("pi"), t + 4.0), (mid("pi") - 6, -100.0, 34.0 + rz), (20.0, -106.0, 34.0 + rz), (20.0, -110.0, 34.0 + rz)], 2.2))
-    out["black__pi_gpio_socket"] = box(-5.0, 46.0, -115.4, -110.2, 30.2 + rz, 35.0 + rz)
+    gry.append(wire([(mid("pi") - 6, ye("pi"), t + 4.0), (mid("pi") - 6, -100.0, 34.0 + rz), (20.0 + px, -106.0, 34.0 + rz), (20.0 + px, -110.0, 34.0 + rz)], 2.2))
+    out["black__pi_gpio_socket"] = box(-5.0 + px, 46.0 + px, -115.4, -110.2, 30.2 + rz, 35.0 + rz)
     # Ethernet: low right-angle plug in the Pi's jack (right end), cable under the band into the tunnel's right wall, to the dish's Ethernet socket
-    out["black__eth_plug"] = box(-53.0, -35.2, -76.0, -61.5, 22.0 + rz, 35.0 + rz)
-    gry.append(wire([(-50.0, -62.0, 28.0 + rz), (-50.0, -57.0, 24.0 + rz), (-44.0, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
+    out["black__eth_plug"] = box(-53.0 + px, -35.2 + px, -76.0, -61.5, 22.0 + rz, 35.0 + rz)
+    out["black__pi_usb_plug"] = box(-53.0 + px, -35.2 + px, -112.0, -99.0, 23.0 + rz, 31.0 + rz)     # right-angle USB-A plug in the Pi's lower USB 2 socket, 17.8 long: NO part number yet (lead to the board's USB header not drawn)
+    gry.append(wire([(-50.0 + px, -62.0, 28.0 + rz), (-50.0 + px, -57.0, 24.0 + rz), (-44.0 + px, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
     # PV pair: MC4 receptacles in the right wall to the PV plug standing on the right overhang
     out["white__plug_pv"] = box(-108.6, -94.4, yl + 0.5, yl + 20.0, t + 0.4, t + 10.0)
     red.append(wire([(-(xi - 13.5), P["port_y"][1], P["port_d"]), (-96.5, -8.0, P["port_d"]), (-96.5, yl + 24.0, t + 5.5), (-99.0, yl + 20.0, t + 5.5)], 1.3))

@@ -52,6 +52,7 @@ Y_PLAT = -8.0                                    # above this line A's underside
 WING_W = 77.2
 WING_X = (A_HALF + 0.6, A_HALF + 0.6 + WING_W)
 PLATE = PV.PLATE                                 # top of the latch plate zone under A
+PI_SHIFT = 18.0                                  # U variants: the turned Pi's move toward +x. 23 until 1 Dec; 18 gives the board's lower plug stretch 5 mm more (PCB session, round 17)
 PI_DY = -13.0                                    # 1 mm more than the block model: the Pi's HDMI and USB-C shells overhang its edge toward the bar
 PI_TOP = PV.PI_TOP
 _bx, _by = (-105.0, 105.0), (-187.5, -115.5)
@@ -142,7 +143,7 @@ def pi_tf(sld):
     if not VAR_U:
         return sld
     c = V(-12.5, -84.5, 0)
-    return sld.rotate(c, c + V(0, 0, 1), 180).translate(V(23.0, -2.0, PI_RISE))
+    return sld.rotate(c, c + V(0, 0, 1), 180).translate(V(PI_SHIFT, -2.0, PI_RISE))
 
 
 def cyl(at, direction, r, length):
@@ -521,11 +522,15 @@ def main():
     refs.update(pist); refs.update(brd); refs.update(bar)
     inner.update({"pi_" + k.split("__")[1]: v for k, v in pist.items()})
     inner["pi_plug_room"] = pi["pi_plug_room"]
+    if VAR_V and not VAR_W:                                           # the Pi moved 5 mm toward the board's right leg: its plug room now ends 0.5 mm short of the leg's inner edge
+        inner["pi_plug_room"] = pi["pi_plug_room"].intersect(box(LEGS[1]["x"][1] + 0.5, 400, -400, 400, -100, 200))
+        _pr = inner["pi_plug_room"].BoundingBox()
+        check("Pi's own plug room beside its sockets (Ethernet and USB plugs must be right-angle and fit in it)", _pr.xmax - _pr.xmin >= 18.0, f"{_pr.xmax - _pr.xmin:.1f} mm long, x {_pr.xmin:.1f} to {_pr.xmax:.1f}; drawn plugs 17.8")
     inner.update({"board_" + k.split("__")[1]: v for k, v in brd.items()})
     cab = {}
     if VAR_V and not VAR_W:
         cab = KR.cables_u4(dict(t=BRD_D0 + 1.6, ylow=BRD["y"][0], a_half=A_HALF, wall=WALL, port_d=PORT_D, port_y=PORT_Y, port_l=PORT_L, dock=(DOCK["y"][0], DOCK["y"][1], DOCK["d"]),
-                                tunnel_y0=PV.TUNNEL["y0"] - WALL, pack_top=BAT["y"][1], rise=PI_RISE, usb_d=USB_D))
+                                tunnel_y0=PV.TUNNEL["y0"] - WALL, pack_top=BAT["y"][1], rise=PI_RISE, usb_d=USB_D, pi_dx=PI_SHIFT - 23.0))
         refs.update({k.replace("__", "__cab_", 1): v for k, v in cab.items()})
     inner["battery"] = bar["blue__bar_pack"] if not VAR_U else KR.fuse([v for k, v in bar.items() if "lfh_pack" in k])
     t = BRD_D0 + 1.6
@@ -595,7 +600,7 @@ def main():
             if "mc4_cable" not in k and v > 0.5:
                 hit[k] = round(v, 1)
             for a2, tt in inner.items():
-                if a2 in ("pi_plug_room",) or (k.endswith("eth_plug") and a2.startswith("pi_")) or (k.endswith("gpio_socket") and a2.startswith("pi_")) or (k.endswith("plugs_lower_edge") and a2 == "board_board_headers") or (k.endswith("plug_pv") and a2 == "board_board_headers"):
+                if a2 in ("pi_plug_room",) or (k.endswith(("eth_plug", "pi_usb_plug")) and a2.startswith("pi_")) or (k.endswith("gpio_socket") and a2.startswith("pi_")) or (k.endswith("plugs_lower_edge") and a2 == "board_board_headers") or (k.endswith("plug_pv") and a2 == "board_board_headers"):
                     continue
                 v2 = BA.vol_common(sld, tt)
                 if v2 > 0.5:
