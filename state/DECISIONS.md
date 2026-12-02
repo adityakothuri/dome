@@ -247,3 +247,9 @@ Status: NOT REACHED
 Status: NOT REACHED
 ## HUMAN GATE 3  (target Dec 8)
 Status: NOT REACHED
+
+## D-024 (2026-12-01): battery packs must not charge each other (Adi, direct)
+Adi, 1 Dec 2026, in answer to the reference-design finding that the LM74502 does not block reverse current (`state/refs/VENDOR_REFERENCE_DESIGNS.md`, check 2): "yeah i dont want battery packs charging eachother."
+What it changes: the battery A input stages (B03, and the second stage proposed in `calcs/two_pack_a.md`) and the dock ports (B04) may not let current flow from one pack into another. The same packs still have to be charged from the charger, so a plain ideal diode per pack is not enough on its own.
+Status: requirement recorded. The circuit that meets it is NOT chosen: `state/calcs/pack_isolation.md` (owed) compares the options with numbers. No netlist change until Adi approves one.
+Also asked the same day: an expert critic agent (`dome_a_board/.claude/agents/pcb-critic.md`) and a project skill for the KiCad tools (`dome_a_board/.claude/skills/dome-kicad/SKILL.md`); reference-design studies (F-76).
