@@ -2,9 +2,12 @@
 """Trace width for every power net class at 20 C rise. Writes trace_widths.md.
 
 Formula: IPC-2221B, I = k * dT^0.44 * A^0.725 (A in mil^2; k = 0.048 outer, 0.024 inner).
-The requirement names IPC-2152. I do not have the IPC-2152 charts (paid standard), so this file uses
+The requirement names IPC-2152. I do not have the IPC-2152 charts (paid standard), so this file STILL uses
 the older IPC-2221 formula, which is the more conservative of the two for inner layers and for
-boards with copper planes. Stated in the .md; a 2152 chart check is an open item.
+boards with copper planes. Stated in the .md; the IPC-2152 chart check is OWED (open item).
+Rows revised 2026-12-01: the two Starlink boost rows are gone (D-022: no boost, the dish runs from the
+switched battery bus); rows added for the Starlink path, the 12 A load bus and every `i` value in
+state/intent/_shared.yaml and the block files that had no row. Formula unchanged.
 Copper thickness: from the board file's stack-up (kicad/dome-a-core/dome-a-core.kicad_pcb):
 outer 0.035 mm, inner 0.0152 mm. 2 oz outer (0.070 mm) shown as an option.
 """
@@ -17,28 +20,46 @@ def width_mm(i, t_mm, outer):
     return a_mil2 / (t_mm / 0.0254) * 0.0254
 
 NETS = [  # net class, design current A, where the number comes from
-    ("VBAT bus, hub to ports (A + two B packs feeding loads)", 15.0, "SPEC 1.1: battery-side copper rated 15 A"),
-    ("Battery A lead to hub", 7.0, "pack protection limit 7 A (CAD_SYNC exchange 7)"),
-    ("B port, each", 12.0, "hardware trip level, upper bound (calcs/port_switch.md, in progress)"),
+    ("VBAT bus, hub to ports (A + two B packs feeding loads): VBAT_SYS, BAT_BANK, GND", 15.0, "SPEC 1.1: battery-side copper rated 15 A; intent/_shared.yaml i = 15"),
+    ("Load bus after the load disconnect: VLOAD, HUB_LD_SRC", 12.0, "intent/_shared.yaml VLOAD i = 12, B03 HUB_LD_SRC i = 12 (not re-derived for the Starlink let-through, CRITIC 2026-12-02 M3)"),
+    ("Battery A lead to hub", 7.0, "pack protection limit 7 A (CAD_SYNC exchange 7); superseded by the 7.3 A row below (D-015)"),
+    ("Battery A lead, pack + to the fuse: BATA_P", 7.3, "B03 BATA_P i = 7.3 (pack limit, D-015)"),
+    ("Battery A after the fuse: BATA_F, HUB_RB_SRC", 10.0, "B03 net i = 10 (fuse rating)"),
+    ("B port, each (earlier upper bound)", 12.0, "hardware trip level, upper bound (calcs/port_switch.md, in progress); the block nets now carry i = 7.0, next row"),
+    ("B port, each: P1 / P2 _PORT, _SH, _SRC", 7.0, "B04 net i = 7.0 (wing pack limit, D-018)"),
     ("Charger output to hub", 8.0, "8 A charge ceiling (SPEC)"),
+    ("Charger output: CHG_OUT, CHG_BAT", 8.5, "B01 net i = 8.5 (8.44 A worst-case ICHG ceiling)"),
+    ("Charger switch nodes: CHG_SW1, CHG_SW2 (rms)", 8.2, "B01 net i = 8.2 (8.14 A rms, srp1265a.md section 8)"),
     ("Charger switch nodes and inductor", 13.2, "required saturation current (calcs/charger_bq25756.md)"),
-    ("PV input", 7.3, "input current limit maximum (calcs/charger_bq25756.md)"),
-    ("Starlink boost input", 7.5, "66 W at 9.2 V with 95 % efficiency, rounded up [calc]"),
+    ("PV input: PV_CONN_P, PV_POS, PV_NEG, CHG_VIN", 7.3, "input current limit maximum (calcs/charger_bq25756.md); B02 / B01 net i = 7.3"),
+    ("Starlink path, continuous: VLOAD branch, SL_CD, SL_SNS, SL_VIN, SL_OUT", 5.0, "5.00 A continuous design load, 60 W at 12.0 V (calcs/starlink_direct.md 3.2)"),
+    ("Starlink path, breaker maximum (let-through the copper must survive)", 10.4, "B12 net i = 10.4, breaker maximum (calcs/starlink_direct.md 3.2); 14.6 A for up to 1.61 ms is not a steady-state case"),
     ("Load bus to Pi buck", 2.7, "25.5 W / 0.94 / 10.5 V, rounded up [calc]"),
-    ("Pi 5.1 V rail", 5.0, "SPEC"),
-    ("Starlink 30 V rail", 2.2, "SPEC"),
+    ("Pi buck switch node: PI_SW (peak)", 6.3, "B10 net i = 6.3 (6.27 A normal worst peak; 11.0 A in a fault)"),
+    ("Pi 5.1 V rail: PI_5V_BUCK, PI_5V_ANODE, +5V_PI", 5.0, "SPEC; intent/_shared.yaml +5V_PI i = 5"),
     ("Spare 12 V output, each", 3.4, "TPS16630 limit setting (F-17)"),
-    ("Always-on 3.3 V", 0.15, "ASSUMED peak"),
+    ("Spare output, each: SP1_OUT, SP2_OUT", 3.7, "B13 net i = 3.7 (3.66 A highest current-limit value)"),
+    ("AudioMoth USB supply: AM_VBUS", 0.57, "B14 net i = 0.57 (IOS maximum)"),
+    ("Always-on regulator switch node: AON_SW", 0.5, "B07 net i = 0.5 (IC rating)"),
+    ("Charger input damper: CHG_VIN_DAMP (DNP)", 0.3, "B01 net i = 0.3"),
+    ("MCU core: MCU_DVDD, MCU_VREG_LX", 0.2, "B08 net i = 0.2 (regulator maximum, DS p.18)"),
+    ("Env sensor supply: ENV_3V3", 0.16, "B16 net i = 0.16 (IOS maximum)"),
+    ("Always-on 3.3 V: +3V3_AON, AON_3V3_REG", 0.15, "ASSUMED peak; intent/_shared.yaml i = 0.15"),
+    ("Small supplies: CHG_REGN, CHG_DRV_SUP, AON_VIN, AON_PV_K", 0.07, "B01 / B07 net i = 0.07"),
+    ("Nets of 0.01 A or less: PI_3V3, MCU_RTC_CELL, MCU_VREG_AVDD, MCU_ADC_AVDD, MCU_USB_VBUS, MCU_RTC_VBACKUP", 0.01, "block net i <= 0.01"),
 ]
 L = ["# Trace widths for power nets, 20 C rise\n",
      "Generated by `state/calcs/trace_widths.py`. Formula IPC-2221B (I = k x dT^0.44 x A^0.725). "
-     "**The requirement asks for IPC-2152; I do not have its charts, so these are IPC-2221 widths, which are wider (more conservative) for inner layers. Open item: check the three largest nets against an IPC-2152 chart.** "
+     "**The requirement asks for IPC-2152; I do not have its charts, so these are STILL IPC-2221 widths, which are wider (more conservative) for inner layers. The IPC-2152 check is OWED: check the three largest nets against an IPC-2152 chart.** "
+     "Rows revised 2026-12-01: Starlink boost rows removed (D-022), Starlink path at 5.00 A continuous and at the 10.4 A breaker maximum added, a row for every current in `state/intent/_shared.yaml` and the block net `i` fields. Formula unchanged. Widths under 1 mm are shown to 0.01 mm; the fab minimum track applies below that. "
      "Copper thickness is read from the board file's stack-up: outer 0.035 mm, inner 0.0152 mm.\n",
      "| Net class | Design current | Source | Outer 1 oz | Outer 2 oz | Inner 0.0152 mm | How it will be built |", "|---|---|---|---|---|---|---|"]
 for name, i, src in NETS:
     o1, o2, inn = width_mm(i, 0.035, True), width_mm(i, 0.070, True), width_mm(i, 0.0152, False)
     how = "poured shapes on the top layer, doubled on the bottom layer with via stitching" if i >= 7 else ("pour or wide track on an outer layer" if i >= 2 else "0.3 mm track or wider")
-    L.append(f"| {name} | {i:g} A | {src} | {o1:.1f} mm | {o2:.1f} mm | {inn:.0f} mm | {how} |")
+    w = lambda x: f"{x:.2f} mm" if x < 1 else f"{x:.1f} mm"
+    wi = lambda x: f"{x:.2f} mm" if x < 1 else (f"{x:.1f} mm" if x < 10 else f"{x:.0f} mm")
+    L.append(f"| {name} | {i:g} A | {src} | {w(o1)} | {w(o2)} | {wi(inn)} | {how} |")
 L += ["",
       "## What this says",
       f"- 15 A on one outer 1 oz layer needs about {width_mm(15, 0.035, True):.0f} mm of width; split over top and bottom it is about {width_mm(7.5, 0.035, True):.0f} mm on each. The hub region is 20 mm wide, so the bus fits as short poured shapes, not as tracks.",
@@ -47,4 +68,4 @@ L += ["",
       "- Vias: current per via is not calculated here; it needs the finished-hole plating thickness from JLCPCB's capability page (not on disk). Rule until then: at least one 0.3 mm via per ampere on any layer change of a power net, to be replaced by a calculated number in the placement iteration.",
       ]
 (pathlib.Path(__file__).parent / "trace_widths.md").write_text("\n".join(L) + "\n")
-print("\n".join(L[3:18]))
+print("\n".join(L[3:5 + len(NETS)]))
