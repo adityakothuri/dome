@@ -1,3 +1,53 @@
+# Packing, Round 17 (1 Dec 2026): outline V6 read from the frozen board_envelope_v5.json. NO PASS: FAIL at D = 94 (6 of 34), 96 and 98 (5 of 34 each). No smallest D
+
+Status in one line: **`layout_V6_D96.json` FAILS `inside`, `corridors`, `returns`, `flow`, `shared nets` (29 of 34 pass); D 98 fails the same five; D 94 fails those and `routes` (28 of 34). Every one of the 16 power buses is drawn at D 96 and 98 for the first time on the enclosure's outline (16b: 12); at D 94 the bank feed of port 2 is not. Three of the failures are not placement slips and no depth cures them (R17.2 items 1 to 3). The run was STOPPED at the end of the three final runs: free disk fell to 243 MB (limit 400), so the position list and the seeded-fault script were NOT made and nothing was tuned further. Nothing placed in KiCad. Not reviewed. Nothing committed.** [calc] = checker arithmetic.
+
+Files: `scripts/make_outline_v6.py` (new; edges and the 14 posts READ from `dome_cad/v2/pcb_envelope/board_envelope_v5.json`), `state/placement/outline_V6.json`; `scripts/floorplan_gen_v6.py` (new; own bus list); `state/placement/layout_V6_D94.json`, `_D96`, `_D98`; `out/V6_D94_check.txt`, `_D96`, `_D98`; `out/floorplan_V6_D94.svg` (and 96, 98). No checker script was changed (`floorplan_pack.py`, `pack_checks5.py`, `pack_checks6.py`, `outline.py` untouched, so G2 was not re-run). No module file was changed. V4 / V5 files untouched (`scripts/floorplan_gen_v5.py` was rewritten byte-identical by a no-op `sed`: its date changed, its text did not).
+NOT made: `out/V6_positions.txt`, `scripts/pack_seed_faults_v6.py`, `out/seeded_faults_V6.txt` (no passing layout: 0 of 0), a D search below 94. `scripts/v4_report.py state/placement/layout_V6_D96.json > out/V6_positions.txt` makes the list when disk allows.
+
+## R17.1 Result [calc, check files]
+
+| D | Board mm2 | Boxes (with top buses) | RESULT line |
+|---|---|---|---|
+| 94 | 22 009 | 59.7 % (67.3 %) | `RESULT V6_D94: FAIL (inside, corridors, returns, flow, shared nets, routes)` |
+| 96 | 22 357 | 58.7 % (67.4 %) | `RESULT V6_D96: FAIL (inside, corridors, returns, flow, shared nets)` |
+| 98 | 22 705 | 57.8 % (66.3 %) | `RESULT V6_D98: FAIL (inside, corridors, returns, flow, shared nets)` |
+
+Cured against 16b: `stretch` (Pi plug room 28.4 from the leg edge), `fields`, PV_POS drawn inside its limit (63.5 mm at 7.0 mm, 4.46 mohm of 4.75), VBAT_SYS inside its limit by DOUBLING (61.0 mm at 4.0 on top 7.49 mohm in parallel with 54.2 mm at 5.0 on the bottom 5.33 mohm = 3.11 of 4.21, joined by a via field at each end), BATA2 (23.0 mm at 3.5, 3.23 of 3.39), SL_VIN and VLOAD_PI drawn, the +5V_PI return drawn, the service USB pair drawn (on the bottom next to inner 2), the 0.04 mm capacitor slip.
+Passing at D 96: modules, depth, overlap, stretch, screws, reach (43.5 mm), rests, pedestal, lid blocks, bosses, access, under, ground, zones, leads (all seven), fields, under bus, quiet lanes, spacing, channels, metal, posts, under parts, lid steps, pads, lanes, balance (A1 11.08 / A2 15.87 mohm round trip, worst share 57.8 %, limit 64), routes, heights.
+Buses at D 96: PV_CONN_P 35.0 mm at 4.25; PV_NEG 3.5 mm; PV_POS 63.5 at 7.0; VBAT_SYS as above; BATA 14.2 at 3.0; BATA2 23.0 at 3.5; BANK_A1 5.8; BANK_A2 12.8 at 3.0; BAT_BANK_P1 32.0 at 6.25 (2.52 mohm); BAT_BANK_P2 39.2 at 6.75 (2.86); PORT1 6.2; PORT2 12.2 at 6.75 (0.89 of 1.21); VLOAD_SL 24.5 at 4.0; SL_VIN 62.8 at 8.5 ON THE BOTTOM with two top stubs (4.5 and 3.5 mm); VLOAD_PI 103.8 at 4.75 IN INNER 2 (24.72 mohm of 36.86) with a 7.5 mm top stub; 5V_PI 27.8 at 6.0 top + 24.8 at 6.0 bottom.
+Flow WARNINGS (D-023): 10 at each depth. Worst at D 96: 'PV to battery A2' 38 mm back on Xb and 97 on Yb (path 395 mm for 130 straight), 'PV to battery A' 29 / 97, 'battery A2 to Starlink' 60 / 68, 'battery A2 to the Pi' 53 / 61.
+
+Lower stretch (Xb, all Mini-Fit, mating -Yb): dock R 74.45..80.85, [port 1 beside it 80.85..99.25], battery 1 99.35..109.61, battery 2 112.11..122.37, Starlink group 124.87..139.55, dock L 140.55..146.95. Gaps between courtyards: battery 1 to battery 2 2.5 mm, battery 2 to Starlink 2.5 mm, Starlink to dock L 1.0 mm; dock R to battery 1 18.5 mm. The 3 mm finger room is NOT met (2.5): the right end of the row is set by the charger (Xb 75.14) plus a 5.7 mm gap for the charger output, not by the stretch, so the 5 mm the Pi move gave is not usable by this arrangement (Xb 68.5..74.45 of the stretch is empty). Pi harness header (Micro-Fit 14): left leg inner edge, Yb -51.5..-25.34, mating -Xb. PV header (Mini-Fit 6): right leg top edge, Xb -12.21..2.6, mating +Yb.
+
+## R17.2 What is short, by failing check
+
+1. `inside` (all D): "conn_pv reaches 0.50 mm past the allowed area". The frozen file cuts the band corner from Yb 0 (edges (0, 0.5)-(0, 0)-(2.6, 0)-(2.6, 24)); the leg's top edge at Yb 0.5 ends at Xb 0. The header as agreed in exchange 69 (Xb -12.3..2.6, face on Yb 0.5) therefore hangs 0.5 mm off the board over Xb 0..2.6. Cure is the enclosure's: 1.3 mm2 of board at Xb 0..2.6, Yb 0..0.5. With the header slid back inside Xb 0 its outer pin is again 2 mm from the leg's edge and PV + has no way out (16b item 2). The check was NOT changed.
+2. `flow` PV_CONN_P: 4.05 mohm (35.0 mm at 4.25 mm), target 2.38 (15 mm). PV + is the header's OUTER pin (Xb -10.35..-7.65) with an unused pin behind it and one beside it: the strip has to leave toward the leg's edge (4.8 mm of copper room), go down past the back row and back under the header. With the PV block behind the header instead (G2's way, about 18 mm) protected PV leaves the block's far end and is about 107 mm to the charger (11 mm of 87 V copper for 4.75 mohm). Not both. Needs the PV pins swapped in the plug (PV + on the inner pin, a netlist / harness decision) or the charger's PV end within 30 mm of the leg.
+3. `flow` Starlink round trip: 25.28 mohm at D 96 / 98 (12.43 out + 12.85 back), limit 15.0; 45.59 at D 94. The bar's load exit is on its top edge (Yb 86), the Starlink link is under stage 2 (Yb 32): 54 mm apart in Yb with the stages between, and the feed must cross the bank feed of port 2 (so it is on the bottom). Copper inside the modules is about 5.5 mohm of the 15 (G2's figure); at the lengths drawn (24.5 + 62.8 + 8 mm, returns the same) the limit needs about 7 mm of strip everywhere and 12 mm returns. Best case estimated about 17 mohm; the returns were not tuned (GND_VLOAD_SL is still 2.5 mm). Structural on this outline: all five plugs on one 78.5 mm edge with a port beside each dock header.
+4. `corridors` / `routes` at D 94: BAT_BANK_P2 not drawn. Above stage 2 the stack is stage top 62.42 + bank node strip 3.0 + port-2 feed 6.25 to 6.75 + switch 14.5 = 87.1 to 87.6; under the notches the board allows 85.25 at D 94: about 2 mm short. Drawn at D 96 (switch at Yb 72.6..87.1, 0.15 mm spare).
+5. `flow` returns: +5V_PI return 2.23 mohm (limit 2.0; 35.5 mm at 18 mm in inner 1; +5V_PI out is inside its limit); return drops over budget on 'PV to battery A' 169 mV of 145, 'PV to battery A2' 183 of 145, 'battery A to the Pi' 181 of 159. `returns`: BAT_BANK_P2 has no return at D 96 / 98 (found in two earlier orders of the return list, lost in the final one: a ground return blocks a later ground return on the same layer in the generator); bottom ground fill cut into 2 to 4 regions by bottom lanes (the large one plus 96 to 325 mm2).
+6. `corridors` / `shared nets`: lanes TS 119 mm and L_ts2_ntc2 308 mm for headers 13 to 16 mm apart, L_sht_shared 299 mm (limit 1.5 x + 10); no lane for I2C_PI (2 nets), the port reference lines (9 nets), I2C_A to the bar. Wide bottom returns and the inner-2 Pi load bus were drawn before the lanes; not tuned.
+
+## R17.3 Outline V6 against board_envelope_v5.json, posts, rests
+
+Edges: `outline_V6.json` is generated from the file's 38 edges (13 rectangles, 22 008.6 mm2 at D 94; the file says 22 009). The first V6 of this round was typed with the cut from Yb 0.5 (1.3 mm2 more); that is the only difference found and it is gone. Typed, not in the file as data: plug edges (stretch 68.5..147 room 29.6; leg edge Yb -52..-1 room 28.4; PV edge declared to Xb 2.6 although the file's Yb 0.5 edge ends at Xb 0), neighbours (Pi stack 5 mm toward low Xb, heat post Xb 96..113), J1402 lead point (147, -3), vent, MC4 body box.
+Posts, differences from the file's 14: (6.5, 28) -> (14.2, 14.0); (170.5, 12) -> (179.0, 44.5); (118, 90.5) -> (108, D-3.5); (71.5, 31.5) -> (72.0, 31.5); (107, 29.5) -> (108.5, 30.0). The other nine as in the file ((170.5, 80) and the 90.5 row move with D as D-14 and D-3.5). None added.
+Rests proposed by the generator: R1 (132.37, 25.45) for the Starlink group, R2 (-4.71, -10.75) for the PV header.
+
+## R17.4 Assumptions and build-access remarks
+
+- No latch finger room: 2.5 mm between battery 1, battery 2 and Starlink, 1.0 mm between Starlink and dock L.
+- Service USB-C is in the right leg, 100 mm of pair to the MCU on the bottom layer; programming and test points have no free edge on the stretch.
+- The strip between the battery headers and the stages (Yb 25.3..36.9) holds both battery leads, the post (108.5, 30) and a rest: hand-solder access to the header back rows is from above only.
+- Heat post entered against the whole plug room (stricter); tails to 2.8 mm not tested; the 150 mm Pi-USB cable length is the enclosure's and not tested; the Pi move rests on an 18 mm right-angle USB plug with no part number (exchange 69).
+
+## R17.5 Not done
+
+A passing layout; D below 94; seeded faults; `out/V6_positions.txt`; tuning of returns and lanes after the first full runs; a second arrangement (charger turned 90 with the hub against it was worked on paper only: it shortens VBAT_SYS to about 31 mm but leaves the PV and Starlink items as they are).
+
+---
+
 # Packing, Round 16b (1 Dec 2026): first checker runs on outline V5. FAIL at D = 94, 96 and 98 (7 of 34 checks each). No smallest D
 
 Status in one line: **`layout_V5_D94.json` (outline V5 = envelope v4 + CAD_SYNC exchanges 64 and 66; Pi harness header on the left leg, G2's hub with five headers on the lower stretch, `conn_starlink_dir`) FAILS `inside`, `stretch`, `corridors`, `returns`, `flow`, `fields`, `shared nets`; 27 of 34 pass. D = 96 and 98 fail the same seven. 12 of the 16 power buses are drawn (round 15: 6). Two of the failures cannot be cured by placement (R16b.2 items 1 and 2). Nothing placed in KiCad. Not reviewed. Nothing committed. This section supersedes "Round 16" below (written before any run).**
