@@ -1150,11 +1150,16 @@ components:
     value: 22 uF 25 V X7R 1210
   C801:
     block: B8
+    ds: state/datasheets/cl05a475mp5nrnc.md
+    lcsc: C23733
+    note: '10 V instead of the guide''s 6.3 V (HW p.21, p.23) for the 50 % rule: 3.47 V = 34.7 %. DS p.402, p.413: CIN at least 4.7 uF, 50 mohm max. Typical capacitance
+      left at 3.3 V: 1.73 uF (-63.2 %, Samsung DC-bias curve; cl05a475mp5nrnc.md concern 1): the guide gives no effective minimum. JLC Basic, stock 4,589,610 (2026-12-01)'
+    part: CL05A475MP5NRNC
     pins:
     - 1
     - 2
     role: VREG_VIN input capacitor (HW C6)
-    value: 4.7 uF 0402 6.3 V X5R 20%
+    value: 4.7 uF 0402 10 V X5R 20%
   C802:
     block: B8
     pins:
@@ -1164,11 +1169,15 @@ components:
     value: 4.7 uF 0402 6.3 V X5R 20%
   C803:
     block: B8
+    ds: state/datasheets/cl05a475mp5nrnc.md
+    lcsc: C23733
+    note: 'as C801. HW p.8: 33 ohm and 4.7 uF. With 1.73 uF left at 3.3 V the R801 / C803 corner is about 2.8 kHz instead of 1.0 kHz nominal [calc]'
+    part: CL05A475MP5NRNC
     pins:
     - 1
     - 2
     role: VREG_AVDD filter capacitor (HW C9)
-    value: 4.7 uF 0402 6.3 V X5R 20%
+    value: 4.7 uF 0402 10 V X5R 20%
   C804:
     block: B8
     pins:
@@ -3410,18 +3419,21 @@ components:
     value: 10k 1% 0402
   R1801:
     block: B8
+    note: Rd = 5.1 k to GND, one resistor per CC pin; +/-10 % or better (USB Type-C spec R2.0 p.236 Table 4-25, p.170; usb_type_c_rd.md). 0.8 mW at the 2.04 V pin
+      maximum [calc]. JLC C25905 (Basic, stock 4,611,219 on 2026-12-01)
     pins:
     - 1
     - 2
     role: CC1 pull-down (Rd) for a device-only receptacle
-    value: TBD (USB Type-C Rd; no source in the repo), 0402
+    value: 5.1k 1% 0402
   R1802:
     block: B8
+    note: as R1801 (usb_type_c_rd.md)
     pins:
     - 1
     - 2
     role: CC2 pull-down (Rd) for a device-only receptacle
-    value: TBD (USB Type-C Rd; no source in the repo), 0402
+    value: 5.1k 1% 0402
   R1803:
     block: B8
     pins:
@@ -4015,11 +4027,15 @@ components:
     value: 33R 1% 0402
   R802:
     block: B8
+    note: 'Pico 2 value: ''R-C filter (201 ohm into 2.2 uF)'' (pico-2-datasheet.pdf p.15); no value in the RP2350 datasheet or guide (DS p.970, p.402). Drop 28 mV
+      at 142 uA typ (DS p.1345), 36 mV with the temperature sensor on (DS p.970): 3.099 V at the pin with the rail at 3.135 V, limit 2.97 V (DS p.402) [calc]. Corner
+      7.96 kHz with C817 100 nF alone [calc]. The ADC reference sits about 1 % under the rail and moves with ADC current: calibrate in firmware. JLC C25087 (Basic,
+      stock 1,329,742)'
     pins:
     - 1
     - 2
     role: ADC_AVDD series filter resistor, +3V3_AON to pin 59
-    value: 'TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342), 0402'
+    value: 200R 1% 0402
   R803:
     block: B8
     pins:
