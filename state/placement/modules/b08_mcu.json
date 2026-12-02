@@ -249,7 +249,7 @@
     },
     {
      "n": "25",
-     "net": "SL_BOOST_EN",
+     "net": "SPARE_GPIO24",
      "x": 12.115,
      "y": 6.765,
      "w": 0.2,
@@ -258,7 +258,7 @@
     },
     {
      "n": "26",
-     "net": "SL_PG",
+     "net": "SPARE_GPIO25",
      "x": 12.515,
      "y": 6.765,
      "w": 0.2,
@@ -276,7 +276,7 @@
     },
     {
      "n": "28",
-     "net": "SP1_EN",
+     "net": "SPARE_GPIO27",
      "x": 13.315,
      "y": 6.765,
      "w": 0.2,
@@ -348,7 +348,7 @@
     },
     {
      "n": "36",
-     "net": "SP2_EN",
+     "net": "SPARE_GPIO28",
      "x": 16.515,
      "y": 6.765,
      "w": 0.2,
@@ -357,7 +357,7 @@
     },
     {
      "n": "37",
-     "net": "SP_FLT_N",
+     "net": "SPARE_GPIO29",
      "x": 16.915,
      "y": 6.765,
      "w": 0.2,
@@ -384,7 +384,7 @@
     },
     {
      "n": "40",
-     "net": "ENV_EN",
+     "net": "SPARE_GPIO32",
      "x": 18.115,
      "y": 6.765,
      "w": 0.2,
@@ -537,7 +537,7 @@
     },
     {
      "n": "57",
-     "net": "SP1_IMON",
+     "net": "SPARE_GPIO46",
      "x": 19.265,
      "y": 14.315,
      "w": 0.8,
@@ -546,7 +546,7 @@
     },
     {
      "n": "58",
-     "net": "SP2_IMON",
+     "net": "SPARE_GPIO47",
      "x": 19.265,
      "y": 14.715,
      "w": 0.8,
@@ -976,7 +976,7 @@
   },
   {
    "ref": "C806",
-   "part": "4.7 uF 0402 6.3 V X5R 20%",
+   "part": "CL05A475MP5NRNC",
    "kind": "C0402",
    "dnp": false,
    "w": 1.0,
@@ -1354,7 +1354,7 @@
   },
   {
    "ref": "C801",
-   "part": "4.7 uF 0402 6.3 V X5R 20%",
+   "part": "CL05A475MP5NRNC",
    "kind": "C0402",
    "dnp": false,
    "w": 1.0,
@@ -1396,7 +1396,7 @@
   },
   {
    "ref": "C802",
-   "part": "4.7 uF 0402 6.3 V X5R 20%",
+   "part": "CL05A475MP5NRNC",
    "kind": "C0402",
    "dnp": false,
    "w": 1.0,
@@ -1522,7 +1522,7 @@
   },
   {
    "ref": "C803",
-   "part": "4.7 uF 0402 6.3 V X5R 20%",
+   "part": "CL05A475MP5NRNC",
    "kind": "C0402",
    "dnp": false,
    "w": 1.0,
@@ -2599,7 +2599,7 @@
   },
   {
    "ref": "R802",
-   "part": "TBD (no sourced value; 0R until calculated: ADC_AVDD must stay >= 2.97 V, DS p.1342), 0402",
+   "part": "200R 1% 0402",
    "kind": "R0402",
    "dnp": false,
    "w": 1.0,
@@ -2640,6 +2640,48 @@
    "pad_flag": ""
   },
   {
+   "ref": "C822",
+   "part": "2.2 uF 0402 10 V X5R 20%",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 22.745,
+   "y": 14.295,
+   "rot": 0,
+   "side": "top",
+   "why": "E side: 3.3 V bulk, ADC_AVDD series resistor near pin 59, DVDD and spare-GPIO pads, UART pads with their ground pad",
+   "role": "ADC_AVDD filter capacitor, the 2.2 uF of the Pico 2 filter that R802 is copied from",
+   "pads": [
+    {
+     "n": "1",
+     "net": "MCU_ADC_AVDD",
+     "x": 22.265,
+     "y": 14.295,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 23.225,
+     "y": 14.295,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
    "ref": "TP802",
    "part": "",
    "kind": "TP",
@@ -2652,7 +2694,7 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 23.085,
+   "x": 24.905,
    "y": 13.505,
    "rot": 0,
    "side": "top",
@@ -2662,7 +2704,7 @@
     {
      "n": "1",
      "net": "MCU_DVDD",
-     "x": 23.085,
+     "x": 24.905,
      "y": 13.505,
      "w": 1.5,
      "h": 1.5,
@@ -2685,8 +2727,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 25.585,
-   "y": 13.505,
+   "x": 23.085,
+   "y": 11.005,
    "rot": 0,
    "side": "top",
    "why": "E side: 3.3 V bulk, ADC_AVDD series resistor near pin 59, DVDD and spare-GPIO pads, UART pads with their ground pad",
@@ -2695,8 +2737,8 @@
     {
      "n": "1",
      "net": "PORT1_ARM",
-     "x": 25.585,
-     "y": 13.505,
+     "x": 23.085,
+     "y": 11.005,
      "w": 1.5,
      "h": 1.5,
      "th": false
@@ -2718,7 +2760,7 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 23.085,
+   "x": 25.585,
    "y": 11.005,
    "rot": 0,
    "side": "top",
@@ -2728,7 +2770,7 @@
     {
      "n": "1",
      "net": "PORT2_ARM",
-     "x": 23.085,
+     "x": 25.585,
      "y": 11.005,
      "w": 1.5,
      "h": 1.5,
@@ -2751,8 +2793,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 25.585,
-   "y": 11.005,
+   "x": 23.085,
+   "y": 8.505,
    "rot": 0,
    "side": "top",
    "why": "E side: 3.3 V bulk, ADC_AVDD series resistor near pin 59, DVDD and spare-GPIO pads, UART pads with their ground pad",
@@ -2761,8 +2803,8 @@
     {
      "n": "1",
      "net": "DBG_UART_TX",
-     "x": 25.585,
-     "y": 11.005,
+     "x": 23.085,
+     "y": 8.505,
      "w": 1.5,
      "h": 1.5,
      "th": false
@@ -2784,7 +2826,7 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 23.085,
+   "x": 25.585,
    "y": 8.505,
    "rot": 0,
    "side": "top",
@@ -2794,7 +2836,7 @@
     {
      "n": "1",
      "net": "DBG_UART_RX",
-     "x": 23.085,
+     "x": 25.585,
      "y": 8.505,
      "w": 1.5,
      "h": 1.5,
@@ -2817,8 +2859,8 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
    "size_flag": "",
-   "x": 25.585,
-   "y": 8.505,
+   "x": 23.085,
+   "y": 6.005,
    "rot": 0,
    "side": "top",
    "why": "E side: 3.3 V bulk, ADC_AVDD series resistor near pin 59, DVDD and spare-GPIO pads, UART pads with their ground pad",
@@ -2827,8 +2869,8 @@
     {
      "n": "1",
      "net": "GND",
-     "x": 25.585,
-     "y": 8.505,
+     "x": 23.085,
+     "y": 6.005,
      "w": 1.5,
      "h": 1.5,
      "th": false
@@ -3088,6 +3130,270 @@
    ],
    "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
    "pad_flag": ""
+  },
+  {
+   "ref": "TP805",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 28.03,
+   "y": 23.235,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: test pads of the eight spare GPIO (netlist of 2 Dec), in free places inside the module box",
+   "role": "test pad spare GPIO24",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SPARE_GPIO24",
+     "x": 28.03,
+     "y": 23.235,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP806",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 25.53,
+   "y": 23.235,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: test pads of the eight spare GPIO (netlist of 2 Dec), in free places inside the module box",
+   "role": "test pad spare GPIO25",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SPARE_GPIO25",
+     "x": 25.53,
+     "y": 23.235,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP807",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 28.03,
+   "y": 20.735,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: test pads of the eight spare GPIO (netlist of 2 Dec), in free places inside the module box",
+   "role": "test pad spare GPIO27 (was SP1_EN)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SPARE_GPIO27",
+     "x": 28.03,
+     "y": 20.735,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP808",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 25.53,
+   "y": 20.735,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: test pads of the eight spare GPIO (netlist of 2 Dec), in free places inside the module box",
+   "role": "test pad spare GPIO28 (was SP2_EN)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SPARE_GPIO28",
+     "x": 25.53,
+     "y": 20.735,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP809",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 23.03,
+   "y": 23.235,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: test pads of the eight spare GPIO (netlist of 2 Dec), in free places inside the module box",
+   "role": "test pad spare GPIO29 (was SP_FLT_N)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SPARE_GPIO29",
+     "x": 23.03,
+     "y": 23.235,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP810",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 28.03,
+   "y": 18.235,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: test pads of the eight spare GPIO (netlist of 2 Dec), in free places inside the module box",
+   "role": "test pad spare GPIO32 (was ENV_EN)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SPARE_GPIO32",
+     "x": 28.03,
+     "y": 18.235,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP811",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 23.03,
+   "y": 20.735,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: test pads of the eight spare GPIO (netlist of 2 Dec), in free places inside the module box",
+   "role": "test pad spare GPIO46 / ADC6 (was SP1_IMON)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SPARE_GPIO46",
+     "x": 23.03,
+     "y": 20.735,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP812",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 25.53,
+   "y": 18.235,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: test pads of the eight spare GPIO (netlist of 2 Dec), in free places inside the module box",
+   "role": "test pad spare GPIO47 / ADC7 (was SP2_IMON)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SPARE_GPIO47",
+     "x": 25.53,
+     "y": 18.235,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
   }
  ],
  "decoupling": [
@@ -3316,7 +3622,7 @@
   "h": 25.24,
   "area_mm2": 757.8
  },
- "courtyard_area_sum_mm2": 393.7,
+ "courtyard_area_sum_mm2": 445.4,
  "max_height": {
   "mm": 2.16,
   "part": "U802",

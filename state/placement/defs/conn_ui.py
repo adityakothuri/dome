@@ -96,26 +96,7 @@ def ui():
     g.need("J1401 at the end where the AudioMoth lead arrives; J1402 takes the USB data cable from a Pi USB socket; 7.3 mm mated height, finger room above.")
     g.note("C1403 = 10TPB150ML (proposed 30 Nov), 7343 case 2.8 mm high.")
     out.append(g)
-    # ---- env sensor port
-    g = Module("ui_env", "B16", "Env sensor port: lead header, ESD, I2C isolator, 3.3 V switch")
-    g.at("J1601", 0, 0, 0, "env sensor lead header, top entry, at the module's N end")
-    j = g.rect("J1601")
-    area = (j[0], j[3] - 23.2, j[0] + 9.9, j[3])
-    g.next("D1601", "J1601", "S", 0.1, 0, 0, "ESD array on SDA / SCL / 3.3 V directly at the header (16.2)", align="lo")
-    g.next("U1602", "D1601", "S", 2.0, 90, 0, "I2C isolating switch after the series resistors. rot 90: pins 1-4 S, 5-8 N", align="lo")
-    g.hug("C1604", "U1602", 7, "VREF2 filter AT pin 7, pad to pin (pca9306.md p.18, p.22)")
-    g.decouple("C1604", "U1602", "7 VREF2", "E", 2.0)
-    g.at("U1601", area[0] + 1.5 + 2.15, area[1] + 1.81, 0, "env port 3.3 V switch. pins 1-3 W, 4-6 E")
-    g.next("C1601", "U1601", "W", 0, 90, 0, "IN bypass at pin 1", align="hi")
-    g.decouple("C1601", "U1601", "1 IN", "W", 2.0)
-    g.fill(["R1607", "R1608", "R1606", "R1609", "R1604", "R1605", "C1602", "C1603", "R1601", "R1602", "R1603", "TP1601"], area,
-           "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad", None, (area[0] + 5, area[1] + 9))
-    bx = g.box(list(g.parts))
-    _gh_keep(g)
-    g.port("I2C_A, ENV_EN, +3V3_AON", (bx[0] + bx[2]) / 2, bx[1], "S")
-    g.need("J1601 at the end where the env sensor lead arrives; 7.3 mm mated height.")
-    g.note("The enclosure has no env sensor socket any more (enclosure answer 4, 30 Nov): this header has no lead in the enclosure and the whole block (B16) may be dropped; that is a netlist decision, not made here.")
-    out.append(g)
+    # round 19: ui_env removed with block B16 (D-028: the outside sensor port is off the board)
     # ---- panel button
     g = Module("ui_button", "B17", "Panel button + LED ring header with ESD and LED switch")
     g.at("J1701", 0, 0, 0, "panel button + LED ring header, top entry")
@@ -142,7 +123,7 @@ def modules():
              [("battery + to F301", 2.1, 7, 2.9), ("battery - / GND", -2.1, 7, 2.9)],
              "battery header on its edge, directly beside the hub's fuse (BOARD_SHAPE_REQUIREMENTS: battery header beside the hub and charger)", notes=MFN,
              # round 7: battery A is two packs (two_pack_a.md). The second header J321 is PROVISIONAL (not in the intent): reference + 20, nets BATA2_ / HUB2_PRES_
-             instances=[{"name": "battery A1 header", "ref_offset": 0}, dict(STAGE2, name="battery A2 header J321 (PROVISIONAL)", ref_map={})]),
+             instances=[{"name": "battery A1 header", "ref_offset": 0}, dict(STAGE2, name="battery A2 header J321")]),
         conn("conn_dock", "B04", "J401", "Dock (B-pack port) header group: Mini-Fit Jr 2 circuit right-angle, used twice", 3.5, 23.4,
              [("PORT+ (circuit 2, back row)", 0.0, 12, 6.1), ("PORT- / GND (circuit 1)", -1.5, 12, 6.1)],
              "dock header on the edge nearest its dock; J401 is TBD in the intent, Molex 39-30-1020 per connectors.md slot 2",
@@ -150,11 +131,5 @@ def modules():
         conn("conn_pi", "B10", "J1001", "Pi harness header group: Micro-Fit 3.0 14 circuit right-angle", 5.0, 26.75,
              [("+5V_PI", -6.0, 5, 1.8), ("GND", 6.0, 5, 1.8), ("harness signals", 0.0, None, None)],
              "Pi harness header on the edge nearest the Pi's 40-pin header (1.4: harness 100 mm or less); set-back 5.0 mm, not 7.0 (CRITIC C2)", notes=UFN),
-        conn("conn_starlink", "B12", "J1201", "Starlink header group: Micro-Fit 3.0 2x2 right-angle + output TVS", 0.5, 20.35,
-             [("SL_OUT", 1.5, 2.2, 0.6), ("GND", -1.5, 2.2, 0.6)],
-             "Starlink header on its edge, wired by column", extra=starlink_extra, notes=UFN + ("D1204 = 5.0SMDJ36A (proposed 30 Nov), SMC: courtyard of the D201 footprint.",)),
-        conn("conn_spare", "B13", "J1301", "Spare output header group: Micro-Fit 3.0 2 circuit right-angle, used twice", 0.5, 20.35,
-             [("SPn_OUT (circuit 2)", 1.0, 3.4, 1.1), ("GND (circuit 1)", -1.0, 3.4, 1.1)],
-             "spare output header on its edge, directly in front of its eFuse",
-             instances=[{"name": "spare 1", "ref_offset": 0}, {"name": "spare 2", "ref_offset": 1}], notes=UFN),
+        # round 19: conn_starlink (Micro-Fit, superseded: J1201 is a Mini-Fit 2 since D-022) and conn_spare (B13 removed, D-028) are no longer built
     ] + ui()

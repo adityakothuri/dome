@@ -123,6 +123,7 @@ def switch():
     m.fill(["R1207", "R1208", "C1207", "R1211"], area, "left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6", None, (m.rect("C1201")[0] - 3, uy))
     m.fill(["R1203", "R1209", "C1206"], area, "right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)", None, (m.rect("C1204")[2] + 3, uy))
     m.fill(["R1204", "R1205", "R1206", "C1208", "D1202", "C1205", "R1210"], area, "beside the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up", None, ((u[0] + u[2]) / 2, u[1]))
+    m.fill(["R1228", "JP1203", "R1229"], (area[0], area[1], area[2] + 4.0, area[3]), "round 19: Starlink force-on jumper (2-pin header, REL-009) and its series resistor, at the EN side; R1229 (NOT FITTED damping footprint) belongs at J1201 and stands here only so that its area is counted: conn_starlink_dir is the script-made round-13 file and was not regenerated", None, (m.rect("C1201")[0] - 6, uy - 3))
     bx = m.box(list(m.parts))
     m.port("VLOAD", bx[0], m.parts["Q1201"]["y"], "W", 7.5, 3.2, "Starlink input 7.5 A: 3.2 mm on 1 oz outer")
     m.port("SL_VIN", bx[2], m.parts["Q1202"]["y"], "E", 7.5, 3.2)
@@ -137,4 +138,4 @@ def switch():
 
 
 def modules():
-    return [boost("a"), switch()]   # the strip variant b is withdrawn (third round): no arrangement used it
+    return [switch()]      # round 19: the 30 V boost is out of the netlist (D-022 applied in B12_starlink.yaml); b12_boost_a.json is the round-18 file, kept only as the dropped scope marker   # the strip variant b is withdrawn (third round): no arrangement used it

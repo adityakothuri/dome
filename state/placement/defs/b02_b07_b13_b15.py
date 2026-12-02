@@ -14,6 +14,11 @@ def pv():
     m.next("R201", "D202", "S", 0.5, 0, 0, "gate feed from PV+, 100 V class: kept 0.5 mm from other copper (5.6: clearance on PV nets)", align="lo")
     m.next("TP202", "R201", "E", 0.2, 0, 0, "test pad PV return (not ground)")
     m.next("TP201", "D201", "S", 0.2, 0, 0, "test pad PV+ after the fuse", align="hi")
+    # round 19: parts added to B02 on 1 / 2 Dec: fast gate turn-off diode across R201, fallback-charger landing pad pair on PV_POS / GND (NOT populated)
+    bx = m.box(list(m.parts))
+    m.fill(["D203"], (bx[0], bx[1] - 3.6, bx[2], bx[3]), "gate turn-off diode across R201 (anode gate net, cathode PV_POS)", None, (m.parts["R201"]["x"], m.rect("R201")[1] - 1.0))
+    bx = m.box(list(m.parts))
+    m.fill(["TP203"], (bx[0], bx[1] - 3.3, bx[2], bx[3]), "landing pad pair PV_POS / GND (plated holes, NOT populated; STOP note in the netlist)", None, (bx[2] - 4.0, bx[1] - 1.5))
     bx = m.box(list(m.parts))
     m.port("PV_CONN_P from J201 circuit 3", bx[0], m.parts["F201"]["y"], "W", 7.3, 3.1, "PV input 7.3 A: 3.1 mm on 1 oz outer")
     m.port("PV_NEG from J201 circuit 1", bx[0], m.parts["Q201"]["y"], "W", 7.3, 3.1)
@@ -47,6 +52,10 @@ def aon():
     m.fill(["D703", "D701", "D702", "R701", "TP701"], area, "input end: OR-node TVS, the two OR diodes and the solar-leg series resistor, before the input capacitors", None, corner="bl")
     m.fill(["R704", "R705", "C705", "C706", "R709", "TP702"], area, "RFB2 at the FB pin, ripple-injection network RA / CA / CB at FB, PGOOD pull-up, output test pad", None, (u[2] + 1.5, u[1] - 1.5))
     m.fill(["R708", "R707", "R706"], area, "UVLO divider from the OR node to EN/UVLO (pin 3)", None, (u[0] - 1.0, u[1] - 1.5))
+    # round 19: output isolation link and its pad group of three (REL-006), at the output end
+    bx = m.box(list(m.parts))
+    m.at("JP701", bx[2] - 3.75, bx[1] - 0.1 - 1.95, 0, "regulator output isolation link AON_3V3_REG to +3V3_AON (fitted by default), under the output capacitors")
+    m.at("TP703", bx[0] + 3.8, bx[1] - 0.1 - 1.25, 0, "pad group of three (load and feed terminals of the link) at the W end of the same strip, clear of the two input legs' way out")
     bx = m.box(list(m.parts))
     m.port("VBAT_SYS (battery leg)", bx[0], m.parts["D701"]["y"], "W", 0.15, 0.3, "always-on 0.15 A: 0.3 mm track or wider")
     m.port("PV_POS (solar leg, up to 87 V)", bx[0], m.parts["D702"]["y"], "W", 0.15, 0.3)
@@ -109,4 +118,4 @@ def sht():
 
 
 def modules():
-    return [pv(), aon(), spares(), sht()]
+    return [pv(), aon(), sht()]      # round 19: b13_spares removed with block B13 (D-028)

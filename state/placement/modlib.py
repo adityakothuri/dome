@@ -18,7 +18,7 @@ import re
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MOD_DIR = os.path.join(ROOT, "state", "placement", "modules")
+MOD_DIR = os.environ.get("MODLIB_OUT") or os.path.join(ROOT, "state", "placement", "modules")   # round 19: MODLIB_OUT = scratch folder for a trial build
 CLR = 0.25  # courtyard clearance per side, mm. ASSUMED: no repo file states a courtyard clearance.
 
 # kind: body w, l, h; land = extent of pads / leads (w, l); src; flag ('' | GENERIC | NOT FOUND | EST)
@@ -144,6 +144,9 @@ REF_KIND = {
     "J1802": "PADS4", "J401": "MINIFIT_2", "J431": "MINIFIT_2", "R1201": "R2512C", "R1212": "R2512P", "D1202": "SOD323",
     "D1203": "SOD323", "D1201": "SMA", "D1204": "SMC", "D1301": "SMA", "D1302": "SMA", "C1403": "C7343",
     "R1801": "R0402", "R1802": "R0402", "R802": "R0402",
+    # round 19: links of the V4 change list and of REL-006 = CSS2H-2512R-1L00F strips (as JP101); JP1203 = 2-pin header (as JP601); D106 = BAT54H (as D1202)
+    "JP302": "LINK2512", "JP322": "LINK2512", "JP401": "LINK2512", "JP431": "LINK2512", "JP103": "LINK2512", "JP104": "LINK2512", "JP701": "LINK2512",
+    "JP1203": "HDR2", "D106": "SOD323", "TP703": "TP3",
 }
 TBD_NOTE = {}
 
@@ -152,6 +155,33 @@ TBD_NOTE = {}
 # w (x at rot 0) and l by the longer-to-longer rule, except the 3-lead SOT-23 kinds, where the longer number
 # is across the leads (w). Parts with no courtyard in the file take the one of the same footprint elsewhere:
 FP_SAME_AS = {"Q401": "Q302", "Q402": "Q302", "Q431": "Q302", "Q432": "Q302", "D1204": "D201"}
+# ---- Round 19 (2 Dec 2026): parts added to the netlist since the footprint audit (pack isolation V4, D-026 / D-028, and the B01 / B02 / B07 / B08 / B12 additions).
+# state/footprints.json has no row for them. Each takes the footprint row of an EXISTING reference with the same part number (or the same size code for
+# passives and test pads), so its courtyard and pads are read from a footprint file, not typed. Package per part: state/calcs/pack_isolation_a2.md 1.6
+# (DFN-5 6.06 x 7.02, SOT-23-6 4.10 x 3.40, SMC 9.80 x 6.70, SOD-123W 4.50 x 2.20, TO-277A 5.30 x 7.30, 2512 strip 7.50 x 3.90, 1206 4.60 x 2.30,
+# 0603 2.96 x 1.46, test pad 2.50 x 2.50) = the rows of state/footprints.md. 0402: no row with a courtyard in footprints.json: KiCad library file via fp_name().
+R19_SAME = {
+    "Q1203": ["Q305", "Q306", "Q307", "Q403", "Q404", "Q405"],                                   # NTMFS5C670NLT1G, DFN-5
+    "U1002": ["U302", "U303", "U304", "U405", "U406", "U407"],                                   # LM74700QDBVRQ1, SOT-23-6
+    "C301": ["C306", "C307", "C308", "C309", "C310", "C311", "C410", "C411", "C412", "C413", "C414", "C415"],   # 0603 capacitors
+    "D401": ["D306"],                                                                            # SMDJ15CA, SMC
+    "D305": ["D403", "D404"],                                                                    # PMEG10010ELRX, SOD-123W (D302 keeps its own row)
+    "TP301": ["TP307", "TP308", "TP309", "TP310", "TP404", "TP405", "TP406", "TP407", "TP805", "TP806", "TP807", "TP808", "TP809", "TP810", "TP811", "TP812"],
+    "C122": ["C503", "C504", "C505", "C506"],                                                    # CL31B106KBHNNNE, 1206
+    "D103": ["D107"],                                                                            # FSV12100V, TO-277A
+    "D202": ["D105"],                                                                            # BZT52, SOD-123
+    "D402": ["D203"],                                                                            # BAS21, SOT-23
+    "R304": ["R142", "R143", "JP102"],
+    "R303": ["R141", "R1229"],                                                                            # 0R 1206 (TS lead series position)                                                   # 0603 resistors / 0 ohm link
+    "R1320": [],
+}
+for o_, rs_ in R19_SAME.items():
+    for r_ in rs_:
+        FP_SAME_AS[r_] = o_
+        m_ = re.match(r"([A-Z]+)(\d+)$", r_)
+        off_ = {3: 20, 4: 30}.get(int(m_.group(2)) // 100)
+        if off_:
+            FP_SAME_AS["%s%d" % (m_.group(1), int(m_.group(2)) + off_)] = o_      # second instance (stage 2: + 20; port 2: + 30)
 # J401 / J431 (footprint named in footprints.json, courtyard 'not found' there): read from the KiCad library file
 # Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal: 6.4 x 22.25, mating face 0.5 mm inside its front line.
 # J301 is an imported footprint (10.26 x 21.39 in the file); the 22.25 depth of the KiCad family is used so that the
@@ -224,9 +254,9 @@ PROVISIONAL = {
              {"1": "CHG_TS", "7": "CHG_TS", "2": "CHG_TS2", "5": "CHG_TS2", "3": "CHG_TS2_HI", "6": "CHG_TS2_LO", "8": "CHG_REGN", "4": "GND"},
              TP6 + " row 'add comparator (H3)': VCC = CHG_REGN, OUTA / OUTB -> CHG_TS, inputs CHG_TS2 / CHG_TS2_HI / CHG_TS2_LO. Pin NUMBERS from tlv7022.md section 2 (p.4): 1 OUTA, 2 INA-, 3 INA+, 4 VEE, 5 INB+, 6 INB-, 7 OUTB, 8 VCC; which input takes the signal is copied from U403 and is NOT solved in the calc"),
     "C139": ("C406", "0.1 uF (0402 as C406: size ASSUMED, the calc names none)", "U102 supply bypass", {"1": "CHG_REGN", "2": "GND"}, TP6 + " row 'add comparator (H3)'"),
-    "R141": ("R119", "9.09k 1% 0603", "A2 divider, REGN to CHG_TS2 (as R119)", {"1": "CHG_REGN", "2": "CHG_TS2"}, TP6 + " row 'add A2 divider (H3)'"),
-    "R142": ("R120", "226k 1% 0603", "A2 divider, CHG_TS2 to GND (as R120)", {"1": "CHG_TS2", "2": "GND"}, TP6 + " row 'add A2 divider (H3)'"),
-    "R143": ("R119", "0.1 % 0603, value to be solved", "threshold string, REGN to CHG_TS2_HI", {"1": "CHG_REGN", "2": "CHG_TS2_HI"}, TP6 + " row 'add threshold string (H3)'"),
+    "R191": ("R119", "9.09k 1% 0603", "A2 divider, REGN to CHG_TS2 (as R119)", {"1": "CHG_REGN", "2": "CHG_TS2"}, TP6 + " row 'add A2 divider (H3)'"),
+    "R192": ("R120", "226k 1% 0603", "A2 divider, CHG_TS2 to GND (as R120)", {"1": "CHG_TS2", "2": "GND"}, TP6 + " row 'add A2 divider (H3)'"),
+    "R193": ("R119", "0.1 % 0603, value to be solved", "threshold string, REGN to CHG_TS2_HI", {"1": "CHG_REGN", "2": "CHG_TS2_HI"}, TP6 + " row 'add threshold string (H3)'"),
     "R144": ("R119", "0.1 % 0603, value to be solved", "threshold string, CHG_TS2_HI to CHG_TS2_LO", {"1": "CHG_TS2_HI", "2": "CHG_TS2_LO"}, TP6 + " row 'add threshold string (H3)'"),
     "R145": ("R119", "0.1 % 0603, value to be solved", "threshold string, CHG_TS2_LO to GND", {"1": "CHG_TS2_LO", "2": "GND"}, TP6 + " row 'add threshold string (H3)'"),
     # lead protection, both A NTC leads: "per lead: 2 series resistors, 1 clamp diode, to be designed with the NTC part". No references are given
@@ -240,8 +270,7 @@ PROVISIONAL = {
 }
 # second instance of the battery-A input stage (module b03_in) and of the battery header (conn_battery): references + 20, nets renamed as the
 # calc's table says (the first stage keeps today's intent names; the calc's rename of the first stage to BATA1_ / HUB1_ is NOT applied in the intent).
-STAGE2 = dict(name="battery A2 input stage (PROVISIONAL)", ref_offset=20, provisional=TP6 + ": 'Second stage = the first with every reference + 20'",
-              net_map=[["^BATA_", "BATA2_"], ["^HUB_RB_", "HUB2_RB_"], ["^HUB_PRES_", "HUB2_PRES_"], ["^HUB_BYP_", "HUB2_BYP_"]])
+STAGE2 = dict(name="battery A2 input stage", ref_offset=20)      # round 19: in the netlist since V4 (B03_hub.yaml); its nets are read from the intent by the checker's instance rule
 
 
 def intent():
@@ -490,6 +519,12 @@ LOCAL_FP = os.path.join(ROOT, "kicad", "dome-a-core", "libs")
 FP_STANDIN = {  # ref -> (lib:name, why)
     "JP101": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "link = CSS2H-2512R-1L00F, same footprint as R501"),
     "JP1002": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"),
+    "JP302": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"), "JP322": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"),
+    "JP401": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"), "JP431": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"),
+    "JP103": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"), "JP104": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"),
+    "JP701": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"),
+    "JP1203": ("Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "2-pin 2.54 mm header as JP601 (footprints.json row JP601)"),
+    "D106": ("Diode_SMD:D_SOD-323", "BAT54H as D1202"),
     "R1201": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "CSS2H-2512K-2L00F, same footprint as R501"),
     "R1212": ("dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069", "WSLP2512 5 mohm = footprint of R101"),
     "D1201": ("Diode_SMD:D_SMA", "SS54"), "D1301": ("Diode_SMD:D_SMA", "SS54"), "D1302": ("Diode_SMD:D_SMA", "SS54"),
@@ -510,6 +545,8 @@ FP_SYNTH = {
                "connectors.md slot 8.2 (SHOU HAN TYPE-C 16P LTH6.8, vertical): body 8.94 x 3.16, 6.80 high, leads 1.05 long at 0.50 pitch in two rows, shell legs. Pad table NOT FOUND there: pad positions are a stand-in for area only, treated as a 9 x 7.5 mm part (task figure)"),
 }
 kind("USBC_V", 8.94, 3.16, 6.8, src="connectors.md slot 8.2: vertical USB-C, 8.94 x 3.16 body, 6.80 +/-0.15 high; treated as 9 x 7.5 mm with its leads and shell legs (coordinator, third round). PART CHANGE against the netlist (J1801 is the right-angle HRO part there)", flag="EST", cy=(9.0, 7.5))
+FP_SYNTH["TP3"] = ([("1", -2.54, 0, 2.0, 2.0, False), ("2", 0, 0, 2.0, 2.0, False), ("3", 2.54, 0, 2.0, 2.0, False)], "TP703: three bare pads in a row on a 2.54 mm pitch (netlist value text); pad size 2.0 mm ASSUMED (round 19)")
+kind("TP3", 7.08, 2.0, 0.0, (7.08, 2.0), "TP703: three bare solder pads in a row, 2.54 mm pitch (B07_always_on.yaml value text); pad 2.0 mm ASSUMED; courtyard = pads + 0.25", "EST")
 FET_KINDS = ("TDSON8", "TDSON8FL", "SO8L", "DFN5x6", "TO277")
 EDGE_CONN = ("MINIFIT", "MICROFIT")
 _fpfile, _fpcache = {}, {}

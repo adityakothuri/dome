@@ -140,7 +140,8 @@ def build(variant):
     eparts = ["C130", "C131", "R127", "R128"]
     s_parts = ["Q105", "Q106", "R110", "TP105", "TP107", "TP108", "TP109", "TP110", "TP106",
                "R111", "R112", "R113", "R119", "R120", "R140", "R114", "R115", "R116", "R137", "C134", "R117", "R138", "C135",
-               "R121", "R122", "R123", "R124", "R125", "R126", "TP104"]
+               "R121", "R122", "R123", "R124", "R125", "R126", "TP104",
+               "R141", "D105", "D106", "JP102", "R142"]      # round 19: TS lead series position and its two clamps (not fitted), CE link and CE pull-up (netlist since 1 / 2 Dec)
     ymid = m.rect("D103")[1] - 0.1
     quiet = (col[2] + 0.2, ybot, xr_edge, ymid)
     m.fill(wparts, quiet, "input-side small parts at the IC's W pins: ACP / ACN filter capacitors, ACUV / ACOV divider, FSW resistor (priority 8 to 10)", None, (m.rect("C113")[0] - 1.0, m.parts["U101"]["y"] - 2.5))
@@ -151,7 +152,7 @@ def build(variant):
     m.unblock()
     bx = m.box(list(m.parts))
     m.port("PV_POS", m.parts["C101"]["x"], bx[3], "N", 7.3, 3.1, "PV input 7.3 A: 3.1 mm on 1 oz outer (trace_widths.md); enters N at the + pad of C101, the head of the panel-side column")
-    m.port("VBAT_SYS", m.parts["JP101"]["x"], bx[3], "N", 8, 3.5, "charger output to hub 8 A: 3.5 mm; leaves N at the link in the N / E corner")
+    m.port("CHG_BUS", m.parts["JP101"]["x"], bx[3], "N", 8, 3.5, "charger rail (V4, D-028: JP101 pad 2 is CHG_BUS, not VBAT_SYS) to the charge diodes 8 A: 3.5 mm; leaves N at the link in the N / E corner")
     m.extra["screw_corner"] = dict(note="S / W corner kept free of parts for an enclosure screw: 6.1 x 6.1 mm from the box corner", size=6.1)
     m.keepout("12.0 mm tall zone (C101 to C103)", *col)
     m.keepout("12.0 mm tall zone (C104 to C107)", *m.box(["C104", "C105", "C106", "C107"]))
@@ -191,8 +192,8 @@ def ts2():
     m.decouple("C139", "U102", "8 VCC", "N", 2.0)
     u = m.rect("U102")
     box = (u[0] - 9.0, u[1] - 1.6, u[2] + 9.0, u[3] + 1.6)
-    m.fill(["R143", "R144", "R145"], box, "threshold string REGN -> HI -> LO -> GND at the comparator's reference inputs (pins 3, 6)", None, (u[2] + 1.0, (u[1] + u[3]) / 2))
-    m.fill(["R141", "R142", "R148", "D142", "R149"], box, "A2 divider at the signal inputs (pins 2, 5); lead A2 series resistors and clamp", None, (u[0] - 1.0, (u[1] + u[3]) / 2))
+    m.fill(["R193", "R144", "R145"], box, "threshold string REGN -> HI -> LO -> GND at the comparator's reference inputs (pins 3, 6)", None, (u[2] + 1.0, (u[1] + u[3]) / 2))
+    m.fill(["R191", "R192", "R148", "D142", "R149"], box, "A2 divider at the signal inputs (pins 2, 5); lead A2 series resistors and clamp", None, (u[0] - 1.0, (u[1] + u[3]) / 2))
     m.fill(["R146", "R147", "D141"], box, "lead A1 series resistors and clamp (placeholders: the node split of CHG_TS is not designed)", None, (u[2] + 6.0, (u[1] + u[3]) / 2))
     bx = m.box(list(m.parts))
     m.port("CHG_TS / CHG_REGN to the charger (U101 pins 8 / 24), CHG_TS2_IN from J102", m.parts["U102"]["x"], bx[1], "S")

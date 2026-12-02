@@ -1,3 +1,87 @@
+# Packing, Round 19 (2 Dec 2026): modules rebuilt for the netlist at 3644f26 (pack isolation V4, B13 / B16 removed); first arrangement V7. NO PASS at any depth. Does NOT fit at D 94, 96, 98 or 104
+
+Status in one line: **with the four isolation cells at the hub the stack stage + cell + bar needs D 108 for `inside` and D 112 for the top-edge post S5; at D 112 the layout still fails 10 of 34 checks (24 pass), at D 96 13 of 34 (21 pass). Two of the failing checks (`flow`, `balance`) cannot pass on ANY layout of this netlist: the checker follows its chains from J301 on net `BATA_P`, which the netlist renamed `BATA1_P` (checker NOT changed, reported in R19.4). Bus and lane work on V7 is a first cut, not tuned: 19 to 27 corridors are not drawn. Nothing placed in KiCad. Not reviewed. Nothing committed. No checker file and no limit was changed.** [calc] = checker / script arithmetic.
+
+Files. Changed: `state/placement/modlib.py` (footprint mapping of the new references `R19_SAME`, three provisional references renumbered R191 to R193, kind `TP3`, `MODLIB_OUT`), `state/placement/defs/*.py` (all but `b10_pi.py`), new `state/placement/defs/b03_iso.py`, `state/placement/build_modules.py` (region list), `state/placement/README.md` (generated), `state/placement/modules/*.json` (rebuilt; new `b03_iso`, `b04_iso`, `b01_rail`, `b03_tvs`; deleted `b13_spares`, `conn_spare`, `ui_env`, `b12_boost_a`), `out/modules/*.svg`. New: `scripts/floorplan_gen_v7.py` (v6 untouched), `state/placement/layout_V7_D94.json`, `_D96`, `_D98`, `_D104`, `_D112`, `out/V7_D<depth>_check.txt`, `out/floorplan_V7_D<depth>.svg` (same five). Scratch: `out/tmp/r19/` (round-18 module set `modules_R18/` for re-checks of V6 with `PACK_MODS`, round-18 `modlib_R18.py` / `defs_R18/` / `README_R18.md`, `make_v7.py`, `cluster_check_round19.txt`, generator logs `gen<D>.txt`).
+Not made: `out/V7_positions.txt`, seeded faults (no passing layout: 0 of 0), a second arrangement, any tuning of buses, returns or lanes.
+
+## R19.1 Modules against the netlist [calc, `scripts/cluster_check.py` -> `out/tmp/r19/cluster_check_round19.txt`]
+
+Before this round the module files held 111 references that are no longer in the netlist and lacked 114 that are. What round 18 already had of the second A stage: ALL of it (stage 2 = second instance of `b03_in`, 30 parts, its header J321 and the provisional NTC header J102); the 716 mm2 of `pack_isolation_a2.md` 1.6 is not new area. New this round:
+
+| Module | Parts | Box mm | Box mm2 | Courtyards mm2 | Was | What |
+|---|---|---|---|---|---|---|
+| `b03_iso` (x 2: A1, A2 = + 20) | 21 | 20.0 x 21.5 | 430 | 265 | new | Dd pair + Dc (3 x DFN-5), 3 x LM74700, 6 capacitors, 3 EN resistors, 4 test pads, fallback link (2512, not fitted), leak Schottky D302 / D322 |
+| `b04_iso` (x 2: P1, P2 = + 30) | 21 | 20.0 x 21.5 | 430 | 265 | new | the same cell for a dock pack (leak Schottky D404 / D434) |
+| `b01_rail` | 5 | 13.1 x 11.5 | 151 | 127 | new | D107 clamp (TO-277A), R143 bleed, TP112 pad pair, JP103 + JP104 fallback links (2512, not fitted) |
+| `b03_tvs` (x 2) | 1 | 9.8 x 6.7 | 66 | 66 | new | pack-side clamp D306 / D326 (SMC): does not fit inside the stage |
+| `b03_bar` | 26 | 33.0 x 22.8 | 752 | 342 | 28.0 x 22.8 | + 4 x 1206 bank bulk C503 to C506, - D302 |
+| `b02_pv` | 10 | 15.3 x 23.1 | 353 | 213 | 15.3 x 16.7 | + D203, + TP203 pad pair |
+| `b07_aon` | 26 | 25.3 x 20.8 | 526 | 331 | 25.3 x 16.8 | + JP701 link, + TP703 pad group |
+| `b01_charger_a` | 107 | 74.3 x 47.0 | 3494 | 2357 | same box | + R141, D105, D106, JP102, R142 (found room inside) |
+| `b04_port` | 41 | 32.6 x 18.4 | 601 | 402 | same box | + D403 / D433; shunt end is the pack node P1_PK / P2_PK |
+| `b08_mcu` | 63 | 30.0 x 25.2 | 758 | 445 | same box | + C822, + 8 spare-GPIO test pads |
+| `b12_switch` | 27 | 26.3 x 14.5 | 381 | 283 | same box | + JP1203, R1228, R1229 |
+| `b03_in` | 30 | 22.7 x 25.5 | 578 | 411 | same | nets renamed by the netlist (BATA1_, PK_A1); stage 2 is a plain second instance now |
+
+Added box area against the V6 set: 4 x 430 + 151 + 2 x 66 + 114 (bar) + 97 (PV) + 101 (always-on) = **2315 mm2** (courtyards about 1450). Top boxes at D 96: 15 446 mm2 = 69.1 % of the board (V6: 58.7 %).
+Removed: `b13_spares`, `conn_spare`, `ui_env` (blocks B13, B16) and the stale `b12_boost_a` (all four were already outside the V6 layouts).
+Sizes: every new part takes the courtyard and pads of an existing reference with the same part number or size code (`modlib.R19_SAME`; rows of `state/footprints.md` as `pack_isolation_a2.md` 1.6 lists them). **ASSUMED / stand-in:** TP703 as three 2.0 mm pads on 2.54 mm (pad size assumed); TP112, TP203 as the existing two-hole pad pair `TP2` (EST); JP302 / JP322 / JP401 / JP431 / JP103 / JP104 / JP701 on the CSS2H-2512 footprint of R501 (stand-in, as JP101); JP1203 as the header of JP601; D106 on D_SOD-323 as D1202; 0402 parts on KiCad's 0402 file (no row with a courtyard in footprints.json); the pack-node strip of a cell 3.5 mm (see R19.3 `lanes`); no lid block over the cell FETs (not checked against thermal.md).
+Module check: 30 modules, 626 netlist parts, 690 placed references, **1 FAIL line left**: `B12_starlink.yaml: 10 component(s) are in no module: Q1203 C1210 C1211 C1209 R1226 R1227 D1203 JP1201 TP1201 TP1202`. The Starlink header group `conn_starlink_dir` is still the script-made round-13 file with 7 provisional references (JP1221, C1241, D1223, R1246, R1247, TP1221, TP1222 stand for 7 of the 10); Q1203, C1210 and C1211 have NO area on the board yet (about 67 mm2 of courtyard). R1229 stands in `b12_switch` for area only. Still PROVISIONAL and NOT in the netlist: `b01_ts2` (13 parts) and J102 (the netlist says the second A pack's NTC input is not designed); kept so that their area stays reserved.
+
+## R19.2 Arrangement V7 and the depth it needs [calc, check files]
+
+V6 kept for everything outside the hub (charger pinned under the top notch as in round 18, row of five headers, ports, MCU, legs). New: A1 / A2 cells directly above their stages, bar above the cells (their Dd drains stand on the bank lane), P1 cell above port 1 at the charger's exit corner with `b01_rail` under it, P2 cell above port 2, Starlink switch left of the bar, one clamp per A stage. Power flow: PV -> charger -> CHG_BUS -> rail -> Dc of each cell -> pack node -> pack; pack -> pack node -> Dd pair -> bank lane -> R501 -> loads. The id `VBAT_SYS` the checker requires is drawn as what VBAT_SYS copper is left outside the bar: the fallback path JP104 (not fitted) -> R501.
+Depth: stage 25.52 + cell 21.52 + bar 22.8 + two 0.2 gaps from Yb 36.9 = top at Yb 107.14. `inside` needs D 108 (107.14 + 0.75). The top-edge post S5 at (118, D - 3.5) then stands in the bar: with the bar at Xb 100..133 its parts clear the post's keep-out from D 112. So: **D 94: bar 12.15 mm and switch 8.00 mm past the board; D 96: 11.89 / 8.00; D 98: 9.89 / 8.00; D 104: 3.89 / 3.59; D 112: inside, overlap, stretch, screws, bosses pass.**
+Why the hub cannot simply be re-tiled at 94 to 98 [arithmetic]: the free ground between the charger (Xb 75.1) and the left-end column (Xb 135.5), above the stages and port 1, is about 2135 mm2 at D 96 (41.5 x 32.5 above the stages + 18.4 x 42.5 beside stage 1) and holds the bar already. Needed there: bar 752 + four cells 1720 + rail 151 = 2623 mm2 before any bus. Short by about 490 mm2 plus bus room (CHG_BUS to four cells, two pack-node feeds, two bank feeds: about 300 to 400 mm2 of top copper) = 800 to 900 mm2. Each 2 mm of depth gives that zone about 120 mm2, so tiling alone would want roughly 14 mm more than 96, i.e. D about 110: the same answer as the stack.
+
+## R19.3 Result per D [calc, `out/V7_D<depth>_check.txt`]
+
+| D | Board mm2 | Boxes | Pass / fail | RESULT line |
+|---|---|---|---|---|
+| 94 | 22 009 | 70.2 % | 20 / 14 | FAIL (inside, overlap, screws, bosses, corridors, returns, zones, flow, fields, shared nets, channels, lanes, balance, routes) |
+| 96 | 22 358 | 69.1 % | 21 / 13 | FAIL (inside, screws, bosses, corridors, returns, zones, flow, fields, shared nets, channels, lanes, balance, routes) |
+| 98 | 22 706 | 68.0 % | 20 / 14 | FAIL (inside, screws, bosses, corridors, returns, zones, flow, fields, shared nets, channels, metal, lanes, balance, routes) |
+| 104 | 23 750 | 65.0 % | 21 / 13 | FAIL (inside, screws, bosses, corridors, returns, zones, flow, fields, shared nets, metal, lanes, balance, routes) |
+| **112** | 25 142 | 61.4 % | **24 / 10** | FAIL (reach, corridors, returns, zones, flow, fields, shared nets, metal, lanes, balance) |
+
+(Box percentages at 94, 98, 104 are 15 446 mm2 over the board area [calc]; 96 and 112 are the checker's lines.) D 100, 102, 106, 108, 110 were not saved as layouts; placement-only trials at 108 and 110 failed `screws` on S5 (bar parts 0.04 to 0.28 mm inside the keep-out at D 110).
+By check, at D 112 unless said:
+- `flow`, `balance` (every D): "no series path from PV_CONN_P to BATA_P", "pack A1: no series path from J301 to the bank node". Checker / netlist disagreement, R19.4 item 1. Not a layout fault and not curable by layout.
+- `corridors`, `returns`, `fields`, `shared nets`, `routes`, `channels`: buses not drawn. D 112: PV_CONN_P, PV_POS (the PV block is 6.4 mm deeper and the round-18 way points no longer fit), VBAT_SYS, BAT_BANK_P2, SL_VIN missing; VLOAD_PI 190 mm for ports 91 mm apart; L_sht_shared 319 mm for 157; no return for CHG_BUS_A1, BANK_A1, BANKL_A1 / A2, BAT_BANK_P1; bottom ground fill in 6 regions; no via field at the Dc sources (pad 0.8 mm2: the cell has no room for 9 vias beside the source pads); I2C_A does not reach the bar; I2C_PI and five port reference lines without a lane. D 96: 26 corridors unrouted (list in `out/tmp/r19/gen96.txt`). This is untuned first-cut routing on a new hub, on top of the two round-18 failures, which were NOT attacked this round (the planar-order lane routine and the second channel of the handoff's section 4 were not written: the time went into the modules).
+- `lanes`: pack-node strip of every cell 3.5 mm wide for a declared 12 A, 6.1 mm needed (2.9 mm would do for a 7 A A pack, 6.1 mm is right for a dock): the dock cell must be 2.6 mm deeper (24.1) or wider. At D 112 also "lane 'vload' of bar: screw S5 stands in it".
+- `zones`: R1209 (SL_DVDT) 1.2 mm from JP1203 inside `b12_switch` (limit 3): the new jumper was poured too close; a module fix.
+- `metal`: R603 (HUB_LD_G) 1.55 mm from the head of S5 (3 wanted).
+- `reach` (D 108 and deeper): furthest board point 45.6 mm (D 108) / 46.8 mm (D 112) from a post, limit 45: a deeper band needs another post from the enclosure.
+- `bosses` (D 94 to 104): JP1203 (8.6 mm header) under the hinge block at Xb 152.9..174.
+- `overlap` (D 94 only): charger / port references 26.4 x 1.5 mm, as round 18.
+
+## R19.4 Checker observations (reported, NOT changed)
+
+1. `scripts/pack_checks5.py` CHAINS / CHAINS_2PACK and `pack_checks6.check_balance` start at (`J301`, `BATA_P`). The netlist names that net `BATA1_P` since 2 Dec. `flow` and `balance` therefore fail on every layout built from the present netlist, V6 re-checked today included (`RESULT V6_D96: FAIL (corridors, flow, shared nets, balance)` with the round-18 module files against today's netlist).
+2. The chains and required buses describe the pre-V4 topology: 'battery A to dock R / L' now runs backwards through a dock's discharge diodes (no such power flow exists: a dock is a pack); the charger output is CHG_BUS to four cells, not `VBAT_SYS` charger -> bar; no chain covers CHG_BUS -> dock packs or dock pack -> loads; no budget exists for the CHG_BUS and pack-node buses. `FLOW_LEN`, `REQUIRED` and `CHAIN_BUSES` need their owner's revision for V4 before `flow` means anything on this board.
+3. `corridors` asks for VLOAD_SP / SP1_OUT / SP2_OUT unless the layout's `dropped` list names `b13_spares`; the V7 layouts name it (the block is out of the netlist and has no module file).
+4. HOT_PARTS / lid-block rules know nothing of the twelve isolation FETs (0.3 to 0.6 W each).
+
+## R19.5 What would cure the depth, with estimated effect [estimates, not built]
+
+- **Deeper band**: D 112 for this arrangement (+ 18 mm on 94: + 3130 mm2 of board, plus one more post for `reach` and S5 moved or the bar re-drawn round it). Not offered by the frozen envelope; a request to the enclosure.
+- **Two-sided placement of the small isolation parts**: the envelope file says `sides: "parts on the top (lid) side only"` but also `room_under: 3.5` and "Underside: 3.5 mm clear except on the screw posts ... Pin stick-out up to 2.0 mm is safe everywhere else". So 0402 / 0603 parts (0.4 to 0.9 mm), the SOT-23-6 controllers (1.45 mm) and SOD-123W (1.1 mm) fit in height under the board; the rule text has to be changed by the enclosure / Adi first. Effect: per cell the 12 mm small-part zone (controllers, capacitors, resistors, test pads, link: about 137 mm2 of courtyard) goes under the FET row: cell about 20 x 10.5 instead of 20 x 21.5, i.e. - 11 mm of stack (D about 97 to 101 with S5) and - 880 mm2 of top boxes. Costs: second-side assembly, gate lines through vias (p.23 asks short and direct), no test-pad access from above.
+- **Not-fitted footprints dropped or shared**: the six 2512 fallback links (JP302, JP322, JP401, JP431, JP103, JP104) are 176 mm2 of courtyard, the 16 cell test pads 100 mm2; a netlist decision. Effect about 2 to 3 mm of cell depth.
+- **Single Dd per connection** (pack_isolation_a2.md section 2 option M1): - 20 parts, - 275 mm2 courtyard; cell about 14 mm wide. Does not shorten the stack; frees about 6 mm of row width per cell.
+- **Smaller FET package**: none on file. The only isolation FET with a datasheet note and a checked footprint is NTMFS5C670NL (DFN-5 5 x 6); BSC027N06LS5 was dropped for footprint and stock. Not available as a cure today.
+- **A block moved to a leg**: the stack is set by stage + cell + bar, so only moving the bar or the cells out of the centre helps. Bar turned 90 beside the stages needs 22.8 mm of row width that the header stretch does not have; the P cells could go to the ports' ends (P2 at the left end) at the price of an 8.5 A CHG_BUS run of about 70 mm across the hub. The legs are 60 to 150 mm from the bank node: not for 12 A parts. The Starlink switch could leave the top row for the left strip (frees 26 x 14.5 mm beside the bar, cures `bosses`), which lets the bar sit beside a cell instead of above it only if the cells are also made shallower.
+Combination that looks closest to 96 to 98 on paper: small cell parts under the board + dock strip 6.1 mm + switch out of the top row. Not built.
+
+## R19.6 Not done, and what the next session does first
+
+1. Decide (Adi / enclosure) on two-sided small parts and on the depth; without one of them there is no fit at 94 to 98.
+2. Checker owner: revise CHAINS / REQUIRED / FLOW_LEN for V4 (R19.4); until then `flow` and `balance` fail by construction.
+3. Module fixes: dock cell strip 6.1 mm; JP1203 away from R1209; Starlink header group regenerated from the netlist (10 parts); via-field room at each Dc source; lid block or thermal note for the cell FETs.
+4. Then the V7 bus list (PV way points for the deeper PV block first), then the round-18 left signal bundle (one planar order, or a second channel).
+
+---
+
 # Packing, Round 17 (1 Dec 2026): outline V6 read from the frozen board_envelope_v5.json. NO PASS: FAIL at D = 94 (6 of 34), 96 and 98 (5 of 34 each). No smallest D
 
 Status in one line: **`layout_V6_D96.json` FAILS `inside`, `corridors`, `returns`, `flow`, `shared nets` (29 of 34 pass); D 98 fails the same five; D 94 fails those and `routes` (28 of 34). Every one of the 16 power buses is drawn at D 96 and 98 for the first time on the enclosure's outline (16b: 12); at D 94 the bank feed of port 2 is not. Three of the failures are not placement slips and no depth cures them (R17.2 items 1 to 3). The run was STOPPED at the end of the three final runs: free disk fell to 243 MB (limit 400), so the position list and the seeded-fault script were NOT made and nothing was tuned further. Nothing placed in KiCad. Not reviewed. Nothing committed.** [calc] = checker arithmetic.

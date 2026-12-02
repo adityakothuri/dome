@@ -686,7 +686,7 @@
    "rot": 90,
    "side": "top",
    "why": "SL_VIN negative clamp Schottky at the switch output (transient parts close, layout item 6)",
-   "role": "SL_VIN negative clamp: Schottky, anode GND, cathode SL_VIN",
+   "role": "negative clamp at the LM74910 OUT pin: Schottky, anode GND, cathode SL_VIN, placed at Q120",
    "pads": [
     {
      "n": "1",
@@ -770,7 +770,7 @@
    "rot": 0,
    "side": "top",
    "why": "left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6",
-   "role": "UVLO ladder R2, UVLO to GND (opens 8.77 / 9.23 / 9.82 V, may close 9.63 / 10.06 / 10.79 V)",
+   "role": "UVLO ladder R2, UVLO to GND (opens 8.77 / 9.23 / 9.79 V, may close 9.63 / 10.06 / 10.77 V)",
    "pads": [
     {
      "n": "1",
@@ -796,7 +796,7 @@
   },
   {
    "ref": "C1207",
-   "part": "0.1 uF 10% X7R 0603",
+   "part": "0.1 uF 10% 100 V X7R 0603",
    "kind": "C0603",
    "dnp": false,
    "w": 1.6,
@@ -880,7 +880,7 @@
   },
   {
    "ref": "R1203",
-   "part": "1k 1% 0603",
+   "part": "499R 1% 0603",
    "kind": "R0603",
    "dnp": false,
    "w": 1.6,
@@ -896,7 +896,7 @@
    "rot": 0,
    "side": "top",
    "why": "right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)",
-   "role": "RISCP, common-drain node to ISCP (fast trip 13.5 / 15.2 / 17.6 A)",
+   "role": "RISCP, common-drain node to ISCP (fast trip 11.1 / 12.6 / 14.6 A)",
    "pads": [
     {
      "n": "1",
@@ -980,7 +980,7 @@
    "rot": 0,
    "side": "top",
    "why": "right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)",
-   "role": "Cdvdt, RG to GND (inrush 0.13 to 0.37 A on-board)",
+   "role": "Cdvdt, RG to GND (output slew 1.18 / 1.67 / 2.53 V/ms; inrush set by the dish's capacitanc",
    "pads": [
     {
      "n": "1",
@@ -1006,7 +1006,7 @@
   },
   {
    "ref": "R1204",
-   "part": "24.9k 1% 0603",
+   "part": "36.5k 1% 0603",
    "kind": "R0603",
    "dnp": false,
    "w": 1.6,
@@ -1022,7 +1022,7 @@
    "rot": 0,
    "side": "top",
    "why": "beside the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up",
-   "role": "RILIM, ILIM to GND (breaker 9.5 / 12.0 / 14.7 A)",
+   "role": "RILIM, ILIM to GND (breaker 6.1 / 8.2 / 10.4 A)",
    "pads": [
     {
      "n": "1",
@@ -1048,7 +1048,7 @@
   },
   {
    "ref": "R1205",
-   "part": "4.32k 1% 0603",
+   "part": "5.11k 1% 0603",
    "kind": "R0603",
    "dnp": false,
    "w": 1.6,
@@ -1064,7 +1064,7 @@
    "rot": 0,
    "side": "top",
    "why": "beside the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up",
-   "role": "RIMON, IMON to GND (156 mV per amp; 3.23 V max at the highest fast-trip level)",
+   "role": "RIMON, IMON to GND (184 mV per amp; 5 A reads 0.92 V typ)",
    "pads": [
     {
      "n": "1",
@@ -1132,7 +1132,7 @@
   },
   {
    "ref": "C1208",
-   "part": "100 nF 10% X7R 0603",
+   "part": "0.1 uF 10% 100 V X7R 0603",
    "kind": "C0603",
    "dnp": false,
    "w": 1.6,
@@ -1148,7 +1148,7 @@
    "rot": 90,
    "side": "top",
    "why": "beside the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up",
-   "role": "IMON filter capacitor at the ADC pin (0.53 ms with R1205 + R1206)",
+   "role": "IMON filter capacitor at the ADC pin (0.61 ms with R1205 + R1206)",
    "pads": [
     {
      "n": "1",
@@ -1297,6 +1297,132 @@
    ],
    "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
    "pad_flag": ""
+  },
+  {
+   "ref": "R1228",
+   "part": "2.2k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.38,
+   "y": 0.47,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: Starlink force-on jumper (2-pin header, REL-009) and its series resistor, at the EN side; R1229 (NOT FITTED damping footprint) belongs at J1201 and stands here only so that its area is counted: conn_starlink_dir is the script-made round-13 file and was not regenerated",
+   "role": "force-on series resistor, JP1203 to SL_SW_EN (LM74910 EN + SLEEP)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_FORCE",
+     "x": 0.87,
+     "y": 0.47,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "SL_SW_EN",
+     "x": 1.89,
+     "y": 0.47,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "JP1203",
+   "part": "",
+   "kind": "HDR2",
+   "dnp": false,
+   "w": 5.08,
+   "l": 2.54,
+   "h": 8.6,
+   "courtyard_w": 6.09,
+   "courtyard_l": 3.54,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pz254v-11-02p.md section 1: 2.54 mm pitch, insulator 2.50 + mating pin 6.1 = 8.6 above the board (p.1); courtyard from state/footprints.json (PinHeader_1x02_P2.54mm_Vertical); courtyard 6.09 x 3.54 = KiCad footprint PinHeader_1x02_P2.54mm_Vertical (state/footprints.json)",
+   "size_flag": "",
+   "x": 21.45,
+   "y": 3.045,
+   "rot": 90,
+   "side": "top",
+   "why": "round 19: Starlink force-on jumper (2-pin header, REL-009) and its series resistor, at the EN side; R1229 (NOT FITTED damping footprint) belongs at J1201 and stands here only so that its area is counted: conn_starlink_dir is the script-made round-13 file and was not regenerated",
+   "role": "Starlink force-on jumper, 2-pin 2.54 mm header, NORMALLY OPEN (REL-009)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 21.45,
+     "y": 1.77,
+     "w": 1.7,
+     "h": 1.7,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "SL_FORCE",
+     "x": 21.45,
+     "y": 4.31,
+     "w": 1.7,
+     "h": 1.7,
+     "th": true
+    }
+   ],
+   "pad_source": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod), turned 90",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "R1229",
+   "part": "0.22R 1% 1206, placeholder value",
+   "kind": "R1206",
+   "dnp": true,
+   "w": 3.2,
+   "l": 1.6,
+   "h": 0.7,
+   "courtyard_w": 4.56,
+   "courtyard_l": 2.26,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "body as the 1206 capacitor in cl31b106kbhnnne.md (3.2 x 1.6); resistor height generic; courtyard 4.56 x 2.26 = KiCad footprint R_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.28,
+   "y": 6.42,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19: Starlink force-on jumper (2-pin header, REL-009) and its series resistor, at the EN side; R1229 (NOT FITTED damping footprint) belongs at J1201 and stands here only so that its area is counted: conn_starlink_dir is the script-made round-13 file and was not regenerated",
+   "role": "damping footprint, series with C1211 from SL_OUT to GND at J1201; NOT FITTED, value from b",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_OUT",
+     "x": 0.818,
+     "y": 6.42,
+     "w": 1.125,
+     "h": 1.75,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "SL_DAMP",
+     "x": 3.742,
+     "y": 6.42,
+     "w": 1.125,
+     "h": 1.75,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
   }
  ],
  "decoupling": [
@@ -1382,10 +1508,10 @@
   "h": 14.5,
   "area_mm2": 381.1
  },
- "courtyard_area_sum_mm2": 249.4,
+ "courtyard_area_sum_mm2": 283.0,
  "max_height": {
-  "mm": 2.45,
-  "part": "D1201",
+  "mm": 8.6,
+  "part": "JP1203",
   "over_9mm": []
  },
  "needs_from_neighbours": [

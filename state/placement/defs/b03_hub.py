@@ -50,12 +50,12 @@ def pour(m, refs, boxes, why, near=None):
 def stage():
     m = Module("b03_in", "B03", "B3 battery-A input stage (one per pack): fuse over the battery header, LM74502 reverse-block FET pair up to the stage's bank node, bypass, enable loop")
     B = lambda x0, yr0, x1, yr1: (x0, -yr1, x1, -yr0)
-    put(m, "F301", 10.15, 3.65, "BATA_P", "W", "fuse holder across the battery header: battery pad W, directly above the header's + pin; 15.0 mm bound with the fuse")
+    put(m, "F301", 10.15, 3.65, "BATA1_P", "W", "fuse holder across the battery header: battery pad W, directly above the header's + pin; 15.0 mm bound with the fuse")
     f = m.rect("F301")
-    fx = pad_at(m, "F301", "BATA_F")[0]
-    put(m, "Q301", fx, -f[1] + 0.25 + 3.62, "BATA_F", "N", "reverse-block FET, battery side, UPRIGHT: drain (BATA_F) N at the fuse's bus pad, source S")
+    fx = pad_at(m, "F301", "BATA1_F")[0]
+    put(m, "Q301", fx, -f[1] + 0.25 + 3.62, "BATA1_F", "N", "reverse-block FET, battery side, UPRIGHT: drain (BATA_F) N at the fuse's bus pad, source S")
     q1 = m.rect("Q301")
-    put(m, "Q302", fx, -q1[1] + 0.3 + 3.455, "BAT_BANK", "S", "reverse-block FET, bus side, upright under Q301: source N against Q301's source, drain S = this stage's BANK NODE at the module's far edge")
+    put(m, "Q302", fx, -q1[1] + 0.3 + 3.455, "PK_A1", "S", "reverse-block FET, bus side, upright under Q301: source N against Q301's source, drain S = this stage's BANK NODE at the module's far edge")
     q2 = m.rect("Q302")
     depth = max(-q2[1], DEPTH)
     WX = max(f[2], q1[2], q2[2]) + ESTRIP       # module E edge: a strip E of the FET column for small parts
@@ -77,10 +77,10 @@ def stage():
     pour(m, ["TP301", "D305", "R313", "C304", "R305", "R308", "R309", "JP301", "TP303"], [wz, ez], "enable loop (plug-present), enable delay and clamp, loop bridge, test pads", (2.0, f[1] - 3.0))
     m.unblock()
     bx = m.box(list(m.parts))
-    fa = pad_at(m, "F301", "BATA_P")
+    fa = pad_at(m, "F301", "BATA1_P")
     m.port("BATA_P / battery + from this pack's header, from below onto the fuse's battery pad", fa[0], bx[3], "N", 7, 2.9, "battery lead to stage 7 A: 2.9 mm on 1 oz outer")
-    nb = pad_at(m, "Q302", "BAT_BANK")
-    m.port("BAT_BANK (this stage's bank node, Q302 drain) to the bank bar", nb[0], bx[1], "S", 7, 2.9, "one pack 7 A (two_pack_a.md: 7 A per pack): 2.9 mm on 1 oz outer")
+    nb = pad_at(m, "Q302", "PK_A1")
+    m.port("PK_A1 (this stage's PACK NODE, Q302 drain; V4: no longer the bank) to its isolation cell b03_iso", nb[0], bx[1], "S", 7, 2.9, "one pack 7 A (two_pack_a.md: 7 A per pack): 2.9 mm on 1 oz outer")
     m.keepout("fuse and holder up to 15.0 mm (seated height to be measured); finger / puller access from above", *m.rect("F301"))
     m.instances = [{"name": "battery A1 input stage", "ref_offset": 0}, dict(STAGE2)]
     m.note("lm74502.md section 9 (p.19) and Figure 11-1 (p.20): CIN at VS, GATE / SRC close to the FETs, thick source / drain copper, charge-pump capacitor away from the MOSFET, short gate trace.")
@@ -98,7 +98,7 @@ def bar():
     directly over the shunt's bank pad, stage 2's at the lane's far end (23 mm of 8.3 mm copper between the two packs' landings)."""
     m = Module("b03_bar", "B03", "B3 / B5 / B6 bank bar: 15 A bank lane, shunt + battery monitor, bus TVS, load disconnect. The battery-A input stages join on the lane")
     B = lambda x0, yr0, x1, yr1: (x0, -yr1, x1, -yr0)
-    WB = 28.0
+    WB = 33.0
     m.lane("bar", 0.0, -BARH, WB, 0.0)
     put(m, "R501", 1.95, BARH - 0.2 - 0.9 + 2.6, "BAT_BANK", "N", "bank shunt UPRIGHT under the W end of the bank lane: N pad BAT_BANK inside the lane = the bank node, S pad VBAT_SYS where the charger output lands from the W edge")
     r5 = m.rect("R501")
@@ -135,7 +135,8 @@ def bar():
     m.decouple("C502", "U501", "6 VS", "W", 2.0)
     pour(m, ["C501", "R502", "R503"], [allz], "INA228 input filter at the IC end of the Kelvin pair", ((u5[0] + u5[2]) / 2, u5[3] + 0.8))
     pour(m, ["R603", "C603", "R601", "R602", "TP601"], [allz], "gate slew parts RG / Cdvdt, LOAD_EN pull-down, force-on series resistor, VLOAD test pad: W of the load lane by the controller (the charge-pump node 3 mm or more from the jumper header's pads)", (LX0 - 1.0, q62[1] - 3.0))
-    pour(m, ["TP302", "D302"], [allz], "BAT_BANK test pad, leakage-return Schottky: at the lane", (d3[0] - 2.0, -BARH - 1.5))
+    pour(m, ["TP302"], [allz], "BAT_BANK test pad at the lane (round 19: D302 is on PK_A1 since V4 and stands in b03_iso)", (d3[0] - 2.0, -BARH - 1.5))
+    pour(m, ["C503", "C504", "C505", "C506"], [allz], "round 19 (V4): BAT_BANK bulk ceramics 4 x 10 uF under the lane (the polymers stay on the charger rail)", (d3[0] - 6.0, -BARH - 1.5))
     pour(m, ["R504", "TP501", "TP305"], [allz], "ALERT pull-up, VBAT_SYS and ground test pads by the monitor", (u5[2] + 1.0, u5[1] - 1.0))
     m.unblock()
     m.box_extra = [(0.0, -BARH, WB, 0.0)]
@@ -146,7 +147,7 @@ def bar():
     nb = pad_at(m, "R501", "BAT_BANK")
     m.port("BAT_BANK (bank lane; the input stages land on it from N, the port feeds leave from it)", nb[0], 0.0, "N", 15, 8.3, "VBAT bus 15 A: 8.3 mm on one layer (trace_widths.md line 7): the declared lane 'bank'")
     ns = pad_at(m, "R501", "VBAT_SYS")
-    m.port("VBAT_SYS from the charger", bx[0], ns[1], "W", 8, 3.5, "charger output to hub 8 A: 3.5 mm; lands on the shunt's system pad at the W edge")
+    m.port("VBAT_SYS from the fallback link JP104 (b01_rail; NOT FITTED: V4 fallback level B)", bx[0], ns[1], "W", 8, 3.5, "fallback path charger rail to hub 8 A: 3.5 mm; lands on the shunt's system pad at the W edge")
     m.port("VLOAD", LX0 + 3.05, bx[1], "S", 12, 6.1, "VLOAD 12 A (_shared.yaml); 12 A row of trace_widths.md: 6.1 mm: the declared lane 'vload'")
     gd = pad_at(m, "D301", "GND")
     m.port("GND (star point at the hub)", gd[0], gd[1], "S", 15, 8.3)
@@ -169,10 +170,23 @@ def ntc():
     m.port("CHG_TS (pack NTC line) to the charger / the A2 comparator", 0, r[3], "N", None, None, "top-entry header: lead rises from the board")
     m.keepout("J101: plug from above, 7.3 mm mated (connectors.md slot 7); coating keep-out", *r)
     m.instances = [{"name": "pack A1 NTC header J101", "ref_offset": 0},
-                   dict(name="pack A2 NTC header J102 (PROVISIONAL)", ref_offset=1, provisional=STAGE2["provisional"].split(":")[0] + ": row 'add NTC header' J102", net_map=[["^CHG_TS$", "CHG_TS2_IN"]])]
+                   dict(name="pack A2 NTC header J102 (PROVISIONAL)", ref_offset=1, provisional="state/calcs/two_pack_a.md section 6: row 'add NTC header' J102 (NOT in the netlist: B03_hub.yaml status 'SECOND A PACK NTC INPUT NOT DESIGNED')", net_map=[["^CHG_TS_LEAD$", "CHG_TS2_IN"]])]
     m.need("Within 40 mm of its pack's plug (lead rule of scripts/pack_checks5.py); a quiet lane to the charger's TS pin (J101) or to the A2 comparator (J102).")
     return m
 
 
+def tvs():
+    """Round 19 (V4): the pack-side clamp of each A stage as its own one-part module: it does not fit in the stage (22.7 x 25.5, 71 % full) and belongs AT the
+    battery header (B03_hub.yaml D306: 'at J301'). Instance 2 = D326."""
+    m = Module("b03_tvs", "B03", "Pack-side clamp of one A stage (SMDJ15CA, SMC), BATAn_F to GND at the battery header")
+    m.at("D306", 0, 0, 0, "pack-side bidirectional clamp between the fuse's stage pad and the header's minus pin (battery_input_stage.md 4.9 option 1)")
+    r = m.rect("D306")
+    a = pad_at(m, "D306", "BATA1_F")
+    m.port("BATA1_F from the fuse's stage-side pad", a[0], r[3], "N", None, None, "surge path only: short and wide, to the fuse pad and to the header's minus pin")
+    m.instances = [{"name": "A1 pack-side clamp D306", "ref_offset": 0}, {"name": "A2 pack-side clamp D326", "ref_offset": 20}]
+    m.need("Within a few mm of F301's stage-side pad and of the header's ground pin.")
+    return m
+
+
 def modules():
-    return [stage(), bar(), ntc()]
+    return [stage(), bar(), ntc(), tvs()]

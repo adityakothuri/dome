@@ -23,16 +23,14 @@ import modlib  # noqa: E402
 REGIONS = [
     ("CHG + CHGI", 760 + 140, ["b01_charger_a"]),
     ("PV", 190, ["b02_pv"]),
-    ("HUB", 400, ["b03_hub"]),
+    ("HUB", 400, ["b03_in", "b03_in", "b03_bar", "b03_iso", "b03_iso", "b04_iso", "b04_iso", "b01_rail", "b03_tvs", "b03_tvs"]),      # round 19: stages, bar, isolation cells (V4), rail parts, pack-side clamps
     ("P1", 270, ["b04_port"]),
     ("P2", 270, ["b04_port"]),
     ("AON", 130, ["b07_aon"]),
     ("PI5V", 320, ["b10_pi_a", "b11_pi_sig"]),
     ("SLSW", 300, ["b12_switch"]),
-    ("SL", 600, ["b12_boost_a"]),
     ("MCU", 400, ["b08_mcu", "b04_shared"]),
-    ("MCU2 + BTN", 300 + 30, ["ui_coin", "ui_usb", "ui_audiomoth", "ui_env", "ui_button"]),
-    ("SP", 280, ["b13_spares"]),
+    ("MCU2 + BTN", 300 + 30, ["ui_coin", "ui_usb", "ui_audiomoth", "ui_button"]),
     ("SHT", 30, ["b15_sht40"]),
 ]
 

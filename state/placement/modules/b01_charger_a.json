@@ -1473,7 +1473,7 @@
     },
     {
      "n": "7",
-     "net": "CHG_CE_N",
+     "net": "CHG_CE_PIN",
      "x": 38.15,
      "y": 5.285,
      "w": 0.3,
@@ -2906,7 +2906,7 @@
    "rot": 90,
    "side": "top",
    "why": "isolation link in the output path at the exit (REL-009): the N / E corner, the exit toward the hub",
-   "role": "charger output isolation link, CHG_BAT to VBAT_SYS, FITTED by default (REL-006)",
+   "role": "charger output isolation link, CHG_BAT to CHG_BUS (V4 PROPOSAL (D-028): was VBAT_SYS), FIT",
    "pads": [
     {
      "n": "1",
@@ -2919,7 +2919,7 @@
     },
     {
      "n": "2",
-     "net": "VBAT_SYS",
+     "net": "CHG_BUS",
      "x": 72.39,
      "y": 45.85,
      "w": 3.4,
@@ -2937,7 +2937,7 @@
     },
     {
      "n": "2",
-     "net": "VBAT_SYS",
+     "net": "CHG_BUS",
      "x": 72.39,
      "y": 44.275,
      "w": 0.4,
@@ -4022,11 +4022,11 @@
    "rot": 0,
    "side": "top",
    "why": "quiet side below and beside the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads",
-   "role": "bench stand-in for the NTC, across the NTC connector (CHG_TS to GND, in parallel with J101",
+   "role": "bench stand-in for the NTC, across the NTC connector (CHG_TS_LEAD to GND, in parallel with",
    "pads": [
     {
      "n": "1",
-     "net": "CHG_TS",
+     "net": "CHG_TS_LEAD",
      "x": 43.0,
      "y": 13.865,
      "w": 0.8,
@@ -4668,8 +4668,218 @@
    "pad_flag": ""
   },
   {
+   "ref": "R141",
+   "part": "0R 1206",
+   "kind": "R1206",
+   "dnp": false,
+   "w": 3.2,
+   "l": 1.6,
+   "h": 0.7,
+   "courtyard_w": 4.56,
+   "courtyard_l": 2.26,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "body as the 1206 capacitor in cl31b106kbhnnne.md (3.2 x 1.6); resistor height generic; courtyard 4.56 x 2.26 = KiCad footprint R_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 54.495,
+   "y": 2.685,
+   "rot": 90,
+   "side": "top",
+   "why": "quiet side below and beside the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads",
+   "role": "TS lead series position, J101 pin 1 to the TS node. FITTED AS 0R (a link) in Rev A as netl",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_TS_LEAD",
+     "x": 54.495,
+     "y": 1.223,
+     "w": 1.75,
+     "h": 1.125,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_TS",
+     "x": 54.495,
+     "y": 4.147,
+     "w": 1.75,
+     "h": 1.125,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D105",
+   "part": "BZT52C5V1",
+   "kind": "SOD123",
+   "dnp": true,
+   "w": 2.85,
+   "l": 1.7,
+   "h": 1.35,
+   "courtyard_w": 4.7,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bzt52c12.md section 1: E 2.55-2.85, D 1.40-1.70, A 1.35 max; pad span X1 4.05 (D p.4); courtyard 4.70 x 2.30 = KiCad footprint D_SOD-123 (state/footprints.json)",
+   "size_flag": "",
+   "x": 20.205,
+   "y": 2.685,
+   "rot": 90,
+   "side": "top",
+   "why": "quiet side below and beside the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads",
+   "role": "NOT FITTED until the owner rules on the TS protection option (see R141). TS node positive ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_TS",
+     "x": 20.205,
+     "y": 1.035,
+     "w": 1.2,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 20.205,
+     "y": 4.335,
+     "w": 1.2,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SOD-123 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SOD-123.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D106",
+   "part": "BAT54HT1G",
+   "kind": "SOD323",
+   "dnp": true,
+   "w": 1.8,
+   "l": 1.35,
+   "h": 1.0,
+   "courtyard_w": 3.2,
+   "courtyard_l": 1.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bat54ht1g.md section 1: D 1.60-1.80, E 1.15-1.35, HE 2.30-2.70, A 1.00 max (p.4); courtyard read from the KiCad library file Diode_SMD/D_SOD-323 (3.2 x 1.9)",
+   "size_flag": "",
+   "x": 52.36,
+   "y": 8.495,
+   "rot": 90,
+   "side": "top",
+   "why": "quiet side below and beside the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads",
+   "role": "NOT FITTED until the owner rules on the TS protection option (see R141). TS node negative ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_TS",
+     "x": 52.36,
+     "y": 7.445,
+     "w": 0.45,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 52.36,
+     "y": 9.545,
+     "w": 0.45,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SOD-323 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SOD-323.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "JP102",
+   "part": "0R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 24.13,
+   "y": 12.455,
+   "rot": 90,
+   "side": "top",
+   "why": "quiet side below and beside the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads",
+   "role": "charger disable link, CHG_CE_N (MCU and strap side) to CHG_CE_PIN (U101 pin 7), FITTED by ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_CE_N",
+     "x": 24.13,
+     "y": 11.63,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_CE_PIN",
+     "x": 24.13,
+     "y": 13.28,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R142",
+   "part": "249k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 21.935,
+   "y": 8.955,
+   "rot": 0,
+   "side": "top",
+   "why": "quiet side below and beside the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads",
+   "role": "CE pin pull-up to +3V3_AON, on the pin side of JP102",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_CE_PIN",
+     "x": 21.11,
+     "y": 8.955,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "+3V3_AON",
+     "x": 22.76,
+     "y": 8.955,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
    "ref": "TP111",
-   "part": "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulat",
+   "part": "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 8.5 A continuous at 14.6 V (3.03 A at the default ceiling, 8.44 A worst case with CHG_ICHG_HI h",
    "kind": "TP2",
    "dnp": false,
    "w": 7.68,
@@ -4928,13 +5138,13 @@
    "note": "PV input 7.3 A: 3.1 mm on 1 oz outer (trace_widths.md); enters N at the + pad of C101, the head of the panel-side column"
   },
   {
-   "net": "VBAT_SYS",
+   "net": "CHG_BUS",
    "x": 72.39,
    "y": 47.0,
    "side_of_box": "N",
    "current_A": 8,
    "min_copper_mm": 3.5,
-   "note": "charger output to hub 8 A: 3.5 mm; leaves N at the link in the N / E corner"
+   "note": "charger rail (V4, D-028: JP101 pad 2 is CHG_BUS, not VBAT_SYS) to the charge diodes 8 A: 3.5 mm; leaves N at the link in the N / E corner"
   },
   {
    "net": "GND",
@@ -4992,7 +5202,7 @@
   "h": 47.0,
   "area_mm2": 3494.0
  },
- "courtyard_area_sum_mm2": 2320.9,
+ "courtyard_area_sum_mm2": 2356.8,
  "max_height": {
   "mm": 12.0,
   "part": "C104",
