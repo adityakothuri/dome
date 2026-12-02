@@ -13,8 +13,17 @@ import make_outline_v4 as v4  # noqa: E402
 
 ROOT = v4.ROOT
 NOTCH_W = 10.4
-A = float(sys.argv[sys.argv.index("--notch") + 1]) if "--notch" in sys.argv else 38.8
+A = float(sys.argv[sys.argv.index("--notch") + 1]) if "--notch" in sys.argv else 25.0
 assert 25.0 <= A and A + NOTCH_W <= 62.0, "exchange 64 (D): the right plain-boss notch may be anywhere in Xb 25..62"
+
+
+MOVES = {      # round 16b arrangement (floorplan_gen_v5.py); exchange 64 (E): all posts movable
+    (70.5, 4.5): ((71.5, 31.5), "the dock R header starts at Xb 73.5; the post goes up between the charger, the header and port 1"),
+    (149.5, 4.5): ((183.5, -8.0), "the dock L header ends at Xb 147, the Pi regulator stands across the leg's top and the AudioMoth port above it; the post goes to the leg's outer top corner"),
+    (3.5, "D-14"): ((-5.0, 66.0), "the charger's PV end (87 V pads) lies under the corner post; onto the right strip at Yb 66 (exchange 64 E)"),
+    (30.0, "D-3.5"): ((40.0, "D-3.5"), "the movable plain-boss notch stands at Xb 25..35.4"),
+    (144.0, "D-3.5"): ((118.0, "D-3.5"), "the mirrored notch stands at Xb 138.6..149"),
+}
 
 
 def main():
@@ -42,8 +51,8 @@ def main():
         "polygon": [[x, tok(y)] for x, y in v4.loop(ed)],
         "plug_edges": [
             {"id": "band lower edge over the Pi", "side": "S", "at": 0, "from": 73.5, "to": 147.0, "room": 29.6, "note": "as outline_V4.json"},
-            {"id": "left leg inner edge", "side": "XMIN", "at": 147.0, "from": -52.0, "to": -1.0, "room": 23.4, "allow": ["conn_dock:R", "conn_dock:L", "conn_starlink_dir"],
-             "note": "exchange 64 (A): plugs facing -Xb, usable Yb -52..-1, nothing above h 0.4 inside Xb 123.6..147"},
+            {"id": "left leg inner edge", "side": "XMIN", "at": 147.0, "from": -52.0, "to": -1.0, "room": 23.4, "allow": ["conn_dock:R", "conn_dock:L", "conn_starlink_dir", "conn_pi"],
+             "note": "exchange 64 (A): plugs facing -Xb, usable Yb -52..-1, nothing above h 0.4 inside Xb 123.6..147 (= room 23.4 from the edge). conn_pi allowed by the coordinator (round 16b); exchange 66 confirms its plug room free to Xb 125.25 (21.75 past the edge = connectors.md 26.75 from the header FACE). The checker measures 26.75 from the EDGE (to Xb 120.25): not confirmed, so the room stays 23.4"},
             {"id": "right leg top edge", "side": "N", "at": 0.5, "from": -22.0, "to": 0.0, "room": 23.4, "allow": ["conn_pv"], "note": "exchange 64 (C): PV header Xb -15.3..-0.4 mating +Yb, plug room to Yb 23.9"}],
         "neighbours": [
             {"id": "Pi board", "rect": [55, -60, 140, -4], "h": -3.5, "note": "exchange 64"},
@@ -52,12 +61,13 @@ def main():
             {"id": "Pi heat post", "rect": [101, -42, 118, -27], "h": 16.5, "note": "bonded to the lid: absent while plugs are fitted, must clear MATED plugs (exchange 64 G); entered against the whole plug room (stricter)"},
             {"id": "MC4 lower body", "rect": [-16, 25.9, -4, 37.9], "h": 10.0, "note": "about 6 mm radius centred Yb 31.9 on the right wall (exchange 64 C); Xb span is MY box round it"}],
         "neighbours_note": "exchange 64",
-        "lead_points": dict(base["lead_points"], J1402=[52.0, -33.0]),
-        "lead_points_note": "J1401, J1701 as outline_V4.json. J1402: the Pi's upper USB mouth (52, -33); the other is (52, -51) (exchange 64 F)",
+        "lead_points": dict(base["lead_points"], J1402=[147.0, -3.0]),
+        "lead_points_note": "J1401, J1701 as outline_V4.json. J1402 (CAD_SYNC exchange 66): the enclosure's Pi-USB cable (about 150 mm, the enclosure's length, NOT checked by `leads`) comes up at the Pi's left end beside the left leg, about (147, -3). SUPERSEDED: J1402: the Pi's upper USB mouth (52, -33); the other is (52, -51) (exchange 64 F)",
         "lid_bosses": {"plain_bosses_xb": [[A, round(A + NOTCH_W, 2)], [round(174 - A - NOTCH_W, 2), round(174 - A, 2)]], "hinge_blocks_xb": base["lid_bosses"]["hinge_blocks_xb"], "depth": 8.0, "note": "notch spans (exchange 64 D)"},
         "under_tail": {"safe_mm": 2.8, "except": "on posts and at Xb 171..174, Yb 27.5..33.5 (exchange 64)"},
         "screws_note": "the 13 posts of the v4 file; exchange 64 (E): all movable (leg lower posts at about Yb -56.5 stay; on the right strip Yb 66 or more). A layout that moves one more than 5 mm must change this list and `screw_moves`",
-        "screw_moves": [],
+        "screws_fixed": [list(MOVES[(x, y)][0]) if (x, y) in MOVES else [x, y] for x, y in (tuple(v) for v in base["screws_fixed"])],
+        "screw_moves": [{"from": list(k), "to": list(v[0]), "why": v[1]} for k, v in MOVES.items()],
         "typed": ["everything from CAD_SYNC exchange 64: strip start 24, notch spans, leg plug edge, neighbours, J1402 point, tail 2.8", "plug stretch 73.5..147 and its room 29.6 (as V4)", "vent Yb 51.0 (as V4)", "MC4 body box Xb -16..-4"],
     })
     f = os.path.join(ROOT, "state", "placement", "outline_V5.json")

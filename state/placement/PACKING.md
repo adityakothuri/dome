@@ -1,3 +1,45 @@
+# Packing, Round 16b (1 Dec 2026): first checker runs on outline V5. FAIL at D = 94, 96 and 98 (7 of 34 checks each). No smallest D
+
+Status in one line: **`layout_V5_D94.json` (outline V5 = envelope v4 + CAD_SYNC exchanges 64 and 66; Pi harness header on the left leg, G2's hub with five headers on the lower stretch, `conn_starlink_dir`) FAILS `inside`, `stretch`, `corridors`, `returns`, `flow`, `fields`, `shared nets`; 27 of 34 pass. D = 96 and 98 fail the same seven. 12 of the 16 power buses are drawn (round 15: 6). Two of the failures cannot be cured by placement (R16b.2 items 1 and 2). Nothing placed in KiCad. Not reviewed. Nothing committed. This section supersedes "Round 16" below (written before any run).**
+
+Files: `scripts/floorplan_gen_v5.py` (new), `scripts/make_outline_v5.py` (default notch now Xb 25..35.4 with its mirror 138.6..149; Pi header allowed on the leg edge; J1402 lead point (147, -3) per exchange 66; five posts moved), `state/placement/outline_V5.json`; `state/placement/layout_V5_D94.json`, `_D96`, `_D98`; `out/V5_D94_check.txt`, `_D96`, `_D98`; `out/floorplan_V5_D94.svg` (and 96, 98); `out/V5_positions.txt`. No checker script changed in rounds 16 / 16b.
+NOT made: `pack_seed_faults_v5.py`, `out/seeded_faults_V5.txt` (no passing layout: 0 of 0), a D search below 94.
+
+## R16b.1 Result [calc, check files]
+
+| D | Board mm2 | Boxes (with top buses) | RESULT line |
+|---|---|---|---|
+| 94 | 22 071 | 59.5 % (65.0 %) | `RESULT V5_D94: FAIL (inside, stretch, corridors, returns, flow, fields, shared nets)` |
+| 96 | 22 419 | 58.6 % (64.6 %) | `RESULT V5_D96: FAIL (inside, stretch, corridors, returns, flow, fields, shared nets)` |
+| 98 | 22 767 | 57.7 % (63.7 %) | `RESULT V5_D98: FAIL (inside, stretch, corridors, returns, flow, fields, shared nets)` |
+
+Lower stretch at D 94 (Xb): dock R 73.5..79.9, [port 1 beside it 80.2..98.6], battery 1 98.9..109.16, battery 2 110.16..120.42, Starlink group 121.42..136.1, dock L 140.6..147.0. Gaps between courtyards 1.0, 1.0, 4.5 mm; dock R to battery 1 is 19 mm. The 3 mm finger room is NOT met between battery 1, battery 2 and the Starlink group. Pi harness header: left leg inner edge, Yb -51.5..-25.34, mating -Xb. PV header: right leg top edge, Xb -15.25..-0.44, mating +Yb.
+Drawn at D 94: PV_NEG 20.0 mm, VBAT_SYS 72.2 mm at 4.0 (8.88 mohm, target 4.21: over), BATA 13.8 mm, BATA2 23.5 mm at 3.0 (3.85 mohm, target 3.39: over), BANK_A1, BANK_A2, BAT_BANK_P1 41.5 mm at 7.0 (2.91 mohm), BAT_BANK_P2 20.8 mm at 6.5, PORT1 and PORT2 6.2 mm each, VLOAD_SL 25.0 mm, 5V_PI 27.8 mm at 4.0 + bottom copy 24.8 mm at 6.0 (no return found). NOT drawn: PV_CONN_P, PV_POS, SL_VIN, VLOAD_PI, the 5 V return, the USB pair, port 2's sense lanes and the port reference lanes.
+Passing: reach (43.5 mm with one added post), leads (all seven, J1402 within its 80), balance (A1 9.74 / A2 14.26 mohm round trip, worst share 58.0 %, limit 64), zones, metal, screws, heights, and the other placement checks. Starlink round trip: not drawn. +5V_PI: drawn, return missing.
+Flow WARNINGS (D-023): all ten chains; worst 'PV to battery A2' 47 mm back on Xb and 105 on Yb, 'PV to battery A' 38 / 105, 'battery A2 to the Pi' 57 / 60, 'battery A2 to Starlink' 48 / 58.
+
+## R16b.2 What is short, by failing check
+
+1. `stretch`: "conn_pi (MICROFIT_14) needs 26.75 mm in front of its mating face, its stretch has 23.4". The checker measures the room from the board EDGE (to Xb 120.25). The module file says the same 26.75 mm is from the header face, 21.75 mm past the edge (to Xb 125.25), which exchange 66 confirms free. The outline declares what exchange 64 gives from the edge, 23.4 (to Xb 123.6). Not cured by placement: either the enclosure confirms Xb 120.25..123.6 free as well, or the rule is ruled on by a human. The check was NOT changed.
+2. `corridors` PV_CONN_P: the PV header's outer pin is 17 mm down in the leg, 2 mm from the leg's outer edge (Xb -16); the overhang is only 10.5 mm deep. A 3.25 mm strip has no way out (as R12.2 item 1 and R15.3 item 3). G2 passed with the header 3 mm in from a corner; here that would put the plug room 2.6 mm over the band. Needs the overhang deeper (to Yb -25) or the header 3 mm further left with the band's right edge set back.
+3. `corridors` PV_POS (9.0 mm): PV block behind the header in the leg, charger PV port at (5.3, 38.25): about 90 mm; not found.
+4. `corridors` SL_VIN: the Starlink group is 32.95 mm deep under stage 2; its link is reached only along 3.35 mm above the group and up a 3.48 mm gap between stage 2 and port 2. Not found at 2.5 mm. The row (dock R + port 1 + two stages + port 2) is 0.3 mm from both ends of what the stretch allows.
+5. `corridors` VLOAD_PI (2.0 mm): from the bar's load exit round port 2 to the regulator on the leg, about 120 mm; not found.
+6. `flow` VBAT_SYS: the charger fits only right of port 1 under the notches (Yb 38.25..85.25); its output goes through a 5 mm gap beside port 1 and over it to the shunt: 72 mm at 4.0 mm, twice its target. BATA2 is 23.5 mm (target 20 at 2.9): 3.25 mm did not fit over the Starlink group.
+7. `returns` / `fields`: no 11 mm inner-1 return for +5V_PI in the leg; its two ground fields are left without a strip. `shared nets`: lanes to the port references and the USB pair not found (MCU right of dock R, service USB-C in the right leg).
+8. `inside`: C902 body 0.96 mm from the outline (1.0 needed): the MCU is 0.04 mm too close to the lower edge; a placement slip of this run, not structural.
+
+## R16b.3 Posts (all asked of the enclosure) and open assumptions
+
+Moved: (70.5, 4.5) to (71.5, 31.5); (149.5, 4.5) to (183.5, -8); (3.5, D-14) to (-5, 66); (30, D-3.5) to (40, D-3.5); (144, D-3.5) to (118, D-3.5). Added: X1 (107, 29.5). Rests proposed by the generator are in `out/V5_positions.txt`.
+Open: plain-boss notches at Xb 25..35.4 and 138.6..149 (chosen so that nothing stands over the bank bar's load exit); J1402's arrival point (147, -3) and the 150 mm cable are the enclosure's (exchange 66), the cable length is not tested; the heat post is entered against the whole plug room; tails not tested.
+
+## R16b.4 Not done
+
+Bus-by-bus tuning beyond two passes (widths in `floorplan_gen_v5.WIDE`); a cure for items 2 to 7; D below 94; seeded faults; a critic review.
+
+---
+
 # Packing, Round 16 (1 Dec 2026): outline V5 (exchange 64 terms) is on file; NO V5 layout was packed. No PASS, no D
 
 Status in one line: **`state/placement/outline_V5.json` exists and loads (22 071 mm2 at D 94, 20 331 at 84, 22 767 at 98). No `layout_V5_*.json`, no check file, no positions list, no seeded-fault run exist: the arrangement was worked on paper only and stopped at the left leg (R16.2). Every figure in R16.2 is arithmetic from the module files and the outline, NOT a checker result. Nothing placed in KiCad. Nothing committed.**
