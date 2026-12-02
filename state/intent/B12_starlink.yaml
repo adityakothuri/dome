@@ -72,10 +72,15 @@ components:
   R1228: {role: "force-on series resistor, JP1203 to SL_SW_EN (LM74910 EN + SLEEP)", value: "2.2k 1% 0402", pins: [1, 2], note: "Same value and size as R1022 in B10_pi.yaml. Limits the MCU pin current to 1.6 mA if it drives low with the jumper fitted [calc: 3.47 V / 2.2 k]. Reference R1228: R1212 to R1225 were parts of the removed boost and are not reused"}
 
   # SL_OUT negative clamp (starlink_direct.md 6.2: "D1201 stays for that"; lm74910-q1.md section 3 p.5 (OUT -1 V) and p.38 (Schottky from GND to the output))
-  D1201: {role: "SL_OUT negative clamp at J1201: Schottky, anode GND, cathode SL_OUT", part: SS54, lcsc: C22452, value: "Schottky 40 V 5 A, IFSM 120 A, SMA", pins: [A, K], ds: state/datasheets/ss54.md,
+  D1201: {role: "negative clamp at the LM74910 OUT pin: Schottky, anode GND, cathode SL_VIN, placed at Q1202.S / U1201.15 (moved from SL_OUT on 2026-12-02: calcs/starlink_kick.md change 1; datasheet Figure 9-27 p.39 draws it at the OUT node)", part: SS54, lcsc: C22452, value: "Schottky 40 V 5 A, IFSM 120 A, SMA", pins: [A, K], ds: state/datasheets/ss54.md,
           note: "D-022 (starlink_direct.md section 1 and 6.2): was on SL_VIN, sized for about 36 A from the 6.8 uH inductor of the removed stage; same part, moved to SL_OUT at J1201. Job now: hold LM74910 OUT above -1 V when Q1202 opens under load and the lead's inductance kicks. The -0.3 V pins it could not protect are gone. With JP1201 out, pin OUT has no clamp and no lead. Stored energy is the lead's only: 13 to 65 uJ for a 0.07 to 0.17 m lead at an ASSUMED 20 A, which is the PROPOSED fast-trip maximum 14.6 A + 5 A (starlink_direct.md 6.2; lead inductance not on file). R1203 is now 499R, so the fast-trip maximum is the 14.6 A that the calc's 20 A assumes; the review finds the 20 A itself far too low. clamp adequacy under review: critic 2026-12-02 H2. Bench capture B4 decides. MDD SS54, 40 V 5 A Schottky, SMA; band = cathode, the sheet numbers no terminals (ss54.md, p.1). VR 40 V against the 26.0 V clamp = 65 %; IFSM 120 A for 8.3 ms; VF 0.55 V max at 5 A and 25 C, about 1.0 V typical at 20 A: at the -1 V limit at the very start of a 20 A kick (starlink_direct.md 6.2). Leakage 1 mA max at 40 V and 25 C, 50 mA at 100 C, no figure at 14.6 V in the sheet (starlink_direct.md 7.1): flows from SL_OUT only while the Starlink switch is on. JLC Basic, stock 1,419,224"}
 
   # Output ceramic on SL_OUT at J1201 (starlink_direct.md section 1: of the four 4.7 uF input ceramics C1209 to C1212, one stays; lm74910-q1.md section 8, p.31: 0.1 uF minimum on OUT; bulk_caps.md)
+  # ---- added 2026-12-02 from calcs/starlink_kick.md (critic 2026-12-02 H2: short at the far end of the dish lead). PROPOSAL; bench test B4 decides.
+  Q1203: {role: "second negative clamp at the OUT pin: an SQJA36EP used as a diode (body diode), drain on SL_VIN, source and gate on GND. The only part on file with forward data to 100 A (starlink_kick.md change 2). With changes 1 to 3 the pin is under 1 V typ to 100 A at 25 C; above 100 A, cold, and in the first nanoseconds it is NOT shown to hold", part: SQJA36EP-T1_GE3, lcsc: C2761031, value: "40 V 1.24 mohm max at 10 V", pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
+  C1210: {role: "ceramic at the SL_VIN clamp, beside D1201 and Q1203 (starlink_kick.md change 3)", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2]}
+  R1229: {dnp: true, role: "damping footprint, series with C1211 from SL_OUT to GND at J1201; NOT FITTED, value from bench test B4 (starlink_kick.md change 5)", value: "0.22R 1% 1206, placeholder value", pins: [1, 2]}
+  C1211: {dnp: true, role: "damping footprint, see R1229; NOT FITTED", value: "22 uF 10% 50 V X7R 1210, placeholder value", pins: [1, 2]}
   C1209: {role: "output ceramic on SL_OUT at J1201, damps the lead", part: HMK325C7475KN-TE, lcsc: C697607, value: "4.7 uF 10% 100 V X7S 1210", pins: [1, 2], ds: state/datasheets/bulk_caps.md,
           note: "D-022: was one of four CIN ceramics on SL_VIN. 15 % of rating at 14.6 V, 26 % at the 26.0 V clamp (starlink_direct.md 6.2, 7.3). No calc asks for more capacitance here; the 39 uF polymer C1213 is removed and no optional footprint is carried in this file"}
 
@@ -128,7 +133,7 @@ nets:
   SL_CAP:    {class: signal, v: 40.1, pins: [U1201.23, C1203.1], note: "charge pump, up to 14.1 V above VS (p.8); abs max CAP to VS 15 V (p.5)"}
   # Switch output. Pin 15 OUT = Q2 source (p.4), 0.1 uF at the pin (p.31). Then pad 1 of the isolation link JP1201 and the two test positions.
   # The clamp Schottky D1201 and the 4.7 uF are on SL_OUT, the other side of the link (starlink_direct.md section 1).
-  SL_VIN:    {class: power-high, v: 26.0, i: 10.4, pins: [Q1202.S, U1201.15, C1204.1, JP1201.1, TP1201.1, TP1202.1],
+  SL_VIN:    {class: power-high, v: 26.0, i: 10.4, pins: [Q1202.S, U1201.15, C1204.1, JP1201.1, TP1201.1, TP1202.1, D1201.K, Q1203.D, C1210.1],
               note: "0 V with SL_SW_EN low (PWR-021): both FETs off, body diodes opposed; the pass-through diode path of the removed stage no longer exists (starlink_direct.md 6.3). Bus voltage less 25 to 38 mV at 5 A when on (starlink_direct.md 3.1); 26.0 V is the clamp. Must not go below -1 V (LM74910 OUT): D1201, through JP1201; with JP1201 out there is no clamp on this net (see JP1201). Nothing else on the board may connect to this net. TP1202.1 = + pad of the dummy-load pair. Load 5.00 A continuous (design); let-through the copper, the link and the TP1202 pads must survive: breaker maximum 10.4 A, fast-trip maximum 14.6 A for up to 1.61 ms; i = the breaker maximum (see SL_CD)"}
 
   # ---- LM74910: ladder, timer, limits, monitor ----
@@ -154,7 +159,7 @@ nets:
 
   # ---- Output ----
   # Connector side of the link: JP1201 pad 2, the 4.7 uF, the negative clamp D1201, the TVS D1204, the sense divider top, J1201 circuit 2 (plus, latch side, as the dock headers).
-  SL_OUT:    {class: power-high, v: 26.0, i: 10.4, pins: [JP1201.2, C1209.1, D1201.K, D1204.K, R1226.1, J1201.2],
+  SL_OUT:    {class: power-high, v: 26.0, i: 10.4, pins: [JP1201.2, C1209.1, D1204.K, R1226.1, J1201.2, R1229.1],
               note: "Starlink connector +. Leaves the board. The switched battery bus: 9.2 to 14.6 V, 26.0 V at the D1204 clamp. Load: 5.00 A continuous design load (60 W at 12.0 V), 6.00 A as a bound (60 W at 10 V) (starlink_direct.md section 2). Let-through the copper from JP1201 to J1201, the link and the connector must survive: breaker maximum 10.4 A, fast-trip maximum 14.6 A for up to 1.61 ms (starlink_direct.md 3.2). i = 10.4, the breaker maximum: size the copper for it. J1201 on 18 AWG: 10.5 A full figure, 8.4 A derated (see J1201, R1204). calcs/trace_widths.md has no row for this net yet"}
   # Divider mid-point = ADC node, with the clamp to +3V3_AON (starlink_direct.md section 1 and 6.3; gpio_map.md GPIO45).
   SL_VOUT_SENSE: {pins: [R1226.2, R1227.1, D1203.A]}
@@ -164,7 +169,8 @@ nets:
 
   # ---- Ground ----
   # U1201: pin 13 GND (p.4); pin 5 OV unused "connect OV pin to ground" (p.24; calc tied-pins line).
-  GND: {pins: [U1201.13, U1201.5, C1201.2, C1202.2, C1204.2, C1205.2, C1206.2, C1207.2, C1208.2,
+  SL_DAMP:   {class: signal, v: 26.0, pins: [R1229.2, C1211.1], note: "between the two unfitted damping parts"}
+  GND: {pins: [Q1203.S, Q1203.G, C1210.2, C1211.2, U1201.13, U1201.5, C1201.2, C1202.2, C1204.2, C1205.2, C1206.2, C1207.2, C1208.2,
                R1204.2, R1205.2, R1208.2, R1211.2, D1201.A, C1209.2,
                R1227.2, D1204.A, J1201.1, TP1202.2]}   # TP1202.2 = return pad of the dummy-load pair (M10)
 

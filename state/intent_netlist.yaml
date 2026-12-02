@@ -127,12 +127,12 @@ components:
     value: 0.1 uF 50 V X7R 0402
   C1012:
     block: B10
-    note: nothing else on SS; trace away from SW (p.23)
+    note: rating added 2026-12-02 (5.5 V on PI_SS = 22 %); nothing else on SS; trace away from SW (p.23)
     pins:
     - 1
     - 2
     role: 'CSS, SS to AGND: 4.7 ms soft start'
-    value: 47 nF X7R 0402
+    value: 47 nF 10% 25 V X7R 0402
   C1013:
     block: B10
     note: '>= 0.1 uF and >= 10 x Ciss (60 nF) (p.17; pi_rail.md section 9)'
@@ -446,6 +446,21 @@ components:
     - 2
     role: DRV_SUP capacitor
     value: 4.7 uF 10% 25 V X7R 0805
+  C1210:
+    block: B12
+    pins:
+    - 1
+    - 2
+    role: ceramic at the SL_VIN clamp, beside D1201 and Q1203 (starlink_kick.md change 3)
+    value: 1 uF 10% 100 V X7R 0805
+  C1211:
+    block: B12
+    dnp: true
+    pins:
+    - 1
+    - 2
+    role: damping footprint, see R1229; NOT FITTED
+    value: 22 uF 10% 50 V X7R 1210, placeholder value
   C122:
     block: B1
     ds: state/datasheets/cl31b106kbhnnne.md
@@ -562,7 +577,7 @@ components:
     - 1
     - 2
     role: output 1 IMON filter capacitor at the follower input, after R1303 (3 ms with R1302 + R1303)
-    value: 100 nF 10% X7R 0603
+    value: 100 nF 10% 16 V X7R 0603
   C1304:
     block: B13
     note: pin abs max 5.5 V, capacitor voltage up to 4.75 V (p.7, p.9)
@@ -609,7 +624,7 @@ components:
     - 1
     - 2
     role: output 2 IMON filter capacitor at the follower input, after R1313 (3 ms with R1312 + R1313)
-    value: 100 nF 10% X7R 0603
+    value: 100 nF 10% 16 V X7R 0603
   C1314:
     block: B13
     pins:
@@ -1390,7 +1405,8 @@ components:
     pins:
     - A
     - K
-    role: 'SL_OUT negative clamp at J1201: Schottky, anode GND, cathode SL_OUT'
+    role: 'negative clamp at the LM74910 OUT pin: Schottky, anode GND, cathode SL_VIN, placed at Q1202.S / U1201.15 (moved from SL_OUT on 2026-12-02: calcs/starlink_kick.md
+      change 1; datasheet Figure 9-27 p.39 draws it at the OUT node)'
     value: Schottky 40 V 5 A, IFSM 120 A, SMA
   D1202:
     block: B12
@@ -2293,6 +2309,19 @@ components:
     - S
     role: 'input switch Q2, disconnect FET: drain on the sense resistor, source on SL_VIN'
     value: 40 V 1.24 mohm max at 10 V
+  Q1203:
+    block: B12
+    ds: state/datasheets/sqja36ep.md
+    lcsc: C2761031
+    part: SQJA36EP-T1_GE3
+    pins:
+    - D
+    - G
+    - S
+    role: 'second negative clamp at the OUT pin: an SQJA36EP used as a diode (body diode), drain on SL_VIN, source and gate on GND. The only part on file with forward
+      data to 100 A (starlink_kick.md change 2). With changes 1 to 3 the pin is under 1 V typ to 100 A at 25 C; above 100 A, cold, and in the first nanoseconds it
+      is NOT shown to hold'
+    value: 40 V 1.24 mohm max at 10 V
   Q1701:
     block: B17
     ds: state/datasheets/nx138bk.md
@@ -2978,6 +3007,14 @@ components:
     - 2
     role: force-on series resistor, JP1203 to SL_SW_EN (LM74910 EN + SLEEP)
     value: 2.2k 1% 0402
+  R1229:
+    block: B12
+    dnp: true
+    pins:
+    - 1
+    - 2
+    role: damping footprint, series with C1211 from SL_OUT to GND at J1201; NOT FITTED, value from bench test B4 (starlink_kick.md change 5)
+    value: 0.22R 1% 1206, placeholder value
   R123:
     block: B1
     pins:
@@ -5832,6 +5869,10 @@ nets:
     - U1101.3
     - U1101.4
     - C1101.2
+    - Q1203.S
+    - Q1203.G
+    - C1210.2
+    - C1211.2
     - U1201.13
     - U1201.5
     - C1201.2
@@ -7151,6 +7192,13 @@ nets:
     - U1201.20
     - R1202.2
     v: 26.0
+  SL_DAMP:
+    class: signal
+    note: between the two unfitted damping parts
+    pins:
+    - R1229.2
+    - C1211.1
+    v: 26.0
   SL_DGATE:
     class: signal
     note: up to 14 V above pin A (p.8); 26.0 V bus clamp + 14 V. Short trace (layout item 5, p.40)
@@ -7233,10 +7281,10 @@ nets:
     pins:
     - JP1201.2
     - C1209.1
-    - D1201.K
     - D1204.K
     - R1226.1
     - J1201.2
+    - R1229.1
     v: 26.0
   SL_SNS:
     class: power-high
@@ -7287,6 +7335,9 @@ nets:
     - JP1201.1
     - TP1201.1
     - TP1202.1
+    - D1201.K
+    - Q1203.D
+    - C1210.1
     v: 26.0
   SL_VOUT_SENSE:
     class: analog-sense

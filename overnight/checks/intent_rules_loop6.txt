@@ -1,8 +1,8 @@
 source: intent block files (state/intent)
-components: 538  nets: 277  rules file: state/intent/rules.yaml
+components: 542  nets: 278  rules file: state/intent/rules.yaml
 R6 reads every capacitor twice: steady-state voltage against 50 % (ceramic) / 80 % (other) of rating (R6a), and the
    surge clamp level against 100 % of rating (R6b). Holding the CLAMP level against 50 % / 80 % is the stricter reading
-   of ground truth 16.1: 20 more part(s) would fail under it: C1007 52 %, C1008 52 %, C1009 52 %, C101 87 %, C1010 52 %, C1015 52 %, C1016 52 %, C102 87 %, C103 87 %, C104 87 %, C105 87 %, C106 87 %, C107 87 %, C122 52 %, C123 52 %, C124 52 %, C125 52 %, C402 52 %, C432 52 %, C602 52 %. Owner's choice.
+   of ground truth 16.1: 21 more part(s) would fail under it: C1007 52 %, C1008 52 %, C1009 52 %, C101 87 %, C1010 52 %, C1015 52 %, C1016 52 %, C102 87 %, C103 87 %, C104 87 %, C105 87 %, C106 87 %, C107 87 %, C1211 52 %, C122 52 %, C123 52 %, C124 52 %, C125 52 %, C402 52 %, C432 52 %, C602 52 %. Owner's choice.
 NOTE R2 U101.7 (BQ25756 CE (active low)): 0.06 V with the MCU high-impedance = low (defined)
 NOTE R4 charge current ceiling, default (Q106 off): nominal 3.03 A, worst case 2.88 to 3.183 A, window None to 3.3, calc 3.03 ok
 NOTE R4 charger input current limit (ILIM_HIZ): nominal 6.969 A, worst case 6.624 to 7.321 A, window 6.0 to 8.0, calc 6.97 ok
@@ -26,8 +26,8 @@ NOTE R4 spare output 1 current limit (TPS16630 ILIM), nominal: nominal 3.358 A, 
 NOTE R4 spare output 2 current limit (TPS16630 ILIM), nominal: nominal 3.358 A, calc 3.36 ok
 NOTE R4 AudioMoth port current limit (TPS2553), nominal: nominal 0.5016 A, calc 0.5 ok
 NOTE R4 env port current limit (TPS2553), nominal: nominal 0.129 A, calc 0.13 ok
-NOTE R6 capacitors examined: 156; no level for one of the nets (not checked): 0 []
-NOTE R8 DNP footprints with a placeholder or TBD value (not failed): ['C132', 'C133', 'R135', 'R136']
+NOTE R6 capacitors examined: 158; no level for one of the nets (not checked): 0 []
+NOTE R8 DNP footprints with a placeholder or TBD value (not failed): ['C1211', 'C132', 'C133', 'R1229', 'R135', 'R136']
 NOTE R11 D1802: cathode on GND, anode on MCU_LED_A; listed exception: status LED: conducts forward from MCU_LED_A to GND by design (kt-0603r.md; B08_mcu.yaml role 'lit when LED_STATUS is high')
 NOTE R13 power nets taken at their typed v (not in the rules.yaml rail table): 43
 WARN R2 E9 bound (120 uA typical through the pull-down; rp2350a.md 6a (DS p.1359): pad sources 'typically around 120 uA' (typical only, no maximum); calcs/gpio_map.md pull-down table): 6 enable net(s) over the off level of the part they drive: PI_SHDN_REQ 0.56 V > 0.5 V; CHG_CE_N 0.62 V > 0.4 V; CHG_ICHG_HI 0.56 V > 0.5 V; CHG_VABS 0.56 V > 0.5 V; SL_SW_EN 0.56 V > 0.41 V; BTN_LED 0.56 V > 0.5 V. Same finding as calcs/gpio_map.md; not counted as a FAIL here
@@ -35,7 +35,6 @@ FAIL R4 [design] charger hold voltage, no firmware (Q105 off): nominal 13.48 V, 
 FAIL R4 [design] charger absorb voltage (Q105 on): nominal 14.21 V, worst case 14.1 to 14.31 V: nominal inside, WORST CASE outside the window 14.2 to 14.4 V (requirements.json PWR-002: 'FB divider gives 14.2 to 14.4 V +/-0.5%'). as the hold entry; the switched leg returns to GND through Q105, not to FBG (DECISIONS D-016 F12). Q105 on-resistance (5 ohm max, nx138bk.md) is not in the equation
 FAIL R4 [design] charge current ceiling, Q106 on: nominal 8.03 A, worst case 7.633 to 8.436 A: NOMINAL outside the window 7.5 to 8.0 A (max 8.0: requirements.json PWR-003 'ICHG resistor sets an 8 A hard ceiling' (read as a ceiling on the worst case; the owner has not said nominal or worst case). min 7.5: first issue of this file, kept). as the default entry; calcs/charger_bq25756.md section 2 (7.63 / 8.03 / 8.44 A)
 FAIL R4 [design] Pi 5 V buck output (TPS56837 FB): nominal 5.163 V, worst case 5.077 to 5.25 V: nominal inside, WORST CASE outside the window 4.998 to 5.202 V (requirements.json PWR-007: 'Pi 5 V rail 5.1 V +/-2%'. calcs/pi_rail.md section 3 chose 5.160 V on purpose for the harness drop (buck output 5.074 to 5.247 V): the requirement's window is used here as instructed, so the worst case is expected to FAIL until the owner rules). tps56837.md: VFB 0.591 / 0.6 / 0.609 V over -40 to 150 C (p.5), pin table row 2 FB (p.3); R5 49.9 ohm between VOUT and the top of the divider (p.18) is in the chain. calcs/pi_rail.md section 3 option D
-FAIL R6d [data] C1012: no rated voltage in the value '47 nF X7R 0402'
 FAIL R6a [design] C108 (4.7 uF 10% 100 V X7S 1210) on CHG_VIN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
 FAIL R6a [design] C109 (4.7 uF 10% 100 V X7S 1210) on CHG_VIN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
 FAIL R6a [design] C110 (4.7 uF 10% 100 V X7S 1210) on CHG_VIN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
@@ -45,8 +44,6 @@ FAIL R6a [design] C113 (1 uF 10% 100 V X7R 0805) on PV_POS: steady state 52 V = 
 FAIL R6a [design] C114 (100 nF 10% 100 V X7R 0603) on PV_POS: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
 FAIL R6a [design] C116 (100 nF 10% 100 V X7R 0603) on CHG_ACP: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
 FAIL R6a [design] C117 (100 nF 10% 100 V X7R 0603) on CHG_ACN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
-FAIL R6d [data] C1303: no rated voltage in the value '100 nF 10% X7R 0603'
-FAIL R6d [data] C1313: no rated voltage in the value '100 nF 10% X7R 0603'
 FAIL R6a [design] C132 (DNP footprint) (33 pF 100 V C0G 0603, placeholder value) on CHG_SNB1: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
 FAIL R6a [design] C136 (DNP footprint) (2.2 uF 10% 100 V X7R 1210) on CHG_VIN_DAMP: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
 FAIL R6a [design] C701 (2.2 uF 100 V X7R 1210) on AON_VIN: steady state 51.7 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
@@ -80,6 +77,6 @@ KNOWN LIMITS of this script:
    - R12 checks the listed relations, not every pin of every IC (that is the 20.1 pin audit)
    - entries marked 'block file only: NOT independently sourced' guard against drift only
 structural errors: 0
-rule failures: 30 {'R4': 4, 'R6': 19, 'R8': 7}
-by class: {'data': 10, 'design': 20}  accepted open: 0  not accepted: 30
+rule failures: 27 {'R4': 4, 'R6': 16, 'R8': 7}
+by class: {'data': 7, 'design': 20}  accepted open: 0  not accepted: 27
 RESULT: FAIL
