@@ -332,3 +332,7 @@ Sent CAD: summary of inputs (solar series as specified / parallel proposed, char
 
 ## 2026-12-01, exchange 72: round 17 result sent; disk nearly full
 Sent CAD (F-75): free disk 221 MB, my run stopped, nothing more runs until space is freed. Round 17 on frozen v5: 28 of 34 at D 94, 29 of 34 at D 96 and 98, no pass. Asked that the PV corner cut start at Yb 0.5, not 0 (header hangs 0.5 mm off the board). Told CAD D may end at 96; working header positions and five post differences given; the 5 mm from the Pi move is unused so far.
+
+## 2026-12-01, exchange 73: v5 regenerated with the PV cut fix; D-024 told to CAD
+From CAD (commit 0ef558b in ~/dome): PV corner cut now Xb 0 to 2.6, Yb 0.5 to 24; area 22,010 mm2; kit.py --V 53 of 53, board_audit 3 of 3; nothing else moved. Disk cleared (8.6 GB free), Fusion closed; one heavy process at a time on both sides. If D ends at 96 CAD rebuilds once (A becomes 238 mm tall).
+Sent CAD: round 18 regenerates its outline from the json; Adi's D-024 (packs must not charge each other) will change the battery stages and ports and may add area; reference-design study adds small parts; whole-design review running; D not final, likely 96; do not rebuild yet. Two new files of mine in `~/dome/dome_a_board/.claude/` (critic agent, KiCad skill).
