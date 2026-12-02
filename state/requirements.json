@@ -1718,5 +1718,65 @@
   "passes": false,
   "evidence": null,
   "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-035",
+  "category": "power",
+  "requirement": "No battery pack can charge another pack: with any combination of packs fitted, at any state of charge, with the MCU blank or running, no current flows from one pack into another (hardware guarantee, not firmware).",
+  "verify_by": "pack-to-pack path search on the netlist (every path listed as nodes) + bench: two packs at a known voltage difference, current into the lower pack measured at each position, MCU held in reset; pass = below the FET leakage figure in the calc",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "DECISIONS D-024, D-026 item 2 (Adi, 1 Dec 2026)"
+ },
+ {
+  "id": "PWR-036",
+  "category": "power",
+  "requirement": "Every pack can still be charged from the BQ25756 and can supply the loads while PWR-035 holds, including recovery of a pack from its protection cut-off.",
+  "verify_by": "calc state/calcs/pack_isolation_a2.md + bench on a BQ25756EVM (procedure section 5.3): charger starts and regulates on a rail with no battery; a cut-off pack recovers",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "DECISIONS D-024, D-026; critic 2026-12-02 pack isolation a2 H3, H4"
+ },
+ {
+  "id": "PRT-018",
+  "category": "protection",
+  "requirement": "A negative-going surge on the PV input in daylight does not take any BQ25756 pin outside its absolute limits, up to the surge level the owner sets for the PV lead.",
+  "verify_by": "calc state/calcs/pv_negative_surge.md + bench shot (capacitor bank reversed into the running input), PV_POS at the VAC pin never below -0.3 V",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "critic 2026-12-01 M5; critic 2026-12-02 H4"
+ },
+ {
+  "id": "PRT-019",
+  "category": "protection",
+  "requirement": "A dead short at the far end of the Starlink lead does not take any LM74910 pin outside its absolute limits.",
+  "verify_by": "calc state/calcs/starlink_kick.md + bench test B4 (ten shots at room temperature, ten near 0 C), OUT never below -1 V, sense pins inside +/-0.3 V",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "critic 2026-12-02 H2"
+ },
+ {
+  "id": "PRT-020",
+  "category": "protection",
+  "requirement": "Every electronic breaker's maximum trip level, added to the other loads on the same fuse, stays inside that fuse's hot rating, and inside the full rating of every connector contact and wire it feeds.",
+  "verify_by": "table in calcs: breaker max + other bus loads against each fuse (hot) and each contact; script-checked",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "critic 2026-12-02 C1 (B12), H1 (round 2)"
+ },
+ {
+  "id": "AUD-007",
+  "category": "dfm",
+  "requirement": "The stored intent netlist is the one the block files build, and the schematic netlist matches it pin for pin including fitted / not-fitted state and value.",
+  "verify_by": "scripts/intent_check.py --check PASS + scripts/netlist_diff.py exit 0 on the kicad-cli netlist",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "critic 2026-12-02 rule checks H3; fallbacks review H3"
  }
 ]
