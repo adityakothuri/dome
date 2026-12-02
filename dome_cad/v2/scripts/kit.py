@@ -79,7 +79,7 @@ LEGS = [dict(x=(60.0, 103.0), y=(-114.5, -54.5)), dict(x=(-103.0, -60.0), y=(-11
 if VAR_W:
     LEGS = [dict(x=(60.0, 103.0), y=(-187.5, -54.5)), dict(x=(-103.0, -60.0), y=(-187.5, -54.5))]
 if VAR_V and not VAR_W:                          # board audit, 1 Dec: 10 mm side strips beside the band's lower part (free room between the band and the wall ports); the left one is split
-    LEGS += [dict(x=(87.0, 97.0), y=(-54.5, -33.0)), dict(x=(87.0, 97.0), y=(-15.0, 15.0)), dict(x=(-97.0, -87.0), y=(-54.5, 15.0))]   # where the AudioMoth lead comes up past the board's edge
+    LEGS += [dict(x=(87.0, 97.0), y=(-54.5, -33.0)), dict(x=(87.0, 97.0), y=(-15.0, 15.0)), dict(x=(-97.0, -87.0), y=(-30.5, 15.0))]   # where the AudioMoth lead comes up past the board's edge
 POST_HOLE = dict(x=(-34.0, -15.0), y=(-91.5, -72.5))            # for the Pi processor's heat post
 BRD_AREA += sum((l["x"][1] - l["x"][0]) * (l["y"][1] - l["y"][0]) for l in LEGS)
 LID_T, GASKET = 2.0, 0.6
@@ -112,19 +112,20 @@ WPACK = dict(across=56.0, along=140.0, deep=65.0, tol=0.75, wh=84.48)
 Y_AX = (Y_TOP - WALL - 8.4 + 4.4) - STAND["row"]   # the fixed leaves' screws go through the lid into bosses on A's top wall
 HINGE_X = [sg * (STAND["hx"] + dx) for sg in (1, -1) for dx in (-STAND["hole_dx"], STAND["hole_dx"])]
 if VAR_U:                                        # no posts in the bays (the legs are there): side bosses instead; top bosses provisional
-    LID_SCREWS = ([(30.0, "top"), (-30.0, "top")] + [(x, "hinge") for x in HINGE_X] if VAR_V else [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")]) + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-40.0, -92.5) if VAR_V else (-46.0, -92.0)) if not (VAR_V and not VAR_W and sg < 0 and yy == -40.0)]     # no boss over the PV plug on the right
+    LID_SCREWS = ([(56.8, "top"), (-56.8, "top")] + [(x, "hinge") for x in HINGE_X] if VAR_V else [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")]) + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-40.0, -92.5) if VAR_V else (-46.0, -92.0)) if not (VAR_V and not VAR_W and sg < 0 and yy == -40.0)]     # no boss over the PV plug on the right
 BRD_CUTS = []
 if VAR_V and not VAR_W:                          # board audit, 1 Dec: the six bosses on the top wall overhang the board's top edge; without these notches it cannot be lowered in
     _n0 = Y_TOP - WALL - 8.4 - 1.0
-    BRD_CUTS = [dict(x=(x - 5.2, x + 5.2), y=(_n0, Y_TOP)) for x in (30.0, -30.0)] + [dict(x=(65.9, 120.0), y=(_n0, Y_TOP)), dict(x=(-120.0, -65.9), y=(_n0, Y_TOP))]
+    BRD_CUTS = [dict(x=(x - 5.2, x + 5.2), y=(_n0, Y_TOP)) for x in (56.8, -56.8)] + [dict(x=(65.9, 120.0), y=(_n0, Y_TOP)), dict(x=(-120.0, -65.9), y=(_n0, Y_TOP)), dict(x=(-87.0, -84.4), y=(-54.5, -30.5))]   # last: the PCB session's own corner cut for the PV plug (its option b)
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
 BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
 BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
 BRD_HEADERS = [(-78.5, -45.4), (-26.5, 10.2), (59.0, 81.4)]                                                             # its header groups on the lower edge (x spans)
 if VAR_U:                                        # provisional pattern for the U outline; the PCB session has not packed it yet
-    BRD_SCREWS = [_B(*q) for q in ((3.5, 22.0), (170.5, 22.0)) + (((3.5, BRD_DEPTH - 14.0), (170.5, BRD_DEPTH - 14.0), (30.0, BRD_DEPTH - 3.5), (144.0, BRD_DEPTH - 3.5)) if VAR_V and not VAR_W else ((3.5, BRD_DEPTH - 3.5), (170.5, BRD_DEPTH - 3.5))) + ((87.0, BRD_DEPTH - 3.5), (-12.5, -56.5), (23.5, -56.5), (150.5, -56.5), (186.5, -56.5))] + ([_B(*q) for q in ((-12.5, -129.0), (23.5, -129.0), (150.5, -129.0), (186.5, -129.0))] if VAR_W else [])
+    BRD_SCREWS = [_B(*q) for q in ((3.5, 22.0), (170.5, 22.0)) + (((-5.0, 66.0), (170.5, BRD_DEPTH - 14.0), (40.0, BRD_DEPTH - 3.5), (118.0, BRD_DEPTH - 3.5)) if VAR_V and not VAR_W else ((3.5, BRD_DEPTH - 3.5), (170.5, BRD_DEPTH - 3.5))) + ((87.0, BRD_DEPTH - 3.5), (-12.5, -56.5), (23.5, -56.5), (150.5, -56.5), (186.5, -56.5))] + ([_B(*q) for q in ((-12.5, -129.0), (23.5, -129.0), (150.5, -129.0), (186.5, -129.0))] if VAR_W else [])
     if VAR_V and not VAR_W:                      # two more under the plug row on the band's lower edge: nothing held that 170 mm edge while six plugs are pushed in
-        BRD_SCREWS += [_B(70.5, 4.5), _B(149.5, 4.5)]
+        BRD_SCREWS += [_B(71.5, 31.5), _B(183.5, -8.0), _B(107.0, 29.5)]   # PCB session's working pattern of 1 Dec (rounds 16b, 17): not final
+        BRD_SCREWS = [_B(6.5, 28.0) if q == _B(3.5, 22.0) else _B(170.5, 12.0) if q == _B(170.5, 22.0) else q for q in BRD_SCREWS]
     BRD_RESTS = []
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
@@ -356,6 +357,12 @@ def main():
     tongue = box(A_HALF - WALL + 0.2, WING_X[0] + 0.01, TONGUE_Y[0] - 7, TONGUE_Y[0] + 7, 41.5, 43.5)
     tongue = tongue.fuse(box(A_HALF - WALL - 3.1, WING_X[0] + 0.01, TONGUE_Y[1] - 7, TONGUE_Y[1] + 7, 41.5, 43.5)).fuse(cyl((A_HALF - WALL - 1.7, TONGUE_Y[1] - 4.5, 43.5), (0, 1, 0), 0.45, 9.0))
 
+    covers = {}
+    if VAR_V and not VAR_W:                                           # A on its own: a snap-on cover each side closes the dock window and the two tongue slots
+        cv = cq.Workplane(obj=box(A_HALF, A_HALF + 2.5, Y_BOT + 8.0, -60.0, 14.0, 45.5)).edges("|X").fillet(3.0).val()
+        cv = cv.fuse(box(A_HALF, A_HALF + 5.0, DOCK["y"][0] - 3.0, DOCK["y"][1] + 3.0, DOCK["d"] - 7.0, DOCK["d"] + 7.0))
+        cv = cv.cut(box(A_HALF - 0.1, A_HALF + 3.4, DOCK["y"][0] - 0.6, DOCK["y"][1] + 0.6, DOCK["d"] - 4.6, DOCK["d"] + 4.6)).fuse(tongue.intersect(box(0, A_HALF + 0.1, -400, 400, -100, 100)))
+        covers = {"cover_L": cv.clean(), "cover_R": cv.clean().mirror("YZ")}
     # ---- Pi bosses, board posts, battery rails
     pi = {k: pi_tf(v.translate(V(0, PI_DY, 0))) for k, v in PV.pi_stack().items()}
     st = pi["pi_standoffs"].BoundingBox()
@@ -368,7 +375,8 @@ def main():
         z0 = PV.TUNNEL["top"] + 0.5 if over_tunnel else -60.0
         base = base.fuse(grow(cyl((x, y, z0), (0, 0, 1), 2.0, BRD_D0 - z0)))
     for (x, y) in brd_posts:
-        base = base.fuse(grow(cyl((x, y, -60), (0, 0, 1), 3.5, 60 + BRD_D0))).cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
+        zp0 = PV.TUNNEL["top"] + 0.5 if (abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and PV.TUNNEL["y0"] - WALL - 2.5 < y < 10.0) else -60.0     # a post over the plug tunnel stands on its roof
+        base = base.fuse(grow(cyl((x, y, zp0), (0, 0, 1), 3.5, BRD_D0 - zp0))).cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
         fix[f"screw_brd_{len(fix)}"] = cyl((x, y, BRD_D0 + 1.6), (0, 0, 1), 2.8, 2.0)
     if VAR_U:                                                     # packs sit on a floor thinned to 1.6 mm, as in the wings; a 1.2 mm rib keeps them apart
         pocket = box(BAT["x"][0] - 1.3, BAT["x"][1] + 1.3, BAT["y"][0] - 0.9, BAT["y"][1] + 0.9, -60, 60).cut(PV.keepout(1.6, 0.0)).intersect(box(-400, 400, -400, 400, -60, BAT["d"][0] + 1.0))
@@ -800,6 +808,9 @@ def main():
     if VAR_V and not VAR_W:
         pads = KR.fuse([box(pk["x"][0] + 15, pk["x"][1] - 15, pk["y"][0] + 12, pk["y"][1] - 12, BAT["d"][1], A_IN) for pk in PACKS])
         refs["gasket__battery_pads"] = pads                           # 1.5 mm closed-cell silicone foam on the lid, squeezed to the gap: holds both packs down when the lid is on
+    if covers:
+        vc = BA.vol_common(covers["cover_L"], base) + sum(BA.vol_common(covers["cover_L"], q) for k_, q in refs.items() if "__L_mx_spring" in k_ or "__L_mx_pins" in k_)   # A's half of the dock; the target half belongs to the wing
+        check("side cover (A used alone): seats on A's side, its tongues in the wing's slots, clear of the dock's pins", vc < 0.05, f"{vc:.2f} mm3; {covers['cover_L'].Volume() * 1.07 / 1000:.0f} g in ASA if solid")
     v = BA.vol_common(plugs, base)
     check("Starlink plugs clear of A", v < 0.01, f"{v:.2f} mm3")
 
@@ -824,6 +835,8 @@ def main():
             mat, nm = k.split("__", 1)
             cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"{nm}.step")); manifest[nm] = dict(kind="pose", material=mat)
         (out / "stand.json").write_text(json.dumps(STAND_INFO, indent=1))
+    for k, sld in covers.items():
+        cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"{k}.step")); manifest[k] = dict(kind="accessory", material="shell")
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     if stand is not None:
         wings["lid_stand"] = stand

@@ -80,7 +80,7 @@ def run(_context: str):
         barrel = None
         for k, m in man.items():
             nm = k[4:] if k.startswith("ref_") else k
-            if m["kind"] == "pose":
+            if m["kind"] in ("pose", "accessory"):
                 continue
             if k == "stand" or nm.startswith("standpart"):
                 imp(NICE.get(k, nm.replace("_", " ")), KIT + k + ".step", KS.component, m["material"])

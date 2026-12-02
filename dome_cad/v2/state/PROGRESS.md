@@ -428,3 +428,11 @@ Next: finish A-3 and A-15 (adapter solid, Starlink exit and cable path), A-13 st
 - Board audit (`scripts/board_audit.py` -> `pcb_envelope/board_envelope_v4.json`, `board_outline_v4.step`). Found and fixed: the six top-wall bosses overhung the board's top edge by 7 mm (it could not be lowered in): notches in the outline; two board screws sat under hinge bosses: screw pattern changed (13 screws). Band depth 94 (the PCB session's expected figure), 10 mm side strips beside the band: 22,306 mm2 against 21,504 for the first passing rectangle. A is 236 tall (was 232).
 - Checks: kit.py --V 51 of 51 (new: the board lowers straight in); board_audit 3 of 3 (lowers in, every screw reachable by a straight driver, 18 mm plug travel over the Pi with the lid's heat post absent).
 - Fusion: 105 parts, views `fusion_kitV__1..6`. CAD only; nothing built.
+
+## Iteration 65, 1 Dec: Pi move, side covers, envelope v5 frozen, manufacturing guide
+- Pi moved 5 mm toward the right leg (PCB session's round 17: lower plug stretch Xb 68.5 to 147); Pi USB plug stand-in (no part number); Pi plug room 19.5 mm.
+- Plain lid bosses to x +-56.8; board screw posts follow the PCB session's working pattern (14, not final); posts over the plug tunnel stand on its roof; right strip from Yb 24; PV corner cut. Board 22,009 mm2.
+- Side covers for A used alone (snap into the wing's tongue slots, cap the dock window).
+- `pcb_envelope/board_envelope_v5.json` and `board_outline_v5.step`: frozen; v4 removed. `MANUFACTURING.md` written.
+- kit.py --V 53 of 53; board_audit 3 of 3; Fusion 107 parts. CAD only.
+- Open: the PCB layout has not passed on this outline; AudioMoth bulkhead part number; lead re-routing waits for final header positions.

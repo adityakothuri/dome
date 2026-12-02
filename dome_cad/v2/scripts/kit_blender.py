@@ -143,6 +143,8 @@ def group(k):
     n = k[4:] if k.startswith("ref_") else k
     if k.startswith("pose_"):
         return "pose"
+    if k.startswith("cover_"):
+        return "cover"
     if k == "stand" or n.startswith("standpart"):
         return "stand"
     if k.startswith("wing_L") or n.startswith(("L_mx_target", "L_mx_pads", "L_lfh")):
@@ -165,7 +167,7 @@ def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None, show=()):
         return
     for k, o in objs.items():
         g = group(k)
-        o.hide_render = g in hide or k in hide or (k.endswith("_lid") and k.startswith("wing") and "winglid" in hide) or (g == "pose" and "pose" not in show)
+        o.hide_render = g in hide or k in hide or (k.endswith("_lid") and k.startswith("wing") and "winglid" in hide) or (g == "pose" and "pose" not in show) or (g == "cover" and "cover" not in show)
         off = Vector((0, 0, 0))
         for gg, v in (move or {}).items():
             if g == gg or (gg == "winglid" and k.startswith("wing") and k.endswith("_lid")):
@@ -197,9 +199,9 @@ shot("6_ports_right", (-0.42, -0.02, -0.22), (-0.10, -0.02, -0.04), 85)
 shot("7_dock", (0.36, -0.30, -0.36), (0.12, -0.07, -0.03), 85, move=dict(wingL=(60, 0, 0)))
 shot("8_side", (1.2, -0.05, -0.02), (0, -0.05, -0.02), 120, ortho=0.36)
 shot("9_inside_top", (0, -0.075, -1.3), (0, -0.075, 0), 92, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))
-shot("12_A_alone", (-0.55, -0.50, -0.95), C, 85, hide=("wingL", "wingR"))
+shot("12_A_alone", (-0.55, -0.50, -0.95), C, 85, hide=("wingL", "wingR"), show=("cover",))
 shot("13_A_alone_stand", (-0.75, -0.20, -0.75), (0, -0.05, -0.12), 70, hide=("stand", "wingL", "wingR"), show=("pose",))
-shot("14_A_alone_side", (-0.80, -0.05, -0.30), (0, -0.07, -0.03), 85, hide=("wingL", "wingR"))
-shot("15_A_alone_left", (0.80, 0.02, -0.30), (0.10, -0.03, -0.03), 85, hide=("wingL", "wingR"))
+shot("14_A_alone_side", (-0.80, -0.05, -0.30), (0, -0.07, -0.03), 85, hide=("wingL", "wingR"), show=("cover",))
+shot("15_A_alone_left", (0.80, 0.02, -0.30), (0.10, -0.03, -0.03), 85, hide=("wingL", "wingR"), show=("cover",))
 shot("10_stand_open", (-0.75, -0.20, -0.75), (0, -0.05, -0.12), 70, hide=("stand",), show=("pose",))
 shot("11_cables", (-0.10, -0.38, -0.62), (0, -0.07, -0.03), 85, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))
