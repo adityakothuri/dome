@@ -131,7 +131,7 @@ Re-read this file and the plan below at the start of every loop.
 - Checks at the end: ERC 0, DRC 1 (unchanged all night; the KiCad project is still the empty Phase 0 project). intent_check PASS (542 components, 278 nets). Seeded faults 87 of 87. Rule failures 36 (32 design, 4 data), all listed in `overnight/checks/intent_rules_final.txt`.
 - `state/calcs/protection_coordination.md` (new): 30 of 62 coordination rows fail. Not reviewed by a critic. Loop 8's B08 values not reviewed by a critic either.
 
-## STOPPED (00:45 or so, 2 Dec): every remaining item is BLOCKED or needs Adi
+## STOPPED (00:15, 2 Dec): every remaining item is BLOCKED or needs Adi
 - BLOCKED: P8 pack isolation into the netlist (bench + rulings), P9 floorplan (behind P8).
 - NEEDS ADI: list above and `overnight/MORNING_REPORT.md` section 4.
 - Not attempted on purpose: schematic capture and placement (Gate 1 unsigned).

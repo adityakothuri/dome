@@ -14,7 +14,7 @@ There is still no schematic and no board: the project is before Gate 1, and the 
 | Electrical rule script | did not exist | 22 rules; 36 open findings listed, none hidden |
 | Seeded faults caught | 1 of 4 (reviewer's test, 1 Dec) | 87 of 87, 9 blind spots listed |
 | Requirements | 0 of 172 passing | 0 of 178 passing (6 added, nothing marked without evidence) |
-| Loops / commits / critic reports | | 9 loops, 26 commits, 5 reports in `state/CRITIC/2026-12-02_*` |
+| Loops / commits / critic reports | | 9 loops, 26 commits (with this one), 5 reports in `state/CRITIC/2026-12-02_*` |
 
 ## 3. What changed, most important first
 1. **Starlink block redrawn for "no boost"** (B12): switch, breaker 6.1 / 8.2 / 10.4 A, a header rated for the dish current, force-on jumper, output clamp moved to where TI draws it.
