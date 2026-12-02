@@ -116,7 +116,7 @@ if VAR_U:                                        # no posts in the bays (the leg
 BRD_CUTS = []
 if VAR_V and not VAR_W:                          # board audit, 1 Dec: the six bosses on the top wall overhang the board's top edge; without these notches it cannot be lowered in
     _n0 = Y_TOP - WALL - 8.4 - 1.0
-    BRD_CUTS = [dict(x=(x - 5.2, x + 5.2), y=(_n0, Y_TOP)) for x in (56.8, -56.8)] + [dict(x=(65.9, 120.0), y=(_n0, Y_TOP)), dict(x=(-120.0, -65.9), y=(_n0, Y_TOP)), dict(x=(-87.0, -84.4), y=(-54.5, -30.5))]   # last: the PCB session's own corner cut for the PV plug (its option b)
+    BRD_CUTS = [dict(x=(x - 5.2, x + 5.2), y=(_n0, Y_TOP)) for x in (56.8, -56.8)] + [dict(x=(65.9, 120.0), y=(_n0, Y_TOP)), dict(x=(-120.0, -65.9), y=(_n0, Y_TOP)), dict(x=(-87.0, -84.4), y=(-54.0, -30.5))]   # last: the PCB session's own corner cut for the PV plug (its option b)
 _B = lambda xb, yb: (xb - 87.0, yb - 54.5)
 BRD_SCREWS = [_B(*p) for p in ((34.2, 8.0), (158.82, 8.0), (3.5, 35.0), (170.5, 30.0), (3.5, 93.5), (170.5, 93.5), (60.0, 93.5), (107.2, 92.7), (94.75, 40.25))]   # PCB session R4_min: eight screws and the ninth post
 BRD_RESTS = [_B(*p) for p in ((6.0, 17.75), (59.36, 10.67), (98.0, 20.25))]
