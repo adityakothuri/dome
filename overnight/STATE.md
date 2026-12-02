@@ -23,22 +23,26 @@ Re-read this file and the plan below at the start of every loop.
 ## Plan (status: TODO / DOING / DONE / BLOCKED / NEEDS ADI)
 | # | Item | Critic ref | Status |
 |---|---|---|---|
-| P1 | Checkers you can trust: `intent_check.py` must not write on failure; add the section 20.4 electrical rule script on the intent netlist; seeded faults must be caught | M2, L1 | REOPENED by critic: rebuild running |
+| P1 | Checkers you can trust: `intent_check.py` must not write on failure; add the section 20.4 electrical rule script on the intent netlist; seeded faults must be caught | M2, L1 | DONE twice over; third round running (loop 7) |
 | P2 | Independent critic on `state/calcs/pack_isolation_a1.md` (owed since iteration 10) | C1 | DONE: NOT FIT; follow-up in P8 |
-| P3 | Apply D-022 to block B12 (Starlink direct from battery, boost removed) as a reviewed revision on this branch; fix the J401/J431 polarity note | H1, M6 | REOPENED by critic (C1, H2, H3): round 2 running |
+| P3 | Apply D-022 to block B12 (Starlink direct from battery, boost removed) as a reviewed revision on this branch; fix the J401/J431 polarity note | H1, M6 | DONE on branch (D-027); open: fuse coordination, bench |
 | P4 | Schedule re-plan with dates and a cut list in DECISIONS | H9 | DONE (D-025, needs Adi) |
 | P5 | Fallbacks section 16.4 into the netlist as a proposal: external charger landing and disable jumper, Starlink force-on, 3V3 to MCU link; TS lead protection | H4, M8 | DONE (b3d0287); Starlink force-on in loop 5 |
 | P6 | Re-run calcs that D-022 made stale: thermal, idle budget, derating, gpio map, layer count text | M3 | DONE |
-| P7 | Negative PV surge in daylight: calc and clamp proposal | M5 | DONE as calc; netlist change with P5 |
-| P8 | D-024 pack isolation: netlist change for B03/B04, only if P2 comes back fit | C1, H6 | TODO |
-| P9 | Floorplan on envelope v5 (four signal lanes at D 96, then seeded faults) | C2 | TODO (module list changes with P8; do last) |
-| P10 | Rewrite `state/GATE1_SUMMARY.md`; morning report; renders | H8 | TODO |
+| P7 | Negative PV surge in daylight: calc and clamp proposal | M5 | DONE (calc rev 2; D203 in B02) |
+| P8 | D-024 pack isolation: netlist change for B03/B04, only if P2 comes back fit | C1, H6 | BLOCKED: bench + Adi (see loop 6 notes) |
+| P9 | Floorplan on envelope v5 (four signal lanes at D 96, then seeded faults) | C2 | BLOCKED behind P8 |
+| P10 | Rewrite `state/GATE1_SUMMARY.md`; morning report; renders | H8 | DOING |
 
 ## Needs Adi
 - Starlink output connector J1201: over its derated rating at 5 A. Options are in `state/calcs/starlink_direct.md` section 4; the ones inside the rule share a part with the dock or battery headers (mix-up risk).
 - TS lead protection: fit it (cold cut-off -4.9 C) or leave the lead unprotected (N-6; `state/calcs/ts_lead_protection.md`).
 - Starlink header shares its part with the dock ports (N-5): accept with labels, or ask for a keyed part.
 - External charger fallback: only a charger with common PV- and battery- can be landed; the Genasun GV-5's arrangement is not on file.
+- Pack isolation: 3 or 4 packs; must the guarantee survive one failed FET; reversed-pack exception; one bench afternoon on a BQ25756EVM (`state/calcs/pack_isolation_a2.md` section 8, `state/CRITIC/2026-12-02_pack_isolation_a2.md`).
+- Main fuse: Starlink breaker maximum (10.4 A) plus the Pi exceeds the 10 A fuse's hot rating; 10 A or 15 A (D-012) and the dish bench test settle it.
+- Solar-charger fallback: the GV-5 cannot take the series string (RISKS R-013).
+- PV surge level: none is defined anywhere; with D203 the parts support about 30 A (10/1000 us).
 - Schedule re-plan and cuts: `state/DECISIONS.md` D-025.
 - Dish bench test at 12 to 14.6 V and a pack-to-pack current test: need no board, decide parts.
 
@@ -99,3 +103,26 @@ Re-read this file and the plan below at the start of every loop.
   - C1: my decision N-3 was wrong. Keeping the old breaker left the Starlink output protected above its header, wire and the main fuse. Fixed in loop 5: header to Mini-Fit Jr HCS (option G), breaker 6.1 / 8.2 / 10.4 A (decision N-5).
   - H1: stale stored netlist (see above). H2: negative kick at the LM74910 output under-estimated about 100 times: calc being redone. H3: Starlink force-on jumper missing: being added. H4: PV reverse FET turns off slowly in linear mode at the clamp voltage: calc being extended (the D203 diode added tonight is the proposed cure; margin when hot is thin).
 - Running: B12 round 2 (worker), kick and PV calcs (worker), rule-script rebuild (worker), pack isolation a2 (worker).
+
+### Loop 5 checks rebuilt (aaecae7), Starlink round 2 (8ba288c), stored netlist rebuilt
+- Scope: close the rule-check review; close critic C1 / H3 on the Starlink block. Worked if the reviewer's 37 seeds are caught and the breaker sits under header, wire and fuse.
+- Changed: 13 rules, 25 set-points, 17 connectors, KiCad netlist loader, `scripts/netlist_diff.py`; B12: Mini-Fit HCS header, 5 A breaker set, force-on jumper JP1203 + R1228 (D-027). Ratings written on C1012, C1303, C1313.
+- Checks: ERC 0 -> 0, DRC 1 -> 1. intent_check PASS (538 components). Seeded faults 69 of 69. Rule failures 30 -> 27 (20 design, 7 data), none hidden.
+
+### Loop 6 surge calcs (starlink_kick new, pv_negative_surge rev 2), Starlink clamp moved (7946c57), pack isolation a2 (7ab88cb), GATE1_SUMMARY rewritten
+- Checks: ERC 0 -> 0, DRC 1 -> 1. intent_check PASS (543 components, 278 nets). Rule failures 27 -> 27.
+- Neither surge case is shown to hold on paper to the full level; both have a bench test written.
+
+### Critic results, second round
+- `2026-12-02_fallbacks_b12r2_checks.md`: NOT FIT, 1 critical, 4 high.
+  - C1: the external-charger pads would put the PV string across the battery with a Genasun GV-5 (common positive, 27 V max). Acted on: STOP note on TP203 / TP112, RISKS R-013 (8cdbcbe). The fallback itself needs Adi.
+  - H1: Starlink breaker maximum plus the Pi can exceed the 10 A main fuse when hot. NOT fixed: needs the dish bench test and the fuse ruling (10 A or 15 A). Logged in Needs Adi.
+  - H2: three identical Mini-Fit 2-circuit headers (INT-004). Needs Adi (D-027).
+  - H3, H4: the diff ignores DNP by default; rules do not cover the new fallback parts (13 of 18 new seeds missed). Being fixed now (loop 7).
+- `2026-12-02_pack_isolation_a2.md`: NOT FIT for capture, 0 critical, 8 high. Agrees with a2's own status. New: the guarantee does not survive one shorted diode FET; a wing in cut-off cannot be recovered by the board; charge-diode open joint reaches 176 to 216 C on the datasheet maximum.
+- P8 is BLOCKED: tried a1 (critic: 7 high), a2 (critic: 8 high). What it needs is not paper: one bench afternoon on a BQ25756EVM, Adi's rulings (3 or 4 packs, single-fault question, reversed-pack exception), and a packed layout.
+- P9 (floorplan) is BLOCKED behind P8: the module list and area change with it (plus 1,774 to 4,100 mm2).
+
+### Disagreements with the critic
+- None on substance. One on process: the rule-check review called the first script's 14 of 14 "not the 20.5 test"; agreed, and the 20.5 ten-fault test on the schematic is still owed after capture. The rebuilt script is a Phase 2 gate only.
+- Capacitor rule: the critic says holding the 26 V clamp level against the 50 % rule was an artefact for 13 bus ceramics. I kept both readings visible instead of choosing; Adi or the reviewing engineer decides which reading of section 16.1 applies.
