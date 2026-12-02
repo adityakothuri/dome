@@ -153,3 +153,17 @@ Honest gaps: no floorplan passes; netlist stale (boost, one battery input) and n
 Schedule: Gate 1 (Dec 2) WILL SLIP; critic's estimate Dec 4 to 5, order not before Dec 8 to 9. Reported to Adi.
 Requirements: 0/172
 Next: (1) read `state/placement/ROUND18_HANDOFF.md`; finish the four signal lanes at D 96, then seeded faults, `out/V6_positions.txt`, PACKING.md Round 18, pcb-critic; send CAD the five phase-1 answers and the +1,544 to 1,765 mm2 from pack isolation; (2) pcb-critic on `pack_isolation_a1.md`; (3) fix `scripts/intent_check.py`; (4) owed calcs (VLOAD spike at Q1201, ADC_AVDD filter, thermal, ratings); (5) rewrite GATE1_SUMMARY, STOP at HUMAN GATE 1. Waiting on Adi: pack isolation scope, D-023, netlist change batch, spares and CON-007, dish bench test, pack and panel datasheets, scope or dates. No schematic capture or placement before sign-off.
+
+## Iteration 11  (2026-12-01 night to 2026-12-02, overnight run on branch `overnight/2026-12-01`, NOT merged)
+Target: everything on the whole-design critic's list that does not need Adi (H1, H4, H8, H9, M2 to M6, M8, L1); D-026 taken in.
+Changed:
+- Checks: `scripts/intent_lib.py`, `intent_check.py` (no write on failure, stale-netlist check, `--rev`), `intent_rules.py` (22 rules against `state/intent/rules.yaml`), `intent_seed_faults.py` (87 faults), `netlist_diff.py` (pin, value, fitted state, pads).
+- Netlist (proposal on the branch): B12 for D-022 and D-027; fallbacks in B01, B02, B07; sourced values in B08; note and rating fixes in B04, B10, B13. 542 components, 278 nets. `state/intent_netlist.yaml` rebuilt.
+- Calcs: thermal, derating, idle_budget, gpio_map, port_switch (check only), trace_widths, layer_count re-done without the boost; new pv_negative_surge, starlink_kick, ts_lead_protection, pack_isolation_a2, protection_coordination (if present).
+- DECISIONS D-025 (schedule, proposal), D-026 (Adi: boost optional, packs must not be able to charge each other), D-027 (Starlink header and breaker, agent's choice, needs Adi). RISKS R-013. Six requirements added. `state/GATE1_SUMMARY.md` rewritten.
+Evidence: `overnight/STATE.md`, `overnight/MORNING_REPORT.md`, `overnight/checks/`, `state/CRITIC/2026-12-02_*.md` (five reports).
+Critic: five passes, every one NOT FIT for the gate. Acted on: everything that was a script, a note, a value or a calc. Not closed: pack isolation (bench + Adi), floorplan, heat, fuse coordination with the Pi running, the GV-5 fallback.
+Honest gaps: no schematic, no board, no floorplan that passes; B03 and B04 still the old single-input, non-isolated circuit; 36 open rule findings; calcs battery_side, battery_input_stage, low_voltage, charger pack list stale; the sourced B08 values and the protection-coordination calc have not been seen by a critic; no bench data.
+Schedule: Gate 1 slipped (D-025). Earliest Dec 4 to 5 if Adi rules on 2 Dec.
+Requirements: 0/178  (CRITICAL open: 40, HIGH open: 106)
+Next: (1) read `overnight/MORNING_REPORT.md` section 4 with Adi and record his rulings in DECISIONS; if he approves the branch, merge it; (2) with the pack count decided: apply `pack_isolation_a2.md` section 1 to B01 / B03 (and B04 after `port_switch.md` is re-run), critic, then re-run battery_side, battery_input_stage, low_voltage, idle_budget, thermal; (3) floorplan on envelope v5 with the new module list (start from `state/placement/ROUND18_HANDOFF.md` section 4), seeded faults, critic; (4) GATE1_SUMMARY sections 2 to 4, then STOP at HUMAN GATE 1. No schematic capture or placement before sign-off in `state/DECISIONS.md`.
