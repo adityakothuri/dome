@@ -1,0 +1,30 @@
+baseline failure lines: 49
+ 1 CAUGHT  swap SRP and SRN on the BQ25756 (critic's seed, missed on 1 Dec)
+      FAIL R1 BQ25756 battery sense: U101.13 reaches the CHG_OUT end of R102; expected the end that holds JP101.1 (CHG_BAT). bq25756.md pin table (p.4): SRP = converter side of
+ 2 CAUGHT  swap ACP and ACN on the BQ25756
+      FAIL R1 BQ25756 input sense: U101.29 reaches the PV_POS end of R101; expected the end that holds Q101.D (CHG_VIN). bq25756.md pin table (Table 4-1 p.5): ACP = PV side of 
+ 3 CAUGHT  swap IN+ and IN- on the INA228
+      FAIL R1 INA228 bank shunt: U501.10 reaches the VBAT_SYS end of R501; expected the end that holds Q302.D (BAT_BANK). ina228.md pins 9, 10 (p.3) and section 8; B03 intent: 
+ 4 CAUGHT  flip dock header J401 polarity (critic's seed, missed)
+      FAIL R5 J401.1 is on P1_PORT; expected GND (B04_ports.yaml RESOLVED 2026-11-30: circuit 1 = GND, circuit 2 = port +)
+ 5 CAUGHT  flip dock header J431 polarity
+      FAIL R5 J431.1 is on P2_PORT; expected GND (same)
+ 6 CAUGHT  FB bottom resistor R111 32.0k -> 3.20k (critic's seed, missed)
+      FAIL R4 charge voltage, absorb (Q105 on): 120.552 (window 14.2 to 14.4). PWR-002 (14.2 to 14.4 V); same equation
+ 7 CAUGHT  ICHG resistor R115 10k -> 1k
+      FAIL R4 charge current ceiling, Q106 on: 53.030 (window 7.5 to 8.5). PWR-003 (8 A hard ceiling); bq25756.md KICHG 50 A x kohm (p.8), eq. 4 (p.24)
+ 8 CAUGHT  load-enable pull-down R601 not fitted
+      FAIL R2 enable net LOAD_EN has no fitted resistor to GND (ground truth 1.5; lm74502.md EN)
+ 9 CAUGHT  load-enable pull-down R601 removed (critic's seed)
+      ERROR R601.1: component R601 is not declared
+10 CAUGHT  bus A SDA pull-up R809 not fitted
+      FAIL R3 bus_A I2C_A_SDA: 0 fitted pull-ups to +3V3_AON []; expected 1
+11 CAUGHT  RTC address text changed to the INA228's (0x40)
+      FAIL R3 bus_A: U901 text gives ['0x40'], table gives 0x52
+12 CAUGHT  MCU supply decoupling C502 rated 3.3 V x 1.2 only (6.3 V -> 4 V)
+      FAIL R6 C502 (0.1 uF 4 V X7R 0402) on +3V3_AON at 3.47 V: 87 % of rating, limit 50 %
+13 CAUGHT  MCU net LOAD_EN marked 5.3 V
+      FAIL R7 net LOAD_EN holds an U801 pin and is marked 5.3 V (logic rail 3.47 V)
+14 CAUGHT  FB top resistor value made TBD
+      FAIL R4 charge voltage, absorb (Q105 on): no usable value for ['R110']
+RESULT: 14 of 14 caught

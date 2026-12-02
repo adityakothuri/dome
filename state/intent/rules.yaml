@@ -1,0 +1,47 @@
+# Expectations the intent netlist is checked against by scripts/intent_rules.py (ground truth 20.4).
+# Written 2 Dec 2026. Every entry has a source. These are expectations taken from datasheets, calcs and
+# decisions, kept apart from the block files on purpose: a slip in a block file must disagree with this file.
+# Do not edit an entry to make a check pass; change it only with a DECISIONS.md entry.
+
+mcu: U801            # nets with a pin of this part must not exceed the +3V3_AON voltage
+logic_rail: "+3V3_AON"
+
+# Enable nets that must have a fitted resistor to GND (ground truth 1.5: all loads default OFF; 20.4).
+# Every net that ends in _EN or _ARM and has an MCU pin is checked as well, without being listed here.
+en_default_low:
+  - {net: LOAD_EN, source: "ground truth 1.5; lm74502.md EN"}
+  - {net: PI_5V_EN, source: "ground truth 1.5"}
+  - {net: SL_SW_EN, source: "ground truth 1.5; PWR-009"}
+
+# Current-sense pairs. pos / neg = IC pins; each must reach its own end of the shunt through at most one
+# series filter resistor, and that end of the shunt must be the net that holds `pos_end_has` / `neg_end_has`.
+sense_pairs:
+  - {name: "BQ25756 input sense", shunt: R101, pos: U101.30, neg: U101.29, pos_end_has: F201.2, neg_end_has: Q101.D,
+     source: "bq25756.md pin table (Table 4-1 p.5): ACP = PV side of RAC_SNS, ACN = converter side; Fig 7-1 p.59"}
+  - {name: "BQ25756 battery sense", shunt: R102, pos: U101.14, neg: U101.13, pos_end_has: Q104.D, neg_end_has: JP101.1,
+     source: "bq25756.md pin table (p.4): SRP = converter side of RBAT_SNS, SRN = battery side; Fig 7-1 p.59"}
+  - {name: "INA228 bank shunt", shunt: R501, pos: U501.10, neg: U501.9, pos_end_has: Q302.D, neg_end_has: JP101.2,
+     source: "ina228.md pins 9, 10 (p.3) and section 8; B03 intent: IN+ on the bank side so discharge reads positive (critic 2026-12-01 verified)"}
+
+# Set-points computed from the resistor values in the netlist.
+setpoints:
+  - {name: "charge voltage, hold (no firmware)", kind: divider, vref: 1.536, top: [R110], bottom: [R111], extra_bottom_ohm: 33, min: 13.4, max: 13.6,
+     source: "bq25756.md: VFB 1.536 V (p.8), eq. 10 and RFBG 33 ohm (p.60, p.61); calcs/charger_bq25756.md section 1"}
+  - {name: "charge voltage, absorb (Q105 on)", kind: divider, vref: 1.536, top: [R110], bottom: [R111, R112], extra_bottom_ohm: 33, min: 14.2, max: 14.4,
+     source: "PWR-002 (14.2 to 14.4 V); same equation"}
+  - {name: "charge current ceiling, Q106 on", kind: k_over_r, k: 50000, r: [R114, R115], min: 7.5, max: 8.5,
+     source: "PWR-003 (8 A hard ceiling); bq25756.md KICHG 50 A x kohm (p.8), eq. 4 (p.24)"}
+
+# Connector circuits that decide polarity. A harness is built from these.
+connector_pins:
+  J401: {1: GND, 2: P1_PORT, source: "B04_ports.yaml RESOLVED 2026-11-30: circuit 1 = GND, circuit 2 = port +"}
+  J431: {1: GND, 2: P2_PORT, source: "same"}
+
+# I2C buses: one pull-up per line; every IC with a pin on the bus must be listed with its address.
+i2c:
+  bus_A:
+    sda: I2C_A_SDA
+    scl: I2C_A_SCL
+    pullup_rail: "+3V3_AON"
+    devices: {U101: 0x6B, U501: 0x40, U465: 0x48, U901: 0x52, U1501: 0x44, U801: master, U1602: isolator}
+    source: "calcs/i2c_map.md bus A table (each address from its datasheet file)"
