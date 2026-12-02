@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Check the intent block files (state/intent/B*.yaml) and build state/intent_netlist.yaml.
 
-Run: .venv/bin/python scripts/intent_check.py [--check] [--dir DIR] [--stored FILE]
+Run: .venv/bin/python scripts/intent_check.py [--check] [--dir DIR] [--stored FILE] [--rev REV]
   --check        never write. ALSO compares a fresh build with the stored state/intent_netlist.yaml and FAILS with a
                  STALE line if they differ (critic 2026-12-02 H3: the approved artifact was a different design from
                  the block files and nothing said so). Use this from a reviewer, a test or a gate.
   --dir DIR      read block files from DIR instead of state/intent (implies no write; no stale comparison unless
                  --stored is given, because a scratch copy is not expected to match the stored file)
   --stored FILE  the stored netlist to compare with (default state/intent_netlist.yaml)
+  --rev REV      check what git holds, not the working tree: the block files and the stored netlist are both read
+                 with `git show REV:path` (REV = HEAD, any commit, or INDEX for what is staged). Never writes.
+                 `--check --rev INDEX` is the line for a pre-commit hook and `--check --rev HEAD` the line for a
+                 gate or a commit script (critic 2026-12-02 fallbacks M4: the stored file was committed stale for
+                 three commits while the working tree passed). This script does not install the hook.
 Without --check and --dir the built file is written, and ONLY when the check passes (critic 2026-12-01 L1).
 After Gate 1 that write changes an approved file: it needs a DECISIONS.md entry first (hard rule 3). This script
 cannot know whether one exists, so it prints a reminder when it rewrites a file whose content changes.
@@ -22,11 +27,47 @@ Known limit: the single-pin exemption covers every connector pin, wider than gro
 This is a BOOKKEEPING check. Electrical rules are in scripts/intent_rules.py.
 """
 import argparse
+import pathlib
+import shutil
+import subprocess
 import sys
+import tempfile
 
 import yaml
 
-from intent_lib import STORED, built, load, stale_lines
+from intent_lib import ROOT, STORED, built, load, stale_lines
+
+
+def export_rev(rev):
+    """Copy state/intent/*.yaml and state/intent_netlist.yaml as git holds them at `rev` into a temporary folder.
+    Returns (folder with the block files, path of the stored netlist, temporary root) or raises ValueError."""
+    spec = "" if rev.upper() == "INDEX" else rev
+
+    def git(*args):
+        r = subprocess.run(["git", *args], capture_output=True, cwd=str(ROOT))
+        if r.returncode:
+            raise ValueError(f"git {' '.join(args)}: {r.stderr.decode(errors='replace').strip().splitlines()[-1] if r.stderr.strip() else 'failed'}")
+        return r.stdout
+
+    if spec:
+        names = git("ls-tree", "-r", "--name-only", spec, "--", "state/intent").decode().split()
+    else:
+        names = git("ls-files", "--", "state/intent").decode().split()
+    names = [n for n in names if n.endswith(".yaml") and pathlib.PurePosixPath(n).parent.as_posix() == "state/intent"]
+    if not names:
+        raise ValueError(f"no state/intent/*.yaml at {rev}")
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="intent_rev_"))
+    d = tmp / "intent"
+    d.mkdir()
+    try:
+        for n in names:
+            (d / pathlib.PurePosixPath(n).name).write_bytes(git("show", f"{spec}:{n}"))
+        stored = tmp / "intent_netlist.yaml"
+        stored.write_bytes(git("show", f"{spec}:state/intent_netlist.yaml"))
+    except ValueError:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    return d, stored, tmp
 
 
 def main():
@@ -34,7 +75,29 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--dir")
     ap.add_argument("--stored")
+    ap.add_argument("--rev")
     a = ap.parse_args()
+    tmp = None
+    if a.rev:
+        if a.dir or a.stored:
+            print("ERROR --rev reads both the block files and the stored netlist from git: do not combine it with --dir or --stored")
+            print("RESULT: FAIL")
+            return 1
+        try:
+            a.dir, a.stored, tmp = export_rev(a.rev)
+        except ValueError as e:
+            print(f"ERROR cannot read the tree at {a.rev}: {e}")
+            print("RESULT: FAIL")
+            return 1
+        print(f"checking what git holds at {a.rev} (block files and stored netlist), not the working tree")
+    try:
+        return check(a)
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def check(a):
     comps, nets, nc, seen, errs, warn, nb = load(a.dir)
     print(f"blocks: {nb}  components: {len(comps)}  nets: {len(nets)}  pins: {len(seen)}  nc: {len(nc)}")
     for w in warn:

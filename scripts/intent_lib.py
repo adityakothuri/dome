@@ -18,6 +18,11 @@ Limits of the KiCad loader (stated, not hidden):
     (meta). A net or part that is not in the intent has none, and the rules that need them say so.
   - KiCad gives pad numbers. The intent names the pins of discretes (D G S, A K, P N, B E C). A part whose KiCad pin
     functions are all inside one of those sets is loaded by function name, so a FET with four drain pads is one D.
+    The pad NUMBERS of those parts are compared by netlist_diff.py, and only for parts whose block-file note gives
+    the mapping from the datasheet (pad_map below: 'pin 1 = cathode (K), pin 2 = anode (A)', 'Pins 1 G, 2 S, 3 D',
+    'pads 1, 2 anode, pad 3 cathode'). For every other such part the pad order is NOT checked here: the footprint
+    audit of ground truth 20.2 owns it, and netlist_diff.py says so, part by part (critic 2026-12-02 fallbacks H3).
+  - The manufacturer part number is read from a field named MPN (or Part); a schematic without it has no `part`.
   - Net names: the last path segment is used ('/power/LOAD_EN' -> 'LOAD_EN'). Two sheets that reuse one local label
     for two different nets would be merged: use unique names (README rule) or global labels.
   - A pin on a net named 'unconnected-(...)' is treated as not connected (nc).
@@ -31,6 +36,61 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STORED = ROOT / "state" / "intent_netlist.yaml"
 NAMED_PIN_SETS = [{"D", "G", "S"}, {"A", "K"}, {"P", "N"}, {"B", "E", "C"}]
+
+
+_PAD_WORD = {"cathode": "K", "anode": "A", "gate": "G", "source": "S", "drain": "D", "base": "B", "emitter": "E", "collector": "C"}
+_PAD_FN = r"(cathode|anode|gate|source|drain|base|emitter|collector|[AKGSDBECPN])\b"
+_PAD_RE = re.compile(r"\b[Pp](?:in|ad)s? ((?:\d+(?:, | and )?)+)\s*(?:=|:|is)?\s*(?:the )?" + _PAD_FN)
+_PAD_LIST_RE = re.compile(r"\b[Pp]ins ((?:\d+ [AKGSDBECPN])(?:, \d+ [AKGSDBECPN])+)\b")
+
+
+def named_pins(c):
+    """The pin names of a part the intent declares by function (D G S / A K / P N / B E C), else None."""
+    p = c.get("pins")
+    if isinstance(p, int) or p is None:
+        return None
+    s = {str(x) for x in p}
+    return s if any(s <= ns for ns in NAMED_PIN_SETS) else None
+
+
+def pad_map(c):
+    """Pad numbers of a function-named part, read from the datasheet line in its block-file role / note.
+
+    Returns ({pad: function}, None) or (None, reason). Forms understood (each must name a pad number):
+      'pin 1 = cathode (K), pin 2 = anode (A)'   'pin 1 = A, pin 3 = K'   'Pins 1 G, 2 S, 3 D'
+      'pads 1, 2 anode, pad 3 cathode'
+    A mapping counts only if it is free of contradiction and gives at least one pad for EVERY function of the part.
+    This reads prose: a note that words the mapping differently yields no mapping, and the caller must say that the
+    pad order was not checked (it never guesses an order)."""
+    names = named_pins(c)
+    if not names:
+        return None, "not a function-named part"
+    text = f"{c.get('role', '')} {c.get('note', '')}"
+    found = {}
+
+    def put(pad, fn):
+        found.setdefault(pad, set()).add(fn)
+
+    for m in _PAD_RE.finditer(text):
+        w = m.group(2)
+        fn = _PAD_WORD.get(w.lower()) if len(w) > 1 else w
+        if fn in names:
+            for pad in re.findall(r"\d+", m.group(1)):
+                put(pad, fn)
+    for m in _PAD_LIST_RE.finditer(text):
+        for pad, fn in re.findall(r"(\d+) ([A-Z])", m.group(1)):
+            if fn in names:
+                put(pad, fn)
+    if not found:
+        return None, "the block-file note gives no pad numbers"
+    clash = sorted(p for p, f in found.items() if len(f) > 1)
+    if clash:
+        return None, f"the block-file note gives two functions for pad {', '.join(clash)}"
+    got = {p: next(iter(f)) for p, f in found.items()}
+    lost = sorted(names - set(got.values()))
+    if lost:
+        return None, f"the block-file note gives no pad for {', '.join(lost)}"
+    return got, None
 
 
 class DuplicateKey(ValueError):
@@ -234,6 +294,8 @@ def load_kicad(path, meta=None):
             comps[ref]["dnp"] = True
         if p["fields"].get("LCSC"):
             comps[ref]["lcsc"] = p["fields"]["LCSC"]
+        if p["fields"].get("MPN") or p["fields"].get("Part"):
+            comps[ref]["part"] = p["fields"].get("MPN") or p["fields"].get("Part")
     for ref, pad, fn, net in nodes:
         if ref not in comps:
             errs.append(f"net {net}: node {ref}.{pad} has no component entry")

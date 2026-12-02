@@ -1,6 +1,10 @@
 # Expectations the netlist is checked against by scripts/intent_rules.py (ground truth 6 item 4, 20.4).
 # First written 1 Dec 2026 (commit a76593e); rewritten 1 Dec 2026 (overnight) after critic 2026-12-02_intent_rule_checks.md.
+# Extended 1 Dec 2026 (late) after critic 2026-12-02_fallbacks_b12r2_checks.md: R15 to R22, the fallback set-points of R4,
+# the E9 bound as FAIL lines, the third capacitor reading (R6f).
 # Every entry has a source: a repo file, with the datasheet page where the note gives one. Nothing here is from memory.
+# ONE AUTHOR wrote this file and the block files. An entry whose source is a block note, or a DECISIONS.md entry the
+# same author wrote and the owner has not approved (D-027), guards against drift only (critic L6, 'structural limit').
 # These expectations are kept apart from the block files on purpose: a slip in a block file must disagree with this
 # file. Where the ONLY source of an entry is the block file itself the entry says
 #   "block file only: NOT independently sourced"
@@ -50,11 +54,13 @@ sense_pairs:
 # mcu_enable_nets: nets the MCU drives that must default OFF with a blank MCU. Each needs a fitted resistor of
 # max_pulldown_ohm or less DIRECTLY from the net to GND (calcs/gpio_map.md design rule 1 and check logic item 4:
 # 'pull-down present, on its net, 8.2 k or less'). off_below and pin_source_uA are the calc's own table columns and
-# are used for the E9 bound, which is printed as WARN (the calc owns that finding), not as FAIL.
+# are used for the E9 bound: a net that the typical pad leak lifts over its off level is a FAIL of class design (one
+# line per net), an OPEN finding that only the check named in e9_clear closes (critic 2026-12-02 fallbacks: it was a WARN).
 max_pulldown_ohm: 8200
 max_pulldown_source: "rp2350a.md 6a (DS p.1359): 'low impedance source of 8.2 k or less will overcome the erroneous leakage'; calcs/gpio_map.md design rule 1"
 e9_leak_uA: 120
 e9_source: "rp2350a.md 6a (DS p.1359): pad sources 'typically around 120 uA' (typical only, no maximum); calcs/gpio_map.md pull-down table"
+e9_clear: "a bench check on an A2-stepping RP2350 that the pad stays under the off level with the pull-down fitted (calcs/gpio_map.md line 109: 'Decision or a bench check on an A2 part (F-40 still owes it)'); or firmware shown to keep the input buffer off on these output-only pins; or a pull-down of 2.75 k or less (same line)"
 mcu_enable_nets:
   - {net: PI_SHDN_REQ, off_below: 0.5,   source: "calcs/gpio_map.md pull-down table; nx138bk.md section 5 (p.7) VGSth min"}
   - {net: PI_5V_EN,    off_below: 1.0,   pin_source_uA: 1,  source: "calcs/gpio_map.md; tps56837.md p.5 EN falling min 1.0 V, pull-up 1 uA typ"}
@@ -362,7 +368,7 @@ setpoints:
     expr: "12 * rset / (rsense * rilim)"
     expect: 8.20
     nominal_only: true
-    source: "lm74910-q1.md: R(ILIM) = 12 x RSET / (RSENSE x ILIM) (eq. 3 and 11, p.19, p.32); pin table rows 11, 19, 20, 22. calcs/starlink_direct.md section 3.2 proposed set for the 5 A dish (RILIM 36.5 k: 6.11 / 8.20 / 10.39 A), chosen in DECISIONS.md D-027. Comparator spread not in the equation: nominal only"
+    source: "lm74910-q1.md: R(ILIM) = 12 x RSET / (RSENSE x ILIM) (eq. 3 and 11, p.19, p.32); pin table rows 11, 19, 20, 22. calcs/starlink_direct.md section 3.2 proposed set for the 5 A dish (RILIM 36.5 k: 6.11 / 8.20 / 10.39 A), chosen in DECISIONS.md D-027. Comparator spread not in the equation: nominal only. D-027 is the author's own entry, not approved by the owner: drift guard only (critic L6)"
   - name: "Starlink switch fast trip (LM74910 ISCP)"
     unit: A
     legs: {riscp: {r: [R1203], from: U1201.22, to: U1201.18}, rsense: {r: [R1201], from: U1201.22, to: U1201.19}}
@@ -371,7 +377,7 @@ setpoints:
     expect: 12.62
     window: [10.39, null]
     window_source: "calcs/starlink_direct.md section 3.2 RISCP table: the fast-trip minimum must be above the breaker's maximum (10.39 A)"
-    source: "lm74910-q1.md: VSNS_SCP = 10.5 uA x RISCP + 20 mV (eq. 6 and 10, p.22, p.32); ISCP bias 9.5 / 10.5 / 12 uA (p.7); SCP threshold 17.86 / 20 / 22.77 mV (p.8). calcs/starlink_direct.md section 3.2 proposed set (RISCP 499R: 11.13 / 12.62 / 14.60 A), chosen in DECISIONS.md D-027"
+    source: "lm74910-q1.md: VSNS_SCP = 10.5 uA x RISCP + 20 mV (eq. 6 and 10, p.22, p.32); ISCP bias 9.5 / 10.5 / 12 uA (p.7); SCP threshold 17.86 / 20 / 22.77 mV (p.8). calcs/starlink_direct.md section 3.2 proposed set (RISCP 499R: 11.13 / 12.62 / 14.60 A), chosen in DECISIONS.md D-027 (the author's own entry, not approved by the owner: drift guard only, critic L6)"
   - name: "spare output 1 current limit (TPS16630 ILIM), nominal"
     unit: A
     legs: {rilim: {r: [R1301], from: U1301.11, to: GND}}
@@ -403,6 +409,55 @@ setpoints:
     nominal_only: true
     source: "tps2553.md section 8 (p.16, p.17). Target 'about 0.13 A': B16_env.yaml header. block file only: NOT independently sourced"
 
+  # ---- fallback and force-on levels (critic 2026-12-02 fallbacks H4, X03, X11). v33 = the always-on rail: 3.135 V is the
+  # lowest level the RP2350 allows (calcs/always_on.md line 105), 3.47 V the rail table's maximum; the block notes use the same three.
+  - name: "charger CE pin, disable link JP102 fitted, strap R122 (charger ON with a blank MCU)"
+    unit: V
+    legs: {pu: {r: [R142], from: "+3V3_AON", to: U101.7}, pd: {r: [R122], from: JP102.1, to: GND}}
+    const: {v33: [3.135, 3.3, 3.47]}
+    expr: "v33 * pd / (pu + pd)"
+    window: [null, 0.4]
+    window_source: "bq25756.md line 295 / 5.12 (p.13): VIL 0.4 V max. The E9 pad leak on CHG_CE_N is a separate R2 line and adds to this level"
+    same_net: [[JP102.2, U101.7]]
+    source: "B01_charger.yaml R142 note (0.064 V at 3.47 V, 0.066 V worst) [calc there]; bq25756evm.md R56 / JP13 (p.7, p.17). Assumes JP102 fitted (R16 checks that)"
+  - name: "charger CE pin, disable link JP102 removed (charger OFF for the external-charger fallback)"
+    unit: V
+    legs: {pu: {r: [R142], from: "+3V3_AON", to: U101.7}}
+    const: {v33: [3.135, 3.3, 3.47], ileak: [0, 0, 0.000001]}
+    expr: "v33 - ileak * pu"
+    window: [1.3, null]
+    window_source: "bq25756.md 5.12 (p.13): VIH 1.3 V min"
+    source: "B01_charger.yaml R142 note: 3.135 V - 1 uA (CE leakage max, p.13) x 251.5 k = 2.88 V [calc there]; ground truth 16.4 ('BQ25756 disabled by removing a jumper'). Firmware must leave DIS_CE_PIN at 0 (bq25756.md REG0x17, p.43): not checkable here"
+  - name: "Starlink force-on level at EN / SLEEP, jumper JP1203 fitted"
+    unit: V
+    legs: {rt: {r: [R1228], from: JP1203.2, to: U1201.6}, rb: {r: [R1211], from: U1201.6, to: GND}}
+    const: {v33: [3.135, 3.3, 3.47]}
+    expr: "v33 * rb / (rt + rb)"
+    window: [1.05, null]
+    window_source: "lm74910-q1.md lines 195, 198: EN rising threshold max 1.05 V (p.7), SLEEP high threshold max 1.05 V (p.9)"
+    expect: 2.25
+    same_net: [[JP1203.1, "+3V3_AON"], [U1201.6, U1201.7]]
+    source: "B12_starlink.yaml JP1203 note: 2.36 / 2.25 / 2.12 V [calc there]; REL-009, ground truth 16.4 supervisor fallback. EN input current (200 nA max, p.7) not in the equation"
+  - name: "Pi rail force-on level at the buck EN pin, jumper JP1001 fitted"
+    unit: V
+    legs: {rt: {r: [R1022], from: JP1001.2, to: U1001.1}, rb: {r: [R1007], from: U1001.1, to: GND}}
+    const: {v33: [3.135, 3.3, 3.47]}
+    expr: "v33 * rb / (rt + rb)"
+    window: [1.26, null]
+    window_source: "tps56837.md line 101: EN threshold rising max 1.26 V (p.5)"
+    expect: 2.25
+    same_net: [[JP1001.1, "+3V3_AON"]]
+    source: "B10_pi.yaml JP1001 note: 2.36 / 2.25 / 2.12 V (calcs/pi_rail.md section 7); REL-009. The pin's own pull-up current (1 uA + 3 uA typ, p.5) helps and is not in the equation"
+  - name: "load disconnect force-on level at EN/UVLO, jumper JP601 fitted"
+    unit: V
+    legs: {rt: {r: [R602], from: JP601.2, to: U601.1}, rb: {r: [R601], from: U601.1, to: GND}}
+    const: {v33: [3.135, 3.3, 3.47]}
+    expr: "v33 * rb / (rt + rb)"
+    window: [1.32, null]
+    window_source: "lm74502.md line 95: EN/UVLO rising threshold maximum 1.32 V (p.5)"
+    same_net: [[JP601.1, "+3V3_AON"]]
+    source: "B03_hub.yaml JP601 / R602 / R601 (1 k, 4.7 k): block file only for the two values: NOT independently sourced (no calc states the level). MCU-008, REL-009"
+
 # ---------------------------------------------------------------------------------------------------------------
 # R5. Connectors. EVERY connector (reference J...) must be listed; an unlisted one is a FAIL. A value is the expected
 # net, NC, or {reaches: node} (same net as the node, or through one fitted resistor).
@@ -420,7 +475,7 @@ connectors:
   J1001: {pins: {1: PI_HEARTBEAT_H, 2: PI_SDA, 3: PI_SCL, 4: GND, 5: GND, 6: NC, 7: NC, 8: PI_3V3, 9: PI_SHDN_H, 10: PI_ID_SD, 11: PI_ID_SC, 12: GND, 13: "+5V_PI", 14: "+5V_PI"},
           source: "DECISIONS.md D-016 F1 table rev 3 (line 146): bottom row 1 heartbeat, 2 SDA, 3 SCL, 4, 5 GND, 6, 7 empty; top row 8 Pi 3.3 V, 9 shutdown request, 10 ID_SD, 11 ID_SC, 12 GND, 13, 14 +5 V. connectors.md slot 6 carries an OLDER proposal that differs: not used"}
   J1201: {pins: {1: GND, 2: SL_OUT},
-          source: "DECISIONS.md D-027 (line 288): J1201 = Mini-Fit Jr 2-circuit 39-30-1020, the dock-port part; connectors.md slot 2 lines 163, 164 for that part: circuit 1 (bottom) = minus, circuit 2 (top) = plus. (connectors.md slot 4, the 4-circuit Micro-Fit, is superseded: its own correction note of 2026-12-01)"}
+          source: "DRIFT GUARD ONLY: DECISIONS.md D-027 is the netlist author's own entry of the same night, NOT approved by the owner, and INT-004 is not met with this part (critic 2026-12-02 fallbacks H2, L6). D-027 (line 288): J1201 = Mini-Fit Jr 2-circuit 39-30-1020, the dock-port part; connectors.md slot 2 lines 163, 164 for that part: circuit 1 (bottom) = minus, circuit 2 (top) = plus. (connectors.md slot 4, the 4-circuit Micro-Fit, is superseded: its own correction note of 2026-12-01)"}
   J1301: {pins: {1: GND, 2: SP1_OUT}, source: "connectors.md slot 5 table: circuit 1 GND, circuit 2 switched VBAT"}
   J1302: {pins: {1: GND, 2: SP2_OUT}, source: "same"}
   J1401: {pins: {1: AM_VBUS, 2: AM_DM, 3: AM_DP, 4: GND, 5: NC},
@@ -557,6 +612,178 @@ relations:
   - {same: [U1201.5, GND], source: "lm74910-q1.md row 5 OV (p.24): 'connect OV pin to ground' when unused"}
 
 # ---------------------------------------------------------------------------------------------------------------
+# R15. Source per rail. Every net of the `rails` table (GND aside) needs at least one entry. The walk starts at the
+# net of `source` and passes fitted links (JP), 0 ohm parts and shunts (0.1 ohm or less), fuses, inductors, and the
+# parts in `via` (a FET drain to source, a diode anode to cathode). A part that is not fitted, or a JP part with no
+# value (an open header or solder jumper), does not pass. The rail must be reached (critic X04: JP701 left out).
+rail_sources:
+  - {name: "always-on 3.3 V from its regulator", rail: "+3V3_AON", source: L701.2,
+     source_text: "B07_always_on.yaml L701 role ('SW to the regulator output AON_3V3_REG') and JP701 role ('AON_3V3_REG to +3V3_AON, FITTED by default', REL-006); lm5163.md pin table (p.3)"}
+  - {name: "battery bus from the charger output", rail: VBAT_SYS, source: R102.2,
+     source_text: "B01_charger.yaml JP101 role ('CHG_BAT to VBAT_SYS, FITTED by default', REL-006); PWR-004; bq25756.md Fig 7-1 (p.59): battery side of RBAT_SNS"}
+  - {name: "battery bus from the battery A header", rail: VBAT_SYS, source: J301.3, via: [Q301, Q302],
+     source_text: "calcs/battery_input_stage.md line 50: J301 circuit 3 -> F301 -> BATA_F -> Q301 -> HUB_RB_SRC -> Q302 -> BAT_BANK; then the bank shunt R501 (ina228.md; intended_links)"}
+  - {name: "bank node from the battery A header", rail: BAT_BANK, source: J301.3, via: [Q301, Q302],
+     source_text: "calcs/battery_input_stage.md line 50"}
+  - {name: "switched load bus from the battery bus", rail: VLOAD, source: R501.2, via: [Q601, Q602],
+     source_text: "lm74502.md line 149 (Figure 9-1 p.14): two back-to-back FETs between VIN and the load; B03_hub.yaml nets VBAT_SYS, HUB_LD_SRC, VLOAD"}
+  - {name: "PV node from the PV header", rail: PV_POS, source: J201.3,
+     source_text: "calcs/pv_input.md line 78 (fuse ahead of the TVS); B02_pv_input.yaml F201 between PV_CONN_P and PV_POS; DECISIONS D-014 (circuit 3 = PV+: block file only)"}
+  - {name: "Pi 5 V from its buck", rail: "+5V_PI", source: L1001.2, via: [Q1001],
+     source_text: "B10_pi.yaml L1001 role ('SW to the buck output'), JP1002 role ('PI_5V_BUCK to PI_5V_ANODE, FITTED by default', REL-006); lm74700-q1.md rows 4, 6 (p.3): the ideal-diode FET between ANODE and CATHODE"}
+  - {name: "Pi 3.3 V sense rail from the Pi harness", rail: PI_3V3, source: J1001.8,
+     source_text: "DECISIONS.md D-016 F1 table rev 3 (circuit 8 = Pi 3.3 V): the Pi is the source, nothing on this board"}
+  - {name: "Starlink output from its switch", rail: SL_OUT, source: Q1202.S,
+     source_text: "B12_starlink.yaml JP1201 role ('pad 1 = SL_VIN (switch side), pad 2 = SL_OUT (connector side). Fitted by default; the only path to J1201', REL-006); lm74910-q1.md row 15 OUT (p.4)"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R16. Default build state (what is shipped). state: fitted | not_fitted | open (a JP part with no value: a header or a
+# solder jumper left open). EVERY JP part and EVERY part the netlist marks not fitted must be listed here. The source
+# of each line is the part's own role / note in its block file: these guard drift from the stated default build, not
+# the choice itself (critic X02, X10, X17, a fitted D105).
+default_build:
+  # links and jumpers
+  - {ref: JP101,  state: fitted,     source: "B01_charger.yaml JP101 role: 'charger output isolation link ... FITTED by default (REL-006)'; ground truth 16.4"}
+  - {ref: JP102,  state: fitted,     source: "B01_charger.yaml JP102 role: 'charger disable link ... FITTED by default (REL-007)'; note: 'remove to switch the BQ25756 off for good'"}
+  - {ref: JP301,  state: open,       source: "B03_hub.yaml JP301 role: 'loop bridge on the board, solder jumper, NORMALLY OPEN'"}
+  - {ref: JP601,  state: open,       source: "B03_hub.yaml JP601 role: 'force-on jumper ... normally open (MCU-008)'; ground truth 16.4 'all loads default OFF unless the force-on jumper is fitted'"}
+  - {ref: JP701,  state: fitted,     source: "B07_always_on.yaml JP701 role: 'always-on regulator output isolation link ... FITTED by default (REL-006)'"}
+  - {ref: JP1001, state: open,       source: "B10_pi.yaml JP1001 role: 'Pi rail force-on jumper ... NORMALLY OPEN (REL-009)'"}
+  - {ref: JP1002, state: fitted,     source: "B10_pi.yaml JP1002 role: 'Pi buck output isolation link ... FITTED by default (REL-006)'"}
+  - {ref: JP1201, state: fitted,     source: "B12_starlink.yaml JP1201 role: 'Fitted by default; the only path to J1201' (REL-006)"}
+  - {ref: JP1203, state: open,       source: "B12_starlink.yaml JP1203 role: 'Starlink force-on jumper ... NORMALLY OPEN (REL-009)'"}
+  # option parts of the charger
+  - {ref: R122,   state: fitted,     source: "B01_charger.yaml R122 note: 'Drawn as the fitted one' (charger ON with a blank MCU); the choice itself is a Gate 1 decision (D-009 item 1)"}
+  - {ref: R121,   state: not_fitted, source: "B01_charger.yaml R121 note: 'fit R121 or R122, never both, never neither'"}
+  - {ref: R142,   state: fitted,     source: "B01_charger.yaml R142 role: 'CE pin pull-up ... on the pin side of JP102' (holds the charger off when JP102 is out)"}
+  - {ref: R140,   state: not_fitted, source: "B01_charger.yaml R140 note: 'DNP ... Fit ONLY for bench work and remove before a pack with its NTC is connected' (D-016 F17)"}
+  - {ref: R141,   state: fitted,     source: "B01_charger.yaml R141 role: 'FITTED AS 0R (a link) in Rev A as netlisted'. The role and the note of this part contradict each other (critic L2): the owner's ruling is open (overnight N-6)"}
+  - {ref: D105,   state: not_fitted, source: "B01_charger.yaml D105 role: 'NOT FITTED until the owner rules on the TS protection option'"}
+  - {ref: D106,   state: not_fitted, source: "B01_charger.yaml D106 role: 'NOT FITTED until the owner rules on the TS protection option'"}
+  - {ref: D103,   state: not_fitted, source: "B01_charger.yaml D103 note: 'DNP on the EVM. Fit only after measuring the real board' (bq25756evm.md 5.1)"}
+  - {ref: D104,   state: not_fitted, source: "B01_charger.yaml D104 note: 'DNP on the EVM' (bq25756evm.md 5.1)"}
+  - {ref: R135,   state: not_fitted, source: "B01_charger.yaml R135: SW1 snubber footprint, placeholder (bq25756evm.md 5.1)"}
+  - {ref: R136,   state: not_fitted, source: "B01_charger.yaml R136: SW2 snubber footprint, placeholder"}
+  - {ref: C132,   state: not_fitted, source: "B01_charger.yaml C132: SW1 snubber footprint, placeholder"}
+  - {ref: C133,   state: not_fitted, source: "B01_charger.yaml C133: SW2 snubber footprint, placeholder"}
+  - {ref: R139,   state: not_fitted, source: "B01_charger.yaml R139 note: 'Footprint only ... fit if the PV cable rings at bring-up'"}
+  - {ref: C136,   state: not_fitted, source: "B01_charger.yaml C136: input damping footprint with R139"}
+  # other footprints left empty
+  - {ref: C708,   state: not_fitted, source: "B07_always_on.yaml C708 role: 'second output capacitor footprint, not fitted'"}
+  - {ref: R805,   state: not_fitted, source: "B08_mcu.yaml R805 role: 'flash /CS pull-up footprint (HW R1, DNF in the guide with this flash, HW p.11)'"}
+  - {ref: R1804,  state: not_fitted, source: "B08_mcu.yaml R1804 role: 'optional external RUN pull-up footprint'"}
+  - {ref: J1802,  state: not_fitted, source: "B08_mcu.yaml J1802 role: 'SWD test header, bare pads'"}
+  - {ref: R1229,  state: not_fitted, source: "B12_starlink.yaml R1229 role: 'damping footprint ... NOT FITTED, value from bench test B4' (starlink_kick.md change 5)"}
+  - {ref: C1211,  state: not_fitted, source: "B12_starlink.yaml C1211 role: 'damping footprint, see R1229; NOT FITTED'"}
+  # protection parts that must be there
+  - {ref: D201,   state: fitted,     source: "calcs/pv_input.md line 35 (PV TVS 5.0SMDJ54CA across the PV pins after the fuse); PRT-001"}
+  - {ref: D202,   state: fitted,     source: "B02_pv_input.yaml D202 role: 'Q201 gate clamp, 12 V zener'; calcs/pv_input.md line 48"}
+  - {ref: D203,   state: fitted,     source: "B02_pv_input.yaml D203 role ('Q201 fast gate turn-off diode across R201'); calcs/pv_negative_surge.md section 6 option C (PROPOSAL, critic M3 open)"}
+  - {ref: D301,   state: fitted,     source: "calcs/battery_side.md line 106 (SMDJ16A battery bus TVS); PRT-003"}
+  - {ref: D1201,  state: fitted,     source: "B12_starlink.yaml D1201 role: 'negative clamp at the LM74910 OUT pin' (calcs/starlink_kick.md change 1; lm74910-q1.md Figure 9-27 p.39)"}
+  - {ref: Q1203,  state: fitted,     source: "B12_starlink.yaml Q1203 role: 'second negative clamp at the OUT pin' (calcs/starlink_kick.md change 2)"}
+  - {ref: C1210,  state: fitted,     source: "B12_starlink.yaml C1210 role: 'ceramic at the SL_VIN clamp' (calcs/starlink_kick.md change 3)"}
+  - {ref: D1204,  state: fitted,     source: "B12_starlink.yaml D1204 role: 'TVS on the Starlink output at J1201' (REL-005)"}
+  - {ref: D1202,  state: fitted,     source: "B12_starlink.yaml D1202 role: 'SL_IMON clamp to +3V3_AON'; calcs/gpio_map.md rule 2 (line 81)"}
+  - {ref: D1203,  state: fitted,     source: "B12_starlink.yaml D1203 role: 'SL_VOUT_SENSE clamp to +3V3_AON'; calcs/gpio_map.md rule 2 (line 81)"}
+exactly_one_fitted:
+  - {refs: [R121, R122], source: "bq25756.md pin table row 7 (p.3): 'CE pin must be pulled HIGH or LOW, do not leave floating'; B01_charger.yaml: 'fit R121 or R122, never both, never neither'"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R17. Fallback, bring-up and force-on wiring. same: the nodes must be on ONE net, by exact net, not through a link
+# (a landing pad on the wrong side of an isolation link is the fault to catch: critic X05). Sources are the block
+# notes: drift guard. The external-charger landing (TP112, TP203) is under a STOP note (critic C1, RISKS R-013): these
+# lines hold the pads where the note says they are and say NOTHING about whether a charger may be landed there.
+fallback_wiring:
+  - {name: "charger disable: pull-up R142 on the CE pin itself", same: [R142.1, U101.7, JP102.2],
+     source: "B01_charger.yaml R142 role ('on the pin side of JP102'); bq25756.md pin table row 7 (p.3); bq25756evm.md R56 / JP13 (p.7, p.17)"}
+  - {name: "charger disable: pull-up R142 returns to the always-on rail", same: [R142.2, "+3V3_AON"],
+     source: "B01_charger.yaml R142 role ('CE pin pull-up to +3V3_AON'); CE high = charger off (bq25756.md p.3, p.23)"}
+  - {name: "charger disable: MCU and straps on the far side of JP102", same: [JP102.1, R122.1, R121.1, CHG_CE_N],
+     source: "B01_charger.yaml JP102 role ('CHG_CE_N (MCU and strap side) to CHG_CE_PIN (U101 pin 7)')"}
+  - {name: "charger dummy-load pads TP111 on the charger side of JP101", same: [TP111.1, JP101.1, R102.2],
+     source: "B01_charger.yaml TP111 role ('pad 1 = CHG_BAT (charger output after R102, charger side of JP101)'); D-016 F7"}
+  - {name: "charger dummy-load pads TP111 return", same: [TP111.2, GND], source: "B01_charger.yaml TP111 role ('pad 2 = GND')"}
+  - {name: "external-charger battery pads TP112 on the bus side of JP101 (STOP note, critic C1)", same: [TP112.1, JP101.2, R501.2],
+     source: "B01_charger.yaml TP112 role ('pad 1 = VBAT_SYS (battery-bus side of JP101)'); REL-007; ground truth 16.4"}
+  - {name: "external-charger battery pads TP112 return (STOP note, critic C1)", same: [TP112.2, GND], source: "B01_charger.yaml TP112 role ('pad 2 = GND')"}
+  - {name: "external-charger PV pads TP203 after the fuse (STOP note, critic C1)", same: [TP203.1, F201.2],
+     source: "B02_pv_input.yaml TP203 role ('pad 1 = PV_POS (PV+ after the fuse F201 and the TVS D201)')"}
+  - {name: "external-charger PV pads TP203 return on board ground, not PV_NEG (STOP note, critic C1)", same: [TP203.2, GND, Q201.S],
+     source: "B02_pv_input.yaml TP203 role ('pad 2 = GND (the board side of Q201, NOT PV_NEG)')"}
+  - {name: "NTC stand-in R140 on the lead side of R141", same: [R140.1, J101.1], source: "B01_charger.yaml R140 role ('CHG_TS_LEAD to GND, in parallel with J101, on the lead side of R141')"}
+  - {name: "NTC stand-in R140 return", same: [R140.2, GND], source: "B01_charger.yaml R140 role"}
+  - {name: "TS negative clamp D106 on the TS pin", same: [D106.K, U101.8], source: "B01_charger.yaml D106 role ('anode GND, cathode on the TS node'); calcs/ts_lead_protection.md"}
+  - {name: "TS negative clamp D106 return", same: [D106.A, GND], source: "B01_charger.yaml D106 role"}
+  - {name: "always-on link JP701 at the regulator output", same: [JP701.1, L701.2, TP703.1, R703.1],
+     source: "B07_always_on.yaml JP701 note ('FB (R703) ... stay on the regulator side'), TP703 role ('pad 1 = AON_3V3_REG')"}
+  - {name: "always-on pads TP703: ground pad", same: [TP703.2, GND], source: "B07_always_on.yaml TP703 role ('pad 2 = GND')"}
+  - {name: "always-on pads TP703: rail pad on the rail side of JP701", same: [TP703.3, JP701.2, "+3V3_AON"], source: "B07_always_on.yaml TP703 role ('pad 3 = +3V3_AON (rail side of JP701)')"}
+  - {name: "PGOOD pull-up on the regulator side of JP701", same: [R709.2, L701.2], source: "B07_always_on.yaml R709 note ('taken from the regulator side of JP701')"}
+  - {name: "Starlink link JP1201 at the switch output", same: [JP1201.1, Q1202.S, TP1202.1], source: "B12_starlink.yaml JP1201 role, TP1202 role ('pad 1 = SL_VIN (switch side of JP1201)')"}
+  - {name: "Starlink link JP1201 at the header", same: [JP1201.2, J1201.2], source: "B12_starlink.yaml JP1201 role ('pad 2 = SL_OUT (connector side)')"}
+  - {name: "Starlink dummy-load pads TP1202 return", same: [TP1202.2, GND], source: "B12_starlink.yaml TP1202 role ('pad 2 = GND')"}
+  - {name: "Starlink negative clamp D1201 at the LM74910 OUT pin", same: [D1201.K, U1201.15, Q1203.D, C1210.1],
+     source: "B12_starlink.yaml D1201 role ('anode GND, cathode SL_VIN, placed at Q1202.S / U1201.15'); calcs/starlink_kick.md changes 1 to 3; lm74910-q1.md Figure 9-27 (p.39), row 15 OUT (p.4)"}
+  - {name: "Starlink negative clamp returns", same: [D1201.A, Q1203.S, Q1203.G, C1210.2, GND], source: "B12_starlink.yaml D1201, Q1203 ('source and gate on GND'), C1210 roles"}
+  - {name: "Starlink force-on jumper JP1203 to the always-on rail", same: [JP1203.1, "+3V3_AON"], source: "B12_starlink.yaml JP1203 note ('Fitted: +3V3_AON -> R1228 2.2 k -> EN and SLEEP (pins 6, 7)')"}
+  - {name: "Starlink force-on series resistor R1228 behind the jumper", same: [JP1203.2, R1228.1], source: "B12_starlink.yaml R1228 role ('JP1203 to SL_SW_EN'): with the jumper open nothing may pull EN up (16.4 MCU absence)"}
+  - {name: "Starlink force-on series resistor R1228 at EN / SLEEP", same: [R1228.2, U1201.6, U1201.7], source: "B12_starlink.yaml R1228 role; lm74910-q1.md rows 6, 7 (p.4)"}
+  - {name: "Pi force-on jumper JP1001 to the always-on rail", same: [JP1001.1, "+3V3_AON"], source: "B10_pi.yaml JP1001 note ('Fitted: +3V3_AON -> R1022 2.2 k -> EN')"}
+  - {name: "Pi force-on series resistor R1022 behind the jumper", same: [JP1001.2, R1022.1], source: "B10_pi.yaml R1022 role ('JP1001 to the buck EN pin')"}
+  - {name: "Pi force-on series resistor R1022 at the buck EN pin", same: [R1022.2, U1001.1], source: "B10_pi.yaml R1022 role; tps56837.md pin table row 1 (p.3)"}
+  - {name: "load force-on jumper JP601 to the always-on rail", same: [JP601.1, "+3V3_AON"], source: "B03_hub.yaml JP601 role, net +3V3_AON"}
+  - {name: "load force-on series resistor R602 behind the jumper", same: [JP601.2, R602.2], source: "B03_hub.yaml R602 role ('force-on jumper series resistor')"}
+  - {name: "load force-on series resistor R602 at EN/UVLO", same: [R602.1, U601.1], source: "B03_hub.yaml net LOAD_EN; lm74502.md pin table row 1 (p.3)"}
+  - {name: "PV gate turn-off diode D203 across R201", same: [D203.A, Q201.G, R201.2], source: "B02_pv_input.yaml D203 role ('anode on the gate net, cathode on PV_POS'); calcs/pv_negative_surge.md section 6 option C"}
+  - {name: "PV gate turn-off diode D203 cathode on PV+", same: [D203.K, R201.1, F201.2], source: "B02_pv_input.yaml D203 role"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R18. Connector current. amps = the terminal's rated current per circuit for the wire gauge used, from the maker's
+# table; the limit is amps x current_derating. The current is the `i` typed on each net, shared equally by the
+# circuits of that connector on the net. The part number must contain `part`: another part needs its own entry.
+# Connectors without an entry are printed as 'not checked' (see not_covered).
+current_derating: 0.8      # ground truth 16.1: 'connectors, fuses, inductors and FETs at <= 80 % of rated current'; INT-003
+connector_ratings:
+  J1201: {part: "39-30-1020", amps: 10.5, source: "connectors.md line 171: HCS wire-to-board, 18 AWG, 2 circuit: 10.5 A (HCS-PS p.9); B12_starlink.yaml J1201 note (lead: 18 AWG). The net's 10.4 A is the breaker maximum; the design load is 5.00 A (calcs/starlink_direct.md 3.2)"}
+  J401:  {part: "39-30-1020", amps: 12.5, source: "connectors.md line 170: HCS 45750 wire-to-board, 16 AWG, dual row 2 circuit: 12.5 A (HCS-PS p.9); line 631 (HCS 16 AWG terminals required)"}
+  J431:  {part: "39-30-1020", amps: 12.5, source: "as J401"}
+  J1301: {part: "43045-0200", amps: 7.0,  source: "connectors.md line 310: Micro-Fit 2 circuit, wire-to-board, 20 AWG 7 A (UF3-PS p.8)"}
+  J1302: {part: "43045-0200", amps: 7.0,  source: "as J1301"}
+  J1001: {part: "43045-1401", amps: 4.5,  source: "connectors.md slot 6 lines 324, 325: 24 circuit column, 20 AWG 4.5 A; 'No 14-circuit column exists: use the 24-circuit column as the safe figure' (UF3-PS p.8); two circuits carry the 5 V (line 328)"}
+  J1401: {part: "BM05B-GHS-TBT", amps: 1.0, source: "connectors.md slot 7 table: JST GH current 1.0 A AC/DC, AWG 26 (GH p.1)"}
+  J1601: {part: "BM04B-GHS-TBT", amps: 1.0, source: "as J1401"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R19. Fuses. Every F part must be listed. amps = the value the calc uses; part = the series the calc names.
+fuses:
+  F301: {amps: 10, part: "0891010", source: "datasheets/fuses_lowprofile.md line 132 (recommendation: option A, Littelfuse 0891010, 10 A) and line 38 (I2t 102 A2s); calcs/starlink_direct.md line 154 ('Each A pack has its own 10 A fuse 0891010'). SPEC and PRT-003 say 15 A: the 10 A is a PROPOSAL (B03_hub.yaml F301 role, D-012), not approved: this entry guards drift from the value the calcs were run with"}
+  F201: {amps: 10, part: "0451010", source: "requirements.json line 1045 ('PV fuse rated 10 A with DC voltage rating >= cold string Voc'); connectors.md line 529 (recommendation 0451010.MRL); calcs/charger_bq25756.md line 56 (ILIM at or below 80 % of the 10 A PV fuse)"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R20. Timing capacitors. The capacitor must sit between the two nodes; expr gives the time from its value (c in
+# farads); the result must reproduce the calc's figure within expect_tol (default 2 %). Nominal only.
+timing_caps:
+  - {name: "Starlink breaker time (LM74910 CTMR)", ref: C1205, from: U1201.9, to: GND, unit: ms,
+     expr: "1.2 * c / 0.0000823 * 1000", expect: 0.99,
+     source: "lm74910-q1.md line 368: T(OC) = 1.2 x CTMR / 82.3 uA (Equations 4 and 12, p.20, p.32), pin table row 9 TMR (p.4); line 403: 68 nF gives 0.99 ms; calcs/starlink_direct.md line 139 (0.69 / 0.99 / 1.61 ms). Spread of the source current and threshold not computed here"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R21. Diodes on logic pins use the logic_domains table above: no table of its own. A diode that must end elsewhere
+# is listed here with its reason.
+clamp_return_exceptions: {}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R22. Zener clamps. Every zener must be listed. vz = [min, nom, max] at the test current from the maker's table;
+# the maximum must be under abs_max of the protected pin. Checked on not-fitted footprints too (the option, when it
+# is fitted, must be the calculated part).
+zener_clamps:
+  D105: {part: BZT52C5V1, vz: [4.8, 5.1, 5.4], protects: U101.8, abs_max: 6.0,
+         source: "refs/datasheets/txt/bzt52c_diodes.txt line 114 (Diodes Inc p.2: BZT52C5V1 4.8 / 5.1 / 5.4 V at 5 mA); bq25756.md pin table row 8: TS abs max 6 V (p.6); calcs/ts_lead_protection.md section 1. The current below the knee is UNVERIFIED there (critic M2): not checked"}
+  D202: {part: BZT52C12, vz: [11.4, 12, 12.7], protects: Q201.G, abs_max: 20,
+         source: "bzt52c12.md line 51 (11.4 V min, 12 V nom, 12.7 V max at IZT; about 13.3 V at 85 C, line 76); bsc070n10ls5.md section 3 (p.3): VGS -20 to +20 V; calcs/pv_input.md line 48"}
+
+# ---------------------------------------------------------------------------------------------------------------
 # R14. Accepted open findings (critic M3). An entry is {line: "<start of a FAIL line, after 'FAIL '>", id: "<DECISIONS
 # or RISKS id that accepts it>", owner: "<who>"}, for example {line: "R6a [design] C801 ", id: "D-0xx", owner: "Adi"}. Exit code: 1 on any FAIL that is not accepted AND on any entry here that
 # no longer fires. Accepted findings stay listed in the output; this is not a waiver.
@@ -566,6 +793,13 @@ accepted_open: []
 # ---------------------------------------------------------------------------------------------------------------
 # Expectations that could NOT be sourced from a repo file and are therefore not checked (printed by the script).
 not_covered:
+  - "Connector current for J201 (PV, 39-30-1060: no line for HCS 16 AWG in a 6-circuit housing was found in connectors.md; the block's '10 A' cites D-014 only), J301 (battery A, 39-30-1040 on 18 AWG leads: only the 16 AWG 4-circuit figure is on file, connectors.md line 236), J1801 (USB-C VBUS)"
+  - "Connector identity against the mix-up rule (INT-004: J401, J431 and J1201 are one part; critic H2), connector voltage rating, plating, terminal part numbers"
+  - "Fuse voltage rating, interrupting rating and the fuse against what is behind it (F301 hot against the Starlink breaker maximum plus the Pi: critic H1; that table is asked of calcs/starlink_direct.md)"
+  - "Whether a fallback works once used: the external charger on TP112 / TP203 (critic C1, STOP note), the TS option A levels with D105 below its knee (critic M2), the dish on the force-on jumper with no low-battery cut (critic M7)"
+  - "Timing parts other than C1205: LM74910 Cdvdt C1206, TPS56837 soft start, LM5163 RON R702, TPS16630 dVdT"
+  - "TVS parts (stand-off, clamp) against the pins behind them: calcs/pv_input.md, battery_side.md and derating.py own them; R22 covers zeners only"
+  - "Protection parts not named in default_build (the list there is what the block notes call out; a protection part missing from both the netlist and that list is not seen)"
   - "I2C pull-up value range on the env cable segment and on the Pi link (no sourced limit read; only bus A and the ID bus have one)"
   - "I2C addresses of the off-board env sensors (BME688, SHTC3: NOT VERIFIED in calcs/i2c_map.md, no datasheet file)"
   - "USB Type-C Rd value on CC1 / CC2 (R1801, R1802 are TBD: 'no source in the repo')"

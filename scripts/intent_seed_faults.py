@@ -16,15 +16,23 @@ Faults marked blind=... are ones an intent netlist cannot show; they are kept in
 printed at the end as known blind spots. If one of them is ever caught the table says so (then un-mark it).
 Exit 1 if any fault that is expected to be caught is missed, or if a loader / diff self-test fails.
 
+Schematic-side seeds K1 to K3 (critic 2026-12-02_fallbacks_b12r2_checks.md H3) change the synthetic KiCad netlist
+only and must be caught by netlist_diff.py run with NO switch: K1 pads of a diode exchanged with the pin functions
+kept (PAD line), K2 a not-fitted part fitted (DNP line), K3 a value changed (VALUE line). They are printed with the
+self-tests and counted as failed self-tests if missed.
+
 Seed sources: S.. = the independent reviewer's 37 seeds (state/CRITIC/2026-12-02_intent_rule_checks.md; S02 and
 S05d re-targeted because commit 9f6831b removed their parts: S02 now moves the Pi shutdown gate pull-down R1019 to
 the FET side of series R1015, S05d swaps the two circuits of the present J1201). A.. = the first author's 14.
-N.. = added with this rewrite. B.. = blind spots.
+N.. = added with this rewrite. B.. = blind spots. X.. = the 18 seeds of the second independent review
+(2026-12-02_fallbacks_b12r2_checks.md: fallback, option and bring-up parts), each with the rule that ought to catch it.
 
 The synthetic KiCad netlist (emit_kicad) has the structure kicad-cli 10 writes for `--format kicadxml`
 (<export><components><comp ref><value/><fields/><property name="dnp"/>..., <nets><net name><node ref pin
 pinfunction/>): discretes get pad numbers plus a pin function (D G S / A K / P N), local nets a leading '/',
-unconnected pins a net named 'unconnected-(REF-PadN)'. It is a test input, not a schematic.
+unconnected pins a net named 'unconnected-(REF-PadN)'. The pad numbers of a discrete are the ones its block-file
+note gives (intent_lib.pad_map; several pads for one function become several nodes), else 1, 2, 3 in pin order.
+The part number goes into a field named MPN. It is a test input, not a schematic.
 """
 import argparse
 import pathlib
@@ -37,7 +45,7 @@ import xml.etree.ElementTree as ET
 
 import yaml
 
-from intent_lib import NAMED_PIN_SETS, built, load, pins_of
+from intent_lib import NAMED_PIN_SETS, built, load, pad_map, pins_of
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PY = sys.executable
@@ -62,11 +70,17 @@ def emit_kicad(d, out):
         ET.SubElement(fs, "field", name="Description").text = str(c.get("role", ""))
         if c.get("lcsc"):
             ET.SubElement(fs, "field", name="LCSC").text = str(c["lcsc"])
+        if c.get("part"):
+            ET.SubElement(fs, "field", name="MPN").text = str(c["part"])
         if c.get("dnp"):
             ET.SubElement(e, "property", name="dnp")
         named = not isinstance(c["pins"], int) and any(set(map(str, c["pins"])) <= s for s in NAMED_PIN_SETS)
+        pm = pad_map(c)[0] if named else None
         for i, p in enumerate(pins_of(c), 1):
-            pad[f"{ref}.{p}"] = (str(i), p) if named else (p, "")
+            if pm:
+                pad[f"{ref}.{p}"] = [(n, p) for n, fn in sorted(pm.items()) if fn == p]
+            else:
+                pad[f"{ref}.{p}"] = [(str(i), p) if named else (p, "")]
     ns = ET.SubElement(root, "nets")
     code = 0
 
@@ -75,11 +89,10 @@ def emit_kicad(d, out):
         code += 1
         n = ET.SubElement(ns, "net", code=str(code), name=name)
         for p in pins:
-            if p in pad:
-                ref = p.split(".")[0]
-                attrs = {"ref": ref, "pin": pad[p][0]}
-                if pad[p][1]:
-                    attrs["pinfunction"] = pad[p][1]
+            for num, fn in pad.get(p, []):
+                attrs = {"ref": p.split(".")[0], "pin": num}
+                if fn:
+                    attrs["pinfunction"] = fn
                 ET.SubElement(n, "node", **attrs)
 
     for name, n in nets.items():
@@ -135,6 +148,20 @@ def dnp(ref):
     def f(b):
         assert not b["components"][ref].get("dnp"), f"{ref} already DNP"
         b["components"][ref]["dnp"] = True
+    return f
+
+
+def undnp(ref):
+    def f(b):
+        assert b["components"][ref].get("dnp"), f"{ref} is not DNP"
+        del b["components"][ref]["dnp"]
+    return f
+
+
+def seq(*fns):
+    def f(b):
+        for fn in fns:
+            fn(b)
     return f
 
 
@@ -278,6 +305,27 @@ FAULTS = [
     ("N16", "LM74910 EN and SLEEP split: U1201.7 taken to +3V3_AON", B12, move("U1201.7", "+3V3_AON"), "R12", {}),
     ("N17", "always-on UVLO top R707 499k -> 49.9k (regulator starts at 4.8 V)", B07, value("R707", "499k", "49.9k"), "R4", {}),
     ("N18", "PV fuse F201 lcsc made TBD", B02, field("F201", "lcsc", "TBD"), "R8", {}),
+    # ---- the second reviewer's 18 (fallback, option and bring-up parts; critic 2026-12-02_fallbacks_b12r2_checks.md)
+    ("X01", "D203 reversed (anode on PV_POS)", B02, swap("D203.A", "D203.K"), "R11", {}),
+    ("X02", "charger disable link JP102 not fitted: charger off for good", B01, dnp("JP102"), "R16", {}),
+    ("X03", "CE pull-up R142 returned to GND: removing JP102 no longer disables the charger", B01, move("R142.2", "GND"), "R17", {}),
+    ("X04", "always-on link JP701 not fitted: +3V3_AON has no source", B07, dnp("JP701"), "R15", {}),
+    ("X05", "external-charger pad TP112.1 on CHG_BAT instead of VBAT_SYS", B01, move("TP112.1", "CHG_BAT"), "R17", {}),
+    ("X06", "external-charger pad TP203.2 on PV_NEG instead of GND", B02, move("TP203.2", "PV_NEG"), "R17", {}),
+    ("X07", "R1228 straight to +3V3_AON, JP1203 left out: dish ON with a blank MCU", B12, seq(delete("JP1203"), move("R1228.1", "+3V3_AON")), "R2", {}),
+    ("X08", "Starlink breaker R1204 back to 24.9 k", B12, value("R1204", "36.5k", "24.9k"), "R4", {}),
+    ("X09", "J1201 changed to a Micro-Fit 2-circuit header (8.5 A), same pins", B12,
+     seq(field("J1201", "part", "Molex 43045-0200"), setv("J1201", "Micro-Fit 3.0 right angle, 2 circuits, tin; 600 V; 18 AWG 8.5 A per circuit")), "R18", {}),
+    ("X10", "negative clamp D1201 marked not fitted", B12, dnp("D1201"), "R16", {}),
+    ("X11", "force-on resistor R1228 2.2 k -> 22 k: 0.6 V with the jumper in, force-on dead", B12, value("R1228", "2.2k", "22k"), "R4", {}),
+    ("X12", "TS lead resistor R141 2.2 k with the divider unchanged (hot cut-off 64 C)", B01, setv("R141", "2.2k 1% 1206"), "R4", {}),
+    ("X13", "battery fuse F301 10 A -> 30 A", B03, value("F301", "10 A", "30 A"), "R19", {}),
+    ("X14", "ADC clamp D1202 cathode to +5V_PI: pad clamped at 5.6 V", B12, move("D1202.K", "+5V_PI"), "R21", {}),
+    ("X15", "TS clamp D105 fitted as a 12 V zener", B01,
+     seq(undnp("D105"), field("D105", "part", "BZT52C12"), setv("D105", "12 V zener (11.4 to 12.7 V at 5 mA), 500 mW, SOD-123")), "R22", {}),
+    ("X16", "breaker timer C1205 68 nF -> 6.8 uF: breaker waits 0.1 s", B12, value("C1205", "68 nF", "6.8 uF"), "R20", {}),
+    ("X17", "NTC bench stand-in R140 left fitted: hot cut-off at 26 C, no cold cut-off", B01, undnp("R140"), "R16", {}),
+    ("X18", "CE straps R121 and R122 both fitted", B01, undnp("R121"), "R2", {}),
     # ---- known blind spots on an intent netlist (expected MISSED)
     ("B01", "10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)", B01, value("C122", "1206", "0402"), "R6",
      {"blind": "no DC-bias data in the rules: 16.1 'after DC-bias derating' is not checked"}),
@@ -290,6 +338,11 @@ FAULTS = [
     ("B05", "undersized power trace (20.5)", None, None, "-", {"blind": "needs the routed board: copper-capacity script of 20.4, Phase 5"}),
     ("B06", "footprint with the wrong pitch (20.5)", None, None, "-", {"blind": "needs footprints: footprint audit of 20.2, Phase 3"}),
     ("B07", "decoupling capacitor present but 20 mm from its pin", None, None, "-", {"blind": "needs placement: R9 checks presence only"}),
+    ("B08", "pads of a diode or FET exchanged on its symbol, on a part whose block note gives no pad numbers (D202, the power FETs: K1 on one of the 44 such parts)",
+     None, None, "-", {"blind": "not a netlist property and no datasheet pad line in the intent: netlist_diff.py prints 'pad order NOT CHECKED' for the part "
+                                "and exits 1 unless --allow-unchecked-pads; the 20.2 footprint audit owns it"}),
+    ("B09", "the fallback is wired as its note says and still does harm: a common-positive charger (Genasun GV-5) landed on TP112 / TP203 (critic C1)",
+     None, None, "-", {"blind": "needs the external charger's manual, not the netlist: R17 only holds the pads where the STOP note says they are"}),
 ]
 
 
@@ -341,20 +394,52 @@ def self_tests(tmp, base_dir, base_xml):
     check("rules on the synthetic KiCad netlist give the same FAIL lines as on the block files (prose-quoting lines aside)",
           not ca and not ck and ai == ki,
           f"intent {len(ai)}, kicad {len(ki)}, only intent {len(ai - ki)}, only kicad {len(ki - ai)}" + (f" e.g. {sorted(ai ^ ki)[0][:120]}" if ai ^ ki else ""))
-    _, c1, r1 = run([SCRIPTS / "netlist_diff.py", base_dir, base_xml])
-    check("netlist_diff.py: block files against their own synthetic netlist = IDENTICAL, exit 0", r1.returncode == 0 and not c1, r1.stdout.strip().splitlines()[-2])
+    _, c1, r1 = run([SCRIPTS / "netlist_diff.py", base_dir, base_xml, "--allow-unchecked-pads"])
+    check("netlist_diff.py --allow-unchecked-pads: block files against their own synthetic netlist = IDENTICAL, exit 0",
+          r1.returncode == 0 and not c1 and "RESULT: IDENTICAL" in r1.stdout, r1.stdout.strip().splitlines()[-2])
+    _, c0, r0 = run([SCRIPTS / "netlist_diff.py", base_dir, base_xml])
+    n_un = sum(1 for l in r0.stdout.splitlines() if l.startswith("UNCHECKED pads ") and "pad order NOT CHECKED here: footprint audit (ground truth 20.2) owns it" in l)
+    check("netlist_diff.py with no switch: one 'pad order NOT CHECKED' line per part with no pad mapping, exit 1, no difference counted",
+          r0.returncode == 1 and not c0 and n_un > 0 and "differences: 0" in r0.stdout and "RESULT: INCOMPLETE" in r0.stdout, f"{n_un} parts not checked")
+    comps0 = load(base_dir)[0]
+    facts = {"D203": {"1": "A", "3": "K"}, "D106": {"1": "K", "2": "A"}, "D101": {"1": "K", "2": "A"}, "Q105": {"1": "G", "2": "S", "3": "D"},
+             "D103": {"1": "A", "2": "A", "3": "K"}}
+    got = {r: pad_map(comps0[r])[0] for r in facts}
+    check("pad mapping read from the block notes: BAS21 D203 1 = A, 3 = K; BAT54HT1G D106 1 = K, 2 = A; PMEG D101 1 = K; NX138BK Q105 1 G, 2 S, 3 D; "
+          "FSV12100V D103 pads 1, 2 anode, 3 cathode (the notes cite bas21.md p.2, bat54ht1g.md p.1 / p.4, pmeg10010elr.md p.1, nx138bk.md p.2)",
+          got == facts, "" if got == facts else str(got))
+    check("pad mapping: a part whose note gives no pad numbers has none (D202: 'neither sheet read numbers the two terminals')", pad_map(comps0["D202"])[0] is None)
     t = base_xml.read_text()
     m = re.search(r'\s*<node ref="R601" pin="1"\s*/>', t)
     moved = tmp / "moved.xml"
     moved.write_text(re.sub(r'(<net code="\d+" name="GND">)', r'\1\n      <node ref="R601" pin="1"/>', t[: m.start()] + t[m.end():], count=1) if m else t)
-    _, c2, r2 = run([SCRIPTS / "netlist_diff.py", base_dir, moved])
+    _, c2, r2 = run([SCRIPTS / "netlist_diff.py", base_dir, moved, "--allow-unchecked-pads"])
     check("netlist_diff.py: one pin moved in the netlist (R601.1 from LOAD_EN to GND) = exit 1 with a MOVED line",
           bool(m) and r2.returncode == 1 and "MOVED pin R601.1: intent net LOAD_EN, schematic net GND" in r2.stdout and not c2,
           next((l for l in r2.stdout.splitlines() if l.startswith("MOVED")), "no MOVED line"))
     gone = tmp / "gone.xml"
     gone.write_text(re.sub(r'\s*<node ref="C502" pin="\d"\s*/>', "", re.sub(r'\s*<comp ref="C502">.*?</comp>', "", t, flags=re.S)))
-    _, c3, r3 = run([SCRIPTS / "netlist_diff.py", base_dir, gone])
+    _, c3, r3 = run([SCRIPTS / "netlist_diff.py", base_dir, gone, "--allow-unchecked-pads"])
     check("netlist_diff.py: a part removed from the netlist (C502) = exit 1 with a MISSING line", r3.returncode == 1 and "MISSING part C502" in r3.stdout and not c3)
+    # ---- schematic-side seeds K1 to K3: the synthetic netlist is changed, the intent is not; default diff, no switch
+    def kseed(kid, name, text, ok_edit, want):
+        f = tmp / f"{kid}.xml"
+        f.write_text(text)
+        _, ck, rk = run([SCRIPTS / "netlist_diff.py", base_dir, f])
+        hit = [l for l in rk.stdout.splitlines() if l.startswith(want)]
+        check(f"{kid} {name}: caught by the default diff (a line starting '{want}', RESULT: DIFFERENT, exit 1)",
+              ok_edit and rk.returncode == 1 and not ck and bool(hit) and "RESULT: DIFFERENT" in rk.stdout, hit[0][:140] if hit else "no such line")
+
+    a1 = re.search(r'<node ref="D203" pin="1" pinfunction="A"\s*/>', t)
+    k1 = re.search(r'<node ref="D203" pin="3" pinfunction="K"\s*/>', t)
+    t1 = t.replace(a1.group(0), '<node ref="D203" pin="3" pinfunction="A"/>').replace(k1.group(0), '<node ref="D203" pin="1" pinfunction="K"/>') if a1 and k1 else t
+    kseed("K1", "schematic only: D203 pads 1 and 3 exchanged, pin functions and nets kept", t1, bool(a1 and k1), "PAD D203")
+    m2 = re.search(r'(<comp ref="D105">.*?)\s*<property name="dnp"\s*/>(.*?</comp>)', t, flags=re.S)
+    t2 = t[: m2.start()] + m2.group(1) + m2.group(2) + t[m2.end():] if m2 else t
+    kseed("K2", "schematic only: D105 fitted (not fitted in the intent)", t2, bool(m2), "DNP D105")
+    m3 = re.search(r'(<comp ref="R1204">\s*<value>)36\.5k', t)
+    t3 = t[: m3.start()] + m3.group(1) + "24.9k" + t[m3.end():] if m3 else t
+    kseed("K3", "schematic only: R1204 36.5 k -> 24.9 k", t3, bool(m3), "VALUE R1204")
     stored = tmp / "stored.yaml"
     comps, nets, nc, _, _, _, _ = load(base_dir)
     stored.write_text(yaml.safe_dump(built(comps, nets, nc), sort_keys=True, width=160, allow_unicode=True))

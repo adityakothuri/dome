@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Electrical rule checks on a netlist (ground truth section 6 item 4 and 20.4; critic 2026-12-02_intent_rule_checks.md).
+"""Electrical rule checks on a netlist (ground truth section 6 item 4 and 20.4; critics 2026-12-02_intent_rule_checks.md
+and 2026-12-02_fallbacks_b12r2_checks.md).
 
 Run: .venv/bin/python scripts/intent_rules.py [--dir DIR] [--rules FILE] [--kicad-netlist FILE] [-q]
   --dir DIR             intent block files to read (default state/intent)
@@ -22,16 +23,25 @@ Rules (one function each; ids are stable):
   R2  enable     a MCU-driven enable net has a fitted pull-down of 8.2 k or less directly to GND; every listed enable
                  PIN has a DC path to its OFF level, is not pulled toward ON by any fitted resistor (open JP parts
                  excepted), and stays on the OFF side of its threshold with the IC's own pin current flowing.
-                 The RP2350 E9 leak bound is printed as WARN (the calc gpio_map.md owns that finding)
+                 RP2350 E9 bound: an enable net that the typical pad leak lifts over the off level of the part it
+                 drives is a FAIL of class design, one line per net, with the bench check that clears it named
+                 (it was one WARN line until critic 2026-12-02 fallbacks: 'a WARN will be read as green')
   R3  i2c        every bus: pull-up count per line, pull-up rail, pull-up value, every part on the bus listed, SDA and
                  SCL pins on the right lines, address resolved from the strap pins, no collision
   R4  setpt      every listed set-point and threshold: the named resistors really sit between the named nodes
                  (topology), then nominal and worst case (datasheet spread x resistor tolerance) against the window
-                 of the requirement or calc, and the nominal against the figure the calc states
+                 of the requirement or calc, and the nominal against the figure the calc states.
+                 The fallback levels are set-points here too: CE pin with the disable link in and out, and each
+                 force-on divider against the rising enable threshold of the part it forces
   R5  conn       every connector is listed and every circuit is on its expected net
-  R6  caps       R6a steady-state voltage <= 50 % (ceramic) / 80 % (other) of rating (ground truth 16.1);
-                 R6b clamp level <= 100 % of rating; R6c polarity of P / N parts; R6d rated voltage present;
-                 R6e dielectric present
+  R6  caps       three readings of the voltage rule, each counted by itself and named in the output header:
+                 R6a steady-state voltage <= 50 % (ceramic) / 80 % (other) of rating (ground truth 16.1);
+                 R6b surge clamp level <= 100 % of rating (every capacitor);
+                 R6f surge clamp level <= 80 % of rating for NON-ceramic capacitors (16.1: 'all other parts <= 80 %
+                     of their voltage rating at worst case'; critic 2026-12-02 fallbacks M5);
+                 not failed, counted in the header: ceramics whose clamp level is over 50 % (16.1 words the ceramic
+                 limit 'used at', read as the working voltage);
+                 R6c polarity of P / N parts; R6d rated voltage present; R6e dielectric present
   R7  logic      no 3.3 V-only pin on a higher rail, directly or through fitted resistors (DC solve), and no net
                  holding such a pin typed above its rail
   R8  tbd        no fitted part with a TBD or placeholder value, an open part decision, or no LCSC number
@@ -41,12 +51,38 @@ Rules (one function each; ids are stable):
   R12 pins       pin relations of the reference circuits (FET drain / gate / source, switch nodes, bootstrap)
   R13 levels     the voltage typed on a net agrees with the sourced rail table
   R14 baseline   accepted-open-findings mechanism (the list is empty until the owner accepts something)
+  R15 source     every rail of the rules.yaml rail table has a named source, and a fitted path from it in the default
+                 build: through fitted links, 0 ohm parts, shunts, fuses, inductors and the pass parts the entry lists
+                 (FET drain-source, diode); a link left out or an open jumper on the way is a FAIL
+  R16 build      default build state: every link, jumper, option and protection part listed is fitted / not fitted /
+                 open as the block notes say; every JP part and every not-fitted part of the netlist must be listed;
+                 'exactly one of' groups (strap pairs)
+  R17 fallback   wiring of the fallback, bring-up and force-on parts: each landing pad, disable link, force-on jumper
+                 and its series resistor, and each clamp sits on the exact net of the pin it is named for
+  R18 connrate   connectors: the part number is the listed one, and the current of each circuit (the net's `i` field
+                 divided by the circuits of that connector on the net) is <= 80 % of the terminal rating (16.1, INT-003)
+  R19 fuse       every fuse is listed, with the ampere value and part number of its calc
+  R20 timing     listed timing capacitors: position, value, and the time the datasheet equation gives against the calc
+  R21 clampret   a diode with one end on a net that holds a logic-domain pin (RP2350 pad, ADC input, Pi GPIO) has its
+                 other end on that domain's rail or on GND, nowhere else
+  R22 zener      every zener is listed: part number, zener voltage, cathode on the pin it protects, anode on its
+                 return, and the maximum zener voltage under the absolute maximum of that pin
 
 KNOWN LIMITS (also printed at the end of every run):
   - No placement: 'decoupling within 2 mm' is not checked, only presence (R9).
-  - R6 does not apply DC-bias derating (16.1 'after DC-bias derating'), and covers capacitors only: no FET, diode,
-    TVS, resistor, inductor, fuse or connector rating, no current, no temperature (ground truth 20.4 derating script
-    is a separate tool: state/calcs/derating.py).
+  - R6 does not apply DC-bias derating (16.1 'after DC-bias derating'), and covers capacitors only. Ratings covered
+    elsewhere: connector current (R18, listed connectors), fuse value (R19), zener voltage against a pin limit (R22).
+    Still not covered: FET, diode, TVS, resistor and inductor ratings, fuse voltage and interrupting rating, connector
+    voltage, temperature (ground truth 20.4 derating script is a separate tool: state/calcs/derating.py).
+  - R15 is a connectivity walk, not a simulation: a FET or diode named in `via` counts as a path when it is fitted,
+    whatever its gate does. Power nets outside the rail table are not required to have a source (counted in a NOTE).
+  - R16 / R17 expectations come from the block notes (same author as the netlist): they guard drift from the stated
+    default build, not a wrong first choice. Whether a fallback WORKS is not shown by them (critic C1: the external
+    charger landing is under a STOP note; R17 only holds the pads where the note says they are).
+  - R18 uses the `i` typed on the net; a net with no `i` is not checked. R20 nominal only. R21 sees diodes only
+    (A / K parts): a level that an IC output or a 2-pin TVS puts on a logic net is not modelled.
+  - One author wrote rules.yaml and the block files: entries sourced from a block note or from the author's own
+    DECISIONS entry guard drift only (critic 2026-12-02 fallbacks, 'structural limit').
   - R6 on a capacitor between two non-ground nets uses the difference of the two declared levels.
   - R2 / R7 DC solve: resistors, 0 ohm parts, links and fuses only. Diodes, FETs and IC outputs are open. A level an
     IC drives onto a net is not modelled; only the typed `v` of the net itself is compared (R7).
@@ -147,6 +183,16 @@ class Ctx:
             if ref.startswith("R") and self.fitted(ref):
                 out.append((ref, self.other_net(ref, net)))
         return out
+
+    def build_state(self, ref):
+        """'not_fitted' (dnp), 'open' (a JP part with no value: a header or solder jumper left open), else 'fitted'."""
+        if ref not in self.comps:
+            return None
+        if self.comps[ref].get("dnp"):
+            return "not_fitted"
+        if ref.startswith("JP") and not self.value(ref).strip():
+            return "open"
+        return "fitted"
 
     def is_short(self, ref):
         """Fitted 2-pin part that conducts DC like a wire: 0.1 ohm or less (0R, link, shunt) or a fuse."""
@@ -318,7 +364,6 @@ def r2_enable(c):
     for n, d in c.nets.items():
         if re.search(r"(_EN|_ARM)$", n) and any(p.startswith(c.mcu + ".") for p in d["pins"]) and n not in listed:
             c.fail("R2", "entry", f"net {n} looks like a MCU-driven enable and is not in rules.yaml mcu_enable_nets")
-    over = []
     for e in R.get("mcu_enable_nets") or []:
         n = e["net"]
         if n not in c.nets:
@@ -334,10 +379,9 @@ def r2_enable(c):
             c.fail("R2", "design", f"enable net {n}: pull-down {', '.join(f'{r} {c.value(r).split(chr(32))[0]}' for r, _ in direct)} is above {maxpd:g} ohm ({R.get('max_pulldown_source')})")
         v, _ = c.solve(n, inject=leak + e.get("pin_source_uA", 0) * 1e-6)
         if v is not None and v > e["off_below"]:
-            over.append(f"{n} {v:.2f} V > {e['off_below']} V")
-    if over:
-        c.warn(f"R2 E9 bound ({R.get('e9_leak_uA')} uA typical through the pull-down; {R.get('e9_source')}): {len(over)} enable net(s) over the off level "
-               f"of the part they drive: {'; '.join(over)}. Same finding as calcs/gpio_map.md; not counted as a FAIL here")
+            c.fail("R2", "design", f"enable net {n}: {v:.2f} V with the RP2350 E9 pad leak ({R.get('e9_leak_uA')} uA typical) through its pull-down, "
+                                   f"over the {e['off_below']} V off level of the part it drives ({e['source']}). OPEN FINDING (E9 bound; {R.get('e9_source')}). "
+                                   f"Cleared only by: {R.get('e9_clear', 'NOT STATED in rules.yaml e9_clear')}")
     for e in R.get("enable_pins") or []:
         pin, name = e["pin"], e["name"]
         n = c.net_of(pin)
@@ -576,6 +620,7 @@ def r5_connectors(c):
 # ------------------------------------------------------------------------------------------------------------- R6
 def r6_caps(c):
     unchecked, strict, n = [], [], 0
+    c.r6_counts = {"R6a": 0, "R6a_dnp": 0, "R6b": 0, "R6f": 0}
     for ref in sorted(c.comps):
         comp = c.comps[ref]
         ps = c.pins(ref)
@@ -607,13 +652,21 @@ def r6_caps(c):
         # a node that rides on a clamp-level net (bootstrap, charge pump) keeps the declared difference
         vsteady = abs(s1 - s2) if (m1 or l1 == 0) and (m2 or l2 == 0) or not (m1 or m2) else vclamp
         where = n1 if n2 == "GND" else n2 if n1 == "GND" else f"{n1} / {n2}"
-        if vsteady > lim * rated + 1e-9:
+        if vsteady > lim * rated + 1e-9:        # reading (a)
             c.fail("R6a", "design", f"{ref}{tag} ({val}) on {where}: steady state {vsteady:g} V = {vsteady / rated * 100:.0f} % of {rated:g} V, "
                                     f"limit {lim * 100:.0f} % ({'ceramic' if ceramic else 'non-ceramic'}, ground truth 16.1)")
-        elif vclamp > lim * rated + 1e-9:
-            strict.append(f"{ref} {vclamp / rated * 100:.0f} %")
-        if vclamp > rated + 1e-9:
+            c.r6_counts["R6a"] += 1
+            c.r6_counts["R6a_dnp"] += bool(comp.get("dnp"))
+        if vclamp > rated + 1e-9:               # reading (b)
             c.fail("R6b", "design", f"{ref}{tag} ({val}) on {where}: clamp level {vclamp:g} V is above 100 % of the {rated:g} V rating")
+            c.r6_counts["R6b"] += 1
+        if not ceramic and vclamp > 0.8 * rated + 1e-9:     # reading (c)
+            c.fail("R6f", "design", f"{ref}{tag} ({val}) on {where}: clamp level {vclamp:g} V = {vclamp / rated * 100:.0f} % of {rated:g} V, limit 80 % "
+                                    f"(non-ceramic at worst case, ground truth 16.1; 7 item 3 asks rating >= 1.25 x worst case = {vclamp * 1.25:.0f} V). "
+                                    f"The owner may accept it through rules.yaml accepted_open")
+            c.r6_counts["R6f"] += 1
+        elif ceramic and vclamp > 0.5 * rated + 1e-9 and vsteady <= lim * rated + 1e-9:
+            strict.append(f"{ref} {vclamp / rated * 100:.0f} %")
     c.note(f"R6 capacitors examined: {n}; no level for one of the nets (not checked): {len(unchecked)} {unchecked[:12]}")
     c.r6_strict = strict
 
@@ -775,19 +828,279 @@ def r13_levels(c):
     c.note(f"R13 power nets taken at their typed v (not in the rules.yaml rail table): {len(untabled)}")
 
 
+# ------------------------------------------------------------------------------------------------------------ R15
+def r15_sources(c):
+    table = c.R.get("rail_sources") or []
+    have = {e["rail"] for e in table}
+    for rail in c.rails:
+        if rail != "GND" and rail not in have:
+            c.fail("R15", "entry", f"rail {rail} of the rules.yaml rail table has no entry in rail_sources: no named source to walk from")
+    # every 2-pin part that can carry a rail: [(ref, net a, net b, passes?, state text)]
+    links = []
+    for ref in c.comps:
+        ps = c.pins(ref)
+        if len(ps) != 2:
+            continue
+        o = c.ohms(ref)
+        kind = ref.startswith(("JP", "F", "L")) or (ref.startswith("R") and o is not None and o <= 0.1)
+        if kind:
+            a, b = c.two_nets(ref)
+            st = c.build_state(ref)
+            links.append((ref, a, b, st == "fitted", {"not_fitted": "not fitted", "open": "open jumper", "fitted": "fitted"}[st]))
+    reached_all = set()
+    for e in table:
+        rail, src = e["rail"], c.node(e["source"])
+        if rail not in c.nets:
+            c.fail("R15", "entry", f"{e['name']}: rail {rail} is not in the netlist ({e['source_text']})")
+            continue
+        if src is None:
+            c.fail("R15", "entry" if str(e["source"]).split(".")[0] not in c.comps and e["source"] not in c.nets else "design",
+                   f"{e['name']}: the source node {e['source']} of rail {rail} is on no net ({e['source_text']})")
+            continue
+        edges = list(links)
+        for v in e.get("via") or []:
+            if v not in c.comps:
+                c.fail("R15", "entry", f"{e['name']}: pass part {v} is not in the netlist")
+                continue
+            names = {p.split(".")[1] for p in c.pins(v)}
+            pair = ("D", "S") if {"D", "S"} <= names else ("A", "K") if names == {"A", "K"} else None
+            a, b = (c.net_of(f"{v}.{pair[0]}"), c.net_of(f"{v}.{pair[1]}")) if pair else c.two_nets(v)
+            st = c.build_state(v)
+            edges.append((v, a, b, st == "fitted", "fitted" if st == "fitted" else "not fitted"))
+        seen, todo = {src}, [src]
+        while todo:
+            u = todo.pop()
+            for ref, a, b, ok, _ in edges:
+                if ok and a and b and u in (a, b):
+                    o = b if u == a else a
+                    if o not in seen and o != "GND":
+                        seen.add(o)
+                        todo.append(o)
+        reached_all |= seen
+        if rail not in seen:
+            stops = sorted({f"{ref} ({st})" for ref, a, b, ok, st in edges if not ok and ((a in seen) != (b in seen))})
+            c.fail("R15", "design", f"{e['name']}: rail {rail} has no fitted path from its source {e['source']} ({src}) in the default build. "
+                                    f"Reached: {', '.join(sorted(seen))}. Parts on the way that do not pass: {', '.join(stops) if stops else 'none found (no link, fuse, inductor or listed pass part leads on)'}. {e['source_text']}")
+        else:
+            c.note(f"R15 {e['name']}: {rail} reached from {e['source']} ({src})")
+    rest = sorted(n for n, d in c.nets.items() if str(d.get("class", "")).startswith("power") and n != "GND" and n not in reached_all)
+    c.note(f"R15 power-class nets not reached from any listed source (not required to have one; not checked): {len(rest)} {rest}")
+
+
+# ------------------------------------------------------------------------------------------------------------ R16
+def r16_build(c):
+    table = c.R.get("default_build") or []
+    listed = {}
+    words = {"fitted": "fitted", "not_fitted": "NOT fitted", "open": "an OPEN jumper (no shunt, no solder bridge)"}
+    for e in table:
+        ref, want = e["ref"], e["state"]
+        listed[ref] = want
+        got = c.build_state(ref)
+        if got is None:
+            c.fail("R16", "entry", f"{ref} is in rules.yaml default_build ({want}) but not in the netlist")
+        elif got != want:
+            c.fail("R16", "design", f"{ref} ({str(c.comps[ref].get('role', ''))[:60]}) is {words[got]} in the netlist; the default build has it {words[want]}. {e['source']}")
+    for ref in sorted(c.comps):
+        if ref in listed:
+            continue
+        if ref.startswith("JP"):
+            c.fail("R16", "entry", f"jumper / link {ref} ({c.build_state(ref)}) is not in rules.yaml default_build: its shipped state is not checked")
+        elif c.comps[ref].get("dnp"):
+            c.fail("R16", "entry", f"{ref} is not fitted in the netlist and is not in rules.yaml default_build: nothing says it is meant to be left out "
+                                   f"({str(c.comps[ref].get('role', ''))[:60]})")
+    for g in c.R.get("exactly_one_fitted") or []:
+        on = [r for r in g["refs"] if c.build_state(r) == "fitted"]
+        if len(on) != 1:
+            c.fail("R16", "design", f"exactly one of {', '.join(g['refs'])} must be fitted; fitted now: {', '.join(on) if on else 'none'}. {g['source']}")
+
+
+# ------------------------------------------------------------------------------------------------------------ R17
+def r17_fallback(c):
+    for r in c.R.get("fallback_wiring") or []:
+        got = {x: c.node(x) for x in r["same"]}
+        missing = [x for x in r["same"] if "." in str(x) and str(x).split(".")[0] not in c.comps]
+        if missing:
+            c.fail("R17", "entry", f"{r['name']}: {', '.join(missing)} is not in the netlist. {r['source']}")
+        elif None in got.values() or len(set(got.values())) != 1:
+            c.fail("R17", "design", f"{r['name']}: {' = '.join(str(x) for x in r['same'])} must be on one net; they are on "
+                                    f"{', '.join(f'{k}: {v}' for k, v in got.items())}. {r['source']}")
+
+
+# ------------------------------------------------------------------------------------------------------------ R18
+def r18_connector_rating(c):
+    table = c.R.get("connector_ratings") or {}
+    derate = c.R.get("current_derating", 0.8)
+    skipped = []
+    for j in sorted(c.comps):
+        if not re.match(r"J\d+$", j):
+            continue
+        loads = {}
+        for p in c.pins(j):
+            n = c.net_of(p)
+            i = c.nets.get(n, {}).get("i") if n and n != "GND" else None
+            if isinstance(i, (int, float)) and i > 0:
+                loads.setdefault(n, []).append(p)
+        e = table.get(j)
+        if e is None:
+            if loads:
+                skipped.append(f"{j} ({', '.join(f'{n} {c.nets[n]['i']:g} A' for n in sorted(loads))})")
+            continue
+        part = str(c.comps[j].get("part", "") or "")
+        if not part:
+            c.fail("R18", "data", f"{j}: no part number in the netlist; expected {e['part']} ({e['source']})")
+        elif e["part"] not in part:
+            c.fail("R18", "design", f"{j}: part is '{part}'; the rating in rules.yaml is for {e['part']} ({e['amps']:g} A per circuit). "
+                                    f"A changed connector needs its own sourced rating. {e['source']}")
+        for n, ps in sorted(loads.items()):
+            per = c.nets[n]["i"] / len(ps)
+            lim = e["amps"] * derate
+            if per > lim + 1e-9:
+                c.fail("R18", "design", f"{j} on {n}: {c.nets[n]['i']:g} A typed on the net over {len(ps)} circuit(s) = {per:.2f} A per circuit = "
+                                        f"{per / lim * 100:.0f} % of the derated figure {lim:.2f} A ({e['amps']:g} A x {derate:g}; ground truth 16.1, INT-003). {e['source']}")
+    for j in table:
+        if j not in c.comps:
+            c.fail("R18", "entry", f"{j} is in rules.yaml connector_ratings but not in the netlist")
+    c.note(f"R18 connectors with a current typed on a net and NO sourced rating in rules.yaml (not checked): {len(skipped)} {skipped}")
+
+
+# ------------------------------------------------------------------------------------------------------------ R19
+def r19_fuses(c):
+    table = c.R.get("fuses") or {}
+    for ref in sorted(c.comps):
+        if re.match(r"F\d+$", ref) and ref not in table:
+            c.fail("R19", "entry", f"fuse {ref} ('{c.value(ref)[:40]}') is not in rules.yaml fuses: its value is not checked against a calc")
+    for ref, e in table.items():
+        if ref not in c.comps:
+            c.fail("R19", "entry", f"{ref} is in rules.yaml fuses but not in the netlist")
+            continue
+        m = re.match(r"\s*(\d+(?:\.\d+)?)\s*A\b", c.value(ref))
+        if not m:
+            c.fail("R19", "data", f"{ref}: the value '{c.value(ref)[:40]}' does not start with a current rating; expected {e['amps']:g} A ({e['source']})")
+        elif abs(float(m.group(1)) - e["amps"]) > 1e-9:
+            c.fail("R19", "design", f"{ref}: fuse is {float(m.group(1)):g} A; the calc has {e['amps']:g} A. {e['source']}")
+        part = str(c.comps[ref].get("part", "") or "")
+        if e.get("part") and e["part"] not in part:
+            c.fail("R19", "design" if part else "data", f"{ref}: part is '{part}'; expected {e['part']}. {e['source']}")
+
+
+# ------------------------------------------------------------------------------------------------------------ R20
+def parse_farads(value):
+    m = re.match(r"^\s*(\d+(?:\.\d+)?)\s*(pF|nF|uF)\b", str(value))
+    return float(m.group(1)) * {"pF": 1e-12, "nF": 1e-9, "uF": 1e-6}[m.group(2)] if m else None
+
+
+def r20_timing(c):
+    for e in c.R.get("timing_caps") or []:
+        ref = e["ref"]
+        if ref not in c.comps:
+            c.fail("R20", "entry", f"{e['name']}: {ref} is not in the netlist")
+            continue
+        ends, want = set(c.two_nets(ref)), {c.node(e["from"]), c.node(e["to"])}
+        if ends != want or None in want:
+            c.fail("R20", "design", f"{e['name']}: {ref} must sit between {e['from']} ({c.node(e['from'])}) and {e['to']} ({c.node(e['to'])}); it is on {sorted(str(x) for x in ends)}. {e['source']}")
+            continue
+        if not c.fitted(ref):
+            c.fail("R20", "design", f"{e['name']}: {ref} is not fitted. {e['source']}")
+            continue
+        f = parse_farads(c.value(ref))
+        if f is None:
+            c.fail("R20", "data", f"{e['name']}: no capacitance at the start of the value of {ref} ('{c.value(ref)}')")
+            continue
+        got = eval(e["expr"], {"__builtins__": {}}, {"c": f})   # expr comes from rules.yaml, a reviewed repo file
+        tol = e.get("expect_tol_abs", abs(e["expect"]) * e.get("expect_tol", 0.02))
+        if abs(got - e["expect"]) > tol:
+            c.fail("R20", "design", f"{e['name']}: {ref} = {c.value(ref).split(',')[0]} gives {got:.4g} {e['unit']}; the calc states {e['expect']} {e['unit']} (+/-{tol:.2g}). {e['source']}")
+        else:
+            c.note(f"R20 {e['name']}: {got:.4g} {e['unit']}, calc {e['expect']} ok (nominal only)")
+
+
+# ------------------------------------------------------------------------------------------------------------ R21
+def r21_clamp_return(c):
+    diodes = [r for r in c.comps if {p.split(".")[1] for p in c.pins(r)} == {"A", "K"}]
+    exc = c.R.get("clamp_return_exceptions") or {}
+    done = set()
+    for dom in c.R.get("logic_domains") or []:
+        rail = dom["rail"]
+        pins = list(dom.get("pins") or [])
+        for part in dom.get("parts") or []:
+            pins += c.pins(part)
+        dnets = {}
+        for p in pins:
+            n = c.net_of(p)
+            if n and n != "GND" and not c.is_power(n):
+                dnets.setdefault(n, p)
+        for d in sorted(diodes):
+            na, nk = c.net_of(f"{d}.A"), c.net_of(f"{d}.K")
+            for here, other, end in ((na, nk, "cathode"), (nk, na, "anode")):
+                if here in dnets and (d, here) not in done:
+                    done.add((d, here))
+                    if other in (rail, "GND"):
+                        continue
+                    msg = (f"{d} ({str(c.comps[d].get('part') or c.value(d))[:24]}) has one end on {here}, which holds {dnets[here]} ({dom['name']}), "
+                           f"and its {end} on {other} ({c.level(other) if other else 'no'} V): a diode on a logic pin must return to {rail} or GND")
+                    if d in exc:
+                        c.note(f"R21 {msg}; listed exception: {exc[d]}")
+                    else:
+                        c.fail("R21", "design", f"{msg}. {dom['source']}")
+
+
+# ------------------------------------------------------------------------------------------------------------ R22
+def r22_zener(c):
+    table = c.R.get("zener_clamps") or {}
+    for ref in sorted(c.comps):
+        comp = c.comps[ref]
+        if {p.split(".")[1] for p in c.pins(ref)} != {"A", "K"} or ref in table:
+            continue
+        if re.search(r"zener|BZT52", f"{c.value(ref)} {comp.get('part', '')} {comp.get('role', '')}", re.I):
+            c.fail("R22", "entry", f"{ref} looks like a zener ('{str(comp.get('part') or c.value(ref))[:30]}') and is not in rules.yaml zener_clamps: its voltage is not checked against the pin it protects")
+    for ref, e in table.items():
+        if ref not in c.comps:
+            c.fail("R22", "entry", f"{ref} is in rules.yaml zener_clamps but not in the netlist")
+            continue
+        comp = c.comps[ref]
+        tag = " (DNP footprint)" if comp.get("dnp") else ""
+        k, a = c.net_of(f"{ref}.K"), c.net_of(f"{ref}.A")
+        if k is None or k != c.node(e["protects"]):
+            c.fail("R22", "design", f"{ref}{tag}: cathode is on {k}; it protects {e['protects']} ({c.node(e['protects'])}) and must be on that net. {e['source']}")
+        if a is None or a != c.node(e.get("returns", "GND")):
+            c.fail("R22", "design", f"{ref}{tag}: anode is on {a}; expected {e.get('returns', 'GND')}. {e['source']}")
+        part = str(comp.get("part", "") or "")
+        m = re.search(r"(\d+(?:\.\d+)?)\s*V zener", c.value(ref))
+        said = float(m.group(1)) if m else None
+        vmin, vnom, vmax = e["vz"]
+        if part and not part.startswith(e["part"]):
+            c.fail("R22", "design", f"{ref}{tag}: part is '{part}'; the clamp is calculated for {e['part']} ({vnom:g} V, {vmin:g} to {vmax:g} V) against the "
+                                    f"{e['abs_max']:g} V absolute maximum of {e['protects']}. {e['source']}")
+        if said is not None and abs(said - vnom) > 1e-9:
+            c.fail("R22", "design", f"{ref}{tag}: the value says a {said:g} V zener; the clamp needs {vnom:g} V ({vmin:g} to {vmax:g} V) to stay under the "
+                                    f"{e['abs_max']:g} V absolute maximum of {e['protects']}. {e['source']}")
+        if not part and said is None:
+            c.fail("R22", "data", f"{ref}{tag}: neither a part number nor an 'x V zener' value: the zener voltage cannot be read. {e['source']}")
+        if vmax >= e["abs_max"]:
+            c.fail("R22", "design", f"{ref}{tag}: maximum zener voltage {vmax:g} V is not under the {e['abs_max']:g} V absolute maximum of {e['protects']}. {e['source']}")
+
+
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),
          ("R7", r7_logic), ("R8", r8_tbd), ("R9", r9_decoupling), ("R10", r10_rails), ("R11", r11_diodes),
-         ("R12", r12_relations), ("R13", r13_levels)]
+         ("R12", r12_relations), ("R13", r13_levels), ("R15", r15_sources), ("R16", r16_build),
+         ("R17", r17_fallback), ("R18", r18_connector_rating), ("R19", r19_fuses), ("R20", r20_timing), ("R21", r21_clamp_return),
+         ("R22", r22_zener)]
 
 LIMITS = [
     "no placement: decoupling is checked for presence in the block, not for the 2 mm distance (R9)",
-    "no DC-bias derating of ceramics; no rating check on FETs, diodes, TVS, resistors, inductors, fuses, connectors; no current, no temperature (R6 is capacitors and voltage only)",
+    "no DC-bias derating of ceramics; no rating check on FETs, diodes, TVS, resistors, inductors; no fuse voltage or interrupting rating; no connector voltage; no temperature. "
+    "Covered: capacitor voltage (R6), connector current for the LISTED connectors (R18), fuse value (R19), zener voltage against a pin limit (R22)",
     "DC solve (R2, R7) sees resistors, 0 ohm parts, links and fuses; diodes, FETs and IC outputs are open; a level driven by an IC is not modelled",
     "sequential logic is not evaluated: the power-up state of the port latches rests on the supervisor (R2)",
     "R4 'nominal only' entries have no spread; the TS entries rest on an ASSUMED NTC (B3380)",
     "R11 uses declared net levels; bidirectional TVS parts have no orientation",
     "R12 checks the listed relations, not every pin of every IC (that is the 20.1 pin audit)",
     "entries marked 'block file only: NOT independently sourced' guard against drift only",
+    "R15 is a connectivity walk: a FET or diode listed as a pass part counts when fitted, whatever its gate does; power nets outside the rail table need no source",
+    "R16 / R17 hold the default build and the fallback wiring where the block notes put them: they do not show that a fallback works (the external-charger landing is under a STOP note, critic C1)",
+    "R18 uses the current typed on the net (`i`); R20 is nominal only; R21 sees A / K diodes only, not what an IC output or a 2-pin TVS puts on a logic net",
+    "rules.yaml and the block files have one author: an expectation taken from a block note or from that author's DECISIONS entry cannot catch a wrong first choice",
+    "pad order of diodes and FETs is not a netlist property: netlist_diff.py compares it where the block note gives the datasheet pads, the 20.2 footprint audit owns the rest",
 ]
 
 
@@ -810,7 +1123,7 @@ def main():
         print("RESULT: FAIL")
         return 1
     c = Ctx(comps, nets, nc, seen, R, kicad=bool(a.kicad_netlist))
-    c.r6_strict = []
+    c.r6_strict, c.r6_counts = [], {"R6a": 0, "R6a_dnp": 0, "R6b": 0, "R6f": 0}
     for rid, fn in RULES:
         try:
             fn(c)
@@ -833,9 +1146,14 @@ def main():
 
     print(f"source: {src}")
     print(f"components: {len(comps)}  nets: {len(nets)}  rules file: {a.rules or 'state/intent/rules.yaml'}")
-    print("R6 reads every capacitor twice: steady-state voltage against 50 % (ceramic) / 80 % (other) of rating (R6a), and the")
-    print("   surge clamp level against 100 % of rating (R6b). Holding the CLAMP level against 50 % / 80 % is the stricter reading")
-    print(f"   of ground truth 16.1: {len(c.r6_strict)} more part(s) would fail under it" + (f": {', '.join(c.r6_strict)}" if c.r6_strict else "") + ". Owner's choice.")
+    k = c.r6_counts
+    print("R6 reads every capacitor's voltage three ways; each reading has its own id and its own count of FAIL lines:")
+    print(f"   (a) R6a  steady-state voltage against 50 % (ceramic) / 80 % (other) of rating, ground truth 16.1: {k['R6a']} FAIL"
+          + (f" ({k['R6a_dnp']} of them on not-fitted footprints, tagged '(DNP footprint)')" if k["R6a_dnp"] else ""))
+    print(f"   (b) R6b  surge clamp level against 100 % of rating, every capacitor: {k['R6b']} FAIL")
+    print(f"   (c) R6f  surge clamp level against 80 % of rating, NON-ceramic capacitors (16.1 'all other parts <= 80 % ... at worst case'): {k['R6f']} FAIL")
+    print(f"   not a FAIL, counted: ceramics that pass (a) and whose CLAMP level is over 50 % of rating: {len(c.r6_strict)}"
+          + (f" ({', '.join(c.r6_strict)})" if c.r6_strict else "") + ". 16.1 words the ceramic limit 'used at'; the owner may ask for the stricter reading.")
     if not a.q:
         for w in warn0:
             if a.kicad_netlist:
