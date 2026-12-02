@@ -136,3 +136,6 @@ Re-read this file and the plan below at the start of every loop.
 - NEEDS ADI: list above and `overnight/MORNING_REPORT.md` section 4.
 - Not attempted on purpose: schematic capture and placement (Gate 1 unsigned).
 - First thing next session: `state/PROGRESS.md` iteration 11, "Next".
+
+## After the stop (2 Dec, morning): message from the enclosure session
+Recorded as `state/CAD_SYNC.md` exchange 74. Outline v5 unchanged (re-generated and compared); lid is 0.6 mm higher (part room 17.1 mm); new wall bosses are outside the outline. One stale input found: `thermal.py` uses 15.5 mm for the lid height; to be re-run from the envelope file with the heat work. No design file changed.
