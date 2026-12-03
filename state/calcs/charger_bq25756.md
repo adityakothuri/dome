@@ -37,17 +37,16 @@ Formula (datasheet eq. 10): RBOT = RTOP x VFB / (VBAT - VFB) - RFBG, so VBAT = V
 
 Formula (eq. 4): ICHG_MAX = KICHG / RICHG, KICHG = 48 / 50 / 52 A x kohm with the required 5 mohm RBAT_SNS. The pin also sets precharge (20%) and termination (10%) maxima.
 
-PROPOSAL (needs approval, changes PWR-003): a fixed resistor sets a one-pack ceiling that is safe with no firmware; the MCU switches a second resistor in parallel to reach the SPEC's 8 A when more packs are docked.
+**V7 (3 Dec 2026, critic 2026-12-03 M1 / M5; DECISIONS D-033):** the netlist value is **R114 = 22.6 k** (pack_isolation_a3.md revision 2, the about-2.2 A option of section 7), and the GPIO-switched second resistor (Q106, R115, R116) is REMOVED. The 8 A ceiling of PWR-003 is reached only by the Pi writing the ICHG register with EN_ICHG_PIN = 0 (owner exception on the charger ceiling); there is no hardware 8 A ceiling any more. This section was 16.5 k / 3.03 A until V7 (git history).
 
 | State | Resistor | Ceiling min / typ / max (A), IC tolerance and 1% resistor |
 |---|---|---|
-| default, RICHG1 = 16.5 k | 16.5 k | 2.88 / 3.03 / 3.18 |
-| MCU FET on, RICHG1 parallel RICHG2 = 10 k (6.226 k) | 6.226 k | 7.63 / 8.03 / 8.44 |
-| SPEC as written, single 6.19 k | 6.19 k | 7.68 / 8.08 / 8.49 |
+| no firmware (the only hardware state), RICHG = R114 | 22.6 k | 2.10 / 2.212 / 2.32 |
+| for reference, SPEC as written, single 6.19 k (not fitted) | 6.19 k | 7.68 / 8.08 / 8.49 |
 
-- Default ceiling worst case 3.18 A against the A pack's 3.3 A maximum charge (PR-CU-R567, DECISIONS D-018; vendor page, not measured): inside, by 4 %; it is 2.3 times that pack's 1.32 A standard rate. Wing packs (LF-H): 2.25 A standard, 3.45 A maximum. With all three packs connected the sum of the maxima is 10.2 A, with A alone 3.3 A, with A and one wing 6.75 A: the 8 A firmware ceiling is only allowed with all three packs; firmware must set the ceiling from the packs it detects. Option for Adi: lower the no-firmware default to about 1.3 A (A's standard rate).
+- No-firmware ceiling worst case 2.32 A against the A pack's 3.3 A maximum charge (PR-CU-R567, DECISIONS D-018): inside. KICHG at 22.6 k is NOT VERIFIED: TI tests it at 10 k, 5 k and 3.33 k only (bq25756.md 5.2, p.8): bench step (EVM).
 - RBAT_SNS dissipation at 8 A: 0.32 W; at the over-current comparator's 24 A minimum trip it is 2.9 W briefly. A 2512 1 W part is at 32% at 8 A (rule is 50% for sense parts, SNS-005 style).
-- Both options allowed by RICHG's recommended range, 0 to 100 kohm.
+- 22.6 k is inside RICHG's recommended range, 0 to 100 kohm (p.7).
 
 ## 3. Input current limit: ILIM_HIZ pin (PWR-014)
 
@@ -147,7 +146,7 @@ Buck-mode ripple (eq. 12): dI = VBAT x (1 - VBAT / VAC) / (fSW x L). Boost-mode 
 
 ## 7. No-firmware charge-current default (RICHG1) for the D-018 packs: three options
 
-Added 2026-11-30 for DECISIONS.md D-018 item 4. **Nothing in `B01_charger.yaml` is changed by this section**: R114 stays 16.5 k and R115 10 k until Adi decides.
+Added 2026-11-30 for DECISIONS.md D-018 item 4. **V7 status:** the about-2.2 A option (22.6 k) is in the netlist since revision 2 of pack_isolation_a3 (2 Dec); R115 / Q106 are removed in V7, so the R115 column below is history.
 
 What the ICHG pin sets (`bq25756.md` 5.2): ICHG_MAX = KICHG / RICHG, KICHG 48 / 50 / 52 A x kohm (p.8), with 1 % on the resistor. **The datasheet tests KICHG at RICHG = 10 k, 5 k and 3.33 k only (5, 10 and 15 A).** All three options below use a larger resistor, so the +/-4 % is the datasheet's figure applied outside the points it was tested at; the register path is given as +/-3 % at 5 A and +/-5 % at 2 A, and precharge as +/-10 % at 1 A (p.8, p.9), which suggests the error grows as the current falls. An accuracy figure for the pin at 1 to 3 A is NOT FOUND; the last column widens the band to +/-5 % (2.2 and 3.0 A) and +/-10 % (1.3 A) as an indication only.
 

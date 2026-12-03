@@ -99,27 +99,21 @@ P("- The FET's leakage when off pulls the hold voltage up slightly; with a 2N700
 P("## 2. Charge current ceiling: ICHG pin (PWR-003, F-09)\n")
 P("Formula (eq. 4): ICHG_MAX = KICHG / RICHG, KICHG = 48 / 50 / 52 A x kohm with the required 5 mohm RBAT_SNS. "
   "The pin also sets precharge (20%) and termination (10%) maxima.\n")
-P("PROPOSAL (needs approval, changes PWR-003): a fixed resistor sets a one-pack ceiling that is safe with no firmware; "
-  "the MCU switches a second resistor in parallel to reach the SPEC's 8 A when more packs are docked.\n")
-r1 = nearest(K_ICHG[1] / I_ONE_PACK * 1e3, 96)
-r_par_ideal = 1 / (1 / (K_ICHG[1] / I_CEILING * 1e3) - 1 / r1)
-r2 = nearest(r_par_ideal, 96)
-rboth = 1 / (1 / r1 + 1 / r2)
+P("**V7 (3 Dec 2026, critic 2026-12-03 M1 / M5; DECISIONS D-033):** the netlist value is **R114 = 22.6 k** (pack_isolation_a3.md revision 2, "
+  "the about-2.2 A option of section 7), and the GPIO-switched second resistor (Q106, R115, R116) is REMOVED. The 8 A ceiling of PWR-003 is reached only by "
+  "the Pi writing the ICHG register with EN_ICHG_PIN = 0 (owner exception on the charger ceiling); there is no hardware 8 A ceiling any more. "
+  "This section was 16.5 k / 3.03 A until V7 (git history).\n")
+r1 = 22.6e3
 P("| State | Resistor | Ceiling min / typ / max (A), IC tolerance and 1% resistor |\n|---|---|---|")
-for name, r in ((f"default, RICHG1 = {fmt(r1)}", r1), (f"MCU FET on, RICHG1 parallel RICHG2 = {fmt(r2)} ({fmt(rboth)})", rboth)):
-    P(f"| {name} | {fmt(r)} | {K_ICHG[0]/(r*1.01)*1e3:.2f} / {K_ICHG[1]/r*1e3:.2f} / {K_ICHG[2]/(r*0.99)*1e3:.2f} |")
+P(f"| no firmware (the only hardware state), RICHG = R114 | {fmt(r1)} | {K_ICHG[0]/(r1*1.01)*1e3:.2f} / {K_ICHG[1]/r1*1e3:.3f} / {K_ICHG[2]/(r1*0.99)*1e3:.2f} |")
 r8 = nearest(K_ICHG[1] / I_CEILING * 1e3, 96)
-P(f"| SPEC as written, single {fmt(r8)} | {fmt(r8)} | {K_ICHG[0]/(r8*1.01)*1e3:.2f} / {K_ICHG[1]/r8*1e3:.2f} / {K_ICHG[2]/(r8*0.99)*1e3:.2f} |")
+P(f"| for reference, SPEC as written, single {fmt(r8)} (not fitted) | {fmt(r8)} | {K_ICHG[0]/(r8*1.01)*1e3:.2f} / {K_ICHG[1]/r8*1e3:.2f} / {K_ICHG[2]/(r8*0.99)*1e3:.2f} |")
 P("")
-P(f"- Default ceiling worst case {K_ICHG[2]/(r1*0.99)*1e3:.2f} A against the A pack's 3.3 A maximum charge "
-  f"(PR-CU-R567, DECISIONS D-018; vendor page, not measured): {'inside, by ' + format((3.3 - K_ICHG[2]/(r1*0.99)*1e3)/3.3*100, '.0f') + ' %' if K_ICHG[2]/(r1*0.99)*1e3 <= 3.3 else 'OVER'}; "
-  "it is 2.3 times that pack's 1.32 A standard rate. Wing packs (LF-H): 2.25 A standard, 3.45 A maximum. "
-  "With all three packs connected the sum of the maxima is 10.2 A, with A alone 3.3 A, with A and one wing 6.75 A: "
-  "the 8 A firmware ceiling is only allowed with all three packs; firmware must set the ceiling from the packs it detects. "
-  "Option for Adi: lower the no-firmware default to about 1.3 A (A's standard rate).")
+P(f"- No-firmware ceiling worst case {K_ICHG[2]/(r1*0.99)*1e3:.2f} A against the A pack's 3.3 A maximum charge (PR-CU-R567, DECISIONS D-018): inside. "
+  "KICHG at 22.6 k is NOT VERIFIED: TI tests it at 10 k, 5 k and 3.33 k only (bq25756.md 5.2, p.8): bench step (EVM).")
 P(f"- RBAT_SNS dissipation at 8 A: {8**2*5e-3:.2f} W; at the over-current comparator's 24 A minimum trip it is {24**2*5e-3:.1f} W briefly. "
   "A 2512 1 W part is at 32% at 8 A (rule is 50% for sense parts, SNS-005 style).")
-P("- Both options allowed by RICHG's recommended range, 0 to 100 kohm.\n")
+P("- 22.6 k is inside RICHG's recommended range, 0 to 100 kohm (p.7).\n")
 
 # ---------------------------------------------------------------- 3. input current limit
 P("## 3. Input current limit: ILIM_HIZ pin (PWR-014)\n")
@@ -256,7 +250,7 @@ P("- Part height for this 17 mm inductor family must be checked against the 8.0 
 
 # ---------------------------------------------------------------- 7. no-firmware ICHG default for the D-018 packs
 P("## 7. No-firmware charge-current default (RICHG1) for the D-018 packs: three options\n")
-P("Added 2026-11-30 for DECISIONS.md D-018 item 4. **Nothing in `B01_charger.yaml` is changed by this section**: R114 stays 16.5 k and R115 10 k until Adi decides.\n")
+P("Added 2026-11-30 for DECISIONS.md D-018 item 4. **V7 status:** the about-2.2 A option (22.6 k) is in the netlist since revision 2 of pack_isolation_a3 (2 Dec); R115 / Q106 are removed in V7, so the R115 column below is history.\n")
 PACKS = {"A": dict(name="A, PR-CU-R567", ah=6.6, std=1.32, mx=3.3), "W": dict(name="wing, LF-H1P6S4R2WRH-V1", ah=57.6 / 12.8, std=2.25, mx=3.45)}   # D-018 (vendor pages); wing Ah = 57.6 Wh / 12.8 V [calc]
 OPTS = [("about 3.0 A (present)", 3.0), ("about 2.2 A", 2.2), ("about 1.3 A (pack A's standard rate)", 1.3)]
 PV_MPP = 36.0 * 5.5        # SPEC 1.1: assumed 2 x 100 W panels in series, Vmp about 36 V, Imp about 5.5 A (OPEN there)

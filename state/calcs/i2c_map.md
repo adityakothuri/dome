@@ -1,29 +1,33 @@
-# I2C map (Phase 2 draft; SNS-004, MCU-011)
+# I2C map (netlist V7, 3 Dec 2026; SNS-004)
 
-Addresses are from the datasheet files named in the last column. No address here is from memory.
+Regenerated for V7 (critic 2026-12-03_schematic_readiness M2): the V5 map (RP2350 master, RV-3028, CAT24C32, bus C) is history in git.
+Addresses are from the datasheet notes named in the last column; none is from memory. `intent_rules.py` R3 resolves every strap from the netlist and fails a collision; this page is what capture reads.
 
-## Bus A: MCU bus (always-on 3.3 V, RP2350 is the only master)
-One pull-up pair, to +3V3_AON. Every device's pin limit is VDD + 0.3 V or 6 V abs max, so all pull-ups go to the same always-on rail.
+## Bus A: the only bus. Master: the Pi 5 (I2C1 on GPIO2 / GPIO3)
 
-| Device | Block | Address | How set | Source |
-|---|---|---|---|---|
-| INA228 U501 (bank shunt R501: load current, bank voltage) | B5 | 0x40 | A1 = GND, A0 = GND (16 options, 0x40 to 0x4F) | `datasheets/ina228.md` (Table 7-2; all 16 rows re-checked by the critic) |
-| INA228 U103 (charge monitor across JP101: charge current, charger rail voltage). PROPOSAL / UNVERIFIED, added 2026-12-02 (`calcs/pack_isolation_a3.md` revision 2, section 7) | B1 | 0x41 | A1 (pin 1) = GND, A0 (pin 2) = VS | `datasheets/ina228.md` Table 7-2 (p.19): GND, VS = 1000001 = 0x41; computed from the strap pins by `calcs/pack_isolation_a3.py` (check K5) and by rule R3 |
-| SHT40-AD1P | B15 | 0x44 | fixed for the -A variants | `datasheets/sht40.md` |
-| ADS1115 U465 (wing-pack NTC inputs AIN0 / AIN1, added 2026-11-30, D-018; AIN2 reads the A2 pack NTC divider tap CHG_TS2_ADC since 2026-12-02, proposal; AIN3 the 3.3 V rail) | B4 | 0x48 | ADDR pin to GND (GND 0x48, VDD 0x49, SDA 0x4A, SCL 0x4B) | `datasheets/ads1115.md` section 7 (Table 7-2, p.20); `calcs/wing_ntc.md` |
-| RV-3028-C7 | B9 | 0x52 | fixed | `datasheets/rv-3028-c7.md` |
-| BQ25756 | B1 | 0x6B | fixed, no option | `datasheets/bq25756.md` |
+- Wiring (V7, critic M5 / D-033): straight from the Pi's GPIO2 (SDA, header pin 3) and GPIO3 (SCL, header pin 5) over the harness J1001 circuits 2 and 3 (`gpio_map.md`). The PCA9306 isolator U1003 and its parts are removed.
+- Pull-ups: the Pi's own **fixed 1.8 k** to its 3.3 V on GPIO2 / GPIO3 (`datasheets/rpi5.md` line 107, [DOC-GPIO]; the HAT+ spec says "~2K", `hat_plus.md` section 2). None on this board: one pull-up set per bus (ground truth 6 item 4). R1011 / R1012 are removed.
+- Bus voltage: 3.3 V, the Pi's rail. Every device on the bus is supplied from PI_3V3 or has open-drain I2C pins rated to 6 V, so no pin sees more than its supply + 0.3 V (table).
+- Sink current: 3.3 V / 1.8 k = 1.83 mA per line [calc], under the 3 mA of standard mode and under each device's VOL row (INA228 VOL 0.4 V at 3 mA, `ina228.md` p.6).
 
-Collisions on bus A: none among the six on-board devices (0x40, 0x41, 0x44, 0x48, 0x52, 0x6B). The two INA228s take two of that part's 16 strap options (0x40 to 0x4F); 0x44 (SHT40) and 0x48 (ADS1115) are inside the same range, so neither INA228 may be re-strapped to 0x44 or 0x48: rule R3 resolves both straps from the netlist and fails a collision. The ADS1115 does not stretch the clock and has no reset pin; it answers the general-call reset (`ads1115.md` section 7).
+| Device | Block | Address | How set | Supply / pin limit | Source |
+|---|---|---|---|---|---|
+| INA228 U501 (bank shunt R501: load current, bank voltage) | B3 / B5 | **0x40** | A1 (pin 1) = GND, A0 (pin 2) = GND | VS = PI_3V3; SDA / SCL abs max 6 V | `datasheets/ina228.md` pin table (p.3), Table 7-2 (p.19) |
+| ADS1115 U465 (wing NTCs AIN0 / AIN1, Starlink IS AIN2, rail AIN3) | B4 | **0x48** | ADDR (pin 1) = GND | VDD = PI_3V3; digital pins VDD + 0.3 V | `datasheets/ads1115.md` section 7 (Table 7-2, p.20) |
+| BQ25756 U101 (charger) | B1 | **0x6B** | fixed, no option | open-drain SDA / SCL, abs max 6 V; powered from PV (REGN), not from PI_3V3 | `datasheets/bq25756.md` section 7, pin table rows 1, 2 (p.3), abs max (p.6) |
 
-No off-board segment: the outside environmental sensor port left the board on 2026-12-02 (D-028 item 2; the sensor is a USB device on the Pi side). Nothing on bus A leaves the board, and the bus has no isolator.
+**Collisions: none** (0x40, 0x48, 0x6B). Removed in V7: INA228 U103 at 0x41 (charge monitor; the BQ25756 IBAT ADC replaces it, `bq25756.md` line 201), SHT40 at 0x44 (B15 moved to `state/intent/removed/`).
 
-## Bus B: Pi ID bus (ID_SD / ID_SC, Pi GPIO0 / GPIO1)
-Only the HAT ID EEPROM. Powered and pulled up (3.9 k) from the Pi's own 3.3 V, which reaches the board on a new harness wire (D-009 item 4).
+Powered states (why the isolator is not needed, critic M5 "lost: nothing electrical found"):
+- Pi off or halted: PI_3V3 is off, so the pull-ups and U501 / U465 are unpowered and the bus sits at 0 V. The BQ25756 may be powered from PV; its SDA / SCL are open drain and only sink (p.3), so it drives nothing into the unpowered Pi.
+- Pi on, no sun: the BQ25756 is unpowered with 3.3 V on its open-drain SDA / SCL through the Pi's pull-ups. That state is the same as in V6 (the isolator was on whenever PI_3V3 was up). Its pin behaviour unpowered is NOT ON FILE (critic: "could not verify"); bench item.
 
-| Device | Block | Address | Source |
-|---|---|---|---|
-| CAT24C32 | B11 | 0x50 (A2 = A1 = A0 = GND) | `datasheets/cat24c32.md`, `datasheets/hat_plus.md` |
+## No other bus
 
-## Bus C: Pi to MCU link (Pi I2C1, GPIO2 / GPIO3)
-The Pi is master and has its own pull-ups of about 2 k to its 3.3 V. The MCU is a slave on this link, on a separate RP2350 I2C peripheral from bus A, so the Pi being off or hung can never stall the charger/monitor bus. Isolation part or series-resistor scheme: pending `datasheets/i2c_isolation.md`. MCU slave address: firmware-defined, to be fixed with the firmware port (must avoid 0x50 to 0x57 by convention).
+- The HAT ID bus (ID_SD / ID_SC, GPIO0 / GPIO1) is not used since V6c (no ID EEPROM; `gpio_map.md` rule 2).
+- Nothing on bus A leaves the board except the harness to the Pi.
+
+## Firmware notes (Pi side)
+
+- Address scan expected: 0x40, 0x48, 0x6B. The ADS1115 answers the general-call reset (`ads1115.md` section 7) and does not stretch the clock.
+- The charger's own status (charge state, faults, power good) is read from its registers; its INT / STAT1 / STAT2 / PG pins are not connected (V7).

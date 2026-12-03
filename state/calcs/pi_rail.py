@@ -346,6 +346,13 @@ P(f"- **RECOMMENDED: option D, R6 = 75.0 k + 1.00 k in series (76.0 k), R7 = {fm
   f"(the best single pair, option E, {fmt(r6e)} / {fmt(r7e)}, gives {aE[1]:.3f} V and misses one limit by {abs(min(margins(r6e, r7e)))*1e3:.0f} mV).")
 P(f"- PWR-007 as worded (5.1 V +/-2 %, 5.00 to 5.20 V at the buck): option D's output band is {aD[0]:.3f} to {aD[2]:.3f} V, so it is over the +2 % side by "
   f"{(aD[2]-5.2)*1e3:.0f} mV in the worst corner. The requirement wording needs the same ruling as before.")
+aV7 = vrange(75.1e3, R7, 0.001)
+mfV7, mcV7 = margins(75.1e3, R7)
+P(f"- **V7 (3 Dec 2026, critic 2026-12-03 M7; DECISIONS D-034): the netlist takes PWR-007 as worded. R1020 = 100 R (1 %, its tolerance moves the output by 0.001 %), "
+  f"R6 = 75.0 k + 100 R = 75.1 k, R7 = {fmt(R7)}: nominal {aV7[1]:.3f} V, buck output {aV7[0]:.3f} to {aV7[2]:.3f} V, inside 4.998 to 5.202 V.** "
+  f"Cost: header at 5 A in the worst corner {aV7[0]-drop_max:.3f} V, **{abs(mfV7)*1e3:.0f} mV {'above' if mfV7 >= 0 else 'UNDER'} the {PI_FLOOR:.2f} V worst-case under-voltage flag** "
+  f"(typical parts and drop: {aV7[1]-drop_typ:.3f} V); at no load {aV7[2]-VAK_REG[0]:.3f} V ({mcV7*1e3:.0f} mV under the {PI_CEIL} V ceiling). "
+  "So in the worst corner a Pi at its full 5 A may report under-voltage; the owner exception on the Pi rail records it. Option D above is the alternative (inside the Pi limits, outside PWR-007 by 47 mV).")
 P(f"- The margins are {(aD[0]-drop_max-PI_FLOOR)*1e3:.0f} and {(PI_CEIL-aD[2]+VAK_REG[0])*1e3:.0f} mV, smaller than a plausible ripple or load-step excursion. They are margins on a calculation whose "
   "largest term (contact resistance) is assumed. Measure the header voltage at 0 A and 5 A on the first board.")
 P(f"- **Sensitivity to the board-end connector's specification limits** (section 2, last row: 10 mohm contact + 5 mohm crimp, maximum initial): worst drop {drop_spec*1e3:.0f} mV instead of {drop_max*1e3:.0f} mV; "
