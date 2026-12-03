@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Round 27 (3 Dec 2026): state/placement/outline_V8.json = outline_V7 (scripts/make_outline_v7.py, untouched) TRIMMED again where the V15
+arrangement has nothing (owner, 3 Dec: "if you cut some stuff, the space it takes up should become smaller too"; "there shouldn't be empty space on
+the board, just shrink it down"), and with the five posts placed for V15. Every trim is a board SMALLER than V7; each is listed in `trims`.
+
+  - lower right of the band: Xb 20..TX1 cut up to the charger's lower edge less the 0.75 mm edge rule (the charger hangs from D - 8, so this edge
+    is "D-52" with the 42.5 mm charger of b01_charger_a_v7: Yb 32.0 at D 84). The A2 NTC comparator and the ADC moved to the band over the charger,
+    the Starlink switch and the dock R NTC group stand right of TX1 (V15). The PV overhang right of Xb 20 goes with it (only the PV block and
+    its copper are there, all at Xb <= 19.25);
+  - lower left corner of the band and the lower part of the left strip: Xb LX0..184, Yb LY0..24.75 cut (the humidity sensor is gone in V7; the
+    dock L NTC group ends at Xb 159.48, the AudioMoth port at Yb 1.0); the AudioMoth lead still comes up the strip gap at (174, 30.5);
+  - left strip upper part narrowed to Xb LSTRIP_X and ended at Yb LSTRIP_Y (dock L cell to Xb 176.44, Yb 67.97, + 0.75 edge rule).
+Posts (5, owner: 4 to 6): S3 moved to (135, D-3.5), the last top-edge place before the boss notch (the panel button and the dock L bank feed take the band over the dock L cell), the rest
+as V7. The polygon is evaluated at D0 = 84 and the depth written back as tokens: valid for D 76 to 91.5 (D-52 stays between Yb 24 and 39.5).
+
+  .venv/bin/python scripts/make_outline_v8.py
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_outline_v4 as v4  # noqa: E402
+
+ROOT = v4.ROOT
+D0 = 84.0
+CH_DROP = 52.0        # charger: hangs from D - 8 - 0.75, 42.5 mm deep (b01_charger_a_v7): lower edge D - 51.25, board edge 0.75 below it
+TX1, NX0, NY_DROP = 68.5, 57.65, 62.32      # lower-right cut: up to D-52 for Xb 20..NX0, up to D-62.32 (dock R NTC group 0.75 below the charger) for NX0..68.5 (the plug stretch starts at 68.5)
+LX0, LY0, LY1 = 160.25, 1.75, 24.75      # lower-left cut: Xb 160.25.. (dock L NTC group to 159.48 + 0.75), Yb 1.75 (AudioMoth to 1.0 + 0.75) .. 24.75 (dock L front end from 25.5)
+AM_X = 179.0          # AudioMoth port to Xb 178.25 + 0.75
+LSTRIP_X, LSTRIP_Y = 178.25, 68.9      # dock L cell to Xb 177.49 (A2 / dock L gap 4.4 for the charger branch) / Yb 68.07, + 0.75
+POSTS = [
+    ("S3", 135.0, "D-3.5", "top left: the last top-edge place before the boss notch at Xb 138.6, over the bank bar's E end (V15: the panel button and the dock L bank feed take the band over the dock L cell); was (170, D-11.5)"),
+    ("S4", 40.0, "D-3.5", "top right, over the charger (as V7)"),
+    ("S13", 124.2, 21.0, "plug row between the battery headers J301 and J321, over their NTC headers (round 27: the passage between the dock R and A1 front ends now carries the load buses into the Starlink switch's pocket): takes the insertion force of J301 / J321"),
+    ("S8", 16.0, -33.0, "right leg end (as V7), 22 mm from J201"),
+    ("S9", 150.5, -56.5, "left leg end (as V7), 24 mm from J1001"),
+]
+
+
+def main():
+    base = json.load(open(os.path.join(ROOT, "state", "placement", "outline_V7.json")))
+    ev = lambda v: (D0 + (float(v[1:]) if len(v) > 1 else 0.0)) if isinstance(v, str) else float(v)
+    poly = [(ev(x), ev(y)) for x, y in base["polygon"]]
+    D52 = D0 - CH_DROP
+    new = []
+    for x, y in poly:
+        if (x, y) == (147.0, 0.0):
+            new += [(147.0, 0.0), (TX1, 0.0), (TX1, D0 - NY_DROP), (NX0, D0 - NY_DROP), (NX0, D52), (20.0, D52)]
+        elif (x, y) in ((27.0, 0.0), (27.0, -10.0), (20.0, -10.0)):
+            continue
+        elif (x, y) == (174.0, 70.0):
+            new += [(174.0, LSTRIP_Y), (LSTRIP_X, LSTRIP_Y)]
+        elif (x, y) == (178.0, 70.0):
+            continue
+        elif (x, y) == (178.0, 39.5):
+            new.append((LSTRIP_X, 39.5))
+        elif (x, y) == (174.0, 22.0):
+            new += [(174.0, LY1), (LX0, LY1), (LX0, LY0), (AM_X, LY0), (AM_X, 0.5)]
+        elif (x, y) in ((184.0, 22.0), (184.0, 0.5)):
+            continue
+        else:
+            new.append((x, y))
+    edges = [(a[0], a[1], b[0], b[1]) for a, b in zip(new, new[1:] + new[:1])]
+    R = v4.rects(edges)
+    tok = lambda y: "D" if y == D0 else ("D-8" if y == D0 - 8 else ("D-%g" % CH_DROP if y == D52 else ("D-%g" % NY_DROP if abs(y - (D0 - NY_DROP)) < 1e-9 else y)))
+    area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in R)
+    old_area = 0.0
+    import outline as ol
+    O7 = ol.Outline(base, D=D0) if hasattr(ol, "Outline") else None
+    if O7 is not None:
+        old_area = O7.area
+    d = dict(base)
+    d.update({
+        "name": "V8",
+        "status": "Round 27 (3 Dec 2026): GENERATED by scripts/make_outline_v8.py = outline V7 TRIMMED again (see `trims`) and with 5 screw posts for the V15 arrangement (S3 moved). A board smaller than V7; the enclosure must follow the trims and the S3 move. Polygon evaluated at D = %g: valid for D 76 to 91.5" % D0,
+        "D_range_note": "the enclosure's envelope allows D 84 to 98; this outline's lower-right edge (D-52) keeps its order between Yb 24 and 39.5 only for D 76 to 91.5",
+        "area_at_D84_mm2": round(area, 1),
+        "rects": [[r[0], tok(r[1]), r[2], tok(r[3])] for r in R],
+        "polygon": [[x, tok(y)] for x, y in new],
+        "trims": list(base.get("trims", [])) + [
+            {"what": "lower right of the band cut up to the charger (round 27)", "was": "Xb 20..68.5, Yb -10..D-52 (Xb 20..27 below Yb 0 = the PV overhang's left end)", "now": "board edge at Yb D-52 (32.0 at D 84) from Xb 20 to %.2f, at Yb D-%g (%.2f at D 84) from Xb %.2f to 68.5 (dock R NTC group), at Xb 68.5 down to the plug stretch, and at Xb 20 down to the right leg" % (NX0, NY_DROP, D0 - NY_DROP, NX0), "area_mm2": round((NX0 - 20.0) * D52 + (TX1 - NX0) * (D0 - NY_DROP) + 7.0 * 10.0, 1)},
+            {"what": "lower left corner of the band and lower left strip cut (round 27)", "was": "Xb 160.25..184, Yb 1.75..24.75 (and the strip Xb 174..184 to Yb 22)", "now": "board edge at Xb 160.25 from Yb 1.75 to 24.75, at Yb 1.75 out to Xb 179, then down to the leg at Yb 0.5", "area_mm2": round((174.0 - LX0) * (LY1 - LY0) + (184.0 - 174.0) * (22.0 - 0.5) - (AM_X - 174.0) * (LY0 - 0.5), 1)},
+            {"what": "left strip upper part narrowed and shortened (round 27)", "was": "Xb 174..178, Yb 39.5..70", "now": "Xb 174..%.2f, Yb 39.5..%.2f" % (LSTRIP_X, LSTRIP_Y), "area_mm2": round(4.0 * 30.5 - (LSTRIP_X - 174.0) * (LSTRIP_Y - 39.5), 1)}],
+        "screws_note": "round 27: 5 posts (owner: 4 to 6). The 45 mm reach rule is relaxed by the owner (overnight/STATE.md); the checker constant is unchanged, so `reach` fails by design and its figure is reported",
+        "screws_fixed": [[x, y] for _, x, y, _ in POSTS],
+        "screw_ids": [i for i, _, _, _ in POSTS],
+        "screw_moves": [{"id": i, "at": [x, y], "why": w} for i, x, y, w in POSTS],
+    })
+    d.pop("area_at_D94_mm2", None)
+    f = os.path.join(ROOT, "state", "placement", "outline_V8.json")
+    json.dump(d, open(f, "w"), indent=1)
+    print("wrote %s: %d rectangles, %.1f mm2 at D = %g (V7 at the same D: %.1f)" % (os.path.relpath(f, ROOT), len(R), area, D0, old_area))
+
+
+if __name__ == "__main__":
+    main()
