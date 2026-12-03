@@ -1,7 +1,7 @@
 # Floorplan handoff to the owner and the enclosure session, round 25, FINAL (3 Dec 2026)
 
-**Status: 32 of 36 checks of checker V8; NOT a fully passing layout.** Final plan: `state/placement/layout_FINAL.json`
-(= `layout_V13_D95.json`, generator `scripts/floorplan_gen_v13.py 95`, netlist V6f, 390 parts). Check: `out/FINAL_check.txt`.
+**Status: FROZEN 3 Dec 2026 for Gate 1. 32 of 36 checks of checker V8 (all placement checks pass; 4 routing items listed at the end).** Final plan: `state/placement/layout_FINAL.json`
+(= `layout_V13_D95.json`, generator `scripts/floorplan_gen_v13.py 95`, netlist V6g, 390 parts). Check: `out/FINAL_check.txt`.
 Every placement check passes (inside, overlap, stretch, screws, reach, rests, pedestal, lid blocks, bosses, access, zones, metal, posts, heights,
 isolation, underside...), and `balance` and `routes` pass now. Four checks remain, all routing items (list at the end).
 Seeded faults of checker V8 on this layout: 5 of 5 caught (`out/FINAL_seeded_faults.txt`). Drawing: `out/FINAL_floorplan.svg` / `.png`
@@ -30,7 +30,7 @@ D 95 against round 24's D 96: the dock R front end and cell sit 3.8 mm toward A1
 | J301 | battery A1, Mini-Fit Jr 2x2 RA | 108.74..119.00 x 3.00..25.25 | 1 GND (111.69, 17.57); 3 BATA1_P (111.69, 23.07) | plug from -Yb |
 | J321 | battery A2, Mini-Fit Jr 2x2 RA | 129.34..139.60 x 3.00..25.25 | 1 GND (132.29, 17.57); 3 BATA2_P (132.29, 23.07) | plug from -Yb |
 | J431 | dock L, Mini-Fit Jr 2 RA | 140.60..147.00 x 3.00..25.25 | 1 GND (143.80, 17.40); 2 P2_PORT (143.80, 22.90) | plug from -Yb |
-| J1001 | Pi harness, Micro-Fit 43045-2001 (20) | 151.50..165.17 x -51.50..-16.34 (box 147.00..165.17) | pin 1 (160.92, -20.42), rows 3.00 mm; +5 V circuits 9, 10, 19, 20; GND 4, 5, 8, 18; AM_EN 13 | plug from -Xb (left leg inner edge) |
+| J1001 | Pi harness, Micro-Fit 43045-2001 (20) | 151.50..165.17 x -51.50..-16.34 (box 147.00..165.17) | pin 1 (160.92, -20.42), rows 3.00 mm; +5 V circuits 19, 20 (V6g: 9, 10 empty again); GND 4, 5, 8, 18; AM_EN 13 | plug from -Xb (left leg inner edge) |
 | J101 | pack A1 NTC, GH 2 top entry | 99.74..106.70 x 1.00..7.60 | - | top entry |
 | J102 | pack A2 NTC, GH 2 top entry | 120.59..127.55 x 1.00..7.60 | - | top entry |
 | J402 | dock R wing NTC, GH | 60.42..67.38 x 4.72..11.32 (module 55.00..67.38 x 1.00..11.32) | - | top entry |
