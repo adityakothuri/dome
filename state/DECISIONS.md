@@ -307,3 +307,7 @@ Adi's words as relayed: "yes, cut theser, ESPECIALLY the second computer. id lik
 5. **Kept:** test points, fallback links, the I2C isolator, the discharge FET pair, pack isolation (D-026 / D-028). HAT ID EEPROM may go if config.txt covers it.
 6. **Standing direction:** simple and solid, nothing he did not ask for. A block that exists only because the old spec listed it is put to him before it is carried.
 7. Owed to him: Pi 5 off-state current and alarm-wake facts on file, and the energy budget re-checked; tell him plainly if it does not survive.
+
+## D-030 (2026-12-02, night, Adi, relayed by the enclosure session): keep the panel power button; HAT ID EEPROM goes
+Relayed: KEEP the panel power button ("easy-to-use power button, firm"). The HAT ID EEPROM can go (config.txt usb_max_current_enable=1 does its job). J1001 circuit count is the board's to set (up to 20 fits the left leg).
+My reading: the button must really turn the Pi on from halted and off cleanly when running. A Pi 5 GPIO cannot wake a halted Pi 5 (critic 2026-12-02_v6 H4); the Pi 5's own power-button pads J2 do both (raspberry_pi_5_power.md). Agent's pick, needs Adi: the panel button is wired to the Pi's J2 through the harness, its LED ring (if any) from a Pi GPIO.
