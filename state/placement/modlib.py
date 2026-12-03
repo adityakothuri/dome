@@ -139,14 +139,14 @@ PART_KIND = [  # (regex on the intent 'part' text, kind)
     (r"SHT40", "SHT40"), (r"PESD5V0S1BL", "SOD882"),
 ]
 REF_KIND = {
-    "JP101": "LINK2512", "JP1002": "LINK2512", "JP1201": "LINK3", "JP301": "SJ", "JP601": "HDR2", "JP1001": "HDR2",
+    "JP101": "LINK2512", "JP1002": "LINK2512", "JP1201": "LINK2512", "J1201": "MINIFIT_2", "JP301": "SJ", "JP601": "HDR2", "JP1001": "HDR2",      # round 20: JP1201 is ONE two-pad link and J1201 a Mini-Fit Jr 2 in the netlist since D-022 (B12_starlink.yaml); round-20 fix: JP301 / JP601 / JP1001 had been swallowed by this comment in the first round-20 edit
     "R701": "R1206", "C704": "C0402", "BT901": "COINCLIP", "SW1801": "PTS526", "SW1802": "PTS526", "D1802": "LED0603",
     "J1802": "PADS4", "J401": "MINIFIT_2", "J431": "MINIFIT_2", "R1201": "R2512C", "R1212": "R2512P", "D1202": "SOD323",
     "D1203": "SOD323", "D1201": "SMA", "D1204": "SMC", "D1301": "SMA", "D1302": "SMA", "C1403": "C7343",
     "R1801": "R0402", "R1802": "R0402", "R802": "R0402",
     # round 19: links of the V4 change list and of REL-006 = CSS2H-2512R-1L00F strips (as JP101); JP1203 = 2-pin header (as JP601); D106 = BAT54H (as D1202)
     "JP302": "LINK2512", "JP322": "LINK2512", "JP401": "LINK2512", "JP431": "LINK2512", "JP103": "LINK2512", "JP104": "LINK2512", "JP701": "LINK2512",
-    "JP1203": "HDR2", "D106": "SOD323", "TP703": "TP3",
+    "JP1203": "HDR2", "D106": "SOD323", "TP703": "TP3", "D109": "SOD323",      # round 20: D109 BAT54HT1G as D106
 }
 TBD_NOTE = {}
 
@@ -182,11 +182,38 @@ for o_, rs_ in R19_SAME.items():
         off_ = {3: 20, 4: 30}.get(int(m_.group(2)) // 100)
         if off_:
             FP_SAME_AS["%s%d" % (m_.group(1), int(m_.group(2)) + off_)] = o_      # second instance (stage 2: + 20; port 2: + 30)
+# ---- Round 20 (2 Dec 2026): parts of netlist revision a3 (9fdb0a2). Each takes the footprint row of an EXISTING reference with the same part number
+# (or the same size code for passives and test pads), as R19_SAME; no offset rule (the a3 references of A2 are A1 + 10, of P2 = P1 + 30, listed in full).
+R20_SAME = {
+    "Q105": ["Q351", "Q352", "Q361", "Q362", "Q407", "Q437"],                    # NX138BKVL, SOT-23 (TO-236AB)
+    "Q303": ["Q406", "Q436"],                                                    # BSS84LT1G, SOT-23
+    "U464": ["U351"],                                                            # TLV8802DGKR, VSSOP-8
+    "U501": ["U103"],                                                            # INA228AIDGSR, VSSOP-10
+    "U403": ["U102"],                                                            # TLV7022DDFR, SOT-23-8
+    "C502": ["C139", "C141", "C142", "C143", "C144", "C145", "C146", "C351", "C352", "C361"],   # 0402 capacitors
+    "C301": ["C140"],                                                            # 0603 capacitor
+    "C113": ["C353", "C363"],                                                    # 0805 capacitors
+    "R504": ["R354", "R356", "R357", "R358", "R359", "R364", "R366", "R367", "R368", "R369", "R427", "R428", "R457", "R458"],   # 0402 resistors
+    "R304": ["R144", "R145", "R146", "R147", "R148", "R150", "R151", "R152", "R153", "R154", "R155", "R156", "R157", "R158",
+             "R353", "R360", "R363", "R370", "R425", "R426", "R455", "R456"],    # 0603 resistors
+    "R110": ["R351", "R352", "R361", "R362"],                                    # 0805 resistors
+    "R107": ["R355", "R365", "R424", "R454"],                                    # 1206 resistors
+    "R303": ["R149"],                                                            # 0R 1206 (A2 NTC lead series position, as R141)
+    "D202": ["D108"],                                                            # BZT52, SOD-123 (as D105)
+    "TP301": ["TP113"],                                                          # test pad
+}
+for o_, rs_ in R20_SAME.items():
+    for r_ in rs_:
+        FP_SAME_AS[r_] = o_
 # J401 / J431 (footprint named in footprints.json, courtyard 'not found' there): read from the KiCad library file
 # Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal: 6.4 x 22.25, mating face 0.5 mm inside its front line.
 # J301 is an imported footprint (10.26 x 21.39 in the file); the 22.25 depth of the KiCad family is used so that the
 # mating face sits 0.5 mm inside the front line as for the other two Mini-Fit headers (same pin rows, MF-RA p.1).
-FP_FIXED = {"J401": (6.4, 22.25), "J431": (6.4, 22.25), "J301": (10.26, 22.25)}
+FP_FIXED = {"J401": (6.4, 22.25), "J431": (6.4, 22.25), "J301": (10.26, 22.25), "J1201": (6.4, 22.25)}      # round 20: J1201 = Molex 39-30-1020, the dock header's part
+# ---- Round 20 (2 Dec 2026): rows of state/footprints.json that describe the part a reference WAS before D-022 (30 V boost removed). The netlist part decides;
+# each takes the row of a reference that carries the same part / size code today: Q1203 SQJA36EP (was the boost's DFN-5 FET; the DFN-5 row is still what
+# R19_SAME copies to the cell FETs, so this is applied AFTER FP_SAME_AS), C1210 1 uF 0805 (was 1210), R1226 27 k 0603 (was 1206).
+FP_STALE = {"Q1203": "Q1201", "C1210": "C1203", "R1226": "R1227"}
 ACROSS_IS_W = ("SOT23", "SOT23_REF")
 CONN_FACE = 0.5   # KiCad Molex footprints: mating face 0.5 mm behind the courtyard front line (library files, 30 Nov)
 _fp, _derived = {}, {}
@@ -204,6 +231,11 @@ def _load_fp():
             _fp[r] = (float(mm.group(1)), float(mm.group(2)), e["footprint"].split(":")[-1], e["verdict"])
     for r, o in FP_SAME_AS.items():
         _fp[r] = _fp[o]
+    for r, o in FP_STALE.items():
+        if o in _fp:
+            _fp[r] = _fp[o]
+        else:
+            _fp.pop(r, None)
     for r, (a, b) in FP_FIXED.items():
         _fp[r] = (a, b, "KiCad library file / see FP_FIXED", "PASS")
     _fp["-"] = None
@@ -248,7 +280,8 @@ _intent = {}
 # prints them as PROVISIONAL and fails on any other reference that is in no intent file. The second battery-A input stage is not listed here: it is
 # the SECOND INSTANCE of module b03_in (references + 20, nets renamed by the instance's `net_map`), flagged `provisional` on the instance.
 TP6 = "state/calcs/two_pack_a.md section 6"
-PROVISIONAL = {
+PROVISIONAL = {}      # round 20: emptied. Revision a3 (netlist 9fdb0a2) put the A2 NTC comparator into B01_charger.yaml (U102, C139, R144 to R158, C142 to C146, D108, D109) with its own values and references; R191 to R193, D141, D142 do not exist in it.
+PROVISIONAL_R19 = {
     # ref: (like, part / value text, role, {pin: net}, source)
     "U102": ("U403", "TLV7022DDFR", "pack A2 temperature window comparator, open-drain outputs onto CHG_TS (H3)",
              {"1": "CHG_TS", "7": "CHG_TS", "2": "CHG_TS2", "5": "CHG_TS2", "3": "CHG_TS2_HI", "6": "CHG_TS2_LO", "8": "CHG_REGN", "4": "GND"},
@@ -267,7 +300,7 @@ PROVISIONAL = {
     "R148": ("R119", "series resistor, to be designed", "lead A2 protection, TS wire: header side CHG_TS2_IN, divider side CHG_TS2", {"1": "CHG_TS2_IN", "2": "CHG_TS2"}, TP6 + " row 'add lead protection' / row 'add NTC header' (J102.1 = CHG_TS2_IN)"),
     "R149": ("R119", "series resistor, to be designed", "lead A2 protection, return wire (placeholder)", {"1": "GND", "2": "GND"}, TP6 + " row 'add lead protection'"),
     "D142": ("D305", "clamp diode, to be designed (SOD-123W assumed)", "lead A2 clamp", {"K": "CHG_TS2", "A": "GND"}, TP6 + " row 'add lead protection'"),
-}
+}      # round 7 to 19 table, kept as history only (not read)
 # second instance of the battery-A input stage (module b03_in) and of the battery header (conn_battery): references + 20, nets renamed as the
 # calc's table says (the first stage keeps today's intent names; the calc's rename of the first stage to BATA1_ / HUB1_ is NOT applied in the intent).
 STAGE2 = dict(name="battery A2 input stage", ref_offset=20)      # round 19: in the netlist since V4 (B03_hub.yaml); its nets are read from the intent by the checker's instance rule
@@ -533,6 +566,8 @@ FP_STANDIN = {  # ref -> (lib:name, why)
     "C1403": ("Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D", "10TPB150ML D3L; footprint choice not in footprints.json"),
     "J401": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "candidate named in footprints.json"),
     "J431": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "candidate named in footprints.json"),
+    "J1201": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "round 20: Molex 39-30-1020 as J401 (B12_starlink.yaml since D-022)"),
+    "JP1201": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "round 20: one two-pad CSS2H-2512R-1L00F link, as JP101"),
 }
 # pads typed from a datasheet FILE of the repo because no footprint file exists (each flagged EST in the module JSON):
 # (number, x, y, w, h, through-hole) in the footprint frame x right, y up, origin = courtyard centre
@@ -563,6 +598,11 @@ def fp_name(ref):
         for r, o in FP_SAME_AS.items():
             if o in _fpfile:
                 _fpfile[r] = _fpfile[o]
+        for r, o in FP_STALE.items():
+            if o in _fpfile:
+                _fpfile[r] = _fpfile[o]
+            else:
+                _fpfile.pop(r, None)
         for r, (n, why) in FP_STANDIN.items():
             _fpfile[r] = n
     if ref in PROVISIONAL:

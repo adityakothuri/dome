@@ -1,3 +1,15 @@
+# Packing, Round 20 (2 Dec 2026): modules rebuilt for the netlist at 9fdb0a2 (699 parts, pack isolation V4 + revision a3); isolation cells cut into top + underside; generator V8. IN PROGRESS
+
+Status in one line: **IN PROGRESS (log written as the round goes; the final status line replaces this one).** Checker V7c (36 checks), not changed.
+
+## R20.0 Log (newest last)
+
+- Start. Previous worker's uncommitted edits reviewed (`git diff`): `defs/b12_starlink.py` (JP1203 moved 3 mm or more from the gate network, Q1203 / C1210 added, new `header()` built from the netlist) KEPT; `modlib.py` KEPT with one fix: its new comment on the `REF_KIND` line swallowed `"JP301": "SJ", "JP601": "HDR2", "JP1001": "HDR2"` (they had silently become comment text), restored.
+- `build_modules.py` at the start: two defs fail. `b01_charger`: `U102 is in an intent file now` (revision a3 made the A2 NTC comparator real, so `modlib.PROVISIONAL` is stale). `b12_starlink`: `header()` finds no free position for C1211.
+- Netlist against the module files: 74 netlist parts in no module (B01: second INA228 group U103 / C140 / C141 / R152 / R153, TP113, A2 comparator parts R150 to R158 and C142 to C146, D108 / D109 DNP; B03: pack-node dividers, follower U351 and test-load one-shots, 37 parts; B04: dock recovery bypass Q406 / Q407 / R424 to R428 and the +30 copy; B12: the 10 header-group parts), 12 module references no longer in the netlist (R191 to R193, D141, D142, the 7 provisional header references).
+
+---
+
 # Packing, Round 19 (2 Dec 2026): modules rebuilt for the netlist at 3644f26 (pack isolation V4, B13 / B16 removed); first arrangement V7. NO PASS at any depth. Does NOT fit at D 94, 96, 98 or 104
 
 Status in one line: **with the four isolation cells at the hub the stack stage + cell + bar needs D 108 for `inside` and D 112 for the top-edge post S5; at D 112 the layout still fails 10 of 34 checks (24 pass), at D 96 13 of 34 (21 pass). Two of the failing checks (`flow`, `balance`) cannot pass on ANY layout of this netlist: the checker follows its chains from J301 on net `BATA_P`, which the netlist renamed `BATA1_P` (checker NOT changed, reported in R19.4). Bus and lane work on V7 is a first cut, not tuned: 19 to 27 corridors are not drawn. Nothing placed in KiCad. Not reviewed. Nothing committed. No checker file and no limit was changed.** [calc] = checker / script arithmetic.

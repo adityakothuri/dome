@@ -117,13 +117,22 @@ def switch():
         m.decouple(c, "U1201", p, s, 2.0)
     u = m.rect("U1201")
     m.next("D1201", "Q1202", "E", 0.2, 90, 0, "SL_VIN negative clamp Schottky at the switch output (transient parts close, layout item 6)")
+    # round 20: second negative clamp Q1203 (SQJA36EP as a body diode: drain SL_VIN, source + gate GND) and its ceramic C1210 beside D1201 at the output (B12_starlink.yaml roles)
+    m.next("Q1203", "D1201", "E", 0.2, 180, 0, "second negative clamp at the OUT pin, beside D1201: drain (SL_VIN) W toward the switch output, source and gate (GND) E")
     bx = m.box(list(m.parts))
     area = (bx[0], bx[3] - 14.5, bx[2], bx[3])
+    q3 = m.rect("Q1203")
+    m.next("C1210", "Q1203", "S", 0.1, 0, 0, "1 uF ceramic at the SL_VIN clamp, beside D1201 and Q1203 (starlink_kick.md change 3)", align="lo")
     uy = (u[1] + u[3]) / 2
     m.fill(["R1207", "R1208", "C1207", "R1211"], area, "left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6", None, (m.rect("C1201")[0] - 3, uy))
     m.fill(["R1203", "R1209", "C1206"], area, "right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)", None, (m.rect("C1204")[2] + 3, uy))
     m.fill(["R1204", "R1205", "R1206", "C1208", "D1202", "C1205", "R1210"], area, "beside the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up", None, ((u[0] + u[2]) / 2, u[1]))
-    m.fill(["R1228", "JP1203", "R1229"], (area[0], area[1], area[2] + 4.0, area[3]), "round 19: Starlink force-on jumper (2-pin header, REL-009) and its series resistor, at the EN side; R1229 (NOT FITTED damping footprint) belongs at J1201 and stands here only so that its area is counted: conn_starlink_dir is the script-made round-13 file and was not regenerated", None, (m.rect("C1201")[0] - 6, uy - 3))
+    # round 20 (R19.3 `zones`): the force-on jumper JP1203 (low-voltage connector) stood 1.2 mm from R1209 (SL_DVDT, a pad at the switched battery voltage); it now stands at the
+    # module's far E end under Q1203, its nearest pad 3 mm or more from every SL_ pad of the gate network; its series resistor R1228 beside it
+    r9 = m.rect("R1209")
+    jx = max(r9[2] + 3.0 + 1.77, q3[0] + 1.77)
+    m.at("JP1203", jx + 1.0, area[1] + 3.05, 90, "Starlink force-on jumper (2-pin header, REL-009) at the E end under the second clamp, 3 mm or more from the gate network's pads")
+    m.next("R1228", "JP1203", "E", 0.2, 90, 0, "force-on series resistor beside the jumper")
     bx = m.box(list(m.parts))
     m.port("VLOAD", bx[0], m.parts["Q1201"]["y"], "W", 7.5, 3.2, "Starlink input 7.5 A: 3.2 mm on 1 oz outer")
     m.port("SL_VIN", bx[2], m.parts["Q1202"]["y"], "E", 7.5, 3.2)
@@ -137,5 +146,42 @@ def switch():
     return m
 
 
+def header():
+    """Round 20: the Starlink header GROUP built from the netlist (B12_starlink.yaml since D-022: J1201 Mini-Fit Jr 2, one two-pad link JP1201, C1209, R1226 / R1227 / D1203,
+    TP1201, TP1202, the NOT FITTED damping pair R1229 / C1211). Replaces the script-made round-13 file with its seven provisional references (scripts/make_conn_starlink_dir.py,
+    kept, no longer run). Arrangement as that file: TVS upright beside the pin rows, link upright behind the header over the + pin, small parts in the column beside the body."""
+    from conn_ui import conn, MFN
+    from modlib import pad_at
+
+    def extra(m):
+        j = m.rect("J1201")
+        plus = pad_at(m, "J1201", "SL_OUT")
+        for r in (90, 270):
+            m.at("JP1201", plus[0], j[3] + 0.1 + 3.75, r, "isolation link in the Starlink output (REL-006), one two-pad CSS2H-2512R-1L00F upright behind the header: pad 2 (SL_OUT) over the + pin, pad 1 (SL_VIN) at the back where the switch output arrives")
+            if pad_at(m, "JP1201", "SL_OUT")[1] < m.parts["JP1201"]["y"]:
+                break
+            del m.parts["JP1201"]
+        for r in (90, 270):
+            m.at("D1204", j[2] + 0.1 + 3.35, plus[1] - 1.5, r, "output TVS upright directly beside the header's pin rows, cathode at the + row (REL-005; SMDJ16A)")
+            if pad_at(m, "D1204", "SL_OUT")[1] > m.parts["D1204"]["y"]:
+                break
+            del m.parts["D1204"]
+        col = (j[2] + 0.1, j[1] + 0.1, j[2] + 0.1 + 8.3, m.rect("JP1201")[3])
+        d = m.rect("D1204")
+        m.fill(["TP1202"], col, "dummy-load pad pair on SL_VIN / GND (bench load with the link out), not populated", None, (d[0] + 4.1, j[1] + 1.7))
+        m.fill(["C1209"], col, "4.7 uF 100 V ceramic on SL_OUT at the header, against the TVS", None, (d[0] + 2.3, d[1] - 1.6))
+        m.fill(["R1226", "R1227", "D1203"], col, "sense divider SL_OUT to SL_VOUT_SENSE with its clamp, under the ceramic", None, (d[0] + 4.0, d[1] - 5.0))
+        m.fill(["R1229", "C1211"], col, "NOT FITTED damping pair SL_OUT - SL_DAMP - GND at J1201 (starlink_kick.md, bench test B4)", None, (d[0] + 4.0, d[3] + 2.5))
+        m.fill(["TP1201"], col, "test point SL_VIN (switch side of the link)", None, (d[0] + 1.3, d[3] + 6.5))
+        lp = pad_at(m, "JP1201", "SL_OUT")
+        m.keepout("LANE name=slout net=SL_OUT amps=6 layer=top dir=y node=J1201 :: SL_OUT from the link's header-side pad down onto the header's + pin: 2.5 mm of top copper for 6 A (2.4 mm by the formula of trace_widths.py)",
+                  plus[0] - 1.25, plus[1] - 0.9, plus[0] + 1.25, lp[1] + 0.9)
+    m = conn("conn_starlink_dir", "B12", "J1201", "Starlink header GROUP, direct from the battery (D-022): Mini-Fit Jr 2 circuit right-angle, output TVS, isolation link, 4.7 uF, sense divider + clamp, damping footprints, test pads", 3.5, 23.4,
+             [("SL_VIN (switch output onto the link's pad 1)", 0.0, 6.0, 2.4), ("GND", -1.5, 6.0, 2.4)],
+             "Starlink header on its edge: Mini-Fit Jr 2 circuit (the dock header's part); circuit 1 = GND, circuit 2 = SL_OUT", extra=extra, notes=MFN)
+    m.variant_group, m.variant = "conn_starlink", "dir"
+    return m
+
+
 def modules():
-    return [switch()]      # round 19: the 30 V boost is out of the netlist (D-022 applied in B12_starlink.yaml); b12_boost_a.json is the round-18 file, kept only as the dropped scope marker   # the strip variant b is withdrawn (third round): no arrangement used it
+    return [switch(), header()]      # round 19: the 30 V boost is out of the netlist (D-022 applied in B12_starlink.yaml); b12_boost_a.json is the round-18 file, kept only as the dropped scope marker

@@ -1,5 +1,7 @@
 # Layer-count justification (section 19.5; PLC-005)
 
+> **STALE since 2 Dec (netlist 9fdb0a2: pack isolation V4 + a3): no mention of CHG_BUS, PK_A1, PK_A2, P1_PK, P2_PK or the twelve DFN-5 diode pours; BAT_BANK four-source current not in the argument; re-run pending.** (banner added 2 Dec 2026; removed only when this calc is re-run against the netlist at HEAD)
+
 Status: PROPOSED for Gate 1. Inputs: `calcs/trace_widths.md`, `state/floorplan.md`, `datasheets/bq25756evm.md`, `datasheets/rp2350b.md`, the stack-up stored in `kicad/dome-a-core/dome-a-core.kicad_pcb` (JLC04161H-7628 template: 0.035 mm outer copper, 0.2104 mm prepreg, 0.0152 mm inner copper, 1.065 mm core).
 
 ## Recommendation: 4 layers, 1.6 mm, with 2 oz outer copper to be priced; 6 layers is the fallback, not dismissed
