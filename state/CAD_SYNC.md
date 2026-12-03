@@ -355,3 +355,4 @@ My vet (sent): (1) breaks PRT-004 unless replaced by fuse + crowbar + Dc EN unde
 
 ## 2026-12-03, exchange 77: final floorplan sent (band depth 95)
 Sent CAD: D = 95 (A 238.6 mm; 94 blocked by post S5 against the bank bar); every header with courtyard and mating; posts moved S1 0.70, S5 4.76, S11 4.90, S13 0.41 mm; rests; tallest parts (fuse holders 15.0 mm); button lead soldered to Pi J2; Pi 5 V on two 22 AWG circuits. Source: `state/placement/FINAL_HANDOFF.md`. Plan frozen for Gate 1; CAD rebuilds once.
+Follow-up, 3 Dec: CAD rebuilt to the FINAL (its commit 53ff31c in ~/dome/dome_cad): 14 posts match, rests drawn, kit.py 56/56, board audit pass (straight in, 14 screws reachable, 18 mm plug travel incl. J1001), FEA 9/9; envelope json regenerated at D 95. CAD assumptions: J1201's VHR-2N plug modelled as the Mini-Fit keep-out at 11 mm high; Pi 5 J2 pad position assumed near the USB-C end. Nothing more needed for the enclosure.
