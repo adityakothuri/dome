@@ -61,7 +61,8 @@ def ui():
     g.decouple("C1401", "U1401", "1 IN", "W", 2.0)
     u = g.rect("U1401")
     g.fill(["C1402", "C1404", "R1401", "R1402", "R1403", "R1404"], area, "local bulk, VBUS ceramic, ILIM resistor at pin 5, pull-down / pull-up, bleed", None, (u[2] + 3, u[1] + 1.5))
-    g.fill(["TP1401", "TP1402"], area, "test pads at the module's E end", 0, corner="br")
+    from modlib import intent as _int
+    g.fill([r_ for r_ in ("TP1401", "TP1402", "TP1403") if r_ in _int()], area, "test pads at the module's E end (round 22: TP1403 = AM_EN, V6d)", 0, corner="br")
     bx = g.box(list(g.parts))
     _gh_keep(g)
     g.port("+5V_PI (AudioMoth VBUS source)", bx[2], g.parts["U1401"]["y"], "E", 0.5, 0.3, "0.5 A limit (B14); track 0.3 mm or wider")
@@ -78,7 +79,10 @@ def ui():
     g.next("D1701", "J1701", "S", 0.1, 0, -3.5, "ESD diode on the button line at the header (16.2)")
     g.next("D1702", "D1701", "E", 0.3, 0, 0, "ESD diode on the LED cathode line at the header")
     g.next("D1703", "D1702", "E", 0.3, 0, 0, "ESD diode on the LED anode line at the header")
-    g.fill(["R1701", "R1702", "Q1701", "R1703", "R1704", "R1705", "C1701"], area, "LED feed and series resistors, LED low-side switch, button series resistor, pull-up and debounce capacitor", None, corner="bl", gap=0.2)
+    from modlib import intent as _int      # round 22: netlist V6c (working tree): button contacts go to the Pi's J2 through J1001; R1704 / R1705 / C1701 removed, D1704 added
+    if "D1704" in _int():
+        g.next("D1704", "D1703", "E", 0.3, 0, 0, "ESD diode footprint on the second button contact (PWRBTN_B) at the header, NOT FITTED (V6c)")
+    g.fill([r_ for r_ in ("R1701", "R1702", "Q1701", "R1703", "R1704", "R1705", "C1701") if r_ in _int()], area, "LED feed and series resistors, LED low-side switch (V6: button series resistor, pull-up and debounce capacitor when in the netlist)", None, corner="bl", gap=0.2)
     bx = g.box(list(g.parts))
     _gh_keep(g)
     g.port("BTN_N / BTN_LED, PI_3V3", (bx[0] + bx[2]) / 2, bx[1], "S")

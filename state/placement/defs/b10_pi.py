@@ -42,10 +42,29 @@ def build(variant="a"):
     m.decouple("C1013", "U1002", "1 VCAP", "W", 2.0)
     m.decouple("C1017", "U1002", "3 ANODE", "E", 2.0)
     from modlib import intent as _int
-    an = ["C1012", "R1001", "R1003", "R1002", "R1020", "R1005", "C1001", "R1004", "R1007", "R1023", "R1022", "R1008", "TP1004"] + [r_ for r_ in ("C1018",) if r_ in _int()]      # V6: EN under-voltage divider R1023 / R1007, PG test pad; V6b (in the working tree, 2 Dec): EN filter C1018
+    an = ["C1012", "R1001", "R1003", "R1002", "R1020", "R1005", "C1001", "R1004", "R1007", "R1023", "R1008", "TP1004"] + [r_ for r_ in ("C1018",) if r_ in _int()]      # round 22: R1022 (PI_FORCE) placed apart, below. V6: EN under-voltage divider R1023 / R1007, PG test pad; V6b (in the working tree, 2 Dec): EN filter C1018
     m.flow(an, u[0] - 6.05, u[3], 6.0, "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up")
     ab = m.box(an)
     m.fill(["TP1001"], (m.rect("C1016")[2] + 0.2, lr[3] + 0.2, max(lr[2], m.rect("C1016")[2] + 8.0), m.rect("C1016")[3]), "dummy-load pads on the buck side of the link (not populated), over the inductor's output end (PI_5V_BUCK pad)", None, (lr[2], lr[3] + 1.5))
+    tmr = [r_ for r_ in ("R1025", "U1004", "C1019", "R1024", "R1026", "R1027", "U1005", "C1021", "C1020") if r_ in _int()]      # V6c: R1026 / R1027 pet-line series + pull-down
+    if tmr:     # round 22: V6b Pi recovery timer (TPL5010 + TPS70933 LDO from VLOAD; B10_pi.yaml, working tree): RSTn -> R1025 -> EN, so it stands at the analogue side's EN end
+        b0 = m.box(list(m.parts))
+        en = pad_at(m, "U1001", 1)
+        for grow in (0.0, 2.0, 4.0, 6.0, 8.0):
+            keep = dict(m.parts)
+            try:
+                m.fill(tmr, (b0[0] - grow, b0[1], b0[2], b0[3]), "Pi recovery timer (V6b): TPL5010 RSTn through R1025 to the buck EN, REXT R1024 and VDD bypass C1019 at its pins, 3.3 V LDO U1005 with C1020 / C1021 (tpl5010.md p.18, tps709.md p.14)", None, (en[0] - 3.0, en[1]))
+                break
+            except ValueError:
+                m.parts = keep
+        else:
+            raise ValueError("b10_pi_a: no room for the recovery timer")
+    # round 22: R1022 (the force-on line from JP1001 in the signal cluster) at the module's S / E corner, so that PI_FORCE reaches it on the top from the
+    # cluster below (inside the 15 mm Pi-buck copper square the line cannot come on inner 2 or the bottom)
+    bq = m.box(list(m.parts))
+    m.fill(["R1022"], bq, "PI_FORCE resistor at the S / E corner, toward the force-on jumper (the S / W corner is the +5V_PI exit)", None, (bq[2], bq[1]))
+    from modlib import tp_near
+    tp_near(m, [("TP1005", "R1023")])      # round 22: V6d PI_5V_EN test pad by the EN divider
     bx = m.box(list(m.parts))
     dq = pad_at(m, "Q1001", "D")
     m.keepout("LANE name=p5 net=+5V_PI amps=5 layer=top dir=y node=Q1001 :: +5V_PI exit: 4.0 mm of top copper from the ideal-diode FET's drain tab to the S edge (pi_rail.md line 45: 2 mohm each way)", m.rect("Q1001")[0] + 0.3, bx[1], m.rect("Q1001")[0] + 4.3, m.rect("Q1001")[1] + 2.5)
@@ -74,17 +93,21 @@ def sig():
     m = Module("b11_pi_sig", "B11", "B10 / B11 Pi harness signal cluster: I2C isolating switch, HAT ID EEPROM, pull-ups, shutdown stage, force-on jumper")
     m.at("U1003", 0, 0, 0, "Pi-link I2C isolating switch (pca9306: pins 1-4 W = Pi side, 5-8 E = MCU side)")
     m.next("C1014", "U1003", "E", 0, 90, 0, "VREF2 filter capacitor at pin 7 (pca9306.md p.18, p.22: as close to the pin as possible)", align="hi")
-    m.next("U1101", "C1014", "E", 0.3, 0, 0, "HAT ID EEPROM on the Pi's 3.3 V, with the harness signals", align="lo")
-    m.next("C1101", "U1101", "E", 0, 90, 0, "EEPROM VCC decoupling at pin 8", align="hi")
+    from modlib import intent as _int
+    if "U1101" in _int():      # round 22: the HAT ID EEPROM group (U1101, C1101, R1101 to R1103, TP1101) is removed in V6c (DECISIONS D-030, working tree)
+        m.next("U1101", "C1014", "E", 0.3, 0, 0, "HAT ID EEPROM on the Pi's 3.3 V, with the harness signals", align="lo")
+        m.next("C1101", "U1101", "E", 0, 90, 0, "EEPROM VCC decoupling at pin 8", align="hi")
+        m.decouple("C1101", "U1101", "8 VCC", "E", 2.0)
     m.decouple("C1014", "U1003", "7 VREF2", "E", 2.0)
-    m.decouple("C1101", "U1101", "8 VCC", "E", 2.0)
     b = m.box(list(m.parts))
     area = (b[0], b[1], b[0] + SIG_W, b[1] + SIG_H)
-    m.fill(["JP1001"], area, "force-on jumper for the Pi rail (REL-009), reachable from above", 0, corner="br")
-    m.fill(SIG, area, "harness signal conditioning: pull-ups, series resistors, the open-drain shutdown stage, test pads", None, (b[2] + 1.0, b[1] + 3.0))
+    m.fill([r_ for r_ in ["JP1001"] if r_ in _int()], area, "force-on jumper for the Pi rail (REL-009), reachable from above", 0, corner="br")
+    m.fill([r_ for r_ in SIG if r_ in _int()], area, "harness signal conditioning: pull-ups, series resistors, the open-drain shutdown stage, test pads", None, (b[2] + 1.0, b[1] + 3.0))
+    from modlib import tp_near
+    tp_near(m, [("TP1006", "U1003")])      # round 22: V6d PI_ISO_EN test pad
     bx = m.box(list(m.parts))
     m.port("Pi harness signals (I2C, ID, heartbeat, shutdown, PI_3V3) to J1001", bx[0], m.parts["U1003"]["y"], "W")
-    m.port("I2C_A (board side of the isolator) / PI_FORCE / PI_3V3", bx[2], m.parts["U1101"]["y"], "E")
+    m.port("I2C_A (board side of the isolator) / PI_FORCE / PI_3V3", bx[2], m.parts["U1003"]["y"], "E")
     m.note("Split from b10_pi_a in the fourth round so that the buck can stand, shallow, directly behind the harness header. No power port: signals only (the largest current is the EEPROM supply).")
     m.need("Beside conn_pi (the harness signals are slow: I2C, ID, heartbeat); JP1001 is a 8.6 mm header and needs access from above.")
     return m

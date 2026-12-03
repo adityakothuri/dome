@@ -130,6 +130,8 @@ def switch():
     m.fill(["R1206", "R1204", "R1205"], wz, "RGND, ROCT, RI2t at the device GND / OCT / I2t pins (p.17, p.18, p.77)", None, (u[0] - 1.0, pad_at(m, "U1201", 1)[1] + 1.0))
     m.fill(["R1207", "R1208", "C1204", "D1202"], wz, "IS network: RSENSE, RIS_PROT, CSENSE and the PI_3V3 clamp (p.57; starlink_hss.md)", None, (u[0] - 2.0, pad_at(m, "U1201", 4)[1]))
     m.fill(["R1211", "R1203"], wz, "SL_SW_EN and SL_DEN pull-downs (switch off with the Pi off)", None, (u[0] - 6.0, u[1]))
+    from modlib import tp_near
+    tp_near(m, [("TP1203", "R1201"), ("TP1204", "R1202")])      # round 22: V6d test pads on IN / DEN (before unblock: the lanes stay free)
     m.unblock()
     # force-on jumper: W of everything, 3 mm clear of the W pins' parts; its series resistor beside it (V6b in the working tree, 2 Dec: removed from the netlist; placed only while in it)
     from modlib import intent as _int
@@ -163,7 +165,7 @@ def header():
         (posts and front ends may stand directly above it)."""
         j = m.rect("J1201")
         plus = pad_at(m, "J1201", "SL_OUT")
-        CW = 10.2
+        CW, CH = 11.2, None      # round 22: the JST VH header (17.25 deep, was 22.25) leaves a shorter side column: 10.2 -> 11.2 (10.2 finds no place for C1211). A narrower group (8.3 wide column + the strip above the header) was tried for D 94: the small parts do not fit (PACKING.md R22.4)
         col = (j[2] + 0.1, j[1] + 0.1, j[2] + 0.1 + CW, j[3])
         for r in (0, 180):
             m.at("JP1201", j[2] + 0.1 + 3.75, plus[1], r, "isolation link in the Starlink output (REL-006), one two-pad CSS2H-2512R-1L00F lying beside the header level with its + pin: pad 2 (SL_OUT) toward the pin, pad 1 (SL_VIN) outboard where the switch output arrives")
@@ -184,12 +186,14 @@ def header():
         m.fill(["C1209"], col, "4.7 uF ceramic on SL_OUT at the header", None, (d[2] + 1.5, d[1] + 2.0))
         m.fill(["R1229", "C1211"], col, "NOT FITTED damping pair SL_OUT - SL_DAMP - GND at J1201 (starlink_kick.md, bench test B4)", None, (d[2] + 1.5, d[1] + 5.0))
         m.fill(["TP1201"], col, "test point SL_VIN (switch side of the link)", None, (jr[2] - 1.0, jr[1] - 1.5))
+        from modlib import tp_near
+        tp_near(m, [("TP1205", "D1204")])      # round 22: V6d SL_OUT test pad at the header side of the link
         lp = pad_at(m, "JP1201", "SL_OUT")
         m.keepout("LANE name=slout net=SL_OUT amps=6 layer=top dir=x node=J1201 :: SL_OUT from the + pin across to the link's header-side pad: 2.5 mm of top copper for 6 A (2.4 mm by the formula of trace_widths.py)",
                   plus[0] - 0.9, plus[1] - 1.25, lp[0] + 0.9, plus[1] + 1.25)
-    m = conn("conn_starlink_dir", "B12", "J1201", "Starlink header GROUP, direct from the battery (D-022): Mini-Fit Jr 2 circuit right-angle, output TVS, isolation link, 4.7 uF, sense divider + clamp, damping footprints, test pads", 3.5, 23.4,
+    m = conn("conn_starlink_dir", "B12", "J1201", "Starlink header GROUP, direct from the battery (D-022): JST VH B2PS-VH 2 circuit side entry (V6b; round 22), output TVS, isolation link, 4.7 uF, sense divider + clamp, damping footprints, test pads", 3.5, 23.4,
              [("SL_VIN (switch output onto the link's pad 1)", 0.0, 6.0, 2.4), ("GND", -1.5, 6.0, 2.4)],
-             "Starlink header on its edge: Mini-Fit Jr 2 circuit (the dock header's part); circuit 1 = GND, circuit 2 = SL_OUT", extra=extra, notes=MFN)
+             "Starlink header on its edge: JST VH B2PS-VH 2 circuit (V6b, round 22; was the dock header's Mini-Fit); circuit 1 = GND, circuit 2 = SL_OUT", extra=extra, notes=MFN)
     m.variant_group, m.variant = "conn_starlink", "dir"
     return m
 

@@ -139,6 +139,7 @@ PART_KIND = [  # (regex on the intent 'part' text, kind)
     (r"43045-04", "MICROFIT_4"), (r"43045-02", "MICROFIT_2"), (r"PCA9306DCT", "DCT8"), (r"CAT24C32W", "SOIC8"),
     (r"LM74910", "RGE24"), (r"LM5123", "RGR20"), (r"NTMFS5C670", "DFN5x6"), (r"TPS16630PWP", "HTSSOP20"),
     (r"SHT40", "SHT40"), (r"PESD5V0S1BL", "SOD882"), (r"43045-20", "MICROFIT_20"), (r"BTG7016A|BTS700[48]", "TSDSO14"),
+    (r"TPL5010DDC|TPS70933DBV", "SOT23_5"),      # round 22: V6b Pi recovery timer + its LDO (tpl5010.md / tps709.md section 1); courtyards from the footprint files
 ]
 REF_KIND = {
     "JP101": "LINK2512", "JP1002": "LINK2512", "JP1201": "LINK2512", "J1201": "MINIFIT_2", "JP301": "SJ", "JP601": "HDR2", "JP1001": "HDR2",      # round 20: JP1201 is ONE two-pad link and J1201 a Mini-Fit Jr 2 in the netlist since D-022 (B12_starlink.yaml); round-20 fix: JP301 / JP601 / JP1001 had been swallowed by this comment in the first round-20 edit
@@ -218,6 +219,11 @@ R21_SAME = {
     "C1202": ["C1203"],                                                          # V6: C1203 is COUT 100 nF 0603 (its footprints.json row is the old 0805 part)
     "C1401": ["C1204"],                                                          # V6: C1204 is CSENSE 10 nF 0402 (its row is the old 0603 part)
 }
+# ---- Round 22 (2 Dec 2026): netlist V6b Pi recovery timer (B10_pi.yaml U1004 / U1005 and their parts; in the working tree). Footprint rows of existing references:
+# U1004 TPL5010DDCR, DDC 6-lead SOT-23 (tpl5010.md section 1: "SOT-23-Thin-6", body 3.00 x 3.00 nominal) -> the SOT-23-6 row of U1002 (KiCad SOT-23-6; the DDC
+# thin-body land is NOT compared: ASSUMED same courtyard); U1005 TPS70933DBVR, DBV 5-pin SOT-23 (tps709.md section 1, p.3) -> KiCad Package_TO_SOT_SMD:SOT-23-5
+# (FP_STANDIN / FP_FROM_FILE below; no footprints.json row); passives by size code.
+R21_SAME.update({"TP301": R21_SAME.get("TP301", []) + ["TP1403"], "D1701": ["D1704"], "R504": R21_SAME.get("R504", []) + ["R1026", "R1027"], "U1002": ["U1004"], "R304": R21_SAME.get("R304", []) + ["R1024", "R1025"], "C502": ["C1019"], "C113": ["C1020"], "C301": ["C1021"]})
 for o_, rs_ in R21_SAME.items():
     for r_ in rs_:
         FP_SAME_AS[r_] = o_
@@ -225,10 +231,16 @@ for o_, rs_ in R21_SAME.items():
 # Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal: 6.4 x 22.25, mating face 0.5 mm inside its front line.
 # J301 is an imported footprint (10.26 x 21.39 in the file); the 22.25 depth of the KiCad family is used so that the
 # mating face sits 0.5 mm inside the front line as for the other two Mini-Fit headers (same pin rows, MF-RA p.1).
-FP_FIXED = {"J401": (6.4, 22.25), "J431": (6.4, 22.25), "J301": (10.26, 22.25), "J1201": (6.4, 22.25)}      # round 20: J1201 = Molex 39-30-1020, the dock header's part
+FP_FIXED = {"J401": (6.4, 22.25), "J431": (6.4, 22.25), "J301": (10.26, 22.25), "J1201": (8.86, 17.25)}      # round 20: J1201 = Molex 39-30-1020, the dock header's part
+# round 22 (2 Dec 2026): J1201 is a JST VH B2PS-VH in the netlist (B12_starlink.yaml V6b; connectors.md correction 2026-12-02 + section 12 row VH: 7.86 wide, 10.9 deep,
+# 8.5 high, holes 1.65 on 3.96 mm, VH p.3 / p.4). Courtyard 8.86 x 17.25 and pads READ from KiCad's Connector_JST:JST_VH_B2PS-VH_1x02_P3.96mm_Horizontal (F.Fab body
+# y 4.0..13.4, posts to 14.9 = 10.9 deep as the sheet; courtyard 0.5 past the posts = the CONN_FACE convention). The size-class LABEL stays MINIFIT_2 so that the
+# checker's through-hole / edge-connector rules (keyed on the label prefix; checker not edited) still apply to it: the solder tail length under the board is
+# therefore the Mini-Fit figure (ASSUMED for the VH: not on file). Mated plug room in front of the face NOT ON FILE (VH p.4 '(20.5)' unexplained): the module keeps
+# the Mini-Fit plug keep-out (ASSUMED).
 # round 21: J1001 (43045-2001, 20 circuits) and U1201 (BTG7016A-1EPW, PG-TSDSO-14) have no row in state/footprints.json (its J1001 / U1201 rows describe the
 # 14-circuit header and the removed LM74910): courtyard READ from the KiCad library file named in FP_STANDIN at load time (see _load_fp)
-FP_FROM_FILE = ("J1001", "U1201")
+FP_FROM_FILE = ("J1001", "U1201", "U1005")      # round 22: U1005 TPS70933DBVR (SOT-23-5)
 # ---- Round 20 (2 Dec 2026): rows of state/footprints.json that describe the part a reference WAS before D-022 (30 V boost removed). The netlist part decides;
 # each takes the row of a reference that carries the same part / size code today: Q1203 SQJA36EP (was the boost's DFN-5 FET; the DFN-5 row is still what
 # R19_SAME copies to the cell FETs, so this is applied AFTER FP_SAME_AS), C1210 1 uF 0805 (was 1210), R1226 27 k 0603 (was 1206).
@@ -587,9 +599,10 @@ FP_STANDIN = {  # ref -> (lib:name, why)
     "C1403": ("Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D", "10TPB150ML D3L; footprint choice not in footprints.json"),
     "J401": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "candidate named in footprints.json"),
     "J431": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "candidate named in footprints.json"),
-    "J1201": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "round 20: Molex 39-30-1020 as J401 (B12_starlink.yaml since D-022)"),
+    "J1201": ("Connector_JST:JST_VH_B2PS-VH_1x02_P3.96mm_Horizontal", "round 22: JST B2PS-VH (B12_starlink.yaml V6b; connectors.md section 12 row VH); was Molex 39-30-1020"),
     "JP1201": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "round 20: one two-pad CSS2H-2512R-1L00F link, as JP101"),
     "J1001": ("Connector_Molex:Molex_Micro-Fit_3.0_43045-2000_2x10_P3.00mm_Horizontal", "round 21: 43045-2001 is the gold finish of 43045-2000 (UF3-RA p.1 chart)"),
+    "U1005": ("Package_TO_SOT_SMD:SOT-23-5", "round 22: TPS70933DBVR, DBV 5-pin SOT-23 (tps709.md section 1, Figure 5-1 p.3)"),
     "U1201": ("Package_SO:Infineon_PG-TSDSO-14-22", "round 21: BTG7016A-1EPW PG-TSDSO-14 (btg7016a-1epw.md p.79); STAND-IN, land pattern p.80 not compared"),
 }
 # pads typed from a datasheet FILE of the repo because no footprint file exists (each flagged EST in the module JSON):
@@ -1067,3 +1080,31 @@ def _build2(self):
 
 
 Module.build = _build2
+
+
+def tp_near(m, pairs, why="test pad (V6d: a labelled test point on every rail and EN line, ground truth 16.3)"):
+    """Round 22: test pads the netlist added while the floorplan was being made (V6d, working tree). Each (tp, near_ref) whose tp is in the intent and not yet
+    placed goes into the free space of the module's box, as near near_ref as it can; if the box is full, the box is grown 1 mm at a time on its four sides
+    in turn (at most 4 mm) until it fits."""
+    I = intent()
+    for tp, near in pairs:
+        if tp not in I or tp in m.parts:
+            continue
+        rs = [m.rect(r) for r in m.parts] + [tuple(r) for r in getattr(m, "box_extra", [])]
+        bx = (min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs))
+        nr = m.rect(near) if near in m.parts else bx
+        pt = ((nr[0] + nr[2]) / 2, (nr[1] + nr[3]) / 2)
+        done = False
+        for g_ in range(0, 5):
+            for side in ((0, 0, 0, 0),) if g_ == 0 else ((0, -g_, 0, 0), (0, 0, 0, g_), (-g_, 0, 0, 0), (0, 0, g_, 0)):
+                box = (bx[0] + side[0], bx[1] + side[1], bx[2] + side[2], bx[3] + side[3])
+                try:
+                    m.fill([tp], box, why, None, pt)
+                    done = True
+                    break
+                except ValueError:
+                    continue
+            if done:
+                break
+        if not done:
+            raise ValueError("%s: no place for %s" % (m.name, tp))

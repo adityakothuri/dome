@@ -1470,8 +1470,8 @@
    "pad_flag": ""
   },
   {
-   "ref": "R1022",
-   "part": "86.6k 1% 0402",
+   "ref": "R1008",
+   "part": "100k 1% 0402",
    "kind": "R0402",
    "dnp": false,
    "w": 1.0,
@@ -1487,11 +1487,11 @@
    "rot": 0,
    "side": "top",
    "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
-   "role": "force-on resistor, JP1001 to the buck EN pin (V6: from VLOAD)",
+   "role": "PI_5V_PG pull-up to the buck output PI_5V_BUCK",
    "pads": [
     {
      "n": "1",
-     "net": "PI_FORCE",
+     "net": "PI_5V_PG",
      "x": 3.007,
      "y": 20.11,
      "w": 0.54,
@@ -1500,50 +1500,8 @@
     },
     {
      "n": "2",
-     "net": "PI_5V_EN",
-     "x": 4.027,
-     "y": 20.11,
-     "w": 0.54,
-     "h": 0.64,
-     "th": false
-    }
-   ],
-   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
-   "pad_flag": ""
-  },
-  {
-   "ref": "R1008",
-   "part": "100k 1% 0402",
-   "kind": "R0402",
-   "dnp": false,
-   "w": 1.0,
-   "l": 0.5,
-   "h": 0.4,
-   "courtyard_w": 1.86,
-   "courtyard_l": 0.94,
-   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
-   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
-   "size_flag": "",
-   "x": 5.377,
-   "y": 20.11,
-   "rot": 0,
-   "side": "top",
-   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
-   "role": "PI_5V_PG pull-up to the buck output PI_5V_BUCK",
-   "pads": [
-    {
-     "n": "1",
-     "net": "PI_5V_PG",
-     "x": 4.867,
-     "y": 20.11,
-     "w": 0.54,
-     "h": 0.64,
-     "th": false
-    },
-    {
-     "n": "2",
      "net": "PI_5V_BUCK",
-     "x": 5.887,
+     "x": 4.027,
      "y": 20.11,
      "w": 0.54,
      "h": 0.64,
@@ -1669,6 +1627,81 @@
    ],
    "pad_source": "typed from load pad pair: two plated holes at 5.08 mm, 2.6 mm pads (intent note of TP111 / TP1001 / TP1202)",
    "pad_flag": "EST"
+  },
+  {
+   "ref": "R1022",
+   "part": "86.6k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 21.907,
+   "y": 0.93,
+   "rot": 90,
+   "side": "top",
+   "why": "PI_FORCE resistor at the S / E corner, toward the force-on jumper (the S / W corner is the +5V_PI exit)",
+   "role": "force-on resistor, JP1001 to the buck EN pin (V6: from VLOAD)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_FORCE",
+     "x": 21.907,
+     "y": 0.42,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_5V_EN",
+     "x": 21.907,
+     "y": 1.44,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1005",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.627,
+   "y": 24.65,
+   "rot": 0,
+   "side": "top",
+   "why": "test pad (V6d: a labelled test point on every rail and EN line, ground truth 16.3)",
+   "role": "test pad PI_5V_EN (Pi buck EN, U1001 pin 1: the hardware under-voltage cut; 0 V = buck hel",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_EN",
+     "x": 1.627,
+     "y": 24.65,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
   }
  ],
  "decoupling": [
@@ -1766,7 +1799,7 @@
   "h": 28.93,
   "area_mm2": 647.4
  },
- "courtyard_area_sum_mm2": 438.5,
+ "courtyard_area_sum_mm2": 444.8,
  "max_height": {
   "mm": 4.0,
   "part": "L1001",

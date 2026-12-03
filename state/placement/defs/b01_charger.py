@@ -156,6 +156,8 @@ def build(variant):
     m.fill(["TP111"], quiet, "dummy-load pads on the charger side of the link (not populated): plated holes, kept on the S edge away from the exit corner so that the buses under the N edge stay clear of them", 0, (xr_edge - 5.0, ybot))
     m.fill(["R139", "C136", "TP101"], (xl, ybot, quiet[2], col[1] - 0.1), "not fitted input damping R + C (EVM R10, C13) under the panel-side polymers; CHG_VIN test pad", None, (col[2] - 1.0, col[1] - 1.5))
     m.unblock()
+    from modlib import tp_near
+    tp_near(m, [("TP114", "JP102")])      # round 22: V6d CE test pad by the disable link
     bx = m.box(list(m.parts))
     m.port("PV_POS", m.parts["C101"]["x"], bx[3], "N", 7.3, 3.1, "PV input 7.3 A: 3.1 mm on 1 oz outer (trace_widths.md); enters N at the + pad of C101, the head of the panel-side column")
     m.port("CHG_BUS", m.parts["JP101"]["x"], bx[3], "N", 8, 3.5, "charger rail (V4, D-028: JP101 pad 2 is CHG_BUS, not VBAT_SYS) to the charge diodes 8 A: 3.5 mm; leaves N at the link in the N / E corner")

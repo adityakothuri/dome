@@ -295,6 +295,8 @@ class Gen:
                         continue
                     if any(math.hypot(x - s["xb"], y - s["yb"]) < 5.6 for s in L["screws"]) or any(math.hypot(x - s["xb"], y - s["yb"]) < 4.5 for s in L["rests"]):
                         continue
+                    if any(fp.pt_rect(x, y, a_) < 2.1 for a_ in getattr(self, "rest_avoid", {}).get(p.id, ())):      # round 22 (generator only): bottom strips an arrangement keeps for a bus
+                        continue
                     sc = fp.pt_rect(x, y, p.box) + 0.02 * abs(x - (p.box[0] + p.box[2]) / 2)
                     if best is None or sc < best[0]:
                         best = (sc, x, y)

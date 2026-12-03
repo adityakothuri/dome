@@ -12,29 +12,30 @@ Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library
 
 | Module | Block | Parts | Bounding box mm | Area mm2 | Courtyard sum mm2 | Fill | Max height mm | Over 9.0 mm | Variant |
 |---|---|---|---|---|---|---|---|---|---|
-| `b01_charger_a` | B01 | 114 | 74.3 x 47.0 | 3494 | 2404 | 69 % | 12.0 (C104) | C104 12.0, C105 12.0, C106 12.0, C107 12.0, C101 12.0, C102 12.0, C103 12.0 | a of b01_charger |
+| `b01_charger_a` | B01 | 115 | 74.3 x 47.0 | 3494 | 2410 | 69 % | 12.0 (C104) | C104 12.0, C105 12.0, C106 12.0, C107 12.0, C101 12.0, C102 12.0, C103 12.0 | a of b01_charger |
 | `b01_rail` | B01 | 5 | 13.1 x 11.5 | 151 | 127 | 84 % | 1.2 (D107) | none |  |
 | `b01_ts2` | B01 | 21 | 18.1 x 9.4 | 170 | 102 | 60 % | 1.4 (D108) | none |  |
 | `b02_pv` | B02 | 10 | 15.3 x 23.1 | 352 | 213 | 60 % | 2.8 (D201) | none |  |
 | `b03_bar` | B03 | 22 | 33.0 x 22.6 | 746 | 315 | 42 % | 2.8 (D301) | none |  |
 | `b03_in` | B03 | 2 | 20.3 x 14.2 | 288 | 214 | 74 % | 15.0 (F301) | F301 15.0 | used 2 times |
-| `b03_iso` | B03 | 20 | 20.0 x 22.7 | 454 | 255 | 56 % | 1.4 (U302) | none | used 2 times |
+| `b03_iso` | B03 | 20 | 20.0 x 23.7 | 474 | 255 | 54 % | 1.4 (U302) | none | used 1 times |
+| `b03_iso_m` | B03 | 20 | 20.0 x 23.7 | 474 | 255 | 54 % | 1.4 (U302) | none |  |
 | `b03_ntc` | B01 | 1 | 7.0 x 6.6 | 46 | 46 | 100 % | 4.2 (J101) | none | used 2 times |
 | `b04_adc` | B04 | 4 | 9.0 x 3.5 | 32 | 27 | 85 % | 1.1 (U465) | none |  |
 | `b04_in` | B04 | 3 | 20.3 x 14.2 | 288 | 220 | 76 % | 15.0 (F401) | F401 15.0 | used 2 times |
-| `b04_iso` | B04 | 21 | 20.0 x 26.1 | 522 | 259 | 50 % | 1.4 (U405) | none | used 2 times |
+| `b04_iso` | B04 | 21 | 20.0 x 26.9 | 537 | 259 | 48 % | 1.4 (U405) | none | used 2 times |
 | `b04_ntc` | B04 | 7 | 12.4 x 10.3 | 128 | 87 | 68 % | 4.2 (J402) | none | used 2 times |
-| `b10_pi_a` | B10 | 35 | 22.4 x 28.9 | 647 | 438 | 68 % | 4.0 (L1001) | none | a of b10_pi |
-| `b11_pi_sig` | B11 | 15 | 24.0 x 8.5 | 205 | 119 | 58 % | 8.6 (JP1001) | none |  |
-| `b12_switch` | B12 | 16 | 20.1 x 11.6 | 233 | 125 | 53 % | 2.5 (D1201) | none |  |
+| `b10_pi_a` | B10 | 36 | 22.4 x 28.9 | 647 | 445 | 69 % | 4.0 (L1001) | none | a of b10_pi |
+| `b11_pi_sig` | B11 | 10 | 24.0 x 6.9 | 166 | 69 | 41 % | 8.6 (JP1001) | none |  |
+| `b12_switch` | B12 | 18 | 20.1 x 11.6 | 233 | 137 | 59 % | 2.5 (D1201) | none |  |
 | `b15_sht40` | B15 | 2 | 3.6 x 2.0 | 7 | 6 | 90 % | 0.7 (U1501) | none |  |
 | `conn_battery` | B03 | 1 | 10.3 x 22.2 | 228 | 228 | 100 % | 10.0 (J301) | J301 10.0 | used 2 times |
 | `conn_dock` | B04 | 1 | 6.4 x 22.2 | 142 | 142 | 100 % | 10.0 (J401) | J401 10.0 | used 2 times |
 | `conn_pi` | B10 | 1 | 35.2 x 13.7 | 481 | 481 | 100 % | 8.8 (J1001) | none |  |
 | `conn_pv` | B02 | 1 | 14.8 x 22.2 | 330 | 330 | 100 % | 10.0 (J201) | J201 10.0 |  |
-| `conn_starlink_dir` | B12 | 8 | 16.7 x 22.2 | 372 | 309 | 83 % | 10.0 (J1201) | J1201 10.0 | dir of conn_starlink |
-| `ui_audiomoth` | B14 | 14 | 30.5 x 12.9 | 393 | 262 | 66 % | 4.2 (J1401) | none |  |
-| `ui_button` | B17 | 11 | 12.0 x 14.3 | 171 | 114 | 67 % | 4.2 (J1701) | none |  |
+| `conn_starlink_dir` | B12 | 9 | 19.7 x 19.1 | 374 | 325 | 87 % | 10.0 (J1201) | J1201 10.0 | dir of conn_starlink |
+| `ui_audiomoth` | B14 | 15 | 30.5 x 12.9 | 393 | 268 | 68 % | 4.2 (J1401) | none |  |
+| `ui_button` | B17 | 9 | 12.0 x 14.3 | 171 | 111 | 65 % | 4.2 (J1701) | none |  |
 
 Fill = courtyard sum / bounding box. Mega prompt 19.1 budgets courtyard sum x 1.5 per block, i.e. a fill of 67 % or less; a module above that has less than the budgeted routing room inside its own box and needs it from the corridor beside it.
 
@@ -42,20 +43,20 @@ Fill = courtyard sum / bounding box. Mega prompt 19.1 budgets courtyard sum x 1.
 
 | Region | Floorplan need mm2 | Module(s) | Module box mm2 | Courtyard sum x 1.5 mm2 | Need was |
 |---|---|---|---|---|---|
-| CHG + CHGI | 900 | `b01_charger_a` | 3494 | 3606 | underestimated 3.9 times (short by 2594 mm2) |
+| CHG + CHGI | 900 | `b01_charger_a` | 3494 | 3615 | underestimated 3.9 times (short by 2594 mm2) |
 | PV | 190 | `b02_pv` | 352 | 320 | underestimated 1.9 times (short by 162 mm2) |
 | HUB | 400 | b03_in, b03_in, b03_bar, b03_iso, b03_iso, b04_iso, b04_iso, b01_rail, b03_tvs, b03_tvs | not built yet | | |
 | P1 | 270 | b04_port | not built yet | | |
 | P2 | 270 | b04_port | not built yet | | |
 | AON | 130 | b07_aon | not built yet | | |
-| PI5V | 320 | `b10_pi_a`, `b11_pi_sig` | 852 | 836 | underestimated 2.7 times (short by 532 mm2) |
-| SLSW | 300 | `b12_switch` | 233 | 187 | overestimated (67 mm2 spare) |
+| PI5V | 320 | `b10_pi_a`, `b11_pi_sig` | 813 | 770 | underestimated 2.5 times (short by 493 mm2) |
+| SLSW | 300 | `b12_switch` | 233 | 206 | overestimated (67 mm2 spare) |
 | MCU | 400 | b08_mcu, b04_shared | not built yet | | |
 | MCU2 + BTN | 330 | ui_coin, ui_usb, ui_audiomoth, ui_button | not built yet | | |
 | SHT | 30 | `b15_sht40` | 7 | 10 | overestimated (23 mm2 spare) |
-| **Total** | **1740** | | **4939** | **4959** | 2.8 times |
+| **Total** | **1740** | | **4900** | **4921** | 2.8 times |
 
-Connector groups (not in the region needs; the floorplan counts 1330 mm2 for 'connectors and their set-back strips'): `conn_battery` 259 mm2 on the board; `conn_dock` 162 mm2 on the board; `conn_pi` 639 mm2 on the board; `conn_pv` 374 mm2 on the board; `conn_starlink_dir` 422 mm2 on the board. Sum 1855 mm2.
+Connector groups (not in the region needs; the floorplan counts 1330 mm2 for 'connectors and their set-back strips'): `conn_battery` 259 mm2 on the board; `conn_dock` 162 mm2 on the board; `conn_pi` 639 mm2 on the board; `conn_pv` 374 mm2 on the board; `conn_starlink_dir` 398 mm2 on the board. Sum 1832 mm2.
 
 Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (references, supervisor, buffer for both ports) is counted with the MCU region because it is quiet analogue. The floorplan total in state/floorplan.md is 4420 mm2; the independent check (state/CRITIC/2026-11-29_floorplan.md C3) estimated about 9100 mm2 by the x 1.5 rule.
 
@@ -107,9 +108,13 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - N side: battery + from this pack's header straight below the fuse's W pad, 7.3 A. S side: the pack node to its isolation cell, 10 A.
 - High-current ports: BATA_P / battery + from this pack's header, from below onto the fuse's battery pad on N (7.3 A, 3.1 mm); PK_A1 (fused PACK NODE) to its isolation cell b03_iso on S (10 A, 4.7 mm)
 
-**`b03_iso`** (B3 isolation cell of one A pack (V4): Dd pair, Dc, three LM74700, node capacitors, fallback link)
+**`b03_iso`** (B3 isolation cell of pack A2 (V4): Dd pair, Dc, three LM74700, node capacitors, fallback link)
 - Far edge: BAT_BANK (bank lane or a bank feed). N edge: the pack node. W edge: CHG_BUS, 8.5 A.
-- High-current ports: PK_A1 (pack node) from its input stage / port switch, through the entry lane onto the strip on N (12 A, 6.1 mm); BAT_BANK (drains of the Dd pair) onto the bank lane on S (12 A, 6.1 mm); CHG_BUS (charger rail) onto the Dc source on W (8.5 A, 3.7 mm)
+- High-current ports: PK_A1 (pack node) from its input stage / port switch, through the entry lane onto the strip on W (12 A, 6.1 mm); BAT_BANK (drains of the Dd pair) onto the bank lane on S (12 A, 6.1 mm); CHG_BUS (charger rail) onto the Dc source on W (8.5 A, 3.7 mm)
+
+**`b03_iso_m`** (B3 isolation cell of pack A1 (V4), drawn with the charge diode on the E side (round 22): Dd pair, Dc, three LM74700, node capacitors, fallback link)
+- Far edge: BAT_BANK (bank lane or a bank feed). N edge: the pack node. E edge: CHG_BUS, 8.5 A.
+- High-current ports: PK_A1 (pack node) from its input stage / port switch, through the entry lane onto the strip on N (12 A, 6.1 mm); BAT_BANK (drains of the Dd pair) onto the bank lane on S (12 A, 6.1 mm); CHG_BUS (charger rail) onto the Dc source on E (8.5 A, 3.7 mm)
 
 **`b03_ntc`** (Pack-A NTC header (JST GH 2, top entry), one per pack, beside the battery headers)
 - Within 40 mm of its pack's plug (lead rule of scripts/pack_checks5.py); a quiet lane to the charger's TS pin (J101) or to the A2 comparator (J102).
@@ -159,9 +164,9 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - S side must be a board edge with 19.90 mm of free room past it (BOARD_SHAPE_REQUIREMENTS section 2); a rest under the board behind the plug group, but not under the pin rows.
 - High-current ports: PV_CONN_P (circuit 3) on W (7.3 A, 3.1 mm); PV_NEG (circuit 1) on E (7.3 A, 3.1 mm)
 
-**`conn_starlink_dir`** (Starlink header GROUP, direct from the battery (D-022): Mini-Fit Jr 2 circuit right-angle, output TVS, isolation link, 4.7 uF, sense divider + clamp, damping footprints, test pads)
+**`conn_starlink_dir`** (Starlink header GROUP, direct from the battery (D-022): JST VH B2PS-VH 2 circuit side entry (V6b; round 22), output TVS, isolation link, 4.7 uF, sense divider + clamp, damping footprints, test pads)
 - S side must be a board edge with 19.90 mm of free room past it (BOARD_SHAPE_REQUIREMENTS section 2); a rest under the board behind the plug group, but not under the pin rows.
-- High-current ports: SL_VIN (switch output onto the link's pad 1) on N (6 A, 2.4 mm); GND on W (6 A, 2.4 mm)
+- High-current ports: SL_VIN (switch output onto the link's pad 1) on N (6 A, 2.4 mm); GND on N (6 A, 2.4 mm)
 
 **`ui_audiomoth`** (AudioMoth port: lead header, Pi USB data header, VBUS switch)
 - J1401 at the end where the AudioMoth lead arrives; J1402 takes the USB data cable from a Pi USB socket; 7.3 mm mated height, finger room above.
@@ -220,7 +225,6 @@ Passives whose intent value text names no package (0603 assumed): 0 parts: none
 | SOT23_5 | 1.60 x 3.05 x 1.45 | 4.10 x 3.40 | tps2553.md / tps3840.md section 1: DBV body 2.75-3.05 long, 1.45 max; land 2.6 row spacing + 1.1 pads (tps2553 p.37); courtyard 4.10 x 3.40 = KiCad footprint SOT-23-6 (state/footprints.json) |
 | VSSOP10 | 3.10 x 3.10 x 1.10 | 6.26 x 3.50 | ina228.md section 1: body 2.9-3.1 square, 1.1 max (p.45); land 4.4 row centres + 1.45 pads (p.46); courtyard 6.26 x 3.50 = KiCad footprint TSSOP-10_3x3mm_P0.5mm (state/footprints.json) |
 | DCT8 | 2.80 x 3.10 x 1.30 | 5.36 x 3.70 | pca9306.md section 1: DCT body 2.9-3.1 long, lead span 3.95-4.25, 1.3 max (p.28); courtyard 5.36 x 3.70 = KiCad footprint SM8_L3.2-W2.9-P0.65-LS4.3-BL (state/footprints.json) |
-| SOIC8 | 4.00 x 5.00 x 1.75 | 7.88 x 5.50 | cat24c32.md section 1: D 4.80-5.00, E1 3.80-4.00, E 5.80-6.20, height 1.75 max (p.16); courtyard 7.88 x 5.50 = KiCad footprint SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL (state/footprints.json) |
 | SHT40 | 1.60 x 1.60 x 0.73 | 2.40 x 2.00 | sht40.md section 1: 1.5 +/-0.1 square, 0.63 +/-0.1 with membrane (p.15, p.16); land 1.4 + 2 x 0.2 (p.16); courtyard 2.40 x 2.00 = KiCad footprint Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad (state/footprints.json) |
 | SOD882 | 1.02 x 0.62 x 0.50 | 1.60 x 1.20 | pesd5v0s1bl.md section 1: 1 x 0.6 x 0.48 body (p.2); footprint 1.3 x 0.7 printed on Fig. 10 (p.8); courtyard 1.60 x 1.20 = KiCad footprint D_SOD-882 (state/footprints.json) |
 | SOD123W | 2.80 x 1.90 x 1.10 | 4.50 x 2.20 | pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json) |
@@ -235,7 +239,7 @@ Passives whose intent value text names no package (0603 assumed): 0 parts: none
 | L_MWSA1004 | 11.50 x 10.30 x 4.00 | 14.10 x 10.80 | mwsa1004s-3r3mt.md section 1: A 10.0 +/-0.3, B 11.0 +/-0.5, C 4.0 max; land I + J + I = 13.6 (p.2). Which body side the pads span is read as B; courtyard 14.10 x 10.80 = KiCad footprint L_Sunlord_MWSA1004S_11.0x10.0mm (state/footprints.json) |
 | POLY_E12 | 8.50 x 8.50 x 12.00 | 12.56 x 8.96 | bulk_caps.md A1: 100SXV15M case E12, base 8.3 +/-0.2 square, 12.0 max tall (SXV p.1, p.2); land pattern NOT FOUND: base + 1.0 assumed; courtyard 12.56 x 8.96 = KiCad footprint CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD (state/footprints.json) |
 | POLY_E7 | 8.50 x 8.50 x 7.00 | 11.60 x 8.80 | bulk_caps.md B: 35SVPF39M case E7, base 8.3 x 8.3, 6.9 (+0.1) tall (SVPF p.1); land pattern NOT FOUND: base + 1.0 assumed; courtyard 11.60 x 8.80 = KiCad footprint CP_Elec_8x6.9 (state/footprints.json) |
-| MINIFIT_2 | 5.40 x 12.80 x 10.00 | 6.40 x 22.25 | connectors.md slot 1.4 / slot 2 (MF-RA p.1): width 5.4 / 9.6 / 13.8, body depth 12.8, height 9.6 + 0.4; pin rows 13.9 and 19.4 mm behind the face + 1.5 mm pad = 20.9 (CRITIC 2026-11-29_floorplan H1, MF-RA p.1 rendered); courtyard 6.40 x 22.25 = KiCad footprint KiCad library file / see FP_FIXED (state/footprints.json) |
+| MINIFIT_2 | 5.40 x 12.80 x 10.00 | 8.86 x 17.25 | connectors.md slot 1.4 / slot 2 (MF-RA p.1): width 5.4 / 9.6 / 13.8, body depth 12.8, height 9.6 + 0.4; pin rows 13.9 and 19.4 mm behind the face + 1.5 mm pad = 20.9 (CRITIC 2026-11-29_floorplan H1, MF-RA p.1 rendered); courtyard 8.86 x 17.25 = KiCad footprint KiCad library file / see FP_FIXED (state/footprints.json) |
 | MINIFIT_4 | 9.60 x 12.80 x 10.00 | 10.26 x 22.25 | connectors.md slot 1.4 / slot 2 (MF-RA p.1): width 5.4 / 9.6 / 13.8, body depth 12.8, height 9.6 + 0.4; pin rows 13.9 and 19.4 mm behind the face + 1.5 mm pad = 20.9 (CRITIC 2026-11-29_floorplan H1, MF-RA p.1 rendered); courtyard 10.26 x 22.25 = KiCad footprint KiCad library file / see FP_FIXED (state/footprints.json) |
 | MINIFIT_6 | 13.80 x 12.80 x 10.00 | 14.81 x 22.25 | connectors.md slot 1.4 / slot 2 (MF-RA p.1): width 5.4 / 9.6 / 13.8, body depth 12.8, height 9.6 + 0.4; pin rows 13.9 and 19.4 mm behind the face + 1.5 mm pad = 20.9 (CRITIC 2026-11-29_floorplan H1, MF-RA p.1 rendered); courtyard 14.81 x 22.25 = KiCad footprint Molex_Mini-Fit_Jr_5569-06A2_2x03_P4.20mm_Horizontal (state/footprints.json) |
 | MICROFIT_20 | 33.65 x 12.30 x 8.77 | 35.16 x 13.67 | round 21 (V6): J1001 = Molex 43045-2001 (gold finish of 43045-2000, UF3-RA p.1 chart, refs/datasheets/txt/molex_sd-43045_microfit_ra_header.txt line 74); width A 33.65 (same chart, line 19); depth and height as the other Micro-Fit headers; courtyard read from KiCad's Molex_Micro-Fit_3.0_43045-2000_2x10_P3.00mm_Horizontal (FP_FIXED); courtyard 35.16 x 13.67 = KiCad footprint Molex_Micro-Fit_3.0_43045-2000_2x10_P3.00mm_Horizontal (state/footprints.json) |
@@ -249,6 +253,7 @@ Passives whose intent value text names no package (0603 assumed): 0 parts: none
 | SOD323 | 1.80 x 1.35 x 1.00 | 3.20 x 1.90 | bat54ht1g.md section 1: D 1.60-1.80, E 1.15-1.35, HE 2.30-2.70, A 1.00 max (p.4); courtyard read from the KiCad library file Diode_SMD/D_SOD-323 (3.2 x 1.9) |
 | LINK2512 | 6.50 x 3.25 x 0.78 | 7.50 x 3.90 | JP101 / JP1002 = CSS2H-2512R-1L00F used as a link: css2h-2512r-1l00f.md section 1; courtyard of R_Shunt_Bourns_CSS2H-2512_Kelvin (state/footprints.json row R501) |
 | HDR2 | 5.08 x 2.54 x 8.60 | 6.09 x 3.54 | pz254v-11-02p.md section 1: 2.54 mm pitch, insulator 2.50 + mating pin 6.1 = 8.6 above the board (p.1); courtyard from state/footprints.json (PinHeader_1x02_P2.54mm_Vertical); courtyard 6.09 x 3.54 = KiCad footprint PinHeader_1x02_P2.54mm_Vertical (state/footprints.json) |
+| MINIFIT_2#2 | 5.40 x 12.80 x 10.00 | 6.40 x 22.25 | connectors.md slot 1.4 / slot 2 (MF-RA p.1): width 5.4 / 9.6 / 13.8, body depth 12.8, height 9.6 + 0.4; pin rows 13.9 and 19.4 mm behind the face + 1.5 mm pad = 20.9 (CRITIC 2026-11-29_floorplan H1, MF-RA p.1 rendered); courtyard 6.40 x 22.25 = KiCad footprint KiCad library file / see FP_FIXED (state/footprints.json) |
 | SOT23#2 | 1.40 x 3.00 x 1.10 | 4.00 x 3.40 | nx138bk.md section 1: length 2.8-3.0, width over leads 2.1-2.5, body 1.2-1.4, height 0.9-1.1 (p.11); courtyard 4.00 x 3.40 = KiCad footprint TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR (state/footprints.json) |
 | R2512#2 | 6.50 x 3.25 x 0.78 | 7.50 x 3.90 | css2h-2512r-1l00f.md section 1: 6.35 +/-0.15 x 3.05 +/-0.20, H max 0.78 (p.2); WSL2512 dimensions not extracted in shunt_wsl2512.md, same size code; courtyard 7.50 x 3.90 = KiCad footprint R_Shunt_Bourns_CSS2H-2512_Kelvin (state/footprints.json) |
 | SOT23_5#2 | 1.60 x 3.05 x 1.45 | 4.30 x 3.61 | tps2553.md / tps3840.md section 1: DBV body 2.75-3.05 long, 1.45 max; land 2.6 row spacing + 1.1 pads (tps2553 p.37); courtyard 4.30 x 3.61 = KiCad footprint SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR (state/footprints.json) |
