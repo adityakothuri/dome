@@ -633,6 +633,32 @@ Not committed by the worker; nothing here is approved. Netlist V6 implements D-0
 
 **Seeded faults (`scripts/intent_seed_faults.py`):** added V6j (J1201 back to the dock part, R23), V6k (U1201 row deleted, R23), V6l (C1201 low side to board GND, R12: critic's missed seed), V6m (R1206 47R -> 4.7k, R4: critic's missed seed), V6n (D1202 not fitted, R16), V6o (R1025 to GND, R12), V6p (R1024 165k -> 300k, R4); B03 (R1208 4.7k -> 47R) no longer a blind spot (R4); V6h re-targeted (Q405 row en_from GND, R23); X07 re-targeted (2.2 k from PI_3V3 to SL_SW_EN, R2); X11 retired (R1228 removed). New helper rules_row_set.
 
+### V6c (2 Dec 2026, night): DECISIONS D-030 applied (HAT EEPROM cut, panel button to the Pi's J2 pads, dedicated timer pet). Not committed; nothing approved. Rows of `state/intent/rules.yaml` and checker code changed
+
+Netlist 398 parts / 183 nets / 374 fitted -> 392 / 182 / 366. Rule failures 30 -> 30 (the same 30 lines; `overnight/checks/intent_rules_v6c.txt`).
+
+**Removed (rows):**
+- R3 bus `pi_id` whole (nets PI_ID_SD / PI_ID_SC, 3.9 k pull-ups to PI_3V3, device U1101 at 0x50 with its A2/A1/A0 strap table, others J1001): the bus and the EEPROM are gone.
+- R3 bus_A `others: [U1004]`: the timer's DONE left SCL. STRICTER: U1004 back on SCL is now an R3 FAIL (seed N04).
+- R9 supply_pins U1101 (cat24c32 row 8 VCC).
+- R12 relation `same: [U1004.4, U1003.6]` (DONE on the bus-A clock): REPLACED by the two pet rows below.
+- R7 'Pi GPIO on the harness': pins J1001.14 and J1001.15 taken out (they are the J2 button lines, not Pi GPIOs any more; typed 5.3 V ASSUMED, so they would fail a 3.3 V domain). Their guard moves to the new R24 (stricter: nothing at all may sit on them). J1001.13 stays (now GPIO26, the pet).
+
+**Changed (rows):**
+- R5 connectors J1001: 13 PI_ID_SD -> PI_TMR_PET, 14 PI_ID_SC -> PWRBTN_A, 15 BTN_N -> PWRBTN_B. J1701: 3 UI_BTN -> PWRBTN_A, 4 GND -> PWRBTN_B (neither button contact on board GND).
+- R7 TPL5010 domain: source text only (DONE now from GPIO26 through R1026).
+
+**Added (rows):**
+- R2 mcu_enable_nets PI_TMR_PET, off_below 0.98 V (DONE VIL 0.3 x VDD at 3.267 V; tpl5010.md p.6, tps709.md p.5).
+- R12 relations: R1026 between J1001.13 and U1004.4; R1027 between J1001.13 and GND; same [J1701.3, J1001.14]; same [J1701.4, J1001.15].
+- R16 default_build: D1701 not_fitted, D1704 not_fitted (ESD on the J2 lines OPEN until bench B-J2); R1701 fitted (LED anode resistor); R1703 fitted (LED gate pull-down); R1027 fitted (pet pull-down).
+- R24 isolated_nets (NEW RULE, two rows): the net of J1701.3 holds exactly J1701.3 + J1001.14, the net of J1701.4 exactly J1701.4 + J1001.15, plus D1701.1 / D1704.1 only while not fitted; any other pin (fitted part, rail, GND, GPIO) or a member off the net FAILS. Source: power-button docs line 30 (a NO switch bridging the two pads), J2 details NOT FOUND.
+- not_covered: the J2 lines (pad levels, press timing, the harness tail, ESD against J2) are a bench item, not a rule.
+
+**Script changes:** `scripts/intent_rules.py` new function `r24_isolated` (R24), added to RULES; nothing else touched. `state/calcs/wake_timer.py` (+ .md): pet on GPIO26 through R1026 / R1027; three new checks (DONE low against the pad pull-up bound 0.44 < 0.98 V; Pi high within VDD + 0.3 V 3.465 <= 3.567 V; DONE clamp current with the timer unpowered 3.17 <= 4.0 mA), all PASS.
+
+**Seeded faults:** re-targeted S05c (text only: circuit 14 is now PWRBTN_A), S21 (R1705 gone: pet pull-down R1027 to +5V_PI, R7), N04 (U1101 gone: U1004 DONE back on I2C_A_SCL, R3). Added V6c1 (J1001.14 and .16 swapped: button onto the LED GPIO, R24), V6c2 (J1701.4 to GND, R24), V6c3 (R1701 not fitted, R16), V6c4 (D1701 fitted before the bench check, R24), V6c5 (R1027 not fitted, R2), V6c6 (10 k from PI_3V3 on PWRBTN_A, a sense put back on J2, R24). Result: 186 of 186 caught by the intended rule (was 180 of 180), 11 known blind spots unchanged, self-tests failed 0 (`overnight/checks/intent_seed_faults_v6c.txt`).
+
 ## Floorplan checker changes for Adi to review (2 Dec, V4)
 
 Checker version **V7c**: `scripts/floorplan_pack_v7.py` (wrapper) + `scripts/pack_checks7.py` (new checks) + `state/placement/underside_V6.json` (underside limits) + `scripts/pack_seed_faults_v7.py`. The older checker files (`floorplan_pack.py`, `pack_checks5.py`, `pack_checks6.py`, `outline.py`, every `pack_seed_faults*.py`) are byte-identical (`git diff` empty); V7c loads them and installs its own functions over two of theirs at run time. Not committed. Not reviewed by a critic. `.venv/bin/python scripts/floorplan_pack_v7.py --tables` prints every table below from the code.

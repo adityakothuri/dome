@@ -1540,11 +1540,40 @@ def r23_pack_isolation(c):
            f"each ideal-diode row and three of its fields deleted, each classified row, class and other source deleted); {len(muts) - len(silent)} give a new FAIL line")
 
 
+# ------------------------------------------------------------------------------------------------------------ R24
+def r24_isolated(c):
+    """V6c: a net found from its anchor pin holds exactly its members, plus listed footprints while they are not fitted."""
+    for e in c.R.get("isolated_nets") or []:
+        name, src = e["name"], e["source"]
+        refs = {str(x).split(".")[0] for x in list(e["members"]) + list(e.get("dnp_ok") or [])}
+        missing = sorted(r for r in refs if r not in c.comps)
+        if missing:
+            c.fail("R24", "entry", f"{name}: {', '.join(missing)} not in the netlist. {src}")
+            continue
+        n = c.node(e["anchor"])
+        if n is None:
+            c.fail("R24", "design", f"{name}: anchor {e['anchor']} is on no net. {src}")
+            continue
+        if n in c.rails or n == "GND":
+            c.fail("R24", "design", f"{name}: {e['anchor']} is on the rail {n}. {src}")
+        pins = set(c.nets[n]["pins"]) if n in c.nets else {p for p, v in c.seen.items() if v == n}
+        for m in e["members"]:
+            if c.net_of(m) != n:
+                c.fail("R24", "design", f"{name}: {m} is on {c.net_of(m)}, not on {n} with {e['anchor']}. {src}")
+        dnp_ok = set(e.get("dnp_ok") or [])
+        for p in sorted(pins - set(e["members"])):
+            ref = p.split(".")[0]
+            if p in dnp_ok and not c.fitted(ref):
+                continue
+            c.fail("R24", "design", f"{name}: {p} ({'fitted' if c.fitted(ref) else 'not fitted, not listed'}: "
+                                    f"{str(c.comps.get(ref, {}).get('role', ''))[:50]}) is on {n}; only {', '.join(e['members'])} may be. {src}")
+
+
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),
          ("R7", r7_logic), ("R8", r8_tbd), ("R9", r9_decoupling), ("R10", r10_rails), ("R11", r11_diodes),
          ("R12", r12_relations), ("R13", r13_levels), ("R15", r15_sources), ("R16", r16_build),
          ("R17", r17_fallback), ("R18", r18_connector_rating), ("R19", r19_fuses), ("R20", r20_timing), ("R21", r21_clamp_return),
-         ("R22", r22_zener), ("R23", r23_pack_isolation)]
+         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated)]
 
 LIMITS = [
     "no placement: decoupling is checked for presence in the block, not for the 2 mm distance (R9)",

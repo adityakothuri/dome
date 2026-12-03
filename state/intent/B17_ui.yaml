@@ -1,41 +1,58 @@
-# Intent netlist: panel button with LED ring (B17).
+# Intent netlist: panel power button with LED ring (B17). V6c (2 Dec 2026, DECISIONS D-030).
 #
-# LED drive: the button's LED voltage and current are not known (no datasheet in the repo), so the ring is switched
-#   low-side by Q1701 from BTN_LED (Pi GPIO13, PWM1; J1001 circuit 16) and both resistor values wait for the button's datasheet.
-#   Pin 1 does NOT carry PI_3V3 directly: R1701 sits between the rail and the connector so that a harness short of
-#   pin 1 to ground cannot pull down the Pi's 3.3 V. R1702 is the drain-side footprint; the LED current is set by
-#   R1701 + R1702 together (one of them may end up 0 ohm). If the ring needs more than 3.3 V this block must change.
-# Button: contact between pin 3 and pin 4 (GND). 10 k pull-up to PI_3V3 and 100 nF on the Pi side of the 1 k series resistor.
-#   Pressed level = 3.3 V x 1 k / 11 k = 0.30 V [calc], under the RP1 VIL of 0.8 V (rpi5.md section 2, [DOC-GPIO]).
-#   Debounce: release 10 k x 100 nF = 1 ms, press 1 k x 100 nF = 0.1 ms; firmware debounces further.
-#   BTN_N is Pi GPIO26 (J1001 circuit 15). It is NOT a wake source for a halted Pi 5 (raspberry_pi_5_power.md section 4).
+# Button (V6c): the owner keeps the panel power button and wants it to turn the Pi on from halted / off and off cleanly (D-030).
+#   A Pi 5 GPIO cannot wake a halted Pi 5; its power-button pads J2 can: "adding a Normally Open (NO) momentary switch bridging the
+#   two pads. Briefly closing this switch will perform the same actions as the onboard power button" (refs/web/rpi/
+#   docs_raspberry-pi_power-button.txt line 30); the button restarts a board that is off but powered (line 17) and wakes it from
+#   PMIC STANDBY / HALT (raspberry_pi_5_power.md section 4 item 2, [FLOW] line 78); a short press asks Pi OS Lite to shut down
+#   (line 13); press and hold = hard shutdown (line 23).
+#   So the button is a BARE CONTACT carried to J2: contact 1 on J1701 circuit 3 -> PWRBTN_A -> J1001 circuit 14; contact 2 on J1701
+#   circuit 4 -> PWRBTN_B -> J1001 circuit 15; the harness carries both on to the Pi's J2 pads (soldered: ARCHITECTURE_V6.md, harness).
+#   Neither line touches board GND, a rail or a Pi GPIO: J2's electrical details (which pad is ground, pad voltage, pull-up, press
+#   time) are NOT published (raspberry_pi_5_power.md section 9; rpi5.md concern 12 and section 10), so the only thing put across J2 is
+#   what Raspberry Pi describes: a NO contact. BENCH CHECK: measure both J2 pads to Pi GND (open-circuit voltage, short-circuit current),
+#   then confirm a press through the full harness wakes a halted Pi and a short press shuts it down.
+#   The old GPIO26 button input (BTN_N, R1704, R1705, C1701; J1001 circuit 15) is REMOVED: a press is already seen by the Pi's own
+#   power-button handling (the OS starts a shutdown on a press, line 13), so a GPIO sense has no job, and any sense would put a Pi
+#   pin and a pull-up on J2, whose levels are not published. GPIO26 moves to the recovery timer's pet (B10).
+# ESD on the button lines: OPEN (D-030). The PESD5V0S1BL (pesd5v0s1bl.md section 5, Table 6 p.4) stands off 5 V (VRWM), breaks down at
+#   5.5 V min, leaks up to 100 nA at 5 V and adds up to 45 pF. Whether that disturbs J2 depends on the J2 pad voltage to GND and its
+#   pull-up, neither published: it cannot be shown safe. D1701 / D1704 are footprints, NOT FITTED (default_build), until the bench check
+#   above shows both J2 pads at or under 5 V to GND and a pull-up stiff enough that 100 nA (more when hot) is far from a press.
+#   Recommendation: keep the footprints; fit both if the bench shows that, else leave them out (the J2 lines stay inside the box; the
+#   button's sealed body is the barrier to the outside).
+# LED drive (kept, D-030): the enclosure's button is "E-Switch PV0 series, 12 mm, lit ring, IP67" (~/dome/dome_cad/v2/MANUFACTURING.md
+#   line 59). No PV0 datasheet is in the repo, so the LED voltage / current, the contact form (it MUST be a momentary NO variant: a
+#   latching variant would hold J2 closed = hard shutdown) and the contact rating at signal level are NOT ON FILE: OPEN, with the R1701 /
+#   R1702 values. The ring is switched low-side by Q1701 from BTN_LED (Pi GPIO13, PWM1; J1001 circuit 16). Pin 1 does NOT carry PI_3V3
+#   directly: R1701 sits between the rail and the connector so that a harness short of pin 1 to ground cannot pull down the Pi's 3.3 V.
+#   R1702 is the drain-side footprint; the LED current is set by R1701 + R1702 together (one of them may end up 0 ohm). If the ring
+#   needs more than 3.3 V this block must change. The LED is lit only while the Pi runs (its 3.3 V is off when halted).
 block: B17
-title: UI, panel button with LED ring
-sources: [state/calcs/gpio_map.md, state/SPEC.md (B17, connector table), requirements PRT-012, state/datasheets/rpi5.md, state/datasheets/raspberry_pi_5_power.md, state/datasheets/pesd5v0s1bl.md,
-          state/datasheets/connectors.md, state/datasheets/nx138bk.md, state/DECISIONS.md (D-014, D-016)]
-status: "V6 (D-029): BTN_N and BTN_LED are Pi GPIOs through J1001 (B10); the LED anode feed and the button pull-up are on the Pi 3.3 V (PI_3V3), so with the Pi halted the button and LED are dead. PUT TO THE OWNER (ARCHITECTURE_V6.md): kept only because the old spec lists it; costs two harness circuits; the button cannot wake a halted Pi 5. J1701 = JST GH 6 circuits, top entry (D-014; CON-008 / CON-009 say 4-pin: waits for approval); Q1701 = NX138BKVL (D-016 F10). Open: button part and its LED voltage / current (R1701, R1702 values), GH pin 1 position on the top-entry footprint. One LED ring only, so circuits 5 and 6 are unused"
+title: UI, panel power button (to the Pi's J2 pads) with LED ring
+sources: [state/DECISIONS.md (D-030, D-014, D-016), state/datasheets/raspberry_pi_5_power.md, refs/web/rpi/docs_raspberry-pi_power-button.txt, state/datasheets/rpi5.md,
+          state/datasheets/pesd5v0s1bl.md, state/datasheets/connectors.md, state/datasheets/nx138bk.md, state/SPEC.md (B17, connector table), requirements PRT-012]
+status: "V6c (D-030): the button is a bare NO contact carried through J1001 circuits 14 / 15 to the Pi's J2 pads (on from halted, short press = clean shutdown); the GPIO26 input is removed; the LED ring stays on Pi GPIO13 with its resistors; ESD on the two button lines is OPEN (footprints D1701 / D1704 not fitted). J1701 = JST GH 6 circuits, top entry (D-014; CON-008 / CON-009 say 4-pin: waits for approval); Q1701 = NX138BKVL (D-016 F10). Open: PV0 datasheet (LED voltage / current for R1701, R1702; momentary NO variant; contact rating), GH pin 1 position on the top-entry footprint, J2 bench check"
 components:
-  J1701: {role: "panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND, 5 and 6 not used", part: BM06B-GHS-TBT, lcsc: C189892, value: "JST GH 6 circuits, top entry, SMT, 1.25 mm pitch", pins: 6, ds: state/datasheets/connectors.md,
-          note: "D-014: 6 circuits so the plug cannot fully mate with the 4-circuit env header or the 5-circuit AudioMoth header (connectors.md section 14 proposal 1). CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). Circuits 1 to 4 keep the decided order. The block has one LED line pair only, so there are no separate LED lines to put on 5 and 6: both are in nc. Part number from the GH sheet's top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file. LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C189892, JST, JLC stock 5,531 (Extended)."}
-  # --- LED ring driver (decided: low-side N-FET, 10 k gate pull-down, series resistor value TBD)
+  J1701: {role: "panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact 1 (to J2 via J1001.14), 4 button contact 2 (to J2 via J1001.15), 5 and 6 not used", part: BM06B-GHS-TBT, lcsc: C189892, value: "JST GH 6 circuits, top entry, SMT, 1.25 mm pitch", pins: 6, ds: state/datasheets/connectors.md,
+          note: "D-014: 6 circuits so the plug cannot fully mate with the 4-circuit env header or the 5-circuit AudioMoth header (connectors.md section 14 proposal 1). CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). V6c (D-030): circuit 4 is no longer GND but the button's second contact, so neither contact is tied to board ground (J2's ground pad is not published). Part number from the GH sheet's top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), AWG 30 to 26 wire, 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C189892, JST, JLC stock 5,531 (Extended)."}
+  # --- LED ring driver (decided: low-side N-FET, gate pull-down, series resistor value TBD)
   R1701: {role: "LED anode feed resistor from PI_3V3; also limits a harness short on pin 1", value: "TBD pending the button's datasheet, 0603", pins: [1, 2]}
   R1702: {role: "LED series resistor footprint, cathode to FET drain", value: "TBD pending the button's datasheet (may be 0 ohm), 0603", pins: [1, 2]}
   Q1701: {role: "LED ring low-side switch", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
           note: "D-016 F10 / F-36: replaces 2N7002 (not specified at a 3.3 V gate). Pins 1 G, 2 S, 3 D (nx138bk.md section 2, DS p.2). Threshold about 1.65 V max at -40 C against a 2.62 V minimum drive. About 20 mA: 0.1 V drop max at 25 C, about 0.145 V at 85 C, to count against the LED forward voltage (nx138bk.md concern 3)"}
   R1703: {role: "BTN_LED gate pull-down: LED OFF with the Pi off, halted, booting or unplugged (Pi GPIO13)", value: "4.7k 1% 0402", pins: [1, 2],
           note: "4.7 k as every Pi line: against the Pi pad pull-up bound (37 k minimum, rpi5.md section 2) the gate sits at 0.39 V, under the NX138BK VGSth minimum 0.5 V (nx138bk.md section 5, p.7) [calc; rules.yaml max_pulldown_ohm]. Gate directly on the Pi line, no divider. Costs 0.7 mA from the Pi pin at 100 % PWM [calc: 3.3 V / 4.7 k]"}
-  # --- button input (decided: 1 k series, 10 k pull-up and 100 nF on the Pi side)
-  R1704: {role: "button series resistor, connector to the Pi line BTN_N", value: "1k 1% 0402", pins: [1, 2]}
-  R1705: {role: "BTN_N pull-up to PI_3V3 (Pi GPIO26)", value: "10k 1% 0402", pins: [1, 2]}
-  C1701: {role: "button debounce capacitor, Pi side of R1704", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # --- ESD at the connector (PRT-012). Chosen with scripts/stock_q.py on 2026-11-29: C84374 Nexperia, stock 69,709
-  D1701: {role: "ESD diode on UI_BTN, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md,
-          note: "ds field: CRITIC 2026-11-29 revision M8. Pins 1 = K1, 2 = K2 (pesd5v0s1bl.md section 2, Table 2 p.2): two diodes back to back, bidirectional, no polarity; pin 1 on the line and pin 2 on GND is a free choice. Same for D1702, D1703"}
+  D1701: {role: "ESD diode footprint on PWRBTN_A (button contact 1, a J2 line), at J1701: NOT FITTED until the J2 bench check (V6c, D-030: OPEN)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md, dnp: true,
+          note: "ds field: CRITIC 2026-11-29 revision M8. Pins 1 = K1, 2 = K2 (pesd5v0s1bl.md section 2, Table 2 p.2): two diodes back to back, bidirectional, no polarity. V6c: VRWM 5 V, VBR 5.5 V min, IRM 100 nA max at 5 V, Cd 45 pF max (Table 6 p.4) against a J2 pad voltage and pull-up that are NOT published (raspberry_pi_5_power.md section 9): cannot be shown not to disturb J2, so not fitted (block header). Same for D1704"}
   D1702: {role: "ESD diode on UI_LED_K, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md}
   D1703: {role: "ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md}
+  D1704: {role: "ESD diode footprint on PWRBTN_B (button contact 2, a J2 line), at J1701: NOT FITTED until the J2 bench check (V6c, D-030: OPEN)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md, dnp: true,
+          note: "V6c: added as the second J2 line's footprint (circuit 4 was GND before); same part and reasons as D1701"}
 nets:
-  # the Pi 3.3 V: LED anode feed and button pull-up
-  PI_3V3:    {pins: [R1701.1, R1705.2]}   # button and LED are Pi GPIO26 / GPIO13 through J1001 (B10)
+  # the Pi 3.3 V: LED anode feed only (V6c: the button pull-up R1705 is removed)
+  PI_3V3:    {pins: [R1701.1]}
   # J1701 pin 1: LED anode side, behind R1701
   UI_LED_A:  {class: signal, v: 3.47, pins: [J1701.1, R1701.2, D1703.1]}
   # J1701 pin 2: LED cathode, to the FET drain via R1702
@@ -43,10 +60,10 @@ nets:
   UI_LED_D:  {class: signal, v: 3.47, pins: [R1702.2, Q1701.D]}
   # gate from Pi GPIO13 (J1001 circuit 16), pull-down at the FET
   BTN_LED:   {pins: [Q1701.G, R1703.1]}
-  # J1701 pin 3: button contact, ESD diode at the connector, then 1 k to the Pi line BTN_N
-  UI_BTN:    {class: signal, v: 3.47, pins: [J1701.3, R1704.1, D1701.1]}
-  BTN_N:     {pins: [R1704.2, R1705.1, C1701.1]}
-  GND:       {pins: [J1701.4, Q1701.S, R1703.2, C1701.2, D1701.2, D1702.2, D1703.2]}
+  # V6c: the two button contacts, straight to the harness (J1001 circuits 14, 15) and on to the Pi's J2 pads. Nothing else fitted on them.
+  PWRBTN_A:  {pins: [J1701.3, D1701.1]}
+  PWRBTN_B:  {pins: [J1701.4, D1704.1]}
+  GND:       {pins: [Q1701.S, R1703.2, D1701.2, D1702.2, D1703.2, D1704.2]}
 nc:
   J1701.5: "not used: the block has one LED ring (anode on 1, cathode on 2) and no separate LED lines. The circuit exists to make this header a different count from the env (4) and AudioMoth (5) headers (D-014). Free for a second LED line if an RGB ring is chosen"
   J1701.6: "not used, as circuit 5 (D-014)"

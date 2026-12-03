@@ -15,6 +15,8 @@
 # and then guards against later drift only, not against a wrong first choice.
 # Changed 2 Dec 2026 for netlist V6 (D-029: supervisor MCU, always-on rail, dock port switches, A-pack stages and the Starlink breaker removed; the Pi 5 drives
 # the enables through the harness J1001): every row added or changed carries 'V6' in its source; the list for the owner is in overnight/STATE.md ('Rule changes for Adi to review (2 Dec, V6)').
+# Changed 2 Dec 2026 for netlist V6c (DECISIONS D-030: HAT EEPROM cut, panel button to the Pi's J2 pads, dedicated timer pet GPIO): every row added, changed or
+# removed carries 'V6c'; the list for the owner is in overnight/STATE.md ('Rule changes for Adi to review (2 Dec, V6c)').
 # Do not edit an entry to make a check pass; change it only with a DECISIONS.md entry.
 # A node is a pin ("U101.12") or a net name ("GND"). Pins are preferred: they do not depend on a net's name.
 
@@ -84,6 +86,7 @@ mcu_enable_nets:
   - {net: P2_CHG_EN,   off_below: 0.5,   source: "V6, 2 Dec 2026 (D-029): as P1_CHG_EN, U437"}
   - {net: AM_EN,       off_below: 0.66,  source: "V6, 2 Dec 2026 (D-029): now a Pi GPIO on J1001 (B10); calcs/gpio_map.md; tps2553.md section 5 (p.6) EN threshold min"}
   - {net: BTN_LED,     off_below: 0.5,   source: "V6, 2 Dec 2026 (D-029): now a Pi GPIO on J1001 (B10); calcs/gpio_map.md; nx138bk.md section 5 (p.7)"}
+  - {net: PI_TMR_PET,  off_below: 0.98,  source: "V6c, 2 Dec 2026 (D-030): recovery-timer pet, Pi GPIO26 on J1001.13 (B10). off = no rising edge at DONE: VIL 0.3 x VDD (tpl5010.md pin 4 row, p.6) at the TPS70933 minimum 3.267 V (3.3 V -1 %, tps709.md p.5) = 0.98 V [calc]; calcs/wake_timer.md section 6"}
 
 # enable_pins: the IC pin itself. mode off_low: with every IC pin (the MCU's included) high-impedance and open
 # jumpers open, the pin must have a DC path to GND, sit at 0 V (no fitted resistor may pull it toward a rail except
@@ -128,20 +131,8 @@ i2c:
       U103:  {sda: 4, scl: 5, expect: 0x41, source: "A3R2, 2 Dec 2026: ina228.md pin table rows 4 SDA, 5 SCL, 1 A1, 2 A0, 6 VS (p.3); Table 7-2 (p.19): A1 = GND, A0 = VS is 1000001 = 0x41; calcs/i2c_map.md; calcs/pack_isolation_a3.md revision 2 7.2",
               strap: {pins: [1, 2], vs: 6, table: {"GND,GND": 0x40, "GND,VS": 0x41, "GND,SDA": 0x42, "GND,SCL": 0x43, "VS,GND": 0x44, "VS,VS": 0x45, "VS,SDA": 0x46, "VS,SCL": 0x47, "SDA,GND": 0x48, "SDA,VS": 0x49, "SDA,SDA": 0x4A, "SDA,SCL": 0x4B, "SCL,GND": 0x4C, "SCL,VS": 0x4D, "SCL,SDA": 0x4E, "SCL,SCL": 0x4F}}}
       U1501: {sda: 1, scl: 2, addr: 0x44, source: "sht40.md pin table rows 1 SDA, 2 SCL (p.17); SHT40-AD1P = 0x44 (p.21, p.22)"}
-    others: [U1004]   # V6b: the recovery timer's DONE input (tpl5010.md pin 4, p.4) listens to SCL; not an I2C device, no address (calcs/wake_timer.md)
-  pi_id:
-    sda: [PI_ID_SD]
-    scl: [PI_ID_SC]
-    pullups: 1
-    pullup_rail: PI_3V3
-    pullup_ohm: [3900, 3900]
-    pullup_source: "hat_plus.md line 59 (HAT+ spec p.6): 'the required 3.9K ohm pull-up resistors to 3.3V'"
-    source: "calcs/i2c_map.md bus B; hat_plus.md section 4.1 (ID_SD = GPIO0 = data, ID_SC = GPIO1 = clock)"
-    devices:
-      U1101: {sda: 5, scl: 6, expect: 0x50, source: "cat24c32.md pin table rows 5 SDA, 6 SCL, 1 A0, 2 A1, 3 A2, 8 VCC (p.2); address 1010 A2 A1 A0 (p.6) [calc for the eight rows]; calcs/i2c_map.md bus B: 0x50",
-              strap: {pins: [3, 2, 1], vs: 8, table: {"GND,GND,GND": 0x50, "GND,GND,VS": 0x51, "GND,VS,GND": 0x52, "GND,VS,VS": 0x53,
-                                                      "VS,GND,GND": 0x54, "VS,GND,VS": 0x55, "VS,VS,GND": 0x56, "VS,VS,VS": 0x57}}}
-    others: [J1001]
+    # V6c (D-030): 'others: [U1004]' REMOVED: the recovery timer's DONE left the bus-A clock for the dedicated pet line PI_TMR_PET (calcs/wake_timer.md section 1); U1004 back on SCL is now a FAIL
+  # V6c (D-030): bus 'pi_id' (ID_SD / ID_SC, HAT EEPROM U1101 at 0x50, 3.9 k pull-ups; hat_plus.md 4.1, cat24c32.md) REMOVED with the EEPROM: config.txt usb_max_current_enable=1 does its job
   pi_link_pi_side:
     sda: [PI_SDA]
     scl: [PI_SCL]
@@ -487,8 +478,8 @@ connectors:
           source: "calcs/battery_input_stage.md pin table lines 82 to 85 (circuit 1 pack -, 3 pack + to F301). V6, 2 Dec 2026 (D-029 item 3): circuits 2 and 4 (the plug-present loop of the removed LM74502 stage) are not connected"}
   J321:  {pins: {1: GND, 2: NC, 3: BATA2_P, 4: NC}, source: "V6: as J301 for pack A2"}
   J1001: {pins: {1: P1_CHG_EN, 2: PI_SDA, 3: PI_SCL, 4: GND, 5: GND, 6: P2_CHG_EN, 7: SL_SW_EN, 8: AM_EN, 9: NC, 10: NC,
-                 11: PI_3V3, 12: CHG_VABS, 13: PI_ID_SD, 14: PI_ID_SC, 15: BTN_N, 16: BTN_LED, 17: SL_DEN, 18: GND, 19: "+5V_PI", 20: "+5V_PI"},
-          source: "V6, 2 Dec 2026 (D-029): B10_pi.yaml J1001 note (20-circuit table; the rules of D-016 F1 rev 3 kept: nothing above or below +5 V, GND beside it, 3 GND, 2 +5 V). block file only: NOT independently sourced (no DECISIONS entry yet)"}
+                 11: PI_3V3, 12: CHG_VABS, 13: PI_TMR_PET, 14: PWRBTN_A, 15: PWRBTN_B, 16: BTN_LED, 17: SL_DEN, 18: GND, 19: "+5V_PI", 20: "+5V_PI"},
+          source: "V6c, 2 Dec 2026 (D-030): circuits 13 PI_ID_SD -> PI_TMR_PET (Pi GPIO26, timer pet), 14 PI_ID_SC -> PWRBTN_A and 15 BTN_N -> PWRBTN_B (the panel button's two contacts, on to the Pi's J2 pads). V6, 2 Dec 2026 (D-029): B10_pi.yaml J1001 note (20-circuit table; the rules of D-016 F1 rev 3 kept: nothing above or below +5 V, GND beside it, 3 GND, 2 +5 V). block file only: NOT independently sourced (no DECISIONS entry yet)"}
   J101:  {pins: {1: {reaches: U101.8}, 2: GND},
           source: "bq25756.md pin table row 8 (TS, p.4) for where pin 1 must lead. Which circuit is the TS lead and which the return: block file only: NOT independently sourced (calcs/wing_ntc.md section 9 only repeats the block)"}
   J102:  {pins: {1: {reaches: R144.2}, 2: GND},
@@ -505,8 +496,8 @@ connectors:
           source: "connectors.md slot 7 planned connections: AudioMoth VBUS, D-, D+, GND on pins 1 to 4. Pin 5 unused: block file only"}
   J1402: {pins: {1: AM_PI_VBUS, 2: AM_DM, 3: AM_DP, 4: GND, 5: NC, 6: NC, 7: NC},
           source: "block file only: NOT independently sourced (connectors.md slot 7: 'USB data in from the Pi: to be assigned')"}
-  J1701: {pins: {1: UI_LED_A, 2: UI_LED_K, 3: UI_BTN, 4: GND, 5: NC, 6: NC},
-          source: "block file only: NOT independently sourced (connectors.md slot 7: 'Button + LED: to be assigned')"}
+  J1701: {pins: {1: UI_LED_A, 2: UI_LED_K, 3: PWRBTN_A, 4: PWRBTN_B, 5: NC, 6: NC},
+          source: "V6c, 2 Dec 2026 (D-030): circuit 3 UI_BTN -> PWRBTN_A, circuit 4 GND -> PWRBTN_B (both button contacts float from board GND: J2's ground pad is not published, raspberry_pi_5_power.md section 9). block file only: NOT independently sourced (connectors.md slot 7: 'Button + LED: to be assigned')"}
 
 # ---------------------------------------------------------------------------------------------------------------
 # R7. Logic levels. Each domain: pins that must never sit above the domain's rail. The rule fails a pin whose net is
@@ -514,10 +505,10 @@ connectors:
 logic_domains:
   - {name: "ADS1115 analog inputs", rail: PI_3V3, pins: [U465.4, U465.5, U465.6, U465.7],
      source: "ads1115.md pin table rows 4 to 7: 'absolute GND to VDD' (p.4). V6: VDD is the Pi 3.3 V"}
-  - {name: "Recovery timer TPL5010 pins (any pin <= VDD + 0.3 V)", rail: PI_TMR_3V3, pins: [U1004.3, U1004.4], source: "V6b: tpl5010.md section 3 (p.5). DONE (pin 4) sits on the bus-A clock, pulled to PI_3V3: the same nominal 3.3 V. RSTn (pin 6) is not listed: its node is the R1025 side (calcs/wake_timer.md section 3)"}
+  - {name: "Recovery timer TPL5010 pins (any pin <= VDD + 0.3 V)", rail: PI_TMR_3V3, pins: [U1004.3, U1004.4], source: "V6b: tpl5010.md section 3 (p.5). V6c: DONE (pin 4) is driven by Pi GPIO26 through R1026, the same nominal 3.3 V (calcs/wake_timer.md section 6: 3.465 V against 3.567 V). RSTn (pin 6) is not listed: its node is the R1025 side (calcs/wake_timer.md section 3)"}
   - {name: "SHT40 bus pins", rail: PI_3V3, pins: [U1501.1, U1501.2], source: "sht40.md pin table rows 1, 2: abs max VDD + 0.3 V. V6: VDD is the Pi 3.3 V"}
-  - {name: "Pi GPIO on the harness", rail: PI_3V3, pins: [J1001.1, J1001.2, J1001.3, J1001.6, J1001.7, J1001.8, J1001.12, J1001.13, J1001.14, J1001.15, J1001.16, J1001.17],
-     source: "rpi5.md line 108 and concern 9: 'GPIO pins operate at 3.3 V and aren't 5 V tolerant'; PRT-014; circuits from DECISIONS D-016 F1 rev 3"}
+  - {name: "Pi GPIO on the harness", rail: PI_3V3, pins: [J1001.1, J1001.2, J1001.3, J1001.6, J1001.7, J1001.8, J1001.12, J1001.13, J1001.16, J1001.17],
+     source: "V6c (D-030): J1001.14 and J1001.15 are no longer Pi GPIOs (the J2 button lines: R24 holds them instead); J1001.13 is GPIO26 (timer pet). rpi5.md line 108 and concern 9: 'GPIO pins operate at 3.3 V and aren't 5 V tolerant'; PRT-014; circuits from DECISIONS D-016 F1 rev 3"}
 
 # ---------------------------------------------------------------------------------------------------------------
 # R9. Decoupling presence: the net of every listed supply pin must have at least one fitted capacitor to GND in the
@@ -544,7 +535,7 @@ supply_pins:
   U501:  {pins: [6], caps: {6: [C502]}, source: "ina228.md pin table row 6 VS (p.3). A3R2, 2 Dec 2026, CHANGED (made stricter): caps names C502 ('U501 VS bypass', B03_hub.yaml). Reason: the bypass C352 of the new follower U351 is on the same net in the same block and would stand in for a missing C502 (seed S15 was missed until this was added)"}
   U1001: {pins: [8], source: "tps56837.md pin table row 8 VIN (p.3)"}
   U1002: {pins: [6], source: "lm74700-q1.md section 2b (DBV) row 6 ANODE (p.3)"}
-  U1101: {pins: [8], source: "cat24c32.md pin table row 8 VCC (p.2)"}
+  # V6c (D-030): U1101 (HAT EEPROM, cat24c32.md row 8 VCC) REMOVED with the part
   U1401: {pins: [1], source: "tps2553.md pin table row 1 IN (p.4)"}
   U1501: {pins: [3], source: "sht40.md pin table row 3 VDD (p.17)"}
   U102:  {pins: [8], caps: {8: [C139]}, source: "A3R2, 2 Dec 2026: tlv7022.md pin table row 8 VCC (p.4); supplied from REGN (calcs/pack_isolation_a3.md revision 2 5.2); its own capacitor C139 is named (C120 on the same net does not count)"}
@@ -607,7 +598,11 @@ relations:
   - {between: R1208, a: U1201.4, b: U465.6, source: "V6: RIS_PROT from IS to the ADC input (p.77); ADS1115 AIN2 = pin 6 (ads1115.md p.3)"}
   - {between: C1201, a: U1201.15, b: U1201.1, min_uF: 0.022, source: "V6b, 2 Dec 2026 (critic 2026-12-02_v6_netlist M5): CVSGND 22 nF from VS (exposed pad) to the DEVICE GND pin, above RGND, not to board ground: Figure 54 (btg7016a-1epw.md p.77, confirmed on the rendered figure by the critic) and its table (p.78)"}
   - {between: R1025, a: U1004.6, b: U1001.1, source: "V6b, 2 Dec 2026 (critic 2026-12-02_v6_netlist H4): recovery timer RSTn to the Pi buck EN through R1025 (calcs/wake_timer.md section 3; tpl5010.md pin 6 row, p.4)"}
-  - {same: [U1004.4, U1003.6], source: "V6b: recovery timer DONE on the bus-A clock, the isolator's SCL2 (pca9306.md p.4): every bus-A access is a pet (tpl5010.md p.9; calcs/wake_timer.md section 1)"}
+  # V6c (D-030): the V6b row 'same: [U1004.4, U1003.6]' (DONE on the bus-A clock) is REPLACED by the two rows below (dedicated pet line)
+  - {between: R1026, a: J1001.13, b: U1004.4, source: "V6c, 2 Dec 2026 (D-030): timer DONE (tpl5010.md pin 4, p.4) from the pet line on J1001 circuit 13 (Pi GPIO26) through the series resistor R1026 (calcs/wake_timer.md sections 1, 6)"}
+  - {between: R1027, a: J1001.13, b: GND, source: "V6c: pet-line pull-down on the Pi side of R1026 (calcs/wake_timer.md section 6), as R429 / R459"}
+  - {same: [J1701.3, J1001.14], source: "V6c, 2 Dec 2026 (D-030): panel button contact 1 straight to the harness circuit that the harness carries to a J2 pad (refs/web/rpi/docs_raspberry-pi_power-button.txt line 30: a NO momentary switch bridging the two pads)"}
+  - {same: [J1701.4, J1001.15], source: "V6c: panel button contact 2 to the second J2 circuit, as above"}
   - {same: [U1004.1, U1005.5], source: "V6b: timer VDD from the TPS70933 OUT (tps709.md pin 5 row, p.3)"}
   - {same: [U1005.1, VLOAD], source: "V6b: the timer's LDO from VLOAD, so the timer is powered before the buck can start (calcs/wake_timer.md section 3)"}
   - {between: D1202, a: U465.6, b: PI_3V3, source: "V6b, 2 Dec 2026 (critic 2026-12-02_v6_netlist M5): the BAT54 clamp from the ADC node SL_IMON (ADS1115 AIN2, pin 6, ads1115.md p.3) to the ADS1115 supply PI_3V3 (starlink_hss.md section 6; B12_starlink.yaml D1202). Orientation: R11 / R21"}
@@ -815,6 +810,11 @@ default_build:
   - {ref: D301,   state: fitted,     source: "calcs/battery_side.md line 106 (SMDJ16A battery bus TVS); PRT-003"}
   - {ref: D1201,  state: fitted,     source: "B12_starlink.yaml D1201 role: 'negative clamp at the switch OUT pins' (V6b text; starlink_hss.md section 8 'kept')"}
   - {ref: D1204,  state: fitted,     source: "B12_starlink.yaml D1204 role: 'TVS on the Starlink output at J1201' (REL-005)"}
+  - {ref: D1701,  state: not_fitted, source: "V6c, 2 Dec 2026 (D-030): B17_ui.yaml D1701 role: ESD footprint on a J2 line, NOT FITTED until the J2 bench check (its 5 V stand-off and 100 nA leakage, pesd5v0s1bl.md Table 6 p.4, against J2 levels that are not published, raspberry_pi_5_power.md section 9)"}
+  - {ref: D1704,  state: not_fitted, source: "V6c: as D1701, on the second J2 line"}
+  - {ref: R1701,  state: fitted,     source: "V6c (D-030 keeps the LED from one Pi GPIO with its resistor): B17_ui.yaml R1701 role, the LED anode feed and the only limit on a harness short of J1701 pin 1 to ground (the Pi 3.3 V is never on the connector directly)"}
+  - {ref: R1703,  state: fitted,     source: "V6c: B17_ui.yaml R1703 role, BTN_LED gate pull-down (LED off with the Pi halted); also held by R2"}
+  - {ref: R1027,  state: fitted,     source: "V6c: B10_pi.yaml R1027 role, pet-line pull-down (no false pet with the Pi halted, calcs/wake_timer.md section 6); also held by R2"}
   - {ref: R1025,  state: fitted,     source: "V6b: B10_pi.yaml R1025 role: the recovery timer acts only through it ('REMOVE to disable the timer'); calcs/wake_timer.md section 4"}
   - {ref: D1202,  state: fitted,     source: "V6b, 2 Dec 2026 (critic 2026-12-02_v6_netlist M5, restores the row removed in V6): B12_starlink.yaml D1202 role 'SL_IMON clamp to PI_3V3, the ADS1115 supply'; calcs/starlink_hss.md section 6 (the IS node reaches 4.4 V and above in a fault: 'clamped')"}
   # V4, 2 Dec 2026: protection parts of the pack-isolation change that must be there (calcs/pack_isolation_a2.md 1.3 fragments; none is marked dnp there)
@@ -948,6 +948,15 @@ zener_clamps:
          source: "A3R2, 2 Dec 2026: the D105 row for the A2 NTC node (same part, same vz source: refs/datasheets/txt/bzt52c_diodes.txt line 114). Protects the node that feeds REGN through R144 (bq25756.md: REGN abs max 6 V, p.6) and both comparator inputs behind 47 k (tlv7022.md section 3, p.5: 7 V): the lower limit, 6 V, is used. calcs/pack_isolation_a3.md revision 2 5.3"}
 
 # ---------------------------------------------------------------------------------------------------------------
+# R24. Isolated nets (V6c, 2 Dec 2026, new rule). A net found from its anchor pin must hold exactly the listed member pins, plus pins of the listed
+# footprints only while those are NOT fitted. Any other pin (a fitted part, a rail, GND, a Pi GPIO) is a FAIL, and so is a member that is not on the net.
+# Used for the panel button's two lines to the Pi's J2 pads: J2's electrical details are not published, so nothing but the button's NO contact may sit on them.
+isolated_nets:
+  - {name: "panel button contact 1 to the Pi's J2 pad", anchor: J1701.3, members: [J1701.3, J1001.14], dnp_ok: [D1701.1],
+     source: "V6c, 2 Dec 2026 (D-030): refs/web/rpi/docs_raspberry-pi_power-button.txt line 30 ('a Normally Open (NO) momentary switch bridging the two pads'); J2 electrical details NOT FOUND (raspberry_pi_5_power.md section 9; rpi5.md concern 12); B17_ui.yaml header"}
+  - {name: "panel button contact 2 to the Pi's other J2 pad", anchor: J1701.4, members: [J1701.4, J1001.15], dnp_ok: [D1704.1], source: "V6c: as contact 1"}
+
+# ---------------------------------------------------------------------------------------------------------------
 # R14. Accepted open findings (critic M3). An entry is {line: "<start of a FAIL line, after 'FAIL '>", id: "<DECISIONS
 # or RISKS id that accepts it>", owner: "<who>"}, for example {line: "R6a [design] C801 ", id: "D-0xx", owner: "Adi"}. Exit code: 1 on any FAIL that is not accepted AND on any entry here that
 # no longer fires. Accepted findings stay listed in the output; this is not a waiver.
@@ -966,6 +975,7 @@ not_covered:
   - "Connector identity against the mix-up rule beyond R23 (V6b: R23 fails a non-pack connector a pack can reach that is the SAME part as a pack connector and only notes one of the same series; partial insertion, other pairs of non-pack connectors, keys: not checked), connector voltage rating, plating, terminal part numbers"
   - "Fuse voltage rating, interrupting rating and the fuse against what is behind it (F301 hot against the Starlink breaker maximum plus the Pi: critic H1; that table is asked of calcs/starlink_direct.md)"
   - "Whether a fallback works once used: the external charger on TP112 / TP203 (critic C1, STOP note), the TS option A levels with D105 below its knee (critic M2), the dish on the force-on jumper with no low-battery cut (critic M7)"
+  - "V6c: the J2 button lines: J2's pad voltages, pull-up and press timing are not published (raspberry_pi_5_power.md section 9); R24 holds the lines bare, it cannot check the button, the harness tail to J2 or the ESD footprints against J2 (bench check, B17_ui.yaml header)"
   - "TVS parts (stand-off, clamp) against the pins behind them: calcs/pv_input.md, battery_side.md and derating.py own them; R22 covers zeners only"
   - "Protection parts not named in default_build (the list there is what the block notes call out; a protection part missing from both the netlist and that list is not seen)"
   - "I2C pull-up value range on the Pi link (no sourced limit read; only bus A and the ID bus have one)"

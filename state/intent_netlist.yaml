@@ -292,14 +292,6 @@ components:
     - 2
     role: buck input loop ceramic, at Q101/Q102
     value: 4.7 uF 10% 100 V X7S 1210
-  C1101:
-    block: B10
-    note: 'our choice: the datasheet states no value (cat24c32.md pin 8 row)'
-    pins:
-    - 1
-    - 2
-    role: U1101 VCC decoupling
-    value: 100 nF 16 V X7R 0402
   C111:
     block: B1
     ds: state/datasheets/bulk_caps.md
@@ -686,13 +678,6 @@ components:
     - 1
     - 2
     role: U1501 VDD decoupling, at the pin (Figure 1, p.3)
-    value: 100 nF 16 V X7R 0402
-  C1701:
-    block: B17
-    pins:
-    - 1
-    - 2
-    role: button debounce capacitor, Pi side of R1704
     value: 100 nF 16 V X7R 0402
   C306:
     block: B3
@@ -1135,15 +1120,17 @@ components:
     role: low-capacitance USB ESD array on AM_DP, AM_DM and AM_VBUS, at J1401
   D1701:
     block: B17
+    dnp: true
     ds: state/datasheets/pesd5v0s1bl.md
     lcsc: C84374
-    note: 'ds field: CRITIC 2026-11-29 revision M8. Pins 1 = K1, 2 = K2 (pesd5v0s1bl.md section 2, Table 2 p.2): two diodes back to back, bidirectional, no polarity;
-      pin 1 on the line and pin 2 on GND is a free choice. Same for D1702, D1703'
+    note: 'ds field: CRITIC 2026-11-29 revision M8. Pins 1 = K1, 2 = K2 (pesd5v0s1bl.md section 2, Table 2 p.2): two diodes back to back, bidirectional, no polarity.
+      V6c: VRWM 5 V, VBR 5.5 V min, IRM 100 nA max at 5 V, Cd 45 pF max (Table 6 p.4) against a J2 pad voltage and pull-up that are NOT published (raspberry_pi_5_power.md
+      section 9): cannot be shown not to disturb J2, so not fitted (block header). Same for D1704'
     part: PESD5V0S1BL,315
     pins:
     - 1
     - 2
-    role: ESD diode on UI_BTN, at J1701
+    role: 'ESD diode footprint on PWRBTN_A (button contact 1, a J2 line), at J1701: NOT FITTED until the J2 bench check (V6c, D-030: OPEN)'
   D1702:
     block: B17
     ds: state/datasheets/pesd5v0s1bl.md
@@ -1162,6 +1149,17 @@ components:
     - 1
     - 2
     role: ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)
+  D1704:
+    block: B17
+    dnp: true
+    ds: state/datasheets/pesd5v0s1bl.md
+    lcsc: C84374
+    note: 'V6c: added as the second J2 line''s footprint (circuit 4 was GND before); same part and reasons as D1701'
+    part: PESD5V0S1BL,315
+    pins:
+    - 1
+    - 2
+    role: 'ESD diode footprint on PWRBTN_B (button contact 2, a J2 line), at J1701: NOT FITTED until the J2 bench check (V6c, D-030: OPEN)'
   D201:
     block: B2
     ds: state/datasheets/5.0smdj54ca.md
@@ -1369,16 +1367,21 @@ components:
       slot 6 covers the 14-circuit part only and must get this row). LCSC number and stock NOT LOOKED UP (TBD). WHY 20: the Pi drives eight lines itself (see the
       table) and 14 circuits hold only two free ones. Numbering as connectors.md slot 6 for the series: bottom row (board side) 1 to 10 from the right end seen into
       the mating face, top row 11 to 20, circuit k + 10 above circuit k (CONFIRM ON THE FOOTPRINT). Rules kept from the D-016 F1 rev 3 table: nothing above or below
-      a +5 V circuit (10 and 9 are empty under 20 and 19), the only row neighbour of +5 V is GND (18), three GND circuits, two +5 V circuits. Table: bottom 1 dock
-      1 charge enable (Pi GPIO17, header pin 11), 2 SDA (GPIO2, pin 3), 3 SCL (GPIO3, pin 5), 4 GND, 5 GND, 6 dock 2 charge enable (GPIO27, pin 13), 7 Starlink switch
-      IN (GPIO12, header pin 32, PWM-capable, as btg7016a-1epw.md pin 2 row proposes), 8 AudioMoth enable (GPIO23, pin 16), 9 and 10 empty; top 11 Pi 3.3 V (PI_3V3),
-      12 charger absorb line CHG_VABS (GPIO24, pin 18), 13 ID_SD (GPIO0, pin 27), 14 ID_SC (GPIO1, pin 28), 15 button BTN_N (GPIO26, pin 37), 16 button LED BTN_LED
-      (GPIO13, pin 33, PWM1), 17 Starlink switch DEN (GPIO22, pin 15), 18 GND, 19 and 20 +5 V. Pi GPIO numbers and header pins from rpi5.md section 1 table ([DOC-GPIO]);
-      the choice of GPIO is ours (none of GPIO0 to 3, 14, 15). The per-pin default pull of these GPIOs after reset is NOT ON FILE (rpi5.md: ''Most GPIOs have a default
-      pull applied'', per-pin table not in the page): every enable has its own 4.7 k pull-down sized against a pull-UP of 37 k minimum. With POWER_OFF_ON_HALT=1 the
-      halted Pi switches off all PMIC outputs (rpi5.md section 6, [DOC-BL]): PI_3V3 then falls and every enable reads low. If the owner drops the button (B17) and
-      the HAT EEPROM, 16 circuits are enough (9 Pi lines incl. PI_3V3, 3 GND, 2 +5 V, 2 empty) (ARCHITECTURE_V6.md). 2 x +5 V at 2.5 A each = 56 % of 4.5 A (connectors.md
-      slot 6, UF3-PS p.8): unchanged. Gold header needs gold terminals 43030-0002 (CON-010). No ESD parts on harness lines (inside the box; pca9306.md concern 7)'
+      a +5 V circuit (10 and 9 are empty under 20 and 19), the only row neighbour of +5 V is GND (18), three GND circuits, two +5 V circuits. Table (V6c, D-030):
+      bottom 1 dock 1 charge enable (Pi GPIO17, header pin 11), 2 SDA (GPIO2, pin 3), 3 SCL (GPIO3, pin 5), 4 GND, 5 GND, 6 dock 2 charge enable (GPIO27, pin 13),
+      7 Starlink switch IN (GPIO12, header pin 32, PWM-capable, as btg7016a-1epw.md pin 2 row proposes), 8 AudioMoth enable (GPIO23, pin 16), 9 and 10 empty; top
+      11 Pi 3.3 V (PI_3V3), 12 charger absorb line CHG_VABS (GPIO24, pin 18), 13 recovery-timer pet PI_TMR_PET (GPIO26, pin 37; V6c, was ID_SD), 14 panel button contact
+      1 PWRBTN_A (NOT a GPIO: to the Pi''s J2 pad, a separate two-wire tail of the harness; V6c, was ID_SC), 15 panel button contact 2 PWRBTN_B (to the other J2 pad;
+      V6c, was BTN_N), 16 button LED BTN_LED (GPIO13, pin 33, PWM1), 17 Starlink switch DEN (GPIO22, pin 15), 18 GND, 19 and 20 +5 V. The two J2 lines sit above the
+      two GND circuits 4 and 5; their row neighbours are the pet line (13) and the LED line (16): crosstalk from a PWM LED edge into J2 is a bench item (J2''s impedance
+      is not published). Pi GPIO numbers and header pins from rpi5.md section 1 table ([DOC-GPIO]); the choice of GPIO is ours (none of GPIO0 to 3, 14, 15). The per-pin
+      default pull of these GPIOs after reset is NOT ON FILE (rpi5.md: ''Most GPIOs have a default pull applied'', per-pin table not in the page): every enable has
+      its own 4.7 k pull-down sized against a pull-UP of 37 k minimum. With POWER_OFF_ON_HALT=1 the halted Pi switches off all PMIC outputs (rpi5.md section 6, [DOC-BL]):
+      PI_3V3 then falls and every enable reads low. COUNT (V6c): 9 Pi GPIO lines (2 I2C, 2 dock enables, Starlink IN and DEN, AudioMoth, absorb, LED) + the pet GPIO
+      + PI_3V3 + 2 J2 lines + 3 GND + 2 +5 V = 18, plus the 2 empty circuits under +5 V = 20; the family comes in even counts 2 to 24 (UF3-RA p.1 chart, refs/datasheets/txt/molex_sd-43045_microfit_ra_header.txt),
+      so 20 is the smallest that keeps the empty-under-5 V rule, and the pet line costs no extra circuit (without it: 17 + 2 = 19, still a 20). 2 x +5 V at 2.5 A
+      each = 56 % of 4.5 A (connectors.md slot 6, UF3-PS p.8): unchanged. Gold header needs gold terminals 43030-0002 (CON-010). No ESD parts on harness lines (inside
+      the box; pca9306.md concern 7)'
     part: Molex 43045-2001
     pins: 20
     role: 'Pi harness header, 20 circuits, right angle (V6: was 14)'
@@ -1471,14 +1474,15 @@ components:
     ds: state/datasheets/connectors.md
     lcsc: C189892
     note: 'D-014: 6 circuits so the plug cannot fully mate with the 4-circuit env header or the 5-circuit AudioMoth header (connectors.md section 14 proposal 1).
-      CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). Circuits 1 to 4 keep the decided order. The block has one LED line pair only, so
-      there are no separate LED lines to put on 5 and 6: both are in nc. Part number from the GH sheet''s top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3;
-      connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2,
-      p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file.
-      LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C189892, JST, JLC stock 5,531 (Extended).'
+      CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). V6c (D-030): circuit 4 is no longer GND but the button''s second contact, so neither
+      contact is tied to board ground (J2''s ground pad is not published). Part number from the GH sheet''s top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3;
+      connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), AWG 30 to 26 wire, 50 V, 7.3 mm mated. No. 1 circuit is at one end
+      of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number PROPOSED
+      2026-11-30 (state/OPEN_PARTS.md section 8): C189892, JST, JLC stock 5,531 (Extended).'
     part: BM06B-GHS-TBT
     pins: 6
-    role: 'panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND, 5 and 6 not used'
+    role: 'panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact 1 (to J2 via J1001.14), 4 button contact 2 (to J2 via J1001.15), 5 and 6
+      not used'
     value: JST GH 6 circuits, top entry, SMT, 1.25 mm pitch
   J201:
     block: B2
@@ -2177,6 +2181,25 @@ components:
     - 2
     role: 'U1004 RSTn to the Pi buck EN (PI_5V_EN): limits the C1018 discharge current into RSTn; REMOVE to disable the timer (bring-up, REL-006)'
     value: 1.50k 1% 0603
+  R1026:
+    block: B10
+    note: 'calcs/wake_timer.md section 6: at most 3.17 mA into the clamp (5 mA row, tpl5010.md p.5; 80 % = 4 mA); no DC current in normal use (DONE is a CMOS input),
+      so the DONE high level is the Pi''s VOH min 2.9 V against VIH 0.7 x VDD max 2.33 V (p.6)'
+    pins:
+    - 1
+    - 2
+    role: 'pet-line series resistor, PI_TMR_PET (Pi GPIO26) to U1004 DONE: limits the current into DONE''s input clamp when the timer is unpowered and the Pi drives
+      high (V6c)'
+    value: 1.00k 1% 0402
+  R1027:
+    block: B10
+    note: 'as every Pi line (rules.yaml max_pulldown_ohm 5.34 k): 0.44 V against the Pi pad pull-up bound 93.6 uA, under DONE VIL 0.3 x VDD min 0.98 V (tpl5010.md
+      p.6; calcs/wake_timer.md section 6). On the Pi side of R1026, so it does not divide the high level. Costs 0.7 mA only while GPIO26 is high (a short pet pulse)'
+    pins:
+    - 1
+    - 2
+    role: 'PI_TMR_PET pull-down on the Pi line (Pi GPIO26): DONE held low with the Pi halted, off or booting (V6c)'
+    value: 4.7k 1% 0402
   R103:
     block: B1
     pins:
@@ -2236,31 +2259,6 @@ components:
     - 2
     role: 'FB RTOP, CHG_BAT to FB (CRITIC 2026-11-29 revision L1: the text said VBAT_SYS; the net was already CHG_BAT)'
     value: 249k 0.1% 0805
-  R1101:
-    block: B10
-    note: '''required 3.9K ohm pull-up resistors to 3.3V'' (HAT+ spec p.6, p.13; hat_plus.md 4.1)'
-    pins:
-    - 1
-    - 2
-    role: ID_SD pull-up to PI_3V3
-    value: 3.9k 1% 0402
-  R1102:
-    block: B10
-    note: HAT+ spec p.6, p.13
-    pins:
-    - 1
-    - 2
-    role: ID_SC pull-up to PI_3V3
-    value: 3.9k 1% 0402
-  R1103:
-    block: B10
-    note: '''pulled-up to 3.3V with a 1K ohm resistor'' (HAT+ spec p.8; hat_plus.md 4.3). Must be stiff: WP pull-down sinks up to 120 uA, anything above 8.25 k is
-      not guaranteed to reach VIH (cat24c32.md section 8, p.4)'
-    pins:
-    - 1
-    - 2
-    role: 'WP pull-up to PI_3V3: array write-protected unless TP1101 is pulled low'
-    value: 1k 1% 0402
   R111:
     block: B1
     pins:
@@ -2785,20 +2783,6 @@ components:
     - 2
     role: 'BTN_LED gate pull-down: LED OFF with the Pi off, halted, booting or unplugged (Pi GPIO13)'
     value: 4.7k 1% 0402
-  R1704:
-    block: B17
-    pins:
-    - 1
-    - 2
-    role: button series resistor, connector to the Pi line BTN_N
-    value: 1k 1% 0402
-  R1705:
-    block: B17
-    pins:
-    - 1
-    - 2
-    role: BTN_N pull-up to PI_3V3 (Pi GPIO26)
-    value: 10k 1% 0402
   R201:
     block: B2
     pins:
@@ -3126,12 +3110,6 @@ components:
     pins:
     - 1
     role: test point GND at the charger, scope ground
-  TP1101:
-    block: B10
-    note: HAT+ spec p.8 (hat_plus.md 4.3). Must stay reachable after conformal coating (cat24c32.md concern 7)
-    pins:
-    - 1
-    role: 'write-enable test pad on WP: drive low to program the EEPROM'
   TP111:
     block: B1
     note: 'CRITIC 2026-11-29 revision M10: was a 1-pin test point, which is not a load terminal (D-016 F7). Pad size and copper width are set at layout; no datasheet
@@ -3373,9 +3351,9 @@ components:
     ds: state/datasheets/tpl5010.md
     lcsc: C473912
     note: 'Pins (tpl5010.md section 2, p.4): 1 VDD, 2 GND, 3 DELAY/M_RST, 4 DONE, 5 WAKE (unused output), 6 RSTn (open drain). Interval 6389 to 7115 s with R1024
-      (calc section 2); never cuts within 1.77 h of a pet, always within 3.95 h (p.9, p.10). DONE = bus-A clock: any bus-A access by the Pi is a pet (low-to-high
-      edge, p.9). RSTn low 320 ms typ (no min / max, p.6): bench that it restarts a halted Pi 5. Supplied from VLOAD through U1005 so that it is powered before the
-      buck can start (an unpowered RSTn would clamp EN, p.5). JLC stock 117,713 (Extended)'
+      (calc section 2); never cuts within 1.77 h of a pet, always within 3.95 h (p.9, p.10). DONE = V6c: the dedicated pet line PI_TMR_PET (Pi GPIO26, J1001 circuit
+      13) through R1026; a low-to-high edge is a pet (p.9). V6b had it on the bus-A clock. RSTn low 320 ms typ (no min / max, p.6): bench that it restarts a halted
+      Pi 5. Supplied from VLOAD through U1005 so that it is powered before the buck can start (an unpowered RSTn would clamp EN, p.5). JLC stock 117,713 (Extended)'
     part: TPL5010DDCR
     pins: 6
     role: 'Pi recovery timer, TPL5010 watchdog: RSTn pulls the Pi buck EN low when the Pi has not touched bus A within its interval (V6b, agent''s pick, needs Adi)'
@@ -3415,15 +3393,6 @@ components:
     part: INA228AIDGSR
     pins: 10
     role: 'charge monitor: shunt = the 1 mohm link JP101 (Kelvin taps), bus voltage = CHG_BUS. I2C 0x41 (A1 = GND, A0 = VS)'
-  U1101:
-    block: B10
-    ds: state/datasheets/cat24c32.md
-    lcsc: C81193
-    note: 'SOIC-8. The datasheet prints only pin 1; pins 2 to 8 follow the p.1 drawing by position (cat24c32.md concern 6): check the symbol by position (A0, A1,
-      A2, VSS down the left; VCC, WP, SCL, SDA down the right). Address 0x50 = Standard class (i2c_map.md bus B)'
-    part: CAT24C32WI-GT3
-    pins: 8
-    role: HAT+ ID EEPROM on ID_SD / ID_SC, powered from the Pi's 3.3 V
   U1201:
     block: B12
     ds: state/datasheets/btg7016a-1epw.md
@@ -3898,15 +3867,6 @@ nets:
     - J1001.16
     - Q1701.G
     - R1703.1
-    v: 3.3
-  BTN_N:
-    class: signal
-    note: 'Pi GPIO26 (J1001.15): panel button, pull-up R1705 to PI_3V3 in B17'
-    pins:
-    - J1001.15
-    - R1704.2
-    - R1705.1
-    - C1701.1
     v: 3.3
   CHG_ACN:
     class: analog-sense
@@ -4626,11 +4586,7 @@ nets:
     - TP1001.2
     - U1003.1
     - C1014.2
-    - U1101.1
-    - U1101.2
-    - U1101.3
-    - U1101.4
-    - C1101.2
+    - R1027.2
     - R1206.2
     - C1202.2
     - C1203.2
@@ -4657,13 +4613,12 @@ nets:
     - J1402.4
     - U1501.4
     - C1501.2
-    - J1701.4
     - Q1701.S
     - R1703.2
-    - C1701.2
     - D1701.2
     - D1702.2
     - D1703.2
+    - D1704.2
     v: 0
   HUB_INN:
     class: analog-sense
@@ -4718,7 +4673,6 @@ nets:
     - U465.10
     - U1003.6
     - R1012.1
-    - U1004.4
     - U1501.2
     v: 3.3
   I2C_A_SDA:
@@ -5012,10 +4966,11 @@ nets:
   PI_3V3:
     class: power
     i: 0.05
-    note: 'the Pi 5''s own 3.3 V from the harness (J1001 circuit 11). V6: shared; supplies U501, U103 (INA228), U465 (ADS1115), U1501 (SHT40), U1101 (HAT EEPROM),
-      the bus-A pull-ups R1011 / R1012, the charger INT / STAT / PG pull-ups, the wing NTC pull-ups, the button pull-up and LED feed, the AudioMoth FAULT pull-up,
-      the Starlink sense clamp and force-on jumper. OFF whenever the Pi is halted or off. i = 0.05 A ASSUMED (about 5 mA of ICs and pull-ups plus up to about 20 mA
-      for the button LED, value TBD); the load the Pi allows on its header 3.3 V pins is NOT FOUND (hat_plus.md section 9, rpi5.md section 4)'
+    note: 'the Pi 5''s own 3.3 V from the harness (J1001 circuit 11). V6: shared; supplies U501, U103 (INA228), U465 (ADS1115), U1501 (SHT40), the bus-A pull-ups
+      R1011 / R1012, the charger INT / STAT / PG pull-ups, the wing NTC pull-ups, the button LED feed (V6c: the HAT EEPROM U1101 and the button pull-up are removed),
+      the AudioMoth FAULT pull-up, the Starlink sense clamp and force-on jumper. OFF whenever the Pi is halted or off. i = 0.05 A ASSUMED (about 5 mA of ICs and pull-ups
+      plus up to about 20 mA for the button LED, value TBD); the load the Pi allows on its header 3.3 V pins is NOT FOUND (hat_plus.md section 9, rpi5.md section
+      4)'
     pins:
     - R123.2
     - R124.2
@@ -5032,11 +4987,6 @@ nets:
     - U465.7
     - C469.1
     - J1001.11
-    - U1101.8
-    - C1101.1
-    - R1101.1
-    - R1102.1
-    - R1103.1
     - U1003.2
     - R1009.1
     - R1010.1
@@ -5048,7 +4998,6 @@ nets:
     - U1501.3
     - C1501.1
     - R1701.1
-    - R1705.2
     v: 3.3
   PI_5V_ANODE:
     class: power-high
@@ -5146,31 +5095,6 @@ nets:
     - JP1001.2
     - R1022.1
     v: 26.0
-  PI_ID_SC:
-    class: signal
-    note: 'J1001 circuit 14 (V6 table; before V6: circuit 11 of the D-016 F1 rev 3 table) (CRITIC 2026-11-29 revision H4, was 7: under +5 V). Now on circuit 11; circuit
-      12 beside +5 V is GND (D-016 F1 rev 3). No test point, nothing else (HAT+ spec p.6)'
-    pins:
-    - J1001.14
-    - U1101.6
-    - R1102.2
-    v: 3.3
-  PI_ID_SD:
-    class: signal
-    note: 'J1001 circuit 13 (V6 table; before V6: circuit 10 of the D-016 F1 rev 3 table) (CRITIC 2026-11-29 revision H4, was 6: under +5 V). No test point, nothing
-      else (HAT+ spec p.6)'
-    pins:
-    - J1001.13
-    - U1101.5
-    - R1101.2
-    v: 3.3
-  PI_ID_WP:
-    class: signal
-    pins:
-    - U1101.7
-    - R1103.2
-    - TP1101.1
-    v: 3.3
   PI_ISO_EN:
     class: signal
     pins:
@@ -5252,6 +5176,21 @@ nets:
     - U1004.3
     - R1024.1
     v: 3.33
+  PI_TMR_DONE:
+    class: signal
+    note: 'V6c: U1004 DONE behind R1026 1.00 k'
+    pins:
+    - R1026.2
+    - U1004.4
+    v: 3.3
+  PI_TMR_PET:
+    class: signal
+    note: 'V6c: Pi GPIO26 (header pin 37, rpi5.md section 1 table), J1001 circuit 13; pull-down R1027 on the line. A low-to-high edge is a pet (tpl5010.md p.9)'
+    pins:
+    - J1001.13
+    - R1026.1
+    - R1027.1
+    v: 3.3
   PI_TMR_RST:
     class: signal
     note: open-drain RSTn; its pull-up is the EN divider through R1025
@@ -5350,6 +5289,24 @@ nets:
     - D202.K
     - D203.A
     v: 14
+  PWRBTN_A:
+    class: signal
+    note: 'V6c: panel button contact 1, J1701.3 (B17) to J1001.14 (B10), then by the harness to one of the Pi''s J2 pads. No fitted part on it but the button. v =
+      5.3 V ASSUMED: J2''s voltage is NOT published (raspberry_pi_5_power.md section 9); taken as the highest the Pi carries, its 5 V input (+5V_PI 5.3 V). Bench
+      check B-J2'
+    pins:
+    - J1001.14
+    - J1701.3
+    - D1701.1
+    v: 5.3
+  PWRBTN_B:
+    class: signal
+    note: 'V6c: panel button contact 2, J1701.4 (B17) to J1001.15 (B10), on to the other J2 pad. As PWRBTN_A'
+    pins:
+    - J1001.15
+    - J1701.4
+    - D1704.1
+    v: 5.3
   SL_DAMP:
     class: signal
     note: between the two unfitted damping parts
@@ -5459,13 +5416,6 @@ nets:
     - TP1201.1
     - TP1202.1
     v: 26.0
-  UI_BTN:
-    class: signal
-    pins:
-    - J1701.3
-    - R1704.1
-    - D1701.1
-    v: 3.47
   UI_LED_A:
     class: signal
     pins:
