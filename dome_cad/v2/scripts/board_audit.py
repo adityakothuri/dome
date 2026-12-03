@@ -40,7 +40,7 @@ outer = top_face.outerWire()
 pts = [(XB(v.X), YB(v.Y)) for v in outer.Vertices()]
 cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
 area = round(top_face.Area(), 0)
-out = dict(status="FROZEN 1 Dec 2026 (v5). Changes only by a request to the enclosure session, which rebuilds and re-runs kit.py --V and this audit before the number is used. CAD only, nothing built", frame="Xb = enclosure x + 87, Yb = enclosure y + 54.5; Xb 0 = right end seen from behind the dish, Yb 0 = the band's lower edge (toward the packs); heights above the board's top face",
+out = dict(status="FINAL 3 Dec 2026: rebuilt to the PCB session's FINAL_HANDOFF (round 25, band depth 95, posts S1..S14, rests R1..R3, final headers). Changes only by a request to the enclosure session. CAD only, nothing built", frame="Xb = enclosure x + 87, Yb = enclosure y + 54.5; Xb 0 = right end seen from behind the dish, Yb 0 = the band's lower edge (toward the packs); heights above the board's top face",
            board=dict(t=1.6, area_mm2=area, bbox_xb=[XB(bb.xmin), XB(bb.xmax)], bbox_yb=[YB(bb.ymin), YB(bb.ymax)], room_over=ROOM, room_under=3.5, sides="parts on the top (lid) side only"))
 # ordered outline: walk the wire's edges
 edges = outer.Edges()
@@ -103,16 +103,27 @@ if plugs is not None:
                     hit[f"{n} at {back:.0f} mm back"] = round(v, 1)
     out["plug_travel"] = dict(direction="-Yb (pulled back toward the packs, over the Pi)", checked_mm=[6, 12, 18], blocked_by=hit)
     check("the lower-edge plugs have 18 mm of clear travel over the Pi", not hit, json.dumps(hit) if hit else "clear")
+pp = P.get("ref_cab_plug_pi_harness")                # J1001 on the left leg's inner edge: its plug slides in along +Xb
+if pp is not None:
+    hit = {}
+    for back in (6.0, 12.0, 18.0):
+        mv = pp.translate(V(-back, 0, 0))
+        for n, s in P.items():
+            if (n.startswith(("ref_pi_", "ref_nvme", "ref_standoffs", "A_base", "ref_A0", "ref_A1")) or n == "ref_board") and not n.endswith(("_leads", "pi_post")):
+                v = vol(mv, s)
+                if v > 0.5:
+                    hit[f"{n} at {back:.0f} mm back"] = round(v, 1)
+    out["plug_travel_pi_harness"] = dict(direction="-Xb (pulled back toward the Pi)", checked_mm=[6, 12, 18], blocked_by=hit)
+    check("the Pi harness plug (J1001) has 18 mm of clear travel", not hit, json.dumps(hit) if hit else "clear")
+D = round(YB(bb.ymax), 2)
 out["rules"] = [
-    "Outline: use outline_edges_xb_yb as drawn. Band Xb 0..174, Yb 0..94, with notches in its top edge (Yb 86..94) at Xb 0..21.1, 25..35.4, 138.6..149 and 152.9..174 for the lid and hinge bosses; a leg each side of the Pi (Xb -16..27 and 147..190, Yb -60..0); PV overhang (Xb -22..-16, Yb -10..0.5); 10 mm side strips (right: Xb -10..0, Yb 24..70; left: Xb 174..184, Yb 0.5..22 and 39.5..70; the gap is where the AudioMoth lead comes up); the band corner Xb 0..2.6, Yb 0..24 is cut away for the PV plug.",
-    "Pi (moved 5 mm on 1 Dec): board Xb 50..135, Yb -60..-4, its top 3.5 mm below this board's top face; socket block Xb 47..68; 40-pin row Xb 78..126.9, Yb -58.1..-54.9; heat post Xb 96..113, Yb -42..-27 (bonded to the lid). Lower plug stretch Xb 68.5..147. Left leg inner edge usable for a plug facing -Xb at Yb -52..-1. Pi's own plug room Xb 27.5..47 (19.5 mm).",
-    "Edge clearances already in the outline: 1.0 mm to every boss, 1.4 mm to the top wall, 1.8 mm to the side bosses. Do not grow the outline without asking the enclosure session.",
-    f"Part height: {ROOM} mm from the board top to the lid; keep parts to 15.5. Under the MC4 pins (Xb -10..-7.9, Yb 30..59) and the button leads (Xb 181..184, Yb 62..66) keep parts under 3 mm.",
-    "Underside: 3.5 mm clear except on the screw posts (7 mm round, listed in screw_posts). Pin stick-out up to 2.0 mm is safe everywhere else; the AudioMoth socket's strain relief is 2.1 mm under the board at Xb 171..174, Yb 27.5..33.5.",
-    "Screws: M3 into heat-set inserts (14 drawn, the PCB session's working pattern of 1 Dec) in the posts; 3.4 mm holes; keep a 7 mm circle free of parts and outer-layer copper (or make it a grounded pad on purpose). The positions can move if the layout needs it: send the new list and the enclosure moves the posts.",
-    "Plugs: five lower-edge headers (battery 1, battery 2, dock R, dock L, Starlink) face -Yb between Xb 68.5 and 147 and the Pi harness header is on the left leg inner edge; plugs slide in over the Pi (18 mm of travel checked for the lower edge). PV header on the right leg top edge, mating +Yb. AudioMoth and button headers near the left end (drawn at Xb 161..168, Yb 27.5..33.5 and 61..67). These positions are stand-ins: the board session fixes the real ones and the enclosure re-routes the leads.",
-    f"Heat: the lid is 2 mm aluminium, {ROOM} mm above the board. Anything that needs the lid as a heat sink needs a post or pad stack of that height; say where and the enclosure adds it. The Pi has its own 17 x 17 post bonded to the lid.",
-    "Assembly order checked in CAD: board lowers straight in, every screw reachable with a straight driver, plugs go in after the board, packs last.",
+    f"Outline: use outline_edges_xb_yb as drawn. Band Xb 0..174, Yb 0..{D}, notches in its top edge (Yb {D - 8}..{D}) for the lid and hinge bosses; a leg each side of the Pi (Xb -16..27 and 147..190, Yb -60..0); PV overhang (Xb -22..-16, Yb -10..0.5); 10 mm side strips (right: Xb -10..0, Yb 24..70; left: Xb 174..184, Yb 0.5..22 and 39.5..70; the gap is where the AudioMoth lead comes up); the band corner Xb 0..2.6, Yb 0..24 is cut away for the PV plug.",
+    "Screws and rests: the 14 posts and 3 rests in screw_posts are the PCB session's FINAL S1..S14 and R1..R3 (3 Dec). M3 into heat-set inserts; 3.4 mm holes; 7 mm circle free of parts on both sides.",
+    "Headers (FINAL_HANDOFF round 25): J201 PV mating +Yb on the right leg; J401, J1201, J301, J321, J431 on the lower edge mating -Yb, plugs slide in over the Pi (18 mm travel checked); J1001 Pi harness (Micro-Fit 20) on the left leg's inner edge mating -Xb (18 mm travel checked); GH top-entry J101, J102, J402, J432, J1701, J1401, J1402 with their leads drawn. J1201's VH plug is modelled as the Mini-Fit keep-out, 11 high (VHR-2N outline not on file).",
+    f"Part height: {ROOM} mm from the board top to the lid; keep parts to 15.5. Under the MC4 pins (Xb -10..-7.9, Yb 30..59) and the button leads keep parts under 3 mm.",
+    "Underside: nothing under the board except the posts and rests. The AudioMoth socket's strain relief is 2.1 mm under the board at Xb 171..174, Yb 27.5..33.5.",
+    f"Heat: the lid is 2 mm aluminium, {ROOM} mm above the board. The Pi has its own 17 x 17 post bonded to the lid.",
+    "Panel button: lead from J1001 to the Pi 5's J2 pads, soldered; J2's place on the Pi is assumed in the CAD.",
     "Not verified: any real part, the board's stiffness between posts, heat. CAD only."]
 (V2 / "pcb_envelope" / "board_envelope_v5.json").write_text(json.dumps(out, indent=1))
 print("area", area, "room over", ROOM, "under zones", len(uz), "over zones", len(oz), "FAILS", FAILS)

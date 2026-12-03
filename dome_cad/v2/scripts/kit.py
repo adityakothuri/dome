@@ -46,7 +46,7 @@ VAR_V = "--V" in FLAGS or VAR_W                           # variant of U: wing p
 VAR_U = "--U" in FLAGS or VAR_V                           # variant: two LF-H packs flat in A instead of the bar, U-shaped board with a leg each side of the Pi (Adi, 30 Nov)
 NAME = "kitW" if VAR_W else "kitV" if VAR_V else "kitU" if VAR_U else "kit"
 A_HALF = 115.8 if VAR_U else 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
-BRD_DEPTH = (50.0 if "--W" in FLAGS else 94.0 if ("--U" in FLAGS or "--V" in FLAGS) else 97.0)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
+BRD_DEPTH = (50.0 if "--W" in FLAGS else 95.0 if "--V" in FLAGS else 94.0 if "--U" in FLAGS else 97.0)   # V: 95, the PCB session's FINAL (round 25, 3 Dec; 94 put post S5 on the battery monitor)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5 - (1.6 if (VAR_V and not VAR_W) else 0.0)   # V: 1.6 mm more at the bottom for the lid's hook lip (critic S1, 1 Dec)
 LIP = dict(root=1.9, land=2.3, gap=0.15)          # bottom wall 4.2 thick: the outer 1.9 carries a 45 degree lip over the lid's bevelled edge, the inner 2.3 is the gasket land
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
@@ -130,6 +130,15 @@ if VAR_U:                                        # provisional pattern for the U
         BRD_SCREWS += [_B(71.5, 31.5), _B(183.5, -8.0), _B(107.0, 29.5)]   # PCB session's working pattern of 1 Dec (rounds 16b, 17): not final
         BRD_SCREWS = [_B(6.5, 28.0) if q == _B(3.5, 22.0) else _B(170.5, 12.0) if q == _B(170.5, 22.0) else q for q in BRD_SCREWS]
     BRD_RESTS = []
+    if VAR_V and not VAR_W:                      # PCB session FINAL, round 25 (3 Dec, ~/dome-a-pcb/state/placement/FINAL_HANDOFF.md): its 14 posts S1..S14 and three rests under headers
+        BRD_SCREWS = [_B(*q) for q in ((179.7, 44.5), (-5.0, 66.0), (170.5, BRD_DEPTH - 14.0), (40.0, BRD_DEPTH - 3.5), (122.75, 91.75), (87.0, BRD_DEPTH - 3.5), (-12.5, -56.5),
+                                       (23.5, -56.5), (150.5, -56.5), (186.5, -56.5), (66.3, 33.0), (183.5, -8.0), (105.09, 29.5), (14.2, 14.0))]
+        BRD_RESTS = [_B(*q) for q in ((128.34, 20.25), (141.6, 28.25), (-4.71, -10.75))]
+# PCB session FINAL headers (courtyards, Xb0, Xb1, Yb0, Yb1). Lower edge: plug from -Yb, mating face at Yb0. Pi harness J1001: plug from -Xb, face at Xb0. Small GH headers: top entry
+HDR = dict(dockR=(71.55, 77.95, 3.0, 25.25), star=(89.75, 98.61, 4.80, 22.05), bat1=(108.74, 119.0, 3.0, 25.25), bat2=(129.34, 139.6, 3.0, 25.25), dockL=(140.6, 147.0, 3.0, 25.25),
+           pi=(151.5, 165.17, -51.5, -16.34), pv=(-12.21, 2.6, -24.75, 0.5))
+HDR_SMALL = dict(ntcA1=(99.74, 106.7, 1.0, 7.6), ntcA2=(120.59, 127.55, 1.0, 7.6), ntcR=(60.42, 67.38, 4.72, 11.32), ntcL=(152.52, 159.48, 4.97, 11.57), button=(155.0, 166.96, 79.2, 85.8),
+                 am_in=(167.55, 178.25, -5.6, 1.0), am_pi=(150.75, 163.95, -5.6, 1.0))
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
            nose_x=(19.0, 41.0), nose_y=(-3.0, 12.5), arm=(19.5, 46.0, -48.5, -42.0), relief=1.8, screws=[(51.5, -38.0), (77.0, -87.0)])
@@ -382,13 +391,14 @@ def main():
     for (x, y) in pi_holes:
         base = base.fuse(cyl((x, y, 1.0), (0, 0, 1), 3.4, PV.PI_D0 + PI_RISE - 1.0)).cut(cyl((x, y, PV.PI_D0 + PI_RISE + 0.01), (0, 0, -1), 1.6, 4.6))       # M2.5 x 4 insert; the boss reaches down into a hole in the latch plate
     brd_posts = list(BRD_SCREWS)
+    rest_solids = []
     for (x, y) in BRD_RESTS:
         over_tunnel = abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and y > PV.TUNNEL["y0"] - WALL - 2.5
         z0 = PV.TUNNEL["top"] + 0.5 if over_tunnel else -60.0
-        base = base.fuse(grow(cyl((x, y, z0), (0, 0, 1), 2.0, BRD_D0 - z0)))
+        rest_solids.append(grow(cyl((x, y, z0), (0, 0, 1), 2.0, BRD_D0 - z0)))     # fused after the rails: R1 and R2 stand in the rail band and OCC split the base when the rails went on after them
     for (x, y) in brd_posts:
         zp0 = PV.TUNNEL["top"] + 0.5 if (abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and PV.TUNNEL["y0"] - WALL - 2.5 < y < 10.0) else -60.0     # a post over the plug tunnel stands on its roof
-        base = base.fuse(grow(cyl((x, y, zp0), (0, 0, 1), 3.5, BRD_D0 - zp0))).cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
+        rest_solids.append(grow(cyl((x, y, zp0), (0, 0, 1), 3.5, BRD_D0 - zp0)))     # posts too go on after the rails (S14 and R2 stand in the rail band), holes after all posts (S1 straddles the flat step's edge)
         fix[f"screw_brd_{len(fix)}"] = cyl((x, y, BRD_D0 + 1.6), (0, 0, 1), 2.8, 2.0)
     if VAR_U:                                                     # packs sit on a floor thinned to 1.6 mm, as in the wings; a 1.2 mm rib keeps them apart
         pocket = box(BAT["x"][0] - 1.3, BAT["x"][1] + 1.3, BAT["y"][0] - 0.9, BAT["y"][1] + 0.9, -60, 60).cut(PV.keepout(1.6, 0.0)).intersect(box(-400, 400, -400, 400, -60, BAT["d"][0] + 1.0))
@@ -457,6 +467,10 @@ def main():
             base = base.cut(box(a0, a1, ar[2] - 1.0, ar[3] + 1.0, PLATE - 0.5, PLATE + V41["relief"]))                    # room for each latch arm to lift
             for (x, y) in V41["screws"]:
                 base = base.fuse(cyl((sx * x, y, PLATE + 0.05), (0, 0, 1), 3.6, FLOOR + 4.0)).cut(cyl((sx * x, y, PLATE - 0.1), (0, 0, 1), 2.0, 5.9))   # M3 insert from the dish side
+    for q in rest_solids:                                             # board rests and posts (see above), then the posts' insert holes
+        base = base.fuse(q)
+    for (x, y) in brd_posts:
+        base = base.cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
     base = one(base.clean(), "A base")
     lid = lid.clean()
 
@@ -555,7 +569,7 @@ def main():
         bar = {}
         for i, pk in enumerate(PACKS):
             bar.update({k.replace("__", f"__A{i}_", 1): v for k, v in KR.lfh_pack(pk, BAT["d"][0], 1).items()})
-        brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN, cuts=BRD_CUTS)
+        brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN, cuts=BRD_CUTS, hdr=HDR if (VAR_V and not VAR_W) else None)
         globals()["BRD_AREA"] = brd["pcbblack__board"].Volume() / 1.6
         brd.update({k: pi_tf(v) for k, v in KR.pi_post(PI_DY, PV.PI_D0, A_IN - PI_RISE).items()})
     else:
@@ -571,7 +585,7 @@ def main():
     cab = {}
     if VAR_V and not VAR_W:
         cab = KR.cables_u4(dict(t=BRD_D0 + 1.6, ylow=BRD["y"][0], a_half=A_HALF, wall=WALL, port_d=PORT_D, port_y=PORT_Y, port_l=PORT_L, dock=(DOCK["y"][0], DOCK["y"][1], DOCK["d"]),
-                                tunnel_y0=PV.TUNNEL["y0"] - WALL, pack_top=BAT["y"][1], rise=PI_RISE, usb_d=USB_D, pi_dx=PI_SHIFT - 23.0))
+                                tunnel_y0=PV.TUNNEL["y0"] - WALL, pack_top=BAT["y"][1], rise=PI_RISE, usb_d=USB_D, pi_dx=PI_SHIFT - 23.0, hdr=HDR, hdr_small=HDR_SMALL))
         refs.update({k.replace("__", "__cab_", 1): v for k, v in cab.items()})
     inner["battery"] = bar["blue__bar_pack"] if not VAR_U else KR.fuse([v for k, v in bar.items() if "lfh_pack" in k])
     t = BRD_D0 + 1.6
@@ -581,13 +595,16 @@ def main():
         for l in LEGS:
             envelope = envelope.fuse(box(l["x"][0], l["x"][1], l["y"][0], l["y"][1], BRD_D0, A_IN))
         occupied.append(envelope)
-        dsx, dsy, dsz = 45.0, 35.0, 5.0
+        dsz = 5.0
         found = None
-        for cy_ in range(-60, -130, -4):
-            for cx_ in range(-40, 44, 4):
-                cand = box(cx_ - dsx / 2, cx_ + dsx / 2, cy_ - dsy / 2, cy_ + dsy / 2, A_IN - dsz, A_IN - 0.01)
-                if all(BA.vol_common(cand.translate(V(0, 0, -0.5)), q) < 0.01 for q in occupied):
-                    found = (cx_, cy_)
+        for dsx, dsy in ((45.0, 35.0), (35.0, 45.0)):                # either way round (final board: the right dock lead now drops over the Pi's middle)
+            for cy_ in range(-60, -130, -2):
+                for cx_ in range(-40, 44, 2):
+                    cand = box(cx_ - dsx / 2, cx_ + dsx / 2, cy_ - dsy / 2, cy_ + dsy / 2, A_IN - dsz, A_IN - 0.01)
+                    if all(BA.vol_common(cand.translate(V(0, 0, -0.5)), q) < 0.01 for q in occupied):
+                        found = (cx_, cy_)
+                        break
+                if found:
                     break
             if found:
                 break
@@ -601,7 +618,7 @@ def main():
                 clips = c if clips is None else clips.fuse(c)
             refs["black__desiccant_clips"] = clips
             DESICCANT_AT = found
-        check("desiccant: a 45 x 35 x 5 sachet has a place under the lid clear of every part, lead and the board's part room", found is not None, f"centre {found}")
+        check("desiccant: a 45 x 35 x 5 sachet has a place under the lid clear of every part, lead and the board's part room", found is not None, f"centre {found}, {dsx:.0f} x {dsy:.0f} (x by y)")
     if VAR_V and not VAR_W:
         bs = brd["pcbblack__board"]
         hit = {dz: round(BA.vol_common(bs.translate(V(0, 0, dz)), base), 1) for dz in (2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 22.0)}
@@ -641,7 +658,7 @@ def main():
             if "mc4_cable" not in k and v > 0.5:
                 hit[k] = round(v, 1)
             for a2, tt in inner.items():
-                if a2 in ("pi_plug_room",) or (k.endswith(("eth_plug", "pi_usb_plug")) and a2.startswith("pi_")) or (k.endswith("gpio_socket") and a2.startswith("pi_")) or (k.endswith("plugs_lower_edge") and a2 == "board_board_headers") or (k.endswith("plug_pv") and a2 == "board_board_headers"):
+                if a2 in ("pi_plug_room",) or (k.endswith(("eth_plug", "pi_usb_plug")) and a2.startswith("pi_")) or (k.endswith("gpio_socket") and a2.startswith("pi_")) or (k.endswith("plugs_lower_edge") and a2 == "board_board_headers") or (k.endswith(("plug_pv", "plug_pi_harness")) and a2 == "board_board_headers") or (k.endswith("pi_j2_lead") and a2.startswith("pi_")):
                     continue
                 v2 = BA.vol_common(sld, tt)
                 if v2 > 0.5:

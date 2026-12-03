@@ -1,14 +1,14 @@
 # Dome v2 kit: how to make it
 
-Status 1 Dec 2026. Source: `scripts/kit.py --V` (53 of 53 checks), parts in `out/step/kitV/`, Fusion assembly built by `scripts/fusion/kit_assembly_in_fusion.py`.
+Status 3 Dec 2026, rebuilt to the board's final layout (band depth 95 mm, its 14 posts and 3 supports, final plug positions). Source: `scripts/kit.py --V` (56 of 56 checks), parts in `out/step/kitV/`, Fusion assembly built by `scripts/fusion/kit_assembly_in_fusion.py`.
 Everything here is from CAD and datasheets. Nothing has been printed, assembled, soaked or run hot. Items marked CHECK are not confirmed.
 
 ## 1. Parts you make
 
 | Part | Qty | Size (mm) | Process | Material | Colour |
 | --- | --- | --- | --- | --- | --- |
-| A base | 1 | 232 x 236 x 47 | print | ASA (field) / PETG (fit prototype) | light grey |
-| A lid | 1 | 232 x 236 x 2, two tether ears on the top corners | laser cut sheet; then 1 mm x 45 degree chamfer on the back edge all round (the bottom edge's chamfer is what sits under the base's lip), countersink 6 holes, deburr | aluminium 5052-H32, 2.0 mm | black anodised |
+| A base | 1 | 232 x 239 x 47 | print | ASA (field) / PETG (fit prototype) | light grey |
+| A lid | 1 | 232 x 239 x 2, two tether ears on the top corners | laser cut sheet; then 1 mm x 45 degree chamfer on the back edge all round (the bottom edge's chamfer is what sits under the base's lip), countersink 6 holes, deburr | aluminium 5052-H32, 2.0 mm | black anodised |
 | A gasket | 1 | lid outline, 1.0 thick squeezed to 0.6 | die or knife cut | closed-cell silicone sponge (NOT solid sheet: the lid's fixings were checked for a sponge's 0.2 N per mm) | any |
 | Latch plate | 1 | 160 x 227 x 4.2 | print | ASA (PA12 better: its latch arms flex) | any, hidden |
 | Wing base | 2 (L, R mirror) | 84 x 154 x 70 | print | ASA | light grey |
@@ -64,7 +64,7 @@ FDM layer lines can weep. Before trusting a printed A in rain: 30 minutes under 
 
 ## 6. Bought hardware (from the model)
 
-- Heat-set inserts: M3 x 5.7 for the lid (6), the board (14), the wing lids (4), the wing lock tabs (2) and the side cover screws (4); M4 for the hinge leaves in A (4). The kickstand's four hinge screws are 4 mm x 10 thread-forming screws for plastic into 3.4 mm pilot holes (an insert there would leave a 0.7 mm wall); M2.5 x 4 for the Pi (4). All A2 or A4 stainless screws: the forest is wet.
+- Heat-set inserts: M3 x 5.7 for the lid (6), the board (14 posts; its 3 supports take no screw), the wing lids (4), the wing lock tabs (2) and the side cover screws (4); M4 for the hinge leaves in A (4). The kickstand's four hinge screws are 4 mm x 10 thread-forming screws for plastic into 3.4 mm pilot holes (an insert there would leave a 0.7 mm wall); M2.5 x 4 for the Pi (4). All A2 or A4 stainless screws: the forest is wet.
 - Hinges: 2 x Southco E6-10-224R-50 (constant torque).
 - Batteries: 2 x BatterySpace LF-H1P6S4R2WRH-V1 in A; 1 x BatterySpace product 266 (18 AWG lead version) in each wing. 284 Wh for the kit.
 - Foam: 1.5 mm closed-cell silicone pads on the lid over A's packs.
@@ -77,7 +77,7 @@ FDM layer lines can weep. Before trusting a printed A in rain: 30 minutes under 
 3. Latch plate onto A's underside.
 4. Pi stack onto its four bosses.
 5. Board: lowers straight in, 14 screws, all reachable from the open back.
-6. Plugs: Pi harness, Starlink, docks, PV, AudioMoth, button. Tie the dock leads to their saddles.
+6. Plugs: Pi harness (20-way Micro-Fit, on the left leg's inner edge), Starlink, both packs, docks, PV, and the small top-entry plugs (pack and wing temperature sensors, button, AudioMoth in and AudioMoth to the Pi's USB). The button's pair runs in the Pi harness and is soldered to the Pi 5's J2 power-button pads (do this before the Pi goes in). Tie the dock leads to their saddles.
 7. Packs in last; their two plugs.
 8. Gasket; lid with its heat post, desiccant and four soft foam pads: tilt its bottom edge in under the base's lip, lower it, then the six lid screws and the hinge leaves with the kickstand.
 9. Wings: pack in, plug to the dock target, lid on with sealant and two screws. Each wing locks to A with one M3 screw through its tab. A alone: a side cover each side, two M3 x 8 each, with the same foam ring as a wing.
@@ -85,7 +85,7 @@ FDM layer lines can weep. Before trusting a printed A in rain: 30 minutes under 
 ## 8. Not verified, in order of risk
 
 1. **Heat.** The board session estimates the box sheds about 11 W at 70 C inside and 45 C outside, and that a typical day puts 9 to 12 W into it. Its figure for Starlink and Pi together is 34 to 40 W; how much of that ends up inside A has to be measured. Thermocouple test in a closed box before any field use.
-2. **The board does not yet fit its place.** The board session's layout has not passed on the frozen outline (see `pcb_envelope/board_envelope_v5.json`).
+2. **The board fits in CAD only.** A is built to the board session's final floorplan (round 25): outline, posts, supports and plugs all check, with 18 mm of travel for every plug. The board itself is not routed or made. The Starlink plug (JST VHR-2N) is modelled at an assumed size, and where J2 sits on the Pi 5 is also assumed.
 3. Water tightness of printed walls and every seal.
 4. Real sizes of product 266 (no tolerance published), the USB-C part and the Pi's USB plug (no part number).
 5. Hinge torque against the real kit weight; all masses are estimates.

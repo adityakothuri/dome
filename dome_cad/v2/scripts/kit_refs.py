@@ -100,7 +100,7 @@ def board(brd, d0, lid_in, headers=None):
     return out
 
 
-def board_u(brd, legs, d0, lid_in, hole=None, slot=None, cuts=()):
+def board_u(brd, legs, d0, lid_in, hole=None, slot=None, cuts=(), hdr=None):
     """Board round the Pi (band + lower regions), outline only: a hole for the Pi processor's heat post, a slot over the Pi's
     40-pin row, a few headers. The PCB session has not packed this outline: no block positions are shown."""
     X0, Y0, top = brd["x"][0], brd["y"][0], d0 + 1.6
@@ -113,6 +113,8 @@ def board_u(brd, legs, d0, lid_in, hole=None, slot=None, cuts=()):
     C = lambda xb0, xb1, yb0, yb1, z0, z1: box(X0 + xb0, X0 + xb1, Y0 + yb0, Y0 + yb1, top + z0, top + z1)
     spans = ((74.5, 100.7, 5.0, 6.9, 9.9), (102.0, 108.4, 3.5, 10.0, 12.8), (109.6, 119.2, 3.5, 10.0, 12.8), (120.4, 130.0, 3.5, 10.0, 12.8), (131.2, 137.6, 3.5, 10.0, 12.8), (138.8, 145.2, 3.5, 10.0, 12.8))
     hd = fuse([C(-12.2, 2.6, -9.0, 0.5, 0, 10.0)] + [C(a, b, sb, sb + dp, 0, hh) for a, b, sb, hh, dp in spans])     # PV on the right overhang; Pi harness, Starlink, two battery and two dock headers on the lower stretch (stand-ins)
+    if hdr:                                                                                    # PCB session FINAL courtyards: Mini-Fit Jr and VH right-angle 10 high, Micro-Fit 43045-2001 7.3
+        hd = fuse([C(a, b, c, d, 0, 7.3 if k == "pi" else 10.0) for k, (a, b, c, d) in hdr.items()])
     return {"pcbblack__board": slab.clean(), "white__board_headers": hd}
 
 
@@ -261,7 +263,10 @@ def cables_u4(P):
     px = P.get("pi_dx", 0.0)                                    # the Pi's sideways move since these routes were drawn
     plug = lambda x0, x1, sb, h: box(x0, x1, yl + sb - 16.6, yl + sb + 3.0, t + 0.4, t + h)
     spans = dict(pi=(-12.5, 13.7, 5.0, 7.3), star=(15.0, 21.4, 3.5, 10.0), bat1=(22.6, 32.2, 3.5, 10.0), bat2=(33.4, 43.0, 3.5, 10.0), dockR=(44.2, 50.6, 3.5, 10.0), dockL=(51.8, 58.2, 3.5, 10.0))
-    out["white__plugs_lower_edge"] = fuse([plug(*v) for v in spans.values()])
+    H, HS = P.get("hdr"), P.get("hdr_small")
+    if H:                                                       # PCB session FINAL (3 Dec): plug as wide as the courtyard less 0.4, mating at the courtyard's lower edge. The VH plug (J1201) gets
+        spans = {k: (a - 87.0 + 0.2, b - 87.0 - 0.2, c, 11.0 if k == "star" else 10.0) for k, (a, b, c, d) in H.items() if k not in ("pi", "pv")}   # the Mini-Fit keep-out and 11 high (VHR-2N outline not on file: ASSUMED)
+    out["white__plugs_lower_edge"] = fuse([plug(*v) for k, v in spans.items() if not (H and k == "pi")])
     mid = lambda k: (spans[k][0] + spans[k][1]) / 2
     ye = lambda k: yl + spans[k][2] - 16.6                      # where the wires leave the back of each plug
     zp = t + 5.5
@@ -281,12 +286,21 @@ def cables_u4(P):
     pair([(mid("star"), ye("star"), zp), (mid("star"), ye("star") - 3.0, zp), (xs, ye("star") - 3.0, zp), (xs, ye("star") - 3.0, 28.5), (xs, yl - 2.0, 28.5), (xs, yl - 2.0, 11.0), (10.5, P["tunnel_y0"] - 2.0, 10.5), (10.5, -30.0, 7.6)], r=1.05, dx=1.2)
     # Pi harness: flat bundle from the Micro-Fit plug across the Pi to a 2x20 socket on its header (far edge after the turn)
     rz = P.get("rise", 0.0)
-    gry.append(wire([(mid("pi") - 6, ye("pi"), t + 4.0), (mid("pi") - 6, -100.0, 34.0 + rz), (20.0 + px, -106.0, 34.0 + rz), (20.0 + px, -110.0, 34.0 + rz)], 2.2))
+    if H:                                                       # J1001 on the left leg's inner edge, plug from -Xb: 20-circuit Micro-Fit receptacle, 16.6 long + 3 into the header
+        a, b, c, d = H["pi"]
+        xf, yc = a - 87.0, (c + d) / 2 - 54.5
+        out["white__plug_pi_harness"] = box(xf - 16.6, xf + 3.0, c - 54.5 + 0.5, d - 54.5 - 0.5, t + 0.4, t + 7.3)
+        out["grey__pi_harness"] = wire([(xf - 16.6, yc, t + 4.0), (xf - 20.0, yc - 12.0, 34.0 + rz), (20.0 + px, -106.0, 34.0 + rz), (20.0 + px, -110.0, 34.0 + rz)], 2.2)   # flat bundle to the Pi's 40-pin row (signals, +5 V on 2 circuits)
+        # panel button: 26 AWG pair in the bundle, split off to the Pi 5's J2 pads and soldered. J2's place on the Pi is ASSUMED (near its USB-C end, band side)
+        gry.append(wire([(xf - 16.6, yc + 8.0, t + 3.0), (xf - 22.0, -64.0, t + 3.0), (37.0 + px + 5.0, -63.5, t - 2.6)], 0.6))
+        out["grey__pi_j2_lead"] = gry.pop()
+    else:
+        gry.append(wire([(mid("pi") - 6, ye("pi"), t + 4.0), (mid("pi") - 6, -100.0, 34.0 + rz), (20.0 + px, -106.0, 34.0 + rz), (20.0 + px, -110.0, 34.0 + rz)], 2.2))
     out["black__pi_gpio_socket"] = box(-5.0 + px, 46.0 + px, -115.4, -110.2, 30.2 + rz, 35.0 + rz)
     # Ethernet: low right-angle plug in the Pi's jack (right end), cable under the band into the tunnel's right wall, to the dish's Ethernet socket
     out["black__eth_plug"] = box(-53.0 + px, -35.2 + px, -76.0, -61.5, 22.0 + rz, 35.0 + rz)
     out["black__pi_usb_plug"] = box(-53.0 + px, -35.2 + px, -112.0, -99.0, 23.0 + rz, 31.0 + rz)     # right-angle USB-A plug in the Pi's lower USB 2 socket, 17.8 long: NO part number yet (lead to the board's USB header not drawn)
-    gry.append(wire([(-50.0 + px, -62.0, 28.0 + rz), (-50.0 + px, -57.0, 24.0 + rz), (-44.0 + px, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
+    gry.append(wire([(-50.0 + px, -62.0, 28.0 + rz), (-50.0 + px, -58.5, 19.0 + rz), (-44.0 + px, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
     # PV pair: MC4 receptacles in the right wall to the PV plug standing on the right overhang
     out["white__plug_pv"] = box(-99.2, -84.4, yl + 0.5, yl + 23.9, t + 0.4, t + 11.6)        # PV plug on the right leg's top edge, mating +Yb (PCB session, 1 Dec; working position)
     red.append(wire([(-(xi - 13.5), P["port_y"][1], P["port_d"]), (-96.5, -8.0, P["port_d"]), (-95.0, yl + 27.0, t + 6.0), (-95.0, yl + 23.9, t + 6.0)], 1.3))
@@ -298,6 +312,26 @@ def cables_u4(P):
     gry.append(wire([(xi - 18.0, P["port_l"]["button"], P["port_d"]), (90.0, P["port_l"]["button"], P["port_d"]), (84.0, P["port_l"]["button"], t + 4.0), (80.0, P["port_l"]["button"], t + 2.0)], 1.4))
     hb = lambda yc: box(74.0, 81.0, yc - 3.0, yc + 3.0, t, t + 4.3)
     out["white__board_small_headers"] = hb(P["port_l"]["m8"]).fuse(hb(P["port_l"]["button"]))
+    if HS:                                                      # FINAL: the GH top-entry headers and their leads, replacing the stand-ins above
+        gry.pop(); gry.pop()
+        cen = {k: ((a + b) / 2 - 87.0, (c + d) / 2 - 54.5) for k, (a, b, c, d) in HS.items()}
+        out["white__board_small_headers"] = fuse([box(a - 87.0, b - 87.0, c - 54.5, d - 54.5, t, t + 4.3) for a, b, c, d in HS.values()])
+        top = lambda k: (cen[k][0], cen[k][1], t + 4.3 + 2.0)                     # GH plug and the lead's first 2 mm straight up
+        # AudioMoth: socket's strain relief, up through the left strip's gap, over the leg to J1401
+        out["grey__am_socket_lead"] = wire([(xi - 30.0, um, ud), (89.6, um, ud), (89.6, um, t + 7.0), (cen["am_in"][0], um - 14.0, t + 7.0), top("am_in")], 2.4)
+        # J1402 to the Pi's USB 2 socket: across the Pi at the leads' crossing height to the right-angle USB-A plug (part number still open)
+        out["grey__am_pi_usb_lead"] = wire([top("am_pi"), (cen["am_pi"][0] - 8.0, -72.0, zx + 0.8), (55.0, -103.5, zx + 0.8), (-35.0 + px, -103.5, zx + 0.8), (-47.0 + px, -104.0, zx + 0.8), (-47.0 + px, -105.5, 31.0 + rz + 1.5)], 2.0)   # along y -103.5, behind the Pi's heat post, into the top of the right-angle plug
+        # panel button and its LED ring: lead from the button's back to J1701
+        bt = P["port_l"]["button"]
+        out["grey__button_lead"] = wire([(xi - 18.0, bt, P["port_d"]), (90.0, bt, P["port_d"]), (86.0, bt, t + 7.0), (cen["button"][0] + 3.0, cen["button"][1] - 2.0, t + 7.0), top("button")], 1.4)
+        # pack NTC leads beside each battery pair, dock-wing NTC leads beside each dock pair
+        ntc = []                                                # 0.7 mm leads beside their power pairs, just above them where they cross the Pi
+        zn = zx + 1.8
+        ntc.append(wire([(-10.0, P["pack_top"] + 0.6, 40.0), (-10.0, P["pack_top"] + 4, zn), (6.5 + px + 5.0, -104.0, zn), (6.5 + px + 5.0, -74.5, zn), (cen["ntcA1"][0], -70.0, t + 6.3), top("ntcA1")], 0.7))
+        ntc.append(wire([(18.0, P["pack_top"] + 0.6, 40.0), (18.0, P["pack_top"] + 4, zn), (44.0, -104.0, zn), (44.0, -75.0, zn), (cen["ntcA2"][0], -68.0, t + 6.3), top("ntcA2")], 0.7))
+        ntc.append(wire([(-(xi - 7.0), dy + 4.0, dd), (-70.0, dy + 4.0, 14.0), (-50.6, dy + 4.0, 14.0), (-50.6, -114.0, zn), (-16.5, -114.0, zn), (-16.5, -98.0, zn), (-16.5, -68.0, t + 6.3), (-16.5, -55.5, t + 6.3), (cen["ntcR"][0], -52.0, t + 6.3), top("ntcR")], 0.7))
+        ntc.append(wire([(xi - 7.0, dy + 4.0, dd), (70.0, dy + 4.0, 14.0), (53.0, dy + 4.0, 14.0), (53.0, dy + 4.0, zn), (53.0, -76.0, zn), (53.0, -66.0, t + 6.3), (cen["ntcL"][0], -52.0, t + 6.3), top("ntcL")], 0.7))
+        out["grey__ntc_leads"] = fuse(ntc)
     # outside: MC4 cable connectors mated on the panel receptacles, and the first 60 mm of PV cable
     mc = []
     for y, plug_ in ((P["port_y"][0], False), (P["port_y"][1], True)):
