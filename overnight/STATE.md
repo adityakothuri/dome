@@ -803,3 +803,25 @@ Netlist V6f = V6e with item 4 (net current typing) revised; items 1, 2, 3, 5 of 
 
 ### Seeded faults
 - No seed added or re-targeted (no seed read the bank figures). V6e5 blind spot unchanged: typing below the sources is owned by trace_widths.py (now a STOP check) and protection_coordination.py C3 / C4.
+
+## Rule changes for Adi to review (3 Dec, V6g)
+
+Netlist V6g = V6f + the netlist side of the plan-freeze review (`state/CRITIC/2026-12-03_plan_freeze.md` fixes 1 to 4 and M2). No new circuit; no net `i` changed. Nothing approved; every change carries 'V6g' in its text.
+
+### rules.yaml (state/intent/rules.yaml)
+- **New table `flex_caps` and new rule R26** (fix 2, H2): every ceramic capacitor with a pin on a battery-connected net (BAT_BANK, VBAT_SYS, VLOAD, HUB_LD_SRC, the four pack nodes, the four pack / dock leads, CHG_BUS, CHG_OUT, CHG_BAT, CHG_VIN, CHG_VIN_DAMP, PV_CONN_P, PV_POS, SL_VIN, SL_OUT) is a listed soft-termination part (`soft_parts`: Murata GCJ, LCSC number, capacitance / voltage / size must equal the value text) or is in an `open` group. Each OPEN group is one FAIL line every run (6 today, 36 fitted capacitors); not accepted. A `placement` note is required on each in-scope capacitor (block files only).
+- R5 connectors J1001: circuits 9, 10 `+5V_PI` -> `NC` (two +5 V circuits, M2).
+- R18 connector_ratings J1001: amps 4.5 -> **3.5** (22 AWG, 24-circuit column, UF3-PS p.8: the Pi-end C-Grid III terminal takes 22 AWG at most). J1001 now FAILS R18 (4.9 A per circuit at the buck limit, 175 % of the derated 2.8 A): the owner exception of ARCHITECTURE_V6.md.
+- Nothing removed; no limit, window, derating or exemption relaxed. accepted_open still empty.
+
+### intent_rules.py
+- R26 added (see above). No other rule changed.
+
+### Calc checks (state/calcs/*.py), extended, none weakened
+- trace_widths.py (fix 4, M3): the bus load list is READ from the netlist (`classify_bus`): every fitted part on BAT_BANK / VBAT_SYS / HUB_LD_SRC / VLOAD must be a capacitor or test pad, a resistor of 1 k or more (counted against the 50 mA small-load allowance), a discharge ideal diode or its controller (read from rules.yaml pack_isolation), a declared bus part (R501, Q601, Q602, U601), a declared small load (U501, R502, R503, D301, JP1001) or a load with a declared limiter (U1201 BTG7016A, U1001 TPS56837); anything else STOPS the script; a declared part missing or with another part number STOPS it. The load sum is the sum of the found limiters (12.59 A, unchanged). `--self-test`: 6 seeds (critic S4 switch, 100 ohm resistor, FET load switch, Pi buck part changed, dish switch removed, resistor loads over the allowance) all STOP, a capacitor control passes (`overnight/checks/trace_widths_selftest_v6g.txt`).
+- trace_widths.py (fix 1): widths at 2 oz outer (D-031); 1 oz and 1 oz inner kept as columns; I2t table and bank copper rule at 2 oz (2.0 mm per side doubled).
+- protection_coordination.py: J1001 count check 4 / 4 -> 2 / 4 (V6g design). C7-lim now FAILS (4.9 A per circuit against 3.5 A): 54 rows 28 PASS / 14 FAIL / 12 UNVERIFIED (was 29 / 13 / 12).
+
+### Seeded faults (scripts/intent_seed_faults.py)
+- Added V6g1 to V6g7 (R26: standard part back on a bank capacitor, wrong LCSC number, value against part, a new unlisted ceramic on VLOAD, a capacitor dropped from the OPEN list, placement note removed, BAT_BANK dropped from the rule's nets) and blind spot V6g8 (critic S4: owned by trace_widths.py, seeded there).
+- Re-targeted V6e3 (J1001.9 given +5 V again) and V6d7 (J1001.19 left without a terminal): two +5 V circuits is now the design.

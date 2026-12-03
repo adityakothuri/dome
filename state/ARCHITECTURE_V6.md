@@ -37,7 +37,7 @@ Removed: B07 always-on 3.3 V (26 parts) and B08 MCU / RTC / service USB / debug 
 | V6b: start the dish only on a bank resting at 11.0 V or more (`calcs/pi_uv_cut.md` 5) | a dish start on a lower bank can still trip the Pi's hardware cut |
 | V6b: place the awake windows in daylight with the dock charge diodes on (`calcs/energy_v6.md` 3) | the docks are never recharged; the bank is the A pair alone |
 
-## Pi harness J1001 (V6c, D-030)
+## Pi harness J1001 (V6c, D-030; table updated V6g, 3 Dec 2026)
 
 Molex 43045-2001 (Micro-Fit 3.0 dual row right angle, 20 circuits, 15 u" gold; UF3-RA p.1 chart), LCSC number not on file (TBD, OPEN). Bottom row (board side) 1 to 10, top row 11 to 20, circuit k + 10 above k (confirm on the footprint). Pi GPIO / header pin from `rpi5.md` section 1.
 
@@ -45,16 +45,18 @@ Molex 43045-2001 (Micro-Fit 3.0 dual row right angle, 20 circuits, 15 u" gold; U
 |---|---|---|---|---|---|
 | 1 | P1_CHG_EN | GPIO17, pin 11 | 11 | PI_3V3 | 3V3, header 3.3 V |
 | 2 | PI_SDA | GPIO2, pin 3 | 12 | CHG_VABS | GPIO24, pin 18 |
-| 3 | PI_SCL | GPIO3, pin 5 | 13 | **empty** (V6d; V6c: PI_TMR_PET, removed with the timer) | - |
+| 3 | PI_SCL | GPIO3, pin 5 | 13 | AM_EN (V6e; V6d empty) | GPIO23, pin 16 |
 | 4 | GND | GND | 14 | **PWRBTN_A** (V6c, was ID_SC) | **J2 pad (soldered)** |
 | 5 | GND | GND | 15 | **PWRBTN_B** (V6c, was BTN_N) | **J2 other pad (soldered)** |
 | 6 | P2_CHG_EN | GPIO27, pin 13 | 16 | BTN_LED | GPIO13, pin 33 (PWM1) |
 | 7 | SL_SW_EN | GPIO12, pin 32 | 17 | SL_DEN | GPIO22, pin 15 |
-| 8 | AM_EN | GPIO23, pin 16 | 18 | GND | GND |
-| 9 | empty (under +5 V) | - | 19 | +5V_PI | 5 V |
-| 10 | empty (under +5 V) | - | 20 | +5V_PI | 5 V |
+| 8 | GND (V6e; was AM_EN) | GND | 18 | GND | GND |
+| 9 | empty (under +5 V; V6e +5 V, V6g empty again) | - | 19 | +5V_PI | 5 V (header pin 2 or 4) |
+| 10 | empty (under +5 V; V6e +5 V, V6g empty again) | - | 20 | +5V_PI | 5 V (header pin 2 or 4) |
 
-- **Count (V6d):** 17 used (9 Pi GPIO lines + PI_3V3 + 2 J2 lines + 3 GND + 2 +5 V) + 2 empty under +5 V + circuit 13 empty = **20**. The 43045 family comes in even counts 2 to 24 (UF3-RA p.1 chart); 20 is the smallest that keeps the D-016 F1 rule (nothing above or below +5 V). Circuit 13 is free: it could carry a third +5 V (see `calcs/protection_coordination.md` C7: the Pi buck limit puts up to 4.9 A on each of the two +5 V circuits) only if the nothing-above/below rule is ruled on.
+- **V6g (3 Dec 2026), the +5 V circuits, Pi end (critic `state/CRITIC/2026-12-03_plan_freeze.md` M2; agent's pick, needs Adi): TWO +5 V circuits (19, 20), one wire each, end to end; circuits 9 and 10 empty again; 8 GND and 13 AM_EN stay (V6e).** The Pi end is the Pi 5's 40-pin header, which has two 5 V pins only (`datasheets/rpi5.md` section 1: pins 2 and 4), so the harness can deliver +5 V on two Pi-end contacts whatever the board side does. The Pi-end housing named in ground truth 1.3 is a 2 x 20 crimp housing at 2.54 mm (Molex C-Grid III, 90142 family, with 90119 crimp terminals); no Molex sheet for it is on file. The 22 to 24 AWG terminal 90119-2111 is listed at 3 A by a distributor (RS, cited by the critic): distributor figure only. Four board circuits would need two wires in one Pi-end terminal (outside the terminal's wire range, no allowed double-wire crimp on file) or a Y-splice (forbidden by 1.3), so four buys nothing at the Pi end and cannot be built to the rules. With two: 22 AWG wire (the largest the 90119 takes) in Micro-Fit 43030 terminals at the board (20 to 24 AWG, UF3-TERM p.1). **Overload exception for the owner:** at the 5 A design load each circuit carries 2.5 A = 71 % of the Micro-Fit 22 AWG figure (3.5 A, 24-circuit column, UF3-PS p.8; passes the 80 % rule) and 83 % of the C-Grid 3 A (over the 80 % rule by 3 points); at the Pi buck's valley limit (9.8 A, `calcs/pi_rail.md`) each circuit carries 4.9 A, 140 % / 163 %, for as long as a Pi-side overload sits just under the limit. `rules.yaml` R18 now fails J1001 (175 % of the derated 2.8 A) and `protection_coordination.md` C7-lim fails: both are this exception. A measured header temperature at 5 A (bench, critic M2) and the Molex C-Grid III sheet are still owed. Netlist: `B10_pi.yaml` +5V_PI pins and nc; `rules.yaml` R5 / R18 J1001 rows.
+- **Count (V6g):** 18 used (9 Pi GPIO lines + PI_3V3 + 2 J2 lines + 4 GND + 2 +5 V) + 2 empty under +5 V (9, 10) = **20**.
+- **Count (V6d, history):** 17 used (9 Pi GPIO lines + PI_3V3 + 2 J2 lines + 3 GND + 2 +5 V) + 2 empty under +5 V + circuit 13 empty = **20**. The 43045 family comes in even counts 2 to 24 (UF3-RA p.1 chart); 20 is the smallest that keeps the D-016 F1 rule (nothing above or below +5 V). Circuit 13 is free: it could carry a third +5 V (see `calcs/protection_coordination.md` C7: the Pi buck limit puts up to 4.9 A on each of the two +5 V circuits) only if the nothing-above/below rule is ruled on.
 - **Panel button wiring:** button contact 1 -> J1701.3 -> PWRBTN_A -> J1001.14 -> harness -> J2 pad; contact 2 -> J1701.4 -> PWRBTN_B -> J1001.15 -> harness -> other J2 pad. Nothing fitted on either line on the board (rules.yaml R24); neither line touches board GND. The button must be a momentary NO contact ("a Normally Open (NO) momentary switch bridging the two pads", `refs/web/rpi/docs_raspberry-pi_power-button.txt` line 30). Press with the Pi halted / off but powered: it starts (line 17; [FLOW] line 78). Short press while running: clean shutdown (Pi OS Lite, line 13). Press and hold: hard shutdown (line 23). J2 polarity does not matter for a bare contact.
 - **Pi end of the button lead (harness / J2 job, not this board):** two wires from J1001 circuits 14 / 15 leave the Micro-Fit plug as a separate tail and are **soldered to the J2 pads** (the documentation's own method: a switch "bridging the two pads"). A plugged end is OPEN: J2's pad pitch / type is not given in any Raspberry Pi document on file (the docs page shows only a photo, `j2.jpg`, not saved; `rpi5.md` section 10, `raspberry_pi_5_power.md` section 9), so no mating part can be named. **J2 pitch / type: OPEN** (measure on a Pi 5).
 - **Lead wire gauge:** signal level. Recommend **26 AWG** with Molex 43030-0005 (gold, 26 to 30 AWG, chain) or 43030-0011 (loose) at the plug: thin enough to solder to small pads of unknown size. Alternative 24 AWG with 43030-0002 (gold, 20 to 24 AWG), the terminal of the other circuits (CON-010). Gauge ranges from the Molex 43030 drawing (UF3-TERM p.1, `refs/datasheets/txt/molex_sd-43030_microfit_terminal.txt`; `connectors.md` slot 4 terminal row).

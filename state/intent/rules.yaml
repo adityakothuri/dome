@@ -467,9 +467,9 @@ connectors:
   J301:  {pins: {1: GND, 2: NC, 3: BATA1_P, 4: NC},
           source: "calcs/battery_input_stage.md pin table lines 82 to 85 (circuit 1 pack -, 3 pack + to F301). V6, 2 Dec 2026 (D-029 item 3): circuits 2 and 4 (the plug-present loop of the removed LM74502 stage) are not connected"}
   J321:  {pins: {1: GND, 2: NC, 3: BATA2_P, 4: NC}, source: "V6: as J301 for pack A2"}
-  J1001: {pins: {1: P1_CHG_EN, 2: PI_SDA, 3: PI_SCL, 4: GND, 5: GND, 6: P2_CHG_EN, 7: SL_SW_EN, 8: GND, 9: "+5V_PI", 10: "+5V_PI",
+  J1001: {pins: {1: P1_CHG_EN, 2: PI_SDA, 3: PI_SCL, 4: GND, 5: GND, 6: P2_CHG_EN, 7: SL_SW_EN, 8: GND, 9: NC, 10: NC,
                  11: PI_3V3, 12: CHG_VABS, 13: AM_EN, 14: PWRBTN_A, 15: PWRBTN_B, 16: BTN_LED, 17: SL_DEN, 18: GND, 19: "+5V_PI", 20: "+5V_PI"},
-          source: "V6e, 3 Dec 2026: circuits 9, 10 NC -> +5V_PI (four +5 V circuits: the Pi buck limit 9.8 A over two was 4.9 A per circuit against 4.5 A, protection_coordination.md C7), 8 AM_EN -> GND (the row neighbour of +5 V on 9 is GND, as 18 is of 19), 13 NC -> AM_EN; B10_pi.yaml J1001 note. V6d, 2 Dec 2026 (DECISIONS D-030 V6d line): circuit 13 PI_TMR_PET -> NC (recovery timer removed; B10_pi.yaml nc J1001.13). V6c, 2 Dec 2026 (D-030): circuits 13 PI_ID_SD -> PI_TMR_PET (Pi GPIO26, timer pet), 14 PI_ID_SC -> PWRBTN_A and 15 BTN_N -> PWRBTN_B (the panel button's two contacts, on to the Pi's J2 pads). V6, 2 Dec 2026 (D-029): B10_pi.yaml J1001 note (20-circuit table; the rules of D-016 F1 rev 3 kept: nothing above or below +5 V, GND beside it, 3 GND, 2 +5 V). block file only: NOT independently sourced (no DECISIONS entry yet)"}
+          source: "V6g, 3 Dec 2026 (critic 2026-12-03_plan_freeze M2; agent's pick, needs Adi): circuits 9, 10 +5V_PI -> NC again: two +5 V circuits, one wire per Pi 5 V header pin (rpi5.md section 1: pins 2 and 4 only; no Pi-end terminal on file takes two wires, a splice is forbidden by ground truth 1.3); ARCHITECTURE_V6.md Pi harness. V6e, 3 Dec 2026: circuits 9, 10 NC -> +5V_PI (four +5 V circuits: the Pi buck limit 9.8 A over two was 4.9 A per circuit against 4.5 A, protection_coordination.md C7), 8 AM_EN -> GND (the row neighbour of +5 V on 9 is GND, as 18 is of 19), 13 NC -> AM_EN; B10_pi.yaml J1001 note. V6d, 2 Dec 2026 (DECISIONS D-030 V6d line): circuit 13 PI_TMR_PET -> NC (recovery timer removed; B10_pi.yaml nc J1001.13). V6c, 2 Dec 2026 (D-030): circuits 13 PI_ID_SD -> PI_TMR_PET (Pi GPIO26, timer pet), 14 PI_ID_SC -> PWRBTN_A and 15 BTN_N -> PWRBTN_B (the panel button's two contacts, on to the Pi's J2 pads). V6, 2 Dec 2026 (D-029): B10_pi.yaml J1001 note (20-circuit table; the rules of D-016 F1 rev 3 kept: nothing above or below +5 V, GND beside it, 3 GND, 2 +5 V). block file only: NOT independently sourced (no DECISIONS entry yet)"}
   J101:  {pins: {1: {reaches: U101.8}, 2: GND},
           source: "bq25756.md pin table row 8 (TS, p.4) for where pin 1 must lead. Which circuit is the TS lead and which the return: block file only: NOT independently sourced (calcs/wing_ntc.md section 9 only repeats the block)"}
   J102:  {pins: {1: {reaches: R144.2}, 2: GND},
@@ -888,7 +888,7 @@ connector_ratings:
   J1201: {part: "B2PS-VH", amps: 10.0, source: "V6b, 2 Dec 2026: JST VH sheet p.1 (refs/datasheets/jst_vh.pdf; connectors.md section 12 row VH): 'Current rating: 10 A AC/DC, when using AWG #16 with the standard type header' (B2PS-VH is a standard type, side entry header, p.3); 7 A with AWG 18 on the shrouded type. The net's i = 6.7 A is the BTG7016A I2t curve-3 ceiling (V6e, 3 Dec 2026; was 8.3 A, curve 1) (calcs/starlink_hss.md section 3); the design load is 5.00 A (calcs/starlink_direct.md section 2)"}
   J401:  {part: "39-30-1020", amps: 12.5, source: "connectors.md line 170: HCS 45750 wire-to-board, 16 AWG, dual row 2 circuit: 12.5 A (HCS-PS p.9); line 631 (HCS 16 AWG terminals required)"}
   J431:  {part: "39-30-1020", amps: 12.5, source: "as J401"}
-  J1001: {part: "43045-2001", amps: 4.5,  source: "connectors.md slot 6 lines 324, 325: 24 circuit column, 20 AWG 4.5 A; 'No 14-circuit column exists: use the 24-circuit column as the safe figure' (UF3-PS p.8); two circuits carried the 5 V (line 328); V6e, 3 Dec 2026: four circuits (9, 10, 19, 20), B10_pi.yaml J1001 note"}
+  J1001: {part: "43045-2001", amps: 3.5,  source: "V6g, 3 Dec 2026: 22 AWG (the Pi-end C-Grid III 90119 terminal takes 22 to 24 AWG, one wire end to end): connectors.md slot 6 line 326, 24 circuit column, 22 AWG 3.5 A (UF3-PS p.8); two +5 V circuits (19, 20): the 9.8 A buck limit gives 4.9 A per circuit, an owner exception (ARCHITECTURE_V6.md Pi harness). Was 4.5 A: connectors.md slot 6 lines 324, 325: 24 circuit column, 20 AWG 4.5 A; 'No 14-circuit column exists: use the 24-circuit column as the safe figure' (UF3-PS p.8); two circuits carried the 5 V (line 328); V6e, 3 Dec 2026: four circuits (9, 10, 19, 20), B10_pi.yaml J1001 note"}
   J1401: {part: "BM05B-GHS-TBT", amps: 1.0, source: "connectors.md slot 7 table: JST GH current 1.0 A AC/DC, AWG 26 (GH p.1)"}
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -965,6 +965,29 @@ test_pads:
     - {pin: U437.3,  name: "dock 2 charge diode EN", source: "same"}
   exempt:
     - {net: PI_5V_ANODE, why: "U1002 EN is tied to its own ANODE for always-on operation (B10_pi.yaml PI_5V_ANODE pins; lm74700-q1.md): not a control line. PI_5V_ANODE is PI_5V_BUCK through the 1 mohm link JP1002, metered at TP1001 pad 1"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R26. Flex-crack mitigation on battery-connected nets (V6g, 3 Dec 2026; critic 2026-12-03_plan_freeze H2, fix 2). Every ceramic capacitor with a pin on one of
+# `nets` must be a part of `soft_parts` (maker statement of soft / resin termination on file; LCSC number and capacitance / voltage / size as listed) or be in an
+# `open` group. An OPEN group is one FAIL line each run: it is not accepted, it is the list of parts still waiting for a soft-termination part or an owner ruling.
+# Scope note: capacitors whose battery-side pin is behind a series resistor (CHG_ACP / ACN, CHG_SRP / SRN, CHG_INP / INN, snubbers, SL_DAMP) and the charger's
+# internal supplies / bootstraps are not on these nets (state/datasheets/mlcc_soft_termination.md section 6).
+flex_caps:
+  source: "critic 2026-12-03_plan_freeze H2 and fix 2 (TDK and KEMET flex-crack notes cited there); state/datasheets/mlcc_soft_termination.md"
+  nets: [BAT_BANK, VBAT_SYS, VLOAD, HUB_LD_SRC, PK_A1, PK_A2, P1_PK, P2_PK, BATA1_P, BATA2_P, P1_PORT, P2_PORT, CHG_BUS, CHG_OUT, CHG_BAT, CHG_VIN, CHG_VIN_DAMP, PV_CONN_P, PV_POS, SL_VIN, SL_OUT]
+  soft_parts:
+    GCJ188R71H104KA12D: {lcsc: C161115, value: "100 nF 50 V X7R 0603", source: "Murata GCJ series page p.1 'Soft Termination' (refs/datasheets/mlcc_soft/murata_GCJ_series.pdf); LCSC listing '100nF 50V X7R 0603' (mlcc_soft_termination.md 3)"}
+    GCJ188R71H224KA01D: {lcsc: C354388, value: "220 nF 50 V X7R 0603", source: "as above; LCSC listing '220nF 50V X7R 0603'"}
+    GCJ188R71H223KA01D: {lcsc: C161116, value: "22 nF 50 V X7R 0603", source: "as above; LCSC listing '22nF 50V X7R 0603'"}
+    GCJ188R72A104KA01D: {lcsc: C161117, value: "100 nF 100 V X7R 0603", source: "as above; LCSC listing '100V 100nF X7R 0603'"}
+    GCJ32DR72A225KA01L: {lcsc: C388903, value: "2.2 uF 100 V X7R 1210", source: "as above; LCSC listing '100V 2.2uF X7R 1210'"}
+  open:
+    - {value: "10 uF 50 V X7R 1206", refs: [C122, C123, C124, C125, C503, C504, C505, C506, C1007, C1008, C1009, C1015, C1016], why: "no soft-termination part at JLC in 1206 / 50 V (mlcc_soft_termination.md 4); owner: 1210 X7S GCJ32EC71H106KA01K, consigned TDK CNC, or series pairs"}
+    - {value: "4.7 uF 100 V X7S 1210", refs: [C108, C109, C110, C111, C1209], why: "GCJ32DC72A475KE01L has 18 at JLC, under the 500 of 16.1 (mlcc_soft_termination.md 4)"}
+    - {value: "0.47 uF 50 V X7R 0603", refs: [C306, C307, C308, C326, C327, C328, C410, C411, C412, C440, C441, C442], why: "in Murata's GCJ lineup, not at JLC (mlcc_soft_termination.md 4)"}
+    - {value: "1 uF 50 V X5R 0603", refs: [C309, C329, C413, C443], why: "as above"}
+    - {value: "1 uF 100 V X7R 0805", refs: [C113], why: "only an X7S GCJ part at JLC (GCJ21BC72A105KE02L); 16.1 asks X7R or X5R"}
+    - {value: "0.1 uF 50 V X7R 0402", refs: [C1010], why: "the GCJ series has no 0402 (mlcc_soft_termination.md 2)"}
 
 # ---------------------------------------------------------------------------------------------------------------
 # R14. Accepted open findings (critic M3). An entry is {line: "<start of a FAIL line, after 'FAIL '>", id: "<DECISIONS

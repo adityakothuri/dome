@@ -1,0 +1,15 @@
+baseline: 0 problems; limited loads ['U1001', 'U1201']; resistor loads 21.1 mA
+CAUGHT  T1 (critic seed S4): new high-side switch U9901 on VLOAD, its output net untyped
+        U9901 (SPX-SWITCH) on VLOAD: a load on the battery / load bus with NO DECLARED LIMITER (add it to LIMITED_LOADS with its limiter and figure, or to the declared 
+CAUGHT  T2: new 100 ohm resistor from VLOAD to GND (a resistive load)
+        R9901 (100R 1% 2512) on VLOAD: a resistor under 1 k with no declared limit: an unlimited load
+CAUGHT  T3: new FET on BAT_BANK feeding a new net (a load switch with no limiter)
+        Q9901 (SOME-FET) on BAT_BANK: a load on the battery / load bus with NO DECLARED LIMITER (add it to LIMITED_LOADS with its limiter and figure, or to the declared
+CAUGHT  T4: the Pi buck U1001 replaced by another part number on the same pins
+        U1001 on VLOAD is declared as limited by TPS56837 but its part is 'OTHER-BUCK'
+CAUGHT  T5: the dish switch U1201 removed from VLOAD (declared limiter stale)
+        declared limited load U1201 is not on the bus (or not fitted): the declared table is stale
+CAUGHT  T6: eight new 1.0 k resistors from VLOAD to GND (resistor loads over the allowance)
+        resistor loads on the bus draw 229.1 mA, over the 50 mA small-load allowance
+ok  C1 control: a new 1 uF capacitor on VLOAD (not a DC load)
+RESULT: 8 of 8 (baseline clean + seeds caught + control passes)

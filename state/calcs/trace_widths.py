@@ -24,6 +24,9 @@ resistive bus fault (V6e's typing) is now the residual-risk table (2.6). The scr
 are not typed at these figures rounded up to 0.1 A.
 Copper thickness: from the board file's stack-up (kicad/dome-a-core/dome-a-core.kicad_pcb):
 outer 0.035 mm, inner 0.0152 mm. 2 oz outer (0.070 mm) shown as an option.
+Revision 3 Dec 2026, V6g: copper is DECISIONS D-031 (agent's pick, needs Adi): 2 oz outer (0.070 mm) and 1 oz inner (0.0304 mm ASSUMED = 2 x JLC's 0.0152 mm
+for 0.5 oz; JLC sells 1 oz inner, datasheets/jlcpcb_capabilities.md); every width, the I2t table and the bank copper rule are at 2 oz; 1 oz kept as a column.
+The bus load list is READ from the netlist (classify_bus; critic 2026-12-03_plan_freeze M3, fix 4).
 """
 import math
 import pathlib
@@ -38,6 +41,9 @@ NL = yaml.safe_load((ROOT / "state/intent_netlist.yaml").read_text())
 RULES = yaml.safe_load((ROOT / "state/intent/rules.yaml").read_text())
 NETS_NL, COMP = NL["nets"], NL["components"]
 DT = 20.0
+OUTER_T = 0.070      # mm, 2 oz outer: DECISIONS D-031 (V6g, agent's pick, needs Adi); JLC multilayer finished outer 1 oz / 2 oz (datasheets/jlcpcb_capabilities.md)
+OUTER_1OZ = 0.035    # mm, the previous outer copper, kept as a comparison column
+INNER_T = 0.0304     # mm, 1 oz inner ASSUMED as 2 x JLC's 0.0152 mm 0.5 oz figure (D-031; inner 1 carries GND only)
 CHECKS = []
 
 
@@ -155,7 +161,132 @@ PI_IN_LIM_LOWEFF = PI_LIM[1] * PI_VOUT_MAX / (PI_EFF_LOW * PI_VBUS_MIN)
 # Small loads on BAT_BANK / VBAT_SYS / VLOAD: eight 10 k EN feeds (R314, R315, R334, R335, R421, R422, R451, R452) at the 26.0 V clamp = 21 mA,
 # R1023 (97.6 k) 0.27 mA, IC supply currents (U501, U601, the eight Dd controllers' cathode pins): ASSUMED 0.05 A for all of them together.
 SMALL_LOADS = 0.05
-LOAD_SUM = SL_FOREVER + PI_IN_LIM + SMALL_LOADS     # every load at its own limiter at once; AudioMoth is inside the Pi buck (+5V_PI)
+
+# ---------------------------------------------------------------- V6g (critic 2026-12-03_plan_freeze M3, fix 4): the load list is READ from the netlist
+# Every fitted part with a pin on the bank / load bus must be one of: a capacitor or test pad (no DC load; a cracked capacitor is section 2.6 and rule R26),
+# a resistor of 1 k or more (its own current limit, V / R, counted in SMALL_LOADS), a discharge ideal diode or its controller (a SOURCE into the bus, read from
+# rules.yaml pack_isolation ideal_diodes with to = BAT_BANK), a declared bus-internal part, a declared small load, or a load with a DECLARED LIMITER below.
+# Anything else on the bus is a load nobody limits: the script STOPS. `--self-test` runs seeded faults against this classifier and writes nothing.
+BUS_NETS = ("BAT_BANK", "VBAT_SYS", "HUB_LD_SRC", "VLOAD")
+LIMITED_LOADS = {   # ref: (part number start, what limits it, figure on the bus in A)
+    "U1201": ("BTG7016A", f"Starlink switch, BTG7016A I2t curve ceiling (starlink_hss.md 3)", SL_FOREVER),
+    "U1001": ("TPS56837", "Pi buck, TPS56837 valley limit referred to the bus (pi_rail.md, pi_uv_cut.md, tps56837.md 8)", PI_IN_LIM),
+}
+BUS_INTERNAL = {    # ref: (part number start, why it is not a load)
+    "R501": ("CSS2H-2512R", "bank shunt, BAT_BANK to VBAT_SYS (the bus itself)"),
+    "Q601": ("SQJA36EP", "load disconnect FET, VBAT_SYS to HUB_LD_SRC (the bus itself)"),
+    "Q602": ("SQJA36EP", "load disconnect FET, HUB_LD_SRC to VLOAD (the bus itself)"),
+    "U601": ("LM74502", "load disconnect controller; its supply current is inside SMALL_LOADS (ASSUMED)"),
+}
+SMALL_PARTS = {     # ref: (part number start or '' for none, why its current is small; inside SMALL_LOADS)
+    "U501": ("INA228", "bank monitor VBUS pin (ina228.md: about 1 Mohm input)"),
+    "R502": ("", "10 ohm IN+ filter into the INA228 input (2.5 nA bias, ina228.md section 5): no path to GND"),
+    "R503": ("", "10 ohm IN- filter, as R502"),
+    "D301": ("SMDJ16A", "bus TVS: leakage at stand-off only"),
+    "JP1001": ("", "Pi force-on jumper, normally open (B10): feeds R1022 86.6 k when fitted"),
+}
+V_BUS = float(NETS_NL["BAT_BANK"]["v"])   # highest bus level in the netlist (the 26.0 V clamp)
+
+
+def classify_bus(comps, nets, rules):
+    """Returns (limited {ref: figure}, resistor current A, problems [text], rows [(ref, kind, text)])."""
+    problems, rows, limited, r_amps = [], [], {}, 0.0
+    sources = {}
+    for e in (rules.get("pack_isolation") or {}).get("ideal_diodes") or []:
+        if e.get("to") == "BAT_BANK":
+            sources[e["fet"]] = f"discharge ideal diode from {e['from']} (a source into the bus)"
+            sources[e["ctrl"]] = f"controller of {e['fet']} (CATHODE pin supply, inside SMALL_LOADS)"
+    on_bus = {}
+    for n in BUS_NETS:
+        if n not in nets:
+            problems.append(f"bus net {n} is not in the netlist")
+            continue
+        for p in nets[n]["pins"]:
+            on_bus.setdefault(p.split(".")[0], set()).add(n)
+    for ref in sorted(on_bus):
+        c = comps.get(ref, {})
+        part = str(c.get("part", "") or "")
+        where = "/".join(sorted(on_bus[ref]))
+        if c.get("dnp"):
+            rows.append((ref, "not fitted", where))
+            continue
+        if re.match(r"(C|TP)\d+$", ref):
+            continue
+        if ref in LIMITED_LOADS:
+            want, why, fig = LIMITED_LOADS[ref]
+            if not part.startswith(want):
+                problems.append(f"{ref} on {where} is declared as limited by {want} but its part is '{part}'")
+            else:
+                limited[ref] = fig
+                rows.append((ref, "LOAD, limited", f"{why}: {fig:.2f} A"))
+            continue
+        decl = BUS_INTERNAL.get(ref) or SMALL_PARTS.get(ref)
+        if decl:
+            if decl[0] and not part.startswith(decl[0]):
+                problems.append(f"{ref} on {where} is declared as {decl[0]} ({decl[1]}) but its part is '{part}'")
+            rows.append((ref, "bus part" if ref in BUS_INTERNAL else "small", decl[1]))
+            continue
+        if ref in sources:
+            rows.append((ref, "source", sources[ref]))
+            continue
+        if re.match(r"R\d+$", ref):
+            m = re.match(r"\s*([0-9.]+)\s*([kM]?)", str(c.get("value", "")))
+            ohm = float(m.group(1)) * {"": 1.0, "k": 1e3, "M": 1e6}[m.group(2)] if m else 0.0
+            if ohm >= 1e3:
+                r_amps += V_BUS / ohm
+                rows.append((ref, "small", f"{c.get('value', '')[:12]}: {V_BUS / ohm * 1e3:.2f} mA at {V_BUS:g} V"))
+                continue
+            problems.append(f"{ref} ({c.get('value', '')}) on {where}: a resistor under 1 k with no declared limit: an unlimited load")
+            continue
+        problems.append(f"{ref} ({part or c.get('value', '')}) on {where}: a load on the battery / load bus with NO DECLARED LIMITER (add it to LIMITED_LOADS with its limiter and figure, or to the declared tables with the reason)")
+    for ref in LIMITED_LOADS:
+        if ref not in limited and not any(ref in pr for pr in problems):
+            problems.append(f"declared limited load {ref} is not on the bus (or not fitted): the declared table is stale")
+    for ref in list(BUS_INTERNAL) + list(SMALL_PARTS):
+        if ref not in on_bus:
+            problems.append(f"declared bus part {ref} is not on the bus: the declared table is stale")
+    if r_amps > SMALL_LOADS:
+        problems.append(f"resistor loads on the bus draw {r_amps * 1e3:.1f} mA, over the {SMALL_LOADS * 1e3:.0f} mA small-load allowance")
+    return limited, r_amps, problems, rows
+
+
+if "--self-test" in sys.argv:
+    import copy
+    base = classify_bus(COMP, NETS_NL, RULES)
+
+    def seeded(name, edit, expect_problem=True):
+        cc, nn = copy.deepcopy(COMP), copy.deepcopy(NETS_NL)
+        edit(cc, nn)
+        _, _, probs, _ = classify_bus(cc, nn, RULES)
+        new = [x for x in probs if x not in base[2]]
+        ok = bool(new) == expect_problem
+        print(f"{'CAUGHT' if ok and expect_problem else ('ok' if ok else 'MISSED')}  {name}" + (f"\n        {new[0][:160]}" if new else ""))
+        return ok
+
+    def add_part(ref, part, value, pins):
+        def ed(cc, nn):
+            cc[ref] = {"part": part, "value": value, "pins": [p.split(".")[1] for p, _ in pins]}
+            for p, n in pins:
+                nn.setdefault(n, {"class": "signal", "pins": []})["pins"].append(p)
+        return ed
+    print(f"baseline: {len(base[2])} problems; limited loads {sorted(base[0])}; resistor loads {base[1] * 1e3:.1f} mA")
+    res = [len(base[2]) == 0,
+           seeded("T1 (critic seed S4): new high-side switch U9901 on VLOAD, its output net untyped", add_part("U9901", "SPX-SWITCH", "switch", [("U9901.1", "VLOAD"), ("U9901.2", "SPX_OUT"), ("U9901.3", "GND")])),
+           seeded("T2: new 100 ohm resistor from VLOAD to GND (a resistive load)", add_part("R9901", "", "100R 1% 2512", [("R9901.1", "VLOAD"), ("R9901.2", "GND")])),
+           seeded("T3: new FET on BAT_BANK feeding a new net (a load switch with no limiter)", add_part("Q9901", "SOME-FET", "FET", [("Q9901.D", "BAT_BANK"), ("Q9901.S", "NEW_LOAD"), ("Q9901.G", "GND")])),
+           seeded("T4: the Pi buck U1001 replaced by another part number on the same pins", lambda cc, nn: cc["U1001"].__setitem__("part", "OTHER-BUCK")),
+           seeded("T5: the dish switch U1201 removed from VLOAD (declared limiter stale)", lambda cc, nn: nn["VLOAD"].__setitem__("pins", [p for p in nn["VLOAD"]["pins"] if not p.startswith("U1201.")])),
+           seeded("T6: eight new 1.0 k resistors from VLOAD to GND (resistor loads over the allowance)", lambda cc, nn: [add_part(f"R99{k:02d}", "", "1.0k 1% 0402", [(f"R99{k:02d}.1", "VLOAD"), (f"R99{k:02d}.2", "GND")])(cc, nn) for k in range(8)]),
+           seeded("C1 control: a new 1 uF capacitor on VLOAD (not a DC load)", add_part("C9901", "", "1 uF 50 V X7R 0603", [("C9901.1", "VLOAD"), ("C9901.2", "GND")]), expect_problem=False)]
+    print(f"RESULT: {sum(res)} of {len(res)} (baseline clean + seeds caught + control passes)")
+    sys.exit(0 if all(res) else 1)
+
+LIMITED, RES_LOADS, BUS_PROBLEMS, BUS_ROWS = classify_bus(COMP, NETS_NL, RULES)
+for pr in BUS_PROBLEMS:
+    stop(f"bus load list (V6g, read from the netlist): {pr}")
+check(f"every fitted part on {', '.join(BUS_NETS)} is a source, a bus part, a small load or a load with a declared limiter ({', '.join(sorted(LIMITED))})", not BUS_PROBLEMS)
+check(f"resistor loads on the bus {RES_LOADS * 1e3:.1f} mA are inside the {SMALL_LOADS * 1e3:.0f} mA small-load allowance", RES_LOADS <= SMALL_LOADS)
+LOAD_SUM = sum(LIMITED.values()) + SMALL_LOADS     # every load the netlist puts on the bus, each at its own limiter; AudioMoth is inside the Pi buck (+5V_PI)
 
 
 def up(x):
@@ -200,13 +331,13 @@ I2T_FUSE = float(grab("state/datasheets/fuses_lowprofile.md", r"10 A \(0891010\)
 
 
 def adiabatic_dt(i2t, width):
-    a = width * 1e-3 * 0.035e-3
+    a = width * 1e-3 * OUTER_T * 1e-3
     return i2t * RHO_CU / (a * a * CV_CU)
 
 
 def i2t_width(i2t, dt=100.0, layers=1):
-    # 1 oz strip width (mm per layer) at which the adiabatic rise of the pulse is dt
-    return math.sqrt(i2t * RHO_CU / (dt * CV_CU)) / 0.035e-3 * 1e3 / layers
+    # outer strip width (mm per layer, at OUTER_T) at which the adiabatic rise of the pulse is dt
+    return math.sqrt(i2t * RHO_CU / (dt * CV_CU)) / (OUTER_T * 1e-3) * 1e3 / layers
 
 
 I2T_W_SIDE = i2t_width(16 * I2T_FUSE, 100.0, 2)   # bank strip, four packs into one bolted short, top + bottom
@@ -291,20 +422,21 @@ for n, (dv, case, bound) in DELIV.items():
 L = ["# Trace widths for power nets, 20 C rise, and what each net's sources can deliver\n",
      "Generated by `state/calcs/trace_widths.py`. Do not edit by hand. Formula IPC-2221B (I = k x dT^0.44 x A^0.725). "
      "**The requirement asks for IPC-2152; I do not have its charts, so these are STILL IPC-2221 widths, which are wider (more conservative) for inner layers. The IPC-2152 check is OWED.** "
-     "Copper thickness from the board file's stack-up: outer 0.035 mm, inner 0.0152 mm.\n",
-     "**Re-run 3 Dec 2026 against netlist V6f.** Every design current below is READ from the `i` field of `state/intent_netlist.yaml`; "
+     "**V6g (3 Dec 2026): copper per DECISIONS D-031 (agent's pick, needs Adi): 2 oz outer (0.070 mm), 1 oz inner (0.0304 mm ASSUMED); inner 1 carries GND only, inner 2 small signals, so no power net is sized on an inner layer.** The board file's stack-up still says 0.035 / 0.0152 mm and is changed at capture. "
+     "**V6g: the bus load list is READ from the netlist (section 2.1a); a load on the bus with no declared limiter stops the script.**\n",
+     "**Re-run 3 Dec 2026 against netlist V6g** (V6f + soft-termination capacitors, J1001 two +5 V circuits, D-031 copper; no net `i` changed). Every design current below is READ from the `i` field of `state/intent_netlist.yaml`; "
      "fuse ratings from the netlist value fields; the charger pin ceiling from R114; the Pi's charge ceiling from `energy_v6.md`; the BTG7016A levels from `starlink_hss.md` sections 2 and 3; the Pi buck limit and output band from `pi_rail.md`; the lowest running bus from `pi_uv_cut.md`; the buck efficiency from `tps56837.md` section 8. "
      "**No requirement is marked passing.** "
      "**V6f (3 Dec 2026) changes the typing method** (section 2, the project's rule): V6e typed the bank and the pack nodes at what the four fuses let through with a resistive fault on the bus copper (52.2 A / 19.1 A); that treats a sustained fault on the copper itself as a design load. "
      "V6f types every net at what its sources and loads drive in operation, each load up to its own limiter; bolted shorts on the copper are cleared by the fuses and checked by I2t (section 2.5); the high-resistance fault below the fuses' trip is a stated residual risk (section 2.6).\n",
      "**Headline:** BAT_BANK, VBAT_SYS, VLOAD and HUB_LD_SRC are typed "
      f"**{ni('BAT_BANK'):g} A** (V6e 52.2 A, V6d 15 / 12 A): the dish switch at its curve-{SL_CURVE} ceiling {SL_FOREVER:g} A + the Pi buck at its current limit referred to the bus, {PI_IN_LIM:.2f} A + small loads {SMALL_LOADS:g} A. "
-     f"Pack nodes {ni('PK_A1'):g} A, pack leads {ni('BATA1_P'):g} A, GND {ni('GND'):g} A. Bank copper at 1 oz: {w(width_mm(ni('BAT_BANK') / 2, 0.035, True))} per side doubled (continuous); the I2t of a four-pack bolted short asks {w(I2T_W_SIDE)} per side (section 2.5). "
+     f"Pack nodes {ni('PK_A1'):g} A, pack leads {ni('BATA1_P'):g} A, GND {ni('GND'):g} A. Bank copper at 2 oz: {w(width_mm(ni('BAT_BANK') / 2, OUTER_T, True))} per side doubled (continuous); the I2t of a four-pack bolted short asks {w(I2T_W_SIDE)} per side (section 2.5). "
      f"**{len(flagged)} power nets are typed below what their sources can deliver** (section 2.4).\n",
      "## 1. Width per net at its netlist design current\n",
-     "| Net | Design current (netlist `i`) | Source | Outer 1 oz | Outer 2 oz | Inner 0.0152 mm | How it will be built |", "|---|---|---|---|---|---|---|"]
+     "| Net | Design current (netlist `i`) | Source | **Outer 2 oz (D-031)** | Outer 1 oz (was) | Inner 1 oz (no power net is routed inside) | How it will be built |", "|---|---|---|---|---|---|---|"]
 for name, i, src in rows:
-    L.append(f"| {name} | {i:g} A | {src} | {w(width_mm(i, 0.035, True))} | {w(width_mm(i, 0.070, True))} | {w(width_mm(i, 0.0152, False))} | {how(i)} |")
+    L.append(f"| {name} | {i:g} A | {src} | **{w(width_mm(i, OUTER_T, True))}** | {w(width_mm(i, OUTER_1OZ, True))} | {w(width_mm(i, INNER_T, False))} | {how(i)} |")
 L += ["", "Nets of 0.01 A or less (PI_FORCE, AM_PI_VBUS): 0.3 mm track or wider.", ""]
 
 L += ["## 2. The design current of a net: the project's rule, and what the sources and loads drive\n",
@@ -327,6 +459,11 @@ L += ["## 2. The design current of a net: the project's rule, and what the sourc
       f"- **Buck efficiency, stated plainly:** `tps56837.md` section 8 (Figure 7-2, p.21) has 96 % at 12 V / 5 A (+/-1 % read), 97 % at 8 V / 5 A, {PI_EFF_8A * 100:.0f} % at 12 V / 8 A; the curve stops at 8 A and has no 9.4 V line. **NOT ON FILE at {PI_LIM[1]:g} A and {PI_VBUS_MIN:g} V.** Used: the lowest heavy-load figure on file ({PI_EFF_8A * 100:.0f} % at 8 A) less the 1 % read tolerance = **{PI_EFF * 100:.0f} %**. "
       f"The lowest figure on file at any load is {PI_EFF_LOW * 100:.0f} % (at 1 mA, light-load switching): at that figure the Pi input would be {PI_IN_LIM_LOWEFF:.2f} A and the bank {SL_FOREVER + PI_IN_LIM_LOWEFF + SMALL_LOADS:.1f} A; not used, because it describes a 1 mA load, not a 9.8 A one (owner may rule otherwise).",
       "",
+      "### 2.1a The bus load list, READ from the netlist (V6g, critic 2026-12-03_plan_freeze M3)\n",
+      f"Every fitted part with a pin on {', '.join(BUS_NETS)}. The load sum of 2.2 is the sum of the LOAD rows at their limiters plus the {SMALL_LOADS:g} A small-load allowance; "
+      f"the resistor rows draw {RES_LOADS * 1e3:.1f} mA of it at {V_BUS:g} V. A part on the bus that is not a capacitor, a test pad, a resistor of 1 k or more, a listed source, a declared bus part or small load, or a load with a declared limiter STOPS the script "
+      "(seeded: `trace_widths.py --self-test`, T1 to T6 and a control).\n",
+      "| Ref | Kind | Why / figure |", "|---|---|---|"] + [f"| {r} | {k} | {x} |" for r, k, x in BUS_ROWS] + ["",
       "### 2.2 Design current per net [calc]\n",
       "| Net(s) | Case | Figure (A) | Typed `i` (A, rounded up) |",
       "|---|---|---|---|",
@@ -361,16 +498,16 @@ L += ["",
       "### 2.5 Bolted shorts: fuse I2t against the copper typed above [calc]\n",
       "A short that draws far more than a fuse's holding current lasts only until the fuse opens; the copper then sees an energy pulse, not a current. Under the section 2.0 rule this is the check that covers faults on the copper itself. Adiabatic heating of a copper strip (no heat lost in the pulse; conservative): dT = I2t x rho / (A^2 x c_v), "
       f"rho = {RHO_CU * 1e8:.2f}e-8 ohm m and c_v = {CV_CU / 1e6:.2f} J/(cm3 K) (physical constants of copper at 20 C, not part ratings). Fuse I2t = the LPM typical melting I2t, {I2T_FUSE:g} A2s for the 10 A part (LPM p.1: 'average value ... melting time before the arcing occurs'); "
-      "the clearing (total) I2t is NOT ON FILE, so the multiple columns say how many times larger it could be before the strip rises 100 K (ASSUMED limit, no laminate figure on file). Copper = the 1 oz outer width of section 1 at the net's typed `i`; one layer, and doubled (top + bottom, as section 1 says every net of 7 A or more is built). "
+      "the clearing (total) I2t is NOT ON FILE, so the multiple columns say how many times larger it could be before the strip rises 100 K (ASSUMED limit, no laminate figure on file). Copper = the 2 oz outer width of section 1 (D-031) at the net's typed `i`; one layer, and doubled (top + bottom, as section 1 says every net of 7 A or more is built). "
       "A bank fault fed by all four packs: each fuse lets through its own I2t, so the bank strip sees (4 x I)^2 t = 16 x the single-fuse figure (upper bound: all four melt together).\n",
-      "| Net | Typed `i` (A) | Strip (1 oz, per layer) | Let-through I2t (A2s) | dT, one layer (K) | dT, doubled (K) | Multiple for +100 K, doubled | 1 oz width per layer for +100 K, doubled |",
+      "| Net | Typed `i` (A) | Strip (2 oz, per layer) | Let-through I2t (A2s) | dT, one layer (K) | dT, doubled (K) | Multiple for +100 K, doubled | 2 oz width per layer for +100 K, doubled |",
       "|---|---|---|---|---|---|---|---|",
-      ] + [f"| {n} | {ni(n):g} | {w(width_mm(ni(n), 0.035, True))} | {k * I2T_FUSE:g} | {adiabatic_dt(k * I2T_FUSE, width_mm(ni(n), 0.035, True)):.0f}{' **(over 100 K)**' if adiabatic_dt(k * I2T_FUSE, width_mm(ni(n), 0.035, True)) > 100 else ''} | {adiabatic_dt(k * I2T_FUSE, 2 * width_mm(ni(n), 0.035, True)):.0f} | {100.0 / adiabatic_dt(k * I2T_FUSE, 2 * width_mm(ni(n), 0.035, True)):.1f} x | {w(i2t_width(k * I2T_FUSE, 100.0, 2))} |"
+      ] + [f"| {n} | {ni(n):g} | {w(width_mm(ni(n), OUTER_T, True))} | {k * I2T_FUSE:g} | {adiabatic_dt(k * I2T_FUSE, width_mm(ni(n), OUTER_T, True)):.0f}{' **(over 100 K)**' if adiabatic_dt(k * I2T_FUSE, width_mm(ni(n), OUTER_T, True)) > 100 else ''} | {adiabatic_dt(k * I2T_FUSE, 2 * width_mm(ni(n), OUTER_T, True)):.0f} | {100.0 / adiabatic_dt(k * I2T_FUSE, 2 * width_mm(ni(n), OUTER_T, True)):.1f} x | {w(i2t_width(k * I2T_FUSE, 100.0, 2))} |"
            for n, k in (("BATA1_P", 1), ("P1_PORT", 1), ("PK_A1", 1), ("P1_PK", 1), ("BAT_BANK", 16), ("VLOAD", 16))] + [
       "",
-      f"- **The bank and load bus are the only strips the short sets:** at their continuous width ({w(width_mm(ni('BAT_BANK'), 0.035, True))} on one layer) a four-pack bolted short heats one layer {adiabatic_dt(16 * I2T_FUSE, width_mm(ni('BAT_BANK'), 0.035, True)):.0f} K; built doubled as section 1 says, {adiabatic_dt(16 * I2T_FUSE, 2 * width_mm(ni('BAT_BANK'), 0.035, True)):.0f} K. "
-      f"**Bank copper rule (V6f): at least max({w(width_mm(ni('BAT_BANK') / 2, 0.035, True))} continuous, {w(I2T_W_SIDE)} I2t) = {w(max(width_mm(ni('BAT_BANK') / 2, 0.035, True), I2T_W_SIDE))} per side at 1 oz, top and bottom, via-stitched** "
-      f"(1 oz single layer: {w(max(width_mm(ni('BAT_BANK'), 0.035, True), i2t_width(16 * I2T_FUSE)))}; 2 oz doubled: {w(max(width_mm(ni('BAT_BANK') / 2, 0.070, True), I2T_W_SIDE / 2))}). The clearing I2t is NOT ON FILE: the margin column is how much larger it may be.",
+      f"- **The bank and load bus are the only strips the short sets:** at their continuous width ({w(width_mm(ni('BAT_BANK'), OUTER_T, True))} on one layer) a four-pack bolted short heats one layer {adiabatic_dt(16 * I2T_FUSE, width_mm(ni('BAT_BANK'), OUTER_T, True)):.0f} K; built doubled as section 1 says, {adiabatic_dt(16 * I2T_FUSE, 2 * width_mm(ni('BAT_BANK'), OUTER_T, True)):.0f} K. "
+      f"**Bank copper rule (V6g, 2 oz): at least max({w(width_mm(ni('BAT_BANK') / 2, OUTER_T, True))} continuous, {w(I2T_W_SIDE)} I2t) = {w(max(width_mm(ni('BAT_BANK') / 2, OUTER_T, True), I2T_W_SIDE))} per side at 2 oz (D-031), top and bottom, via-stitched** "
+      f"(2 oz single layer: {w(max(width_mm(ni('BAT_BANK'), OUTER_T, True), i2t_width(16 * I2T_FUSE)))}; at 1 oz it was 4.1 mm per side doubled, V6f). The clearing I2t is NOT ON FILE: the margin column is how much larger it may be.",
       "- The pack-side strips (one fuse each) rise little in the pulse; their width is set by the continuous case.",
       "",
       "### 2.6 Residual risk: a resistive fault on the bus copper (not a design load under section 2.0) [calc]\n",
@@ -384,13 +521,13 @@ L += ["",
       f"- **Residual risk, one line (owner exception):** a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip ({BANK_NIGHT[25.0]:.1f} A at night, {BANK_DAY:.1f} A in daylight, 25 C), and the copper is typed for {ni('BAT_BANK'):g} A; the only cure in hardware is a limiter in the bus (a fuse or eFuse between BAT_BANK and the loads), a new part. **Owner / PRT-020.**",
       "",
       "## 3. What this says",
-      f"- **V6f: BAT_BANK, VBAT_SYS, VLOAD and HUB_LD_SRC are typed {ni('BAT_BANK'):g} A, GND {ni('GND'):g} A** (V6e 52.2 A, V6d 15 / 12 A): every load at its own limiter at once (dish {SL_FOREVER:g} A, Pi buck input {PI_IN_LIM:.2f} A, small {SMALL_LOADS:g} A). Bank copper {w(max(width_mm(ni('BAT_BANK') / 2, 0.035, True), I2T_W_SIDE))} per side at 1 oz, doubled (section 2.5); was 18 mm per side at 52.2 A.",
+      f"- **V6f: BAT_BANK, VBAT_SYS, VLOAD and HUB_LD_SRC are typed {ni('BAT_BANK'):g} A, GND {ni('GND'):g} A** (V6e 52.2 A, V6d 15 / 12 A): every load at its own limiter at once (dish {SL_FOREVER:g} A, Pi buck input {PI_IN_LIM:.2f} A, small {SMALL_LOADS:g} A). Bank copper {w(max(width_mm(ni('BAT_BANK') / 2, OUTER_T, True), I2T_W_SIDE))} per side at 2 oz, doubled (section 2.5); V6f 4.1 mm at 1 oz; V6e 18 mm per side at 52.2 A.",
       f"- **Pack-side nets:** BATA*_P and P*_PORT typed {ni('BATA1_P'):g} A (the load sum capped at the fuse's {H25:.2f} A hold); PK_A* and P*_PK typed {ni('PK_A1'):g} A (pack and charger feeding the loads together; V6e 19.1 A).",
       f"- **Pi 5.1 V rail and switch node typed {ni('+5V_PI'):g} A**, the buck's valley-limit maximum ({PI_LIM[0]:g} A at the least): the lowest ILIM setting is already fitted (R1001 10 k, tps56837.md Table 6-1, p.13), so no setting resistor lowers it. Its input on the bus: {PI_IN_LIM:.2f} A at {PI_VBUS_MIN:g} V (efficiency at 9.8 A NOT ON FILE, section 2.1).",
       f"- **Charger rails stay {ni('CHG_BUS'):g} A** (the Pi's register ceiling {ICHG_FW:g} A is inside); the {ICHG_DEFECT:.0f} A firmware-defect case is the one flag left on them (owner: firmware rule or a hardware ceiling).",
       f"- **Residual risk:** the resistive bus fault of section 2.6 ({BANK_NIGHT[25.0]:.1f} / {BANK_DAY:.1f} A) is not protected below the fuses' trip: owner exception.",
-      "- **The thin inner layers of the standard 4-layer stack cannot carry any of these:** 7 A needs about " + f"{width_mm(7, 0.0152, False):.0f} mm on an inner layer. High-current nets stay on the outer layers (`layer_count.md`).",
-      "- 2 oz outer copper roughly halves every outer width. It is a fab option to price at Gate 1.",
+      "- **No power net is routed on an inner layer:** inner 1 is GND only and inner 2 small signals (`layer_count.md`, V6g). For scale, 7 A needs about " + f"{width_mm(7, INNER_T, False):.0f} mm on 1 oz inner copper ({width_mm(7, 0.0152, False):.0f} mm on JLC's default 0.5 oz).",
+      "- **V6g: 2 oz outer (D-031) is now the basis of every width above** (about half the 1 oz width). Its price is NOT ON FILE (`layer_count.md` R5).",
       "- Vias: current per via is not calculated here; it needs the finished-hole plating thickness from JLCPCB's capability page (not on disk). Rule until then: at least one 0.3 mm via per ampere on any layer change of a power net.",
       "",
       "## 4. Requirements touched (none marked passing)",
@@ -400,5 +537,5 @@ L += ["",
       ]
 L += [f"- {t}: {'ok' if ok else 'FAIL'}" for t, ok in CHECKS]
 (HERE / "trace_widths.md").write_text("\n".join(L) + "\n")
-print(f"V6f load sum {LOAD_SUM:.2f} A (Pi in {PI_IN_LIM:.2f}), pack lead {PACK_LEAD_I:.2f}, pack node {PACK_NODE_I:.2f}, GND {GND_DESIGN:.2f}; residual bank {BANK_NIGHT[25.0]:.1f} A night 25 C ({BANK_NIGHT[70.0]:.1f} A at 70 C), {BANK_DAY:.1f} A daylight, charger at the Pi ceiling; "
+print(f"V6g load sum {LOAD_SUM:.2f} A (Pi in {PI_IN_LIM:.2f}), pack lead {PACK_LEAD_I:.2f}, pack node {PACK_NODE_I:.2f}, GND {GND_DESIGN:.2f}; residual bank {BANK_NIGHT[25.0]:.1f} A night 25 C ({BANK_NIGHT[70.0]:.1f} A at 70 C), {BANK_DAY:.1f} A daylight, charger at the Pi ceiling; "
       f"charger {ICHG_PIN[2]:.2f} / {ICHG_FW} / {ICHG_DEFECT:.1f} A; flagged {len(flagged)}: {[f[0] for f in flagged]}")

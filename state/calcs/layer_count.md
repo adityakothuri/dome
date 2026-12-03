@@ -1,6 +1,57 @@
 # Layer-count justification (section 19.5; PLC-005)
 
-> **STALE since 2 Dec (netlist 9fdb0a2: pack isolation V4 + a3): no mention of CHG_BUS, PK_A1, PK_A2, P1_PK, P2_PK or the twelve DFN-5 diode pours; BAT_BANK four-source current not in the argument; re-run pending.** (banner added 2 Dec 2026; removed only when this calc is re-run against the netlist at HEAD)
+**Re-issued 3 Dec 2026 for netlist V6g and floorplan V11_D96 (critic `state/CRITIC/2026-12-03_plan_freeze.md` M5, M6, fixes 1 and 3). The STALE banner of 2 Dec is removed: this section is current; everything under "History" below is the text of 29 Nov and 2 Dec, kept as it was.** Written by hand (no generator script). [calc] = my arithmetic from numbers in the named file. NOT ON FILE = no file in the repo gives it; nothing is filled in from memory. Status: PROPOSED for Gate 1, PLC-005 not marked.
+
+## V6g. Stack-up: 4 layers, 1.6 mm, 2 oz outer, 1 oz inner (DECISIONS D-031, agent's pick, needs Adi)
+
+| Item | Choice | Source |
+|---|---|---|
+| Layers, thickness | 4, 1.6 mm FR4 | D-022 item 4 (4 layers; 6 ruled out by the owner); JLC thickness list (`datasheets/jlcpcb_capabilities.md`) |
+| Outer copper | **2 oz** finished | JLC multilayer "1 oz / 2 oz"; SPEC 1.4 asks 2 oz; critic fix 1 |
+| Inner copper | **1 oz** (JLC default is 0.5 oz) | JLC inner "0.5 oz / 1 oz / 2 oz", "0.5oz by default" |
+| Named JLC stack-up | **NOT ON FILE**: JLC's impedance page lists 4-layer stack-ups with 1 oz outer / 0.5 oz inner only; confirm the 2 / 1 oz build-up with JLC at order | `datasheets/jlcpcb_capabilities.md` |
+| Price and lead time against 1 oz / 0.5 oz | **NOT ON FILE** (no quote taken; no spend) | same |
+| 2 oz design rules that bind | track / space 0.15 / 0.15 mm (multilayer 2 oz); PTH annular ring 0.254 mm or more at 2 oz | same |
+
+Thicknesses used in the calcs: outer 0.070 mm, inner 0.0304 mm ASSUMED (2 x JLC's listed 0.0152 mm for 0.5 oz). The board file's stack-up block (0.035 / 0.0152) is changed at schematic capture, not here.
+
+### What each layer carries (V6g)
+| Layer | Carries | Does not carry |
+|---|---|---|
+| Top, 2 oz | Every part (one-sided assembly, D-022 item 3). Power pours: bank and load bus, pack nodes and leads, charger rail and outputs, PV, Starlink feed, Pi 5 V rail. Short signal tracks | - |
+| **Inner 1, 1 oz** | **GND only, one solid plane.** The return path 0.21 mm under every switch node (BQ25756, TPS56837) and under every power pour | **No track, no pour and no pad of any other net; no signal.** Only antipads of non-GND vias and THT pins cross it |
+| Inner 2, 1 oz | Slow signals between blocks (I2C bus A, enables, NTC and sense lines), the Pi 3.3 V (PI_3V3) distribution | **No power net of 1 A or more.** VLOAD_PI (5.9 A, `trace_widths.md` 1) goes on the outer layers (1.1 mm at 2 oz; it would need 6.8 mm on 1 oz inner) |
+| Bottom, 2 oz | Second copies of the high-current pours, stitched to the top; GND fill elsewhere, stitched to inner 1 | No parts |
+
+Widths at 2 oz (`trace_widths.md` section 1, re-run on V6g): bank / load bus / pack nodes 12.6 A 3.2 mm on one layer; bank copper rule 2.0 mm per side, top and bottom, via-stitched (set by the four-fuse I2t, section 2.5); CHG_BUS 8.5 A 1.9 mm (the review's H1 window of 7.78 mm takes two such stubs); Pi rail 9.8 A 2.3 mm.
+
+### Plane rules (fix 3; replace the floorplan checker's strip-return model for GND)
+1. **Inner 1 is GND only.** At capture this becomes a KiCad custom rule on In1.Cu (no track, zone or via pad of a net other than GND) run with every DRC. The floorplan checker's `returns` strips are a model artefact on a plane board (critic table, row `returns`); an inner-1 GND-only check in the checker is owed (the checker scripts are outside this task and were not touched).
+2. **Via fields of non-GND nets through inner 1: pitch 1.3 mm or more, unused inner pads removed.** A 0.3 mm via of another net needs 0.2 mm hole-to-copper on an inner layer (JLC "Inner layer via hole to copper clearance: 0.2mm"), so its antipad on inner 1 is 0.3 + 2 x 0.2 = **0.7 mm** with the unused inner pad removed, or 0.6 + 2 x 0.2 = 1.0 mm with a 0.6 mm pad kept [calc]. At 1.3 mm pitch the plane keeps a **0.6 mm web** between antipads (0.3 mm if the pads were kept); at the 1.0 mm pitch of the V11_D96 layout the web is 0.3 mm with pads removed and none with pads kept: a row of 9 such vias is a 9 mm slot (critic M5). Rule: pitch >= 1.3 mm in both directions, unused inner pads removed on inner 1 (KiCad via setting "remove unused layers"), and no straight row of non-GND vias longer than the field needs. GND vias connect to inner 1 and make no slot.
+3. **Vias per power pad and per layer change.** One 0.3 mm via, 18 um average plating (JLC), barrel 0.0170 mm2 = 26.3 mil2: **0.96 A at 20 K rise** by the IPC-2221 internal-layer formula (the conservative one for a buried barrel; `trace_widths.py` formula) [calc]. Count = current / 0.96, rounded up:
+
+| Pad or layer change | Current (A, netlist `i`) | Vias |
+|---|---|---|
+| Charger PGND to inner 1; CHG_BUS / CHG_OUT layer changes | 8.5 | 9 |
+| Pi buck PGND to inner 1; PI_SW, +5V_PI layer changes | 9.8 | 11 |
+| Bank, load bus, pack node, where the whole current changes layer | 12.6 | 14 |
+| Pack lead / dock lead | 11.1 | 12 |
+| PV input | 7.4 | 8 |
+| Starlink feed and output | 6.7 | 7 |
+| Doubled pours (top + bottom carrying in parallel): stitching | - | a 1.3 mm grid field at each end and every 10 mm along (rule of thumb, ASSUMED; no source on file) |
+
+   Exposed pads (BQ25756, TPS56837, BTG7016A, the diode FETs) take their datasheet's thermal via pattern (ground truth 5.6) on top of this.
+   **Via size at 2 oz: 0.3 mm drill with a 0.85 mm pad** (annular ring 0.275 mm >= JLC's 0.254 mm for 2 oz multilayer PTH; whether JLC applies the PTH ring to vias is NOT ON FILE, so the larger pad is taken). Ground truth 5.6 says "Vias 0.3 / 0.6 mm default": that default does not meet the 2 oz ring; D-031 asks Adi to accept 0.3 / 0.85.
+4. **High-current through-hole ground pins tie to the plane solid on inner 1.** The pack and dock minus pins (J301.1, J321.1, J401.1, J431.1, up to 11.1 A each) and the dish minus (J1201.1, 6.7 A): a four-spoke relief on 1 oz inner would need spokes of 2.4 mm each for 11.1 A at 20 K [calc, IPC-2221 internal], wider than the spokes can be around a Mini-Fit pin, so the inner-1 connection is **solid**. On the 2 oz outer layers a four-spoke relief with spokes of **0.5 mm or more** each carries 12.6 A (0.48 mm needed at 20 K [calc]) and keeps hand-soldering possible. J1001 GND pins (2.45 A each at the buck limit) take the standard relief. Other-net THT pins keep JLC's 0.3 mm inner PTH hole-to-copper antipad. Bench item: hand-fitting a Mini-Fit on a solid inner-1 pin with 2 oz outer copper (iron power, time) on the first board; ASSUMED workable.
+5. **Plane capacity [calc].** 12.6 A at 20 K needs a 19.5 mm band of 1 oz inner copper (IPC-2221 internal; 39 mm at 0.5 oz). Return current enters and leaves the plane only at the minus pins, the J1001 GND pins and the charger / Pi buck PGND (critic table, row `returns`); the plane between them is wider than that wherever no via field slots it (rule 2). The bottom GND fill, stitched to inner 1, adds to it.
+
+### What changed against the 2 Dec text (R0 to R5 below)
+- 2 oz outer is decided (D-031) instead of "to be priced"; inner copper 1 oz instead of 0.5 oz; the price is still NOT ON FILE.
+- The netlist is V6g (pack isolation V4: CHG_BUS, PK_A1, PK_A2, P1_PK, P2_PK and the twelve DFN-5 diode FETs; four-pack bank at 12.6 A typed, `trace_widths.md` 2.2). These nets are all outer-layer pours by the table above; none needs an inner layer.
+- The layout counted in R2 (V6_D96) is replaced by V11_D96, in which inner 1 carries GND corridors only (critic, "what I verified": 3 of 76 corridors, all GND). The strip-return model those corridors come from is replaced by the plane rules above.
+- The case for 4 layers is unchanged in kind (R3 item 1: an unbroken ground plane under the switching stages, which three makers' datasheets ask for in writing) and 6 layers stays ruled out by the owner.
+
+## History (29 Nov and 2 Dec texts, not current where the V6g section above differs)
 
 Status: PROPOSED for Gate 1. Inputs: `calcs/trace_widths.md`, `state/floorplan.md`, `datasheets/bq25756evm.md`, `datasheets/rp2350b.md`, the stack-up stored in `kicad/dome-a-core/dome-a-core.kicad_pcb` (JLC04161H-7628 template: 0.035 mm outer copper, 0.2104 mm prepreg, 0.0152 mm inner copper, 1.065 mm core).
 

@@ -34,6 +34,7 @@ caught, the 2 edits of the rules table that silenced it, and its EN seed. Y.. = 
 Z.. = added 2 Dec 2026 for revision 2 of state/calcs/pack_isolation_a3.md (gated dock bypass, A pack sense / stage-off / test load, A2 NTC comparator,
 charge monitor): the seven self-consistent faults its reviewer found passing the first issue's checks (2026-12-02_pack_isolation_a3.md section 5; Z01 to Z07),
 and 15 more on the new parts and their rule rows.
+V6g (3 Dec 2026): V6g1 to V6g7 (rule R26 soft-termination capacitors) and blind spot V6g8 (unlimited bus load: trace_widths.py --self-test owns it); V6e3 and V6d7 re-targeted (J1001 two +5 V circuits).
 V6e (3 Dec 2026): V6e1 to V6e4 (R1205 curve, J1001 +5 V / GND / AM_EN circuits, SL_OUT typing) and blind spot V6e5 (net typed below its sources: the calcs own it);
 X08 and V6d7 re-targeted (R1205 is 21.5k; J1001.13 is no longer empty).
 V6d (2 Dec 2026): V6d1 to V6d7 (rule R25 test pads, the empty J1001 circuit 13); S21, N04, V6o, V6p and V6c5 re-targeted because the recovery timer was removed.
@@ -580,16 +581,31 @@ FAULTS = [
     ("V6d5", "table edit alone: an exemption added for PI_5V_EN, which has its pad (a stale exemption)", B10, nothing, "R25",
      {"rules": lambda r: r["test_pads"]["exempt"].append({"net": "PI_5V_EN", "why": "seeded"})}),
     ("V6d6", "dock 1 charge-diode EN pad TP407 marked not fitted (P1_CHG_ENP and the Pi line P1_CHG_EN left with no pad)", B04, dnp("TP407"), "R25", {}),
-    ("V6d7", "V6e re-target (3 Dec 2026: J1001 has no empty circuit left): +5 V circuit J1001.9 left without a terminal (back to nc: three +5 V circuits)", B10,
-     seq(lambda b: b["nets"]["+5V_PI"]["pins"].remove("J1001.9"), lambda b: b.__setitem__("nc", dict(b.get("nc") or {}, **{"J1001.9": "seeded"}))), "R5", {}),
+    ("V6d7", "V6g re-target (3 Dec 2026: J1001.9 is empty again): +5 V circuit J1001.19 left without a terminal (one +5 V circuit; V6e: J1001.9)", B10,
+     seq(lambda b: b["nets"]["+5V_PI"]["pins"].remove("J1001.19"), lambda b: b.__setitem__("nc", dict(b.get("nc") or {}, **{"J1001.19": "seeded"}))), "R5", {}),
     # ---- V6e (3 Dec 2026): J1001 four +5 V / four GND circuits, AM_EN on circuit 13; BTG7016A I2t curve 3 (R1205 21.5k); power nets re-typed
     ("V6e1", "Starlink I2t resistor R1205 back to 9.76k (curve 1: 8.3 A for ever, 104 % of the J1201 VH derated rating, Tj 149 C)", B12, value("R1205", "21.5k", "9.76k"), "R4", {}),
     ("V6e2", "harness AM_EN and GND exchanged back (AM_EN on circuit 8 beside +5 V circuit 9, GND on 13)", B10, swap("J1001.8", "J1001.13"), "R5", {}),
-    ("V6e3", "J1001 back to two +5 V circuits: 9 and 10 left without terminals (9.8 A buck limit over two circuits)", B10,
-     seq(lambda b: [b["nets"]["+5V_PI"]["pins"].remove(p) for p in ("J1001.9", "J1001.10")], lambda b: b.__setitem__("nc", dict(b.get("nc") or {}, **{"J1001.9": "seeded", "J1001.10": "seeded"}))), "R5", {}),
+    ("V6e3", "V6g re-target (3 Dec 2026: two +5 V circuits is now the design): J1001.9 given a +5 V terminal again (three +5 V circuits; the Pi has two 5 V pins)", B10,
+     seq(lambda b: b["nets"]["+5V_PI"]["pins"].append("J1001.9"), lambda b: b["nc"].pop("J1001.9")), "R5", {}),
     ("V6e4", "SL_OUT typed back at the curve-1 ceiling 8.3 A (the J1201 contact current over its derated 8.0 A)", B12, lambda b: b["nets"]["SL_OUT"].__setitem__("i", 8.3), "R18", {"kicad": False}),   # net current is an intent field (as S27, V29)
     ("V6e5", "a power net typed below what its sources deliver (for example +5V_PI back at 5 A against the 9.8 A buck limit)", None, None, "-",
      {"blind": "the rules do not know what a net's sources deliver: state/calcs/trace_widths.py section 2.4 flags it (and protection_coordination.py C3, C4, C7-cu), not intent_rules.py"}),
+    # ---- V6g (3 Dec 2026, critic 2026-12-03_plan_freeze fixes 2 and 4, M2): soft-termination capacitors (rule R26), J1001 two +5 V circuits
+    ("V6g1", "bank-node C310 back to a standard-termination part (Samsung CL10B104KB8NNNC, C14663) with the value kept", B03,
+     seq(field("C310", "part", "CL10B104KB8NNNC"), field("C310", "lcsc", "C14663")), "R26", {}),
+    ("V6g2", "C1202 (VLOAD at the dish switch) keeps the GCJ part number but gets another LCSC number (C14663)", B12, field("C1202", "lcsc", "C14663"), "R26", {}),
+    ("V6g3", "C601 value 0.22 uF -> 0.47 uF with the 0.22 uF GCJ part kept (part and value disagree)", B03, value("C601", "0.22 uF", "0.47 uF"), "R26", {}),
+    ("V6g4", "a new standard-termination 10 uF 50 V ceramic on VLOAD (C1099, CL31B106KBHNNNE), not listed", B10,
+     lambda b: (b["components"].__setitem__("C1099", {"role": "seeded part", "part": "CL31B106KBHNNNE", "lcsc": "C89632", "value": "10 uF 50 V X7R 1206", "pins": [1, 2]}),
+                b["nets"]["VLOAD"]["pins"].append("C1099.1"), b["nets"]["GND"]["pins"].append("C1099.2")), "R26", {}),
+    ("V6g5", "table edit alone: C503 dropped from the OPEN list of flex_caps (a standard part on BAT_BANK nobody listed)", B03, nothing, "R26",
+     {"rules": lambda r: [g.__setitem__("refs", [x for x in g["refs"] if x != "C503"]) for g in r["flex_caps"]["open"]]}),
+    ("V6g6", "placement note removed from C310 (H2 placement rule)", B03, lambda b: b["components"]["C310"].pop("placement"), "R26", {"kicad": False}),
+    ("V6g7", "table edit alone: BAT_BANK dropped from flex_caps nets (the bank bulk leaves the rule's scope)", B03, nothing, "R26",
+     {"rules": lambda r: r["flex_caps"].__setitem__("nets", [n for n in r["flex_caps"]["nets"] if n != "BAT_BANK"])}),
+    ("V6g8", "critic seed S4: a new high-side switch on VLOAD whose output net has no `i` (a load with no declared limiter)", None, None, "-",
+     {"blind": "intent_rules.py does not know loads and limiters: state/calcs/trace_widths.py reads the bus load list from the netlist and STOPS on it (V6g, fix 4); seeded by `trace_widths.py --self-test` T1 to T6"}),
     ("V6c6", "a button sense put back on a J2 line: 10 k pull-up from PI_3V3 on PWRBTN_A (loads J2, whose pull-up is not published)", "B17_ui.yaml",
      add_r("R1799", "10k 1% 0402", "PWRBTN_A", "PI_3V3"), "R24", {}),
     ("B01", "10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)", B01, value("C122", "1206", "0402"), "R6",

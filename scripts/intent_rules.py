@@ -98,6 +98,9 @@ Rules (one function each; ids are stable):
                  pin (test_pads en_pins); a net NAMED like an enable (_EN, _ENP, _CE_PIN, _DEN, _DENP) needs a pad on itself or
                  across one fitted resistor on a required enable net; exemptions carry a reason and FAIL when stale.
                  Not covered: 16.3's 'every I2C bus and every analog sense line'
+  R26 flexcap    (V6g, critic 2026-12-03_plan_freeze H2) every ceramic capacitor with a pin on a battery-connected net (flex_caps.nets) is a listed
+                 soft-termination part (flex_caps.soft_parts: maker statement, LCSC number, same capacitance / voltage / size as its value text) or is
+                 listed OPEN (one FAIL line per OPEN value group, kept visible); a placement note on each (intent block files only)
 
 KNOWN LIMITS (also printed at the end of every run):
   - No placement: 'decoupling within 2 mm' is not checked, only presence (R9).
@@ -1631,11 +1634,75 @@ def r25_test_pads(c):
                                     f"(list its IC pin in rules.yaml test_pads en_pins, or add a pad). Ground truth 16.3")
 
 
+
+# ------------------------------------------------------------------------------------------------------------ R26
+def _cap_key(value):
+    """(capacitance in pF rounded, voltage in V, size code) from a value text, or None. '0.1 uF' and '100 nF' give the same key."""
+    v = str(value)
+    m = re.match(r"^\s*(\d+(?:\.\d+)?)\s*(pF|nF|uF)\b", v)
+    vm = re.search(r"\b(\d+(?:\.\d+)?)\s*V\b", v)
+    sm = re.search(r"\b(0402|0603|0805|1206|1210|1812|2220)\b", v)
+    if not (m and vm and sm):
+        return None
+    pf = float(m.group(1)) * {"pF": 1.0, "nF": 1e3, "uF": 1e6}[m.group(2)]
+    return (round(pf, 3), float(vm.group(1)), sm.group(1))
+
+
+def r26_flex_caps(c):
+    """V6g (critic 2026-12-03_plan_freeze H2, fix 2): every ceramic capacitor with a pin on a battery-connected net (rules.yaml flex_caps.nets) is a listed
+    soft-termination part whose capacitance, voltage and size equal its value text and whose LCSC number is the listed one, or it is listed OPEN (a FAIL that
+    stays visible until a part exists or the owner rules). A placement note is required on each (block-file field `placement`; not checked on a KiCad netlist)."""
+    T = c.R.get("flex_caps")
+    if not T:
+        c.fail("R26", "entry", "rules.yaml has no flex_caps table (critic 2026-12-03_plan_freeze H2)")
+        return
+    nets = set(T.get("nets") or [])
+    for n in sorted(nets):
+        if n not in c.nets:
+            c.fail("R26", "entry", f"flex_caps net {n} is not in the netlist")
+    soft = T.get("soft_parts") or {}
+    open_of = {}
+    for g in T.get("open") or []:
+        for r in g["refs"]:
+            open_of[r] = g
+    scope = {}
+    for n in sorted(nets & set(c.nets)):
+        for p in c.nets[n]["pins"]:
+            ref = p.split(".")[0]
+            if re.match(r"C\d+$", ref) and re.search(CERAMIC, c.value(ref)):
+                scope.setdefault(ref, set()).add(n)
+    used, open_hits = set(), {}
+    for ref in sorted(scope, key=lambda r: int(r[1:])):
+        on = ", ".join(sorted(scope[ref]))
+        part = str(c.comps[ref].get("part", "") or "")
+        if not c.kicad and not str(c.comps[ref].get("placement", "")).strip():
+            c.fail("R26", "data", f"{ref} on {on} has no placement note (keep away from screw posts, board edges, connector and fuse-holder bodies; mlcc_soft_termination.md 5)")
+        if part in soft:
+            e = soft[part]
+            used.add(part)
+            if ref in open_of:
+                c.fail("R26", "entry", f"{ref} is a listed soft-termination part ({part}) and is also listed OPEN: remove it from flex_caps.open")
+            if str(c.comps[ref].get("lcsc", "") or "") != str(e["lcsc"]):
+                c.fail("R26", "design", f"{ref}: LCSC '{c.comps[ref].get('lcsc')}' is not {e['lcsc']}, the listed number of {part}. {e['source']}")
+            if _cap_key(c.value(ref)) != _cap_key(e["value"]):
+                c.fail("R26", "design", f"{ref}: value '{c.value(ref)[:40]}' does not match {part} ({e['value']}): same capacitance, voltage and size required. {e['source']}")
+        elif ref in open_of:
+            open_hits.setdefault(id(open_of[ref]), (open_of[ref], []))[1].append(ref)
+        else:
+            c.fail("R26", "design", f"{ref} on {on} ('{c.value(ref)[:30]}', part '{part or 'none'}') is not a listed soft-termination part and not listed OPEN (critic 2026-12-03_plan_freeze H2)")
+    for g, refs in open_hits.values():
+        c.fail("R26", "design", f"soft termination OPEN for {g['value']}: {', '.join(refs)} keep a standard-termination part: {g['why']}")
+    for r in sorted(open_of):
+        if r not in scope:
+            c.fail("R26", "entry", f"{r} is listed OPEN in flex_caps but is not a ceramic capacitor on a flex_caps net")
+    for part in sorted(set(soft) - used):
+        c.note(f"R26 flex_caps soft part {part} is used by no capacitor in scope")
+
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),
          ("R7", r7_logic), ("R8", r8_tbd), ("R9", r9_decoupling), ("R10", r10_rails), ("R11", r11_diodes),
          ("R12", r12_relations), ("R13", r13_levels), ("R15", r15_sources), ("R16", r16_build),
          ("R17", r17_fallback), ("R18", r18_connector_rating), ("R19", r19_fuses), ("R20", r20_timing), ("R21", r21_clamp_return),
-         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated), ("R25", r25_test_pads)]
+         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated), ("R25", r25_test_pads), ("R26", r26_flex_caps)]
 
 LIMITS = [
     "no placement: decoupling is checked for presence in the block, not for the 2 mm distance (R9)",
