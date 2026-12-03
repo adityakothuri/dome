@@ -1,3 +1,44 @@
+# Packing, Round 25 (3 Dec 2026): D 95 (coordinator's choice); generator V13; checker V8 unchanged. Starlink switch moved beside the Starlink header group. FINAL: 32 of 36
+
+Status in one line: **`state/placement/layout_FINAL.json` (= `layout_V13_D95.json`, `scripts/floorplan_gen_v13.py 95`) passes 32 of 36 (`out/FINAL_check.txt`): every placement check PASS, `balance` and `routes` now PASS, failing `corridors`, `returns`, `flow`, `shared nets` (round 24: 30 / 36, those four plus `balance`, `routes`). Every required bus is drawn (round 24 at D 95 lacked VBAT_SYS, BAT_BANK_P1, VLOAD_SL). Seeded faults V8 5 / 5 (`out/FINAL_seeded_faults.txt`). Drawing `out/FINAL_floorplan.svg` / `.png` (round 24's D 96 drawing kept as `out/FINAL_floorplan_V12_D96.*`, D 95 as `out/FINAL_floorplan_D95.*`). Nothing placed in KiCad. Not reviewed. Not committed. No checker file, limit, budget or seeded-fault script changed.**
+
+Why the switch moved (freeze review section 2 / M1 fallback): at D 95 the dock R / A1 gap buses did not all fit (V12_D95: VBAT_SYS, BAT_BANK_P1, VLOAD_SL not drawn). The gap beside post S13 cannot hold the switch (20.11 x 11.59 mm; the gap is 12.9 x 15 mm between the front ends and 8.1 mm wide between the cells), so the switch went to the nearest free place to J1201 found by a box sweep (0.25 mm grid, every module box + 0.5 mm, posts + 3.5 mm): right of the dock R header J401, Xb 50.75..70.86, Yb 14.25..25.84, turned 180 (OUT pins / SL_VIN toward JP1201). That frees the top of the dock R cell: BAT_BANK_P1 (top, 6.75 mm, 13 mm) and VBAT_SYS (top, 4.0 mm, 14 mm) are drawn there.
+
+## R25.1 Trials (checker V8 = 36 checks; files `out/tmp/r25/chk_R25_<trial>.txt`, `gen_R25_<trial>.txt`, `layout_R25_<trial>.json`; all at D 95 with the round-24 D 95 tunables)
+
+| # | Change (one cause) | Pass / fail |
+|---|---|---|
+| base | V13 = V12 copy, switch where V12 had it (sanity) | 30 / 6, identical to `V12_D95` |
+| A | switch beside J401 / J1201 (Xb 50.75, Yb 14.25, rot 180) | **31 / 5**: `balance` PASS; BAT_BANK_P1, VBAT_SYS drawn; VLOAD_SL not drawn (4 mm minimum); SL_VIN 76 mm (was 140) |
+| B | as A, rot 0 | 31 / 5; SL_VIN 86 mm, two lanes go long: A kept |
+| C | A + VLOAD_SL may be 3.25 / 2.5 mm (2.4 needed at 6 A) or inner 2 | 31 / 5: VLOAD_SL drawn 2.5 mm, 136 mm, but it takes the only exit from the bar's load lane (bottom, Yb 86.5..92.5 between the charger-rail clamp's via field and the top edge / post S6): VLOAD_PI not drawn |
+| D1 | C + charger-rail parts down onto the dock R cell (RLX 79, RLY 68.3) | 31 / 5: VLOAD_SL 4 mm, but VBAT_SYS and VLOAD_PI lost |
+| D2 | rail RLX 75.5, RLY 68.3, CHG_BUS_R cut at Xb 90 | 30 / 6 (`fields`): charger trunk piece 2 and SL_VIN lost |
+| E1 | C + one VLOAD feed for both loads (8.7 A) with the Pi branch from a via field on it | 31 / 5: all buses drawn, but `corridors` "junction F_VLOAD_B has 0 feeders" (a branch must start at a strip END) and VLOAD 2 pieces |
+| E2 / E3 / E4 | E1 + rail moved (RLY 68.3 / RLR 90 / RLY 76) | 31 / 5, 30 / 6, 30 / 6: VBAT_SYS lost each time (and `fields` in E3, E4): rail stays at Yb 80.11 |
+| F1 | switch low (Yb 1.0) with the dock R NTC moved up-right, so SL_VIN can pass under J401's body | 29 / 7 (`overlap` switch / J401 0.1 mm, `fields`): dropped |
+| **G1** | C + the Pi load bus VLOAD_PI starts at the switch's VS lane, where VLOAD_SL (now typed 8.7 A = 6.0 Starlink + 2.7 Pi) enters it (tunable VPB 2) | **32 / 4** (corridors, returns, flow, shared nets): `routes` and `balance` PASS; = the final layout |
+
+## R25.2 Result: `state/placement/layout_FINAL.json` (V13_D95)
+
+- 32 / 36. Failing, with what is left in each (all routing items; detail in `FINAL_HANDOFF.md`):
+  - `corridors`: VLOAD_SL is 2.5 mm for 8.7 A (3.9 mm needed at 1 oz; about 2 mm at the decided 2 oz; the checker is 1 oz only); SL_VIN 76 mm for ports 26 mm apart (limit 49). Round 24 D 95: three required buses missing, SL_VIN 140 mm, VLOAD_PI 337 mm.
+  - `flow`: 28 findings (round 24 D 95: 38). Starlink chain now drawn end to end: 43.2 mohm board copper against 15 mohm (round 24: 85.0 mohm with VLOAD_SL missing); VLOAD_PI 167 mm, 40.9 mohm (was 337 mm, 82.9); dock L charger 4.03 mohm against 3.88 and +5V_PI 3.14 against 2.0 unchanged.
+  - `returns`: the strip-return model (plane board: freeze review M5), unchanged in kind.
+  - `shared nets`: I2C_A lanes, CHG_VABS, P2_NTC_ADC (signal lanes; `channels` passes), unchanged.
+- ASSUMPTION (stated, not checked by the checker): the Pi feed is tapped where VLOAD_SL enters the switch's VS lane, so VLOAD_SL carries both loads (typed 8.7 A); the VS lane itself is still declared at 6 A (module file not changed) and only the Starlink current crosses it.
+- VLOAD_SL at 2.5 mm, 8.7 A, 136 mm: 26.7 mohm, 2.0 W at 1 oz [calc, checker bus table]; about half at 2 oz. This is the weak point of the move: the bar's load exit has one bottom passage (Yb 89.75..94.25, Xb 90.75..120) under the rail clamp D107's via field; a wider feed needs the clamp's via field moved or a top copy in parallel (routing).
+- Posts: as round 24 D 95 (S1 0.7, S5 4.76, S11 4.9, S13 0.41 mm). Connectors: none moved.
+- Changes: new `scripts/floorplan_gen_v13.py` (v12 untouched): D 95 tunables as defaults, switch tunables default (50.75, 14.25, rot 180), rail RLY 80.11 fixed, VLOAD_SL widths 8 / 6 / 4 / 3.25 / 2.5 then inner 2, VPB (0 separate Pi bus, 1 via-field branch, 2 branch at the VS lane: default), ntcP1 tunables NP1X / NP1Y (default unchanged 55, 1), GND_VLOAD_SL return 14 mm only (8 mm on inner 1 was under width in C).
+
+## R25.3 Next session does first
+
+1. Owner review of `out/FINAL_floorplan.png` and `FINAL_HANDOFF.md`; enclosure session: the switch block moved (height 2.45 mm, Xb 50.75..70.86, Yb 14.25..25.84), nothing over 5 mm added.
+2. Routing: widen the VLOAD feed out of the bar's load exit (move the D107 via field or double on top), and shorten SL_VIN under J401's body.
+3. Plane rules in place of `returns` (M5) and a 2 oz input for the width tables (owner / checker owner).
+
+---
+
 # Packing, Round 24 (3 Dec 2026): smaller D; generator V12; checker V8 unchanged. D 94 NO. D 95 = D 96 standard (30 of 36). Delivered: D 96, V12
 
 Status in one line: **D 94 cannot reach the D 96 standard with these modules; D 95 can (`state/placement/layout_V12_D95.json`, `out/V12_D95_check.txt`, 30 / 36, every placement check PASS, same six bus / lane checks failing, seeded faults 5 / 5). Delivered final stays at D 96 as the task asks: `state/placement/layout_V12_D96.json` (`out/V12_D96_check.txt`, 30 / 36, seeded faults 5 / 5) = V11 plus full-width charger feed to the A1 / A2 charge diodes (CRITIC 2026-12-03_plan_freeze H1). Nothing placed in KiCad. Not reviewed. Not committed. No checker file, limit, budget or seeded-fault script changed.**
