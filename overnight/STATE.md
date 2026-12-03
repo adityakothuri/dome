@@ -825,3 +825,33 @@ Netlist V6g = V6f + the netlist side of the plan-freeze review (`state/CRITIC/20
 ### Seeded faults (scripts/intent_seed_faults.py)
 - Added V6g1 to V6g7 (R26: standard part back on a bank capacitor, wrong LCSC number, value against part, a new unlisted ceramic on VLOAD, a capacitor dropped from the OPEN list, placement note removed, BAT_BANK dropped from the rule's nets) and blind spot V6g8 (critic S4: owned by trace_widths.py, seeded there).
 - Re-targeted V6e3 (J1001.9 given +5 V again) and V6d7 (J1001.19 left without a terminal): two +5 V circuits is now the design.
+
+## Rule changes for Adi to review (3 Dec, V7)
+
+Netlist V7 = V6g + critic `state/CRITIC/2026-12-03_schematic_readiness.md` C1 (D-032), M5 cuts (D-033), M7 (D-034), M4 parts (D-035). Nothing approved.
+
+### rules.yaml: expectations corrected because the design changed on purpose (none relaxed for a part that stayed)
+- **R15 "battery bus from the charger output" (VBAT_SYS from R102.2) removed** (critic M1): the charger moved to CHG_BUS on purpose in V4 (D-028); the "charger rail" and "pack node ... from the charger output" rows check the real design. Dock rows now pass via both FETs of the LM74800 pair.
+- **R4 "charge current ceiling, default (Q106 off)" (expect 3.03 A) removed**; it duplicated the "no firmware" row (expect 2.212 A, kept, window unchanged); `calcs/charger_bq25756.md` section 2 now states R114 = 22.6 k / 2.212 A (critic M1).
+- **R4 "charge current ceiling, Q106 on" removed** with Q106 / R115 / R116 (D-033); PWR-003's 8 A hardware ceiling is now a not_covered line and an owner exception.
+- R4 "charge monitor U103 VBUS series resistor R160" removed with U103.
+- R4 Pi 5 V row: expect 5.160 -> 5.106 V (D-034); window (PWR-007) unchanged; the row now passes.
+- R4 dock EN rows rewritten for the LM74800: high level against V(UVLOR) max 1.267 V with 200 nA (lm7480.md p.5; was LM74700 2.6 V / 5 uA); fault rows with the 2.7 k pull-down (1.955 V, window 3.3 V unchanged).
+- R2: P1_CHG_EN / P2_CHG_EN off level 0.5 -> **0.3 V** (LM74800 V(ENF) min: stricter); enable pins U407.3 / U437.3 -> U407.6 / U437.6; Q106.G row removed. max_pulldown_ohm 5340 kept (its source text says the 0.3 V rows are held by their own pad-bound line).
+- R3 bus A: pullups 1 -> **0** on the board (the Pi's fixed 1.8 k is the one set; one set per bus); devices U1003, U103, U1501 removed; J1001 named as the master; bus pi_link_pi_side removed (it is bus A now).
+- R5 J1001 circuits 2 / 3: PI_SDA / PI_SCL -> I2C_A_SDA / I2C_A_SCL.
+- R1: bank shunt neg end anchor Q601.D -> U1001.8 (same net, VBAT_SYS); charge-monitor pair removed.
+- R7 SHT40 row, R9 rows U601 / U1501 / U103, no_supply_pin U1003, R25 pads U1003.8 / U601.1, R16 Q106 / R115 / R116: removed with their parts. R9 U407 / U437 rows rewritten for the LM74800 (VS, A, OUT caps, 0.1 uF each).
+- R12: LM74700 rows of U407 / U437 replaced by 8 LM74800 rows each (A, common drain = C = VS = VSNS = SW, OUT, DGATE, HGATE, OV + GND, CAP cap, VS cap); U601 / Q601 / Q602 / U103 rows removed; VLOAD -> VBAT_SYS everywhere (rails row VLOAD removed).
+- R26 flex_caps nets: VLOAD, HUB_LD_SRC removed (gone), **P1_DC_MID, P2_DC_MID added** (stricter); C412 / C442 left the OPEN group (now soft GCJ parts).
+- R23 pack_isolation: U407 / U437 rows moved from ideal_diodes to the new table ideal_diode_switches (all twelve pins checked, q1 one-way, q2 a switch); classified U601 / U103 removed; **classified U1001 added** (worst case, joined all) and other_sources J1001.19 / .20 (+5V_PI) added: VLOAD merging put the Pi buck on a bus.
+
+### intent_rules.py
+- R23 extended for back-to-back ideal-diode switches (+ self-test edits for the new rows).
+- **New rule R27 "off paths"**: every Pi-switched charge path is walked with every gate off (body diodes only); a path under 100 ohm is a FAIL; any IC a Pi enable reaches that sits on a pack node needs a row (coverage). A single LM74700-style path FAILS (seed V7a).
+
+### Seeds
+- Added V7a to V7f (R27 x3, R2, R9, R23), all caught. Re-targeted (parts removed or renamed): S09, S25, A07, A10, N10, Y04, Y05, Y06, Z03, Z04, Z11, Z16, Z22, V6h, V6i, V6g3, V6g4, W10, N14 (text). Retired: none.
+
+### Calc checks
+- New: `calcs/pack_isolation_v7.py`, `calcs/load_inrush_v7.py`; `gpio_map.py` rewritten for the Pi (fails on a double-booked GPIO, a wrong header pin or an enable over its off level). `reversed_pack_v6.py` V7 section 3b (docks: crowbar carries everything; LM74800 OUT pin at risk). `charger_bq25756.py` section 2 (22.6 k). `pi_rail.py` V7 bullet. trace_widths.py / protection_coordination.py / thermal.py still name U601 / Q601 / Q602 and VLOAD: NOT re-run in V7 (next session).

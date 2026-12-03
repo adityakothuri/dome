@@ -20,7 +20,7 @@ block: B14
 title: AudioMoth USB power switch and USB data pass-through
 sources: [state/datasheets/tps2553.md, state/datasheets/usblc6-2sc6.md, state/calcs/gpio_map.md, state/SPEC.md (B14), requirements PWR-026 PRT-011,
           state/datasheets/connectors.md, state/DECISIONS.md (D-014)]
-status: "PROPOSED. Revised 2026-11-29 (D-014): J1401 = JST GH 5 circuits, top entry. CON-008 / CON-009 say '4-pin': the 5-circuit header
+status: "V7 (critic 2026-12-03 M5): FAULT pull-up R1403 removed, FAULT (U1401.4) left open (nc). PROPOSED. Revised 2026-11-29 (D-014): J1401 = JST GH 5 circuits, top entry. CON-008 / CON-009 say '4-pin': the 5-circuit header
   WAITS FOR APPROVAL. Revised again after CRITIC 2026-11-29 intent revision: J1402 = 7 circuits, top entry (M6), D1401 by datasheet pin number (M8), AM_EN pull-down 8.2 k (M1).
   Open: GH pin 1 position on the top-entry footprint, C1403 part, AudioMoth peak current, J1402 LCSC number. SPEC row B14 and the connector table still say USB-A receptacle; this block uses GH headers (5 circuits to the bulkhead, 7 circuits from the Pi)"
 components:
@@ -28,7 +28,7 @@ components:
   U1401: {role: "AudioMoth VBUS switch, active-high enable, constant-current limit", part: TPS2553DBVR, lcsc: C55266, pins: 6,
           ds: state/datasheets/tps2553.md, note: "SOT-23 numbering only; the WSON pinout is different. Marking must read 2553, not 2552 (CONCERN 1)"}
   C1401: {role: "U1401 IN bypass, at the pin (pin 1 row, p.4)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
-  C1402: {role: "U1401 IN local bulk (input transients, p.21). My addition, not a datasheet value", value: "10 uF 16 V X7R 0805", pins: [1, 2]}
+  C1402: {part: CL21B106KOQNNNE, lcsc: C95841, role: "U1401 IN local bulk (input transients, p.21). My addition, not a datasheet value", value: "10 uF 16 V X7R 0805", pins: [1, 2], note: "M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Samsung CL21B106KOQNNNE (C95841), stock 194875. DC-bias at 5.25 V: maker curve NOT ON FILE, UNVERIFIED; the role is local input bulk with no datasheet minimum (my addition), so a low effective value is not a failure."}
   R1401: {role: "U1401 current-limit resistor, about 0.5 A (see header)", value: "52.3k 1% 0402", pins: [1, 2],
           note: "at the ILIM pin, traces as short as possible (p.16, p.25)"}
   R1402: {role: "AM_EN pull-down: port OFF with the Pi off, halted, booting or unplugged (AM_EN = Pi GPIO23 through J1001)", value: "4.7k 1% 0402", pins: [1, 2],

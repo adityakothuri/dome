@@ -563,7 +563,7 @@ FAULTS = [
     ("V6m", "critic M5 seed: BTG7016A RGND R1206 47R -> 4.7k (the logic ground lifts, IN never reaches its threshold)", B12, value("R1206", "47R", "4.7k"), "R4", {}),
     ("V6n", "Starlink ADC clamp D1202 marked not fitted", B12, dnp("D1202"), "R16", {}),
     ("V6o", "V6d re-target (timer removed; was R1025 to GND): BTG7016A IN pin U1201.2 put straight on the Pi line SL_SW_EN, bypassing RIN R1201", B12, move("U1201.2", "SL_SW_EN"), "R12", {}),
-    ("V6p", "V6d re-target (timer removed; was REXT R1024 165k -> 300k): Pi FB top part R1020 1.00k -> 10.0k (buck output about 5.7 V)", B10, value("R1020", "1.00k", "10.0k"), "R4", {}),
+    ("V6p", "V6d re-target (timer removed; was REXT R1024 165k -> 300k): Pi FB top part R1020 (V7: 100R) -> 10.0k (buck output about 5.7 V)", B10, value("R1020", "100R", "10.0k"), "R4", {}),
     # ---- V6c (2 Dec 2026, D-030): panel button to the Pi's J2 pads, LED kept, dedicated timer pet
     ("V6c1", "button lines swapped onto a GPIO at the harness: J2 line J1001.14 and the LED GPIO circuit J1001.16 exchanged (the button would short Pi GPIO13's line, J2 gets the LED gate)", B10,
      swap("J1001.14", "J1001.16"), "R24", {}),

@@ -659,6 +659,10 @@ components:
     value: 100 nF 16 V X7R 0402
   C1402:
     block: B14
+    lcsc: C95841
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Samsung CL21B106KOQNNNE (C95841), stock 194875. DC-bias at 5.25 V:
+      maker curve NOT ON FILE, UNVERIFIED; the role is local input bulk with no datasheet minimum (my addition), so a low effective value is not a failure.'
+    part: CL21B106KOQNNNE
     pins:
     - 1
     - 2
@@ -1149,8 +1153,8 @@ components:
   D105:
     block: B1
     dnp: true
-    ds: state/datasheets/bzt52c12.md
-    lcsc: TBD
+    ds: state/datasheets/bzt52c5v1.md
+    lcsc: C19077401
     note: 'D105: keeps the charger''s TS pin under 6 V if the NTC wire touches battery +. NEW BOM LINE (reason: nothing on the BOM clamps between REGN''s 5.2 V and
       the pin''s 6 V; calcs/ts_lead_protection.md section 1). Same family and the same two datasheets as D202 (bzt52c12.md sources): the BZT52C5V1 row (4.8 / 5.1
       / 5.4 V at 5 mA, 60 ohm max, 2 uA max at 2.0 V) is read from refs/datasheets/txt/bzt52c_diodes.txt (Diodes Inc p.2) and bzt52c_jscj.txt (p.2); bzt52c12.md itself
@@ -1191,8 +1195,8 @@ components:
   D108:
     block: B1
     dnp: true
-    ds: state/datasheets/bzt52c12.md
-    lcsc: TBD
+    ds: state/datasheets/bzt52c5v1.md
+    lcsc: C19077401
     part: BZT52C5V1
     pins:
     - A
@@ -1443,10 +1447,11 @@ components:
     block: B2
     ds: state/datasheets/connectors.md
     lcsc: C44479
-    note: 'PROPOSAL, STILL OPEN FOR DECISION (F-31; connectors.md slot 10.3, F451 p.1, p.2). Soldered: not field replaceable (the SPEC asks field replacement for
-      the battery fuse only). Interrupting rating only 50 A at 125 V DC (400 A at 32 V DC): enough for the string (about 6 A Isc), NOT for a battery back-feed into
-      the PV side unless that path is blocked. 52 V is 42 % of 125 V; 7.3 A is 73 % of 10 A. A 10 A fuse is never opened by the 6 A string itself. Dimensions page
-      not read (2410 class per the stock listing): footprint needs the datasheet drawing'
+    note: 'V7 (D-035, agent''s pick, not answered by Adi): CHOSEN, LCSC C44479 stock 14447 (live JLC lookup 3 Dec 2026). Was: PROPOSAL, still open (F-31; connectors.md
+      slot 10.3, F451 p.1, p.2). Soldered: not field replaceable (the SPEC asks field replacement for the battery fuse only). Interrupting rating only 50 A at 125
+      V DC (400 A at 32 V DC): enough for the string (about 6 A Isc), NOT for a battery back-feed into the PV side unless that path is blocked. 52 V is 42 % of 125
+      V; 7.3 A is 73 % of 10 A. A 10 A fuse is never opened by the 6 A string itself. Dimensions page not read (2410 class per the stock listing): footprint needs
+      the datasheet drawing'
     part: 0451010.MRL
     pins:
     - 1
@@ -1514,7 +1519,7 @@ components:
   J1001:
     block: B10
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: 'HAND-FIT: no JLC listing (43045-2001 / 43045-2000 / 39-30-1060 searched, live JLC lookup 3 Dec 2026); hand-fitted or consigned, as J301 / J401'
     note: 'V6g (3 Dec 2026, critic 2026-12-03_plan_freeze M2; agent''s pick, needs Adi): BACK TO TWO +5 V CIRCUITS (19, 20); 9 and 10 empty again (nc), 8 stays GND,
       13 stays AM_EN. Why: the Pi end has only two 5 V header pins (rpi5.md section 1: pins 2 and 4); four board circuits would need two wires in one Pi-end terminal
       or a Y-splice (ground truth 1.3 forbids splices; no terminal on file takes two wires). One wire per terminal, 22 AWG end to end (the C-Grid III 90119 terminal
@@ -1650,7 +1655,7 @@ components:
   J201:
     block: B2
     ds: state/datasheets/connectors.md
-    lcsc: TBD
+    lcsc: 'HAND-FIT: no JLC listing (43045-2001 / 43045-2000 / 39-30-1060 searched, live JLC lookup 3 Dec 2026); hand-fitted or consigned, as J301 / J401'
     note: 'D-014. Numbering: connectors.md slot 1.2 (MF-RA p.1 image); confirm circuit 1 on the footprint. Circuit choice explained in the comment above. 7.3 A against
       8 A (10 A x 0.8) with HCS 45750-3111 terminals, one terminal per pole (not designed for current sharing, MF-RA p.1 note 10). 16 AWG, not 14 AWG (D-014 point
       2). LCSC number and stock NOT FOUND (connectors.md section 15); JLC assembly unconfirmed (CON-013). Never mate or unmate live (MF-RA p.1 note 9). 2026-11-30
@@ -2183,22 +2188,28 @@ components:
     value: 10k 1% 0402
   R1002:
     block: B10
-    note: 'F-36, pi_rail.md section 3 option D: R6 = 75.0 k + 1.00 k = 76.0 k, set point 5.160 V (buck output 5.074 to 5.247 V), replaces 76.8 k / 5.208 V which could
-      reach 5.28 V at no load. Header 4.874 V worst at 5 A (floor 4.86 V), 5.234 V at no load (ceiling 5.25 V, the CM5 figure). The SPEC''s 5.0 V at the header at
-      5 A is NOT guaranteed and PWR-007''s +2 % is exceeded by 47 mV: wording for Adi (pi_rail.md concerns 1, 2)'
+    lcsc: C723587
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Yageo RT0603BRD0775KL (C723587), stock 164389. V7: R6 = 75.0 k + 100
+      R = 75.1 k, set point 5.106 V (D-034); before V7: F-36, pi_rail.md section 3 option D: R6 = 75.0 k + 1.00 k = 76.0 k, set point 5.160 V (buck output 5.074 to
+      5.247 V), replaces 76.8 k / 5.208 V which could reach 5.28 V at no load. Header 4.874 V worst at 5 A (floor 4.86 V), 5.234 V at no load (ceiling 5.25 V, the
+      CM5 figure). The SPEC''s 5.0 V at the header at 5 A is NOT guaranteed and PWR-007''s +2 % is exceeded by 47 mV: wording for Adi (pi_rail.md concerns 1, 2)'
+    part: RT0603BRD0775KL
     pins:
     - 1
     - 2
     role: R6 part 1 of 2, FB top resistor (in series with R1020)
-    value: 75.0k 0.1% 0402 or 0603
+    value: 75.0k 0.1% 0603
   R1003:
     block: B10
-    note: pi_rail.md section 3 (Table 7-2, p.19)
+    lcsc: C95204
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Yageo RT0603BRD0710KL (C95204), stock 1951635. pi_rail.md section
+      3 (Table 7-2, p.19)'
+    part: RT0603BRD0710KL
     pins:
     - 1
     - 2
     role: R7, FB bottom resistor to AGND
-    value: 10.0k 0.1% 0402 or 0603
+    value: 10.0k 0.1% 0603
   R1004:
     block: B10
     note: its buck-output end is a separate sense trace from the output capacitors, ANODE side of the FET (layout rule 9, p.23; pi_rail.md section 3 last bullet)
@@ -2267,12 +2278,14 @@ components:
     value: 5 mohm 1% 2512 1 W
   R1020:
     block: B10
-    note: F-36, pi_rail.md section 3 option D. Added
+    note: 'V7 (critic 2026-12-03 M7, DECISIONS D-034): 1.00k 0.1% -> 100R 1% (a basic part: its tolerance moves the output by 0.001 %). R6 = 75.1 k: buck output 5.021
+      / 5.106 / 5.192 V, inside PWR-007 4.998 to 5.202 V (calcs/pi_rail.md V7 bullet; TPS56837 VFB 0.591 / 0.6 / 0.609 V, tps56837.md p.5). Cost: header 4.825 V at
+      5 A in the worst corner, under the Pi''s 4.86 V worst-case flag (owner exception). Was F-36 option D (76.0 k, 5.160 V)'
     pins:
     - 1
     - 2
     role: R6 part 2 of 2, FB top resistor (in series with R1002)
-    value: 1.00k 0.1% 0402 or 0603
+    value: 100R 1% 0402
   R1022:
     block: B10
     note: 'V6, state/calcs/pi_uv_cut.md section 3 (was 2.2 k from the always-on 3.3 V). Up to 21 V across it at the clamp with the jumper fitted: working-voltage
@@ -2321,15 +2334,22 @@ components:
     value: 10R 1% 0603
   R107:
     block: B1
-    note: 'D-016 F4 (calc section 4b): was 1 %'
+    lcsc: C309662
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Yageo RT1206BRD071ML (C309662), stock 33522. WORKING VOLTAGE UNVERIFIED:
+      the Yageo RT datasheet is NOT ON FILE (fetch failed); the requirement is 87.1 V across the part at the PV clamp. Alternative with a voltage rating on file:
+      none in 0.1 %; CRCW-HP (200 V, crcw1206-hp.md p.1) is 1 % only. D-016 F4 (calc section 4b): was 1 %'
+    part: RT1206BRD071ML
     pins:
     - 1
     - 2
     role: RAC1, VAC (pin 33) to ACUV
-    value: 1M 0.1%, working voltage >= 100 V (1206, or 2 x 499k 0.1% 0805)
+    value: 1M 0.1% 1206, working voltage >= 100 V
   R108:
     block: B1
-    note: 'D-016 F4 (calc section 4b): was 64.9k 1 %'
+    lcsc: C326723
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0763K4L (C326723), stock 5432. Maker datasheet NOT ON FILE
+      (tolerance 0.1 % is the listing''s); TCR not checked. D-016 F4 (calc section 4b): was 64.9k 1 %'
+    part: RT0603BRD0763K4L
     pins:
     - 1
     - 2
@@ -2337,7 +2357,12 @@ components:
     value: 63.4k 0.1% 0603
   R109:
     block: B1
-    note: 'D-016 F4 (calc section 4b): was 22.6k 1 %. E192 value'
+    lcsc: C861250
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0724K6L (C861250), stock 15. STOCK 15, UNDER THE 500 RULE:
+      buy the reel share before the order or consign (no other 24.6k 0.1 % part in stock at JLC: 0402 / 0805 searched, none; Vishay TNPW060324K6BEEA C4237270 listed
+      with no stock). Fallback without this value: an E96 re-cut of the ACUV / ACOV divider (charger_bq25756.md section 4b), not done. Maker datasheet NOT ON FILE
+      (tolerance 0.1 % is the listing''s); TCR not checked. D-016 F4 (calc section 4b): was 22.6k 1 %. E192 value'
+    part: RT0603BRD0724K6L
     pins:
     - 1
     - 2
@@ -2345,6 +2370,10 @@ components:
     value: 24.6k 0.1% 0603
   R110:
     block: B1
+    lcsc: C515724
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: ARG05BTC2493 (C515724), stock 6152. Viking Tech AR series. Maker datasheet
+      NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked.'
+    part: ARG05BTC2493
     pins:
     - 1
     - 2
@@ -2352,6 +2381,10 @@ components:
     value: 249k 0.1% 0805
   R111:
     block: B1
+    lcsc: C861325
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0732KL (C861325), stock 2454. Maker datasheet NOT ON FILE
+      (tolerance 0.1 % is the listing''s); TCR not checked.'
+    part: RT0603BRD0732KL
     pins:
     - 1
     - 2
@@ -2687,6 +2720,10 @@ components:
     value: 182k 1% 0603
   R146:
     block: B1
+    lcsc: C728587
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0726K7L (C728587), stock 9298. Maker datasheet NOT ON FILE
+      (tolerance 0.1 % is the listing''s); TCR not checked.'
+    part: RT0603BRD0726K7L
     pins:
     - 1
     - 2
@@ -2694,6 +2731,10 @@ components:
     value: 26.7k 0.1% 0603
   R147:
     block: B1
+    lcsc: C326727
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0737K4L (C326727), stock 14381. Maker datasheet NOT ON FILE
+      (tolerance 0.1 % is the listing''s); TCR not checked.'
+    part: RT0603BRD0737K4L
     pins:
     - 1
     - 2
@@ -2701,6 +2742,10 @@ components:
     value: 37.4k 0.1% 0603
   R148:
     block: B1
+    lcsc: C855814
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: AT0603BRD0734K8L (C855814), stock 8591. Yageo AT (automotive thin
+      film). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked.'
+    part: AT0603BRD0734K8L
     pins:
     - 1
     - 2
@@ -2800,11 +2845,16 @@ components:
     value: 4.7k 1% 0402
   R201:
     block: B2
+    ds: state/datasheets/crcw1206-hp.md
+    lcsc: C3960492
+    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Vishay CRCW1206100KFKEAHP (C3960492), stock 13254. Operating voltage
+      Umax 200 V DC (crcw1206-hp.md section 3, p.1) against 87.1 V at the PV clamp = 44 %.'
+    part: CRCW1206100KFKEAHP
     pins:
     - 1
     - 2
     role: Q201 gate feed from PV+
-    value: 100k 1%, working voltage >= 100 V (1206, or 2 x 49.9k 0805)
+    value: 100k 1% 1206, working voltage >= 100 V
   R202:
     block: B2
     pins:
