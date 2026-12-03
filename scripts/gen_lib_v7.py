@@ -5,6 +5,7 @@ Every dimension below is read from the maker's drawing; the comment on each bloc
 Writes:
   kicad/dome-a-core/libs/dome-a-local.pretty/Infineon_PG-TSDSO-14_EP2.65x4mm_ThermalVias.kicad_mod
   kicad/dome-a-core/libs/dome-a-local.pretty/TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm.kicad_mod
+  kicad/dome-a-core/libs/dome-a-local.pretty/D_SOD-323_onsemi_477-02.kicad_mod
   kicad/dome-a-core/libs/dome-a-local.kicad_sym   (BTG7016A-1EPW, LM74800_DRR)
 Run: python3 scripts/gen_lib_v7.py   (plain Python 3, no pcbnew)
 """
@@ -149,6 +150,27 @@ def drr12():
                    "WSON-12 DRR DRR0012E LM74800 LM7480 TI", b, -2.6, 2.6)
 
 
+def sod323_onsemi():
+    """onsemi SOD-323 CASE 477-02 issue G (BAT54HT1G datasheet BAT54HT1/D, p.4, rendered).
+    Soldering footprint: two lands 0.63 (along the part) x 0.83 (across), 1.60 between them, 2.85 overall
+    -> centres +/-1.1125. Body D 1.60..1.80 x E 1.15..1.35, HE 2.30..2.70, A 1.00 max, lead b 0.25..0.40.
+    STYLE 1: pin 1 = cathode (band end), pin 2 = anode. Pad 1 = K, as KiCad Device:D_Schottky pin 1."""
+    b = ""
+    b += rect(-0.9, -0.675, 0.9, 0.675, "F.Fab", 0.1)
+    b += line(-0.55, -0.675, -0.55, 0.675, "F.Fab", 0.1)  # cathode band
+    # courtyard: land outer edge 1.425 + 0.25 ; land half-width 0.415 / body 0.675 + 0.25
+    b += rect(-1.68, -0.93, 1.68, 0.93, "F.CrtYd", 0.05)
+    b += line(-1.6, -0.8, 0.9, -0.8, "F.SilkS", 0.12)
+    b += line(-1.6, 0.8, 0.9, 0.8, "F.SilkS", 0.12)
+    b += line(-1.6, -0.8, -1.6, 0.8, "F.SilkS", 0.12)
+    L = '"F.Cu" "F.Mask" "F.Paste"'
+    b += smd("1", -1.1125, 0, 0.63, 0.83, L, "roundrect", 0.25)
+    b += smd("2", 1.1125, 0, 0.63, 0.83, L, "roundrect", 0.25)
+    return fp_wrap("D_SOD-323_onsemi_477-02",
+                   "SOD-323 onsemi CASE 477-02 soldering footprint (BAT54HT1/D p.4): lands 0.63 x 0.83, gap 1.60, overall 2.85. Pad 1 = cathode (STYLE 1)",
+                   "SOD-323 SC-76 diode BAT54HT1G onsemi 477-02", b, -1.7, 1.7)
+
+
 # ---------------------------------------------------------------- symbols
 def prop(name, val, x, y, hide=True, justify=None):
     return (f'\t\t(property "{name}" "{val}"\n\t\t\t(at {f(x)} {f(y)} 0)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n'
@@ -236,7 +258,8 @@ def lm74800_sym():
 def main():
     pretty = os.path.join(LIB, "dome-a-local.pretty")
     for name, txt in (("Infineon_PG-TSDSO-14_EP2.65x4mm_ThermalVias", tsdso14()),
-                      ("TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm", drr12())):
+                      ("TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm", drr12()),
+                      ("D_SOD-323_onsemi_477-02", sod323_onsemi())):
         with open(os.path.join(pretty, name + ".kicad_mod"), "w") as fh:
             fh.write(txt)
     sym = ('(kicad_symbol_lib\n\t(version 20241209)\n\t(generator "dome-a-gen_lib_v7")\n\t(generator_version "1.0")\n'
