@@ -392,8 +392,8 @@ setpoints:
     unit: kohm
     legs: {r: {r: [R1205], from: U1201.5, to: U1201.1}}
     expr: "r / 1000"
-    expect: 9.76
-    source: "V6, 2 Dec 2026 (D-029): calcs/starlink_hss.md section 3: curve 1, IDC 6.8 to 8.3 A; btg7016a-1epw.md pin table row 5 (p.7, p.17). Drift guard"
+    expect: 21.5
+    source: "V6e, 3 Dec 2026: calcs/starlink_hss.md section 3: curve 3 (window 20.74 to 22.46 k, IDC 5.5 / 6.1 / 6.7 A, btg7016a-1epw.md p.55), chosen against the J1201 VH derated 8.0 A and the 130 C junction rule; was 9.76 (curve 1, IDC 6.8 to 8.3 A, V6). btg7016a-1epw.md pin table row 5 (p.7, p.17). Drift guard"
   - name: "charge monitor U103 VBUS series resistor R160 (reversed-pack pin current)"
     unit: kohm
     legs: {r: {r: [R160], from: JP101.2, to: U103.8}}
@@ -467,9 +467,9 @@ connectors:
   J301:  {pins: {1: GND, 2: NC, 3: BATA1_P, 4: NC},
           source: "calcs/battery_input_stage.md pin table lines 82 to 85 (circuit 1 pack -, 3 pack + to F301). V6, 2 Dec 2026 (D-029 item 3): circuits 2 and 4 (the plug-present loop of the removed LM74502 stage) are not connected"}
   J321:  {pins: {1: GND, 2: NC, 3: BATA2_P, 4: NC}, source: "V6: as J301 for pack A2"}
-  J1001: {pins: {1: P1_CHG_EN, 2: PI_SDA, 3: PI_SCL, 4: GND, 5: GND, 6: P2_CHG_EN, 7: SL_SW_EN, 8: AM_EN, 9: NC, 10: NC,
-                 11: PI_3V3, 12: CHG_VABS, 13: NC, 14: PWRBTN_A, 15: PWRBTN_B, 16: BTN_LED, 17: SL_DEN, 18: GND, 19: "+5V_PI", 20: "+5V_PI"},
-          source: "V6d, 2 Dec 2026 (DECISIONS D-030 V6d line): circuit 13 PI_TMR_PET -> NC (recovery timer removed; B10_pi.yaml nc J1001.13). V6c, 2 Dec 2026 (D-030): circuits 13 PI_ID_SD -> PI_TMR_PET (Pi GPIO26, timer pet), 14 PI_ID_SC -> PWRBTN_A and 15 BTN_N -> PWRBTN_B (the panel button's two contacts, on to the Pi's J2 pads). V6, 2 Dec 2026 (D-029): B10_pi.yaml J1001 note (20-circuit table; the rules of D-016 F1 rev 3 kept: nothing above or below +5 V, GND beside it, 3 GND, 2 +5 V). block file only: NOT independently sourced (no DECISIONS entry yet)"}
+  J1001: {pins: {1: P1_CHG_EN, 2: PI_SDA, 3: PI_SCL, 4: GND, 5: GND, 6: P2_CHG_EN, 7: SL_SW_EN, 8: GND, 9: "+5V_PI", 10: "+5V_PI",
+                 11: PI_3V3, 12: CHG_VABS, 13: AM_EN, 14: PWRBTN_A, 15: PWRBTN_B, 16: BTN_LED, 17: SL_DEN, 18: GND, 19: "+5V_PI", 20: "+5V_PI"},
+          source: "V6e, 3 Dec 2026: circuits 9, 10 NC -> +5V_PI (four +5 V circuits: the Pi buck limit 9.8 A over two was 4.9 A per circuit against 4.5 A, protection_coordination.md C7), 8 AM_EN -> GND (the row neighbour of +5 V on 9 is GND, as 18 is of 19), 13 NC -> AM_EN; B10_pi.yaml J1001 note. V6d, 2 Dec 2026 (DECISIONS D-030 V6d line): circuit 13 PI_TMR_PET -> NC (recovery timer removed; B10_pi.yaml nc J1001.13). V6c, 2 Dec 2026 (D-030): circuits 13 PI_ID_SD -> PI_TMR_PET (Pi GPIO26, timer pet), 14 PI_ID_SC -> PWRBTN_A and 15 BTN_N -> PWRBTN_B (the panel button's two contacts, on to the Pi's J2 pads). V6, 2 Dec 2026 (D-029): B10_pi.yaml J1001 note (20-circuit table; the rules of D-016 F1 rev 3 kept: nothing above or below +5 V, GND beside it, 3 GND, 2 +5 V). block file only: NOT independently sourced (no DECISIONS entry yet)"}
   J101:  {pins: {1: {reaches: U101.8}, 2: GND},
           source: "bq25756.md pin table row 8 (TS, p.4) for where pin 1 must lead. Which circuit is the TS lead and which the return: block file only: NOT independently sourced (calcs/wing_ntc.md section 9 only repeats the block)"}
   J102:  {pins: {1: {reaches: R144.2}, 2: GND},
@@ -496,8 +496,8 @@ logic_domains:
   - {name: "ADS1115 analog inputs", rail: PI_3V3, pins: [U465.4, U465.5, U465.6, U465.7],
      source: "ads1115.md pin table rows 4 to 7: 'absolute GND to VDD' (p.4). V6: VDD is the Pi 3.3 V"}
   - {name: "SHT40 bus pins", rail: PI_3V3, pins: [U1501.1, U1501.2], source: "sht40.md pin table rows 1, 2: abs max VDD + 0.3 V. V6: VDD is the Pi 3.3 V"}
-  - {name: "Pi GPIO on the harness", rail: PI_3V3, pins: [J1001.1, J1001.2, J1001.3, J1001.6, J1001.7, J1001.8, J1001.12, J1001.16, J1001.17],
-     source: "V6c (D-030): J1001.14 and J1001.15 are no longer Pi GPIOs (the J2 button lines: R24 holds them instead); J1001.13 was GPIO26 (timer pet); V6d: J1001.13 is empty (timer removed) and left out of this list. rpi5.md line 108 and concern 9: 'GPIO pins operate at 3.3 V and aren't 5 V tolerant'; PRT-014; circuits from DECISIONS D-016 F1 rev 3"}
+  - {name: "Pi GPIO on the harness", rail: PI_3V3, pins: [J1001.1, J1001.2, J1001.3, J1001.6, J1001.7, J1001.13, J1001.12, J1001.16, J1001.17],
+     source: "V6e, 3 Dec 2026: AM_EN moved J1001.8 -> J1001.13 (8 is GND). V6c (D-030): J1001.14 and J1001.15 are no longer Pi GPIOs (the J2 button lines: R24 holds them instead); J1001.13 was GPIO26 (timer pet); V6d: J1001.13 is empty (timer removed) and left out of this list. rpi5.md line 108 and concern 9: 'GPIO pins operate at 3.3 V and aren't 5 V tolerant'; PRT-014; circuits from DECISIONS D-016 F1 rev 3"}
 
 # ---------------------------------------------------------------------------------------------------------------
 # R9. Decoupling presence: the net of every listed supply pin must have at least one fitted capacitor to GND in the
@@ -885,10 +885,10 @@ fallback_wiring:
 # Connectors without an entry are printed as 'not checked' (see not_covered).
 current_derating: 0.8      # ground truth 16.1: 'connectors, fuses, inductors and FETs at <= 80 % of rated current'; INT-003
 connector_ratings:
-  J1201: {part: "B2PS-VH", amps: 10.0, source: "V6b, 2 Dec 2026: JST VH sheet p.1 (refs/datasheets/jst_vh.pdf; connectors.md section 12 row VH): 'Current rating: 10 A AC/DC, when using AWG #16 with the standard type header' (B2PS-VH is a standard type, side entry header, p.3); 7 A with AWG 18 on the shrouded type. The net's i = 8.3 A is the BTG7016A I2t curve-1 ceiling (calcs/starlink_hss.md section 3); the design load is 5.00 A (calcs/starlink_direct.md section 2)"}
+  J1201: {part: "B2PS-VH", amps: 10.0, source: "V6b, 2 Dec 2026: JST VH sheet p.1 (refs/datasheets/jst_vh.pdf; connectors.md section 12 row VH): 'Current rating: 10 A AC/DC, when using AWG #16 with the standard type header' (B2PS-VH is a standard type, side entry header, p.3); 7 A with AWG 18 on the shrouded type. The net's i = 6.7 A is the BTG7016A I2t curve-3 ceiling (V6e, 3 Dec 2026; was 8.3 A, curve 1) (calcs/starlink_hss.md section 3); the design load is 5.00 A (calcs/starlink_direct.md section 2)"}
   J401:  {part: "39-30-1020", amps: 12.5, source: "connectors.md line 170: HCS 45750 wire-to-board, 16 AWG, dual row 2 circuit: 12.5 A (HCS-PS p.9); line 631 (HCS 16 AWG terminals required)"}
   J431:  {part: "39-30-1020", amps: 12.5, source: "as J401"}
-  J1001: {part: "43045-2001", amps: 4.5,  source: "connectors.md slot 6 lines 324, 325: 24 circuit column, 20 AWG 4.5 A; 'No 14-circuit column exists: use the 24-circuit column as the safe figure' (UF3-PS p.8); two circuits carry the 5 V (line 328)"}
+  J1001: {part: "43045-2001", amps: 4.5,  source: "connectors.md slot 6 lines 324, 325: 24 circuit column, 20 AWG 4.5 A; 'No 14-circuit column exists: use the 24-circuit column as the safe figure' (UF3-PS p.8); two circuits carried the 5 V (line 328); V6e, 3 Dec 2026: four circuits (9, 10, 19, 20), B10_pi.yaml J1001 note"}
   J1401: {part: "BM05B-GHS-TBT", amps: 1.0, source: "connectors.md slot 7 table: JST GH current 1.0 A AC/DC, AWG 26 (GH p.1)"}
 
 # ---------------------------------------------------------------------------------------------------------------

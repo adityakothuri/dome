@@ -1342,22 +1342,26 @@ components:
       (was 24.65), hole span B 27.00 mm, peg span C 22.70 mm (refs/datasheets/molex_sd-43045_microfit_ra_header.pdf p.1 chart, read with pdftotext; connectors.md
       slot 6 covers the 14-circuit part only and must get this row). LCSC number and stock NOT LOOKED UP (TBD). WHY 20: the Pi drives eight lines itself (see the
       table) and 14 circuits hold only two free ones. Numbering as connectors.md slot 6 for the series: bottom row (board side) 1 to 10 from the right end seen into
-      the mating face, top row 11 to 20, circuit k + 10 above circuit k (CONFIRM ON THE FOOTPRINT). Rules kept from the D-016 F1 rev 3 table: nothing above or below
-      a +5 V circuit (10 and 9 are empty under 20 and 19), the only row neighbour of +5 V is GND (18), three GND circuits, two +5 V circuits. Table (V6c, D-030):
-      bottom 1 dock 1 charge enable (Pi GPIO17, header pin 11), 2 SDA (GPIO2, pin 3), 3 SCL (GPIO3, pin 5), 4 GND, 5 GND, 6 dock 2 charge enable (GPIO27, pin 13),
-      7 Starlink switch IN (GPIO12, header pin 32, PWM-capable, as btg7016a-1epw.md pin 2 row proposes), 8 AudioMoth enable (GPIO23, pin 16), 9 and 10 empty; top
-      11 Pi 3.3 V (PI_3V3), 12 charger absorb line CHG_VABS (GPIO24, pin 18), 13 EMPTY (V6d: was the recovery-timer pet PI_TMR_PET, GPIO26, removed with the timer;
-      V6c: was ID_SD), 14 panel button contact 1 PWRBTN_A (NOT a GPIO: to the Pi''s J2 pad, a separate two-wire tail of the harness; V6c, was ID_SC), 15 panel button
-      contact 2 PWRBTN_B (to the other J2 pad; V6c, was BTN_N), 16 button LED BTN_LED (GPIO13, pin 33, PWM1), 17 Starlink switch DEN (GPIO22, pin 15), 18 GND, 19
-      and 20 +5 V. The two J2 lines sit above the two GND circuits 4 and 5; their row neighbours are the empty circuit 13 (V6d) and the LED line (16): crosstalk from
+      the mating face, top row 11 to 20, circuit k + 10 above circuit k (CONFIRM ON THE FOOTPRINT). Rules (V6e, 3 Dec 2026, from the D-016 F1 rev 3 table): nothing
+      but +5 V above or below a +5 V circuit (+5 V on 9 under 19 and 10 under 20), the only row neighbour of +5 V is GND (8 and 18), four GND circuits, four +5 V
+      circuits; V6d and before: 9 and 10 empty under 19 and 20, GND on 18, three GND, two +5 V. WHY four: the Pi buck''s valley limit lets up to 9.8 A through (pi_rail.md;
+      protection_coordination.md C7): 9.8 / 4 = 2.45 A per circuit = 54 % of 4.5 A and 68 % of the derated 3.6 A (UF3-PS p.8, 20 AWG, 24-circuit column; connectors.md
+      slot 6); on two circuits it was 4.9 A, over the full 4.5 A. Table (V6c, D-030): bottom 1 dock 1 charge enable (Pi GPIO17, header pin 11), 2 SDA (GPIO2, pin
+      3), 3 SCL (GPIO3, pin 5), 4 GND, 5 GND, 6 dock 2 charge enable (GPIO27, pin 13), 7 Starlink switch IN (GPIO12, header pin 32, PWM-capable, as btg7016a-1epw.md
+      pin 2 row proposes), 8 GND (V6e; was the AudioMoth enable), 9 and 10 +5 V (V6e; were empty); top 11 Pi 3.3 V (PI_3V3), 12 charger absorb line CHG_VABS (GPIO24,
+      pin 18), 13 AudioMoth enable AM_EN (GPIO23, pin 16; V6e, moved from 8; V6d: empty; before that the recovery-timer pet PI_TMR_PET, GPIO26; V6c: was ID_SD), 14
+      panel button contact 1 PWRBTN_A (NOT a GPIO: to the Pi''s J2 pad, a separate two-wire tail of the harness; V6c, was ID_SC), 15 panel button contact 2 PWRBTN_B
+      (to the other J2 pad; V6c, was BTN_N), 16 button LED BTN_LED (GPIO13, pin 33, PWM1), 17 Starlink switch DEN (GPIO22, pin 15), 18 GND, 19 and 20 +5 V. The two
+      J2 lines sit above the two GND circuits 4 and 5; their row neighbours are the AudioMoth enable (13, a static level, V6e) and the LED line (16): crosstalk from
       a PWM LED edge into J2 is a bench item (J2''s impedance is not published). Pi GPIO numbers and header pins from rpi5.md section 1 table ([DOC-GPIO]); the choice
       of GPIO is ours (none of GPIO0 to 3, 14, 15). The per-pin default pull of these GPIOs after reset is NOT ON FILE (rpi5.md: ''Most GPIOs have a default pull
       applied'', per-pin table not in the page): every enable has its own 4.7 k pull-down sized against a pull-UP of 37 k minimum. With POWER_OFF_ON_HALT=1 the halted
       Pi switches off all PMIC outputs (rpi5.md section 6, [DOC-BL]): PI_3V3 then falls and every enable reads low. COUNT (V6d): 9 Pi GPIO lines (2 I2C, 2 dock enables,
       Starlink IN and DEN, AudioMoth, absorb, LED) + PI_3V3 + 2 J2 lines + 3 GND + 2 +5 V = 17, plus the 2 empty circuits under +5 V and the empty circuit 13 = 20;
       the family comes in even counts 2 to 24 (UF3-RA p.1 chart, refs/datasheets/txt/molex_sd-43045_microfit_ra_header.txt), so 20 is the smallest that keeps the
-      empty-under-5 V rule, and 17 + 2 = 19 still needs a 20. 2 x +5 V at 2.5 A each = 56 % of 4.5 A (connectors.md slot 6, UF3-PS p.8): unchanged. Gold header needs
-      gold terminals 43030-0002 (CON-010). No ESD parts on harness lines (inside the box; pca9306.md concern 7)'
+      empty-under-5 V rule, and 17 + 2 = 19 still needs a 20. 2 x +5 V at 2.5 A each = 56 % of 4.5 A (connectors.md slot 6, UF3-PS p.8): unchanged. COUNT (V6e): 9
+      Pi GPIO lines + PI_3V3 + 2 J2 lines + 4 GND + 4 +5 V = 20, no empty circuit; 4 x +5 V at the 5 A load = 1.25 A each (28 % of 4.5 A). Gold header needs gold
+      terminals 43030-0002 (CON-010). No ESD parts on harness lines (inside the box; pca9306.md concern 7)'
     part: Molex 43045-2001
     pins: 20
     role: 'Pi harness header, 20 circuits, right angle (V6: was 14)'
@@ -1399,17 +1403,17 @@ components:
       SVH-41T-P1.1 for AWG 20 to 16, insulation 1.7 to 3.0 mm (p.2); side-entry header 8.5 mm high, 10.9 mm deep, footprint holes 1.65 mm on 3.96 mm (p.3, p.4). The
       sheet''s note: ''Do not branch in parallel current which exceeds the rated current'' (p.1): one circuit per pole. LOAD (calcs/starlink_hss.md sections 2, 3;
       protection_coordination.md section 3 method: normal load against the 80 % rule, let-through against the full figure): design 5.00 A = 63 % of the derated 8.0
-      A; 6.00 A bound (60 W at 10 V) = 75 %; the I2t curve-1 ceiling 8.3 A that the switch lets through for ever = 83 % of the full 10 A and 104 % of the derated
-      8.0 A: OVER the 80 % rule in that slow-overload corner (the Mini-Fit HCS 18 AWG part was 79 % of its 10.5 A), so R18 fails on this net: put to the owner. MIX-UP
-      (why a pack plug cannot mate): the pack plugs on this board are Mini-Fit Jr receptacles (dock 2-circuit 39-01-2020, A 4-circuit; connectors.md slots 1, 2) whose
-      two power contacts sit on the Mini-Fit 4.20 mm pitch or 5.50 mm row spacing (MF-RA p.1); the VH posts are 3.96 mm apart (VH p.3, p.4): a Mini-Fit receptacle
-      cannot land both contacts on both posts, so no pack can be joined to SL_OUT and GND; the dish plug (VHR-2N) cannot land on a dock or A header for the same reason.
-      No maker statement says so (connectors.md section 14 note A is the same gap): bench test B7 with real plugs stays. The pack-isolation walk (rules.yaml pack_isolation)
-      now treats J1201.2 as a circuit a pack can reach and fails if its part is the part of a pack connector. Stock: jlcsearch 44,448 (connectors.md section 12, 29
-      Nov 2026); the live JLC assembly lookup returns NOT FOUND for it (2 Dec 2026, scripts/stock_q.py), as for every through-hole header here: hand-fitted or consigned.
-      Mechanical change for the enclosure: 7.86 mm wide (VH p.3 B), 8.5 mm high, 10.9 mm deep; mated plug room in front of the header NOT ON FILE (the side-entry
-      layout shows ''(20.5)'' without saying what it measures, p.4): to the CAD session. The output TVS D1204 stays at this header. History: Mini-Fit Jr 39-30-1020
-      (D-027, option G of starlink_direct.md section 4), before that Micro-Fit 43045-0400'
+      A; 6.00 A bound (60 W at 10 V) = 75 %; the I2t ceiling the switch lets through for ever: V6e (3 Dec 2026) curve 3, 6.7 A = 67 % of the full 10 A and 84 % of
+      the derated 8.0 A (inside the 80 % rule''s derated figure); with curve 1 (V6b) it was 8.3 A = 104 %, which R18 failed. MIX-UP (why a pack plug cannot mate):
+      the pack plugs on this board are Mini-Fit Jr receptacles (dock 2-circuit 39-01-2020, A 4-circuit; connectors.md slots 1, 2) whose two power contacts sit on
+      the Mini-Fit 4.20 mm pitch or 5.50 mm row spacing (MF-RA p.1); the VH posts are 3.96 mm apart (VH p.3, p.4): a Mini-Fit receptacle cannot land both contacts
+      on both posts, so no pack can be joined to SL_OUT and GND; the dish plug (VHR-2N) cannot land on a dock or A header for the same reason. No maker statement
+      says so (connectors.md section 14 note A is the same gap): bench test B7 with real plugs stays. The pack-isolation walk (rules.yaml pack_isolation) now treats
+      J1201.2 as a circuit a pack can reach and fails if its part is the part of a pack connector. Stock: jlcsearch 44,448 (connectors.md section 12, 29 Nov 2026);
+      the live JLC assembly lookup returns NOT FOUND for it (2 Dec 2026, scripts/stock_q.py), as for every through-hole header here: hand-fitted or consigned. Mechanical
+      change for the enclosure: 7.86 mm wide (VH p.3 B), 8.5 mm high, 10.9 mm deep; mated plug room in front of the header NOT ON FILE (the side-entry layout shows
+      ''(20.5)'' without saying what it measures, p.4): to the CAD session. The output TVS D1204 stays at this header. History: Mini-Fit Jr 39-30-1020 (D-027, option
+      G of starlink_direct.md section 4), before that Micro-Fit 43045-0400'
     part: JST B2PS-VH
     pins: 2
     role: 'Starlink output header (switched battery bus), 2 circuits: circuit 1 = GND (minus), circuit 2 = SL_OUT (plus). V6b: a JST VH header, a family no pack plug
@@ -2311,12 +2315,15 @@ components:
     value: 30.1k 1% 0603, anti-sulfur thick film (REL-004)
   R1205:
     block: B12
-    note: starlink_hss.md section 3; btg7016a-1epw.md p.17, p.55
+    note: 'V6e, 3 Dec 2026 (was 9.76k, curve 1, IDC 6.8 to 8.3 A: 8.3 A for ever was 104 % of the J1201 VH derated 8.0 A and Tj 149 C in 70 C air). Curve 3 window
+      20.74 to 22.46 k (btg7016a-1epw.md p.55); 21.5 k 1 % = 21.29 to 21.72 k, inside. Ceiling 6.7 A = 84 % of 8.0 A, Tj 122 C; floor 5.5 A over the 5.00 A dish design
+      load (starlink_hss.md section 3). An open or shorted RI2t falls back to curve 1 (p.17), readable at diagnosis address #2: curve 3 reads 1.43 to 1.74 mA, curve
+      1 2.57 to 3.09 mA (p.74)'
     pins:
     - 1
     - 2
-    role: 'RI2t, I2t (pin 5) to the device GND pin: I2t curve 1, IDC 6.8 to 8.3 A'
-    value: 9.76k 1% 0603
+    role: 'RI2t, I2t (pin 5) to the device GND pin: I2t curve 3, IDC 5.5 / 6.1 / 6.7 A'
+    value: 21.5k 1% 0603
   R1206:
     block: B12
     note: Figure 54 table (p.77, p.78); starlink_hss.md 4. GND pin current -50 to 50 mA abs max (p.9)
@@ -3355,11 +3362,11 @@ components:
     lcsc: C22394341
     note: 'Pin numbers from btg7016a-1epw.md section 2 (p.7, p.8): 1 GND (device logic ground), 2 IN, 3 DEN, 4 IS, 5 I2t, 6 IDL, 7 OCT, 8 / 9 / 10 / 12 / 13 / 14
       OUT (''all output pins of the channel must be connected together'', p.8 note 1), 11 NC (not bonded), exposed pad = VS, numbered 15 here (the datasheet calls
-      it EP / VS, p.7). Fallback BTS7008-1EPP on the same footprint (btg7016a-1epw.md section 0). Trip 8.6 to 20.0 A with ROCT 30.1 k; I2t curve 1, IDC 6.8 to 8.3
-      A with RI2t 9.76 k (starlink_hss.md 2, 3). The trip LATCHES the output off; reset by IN low for 40 to 100 ms or by DEN (p.42; starlink_hss.md 2). Firmware must
-      hold DEN high while IN is high: with DEN low and the load under the idle threshold the protections are OFF (p.25, p.38). VS operating 5 to 20 V, abs max 28
-      V (p.9, p.12): the 26.0 V bus clamp is 93 % of the abs max (over the 80 % rule in a surge only). Dish start-up surge and input capacitance NOT ON FILE (bench
-      B3, starlink_hss.md 5). JLC stock 70 on 2 Dec 2026 (under REL-011''s 500). V6'
+      it EP / VS, p.7). Fallback BTS7008-1EPP on the same footprint (btg7016a-1epw.md section 0). Trip 8.6 to 20.0 A with ROCT 30.1 k; I2t curve 3, IDC 5.5 to 6.7
+      A with RI2t 21.5 k (V6e, 3 Dec 2026; was curve 1, 6.8 to 8.3 A with 9.76 k) (starlink_hss.md 2, 3). The trip LATCHES the output off; reset by IN low for 40
+      to 100 ms or by DEN (p.42; starlink_hss.md 2). Firmware must hold DEN high while IN is high: with DEN low and the load under the idle threshold the protections
+      are OFF (p.25, p.38). VS operating 5 to 20 V, abs max 28 V (p.9, p.12): the 26.0 V bus clamp is 93 % of the abs max (over the 80 % rule in a surge only). Dish
+      start-up surge and input capacitance NOT ON FILE (bench B3, starlink_hss.md 5). JLC stock 70 on 2 Dec 2026 (under REL-011''s 500). V6'
     part: BTG7016A-1EPW
     pins: 15
     role: Starlink smart high-side switch, VLOAD (VS, exposed pad) to SL_VIN (OUT); IN and DEN from Pi GPIOs, default OFF; adjustable over-current trip and I2t wire
@@ -3512,10 +3519,6 @@ components:
       Q601 / Q602'
 generated_by: scripts/intent_check.py from state/intent/*.yaml; do not edit by hand
 nc:
-  J1001.10: 'not connected, no terminal in the plug: under +5 V (circuit 20), as J1001.9'
-  J1001.13: 'V6d (2 Dec 2026, D-030): empty, no terminal in the plug. Was the recovery-timer pet PI_TMR_PET (Pi GPIO26), removed with the timer'
-  J1001.9: 'not connected, no terminal in the plug: it sits directly under +5 V (circuit 19), kept empty so that nothing is below a 5 V circuit (rule of D-016 F1
-    rev 3)'
   J1401.5: 'fifth circuit, not used: it is there only to make the header a different count from the env (4) and button (6) headers (D-014; connectors.md section 14
     proposal 1 ''one spare or shield pin''). No terminal in the plug unless a cable shield is later assigned to it'
   J1402.5: 'not used, no terminal in the plug: the circuit exists only to give this header its own count (CRITIC 2026-11-29 revision M6)'
@@ -3548,14 +3551,18 @@ nc:
 nets:
   +5V_PI:
     class: power-high
-    i: 5
-    note: 'after the ideal diode, to the Pi harness; also feeds the AudioMoth USB switch. V6: ON whenever the bus is above the hardware cut of the buck EN (about
-      11.85 V up, 10.44 V down, calcs/pi_uv_cut.md): the Pi''s RTC alarm needs it through halt (raspberry_pi_5_power.md section 3)'
+    i: 9.8
+    note: 'V6e (3 Dec 2026): i = 9.8 A, the load at which the TPS56837 valley limit (ILIM-1, the lower setting) acts at the most (pi_rail.md; tps56837.md p.5, p.15):
+      a Pi-side overload held just under it flows for ever; was 5 A (the Pi load). The harness carries it on four +5 V circuits (J1001 9, 10, 19, 20). after the ideal
+      diode, to the Pi harness; also feeds the AudioMoth USB switch. V6: ON whenever the bus is above the hardware cut of the buck EN (about 11.85 V up, 10.44 V down,
+      calcs/pi_uv_cut.md): the Pi''s RTC alarm needs it through halt (raspberry_pi_5_power.md section 3)'
     pins:
     - Q1001.D
     - U1002.4
     - C1005.1
     - C1006.1
+    - J1001.9
+    - J1001.10
     - J1001.19
     - J1001.20
     - TP1002.1
@@ -3715,9 +3722,9 @@ nets:
     v: 3.6
   AM_EN:
     class: signal
-    note: 'Pi GPIO23 (J1001.8): AudioMoth USB switch. Pull-down R1402 4.7 k in B14'
+    note: 'Pi GPIO23 (J1001.13; V6e, was J1001.8): AudioMoth USB switch. Pull-down R1402 4.7 k in B14'
     pins:
-    - J1001.8
+    - J1001.13
     - U1401.3
     - R1402.1
     - TP1403.1
@@ -3758,28 +3765,38 @@ nets:
     v: 3.3
   BATA1_P:
     class: power-high
-    i: 7.3
-    note: pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)
+    i: 11.1
+    note: 'pack +. V6f (3 Dec 2026): i = 11.1 A kept = max of charge in 8.03 A and the pack alone feeding every load, min(load sum 12.59, fuse hold 11.03) (trace_widths.md
+      2.0, 2.2). V6e (3 Dec 2026): i = 11.1 A = F301''s 110 % holding current at 25 C, 11.03 A (LPM p.1 ''110 %: 360,000 s min'', p.2 re-rating [curve]; fuses_lowprofile.md
+      section 2; trace_widths.md 2.1), rounded up: F301 is in series and is not obliged to open below it; was 7.3 A. Pack: LF-H1P6S4R2WRH-V1, pack limit 7 A, 7 A
+      polyswitch (record, D-018 line 184; two LF-H in A, D-022 item 5); its thresholds are NOT ON FILE'
     pins:
     - J301.3
     - F301.1
     v: 14.6
   BATA2_P:
     class: power-high
-    i: 7.3
-    note: pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)
+    i: 11.1
+    note: 'pack +. V6f: i = 11.1 A kept, as BATA1_P (trace_widths.md 2.2). V6e: i = 11.1 A, F321''s 110 % holding current at 25 C (as BATA1_P); was 7.3 A. Pack: LF-H,
+      pack limit 7 A, 7 A polyswitch (record, D-018 line 184)'
     pins:
     - J321.3
     - F321.1
     v: 14.6
   BAT_BANK:
     class: power-high
-    i: 15
-    note: 'bank side of the shunt R501: the drains (cathode side) of the eight discharge ideal diodes, two per pack node (PK_A1, PK_A2, P1_PK, P2_PK), with the bus
-      TVS D301, the bulk C503 to C506 and the INA228 bus-voltage pin (U501.8). No pack and no charger is on this net since V4 (D-028): each pack reaches it only through
-      its own pair of discharge diodes, and no fitted part leads from it back to a pack node (pack_isolation_a2.md 1.1). It sits one discharge-diode drop under the
-      highest pack node: 13 to 57 mV with the loads on, a body diode with them off (same section). The links JP302, JP322, JP401, JP431 to the pack nodes are NOT
-      FITTED (fallback level B)'
+    i: 12.6
+    note: 'V6f (3 Dec 2026): i = 12.6 A = every load at its own limiter at once: dish 6.7 A (BTG7016A curve 3, starlink_hss.md 3) + Pi buck input at its limit 5.84
+      A (9.8 A x 5.247 V / (0.94 x 9.36 V), pi_rail.md, pi_uv_cut.md, tps56837.md 8) + small loads 0.05 A ASSUMED = 12.59 A (trace_widths.md 2.0, 2.2). Bolted shorts:
+      fuse I2t (trace_widths.md 2.5); a resistive fault below the fuses'' trip is a residual risk (2.6, owner). Withdrawn V6e typing (52.2 A): four pack fuses each
+      held at its 110 % holding current at 25 C (4 x 11.03 A = 44.1 A, LPM p.1, p.2; trace_widths.md 2.1, 2.2) plus the charger at the Pi''s register ceiling 8.03
+      A (energy_v6.md) through a pack node: the most this net carries with no protector obliged to open (nothing on the bus limits current: lm74502.md concern 1).
+      Was 15 A (the old one-bus figure, never re-derived). A hard short is not a continuous current: it lasts until fuses open (I2t check against the copper: trace_widths.md
+      section 2.5) | bank side of the shunt R501: the drains (cathode side) of the eight discharge ideal diodes, two per pack node (PK_A1, PK_A2, P1_PK, P2_PK), with
+      the bus TVS D301, the bulk C503 to C506 and the INA228 bus-voltage pin (U501.8). No pack and no charger is on this net since V4 (D-028): each pack reaches it
+      only through its own pair of discharge diodes, and no fitted part leads from it back to a pack node (pack_isolation_a2.md 1.1). It sits one discharge-diode
+      drop under the highest pack node: 13 to 57 mV with the loads on, a body diode with them off (same section). The links JP302, JP322, JP401, JP431 to the pack
+      nodes are NOT FITTED (fallback level B)'
     pins:
     - D301.K
     - R501.1
@@ -4342,8 +4359,9 @@ nets:
     v: 26.0
   CHG_VIN:
     class: power-high
-    i: 7.3
-    note: 'PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 87.1 V is the PV TVS clamp'
+    i: 7.4
+    note: 'PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 87.1 V is the PV TVS clamp. V6e: i
+      = 7.4 A, the input limit maximum 7.32 A rounded up (was 7.3)'
     pins:
     - R101.2
     - R104.1
@@ -4369,8 +4387,10 @@ nets:
     v: 87.1
   GND:
     class: power-high
-    i: 15
-    note: one ground net; star point at the hub. Power-stage returns are kept local by placement, not by a separate net
+    i: 12.6
+    note: 'V6f (3 Dec 2026): i = 12.6 A, the largest current a power path returns = the bank load sum 12.59 A (trace_widths.md 2.0, 2.2); V6e 52.2 A, V6d 15 A. one
+      ground net; star point at the hub. Power-stage returns are kept local by placement, not by a separate net. V6e typed it 52.2 A, the return of the fuse-held
+      bank fault current (withdrawn in V6f)'
     pins:
     - U101.17
     - U101.22
@@ -4532,6 +4552,7 @@ nets:
     - C1017.2
     - J1001.4
     - J1001.5
+    - J1001.8
     - J1001.18
     - TP1001.2
     - U1003.1
@@ -4601,7 +4622,9 @@ nets:
     v: 40
   HUB_LD_SRC:
     class: power-high
-    i: 12
+    i: 12.6
+    note: 'V6f (3 Dec 2026): i = 12.6 A, the VLOAD / BAT_BANK design current (trace_widths.md 2.2). Withdrawn V6e typing 52.2 A, the VLOAD / BAT_BANK design current
+      (series path of the load disconnect, no limit in U601); was 12 A'
     pins:
     - Q601.S
     - Q602.S
@@ -4746,9 +4769,11 @@ nets:
     v: 14.6
   P1_PK:
     class: power-high
-    i: 7.0
-    note: 'pack node of dock 1 behind its fuse: Dd anodes, Dc cathode. Not joined to any other pack node. With no wing and the charge diode off it is fed only by
-      leakage (Dd IDSS 10 uA at 25 C, ntmfs5c670nl.md p.2)'
+    i: 12.6
+    note: 'pack node of dock 1 behind its fuse: Dd anodes, Dc cathode. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md
+      2.2). Withdrawn V6e typing 19.1 A = F401''s 110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus
+      fault (energy_v6.md; trace_widths.md 2.4); was 7.0 A. With no wing and the charge diode off it is fed only by leakage (Dd IDSS 10 uA at 25 C, ntmfs5c670nl.md
+      p.2)'
     pins:
     - F401.2
     - D401.K
@@ -4766,9 +4791,11 @@ nets:
     v: 26.0
   P1_PORT:
     class: power-high
-    i: 7.0
-    note: dock + at the connector, header side of the fuse. 26.0 V = SMDJ16A clamp at IPP (tvs_bat_smdj16a.md p.2); a reversed wing drives it negative through the
-      fuse into the crowbar on the pack node (reversed_pack_v6.md)
+    i: 11.1
+    note: 'dock + at the connector, header side of the fuse. 26.0 V = SMDJ16A clamp at IPP (tvs_bat_smdj16a.md p.2); a reversed wing drives it negative through the
+      fuse into the crowbar on the pack node (reversed_pack_v6.md). V6f (3 Dec 2026): i = 11.1 A kept, as BATA1_P (trace_widths.md 2.2). V6e (3 Dec 2026): i = 11.1
+      A = F401''s 110 % holding current at 25 C, 11.03 A (LPM p.1 ''110 %: 360,000 s min'', p.2 re-rating [curve]; fuses_lowprofile.md section 2; trace_widths.md
+      2.1), rounded up: F401 is in series and not obliged to open below it; was 7.0 A (the wing pack limit, a record)'
     pins:
     - J401.2
     - F401.1
@@ -4884,9 +4911,9 @@ nets:
     v: 14.6
   P2_PK:
     class: power-high
-    i: 7.0
-    note: 'pack node of dock 2 behind its fuse: Dd anodes, Dc cathode. Not joined to any other pack node. With no wing and the charge diode off it is fed only by
-      leakage (Dd IDSS 10 uA at 25 C, ntmfs5c670nl.md p.2)'
+    i: 12.6
+    note: 'pack node of dock 2 behind its fuse: Dd anodes, Dc cathode. Not joined to any other pack node. V6f: i = 12.6 A, as PK_A1 (trace_widths.md 2.2). Withdrawn
+      V6e: i = 19.1 A, as P1_PK with F431; was 7.0 A. With no wing and the charge diode off it is fed only by leakage (Dd IDSS 10 uA at 25 C, ntmfs5c670nl.md p.2)'
     pins:
     - F431.2
     - D431.K
@@ -4904,9 +4931,10 @@ nets:
     v: 26.0
   P2_PORT:
     class: power-high
-    i: 7.0
-    note: dock + at the connector, header side of the fuse. 26.0 V = SMDJ16A clamp at IPP (tvs_bat_smdj16a.md p.2); a reversed wing drives it negative through the
-      fuse into the crowbar on the pack node (reversed_pack_v6.md)
+    i: 11.1
+    note: 'dock + at the connector, header side of the fuse. 26.0 V = SMDJ16A clamp at IPP (tvs_bat_smdj16a.md p.2); a reversed wing drives it negative through the
+      fuse into the crowbar on the pack node (reversed_pack_v6.md). V6f (3 Dec 2026): i = 11.1 A kept, as BATA1_P (trace_widths.md 2.2). V6e (3 Dec 2026): i = 11.1
+      A = F431''s 110 % holding current at 25 C (11.03 A), as P1_PORT; was 7.0 A'
     pins:
     - J431.2
     - F431.1
@@ -4950,8 +4978,8 @@ nets:
     v: 3.3
   PI_5V_ANODE:
     class: power-high
-    i: 5
-    note: same voltage as PI_5V_BUCK with JP1002 fitted. C1017 at U1002 pin 6
+    i: 9.8
+    note: 'same voltage as PI_5V_BUCK with JP1002 fitted. C1017 at U1002 pin 6. V6e: i = 9.8 A, as PI_5V_BUCK (the ideal diode does not limit); was 5 A'
     pins:
     - JP1002.2
     - Q1001.S
@@ -4962,9 +4990,11 @@ nets:
     v: 5.3
   PI_5V_BUCK:
     class: power-high
-    i: 5
-    note: '5.074 to 5.247 V with the 5.160 V divider (F-36). Buck side of the isolation link JP1002 (D-016 F7): inductor, output capacitors, FB take-off. Any 5 V
-      LED or sense divider goes on the buck / ANODE side of the FET, never on +5V_PI (pi_rail.md section 9)'
+    i: 9.8
+    note: 'V6e (3 Dec 2026): i = 9.8 A, the TPS56837 valley limit (ILIM-1, the lower of its two settings, tps56837.md p.5, p.13) acts at 6.6 to 9.8 A of load (pi_rail.md):
+      a Pi-side overload held just under it flows for ever; was 5 A (the Pi load). 5.074 to 5.247 V with the 5.160 V divider (F-36). Buck side of the isolation link
+      JP1002 (D-016 F7): inductor, output capacitors, FB take-off. Any 5 V LED or sense divider goes on the buck / ANODE side of the FET, never on +5V_PI (pi_rail.md
+      section 9)'
     pins:
     - L1001.2
     - C1002.1
@@ -5103,8 +5133,10 @@ nets:
     v: 5.5
   PI_SW:
     class: power-high
-    i: 6.3
-    note: inductor and bootstrap capacitor only. 6.27 A normal worst peak, 11.0 A in a fault. 26.0 V = battery TVS clamp (pin abs max 32 V)
+    i: 9.8
+    note: 'inductor and bootstrap capacitor only. V6e (3 Dec 2026): i = 9.8 A DC, the TPS56837 valley limit (ILIM-1, the lower of its two settings, tps56837.md p.5,
+      p.13) acts at 6.6 to 9.8 A of load (pi_rail.md): a Pi-side overload held just under it flows for ever through the inductor and this node; was 6.3 A (the normal
+      worst peak). 6.27 A normal worst peak, 11.0 A in a fault. 26.0 V = battery TVS clamp (pin abs max 32 V)'
     pins:
     - U1001.6
     - L1001.1
@@ -5112,9 +5144,13 @@ nets:
     v: 26.0
   PK_A1:
     class: power-high
-    i: 10
-    note: 'pack node of A1 behind its fuse F301 (V6, D-029: the D-017 stage is removed): Dd anodes, Dc cathode, crowbar TVS D306. Not joined to any other pack node.
-      With a reversed pack it sits at minus the crowbar''s forward drop until F301 or the pack protection opens (calcs/reversed_pack_v6.md)'
+    i: 12.6
+    note: 'V6f (3 Dec 2026): i = 12.6 A = max of charge in 8.03 A, the pack alone min(load sum 12.59, fuse hold 11.03), pack + charger together feeding the loads
+      through Dd min(12.59, 11.03 + 8.03) = 12.59 (trace_widths.md 2.0, 2.2). Withdrawn V6e typing 19.1 A = F301''s 110 % holding current at 25 C, 11.03 A (LPM p.1
+      ''110 %: 360,000 s min'', p.2 re-rating [curve]; fuses_lowprofile.md section 2; trace_widths.md 2.1) + the charger at the Pi register ceiling 8.03 A entering
+      through Dc and leaving through Dd in a bus fault (energy_v6.md; trace_widths.md 2.4); was 10 A (the fuse rating). pack node of A1 behind its fuse F301 (V6,
+      D-029: the D-017 stage is removed): Dd anodes, Dc cathode, crowbar TVS D306. Not joined to any other pack node. With a reversed pack it sits at minus the crowbar''s
+      forward drop until F301 or the pack protection opens (calcs/reversed_pack_v6.md)'
     pins:
     - JP103.2
     - F301.2
@@ -5133,8 +5169,10 @@ nets:
     v: 26.0
   PK_A2:
     class: power-high
-    i: 10
-    note: 'pack node of A2 behind its fuse: Dd anodes, Dc cathode, crowbar TVS. Not joined to any other pack node'
+    i: 12.6
+    note: 'pack node of A2 behind its fuse: Dd anodes, Dc cathode, crowbar TVS. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md
+      2.2). Withdrawn V6e typing 19.1 A = F321''s 110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus
+      fault (as PK_A1); was 10 A'
     pins:
     - F321.2
     - D326.K
@@ -5152,16 +5190,17 @@ nets:
     v: 26.0
   PV_CONN_P:
     class: power-high
-    i: 7.3
-    note: connector PV+ (circuit 3, bottom row, far end from circuit 1) to the fuse. D-014; choice explained at J201
+    i: 7.4
+    note: 'connector PV+ (circuit 3, bottom row, far end from circuit 1) to the fuse. D-014; choice explained at J201. V6e: i = 7.4 A, the charger input limit maximum
+      7.32 A (charger_bq25756.md section 3) rounded up (was 7.3)'
     pins:
     - J201.3
     - F201.1
     v: 87.1
   PV_NEG:
     class: power-high
-    i: 7.3
-    note: 'PV return (J201 circuit 1, D-014). NOT ground: never bond to GND, chassis or battery negative'
+    i: 7.4
+    note: 'PV return (J201 circuit 1, D-014). NOT ground: never bond to GND, chassis or battery negative. V6e: i = 7.4 A, as PV_CONN_P'
     pins:
     - J201.1
     - D201.2
@@ -5170,8 +5209,9 @@ nets:
     v: 87.1
   PV_POS:
     class: power-high
-    i: 7.3
-    note: 'PV positive after the fuse and TVS. B2 -> B1 input (V6: the B7 solar leg is removed)'
+    i: 7.4
+    note: 'PV positive after the fuse and TVS. B2 -> B1 input (V6: the B7 solar leg is removed). V6e: i = 7.4 A, the charger input limit maximum 7.32 A (charger_bq25756.md
+      section 3, RILIM 2.87 k) rounded UP (was 7.3, rounded down)'
     pins:
     - R101.1
     - R103.1
@@ -5291,11 +5331,11 @@ nets:
     v: 1.0
   SL_OUT:
     class: power-high
-    i: 8.3
+    i: 6.7
     note: 'Starlink connector +, leaves the board. The switched battery bus: 9.2 to 14.6 V, 26.0 V at the D1204 clamp. Load: 5.00 A continuous design load (60 W at
-      12.0 V), 6.00 A as a bound (60 W at 10 V) (starlink_direct.md section 2). i = 8.3 A (V6b): the I2t curve-1 ceiling the switch lets through for ever (starlink_hss.md
-      section 3); size the copper for it. J1201 (JST VH, 16 AWG): 10 A full, 8.0 A derated: 8.3 A is 104 % of the derated figure (see J1201). calcs/trace_widths.md
-      has no row for this net yet'
+      12.0 V), 6.00 A as a bound (60 W at 10 V) (starlink_direct.md section 2). i = 6.7 A (V6e, 3 Dec 2026): the I2t curve-3 ceiling the switch lets through for ever
+      (starlink_hss.md section 3); size the copper for it. J1201 (JST VH, 16 AWG): 10 A full, 8.0 A derated: 6.7 A is 84 % of the derated figure (was 8.3 A = 104
+      % with curve 1). calcs/trace_widths.md row ''Starlink path'''
     pins:
     - JP1201.2
     - C1209.1
@@ -5314,10 +5354,11 @@ nets:
     v: 3.3
   SL_VIN:
     class: power-high
-    i: 8.3
-    note: 'V6: switch OUT pins (all six joined, p.8 note 1), switch side of JP1201. 26.0 V is the battery clamp. i = 8.3 A (V6b, 2 Dec 2026): the most the BTG7016A
-      lets through for ever, the I2t curve-1 maximum IDC (calcs/starlink_hss.md section 3; btg7016a-1epw.md p.55); it was the removed breaker''s 10.4 A. The fast
-      trip 8.6 to 20.0 A (starlink_hss.md section 2) acts in microseconds and is not a continuous current'
+    i: 6.7
+    note: 'V6: switch OUT pins (all six joined, p.8 note 1), switch side of JP1201. 26.0 V is the battery clamp. i = 6.7 A (V6e, 3 Dec 2026): the most the BTG7016A
+      lets through for ever, the I2t curve-3 maximum IDC (calcs/starlink_hss.md section 3; btg7016a-1epw.md p.55); was 8.3 A (curve 1, V6b), before that the removed
+      breaker''s 10.4 A. Above it the I2t trip ends an overload in seconds (starlink_hss.md section 3 table). The fast trip 8.6 to 20.0 A (starlink_hss.md section
+      2) acts in microseconds and is not a continuous current'
     pins:
     - U1201.8
     - U1201.9
@@ -5353,10 +5394,11 @@ nets:
     v: 3.47
   VBAT_SYS:
     class: power-high
-    i: 15
-    note: 'system side of the INA228 shunt R501: load-disconnect input (U601, Q601; V6: also U601 EN/UVLO, always on). Fed only from BAT_BANK through R501. Since
-      V4 (D-028) the charger output is NOT on this net: it is on CHG_BUS; the only part between the two is JP104, NOT FITTED (fallback level B, pack_isolation_a2.md
-      4.2). 9.2 to 14.6 V; 26.0 V is the battery TVS clamp'
+    i: 12.6
+    note: 'V6f (3 Dec 2026): i = 12.6 A, the BAT_BANK design current (trace_widths.md 2.0, 2.2; V6e 52.2 A) (R501, a 1 mohm sense strip, does not limit it; see BAT_BANK).
+      system side of the INA228 shunt R501: load-disconnect input (U601, Q601; V6: also U601 EN/UVLO, always on). Fed only from BAT_BANK through R501. Since V4 (D-028)
+      the charger output is NOT on this net: it is on CHG_BUS; the only part between the two is JP104, NOT FITTED (fallback level B, pack_isolation_a2.md 4.2). 9.2
+      to 14.6 V; 26.0 V is the battery TVS clamp'
     pins:
     - JP104.2
     - R142.1
@@ -5371,12 +5413,14 @@ nets:
     v: 26.0
   VLOAD:
     class: power-high
-    i: 12
-    note: 'after the load disconnect (B6, always on since V6): Pi buck (and its EN divider R1023, force-on JP1001), Starlink switch BTG7016A-1EPW, EN feed of the
-      discharge ideal diodes (B03, B04). The spare switches (B13) are cut (D-028 item 3d). Starlink branch (B12): 5.00 A continuous design load; let-through set by
-      the BTG7016A I2t curve 1 (6.8 to 8.3 A) and its fast trip 8.6 to 20.0 A (calcs/starlink_hss.md 2, 3; V6). i = 12 is NOT re-derived as a whole: the Starlink
-      branch''s continuous ceiling is now 8.3 A (I2t curve 1, V6b) and with the Pi buck input (2.4 A ASSUMED, starlink_hss.md 3) 10.7 A, under 12 (CRITIC 2026-12-02
-      M3)'
+    i: 12.6
+    note: 'V6f (3 Dec 2026): i = 12.6 A, every load at its own limiter (as BAT_BANK; trace_widths.md 2.0, 2.2); the Pi buck branch is 5.84 A at its limit (was 2.7
+      A at the 5 A load). Withdrawn V6e typing 52.2 A: a fault on VLOAD before a load limiter is bounded only by the pack fuses (U601 has no current limit, lm74502.md
+      concern 1); was 12 A. The branch ceilings: Starlink I2t curve 3, 6.7 A; Pi buck input 2.7 A. after the load disconnect (B6, always on since V6): Pi buck (and
+      its EN divider R1023, force-on JP1001), Starlink switch BTG7016A-1EPW, EN feed of the discharge ideal diodes (B03, B04). The spare switches (B13) are cut (D-028
+      item 3d). Starlink branch (B12): 5.00 A continuous design load; let-through set by the BTG7016A I2t curve 3 (5.5 to 6.7 A, V6e; curve 1 6.8 to 8.3 A before)
+      and its fast trip 8.6 to 20.0 A (calcs/starlink_hss.md 2, 3; V6). i = 12 is NOT re-derived as a whole: the Starlink branch''s continuous ceiling is now 8.3
+      A (I2t curve 1, V6b) and with the Pi buck input (2.4 A ASSUMED, starlink_hss.md 3) 10.7 A, under 12 (CRITIC 2026-12-02 M3)'
     pins:
     - Q602.D
     - TP601.1

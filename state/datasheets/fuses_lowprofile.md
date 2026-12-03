@@ -37,6 +37,7 @@ Littelfuse.com and mouser.com refuse scripted downloads, so the Littelfuse 153 "
 | Ratings available | 2, 5, 7.5, 10, 15, 20, 25, 30 A (p.1) |
 | 10 A (0891010): typical drop / cold resistance / typical I2t | 97 mV / 7.59 mohm / 102 A2s (p.1; the I2t column is the 4th value of the list 3, 22, 53, 102, 198, 420, 613, 1100 against 2 to 30 A) |
 | 15 A (0891015): same | 75 mV / 4.70 mohm / 198 A2s (p.1) |
+| 7.5 A (089107.5, as printed in the Ratings table): same; test cable | 105 mV / 10.65 mohm / 53 A2s (p.1); test cable 0.75 mm2 (the 10 A part is tested on 1 mm2) (p.1). Added 3 Dec 2026 for the V6e fuse-rating check (`protection_coordination.md` section 4a) |
 | Opening time min / max | 110 %: 360,000 s / no limit; 135 %: 0.75 / 120 s; 200 %: 0.15 / 5 s; 350 %: 0.08 / 0.25 s; 600 %: 0.03 / 0.1 s (p.1) |
 | Temperature | "recommended environmental temperature" -40 to +125 C; silver plating allows 150 C at the interface (p.1) |
 | Re-rating curve (p.2) **[curve]** | straight line, 110 % at -40 C, about 95 % at 60 C, about 85.5 % at 123 C. So about 93.5 % at 70 C and about 91 % at 85 C **[calc on the line]** |

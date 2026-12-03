@@ -132,10 +132,13 @@ J301_A = HCS[("18 AWG", 4)]
 J201_A = HCS[("16 AWG", 6)]
 
 # ---------------------------------------------------------------- limiters
-PACK_A_LIMIT = ni("BATA1_P")   # 7.3 A typed: 'pack limit 7.3 A, 7 A polyswitch (D-015)': record, no pack datasheet
+# V6e: BATA1_P's i is now the fuse-held copper current; the pack limit is READ from its note: 'pack limit 7 A, 7 A polyswitch (record, D-018 line 184)'
+PACK_A_LIMIT = float(re.search(r"pack limit ([0-9.]+) A, [0-9.]+ A polyswitch", NETS["BATA1_P"]["note"]).group(1))
 WING_LIMIT = float(re.search(r"Wing LF-H pack ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))
 # BTG7016A (starlink_hss.md): I2t curve-1 ceiling, OCT window, the trip-time table, the Pi + board share on the same fuse
 SL_FOREVER = float(grab("state/calcs/starlink_hss.md", r"carries at most ([0-9.]+) A for ever", "I2t ceiling").group(1))
+m = grab("state/calcs/starlink_hss.md", r"\*\*Chosen RI2t = ([0-9.]+) k 1 % \(curve ([0-9])\)\*\*", "chosen I2t curve")
+SL_RI2T, SL_CURVE = m.group(1), int(m.group(2))
 m = grab("state/calcs/starlink_hss.md", r"trips between \*\*([0-9.]+) A \(hot die, worst part\) and ([0-9.]+) A \(cold die", "OCT window")
 SL_OCT = (float(m.group(1)), float(m.group(2)))
 SL_OTHER = float(grab("state/calcs/starlink_hss.md", r"with the Pi and board on the same fuse \(([0-9.]+) A ASSUMED", "Pi + board share").group(1))
@@ -146,16 +149,17 @@ for mm in re.finditer(r"^\| ([0-9.]+) \| (yes, I2t acts|depends on die temperatu
     SL_ROWS.append((float(mm.group(1)), mm.group(2), float(mm.group(3)), None if mm.group(4) == "never" else float(mm.group(4)), float(mm.group(5))))
 check(f"starlink_hss.md section 3 trip table read ({len(SL_ROWS)} rows) and each total = dish + the Pi / board share",
       len(SL_ROWS) >= 8 and all(abs(r[4] - (r[0] + SL_OTHER)) < 0.051 for r in SL_ROWS))
-check("R1204 30.1k / R1205 9.76k are the OCT / I2t resistors starlink_hss.md sized", COMP["R1204"]["value"].startswith("30.1k") and COMP["R1205"]["value"].startswith("9.76k"))
+check(f"R1204 30.1k / R1205 {SL_RI2T}k are the OCT / I2t (curve {SL_CURVE}) resistors starlink_hss.md sized", COMP["R1204"]["value"].startswith("30.1k") and COMP["R1205"]["value"].startswith(SL_RI2T + "k"))
 # BTG7016A heat at the for-ever ceiling: RDS(ON) 33 mohm max at 150 C (btg7016a-1epw.md, p.36); RthJA 34.8 K/W JEDEC 2s2p (p.12); TJ max 150 C (p.10)
 BTG_R, BTG_RJA, BTG_TJ = 33e-3, 34.8, 150.0
 # Pi buck: load at which the valley limit acts (pi_rail.md, TPS56837 p.5, p.15)
 m = grab("state/calcs/pi_rail.md", r"\*\*([0-9.]+) A at the least, ([0-9.]+) A at the most\*\*", "Pi buck limit")
 PI_LIM = (float(m.group(1)), float(m.group(2)))
-PI_DESIGN = ni("+5V_PI")
+PI_DESIGN = 5.0   # A, the Pi's design load (SPEC 1.3; pi_rail.md section 2.1). V6e: +5V_PI's i is now the buck-limit figure, not the load
+PI_TYPED = ni("+5V_PI")
 N_5V = sum(1 for p in NETS["+5V_PI"]["pins"] if str(p).startswith("J1001."))
 N_GND_J1001 = sum(1 for p in NETS["GND"]["pins"] if str(p).startswith("J1001."))
-check("J1001 carries +5 V on 2 circuits and GND on 3", N_5V == 2 and N_GND_J1001 == 3)
+check("J1001 carries +5 V on 4 circuits and GND on 4 (V6e; was 2 and 3)", N_5V == 4 and N_GND_J1001 == 4)
 # AudioMoth: TPS2553 IOS max with resistor tolerance (AM_VBUS note)
 AM_IOS = float(re.search(r"\(([0-9]+) mA\)", NETS["AM_VBUS"]["note"]).group(1)) / 1000.0
 # Charger: pin ceiling from R114 (bq25756.md KICHG 48 / 50 / 52, p.8), Pi register ceiling (energy_v6.md), defect bound, input limit
@@ -192,7 +196,7 @@ for t in TEMPS:
     row(f"C1-{t:.0f}", "F301 / F321 (A packs)", "J301 / J321 contact (HCS 18 AWG, 4 circuits)", f"fault held at the fuse's 110 % holding current, {t:.0f} C",
         HOLD[t], J301_A, f"{J301_A:g} A full rating", "FAIL" if HOLD[t] > J301_A else "PASS", "fuse LPM p.1, p.2 [curve]; HCS-PS p.9")
 row("C1-n", "pack's own protection (record)", "J301 / J321 contact", "normal: A pack limit", PACK_A_LIMIT, DERATE * J301_A, f"{DERATE * J301_A:.1f} A (80 % rule)",
-    "UNVERIFIED" if PACK_A_LIMIT <= DERATE * J301_A else "FAIL", "pack limit is a record (D-015), no pack datasheet")
+    "UNVERIFIED" if PACK_A_LIMIT <= DERATE * J301_A else "FAIL", "pack limit is a record (LF-H, D-018 line 184), no pack datasheet")
 for t in TEMPS:
     a = float(CR["J401"]["amps"])
     row(f"C2-{t:.0f}", "F401 / F431 (docks)", "J401 / J431 contact (HCS 16 AWG, 2 circuits)", f"fault held at 110 %, {t:.0f} C", HOLD[t], a, f"{a:g} A full rating",
@@ -201,18 +205,40 @@ a = float(CR["J401"]["amps"])
 row("C2-n", "wing pack protection (record)", "J401 / J431 contact", "normal: wing pack limit", WING_LIMIT, DERATE * a, f"{DERATE * a:.1f} A (80 % rule)",
     "UNVERIFIED" if WING_LIMIT <= DERATE * a else "FAIL", "wing limit 7 A is a record (D-018)")
 
-# C3: pack fuses against the copper of the net they protect (typed i)
-for net, extra, lab in (("BATA1_P", 0.0, "A pack lead (BATA1_P / BATA2_P)"), ("PK_A1", ICHG_PIN, "A pack node (PK_A1 / PK_A2), + charger share in a bus fault"),
-                        ("P1_PORT", 0.0, "dock header node (P1_PORT / P2_PORT)"), ("P1_PK", ICHG_PIN, "dock pack node (P1_PK / P2_PK), + charger share")):
-    cur = HOLD[T_GT] + extra
-    row(f"C3-{net}", "pack fuse at 110 % (45 C)" + (" + charger pin ceiling" if extra else ""), f"{lab} copper", "fault held under the fuse", cur, ni(net),
-        f"{ni(net):g} A typed `i` (copper sized for it)", "FAIL" if cur > ni(net) else "PASS", "trace_widths.md section 2.4 (same arithmetic)")
+# C3 / C4, V6f (3 Dec 2026): the copper is typed by the project's rule (trace_widths.md section 2.0): what the sources and loads
+# drive in operation, each load up to its own limiter; bolted shorts are the fuse I2t check (trace_widths.md 2.5); the fuse-held
+# resistive bus fault is a stated residual risk (trace_widths.md 2.6), not a copper rating. The figures are READ from trace_widths.md 2.2.
+# V6e: the charger share is the larger of its two design states (no-firmware pin ceiling, Pi register ceiling); the firmware defect is C10
+CHG_SHARE = max(ICHG_PIN, ICHG_FW)
+HOLD25 = FA * rerate_lpm(25.0) * 1.10   # the most the fuse holds (25 C)
+TW = (ROOT / "state/calcs/trace_widths.md").read_text()
 
-# C4: the bus has no limiter
+
+def tw_fig(row_start, what):
+    mm = re.search(r"^\| " + re.escape(row_start) + r" \|.*\| ([0-9.]+) \| ([0-9.]+) \|$", TW, flags=re.M)
+    if not mm:
+        stop(f"trace_widths.md 2.2: no row for {what}")
+    return float(mm.group(1))
+
+
+LOAD_SUM = tw_fig("BAT_BANK, VBAT_SYS, VLOAD, HUB_LD_SRC", "the bank load sum")
+PACK_LEAD = tw_fig("BATA1_P, BATA2_P, P1_PORT, P2_PORT (pack + to the fuse)", "the pack lead")
+PACK_NODE = tw_fig("PK_A1, PK_A2, P1_PK, P2_PK (pack node behind the fuse)", "the pack node")
+check(f"trace_widths.md 2.2 read: load sum {LOAD_SUM:g} A, pack lead {PACK_LEAD:g} A, pack node {PACK_NODE:g} A; pack lead = min(load sum, 25 C hold) or the charge current",
+      abs(PACK_LEAD - max(ICHG_FW, min(LOAD_SUM, HOLD25))) < 0.011)
+for net, cur, lab, case in (("BATA1_P", PACK_LEAD, "A pack lead (BATA1_P / BATA2_P)", "the pack alone feeding every load at its limiter, capped at the fuse hold (25 C)"),
+                            ("PK_A1", PACK_NODE, "A pack node (PK_A1 / PK_A2)", "pack through the fuse + charger at the Pi ceiling through Dc, feeding every load through Dd"),
+                            ("P1_PORT", PACK_LEAD, "dock header node (P1_PORT / P2_PORT)", "as BATA1_P"),
+                            ("P1_PK", PACK_NODE, "dock pack node (P1_PK / P2_PK)", "as PK_A1")):
+    row(f"C3-{net}", "the loads' own limiters (BTG7016A curve 3, TPS56837 limit); the fuse hold for the pack share", f"{lab} copper", case, cur, ni(net),
+        f"{ni(net):g} A typed `i` (copper sized for it)", "FAIL" if cur > ni(net) + 1e-9 else "PASS", "trace_widths.md 2.0, 2.2 (V6f rule)")
+
+# C4: the bus has no limiter of its own; its copper is typed for the loads at their limiters (V6f)
 bank = 4 * HOLD[T_GT]
+bank_day = 4 * HOLD25 + CHG_SHARE      # V6f: residual-risk figure (resistive bus fault held under the fuses), trace_widths.md 2.6
 for net in ("BAT_BANK", "VLOAD"):
-    row(f"C4-{net}", "nothing on the bus (U601 has no limit); four fuses at 110 %", f"{net} copper (and VBAT_SYS, GND, HUB_LD_SRC)", "bus fault, night, 45 C", bank, ni(net),
-        f"{ni(net):g} A typed `i`", "FAIL", "lm74502.md concern 1; trace_widths.md 2.2")
+    row(f"C4-{net}", "the loads' own limiters (dish I2t curve 3, Pi buck limit at the UV-cut bus minimum)", f"{net} copper (and VBAT_SYS, GND, HUB_LD_SRC)", "every load at its limiter at once", LOAD_SUM, ni(net),
+        f"{ni(net):g} A typed `i`", "FAIL" if LOAD_SUM > ni(net) + 1e-9 else "PASS", "trace_widths.md 2.0, 2.2 (V6f rule); bolted shorts: 2.5 (I2t); resistive fault: 2.6 (residual risk)")
 p = bank ** 2 * R501_R
 row("C4-R501", "four fuses at 110 %", "bank shunt R501 (1 mohm, 5 W at a 70 C terminal)", "bus fault, night, 45 C, terminal at 85 C (board design-to)", p, css2h_p(85.0) * DERATE,
     f"{css2h_p(85.0):.2f} W at 85 C x 0.8 = {css2h_p(85.0) * DERATE:.2f} W (watts, not amps)", "PASS" if p <= css2h_p(85.0) * DERATE else "FAIL", "css2h-2512r-1l00f.md p.1, p.3 [curve]")
@@ -221,12 +247,12 @@ row("C4-R501", "four fuses at 110 %", "bank shunt R501 (1 mohm, 5 W at a 70 C te
 vh = float(CR["J1201"]["amps"])
 row("C5-n", "BTG7016A (design load)", "J1201 JST VH contact (16 AWG)", "dish design load, 60 W at 12 V", SL_DESIGN, DERATE * vh, f"{DERATE * vh:.1f} A (80 % rule)",
     "PASS" if SL_DESIGN <= DERATE * vh else "FAIL", "VH p.1; starlink_direct.md section 2")
-row("C5-cont", "BTG7016A I2t curve 1 (no trip below its ceiling)", "J1201 JST VH contact (16 AWG)", "overload held just under the I2t ceiling: for ever", SL_FOREVER, DERATE * vh,
+row("C5-cont", f"BTG7016A I2t curve {SL_CURVE} (no trip below its ceiling)", "J1201 JST VH contact (16 AWG)", "overload held just under the I2t ceiling: for ever", SL_FOREVER, DERATE * vh,
     f"{DERATE * vh:.1f} A (80 % rule; the current has no time limit, so the continuous rule applies); full rating {vh:g} A = {ratio(SL_FOREVER, vh)}",
-    "FAIL" if SL_FOREVER > DERATE * vh else "PASS", "starlink_hss.md section 3; VH p.1; DECISIONS D-027 V6b line as corrected in V6d (critic v6b M4)")
-row("C5-cu", "BTG7016A I2t curve 1", "SL_VIN / SL_OUT copper", "same", SL_FOREVER, ni("SL_OUT"), f"{ni('SL_OUT'):g} A typed `i`", "PASS" if SL_FOREVER <= ni("SL_OUT") else "FAIL", "netlist")
+    "FAIL" if SL_FOREVER > DERATE * vh else "PASS", "starlink_hss.md section 3; VH p.1; V6e: curve 3 (was curve 1, 8.3 A = 104 %: DECISIONS D-027 V6b line as corrected in V6d)")
+row("C5-cu", f"BTG7016A I2t curve {SL_CURVE}", "SL_VIN / SL_OUT copper", "same", SL_FOREVER, ni("SL_OUT"), f"{ni('SL_OUT'):g} A typed `i`", "PASS" if SL_FOREVER <= ni("SL_OUT") else "FAIL", "netlist")
 tj = T_DES + SL_FOREVER ** 2 * BTG_R * BTG_RJA
-row("C5-tj", "BTG7016A I2t curve 1", "the switch itself (junction)", f"same, {T_DES:.0f} C box air, RDS(ON) 33 mohm max, RthJA 34.8 K/W", tj, BTG_TJ - 20.0,
+row("C5-tj", f"BTG7016A I2t curve {SL_CURVE}", "the switch itself (junction)", f"same, {T_DES:.0f} C box air, RDS(ON) 33 mohm max, RthJA 34.8 K/W", tj, BTG_TJ - 20.0,
     f"Tj {tj:.0f} C against {BTG_TJ:.0f} - 20 = {BTG_TJ - 20:.0f} C (ground truth 16.5; temperatures, not amps); thermal shutdown 150 to 200 C (p.46) may end it first",
     "FAIL" if tj > BTG_TJ - 20.0 else "PASS", "btg7016a-1epw.md p.10, p.12, p.36, p.46; thermal.md")
 
@@ -260,8 +286,8 @@ row("C7-lim", "TPS56837 valley limit", f"J1001 +5 V circuits ({N_5V})", "Pi-side
     f"{j1001:g} A per circuit, full rating", "FAIL" if PI_LIM[1] / N_5V > j1001 else "PASS", "pi_rail.md (TPS56837 p.5, p.15)")
 row("C7-gnd", "TPS56837 valley limit", f"J1001 GND circuits ({N_GND_J1001})", "same", PI_LIM[1] / N_GND_J1001, DERATE * j1001, f"{DERATE * j1001:.1f} A (80 % rule)",
     "PASS" if PI_LIM[1] / N_GND_J1001 <= DERATE * j1001 else "FAIL", "same")
-row("C7-cu", "TPS56837 valley limit", "PI_5V_BUCK / PI_5V_ANODE / +5V_PI copper", "same", PI_LIM[1], PI_DESIGN, f"{PI_DESIGN:g} A typed `i`",
-    "FAIL" if PI_LIM[1] > PI_DESIGN else "PASS", "trace_widths.md 2.4")
+row("C7-cu", "TPS56837 valley limit", "PI_5V_BUCK / PI_5V_ANODE / +5V_PI copper", "same", PI_LIM[1], PI_TYPED, f"{PI_TYPED:g} A typed `i`",
+    "FAIL" if PI_LIM[1] > PI_TYPED else "PASS", "trace_widths.md 2.4")
 
 # C8: AudioMoth switch
 gh = float(CR["J1401"]["amps"])
@@ -294,42 +320,44 @@ FAILS = [r for r in ROWS if r[7] == "FAIL"]
 
 # ---------------------------------------------------------------- write
 P = []
-P.append("# Protection coordination: fuses, the dish switch, current limits, contacts and copper on every power path (PRT-020), netlist V6d\n")
+P.append("# Protection coordination: fuses, the dish switch, current limits, contacts and copper on every power path (PRT-020), netlist V6f\n")
 P.append("Generated by `state/calcs/protection_coordination.py`. Do not edit by hand. Calculation and PROPOSAL only: nothing in the netlist, SPEC, requirements or decisions is changed, and no requirement is marked passing. "
-         "**Re-run 2 Dec 2026 on netlist V6d** (D-029 / D-030 cuts, recovery timer removed): rows for the removed blocks (port switches and their trips, LM74910 breaker, always-on supply and D701, spare outputs, MCU force-on fallback, the A-pack input stage) are gone; the previous issue is in git (a91b361). "
+         "**Re-run 3 Dec 2026 on netlist V6f** (V6e plus the project's net-typing rule, trace_widths.md section 2.0: copper typed for the loads at their own limiters; the V6e rows C3 / C4 that typed it for the fuse-held bus fault are withdrawn). V6e: J1001 four +5 V circuits, BTG7016A I2t curve 3. V6d (D-029 / D-030 cuts, recovery timer removed): rows for the removed blocks (port switches and their trips, LM74910 breaker, always-on supply and D701, spare outputs, MCU force-on fallback, the A-pack input stage) are gone; the previous issue is in git (a91b361). "
          f"Environments: {T_GT:.0f} C box air (ground truth 16.5) and {T_DES:.0f} C (the inside-air design-to of `thermal.md` section 3.3). Status classes: PASS, FAIL, UNVERIFIED (inside the limit but an input or the limit is not on file, or the verdict rests on a typical curve), NO RATING ON FILE.\n")
 P.append("## The short answer\n")
 P.append(f"- **{len(ROWS)} rows: {COUNT['PASS']} PASS, {COUNT['FAIL']} FAIL, {COUNT['UNVERIFIED']} UNVERIFIED, {COUNT['NO RATING ON FILE']} NO RATING ON FILE.**")
-P.append(f"- **The bus has no limiter.** Four 10 A fuses held at their 110 % holding current put {bank:.1f} A into BAT_BANK at 45 C (no protector obliged to act) against 15 A of typed copper; the bank shunt R501 survives it ({p:.2f} W).")
-P.append(f"- **Each pack fuse lets through more than its pack-side copper is typed for** ({HOLD[T_GT]:.2f} A at 45 C; +{ICHG_PIN:.2f} A charger share on the pack nodes), and **more than the A header J301 / J321 is rated for** ({J301_A:g} A, HCS 18 AWG 4 circuits). The dock headers J401 / J431 (12.5 A) hold it.")
-P.append(f"- **The dish switch holds {SL_FOREVER:g} A for ever** (I2t curve 1): {ratio(SL_FOREVER, DERATE * vh)} of the JST VH's derated {DERATE * vh:.1f} A (FAIL, no time limit), {ratio(SL_FOREVER, vh)} of its full 10 A; the switch junction reaches about {tj:.0f} C in {T_DES:.0f} C air (FAIL against 130 C; thermal shutdown may end it).")
+P.append(f"- **V6e (3 Dec 2026) changes:** J1001 carries +5 V on {N_5V} circuits and GND on {N_GND_J1001} (was 2 and 3); the dish switch's I2t curve is {SL_CURVE} ({SL_RI2T} k; was curve 1, 9.76 k); fuses unchanged at {FA:g} A (section 4a says why).")
+P.append(f"- **V6f: the bus copper is typed for the loads at their own limiters** ({LOAD_SUM:g} A: dish curve 3 + Pi buck limit referred to the bus; typed {ni('BAT_BANK'):g} A; pack nodes {ni('PK_A1'):g} A, pack leads {ni('BATA1_P'):g} A); bolted shorts are the fuse I2t check (trace_widths.md 2.5); the bank shunt R501 survives four fuses at their 45 C hold ({p:.2f} W).")
+P.append(f"- **Residual risk (owner exception):** the bus still has no limiter of its own: a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip ({4 * HOLD25:.1f} A at night, {bank_day:.1f} A in daylight, 25 C) against copper typed {ni('BAT_BANK'):g} A (trace_widths.md 2.6). The hardware cure is a limiter in the bus, a new part. Owner / PRT-020.")
+P.append(f"- **J301 / J321 (A pack headers, {J301_A:g} A, HCS 18 AWG, 4 circuits) are below what their fuse holds** ({HOLD[T_GT]:.2f} A at 45 C, {HOLD[T_DES]:.2f} A at 70 C). A lower fuse of the same family does not fix it without breaking the 80 % fuse rule (section 4a). The dock headers J401 / J431 ({CR['J401']['amps']:g} A) hold it.")
+P.append(f"- **The dish switch holds {SL_FOREVER:g} A for ever** (I2t curve {SL_CURVE}): {ratio(SL_FOREVER, DERATE * vh)} of the JST VH's derated {DERATE * vh:.1f} A, {ratio(SL_FOREVER, vh)} of its full {vh:g} A; junction about {tj:.0f} C in {T_DES:.0f} C air (limit 130 C).")
 c6f = [r for r in FAILS if r[0].startswith("C6-")]
-P.append(f"- **Dish overload against the A pack fuse:** {len(c6f)} FAIL rows of {sum(1 for r in ROWS if r[0].startswith('C6-'))} (both temperatures): between about {min((r[4] - SL_OTHER) for r in c6f) if c6f else 0:g} A and the cold OCT maximum the fuse can open before the switch's slow I2t corner, as `starlink_hss.md` section 3 says; at 70 C the band starts lower because the fuse is re-rated to 93.5 %.")
-P.append(f"- **The Pi buck's limit ({PI_LIM[0]:g} to {PI_LIM[1]:g} A) is above J1001's two +5 V circuits** ({PI_LIM[1] / N_5V:.1f} A each against 4.5 A) and above the 5 A typed Pi-rail copper.")
-P.append(f"- **The charger's Pi ceiling ({ICHG_FW:g} A) into one wing pack is over its {WING_CHG_MAX:g} A maximum charge (record)**: firmware must set ICHG from the packs it detects; a firmware defect ({ICHG_DEFECT:.0f} A) is over the 8.5 A CHG_BUS copper.")
+P.append(f"- **Dish overload against the A pack fuse:** {len(c6f)} FAIL rows of {sum(1 for r in ROWS if r[0].startswith('C6-'))} (both temperatures): " + (f"between about {min((r[4] - SL_OTHER) for r in c6f):g} A and the cold OCT maximum the fuse can open before the switch's slow I2t corner (`starlink_hss.md` section 3)." if c6f else "none."))
+P.append(f"- **Pi buck limit ({PI_LIM[0]:g} to {PI_LIM[1]:g} A) over J1001's {N_5V} +5 V circuits:** {PI_LIM[1] / N_5V:.2f} A each against {j1001:g} A full / {DERATE * j1001:.1f} A derated; Pi-rail copper typed {PI_TYPED:g} A.")
+P.append(f"- **The charger's Pi ceiling ({ICHG_FW:g} A) into one wing pack is over its {WING_CHG_MAX:g} A maximum charge (record)**: firmware must set ICHG from the packs it detects; a firmware defect ({ICHG_DEFECT:.0f} A) is over the {ni('CHG_BUS'):g} A CHG_BUS copper.")
 P.append(f"- PV: the charger's input limit maximum ({IIN_MAX} A) is over F201's hot continuous allowance at 70 C (on paper; the string's ~{PV_ISC:g} A Isc, a record, is inside).\n")
 
-P.append("## 1. Power paths as netlisted (V6d)\n")
+P.append("## 1. Power paths as netlisted (V6f)\n")
 P.append("```")
 P.append("PV  J201 -- F201 (0451010 10 A) -- PV_POS -- charger BQ25756 (input limit) -- CHG_BAT -- JP101 -- CHG_BUS -- Dc x4 (charge ideal diodes) -- pack nodes")
 P.append("A1  J301 -- F301 (0891010 10 A) -- PK_A1 -- Dd pair --+")
 P.append("A2  J321 -- F321 (0891010 10 A) -- PK_A2 -- Dd pair --+-- BAT_BANK -- R501 (1 mohm) -- VBAT_SYS -- U601 / Q601 / Q602 (no limit) -- VLOAD")
 P.append("D1  J401 -- F401 (0891010 10 A) -- P1_PK -- Dd pair --+")
 P.append("D2  J431 -- F431 (0891010 10 A) -- P2_PK -- Dd pair --+")
-P.append(f"VLOAD -- BTG7016A (OCT {SL_OCT[0]:g} to {SL_OCT[1]:g} A, I2t curve 1 <= {SL_FOREVER:g} A) -- SL_VIN -- JP1201 -- SL_OUT -- J1201 (JST VH 10 A) -- dish")
-P.append(f"VLOAD -- TPS56837 (valley limit, {PI_LIM[0]:g} to {PI_LIM[1]:g} A load) -- JP1002 -- LM74700 / Q1001 -- +5V_PI -- J1001 x2 circuits -- Pi 5")
+P.append(f"VLOAD -- BTG7016A (OCT {SL_OCT[0]:g} to {SL_OCT[1]:g} A, I2t curve {SL_CURVE} <= {SL_FOREVER:g} A) -- SL_VIN -- JP1201 -- SL_OUT -- J1201 (JST VH 10 A) -- dish")
+P.append(f"VLOAD -- TPS56837 (valley limit, {PI_LIM[0]:g} to {PI_LIM[1]:g} A load) -- JP1002 -- LM74700 / Q1001 -- +5V_PI -- J1001 x{N_5V} circuits -- Pi 5")
 P.append(f"+5V_PI -- TPS2553 (IOS <= {AM_IOS:.2f} A) -- AM_VBUS -- J1401 -- AudioMoth")
 P.append("```\n")
 P.append("## 2. Inputs\n")
 P.append(f"| Input | Value | Source |\n|---|---|---|")
 P.append(f"| Pack fuses F301 / F321 / F401 / F431 | {FA:g} A Littelfuse 0891010; holds 110 % (360,000 s min), opens 0.75 to 120 s at 135 %, 0.15 to 5 s at 200 %; re-rated {rerate_lpm(T_GT)*100:.1f} % at 45 C, {rerate_lpm(T_DES)*100:.1f} % at 70 C: holds {HOLD[T_GT]:.2f} / {HOLD[T_DES]:.2f} A, 135 % = {OPEN135[T_GT]:.2f} / {OPEN135[T_DES]:.2f} A | netlist values; `fuses_lowprofile.md` section 2 (LPM p.1, p.2 [curve]); typical time line traced from LPM p.1 (ASSUMED typical, room temperature) |")
 P.append(f"| F201 | 0451010.MRL 10 A; re-rated {rerate_451(T_GT)*100:.1f} / {rerate_451(T_DES)*100:.1f} %, x 0.75 for continuous use | F451 p.1, p.3 [curve], note 1 |")
-P.append(f"| BTG7016A | OCT {SL_OCT[0]:g} to {SL_OCT[1]:g} A; I2t curve 1 carries at most {SL_FOREVER:g} A for ever; trip-time table (section 3); Pi + board on the same fuse {SL_OTHER:g} A ASSUMED | `starlink_hss.md` sections 2, 3; btg7016a-1epw.md p.47, p.48, p.55 |")
+P.append(f"| BTG7016A | OCT {SL_OCT[0]:g} to {SL_OCT[1]:g} A; I2t curve {SL_CURVE} ({SL_RI2T} k) carries at most {SL_FOREVER:g} A for ever; trip-time table (section 3); Pi + board on the same fuse {SL_OTHER:g} A ASSUMED | `starlink_hss.md` sections 2, 3; btg7016a-1epw.md p.47, p.48, p.55 |")
 P.append(f"| Pi buck | valley limit ILIM-1: load {PI_LIM[0]:g} to {PI_LIM[1]:g} A | `pi_rail.md` (TPS56837 p.5, p.15) |")
 P.append(f"| AudioMoth | TPS2553 IOS {AM_IOS:.3f} A max | AM_VBUS net note |")
 P.append(f"| Charger | pin ceiling {ICHG_PIN:.2f} A (R114 {r114:g} k, NOT VERIFIED at this value); Pi register ceiling {ICHG_FW:g} A; defect bound {ICHG_DEFECT:.1f} A; input limit max {IIN_MAX} A | bq25756.md p.8, p.24, p.39; `energy_v6.md`; `charger_bq25756.md` section 3 |")
 P.append(f"| Contacts | J301 / J321 {J301_A:g} A (HCS 18 AWG, 4 circuits); J401 / J431 {CR['J401']['amps']:g} A; J1201 {vh:g} A (JST VH, 16 AWG); J1001 {j1001:g} A per circuit; J1401 {gh:g} A; J201 {J201_A:g} A (HCS 16 AWG, 6 circuits); 80 % rule (ground truth 16.1, INT-003) | `rules.yaml` connector_ratings; HCS-PS p.9 |")
-P.append(f"| Pack limits | A pack {PACK_A_LIMIT:g} A (D-015), wing {WING_LIMIT:g} A (D-018), wing max charge {WING_CHG_MAX:g} A: **records, no pack datasheet** | netlist notes; `charger_bq25756.md` line 48 |")
+P.append(f"| Pack limits | A pack (LF-H) {PACK_A_LIMIT:g} A (D-018 line 184), wing {WING_LIMIT:g} A (D-018), wing max charge {WING_CHG_MAX:g} A: **records, no pack datasheet** | netlist notes; `charger_bq25756.md` line 48 |")
 P.append(f"| String Isc | about {PV_ISC:g} A: record (D-004), no panel datasheet | `pv_input.md` |")
 P.append("")
 P.append("## 3. Coordination table\n")
@@ -340,13 +368,40 @@ for rid, lim, prot, case, cur, limit, ltxt, st, basis in ROWS:
     P.append(f"| {rid} | {lim} | {prot} | {case} | {cur:.2f} | {ltxt} | {stx} | {basis} |")
 P.append("")
 P.append("## 4. Every FAIL, as distinct problems\n")
-P.append(f"1. **No limiter on the bus** (C3, C4): every pack-side and bus net is typed below what the fuses let through. Fix options: a fuse or breaker between BAT_BANK and the loads, or copper for {bank:.0f} A, or an owner ruling on the fault duration the copper must survive (PRT-020).")
-P.append(f"2. **A header below its fuse** (C1-45, C1-70): J301 / J321 are {J301_A:g} A, the fuse holds {HOLD[T_GT]:.2f} / {HOLD[T_DES]:.2f} A. Fix options: 16 AWG pack leads and HCS 16 AWG terminals (11.5 A in 4 circuits, connectors.md 3.3), or a 7.5 A fuse (LPM series), or owner acceptance.")
-P.append(f"3. **Dish contact at 104 % for as long as an overload lasts** (C5-cont) and the switch junction over the 20 C margin at that point (C5-tj). Fix options: I2t curve 2 (6.1 to 7.4 A, costs the 6.0 A bound by 2 %, starlink_hss.md section 3), or a Pi software trip on IS with a number, or owner acceptance (D-027 V6b line, corrected).")
-P.append("4. **Dish overload against the A pack fuse** (C6 FAIL rows): the fuse can open before the switch's slow I2t corner. Fix options: lower OCT (costs start-up margin), a Pi software trip on IS, or owner acceptance of a corner.")
-P.append(f"5. **Pi buck limit above J1001's +5 V circuits and the Pi-rail copper** (C7-lim, C7-cu): up to {PI_LIM[1] / N_5V:.1f} A per circuit (4.5 A rated). Fix options: a third +5 V circuit (J1001 has three empty), or an eFuse / lower limit, or owner acceptance.")
-P.append(f"6. **Charger into one pack and on its own rail** (C10 defect, C11 Pi ceiling): firmware rule (set ICHG from the detected packs; never leave ICHG_REG high with the pin disabled), or a lower hardware ceiling.")
-P.append("7. **PV input limit over F201's hot continuous allowance** (C9-lim-70): on paper only while the string's Isc (a record) is lower; settles with the panel datasheet.\n")
+fid = {r[0] for r in FAILS}
+items = []
+if fid & {"C1-45", "C1-70"}:
+    items.append(f"**A header below its fuse** (C1-45, C1-70): J301 / J321 are {J301_A:g} A, the fuse holds {HOLD[T_GT]:.2f} / {HOLD[T_DES]:.2f} A. Stays for the owner: between {J301_A:g} A and the fuse's holding current only the LF-H pack's own protection (7 A, a record; thresholds NOT ON FILE) protects the contact. The same-family 7.5 A fuse would protect it but breaks the 80 % fuse rule at the pack limit (section 4a). Other fixes are not 'simple': 16 AWG pack leads with HCS 16 AWG terminals (11.5 A in 4 circuits, connectors.md 3.3) need a pack-lead change.")
+if any(x.startswith("C3-") or x.startswith("C4-") for x in fid):
+    items.append("**Copper typed below the loads at their limiters** (C3, C4): " + ", ".join(sorted(x for x in fid if x[:3] in ("C3-", "C4-"))) + ".")
+if fid & {"C5-cont", "C5-tj"}:
+    items.append("**Dish contact / switch junction at the I2t ceiling** (C5).")
+if c6f:
+    items.append(f"**Dish overload against the A pack fuse** ({len(c6f)} C6 rows): the fuse's minimum opening time (0.75 s at 135 %) is shorter than the switch's slow I2t corner for dish faults between the I2t ceiling and the cold OCT maximum. Stays for the owner: closing it needs a lower OCT (costs start-up margin; the dish start-up is NOT ON FILE) or a Pi software trip on IS. Typical fuses open far later than their minimum (C6 rows class against the traced typical line).")
+if fid & {"C7-lim", "C7-gnd", "C7-cu"}:
+    items.append("**Pi buck limit against J1001 / Pi-rail copper** (C7).")
+if fid & {"C10-firmware", "C11-Pi"}:
+    items.append(f"**Charger into one pack and on its own rail** (C10 firmware defect {ICHG_DEFECT:.0f} A, C11 Pi ceiling {ICHG_FW:g} A into one {WING_CHG_MAX:g} A wing): firmware rules (set ICHG from the detected packs; never leave ICHG_REG high with EN_ICHG_PIN cleared). The rails stay typed {ni('CHG_BUS'):g} A, the designed firmware's ceiling: the owner signs the firmware rule, or a hardware ceiling is added (not a value change).")
+if "C9-lim-70" in fid:
+    items.append("**PV input limit over F201's hot continuous allowance** (C9-lim-70): on paper only while the string's Isc (a record) is lower; settles with the panel datasheet.")
+for i, t in enumerate(items, 1):
+    P.append(f"{i}. {t}")
+P.append("")
+P.append("## 4a. A lower pack-fuse rating in the same family (Littelfuse 0891 LP MINI), checked 3 Dec 2026\n")
+f75 = 7.5
+r75 = float(grab("state/datasheets/fuses_lowprofile.md", r"7\.5 A \(089107\.5, as printed in the Ratings table\): same; test cable \| [0-9]+ mV / ([0-9.]+) mohm / ([0-9]+) A2s", "7.5 A row").group(2))
+grab("state/datasheets/fuses_lowprofile.md", r"Ratings available \| 2, 5, 7\.5, 10, 15", "LPM ratings list")
+LOAD_ONE = SL_DESIGN + SL_OTHER   # dish design + Pi / board on one A pack (starlink_hss.md section 3)
+P.append("Ratings available: 2, 5, 7.5, 10, 15, 20, 25, 30 A (LPM p.1; `fuses_lowprofile.md` section 2). The next rating down is 7.5 A (I2t " + f"{r75:g}" + " A2s typical, LPM p.1). Same holder, same re-rating line. The question: does it carry the worst real pack current and protect J301 / J321 and the pack-side copper?\n")
+P.append("| Check | 7.5 A at 45 C | 7.5 A at 70 C | 10 A at 45 C (fitted) | Rule | 7.5 A verdict |")
+P.append("|---|---|---|---|---|---|")
+def hold(fa, t): return fa * rerate_lpm(t) * 1.10
+P.append(f"| holding current (110 % re-rated) against J301 / J321 {J301_A:g} A | {hold(f75, T_GT):.2f} A | {hold(f75, T_DES):.2f} A | {hold(FA, T_GT):.2f} A | contact full rating | protects the contact |")
+P.append(f"| pack limit {PACK_A_LIMIT:g} A (LF-H protection, record) as % of the re-rated rating | {PACK_A_LIMIT / (f75 * rerate_lpm(T_GT)) * 100:.0f} % | {PACK_A_LIMIT / (f75 * rerate_lpm(T_DES)) * 100:.0f} % | {PACK_A_LIMIT / (FA * rerate_lpm(T_GT)) * 100:.0f} % | ground truth 16.1: fuses at <= 80 % of rated current at 45 C | **FAIL** (10 A passes) |")
+P.append(f"| one A pack carrying the dish design load + Pi / board ({LOAD_ONE:g} A, starlink_hss.md section 3; the pack's 7 A protection may or may not act first: NOT ON FILE) | {LOAD_ONE / (f75 * rerate_lpm(T_GT)) * 100:.0f} % | {LOAD_ONE / (f75 * rerate_lpm(T_DES)) * 100:.0f} % | {LOAD_ONE / (FA * rerate_lpm(T_GT)) * 100:.0f} % | inside 110 % the fuse holds; above it the sheet promises nothing | 7.5 A sits at its 110 % hold line at 70 C: a nuisance-open risk in a normal state |")
+P.append(f"| A pack lead / pack-node copper | typed {ni('BATA1_P'):g} / {ni('PK_A1'):g} A (V6f: the pack lead is capped at the 10 A fuse's hold; the node by the loads) | | | trace_widths.md 2.2 | would cap the pack lead at {f75 * rerate_lpm(25.0) * 1.10:.2f} A; the node unchanged |")
+P.append("")
+P.append(f"**Verdict: keep 10 A (0891010) for F301, F321, F401, F431.** The 7.5 A fuse would protect J301 / J321 ({hold(f75, T_GT):.2f} A hold at 45 C against {J301_A:g} A), but it carries the LF-H pack's own {PACK_A_LIMIT:g} A limit at {PACK_A_LIMIT / (f75 * rerate_lpm(T_GT)) * 100:.0f} % of its 45 C rating (rule: 80 %) and the one-pack dish + Pi load at its 110 % holding line in 70 C air, so it could open in a normal operating state of an unattended station. 10 A is the smallest rating in the family that keeps the pack limit under 80 % at 45 C ({PACK_A_LIMIT / (FA * rerate_lpm(T_GT)) * 100:.0f} %). C1 stays a FAIL for the owner (section 4 item 1).\n")
 P.append("## 5. Checks the script enforces (it stops and writes nothing if one fails)\n")
 P += [f"- {t}: {'ok' if ok else 'FAIL'}" for t, ok in CHECKS]
 OUT.write_text("\n".join(P) + "\n")

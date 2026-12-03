@@ -755,3 +755,51 @@ Checker version **V8** (round 21): `scripts/pack_checks8.py` + wrapper `scripts/
 - Not changed: every limit, budget, chain, bus, width and current. V7c already derives the pack table, the diode FETs and the V4 chains from the netlist at run time; it ran on netlist V6 without a change (`isolation` PASS on layout_V9_D96 with the four V6 packs). `floorplan_pack.REQUIRED` is unchanged: in V6 PORT1 / PORT2 = header to fuse (P1_PORT / P2_PORT), BATA / BATA2 = header to fuse, BAT_BANK_P1 / P2 = dock cell drains to the bank lane, VBAT_SYS = the NOT FITTED fallback path JP104 -> R501 (R2 of the V4 list still OPEN).
 - Seeded faults: 5 of 5 caught on `layout_V9_D96.json` (TS lane deleted; 5V_AM lane deleted; U701, U402, J1801 put back into the netlist in memory: the dropped lanes are asked again). Limit of this evidence: no V6 layout passes, so "caught" means the `corridors` line gains the named words.
 - OPEN, not changed: the humidity-sensor rules (`metal`: 25 mm from a power part, 30 mm from the vent) cannot both be met on outline V6 while a dock cell's FETs stand at the band's left end (PACKING.md R21.5); HOT_PARTS / lid blocks still know nothing of the twelve cell FETs (R19.4 item 4).
+
+## Rule changes for Adi to review (3 Dec, V6e)
+
+Netlist V6e = V6d + four value / assignment / typing changes, no new circuit: J1001 +5 V on four circuits, BTG7016A I2t curve 3 (R1205 21.5 k), power nets re-typed at what their sources deliver, energy budget without the recovery timer. Nothing approved; every change carries 'V6e' in its source text.
+
+### rules.yaml (state/intent/rules.yaml)
+- R4 setpoints, "Starlink switch I2t curve resistor RI2t": expect 9.76 -> **21.5** k (curve 3, window 20.74 to 22.46 k, IDC 5.5 / 6.1 / 6.7 A, btg7016a-1epw.md p.55; calcs/starlink_hss.md section 3). Drift guard only, as before.
+- R5 connectors, J1001: circuit 8 AM_EN -> **GND**, 9 NC -> **+5V_PI**, 10 NC -> **+5V_PI**, 13 NC -> **AM_EN**. Why: the Pi buck's valley limit (9.8 A max, pi_rail.md) over two +5 V circuits was 4.9 A each against 4.5 A (UF3-PS p.8, 20 AWG, 24-circuit column); over four it is 2.45 A (54 %, 68 % of the derated 3.6 A). GND on 8 keeps "the only row neighbour of +5 V is GND" (8 beside 9, as 18 beside 19). J1001 has no empty circuit left.
+- R7 logic_domains, "Pi GPIO on the harness": pin J1001.8 -> **J1001.13** (AM_EN moved).
+- R18 connector_ratings J1201 and J1001: source text only (the J1201 net figure 8.3 -> 6.7 A; J1001 "four circuits"). Every `amps` and `current_derating` unchanged.
+- Nothing removed, no limit, window, derating or exemption changed. No accepted_open entry added.
+
+### Calc checks (state/calcs/*.py), extended, none weakened
+- trace_widths.py: the charger share in a bus fault (BAT_BANK, VBAT_SYS, GND, VLOAD, HUB_LD_SRC, PK_*, P*_PK) is now max(no-firmware pin ceiling 2.32 A, Pi register ceiling 8.03 A) (was the pin ceiling only); the dock group split into header nets and pack nodes; R1205 check reads the chosen curve from starlink_hss.md; new section 2.5 (fuse I2t against the copper, adiabatic, typical melting I2t 102 A2s, LPM p.1).
+- protection_coordination.py: C3 / C4 use the 25 C holding current (the highest) + the Pi-ceiling charger share (were 45 C + pin ceiling); C4 status is computed (was a fixed FAIL); J1001 count check 4 / 4 (was 2 / 3); C7 compares the Pi design load 5 A and the typed copper separately; the A-pack limit is read from the BATA1_P note (LF-H 7 A, D-018) instead of the net's `i`; new section 4a (7.5 A fuse option, rejected).
+- thermal.py: pack limits read from the notes (the nets' `i` is now the fuse-held figure); R1205 check reads the chosen curve.
+- starlink_hss.py: J1201 = 10 A (JST VH, was 10.5 A, the withdrawn Mini-Fit figure); the curve is picked by rule (IDC min >= 5.00 A, IDC max <= 0.8 x 10 A, Tj at IDC max <= 130 C in 70 C air) over all six curves; start-up section 3.1 added.
+- energy_v6.py: timer row and forced wakes removed.
+
+### Seeded faults (scripts/intent_seed_faults.py)
+- X08 re-targeted (R1205 21.5k -> 97.6k); V6d7 re-targeted (J1001.13 is no longer empty: +5 V circuit 9 dropped back to nc).
+- Added V6e1 (R1205 back to 9.76k, R4), V6e2 (AM_EN / GND exchanged back, R5), V6e3 (back to two +5 V circuits, R5), V6e4 (SL_OUT typed 8.3 A, R18).
+- Added blind spot V6e5: a net typed below what its sources deliver is not seen by intent_rules.py; trace_widths.py 2.4 and protection_coordination.py C3 / C4 / C7-cu own it.
+
+## Rule changes for Adi to review (3 Dec, V6f)
+
+Netlist V6f = V6e with item 4 (net current typing) revised; items 1, 2, 3, 5 of V6e kept. No new circuit, no value change. Nothing approved.
+
+### The typing rule (new, written at the top of state/calcs/trace_widths.md section 2.0)
+- Continuous design current of a net = the largest current its sources and loads drive in operation, each LOAD overload up to its own limiter (BTG7016A curve 3, 6.7 A; Pi buck limit 9.8 A referred to the bus at the UV-cut minimum 9.36 V and 94 % efficiency; TPS2553 inside the Pi rail; charger at the Pi ceiling 8.03 A where charge flows). Pack node: max of charge in, the pack alone, pack + charger together; the pack share capped at its fuse hold.
+- Bolted shorts on the copper: fuse I2t (trace_widths.md 2.5). The fuse-held resistive bus fault (V6e's typing, 44.1 / 52.1 A) is a residual risk, owner exception (2.6).
+
+### rules.yaml
+- No change. R18 sees the same figures on its connectors (P1_PORT / P2_PORT stay 11.1 A: the R18 J401 / J431 failures stay).
+
+### Net `i` (block files; the netlist is rebuilt)
+- BAT_BANK, VBAT_SYS, VLOAD, HUB_LD_SRC, GND: 52.2 -> **12.6 A** (V6d 15 / 15 / 12 / 12 / 15).
+- PK_A1, PK_A2, P1_PK, P2_PK: 19.1 -> **12.6 A** (V6d 10 / 10 / 7 / 7).
+- BATA1_P, BATA2_P, P1_PORT, P2_PORT: **11.1 A kept**, basis now min(load sum, fuse hold) (V6d 7.3 / 7.3 / 7 / 7).
+- Not changed: PV 7.4, SL 6.7, Pi rail and switch node 9.8, CHG 8.5 (the 20 A firmware-defect flag stays).
+
+### Calc checks (state/calcs/*.py), extended, none weakened
+- trace_widths.py: reads the Pi buck output band (pi_rail.md), the EN stop spread (pi_uv_cut.md) and the efficiency figures (tps56837.md section 8); computes the load sum and the pack figures; STOPS if the bank / GND / pack nets are not typed at those figures rounded up to 0.1 A; section 2.5 adds the doubled-layer rise and the I2t width per layer; section 2.6 holds the residual-risk table. Pi branch row 2.7 -> 5.9 A.
+- protection_coordination.py: C3 / C4 compare the copper with the trace_widths.md 2.2 figures (read from it, with a consistency check), not the fuse-held fault; the residual risk is a short-answer line. Row count and status counts unchanged (54: 29 / 13 / 12).
+- thermal.py: Q601 / Q602 at 12.6 A; new row Dd at the pack node design current 12.6 A (one FET of the pair: 105 % of the 12 A rating, over the 80 % rule if the pair does not share; sharing NOT ON FILE).
+
+### Seeded faults
+- No seed added or re-targeted (no seed read the bank figures). V6e5 blind spot unchanged: typing below the sources is owned by trace_widths.py (now a STOP check) and protection_coordination.py C3 / C4.

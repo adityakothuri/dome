@@ -1,0 +1,41 @@
+NETLIST V6f SUMMARY (3 Dec 2026). Built on V6e; V6e items 1 (J1001 +5 V on four circuits), 2 (fuses stay 10 A), 3 (R1205 21.5 k, curve 3) and 5 (energy) KEPT.
+Item 4 (net current typing) REVISED. Net `i` values only, no new circuit, no value change. Not committed; nothing approved.
+
+THE TYPING RULE (state/calcs/trace_widths.md section 2.0, the project's rule)
+- Continuous design current of a net = the largest current its sources and loads drive in operation, each LOAD overload up to its own limiter:
+  BTG7016A curve 3 ceiling 6.7 A (starlink_hss.md 3); Pi buck limit 9.8 A x 5.247 V / (0.94 x 9.36 V) = 5.84 A on the bus (pi_rail.md, pi_uv_cut.md EN stop worst low,
+  tps56837.md 8: 95 % at 12 V / 8 A less the 1 % read tolerance; efficiency at 9.8 A NOT ON FILE; the lowest figure on file, 81 % at 1 mA, is a light-load figure, not used:
+  it would give 6.78 A and a 13.5 A bank); TPS2553 inside the Pi rail; small loads 0.05 A ASSUMED; charger at the Pi ceiling 8.03 A where charge flows.
+  Pack node: max of (a) charge in, (b) the pack alone, (c) pack + charger together feeding the loads through Dd; the pack share capped at its fuse hold (11.03 A, 25 C).
+- Bolted shorts on the copper: fuse I2t (trace_widths.md 2.5). Residual risk (owner exception): a high-resistance fault on the bank copper between a fuse and a load
+  limiter is not protected below the fuses' trip (44.1 A night / 52.1 A day, 25 C) against copper typed 12.6 A (trace_widths.md 2.6). Owner / PRT-020.
+
+CHANGES (V6d -> V6e -> V6f)
+4. BAT_BANK, VBAT_SYS, GND 15 -> 52.2 -> 12.6 A; VLOAD, HUB_LD_SRC 12 -> 52.2 -> 12.6 A (load sum 6.7 + 5.84 + 0.05 = 12.59 A; GND = max(load sum, 8.03, 7.32))
+   PK_A1, PK_A2 10 -> 19.1 -> 12.6 A; P1_PK, P2_PK 7.0 -> 19.1 -> 12.6 A (case (c): min(12.59, 11.03 + 8.03) = 12.59)
+   BATA1_P, BATA2_P 7.3 -> 11.1 -> 11.1 A; P1_PORT, P2_PORT 7.0 -> 11.1 -> 11.1 A (min(load sum 12.59, fuse hold 11.03); basis changed, value kept)
+   Unchanged from V6e: PV 7.4, SL_VIN / SL_OUT 6.7, PI_SW / Pi 5 V rail 9.8, CHG 8.5. Pi branch row of VLOAD 2.7 -> 5.9 A.
+   Bank copper (1 oz): continuous 12.6 A = 6.5 mm on one layer, 2.5 mm per side doubled; four-pack bolted short (16 x 102 A2s typical melting, clearing NOT ON FILE)
+   needs 4.1 mm per side doubled for +100 K (8.1 mm single layer). Rule: >= 4.1 mm per side, top and bottom, via-stitched (2 oz: 2.0 mm). Was 18 mm per side in V6e.
+
+PARTS / NETS: 390 parts / 177 nets / 364 fitted (unchanged).
+intent_check.py: PASS; --check: stored netlist identical to a fresh build (overnight/checks/intent_check_v6f.txt).
+
+CALCS
+- trace_widths: 3 nets flagged (unchanged: CHG_BUS, CHG_OUT, CHG_BAT, 20 A firmware defect vs 8.5 A). New STOP check: bank / GND / pack nets typed at the 2.2 figures.
+  Section 2.5: bank / VLOAD strip at its continuous width on ONE layer rises 157 K in a four-pack bolted short (39 K doubled, 2.5 x margin for the unknown clearing I2t).
+- thermal: 1 over (unchanged: L1001 134 C vs 125 C at 10.2 A DC). Q601 / Q602 at 12.6 A: 88 C (was 135 C at 52.2 A).
+  NEW row: Dd at the pack node design current 12.6 A: 104 C, ok on temperature, but 105 % of the NTMFS5C670NL 12 A (TA 100 C) rating on one FET of the pair
+  (over the 80 % rule unless the pair shares; sharing NOT ON FILE).
+- protection_coordination: 54 rows 29 PASS / 13 FAIL / 12 UNVERIFIED (same counts as V6e). C3 / C4 now compare the copper with the trace_widths.md 2.2 figures: all PASS.
+  Remaining FAIL: C1-45, C1-70 (J301 / J321 9.5 A below the fuse hold); C6 x8 (dish fault vs fuse minimum time); C9-lim-70 (PV limit vs F201 hot allowance);
+  C10-firmware, C11-Pi (charger firmware rules). All owner items, unchanged from V6e.
+- energy_v6, starlink_hss: not re-run (no input moved).
+
+RULE FAILURES (overnight/checks/intent_rules_v6f.txt): 31, unchanged. R4 5, R6 18, R8 5, R15 1, R18 2 (data 5, design 26). Structural errors 0.
+- R18 J401, J431 still fail: P1_PORT / P2_PORT 11.1 A = 111 % of the derated 10.0 A. Owner: accept or change the dock terminals.
+- Rule table changes: overnight/STATE.md 'Rule changes for Adi to review (3 Dec, V6f)' (rules.yaml unchanged).
+
+SEEDED FAULTS (overnight/checks/intent_seed_faults_v6f.txt): 197 of 197 caught; blind spots 12; self-tests failed 0 (unchanged; no seed read the bank figures).
+
+STALE, not touched (outside this task): pi_rail.py (old J1001 circuits 13/14), derating.py (J1001 two-circuit rows), wake_timer.md, idle_budget.md.

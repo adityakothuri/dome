@@ -285,8 +285,8 @@ nets:
   # pin 30 ACP = PV side of RAC_SNS through 10 ohm (p.5, Fig 7-1). Bulk split either side of RAC_SNS (p.61).
   PV_POS:    {pins: [R101.1, R103.1, U101.32, U101.33, R107.1, C113.1, C114.1, C101.P, C102.P, C103.P, R139.1]}
   # Converter input node = buck high-side FET drain. Pin 29 ACN = converter side of RAC_SNS through 10 ohm (p.5).
-  CHG_VIN:   {class: power-high, v: 87.1, i: 7.3, pins: [R101.2, R104.1, Q101.D, C104.P, C105.P, C106.P, C107.P, C108.1, C109.1, C110.1, C111.1, C112.1, TP101.1],
-              note: "PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 87.1 V is the PV TVS clamp"}
+  CHG_VIN:   {class: power-high, v: 87.1, i: 7.4, pins: [R101.2, R104.1, Q101.D, C104.P, C105.P, C106.P, C107.P, C108.1, C109.1, C110.1, C111.1, C112.1, TP101.1],
+              note: "PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 87.1 V is the PV TVS clamp. V6e: i = 7.4 A, the input limit maximum 7.32 A rounded up (was 7.3)"}
   # Input sense filter, Fig 7-1 (p.59): 470 nF ACP to ACN, 100 nF each to PGND. Pins 29, 30 (p.5).
   CHG_ACP:   {class: analog-sense, v: 87.1, pins: [U101.30, R103.2, C115.1, C116.1], note: "Kelvin from the centre of the R101 pad, pair with CHG_ACN (layout priority 9, p.71). ACP to ACN abs max 0.3 V"}
   CHG_ACN:   {class: analog-sense, v: 87.1, pins: [U101.29, R104.2, C115.2, C117.1]}

@@ -104,7 +104,7 @@ components:
 
 nets:
   # ---- pack A1 (V6): header -> fuse -> pack node. The pack node carries the crowbar, the isolation cell and its test point
-  BATA1_P:    {class: power-high, v: 14.6, i: 7.3, pins: [J301.3, F301.1], note: "pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)"}
+  BATA1_P:    {class: power-high, v: 14.6, i: 11.1, pins: [J301.3, F301.1], note: "pack +. V6f (3 Dec 2026): i = 11.1 A kept = max of charge in 8.03 A and the pack alone feeding every load, min(load sum 12.59, fuse hold 11.03) (trace_widths.md 2.0, 2.2). V6e (3 Dec 2026): i = 11.1 A = F301's 110 % holding current at 25 C, 11.03 A (LPM p.1 '110 %: 360,000 s min', p.2 re-rating [curve]; fuses_lowprofile.md section 2; trace_widths.md 2.1), rounded up: F301 is in series and is not obliged to open below it; was 7.3 A. Pack: LF-H1P6S4R2WRH-V1, pack limit 7 A, 7 A polyswitch (record, D-018 line 184; two LF-H in A, D-022 item 5); its thresholds are NOT ON FILE"}
   PK_A1:   {pins: [F301.2, D306.K, Q305.S, U302.6, C306.2, Q306.S, U303.6, C307.2, Q307.D, U304.4, C309.1, TP307.1, JP302.1]}
   A1_DDA_G: {class: signal, v: 40, pins: [Q305.G, U302.5], note: "gate, up to 13.9 V above PK_A1 (p.7). Direct, short (p.23): no series part"}
   A1_DDA_VCAP: {class: signal, v: 40, pins: [U302.1, C306.1], note: "charge pump, referenced to ANODE (p.3)"}
@@ -116,9 +116,9 @@ nets:
   A1_DC_VCAP: {class: signal, v: 40, pins: [U304.1, C308.1], note: "charge pump, referenced to ANODE (p.3)"}
   A1_DC_EN: {class: signal, v: 26.0, pins: [U304.3, R316.2, TP310.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
   # ---- pack A2 (V6), the same with references + 20
-  BATA2_P:    {class: power-high, v: 14.6, i: 7.3, pins: [J321.3, F321.1], note: "pack +, 20 AWG, pack limit 7.3 A, 7 A polyswitch (D-015)"}
-  PK_A2:   {class: power-high, v: 26.0, i: 10, pins: [F321.2, D326.K, Q325.S, U322.6, C326.2, Q326.S, U323.6, C327.2, Q327.D, U324.4, C329.1, TP327.1, JP322.1],
-            note: "pack node of A2 behind its fuse: Dd anodes, Dc cathode, crowbar TVS. Not joined to any other pack node"}
+  BATA2_P:    {class: power-high, v: 14.6, i: 11.1, pins: [J321.3, F321.1], note: "pack +. V6f: i = 11.1 A kept, as BATA1_P (trace_widths.md 2.2). V6e: i = 11.1 A, F321's 110 % holding current at 25 C (as BATA1_P); was 7.3 A. Pack: LF-H, pack limit 7 A, 7 A polyswitch (record, D-018 line 184)"}
+  PK_A2:   {class: power-high, v: 26.0, i: 12.6, pins: [F321.2, D326.K, Q325.S, U322.6, C326.2, Q326.S, U323.6, C327.2, Q327.D, U324.4, C329.1, TP327.1, JP322.1],
+            note: "pack node of A2 behind its fuse: Dd anodes, Dc cathode, crowbar TVS. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md 2.2). Withdrawn V6e typing 19.1 A = F321's 110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus fault (as PK_A1); was 10 A"}
   A2_DDA_G: {class: signal, v: 40, pins: [Q325.G, U322.5], note: "gate, up to 13.9 V above PK_A2 (p.7). Direct, short (p.23): no series part"}
   A2_DDA_VCAP: {class: signal, v: 40, pins: [U322.1, C326.1], note: "charge pump, referenced to ANODE (p.3)"}
   A2_DDA_EN: {class: signal, v: 26.0, pins: [U322.3, R334.2, TP328.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
@@ -139,7 +139,7 @@ nets:
   I2C_A_SCL: {pins: [U501.5]}
   PI_3V3:   {pins: [U501.6, C502.1]}   # V6: the INA228 is supplied from the Pi's 3.3 V (there is no board 3.3 V rail any more; ina228.md p.12, p.39: inputs 0 to 85 V whether or not VS is up)
   # ---- B6 load disconnect (always on)
-  HUB_LD_SRC: {class: power-high, v: 26, i: 12, pins: [Q601.S, Q602.S, U601.8]}
+  HUB_LD_SRC: {class: power-high, v: 26, i: 12.6, pins: [Q601.S, Q602.S, U601.8], note: "V6f (3 Dec 2026): i = 12.6 A, the VLOAD / BAT_BANK design current (trace_widths.md 2.2). Withdrawn V6e typing 52.2 A, the VLOAD / BAT_BANK design current (series path of the load disconnect, no limit in U601); was 12 A"}
   HUB_LD_G:  {class: signal, v: 40, pins: [U601.6, Q601.G, Q602.G, R603.1], note: "R603 + C603 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35"}
   HUB_LD_DVDT: {class: signal, v: 40, pins: [R603.2, C603.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
   HUB_LD_VCAP: {class: signal, v: 40, pins: [U601.4, C601.1]}
