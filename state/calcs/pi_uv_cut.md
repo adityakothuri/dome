@@ -49,10 +49,47 @@ Design inputs: 26.0 V clamp (`battery_side.md`), lowest bus 7.65 V with a pack a
 | force-on: EN at the 26 V clamp under 5.5 V | PASS | 5.05 V < 5.5 V |
 | force-on: stops only under the lowest bus (runs to the pack's own cut-off) | PASS | 5.57 V < 7.65 V |
 
-## 5. What this changes in the netlist (B10)
+## 5. Filter on EN against the dish start-up dip (V6b, critic 2026-12-02_v6_netlist M1) [calc]
+
+The TPS56837 EN pin is a comparator with no deglitch stated (tps56837.md section 5, p.5, p.14). Without a filter, any dip of VLOAD below the stop level stops the buck at once and the Pi loses 5 V with no clean shutdown. A capacitor from EN to AGND makes the divider an RC low-pass: the dip that EN sees is the bus dip times (1 - exp(-t / tau)) for a dip of length t. TI says nothing for or against a capacitor on EN; it is a high-impedance input carrying only Ip / Ih (1 / 3 uA typ, p.5), so the capacitor's leakage must stay far below 1 uA (X7R leakage NOT ON FILE: bench).
+
+- Divider source resistance R1 || R2 = 9.64 k; with JP1001 fitted (R1022 in parallel with R1) 8.68 k.
+- Dish start transient (calcs/starlink_hss.md section 5, CLS mode): charging current C x dV/dt for 14.6 V / (dV/dt) = 0.46 ms (fast corner) to 2.09 ms (slow corner); dish capacitance NOT ON FILE, swept 100, 470, 780 uF. Bus sag = current x source resistance (ASSUMED 40, 80, 120 mohm). The dish's own start-up draw after its input is charged is NOT ON FILE (bench B3) and its running current is a real, lasting sag that no filter should hide.
+
+| Dish C | Corner | Current (A) | Dip length (ms) | Bus sag at 40 / 80 / 120 mohm (V) | Seen at EN, no filter (V of bus) | 0.47 uF | **1.0 uF** | 2.2 uF |
+|---|---|---|---|---|---|---|---|---|
+| 100 uF | fast | 3.2 | 0.46 | 0.13 / 0.26 / 0.38 | 0.38 | 0.04 | 0.02 | 0.01 |
+| 100 uF | slow | 0.7 | 2.09 | 0.03 / 0.06 / 0.08 | 0.08 | 0.03 | 0.02 | 0.01 |
+| 470 uF | fast | 15.0 | 0.46 | 0.60 / 1.20 / 1.80 | 1.80 | 0.17 | 0.08 | 0.04 |
+| 470 uF | slow | 3.3 | 2.09 | 0.13 / 0.26 / 0.39 | 0.39 | 0.15 | 0.08 | 0.04 |
+| 780 uF | fast | 25.0 | 0.46 | 1.00 / 2.00 / 3.00 | 3.00 | 0.29 | 0.14 | 0.06 |
+| 780 uF | slow | 5.5 | 2.09 | 0.22 / 0.44 / 0.66 | 0.66 | 0.24 | 0.13 | 0.06 |
+
+- 'Seen at EN' columns: the 120 mohm sag times (1 - exp(-t / tau)), in volts of bus (the divider ratio cancels). Worst row: no filter 3.00 V, 0.47 uF 0.29 V, 1.0 uF 0.14 V, 2.2 uF 0.06 V.
+- **Chosen: C1018 = 1.0 uF 25 V X7R 0603 from PI_5V_EN to AGND, at the pin. tau = 9.64 k x 1.0 uF = 9.6 ms.** The EN node is at most 2.67 V (5.05 V with JP1001 fitted): 20 % of 25 V (ceramic 50 % rule, ground truth 16.1).
+- Lowest resting bus from which a dish start does NOT stop the Pi (stop level at its worst high 10.83 V + the dip seen at EN): **10.97 V with the filter, 13.83 V without** [calc]. Below that the dish start can still stop the Pi: firmware must not start the dish on a bank under that level (a rule for the Pi, put in ARCHITECTURE_V6.md).
+- **A real under-voltage still cuts.** A slow drain (a bank losing volts over minutes to hours) is followed by EN with a lag of tau (10 ms): at even 1 V per minute that is 0.16 mV of bus [calc], nothing. A sudden step of the bus (a pack's own protection opening, a lead pulled) is cut after:
+
+| Bus step (V) | Time to the falling threshold (typ), ms |
+|---|---|
+| 10.74 -> 10.14 | 6.7 |
+| 10.74 -> 8.00 | 1.1 |
+| 10.74 -> 0.00 | 0.3 |
+| 12.80 -> 0.00 | 2.0 |
+
+- The longest of these is 6.7 ms. The pack's own under-voltage protection delay is NOT ON FILE (low_voltage.md section 1, D-018), so a time race cannot be shown; what can be shown: the cut levels (9.36 to 10.83 V) sit 1.36 V or more above the 8.0 V pack cut-off, so in a drain the hardware cut acts long before any pack reaches its own protection, whatever that delay is; and in a step the Pi has lost its supply anyway (the filter only adds milliseconds to the buck's stop). The filter also delays the start by about the same few milliseconds (no effect).
+
+| Check (section 5) | Result |
+|---|---|
+| EN filter: worst dish-start dip seen at EN under the no-filter case | PASS |
+| EN filter: capacitor at or under 50 % of its 25 V rating with JP1001 fitted | PASS |
+| EN filter: a step to 0 V cut within 50 ms | PASS |
+
+## 6. What this changes in the netlist (B10)
 
 - R1007: 4.7 k -> 10.7 k 1 % (bottom of the divider, AGND island). New R1023 97.6 k 1 % from VLOAD to EN.
 - JP1001 pin 1 from +3V3_AON to VLOAD; R1022 2.2 k -> 86.6 k 1 %.
 - PI_5V_EN is no longer a shared net (no MCU pin); PI_5V_PG keeps its 100 k pull-up, now to the buck's own output (PG may be pulled to any voltage under 5.5 V, tps56837.md pin 4 row, p.15), and gets test pad TP1004.
 - Behaviour: with any pack above about 11.8 V on the bus the Pi gets 5 V without any software; the Pi decides for itself whether to boot (bootloader setting) and halts itself; below about 10.4 V the rail goes off and comes back above about 11.8 V.
+- V6b: C1018 1.0 uF 25 V X7R 0603 from PI_5V_EN to AGND (section 5), tau 9.6 ms.
 

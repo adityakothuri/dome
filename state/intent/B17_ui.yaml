@@ -1,53 +1,49 @@
 # Intent netlist: panel button with LED ring (B17).
 #
 # LED drive: the button's LED voltage and current are not known (no datasheet in the repo), so the ring is switched
-#   low-side by Q1701 from BTN_LED (GPIO38, PWM; gpio_map.md) and both resistor values wait for the button's datasheet.
-#   Pin 1 does NOT carry +3V3_AON directly: R1701 sits between the rail and the connector so that a harness short of
-#   pin 1 to ground cannot pull down the MCU's own rail. R1702 is the drain-side footprint the task asks for; the LED
-#   current is set by R1701 + R1702 together (one of them may end up 0 ohm). If the ring needs more than 3.3 V this
-#   block must change (anode from another rail): open until the button is chosen.
-# Button: contact between pin 3 and pin 4 (GND). 10 k pull-up and 100 nF on the MCU side of the 1 k series resistor.
-#   Pressed level at the MCU = 3.3 V x 1 k / 11 k = 0.30 V (my arithmetic), under the RP2350 VIL of 0.8 V quoted in
-#   i2c_isolation.md section 2. Debounce: release 10 k x 100 nF = 1 ms, press 1 k x 100 nF = 0.1 ms; firmware debounces further.
-#   BTN_N is a wake source (gpio_map.md GPIO37) and idles high from +3V3_AON with the MCU blank.
+#   low-side by Q1701 from BTN_LED (Pi GPIO13, PWM1; J1001 circuit 16) and both resistor values wait for the button's datasheet.
+#   Pin 1 does NOT carry PI_3V3 directly: R1701 sits between the rail and the connector so that a harness short of
+#   pin 1 to ground cannot pull down the Pi's 3.3 V. R1702 is the drain-side footprint; the LED current is set by
+#   R1701 + R1702 together (one of them may end up 0 ohm). If the ring needs more than 3.3 V this block must change.
+# Button: contact between pin 3 and pin 4 (GND). 10 k pull-up to PI_3V3 and 100 nF on the Pi side of the 1 k series resistor.
+#   Pressed level = 3.3 V x 1 k / 11 k = 0.30 V [calc], under the RP1 VIL of 0.8 V (rpi5.md section 2, [DOC-GPIO]).
+#   Debounce: release 10 k x 100 nF = 1 ms, press 1 k x 100 nF = 0.1 ms; firmware debounces further.
+#   BTN_N is Pi GPIO26 (J1001 circuit 15). It is NOT a wake source for a halted Pi 5 (raspberry_pi_5_power.md section 4).
 block: B17
 title: UI, panel button with LED ring
-sources: [state/calcs/gpio_map.md, state/SPEC.md (B17, connector table), requirements PRT-012 MCU-008, state/datasheets/pesd5v0s1bl.md,
+sources: [state/calcs/gpio_map.md, state/SPEC.md (B17, connector table), requirements PRT-012, state/datasheets/rpi5.md, state/datasheets/raspberry_pi_5_power.md, state/datasheets/pesd5v0s1bl.md,
           state/datasheets/connectors.md, state/datasheets/nx138bk.md, state/DECISIONS.md (D-014, D-016)]
-status: "V6 (D-029): BTN_N and BTN_LED go to Pi GPIOs through J1001 (B10); the LED anode and button pull-up are on the Pi 3.3 V. PUT TO THE OWNER (ARCHITECTURE_V6.md): this block is kept only because the old spec lists it; it costs two harness circuits. Before V6: PROPOSED. Revised 2026-11-29: J1701 = JST GH 6 circuits, top entry (D-014); Q1701 = NX138BKVL (D-016 F10). CON-008 / CON-009 say
-  '4-pin': the 6-circuit header WAITS FOR APPROVAL. Revised again after CRITIC 2026-11-29
-  intent revision: BTN_LED pull-down 8.2 k (M1), ESD diode ds fields (M8). Open: button part and its LED voltage / current (R1701, R1702 values), GH pin 1 position on the top-entry footprint. SPEC row B17 says RGB status LED; this block has one LED ring only, so
-  circuits 5 and 6 are unused (they could carry separate LED lines if an RGB ring is chosen)"
+status: "V6 (D-029): BTN_N and BTN_LED are Pi GPIOs through J1001 (B10); the LED anode feed and the button pull-up are on the Pi 3.3 V (PI_3V3), so with the Pi halted the button and LED are dead. PUT TO THE OWNER (ARCHITECTURE_V6.md): kept only because the old spec lists it; costs two harness circuits; the button cannot wake a halted Pi 5. J1701 = JST GH 6 circuits, top entry (D-014; CON-008 / CON-009 say 4-pin: waits for approval); Q1701 = NX138BKVL (D-016 F10). Open: button part and its LED voltage / current (R1701, R1702 values), GH pin 1 position on the top-entry footprint. One LED ring only, so circuits 5 and 6 are unused"
 components:
   J1701: {role: "panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact, 4 GND, 5 and 6 not used", part: BM06B-GHS-TBT, lcsc: C189892, value: "JST GH 6 circuits, top entry, SMT, 1.25 mm pitch", pins: 6, ds: state/datasheets/connectors.md,
           note: "D-014: 6 circuits so the plug cannot fully mate with the 4-circuit env header or the 5-circuit AudioMoth header (connectors.md section 14 proposal 1). CON-008 / CON-009 SAY 4-PIN: THIS CHANGE WAITS FOR APPROVAL (D-014 point 4). Circuits 1 to 4 keep the decided order. The block has one LED line pair only, so there are no separate LED lines to put on 5 and 6: both are in nc. Part number from the GH sheet's top-entry column (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7), label carries (LF)(SN). 1 A per circuit at AWG 26 (0.8 A derated), 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file. LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C189892, JST, JLC stock 5,531 (Extended)."}
   # --- LED ring driver (decided: low-side N-FET, 10 k gate pull-down, series resistor value TBD)
-  R1701: {role: "LED anode feed resistor from PI_3V3 (V6; was +3V3_AON); also limits a harness short on pin 1", value: "TBD pending the button's datasheet, 0603", pins: [1, 2]}
+  R1701: {role: "LED anode feed resistor from PI_3V3; also limits a harness short on pin 1", value: "TBD pending the button's datasheet, 0603", pins: [1, 2]}
   R1702: {role: "LED series resistor footprint, cathode to FET drain", value: "TBD pending the button's datasheet (may be 0 ohm), 0603", pins: [1, 2]}
   Q1701: {role: "LED ring low-side switch", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
           note: "D-016 F10 / F-36: replaces 2N7002 (not specified at a 3.3 V gate). Pins 1 G, 2 S, 3 D (nx138bk.md section 2, DS p.2). Threshold about 1.65 V max at -40 C against a 2.62 V minimum drive. About 20 mA: 0.1 V drop max at 25 C, about 0.145 V at 85 C, to count against the LED forward voltage (nx138bk.md concern 3)"}
-  R1703: {role: "BTN_LED gate pull-down: LED OFF with the Pi off (V6: Pi GPIO13; was MCU GPIO38)", value: "4.7k 1% 0402", pins: [1, 2],
-          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Gate directly on the MCU net, no divider. Costs 0.42 mA from the always-on rail at 100 % PWM [calc]"}
-  # --- button input (decided: 1 k series, 10 k pull-up and 100 nF on the MCU side)
-  R1704: {role: "button series resistor, connector to MCU", value: "1k 1% 0402", pins: [1, 2]}
-  R1705: {role: "BTN_N pull-up to PI_3V3 (V6: Pi GPIO26; was +3V3_AON, MCU GPIO37)", value: "10k 1% 0402", pins: [1, 2]}
-  C1701: {role: "button debounce capacitor, MCU side", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R1703: {role: "BTN_LED gate pull-down: LED OFF with the Pi off, halted, booting or unplugged (Pi GPIO13)", value: "4.7k 1% 0402", pins: [1, 2],
+          note: "4.7 k as every Pi line: against the Pi pad pull-up bound (37 k minimum, rpi5.md section 2) the gate sits at 0.39 V, under the NX138BK VGSth minimum 0.5 V (nx138bk.md section 5, p.7) [calc; rules.yaml max_pulldown_ohm]. Gate directly on the Pi line, no divider. Costs 0.7 mA from the Pi pin at 100 % PWM [calc: 3.3 V / 4.7 k]"}
+  # --- button input (decided: 1 k series, 10 k pull-up and 100 nF on the Pi side)
+  R1704: {role: "button series resistor, connector to the Pi line BTN_N", value: "1k 1% 0402", pins: [1, 2]}
+  R1705: {role: "BTN_N pull-up to PI_3V3 (Pi GPIO26)", value: "10k 1% 0402", pins: [1, 2]}
+  C1701: {role: "button debounce capacitor, Pi side of R1704", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   # --- ESD at the connector (PRT-012). Chosen with scripts/stock_q.py on 2026-11-29: C84374 Nexperia, stock 69,709
   D1701: {role: "ESD diode on UI_BTN, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md,
           note: "ds field: CRITIC 2026-11-29 revision M8. Pins 1 = K1, 2 = K2 (pesd5v0s1bl.md section 2, Table 2 p.2): two diodes back to back, bidirectional, no polarity; pin 1 on the line and pin 2 on GND is a free choice. Same for D1702, D1703"}
   D1702: {role: "ESD diode on UI_LED_K, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md}
   D1703: {role: "ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md}
 nets:
-  # always-on rail: LED anode feed and button pull-up
-  PI_3V3:    {pins: [R1701.1, R1705.2]}   # V6: the Pi 3.3 V (was +3V3_AON); button and LED are Pi GPIO26 / GPIO13 through J1001 (B10)
+  # the Pi 3.3 V: LED anode feed and button pull-up
+  PI_3V3:    {pins: [R1701.1, R1705.2]}   # button and LED are Pi GPIO26 / GPIO13 through J1001 (B10)
   # J1701 pin 1: LED anode side, behind R1701
   UI_LED_A:  {class: signal, v: 3.47, pins: [J1701.1, R1701.2, D1703.1]}
   # J1701 pin 2: LED cathode, to the FET drain via R1702
   UI_LED_K:  {class: signal, v: 3.47, pins: [J1701.2, R1702.1, D1702.1]}
   UI_LED_D:  {class: signal, v: 3.47, pins: [R1702.2, Q1701.D]}
-  # gate from GPIO38 (gpio_map.md), pull-down at the FET
+  # gate from Pi GPIO13 (J1001 circuit 16), pull-down at the FET
   BTN_LED:   {pins: [Q1701.G, R1703.1]}
-  # J1701 pin 3: button contact, ESD diode at the connector, then 1 k to the MCU net
+  # J1701 pin 3: button contact, ESD diode at the connector, then 1 k to the Pi line BTN_N
   UI_BTN:    {class: signal, v: 3.47, pins: [J1701.3, R1704.1, D1701.1]}
   BTN_N:     {pins: [R1704.2, R1705.1, C1701.1]}
   GND:       {pins: [J1701.4, Q1701.S, R1703.2, C1701.2, D1701.2, D1702.2, D1703.2]}

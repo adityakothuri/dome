@@ -11,13 +11,13 @@ status: "V6 PROPOSAL / UNVERIFIED (2 Dec 2026, D-029 item 3, the owner's ruling 
 # The circuit of the isolation cell is state/calcs/pack_isolation_a2.md 1.1 / 1.2 (LM74700-Q1 Figure 10-1, SNOSD17G p.16), unchanged.
 components:
   # --- pack A1: header, fuse, crowbar (V6)
-  J301: {role: "battery A header, 4 circuits: 2 power (pack PR-CU-R567 (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 loop circuits that are NOT USED since V6 (the plug-present loop served the removed LM74502 stage)", part: "Molex 39-30-1040", lcsc: C293510, pins: 4, ds: state/datasheets/connectors.md,
+  J301: {role: "battery A header, 4 circuits: 2 power (pack PR-CU-R567 (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 loop circuits that are NOT USED (no connection)", part: "Molex 39-30-1040", lcsc: C293510, pins: 4, ds: state/datasheets/connectors.md,
          note: "CHANGED from the 2-circuit 39-30-1020 (calcs/battery_input_stage.md sections 1 and 6 item 1): needs a DECISIONS entry. Numbering scheme connectors.md section 1.2 (bottom row 1, 2 from the right; top row 3, 4) and section 3.3 (1 and 3 are one column): CONFIRM ON THE FOOTPRINT. Circuit 1 (board side) = pack -, circuit 3 (latch side, above 1) = pack +, same column and same sense as the 2-circuit dock ports; circuits 2 and 4 = loop. HCS terminals 45750: 20 AWG in a dual-row 4-circuit housing is 8 A by the table (HCS-PS p.9): 7.3 A is 91 %, 7 A is 87.5 %; only two circuits carry current (INT-003 exception for Adi). Stock: connectors.md (LCSC 3,140; not in the JLC assembly lookup: hand-fitted like the other Mini-Fit headers)"}
 
   F301: {role: "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012): low-profile MINI blade fuse in a board holder", part: "Littelfuse 0891010.NXS in Keystone 3557-2 holder", lcsc: C3661987, value: "10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C", pins: [1, 2], ds: state/datasheets/fuses_lowprofile.md,
          note: "F-35; calcs/battery_side.md section 1; fuses_lowprofile.md section 2 (LPM p.1, p.2; K42). The LCSC number is the FUSE; the Keystone 3557-2 holder is through-hole and HAND-FITTED (not in the JLC lookup). The footprint is the holder: 4 holes dia 1.60 on 13.5 x 3.4 mm, two per pole; pins [1, 2] here are the two poles. Seated height is a bound, 8.4 to 15.0 mm, not a drawing figure, and Keystone names the fuse series '897' where Littelfuse says 0891: buy and measure before the footprint is frozen. 10 A against 15 A stays Adi's decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder"}
 
-  D306: {role: "pack A1 crowbar / clamp, UNIDIRECTIONAL TVS, cathode on PK_A1 (fused pack +), anode GND, at J301 (V6, D-029 item 3: replaces the bidirectional SMDJ15CA and the LM74502 stage)", part: SMDJ16A, lcsc: C310106, value: "16 V stand-off, 26.0 V clamp at 115.4 A, 3 kW 10/1000 us, IFSM 300 A 8.3 ms forward", pins: [A, K], ds: state/datasheets/tvs_bat_smdj16a.md,
+  D306: {role: "pack A1 crowbar / clamp, UNIDIRECTIONAL TVS, cathode on PK_A1 (fused pack +), anode GND, at J301 (D-029 item 3)", part: SMDJ16A, lcsc: C310106, value: "16 V stand-off, 26.0 V clamp at 115.4 A, 3 kW 10/1000 us, IFSM 300 A 8.3 ms forward", pins: [A, K], ds: state/datasheets/tvs_bat_smdj16a.md,
          note: "V6 (D-029): same part as the bus TVS D301 (tvs_bat_smdj16a.md p.1, p.2). A pack plugged in reversed forward-biases it: it is the crowbar that carries the fault current until F301 opens or the pack's own protection cuts off (state/calcs/reversed_pack_v6.md). Forward surge rating 300 A for 8.3 ms half sine (p.1); forward voltage of THIS maker's part NOT ON FILE (the Littelfuse SMDJ sheet gives VF < 3.5 V at 100 A for single-die parts, p.1, used as an estimate only). Forward surges clamp at 17.8 to 19.7 V breakdown, 26.0 V at IPP (p.2). Stand-off 16.0 V against 14.6 V full pack"}
 
   # --- pack A1 isolation cell (V4, unchanged): Dd-a, Dd-b discharge diodes, Dc charge diode
@@ -42,7 +42,7 @@ components:
   TP307: {role: "test point PK_A1", pins: [1]}
   JP302: {role: "fallback level B link across the Dd pair of A1, PK_A1 to BAT_BANK, NOT FITTED (section 4)", part: CSS2H-2512R-1L00F, lcsc: C4175647, value: "1 mohm 1% 2512 strip", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md, dnp: true}
   # --- pack A2: header, fuse, crowbar (V6)
-  J321: {role: "battery A2 header, 4 circuits: 2 power (pack PR-CU-R567 (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 loop circuits that are NOT USED since V6 (the plug-present loop served the removed LM74502 stage)", part: "Molex 39-30-1040", lcsc: C293510, pins: 4, ds: state/datasheets/connectors.md,
+  J321: {role: "battery A2 header, 4 circuits: 2 power (pack PR-CU-R567 (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 loop circuits that are NOT USED (no connection)", part: "Molex 39-30-1040", lcsc: C293510, pins: 4, ds: state/datasheets/connectors.md,
          note: "Revision 2 of pack_isolation_a3.md (PROPOSAL): the 10 k NTC of pack A2 goes to its own header J102 and the window comparator U102 in B01 (section 5); the J101 words in the copied text below are stage 1's. Before revision 2: OPEN (V4): the NTC input for this second pack is NOT in the change list (pack_isolation_a2.md 1.3: the second NTC input and its comparator are in B01 and need new references; critic M8); the J101 words in this copied text are stage 1's. CHANGED from the 2-circuit 39-30-1020 (calcs/battery_input_stage.md sections 1 and 6 item 1): needs a DECISIONS entry. Numbering scheme connectors.md section 1.2 (bottom row 1, 2 from the right; top row 3, 4) and section 3.3 (1 and 3 are one column): CONFIRM ON THE FOOTPRINT. Circuit 1 (board side) = pack -, circuit 3 (latch side, above 1) = pack +, same column and same sense as the 2-circuit dock ports; circuits 2 and 4 = loop. HCS terminals 45750: 20 AWG in a dual-row 4-circuit housing is 8 A by the table (HCS-PS p.9): 7.3 A is 91 %, 7 A is 87.5 %; only two circuits carry current (INT-003 exception for Adi). Stock: connectors.md (LCSC 3,140; not in the JLC assembly lookup: hand-fitted like the other Mini-Fit headers)"}
 
   F321: {role: "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012): low-profile MINI blade fuse in a board holder", part: "Littelfuse 0891010.NXS in Keystone 3557-2 holder", lcsc: C3661987, value: "10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C", pins: [1, 2], ds: state/datasheets/fuses_lowprofile.md,
@@ -90,7 +90,7 @@ components:
   C502: {role: "U501 VS bypass", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
   TP501: {role: "test point VBAT_SYS", pins: [1]}
   # --- B6 load disconnect (always on since V6)
-  U601: {role: "load disconnect controller, ALWAYS ON since V6: EN/UVLO tied to VS (VBAT_SYS). Its MCU line LOAD_EN is gone with the MCU (D-029); it now only limits the inrush into VLOAD (Cdvdt C603) and blocks both ways with Q601 / Q602", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md,
+  U601: {role: "load disconnect controller, ALWAYS ON since V6: EN/UVLO tied to VS (VBAT_SYS). It only limits the inrush into VLOAD (Cdvdt C603) and blocks both ways with Q601 / Q602", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md,
          note: "V6: 'Connect to VS pin for always ON operation' (lm74502.md pin table row 1, p.3). The loads behind it switch themselves: Pi buck by its own EN under-voltage divider (B10), Starlink switch by a Pi GPIO with a pull-down (B12), AudioMoth from +5V_PI by a Pi GPIO (B14). PUT TO THE OWNER (ARCHITECTURE_V6.md): this stage (U601, Q601, Q602 and 6 small parts) exists because the ground truth lists block B6; with no controller left it could be cut (VLOAD = VBAT_SYS) or made a whole-load hardware under-voltage cut. Kept until he rules"}
 
   Q601: {role: "load disconnect FET, bus side (Figure 9-1 Q1)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
@@ -149,9 +149,9 @@ nets:
                     D301.A, TP305.1, C503.2, C504.2, C505.2, C506.2, U501.1, U501.2, U501.7, C502.2,
                     U601.2, U601.7, C602.2, C603.2]}
 nc:
-  J301.2: "V6: plug-present loop circuit, no longer used (it enabled the removed LM74502 stage). No terminal needed in the plug; a loop wire still crimped there does nothing"
+  J301.2: "not used: no terminal needed in the plug; a wire still crimped there connects to nothing"
   J301.4: "V6: second loop circuit, as J301.2"
   J321.2: "V6: as J301.2"
   J321.4: "V6: as J301.4"
-  U501.3: "ALERT: 'Can be left floating if unused' (ina228.md pin table, p.39); the Pi polls (V6: its MCU line INA_ALERT_N and pull-up R504 are removed)"
+  U501.3: "ALERT: 'Can be left floating if unused' (ina228.md pin table, p.39); the Pi polls"
   U601.3: "N.C, no connection (lm74502.md pin table, p.3)"

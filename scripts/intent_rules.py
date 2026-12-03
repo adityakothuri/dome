@@ -1452,6 +1452,26 @@ def _r23_core(c, T):
                           f"nor listed in rules.yaml pack_isolation other_sources with what is plugged there")
     for pin in sorted(set(other) - set(conn_power)):
         fail("entry", f"{pin} of rules.yaml pack_isolation other_sources is not a power circuit of a connector in the netlist")
+    # V6b (critic 2026-12-02_v6_netlist H2): a non-pack connector that a pack can reach must not be the part of a pack connector,
+    # or a pack plug mates with it fully. Derived from the netlist (part numbers of every battery / pack connector), no table.
+    norm = lambda s: re.sub(r"\s+", " ", str(s or "")).strip().upper()
+    series = lambda s: re.sub(r"[-\s]?\d+$", "", norm(s))
+    pack_parts = {norm(c.comps[r].get("part")): r for r in sorted(set(derived.values())) if c.comps[r].get("part")}
+    pack_series = {series(p): r for p, r in pack_parts.items()}
+    for pin in sorted(set(other) & set(conn_power)):
+        ref = conn_power[pin]
+        if pin not in derived and c.net_of(pin) not in (F | B):
+            fail("entry", f"{pin} is listed in rules.yaml pack_isolation other_sources and no pack can reach its net {c.net_of(pin)} and it cannot feed one: "
+                          f"the row describes a path the walk does not see (a part on the way lost its row, or the row is stale)")
+        part = norm(c.comps[ref].get("part"))
+        if not part:
+            fail("entry", f"{pin} is listed in rules.yaml pack_isolation other_sources and {ref} has no part number: whether a pack plug mates with it cannot be checked")
+        elif part in pack_parts:
+            fail("design", f"{pin} ({ref}, '{c.comps[ref].get('part')}') can be reached by a pack and is the SAME PART as pack connector {pack_parts[part]}: "
+                           f"a pack plug mates with it fully (INT-004; critic 2026-12-02_v6_netlist H2). {other[pin][:120]}")
+        elif series(part) in pack_series and series(part) != part:
+            notes.append(f"R23 {pin} ({ref}, '{c.comps[ref].get('part')}') is in the same connector series as pack connector {pack_series[series(part)]} with another "
+                         f"circuit count: full mating is excluded, partial insertion is not (connectors.md section 14 note A)")
     # a FET on a pack node or bus that the table does not list is not checked for direction
     for ref in sorted(c.comps):
         if ref in listed or not ({"D", "S"} <= pin_names(ref)):

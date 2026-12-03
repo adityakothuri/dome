@@ -24,6 +24,13 @@ TVS_IFSM, TVS_T = 300.0, 8.3e-3     # SMDJ16A peak forward surge, 8.3 ms half si
 D107_IFSM = 220.0                   # FSV12100V non-repetitive peak forward surge (fsv12100v.md section 3); 8.3 ms half sine is the JEDEC form: ASSUMED same waveform
 VF_TVS_100A_MAX = 3.5     # Littelfuse SMDJ series, VF < 3.5 V at 100 A, single die (refs/datasheets/txt/smdj_littelfuse.txt p.1); THE BRIGHTKING PART'S VF IS NOT ON FILE
 BODY_VSD_MAX = 1.2        # NTMFS5C670NL body diode VSD max (ntmfs5c670nl.md section 5, p.2); test current not in the note
+D107_VF_12A = (0.598, 0.670)   # FSV12100V VF at 12 A, 25 C: typ / max (fsv12100v.md section 4 table, p.2); VF rises with current (Fig. 4)
+INA_IIN_MAX = 5e-3        # INA228 'input current into any pin' 5 mA abs max (ina228.md section 3, p.3)
+INA_PIN_MIN = -0.3        # INA228 VBUS and IN+ / IN- common mode abs min -0.3 V (ina228.md section 3, p.3)
+INA_ZVBUS = (0.8e6, 1.0e6, 1.2e6)   # INA228 VBUS input impedance min / typ / max, active mode (ina228.md section 5, p.5)
+INA_RFILTER_MAX = 100.0   # 'Do not use values greater than 100 ohms for RFILTER' (INA228 p.35, Figure 8-1); R152 / R153 are 10 ohm (B01_charger.yaml)
+R_VBUS = 2000.0           # V6b: R160 2.00 k in series with U103 VBUS (B01_charger.yaml R160; agent's pick, needs Adi)
+BQ_SR_MIN = -0.3          # BQ25756 SRP, SRN abs min -0.3 V (bq25756.md section 3, p.6)
 BODY_PULSE = (440.0, 10e-6)   # NTMFS5C670NL pulsed drain current 440 A for 10 us (as quoted in calcs/pack_isolation_a2.md 3.2, p.1); no body-diode surge rating on file
 E_PACK = (13.2, 14.6)     # LiFePO4 4S nominal / full (D-018 charge to 14.6 V; 13.2 V nominal ASSUMED)
 LEAD_R = 0.61 * 20.95e-3  # two 305 mm 18 AWG leads (D-018); 20.95 mohm/m is the 18 AWG copper constant, not a datasheet figure [physical constant]
@@ -148,18 +155,44 @@ def main():
       "it fails short, that pack's charge diode conducts both ways: the pack feeds CHG_BUS and, through the other packs' charge diodes when they are "
       "on, can charge them: **pack isolation is lost for that pack** (the known single-fault limit, D-028 item 3a). If it fails open, that pack is never charged again. Either is found by firmware "
       "(the charge monitor U103 and the pack's voltage) and is a board repair.")
-    w("- **Also not safe on paper (carried over from `pack_isolation_a2.md` 3.3):** the charger's SRN / SRP pins and the CHG_BUS polymers see about -1 V "
-      "for the event; ratings say -0.3 V. The charger U101 can be damaged if the sun is up.")
+    vn_max = max(r[6] for r in rows)
+    w(f"- **Also not safe on paper: everything on the charger rail CHG_BUS and the charger output CHG_BAT / CHG_OUT, whether or not the sun is up** "
+      "(the sun only decides whether U101 and U103 are powered; the pins see the same negative rail either way). The alternate branch runs GND -> D107 -> "
+      f"CHG_BUS, so CHG_BUS sits at least one D107 forward drop below ground: VF {D107_VF_12A[0]} V typ / {D107_VF_12A[1]} V max at 12 A (fsv12100v.md p.2) "
+      f"and more at the 12 to {pk_a:.0f} A of section 3 (VF rises with current, Fig. 4), and never further than the pack node ({vn_max:.2f} V worst row) [calc]. "
+      "The parts on those nets (B01_charger.yaml net lines CHG_BUS, CHG_BAT, CHG_OUT, CHG_SRP, CHG_SRN, CHG_INP, CHG_INN):")
+    w(f"  - **U103 (charge monitor INA228) VBUS, pin 8** (abs min {INA_PIN_MIN} V, input current 5 mA max, ina228.md p.3): before V6b it sat directly on "
+      f"CHG_BUS (no limit but the copper). V6b adds R160 {R_VBUS/1e3:.2f} k in series (B01): the pin current is at most {vn_max:.2f} V / {R_VBUS/1e3:.2f} k = "
+      f"{vn_max/R_VBUS*1e3:.1f} mA [calc, pin taken at 0 V, the worst case] = {100*vn_max/R_VBUS/INA_IIN_MAX:.0f} % of the 5 mA row, in every row of section 3 "
+      f"(the smallest value that keeps it under 5 mA is {vn_max/INA_IIN_MAX:.0f} ohm). The pin still goes below -0.3 V; "
+      "whether the part survives a current-limited excursion past the voltage row is NOT stated by TI (p.3 footnote 1: stresses beyond the table 'may cause "
+      "permanent damage'): UNVERIFIED. Reading error the 1.00 k adds: R160 / ZVBUS = "
+      f"{R_VBUS/INA_ZVBUS[2]*100:.2f} to {R_VBUS/INA_ZVBUS[0]*100:.3f} % low (ZVBUS 0.8 to 1.2 Mohm, p.5) = {14.6*R_VBUS/INA_ZVBUS[2]*1e3:.0f} to "
+      f"{14.6*R_VBUS/INA_ZVBUS[0]*1e3:.0f} mV at 14.6 V [calc]: firmware corrects the nominal {14.6*R_VBUS/INA_ZVBUS[1]*1e3:.0f} mV.")
+    assert vn_max / R_VBUS < 0.8 * INA_IIN_MAX, "R160 too small for the 5 mA row with the 80 % rule"
+    w(f"  - **U103 IN+ / IN- (pins 10, 9)**, through R152 / R153 10 ohm from CHG_BAT / CHG_BUS (abs min {INA_PIN_MIN} V, 5 mA): with CHG_BUS at least "
+      f"{D107_VF_12A[0]} V below ground, a pin held at -0.3 V by its own clamp would pass ({D107_VF_12A[0]} - 0.3) / 10 = {(D107_VF_12A[0]-0.3)/10*1e3:.0f} mA "
+      f"[calc]. TI caps these resistors at {INA_RFILTER_MAX:.0f} ohm (p.35), which allows {(D107_VF_12A[0]-0.3)/INA_RFILTER_MAX*1e3:.1f} mA at the "
+      f"smallest excursion and up to {(vn_max-0.3)/INA_RFILTER_MAX*1e3:.0f} mA at the largest, and the pins go below -0.3 V either way: **no series resistor "
+      "inside the datasheet's limit keeps these pins inside their ratings. NOT safe** (left at 10 ohm).")
+    w(f"  - **U101 (charger) SRP / SRN, pins 14 / 13**, through R105 / R106 10 ohm from CHG_OUT / CHG_BAT (abs min {BQ_SR_MIN} V, bq25756.md p.6): the same "
+      "excursion; NOT safe. FB (pin 12) sees CHG_BAT through the R110 / R111 divider: attenuated, not computed.")
+    w("  - **The output polymers C127, C137 (CHG_OUT) and C128, C138 (CHG_BAT)**, 35SVPF39M: reverse-voltage rating NOT ON FILE (bulk_caps.md has none). "
+      "The charger's output-side FETs Q103 / Q104 offer a second path GND -> body diodes -> CHG_OUT in parallel with D107 (two drops, so it carries less): "
+      "no body-diode surge rating on file either.")
+    w("  - Not at risk on paper: the four charge-diode controllers' ANODE pins on CHG_BUS (-65 V abs min, lm74700-q1.md section 3), D107 itself (section 3), R143.")
     w("- **The other packs are not in the loop** (section 1); no pack charges another during or after the event.")
     w("- Removing the TVS's dependence on an assumption needs: the Brightking SMDJ16A forward curve, the NTMFS5C670NL body-diode surge rating, the "
       "LF-H / PR-CU-R567 internal resistance and short-circuit delay. Bench: a sacrificial board, a real pack on its real leads, scope on the node, the "
       "fuse and both branches (one shunt each).\n")
     w("## 6. What the owner signs\n")
     w("> A pack plugged in reversed, on an A header or a dock, is caught by its crowbar TVS and ends with that pack's fuse open (F301, F321, F401 or F431) "
-      "or with the pack's own protection switched off. Replace the fuse after checking the pack polarity. On the way, the charge-diode FET of that pack "
-      "(Q307, Q327, Q405 or Q435) carries tens of amps through its body diode for milliseconds with no rating on file to show it survives, and if the "
-      "sun is up the charger's current-sense pins go about 0.7 V below their rating. After any reversed plug: check that pack still charges (charge "
-      "monitor) and that the charger still reports normally; if not, the board needs a repair. No other pack is affected.\n")
+      "or with the pack's own protection switched off. Replace the fuse after checking the pack polarity. No other pack is affected. On the way, day or "
+      "night, these parts are taken outside their ratings for about a millisecond and may be damaged: the charge-diode FET of that pack (Q307, Q327, Q405 "
+      "or Q435: tens to about 250 A in its body diode, no rating on file; if it fails short, that pack loses its isolation); the charge monitor U103 "
+      "(IN+ / IN- through 10 ohm; VBUS now through R160 2.00 k, current under its 5 mA limit, voltage still below -0.3 V); the charger U101 sense pins "
+      "SRP / SRN; the charger output polymers C127, C128, C137, C138 (no reverse rating on file). After any reversed plug: check that the pack still "
+      "charges, that U103 still reads and that the charger still reports normally; if not, the board needs a repair.\n")
     w("## 7. Changes from the pre-V6 analysis\n")
     w("- The LM74502 stage, the leak-return Schottkies D302 / D322 / D404 / D434, the clamp transistor Q304 and the 30 s wait rule of "
       "`pack_isolation_a2.md` 3.4 / 3.5 are gone with the stages: **the wait rule is withdrawn** (no window exists: the fuse is always in the loop).")

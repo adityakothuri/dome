@@ -34,8 +34,9 @@ caught, the 2 edits of the rules table that silenced it, and its EN seed. Y.. = 
 Z.. = added 2 Dec 2026 for revision 2 of state/calcs/pack_isolation_a3.md (gated dock bypass, A pack sense / stage-off / test load, A2 NTC comparator,
 charge monitor): the seven self-consistent faults its reviewer found passing the first issue's checks (2026-12-02_pack_isolation_a3.md section 5; Z01 to Z07),
 and 15 more on the new parts and their rule rows.
+V6b (2 Dec 2026, critic 2026-12-02_v6_netlist): V6j to V6p (J1201 pack-plug part, U1201 walk row, CVSGND, RGND, D1202, recovery timer) and B03 un-blinded.
 V6 (2 Dec 2026, D-029): seeds whose parts were removed are re-targeted at the V6 circuit (marked 'V6 re-target' in their text) or retired
-(Z01, Z05, Z06, Z08, Z10, Z13, Z14, Z17, Z18, Z20, Z23, Z24, Z25, Y15: their circuits are gone); V6a to V6i are added for the new arrangements.
+(Z01, Z05, Z06, Z08, Z10, Z13, Z14, Z17, Z18, Z20, Z23, Z24, Z25, Y15: their circuits are gone; V6b: X11, the Starlink force-on resistor, retired with JP1203 / R1228); V6a to V6i are added for the new arrangements.
 A seed with options rules=fn runs against an edited COPY of rules.yaml (a table edit); every other seed uses the real file.
 
 The synthetic KiCad netlist (emit_kicad) has the structure kicad-cli 10 writes for `--format kicadxml`
@@ -304,6 +305,13 @@ def rules_row_del(fet, key):
     return f
 
 
+def rules_row_set(fet, key, value):
+    def f(r):
+        row = next(d for d in r["pack_isolation"]["ideal_diodes"] if d["fet"] == fet)
+        row[key] = value
+    return f
+
+
 def net_v(net, new):
     def f(b):
         assert "v" in b["nets"][net], f"{net} has no typed v in this block"
@@ -411,12 +419,11 @@ FAULTS = [
     ("X04", "V6 re-target (2 Dec 2026, D-029): Starlink output link JP1201 not fitted: SL_OUT has no source", B12, dnp("JP1201"), "R15", {}),
     ("X05", "external-charger pad TP112.1 on CHG_BAT instead of CHG_BUS (text of 2 Dec: the pad moved from VBAT_SYS to CHG_BUS with V4)", B01, move("TP112.1", "CHG_BAT"), "R17", {}),
     ("X06", "external-charger pad TP203.2 on PV_NEG instead of GND", B02, move("TP203.2", "PV_NEG"), "R17", {}),
-    ("X07", "R1228 straight to PI_3V3, JP1203 left out: dish IN high whenever the Pi 3.3 V is up (V6 rail)", B12, seq(delete("JP1203"), move("R1228.1", "PI_3V3")), "R2", {}),
+    ("X07", "V6b re-target (JP1203 / R1228 removed): a 2.2 k from PI_3V3 to the Starlink switch line SL_SW_EN (dish IN high whenever the Pi 3.3 V is up)", B12, add_r("R1298", "2.2k 1% 0402", "PI_3V3", "SL_SW_EN"), "R2", {}),
     ("X08", "V6 re-target (2 Dec 2026, D-029): Starlink I2t resistor R1205 9.76k -> 97.6k", B12, value("R1205", "9.76k", "97.6k"), "R4", {}),
     ("X09", "J1201 changed to a Micro-Fit 2-circuit header (8.5 A), same pins", B12,
      seq(field("J1201", "part", "Molex 43045-0200"), setv("J1201", "Micro-Fit 3.0 right angle, 2 circuits, tin; 600 V; 18 AWG 8.5 A per circuit")), "R18", {}),
     ("X10", "negative clamp D1201 marked not fitted", B12, dnp("D1201"), "R16", {}),
-    ("X11", "force-on resistor R1228 2.2 k -> 22 k: 0.6 V with the jumper in, force-on dead", B12, value("R1228", "2.2k", "22k"), "R4", {}),
     ("X12", "TS lead resistor R141 2.2 k with the divider unchanged (hot cut-off 64 C)", B01, setv("R141", "2.2k 1% 1206"), "R4", {}),
     ("X13", "battery fuse F301 10 A -> 30 A", B03, value("F301", "10 A", "30 A"), "R19", {}),
     ("X14", "ADC clamp D1202 cathode to +5V_PI: pad clamped at 5.6 V", B12, move("D1202.K", "+5V_PI"), "R21", {}),
@@ -534,15 +541,24 @@ FAULTS = [
     ("V6e", "Starlink switch IN and DEN swapped at the part (U1201.2 and U1201.3)", B12, swap("U1201.2", "U1201.3"), "R12", {}),
     ("V6f", "dock 2 charge-diode EN tied to CHG_BUS through 10 k again (the pre-V6 wiring: the dock is live whenever the charger runs)", B04, add_r("R498", "10k 1% 0402", "P2_CHG_EN", "CHG_BUS"), "R2", {}),
     ("V6g", "Pi buck EN divider top R1023 taken from VBAT_SYS's neighbour CHG_BUS (the Pi would run only by day)", B10, move("R1023.1", "CHG_BUS"), "R12", {}),
-    ("V6h", "table edit alone: en_extra deleted from the dock 1 charge-diode row (the Pi pin on its EN net is then unexpected)", B04, nothing, "R23",
-     {"rules": rules_row_del("Q405", "en_extra")}),
+    ("V6h", "V6b re-target: table edit alone: the dock 1 charge-diode row says its EN resistor R430 comes from GND (the pre-V6b pull-down wiring) instead of the Pi line", B04, nothing, "R23",
+     {"rules": rules_row_set("Q405", "en_from", "GND")}),
     ("V6i", "load disconnect U601 EN taken off VS to GND (loads never on)", B03, move("U601.1", "GND"), "R12", {}),
+    # ---- V6b (2 Dec 2026, critic 2026-12-02_v6_netlist H2, M5; recovery timer): each with the rule that ought to catch it
+    ("V6j", "Starlink header J1201 back to the dock-port part (Mini-Fit Jr 39-30-1020): a wing-pack plug mates with it", B12,
+     seq(field("J1201", "part", "Molex 39-30-1020"), field("J1201", "lcsc", "C240832")), "R23", {}),
+    ("V6k", "table edit alone: the BTG7016A row deleted from pack_isolation classified (the walk no longer reaches J1201)", B12, nothing, "R23",
+     {"rules": rules_del("pack_isolation", "classified", "U1201")}),
+    ("V6l", "critic M5 seed: BTG7016A CVSGND C1201 low side moved from the device GND pin to board GND", B12, move("C1201.2", "GND"), "R12", {}),
+    ("V6m", "critic M5 seed: BTG7016A RGND R1206 47R -> 4.7k (the logic ground lifts, IN never reaches its threshold)", B12, value("R1206", "47R", "4.7k"), "R4", {}),
+    ("V6n", "Starlink ADC clamp D1202 marked not fitted", B12, dnp("D1202"), "R16", {}),
+    ("V6o", "recovery timer: R1025 returned to GND instead of the Pi buck EN (the timer can never cut the Pi)", B10, move("R1025.2", "GND"), "R12", {}),
+    ("V6p", "recovery timer: REXT R1024 165k -> 300k (outside the TPL5010's 170 k range; interval undefined)", B10, value("R1024", "165k", "300k"), "R4", {}),
     ("B01", "10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)", B01, value("C122", "1206", "0402"), "R6",
      {"blind": "no DC-bias data in the rules: 16.1 'after DC-bias derating' is not checked"}),
     ("B02", "Q101 part number changed to a 30 V FET with the value text left alone (silent substitution)", B01, field("Q101", "part", "SOME-30V-FET"), "R\\d+",
      {"blind": "no rating table per part number: FET / diode / TVS voltage ratings are outside R6 (the 20.4 derating script, state/calcs/derating.py, owns them)"}),
-    ("B03", "V6 re-target (2 Dec 2026, D-029): Starlink RIS_PROT R1208 4.7k -> 47R (no current limit into the ADC clamp)", B12, value("R1208", "4.7k", "47R"), "R\\d+",
-     {"blind": "R1208 has no value row: only its position is held (R12). The clamp current is a level an IC drives; not modelled"}),
+    ("B03", "V6 re-target (2 Dec 2026, D-029): Starlink RIS_PROT R1208 4.7k -> 47R (no current limit into the ADC clamp). V6b: no longer blind (R4 value row)", B12, value("R1208", "4.7k", "47R"), "R4", {}),
     ("B04", "TPS56837 MODE resistor R1001 10k -> 100k (other frequency / current limit row)", B10, value("R1001", "10k", "100k"), "R\\d+",
      {"blind": "MODE table row not written as a rule (listed under 'not covered')"}),
     ("B05", "undersized power trace (20.5)", None, None, "-", {"blind": "needs the routed board: copper-capacity script of 20.4, Phase 5"}),

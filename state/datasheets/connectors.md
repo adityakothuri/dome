@@ -248,6 +248,8 @@ Vertical Mega-Fit 76829-0002 (MEGA-V p.1 image): header 14.80 mm tall, 12.48 mm 
 
 **Correction, 2026-12-01 (slot text below not rewritten):** "+30 V, 2.2 A" is the plan before `state/DECISIONS.md` D-022 item 1; the output is now the switched battery bus (9.2 to 14.6 V) at a design current of 5.00 A, and one 20 AWG contact per pole is then 114 % of this header's derated 4.40 A (OVER): see `state/calcs/starlink_direct.md` section 4 and `state/intent/B12_starlink.yaml` J1201 (part not changed, rating OPEN).
 
+**Correction, 2026-12-02 (V6b, slot text below not rewritten):** J1201 is now a JST VH B2PS-VH (section 12 row VH; DECISIONS D-027 line V6b, agent's pick, needs Adi): a family no pack plug on the board belongs to (critic 2026-12-02_v6_netlist H2). The Mini-Fit Jr 39-30-1020 of D-027 is withdrawn.
+
 | Item | Value | Source |
 |---|---|---|
 | Part | 43045-0400: dual row right angle through-hole header, 4 ckt, finish A (tin), LCP 94V-0 black, brass terminals | UF3-RA p.1 chart and notes (image) |

@@ -9,16 +9,16 @@
 # Output capacitor: "downstream facing ports are bypassed with at least 120 uF per hub" (tps2553.md pin 6 row, p.23),
 #   plus 100 nF on the output (layout rule 2, p.25). 150 uF -20% = 120 uF.
 #   Charge time at the minimum limit: 150 uF x 5.3 V / 0.448 A = 1.8 ms, under the 3 ms minimum FAULT deglitch (p.7).
-# FAULT pull-up to +3V3_AON while IN is 5 V: FAULT abs max is 7 V to GND, independent of IN (tps2553.md section 3, p.5).
+# FAULT pull-up to PI_3V3 while IN is 5 V: FAULT abs max is 7 V to GND, independent of IN (tps2553.md section 3, p.5).
 #   Sink current through 10 k = 0.35 mA, under the 10 mA limit (p.5); VOL 180 mV max at 1 mA (p.7).
-# EN: 3.3 V drive clears VIH 1.1 V (p.5). EN has no internal pull (CONCERN 1): R1402 holds the port OFF with a blank MCU.
+# EN: 3.3 V drive clears VIH 1.1 V (p.5). EN has no internal pull (CONCERN 1): R1402 holds the port OFF with the Pi off, halted, booting or unplugged.
 #
 # J1401 / J1402 can no longer be swapped, and J1402 mates with no other header (CRITIC 2026-11-29 revision M6): J1401 has 5 circuits and
-#   J1402 has 7. GH circuit counts on the board: 2 (NTC, J101), 4 (env, J1601), 5 (AudioMoth bulkhead, J1401), 6 (button + LED, J1701),
+#   J1402 has 7. GH circuit counts on the board: 2 (NTC J101 / J102, wing NTC J402 / J432), 5 (AudioMoth bulkhead, J1401), 6 (button + LED, J1701),
 #   7 (USB data from the Pi, J1402). The earlier swap analysis (both headers 4-pin) is withdrawn with the 4-pin parts.
 block: B14
 title: AudioMoth USB power switch and USB data pass-through
-sources: [state/datasheets/tps2553.md, state/datasheets/usblc6-2sc6.md, state/calcs/gpio_map.md, state/SPEC.md (B14), requirements PWR-026 PRT-011 MCU-008,
+sources: [state/datasheets/tps2553.md, state/datasheets/usblc6-2sc6.md, state/calcs/gpio_map.md, state/SPEC.md (B14), requirements PWR-026 PRT-011,
           state/datasheets/connectors.md, state/DECISIONS.md (D-014)]
 status: "PROPOSED. Revised 2026-11-29 (D-014): J1401 = JST GH 5 circuits, top entry. CON-008 / CON-009 say '4-pin': the 5-circuit header
   WAITS FOR APPROVAL. Revised again after CRITIC 2026-11-29 intent revision: J1402 = 7 circuits, top entry (M6), D1401 by datasheet pin number (M8), AM_EN pull-down 8.2 k (M1).
@@ -31,8 +31,8 @@ components:
   C1402: {role: "U1401 IN local bulk (input transients, p.21). My addition, not a datasheet value", value: "10 uF 16 V X7R 0805", pins: [1, 2]}
   R1401: {role: "U1401 current-limit resistor, about 0.5 A (see header)", value: "52.3k 1% 0402", pins: [1, 2],
           note: "at the ILIM pin, traces as short as possible (p.16, p.25)"}
-  R1402: {role: "AM_EN pull-down: port OFF with the Pi off, halted, booting or unplugged (V6: AM_EN is Pi GPIO23 through J1001; was MCU GPIO30)", value: "4.7k 1% 0402", pins: [1, 2],
-          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down at the EN pin, no divider. EN VIH is 1.1 V (p.5); the file gives no pad voltage with 8.2 k fitted, only that the leak stops: bench check on an A2 part"}
+  R1402: {role: "AM_EN pull-down: port OFF with the Pi off, halted, booting or unplugged (AM_EN = Pi GPIO23 through J1001)", value: "4.7k 1% 0402", pins: [1, 2],
+          note: "4.7 k as every Pi line: against the Pi pad pull-up bound (37 k minimum, rpi5.md section 2) EN sits at 0.39 V, under the TPS2553 EN threshold minimum 0.66 V (tps2553.md section 5, p.6) [calc; rules.yaml max_pulldown_ohm]. Plain pull-down at the EN pin, no divider"}
   R1403: {role: "AUX_FLT_N pull-up, the only one on this net (U1401 is the only driver since B16 was cut, D-028 item 2)", value: "10k 1% 0402", pins: [1, 2]}
   C1403: {role: "VBUS output capacitor, USB guidance >= 120 uF (p.23)", value: "150 uF 20% 10 V tantalum-polymer, 7343 (D3L) 2.8 mm high", part: 10TPB150ML, lcsc: C347536,
           pins: [P, N], ds: state/datasheets/10tpb150ml.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Panasonic POSCAP 10TPB150ML, tantalum-polymer (no wet electrolyte, REL-003), 150 uF 20 %, 10 V rated and category voltage at 105 C, -55 to +105 C, 7.3 x 4.3 x 2.8 mm (size D3L), ESR 40 mohm, ripple 2.0 A at 100 kHz, leakage 150 uA max after 5 min (10tpb150ml.md, p.1). 5.3 V = 53 % of 10 V (80 % rule). The leakage flows only while U1401 is on. Endurance 2000 h at 105 C at rated voltage; no life formula in the sheet. Land pattern not in the sheet. JLC stock 1,577 (Extended)"}
@@ -64,8 +64,8 @@ nets:
   # tps2553.md pin 3 EN (p.4), section 6: external pull-down mandatory
   AM_EN:     {pins: [U1401.3, R1402.1]}
   # tps2553.md pin 4 FAULT (p.4): active-low open drain, wire-ORed with U1601 (gpio_map.md rule 3)
-  AUX_FLT_N: {class: signal, v: 3.3, pins: [U1401.4, R1403.1], note: "V6: local net, read by nobody (no MCU; the Pi sees the AudioMoth on USB). Kept: the open-drain FAULT pin is pulled up as the datasheet's test condition (p.6)"}
-  PI_3V3:    {pins: [R1403.2]}   # V6: the Pi 3.3 V (was +3V3_AON)
+  AUX_FLT_N: {class: signal, v: 3.3, pins: [U1401.4, R1403.1], note: "local net, read by nobody (the Pi sees the AudioMoth on USB). Kept: the open-drain FAULT pin is pulled up as the datasheet's test condition (p.6)"}
+  PI_3V3:    {pins: [R1403.2]}   # the Pi 3.3 V
   # USB 2.0 data straight through, J1402 (Pi) to J1401 (bulkhead); SPEC B14: 90 ohm diff pair, short. ESD array at J1401
   AM_DP:     {class: diff-pair, v: 3.6, pins: [J1402.3, J1401.3, D1401.1, D1401.6], note: "D1401 pins 1 and 6 = I/O1 (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8). Route through the two pins, no stub"}
   AM_DM:     {class: diff-pair, v: 3.6, pins: [J1402.2, J1401.2, D1401.3, D1401.4], note: "D1401 pins 3 and 4 = I/O2 (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8). Route through the two pins, no stub"}

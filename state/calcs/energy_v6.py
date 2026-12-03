@@ -51,6 +51,8 @@ BOARD_ROWS = [
     ("Pack isolation: 8 discharge-diode controllers (Dd-a, Dd-b per pack x 4 packs) ENABLED, because VLOAD stays live", 8 * 83.0, 8 * 135.0, "pack_isolation_a1.md section 7 (83 / 135 uA each, enabled, with the EN pin); V4 count from pack_isolation_a2.md section 1"),
     ("Pack isolation: CATHODE pins, 3 per pack x 4", 12 * 1.7, 12 * 2.2, "pack_isolation_a1.md section 7"),
     ("Pack isolation: blocking Dc FET leakage into the dead charger rail, 4 FETs", 4 * 0.1, 4 * 10.0, "pack_isolation_a1.md section 7 (0.1 uA typ [curve, ASSUMED], 10 uA 25 C max)"),
+    ("V6b wake timer: TPS70933 ground current at no load + TPL5010 supply current", 1.3 + 0.035, 2.05 + 0.05, "tps709.md section 5 (p.5: 1.3 / 2.05 uA); tpl5010.md section 5 (p.6: 35 / 50 nA)"),
+    ("V6b Pi EN divider R1023 + R1007 (108.3 k) and CE divider R142 + R159 (1.28 M): bus current", 12.8 / 108.3e3 * 1e6 + 12.8 / 1.28e6 * 1e6, 14.6 / 108.3e3 * 1e6 + 14.6 / 1.28e6 * 1e6, "B10 R1023 / R1007, B01 R142 / R159 values [calc at 12.8 / 14.6 V]; were not in the V6 table"),
 ]
 REMOVED_ROWS = [
     "every row on '+3V3_AON' in idle_budget.md (the rail and its LM5163 go, D-029 item 1): RP2350B 166 / 332 uA, flash 10 / 60, RTC + SHT40 + reset supervisor 1 / 3, Pi PG pull-up 33 / 35, port sense parts 153 / 262, TLV8802 0.64 / 1.3, NX138BK Q1701 1 / 1, env switch 0.1 / 1, wing NTC dividers 28.1 / 29.9, ADS1115 0.5 / 5, BAT54 clamps 0.004 / 4, INA228 supply 640 / 1100 (continuous) or 9 / 16 (duty-cycled), and the 'both ports on' extras",
@@ -81,7 +83,24 @@ ETA_CHG = (0.925, 0.95)      # PV connector -> bus, thermal.md section 1 table (
 PSH_OPEN = 4.0               # peak-sun hours, "Salonga, open sky, ESTIMATE": ~/dome/dome_cad/reports/rev10/calc_tables.md line 96
 PSH_LIST = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
 I_CAP_FW = 8.03              # A, ICHG ceiling with firmware (charger_bq25756.md section 2, typ)
-I_CAP_DEF = 3.03             # A, ICHG-pin default, what the charger returns to when its I2C watchdog expires (bq25756.md lines 151-153, 334)
+# V6b (critic 2026-12-02_v6_netlist M6): the no-host ceiling is READ FROM THE NETLIST (R114, the ICHG pin resistor), not typed here.
+# ICHG_MAX = KICHG / RICHG, KICHG 48 / 50 / 52 A x kohm with RBAT_SNS 5 mohm (bq25756.md 5.2, p.8; eq. 4 p.24; calcs/charger_bq25756.md section 2).
+# NOT VERIFIED at this resistor: KICHG is specified at 10 k, 5 k and 3.33 k only (B01_charger.yaml R114 role).
+import re as _re, yaml as _yaml
+_NL = _yaml.safe_load(open(Path(__file__).resolve().parents[1] / "intent_netlist.yaml"))
+_comps = _NL.get("components") or {}
+_r114 = str(_comps["R114"]["value"])
+_m = _re.match(r"\s*([0-9.]+)\s*k", _r114)
+R_ICHG_K = float(_m.group(1))
+I_CAP_DEF = 50.0 / R_ICHG_K  # A typ; what the charger runs at with no host, and after its I2C watchdog expires (bq25756.md lines 151-153, 334)
+I_CAP_DEF_RANGE = (48.0 / R_ICHG_K, 52.0 / R_ICHG_K)
+
+# V6b: the dock charge diodes are Pi lines (B04 R429 / R459, default OFF): the docks charge ONLY while the Pi is awake (critic H5).
+# The A packs charge whenever the charger runs (no host needed). Where the Pi's awake hours fall in the day is the firmware's choice:
+# two placements are carried, 'noon' (awake hours centred on solar noon, the best for the docks) and 'night' (none in daylight, the worst).
+# V6b wake timer (B10 U1004, calcs/wake_timer.md): the Pi must touch bus A at least every T_PET_MAX hours, or the timer cycles its 5 V.
+T_PET_MAX = 1.75             # h, the longest halt after the last pet that the timer never cuts (calcs/wake_timer.md: 6430 s guaranteed, rounded down)
+T_PET_WAKE = 60.0 / 3600     # h awake per forced pet (boot to first I2C read and halt): ASSUMED 60 s (Pi boot time NOT ON FILE)
 
 # ---------------------------------------------------------------- model
 def harvest(psh, i_cap, eta=ETA_CHG[1]):
@@ -97,13 +116,44 @@ def harvest(psh, i_cap, eta=ETA_CHG[1]):
         e += min(pin, i_cap * V_CHG) * DAY_H / n
     return e
 
+def harvest_split(psh, h_awake, place, eta=ETA_CHG[1]):
+    """V6b. Wh/day into the bank with the ceiling 8.03 A while the Pi is awake (it writes the charger) and the no-host pin ceiling
+    I_CAP_DEF while it is halted; returns (total, part harvested while the Pi is awake = the only energy the docks can take). [calc]"""
+    if psh <= 0:
+        return 0.0, 0.0
+    gpk = psh * 1000.0 * math.pi / (2 * DAY_H)
+    n = 600
+    tot = aw = 0.0
+    for k in range(n):
+        t = (k + 0.5) / n * DAY_H
+        if h_awake >= 24:
+            awake = True
+        elif place == "noon":
+            awake = abs(t - DAY_H / 2) < min(h_awake, DAY_H) / 2
+        else:
+            awake = False
+        pin = P_ARRAY * DERATE * (gpk / 1000.0) * math.sin(math.pi * t / DAY_H) * eta
+        e = min(pin, (I_CAP_FW if awake else I_CAP_DEF) * V_CHG) * DAY_H / n
+        tot += e
+        if awake:
+            aw += e
+    return tot, aw
+
 def board_ua(col):  # col 0 typ, 1 max
     return sum(r[1 + col] for r in BOARD_ROWS)
 
 def pi_off_w(eta_off):
     return P_PI_OFF / eta_off + IQ_BUCK * V_NOM
 
-def day_load(h_pi, h_dish, p_pi=P_PI, eta_pi=ETA_PI[1], p_dish=P_DISH[1], eta_off=ETA_OFF[1], board_col=0, ina_aon=False):
+def forced_pets(h_pi, n_wakes):
+    """V6b: extra wakes the timer forces: halted time is cut into pieces of at most T_PET_MAX; the case's own wakes count [calc]."""
+    if h_pi >= 24:
+        return 0
+    return max(0, math.ceil((24 - h_pi) / T_PET_MAX) - n_wakes)
+
+def day_load(h_pi, h_dish, p_pi=P_PI, eta_pi=ETA_PI[1], p_dish=P_DISH[1], eta_off=ETA_OFF[1], board_col=0, ina_aon=False, n_wakes=None):
+    if n_wakes is not None:
+        h_pi = h_pi + forced_pets(h_pi, n_wakes) * T_PET_WAKE
     board_w = board_ua(board_col) * 1e-6 * V_NOM
     if ina_aon:
         board_w += INA_AON[board_col] * 1e-6 * AON_CONV[board_col] * V_NOM
@@ -132,12 +182,12 @@ def psh_needed(load, i_cap):
 CASES = []
 sched_keys = list(SCHED)
 for sk in sched_keys:
-    CASES.append(("a", f"Pi always on; dish: {sk}", 24.0, SCHED[sk]))
+    CASES.append(("a", f"Pi always on; dish: {sk}", 24.0, SCHED[sk], 0))
 # case (b): Pi awake only around the dish windows, halted between them
-CASES.append(("b", "Pi scheduled: awake 5 h (dish rev10 schedule 4.65 h + 0.35 h boots / shutdowns), halted 19 h", 5.0, SCHED[sched_keys[1]]))
-CASES.append(("b", "Pi scheduled: awake 2 h (four 30 min wakes; dish 1 h of it), halted 22 h", 2.0, 1.0))
-CASES.append(("b", "Pi scheduled: awake 1 h (two 30 min wakes, no dish): data kept for later", 1.0, 0.0))
-CASES.append(("b", "dormant: Pi halted all day, waking only to check the battery (0.1 h)", 0.1, 0.0))
+CASES.append(("b", "Pi scheduled: awake 5 h (dish rev10 schedule 4.65 h + 0.35 h boots / shutdowns), halted 19 h", 5.0, SCHED[sched_keys[1]], 4))
+CASES.append(("b", "Pi scheduled: awake 2 h (four 30 min wakes; dish 1 h of it), halted 22 h", 2.0, 1.0, 4))
+CASES.append(("b", "Pi scheduled: awake 1 h (two 30 min wakes, no dish): data kept for later", 1.0, 0.0, 2))
+CASES.append(("b", "dormant: Pi halted all day, waking only to check the battery (0.1 h)", 0.1, 0.0, 1))
 
 # ---------------------------------------------------------------- report
 p("# Energy budget v6: the Pi 5 is the only computer (D-029 item 7)")
@@ -166,11 +216,11 @@ p(f"| Day length | {DAY_H} h | ASSUMED (Salonga is near the equator; no figure i
 p(f"| Array | {P_ARRAY:.0f} W STC x {DERATE} derate | SPEC 1.1 ('assumed', OPEN); derate: `~/dome/dome_cad/reports/rev10/calc_tables.md` line 96 (ESTIMATE) |")
 p(f"| Charger efficiency, PV to bus | {ETA_CHG[1]:.1%} (worst {ETA_CHG[0]:.1%}) | `thermal.md` section 1 table |")
 p(f"| Sun | {PSH_OPEN} peak-sun hours a day, 'Salonga, open sky, ESTIMATE' | `~/dome/dome_cad/reports/rev10/calc_tables.md` line 96. **No irradiance, canopy-shade or seasonal figure is in this repo** (`charger_bq25756.md` 7.3, `pv_config.md` section 9) |")
-p(f"| Charge ceiling | {I_CAP_FW} A with the Pi's register writes; {I_CAP_DEF} A when the charger's I2C watchdog has expired (ICHG_REG and EN_ICHG_PIN are reset by it; EN_MPPT is not) | `charger_bq25756.md` section 2; `bq25756.md` lines 151 to 153, 196, 334 (p.24, p.37, p.44, p.45) |")
+p(f"| Charge ceiling | {I_CAP_FW} A with the Pi's register writes; {I_CAP_DEF:.2f} A ({I_CAP_DEF_RANGE[0]:.2f} to {I_CAP_DEF_RANGE[1]:.2f}) with no host or when the charger's I2C watchdog has expired (ICHG_REG and EN_ICHG_PIN are reset by it; EN_MPPT is not): READ FROM THE NETLIST, R114 = {_r114.split()[0]}, KICHG 48 / 50 / 52 A x kohm (NOT VERIFIED at this resistor) | `charger_bq25756.md` section 2; `bq25756.md` lines 151 to 153, 196, 334 (p.8, p.24, p.37, p.44, p.45); `state/intent_netlist.yaml` R114 |")
 p()
 p("Harvest model [calc]: half-sine irradiance over the day scaled to the peak-sun hours, array x derate x charger efficiency, clipped at ceiling x 13.5 V. Harvest per day at the ceilings:")
 p()
-p("| Peak-sun hours | Harvest, 8.03 A ceiling (Wh/day) | Harvest, 3.03 A default ceiling (Wh/day) |")
+p(f"| Peak-sun hours | Harvest, 8.03 A ceiling (Wh/day) | Harvest, {I_CAP_DEF:.2f} A no-host ceiling (Wh/day) |")
 p("|---|---|---|")
 for psh in PSH_LIST:
     p(f"| {psh} | {harvest(psh, I_CAP_FW):.0f} | {harvest(psh, I_CAP_DEF):.0f} |")
@@ -202,23 +252,36 @@ p()
 
 p("## 2. Daily energy per case (typical inputs)")
 p()
-p("Loads in Wh/day at the battery [calc]. 'Balance' = harvest at 4.0 peak-sun hours (open-sky ESTIMATE) minus load, with the 8.03 A ceiling (Pi alive and writing the charger) unless stated. 'Sun needed' = peak-sun hours at which harvest equals load.")
+p(f"Loads in Wh/day at the battery [calc]. V6b model (critic 2026-12-02_v6_netlist M6, H5): while the Pi is awake it writes the charger (8.03 A ceiling) and may switch the dock charge diodes on; while it is halted the charger runs on its pins, ceiling **{I_CAP_DEF:.2f} A** (read from the netlist: R114 = {_r114.split()[0]}, KICHG 50 A x kohm, range {I_CAP_DEF_RANGE[0]:.2f} to {I_CAP_DEF_RANGE[1]:.2f} A), and the docks are NOT charged. Harvest is shown for the Pi's awake hours centred on solar noon ('noon', the best for the docks) and all at night ('night'). 'Dock window' = energy harvested while the Pi is awake in daylight: the most the dock packs can receive that day. Pi awake hours include the wakes the recovery timer forces (halts of at most {T_PET_MAX} h, {T_PET_WAKE*3600:.0f} s each, ASSUMED). 'Sun needed' uses the night placement (conservative).")
 p()
-p("| Case | Board | Pi awake | Pi halted | Starlink | **Total** | Harvest @ 4.0 PSH | **Balance** | Sun needed (PSH) |")
-p("|---|---|---|---|---|---|---|---|---|")
+p("| Case | Forced pets | Board | Pi awake | Pi halted | Starlink | **Total** | Harvest @ 4.0 PSH noon / night | **Balance** noon / night | Dock window @ 4.0 PSH | Sun needed (PSH) |")
+p("|---|---|---|---|---|---|---|---|---|---|---|")
 RESULTS = []
 H4 = harvest(PSH_OPEN, I_CAP_FW)
-for tag, name, hpi, hd in CASES:
-    e = day_load(hpi, hd)
-    need = psh_needed(e["total"], I_CAP_FW)
-    RESULTS.append((tag, name, hpi, hd, e, need))
+def psh_needed2(load, hpi, place):
+    lo, hi = 0.0, 20.0
+    if harvest_split(hi, hpi, place)[0] < load:
+        return float("inf")
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if harvest_split(mid, hpi, place)[0] >= load:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+for tag, name, hpi, hd, nw in CASES:
+    e = day_load(hpi, hd, n_wakes=nw)
+    fp = forced_pets(hpi, nw)
+    hn, dn = harvest_split(PSH_OPEN, hpi, "noon")
+    hz, dz = harvest_split(PSH_OPEN, hpi, "night")
+    need = psh_needed2(e["total"], hpi, "night")
+    RESULTS.append((tag, name, hpi, hd, e, need, hn, hz, dn, fp))
     nd = f"{need:.1f}" if need != float("inf") else "never (ceiling)"
-    p(f"| ({tag}) {name} | {e['board standing (24 h)']:.1f} | {e['Pi awake']:.1f} | {e['Pi halted (RTC alarm state)']:.2f} | {e['Starlink']:.1f} | **{e['total']:.1f}** | {H4:.0f} | **{H4-e['total']:+.0f}** | {nd} |")
+    p(f"| ({tag}) {name} | {fp} | {e['board standing (24 h)']:.1f} | {e['Pi awake']:.1f} | {e['Pi halted (RTC alarm state)']:.2f} | {e['Starlink']:.1f} | **{e['total']:.1f}** | {hn:.0f} / {hz:.0f} | **{hn-e['total']:+.0f} / {hz-e['total']:+.0f}** | {dn:.0f} | {nd} |")
 p()
-p("If the Pi halts with the charger's I2C watchdog still running, the charger falls back to its 3.03 A pin ceiling while the Pi sleeps (section 0). For the case (b) rows most of the day's sun falls in halted hours; harvest at 4.0 PSH with the default ceiling: "
-  f"{harvest(PSH_OPEN, I_CAP_DEF):.0f} Wh/day instead of {H4:.0f}. **Firmware rule: write WATCHDOG = 00 (disable) and set ICHG / VFB before every halt** (`bq25756.md` line 334, p.37), or accept the lower ceiling.")
+p(f"- Harvest at 4.0 PSH: {H4:.0f} Wh/day with the firmware ceiling all day; {harvest(PSH_OPEN, I_CAP_DEF):.0f} Wh/day on the no-host ceiling {I_CAP_DEF:.2f} A all day (was {harvest(PSH_OPEN, 3.03):.0f} with the 3.03 A of the 16.5 k resistor, the error the critic found). At 2.0 PSH: {harvest(2.0, I_CAP_FW):.0f} / {harvest(2.0, I_CAP_DEF):.0f} Wh/day.")
+p("- With the Pi halted the A packs alone take the charge: the 2.21 A ceiling into the A pair is the halted-hours limit whatever the sun does. **Firmware rule: before every halt write WATCHDOG = 00 and ICHG / VFB** (`bq25756.md` line 334, p.37); then the 8.03 A ceiling holds through the halt and the 'night' column becomes the 'noon' total for the A packs. Even then the docks are not charged while the Pi is halted.")
 p()
-
 p("## 3. Autonomy with no sun (days)")
 p()
 p(f"Usable energy = nameplate x {USABLE[1]:.0%} (ASSUMED; {USABLE[0]:.0%} / {USABLE[2]:.0%} in brackets) / daily load. Bank assumed full at the start.")
@@ -226,12 +289,21 @@ p()
 hdr = "| Case | " + " | ".join(k[0] for k in KITS) + " |"
 p(hdr)
 p("|---|" + "---|" * len(KITS))
-for tag, name, hpi, hd, e, need in RESULTS:
+for tag, name, hpi, hd, e, need, hn, hz, dn, fp in RESULTS:
     cells = []
     for kn, wh in KITS:
         d = [wh * u / e["total"] for u in USABLE]
         cells.append(f"{d[1]:.1f} ({d[0]:.1f} / {d[2]:.1f})")
     p(f"| ({tag}) {name} | " + " | ".join(cells) + " |")
+p()
+p("- **The kit columns hold only if the dock packs were full when the sun stopped, and they are refilled only in the Pi's awake daylight hours** (V6b, critic H5). 'Dock window' in section 2 is the most they can take per day. A deficit of N days on the kit needs about that many Wh back in dock windows before the kit figure is true again:")
+p()
+p("| Case | Dock window per day @ 4.0 PSH, noon placement (Wh) | Days of dock windows to refill two LF-H wings from empty (115.2 Wh x 80 %) | Night placement |")
+p("|---|---|---|---|")
+for tag, name, hpi, hd, e, need, hn, hz, dn, fp in RESULTS:
+    wings = 2 * PACK_LFH * USABLE[1]
+    p(f"| ({tag}) {name} | {dn:.0f} | {'n/a' if dn <= 0 else f'{wings/dn:.1f}'} | {'as noon (Pi always on)' if hpi >= 24 else 'never (docks not charged)'} |")
+p("- Upper bound: the A packs share the same window and the split is set by the pack voltages, not on file. With the Pi's wakes placed at night (or the Pi dormant) **the docks are never recharged: the bank is the A pair alone** (first kit column).")
 p()
 
 p("## 4. Sensitivity")
@@ -262,13 +334,13 @@ p("Largest Pi-halted current (mA at 5.1 V, through the buck at 60 %) for which t
 p()
 p("| Case | at 4.0 PSH | at 2.0 PSH | at 1.0 PSH |")
 p("|---|---|---|---|")
-for tag, name, hpi, hd, e, need in RESULTS:
+for tag, name, hpi, hd, e, need, hn, hz, dn, fp in RESULTS:
     if tag != "b":
         continue
     cells = []
     for psh in (4.0, 2.0, 1.0):
         rest = e["total"] - e["Pi halted (RTC alarm state)"]
-        room = harvest(psh, I_CAP_FW) - rest
+        room = harvest_split(psh, hpi, "night")[0] - rest
         hoff = 24 - hpi
         if room <= 0:
             cells.append("fails at any off current")
@@ -291,8 +363,8 @@ p("- What the table in section 2 gives instead: the peak-sun hours each case nee
 p()
 p("| Case | Drawdown per day at 1.0 PSH (Wh) | days the 4 x LF-H kit lasts at that rate (80 % usable) |")
 p("|---|---|---|")
-for tag, name, hpi, hd, e, need in RESULTS:
-    dd = e["total"] - harvest(1.0, I_CAP_FW)
+for tag, name, hpi, hd, e, need, hn, hz, dn, fp in RESULTS:
+    dd = e["total"] - harvest_split(1.0, hpi, "night")[0]
     kit = KITS[1][1] * USABLE[1]
     days = "no drawdown" if dd <= 0 else f"{kit/dd:.1f}"
     p(f"| ({tag}) {name} | {max(dd,0):.1f} | {days} |")
@@ -302,12 +374,14 @@ p("## 6. What must be true for the owner's design to survive")
 p()
 must = [
     f"`POWER_OFF_ON_HALT=1` and `WAKE_ON_GPIO=0` in every Pi's EEPROM (a halted Pi otherwise costs 27 to 37 Wh/day, about the whole of a 1 PSH day's harvest).",
-    "The Pi halts only after it has set and read back an RTC alarm; `kernel_watchdog_timeout` and `BOOT_WATCHDOG_TIMEOUT` set. Nothing on the board recovers a Pi that halts without an alarm (`raspberry_pi_5_power.md` CONCERNS 1).",
-    "The Pi's 5 V stays on through every halt (no hardware may cut it while the Pi sleeps), and the Pi buck's EN defaults ON in hardware so that a bank that recovers from its BMS cut-off restarts the Pi by itself ('5 V reapplied' boots it, `raspberry_pi_5_power.md` section 4 item 3). This reverses the old 'Pi 5 V default OFF' rule (FWH-003) for this one rail: an owner decision.",
+    "The Pi halts only after it has set and read back an RTC alarm no further ahead than the recovery timer allows (item 8); `kernel_watchdog_timeout` and `BOOT_WATCHDOG_TIMEOUT` set. V6b: a Pi that halts without an alarm, or hangs, is power-cycled by the timer between 1.77 and 3.95 h after its last pet (`calcs/wake_timer.md`); before V6b nothing recovered it.",
+    "The Pi's 5 V stays on through every halt (only the recovery timer may cut it, and only after the Pi has missed its pet), and the Pi buck's EN defaults ON in hardware so that a bank that recovers from its BMS cut-off restarts the Pi by itself ('5 V reapplied' boots it, `raspberry_pi_5_power.md` section 4 item 3). This reverses the old 'Pi 5 V default OFF' rule (FWH-003) for this one rail: an owner decision.",
     f"The dish schedule, not the Pi, sets survival. Pi always on with the dish on the SPEC 1.5 schedule needs {RESULTS[0][5]:.2f} PSH every day ({RESULTS[0][4]['total']:.0f} Wh/day) and the 4 x LF-H kit carries it for only {KITS[1][1]*USABLE[1]/RESULTS[0][4]['total']:.1f} days with no sun: it does not survive a dull day. The dish's SPEC schedule needs a battery-state rule that cuts it back as soon as the day's harvest falls short.",
     f"Pi always on with the dish on the rev10 schedule needs about {RESULTS[1][5]:.1f} PSH every day on average; at the 4.0 open-sky estimate the margin is {H4-RESULTS[1][4]['total']:+.0f} Wh/day, and any shade or cloud makes it negative.",
-    "Before every halt the Pi disables the charger's I2C watchdog (WATCHDOG = 00) after setting ICHG and VFB, or the charge ceiling falls to 3 A while it sleeps.",
-    f"Pi halted current: the official 3 mA at 5.1 V is far below every limit in section 4.3; it is not the constraint. The board's own standing current ({bt:.0f} / {bm:.0f} uA, mostly the 8 enabled discharge-diode controllers) is three to five times the halted Pi's share at the battery and is the larger standby item.",
+    f"Before every halt the Pi disables the charger's I2C watchdog (WATCHDOG = 00) after setting ICHG and VFB, or the charge ceiling falls to the pin's {I_CAP_DEF:.2f} A (R114) while it sleeps.",
+    "The docks are charged only while the Pi is awake (V6b; D-029 item 2): firmware must place awake windows in daylight, with both dock charge diodes on (wing present and inside 0 to 45 C), or the 4-pack autonomy figures are not reachable and the bank is the A pair alone (section 3).",
+    f"The recovery timer (V6b, `calcs/wake_timer.md`) cycles the Pi's 5 V unless the Pi reads bus A at least every {T_PET_MAX} h: every halt is at most that long, so a 'dormant' day still has {math.ceil(24/T_PET_MAX)} short wakes ({T_PET_WAKE*3600:.0f} s each ASSUMED).",
+    f"Pi halted current: the official 3 mA at 5.1 V is far below every limit in section 4.3; it is not the constraint. At the battery it is {pit:.0f} uA (through the buck at {ETA_OFF[1]:.0%}) against the board's own {bt:.0f} uA typical ({bm:.0f} max; the largest row is the 8 enabled discharge-diode controllers): together {(bt+pit)*1e-6*V_NOM*24:.2f} Wh/day.",
 ]
 for i, m in enumerate(must, 1):
     p(f"{i}. {m}")
@@ -328,24 +402,22 @@ p("- Pi 5 current in STANDBY with an NVMe base fitted; any maximum for the 3 mA 
 # ---------------------------------------------------------------- headline (inserted at the top)
 ra = [r for r in RESULTS if r[0] == "a"]
 rb = [r for r in RESULTS if r[0] == "b"]
-def verdict(r):
-    e = r[4]["total"]
-    return "balances" if H4 >= e else "does NOT balance"
 head = []
 spec_a = ra[0]
 kit_u = KITS[1][1]*USABLE[1]
-head.append(f"**Verdict in one line: as specified (Pi always on, dish on the SPEC 1.5 schedule) the station does NOT survive dull weather: it needs {spec_a[4]['total']:.0f} Wh/day, i.e. {spec_a[5]:.2f} peak-sun hours EVERY day, and the 4 x LF-H kit carries it for only {kit_u/spec_a[4]['total']:.1f} days with no sun. It balances only on the single solar figure on file (open-sky 4.0 PSH ESTIMATE, {H4:.0f} Wh/day), which ignores canopy and cloud. With the Pi always on but the dish cut to the rev10 schedule it needs {ra[1][5]:.2f} PSH and lasts {kit_u/ra[1][4]['total']:.1f} days; with the Pi halted between wakes (case b) it needs {rb[0][5]:.2f} PSH ({rb[0][4]['total']:.0f} Wh/day) down to {rb[1][5]:.2f} PSH ({rb[1][4]['total']:.0f} Wh/day) and lasts {kit_u/rb[0][4]['total']:.1f} to {kit_u/rb[1][4]['total']:.1f} days. The Pi's halted current (3 mA at 5.1 V) is not the constraint; the dish hours are.**")
+apair_u = KITS[0][1]*USABLE[1]
+head.append(f"**Verdict (V6b: no-host ceiling {I_CAP_DEF:.2f} A from the netlist, docks charged only while the Pi is awake): as specified (Pi always on, dish on the SPEC 1.5 schedule) the station does NOT survive dull weather: {spec_a[4]['total']:.0f} Wh/day, {spec_a[5]:.2f} PSH every day, 0.3 days on the 4 x LF-H kit. With the Pi halted between wakes (case b) harvest at the open-sky 4.0 PSH ESTIMATE is {rb[0][7]:.0f} Wh/day if the Pi's awake hours fall at night (A packs only, {I_CAP_DEF:.2f} A ceiling) and {rb[0][6]:.0f} Wh/day if they are centred on noon; every case (b) load ({rb[-1][4]['total']:.0f} to {rb[0][4]['total']:.0f} Wh/day) still balances at 4.0 PSH, and needs {rb[-1][5]:.2f} to {rb[0][5]:.2f} PSH. But the docks are charged only in awake daylight hours: with wakes at night or a dormant Pi the bank is the A pair alone ({apair_u:.0f} Wh usable: {apair_u/rb[0][4]['total']:.1f} to {apair_u/rb[-1][4]['total']:.1f} days with no sun), not the 4-pack kit ({kit_u:.0f} Wh). The Pi's halted current is not the constraint; the dish hours and where the Pi's wakes fall are.**")
 head.append("")
-head.append("| Case | Load (Wh/day) | At 4.0 PSH | Sun needed (PSH) | No-sun autonomy, 4 x LF-H kit, 80 % usable (days) |")
-head.append("|---|---|---|---|---|")
-for tag, name, hpi, hd, e, need in RESULTS:
+head.append("| Case | Load (Wh/day) | Balance @ 4.0 PSH, wakes at noon / at night | Sun needed (PSH, night) | No-sun days: A pair only / 4 x LF-H kit (80 % usable) | Dock window @ 4.0 PSH (Wh) |")
+head.append("|---|---|---|---|---|---|")
+for tag, name, hpi, hd, e, need, hn, hz, dn, fp in RESULTS:
     nd = f"{need:.1f}" if need != float("inf") else "never"
-    head.append(f"| ({tag}) {name} | {e['total']:.1f} | {verdict((tag,name,hpi,hd,e,need))} ({H4-e['total']:+.0f}) | {nd} | {KITS[1][1]*USABLE[1]/e['total']:.1f} |")
-head.append("| (c) worst week of solar | - | **not computable: no seasonal or canopy irradiance in the repo** (section 5) | - | - |")
+    head.append(f"| ({tag}) {name} | {e['total']:.1f} | {hn-e['total']:+.0f} / {hz-e['total']:+.0f} | {nd} | {apair_u/e['total']:.1f} / {kit_u/e['total']:.1f} | {dn:.0f} |")
+head.append("| (c) worst week of solar | - | **not computable: no seasonal or canopy irradiance in the repo** (section 5) | - | - | - |")
 L[HEAD_IDX:HEAD_IDX] = head
 
 OUT.write_text("\n".join(L) + "\n")
 print(f"wrote {OUT}")
-for tag, name, hpi, hd, e, need in RESULTS:
-    print(f"({tag}) {e['total']:7.1f} Wh/day  need {need:5.2f} PSH  {name}")
+for tag, name, hpi, hd, e, need, hn, hz, dn, fp in RESULTS:
+    print(f"({tag}) {e['total']:7.1f} Wh/day  need {need:5.2f} PSH  harvest noon {hn:.0f} night {hz:.0f} dock {dn:.0f} pets {fp}  {name}")
 print(f"harvest @4 PSH: {H4:.0f} (fw) {harvest(PSH_OPEN, I_CAP_DEF):.0f} (default)  board {bt:.0f}/{bm:.0f} uA  pi-off {pit:.0f}/{pim:.0f} uA")
