@@ -30,8 +30,6 @@ components:
   # D-016 F10 / F-36: NX138BKVL replaces the 2N7002 (not specified at a 3.3 V gate). Pin numbers: 1 = G, 2 = S, 3 = D (nx138bk.md section 2, DS p.2).
   Q105: {role: "FB divider absorb-leg switch (on = 14.2 V absorb, off = 13.5 V hold)", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
          note: "D-016 F10. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). OPEN ITEM (F-36, nx138bk.md concern 2): hot off-state leakage is not specified (IDSS 1 uA max at 60 V, 25 C only, p.7); every 1 nA through the off FET raises the hold voltage by 0.25 mV, 1 uA by 0.25 V, capped at the 14.2 V absorb level by R112. Measure the hold voltage at 85 C on the first board or fit BSS138LT1G here only: decision open. Source returns to GND, not FBG (D-016 F12): costs about 19 uA from the battery when CHG_VABS is high with no PV; firmware rule: CHG_VABS low whenever CHG_PG_N is high"}
-  Q106: {role: "ICHG second-resistor switch (on = 8 A ceiling, off = 3 A)", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
-         note: "D-016 F10. Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Off leakage of 1 uA raises the 3.03 A default ceiling by 0.83 %: not a problem (nx138bk.md concern 2)", dnp: true}
 
   # Bootstrap diodes and DNP power Schottkys (bq25756evm.md 5.1, 5.2, p.15; BOM p.22)
   D101: {role: "bootstrap diode, DRV_SUP to BTST1 capacitor node (EVM D3)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
@@ -87,9 +85,6 @@ components:
 
   # ICHG (bq25756.md 5.2 eq. 4 p.24; calc section 2), ILIM_HIZ (5.4 p.29; calc section 3), FSW (5.10 Table 6-2 p.22; calc section 6)
   R114: {role: "RICHG1, ICHG to PGND (2.2 A nominal by KICHG = 50 A kohm; NOT VERIFIED: KICHG is specified at 10 k, 5 k and 3.33 k only, bq25756.md 5.2, p.8)", value: "22.6k 1% 0603", pins: [1, 2]}
-  R115: {role: "RICHG2, ICHG to Q106 drain (in parallel when Q106 is on: 8.0 A)", value: "10k 1% 0603", pins: [1, 2], dnp: true}
-  R116: {role: "gate pull-down of the not-fitted Q106 footprint (CHG_ICHG_HI). STAYS FITTED: if Q106 is ever fitted its gate is held off. Nothing drives this net", value: "4.7k 1% 0603", pins: [1, 2],
-         note: "With nothing driving the gate it sits at 0 V. If Q106 is fitted, a gate above the 0.5 V minimum threshold (nx138bk.md section 5, p.7) raises the charge ceiling toward 8 A"}
   R117: {role: "RILIM, ILIM_HIZ to PGND (7.0 A input limit with 5 mohm RAC_SNS)", value: "2.87k 1% 0603", pins: [1, 2]}
   R118: {role: "RFSW, FSW_SYNC to PGND (250 kHz)", value: "133k 1% 0603", pins: [1, 2]}
 
@@ -122,10 +117,6 @@ components:
          note: "Holds CE low (charging on) with no host; with JP102 fitted the bus divider R142 / R159 sits in parallel: 0.067 V at 14.6 V, 0.12 V at the clamp, under VIL 0.4 V (bq25756.md p.13) [calc, R142 note]. The no-firmware defaults (hold 13.5 V, pin ceiling 2.21 A with R114) assume this strap"}
 
   # Open-drain outputs, 10 k to the pull-up rail (pin rows 3, 4, 5, 6, p.3). Abs max 6 V on INT/STAT1/STAT2, 40 V on PG (p.6): 3.47 V is inside.
-  R123: {role: "INT pull-up", value: "10k 1% 0603", pins: [1, 2]}
-  R124: {role: "STAT1 pull-up", value: "10k 1% 0603", pins: [1, 2]}
-  R125: {role: "STAT2 pull-up", value: "10k 1% 0603", pins: [1, 2]}
-  R126: {role: "PG pull-up", value: "10k 1% 0603", pins: [1, 2]}
 
   # Gate drive supply, bootstrap and gate resistors (bq25756.md 8.2 Fig 7-1: 10 ohm REGN to DRV_SUP; bq25756evm.md 5.2: R120, R13, R23, R8, R20, R3, R17)
   R127: {role: "REGN to DRV_SUP", value: "10R 1% 0603", pins: [1, 2], note: "Fig 7-1 value (p.59). The EVM fits 0 ohm here (R160)"}
@@ -271,13 +262,6 @@ components:
   D108: {dnp: true, role: "NOT FITTED, as D105: A2 NTC node positive clamp, 5.1 V zener, cathode on the node. With R149 = 2.2 k it holds the node, and so both comparator inputs, at 5.47 V (5.73 V in a surge) against their 7 V limit (ts_lead_protection.md section 2)", part: BZT52C5V1, lcsc: TBD, value: "5.1 V zener, 500 mW, SOD-123", pins: [A, K], ds: state/datasheets/bzt52c12.md}
   D109: {dnp: true, role: "NOT FITTED, as D106: A2 NTC node negative clamp, Schottky, anode GND", part: BAT54HT1G, lcsc: C21107, value: "Schottky 30 V 200 mA, SOD-323", pins: [A, K], ds: state/datasheets/bat54ht1g.md}
   # --- M1 of the review of V4, revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): charge monitor across JP101 (section 7). Lines copied from its B01 fragment ---
-  U103: {role: "charge monitor: shunt = the 1 mohm link JP101 (Kelvin taps), bus voltage = CHG_BUS. I2C 0x41 (A1 = GND, A0 = VS)", part: INA228AIDGSR, lcsc: C2887910, pins: 10, ds: state/datasheets/ina228.md, note: "pins 1 A1, 2 A0, 3 ALERT, 4 SDA, 5 SCL, 6 VS, 7 GND, 8 VBUS, 9 IN-, 10 IN+ (ina228.md section 2, Table 5-1, p.3); address Table 7-2 (p.19): A1 = GND, A0 = VS is 1000001 = 0x41; U501 is 0x40 (A1 = A0 = GND)"}
-  R160: {role: "U103 VBUS series resistor, CHG_BUS to U103 pin 8 (V6b): limits the pin current when a reversed pack pulls CHG_BUS below ground", value: "2.00k 1% 0603", pins: [1, 2],
-         note: "V6b, 2 Dec 2026 (critic 2026-12-02_v6_netlist H3; agent's pick, needs Adi). calcs/reversed_pack_v6.md section 5: CHG_BUS goes at least one D107 drop below ground and never further than the pack node (6.53 V worst row); 6.53 V / 2.00 k = 3.3 mA = 65 % of the INA228 'input current into any pin' 5 mA (ina228.md section 3, p.3); 1.31 k is the least that stays under 5 mA. The VBUS pin voltage still goes below its -0.3 V row (p.3): survival UNVERIFIED. Reading error 0.17 to 0.25 % low (2.00 k against ZVBUS 0.8 to 1.2 Mohm, p.5): 24 to 36 mV at 14.6 V, firmware corrects the nominal. TI draws VBUS behind a filter resistor (Figure 8-1, p.35) but states no limit on VBUS source resistance. IN+ / IN- stay at 10 ohm (R152 / R153): TI caps them at 100 ohm (p.35), which cannot keep them inside their ratings in that event (calc section 5)"}
-  R152: {role: "U103 IN+ filter, from the Kelvin tap of JP101 on the charger side (CHG_BAT): positive = current into the packs", value: "10 ohm 1% 0603", pins: [1, 2]}
-  R153: {role: "U103 IN- filter, from the Kelvin tap of JP101 on the rail side (CHG_BUS)", value: "10 ohm 1% 0603", pins: [1, 2]}
-  C140: {role: "U103 differential filter IN+ to IN-. 100 V: with JP101 out and a charger landed on TP112 it sees the whole rail voltage", value: "0.1 uF 100 V X7R 0603", pins: [1, 2]}
-  C141: {role: "U103 VS bypass", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
 nets:
   # ---- Input side ----
   # PV_POS is the panel side of RAC_SNS. Fig 7-1 (p.59): VAC taken from the panel side of RAC_SNS with 1 uF to PGND; pin 32 row
@@ -336,11 +320,10 @@ nets:
   # Battery side of RBAT_SNS, charger side of the isolation link (D-016 F7). Pin 13 SRN through 10 ohm (p.4). FB divider top from the
   # battery node (pin 12 row, p.4; Fig 7-1): met with JP101 fitted. With JP101 out, FB and SRN still see the charger's own output, so it
   # regulates into a dummy load on TP111 (REL-006).
-  CHG_BAT:   {class: power-high, v: 26.0, i: 8.5, pins: [R102.2, R106.1, R110.1, C128.P, C138.P, JP101.1, TP111.1, R152.1],   # TP111.1 = + pad of the dummy-load pair (M10)
+  CHG_BAT:   {class: power-high, v: 26.0, i: 8.5, pins: [R102.2, R106.1, R110.1, C128.P, C138.P, JP101.1, TP111.1],   # TP111.1 = + pad of the dummy-load pair (M10)
               note: "charger output after RBAT_SNS, before the isolation link. Same voltage as VBAT_SYS with JP101 fitted. D-016 F7"}
   # V4 PROPOSAL (D-028), pack_isolation_a2.md 1.3: JP101.2 and TP112.1 moved from VBAT_SYS to CHG_BUS. Class, v, i and note of CHG_BUS and PK_A1: _shared.yaml
-  CHG_BUS:   {pins: [D107.K, R143.1, JP103.1, JP104.1, JP101.2, TP112.1, TP113.1, R160.1, R153.1]}
-  CHG_VBUS:  {class: analog-sense, v: 26.0, pins: [R160.2, U103.8], note: "V6b: U103 VBUS behind R160 2.00 k (calcs/reversed_pack_v6.md section 5)"}
+  CHG_BUS:   {pins: [D107.K, R143.1, JP103.1, JP104.1, JP101.2, TP112.1, TP113.1]}
   PK_A1:     {pins: [JP103.2]}   # pack node of A1, defined in B03; JP103 is NOT FITTED (fallback level A)
   VBAT_SYS:  {pins: [JP104.2, R142.1]}   # JP104 is NOT FITTED (fallback level B); R142.1 = top of the CE disable divider (V6)
   # Output sense filter, Fig 7-1 (p.59): 470 nF SRP to SRN, 100 nF each to PGND. Pins 13, 14 (p.4).
@@ -354,10 +337,8 @@ nets:
 
   # ---- Programming pins ----
   # ICHG, pin 9 (p.4): resistor to PGND, never floating. Second resistor through Q106 per calc section 2. Series RC as EVM R201 + C201.
-  CHG_ICHG:    {class: analog-sense, v: 2.0, pins: [U101.9, R114.1, R115.1, R137.1, TP108.1], note: "ground return of R114 short to the IC ground (layout priority 8, p.71)"}
-  CHG_ICHG_SW: {class: analog-sense, v: 2.0, pins: [R115.2, Q106.D]}
+  CHG_ICHG:    {class: analog-sense, v: 2.0, pins: [U101.9, R114.1, R137.1, TP108.1], note: "ground return of R114 short to the IC ground (layout priority 8, p.71)"}
   CHG_ICHG_RC: {class: analog-sense, v: 2.0, pins: [R137.2, C134.1]}
-  CHG_ICHG_HI: {class: signal, v: 3.3, pins: [Q106.G, R116.1], note: "local net, gate of the not-fitted Q106 held low by R116"}
   # ILIM_HIZ, pin 10 (p.4): resistor to PGND. Above 3.7 V forces HIZ (p.10): no pull-up of any kind. Series RC as EVM R200 + C202.
   CHG_ILIM:    {class: analog-sense, v: 2.0, pins: [U101.10, R117.1, R138.1, TP109.1]}
   CHG_ILIM_RC: {class: analog-sense, v: 2.0, pins: [R138.2, C135.1]}
@@ -370,29 +351,19 @@ nets:
 
   # ---- Logic ----
   # I2C, pins 1, 2 (p.3). The single pull-up pair is in B8.
-  I2C_A_SCL: {pins: [U101.1, U103.5]}
-  I2C_A_SDA: {pins: [U101.2, U103.4]}
-  # Open-drain outputs with 10 k pull-ups, pins 3, 4, 5, 6 (p.3).
-  CHG_INT_N: {class: signal, v: 3.3, pins: [U101.3, R123.1], note: "V6: local net, open-drain output with its pull-up to PI_3V3, read by nobody (the Pi reads the charger's status registers over I2C)"}
-  CHG_STAT1: {class: signal, v: 3.3, pins: [U101.4, R124.1], note: "V6: local net, open-drain output with its pull-up to PI_3V3, read by nobody (the Pi reads the charger's status registers over I2C)"}
-  CHG_STAT2: {class: signal, v: 3.3, pins: [U101.5, R125.1], note: "V6: local net, open-drain output with its pull-up to PI_3V3, read by nobody (the Pi reads the charger's status registers over I2C)"}
-  CHG_PG_N: {class: signal, v: 3.3, pins: [U101.6, R126.1], note: "V6: local net, open-drain output with its pull-up to PI_3V3, read by nobody (the Pi reads the charger's status registers over I2C)"}
+  I2C_A_SCL: {pins: [U101.1]}
+  I2C_A_SDA: {pins: [U101.2]}
+  # V7 (critic 2026-12-03 M5): INT, STAT1, STAT2, PG (pins 3 to 6) are left unconnected (nc below): nothing reads them; the Pi reads the status registers over I2C.
   # CE, pin 7 (p.3): active low, must not float. Both strap footprints; one fitted (Gate 1).
   # REL-007: the strap stops at JP102; the pin has its own pull-up R142 / R159, so it never floats with the link out.
   CHG_CE_N:  {class: signal, v: 5.8, pins: [JP102.1, R122.1], note: "local net, the strap side of JP102. 0.07 V with JP102 fitted [calc, R142 note]; 5.8 V is the divider level at the 26 V clamp with R122 open"}
   CHG_CE_PIN: {class: signal, v: 5.8, pins: [U101.7, JP102.2, R142.2, R159.1, TP114.1], note: "U101 pin 7 behind the disable link. Same level as CHG_CE_N with JP102 fitted; pulled up by the bus divider R142 / R159 (charger off) with JP102 out. Abs max 6 V (p.6)"}
-  PI_3V3: {pins: [R123.2, R124.2, R125.2, R126.2, U103.2, U103.6, C141.1]}   # the Pi 3.3 V. Pull-ups of INT, STAT1, STAT2, PG (read by nobody since V6) and the charge monitor
 
   # ---- Ground ----
   # Pin 17 "Tie this pin directly to PGND" (p.4); pin 22 PGND, low-side driver return (p.4); pin 37 thermal pad, vias
   # star-connecting to PGND and the ground plane (p.5). One GND net (see _shared.yaml); the returns are kept local by placement.
-  GND: {pins: [U101.17, U101.22, U101.37, R159.2,
-               Q102.S, Q103.S, Q105.S, Q106.S, D103.A, J101.2, D105.A, D106.A, TP112.2,   # D105 / D106 = TS clamps, TP112.2 = return pad of the external-charger battery landing (PROPOSAL 2026-12-01)
-               R109.2, R113.2, R114.2, R116.2, R117.2, R118.2, R120.2, R122.2, R140.2,
-               C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2,
-               C113.2, C114.2, C116.2, C117.2, C120.2, C121.2,
-               C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C137.N, C128.N, C138.N, C130.2, C131.2,
-               C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1, TP111.2, D107.A, R143.2, J102.2, R154.2, R148.2, C144.2, C145.2, C142.2, C143.2, R151.2, U102.4, C139.2, D108.A, D109.A, U103.1, U103.7, C141.2]}   # TP111.2 = return pad of the dummy-load pair (CRITIC 2026-11-29 revision M10)
+  GND: {pins: [U101.17, U101.22, U101.37, R159.2, Q102.S, Q103.S, Q105.S, D103.A, J101.2, D105.A, D106.A, TP112.2, # D105 / D106 = TS clamps, TP112.2 = return pad of the external-charger battery landing (PROPOSAL 2026-12-01)
+               R109.2, R113.2, R114.2, R117.2, R118.2, R120.2, R122.2, R140.2, C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2, C113.2, C114.2, C116.2, C117.2, C120.2, C121.2, C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C137.N, C128.N, C138.N, C130.2, C131.2, C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1, TP111.2, D107.A, R143.2, J102.2, R154.2, R148.2, C144.2, C145.2, C142.2, C143.2, R151.2, U102.4, C139.2, D108.A, D109.A]}   # TP111.2 = return pad of the dummy-load pair (CRITIC 2026-11-29 revision M10)
 
   # --- revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): nets of the parts added above; shared nets (class, v in _shared.yaml) carry pins only ---
   CHG_TS2_LEAD: {class: analog-sense, v: 26.0, pins: [J102.1, R149.1, R151.1], note: "leaves the board on the A2 NTC lead, as CHG_TS_LEAD"}
@@ -403,10 +374,11 @@ nets:
   CHG_TS2_INA: {class: analog-sense, v: 5.73, pins: [R150.2, C142.1, U102.2], note: "U102 pin 2 behind 47 k"}
   CHG_TS2_INB: {class: analog-sense, v: 5.73, pins: [R155.2, C143.1, R157.2, U102.5], note: "U102 pin 5 behind 47 k, with the feedback R157"}
   CHG_TS_COLDF: {class: analog-sense, v: 5.2, pins: [R158.2, R156.2, U102.3], note: "U102 pin 3: cold tap behind 47 k, with the feedback R156"}
-  CHG_INN: {class: analog-sense, v: 26.0, pins: [U103.9, R153.2, C140.2]}
-  CHG_INP: {class: analog-sense, v: 26.0, pins: [U103.10, R152.2, C140.1], note: "Kelvin, pair with CHG_INN"}
 nc:
-  U103.3: "ALERT: 'Can be left floating if unused' (ina228.md pin table, p.39); firmware polls"
+  U101.3: "V7: INT, open-drain output (bq25756.md pin table row 3, p.3), read by nobody: the Pi polls the status and fault registers over I2C. Left open, no pull-up: an open-drain output only sinks (p.3), so with no pull-up it carries no current. TI gives a do-not-float rule for CE, ICHG, ILIM_HIZ, FSW_SYNC, ACUV, ACOV (p.3 to p.5, p.22) and none for INT / STAT / PG; an explicit 'may be left open' sentence is NOT in the note (UNVERIFIED wording, standard practice for an output)"
+  U101.4: "V7: STAT1, open-drain output (p.3), as U101.3. Charge state is in the status registers (STAT pins = Table 6-6, p.31)"
+  U101.5: "V7: STAT2, open-drain output (p.3), as U101.3"
+  U101.6: "V7: PG, open-drain output (p.3), abs max 40 V (p.6), as U101.3. Input power-good is in the status registers"
   U101.15: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM's BAT_DRV net is a shared-PCB artefact)"
   U101.16: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.4). Isolated pad, no copper, no test point (the EVM's BAT_SRC net is a shared-PCB artefact)"
   U101.31: "NC: 'Leave this pin floating, do not tie to PGND' (bq25756.md pin table, p.5). Isolated pad, no copper, no test point (the EVM's ACDRV net is a shared-PCB artefact)"

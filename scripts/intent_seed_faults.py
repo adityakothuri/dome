@@ -34,6 +34,7 @@ caught, the 2 edits of the rules table that silenced it, and its EN seed. Y.. = 
 Z.. = added 2 Dec 2026 for revision 2 of state/calcs/pack_isolation_a3.md (gated dock bypass, A pack sense / stage-off / test load, A2 NTC comparator,
 charge monitor): the seven self-consistent faults its reviewer found passing the first issue's checks (2026-12-02_pack_isolation_a3.md section 5; Z01 to Z07),
 and 15 more on the new parts and their rule rows.
+V7 (3 Dec 2026): V7a to V7f (rule R27 off paths: a single-FET dock charge path that EN low cannot stop must FAIL; the LM74800 pull-down, VS capacitor and OV pin).
 V6g (3 Dec 2026): V6g1 to V6g7 (rule R26 soft-termination capacitors) and blind spot V6g8 (unlimited bus load: trace_widths.py --self-test owns it); V6e3 and V6d7 re-targeted (J1001 two +5 V circuits).
 V6e (3 Dec 2026): V6e1 to V6e4 (R1205 curve, J1001 +5 V / GND / AM_EN circuits, SL_OUT typing) and blind spot V6e5 (net typed below its sources: the calcs own it);
 X08 and V6d7 re-targeted (R1205 is 21.5k; J1001.13 is no longer empty).
@@ -606,6 +607,16 @@ FAULTS = [
      {"rules": lambda r: r["flex_caps"].__setitem__("nets", [n for n in r["flex_caps"]["nets"] if n != "BAT_BANK"])}),
     ("V6g8", "critic seed S4: a new high-side switch on VLOAD whose output net has no `i` (a load with no declared limiter)", None, None, "-",
      {"blind": "intent_rules.py does not know loads and limiters: state/calcs/trace_widths.py reads the bus load list from the netlist and STOPS on it (V6g, fix 4); seeded by `trace_widths.py --self-test` T1 to T6"}),
+    # ---- V7 (3 Dec 2026, critic 2026-12-03 C1): 'off' must mean off. R27 walks the Pi-switched dock charge paths with every gate off (body diodes only)
+    ("V7a", "dock 1 charge path back to ONE FET (the V6 LM74700 case the critic found): HGATE FET Q408 removed, the middle node joined to P1_PK; with EN low Q405's body diode still charges the dock",
+     B04, seq(delete("Q408"), merge("P1_PK", "P1_DC_MID")), "R27", {}),
+    ("V7b", "dock 2 HGATE FET Q438 drawn reversed (drain on P2_PK, source on the middle node): both body diodes point CHG_BUS -> dock, EN low blocks nothing",
+     B04, swap("Q438.D", "Q438.S"), "R27", {}),
+    ("V7c", "table edit alone: the off_paths row of dock 1 deleted (the Pi-switched path is no longer walked with its gates off)", B04, nothing, "R27",
+     {"rules": lambda r: r["off_paths"]["paths"].pop(0)}),
+    ("V7d", "dock 1 EN pull-down R429 2.7k -> 4.7k (the V6 value): the Pi pad pull-up lifts EN to 0.39 V, over the LM74800 shutdown level 0.3 V", B04, value("R429", "2.7k", "4.7k"), "R2", {}),
+    ("V7e", "dock 2 LM74800 VS capacitor C446 not fitted", B04, dnp("C446"), "R9", {}),
+    ("V7f", "dock 1 LM74800 OV pin taken off GND to the middle node (HGATE then held off by OV: the dock never charges)", B04, move("U407.5", "P1_DC_MID"), "R23", {}),
     ("V6c6", "a button sense put back on a J2 line: 10 k pull-up from PI_3V3 on PWRBTN_A (loads J2, whose pull-up is not published)", "B17_ui.yaml",
      add_r("R1799", "10k 1% 0402", "PWRBTN_A", "PI_3V3"), "R24", {}),
     ("B01", "10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)", B01, value("C122", "1206", "0402"), "R6",

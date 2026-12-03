@@ -24,12 +24,12 @@ components:
   Q305: {role: "discharge diode Dd-a of A1: source PK_A1, drain BAT_BANK", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
   U302: {role: "discharge diode Dd-a of A1 controller: ANODE PK_A1, CATHODE BAT_BANK", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
   C306: {flex: "OPEN (V6g): standard termination kept: no 0.47 uF 50 V 0603 soft-termination part at JLC (state/datasheets/mlcc_soft_termination.md 4)", placement: "H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)", role: "U302 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
-  R314: {role: "U302 EN (pin 3) feed from VLOAD: high with the loads on, shutdown at night", value: "10k 1% 0402", pins: [1, 2]}
+  R314: {role: "U302 EN (pin 3) feed from VBAT_SYS: high with the loads on, shutdown at night", value: "10k 1% 0402", pins: [1, 2]}
   TP308: {role: "test pad on U302 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
   Q306: {role: "discharge diode Dd-b of A1 (second of the pair, section 2): source PK_A1, drain BAT_BANK", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
   U303: {role: "discharge diode Dd-b of A1 (second of the pair, section 2) controller: ANODE PK_A1, CATHODE BAT_BANK", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
   C307: {flex: "OPEN (V6g): standard termination kept: no 0.47 uF 50 V 0603 soft-termination part at JLC (state/datasheets/mlcc_soft_termination.md 4)", placement: "H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)", role: "U303 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
-  R315: {role: "U303 EN (pin 3) feed from VLOAD: as the first; own resistor so one open part cannot switch both off", value: "10k 1% 0402", pins: [1, 2]}
+  R315: {role: "U303 EN (pin 3) feed from VBAT_SYS: as the first; own resistor so one open part cannot switch both off", value: "10k 1% 0402", pins: [1, 2]}
   TP309: {role: "test pad on U303 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
   Q307: {role: "charge diode Dc of A1: source CHG_BUS, drain PK_A1", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
   U304: {role: "charge diode Dc of A1 controller: ANODE CHG_BUS, CATHODE PK_A1", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
@@ -55,12 +55,12 @@ components:
   Q325: {role: "discharge diode Dd-a of A2: source PK_A2, drain BAT_BANK", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
   U322: {role: "discharge diode Dd-a of A2 controller: ANODE PK_A2, CATHODE BAT_BANK", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
   C326: {flex: "OPEN (V6g): standard termination kept: no 0.47 uF 50 V 0603 soft-termination part at JLC (state/datasheets/mlcc_soft_termination.md 4)", placement: "H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)", role: "U322 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
-  R334: {role: "U322 EN (pin 3) feed from VLOAD: high with the loads on, shutdown at night", value: "10k 1% 0402", pins: [1, 2]}
+  R334: {role: "U322 EN (pin 3) feed from VBAT_SYS: high with the loads on, shutdown at night", value: "10k 1% 0402", pins: [1, 2]}
   TP328: {role: "test pad on U322 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
   Q326: {role: "discharge diode Dd-b of A2 (second of the pair, section 2): source PK_A2, drain BAT_BANK", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
   U323: {role: "discharge diode Dd-b of A2 (second of the pair, section 2) controller: ANODE PK_A2, CATHODE BAT_BANK", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
   C327: {flex: "OPEN (V6g): standard termination kept: no 0.47 uF 50 V 0603 soft-termination part at JLC (state/datasheets/mlcc_soft_termination.md 4)", placement: "H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)", role: "U323 charge pump capacitor, VCAP to ANODE (pin 1 to pin 6; >= 0.1 uF and >= 10 x Ciss, p.5, p.17)", value: "0.47 uF 50 V X7R 0603", pins: [1, 2]}
-  R335: {role: "U323 EN (pin 3) feed from VLOAD: as the first; own resistor so one open part cannot switch both off", value: "10k 1% 0402", pins: [1, 2]}
+  R335: {role: "U323 EN (pin 3) feed from VBAT_SYS: as the first; own resistor so one open part cannot switch both off", value: "10k 1% 0402", pins: [1, 2]}
   TP329: {role: "test pad on U323 EN: hold it to GND with a clip to switch that diode off (bring-up, test T13)", pins: [1]}
   Q327: {role: "charge diode Dc of A2: source CHG_BUS, drain PK_A2", part: NTMFS5C670NLT1G, lcsc: C179626, value: "60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)", pins: [D, G, S], ds: state/datasheets/ntmfs5c670nl.md, note: "pins 1-3 S, 4 G, 5 (tab) D (ntmfs5c670nl.md section 2, p.1)"}
   U324: {role: "charge diode Dc of A2 controller: ANODE CHG_BUS, CATHODE PK_A2", part: LM74700QDBVRQ1, lcsc: C2941042, pins: 6, ds: state/datasheets/lm74700-q1.md, note: "DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)"}
@@ -90,17 +90,7 @@ components:
   C502: {role: "U501 VS bypass", value: "0.1 uF 16 V X7R 0402", pins: [1, 2]}
   TP501: {role: "test point VBAT_SYS", pins: [1]}
   # --- B6 load disconnect (always on since V6)
-  U601: {role: "load disconnect controller, ALWAYS ON since V6: EN/UVLO tied to VS (VBAT_SYS). It only limits the inrush into VLOAD (Cdvdt C603) and blocks both ways with Q601 / Q602", part: LM74502DDFR, lcsc: C3236215, pins: 8, ds: state/datasheets/lm74502.md,
-         note: "V6: 'Connect to VS pin for always ON operation' (lm74502.md pin table row 1, p.3). The loads behind it switch themselves: Pi buck by its own EN under-voltage divider (B10), Starlink switch by a Pi GPIO with a pull-down (B12), AudioMoth from +5V_PI by a Pi GPIO (B14). PUT TO THE OWNER (ARCHITECTURE_V6.md): this stage (U601, Q601, Q602 and 6 small parts) exists because the ground truth lists block B6; with no controller left it could be cut (VLOAD = VBAT_SYS) or made a whole-load hardware under-voltage cut. Kept until he rules"}
 
-  Q601: {role: "load disconnect FET, bus side (Figure 9-1 Q1)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
-  Q602: {role: "load disconnect FET, load side (Figure 9-1 Q2)", part: SQJA36EP, lcsc: C2761031, pins: [D, G, S], ds: state/datasheets/sqja36ep.md}
-  C601: {part: GCJ188R71H224KA01D, lcsc: C354388, ds: state/datasheets/mlcc_soft_termination.md, flex: "SOFT: Murata GCJ soft termination (V6g, critic 2026-12-03 H2; state/datasheets/mlcc_soft_termination.md 2, 3)", placement: "H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)", role: "U601 charge pump capacitor, VCAP to VS", value: "0.22 uF 50 V X7R 0603", pins: [1, 2]}
-  C602: {part: GCJ188R71H104KA12D, lcsc: C161115, ds: state/datasheets/mlcc_soft_termination.md, flex: "SOFT: Murata GCJ soft termination (V6g, critic 2026-12-03 H2; state/datasheets/mlcc_soft_termination.md 2, 3)", placement: "H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)", role: "U601 VS bypass", value: "0.1 uF 50 V X7R 0603", pins: [1, 2]}
-  R603: {role: "RG, isolation resistor from the U601 GATE node to C603 (LM74502 Figure 8-2, p.12)", value: "1k 1% 0603", pins: [1, 2], note: "F-35. Value is a proposal: the datasheet gives none"}
-  C603: {role: "Cdvdt for U601: inrush into the 35 uF on VLOAD about 1 A (0.64 / 0.97 / 1.24 A)", value: "3.3 nF 10% 100 V X7R 0603", pins: [1, 2],
-         note: "F-35, calcs/battery_side.md section 6. From R603 to GND. Sees up to 40 V (gate node at the bus clamp): 80 % of 50 V, in a surge only. B6 is the master cut: measure the turn-off time with R603 + C603 fitted. C601 stays 0.22 uF (2.2 nF + 2 x 6.6 nF = 15.4 nF, x 10 = 0.154 uF [calc])"}
-  TP601: {role: "test point VLOAD", pins: [1]}
 
 nets:
   # ---- pack A1 (V6): header -> fuse -> pack node. The pack node carries the crowbar, the isolation cell and its test point
@@ -134,24 +124,15 @@ nets:
   # ---- B5 monitor
   HUB_INP:   {class: analog-sense, v: 26, pins: [R502.2, C501.1, U501.10]}
   HUB_INN:   {class: analog-sense, v: 26, pins: [R503.2, C501.2, U501.9]}
-  VBAT_SYS: {pins: [R501.2, R503.1, Q601.D, U601.5, U601.1, C601.2, C602.1, TP501.1]}   # U601.1 EN/UVLO on VS: always on (V6)
+  VBAT_SYS: {pins: [R501.2, R503.1, TP501.1, R314.1, R315.1, R334.1, R335.1]}   # V7: VBAT_SYS merged into VBAT_SYS (load disconnect U601 removed, critic 2026-12-03 M5); the Dd EN feeds now come from VBAT_SYS
   I2C_A_SDA: {pins: [U501.4]}
   I2C_A_SCL: {pins: [U501.5]}
   PI_3V3:   {pins: [U501.6, C502.1]}   # V6: the INA228 is supplied from the Pi's 3.3 V (there is no board 3.3 V rail any more; ina228.md p.12, p.39: inputs 0 to 85 V whether or not VS is up)
   # ---- B6 load disconnect (always on)
-  HUB_LD_SRC: {class: power-high, v: 26, i: 12.6, pins: [Q601.S, Q602.S, U601.8], note: "V6f (3 Dec 2026): i = 12.6 A, the VLOAD / BAT_BANK design current (trace_widths.md 2.2). Withdrawn V6e typing 52.2 A, the VLOAD / BAT_BANK design current (series path of the load disconnect, no limit in U601); was 12 A"}
-  HUB_LD_G:  {class: signal, v: 40, pins: [U601.6, Q601.G, Q602.G, R603.1], note: "R603 + C603 to GND = inrush network, LM74502 Figure 8-2 (p.12), F-35"}
-  HUB_LD_DVDT: {class: signal, v: 40, pins: [R603.2, C603.1], note: "mid node of the Figure 8-2 network (RG to Cdvdt)"}
-  HUB_LD_VCAP: {class: signal, v: 40, pins: [U601.4, C601.1]}
-  VLOAD:     {pins: [Q602.D, TP601.1, R314.1, R315.1, R334.1, R335.1]}
-  GND:      {pins: [J301.1, D306.A, U302.2, U303.2, U304.2, C309.2, C310.2, C311.2,
-                    J321.1, D326.A, U322.2, U323.2, U324.2, C329.2, C330.2, C331.2,
-                    D301.A, TP305.1, C503.2, C504.2, C505.2, C506.2, U501.1, U501.2, U501.7, C502.2,
-                    U601.2, U601.7, C602.2, C603.2]}
+  GND:      {pins: [J301.1, D306.A, U302.2, U303.2, U304.2, C309.2, C310.2, C311.2, J321.1, D326.A, U322.2, U323.2, U324.2, C329.2, C330.2, C331.2, D301.A, TP305.1, C503.2, C504.2, C505.2, C506.2, U501.1, U501.2, U501.7, C502.2]}
 nc:
   J301.2: "not used: no terminal needed in the plug; a wire still crimped there connects to nothing"
   J301.4: "V6: second loop circuit, as J301.2"
   J321.2: "V6: as J301.2"
   J321.4: "V6: as J301.4"
   U501.3: "ALERT: 'Can be left floating if unused' (ina228.md pin table, p.39); the Pi polls"
-  U601.3: "N.C, no connection (lm74502.md pin table, p.3)"
