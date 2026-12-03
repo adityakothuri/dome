@@ -19,7 +19,8 @@ lm74502.md section 9 (p.19, Figure 11-1 p.20); ina228.md section 9 (p.39, Figure
 from modlib import Module, pad_at, STAGE2
 
 DEPTH, ESTRIP = 26.0, 3.5   # input stage: depth of the module and width of the part strip E of the FET column
-BARH = 8.3        # bank lane depth, round 13: 15 A on ONE outer 1 oz layer (trace_widths.md line 7: 8.3 mm). Was 3.4 with an undrawn bottom copy (CRITIC 2026-11-30_layout_G1 C1)
+BARH = 6.5        # round 23 (V6f): BAT_BANK i = 12.6 A (_shared.yaml) -> 6.5 mm (trace_widths.md formula, 1 oz outer, 20 C). Was 8.3 for 15 A.
+# bank lane depth, round 13: 15 A on ONE outer 1 oz layer (trace_widths.md line 7: 8.3 mm). Was 3.4 with an undrawn bottom copy (CRITIC 2026-11-30_layout_G1 C1)
 
 
 def put(m, ref, x, yr, net, toward, why):
@@ -52,7 +53,7 @@ def stage():
     cathode on the fused pack node PK_A1). Instance 2 = references + 20 (F321, D326). The fuse lies across the module; the pack node leaves S from the fuse's
     PK pad through a declared 4.7 mm lane (PK_A1 10 A, trace_widths.md / pack_checks7 I2); the crowbar stands W of that lane with its cathode against it."""
     m = Module("b03_in", "B03", "B3 battery-A front end (one per pack, V6): fuse over the battery header, crowbar TVS on the fused pack node")
-    PKW = 4.7
+    PKW = 6.5      # round 23 (V6f): PK_A1 i = 12.6 A (_shared.yaml) -> 6.5 mm (trace_widths.md formula, 1 oz outer, 20 C); was 4.7 for 10 A
     put(m, "F301", 0.0, 3.65, "BATA1_P", "W", "fuse holder across the module: battery pad W over the header's + pin, pack-node pad E; 15.0 mm bound with the fuse")
     f = m.rect("F301")
     m.parts["F301"]["x"] = round(m.parts["F301"]["x"] - f[0], 3)
@@ -74,12 +75,12 @@ def stage():
     depth = -d[1]
     m.lane("pkout", lx0, -depth, lx1, f[1])
     m.box_extra = [(lx0, -depth, lx1, f[1])]
-    m.keepout("LANE name=pkout net=PK_A1 amps=10 layer=top dir=y node=F301 :: pack node from the fuse's PK pad to the module's S edge: 4.7 mm of top copper (PK_A1 10 A, pack_checks7 I2); the crowbar's cathode touches it", lx0, -depth, lx1, f[1])
+    m.keepout("LANE name=pkout net=PK_A1 amps=12.6 layer=top dir=y node=F301 :: pack node from the fuse's PK pad to the module's S edge: %.1f mm of top copper (PK_A1 12.6 A V6f, pack_checks7 I2)" % PKW + "; the crowbar's cathode touches it", lx0, -depth, lx1, f[1])
     m.unblock()
     bx = m.box(list(m.parts))
     fa = pad_at(m, "F301", "BATA1_P")
     m.port("BATA_P / battery + from this pack's header, from below onto the fuse's battery pad", fa[0], bx[3], "N", 7.3, 3.1, "battery lead to the fuse 7.3 A (BATA1_P i): 2.9 mm checker width, 3.1 by the netlist current")
-    m.port("PK_A1 (fused PACK NODE) to its isolation cell b03_iso", (lx0 + lx1) / 2, bx[1], "S", 10, 4.7, "pack node 10 A (_shared.yaml PK_A1): 4.7 mm")
+    m.port("PK_A1 (fused PACK NODE) to its isolation cell b03_iso", (lx0 + lx1) / 2, bx[1], "S", 12.6, PKW, "pack node 12.6 A (_shared.yaml PK_A1, V6f): 6.5 mm")
     m.keepout("fuse and holder up to 15.0 mm (seated height to be measured); finger / puller access from above", *m.rect("F301"))
     m.instances = [{"name": "battery A1 front end", "ref_offset": 0}, dict(STAGE2, name="battery A2 front end")]
     m.note("V6 (D-029 item 3): a reversed pack forward-biases the crowbar and opens the fuse or trips the pack protection (reversed_pack_v6.md). No layout figure applies; the crowbar sits on the fused node, short to the fuse pad and to ground.")
@@ -112,14 +113,15 @@ def bar():
     put(m, "D301", WB - 3.35, BARH - 0.2 - 1.25 + 3.4, "BAT_BANK", "N", "battery bus TVS upright under the E end of the bank lane: bank pad N inside the lane, ground pad S")
     d3 = m.rect("D301")
     jx = (q6[2] + q62[0]) / 2
-    DEPTH = 23.0
+    DEPTH = 23.0 - (8.3 - BARH)      # round 23: the module keeps its depth below the lane
+    VLW = 6.5      # round 23 (V6f): VLOAD i = 12.6 A -> 6.5 mm (was 6.1 for 12 A)
     m.next("U601", (jx - 0.1, q6[1], jx + 0.1, q6[1]), "S", 0.1, 0, 0, "load-disconnect controller directly under the common-source junction (Figure 11-1)")
     m.next("C602", "U601", "E", 0, 90, 0, "VS bypass at pin 5 (layout item 1)", align="lo")
     m.next("C601", "U601", "S", 0, 0, 0, "charge-pump capacitor at pins 4 / 5")
     # load exit lane: 6.1 mm (12 A row of trace_widths.md) from the load FET's drain tab straight to the S edge, E of the controller's bypass capacitor
     LX0 = round(max(vl[0] - 2.1, m.rect("C602")[2] + 0.1), 2)
     LY1 = round(vl[1] + 2.69, 2)      # N edge of the drain tab (pad 4.25 x 5.39)
-    m.lane("vload", LX0, -DEPTH, LX0 + 6.1, LY1)
+    m.lane("vload", LX0, -DEPTH, LX0 + VLW, LY1)
     m.decouple("C602", "U601", "5 VS", "W", 2.0)
     m.decouple("C601", "U601", "4/5 VCAP-VS", "N", 2.0)
     ky = (pad_at(m, "R501", "BAT_BANK")[1] + pad_at(m, "R501", "VBAT_SYS")[1]) / 2
@@ -137,13 +139,13 @@ def bar():
     m.box_extra = [(0.0, -BARH, WB, 0.0)]
     bx = m.box(list(m.parts))
     bx = (min(bx[0], 0.0), bx[1], max(bx[2], WB), 0.0)
-    m.keepout("LANE name=bank net=BAT_BANK amps=15 layer=top dir=x node=R501 :: bank bar: 8.3 mm of top copper for 15 A on one layer (trace_widths.md line 7); the stages' bank nodes land on it from N, the port feeds leave from it", 0.0, -BARH, WB, 0.0)
-    m.keepout("LANE name=vload net=VLOAD amps=12 layer=top dir=y node=Q602 :: load exit: 6.1 mm of top copper (12 A row of trace_widths.md) from the load FET's drain tab to the S edge", LX0, bx[1], LX0 + 6.1, LY1)
+    m.keepout("LANE name=bank net=BAT_BANK amps=12.6 layer=top dir=x node=R501 :: bank bar: %.1f mm of top copper for 12.6 A (V6f) on one layer (trace_widths.md formula);" % BARH + " the stages' bank nodes land on it from N, the port feeds leave from it", 0.0, -BARH, WB, 0.0)
+    m.keepout("LANE name=vload net=VLOAD amps=12.6 layer=top dir=y node=Q602 :: load exit: %.1f mm of top copper (VLOAD 12.6 A V6f) from the load FET's drain tab to the S edge" % VLW, LX0, bx[1], LX0 + VLW, LY1)
     nb = pad_at(m, "R501", "BAT_BANK")
-    m.port("BAT_BANK (bank lane; the input stages land on it from N, the port feeds leave from it)", nb[0], 0.0, "N", 15, 8.3, "VBAT bus 15 A: 8.3 mm on one layer (trace_widths.md line 7): the declared lane 'bank'")
+    m.port("BAT_BANK (bank lane; the input stages land on it from N, the port feeds leave from it)", nb[0], 0.0, "N", 12.6, BARH, "BAT_BANK 12.6 A (V6f): 6.5 mm on one layer: the declared lane 'bank'")
     ns = pad_at(m, "R501", "VBAT_SYS")
     m.port("VBAT_SYS from the fallback link JP104 (b01_rail; NOT FITTED: V4 fallback level B)", bx[0], ns[1], "W", 8, 3.5, "fallback path charger rail to hub 8 A: 3.5 mm; lands on the shunt's system pad at the W edge")
-    m.port("VLOAD", LX0 + 3.05, bx[1], "S", 12, 6.1, "VLOAD 12 A (_shared.yaml); 12 A row of trace_widths.md: 6.1 mm: the declared lane 'vload'")
+    m.port("VLOAD", LX0 + VLW / 2, bx[1], "S", 12.6, VLW, "VLOAD 12.6 A (_shared.yaml V6f): 6.5 mm: the declared lane 'vload'")
     gd = pad_at(m, "D301", "GND")
     m.port("GND (star point at the hub)", gd[0], gd[1], "S", 15, 8.3)
     m.port("I2C_A, PI_3V3 (V6)", m.parts["U501"]["x"], bx[1], "S")

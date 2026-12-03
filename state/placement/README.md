@@ -16,14 +16,14 @@ Status: PREPARATION ONLY, second issue (30 Nov 2026, after the footprint library
 | `b01_rail` | B01 | 5 | 13.1 x 11.5 | 151 | 127 | 84 % | 1.2 (D107) | none |  |
 | `b01_ts2` | B01 | 21 | 18.1 x 9.4 | 170 | 102 | 60 % | 1.4 (D108) | none |  |
 | `b02_pv` | B02 | 10 | 15.3 x 23.1 | 352 | 213 | 60 % | 2.8 (D201) | none |  |
-| `b03_bar` | B03 | 22 | 33.0 x 22.6 | 746 | 315 | 42 % | 2.8 (D301) | none |  |
+| `b03_bar` | B03 | 22 | 33.0 x 20.8 | 687 | 315 | 46 % | 2.8 (D301) | none |  |
 | `b03_in` | B03 | 2 | 20.3 x 14.2 | 288 | 214 | 74 % | 15.0 (F301) | F301 15.0 | used 2 times |
-| `b03_iso` | B03 | 20 | 20.0 x 23.7 | 474 | 255 | 54 % | 1.4 (U302) | none | used 1 times |
-| `b03_iso_m` | B03 | 20 | 20.0 x 23.7 | 474 | 255 | 54 % | 1.4 (U302) | none |  |
+| `b03_iso` | B03 | 20 | 20.0 x 26.5 | 530 | 255 | 48 % | 1.4 (U302) | none | used 1 times |
+| `b03_iso_m` | B03 | 20 | 20.0 x 26.5 | 530 | 255 | 48 % | 1.4 (U302) | none |  |
 | `b03_ntc` | B01 | 1 | 7.0 x 6.6 | 46 | 46 | 100 % | 4.2 (J101) | none | used 2 times |
 | `b04_adc` | B04 | 4 | 9.0 x 3.5 | 32 | 27 | 85 % | 1.1 (U465) | none |  |
 | `b04_in` | B04 | 3 | 20.3 x 14.2 | 288 | 220 | 76 % | 15.0 (F401) | F401 15.0 | used 2 times |
-| `b04_iso` | B04 | 21 | 20.0 x 26.9 | 537 | 259 | 48 % | 1.4 (U405) | none | used 2 times |
+| `b04_iso` | B04 | 21 | 20.0 x 27.5 | 550 | 259 | 47 % | 1.4 (U405) | none | used 2 times |
 | `b04_ntc` | B04 | 7 | 12.4 x 10.3 | 128 | 87 | 68 % | 4.2 (J402) | none | used 2 times |
 | `b10_pi_a` | B10 | 36 | 22.4 x 28.9 | 647 | 445 | 69 % | 4.0 (L1001) | none | a of b10_pi |
 | `b11_pi_sig` | B11 | 10 | 24.0 x 6.9 | 166 | 69 | 41 % | 8.6 (JP1001) | none |  |
@@ -102,15 +102,15 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 - N side: the bank nodes of both battery-A input stages onto the bank lane, 7 A each: stage 1 over the shunt's bank pad (W end), stage 2 at the E end.
 - W edge: VBAT_SYS from the charger (8 A, 3.5 mm) onto the shunt's S pad; the port feeds (12 A each) leave from the lane's two ends.
 - S: VLOAD (lane 'vload') to the Starlink switch and the Pi buck.
-- High-current ports: BAT_BANK (bank lane; the input stages land on it from N, the port feeds leave from it) on W (15 A, 8.3 mm); VBAT_SYS from the fallback link JP104 (b01_rail; NOT FITTED: V4 fallback level B) on W (8 A, 3.5 mm); VLOAD on S (12 A, 6.1 mm); GND (star point at the hub) on E (15 A, 8.3 mm)
+- High-current ports: BAT_BANK (bank lane; the input stages land on it from N, the port feeds leave from it) on W (12.6 A, 6.5 mm); VBAT_SYS from the fallback link JP104 (b01_rail; NOT FITTED: V4 fallback level B) on W (8 A, 3.5 mm); VLOAD on S (12.6 A, 6.5 mm); GND (star point at the hub) on E (15 A, 8.3 mm)
 
 **`b03_in`** (B3 battery-A front end (one per pack, V6): fuse over the battery header, crowbar TVS on the fused pack node)
 - N side: battery + from this pack's header straight below the fuse's W pad, 7.3 A. S side: the pack node to its isolation cell, 10 A.
-- High-current ports: BATA_P / battery + from this pack's header, from below onto the fuse's battery pad on N (7.3 A, 3.1 mm); PK_A1 (fused PACK NODE) to its isolation cell b03_iso on S (10 A, 4.7 mm)
+- High-current ports: BATA_P / battery + from this pack's header, from below onto the fuse's battery pad on N (7.3 A, 3.1 mm); PK_A1 (fused PACK NODE) to its isolation cell b03_iso on S (12.6 A, 6.5 mm)
 
 **`b03_iso`** (B3 isolation cell of pack A2 (V4): Dd pair, Dc, three LM74700, node capacitors, fallback link)
 - Far edge: BAT_BANK (bank lane or a bank feed). N edge: the pack node. W edge: CHG_BUS, 8.5 A.
-- High-current ports: PK_A1 (pack node) from its input stage / port switch, through the entry lane onto the strip on W (12 A, 6.1 mm); BAT_BANK (drains of the Dd pair) onto the bank lane on S (12 A, 6.1 mm); CHG_BUS (charger rail) onto the Dc source on W (8.5 A, 3.7 mm)
+- High-current ports: PK_A1 (pack node) from its input stage / port switch, through the entry lane onto the strip on N (12 A, 6.1 mm); BAT_BANK (drains of the Dd pair) onto the bank lane on S (12 A, 6.1 mm); CHG_BUS (charger rail) onto the Dc source on W (8.5 A, 3.7 mm)
 
 **`b03_iso_m`** (B3 isolation cell of pack A1 (V4), drawn with the charge diode on the E side (round 22): Dd pair, Dc, three LM74700, node capacitors, fallback link)
 - Far edge: BAT_BANK (bank lane or a bank feed). N edge: the pack node. E edge: CHG_BUS, 8.5 A.
@@ -124,11 +124,11 @@ Notes: the long variants (`_b`) are listed in section 1 only. `b04_shared` (refe
 
 **`b04_in`** (B4 dock front end (one per dock, V6): fuse over the dock header, crowbar TVS on the fused pack node, port test pad)
 - N side: pack + from the header straight below the fuse's W pad. S side: the pack node to its isolation cell.
-- High-current ports: P1_PORT from this pack's header, from below onto the fuse's port pad on N (12 A, 6.1 mm); P1_PK (fused PACK NODE) to its isolation cell on S (12 A, 6.1 mm)
+- High-current ports: P1_PORT from this pack's header, from below onto the fuse's port pad on N (12.6 A, 6.5 mm); P1_PK (fused PACK NODE) to its isolation cell on S (12.6 A, 6.5 mm)
 
 **`b04_iso`** (B4 isolation cell of one dock pack (V4): Dd pair, Dc, three LM74700, node capacitors, fallback link)
 - Far edge: BAT_BANK (bank lane or a bank feed). N edge: the pack node. W edge: CHG_BUS, 8.5 A.
-- High-current ports: P1_PK (pack node) from its input stage / port switch, through the entry lane onto the strip on N (12 A, 6.1 mm); BAT_BANK (drains of the Dd pair) onto the bank lane on S (12 A, 6.1 mm); CHG_BUS (charger rail) onto the Dc source on W (8.5 A, 3.7 mm)
+- High-current ports: P1_PK (pack node) from its input stage / port switch, through the entry lane onto the strip on E (12 A, 6.1 mm); BAT_BANK (drains of the Dd pair) onto the bank lane on S (12 A, 6.1 mm); CHG_BUS (charger rail) onto the Dc source on W (8.5 A, 3.7 mm)
 
 **`b04_ntc`** (B4 wing-pack NTC input of one dock: GH header, clamp, series / return resistors, pull-up, divider (port 2 = + 30))
 - Within the lead rule of its dock's plug; a quiet lane to the ADC.

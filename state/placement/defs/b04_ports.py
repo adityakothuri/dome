@@ -35,7 +35,7 @@ def front(name, block, title, fuse, tvs, tp, port_net, pk_net, pkw, amps, inst):
         fa = pad_at(m, fuse, port_net)
         m.fill([tp], (f[0], -depth, d[0] - 0.05, f[1] - 0.05), "test point on the port side of the fuse", None, (fa[0], f[1] - 1.0))
     m.box_extra = [(lx0, -depth, lx1, f[1])]
-    m.keepout("LANE name=pkout net=%s amps=%d layer=top dir=y node=%s :: pack node from the fuse's pad to the module's S edge: %.1f mm of top copper (pack_checks7 I2 / I3); the crowbar's cathode touches it" % (pk_net, amps, fuse, pkw), lx0, -depth, lx1, f[1])
+    m.keepout("LANE name=pkout net=%s amps=%g layer=top dir=y node=%s :: pack node from the fuse's pad to the module's S edge: %.1f mm of top copper (pack_checks7 I2 / I3); the crowbar's cathode touches it" % (pk_net, amps, fuse, pkw), lx0, -depth, lx1, f[1])
     m.unblock()
     bx = m.box(list(m.parts))
     fa = pad_at(m, fuse, port_net)
@@ -80,5 +80,6 @@ def adc():
 
 def modules():
     return [front("b04_in", "B04", "B4 dock front end (one per dock, V6): fuse over the dock header, crowbar TVS on the fused pack node, port test pad",
-                  "F401", "D401", "TP401", "P1_PORT", "P1_PK", 6.1, 12, [{"name": "dock R front end", "ref_offset": 0}, {"name": "dock L front end", "ref_offset": 30}]),
+                  "F401", "D401", "TP401", "P1_PORT", "P1_PK", 6.5, 12.6,      # round 23 (V6f): P1_PK i = 12.6 A -> 6.5 mm (was 6.1 for 12 A)
+                  [{"name": "dock R front end", "ref_offset": 0}, {"name": "dock L front end", "ref_offset": 30}]),
             ntc(), adc()]

@@ -23,13 +23,13 @@ PKW = 3.5       # pack-node strip: 10 A class on 1 oz outer needs 4.6 mm (trace_
 ENTRY = 3.5
 ENTRY_CLR_A = 1.3   # round 22: A cells (see modules())
 ENTRY_CLR_P = 1.3   # round 22: dock cells: 6.1 + 1.3 = 7.4 mm (0.8 left the 6.25 mm PK_P2 strip no way through)
-ORDER_P = "ren,tp,jp,caps"   # round 22: the only pour order (of 24 x 5 near points tried) that keeps TP407 in the dock cell with the 7.4 mm entry lane
+ORDER_P = __import__("os").environ.get("ISO_ORDER_P", "jp,tp,caps,ren")   # round 22: the only pour order (of 24 x 5 near points tried) that keeps TP407 in the dock cell with the 7.4 mm entry lane
 ENTRY_CLR = 0.8   # round 22: the entry lane is the bus width + 0.8 mm (router keeps 0.15 mm to the neighbouring pads on each side; R21.5: a 4.7 mm strip found no way through a 4.7 mm lane)
 ORDER = "jp,tp,caps,ren"   # round 22: test pads before the node capacitors and EN resistors (found by trying ten orders: an order that keeps every part, TP310 included, in both cells at +1 mm)
 ZONE_EXTRA = 1.0  # round 22: the small-part zone 1 mm deeper, so that the wider entry lane does not push TP310 out of the A cell
 
 
-def cell(name, block, title, r, pk, off, inst_names, zone_h, entry_x, PKW=PKW, PKA=12, ECLR=None, order=None, mirror=False, inst=None):
+def cell(name, block, title, r, pk, off, inst_names, zone_h, entry_x, PKW=PKW, PKA=12, ECLR=None, order=None, mirror=False, inst=None, zx=None):
     """r = dict of references; pk = pack-node net of instance 1.
     Round 22: mirror=True = the same arrangement drawn the other way round (Dc at the E end, its CHG_BUS source at the E edge); every part is placed and
     turned, NOT mirrored (a part cannot be mirrored). entry_x is in the final frame. off = None: one instance (r holds that instance's references)."""
@@ -37,7 +37,7 @@ def cell(name, block, title, r, pk, off, inst_names, zone_h, entry_x, PKW=PKW, P
     X = (lambda x: WC - x) if mirror else (lambda x: x)
     WE = "E" if mirror else "W"
     B = lambda x0, yr0, x1, yr1: (x0, -yr1, x1, -yr0)
-    Z = zone_h + ZONE_EXTRA
+    Z = zone_h + (ZONE_EXTRA if zx is None else zx)
     yf = Z + PKW
     put(m, r["dc"], X(3.51), yf + 0.5 + 3.03, "CHG_BUS", WE, "charge diode Dc lying at the %s end" % WE + ": source (CHG_BUS) at the cell's edge, drain (pack node) beside the strip")
     put(m, r["dda"], X(7.02 + 0.3 + 3.03), yf + 3.51, pk, "N", "discharge diode Dd-a upright: source N on the pack-node strip, drain S = BAT_BANK at the cell's far edge")
@@ -73,7 +73,7 @@ def cell(name, block, title, r, pk, off, inst_names, zone_h, entry_x, PKW=PKW, P
     top = min(0.0, max(m.rect(p_)[3] for p_ in m.parts))      # round 22: with the dock pour order no part touches the zone's N edge (top 0.25 mm in): the box is the parts
     bx = (min(bx[0], 0.0), min(bx[1], -depth), max(bx[2], WC), top)
     m.box_extra = [(0.0, -depth, WC, top)]
-    m.keepout("LANE name=pk net=%s amps=%d layer=top dir=x node=%s :: pack-node strip joining the Dd sources and the Dc drain, %.1f mm (pack_checks7 I2 / I3); the pack node enters it from the N edge through the free entry lane" % (pk, PKA, r["dda"], PKW), 0.0, -yf, WC, -Z)
+    m.keepout("LANE name=pk net=%s amps=%g layer=top dir=x node=%s :: pack-node strip joining the Dd sources and the Dc drain, %.1f mm (pack_checks7 I2 / I3); the pack node enters it from the N edge through the free entry lane" % (pk, PKA, r["dda"], PKW), 0.0, -yf, WC, -Z)
     m.port("%s (pack node) from its input stage / port switch, through the entry lane onto the strip" % pk, entry_x, 0.0, "N", 12, 6.1, "A pack 7 A (2.9 mm), dock pack 12 A (6.1 mm): the entry lane is %.1f mm; a dock's node enters over the FET row's side as well" % ENTRY)
     da, db = pad_at(m, r["dda"], "BAT_BANK"), pad_at(m, r["ddb"], "BAT_BANK")
     m.port("BAT_BANK (drains of the Dd pair) onto the bank lane", (da[0] + db[0]) / 2, -depth, "S", 12, 6.1, "both drain tabs at the far edge: 12 mm of pad along the edge")
@@ -117,6 +117,10 @@ A = dict(dda="Q305", ddb="Q306", dc="Q307", ua="U302", ub="U303", uc="U304", ca=
 P = dict(dda="Q403", ddb="Q404", dc="Q405", ua="U405", ub="U406", uc="U407", ca="C410", cb="C411", cc="C412", cpk="C413", cbank="C414", cchg="C415",
          ren=["R421", "R422", "R429"] + [r_ for r_ in ("R430",) if r_ in __import__("modlib").intent()], tp=["TP404", "TP405", "TP406", "TP407"], jp="JP401", leak=None)      # V6: R423 -> R429 (Dc EN pull-down), D404 removed
 ZONE_H = 11.0
+ZX_A = float(__import__('os').environ.get('ISO_ZX_A', '2.0'))   # round 23: A small-part zone (1.0 -> 2.0 mm extra) for the 7.8 mm entry lane
+A1_EX = float(__import__('os').environ.get('ISO_A1_EX', '16.1'))   # round 23: A1 entry lane centre (was 17.0: a 7.8 mm lane must stay inside the 20 mm cell)
+A2_EX = float(__import__('os').environ.get('ISO_A2_EX', '13.0'))
+PK_W, PK_I = 6.5, 12.6   # round 23 (V6f): every pack node 12.6 A (_shared.yaml PK_A1, B04_ports.yaml P1_PK) -> 6.5 mm strip (was A 4.7 / 10 A, dock 6.1 / 12 A)
 
 
 def modules():
@@ -124,10 +128,10 @@ def modules():
     # entry lane at 14.0 (one instance, references + 20): the two charge diodes face a common 4 mm gap where the charger rail lands (R21.5: no landing at A2).
     # Entry lanes: bus width + ENTRY_CLR_A (1.3 mm; 0.8 mm left the 4.75 mm strip no way through: trial log PACKING.md Round 22).
     return [cell("b03_iso_m", "B03", "B3 isolation cell of pack A1 (V4), drawn with the charge diode on the E side (round 22): Dd pair, Dc, three LM74700, node capacitors, fallback link", A, "PK_A1", None,
-                 ("A1 isolation cell",), ZONE_H, 17.0, 4.7, 10, ECLR=ENTRY_CLR_A, mirror=True),
+                 ("A1 isolation cell",), ZONE_H, A1_EX, PK_W, PK_I, ECLR=ENTRY_CLR_A, mirror=True, zx=ZX_A),
             cell("b03_iso", "B03", "B3 isolation cell of pack A2 (V4): Dd pair, Dc, three LM74700, node capacitors, fallback link", A, "PK_A1", None,
-                 ("A2 isolation cell",), ZONE_H, 14.0, 4.7, 10, ECLR=ENTRY_CLR_A, inst=[{"name": "A2 isolation cell", "ref_offset": 20}]),
+                 ("A2 isolation cell",), ZONE_H, A2_EX, PK_W, PK_I, ECLR=ENTRY_CLR_A, zx=ZX_A, inst=[{"name": "A2 isolation cell", "ref_offset": 20}]),
             cell("b04_iso", "B04", "B4 isolation cell of one dock pack (V4): Dd pair, Dc, three LM74700, node capacitors, fallback link", P, "P1_PK", 30,
-                 ("P1 isolation cell (dock R)", "P2 isolation cell (dock L)"), ZONE_H + 2.0, 10.0, 6.1, 12,
+                 ("P1 isolation cell (dock R)", "P2 isolation cell (dock L)"), ZONE_H + 2.0, float(__import__('os').environ.get('ISO_P_EX', '11.0')), PK_W, PK_I, zx=float(__import__('os').environ.get('ISO_ZX_P', '1.0')),
                  ECLR=ENTRY_CLR_P, order=ORDER_P),
             rail()]

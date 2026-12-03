@@ -1,3 +1,56 @@
+# Packing, Round 23 (3 Dec 2026): netlist V6f (HEAD 9fe0dae, 390 parts); generator V11; checker V8 unchanged. NO PASS. Best: D 96, 30 of 36
+
+Status in one line: **`state/placement/layout_V11_D96.json` passes 30 of 36 on V6f (`out/V11_D96_check.txt`; round 22's layout gave 31 on V6f only because its pack buses were typed at the old currents: with every pack-node / bank bus at the V6f 12.6 A (6.5 mm) `balance` and the width items of `flow` are met). Every placement check passes. Failing: corridors, returns, flow, shared nets, balance, routes. No smaller D tried (none passes). Seeded faults V8 5 / 5 caught. Nothing placed in KiCad. Not reviewed. Not committed. No checker file, limit, budget or seeded-fault script changed. Handoff: `state/placement/FINAL_HANDOFF.md`; drawing `out/FINAL_floorplan.svg` / `.png`.**
+
+## R23.0 Modules rebuilt from the netlist on disk (V6f, 390 intent components)
+
+`state/placement/build_modules.py`: cluster_check PASS (24 modules, 390 intent components, 390 placed). Changed module files: `b12_switch.json`, `conn_pi.json` (J1001 pin nets V6f). Backup of the round-22 set: `out/tmp/r23/modules_R22/`.
+
+## R23.1 Trials (checker V8 = 36 checks; files `out/tmp/r23/chk_<trial>.txt`, layouts `out/tmp/r23/layout_<trial>.json`)
+
+| # | D | Change (one cause) | Pass / fail |
+|---|---|---|---|
+| B0 | 96 | `floorplan_gen_v11.py` = v10 unchanged, on the V6f modules | 31 / 5 (corridors, returns, flow, shared nets, balance): every pack-node / bank bus (A 4.75 / 6.0, dock 6.25) now under the 6.5 mm that 12.6 A needs |
+| M1 | - | modules to V6f currents: front-end lanes 'pkout' 6.5 mm (A 4.7, dock 6.1), cell strips 'pk' 6.5 mm, entry lanes 7.8 mm, LANE amps 12.6; bar bank lane 8.3 -> 6.5 mm (BAT_BANK 12.6 A, bar 22.6 -> 20.8 deep), load exit 6.1 -> 6.5 mm (VLOAD 12.6 A); A cell zone +1.0 mm more (A 23.7 -> 26.5 deep), dock cell entry 11.0 / order jp,tp,caps,ren (27.3 -> 27.5 deep) | cluster_check PASS (390 / 390) |
+| P1..P3 | 96 | placement only: cells put by computation (free entry lane over the front end's 'pkout' lane), bar Xb 104.85..137.85 (out of the boss notch: its top is 88.4 now), switch lowered onto the dock R cell, rail turned 270 above it, P2 cell 3.6 mm from A2, S5 to Xb 123 (5.0 mm; creepage of R603 / C603 / TP601 under it), cells Yb 40.45 | P3: every placement check PASS |
+| T1 | 96 | buses: charger trunk CUT at every branch (4 pieces JP101 -> J_CHG_P1 -> J_CHG_R -> J_CHG_A -> J_CHG_P2, limit_A 8.5 A), A1 / A2 Dc fed by top stubs from a junction in their gap; pack buses 6.5 mm at 12.6 A; BATA 11.1 A; +5V_PI 9.8 A; SL_VIN top first; BAT_BANK_P1 bottom first | 30 / 6 (corridors, returns, flow, shared nets, balance, routes): no junction-feeder finding left, pack-bus widths pass; not drawn: CHG_BUS_A2 stub, BAT_BANK_P1, VBAT_SYS, VLOAD_SL, SL_VIN |
+| T2a..c | 96 | switch turned 180 (OUT pins toward the dock R / A1 gap), rail turned 180 beside the shunt end (Xb 91.5..104.6); A2 stub junction at Yb 63.5 / 62.5 / 64.25 | 29 / 7 each (corridors, returns, flow, fields, shared nets, balance, routes): SL_VIN (top, down the gap) and VBAT_SYS DRAWN; still not drawn: VLOAD_SL (the vload exit sits under post S5's top keep-out; the bottom way to the switch is crossed by CHG_BUS_R), BAT_BANK_P1, the A2 stub (the A1 stub took the 7.8 mm window between the PK_A1 and PK_A2 pads); `fields`: a via field of the undrawn VLOAD_SL left behind |
+| T3a | 96 | T2 + A1 / A2 stubs side by side (centres 129.0 / 133.0), bar lowered onto the A2 cell (gap 0), S5 back at (118, 92.5) | 29 / 7 (corridors, returns, flow, shared nets, metal, balance, routes): VLOAD_SL drawn, both stubs not (start squares refused), `metal` (S5 creepage) back |
+| T3b | 96 | T3a with the switch at rot 0 and the rail at rot 270 (T1 orientation) | **30 / 6 (corridors, returns, flow, shared nets, balance, routes)** = the delivered layout `layout_V11_D96.json`; not drawn: VBAT_SYS, BAT_BANK_P1, VLOAD_SL, SL_VIN, CHG_BUS_A1 / A2 stubs |
+
+## R23.2 What still fails at D 96 (V11_D96), and why
+
+- `returns` (the big one, unchanged in kind from R22.5): the 14 mm charger trunk runs on the bottom under the cells' small-part zones (Yb 40..54), exactly
+  where the pack-node buses (top, entry lanes Yb 40..53) would need their bottom returns and where their ground via fields would stand (a via field goes
+  through every layer). Measured: the trunk must average 11.9 mm to reach the dock L Dc inside 3.88 mohm (81 mm of path), so it cannot be narrowed; no
+  other bottom band crosses the pack columns (fuse holders and headers are through-hole, the FET rows close the bottom to non-own buses). The bank
+  branches (drain row to bank lane) have no ground-field place within reach either (FET row, bank lane and bar parts abut). Ground-field sites in the
+  cells were NOT built: inside the trunk band they are useless, and the A cell has no depth left at D 96. Cure needs a layout decision: either the
+  trunk moves off the cell band (no free band found) or returns may end farther than 7 mm from a bus end (checker does not ask the 7 mm; my generator does).
+- `corridors` / `routes` / `balance`: VBAT_SYS, BAT_BANK_P1, VLOAD_SL, SL_VIN not drawn in T3b (T2 drew SL_VIN down the dock R / A1 gap and VBAT_SYS with
+  the switch turned 180, but then lost `fields`). The dock R / A1 gap (Xb 97.25..109.14) must carry SL_VIN (top), BAT_BANK_P1 (bottom), CHG_BUS_R
+  (bottom) and VLOAD_SL across it: over-full. VLOAD_PI 289 mm (detours round the cells).
+- `flow`: A1 / A2 charge diodes only reached by 0.5 mm small rails (the two 3.75 mm top stubs do not both fit the 7.78 mm between the PK_A1 and PK_A2
+  pads: side-by-side start squares refused, cause not found in time); Starlink chain not drawn; +5V_PI 3.14 / return 6.45 mohm (limit 2.0).
+- `shared nets`: I2C_A to the Pi cluster, SL_IMON, the BAT_BANK pieces.
+
+## R23.3 Changes this round (files)
+
+Module defs: `defs/b03_hub.py` (A front-end lane 6.5 mm / 12.6 A; bar bank lane 6.5 mm / 12.6 A, load exit 6.5 mm / 12.6 A), `defs/b04_ports.py`
+(dock front-end lane 6.5 / 12.6 A), `defs/b03_iso.py` (strips 6.5 mm / 12.6 A, entry lanes 7.8 mm, A zone +2.0 mm, A1 entry 16.1, A2 entry 13.0,
+dock entry 11.0 with order jp,tp,caps,ren; env overrides ISO_* for searches only), modules rebuilt (cluster_check PASS 390 / 390).
+New: `scripts/floorplan_gen_v11.py` (v10 untouched), `scripts/floorplan_final_svg.py` (owner drawing), `state/placement/layout_V11_D96.json`,
+`out/V11_D96_check.txt`, `out/seeded_faults_V11_D96.txt`, `out/FINAL_floorplan.svg` / `.png`, `state/placement/FINAL_HANDOFF.md`. Scratch: `out/tmp/r23/`.
+ASSUMED (no size from memory): none new; J1201 plug room and tail as round 22.
+
+## R23.4 Next session does first
+
+1. Decide the returns question above (trunk band vs pack returns); it decides whether D 96 can pass at all with this column stack.
+2. Dock R / A1 gap: switch turned 180 (T2: SL_VIN + VBAT_SYS drawn) and BAT_BANK_P1 / CHG_BUS_R / VLOAD_SL re-planned around it.
+3. A1 / A2 charge-diode stubs (debug the refused start squares with GEN_DEBUG=1).
+
+---
+
 # Packing, Round 22 (2 to 3 Dec 2026): netlist V6b -> V6c -> V6d (a0fccf1) -> V6e (working tree); generator V10; checker V8 unchanged. NO PASS. Best: D 96, 32 of 36 on V6d, 31 of 36 on the V6e working tree
 
 Status in one line: **`layout_V10_D96.json` passes 32 of 36 checks on netlist V6d (`out/V10_D96_check_V6d.txt`, the T10 run) and 31 of 36 on the V6e working tree as it stood at the final run (`out/V10_D96_check.txt`: `balance` fails only because V6e raised PK_A1 / PK_A2 to 19.1 A). All 15 required buses are drawn for the first time, placement is clean (humidity sensor solved), `pads`, `fields`, `routes`, `metal`, `inside` pass. Still failing: `corridors`, `returns`, `flow`, `shared nets` (and `balance` on V6e). No D passes, so no smaller D was passed either; D 94 / 92 placement blockers measured (R22.4). Nothing placed in KiCad. Not reviewed. Not committed. No checker file, limit, budget or seeded-fault script changed.**
