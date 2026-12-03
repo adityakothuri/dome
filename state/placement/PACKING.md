@@ -1,3 +1,36 @@
+# Packing, Round 26 (3 Dec 2026): smaller U (owner: no empty board, less protrusion). Generator V14, outline V7, checker V8 unchanged. D 89, 29 of 36
+
+Files: `scripts/floorplan_gen_v14.py` (copy of v13), `scripts/make_outline_v7.py` (copy of v6) -> `state/placement/outline_V7.json`, `state/placement/layout_V14_D89.json`, `out/V14_D89_check.txt`, `out/V14_floorplan.svg/.png`, `out/V14_seeded_faults.txt`. FINAL (V13 D95) files untouched. Trials in `out/tmp/r26/`. Option B (rectangle, Pi beside) was started and dropped by the owner; not kept.
+
+## What moved, why
+- D 95 -> 89. Limit of this stack: bank bar on top of the A cells, bar top 88.08 + 0.75 edge = 88.83. D 84 needs the bar (33 x 20.8) off the column tops; tried on paper: no place within reach of the four cell drains without 40 to 100 mm extra 12.6 A bank buses (balance would fail). Not built. Parts-only figure with the bar elsewhere: column tops 67.97 (dock cells) + hinge cut-out 8 + 0.75 = D 77 (needs enclosure rework).
+- Charger hangs from D - 8 as before (Yb 33.25..80.25); charger trunk JY 47 -> 44 to meet JP101 (the trunk still does not route at the start end: the charger rail falls back to 0.5 mm rails, see below).
+- Charger-rail parts down onto the dock R cell top (RLY 80.11 -> 68.2).
+- Panel button turned 90 onto the A2 / dock L cell tops (149.2, 68.0), under the D - 8 cut-outs; 20 to 35 mm from its lead point.
+- Outline V7 = V6 trimmed: right strip (Xb -10..0, Yb 24..70) removed; right leg Yb -60 -> -38 and narrowed to Xb 20 below Yb -10; left strip upper part Xb 184 -> 178. Left leg, PV overhang / corner cut, all notches, all plug edges, J1001 and the five lower-edge headers unchanged.
+- Posts 14 -> 5 (owner: 4 to 6): S3 (170.0, D-11.5 = 77.5) top left, S4 (40.0, D-3.5 = 85.5) top right, S13 (105.09, 29.5) plug row, S8 (16.0, -33.0) right leg foot (22 mm from J201), S9 (150.5, -56.5) left leg foot (24 mm from J1001).
+
+## Numbers
+| | FINAL (V13 D95) | V14 D89 |
+|---|---|---|
+| overall bbox | Xb -22..190, Yb -60..95 (212 x 155) | Xb -22..190, Yb -60..89 (212 x 149) |
+| board area | 22 184 mm2 | 19 355 mm2 (-12.8 %) |
+| top-box fill | 56.1 % | 64.3 % |
+| posts | 14 | 5 |
+| reach | 44.9 mm | 71.8 mm at (184, 7) (rule relaxed by the owner, overnight/STATE.md) |
+| checks | 32 / 36 | 29 / 36 |
+
+## Check results (out/V14_D89_check.txt)
+PASS: modules, depth, inside, overlap, stretch, screws, rests, pedestal, lid blocks, bosses, access, under, ground, zones, leads, under bus, quiet lanes, spacing, channels, metal, posts, under parts, lid steps, pads, lanes, balance (A1 / A2 share 55.9 %, was 59.5), heights, isolation, underside.
+FAIL: reach (relaxed rule), corridors / returns / flow / shared nets (routing items, open in FINAL too), fields, routes.
+Worse than FINAL (all bus routing, not placement): SL_VIN not drawn (its way under the dock R front end is taken by VLOAD_SL, which now runs down the dock R / A1 gap: VLOAD_SL itself is 4.0 mm wide now, was 2.5); charger trunk not drawn (CHG_BUS reaches the cells by 0.5 mm rails); `fields`: VLOAD_SL and the GND_BANKL returns end at the bar with no via-field place (FINAL used the band above the bar, gone at D 89); `routes`: CHG_REGN lane does not reach the charger. These are the next session's first job (bus pass at D 89), or D 95 placement must be kept for routing.
+Seeded faults (scripts/pack_seed_faults_v8.py): 5 of 5 caught.
+
+## Enclosure changes needed
+Top edge, notches and top posts at D 89 (inside the old 84..98 range); right strip gone; right leg ends at Yb -38 and is Xb -16..20 below Yb -10; left strip upper part ends at Xb 178; posts: only the 5 above (S8 new place, S3 at D - 11.5, the rest dropped).
+
+---
+
 # Packing, Round 25 (3 Dec 2026): D 95 (coordinator's choice); generator V13; checker V8 unchanged. Starlink switch moved beside the Starlink header group. FINAL: 32 of 36
 
 Status in one line: **`state/placement/layout_FINAL.json` (= `layout_V13_D95.json`, `scripts/floorplan_gen_v13.py 95`) passes 32 of 36 (`out/FINAL_check.txt`): every placement check PASS, `balance` and `routes` now PASS, failing `corridors`, `returns`, `flow`, `shared nets` (round 24: 30 / 36, those four plus `balance`, `routes`). Every required bus is drawn (round 24 at D 95 lacked VBAT_SYS, BAT_BANK_P1, VLOAD_SL). Seeded faults V8 5 / 5 (`out/FINAL_seeded_faults.txt`). Drawing `out/FINAL_floorplan.svg` / `.png` (round 24's D 96 drawing kept as `out/FINAL_floorplan_V12_D96.*`, D 95 as `out/FINAL_floorplan_D95.*`). Nothing placed in KiCad. Not reviewed. Not committed. No checker file, limit, budget or seeded-fault script changed.**

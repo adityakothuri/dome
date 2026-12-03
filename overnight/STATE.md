@@ -55,7 +55,7 @@ Re-read this file and the plan below at the start of every loop.
 - N-2: Netlist block edits are made on this branch only, as proposals. `main` keeps the netlist as it was. Merging the branch is the approval. D-022 already lists the B12 change as a to-do from Adi's own decision.
 
 ## Rule changes for Adi to review
-(none so far)
+- 3 Dec 2026, round 26 (floorplan V14): screw-post reach. SCREW_REACH = 45 mm (scripts/floorplan_pack.py, BOARD_SHAPE_REQUIREMENTS.md section 5) was the board side's own over-strict rule. Owner relaxed it: 4 to 6 posts (one per leg foot, top corners, one beside the plug row), no posts added to meet 45 mm. The checker constant is NOT edited, so `reach` FAILS by design: V14 D89 with 5 posts reaches 71.8 mm (furthest point Xb 184, Yb 7, lower left strip). Justification: 1.6 mm FR4 carried by the posts plus the 3 rests, posts kept beside the plug row (S13) and at each leg foot within 25 mm of J201 / J1001 to take plug insertion force.
 
 ## UNVERIFIED values
 - R1226 0603 voltage rating at the 26 V clamp (no file).
