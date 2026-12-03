@@ -1,3 +1,44 @@
+# Packing, Round 24 (3 Dec 2026): smaller D; generator V12; checker V8 unchanged. D 94 NO. D 95 = D 96 standard (30 of 36). Delivered: D 96, V12
+
+Status in one line: **D 94 cannot reach the D 96 standard with these modules; D 95 can (`state/placement/layout_V12_D95.json`, `out/V12_D95_check.txt`, 30 / 36, every placement check PASS, same six bus / lane checks failing, seeded faults 5 / 5). Delivered final stays at D 96 as the task asks: `state/placement/layout_V12_D96.json` (`out/V12_D96_check.txt`, 30 / 36, seeded faults 5 / 5) = V11 plus full-width charger feed to the A1 / A2 charge diodes (CRITIC 2026-12-03_plan_freeze H1). Nothing placed in KiCad. Not reviewed. Not committed. No checker file, limit, budget or seeded-fault script changed.**
+
+What blocks D 94 (two lines):
+- Post S5 must stay within 5 mm of (118, D - 3.5) (`screws`), and every place in that circle is 0.42 mm too close to the bank bar at D 94 (PV-voltage pads R603 / C603 under 3 mm creepage, `metal`; head over the bar's 'vload' exit lane, `lanes`): the bar top must come down from 87.78 to about 87.36.
+- The bar cannot come down: it sits on the A2 cell, which sits on the A2 front end at Yb 26.25, the lowest place where PORT2 (6.25 mm, 12 A) still passes under fuse holder F321 (A2 front end at 26.0 / 25.75 / 25.5: PORT2 not drawn); the cure is a module change (bar 'vload' exit / R603 group, or A2 cell or front end 0.5 mm shorter), not placement.
+
+## R24.1 Trials (checker V8 = 36 checks; files `out/tmp/r24/chk_<trial>.txt`, `gen_<trial>.txt`, `layout_<trial>.json`; S5 sweep `s5sweep` = every S5 point within 5 mm on a 0.25 mm grid against the PV pads (3 mm + head 3.25), part courtyards (3.25) and module lanes (3.25))
+
+| # | D | Change (one cause) | Pass / fail |
+|---|---|---|---|
+| P0 | 94 | V11 arrangement, placement only | `inside` (button 0.55 mm), `overlap` (charger on the dock R front end 3.8 x 1.5 mm), `metal` (S5 1.02 mm from R603), `lanes` (S5 in the bar's 'vload' lane). The bar is no longer in the notch (round 23) |
+| P1 | 94 | dock R front end + cell 3.8 mm toward A1 (P1F 75.15) with the dock R HEADER LEFT where it was (P1H 71.55: no lower-edge stretch problem, PORT1 jogs 3.8 mm); button Yb 70.95; S5 to Xb 123 | `inside`, `overlap` PASS; `metal` (S5 2.29 mm from R603), `lanes` (S5 in 'vload') |
+| P2 | 94 | S5 at Xb 129 / 130 / 131.5 (clear of everything) | `screws`: more than 5 mm from the enclosure's position |
+| sweep | 94 | S5 best place in the 5 mm circle, V11 stack | -0.83 mm (lane) at (123, 90.5) |
+| sweep | 94 | cells on the front ends with no gap (CYC 39.7, CYG 0), A2 front end at FY (IN2DY 0) | +0.13 mm at (123, 90.5): placement would pass |
+| T1 | 94 | full run of that: P1 + CYC 39.7, CYG 0, IN2DY 0, S5 (123, 90.5) | 28 / 8: `inside` (dock L cell into the left-strip gap: its floor must stay at 40.45, new tunable P2Y) and PORT2 NOT DRAWN |
+| S1_* | 94 | stage-1 bus runs, A2 front end IN2DY 0 / 0.25 / 0.5 / 0.75 | PORT2 drawn only at 0.75 (A2 front end at Yb 26.25, as round 22 T10 found) |
+| sweep | 94 | S5 best with IN2DY 0.75 (A2 cell 40.45, bar top 87.78), S5 up to Yb 90.75 (keep-out inside the top edge) | **-0.42 mm** (R603 creepage) at (122.75, 90.75): D 94 blocked |
+| sweep | 95 | V11 stack, P1, S5 in its circle | +0.17 mm at (122.75, 91.75) |
+| D95a | 95 | P1F 75.15, P1H 71.55, S5 (122.75, 91.75), V11 stack | **30 / 6** (corridors, returns, flow, shared nets, balance, routes): every placement check PASS; SL_VIN drawn (it is not at D 96) |
+| C1..C3 | 96 | stage 1: A1 / A2 charger stubs (H1). Probe of the router raster: a 3.75 mm top square is free only at Xb 129.25..130.5, Yb 64.5..65 (A1) and Xb 131.5..132.75, Yb 62.5 (A2); the old junction (131.0) was not inside either square's reach; with A2 0.25 mm further left both fit, edge to edge at Xb 131.125 | C2: A2 drawn, A1 refused (the router treats the A2 stub's own copper as blocking) |
+| C4 / C4f | 96 | A2 cell 0.25 mm toward dock L (A2X 133.09, GAP2 3.35), stubs A1SX 129.25 / A2SX 133.0, junction (131.125, 63.5), A1 stub may touch the A2 stub (`same_ok`) | **30 / 6**: CHG_BUS_A1 (127.375..131.125 x 62.875..66.625) and CHG_BUS_A2 (131.125..134.875 x 60.625..64.375) drawn 3.75 mm, touching, on a 9-via field F05: no A1 / A2 item left in `flow`; cost: the A2 / dock L gap 0.25 mm narrower, CHG_BUS_P2 5 mm (was 6), dock L charger rail 4.03 mohm (V11 3.89, limit 3.88; both fail) |
+| D95c | 95 | D95a + the C4 stubs | 30 / 6 (as D95a), stubs drawn |
+
+## R24.2 Result
+
+- `state/placement/layout_V12_D96.json` (delivered, `scripts/floorplan_gen_v12.py 96`): 30 / 36, `out/V12_D96_check.txt`, seeded faults `out/seeded_faults_V12_D96.txt` 5 / 5, drawing `out/FINAL_floorplan.svg` / `.png` (round 23's V11 drawing kept as `out/FINAL_floorplan_V11_D96.*`). Not drawn: VBAT_SYS, BAT_BANK_P1, VLOAD_SL, SL_VIN.
+- `state/placement/layout_V12_D95.json` (candidate, `scripts/floorplan_gen_v12.py 95 --P1F 75.15 --P1H 71.55 --S5X 122.75 --S5Y 91.75`): 30 / 36, `out/V12_D95_check.txt`, `out/seeded_faults_V12_D95.txt` 5 / 5, drawing `out/FINAL_floorplan_D95.svg` / `.png`. Not drawn: VBAT_SYS, BAT_BANK_P1, VLOAD_SL. Post moves against the outline file: S5 4.77 mm (to (122.75, 91.75)), S1 0.7, S11 4.9, S13 0.4 (as D 96). Dock R front end, cell, and so the dock R / A1 gap, 3.8 mm narrower (Xb 101.05..109.14 at the cells).
+- Copper weight: the checker's width and resistance tables are 1 oz only (`pack_checks7.TW`, `pack_checks6` mohm, `floorplan_pack.REQUIRED`: no copper-weight input). Drawn widths kept at the 1 oz figures; at 2 oz (decided) they are about twice what is needed.
+- Not done (time box): the four gap buses (SL_VIN, BAT_BANK_P1, VLOAD_SL, CHG_BUS_R in the dock R / A1 gap). They do not fit as the generator draws them (three of four missing at D 96, two of four plus VBAT_SYS at D 95), which per the freeze review means moving the Starlink switch beside J1201. Not tried.
+
+## R24.3 Next session does first
+
+1. Owner / coordinator: D 95 or D 96 (D 95 is 1 mm shorter, same check result; S5 moves 4.77 mm).
+2. Starlink switch beside J1201 (freeze review fix 1), then the four gap buses as reserved corridors.
+3. D 94 only with a module change: bank bar 'vload' exit and R603 / C603 group 0.5 mm lower, or the A2 cell / front end 0.5 mm shorter.
+
+---
+
 # Packing, Round 23 (3 Dec 2026): netlist V6f (HEAD 9fe0dae, 390 parts); generator V11; checker V8 unchanged. NO PASS. Best: D 96, 30 of 36
 
 Status in one line: **`state/placement/layout_V11_D96.json` passes 30 of 36 on V6f (`out/V11_D96_check.txt`; round 22's layout gave 31 on V6f only because its pack buses were typed at the old currents: with every pack-node / bank bus at the V6f 12.6 A (6.5 mm) `balance` and the width items of `flow` are met). Every placement check passes. Failing: corridors, returns, flow, shared nets, balance, routes. No smaller D tried (none passes). Seeded faults V8 5 / 5 caught. Nothing placed in KiCad. Not reviewed. Not committed. No checker file, limit, budget or seeded-fault script changed. Handoff: `state/placement/FINAL_HANDOFF.md`; drawing `out/FINAL_floorplan.svg` / `.png`.**

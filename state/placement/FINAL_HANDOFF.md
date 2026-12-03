@@ -1,22 +1,28 @@
-# Floorplan handoff to the enclosure session, round 23 (3 Dec 2026)
+# Floorplan handoff to the enclosure session, round 24 (3 Dec 2026)
 
-**Status: NOT A PASSING LAYOUT.** No band depth passes all 36 checks of checker V8. This is the best layout of round 23, the plan frozen for the
-owner's morning review: `state/placement/layout_V11_D96.json` (generator `scripts/floorplan_gen_v11.py`, netlist V6f at 9fe0dae, 390 parts).
-Check: `out/V11_D96_check.txt` = **30 of 36**. Every placement check passes (inside, overlap, stretch, screws, reach, rests, pedestal, lid blocks, bosses,
-access, metal, posts, heights, isolation, underside...). Failing: `corridors`, `returns`, `flow`, `shared nets`, `balance`, `routes` (bus and lane checks:
-exact lines in the check file and in `state/placement/PACKING.md` "Round 23"). Positions below may still move when those are solved. Drawing for the owner:
-`out/FINAL_floorplan.svg` / `out/FINAL_floorplan.png`. Seeded faults of checker V8 on this layout: 5 of 5 caught (`out/seeded_faults_V11_D96.txt`).
+**Status: NOT A PASSING LAYOUT.** No band depth passes all 36 checks of checker V8. Delivered plan: `state/placement/layout_V12_D96.json`
+(generator `scripts/floorplan_gen_v12.py 96`, netlist V6f, 390 parts). Check: `out/V12_D96_check.txt` = **30 of 36**. Every placement check passes
+(inside, overlap, stretch, screws, reach, rests, pedestal, lid blocks, bosses, access, zones, metal, posts, heights, isolation, underside...).
+Failing: `corridors`, `returns`, `flow`, `shared nets`, `balance`, `routes` (bus and lane checks; see "Routing items" below and `state/placement/PACKING.md`
+"Round 24"). Drawing for the owner: `out/FINAL_floorplan.svg` / `.png` (round 23's V11 drawing: `out/FINAL_floorplan_V11_D96.*`).
+Seeded faults of checker V8 on this layout: 5 of 5 caught (`out/seeded_faults_V12_D96.txt`).
+Change against round 23 (V11): the A2 cell moved 0.25 mm toward dock L (Xb 133.09..153.09) so that the charger feed to the A1 and A2 charge diodes is
+drawn at full width (two 3.75 mm top stubs touching on a 9-via field at (131.125, 63.5); was 0.5 mm: freeze review H1). Nothing else moved.
 
 Frame: Xb / Yb in mm as in `outline_V6.json` (Yb 0 = band lower edge, band top = D, boss / hinge notches at D - 8). Mating = where the plug comes from.
 
 ## Band depth
 
-**D = 96** (unchanged from rounds 21 and 22). Smaller D was NOT tried: the task allows a smaller D only after a passing one, and none passes.
-What the stack is now at D 96 (A columns): header 0..25.25, front end 25.5..39.7, cell 40.45..66.97 (A2 40.75..67.27), bank bar 67.27..88.08.
-The cells grew for V6f (pack nodes 12.6 A: 6.5 mm strips and 7.8 mm entry lanes; A cell 23.7 -> 26.5 mm deep, dock 26.9 -> 27.5); the bar shrank
-22.6 -> 20.8 mm (bank lane 8.3 -> 6.5 mm for BAT_BANK 12.6 A). The bar now stands at Xb 104.85..137.85, clear of the boss notch (Xb 138.6..149),
-so its top (88.1) may exceed D - 8. For D 94 the bar top must come under 89.25 - 2 = 87.25 near post S5 (keep-out) and the stack must lose about 1 mm;
-for D 92 and below about 3 mm or more (bar beside the bank lane or cell small parts on the underside: not tried this round).
+**D = 96 delivered.** D 94 does NOT reach this standard; **D 95 does** (candidate, not adopted: owner's call).
+- D 94 blocker: post S5 must stay within 5 mm of (118, D - 3.5), and every place in that circle is 0.42 mm too close to the bank bar (PV-voltage pads
+  R603 / C603 under 3 mm creepage; head over the bar's load exit lane). The bar cannot come lower: it sits on the A2 cell, which sits on the A2 front
+  end at Yb 26.25, the lowest place where the 6.25 mm PORT2 strip still passes under fuse holder F321. Needs a module change (bar load-exit / R603 group
+  or the A2 cell / front end 0.5 mm shorter).
+- D 95 candidate: `state/placement/layout_V12_D95.json` (`scripts/floorplan_gen_v12.py 95 --P1F 75.15 --P1H 71.55 --S5X 122.75 --S5Y 91.75`),
+  `out/V12_D95_check.txt` 30 of 36 (same six failing, every placement check passes), seeded faults 5 / 5 (`out/seeded_faults_V12_D95.txt`), drawing
+  `out/FINAL_floorplan_D95.svg` / `.png`. Differences from D 96: dock R front end and cell 3.8 mm toward A1 (front end Xb 75.15..95.45, cell
+  81.05..101.05; the dock R header J401 stays at 71.55..77.95, PORT1 jogs 3.8 mm), post S5 moved 4.77 mm to (122.75, 91.75).
+Stack at D 96 (A columns): header 0..25.25, front end 25.5..39.7, cell 40.45..66.97 (A2 40.75..67.27), bank bar 67.27..88.08.
 
 ## Connectors
 
@@ -57,5 +63,21 @@ None. Nothing is placed under the board (`underside` PASS: 0 parts). Bottom copp
 
 Switch b12_switch: Xb 75.20..95.31, Yb 68.27..79.86 (was 74.0..85.6). Charger-rail parts b01_rail: Xb 93.10..104.60, Yb 80.11..93.21 (was 95.4..108.5 x 73.7..85.2;
 parts up to 1.2 mm). Bank bar: Xb 104.85..137.85, Yb 67.27..88.08 (was 108.5..141.5 x 64.3..86.9). Cells: P1 77.25..97.25, A1 109.14..129.14,
-A2 132.84..152.84, P2 156.44..176.44 (Yb 40.45..67.97 / 66.97 / 67.27). Dock L front end 150.54..170.84 x 25.5..39.7. Every part above 5 mm is still
+A2 133.09..153.09 (round 24; was 132.84), P2 156.44..176.44 (Yb 40.45..67.97 / 66.97 / 67.27). Dock L front end 150.54..170.84 x 25.5..39.7. Every part above 5 mm is still
 the four fuse holders (15.0 mm), the charger polymers (12 mm) and the headers.
+
+
+## Copper weight
+
+Outer copper is 2 oz (decided, freeze review). The checker's width and resistance tables are 1 oz only (no copper-weight input), so the drawn widths
+are kept at the 1 oz figures: at 2 oz they are about twice what is needed.
+
+## Routing items (not floorplan blocks; inner 1 is solid ground)
+
+- `returns`: the checker's strip-return model (a ground strip and via field within 7 mm of each bus end). With a solid inner-1 plane the returns are
+  the plane; the review asks for plane rules in its place (freeze review M5).
+- `balance`, `routes`: BAT_BANK_P1 (dock R drains to the bar), VBAT_SYS and VLOAD_SL not drawn, so BAT_BANK / VBAT_SYS / VLOAD are in two pieces.
+- `shared nets`: I2C_A to the Pi cluster, SL_IMON, BAT_BANK pieces (signal lanes; `channels` passes).
+- `corridors` / `flow` (Starlink chain, +5V_PI 3.14 mohm, VLOAD_PI 289 mm, dock L charger 4.03 mohm against 3.88: V11 had 3.89; the 0.25 mm narrower A2 / dock L gap left CHG_BUS_P2 5 mm instead of 6): SL_VIN, BAT_BANK_P1, VLOAD_SL
+  not drawn through the dock R / A1 gap (Xb 97.25..109.14). Per the freeze review the four gap buses (SL_VIN, BAT_BANK_P1, VLOAD_SL, CHG_BUS_R) should be
+  reserved corridors, and since they do not all fit as drawn, the Starlink switch should move beside J1201. NOT done in round 24 (time box): open.
