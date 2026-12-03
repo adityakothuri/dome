@@ -25,7 +25,7 @@ Set `POWER_OFF_ON_HALT=1` and an RTC wake alarm before every halt; write the cha
 
 ## Exceptions to sign (re-checked 3 Dec 2026 on netlist V7 with the calcs re-run; my pick in brackets)
 Each line: what stays, the number, and why it is not designed out simply.
-1. **My picks, not yours:** D-031 to D-037 (stack-up, dock switch, V7 cuts incl. the isolator you had kept, Pi set point, parts, R109 pair). Your cuts D-029 / D-030 reached me relayed. Only you can sign them. **[confirm]**
+1. **My picks, not yours:** D-031 to D-038 (stack-up, dock switch, V7 cuts incl. the isolator you had kept, Pi set point and harness re-pin, parts, R109 pair). Your cuts D-029 / D-030 reached me relayed. Only you can sign them. **[confirm]**
 2. **Pi 5 V is on whenever the bank is above 11.85 V** (off below 10.44 V). The Pi's RTC alarm can only wake a powered Pi; switching it off needs a second controller (cut in D-029). **[accept]**
 3. **A Pi that halts without setting its alarm stays off until the button is pressed.** The fix is a hardware wake timer, a new block you cut. **[accept]**
 4. **Docks charge only while the Pi is awake; their 0 to 45 C limit is Pi software** reading the wing NTC (the switch now really blocks when off). A Pi hung with the line high keeps charging. A hardware temperature gate per dock is a new comparator block. **[accept]**
@@ -40,13 +40,15 @@ Each line: what stays, the number, and why it is not designed out simply.
 13. **One A pack too hot, too cold or unplugged pauses charging for all packs.** The charger has one temperature input. **[accept]**
 14. **Standby draw about 0.66 to 1.04 mA** (mostly the eight discharge-diode controllers). They are the pack isolation. **[accept]**
 15. **With the Pi always on and the dish on the spec's schedule the station does not survive dull days:** the Pi and dish must run on a schedule. That is energy, not circuitry. **[accept]**
-16. **Pi 5 V set at 5.166 V (D-037), 51 mV over PWR-007's 5.1 V +2 % in the top corner.** This replaces the old under-voltage exception: the Pi now gets 4.871 V or more at 5 A (flag 4.86 V) and 5.240 V at most with no load (ceiling 5.25 V). Both cannot hold inside 5.1 V +/-2 %: the buck's own +/-1.5 % and 0.2 V of harness drop do not fit, and it has no remote sense. PWR-018 allows the raise. **[accept]**
-17. **Charger voltage is +/-0.7 % (chip +/-0.5 % plus resistors), not PWR-002's +/-0.5 %:** hold 13.38 to 13.57 V, absorb 14.11 to 14.32 V. No resistor gets under the chip's own +/-0.5 %. **[accept]**
-18. **Solar-side capacitors at 87 % of rating in a full 57.5 A surge clamp (polymers) and 52 % at the 52 V cold open-circuit voltage (ceramics)**, over the 80 % / 50 % rules; the full pulse also tops the charger's 85 V rating. Inside 80 % up to a 38 A surge (`calcs/pv_input.md` 2). The clamp cannot go lower: the TVS must stand off the 52 V cold Voc. **[accept]**
-19. **LED-ring resistors R1701 / R1702 wait for the PV0 button datasheet** (footprints drawn, values at bring-up). **[accept]**
-20. **32 rule findings stay open, each one of the items above:** charger voltage 2 (17), Pi set point 1 (16), solar capacitors 18 (18), LED values 2 (19), plug ratings 3 (7, 12), standard capacitors 6 groups (9). **[accept]**
+16. **Charger voltage is +/-0.7 % (chip +/-0.5 % plus resistors), not PWR-002's +/-0.5 %:** hold 13.38 to 13.57 V, absorb 14.11 to 14.32 V. No resistor gets under the chip's own +/-0.5 %. **[accept]**
+17. **Solar-side capacitors at 87 % of rating in a full 57.5 A surge clamp (polymers) and 52 % at the 52 V cold open-circuit voltage (ceramics)**, over the 80 % / 50 % rules; the full pulse also tops the charger's 85 V rating. Inside 80 % up to a 38 A surge (`calcs/pv_input.md` 2). The clamp cannot go lower: the TVS must stand off the 52 V cold Voc. **[accept]**
+18. **LED-ring resistors R1701 / R1702 wait for the PV0 button datasheet** (footprints drawn, values at bring-up). **[accept]**
+19. **31 rule findings stay open, each one of the items above:** charger voltage 2 (16), solar capacitors 18 (17), LED values 2 (18), plug ratings 3 (7, 12), standard capacitors 6 groups (9). (The 32nd, the Pi divider against PWR-007, is the requirement conflict below.) **[accept]**
 
-Removed in this check: none of the 20 became untrue in V7. Changed: 6 (now 12 to 17 A, from the re-run), 7 (dock headers hold the fuse), 10 (replacement searched), 16 (under-voltage fixed, PWR-007 overshoot instead), 20 (31 -> 32 findings).
+Removed in this check: the Pi under-voltage exception (fixed, D-038: 4.880 V worst at 5 A, 5.232 V max, 18 mV each side). Changed: 6 (now 12 to 17 A, from the re-run), 7 (dock headers hold the fuse), 10 (replacement searched). **19 exceptions.**
+
+## Requirement conflict for you to rule (not an exception)
+**PWR-007 (5.1 V +/-2 % at the buck) cannot hold together with the Pi's own 4.86 V floor:** the harness drops up to 0.19 V, so 4.998 V at the buck is 4.81 V at the Pi. The Pi's limits govern (PWR-018 already allows the raise). Proposed text in DECISIONS D-038: "at the Pi's header pins, at least 4.86 V at 5 A and at most 5.25 V at no load, worst case; buck band within +/-2 % of its set point". **[approve the new PWR-007 text]**
 
 ## Buy now (you place every order)
 - **Infineon BTG7016A-1EPW, at least 15** (only 70 in stock at JLC).

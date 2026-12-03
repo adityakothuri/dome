@@ -163,7 +163,7 @@ PI_DESIGN = 5.0   # A, the Pi's design load (SPEC 1.3; pi_rail.md section 2.1). 
 PI_TYPED = ni("+5V_PI")
 N_5V = sum(1 for p in NETS["+5V_PI"]["pins"] if str(p).startswith("J1001."))
 N_GND_J1001 = sum(1 for p in NETS["GND"]["pins"] if str(p).startswith("J1001."))
-check("J1001 carries +5 V on 2 circuits and GND on 4 (V6g: one wire per Pi 5 V header pin, ARCHITECTURE_V6.md Pi harness; V6e 4 and 4, V6d 2 and 3)", N_5V == 2 and N_GND_J1001 == 4)
+check("J1001 carries +5 V on 2 circuits and GND on 6 (V7 calcs D-038: six GND for the Pi drop; V6g 2 and 4, V6e 4 and 4, V6d 2 and 3)", N_5V == 2 and N_GND_J1001 == 6)
 # AudioMoth: TPS2553 IOS max with resistor tolerance (AM_VBUS note)
 AM_IOS = float(re.search(r"\(([0-9]+) mA\)", NETS["AM_VBUS"]["note"]).group(1)) / 1000.0
 # Charger: pin ceiling from R114 (bq25756.md KICHG 48 / 50 / 52, p.8), Pi register ceiling (energy_v6.md), defect bound, input limit

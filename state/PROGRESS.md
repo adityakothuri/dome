@@ -188,3 +188,9 @@ Checks: intent_check PASS (364 parts, 340 fitted, 163 nets); intent_rules 32 fin
 Critic: none on this pass (no subagents, as instructed). Owed: pcb-critic on D-036, D-037 and the three calcs.
 Honest gaps: Pi-end harness contact 20 mohm ASSUMED (the Pi margin, 9 mV, rests on it); L1001 verdict rests on an assumed thermal resistance; energy_v6.py and idle_budget.py not re-run on V7.
 Next: (1) floorplan agent takes `state/calcs/bus_widths_v7.md` (bank 2.0 mm per side doubled; Pi 5 V buck-to-J1001 at most 2 mohm each way); (2) pcb-critic on D-036 / D-037 and the calcs; (3) re-run energy_v6.py, idle_budget.py on V7; (4) Adi signs PLAN.md (Gate 1).
+
+### Calcs V7, follow-up (3 Dec 2026, coordinator)
+- D-038: J1001 six GND (9, 19 GND; +5 V on 10, 20), R1020 909 R: Pi pins 4.880 V worst at 5 A, 5.232 V max (18 / 18 mV, centred). D-037's value and 12.7 A net retype undone (bank back to 12.6 A).
+- PWR-007 recorded as a requirement conflict with proposed text (D-038), removed from the exceptions (now 19). Board-end contact VERIFIED (Micro-Fit p.12, 15 mohm); Pi end UNVERIFIED, bound 25 mohm.
+- ARCHITECTURE_V7 J1001 table; seeds S05c, V6d7, V6e3, V6p re-targeted; rules.yaml R5 J1001 row.
+Next first: floorplan agent: J1001 now has no empty circuit (harness: 20 wires); then pcb-critic on D-036 to D-038.

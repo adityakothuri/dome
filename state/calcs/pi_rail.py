@@ -397,8 +397,8 @@ N5_V7 = sum(1 for q in _N["+5V_PI"]["pins"] if str(q).startswith("J1001."))
 NG_V7 = sum(1 for q in _N["GND"]["pins"] if str(q).startswith("J1001."))
 AWG_V7 = int(_re.search(r"([0-9]+) AWG", _C["J1001"]["value"]).group(1))      # J1001 value: 22 AWG (the largest the Pi-end C-Grid III terminal takes, V6g)
 OHM_PER_M_V7 = 1.7241e-8 / (math.pi * (0.127e-3 * 92 ** ((36 - AWG_V7) / 39)) ** 2 / 4) * 1e3   # same physical rule as section 2
-if (N5_V7, NG_V7, AWG_V7) != (2, 4, 22):
-    print("STOP: section 3a expects the V7 harness (2 x +5 V, 4 x GND, 22 AWG) from the netlist; got", N5_V7, NG_V7, AWG_V7); sys.exit(1)
+if (N5_V7, NG_V7, AWG_V7) != (2, 6, 22):
+    print("STOP: section 3a expects the V7 calcs harness (2 x +5 V, 6 x GND, 22 AWG, D-038) from the netlist; got", N5_V7, NG_V7, AWG_V7); sys.exit(1)
 # Board end, Micro-Fit 3.0: low-level contact resistance 10 mohm maximum initial (wire not included) + wire termination 5 mohm maximum initial
 # (refs/datasheets/txt/molex_ps-43045-001_microfit.txt, section 6.1 items 1 and 2, p.12). V7 calcs uses the DATASHEET maximum (15 mohm) as the
 # worst case; section 2 used 10 mohm ASSUMED and showed 15 mohm only as a sensitivity row.
@@ -432,57 +432,53 @@ def band_v7(r1020):
 
 PWR007 = (5.1 * 0.98, 5.1 * 1.02)
 E96 = sorted({round(v * m, 6) for v in series(96) for m in (10.0, 100.0, 1000.0)})
-dw4, dt4 = drop_v7(N5_V7, NG_V7, 1), drop_v7(N5_V7, NG_V7, 0)
-dw6 = drop_v7(N5_V7, 6, 1)
-r_top = max(r for r in E96 if band_v7(r)[2] <= PWR007[1])                       # top of PWR-007
+dw6, dt6 = drop_v7(N5_V7, NG_V7, 1), drop_v7(N5_V7, NG_V7, 0)       # netlist: six GND (D-038)
+dw4 = drop_v7(N5_V7, 4, 1)                                          # before D-038: four GND
+
+
+def _m(r, dw):
+    return band_v7(r)[0] - dw - PI_FLOOR, PI_CEIL - band_v7(r)[2] + VAK_REG[0]
+
+
 def _bal(dw):
-    """E96 R1020 (100 R to 2 k) with the largest smaller margin to the 4.86 V floor at 5 A (worst) and the 5.25 V ceiling at no load."""
-    return max((r for r in E96 if 100.0 <= r <= 2000.0), key=lambda r: min(band_v7(r)[0] - dw - PI_FLOOR, PI_CEIL - band_v7(r)[2] + VAK_REG[0]))
+    """E96 R1020 (100 R to 2 k) centred in the Pi's window: the largest smaller margin to 4.86 V (5 A, worst) and 5.25 V (no load, max)."""
+    return max((r for r in E96 if 100.0 <= r <= 2000.0), key=lambda r: min(_m(r, dw)))
 
 
-r_pick = _bal(dw4)        # netlist harness
-r_pick6 = _bal(dw6)       # six GND circuits
-r_min = min(r for r in E96 if band_v7(r)[0] - dw4 >= PI_FLOOR)                   # smallest raise that clears 4.86 V
-OPT_V7 = [("V7 as drawn (D-034): R1020 100 R", 100.0, dw4, "netlist harness: 2 x +5 V, 4 x GND"),
-          (f"1. set point at the top of PWR-007: R1020 {fmt(r_top)}", r_top, dw4, "netlist harness"),
-          (f"3. six GND circuits (+5 V on 10 / 20, GND on 9 / 19) and R1020 {fmt(r_top)}", r_top, dw6, "re-pinned harness: 2 x +5 V, 6 x GND"),
-          (f"smallest raise that clears 4.86 V: R1020 {fmt(r_min)}", r_min, dw4, "netlist harness"),
-          (f"PICK: set point raised, margins balanced: R1020 {fmt(r_pick)}", r_pick, dw4, "netlist harness"),
-          (f"3 + raise, margins balanced: six GND circuits and R1020 {fmt(r_pick6)}", r_pick6, dw6, "re-pinned harness")]
-P("### 3a. V7 calcs (3 Dec 2026): the Pi's 4.86 V flag at 5 A, closed by the set point (DECISIONS D-037, agent's pick)\n")
-P("Sections 2 and 3 keep the V6 harness model as history (20 AWG, 3 GND circuits, board-end contact 10 mohm ASSUMED, R6 without R1004). "
-  f"**This section is current.** Harness READ from the netlist: J1001 carries +5 V on {N5_V7} circuits and GND on {NG_V7}, {AWG_V7} AWG ({OHM_PER_M_V7:.1f} mohm/m, the section 2 rule). "
-  f"Board-end contact = the Micro-Fit maximum initial, 10 mohm contact + 5 mohm wire termination (molex_ps-43045-001_microfit.txt section 6.1 items 1, 2, p.12): **{RCB_V7[1]*1e3:.0f} mohm**, not the 10 mohm ASSUMED before. "
-  f"Pi-end socket {RCP_V7[1]*1e3:.0f} mohm max **ASSUMED (no C-Grid III sheet on file: UNVERIFIED)**; board copper {RPCB_V7[1]*1e3:.0f} mohm each way ASSUMED; JP1002 {R_LINK[1]*1e3:.2f} mohm; ideal-diode drop {VAK_REG[2]*1e3:.0f} mV max (LM74700 p.6). "
-  f"Divider: R1002 75.0 k + R1004 {R1004_V:g} R (in the chain, rules.yaml R4) + R1020 over R1003 10.0 k; VFB {VFB_FULL[0]} to {VFB_FULL[2]} V (p.5).\n")
-P(f"Drop at 5 A, worst (100 mm, 60 C, maximum contacts): **{dw4*1e3:.0f} mV** with the netlist harness (typical {dt4*1e3:.0f} mV); {dw6*1e3:.0f} mV with six GND circuits.\n")
-P("**What each option of the owner's brief can do:**\n")
-P(f"- **1. Raise within PWR-007 with a tighter divider: cannot reach 4.86 V.** The divider is already 0.1 % (R1020 1 % moves the output by about 0.01 %); the band is set by VFB, +/-1.5 % over temperature (tps56837.md p.5), which no resistor tightens. "
-  f"The highest set point inside 5.1 V +2 % (5.202 V) is R1020 = {fmt(r_top)}: header {band_v7(r_top)[0]-dw4:.3f} V worst at 5 A.")
-P("- **2. Remote sense: the TPS56837 has none.** Its only feedback input is FB (pin 2, tps56837.md pin table, p.3); a sense wire to the divider top through the harness would put the output under the control of one crimp: a sense line shorted to its GND neighbour drives FB to 0 V and the buck to full duty (Pi at the battery voltage). Rejected.")
-P(f"- **3. Fewer contacts' worth of drop through J1001:** the +5 V count cannot rise: the Pi end has two 5 V header pins (rpi5.md section 1: pins 2 and 4) and one wire per terminal (ARCHITECTURE_V6.md, V6g). "
-  f"The GND count can go from {NG_V7} to 6 by putting +5 V on 10 and 20 (one column, nothing but +5 V above or below it, D-016 F1) and GND on 9 and 19. That saves {(dw4-dw6)*1e3:.0f} mV; with the top-of-PWR-007 set point the header is still {band_v7(r_top)[0]-dw6:.3f} V.")
-P("")
-P("| Option | Harness | R6 = R1002 + R1004 + R1020 | Buck output min / nom / max (V) | Inside PWR-007 (4.998 to 5.202 V)? | **Pi pins at 5 A, worst (V)** | Pi pins at 5 A, typical parts and drop (V) | Pi pins at no load, max (V) | Margin to 4.86 V (mV) | Margin to the 5.25 V ceiling (mV) |")
-P("|---|---|---|---|---|---|---|---|---|---|")
-for name, r20, dw, hz in OPT_V7:
-    lo, nom, hi = band_v7(r20)
-    dt = dt4 if dw == dw4 else drop_v7(N5_V7, 6, 0)
-    P(f"| {name} | {hz} | {fmt(R1002_V + R1004_V + r20)} | {lo:.3f} / {nom:.3f} / {hi:.3f} | {'yes' if PWR007[0] <= lo and hi <= PWR007[1] else f'no: {(hi-PWR007[1])*1e3:+.0f} mV at the top'} | "
-      f"**{lo-dw:.3f}** | {nom-dt:.3f} | {hi-VAK_REG[0]:.3f} | {(lo-dw-PI_FLOOR)*1e3:+.1f} | {(PI_CEIL-hi+VAK_REG[0])*1e3:+.1f} |")
-P("")
+r_top = max(r for r in E96 if band_v7(r)[2] <= PWR007[1])
+r_pick, r_old = _bal(dw6), 1050.0
 lo_p, nom_p, hi_p = band_v7(r_pick)
-P(f"- **Pick: R1020 {fmt(r_pick)} 1 % (was 100 R), nothing else changes.** Nominal {nom_p:.3f} V; buck output {lo_p:.3f} to {hi_p:.3f} V. "
-  f"Pi pins at 5 A in the worst corner **{lo_p-dw4:.3f} V ({(lo_p-dw4-PI_FLOOR)*1e3:+.1f} mV on the 4.86 V flag)**; at no load at most **{hi_p-VAK_REG[0]:.3f} V ({(PI_CEIL-hi_p+VAK_REG[0])*1e3:.0f} mV under the 5.25 V working ceiling**, the CM5's figure: the Pi 5 publishes no maximum, rpi5.md concern 2). "
-  f"One resistor value: the simplest option that meets the brief. The value balances the two margins (the smallest raise that clears the flag, {fmt(r_min)}, leaves {(band_v7(r_min)[0]-dw4-PI_FLOOR)*1e3:.1f} mV on the floor).")
-P(f"- **Cost: PWR-007's +2 % (5.202 V) is passed by {(hi_p-PWR007[1])*1e3:.0f} mV at the buck in the top corner.** PWR-018 allows the set point to be raised for harness drop within the Pi 5 input limits; the band itself is +/-{(hi_p/nom_p-1)*100:.2f} % around the raised point, inside +/-2 %. "
-  "rules.yaml R4 keeps PWR-007's absolute window (not weakened), so it reports this divider as one open finding.")
-P(f"- **Rejected alternative: re-pin J1001 to six GND circuits and R1020 {fmt(r_pick6)}**: {(band_v7(r_pick6)[2]-PWR007[1])*1e3:.0f} mV over PWR-007 instead of {(hi_p-PWR007[1])*1e3:.0f}, ceiling margin {(PI_CEIL-band_v7(r_pick6)[2]+VAK_REG[0])*1e3:.0f} mV instead of {(PI_CEIL-hi_p+VAK_REG[0])*1e3:.0f}; "
-  "it needs a new harness pin table, two more harness wires and re-targeted seeds, and still exceeds PWR-007. Not the simplest; kept here for the owner.")
-P("- **No option meets 4.86 V and PWR-007 together on this harness**: rows 1 and 3 above are the best each can do. Only a regulation point past the link, the diode and the harness would (remote sense), which this buck does not have.")
-P(f"- Not included (no number read): ripple (9.6 to 15 mV p-p, section 6), load-step undershoot and overshoot, Eco-mode offset. The ceiling margin ({(PI_CEIL-hi_p+VAK_REG[0])*1e3:.0f} mV) covers the ripple figure; the floor margin does not cover a load-step dip at 5 A. Bench: header at 0 A and 5 A on the first board.")
+mf, mc = _m(r_pick, dw6)
+# Pi-end contact: largest maximum at which the pick still clears 4.86 V [calc]
+rcp_lim = RCP_V7[1] + mf / I_PI / (1 / N5_V7 + 1 / NG_V7)
+OPT_V7 = [("D-034: R1020 100 R, four GND", 100.0, dw4), ("D-037: R1020 1.05 k, four GND", r_old, dw4),
+          (f"top of PWR-007: R1020 {fmt(r_top)}, six GND", r_top, dw6), (f"**PICK (D-038): R1020 {fmt(r_pick)}, six GND, centred**", r_pick, dw6)]
+P("### 3a. V7 calcs (3 Dec 2026): the Pi's own window, six GND circuits (DECISIONS D-038, agent's pick)\n")
+P("Sections 2 and 3 keep the V6 harness model as history. **This section is current.** "
+  f"Harness READ from the netlist: J1001 +5 V on {N5_V7} circuits (10, 20), GND on {NG_V7} (4, 5, 8, 9, 18, 19; D-038), {AWG_V7} AWG ({OHM_PER_M_V7:.1f} mohm/m). +5 V cannot go above two: the Pi has two 5 V header pins (rpi5.md section 1) and a splice is forbidden.\n")
+P("**The Pi's own window** (`rpi5.md` section 2; `raspberry_pi_5_power.md` has no voltage figure): floor **4.86 V** = 4.63 V +5 %, the low-voltage detection that throttles the cores "
+  "([DOC-PSU] 'Power supply warnings', rpi5.md item 4); ceiling **5.25 V** = the only official 5 V input maximum Raspberry Pi publishes, for the CM5 ('4.75 V to 5.25 V main power input', [CM5] p.20, rpi5.md item 6). "
+  "The Pi 5 itself publishes no maximum (rpi5.md item 5): the CM5 figure is the working ceiling.\n")
+P("**Contact resistance, what is verified:** board end, Micro-Fit 3.0: 10 mohm contact + 5 mohm wire termination, maximum initial (molex_ps-43045-001_microfit.txt section 6.1 items 1, 2, p.12): **15 mohm, VERIFIED**. "
+  "Pi end, 2.54 mm crimp socket on the header pin: no Molex C-Grid III sheet and no Raspberry Pi header-contact figure is on file (searched refs/ and hat_plus_spec.txt): **20 mohm ASSUMED, UNVERIFIED**. "
+  f"Instead of a figure, the bound it must meet: the pick below clears 4.86 V for any Pi-end contact up to **{rcp_lim*1e3:.0f} mohm** maximum [calc], i.e. {rcp_lim / RCP_V7[1]:.1f} x the assumed value and {rcp_lim / RCB_V7[1]:.1f} x the Micro-Fit's own maximum. "
+  "Not included: the Micro-Fit's 20 mohm allowed change after durability and environment tests (p.12, items 10 ff.), which is an end-of-life figure, not the design basis of this calc. Board copper 2 mohm each way ASSUMED (a layout rule in bus_widths_v7.md).\n")
+P(f"Drop at 5 A, worst (100 mm, 60 C, maximum contacts): **{dw6*1e3:.0f} mV** with six GND (typical {dt6*1e3:.0f} mV); {dw4*1e3:.0f} mV with four.\n")
+P("| Option | R6 | Buck output min / nom / max (V) | Inside PWR-007 (4.998 to 5.202 V)? | **Pi pins at 5 A, worst (V)** | Pi pins at 5 A, typical (V) | Pi pins at no load, max (V) | Margin to 4.86 V (mV) | Margin to 5.25 V (mV) |")
+P("|---|---|---|---|---|---|---|---|---|")
+for name, r20, dw in OPT_V7:
+    lo, nom, hi = band_v7(r20)
+    dt = dt6 if dw == dw6 else drop_v7(N5_V7, 4, 0)
+    f_, c_ = _m(r20, dw)
+    P(f"| {name} | {fmt(R1002_V + R1004_V + r20)} | {lo:.3f} / {nom:.3f} / {hi:.3f} | {'yes' if PWR007[0] <= lo and hi <= PWR007[1] else f'no: {(hi-PWR007[1])*1e3:+.0f} mV at the top'} | "
+      f"**{lo-dw:.3f}** | {nom-dt:.3f} | {hi-VAK_REG[0]:.3f} | {f_*1e3:+.1f} | {c_*1e3:+.1f} |")
+P("")
+P(f"- **Pick: R1020 {fmt(r_pick)} 1 % with six GND circuits.** Nominal {nom_p:.3f} V, buck {lo_p:.3f} to {hi_p:.3f} V. Pi pins at 5 A worst **{lo_p-dw6:.3f} V ({mf*1e3:+.0f} mV)**, no load at most **{hi_p-VAK_REG[0]:.3f} V ({mc*1e3:+.0f} mV)**: centred in the Pi's window (the two margins within one E96 step).")
+P(f"- **PWR-007 cannot be met together with the Pi's floor**: the best inside 5.202 V ({fmt(r_top)}) gives {band_v7(r_top)[0]-dw6:.3f} V at the Pi at 5 A. The buck's own band is +/-{(hi_p/nom_p-1)*100:.2f} % (VFB +/-1.5 %, tps56837.md p.5) and the worst drop {dw6*1e3:.0f} mV; together they need {(band_v7(r_pick)[2]-band_v7(r_pick)[0]+dw6)*1e3:.0f} mV of the Pi's {(PI_CEIL-PI_FLOOR)*1e3:.0f} mV window, but the 5.1 V +/-2 % box puts the lowest buck output at {PWR007[0]:.3f} V, and {PWR007[0]:.3f} - {dw6:.3f} = {PWR007[0]-dw6:.3f} V is under 4.86 V for any set point inside it. "
+  "Requirement conflict, not an exception: DECISIONS D-038 proposes the corrected PWR-007 text; the Pi's own limits govern.")
+P("- No remote sense on the TPS56837 (FB only, p.3). Ripple (9.6 to 15 mV p-p, section 6) fits inside both margins; load-step dip not on file: bench, Pi pins at 0 A and 5 A on the first board.")
 P(f"- For the other calcs (trace_widths.py, thermal.py read this line): **V7 calcs pick: buck output {lo_p:.3f} to {hi_p:.3f} V.**")
-if lo_p - dw4 < PI_FLOOR or hi_p - VAK_REG[0] > PI_CEIL:
+if mf < 0 or mc < 0:
     print("STOP: section 3a pick fails the floor or the ceiling"); sys.exit(1)
 P("")
 
