@@ -26,7 +26,7 @@ shared:
   SL_IMON:      {class: analog-sense, v: 3.3, note: "Starlink switch current sense (IS through R1208 4.7 k, 10 nF, BAT54 clamp to PI_3V3) to ADS1115 AIN2 (B04)"}
   AM_EN:        {class: signal, v: 3.3, note: "Pi GPIO23 (J1001.8): AudioMoth USB switch. Pull-down R1402 4.7 k in B14"}
   CHG_VABS:     {class: signal, v: 3.3, note: "Pi GPIO24 (J1001.12): high = absorb (14.2 V), low = hold (13.5 V). Pull-down R113 4.7 k in B01"}
-  # V6c (2 Dec 2026, D-030): the panel button is a bare contact carried to the Pi's J2 power-button pads; GPIO26 (was BTN_N) is the timer pet, local to B10 (PI_TMR_PET).
+  # V6c (2 Dec 2026, D-030): the panel button is a bare contact carried to the Pi's J2 power-button pads; GPIO26 (was BTN_N) was the timer pet (PI_TMR_PET); V6d: the timer is removed and GPIO26 is unused.
   PWRBTN_A:     {class: signal, v: 5.3, note: "V6c: panel button contact 1, J1701.3 (B17) to J1001.14 (B10), then by the harness to one of the Pi's J2 pads. No fitted part on it but the button. v = 5.3 V ASSUMED: J2's voltage is NOT published (raspberry_pi_5_power.md section 9); taken as the highest the Pi carries, its 5 V input (+5V_PI 5.3 V). Bench check B-J2"}
   PWRBTN_B:     {class: signal, v: 5.3, note: "V6c: panel button contact 2, J1701.4 (B17) to J1001.15 (B10), on to the other J2 pad. As PWRBTN_A"}
   BTN_LED:      {class: signal, v: 3.3, note: "Pi GPIO13 (J1001.16): button LED FET gate, pull-down R1703 in B17"}

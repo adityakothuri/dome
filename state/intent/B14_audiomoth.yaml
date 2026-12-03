@@ -53,6 +53,7 @@ components:
           note: "CRITIC 2026-11-29 revision M6: was SM04B-GHS-TB (4 circuits, side entry, C189895). Part number from the GH sheet's top-entry column, 7-circuit row (refs/datasheets/txt/jst_gh.txt, GH p.3: BM07B-GHS-TBT, A 7.50 mm, B 12.00 mm; connectors.md slot 7: top entry is BM0xB-GHS-TBT, label carries (LF)(SN)). Housing GHR-07V-S by the series pattern: CONFIRM on the sheet. Circuits 1 to 4 keep the order they had; 5, 6, 7 carry no terminal (nc). 1 A per circuit at AWG 26, 50 V, 7.3 mm mated. No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md gives its position for the side-entry land pattern only, so confirm pin 1 on the top-entry footprint. LCSC number not in any repo file. Pin 1 (Pi VBUS) is deliberately unused: test pad only. CON-008 / CON-009 say 4-pin: this count WAITS FOR APPROVAL with the others (D-014 point 4). LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C5305068, JST, JLC stock 6,964 (Extended). C378970 is the same header with an (N) suffix (17,721), not explained in the GH sheet"}
   TP1401: {role: "test point AM_VBUS", pins: [1]}
   TP1402: {role: "test pad, Pi port VBUS (unused)", pins: [1]}
+  TP1403: {role: "test pad AM_EN (TPS2553 EN, U1401 pin 3; Pi GPIO23). V6d (2 Dec 2026, critic 2026-12-02_v6b_netlist M9; ground truth 16.3 'a labelled test point on every rail, every EN line'; rules.yaml R25)", pins: [1]}
 nets:
   # tps2553.md pin table rows 1, 2 (p.4): IN from the 5 V rail with 100 nF at the pin
   +5V_PI:    {pins: [U1401.1, C1401.1, C1402.1]}
@@ -62,7 +63,7 @@ nets:
   # tps2553.md pin 5 ILIM (p.4): resistor to GND only, never driven (p.19)
   AM_ILIM:   {class: signal, v: 3.47, pins: [U1401.5, R1401.1]}
   # tps2553.md pin 3 EN (p.4), section 6: external pull-down mandatory
-  AM_EN:     {pins: [U1401.3, R1402.1]}
+  AM_EN:     {pins: [U1401.3, R1402.1, TP1403.1]}
   # tps2553.md pin 4 FAULT (p.4): active-low open drain, wire-ORed with U1601 (gpio_map.md rule 3)
   AUX_FLT_N: {class: signal, v: 3.3, pins: [U1401.4, R1403.1], note: "local net, read by nobody (the Pi sees the AudioMoth on USB). Kept: the open-drain FAULT pin is pulled up as the datasheet's test condition (p.6)"}
   PI_3V3:    {pins: [R1403.2]}   # the Pi 3.3 V

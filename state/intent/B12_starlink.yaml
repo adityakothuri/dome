@@ -34,6 +34,9 @@ components:
            value: "2 pads for one 2-terminal 1.0 mohm link, Bourns pad layout: pads 3.40 x 1.80 mm, 3.40 mm gap", pins: [1, 2], ds: state/datasheets/css2h-2512r-1l00f.md,
            note: "D-022 (starlink_direct.md section 1). Pad numbers are this footprint's own, not from a datasheet. Bourns CSS2H-2512R-1L00F: 1.0 mohm, 5 W at a 70 C terminal (css2h-2512r-1l00f.md p.1); pads 3.40 x 1.80 mm with a 3.40 mm gap (p.2). Power rating only: 70.7 A by sqrt(P / R) [calc]; a current rating for the strip is NOT FOUND in its sheet (starlink_direct.md 7.3). 8.3 A (the I2t ceiling): 69 mW, 8.3 mV [calc]. No voltage rating for a metal strip in the sheet; with the link out the gap is 3.40 mm of board at bus voltage (26.0 V at the clamp). Link out: the switch runs into a bench load on TP1202 with J1201 dead; the OUT pins keep COUT C1203 and the clamp D1201 (both on the switch side); the TVS D1204 and C1209 are on the J1201 side. Resistive bench load on short leads only. JLC stock 2,288 (Extended)"}
   TP1201: {role: "test point SL_VIN (switch output, switch side of JP1201)", pins: [1]}
+  TP1203: {role: "test pad SL_IN (BTG7016A IN, U1201 pin 2, pin side of R1201). V6d (2 Dec 2026, critic 2026-12-02_v6b_netlist M9; ground truth 16.3 'a labelled test point on every rail, every EN line'; rules.yaml R25)", pins: [1]}
+  TP1204: {role: "test pad SL_DENP (BTG7016A DEN, U1201 pin 3, pin side of R1202). V6d : as TP1203", pins: [1]}
+  TP1205: {role: "test pad SL_OUT (dish output, connector side of JP1201; SL_OUT is a rail of rules.yaml rail_sources). V6d : as TP1203", pins: [1]}
   TP1202: {role: "dummy-load pad pair for the switch with JP1201 out (a load terminal, NOT a probe point): pad 1 = SL_VIN (switch side of JP1201), pad 2 = GND, beside JP1201",
            value: "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for the SL_VIN current", pins: [1, 2],
            note: "D-022 (starlink_direct.md section 1). CRITIC 2026-11-29 revision M10: a pad pair, not a 1-pin test point. Footprint (state/OPEN_PARTS.md section 5): two plated holes on a 5.08 mm pitch, drill 1.3 mm, pad 2.6 mm (the KiCad footprint TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal, values read from the library file), NOT POPULATED: takes a 5.08 mm screw terminal or two soldered wires. No purchased part. Hole-to-hole copper gap 2.48 mm. With JP1201 out this pad pair has the clamp D1201 but no TVS: resistive load, short leads. OPEN: copper width to each hole for the SL_VIN current (i = 8.3 A): calcs/trace_widths.md has no row for this net yet"}
@@ -54,14 +57,14 @@ nets:
   SL_VIN:    {class: power-high, v: 26.0, i: 8.3, pins: [U1201.8, U1201.9, U1201.10, U1201.12, U1201.13, U1201.14, C1203.1, D1201.K, JP1201.1, TP1201.1, TP1202.1],
               note: "V6: switch OUT pins (all six joined, p.8 note 1), switch side of JP1201. 26.0 V is the battery clamp. i = 8.3 A (V6b, 2 Dec 2026): the most the BTG7016A lets through for ever, the I2t curve-1 maximum IDC (calcs/starlink_hss.md section 3; btg7016a-1epw.md p.55); it was the removed breaker's 10.4 A. The fast trip 8.6 to 20.0 A (starlink_hss.md section 2) acts in microseconds and is not a continuous current"}
   SL_SW_EN:  {pins: [R1201.1, R1211.1]}   # V6: Pi GPIO through J1001 (B10)
-  SL_IN:     {class: signal, v: 3.3, pins: [R1201.2, U1201.2]}
+  SL_IN:     {class: signal, v: 3.3, pins: [R1201.2, U1201.2, TP1203.1]}
   SL_DEN:    {pins: [R1202.1, R1203.1]}            # V6: Pi GPIO through J1001 (B10)
-  SL_DENP:   {class: signal, v: 3.3, pins: [R1202.2, U1201.3]}
+  SL_DENP:   {class: signal, v: 3.3, pins: [R1202.2, U1201.3, TP1204.1]}
   SL_IS:     {class: analog-sense, v: 5.0, pins: [U1201.4, R1207.1, R1208.1], note: "IS -1.5 V to VS abs max (p.10); in use up to the IS saturation level (btg7016a-1epw.md)"}
   SL_IMON:   {pins: [R1208.2, C1204.1, D1202.A]}   # to ADS1115 AIN2 (B04)
   PI_3V3:    {pins: [D1202.K]}
   SL_DAMP:   {class: signal, v: 26.0, pins: [R1229.2, C1211.1], note: "between the two unfitted damping parts"}
-  SL_OUT:    {class: power-high, v: 26.0, i: 8.3, pins: [JP1201.2, C1209.1, D1204.K, J1201.2, R1229.1],
+  SL_OUT:    {class: power-high, v: 26.0, i: 8.3, pins: [JP1201.2, C1209.1, D1204.K, J1201.2, R1229.1, TP1205.1],
               note: "Starlink connector +, leaves the board. The switched battery bus: 9.2 to 14.6 V, 26.0 V at the D1204 clamp. Load: 5.00 A continuous design load (60 W at 12.0 V), 6.00 A as a bound (60 W at 10 V) (starlink_direct.md section 2). i = 8.3 A (V6b): the I2t curve-1 ceiling the switch lets through for ever (starlink_hss.md section 3); size the copper for it. J1201 (JST VH, 16 AWG): 10 A full, 8.0 A derated: 8.3 A is 104 % of the derated figure (see J1201). calcs/trace_widths.md has no row for this net yet"}
   GND:       {pins: [R1206.2, C1202.2, C1203.2, R1207.2, C1204.2, D1201.A, R1203.2, R1211.2, C1209.2, C1211.2, D1204.A, J1201.1, TP1202.2]}
 nc:

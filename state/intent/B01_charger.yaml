@@ -246,6 +246,7 @@ components:
 
   # --- H2 of the review of V4, revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): probe pad on the charger rail (section 2). Lines copied from its B01 fragment ---
   TP113: {role: "test pad CHG_BUS: scope and meter point of the charger rail (REL-012; review L5). Not a load terminal", pins: [1]}
+  TP114: {role: "test pad CHG_CE_PIN (BQ25756 CE, U101 pin 7, active low; pin side of the disable link JP102). V6d (2 Dec 2026, critic 2026-12-02_v6b_netlist M9; ground truth 16.3 'a labelled test point on every rail, every EN line'; rules.yaml R25)", pins: [1]}
   # --- H5 of the review of V4, revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): A2 NTC window comparator on TS (section 5). Lines copied from its B01 fragment ---
   J102: {role: "battery A2 NTC header, 2 circuits (pin 1 NTC lead to R149, pin 2 GND), as J101", part: BM02B-GHS-TBT, lcsc: C161690, value: "JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V", pins: 2, ds: state/datasheets/connectors.md}
   R144: {role: "RT1 of the A2 input, REGN to the A2 NTC node (the R119 value)", value: "9.09k 1% 0603", pins: [1, 2]}
@@ -379,7 +380,7 @@ nets:
   # CE, pin 7 (p.3): active low, must not float. Both strap footprints; one fitted (Gate 1).
   # REL-007: the strap stops at JP102; the pin has its own pull-up R142 / R159, so it never floats with the link out.
   CHG_CE_N:  {class: signal, v: 5.8, pins: [JP102.1, R122.1], note: "local net, the strap side of JP102. 0.07 V with JP102 fitted [calc, R142 note]; 5.8 V is the divider level at the 26 V clamp with R122 open"}
-  CHG_CE_PIN: {class: signal, v: 5.8, pins: [U101.7, JP102.2, R142.2, R159.1], note: "U101 pin 7 behind the disable link. Same level as CHG_CE_N with JP102 fitted; pulled up by the bus divider R142 / R159 (charger off) with JP102 out. Abs max 6 V (p.6)"}
+  CHG_CE_PIN: {class: signal, v: 5.8, pins: [U101.7, JP102.2, R142.2, R159.1, TP114.1], note: "U101 pin 7 behind the disable link. Same level as CHG_CE_N with JP102 fitted; pulled up by the bus divider R142 / R159 (charger off) with JP102 out. Abs max 6 V (p.6)"}
   PI_3V3: {pins: [R123.2, R124.2, R125.2, R126.2, U103.2, U103.6, C141.1]}   # the Pi 3.3 V. Pull-ups of INT, STAT1, STAT2, PG (read by nobody since V6) and the charge monitor
 
   # ---- Ground ----

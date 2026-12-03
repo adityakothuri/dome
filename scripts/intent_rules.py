@@ -93,6 +93,12 @@ Rules (one function each; ids are stable):
                  node and bus added to stop_nets, each row deleted in turn; an edit that gives no FAIL is a FAIL.
                  Also: every FET on a pack node or a listed bus that is an ideal diode must be listed
 
+  R24 isolated   a net found from its anchor pin holds exactly its listed members (plus listed footprints while not fitted)
+  R25 testpad    (V6d) a fitted TP pin on every rail (rails table and rail_sources) and on the net of every listed IC enable
+                 pin (test_pads en_pins); a net NAMED like an enable (_EN, _ENP, _CE_PIN, _DEN, _DENP) needs a pad on itself or
+                 across one fitted resistor on a required enable net; exemptions carry a reason and FAIL when stale.
+                 Not covered: 16.3's 'every I2C bus and every analog sense line'
+
 KNOWN LIMITS (also printed at the end of every run):
   - No placement: 'decoupling within 2 mm' is not checked, only presence (R9).
   - R6 does not apply DC-bias derating (16.1 'after DC-bias derating'), and covers capacitors only. Ratings covered
@@ -1569,11 +1575,67 @@ def r24_isolated(c):
                                     f"{str(c.comps.get(ref, {}).get('role', ''))[:50]}) is on {n}; only {', '.join(e['members'])} may be. {src}")
 
 
+# ------------------------------------------------------------------------------------------------------------ R25
+EN_NAME = re.compile(r"(_EN|_ENP|_CE_PIN|_DEN|_DENP)$")
+
+
+def r25_test_pads(c):
+    """V6d: a fitted test pad (TP part) on every rail and every enable line (ground truth 16.3; critic 2026-12-02_v6b_netlist M9)."""
+    T = c.R.get("test_pads")
+    if not T:
+        c.fail("R25", "entry", "rules.yaml has no test_pads table (ground truth 16.3)")
+        return
+
+    def pads(net):
+        return sorted({p.split(".")[0] for p in c.nets.get(net, {}).get("pins", []) if p.startswith("TP") and c.fitted(p.split(".")[0])})
+
+    need, en_need = {}, set()
+    for n in (c.R.get("rails") or {}):
+        need.setdefault(n, "rail of the rules.yaml rail table")
+    for e in c.R.get("rail_sources") or []:
+        need.setdefault(e["rail"], f"rail of rail_sources ({e['name']})")
+    for e in T.get("en_pins") or []:
+        ref = e["pin"].split(".")[0]
+        if ref not in c.comps:
+            c.fail("R25", "entry", f"{e['pin']} ({e['name']}) is in rules.yaml test_pads en_pins but {ref} is not in the netlist. {e['source']}")
+            continue
+        n = c.net_of(e["pin"])
+        if n is None:
+            c.fail("R25", "design", f"{e['pin']} ({e['name']}) is on no net. {e['source']}")
+            continue
+        need.setdefault(n, f"enable line of {e['pin']} ({e['name']}; {e['source']})")
+        en_need.add(n)
+    exempt = {x["net"]: x["why"] for x in T.get("exempt") or []}
+    for n, why in sorted(need.items()):
+        if n not in c.nets:
+            c.fail("R25", "entry", f"required net {n} is not in the netlist ({why})")
+            continue
+        if pads(n):
+            continue
+        if n in exempt:
+            c.note(f"R25 {n}: no test pad, exempt in rules.yaml: {exempt[n]}")
+            continue
+        c.fail("R25", "design", f"{n} has no test pad (a fitted TP pin on the net): {why}. Ground truth 16.3 'a labelled test point on every rail, every EN line'")
+    for n, why in sorted(exempt.items()):
+        if n not in need:
+            c.fail("R25", "entry", f"exemption for {n} is stale: {n} is not a required net (not a rail, not on a listed en_pins pin)")
+        elif pads(n):
+            c.fail("R25", "entry", f"exemption for {n} is stale: the net has a test pad ({', '.join(pads(n))})")
+    for n in sorted(c.nets):
+        if not EN_NAME.search(n) or n in need or pads(n):
+            continue
+        # relief only across ONE fitted resistor onto a listed ENABLE net with a pad (never onto a rail: seed V6d4, PI_5V_EN reaches VLOAD through R1023)
+        ok = [o for o in sorted(en_need) if o != n and o in c.nets and pads(o) and c.reaches(n, o)[0]]
+        if not ok:
+            c.fail("R25", "design", f"{n} looks like an enable line (name) and has no test pad, on the net or across one fitted resistor on a required enable net "
+                                    f"(list its IC pin in rules.yaml test_pads en_pins, or add a pad). Ground truth 16.3")
+
+
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),
          ("R7", r7_logic), ("R8", r8_tbd), ("R9", r9_decoupling), ("R10", r10_rails), ("R11", r11_diodes),
          ("R12", r12_relations), ("R13", r13_levels), ("R15", r15_sources), ("R16", r16_build),
          ("R17", r17_fallback), ("R18", r18_connector_rating), ("R19", r19_fuses), ("R20", r20_timing), ("R21", r21_clamp_return),
-         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated)]
+         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated), ("R25", r25_test_pads)]
 
 LIMITS = [
     "no placement: decoupling is checked for presence in the block, not for the 2 mm distance (R9)",

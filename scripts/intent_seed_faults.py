@@ -34,6 +34,7 @@ caught, the 2 edits of the rules table that silenced it, and its EN seed. Y.. = 
 Z.. = added 2 Dec 2026 for revision 2 of state/calcs/pack_isolation_a3.md (gated dock bypass, A pack sense / stage-off / test load, A2 NTC comparator,
 charge monitor): the seven self-consistent faults its reviewer found passing the first issue's checks (2026-12-02_pack_isolation_a3.md section 5; Z01 to Z07),
 and 15 more on the new parts and their rule rows.
+V6d (2 Dec 2026): V6d1 to V6d7 (rule R25 test pads, the empty J1001 circuit 13); S21, N04, V6o, V6p and V6c5 re-targeted because the recovery timer was removed.
 V6b (2 Dec 2026, critic 2026-12-02_v6_netlist): V6j to V6p (J1201 pack-plug part, U1201 walk row, CVSGND, RGND, D1202, recovery timer) and B03 un-blinded.
 V6 (2 Dec 2026, D-029): seeds whose parts were removed are re-targeted at the V6 circuit (marked 'V6 re-target' in their text) or retired
 (Z01, Z05, Z06, Z08, Z10, Z13, Z14, Z17, Z18, Z20, Z23, Z24, Z25, Y15: their circuits are gone; V6b: X11, the Starlink force-on resistor, retired with JP1203 / R1228); V6a to V6i are added for the new arrangements.
@@ -138,6 +139,13 @@ def move(pin, net):
                 n["pins"].remove(pin)
                 hit += 1
         assert hit == 1, f"move {pin}: found on {hit} nets"
+        b["nets"].setdefault(net, {"pins": []}).setdefault("pins", []).append(pin)
+    return f
+
+
+def move_new(pin, net):
+    """Put a pin that is on no net (an nc entry removed first) onto a net."""
+    def f(b):
         b["nets"].setdefault(net, {"pins": []}).setdefault("pins", []).append(pin)
     return f
 
@@ -369,7 +377,7 @@ FAULTS = [
     ("S18", "V6 re-target (2 Dec 2026, D-029): Starlink switch line pulled UP: 10 k from SL_SW_EN to PI_3V3 (dish ON whenever the Pi 3.3 V is up)", B12, add_r("R1299", "10k 1% 0603", "SL_SW_EN", "PI_3V3"), "R2", {}),
     ("S19", "C502 written '0.1 uF 6.3 V 0402' (no dielectric)", B03, setv("C502", "0.1 uF 6.3 V 0402"), "R6", {}),
     ("S20", "bootstrap C118 25 V -> 4 V", B01, value("C118", "25 V", "4 V"), "R6", {}),
-    ("S21", "V6c re-target (2 Dec 2026, D-030): pet-line pull-down R1027 taken to +5V_PI instead of GND (5 V on Pi GPIO26 and the timer DONE; V6: was the button pull-up R1705, removed)", B10, move("R1027.2", "+5V_PI"), "R7", {}),
+    ("S21", "V6d re-target (2 Dec 2026, timer removed): LED-gate pull-down R1703 taken to +5V_PI instead of GND (5 V on Pi GPIO13; V6c: was the pet-line pull-down R1027, V6: the button pull-up R1705, both removed)", "B17_ui.yaml", move("R1703.2", "+5V_PI"), "R7", {}),
     ("S22", "U101 SRP pin put on the CHG_SRN net", B01, move("U101.14", "CHG_SRN"), "R1", {}),
     ("S23", "U101 FB and FBG swapped", B01, swap("U101.12", "U101.11"), "R4", {}),
     ("S24", "R114 22.6k -> 0R (a 0 ohm set-point resistor crashed the old script; re-targeted 2 Dec 2026 from R115, which is a not-fitted footprint since revision 2 of pack_isolation_a3)", B01, value("R114", "22.6k", "0R"), "R4", {}),
@@ -397,7 +405,7 @@ FAULTS = [
     ("N01", "V6 re-target (2 Dec 2026, D-029): 0 ohm link between PI_3V3 and +5V_PI", B10, add_r("R1097", "0R 0402", "PI_3V3", "+5V_PI"), "R10", {}),
     ("N02", "Starlink output TVS D1204 reversed", B12, swap("D1204.A", "D1204.K"), "R11", {}),
     ("N03", "V6 re-target (2 Dec 2026, D-029): Pi buck EN divider top R1023 97.6k -> 9.76k (rail starts at about 2.4 V, never cuts)", B10, value("R1023", "97.6k", "9.76k"), "R4", {}),
-    ("N04", "V6c re-target (2 Dec 2026, D-030): recovery timer DONE moved back onto the bus-A clock (U1004.4 on I2C_A_SCL; the pet is the dedicated GPIO now). V6: was the HAT EEPROM A0 strap, part removed", B10, move("U1004.4", "I2C_A_SCL"), "R3", {}),
+    ("N04", "V6d re-target (2 Dec 2026, timer removed): AudioMoth switch EN U1401.3 put on the bus-A clock (a part not in the bus table on SCL). V6c: was the timer DONE on SCL, V6: the HAT EEPROM A0 strap, both removed", B14, move("U1401.3", "I2C_A_SCL"), "R3", {}),
     ("N05", "ADS1115 ADDR (U465.1) strapped to PI_3V3: 0x49 (V6 rail)", B04, move("U465.1", "PI_3V3"), "R3", {}),
     ("N06", "a connector that is not in rules.yaml (V6: in B10, on PI_3V3)", B10, add_conn("J1099", "GND", "PI_3V3"), "R5", {}),
     ("N07", "Pi buck EN divider bottom R1007 not fitted (EN floats ON, no low-voltage cut; V6: caught by the set-point rows, the EN is no longer an off-by-default enable)", B10, dnp("R1007"), "R4", {}),
@@ -552,15 +560,25 @@ FAULTS = [
     ("V6l", "critic M5 seed: BTG7016A CVSGND C1201 low side moved from the device GND pin to board GND", B12, move("C1201.2", "GND"), "R12", {}),
     ("V6m", "critic M5 seed: BTG7016A RGND R1206 47R -> 4.7k (the logic ground lifts, IN never reaches its threshold)", B12, value("R1206", "47R", "4.7k"), "R4", {}),
     ("V6n", "Starlink ADC clamp D1202 marked not fitted", B12, dnp("D1202"), "R16", {}),
-    ("V6o", "recovery timer: R1025 returned to GND instead of the Pi buck EN (the timer can never cut the Pi)", B10, move("R1025.2", "GND"), "R12", {}),
-    ("V6p", "recovery timer: REXT R1024 165k -> 300k (outside the TPL5010's 170 k range; interval undefined)", B10, value("R1024", "165k", "300k"), "R4", {}),
+    ("V6o", "V6d re-target (timer removed; was R1025 to GND): BTG7016A IN pin U1201.2 put straight on the Pi line SL_SW_EN, bypassing RIN R1201", B12, move("U1201.2", "SL_SW_EN"), "R12", {}),
+    ("V6p", "V6d re-target (timer removed; was REXT R1024 165k -> 300k): Pi FB top part R1020 1.00k -> 10.0k (buck output about 5.7 V)", B10, value("R1020", "1.00k", "10.0k"), "R4", {}),
     # ---- V6c (2 Dec 2026, D-030): panel button to the Pi's J2 pads, LED kept, dedicated timer pet
     ("V6c1", "button lines swapped onto a GPIO at the harness: J2 line J1001.14 and the LED GPIO circuit J1001.16 exchanged (the button would short Pi GPIO13's line, J2 gets the LED gate)", B10,
      swap("J1001.14", "J1001.16"), "R24", {}),
     ("V6c2", "button contact 2 tied to board GND at J1701 (circuit 4 back to GND as before V6c: a J2 pad of unknown polarity grounded)", "B17_ui.yaml", move("J1701.4", "GND"), "R24", {}),
     ("V6c3", "LED anode resistor R1701 not fitted (LED dark; a later 0 ohm fix would put the Pi 3.3 V straight on J1701 pin 1)", "B17_ui.yaml", dnp("R1701"), "R16", {}),
     ("V6c4", "ESD footprint D1701 fitted on the J2 line before the bench check (5 V stand-off and 100 nA on a pad whose levels are not published)", "B17_ui.yaml", undnp("D1701"), "R24", {}),
-    ("V6c5", "pet-line pull-down R1027 not fitted (DONE floats with the Pi halted: false pets from noise)", B10, dnp("R1027"), "R2", {}),
+    ("V6c5", "V6d re-target (timer removed; was the pet-line pull-down R1027): LED-gate pull-down R1703 not fitted (LED ring gate floats with the Pi halted)", "B17_ui.yaml", dnp("R1703"), "R2", {}),
+    # ---- V6d (2 Dec 2026): recovery timer removed, J1001 circuit 13 empty; new rule R25 test pads (critic 2026-12-02_v6b_netlist M9, ground truth 16.3)
+    ("V6d1", "Pi buck EN test pad TP1005 deleted (PI_5V_EN, the enable line, has no pad)", B10, delete("TP1005"), "R25", {}),
+    ("V6d2", "SL_OUT test pad TP1205 deleted (a rail of rail_sources with no pad)", B12, delete("TP1205"), "R25", {}),
+    ("V6d3", "AudioMoth EN test pad TP1403 moved from AM_EN to GND", B14, move("TP1403.1", "GND"), "R25", {}),
+    ("V6d4", "table edit plus fault: the U1001.1 row deleted from test_pads en_pins AND TP1005 deleted (the name check must still see PI_5V_EN)", B10, delete("TP1005"), "R25",
+     {"rules": lambda r: r["test_pads"].__setitem__("en_pins", [e for e in r["test_pads"]["en_pins"] if e["pin"] != "U1001.1"])}),
+    ("V6d5", "table edit alone: an exemption added for PI_5V_EN, which has its pad (a stale exemption)", B10, nothing, "R25",
+     {"rules": lambda r: r["test_pads"]["exempt"].append({"net": "PI_5V_EN", "why": "seeded"})}),
+    ("V6d6", "dock 1 charge-diode EN pad TP407 marked not fitted (P1_CHG_ENP and the Pi line P1_CHG_EN left with no pad)", B04, dnp("TP407"), "R25", {}),
+    ("V6d7", "empty harness circuit J1001.13 put on PI_3V3 (3.3 V on a circuit the plug leaves without a terminal)", B10, seq(lambda b: b["nc"].pop("J1001.13"), move_new("J1001.13", "PI_3V3")), "R5", {}),
     ("V6c6", "a button sense put back on a J2 line: 10 k pull-up from PI_3V3 on PWRBTN_A (loads J2, whose pull-up is not published)", "B17_ui.yaml",
      add_r("R1799", "10k 1% 0402", "PWRBTN_A", "PI_3V3"), "R24", {}),
     ("B01", "10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)", B01, value("C122", "1206", "0402"), "R6",

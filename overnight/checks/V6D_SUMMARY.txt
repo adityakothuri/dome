@@ -1,0 +1,45 @@
+NETLIST V6d SUMMARY (2 Dec 2026, night; last netlist batch before the freeze). Not committed; nothing approved.
+
+CHANGE
+- Recovery wake timer REMOVED: U1004 TPL5010, U1005 TPS70933, R1024, R1025, R1026, R1027, C1019, C1020, C1021;
+  nets PI_TMR_3V3, PI_TMR_DLY, PI_TMR_RST, PI_TMR_PET, PI_TMR_DONE. J1001 circuit 13 empty (nc).
+  DECISIONS D-030 V6d line: owner exception, a Pi that halts without a valid alarm stays off until the panel button is pressed.
+- Test pads added (critic v6b M9, ground truth 16.3): TP1005 PI_5V_EN, TP1006 PI_ISO_EN, TP114 CHG_CE_PIN, TP1403 AM_EN,
+  TP1203 SL_IN, TP1204 SL_DENP, TP1205 SL_OUT. Same probe pad as every TP (no BOM part).
+- D-027 V6b sentence corrected (critic v6b M4): the switch holds 8.3 A indefinitely = 104 % of the JST VH derated 8.0 A.
+
+PARTS / NETS
+- V6c 392 parts / 182 nets / 366 fitted  ->  V6d 390 parts / 177 nets / 364 fitted.
+- intent_check.py: PASS; --check: stored netlist identical to a fresh build (overnight/checks/intent_check_v6d.txt).
+
+RULE FAILURES (overnight/checks/intent_rules_v6d.txt): 30, the same 30 lines as V6c
+- R4 5, R6 18, R8 5, R15 1, R18 1 (class: design 25, data 5). Structural errors 0.
+- New rule R25 (test pad on every rail and IC enable line): 0 FAIL, 1 exemption with reason (PI_5V_ANODE).
+- 23 timer rows removed from rules.yaml (listed in overnight/checks/rules_v6d_removed_rows.txt).
+
+SEEDED FAULTS (overnight/checks/intent_seed_faults_v6d.txt)
+- 193 of 193 caught by the intended rule (intent netlist and synthetic KiCad netlist); 11 known blind spots; self-tests failed 0.
+- S21, N04, V6o, V6p, V6c5 re-targeted (timer gone); V6d1 to V6d7 added (R25 x6, R5 empty circuit 13).
+  V6d4 (table edit + pad deleted) first MISSED: the R25 name check accepted a pad on a rail across R1023; fixed before saving.
+
+CALC: trace_widths (state/calcs/trace_widths.md)
+- Bank: 44.1 A at night (4 x 10 A fuse at 110 % hold, 25 C), 46.4 A in daylight with no firmware, against BAT_BANK typed 15 A.
+- 24 power nets typed below what their sources deliver. FLAGGED: BAT_BANK, VBAT_SYS, GND, VLOAD, HUB_LD_SRC (44 to 46 A vs 12 to 15);
+  BATA1_P, BATA2_P (11.03 vs 7.3); PK_A1, PK_A2 (13.3 vs 10); P1_PORT, P2_PORT (11.03 vs 7); P1_PK, P2_PK (13.3 vs 7);
+  CHG_BUS, CHG_OUT, CHG_BAT (20 A firmware defect vs 8.5); PV_CONN_P, PV_POS, PV_NEG, CHG_VIN (7.32 vs 7.3, rounding);
+  PI_SW, PI_5V_BUCK, PI_5V_ANODE, +5V_PI (Pi buck limit 9.8 A vs 5 / 6.3).
+
+CALC: thermal (state/calcs/thermal.md), design env 70 C air / 85 C board (16.5's 45 C beside it)
+- 29 rows (charger, 12 ideal-diode FETs + Q1001, Q601/Q602, Pi buck, BTG7016A); 27 inside, 2 over.
+- OVER: L1001 Pi inductor in a Pi overload at the valley limit (10.2 A DC): 134 C worst vs 125 C maximum.
+- OVER: U1201 BTG7016A at the I2t ceiling 8.3 A for ever: Tj 149 C worst vs 130 C limit (150 max - 20).
+- Note: NTMFS5C670NL at a fuse-held 10.70 A is 89 % of its 12 A (TA 100 C) rating: over the 80 % current rule in that fault.
+
+CALC: protection_coordination (state/calcs/protection_coordination.md)
+- 52 rows: 17 PASS, 25 FAIL, 10 UNVERIFIED, 0 NO RATING ON FILE.
+- FAIL: C1-45 / C1-70 J301/J321 9.5 A below the fuse hold 10.70 / 10.29 A; C3 x4 pack-side copper below fuse let-through;
+  C4-BAT_BANK, C4-VLOAD bus has no limiter (42.8 A at 45 C); C5-cont J1201 8.3 A for ever = 104 % of derated; C5-tj BTG Tj 149 C;
+  C6 x10 dish overload 10 to 17 A + Pi 2.4 A on one A pack: fuse can open before the slow I2t corner (45 C and 70 C);
+  C7-lim J1001 +5 V circuits 4.9 A each vs 4.5 A at the buck limit; C7-cu Pi rail copper 9.8 vs 5 A;
+  C9-lim-70 charger input limit 7.32 A over F201 hot continuous allowance 7.20 A; C10 firmware defect 20 A on CHG_BUS;
+  C11-Pi Pi charge ceiling 8.03 A into one wing pack vs 3.45 A maximum (record).

@@ -14,7 +14,7 @@
 #   then confirm a press through the full harness wakes a halted Pi and a short press shuts it down.
 #   The old GPIO26 button input (BTN_N, R1704, R1705, C1701; J1001 circuit 15) is REMOVED: a press is already seen by the Pi's own
 #   power-button handling (the OS starts a shutdown on a press, line 13), so a GPIO sense has no job, and any sense would put a Pi
-#   pin and a pull-up on J2, whose levels are not published. GPIO26 moves to the recovery timer's pet (B10).
+#   pin and a pull-up on J2, whose levels are not published. GPIO26 moved to the recovery timer's pet (B10); V6d: timer removed, GPIO26 unused.
 # ESD on the button lines: OPEN (D-030). The PESD5V0S1BL (pesd5v0s1bl.md section 5, Table 6 p.4) stands off 5 V (VRWM), breaks down at
 #   5.5 V min, leaks up to 100 nA at 5 V and adds up to 45 pF. Whether that disturbs J2 depends on the J2 pad voltage to GND and its
 #   pull-up, neither published: it cannot be shown safe. D1701 / D1704 are footprints, NOT FITTED (default_build), until the bench check
