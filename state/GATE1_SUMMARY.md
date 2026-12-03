@@ -1,120 +1,114 @@
-# HUMAN GATE 1 package: Dome A core board
+# HUMAN GATE 1: Dome A core board (netlist V6b)
 
-Status: **NOT READY for sign-off.** Rewritten 2 Dec 2026 on branch `overnight/2026-12-01` (the 30 Nov text described a 30 V boost, one pack in A and a 174 x 97 rectangle; all three are gone). Sign-off goes in `state/DECISIONS.md` under "HUMAN GATE 1". No schematic capture or placement starts before it.
+Rewritten 2 Dec 2026, late, branch `overnight/2026-12-01`, netlist V6b at HEAD 05d758f, D-030 at 3066ca2. Replaces the earlier text of 2 Dec, which described the MCU design (V5) and is now history.
 
-What blocks the gate, in order:
-1. **Pack isolation (D-024, D-026).** The class is decided (each pack on its own ideal diodes). The circuit is on paper only (`state/calcs/pack_isolation_a2.md`) and is not in the netlist: it needs one bench afternoon on a BQ25756 evaluation board, a written exception for a reversed pack, and 1,000 to 4,000 mm2 of board that is not there. Section 7, items 1 to 4.
-2. **No floorplan passes on the frozen enclosure outline.** Best so far: 32 of 34 checks (`state/placement/ROUND18_HANDOFF.md`), without the isolation parts, without the spares and the outside-sensor port. Section 4.
-3. **Heat.** The sealed box sheds about 10 W; a typical day puts 8 to 10 W in, and the charger must stop at a 45 C pack. Section 7, item 5.
-4. **No datasheet for the packs or the panel.** Section 8.
+## 1. Status
 
-## 1. What the board is, in plain words
+**NOT READY.** The circuit is ready for your rulings, but no floorplan passes yet (best 27 of 36 checks). D-029 and D-030 reached me relayed, not in your own words. D-030 is not in the netlist yet. And no independent review of V6b is on file.
 
-Solar comes in, a charger fills a bank of 4-cell lithium iron phosphate packs (two inside Dome A, up to two more on the docks), and the bank feeds the Raspberry Pi 5 (5 V) and the Starlink Mini (straight from the battery bus through a switch with a breaker; the 30 V boost is removed, D-022, and may return only if it fits, D-026). A small always-on processor (RP2350B) watches voltages, currents and temperatures and switches every load. Every load is off until the processor turns it on. Every path has a fuse or an electronic breaker.
+You can still rule on section 4 today. Your rulings are what the remaining work needs. The gate is signed when the floorplan passes and the V6b review is back.
 
-## 2. Intent netlist (what connects to what)
+## 2. What the board is now
 
-`state/intent_netlist.yaml`, built from 13 block files in `state/intent/`. **538 components, 277 nets** (was 571 / 292 with the boost).
+The Pi 5 is the only computer (D-029). The MCU and the always-on rail are gone.
+- **Charger (B01):** BQ25756 solar MPPT charger. It runs safely with no software: 13.5 V hold, 2.2 A ceiling, and both A-pack temperature cut-offs in hardware.
+- **PV input (B02):** panel fuse, surge clamp, reverse-polarity FET.
+- **A packs (B03):** each pack has its own fuse, a crowbar TVS and ideal diodes, so packs cannot charge each other (D-026, D-028). It also holds the bank current monitor and the load disconnect.
+- **Docks (B04):** the same fuse, crowbar and diodes per dock. A dock is charged only when the Pi turns on its charge diode. Also the wing temperature inputs and the ADC.
+- **Pi supply (B10):** a 5 V buck that switches itself off below about 10.4 V and back on above 11.85 V in hardware. Also the 20-circuit Pi harness, the I2C isolator, and a recovery timer that power-cycles a hung or halted Pi after 1.8 to 4 h without a check-in.
+- **Starlink (B12):** BTG7016A smart switch (latching trip plus overload curve), output TVS, JST VH header (no pack plug fits it).
+- **AudioMoth (B14)** USB power switch, **SHT40 (B15)** box humidity, **panel button (B17)**: the button moves to the Pi's own power pads J2 so it can wake a halted Pi (D-030, in progress). The HAT EEPROM goes (D-030).
+- **Size:** 398 parts (374 fitted) and 183 nets in V6b, about 390 after D-030. The V5 design had 699 parts and 346 nets. Board: frozen enclosure outline v5, a U around the Pi, 174 mm wide. The band is 96 mm deep (94 mm does not fit). 4 layers, parts on the top side only.
+- **What the Pi software must do** (`ARCHITECTURE_V6.md`):
+  - Set `POWER_OFF_ON_HALT=1` and an RTC wake alarm before every halt, with every halt at most about 104 min.
+  - Touch I2C bus A at least every 1.77 h while awake, or the recovery timer cycles the Pi.
+  - Write the charger settings. Turn on absorb charging.
+  - Turn on dock charging only when a wing is present and it reads 0 to 45 C. Put the awake windows in daylight.
+  - Start the dish only on a bank at 11.0 V or more. Reset a tripped Starlink switch.
+  - Read both current monitors, the ADC and the SHT40.
+  - Halt cleanly before the 10.4 V hardware cut.
 
-| Block file | What it is | State on 2 Dec |
+## 3. Numbers
+
+| Check | Result | File |
 |---|---|---|
-| B01_charger | BQ25756 solar buck-boost charger | disable link, external-charger pads and an unfitted temperature-lead protection option added tonight |
-| B02_pv_input | PV connector, fuse, surge clamp, reverse-polarity FET | fast turn-off diode added tonight |
-| B03_hub | Battery A input stage, bank current monitor, load disconnect | **stale: one battery input, no isolation.** Waits for item 1 |
-| B04_ports | Two dock ports: switch, current sense, hardware trip | **stale: no isolation.** Waits for item 1 |
-| B07_always_on | Always-on 3.3 V supply | isolation link and bench-feed pads added tonight |
-| B08_mcu | RP2350B, flash, clock, RTC, service USB-C | two pins freed by the boost's removal |
-| B10_pi | Pi 5 V supply, Pi harness, Pi link | unchanged |
-| B12_starlink | Starlink switch, breaker, output header | rewritten tonight for D-022 (D-027) |
-| B13_spares | Two spare 12 V outputs | proposed cut (D-025) |
-| B14, B15, B17 | AudioMoth USB, box humidity sensor, button + LED | unchanged |
-| B16_env | Outside sensor port | proposed cut (D-025) |
+| Netlist structure | PASS | `scripts/intent_check.py` |
+| Electrical rules | **30 findings, none hidden, none accepted yet**: 25 design, 5 missing data (section 4, item 12) | `overnight/checks/intent_rules_v6b.txt` |
+| Seeded faults | **180 of 180 caught**. 11 known blind spots (layout, footprints, DC bias, part ratings) | `overnight/checks/intent_seed_faults_v6b.txt` |
+| Independent review of V6 | Not fit for sign-off yet, fit as a ruling package. 0 critical, 6 high, 10 medium, 7 low. Grades: correctness MINOR, reuse PASS, readability / placement / field survival SEVERE | `state/CRITIC/2026-12-02_v6_netlist.md` |
+| V6b fixes | 5 of the 6 high findings are answered in the netlist or put to you in section 4. Not yet re-reviewed | `state/CRITIC/2026-12-02_v6b_netlist.md`: **not on file yet** |
+| Floorplan | **No pass.** Round 21: 27 of 36 checks at 96 mm, 24 of 36 at 94 mm. Round 22 is running on V6b, 27 of 36 so far. The failures are copper buses that have no room to pass (pack nodes, charger rail, Starlink and Pi feeds), not total area: the parts fill 54 % of the board | `state/placement/PACKING.md` |
+| Requirements | 178 listed, **0 marked passing** (none has evidence yet). 34 still assume the MCU | `state/requirements.json` |
 
-Checks that run on it (all by script, outputs in `overnight/checks/`):
-- `scripts/intent_check.py --check`: structure, and that the stored netlist is the one the blocks build. PASS.
-- `scripts/intent_rules.py` against `state/intent/rules.yaml`: 13 electrical rules (sense polarity, enable defaults, I2C, 25 set-points with tolerances, 17 connectors, capacitor ratings, logic levels, diode and FET orientation, decoupling, rails shorted). **27 failures, none hidden:** 20 are real design findings (section 7, item 9), 7 are missing data (section 8).
-- `scripts/intent_seed_faults.py`: 69 deliberate faults, 69 caught, 7 known blind spots listed. 37 of the faults were chosen by the independent reviewer.
-- `scripts/netlist_diff.py`: the pin-for-pin comparison the schematic will be held to. Tested on a synthetic netlist only; no schematic exists.
+Calcs that are current for V6b: `energy_v6`, `reversed_pack_v6`, `pi_uv_cut`, `starlink_hss`, `wake_timer`, `charger_bq25756`, `pv_config`, `gpio_map`, `i2c_map`.
 
-Independent reviews (`state/CRITIC/`), newest first: fallbacks and Starlink round 2 (2 Dec, see the file); pack isolation a2 (2 Dec); Starlink block and PV surge (2 Dec: 1 critical, 4 high; critical fixed in D-027); rule checks (2 Dec: 6 high; rebuilt); pack isolation a1 (2 Dec: 7 high); whole design (1 Dec: NOT FIT, 2 critical, 9 high). Pin audits to date found no wrong IC pin.
+These still carry a STALE banner and need a re-run before Gate 2: `protection_coordination`, `thermal` (so heat, R-011, is still open), `trace_widths`, `layer_count`, `derating`, `idle_budget`, `low_voltage`, `battery_side`, `battery_input_stage`, `port_switch`, `mixed_bank`.
 
-## 3. Calculations (`state/calcs/`, each a script plus its output)
+Energy (`energy_v6`): your original duty (Pi always on, dish on schedule) does not survive dull weather. With the Pi halting between wakes, every load case balances at 4.0 peak sun hours. If the Pi's wakes fall at night, though, only the A pair is charged: 92 Wh usable instead of 184.
 
-| Calc | Headline | Current? |
+## 4. Exceptions for you to sign (my recommendation in bold)
+
+1. **D-029 and D-030 in your own words.** Both reached me relayed, and everything here rests on them. **Confirm.**
+2. **The Pi's 5 V is on by default** whenever the bank is above the cut. This reverses MCU-008 and FWH-005. Cost: about 1 W while the Pi is halted unless the software sets the halt mode. **Accept.**
+3. **Recovery timer** (TPL5010, 7 parts, about 72 mm²). Cost: every halt must be at most 104 min, about 1 Wh/day on a quiet day. It is the only automatic way back from a hung Pi without a site visit. **Yes.**
+4. **The button goes to the Pi's J2 pads** (D-030, my pick). A Pi GPIO cannot wake a Pi 5. Cost: one more harness pair. J2's electrical details are not published, so it is a bench test. **Accept.**
+5. **Docks charge only while the Pi is awake**, and the wing temperature limit is in software only. Cost: if the Pi wakes at night the docks never charge. **Accept, with the rule that the awake windows go in daylight.**
+6. **A reversed pack** ends with its own fuse blown. On the way, its charge FET, the charge monitor U103, the charger's sense pins and the output capacitors go past their ratings for about 1 ms and may be damaged. The text to sign is `calcs/reversed_pack_v6.md` section 6. **Accept, and blow one sacrificial board on the bench.**
+7. **BTG7016A: only 70 in stock at JLC** (REL-011 asks for 500). The fallback part has no overload curve and trips only at 57 A. **Pre-buy now (section 5).**
+8. **Starlink slow overload.** The switch lets 8.3 A through indefinitely. 8.3 A for the dish plus about 2.4 A for the Pi is more than one hot 10 A pack fuse (9.35 A). Cost: a slow dish fault can blow the pack fuses one after another. **Accept, with a Pi software cut at a set current.**
+9. **Starlink header is a JST VH** so a pack plug cannot fit (D-027, V6b line). Cost: 8.3 A is 104 % of its derated 8 A rating (rule R18), 16 AWG lead, tin contacts. **Accept.**
+10. **Starlink force-on jumper dropped**: it could not start the dish. REL-009 is not met for the dish (the Pi rail jumper stays). **Accept.**
+11. **Small protective parts added** (C1018 EN filter, R430 / R460, R160). **Accept.**
+12. **Rule findings left failing:**
+   - Absorb voltage worst case 14.10 to 14.31 V against 14.2 to 14.4 V (PWR-002), and the hold voltage edge.
+   - Pi rail worst case 5.25 V against 5.1 V ±2 % (PWR-007, set high on purpose for the harness drop).
+   - 18 input capacitors at 52 % and 87 % of their rating with panels in series.
+   - The charger no longer feeds VBAT_SYS (R15, PWR-004 wording).
+   - 5 missing data items (F201, J1001 / J201 LCSC numbers, button LED resistors).
+   **Wire the panels in parallel (this clears the 87 % ones on paper, `pv_config.md`), reword PWR-002 / 004 / 007 to the designed values, and I close the data items before capture.**
+13. **The 34 MCU requirements** get one DECISIONS entry that moves each to the Pi or drops it. **Approve that I write it.**
+14. **Load disconnect U601** (8 parts, now always on, protects nothing). **Cut.**
+15. **Standing current about 0.9 mA.** **Accept.**
+16. **Schedule slip** (section 6). **Accept, or tell me what to cut.**
+
+## 5. Bench tests owed, and parts to buy now
+
+| Test | What it decides | Before |
 |---|---|---|
-| pv_cold_voc, pv_input | Cold open-circuit voltage 52 V. 54 V surge clamp, low-side reverse FET. Clamp reaches 87.1 V against the charger's 85 V limit | yes, series panels only |
-| pv_negative_surge (new) | A negative surge in daylight takes the charger's input pins to about -2 V; cure proposed (diode D203) | being revised after review |
-| pv_config | Panels in parallel removes the clamp conflict on paper; needs a bench test | yes |
-| charger_bq25756 | 14.2 V absorb, 13.5 V hold; 3 A with no firmware as drawn (2.2 A recommended for one pack) | pack list stale |
-| ts_lead_protection (new) | Protecting the temperature lead moves the cold charge cut-off to -4.9 C; netlisted unfitted | yes |
-| starlink_direct | Dish at battery voltage: 5.0 A design current; breaker 6.1 / 8.2 / 10.4 A | yes |
-| starlink_kick (new) | Short at the dish lead: negative kick at the switch output | in progress |
-| pi_rail | Set point 5.160 V; 4.86 to 5.23 V at the Pi header | yes |
-| always_on, low_voltage, wing_ntc | 3.3 V from battery or solar; behaviour down to 8 V | low_voltage stale (one input) |
-| port_switch | Dock ports trip at +/-10 A and latch off | yes for today's ports; not for isolated ports |
-| two_pack_a, mixed_bank | Two packs in A; mixed pack types | superseded in part by pack_isolation_a2 |
-| pack_isolation, _a1, _a2 | Ideal-diode isolation; not ready (item 1) | yes |
-| battery_side, battery_input_stage | 10 A fuse; reverse-battery stage | stale (one input, old pack) |
-| idle_budget | Typical 262 to 646 uA; worst case over 1 mA | re-run 2 Dec |
-| thermal | Box sheds 10.3 W at 70 C inside, 45 C outside; typical day 7.8 / 10.4 W; charger FET 95 / 134 C against 130 | re-run 2 Dec; battery side and board area stale |
-| derating | 120 rows: 71 pass, 17 fail, 12 not found, 20 no rule | re-run 2 Dec |
-| trace_widths | Older IPC formula; still has boost rows, no Starlink row | stale |
-| layer_count | 4 layers; revised 2 Dec without the boost (section 5) | yes |
-| gpio_map, i2c_map | 46 of 48 pins used, 2 spare; no address clash | re-run 2 Dec |
+| BQ25756EVM, one afternoon: charger on a rail with no battery behind it | whether the isolation diodes can sit behind the charger as drawn | schematic capture |
+| Dish start-up on a BTG7016A eval board at 11 to 14.6 V | whether the switch starts the dish (start surge), and the trip settings | Gate 2 |
+| Recovery timer: a 320 ms 5 V cut restarts a halted Pi 5 | timer timing, or stretch the cut | Gate 2 |
+| J2 button wakes a halted Pi 5 and shuts down a running one, over the harness length | button wiring | Gate 2 |
+| Two real packs at a known voltage difference | inrush and diode sizing | Gate 2 |
+| J1201 VH header against real Mini-Fit pack plugs (test B7) | that no pack plug mates with it | Gate 3 |
+| Reversed pack on a sacrificial board | what really dies (section 4, item 6) | before deployment |
 
-## 4. Floorplan: NOT READY
+**Buy now (I don't order anything; you buy):**
+- BTG7016A-1EPW: 70 in stock. Enough for 5 assembled boards plus spares, at least 15, consigned to JLC or bought for hand-fitting.
+- A BQ25756EVM.
+- A BTG7016A evaluation board, if you want the dish test before the boards arrive.
 
-Frozen enclosure outline: envelope v5, a U round the Pi, band 174 mm wide, 22,010 mm2, 14 posts (`~/dome/dome_cad/v2/pcb_envelope/board_envelope_v5.json`).
-- Best layout: `state/placement/layout_V6_D96.json`, band depth 96 mm, 32 of 34 checks. Picture: `overnight/renders/floorplan_V6_D96_not_passing.png`. Failing: four signal lanes from the left end to the processor have no route.
-- It holds two battery inputs (not in the netlist) and none of the isolation parts. The isolation circuit adds 1,774 to 4,100 mm2 by courtyard sums (not packed).
-- It leaves out the spares and the outside-sensor port.
-- The checker is a necessary test, not a sufficient one (review of 1 Dec, answer D): it checks boxes and corridors, not copper.
-A floorplan goes here only when a layout passes on the frozen outline with the decided scope, with seeded faults and an independent review.
+## 6. After you sign: realistic plan from today, 2 Dec
 
-## 5. Layer count
-
-4 layers (Adi, D-022). `state/calcs/layer_count.md`, section "Revision 2026-12-02", gives the argument line by line. The honest version: current, signal count, processor fan-out and FET heat do NOT need the inner layers. What needs them is an unbroken ground plane 0.21 mm under the charger and the Pi supply, which three of the four chip makers ask for in writing and TI's own charger board has. On 2 layers that plane would be 1.5 mm away and cut by every bus. No interference number is on file for either stack, and no 2-layer layout has been tried. A reviewer who does not accept the makers' guidance as a reason will find the 4-layer case weak; that is stated in the file.
-
-## 6. Changes against the SPEC (nothing is final until signed)
-
-| Decision | Change |
+| Day | Step |
 |---|---|
-| D-008, D-016, F-36 | Part substitutions and fixes from the datasheet pass and the independent re-derivation |
-| D-011 | PV protection: 54 V clamp and a low-side FET, no ideal-diode controller |
-| D-013, D-017 | Reverse-battery stage on the battery input (to be re-examined with the isolation circuit) |
-| D-014 | All power connectors right-angle; signal connectors with different pin counts |
-| D-021, D-022 | Two LF-H packs in A (one may go), U-shaped board, one-sided, 4 layers, **no boost** |
-| D-024, D-026 | Packs must not be able to charge each other; boost may return if it fits |
-| D-025 | Schedule re-plan and cuts (proposal) |
-| D-027 | Starlink header Mini-Fit Jr HCS, 5 A breaker set, force-on jumper (agent's choice, needs Adi) |
+| Dec 3 to 4 | D-030 netlisted, V6b/D-030 independent review, floorplan pass on the frozen outline (the bus fixes are known: wider entry lanes, a bottom trunk for the charger rail), stale calcs re-run. **Gate 1 sign: Dec 4** (was Dec 2) |
+| Dec 5 to 7 | Schematic capture of about 390 parts in 9 blocks, ERC, pin-for-pin netlist diff, BOM with stock, review. **Gate 2: Dec 8** (was Dec 5) |
+| Dec 8 to 10 | Placement to the approved floorplan, then review |
+| Dec 10 to 12 | Routing and pours, DRC, DFM, fab pack, final review. **Gate 3 and order: Dec 13** (was Dec 8). You place the order |
+| Dec 13 to 19 | JLCPCB 4-layer, assembled, with the BTG7016A consigned: about 5 to 6 working days to build. My assumption; JLC's quote decides |
+| **Dec 21 to 23** | Boards arrive by DHL express, 3 to 4 days (was Dec 17 to 19). Headers and fuse holders fitted by hand |
+| Dec 22 to Jan 1 | Bring-up and backyard burn-in: about 9 days instead of 14, over the holidays |
+| Jan 2 / Jan 4 | Seal and pack, deploy. **Holds only if every gate lands on its day.** One more day of slip comes out of burn-in |
 
-## 7. Decisions needed from Adi (most important first)
+Each gate slips by as many days as your rulings take after Dec 3.
 
-1. **Four packs or three.** Isolation for four packs: 94 parts, 1,334 mm2 of courtyard, plus the second battery stage (32 parts, 716 mm2). For three: 73 parts, 1,014 mm2. Neither is shown to fit the frozen board. (`pack_isolation_a2.md` section 8)
-2. **Reversed-pack exception.** With isolation, a pack plugged in backwards while the panel is live can kill the charger chip. Accept the rule "unplug the panel and wait 30 s before changing an A pack", or ask for a different battery stage.
-3. **One bench afternoon before the netlist is fixed:** the charger on a rail with no battery behind it, on a BQ25756 evaluation board (procedure in `pack_isolation_a2.md` 5.3). If it misbehaves, is shipping with one link fitted (pack A1 can then charge the others) acceptable?
-4. **Two no-board tests this week:** the dish on a bench supply at 12 to 14.6 V through a series resistor; current between two real packs at a known voltage difference.
-5. **Heat (R-011).** Design to 70 C air and 85 C board with firmware shedding load, cap the Pi's power, or change the box? The charger FET is marginal on the worst-case column and the pack may only charge below 45 C.
-6. **Schedule and cuts (D-025).** Gate 1 Dec 4 to 5 at the earliest, order Dec 14 to 16, boards Dec 24 to 29. Cut the spares, the outside-sensor port, rail LEDs and silk art?
-7. **Panels series or parallel** (`pv_config.md`). Parallel removes the 87.1 V against 85 V conflict on paper.
-8. **Starlink header (D-027).** Same part as the dock ports: accept with labelled harnesses, or a keyed part?
-9. **Requirements the design does not meet as worded** (rule script, R4): absorb voltage worst case 14.10 to 14.31 V against 14.2 to 14.4 (PWR-002); charge current ceiling nominal 8.03 A against "8 A hard" (PWR-003); Pi rail 5.163 V nominal, worst 5.25 V, against 5.1 V +/-2 % (PWR-007, chosen on purpose for the harness drop). Reword, or change values?
-10. **Charger with a blank processor.** Default is the 13.5 V hold level; above about 32 C the chip's warm band drops that to 13.2 V, which does not charge the packs usefully. Make absorb the default?
-11. **Temperature lead protection** (`ts_lead_protection.md`): fit it and accept a -4.9 C cold cut-off, or leave the lead unprotected.
-12. **Flow rule (D-023), main fuse 10 A or 15 A, idle current over 1 mA worst case, connector exceptions, dock connector, Pi power button, QR-code URL, panel model:** as in D-019 to D-023; unchanged.
+## 7. Signature (copy into `state/DECISIONS.md` under "HUMAN GATE 1")
 
-## 8. Known gaps (honest list)
-
-- No battery pack datasheet and no panel datasheet. Every pack limit is a vendor-page line.
-- No bench data for anything. Every "holds" in this package is on paper.
-- Values still TBD: R802, R1701, R1702, R1801, R1802; fuse F201 not chosen; J201 has no supplier number; 16 capacitors sit at 52 to 55 % of rating against the 50 % rule.
-- The 18 AWG terminal for the new Starlink header is not on file.
-- Calcs marked stale in section 3. `requirements.json` has no entry yet for D-024 and still carries the boost requirements (they may not be reworded; the superseding decisions are in DECISIONS).
-- The RP2350 stepping at JLC is unknown; six enable nets do not pass on numbers if it is the A2 stepping.
-- 0 of 172 requirements are marked passing. Nothing is marked passing without evidence.
-
-## 9. Teach-back (answers get recorded in DECISIONS.md)
-
-1. Why does every load stay off when the processor is blank or in reset, and which resistor on the Pi rail makes that true?
-2. Why can two battery packs wired straight together hurt each other, and what does an "ideal diode" per pack change?
-3. The dish now runs straight from the battery. What does the breaker in front of it protect, and why did its setting have to come down when the connector changed?
+```
+HUMAN GATE 1 signed by Adi, date: ____________
+D-029 and D-030 confirmed in my words: ____________________________
+Exceptions accepted (section 4 numbers): ____________________________
+Exceptions refused / changed: ____________________________
+Panels: series / parallel. BTG7016A pre-buy: yes / no, quantity ___
+```
