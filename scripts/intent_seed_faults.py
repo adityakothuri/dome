@@ -365,7 +365,7 @@ FAULTS = [
     ("S06b", "V6 re-target (2 Dec 2026, D-029): R1211 (Starlink IN pull-down) not fitted", B12, dnp("R1211"), "R2", {}),
     ("S07a", "Pi buck FB bottom R1003 10.0k -> 1.00k (46 V asked of a 5 V rail)", B10, value("R1003", "10.0k", "1.00k"), "R4", {}),
     ("S07b", "V6 re-target (2 Dec 2026, D-029): Pi buck EN divider bottom R1007 10.7k -> 1.07k (the Pi rail never starts: 106 V asked)", B10, value("R1007", "10.7k", "1.07k"), "R4", {}),
-    ("S07c", "charger ACOV bottom R109 24.6k -> 2.46k", B01, value("R109", "24.6k", "2.46k"), "R4", {}),
+    ("S07c", "charger ACOV bottom R109 (V7 calcs: 24.3k of the 24.6k pair) -> 2.43k", B01, value("R109", "24.3k", "2.43k"), "R4", {}),
     ("S07d", "charger RICHG1 R114 22.6k -> 2.26k (re-targeted 2 Dec 2026: R114 was 16.5k before revision 2 of pack_isolation_a3; same decade error)", B01, value("R114", "22.6k", "2.26k"), "R4", {}),
     ("S08", "INA228 A1 (U501.1) from GND to PI_3V3: 0x44 = the SHT40 (V6 rail)", B03, move("U501.1", "PI_3V3"), "R3", {}),
     ("S09", "V7 re-target (3 Dec 2026, critic 2026-12-03 M5: the part of the V6 seed is removed; S09 kept on its part): dock 1 charge-path EN pull-down R429 2.7k -> 470k", B04, value("R429", "2.7k", "470k"), "R2", {}),
@@ -563,7 +563,7 @@ FAULTS = [
     ("V6m", "critic M5 seed: BTG7016A RGND R1206 47R -> 4.7k (the logic ground lifts, IN never reaches its threshold)", B12, value("R1206", "47R", "4.7k"), "R4", {}),
     ("V6n", "Starlink ADC clamp D1202 marked not fitted", B12, dnp("D1202"), "R16", {}),
     ("V6o", "V6d re-target (timer removed; was R1025 to GND): BTG7016A IN pin U1201.2 put straight on the Pi line SL_SW_EN, bypassing RIN R1201", B12, move("U1201.2", "SL_SW_EN"), "R12", {}),
-    ("V6p", "V6d re-target (timer removed; was REXT R1024 165k -> 300k): Pi FB top part R1020 (V7: 100R) -> 10.0k (buck output about 5.7 V)", B10, value("R1020", "100R", "10.0k"), "R4", {}),
+    ("V6p", "V6d re-target (timer removed; was REXT R1024 165k -> 300k): Pi FB top part R1020 (V7 calcs: 1.05k) -> 10.0k (buck output about 5.7 V)", B10, value("R1020", "1.05k", "10.0k"), "R4", {}),
     # ---- V6c (2 Dec 2026, D-030): panel button to the Pi's J2 pads, LED kept, dedicated timer pet
     ("V6c1", "button lines swapped onto a GPIO at the harness: J2 line J1001.14 and the LED GPIO circuit J1001.16 exchanged (the button would short Pi GPIO13's line, J2 gets the LED gate)", B10,
      swap("J1001.14", "J1001.16"), "R24", {}),

@@ -20,6 +20,10 @@ The script stops, writing nothing, if a value it is built on is missing or a sel
 Every coordination row ends as one of PASS, FAIL, UNVERIFIED (inside the limit, but an input or the limit has no datasheet
 on file, or the verdict rests on a typical curve) or NO RATING ON FILE (there is no limit to compare with).
 
+V7 calcs (3 Dec 2026): netlist V7. Load disconnect U601 / Q601 / Q602 cut (D-033): VLOAD and HUB_LD_SRC are VBAT_SYS now; the dish
+switch and the Pi buck sit on VBAT_SYS. Dock charge paths are LM74800 + back-to-back NTMFS5C670NL pairs Q405 / Q408, Q435 / Q438 (D-032):
+new rows C12 (pair current against the FET rating and its copper). The Pi buck set point (D-037) does not change a row here.
+
 Run: .venv/bin/python state/calcs/protection_coordination.py
 """
 import math
@@ -221,7 +225,7 @@ def tw_fig(row_start, what):
     return float(mm.group(1))
 
 
-LOAD_SUM = tw_fig("BAT_BANK, VBAT_SYS, VLOAD, HUB_LD_SRC", "the bank load sum")
+LOAD_SUM = tw_fig("BAT_BANK, VBAT_SYS", "the bank load sum")
 PACK_LEAD = tw_fig("BATA1_P, BATA2_P, P1_PORT, P2_PORT (pack + to the fuse)", "the pack lead")
 PACK_NODE = tw_fig("PK_A1, PK_A2, P1_PK, P2_PK (pack node behind the fuse)", "the pack node")
 check(f"trace_widths.md 2.2 read: load sum {LOAD_SUM:g} A, pack lead {PACK_LEAD:g} A, pack node {PACK_NODE:g} A; pack lead = min(load sum, 25 C hold) or the charge current",
@@ -236,8 +240,9 @@ for net, cur, lab, case in (("BATA1_P", PACK_LEAD, "A pack lead (BATA1_P / BATA2
 # C4: the bus has no limiter of its own; its copper is typed for the loads at their limiters (V6f)
 bank = 4 * HOLD[T_GT]
 bank_day = 4 * HOLD25 + CHG_SHARE      # V6f: residual-risk figure (resistive bus fault held under the fuses), trace_widths.md 2.6
-for net in ("BAT_BANK", "VLOAD"):
-    row(f"C4-{net}", "the loads' own limiters (dish I2t curve 3, Pi buck limit at the UV-cut bus minimum)", f"{net} copper (and VBAT_SYS, GND, HUB_LD_SRC)", "every load at its limiter at once", LOAD_SUM, ni(net),
+check("VLOAD, HUB_LD_SRC and the load disconnect are cut (V7, D-033)", "VLOAD" not in NETS and "HUB_LD_SRC" not in NETS and "U601" not in COMP)
+for net in ("BAT_BANK", "VBAT_SYS"):
+    row(f"C4-{net}", "the loads' own limiters (dish I2t curve 3, Pi buck limit at the UV-cut bus minimum)", f"{net} copper (and GND)", "every load at its limiter at once", LOAD_SUM, ni(net),
         f"{ni(net):g} A typed `i`", "FAIL" if LOAD_SUM > ni(net) + 1e-9 else "PASS", "trace_widths.md 2.0, 2.2 (V6f rule); bolted shorts: 2.5 (I2t); resistive fault: 2.6 (residual risk)")
 p = bank ** 2 * R501_R
 row("C4-R501", "four fuses at 110 %", "bank shunt R501 (1 mohm, 5 W at a 70 C terminal)", "bus fault, night, 45 C, terminal at 85 C (board design-to)", p, css2h_p(85.0) * DERATE,
@@ -312,6 +317,17 @@ for lab, ic in (("no firmware (pin ceiling)", ICHG_PIN), ("Pi register ceiling, 
     row(f"C11-{lab.split()[0]}", f"charger regulation, {lab}", "one wing pack's charge rating (LF-H, record)", "the lowest pack takes all the charge current", ic, WING_CHG_MAX,
         f"{WING_CHG_MAX:g} A maximum charge (record, charger_bq25756.md line 48)", "UNVERIFIED" if ic <= WING_CHG_MAX else "FAIL", "firmware must set ICHG from the packs it detects (charger_bq25756.md)")
 
+# C12 (V7, D-032): dock charge pair Q405 / Q408 (Q435 / Q438) NTMFS5C670NL against its rating and copper. ID 12 A steady at TA 100 C on the
+# RthJA basis (ntmfs5c670nl.md p.1, as thermal.py); 80 % rule. Docks charge only with the Pi on, so the cases are the Pi ceiling and the firmware defect.
+NT_ID100 = 12.0
+for ref in ("Q405", "Q408", "Q435", "Q438"):
+    check(f"{ref} is NTMFS5C670NL (V7 dock charge pair)", "NTMFS5C670NL" in str(COMP[ref].get("part", "")))
+for lab, ic in (("Pi register ceiling, one dock takes all", ICHG_FW), ("firmware defect", ICHG_DEFECT)):
+    row(f"C12-fet-{lab.split()[0]}", f"charger regulation, {lab}", "dock charge pair FETs Q405 / Q408, Q435 / Q438 (each carries the whole current)", lab, ic, DERATE * NT_ID100,
+        f"{DERATE * NT_ID100:.1f} A (80 % of ID 12 A at TA 100 C, ntmfs5c670nl.md p.1)", "PASS" if ic <= DERATE * NT_ID100 else "FAIL", "lm7480.md section 6; thermal.md dock charge rows")
+    row(f"C12-cu-{lab.split()[0]}", f"charger regulation, {lab}", "P1_DC_MID / P2_DC_MID copper", lab, ic, ni("P1_DC_MID"), f"{ni('P1_DC_MID'):g} A typed `i`",
+        "PASS" if ic <= ni("P1_DC_MID") else "FAIL", "netlist; trace_widths.md 1")
+
 STATUSES = ("PASS", "FAIL", "UNVERIFIED", "NO RATING ON FILE")
 check("every row has one of the four status classes", all(r[7] in STATUSES for r in ROWS))
 check("row ids are unique", len({r[0] for r in ROWS}) == len(ROWS))
@@ -320,9 +336,9 @@ FAILS = [r for r in ROWS if r[7] == "FAIL"]
 
 # ---------------------------------------------------------------- write
 P = []
-P.append("# Protection coordination: fuses, the dish switch, current limits, contacts and copper on every power path (PRT-020), netlist V6f\n")
+P.append("# Protection coordination: fuses, the dish switch, current limits, contacts and copper on every power path (PRT-020), netlist V7\n")
 P.append("Generated by `state/calcs/protection_coordination.py`. Do not edit by hand. Calculation and PROPOSAL only: nothing in the netlist, SPEC, requirements or decisions is changed, and no requirement is marked passing. "
-         "**Re-run 3 Dec 2026 on netlist V6f** (V6e plus the project's net-typing rule, trace_widths.md section 2.0: copper typed for the loads at their own limiters; the V6e rows C3 / C4 that typed it for the fuse-held bus fault are withdrawn). V6e: J1001 four +5 V circuits, BTG7016A I2t curve 3. V6d (D-029 / D-030 cuts, recovery timer removed): rows for the removed blocks (port switches and their trips, LM74910 breaker, always-on supply and D701, spare outputs, MCU force-on fallback, the A-pack input stage) are gone; the previous issue is in git (a91b361). "
+         "**V7 calcs (3 Dec 2026): re-run on netlist V7** (load disconnect cut, VLOAD merged into VBAT_SYS; dock charge pairs LM74800 + Q405 / Q408, Q435 / Q438 with new rows C12; Pi set point D-037 changes no row). Earlier: **re-run 3 Dec 2026 on netlist V6f** (V6e plus the project's net-typing rule, trace_widths.md section 2.0: copper typed for the loads at their own limiters; the V6e rows C3 / C4 that typed it for the fuse-held bus fault are withdrawn). V6e: J1001 four +5 V circuits, BTG7016A I2t curve 3. V6d (D-029 / D-030 cuts, recovery timer removed): rows for the removed blocks (port switches and their trips, LM74910 breaker, always-on supply and D701, spare outputs, MCU force-on fallback, the A-pack input stage) are gone; the previous issue is in git (a91b361). "
          f"Environments: {T_GT:.0f} C box air (ground truth 16.5) and {T_DES:.0f} C (the inside-air design-to of `thermal.md` section 3.3). Status classes: PASS, FAIL, UNVERIFIED (inside the limit but an input or the limit is not on file, or the verdict rests on a typical curve), NO RATING ON FILE.\n")
 P.append("## The short answer\n")
 P.append(f"- **{len(ROWS)} rows: {COUNT['PASS']} PASS, {COUNT['FAIL']} FAIL, {COUNT['UNVERIFIED']} UNVERIFIED, {COUNT['NO RATING ON FILE']} NO RATING ON FILE.**")
@@ -337,15 +353,16 @@ P.append(f"- **Pi buck limit ({PI_LIM[0]:g} to {PI_LIM[1]:g} A) over J1001's {N_
 P.append(f"- **The charger's Pi ceiling ({ICHG_FW:g} A) into one wing pack is over its {WING_CHG_MAX:g} A maximum charge (record)**: firmware must set ICHG from the packs it detects; a firmware defect ({ICHG_DEFECT:.0f} A) is over the {ni('CHG_BUS'):g} A CHG_BUS copper.")
 P.append(f"- PV: the charger's input limit maximum ({IIN_MAX} A) is over F201's hot continuous allowance at 70 C (on paper; the string's ~{PV_ISC:g} A Isc, a record, is inside).\n")
 
-P.append("## 1. Power paths as netlisted (V6f)\n")
+P.append("## 1. Power paths as netlisted (V7)\n")
 P.append("```")
-P.append("PV  J201 -- F201 (0451010 10 A) -- PV_POS -- charger BQ25756 (input limit) -- CHG_BAT -- JP101 -- CHG_BUS -- Dc x4 (charge ideal diodes) -- pack nodes")
+P.append("PV  J201 -- F201 (0451010 10 A) -- PV_POS -- charger BQ25756 (input limit) -- CHG_BAT -- JP101 -- CHG_BUS -- Dc x2 (LM74700) -- PK_A1, PK_A2")
+P.append("                                                                              CHG_BUS -- LM74800 + Q405 / Q408 (Q435 / Q438), EN from the Pi -- P1_PK, P2_PK (V7)")
 P.append("A1  J301 -- F301 (0891010 10 A) -- PK_A1 -- Dd pair --+")
-P.append("A2  J321 -- F321 (0891010 10 A) -- PK_A2 -- Dd pair --+-- BAT_BANK -- R501 (1 mohm) -- VBAT_SYS -- U601 / Q601 / Q602 (no limit) -- VLOAD")
+P.append("A2  J321 -- F321 (0891010 10 A) -- PK_A2 -- Dd pair --+-- BAT_BANK -- R501 (1 mohm) -- VBAT_SYS (V7: no load disconnect)")
 P.append("D1  J401 -- F401 (0891010 10 A) -- P1_PK -- Dd pair --+")
 P.append("D2  J431 -- F431 (0891010 10 A) -- P2_PK -- Dd pair --+")
-P.append(f"VLOAD -- BTG7016A (OCT {SL_OCT[0]:g} to {SL_OCT[1]:g} A, I2t curve {SL_CURVE} <= {SL_FOREVER:g} A) -- SL_VIN -- JP1201 -- SL_OUT -- J1201 (JST VH 10 A) -- dish")
-P.append(f"VLOAD -- TPS56837 (valley limit, {PI_LIM[0]:g} to {PI_LIM[1]:g} A load) -- JP1002 -- LM74700 / Q1001 -- +5V_PI -- J1001 x{N_5V} circuits -- Pi 5")
+P.append(f"VBAT_SYS -- BTG7016A (OCT {SL_OCT[0]:g} to {SL_OCT[1]:g} A, I2t curve {SL_CURVE} <= {SL_FOREVER:g} A) -- SL_VIN -- JP1201 -- SL_OUT -- J1201 (JST VH 10 A) -- dish")
+P.append(f"VBAT_SYS -- TPS56837 (valley limit, {PI_LIM[0]:g} to {PI_LIM[1]:g} A load) -- JP1002 -- LM74700 / Q1001 -- +5V_PI -- J1001 x{N_5V} circuits -- Pi 5")
 P.append(f"+5V_PI -- TPS2553 (IOS <= {AM_IOS:.2f} A) -- AM_VBUS -- J1401 -- AudioMoth")
 P.append("```\n")
 P.append("## 2. Inputs\n")
@@ -380,8 +397,8 @@ if c6f:
     items.append(f"**Dish overload against the A pack fuse** ({len(c6f)} C6 rows): the fuse's minimum opening time (0.75 s at 135 %) is shorter than the switch's slow I2t corner for dish faults between the I2t ceiling and the cold OCT maximum. Stays for the owner: closing it needs a lower OCT (costs start-up margin; the dish start-up is NOT ON FILE) or a Pi software trip on IS. Typical fuses open far later than their minimum (C6 rows class against the traced typical line).")
 if fid & {"C7-lim", "C7-gnd", "C7-cu"}:
     items.append("**Pi buck limit against J1001 / Pi-rail copper** (C7).")
-if fid & {"C10-firmware", "C11-Pi"}:
-    items.append(f"**Charger into one pack and on its own rail** (C10 firmware defect {ICHG_DEFECT:.0f} A, C11 Pi ceiling {ICHG_FW:g} A into one {WING_CHG_MAX:g} A wing): firmware rules (set ICHG from the detected packs; never leave ICHG_REG high with EN_ICHG_PIN cleared). The rails stay typed {ni('CHG_BUS'):g} A, the designed firmware's ceiling: the owner signs the firmware rule, or a hardware ceiling is added (not a value change).")
+if fid & {"C10-firmware", "C11-Pi", "C12-fet-firmware", "C12-cu-firmware"}:
+    items.append(f"**Charger into one pack and on its own rail** (C10 / C12 firmware defect {ICHG_DEFECT:.0f} A, also through one dock's charge pair; C11 Pi ceiling {ICHG_FW:g} A into one {WING_CHG_MAX:g} A wing): firmware rules (set ICHG from the detected packs; never leave ICHG_REG high with EN_ICHG_PIN cleared). The rails stay typed {ni('CHG_BUS'):g} A, the designed firmware's ceiling: the owner signs the firmware rule, or a hardware ceiling is added (not a value change).")
 if "C9-lim-70" in fid:
     items.append("**PV input limit over F201's hot continuous allowance** (C9-lim-70): on paper only while the string's Isc (a record) is lower; settles with the panel datasheet.")
 for i, t in enumerate(items, 1):

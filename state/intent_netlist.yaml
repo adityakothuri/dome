@@ -2278,14 +2278,17 @@ components:
     value: 5 mohm 1% 2512 1 W
   R1020:
     block: B10
-    note: 'V7 (critic 2026-12-03 M7, DECISIONS D-034): 1.00k 0.1% -> 100R 1% (a basic part: its tolerance moves the output by 0.001 %). R6 = 75.1 k: buck output 5.021
-      / 5.106 / 5.192 V, inside PWR-007 4.998 to 5.202 V (calcs/pi_rail.md V7 bullet; TPS56837 VFB 0.591 / 0.6 / 0.609 V, tps56837.md p.5). Cost: header 4.825 V at
-      5 A in the worst corner, under the Pi''s 4.86 V worst-case flag (owner exception). Was F-36 option D (76.0 k, 5.160 V)'
+    note: 'V7 calcs (3 Dec 2026, DECISIONS D-037, agent''s pick, not answered by Adi): 100R -> 1.05k 1 % (basic part; its tolerance moves the output by about 0.01
+      %). R6 = 75.0k + 49.9R + 1.05k = 76.1k over 10.0k: buck output 5.079 / 5.166 / 5.253 V (TPS56837 VFB 0.591 / 0.6 / 0.609 V, tps56837.md p.5). Pi pins at 5 A
+      in the worst corner 4.871 V (4.86 V flag, rpi5.md concern 3), at no load at most 5.240 V (5.25 V working ceiling, rpi5.md concern 2): calcs/pi_rail.md section
+      3a, harness read from this netlist (2 x +5 V, 4 x GND, 22 AWG, board-end contact at the Micro-Fit maximum 15 mohm). Cost: 51 mV over PWR-007''s 5.202 V at the
+      buck in the top corner (PWR-018: raised for harness drop within the Pi limits). History: D-034 had 100R (5.106 V, Pi pins 4.815 V worst: under the flag); F-36
+      option D had 1.00k 0.1 % (5.160 V)'
     pins:
     - 1
     - 2
-    role: R6 part 2 of 2, FB top resistor (in series with R1002)
-    value: 100R 1% 0402
+    role: R6 part 3 of 3, FB top resistor (in series with R1004 and R1002)
+    value: 1.05k 1% 0402
   R1022:
     block: B10
     note: 'V6, state/calcs/pi_uv_cut.md section 3 (was 2.2 k from the always-on 3.3 V). Up to 21 V across it at the clamp with the jumper fitted: working-voltage
@@ -2357,17 +2360,17 @@ components:
     value: 63.4k 0.1% 0603
   R109:
     block: B1
-    lcsc: C861250
-    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0724K6L (C861250), stock 15. STOCK 15, UNDER THE 500 RULE:
-      buy the reel share before the order or consign (no other 24.6k 0.1 % part in stock at JLC: 0402 / 0805 searched, none; Vishay TNPW060324K6BEEA C4237270 listed
-      with no stock). Fallback without this value: an E96 re-cut of the ACUV / ACOV divider (charger_bq25756.md section 4b), not done. Maker datasheet NOT ON FILE
-      (tolerance 0.1 % is the listing''s); TCR not checked. D-016 F4 (calc section 4b): was 22.6k 1 %. E192 value'
-    part: RT0603BRD0724K6L
+    lcsc: C136968
+    note: 'V7 calcs (3 Dec 2026, agent''s pick, DECISIONS D-036): the single 24.6k 0.1 % part RT0603BRD0724K6L (C861250) has 15 in stock at JLC; R3 is now a series
+      pair of stocked 0.1 % parts: RT0603BRD0724K3L (C136968, stock 23715, live JLC lookup 3 Dec 2026) + R161 300R. Sum 24.6k exactly; both parts the same way at
+      0.1 % move the sum by 0.1 %, the tolerance the calc carries. Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked. D-016 F4 (calc
+      section 4b): was 22.6k 1 %'
+    part: RT0603BRD0724K3L
     pins:
     - 1
     - 2
-    role: RAC3, ACOV to PGND
-    value: 24.6k 0.1% 0603
+    role: RAC3 part 1 of 2, ACOV to the mid node CHG_ACOV_MID (R3 = R109 + R161 = 24.6k, charger_bq25756.md section 4b)
+    value: 24.3k 0.1% 0603
   R110:
     block: B1
     lcsc: C515724
@@ -2819,6 +2822,16 @@ components:
     - 2
     role: 'CE pin pull-up, lower leg: CE pin to GND, on the pin side of JP102 (V6, with R142)'
     value: 280k 1% 0603
+  R161:
+    block: B1
+    lcsc: C705763
+    note: 'V7 calcs (3 Dec 2026, D-036): RT0603BRD07300RL (C705763, stock 6169, live JLC lookup 3 Dec 2026). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s)'
+    part: RT0603BRD07300RL
+    pins:
+    - 1
+    - 2
+    role: RAC3 part 2 of 2, mid node CHG_ACOV_MID to PGND (in series with R109)
+    value: 300R 0.1% 0603
   R1701:
     block: B17
     pins:
@@ -3856,18 +3869,19 @@ nets:
     v: 14.6
   BAT_BANK:
     class: power-high
-    i: 12.6
-    note: 'V6f (3 Dec 2026): i = 12.6 A = every load at its own limiter at once: dish 6.7 A (BTG7016A curve 3, starlink_hss.md 3) + Pi buck input at its limit 5.84
-      A (9.8 A x 5.247 V / (0.94 x 9.36 V), pi_rail.md, pi_uv_cut.md, tps56837.md 8) + small loads 0.05 A ASSUMED = 12.59 A (trace_widths.md 2.0, 2.2). Bolted shorts:
-      fuse I2t (trace_widths.md 2.5); a resistive fault below the fuses'' trip is a residual risk (2.6, owner). Withdrawn V6e typing (52.2 A): four pack fuses each
-      held at its 110 % holding current at 25 C (4 x 11.03 A = 44.1 A, LPM p.1, p.2; trace_widths.md 2.1, 2.2) plus the charger at the Pi''s register ceiling 8.03
-      A (energy_v6.md) through a pack node: the most this net carries with no protector obliged to open (nothing on the bus limits current: lm74502.md concern 1).
-      Was 15 A (the old one-bus figure, never re-derived). A hard short is not a continuous current: it lasts until fuses open (I2t check against the copper: trace_widths.md
-      section 2.5) | bank side of the shunt R501: the drains (cathode side) of the eight discharge ideal diodes, two per pack node (PK_A1, PK_A2, P1_PK, P2_PK), with
-      the bus TVS D301, the bulk C503 to C506 and the INA228 bus-voltage pin (U501.8). No pack and no charger is on this net since V4 (D-028): each pack reaches it
-      only through its own pair of discharge diodes, and no fitted part leads from it back to a pack node (pack_isolation_a2.md 1.1). It sits one discharge-diode
-      drop under the highest pack node: 13 to 57 mV with the loads on, a body diode with them off (same section). The links JP302, JP322, JP401, JP431 to the pack
-      nodes are NOT FITTED (fallback level B)'
+    i: 12.7
+    note: 'V7 calcs (3 Dec 2026): i = 12.7 A: the Pi set point of D-037 (buck output up to 5.253 V) puts the Pi buck at its limit at 5.85 A on the bus, so the load
+      sum is 12.60 A and rounds up to 12.7 A (trace_widths.md 2.2). V6f (3 Dec 2026): i = 12.6 A = every load at its own limiter at once: dish 6.7 A (BTG7016A curve
+      3, starlink_hss.md 3) + Pi buck input at its limit 5.84 A (9.8 A x 5.247 V / (0.94 x 9.36 V), pi_rail.md, pi_uv_cut.md, tps56837.md 8) + small loads 0.05 A
+      ASSUMED = 12.59 A (trace_widths.md 2.0, 2.2). Bolted shorts: fuse I2t (trace_widths.md 2.5); a resistive fault below the fuses'' trip is a residual risk (2.6,
+      owner). Withdrawn V6e typing (52.2 A): four pack fuses each held at its 110 % holding current at 25 C (4 x 11.03 A = 44.1 A, LPM p.1, p.2; trace_widths.md 2.1,
+      2.2) plus the charger at the Pi''s register ceiling 8.03 A (energy_v6.md) through a pack node: the most this net carries with no protector obliged to open (nothing
+      on the bus limits current: lm74502.md concern 1). Was 15 A (the old one-bus figure, never re-derived). A hard short is not a continuous current: it lasts until
+      fuses open (I2t check against the copper: trace_widths.md section 2.5) | bank side of the shunt R501: the drains (cathode side) of the eight discharge ideal
+      diodes, two per pack node (PK_A1, PK_A2, P1_PK, P2_PK), with the bus TVS D301, the bulk C503 to C506 and the INA228 bus-voltage pin (U501.8). No pack and no
+      charger is on this net since V4 (D-028): each pack reaches it only through its own pair of discharge diodes, and no fitted part leads from it back to a pack
+      node (pack_isolation_a2.md 1.1). It sits one discharge-diode drop under the highest pack node: 13 to 57 mV with the loads on, a body diode with them off (same
+      section). The links JP302, JP322, JP401, JP431 to the pack nodes are NOT FITTED (fallback level B)'
     pins:
     - D301.K
     - R501.1
@@ -3927,6 +3941,13 @@ nets:
     - R108.2
     - R109.1
     v: 2.0
+  CHG_ACOV_MID:
+    class: analog-sense
+    note: 'V7 calcs (D-036): joint of the R3 pair; 87.1 V x 0.3k / 1088.0k = 24 mV in a surge [calc]'
+    pins:
+    - R109.2
+    - R161.1
+    v: 0.03
   CHG_ACP:
     class: analog-sense
     note: Kelvin from the centre of the R101 pad, pair with CHG_ACN (layout priority 9, p.71). ACP to ACN abs max 0.3 V
@@ -4389,10 +4410,11 @@ nets:
     v: 87.1
   GND:
     class: power-high
-    i: 12.6
-    note: 'V6f (3 Dec 2026): i = 12.6 A, the largest current a power path returns = the bank load sum 12.59 A (trace_widths.md 2.0, 2.2); V6e 52.2 A, V6d 15 A. one
-      ground net; star point at the hub. Power-stage returns are kept local by placement, not by a separate net. V6e typed it 52.2 A, the return of the fuse-held
-      bank fault current (withdrawn in V6f)'
+    i: 12.7
+    note: 'V7 calcs (3 Dec 2026): i = 12.7 A: the Pi set point of D-037 (buck output up to 5.253 V) puts the Pi buck at its limit at 5.85 A on the bus, so the load
+      sum is 12.60 A and rounds up to 12.7 A (trace_widths.md 2.2). V6f (3 Dec 2026): i = 12.6 A, the largest current a power path returns = the bank load sum 12.59
+      A (trace_widths.md 2.0, 2.2); V6e 52.2 A, V6d 15 A. one ground net; star point at the hub. Power-stage returns are kept local by placement, not by a separate
+      net. V6e typed it 52.2 A, the return of the fuse-held bank fault current (withdrawn in V6f)'
     pins:
     - U101.17
     - U101.22
@@ -4406,7 +4428,7 @@ nets:
     - D105.A
     - D106.A
     - TP112.2
-    - R109.2
+    - R161.2
     - R113.2
     - R114.2
     - R117.2
@@ -4748,11 +4770,11 @@ nets:
     v: 14.6
   P1_PK:
     class: power-high
-    i: 12.6
-    note: 'pack node of dock 1 behind its fuse: Dd anodes, Dc cathode. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md
-      2.2). Withdrawn V6e typing 19.1 A = F401''s 110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus
-      fault (energy_v6.md; trace_widths.md 2.4); was 7.0 A. With no wing and the charge diode off it is fed only by leakage (Dd IDSS 10 uA at 25 C, ntmfs5c670nl.md
-      p.2)'
+    i: 12.7
+    note: 'V7 calcs (3 Dec 2026): i = 12.7 A (load sum 12.60 A with the D-037 Pi set point, rounded up; trace_widths.md 2.2). pack node of dock 1 behind its fuse:
+      Dd anodes, Dc cathode. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md 2.2). Withdrawn V6e typing 19.1 A = F401''s
+      110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus fault (energy_v6.md; trace_widths.md 2.4);
+      was 7.0 A. With no wing and the charge diode off it is fed only by leakage (Dd IDSS 10 uA at 25 C, ntmfs5c670nl.md p.2)'
     pins:
     - F401.2
     - D401.K
@@ -4912,9 +4934,10 @@ nets:
     v: 14.6
   P2_PK:
     class: power-high
-    i: 12.6
-    note: 'pack node of dock 2 behind its fuse: Dd anodes, Dc cathode. Not joined to any other pack node. V6f: i = 12.6 A, as PK_A1 (trace_widths.md 2.2). Withdrawn
-      V6e: i = 19.1 A, as P1_PK with F431; was 7.0 A. With no wing and the charge diode off it is fed only by leakage (Dd IDSS 10 uA at 25 C, ntmfs5c670nl.md p.2)'
+    i: 12.7
+    note: 'V7 calcs (3 Dec 2026): i = 12.7 A (load sum 12.60 A with the D-037 Pi set point, rounded up; trace_widths.md 2.2). pack node of dock 2 behind its fuse:
+      Dd anodes, Dc cathode. Not joined to any other pack node. V6f: i = 12.6 A, as PK_A1 (trace_widths.md 2.2). Withdrawn V6e: i = 19.1 A, as P1_PK with F431; was
+      7.0 A. With no wing and the charge diode off it is fed only by leakage (Dd IDSS 10 uA at 25 C, ntmfs5c670nl.md p.2)'
     pins:
     - F431.2
     - D431.K
@@ -5034,7 +5057,7 @@ nets:
     v: 0.61
   PI_FB_MID:
     class: analog-sense
-    note: joint of the two R6 parts (75.0 k + 1.00 k, F-36). The feed-forward branch R1005 + C1001 spans both
+    note: joint of the R6 parts (75.0 k + 1.05 k, V7 calcs D-037; F-36 had 1.00 k). The feed-forward branch R1005 + C1001 spans both
     pins:
     - R1002.2
     - R1020.1
@@ -5099,13 +5122,14 @@ nets:
     v: 26.0
   PK_A1:
     class: power-high
-    i: 12.6
-    note: 'V6f (3 Dec 2026): i = 12.6 A = max of charge in 8.03 A, the pack alone min(load sum 12.59, fuse hold 11.03), pack + charger together feeding the loads
-      through Dd min(12.59, 11.03 + 8.03) = 12.59 (trace_widths.md 2.0, 2.2). Withdrawn V6e typing 19.1 A = F301''s 110 % holding current at 25 C, 11.03 A (LPM p.1
-      ''110 %: 360,000 s min'', p.2 re-rating [curve]; fuses_lowprofile.md section 2; trace_widths.md 2.1) + the charger at the Pi register ceiling 8.03 A entering
-      through Dc and leaving through Dd in a bus fault (energy_v6.md; trace_widths.md 2.4); was 10 A (the fuse rating). pack node of A1 behind its fuse F301 (V6,
-      D-029: the D-017 stage is removed): Dd anodes, Dc cathode, crowbar TVS D306. Not joined to any other pack node. With a reversed pack it sits at minus the crowbar''s
-      forward drop until F301 or the pack protection opens (calcs/reversed_pack_v6.md)'
+    i: 12.7
+    note: 'V7 calcs (3 Dec 2026): i = 12.7 A: the Pi set point of D-037 (buck output up to 5.253 V) puts the Pi buck at its limit at 5.85 A on the bus, so the load
+      sum is 12.60 A and rounds up to 12.7 A (trace_widths.md 2.2). V6f (3 Dec 2026): i = 12.6 A = max of charge in 8.03 A, the pack alone min(load sum 12.59, fuse
+      hold 11.03), pack + charger together feeding the loads through Dd min(12.59, 11.03 + 8.03) = 12.59 (trace_widths.md 2.0, 2.2). Withdrawn V6e typing 19.1 A =
+      F301''s 110 % holding current at 25 C, 11.03 A (LPM p.1 ''110 %: 360,000 s min'', p.2 re-rating [curve]; fuses_lowprofile.md section 2; trace_widths.md 2.1)
+      + the charger at the Pi register ceiling 8.03 A entering through Dc and leaving through Dd in a bus fault (energy_v6.md; trace_widths.md 2.4); was 10 A (the
+      fuse rating). pack node of A1 behind its fuse F301 (V6, D-029: the D-017 stage is removed): Dd anodes, Dc cathode, crowbar TVS D306. Not joined to any other
+      pack node. With a reversed pack it sits at minus the crowbar''s forward drop until F301 or the pack protection opens (calcs/reversed_pack_v6.md)'
     pins:
     - JP103.2
     - F301.2
@@ -5124,10 +5148,10 @@ nets:
     v: 26.0
   PK_A2:
     class: power-high
-    i: 12.6
-    note: 'pack node of A2 behind its fuse: Dd anodes, Dc cathode, crowbar TVS. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md
-      2.2). Withdrawn V6e typing 19.1 A = F321''s 110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus
-      fault (as PK_A1); was 10 A'
+    i: 12.7
+    note: 'V7 calcs (3 Dec 2026): i = 12.7 A (load sum 12.60 A with the D-037 Pi set point, rounded up; trace_widths.md 2.2). pack node of A2 behind its fuse: Dd
+      anodes, Dc cathode, crowbar TVS. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md 2.2). Withdrawn V6e typing 19.1
+      A = F321''s 110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus fault (as PK_A1); was 10 A'
     pins:
     - F321.2
     - D326.K
@@ -5349,12 +5373,14 @@ nets:
     v: 3.47
   VBAT_SYS:
     class: power-high
-    i: 12.6
-    note: 'V6f (3 Dec 2026): i = 12.6 A, the BAT_BANK design current (trace_widths.md 2.0, 2.2; V6e 52.2 A) (R501, a 1 mohm sense strip, does not limit it; see BAT_BANK).
-      system side of the INA228 shunt R501. V7 (critic 2026-12-03 M5): the load disconnect U601 / Q601 / Q602 is removed and VLOAD is merged here: this net feeds
-      the Pi buck (and its EN divider R1023, force-on JP1001), the Starlink switch BTG7016A, the EN feeds of the discharge ideal diodes and the CE divider. Inrush
-      into the load capacitors: state/calcs/load_inrush_v7.md. Fed only from BAT_BANK through R501. Since V4 (D-028) the charger output is NOT on this net: it is
-      on CHG_BUS; the only part between the two is JP104, NOT FITTED (fallback level B, pack_isolation_a2.md 4.2). 9.2 to 14.6 V; 26.0 V is the battery TVS clamp'
+    i: 12.7
+    note: 'V7 calcs (3 Dec 2026): i = 12.7 A: the Pi set point of D-037 (buck output up to 5.253 V) puts the Pi buck at its limit at 5.85 A on the bus, so the load
+      sum is 12.60 A and rounds up to 12.7 A (trace_widths.md 2.2). V6f (3 Dec 2026): i = 12.6 A, the BAT_BANK design current (trace_widths.md 2.0, 2.2; V6e 52.2
+      A) (R501, a 1 mohm sense strip, does not limit it; see BAT_BANK). system side of the INA228 shunt R501. V7 (critic 2026-12-03 M5): the load disconnect U601
+      / Q601 / Q602 is removed and VLOAD is merged here: this net feeds the Pi buck (and its EN divider R1023, force-on JP1001), the Starlink switch BTG7016A, the
+      EN feeds of the discharge ideal diodes and the CE divider. Inrush into the load capacitors: state/calcs/load_inrush_v7.md. Fed only from BAT_BANK through R501.
+      Since V4 (D-028) the charger output is NOT on this net: it is on CHG_BUS; the only part between the two is JP104, NOT FITTED (fallback level B, pack_isolation_a2.md
+      4.2). 9.2 to 14.6 V; 26.0 V is the battery TVS clamp'
     pins:
     - JP104.2
     - R142.1

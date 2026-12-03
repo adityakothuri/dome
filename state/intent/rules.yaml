@@ -171,14 +171,14 @@ setpoints:
     source: "bq25756.md 5.4: KILIM 48 / 50 / 52 A x kohm at 2 mohm (p.9), scaled to 19.2 / 20 / 20.8 at 5 mohm (p.29); pin table row 10 (p.4)"
   - name: "charger ACUV (charging stops below)"
     unit: V
-    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109, R161], from: U101.35, to: GND}}
     const: {vref: [1.095, 1.1, 1.106]}
     expr: "vref * (r1 + r2 + r3) / (r2 + r3)"
     expect: 13.60
     source: "bq25756.md 5.5: VREF_ACUV 1.095 / 1.1 / 1.106 V (p.8), eq. 2 (p.20), divider from pin 33 (p.5): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. calcs/charger_bq25756.md section 4b. No window: none is stated in a requirement"
   - name: "charger ACOV (charging stops above)"
     unit: V
-    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109, R161], from: U101.35, to: GND}}
     const: {vref: [1.184, 1.2, 1.206]}
     expr: "vref * (r1 + r2 + r3) / r3"
     window: [51.64, 54.0]
@@ -216,8 +216,8 @@ setpoints:
     expr: "vfb * (1 + top / bot)"
     window: [4.998, 5.202]
     window_source: "requirements.json PWR-007: 'Pi 5 V rail 5.1 V +/-2%'. calcs/pi_rail.md section 3 chose 5.160 V on purpose for the harness drop (buck output 5.074 to 5.247 V): the requirement's window is used here as instructed, so the worst case is expected to FAIL until the owner rules"
-    expect: 5.106
-    source: "tps56837.md: VFB 0.591 / 0.6 / 0.609 V over -40 to 150 C (p.5), pin table row 2 FB (p.3); R5 49.9 ohm between VOUT and the top of the divider (p.18) is in the chain. V7 (critic 2026-12-03 M7, D-034): calcs/pi_rail.md V7 bullet, R1020 100 R, 5.106 V (was option D, 5.160 V)"
+    expect: 5.166
+    source: "tps56837.md: VFB 0.591 / 0.6 / 0.609 V over -40 to 150 C (p.5), pin table row 2 FB (p.3); R5 49.9 ohm between VOUT and the top of the divider (p.18) is in the chain. V7 calcs (3 Dec 2026, D-037): calcs/pi_rail.md section 3a, R1020 1.05 k, 5.166 V; the worst case is over PWR-007 by 51 mV on purpose (Pi's 4.86 V flag at 5 A); window kept as PWR-007 words it. D-034 had 100 R, 5.106 V"
   - name: "AudioMoth port current limit (TPS2553), nominal"
     unit: A
     legs: {rilim: {r: [R1401], from: U1401.5, to: GND}}

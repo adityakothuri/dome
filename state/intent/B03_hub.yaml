@@ -107,8 +107,8 @@ nets:
   A1_DC_EN: {class: signal, v: 26.0, pins: [U304.3, R316.2, TP310.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}
   # ---- pack A2 (V6), the same with references + 20
   BATA2_P:    {class: power-high, v: 14.6, i: 11.1, pins: [J321.3, F321.1], note: "pack +. V6f: i = 11.1 A kept, as BATA1_P (trace_widths.md 2.2). V6e: i = 11.1 A, F321's 110 % holding current at 25 C (as BATA1_P); was 7.3 A. Pack: LF-H, pack limit 7 A, 7 A polyswitch (record, D-018 line 184)"}
-  PK_A2:   {class: power-high, v: 26.0, i: 12.6, pins: [F321.2, D326.K, Q325.S, U322.6, C326.2, Q326.S, U323.6, C327.2, Q327.D, U324.4, C329.1, TP327.1, JP322.1],
-            note: "pack node of A2 behind its fuse: Dd anodes, Dc cathode, crowbar TVS. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md 2.2). Withdrawn V6e typing 19.1 A = F321's 110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus fault (as PK_A1); was 10 A"}
+  PK_A2:   {class: power-high, v: 26.0, i: 12.7, pins: [F321.2, D326.K, Q325.S, U322.6, C326.2, Q326.S, U323.6, C327.2, Q327.D, U324.4, C329.1, TP327.1, JP322.1],
+            note: "V7 calcs (3 Dec 2026): i = 12.7 A (load sum 12.60 A with the D-037 Pi set point, rounded up; trace_widths.md 2.2). pack node of A2 behind its fuse: Dd anodes, Dc cathode, crowbar TVS. Not joined to any other pack node. V6f (3 Dec 2026): i = 12.6 A, as PK_A1 (trace_widths.md 2.2). Withdrawn V6e typing 19.1 A = F321's 110 % holding current at 25 C (11.03 A) + the charger at the Pi register ceiling 8.03 A through Dc / Dd in a bus fault (as PK_A1); was 10 A"}
   A2_DDA_G: {class: signal, v: 40, pins: [Q325.G, U322.5], note: "gate, up to 13.9 V above PK_A2 (p.7). Direct, short (p.23): no series part"}
   A2_DDA_VCAP: {class: signal, v: 40, pins: [U322.1, C326.1], note: "charge pump, referenced to ANODE (p.3)"}
   A2_DDA_EN: {class: signal, v: 26.0, pins: [U322.3, R334.2, TP328.1], note: "EN behind 10 k. Floating = off (3 uA sink, p.15)"}

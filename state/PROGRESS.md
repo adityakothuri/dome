@@ -176,3 +176,15 @@ Next: (1) Adi signs `state/PLAN.md` (Gate 1) and confirms D-029 / D-030 / D-031 
 ## Netlist V7 (3 Dec 2026)
 - Done: critic 2026-12-03_schematic_readiness C1 (dock charge path LM74800 back-to-back, D-032), M5 cuts (D-033), M1 stale rules, M2 maps, M7 Pi set point (D-034), M4 parts (D-035). 390 -> 363 parts (364 -> 339 fitted). New rule R27 (off paths), seeds V7a-f. Outputs: overnight/checks/*_v7.txt. Rule changes logged in overnight/STATE.md.
 - NEXT SESSION FIRST: update `state/calcs/trace_widths.py` (declared bus parts U601 / Q601 / Q602 gone, VLOAD -> VBAT_SYS), then re-run protection_coordination.py, thermal.py, energy_v6.py, idle_budget.py on V7; then shrink the floorplan boxes per `state/placement/BLOCK_SIZES_V7.md` (b15_sht40 empty; b11_pi_sig, b03_bar over 2x).
+
+## Calcs V7 (3 Dec 2026, branch `overnight/2026-12-01`, not pushed)
+Target: close the open calculation items of netlist V7 (trace widths, thermal, protection coordination; R109 stock; Pi 4.86 V flag; PLAN exceptions).
+Changed:
+- `state/calcs/trace_widths.py` (bus = BAT_BANK + VBAT_SYS, DC_MID rows, self-test re-targeted, writes `bus_widths_v7.md`), `thermal.py` (Q601 rows out, Q405 / Q408 rows in, L1001 search), `protection_coordination.py` (C4 on VBAT_SYS, new C12 rows), `charger_bq25756.py` (R3 pair, wing line restored), `pi_rail.py` (section 3a: harness read from the netlist, board-end contact at the Micro-Fit maximum).
+- Netlist: R109 24.3 k + new R161 300 R 0.1 % (D-036); R1020 100 R -> 1.05 k (D-037); BAT_BANK, VBAT_SYS, GND, PK_A1 / PK_A2 / P1_PK / P2_PK i 12.6 -> 12.7 A. rules.yaml R4 legs (ACOV pair) and Pi divider expect; seeds S07c, V6p re-targeted to the new values.
+- PLAN.md exceptions rewritten (20 kept, none untrue; 6, 7, 10, 16, 20 changed); ARCHITECTURE_V7 calcs section; DECISIONS D-036, D-037; `state/stock/v7_calcs_stock_2026-12-03.txt`.
+Evidence: the five .md outputs above, `state/calcs/bus_widths_v7.md`.
+Checks: intent_check PASS (364 parts, 340 fitted, 163 nets); intent_rules 32 findings (was 31: + the Pi divider over PWR-007, D-037); seeded faults: see the commit message.
+Critic: none on this pass (no subagents, as instructed). Owed: pcb-critic on D-036, D-037 and the three calcs.
+Honest gaps: Pi-end harness contact 20 mohm ASSUMED (the Pi margin, 9 mV, rests on it); L1001 verdict rests on an assumed thermal resistance; energy_v6.py and idle_budget.py not re-run on V7.
+Next: (1) floorplan agent takes `state/calcs/bus_widths_v7.md` (bank 2.0 mm per side doubled; Pi 5 V buck-to-J1001 at most 2 mohm each way); (2) pcb-critic on D-036 / D-037 and the calcs; (3) re-run energy_v6.py, idle_budget.py on V7; (4) Adi signs PLAN.md (Gate 1).

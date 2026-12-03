@@ -27,6 +27,10 @@ outer 0.035 mm, inner 0.0152 mm. 2 oz outer (0.070 mm) shown as an option.
 Revision 3 Dec 2026, V6g: copper is DECISIONS D-031 (agent's pick, needs Adi): 2 oz outer (0.070 mm) and 1 oz inner (0.0304 mm ASSUMED = 2 x JLC's 0.0152 mm
 for 0.5 oz; JLC sells 1 oz inner, datasheets/jlcpcb_capabilities.md); every width, the I2t table and the bank copper rule are at 2 oz; 1 oz kept as a column.
 The bus load list is READ from the netlist (classify_bus; critic 2026-12-03_plan_freeze M3, fix 4).
+Revision 3 Dec 2026, netlist V7 (calcs V7): the load disconnect U601 / Q601 / Q602 is cut (D-033): VLOAD and HUB_LD_SRC are merged into
+VBAT_SYS, so the bus is BAT_BANK and VBAT_SYS only; Q106 / R115 (8 A pin state) are cut (D-033); the dock charge paths are LM74800 + a
+back-to-back FET pair (D-032): new nets P1_DC_MID / P2_DC_MID between Q405 / Q408 and Q435 / Q438 carry the charger current. The
+script stops if VLOAD, HUB_LD_SRC, U601, Q601, Q602, Q106 or R115 come back. Bus widths for the floorplanner: state/calcs/bus_widths_v7.md.
 """
 import math
 import pathlib
@@ -118,7 +122,7 @@ WING_PROT = float(re.search(r"Wing LF-H pack ([0-9.]+) A protection", COMP["F401
 # Charger (B01). ICHG pin: R114 READ from the netlist; KICHG 48 / 50 / 52 A kohm (bq25756.md 5.2, SLUSEN5A p.8), 1 % resistor.
 r114 = float(re.match(r"([0-9.]+)k", COMP["R114"]["value"]).group(1))
 ICHG_PIN = (48.0 / (r114 * 1.01), 50.0 / r114, 52.0 / (r114 * 0.99))
-check("Q106 and R115 (the 8 A pin state) are not fitted", COMP["Q106"].get("dnp") is True and COMP["R115"].get("dnp") is True)
+check("Q106 and R115 (the 8 A pin state) are cut from the netlist (V7, D-033)", "Q106" not in COMP and "R115" not in COMP)
 ICHG_FW = float(grab("state/calcs/energy_v6.md", r"\| Charge ceiling \| ([0-9.]+) A with the Pi's register writes", "the Pi's charge ceiling").group(1))
 ICHG_REG_MAX = 20.0   # A, ICHG_REG range 0.4 to 20 A with 5 mohm RBAT_SNS, POR 20 A (bq25756.md 5.2, p.8, p.39)
 IIN_MAX = float(grab("state/calcs/charger_bq25756.md", r"RILIM = 2\.87 k 1% gives [0-9.]+ / [0-9.]+ / ([0-9.]+) A", "input limit max").group(1))
@@ -147,7 +151,7 @@ AM_IOS = float(re.search(r"\(([0-9]+) mA\)", NETS_NL["AM_VBUS"]["note"]).group(1
 
 # ---------------------------------------------------------------- V6f: the load limiters referred to the bus (section 2 rule)
 # Pi buck input at its current limit: P_out at the limit / (efficiency x the lowest bus the UV cut lets the buck run at).
-PI_VOUT_MAX = float(grab("state/calcs/pi_rail.md", r"Buck output ([0-9.]+) to ([0-9.]+) V\.", "Pi buck output band").group(2))   # option D, 0.1 % parts
+PI_VOUT_MAX = float(grab("state/calcs/pi_rail.md", r"V7 calcs pick: buck output ([0-9.]+) to ([0-9.]+) V\.", "Pi buck output band").group(2))   # V7 calcs: pi_rail.md section 3a (R1020 1.05 k)
 PI_VBUS_MIN = float(grab("state/calcs/pi_uv_cut.md", r"Stop \(falling\): typical \*\*[0-9.]+ V\*\*; spread ([0-9.]+) to ([0-9.]+) V", "buck EN stop spread").group(1))
 # Efficiency: tps56837.md section 8 (Figure 7-2, p.21) has 96 % at 12 V / 5 A (+/-1 % read), 97 % at 8 V / 5 A, 95 % at 12 V / 8 A,
 # 91 % at 10 mA and 81 % at 1 mA. Nothing at 9.8 A (the curve stops at 8 A) or at 9.4 V. Used: the lowest HEAVY-LOAD figure on file
@@ -158,8 +162,8 @@ PI_EFF_LOW = float(grab("state/datasheets/tps56837.md", r"about [0-9]+% at 10 mA
 PI_EFF = PI_EFF_8A - 0.01
 PI_IN_LIM = PI_LIM[1] * PI_VOUT_MAX / (PI_EFF * PI_VBUS_MIN)
 PI_IN_LIM_LOWEFF = PI_LIM[1] * PI_VOUT_MAX / (PI_EFF_LOW * PI_VBUS_MIN)
-# Small loads on BAT_BANK / VBAT_SYS / VLOAD: eight 10 k EN feeds (R314, R315, R334, R335, R421, R422, R451, R452) at the 26.0 V clamp = 21 mA,
-# R1023 (97.6 k) 0.27 mA, IC supply currents (U501, U601, the eight Dd controllers' cathode pins): ASSUMED 0.05 A for all of them together.
+# Small loads on BAT_BANK / VBAT_SYS (V7: VLOAD merged into VBAT_SYS): eight 10 k EN feeds (R314, R315, R334, R335, R421, R422, R451, R452) at the 26.0 V clamp = 21 mA,
+# R1023 (97.6 k) 0.27 mA, IC supply currents (U501, the eight Dd controllers' cathode pins; V7: U601 cut): ASSUMED 0.05 A for all of them together.
 SMALL_LOADS = 0.05
 
 # ---------------------------------------------------------------- V6g (critic 2026-12-03_plan_freeze M3, fix 4): the load list is READ from the netlist
@@ -167,16 +171,13 @@ SMALL_LOADS = 0.05
 # a resistor of 1 k or more (its own current limit, V / R, counted in SMALL_LOADS), a discharge ideal diode or its controller (a SOURCE into the bus, read from
 # rules.yaml pack_isolation ideal_diodes with to = BAT_BANK), a declared bus-internal part, a declared small load, or a load with a DECLARED LIMITER below.
 # Anything else on the bus is a load nobody limits: the script STOPS. `--self-test` runs seeded faults against this classifier and writes nothing.
-BUS_NETS = ("BAT_BANK", "VBAT_SYS", "HUB_LD_SRC", "VLOAD")
+BUS_NETS = ("BAT_BANK", "VBAT_SYS")   # V7: VLOAD and HUB_LD_SRC merged into VBAT_SYS (load disconnect cut, D-033)
 LIMITED_LOADS = {   # ref: (part number start, what limits it, figure on the bus in A)
     "U1201": ("BTG7016A", f"Starlink switch, BTG7016A I2t curve ceiling (starlink_hss.md 3)", SL_FOREVER),
     "U1001": ("TPS56837", "Pi buck, TPS56837 valley limit referred to the bus (pi_rail.md, pi_uv_cut.md, tps56837.md 8)", PI_IN_LIM),
 }
 BUS_INTERNAL = {    # ref: (part number start, why it is not a load)
     "R501": ("CSS2H-2512R", "bank shunt, BAT_BANK to VBAT_SYS (the bus itself)"),
-    "Q601": ("SQJA36EP", "load disconnect FET, VBAT_SYS to HUB_LD_SRC (the bus itself)"),
-    "Q602": ("SQJA36EP", "load disconnect FET, HUB_LD_SRC to VLOAD (the bus itself)"),
-    "U601": ("LM74502", "load disconnect controller; its supply current is inside SMALL_LOADS (ASSUMED)"),
 }
 SMALL_PARTS = {     # ref: (part number start or '' for none, why its current is small; inside SMALL_LOADS)
     "U501": ("INA228", "bank monitor VBUS pin (ina228.md: about 1 Mohm input)"),
@@ -271,13 +272,13 @@ if "--self-test" in sys.argv:
         return ed
     print(f"baseline: {len(base[2])} problems; limited loads {sorted(base[0])}; resistor loads {base[1] * 1e3:.1f} mA")
     res = [len(base[2]) == 0,
-           seeded("T1 (critic seed S4): new high-side switch U9901 on VLOAD, its output net untyped", add_part("U9901", "SPX-SWITCH", "switch", [("U9901.1", "VLOAD"), ("U9901.2", "SPX_OUT"), ("U9901.3", "GND")])),
-           seeded("T2: new 100 ohm resistor from VLOAD to GND (a resistive load)", add_part("R9901", "", "100R 1% 2512", [("R9901.1", "VLOAD"), ("R9901.2", "GND")])),
+           seeded("T1 (critic seed S4): new high-side switch U9901 on VBAT_SYS, its output net untyped", add_part("U9901", "SPX-SWITCH", "switch", [("U9901.1", "VBAT_SYS"), ("U9901.2", "SPX_OUT"), ("U9901.3", "GND")])),
+           seeded("T2: new 100 ohm resistor from VBAT_SYS to GND (a resistive load)", add_part("R9901", "", "100R 1% 2512", [("R9901.1", "VBAT_SYS"), ("R9901.2", "GND")])),
            seeded("T3: new FET on BAT_BANK feeding a new net (a load switch with no limiter)", add_part("Q9901", "SOME-FET", "FET", [("Q9901.D", "BAT_BANK"), ("Q9901.S", "NEW_LOAD"), ("Q9901.G", "GND")])),
            seeded("T4: the Pi buck U1001 replaced by another part number on the same pins", lambda cc, nn: cc["U1001"].__setitem__("part", "OTHER-BUCK")),
-           seeded("T5: the dish switch U1201 removed from VLOAD (declared limiter stale)", lambda cc, nn: nn["VLOAD"].__setitem__("pins", [p for p in nn["VLOAD"]["pins"] if not p.startswith("U1201.")])),
-           seeded("T6: eight new 1.0 k resistors from VLOAD to GND (resistor loads over the allowance)", lambda cc, nn: [add_part(f"R99{k:02d}", "", "1.0k 1% 0402", [(f"R99{k:02d}.1", "VLOAD"), (f"R99{k:02d}.2", "GND")])(cc, nn) for k in range(8)]),
-           seeded("C1 control: a new 1 uF capacitor on VLOAD (not a DC load)", add_part("C9901", "", "1 uF 50 V X7R 0603", [("C9901.1", "VLOAD"), ("C9901.2", "GND")]), expect_problem=False)]
+           seeded("T5: the dish switch U1201 removed from VBAT_SYS (declared limiter stale)", lambda cc, nn: nn["VBAT_SYS"].__setitem__("pins", [p for p in nn["VBAT_SYS"]["pins"] if not p.startswith("U1201.")])),
+           seeded("T6: eight new 1.0 k resistors from VBAT_SYS to GND (resistor loads over the allowance)", lambda cc, nn: [add_part(f"R99{k:02d}", "", "1.0k 1% 0402", [(f"R99{k:02d}.1", "VBAT_SYS"), (f"R99{k:02d}.2", "GND")])(cc, nn) for k in range(8)]),
+           seeded("C1 control: a new 1 uF capacitor on VBAT_SYS (not a DC load)", add_part("C9901", "", "1 uF 50 V X7R 0603", [("C9901.1", "VBAT_SYS"), ("C9901.2", "GND")]), expect_problem=False)]
     print(f"RESULT: {sum(res)} of {len(res)} (baseline clean + seeds caught + control passes)")
     sys.exit(0 if all(res) else 1)
 
@@ -296,12 +297,12 @@ def up(x):
 GROUPS = [  # label, nets, where the netlist figure comes from
     ("Battery bank and system side of the shunt: BAT_BANK, VBAT_SYS", ["BAT_BANK", "VBAT_SYS"], "netlist i (V6f: every load at its own limiter, section 2.2; V6e 52.2 A, V6d 15 A)"),
     ("Ground", ["GND"], "netlist i (V6f: return of the bank load sum, the largest current it returns, section 2.2; V6e 52.2 A, V6d 15 A)"),
-    ("Load bus after the load disconnect: VLOAD, HUB_LD_SRC", ["VLOAD", "HUB_LD_SRC"], "netlist i (V6f: as BAT_BANK, every load at its own limiter; V6e 52.2 A, V6d 12 A)"),
     ("A pack lead, pack + to the fuse: BATA1_P, BATA2_P", ["BATA1_P", "BATA2_P"], "netlist i (V6f: the load sum capped at the fuse's 110 % hold, 25 C, section 2.2; V6e 11.1 A, V6d 7.3 A)"),
     ("A pack nodes behind the fuse: PK_A1, PK_A2", ["PK_A1", "PK_A2"], "netlist i (V6f: pack and charger feeding the loads at once, section 2.2; V6e 19.1 A, V6d 10 A)"),
     ("Dock header to fuse: P1_PORT, P2_PORT", ["P1_PORT", "P2_PORT"], "netlist i (V6f: as BATA1_P; V6e 11.1 A, V6d 7 A)"),
     ("Dock pack nodes: P1_PK, P2_PK", ["P1_PK", "P2_PK"], "netlist i (V6f: as PK_A1; V6e 19.1 A, V6d 7 A)"),
     ("Charger rail to the charge diodes: CHG_BUS", ["CHG_BUS"], "netlist i (8.44 A: the removed 8 A pin state)"),
+    ("Dock charge path, middle of the back-to-back pair: P1_DC_MID, P2_DC_MID (V7, D-032)", ["P1_DC_MID", "P2_DC_MID"], "netlist i (as CHG_BUS: the charger current into one dock through Q405 / Q408 or Q435 / Q438)"),
     ("Charger output: CHG_OUT, CHG_BAT", ["CHG_OUT", "CHG_BAT"], "netlist i (8.44 A)"),
     ("Charger switch nodes: CHG_SW1, CHG_SW2 (rms)", ["CHG_SW1", "CHG_SW2"], "netlist i (8.14 A rms at the 8 A state, srp1265a.md section 8)"),
     ("PV input: PV_CONN_P, PV_POS, PV_NEG, CHG_VIN", ["PV_CONN_P", "PV_POS", "PV_NEG", "CHG_VIN"], "netlist i (input limit maximum 7.32 A, rounded up in V6e)"),
@@ -314,14 +315,14 @@ GROUPS = [  # label, nets, where the netlist figure comes from
     ("The Pi's own 3.3 V (an input): PI_3V3", ["PI_3V3"], "netlist i (0.05 A ASSUMED, critic M10)"),
 ]
 BRANCHES = [  # rows that are a branch of a net, not a net of their own (no `i` field)
-    ("Starlink feed, continuous (branch of VLOAD to U1201 VS)", SL_FOREVER, f"the switch's I2t curve-{SL_CURVE} ceiling (as SL_VIN): the VS pad and its copper carry the same current"),
-    ("Load bus to Pi buck (branch of VLOAD to U1001)", up(PI_IN_LIM), f"V6f: the buck's limit {PI_LIM[1]:g} A x {PI_VOUT_MAX:g} V / ({PI_EFF * 100:.0f} % x {PI_VBUS_MIN:g} V), rounded up [calc] (section 2.1; was 2.7 A, the 5 A Pi load)"),
+    ("Starlink feed, continuous (branch of VBAT_SYS to U1201 VS)", SL_FOREVER, f"the switch's I2t curve-{SL_CURVE} ceiling (as SL_VIN): the VS pad and its copper carry the same current"),
+    ("System bus to Pi buck (branch of VBAT_SYS to U1001)", up(PI_IN_LIM), f"V6f: the buck's limit {PI_LIM[1]:g} A x {PI_VOUT_MAX:g} V / ({PI_EFF * 100:.0f} % x {PI_VBUS_MIN:g} V), rounded up [calc] (section 2.1; was 2.7 A, the 5 A Pi load)"),
 ]
 grouped = {n for _, ns, _ in GROUPS for n in ns}
 missing = [n for n, v in NETS_NL.items() if isinstance(v, dict) and v.get("i") is not None and float(v["i"]) > 0.01 and n not in grouped]
 check(f"every netlist net with i > 0.01 A has a row (missing: {missing})", not missing)
 for gone in ("SP1_OUT", "SP2_OUT", "ENV_3V3", "P1_SH", "P1_SRC", "P2_SH", "P2_SRC", "SL_CD", "SL_SNS", "AON_SW", "+3V3_AON",
-             "MCU_DVDD", "BATA1_F", "BATA2_F", "HUB1_RB_SRC", "HUB2_RB_SRC", "PI_TMR_3V3"):
+             "MCU_DVDD", "BATA1_F", "BATA2_F", "HUB1_RB_SRC", "HUB2_RB_SRC", "PI_TMR_3V3", "VLOAD", "HUB_LD_SRC"):
     check(f"removed-block net {gone} is not in the netlist", gone not in NETS_NL)
 
 
@@ -371,7 +372,7 @@ PACK_LEAD = {"a": ICHG_FW, "b": min(LOAD_SUM, H25)}                             
 PACK_NODE = {"a": ICHG_FW, "b": min(LOAD_SUM, H25), "c": min(LOAD_SUM, H25 + ICHG_FW)}  # behind the fuse: (c) pack through the fuse + charger through Dc, out through Dd
 PACK_LEAD_I, PACK_NODE_I = max(PACK_LEAD.values()), max(PACK_NODE.values())
 DESIGN_GROUPS = [  # nets whose `i` V6f sets from this rule, and the figure (rounded up to 0.1 A)
-    (("BAT_BANK", "VBAT_SYS", "VLOAD", "HUB_LD_SRC"), LOAD_SUM),
+    (("BAT_BANK", "VBAT_SYS"), LOAD_SUM),
     (("GND",), GND_DESIGN),
     (("BATA1_P", "BATA2_P", "P1_PORT", "P2_PORT"), PACK_LEAD_I),
     (("PK_A1", "PK_A2", "P1_PK", "P2_PK"), PACK_NODE_I),
@@ -384,8 +385,6 @@ DELIV = {
     "BAT_BANK": (LOAD_SUM, "every load at its own limiter at once, bus at the lowest the UV cut allows", "the load limiters (BTG7016A curve 3, TPS56837 valley limit, TPS2553 inside the Pi rail); the sources do not add to it"),
     "VBAT_SYS": (LOAD_SUM, "same", "fed only from BAT_BANK through R501"),
     "GND": (GND_DESIGN, "the largest of the load sum, the charger output and the PV input", "same limiters; the charger's own loop by its regulation"),
-    "VLOAD": (LOAD_SUM, "same as BAT_BANK", "same"),
-    "HUB_LD_SRC": (LOAD_SUM, "same", "same"),
     "BATA1_P": (PACK_LEAD_I, "the pack alone feeding every load, capped at the fuse's 110 % hold (25 C)", "the loads' limiters; F301 above its hold"),
     "BATA2_P": (PACK_LEAD_I, "same", "F321, same"),
     "PK_A1": (PACK_NODE_I, "(c) pack through F301 and charger through Dc together feeding every load through Dd", "the loads' limiters (the sum is under fuse hold + charger)"),
@@ -395,6 +394,8 @@ DELIV = {
     "P1_PK": (PACK_NODE_I, "(c) as PK_A1 with F401", "the loads' limiters"),
     "P2_PK": (PACK_NODE_I, "same", "same with F431"),
     "CHG_BUS": (ICHG_DEFECT, "firmware defect", "ICHG_REG range and the input limit; with no firmware the pin: see 2.3"),
+    "P1_DC_MID": (ICHG_DEFECT, "firmware defect, all of it into dock 1", "as CHG_BUS; the LM74800 blocks the other way (lm7480.md section 3)"),
+    "P2_DC_MID": (ICHG_DEFECT, "same, dock 2", "same"),
     "CHG_OUT": (ICHG_DEFECT, "firmware defect", "same"),
     "CHG_BAT": (ICHG_DEFECT, "firmware defect", "same"),
     "PV_CONN_P": (IIN_MAX, "input limit at its maximum", "charger input limit"),
@@ -424,12 +425,13 @@ L = ["# Trace widths for power nets, 20 C rise, and what each net's sources can 
      "**The requirement asks for IPC-2152; I do not have its charts, so these are STILL IPC-2221 widths, which are wider (more conservative) for inner layers. The IPC-2152 check is OWED.** "
      "**V6g (3 Dec 2026): copper per DECISIONS D-031 (agent's pick, needs Adi): 2 oz outer (0.070 mm), 1 oz inner (0.0304 mm ASSUMED); inner 1 carries GND only, inner 2 small signals, so no power net is sized on an inner layer.** The board file's stack-up still says 0.035 / 0.0152 mm and is changed at capture. "
      "**V6g: the bus load list is READ from the netlist (section 2.1a); a load on the bus with no declared limiter stops the script.**\n",
-     "**Re-run 3 Dec 2026 against netlist V6g** (V6f + soft-termination capacitors, J1001 two +5 V circuits, D-031 copper; no net `i` changed). Every design current below is READ from the `i` field of `state/intent_netlist.yaml`; "
+     "**Re-run 3 Dec 2026 against netlist V7** (calcs V7: load disconnect U601 / Q601 / Q602 cut, VLOAD and HUB_LD_SRC merged into VBAT_SYS; Q106 / R115 cut; dock charge paths LM74800 + back-to-back pair, new nets P1_DC_MID / P2_DC_MID; no other net `i` changed. "
+     "**The bus widths for the floorplanner are in `bus_widths_v7.md`.** V6g: V6f + soft-termination capacitors, J1001 two +5 V circuits, D-031 copper). Every design current below is READ from the `i` field of `state/intent_netlist.yaml`; "
      "fuse ratings from the netlist value fields; the charger pin ceiling from R114; the Pi's charge ceiling from `energy_v6.md`; the BTG7016A levels from `starlink_hss.md` sections 2 and 3; the Pi buck limit and output band from `pi_rail.md`; the lowest running bus from `pi_uv_cut.md`; the buck efficiency from `tps56837.md` section 8. "
      "**No requirement is marked passing.** "
      "**V6f (3 Dec 2026) changes the typing method** (section 2, the project's rule): V6e typed the bank and the pack nodes at what the four fuses let through with a resistive fault on the bus copper (52.2 A / 19.1 A); that treats a sustained fault on the copper itself as a design load. "
      "V6f types every net at what its sources and loads drive in operation, each load up to its own limiter; bolted shorts on the copper are cleared by the fuses and checked by I2t (section 2.5); the high-resistance fault below the fuses' trip is a stated residual risk (section 2.6).\n",
-     "**Headline:** BAT_BANK, VBAT_SYS, VLOAD and HUB_LD_SRC are typed "
+     "**Headline:** BAT_BANK and VBAT_SYS (V7: VLOAD and HUB_LD_SRC merged into VBAT_SYS) are typed "
      f"**{ni('BAT_BANK'):g} A** (V6e 52.2 A, V6d 15 / 12 A): the dish switch at its curve-{SL_CURVE} ceiling {SL_FOREVER:g} A + the Pi buck at its current limit referred to the bus, {PI_IN_LIM:.2f} A + small loads {SMALL_LOADS:g} A. "
      f"Pack nodes {ni('PK_A1'):g} A, pack leads {ni('BATA1_P'):g} A, GND {ni('GND'):g} A. Bank copper at 2 oz: {w(width_mm(ni('BAT_BANK') / 2, OUTER_T, True))} per side doubled (continuous); the I2t of a four-pack bolted short asks {w(I2T_W_SIDE)} per side (section 2.5). "
      f"**{len(flagged)} power nets are typed below what their sources can deliver** (section 2.4).\n",
@@ -449,8 +451,8 @@ L += ["## 2. The design current of a net: the project's rule, and what the sourc
       "### 2.1 The limiters and sources, each referred to the net it feeds\n",
       "| Item | Limiter | Figure used | Source |",
       "|---|---|---|---|",
-      f"| Starlink dish (load) | BTG7016A I2t curve {SL_CURVE} ({SL_RI2T} k): the most it carries for ever | **{SL_FOREVER:g} A** on VLOAD | `starlink_hss.md` section 3 (btg7016a-1epw p.55) |",
-      f"| Pi 5 (load), AudioMoth inside it | TPS56837 valley limit (ILIM-1): load {PI_LIM[0]:g} to **{PI_LIM[1]:g} A** at the most; output at most {PI_VOUT_MAX:g} V | input = {PI_LIM[1]:g} x {PI_VOUT_MAX:g} / ({PI_EFF:.2f} x {PI_VBUS_MIN:g} V) = **{PI_IN_LIM:.2f} A** on VLOAD | `pi_rail.md` (TPS56837 p.5, p.15; option D band); bus {PI_VBUS_MIN:g} V = the buck EN stop at its worst low (`pi_uv_cut.md`, p.5); efficiency below |",
+      f"| Starlink dish (load) | BTG7016A I2t curve {SL_CURVE} ({SL_RI2T} k): the most it carries for ever | **{SL_FOREVER:g} A** on VBAT_SYS | `starlink_hss.md` section 3 (btg7016a-1epw p.55) |",
+      f"| Pi 5 (load), AudioMoth inside it | TPS56837 valley limit (ILIM-1): load {PI_LIM[0]:g} to **{PI_LIM[1]:g} A** at the most; output at most {PI_VOUT_MAX:g} V | input = {PI_LIM[1]:g} x {PI_VOUT_MAX:g} / ({PI_EFF:.2f} x {PI_VBUS_MIN:g} V) = **{PI_IN_LIM:.2f} A** on VBAT_SYS | `pi_rail.md` (TPS56837 p.5, p.15; option D band); bus {PI_VBUS_MIN:g} V = the buck EN stop at its worst low (`pi_uv_cut.md`, p.5); efficiency below |",
       f"| AudioMoth (load) | TPS2553 IOS max {AM_IOS:.2f} A | inside the Pi buck's {PI_LIM[1]:g} A (fed from +5V_PI) | AM_VBUS note |",
       f"| Small loads on the bank and load bus | none: EN feeds (8 x 10 k at 26 V = 21 mA), R1023, IC supplies | **{SMALL_LOADS:g} A** ASSUMED | [calc] + ASSUMED |",
       f"| Charger (source) | ICHG at the Pi's register ceiling | **{ICHG_FW:g} A** into one pack node through its Dc pair; {ICHG_PIN[2]:.2f} A with no firmware; firmware defect {ICHG_DEFECT:.1f} A (not a design state, section 2.3) | `energy_v6.md`; bq25756.md p.8, p.39 |",
@@ -467,7 +469,7 @@ L += ["## 2. The design current of a net: the project's rule, and what the sourc
       "### 2.2 Design current per net [calc]\n",
       "| Net(s) | Case | Figure (A) | Typed `i` (A, rounded up) |",
       "|---|---|---|---|",
-      f"| BAT_BANK, VBAT_SYS, VLOAD, HUB_LD_SRC | every load at its limiter at once: {SL_FOREVER:g} + {PI_IN_LIM:.2f} + {SMALL_LOADS:g}. The sources do not add: charge current reaches the packs through Dc and the fuses, never through BAT_BANK (JP104 not fitted; the Dd pairs block BAT_BANK to a pack node) | {LOAD_SUM:.2f} | {ni('BAT_BANK'):g} |",
+      f"| BAT_BANK, VBAT_SYS | every load at its limiter at once: {SL_FOREVER:g} + {PI_IN_LIM:.2f} + {SMALL_LOADS:g}. The sources do not add: charge current reaches the packs through Dc and the fuses, never through BAT_BANK (JP104 not fitted; the Dd pairs block BAT_BANK to a pack node) | {LOAD_SUM:.2f} | {ni('BAT_BANK'):g} |",
       f"| GND | the largest current a power path returns: max(load sum {LOAD_SUM:.2f}, charger output {ICHG_FW:g}, PV input limit {IIN_MAX}). The charger's input and output returns meet at its own PGND (a layout matter, not a bus current) | {GND_DESIGN:.2f} | {ni('GND'):g} |",
       f"| BATA1_P, BATA2_P, P1_PORT, P2_PORT (pack + to the fuse) | max of (a) charge in, {PACK_LEAD['a']:g}; (b) the pack alone feeding every load, min(load sum {LOAD_SUM:.2f}, fuse hold {H25:.2f}) = {PACK_LEAD['b']:.2f}. (c) does not exist here: charge in and discharge out cannot flow in the lead at once | {PACK_LEAD_I:.2f} | {ni('BATA1_P'):g} |",
       f"| PK_A1, PK_A2, P1_PK, P2_PK (pack node behind the fuse) | max of (a) charge in, {PACK_NODE['a']:g}; (b) the pack alone, {PACK_NODE['b']:.2f}; (c) **both at once**: the loads hold the bus below the charge voltage, the charger sits at its {ICHG_FW:g} A ceiling into this node through Dc, the pack adds the rest through its fuse, and both leave through Dd to the loads: min(load sum {LOAD_SUM:.2f}, fuse hold {H25:.2f} + charger {ICHG_FW:g}) = {PACK_NODE['c']:.2f}. The fuse caps only the pack's share ({LOAD_SUM - ICHG_FW:.2f} A here, under its hold) | {PACK_NODE_I:.2f} | {ni('PK_A1'):g} |",
@@ -503,15 +505,15 @@ L += ["",
       "| Net | Typed `i` (A) | Strip (2 oz, per layer) | Let-through I2t (A2s) | dT, one layer (K) | dT, doubled (K) | Multiple for +100 K, doubled | 2 oz width per layer for +100 K, doubled |",
       "|---|---|---|---|---|---|---|---|",
       ] + [f"| {n} | {ni(n):g} | {w(width_mm(ni(n), OUTER_T, True))} | {k * I2T_FUSE:g} | {adiabatic_dt(k * I2T_FUSE, width_mm(ni(n), OUTER_T, True)):.0f}{' **(over 100 K)**' if adiabatic_dt(k * I2T_FUSE, width_mm(ni(n), OUTER_T, True)) > 100 else ''} | {adiabatic_dt(k * I2T_FUSE, 2 * width_mm(ni(n), OUTER_T, True)):.0f} | {100.0 / adiabatic_dt(k * I2T_FUSE, 2 * width_mm(ni(n), OUTER_T, True)):.1f} x | {w(i2t_width(k * I2T_FUSE, 100.0, 2))} |"
-           for n, k in (("BATA1_P", 1), ("P1_PORT", 1), ("PK_A1", 1), ("P1_PK", 1), ("BAT_BANK", 16), ("VLOAD", 16))] + [
+           for n, k in (("BATA1_P", 1), ("P1_PORT", 1), ("PK_A1", 1), ("P1_PK", 1), ("BAT_BANK", 16), ("VBAT_SYS", 16))] + [
       "",
-      f"- **The bank and load bus are the only strips the short sets:** at their continuous width ({w(width_mm(ni('BAT_BANK'), OUTER_T, True))} on one layer) a four-pack bolted short heats one layer {adiabatic_dt(16 * I2T_FUSE, width_mm(ni('BAT_BANK'), OUTER_T, True)):.0f} K; built doubled as section 1 says, {adiabatic_dt(16 * I2T_FUSE, 2 * width_mm(ni('BAT_BANK'), OUTER_T, True)):.0f} K. "
+      f"- **The bank and system bus are the only strips the short sets:** at their continuous width ({w(width_mm(ni('BAT_BANK'), OUTER_T, True))} on one layer) a four-pack bolted short heats one layer {adiabatic_dt(16 * I2T_FUSE, width_mm(ni('BAT_BANK'), OUTER_T, True)):.0f} K; built doubled as section 1 says, {adiabatic_dt(16 * I2T_FUSE, 2 * width_mm(ni('BAT_BANK'), OUTER_T, True)):.0f} K. "
       f"**Bank copper rule (V6g, 2 oz): at least max({w(width_mm(ni('BAT_BANK') / 2, OUTER_T, True))} continuous, {w(I2T_W_SIDE)} I2t) = {w(max(width_mm(ni('BAT_BANK') / 2, OUTER_T, True), I2T_W_SIDE))} per side at 2 oz (D-031), top and bottom, via-stitched** "
       f"(2 oz single layer: {w(max(width_mm(ni('BAT_BANK'), OUTER_T, True), i2t_width(16 * I2T_FUSE)))}; at 1 oz it was 4.1 mm per side doubled, V6f). The clearing I2t is NOT ON FILE: the margin column is how much larger it may be.",
       "- The pack-side strips (one fuse each) rise little in the pulse; their width is set by the continuous case.",
       "",
       "### 2.6 Residual risk: a resistive fault on the bus copper (not a design load under section 2.0) [calc]\n",
-      "Nothing between BAT_BANK and the load limiters limits current: R501 is a 1 mohm sense strip, U601 (LM74502) has no current limit (`lm74502.md` concern 1). A high-resistance fault on BAT_BANK, VBAT_SYS, VLOAD or a bulk capacitor there (before U1201 / U1001) that keeps each source below the point at which its protector is OBLIGED to act is bounded only by the fuses' hold (and by the packs' own protections, NOT ON FILE). V6e typed the copper for it; V6f does not, and states it here.\n",
+      "Nothing between BAT_BANK and the load limiters limits current: R501 is a 1 mohm sense strip, and V7 cut the load disconnect (which had no current limit either, `lm74502.md` concern 1). A high-resistance fault on BAT_BANK, VBAT_SYS or a bulk capacitor there (before U1201 / U1001) that keeps each source below the point at which its protector is OBLIGED to act is bounded only by the fuses' hold (and by the packs' own protections, NOT ON FILE). V6e typed the copper for it; V6f does not, and states it here.\n",
       "| Case | each of the four packs | Charger | **Into BAT_BANK** | Against the typed `i` (" + f"{ni('BAT_BANK'):g} A) |",
       "|---|---|---|---|---|",
       f"| Pack protections act at their record figures (NOT ON FILE), night | {PACK_A_PROT:g} / {PACK_A_PROT:g} / {WING_PROT:g} / {WING_PROT:g} | 0 | **{BANK_PACKPROT:.1f} A** | {BANK_PACKPROT / ni('BAT_BANK') * 100:.0f} % |",
@@ -521,7 +523,7 @@ L += ["",
       f"- **Residual risk, one line (owner exception):** a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip ({BANK_NIGHT[25.0]:.1f} A at night, {BANK_DAY:.1f} A in daylight, 25 C), and the copper is typed for {ni('BAT_BANK'):g} A; the only cure in hardware is a limiter in the bus (a fuse or eFuse between BAT_BANK and the loads), a new part. **Owner / PRT-020.**",
       "",
       "## 3. What this says",
-      f"- **V6f: BAT_BANK, VBAT_SYS, VLOAD and HUB_LD_SRC are typed {ni('BAT_BANK'):g} A, GND {ni('GND'):g} A** (V6e 52.2 A, V6d 15 / 12 A): every load at its own limiter at once (dish {SL_FOREVER:g} A, Pi buck input {PI_IN_LIM:.2f} A, small {SMALL_LOADS:g} A). Bank copper {w(max(width_mm(ni('BAT_BANK') / 2, OUTER_T, True), I2T_W_SIDE))} per side at 2 oz, doubled (section 2.5); V6f 4.1 mm at 1 oz; V6e 18 mm per side at 52.2 A.",
+      f"- **V6f: BAT_BANK and VBAT_SYS (V7: VLOAD and HUB_LD_SRC merged into VBAT_SYS) are typed {ni('BAT_BANK'):g} A, GND {ni('GND'):g} A** (V6e 52.2 A, V6d 15 / 12 A): every load at its own limiter at once (dish {SL_FOREVER:g} A, Pi buck input {PI_IN_LIM:.2f} A, small {SMALL_LOADS:g} A). Bank copper {w(max(width_mm(ni('BAT_BANK') / 2, OUTER_T, True), I2T_W_SIDE))} per side at 2 oz, doubled (section 2.5); V6f 4.1 mm at 1 oz; V6e 18 mm per side at 52.2 A.",
       f"- **Pack-side nets:** BATA*_P and P*_PORT typed {ni('BATA1_P'):g} A (the load sum capped at the fuse's {H25:.2f} A hold); PK_A* and P*_PK typed {ni('PK_A1'):g} A (pack and charger feeding the loads together; V6e 19.1 A).",
       f"- **Pi 5.1 V rail and switch node typed {ni('+5V_PI'):g} A**, the buck's valley-limit maximum ({PI_LIM[0]:g} A at the least): the lowest ILIM setting is already fitted (R1001 10 k, tps56837.md Table 6-1, p.13), so no setting resistor lowers it. Its input on the bus: {PI_IN_LIM:.2f} A at {PI_VBUS_MIN:g} V (efficiency at 9.8 A NOT ON FILE, section 2.1).",
       f"- **Charger rails stay {ni('CHG_BUS'):g} A** (the Pi's register ceiling {ICHG_FW:g} A is inside); the {ICHG_DEFECT:.0f} A firmware-defect case is the one flag left on them (owner: firmware rule or a hardware ceiling).",
@@ -536,6 +538,45 @@ L += ["",
       "## 5. Checks the script enforces (it stops and writes nothing if one fails)",
       ]
 L += [f"- {t}: {'ok' if ok else 'FAIL'}" for t, ok in CHECKS]
+
+# ---------------------------------------------------------------- V7 calcs: bus widths for the floorplanner (bus_widths_v7.md)
+RHO60 = RHO_CU * (1 + 0.00393 * 40)            # copper at 60 C (temperature coefficient 0.00393 / K, physical constant)
+SQ_2OZ = RHO60 / (OUTER_T * 1e-3) * 1e3        # mohm per square, 2 oz outer, 60 C
+PI_PCB_MAX = 2.0                               # mohm each way: the board copper pi_rail.md section 3a assumes (D-037 set point rests on it)
+BW = ["# Bus widths for the floorplanner, netlist V7 (3 Dec 2026)\n",
+      "Generated by `state/calcs/trace_widths.py` (V7 calcs). Do not edit by hand. Every net of 1 A or more, at its netlist design current (`i`), 20 C rise, IPC-2221B "
+      "(the IPC-2152 check is OWED, `trace_widths.md`). Copper per D-031 (agent's pick, needs Adi): **2 oz outer (0.070 mm), 1 oz inner (0.0304 mm ASSUMED)**. "
+      "Layer plan from `layer_count.md` (V6g): inner 1 = GND only, inner 2 = slow signals, **no power net of 1 A or more on an inner layer**; the inner column only shows why.\n",
+      "| Net(s) | Current (A) | 2 oz outer, one layer | 2 oz outer, per side when doubled (top + bottom) | 1 oz inner (not used for power) | Layer advice |",
+      "|---|---|---|---|---|---|"]
+bank_side = max(width_mm(ni("BAT_BANK") / 2, OUTER_T, True), I2T_W_SIDE)
+for label, i, _src in rows:
+    if i < 1.0:
+        continue
+    if label.startswith("Ground"):
+        adv = "inner 1 solid plane (GND only) + top and bottom GND fill stitched to it; minus pins solid to inner 1 (`layer_count.md` rule 4)"
+        side = "plane"
+    elif label.startswith("Battery bank"):
+        adv = f"top pour + bottom copy, via-stitched; **at least {w(bank_side)} per side** (I2t of a four-pack bolted short sets it, `trace_widths.md` 2.5)"
+        side = w(bank_side)
+    elif i >= 7.0:
+        adv = "top pour + bottom copy, via-stitched (one 0.3 mm via per A at each layer change)"
+        side = w(width_mm(i / 2, OUTER_T, True))
+    else:
+        adv = "outer layer pour or wide track (top preferred), not inner"
+        side = "-"
+    if "Pi 5.1 V rail" in label:
+        adv += (f"; **buck output to J1001 at most {PI_PCB_MAX:g} mohm each way** (pi_rail.md 3a assumes it; at 2 oz and 60 C one square is {SQ_2OZ:.3f} mohm, so "
+                f"at most {PI_PCB_MAX / SQ_2OZ:.0f} squares on one layer, {2 * PI_PCB_MAX / SQ_2OZ:.0f} doubled: e.g. 2.3 mm wide and {PI_PCB_MAX / SQ_2OZ * 2.3:.0f} mm long on one layer)")
+    BW.append(f"| {label} | {i:g} | {w(width_mm(i, OUTER_T, True))} | {side} | {w(width_mm(i, INNER_T, False))} | {adv} |")
+BW += ["",
+       f"- Bank and system bus (BAT_BANK, VBAT_SYS): continuous width at {ni('BAT_BANK'):g} A is {w(width_mm(ni('BAT_BANK'), OUTER_T, True))} on one layer; the fuse I2t asks {w(I2T_W_SIDE)} per side doubled. **Draw {w(bank_side)} per side, top and bottom.**",
+       "- V7: VLOAD and HUB_LD_SRC no longer exist (load disconnect cut, D-033); the dish switch U1201 and the Pi buck U1001 hang off VBAT_SYS directly (branch rows).",
+       "- V7: P1_DC_MID / P2_DC_MID are the short links between the two FETs of each dock charge pair (Q405-Q408, Q435-Q438): keep each pair side by side and the link a pour (`lm7480.md` section 7: thick, short source and drain copper).",
+       "- Vias: at least one 0.3 mm via per ampere at every layer change of a power net (`trace_widths.md` section 3); via fields through inner 1 at 1.3 mm pitch or more (`layer_count.md` rule 2).",
+       "- Nets under 1 A: 0.3 mm track or wider (`trace_widths.md` section 1).",
+       ""]
+(HERE / "bus_widths_v7.md").write_text("\n".join(BW) + "\n")
 (HERE / "trace_widths.md").write_text("\n".join(L) + "\n")
-print(f"V6g load sum {LOAD_SUM:.2f} A (Pi in {PI_IN_LIM:.2f}), pack lead {PACK_LEAD_I:.2f}, pack node {PACK_NODE_I:.2f}, GND {GND_DESIGN:.2f}; residual bank {BANK_NIGHT[25.0]:.1f} A night 25 C ({BANK_NIGHT[70.0]:.1f} A at 70 C), {BANK_DAY:.1f} A daylight, charger at the Pi ceiling; "
+print(f"V7 load sum {LOAD_SUM:.2f} A (Pi in {PI_IN_LIM:.2f}), pack lead {PACK_LEAD_I:.2f}, pack node {PACK_NODE_I:.2f}, GND {GND_DESIGN:.2f}; residual bank {BANK_NIGHT[25.0]:.1f} A night 25 C ({BANK_NIGHT[70.0]:.1f} A at 70 C), {BANK_DAY:.1f} A daylight, charger at the Pi ceiling; "
       f"charger {ICHG_PIN[2]:.2f} / {ICHG_FW} / {ICHG_DEFECT:.1f} A; flagged {len(flagged)}: {[f[0] for f in flagged]}")

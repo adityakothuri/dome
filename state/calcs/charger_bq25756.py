@@ -36,6 +36,7 @@ L_RANGE, L_OVER_DCR = (2.2e-6, 15e-6), (0.05, 1.26)         # 8.3 (p.7, p.61): u
 # ---------------------------------------------------------------- system inputs
 V_HOLD, V_ABSORB = 13.5, 14.2      # SPEC 1.5: hold about 13.5 V; charge to 14.2 to 14.4 V
 I_ONE_PACK = 3.0                   # proposal; A pack is PR-CU-R567 since D-018: 1.32 A standard, 3.3 A max charge; wings LF-H: 2.25 / 3.45 A
+PACKS = {"A": dict(name="A, PR-CU-R567", ah=6.6, std=1.32, mx=3.3), "W": dict(name="wing, LF-H1P6S4R2WRH-V1", ah=57.6 / 12.8, std=2.25, mx=3.45)}   # D-018 (vendor pages); wing Ah = 57.6 Wh / 12.8 V [calc]
 I_CEILING = 8.0                    # SPEC 1.5 / PWR-003
 PV_ISC, PV_FUSE = 6.0, 10.0        # D-004 (old repo connectors.md:121); SPEC B2
 VOC_COLD = 52.0                    # calcs/pv_cold_voc.md
@@ -110,7 +111,8 @@ r8 = nearest(K_ICHG[1] / I_CEILING * 1e3, 96)
 P(f"| for reference, SPEC as written, single {fmt(r8)} (not fitted) | {fmt(r8)} | {K_ICHG[0]/(r8*1.01)*1e3:.2f} / {K_ICHG[1]/r8*1e3:.2f} / {K_ICHG[2]/(r8*0.99)*1e3:.2f} |")
 P("")
 P(f"- No-firmware ceiling worst case {K_ICHG[2]/(r1*0.99)*1e3:.2f} A against the A pack's 3.3 A maximum charge (PR-CU-R567, DECISIONS D-018): inside. "
-  "KICHG at 22.6 k is NOT VERIFIED: TI tests it at 10 k, 5 k and 3.33 k only (bq25756.md 5.2, p.8): bench step (EVM).")
+  "KICHG at 22.6 k is NOT VERIFIED: TI tests it at 10 k, 5 k and 3.33 k only (bq25756.md 5.2, p.8): bench step (EVM). "
+  f"Wing packs (LF-H): {PACKS['W']['std']:g} A standard, {PACKS['W']['mx']:g} A maximum (D-018 vendor pages, records; the PACKS table of section 7).")
 P(f"- RBAT_SNS dissipation at 8 A: {8**2*5e-3:.2f} W; at the over-current comparator's 24 A minimum trip it is {24**2*5e-3:.1f} W briefly. "
   "A 2512 1 W part is at 32% at 8 A (rule is 50% for sense parts, SNS-005 style).")
 P("- 22.6 k is inside RICHG's recommended range, 0 to 100 kohm (p.7).\n")
@@ -169,8 +171,15 @@ ACOV_B = 53.04  # centres the window between 51.64 V and 54 V given the referenc
 r3b = nearest(S * VREF_ACOV[1] / ACOV_B, 192)
 r2b = nearest(S * VREF_ACUV[1] / acuv_t - r3b, 192)
 Sb = RAC1 + r2b + r3b
+# V7 calcs (3 Dec 2026): the single 24.6 k 0.1 % part (RT0603BRD0724K6L, C861250) has 15 in stock at JLC (live lookup 3 Dec 2026).
+# R3 is built as a series pair of stocked 0.1 % parts: R109 24.3 k (RT0603BRD0724K3L, C136968, stock 23715) + R161 300 R (RT0603BRD07300RL,
+# C705763, stock 6169). Pair tolerance: both at +0.1 % gives +0.1 % on the sum (and -0.1 % both low), so the 0.1 % column below is unchanged [calc].
+R3_PAIR = (24.3e3, 300.0)
+check_pair = abs(sum(R3_PAIR) - r3b) < 0.5
+if not check_pair:
+    print("STOP: the R109 + R161 pair does not sum to the 4b R3 value", sum(R3_PAIR), r3b); sys.exit(1)
 P("| Resistor | Value |\n|---|---|")
-P(f"| R1 (VAC to ACUV) | {fmt(RAC1)} 0.1% |\n| R2 (ACUV to ACOV) | {fmt(r2b)} 0.1% |\n| R3 (ACOV to PGND) | {fmt(r3b)} 0.1% |\n")
+P(f"| R1 (VAC to ACUV) | {fmt(RAC1)} 0.1% |\n| R2 (ACUV to ACOV) | {fmt(r2b)} 0.1% |\n| R3 (ACOV to PGND) | {fmt(r3b)} 0.1%, built as R109 {fmt(R3_PAIR[0])} + R161 {fmt(R3_PAIR[1])} in series, both 0.1 % (V7 calcs) |\n")
 P("| Threshold | Min | Typ | Max |\n|---|---|---|---|")
 for tol, lab in ((0.0, "IC reference spread only"), (0.002, "plus 0.1 % resistors, worst case"), (0.02, "plus 1 % resistors, worst case")):
     lo = VREF_ACOV[0] * Sb / r3b * (1 - tol)
@@ -182,7 +191,11 @@ P(f"| ACUV, charging stops below (V) | {uvb[0]:.2f} | {uvb[1]:.2f} | {uvb[2]:.2f
 P(f"| Input-regulation floor, no firmware (V) | {dpb[0]:.2f} | {dpb[1]:.2f} | {dpb[2]:.2f} |")
 P("\n- With 0.1 % resistors the ACOV minimum stays above the 51.64 V cold Voc and the maximum under 54 V. With 1 % resistors it does not: the minimum falls below the cold Voc, which would lock the charger out on the coldest mornings.")
 P("- The margin between cold Voc and the ACOV minimum is about 0.5 V. If the real panel's temperature coefficient is worse than the assumed -0.35 %/C the charger stops at dawn on the coldest days until the string voltage sags under load. This is the price of the lower TVS; it only bites in the Dallas burn-in case, not at Salonga (47.6 V).")
-P("- `state/intent/B01_charger.yaml` currently carries the section 4 values (64.9 k / 22.6 k). It takes these values if D-011 is approved.\n")
+P("- `state/intent/B01_charger.yaml` carries these values since D-016 F4 (R107 1 M, R108 63.4 k, R3 = R109 + R161).")
+P(f"- **V7 calcs (3 Dec 2026): R3 as a stocked pair.** The single 24.6 k 0.1 % part has 15 in stock at JLC (live lookup 3 Dec 2026); no other 24.6 k 0.1 % part is stocked (TNPW060324K6BEEA listed, no stock). "
+  f"R3 = {fmt(R3_PAIR[0])} (RT0603BRD0724K3L, C136968, stock 23715) + {fmt(R3_PAIR[1])} (RT0603BRD07300RL, C705763, stock 6169), both 0.1 %: sum {fmt(sum(R3_PAIR))}, exactly the E192 value. "
+  "Worst case both parts +0.1 % (or both -0.1 %) moves the sum by +/-0.1 %, the figure the 0.1 % row above already carries, so the ACOV window is unchanged. "
+  "Rejected: a single stocked E192 value for R3 with R2 re-cut (24.3 k or 24.9 k): R1 stays 1 M, so moving R3 moves ACUV by about 2 V either way (15.8 V or 11.9 V instead of 13.6 V) to keep ACOV centred.\n")
 
 # ---------------------------------------------------------------- 5. TS divider
 P("## 5. Battery temperature window: TS divider for 0 to 45 C (PWR-006, F-11)\n")
@@ -251,7 +264,6 @@ P("- Part height for this 17 mm inductor family must be checked against the 8.0 
 # ---------------------------------------------------------------- 7. no-firmware ICHG default for the D-018 packs
 P("## 7. No-firmware charge-current default (RICHG1) for the D-018 packs: three options\n")
 P("Added 2026-11-30 for DECISIONS.md D-018 item 4. **V7 status:** the about-2.2 A option (22.6 k) is in the netlist since revision 2 of pack_isolation_a3 (2 Dec); R115 / Q106 are removed in V7, so the R115 column below is history.\n")
-PACKS = {"A": dict(name="A, PR-CU-R567", ah=6.6, std=1.32, mx=3.3), "W": dict(name="wing, LF-H1P6S4R2WRH-V1", ah=57.6 / 12.8, std=2.25, mx=3.45)}   # D-018 (vendor pages); wing Ah = 57.6 Wh / 12.8 V [calc]
 OPTS = [("about 3.0 A (present)", 3.0), ("about 2.2 A", 2.2), ("about 1.3 A (pack A's standard rate)", 1.3)]
 PV_MPP = 36.0 * 5.5        # SPEC 1.1: assumed 2 x 100 W panels in series, Vmp about 36 V, Imp about 5.5 A (OPEN there)
 RULE = 0.80                # mega prompt 16.1 current rule, used here as the yardstick against each pack's MAXIMUM charge current

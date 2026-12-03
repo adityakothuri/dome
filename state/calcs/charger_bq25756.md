@@ -44,7 +44,7 @@ Formula (eq. 4): ICHG_MAX = KICHG / RICHG, KICHG = 48 / 50 / 52 A x kohm with th
 | no firmware (the only hardware state), RICHG = R114 | 22.6 k | 2.10 / 2.212 / 2.32 |
 | for reference, SPEC as written, single 6.19 k (not fitted) | 6.19 k | 7.68 / 8.08 / 8.49 |
 
-- No-firmware ceiling worst case 2.32 A against the A pack's 3.3 A maximum charge (PR-CU-R567, DECISIONS D-018): inside. KICHG at 22.6 k is NOT VERIFIED: TI tests it at 10 k, 5 k and 3.33 k only (bq25756.md 5.2, p.8): bench step (EVM).
+- No-firmware ceiling worst case 2.32 A against the A pack's 3.3 A maximum charge (PR-CU-R567, DECISIONS D-018): inside. KICHG at 22.6 k is NOT VERIFIED: TI tests it at 10 k, 5 k and 3.33 k only (bq25756.md 5.2, p.8): bench step (EVM). Wing packs (LF-H): 2.25 A standard, 3.45 A maximum (D-018 vendor pages, records; the PACKS table of section 7).
 - RBAT_SNS dissipation at 8 A: 0.32 W; at the over-current comparator's 24 A minimum trip it is 2.9 W briefly. A 2512 1 W part is at 32% at 8 A (rule is 50% for sense parts, SNS-005 style).
 - 22.6 k is inside RICHG's recommended range, 0 to 100 kohm (p.7).
 
@@ -89,7 +89,7 @@ PWR-001 wants ACOV above the cold Voc (51.64 V, design 52 V) and below the TVS s
 |---|---|
 | R1 (VAC to ACUV) | 1 M 0.1% |
 | R2 (ACUV to ACOV) | 63.4 k 0.1% |
-| R3 (ACOV to PGND) | 24.6 k 0.1% |
+| R3 (ACOV to PGND) | 24.6 k 0.1%, built as R109 24.3 k + R161 300 ohm in series, both 0.1 % (V7 calcs) |
 
 | Threshold | Min | Typ | Max |
 |---|---|---|---|
@@ -101,7 +101,8 @@ PWR-001 wants ACOV above the cold Voc (51.64 V, design 52 V) and below the TVS s
 
 - With 0.1 % resistors the ACOV minimum stays above the 51.64 V cold Voc and the maximum under 54 V. With 1 % resistors it does not: the minimum falls below the cold Voc, which would lock the charger out on the coldest mornings.
 - The margin between cold Voc and the ACOV minimum is about 0.5 V. If the real panel's temperature coefficient is worse than the assumed -0.35 %/C the charger stops at dawn on the coldest days until the string voltage sags under load. This is the price of the lower TVS; it only bites in the Dallas burn-in case, not at Salonga (47.6 V).
-- `state/intent/B01_charger.yaml` currently carries the section 4 values (64.9 k / 22.6 k). It takes these values if D-011 is approved.
+- `state/intent/B01_charger.yaml` carries these values since D-016 F4 (R107 1 M, R108 63.4 k, R3 = R109 + R161).
+- **V7 calcs (3 Dec 2026): R3 as a stocked pair.** The single 24.6 k 0.1 % part has 15 in stock at JLC (live lookup 3 Dec 2026); no other 24.6 k 0.1 % part is stocked (TNPW060324K6BEEA listed, no stock). R3 = 24.3 k (RT0603BRD0724K3L, C136968, stock 23715) + 300 ohm (RT0603BRD07300RL, C705763, stock 6169), both 0.1 %: sum 24.6 k, exactly the E192 value. Worst case both parts +0.1 % (or both -0.1 %) moves the sum by +/-0.1 %, the figure the 0.1 % row above already carries, so the ACOV window is unchanged. Rejected: a single stocked E192 value for R3 with R2 re-cut (24.3 k or 24.9 k): R1 stays 1 M, so moving R3 moves ACUV by about 2 V either way (15.8 V or 11.9 V instead of 13.6 V) to keep ACOV centred.
 
 ## 5. Battery temperature window: TS divider for 0 to 45 C (PWR-006, F-11)
 

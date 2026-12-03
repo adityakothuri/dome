@@ -119,6 +119,34 @@ What is included: VFB 0.591 to 0.609 V over -40 to 150 C (`tps56837.md` p.5), 0.
 - Feed-forward branch across R6: 150 pF in series with 0 ohm, as TI's 5 V row (100 to 200 pF, Table 7-2, p.19). TI's 49.9 ohm loop-injection resistor above R6 (R5, p.17) is kept for bench loop measurement.
 - The divider top goes to the **buck output (ANODE side)** by its own trace (layout rule 9, p.23), not to the Pi side of the FET: sensing after the FET would put the Pi's USB-C voltage on FB.
 
+### 3a. V7 calcs (3 Dec 2026): the Pi's 4.86 V flag at 5 A, closed by the set point (DECISIONS D-037, agent's pick)
+
+Sections 2 and 3 keep the V6 harness model as history (20 AWG, 3 GND circuits, board-end contact 10 mohm ASSUMED, R6 without R1004). **This section is current.** Harness READ from the netlist: J1001 carries +5 V on 2 circuits and GND on 4, 22 AWG (53.0 mohm/m, the section 2 rule). Board-end contact = the Micro-Fit maximum initial, 10 mohm contact + 5 mohm wire termination (molex_ps-43045-001_microfit.txt section 6.1 items 1, 2, p.12): **15 mohm**, not the 10 mohm ASSUMED before. Pi-end socket 20 mohm max **ASSUMED (no C-Grid III sheet on file: UNVERIFIED)**; board copper 2 mohm each way ASSUMED; JP1002 1.01 mohm; ideal-diode drop 29 mV max (LM74700 p.6). Divider: R1002 75.0 k + R1004 49.9 R (in the chain, rules.yaml R4) + R1020 over R1003 10.0 k; VFB 0.591 to 0.609 V (p.5).
+
+Drop at 5 A, worst (100 mm, 60 C, maximum contacts): **208 mV** with the netlist harness (typical 107 mV); 191 mV with six GND circuits.
+
+**What each option of the owner's brief can do:**
+
+- **1. Raise within PWR-007 with a tighter divider: cannot reach 4.86 V.** The divider is already 0.1 % (R1020 1 % moves the output by about 0.01 %); the band is set by VFB, +/-1.5 % over temperature (tps56837.md p.5), which no resistor tightens. The highest set point inside 5.1 V +2 % (5.202 V) is R1020 = 215 ohm: header 4.822 V worst at 5 A.
+- **2. Remote sense: the TPS56837 has none.** Its only feedback input is FB (pin 2, tps56837.md pin table, p.3); a sense wire to the divider top through the harness would put the output under the control of one crimp: a sense line shorted to its GND neighbour drives FB to 0 V and the buck to full duty (Pi at the battery voltage). Rejected.
+- **3. Fewer contacts' worth of drop through J1001:** the +5 V count cannot rise: the Pi end has two 5 V header pins (rpi5.md section 1: pins 2 and 4) and one wire per terminal (ARCHITECTURE_V6.md, V6g). The GND count can go from 4 to 6 by putting +5 V on 10 and 20 (one column, nothing but +5 V above or below it, D-016 F1) and GND on 9 and 19. That saves 17 mV; with the top-of-PWR-007 set point the header is still 4.839 V.
+
+| Option | Harness | R6 = R1002 + R1004 + R1020 | Buck output min / nom / max (V) | Inside PWR-007 (4.998 to 5.202 V)? | **Pi pins at 5 A, worst (V)** | Pi pins at 5 A, typical parts and drop (V) | Pi pins at no load, max (V) | Margin to 4.86 V (mV) | Margin to the 5.25 V ceiling (mV) |
+|---|---|---|---|---|---|---|---|---|---|
+| V7 as drawn (D-034): R1020 100 R | netlist harness: 2 x +5 V, 4 x GND | 75.15 k | 5.023 / 5.109 / 5.195 | yes | **4.815** | 5.002 | 5.182 | -46.4 | +68.1 |
+| 1. set point at the top of PWR-007: R1020 215 ohm | netlist harness | 75.26 k | 5.030 / 5.116 / 5.202 | yes | **4.822** | 5.009 | 5.189 | -39.7 | +61.0 |
+| 3. six GND circuits (+5 V on 10 / 20, GND on 9 / 19) and R1020 215 ohm | re-pinned harness: 2 x +5 V, 6 x GND | 75.26 k | 5.030 / 5.116 / 5.202 | yes | **4.839** | 5.017 | 5.189 | -22.5 | +61.0 |
+| smallest raise that clears 4.86 V: R1020 909 ohm | netlist harness | 75.96 k | 5.071 / 5.158 / 5.245 | no: +43 mV at the top | **4.862** | 5.050 | 5.232 | +0.9 | +18.3 |
+| PICK: set point raised, margins balanced: R1020 1.05 k | netlist harness | 76.1 k | 5.079 / 5.166 / 5.253 | no: +51 mV at the top | **4.871** | 5.059 | 5.240 | +9.1 | +9.6 |
+| 3 + raise, margins balanced: six GND circuits and R1020 909 ohm | re-pinned harness | 75.96 k | 5.071 / 5.158 / 5.245 | no: +43 mV at the top | **4.880** | 5.058 | 5.232 | +18.0 | +18.3 |
+
+- **Pick: R1020 1.05 k 1 % (was 100 R), nothing else changes.** Nominal 5.166 V; buck output 5.079 to 5.253 V. Pi pins at 5 A in the worst corner **4.871 V (+9.1 mV on the 4.86 V flag)**; at no load at most **5.240 V (10 mV under the 5.25 V working ceiling**, the CM5's figure: the Pi 5 publishes no maximum, rpi5.md concern 2). One resistor value: the simplest option that meets the brief. The value balances the two margins (the smallest raise that clears the flag, 909 ohm, leaves 0.9 mV on the floor).
+- **Cost: PWR-007's +2 % (5.202 V) is passed by 51 mV at the buck in the top corner.** PWR-018 allows the set point to be raised for harness drop within the Pi 5 input limits; the band itself is +/-1.69 % around the raised point, inside +/-2 %. rules.yaml R4 keeps PWR-007's absolute window (not weakened), so it reports this divider as one open finding.
+- **Rejected alternative: re-pin J1001 to six GND circuits and R1020 909 ohm**: 43 mV over PWR-007 instead of 51, ceiling margin 18 mV instead of 10; it needs a new harness pin table, two more harness wires and re-targeted seeds, and still exceeds PWR-007. Not the simplest; kept here for the owner.
+- **No option meets 4.86 V and PWR-007 together on this harness**: rows 1 and 3 above are the best each can do. Only a regulation point past the link, the diode and the harness would (remote sense), which this buck does not have.
+- Not included (no number read): ripple (9.6 to 15 mV p-p, section 6), load-step undershoot and overshoot, Eco-mode offset. The ceiling margin (10 mV) covers the ripple figure; the floor margin does not cover a load-step dip at 5 A. Bench: header at 0 A and 5 A on the first board.
+- For the other calcs (trace_widths.py, thermal.py read this line): **V7 calcs pick: buck output 5.079 to 5.253 V.**
+
 ## 4. Inductor (PWR-007, REL-002)
 
 Equations 8 to 10 (p.20): ripple = VOUT / VIN x (VIN - VOUT) / (L x fSW); peak = IOUT + ripple / 2; RMS = sqrt(IOUT^2 + ripple^2 / 12). Table 7-2 (p.19) gives 3.3 uH for 5 V at 500 kHz; 5.2 V is not a listed rail (its note 1 would point at the 9 V row, 4.7 uH; 3.3 uH is kept because 5.2 V is 4 % from 5 V and 73 % from 9 V: a judgement, logged as `tps56837.md` concern 6).

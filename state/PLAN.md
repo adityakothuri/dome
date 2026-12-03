@@ -1,6 +1,6 @@
 # Dome A board: the plan (3 Dec 2026, netlist V7)
 
-**Status: netlist V7 (simplified). Floorplan still sized for V6 (`state/placement/BLOCK_SIZES_V7.md` has the new part sums). Waiting for your Gate 1 signature, with the exceptions below.**
+**Status: netlist V7 (simplified), calcs re-run on V7 (3 Dec: trace widths, thermal, protection coordination, charger, Pi rail). Bus widths for the floorplan: `state/calcs/bus_widths_v7.md`. Waiting for your Gate 1 signature, with the exceptions below.**
 Branch `overnight/2026-12-01` in `~/dome-a-pcb`. Nothing pushed, merged or ordered.
 
 ## The board in plain words
@@ -17,37 +17,39 @@ One 4-layer board shaped like a U around the Pi 5. Solar comes in on the right l
 | AudioMoth USB port | power switch from the Pi + USB data |
 | Power button + LED ring | wired to the Pi's own power pads: press to wake, press to shut down |
 
-**363 parts, 339 fitted** (V6: 390 / 364; first draft 699). 4 layers, 1.6 mm, 2 oz outer copper.
+**364 parts, 340 fitted** (V6: 390 / 364; first draft 699; +1 for the R109 pair, D-036). 4 layers, 1.6 mm, 2 oz outer copper.
 V7 cut: load disconnect, second current monitor, I2C isolator, five unread pull-ups, humidity sensor, 8 A charge-current switch. V7 fixed: the dock charge switch now blocks when off (it did not).
 
 ## What the Pi software must do
 Set `POWER_OFF_ON_HALT=1` and an RTC wake alarm before every halt; write the charger settings each wake (8 A only by register, never more); read charge current and status from the charger's registers; turn a dock's charge line on only with that wing's NTC in 0 to 45 C, and wake in daylight so the docks charge; start the dish only on a bank above 11 V; shut down cleanly before 10.4 V. Details: `state/ARCHITECTURE_V7.md`.
 
-## Exceptions to sign (my pick in brackets)
-1. Your cuts (D-029, D-030) reached me relayed; my picks D-031 to D-035 (stack-up, dock switch, V7 cuts incl. the isolator you had kept, Pi 5 V set point, parts) are mine. **[confirm]**
-2. Pi 5 V is on whenever the battery is above 11.85 V. **[accept]**
-3. A Pi that halts without setting its alarm stays off until someone presses the button. **[accept]**
-4. Dock packs charge only while the Pi is awake; their temperature limit is the Pi software reading the wing NTC (works now: the switch blocks when off). A Pi hung with the line high keeps charging. **[accept]**
-5. A reversed pack blows its fuse (site visit). Parts at risk on the way: an A pack's charge FET and the charger's sense pins; a dock's LM74800 OUT pin (`calcs/reversed_pack_v6.md` 3b, 6). **[accept]**
-6. A dish fault of 10 to 17 A can blow a pack fuse before the Starlink switch trips. **[accept]**
-7. The battery and dock plugs (9.5 A and 10 A derated contacts) are below what the 10 A fuse holds; the pack's own 7 A protection covers it. **[accept]**
-8. Nothing limits current between the fuses and the loads (V7: no load disconnect either): a partial short there is not caught below the fuse rating. **[accept]**
-9. 34 capacitors on battery nets stay standard (no crack-resistant part in stock); placed 5 mm from posts and edges. **[accept]**
-10. The Pi supply's inductor runs hot (134 C vs 125 C) only if the Pi overloads its supply. **[accept]**
-11. Charging above 2.2 A needs the Pi's register write (no hardware 8 A option any more); a software bug could push 20 A on the 8.5 A rail: never set above 8 A. **[accept]**
-12. Pi harness: 2.5 A per 5 V contact in normal use (rated 3 A), 4.9 A only at the supply's overload limit. **[accept]**
-13. One A pack too hot, too cold or unplugged pauses charging for all packs. **[accept]**
-14. Standby draw about 0.66 to 1.04 mA (V7: about 45 uA less, `calcs/pack_isolation_v7.md` 4). **[accept]**
-15. With the Pi always on and the dish on the spec's schedule, the station does not survive dull days: the Pi and dish must run on a schedule. **[accept]**
-16. Pi 5 V is set inside your +/-2 % (5.02 to 5.19 V); in the worst corner at a full 5 A the Pi may flag under-voltage (4.83 V at its pins). Alternative: 5.16 V, inside the Pi's limits but 47 mV over your +/-2 %. **[accept the +/-2 %]**
-17. Charger voltage is +/-0.7 % (chip +/-0.5 % plus resistors), not the +/-0.5 % of PWR-002: hold 13.38 to 13.57 V, absorb 14.10 to 14.31 V. **[accept]**
-18. Solar-side capacitors sit at 87 % of rating during a surge clamp (polymers) and 52 % at cold open-circuit voltage (ceramics), over the 80 % / 50 % rules; the surge clamp also tops the charger's 85 V rating at full pulse. **[accept]**
-19. The LED-ring resistors R1701 / R1702 wait for the PV0 button datasheet (footprints drawn, values at bring-up). **[accept]**
-20. 31 rule findings stay open, each one of the items above: charger voltage 2 (17), solar capacitors 18 (18), LED values 2 (19), plug ratings 3 (7, 12), standard capacitors 6 groups (9). **[accept]**
+## Exceptions to sign (re-checked 3 Dec 2026 on netlist V7 with the calcs re-run; my pick in brackets)
+Each line: what stays, the number, and why it is not designed out simply.
+1. **My picks, not yours:** D-031 to D-037 (stack-up, dock switch, V7 cuts incl. the isolator you had kept, Pi set point, parts, R109 pair). Your cuts D-029 / D-030 reached me relayed. Only you can sign them. **[confirm]**
+2. **Pi 5 V is on whenever the bank is above 11.85 V** (off below 10.44 V). The Pi's RTC alarm can only wake a powered Pi; switching it off needs a second controller (cut in D-029). **[accept]**
+3. **A Pi that halts without setting its alarm stays off until the button is pressed.** The fix is a hardware wake timer, a new block you cut. **[accept]**
+4. **Docks charge only while the Pi is awake; their 0 to 45 C limit is Pi software** reading the wing NTC (the switch now really blocks when off). A Pi hung with the line high keeps charging. A hardware temperature gate per dock is a new comparator block. **[accept]**
+5. **A reversed pack blows its 10 A fuse** (site visit). On the way it can damage an A pack's charge FET, the charger's sense pins, or a dock LM74800 OUT pin (-7.3 V against -0.3 V). Blocking it needs a reverse FET per pack: four more power stages. **[accept]**
+6. **A dish fault of 12 to 17 A (45 C air; 10 to 17 A at 70 C) can blow an A pack fuse before the Starlink switch trips** (fuse minimum 0.75 s against the switch's 2 to 7.5 s). A faster trip needs a lower switch threshold, and the dish start-up current is not on file. **[accept]**
+7. **Pack plugs below the fuse:** the A pack headers carry 9.5 A, the 10 A fuse holds 10.7 A at 45 C; the dock headers hold it (12.5 A) but run 111 % of their 80 % figure. The pack's own 7 A protection covers it. A 7.5 A fuse would carry the pack's 7 A limit at 96 % of its 45 C rating (rule: 80 %); bigger pins mean new pack leads. **[accept]**
+8. **Nothing limits current between the fuses and the loads:** a partial short on the bank copper can draw up to 44 A at night (52 A in sun) without opening a fuse. The cure is a current limiter (eFuse) in the bus: a new power stage (V7 cut even the load disconnect, which never limited current). **[accept]**
+9. **34 capacitors on battery nets stay standard termination:** no crack-resistant part in those values at JLC. Placed 5 mm from posts and edges. **[accept]**
+10. **The Pi inductor L1001 reaches 134 C (limit 125 C) only if the Pi holds its supply just under the 9.8 A limit.** Sunlord's own figures give 98 to 112 C; I keep the pessimistic number. No stocked 3.3 uH part one size up exists (searched 3 Dec: MWSA1205S 85 in stock; SRP1265A, IHLP5050 not listed). **[accept]**
+11. **Charging above 2.2 A needs the Pi's register write; a software bug can command 20 A** into an 8.5 A rail and through one dock's FET pair (12 A rated). A hardware 8 A ceiling is the part you cut (D-033). Rule: never set ICHG above 8 A. **[accept]**
+12. **Pi harness 5 V contacts:** 2.5 A each at 5 A (rated 3.5 A at the board, 3 A at the Pi end), 4.9 A each only if the Pi overloads its supply. The Pi has two 5 V pins, so more circuits cannot help. **[accept]**
+13. **One A pack too hot, too cold or unplugged pauses charging for all packs.** The charger has one temperature input. **[accept]**
+14. **Standby draw about 0.66 to 1.04 mA** (mostly the eight discharge-diode controllers). They are the pack isolation. **[accept]**
+15. **With the Pi always on and the dish on the spec's schedule the station does not survive dull days:** the Pi and dish must run on a schedule. That is energy, not circuitry. **[accept]**
+16. **Pi 5 V set at 5.166 V (D-037), 51 mV over PWR-007's 5.1 V +2 % in the top corner.** This replaces the old under-voltage exception: the Pi now gets 4.871 V or more at 5 A (flag 4.86 V) and 5.240 V at most with no load (ceiling 5.25 V). Both cannot hold inside 5.1 V +/-2 %: the buck's own +/-1.5 % and 0.2 V of harness drop do not fit, and it has no remote sense. PWR-018 allows the raise. **[accept]**
+17. **Charger voltage is +/-0.7 % (chip +/-0.5 % plus resistors), not PWR-002's +/-0.5 %:** hold 13.38 to 13.57 V, absorb 14.11 to 14.32 V. No resistor gets under the chip's own +/-0.5 %. **[accept]**
+18. **Solar-side capacitors at 87 % of rating in a full 57.5 A surge clamp (polymers) and 52 % at the 52 V cold open-circuit voltage (ceramics)**, over the 80 % / 50 % rules; the full pulse also tops the charger's 85 V rating. Inside 80 % up to a 38 A surge (`calcs/pv_input.md` 2). The clamp cannot go lower: the TVS must stand off the 52 V cold Voc. **[accept]**
+19. **LED-ring resistors R1701 / R1702 wait for the PV0 button datasheet** (footprints drawn, values at bring-up). **[accept]**
+20. **32 rule findings stay open, each one of the items above:** charger voltage 2 (17), Pi set point 1 (16), solar capacitors 18 (18), LED values 2 (19), plug ratings 3 (7, 12), standard capacitors 6 groups (9). **[accept]**
+
+Removed in this check: none of the 20 became untrue in V7. Changed: 6 (now 12 to 17 A, from the re-run), 7 (dock headers hold the fuse), 10 (replacement searched), 16 (under-voltage fixed, PWR-007 overshoot instead), 20 (31 -> 32 findings).
 
 ## Buy now (you place every order)
 - **Infineon BTG7016A-1EPW, at least 15** (only 70 in stock at JLC).
-- **Yageo RT0603BRD0724K6L (24.6 k 0.1 %, LCSC C861250): only 15 in stock**; 5 boards need 5: buy now or consign.
 - **TI BQ25756EVM**, for one bench afternoon: does the charger start a flat bank with no software.
 - **Raspberry Pi RTC battery** for the Pi's J5.
 - Check the panel button (E-Switch PV0) is the **momentary** version.
@@ -63,7 +65,7 @@ Charger start on a flat bank (EVM); dock switch off: header dead at 14.4 V on th
 | Dec 4 | floorplan shrunk to V7 sizes; schematic capture (one sheet per block, checked pin for pin) |
 | Dec 5 | placement and routing (power first), design-rule check clean, JLCPCB files ready for your order |
 
-**Slip:** V7 took Dec 3; capture moves to Dec 4 and placement + routing share Dec 5. That holds only if each step passes first time. The calc checks for trace widths, thermal and protection coordination still name V6 parts and must be re-run first thing Dec 4.
+**Slip:** V7 took Dec 3; capture moves to Dec 4 and placement + routing share Dec 5. That holds only if each step passes first time. The trace-width, thermal and protection-coordination calcs are re-run on V7 (done 3 Dec).
 
 ## Signature (copy into `state/DECISIONS.md`)
 `Gate 1 signed by Adi, ____ Dec 2026. Exceptions accepted: 1 to 20 / except: ____`

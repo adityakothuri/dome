@@ -14,6 +14,11 @@ temperature to design to' of the previous issue's section 3.3: 70 C is the Pi's 
 board taken 15 C above the air as in the design-to pair (ASSUMED). The box model itself is NOT re-run here.
 Limit: each junction at least 20 C under its maximum (ground truth 16.5); inductors at their stated operating limit.
 
+V7 calcs (3 Dec 2026): netlist V7. The load disconnect (U601, Q601 / Q602 SQJA36EP) is cut (D-033): its rows are gone and the
+script stops if Q601 comes back. The dock charge paths are LM74800 + a back-to-back NTMFS5C670NL pair (D-032): new rows for Q405 / Q408
+(and Q435 / Q438) at the charger's Pi ceiling into one dock; fourteen NTMFS5C670NL in the netlist. L1001 overload row: no stocked
+3.3 uH inductor of the same class or one size up with a datasheet on file removes it (section 3), so the exception stays.
+
 Every constant names the repo file (and section or datasheet page) it comes from. ASSUMED = not in any repo file.
 [calc] = arithmetic here. NOT FOUND = looked for, not in the repo. The charger loss model and its constants are copied
 unchanged from the previous issue (TI equations, bq25756.md section 8.3). Paper estimate; marks no requirement passing.
@@ -186,7 +191,7 @@ I_WING = float(re.search(r"Wing LF-H pack ([0-9.]+) A protection", COMP["F401"][
 FUSE_A = float(re.match(r"\s*([0-9.]+) A", COMP["F301"]["value"]).group(1))
 I_FUSE_HOLD = FUSE_A * (1.10 - 0.0015 * (45.0 + 40.0)) * 1.10   # 110 % holding current re-rated at 45 C (LPM p.1, p.2; fuses_lowprofile.md section 2)
 I_PK_NODE = float(NETS["PK_A1"]["i"])                  # V6f: pack node design current, pack + charger through one Dd pair (trace_widths.md 2.2)
-I_VLOAD = float(NETS["VLOAD"]["i"])                    # V6f: 12.6 A typed (loads at their limiters)
+check("VLOAD and the load disconnect are cut (V7, D-033)", "VLOAD" not in NETS and "Q601" not in COMP and "U601" not in COMP)
 I_PI = float(NETS["+5V_PI"]["i"])                      # 5 A
 m = grab("state/calcs/pi_rail.md", r"\*\*([0-9.]+) A at the least, ([0-9.]+) A at the most\*\*", "Pi buck limit")
 PI_LIM = float(m.group(2))
@@ -220,10 +225,11 @@ BTG_R, BTG_RJA, BTG_RJC, BTG_TJ = 33e-3, 34.8, 6.3, 150.0
 # SRP1265A charger inductor: 40 C rise at Irms 10 A, 13.2 mohm typ (srp1265a.md section 5) -> self-cooling resistance [calc]; limit 150 C (section 4)
 CHG_IND_RTH = 40.0 / (IRMS_CHG ** 2 * DCR_CHG[0])
 check(f"R1001 = 10k (ILIM-1), R1205 = {SL_RI2T}k (I2t curve {SL_CURVE}, starlink_hss.md), R114 read", COMP["R1001"]["value"].startswith("10k") and COMP["R1205"]["value"].startswith(SL_RI2T + "k"))
-for ref, part in (("Q305", "NTMFS5C670NL"), ("Q1001", "BSC014N04LS"), ("Q601", "SQJA36EP"), ("U1001", "TPS56837"), ("U1201", "BTG7016A"), ("Q101", "BSC070N10LS5"), ("U101", "BQ25756")):
+for ref, part in (("Q305", "NTMFS5C670NL"), ("Q405", "NTMFS5C670NL"), ("Q408", "NTMFS5C670NL"), ("Q435", "NTMFS5C670NL"), ("Q438", "NTMFS5C670NL"), ("U407", "LM74800"), ("U437", "LM74800"),
+                  ("Q1001", "BSC014N04LS"), ("U1001", "TPS56837"), ("U1201", "BTG7016A"), ("Q101", "BSC070N10LS5"), ("U101", "BQ25756")):
     check(f"{ref} is {part} in the netlist", part in str(COMP[ref].get("part", "")))
 n_id = sum(1 for r, c in COMP.items() if str(c.get("part", "")).startswith("NTMFS5C670NL"))
-check(f"twelve NTMFS5C670NL ideal-diode FETs in the netlist (found {n_id})", n_id == 12)
+check(f"fourteen NTMFS5C670NL in the netlist: ten under LM74700 control, four in the two LM74800 dock charge pairs (V7, D-032) (found {n_id})", n_id == 14)
 
 # ================================================================ V6d: rows
 ROWS = []   # (group, part, case, loss typ, loss worst, path text, T typ, T worst (in the design env), T worst in the 16.5 env, limit, verdict)
@@ -266,13 +272,22 @@ for lab, v, i in CPTS:
 # ideal-diode FETs, worst sharing: one FET of a discharge pair carries the whole pack current (ASSUMED; regulated-mode sharing is not shown)
 for lab, i in (("Dd, A pack at its limit (record)", I_PACK_A), ("Dd, wing pack at its limit (record)", I_WING),
                ("Dd, pack held at its fuse's 110 % (45 C)", I_FUSE_HOLD), ("Dd, pack node design current (pack + charger feeding the loads, V6f)", I_PK_NODE), ("Dc, charger at the Pi ceiling into one pack", ICHG_FW), ("Dc, charger no firmware", ICHG_PIN)):
-    add("ideal diodes", "NTMFS5C670NL (one of 12)", f"{lab}, {i:.2f} A", (idiode(i, 0), idiode(i, 1)), (NT_RJC + SPREAD[0], NT_RJC + SPREAD[1]),
+    add("ideal diodes", "NTMFS5C670NL (one of the 10 under LM74700)", f"{lab}, {i:.2f} A", (idiode(i, 0), idiode(i, 1)), (NT_RJC + SPREAD[0], NT_RJC + SPREAD[1]),
         f"board-cooled, RthJC {NT_RJC} + spreading; cross-check air + loss x RthJA {NT_RJA} (650 mm2 2 oz): {ENV['design'][0] + idiode(i, 1) * NT_RJA:.0f} C", NT_TJ)
 add("ideal diodes", "Q1001 BSC014N04LS (Pi rail)", f"Pi 5 A", B014_P5, (B014_RJC + SPREAD[0], B014_RJC + SPREAD[1]), "board-cooled, RthJC 1.3 + spreading; loss from pi_rail.md section 11", B014_TJ)
 add("ideal diodes", "Q1001 BSC014N04LS (Pi rail)", f"Pi overload at the buck limit, {PI_LIM:g} A", (idiode(PI_LIM, 0, (B014_R, B014_R), (B014_HOT, B014_HOT)), idiode(PI_LIM, 1, (B014_R, B014_R), (B014_HOT, B014_HOT))),
     (B014_RJC + SPREAD[0], B014_RJC + SPREAD[1]), "board-cooled; RDS 1.9 mohm max at 4.5 V x 1.71 hot (Diagram 9 ratio at 10 V, applied to 4.5 V: ASSUMED)", B014_TJ)
-add("load disconnect", "Q601 / Q602 SQJA36EP", f"VLOAD at its typed {I_VLOAD:g} A (V6f: every load at its own limiter, trace_widths.md 2.2; V6e typed the fuse-held bank fault 52.2 A)", (I_VLOAD ** 2 * S36_R[0], I_VLOAD ** 2 * S36_R[1]), (S36_RJC + SPREAD[0], S36_RJC + SPREAD[1]),
-    "board-cooled, RthJC 0.3 + spreading (RDS max 1.24 / 1.90 mohm at 25 / 125 C)", S36_TJ)
+# V7 (D-032): dock charge path, LM74800 + back-to-back pair. Q405 / Q435 = DGATE, the ideal-diode FET: the LM74800 regulates V(A)-V(C) at
+# 6.8 / 10.5 / 13.4 mV (lm7480.md section 5, p.6) until I x RDS is larger; Q408 / Q438 = HGATE, the load-switch FET, fully on. Gate drive up to
+# 14.5 V (lm7480.md section 6, p.6), so the 10 V RDS(on) figures apply. Docks are charged only with the Pi on (EN high), so only the Pi ceiling case.
+VAC_7480 = (0.0105, 0.0134)
+for lab, i in (("dock charge pair, charger at the Pi ceiling into one dock", ICHG_FW),):
+    p405 = (i * max(VAC_7480[0], i * NT_R[0] * NT_HOT[0]), i * max(VAC_7480[1], i * NT_R[1] * NT_HOT[1]))
+    p408 = (i ** 2 * NT_R[0] * NT_HOT[0], i ** 2 * NT_R[1] * NT_HOT[1])
+    add("dock charge (V7)", "Q405 / Q435 NTMFS5C670NL (LM74800 DGATE, ideal diode)", f"{lab}, {i:.2f} A", p405, (NT_RJC + SPREAD[0], NT_RJC + SPREAD[1]),
+        f"board-cooled, RthJC {NT_RJC} + spreading; loss = I x max(V(A)-V(C) regulation 10.5 / 13.4 mV, I x RDS hot) (lm7480.md p.6); cross-check air + loss x RthJA {NT_RJA}: {ENV['design'][0] + p405[1] * NT_RJA:.0f} C", NT_TJ)
+    add("dock charge (V7)", "Q408 / Q438 NTMFS5C670NL (LM74800 HGATE, load switch)", f"{lab}, {i:.2f} A", p408, (NT_RJC + SPREAD[0], NT_RJC + SPREAD[1]),
+        f"board-cooled, RthJC {NT_RJC} + spreading; fully on, I2 x RDS(on) at 10 V x 1.6 / 1.7 hot (ntmfs5c670nl.md p.2, Figure 5); cross-check air + loss x RthJA {NT_RJA}: {ENV['design'][0] + p408[1] * NT_RJA:.0f} C", NT_TJ)
 
 # Pi buck
 pic = (PI_BUCK_5A[0] - PI_IND_5A[0], PI_BUCK_5A[1] - PI_IND_5A[1])
@@ -296,9 +311,11 @@ OVER = [r for r in ROWS if r[-1] != "ok"]
 
 # ================================================================ write
 P = []
-P.append("# Board thermal estimate, netlist V6f (THM-001, THM-003, THM-004, REL-010)\n")
+P.append("# Board thermal estimate, netlist V7 (THM-001, THM-003, THM-004, REL-010)\n")
 P.append("Generated by `state/calcs/thermal.py`. Do not edit by hand; change the script and re-run. Status: ESTIMATE for Gate 1. No requirement is marked passing here.\n")
-P.append("**Re-run 3 Dec 2026 on netlist V6f** (V6e: BTG7016A I2t curve re-chosen; V6f: bank and pack nets re-typed by the trace_widths.md 2.0 rule, VLOAD 12.6 A, pack node 12.6 A row added; V6d issue 2 Dec in git), **current part set only:** charger, ideal-diode FETs (and the load-disconnect FETs beside them), Pi buck, BTG7016A. "
+P.append("**V7 calcs (3 Dec 2026): re-run on netlist V7.** Load disconnect (U601, Q601 / Q602) cut: its row is gone. Dock charge paths are LM74800 + back-to-back pairs (D-032): rows for Q405 / Q408 (and Q435 / Q438) at the charger's Pi ceiling into one dock. Pi buck set point D-037 (output up to 5.253 V) does not change any row here. "
+         "**L1001 stays over (owner exception):** section 3 gives the search for a replacement. "
+         "Earlier: **re-run 3 Dec 2026 on netlist V6f** (V6e: BTG7016A I2t curve re-chosen; V6f: bank and pack nets re-typed by the trace_widths.md 2.0 rule, VLOAD 12.6 A, pack node 12.6 A row added; V6d issue 2 Dec in git), **current part set only:** charger, ideal-diode FETs (and the load-disconnect FETs beside them), Pi buck, BTG7016A. "
          "Removed blocks (30 V converter, LM74910 breaker, port switches, spare outputs, always-on supply, MCU, recovery timer) have no rows; the previous issue, with its lid / box model, firmware thresholds and bring-up thermocouple list, is in git (a91b361). "
          f"**Environment: the thermal calc's own design-to, inside air {ENV['design'][0]:.0f} C and board {ENV['design'][1]:.0f} C** (previous issue section 3.3 PROPOSAL); the ground truth's 16.5 point (45 C inside the box, board {ENV['16.5'][1]:.0f} C ASSUMED) in the last column. The box model is NOT re-run for the smaller heat load. "
          f"Limit: junction at least {MARGIN:.0f} C under its maximum (16.5); inductor windings at their stated limit. typ = typical datasheet values and nominal path; worst = maximum values, worst path.\n")
@@ -333,6 +350,11 @@ P.append(f"- Ideal-diode FETs: loss = I x max(V(AK) regulation 20 / 29 mV, I x R
          f"Current rating: 80 % of the {NT_ID100:g} A (TA 100 C, RthJA basis, p.1) = {0.8 * NT_ID100:.1f} A; the fuse-held case ({I_FUSE_HOLD:.2f} A) is {I_FUSE_HOLD / NT_ID100 * 100:.0f} % of it: over the 80 % current rule (16.1) in that fault case, inside it at the pack limits ({I_PACK_A:g} / {I_WING:g} A). V6f: the pack node design current ({I_PK_NODE:g} A, pack + charger leaving through one Dd pair, trace_widths.md 2.2) is {I_PK_NODE / NT_ID100 * 100:.0f} % of the 12 A on one FET ({'over' if I_PK_NODE > 0.8 * NT_ID100 else 'inside'} the 80 % rule) and {I_PK_NODE / 2 / NT_ID100 * 100:.0f} % if the pair shares equally (sharing NOT ON FILE).")
 P.append("- Board-cooled FETs use RthJC + copper spreading from a 3 mm to a 15 mm radius (ASSUMED geometry, previous issue): the board temperature carries the board-to-air step. No lid blocks are counted (the v2 enclosure's blocks are not on file for this board).")
 P.append("- BTG7016A: JEDEC 2s2p RthJA assumes vias under the exposed pad into an inner plane (p.12, p.13); the board must have them. V6e: the curve-3 ceiling is chosen so that the junction stays under 130 C at it (`starlink_hss.md` sections 3 and 7).")
+P.append(f"- **L1001 (V7 calcs, task: fix it if a stocked inductor of the same class or one size up removes it).** The row above uses a winding-to-air resistance of {PI_IND_RTH:.1f} K/W from '40 C rise at 9.5 A' (ASSUMED in pi_rail.md section 4) and the hot DCR. "
+         "Sunlord's catalogue gives two rise notes that disagree (9.5 A 'Max' column = 20 C rise, 11.0 A 'Typ' column = 40 C, mwsa1004s-3r3mt.md section 5, notes 5 and 6, p.11) and a typical curve (about 26 C at 10.2 A, p.24 [curve]); "
+         "scaled to 10.2 A and a hot winding from a 70 C start they give about 98 to 112 C, inside 125 C [calc]. **The verdict keeps the pessimistic row**: the catalogue is 'for information only' (p.2, p.8), its notes contradict each other, and the inductor also takes heat from the 85 C board, which neither figure includes. "
+         "Replacements searched (live JLC lookup 3 Dec 2026): Sunlord MWSA1205S-3R3MT (one size up, 13.5 x 12.6 mm) stock 85; Bourns SRP1265A-3R3M (srp1265a.md: 6.8 mohm max, 18 A for 40 C rise, 150 C limit) not listed; Vishay IHLP5050FDER3R3M5A (ihlp5050fd-5a.pdf p.1: 5.44 mohm max, 20.2 A for 40 C, 155 C) not listed; "
+         "Vishay IHLP4040DZER3R3M01 (same class, ihlp4040dz-01.pdf p.1: 14.4 mohm max, 10.0 A for 40 C) is hotter than the Sunlord part. **No stocked part with a datasheet on file removes the row: the exception stays.** Bench: thermocouple on L1001 with the Pi rail held at 9 A.")
 P.append("- The Pi buck IC loss at the current limit is NOT ON FILE (TI's curve stops at 8 A out); only the inductor's overload copper loss is computed.")
 P.append("- The SPEC's 45 C inside the box is not met by the box model of the previous issue (64 C nominal on a typical day at 45 C outside); that model is not re-run here for the V6d heat load. Open for Gate 1.\n")
 P.append("## 4. Checks the script enforces (it stops and writes nothing if one fails)\n")
