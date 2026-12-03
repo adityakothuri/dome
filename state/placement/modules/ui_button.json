@@ -251,11 +251,11 @@
    "rot": 0,
    "side": "top",
    "why": "LED feed and series resistors, LED low-side switch, button series resistor, pull-up and debounce capacitor",
-   "role": "LED anode feed resistor from +3V3_AON; also limits a harness short on pin 1",
+   "role": "LED anode feed resistor from PI_3V3; also limits a harness short on pin 1",
    "pads": [
     {
      "n": "1",
-     "net": "+3V3_AON",
+     "net": "PI_3V3",
      "x": 0.655,
      "y": 0.73,
      "w": 0.8,
@@ -320,7 +320,7 @@
   {
    "ref": "Q1701",
    "part": "NX138BKVL",
-   "kind": "SOT23#3",
+   "kind": "SOT23#2",
    "dnp": false,
    "w": 1.4,
    "l": 3.0,
@@ -386,7 +386,7 @@
    "rot": 90,
    "side": "top",
    "why": "LED feed and series resistors, LED low-side switch, button series resistor, pull-up and debounce capacitor",
-   "role": "BTN_LED gate pull-down: LED OFF with a blank MCU (MCU-008, gpio_map.md GPIO38)",
+   "role": "BTN_LED gate pull-down: LED OFF with the Pi off, halted, booting or unplugged (Pi GPIO13)",
    "pads": [
     {
      "n": "1",
@@ -428,7 +428,7 @@
    "rot": 0,
    "side": "top",
    "why": "LED feed and series resistors, LED low-side switch, button series resistor, pull-up and debounce capacitor",
-   "role": "button series resistor, connector to MCU",
+   "role": "button series resistor, connector to the Pi line BTN_N",
    "pads": [
     {
      "n": "1",
@@ -470,7 +470,7 @@
    "rot": 90,
    "side": "top",
    "why": "LED feed and series resistors, LED low-side switch, button series resistor, pull-up and debounce capacitor",
-   "role": "BTN_N pull-up to +3V3_AON (gpio_map.md GPIO37)",
+   "role": "BTN_N pull-up to PI_3V3 (Pi GPIO26)",
    "pads": [
     {
      "n": "1",
@@ -483,7 +483,7 @@
     },
     {
      "n": "2",
-     "net": "+3V3_AON",
+     "net": "PI_3V3",
      "x": 2.49,
      "y": 3.1,
      "w": 0.64,
@@ -512,7 +512,7 @@
    "rot": 0,
    "side": "top",
    "why": "LED feed and series resistors, LED low-side switch, button series resistor, pull-up and debounce capacitor",
-   "role": "button debounce capacitor, MCU side",
+   "role": "button debounce capacitor, Pi side of R1704",
    "pads": [
     {
      "n": "1",
@@ -541,7 +541,7 @@
  "hot_loops": [],
  "ports": [
   {
-   "net": "BTN_N / BTN_LED, +3V3_AON",
+   "net": "BTN_N / BTN_LED, PI_3V3",
    "x": 5.98,
    "y": 0.0,
    "side_of_box": "S",

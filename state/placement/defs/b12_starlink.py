@@ -1,7 +1,7 @@
 """B12 Starlink: input switch (LM74910-Q1) and 30 V boost (LM5123-Q1, two variants).
 Boost mirrors lm5123evm.md section 7.3 Figure 5-1 (EVM guide p.14) and lm5123-q1.md section 9 (datasheet p.37, Figure 10-1 p.38).
 Switch follows lm74910-q1.md section 9 (p.39, p.40, Figure 9-28)."""
-from modlib import Module
+from modlib import Module, pad_at
 
 EVMB = ("lm5123evm.md 7.3 Figure 5-1 (p.14): input ceramics in a row, sense resistor between that row and the inductor, "
         "FETs directly after the inductor (low side, then high side), 100 nF capacitors against the high-side FET, "
@@ -103,46 +103,51 @@ def boost(variant):
 
 
 def switch():
-    m = Module("b12_switch", "B12", "B12 Starlink input switch (LM74910-Q1 ideal diode + breaker)")
-    m.at("R1201", 0, 0, 0, "RSENSE between the two FETs on the VOUT side of Q1 (Figure 9-28): Kelvin pair to CS+ / CS- straight down to the IC (layout item 4)")
-    m.next("Q1201", "R1201", "W", 0.3, 0, 0, "Q1 ideal-diode FET on the VIN plane to the left: source (VLOAD) W, drain E (Figure 9-28)")
-    m.next("Q1202", "R1201", "E", 0.3, 180, 0, "Q2 disconnect FET to the right: drain W at RSENSE, source (SL_VIN) E (Figure 9-28)")
-    m.next("U1201", "R1201", "S", 3.5, 0, 0, "below RSENSE, between the FETs. rot 0: pins 19-24 (CS-, CS+, VS, CAP, C) face N to RSENSE; 1-6 (DGATE, A ..) face W to Q1; 13-18 (HGATE, OUT, ISCP) face E to Q2; 7-12 (TMR, IMON, ILIM, FLT) face S (layout items 1, 2, 5)")
-    m.next("C1202", "U1201", "N", 0, 90, 0.0, "CVS at pin 22, close to VS and chip ground (layout item 7; Figure 9-28: CVCAP and CVS at pins 22 to 23)")
-    m.next("C1203", "U1201", "N", 0, 90, -1.75, "CCAP at pins 23 / 22; on the IC, not on the FET copper (layout item 8)")
-    m.next("R1202", "U1201", "N", 0, 90, 1.75, "RSET at CS+ (pin 20), IC end of the Kelvin pair")
-    m.next("C1201", "U1201", "W", 0, 90, 0, "CA at pin 2", align="hi")
-    m.next("C1204", "U1201", "E", 0, 90, 0, "COUT pin capacitor at pin 15")
-    for c, s, p in (("C1202", "N", "22 VS"), ("C1203", "N", "23 CAP"), ("C1201", "W", "2 A"), ("C1204", "E", "15 OUT")):
-        m.decouple(c, "U1201", p, s, 2.0)
+    """Round 21 (V6, D-029 item 4): BTG7016A-1EPW smart high-side switch (btg7016a-1epw.md; application diagram Figure 54, p.77, p.78). The exposed pad is VS:
+    VLOAD enters over the N end of the package onto the pad (a declared 6 mm lane); the six OUT pins (8 to 14, E side) join in an SL_VIN pour to the E with the
+    negative clamp D1201 and COUT. Logic pins 1 to 7 (W side): RIN / RDEN close to the pins (p.78 note 2), RGND with CVSGND, ROCT / RI2t to the device GND pin,
+    the IS network. The force-on jumper JP1203 stands at the far W end, 3 mm or more from every pad on VLOAD or SL_VIN (round-19 `zones` finding)."""
+    m = Module("b12_switch", "B12", "B12 Starlink smart high-side switch (BTG7016A-1EPW, V6): VLOAD on the exposed pad from N, SL_VIN out E, logic W")
+    m.at("U1201", 0, 0, 0, "smart high-side switch. rot 0 (footprint file): pins 1-7 W, 8-14 E, exposed pad = VS under the body (p.7)")
     u = m.rect("U1201")
-    m.next("D1201", "Q1202", "E", 0.2, 90, 0, "SL_VIN negative clamp Schottky at the switch output (transient parts close, layout item 6)")
-    # round 20: second negative clamp Q1203 (SQJA36EP as a body diode: drain SL_VIN, source + gate GND) and its ceramic C1210 beside D1201 at the output (B12_starlink.yaml roles)
-    m.next("Q1203", "D1201", "E", 0.2, 180, 0, "second negative clamp at the OUT pin, beside D1201: drain (SL_VIN) W toward the switch output, source and gate (GND) E")
+    o = pad_at(m, "U1201", 8)
+    LW = 3.6
+    m.lane("vs", -LW / 2, u[3], LW / 2, u[3] + 4.0)      # VLOAD entry onto the exposed pad over the N end (3.6 mm; 2.4 mm by the formula for 6 A)
+    m.at("C1202", LW / 2 + 0.75, u[3] + 1.5, 90, "CVS1 100 nF VS to GND at the N end of the exposed pad, beside the VS entry (p.78)")
+    m.at("C1201", -LW / 2 - 0.75, u[3] + 1.5, 90, "CVSGND 22 nF VS to the device GND pin (pin 1, NW corner) (Figure 54)")
+    m.next("C1203", "U1201", "E", 0.05, 90, 0, "COUT 100 nF directly at the OUT pins (Figure 54)")
+    c3 = m.rect("C1203")
+    for r in (90, 270):
+        m.at("D1201", c3[2] + 3.0, (u[1] + u[3]) / 2, r, "negative clamp Schottky beside the OUT pins, cathode (SL_VIN) toward them (starlink_hss.md 8)")
+        d = m.rect("D1201")
+        m.parts["D1201"]["x"] = round(m.parts["D1201"]["x"] + (c3[2] + 0.1 - d[0]), 3)
+        if pad_at(m, "D1201", "SL_VIN")[0] < m.parts["D1201"]["x"] + 0.5 or True:
+            break
+    m.decouple("C1202", "U1201", "EP VS", "E", 2.0)
+    m.decouple("C1203", "U1201", "8-14 OUT", "E", 2.0)
+    wz = (u[0] - 11.0, u[1] - 3.0, u[0] - 0.05, u[3] + 4.0)
+    m.fill(["R1201", "R1202"], wz, "RIN / RDEN close to IN / DEN (p.78 note 2)", None, (u[0] - 1.0, pad_at(m, "U1201", 2)[1]))
+    m.fill(["R1206", "R1204", "R1205"], wz, "RGND, ROCT, RI2t at the device GND / OCT / I2t pins (p.17, p.18, p.77)", None, (u[0] - 1.0, pad_at(m, "U1201", 1)[1] + 1.0))
+    m.fill(["R1207", "R1208", "C1204", "D1202"], wz, "IS network: RSENSE, RIS_PROT, CSENSE and the PI_3V3 clamp (p.57; starlink_hss.md)", None, (u[0] - 2.0, pad_at(m, "U1201", 4)[1]))
+    m.fill(["R1211", "R1203"], wz, "SL_SW_EN and SL_DEN pull-downs (switch off with the Pi off)", None, (u[0] - 6.0, u[1]))
+    m.unblock()
+    # force-on jumper: W of everything, 3 mm clear of the W pins' parts; its series resistor beside it (V6b in the working tree, 2 Dec: removed from the netlist; placed only while in it)
+    from modlib import intent as _int
     bx = m.box(list(m.parts))
-    area = (bx[0], bx[3] - 14.5, bx[2], bx[3])
-    q3 = m.rect("Q1203")
-    m.next("C1210", "Q1203", "S", 0.1, 0, 0, "1 uF ceramic at the SL_VIN clamp, beside D1201 and Q1203 (starlink_kick.md change 3)", align="lo")
-    uy = (u[1] + u[3]) / 2
-    m.fill(["R1207", "R1208", "C1207", "R1211"], area, "left of the IC: UVLO ladder from pin 3 / 4, SL_SW_EN pull-down at pin 6", None, (m.rect("C1201")[0] - 3, uy))
-    m.fill(["R1203", "R1209", "C1206"], area, "right of the IC: RISCP at pin 18, HGATE slew parts RG / Cdvdt at pin 14 (short gate trace, layout item 5)", None, (m.rect("C1204")[2] + 3, uy))
-    m.fill(["R1204", "R1205", "R1206", "C1208", "D1202", "C1205", "R1210"], area, "beside the IC's S pins: RILIM, RIMON with its ADC filter and clamp, CTMR, fault pull-up", None, ((u[0] + u[2]) / 2, u[1]))
-    # round 20 (R19.3 `zones`): the force-on jumper JP1203 (low-voltage connector) stood 1.2 mm from R1209 (SL_DVDT, a pad at the switched battery voltage); it now stands at the
-    # module's far E end under Q1203, its nearest pad 3 mm or more from every SL_ pad of the gate network; its series resistor R1228 beside it
-    r9 = m.rect("R1209")
-    jx = max(r9[2] + 3.0 + 1.77, q3[0] + 1.77)
-    m.at("JP1203", jx + 1.0, area[1] + 3.05, 90, "Starlink force-on jumper (2-pin header, REL-009) at the E end under the second clamp, 3 mm or more from the gate network's pads")
-    m.next("R1228", "JP1203", "E", 0.2, 90, 0, "force-on series resistor beside the jumper")
+    if "JP1203" in _int():
+        m.at("JP1203", bx[0] - 3.0 - 1.77, (bx[1] + bx[3]) / 2, 90, "Starlink force-on jumper (2-pin header, REL-009) at the W end, 3 mm or more from every VLOAD / SL_VIN pad")
+        if "R1228" in _int():
+            m.next("R1228", "JP1203", "S", 0.2, 0, 0, "force-on series resistor beside the jumper")
     bx = m.box(list(m.parts))
-    m.port("VLOAD", bx[0], m.parts["Q1201"]["y"], "W", 7.5, 3.2, "Starlink input 7.5 A: 3.2 mm on 1 oz outer")
-    m.port("SL_VIN", bx[2], m.parts["Q1202"]["y"], "E", 7.5, 3.2)
-    m.port("GND", m.parts["U1201"]["x"], bx[1], "S", 7.5, 3.2)
-    m.port("SL_SW_EN / SL_FLT_N / SL_IMON, +3V3_AON", m.parts["R1204"]["x"], bx[1], "S")
-    m.keepout("exposed pad of U1201 is RTN: isolated copper island, not the ground plane (lm74910-q1.md p.4)", *m.rect("U1201"))
-    m.note("lm74910-q1.md section 9 (p.39, p.40) items 1 to 9 and Figure 9-28: Q1 on the VIN plane left, RSENSE and Q2 to the right on the VOUT plane, CVCAP and CVS at pins 22 to 23. Item 8 (charge-pump capacitor away from the MOSFET): C1203 is on the IC's N edge, 3 mm from the FET copper, not on it.")
-    m.note("Pin sides: counter-clockwise numbering assumed for RGE24 (6 per side, lm74910-q1.md pin table); confirm on the footprint.")
-    m.need("W side: VLOAD from the load disconnect (7.5 A, 3.2 mm). E side: SL_VIN to the boost (7.5 A). In line with the power flow; put it directly on the boost's W side.")
-    m.need("FET tabs carry about 7.5 A: thermal vias and copper N of the FET row.")
+    bx = (bx[0], bx[1], bx[2], max(bx[3], u[3] + 4.0))
+    m.box_extra = [(-LW / 2, u[3], LW / 2, u[3] + 4.0)]
+    m.keepout("LANE name=vs net=VLOAD amps=6 layer=top dir=y node=U1201 :: VLOAD onto the exposed pad over the package's N end (6.0 mm)", -LW / 2, u[3], LW / 2, u[3] + 4.0)
+    m.port("VLOAD", 0.0, u[3] + 4.0, "N", 6.0, 3.2, "Starlink input: onto the exposed pad (VS) from N")
+    m.port("SL_VIN", m.box(list(m.parts))[2], o[1], "E", 6.0, 3.2, "OUT pins 8 to 14 joined in one pour to the E (p.8 note 1)")
+    m.port("GND", m.parts["C1202"]["x"], bx[1], "S", 6.0, 3.2)
+    m.port("SL_SW_EN / SL_DEN / SL_IMON, PI_3V3", bx[0], (bx[1] + bx[3]) / 2, "W")
+    m.note("btg7016a-1epw.md section 9: no layout list in the datasheet; OUT pins joined, RIN / RDEN close to the pins, thermal vias under the exposed pad into the first inner layer (p.8, p.12, p.78). Footprint: STAND-IN Infineon_PG-TSDSO-14-22 (KiCad), land pattern p.80 not compared.")
+    m.need("N: VLOAD from the load disconnect onto the exposed pad. E: SL_VIN to the isolation link JP1201 at J1201.")
     return m
 
 
@@ -154,28 +159,34 @@ def header():
     from modlib import pad_at
 
     def extra(m):
+        """Round 21: SHALLOW group (no part behind the header): the link lies in the side column level with the + pin, so the group is no deeper than the header
+        (posts and front ends may stand directly above it)."""
         j = m.rect("J1201")
         plus = pad_at(m, "J1201", "SL_OUT")
-        for r in (90, 270):
-            m.at("JP1201", plus[0], j[3] + 0.1 + 3.75, r, "isolation link in the Starlink output (REL-006), one two-pad CSS2H-2512R-1L00F upright behind the header: pad 2 (SL_OUT) over the + pin, pad 1 (SL_VIN) at the back where the switch output arrives")
-            if pad_at(m, "JP1201", "SL_OUT")[1] < m.parts["JP1201"]["y"]:
+        CW = 10.2
+        col = (j[2] + 0.1, j[1] + 0.1, j[2] + 0.1 + CW, j[3])
+        for r in (0, 180):
+            m.at("JP1201", j[2] + 0.1 + 3.75, plus[1], r, "isolation link in the Starlink output (REL-006), one two-pad CSS2H-2512R-1L00F lying beside the header level with its + pin: pad 2 (SL_OUT) toward the pin, pad 1 (SL_VIN) outboard where the switch output arrives")
+            if pad_at(m, "JP1201", "SL_OUT")[0] < m.parts["JP1201"]["x"]:
                 break
             del m.parts["JP1201"]
+        jr = m.rect("JP1201")
+        if jr[3] > j[3]:
+            m.parts["JP1201"]["y"] = round(m.parts["JP1201"]["y"] - (jr[3] - j[3]), 3)
+            jr = m.rect("JP1201")
         for r in (90, 270):
-            m.at("D1204", j[2] + 0.1 + 3.35, plus[1] - 1.5, r, "output TVS upright directly beside the header's pin rows, cathode at the + row (REL-005; SMDJ16A)")
+            m.at("D1204", j[2] + 0.1 + 3.35, jr[1] - 0.1 - 4.9, r, "output TVS upright in the column under the link, cathode (SL_OUT) up toward the link's header-side pad (REL-005; SMDJ16A)")
             if pad_at(m, "D1204", "SL_OUT")[1] > m.parts["D1204"]["y"]:
                 break
             del m.parts["D1204"]
-        col = (j[2] + 0.1, j[1] + 0.1, j[2] + 0.1 + 8.3, m.rect("JP1201")[3])
         d = m.rect("D1204")
-        m.fill(["TP1202"], col, "dummy-load pad pair on SL_VIN / GND (bench load with the link out), not populated", None, (d[0] + 4.1, j[1] + 1.7))
-        m.fill(["C1209"], col, "4.7 uF 100 V ceramic on SL_OUT at the header, against the TVS", None, (d[0] + 2.3, d[1] - 1.6))
-        m.fill(["R1226", "R1227", "D1203"], col, "sense divider SL_OUT to SL_VOUT_SENSE with its clamp, under the ceramic", None, (d[0] + 4.0, d[1] - 5.0))
-        m.fill(["R1229", "C1211"], col, "NOT FITTED damping pair SL_OUT - SL_DAMP - GND at J1201 (starlink_kick.md, bench test B4)", None, (d[0] + 4.0, d[3] + 2.5))
-        m.fill(["TP1201"], col, "test point SL_VIN (switch side of the link)", None, (d[0] + 1.3, d[3] + 6.5))
+        m.fill(["TP1202"], col, "dummy-load pad pair on SL_VIN / GND (bench load with the link out), not populated", None, (col[0] + 4.0, col[1] + 1.4))
+        m.fill(["C1209"], col, "4.7 uF ceramic on SL_OUT at the header", None, (d[2] + 1.5, d[1] + 2.0))
+        m.fill(["R1229", "C1211"], col, "NOT FITTED damping pair SL_OUT - SL_DAMP - GND at J1201 (starlink_kick.md, bench test B4)", None, (d[2] + 1.5, d[1] + 5.0))
+        m.fill(["TP1201"], col, "test point SL_VIN (switch side of the link)", None, (jr[2] - 1.0, jr[1] - 1.5))
         lp = pad_at(m, "JP1201", "SL_OUT")
-        m.keepout("LANE name=slout net=SL_OUT amps=6 layer=top dir=y node=J1201 :: SL_OUT from the link's header-side pad down onto the header's + pin: 2.5 mm of top copper for 6 A (2.4 mm by the formula of trace_widths.py)",
-                  plus[0] - 1.25, plus[1] - 0.9, plus[0] + 1.25, lp[1] + 0.9)
+        m.keepout("LANE name=slout net=SL_OUT amps=6 layer=top dir=x node=J1201 :: SL_OUT from the + pin across to the link's header-side pad: 2.5 mm of top copper for 6 A (2.4 mm by the formula of trace_widths.py)",
+                  plus[0] - 0.9, plus[1] - 1.25, lp[0] + 0.9, plus[1] + 1.25)
     m = conn("conn_starlink_dir", "B12", "J1201", "Starlink header GROUP, direct from the battery (D-022): Mini-Fit Jr 2 circuit right-angle, output TVS, isolation link, 4.7 uF, sense divider + clamp, damping footprints, test pads", 3.5, 23.4,
              [("SL_VIN (switch output onto the link's pad 1)", 0.0, 6.0, 2.4), ("GND", -1.5, 6.0, 2.4)],
              "Starlink header on its edge: Mini-Fit Jr 2 circuit (the dock header's part); circuit 1 = GND, circuit 2 = SL_OUT", extra=extra, notes=MFN)

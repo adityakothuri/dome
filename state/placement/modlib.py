@@ -100,6 +100,8 @@ UF = "connectors.md slots 4 to 6 (UF3-RA p.1): widths as state/floorplan.md (6.7
 kind("MICROFIT_2", 6.7, 12.3, 8.77, (6.7, 12.3), UF)
 kind("MICROFIT_4", 9.7, 12.3, 8.77, (9.7, 12.3), UF)
 kind("MICROFIT_14", 24.7, 12.3, 8.77, (24.7, 12.3), UF)
+kind("MICROFIT_20", 33.65, 12.3, 8.77, (33.65, 12.3), "round 21 (V6): J1001 = Molex 43045-2001 (gold finish of 43045-2000, UF3-RA p.1 chart, refs/datasheets/txt/molex_sd-43045_microfit_ra_header.txt line 74); width A 33.65 (same chart, line 19); depth and height as the other Micro-Fit headers; courtyard read from KiCad's Molex_Micro-Fit_3.0_43045-2000_2x10_P3.00mm_Horizontal (FP_FIXED)")
+kind("TSDSO14", 4.9, 3.9, 1.15, (6.0, 3.9), "round 21 (V6): btg7016a-1epw.md section 1: PG-TSDSO-14 body 4.9 x 3.9, lead span 6.0, 1.15 max (p.79); courtyard and pads of KiCad's Package_SO:Infineon_PG-TSDSO-14-22 (STAND-IN: the p.80 land pattern is not compared)", "EST")
 GH = "connectors.md slot 7 (GH p.3): top entry 4.25 high, 4.05 deep; width B = (n - 1) x 1.25 + 4.5 (jst_gh.txt table, as CRITIC C3); land depth +1.0 assumed"
 for n in (2, 4, 5, 6, 7):
     kind("GH_%d" % n, (n - 1) * 1.25 + 4.5, 4.05, 4.25, ((n - 1) * 1.25 + 4.5, 5.05), GH)
@@ -136,12 +138,13 @@ PART_KIND = [  # (regex on the intent 'part' text, kind)
     (r"TYPE-C", "USBC"), (r"TPS56837", "RPA10"), (r"MWSA1004", "L_MWSA1004"), (r"43045-14", "MICROFIT_14"),
     (r"43045-04", "MICROFIT_4"), (r"43045-02", "MICROFIT_2"), (r"PCA9306DCT", "DCT8"), (r"CAT24C32W", "SOIC8"),
     (r"LM74910", "RGE24"), (r"LM5123", "RGR20"), (r"NTMFS5C670", "DFN5x6"), (r"TPS16630PWP", "HTSSOP20"),
-    (r"SHT40", "SHT40"), (r"PESD5V0S1BL", "SOD882"),
+    (r"SHT40", "SHT40"), (r"PESD5V0S1BL", "SOD882"), (r"43045-20", "MICROFIT_20"), (r"BTG7016A|BTS700[48]", "TSDSO14"),
 ]
 REF_KIND = {
     "JP101": "LINK2512", "JP1002": "LINK2512", "JP1201": "LINK2512", "J1201": "MINIFIT_2", "JP301": "SJ", "JP601": "HDR2", "JP1001": "HDR2",      # round 20: JP1201 is ONE two-pad link and J1201 a Mini-Fit Jr 2 in the netlist since D-022 (B12_starlink.yaml); round-20 fix: JP301 / JP601 / JP1001 had been swallowed by this comment in the first round-20 edit
     "R701": "R1206", "C704": "C0402", "BT901": "COINCLIP", "SW1801": "PTS526", "SW1802": "PTS526", "D1802": "LED0603",
-    "J1802": "PADS4", "J401": "MINIFIT_2", "J431": "MINIFIT_2", "R1201": "R2512C", "R1212": "R2512P", "D1202": "SOD323",
+    "J1802": "PADS4", "J401": "MINIFIT_2", "J431": "MINIFIT_2", "R1212": "R2512P",      # round 21: R1201 is a 0603 resistor in V6 (was "R2512C")
+    "D1202": "SOD323",
     "D1203": "SOD323", "D1201": "SMA", "D1204": "SMC", "D1301": "SMA", "D1302": "SMA", "C1403": "C7343",
     "R1801": "R0402", "R1802": "R0402", "R802": "R0402",
     # round 19: links of the V4 change list and of REL-006 = CSS2H-2512R-1L00F strips (as JP101); JP1203 = 2-pin header (as JP601); D106 = BAT54H (as D1202)
@@ -205,11 +208,27 @@ R20_SAME = {
 for o_, rs_ in R20_SAME.items():
     for r_ in rs_:
         FP_SAME_AS[r_] = o_
+# ---- Round 21 (2 Dec 2026): parts of netlist V6 (D-029) with no row of their own: the row of an existing reference with the same part number / size code.
+R21_SAME = {
+    "F301": ["F401", "F431"],                                                    # Littelfuse 0891010 in Keystone 3557-2 (dock fuses, V6)
+    "R504": ["R429", "R459", "R1023"],                                           # 0402 resistors (dock Dc EN pull-downs, Pi EN divider top)
+    "R304": ["R159"],                                                            # 0603 resistor (CE pull-up lower leg)
+    "TP301": ["TP1004"],                                                         # test pad
+    "R1202": ["R1201"],                                                          # V6: R1201 is RIN 4.7 k 0603 (was the 2 mohm CSS2H shunt of the LM74910 switch)
+    "C1202": ["C1203"],                                                          # V6: C1203 is COUT 100 nF 0603 (its footprints.json row is the old 0805 part)
+    "C1401": ["C1204"],                                                          # V6: C1204 is CSENSE 10 nF 0402 (its row is the old 0603 part)
+}
+for o_, rs_ in R21_SAME.items():
+    for r_ in rs_:
+        FP_SAME_AS[r_] = o_
 # J401 / J431 (footprint named in footprints.json, courtyard 'not found' there): read from the KiCad library file
 # Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal: 6.4 x 22.25, mating face 0.5 mm inside its front line.
 # J301 is an imported footprint (10.26 x 21.39 in the file); the 22.25 depth of the KiCad family is used so that the
 # mating face sits 0.5 mm inside the front line as for the other two Mini-Fit headers (same pin rows, MF-RA p.1).
 FP_FIXED = {"J401": (6.4, 22.25), "J431": (6.4, 22.25), "J301": (10.26, 22.25), "J1201": (6.4, 22.25)}      # round 20: J1201 = Molex 39-30-1020, the dock header's part
+# round 21: J1001 (43045-2001, 20 circuits) and U1201 (BTG7016A-1EPW, PG-TSDSO-14) have no row in state/footprints.json (its J1001 / U1201 rows describe the
+# 14-circuit header and the removed LM74910): courtyard READ from the KiCad library file named in FP_STANDIN at load time (see _load_fp)
+FP_FROM_FILE = ("J1001", "U1201")
 # ---- Round 20 (2 Dec 2026): rows of state/footprints.json that describe the part a reference WAS before D-022 (30 V boost removed). The netlist part decides;
 # each takes the row of a reference that carries the same part / size code today: Q1203 SQJA36EP (was the boost's DFN-5 FET; the DFN-5 row is still what
 # R19_SAME copies to the cell FETs, so this is applied AFTER FP_SAME_AS), C1210 1 uF 0805 (was 1210), R1226 27 k 0603 (was 1206).
@@ -238,6 +257,9 @@ def _load_fp():
             _fp.pop(r, None)
     for r, (a, b) in FP_FIXED.items():
         _fp[r] = (a, b, "KiCad library file / see FP_FIXED", "PASS")
+    for r in FP_FROM_FILE:
+        cy_ = fp_read(FP_STANDIN[r][0])["cy"]
+        _fp[r] = (round(cy_[2] - cy_[0], 2), round(cy_[3] - cy_[1], 2), FP_STANDIN[r][0].split(":")[-1], "PASS")
     _fp["-"] = None
     for r in sorted(intent()):       # register every courtyard once, in a fixed order
         if r in PROVISIONAL:
@@ -557,8 +579,7 @@ FP_STANDIN = {  # ref -> (lib:name, why)
     "JP103": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"), "JP104": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"),
     "JP701": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "as JP101"),
     "JP1203": ("Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "2-pin 2.54 mm header as JP601 (footprints.json row JP601)"),
-    "D106": ("Diode_SMD:D_SOD-323", "BAT54H as D1202"),
-    "R1201": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "CSS2H-2512K-2L00F, same footprint as R501"),
+    "D106": ("Diode_SMD:D_SOD-323", "BAT54H as D1202"), "D109": ("Diode_SMD:D_SOD-323", "round 21: BAT54HT1G as D106"),
     "R1212": ("dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069", "WSLP2512 5 mohm = footprint of R101"),
     "D1201": ("Diode_SMD:D_SMA", "SS54"), "D1301": ("Diode_SMD:D_SMA", "SS54"), "D1302": ("Diode_SMD:D_SMA", "SS54"),
     "D1202": ("Diode_SMD:D_SOD-323", "BAT54H"), "D1203": ("Diode_SMD:D_SOD-323", "BAT54H"), "D1204": ("Diode_SMD:D_SMC", "5.0SMDJ36A"),
@@ -568,6 +589,8 @@ FP_STANDIN = {  # ref -> (lib:name, why)
     "J431": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "candidate named in footprints.json"),
     "J1201": ("Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal", "round 20: Molex 39-30-1020 as J401 (B12_starlink.yaml since D-022)"),
     "JP1201": ("dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin", "round 20: one two-pad CSS2H-2512R-1L00F link, as JP101"),
+    "J1001": ("Connector_Molex:Molex_Micro-Fit_3.0_43045-2000_2x10_P3.00mm_Horizontal", "round 21: 43045-2001 is the gold finish of 43045-2000 (UF3-RA p.1 chart)"),
+    "U1201": ("Package_SO:Infineon_PG-TSDSO-14-22", "round 21: BTG7016A-1EPW PG-TSDSO-14 (btg7016a-1epw.md p.79); STAND-IN, land pattern p.80 not compared"),
 }
 # pads typed from a datasheet FILE of the repo because no footprint file exists (each flagged EST in the module JSON):
 # (number, x, y, w, h, through-hole) in the footprint frame x right, y up, origin = courtyard centre

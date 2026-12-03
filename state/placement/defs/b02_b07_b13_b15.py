@@ -111,11 +111,11 @@ def sht():
     m.decouple("C1501", "U1501", "VDD", "E", 2.0)
     r = m.rect("U1501")
     m.keepout("no copper, no coating: sensor opening (16.2); slots on three sides when placed", r[0] - 1.0, r[1] - 1.0, r[2], r[3] + 1.0)
-    m.port("I2C_A / +3V3_AON / GND (thin traces only, minimal copper)", m.rect("C1501")[2], 0, "E")
+    m.port("I2C_A / PI_3V3 / GND (thin traces only, minimal copper)", m.rect("C1501")[2], 0, "E")
     m.note("sht40.md section 1 (p.15, p.16): no solder on the die pad, no copper under the sensor; mega prompt 1.4: SHT40 thermally isolated (slots, keep-away from hot parts, minimal copper).")
     m.need("A board edge, as far as possible from the charger, boost and buck (BOARD_SHAPE_REQUIREMENTS section 4); the W / N / S sides of the box become slots.")
     return m
 
 
 def modules():
-    return [pv(), aon(), sht()]      # round 19: b13_spares removed with block B13 (D-028)
+    return [pv(), sht()]      # round 21: b07_aon removed with block B07 (D-029)      # round 19: b13_spares removed with block B13 (D-028)

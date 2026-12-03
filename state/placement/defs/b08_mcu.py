@@ -12,6 +12,10 @@ def pin_xy(n):
 
 
 def modules():
+    return []      # round 21: block B08 removed (D-029); b08_mcu.json is no longer built
+
+
+def _modules_r20():
     m = Module("b08_mcu", "B08", "B8 MCU core: RP2350B with flash, crystal, core regulator, RTC, supervisor, debug pads")
     m.at("U801", 0, 0, 0, "RP2350B. pins 1-20 W (top to bottom), 21-40 S, 41-60 E, 61-80 N (rp2350b.md, DS p.1332); exposed pad = the only ground")
     ring = [("C807", 5, "IOVDD"), ("C804", 10, "DVDD"), ("C808", 15, "IOVDD"), ("C809", 24, "IOVDD"), ("C810", 29, "IOVDD"),

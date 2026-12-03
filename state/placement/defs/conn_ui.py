@@ -47,34 +47,7 @@ def ui():
     """Five independent groups (split out of the former `ui_small` in the first packing round, CRITIC H6): each lead
     header sits where its lead arrives; inside a group the ESD part is at its header (mega prompt 16.2)."""
     out = []
-    # ---- coin cell
-    g = Module("ui_coin", "B08", "Coin cell retainer clip (RTC backup)")
-    g.at("BT901", 0, 0, 0, "CR2032 retainer clip, tabs W and E; the cell slides in / out on the S side over the bare 17 mm pad (bat-hld-001.md section 9). Conformal-coat keep-out (16.2)")
-    b = g.rect("BT901")
-    g.keepout("coin cell slide path, 20 mm (the cell is 20 mm across: bat-hld-001.md section 9): bare board or pads only, nothing taller than 0 mm; coating keep-out", b[0] + 1.7, b[1] - 20.0, b[2] - 1.7, b[1])
-    g.port("VBACKUP to the RTC", b[2], 0, "E")
-    g.need("20 mm of bare board on the S side (the open side) for the cell to slide along the board; the enclosure wall is 1.4 mm past the top edge, so the path must lie on the board, along the edge. Nothing conductive within reach above the clip (bat-hld-001.md concern 4).")
-    g.note("BT901 = BAT-HLD-001 (proposed 30 Nov): 22.9 x 15.3 x 4.2 mm clip, two tab pads at 21.0 mm centres and a 17 mm bare pad. Which side of the clip is open is taken as the side across the tab axis; confirm on the drawing.")
-    out.append(g)
-    # ---- service USB-C, buttons, LED
-    g = Module("ui_usb", "B08", "Service USB-C with ESD, BOOTSEL / RUN buttons, status LED")
-    g.at("J1801", 0, 0, 180, "service USB-C, VERTICAL (plug from above, lid off): geometry of connectors.md slot 8.2; a PART CHANGE against the netlist, not decided (DECISIONS D-019 item 4 / D-020 item 9)")
-    g.parts["J1801"]["part_override"] = "PROVISIONAL vertical USB-C: SHOU HAN TYPE-C 16P LTH6.8 (LCSC C5187468, connectors.md 8.2). The netlist still names the right-angle HRO TYPE-C-31-M-12; pad table of the vertical part NOT FOUND"
-    j = g.rect("J1801")
-    g.next("D1801", "J1801", "S", 0.6, 0, 0, "USB ESD array at the receptacle, before the pair runs to the MCU (16.2; usblc6-2sc6)")
-    area = (j[0] - 1.0, j[3] - 24.4, j[2] + 1.0, j[3])   # fourth round: 12.6 x 24.4 (was 19.2 x 17.6) so that it stands beside the coin cell's path on the lower edge, over the MCU
-    g.fill(["R1801", "R1802", "TP1801"], area, "CC pull-downs at the receptacle, VBUS test pad", None, (j[0] - 1.5, j[1] + 2))
-    g.fill(["SW1801", "SW1802", "R1803", "D1802", "R1805"], area, "BOOTSEL and RUN buttons, status LED: together, reachable with the lid off", 90, corner="bl", gap=0.4)
-    bx = g.box(list(g.parts))
-    # round 10 (CRITIC 2026-11-30_layout_U2b M9): the old keep-out was the HORIZONTAL plug's (20 mm past the module's N edge, off the board). The vertical plug stands
-    # ABOVE the socket: the keep-out is the socket's own courtyard, upward (no lid feature, no taller neighbour leaning over it); nothing is asked of the board edge
-    g.keepout("USB-C plug from above (vertical socket): the space over the socket's courtyard up to the lid stays free, lid off for use; plug length is not in any repo file", j[0], j[1], j[2], j[3])
-    g.port("USB D+ / D- to the MCU (90 ohm pair)", g.parts["D1801"]["x"], bx[1], "S")
-    g.port("BOOTSEL / RUN / LED_STATUS, +3V3_AON", bx[0], (bx[1] + bx[3]) / 2, "W")
-    g.need("Reachable from above with the lid off (socket 6.8 mm tall, 15.5 mm clear); the pair to the MCU short and over unbroken ground. No board edge needed.")
-    g.note("J1801: the module is drawn on the VERTICAL socket's geometry (kind USBC_V, pads a stand-in for area: connectors.md 8.2 gives no pad table). The netlist part is the right-angle HRO TYPE-C-31-M-12; the change is asked of Adi and unsigned, so this module is PROVISIONAL (hard rule 6).")
-    g.note("SW1801 / SW1802 = PTS526SK15 (proposed 30 Nov), D1802 = KT-0603R.")
-    out.append(g)
+    # round 21: ui_coin and ui_usb removed with block B08 (D-029)
     # ---- AudioMoth port
     g = Module("ui_audiomoth", "B14", "AudioMoth port: lead header, Pi USB data header, VBUS switch")
     g.at("J1401", 0, 0, 0, "AudioMoth lead header (to the M8 bulkhead), top entry, at the module's W end")
@@ -92,7 +65,7 @@ def ui():
     bx = g.box(list(g.parts))
     _gh_keep(g)
     g.port("+5V_PI (AudioMoth VBUS source)", bx[2], g.parts["U1401"]["y"], "E", 0.5, 0.3, "0.5 A limit (B14); track 0.3 mm or wider")
-    g.port("AM_EN / AUX_FLT_N, +3V3_AON", (bx[0] + bx[2]) / 2, bx[1], "S")
+    g.port("AM_EN, PI_3V3", (bx[0] + bx[2]) / 2, bx[1], "S")
     g.need("J1401 at the end where the AudioMoth lead arrives; J1402 takes the USB data cable from a Pi USB socket; 7.3 mm mated height, finger room above.")
     g.note("C1403 = 10TPB150ML (proposed 30 Nov), 7343 case 2.8 mm high.")
     out.append(g)
@@ -108,7 +81,7 @@ def ui():
     g.fill(["R1701", "R1702", "Q1701", "R1703", "R1704", "R1705", "C1701"], area, "LED feed and series resistors, LED low-side switch, button series resistor, pull-up and debounce capacitor", None, corner="bl", gap=0.2)
     bx = g.box(list(g.parts))
     _gh_keep(g)
-    g.port("BTN_N / BTN_LED, +3V3_AON", (bx[0] + bx[2]) / 2, bx[1], "S")
+    g.port("BTN_N / BTN_LED, PI_3V3", (bx[0] + bx[2]) / 2, bx[1], "S")
     g.need("J1701 at the end where the panel button lead arrives; 7.3 mm mated height.")
     out.append(g)
     return out
@@ -128,8 +101,8 @@ def modules():
              [("PORT+ (circuit 2, back row)", 0.0, 12, 6.1), ("PORT- / GND (circuit 1)", -1.5, 12, 6.1)],
              "dock header on the edge nearest its dock; J401 is TBD in the intent, Molex 39-30-1020 per connectors.md slot 2",
              instances=[{"name": "dock R (port 1)", "ref_offset": 0}, {"name": "dock L (port 2)", "ref_offset": 30}], notes=MFN),
-        conn("conn_pi", "B10", "J1001", "Pi harness header group: Micro-Fit 3.0 14 circuit right-angle", 5.0, 26.75,
+        conn("conn_pi", "B10", "J1001", "Pi harness header group: Micro-Fit 3.0 20 circuit right-angle (V6: 43045-2001)", 5.0, 33.05,
              [("+5V_PI", -6.0, 5, 1.8), ("GND", 6.0, 5, 1.8), ("harness signals", 0.0, None, None)],
-             "Pi harness header on the edge nearest the Pi's 40-pin header (1.4: harness 100 mm or less); set-back 5.0 mm, not 7.0 (CRITIC C2)", notes=UFN),
+             "Pi harness header on the edge nearest the Pi's 40-pin header (1.4: harness 100 mm or less); set-back 5.0 mm, not 7.0 (CRITIC C2). Round 21: front = receptacle 7.65 + free wire T 25.40 mm for 18 to 24 circuits (UF3-PS p.21, refs/datasheets/txt/molex_ps-43045-001_microfit.txt line 1037) = 33.05", notes=UFN),
         # round 19: conn_starlink (Micro-Fit, superseded: J1201 is a Mini-Fit 2 since D-022) and conn_spare (B13 removed, D-028) are no longer built
     ] + ui()

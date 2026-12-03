@@ -1,3 +1,84 @@
+# Packing, Round 21 (2 Dec 2026): netlist V6 (D-029, 389 parts); modules rebuilt; generator V9; checker V8 (V7c + six removed lanes not asked). NO PASS. Best: D 96, 27 of 36
+
+Status in one line: **`layout_V9_D96.json` FAILS 9 of 36 (inside, corridors, returns, flow, shared nets, metal, pads, balance, routes); placement is clean except the humidity sensor (vent / power-part distance); the failures are buses and lanes of a FIRST bus pass (5 required buses not drawn: BAT_BANK_P2, PORT2, VLOAD_PI, VLOAD_SL, SL_VIN; the A pack-node buses drawn only as 0.5 mm rails). Stopped at the time box. Nothing placed in KiCad. Not reviewed. Not committed.** The netlist working tree changed DURING the round (another session's uncommitted V6b edits to B01, B04, B10, B12, rules.yaml: R160, C1018, R430, R460 added, JP1203 / R1228 removed, J1201 to JST VH): the defs take those parts only when they are in the intent, so the modules follow whichever netlist is on disk; J1201 is still drawn as the Mini-Fit (its JST VH size is not on file for the floorplan: OPEN).
+
+## R21.1 Modules (state/placement/defs, build_modules.py, cluster_check PASS: 23 modules, every intent component placed once)
+
+| Module | Parts | Inst | Box mm | Box mm2 (all inst) | Courtyards mm2 |
+|---|---|---|---|---|---|
+| `b01_charger_a` | 114 | 1 | 74.3 x 47.0 | 3494 | 2404 |
+| `b01_rail` | 5 | 1 | 13.1 x 11.5 | 151 | 127 |
+| `b01_ts2` | 21 | 1 | 18.1 x 9.4 | 170 | 102 |
+| `b02_pv` | 10 | 1 | 15.3 x 23.1 | 352 | 213 |
+| `b03_bar` | 22 | 1 | 33.0 x 22.6 | 746 | 315 |
+| `b03_in` (fuse + crowbar, NEW) | 2 | 2 | 20.3 x 14.2 | 577 | 428 |
+| `b03_iso` | 20 | 2 | 20.0 x 22.7 | 909 | 510 |
+| `b03_ntc` | 1 | 2 | 7.0 x 6.6 | 92 | 92 |
+| `b04_adc` (NEW, ADS1115) | 4 | 1 | 9.0 x 3.5 | 32 | 27 |
+| `b04_in` (fuse + crowbar, NEW) | 3 | 2 | 20.3 x 14.2 | 577 | 440 |
+| `b04_iso` | 21 | 2 | 20.0 x 26.1 | 1045 | 518 |
+| `b04_ntc` (NEW, wing NTC input) | 7 | 2 | 12.4 x 10.3 | 256 | 173 |
+| `b10_pi_a` | 35 | 1 | 22.4 x 28.9 | 647 | 438 |
+| `b11_pi_sig` | 15 | 1 | 24.0 x 8.5 | 205 | 119 |
+| `b12_switch` (BTG7016A, NEW) | 16 | 1 | 20.1 x 11.6 | 233 | 125 |
+| `b15_sht40` | 2 | 1 | 3.6 x 2.0 | 7 | 6 |
+| `conn_battery` | 1 | 2 | 10.3 x 22.2 | 457 | 457 |
+| `conn_dock` | 1 | 2 | 6.4 x 22.2 | 285 | 285 |
+| `conn_pi` (20 circuits) | 1 | 1 | 35.2 x 13.7 | 481 | 481 |
+| `conn_pv` | 1 | 1 | 14.8 x 22.2 | 330 | 330 |
+| `conn_starlink_dir` (shallow, NEW shape) | 8 | 1 | 16.7 x 22.2 | 372 | 309 |
+| `ui_audiomoth` | 14 | 1 | 30.5 x 12.9 | 393 | 262 |
+| `ui_button` | 11 | 1 | 12.0 x 14.3 | 171 | 114 |
+
+Top boxes 11 980 mm2 (round 19 V4 set: 15 446; V6 round 18: 13 129) = 53.6 % of the board at D 96 (22 358 mm2), 54.4 % at D 94. Underside: 0 (top only).
+Removed module files (backup `out/tmp/r21/modules_R20/`): b03_tvs, b04_port, b04_shared, b07_aon, b08_mcu, ui_coin, ui_usb, conn_starlink, conn_starlink_mf2. `defs/b08_mcu.py` now returns no module.
+Def changes: b03_in = F301 + D306 only, 4.7 mm pack-node lane; b04_in the same for the docks (6.1 mm); cells: leak Schottkies gone, R423 -> R429 (+ R430 when present), pack-node strip 4.7 mm (A, 10 A) / 6.1 mm (dock, 12 A), VCAP capacitors kept inside the cell (dock cell 23.0 -> 20.0 wide); bar: JP601, R504, R601, R602 gone; b04_ntc / b04_adc split out of the port module; Starlink switch rewritten for the BTG7016A (exposed pad VS entered from N through a 3.6 mm lane, OUT pins E, logic W); header group made SHALLOW (link lying beside the header, no part behind it: 16.7 x 22.25, was 14.7 x 29.85); conn_pi 20 circuits with front 33.05 mm (7.65 + T 25.40 for 18 to 24 circuits, UF3-PS line 1037); Pi buck link JP1002 upright (26.0 -> 22.4 wide, fits the leg beside J1001); charger INA228 group (U103, C140, C141, R152, R153, TP113, R160) placed in the charger's quiet side (NOT at JP101's Kelvin taps: 31 mm away, a module fix still owed); b01_ts2 is the real A2 comparator (21 parts).
+ASSUMED / stand-in sizes: J1001 courtyard and pads from KiCad Molex_Micro-Fit_3.0_43045-2000 (43045-2001 = gold finish of -2000, UF3-RA chart); U1201 pads and courtyard from KiCad Infineon_PG-TSDSO-14-22 (p.80 land pattern NOT compared); F401 / F431 as F301; R429 / R459 / R1023 / R430 0402 as R504, R159 0603; R1201 0603 (was the CSS2H shunt), C1203 0603, C1204 0402; J1201 still the Mini-Fit Jr 2 (FP_FIXED) although the working tree now names JST B2PS-VH.
+
+## R21.2 Arrangement V9 (scripts/floorplan_gen_v9.py)
+
+Four pack COLUMNS over the lower stretch, right to left dock R, A1, A2, dock L: header -> front end (turned 180, fuse battery pad straight over the + pin) -> isolation cell (turned 180, pack node up into its entry lane, drains up) -> bank bar (turned 180) over the two A cells, the dock cells' drains to its two lane ends. Shallow Starlink group between the dock R and A1 headers, under the gap kept for post S13. Switch above the dock R cell. Rail under the charger's exit corner. Pi buck in the left leg beside J1001 (J1001 at Yb -51.5..-16.3 as the enclosure asked), signal cluster under it, AudioMoth across the leg top, dock L NTC input above it. Column positions are forced: each front end's 4.7 / 6.1 mm lane must meet its cell's entry lane exactly (no room for a jog: header top 25.25, front ends 25.5..39.7, cells 40.25..62.95 / 66.35, bar 63.25..85.85).
+Posts moved (all within 5 mm): S11 (71.2, 33.0) -> (66.3, 33.0) 4.9 mm; S13 (105.5, 29.5) -> (105.09, 29.5) 0.4 mm (a 6.5 mm gap between the dock R and A1 front ends); S1 (179.0, 44.5) -> (179.7, 44.5) 0.7 mm.
+
+## R21.3 Trials (D 96 unless said; checker V8 = 36 checks)
+
+| # | Change (one cause) | Pass / fail |
+|---|---|---|
+| P0 | first placement (A columns at the stretch, SL group deep, audiomoth on the band's lower left) | placement checks: 13 fail incl. bus checks (V7c) |
+| P1..P9 | one placement cause at a time: S13 gap, S12 kept (reach), dock cell 20 mm wide (S1), Pi buck into the leg (26 -> 22.4 wide), AudioMoth to the leg top, NTC headers between the battery headers, button / sensor moved | placement down to `metal` (+ `inside` 0.02 mm, sensor) |
+| T1 | buses, returns, lanes (first pass) | 27 / 9 |
+| T2 | pack-node buses at 4.65 / 6.05 mm (tolerance of I4) | 27 / 9 (router clearance in the 4.7 mm entry lane; widening the entry lane overfills the A cell: TP310 has no place, reverted) |
+| D94 | same positions at D 94 | 24 / 12 |
+
+## R21.4 Result per D (files `out/V9_D<depth>_check.txt`, layouts `state/placement/layout_V9_D<depth>.json`)
+
+D 96: `RESULT V9_D96: FAIL (inside, corridors, returns, flow, shared nets, metal, pads, balance, routes)` = 27 pass / 9 fail.
+D 94: `V9_D94: FAIL (inside, overlap, corridors, returns, flow, quiet lanes, shared nets, metal, pads, lanes, balance, routes)` = 24 pass / 12 fail. The charger moves down 2 mm with the notch and lands on the dock R front end and the rail (overlap), the bar reaches 0.63 mm past the band top: the column stack (header 25.25 + front end 14.2 + cell 22.7 + bar 22.6) needs D 96. D 100 not run (96 does not pass for bus reasons, not for depth).
+
+## R21.5 Failures with figures and the cure for each (D 96)
+
+- `metal` / `inside` (humidity sensor): every place on the left strip within 30 mm of the vent (184, 51) is under 25 mm from the dock L cell's FETs (9.3 to 19.3 mm found); on the lower strip it is 31 to 32 mm from the vent. Cure: the dock L column one place to the right (needs about 20 mm more stretch) or the sensor rule's owner. Not curable by moving the sensor alone.
+- Pack-node buses BANK_A1 / A2, PK_P2: the 4.7 mm strip finds no way through the cell's 4.7 mm entry lane (router keeps 0.15 mm to the neighbouring pads). Cure: entry lane 0.8 mm wider in `defs/b03_iso.py` AND 1 mm more small-part zone (the A cell then cannot place TP310 in 11 mm): cell 1 mm deeper (bar top 86.9 at D 96).
+- CHG_BUS to A1: 5.06 mohm (target 3.88): 50 mm of 6 mm bottom strip; to A2 / P2 not drawn (no bottom strip of 4 mm reaches the far Dc sources past the via fields). Cure: one 9 mm bottom trunk under the cell row with a via field at each Dc source (not built).
+- VLOAD_SL, SL_VIN, VLOAD_PI not drawn; PORT2 not drawn (the dock L header jogs 12 mm to its fuse under the AudioMoth: bottom needed); BAT_BANK_P2 not drawn (dock L drains to the bar's left end cross the button / switch region). Starlink round trip therefore not tested.
+- VBAT_SYS 192 mm (rail under the charger to the shunt on top of the bar): the rail belongs next to the bar's shunt end; it was put at JP101.
+- Returns: no ground via-field place within 7 mm of the bank-branch ends on top of the cells (BANKL_A1 / A2, BAT_BANK_P1).
+- Lanes: I2C_A from the bar / charger / ADC to the Pi signal cluster in the leg is 2 to 3 times the Manhattan distance; CHG_REGN does not reach the charger; SL_IMON has no lane.
+
+## R21.6 Checker V8 (scripts/pack_checks8.py + scripts/floorplan_pack_v8.py; seeded faults scripts/pack_seed_faults_v8.py)
+
+Only change against V7c: six required small lanes of `floorplan_pack.SMALL_LANES` are not asked when their defining parts are absent from the netlist at run time: AON_PV, AON_BAT (U701), 3V3_AON (U701 / U801), USB (J1801 / U801), P1_SENSE (U402 / U401), P2_SENSE (U432 / U431). TS and 5V_AM are still asked. No limit, budget, chain or width changed (V7c already derives the pack table, chains and FETs from the netlist; it ran on V6 without change). Listed for Adi in `overnight/STATE.md` "Floorplan checker changes for Adi to review (2 Dec, V6)".
+
+## R21.7 Next session does first
+
+1. Cell entry lanes 0.8 mm wider with 1 mm more zone; re-run D 96 (expect the four pack-node buses).
+2. Rail next to the bar's shunt end (VBAT_SYS short); CHG_BUS as one wide bottom trunk with via fields at the Dc sources.
+3. Starlink: VLOAD_SL top along the bar's top edge, SL_VIN 9 mm bottom down the dock R column; then the round trip.
+4. Dock L: PORT2 on the bottom under the AudioMoth; BAT_BANK_P2 to the bar's left end.
+5. Humidity sensor: needs a layout decision (R21.5 first item).
+
+---
+
 # Packing, Round 20 (2 Dec 2026): modules rebuilt for the netlist at 9fdb0a2 (699 parts, pack isolation V4 + revision a3); isolation cells cut into top + underside; generator V8. IN PROGRESS
 
 Status in one line: **IN PROGRESS (log written as the round goes; the final status line replaces this one).** Checker V7c (36 checks), not changed.

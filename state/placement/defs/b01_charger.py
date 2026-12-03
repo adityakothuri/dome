@@ -140,13 +140,19 @@ def build(variant):
     eparts = ["C130", "C131", "R127", "R128"]
     s_parts = ["Q105", "Q106", "R110", "TP105", "TP107", "TP108", "TP109", "TP110", "TP106",
                "R111", "R112", "R113", "R119", "R120", "R140", "R114", "R115", "R116", "R137", "C134", "R117", "R138", "C135",
-               "R121", "R122", "R123", "R124", "R125", "R126", "TP104",
+               "R159", "R122", "R123", "R124", "R125", "R126", "TP104",      # round 21 (V6): R121 removed, R159 = CE pull-up lower leg
                "R141", "D105", "D106", "JP102", "R142"]      # round 19: TS lead series position and its two clamps (not fitted), CE link and CE pull-up (netlist since 1 / 2 Dec)
     ymid = m.rect("D103")[1] - 0.1
     quiet = (col[2] + 0.2, ybot, xr_edge, ymid)
     m.fill(wparts, quiet, "input-side small parts at the IC's W pins: ACP / ACN filter capacitors, ACUV / ACOV divider, FSW resistor (priority 8 to 10)", None, (m.rect("C113")[0] - 1.0, m.parts["U101"]["y"] - 2.5))
     m.fill(eparts, quiet, "output-side small parts at the IC's E pins: SRP / SRN filter capacitors, REGN to DRV_SUP feed (EVM R120)", None, (m.rect("C129")[2] + 3.0, m.parts["U101"]["y"] + 2.5))
     m.fill(s_parts, quiet, "quiet side below and beside the IC's logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads", None, (0.0, u[1] - 2.0))
+    jr = m.rect("JP101")
+    m.fill(["U103"], quiet, "charge monitor INA228 on the Kelvin taps of JP101", None, (jr[0] - 3.0, jr[1] - 2.0))
+    m.hug("C141", "U103", 6, "VS bypass at pin 6 (ina228 layout item 2)")
+    from modlib import intent as _int
+    m.fill(["R152", "R153", "C140", "TP113"] + (["R160"] if "R160" in _int() else []), quiet, "round 21 (V6, revision a3): charge monitor INA228 on the Kelvin taps of JP101 with its input filter and VS bypass, CHG_BUS test pad; as close to the link as the quiet side allows (ina228.md section 9)", None, (jr[0] - 3.0, jr[1] - 2.0))
+    m.decouple("C141", "U103", "6 VS", "W", 2.0)
     m.fill(["TP111"], quiet, "dummy-load pads on the charger side of the link (not populated): plated holes, kept on the S edge away from the exit corner so that the buses under the N edge stay clear of them", 0, (xr_edge - 5.0, ybot))
     m.fill(["R139", "C136", "TP101"], (xl, ybot, quiet[2], col[1] - 0.1), "not fitted input damping R + C (EVM R10, C13) under the panel-side polymers; CHG_VIN test pad", None, (col[2] - 1.0, col[1] - 1.5))
     m.unblock()
@@ -183,22 +189,21 @@ def build(variant):
 
 
 def ts2():
-    """Round 7, PROVISIONAL (state/calcs/two_pack_a.md section 6, H3): window comparator for the second pack's NTC, its divider and threshold string,
-    and the lead-protection parts of both pack-A NTC leads. None of these references is in the intent (modlib.PROVISIONAL). A small strip that
-    stands beside the charger as near its TS pin (U101 pin 8) as the packing allows; OUTA / OUTB go to CHG_TS on a lane."""
-    m = Module("b01_ts2", "B01", "PROVISIONAL: pack A2 temperature window comparator (TLV7022), divider, threshold string, NTC lead protection (two_pack_a.md section 6)")
-    m.at("U102", 0, 0, 0, "window comparator: outputs (pins 1, 7) wire-ORed onto CHG_TS")
+    """Round 21 (V6, netlist revision a3 + D-029): the A2 NTC input as drawn in B01_charger.yaml: TLV7022 window comparator U102 on REGN with its bypass, the A2
+    divider (R144, R145, R154), threshold string (R146 to R148, C144, C145), input filters (R150, R155, C142, C143), hysteresis (R156, R157, R158), lead series
+    position R149, bench stand-in R151 (DNP) and the two NOT FITTED clamps D108 / D109. Same strip shape as the round-7 provisional module; every reference real."""
+    m = Module("b01_ts2", "B01", "Pack A2 temperature window comparator (TLV7022) with divider, threshold string, filters and hysteresis (B01_charger.yaml, revision a3)")
+    m.at("U102", 0, 0, 0, "window comparator: open-drain outputs (pins 1, 7) wire-ORed onto CHG_TS")
     m.hug("C139", "U102", 8, "supply bypass at pin 8 (tlv7022.md section 9 item 1)")
     m.decouple("C139", "U102", "8 VCC", "N", 2.0)
     u = m.rect("U102")
-    box = (u[0] - 9.0, u[1] - 1.6, u[2] + 9.0, u[3] + 1.6)
-    m.fill(["R193", "R144", "R145"], box, "threshold string REGN -> HI -> LO -> GND at the comparator's reference inputs (pins 3, 6)", None, (u[2] + 1.0, (u[1] + u[3]) / 2))
-    m.fill(["R191", "R192", "R148", "D142", "R149"], box, "A2 divider at the signal inputs (pins 2, 5); lead A2 series resistors and clamp", None, (u[0] - 1.0, (u[1] + u[3]) / 2))
-    m.fill(["R146", "R147", "D141"], box, "lead A1 series resistors and clamp (placeholders: the node split of CHG_TS is not designed)", None, (u[2] + 6.0, (u[1] + u[3]) / 2))
+    box = (u[0] - 10.5, u[1] - 3.2, u[2] + 10.5, u[3] + 3.2)
+    m.fill(["R150", "C142", "R155", "C143", "R158"], box, "input filters and the cold-tap feed at the comparator inputs (pins 2, 3, 5)", None, (u[0] - 1.0, (u[1] + u[3]) / 2))
+    m.fill(["R146", "R147", "R148", "C144", "C145", "R156", "R157"], box, "threshold string with its tap capacitors, hysteresis feedback from CHG_TS", None, (u[2] + 1.0, (u[1] + u[3]) / 2))
+    m.fill(["R144", "R145", "R154", "R149", "R151", "D108", "D109"], box, "A2 divider, lead series position, bench stand-in and the two NOT FITTED clamps toward the J102 end", None, (u[0] - 6.0, (u[1] + u[3]) / 2))
     bx = m.box(list(m.parts))
-    m.port("CHG_TS / CHG_REGN to the charger (U101 pins 8 / 24), CHG_TS2_IN from J102", m.parts["U102"]["x"], bx[1], "S")
-    m.note("PROVISIONAL module: every part is in modlib.PROVISIONAL with the row of two_pack_a.md section 6 it comes from. Threshold values, the comparator's input polarity and the lead protection are NOT designed; sizes are 0603 / SOD-123W stand-ins.")
-    m.need("Beside the charger, as near U101 pin 8 (TS) and pin 24 (REGN) as the packing allows; a quiet lane for CHG_TS, CHG_REGN and CHG_TS2_IN.")
+    m.port("CHG_TS / CHG_REGN to the charger (U101 pins 8 / 24), CHG_TS2_LEAD from J102", m.parts["U102"]["x"], bx[1], "S")
+    m.need("Beside the charger, as near U101 pin 8 (TS) and pin 24 (REGN) as the packing allows; a quiet lane for CHG_TS, CHG_REGN and CHG_TS2_LEAD.")
     return m
 
 

@@ -23,7 +23,7 @@ PKW = 3.5       # pack-node strip: 10 A class on 1 oz outer needs 4.6 mm (trace_
 ENTRY = 3.5
 
 
-def cell(name, block, title, r, pk, off, inst_names, zone_h, entry_x):
+def cell(name, block, title, r, pk, off, inst_names, zone_h, entry_x, PKW=PKW, PKA=12):
     """r = dict of references; pk = pack-node net of instance 1."""
     m = Module(name, block, title)
     B = lambda x0, yr0, x1, yr1: (x0, -yr1, x1, -yr0)
@@ -34,23 +34,27 @@ def cell(name, block, title, r, pk, off, inst_names, zone_h, entry_x):
     put(m, r["ddb"], 7.02 + 0.6 + 6.06 + 3.03, yf + 3.51, pk, "N", "discharge diode Dd-b upright beside Dd-a, same nets (the pair of pack_isolation_a2.md section 2)")
     depth = yf + 7.02
     m.lane("pk", 0.0, -yf, WC, -Z)
-    m.lane("entry", entry_x - ENTRY / 2, -Z, entry_x + ENTRY / 2, 0.0)
+    m.lane("entry", entry_x - max(ENTRY, PKW) / 2, -Z, entry_x + max(ENTRY, PKW) / 2, 0.0)
     zone = B(0.0, 0.0, WC, Z)
     gx = {k: pad_at(m, r[k], "G" if False else 4)[0] for k in ("dc", "dda", "ddb")}
     for k, u, c in (("dda", "ua", "ca"), ("ddb", "ub", "cb"), ("dc", "uc", "cc")):
-        pour(m, [r[u]], [zone], "LM74700 of %s directly across the pack-node strip from its FET's gate pad (GATE short and direct, p.23)" % r[k], (gx[k], -Z + 0.2))
+        pour(m, [r[u]], [zone], "LM74700 of %s directly across the pack-node strip from its FET's gate pad (GATE short and direct, p.23)" % r[k], (max(gx[k], 7.5 if k == "dc" else 4.5), -Z + 0.2))      # round 21: at least 4.5 mm (Dc controller 7.5 mm) in from the W edge so that its VCAP capacitor stays inside the cell
         m.hug(r[c], r[u], 1, "VCAP capacitor at pins 1 / 6 of %s (p.5, p.17)" % r[u])
+        if m.rect(r[c])[0] < -1e-6:      # round 21: a VCAP capacitor hugged outside the W edge is put back inside the cell, as near its pin as the zone allows
+            del m.parts[r[c]]
+            pour(m, [r[c]], [zone], "VCAP capacitor at pins 1 / 6 of %s (p.5, p.17), inside the cell" % r[u], pad_at(m, r[u], 1))
         m.decouple(r[c], r[u], "1 VCAP", "W", 2.0)
     pour(m, [r["jp"]], [zone], "fallback level B link across the Dd pair, pack node to BAT_BANK, NOT FITTED (pack_isolation_a2.md 4.2)", (WC - 4.0, -1.5))
-    pour(m, [r["leak"]], [zone], "leak-return Schottky of the pack node (anode GND)", (entry_x + 4.0, -1.5))
+    if r.get("leak"):
+        pour(m, [r["leak"]], [zone], "leak-return Schottky of the pack node (anode GND)", (entry_x + 4.0, -1.5))
     pour(m, [r["cpk"], r["cbank"], r["cchg"]], [zone], "node capacitors: pack node (Dd anode / Dc cathode), BAT_BANK at the Dd cathodes, CHG_BUS at the Dc anode (p.5)", (WC / 2, -Z + 1.0))
-    pour(m, r["ren"], [zone], "EN feed resistors (10 k, one per controller)", (WC / 2, -Z / 2))
+    pour(m, r["ren"], [zone], "EN feed resistors (10 k from VLOAD / CHG_BUS; a dock's Dc EN has a 4.7 k pull-down instead, V6)", (WC / 2, -Z / 2))
     pour(m, r["tp"], [zone], "pack-node test pad and the three EN test pads (bring-up test T13)", (2.0, -1.5))
     m.unblock()
     bx = m.box(list(m.parts))
     bx = (min(bx[0], 0.0), min(bx[1], -depth), max(bx[2], WC), 0.0)
     m.box_extra = [(0.0, -depth, WC, 0.0)]
-    m.keepout("LANE name=pk net=%s amps=12 layer=top dir=x node=%s :: pack-node strip joining the Dd sources and the Dc drain; the pack node enters it from the N edge through the free entry lane" % (pk, r["dda"]), 0.0, -yf, WC, -Z)
+    m.keepout("LANE name=pk net=%s amps=%d layer=top dir=x node=%s :: pack-node strip joining the Dd sources and the Dc drain, %.1f mm (pack_checks7 I2 / I3); the pack node enters it from the N edge through the free entry lane" % (pk, PKA, r["dda"], PKW), 0.0, -yf, WC, -Z)
     m.port("%s (pack node) from its input stage / port switch, through the entry lane onto the strip" % pk, entry_x, 0.0, "N", 12, 6.1, "A pack 7 A (2.9 mm), dock pack 12 A (6.1 mm): the entry lane is %.1f mm; a dock's node enters over the FET row's side as well" % ENTRY)
     da, db = pad_at(m, r["dda"], "BAT_BANK"), pad_at(m, r["ddb"], "BAT_BANK")
     m.port("BAT_BANK (drains of the Dd pair) onto the bank lane", (da[0] + db[0]) / 2, -depth, "S", 12, 6.1, "both drain tabs at the far edge: 12 mm of pad along the edge")
@@ -83,15 +87,15 @@ def rail():
 
 
 A = dict(dda="Q305", ddb="Q306", dc="Q307", ua="U302", ub="U303", uc="U304", ca="C306", cb="C307", cc="C308", cpk="C309", cbank="C310", cchg="C311",
-         ren=["R314", "R315", "R316"], tp=["TP307", "TP308", "TP309", "TP310"], jp="JP302", leak="D302")
+         ren=["R314", "R315", "R316"], tp=["TP307", "TP308", "TP309", "TP310"], jp="JP302", leak=None)      # round 21 (V6): leak Schottky D302 removed from the netlist
 P = dict(dda="Q403", ddb="Q404", dc="Q405", ua="U405", ub="U406", uc="U407", ca="C410", cb="C411", cc="C412", cpk="C413", cbank="C414", cchg="C415",
-         ren=["R421", "R422", "R423"], tp=["TP404", "TP405", "TP406", "TP407"], jp="JP401", leak="D404")
+         ren=["R421", "R422", "R429"] + [r_ for r_ in ("R430",) if r_ in __import__("modlib").intent()], tp=["TP404", "TP405", "TP406", "TP407"], jp="JP401", leak=None)      # V6: R423 -> R429 (Dc EN pull-down), D404 removed
 ZONE_H = 11.0
 
 
 def modules():
     return [cell("b03_iso", "B03", "B3 isolation cell of one A pack (V4): Dd pair, Dc, three LM74700, node capacitors, fallback link", A, "PK_A1", 20,
-                 ("A1 isolation cell", "A2 isolation cell"), ZONE_H, 10.0),
+                 ("A1 isolation cell", "A2 isolation cell"), ZONE_H, 10.0, 4.7, 10),
             cell("b04_iso", "B04", "B4 isolation cell of one dock pack (V4): Dd pair, Dc, three LM74700, node capacitors, fallback link", P, "P1_PK", 30,
-                 ("P1 isolation cell (dock R)", "P2 isolation cell (dock L)"), ZONE_H, 10.0),
+                 ("P1 isolation cell (dock R)", "P2 isolation cell (dock L)"), ZONE_H + 2.0, 10.0, 6.1, 12),
             rail()]
