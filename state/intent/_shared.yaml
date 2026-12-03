@@ -1,61 +1,30 @@
 # Nets that cross block boundaries. Only these names may appear in more than one block file.
 shared:
   GND:          {class: power-high, v: 0, i: 15, note: "one ground net; star point at the hub. Power-stage returns are kept local by placement, not by a separate net"}
-  PV_POS:       {class: power-high, v: 87.1, i: 7.3, note: "PV positive after the fuse and TVS. B2 -> B1 input, B7 solar leg"}
-  VBAT_SYS:     {class: power-high, v: 26.0, i: 15, note: "system side of the INA228 shunt R501: load-disconnect input (U601, Q601) and the battery leg of the always-on supply (D701). Fed only from BAT_BANK through R501. Since V4 (D-028) the charger output is NOT on this net: it is on CHG_BUS; the only part between the two is JP104, NOT FITTED (fallback level B, pack_isolation_a2.md 4.2). 9.2 to 14.6 V; 26.0 V is the battery TVS clamp"}
+  PV_POS:       {class: power-high, v: 87.1, i: 7.3, note: "PV positive after the fuse and TVS. B2 -> B1 input (V6: the B7 solar leg is removed)"}
+  VBAT_SYS:     {class: power-high, v: 26.0, i: 15, note: "system side of the INA228 shunt R501: load-disconnect input (U601, Q601; V6: also U601 EN/UVLO, always on). Fed only from BAT_BANK through R501. Since V4 (D-028) the charger output is NOT on this net: it is on CHG_BUS; the only part between the two is JP104, NOT FITTED (fallback level B, pack_isolation_a2.md 4.2). 9.2 to 14.6 V; 26.0 V is the battery TVS clamp"}
   BAT_BANK:     {class: power-high, v: 26.0, i: 15, note: "bank side of the shunt R501: the drains (cathode side) of the eight discharge ideal diodes, two per pack node (PK_A1, PK_A2, P1_PK, P2_PK), with the bus TVS D301, the bulk C503 to C506 and the INA228 bus-voltage pin (U501.8). No pack and no charger is on this net since V4 (D-028): each pack reaches it only through its own pair of discharge diodes, and no fitted part leads from it back to a pack node (pack_isolation_a2.md 1.1). It sits one discharge-diode drop under the highest pack node: 13 to 57 mV with the loads on, a body diode with them off (same section). The links JP302, JP322, JP401, JP431 to the pack nodes are NOT FITTED (fallback level B)"}
   # V4 PROPOSAL (D-028), PROPOSAL / UNVERIFIED: class, v, i and note of CHG_BUS and PK_A1 as state/calcs/pack_isolation_a2.md 1.3 writes them. The BAT_BANK and VBAT_SYS notes above were rewritten for V4 on 2 Dec 2026
   # (their class, v and i are unchanged and NOT re-derived for V4: BAT_BANK and VBAT_SYS i = 15 A is the figure of the old shared bus).
   CHG_BUS:      {class: power-high, v: 26.0, i: 8.5, note: "charger rail: battery side of JP101; anodes of the four (three) charge diodes. No pack is on it. Dead at night. -1 to -2.2 V for microseconds in the D-017 window event of section 3 (declared excursion)"}
-  PK_A1:        {class: power-high, v: 26.0, i: 10, note: "pack node of A1 behind its D-017 stage: Dd anodes, Dc cathode. Not joined to any other pack node. Leak return to GND by its own Schottky (about -0.2 V with a reversed pack)"}
-  VLOAD:        {class: power-high, v: 26.0, i: 12, note: "after the load disconnect (B6): Pi buck, Starlink switch, EN feed of the discharge ideal diodes (B03, B04). The spare switches (B13) are cut (D-028 item 3d). Starlink branch (B12): 5.00 A continuous design load; let-through up to its breaker maximum 10.4 A, 14.6 A for up to 1.61 ms (calcs/starlink_direct.md 3.2). i = 12 is NOT re-derived for that: 10.4 A plus the Pi buck input is above it (CRITIC 2026-12-02 M3)"}
-  +3V3_AON:     {class: power, v: 3.47, i: 0.15, note: "always-on 3.3 V (B7)"}
-  +5V_PI:       {class: power-high, v: 5.3, i: 5, note: "after the ideal diode, to the Pi harness; also feeds the AudioMoth USB switch"}
-  I2C_A_SDA:    {class: signal, v: 3.47, note: "bus A, MCU master, one pull-up pair in B8"}
-  I2C_A_SCL:    {class: signal, v: 3.47}
-  CHG_INT_N:    {class: signal, v: 3.47}
-  CHG_STAT1:    {class: signal, v: 3.47}
-  CHG_STAT2:    {class: signal, v: 3.47}
-  CHG_PG_N:     {class: signal, v: 3.47}
-  CHG_CE_N:     {class: signal, v: 3.47}
-  CHG_ICHG_HI:  {class: signal, v: 3.47}
-  CHG_VABS:     {class: signal, v: 3.47}
-  INA_ALERT_N:  {class: signal, v: 3.47}
-  RTC_INT_N:    {class: signal, v: 3.47}
-  LOAD_EN:      {class: signal, v: 3.47}
-  PORT1_EN:     {class: signal, v: 3.47}
-  PORT1_OC_N:   {class: signal, v: 3.47}
-  PORT1_VSENSE: {class: analog-sense, v: 3.47}
-  PORT1_ISENSE: {class: analog-sense, v: 3.47}
-  PORT1_ARM:    {class: signal, v: 3.47}
-  PORT2_ARM:    {class: signal, v: 3.47}
-  PORT2_EN:     {class: signal, v: 3.47}
-  PORT2_OC_N:   {class: signal, v: 3.47}
-  PORT2_VSENSE: {class: analog-sense, v: 3.47}
-  PORT2_ISENSE: {class: analog-sense, v: 3.47}
-  SL_SW_EN:     {class: signal, v: 3.47}
-  SL_FLT_N:     {class: signal, v: 3.47}
-  SL_IMON:      {class: analog-sense, v: 3.47}
-  SL_VOUT_SENSE: {class: analog-sense, v: 3.47}
-  AM_EN:        {class: signal, v: 3.47}
-  AUX_FLT_N:    {class: signal, v: 3.47}
-  PI_5V_EN:     {class: signal, v: 3.47}
-  PI_5V_PG:     {class: signal, v: 3.47}
-  PI_HEARTBEAT: {class: signal, v: 3.47}
-  PI_SHDN_REQ:  {class: signal, v: 3.47, note: "active high at the MCU; an N-FET in B10 pulls the Pi line low"}
-  PI_3V3_PRESENT: {class: signal, v: 3.47}
-  I2C_PI_SDA:   {class: signal, v: 3.47, note: "MCU side of the Pi-link isolator"}
-  I2C_PI_SCL:   {class: signal, v: 3.47}
-  BTN_N:        {class: signal, v: 3.47}
-  BTN_LED:      {class: signal, v: 3.47}
-  LED_STATUS:   {class: signal, v: 3.47}
-  DBG_UART_TX:  {class: signal, v: 3.47}
-  DBG_UART_RX:  {class: signal, v: 3.47}
-  # Revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): the six MCU lines of the pack-isolation changes (B08 with B03 / B04) and the A2 NTC tap (B01 to B04)
-  P1_WAKE: {class: signal, v: 3.47, note: "MCU GPIO29: high = recovery bypass of dock 1 on (firmware pulse only). Pull-down R427 in B04"}
-  P2_WAKE: {class: signal, v: 3.47, note: "MCU GPIO32: high = recovery bypass of dock 2 on (firmware pulse only). Pull-down R457 in B04"}
-  PK_A1_VSENSE: {class: analog-sense, v: 3.47, note: "MCU GPIO46 / ADC6: pack node PK_A1 through 2 x 1.00 M / 309 k and U351 (B03)"}
-  A1_OFF: {class: signal, v: 3.47, note: "MCU GPIO27: high = A stage U301 open (LM74502 OV) and its test load on for the one-shot time. Pull-down R356 in B03"}
-  PK_A2_VSENSE: {class: analog-sense, v: 3.47, note: "MCU GPIO47 / ADC7: pack node PK_A2 through 2 x 1.00 M / 309 k and U351 (B03)"}
-  A2_OFF: {class: signal, v: 3.47, note: "MCU GPIO28: high = A stage U321 open (LM74502 OV) and its test load on for the one-shot time. Pull-down R366 in B03"}
-  CHG_TS2_ADC: {class: analog-sense, v: 3.47, note: "tap of the A2 NTC divider (R145 / R154 in B01, 0.195 x the node) to the spare ADS1115 input AIN2 (U465 pin 6, B04). 1.0 V at most in use; with the lead on a pack terminal and R149 a link the input clamp of U465 carries 0.12 mA"}
+  PK_A1:        {class: power-high, v: 26.0, i: 10, note: "pack node of A1 behind its fuse F301 (V6, D-029: the D-017 stage is removed): Dd anodes, Dc cathode, crowbar TVS D306. Not joined to any other pack node. With a reversed pack it sits at minus the crowbar's forward drop until F301 or the pack protection opens (calcs/reversed_pack_v6.md)"}
+  VLOAD:        {class: power-high, v: 26.0, i: 12, note: "after the load disconnect (B6, always on since V6): Pi buck (and its EN divider R1023, force-on JP1001), Starlink switch BTG7016A-1EPW, EN feed of the discharge ideal diodes (B03, B04). The spare switches (B13) are cut (D-028 item 3d). Starlink branch (B12): 5.00 A continuous design load; let-through set by the BTG7016A I2t curve 1 (6.8 to 8.3 A) and its fast trip 8.6 to 20.0 A (calcs/starlink_hss.md 2, 3; V6). i = 12 is NOT re-derived for that: 10.4 A plus the Pi buck input is above it (CRITIC 2026-12-02 M3)"}
+  # V6 (2 Dec 2026, D-029): the supervisor MCU and the always-on 3.3 V rail are removed. The Pi 5 is the only computer: it reaches the board through
+  # the harness J1001 (B10): I2C bus A through the isolator U1003, eight GPIO lines, and its own 3.3 V, which now supplies every board-side I2C part and
+  # pull-up. With the Pi halted (POWER_OFF_ON_HALT=1) that rail is OFF (raspberry_pi_5_power.md section 6): every board pull-up to it is dead, and every
+  # Pi-driven enable reads low through its own board pull-down. Nothing that must work with the Pi off (charging, both A NTC gates, the Pi buck, the
+  # discharge diodes) is on this rail.
+  PI_3V3:       {class: power, v: 3.3, i: 0.05, note: "the Pi 5's own 3.3 V from the harness (J1001 circuit 11). V6: shared; supplies U501, U103 (INA228), U465 (ADS1115), U1501 (SHT40), U1101 (HAT EEPROM), the bus-A pull-ups R1011 / R1012, the charger INT / STAT / PG pull-ups, the wing NTC pull-ups, the button pull-up and LED feed, the AudioMoth FAULT pull-up, the Starlink sense clamp and force-on jumper. OFF whenever the Pi is halted or off. i = 0.05 A ASSUMED (about 5 mA of ICs and pull-ups plus up to about 20 mA for the button LED, value TBD); the load the Pi allows on its header 3.3 V pins is NOT FOUND (hat_plus.md section 9, rpi5.md section 4)"}
+  +5V_PI:       {class: power-high, v: 5.3, i: 5, note: "after the ideal diode, to the Pi harness; also feeds the AudioMoth USB switch. V6: ON whenever the bus is above the hardware cut of the buck EN (about 11.85 V up, 10.44 V down, calcs/pi_uv_cut.md): the Pi's RTC alarm needs it through halt (raspberry_pi_5_power.md section 3)"}
+  I2C_A_SDA:    {class: signal, v: 3.3, note: "bus A. V6: master = the Pi through the isolator U1003 (B10); devices U101, U501, U103, U465, U1501; one pull-up pair R1011 / R1012 to PI_3V3 in B10"}
+  I2C_A_SCL:    {class: signal, v: 3.3}
+  # Pi GPIO lines on J1001 (V6). Each has its pull-down at the part it drives, so it reads low with the Pi off, halted, booting or unplugged.
+  P1_CHG_EN:    {class: signal, v: 3.3, note: "Pi GPIO17 (J1001.1): high = charge diode of dock 1 (U407) on. Pull-down R429 4.7 k in B04"}
+  P2_CHG_EN:    {class: signal, v: 3.3, note: "Pi GPIO27 (J1001.6): high = charge diode of dock 2 (U437) on. Pull-down R459 4.7 k in B04"}
+  SL_SW_EN:     {class: signal, v: 3.3, note: "Pi GPIO12 (J1001.7): Starlink switch IN through R1201 4.7 k. Pull-down R1211 4.7 k in B12"}
+  SL_DEN:       {class: signal, v: 3.3, note: "Pi GPIO22 (J1001.17): Starlink switch DEN (diagnosis and latch reset) through R1202 4.7 k. Pull-down R1203 4.7 k in B12. Firmware holds it high while the dish is on (btg7016a-1epw.md p.25, p.38)"}
+  SL_IMON:      {class: analog-sense, v: 3.3, note: "Starlink switch current sense (IS through R1208 4.7 k, 10 nF, BAT54 clamp to PI_3V3) to ADS1115 AIN2 (B04)"}
+  AM_EN:        {class: signal, v: 3.3, note: "Pi GPIO23 (J1001.8): AudioMoth USB switch. Pull-down R1402 4.7 k in B14"}
+  CHG_VABS:     {class: signal, v: 3.3, note: "Pi GPIO24 (J1001.12): high = absorb (14.2 V), low = hold (13.5 V). Pull-down R113 4.7 k in B01"}
+  BTN_N:        {class: signal, v: 3.3, note: "Pi GPIO26 (J1001.15): panel button, pull-up R1705 to PI_3V3 in B17"}
+  BTN_LED:      {class: signal, v: 3.3, note: "Pi GPIO13 (J1001.16): button LED FET gate, pull-down R1703 in B17"}

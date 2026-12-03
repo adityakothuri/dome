@@ -421,8 +421,8 @@ def r2_enable(c):
             c.fail("R2", "design", f"enable net {n}: pull-down {', '.join(f'{r} {c.value(r).split(chr(32))[0]}' for r, _ in direct)} is above {maxpd:g} ohm ({R.get('max_pulldown_source')})")
         v, _ = c.solve(n, inject=leak + e.get("pin_source_uA", 0) * 1e-6)
         if v is not None and v > e["off_below"]:
-            c.fail("R2", "design", f"enable net {n}: {v:.2f} V with the RP2350 E9 pad leak ({R.get('e9_leak_uA')} uA typical) through its pull-down, "
-                                   f"over the {e['off_below']} V off level of the part it drives ({e['source']}). OPEN FINDING (E9 bound; {R.get('e9_source')}). "
+            c.fail("R2", "design", f"enable net {n}: {v:.2f} V with the {R.get('pad_leak_label', 'RP2350 E9 pad leak')} ({R.get('e9_leak_uA')} uA) through its pull-down, "
+                                   f"over the {e['off_below']} V off level of the part it drives ({e['source']}). OPEN FINDING ({R.get('e9_source')}). "
                                    f"Cleared only by: {R.get('e9_clear', 'NOT STATED in rules.yaml e9_clear')}")
     for e in R.get("enable_pins") or []:
         pin, name = e["pin"], e["name"]
@@ -1263,9 +1263,10 @@ def _r23_core(c, T):
                            f"{'' if c.fitted(cap) else ', not fitted'}")
             en, ren, tp = c.net_of(f"{ctl}.{d['en']}"), d["ren"], d["en_tp"]
             r_on = [p for p in c.pins(ren) if c.net_of(p) == en] if en else []
-            want_en = {f"{ctl}.{d['en']}", f"{tp}.1"} | set(r_on[:1])
+            extra = {str(x) for x in d.get("en_extra") or []}   # V6: named driver pins allowed on EN (a Pi GPIO on the harness), exactly these
+            want_en = {f"{ctl}.{d['en']}", f"{tp}.1"} | set(r_on[:1]) | extra
             if not en or len(r_on) != 1 or pins_on(en) != want_en:
-                why.append(f"EN net {en} must hold {ctl}.{d['en']} (EN), one pin of {ren} and {tp}.1 only; it holds {', '.join(sorted(pins_on(en))) or 'nothing'}")
+                why.append(f"EN net {en} must hold {ctl}.{d['en']} (EN), one pin of {ren}, {tp}.1{' and ' + ', '.join(sorted(extra)) if extra else ''} only; it holds {', '.join(sorted(pins_on(en))) or 'nothing'}")
             elif not c.fitted(ren) or c.ohms(ren) is None or c.other_net(ren, en) != c.node(d["en_from"]):
                 why.append(f"EN resistor {ren} must be a fitted resistor from EN to {d['en_from']}; it is '{c.value(ren).split(',')[0]}' to {c.other_net(ren, en)}"
                            f"{'' if c.fitted(ren) else ', not fitted'}")
@@ -1478,7 +1479,7 @@ def _r23_mutations(T):
     add("stop_nets emptied", lambda t: t.update(stop_nets=[]))
     for i, d in enumerate(T.get("ideal_diodes") or []):
         add(f"ideal diode row {d.get('fet')} deleted", lambda t, i=i: t["ideal_diodes"].pop(i))
-        for f in ("gnd", "cvcap", "ren"):
+        for f in ("gnd", "cvcap", "ren", "en_extra"):
             if f in d:
                 add(f"field {f} deleted from the row of {d.get('fet')}", lambda t, i=i, f=f: t["ideal_diodes"][i].pop(f))
     add("controller model deleted", lambda t: t.pop("controller", None))

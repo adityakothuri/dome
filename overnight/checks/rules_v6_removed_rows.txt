@@ -1,0 +1,225 @@
+rails | "+3V3_AON": {v: 3.47, source: "state/intent/_shared.yaml; calcs/idle_budget.md line 54 ('max at 3.47 V'); lm5163.md section 8 item 3 gives 3.350 V fro | +3V3_AON
+mcu_enable_nets | - {net: PI_SHDN_REQ, off_below: 0.5,   source: "calcs/gpio_map.md pull-down table; nx138bk.md section 5 (p.7) VGSth min"} | PI_SHDN_REQ
+mcu_enable_nets | - {net: LOAD_EN,     off_below: 1.027, source: "calcs/gpio_map.md; lm74502.md section 5 (p.5) EN/UVLO falling min"} | LOAD_EN
+mcu_enable_nets | - {net: PORT1_EN,    off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6) VIL max"} | PORT1_EN
+mcu_enable_nets | - {net: PORT2_EN,    off_below: 0.8,   source: "same"} | PORT2_EN
+mcu_enable_nets | - {net: PORT1_ARM,   off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6)"} | PORT1_ARM
+mcu_enable_nets | - {net: PORT2_ARM,   off_below: 0.8,   source: "calcs/gpio_map.md; sn74lvc1g74.md section 4 (p.6)"} | PORT2_ARM
+mcu_enable_nets | - {net: A1_OFF,     off_below: 0.5,   source: "A3R2, 2 Dec 2026: calcs/pack_isolation_a3.md revision 2 (1.3, 3.1): test FET Q351 behind R359 and the O | A1_OFF
+mcu_enable_nets | - {net: A2_OFF,     off_below: 0.5,   source: "A3R2, 2 Dec 2026: calcs/pack_isolation_a3.md revision 2 (1.3, 3.1): test FET Q361 behind R369 and the O | A2_OFF
+mcu_enable_nets | - {net: P1_WAKE,    off_below: 0.5,   source: "A3R2, 2 Dec 2026: calcs/pack_isolation_a3.md revision 2 (1.3, 3.1): bypass gate switch Q407 behind R428 | P1_WAKE
+mcu_enable_nets | - {net: P2_WAKE,    off_below: 0.5,   source: "A3R2, 2 Dec 2026: calcs/pack_isolation_a3.md revision 2 (1.3, 3.1): bypass gate switch Q437 behind R458 | P2_WAKE
+enable_pins | - {pin: U301.1,  name: "battery A stage LM74502 EN/UVLO (on only through the plug loop)", mode: off_low, off_below: 1.027, | U301
+enable_pins | - {pin: U321.1,  name: "battery A2 stage LM74502 EN/UVLO (on only through the plug loop)", mode: off_low, off_below: 1.027, | U321
+enable_pins | - {pin: U401.1,  name: "port 1 LM74502 EN/UVLO", mode: off_low, off_below: 1.027, source: "lm74502.md row 1 (p.3), p.5; calcs/port_switch.md section 4 | U401
+enable_pins | - {pin: U431.1,  name: "port 2 LM74502 EN/UVLO", mode: off_low, off_below: 1.027, source: "same"} | U431
+enable_pins | - {pin: U404.2,  name: "port 1 latch D", mode: off_low, off_below: 0.8, source: "sn74lvc1g74.md pin table row 2; VIL max 0.8 V (section 4, p.6)"} | U404
+enable_pins | - {pin: U404.1,  name: "port 1 latch CLK", mode: off_low, off_below: 0.8, source: "sn74lvc1g74.md pin table row 1; section 4 (p.6)"} | U404
+enable_pins | - {pin: U434.2,  name: "port 2 latch D", mode: off_low, off_below: 0.8, source: "as U404"} | U434
+enable_pins | - {pin: U434.1,  name: "port 2 latch CLK", mode: off_low, off_below: 0.8, source: "as U404"} | U434
+enable_pins | - {pin: U1201.6, name: "Starlink LM74910 EN", mode: off_low, off_below: 0.41, source: "lm74910-q1.md pin table row 6 (p.4); V(ENF) min 0.41 V (p.7)"} | U1201
+enable_pins | - {pin: U1201.7, name: "Starlink LM74910 SLEEP (tied to EN)", mode: off_low, off_below: 0.41, source: "lm74910-q1.md row 7 (p.4, p.25); V(SLEEPF) min  | U1201
+enable_pins | - {pin: Q1002.G, name: "Pi shutdown-request FET gate", mode: off_low, off_below: 0.5, source: "same"} | Q1002
+enable_pins | - {pin: Q351.G,  name: "A1 test load FET gate", mode: off_low, off_below: 0.5, source: "A3R2, 2 Dec 2026: nx138bk.md section 5 (p.7) VGSth min 0.5 V a | Q351
+enable_pins | - {pin: Q361.G,  name: "A2 test load FET gate", mode: off_low, off_below: 0.5, source: "A3R2, 2 Dec 2026: nx138bk.md section 5 (p.7) VGSth min 0.5 V a | Q361
+enable_pins | - {pin: Q407.G,  name: "dock 1 recovery bypass gate switch", mode: off_low, off_below: 0.5, source: "A3R2, 2 Dec 2026: nx138bk.md section 5 (p.7) VGSt | Q407
+enable_pins | - {pin: Q437.G,  name: "dock 2 recovery bypass gate switch", mode: off_low, off_below: 0.5, source: "A3R2, 2 Dec 2026: nx138bk.md section 5 (p.7) VGSt | Q437
+enable_pins | - {pin: U301.7,  name: "battery A1 stage LM74502 OV (stage-off input: low = stage enabled)", mode: off_low, off_below: 1.165, pin_source_uA: 0.11, sou | U301
+enable_pins | - {pin: U321.7,  name: "battery A2 stage LM74502 OV (stage-off input: low = stage enabled)", mode: off_low, off_below: 1.165, pin_source_uA: 0.11, sou | U321
+i2c | bus_A: | +3V3_AON,U801,U901
+i2c | pi_link_mcu_side: | +3V3_AON,I2C_PI_SCL,I2C_PI_SDA,U801
+setpoints | - name: "always-on 3.3 V regulator output (LM5163 FB)" | L701,R703,R704,U701
+setpoints | - name: "always-on regulator turn-on (LM5163 EN/UVLO rising)" | R706,R707,R708,U701
+setpoints | - name: "always-on regulator turn-off (LM5163 EN/UVLO falling)" | R706,R707,R708,U701
+setpoints | - name: "battery A stage: pack voltage needed to enable (LM74502 EN/UVLO rising, through the plug loop)" | HUB1_RB_ENF,R305,R308,R309,U301
+setpoints | - name: "battery A2 stage: pack voltage needed to enable (LM74502 EN/UVLO rising, through the plug loop)" | HUB2_RB_ENF,R325,R328,R329,U321
+setpoints | - name: "port 1 EN/UVLO level with the latch output high" | R406,R407,U401,U404
+setpoints | - name: "port 2 EN/UVLO level with the latch output high" | R436,R437,U431,U434
+setpoints | - name: "port over-current window, upper threshold" | R461,R462,R463,U403,U433,U462
+setpoints | - name: "port over-current window, lower threshold" | R461,R462,R463,U403,U462
+setpoints | - name: "Starlink switch UVLO, opens (LM74910 UVLO falling)" | R1207,R1208,U1201
+setpoints | - name: "Starlink switch breaker level (LM74910 ILIM), nominal" | R1201,R1202,R1204,U1201
+setpoints | - name: "Starlink switch fast trip (LM74910 ISCP)" | R1201,R1203,U1201
+setpoints | - name: "charger CE pin, disable link JP102 fitted, strap R122 (charger ON with a blank MCU)" | +3V3_AON
+setpoints | - name: "charger CE pin, disable link JP102 removed (charger OFF for the external-charger fallback)" | +3V3_AON
+setpoints | - name: "Starlink force-on level at EN / SLEEP, jumper JP1203 fitted" | +3V3_AON,U1201
+setpoints | - name: "Pi rail force-on level at the buck EN pin, jumper JP1001 fitted" | +3V3_AON
+setpoints | - name: "load disconnect force-on level at EN/UVLO, jumper JP601 fitted" | +3V3_AON,JP601,R601,R602
+setpoints | - name: "A1 stage-off: LM74502 OV pin level with the MCU line at its VOH minimum" | R357,R358,U301,U801
+setpoints | - name: "A2 stage-off: LM74502 OV pin level with the MCU line at its VOH minimum" | R367,R368,U321,U801
+setpoints | - name: "A1 pack node sense: divider ratio into the follower" | Q302,R351,R352,R353,U351
+setpoints | - name: "A2 pack node sense: divider ratio into the follower" | Q322,R361,R362,R363,U351
+setpoints | - name: "dock 1 recovery bypass: P-FET gate-source at the 26 V clamp while pulsed" | Q406,Q407,R425,R426
+setpoints | - name: "dock 2 recovery bypass: P-FET gate-source at the 26 V clamp while pulsed" | Q436,Q437,R455,R456
+connectors | J301:  {pins: {1: GND, 2: HUB1_PRES_A, 3: BATA1_P, 4: HUB1_PRES_B}, | HUB1_PRES_A,HUB1_PRES_B
+connectors | J321:  {pins: {1: GND, 2: HUB2_PRES_A, 3: BATA2_P, 4: HUB2_PRES_B}, | HUB2_PRES_A,HUB2_PRES_B
+connectors | J1001: {pins: {1: PI_HEARTBEAT_H, 2: PI_SDA, 3: PI_SCL, 4: GND, 5: GND, 6: NC, 7: NC, 8: PI_3V3, 9: PI_SHDN_H, 10: PI_ID_SD, 11: PI_ID_SC, 12: GND, 13 | PI_HEARTBEAT_H,PI_SHDN_H
+connectors | J1801: {pins: {A1: GND, A4: MCU_USB_VBUS, A5: MCU_USB_CC1, A6: MCU_USB_CONN_DP, A7: MCU_USB_CONN_DM, A8: NC, A9: MCU_USB_VBUS, A12: GND, | J1801,MCU_USB_CC1,MCU_USB_CC2,MCU_USB_CONN_DM,MCU_USB_CONN_DP,MCU_USB_VBUS
+connectors | J1802: {pins: {1: MCU_SWCLK, 2: GND, 3: MCU_SWDIO, 4: MCU_RUN}, source: "block file only: NOT independently sourced (DNP bare pads)"} | J1802,MCU_RUN,MCU_SWCLK,MCU_SWDIO
+logic_domains | - {name: "RP2350 pads", rail: "+3V3_AON", parts: [U801], | +3V3_AON,U801
+logic_domains | - {name: "ADS1115 analog inputs", rail: "+3V3_AON", pins: [U465.4, U465.5, U465.6, U465.7], | +3V3_AON
+logic_domains | - {name: "SHT40 bus pins", rail: "+3V3_AON", pins: [U1501.1, U1501.2], source: "sht40.md pin table rows 1, 2: abs max VDD + 0.3 V"} | +3V3_AON
+supply_pins | U301:  {pins: [5], source: "lm74502.md pin table row 5 VS (p.3)"} | U301
+supply_pins | U321:  {pins: [5], source: "V4, 2 Dec 2026: copy of U301 (calcs/pack_isolation_a2.md 1.3 stage-2 table). lm74502.md pin table row 5 VS (p.3)"} | U321
+supply_pins | U401:  {pins: [5], source: "same"} | U401
+supply_pins | U431:  {pins: [5], source: "same"} | U431
+supply_pins | U402:  {pins: [1], source: "ina186.md pin table row 1 VS"} | U402
+supply_pins | U432:  {pins: [1], source: "same"} | U432
+supply_pins | U403:  {pins: [8], source: "tlv7022.md pin table row 8 VCC"} | U403
+supply_pins | U433:  {pins: [8], source: "same"} | U433
+supply_pins | U404:  {pins: [8], source: "sn74lvc1g74.md pin table row 8 VCC (p.12)"} | U404
+supply_pins | U434:  {pins: [8], source: "same"} | U434
+supply_pins | U461:  {pins: [1], source: "ref33xx.md pin table row 1 IN"} | U461
+supply_pins | U462:  {pins: [1], source: "same"} | U462
+supply_pins | U463:  {pins: [2], source: "tps3840.md pin table row 2 VDD (p.28)"} | U463
+supply_pins | U464:  {pins: [8], source: "tlv8802.md pin table row 8 V+"} | U464
+supply_pins | U701:  {pins: [2], source: "lm5163.md pin table row 2 VIN (p.3)"} | U701
+supply_pins | U801:  {pins: [5, 10, 15, 24, 29, 32, 41, 50, 51, 59, 60, 61, 64, 68, 69, 76], | U801
+supply_pins | U802:  {pins: [8], source: "w25q128jv.md pin table row 8 VCC"} | U802
+supply_pins | U901:  {pins: [6, 7], source: "rv-3028-c7.md pin table rows 6 VBACKUP, 7 VDD (p.9, p.103, p.104)"} | U901
+supply_pins | U1201: {pins: [2, 22], source: "lm74910-q1.md pin table rows 2 A (0.1 uF min A to GND, p.6), 22 VS (p.4)"} | U1201
+supply_pins | U1801: {pins: [2], source: "tps3840.md pin table row 2 VDD (p.28)"} | U1801
+supply_pins | U351:  {pins: [8], caps: {8: [C352]}, source: "A3R2, 2 Dec 2026: tlv8802.md pin table row 8 V+ (p.3); its own capacitor C352 is named (C502 on the sam | C352,U351
+intended_links | R401:   "port 1 current shunt, P1_PK to P1_SH (calcs/port_switch.md). V4, 2 Dec 2026: text only, was 'BAT_BANK to P1_SH' (calcs/pack_isolation_a2.md 1 | P1_SH,R401
+intended_links | R431:   "port 2 current shunt, P2_PK to P2_SH (calcs/port_switch.md). V4, 2 Dec 2026: text only, was 'BAT_BANK to P2_SH' (calcs/pack_isolation_a2.md 1 | P2_SH,R431
+intended_links | R1201:  "Starlink switch RSENSE, SL_CD to SL_SNS (lm74910-q1.md topology p.26)" | R1201,SL_CD,SL_SNS
+intended_links | JP701:  "always-on regulator output isolation link, AON_3V3_REG to +3V3_AON (REL-006; B07_always_on.yaml PROPOSAL 2026-12-01, not yet in DECISIONS.md) | +3V3_AON,AON_3V3_REG,JP701
+intended_links | F301:   "battery fuse, BATA1_P to BATA1_F (calcs/battery_input_stage.md). V4, 2 Dec 2026: text only, nets renamed BATA_ -> BATA1_" | BATA1_F
+intended_links | F321:   "V4, 2 Dec 2026: battery A2 fuse, BATA2_P to BATA2_F: copy of F301 for the second A stage (calcs/pack_isolation_a2.md 1.3 stage-2 table)" | BATA2_F
+diode_exceptions | D1802: "status LED: conducts forward from MCU_LED_A to GND by design (kt-0603r.md; B08_mcu.yaml role 'lit when LED_STATUS is high')" | D1802,LED_STATUS,MCU_LED_A
+relations | - {same: [Q301.D, U301.5], source: "lm74502.md line 149 (Figure 9-1 p.14): VIN to Q1 drain and to VS"} | Q301,U301
+relations | - {same: [Q301.S, Q302.S, U301.8], source: "lm74502.md line 149: Q1 and Q2 sources joined at the SRC pin"} | Q301,Q302,U301
+relations | - {same: [Q301.G, Q302.G, U301.6], source: "lm74502.md line 149: GATE to both gates"} | Q301,Q302,U301
+relations | - {same: [Q401.S, Q402.S, U401.8], source: "lm74502.md line 149 (Figure 9-1 p.14)"} | Q401,Q402,U401
+relations | - {same: [Q401.G, Q402.G, U401.6], source: "same"} | Q401,Q402,U401
+relations | - {same: [Q401.D, U401.5], source: "same: VIN to Q1 drain and to VS"} | Q401,U401
+relations | - {same: [Q431.S, Q432.S, U431.8], source: "same"} | Q431,Q432,U431
+relations | - {same: [Q431.G, Q432.G, U431.6], source: "same"} | Q431,Q432,U431
+relations | - {same: [Q431.D, U431.5], source: "same"} | Q431,U431
+relations | - {same: [Q1201.S, U1201.2], source: "lm74910-q1.md topology (line 339, p.26): VBATT to Q1 source and pin A"} | Q1201,U1201
+relations | - {same: [Q1201.G, U1201.1], source: "lm74910-q1.md pin table row 1 DGATE (p.3)"} | Q1201,U1201
+relations | - {same: [Q1201.D, U1201.24, U1201.22], source: "lm74910-q1.md rows 24 C (Q1 drain), 22 VS (common-drain node) (p.4)"} | Q1201,U1201
+relations | - {same: [Q1202.D, U1201.19], source: "lm74910-q1.md line 339: other end of RSENSE to CS- and Q2 drain"} | Q1202,U1201
+relations | - {same: [Q1202.G, U1201.14], source: "lm74910-q1.md row 14 HGATE (p.4)"} | Q1202,U1201
+relations | - {same: [Q1202.S, U1201.15], source: "lm74910-q1.md row 15 OUT (p.4): Q2 source"} | Q1202,U1201
+relations | - {same: [U1201.6, U1201.7], source: "lm74910-q1.md row 7 (p.25): SLEEP tied to EN when the sleep feature is not used"} | U1201
+relations | - {same: [U1201.5, GND], source: "lm74910-q1.md row 5 OV (p.24): 'connect OV pin to ground' when unused"} | U1201
+relations | - {same: [Q321.D, U321.5], source: "V4, 2 Dec 2026: copy of the Q301.D row. lm74502.md line 149 (Figure 9-1 p.14): VIN to Q1 drain and to VS"} | Q321,U321
+relations | - {same: [Q321.S, Q322.S, U321.8], source: "V4, 2 Dec 2026: copy of the Q301.S row. lm74502.md line 149: Q1 and Q2 sources joined at the SRC pin"} | Q321,Q322,U321
+relations | - {same: [Q321.G, Q322.G, U321.6], source: "V4, 2 Dec 2026: copy of the Q301.G row. lm74502.md line 149: GATE to both gates"} | Q321,Q322,U321
+relations | - {same: [Q406.S, Q405.D, R401.1], source: "A3R2, 2 Dec 2026: dock 1 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): bss84l.md pin table  | Q406,R401
+relations | - {between: R424, a: Q406.D, b: J401.2, source: "A3R2, 2 Dec 2026: dock 1 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): bypass resistor | Q406,R424
+relations | - {between: R425, a: Q406.G, b: Q406.S, source: "A3R2, 2 Dec 2026: dock 1 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): gate tied to so | Q406,R425
+relations | - {between: R426, a: Q406.G, b: Q407.D, source: "A3R2, 2 Dec 2026: dock 1 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): gate to the dra | Q406,Q407,R426
+relations | - {same: [Q407.S, GND], source: "A3R2, 2 Dec 2026: dock 1 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): nx138bk.md pin table (p.2): sou | Q407
+relations | - {between: R428, a: U801.37, b: Q407.G, source: "A3R2, 2 Dec 2026: dock 1 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): series resisto | Q407,R428,U801
+relations | - {between: R427, a: U801.37, b: GND, source: "A3R2, 2 Dec 2026: dock 1 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): pull-down on the  | R427,U801
+relations | - {same: [Q436.S, Q435.D, R431.1], source: "A3R2, 2 Dec 2026: dock 2 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): bss84l.md pin table  | Q436,R431
+relations | - {between: R454, a: Q436.D, b: J431.2, source: "A3R2, 2 Dec 2026: dock 2 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): bypass resistor | Q436,R454
+relations | - {between: R455, a: Q436.G, b: Q436.S, source: "A3R2, 2 Dec 2026: dock 2 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): gate tied to so | Q436,R455
+relations | - {between: R456, a: Q436.G, b: Q437.D, source: "A3R2, 2 Dec 2026: dock 2 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): gate to the dra | Q436,Q437,R456
+relations | - {same: [Q437.S, GND], source: "A3R2, 2 Dec 2026: dock 2 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): nx138bk.md pin table (p.2): sou | Q437
+relations | - {between: R458, a: U801.40, b: Q437.G, source: "A3R2, 2 Dec 2026: dock 2 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): series resisto | Q437,R458,U801
+relations | - {between: R457, a: U801.40, b: GND, source: "A3R2, 2 Dec 2026: dock 2 recovery bypass (calcs/pack_isolation_a3.md revision 2 1.2): pull-down on the  | R457,U801
+relations | - {same: [R351.1, R355.1, Q302.D], source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): divider to | Q302,R351,R355
+relations | - {same: [U301.6, Q302.G], source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): that FET is the on | Q302,U301
+relations | - {between: R352, a: R351.2, b: U351.3, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): secon | R351,R352,U351
+relations | - {between: R353, a: U351.3, b: GND, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): divider  | R353,U351
+relations | - {same: [U351.1, U351.2], source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): follower: output o | U351
+relations | - {between: R354, a: U351.1, b: U801.57, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): foll | R354,U351,U801
+relations | - {between: R355, a: Q302.D, b: Q351.D, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): test  | Q302,Q351,R355
+relations | - {same: [Q351.S, Q352.S, GND], source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): nx138bk.md pi | Q351,Q352
+relations | - {between: R359, a: U801.28, b: Q351.G, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): seri | Q351,R359,U801
+relations | - {same: [Q352.D, Q351.G], source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): one-shot: the seco | Q351,Q352
+relations | - {between: R360, a: U801.28, b: Q352.G, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): one- | Q352,R360,U801
+relations | - {between: C353, a: Q352.G, b: GND, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): one-shot | C353,Q352
+relations | - {between: R357, a: U801.28, b: U301.7, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): seri | R357,U301,U801
+relations | - {between: R358, a: U301.7, b: GND, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): OV pull- | R358,U301
+relations | - {between: R356, a: U801.28, b: GND, source: "A3R2, 2 Dec 2026: A1 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): pull-do | R356,U801
+relations | - {same: [R361.1, R365.1, Q322.D], source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): divider to | Q322,R361,R365
+relations | - {same: [U321.6, Q322.G], source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): that FET is the on | Q322,U321
+relations | - {between: R362, a: R361.2, b: U351.5, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): secon | R361,R362,U351
+relations | - {between: R363, a: U351.5, b: GND, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): divider  | R363,U351
+relations | - {same: [U351.7, U351.6], source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): follower: output o | U351
+relations | - {between: R364, a: U351.7, b: U801.58, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): foll | R364,U351,U801
+relations | - {between: R365, a: Q322.D, b: Q361.D, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): test  | Q322,Q361,R365
+relations | - {same: [Q361.S, Q362.S, GND], source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): nx138bk.md pi | Q361,Q362
+relations | - {between: R369, a: U801.36, b: Q361.G, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): seri | Q361,R369,U801
+relations | - {same: [Q362.D, Q361.G], source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): one-shot: the seco | Q361,Q362
+relations | - {between: R370, a: U801.36, b: Q362.G, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): one- | Q362,R370,U801
+relations | - {between: C363, a: Q362.G, b: GND, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): one-shot | C363,Q362
+relations | - {between: R367, a: U801.36, b: U321.7, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): seri | R367,U321,U801
+relations | - {between: R368, a: U321.7, b: GND, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): OV pull- | R368,U321
+relations | - {between: R366, a: U801.36, b: GND, source: "A3R2, 2 Dec 2026: A2 sense / stage-off / test load (calcs/pack_isolation_a3.md revision 2 3.1): pull-do | R366,U801
+relations | - {same: [U351.8, "+3V3_AON"], source: "A3R2, 2 Dec 2026: follower supply (calcs/pack_isolation_a3.md revision 2 3.1): tlv8802.md pin table row 8 V+ ( | +3V3_AON,U351
+relations | - {same: [U351.4, GND], source: "A3R2, 2 Dec 2026: follower supply (calcs/pack_isolation_a3.md revision 2 3.1): tlv8802.md pin table row 4 V- (p.3)"} | U351
+relations | - {same: [U103.6, U103.2, "+3V3_AON"], source: "A3R2, 2 Dec 2026: charge monitor (calcs/pack_isolation_a3.md revision 2 7.2): VS (row 6) and the A0 st | +3V3_AON
+rail_sources | - {name: "always-on 3.3 V from its regulator", rail: "+3V3_AON", source: L701.2, | +3V3_AON,L701
+rail_sources | - {name: "battery bus from the battery A header", rail: VBAT_SYS, source: J301.3, via: [Q301, Q302, Q305, Q306], | Q301,Q302
+rail_sources | - {name: "bank node from the battery A header", rail: BAT_BANK, source: J301.3, via: [Q301, Q302, Q305, Q306], | Q301,Q302
+rail_sources | - {name: "bank node from the battery A2 header", rail: BAT_BANK, source: J321.3, via: [Q321, Q322, Q325, Q326], | Q321,Q322
+rail_sources | - {name: "bank node from the dock 1 header", rail: BAT_BANK, source: J401.2, via: [Q402, Q401, Q403, Q404], | Q401,Q402
+rail_sources | - {name: "bank node from the dock 2 header", rail: BAT_BANK, source: J431.2, via: [Q432, Q431, Q433, Q434], | Q431,Q432
+rail_sources | - {name: "Starlink output from its switch", rail: SL_OUT, source: Q1202.S, | Q1202
+rail_sources | - {name: "dock 1 port from its own pack node through the recovery bypass", rail: P1_PORT, source: Q405.D, via: [Q406, R424], | Q406,R424
+rail_sources | - {name: "dock 2 port from its own pack node through the recovery bypass", rail: P2_PORT, source: Q435.D, via: [Q436, R454], | Q436,R454
+default_build | - {ref: JP301,  state: open,       source: "B03_hub.yaml JP301 role: 'loop bridge on the board, solder jumper, NORMALLY OPEN'"} | JP301
+default_build | - {ref: JP601,  state: open,       source: "B03_hub.yaml JP601 role: 'force-on jumper ... normally open (MCU-008)'; ground truth 16.4 'all loads defau | JP601
+default_build | - {ref: JP701,  state: fitted,     source: "B07_always_on.yaml JP701 role: 'always-on regulator output isolation link ... FITTED by default (REL-006)' | JP701
+default_build | - {ref: JP321,  state: open,       source: "V4, 2 Dec 2026: copy of the JP301 row for the second A stage. B03_hub.yaml JP321 role: 'loop bridge on the | JP321
+default_build | - {ref: R121,   state: not_fitted, source: "B01_charger.yaml R121 note: 'fit R121 or R122, never both, never neither'"} | R121
+default_build | - {ref: C708,   state: not_fitted, source: "B07_always_on.yaml C708 role: 'second output capacitor footprint, not fitted'"} | C708
+default_build | - {ref: R805,   state: not_fitted, source: "B08_mcu.yaml R805 role: 'flash /CS pull-up footprint (HW R1, DNF in the guide with this flash, HW p.11)'"} | R805
+default_build | - {ref: R1804,  state: not_fitted, source: "B08_mcu.yaml R1804 role: 'optional external RUN pull-up footprint'"} | R1804
+default_build | - {ref: J1802,  state: not_fitted, source: "B08_mcu.yaml J1802 role: 'SWD test header, bare pads'"} | J1802
+default_build | - {ref: Q1203,  state: fitted,     source: "B12_starlink.yaml Q1203 role: 'second negative clamp at the OUT pin' (calcs/starlink_kick.md change 2)"} | Q1203
+default_build | - {ref: C1210,  state: fitted,     source: "B12_starlink.yaml C1210 role: 'ceramic at the SL_VIN clamp' (calcs/starlink_kick.md change 3)"} | C1210
+default_build | - {ref: D1202,  state: fitted,     source: "B12_starlink.yaml D1202 role: 'SL_IMON clamp to +3V3_AON'; calcs/gpio_map.md rule 2 (line 81)"} | D1202
+default_build | - {ref: D1203,  state: fitted,     source: "B12_starlink.yaml D1203 role: 'SL_VOUT_SENSE clamp to +3V3_AON'; calcs/gpio_map.md rule 2 (line 81)"} | D1203
+default_build | - {ref: D302,   state: fitted,     source: "V4, 2 Dec 2026: B03_hub.yaml D302 role: 'leakage return on the pack node PK_A1 with a reversed pack'; calc | D302
+default_build | - {ref: D322,   state: fitted,     source: "V4, 2 Dec 2026: B03_hub.yaml D322 role: as D302 for PK_A2; calcs/pack_isolation_a2.md 1.3 stage-2 table"} | D322
+default_build | - {ref: D403,   state: fitted,     source: "V4, 2 Dec 2026: B04_ports.yaml D403 role: 'Schottky across the body diode of Q402'; calcs/pack_isolation_a | D403
+default_build | - {ref: D433,   state: fitted,     source: "V4, 2 Dec 2026: B04_ports.yaml D433 role: as D403 for dock 2; calcs/pack_isolation_a2.md 1.4"} | D433
+default_build | - {ref: D404,   state: fitted,     source: "V4, 2 Dec 2026: B04_ports.yaml D404 role: 'leakage return of P1_PK'; calcs/pack_isolation_a2.md 1.4 (INA18 | D404
+default_build | - {ref: D434,   state: fitted,     source: "V4, 2 Dec 2026: B04_ports.yaml D434 role: as D404 for dock 2; calcs/pack_isolation_a2.md 1.4"} | D434
+exactly_one_fitted | - {refs: [R121, R122], source: "bq25756.md pin table row 7 (p.3): 'CE pin must be pulled HIGH or LOW, do not leave floating'; B01_charger.yaml: 'fit R | R121
+fallback_wiring | - {name: "charger disable: pull-up R142 returns to the always-on rail", same: [R142.2, "+3V3_AON"], | +3V3_AON
+fallback_wiring | - {name: "charger disable: MCU and straps on the far side of JP102", same: [JP102.1, R122.1, R121.1, CHG_CE_N], | R121
+fallback_wiring | - {name: "always-on link JP701 at the regulator output", same: [JP701.1, L701.2, TP703.1, R703.1], | JP701,L701,R703,TP703
+fallback_wiring | - {name: "always-on pads TP703: ground pad", same: [TP703.2, GND], source: "B07_always_on.yaml TP703 role ('pad 2 = GND')"} | TP703
+fallback_wiring | - {name: "always-on pads TP703: rail pad on the rail side of JP701", same: [TP703.3, JP701.2, "+3V3_AON"], source: "B07_always_on.yaml TP703 role ('pa | +3V3_AON,JP701,TP703
+fallback_wiring | - {name: "PGOOD pull-up on the regulator side of JP701", same: [R709.2, L701.2], source: "B07_always_on.yaml R709 note ('taken from the regulator side | L701,R709
+fallback_wiring | - {name: "Starlink link JP1201 at the switch output", same: [JP1201.1, Q1202.S, TP1202.1], source: "B12_starlink.yaml JP1201 role, TP1202 role ('pad 1 | Q1202
+fallback_wiring | - {name: "Starlink negative clamp D1201 at the LM74910 OUT pin", same: [D1201.K, U1201.15, Q1203.D, C1210.1], | C1210,Q1203,U1201
+fallback_wiring | - {name: "Starlink negative clamp returns", same: [D1201.A, Q1203.S, Q1203.G, C1210.2, GND], source: "B12_starlink.yaml D1201, Q1203 ('source and gate | C1210,Q1203
+fallback_wiring | - {name: "Starlink force-on jumper JP1203 to the always-on rail", same: [JP1203.1, "+3V3_AON"], source: "B12_starlink.yaml JP1203 note ('Fitted: +3V3_ | +3V3_AON
+fallback_wiring | - {name: "Starlink force-on series resistor R1228 at EN / SLEEP", same: [R1228.2, U1201.6, U1201.7], source: "B12_starlink.yaml R1228 role; lm74910-q1 | U1201
+fallback_wiring | - {name: "Pi force-on jumper JP1001 to the always-on rail", same: [JP1001.1, "+3V3_AON"], source: "B10_pi.yaml JP1001 note ('Fitted: +3V3_AON -> R1022 | +3V3_AON
+fallback_wiring | - {name: "load force-on jumper JP601 to the always-on rail", same: [JP601.1, "+3V3_AON"], source: "B03_hub.yaml JP601 role, net +3V3_AON"} | +3V3_AON,JP601
+fallback_wiring | - {name: "load force-on series resistor R602 behind the jumper", same: [JP601.2, R602.2], source: "B03_hub.yaml R602 role ('force-on jumper series res | JP601,R602
+fallback_wiring | - {name: "load force-on series resistor R602 at EN/UVLO", same: [R602.1, U601.1], source: "B03_hub.yaml net LOAD_EN; lm74502.md pin table row 1 (p.3)" | R602
+fallback_wiring | - {name: "leak return D302 on the pack node PK_A1", same: [D302.K, Q302.D, PK_A1], source: "V4, 2 Dec 2026: block role of D302 ('anode GND, cathode PK | D302,Q302
+fallback_wiring | - {name: "leak return D302 return", same: [D302.A, GND], source: "V4, 2 Dec 2026: block role of D302"} | D302
+fallback_wiring | - {name: "leak return D322 on the pack node PK_A2", same: [D322.K, Q322.D, PK_A2], source: "V4, 2 Dec 2026: block role of D322 ('anode GND, cathode PK | D322,Q322
+fallback_wiring | - {name: "leak return D322 return", same: [D322.A, GND], source: "V4, 2 Dec 2026: block role of D322"} | D322
+fallback_wiring | - {name: "leak return D404 on the pack node P1_PK", same: [D404.K, R401.1, P1_PK], source: "V4, 2 Dec 2026: block role of D404 ('anode GND, cathode P1 | D404,R401
+fallback_wiring | - {name: "leak return D404 return", same: [D404.A, GND], source: "V4, 2 Dec 2026: block role of D404"} | D404
+fallback_wiring | - {name: "leak return D434 on the pack node P2_PK", same: [D434.K, R431.1, P2_PK], source: "V4, 2 Dec 2026: block role of D434 ('anode GND, cathode P2 | D434,R431
+fallback_wiring | - {name: "leak return D434 return", same: [D434.A, GND], source: "V4, 2 Dec 2026: block role of D434"} | D434
+fallback_wiring | - {name: "Schottky D304 across the pack-side FET Q301 of the A1 stage: anode on the common source", same: [D304.A, Q301.S], source: "V4, 2 Dec 2026: b | D304,Q301
+fallback_wiring | - {name: "Schottky D304 across the pack-side FET Q301 of the A1 stage: cathode on the pack side", same: [D304.K, Q301.D], source: "V4, 2 Dec 2026: as  | D304,Q301
+fallback_wiring | - {name: "Schottky D324 across the pack-side FET Q321 of the A2 stage: anode on the common source", same: [D324.A, Q321.S], source: "V4, 2 Dec 2026: b | D324,Q321
+fallback_wiring | - {name: "Schottky D324 across the pack-side FET Q321 of the A2 stage: cathode on the pack side", same: [D324.K, Q321.D], source: "V4, 2 Dec 2026: as  | D324,Q321
+fallback_wiring | - {name: "Schottky D403 across the pack-side FET Q402 of dock 1: anode on the common source", same: [D403.A, Q402.S], source: "V4, 2 Dec 2026: block r | D403,Q402
+fallback_wiring | - {name: "Schottky D403 across the pack-side FET Q402 of dock 1: cathode on the pack side", same: [D403.K, Q402.D], source: "V4, 2 Dec 2026: as the an | D403,Q402
+fallback_wiring | - {name: "Schottky D433 across the pack-side FET Q432 of dock 2: anode on the common source", same: [D433.A, Q432.S], source: "V4, 2 Dec 2026: block r | D433,Q432
+fallback_wiring | - {name: "Schottky D433 across the pack-side FET Q432 of dock 2: cathode on the pack side", same: [D433.K, Q432.D], source: "V4, 2 Dec 2026: as the an | D433,Q432
+timing_caps | - {name: "Starlink breaker time (LM74910 CTMR)", ref: C1205, from: U1201.9, to: GND, unit: ms, | C1205,U1201
+timing_caps | - {name: "A1 test load one-shot: time constant of the delay node", ref: C353, from: Q352.G, to: GND, unit: s, | C353,Q352
+timing_caps | - {name: "A2 test load one-shot: time constant of the delay node", ref: C363, from: Q362.G, to: GND, unit: s, | C363,Q362
+not_covered | - "Connector current for J201 (PV, 39-30-1060: no line for HCS 16 AWG in a 6-circuit housing was found in connectors.md; the block's '10 A' cites D-01 | J1801
+not_covered | - "Timing parts other than C1205: LM74910 Cdvdt C1206, TPS56837 soft start, LM5163 RON R702" | C1205,C1206,R702
+not_covered | - "USB Type-C Rd value on CC1 / CC2 (R1801, R1802 are TBD: 'no source in the repo')" | R1801,R1802
+not_covered | - "LM74502 OV pins U401.7 / U431.7 driven by the latch's Q-bar (a logic use of the OV comparator; no set-point to compute)" | U401,U431
+not_covered | - "TPS56837 MODE resistor R1001 and soft-start capacitor; LM5163 RON resistor R702; LM74910 CTMR, IMON scaling (value checks not written)" | R702
+not_covered | - "Pack isolation with one failed part (a shorted diode FET or a gate stuck high: critic 2026-12-02 pack_isolation_a2 H1), leakage between packs (no f | Q401,U401

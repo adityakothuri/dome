@@ -1,5 +1,5 @@
 # Intent netlist: inside humidity / temperature sensor (B15). Address 0x44 (sht40.md section 7; i2c_map.md bus A).
-# No pull-ups here: the one bus-A pair is in B8 (R809, R810).
+# No pull-ups here: the one bus-A pair is in B10 (R1011, R1012) since V6.
 block: B15
 title: SHT40 enclosure humidity and temperature sensor
 sources: [state/datasheets/sht40.md, state/calcs/i2c_map.md, state/SPEC.md (B15), requirement SNS-002]
@@ -16,6 +16,6 @@ nets:
   I2C_A_SDA: {pins: [U1501.1]}
   I2C_A_SCL: {pins: [U1501.2]}
   # sht40.md pin 3 VDD (p.17): same always-on rail as the bus pull-ups, never switched (CONCERN 7: pins are VDD + 0.3 V abs max)
-  +3V3_AON:  {pins: [U1501.3, C1501.1]}
+  PI_3V3:    {pins: [U1501.3, C1501.1]}   # V6: the Pi 3.3 V (no board 3.3 V rail); the sensor is read only while the Pi runs
   # sht40.md pin 4 VSS (p.17): thin trace to ground, not a pour (section 9)
   GND:       {pins: [U1501.4, C1501.2]}

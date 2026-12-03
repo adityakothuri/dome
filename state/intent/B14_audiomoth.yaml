@@ -31,7 +31,7 @@ components:
   C1402: {role: "U1401 IN local bulk (input transients, p.21). My addition, not a datasheet value", value: "10 uF 16 V X7R 0805", pins: [1, 2]}
   R1401: {role: "U1401 current-limit resistor, about 0.5 A (see header)", value: "52.3k 1% 0402", pins: [1, 2],
           note: "at the ILIM pin, traces as short as possible (p.16, p.25)"}
-  R1402: {role: "AM_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO30)", value: "4.7k 1% 0402", pins: [1, 2],
+  R1402: {role: "AM_EN pull-down: port OFF with the Pi off, halted, booting or unplugged (V6: AM_EN is Pi GPIO23 through J1001; was MCU GPIO30)", value: "4.7k 1% 0402", pins: [1, 2],
           note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Plain pull-down at the EN pin, no divider. EN VIH is 1.1 V (p.5); the file gives no pad voltage with 8.2 k fitted, only that the leak stops: bench check on an A2 part"}
   R1403: {role: "AUX_FLT_N pull-up, the only one on this net (U1401 is the only driver since B16 was cut, D-028 item 2)", value: "10k 1% 0402", pins: [1, 2]}
   C1403: {role: "VBUS output capacitor, USB guidance >= 120 uF (p.23)", value: "150 uF 20% 10 V tantalum-polymer, 7343 (D3L) 2.8 mm high", part: 10TPB150ML, lcsc: C347536,
@@ -64,8 +64,8 @@ nets:
   # tps2553.md pin 3 EN (p.4), section 6: external pull-down mandatory
   AM_EN:     {pins: [U1401.3, R1402.1]}
   # tps2553.md pin 4 FAULT (p.4): active-low open drain, wire-ORed with U1601 (gpio_map.md rule 3)
-  AUX_FLT_N: {pins: [U1401.4, R1403.1]}
-  +3V3_AON:  {pins: [R1403.2]}
+  AUX_FLT_N: {class: signal, v: 3.3, pins: [U1401.4, R1403.1], note: "V6: local net, read by nobody (no MCU; the Pi sees the AudioMoth on USB). Kept: the open-drain FAULT pin is pulled up as the datasheet's test condition (p.6)"}
+  PI_3V3:    {pins: [R1403.2]}   # V6: the Pi 3.3 V (was +3V3_AON)
   # USB 2.0 data straight through, J1402 (Pi) to J1401 (bulkhead); SPEC B14: 90 ohm diff pair, short. ESD array at J1401
   AM_DP:     {class: diff-pair, v: 3.6, pins: [J1402.3, J1401.3, D1401.1, D1401.6], note: "D1401 pins 1 and 6 = I/O1 (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8). Route through the two pins, no stub"}
   AM_DM:     {class: diff-pair, v: 3.6, pins: [J1402.2, J1401.2, D1401.3, D1401.4], note: "D1401 pins 3 and 4 = I/O2 (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8). Route through the two pins, no stub"}

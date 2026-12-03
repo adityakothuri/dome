@@ -1,0 +1,123 @@
+source: intent block files (state/intent)
+components: 389  nets: 178  rules file: state/intent/rules.yaml
+R6 reads every capacitor's voltage three ways; each reading has its own id and its own count of FAIL lines:
+   (a) R6a  steady-state voltage against 50 % (ceramic) / 80 % (other) of rating, ground truth 16.1: 11 FAIL (2 of them on not-fitted footprints, tagged '(DNP footprint)')
+   (b) R6b  surge clamp level against 100 % of rating, every capacitor: 0 FAIL
+   (c) R6f  surge clamp level against 80 % of rating, NON-ceramic capacitors (16.1 'all other parts <= 80 % ... at worst case'): 7 FAIL
+   not a FAIL, counted: ceramics that pass (a) and whose CLAMP level is over 50 % of rating: 30 (C1007 52 %, C1008 52 %, C1009 52 %, C1010 52 %, C1015 52 %, C1016 52 %, C1202 52 %, C1203 52 %, C1211 52 %, C122 52 %, C123 52 %, C124 52 %, C125 52 %, C309 52 %, C310 52 %, C311 52 %, C329 52 %, C330 52 %, C331 52 %, C413 52 %, C414 52 %, C415 52 %, C443 52 %, C444 52 %, C445 52 %, C503 52 %, C504 52 %, C505 52 %, C506 52 %, C602 52 %). 16.1 words the ceramic limit 'used at'; the owner may ask for the stricter reading.
+NOTE R2 U101.7 (BQ25756 CE (active low)): 0.12 V with the MCU high-impedance = low (defined)
+NOTE R4 charger input current limit (ILIM_HIZ): nominal 6.969 A, worst case 6.624 to 7.321 A, window 6.0 to 8.0, calc 6.97 ok
+NOTE R4 charger ACUV (charging stops below): nominal 13.6 V, worst case 13.51 to 13.7 V, calc 13.6 ok
+NOTE R4 charger ACOV (charging stops above): nominal 53.07 V, worst case 52.26 to 53.44 V, window 51.64 to 54.0, calc 53.07 ok
+NOTE R4 charger switching-frequency resistor (250 kHz row): nominal 133 kohm, worst case 131.7 to 134.3 kohm, calc 133 ok
+NOTE R4 charger TS cold cut-off (T1, NTC B3380 ASSUMED): nominal 0.1978 C, calc 0.2 ok
+NOTE R4 charger TS hot cut-off (T5, NTC B3380 ASSUMED): nominal 45.24 C, calc 45.2 ok
+NOTE R4 AudioMoth port current limit (TPS2553), nominal: nominal 0.5016 A, calc 0.5 ok
+NOTE R4 charge current ceiling, no firmware, revision 2 (R114 22.6 k; Q106 not fitted): nominal 2.212 A, worst case 2.103 to 2.324 A, window None to 3.3, calc 2.212 ok
+NOTE R4 A2 NTC divider: cold cut-off of the charger's own fraction on the A2 copy (NTC B3380 ASSUMED): nominal 0.2002 C, calc 0.2 ok
+NOTE R4 A2 NTC divider: hot cut-off of the charger's own fraction on the A2 copy (NTC B3380 ASSUMED): nominal 45.24 C, calc 45.2 ok
+NOTE R4 A2 NTC comparator: cold tap of the threshold string: nominal 73 % of REGN, worst case 72.96 to 73.04 % of REGN, window 72.25 to 74.25, calc 73.0 ok
+NOTE R4 A2 NTC comparator: hot tap of the threshold string: nominal 35.19 % of REGN, worst case 35.14 to 35.23 % of REGN, window 34.375 to 36.2, calc 35.19 ok
+NOTE R4 Pi 5 V buck turns ON (bus rising), TPS56837 EN divider: nominal 11.85 V, worst case 11.59 to 12.94 V, window None to 13.08, calc 11.85 ok
+NOTE R4 Pi 5 V buck turns OFF (bus falling), TPS56837 EN divider: nominal 10.44 V, worst case 9.361 to 10.83 V, window 7.65 to 11.0, calc 10.44 ok
+NOTE R4 Pi buck EN at the 26.0 V clamp, normal build: nominal 2.607 V, worst case 2.542 to 2.674 V, window None to 5.5, calc 2.67 ok
+NOTE R4 Pi rail force-on level at the buck EN pin, jumper JP1001 fitted, lowest bus: nominal 1.447 V, worst case 1.423 to 1.47 V, window 1.26 to None, calc 1.44 ok
+NOTE R4 Pi rail force-on level at the buck EN pin, jumper JP1001 fitted, 26.0 V clamp: nominal 4.951 V, worst case 4.854 to 5.049 V, window None to 5.5 ok
+NOTE R4 charger CE pin, disable link JP102 fitted, strap R122 (charging ON with no host), bus at the 26.0 V clamp: nominal 0.1196 V, worst case 0.1173 to 0.122 V, window None to 0.4 ok
+NOTE R4 charger CE pin, disable link JP102 removed (charger OFF), lowest bus: nominal 1.673 V, worst case 1.43 to 1.7 V, window 1.3 to None ok
+NOTE R4 charger CE pin, disable link JP102 removed, bus at the 26.0 V clamp: nominal 5.688 V, worst case 5.599 to 5.777 V, window None to 6.0 ok
+NOTE R4 Starlink force-on level at the switch line, jumper JP1203 fitted: nominal 2.248 V, worst case 2.122 to 2.375 V, window 2.0 to None, calc 2.25 ok
+NOTE R4 Starlink switch over-current trip resistor ROCT (BTG7016A OCT): nominal 30.1 kohm, worst case 29.8 to 30.4 kohm, calc 30.1 ok
+NOTE R4 Starlink switch I2t curve resistor RI2t: nominal 9.76 kohm, worst case 9.662 to 9.858 kohm, calc 9.76 ok
+NOTE R4 Starlink switch sense resistor RSENSE: nominal 1 kohm, worst case 0.99 to 1.01 kohm, calc 1.0 ok
+NOTE R6 capacitors examined: 111; no level for one of the nets (not checked): 0 []
+NOTE R8 DNP footprints with a placeholder or TBD value (not failed): ['C1211', 'C132', 'C133', 'R1229', 'R135', 'R136']
+NOTE R13 power nets taken at their typed v (not in the rules.yaml rail table): 23
+NOTE R15 battery bus from the battery A header: VBAT_SYS reached from J301.3 (BATA1_P)
+NOTE R15 bank node from the battery A header: BAT_BANK reached from J301.3 (BATA1_P)
+NOTE R15 bank node from the battery A2 header: BAT_BANK reached from J321.3 (BATA2_P)
+NOTE R15 bank node from the dock 1 header: BAT_BANK reached from J401.2 (P1_PORT)
+NOTE R15 bank node from the dock 2 header: BAT_BANK reached from J431.2 (P2_PORT)
+NOTE R15 Starlink output from its switch: SL_OUT reached from U1201.8 (SL_VIN)
+NOTE R15 charger rail from the charger output: CHG_BUS reached from R102.2 (CHG_BAT)
+NOTE R15 pack node A1 from the charger output: PK_A1 reached from R102.2 (CHG_BAT)
+NOTE R15 pack node A2 from the charger output: PK_A2 reached from R102.2 (CHG_BAT)
+NOTE R15 pack node dock 1 from the charger output: P1_PK reached from R102.2 (CHG_BAT)
+NOTE R15 pack node dock 2 from the charger output: P2_PK reached from R102.2 (CHG_BAT)
+NOTE R15 switched load bus from the battery bus: VLOAD reached from R501.2 (VBAT_SYS)
+NOTE R15 PV node from the PV header: PV_POS reached from J201.3 (PV_CONN_P)
+NOTE R15 Pi 5 V from its buck: +5V_PI reached from L1001.2 (PI_5V_BUCK)
+NOTE R15 Pi 3.3 V rail from the Pi harness (V6: J1001 circuit 11): PI_3V3 reached from J1001.11 (PI_3V3)
+NOTE R15 power-class nets not reached from any listed source (not required to have one; not checked): 9 ['AM_PI_VBUS', 'AM_VBUS', 'CHG_DRV_SUP', 'CHG_REGN', 'CHG_SW1', 'CHG_SW2', 'CHG_VIN_DAMP', 'PI_FORCE', 'PV_NEG']
+NOTE R18 connectors with a current typed on a net and NO sourced rating in rules.yaml (not checked): 3 ['J201 (PV_CONN_P 7.3 A, PV_NEG 7.3 A)', 'J301 (BATA1_P 7.3 A)', 'J321 (BATA2_P 7.3 A)']
+NOTE R23 row U101 rests on pin types, not on a datasheet sentence about its inside: BQ25756 pins 1 to 7 (SCL, SDA, INT, STAT1, STAT2, PG, CE) are taken as not conducting to the power and analog pins; the datasheet note has no sentence on that
+NOTE R23 row U103 rests on pin types, not on a datasheet sentence about its inside: INA228 pins 8 VBUS, 9 IN-, 10 IN+ are taken as one node and as not conducting to 6 VS, 1 A1, 2 A0, 3 ALERT, 4 SDA, 5 SCL; the datasheet note has figures for that (below) and no sentence on the inside of the part with VS unpowered
+NOTE R23 pack isolation: 4 packs (4 battery connector circuits found in the netlist), 12 of 12 listed ideal diodes confirmed with all six controller pins, 12 ordered pack pairs walked (a FAIL line for each pair that conducts); 85 nets can feed a pack, 0 unclassified parts on them
+NOTE R23 table self-test: 74 single edits of rules.yaml pack_isolation tried on this netlist (each pack deleted, each pack node and bus made a stop net, each ideal-diode row and three of its fields deleted, each classified row, class and other source deleted); 74 give a new FAIL line
+FAIL R4 [design] charger hold voltage, no firmware (Q105 off): nominal 13.48 V, worst case 13.38 to 13.57 V: nominal inside, WORST CASE outside the window 13.4 to 13.6 V (window of the first issue of this file (a76593e), kept, not widened. PWR-017 says 'hold at about 13.5 V' and gives no tolerance; calcs/charger_bq25756.md section 1 worst case 13.385 to 13.579 V). bq25756.md 5.1: VFB 1.536 V +/-0.5 % for TJ 0 to 85 C (p.8; +/-0.7 % over -40 to 125 C is NOT used here), eq. 10 (p.60), RFBG 33 ohm typ / 55 max (p.8, p.61); pin table rows 11 FBG, 12 FB (p.4): divider from the battery terminals, bottom to FBG. calcs/charger_bq25756.md section 1
+FAIL R4 [design] charger absorb voltage (Q105 on): nominal 14.21 V, worst case 14.1 to 14.31 V: nominal inside, WORST CASE outside the window 14.2 to 14.4 V (requirements.json PWR-002: 'FB divider gives 14.2 to 14.4 V +/-0.5%'). as the hold entry; the switched leg returns to GND through Q105, not to FBG (DECISIONS D-016 F12). Q105 on-resistance (5 ohm max, nx138bk.md) is not in the equation
+FAIL R4 [design] charge current ceiling, default (Q106 off): nominal 2.212 A, worst case 2.103 to 2.324 A: the calc states 3.03 A (+/-0.0303); the netlist values do not reproduce it. bq25756.md 5.2: KICHG 48 / 50 / 52 A x kohm (p.8), eq. 4 ICHG_MAX = KICHG / RICHG (p.24); pin table row 9 (p.4): resistor to PGND
+FAIL R4 [design] charge current ceiling, Q106 on: leg 'r2': R115 is not fitted
+FAIL R4 [design] Pi 5 V buck output (TPS56837 FB): nominal 5.163 V, worst case 5.077 to 5.25 V: nominal inside, WORST CASE outside the window 4.998 to 5.202 V (requirements.json PWR-007: 'Pi 5 V rail 5.1 V +/-2%'. calcs/pi_rail.md section 3 chose 5.160 V on purpose for the harness drop (buck output 5.074 to 5.247 V): the requirement's window is used here as instructed, so the worst case is expected to FAIL until the owner rules). tps56837.md: VFB 0.591 / 0.6 / 0.609 V over -40 to 150 C (p.5), pin table row 2 FB (p.3); R5 49.9 ohm between VOUT and the top of the divider (p.18) is in the chain. calcs/pi_rail.md section 3 option D
+FAIL R6f [design] C101 (15 uF 20% 100 V polymer, 8 x 11.9 mm) on PV_POS: clamp level 87.1 V = 87 % of 100 V, limit 80 % (non-ceramic at worst case, ground truth 16.1; 7 item 3 asks rating >= 1.25 x worst case = 109 V). The owner may accept it through rules.yaml accepted_open
+FAIL R6f [design] C102 (15 uF 20% 100 V polymer, 8 x 11.9 mm) on PV_POS: clamp level 87.1 V = 87 % of 100 V, limit 80 % (non-ceramic at worst case, ground truth 16.1; 7 item 3 asks rating >= 1.25 x worst case = 109 V). The owner may accept it through rules.yaml accepted_open
+FAIL R6f [design] C103 (15 uF 20% 100 V polymer, 8 x 11.9 mm) on PV_POS: clamp level 87.1 V = 87 % of 100 V, limit 80 % (non-ceramic at worst case, ground truth 16.1; 7 item 3 asks rating >= 1.25 x worst case = 109 V). The owner may accept it through rules.yaml accepted_open
+FAIL R6f [design] C104 (15 uF 20% 100 V polymer, 8 x 11.9 mm) on CHG_VIN: clamp level 87.1 V = 87 % of 100 V, limit 80 % (non-ceramic at worst case, ground truth 16.1; 7 item 3 asks rating >= 1.25 x worst case = 109 V). The owner may accept it through rules.yaml accepted_open
+FAIL R6f [design] C105 (15 uF 20% 100 V polymer, 8 x 11.9 mm) on CHG_VIN: clamp level 87.1 V = 87 % of 100 V, limit 80 % (non-ceramic at worst case, ground truth 16.1; 7 item 3 asks rating >= 1.25 x worst case = 109 V). The owner may accept it through rules.yaml accepted_open
+FAIL R6f [design] C106 (15 uF 20% 100 V polymer, 8 x 11.9 mm) on CHG_VIN: clamp level 87.1 V = 87 % of 100 V, limit 80 % (non-ceramic at worst case, ground truth 16.1; 7 item 3 asks rating >= 1.25 x worst case = 109 V). The owner may accept it through rules.yaml accepted_open
+FAIL R6f [design] C107 (15 uF 20% 100 V polymer, 8 x 11.9 mm) on CHG_VIN: clamp level 87.1 V = 87 % of 100 V, limit 80 % (non-ceramic at worst case, ground truth 16.1; 7 item 3 asks rating >= 1.25 x worst case = 109 V). The owner may accept it through rules.yaml accepted_open
+FAIL R6a [design] C108 (4.7 uF 10% 100 V X7S 1210) on CHG_VIN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C109 (4.7 uF 10% 100 V X7S 1210) on CHG_VIN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C110 (4.7 uF 10% 100 V X7S 1210) on CHG_VIN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C111 (4.7 uF 10% 100 V X7S 1210) on CHG_VIN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C112 (100 nF 10% 100 V X7R 0603) on CHG_VIN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C113 (1 uF 10% 100 V X7R 0805) on PV_POS: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C114 (100 nF 10% 100 V X7R 0603) on PV_POS: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C116 (100 nF 10% 100 V X7R 0603) on CHG_ACP: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C117 (100 nF 10% 100 V X7R 0603) on CHG_ACN: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C132 (DNP footprint) (33 pF 100 V C0G 0603, placeholder value) on CHG_SNB1: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R6a [design] C136 (DNP footprint) (2.2 uF 10% 100 V X7R 1210) on CHG_VIN_DAMP: steady state 52 V = 52 % of 100 V, limit 50 % (ceramic, ground truth 16.1)
+FAIL R8 [data] F201: the part choice is marked 'STILL OPEN FOR DECISION' (0451010.MRL)
+FAIL R8 [data] J1001: no LCSC number (lcsc: TBD) (Molex 43045-2001)
+FAIL R8 [data] J201: no LCSC number (lcsc: TBD) (Molex 39-30-1060)
+FAIL R8 [data] R1701: value is TBD (LED anode feed resistor from PI_3V3 (V6; was +3V3_)
+FAIL R8 [data] R1702: value is TBD (LED series resistor footprint, cathode to FET drai)
+FAIL R15 [design] battery bus from the charger output: rail VBAT_SYS has no fitted path from its source R102.2 (CHG_BAT) in the default build. Reached: CHG_BAT, CHG_BUS, CHG_OUT. Parts on the way that do not pass: JP103 (not fitted), JP104 (not fitted). B01_charger.yaml JP101 role ('CHG_BAT to VBAT_SYS, FITTED by default', REL-006); PWR-004; bq25756.md Fig 7-1 (p.59): battery side of RBAT_SNS
+FAIL R18 [design] J1201 on SL_OUT: 10.4 A typed on the net over 1 circuit(s) = 10.40 A per circuit = 124 % of the derated figure 8.40 A (10.5 A x 0.8; ground truth 16.1, INT-003). connectors.md line 171: HCS wire-to-board, 18 AWG, 2 circuit: 10.5 A (HCS-PS p.9); B12_starlink.yaml J1201 note (lead: 18 AWG). The net's 10.4 A is the breaker maximum; the design load is 5.00 A (calcs/starlink_direct.md 3.2)
+NOT COVERED (no sourced expectation; see rules.yaml not_covered):
+   - V6: connector current for J201 (PV, 39-30-1060: no line for HCS 16 AWG in a 6-circuit housing in connectors.md; the block's '10 A' cites D-014 only), J301 and J321 (39-30-1040 on 18 AWG leads: only the 16 AWG 4-circuit figure is on file, connectors.md line 236)
+   - V6: timing parts: TPS56837 soft start C1012, BTG7016A sense filter C1204 (no timing row written); the BTG7016A trip and I2t levels are held as resistor values only (drift guards), not computed from the equations of btg7016a-1epw.md p.40, p.55
+   - V6: TPS56837 MODE resistor R1001 (value check not written); the EN threshold extremes the datasheet does not give (rising minimum, falling maximum) and the Ip / Ih spread (typical only): the R4 rows use typ as the missing bound
+   - V6: pack isolation with one failed part (a shorted diode FET or a gate stuck high: critic 2026-12-02 pack_isolation_a2 H1; a body diode killed by a reversed pack, calcs/reversed_pack_v6.md), leakage between packs (no figure), the charger on a rail with no battery (critic H3)
+   - V6: the Pi GPIO default pull after reset (NOT ON FILE): R2 takes every line as pulled up (93.6 uA bound); whether a halted Pi's pads stay unpowered is from raspberry_pi_5_power.md section 6 (POWER_OFF_ON_HALT=1 only)
+   - V6: the reversed-pack event (fuse against crowbar TVS, D107 and the charge-FET body diode): calcs/reversed_pack_v6.md owns it; no rule
+   - Connector identity against the mix-up rule (INT-004: J401, J431 and J1201 are one part; critic H2), connector voltage rating, plating, terminal part numbers
+   - Fuse voltage rating, interrupting rating and the fuse against what is behind it (F301 hot against the Starlink breaker maximum plus the Pi: critic H1; that table is asked of calcs/starlink_direct.md)
+   - Whether a fallback works once used: the external charger on TP112 / TP203 (critic C1, STOP note), the TS option A levels with D105 below its knee (critic M2), the dish on the force-on jumper with no low-battery cut (critic M7)
+   - TVS parts (stand-off, clamp) against the pins behind them: calcs/pv_input.md, battery_side.md and derating.py own them; R22 covers zeners only
+   - Protection parts not named in default_build (the list there is what the block notes call out; a protection part missing from both the netlist and that list is not seen)
+   - I2C pull-up value range on the Pi link (no sourced limit read; only bus A and the ID bus have one)
+   - Port over-current trip in amps (INA186 gain and reference tolerance not read from a datasheet note for this rule; only the two threshold voltages are checked)
+   - A lower limit for the always-on 3.3 V rail, and the +/-0.7 % VFB figure for junctions outside 0 to 85 C
+   - Which Pi GPIO carries heartbeat and shutdown request ('not decided' in B10_pi.yaml)
+   - Ideal-diode capacitors per controller: R9 holds the named capacitor on the right net with its minimum value, not its distance from the controller (placement); FET ratings and the EN resistor value below 10 k
+   - A3R2: the A2 NTC comparator's trip and release temperatures with its feedback resistors, the one-shot's on-time limits, the default-off levels of the P-channel bypass gates, the residual 4.7 k path of an A stage after a detected fault: computed in calcs/pack_isolation_a3.md revision 2 from the netlist's values, not by a rule here (R4 / R12 / R20 hold the taps, the divider copy, the topology and the time constant). KICHG at 22.6 k is NOT VERIFIED (bq25756.md p.8)
+KNOWN LIMITS of this script:
+   - no placement: decoupling is checked for presence in the block, not for the 2 mm distance (R9)
+   - no DC-bias derating of ceramics; no rating check on FETs, diodes, TVS, resistors, inductors; no fuse voltage or interrupting rating; no connector voltage; no temperature. Covered: capacitor voltage (R6), connector current for the LISTED connectors (R18), fuse value (R19), zener voltage against a pin limit (R22)
+   - DC solve (R2, R7) sees resistors, 0 ohm parts, links and fuses; diodes, FETs and IC outputs are open; a level driven by an IC is not modelled
+   - sequential logic is not evaluated: the power-up state of the port latches rests on the supervisor (R2)
+   - R4 'nominal only' entries have no spread; the TS entries rest on an ASSUMED NTC (B3380)
+   - R11 uses declared net levels; bidirectional TVS parts have no orientation
+   - R12 checks the listed relations, not every pin of every IC (that is the 20.1 pin audit)
+   - entries marked 'block file only: NOT independently sourced' guard against drift only
+   - R15 is a connectivity walk: a FET or diode listed as a pass part counts when fitted, whatever its gate does; power nets outside the rail table need no source
+   - R16 / R17 hold the default build and the fallback wiring where the block notes put them: they do not show that a fallback works (the external-charger landing is under a STOP note, critic C1)
+   - R18 uses the current typed on the net (`i`); R20 is nominal only; R21 sees A / K diodes only, not what an IC output or a 2-pin TVS puts on a logic net
+   - rules.yaml and the block files have one author: an expectation taken from a block note or from that author's DECISIONS entry cannot catch a wrong first choice
+   - R23 walks the default build only: one shorted diode FET or one gate stuck high breaks the pack-isolation guarantee and is not modelled (critic 2026-12-02 pack_isolation_a2 H1); leakage (uA pin currents) is not walked; the inside of an IC is what its row in rules.yaml pack_isolation classified says (a wrong row is not caught; the BQ25756 row rests on pin types); a part with three or more pins on no net that can feed a pack has no row and is not walked; packs are recognised by the connector's role text
+   - pad order of diodes and FETs is not a netlist property: netlist_diff.py compares it where the block note gives the datasheet pads, the 20.2 footprint audit owns the rest
+structural errors: 0
+rule failures: 30 {'R4': 5, 'R6': 18, 'R8': 5, 'R15': 1, 'R18': 1}
+by class: {'data': 5, 'design': 25}  accepted open: 0  not accepted: 30
+RESULT: FAIL
