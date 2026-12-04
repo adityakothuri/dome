@@ -47,6 +47,15 @@ VAR_U = "--U" in FLAGS or VAR_V                           # variant: two LF-H pa
 NAME = "kitW" if VAR_W else "kitV" if VAR_V else "kitU" if VAR_U else "kit"
 A_HALF = 115.8 if VAR_U else 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
 BRD_DEPTH = (50.0 if "--W" in FLAGS else 95.0 if "--V" in FLAGS else 94.0 if "--U" in FLAGS else 97.0)   # V: 95, the PCB session's FINAL (round 25, 3 Dec; 94 put post S5 on the battery monitor)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
+import os  # noqa: E402
+import board_layout as BLY  # noqa: E402
+BL = None                                        # --layout=<file> (or BOARD_LAYOUT): read D, posts, rests and the lid heat parts from the PCB session's floorplan file
+_lf = next((f.split("=", 1)[1] for f in FLAGS if f.startswith("--layout=")), os.environ.get("BOARD_LAYOUT"))
+if _lf and VAR_V and not VAR_W:
+    BL = BLY.load(_lf)
+    if BL["superseded"]:
+        raise SystemExit(f"{_lf} is marked superseded: {BL['superseded']}")
+    BRD_DEPTH = BL["D"]
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5 - (1.6 if (VAR_V and not VAR_W) else 0.0)   # V: 1.6 mm more at the bottom for the lid's hook lip (critic S1, 1 Dec)
 LIP = dict(root=1.9, land=2.3, gap=0.15)          # bottom wall 4.2 thick: the outer 1.9 carries a 45 degree lip over the lid's bevelled edge, the inner 2.3 is the gasket land
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
@@ -134,6 +143,9 @@ if VAR_U:                                        # provisional pattern for the U
         BRD_SCREWS = [_B(*q) for q in ((179.7, 44.5), (-5.0, 66.0), (170.5, BRD_DEPTH - 14.0), (40.0, BRD_DEPTH - 3.5), (122.75, 91.75), (87.0, BRD_DEPTH - 3.5), (-12.5, -56.5),
                                        (23.5, -56.5), (150.5, -56.5), (186.5, -56.5), (66.3, 33.0), (183.5, -8.0), (105.09, 29.5), (14.2, 14.0))]
         BRD_RESTS = [_B(*q) for q in ((128.34, 20.25), (141.6, 28.25), (-4.71, -10.75))]
+        if BL:                                   # from the PCB session's file, not typed in
+            BRD_SCREWS = [(x, y) for _, x, y in BL["posts"]]
+            BRD_RESTS = [(x, y) for _, x, y in BL["rests"]]
 # PCB session FINAL headers (courtyards, Xb0, Xb1, Yb0, Yb1). Lower edge: plug from -Yb, mating face at Yb0. Pi harness J1001: plug from -Xb, face at Xb0. Small GH headers: top entry
 HDR = dict(dockR=(71.55, 77.95, 3.0, 25.25), star=(89.75, 98.61, 4.80, 22.05), bat1=(108.74, 119.0, 3.0, 25.25), bat2=(129.34, 139.6, 3.0, 25.25), dockL=(140.6, 147.0, 3.0, 25.25),
            pi=(151.5, 165.17, -51.5, -16.34), pv=(-12.21, 2.6, -24.75, 0.5))
@@ -582,6 +594,20 @@ def main():
         _pr = inner["pi_plug_room"].BoundingBox()
         check("Pi's own plug room beside its sockets (Ethernet and USB plugs must be right-angle and fit in it)", _pr.xmax - _pr.xmin >= 18.0, f"{_pr.xmax - _pr.xmin:.1f} mm long, x {_pr.xmin:.1f} to {_pr.xmax:.1f}; drawn plugs 17.8")
     inner.update({"board_" + k.split("__")[1]: v for k, v in brd.items()})
+    if BL:                                            # heat parts the board asks the lid for: machined 6061 blocks bonded to the lid's inside face, soft gap pad below each level
+        tb = BRD_D0 + 1.6
+        for hp in BL["heat"]:
+            blk, pads = None, []
+            for (x0, x1, y0, y1), clear, gap in hp["levels"]:
+                b_ = box(x0, x1, y0, y1, tb + clear, A_IN)
+                blk = b_ if blk is None else blk.fuse(b_)
+                pads.append(box(x0, x1, y0, y1, tb + clear - gap, tb + clear))
+            blk = blk.clean()
+            pad = pads[0] if len(pads) == 1 else pads[0].cut(box(*hp["levels"][1][0][:4], tb, A_IN)).fuse(pads[1]).clean()
+            refs[f"alu__heat_{hp['name']}"] = blk
+            refs[f"pad__heat_{hp['name']}"] = pad
+            inner[f"heat_{hp['name']}"] = blk.fuse(pad)
+        check("lid heat blocks from the board's file (stepped FET blocks, inductor pedestals) drawn", bool(BL["heat"]), ", ".join(h["name"] for h in BL["heat"]))
     cab = {}
     if VAR_V and not VAR_W:
         cab = KR.cables_u4(dict(t=BRD_D0 + 1.6, ylow=BRD["y"][0], a_half=A_HALF, wall=WALL, port_d=PORT_D, port_y=PORT_Y, port_l=PORT_L, dock=(DOCK["y"][0], DOCK["y"][1], DOCK["d"]),
