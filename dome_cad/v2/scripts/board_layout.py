@@ -48,6 +48,8 @@ def load(path, extra_pedestals=("L1001",)):
     for i, pd in enumerate(lay.get("pedestals", [])):
         out["heat"].append(dict(name=f"pedestal_{i}", levels=[(_rect(pd), pd["clear"], 1.0)]))
     for ref in extra_pedestals:                               # optional (board session, 3 Dec: helps L1001, its one accepted over-limit case)
+        if any(ref in json.dumps(pd) for pd in lay.get("pedestals", [])):
+            continue                                          # the file carries it (board session, 4 Dec): read, never computed
         p = part_rect(lay, ref)
         if p:
             x0, x1, y0, y1 = p["rect"]
