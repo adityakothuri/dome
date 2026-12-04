@@ -27,16 +27,16 @@ components:
   # --- power switch: tps2553.md section 2 pin table (SOT-23 DBV, p.4) and Figure 9-6 (p.23)
   U1401: {role: "AudioMoth VBUS switch, active-high enable, constant-current limit", part: TPS2553DBVR, lcsc: C55266, pins: 6,
           ds: state/datasheets/tps2553.md, note: "SOT-23 numbering only; the WSON pinout is different. Marking must read 2553, not 2552 (CONCERN 1)"}
-  C1401: {role: "U1401 IN bypass, at the pin (pin 1 row, p.4)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  C1401: {part: "CL05B104KO5NNNC", lcsc: C1525, sourcing: "D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 35415319", role: "U1401 IN bypass, at the pin (pin 1 row, p.4)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
   C1402: {part: CL21B106KOQNNNE, lcsc: C95841, role: "U1401 IN local bulk (input transients, p.21). My addition, not a datasheet value", value: "10 uF 16 V X7R 0805", pins: [1, 2], note: "M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Samsung CL21B106KOQNNNE (C95841), stock 194875. DC-bias at 5.25 V: maker curve NOT ON FILE, UNVERIFIED; the role is local input bulk with no datasheet minimum (my addition), so a low effective value is not a failure."}
-  R1401: {role: "U1401 current-limit resistor, about 0.5 A (see header)", value: "52.3k 1% 0402", pins: [1, 2],
+  R1401: {part: "0402WGF5232TCE", lcsc: C26982, sourcing: "D-059 (4 Dec 2026): ANTI-SULFUR NOT STOCKED at this value, standard part; state/stock/parts_d046.md, live JLC stock 552588", role: "U1401 current-limit resistor, about 0.5 A (see header)", value: "52.3k 1% 0402", pins: [1, 2],
           note: "at the ILIM pin, traces as short as possible (p.16, p.25)"}
-  R1402: {role: "AM_EN pull-down: port OFF with the Pi off, halted, booting or unplugged (AM_EN = Pi GPIO23 through J1001)", value: "4.7k 1% 0402", pins: [1, 2],
+  R1402: {part: "0402WGF4701TCE", lcsc: C25900, sourcing: "D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 13890176", role: "AM_EN pull-down: port OFF with the Pi off, halted, booting or unplugged (AM_EN = Pi GPIO23 through J1001)", value: "4.7k 1% 0402", pins: [1, 2],
           note: "4.7 k as every Pi line: against the Pi pad pull-up bound (37 k minimum, rpi5.md section 2) EN sits at 0.39 V, under the TPS2553 EN threshold minimum 0.66 V (tps2553.md section 5, p.6) [calc; rules.yaml max_pulldown_ohm]. Plain pull-down at the EN pin, no divider"}
   C1403: {role: "VBUS output capacitor, USB guidance >= 120 uF (p.23)", value: "150 uF 20% 10 V tantalum-polymer, 7343 (D3L) 2.8 mm high", part: 10TPB150ML, lcsc: C347536,
           pins: [P, N], ds: state/datasheets/10tpb150ml.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 6): Panasonic POSCAP 10TPB150ML, tantalum-polymer (no wet electrolyte, REL-003), 150 uF 20 %, 10 V rated and category voltage at 105 C, -55 to +105 C, 7.3 x 4.3 x 2.8 mm (size D3L), ESR 40 mohm, ripple 2.0 A at 100 kHz, leakage 150 uA max after 5 min (10tpb150ml.md, p.1). 5.3 V = 53 % of 10 V (80 % rule). The leakage flows only while U1401 is on. Endurance 2000 h at 105 C at rated voltage; no life formula in the sheet. Land pattern not in the sheet. JLC stock 1,577 (Extended)"}
-  C1404: {role: "VBUS output ceramic next to C1403 (p.25)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
-  R1404: {role: "VBUS bleed: the TPS2553 has no output discharge (CONCERN 3). My addition", value: "4.7k 1% 0603", pins: [1, 2],
+  C1404: {part: "CL05B104KO5NNNC", lcsc: C1525, sourcing: "D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 35415319", role: "VBUS output ceramic next to C1403 (p.25)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+  R1404: {part: "0603WAF4701T5E", lcsc: C23162, sourcing: "D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 16417010", role: "VBUS bleed: the TPS2553 has no output discharge (CONCERN 3). My addition", value: "4.7k 1% 0603", pins: [1, 2],
           note: "150 uF x 4.7 k = 0.7 s time constant; firmware holds AM_EN low for several seconds to power-cycle. Costs 1.1 mA while the port is on"}
   # --- ESD at the outside-facing connector (PRT-011)
   D1401: {role: "low-capacitance USB ESD array on AM_DP, AM_DM and AM_VBUS, at J1401", part: USBLC6-2SC6, lcsc: C7519,

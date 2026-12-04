@@ -17,7 +17,7 @@
 #   pin and a pull-up on J2, whose levels are not published. GPIO26 moved to the recovery timer's pet (B10); V6d: timer removed, GPIO26 unused.
 # ESD on the button lines: OPEN (D-030). The PESD5V0S1BL (pesd5v0s1bl.md section 5, Table 6 p.4) stands off 5 V (VRWM), breaks down at
 #   5.5 V min, leaks up to 100 nA at 5 V and adds up to 45 pF. Whether that disturbs J2 depends on the J2 pad voltage to GND and its
-#   pull-up, neither published: it cannot be shown safe. D1701 / D1704 are footprints, NOT FITTED (default_build), until the bench check
+#   pull-up, neither published: it cannot be shown safe. D-057 (4 Dec 2026): D1701 / D1704 are now FITTED by default; the bench check
 #   above shows both J2 pads at or under 5 V to GND and a pull-up stiff enough that 100 nA (more when hot) is far from a press.
 #   Recommendation: keep the footprints; fit both if the bench shows that, else leave them out (the J2 lines stay inside the box; the
 #   button's sealed body is the barrier to the outside).
@@ -41,14 +41,14 @@ components:
   R1702: {role: "LED series resistor footprint, cathode to FET drain", value: "TBD pending the button's datasheet (may be 0 ohm), 0603", pins: [1, 2]}
   Q1701: {role: "LED ring low-side switch", part: NX138BKVL, lcsc: C551589, value: "60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)", pins: [D, G, S], ds: state/datasheets/nx138bk.md,
           note: "D-016 F10 / F-36: replaces 2N7002 (not specified at a 3.3 V gate). Pins 1 G, 2 S, 3 D (nx138bk.md section 2, DS p.2). Threshold about 1.65 V max at -40 C against a 2.62 V minimum drive. About 20 mA: 0.1 V drop max at 25 C, about 0.145 V at 85 C, to count against the LED forward voltage (nx138bk.md concern 3)"}
-  R1703: {role: "BTN_LED gate pull-down: LED OFF with the Pi off, halted, booting or unplugged (Pi GPIO13)", value: "4.7k 1% 0402", pins: [1, 2],
-          note: "4.7 k as every Pi line: against the Pi pad pull-up bound (37 k minimum, rpi5.md section 2) the gate sits at 0.39 V, under the NX138BK VGSth minimum 0.5 V (nx138bk.md section 5, p.7) [calc; rules.yaml max_pulldown_ohm]. Gate directly on the Pi line, no divider. Costs 0.7 mA from the Pi pin at 100 % PWM [calc: 3.3 V / 4.7 k]"}
+  R1703: {part: "0402WGF2201TCE", lcsc: C25879, sourcing: "D-059 (4 Dec 2026): Basic, live JLC 3.5 M", role: "BTN_LED gate pull-down: LED OFF with the Pi off, halted, booting or unplugged (Pi GPIO13)", value: "2.2k 1% 0402", pins: [1, 2],
+          note: "D-052 (4 Dec 2026, critic 2026-12-04_overnight_3 M7): 4.7 k -> 2.2 k: 0.194 V against the 37 k pad bound, under the NX138BK 0.33 V at 85 C (nx138bk.md Fig. 12 p.9); 1.5 mA from the Pi pin at 100 % PWM. Before: 4.7 k as every Pi line: against the Pi pad pull-up bound (37 k minimum, rpi5.md section 2) the gate sits at 0.39 V, under the NX138BK VGSth minimum 0.5 V (nx138bk.md section 5, p.7) [calc; rules.yaml max_pulldown_ohm]. Gate directly on the Pi line, no divider. Costs 0.7 mA from the Pi pin at 100 % PWM [calc: 3.3 V / 4.7 k]"}
   # --- ESD at the connector (PRT-012). Chosen with scripts/stock_q.py on 2026-11-29: C84374 Nexperia, stock 69,709
-  D1701: {role: "ESD diode footprint on PWRBTN_A (button contact 1, a J2 line), at J1701: NOT FITTED until the J2 bench check (V6c, D-030: OPEN)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md, dnp: true,
+  D1701: {role: "ESD diode footprint on PWRBTN_A (button contact 1, a J2 line), at J1701: FITTED by default (D-057, critic 2026-12-04_overnight_3 L4 / overnight_4 M5; ground truth 16.2: ESD on the button line). Day-one bench: measure both J2 pads to Pi GND; if either sits above 5.0 V remove this part (VRWM 5 V, VBR 5.5 V min, IRM 100 nA max at 5 V: pesd5v0s1bl.md Table 6 p.4)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md,
           note: "ds field: CRITIC 2026-11-29 revision M8. Pins 1 = K1, 2 = K2 (pesd5v0s1bl.md section 2, Table 2 p.2): two diodes back to back, bidirectional, no polarity. V6c: VRWM 5 V, VBR 5.5 V min, IRM 100 nA max at 5 V, Cd 45 pF max (Table 6 p.4) against a J2 pad voltage and pull-up that are NOT published (raspberry_pi_5_power.md section 9): cannot be shown not to disturb J2, so not fitted (block header). Same for D1704"}
   D1702: {role: "ESD diode on UI_LED_K, at J1701", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md}
   D1703: {role: "ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md}
-  D1704: {role: "ESD diode footprint on PWRBTN_B (button contact 2, a J2 line), at J1701: NOT FITTED until the J2 bench check (V6c, D-030: OPEN)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md, dnp: true,
+  D1704: {role: "ESD diode footprint on PWRBTN_B (button contact 2, a J2 line), at J1701: FITTED by default (D-057, critic 2026-12-04_overnight_3 L4 / overnight_4 M5; ground truth 16.2: ESD on the button line). Day-one bench: measure both J2 pads to Pi GND; if either sits above 5.0 V remove this part (VRWM 5 V, VBR 5.5 V min, IRM 100 nA max at 5 V: pesd5v0s1bl.md Table 6 p.4)", part: "PESD5V0S1BL,315", lcsc: C84374, pins: [1, 2], ds: state/datasheets/pesd5v0s1bl.md,
           note: "V6c: added as the second J2 line's footprint (circuit 4 was GND before); same part and reasons as D1701"}
 nets:
   # the Pi 3.3 V: LED anode feed only (V6c: the button pull-up R1705 is removed)

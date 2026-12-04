@@ -1340,8 +1340,11 @@ def _r23_core(c, T):
             why.append(f"VS capacitor {d['cvs']} must be fitted from the common-drain node {mid} to {R23_RETURN}")
         en, ren, tp = P("en"), d["ren"], d["en_tp"]
         r_on = [p for p in c.pins(ren) if c.net_of(p) == en] if en else []
-        if not en or len(r_on) != 1 or pins_on(en) != {f"{ctl}.{pm['en']}", f"{tp}.1", r_on[0]}:
-            why.append(f"EN net {en} must hold {ctl}.{pm['en']} (EN), one pin of {ren} and {tp}.1 only; it holds {', '.join(sorted(pins_on(en))) or 'nothing'}")
+        # D-050 (4 Dec 2026, logged in overnight/STATE.md): en_extra = the driver pins allowed on EN, exactly these (as the ideal_diodes rows):
+        # the A-pack enables carry the two open-drain outputs of their temperature window comparator and its two feedback resistors
+        extra = {str(x) for x in d.get("en_extra") or []}
+        if not en or len(r_on) != 1 or pins_on(en) != {f"{ctl}.{pm['en']}", f"{tp}.1", r_on[0]} | extra:
+            why.append(f"EN net {en} must hold {ctl}.{pm['en']} (EN), one pin of {ren} and {tp}.1{' and ' + ', '.join(sorted(extra)) if extra else ''} only; it holds {', '.join(sorted(pins_on(en))) or 'nothing'}")
         elif not c.fitted(ren) or c.other_net(ren, en) != c.node(d["en_from"]):
             why.append(f"EN resistor {ren} must be fitted from EN to {d['en_from']}; it goes to {c.other_net(ren, en)}")
         extra = pin_names(ctl) - set(pm.values())
@@ -1587,7 +1590,7 @@ def _r23_mutations(T):
                 add(f"field {f} deleted from the row of {d.get('fet')}", lambda t, i=i, f=f: t["ideal_diodes"][i].pop(f))
     for i, d in enumerate(T.get("ideal_diode_switches") or []):
         add(f"switch row {d.get('ctrl')} deleted", lambda t, i=i: t["ideal_diode_switches"].pop(i))
-        for f in ("ccap", "cvs", "ren", "model"):
+        for f in ("ccap", "cvs", "ren", "model", "en_extra"):
             if f in d:
                 add(f"field {f} deleted from the switch row of {d.get('ctrl')}", lambda t, i=i, f=f: t["ideal_diode_switches"][i].pop(f))
     add("controller model deleted", lambda t: t.pop("controller", None))
