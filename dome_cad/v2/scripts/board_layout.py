@@ -25,11 +25,13 @@ def part_rect(lay, ref):
         f = PCB / "modules" / f"{m['module']}.json"
         if not f.exists():
             continue
-        for p in json.loads(f.read_text()).get("parts", []):
+        md = json.loads(f.read_text())
+        for p in md.get("parts", []):
             if p.get("ref") == ref:
                 if m.get("rot", 0) != 0 or p.get("rot", 0) != 0 or m.get("mirror"):
                     return None
-                cx, cy = m["xb"] + p["x"], m["yb"] + p["y"]
+                # module x runs against Xb (board session, 4 Dec: L1001 is at Xb 173.3 = 166 + 22.38 - 15.05, not 166 + 15.05)
+                cx, cy = m["xb"] + md["bounding_box"]["w"] - p["x"], m["yb"] + p["y"]
                 w, l = p["w"], p["l"]
                 return dict(rect=_rect(dict(xb0=cx - w / 2, yb0=cy - l / 2, xb1=cx + w / 2, yb1=cy + l / 2)), h=p["h"], part=p["part"])
     return None
