@@ -118,10 +118,11 @@ LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (1
 A_FACET = 22.0                                   # plan facet on A's top corners (V)
 # kickstand (V): a plate on A's back between the two wings, on two Southco E6-10-224R-50 constant-torque hinges (the TEDx hinge, as measured 18 Nov:
 # each leaf 37.8 wide with two holes 17.8 apart, hole rows 14 from the axis, flat back, 10 mm barrel wholly on the other face, axis 5.0 above the mounting face)
-STAND = dict(hx=80.0, leaf_w=37.8, leaf_len=20.0, leaf_t=3.0, hole_dx=8.9, row=14.0, barrel_r=5.0, axis_h=5.0, t=6.0, block_t=10.0, web=10.5, plate_top=-60.0, rail_w=40.0, bottom_gap=2.0, open_deg=100.0)   # TEDx layout: plate low on A's back, a rail up each side to its hinge
+STAND = dict(hx=80.0, leaf_w=37.8, leaf_len=20.0, leaf_t=3.0, hole_dx=8.9, row=14.0, barrel_r=5.0, axis_h=5.0, t=6.0, block_t=10.0, web=10.5, plate_top=-60.0, rail_w=40.0, bottom_gap=2.0, open_deg=100.0, spacer=5.0)   # TEDx layout: plate low on A's back, a rail up each side to its hinge
 # wing pack (V): BatterySpace product 266, 12.8 V 6.6 Ah 84 Wh, 16 A, 140 x 56 x 65, 816 g (vendor page, 30 Nov); no tolerance stated: 1.5 mm oversize assumed on each size
 WPACK = dict(across=56.0, along=140.0, deep=65.0, tol=0.75, wh=84.48)
 Y_AX = (Y_TOP - WALL - 8.4 + 4.4) - STAND["row"]   # the fixed leaves' screws go through the lid into bosses on A's top wall
+SFA = A_TOP + (STAND["spacer"] if (VAR_V and not VAR_W) else 0.0)   # face the hinges' fixed leaves sit on
 HINGE_X = [sg * (STAND["hx"] + dx) for sg in (1, -1) for dx in (-STAND["hole_dx"], STAND["hole_dx"])]
 if VAR_U:                                        # no posts in the bays (the legs are there): side bosses instead; top bosses provisional
     LID_SCREWS = ([(56.8, "top"), (-56.8, "top")] + [(x, "hinge") for x in HINGE_X] if VAR_V else [(A_HALF - 14.6, "top"), (-(A_HALF - 14.6), "top"), (-40.0, "top"), (40.0, "top")]) + [(sg * (A_HALF - 6.4), yy, "side") for sg in (1, -1) for yy in ((-62.0, -92.5) if VAR_W else (-40.0, -92.5) if VAR_V else (-46.0, -92.0))]     # the right-hand boss at y -40 is back: the PV plug moved to the right leg's top edge (1 Dec)
@@ -342,7 +343,7 @@ def main():
         if kind == "hinge":                                           # M4 insert in the boss, plain 4.5 hole in the lid, button head on the hinge leaf
             hinge_holes.append((x, y))                                # cut after the loop: the second boss block of a pair used to fill the first one's hole
             lid = lid.cut(cyl((x, y, A_IN - 1), (0, 0, 1), 2.25, LID_T + 2))
-            fix[f"screw_hinge_{len(fix)}"] = cyl((x, y, A_TOP + STAND["leaf_t"]), (0, 0, 1), 3.8, 2.2).fuse(cyl((x, y, A_TOP + STAND["leaf_t"]), (0, 0, -1), 2.0, STAND["leaf_t"] + LID_T + GASKET + 5.0))
+            fix[f"screw_hinge_{len(fix)}"] = cyl((x, y, SFA + STAND["leaf_t"]), (0, 0, 1), 3.8, 2.2).fuse(cyl((x, y, SFA + STAND["leaf_t"]), (0, 0, -1), 2.0, STAND["leaf_t"] + STAND["spacer"] + LID_T + GASKET + 5.0))   # through the leaf and its spacer
             continue
         lid_holes.append((x, y))
     for (x, y) in hinge_holes:
@@ -491,7 +492,7 @@ def main():
     stand, hinge, poses, capbar = None, {}, {}, None
     if VAR_V:
         S = STAND
-        fa = A_TOP
+        fa = SFA                                                       # fixed leaves stand on 5 mm spacers: the folded plate is 8 mm off the lid, an open chimney for the lid's heat (Adi, 3 Dec)
         zb, zp = fa + S["leaf_t"], fa + S["leaf_t"] + S["t"]
         axd = fa + S["axis_h"]
         hw = A_HALF - 0.6
@@ -514,12 +515,13 @@ def main():
             xl0, xl1 = sg * S["hx"] - S["leaf_w"] / 2, sg * S["hx"] + S["leaf_w"] / 2
             n = "L" if sg > 0 else "R"
             hinge[f"black__hinge_fixed_{n}"] = box(xl0, xl1, Y_AX + 4.0, Y_AX + S["leaf_len"], fa, fa + S["leaf_t"]).fuse(cyl((xl0, Y_AX, axd), (1, 0, 0), S["barrel_r"], S["leaf_w"]))
+            hinge[f"alu__hinge_spacer_{n}"] = box(xl0, xl1, Y_AX, Y_AX + S["leaf_len"], A_TOP, fa)                                # 5 mm aluminium spacer under the fixed leaf (cut, two 4.5 holes)
             hinge[f"black__hinge_moving_{n}"] = box(xl0, xl1, Y_AX - S["leaf_len"], Y_AX - 4.0, fa, fa + S["leaf_t"])
         plate = plate.cut(tri_prism((-300, y_bot + 2.0, zp), (-300, y_bot - 5, zp + 5), (-300, y_bot - 5, zp - 7), (600, 0, 0)))                     # 2 mm chamfer on the foot edge
         plate = plate.cut(tri_prism((-300, y_pt - 2.0, zp), (-300, y_pt + 5, zp + 5), (-300, y_pt + 5, zp - 7), (600, 0, 0)).cut(box(-(S["hx"] + S["rail_w"] / 2), -(S["hx"] - S["rail_w"] / 2), -400, 400, -100, 200)).cut(box(S["hx"] - S["rail_w"] / 2, S["hx"] + S["rail_w"] / 2, -400, 400, -100, 200)))   # and on the plate's top edge between and outside the rails
         for q in (fix[k] for k in list(fix) if k.startswith("screw_hinge_")):
             for k in list(hinge):
-                if "fixed" in k:
+                if "fixed" in k or "spacer" in k:
                     hinge[k] = hinge[k].cut(q)
         try:
             from svg_logo import logo_cutter
@@ -538,7 +540,7 @@ def main():
         ax0, ax1 = V(0, Y_AX, axd), V(1, Y_AX, axd)
         sense = 1 if stand.rotate(ax0, ax1, 90.0).BoundingBox().zmax > stand.BoundingBox().zmax + 50 else -1
         swing = lambda sld, deg: sld.rotate(ax0, ax1, sense * deg)
-        fixedparts = [lid, base] + [h for k, h in hinge.items() if "fixed" in k]
+        fixedparts = [lid, base] + [h for k, h in hinge.items() if "fixed" in k or "spacer" in k]
         v = sum(BA.vol_common(stand, q) for q in fixedparts)
         check("kickstand folded: clear of the lid, the base and the hinges", v < 0.05, f"{v:.2f} mm3")
         sw = [(deg, round(sum(BA.vol_common(swing(stand, deg), q) for q in fixedparts), 1)) for deg in (15.0, 30.0, 60.0, 90.0, S["open_deg"], 115.0)]
@@ -546,7 +548,7 @@ def main():
         moving = {k: v for k, v in hinge.items() if "moving" in k}
         opened = {"lid__pose_stand_open": swing(stand, S["open_deg"])}
         opened.update({k.replace("__", "__pose_open_"): swing(v, S["open_deg"]) for k, v in {**moving, **poses}.items()})
-        refs.update({k: v for k, v in hinge.items() if "fixed" in k})
+        refs.update({k: v for k, v in hinge.items() if "fixed" in k or "spacer" in k})
         refs.update({k.replace("__", "__standpart_"): v for k, v in {**moving, **poses}.items()})
         import math
         foot = swing(box(-1, 1, y_bot, y_bot + 0.1, zp - 0.1, zp), S["open_deg"]).Center()
@@ -812,12 +814,12 @@ def main():
         v = sum(BA.vol_common(stand, q) for q in (shellL, wlidL, shellL.mirror("YZ"), wlidL.mirror("YZ")))
         wing_back = WING_INFO["back"]
         ang = math.degrees(math.atan2(STAND_FOOT[1] - wing_back, STAND_FOOT[0] - Y_BOT))
-        STAND_INFO = dict(axis_y=round(Y_AX, 2), axis_d=round(A_TOP + STAND["axis_h"], 2), open_deg=STAND["open_deg"], dish_to_ground_deg=round(ang, 1), foot=[round(STAND_FOOT[0], 1), round(STAND_FOOT[1], 1)],
-                          stand_cm3=round(stand.Volume() / 1000, 1), folded_proud_of_wings=round(A_TOP + STAND["leaf_t"] + STAND["t"] - wing_back, 2))
+        STAND_INFO = dict(axis_y=round(Y_AX, 2), axis_d=round(SFA + STAND["axis_h"], 2), open_deg=STAND["open_deg"], dish_to_ground_deg=round(ang, 1), foot=[round(STAND_FOOT[0], 1), round(STAND_FOOT[1], 1)],
+                          stand_cm3=round(stand.Volume() / 1000, 1), folded_proud_of_wings=round(SFA + STAND["leaf_t"] + STAND["t"] - wing_back, 2), lid_gap=round(STAND["spacer"] + STAND["leaf_t"], 1))
         # ---- loads on the stand and the wings (hand statics from estimated masses; no FEA)
         g = 9.81
         mass = dict(dish=1.10, A=0.27 + 0.24 + 1.00 + 0.12 + 0.15 + 0.15, wing=0.15 + 0.816 + 0.05, stand=round(stand.Volume() * 1.07e-6, 2) + 0.12)     # kg: A = base + aluminium lid + two packs + Pi stack + board + small parts
-        com = dict(dish=(0.0, -4.0), A=((Y_TOP + Y_BOT) / 2 - 25.0, 27.0), wing=(Y_BOT + 80.0, (WING_INFO["front"] + wing_back) / 2), stand=((Y_AX + STAND_FOOT[0]) / 2, (A_TOP + STAND_FOOT[1]) / 2))
+        com = dict(dish=(0.0, -4.0), A=((Y_TOP + Y_BOT) / 2 - 25.0, 27.0), wing=(Y_BOT + 80.0, (WING_INFO["front"] + wing_back) / 2), stand=((Y_AX + STAND_FOOT[0]) / 2, (SFA + STAND_FOOT[1]) / 2))
         mt = mass["dish"] + mass["A"] + 2 * mass["wing"] + mass["stand"]
         cy = (mass["dish"] * com["dish"][0] + mass["A"] * com["A"][0] + 2 * mass["wing"] * com["wing"][0] + mass["stand"] * com["stand"][0]) / mt
         cd = (mass["dish"] * com["dish"][1] + mass["A"] * com["A"][1] + 2 * mass["wing"] * com["wing"][1] + mass["stand"] * com["stand"][1]) / mt
@@ -825,7 +827,7 @@ def main():
         gl = math.hypot(Fp[0] - Wp[0], Fp[1] - Wp[1])
         ux, uy = (Fp[0] - Wp[0]) / gl, (Fp[1] - Wp[1]) / gl                    # along the ground, from the wings' corner to the foot
         along = lambda q: (q[0] - Wp[0]) * ux + (q[1] - Wp[1]) * uy
-        s_c, s_h = along((cy, cd)), along((Y_AX, A_TOP + STAND["axis_h"]))
+        s_c, s_h = along((cy, cd)), along((Y_AX, SFA + STAND["axis_h"]))
         r_foot = mt * g * s_c / gl
         torque = r_foot * abs(gl - s_h) / 1000.0
         LOADS = dict(mass_kg=round(mt, 2), com_from_wing_corner_mm=round(s_c, 1), base_mm=round(gl, 1), foot_reaction_N=round(r_foot, 1), hinge_torque_total_Nm=round(torque, 2), hinge_rating_Nm_each=1.6,
@@ -845,7 +847,7 @@ def main():
         gla = math.hypot(Fp[0] - Ap[0], Fp[1] - Ap[1])
         uxa, uya = (Fp[0] - Ap[0]) / gla, (Fp[1] - Ap[1]) / gla
         sca = (cya - Ap[0]) * uxa + (cda - Ap[1]) * uya
-        sha = (Y_AX - Ap[0]) * uxa + (A_TOP + STAND["axis_h"] - Ap[1]) * uya
+        sha = (Y_AX - Ap[0]) * uxa + (SFA + STAND["axis_h"] - Ap[1]) * uya
         ra = ma * g * sca / gla
         ALONE = dict(mass_kg=round(ma, 2), dish_to_ground_deg=round(math.degrees(math.atan2(Fp[1] - Ap[1], Fp[0] - Ap[0])), 1), hinge_safety=round(2 * 1.6 / max(ra * abs(gla - sha) / 1000.0, 1e-6), 2),
                      tip_margin_front_mm=round(sca, 1), tip_margin_back_mm=round(gla - sca, 1))
