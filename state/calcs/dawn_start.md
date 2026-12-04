@@ -58,3 +58,6 @@ Answers critic 2026-12-04_overnight_1 H4 (and H2 item 1). Page numbers are `refs
 3. Pin-only mode at 22.6 k, 10.50 k and 6.84 k: measure ceiling, ITERM and precharge (KICHG not specified at 22.6 k / 10.5 k).
 4. ICHG_REG step response; MPPT sweep with ICHG_REG capped (freeze rule of ARCHITECTURE_V7).
 5. Unpowered charger on a 3.3 V bus with 1.8 k pull-ups, through a TCA9517A: bus levels (D-051).
+6. **(D-064 / D-065, solar audit H1 / M2, added 4 Dec 2026)** ACUV and the floor with the new divider (130 k / 26.1 k): ramp VAC down from 36 V to 7 V with a 14 V battery load; the charger must regulate at the 8.86 to 9.07 V floor (boost mode) and stop under 8.10 to 8.21 V; restart at 8.47 to 8.58 V. With VAC_DPM = 8.84 V and EN_MPPT = 1, a full sweep must find a peak at 10 V (supply with a series resistor standing in for one shaded panel on 80 m).
+7. **(M2)** Loop with MPPT sweeps: log MPPT_STAT and the four path readings at 10 ms through a full sweep (expect every path near zero during the HIZ step, p.29 to p.30); confirm that the firmware's dock-line and ICHG_A_EN rules hold through it. Loop with a dish-like 4 A load drawn through one dock node: ICHG_REG must settle without limit cycling.
+8. **(D-065)** ICHG pin ceilings in each state: 22.6 k alone, R114 || 9.76 k (any dock), R114 || 13.5 k (A pair): KICHG at 8.45 k and 6.82 k.

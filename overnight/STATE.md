@@ -1039,3 +1039,15 @@ FAIL line and none of them in the unseeded line).
 ### Generator / modules (not checker rules, listed because they decide what the checker sees)
 - `scripts/build_modules_v8.py` writes *_v8 module files (v7 untouched). It fixes the modlib quirk for C0603 that build_modules_v7 fixed for R0603
   (every 0603 capacitor was poured at the 0402 courtyard); it accepts a cell height only if the built module passes `cluster_check.check_module`.
+
+## Rule changes for Adi to review (4 Dec, D-062 to D-067: solar audit fixes, `CRITIC/2026-12-04_solar_audit_pre_floorplan_handoff.md`)
+All stricter or re-pointed; none relaxed, none deleted. Seeds in `overnight/checks/seed_faults_d062.txt`.
+- **NEW rule R29 (pv_tvs, D-067, audit H4):** every fitted diode across PV_POS-PV_NEG, PV_POS-GND or PV_NEG-GND needs a rating row for its part number (no row = FAIL); VRWM >= cold Voc 51.64 V; VBR min at -10 C (0.1 %/C ASSUMED) > the R4 ACOV worst-case maximum (line-to-line and PV_POS-GND) and > the cold Voc; VC under 85 V (charger) / 100 V (Q201) unless an accepted_vc row names that clamp (the 87.1 V line-to-line and PV_POS-GND rows point at PLAN exception 19, not signed); unidirectional parts with the cathode on the named net; at least 2 line-to-line, 1 PV_POS-GND, 1 across Q201. `intent_rules.py`: R4 now stores each set-point's worst case for R29 (`sp_results`).
+- **R4 new rows:** 'charger input-regulation floor' (window max 10.1 V, the shaded-panel-at-80 m case, D-064); 'ICHG pin ceiling, A pair alone' (window max 6.21 A = 2 x 90 % of the LF-H maximum, D-065). Re-pointed: ACUV / ACOV legs R109 alone (R161 removed), expects 8.15 / 53.15 V; the one-dock and both-dock rows replaced by 'any dock line high' (same 7.80 A window, plus same_net Q110.D = Q111.D).
+- **R2 (mcu_enable_nets):** SL_DEN row replaced by ICHG_A_EN (off below 0.33 V, NX138BK at 85 C); SL_SW_EN pin_source 25 -> 50 uA (DEN now on that line, its latch current ASSUMED equal to IN's).
+- **R5:** J1001 circuit 17 = ICHG_A_EN (was SL_DEN).
+- **R12 relations:** R163 row replaced by Q111.D on the shared node; new rows for R179, Q112 / Q113 / Q114 gates and chain, R1202 from the IN line (DEN = IN), and the capacitor split at R101 (C101 to C106 panel side, C107 converter side, D-066).
+- **R16 default_build:** D204, D205, D206 must be fitted.
+- **R23 en_extra:** Q112.G on A1_CHG_EN, Q113.G on A2_CHG_EN (the A-pair ICHG chain gates).
+- **R26 flex_caps:** the 4.7 uF 100 V X7S OPEN group (C108 to C111, C1209) closed: those positions carry GCJ soft parts now (D-063).
+- Seeds re-targeted (their parts changed): S02 (R1203 removed -> R1211 behind R1201), A09 (-> R180 removed), D47a (R162 9.76 k), S07c (R109 26.1 k).

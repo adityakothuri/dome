@@ -26,8 +26,8 @@ shared:
   # Pi GPIO lines on J1001 (V6). Each has its pull-down at the part it drives, so it reads low with the Pi off, halted, booting or unplugged.
   P1_CHG_EN:    {class: signal, v: 3.3, note: "Pi GPIO17 (J1001.1): high = dock 1 charge path (U407 LM74800, V7) on. Pull-down R429 2.7 k in B04"}
   P2_CHG_EN:    {class: signal, v: 3.3, note: "Pi GPIO27 (J1001.6): high = dock 2 charge path (U437 LM74800, V7) on. Pull-down R459 2.7 k in B04"}
-  SL_SW_EN:     {class: signal, v: 3.3, note: "Pi GPIO12 (J1001.7): Starlink switch IN through R1201 4.7 k. Pull-down R1211 4.7 k in B12"}
-  SL_DEN:       {class: signal, v: 3.3, note: "Pi GPIO22 (J1001.17): Starlink switch DEN (diagnosis and latch reset) through R1202 4.7 k. Pull-down R1203 4.7 k in B12. Firmware holds it high while the dish is on (btg7016a-1epw.md p.25, p.38)"}
+  SL_SW_EN:     {class: signal, v: 3.3, note: "Pi GPIO12 (J1001.7): Starlink switch IN through R1201 4.7 k AND DEN through R1202 4.7 k (D-065: DEN tied to IN on the board; GPIO22 freed for ICHG_A_EN). Pull-down R1211 4.7 k in B12"}
+  ICHG_A_EN:    {class: signal, v: 3.3, note: "D-065 (4 Dec 2026): Pi GPIO22 (J1001.17, was SL_DEN): high = the A pair may raise the ICHG pin ceiling (Q114, with Q112 / Q113 on the A path enables). Pull-down R180 2.7 k in B01. Test pad TP117"}
   SL_IMON:      {class: analog-sense, v: 3.3, note: "Starlink switch current sense (IS through R1208 4.7 k, 10 nF, BAT54 clamp to PI_3V3) to ADS1115 AIN2 (B04)"}
   AM_EN:        {class: signal, v: 3.3, note: "Pi GPIO23 (J1001.13; V6e, was J1001.8): AudioMoth USB switch. Pull-down R1402 4.7 k in B14"}
   CHG_VABS:     {class: signal, v: 3.3, note: "Pi GPIO24 (J1001.12): high = absorb (14.2 V), low = hold (13.5 V). Pull-down R113 4.7 k in B01"}

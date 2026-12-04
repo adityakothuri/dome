@@ -6,7 +6,7 @@
   "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
   "severity": "CRITICAL",
   "passes": false,
-  "evidence": null,
+  "evidence": "PARTIAL (Phase 2, intent level, 4 Dec 2026): calcs/charger_bq25756.md 4d (ACOV 52.34 to 53.52 V between the 51.64 V cold Voc and the 54 V stand-off), overnight/checks/intent_rules_d062.txt (R4 ACOV row, R29). Still owed by verify_by: schematic review, netlist diff, critic pass. passes stays false",
   "source": "section 9 seed"
  },
  {
@@ -116,7 +116,7 @@
   "verify_by": "schematic review + rating calc in state/calcs + critic pass",
   "severity": "CRITICAL",
   "passes": false,
-  "evidence": null,
+  "evidence": "PARTIAL (Phase 2): calcs/pv_input.md 2, calcs/pv_surge_board.md, calcs/pv_common_mode.md (D201 / D204 / D205 / D206), intent_rules_d062.txt R29. NOT within the charger abs max at full TVS rating (87.1 V > 85 V at 57.5 A: PLAN exception 19). Owed: critic pass, schematic review. passes stays false",
   "source": "section 9 seed"
  },
  {
@@ -126,7 +126,7 @@
   "verify_by": "schematic review + rating calc in state/calcs + critic pass",
   "severity": "CRITICAL",
   "passes": false,
-  "evidence": null,
+  "evidence": "PARTIAL (Phase 2): calcs/pv_input.md 3 (Q201 reverse polarity), 4 (night back-feed), calcs/pv_common_mode.md 3 (D205 / D206 with a reversed string: no loop), calcs/charge_ovp_barrier.md (second ideal-diode stage). Back-feed rests on an inference: bench measurement owed. passes stays false",
   "source": "section 9 seed"
  },
  {
@@ -826,7 +826,7 @@
   "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
   "severity": "HIGH",
   "passes": false,
-  "evidence": null,
+  "evidence": "PARTIAL (Phase 2, 4 Dec 2026): calcs/charger_bq25756.md 4d (ACUV 8.10 to 8.21 V, floor 8.86 to 9.07 V: one shaded panel at 80 m still charges, D-064), intent_rules_d062.txt R4 floor row. Owed: schematic review, netlist diff. passes stays false",
   "source": "expansion, iteration 1"
  },
  {
@@ -836,7 +836,7 @@
   "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
   "severity": "HIGH",
   "passes": false,
-  "evidence": null,
+  "evidence": "PARTIAL (Phase 2): calcs/charger_bq25756.md section 3 (ILIM 6.62 to 7.32 A above the 6 A Isc, under 8 A), intent_rules_d062.txt R4 ILIM row. Owed: schematic review, netlist diff. passes stays false",
   "source": "expansion, iteration 1"
  },
  {
@@ -846,7 +846,7 @@
   "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
   "severity": "CRITICAL",
   "passes": false,
-  "evidence": null,
+  "evidence": "PARTIAL (Phase 2): calcs/charger_bq25756.md section 6 (L101 13.1 A needed at 1.25 x the 8 A capability against 15.5 A Isat). Owed: schematic review, netlist diff. passes stays false",
   "source": "expansion, iteration 1"
  },
  {
@@ -856,7 +856,7 @@
   "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
   "severity": "CRITICAL",
   "passes": false,
-  "evidence": null,
+  "evidence": "FAILS as worded (Phase 2): calcs/pv_input.md 2: 1.25 x (52 + 87.1) V = 174 V; the FETs are 100 V and the charger itself stops at 85 V; requirement conflict for the owner (PLAN exceptions). passes false",
   "source": "expansion, iteration 1"
  },
  {
@@ -1046,7 +1046,7 @@
   "verify_by": "schematic review + rating calc in state/calcs + critic pass",
   "severity": "CRITICAL",
   "passes": false,
-  "evidence": null,
+  "evidence": "PARTIAL (Phase 2): calcs/f201_justification.md (0451010.MRL 10 A, 125 V DC against the 51.64 V cold Voc; littelfuse_451_453.txt lines 125 to 127), intent_rules_d062.txt R19. Owed: critic pass, schematic review. passes stays false",
   "source": "expansion, iteration 1"
  },
  {

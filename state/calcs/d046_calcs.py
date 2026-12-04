@@ -149,7 +149,7 @@ L += ["", "Notes [calc]:",
       "  5.00 A (145 %). It needs three things at once (hang, both docks full or cut, other A pack full / out of window). Firmware also drops a dock's",
       "  line as soon as its path reads under 0.30 A, so a full dock does not keep its line high. Residual: PLAN exception 11, reworded.",
       ]
-write("ichg_hw_ceiling.md", L)
+write("ichg_hw_ceiling_d047.md", L)   # D-065 (4 Dec 2026): history; calcs/ichg_hw_ceiling.md is now written by d062_calcs.py
 
 # =====================================================================================================================
 # D-050 A-pack temperature gates

@@ -185,9 +185,12 @@ check(f"board spreading resistance reproduces the previous issue's 6.5 / 9.4 K/W
 r114 = float(re.match(r"([0-9.]+)k", COMP["R114"]["value"]).group(1))
 ICHG_PIN = 52.0 / (r114 * 0.99)                        # bq25756.md KICHG 52 A x kohm max (p.8), 1 % resistor
 ICHG_FW = float(grab("state/calcs/energy_v6.md", r"\| Charge ceiling \| ([0-9.]+) A with the Pi's register writes", "Pi charge ceiling").group(1))
+# D-065 (4 Dec 2026): the energy file now carries the lower of the loop (7.50 A) and the typical pin (7.34 A); the thermal bound is the pin's TOP in any
+# state (calcs/ichg_hw_ceiling.md, 'any dock line high' max), or the old 7.50 A, whichever is higher.
+ICHG_FW = max(ICHG_FW, 7.50, float(grab("state/calcs/ichg_hw_ceiling.md", r"\| any dock line high[^|]*\| [0-9.]+ \| [0-9.]+ / [0-9.]+ / ([0-9.]+) \|", "pin ceiling top").group(1)))
 # V6e: the pack nets' i is now the fuse-held copper current; the pack limits are READ from the notes (records, D-018 line 184)
 I_PACK_A = float(re.search(r"pack limit ([0-9.]+) A, [0-9.]+ A polyswitch", NETS["BATA1_P"]["note"]).group(1))   # 7 A: LF-H (record)
-I_WING = float(re.search(r"Wing LF-H pack ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))               # 7 A: LF-H (record)
+I_WING = float(re.search(r"Dock pack PR-CU-R567[^:]*: ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))   # 7 A (D-044 re-named the dock pack in the F401 note; was "Wing LF-H pack")
 FUSE_A = float(re.match(r"\s*([0-9.]+) A", COMP["F301"]["value"]).group(1))
 I_FUSE_HOLD = FUSE_A * (1.10 - 0.0015 * (45.0 + 40.0)) * 1.10   # 110 % holding current re-rated at 45 C (LPM p.1, p.2; fuses_lowprofile.md section 2)
 I_PK_NODE = float(NETS["PK_A1"]["i"])                  # V6f: pack node design current, pack + charger through one Dd pair (trace_widths.md 2.2)
@@ -229,7 +232,7 @@ for ref, part in (("Q305", "NTMFS5C670NL"), ("Q405", "NTMFS5C670NL"), ("Q408", "
                   ("Q1001", "BSC014N04LS"), ("U1001", "TPS56837"), ("U1201", "BTG7016A"), ("Q101", "BSC070N10LS5"), ("U101", "BQ25756")):
     check(f"{ref} is {part} in the netlist", part in str(COMP[ref].get("part", "")))
 n_id = sum(1 for r, c in COMP.items() if str(c.get("part", "")).startswith("NTMFS5C670NL"))
-check(f"fourteen NTMFS5C670NL in the netlist: ten under LM74700 control, four in the two LM74800 dock charge pairs (V7, D-032) (found {n_id})", n_id == 14)
+check(f"sixteen NTMFS5C670NL in the netlist: eight in the four LM74700 discharge pairs, eight in the four LM74800 charge pairs (V7 D-032 docks, D-050 A packs) (found {n_id})", n_id == 16)
 
 # ================================================================ V6d: rows
 ROWS = []   # (group, part, case, loss typ, loss worst, path text, T typ, T worst (in the design env), T worst in the 16.5 env, limit, verdict)
@@ -288,6 +291,25 @@ for lab, i in (("dock charge pair, charger at the Pi ceiling into one dock", ICH
         f"board-cooled, RthJC {NT_RJC} + spreading; loss = I x max(V(A)-V(C) regulation 10.5 / 13.4 mV, I x RDS hot) (lm7480.md p.6); cross-check air + loss x RthJA {NT_RJA}: {ENV['design'][0] + p405[1] * NT_RJA:.0f} C", NT_TJ)
     add("dock charge (V7)", "Q408 / Q438 NTMFS5C670NL (LM74800 HGATE, load switch)", f"{lab}, {i:.2f} A", p408, (NT_RJC + SPREAD[0], NT_RJC + SPREAD[1]),
         f"board-cooled, RthJC {NT_RJC} + spreading; fully on, I2 x RDS(on) at 10 V x 1.6 / 1.7 hot (ntmfs5c670nl.md p.2, Figure 5); cross-check air + loss x RthJA {NT_RJA}: {ENV['design'][0] + p408[1] * NT_RJA:.0f} C", NT_TJ)
+
+# D-046 OV barrier (Q108 DGATE ideal diode, Q109 HGATE switch, BSC070N10LS5, U105 LM74800) and D-050 A charge pairs (Q307 / Q308, Q327 / Q328):
+# added 4 Dec 2026 (solar audit M5). Gate drive from the LM74800 charge pump (up to 14.5 V, lm7480.md section 6), so the 10 V RDS(on) applies:
+# BSC070N10LS5 6.0 typ / 7.0 max mohm at 10 V (bsc070n10ls5.md p.4) x 1.65 at 125 C (Diagram 9, p.8, as d046_calcs.py).
+R070_10 = (6.0e-3, 7.0e-3)
+HOT_070 = 1.65
+i = ICHG_FW
+pq108 = (i * max(VAC_7480[0], i * R070_10[0] * HOT_070), i * max(VAC_7480[1], i * R070_10[1] * HOT_070))
+pq109 = (i ** 2 * R070_10[0] * HOT_070, i ** 2 * R070_10[1] * HOT_070)
+add("OV barrier (D-046)", "Q108 BSC070N10LS5 (LM74800 DGATE, ideal diode)", f"whole charger output, {i:.2f} A", pq108, (RJC_070[0] + SPREAD[0], RJC_070[1] + SPREAD[1]),
+    f"board-cooled, RthJC {RJC_070[0]} / {RJC_070[1]} + spreading; loss = I x max(regulation 10.5 / 13.4 mV, I x RDS hot)", TJ_070)
+add("OV barrier (D-046)", "Q109 BSC070N10LS5 (LM74800 HGATE, switch)", f"whole charger output, {i:.2f} A", pq109, (RJC_070[0] + SPREAD[0], RJC_070[1] + SPREAD[1]),
+    f"board-cooled; fully on, I2 x RDS(on) 10 V x {HOT_070} hot", TJ_070)
+for lab, ia in (("A charge pair, one A pack at the loop limit", 3.10), ("A charge pair, bound: the whole ceiling into one A pack", i)):
+    pa1 = (ia * max(VAC_7480[0], ia * NT_R[0] * NT_HOT[0]), ia * max(VAC_7480[1], ia * NT_R[1] * NT_HOT[1]))
+    pa2 = (ia ** 2 * NT_R[0] * NT_HOT[0], ia ** 2 * NT_R[1] * NT_HOT[1])
+    add("A charge (D-050)", "Q307 / Q327 NTMFS5C670NL (LM74800 DGATE)", f"{lab}, {ia:.2f} A", pa1, (NT_RJC + SPREAD[0], NT_RJC + SPREAD[1]), "board-cooled, as Q405", NT_TJ)
+    add("A charge (D-050)", "Q308 / Q328 NTMFS5C670NL (LM74800 HGATE)", f"{lab}, {ia:.2f} A", pa2, (NT_RJC + SPREAD[0], NT_RJC + SPREAD[1]), "board-cooled, as Q408", NT_TJ)
+# D-062 TVS D205 / D206 and D-065 Q112 to Q114: no steady loss (TVS leakage 2 uA at 54 V = 0.1 mW; the ICHG chain carries microamps). Not rows.
 
 # Pi buck
 pic = (PI_BUCK_5A[0] - PI_IND_5A[0], PI_BUCK_5A[1] - PI_IND_5A[1])

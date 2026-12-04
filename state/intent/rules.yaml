@@ -87,8 +87,8 @@ e9_source: "V6 [calc]: 3.465 V / 37 k = 93.6 uA, the most a Pi 5 pad pull-up can
 e9_clear: "V6: a pull-down that keeps the line under its off level against the bound (the row's own FAIL), or the per-pin default pull of the chosen Pi GPIO on file and shown to be a pull-down"
 mcu_enable_nets:
   - {net: CHG_VABS,    off_below: 0.5,   source: "V6, 2 Dec 2026 (D-029): now a Pi GPIO on J1001 (B10); calcs/gpio_map.md; nx138bk.md section 5 (p.7)"}
-  - {net: SL_SW_EN,    off_below: 0.8,   pin_source_uA: 25, source: "V6, 2 Dec 2026 (D-029): BTG7016A IN behind R1201 4.7 k: VDI(TH) min 0.8 V; the IN latch pull-up current, up to 25 uA with DEN low, flows out of IN (btg7016a-1epw.md section 5, p.19, p.20). Was the LM74910 row (0.41 V)"}
-  - {net: SL_DEN,      off_below: 0.8,   pin_source_uA: 25, source: "V6, 2 Dec 2026 (D-029): BTG7016A DEN behind R1202 4.7 k: VDI(TH) min 0.8 V (p.19). pin_source_uA = the IN latch figure (p.20) taken for DEN as well: a DEN pull-up current is NOT stated (ASSUMED)"}
+  - {net: SL_SW_EN,    off_below: 0.8,   pin_source_uA: 50, source: "V6, 2 Dec 2026 (D-029): BTG7016A IN behind R1201 4.7 k: VDI(TH) min 0.8 V; the IN latch pull-up current, up to 25 uA with DEN low, flows out of IN (btg7016a-1epw.md section 5, p.19, p.20). Was the LM74910 row (0.41 V). D-065 (4 Dec 2026, logged, stricter): DEN is now on this line too (R1202): 25 uA more ASSUMED for DEN (the IN figure, as the removed SL_DEN row took it): 50 uA"}
+  - {net: ICHG_A_EN,   off_below: 0.33,  source: "D-065 (4 Dec 2026, logged in overnight/STATE.md): Pi GPIO22 (J1001.17, was SL_DEN) drives the gate of Q114 (NX138BKVL): off below its 0.33 V threshold at 85 C (nx138bk.md Fig. 12 p.9), the figure the Q110 / Q111 notes use"}
   - {net: P1_CHG_EN,   off_below: 0.3,   source: "V7, 3 Dec 2026 (critic 2026-12-03_schematic_readiness) C1: dock 1 charge path U407 = LM74800 (D-032): EN/UVLO under V(ENF) min 0.3 V = shutdown, both FETs off (lm7480.md section 3, p.5, p.16). Was the LM74700 V(EN_IL) 0.5 V. The EN pin current is 200 nA max either way (p.5)"}
   - {net: P2_CHG_EN,   off_below: 0.3,   source: "V7, 3 Dec 2026 (critic 2026-12-03_schematic_readiness) C1: as P1_CHG_EN, U437"}
   - {net: AM_EN,       off_below: 0.66,  source: "V6, 2 Dec 2026 (D-029): now a Pi GPIO on J1001 (B10); calcs/gpio_map.md; tps2553.md section 5 (p.6) EN threshold min"}
@@ -195,20 +195,29 @@ setpoints:
     source: "bq25756.md 5.4: KILIM 48 / 50 / 52 A x kohm at 2 mohm (p.9), scaled to 19.2 / 20 / 20.8 at 5 mohm (p.29); pin table row 10 (p.4)"
   - name: "charger ACUV (charging stops below)"
     unit: V
-    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109, R161], from: U101.35, to: GND}}
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
     const: {vref: [1.095, 1.1, 1.106]}
     expr: "vref * (r1 + r2 + r3) / (r2 + r3)"
-    expect: 13.60
-    source: "bq25756.md 5.5: VREF_ACUV 1.095 / 1.1 / 1.106 V (p.8), eq. 2 (p.20), divider from pin 33 (p.5): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. calcs/charger_bq25756.md section 4b. No window: none is stated in a requirement"
+    expect: 8.15
+    source: "bq25756.md 5.5: VREF_ACUV 1.095 / 1.1 / 1.106 V (p.8), eq. 2 (p.20), divider from pin 33 (p.5): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. calcs/charger_bq25756.md section 4d (D-064; was 4b, 13.60 V). No window: none is stated in a requirement; the floor row below holds the shading case"
+  - name: "charger input-regulation floor with no firmware (ACUV pin at VACUV_DPM, D-064): one bypassed panel at 80 m, hot, must sit above it"
+    unit: V
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
+    const: {vdpm: [1.198, 1.21, 1.222]}
+    expr: "vdpm * (r1 + r2 + r3) / (r2 + r3)"
+    window: [null, 10.1]
+    window_source: "D-064 (4 Dec 2026, critic 2026-12-04_solar_audit H1; new row, logged): calcs/pv_input.md section 8: one panel fully shaded and bypassed, the lit panel hot (Vmp 14.0 V, pv_config.md section 1, ASSUMED), bypass diode 0.7 V (ASSUMED), 80 m of 10 AWG at Imp 5.5 A (3.17 V, pv_cable.md section 1): 10.1 V at the box"
+    expect: 8.96
+    source: "bq25756.txt p.8 VACUV_DPM 1.198 / 1.210 / 1.222 V ('ACUV pin voltage when in VDPM regulation'); p.20: 'When VACUV falls and reaches VACUV_DPM, the device enters input voltage regulation'; 'regulates the VAC voltage to the higher of VAC_DPM register or VACUV_DPM pin voltage'"
   - name: "charger ACOV (charging stops above)"
     unit: V
-    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109, R161], from: U101.35, to: GND}}
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
     const: {vref: [1.184, 1.2, 1.206]}
     expr: "vref * (r1 + r2 + r3) / r3"
     window: [51.64, 54.0]
     window_source: "calcs/charger_bq25756.md section 4b (PWR-001): above the cold Voc 51.64 V, below the 54 V TVS stand-off"
-    expect: 53.07
-    source: "bq25756.md 5.5: VREF_ACOV 1.184 / 1.2 / 1.206 V (p.8), eq. 1 (p.20)"
+    expect: 53.15
+    source: "bq25756.md 5.5: VREF_ACOV 1.184 / 1.2 / 1.206 V (p.8), eq. 1 (p.20). D-064: R108 130 k, R109 26.1 k (calcs/charger_bq25756.md 4d)"
   - name: "charger switching-frequency resistor (250 kHz row)"
     unit: kohm
     legs: {r: {r: [R118], from: U101.36, to: GND}}
@@ -243,26 +252,28 @@ setpoints:
     window_source: "bq25756.txt p.10, p.11: VT3_RISE max 46.55 % (charge back to normal above) and VT2_FALL min 66.45 % (normal below): inside both, the charger is in its normal (T2 to T3) region at any REGN"
     expect: 55.95
     source: "D-050: B01_charger.yaml R171 / R172; calcs/a_pack_temp_gate.md section 2"
-  - name: "ICHG pin ceiling, one dock line high (D-047: R114 || R162)"
+  - name: "ICHG pin ceiling, any dock line high (D-065: R114 || R162; Q110 or Q111 ground the shared node)"
     unit: A
     legs: {r1: {r: [R114], from: U101.9, to: GND}, r2: {r: [R162], from: U101.9, to: Q110.D}}
     const: {k: [48, 50, 52]}
     expr: "k * 1000 / par(r1, r2)"
     window: [null, 7.80]
-    window_source: "DECISIONS D-044 item 2: the charger, FETs, inductor and copper are checked to 8.03 A; the firmware total is at most 7.50 A, top 7.80 A"
-    expect: 4.76
+    window_source: "DECISIONS D-044 item 2: the charger, FETs, inductor and copper are checked to 8.03 A; the firmware total is at most 7.50 A, top 7.80 A. D-065: this is also the most the pin can ever give (every switched path ends at the one node CHG_ICHG_P), all lines high included"
+    expect: 7.34
     requires: [{ref: R102, ohm: 0.005, source: "bq25756.md 5.2 (p.24)"}]
-    source: "D-047: bq25756.txt p.24: 'The actual charge current limit is the lower value between ICHG pin setting and I2C register setting'; KICHG 48 / 50 / 52 A kohm (p.8); Q110 on (5 ohm max at 2.5 V gate, nx138bk.md p.7) not counted. calcs/ichg_hw_ceiling.md"
-  - name: "ICHG pin ceiling, both dock lines high (D-047: R114 || R162 || R163)"
+    same_net: [[Q110.D, Q111.D]]
+    source: "D-047 / D-065: bq25756.txt p.24: 'The actual charge current limit is the lower value between ICHG pin setting and I2C register setting'; KICHG 48 / 50 / 52 A kohm (p.8); 6.82 k is inside the 3.33 k to 10 k range where KICHG is specified (p.8). Q110 / Q111 on (5 ohm max at 2.5 V gate, nx138bk.md p.7) not counted. calcs/ichg_hw_ceiling.md"
+  - name: "ICHG pin ceiling, A pair alone (D-065: R114 || (R162 + R179) with Q112, Q113, Q114 on)"
     unit: A
-    legs: {r1: {r: [R114], from: U101.9, to: GND}, r2: {r: [R162], from: U101.9, to: Q110.D}, r3: {r: [R163], from: U101.9, to: Q111.D}}
+    legs: {r1: {r: [R114], from: U101.9, to: GND}, r2: {r: [R162, R179], from: U101.9, to: Q112.D}}
     const: {k: [48, 50, 52]}
-    expr: "k * 1000 / par(r1, r2, r3)"
-    window: [null, 7.80]
-    window_source: "DECISIONS D-044 item 2 (top 7.80 A, every power row checked to 8.03 A)"
-    expect: 7.31
+    expr: "k * 1000 / par(r1, r2)"
+    window: [null, 6.21]
+    window_source: "D-065 (4 Dec 2026, new row, logged): D-044's 90 % rule for the pair: 2 x 0.9 x 3.45 A (LF-H maximum, owner 3 Dec 2026) = 6.21 A; one A path alone does not raise the ceiling (the chain needs both enables)"
+    expect: 5.92
     requires: [{ref: R102, ohm: 0.005, source: "bq25756.md 5.2 (p.24)"}]
-    source: "D-047: as the one-dock row; 6.84 k lies inside the 3.33 k to 10 k range where KICHG is specified (p.8). calcs/ichg_hw_ceiling.md"
+    same_net: [[Q112.S, Q113.D], [Q113.S, Q114.D], [Q114.S, GND]]
+    source: "D-065: as the dock row; R114 || 13.50 k = 8.45 k, inside 3.33 k to 10 k (p.8). calcs/ichg_hw_ceiling.md"
   - name: "charger-output OV barrier trip (D-046: U105 OV ladder R164 / R165)"
     unit: V
     legs: {top: {r: [R164], from: U105.4, to: U105.5}, bot: {r: [R165], from: U105.5, to: GND}}
@@ -497,7 +508,7 @@ connectors:
           source: "calcs/battery_input_stage.md pin table lines 82 to 85 (circuit 1 pack -, 3 pack + to F301). V6, 2 Dec 2026 (D-029 item 3): circuits 2 and 4 (the plug-present loop of the removed LM74502 stage) are not connected"}
   J321:  {pins: {1: GND, 2: NC, 3: BATA2_P, 4: NC}, source: "V6: as J301 for pack A2"}
   J1001: {pins: {1: P1_CHG_EN, 2: I2C_A_SDA, 3: I2C_A_SCL, 4: GND, 5: GND, 6: P2_CHG_EN, 7: SL_SW_EN, 8: GND, 9: GND, 10: "+5V_PI",
-                 11: PI_3V3, 12: CHG_VABS, 13: AM_EN, 14: PWRBTN_A, 15: PWRBTN_B, 16: BTN_LED, 17: SL_DEN, 18: GND, 19: GND, 20: "+5V_PI"},
+                 11: PI_3V3, 12: CHG_VABS, 13: AM_EN, 14: PWRBTN_A, 15: PWRBTN_B, 16: BTN_LED, 17: ICHG_A_EN, 18: GND, 19: GND, 20: "+5V_PI"},
           source: "V7 calcs, 3 Dec 2026 (D-038): six GND circuits for the Pi voltage drop: 9 NC -> GND, 10 NC -> +5V_PI, 19 +5V_PI -> GND (+5 V in the 10 / 20 column, D-016 F1 kept; calcs/pi_rail.md section 3a). V6g, 3 Dec 2026 (critic 2026-12-03_plan_freeze M2; agent's pick, needs Adi): circuits 9, 10 +5V_PI -> NC again: two +5 V circuits, one wire per Pi 5 V header pin (rpi5.md section 1: pins 2 and 4 only; no Pi-end terminal on file takes two wires, a splice is forbidden by ground truth 1.3); ARCHITECTURE_V6.md Pi harness. V6e, 3 Dec 2026: circuits 9, 10 NC -> +5V_PI (four +5 V circuits: the Pi buck limit 9.8 A over two was 4.9 A per circuit against 4.5 A, protection_coordination.md C7), 8 AM_EN -> GND (the row neighbour of +5 V on 9 is GND, as 18 is of 19), 13 NC -> AM_EN; B10_pi.yaml J1001 note. V6d, 2 Dec 2026 (DECISIONS D-030 V6d line): circuit 13 PI_TMR_PET -> NC (recovery timer removed; B10_pi.yaml nc J1001.13). V6c, 2 Dec 2026 (D-030): circuits 13 PI_ID_SD -> PI_TMR_PET (Pi GPIO26, timer pet), 14 PI_ID_SC -> PWRBTN_A and 15 BTN_N -> PWRBTN_B (the panel button's two contacts, on to the Pi's J2 pads). V6, 2 Dec 2026 (D-029): B10_pi.yaml J1001 note (20-circuit table; the rules of D-016 F1 rev 3 kept: nothing above or below +5 V, GND beside it, 3 GND, 2 +5 V). block file only: NOT independently sourced (no DECISIONS entry yet)"}
   # D-046 / D-050, 4 Dec 2026 (rule change logged in overnight/STATE.md 'Rule changes for Adi to review (4 Dec, D-046 to D-057)'): pin 1 leads to the A1 NTC node (R120.1), no longer the TS pin
   J101:  {pins: {1: {reaches: R120.1}, 2: GND},
@@ -609,7 +620,7 @@ relations:
   - {same: [U1201.8, U1201.9, U1201.10, U1201.12, U1201.13, U1201.14], source: "V6: btg7016a-1epw.md pin table: 'All output pins of the channel must be connected together on the PCB' (p.8 note 1)"}
   - {same: [U1201.15, VBAT_SYS], source: "V6: btg7016a-1epw.md pin table: exposed pad = VS, the supply (p.7)"}
   - {between: R1201, a: J1001.7, b: U1201.2, source: "V6: RIN 4.7 k in the IN line (btg7016a-1epw.md Figure 54, p.77)"}
-  - {between: R1202, a: J1001.17, b: U1201.3, source: "V6: RDEN 4.7 k in the DEN line (p.77)"}
+  - {between: R1202, a: J1001.7, b: U1201.3, source: "V6: RDEN 4.7 k in the DEN line (p.77). D-065 (4 Dec 2026, logged): DEN tied to IN, so R1202 starts at the IN line J1001.7 (was J1001.17, now ICHG_A_EN)"}
   - {between: R1204, a: U1201.7, b: U1201.1, source: "V6: ROCT from OCT to the device GND pin (p.8)"}
   - {between: R1205, a: U1201.5, b: U1201.1, source: "V6: RI2t from I2t to the device GND pin (p.7)"}
   - {between: R1206, a: U1201.1, b: GND, source: "V6: RGND from the device GND pin to ground (p.77, p.78)"}
@@ -766,7 +777,17 @@ relations:
   - {between: R162, a: U101.9, b: Q110.D, source: "D-047: dock 1 ICHG leg"}
   - {same: [Q110.G, R429.1], source: "D-047: Q110 gate on the dock 1 charge line P1_CHG_EN (the line with the 2.7 k pull-down R429)"}
   - {same: [Q110.S, GND], source: "D-047"}
-  - {between: R163, a: U101.9, b: Q111.D, source: "D-047: dock 2 ICHG leg"}
+  - {same: [C104.P, C105.P, C106.P, C101.P, R101.1], source: "D-066 (4 Dec 2026, critic 2026-12-04_solar_audit M4, logged): six input polymers on the PANEL side of RAC_SNS R101, one (C107) plus the ceramics on the converter side: keeps a surge's capacitor-charging current out of R101 so ACP - ACN stays inside +/-0.3 V (bq25756.txt p.6) while VAC is inside 85 V (calcs/acp_acn_surge.md)"}
+  - {same: [C107.P, Q101.D, R101.2], source: "D-066: one polymer stays on the converter side for the buck input loop (calcs/acp_acn_surge.md)"}
+  - {same: [Q111.D, Q110.D, R162.2], source: "D-065: dock 2 switch on the shared leg node CHG_ICHG_P (R162 serves both docks and the A pair)"}
+  - {between: R179, a: Q110.D, b: Q112.D, source: "D-065: A-pair leg, from the shared node to the chain"}
+  - {same: [Q112.G, U304.6], source: "D-065: Q112 gate on A1_CHG_EN (U304 EN/UVLO): the chain conducts only with the A1 path open"}
+  - {same: [Q113.G, U324.6], source: "D-065: Q113 gate on A2_CHG_EN (U324 EN/UVLO)"}
+  - {same: [Q112.S, Q113.D], source: "D-065: chain in series"}
+  - {same: [Q113.S, Q114.D], source: "D-065: chain in series"}
+  - {same: [Q114.G, R180.1, J1001.17], source: "D-065: Q114 gate on the Pi line ICHG_A_EN (GPIO22) with its pull-down R180"}
+  - {same: [Q114.S, GND], source: "D-065"}
+  - {same: [R1202.1, R1201.1, J1001.7], source: "D-065: BTG7016A DEN tied to IN (both from SL_SW_EN, each through its own 4.7 k)"}
   - {same: [Q111.G, R459.1], source: "D-047: Q111 gate on P2_CHG_EN (pull-down R459)"}
   - {same: [Q111.S, GND], source: "D-047"}
   # D-051: the charger I2C buffer U106 (tca9517a.txt Table 4-1, p.4)
@@ -869,6 +890,9 @@ default_build:
   # protection parts that must be there
   - {ref: D201,   state: fitted,     source: "calcs/pv_input.md line 35 (PV TVS 5.0SMDJ54CA across the PV pins after the fuse); PRT-001"}
   - {ref: D202,   state: fitted,     source: "B02_pv_input.yaml D202 role: 'Q201 gate clamp, 12 V zener'; calcs/pv_input.md line 48"}
+  - {ref: D204,   state: fitted,     source: "D-055 / D-062: B02_pv_input.yaml D204 (second PV TVS in parallel with D201)"}
+  - {ref: D206,   state: fitted,     source: "D-062 (4 Dec 2026, logged; owner: no earth): B02_pv_input.yaml D206 role 'PV_POS to GND clamp' (calcs/pv_common_mode.md section 3)"}
+  - {ref: D205,   state: fitted,     source: "D-062 (4 Dec 2026, logged): B02_pv_input.yaml D205 role 'Q201 drain-source clamp' (critic 2026-12-04_solar_audit C1); calcs/pv_common_mode.md"}
   - {ref: D203,   state: fitted,     source: "B02_pv_input.yaml D203 role ('Q201 fast gate turn-off diode across R201'); calcs/pv_negative_surge.md section 6 option C (PROPOSAL, critic M3 open)"}
   - {ref: D301,   state: fitted,     source: "calcs/battery_side.md line 106 (SMDJ16A battery bus TVS); PRT-003"}
   - {ref: D1201,  state: fitted,     source: "B12_starlink.yaml D1201 role: 'negative clamp at the switch OUT pins' (V6b text; starlink_hss.md section 8 'kept')"}
@@ -1069,7 +1093,7 @@ flex_caps:
   # D-050 / D-053 (4 Dec 2026, logged): nets A1_DC_MID, A2_DC_MID (new A charge pairs), CHG_LINK, CHG_OVP_MID (OV barrier) added (stricter); C503 to C506 removed from the board, C308 / C328 now soft parts, C309 / C329 / C413 / C443 now the soft 0.22 uF GCJ part
   open:
     - {value: "10 uF 50 V X7R 1206", refs: [C122, C123, C124, C125, C1007, C1008, C1009, C1015, C1016], why: "no soft-termination part at JLC in 1206 / 50 V (mlcc_soft_termination.md 4); owner: 1210 X7S GCJ32EC71H106KA01K, consigned TDK CNC, or series pairs"}
-    - {value: "4.7 uF 100 V X7S 1210", refs: [C108, C109, C110, C111, C1209], why: "GCJ32DC72A475KE01L has 18 at JLC, under the 500 of 16.1 (mlcc_soft_termination.md 4)"}
+    # D-063 (4 Dec 2026, logged): the 4.7 uF 100 V X7S group (C108 to C111, C1209) is CLOSED: those positions now carry GCJ32DR72A225KA01L (soft), plus C156 to C159
     - {value: "0.47 uF 50 V X7R 0603", refs: [C306, C307, C326, C327, C410, C411, C440, C441], why: "in Murata's GCJ lineup, not at JLC (mlcc_soft_termination.md 4)"}
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1170,8 +1194,8 @@ pack_isolation:
   # Figure 10-1 p.19). q1 = DGATE FET (source A = from, drain = common-drain node), q2 = HGATE FET (drain = common-drain node, source OUT = to).
   # pins = Table 6-1 (p.3); pin 13 = RTN exposed pad, left floating (nc). intent_rules.py R23 checks every pin and walks the pair one way.
   ideal_diode_switches:
-    - {ctrl: U304, q1: Q307, q2: Q308, from: A1_CHG_IN, to: PK_A1, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C308, cvs: C312, ren: R177, en_from: CHG_REGN, en_tp: TP310, en_extra: [U104.1, U104.7, R168.1, R169.1], model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # A1 charge (D-050: LM74800 pair; EN from REGN through R177, pulled low by U104 out of the temperature window)
-    - {ctrl: U324, q1: Q327, q2: Q328, from: A2_CHG_IN, to: PK_A2, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C328, cvs: C332, ren: R178, en_from: CHG_REGN, en_tp: TP330, en_extra: [U102.1, U102.7, R156.1, R157.1], model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # A2 charge (D-050, as A1 with R178 / U102)
+    - {ctrl: U304, q1: Q307, q2: Q308, from: A1_CHG_IN, to: PK_A1, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C308, cvs: C312, ren: R177, en_from: CHG_REGN, en_tp: TP310, en_extra: [U104.1, U104.7, R168.1, R169.1, Q112.G], model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # A1 charge (D-050: LM74800 pair; EN from REGN through R177, pulled low by U104 out of the temperature window)
+    - {ctrl: U324, q1: Q327, q2: Q328, from: A2_CHG_IN, to: PK_A2, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C328, cvs: C332, ren: R178, en_from: CHG_REGN, en_tp: TP330, en_extra: [U102.1, U102.7, R156.1, R157.1, Q113.G], model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # A2 charge (D-050, as A1 with R178 / U102)
     - {ctrl: U407, q1: Q405, q2: Q408, from: P1_CHG_IN, to: P1_PK, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C412, cvs: C416, ren: R430, en_from: P1_CHG_EN, en_tp: TP407, model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # dock 1 charge
     - {ctrl: U437, q1: Q435, q2: Q438, from: P2_CHG_IN, to: P2_PK, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C442, cvs: C446, ren: R460, en_from: P2_CHG_EN, en_tp: TP437, model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # dock 2 charge
   # Inside of an LM74700 (2 Dec 2026, H9). joined = pins taken as one node, both ways. ANODE powers the device and its charge pump (lm74700-q1.md section 6, p.13);
@@ -1225,3 +1249,27 @@ pack_isolation:
     U106: {part: TCA9517A, pins: 8, joined: [],
            inferred: "TCA9517A: no pin taken as conducting to another: 'VCCA is only used to provide the 0.3 x VCCA reference to the A-side input comparators and for the power-good-detect circuit. The TCA9517A logic and all I/Os are powered by the VCCB pin' (tca9517a.txt p.2); the I/Os are open-drain buffers with 'High-impedance I2C pins when powered-off' (p.1). No sentence on VCCA-to-VCCB leakage",
            source: "D-051 (4 Dec 2026, logged): the charger I2C buffer; tca9517a.txt Table 4-1 (p.4) for the pins"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# R29. PV TVS against the string and the pins behind it (D-067, 4 Dec 2026, critic 2026-12-04_solar_audit H4; NEW rule, logged in overnight/STATE.md
+# 'Rule changes for Adi to review (4 Dec, D-062 to D-067)'). Rows are read from the maker's table, never typed from memory; a part with no row FAILs.
+pv_tvs:
+  source: "critic 2026-12-04_solar_audit H4 (seed F: D201 -> 5.0SMDJ33CA passed every rule); PWR-001 (ACOV above the cold Voc, below the TVS stand-off); D-043's note: a 33 V part on this string conducts the 6 A Isc and the 10 A fuse never opens"
+  cold_voc: 51.64
+  voc_source: "calcs/pv_cold_voc.md: 46.0 V at 25 C x (1 + 0.35 %/C x 35 C) at -10 C (panel figures ASSUMED, R-002)"
+  t_cold_c: -10
+  br_tempco_per_c: 0.001
+  tempco_source: "0.1 %/C is Littelfuse's breakdown coefficient applied to Brightking (calcs/pv_input.md section 7 item 3: ASSUMED)"
+  acov_setpoint: "charger ACOV (charging stops above)"
+  parts:
+    5.0SMDJ54CA/TR13: {vrwm: 54.0, vbr_min: 60.0, vbr_max: 66.3, vc: 87.1, ipp: 57.5, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 161 (p.2 table: VRWM 54.0, VBR 60.00~66.30, VC 87.1 at IPP 57.50)"}
+    5.0SMDJ54A/TR13: {vrwm: 54.0, vbr_min: 60.0, vbr_max: 66.3, vc: 87.1, ipp: 57.5, bidir: false, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 161 (unidirectional column 5.0SMDJ54A, same row)"}
+    5.0SMDJ58CA: {vrwm: 58.0, vbr_min: 64.4, vbr_max: 71.2, vc: 93.6, ipp: 53.5, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 163"}
+    5.0SMDJ33CA/TR13: {vrwm: 33.0, vbr_min: 36.7, vbr_max: 40.6, vc: 53.3, ipp: 93.9, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 147 (the D-043 parallel-panel part)"}
+  positions:
+    - {name: "PV line to line (PV_POS to PV_NEG)", a: PV_POS, b: PV_NEG, acov: true, limit: 85.0, limit_name: "BQ25756 VAC / ACP / ACN absolute maximum (bq25756.txt p.6)", min_count: 2, source: "D-055: D201 and D204 in parallel (calcs/pv_surge_board.md)"}
+    - {name: "PV_POS to GND (charger input to PGND, common mode)", a: PV_POS, b: GND, cathode: PV_POS, acov: true, limit: 85.0, limit_name: "BQ25756 VAC absolute maximum to PGND (bq25756.txt p.6)", min_count: 1, source: "D-062: D206 (calcs/pv_common_mode.md section 3)"}
+    - {name: "Q201 drain to source (PV_NEG to GND)", a: PV_NEG, b: GND, cathode: PV_NEG, limit: 100.0, limit_name: "Q201 V(BR)DSS minimum (bsc070n10ls5.txt line 93)", min_count: 1, source: "D-062: D205 (calcs/pv_common_mode.md)"}
+  accepted_vc:
+    - {position: "PV_POS to GND (charger input to PGND, common mode)", vc: 87.1, why: "PLAN exception 19 (D-062): 87.1 V only at the full 57.5 A in D206; under 85 V up to about 52 A at 25 C / 41 A at 85 C (calcs/pv_input.md section 2 per-part figures)"}
+    - {position: "PV line to line (PV_POS to PV_NEG)", vc: 87.1, why: "PLAN exception 19 (D-055): 87.1 V only at the full 57.5 A per part; two parts in parallel hold 85 V up to about 98 A at 25 C / 77 A at 85 C (calcs/pv_surge_board.md). Owner has not signed it"}

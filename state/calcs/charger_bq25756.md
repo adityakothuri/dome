@@ -98,7 +98,7 @@ PROPOSAL: ACOV about 57 V (above the 52 V cold Voc so a cold dawn does not lock 
 - Trade-off to decide at Gate 1: with no firmware (EN_MPPT = 0 at power-up, F-10) the charger pulls the string down to this 15 V floor, far below its 36 V maximum-power point, so fallback harvest is roughly 40% of full. A 30 V floor would give near-full fallback harvest but would stop the charger tracking a half-shaded string. Recommended: the low floor, because firmware MPPT is the normal mode and shade is the normal condition.
 
 
-### 4b. Variant if the 54 V PV TVS is approved (D-011): ACOV must sit between cold Voc and 54 V
+### 4b. HISTORY since D-064 (4 Dec 2026, see 4d): variant if the 54 V PV TVS is approved (D-011): ACOV must sit between cold Voc and 54 V
 
 PWR-001 wants ACOV above the cold Voc (51.64 V, design 52 V) and below the TVS stand-off. With a 54 V part the window is 2.4 V wide, so the divider needs 0.1 % resistors from the E192 series and the target is 53.0 V.
 
@@ -120,6 +120,27 @@ PWR-001 wants ACOV above the cold Voc (51.64 V, design 52 V) and below the TVS s
 - The margin between cold Voc and the ACOV minimum is about 0.5 V. If the real panel's temperature coefficient is worse than the assumed -0.35 %/C the charger stops at dawn on the coldest days until the string voltage sags under load. This is the price of the lower TVS; it only bites in the Dallas burn-in case, not at Salonga (47.6 V).
 - `state/intent/B01_charger.yaml` carries these values since D-016 F4 (R107 1 M, R108 63.4 k, R3 = R109 + R161); D-043 replaced them for parallel panels and **D-045 (3 Dec 2026, owner: series) restores them**: these are the netlist values again. Re-checked for D-045: cold Voc 51.64 V (design 52 V, `pv_cold_voc.md`) against the ACOV minimum 52.26 V, the TVS stand-off 54 V against the maximum 53.45 V: PASS, with the 0.5 V margin above.
 - **V7 calcs (3 Dec 2026): R3 as a stocked pair.** The single 24.6 k 0.1 % part has 15 in stock at JLC (live lookup 3 Dec 2026); no other 24.6 k 0.1 % part is stocked (TNPW060324K6BEEA listed, no stock). R3 = 24.3 k (RT0603BRD0724K3L, C136968, stock 23715) + 300 ohm (RT0603BRD07300RL, C705763, stock 6169), both 0.1 %: sum 24.6 k, exactly the E192 value. Worst case both parts +0.1 % (or both -0.1 %) moves the sum by +/-0.1 %, the figure the 0.1 % row above already carries, so the ACOV window is unchanged. Rejected: a single stocked E192 value for R3 with R2 re-cut (24.3 k or 24.9 k): R1 stays 1 M, so moving R3 moves ACUV by about 2 V either way (15.8 V or 11.9 V instead of 13.6 V) to keep ACOV centred.
+
+
+### 4d. THE NETLIST SINCE D-064 (4 Dec 2026, solar audit H1): ACUV low enough for one shaded panel at 80 m, ACOV unchanged in place
+
+R1 = R107 1 M (kept), R2 = R108 **130 k** (TNPW0603130KBEEA, C2089521), R3 = R109 **26.1 k** (RT0603BRD0726K1L, C728586; R161 removed), all 0.1 %. Worst case over the reference spread and all eight resistor corners [calc]:
+
+| Threshold | Min | Typ | Max |
+|---|---|---|---|
+| ACOV, charging stops above (V) | 52.34 | 53.15 | 53.52 |
+| ACOV release (VREF_ACOV - 50 mV) (V) | 50.13 | 50.94 | 51.31 |
+| ACUV, charging stops below (V) | 8.10 | 8.15 | 8.21 |
+| ACUV restart (VREF_ACUV + 50 mV) (V) | 8.47 | 8.52 | 8.58 |
+| Input-regulation floor, no firmware / hardware floor (V) | 8.86 | 8.96 | 9.07 |
+
+- **Shading (H1):** one panel bypassed, the lit panel hot (Vmp 14.0 V, `pv_config.md` 1, ASSUMED), bypass diode 0.7 V (ASSUMED: no panel datasheet), 80 m of 10 AWG at Imp 5.5 A (3.17 V, `pv_cable.md` 1): **10.13 V at the box**, above the floor maximum 9.07 V by 1.07 V and above the ACUV maximum 8.21 V. Was: ACUV 13.54 to 13.67 V, floor 14.81 to 15.11 V, so this case gave zero.
+- **TVS ordering:** ACOV minimum 52.34 V > cold Voc 51.64 V (margin 0.70 V, was 0.62 V); ACOV maximum 53.52 V < 54.0 V stand-off (PWR-001) and < 57.9 V, the TVS breakdown minimum at -10 C (0.1 %/C ASSUMED). Rule R29 holds it.
+- **Cold-morning hysteresis (M1):** a string that trips ACOV restarts only below the release point, 50.13 to 51.31 V: 4.2 % under the trip, set by the IC's 50 mV on 1.2 V, not by the divider. An open string's Voc falls that far after about 12 C of cell warming (-0.35 %/C ASSUMED). The design string (51.64 V at -10 C) never reaches the trip.
+- **Firmware:** REG0x08 VAC_DPM = **8.84 V** (LSB 20 mV), at or under the floor minimum 8.86 V, so the sweep's lower window never sits above the hardware floor (bq25756.txt Table 6-12: 'the Full Sweep method uses this limit as the lower search window'; p.20: the device regulates to the higher of VAC_DPM and the pin). Was 24.0 V.
+- Surge on the pins: ACUV 11.76 V and ACOV 1.97 V at the 87.1 V clamp, under the 85 V absolute maximum.
+- Q201 gate at a 9 V box voltage: 0.91 x 9 = 8.2 V (R201 / R202 divider, under the 12 V zener): on.
+- No firmware (EN_MPPT = 0): the charger pulls the string to this floor only when the light is too weak for the 2.2 A pin ceiling; fallback harvest in weak light is lower than with the 15 V floor. With MPPT running it does not matter.
 
 ### 4c. HISTORY: panels in parallel (D-043, superseded by D-045 on 3 Dec 2026; not the netlist)
 

@@ -240,7 +240,7 @@ components:
     pins:
     - P
     - N
-    role: input bulk, converter side of R101
+    role: 'input bulk, PANEL side of R101 since D-066 (was converter side): keeps the surge charging current out of RAC_SNS (ACP - ACN +/-0.3 V, calcs/acp_acn_surge.md)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C105:
     block: B1
@@ -250,7 +250,7 @@ components:
     pins:
     - P
     - N
-    role: input bulk, converter side of R101
+    role: 'input bulk, PANEL side of R101 since D-066 (was converter side): keeps the surge charging current out of RAC_SNS (ACP - ACN +/-0.3 V, calcs/acp_acn_surge.md)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C106:
     block: B1
@@ -260,7 +260,7 @@ components:
     pins:
     - P
     - N
-    role: input bulk, converter side of R101
+    role: 'input bulk, PANEL side of R101 since D-066 (was converter side): keeps the surge charging current out of RAC_SNS (ACP - ACN +/-0.3 V, calcs/acp_acn_surge.md)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C107:
     block: B1
@@ -275,57 +275,64 @@ components:
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C108:
     block: B1
-    ds: state/datasheets/bulk_caps.md
-    flex: 'OPEN (V6g): standard termination kept: GCJ32DC72A475KE01L has 18 at JLC (under 500) (state/datasheets/mlcc_soft_termination.md 4)'
-    lcsc: C697607
-    part: HMK325C7475KN-TE
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 792, 4
+      Dec 2026)'
+    lcsc: C388903
+    part: GCJ32DR72A225KA01L
     pins:
     - 1
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
-    role: buck input loop ceramic, at Q101/Q102
-    value: 4.7 uF 10% 100 V X7S 1210
+    role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
+    value: 2.2 uF 10% 100 V X7R 1210
   C109:
     block: B1
-    ds: state/datasheets/bulk_caps.md
-    flex: 'OPEN (V6g): standard termination kept: GCJ32DC72A475KE01L has 18 at JLC (under 500) (state/datasheets/mlcc_soft_termination.md 4)'
-    lcsc: C697607
-    part: HMK325C7475KN-TE
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 792, 4
+      Dec 2026)'
+    lcsc: C388903
+    part: GCJ32DR72A225KA01L
     pins:
     - 1
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
-    role: buck input loop ceramic, at Q101/Q102
-    value: 4.7 uF 10% 100 V X7S 1210
+    role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
+    value: 2.2 uF 10% 100 V X7R 1210
   C110:
     block: B1
-    ds: state/datasheets/bulk_caps.md
-    flex: 'OPEN (V6g): standard termination kept: GCJ32DC72A475KE01L has 18 at JLC (under 500) (state/datasheets/mlcc_soft_termination.md 4)'
-    lcsc: C697607
-    part: HMK325C7475KN-TE
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 792, 4
+      Dec 2026)'
+    lcsc: C388903
+    part: GCJ32DR72A225KA01L
     pins:
     - 1
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
-    role: buck input loop ceramic, at Q101/Q102
-    value: 4.7 uF 10% 100 V X7S 1210
+    role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
+    value: 2.2 uF 10% 100 V X7R 1210
   C111:
     block: B1
-    ds: state/datasheets/bulk_caps.md
-    flex: 'OPEN (V6g): standard termination kept: GCJ32DC72A475KE01L has 18 at JLC (under 500) (state/datasheets/mlcc_soft_termination.md 4)'
-    lcsc: C697607
-    note: Quantity 4 is by analogy with the EVM's five ceramics on this node; bulk_caps.md gives no count for ceramics used with the polymer parts
-    part: HMK325C7475KN-TE
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 792, 4
+      Dec 2026)'
+    lcsc: C388903
+    note: 'D-063: calcs/pv_mlcc_d063.md: 8 x 2.2 uF X7R soft (C108 to C111, C156 to C159) replace 4 x 4.7 uF X7S standard (HMK325C7475KN-TE). The BQ25756 80 uF CIN
+      minimum (bq25756.txt p.7) is met by the seven polymers C101 to C107 alone (84 uF at -20 %, no DC bias); these are the high-frequency loop ceramics. Effective
+      capacitance at 52 V with the Taiyo 2.2 uF 100 V X7R 1210 curve as a proxy (bulk_caps.md A2, -55 %): about 8 uF, against about 6.8 uF from the four X7S parts.
+      The GCJ part''s own DC-bias curve is NOT ON FILE (Murata pages refused the fetch, 4 Dec 2026): bench item'
+    part: GCJ32DR72A225KA01L
     pins:
     - 1
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
-    role: buck input loop ceramic, at Q101/Q102
-    value: 4.7 uF 10% 100 V X7S 1210
+    role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
+    value: 2.2 uF 10% 100 V X7R 1210
   C112:
     block: B1
     ds: state/datasheets/mlcc_soft_termination.md
@@ -378,23 +385,31 @@ components:
     value: 470 nF 10% 16 V X7R 0603
   C116:
     block: B1
-    lcsc: C15725
-    part: CL10B104KC8NNNC
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 57,526
+      (parts list 3 Dec), 4 Dec 2026)'
+    lcsc: C161117
+    note: 'D-063: was CL10B104KC8NNNC (standard termination). Behind 10 ohm from PV_POS / CHG_VIN, so a cracked part draws at most 87 V / 10 ohm and opens R103 /
+      R104 rather than heating; changed anyway because the soft part is the same size, value and voltage and already on the BOM (C112, C114)'
+    part: GCJ188R72A104KA01D
     pins:
     - 1
     - 2
     role: ACP to PGND
-    sourcing: 'D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 629638'
     value: 100 nF 10% 100 V X7R 0603
   C117:
     block: B1
-    lcsc: C15725
-    part: CL10B104KC8NNNC
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 57,526
+      (parts list 3 Dec), 4 Dec 2026)'
+    lcsc: C161117
+    note: 'D-063: was CL10B104KC8NNNC (standard termination). Behind 10 ohm from PV_POS / CHG_VIN, so a cracked part draws at most 87 V / 10 ohm and opens R103 /
+      R104 rather than heating; changed anyway because the soft part is the same size, value and voltage and already on the BOM (C112, C114)'
+    part: GCJ188R72A104KA01D
     pins:
     - 1
     - 2
     role: ACN to PGND (optional per p.5, fitted in Fig 7-1)
-    sourcing: 'D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 629638'
     value: 100 nF 10% 100 V X7R 0603
   C118:
     block: B1
@@ -481,19 +496,19 @@ components:
     value: 10 nF 50 V X7R 0402
   C1209:
     block: B12
-    ds: state/datasheets/bulk_caps.md
-    flex: 'OPEN (V6g): standard termination kept: GCJ32DC72A475KE01L has 18 at JLC (under 500) (state/datasheets/mlcc_soft_termination.md 4)'
-    lcsc: C697607
-    note: 'D-022: was one of four CIN ceramics on SL_VIN. 15 % of rating at 14.6 V, 26 % at the 26.0 V clamp (starlink_direct.md 6.2, 7.3). No calc asks for more
-      capacitance here; the 39 uF polymer C1213 is removed and no optional footprint is carried in this file'
-    part: HMK325C7475KN-TE
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; live JLC 792)'
+    lcsc: C388903
+    note: 'D-063: was HMK325C7475KN-TE 4.7 uF X7S standard termination on the battery-fed SL_OUT (R26 open item). D-022: no calc asks for more capacitance here (starlink_direct.md
+      6.2, 7.3); 2.2 uF soft at 15 % of rating at 14.6 V, 26 % at the 26.0 V clamp. Same footprint (1210)'
+    part: GCJ32DR72A225KA01L
     pins:
     - 1
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
     role: output ceramic on SL_OUT at J1201, damps the lead
-    value: 4.7 uF 10% 100 V X7S 1210
+    value: 2.2 uF 10% 100 V X7R 1210
   C121:
     block: B1
     lcsc: C98195
@@ -910,6 +925,62 @@ components:
     role: U106 VCCB bypass (pin 8, PI_3V3)
     sourcing: 'D-059 (4 Dec 2026): live JLC 35.4 M (parts_d046.md)'
     value: 100 nF 16 V X7R 0402
+  C156:
+    block: B1
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 792, 4
+      Dec 2026)'
+    lcsc: C388903
+    part: GCJ32DR72A225KA01L
+    pins:
+    - 1
+    - 2
+    placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
+      the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
+    role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
+    value: 2.2 uF 10% 100 V X7R 1210
+  C157:
+    block: B1
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 792, 4
+      Dec 2026)'
+    lcsc: C388903
+    part: GCJ32DR72A225KA01L
+    pins:
+    - 1
+    - 2
+    placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
+      the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
+    role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
+    value: 2.2 uF 10% 100 V X7R 1210
+  C158:
+    block: B1
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 792, 4
+      Dec 2026)'
+    lcsc: C388903
+    part: GCJ32DR72A225KA01L
+    pins:
+    - 1
+    - 2
+    placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
+      the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
+    role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
+    value: 2.2 uF 10% 100 V X7R 1210
+  C159:
+    block: B1
+    ds: state/datasheets/mlcc_soft_termination.md
+    flex: 'SOFT: Murata GCJ soft termination (D-063, 4 Dec 2026, critic 2026-12-04_solar_audit C2; state/datasheets/mlcc_soft_termination.md 2, 3; live JLC 792, 4
+      Dec 2026)'
+    lcsc: C388903
+    part: GCJ32DR72A225KA01L
+    pins:
+    - 1
+    - 2
+    placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
+      the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
+    role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
+    value: 2.2 uF 10% 100 V X7R 1210
   C306:
     block: B3
     flex: 'OPEN (V6g): standard termination kept: no 0.47 uF 50 V 0603 soft-termination part at JLC (state/datasheets/mlcc_soft_termination.md 4)'
@@ -1613,6 +1684,40 @@ components:
     - 1
     - 2
     role: second PV TVS in parallel with D201, bidirectional 5 kW, 54 V stand-off, same part (D-055)
+  D205:
+    block: B2
+    ds: state/datasheets/5.0smdj54a.md
+    lcsc: C522700
+    note: 'D-062: refs/datasheets/5.0smdj_brightking.pdf p.2 row 5.0SMDJ54A (txt line 161): VRWM 54 V, VBR 60.0 to 66.3 V, VC 87.1 V at IPP 57.5 A; p.1: 5 kW 10/1000
+      us, IFSM 300 A forward (8.3 ms), PM(AV) 6.5 W, colour band = cathode. Holds Q201 drain-source under its 100 V V(BR)DSS (bsc070n10ls5.txt line 93) at the full
+      57.5 A (87.1 V = 87 %) instead of relying on the 55 mJ avalanche rating. Reversed string: PV_NEG sits at +52 V cold against GND, under the 54 V stand-off and
+      the 57.9 V cold breakdown (0.1 %/C ASSUMED as for D201): blocks, 2 uA max at 25 C (p.2). Correct polarity: forward-biased only by Q201''s I x RDS(on) (6 A x
+      11.6 mohm hot = 70 mV): no current. Negative-going PV_NEG: conducts forward beside Q201''s body diode (IFSM 300 A). STOCK: JLC 164 (live 4 Dec 2026) is UNDER
+      the 500 of 16.1; 5 boards need 6 with attrition. Second source with the same row on its LCSC listing (54 V / 60 V / 87.1 V / 57.5 A): Liown 5.0SMDJ54A C2990374,
+      JLC 2,334, maker datasheet NOT ON FILE. Placement: within 5 mm of Q201''s drain and source pads, short wide copper to both (NEW_PARTS_D061.md)'
+    part: 5.0SMDJ54A/TR13
+    pins:
+    - A
+    - K
+    role: 'Q201 drain-source clamp, unidirectional 5 kW TVS: cathode on PV_NEG (Q201 drain), anode on GND (Q201 source) (D-062)'
+    value: 5.0SMDJ54A, 54 V stand-off, VBR 60.0 to 66.3 V, VC 87.1 V at 57.5 A (10/1000 us), unidirectional, SMC
+  D206:
+    block: B2
+    ds: state/datasheets/5.0smdj54a.md
+    lcsc: C522700
+    note: 'D-062 (calcs/pv_common_mode.md section 3): without it a positive common-mode surge at night (Q201 off) reaches VAC through D201 / D204 plus D205 in series,
+      120 to 174 V to PGND. With it VAC to PGND is held like the line-to-line case (under 85 V up to about 52 A at 25 C, 87.1 V at the full 57.5 A). Normal polarity:
+      PV_POS is 0 to 52 V above GND (cold Voc 51.64 V): under the 54 V stand-off and the 57.9 V cold breakdown (0.1 %/C ASSUMED); 2 uA max (p.2). Reversed string:
+      PV_POS goes about 1 V below GND and D206 is forward-biased, but PV_NEG cannot reach GND (Q201 off, D205 blocks at 52 V), so no loop closes: no current. Negative
+      common mode: D206 conducts forward (IFSM 300 A, p.1) beside the Q101 / Q102 body diodes, so VAC sits near -1 V for the pulse: below the -0.3 V absolute minimum
+      (residual, PLAN exception 19). Placement: between PV_POS (after F201) and the GND of the charger input capacitors, within 10 mm of D201 / D204, short wide copper
+      (NEW_PARTS_D061.md)'
+    part: 5.0SMDJ54A/TR13
+    pins:
+    - A
+    - K
+    role: 'PV_POS to GND clamp, unidirectional 5 kW TVS: cathode on PV_POS, anode on GND (D-062): holds VAC to PGND in a common-mode surge with Q201 off'
+    value: 5.0SMDJ54A, 54 V stand-off, VBR 60.0 to 66.3 V, VC 87.1 V at 57.5 A (10/1000 us), unidirectional, SMC
   D301:
     block: B3
     ds: state/datasheets/tvs_bat_smdj16a.md
@@ -1918,15 +2023,16 @@ components:
     block: B2
     ds: state/datasheets/connectors.md
     lcsc: 'HAND-FIT: no JLC listing (43045-2001 / 43045-2000 / 39-30-1060 searched, live JLC lookup 3 Dec 2026); hand-fitted or consigned, as J301 / J401'
-    note: 'D-045 (series string): SILKSCREEN at J201 and on the bulkhead: ''PV SERIES STRING, 55 V MAX'' (D-054, 4 Dec 2026, critic 2026-12-04_overnight_1 M5: was
-      ''60 V MAX'', which is above the ACOV window 52.26 to 53.45 V and D201''s lowest cold breakdown 57.9 V; 55 V is the design string''s cold Voc 51.64 V plus margin,
-      still under the 57.9 V cold breakdown). Running current at most the string''s 6 A Isc (ASSUMED) = 60 % of the 10 A HCS guideline (HCS-PS p.9), inside the 80
-      % rule; 3.40 A at the D-044 ceiling and 36 V. D-014. Numbering: connectors.md slot 1.2 (MF-RA p.1 image); confirm circuit 1 on the footprint. Circuit choice
-      explained in the comment above. 7.3 A against 8 A (10 A x 0.8) with HCS 45750-3111 terminals, one terminal per pole (not designed for current sharing, MF-RA
-      p.1 note 10). 16 AWG, not 14 AWG (D-014 point 2). LCSC number and stock NOT FOUND (connectors.md section 15); JLC assembly unconfirmed (CON-013). Never mate
-      or unmate live (MF-RA p.1 note 9). 2026-11-30 (state/OPEN_PARTS.md section 8): still no LCSC number. The JLC assembly lookup returns nothing for 39-30-1060,
-      39301060 or 0039301060; the 2- and 4-circuit parts of the family have supplier numbers (C240832, C293510) but are not in the assembly lookup either. Hand-fitted
-      or consigned part'
+    note: 'D-045 (series string): SILKSCREEN at J201 and on the bulkhead: ''PV SERIES STRING, 52 V MAX'' (D-064, 4 Dec 2026, critic 2026-12-04_solar_audit M1: the
+      ACOV minimum is 52.34 V with the D-064 divider, so a string the label allows never trips ACOV; was ''PV SERIES STRING, 55 V MAX'', D-054, 4 Dec 2026, critic
+      2026-12-04_overnight_1 M5: was ''60 V MAX'', which is above the ACOV window 52.26 to 53.45 V and D201''s lowest cold breakdown 57.9 V; 55 V is the design string''s
+      cold Voc 51.64 V plus margin, still under the 57.9 V cold breakdown). Running current at most the string''s 6 A Isc (ASSUMED) = 60 % of the 10 A HCS guideline
+      (HCS-PS p.9), inside the 80 % rule; 3.40 A at the D-044 ceiling and 36 V. D-014. Numbering: connectors.md slot 1.2 (MF-RA p.1 image); confirm circuit 1 on the
+      footprint. Circuit choice explained in the comment above. 7.3 A against 8 A (10 A x 0.8) with HCS 45750-3111 terminals, one terminal per pole (not designed
+      for current sharing, MF-RA p.1 note 10). 16 AWG, not 14 AWG (D-014 point 2). LCSC number and stock NOT FOUND (connectors.md section 15); JLC assembly unconfirmed
+      (CON-013). Never mate or unmate live (MF-RA p.1 note 9). 2026-11-30 (state/OPEN_PARTS.md section 8): still no LCSC number. The JLC assembly lookup returns nothing
+      for 39-30-1060, 39301060 or 0039301060; the 2- and 4-circuit parts of the family have supplier numbers (C240832, C293510) but are not in the assembly lookup
+      either. Hand-fitted or consigned part'
     part: Molex 39-30-1060
     pins: 6
     role: PV input header, 2x3 right angle, 2 of 6 circuits used (circuit 1 = PV-, circuit 3 = PV+), 16 AWG
@@ -2291,7 +2397,8 @@ components:
     - D
     - G
     - S
-    role: 'dock 1 ICHG switch: gate on the dock 1 charge line P1_CHG_EN (Pi GPIO17, pull-down R429 2.7 k in B04), drain R162, source GND (D-047)'
+    role: 'dock 1 ICHG switch: gate on the dock 1 charge line P1_CHG_EN (Pi GPIO17, pull-down R429 2.7 k in B04), drain on CHG_ICHG_P (R162), source GND (D-047; D-065:
+      shares R162 with Q111 and the A-pair chain)'
     value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q111:
     block: B1
@@ -2303,7 +2410,46 @@ components:
     - D
     - G
     - S
-    role: 'dock 2 ICHG switch: gate on P2_CHG_EN (Pi GPIO27, pull-down R459 2.7 k in B04), drain R163, source GND (D-047)'
+    role: 'dock 2 ICHG switch: gate on P2_CHG_EN (Pi GPIO27, pull-down R459 2.7 k in B04), drain on CHG_ICHG_P (R162, shared with Q110 since D-065), source GND (D-047)'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q112:
+    block: B1
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: 'Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Gate at REGN through R177 100 k when A1 is in its window (about 5 V, bq25756 REGN 4.8 to 5.2 V p.11), pulled
+      low by U104 otherwise; source near GND while Q113 / Q114 conduct: VGS about 5 V, on. Gate leakage is the only load on A1_CHG_EN (no DC current; IGSS nx138bk.md
+      p.7)'
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'A-pair ICHG chain, first switch: gate on A1_CHG_EN (A1 path open), drain CHG_ICHG_A1 (R179), source CHG_ICHG_A2 (D-065)'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q113:
+    block: B1
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). As Q112 with A2_CHG_EN (R178, U102)
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'A-pair ICHG chain, second switch: gate on A2_CHG_EN (A2 path open), drain CHG_ICHG_A2, source CHG_ICHG_A3 (D-065)'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q114:
+    block: B1
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: 'Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Off with the Pi off / reset / halted / booting: R180 2.7 k holds the gate at 0.25 V at most against the
+      93.6 uA Pi pad bound, under the 0.33 V threshold at 85 C (nx138bk.md Fig. 12 p.9), as Q110. On: 2.9 V Pi VOH min, 5 ohm max at 2.5 V gate'
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'A-pair ICHG chain, Pi switch: gate on ICHG_A_EN (Pi GPIO22, J1001.17, pull-down R180 2.7 k), drain CHG_ICHG_A3, source GND (D-065)'
     value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q1701:
     block: B17
@@ -2739,29 +2885,28 @@ components:
     value: 1M 0.1% 1206, working voltage >= 100 V
   R108:
     block: B1
-    lcsc: C326723
-    note: 'D-045 (3 Dec 2026, owner: series again; supersedes D-043''s 66.5 k): restored, charger_bq25756.md 4b. M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from
-      the live JLC lookup 3 Dec 2026: RT0603BRD0763K4L (C326723), stock 5432. Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked. D-016
-      F4 (calc section 4b): was 64.9k 1 %'
-    part: RT0603BRD0763K4L
+    lcsc: C2089521
+    note: 'D-064 (4 Dec 2026, critic 2026-12-04_solar_audit H1): 63.4 k -> 130 k with R109 26.1 k: ACUV 8.10 / 8.15 / 8.21 V, input-regulation floor 8.86 / 8.96 /
+      9.07 V (was 14.81 to 15.11 V), ACOV 52.34 / 53.15 / 53.52 V (was 52.26 to 53.45 V) (calcs/charger_bq25756.md 4d; VREF_ACUV 1.095 / 1.1 / 1.106 V, VREF_ACOV
+      1.184 / 1.2 / 1.206 V, VACUV_DPM 1.198 / 1.21 / 1.222 V, bq25756.txt p.8). One fully shaded (bypassed) panel at 80 m of cable, hot, still sits above the floor
+      (calcs/pv_input.md section 8). Vishay TNPW (anti-sulfur thin film, 0.1 %, parts_d046.md section 0), JLC 4,306 (live 4 Dec 2026)'
+    part: TNPW0603130KBEEA
     pins:
     - 1
     - 2
     role: RAC2, ACUV to ACOV
-    value: 63.4k 0.1% 0603
+    value: 130k 0.1% 0603
   R109:
     block: B1
-    lcsc: C136968
-    note: 'D-045: restored with R161 (24.3 k + 300 R = 24.6 k), charger_bq25756.md 4b. V7 calcs (3 Dec 2026, agent''s pick, DECISIONS D-036): the single 24.6k 0.1
-      % part RT0603BRD0724K6L (C861250) has 15 in stock at JLC; R3 is now a series pair of stocked 0.1 % parts: RT0603BRD0724K3L (C136968, stock 23715, live JLC lookup
-      3 Dec 2026) + R161 300R. Sum 24.6k exactly; both parts the same way at 0.1 % move the sum by 0.1 %, the tolerance the calc carries. Maker datasheet NOT ON FILE
-      (tolerance 0.1 % is the listing''s); TCR not checked. D-016 F4 (calc section 4b): was 22.6k 1 %'
-    part: RT0603BRD0724K3L
+    lcsc: C728586
+    note: 'D-064 (4 Dec 2026): 24.3 k + R161 300 R -> one 26.1 k 0.1 % (calcs/charger_bq25756.md 4d). Yageo RT0603BRD0726K1L, JLC 8,767 (live 4 Dec 2026). Maker datasheet
+      NOT ON FILE (tolerance 0.1 % is the listing''s)'
+    part: RT0603BRD0726K1L
     pins:
     - 1
     - 2
-    role: RAC3 part 1 of 2, ACOV to the mid node CHG_ACOV_MID (R3 = R109 + R161 = 24.6k, charger_bq25756.md section 4b)
-    value: 24.3k 0.1% 0603
+    role: RAC3, ACOV to PGND (one part since D-064; R161 removed)
+    value: 26.1k 0.1% 0603
   R110:
     block: B1
     lcsc: C515724
@@ -2881,20 +3026,7 @@ components:
     pins:
     - 1
     - 2
-    role: RDEN, SL_DEN to DEN (pin 3)
-    sourcing: 'D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 16417010'
-    value: 4.7k 1% 0603
-  R1203:
-    block: B12
-    lcsc: C23162
-    note: 'V6: starlink_hss.md 4 proposes 10 k; 4.7 k is used here, as on every Pi line: with the Pi booting and a pad pull-UP of 37 k minimum (rpi5.md) plus the
-      device latch current, 10 k could leave about 1.0 V on the pin (VDI(TH) min 0.8 V, p.19) [calc: 3.465 V x 10 / 47 + 25 uA x (4.7 k + 7.9 k)]; 4.7 k gives 0.61
-      V. Which pull each GPIO has after reset: NOT ON FILE'
-    part: 0603WAF4701T5E
-    pins:
-    - 1
-    - 2
-    role: 'SL_DEN pull-down: diagnosis off with the Pi off (V6)'
+    role: 'RDEN, SL_SW_EN to DEN (pin 3): D-065 ties DEN to IN (both from the Pi''s SL_SW_EN line through their own 4.7 k)'
     sourcing: 'D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 16417010'
     value: 4.7k 1% 0603
   R1204:
@@ -3365,40 +3497,21 @@ components:
     role: 'CE pin pull-up, lower leg: CE pin to GND, on the pin side of JP102 (V6, with R142)'
     sourcing: 'D-059 (4 Dec 2026): ANTI-SULFUR NOT STOCKED at this value, standard part; state/stock/parts_d046.md, live JLC stock 133096'
     value: 280k 1% 0603
-  R161:
-    block: B1
-    lcsc: C705763
-    note: 'D-045: restored (series string). V7 calcs (3 Dec 2026, D-036): RT0603BRD07300RL (C705763, stock 6169, live JLC lookup 3 Dec 2026). Maker datasheet NOT
-      ON FILE (tolerance 0.1 % is the listing''s)'
-    part: RT0603BRD07300RL
-    pins:
-    - 1
-    - 2
-    role: RAC3 part 2 of 2, mid node CHG_ACOV_MID to PGND (in series with R109)
-    value: 300R 0.1% 0603
   R162:
     block: B1
-    lcsc: C2079053
-    note: 'Pin ceiling [calc, calcs/ichg_hw_ceiling.md]: none on 2.10 / 2.21 / 2.32 A (R114 alone, KICHG 48 / 50 / 52 A kohm and 1 % R); one dock line high 4.53 /
-      4.76 / 5.00 A (10.50 k); both 6.95 / 7.31 / 7.68 A (6.84 k, inside the 10 k to 3.33 k range where KICHG is specified, p.8), under the 7.80 A top of D-044 at
-      the worst case. 19.1 k would give 7.82 A worst case: rejected'
-    part: TNPW060319K6BEEA
+    lcsc: C2075689
+    note: 'Pin ceiling [calc, calcs/ichg_hw_ceiling.md, regenerated by d062_calcs.py]: no line 2.10 / 2.21 / 2.32 A (R114 alone); ANY dock line high 7.02 / 7.34 /
+      7.66 A (R114 || R162 = 6.82 k, inside the 10 k to 3.33 k range where KICHG is specified, p.8), under the 7.80 A top of D-044 in every state, all lines high
+      included; A pair (A1_CHG_EN and A2_CHG_EN high, ICHG_A_EN high, no dock line) 5.65 / 5.92 / 6.18 A (R114 || (R162 + R179) = 8.45 k), at most 2 x 3.10 A = 90
+      % of two LF-H maxima. One dock line now gives the full 7.34 A (was 4.76 A, D-047): the per-path loop bounds each pack while the Pi runs'
+    part: TNPW06039K76BEEA
     pins:
     - 1
     - 2
-    role: 'RICHG2 (dock 1), ICHG node to Q110 drain: switched in parallel with R114 while P1_CHG_EN is high (D-047)'
-    sourcing: 'D-059 (4 Dec 2026): 0.1 % thin film, anti-sulfur (TNPW, parts_d046.md section 0), live JLC 2,232 (4 Dec 2026)'
-    value: 19.6k 0.1% 0603
-  R163:
-    block: B1
-    lcsc: C2079053
-    part: TNPW060319K6BEEA
-    pins:
-    - 1
-    - 2
-    role: 'RICHG3 (dock 2), ICHG node to Q111 drain: switched in parallel with R114 while P2_CHG_EN is high (D-047)'
-    sourcing: 'D-059 (4 Dec 2026): 0.1 % thin film, anti-sulfur (TNPW, parts_d046.md section 0), live JLC 2,232 (4 Dec 2026)'
-    value: 19.6k 0.1% 0603
+    role: 'RICHG2, the shared switched ICHG leg: ICHG node to node CHG_ICHG_P; CHG_ICHG_P goes to GND through Q110 (dock 1 line) OR Q111 (dock 2 line), or through
+      R179 and the A-pair chain Q112 / Q113 / Q114 (D-065; was 19.6 k for dock 1 alone, D-047)'
+    sourcing: 'D-065 (4 Dec 2026): 0.1 % thin film, anti-sulfur (TNPW, parts_d046.md section 0), live JLC 8,472 (4 Dec 2026)'
+    value: 9.76k 0.1% 0603
   R164:
     block: B1
     lcsc: C861097
@@ -3580,6 +3693,28 @@ components:
       in its window)'
     sourcing: 'D-059 (4 Dec 2026): anti-sulfur (Yageo AF), live JLC 5,558'
     value: 100k 1% 0603
+  R179:
+    block: B1
+    lcsc: C849741
+    note: 'R162 + R179 = 13.50 k in parallel with R114 22.6 k = 8.45 k: 5.65 / 5.92 / 6.18 A (KICHG 48 / 50 / 52, 1 % / 0.1 % parts) [calc]. 6.18 A top = 2 x 3.09
+      A, at the D-044 90 % figure for two LF-H packs (2 x 0.9 x 3.45 A = 6.21 A). The three FETs add at most 3 x 5 ohm (0.11 %)'
+    part: RT0603BRE073K74L
+    pins:
+    - 1
+    - 2
+    role: 'RICHG3, A-pair leg: CHG_ICHG_P to the Q112 / Q113 / Q114 chain (D-065)'
+    sourcing: 'D-065: Yageo RT 0.1 % thin film, live JLC 6,953 (4 Dec 2026); RT0603BRD073K74L has 151'
+    value: 3.74k 0.1% 0603
+  R180:
+    block: B1
+    lcsc: C6463123
+    part: AF0402FR-072K7L
+    pins:
+    - 1
+    - 2
+    role: 'ICHG_A_EN pull-down: the A-pair ceiling leg is off with the Pi off, reset, halted, booting or unplugged (D-065)'
+    sourcing: 'D-065: same part as R429 / R459 (anti-sulfur, parts_d046.md), live JLC 18,742 (4 Dec)'
+    value: 2.7k 1% 0402
   R201:
     block: B2
     ds: state/datasheets/crcw1206-hp.md
@@ -4077,6 +4212,11 @@ components:
     pins:
     - 1
     role: 'test pad CHG_LINK: the charger output after JP101, before the OV barrier (D-046)'
+  TP117:
+    block: B1
+    pins:
+    - 1
+    role: 'test pad ICHG_A_EN (D-065): Pi line that lets the A pair raise the ICHG ceiling'
   TP1201:
     block: B12
     pins:
@@ -4135,7 +4275,8 @@ components:
     block: B2
     pins:
     - 1
-    role: test point PV return (not ground)
+    role: 'test point PV return. SILKSCREEN beside the pad: ''PV-, NOT GND'' (D-066, critic 2026-12-04_solar_audit L5): PV_NEG is the drain of Q201, not board ground;
+      a scope ground clipped here shorts Q201 (out/BRINGUP.md)'
   TP203:
     block: B2
     note: 'TP203: land the PV + and PV - wires of an external solar charger here; the panel stays plugged into J201. Same footprint as TP111 (two plated holes on
@@ -4577,6 +4718,7 @@ nets:
     - U104.7
     - R168.1
     - R169.1
+    - Q112.G
     - U304.6
     - TP310.1
     v: 5.2
@@ -4680,6 +4822,7 @@ nets:
     - U102.7
     - R156.1
     - R157.1
+    - Q113.G
     - U324.6
     - TP330.1
     v: 5.2
@@ -4910,19 +5053,12 @@ nets:
     v: 87.1
   CHG_ACOV:
     class: analog-sense
-    note: 1.2 V threshold; 87.1 V x 24.6k / 1088.0k = 1.97 V in a surge [calc, D-016 F4 values]
+    note: '1.2 V threshold; D-064: 87.1 V x 26.1k / 1156.1k = 1.97 V in a surge [calc]'
     pins:
     - U101.35
     - R108.2
     - R109.1
     v: 2.0
-  CHG_ACOV_MID:
-    class: analog-sense
-    note: 'V7 calcs (D-036): joint of the R3 pair; 87.1 V x 0.3k / 1088.0k = 24 mV in a surge [calc]'
-    pins:
-    - R109.2
-    - R161.1
-    v: 0.03
   CHG_ACP:
     class: analog-sense
     note: Kelvin from the centre of the R101 pad, pair with CHG_ACN (layout priority 9, p.71). ACP to ACN abs max 0.3 V
@@ -4934,12 +5070,13 @@ nets:
     v: 87.1
   CHG_ACUV:
     class: analog-sense
-    note: '1.1 V threshold; 87.1 V x 88.0k / 1088.0k = 7.04 V in a surge [calc, D-016 F4 values]. High impedance: keep away from SW1'
+    note: '1.1 V threshold; D-064: 87.1 V x 156.1k / 1156.1k = 11.76 V in a surge, under the 85 V abs max (bq25756.txt p.6) [calc]. High impedance: keep away from
+      SW1'
     pins:
     - U101.34
     - R107.2
     - R108.1
-    v: 7.1
+    v: 11.8
   CHG_BAT:
     class: power-high
     i: 8.5
@@ -5096,27 +5233,42 @@ nets:
     - R137.1
     - TP108.1
     - R162.1
-    - R163.1
+    v: 2.0
+  CHG_ICHG_A1:
+    class: analog-sense
+    note: 'D-065: A-pair chain, R179 to Q112'
+    pins:
+    - R179.2
+    - Q112.D
+    v: 2.0
+  CHG_ICHG_A2:
+    class: analog-sense
+    note: 'D-065: A-pair chain, Q112 to Q113'
+    pins:
+    - Q112.S
+    - Q113.D
+    v: 2.0
+  CHG_ICHG_A3:
+    class: analog-sense
+    note: 'D-065: A-pair chain, Q113 to Q114'
+    pins:
+    - Q113.S
+    - Q114.D
+    v: 2.0
+  CHG_ICHG_P:
+    class: analog-sense
+    note: 'D-065: the shared ICHG leg node: to GND through Q110 or Q111 (any dock line), or through R179 and the A-pair chain'
+    pins:
+    - R162.2
+    - Q110.D
+    - Q111.D
+    - R179.1
     v: 2.0
   CHG_ICHG_RC:
     class: analog-sense
     pins:
     - R137.2
     - C134.1
-    v: 2.0
-  CHG_ICHG_S1:
-    class: analog-sense
-    note: 'D-047: dock 1 ICHG leg, R162 to Q110 drain'
-    pins:
-    - R162.2
-    - Q110.D
-    v: 2.0
-  CHG_ICHG_S2:
-    class: analog-sense
-    note: 'D-047: dock 2 ICHG leg, R163 to Q111 drain'
-    pins:
-    - R163.2
-    - Q111.D
     v: 2.0
   CHG_ILIM:
     class: analog-sense
@@ -5506,14 +5658,15 @@ nets:
     - R101.2
     - R104.1
     - Q101.D
-    - C104.P
-    - C105.P
-    - C106.P
     - C107.P
     - C108.1
     - C109.1
     - C110.1
     - C111.1
+    - C156.1
+    - C157.1
+    - C158.1
+    - C159.1
     - C112.1
     - TP101.1
     v: 87.1
@@ -5544,7 +5697,7 @@ nets:
     - D105.A
     - D106.A
     - TP112.2
-    - R161.2
+    - R109.2
     - R113.2
     - R114.2
     - R117.2
@@ -5563,6 +5716,10 @@ nets:
     - C109.2
     - C110.2
     - C111.2
+    - C156.2
+    - C157.2
+    - C158.2
+    - C159.2
     - C112.2
     - C113.2
     - C114.2
@@ -5605,6 +5762,8 @@ nets:
     - R172.2
     - Q110.S
     - Q111.S
+    - Q114.S
+    - R180.2
     - U104.4
     - C152.2
     - C150.2
@@ -5621,6 +5780,8 @@ nets:
     - R202.2
     - D202.A
     - TP203.2
+    - D205.A
+    - D206.A
     - J301.1
     - D306.A
     - U302.2
@@ -5720,7 +5881,6 @@ nets:
     - R1207.2
     - C1204.2
     - D1201.A
-    - R1203.2
     - R1211.2
     - C1209.2
     - C1211.2
@@ -5780,6 +5940,16 @@ nets:
     - U502.5
     - U465.9
     - J1001.2
+    v: 3.3
+  ICHG_A_EN:
+    class: signal
+    note: 'D-065 (4 Dec 2026): Pi GPIO22 (J1001.17, was SL_DEN): high = the A pair may raise the ICHG pin ceiling (Q114, with Q112 / Q113 on the A path enables).
+      Pull-down R180 2.7 k in B01. Test pad TP117'
+    pins:
+    - Q114.G
+    - R180.1
+    - TP117.1
+    - J1001.17
     v: 3.3
   P1_CHG_EN:
     class: signal
@@ -6366,6 +6536,7 @@ nets:
     - D204.2
     - Q201.D
     - TP202.1
+    - D205.K
     v: 87.1
   PV_POS:
     class: power-high
@@ -6383,6 +6554,9 @@ nets:
     - C101.P
     - C102.P
     - C103.P
+    - C104.P
+    - C105.P
+    - C106.P
     - R139.1
     - F201.2
     - D201.1
@@ -6391,6 +6565,7 @@ nets:
     - TP201.1
     - D203.K
     - TP203.1
+    - D206.K
     v: 87.1
   PV_Q_G:
     class: signal
@@ -6427,15 +6602,6 @@ nets:
     - R1229.2
     - C1211.1
     v: 26.0
-  SL_DEN:
-    class: signal
-    note: 'Pi GPIO22 (J1001.17): Starlink switch DEN (diagnosis and latch reset) through R1202 4.7 k. Pull-down R1203 4.7 k in B12. Firmware holds it high while the
-      dish is on (btg7016a-1epw.md p.25, p.38)'
-    pins:
-    - J1001.17
-    - R1202.1
-    - R1203.1
-    v: 3.3
   SL_DENP:
     class: signal
     pins:
@@ -6508,11 +6674,13 @@ nets:
     v: 26.0
   SL_SW_EN:
     class: signal
-    note: 'Pi GPIO12 (J1001.7): Starlink switch IN through R1201 4.7 k. Pull-down R1211 4.7 k in B12'
+    note: 'Pi GPIO12 (J1001.7): Starlink switch IN through R1201 4.7 k AND DEN through R1202 4.7 k (D-065: DEN tied to IN on the board; GPIO22 freed for ICHG_A_EN).
+      Pull-down R1211 4.7 k in B12'
     pins:
     - J1001.7
     - R1201.1
     - R1211.1
+    - R1202.1
     v: 3.3
   SL_VIN:
     class: power-high

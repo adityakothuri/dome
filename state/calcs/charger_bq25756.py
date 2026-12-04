@@ -190,7 +190,7 @@ P("- Trade-off to decide at Gate 1: with no firmware (EN_MPPT = 0 at power-up, F
   "because firmware MPPT is the normal mode and shade is the normal condition.\n")
 
 # ---------------------------------------------------------------- 4b. ACOV if the 54 V TVS is approved
-P("\n### 4b. Variant if the 54 V PV TVS is approved (D-011): ACOV must sit between cold Voc and 54 V\n")
+P("\n### 4b. HISTORY since D-064 (4 Dec 2026, see 4d): variant if the 54 V PV TVS is approved (D-011): ACOV must sit between cold Voc and 54 V\n")
 P("PWR-001 wants ACOV above the cold Voc (51.64 V, design 52 V) and below the TVS stand-off. With a 54 V part the window is 2.4 V wide, "
   "so the divider needs 0.1 % resistors from the E192 series and the target is 53.0 V.\n")
 ACOV_B = 53.04  # centres the window between 51.64 V and 54 V given the reference spread
@@ -222,6 +222,40 @@ P(f"- **V7 calcs (3 Dec 2026): R3 as a stocked pair.** The single 24.6 k 0.1 % p
   f"R3 = {fmt(R3_PAIR[0])} (RT0603BRD0724K3L, C136968, stock 23715) + {fmt(R3_PAIR[1])} (RT0603BRD07300RL, C705763, stock 6169), both 0.1 %: sum {fmt(sum(R3_PAIR))}, exactly the E192 value. "
   "Worst case both parts +0.1 % (or both -0.1 %) moves the sum by +/-0.1 %, the figure the 0.1 % row above already carries, so the ACOV window is unchanged. "
   "Rejected: a single stocked E192 value for R3 with R2 re-cut (24.3 k or 24.9 k): R1 stays 1 M, so moving R3 moves ACUV by about 2 V either way (15.8 V or 11.9 V instead of 13.6 V) to keep ACOV centred.\n")
+
+# ---------------------------------------------------------------- 4d. D-064: the netlist values since 4 Dec 2026 (solar audit H1)
+import itertools as _it
+R1D, R2D, R3D, TOLD = 1000e3, 130e3, 26.1e3, 0.001
+def _ext(f):
+    v = [f(R1D * (1 + a * TOLD), R2D * (1 + b * TOLD), R3D * (1 + c * TOLD)) for a, b, c in _it.product((-1, 1), repeat=3)]
+    return min(v), max(v)
+_ov = _ext(lambda a, b, c: (a + b + c) / c)
+_uv = _ext(lambda a, b, c: (a + b + c) / (b + c))
+_SD = R1D + R2D + R3D
+ACOV_D = (VREF_ACOV[0] * _ov[0], VREF_ACOV[1] * _SD / R3D, VREF_ACOV[2] * _ov[1])
+ACUV_D = (VREF_ACUV[0] * _uv[0], VREF_ACUV[1] * _SD / (R2D + R3D), VREF_ACUV[2] * _uv[1])
+DPM_D = (VACUV_DPM[0] * _uv[0], VACUV_DPM[1] * _SD / (R2D + R3D), VACUV_DPM[2] * _uv[1])
+HYS = 0.050    # V, VREF_ACOV_HYS falling and VREF_ACUV_HYS rising (bq25756.txt p.8, lines 459 to 474)
+REL_D = ((VREF_ACOV[0] - HYS) * _ov[0], (VREF_ACOV[1] - HYS) * _SD / R3D, (VREF_ACOV[2] - HYS) * _ov[1])
+RST_D = ((VREF_ACUV[0] + HYS) * _uv[0], (VREF_ACUV[1] + HYS) * _SD / (R2D + R3D), (VREF_ACUV[2] + HYS) * _uv[1])
+COLD_VOC, TVS_VRWM, TVS_BR_COLD = 51.64, 54.0, 60.0 * (1 - 0.001 * 35)
+# one panel bypassed, the lit panel hot, at the box (pv_config.md section 1 table: Vmp hot 14.0 to 15.8 V, ASSUMED; pv_cable.md section 1: loop 0.576 ohm at 80 m)
+VMP1_HOT, VBYP, RLOOP80, IMP = 14.0, 0.7, 0.576, 5.5
+V_BOX_SHADE80 = VMP1_HOT - VBYP - RLOOP80 * IMP
+VAC_DPM_REG = math.floor(DPM_D[0] / 0.020) * 0.020    # REG0x08 LSB 20 mV (POR 0xD2 = 4200 mV, bq25756.txt Table 6-12)
+P("\n### 4d. THE NETLIST SINCE D-064 (4 Dec 2026, solar audit H1): ACUV low enough for one shaded panel at 80 m, ACOV unchanged in place\n")
+P(f"R1 = R107 {fmt(R1D)} (kept), R2 = R108 **{fmt(R2D)}** (TNPW0603130KBEEA, C2089521), R3 = R109 **{fmt(R3D)}** (RT0603BRD0726K1L, C728586; R161 removed), all 0.1 %. Worst case over the reference spread and all eight resistor corners [calc]:\n")
+P("| Threshold | Min | Typ | Max |\n|---|---|---|---|")
+for lab, t in (("ACOV, charging stops above (V)", ACOV_D), ("ACOV release (VREF_ACOV - 50 mV) (V)", REL_D), ("ACUV, charging stops below (V)", ACUV_D),
+               ("ACUV restart (VREF_ACUV + 50 mV) (V)", RST_D), ("Input-regulation floor, no firmware / hardware floor (V)", DPM_D)):
+    P(f"| {lab} | {t[0]:.2f} | {t[1]:.2f} | {t[2]:.2f} |")
+P(f"\n- **Shading (H1):** one panel bypassed, the lit panel hot (Vmp {VMP1_HOT} V, `pv_config.md` 1, ASSUMED), bypass diode {VBYP} V (ASSUMED: no panel datasheet), 80 m of 10 AWG at Imp {IMP} A ({RLOOP80 * IMP:.2f} V, `pv_cable.md` 1): **{V_BOX_SHADE80:.2f} V at the box**, above the floor maximum {DPM_D[2]:.2f} V by {V_BOX_SHADE80 - DPM_D[2]:.2f} V and above the ACUV maximum {ACUV_D[2]:.2f} V. Was: ACUV 13.54 to 13.67 V, floor 14.81 to 15.11 V, so this case gave zero.")
+P(f"- **TVS ordering:** ACOV minimum {ACOV_D[0]:.2f} V > cold Voc {COLD_VOC} V (margin {ACOV_D[0] - COLD_VOC:.2f} V, was 0.62 V); ACOV maximum {ACOV_D[2]:.2f} V < {TVS_VRWM} V stand-off (PWR-001) and < {TVS_BR_COLD:.1f} V, the TVS breakdown minimum at -10 C (0.1 %/C ASSUMED). Rule R29 holds it.")
+P(f"- **Cold-morning hysteresis (M1):** a string that trips ACOV restarts only below the release point, {REL_D[0]:.2f} to {REL_D[2]:.2f} V: {(1 - (VREF_ACOV[1] - HYS) / VREF_ACOV[1]) * 100:.1f} % under the trip, set by the IC's 50 mV on 1.2 V, not by the divider. An open string's Voc falls that far after about {(1 - (VREF_ACOV[1] - HYS) / VREF_ACOV[1]) / 0.0035:.0f} C of cell warming (-0.35 %/C ASSUMED). The design string (51.64 V at -10 C) never reaches the trip.")
+P(f"- **Firmware:** REG0x08 VAC_DPM = **{VAC_DPM_REG:.2f} V** (LSB 20 mV), at or under the floor minimum {DPM_D[0]:.2f} V, so the sweep's lower window never sits above the hardware floor (bq25756.txt Table 6-12: 'the Full Sweep method uses this limit as the lower search window'; p.20: the device regulates to the higher of VAC_DPM and the pin). Was 24.0 V.")
+P(f"- Surge on the pins: ACUV {87.1 * (R2D + R3D) / _SD:.2f} V and ACOV {87.1 * R3D / _SD:.2f} V at the 87.1 V clamp, under the 85 V absolute maximum.")
+P("- Q201 gate at a 9 V box voltage: 0.91 x 9 = 8.2 V (R201 / R202 divider, under the 12 V zener): on.")
+P("- No firmware (EN_MPPT = 0): the charger pulls the string to this floor only when the light is too weak for the 2.2 A pin ceiling; fallback harvest in weak light is lower than with the 15 V floor. With MPPT running it does not matter.\n")
 
 # ---------------------------------------------------------------- 4c. panels in parallel (D-043): the netlist values
 P("### 4c. HISTORY: panels in parallel (D-043, superseded by D-045 on 3 Dec 2026; not the netlist)\n")

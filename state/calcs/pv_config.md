@@ -195,7 +195,7 @@ Lead length 3 to 10 m (the brief). **The cable gauge is not on file**; a "10 AWG
 | Condition | Series | Parallel | One panel |
 |---|---|---|---|
 | Even low light (overcast, deep canopy) | voltage holds, current falls; converter bucks from about 30 V | same power available; voltage near the battery, converter in or near boost | half the power of either pair |
-| One panel shaded, the other lit | bypass diode takes the shaded panel out: string falls to about 15 to 18 V, lit panel's power kept | lit panel gives its full current at its own voltage; nothing to bypass | all or nothing |
+| One panel shaded, the other lit | bypass diode takes the shaded panel out: string falls to about 15 to 18 V at the panel, 10 to 15 V at the box on 80 m of cable; lit panel's power kept ONLY since D-064 (4 Dec 2026: floor 8.86 to 9.07 V, VAC_DPM 8.84 V; was 15 V / 24 V, which threw it away, solar audit H1; pv_input.md 8) | lit panel gives its full current at its own voltage; nothing to bypass | all or nothing |
 | Hot panels, full sun | bucks with 12 V or more of headroom | boost region; limited by the 7 A input limit only when 8 A is asked for | boost region; panel smaller than the charger |
 | No firmware (MPPT off at power-up) | panel held at 15 V: about 40 % of full | panel held near 12 V: about 67 to 86 % of full | as parallel |
 | Dawn start from a dead battery (always-on rail from PV) | more voltage sooner | the LM5163 needs about 7.5 V at its input (`always_on.md` section 7): reached later in the dawn | as parallel |

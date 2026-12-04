@@ -105,6 +105,12 @@ Rules (one function each; ids are stable):
   R28 chgsense   (D-044, 3 Dec 2026) every pack's charge path (the charge FET of its rules.yaml pack_isolation row, source net
                  read from the netlist) is joined to the charger rail by exactly one fitted shunt of max_shunt_ohm or less,
                  nothing fitted beside it, and that shunt is a sense_pairs entry (rules.yaml charge_sense)
+  R29 pvtvs     (D-067, 4 Dec 2026, critic 2026-12-04_solar_audit H4) every fitted 2-pin part across a listed PV position (rules.yaml pv_tvs:
+                 PV_POS-PV_NEG line to line, PV_NEG-GND across Q201) has a rating row for its part number (a part with no row FAILs); its
+                 stand-off VRWM >= the cold Voc; its breakdown minimum at the cold temperature (VBR min x (1 - k x (25 - T cold)), k ASSUMED)
+                 above the ACOV worst-case maximum (read from the R4 ACOV row) on the line-to-line position and above the cold Voc on every
+                 position; its clamp VC at IPP under the position's limit (85 V VAC abs max / 100 V Q201) unless an accepted_vc row with that
+                 VC exists (then a NOTE naming the exception); unidirectional parts with the cathode on the listed net; at least min_count parts
 
 KNOWN LIMITS (also printed at the end of every run):
   - No placement: 'decoupling within 2 mm' is not checked, only presence (R9).
@@ -175,6 +181,7 @@ class Ctx:
     """The netlist, the expectations and the result lists, with the helpers every rule uses."""
 
     def __init__(self, comps, nets, nc, seen, R, kicad=False):
+        self.sp_results = {}
         self.comps, self.nets, self.nc, self.seen, self.R, self.kicad = comps, nets, nc, seen, R, kicad
         self.fails, self.notes, self.warns = [], [], []
         self.mcu = R.get("mcu", "U801")
@@ -183,6 +190,8 @@ class Ctx:
         self._pins = None
 
     # ---- results
+    sp_results = None
+
     def fail(self, rule, cls, msg):
         self.fails.append(f"{rule} [{cls}] {msg}")
 
@@ -615,6 +624,7 @@ def r4_setpoints(c):
                 except (ZeroDivisionError, ValueError, OverflowError):
                     continue
                 lo, hi = min(lo, x), max(hi, x)
+        c.sp_results[sp] = (nom, lo, hi)   # R29 (D-067) reads the ACOV worst case from here
         txt = f"{sp}: nominal {nom:.4g} {unit}" + ("" if s.get("nominal_only") else f", worst case {lo:.4g} to {hi:.4g} {unit}")
         bad = False
         for ref in notol:
@@ -1959,11 +1969,65 @@ def r28_charge_sense(c):
                     c.fail("R28", "entry", f"pack {name}: shunt {sh} is not a rules.yaml sense_pairs entry, so nothing checks that a monitor reads it. {src}")
 
 
+# ------------------------------------------------------------------------------------------------------------ R29
+def r29_pv_tvs(c):
+    """D-067 (4 Dec 2026, critic 2026-12-04_solar_audit H4): the PV TVS parts against the cold Voc, ACOV and the pins behind them."""
+    T = c.R.get("pv_tvs")
+    if not T:
+        c.fail("R29", "entry", "rules.yaml has no pv_tvs table: the PV TVS stand-off / breakdown / clamp are not checked (critic 2026-12-04_solar_audit H4)")
+        return
+    voc, k, tc = T["cold_voc"], T["br_tempco_per_c"], T["t_cold_c"]
+    acov = c.sp_results.get(T["acov_setpoint"])
+    if acov is None:
+        c.fail("R29", "entry", f"pv_tvs: the R4 set-point row '{T['acov_setpoint']}' gave no worst case (missing or failed to evaluate): ACOV is not checked against the TVS breakdown")
+    rows = T.get("parts") or {}
+    for pos in T["positions"]:
+        a, b = pos["a"], pos["b"]
+        found = []
+        for ref in sorted(c.comps):
+            if not c.fitted(ref) or not ref.startswith("D"):
+                continue
+            ns = c.two_nets(ref)
+            if ns is None or set(ns) != {a, b}:
+                continue
+            found.append(ref)
+            part = str(c.comps[ref].get("part", "")).strip()
+            row = rows.get(part)
+            if row is None:
+                c.fail("R29", "design", f"{pos['name']}: {ref} part '{part or '(none)'}' has no rating row in rules.yaml pv_tvs.parts: its stand-off, breakdown and clamp are unchecked against the {voc} V cold Voc. {T['source']}")
+                continue
+            if not row.get("bidir", False):
+                kpin = c.net_of(f"{ref}.K")
+                if pos.get("cathode") is None or kpin != pos["cathode"]:
+                    c.fail("R29", "design", f"{pos['name']}: {ref} ({part}) is unidirectional with its cathode on {kpin}; the position needs a bidirectional part or the cathode on {pos.get('cathode')}. {row['source']}")
+            if row["vrwm"] < voc:
+                c.fail("R29", "design", f"{pos['name']}: {ref} ({part}) stand-off {row['vrwm']} V is under the cold Voc {voc} V: it conducts the string (up to its Isc) every cold day and no fuse opens. {row['source']}; {T['voc_source']}")
+            vbr_cold = row["vbr_min"] * (1 - k * (25 - tc))
+            need = [(voc, "the cold Voc")]
+            if pos.get("acov") and acov is not None:
+                need.append((acov[2], "the ACOV worst-case maximum"))
+            for v, what in need:
+                if not vbr_cold > v:
+                    c.fail("R29", "design", f"{pos['name']}: {ref} ({part}) breakdown minimum at {tc} C is {vbr_cold:.2f} V, not above {what} {v:.2f} V. {row['source']}; tempco {k * 100:g} %/C ASSUMED ({T['tempco_source']})")
+            if row["vc"] > pos["limit"]:
+                acc = next((x for x in T.get("accepted_vc") or [] if x["position"] == pos["name"] and abs(x["vc"] - row["vc"]) < 1e-6), None)
+                if acc is None:
+                    c.fail("R29", "design", f"{pos['name']}: {ref} ({part}) clamps at {row['vc']} V at {row['ipp']} A, over the {pos['limit']} V {pos['limit_name']}, and no accepted_vc row names this clamp. {row['source']}")
+                else:
+                    c.note(f"R29 {pos['name']}: {ref} ({part}) VC {row['vc']} V > {pos['limit']} V {pos['limit_name']} at full IPP: accepted exception ({acc['why']})")
+            else:
+                c.note(f"R29 {pos['name']}: {ref} ({part}) VC {row['vc']} V <= {pos['limit']} V {pos['limit_name']} ok")
+            if row["vrwm"] >= voc and vbr_cold > max(v for v, _ in need):
+                c.note(f"R29 {pos['name']}: {ref} ({part}) VRWM {row['vrwm']} V >= cold Voc {voc} V; VBR min at {tc} C {vbr_cold:.2f} V > " + ", ".join(f"{w} {v:.2f} V" for v, w in need) + " ok")
+        if len(found) < pos.get("min_count", 1):
+            c.fail("R29", "design", f"{pos['name']}: {len(found)} fitted TVS between {a} and {b} ({', '.join(found) or 'none'}); {pos.get('min_count', 1)} required. {pos['source']}")
+
+
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),
          ("R7", r7_logic), ("R8", r8_tbd), ("R9", r9_decoupling), ("R10", r10_rails), ("R11", r11_diodes),
          ("R12", r12_relations), ("R13", r13_levels), ("R15", r15_sources), ("R16", r16_build),
          ("R17", r17_fallback), ("R18", r18_connector_rating), ("R19", r19_fuses), ("R20", r20_timing), ("R21", r21_clamp_return),
-         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated), ("R25", r25_test_pads), ("R26", r26_flex_caps), ("R27", r27_off_paths), ("R28", r28_charge_sense)]
+         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated), ("R25", r25_test_pads), ("R26", r26_flex_caps), ("R27", r27_off_paths), ("R28", r28_charge_sense), ("R29", r29_pv_tvs)]
 
 LIMITS = [
     "no placement: decoupling is checked for presence in the block, not for the 2 mm distance (R9)",

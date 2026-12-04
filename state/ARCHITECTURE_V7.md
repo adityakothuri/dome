@@ -51,20 +51,23 @@ p.45) every loop; on 0 (or on the first ACK after a NACK) run, in this order, an
 5. REG0x17: VRECHG = 00b (93 %, Table 6-5); EN_CHG = 1, EN_HIZ = 0, DIS_CE_PIN = 0, EN_CHG_BIT_RESET_BEHAVIOR = 1 (all POR). Never set EN_HIZ or clear EN_CHG: REGN would drop and the buffer would cut the link (the 40 s watchdog restores both).
 6. REG0x15: WATCHDOG = 01b (40 s, POR), EN_CHG_TMR = 1 and CHG_TMR = 12 h (POR, a daily backstop), TOPOFF_TMR = 0.
 7. REG0x19: EN_PFM = 0 (fixed frequency; TI recommends it with termination under 2 A, p.22, p.45).
-8. REG0x08 VAC_DPM = 24.0 V (lower search window of the full sweep, p.40: keeps a bad VAC_MPP off the 15 V ACUV floor; series string Vmp about 36 V, ASSUMED).
+8. REG0x08 VAC_DPM = 8.84 V (D-064, solar audit H1; was 24.0 V): at or under the hardware floor minimum 8.86 V (ACUV pin at VACUV_DPM, `calcs/charger_bq25756.md` 4d), so the full sweep's lower window (Table 6-12) reaches one shaded panel at the end of 80 m of cable (about 10 V at the box). The 'bad VAC_MPP' worry does not apply: the sweep picks the voltage of maximum current.
 9. REG0x1A: EN_MPPT = 1 (POR 0: without it the input is held only at the 15 V ACUV floor), FULL_SWEEP_TMR = 01b (10 min), P_AND_O_TMR = 01b (POR).
 10. Left at POR on purpose: VFB_REG (REG0x00, hold / absorb are set by the FB divider and CHG_VABS), the TS / JEITA registers REG0x1B / 0x1C (the TS pin is on a fixed mid-band divider since D-050, so no JEITA band is ever entered), EN_REV = 0.
 11. Then start the loop; kick WD_RST after each good cycle.
 
 ### Charge-current loop (D-044, changed by D-047)
-- Every 100 ms: REFRESH_V to U502, read VSENSE1..4. Thresholds A 3.00 A, docks 2.85 A. Up 0.05 A when all have 0.15 A to spare (ICHG_REG max 7.50 A; the pin now caps the total at 6.95 to 7.68 A with both docks on).
+- Every 100 ms: REFRESH_V to U502, read VSENSE1..4. Thresholds A 3.00 A, docks 2.85 A. Up 0.05 A when all have 0.15 A to spare (ICHG_REG max 7.50 A; D-065: the pin caps the total at 7.02 to 7.66 A with any dock line high, 5.65 to 6.18 A with the A pair alone and ICHG_A_EN high, 2.10 to 2.32 A otherwise).
+- **ICHG_A_EN (GPIO22, D-065):** high while the loop runs and both A paths read open (each A shunt reading at least 0.05 A, or the A pack voltages show a charging pack) after the first minute; low on start-up until ICHG_REG has been written and read back, before a halt, and when an A path reads under 0.30 A with the other A path at its threshold (a full A pack must not leave the other carrying the pair ceiling). The hardware chain also needs A1_CHG_EN and A2_CHG_EN (D-050 temperature gates).
+- **Load through a pack node (audit M2):** the per-path limit applies to the path reading alone. A load drawn out of a pack node makes that pack's real charge current LOWER than its path reading (pack current = path - discharge out of that node), so the rule is conservative, never unsafe; discharge per node is not measured, so it cannot be relaxed safely. The cost: when one path is at its limit because a load is drawn through its node, ICHG_REG stops rising and the other paths are held too. Limit cycling is avoided by the 0.05 A step, the 0.10 A margin and the 100 ms period (several times the charger's response, which is NOT ON FILE: bench). `calcs/charge_sense.md` 8.
 - **Over a threshold (critic overnight_2 M3):** proportional cut, ICHG_REG -= (excess + 0.10 A), not straight to 2.80 A; 2.80 A only at start, on a read failure, or when a path stays over for 1 s.
-- **Do not move ICHG_REG while MPPT_STAT shows a sweep running** (critic overnight_1 M2).
-- **Charger fault check (D-046):** if any path is over its threshold for 2 s with ICHG_REG at 2.80 A, or CHG_BUS (U502 VBUS) is dead in daylight while the charger reports VBAT high: charger fault. Switch both dock lines on (inside their window) to spread the current, alarm 'unplug the PV string'.
+- **Do not move ICHG_REG while MPPT_STAT shows a sweep running** (critic overnight_1 M2). **Suspend every near-zero / threshold rule (dock-line drop under 0.30 A or near zero, ICHG_A_EN drop, charger fault check) while MPPT_STAT = 10b and for 2 s after it ends** (solar audit M2: the charger enters HIZ before each full sweep, bq25756.txt p.29 to p.30, so every path reads zero for the sweep).
+- **Charger fault check (D-046):** if any path is over its threshold for 2 s with ICHG_REG at 2.80 A, or CHG_BUS (U502 VBUS) is dead in daylight while the charger reports VBAT high: charger fault. Switch both dock lines on (inside their window) to spread the current, alarm **'PV input fault: switch the PV isolator OFF, then unplug the PV (see FIELD_SERVICE)'** (D-066: never unplug live; `state/PV_ISOLATOR.md`).
+- **PV input heater check (D-063, RISKS R-021):** in daylight with the charger reporting VAC under ACUV (or its input current IBUS near zero) while the string should be producing (dawn + 2 h to dusk - 2 h, other stations or the dock voltages rising yesterday), raise 'PV input fault: switch the PV isolator OFF'. A part failed resistive on the PV side holds VAC down and heats; nothing on the board can switch the string off.
 - **Start order (fixes overnight_1 H3 second part):** write ICHG_REG = 2.80 A and read it back, THEN drive the dock lines low. Before any commanded dock-off: ICHG_REG -= that dock's reading + 0.10 A, wait 0.2 s, then the line low (the pin ceiling falls with it anyway, D-047).
 - **Dock lines:** high only inside the wing NTC window AND while that dock's path reads 0.30 A or more after the first minute (a full dock does not keep its line, and so the pin ceiling, high). Drop the line on any change of that dock's NTC reading of more than 5 C between polls or a near-zero path reading with the line high (critic overnight_2 M2: reversed dock with EN high), and re-check before re-enabling.
 - **Absorb exit (critic overnight_1 M4):** CHG_VABS high (14.2 V) from dawn until every active path reads under C/20 (A 0.22 A, docks 0.33 A) for 10 min, or 2 h, whichever first; then low (13.5 V hold). Re-enter next dawn. Expect a BAT_OVP flag at the absorb-to-hold step (+5.4 %, critic overnight_1 L1): clear it, do not treat it as a fault.
-- Before a halt: ICHG_REG = 2.80 A, dock lines low, then WATCHDOG = 00b.
+- Before a halt: ICHG_REG = 2.80 A, dock lines low, ICHG_A_EN low, then WATCHDOG = 00b.
 
 ### Watchdogs and boot
 - `kernel_watchdog_timeout` = 5 s (bench-confirm it never trips in normal running; 16 s is the hardware maximum) and `BOOT_WATCHDOG_TIMEOUT` set. A hung Pi resets, the dock lines fall, the ICHG ceiling falls to 2.32 A max (D-047).
@@ -74,7 +77,7 @@ p.45) every loop; on 0 (or on the first ACK after a NACK) run, in this order, an
 
 ### Measurements
 - Bank: INA237 at 0x40 (D-060): 16-bit, no accumulators: integrate charge in software.
-- Starlink IS on ADS1115 AIN2: +/-1.024 V range; fault when AIN2 > 0.70 V (D-056); on a fault drop IN and DEN before the next NTC conversion.
+- Starlink IS on ADS1115 AIN2: +/-1.024 V range; fault when AIN2 > 0.70 V (D-056); on a fault drop SL_SW_EN (D-065: DEN is tied to IN on the board, so one line drops both) before the next NTC conversion. Latch reset: SL_SW_EN low for at least 100 ms (tDELAY(LR) max, btg7016a p.42, p.47).
 - Set the RP1 drive strength of GPIO2 / GPIO3 to its strongest setting (lower VOL on bus A, critic overnight_3 M1).
 
 ### Temperature
@@ -93,7 +96,7 @@ Molex 43045-2001, 20 circuits; bottom row 1 to 10, top row 11 to 20, circuit k +
 | 4 | GND | GND | 14 | PWRBTN_A | J2 pad (soldered) |
 | 5 | GND | GND | 15 | PWRBTN_B | J2 other pad (soldered) |
 | 6 | P2_CHG_EN | GPIO27, pin 13 | 16 | BTN_LED | GPIO13, pin 33 |
-| 7 | SL_SW_EN | GPIO12, pin 32 | 17 | SL_DEN | GPIO22, pin 15 |
+| 7 | SL_SW_EN (IN and DEN, D-065) | GPIO12, pin 32 | 17 | **ICHG_A_EN (D-065; was SL_DEN)** | GPIO22, pin 15 |
 | 8 | GND | GND | 18 | GND | GND |
 | **9** | **GND (V7 calcs; was empty)** | GND | **19** | **GND (V7 calcs; was +5V_PI)** | GND |
 | **10** | **+5V_PI (V7 calcs; was empty)** | 5 V, pin 2 or 4 | 20 | +5V_PI | 5 V, pin 2 or 4 |

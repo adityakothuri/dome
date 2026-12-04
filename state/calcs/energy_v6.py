@@ -93,6 +93,18 @@ _comps = _NL.get("components") or {}
 _r114 = str(_comps["R114"]["value"])
 _m = _re.match(r"\s*([0-9.]+)\s*k", _r114)
 R_ICHG_K = float(_m.group(1))
+# D-065 (4 Dec 2026, critic 2026-12-04_solar_audit H2): the pin ceiling per state, read from the netlist (R114, R162, R179; KICHG 50 typ)
+def _k(ref):
+    return float(_re.match(r"\s*([0-9.]+)\s*k", str(_comps[ref]["value"])).group(1))
+PIN_DOCK = 50.0 / (1 / (1 / R_ICHG_K + 1 / _k("R162")))                   # any dock line high: R114 || R162
+PIN_APAIR = 50.0 / (1 / (1 / R_ICHG_K + 1 / (_k("R162") + _k("R179"))))   # A pair alone: R114 || (R162 + R179)
+I_CAP_FW = min(I_CAP_FW, PIN_DOCK)        # the lower of the loop's 7.50 A and the pin (bq25756.txt p.24)
+I_CAP_APAIR = min(I_CAP_APAIR, PIN_APAIR)
+# L3 (critic 2026-12-04_solar_audit): cable loss. pv_cable.md section 1: loop 0.144 ohm (20 m) to 0.576 ohm (80 m), 10 AWG at 45 C; the string works
+# near its 36 V Vmp (ASSUMED), so the cable takes (P / 36)^2 x R of the panel power. Default 80 m (worst); 20 m shown beside it.
+V_MP_STRING = 36.0
+R_CABLE = {"20 m": 0.144, "80 m": 0.576}
+R_CABLE_DEFAULT = R_CABLE["80 m"]
 I_CAP_DEF = 50.0 / R_ICHG_K  # A typ; what the charger runs at with no host, and after its I2C watchdog expires (bq25756.md lines 151-153, 334)
 I_CAP_DEF_RANGE = (48.0 / R_ICHG_K, 52.0 / R_ICHG_K)
 
@@ -104,7 +116,12 @@ I_CAP_DEF_RANGE = (48.0 / R_ICHG_K, 52.0 / R_ICHG_K)
 # until the panel button is pressed (owner exception).
 
 # ---------------------------------------------------------------- model
-def harvest(psh, i_cap, eta=ETA_CHG[1]):
+def _box(pin_panel, r_cable):
+    """Panel power -> power at the box after the cable (L3). [calc]"""
+    return pin_panel - (pin_panel / V_MP_STRING) ** 2 * r_cable
+
+
+def harvest(psh, i_cap, eta=ETA_CHG[1], r_cable=None):
     """Wh/day into the bank. Half-sine irradiance over DAY_H hours scaled to psh; charger output clipped at i_cap x V_CHG. [calc]"""
     if psh <= 0:
         return 0.0
@@ -113,7 +130,7 @@ def harvest(psh, i_cap, eta=ETA_CHG[1]):
     e = 0.0
     for k in range(n):
         t = (k + 0.5) / n * DAY_H
-        pin = P_ARRAY * DERATE * (gpk / 1000.0) * math.sin(math.pi * t / DAY_H) * eta
+        pin = _box(P_ARRAY * DERATE * (gpk / 1000.0) * math.sin(math.pi * t / DAY_H), R_CABLE_DEFAULT if r_cable is None else r_cable) * eta
         e += min(pin, i_cap * V_CHG) * DAY_H / n
     return e
 
@@ -133,7 +150,7 @@ def harvest_split(psh, h_awake, place, eta=ETA_CHG[1]):
             awake = abs(t - DAY_H / 2) < min(h_awake, DAY_H) / 2
         else:
             awake = False
-        pin = P_ARRAY * DERATE * (gpk / 1000.0) * math.sin(math.pi * t / DAY_H) * eta
+        pin = _box(P_ARRAY * DERATE * (gpk / 1000.0) * math.sin(math.pi * t / DAY_H), R_CABLE_DEFAULT) * eta
         e = min(pin, (I_CAP_FW if awake else I_CAP_DEF) * V_CHG) * DAY_H / n
         tot += e
         if awake:
@@ -217,6 +234,25 @@ p(f"| Peak-sun hours | Harvest, {I_CAP_FW:.2f} A ceiling, all four packs taking 
 p("|---|---|---|---|---|")
 for psh in PSH_LIST:
     p(f"| {psh} | {harvest(psh, I_CAP_FW):.0f} | {harvest(psh, I_CAP_APAIR):.0f} | {harvest(psh, 3.00):.0f} | {harvest(psh, I_CAP_DEF):.0f} |")
+p()
+
+p("## 0b. Harvest per charge state (D-065, critic 2026-12-04_solar_audit H2, L3)")
+p()
+p(f"Pin ceilings from the netlist (KICHG 50 A kohm typ, `ichg_hw_ceiling.md`): any dock line {PIN_DOCK:.2f} A; A pair alone (both A paths open + ICHG_A_EN) {PIN_APAIR:.2f} A; no line / one A path only {I_CAP_DEF:.2f} A. The ceiling in force is the lower of the pin and the loop's ICHG_REG (7.50 A, or 2 x 3.00 A for the A pair). Cable: {list(R_CABLE)} loop resistance (`pv_cable.md` 1), loss = (P / {V_MP_STRING:.0f} V)^2 x R. Load budget for the station as specified: 589 Wh/day (case (a) SPEC, section 2).")
+p()
+p("| State (Pi awake unless said) | Ceiling (A) | 3.0 PSH, 20 m | 3.0 PSH, 80 m | 4.0 PSH, 20 m | 4.0 PSH, 80 m |")
+p("|---|---|---|---|---|---|")
+STATES_065 = [("docks and A pair all charging (loop total 7.50 A, pin any dock line)", I_CAP_FW),
+              ("docks only (A packs out of their 0 to 45 C window: the hot box)", I_CAP_FW),
+              ("A pair alone (docks absent, out of window or full), D-065 leg on", I_CAP_APAIR),
+              ("one A pack alone (other A out of window), no dock", I_CAP_DEF),
+              ("Pi halted, reset or hung-and-reset (pin only)", I_CAP_DEF),
+              ("for comparison: before D-065, A pair alone with no dock line (D-047)", I_CAP_DEF)]
+for name, ic in STATES_065:
+    p(f"| {name} | {ic:.2f} | " + " | ".join(f"{harvest(ps, ic, r_cable=R_CABLE[c]):.0f}" for ps in (3.0, 4.0) for c in ("20 m", "80 m")) + " |")
+p()
+p(f"- Before D-065 the 'A pair alone' state ran on the {I_CAP_DEF:.2f} A pin ceiling (the audit's 317 Wh at 4.0 PSH); it now runs at {I_CAP_APAIR:.2f} A. One A pack alone stays at {I_CAP_DEF:.2f} A in hardware (its own safety, D-065 item 3): about the LF-H standard rate (2.25 A).")
+p(f"- Cable (L3): at 80 m the cable costs {harvest(4.0, I_CAP_FW, r_cable=0.0) - harvest(4.0, I_CAP_FW, r_cable=0.576):.0f} Wh/day at 4.0 PSH with the full ceiling; at 20 m {harvest(4.0, I_CAP_FW, r_cable=0.0) - harvest(4.0, I_CAP_FW, r_cable=0.144):.0f} Wh/day. Every other table in this file uses 80 m (worst).")
 p()
 
 p("## 1. Board standing current with the Pi halted (5 V rail kept alive for the alarm)")
@@ -399,6 +435,8 @@ head = []
 spec_a = ra[0]
 kit_u = KITS[1][1]*USABLE[1]
 apair_u = KITS[0][1]*USABLE[1]
+head.append(f"**D-065 (4 Dec 2026, solar audit H2 / L3): the A pair raises the pin ceiling itself ({I_CAP_APAIR:.2f} A, was {I_CAP_DEF:.2f} A with no dock line), any dock line gives {PIN_DOCK:.2f} A, and the 80 m cable loss is now in every figure. Per-state harvest: section 0b.**")
+head.append("")
 head.append(f"**D-044 (3 Dec 2026): with per-pack charge sense the awake ceiling is {I_CAP_FW:.2f} A: harvest at 4.0 PSH is {H4:.0f} Wh/day (D-039's 3.00 A gave {harvest(PSH_OPEN, 3.00):.0f}; unclipped array {harvest(PSH_OPEN, 99):.0f}); {harvest(PSH_OPEN, I_CAP_APAIR):.0f} with the A pair alone.**")
 head.append("")
 head.append(f"**Verdict (V6d: no recovery timer, so no forced wakes; no-host ceiling {I_CAP_DEF:.2f} A from the netlist, docks charged only while the Pi is awake): as specified (Pi always on, dish on the SPEC 1.5 schedule) the station does NOT survive dull weather: {spec_a[4]['total']:.0f} Wh/day, {spec_a[5]:.2f} PSH every day, {kit_u/spec_a[4]['total']:.1f} days on the kit (2 x LF-H + 2 x PR-CU-R567). With the Pi halted between wakes (case b) harvest at the open-sky 4.0 PSH ESTIMATE is {rb[0][7]:.0f} Wh/day if the Pi's awake hours fall at night (A packs only, {I_CAP_DEF:.2f} A ceiling) and {rb[0][6]:.0f} Wh/day if they are centred on noon; every case (b) load ({rb[-1][4]['total']:.0f} to {rb[0][4]['total']:.0f} Wh/day) still balances at 4.0 PSH, and needs {rb[-1][5]:.2f} to {rb[0][5]:.2f} PSH. But the docks are charged only in awake daylight hours: with wakes at night or a dormant Pi the bank is the A pair alone ({apair_u:.0f} Wh usable: {apair_u/rb[0][4]['total']:.1f} to {apair_u/rb[-1][4]['total']:.1f} days with no sun), not the kit ({kit_u:.0f} Wh). The Pi's halted current is not the constraint; the dish hours and where the Pi's wakes fall are.**")
