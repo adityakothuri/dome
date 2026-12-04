@@ -203,3 +203,11 @@ Next first: floorplan agent: J1001 now has no empty circuit (harness: 20 wires);
 - M1 / M4 / L5: PLAN rewritten (bring-up notes, parts we supply, bench tests). FINAL_HANDOFF.md and layout_FINAL.json marked superseded.
 Checks: intent_check PASS (364 / 163 / 894 / 28 nc); intent_rules 32 (all mapped); seeds 211 / 211, 12 blind spots.
 Next first: (1) Adi signs PLAN.md Gate 1 (picks D-031 to D-042, PWR-007 and PWR-003 texts); (2) pcb-critic on D-039 to D-042 and V16b; (3) capture; at layout close V16b `flow` (Pi feed to about 10 mohm) and `returns` (F_BB_P2 in two rows or split).
+
+## PV parallel (3 Dec 2026, owner instruction, DECISIONS D-043)
+Target: re-rate B02 and the BQ25756 input side of B01 for two panels in PARALLEL (about 18 V Vmp, 22 to 23 V Voc, 12 A Isc: owner's figures, ASSUMED, no panel datasheet). PRT-001, PRT-002, PRT-007, PWR-001, PWR-013, PWR-014, PWR-015, PWR-016, INT-003, REL-002.
+Changed: D201 5.0SMDJ54CA -> 5.0SMDJ33CA/TR13 (C112941, 10,612); R108 63.4 k -> 66.5 k, R109 24.3 k -> 45.3 k (0.1 %), R161 removed; PV-side nets typed at the 53.3 V clamp; J201, F201, Q201, R117, R101, L101, Q101-Q104, C101-C117 kept (checked). Calcs: pv_cold_voc, pv_input (rewritten), charger_bq25756 (3, 4c new, 6), trace_widths (+ fault-loop row; also picked up the D-039 3.00 A ceiling it had not been re-run on). rules.yaml PV rows and seeds S07c / S27 re-targeted. PLAN: PV line, exception 17 removed (new 19: 12 A fault / series-string hazard), checks. RISKS R-014.
+Evidence: `overnight/checks/intent_check_pvpar.txt` (PASS, 363 / 162), `intent_rules_pvpar.txt` (14 findings, was 32), `seed_faults_pvpar.txt` (211 / 211, 12 blind spots).
+Critic: none (no subagents, as instructed). Owed: pcb-critic on D-043.
+Width: PV running width unchanged (7.4 A, 0.60 mm per side); NEW fault loop J201-F201-D201 at 12 A: 1.2 mm per side doubled / 3.0 mm one layer (`bus_widths_v7.md`). Floorplan not edited.
+Next: (1) floorplan agent applies the PV fault-loop width; (2) pcb-critic on D-043; (3) Adi: panel datasheet, MC4 Y combiner + tree cable, bench test of the boost region (PLAN bench list) before deployment.

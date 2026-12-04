@@ -33,7 +33,7 @@ components:
 
   # Bootstrap diodes and DNP power Schottkys (bq25756evm.md 5.1, 5.2, p.15; BOM p.22)
   D101: {role: "bootstrap diode, DRV_SUP to BTST1 capacitor node (EVM D3)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
-         note: "D-016 F13: replaces V1FM10-M3/H (leakage 150 nA against 50 uA max). FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). VR 100 V (Table 5, p.2) against 87.1 V in a surge = 87 %"}
+         note: "D-016 F13: replaces V1FM10-M3/H (leakage 150 nA against 50 uA max). FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1). VR 100 V (Table 5, p.2) against 87.1 V in a surge = 87 % (D-043: 53.3 V = 53 % with the 33 V PV TVS)"}
   D102: {role: "bootstrap diode, DRV_SUP to BTST2 capacitor node (EVM D2)", part: PMEG10010ELRX, lcsc: C179426, value: "Schottky 1 A, 100 V, SOD-123W", pins: [A, K], ds: state/datasheets/pmeg10010elr.md,
          note: "D-016 F13. Pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table 2, p.1)"}
   D103: {role: "Schottky footprint across the buck low-side FET Q102 (EVM D7)", part: FSV12100V, lcsc: C895434, value: "Schottky 12 A 100 V, TO-277", pins: [A, K], ds: state/datasheets/fsv12100v.md, dnp: true,
@@ -72,10 +72,9 @@ components:
 
   # ACUV / ACOV divider (bq25756.md 5.5 p.20; calc section 4b). D-016 F4: section 4b values, 0.1 %, with the 54 V PV TVS (D-011).
   # ACOV 52.26 / 53.07 / 53.45 V, ACUV 13.60 V. Reverts to section 4 (64.9 k / 22.6 k) if Adi rejects the 54 V TVS.
-  R107: {part: RT1206BRD071ML, lcsc: C309662, role: "RAC1, VAC (pin 33) to ACUV", value: "1M 0.1% 1206, working voltage >= 100 V", pins: [1, 2], note: "M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Yageo RT1206BRD071ML (C309662), stock 33522. WORKING VOLTAGE UNVERIFIED: the Yageo RT datasheet is NOT ON FILE (fetch failed); the requirement is 87.1 V across the part at the PV clamp. Alternative with a voltage rating on file: none in 0.1 %; CRCW-HP (200 V, crcw1206-hp.md p.1) is 1 % only. D-016 F4 (calc section 4b): was 1 %"}
-  R108: {part: RT0603BRD0763K4L, lcsc: C326723, role: "RAC2, ACUV to ACOV", value: "63.4k 0.1% 0603", pins: [1, 2], note: "M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0763K4L (C326723), stock 5432. Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing's); TCR not checked. D-016 F4 (calc section 4b): was 64.9k 1 %"}
-  R109: {part: RT0603BRD0724K3L, lcsc: C136968, role: "RAC3 part 1 of 2, ACOV to the mid node CHG_ACOV_MID (R3 = R109 + R161 = 24.6k, charger_bq25756.md section 4b)", value: "24.3k 0.1% 0603", pins: [1, 2], note: "V7 calcs (3 Dec 2026, agent's pick, DECISIONS D-036): the single 24.6k 0.1 % part RT0603BRD0724K6L (C861250) has 15 in stock at JLC; R3 is now a series pair of stocked 0.1 % parts: RT0603BRD0724K3L (C136968, stock 23715, live JLC lookup 3 Dec 2026) + R161 300R. Sum 24.6k exactly; both parts the same way at 0.1 % move the sum by 0.1 %, the tolerance the calc carries. Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing's); TCR not checked. D-016 F4 (calc section 4b): was 22.6k 1 %"}
-  R161: {part: RT0603BRD07300RL, lcsc: C705763, role: "RAC3 part 2 of 2, mid node CHG_ACOV_MID to PGND (in series with R109)", value: "300R 0.1% 0603", pins: [1, 2], note: "V7 calcs (3 Dec 2026, D-036): RT0603BRD07300RL (C705763, stock 6169, live JLC lookup 3 Dec 2026). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing's)"}
+  R107: {part: RT1206BRD071ML, lcsc: C309662, role: "RAC1, VAC (pin 33) to ACUV", value: "1M 0.1% 1206, working voltage >= 100 V", pins: [1, 2], note: "M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Yageo RT1206BRD071ML (C309662), stock 33522. WORKING VOLTAGE UNVERIFIED: the Yageo RT datasheet is NOT ON FILE (fetch failed); the requirement is 87.1 V across the part at the PV clamp (D-043: 53.3 V with the 33 V PV TVS). Alternative with a voltage rating on file: none in 0.1 %; CRCW-HP (200 V, crcw1206-hp.md p.1) is 1 % only. D-016 F4 (calc section 4b): was 1 %"}
+  R108: {part: RT0603BRD0766K5L, lcsc: C861515, role: "RAC2, ACUV to ACOV", value: "66.5k 0.1% 0603", pins: [1, 2], note: "D-043 (3 Dec 2026, panels in parallel, agent's pick): ACUV 10.94 V, ACOV 29.45 V (charger_bq25756.md section 4c). Yageo RT0603BRD0766K5L (C861515), live JLC stock 1192 (3 Dec 2026). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing's); TCR not checked. Was 63.4k 0.1 % RT0603BRD0763K4L (C326723) for the series string (section 4b)"}
+  R109: {part: RT0603BRD0745K3L, lcsc: C861415, role: "RAC3, ACOV to PGND (charger_bq25756.md section 4c)", value: "45.3k 0.1% 0603", pins: [1, 2], note: "D-043 (3 Dec 2026, panels in parallel, agent's pick): one stocked part, the R109 + R161 pair of D-036 is gone (R161 removed). Yageo RT0603BRD0745K3L (C861415), live JLC stock 23231 (3 Dec 2026). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing's); TCR not checked. Was 24.3k + 300R 0.1 % (D-036)"}
 
   # FB divider with the switched absorb leg (bq25756.md 5.1 eq. 10 p.60; calc section 1). V6: the leg is switched by the Pi
   R110: {part: ARG05BTC2493, lcsc: C515724, role: "FB RTOP, CHG_BAT to FB (CRITIC 2026-11-29 revision L1: the text said VBAT_SYS; the net was already CHG_BAT)", value: "249k 0.1% 0805", pins: [1, 2], note: "M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: ARG05BTC2493 (C515724), stock 6152. Viking Tech AR series. Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing's); TCR not checked."}
@@ -86,7 +85,7 @@ components:
 
   # ICHG (bq25756.md 5.2 eq. 4 p.24; calc section 2), ILIM_HIZ (5.4 p.29; calc section 3), FSW (5.10 Table 6-2 p.22; calc section 6)
   R114: {role: "RICHG1, ICHG to PGND (2.2 A nominal by KICHG = 50 A kohm; NOT VERIFIED: KICHG is specified at 10 k, 5 k and 3.33 k only, bq25756.md 5.2, p.8)", value: "22.6k 1% 0603", pins: [1, 2]}
-  R117: {role: "RILIM, ILIM_HIZ to PGND (7.0 A input limit with 5 mohm RAC_SNS)", value: "2.87k 1% 0603", pins: [1, 2]}
+  R117: {role: "RILIM, ILIM_HIZ to PGND (7.0 A input limit with 5 mohm RAC_SNS)", value: "2.87k 1% 0603", pins: [1, 2], note: "D-043 (panels in parallel): kept. 6.62 / 6.97 / 7.32 A; never binds at the 3.00 A charge ceiling (4.34 A needed at the 11.89 V input floor), keeps J201 and F201 at 92 % / 73 % in running (charger_bq25756.md section 3)"}
   R118: {role: "RFSW, FSW_SYNC to PGND (250 kHz)", value: "133k 1% 0603", pins: [1, 2]}
 
   # TS divider (bq25756.md 5.7 p.27 figure; calc section 5)
@@ -171,8 +170,8 @@ components:
   # LISTED, NOT CHANGED (CRITIC 2026-11-29 revision M2 follow-up, ceramics on a net declared above 50 % of their rating):
   #   C122 to C125 (CL31B106KBHNNNE, 50 V) on CHG_OUT: 14.6 V normal = 29 %, the 26.0 V TVS clamp = 52 % in a surge only. Part and count
   #   are fixed by the D-016 F3 capacitance sum and its DC-bias data; no 100 V 10 uF part has a datasheet file.
-  #   C108 to C114, C116, C117 (100 V) and the DNP C132, C136 on the PV side: 52 V cold Voc = 52 % in normal use, 87.1 V clamp = 87 %
-  #   (critic M5). Logged in D-011 / pv_input.md, waits for Adi; not to be shown as passing.
+  #   C108 to C114, C116, C117 (100 V) and the DNP C132, C136 on the PV side: D-043 (panels in parallel): 26 V cold Voc = 26 % in normal use,
+  #   53.3 V clamp = 53 % (were 52 % / 87 % with the series string, critic M5, D-011). Inside the 50 % rule in normal use.
   # Output capacitors (D-016 F3). No 25 V part is left on the 26.0 V-clamp nets (CHG_OUT, CHG_BAT, VBAT_SYS): 35 V polymers on both
   # sides of R102, split equally, and 50 V ceramics at the half-bridge.
   # Count [calc], against "COUT 80 uF minimum value after derating" (bq25756.md section 4, DS p.7; p.65) and "distribute equally on
@@ -270,29 +269,28 @@ nets:
   # pin 30 ACP = PV side of RAC_SNS through 10 ohm (p.5, Fig 7-1). Bulk split either side of RAC_SNS (p.61).
   PV_POS:    {pins: [R101.1, R103.1, U101.32, U101.33, R107.1, C113.1, C114.1, C101.P, C102.P, C103.P, R139.1]}
   # Converter input node = buck high-side FET drain. Pin 29 ACN = converter side of RAC_SNS through 10 ohm (p.5).
-  CHG_VIN:   {class: power-high, v: 87.1, i: 7.4, pins: [R101.2, R104.1, Q101.D, C104.P, C105.P, C106.P, C107.P, C108.1, C109.1, C110.1, C111.1, C112.1, TP101.1],
-              note: "PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 87.1 V is the PV TVS clamp. V6e: i = 7.4 A, the input limit maximum 7.32 A rounded up (was 7.3)"}
+  CHG_VIN:   {class: power-high, v: 53.3, i: 7.4, pins: [R101.2, R104.1, Q101.D, C104.P, C105.P, C106.P, C107.P, C108.1, C109.1, C110.1, C111.1, C112.1, TP101.1],
+              note: "PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 53.3 V is the PV TVS clamp (D-043, 5.0SMDJ33CA; was 87.1 V). V6e: i = 7.4 A, the input limit maximum 7.32 A rounded up (was 7.3)"}
   # Input sense filter, Fig 7-1 (p.59): 470 nF ACP to ACN, 100 nF each to PGND. Pins 29, 30 (p.5).
-  CHG_ACP:   {class: analog-sense, v: 87.1, pins: [U101.30, R103.2, C115.1, C116.1], note: "Kelvin from the centre of the R101 pad, pair with CHG_ACN (layout priority 9, p.71). ACP to ACN abs max 0.3 V"}
-  CHG_ACN:   {class: analog-sense, v: 87.1, pins: [U101.29, R104.2, C115.2, C117.1]}
+  CHG_ACP:   {class: analog-sense, v: 53.3, pins: [U101.30, R103.2, C115.1, C116.1], note: "Kelvin from the centre of the R101 pad, pair with CHG_ACN (layout priority 9, p.71). ACP to ACN abs max 0.3 V"}
+  CHG_ACN:   {class: analog-sense, v: 53.3, pins: [U101.29, R104.2, C115.2, C117.1]}
   # ACUV / ACOV divider, bq25756.md 5.5 (p.20): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. Pins 34, 35 (p.5).
-  CHG_ACUV:  {class: analog-sense, v: 7.1, pins: [U101.34, R107.2, R108.1], note: "1.1 V threshold; 87.1 V x 88.0k / 1088.0k = 7.04 V in a surge [calc, D-016 F4 values]. High impedance: keep away from SW1"}
-  CHG_ACOV:  {class: analog-sense, v: 2.0, pins: [U101.35, R108.2, R109.1], note: "1.2 V threshold; 87.1 V x 24.6k / 1088.0k = 1.97 V in a surge [calc, D-016 F4 values]"}
-  CHG_ACOV_MID: {class: analog-sense, v: 0.03, pins: [R109.2, R161.1], note: "V7 calcs (D-036): joint of the R3 pair; 87.1 V x 0.3k / 1088.0k = 24 mV in a surge [calc]"}
+  CHG_ACUV:  {class: analog-sense, v: 5.4, pins: [U101.34, R107.2, R108.1], note: "1.1 V threshold; D-043: 53.3 V x 111.8k / 1111.8k = 5.36 V in a surge [calc] (was 7.04 V at the 87.1 V clamp). High impedance: keep away from SW1"}
+  CHG_ACOV:  {class: analog-sense, v: 2.2, pins: [U101.35, R108.2, R109.1], note: "1.2 V threshold; D-043: 53.3 V x 45.3k / 1111.8k = 2.17 V in a surge [calc]"}
   # EVM input damping network footprint (bq25756evm.md 5.1: R10 + C13 from VIN to PGND), DNP.
-  CHG_VIN_DAMP: {class: power-high, v: 87.1, i: 0.3, pins: [R139.2, C136.1], note: "DNP footprint pair"}
+  CHG_VIN_DAMP: {class: power-high, v: 53.3, i: 0.3, pins: [R139.2, C136.1], note: "DNP footprint pair"}
 
   # ---- Power stage ----
   # Pin 28 SW1 "Source of buck HS FET, drain of buck LS FET" (p.5); inductor between SW1 and SW2 (pin 18 row, p.4);
   # BTST1 capacitor returns to SW1 (pin 26 row, p.4). Snubber and Schottky footprints per bq25756evm.md 5.1.
-  CHG_SW1:   {class: power-high, v: 87.1, i: 8.2, pins: [U101.28, Q101.S, Q102.D, L101.1, C118.2, R135.1, D103.K, TP102.1],
+  CHG_SW1:   {class: power-high, v: 53.3, i: 8.2, pins: [U101.28, Q101.S, Q102.D, L101.1, C118.2, R135.1, D103.K, TP102.1],
               note: "switch node, abs max 85 V / -2 V DC on the pin (p.6). 8.14 A rms, 10.6 A peak (srp1265a.md section 8). Keep the copper small"}
   # Pin 18 SW2 "Source of boost HS FET, drain of boost LS FET" (p.4); BTST2 capacitor returns to SW2 (pin 20 row, p.4).
   CHG_SW2:   {class: power-high, v: 26.0, i: 8.2, pins: [U101.18, Q104.S, Q103.D, L101.2, C119.2, R136.1, D104.A, TP103.1],
               note: "switch node, swings 0 to CHG_OUT"}
   # Gate drives, 0 ohm footprints as the EVM. Pins 27, 25, 21, 19 (p.4): see the mapping comment at the top of the file.
-  CHG_HIDRV1: {class: signal, v: 92.3, pins: [U101.27, R131.1], note: "rides on SW1 (SW1 + REGN). Route paired with the SW1 return, >= 20 mil, away from LODRV (layout priority 7, p.71)"}
-  CHG_Q101_G: {class: signal, v: 92.3, pins: [R131.2, Q101.G]}
+  CHG_HIDRV1: {class: signal, v: 58.5, pins: [U101.27, R131.1], note: "rides on SW1 (SW1 + REGN). Route paired with the SW1 return, >= 20 mil, away from LODRV (layout priority 7, p.71)"}
+  CHG_Q101_G: {class: signal, v: 58.5, pins: [R131.2, Q101.G]}
   CHG_LODRV1: {class: signal, v: 5.2, pins: [U101.25, R132.1], note: ">= 20 mil over ground plane (layout priority 6, p.71)"}
   CHG_Q102_G: {class: signal, v: 5.2, pins: [R132.2, Q102.G]}
   CHG_LODRV2: {class: signal, v: 5.2, pins: [U101.21, R133.1]}
@@ -301,8 +299,8 @@ nets:
   CHG_Q104_G: {class: signal, v: 31.2, pins: [R134.2, Q104.G]}
   # Bootstrap: 100 nF BTSTx to SWx (pin rows 20, 26, p.4); external Schottky from DRV_SUP and 0 ohm in each BTST line
   # (bq25756evm.md 5.2: D3/R13/C12 on BTST1, D2/R23/C18 on BTST2, R120 from DRV_SUP). Fig 7-1 draws the diodes without a part (CONCERNS 16).
-  CHG_BTST1:   {class: signal, v: 92.3, pins: [U101.26, R129.1], note: "14 V max relative to SW1 (p.6)"}
-  CHG_BTST1_C: {class: signal, v: 92.3, pins: [R129.2, C118.1, D101.K]}
+  CHG_BTST1:   {class: signal, v: 58.5, pins: [U101.26, R129.1], note: "14 V max relative to SW1 (p.6). D-043: v = SW1 53.3 V + REGN 5.2 V = 58.5 V (was 92.3 V)"}
+  CHG_BTST1_C: {class: signal, v: 58.5, pins: [R129.2, C118.1, D101.K]}
   CHG_BTST2:   {class: signal, v: 31.2, pins: [U101.20, R130.1], note: "14 V max relative to SW2 (p.6)"}
   CHG_BTST2_C: {class: signal, v: 31.2, pins: [R130.2, C119.1, D102.K]}
   CHG_BST_A:   {class: signal, v: 5.2, pins: [R128.2, D101.A, D102.A]}
@@ -311,7 +309,7 @@ nets:
   # DRV_SUP: 4.7 uF to power ground (pin 23 row, p.4).
   CHG_DRV_SUP: {class: power, v: 5.2, i: 0.07, pins: [U101.23, C121.1, R127.2, R128.1, TP107.1], note: "capacitor as close as possible to the IC (layout priority 5, p.71)"}
   # DNP snubber mid nodes (bq25756evm.md 5.1: R14 + C14 SW1 to PGND, R15 + C15 SW2 to PGND).
-  CHG_SNB1:  {class: signal, v: 87.1, pins: [R135.2, C132.1], note: "DNP footprint pair"}
+  CHG_SNB1:  {class: signal, v: 53.3, pins: [R135.2, C132.1], note: "DNP footprint pair"}
   CHG_SNB2:  {class: signal, v: 26.0, pins: [R136.2, C133.1], note: "DNP footprint pair"}
 
   # ---- Output side ----
@@ -365,7 +363,7 @@ nets:
   # Pin 17 "Tie this pin directly to PGND" (p.4); pin 22 PGND, low-side driver return (p.4); pin 37 thermal pad, vias
   # star-connecting to PGND and the ground plane (p.5). One GND net (see _shared.yaml); the returns are kept local by placement.
   GND: {pins: [U101.17, U101.22, U101.37, R159.2, Q102.S, Q103.S, Q105.S, D103.A, J101.2, D105.A, D106.A, TP112.2, # D105 / D106 = TS clamps, TP112.2 = return pad of the external-charger battery landing (PROPOSAL 2026-12-01)
-               R161.2, R113.2, R114.2, R117.2, R118.2, R120.2, R122.2, R140.2, C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2, C113.2, C114.2, C116.2, C117.2, C120.2, C121.2, C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C137.N, C128.N, C138.N, C130.2, C131.2, C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1, TP111.2, D107.A, R143.2, J102.2, R154.2, R148.2, C144.2, C145.2, C142.2, C143.2, R151.2, U102.4, C139.2, D108.A, D109.A]}   # TP111.2 = return pad of the dummy-load pair (CRITIC 2026-11-29 revision M10)
+               R109.2, R113.2, R114.2, R117.2, R118.2, R120.2, R122.2, R140.2, C101.N, C102.N, C103.N, C104.N, C105.N, C106.N, C107.N, C108.2, C109.2, C110.2, C111.2, C112.2, C113.2, C114.2, C116.2, C117.2, C120.2, C121.2, C122.2, C123.2, C124.2, C125.2, C126.2, C127.N, C137.N, C128.N, C138.N, C130.2, C131.2, C132.2, C133.2, C134.2, C135.2, C136.2, TP110.1, TP111.2, D107.A, R143.2, J102.2, R154.2, R148.2, C144.2, C145.2, C142.2, C143.2, R151.2, U102.4, C139.2, D108.A, D109.A]}   # TP111.2 = return pad of the dummy-load pair (CRITIC 2026-11-29 revision M10)
 
   # --- revision 2 of state/calcs/pack_isolation_a3.md (PROPOSAL / UNVERIFIED, 2 Dec 2026): nets of the parts added above; shared nets (class, v in _shared.yaml) carry pins only ---
   CHG_TS2_LEAD: {class: analog-sense, v: 26.0, pins: [J102.1, R149.1, R151.1], note: "leaves the board on the A2 NTC lead, as CHG_TS_LEAD"}

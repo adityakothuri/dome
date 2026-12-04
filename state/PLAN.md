@@ -7,7 +7,7 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 
 | Block | What it does |
 |---|---|
-| Solar MPPT charger (BQ25756) | 2 x 100 W panels charge the packs. With no software it charges at about 2.2 A and 13.5 V. |
+| Solar MPPT charger (BQ25756) | 2 x 100 W panels, **wired in parallel** (about 18 V, 12 A short-circuit; D-043), charge the packs. 33 V solar TVS; charging runs from 10.9 to 29.5 V and boosts when the panels sit below the battery. With no software it charges at about 2.2 A and 13.5 V. |
 | 2 A packs | Each has a plug, a 10 A fuse, a crowbar and ideal diodes, so no pack can charge another. They charge whenever the sun is up. |
 | 2 docks | Same as the A packs. The charge switch (LM74800) is off unless the Pi turns it on inside the wing's 0 to 45 C window. |
 | Battery monitor | Shunt plus INA228 on the bank. The charger reports its own current. |
@@ -16,14 +16,14 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 | AudioMoth port | Power switch from the Pi, plus USB data. |
 | Button and LED ring | Wired to the Pi's own power pads. |
 
-**364 parts, 340 fitted, 163 nets.** **Board: D 84, 212 x 144 mm, 16,453 mm2**, 69.9 % covered by blocks (78.8 % with buses).
+**363 parts, 339 fitted, 162 nets** (D-043 removed R161). **Board: D 84, 212 x 144 mm, 16,453 mm2**, 69.9 % covered by blocks (78.8 % with buses).
 
 ![Floorplan V16b](../out/V16b_floorplan.png)
 
 ## Checks (re-run 3 Dec 2026, final fixes)
-- `intent_check`: **PASS**. 364 components, 163 nets, 894 pins, 28 nc.
-- `intent_rules`: **32 findings**. 31 are the exceptions below; the 32nd is the PWR-007 conflict. Structural errors: 0.
-- Intent seeded faults: **211 of 211** caught, 12 known blind spots. Outputs are in `overnight/checks/*_final.txt`.
+- `intent_check`: **PASS**. 363 components, 162 nets, 892 pins, 28 nc (D-043, panels in parallel).
+- `intent_rules`: **14 findings** (was 32: the 18 solar-side derating rows closed with the 33 V TVS). 13 are the exceptions below; the 14th is the PWR-007 conflict. Structural errors: 0. Output `overnight/checks/intent_rules_pvpar.txt`.
+- Intent seeded faults: **211 of 211** caught, 12 known blind spots (re-run after D-043: `overnight/checks/seed_faults_pvpar.txt`; S07c, S27 re-targeted). Earlier outputs in `overnight/checks/*_final.txt`.
 - Floorplan checker V9: **32 of 36** (`out/V16b_D84_check.txt`).
   - `reach` fails, as the owner relaxed it.
   - `shared nets` fails: three signal lanes have no route.
@@ -46,7 +46,7 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 - **Loads.** Start the dish only when the bank is above 11 V. Shut down cleanly before 10.4 V.
 
 ## Exceptions to sign (one line each; my pick in brackets)
-1. My picks D-031 to D-042 (including the isolator reversal in D-033). Only you can sign them. **[confirm]**
+1. My picks D-031 to D-043 (including the isolator reversal in D-033, and D-043's parts for your parallel panels). Only you can sign them. **[confirm]**
 2. The Pi 5 V is on whenever the bank is above 11.85 V. Switching it off needs a second controller, which was cut. **[accept]**
 3. A Pi that halts without setting its alarm stays off until someone presses the button. **[accept]**
 4. Docks charge only while the Pi is awake, and their 0 to 45 C limit is Pi software. A hung Pi is reset by its watchdog. **[accept]**
@@ -62,9 +62,9 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 14. Standby draw is 0.66 to 1.04 mA, mostly the pack-isolation controllers. **[accept]**
 15. With the Pi always on and the dish on the SPEC schedule, the station does not survive. At 3.00 A it no longer balances even at 4 PSH (589 Wh needed, 410 Wh harvested), so a schedule is required. **[accept]**
 16. Charger voltage is accurate to +/-0.7 %, not the +/-0.5 % PWR-002 asks for. **[accept]**
-17. Solar capacitors sit at 87 % / 52 % of rating in a full surge, and the full pulse tops the charger's 85 V. The external arrester is not chosen yet. **[accept]**
-18. LED-ring resistors R1701 / R1702 get their values at bring-up, from the PV0 datasheet. **[accept]**
-19. 31 rule findings stay open, and each one is one of the items above. **[accept]**
+17. LED-ring resistors R1701 / R1702 get their values at bring-up, from the PV0 datasheet. **[accept]**
+18. 13 rule findings stay open, and each one is one of the items above. **[accept]**
+19. Panels in parallel (D-043): a shorted solar TVS lets the 12 A short-circuit current through the PV fuse and plug (120 %) until sundown; the fuse may or may not open. A series string plugged into this board destroys the TVS. **[accept]**
 
 **Requirement conflicts for you to rule on (not exceptions; SPEC not edited):**
 - **PWR-007:** use the D-038 text below.
@@ -75,6 +75,7 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 - **BQ25756EVM**, for one bench afternoon.
 - A Raspberry Pi RTC battery.
 - Confirm the PV0 button is the momentary version.
+- Panels in parallel: an MC4 Y combiner at the tree, 10 AWG for a long run, and the real panel datasheet.
 - On the PCB order:
   - 2 oz outer / 1 oz inner copper (confirm the stack-up with JLC).
   - **Via-in-pad (filled and capped, POFV)** for the BTG7016A pad vias. The 4-layer cost is not on file; read it off the quote.
@@ -98,6 +99,7 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 
 ## Bench tests owed (first board)
 - EVM: the charger starts a flat bank with no software (KICHG at 22.6 k).
+- **EVM or first board, panels in parallel (D-043):** bench supply plus series resistor at 12, 13, 14, 15, 16, 18 V into 13.3 V and 14.4 V at 3 A. Check the buck / boost change-over is stable and measure the loss. If it fails, go back to series (54 V TVS, old divider).
 - Charge current at ICHG_REG 3.00 A into one pack: at most 3.18 A.
 - **Pi pins under a 0 to 5 A load step and at idle in Eco-mode.** Record the overshoot, then accept it or move R1020 one E96 step.
 - Dock header with EN low and 14.4 V on the charger rail: under 50 mV into 10 k.
@@ -122,6 +124,6 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 **Slip:** Gate 1 was due Dec 2 and is still unsigned on Dec 3. Capture cannot start before it is signed, so Dec 5 holds only if you sign by the morning of Dec 4 and every step passes first time.
 
 ## Signature (copy into `state/DECISIONS.md`)
-`Gate 1 signed by Adi, ____ Dec 2026. Picks D-031 to D-042: confirmed / except ____. Exceptions accepted: 1 to 19 / except: ____.`
+`Gate 1 signed by Adi, ____ Dec 2026. Picks D-031 to D-043: confirmed / except ____. Exceptions accepted: 1 to 19 / except: ____.` (old exception 17, the solar surge over 85 V, is gone with D-043)
 `PWR-007 replaced by: "Pi 5 V rail: at the Pi's 5 V header pins, at least 4.86 V at 5 A and at most 5.25 V at no load, worst case over part tolerance, temperature and harness (calc in calcs/); regulation band of the buck within +/-2 % of its set point; ripple within Pi spec." (D-038) approved / replaced by: ____`
 `PWR-003 / FWH-002 replaced by the D-039 text: approved / replaced by: ____`

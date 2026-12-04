@@ -41,13 +41,22 @@ I_CEILING = 8.0                    # SPEC 1.5 / PWR-003
 PV_ISC, PV_FUSE = 6.0, 10.0        # D-004 (old repo connectors.md:121); SPEC B2
 VOC_COLD = 52.0                    # calcs/pv_cold_voc.md
 VBAT_RANGE = (9.2, 14.6)
+# D-043 (3 Dec 2026, owner instruction): two 100 W '12 V' panels in PARALLEL. Owner's figures, ASSUMED (no panel datasheet):
+VOC_COLD_PAR = 25.82               # V, calcs/pv_cold_voc.md (23 V panel at -10 C)
+VMP_PAR, ISC_PAR = 18.0, 12.0      # V, A: about 18 V Vmp, about 12 A Isc for the pair
+VMP_HOT_PAR = (14.0, 15.8)         # V, hot Vmp range, pv_config.md section 1 (coefficient and cell temperature ASSUMED)
+TVS_VRWM_PAR = 33.0                # V, D201 5.0SMDJ33CA stand-off (5.0smdj_brightking p.3; calcs/pv_input.md section 2)
+I_CEIL_TOP = 3.18                  # A, the 3.00 A firmware ceiling at the top of tolerance (DECISIONS D-039)
+ETA_BUCK_A, ETA_BOOST_A = 0.93, 0.90   # ASSUMED charger efficiency at 3 A (thermal.md has 95.2 / 93.5 % at 18 V, 8 A; nothing for boost)
 NTC_R25, NTC_B = 10e3, 3380.0      # old BOM "10 k B3380 NTC on a lead" (dome_cad/bom/bom.json:1626). ASSUMED part.
 T_COLD, T_HOT = 0.0, 45.0          # SPEC 1.5: no charge below 0 C or above 45 C
 
 P("# B1 charger (BQ25756) programming resistors\n")
 P("Constants are from `state/datasheets/bq25756.md` (section and datasheet page in the script comments). "
   "Choices marked PROPOSAL go to Gate 1.\n")
-P("## Changes in this revision (2026-11-30, D-018)\n")
+P("## Changes in this revision (2026-12-03, D-043: panels in parallel)\n")
+P("1. **Section 4c (new): ACUV / ACOV for the parallel array, now the netlist values** (R108 66.5 k, R109 45.3 k, R161 removed); 4b is history. Section 3: input limit kept, checked against the 3.00 A ceiling. Section 6: inductor table re-run for 10.9 to 29.7 V. Nothing else changed.\n")
+P("## Earlier revision (2026-11-30, D-018)\n")
 P("1. **New section 7:** three no-firmware defaults for the ICHG resistor (about 3.0 A, 2.2 A, 1.3 A) against pack A alone, A + one wing and all three packs, with the PV power at each and a recommendation. "
   "No value in sections 1 to 6 is changed and the intent block is not touched.")
 P("2. Section 2 text already carries the D-018 pack limits (previous revision). The 9.2 V row of the section 6 ripple table is the old pack's cut-off; with the 8 V cut-off the same row gives a lower peak than the worst row, "
@@ -118,6 +127,12 @@ P(f"- RBAT_SNS dissipation at 8 A: {8**2*5e-3:.2f} W; at the over-current compar
   "A 2512 1 W part is at 32% at 8 A (rule is 50% for sense parts, SNS-005 style).")
 P("- 22.6 k is inside RICHG's recommended range, 0 to 100 kohm (p.7).\n")
 
+# ---------------------------------------------------------------- D-043 divider (used in sections 3 and 4c)
+R2_PAR, R3_PAR = 66.5e3, 45.3e3    # 0.1 %, B01_charger.yaml R108 / R109 (D-043)
+S_PAR = RAC1 + R2_PAR + R3_PAR
+FLOOR_MIN = VACUV_DPM[0] * S_PAR / (R2_PAR + R3_PAR) * (1 - 0.002)
+I_IN_FLOOR = I_CEIL_TOP * VBAT_RANGE[1] / (FLOOR_MIN * ETA_BOOST_A)
+
 # ---------------------------------------------------------------- 3. input current limit
 P("## 3. Input current limit: ILIM_HIZ pin (PWR-014)\n")
 k = [x * 2e-3 / RAC_SNS for x in K_ILIM_2M]
@@ -125,10 +140,13 @@ P(f"With RAC_SNS = 5 mohm, KILIM scales to {k[0]:.1f} / {k[1]:.1f} / {k[2]:.1f} 
 i_target = 7.0
 rl = nearest(k[1] / i_target * 1e3, 96)
 lim = (k[0] / (rl * 1.01) * 1e3, k[1] / rl * 1e3, k[2] / (rl * 0.99) * 1e3)
-P(f"Target about {i_target:.0f} A: above the string's short-circuit current ({PV_ISC:.0f} A) so it never fights MPPT, and at or "
-  f"below 80% of the {PV_FUSE:.0f} A PV fuse ({0.8*PV_FUSE:.0f} A).\n")
+P(f"Target about {i_target:.0f} A, at or below 80% of the {PV_FUSE:.0f} A PV fuse ({0.8*PV_FUSE:.0f} A) and of the PV header's derated 8 A.\n")
 P(f"- RILIM = {fmt(rl)} 1% gives {lim[0]:.2f} / {lim[1]:.2f} / {lim[2]:.2f} A. "
-  f"Max {lim[2]:.2f} A vs 8 A: {'OK' if lim[2] <= 8 else 'OVER'}. Min {lim[0]:.2f} A vs Isc {PV_ISC:.0f} A: {'OK' if lim[0] >= PV_ISC else 'LIMITS THE PANEL'}.")
+  f"Max {lim[2]:.2f} A vs 8 A: {'OK' if lim[2] <= 8 else 'OVER'}.")
+i_in_vmp = I_CEIL_TOP * VBAT_RANGE[1] / (VMP_PAR * ETA_BUCK_A)
+P(f"- **D-043, panels in parallel (Isc about {ISC_PAR:.0f} A, ASSUMED):** the limit is now below the array's current, which no longer matters: the charger output is held at 3.00 A (top {I_CEIL_TOP} A, D-039), "
+  f"so the input needs {i_in_vmp:.2f} A at the {VMP_PAR:.0f} V Vmp into 14.6 V (buck, {ETA_BUCK_A:.0%} ASSUMED) and at most **{I_IN_FLOOR:.2f} A** at the lowest input-regulation floor of section 4c ({FLOOR_MIN:.2f} V, boost, {ETA_BOOST_A:.0%} ASSUMED) [calc]. "
+  f"Min {lim[0]:.2f} A against that: {'OK, never binds' if lim[0] >= I_IN_FLOOR else 'BINDS'}. It binds only if firmware breaks the 3.00 A rule, which is what it is for. Window for the rule check: {I_IN_FLOOR:.2f} to 8.0 A. Kept at 2.87 k (agent's pick, D-043).")
 P(f"- RAC_SNS dissipation at {lim[2]:.1f} A: {lim[2]**2*RAC_SNS:.2f} W.")
 P("- Never pull this pin above 3.7 V: that forces HIZ (datasheet p.10).\n")
 
@@ -192,11 +210,38 @@ P(f"| ACUV, charging stops below (V) | {uvb[0]:.2f} | {uvb[1]:.2f} | {uvb[2]:.2f
 P(f"| Input-regulation floor, no firmware (V) | {dpb[0]:.2f} | {dpb[1]:.2f} | {dpb[2]:.2f} |")
 P("\n- With 0.1 % resistors the ACOV minimum stays above the 51.64 V cold Voc and the maximum under 54 V. With 1 % resistors it does not: the minimum falls below the cold Voc, which would lock the charger out on the coldest mornings.")
 P("- The margin between cold Voc and the ACOV minimum is about 0.5 V. If the real panel's temperature coefficient is worse than the assumed -0.35 %/C the charger stops at dawn on the coldest days until the string voltage sags under load. This is the price of the lower TVS; it only bites in the Dallas burn-in case, not at Salonga (47.6 V).")
-P("- `state/intent/B01_charger.yaml` carries these values since D-016 F4 (R107 1 M, R108 63.4 k, R3 = R109 + R161).")
+P("- `state/intent/B01_charger.yaml` carried these values from D-016 F4 until D-043 (R107 1 M, R108 63.4 k, R3 = R109 + R161). **Superseded by 4c.**")
 P(f"- **V7 calcs (3 Dec 2026): R3 as a stocked pair.** The single 24.6 k 0.1 % part has 15 in stock at JLC (live lookup 3 Dec 2026); no other 24.6 k 0.1 % part is stocked (TNPW060324K6BEEA listed, no stock). "
   f"R3 = {fmt(R3_PAIR[0])} (RT0603BRD0724K3L, C136968, stock 23715) + {fmt(R3_PAIR[1])} (RT0603BRD07300RL, C705763, stock 6169), both 0.1 %: sum {fmt(sum(R3_PAIR))}, exactly the E192 value. "
   "Worst case both parts +0.1 % (or both -0.1 %) moves the sum by +/-0.1 %, the figure the 0.1 % row above already carries, so the ACOV window is unchanged. "
   "Rejected: a single stocked E192 value for R3 with R2 re-cut (24.3 k or 24.9 k): R1 stays 1 M, so moving R3 moves ACUV by about 2 V either way (15.8 V or 11.9 V instead of 13.6 V) to keep ACOV centred.\n")
+
+# ---------------------------------------------------------------- 4c. panels in parallel (D-043): the netlist values
+P("### 4c. Panels in parallel (D-043, 3 Dec 2026): the values in the netlist\n")
+P(f"Owner instruction: the two panels are wired in parallel. Window for ACOV (PWR-001): above the cold Voc {VOC_COLD_PAR} V (`pv_cold_voc.md`, 23 V panel ASSUMED) and below the new TVS stand-off {TVS_VRWM_PAR:.0f} V (`pv_input.md` section 2). "
+  "Target for ACUV: low enough that the input-regulation floor (1.1 x ACUV) sits under a hot panel's Vmp. R1 stays 1 M 0.1 %; R2 and R3 are stocked 0.1 % Yageo RT parts (live JLC lookup 3 Dec 2026).\n")
+P("| Resistor | Value | Part, stock |\n|---|---|---|")
+P(f"| R1 = R107 (VAC to ACUV) | {fmt(RAC1)} 0.1% | RT1206BRD071ML C309662 (unchanged) |")
+P(f"| R2 = R108 (ACUV to ACOV) | {fmt(R2_PAR)} 0.1% | RT0603BRD0766K5L C861515, 1192 |")
+P(f"| R3 = R109 (ACOV to PGND) | {fmt(R3_PAR)} 0.1%, one part (R161 removed) | RT0603BRD0745K3L C861415, 23231 |\n")
+P("| Threshold | Min | Typ | Max |\n|---|---|---|---|")
+ovp = {}
+for tol, lab in ((0.0, "IC reference spread only"), (0.002, "plus 0.1 % resistors, worst case"), (0.02, "plus 1 % resistors, worst case (for comparison)")):
+    lo = VREF_ACOV[0] * S_PAR / R3_PAR * (1 - tol); hi = VREF_ACOV[2] * S_PAR / R3_PAR * (1 + tol)
+    ovp[tol] = (lo, hi)
+    P(f"| ACOV, {lab} (V) | {lo:.2f} | {VREF_ACOV[1] * S_PAR / R3_PAR:.2f} | {hi:.2f} |")
+uvp = [v * S_PAR / (R2_PAR + R3_PAR) for v in VREF_ACUV]
+dpp = [v * S_PAR / (R2_PAR + R3_PAR) for v in VACUV_DPM]
+P(f"| ACUV, charging stops below (V) | {uvp[0]:.2f} | {uvp[1]:.2f} | {uvp[2]:.2f} |")
+P(f"| Input-regulation floor, no firmware (V) | {dpp[0]:.2f} | {dpp[1]:.2f} | {dpp[2]:.2f} |\n")
+lo1, hi1 = ovp[0.002]
+P(f"- ACOV with 0.1 % parts: {lo1:.2f} to {hi1:.2f} V: {lo1 - VOC_COLD_PAR:.2f} V over the cold Voc, {TVS_VRWM_PAR - hi1:.2f} V under the stand-off: **{'PASS' if VOC_COLD_PAR < lo1 and hi1 < TVS_VRWM_PAR else 'FAIL'}** (PWR-001). Even 1 % parts would pass ({ovp[0.02][0]:.2f} to {ovp[0.02][1]:.2f} V); 0.1 % is kept because R107 is already 0.1 % and the parts are stocked.")
+P(f"- **Was the 13.6 V ACUV still right? No.** Its floor (14.96 V typ, 4b) sits at or above a hot panel's Vmp ({VMP_HOT_PAR[0]} to {VMP_HOT_PAR[1]} V before cable drop, `pv_config.md` section 1, ASSUMED) and close to the 18 V Vmp at low light. "
+  "The input limit is the higher of VAC_DPM and the ACUV-pin level (p.29), so with or without firmware the charger could not pull a hot panel down to its peak, and below 13.6 V it would stop altogether. "
+  f"The new floor is {dpp[0]:.2f} to {dpp[2]:.2f} V: under the hot Vmp, so MPPT (sweep from Voc down to VAC_DPM, 4.2 to 65 V, p.40) has the whole knee to work with. Charging now stops below {uvp[0]:.2f} to {uvp[2]:.2f} V.")
+P(f"- Below the battery the converter boosts (the same four FETs and inductor; boost equations p.61 to p.65). With no firmware (EN_MPPT = 0 at power-up) the panel is held near the {dpp[1]:.1f} V floor: about {dpp[1]/VMP_PAR*100:.0f} % of the 18 V Vmp and {dpp[1]/VMP_HOT_PAR[1]*100:.0f} to {min(dpp[1]/VMP_HOT_PAR[0],1)*100:.0f} % of a hot Vmp in voltage [calc]; with the series string the same fallback was about 40 %.")
+P(f"- Divider current at the 26 V cold Voc: {26/S_PAR*1e6:.0f} uA from the panel, none from the battery. Pin voltages at the 53.3 V clamp: ACUV {53.3*(R2_PAR+R3_PAR)/S_PAR:.2f} V, ACOV {53.3*R3_PAR/S_PAR:.2f} V.")
+P("- Boost-region efficiency and stability with a 12.8 V battery: NOT ON FILE (no datasheet curve; `pv_config.md` section 8). Bench test T1 of `pv_config.md` section 14 before deployment.\n")
 
 # ---------------------------------------------------------------- 5. TS divider
 P("## 5. Battery temperature window: TS divider for 0 to 45 C (PWR-006, F-11)\n")
@@ -241,22 +286,28 @@ P("## 6. Switching frequency and inductor (PWR-015)\n")
 P(f"RFSW = {fmt(RFSW)} 1% gives 250 kHz (212 to 288 kHz), the value in TI's solar reference and on the EVM.\n")
 L = 10e-6
 P("Buck-mode ripple (eq. 12): dI = VBAT x (1 - VBAT / VAC) / (fSW x L). Boost-mode (VAC below VBAT): dI = VAC x (1 - VAC / VBAT) / (fSW x L).\n")
-P("| VAC (V) | VBAT (V) | fSW (kHz) | Ripple p-p (A) | Inductor DC (A) | Peak (A) |\n|---|---|---|---|---|---|")
-worst = 0
-for vac, vb in ((36, 13.0), (VOC_COLD, 14.6), (58, 14.6), (29.2, 14.6), (15, 9.2), (15, 14.6), (13.6, 14.6)):
-    for f in (FSW_TOL[0],):
+P("**D-043 (panels in parallel):** the window is now the ACUV cut-off (10.89 V) to the ACOV maximum (29.66 V), section 4c; the 36 to 58 V series rows are in git history. "
+  "Two output states: the 3.00 A firmware ceiling (top 3.18 A, D-039) and the 8 A capability that only a firmware breaking that rule reaches. In boost the inductor carries the input current, capped by the input limit (section 3, 7.32 A max).\n")
+P("| VAC (V) | VBAT (V) | Mode | Output (A) | fSW (kHz) | Ripple p-p (A) | Inductor DC (A) | Peak (A) |\n|---|---|---|---|---|---|---|---|")
+worst = worst3 = 0
+for vac, vb in ((29.66, 14.6), (VOC_COLD_PAR, 14.6), (VMP_PAR, 13.0), (VMP_PAR, 14.6), (15.0, 9.2), (14.0, 14.6), (11.91, 14.6), (10.89, 14.6), (10.89, 13.0)):
+    for iout in (I_CEIL_TOP, I_CEILING):
+        f = FSW_TOL[0]
         if vac > vb:
-            rip = vb * (1 - vb / vac) / (f * L); idc = I_CEILING
+            rip = vb * (1 - vb / vac) / (f * L); idc = iout; mode = "buck"
         else:
-            rip = vac * (1 - vac / vb) / (f * L); idc = I_CEILING * vb / vac   # boost: inductor carries input current
-        idc = min(idc, 99)
+            rip = vac * (1 - vac / vb) / (f * L); idc = min(iout * vb / vac, lim[2]); mode = "boost" + (" (input limit)" if iout * vb / vac > lim[2] else "")
         pk = idc + rip / 2
         worst = max(worst, pk)
-        P(f"| {vac:.0f} | {vb:.1f} | {f/1e3:.0f} (slowest) | {rip:.2f} | {idc:.2f} | {pk:.2f} |")
+        if iout == I_CEIL_TOP:
+            worst3 = max(worst3, pk)
+        P(f"| {vac:.2f} | {vb:.1f} | {mode} | {iout:.2f} | {f/1e3:.0f} (slowest) | {rip:.2f} | {idc:.2f} | {pk:.2f} |")
 P("")
-P(f"- Rows span the whole operating window: from the ACUV cut-off (13.6 V, boost mode) to the ACOV cut-off (58 V). "
-  f"Worst peak {worst:.1f} A at the slowest switching frequency. Required saturation current at 1.25 x: **{1.25*worst:.1f} A** (PWR-015).")
-P("- In boost mode the inductor carries the input current, which the 7 A input limit caps below the figure shown.")
+P(f"- Worst peak {worst:.1f} A (8 A capability) and {worst3:.1f} A at the 3.00 A ceiling, at the slowest switching frequency. Required saturation current at 1.25 x: **{1.25*worst:.1f} A** (PWR-015); it was 13.2 A with the series string (58 V row). "
+  f"L101 SRP1265A-100M, Isat 15.5 A, Irms 10 A (`B01_charger.yaml`): {1.25*worst/15.5*100:.0f} % of Isat at the 1.25 x figure.")
+P(f"- FET current: in boost the buck high-side FET Q101 is on all the time and carries the input current: at most the 7.32 A input limit, {7.32**2*0.0070*1.65:.2f} W at 125 C RDS(on) (`bsc070n10ls5.md` p.4, p.8) [calc]; at the 3.00 A ceiling at most {I_IN_FLOOR:.2f} A, {I_IN_FLOOR**2*0.0070*1.65:.2f} W. Q103 / Q104 switch. "
+  "Gate-drive budget (`bsc070n10ls5.md` concern 1, PREGN = (VAC - 5 V) x QG x fSW): at 29.7 V and 288 kHz with max QG 80 nC it is "
+  f"{(29.66-5)*80e-9*288e3:.2f} W against 1 W (was over by 8 to 22 % at 52 to 58 V) [calc].")
 P(f"- L/DCR window for 10 uH: DCR between {L*1e6/L_OVER_DCR[1]:.1f} and {min(L*1e6/L_OVER_DCR[0], 60):.0f} mohm.")
 P("- Candidate from the EVM family in stock: IHLP6767GZER100M11 (listing: 10 uH, 8.89 mohm, 17 A / 19 A). Its datasheet "
   "file is still to be written; listing numbers are not evidence. 8.89 mohm gives L/DCR = 1.12, inside the window.")
@@ -266,7 +317,7 @@ P("- Part height for this 17 mm inductor family must be checked against the 8.0 
 P("## 7. No-firmware charge-current default (RICHG1) for the D-018 packs: three options\n")
 P("Added 2026-11-30 for DECISIONS.md D-018 item 4. **V7 status:** the about-2.2 A option (22.6 k) is in the netlist since revision 2 of pack_isolation_a3 (2 Dec); R115 / Q106 are removed in V7, so the R115 column below is history.\n")
 OPTS = [("about 3.0 A (present)", 3.0), ("about 2.2 A", 2.2), ("about 1.3 A (pack A's standard rate)", 1.3)]
-PV_MPP = 36.0 * 5.5        # SPEC 1.1: assumed 2 x 100 W panels in series, Vmp about 36 V, Imp about 5.5 A (OPEN there)
+PV_MPP = 36.0 * 5.5        # SPEC 1.1: assumed 2 x 100 W panels in series, Vmp about 36 V, Imp about 5.5 A (OPEN there). D-043: in parallel 18 V x 11 A = 198 W, the same array power
 RULE = 0.80                # mega prompt 16.1 current rule, used here as the yardstick against each pack's MAXIMUM charge current
 P("What the ICHG pin sets (`bq25756.md` 5.2): ICHG_MAX = KICHG / RICHG, KICHG 48 / 50 / 52 A x kohm (p.8), with 1 % on the resistor. "
   "**The datasheet tests KICHG at RICHG = 10 k, 5 k and 3.33 k only (5, 10 and 15 A).** All three options below use a larger resistor, so the +/-4 % is the datasheet's figure applied outside the points it was tested at; "
