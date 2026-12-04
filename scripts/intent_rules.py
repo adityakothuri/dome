@@ -101,6 +101,10 @@ Rules (one function each; ids are stable):
   R26 flexcap    (V6g, critic 2026-12-03_plan_freeze H2) every ceramic capacitor with a pin on a battery-connected net (flex_caps.nets) is a listed
                  soft-termination part (flex_caps.soft_parts: maker statement, LCSC number, same capacitance / voltage / size as its value text) or is
                  listed OPEN (one FAIL line per OPEN value group, kept visible); a placement note on each (intent block files only)
+  R27 offpath    (V7) the dock charge paths the Pi switches off are walked with every gate off (rules.yaml off_paths)
+  R28 chgsense   (D-044, 3 Dec 2026) every pack's charge path (the charge FET of its rules.yaml pack_isolation row, source net
+                 read from the netlist) is joined to the charger rail by exactly one fitted shunt of max_shunt_ohm or less,
+                 nothing fitted beside it, and that shunt is a sense_pairs entry (rules.yaml charge_sense)
 
 KNOWN LIMITS (also printed at the end of every run):
   - No placement: 'decoupling within 2 mm' is not checked, only presence (R9).
@@ -1898,11 +1902,60 @@ def r27_off_paths(c):
                     c.fail("R27", "entry", f"{ref} is switched by the Pi line {n} and has a pin on a pack node, and no row of rules.yaml off_paths walks its path with the gates off")
 
 
+# ------------------------------------------------------------------------------------------------------------ R28
+def r28_charge_sense(c):
+    """D-044 (3 Dec 2026): every pack's charge path carries its own current shunt between the charger rail and the charge
+    FET, and that shunt is a listed sense pair (so R1 checks its monitor pins). Reads the pack and charge-path rows of
+    rules.yaml pack_isolation (packs, ideal_diodes, ideal_diode_switches) and the bus named in rules.yaml charge_sense.
+    The charge FET's source net is read from the NETLIST, not from the row, so a row that drifts cannot hide a bypass."""
+    S, T = c.R.get("charge_sense"), c.R.get("pack_isolation") or {}
+    if not S:
+        c.fail("R28", "entry", "rules.yaml has no charge_sense table: D-044 (per-pack charge sense) is not checked")
+        return
+    bus, lim, src = S["bus"], float(S["max_shunt_ohm"]), S["source"]
+    listed = {e.get("shunt") for e in c.R.get("sense_pairs") or []}
+    rows = [(d["to"], d["fet"]) for d in T.get("ideal_diodes") or [] if "to" in d and "fet" in d] + \
+           [(d["to"], d["q1"]) for d in T.get("ideal_diode_switches") or [] if "to" in d and "q1" in d]
+    for name, pk in (T.get("packs") or {}).items():
+        node = pk.get("node")
+        mine = [fet for to, fet in rows if to == node]
+        if not mine:
+            c.fail("R28", "entry", f"pack {name} ({node}): no charge-path row in rules.yaml pack_isolation (ideal_diodes / ideal_diode_switches with to = {node}). {src}")
+            continue
+        for fet in mine:
+            n = c.net_of(f"{fet}.S")
+            if n is None:
+                c.fail("R28", "design", f"pack {name}: charge FET {fet} source is on no net. {src}")
+                continue
+            if n == bus:
+                c.fail("R28", "design", f"pack {name}: charge FET {fet} source sits straight on {bus}: no current shunt in this charge path. {src}")
+                continue
+            shunts, bypass = [], []
+            for p in c.nets.get(n, {}).get("pins", []):
+                ref = p.split(".")[0]
+                if ref in shunts or ref in bypass or len(c.pins(ref)) != 2 or set(c.two_nets(ref)) != {n, bus}:
+                    continue
+                o = c.ohms(ref)
+                if ref.startswith("R") and c.fitted(ref) and o is not None and 0 < o <= lim:
+                    shunts.append(ref)
+                elif c.build_state(ref) == "fitted":
+                    bypass.append(ref)
+            if not shunts:
+                c.fail("R28", "design", f"pack {name}: charge FET {fet} source net {n} is not joined to {bus} by a fitted shunt of {lim:g} ohm or less (none, not fitted, or 0 ohm): the charge current of this pack is not measured. {src}")
+            elif len(shunts) > 1:
+                c.fail("R28", "design", f"pack {name}: {n} is joined to {bus} by {len(shunts)} shunts in parallel ({', '.join(shunts)}): one path, one shunt. {src}")
+            for b in bypass:
+                c.fail("R28", "design", f"pack {name}: fitted part {b} ('{c.value(b)[:30]}') joins {n} to {bus} beside the shunt: the shunt is bypassed. {src}")
+            for sh in shunts:
+                if sh not in listed:
+                    c.fail("R28", "entry", f"pack {name}: shunt {sh} is not a rules.yaml sense_pairs entry, so nothing checks that a monitor reads it. {src}")
+
+
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),
          ("R7", r7_logic), ("R8", r8_tbd), ("R9", r9_decoupling), ("R10", r10_rails), ("R11", r11_diodes),
          ("R12", r12_relations), ("R13", r13_levels), ("R15", r15_sources), ("R16", r16_build),
          ("R17", r17_fallback), ("R18", r18_connector_rating), ("R19", r19_fuses), ("R20", r20_timing), ("R21", r21_clamp_return),
-         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated), ("R25", r25_test_pads), ("R26", r26_flex_caps), ("R27", r27_off_paths)]
+         ("R22", r22_zener), ("R23", r23_pack_isolation), ("R24", r24_isolated), ("R25", r25_test_pads), ("R26", r26_flex_caps), ("R27", r27_off_paths), ("R28", r28_charge_sense)]
 
 LIMITS = [
     "no placement: decoupling is checked for presence in the block, not for the 2 mm distance (R9)",
@@ -1922,6 +1975,7 @@ LIMITS = [
     "leakage (uA pin currents) is not walked; the inside of an IC is what its row in rules.yaml pack_isolation classified says (a wrong row is not caught; the BQ25756 row rests on pin types); "
     "a part with three or more pins on no net that can feed a pack has no row and is not walked; packs are recognised by the connector's role text",
     "R27 walks the dock charge paths with every gate off (body diodes only); transistors with their base off are not walked; a path through 100 ohm or more is leakage, a NOTE",
+    "R28 checks that a shunt is in each pack charge path and listed as a sense pair (R1 then checks the monitor pins); it does not check the monitor's address, range or that firmware reads it",
     "pad order of diodes and FETs is not a netlist property: netlist_diff.py compares it where the block note gives the datasheet pads, the 20.2 footprint audit owns the rest",
 ]
 

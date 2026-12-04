@@ -211,3 +211,14 @@ Evidence: `overnight/checks/intent_check_pvpar.txt` (PASS, 363 / 162), `intent_r
 Critic: none (no subagents, as instructed). Owed: pcb-critic on D-043.
 Width: PV running width unchanged (7.4 A, 0.60 mm per side); NEW fault loop J201-F201-D201 at 12 A: 1.2 mm per side doubled / 3.0 mm one layer (`bus_widths_v7.md`). Floorplan not edited.
 Next: (1) floorplan agent applies the PV fault-loop width; (2) pcb-critic on D-043; (3) Adi: panel datasheet, MC4 Y combiner + tree cable, bench test of the boost region (PLAN bench list) before deployment.
+
+## Per-pack charge sense (3 Dec 2026, owner instruction "i need these to just charge properly", DECISIONS D-044)
+Target: lift D-039's 3.00 A total cap without letting any pack exceed its maximum. Packs (owner): A1 / A2 LF-H 2.25 / 3.45 A; docks PR-CU-R567 1.32 / 3.3 A.
+Changed: +R317, R337 (B03), R423, R453 (B04): 5 mohm WSLP2512 (C844913) between CHG_BUS and each charge FET; +U502 PAC1954T-E/4MX (C3687526, stock 500) at 0x10 + C507 (B03); nets A1_CHG_IN, A2_CHG_IN, P1_CHG_IN, P2_CHG_IN. 369 parts / 345 fitted / 166 nets. Pack names corrected in J301 / J321 / F401 / F431 / B01 notes.
+Numbers (`calcs/charge_sense.md`): budget 2.44 % gain (PAC gain over temperature 1.0 % ASSUMED) + 20 mA; thresholds A 3.00 A, docks 2.85 A (worst true 89.7 % / 89.1 % of max); total ICHG_REG <= 7.50 A (top 7.80 A, inside the 8.03 A rows); safe total 2.80 A; pin fallback 2.32 A top. Harvest at 4 PSH 646 Wh/day (was 410). Area about 190 mm2, fits V16b boxes by area; floorplan not re-run.
+Docs: DECISIONS D-044 (D-039 marked superseded), PLAN (Pi software, exceptions 5 / 11 / 15, PWR-003 / FWH-002 text, buy list, bench tests), ARCHITECTURE_V7, i2c_map, charger_bq25756 sections 2 / 7, energy_v6 re-run, bus_widths (new nets 8.5 A, no width change), HANDOFF_V16b, RISKS R-015, datasheets/pac1954.md.
+Rules: new R28 (one listed shunt per pack charge path) + seeds D44a to D44h; rule-row changes logged in overnight/STATE.md (3 Dec, D-044).
+Checks: intent_check PASS (369 / 166 / 919 / 28 nc); intent_rules 14 findings, the same 14 as before; seeds 219 / 219, 12 blind spots (`overnight/checks/*_d044.txt`).
+Critic: none (no subagents in this run). Owed: pcb-critic on D-044 (artifacts: charge_sense.md, pac1954.md, B03 / B04 diffs, R28).
+UNVERIFIED: PAC1954 gain over temperature; shunt pulse rating (reversed A pack); charger response time to an ICHG_REG write; pack pulse-charge ratings; KICHG at 22.6 k.
+Next first: D-045 (owner: series panels), then pcb-critic on D-044 / D-045.

@@ -1,6 +1,6 @@
-# Dome A board: the plan (3 Dec 2026, netlist V7, floorplan V16b)
+# Dome A board: the plan (3 Dec 2026, netlist V7 + D-044, floorplan V16b)
 
-**Status:** netlist V7 and floorplan V16b are done on paper. The final review's must-fix items are closed or written down below (`state/CRITIC/2026-12-04_final_readiness.md`; DECISIONS D-039 to D-042). **Gate 1 is not signed.** No schematic yet. Branch `overnight/2026-12-01` in `~/dome-a-pcb`: nothing pushed, merged or ordered.
+**Status:** netlist V7 and floorplan V16b are done on paper. The final review's must-fix items are closed or written down below (`state/CRITIC/2026-12-04_final_readiness.md`; DECISIONS D-039 to D-042). **D-044 (3 Dec): each pack's charge current is now measured, so the station charges at up to 7.5 A instead of 3.0 A.** **Gate 1 is not signed.** No schematic yet. Branch `overnight/2026-12-01` in `~/dome-a-pcb`: nothing pushed, merged or ordered.
 
 ## The board
 One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. Solar comes in on the right leg and the Pi connects on the left leg. Every battery and output plug sits along the lower edge. The Pi 5 is the only computer.
@@ -8,22 +8,23 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 | Block | What it does |
 |---|---|
 | Solar MPPT charger (BQ25756) | 2 x 100 W panels, **wired in parallel** (about 18 V, 12 A short-circuit; D-043), charge the packs. 33 V solar TVS; charging runs from 10.9 to 29.5 V and boosts when the panels sit below the battery. With no software it charges at about 2.2 A and 13.5 V. |
-| 2 A packs | Each has a plug, a 10 A fuse, a crowbar and ideal diodes, so no pack can charge another. They charge whenever the sun is up. |
-| 2 docks | Same as the A packs. The charge switch (LM74800) is off unless the Pi turns it on inside the wing's 0 to 45 C window. |
+| 2 A packs (LF-H, 57.6 Wh each) | Each has a plug, a 10 A fuse, a crowbar and ideal diodes, so no pack can charge another. They charge whenever the sun is up. |
+| 2 docks (PR-CU-R567, 84 Wh each) | Same as the A packs. The charge switch (LM74800) is off unless the Pi turns it on inside the pack's 0 to 45 C window. |
+| Charge current per pack (D-044) | A 5 mohm shunt in each of the four charge paths and one PAC1954 read every pack's charge current. The Pi holds each pack under 90 % of its maximum. |
 | Battery monitor | Shunt plus INA228 on the bank. The charger reports its own current. |
 | Pi 5 V supply (TPS56837) | Turns on by itself above 11.85 V and off below 10.44 V, so the Pi's alarm can wake it. |
 | Starlink switch (BTG7016A) | Dish on and off from the Pi. It trips on a fault and never holds more than 6.7 A. |
 | AudioMoth port | Power switch from the Pi, plus USB data. |
 | Button and LED ring | Wired to the Pi's own power pads. |
 
-**363 parts, 339 fitted, 162 nets** (D-043 removed R161). **Board: D 84, 212 x 144 mm, 16,453 mm2**, 69.9 % covered by blocks (78.8 % with buses).
+**369 parts, 345 fitted, 166 nets** (D-044 added 6 parts and 4 nets). **Board: D 84, 212 x 144 mm, 16,453 mm2**, 69.9 % covered by blocks (78.8 % with buses). D-044 adds about 190 mm2 inside the existing blocks; the floorplan is not re-run.
 
 ![Floorplan V16b](../out/V16b_floorplan.png)
 
-## Checks (re-run 3 Dec 2026, final fixes)
-- `intent_check`: **PASS**. 363 components, 162 nets, 892 pins, 28 nc (D-043, panels in parallel).
-- `intent_rules`: **14 findings** (was 32: the 18 solar-side derating rows closed with the 33 V TVS). 13 are the exceptions below; the 14th is the PWR-007 conflict. Structural errors: 0. Output `overnight/checks/intent_rules_pvpar.txt`.
-- Intent seeded faults: **211 of 211** caught, 12 known blind spots (re-run after D-043: `overnight/checks/seed_faults_pvpar.txt`; S07c, S27 re-targeted). Earlier outputs in `overnight/checks/*_final.txt`.
+## Checks (re-run 3 Dec 2026, D-044)
+- `intent_check`: **PASS**. 369 components, 166 nets, 919 pins, 28 nc (`overnight/checks/intent_check_d044.txt`).
+- `intent_rules`: **14 findings**, the same 14 as before D-044; the new rule R28 (every pack charge path has its own listed shunt) passes. 13 are the exceptions below; the 14th is the PWR-007 conflict. Structural errors: 0. Output `overnight/checks/intent_rules_d044.txt`.
+- Intent seeded faults: **219 of 219** caught, 12 known blind spots (`overnight/checks/seed_faults_d044.txt`; D44a to D44h new, all caught).
 - Floorplan checker V9: **32 of 36** (`out/V16b_D84_check.txt`).
   - `reach` fails, as the owner relaxed it.
   - `shared nets` fails: three signal lanes have no route.
@@ -33,34 +34,35 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 
 ## What the Pi software must do (details in `ARCHITECTURE_V7.md`)
 - **Halt and wake.** Set `POWER_OFF_ON_HALT=1`. Set and read back an RTC alarm before every halt. Wake in daylight so the docks charge.
-- **Charge current (D-039).** Keep the total at or under **3.00 A**, whatever packs are connected.
-  - Worst case: one pack takes all of it, either because it is alone or because it is the emptiest. At the top of tolerance that is 3.18 A, under the 3.45 A (LF-H) and 3.3 A (PR-CU-R567) maximums.
-  - Preferred: leave EN_ICHG_PIN = 1 and run on the pin's 2.2 A. That is safe for every combination.
-  - To go higher: write ICHG_REG first, then clear EN_ICHG_PIN.
-  - The old 8 A mode is withdrawn.
+- **Charge current (D-044; replaces D-039's 3.00 A total).** Every 100 ms read the four charge currents from the PAC1954 (0x10).
+  - Keep each reading at or under **3.00 A for an A pack** and **2.85 A for a dock**. With the measurement error that is at most 89.7 % of 3.45 A and 89.1 % of 3.3 A.
+  - Raise ICHG_REG 50 mA at a time while every reading has 0.15 A to spare, up to **7.50 A** total. Lower it 0.10 A when a reading is just over; go straight to **2.80 A** when a reading is more than 0.10 A over, on any read failure, and at start.
+  - Always write ICHG_REG before clearing EN_ICHG_PIN.
+  - Before switching the dish or the Pi load off, lower ICHG_REG by the load current first, wait 0.2 s, then switch.
+  - Before a halt: ICHG_REG = 2.80 A, then disable the charger watchdog. With no software the pin's 2.2 A (2.32 A at most) is under both packs' maximum.
 - **Watchdogs (D-040).**
   - Set `kernel_watchdog_timeout` and `BOOT_WATCHDOG_TIMEOUT`, and have the charge loop kick the watchdog (16 s maximum). A hung Pi then resets, and the pull-downs cut the docks.
-  - Kick the charger's own watchdog, or turn it off only after ICHG_REG is at 3.00 A or less.
+  - Kick the charger's own watchdog after each good loop cycle. Turn it off only with ICHG_REG at 2.80 A or less (D-044).
 - **Charger temperature (D-040).** Never clear EN_TS. Leave the TS thresholds and JEITA at their power-on values.
 - **Docks.** Drive a dock's charge line high only while that wing's NTC reads 0 to 45 C. Drive both lines low first whenever the charge service starts.
 - **Loads.** Start the dish only when the bank is above 11 V. Shut down cleanly before 10.4 V.
 
 ## Exceptions to sign (one line each; my pick in brackets)
-1. My picks D-031 to D-043 (including the isolator reversal in D-033, and D-043's parts for your parallel panels). Only you can sign them. **[confirm]**
+1. My picks D-031 to D-044 (including the isolator reversal in D-033, D-043's parts for your parallel panels, and D-044's charge-current monitor). Only you can sign them. **[confirm]**
 2. The Pi 5 V is on whenever the bank is above 11.85 V. Switching it off needs a second controller, which was cut. **[accept]**
 3. A Pi that halts without setting its alarm stays off until someone presses the button. **[accept]**
 4. Docks charge only while the Pi is awake, and their 0 to 45 C limit is Pi software. A hung Pi is reset by its watchdog. **[accept]**
-5. A reversed pack blows its fuse and may damage a charge FET, the charger's sense pins or a dock LM74800. Preventing that needs four more power stages. **[accept]**
+5. A reversed pack blows its fuse and may damage a charge FET, the charger's sense pins, a dock LM74800, or (A packs) the charge-current monitor U502 and its shunt. Firmware then runs at the safe 2.80 A. Preventing that needs four more power stages. **[accept]**
 6. A 12 to 17 A dish fault can blow an A fuse before the Starlink switch trips. The dish's start-up current is not on file. **[accept]**
 7. Pack headers run close to the fuse (A: 9.5 A; docks: 111 % of their 80 % figure). The pack's own 7 A protection covers them. **[accept]**
 8. Nothing limits a partial short on the bank copper (up to 44 A at night, 52 A in sun). The cure is an eFuse stage. **[accept]**
 9. 34 battery-net capacitors are standard termination; JLC stocks no crack-resistant part in these values. **[accept]**
 10. L1001 reaches 134 C against its 125 C limit, but only at the Pi buck's 9.8 A limit. **[accept]**
-11. Above 2.2 A, the charge ceiling (3.00 A) is held by firmware only. A hardware ceiling was evaluated and rejected (D-039). **[accept]**
+11. Above 2.2 A, each pack's limit is held by the Pi's loop, not by hardware. If the dish trips without warning, one pack can be over its limit for about 0.25 s. If the loop hangs, the split is unchecked for up to 40 s until the charger's watchdog drops it back to 2.2 A (D-044). **[accept]**
 12. Pi harness +5 V contacts carry 2.5 A each at 5 A (rated 3 A at the Pi end). **[accept]**
 13. One A pack too hot, too cold or unplugged pauses all charging. An open A1 NTC needs a field visit. **[accept]**
 14. Standby draw is 0.66 to 1.04 mA, mostly the pack-isolation controllers. **[accept]**
-15. With the Pi always on and the dish on the SPEC schedule, the station does not survive. At 3.00 A it no longer balances even at 4 PSH (589 Wh needed, 410 Wh harvested), so a schedule is required. **[accept]**
+15. With the Pi always on and the dish on the SPEC schedule, the station needs 589 Wh a day. At 4 PSH it now harvests 646 Wh (D-044), so it balances on a good day, but it needs 3.65 PSH every day and the kit lasts only 0.4 days without sun. A dish schedule is still required for dull days. **[accept]**
 16. Charger voltage is accurate to +/-0.7 %, not the +/-0.5 % PWR-002 asks for. **[accept]**
 17. LED-ring resistors R1701 / R1702 get their values at bring-up, from the PV0 datasheet. **[accept]**
 18. 13 rule findings stay open, and each one is one of the items above. **[accept]**
@@ -68,10 +70,13 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 
 **Requirement conflicts for you to rule on (not exceptions; SPEC not edited):**
 - **PWR-007:** use the D-038 text below.
-- **PWR-003 / FWH-002:** proposed text: "The ICHG pin sets the no-firmware charge ceiling at or under one pack's standard rate. The firmware total ceiling keeps the weakest pack at or under its maximum charge current with all of it in that pack (3.00 A with the packs on file)." (D-039)
+- **PWR-003 / FWH-002 (D-044, replaces the D-039 text):**
+  - PWR-003: "The ICHG pin sets the no-firmware charge ceiling (about 2.2 A) at or under 70 % of the smallest pack maximum with all of it in one pack. With firmware, each pack charge path is measured and held at or under 90 % of that pack's maximum charge current, worst case over the measurement accuracy, and the total charger output is at most 7.5 A (top 7.8 A)."
+  - FWH-002: "Firmware holds each pack's measured charge-path current at or under its limit (A packs 3.00 A, docks 2.85 A as read) by adjusting ICHG_REG in a 100 ms loop. Any loss of measurement returns the total to 2.80 A. The charger watchdog stays enabled whenever ICHG_REG is above 2.80 A."
 
 ## Buy list (you place every order)
 - **BTG7016A-1EPW, at least 15.** JLC has only 70 in stock.
+- **PAC1954T-E/4MX** (U502): JLC has exactly 500. Check on the order day; four INA228 are the fallback (RISKS R-015).
 - **BQ25756EVM**, for one bench afternoon.
 - A Raspberry Pi RTC battery.
 - Confirm the PV0 button is the momentary version.
@@ -100,7 +105,9 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 ## Bench tests owed (first board)
 - EVM: the charger starts a flat bank with no software (KICHG at 22.6 k).
 - **EVM or first board, panels in parallel (D-043):** bench supply plus series resistor at 12, 13, 14, 15, 16, 18 V into 13.3 V and 14.4 V at 3 A. Check the buck / boost change-over is stable and measure the loss. If it fails, go back to series (54 V TVS, old divider).
-- Charge current at ICHG_REG 3.00 A into one pack: at most 3.18 A.
+- Charge-current monitor (D-044): each of the four paths against a reference meter at 1, 3 and 3.5 A, cold and hot (gain error is ASSUMED 1 % over temperature).
+- Loop: two real packs at different charge, ICHG_REG ramped to 7.5 A; then trip the dish and log each path at 10 ms. Every pack must stay under its threshold except for the trip excursion.
+- Safe total: ICHG_REG 2.80 A into one pack, at most 2.97 A.
 - **Pi pins under a 0 to 5 A load step and at idle in Eco-mode.** Record the overshoot, then accept it or move R1020 one E96 step.
 - Dock header with EN low and 14.4 V on the charger rail: under 50 mV into 10 k.
 - J1001: mate and unmate 10 times with a dial gauge on the board edge. Add a post if the edge lifts.
@@ -124,6 +131,6 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 **Slip:** Gate 1 was due Dec 2 and is still unsigned on Dec 3. Capture cannot start before it is signed, so Dec 5 holds only if you sign by the morning of Dec 4 and every step passes first time.
 
 ## Signature (copy into `state/DECISIONS.md`)
-`Gate 1 signed by Adi, ____ Dec 2026. Picks D-031 to D-043: confirmed / except ____. Exceptions accepted: 1 to 19 / except: ____.` (old exception 17, the solar surge over 85 V, is gone with D-043)
+`Gate 1 signed by Adi, ____ Dec 2026. Picks D-031 to D-044: confirmed / except ____. Exceptions accepted: 1 to 19 / except: ____.` (old exception 17, the solar surge over 85 V, is gone with D-043)
 `PWR-007 replaced by: "Pi 5 V rail: at the Pi's 5 V header pins, at least 4.86 V at 5 A and at most 5.25 V at no load, worst case over part tolerance, temperature and harness (calc in calcs/); regulation band of the buck within +/-2 % of its set point; ripple within Pi spec." (D-038) approved / replaced by: ____`
-`PWR-003 / FWH-002 replaced by the D-039 text: approved / replaced by: ____`
+`PWR-003 / FWH-002 replaced by the D-044 text: approved / replaced by: ____`

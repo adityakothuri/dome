@@ -115,9 +115,9 @@ TEMPS = (25.0, 45.0, 70.0)   # bench; ground truth 16.5 box air; thermal.md desi
 FUSE_HOLD = {t: FUSE_A * rerate(t) * HOLD for t in TEMPS}
 FUSE_OPEN = {t: FUSE_A * rerate(t) * OPEN135 for t in TEMPS}
 
-# Pack protections: records only (no pack datasheet). A packs: BATA1_P note; wing packs: F401 note (D-018)
+# Pack protections: records only (no pack datasheet). A packs: BATA1_P note; dock packs: F401 note (D-018; D-044: the docks hold the PR-CU-R567, owner 3 Dec 2026, same 7 A figure)
 PACK_A_PROT = float(grab("state/intent_netlist.yaml", r"pack limit [0-9.]+ A, ([0-9.]+) A polyswitch", "A pack polyswitch").group(1))
-WING_PROT = float(re.search(r"Wing LF-H pack ([0-9.]+) A protection", COMP["F401"].get("note", "")).group(1))
+WING_PROT = float(re.search(r"Dock pack PR-CU-R567 \(owner[^)]*\): ([0-9.]+) A protection", COMP["F401"].get("note", "")).group(1))
 
 # Charger (B01). ICHG pin: R114 READ from the netlist; KICHG 48 / 50 / 52 A kohm (bq25756.md 5.2, SLUSEN5A p.8), 1 % resistor.
 r114 = float(re.match(r"([0-9.]+)k", COMP["R114"]["value"]).group(1))
@@ -304,6 +304,7 @@ GROUPS = [  # label, nets, where the netlist figure comes from
     ("Dock pack nodes: P1_PK, P2_PK", ["P1_PK", "P2_PK"], "netlist i (V6f: as PK_A1; V6e 19.1 A, V6d 7 A)"),
     ("Charger rail to the charge diodes: CHG_BUS", ["CHG_BUS"], "netlist i (8.44 A: the removed 8 A pin state)"),
     ("Dock charge path, middle of the back-to-back pair: P1_DC_MID, P2_DC_MID (V7, D-032)", ["P1_DC_MID", "P2_DC_MID"], "netlist i (as CHG_BUS: the charger current into one dock through Q405 / Q408 or Q435 / Q438)"),
+    ("Charge path between its current shunt and the charge FET: A1_CHG_IN, A2_CHG_IN, P1_CHG_IN, P2_CHG_IN (D-044)", ["A1_CHG_IN", "A2_CHG_IN", "P1_CHG_IN", "P2_CHG_IN"], "netlist i (as CHG_BUS: the charger current into one pack through its shunt R317 / R337 / R423 / R453 and charge FET)"),
     ("Charger output: CHG_OUT, CHG_BAT", ["CHG_OUT", "CHG_BAT"], "netlist i (8.44 A)"),
     ("Charger switch nodes: CHG_SW1, CHG_SW2 (rms)", ["CHG_SW1", "CHG_SW2"], "netlist i (8.14 A rms at the 8 A state, srp1265a.md section 8)"),
     ("PV input: PV_CONN_P, PV_POS, PV_NEG, CHG_VIN", ["PV_CONN_P", "PV_POS", "PV_NEG", "CHG_VIN"], "netlist i (input limit maximum 7.32 A, rounded up in V6e)"),
@@ -396,6 +397,10 @@ DELIV = {
     "P2_PK": (PACK_NODE_I, "same", "same with F431"),
     "CHG_BUS": (ICHG_DEFECT, "firmware defect", "ICHG_REG range and the input limit; with no firmware the pin: see 2.3"),
     "P1_DC_MID": (ICHG_DEFECT, "firmware defect, all of it into dock 1", "as CHG_BUS; the LM74800 blocks the other way (lm7480.md section 3)"),
+    "A1_CHG_IN": (ICHG_DEFECT, "firmware defect, all of it into pack A1", "D-044: as CHG_BUS, behind the shunt R317"),
+    "A2_CHG_IN": (ICHG_DEFECT, "firmware defect, all of it into pack A2", "D-044: as CHG_BUS, behind R337"),
+    "P1_CHG_IN": (ICHG_DEFECT, "firmware defect, all of it into dock 1", "D-044: as CHG_BUS, behind R423"),
+    "P2_CHG_IN": (ICHG_DEFECT, "firmware defect, all of it into dock 2", "D-044: as CHG_BUS, behind R453"),
     "P2_DC_MID": (ICHG_DEFECT, "same, dock 2", "same"),
     "CHG_OUT": (ICHG_DEFECT, "firmware defect", "same"),
     "CHG_BAT": (ICHG_DEFECT, "firmware defect", "same"),

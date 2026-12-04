@@ -34,6 +34,7 @@ caught, the 2 edits of the rules table that silenced it, and its EN seed. Y.. = 
 Z.. = added 2 Dec 2026 for revision 2 of state/calcs/pack_isolation_a3.md (gated dock bypass, A pack sense / stage-off / test load, A2 NTC comparator,
 charge monitor): the seven self-consistent faults its reviewer found passing the first issue's checks (2026-12-02_pack_isolation_a3.md section 5; Z01 to Z07),
 and 15 more on the new parts and their rule rows.
+D-044 (3 Dec 2026): D44a to D44h (new rule R28 per-pack charge sense; R1, R3, R9 on the monitor U502).
 V7 (3 Dec 2026): S09, S25, A07, A10, N10, Y06, Z03, Z04, Z11, Z16, Z22, V6h, V6i, V6g3, V6g4 re-targeted (their parts were removed by the M5 cuts or changed by C1). V7a to V7f (rule R27 off paths: a single-FET dock charge path that EN low cannot stop must FAIL; the LM74800 pull-down, VS capacitor and OV pin).
 V6g (3 Dec 2026): V6g1 to V6g7 (rule R26 soft-termination capacitors) and blind spot V6g8 (unlimited bus load: trace_widths.py --self-test owns it); V6e3 and V6d7 re-targeted (J1001 two +5 V circuits).
 V6e (3 Dec 2026): V6e1 to V6e4 (R1205 curve, J1001 +5 V / GND / AM_EN circuits, SL_OUT typing) and blind spot V6e5 (net typed below its sources: the calcs own it);
@@ -615,6 +616,17 @@ FAULTS = [
     ("V7d", "dock 1 EN pull-down R429 2.7k -> 4.7k (the V6 value): the Pi pad pull-up lifts EN to 0.39 V, over the LM74800 shutdown level 0.3 V", B04, value("R429", "2.7k", "4.7k"), "R2", {}),
     ("V7e", "dock 2 LM74800 VS capacitor C446 not fitted", B04, dnp("C446"), "R9", {}),
     ("V7f", "dock 1 LM74800 OV pin taken off GND to the middle node (HGATE then held off by OV: the dock never charges)", B04, move("U407.5", "P1_DC_MID"), "R23", {}),
+    # ---- D-044 (3 Dec 2026): per-pack charge sense. R28 (new) holds one listed shunt in each pack charge path; R1, R3, R9 hold the monitor U502
+    ("D44a", "A1 charge path back on CHG_BUS: Q307 source and U304 ANODE moved off A1_CHG_IN, so shunt R317 carries nothing (A1 charge current unmeasured)",
+     B03, seq(move("Q307.S", "CHG_BUS"), move("U304.6", "CHG_BUS")), "R28", {}),
+    ("D44b", "dock L shunt R453 not fitted (dock L charge path open, or bridged by hand on the bench and then unmeasured)", B04, dnp("R453"), "R28", {}),
+    ("D44c", "0 ohm link fitted from CHG_BUS to A2_CHG_IN beside shunt R337 (shunt bypassed, A2 reads about zero)", B03, add_r("R399", "0R 0603", "CHG_BUS", "A2_CHG_IN"), "R28", {}),
+    ("D44d", "U502 SENSE3+ / SENSE3- swapped on the dock R shunt R423 (reads negative, clamps at zero in unipolar mode)", B03, swap("U502.8", "U502.7"), "R1", {}),
+    ("D44e", "U502 ADDRSEL tied to VDD instead of GND (0x1F, not the 0x10 of the I2C map)", B03, move("U502.6", "PI_3V3"), "R3", {}),
+    ("D44f", "table edit alone: the sense_pairs row of shunt R317 deleted (nothing checks that U502 reads the A1 shunt)", B03, nothing, "R28",
+     {"rules": lambda r: r.__setitem__("sense_pairs", [e for e in r["sense_pairs"] if e.get("shunt") != "R317"])}),
+    ("D44g", "A2 shunt R337 drawn as 500 mohm instead of 5 mohm (100 x the reading, 7 W at 3.7 A)", B03, value("R337", "5 mohm", "500 mohm"), "R28", {}),
+    ("D44h", "U502 VDD bypass C507 not fitted", B03, dnp("C507"), "R9", {}),
     ("V6c6", "a button sense put back on a J2 line: 10 k pull-up from PI_3V3 on PWRBTN_A (loads J2, whose pull-up is not published)", "B17_ui.yaml",
      add_r("R1799", "10k 1% 0402", "PWRBTN_A", "PI_3V3"), "R24", {}),
     ("B01", "10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)", B01, value("C122", "1206", "0402"), "R6",

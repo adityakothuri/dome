@@ -43,3 +43,8 @@ BAT_BANK_P2 outside the 19.7 mm band. Electrically the 0.62 W and about 105 mV a
 - The floorplan's via-field model still uses 0.6 mm pads on a 1.0 mm pitch (`pack_checks5.VIA_PAD`, `VIA_PITCH`); the project via at 2 oz is
   0.3 / 0.85 mm and non-GND fields want 1.3 mm pitch (`layer_count.md` V6g rules 2 and 3). Real fields will be larger than reserved here.
 - The two FAILs above; the lanes of `shared nets`; checker clean-up of stale parts (critic L2).
+
+## D-044 (3 Dec 2026): per-pack charge sense, placement items
+- Four 5 mohm WSLP2512 shunts in series in the charge paths, CHG_BUS side of each charge FET: R317 (A1, cell b03_iso), R337 (A2, b03_iso_m), R423 / R453 (docks, b04_iso x2). U502 PAC1954 (VQFN-16 3 x 3) + C507 in b03_bar next to U501. By area every box still fits (`calcs/charge_sense.md` 6: box / sum 1.80, 1.59, 3.08): floorplan not re-run.
+- Each shunt sits in line with its cell's CHG_BUS stub (8.5 A copper, 1.9 mm) and the charge FET source; the stub is cut by the shunt, nothing else joins the two sides.
+- Kelvin: each SENSE+ / SENSE- pair leaves from the inner pad edges of its own shunt (WSLP p.2, PAC p.22) and runs as a differential pair on inner 2 to U502; up to 1 k of trace allowed (p.6). The four SENSE+ pins are all on CHG_BUS in the netlist: route each from its own shunt pad, never from the CHG_BUS pour (no net-tie in the netlist; a DRC cannot catch it: review item).

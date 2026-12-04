@@ -1,4 +1,4 @@
-# I2C map (netlist V7, 3 Dec 2026; SNS-004)
+# I2C map (netlist V7 + D-044, 3 Dec 2026; SNS-004)
 
 Regenerated for V7 (critic 2026-12-03_schematic_readiness M2): the V5 map (RP2350 master, RV-3028, CAT24C32, bus C) is history in git.
 Addresses are from the datasheet notes named in the last column; none is from memory. `intent_rules.py` R3 resolves every strap from the netlist and fails a collision; this page is what capture reads.
@@ -14,9 +14,10 @@ Addresses are from the datasheet notes named in the last column; none is from me
 |---|---|---|---|---|---|
 | INA228 U501 (bank shunt R501: load current, bank voltage) | B3 / B5 | **0x40** | A1 (pin 1) = GND, A0 (pin 2) = GND | VS = PI_3V3; SDA / SCL abs max 6 V | `datasheets/ina228.md` pin table (p.3), Table 7-2 (p.19) |
 | ADS1115 U465 (wing NTCs AIN0 / AIN1, Starlink IS AIN2, rail AIN3) | B4 | **0x48** | ADDR (pin 1) = GND | VDD = PI_3V3; digital pins VDD + 0.3 V | `datasheets/ads1115.md` section 7 (Table 7-2, p.20) |
+| PAC1954 U502 (charge current of the four pack charge paths, D-044) | B3 / B5 | **0x10** | ADDRSEL (pin 6) = GND (0 ohm row) | VDD = PI_3V3; SMBus pins abs max 6 V, fixed levels VIH 1.35 V / VIL 0.8 V; leakage +/-0.5 uA powered or unpowered | `datasheets/pac1954.md` section 7 (Table 6-1, p.34; pins Table 3-1, p.17; p.5, p.7) |
 | BQ25756 U101 (charger) | B1 | **0x6B** | fixed, no option | open-drain SDA / SCL, abs max 6 V; powered from PV (REGN), not from PI_3V3 | `datasheets/bq25756.md` section 7, pin table rows 1, 2 (p.3), abs max (p.6) |
 
-**Collisions: none** (0x40, 0x48, 0x6B). Removed in V7: INA228 U103 at 0x41 (charge monitor; the BQ25756 IBAT ADC replaces it, `bq25756.md` line 201), SHT40 at 0x44 (B15 moved to `state/intent/removed/`).
+**Collisions: none** (0x10, 0x40, 0x48, 0x6B). D-044: the PAC1954's address range is 0x10 to 0x1F (p.34), clear of the others; it answers the general call only for REFRESH_G (p.23), which the firmware does not use. Removed in V7: INA228 U103 at 0x41 (charge monitor; the BQ25756 IBAT ADC replaces it, `bq25756.md` line 201), SHT40 at 0x44 (B15 moved to `state/intent/removed/`).
 
 Powered states (why the isolator is not needed, critic M5 "lost: nothing electrical found"):
 - Pi off or halted: PI_3V3 is off, so the pull-ups and U501 / U465 are unpowered and the bus sits at 0 V. The BQ25756 may be powered from PV; its SDA / SCL are open drain and only sink (p.3), so it drives nothing into the unpowered Pi.
@@ -29,5 +30,5 @@ Powered states (why the isolator is not needed, critic M5 "lost: nothing electri
 
 ## Firmware notes (Pi side)
 
-- Address scan expected: 0x40, 0x48, 0x6B. The ADS1115 answers the general-call reset (`ads1115.md` section 7) and does not stretch the clock.
+- Address scan expected: 0x10, 0x40, 0x48, 0x6B (D-044 added 0x10). The PAC1954 is ready 50 ms after the Pi's 3.3 V comes up (p.7); its results update only on a REFRESH / REFRESH_V and are stable 1 ms later (p.23). The ADS1115 answers the general-call reset (`ads1115.md` section 7) and does not stretch the clock.
 - The charger's own status (charge state, faults, power good) is read from its registers; its INT / STAT1 / STAT2 / PG pins are not connected (V7).

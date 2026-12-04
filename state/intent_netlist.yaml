@@ -781,7 +781,7 @@ components:
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
-    role: CHG_BUS to GND at the Dc anode of A1 (>= 22 nF, p.5)
+    role: A1_CHG_IN (the Dc anode of A1, CHG_BUS side behind R317 since D-044) to GND (>= 22 nF, p.5)
     value: 0.1 uF 50 V X7R 0603
   C326:
     block: B3
@@ -847,7 +847,7 @@ components:
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
-    role: CHG_BUS to GND at the Dc anode of A2 (>= 22 nF, p.5)
+    role: A2_CHG_IN (the Dc anode of A2, behind R337 since D-044) to GND (>= 22 nF, p.5)
     value: 0.1 uF 50 V X7R 0603
   C409:
     block: B4
@@ -924,7 +924,7 @@ components:
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
-    role: CHG_BUS to GND at the Dc anode of P1 (>= 22 nF, p.5)
+    role: P1_CHG_IN (U407 A, CHG_BUS side behind R423 since D-044) to GND (>= 22 nF, p.5; LM74800 A pin >= 0.1 uF, lm7480.md p.4)
     value: 0.1 uF 50 V X7R 0603
   C416:
     block: B4
@@ -1014,7 +1014,7 @@ components:
     - 2
     placement: 'H2 (V6g): >= 5 mm from any screw-post pad edge and from the board edge; >= 3 mm from a Mini-Fit, JST VH or fuse-holder body; long side parallel to
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
-    role: CHG_BUS to GND at the Dc anode of P2 (>= 22 nF, p.5)
+    role: P2_CHG_IN (U437 A, behind R453 since D-044) to GND (>= 22 nF, p.5; LM74800 A pin >= 0.1 uF, lm7480.md p.4)
     value: 0.1 uF 50 V X7R 0603
   C446:
     block: B4
@@ -1102,6 +1102,13 @@ components:
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
     role: BAT_BANK bulk (the polymers stay on the charger rail)
     value: 10 uF 10% 50 V X7R 1206
+  C507:
+    block: B3
+    pins:
+    - 1
+    - 2
+    role: 'U502 VDD bypass (pin 2): ''bypass with 100 nF ceramic capacitor to ground near the IC'' (pac1954.md, p.18)'
+    value: 0.1 uF 16 V X7R 0402
   D101:
     block: B1
     ds: state/datasheets/pmeg10010elr.md
@@ -1495,10 +1502,11 @@ components:
     ds: state/datasheets/fuses_lowprofile.md
     lcsc: C3661987
     note: 'V6: the A-pack fuse family, same part as F301 / F321 (fuses_lowprofile.md section 2: 58 V DC, 1000 A at 58 V DC interrupting, 10 A cold 7.59 mohm, typical
-      I2t 102 A2s, opening 200 %: 0.15 to 5 s, 350 %: 0.08 to 0.25 s, 600 %: 0.03 to 0.1 s, LPM p.1). Wing LF-H pack 7 A protection (D-018): 7 A is 75 % of the 10
-      A fuse re-rated to about 93.5 % at 70 C (fuses_lowprofile.md section 2 re-rating line [calc there]). The port switch that used to trip at 9.35 A is removed:
-      this fuse and the pack''s own protection are the only over-current parts on the dock. Reversed wing: crowbar D401 conducts, this fuse or the pack protection
-      opens (state/calcs/reversed_pack_v6.md). Holder hand-fitted, as F301'
+      I2t 102 A2s, opening 200 %: 0.15 to 5 s, 350 %: 0.08 to 0.25 s, 600 %: 0.03 to 0.1 s, LPM p.1). Dock pack PR-CU-R567 (owner 3 Dec 2026, D-044; was written ''wing
+      LF-H''): 7 A protection + 7 A polyswitch, the same figure as the LF-H (D-018 lines 183, 184): 7 A is 75 % of the 10 A fuse re-rated to about 93.5 % at 70 C
+      (fuses_lowprofile.md section 2 re-rating line [calc there]). The port switch that used to trip at 9.35 A is removed: this fuse and the pack''s own protection
+      are the only over-current parts on the dock. Reversed wing: crowbar D401 conducts, this fuse or the pack protection opens (state/calcs/reversed_pack_v6.md).
+      Holder hand-fitted, as F301'
     part: Littelfuse 0891010.NXS in Keystone 3557-2 holder
     pins:
     - 1
@@ -1510,10 +1518,11 @@ components:
     ds: state/datasheets/fuses_lowprofile.md
     lcsc: C3661987
     note: 'V6: the A-pack fuse family, same part as F301 / F321 (fuses_lowprofile.md section 2: 58 V DC, 1000 A at 58 V DC interrupting, 10 A cold 7.59 mohm, typical
-      I2t 102 A2s, opening 200 %: 0.15 to 5 s, 350 %: 0.08 to 0.25 s, 600 %: 0.03 to 0.1 s, LPM p.1). Wing LF-H pack 7 A protection (D-018): 7 A is 75 % of the 10
-      A fuse re-rated to about 93.5 % at 70 C (fuses_lowprofile.md section 2 re-rating line [calc there]). The port switch that used to trip at 9.35 A is removed:
-      this fuse and the pack''s own protection are the only over-current parts on the dock. Reversed wing: crowbar D431 conducts, this fuse or the pack protection
-      opens (state/calcs/reversed_pack_v6.md). Holder hand-fitted, as F301'
+      I2t 102 A2s, opening 200 %: 0.15 to 5 s, 350 %: 0.08 to 0.25 s, 600 %: 0.03 to 0.1 s, LPM p.1). Dock pack PR-CU-R567 (owner 3 Dec 2026, D-044; was written ''wing
+      LF-H''): 7 A protection + 7 A polyswitch, the same figure as the LF-H (D-018 lines 183, 184): 7 A is 75 % of the 10 A fuse re-rated to about 93.5 % at 70 C
+      (fuses_lowprofile.md section 2 re-rating line [calc there]). The port switch that used to trip at 9.35 A is removed: this fuse and the pack''s own protection
+      are the only over-current parts on the dock. Reversed wing: crowbar D431 conducts, this fuse or the pack protection opens (state/calcs/reversed_pack_v6.md).
+      Holder hand-fitted, as F301'
     part: Littelfuse 0891010.NXS in Keystone 3557-2 holder
     pins:
     - 1
@@ -1567,11 +1576,11 @@ components:
     lcsc: C161690
     note: 'D-014 / D-015. Part number from the GH sheet''s top-entry column, 2 circuits (refs/datasheets/txt/jst_gh.txt, GH p.3; connectors.md slot 7: top entry is
       BM0xB-GHS-TBT, label carries (LF)(SN)). No. 1 circuit is at one end of the row (GH p.2, p.3): connectors.md describes its position for the side-entry land pattern
-      only, so confirm pin 1 on the top-entry footprint. Takes the 2-wire lead of the 10 k NTC taped to battery A (D-018: the PR-CU-R567 has no NTC lead of its own);
-      both wires return to the board, so the power lead''s drop no longer shifts the reading. NTC part and beta are NOT FOUND (the enclosure side''s choice): the
-      TS divider in calc section 5 still rests on an assumed B3380. Pin 1 goes to the TS node through R141 with clamps D105 / D106 (PROPOSAL 2026-12-01); pin 2 is
-      still straight on GND and is not protected against the return wire touching pack + (see the QUESTION above). LCSC number PROPOSED 2026-11-30 (state/OPEN_PARTS.md
-      section 8): C161690, JST, JLC stock 59,976 (Extended).'
+      only, so confirm pin 1 on the top-entry footprint. Takes the 2-wire lead of the 10 k NTC taped to battery A (D-018: the A packs, LF-H1P6S4R2WRH-V1 per the owner
+      3 Dec 2026, have no NTC lead of their own); both wires return to the board, so the power lead''s drop no longer shifts the reading. NTC part and beta are NOT
+      FOUND (the enclosure side''s choice): the TS divider in calc section 5 still rests on an assumed B3380. Pin 1 goes to the TS node through R141 with clamps D105
+      / D106 (PROPOSAL 2026-12-01); pin 2 is still straight on GND and is not protected against the return wire touching pack + (see the QUESTION above). LCSC number
+      PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended).'
     part: BM02B-GHS-TBT
     pins: 2
     role: battery NTC header, 2 circuits (pin 1 NTC lead to R141, pin 2 GND)
@@ -1685,8 +1694,8 @@ components:
       (LCSC 3,140; not in the JLC assembly lookup: hand-fitted like the other Mini-Fit headers)'
     part: Molex 39-30-1040
     pins: 4
-    role: 'battery A header, 4 circuits: 2 power (pack PR-CU-R567 (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 loop circuits that
-      are NOT USED (no connection)'
+    role: 'battery A header, 4 circuits: 2 power (pack LF-H1P6S4R2WRH-V1, 57.6 Wh, charge 2.25 A std / 3.45 A max: owner 3 Dec 2026, D-044; was written PR-CU-R567
+      (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 loop circuits that are NOT USED (no connection)'
   J321:
     block: B3
     ds: state/datasheets/connectors.md
@@ -1701,8 +1710,8 @@ components:
       3,140; not in the JLC assembly lookup: hand-fitted like the other Mini-Fit headers)'
     part: Molex 39-30-1040
     pins: 4
-    role: 'battery A2 header, 4 circuits: 2 power (pack PR-CU-R567 (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 loop circuits that
-      are NOT USED (no connection)'
+    role: 'battery A2 header, 4 circuits: 2 power (pack LF-H1P6S4R2WRH-V1, 57.6 Wh, charge 2.25 A std / 3.45 A max: owner 3 Dec 2026, D-044; was written PR-CU-R567
+      (D-018): two 18 AWG leads; a 10 k NTC taped to the pack goes to J101 in B1) + 2 loop circuits that are NOT USED (no connection)'
   J401:
     block: B4
     ds: state/datasheets/connectors.md
@@ -2050,7 +2059,7 @@ components:
     - D
     - G
     - S
-    role: 'charge diode Dc of A1: source CHG_BUS, drain PK_A1'
+    role: 'charge diode Dc of A1: source A1_CHG_IN (CHG_BUS behind the shunt R317, D-044), drain PK_A1'
     value: 60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)
   Q325:
     block: B3
@@ -2086,7 +2095,7 @@ components:
     - D
     - G
     - S
-    role: 'charge diode Dc of A2: source CHG_BUS, drain PK_A2'
+    role: 'charge diode Dc of A2: source A2_CHG_IN (CHG_BUS behind the shunt R337, D-044), drain PK_A2'
     value: 60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)
   Q403:
     block: B4
@@ -2123,8 +2132,8 @@ components:
     - D
     - G
     - S
-    role: 'dock 1 charge path, FET 1 of the back-to-back pair (LM74800 DGATE, the ideal-diode FET): source CHG_BUS (U pin 2 A), drain the middle node P1_DC_MID (V7,
-      critic 2026-12-03 C1)'
+    role: 'dock 1 charge path, FET 1 of the back-to-back pair (LM74800 DGATE, the ideal-diode FET): source P1_CHG_IN (U pin 2 A; CHG_BUS behind the shunt R423 since
+      D-044), drain the middle node P1_DC_MID (V7, critic 2026-12-03 C1)'
     value: 60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)
   Q408:
     block: B4
@@ -2174,8 +2183,8 @@ components:
     - D
     - G
     - S
-    role: 'dock 2 charge path, FET 1 of the back-to-back pair (LM74800 DGATE, the ideal-diode FET): source CHG_BUS (U pin 2 A), drain the middle node P2_DC_MID (V7,
-      critic 2026-12-03 C1)'
+    role: 'dock 2 charge path, FET 1 of the back-to-back pair (LM74800 DGATE, the ideal-diode FET): source P2_CHG_IN (U pin 2 A; CHG_BUS behind R453 since D-044),
+      drain the middle node P2_DC_MID (V7, critic 2026-12-03 C1)'
     value: 60 V, 6.1 mohm max at 10 V, DFN5 5 x 6 (SO-8FL)
   Q438:
     block: B4
@@ -2898,6 +2907,19 @@ components:
     - 2
     role: 'U304 EN (pin 3) feed from CHG_BUS: on whenever the charger rail is up'
     value: 10k 1% 0402
+  R317:
+    block: B3
+    ds: state/datasheets/wslp25125l000fea.md
+    lcsc: C844913
+    note: 'D-044, calcs/charge_sense.md section 3: 61 mW at 3.5 A, 0.33 W at the 8.03 A bound (11 % of 3 W), 0.5 W at 10 A. In the reversed-A-pack alternate branch
+      (reversed_pack_v6.md 3: up to 251 A for 0.8 ms, 0.25 J): pulse rating NOT ON FILE. JLC stock 3,983 (3 Dec 2026, live lookup)'
+    part: WSLP25125L000FEA
+    pins:
+    - 1
+    - 2
+    role: 'A1 charge-path current shunt, CHG_BUS (pin 1) to A1_CHG_IN (pin 2, the Dc FET Q307 source / U304 ANODE). Charge current only: the Dc path is one way. Kelvin
+      taps from the inner pad edges to U502 SENSE1+ / SENSE1- as a differential pair (pac1954.md section 9, p.22)'
+    value: 5 mohm 1% 2512 3 W, +/-110 ppm/C
   R334:
     block: B3
     pins:
@@ -2919,6 +2941,17 @@ components:
     - 2
     role: 'U324 EN (pin 3) feed from CHG_BUS: on whenever the charger rail is up'
     value: 10k 1% 0402
+  R337:
+    block: B3
+    ds: state/datasheets/wslp25125l000fea.md
+    lcsc: C844913
+    note: 'D-044: copy of R317 for pack A2 (calcs/charge_sense.md)'
+    part: WSLP25125L000FEA
+    pins:
+    - 1
+    - 2
+    role: A2 charge-path current shunt, CHG_BUS (pin 1) to A2_CHG_IN (pin 2, Q327 source / U324 ANODE); Kelvin to U502 SENSE2+ / SENSE2- (as R317)
+    value: 5 mohm 1% 2512 3 W, +/-110 ppm/C
   R416:
     block: B4
     pins:
@@ -2970,6 +3003,19 @@ components:
     - 2
     role: 'U406 EN (pin 3) feed from VBAT_SYS: as the first; own resistor so one open part cannot switch both off'
     value: 10k 1% 0402
+  R423:
+    block: B4
+    ds: state/datasheets/wslp25125l000fea.md
+    lcsc: C844913
+    note: 'D-044, calcs/charge_sense.md section 3: 61 mW at 3.5 A, 0.33 W at the 8.03 A bound. Not in the reversed-pack loop (Q408 blocks it, reversed_pack_v6.md
+      3b). JLC stock 3,983 (3 Dec 2026)'
+    part: WSLP25125L000FEA
+    pins:
+    - 1
+    - 2
+    role: 'dock R (dock 1) charge-path current shunt, CHG_BUS (pin 1) to P1_CHG_IN (pin 2, Q405 source / U407 A). Charge current only: the LM74800 pair is one way
+      and off with the Pi off. Kelvin taps to U502 SENSE3+ (CHG_BUS pad) / SENSE3- as a differential pair (pac1954.md section 9, p.22)'
+    value: 5 mohm 1% 2512 3 W, +/-110 ppm/C
   R429:
     block: B4
     note: 'V7 (D-032): 4.7 k -> 2.7 k. Shutdown (both gates off, 5 uA) needs EN/UVLO under V(ENF) min 0.3 V (lm7480.md section 3, p.5, p.16); blocking alone needs
@@ -3047,6 +3093,17 @@ components:
     - 2
     role: 'U436 EN (pin 3) feed from VBAT_SYS: as the first; own resistor so one open part cannot switch both off'
     value: 10k 1% 0402
+  R453:
+    block: B4
+    ds: state/datasheets/wslp25125l000fea.md
+    lcsc: C844913
+    note: 'D-044: copy of R423 for dock 2'
+    part: WSLP25125L000FEA
+    pins:
+    - 1
+    - 2
+    role: dock L (dock 2) charge-path current shunt, CHG_BUS (pin 1) to P2_CHG_IN (pin 2, Q435 source / U437 A); Kelvin to U502 SENSE4+ / SENSE4- (as R423)
+    value: 5 mohm 1% 2512 3 W, +/-110 ppm/C
   R459:
     block: B4
     note: 'V7 (D-032): 4.7 k -> 2.7 k. Shutdown (both gates off, 5 uA) needs EN/UVLO under V(ENF) min 0.3 V (lm7480.md section 3, p.5, p.16); blocking alone needs
@@ -3497,7 +3554,7 @@ components:
     note: DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)
     part: LM74700QDBVRQ1
     pins: 6
-    role: 'charge diode Dc of A1 controller: ANODE CHG_BUS, CATHODE PK_A1'
+    role: 'charge diode Dc of A1 controller: ANODE A1_CHG_IN (CHG_BUS behind R317, D-044), CATHODE PK_A1'
   U322:
     block: B3
     ds: state/datasheets/lm74700-q1.md
@@ -3521,7 +3578,7 @@ components:
     note: DBV pins as section 1.2 (Table 5-1, p.3); Figure 10-1 (p.16)
     part: LM74700QDBVRQ1
     pins: 6
-    role: 'charge diode Dc of A2 controller: ANODE CHG_BUS, CATHODE PK_A2'
+    role: 'charge diode Dc of A2 controller: ANODE A2_CHG_IN (CHG_BUS behind R337, D-044), CATHODE PK_A2'
   U405:
     block: B4
     ds: state/datasheets/lm74700-q1.md
@@ -3548,8 +3605,8 @@ components:
       network (a pack, not a capacitor, is the load: lm7480.md section 4). LCSC C3215600 stock 3617 on 3 Dec 2026 (live JLC lookup)'
     part: LM74800QDRRRQ1
     pins: 13
-    role: 'dock 1 charge path controller: ideal diode + load switch driving the back-to-back pair Q405 / Q408; A = CHG_BUS, OUT = P1_PK; EN low blocks both ways (V7,
-      critic 2026-12-03 C1; replaces the LM74700 whose body diode conducted with EN low)'
+    role: 'dock 1 charge path controller: ideal diode + load switch driving the back-to-back pair Q405 / Q408; A = P1_CHG_IN (CHG_BUS behind R423, D-044), OUT = P1_PK;
+      EN low blocks both ways (V7, critic 2026-12-03 C1; replaces the LM74700 whose body diode conducted with EN low)'
   U435:
     block: B4
     ds: state/datasheets/lm74700-q1.md
@@ -3576,8 +3633,8 @@ components:
       network (a pack, not a capacitor, is the load: lm7480.md section 4). LCSC C3215600 stock 3617 on 3 Dec 2026 (live JLC lookup)'
     part: LM74800QDRRRQ1
     pins: 13
-    role: 'dock 2 charge path controller: ideal diode + load switch driving the back-to-back pair Q435 / Q438; A = CHG_BUS, OUT = P2_PK; EN low blocks both ways (V7,
-      critic 2026-12-03 C1; replaces the LM74700 whose body diode conducted with EN low)'
+    role: 'dock 2 charge path controller: ideal diode + load switch driving the back-to-back pair Q435 / Q438; A = P2_CHG_IN (CHG_BUS behind R453, D-044), OUT = P2_PK;
+      EN low blocks both ways (V7, critic 2026-12-03 C1; replaces the LM74700 whose body diode conducted with EN low)'
   U465:
     block: B4
     ds: state/datasheets/ads1115.md
@@ -3599,6 +3656,17 @@ components:
     part: INA228AIDGSR
     pins: 10
     role: battery monitor
+  U502:
+    block: B3
+    ds: state/datasheets/pac1954.md
+    lcsc: C3687526
+    note: 'D-044. VQFN-16 3 x 3 + EP (pac1954.md section 1, p.84). Pins (Table 3-1, p.17): 1 SLOW/ALERT1 -> GND (1024 SPS, p.19), 2 VDD -> PI_3V3 + C507, 3 GND, 4
+      SCL, 5 SDA, 6 ADDRSEL -> GND = 0x10 (Table 6-1, p.34), 7 SENSE3- / 8 SENSE3+ = dock R shunt R423, 9 SENSE4- / 10 SENSE4+ = dock L shunt R453, 11 SENSE1+ / 12
+      SENSE1- = A1 shunt R317, 13 SENSE2+ / 14 SENSE2- = A2 shunt R337, 15 GPIO/ALERT2 -> GND, 16 PWRDN -> PI_3V3, 17 EP -> GND (''recommended'', p.19). SENSE pins
+      40 V abs max, 32 V operating, may sit at 32 V with VDD at 0 (p.5). No input filters needed (p.1). JLC stock 500 (3 Dec 2026, live lookup): RISKS R-015'
+    part: PAC1954T-E/4MX
+    pins: 17
+    role: charge-current monitor of the four pack charge paths (A1, A2, dock R, dock L), 4 channels, I2C bus A at 0x10 (ADDRSEL = GND)
 generated_by: scripts/intent_check.py from state/intent/*.yaml; do not edit by hand
 nc:
   J1401.5: 'fifth circuit, not used: it is there only to make the header a different count from the env (4) and button (6) headers (D-014; connectors.md section 14
@@ -3661,6 +3729,19 @@ nets:
     - C1401.1
     - C1402.1
     v: 5.3
+  A1_CHG_IN:
+    class: power-high
+    i: 8.5
+    note: 'D-044: A1 charge path between its shunt R317 and the Dc FET Q307 (source) / U304 ANODE; U502 SENSE1- Kelvin from the R317 pad. Typed as CHG_BUS (8.5 A,
+      26.0 V clamp). Dead at night with the charger rail'
+    pins:
+    - R317.2
+    - Q307.S
+    - U304.6
+    - C308.2
+    - C311.1
+    - U502.12
+    v: 26.0
   A1_DC_EN:
     class: signal
     note: EN behind 10 k. Floating = off (3 uA sink, p.15)
@@ -3727,6 +3808,18 @@ nets:
     - U303.1
     - C307.1
     v: 40
+  A2_CHG_IN:
+    class: power-high
+    i: 8.5
+    note: 'D-044: as A1_CHG_IN for A2 (R337, Q327, U324); U502 SENSE2-'
+    pins:
+    - R337.2
+    - Q327.S
+    - U324.6
+    - C328.2
+    - C331.1
+    - U502.14
+    v: 26.0
   A2_DC_EN:
     class: signal
     note: EN behind 10 k. Floating = off (3 uA sink, p.15)
@@ -4008,8 +4101,8 @@ nets:
   CHG_BUS:
     class: power-high
     i: 8.5
-    note: 'charger rail: battery side of JP101; anodes of the four (three) charge diodes. No pack is on it. Dead at night. -1 to -2.2 V for microseconds in the D-017
-      window event of section 3 (declared excursion)'
+    note: 'charger rail: battery side of JP101; anodes of the four charge paths, each behind its current shunt since D-044 (R317, R337, R423, R453; U502 SENSE+ pins).
+      No pack is on it. Dead at night. -1 to -2.2 V for microseconds in the D-017 window event of section 3 (declared excursion)'
     pins:
     - D107.K
     - R143.1
@@ -4018,22 +4111,16 @@ nets:
     - JP101.2
     - TP112.1
     - TP113.1
-    - Q307.S
-    - U304.6
-    - C308.2
+    - R317.1
     - R316.1
-    - C311.1
-    - Q327.S
-    - U324.6
-    - C328.2
+    - R337.1
     - R336.1
-    - C331.1
-    - Q405.S
-    - U407.2
-    - C415.1
-    - Q435.S
-    - U437.2
-    - C445.1
+    - U502.11
+    - U502.13
+    - U502.8
+    - U502.10
+    - R423.1
+    - R453.1
     v: 26.0
   CHG_CE_N:
     class: signal
@@ -4507,6 +4594,12 @@ nets:
     - U501.2
     - U501.7
     - C502.2
+    - U502.1
+    - U502.3
+    - U502.6
+    - U502.15
+    - U502.17
+    - C507.2
     - J401.1
     - D401.A
     - U405.2
@@ -4617,17 +4710,19 @@ nets:
     pins:
     - U101.1
     - U501.5
+    - U502.4
     - U465.10
     - J1001.3
     v: 3.3
   I2C_A_SDA:
     class: signal
     note: 'bus A. V7 (critic 2026-12-03 M5): wired straight to the Pi (J1001 circuits 2, 3 = GPIO2 / GPIO3); the isolator U1003, the charge monitor U103 and the SHT40
-      U1501 are removed. Devices U101 (0x6B), U501 (0x40), U465 (0x48), all on PI_3V3 or open drain. Pull-ups: the Pi''s own fixed 1.8 k (rpi5.md line 107); none
-      on this board'
+      U1501 are removed. Devices U101 (0x6B), U501 (0x40), U465 (0x48), U502 (0x10, D-044), all on PI_3V3 or open drain. Pull-ups: the Pi''s own fixed 1.8 k (rpi5.md
+      line 107); none on this board'
     pins:
     - U101.2
     - U501.4
+    - U502.5
     - U465.9
     - J1001.2
     v: 3.3
@@ -4647,6 +4742,18 @@ nets:
     - U407.6
     - TP407.1
     v: 3.3
+  P1_CHG_IN:
+    class: power-high
+    i: 8.5
+    note: 'D-044: dock R (dock 1) charge path between its shunt R423 and Q405 source / U407 A (pin 2), with C415; U502 SENSE3- (B03) Kelvin from the R423 pad. Typed
+      as CHG_BUS (26.0 V clamp, 8.5 A). Dead at night with the charger rail'
+    pins:
+    - U502.7
+    - R423.2
+    - Q405.S
+    - U407.2
+    - C415.1
+    v: 26.0
   P1_DC_CAP:
     class: signal
     note: 'V7: charge pump output CAP, 11.9 to 14.1 V above VS (lm7480.md section 5, p.6); capacitor to VS (p.3)'
@@ -4811,6 +4918,17 @@ nets:
     - U437.6
     - TP437.1
     v: 3.3
+  P2_CHG_IN:
+    class: power-high
+    i: 8.5
+    note: 'D-044: as P1_CHG_IN for dock L (R453, Q435, U437, C445; U502 SENSE4-)'
+    pins:
+    - U502.9
+    - R453.2
+    - Q435.S
+    - U437.2
+    - C445.1
+    v: 26.0
   P2_DC_CAP:
     class: signal
     note: 'V7: charge pump output CAP, 11.9 to 14.1 V above VS (lm7480.md section 5, p.6); capacitor to VS (p.3)'
@@ -4959,13 +5077,16 @@ nets:
   PI_3V3:
     class: power
     i: 0.05
-    note: 'the Pi 5''s own 3.3 V from the harness (J1001 circuit 11). V6: shared; supplies U501 (INA228), U465 (ADS1115), the wing NTC pull-ups, the button LED feed
-      and the Starlink sense clamp (V7: U103, U1501, the bus-A pull-ups R1011 / R1012, the charger INT / STAT / PG pull-ups and the AudioMoth FAULT pull-up are removed).
-      OFF whenever the Pi is halted or off. i = 0.05 A ASSUMED (about 5 mA of ICs and pull-ups plus up to about 20 mA for the button LED, value TBD); the load the
-      Pi allows on its header 3.3 V pins is NOT FOUND (hat_plus.md section 9, rpi5.md section 4)'
+    note: 'the Pi 5''s own 3.3 V from the harness (J1001 circuit 11). V6: shared; supplies U501 (INA228), U502 (PAC1954, D-044), U465 (ADS1115), the wing NTC pull-ups,
+      the button LED feed and the Starlink sense clamp (V7: U103, U1501, the bus-A pull-ups R1011 / R1012, the charger INT / STAT / PG pull-ups and the AudioMoth
+      FAULT pull-up are removed). OFF whenever the Pi is halted or off. i = 0.05 A ASSUMED (about 5 mA of ICs and pull-ups plus up to about 20 mA for the button LED,
+      value TBD); the load the Pi allows on its header 3.3 V pins is NOT FOUND (hat_plus.md section 9, rpi5.md section 4)'
     pins:
     - U501.6
     - C502.1
+    - U502.2
+    - U502.16
+    - C507.1
     - R416.1
     - R446.1
     - U465.8

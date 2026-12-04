@@ -920,3 +920,30 @@ no limit, budget, figure or threshold of V8 is raised. Nothing approved. Tables:
   0.96 A. Not changed in V9 (not asked); a 12.7 A field needs 13 vias at 1.0 A and 14 at 0.96 A. Owner to rule.
 - Generator: round 27's small-rail router (`floorplan_gen_g2.rail`) could join a module's branch to its own top stub; V15 passed `routes` partly on such
   self-joins (e.g. the Pi signal cluster's VBAT_SYS was never connected). V16 uses a fixed copy (`rail16`); g2 is untouched.
+
+## Rule changes for Adi to review (3 Dec, D-044: per-pack charge sense)
+
+Netlist V7 + D-044: shunts R317, R337 (B03), R423, R453 (B04) between CHG_BUS and the four charge FETs; monitor U502 PAC1954 + C507 (B03). New nets A1_CHG_IN, A2_CHG_IN, P1_CHG_IN, P2_CHG_IN (the last two shared). Nothing approved.
+
+### rules.yaml: rows added (stricter) or re-pointed because the topology changed on purpose; none relaxed
+- **New table `charge_sense`** (bus CHG_BUS, max_shunt_ohm 0.01) for the new rule R28.
+- R1 `sense_pairs`: +4 rows (U502 ch1..ch4 on R317 / R337 / R423 / R453, SENSE+ on the CHG_BUS end, max_series_ohm 0).
+- R3 `bus_A`: +U502 (SDA 5, SCL 4, strap ADDRSEL pin 6: GND 0x10 / VDD 0x1F, expect 0x10).
+- R9 `supply_pins`: +U502 pin 2 with its own capacitor C507 named.
+- R10 `intended_links`: +R317, R337, R423, R453 (charge-path shunts).
+- R12 `relations`: the four rows `same: [Q307.S, U304.6, CHG_BUS]` (and Q327 / U324, Q405 / U407.2, Q435 / U437.2) re-pointed to the new nets (A1_CHG_IN ...); +4 `between` rows holding each shunt between CHG_BUS and its charge FET source.
+- R17 `fallback_wiring` "fallback level A link JP103 ... rail end": `same: [JP103.1, Q307.S, JP101.2]` -> `[JP103.1, JP101.2]`. Q307.S is no longer on CHG_BUS by design; the link end stays on CHG_BUS. Consequence stated in D-044 item 6 (a fitted JP103 also bypasses R317).
+- R26 `flex_caps.nets`: +A1_CHG_IN, A2_CHG_IN, P1_CHG_IN, P2_CHG_IN (stricter: C308 / C328 stay OPEN-listed, C311 / C331 / C415 / C445 are soft GCJ parts).
+- R23 `pack_isolation`: the four charge rows' `from` re-pointed to the new nets (the shunts are walked as conductors from CHG_BUS); **new classified row U502**: each channel's SENSE+ / SENSE- pair joined, channels not joined to each other or to VDD / logic, marked `inferred` (datasheet: floating ESD rail with ~40 V breakdown, SENSE pins up to 32 V with VDD at 0, 6 uA input current; no sentence on mux isolation). A wrong row here would hide a pack-to-pack path through U502: review item.
+- The four new nets are NOT added to the rail table (they are inner path nodes like P1_DC_MID; adding them would demand four extra test pads).
+
+### intent_rules.py
+- **New rule R28 `chgsense`**: for every pack of pack_isolation.packs, its charge row's FET source net (read from the netlist) must reach CHG_BUS through exactly one fitted shunt of 0.01 ohm or less, with no other fitted part beside it, and that shunt must be a sense_pairs entry. Docstring and LIMITS line added. Nothing else touched.
+
+### Seeds (scripts/intent_seed_faults.py)
+- Added D44a to D44h: charge FET back on CHG_BUS (R28), dock shunt not fitted (R28), 0 ohm link beside a shunt (R28), SENSE3 pair swapped (R1), ADDRSEL to VDD (R3), table edit deleting the R317 sense pair (R28), shunt drawn 500 mohm (R28), C507 not fitted (R9). All 8 caught on the intent netlist and the synthetic KiCad netlist.
+
+### Calc scripts
+- `state/calcs/trace_widths.py`: the dock pack-protection regex now reads the F401 note's new wording (dock pack PR-CU-R567, 7 A, same figure); width rows added for A1_CHG_IN / A2_CHG_IN / P1_CHG_IN / P2_CHG_IN (8.5 A, as CHG_BUS). Result unchanged for every old net.
+- `state/calcs/energy_v6.py`: ceiling 7.50 A (6.00 A A-pair only), kit 2 x LF-H + 2 x PR-CU-R567; the 'Charge ceiling' row keeps the words trace_widths.py parses.
+- New `state/calcs/charge_sense.py` (.md).

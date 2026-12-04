@@ -54,7 +54,10 @@ T_COLD, T_HOT = 0.0, 45.0          # SPEC 1.5: no charge below 0 C or above 45 C
 P("# B1 charger (BQ25756) programming resistors\n")
 P("Constants are from `state/datasheets/bq25756.md` (section and datasheet page in the script comments). "
   "Choices marked PROPOSAL go to Gate 1.\n")
-P("## Changes in this revision (2026-12-03, D-043: panels in parallel)\n")
+P("## Changes in this revision (2026-12-03, D-044: per-pack charge sense)\n")
+P("1. **Section 2:** the D-039 3.00 A total rule is SUPERSEDED. Each pack charge path now has a 5 mohm shunt read by a PAC1954 (U502); the Pi holds every pack at its own limit by measurement and may raise ICHG_REG to **7.50 A** (top 7.80 A, under the 8.03 A rows every part is already checked at). Safe total with no measurement 2.80 A. Numbers: `calcs/charge_sense.md`. "
+  "2. **Pack identities (owner, 3 Dec 2026):** A1 / A2 are LF-H1P6S4R2WRH-V1 (2.25 A standard / 3.45 A maximum), the docks are PR-CU-R567 (1.32 / 3.3 A). Section 7 was written with the names the other way round; its tables are kept as history and its conclusion (the 2.2 A pin is under both maxima even with all of it in one pack) holds either way. Nothing else changed.\n")
+P("## Earlier revision (2026-12-03, D-043: panels in parallel)\n")
 P("1. **Section 4c (new): ACUV / ACOV for the parallel array, now the netlist values** (R108 66.5 k, R109 45.3 k, R161 removed); 4b is history. Section 3: input limit kept, checked against the 3.00 A ceiling. Section 6: inductor table re-run for 10.9 to 29.7 V. Nothing else changed.\n")
 P("## Earlier revision (2026-11-30, D-018)\n")
 P("1. **New section 7:** three no-firmware defaults for the ICHG resistor (about 3.0 A, 2.2 A, 1.3 A) against pack A alone, A + one wing and all three packs, with the PV power at each and a recommendation. "
@@ -109,7 +112,8 @@ P("- The FET's leakage when off pulls the hold voltage up slightly; with a 2N700
 P("## 2. Charge current ceiling: ICHG pin (PWR-003, F-09)\n")
 P("Formula (eq. 4): ICHG_MAX = KICHG / RICHG, KICHG = 48 / 50 / 52 A x kohm with the required 5 mohm RBAT_SNS. "
   "The pin also sets precharge (20%) and termination (10%) maxima.\n")
-P("**Final fixes (3 Dec 2026, DECISIONS D-039, critic 2026-12-04 H2): the firmware ceiling is 3.00 A total, not 8 A.** With the packs on file one pack can take the whole output (`two_pack_a.md` 3.2), so ICHG_REG <= 3000 mA (top 3.18 A) and EN_ICHG_PIN cleared only after it is written; the 2.2 A pin ceiling below is safe on its own. The 8 A figures in this file are the charger's capability and the bound for a firmware that breaks the rule, not an allowed state.\n")
+P("**D-044 (3 Dec 2026, owner instruction 'i need these to just charge properly'): the 3.00 A total of D-039 below is SUPERSEDED.** Each of the four charge paths has its own 5 mohm shunt (R317, R337, R423, R453) read by U502 (PAC1954, 0x10). The Pi holds each path reading at or under 3.00 A (A packs) / 2.85 A (docks), i.e. at most 89.7 % / 89.1 % of 3.45 / 3.3 A worst case over a 2.44 % + 20 mA accuracy budget, and raises ICHG_REG up to **7.50 A** total (top 7.50 x 1.03 x 1.01 = 7.80 A, under the 8.03 A at which every charger, FET and copper row is already checked). Safe total whenever the loop cannot measure: ICHG_REG 2.80 A (top 2.97 A = 86 % / 90 % of the A / dock maximum). Loop, load steps and the hung-Pi case: `calcs/charge_sense.md` sections 4, 5.\n")
+P("**History, D-039 (final fixes, critic 2026-12-04 H2): the firmware ceiling is 3.00 A total, not 8 A.** With the packs on file one pack can take the whole output (`two_pack_a.md` 3.2), so ICHG_REG <= 3000 mA (top 3.18 A) and EN_ICHG_PIN cleared only after it is written; the 2.2 A pin ceiling below is safe on its own. The 8 A figures in this file are the charger's capability and the bound for a firmware that breaks the rule, not an allowed state.\n")
 P("**V7 (3 Dec 2026, critic 2026-12-03 M1 / M5; DECISIONS D-033):** the netlist value is **R114 = 22.6 k** (pack_isolation_a3.md revision 2, "
   "the about-2.2 A option of section 7), and the GPIO-switched second resistor (Q106, R115, R116) is REMOVED. The 8 A ceiling of PWR-003 is reached only by "
   "the Pi writing the ICHG register with EN_ICHG_PIN = 0 (owner exception on the charger ceiling); there is no hardware 8 A ceiling any more. "
@@ -120,9 +124,9 @@ P(f"| no firmware (the only hardware state), RICHG = R114 | {fmt(r1)} | {K_ICHG[
 r8 = nearest(K_ICHG[1] / I_CEILING * 1e3, 96)
 P(f"| for reference, SPEC as written, single {fmt(r8)} (not fitted) | {fmt(r8)} | {K_ICHG[0]/(r8*1.01)*1e3:.2f} / {K_ICHG[1]/r8*1e3:.2f} / {K_ICHG[2]/(r8*0.99)*1e3:.2f} |")
 P("")
-P(f"- No-firmware ceiling worst case {K_ICHG[2]/(r1*0.99)*1e3:.2f} A against the A pack's 3.3 A maximum charge (PR-CU-R567, DECISIONS D-018): inside. "
+P(f"- No-firmware ceiling worst case {K_ICHG[2]/(r1*0.99)*1e3:.2f} A, all of it in one pack: {K_ICHG[2]/(r1*0.99)*1e3/3.45:.0%} of an A pack's 3.45 A maximum (LF-H, owner 3 Dec 2026) and {K_ICHG[2]/(r1*0.99)*1e3/3.3:.0%} of a dock's 3.3 A (PR-CU-R567): inside both (D-044 check). A charger watchdog expiry returns ICHG_REG to 20 A and EN_ICHG_PIN to 1 (bq25756.md p.39, p.44), so a hung Pi falls back to this pin ceiling within 40 s (p.42); the docks are cut by the Pi watchdog and the EN pull-downs. "
   "KICHG at 22.6 k is NOT VERIFIED: TI tests it at 10 k, 5 k and 3.33 k only (bq25756.md 5.2, p.8): bench step (EVM). "
-  f"Wing packs (LF-H): {PACKS['W']['std']:g} A standard, {PACKS['W']['mx']:g} A maximum (D-018 vendor pages, records; the PACKS table of section 7).")
+  f"LF-H: {PACKS['W']['std']:g} A standard, {PACKS['W']['mx']:g} A maximum (D-018 vendor pages, records; the PACKS table of section 7, where it is still called the wing pack).")
 P(f"- RBAT_SNS dissipation at 8 A: {8**2*5e-3:.2f} W; at the over-current comparator's 24 A minimum trip it is {24**2*5e-3:.1f} W briefly. "
   "A 2512 1 W part is at 32% at 8 A (rule is 50% for sense parts, SNS-005 style).")
 P("- 22.6 k is inside RICHG's recommended range, 0 to 100 kohm (p.7).\n")
@@ -315,7 +319,7 @@ P("- Part height for this 17 mm inductor family must be checked against the 8.0 
 
 # ---------------------------------------------------------------- 7. no-firmware ICHG default for the D-018 packs
 P("## 7. No-firmware charge-current default (RICHG1) for the D-018 packs: three options\n")
-P("Added 2026-11-30 for DECISIONS.md D-018 item 4. **V7 status:** the about-2.2 A option (22.6 k) is in the netlist since revision 2 of pack_isolation_a3 (2 Dec); R115 / Q106 are removed in V7, so the R115 column below is history.\n")
+P("Added 2026-11-30 for DECISIONS.md D-018 item 4. **D-044 status (3 Dec 2026): HISTORY for the pack names** (owner: A = two LF-H, docks = PR-CU-R567, the reverse of the labels below); the per-pack bounds are now held by measurement (section 2). **V7 status:** the about-2.2 A option (22.6 k) is in the netlist since revision 2 of pack_isolation_a3 (2 Dec); R115 / Q106 are removed in V7, so the R115 column below is history.\n")
 OPTS = [("about 3.0 A (present)", 3.0), ("about 2.2 A", 2.2), ("about 1.3 A (pack A's standard rate)", 1.3)]
 PV_MPP = 36.0 * 5.5        # SPEC 1.1: assumed 2 x 100 W panels in series, Vmp about 36 V, Imp about 5.5 A (OPEN there). D-043: in parallel 18 V x 11 A = 198 W, the same array power
 RULE = 0.80                # mega prompt 16.1 current rule, used here as the yardstick against each pack's MAXIMUM charge current
