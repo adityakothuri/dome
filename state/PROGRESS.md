@@ -230,3 +230,8 @@ Docs: DECISIONS D-045 (D-043 marked superseded), PLAN (block row, exception 19 =
 Checks: intent_check PASS (370 / 167 / 921 / 28 nc); intent_rules 32 findings (18 solar rows back, all exception 19); seeds 219 / 219, 12 blind spots (`overnight/checks/seed_faults_d045.txt`).
 Critic: none. Owed: pcb-critic on D-044 and D-045.
 Next first: Adi picks the PV surge arrester and confirms the J201 label figure (60 V vs 55 V); then pcb-critic on D-044 / D-045; then capture.
+
+## 4 Dec 2026: fixes after the five overnight audits (D-046 to D-060)
+- Done: circuit, parts, firmware-rule and document findings of `state/CRITIC/2026-12-04_overnight_1..5` (placement geometry excluded). OV barrier U105 (D-046), ICHG ceiling on the dock lines (D-047), Dd EN from the pack node (D-048), charger init list + dawn analysis (D-049), per-A-pack temperature gates and fixed TS (D-050), charger I2C buffer (D-051), pull-downs 2.2 k (D-052), battery-net ceramics (D-053), J201 55 V label + 1.0 mm PV clearance rule (D-054), second PV TVS (D-055), IMON divider (D-056), button ESD fitted (D-057), box-temperature energy statement (D-058), part numbers (D-059), INA237 (D-060).
+- Checks: intent_check PASS (404 / 187 / 1030); intent_rules 29 (all exceptions); seeds in `overnight/checks/seed_faults_d057.txt`; library loads.
+- **Next session does first:** the placement session takes `state/placement/NEW_PARTS_D046.md` and the critic overnight_5 findings into floorplan V17 (the A charge cells now need a second FET each; U502 above the bar; the OV barrier after JP101; the 1.0 mm PV net class). Then: Gate 1 sign-off by Adi, the EVM bench afternoon (`calcs/dawn_start.md` 5), the one-day A-pack sun test (R-011), and only then capture.

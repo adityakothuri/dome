@@ -454,3 +454,68 @@ Status: owner instruction (measure and charge properly); parts and numbers are t
 7. **PLAN:** block row, exception 19 (parallel fault) replaced by the restored surge exception, exception 18 count 31, buy list (MC4 Y combiner removed; 10 AWG two-core cable, DC arrester added), bench test (parallel buck / boost test replaced by a hot-plug scope test on the real cable). RISKS R-014 closed (superseded), R-016 added. Rule-row reverts logged in overnight/STATE.md.
 Status: owner decision (arrangement); the parts are the pre-D-043 picks re-checked, not answered by Adi. Evidence: `calcs/pv_input.md`, `calcs/pv_cable.md`, `calcs/charger_bq25756.md` 3, 4b, 6, `overnight/checks/*_d045.txt`.
 
+
+## D-046 (2026-12-04, overnight audit fixes; agent's pick, not answered by Adi): one charger-output over-voltage barrier (U105 LM74800 + Q108 / Q109)
+**Findings:** overnight_1 H1, overnight_2 H3, overnight_4 M3 (a shorted Q101 / stuck HIDRV1 puts the PV string on CHG_BUS and the packs).
+1. U105 LM74800QDRRRQ1 (already on the BOM as U407 / U437) drives Q108 (DGATE, ideal diode) and Q109 (HGATE, switch), BSC070N10LS5ATMA1 (the charger's own 100 V FET), common drain, between CHG_LINK (JP101.2, charger side) and CHG_BUS. VSNS on VS, OV ladder R164 124 k / R165 10.0 k (0.1 %) on SW, EN from VS through R173 100 k (always on with the charger output, no Pi), TP115 / TP116, C147 / C148 / C149 / C153.
+2. Trip 15.98 / 16.50 / 17.02 V, release 14.59 / 15.14 / 15.56 V (lm7480-q1.txt p.5, p.7; `calcs/charge_ovp_barrier.md` 2). The release minimum is above the absorb worst-case maximum 14.31 V so a nuisance trip can never stay latched; the trip maximum (+0.3 V in the 5.4 us deglitch) is under the 17.8 V lowest breakdown of every pack-node SMDJ16A. A first pick of 113 k (trip 14.67 to 15.61 V) was rejected: its release fell to 13.39 V, under the hold level.
+3. CHG_BUS and everything on it (U502 SENSE 40 V abs, comparator enables, 50 V ceramics) is held under 17.3 V in the fault. The packs are disconnected once they stop accepting; while they accept, the string current (at most Isc, ASSUMED 6 A) still flows into them: firmware rule (spread it over four packs, alarm 'unplug the PV').
+4. Residual, plain: the charger side (CHG_OUT / CHG_BAT / CHG_LINK) sits at the string voltage until the PV plug is pulled; the four 35 V output polymers C127 / C137 / C128 / C138 are then over rating (PLAN exception 20).
+5. Not added: OV ladders on the four pack-path LM74800s (2 resistors each): they would protect the packs if Q109 itself failed short, but not U502 or the enables; fewest parts. One line to add later if the owner wants the second layer.
+6. Rejected: PV-side SCR / FET crowbar (powered latch, 6 to 9 W SCR dissipation into a current source).
+Evidence: `calcs/charge_ovp_barrier.md`; rules R4 rows 'charger-output OV barrier trip / release', R12 rows, seeds D46a to D46c. Area about 140 mm2.
+
+## D-047 (2026-12-04, agent's pick): the ICHG pin ceiling follows the dock lines; EN_ICHG_PIN stays 1
+**Findings:** overnight_1 H3, overnight_2 H1 (Pi reset / hang / dock-off leaves ICHG_REG high, one A pack up to about 7.3 A for up to 40 s), overnight_1 H2 item 2 (4 A precharge).
+1. Datasheet: 'The actual charge current limit is the lower value between ICHG pin setting and I2C register setting (ICHG_REG)' (bq25756.txt p.24); precharge 20 % and termination 10 % of the pin (p.24, p.41, p.42); EN_ICHG_PIN POR 1 and reset to 1 by WATCHDOG (p.44).
+2. Q110 / Q111 NX138BKVL with gates on P1_CHG_EN / P2_CHG_EN switch R162 / R163 19.6 k 0.1 % in parallel with R114. Ceiling: no dock 2.10 / 2.21 / 2.32 A; one 4.53 / 4.76 / 5.00 A; both 6.95 / 7.31 / 7.68 A (under D-044's 7.80 A top). Precharge at most 1.54 A in any state. 19.1 k rejected (7.82 A worst).
+3. Firmware never writes EN_ICHG_PIN = 0 (re-sets it every loop). A Pi reset, halt or commanded dock-off drops the ceiling to 2.32 A max in hardware at once.
+4. Remaining: Pi HANG with lines latched high while both docks stop accepting: one LF-H up to 7.68 A until the Pi watchdog (kernel_watchdog_timeout 5 s) resets. Firmware also drops a dock line when its path reads under 0.30 A. PLAN exception 11 reworded. The loop's 7.50 A target is now capped by the pin at 6.95 to 7.68 A.
+Evidence: `calcs/ichg_hw_ceiling.md`; R4 rows 'ICHG pin ceiling, one / both dock lines high'; seeds D47a, D47b.
+
+## D-048 (2026-12-04, agent's pick): discharge ideal-diode EN from their own pack node
+Finding overnight_2 M1. R314 / R315 / R334 / R335 / R421 / R422 / R451 / R452 now from PK_A1 / PK_A2 / P1_PK / P2_PK (LM74700 'Can be connected to ANODE for always ON operation', lm74700-q1.md p.3). A bus collapse no longer shuts the pairs down. Rules R12 / R23 rows re-pointed (logged); seed D48a.
+
+## D-049 (2026-12-04, agent's pick): charger init list every dawn; dawn start analysed; C153 on CHG_BUS
+Findings overnight_1 H2, H4, M1, M2, M4, L1. The full per-POR register list (grounded in bq25756.txt p.39 to p.46) is in ARCHITECTURE_V7 'Charger init'. Dawn sequence from the datasheet in `calcs/dawn_start.md`: the charger's 113 uF output (>= COUT 80 uF, p.7) is on the charger side of every ideal diode; no battery-detect routine exists; worst case one terminate / restart at dawn. Hardware: C153 0.1 uF (LM74800 OUT minimum) only. The EVM bench stays a must-do before ordering (cases in `dawn_start.md` 5).
+
+## D-050 (2026-12-04, agent's pick): each A pack is temperature-gated on its own charge path; the TS pin gets a fixed divider
+**Findings:** overnight_1 H5, M1, L2; overnight_2 H2 (one A NTC open / unplugged / hot stops ALL charging, docks included; 32 C JEITA warm band).
+1. A1 / A2 charge paths become LM74800 + back-to-back pairs (U304 / U324 now LM74800; new Q308 / Q328; C308 / C328 0.1 uF soft; new C312 / C332), the dock circuit. R316 / R336 removed.
+2. Enables A1_CHG_EN / A2_CHG_EN pulled up to REGN by R177 / R178 100 k; window comparators U104 (new, A1, copy of U102) and U102 (A2) pull them low when the pack is out of 0.2 to 44.8 C (B3380) / 0.6 to 44.4 C (B3435). Feedback R156 / R157 / R168 / R169 6.8 M from the enable node.
+3. TS pin on R171 10.0 k / R172 12.7 k = 55.95 % of REGN, in the normal band: the charger never suspends on temperature and no JEITA band is entered (32 C warm-band cut gone in hardware).
+4. Effect: a hot, cold, unplugged or open-NTC A pack blocks only its own path; the other A pack and the docks keep charging. No firmware in the loop. REGN down = A paths off (fail safe). An empty A header is now dead (was live through the LM74700 body diode).
+5. Why not 'combine both NTCs': an open lead reads colder than anything real; any combined reading that tolerates it loses cold detection or moves the other pack's hot cut to about 60 C.
+6. Parts: +2 FETs, +1 TLV7022, +15 passives; about 130 mm2. The 0 to 45 C window is not loosened.
+Evidence: `calcs/a_pack_temp_gate.md`; rules: switch rows U304 / U324 with en_extra (intent_rules.py extended, logged), R4 TS-divider row, R12 U104 rows; seeds D50a to D50c.
+
+## D-051 (2026-12-04, agent's pick): the BQ25756 leaves bus A behind a TCA9517A
+Finding overnight_3 H1 / M1, overnight_1 L3. The datasheet gives no unpowered SDA / SCL behaviour (only a 6 V fixed abs max, p.6, and 1 uA leakage for a powered part, p.13): not provable. U106 TCA9517ADGKR (C201698, 15,787): VCCA = REGN (A side to the charger, 10 k pull-ups R174 / R175 to REGN as the charger datasheet asks), VCCB = PI_3V3 (B side on bus A), EN tied on. 'High-impedance I2C pins when powered-off', drivers off until VCCA > 0.8 V and VCCB > 2.5 V (tca9517a.txt p.1, p.16). A-side hard low (0.2 V max) on board ground removes the harness ground offset from the charger's 0.4 V VIL. Firmware rule: never set EN_HIZ or clear EN_CHG (REGN would drop and cut the link; the watchdog restores both in 40 s). TCA9617B (8,920) is the drop-in alternative with the explicit both-supplies wording. +5 parts.
+
+## D-052 (2026-12-04): R113 and R1703 4.7 k -> 2.2 k
+Finding overnight_3 M7: 0.194 V against the 37 k pad bound, under the NX138BK 0.33 V at 85 C (nx138bk.md Fig. 12 p.9).
+
+## D-053 (2026-12-04, agent's pick): battery-net ceramics cut to what datasheets ask, soft where stocked
+Finding overnight_2 C1. C503 to C506 removed; C309 / C329 / C413 / C443 -> 0.22 uF GCJ soft; C1010 -> 0603 GCJ soft; C113 -> 1206 GCJ soft. Battery-fed standard-termination caps: 14 -> 5 (Pi buck input C1007 to C1009, C1015, C1016: no verified soft part). A bank eFuse rejected: it must pass 12.6 A and cannot see a 3 to 6 A crack. `calcs/mlcc_battery_nets.md`.
+
+## D-054 (2026-12-04): J201 label 55 V; PV clearance 1.0 mm as a layout rule
+Finding overnight_1 M5, overnight_5 M4. Label 'PV SERIES STRING, 55 V MAX'. PV-net clearance 1.0 mm on outer layers (IPC-9592 figure via the critic; mega prompt 5.6's 0.5 mm assumed 50 V): a stricter rule, logged for Adi (`placement/NEW_PARTS_D046.md`).
+
+## D-055 (2026-12-04, agent's pick): second PV TVS D204; the arrester is for common mode
+Findings overnight_1 H7, overnight_4 H2. No arrester can hold 85 V line to line on its own (`calcs/pv_spd_candidates.md`: residuals 230 V and up; the board TVS conducts from 60 V). D204 = second 5.0SMDJ54CA in parallel: holds 85 V up to about 98 A at 25 C / 77 A at 85 C (was 52 / 41 A) (`calcs/pv_surge_board.md`). Arrester pick for the buy list: Bourns 1440-PV-48-D (IEC 61643-31, Uc 85 V, + and - to earth): needs an earth at the box, not on file. Exception 19 rewritten.
+
+## D-056 (2026-12-04): R1212 1.30 k keeps the Starlink IS fault off the ADS1115 rails
+Finding overnight_3 M2. AIN2 at most 3.16 V with IS at 14.6 V; IS load 857 ohm > 820 ohm min. `calcs/starlink_imon_v7.md`.
+
+## D-057 (2026-12-04): button ESD diodes D1701 / D1704 fitted by default
+Findings overnight_3 L4, overnight_4 M5 (ground truth 16.2). Day-one bench: remove if a J2 pad sits above 5.0 V. Rules R16 / R24 rows updated (logged).
+
+## D-058 (2026-12-04): what the box temperature does to charging (no board change)
+Findings overnight_1 H6, overnight_2 H2. `calcs/pack_temp_energy.md`: in the box as modelled (0.33 W/K, R-011) the A packs sit at 40 to 68 C and may charge only 1.5 to 2.8 h a day; with D-050 the docks still charge. The owner must move A1 / A2 into their own shaded, vented space (pack at outside air + a few K) or accept them as a discharge-only reserve. 0 to 45 C not loosened.
+
+## D-059 (2026-12-04): part numbers for the unsourced fitted parts
+Finding overnight_4 M4. `state/stock/parts_d046.md` / `.yaml` (live JLC, 4 Dec 2026). 135 of 137 now carry MPN + LCSC; anti-sulfur where stocked at the value (Yageo AF, Vishay TNPW / RCA, KOA RK73H-RT, Panasonic ERJ-U / UP, maker datasheets quoted); 16 sense / divider positions have no anti-sulfur part at their value and carry a standard part, flagged in the part's sourcing field. R1701 / R1702 still wait for the button datasheet.
+
+## D-060 (2026-12-04, agent's pick): U501 INA228 -> INA237AIDGSR
+Finding overnight_4 H1 (INA228 stock 91). INA237 (C2864837, 10,688) is pin-for-pin with the same address table and input range (ina237.md). Loses 20-bit resolution and the charge / energy accumulators (the Pi integrates). PAC1954 (500, no drop-in found) stays on the buy-and-check list.
+Status of D-046 to D-060: agent's picks after the five overnight audits, not answered by Adi. Checks: `overnight/checks/*_d057.txt`.

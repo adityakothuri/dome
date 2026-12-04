@@ -1,5 +1,7 @@
 # Dome A core board, netlist V7
 
+**D-046 to D-060 (4 Dec 2026, fixes after the five overnight audits; agent's picks, not answered by Adi): 404 parts, 187 nets.** One OV barrier between the charger and CHG_BUS (U105, D-046); ICHG pin ceiling switched by the dock lines (D-047); A1 / A2 charge paths are LM74800 pairs gated by their own NTC window comparators, TS pin on a fixed divider (D-050); charger behind a TCA9517A on bus A (D-051); second PV TVS (D-055); INA237 (D-060). Power path now: charger -> JP101 -> CHG_LINK -> U105 / Q108 / Q109 -> CHG_BUS -> shunts -> four LM74800 pairs -> pack nodes.
+
 3 Dec 2026, branch `overnight/2026-12-01`. PROPOSAL / UNVERIFIED (no bench test of the battery circuit; D-029, D-032 to D-035 are not signed by Adi).
 V7 = V6g + critic `state/CRITIC/2026-12-03_schematic_readiness.md` C1, M1, M2, M4, M5, M7. **363 parts, 339 fitted, 162 nets** (V6g: 390 / 364 / 177). V7 calcs (3 Dec): **364 / 340 / 163** (R161 and CHG_ACOV_MID, D-036).
 **D-045 (3 Dec 2026, owner: panels in SERIES, long 10 AWG run): 370 parts, 346 fitted, 167 nets**: the series-string PV parts are back (D201 5.0SMDJ54CA 54 V, ACUV / ACOV divider R108 63.4 k, R109 24.3 k + R161 300 R; D-043 withdrawn); cable and hot-plug in `calcs/pv_cable.md`; an external DC surge arrester at the cable entry is required. **D-044 (3 Dec 2026): 369 parts, 345 fitted, 166 nets**: a 5 mohm shunt in each pack charge path (R317, R337, R423, R453) and a PAC1954 charge-current monitor U502 (+C507) at 0x10. `ARCHITECTURE_V6.md` stays as the record of V6; where they differ, this file is current. The J1001 table is below (V7 calcs, D-038); the V6 table is history.
@@ -36,15 +38,48 @@ Every pack node -> its Dd pair -> **BAT_BANK** -> R501 (INA228) -> **VBAT_SYS** 
 
 Pi GPIO2 / GPIO3 on J1001 circuits 2 / 3, Pi's own 1.8 k pull-ups, devices PAC1954 0x10 (D-044), INA228 0x40, ADS1115 0x48, BQ25756 0x6B (`calcs/i2c_map.md`). GPIO map: `calcs/gpio_map.md` (script-checked).
 
-## What the Pi software must do (changes from V6 only)
+## What the Pi software must do (D-046 to D-060 supersede the older lines; details in the calcs named)
 
-- Read the total charge current from the BQ25756 IBAT ADC and each pack's charge-path current from U502 (PAC1954, 0x10; D-044).
-- Read charger status from its registers (STAT / INT / PG pins are not wired).
-- **Charge-current loop (D-044, replaces the D-039 3.00 A total):** every 100 ms REFRESH_V to U502, wait 1 ms, read VSENSE1..4_AVG (5 mohm shunts). Thresholds on the reading: A1 / A2 3.00 A, docks 2.85 A (worst true 89.7 % / 89.1 % of 3.45 / 3.3 A over a 2.44 % + 20 mA budget). All readings 0.15 A under: ICHG_REG +0.05 A, up to 7.50 A (top 7.80 A). A reading over by up to 0.10 A: -0.10 A. Over by more, a read failure, or start: ICHG_REG = 2.80 A (safe total: one pack may take all of it). ICHG_REG is always written before EN_ICHG_PIN = 0. Before a commanded load-off: lower ICHG_REG by the measured load first, wait 2 periods, then switch. Before a halt: 2.80 A, then WATCHDOG = 00. Details: `calcs/charge_sense.md` section 5.
-- **Pi watchdog (D-040):** `kernel_watchdog_timeout` non-zero and `BOOT_WATCHDOG_TIMEOUT` set; the charge loop kicks it (16 s hardware maximum). A hung Pi then resets and the 2.7 k pull-downs drop both dock charge lines. The charge service drives P1_CHG_EN / P2_CHG_EN low first on start.
-- **Charger watchdog (D-040, figure changed by D-044):** kick it after each good loop cycle; set WATCHDOG = 00 only with ICHG_REG <= 2.80 A. A hung loop then lets it expire (40 s) and the ICHG pin's 2.2 A rules.
-- **EN_TS never cleared; TS thresholds and EN_JEITA left at POR (D-040).** Clearing EN_TS disables the A1 NTC and U102's A2 gate and survives the charger watchdog until dawn. An open A1 NTC stops charging: field visit.
-- Drive P1_CHG_EN / P2_CHG_EN high only inside the wing NTC window; low otherwise (that is now a real cut).
+### Charger init, on every charger POR (critic overnight_1 H2; bq25756.txt register pages)
+The charger is unpowered every night and comes up at dawn with a POR: "all the registers are reset to default value" (p.20). It is reachable
+only while REGN is up (U106 buffer, D-051). Detect a POR by polling EN_MPPT (REG0x1A bit 0, POR 0, written 1 here; not reset by the watchdog,
+p.45) every loop; on 0 (or on the first ACK after a NACK) run, in this order, and read every register back:
+1. REG0x02 ICHG_REG = 2.80 A (safe total) first.
+2. REG0x18: EN_ICHG_PIN = 1 (POR value; NEVER write 0: the pin is the hardware ceiling of D-047), EN_ILIM_HIZ_PIN = 1 (POR).
+3. REG0x14: EN_TERM = 0 (absorb is ended by CHG_VABS, below), VBAT_LOWV = 01b = 55 % (TI's LiFePO4 row, Table 6-5 p.25), EN_PRECHG = 1.
+4. REG0x10 IPRECHG = 0.50 A (the pin caps it at 0.42 to 1.54 A anyway, D-047); REG0x12 ITERM left at POR (unused with EN_TERM = 0).
+5. REG0x17: VRECHG = 00b (93 %, Table 6-5); EN_CHG = 1, EN_HIZ = 0, DIS_CE_PIN = 0, EN_CHG_BIT_RESET_BEHAVIOR = 1 (all POR). Never set EN_HIZ or clear EN_CHG: REGN would drop and the buffer would cut the link (the 40 s watchdog restores both).
+6. REG0x15: WATCHDOG = 01b (40 s, POR), EN_CHG_TMR = 1 and CHG_TMR = 12 h (POR, a daily backstop), TOPOFF_TMR = 0.
+7. REG0x19: EN_PFM = 0 (fixed frequency; TI recommends it with termination under 2 A, p.22, p.45).
+8. REG0x08 VAC_DPM = 24.0 V (lower search window of the full sweep, p.40: keeps a bad VAC_MPP off the 15 V ACUV floor; series string Vmp about 36 V, ASSUMED).
+9. REG0x1A: EN_MPPT = 1 (POR 0: without it the input is held only at the 15 V ACUV floor), FULL_SWEEP_TMR = 01b (10 min), P_AND_O_TMR = 01b (POR).
+10. Left at POR on purpose: VFB_REG (REG0x00, hold / absorb are set by the FB divider and CHG_VABS), the TS / JEITA registers REG0x1B / 0x1C (the TS pin is on a fixed mid-band divider since D-050, so no JEITA band is ever entered), EN_REV = 0.
+11. Then start the loop; kick WD_RST after each good cycle.
+
+### Charge-current loop (D-044, changed by D-047)
+- Every 100 ms: REFRESH_V to U502, read VSENSE1..4. Thresholds A 3.00 A, docks 2.85 A. Up 0.05 A when all have 0.15 A to spare (ICHG_REG max 7.50 A; the pin now caps the total at 6.95 to 7.68 A with both docks on).
+- **Over a threshold (critic overnight_2 M3):** proportional cut, ICHG_REG -= (excess + 0.10 A), not straight to 2.80 A; 2.80 A only at start, on a read failure, or when a path stays over for 1 s.
+- **Do not move ICHG_REG while MPPT_STAT shows a sweep running** (critic overnight_1 M2).
+- **Charger fault check (D-046):** if any path is over its threshold for 2 s with ICHG_REG at 2.80 A, or CHG_BUS (U502 VBUS) is dead in daylight while the charger reports VBAT high: charger fault. Switch both dock lines on (inside their window) to spread the current, alarm 'unplug the PV string'.
+- **Start order (fixes overnight_1 H3 second part):** write ICHG_REG = 2.80 A and read it back, THEN drive the dock lines low. Before any commanded dock-off: ICHG_REG -= that dock's reading + 0.10 A, wait 0.2 s, then the line low (the pin ceiling falls with it anyway, D-047).
+- **Dock lines:** high only inside the wing NTC window AND while that dock's path reads 0.30 A or more after the first minute (a full dock does not keep its line, and so the pin ceiling, high). Drop the line on any change of that dock's NTC reading of more than 5 C between polls or a near-zero path reading with the line high (critic overnight_2 M2: reversed dock with EN high), and re-check before re-enabling.
+- **Absorb exit (critic overnight_1 M4):** CHG_VABS high (14.2 V) from dawn until every active path reads under C/20 (A 0.22 A, docks 0.33 A) for 10 min, or 2 h, whichever first; then low (13.5 V hold). Re-enter next dawn. Expect a BAT_OVP flag at the absorb-to-hold step (+5.4 %, critic overnight_1 L1): clear it, do not treat it as a fault.
+- Before a halt: ICHG_REG = 2.80 A, dock lines low, then WATCHDOG = 00b.
+
+### Watchdogs and boot
+- `kernel_watchdog_timeout` = 5 s (bench-confirm it never trips in normal running; 16 s is the hardware maximum) and `BOOT_WATCHDOG_TIMEOUT` set. A hung Pi resets, the dock lines fall, the ICHG ceiling falls to 2.32 A max (D-047).
+- Boot under 12.0 V bank (INA237): refuse loads, halt with an RTC alarm for daylight (critic overnight_3 M6: no boot-cycling near empty). Halt cleanly before 11.0 V.
+- Set and read back an RTC alarm before every halt; bench a halt with no alarm to prove the recovery procedure (critic overnight_3 M9).
+- The dish needs a fresh CLS burst after any Pi reboot (starlink_hss.md 5); do not reconfigure the bank-0 PWM period for the LED while a CLS burst runs (overnight_3 L5, L6).
+
+### Measurements
+- Bank: INA237 at 0x40 (D-060): 16-bit, no accumulators: integrate charge in software.
+- Starlink IS on ADS1115 AIN2: +/-1.024 V range; fault when AIN2 > 0.70 V (D-056); on a fault drop IN and DEN before the next NTC conversion.
+- Set the RP1 drive strength of GPIO2 / GPIO3 to its strongest setting (lower VOL on bus A, critic overnight_3 M1).
+
+### Temperature
+- A packs: hardware only (D-050). The Pi may read nothing; a pack out of window just does not charge.
+- Docks: the Pi gates them on the wing NTCs (ADS1115 AIN0 / AIN1), 0 to 45 C.
 
 ## Pi harness J1001 (V7 calcs, 3 Dec 2026, D-038)
 

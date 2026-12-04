@@ -954,3 +954,46 @@ D-043's rule-row edits are reversed (git apply -R of 2a9a822 on these files; D-0
 - rules.yaml rails PV_POS 53.3 -> **87.1 V** (5.0SMDJ54CA clamp); operating point level 87.1 / steady 52.0 (series cold Voc); R4 ACUV row expect 10.94 -> **13.60 V** and the r3 leg back to [R109, R161]; ACOV row window back to [51.64, 54.0]; ILIM window back to **[6.0, 8.0]** (above the string's 6 A Isc). These are the rows as they stood before D-043 (commit 2a9a822^), sources unchanged.
 - Seeds S07c (R109 24.3k -> 2.43k) and S27 (PV_POS declared 48 V) back to their series targets.
 - Result: 32 rule findings (the 18 solar-side capacitor rows R6a / R6f return: 100 V ceramics at 52 % steady, polymers at 87 % of rating at the clamp). Not hidden: PLAN exception 19.
+
+## Rule changes for Adi to review (4 Dec, D-046 to D-060: fixes after the five overnight audits)
+
+Netlist changes: OV barrier U105 / Q108 / Q109 (B01); ICHG legs Q110 / Q111 / R162 / R163; A1 / A2 charge paths LM74800 pairs (U304 / U324, Q308 / Q328) gated
+by U104 / U102 on A1_CHG_EN / A2_CHG_EN; TS fixed divider R171 / R172; charger I2C buffer U106 (bus_CHG); Dd EN feeds from pack nodes; C503..C506 removed; soft caps;
+D204; R1212; D1701 / D1704 fitted; U501 INA237. Nothing approved. No row was relaxed to pass; every re-point keeps or tightens what it checks.
+
+### scripts/intent_rules.py (one change)
+- R23 switch rows (LM74800): accept `en_extra` = an exact list of extra pins allowed on the EN net (the ideal_diodes rows already had it). The EN net must still hold
+  EXACTLY {EN pin, one pin of ren, en_tp} plus the listed pins. A new table self-test deletes `en_extra` and must see a FAIL. Needed because the A-path enables carry the
+  comparator outputs and their feedback resistors.
+
+### rules.yaml: re-pointed (topology changed on purpose)
+- sense_pairs U502 ch1..ch4: CHG_BUS anchor `pos_end_has` R316.1 / R336.1 / JP101.2 -> D107.K (R316 / R336 removed; JP101.2 moved ahead of the barrier). Same net.
+- i2c: U101 moved from bus_A to a new bus `bus_CHG` (CHG_SDA / CHG_SCL, one pull-up pair to CHG_REGN, 4.7 k to 10 k); bus_A `others` += U106.
+- R4: the two A1 TS rows (cold / hot cut-off) now anchor the A1 node (R120.1) instead of the TS pin (U101.8), same equation and expectations as the A2 twins.
+- R5 J101 pin 1 reaches R120.1 (the A1 node), was U101.8.
+- R9 supply pins: U304 / U324 now LM74800 rows (VS, A, OUT capacitors, as U407).
+- R12: Dd EN `via_r` rows to the pack node instead of VBAT_SYS (8 rows); the A1 / A2 LM74700 charge rows replaced by LM74800 rows copied from the dock rows; U102 outputs / R156 / R157 on U324.6
+  (A2 enable) instead of U101.8 (TS).
+- R15: charger-to-rail and charger-to-pack walks name Q108 / Q109 (and Q308 / Q328) as pass parts.
+- R16: D1701 / D1704 default state not_fitted -> fitted (D-057).
+- R17: TP112 / D107 / R143 / JP103 / JP104 anchors JP101.2 -> TP113.1 (CHG_BUS); JP103 pack end Q307.D -> Q308.S; D106 on R120.1; TP310 / TP330 on U304.6 / U324.6 (LM74800 EN).
+- R22: D105 protects R120.1 (A1 node), limit kept at 6 V.
+- R24: D1701.1 / D1704.1 moved from dnp_ok to members (fitted by default).
+- R25: en_pins U304.3 / U324.3 -> U304.6 / U324.6; + U105.6.
+- R26: C503..C506, C308, C328, C113, C1010 out of the OPEN groups (removed or now soft); the 1 uF 50 V and 0.1 uF 0402 groups deleted (empty).
+- R23 pack_isolation: Dd rows en_from -> their pack node; Q307 / Q327 rows moved to ideal_diode_switches (U304 / U324, ren R177 / R178, en_from CHG_REGN, en_extra the comparator pins);
+  off_paths + A1 / A2; classified U501 part INA228 -> INA237.
+
+### rules.yaml: added (stricter)
+- R4: TS pin fixed divider in the normal band [46.55, 66.45] %; ICHG pin ceiling one dock / both docks <= 7.80 A; OV barrier trip in [14.31, 17.8] V; OV barrier RELEASE >= 14.31 V.
+- R9: U104, U105, U106 supply rows.
+- R12: U104 rows (copy of U102), U105 rows (barrier), Q110 / Q111 / R162 / R163 rows, U106 rows; **critic overnight_4 M1: PAC1954 PWRDN on VDD, PAC1954 GND / strap pins on GND, ADS1115 AIN0 / AIN1 on the dock 1 / dock 2 NTC nodes.**
+- R23 classified: U104 (joined all), U105 (LM74800 model), U106 (no joins; inferred from 'VCCA is only used to provide the reference', tca9517a.txt p.2: review item).
+- R26 nets + A1_DC_MID, A2_DC_MID, CHG_LINK, CHG_OVP_MID; soft part GCJ31CR72A105KA01L.
+
+### Seeds (scripts/intent_seed_faults.py)
+- Added D46a..D46c, D47a, D47b, D48a, D50a..D50c, D51a, D51b, D53a, D57a, M1a, M1b (the two pin moves critic overnight_4 M1 found unseen): all caught.
+- Re-targeted (parts changed): V10 (U324.2), V11 (now expects R12), W07 (U304.7), Y05 (R178), Y14 (Q325 row), V6c4 (a resistor on the J2 line), V6g5 (C1007), D44a (U304.2).
+
+### Layout rule added (for the DRC net classes, D-054)
+- PV-net clearance 1.0 mm on outer layers (was mega prompt 5.6's 0.5 mm for ~50 V), from IPC-9592 0.1 + 0.01 x V as quoted by critic overnight_5 M4. `state/placement/NEW_PARTS_D046.md`.

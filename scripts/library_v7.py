@@ -45,6 +45,10 @@ P = {
     "CL31B106KBHNNNE": ("Device:C", "Capacitor_SMD:C_1206_3216Metric", f"standard KiCad, body checked 30 Nov, {FPA} C"),
     "35SVPF39M": ("Device:C_Polarized", "Capacitor_SMD:CP_Elec_8x6.9", f"audited 30 Nov, {FPA} C (E7 terminals, SXV sheet p.1)"),
     "TLV7022DDFR": ("copper-lcsc:TLV7022DDFR_C2862588", "copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR", f"audited 30 Nov, {FPA} E"),
+    # D-046 to D-060 (4 Dec 2026): KiCad 10 stock items; pin numbers to be checked pad by pad at capture (ground truth 20.2)
+    "INA237AIDGSR": ("Sensor_Energy:INA237", "Package_SO:TSSOP-10_3x3mm_P0.5mm", "D-060: pin-for-pin INA228 (ina237.md section 2, p.3): same land as U501 before; footprint audit owed"),
+    "TCA9517ADGKR": ("Logic_LevelTranslator:TCA9517ADGK", "Package_SO:VSSOP-8_3x3mm_P0.65mm", "D-051: tca9517a.txt Table 4-1 p.4 (DGK VSSOP-8); footprint audit owed"),
+    "PAC1954T-E/4MX": ("Sensor_Energy:PAC1954x-x4MX", "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm", "D-044 (critic overnight_4 M2): symbol pins 1..17 = Table 3-1 p.17; VQFN 3x3, 0.5 mm, EP 1.10 (pac195x p.84)"),
     "INA228AIDGSR": ("Sensor_Energy:INA228", "Package_SO:TSSOP-10_3x3mm_P0.5mm", f"audited 30 Nov, {FPA} E (ina228.pdf DGS)"),
     "Molex 39-30-1060": ("Connector_Generic:Conn_02x03_Top_Bottom", "Connector_Molex:Molex_Mini-Fit_Jr_5569-06A2_2x03_P4.20mm_Horizontal", f"audited 3 Dec, {FPA} 2 (molex_sd-5569-002 p.1)"),
     "0451010.MRL": ("Device:Fuse", "Fuse:Fuse_Littelfuse-NANO2-451_453", f"audited 30 Nov, {FPA} 2 (littelfuse_451_453.pdf p.4)"),

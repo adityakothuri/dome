@@ -58,3 +58,13 @@ The GV-5 joins battery + to panel + internally and takes 27 V maximum input (mak
 3. **Charger gate-drive budget over on the worst stack** at 52 to 53.5 V (1.08 to 1.12 W against 1 W; typical inside): `bsc070n10ls5.md` concern 1. Bench: REGN current and BQ25756 temperature at a cold-dawn 52 V input.
 4. Panel datasheet still not on file (R-002); cable geometry and length unknown (hot-plug bound uses 0.54 to 1.46 uH/m, ASSUMED).
 
+
+## Updates 4 Dec 2026 (D-046 to D-060, after the five overnight audits)
+- **R-011 (CRITICAL, OPEN):** now quantified in `calcs/pack_temp_energy.md` (D-058): with the box as modelled the A packs sit at about 40 to 68 C and may charge 1.5 to 2.8 h a day. D-050 stops this from blocking the docks. The fix is mechanical (A packs in their own shaded, vented space); the one-day sun test with a thermocouple on an A pack decides it. Owner: Adi / CAD session.
+- **R-013 (CRITICAL, OPEN):** what exists: TP112 (CHG_BUS) + JP102 (charger off) + TP203 (PV) pads, STOP notes. No 60 V-string, common-negative charger with its manual on file. With D-050 a charger on TP112 reaches the A packs only through JP103 (DNP). Unchanged: owner to choose or to accept no fallback.
+- **R-015 (MEDIUM):** U501 is INA237 (D-060, 10,688 in stock); PAC1954 still exactly 500, no drop-in in stock: check on the order day, consign if short.
+- **R-016 (HIGH):** surge now two TVS (D-055) + arrester for common mode; line-to-line beyond about 77 A (85 C) can still exceed the charger's 85 V. An earth at the box for the arrester is not on file.
+- **R-017 (HIGH, new):** shorted Q101 / stuck HIDRV1: the barrier (D-046) holds the packs and CHG_BUS, but the 35 V output polymers sit at the string voltage until the PV plug is pulled; while packs still accept, the string's Isc (ASSUMED 6 A) flows into the lowest packs (one LF-H up to 174 %). Firmware spreads it over the docks and alarms. PLAN exception 20.
+- **R-018 (MEDIUM, new):** A-pack temperature gates (D-050) rest on an ASSUMED 10 k NTC beta (3380 / 3435, part not on file) and on a comparator VOL at 52 uA that is not tabled (assumed far under 0.3 V). Bench: trip points in a chamber, enable level with the comparator low.
+- **R-019 (LOW, new):** TCA9517A (D-051): the unpowered off state is a feature bullet, no leakage figure at VCC = 0; VCCA-to-VCCB current with one side off not specified. Bench case 5 of `calcs/dawn_start.md`. TCA9617B is the drop-in with explicit wording.
+- **R-020 (MEDIUM, new):** the Pi-hang case of PLAN exception 11 (one A pack up to 7.68 A for at most the 5 s watchdog) and the 5 s watchdog itself are unverified on a Pi 5.
