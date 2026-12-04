@@ -44,13 +44,25 @@ for lab, v, p in CASES:
         if worst is None or margin < worst[0]:
             worst = (margin, lab, m)
 f0 = 1 / (2 * math.pi * math.sqrt(L_PER_M[1] * 80 * C_IN[0]))
+# D-077 (critic 2026-12-04_D068_D072 M3): what a passive damping leg would have to be. Erickson's optimum parallel R-C damping of an L-C input
+# filter: with Cd = n C, the output-impedance peak is Z0 x sqrt(2 (2 + n)) / n, Z0 = sqrt(L / C) (Erickson & Maksimovic, Fundamentals of Power
+# Electronics, 2nd ed., section 10.4: textbook formula, NOT a datasheet; cited from the book, not from a file in this repo).
+L80 = L_PER_M[1] * 80
+Z0 = math.sqrt(L80 / C_IN[0])
+rows = []
+for n_ in (0.02, 0.14, 1.0, 4.0):
+    pk = Z0 * math.sqrt(2 * (2 + n_)) / n_
+    rows.append((n_, n_ * C_IN[0] * 1e6, pk))
+out += ["", "## Damping leg sizing (D-077) [calc]", "",
+        f"Cable alone at 80 m (wide spacing): Z0 = sqrt(L / C) = {Z0:.2f} ohm. Without any damping and without the panel's resistance, the source output-impedance peak is about L / (C R_cable) = {L80 / (C_IN[0] * R_PER_M * 80):.2f} ohm, against |Rin| = 1.62 ohm at 9 V / 50 W.", "",
+        "| Damping capacitor Cd = n x C | Cd (uF) | best peak Z_out with the optimum R (ohm) | parts |", "|---|---|---|---|"]
+for n_, cd, pk in rows:
+    parts = "C136 as drawn (2.2 uF ceramic)" if n_ == 0.02 else ("one more 15 uF polymer" if n_ == 0.14 else f"about {cd / 15:.0f} polymers")
+    out.append(f"| {n_:g} | {cd:.0f} | {pk:.2f} | {parts} |")
 out += ["",
         "## Reading [calc]",
         "- The critic's figures reproduce for the cable alone (it fails at 9 to 10 V on 80 m: L/(C |Rin|) above the cable's 0.58 ohm).",
-        f"- With the panel's own dynamic resistance, which at the MPP equals V / I exactly, every case is damped; the smallest margin is {worst[0]:.1f} x ({worst[1]}, {worst[2]} m).",
-        f"- LC resonance at 80 m: about {f0:.0f} Hz. The charger's input-voltage loop bandwidth is NOT ON FILE; below it the charger is not a constant-power load at all.",
-        "- So no damping leg is fitted: R139 / C136 stay as DNP footprints for the bench. **Bench case (`dawn_start.md` 5 case 9):** a supply with a "
-        "series resistor standing in for one lit panel (Voc 22 V, 2.5 ohm), 117 uH of inductance (80 m, wide spacing), VAC ramped through 9 to 15 V at 4 A out: "
-        "watch VAC for oscillation; fit R139 / C136 if it rings.", ""]
+        f"- **Corrected reading (D-077, critic 2026-12-04_D068_D072 M3):** two different questions. (1) The LC resonance (about {f0:.0f} Hz at 80 m) against the constant-power load: with the panel's dynamic resistance in series (exactly V / I at the MPP, larger on the current-source side) the R-L-C is damped in every row (smallest margin {worst[0]:.1f} x). (2) The static operating point: at the MPP R_series = R_cable + V / I is LARGER than |Rin| = V / I, so with a constant-power load the operating point has a real right-half-plane root. That is true of every MPPT charger on every panel: the charger's input-voltage regulation (VAC_DPM / the ACUV-pin floor and the MPPT loop) is what holds it, not the passive network. Its bandwidth is NOT ON FILE; if it crosses over well below the {f0:.0f} Hz resonance, (1) is the relevant check above it and passes.",
+        "- **Damping leg:** the table above shows that no practical passive leg helps the 1.4 kHz mode: the panel's own resistance already brings the peak to about 0.5 ohm, while a leg needs about 4 x the input capacitance (some 28 polymers) to do as well with the cable alone. C136 (2.2 uF, n = 0.02) does nothing there, and a fitted C136 is one more ceramic on PV_POS that can crack into a string-fed heater (RISKS R-021). **R139 / C136 stay DNP**; their values for the bench, if a higher-frequency ring shows (cable L against the ceramics through the polymers' ESL, not modelled): C136 2.2 uF, R139 = sqrt(L / C) of that ring, measured. **Bench case (`dawn_start.md` 5 case 9):** one-panel stand-in (22 V, 2.5 ohm), 117 uH, VAC ramped 9 to 15 V at 4 A out.", ""]
 (pathlib.Path(__file__).with_suffix(".md")).write_text("\n".join(out) + "\n")
 print(out[-5])

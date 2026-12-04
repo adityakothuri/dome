@@ -221,6 +221,22 @@ setpoints:
     window_source: "calcs/charger_bq25756.md section 4b (PWR-001): above the cold Voc 51.64 V, below the 54 V TVS stand-off"
     expect: 53.15
     source: "bq25756.md 5.5: VREF_ACOV 1.184 / 1.2 / 1.206 V (p.8), eq. 1 (p.20). D-064: R108 130 k, R109 26.1 k (calcs/charger_bq25756.md 4d)"
+  - name: "VAC pin series resistor R182 (D-069 / D-076)"
+    unit: ohm
+    legs: {r: {r: [R182], from: R101.1, to: U101.33}}
+    expr: "r"
+    window: [4.7, 22.0]
+    window_source: "D-076 (critic 2026-12-04_D068_D072 M4, logged): at least 4.7 ohm to keep a pin's share of a negative surge under about 0.2 A (calcs/pv_negative_cm.md); at most 22 ohm so the 24 mA REGN supply drops 0.53 V or less (ACUV / VAC_DPM shift about 1 %)"
+    expect: 10.0
+    source: "B01_charger.yaml R182; bq25756.txt line 450 (IQ_VAC 1 mA max)"
+  - name: "D203 leg resistor R203 (D-071 / D-076)"
+    unit: ohm
+    legs: {r: {r: [R203], from: D203.K, to: F201.2}}
+    expr: "r"
+    window: [33.0, 470.0]
+    window_source: "D-076 (logged): at least 33 ohm keeps the D202 / D203 leg under BAS21's 200 mA DC with PV_POS at the 5 V bound model level; at most 470 ohm keeps Q201's turn-off through D203 under 1.3 us (470 ohm x 2.7 nF), against the 100 to 500 us gate times of pv_negative_surge.md"
+    expect: 47.0
+    source: "B02_pv_input.yaml R203"
   - name: "charger switching-frequency resistor (250 kHz row)"
     unit: kohm
     legs: {r: {r: [R118], from: U101.36, to: GND}}
@@ -322,11 +338,11 @@ setpoints:
     tcr: {ppm: 50, dT: 60, source: "D-072 (logged, stricter): resistor TCR +/-50 ppm/C over a 60 C swing added to each tolerance. The Yageo RT and Vishay TNPW TCR rows are NOT ON FILE: 50 ppm/C is a conservative bound (critic 2026-12-04_D062_D067 L1 used 25 and 50)"}
     unit: A
     legs: {r1: {r: [R181, R114], from: U101.9, to: GND}}
-    walk: {from: U101.9, var: rw}
+    walk: {from: U101.9, var: rw, single_faults: true, on_fets: [Q112, Q113]}   # D-076 (logged): Q112 / Q113 gates are the hardware A-path enables (high with no Pi whenever both A packs are in window): ON in the fault scan
     const: {k: [48, 50, 52]}
     expr: "k * 1000 / rw"
     window: [null, 2.41]
-    window_source: "D-068 (logged, stricter than the 3.3 A it replaces): PWR-003 proposed text (D-044): the no-firmware ceiling at or under 70 % of the smallest pack maximum that can receive it; with no Pi only the A packs (LF-H, 3.45 A) can: 0.7 x 3.45 = 2.415 A. rw is the resistance from pin 9 to GND through every fitted resistor, link and fuse with every FET and diode OFF (open), so a 0 ohm part or bridge anywhere on CHG_ICHG_N fails here (critic 2026-12-04_D062_D067 seed K10)"
+    window_source: "D-068 / D-073 / D-074 (logged, stricter): with single_faults the walk also takes, one at a time, every fitted capacitor on the network shorted and every FET with a pin on it shorted drain-source and drain-gate, and every case must stay inside the window (critic 2026-12-04_D068_D072 H1, M1). PWR-003 proposed text (D-044): the no-firmware ceiling at or under 70 % of the smallest pack maximum that can receive it; with no Pi only the A packs (LF-H, 3.45 A) can: 0.7 x 3.45 = 2.415 A. rw is the resistance from pin 9 to GND through every fitted resistor, link and fuse with every FET and diode OFF (open), so a 0 ohm part or bridge anywhere on CHG_ICHG_N fails here (critic 2026-12-04_D062_D067 seed K10)"
     expect: 2.212
     requires: [{ref: R102, ohm: 0.005, source: "bq25756.md 5.2 (p.24), 8.2 (p.62); PWR-003"}]
     source: "bq25756.md 5.2: KICHG 48 / 50 / 52 A x kohm (p.8), eq. 4 (p.24). NOT VERIFIED at 22.6 k: KICHG is specified at 10 k, 5 k and 3.33 k only (p.8). Worst case: resistor tolerance of the listed leg applied to rw"
@@ -786,9 +802,9 @@ relations:
   # D-047: the switched ICHG legs (calcs/ichg_hw_ceiling.md)
   - {between: R181, a: U101.9, b: Q110.D, source: "D-068: ICHG pin series resistor; everything else sits behind it"}
   - {between: R114, a: Q110.D, b: GND, source: "D-068: R114 behind R181"}
-  - {same: [Q110.G, R429.1], source: "D-047: Q110 gate on the dock 1 charge line P1_CHG_EN (the line with the 2.7 k pull-down R429)"}
+  - {between: R183, a: Q110.G, b: R429.1, source: "D-047 / D-074: Q110 gate on P1_CHG_EN (pull-down R429) through its 1 M gate resistor"}
   - {same: [Q110.S, Q115.D], source: "D-068: dock 1 switch pair in series"}
-  - {same: [Q115.G, Q110.G], source: "D-068: both FETs of the pair on P1_CHG_EN"}
+  - {same: [Q115.G, R429.1], source: "D-068: the lower FET of the pair straight on P1_CHG_EN"}
   - {same: [Q115.S, GND], source: "D-068"}
   - {same: [C101.P, C102.P, C103.P, C160.P, R101.1], source: "D-069 (logged): four input polymers on the panel side of RAC_SNS (TI p.61: distribute equally), calcs/acp_acn_surge.md"}
   - {same: [C104.P, C105.P, C106.P, C107.P, Q101.D, R101.2], source: "D-069: four on the converter side"}
@@ -799,16 +815,23 @@ relations:
   - {same: [U101.32, U101.33, C113.1, R107.1], source: "D-069: C113 and the ACUV / ACOV divider top at the pins (p.5)"}
   - {same: [Q111.D, Q110.D], source: "D-068: dock 2 pair on the same node CHG_ICHG_N"}
   - {between: R179, a: Q110.D, b: Q112.D, source: "D-065 / D-068: A-pair leg"}
-  - {same: [Q112.G, U304.6], source: "D-065: Q112 gate on A1_CHG_EN (U304 EN/UVLO): the chain conducts only with the A1 path open"}
-  - {same: [Q113.G, U324.6], source: "D-065: Q113 gate on A2_CHG_EN (U324 EN/UVLO)"}
+  - {between: R185, a: Q112.G, b: U304.6, source: "D-065 / D-074: Q112 gate on A1_CHG_EN through 1 M"}
+  - {between: R186, a: Q113.G, b: U324.6, source: "D-065 / D-074: Q113 gate on A2_CHG_EN through 1 M"}
   - {same: [Q112.S, Q113.D], source: "D-065: chain in series"}
   - {same: [Q113.S, Q114.D], source: "D-065: chain in series"}
-  - {same: [Q114.G, Q117.G, R180.1, J1001.17], source: "D-065 / D-068: Q114 and Q117 on ICHG_A_EN with its pull-down R180"}
+  - {same: [Q117.G, R180.1, J1001.17], source: "D-068: Q117 on ICHG_A_EN with its pull-down R180"}
+  - {between: R187, a: Q114.G, b: R180.1, source: "D-074: Q114 gate on ICHG_A_EN through 1 M"}
+  - {between: D110, a: GND, b: U101.33, source: "D-075 (logged): VAC pin negative clamp"}
+  - {between: D111, a: GND, b: U101.30, source: "D-075: ACP pin negative clamp"}
+  - {between: D112, a: GND, b: U101.29, source: "D-075: ACN pin negative clamp"}
+  - {same: [D110.K, U101.33], source: "D-075: cathode on the pin net"}
+  - {same: [D111.K, U101.30], source: "D-075"}
+  - {same: [D112.K, U101.29], source: "D-075"}
   - {same: [Q114.S, Q117.D], source: "D-068: series pair"}
   - {same: [Q117.S, GND], source: "D-068"}
-  - {same: [Q111.G, R459.1], source: "D-047: Q111 gate on P2_CHG_EN (pull-down R459)"}
+  - {between: R184, a: Q111.G, b: R459.1, source: "D-047 / D-074: Q111 gate on P2_CHG_EN through 1 M"}
   - {same: [Q111.S, Q116.D], source: "D-068: dock 2 switch pair in series"}
-  - {same: [Q116.G, Q111.G], source: "D-068"}
+  - {same: [Q116.G, R459.1], source: "D-068"}
   - {same: [Q116.S, GND], source: "D-068"}
   # D-051: the charger I2C buffer U106 (tca9517a.txt Table 4-1, p.4)
   - {same: [U106.1, U101.24], source: "D-051: VCCA (pin 1) = REGN: the A side is powered-good only while the charger is"}
@@ -902,6 +925,8 @@ default_build:
   - {ref: R136,   state: not_fitted, source: "B01_charger.yaml R136: SW2 snubber footprint, placeholder"}
   - {ref: C132,   state: not_fitted, source: "B01_charger.yaml C132: SW1 snubber footprint, placeholder"}
   - {ref: C133,   state: not_fitted, source: "B01_charger.yaml C133: SW2 snubber footprint, placeholder"}
+  - {ref: C134,   state: not_fitted, source: "D-073 (owner 4 Dec): EVM ICHG RC footprint behind R181, not fitted"}
+  - {ref: R137,   state: not_fitted, source: "D-073: as C134"}
   - {ref: R139,   state: not_fitted, source: "B01_charger.yaml R139 note: 'Footprint only ... fit if the PV cable rings at bring-up'"}
   - {ref: C136,   state: not_fitted, source: "B01_charger.yaml C136: input damping footprint with R139"}
   # other footprints left empty
@@ -1126,6 +1151,17 @@ flex_caps:
 # EMPTY ON PURPOSE: no finding has been accepted by the owner. Only Adi adds entries, with a DECISIONS.md id.
 accepted_open: []
 
+# D-076 (critic 2026-12-04_D068_D072 L6, logged): which PLAN exception each open finding is proposed under. A tag on the FAIL line only: the result
+# stays FAIL until the owner signs (accepted_open above, owner only). A FAIL that matches no row prints [NOT ON THE EXCEPTION LIST].
+proposed_exceptions:
+  - {line: "R4 \\[design\\] charger (hold|absorb) voltage", exception: "PLAN exception 16 (charger voltage +/-0.7 %)"}
+  - {line: "R4 \\[design\\] Pi 5 V buck output", exception: "PWR-007 requirement conflict (D-038 text)"}
+  - {line: "R6[af] \\[design\\] C1(0[1-9]|1[0-7]|3[26]|5[6-9]|60) ", exception: "PLAN exception 19 (PV capacitors at 52 % cold dawn / 87 % surge)"}
+  - {line: "R8 \\[data\\] R170[12]", exception: "PLAN exception 17 (LED resistors at bring-up)"}
+  - {line: "R18 \\[design\\] J1001 ", exception: "PLAN exception 12 (Pi harness +5 V contacts)"}
+  - {line: "R18 \\[design\\] J4[03]1 ", exception: "PLAN exception 7 (pack headers near the fuse)"}
+  - {line: "R26 \\[design\\] soft termination OPEN", exception: "PLAN exception 9 (standard-termination ceramics left)"}
+
 # ---------------------------------------------------------------------------------------------------------------
 # Expectations that could NOT be sourced from a repo file and are therefore not checked (printed by the script).
 not_covered:
@@ -1217,8 +1253,8 @@ pack_isolation:
   # Figure 10-1 p.19). q1 = DGATE FET (source A = from, drain = common-drain node), q2 = HGATE FET (drain = common-drain node, source OUT = to).
   # pins = Table 6-1 (p.3); pin 13 = RTN exposed pad, left floating (nc). intent_rules.py R23 checks every pin and walks the pair one way.
   ideal_diode_switches:
-    - {ctrl: U304, q1: Q307, q2: Q308, from: A1_CHG_IN, to: PK_A1, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C308, cvs: C312, ren: R177, en_from: CHG_REGN, en_tp: TP310, en_extra: [U104.1, U104.7, R168.1, R169.1, Q112.G], model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # A1 charge (D-050: LM74800 pair; EN from REGN through R177, pulled low by U104 out of the temperature window)
-    - {ctrl: U324, q1: Q327, q2: Q328, from: A2_CHG_IN, to: PK_A2, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C328, cvs: C332, ren: R178, en_from: CHG_REGN, en_tp: TP330, en_extra: [U102.1, U102.7, R156.1, R157.1, Q113.G], model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # A2 charge (D-050, as A1 with R178 / U102)
+    - {ctrl: U304, q1: Q307, q2: Q308, from: A1_CHG_IN, to: PK_A1, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C308, cvs: C312, ren: R177, en_from: CHG_REGN, en_tp: TP310, en_extra: [U104.1, U104.7, R168.1, R169.1, R185.1], model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # A1 charge (D-050: LM74800 pair; EN from REGN through R177, pulled low by U104 out of the temperature window)
+    - {ctrl: U324, q1: Q327, q2: Q328, from: A2_CHG_IN, to: PK_A2, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C328, cvs: C332, ren: R178, en_from: CHG_REGN, en_tp: TP330, en_extra: [U102.1, U102.7, R156.1, R157.1, R186.1], model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # A2 charge (D-050, as A1 with R178 / U102)
     - {ctrl: U407, q1: Q405, q2: Q408, from: P1_CHG_IN, to: P1_PK, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C412, cvs: C416, ren: R430, en_from: P1_CHG_EN, en_tp: TP407, model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # dock 1 charge
     - {ctrl: U437, q1: Q435, q2: Q438, from: P2_CHG_IN, to: P2_PK, pins: {dgate: 1, a: 2, vsns: 3, sw: 4, ov: 5, en: 6, gnd: 7, hgate: 8, out: 9, vs: 10, cap: 11, c: 12}, nc_pins: [13], ccap: C442, cvs: C446, ren: R460, en_from: P2_CHG_EN, en_tp: TP437, model: {joined: [[1, 2], [8, 9], [3, 4, 10, 11, 12]], source: "lm7480.md section 3 and section 5 (DGATE tied to A and HGATE tied to OUT when off, p.14, p.15; VS, C, CAP, VSNS, SW on the common-drain side, p.3, p.13). Not joined: A to C / OUT (pin leakage only: I(A) 112 uA max reversed, cathode leakage 32 uA max, p.5, p.6: not walked, as the LM74700 row), EN, OV, GND"}}   # dock 2 charge
   # Inside of an LM74700 (2 Dec 2026, H9). joined = pins taken as one node, both ways. ANODE powers the device and its charge pump (lm74700-q1.md section 6, p.13);

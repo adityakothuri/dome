@@ -27,10 +27,12 @@ T_CABLE = 45.0      # C, cable in the sun (pv_config.md section 7 uses 45 C)
 LENGTHS = (20, 30, 50, 80)   # m one way (coordinator brief, D-045)
 # input capacitance seen by the cable: B01_charger.yaml C101 to C107 (100SXV15M 15 uF 20 %, ESR 40 mohm max: bulk_caps.md A1, p.2),
 # C108 to C111 (4.7 uF 100 V X7S 1210), C113 1 uF, C112 / C114 / C116 / C117 0.1 uF. Ceramic DC-bias loss NOT ON FILE: lower bound counts the polymers only.
-C_POLY = 7 * 15e-6
+# D-077 (critic 2026-12-04_D068_D072 L5): eight polymers since D-069 (C101 to C103 + C160 on PV_POS, C104 to C107 behind the 2 mohm R101: the
+# 2 mohm is far below the cable's 0.14 to 0.58 ohm and is left out), eight 2.2 uF GCJ (D-063) instead of four 4.7 uF.
+C_POLY = 8 * 15e-6
 C_MIN = 0.8 * C_POLY
-C_MAX = 1.2 * C_POLY + 4 * 4.7e-6 + 1e-6 + 4 * 0.1e-6
-ESR_POLY = 0.040 / 7
+C_MAX = 1.2 * C_POLY + 8 * 2.2e-6 + 1e-6 + 4 * 0.1e-6
+ESR_POLY = 0.040 / 8
 D201_VBR_MIN_COLD = 57.9   # V, 5.0SMDJ54CA VBR min 60.0 V less 0.1 %/C x 35 C (pv_input.md section 2 table, -10 C; coefficient ASSUMED there)
 D201_VC = 87.1             # V at 57.5 A (5.0smdj_brightking p.3)
 ABSMAX = 85.0              # V, BQ25756 VAC / ACP / ACN / SW1 abs max (bq25756.md section 3, p.6)

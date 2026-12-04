@@ -19,22 +19,22 @@ Copper as `pv_config.py` (1.724e-8 ohm m at 20 C, 0.393 %/C, 10 AWG 5.261 mm2: t
 
 ## 2. Hot-plug ringing on the input capacitors
 
-Model [calc]: the string at its cold Voc 52.0 V, plugged into J201 with the board's input capacitors empty, through the cable's loop inductance and resistance (series R-L-C). Capacitance 84 uF (polymers at -20 %, ceramics lost to DC bias: lower bound) to 146 uF; polymer ESR 5.7 mohm (7 x 40 mohm max in parallel, `bulk_caps.md` A1). Loop inductance per metre of cable from the two-wire formula with wire radius 1.29 mm [calc]: 0.54 uH/m at 5 mm spacing (a two-core cable, ASSUMED) to 1.46 uH/m at 50 mm (two single cores run loosely, ASSUMED); no cable on file.
+Model [calc]: the string at its cold Voc 52.0 V, plugged into J201 with the board's input capacitors empty, through the cable's loop inductance and resistance (series R-L-C). Capacitance 96 uF (polymers at -20 %, ceramics lost to DC bias: lower bound) to 163 uF; polymer ESR 5.0 mohm (7 x 40 mohm max in parallel, `bulk_caps.md` A1). Loop inductance per metre of cable from the two-wire formula with wire radius 1.29 mm [calc]: 0.54 uH/m at 5 mm spacing (a two-core cable, ASSUMED) to 1.46 uH/m at 50 mm (two single cores run loosely, ASSUMED); no cable on file.
 
 Two bounds, the lower one holds: (a) a stiff voltage source: overshoot above Voc = Voc x exp(-zeta pi / sqrt(1 - zeta^2)) for an under-damped loop; (b) the string is a current source near its Isc, so the inductor current can never exceed Isc: overshoot <= Isc x sqrt(L / C).
 
 | One way (m) | Spacing | L (uH) | C (uF) | R (ohm) | zeta | (a) peak (V) | (b) peak (V) | Peak, lower bound (V) | vs D201 VBR min at -10 C (57.9 V) | vs 85 V abs max |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 20 | 5 mm | 11 | 84 | 0.137 | 0.19 | 80.3 | 54.2 | **54.2** | under | 64% |
-| 20 | 50 mm | 29 | 84 | 0.137 | 0.12 | 88.0 | 55.5 | **55.5** | under | 65% |
-| 30 | 5 mm | 16 | 84 | 0.202 | 0.23 | 76.7 | 54.6 | **54.6** | under | 64% |
-| 30 | 50 mm | 44 | 84 | 0.202 | 0.14 | 85.3 | 56.3 | **56.3** | under | 66% |
-| 50 | 5 mm | 27 | 84 | 0.333 | 0.29 | 71.8 | 55.4 | **55.4** | under | 65% |
-| 50 | 50 mm | 73 | 84 | 0.333 | 0.18 | 81.4 | 57.6 | **57.6** | under | 68% |
-| 80 | 5 mm | 43 | 84 | 0.530 | 0.37 | 66.9 | 56.3 | **56.3** | under | 66% |
-| 80 | 50 mm | 117 | 84 | 0.530 | 0.22 | 77.2 | 59.1 | **59.1** | over: D201 conducts briefly | 70% |
+| 20 | 5 mm | 11 | 96 | 0.136 | 0.20 | 79.1 | 54.0 | **54.0** | under | 64% |
+| 20 | 50 mm | 29 | 96 | 0.136 | 0.12 | 87.2 | 55.3 | **55.3** | under | 65% |
+| 30 | 5 mm | 16 | 96 | 0.202 | 0.25 | 75.5 | 54.5 | **54.5** | under | 64% |
+| 30 | 50 mm | 44 | 96 | 0.202 | 0.15 | 84.4 | 56.1 | **56.1** | under | 66% |
+| 50 | 5 mm | 27 | 96 | 0.333 | 0.31 | 70.4 | 55.2 | **55.2** | under | 65% |
+| 50 | 50 mm | 73 | 96 | 0.333 | 0.19 | 80.3 | 57.2 | **57.2** | under | 67% |
+| 80 | 5 mm | 43 | 96 | 0.529 | 0.39 | 65.5 | 56.0 | **56.0** | under | 66% |
+| 80 | 50 mm | 117 | 96 | 0.529 | 0.24 | 75.9 | 58.6 | **58.6** | over: D201 conducts briefly | 69% |
 
-- Worst case of every row (both C bounds): **59.1 V**, 70% of the charger's 85 V absolute maximum and 59% of the 100 V parts (80 % rule: 80 V). Where the peak passes the TVS's lowest breakdown (57.9 V, a cold dawn only), D201 conducts for part of one half-cycle at no more than the string's Isc (6.0 A, against its 57.5 A pulse rating) and holds the node near its breakdown (60.0 to 66.3 V at 25 C), far under 85 V. **Hot-plug is not a hazard to the board.**
+- Worst case of every row (both C bounds): **58.6 V**, 69% of the charger's 85 V absolute maximum and 59% of the 100 V parts (80 % rule: 80 V). Where the peak passes the TVS's lowest breakdown (57.9 V, a cold dawn only), D201 conducts for part of one half-cycle at no more than the string's Isc (6.0 A, against its 57.5 A pulse rating) and holds the node near its breakdown (60.0 to 66.3 V at 25 C), far under 85 V. **Hot-plug is not a hazard to the board.**
 - The loop is under-damped (zeta 0.12 to 0.37); zeta grows with length (R goes with the length, sqrt(L / C) with its square root), so a longer cable rings less in relative terms. Bound (a) alone would reach 88 V; it does not apply because a PV string cannot drive more than its Isc, and even if it could, D201 would start to conduct at 60 to 66 V and absorb the ring (a few amps against 57.5 A). Bench check: plug the real string in at the box with a scope on PV_POS.
 - Not modelled: the panel's own capacitance and bypass diodes, arcing contacts (an MC4 pulled under load arcs on the panel side, not on the board), and lightning-induced surge on a long tree cable (section 3).
 

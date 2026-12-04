@@ -684,14 +684,18 @@ components:
     value: 33 pF 100 V C0G 0603, placeholder value
   C134:
     block: B1
+    dnp: true
     lcsc: C14663
+    note: 'D-073 (critic 2026-12-04_D068_D072 H1; owner 4 Dec: ''capacitor is not going to crack on the board'', no added parts): the EVM''s RC on pin 9 is not in
+      the datasheet figure (Fig 7-1, bq25756.txt p.59) and the datasheet gives it no purpose. On the pin it made one shorted capacitor a 1.67 k path (about 30 A:
+      the limit gone). Removed from the fitted build; footprints kept behind R181 (a short there gives 6.81 k + 15.8 k || 1.8 k = 8.43 k, 6.17 A, not 30 A) for the
+      EVM bench: if the charge-current loop is steadier with the RC, fit it there (bench item)'
     part: CC0603KRX7R9BB104
     pins:
     - 1
     - 2
-    role: ICHG series RC capacitor (EVM C201)
-    sourcing: 'D-059 (4 Dec 2026): 50 V part for a 10 / 25 V position, live JLC 35 M (parts_d046.md)'
-    value: 100 nF 10% 10 V X7R 0603
+    role: ICHG series RC capacitor footprint (EVM C201), NOT FITTED, behind R181 on CHG_ICHG_N (D-073)
+    value: 100 nF 10% 50 V X7R 0603
   C135:
     block: B1
     lcsc: C14663
@@ -1551,6 +1555,51 @@ components:
     - K
     role: 'NOT FITTED, as D106: A2 NTC node negative clamp, Schottky, anode GND'
     value: Schottky 30 V 200 mA, SOD-323
+  D110:
+    block: B1
+    ds: state/datasheets/pmeg10010elr.md
+    lcsc: C179426
+    note: 'D-075: same part as D101. In a negative common-mode surge PV_POS / CHG_VIN sit at about -0.8 to -1.7 V (calcs/pv_negative_cm.md); behind the pin''s 10
+      ohm this diode carries the pin net''s share (up to about 0.1 A) at VF 0.505 / 0.565 V typ / max at 0.1 A (pmeg10010elr.md Table 5 p.2), so the pin sees at most
+      about -0.57 V instead of the full -1.7 V, and the current into the pin''s own structure is what flows at -0.57 V (not in the bq25756 datasheet). Reverse: 87.1
+      V at the clamp, 87 % of 100 V. Leakage 150 nA max at 100 V 25 C, 500 uA max at 125 C (Table 5): across 10 ohm at most 5 mV hot, and D111 / D112 leak alike,
+      so the ACP - ACN offset is the difference: under 1 mV at 85 C (curve-free estimate, bench). FOOTPRINT: pin 1 = cathode (pmeg10010elr.md section 2)'
+    part: PMEG10010ELRX
+    pins:
+    - A
+    - K
+    role: 'negative clamp of the VAC pins 32 / 33 (behind R182): anode GND, cathode CHG_VACP (D-075, critic 2026-12-04_D068_D072 M2)'
+    value: Schottky 1 A, 100 V, SOD-123W
+  D111:
+    block: B1
+    ds: state/datasheets/pmeg10010elr.md
+    lcsc: C179426
+    note: 'D-075: same part as D101. In a negative common-mode surge PV_POS / CHG_VIN sit at about -0.8 to -1.7 V (calcs/pv_negative_cm.md); behind the pin''s 10
+      ohm this diode carries the pin net''s share (up to about 0.1 A) at VF 0.505 / 0.565 V typ / max at 0.1 A (pmeg10010elr.md Table 5 p.2), so the pin sees at most
+      about -0.57 V instead of the full -1.7 V, and the current into the pin''s own structure is what flows at -0.57 V (not in the bq25756 datasheet). Reverse: 87.1
+      V at the clamp, 87 % of 100 V. Leakage 150 nA max at 100 V 25 C, 500 uA max at 125 C (Table 5): across 10 ohm at most 5 mV hot, and D111 / D112 leak alike,
+      so the ACP - ACN offset is the difference: under 1 mV at 85 C (curve-free estimate, bench). FOOTPRINT: pin 1 = cathode (pmeg10010elr.md section 2)'
+    part: PMEG10010ELRX
+    pins:
+    - A
+    - K
+    role: 'negative clamp of the ACP pin 30 (behind R103): anode GND, cathode CHG_ACP (D-075, critic 2026-12-04_D068_D072 M2)'
+    value: Schottky 1 A, 100 V, SOD-123W
+  D112:
+    block: B1
+    ds: state/datasheets/pmeg10010elr.md
+    lcsc: C179426
+    note: 'D-075: same part as D101. In a negative common-mode surge PV_POS / CHG_VIN sit at about -0.8 to -1.7 V (calcs/pv_negative_cm.md); behind the pin''s 10
+      ohm this diode carries the pin net''s share (up to about 0.1 A) at VF 0.505 / 0.565 V typ / max at 0.1 A (pmeg10010elr.md Table 5 p.2), so the pin sees at most
+      about -0.57 V instead of the full -1.7 V, and the current into the pin''s own structure is what flows at -0.57 V (not in the bq25756 datasheet). Reverse: 87.1
+      V at the clamp, 87 % of 100 V. Leakage 150 nA max at 100 V 25 C, 500 uA max at 125 C (Table 5): across 10 ohm at most 5 mV hot, and D111 / D112 leak alike,
+      so the ACP - ACN offset is the difference: under 1 mV at 85 C (curve-free estimate, bench). FOOTPRINT: pin 1 = cathode (pmeg10010elr.md section 2)'
+    part: PMEG10010ELRX
+    pins:
+    - A
+    - K
+    role: 'negative clamp of the ACN pin 29 (behind R104): anode GND, cathode CHG_ACN (D-075, critic 2026-12-04_D068_D072 M2)'
+    value: Schottky 1 A, 100 V, SOD-123W
   D1201:
     block: B12
     ds: state/datasheets/ss54.md
@@ -3341,14 +3390,14 @@ components:
     value: 3.3R 0.75 W 1206, placeholder value
   R137:
     block: B1
+    dnp: true
     lcsc: C4177
-    note: On the EVM (fitted), not in the datasheet figure. No DC effect on the ICHG setting
+    note: 'D-073: see C134'
     part: 0603WAF1801T5E
     pins:
     - 1
     - 2
-    role: ICHG series RC resistor (EVM R201)
-    sourcing: 'D-059 (4 Dec 2026): Basic 1 % part for the 1.8 k 5 % EVM position (no anti-sulfur 1.8 k with stock >= 500: parts_d046.md)'
+    role: ICHG series RC resistor footprint (EVM R201), NOT FITTED, behind R181 (D-073)
     value: 1.8k 5% 0603
   R138:
     block: B1
@@ -3834,6 +3883,76 @@ components:
     role: 'VAC pin series resistor, PV_POS to pins 32 / 33 (D-069, critic H3): limits the pins'' share of a negative common-mode surge'
     sourcing: 'D-069: same part as R103 to R106 (anti-sulfur thin film), live JLC 22,958 (parts_d046.md)'
     value: 10R 1% 0603
+  R183:
+    block: B1
+    lcsc: C144090
+    note: 'Q110 D-G short with the line low: 6.81 k + (15.8 k || 1.0 M) = 22.37 k at the pin, 2.33 A max, inside the 2.41 A window (was 5.70 A for Q110, 6.16 A for
+      Q112). NX138BK IGSS 0.3 uA max at 5 V (nx138bk.md p.7): at most 0.3 V lost on the gate when on; Ciss 20 pF: 20 us gate time constant, against lines that change
+      in ms'
+    part: AF0603FR-071ML
+    pins:
+    - 1
+    - 2
+    role: '1 M gate resistor of Q110, P1_CHG_EN to Q110 gate (D-074, critic 2026-12-04_D068_D072 M1): a drain-gate short of Q110 then couples the ICHG node to the
+      line only through 1 M'
+    sourcing: 'D-074: Yageo AF (anti-sulfur), live JLC 19,902 (4 Dec 2026)'
+    value: 1M 1% 0603
+  R184:
+    block: B1
+    lcsc: C144090
+    note: 'Q111 D-G short with the line low: 6.81 k + (15.8 k || 1.0 M) = 22.37 k at the pin, 2.33 A max, inside the 2.41 A window (was 5.70 A for Q110, 6.16 A for
+      Q112). NX138BK IGSS 0.3 uA max at 5 V (nx138bk.md p.7): at most 0.3 V lost on the gate when on; Ciss 20 pF: 20 us gate time constant, against lines that change
+      in ms'
+    part: AF0603FR-071ML
+    pins:
+    - 1
+    - 2
+    role: '1 M gate resistor of Q111, P2_CHG_EN to Q111 gate (D-074, critic 2026-12-04_D068_D072 M1): a drain-gate short of Q111 then couples the ICHG node to the
+      line only through 1 M'
+    sourcing: 'D-074: Yageo AF (anti-sulfur), live JLC 19,902 (4 Dec 2026)'
+    value: 1M 1% 0603
+  R185:
+    block: B1
+    lcsc: C144090
+    note: 'Q112 D-G short with the line low: 6.81 k + (15.8 k || 1.0 M) = 22.37 k at the pin, 2.33 A max, inside the 2.41 A window (was 5.70 A for Q110, 6.16 A for
+      Q112). NX138BK IGSS 0.3 uA max at 5 V (nx138bk.md p.7): at most 0.3 V lost on the gate when on; Ciss 20 pF: 20 us gate time constant, against lines that change
+      in ms'
+    part: AF0603FR-071ML
+    pins:
+    - 1
+    - 2
+    role: '1 M gate resistor of Q112, A1_CHG_EN to Q112 gate (D-074, critic 2026-12-04_D068_D072 M1): a drain-gate short of Q112 then couples the ICHG node to the
+      line only through 1 M'
+    sourcing: 'D-074: Yageo AF (anti-sulfur), live JLC 19,902 (4 Dec 2026)'
+    value: 1M 1% 0603
+  R186:
+    block: B1
+    lcsc: C144090
+    note: 'Q113 D-G short with the line low: 6.81 k + (15.8 k || 1.0 M) = 22.37 k at the pin, 2.33 A max, inside the 2.41 A window (was 5.70 A for Q110, 6.16 A for
+      Q112). NX138BK IGSS 0.3 uA max at 5 V (nx138bk.md p.7): at most 0.3 V lost on the gate when on; Ciss 20 pF: 20 us gate time constant, against lines that change
+      in ms'
+    part: AF0603FR-071ML
+    pins:
+    - 1
+    - 2
+    role: '1 M gate resistor of Q113, A2_CHG_EN to Q113 gate (D-074, critic 2026-12-04_D068_D072 M1): a drain-gate short of Q113 then couples the ICHG node to the
+      line only through 1 M'
+    sourcing: 'D-074: Yageo AF (anti-sulfur), live JLC 19,902 (4 Dec 2026)'
+    value: 1M 1% 0603
+  R187:
+    block: B1
+    lcsc: C144090
+    note: 'Q114 D-G short with the line low: 6.81 k + (15.8 k || 1.0 M) = 22.37 k at the pin, 2.33 A max, inside the 2.41 A window (was 5.70 A for Q110, 6.16 A for
+      Q112). NX138BK IGSS 0.3 uA max at 5 V (nx138bk.md p.7): at most 0.3 V lost on the gate when on; Ciss 20 pF: 20 us gate time constant, against lines that change
+      in ms'
+    part: AF0603FR-071ML
+    pins:
+    - 1
+    - 2
+    role: '1 M gate resistor of Q114, ICHG_A_EN to Q114 gate (D-074, critic 2026-12-04_D068_D072 M1): a drain-gate short of Q114 then couples the ICHG node to the
+      line only through 1 M'
+    sourcing: 'D-074: Yageo AF (anti-sulfur), live JLC 19,902 (4 Dec 2026)'
+    value: 1M 1% 0603
   R201:
     block: B2
     ds: state/datasheets/crcw1206-hp.md
@@ -4357,6 +4476,18 @@ components:
     - 1
     role: 'test point ICHG pin 9 itself (D-068): bring-up check, pin 9 to GND reads 22.61 k with every line low, 6.81 k with a dock line driven (out/BRINGUP.md).
       Probe with the board unpowered only'
+  TP119:
+    block: B1
+    pins:
+    - 1
+    role: 'test pad on the switch-pair midpoint CHG_ICHG_D1 (D-076, critic L2): with every line low, this pad to GND shows a shorted LOWER FET (0 ohm) and, with TP108
+      to the pad, a shorted UPPER FET (0 ohm): each FET of each pair can be checked at bring-up'
+  TP120:
+    block: B1
+    pins:
+    - 1
+    role: 'test pad on the switch-pair midpoint CHG_ICHG_D2 (D-076, critic L2): with every line low, this pad to GND shows a shorted LOWER FET (0 ohm) and, with TP108
+      to the pad, a shorted UPPER FET (0 ohm): each FET of each pair can be checked at bring-up'
   TP1201:
     block: B12
     pins:
@@ -4390,6 +4521,12 @@ components:
     pins:
     - 1
     role: 'test pad SL_OUT (dish output, connector side of JP1201; SL_OUT is a rail of rules.yaml rail_sources). V6d : as TP1203'
+  TP121:
+    block: B1
+    pins:
+    - 1
+    role: 'test pad on the switch-pair midpoint CHG_ICHG_A4 (D-076, critic L2): with every line low, this pad to GND shows a shorted LOWER FET (0 ohm) and, with TP108
+      to the pad, a shorted UPPER FET (0 ohm): each FET of each pair can be checked at bring-up'
   TP1401:
     block: B14
     pins:
@@ -4858,7 +4995,7 @@ nets:
     - U104.7
     - R168.1
     - R169.1
-    - Q112.G
+    - R185.1
     - U304.6
     - TP310.1
     v: 5.2
@@ -4962,7 +5099,7 @@ nets:
     - U102.7
     - R156.1
     - R157.1
-    - Q113.G
+    - R186.1
     - U324.6
     - TP330.1
     v: 5.2
@@ -5190,6 +5327,7 @@ nets:
     - R104.2
     - C115.2
     - C117.1
+    - D112.K
     v: 87.1
   CHG_ACOV:
     class: analog-sense
@@ -5207,6 +5345,7 @@ nets:
     - R103.2
     - C115.1
     - C116.1
+    - D111.K
     v: 87.1
   CHG_ACUV:
     class: analog-sense
@@ -5366,11 +5505,10 @@ nets:
     v: 31.2
   CHG_ICHG:
     class: analog-sense
-    note: 'D-068: the pin itself, only R181 and the EVM RC on it; ground return short to the IC ground (layout priority 8, p.71)'
+    note: 'D-068 / D-073: the pin itself, only R181 and TP118 on it; ground return short to the IC ground (layout priority 8, p.71)'
     pins:
     - U101.9
     - R181.1
-    - R137.1
     - TP118.1
     v: 2.0
   CHG_ICHG_A1:
@@ -5400,6 +5538,7 @@ nets:
     pins:
     - Q114.S
     - Q117.D
+    - TP121.1
     v: 2.0
   CHG_ICHG_D1:
     class: analog-sense
@@ -5407,6 +5546,7 @@ nets:
     pins:
     - Q110.S
     - Q115.D
+    - TP119.1
     v: 2.0
   CHG_ICHG_D2:
     class: analog-sense
@@ -5414,7 +5554,43 @@ nets:
     pins:
     - Q111.S
     - Q116.D
+    - TP120.1
     v: 2.0
+  CHG_ICHG_G1:
+    class: signal
+    note: 'D-074: Q110 gate behind its 1 M resistor'
+    pins:
+    - R183.2
+    - Q110.G
+    v: 5.2
+  CHG_ICHG_G2:
+    class: signal
+    note: 'D-074: Q111 gate behind its 1 M resistor'
+    pins:
+    - R184.2
+    - Q111.G
+    v: 5.2
+  CHG_ICHG_G3:
+    class: signal
+    note: 'D-074: Q112 gate behind its 1 M resistor'
+    pins:
+    - R185.2
+    - Q112.G
+    v: 5.2
+  CHG_ICHG_G4:
+    class: signal
+    note: 'D-074: Q113 gate behind its 1 M resistor'
+    pins:
+    - R186.2
+    - Q113.G
+    v: 5.2
+  CHG_ICHG_G5:
+    class: signal
+    note: 'D-074: Q114 gate behind its 1 M resistor'
+    pins:
+    - R187.2
+    - Q114.G
+    v: 5.2
   CHG_ICHG_N:
     class: analog-sense
     note: 'D-068: behind R181: R114 to GND, the two dock switch pairs, the A-pair leg'
@@ -5425,6 +5601,7 @@ nets:
     - Q110.D
     - Q111.D
     - R179.1
+    - R137.1
     v: 2.0
   CHG_ICHG_RC:
     class: analog-sense
@@ -5815,7 +5992,8 @@ nets:
     class: power
     i: 0.1
     note: 'D-069 (critic H3): the VAC pins behind R182 10 ohm. VAC draws 1 mA max not switching (bq25756.txt line 450) plus the REGN supply while switching: 10 ohm
-      costs well under 0.2 V. In a negative common-mode surge R182 limits the current the pins can take while D207 clamps PV_POS (calcs/pv_negative_cm.md)'
+      costs at most 0.24 V (24 mA REGN supply at the worst gate-charge stack, critic L3): ACUV / ACOV / VAC_DPM move by 0.5 % or less. In a negative common-mode surge
+      R182 limits the current the pins can take while D207 clamps PV_POS (calcs/pv_negative_cm.md)'
     pins:
     - R182.2
     - U101.32
@@ -5823,6 +6001,7 @@ nets:
     - R107.1
     - C113.1
     - C114.1
+    - D110.K
     v: 87.1
   CHG_VIN:
     class: power-high
@@ -5955,6 +6134,9 @@ nets:
     - U106.4
     - C154.2
     - C155.2
+    - D110.A
+    - D111.A
+    - D112.A
     - Q201.S
     - R202.2
     - D202.A
@@ -6128,18 +6310,18 @@ nets:
     note: 'D-065 (4 Dec 2026): Pi GPIO22 (J1001.17, was SL_DEN): high = the A pair may raise the ICHG pin ceiling (Q114, with Q112 / Q113 on the A path enables).
       Pull-down R180 2.7 k in B01. Test pad TP117'
     pins:
-    - Q114.G
     - Q117.G
     - R180.1
     - TP117.1
+    - R187.1
     - J1001.17
     v: 3.3
   P1_CHG_EN:
     class: signal
     note: 'Pi GPIO17 (J1001.1): high = dock 1 charge path (U407 LM74800, V7) on. Pull-down R429 2.7 k in B04'
     pins:
-    - Q110.G
     - Q115.G
+    - R183.1
     - R429.1
     - R430.1
     - J1001.1
@@ -6318,8 +6500,8 @@ nets:
     class: signal
     note: 'Pi GPIO27 (J1001.6): high = dock 2 charge path (U437 LM74800, V7) on. Pull-down R459 2.7 k in B04'
     pins:
-    - Q111.G
     - Q116.G
+    - R184.1
     - R459.1
     - R460.1
     - J1001.6

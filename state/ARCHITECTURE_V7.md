@@ -77,7 +77,7 @@ p.45) every loop; on 0 (or on the first ACK after a NACK) run, in this order, an
 
 ### Measurements
 - Bank: INA237 at 0x40 (D-060): 16-bit, no accumulators: integrate charge in software.
-- Starlink IS on ADS1115 AIN2: +/-1.024 V range; fault when AIN2 > 0.70 V (D-056); on a fault drop SL_SW_EN before the next NTC conversion (D-068: DEN follows SL_SW_EN through a peak hold, falling 0.6 ms after it). Latch reset: SL_SW_EN low for at least 100 ms (tDELAY(LR) max, btg7016a p.42, p.47). **Dish start (D-068):** CLS PWM at 30 kHz, 50 % duty on GPIO12, GPIO12 at its strongest drive; SL_SW_EN low at least 5 ms before any start (DEN address reset, `calcs/starlink_den_hold.md`).
+- Starlink IS on ADS1115 AIN2: +/-1.024 V range; fault when AIN2 > 0.70 V (D-056); on a fault drop SL_SW_EN before the next NTC conversion (D-068: DEN follows SL_SW_EN through a peak hold, falling 0.6 ms after it). Latch reset: SL_SW_EN low for at least 100 ms (tDELAY(LR) max, btg7016a p.42, p.47). **Dish start (D-068, hard-coded by D-077):** CLS PWM exactly 30 kHz, 50 % duty on GPIO12 (constants, not a range: at the datasheet's 22 kHz / 30 % corner the DEN droop equals the DEN hysteresis); GPIO12 at its strongest drive; the start routine refuses to start unless SL_SW_EN has been low for at least 5 ms (a constant; DEN address reset); no IS (AIN2) sample for 1 ms after SL_SW_EN goes low (DEN is still high then, so IS shows the OFF-state diagnosis, not the load).
 - Input current (IAC ADC) is read on RAC_SNS 2 mohm since D-069: the datasheet's own scale (2 mA LSB, bq25756.txt line 872).
 - Set the RP1 drive strength of GPIO2 / GPIO3 to its strongest setting (lower VOL on bus A, critic overnight_3 M1).
 

@@ -610,6 +610,69 @@ def r4_setpoints(c):
             if v_inj is None or set(reached) != {gnd} or v_open is None or abs(v_open) > 1e-9:
                 c.fail("R4", "design", f"{sp}: from {s['walk']['from']} the DC network reaches {sorted(str(x) for x in reached) or 'nothing'}, not GND alone: the walk cannot give a resistance to GND. {s['source']}"); continue
             walk_ohm = v_inj / 1e-3
+            if s["walk"].get("single_faults") and s.get("window") and s["window"][1] is not None:
+                # D-073 / D-074: one component failure at a time on the walked network: each capacitor shorted; each FET with a pin on it
+                # shorted drain-source and drain-gate. Each case is solved with the same DC network; the ceiling expr must stay in the window.
+                comp_nets = set()
+                todo = [wn]
+                seen_n = set()
+                while todo:   # nets reachable from the start through resistors (any value) and the FET / capacitor pins on them
+                    n = todo.pop()
+                    if n in seen_n:
+                        continue
+                    seen_n.add(n)
+                    for ref in c.comps:
+                        ps = c.pins(ref)
+                        nets_r = [c.net_of(x) for x in ps]
+                        if n in nets_r and (ref.startswith("R") or ref.startswith("Q")) and c.fitted(ref):
+                            for m in nets_r:
+                                if m and m != "GND" and m not in seen_n and not c.is_power(m):
+                                    todo.append(m)
+                cases = []
+                for ref in sorted(c.comps):
+                    if not c.fitted(ref):
+                        continue
+                    pn = {x.split(".")[1]: c.net_of(x) for x in c.pins(ref)}
+                    if ref.startswith("C") and len(pn) == 2 and set(pn.values()) & seen_n:
+                        cases.append((f"{ref} shorted", [tuple(pn.values())]))
+                    if ref.startswith("Q") and "D" in pn and "S" in pn and "G" in pn and (set(pn.values()) & seen_n):
+                        cases.append((f"{ref} drain-source short", [(pn["D"], pn["S"])]))
+                        cases.append((f"{ref} drain-gate short", [(pn["D"], pn["G"])]))
+                k_hi = (s.get("const") or {}).get("k", [None, None, None])
+                k_hi = k_hi[2] if isinstance(k_hi, list) else k_hi
+                worst = None
+                for label, pairs in cases:
+                    saved = c.is_short
+                    # D-076: FETs whose gates are driven by hardware with no Pi (rules.yaml walk.on_fets) are taken as ON in every case
+                    for fon in s["walk"].get("on_fets") or []:
+                        if fon in c.comps and c.fitted(fon):
+                            pairs = pairs + [(c.net_of(f"{fon}.D"), c.net_of(f"{fon}.S"))]
+                    extra = {frozenset(p) for p in pairs if p[0] and p[1] and p[0] != p[1]}
+                    if not extra:
+                        continue
+                    c._graph = None
+                    c._build()
+                    find, fixed, edges = c._graph
+                    roots = {}
+                    for a_, b_ in (tuple(e) for e in extra):
+                        ra, rb = find(a_), find(b_)
+                        if ra != rb:
+                            # add a near-zero resistor edge between the two roots
+                            edges.setdefault(ra, []).append((rb, 1e-6, label))
+                            edges.setdefault(rb, []).append((ra, 1e-6, label))
+                    vi, reach = c.solve(wn, inject=1e-3)
+                    c._graph = None
+                    c.is_short = saved
+                    if vi is None:
+                        continue
+                    rw_f = vi / 1e-3
+                    val = (k_hi * 1000 / rw_f) if k_hi else None
+                    if val is not None and (worst is None or val > worst[0]):
+                        worst = (val, label, rw_f)
+                    if val is not None and val > s["window"][1]:
+                        c.fail("R4", "design", f"{sp}: single fault '{label}': the pin sees {rw_f:.0f} ohm, ceiling up to {val:.2f} {unit} with KICHG max, over the {s['window'][1]} {unit} window. {s['window_source']}")
+                if worst:
+                    c.note(f"R4 {sp}: single-fault scan of {len(cases)} cases, worst '{worst[1]}' {worst[0]:.2f} {unit} ({worst[2]:.0f} ohm)")
             if walk_ohm < 1.0:
                 c.fail("R4", "design", f"{sp}: {s['walk']['from']} reaches GND through {walk_ohm:.3g} ohm with every switch off: a short to GND on the pin network (with RICHG pulled to GND the hardware limit is disabled, bq25756.txt p.7 note 2). {s['source']}"); continue
 
@@ -2168,9 +2231,14 @@ def main():
         print("WARN", w)
     for e in errs0:
         print("ERROR", e)
+    proposed = R.get("proposed_exceptions") or []   # D-076 (critic 2026-12-04_D068_D072 L6): tags only; never changes the result
+    n_prop = 0
     for f in c.fails:
         acc = next((e for e in accepted if f.startswith(e["line"])), None)
-        print("FAIL", f + (f"  [ACCEPTED OPEN: {acc.get('id')}, {acc.get('owner')}]" if acc else ""))
+        pe = next((e for e in proposed if re.match(e["line"], f)), None)
+        n_prop += bool(pe)
+        tag = f"  [ACCEPTED OPEN: {acc.get('id')}, {acc.get('owner')}]" if acc else (f"  [PROPOSED: {pe['exception']}, NOT SIGNED]" if pe else "  [NOT ON THE EXCEPTION LIST]")
+        print("FAIL", f + tag)
     for e in stale_acc:
         print("FAIL", open_fails[-len(stale_acc):][stale_acc.index(e)])
     by, bc = {}, {}
@@ -2188,6 +2256,7 @@ def main():
     print("structural errors:", len(errs0))
     print("rule failures:", len(c.fails), dict(sorted(by.items(), key=lambda kv: int(kv[0][1:]))))
     print("by class:", dict(sorted(bc.items())), f" accepted open: {len(c.fails) + len(stale_acc) - len(open_fails)}  not accepted: {len(open_fails)}")
+    print(f"on the proposed exception list (PLAN, not signed by the owner): {n_prop} of {len(c.fails)}; not on it: {len(c.fails) - n_prop}")
     bad = bool(open_fails or errs0)
     print("RESULT:", "FAIL" if bad else "PASS")
     return 1 if bad else 0

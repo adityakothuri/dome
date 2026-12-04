@@ -23,3 +23,13 @@ These are the notes on file so far; `state/PLAN.md` 'Bring-up notes (day one)' a
 ## Starlink DEN hold (D-068)
 With the Pi driving the dish start (CLS PWM 30 kHz, 50 %): scope TP1204 (DEN): one rising edge, never under 2.0 V until SL_SW_EN goes low; under 0.8 V
 within 1 ms after it does. Then read IS at a known load: it must read load current (address #1).
+
+## Each FET of each ICHG switch pair (D-076, midpoint pads TP119 / TP120 / TP121), board unpowered, all lines low
+| Measure | Expect | A short means |
+|---|---|---|
+| TP119 to GND | open (> 1 M) | Q115 (lower, dock 1) shorted |
+| TP108 to TP119 | open (> 1 M) | Q110 (upper, dock 1) shorted |
+| TP120 to GND / TP108 to TP120 | open / open | Q116 / Q111 shorted |
+| TP121 to GND | open | Q117 (lower, A pair) shorted |
+| TP121 to the Q113 source side: drive TP310 alone (5 V via 100 k) with TP117 at 3.3 V, then TP330 alone | TP118 stays 22.61 k in both | Q113 or Q112 shorted (one A enable alone must not lower the pin) |
+Note: midpoint readings include the FET's off leakage (nA): any reading under 1 M is a fault.

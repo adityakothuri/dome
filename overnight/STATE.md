@@ -1062,3 +1062,12 @@ All stricter or re-pointed; none relaxed, none deleted. Seeds in `overnight/chec
 - **R12:** rows for R181, R114, the switch pairs (Q115 / Q116 / Q117), the DEN peak hold (D1205, C1212 >= 22 nF, R1213), R182, D207 orientation, TP108 behind R181, the 4 / 4 polymer split; the D-065 DEN-to-IN row removed with the tie.
 - **R16:** D207 must be fitted. **R17:** D203 cathode to PV+ through R203. **R21:** D1205 listed in clamp_return_exceptions (a peak-hold diode, not a clamp).
 - Seeds re-targeted: S07d, S24, A07, Z07, D47a, PVC, C1b, M4a, H2a, H2e. New: K1, K3, K10, K12 (the critic's misses), M2a to M2d, DEN1 to DEN3, H3a to H3d, M3a, M4b.
+
+## Rule changes for Adi to review (4 Dec, D-073 to D-076: critic `2026-12-04_critic_D068_D072.md`)
+All stricter; none relaxed. Seeds in `overnight/checks/seed_faults_d073.txt`.
+- **R4 single-fault scan (D-073, D-074):** the no-firmware ICHG row shorts, one at a time, every capacitor on the pin network and every FET with a pin on it (drain-source and drain-gate); every case must stay in the 2.41 A window. Worst today: a Q110 drain-gate short, 2.33 A.
+- **R4 value rows (D-076, critic M4):** R182 4.7 to 22 ohm; R203 33 to 470 ohm.
+- **R12:** gate resistors R183 to R187 between each upper FET and its line; D110 / D111 / D112 between GND and pins 33 / 30 / 29. R16: R137 / C134 (the EVM ICHG RC) not fitted (D-073, owner: no added parts). R23 en_extra re-pointed to R185.1 / R186.1.
+- **Output (D-076, critic L6):** each FAIL line carries the PLAN exception it is proposed under, '[PROPOSED: ..., NOT SIGNED]', or '[NOT ON THE EXCEPTION LIST]'; a summary line counts them. The result stays FAIL; accepted_open is untouched (owner only).
+- New seeds: CR1, CR4, CR9, CR10, CR11, CR12, M2e, M2f.
+- **R4 scan, Q112 / Q113 ON (D-076):** the hardware-gated A-chain FETs (gates on the A-path enables, high with no Pi when both A packs are in window) are taken as ON in every fault case (stricter; seed CR12 then caught by R4).

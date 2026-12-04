@@ -85,3 +85,9 @@ The GV-5 joins battery + to panel + internally and takes 27 V maximum input (mak
 - **R-026 (LOW, new, D-068):** a short at U101 pin 9 itself still disables the hardware charge limit (bq25756.txt p.7 note 2); everything after R181 cannot. Bring-up resistance check on every board.
 - **R-027 (LOW, new, D-069):** the 4 / 4 split and 2 mohm RAC_SNS put about a third of the input ripple through R101 (estimate); IAC accuracy and ACP - ACN ripple at 7.5 A: bench against the EVM.
 - **R-028 (MEDIUM, new, critic M7):** the floating scheme needs the dish's DC minus isolated from its mount, or the mount isolated from earth: not on file; owner check (`state/BONDING_FLOATING_BOX.md`).
+
+## Updates 4 Dec 2026 (D-073 to D-078, critic `2026-12-04_critic_D068_D072.md`)
+- **R-026 (LOW, narrowed):** the no-firmware ceiling now survives one failure of any capacitor or FET on the ICHG network (rule scan); only a short at pin 9 itself or of R181 remains (bring-up check).
+- **R-016 (HIGH):** VAC, ACP and ACN pins clamped at about -0.57 V at 100 A negative common mode (D-075): up to 0.27 V past their -0.3 V limit, small pin current; tolerance not in the datasheet.
+- **R-029 (LOW, new):** the long-cable operating point relies on the charger's input-voltage loop (bandwidth not on file); passive damping is not practical (D-077); bench case 9.
+- **R-020 (MEDIUM):** owner decision text D-078 written; not signed.
