@@ -71,6 +71,12 @@ def via(num, x, y, drill, dia):
             f'\t\t(layers "*.Cu")\n\t\t(remove_unused_layers no)\n\t\t(zone_connect 2)\n\t\t(uuid "{u()}")\n\t)\n')
 
 
+def note_text(txt, x, y):
+    """Final fixes (D-041): a fab note on Cmts.User (not plotted on copper, mask or silk)."""
+    return (f'\t(fp_text user "{txt}"\n\t\t(at {f(x)} {f(y)} 0)\n\t\t(layer "Cmts.User")\n\t\t(uuid "{uuid.uuid5(uuid.NAMESPACE_URL, 'dome-a-lib-v7-note-' + txt)}")\n'
+            f'\t\t(effects\n\t\t\t(font\n\t\t\t\t(size 0.5 0.5)\n\t\t\t\t(thickness 0.08)\n\t\t\t)\n\t\t)\n\t)\n')
+
+
 def fp_wrap(name, descr, tags, body, ref_y, val_y):
     return (f'(footprint "{name}"\n\t(version 20241229)\n\t(generator "dome-a-gen_lib_v7")\n\t(generator_version "1.0")\n'
             f'\t(layer "F.Cu")\n\t(descr "{descr}")\n\t(tags "{tags}")\n'
@@ -89,7 +95,13 @@ def tsdso14():
     Fig. 55 p.79 (outline): body 4.9 +/-0.1 x 3.9 +/-0.1, span 6 +/-0.2, EP 4 +/-0.1 x 2.65 +/-0.1,
       pin 1 at the index corner, 1..7 on one side, 8..14 back on the other (top view), counter-clockwise.
     Fig. 7 p.13 (thermal test board): 6 vias in 2 x 3 under the EP (count and arrangement only; drill,
-      pad and pitch are NOT dimensioned: 0.30 / 0.60 on 1.2 x 1.3 mm is our choice, JLC 0.3 mm via).
+      pad and pitch are NOT dimensioned: 0.30 / 0.60 on 1.2 x 1.3 mm was our choice, JLC 0.3 mm via).
+    Final fixes (3 Dec 2026, CRITIC 2026-12-04_final_readiness M3, DECISIONS D-041): vias resized to the project via at 2 oz, 0.30 drill / 0.85 pad
+      (state/calcs/layer_count.md V6g rule 3; JLC 2 oz multilayer PTH ring 0.254 mm, datasheets/jlcpcb_capabilities.md), same 2 x 3 grid
+      (0.35 mm between pads across, 0.45 mm along; outermost pad edge 1.025 / 1.725 mm from centre, inside the 1.325 / 2.0 mm EP half-sizes).
+      They sit under the EP paste, so they are ordered FILLED AND CAPPED (JLC via-in-pad, resin filled and plated over, "POFV"): a note on
+      Cmts.User and in the descr carries that to the fab drawing. Rejected: tented from the bottom (solder still wicks from the top into an open
+      barrel; LM7480-Q1 SNOSD95C p.44 note 5 asks for filled or tented vias under paste, and filled is the one that keeps the paste on the pad).
     Orientation: KiCad/IPC (pin 1 top left, column 1..7 at x = -2.85)."""
     pitch = 0.65
     b = ""
@@ -114,9 +126,10 @@ def tsdso14():
         b += smd("", 0, y, 2.65, 1.85, '"F.Paste"')
     for x in (-0.6, 0.6):
         for y in (-1.3, 0.0, 1.3):
-            b += via("15", x, y, 0.30, 0.60)
+            b += via("15", x, y, 0.30, 0.85)
+    b += note_text("VIA-IN-PAD: 6x 0.3/0.85 FILLED+CAPPED (JLC POFV)", 0, -4.4)
     return fp_wrap("Infineon_PG-TSDSO-14_EP2.65x4mm_ThermalVias",
-                   "Infineon PG-TSDSO-14 exposed pad (BTG7016A-1EPW, BTS7008-1EPP). Lands and stencil: BTG7016A-1EPW datasheet Rev 1.11 Fig. 56 p.80; outline Fig. 55 p.79; 6 thermal vias as Fig. 7 p.13 (drill 0.3 our choice). EP = pad 15 = VS",
+                   "Infineon PG-TSDSO-14 exposed pad (BTG7016A-1EPW, BTS7008-1EPP). Lands and stencil: BTG7016A-1EPW datasheet Rev 1.11 Fig. 56 p.80; outline Fig. 55 p.79; 6 thermal vias as Fig. 7 p.13, drill 0.3 / pad 0.85 (project via at 2 oz, layer_count.md rule 3). VIA-IN-PAD: order the vias FILLED AND CAPPED (JLC via-in-pad / POFV), D-041. EP = pad 15 = VS",
                    "Infineon TSDSO-14 PG-TSDSO-14 BTG7016A BTS7008 exposed pad thermal vias", b, -3.6, 3.6)
 
 

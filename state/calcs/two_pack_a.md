@@ -222,6 +222,8 @@ The ICHG pin sets the charger's OUTPUT current: charge current plus whatever the
 
 ### 3.2 Firmware ceiling for 2, 3 or 4 packs
 
+**Final fixes (3 Dec 2026, DECISIONS D-039):** V7 has no per-pack and no per-wing current reading (U103 and the port switches are cut), so the rule this section leads to is one pack's figure for the whole charger output: **3.00 A total** (top 3.18 A), whatever packs are connected. The table stays as the evidence; its 8 A column is not an allowed state. (Note written into `two_pack_a.py` too and pasted here by hand: the script no longer runs, its input `state/placement/modules/b03_hub.json` was removed in an earlier round; it failed the same way before this edit.)
+
 | Packs charging | Sum of standard rates | Sum of maxima | Worst A-pack share: zero-ohm / 50 mohm packs | Bank current that keeps the worst pack at standard | Bank current that keeps the worst pack at maximum | The 8 A state at its top (8.39 A, with R114 22.6 k) |
 |---|---|---|---|---|---|---|
 | A1 + A2 | 4.50 A | 6.90 A | 72 % / 58 % | 3.13 / 3.88 A | 4.80 / 5.95 A | 4.20 A equal (122 % of max); 6.04 A worst (175 %) **OVER** |

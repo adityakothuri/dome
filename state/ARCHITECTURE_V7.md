@@ -40,7 +40,10 @@ Pi GPIO2 / GPIO3 on J1001 circuits 2 / 3, Pi's own 1.8 k pull-ups, devices INA22
 
 - Read the charge current from the BQ25756 IBAT ADC (no U103).
 - Read charger status from its registers (STAT / INT / PG pins are not wired).
-- For 8 A charging: write ICHG with EN_ICHG_PIN = 0 (no hardware 8 A option); never above 8 A.
+- **Charge-current ceiling (final fixes 3 Dec, D-039; replaces "never above 8 A"):** total charger output at most **3.00 A** whatever packs are connected (worst case: all of it into one pack, the lone or the emptiest one; top of tolerance 3.18 A, under the 3.45 A LF-H and 3.3 A PR-CU-R567 maxima). Preferred: leave EN_ICHG_PIN = 1 and run on the pin's 2.2 A (safe for every combination). To go above 2.2 A: write ICHG_REG <= 3000 mA first, then EN_ICHG_PIN = 0. Same ceiling with a dock line on.
+- **Pi watchdog (D-040):** `kernel_watchdog_timeout` non-zero and `BOOT_WATCHDOG_TIMEOUT` set; the charge loop kicks it (16 s hardware maximum). A hung Pi then resets and the 2.7 k pull-downs drop both dock charge lines. The charge service drives P1_CHG_EN / P2_CHG_EN low first on start.
+- **Charger watchdog (D-040):** kick it, or set WATCHDOG = 00 only after ICHG_REG <= 3.00 A is written.
+- **EN_TS never cleared; TS thresholds and EN_JEITA left at POR (D-040).** Clearing EN_TS disables the A1 NTC and U102's A2 gate and survives the charger watchdog until dawn. An open A1 NTC stops charging: field visit.
 - Drive P1_CHG_EN / P2_CHG_EN high only inside the wing NTC window; low otherwise (that is now a real cut).
 
 ## Pi harness J1001 (V7 calcs, 3 Dec 2026, D-038)

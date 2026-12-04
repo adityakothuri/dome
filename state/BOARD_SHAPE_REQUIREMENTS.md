@@ -67,3 +67,14 @@ So: 15.5 mm over the board works; 13 mm works only if the fuse seats below it. U
 | After placement has started | every change moves real parts; after routing, a new outline means re-routing |
 
 The circuit itself (netlist, part choices, calculations) does not depend on the shape, apart from battery lead length and gauge, where each lead lands, and the pack type.
+
+## 7. Mated plug forces (final fixes 3 Dec 2026, CRITIC 2026-12-04_final_readiness M2)
+
+| Header | Circuits | Mate force, maximum | Source |
+|---|---|---|---|
+| J1001 Pi harness, Micro-Fit 3.0 43045-2001 | 20 | 8.0 N per circuit x 20 = **160 N**; unmate at least 2.4 N per circuit = 48 N (no maximum given) | Molex PS-43045-001 section 6.2 item 7 (`refs/datasheets/txt/molex_ps-43045-001_microfit.txt` line 554) |
+| J301 / J321 batteries, Mini-Fit Jr 2x2 | 4 | 14.7 N per circuit x 4 = **59 N** | Molex PS-5556-001-001 6.2.1 (line 515) |
+
+- Plugs mate in the board's plane, so the push goes into the posts as shear. Unmating can lift the edge; a rest under the board does not resist lift.
+- Floorplan V16b: rest **R4** under the far end of J1001 (Xb 156.0, Yb -16.34), with post S9 at the near end. J301 / J321 sit either side of post S13; rests R1 / R2 sit under the dock headers J401 / J431.
+- Bench (PLAN): mate and unmate J1001 ten times on a printed stand-in with a dial gauge on the board edge. If the edge lifts, add a post in the left leg near J1001's far end.

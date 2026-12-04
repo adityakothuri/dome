@@ -194,3 +194,12 @@ Next: (1) floorplan agent takes `state/calcs/bus_widths_v7.md` (bank 2.0 mm per 
 - PWR-007 recorded as a requirement conflict with proposed text (D-038), removed from the exceptions (now 19). Board-end contact VERIFIED (Micro-Fit p.12, 15 mohm); Pi end UNVERIFIED, bound 25 mohm.
 - ARCHITECTURE_V7 J1001 table; seeds S05c, V6d7, V6e3, V6p re-targeted; rules.yaml R5 J1001 row.
 Next first: floorplan agent: J1001 now has no empty circuit (harness: 20 wires); then pcb-critic on D-036 to D-038.
+
+## Final fixes (3 Dec 2026, CRITIC 2026-12-04_final_readiness, one batch)
+- H2: charge ceiling 3.00 A total (top 3.18 A, one pack taking all; LF-H 3.45 A / PR-CU-R567 3.3 A), replaces "never above 8 A"; 2.2 A pin ceiling safe alone; R114 16.5 k evaluated, rejected (D-039). PLAN, ARCHITECTURE_V7, charger_bq25756, two_pack_a, thermal, pack_isolation_v7 notes; energy_v6 re-run at 3.00 A (Pi-always-on + SPEC dish now -179 Wh/day at 4 PSH).
+- M5: Pi watchdog + charger watchdog + EN_TS never cleared (D-040).
+- M3: BTG7016A EP vias 0.3 / 0.85, filled and capped (POFV), cost NOT ON FILE; only footprint with in-pad vias; layout rule for U101 / FET pads (D-041); kicad-cli load 14 / 14.
+- M2 / M7: floorplan V16b (rest R4 under J1001; Pi feed 5.9 A; fields at 0.96 A per via): 32 / 36 on checker V9, new honest FAILs flow and returns; seeds 12 / 12 (D-042, HANDOFF_V16b.md).
+- M1 / M4 / L5: PLAN rewritten (bring-up notes, parts we supply, bench tests). FINAL_HANDOFF.md and layout_FINAL.json marked superseded.
+Checks: intent_check PASS (364 / 163 / 894 / 28 nc); intent_rules 32 (all mapped); seeds 211 / 211, 12 blind spots.
+Next first: (1) Adi signs PLAN.md Gate 1 (picks D-031 to D-042, PWR-007 and PWR-003 texts); (2) pcb-critic on D-039 to D-042 and V16b; (3) capture; at layout close V16b `flow` (Pi feed to about 10 mohm) and `returns` (F_BB_P2 in two rows or split).

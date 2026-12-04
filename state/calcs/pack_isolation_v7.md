@@ -27,7 +27,7 @@ So no state lets a dock charge another pack (pack isolation, R23), and with the 
 | Case | Current | Per FET (6.1 mohm x 1.7 hot) | Tj on 60 K/W in 70 C air |
 |---|---|---|---|
 | no firmware ceiling, all into one dock (not reachable: EN is low without the Pi) | 2.32 A | 0.06 W | 73 C |
-| Pi register ceiling, all into one dock | 8.03 A | 0.67 W | 110 C |
+| Pi register ceiling, all into one dock (bound for a firmware that breaks the 3.00 A rule of D-039; allowed: at most 3.00 A) | 8.03 A | 0.67 W | 110 C |
 
 Both under the 155 C rule. V6 had the body diode at up to several amps in this place (critic C1 (c): 1.6 W at 2.2 A, beyond 175 C at the Pi ceiling); that case is gone because the path is either fully on or blocked.
 

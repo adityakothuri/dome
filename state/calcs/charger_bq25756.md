@@ -37,6 +37,8 @@ Formula (datasheet eq. 10): RBOT = RTOP x VFB / (VBAT - VFB) - RFBG, so VBAT = V
 
 Formula (eq. 4): ICHG_MAX = KICHG / RICHG, KICHG = 48 / 50 / 52 A x kohm with the required 5 mohm RBAT_SNS. The pin also sets precharge (20%) and termination (10%) maxima.
 
+**Final fixes (3 Dec 2026, DECISIONS D-039, critic 2026-12-04 H2): the firmware ceiling is 3.00 A total, not 8 A.** With the packs on file one pack can take the whole output (`two_pack_a.md` 3.2), so ICHG_REG <= 3000 mA (top 3.18 A) and EN_ICHG_PIN cleared only after it is written; the 2.2 A pin ceiling below is safe on its own. The 8 A figures in this file are the charger's capability and the bound for a firmware that breaks the rule, not an allowed state.
+
 **V7 (3 Dec 2026, critic 2026-12-03 M1 / M5; DECISIONS D-033):** the netlist value is **R114 = 22.6 k** (pack_isolation_a3.md revision 2, the about-2.2 A option of section 7), and the GPIO-switched second resistor (Q106, R115, R116) is REMOVED. The 8 A ceiling of PWR-003 is reached only by the Pi writing the ICHG register with EN_ICHG_PIN = 0 (owner exception on the charger ceiling); there is no hardware 8 A ceiling any more. This section was 16.5 k / 3.03 A until V7 (git history).
 
 | State | Resistor | Ceiling min / typ / max (A), IC tolerance and 1% resistor |

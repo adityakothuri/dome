@@ -1,3 +1,5 @@
+> **SUPERSEDED 3 Dec 2026 by `state/placement/HANDOFF_V16b.md` (layout `layout_V16b_D84.json`). History only; do not place from this file.**
+
 # Floorplan handoff to the owner and the enclosure session, round 25, FINAL (3 Dec 2026)
 
 **Status: FROZEN 3 Dec 2026 for Gate 1. 32 of 36 checks of checker V8 (all placement checks pass; 4 routing items listed at the end).** Final plan: `state/placement/layout_FINAL.json`

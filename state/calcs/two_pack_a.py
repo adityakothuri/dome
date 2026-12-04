@@ -403,6 +403,7 @@ P("- The pin's accuracy at 2 to 3 A is not given by the datasheet (tested at 5, 
 P("- **ILIM_HIZ (R117, 2.87 k, about 7 A input limit): no change.** It is set by the PV string and the PV fuse (`charger_bq25756.md` section 3), not by the battery.\n")
 
 P("### 3.2 Firmware ceiling for 2, 3 or 4 packs\n")
+P("**Final fixes (3 Dec 2026, DECISIONS D-039):** V7 has no per-pack and no per-wing current reading (U103 and the port switches are cut), so the rule this section leads to is one pack's figure for the whole charger output: **3.00 A total** (top 3.18 A), whatever packs are connected. The table stays as the evidence; its 8 A column is not an allowed state.\n")
 rows = []
 for n, lab, others in ((2, "A1 + A2", [RA[1]]), (3, "A1 + A2 + one wing", [RA[1], RW[1]]), (4, "A1 + A2 + two wings", [RA[1], RW[1], RW[1]])):
     sb, s5 = share(RA[0], others, 0.0), share(RA[0], others, R_PACK_ASSUMED)

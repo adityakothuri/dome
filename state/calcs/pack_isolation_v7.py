@@ -51,7 +51,7 @@ def main():
     w("")
     w("## 3. Thermal of the pair [calc]\n")
     w("| Case | Current | Per FET (6.1 mohm x 1.7 hot) | Tj on 60 K/W in 70 C air |\n|---|---|---|---|")
-    for name, i in (("no firmware ceiling, all into one dock (not reachable: EN is low without the Pi)", I_PIN), ("Pi register ceiling, all into one dock", I_PI)):
+    for name, i in (("no firmware ceiling, all into one dock (not reachable: EN is low without the Pi)", I_PIN), ("Pi register ceiling, all into one dock (bound for a firmware that breaks the 3.00 A rule of D-039; allowed: at most 3.00 A)", I_PI)):
         p, tj = fet(i)
         w(f"| {name} | {i:.2f} A | {p:.2f} W | {tj:.0f} C |")
     w("")
