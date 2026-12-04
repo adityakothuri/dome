@@ -966,6 +966,8 @@ D204; R1212; D1701 / D1704 fitted; U501 INA237. Nothing approved. No row was rel
   EXACTLY {EN pin, one pin of ren, en_tp} plus the listed pins. A new table self-test deletes `en_extra` and must see a FAIL. Needed because the A-path enables carry the
   comparator outputs and their feedback resistors.
 
+- R27 coverage (stricter): every switch row of pack_isolation.ideal_diode_switches must have an off_paths row (the A paths are switched by comparators, not Pi lines, so the old Pi-line coverage could not see a deleted A1 row). Seeds V7c (now deletes the dock 1 row by name) / V7c2 (A1 row) / V6g7 (VBAT_SYS, since BAT_BANK has only soft parts) re-targeted.
+
 ### rules.yaml: re-pointed (topology changed on purpose)
 - sense_pairs U502 ch1..ch4: CHG_BUS anchor `pos_end_has` R316.1 / R336.1 / JP101.2 -> D107.K (R316 / R336 removed; JP101.2 moved ahead of the barrier). Same net.
 - i2c: U101 moved from bus_A to a new bus `bus_CHG` (CHG_SDA / CHG_SCL, one pull-up pair to CHG_REGN, 4.7 k to 10 k); bus_A `others` += U106.

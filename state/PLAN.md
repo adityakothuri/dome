@@ -25,7 +25,7 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 ## Checks (re-run 4 Dec 2026, D-057)
 - `intent_check`: **PASS**. 404 components, 187 nets, 1030 pins, 31 nc (`overnight/checks/intent_check_d057.txt`).
 - `intent_rules`: **29 findings** (was 32): R4 3, R6 18, R8 2, R18 3, R26 3. Structural errors 0. All are exceptions below. Output `overnight/checks/intent_rules_d057.txt`. Rule rows re-pointed for the new circuits and one checker extension (R23 `en_extra` on LM74800 rows): logged in `overnight/STATE.md`, 'Rule changes for Adi to review (4 Dec, D-046 to D-060)'.
-- Intent seeded faults: see `overnight/checks/seed_faults_d057.txt` (new seeds D46a to D57a, M1a, M1b; the two faults critic overnight_4 found unseen are now caught).
+- Intent seeded faults: **235 of 235** caught, 12 known blind spots (`overnight/checks/seed_faults_d057.txt`; new seeds D46a to D57a, M1a, M1b, V7c2; the two faults critic overnight_4 found unseen are now caught).
 - Library: every footprint (52) and both symbol libraries load in kicad-cli; `state/LIBRARY_V7.md` regenerated, 0 missing (INA237, TCA9517A, PAC1954 rows added).
 - Floorplan checker V9: **stale** against this netlist (critic overnight_5 H1); re-run with V17.
 

@@ -1903,6 +1903,11 @@ def r27_off_paths(c):
                 ref = p.split(".")[0]
                 if re.match(r"U\d+$", ref) and c.fitted(ref) and any(c.net_of(q) in pack_nodes for q in c.pins(ref)) and ref not in have:
                     c.fail("R27", "entry", f"{ref} is switched by the Pi line {n} and has a pin on a pack node, and no row of rules.yaml off_paths walks its path with the gates off")
+    # D-050 (4 Dec 2026, logged in overnight/STATE.md): every pack charge switch of pack_isolation.ideal_diode_switches (the A packs' are switched by their
+    # temperature comparators, not by a Pi line) must have an off_paths row too
+    for d in PI.get("ideal_diode_switches") or []:
+        if d.get("ctrl") and d["ctrl"] not in have:
+            c.fail("R27", "entry", f"switch {d['ctrl']} ({d.get('from')} -> {d.get('to')}) is a pack charge switch in rules.yaml pack_isolation and no row of off_paths walks it with the gates off")
 
 
 # ------------------------------------------------------------------------------------------------------------ R28
