@@ -1,7 +1,7 @@
 # Response to the review of D-062 to D-067 (`2026-12-04_critic_D062_D067.md`), 4 Dec 2026
 
 Author: the design agent (not independent). Decisions D-068 to D-072 in `state/DECISIONS.md`. Placement delta `state/placement/NEW_PARTS_D068.md`.
-Checks: `overnight/checks/intent_check_d068b.txt`, `intent_rules_d068b.txt`, `seed_faults_d068b.txt` (final run after every change). No independent
+Checks: `overnight/checks/intent_check_d068.txt` (PASS, 424 parts, 194 nets), `intent_rules_d068.txt` (33 findings, all on the exception list), `seed_faults_d068.txt` (277 / 277) and the clean re-run after the last rule edit `seed_faults_d068b.txt`. No independent
 critic has reviewed these fixes yet (owed).
 
 | ID | Sev | What was done | Evidence | Open |
