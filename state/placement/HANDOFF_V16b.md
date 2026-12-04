@@ -48,3 +48,7 @@ BAT_BANK_P2 outside the 19.7 mm band. Electrically the 0.62 W and about 105 mV a
 - Four 5 mohm WSLP2512 shunts in series in the charge paths, CHG_BUS side of each charge FET: R317 (A1, cell b03_iso), R337 (A2, b03_iso_m), R423 / R453 (docks, b04_iso x2). U502 PAC1954 (VQFN-16 3 x 3) + C507 in b03_bar next to U501. By area every box still fits (`calcs/charge_sense.md` 6: box / sum 1.80, 1.59, 3.08): floorplan not re-run.
 - Each shunt sits in line with its cell's CHG_BUS stub (8.5 A copper, 1.9 mm) and the charge FET source; the stub is cut by the shunt, nothing else joins the two sides.
 - Kelvin: each SENSE+ / SENSE- pair leaves from the inner pad edges of its own shunt (WSLP p.2, PAC p.22) and runs as a differential pair on inner 2 to U502; up to 1 k of trace allowed (p.6). The four SENSE+ pins are all on CHG_BUS in the netlist: route each from its own shunt pad, never from the CHG_BUS pour (no net-tie in the netlist; a DRC cannot catch it: review item).
+
+## D-045 (3 Dec 2026): panels back in series, PV loop width
+- The D-043 PV fault-loop row (12 A, J201 - F201 - D201, 3.0 mm one layer / 1.2 mm per side doubled) is withdrawn (`calcs/bus_widths_v7.md` re-run): the series string's Isc is 6 A, under the 7.4 A PV running row that the floorplan already carries. Nothing to widen; V16b was never widened for D-043, so the floorplan stands as drawn.
+- Silkscreen at J201: "PV SERIES STRING, 60 V MAX" (same text on the bulkhead label).

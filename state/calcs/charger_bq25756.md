@@ -2,7 +2,11 @@
 
 Constants are from `state/datasheets/bq25756.md` (section and datasheet page in the script comments). Choices marked PROPOSAL go to Gate 1.
 
-## Changes in this revision (2026-12-03, D-044: per-pack charge sense)
+## Changes in this revision (2026-12-03, D-045: panels back in SERIES)
+
+1. **Owner, 3 Dec 2026: the panels are wired in SERIES** (they hang in trees with a long 10 AWG run to the box). Section 4b is the netlist again (R108 63.4 k, R109 24.3 k + R161 300 R, 0.1 %); 4c (parallel) is history. Section 3 and section 6 re-run for the series string (36 V Vmp, 52 V cold Voc, 6 A Isc, ASSUMED) at the D-044 ceiling (7.50 A, top 7.80 A). Cable: `calcs/pv_cable.md`.
+
+## Earlier revision (2026-12-03, D-044: per-pack charge sense)
 
 1. **Section 2:** the D-039 3.00 A total rule is SUPERSEDED. Each pack charge path now has a 5 mohm shunt read by a PAC1954 (U502); the Pi holds every pack at its own limit by measurement and may raise ICHG_REG to **7.50 A** (top 7.80 A, under the 8.03 A rows every part is already checked at). Safe total with no measurement 2.80 A. Numbers: `calcs/charge_sense.md`. 2. **Pack identities (owner, 3 Dec 2026):** A1 / A2 are LF-H1P6S4R2WRH-V1 (2.25 A standard / 3.45 A maximum), the docks are PR-CU-R567 (1.32 / 3.3 A). Section 7 was written with the names the other way round; its tables are kept as history and its conclusion (the 2.2 A pin is under both maxima even with all of it in one pack) holds either way. Nothing else changed.
 
@@ -67,7 +71,7 @@ With RAC_SNS = 5 mohm, KILIM scales to 19.2 / 20.0 / 20.8 A x kohm (datasheet p.
 Target about 7 A, at or below 80% of the 10 A PV fuse (8 A) and of the PV header's derated 8 A.
 
 - RILIM = 2.87 k 1% gives 6.62 / 6.97 / 7.32 A. Max 7.32 A vs 8 A: OK.
-- **D-043, panels in parallel (Isc about 12 A, ASSUMED):** the limit is now below the array's current, which no longer matters: the charger output is held at 3.00 A (top 3.18 A, D-039), so the input needs 2.77 A at the 18 V Vmp into 14.6 V (buck, 93% ASSUMED) and at most **4.34 A** at the lowest input-regulation floor of section 4c (11.89 V, boost, 90% ASSUMED) [calc]. Min 6.62 A against that: OK, never binds. It binds only if firmware breaks the 3.00 A rule, which is what it is for. Window for the rule check: 4.34 to 8.0 A. Kept at 2.87 k (agent's pick, D-043).
+- **D-045, series string (Isc about 6 A, ASSUMED):** min 6.62 A is above the string's Isc, so the limit never fights MPPT: OK. At the D-044 ceiling (7.50 A, top 7.8 A) the input needs 3.40 A at the 36 V Vmp into 14.6 V (buck, 93% ASSUMED) [calc]: the sun, not the limit, is what binds. The limit can bind only near the input-regulation floor of section 4b (15 V, a half-shaded string), where the string cannot give more than its Isc anyway. Window for the rule check: the string Isc 6.0 to 8.0 A (restored). Kept at 2.87 k (agent's pick).
 - RAC_SNS dissipation at 7.3 A: 0.27 W.
 - Never pull this pin above 3.7 V: that forces HIZ (datasheet p.10).
 
@@ -114,10 +118,10 @@ PWR-001 wants ACOV above the cold Voc (51.64 V, design 52 V) and below the TVS s
 
 - With 0.1 % resistors the ACOV minimum stays above the 51.64 V cold Voc and the maximum under 54 V. With 1 % resistors it does not: the minimum falls below the cold Voc, which would lock the charger out on the coldest mornings.
 - The margin between cold Voc and the ACOV minimum is about 0.5 V. If the real panel's temperature coefficient is worse than the assumed -0.35 %/C the charger stops at dawn on the coldest days until the string voltage sags under load. This is the price of the lower TVS; it only bites in the Dallas burn-in case, not at Salonga (47.6 V).
-- `state/intent/B01_charger.yaml` carried these values from D-016 F4 until D-043 (R107 1 M, R108 63.4 k, R3 = R109 + R161). **Superseded by 4c.**
+- `state/intent/B01_charger.yaml` carries these values since D-016 F4 (R107 1 M, R108 63.4 k, R3 = R109 + R161); D-043 replaced them for parallel panels and **D-045 (3 Dec 2026, owner: series) restores them**: these are the netlist values again. Re-checked for D-045: cold Voc 51.64 V (design 52 V, `pv_cold_voc.md`) against the ACOV minimum 52.26 V, the TVS stand-off 54 V against the maximum 53.45 V: PASS, with the 0.5 V margin above.
 - **V7 calcs (3 Dec 2026): R3 as a stocked pair.** The single 24.6 k 0.1 % part has 15 in stock at JLC (live lookup 3 Dec 2026); no other 24.6 k 0.1 % part is stocked (TNPW060324K6BEEA listed, no stock). R3 = 24.3 k (RT0603BRD0724K3L, C136968, stock 23715) + 300 ohm (RT0603BRD07300RL, C705763, stock 6169), both 0.1 %: sum 24.6 k, exactly the E192 value. Worst case both parts +0.1 % (or both -0.1 %) moves the sum by +/-0.1 %, the figure the 0.1 % row above already carries, so the ACOV window is unchanged. Rejected: a single stocked E192 value for R3 with R2 re-cut (24.3 k or 24.9 k): R1 stays 1 M, so moving R3 moves ACUV by about 2 V either way (15.8 V or 11.9 V instead of 13.6 V) to keep ACOV centred.
 
-### 4c. Panels in parallel (D-043, 3 Dec 2026): the values in the netlist
+### 4c. HISTORY: panels in parallel (D-043, superseded by D-045 on 3 Dec 2026; not the netlist)
 
 Owner instruction: the two panels are wired in parallel. Window for ACOV (PWR-001): above the cold Voc 25.82 V (`pv_cold_voc.md`, 23 V panel ASSUMED) and below the new TVS stand-off 33 V (`pv_input.md` section 2). Target for ACUV: low enough that the input-regulation floor (1.1 x ACUV) sits under a hot panel's Vmp. R1 stays 1 M 0.1 %; R2 and R3 are stocked 0.1 % Yageo RT parts (live JLC lookup 3 Dec 2026).
 
@@ -166,31 +170,29 @@ RFSW = 133 k 1% gives 250 kHz (212 to 288 kHz), the value in TI's solar referenc
 
 Buck-mode ripple (eq. 12): dI = VBAT x (1 - VBAT / VAC) / (fSW x L). Boost-mode (VAC below VBAT): dI = VAC x (1 - VAC / VBAT) / (fSW x L).
 
-**D-043 (panels in parallel):** the window is now the ACUV cut-off (10.89 V) to the ACOV maximum (29.66 V), section 4c; the 36 to 58 V series rows are in git history. Two output states: the 3.00 A firmware ceiling (top 3.18 A, D-039) and the 8 A capability that only a firmware breaking that rule reaches. In boost the inductor carries the input current, capped by the input limit (section 3, 7.32 A max).
+**D-045 (series string again):** the window is the ACUV cut-off (13.54 V) to the ACOV maximum (53.45 V), section 4b; the parallel rows of D-043 are in git history. Two output states: the D-044 firmware ceiling (7.50 A, top 7.8 A) and the 8 A capability. In normal sun the converter only bucks (Vmp 36 V); it nears the battery only with one panel bypassed (Vmp about 18 V).
 
 | VAC (V) | VBAT (V) | Mode | Output (A) | fSW (kHz) | Ripple p-p (A) | Inductor DC (A) | Peak (A) |
 |---|---|---|---|---|---|---|---|
-| 29.66 | 14.6 | buck | 3.18 | 212 (slowest) | 3.50 | 3.18 | 4.93 |
-| 29.66 | 14.6 | buck | 8.00 | 212 (slowest) | 3.50 | 8.00 | 9.75 |
-| 25.82 | 14.6 | buck | 3.18 | 212 (slowest) | 2.99 | 3.18 | 4.68 |
-| 25.82 | 14.6 | buck | 8.00 | 212 (slowest) | 2.99 | 8.00 | 9.50 |
-| 18.00 | 13.0 | buck | 3.18 | 212 (slowest) | 1.70 | 3.18 | 4.03 |
-| 18.00 | 13.0 | buck | 8.00 | 212 (slowest) | 1.70 | 8.00 | 8.85 |
-| 18.00 | 14.6 | buck | 3.18 | 212 (slowest) | 1.30 | 3.18 | 3.83 |
+| 53.45 | 14.6 | buck | 7.80 | 212 (slowest) | 5.01 | 7.80 | 10.30 |
+| 53.45 | 14.6 | buck | 8.00 | 212 (slowest) | 5.01 | 8.00 | 10.50 |
+| 52.00 | 14.6 | buck | 7.80 | 212 (slowest) | 4.95 | 7.80 | 10.28 |
+| 52.00 | 14.6 | buck | 8.00 | 212 (slowest) | 4.95 | 8.00 | 10.48 |
+| 36.00 | 13.0 | buck | 7.80 | 212 (slowest) | 3.92 | 7.80 | 9.76 |
+| 36.00 | 13.0 | buck | 8.00 | 212 (slowest) | 3.92 | 8.00 | 9.96 |
+| 36.00 | 14.6 | buck | 7.80 | 212 (slowest) | 4.09 | 7.80 | 9.85 |
+| 36.00 | 14.6 | buck | 8.00 | 212 (slowest) | 4.09 | 8.00 | 10.05 |
+| 18.00 | 14.6 | buck | 7.80 | 212 (slowest) | 1.30 | 7.80 | 8.45 |
 | 18.00 | 14.6 | buck | 8.00 | 212 (slowest) | 1.30 | 8.00 | 8.65 |
-| 15.00 | 9.2 | buck | 3.18 | 212 (slowest) | 1.68 | 3.18 | 4.02 |
+| 15.00 | 9.2 | buck | 7.80 | 212 (slowest) | 1.68 | 7.80 | 8.64 |
 | 15.00 | 9.2 | buck | 8.00 | 212 (slowest) | 1.68 | 8.00 | 8.84 |
-| 14.00 | 14.6 | boost | 3.18 | 212 (slowest) | 0.27 | 3.32 | 3.45 |
-| 14.00 | 14.6 | boost (input limit) | 8.00 | 212 (slowest) | 0.27 | 7.32 | 7.46 |
-| 11.91 | 14.6 | boost | 3.18 | 212 (slowest) | 1.04 | 3.90 | 4.42 |
-| 11.91 | 14.6 | boost (input limit) | 8.00 | 212 (slowest) | 1.04 | 7.32 | 7.84 |
-| 10.89 | 14.6 | boost | 3.18 | 212 (slowest) | 1.31 | 4.26 | 4.92 |
-| 10.89 | 14.6 | boost (input limit) | 8.00 | 212 (slowest) | 1.31 | 7.32 | 7.97 |
-| 10.89 | 13.0 | boost | 3.18 | 212 (slowest) | 0.83 | 3.80 | 4.21 |
-| 10.89 | 13.0 | boost (input limit) | 8.00 | 212 (slowest) | 0.83 | 7.32 | 7.74 |
+| 14.81 | 14.6 | buck | 7.80 | 212 (slowest) | 0.10 | 7.80 | 7.85 |
+| 14.81 | 14.6 | buck | 8.00 | 212 (slowest) | 0.10 | 8.00 | 8.05 |
+| 13.54 | 14.6 | boost (input limit) | 7.80 | 212 (slowest) | 0.46 | 7.32 | 7.55 |
+| 13.54 | 14.6 | boost (input limit) | 8.00 | 212 (slowest) | 0.46 | 7.32 | 7.55 |
 
-- Worst peak 9.7 A (8 A capability) and 4.9 A at the 3.00 A ceiling, at the slowest switching frequency. Required saturation current at 1.25 x: **12.2 A** (PWR-015); it was 13.2 A with the series string (58 V row). L101 SRP1265A-100M, Isat 15.5 A, Irms 10 A (`B01_charger.yaml`): 79 % of Isat at the 1.25 x figure.
-- FET current: in boost the buck high-side FET Q101 is on all the time and carries the input current: at most the 7.32 A input limit, 0.62 W at 125 C RDS(on) (`bsc070n10ls5.md` p.4, p.8) [calc]; at the 3.00 A ceiling at most 4.34 A, 0.22 W. Q103 / Q104 switch. Gate-drive budget (`bsc070n10ls5.md` concern 1, PREGN = (VAC - 5 V) x QG x fSW): at 29.7 V and 288 kHz with max QG 80 nC it is 0.57 W against 1 W (was over by 8 to 22 % at 52 to 58 V) [calc].
+- Worst peak 10.5 A (8 A capability) and 10.3 A at the D-044 ceiling, at the slowest switching frequency. Required saturation current at 1.25 x: **13.1 A** (PWR-015). L101 SRP1265A-100M, Isat 15.5 A, Irms 10 A (`B01_charger.yaml`): 85 % of Isat at the 1.25 x figure.
+- FET current (buck): Q101 carries the input current, 3.40 A at the ceiling and 36 V, 0.07 W conduction at 125 C RDS(on) and about 50 % duty [calc]; thermal.md's 36 V / 8.03 A rows (all 'ok') bound it. Gate-drive budget (`bsc070n10ls5.md` concern 1, PREGN = (VAC - 5 V) x QG x fSW, four FETs counted): at the 36 V Vmp, 288 kHz, max QG 80 nC 0.71 W against 1 W; at the 52 V cold Voc 1.08 W and at the 53.45 V ACOV maximum 1.12 W: **over by up to 12 % on the worst stack (max QG, max fSW, cold dawn)**, inside at typical QG (0.75 W at 52 V, 250 kHz). The series-string concern of `bsc070n10ls5.md` 11.1 is back with D-045 (it closed under D-043) [calc].
 - L/DCR window for 10 uH: DCR between 7.9 and 60 mohm.
 - Candidate from the EVM family in stock: IHLP6767GZER100M11 (listing: 10 uH, 8.89 mohm, 17 A / 19 A). Its datasheet file is still to be written; listing numbers are not evidence. 8.89 mohm gives L/DCR = 1.12, inside the window.
 - Part height for this 17 mm inductor family must be checked against the 8.0 mm limit agreed with CAD.

@@ -46,7 +46,8 @@ VOC_COLD_PAR = 25.82               # V, calcs/pv_cold_voc.md (23 V panel at -10 
 VMP_PAR, ISC_PAR = 18.0, 12.0      # V, A: about 18 V Vmp, about 12 A Isc for the pair
 VMP_HOT_PAR = (14.0, 15.8)         # V, hot Vmp range, pv_config.md section 1 (coefficient and cell temperature ASSUMED)
 TVS_VRWM_PAR = 33.0                # V, D201 5.0SMDJ33CA stand-off (5.0smdj_brightking p.3; calcs/pv_input.md section 2)
-I_CEIL_TOP = 3.18                  # A, the 3.00 A firmware ceiling at the top of tolerance (DECISIONS D-039)
+I_CEIL_TOP = 7.80                  # A, D-044: the 7.50 A firmware total ceiling at the top of tolerance (charge_sense.md section 4; was 3.18 A, D-039)
+VMP_SER, IMP_SER, ISC_SER = 36.0, 5.5, 6.0   # D-045: series string, owner's round figures, ASSUMED (pv_config.md section 0)
 ETA_BUCK_A, ETA_BOOST_A = 0.93, 0.90   # ASSUMED charger efficiency at 3 A (thermal.md has 95.2 / 93.5 % at 18 V, 8 A; nothing for boost)
 NTC_R25, NTC_B = 10e3, 3380.0      # old BOM "10 k B3380 NTC on a lead" (dome_cad/bom/bom.json:1626). ASSUMED part.
 T_COLD, T_HOT = 0.0, 45.0          # SPEC 1.5: no charge below 0 C or above 45 C
@@ -54,7 +55,9 @@ T_COLD, T_HOT = 0.0, 45.0          # SPEC 1.5: no charge below 0 C or above 45 C
 P("# B1 charger (BQ25756) programming resistors\n")
 P("Constants are from `state/datasheets/bq25756.md` (section and datasheet page in the script comments). "
   "Choices marked PROPOSAL go to Gate 1.\n")
-P("## Changes in this revision (2026-12-03, D-044: per-pack charge sense)\n")
+P("## Changes in this revision (2026-12-03, D-045: panels back in SERIES)\n")
+P("1. **Owner, 3 Dec 2026: the panels are wired in SERIES** (they hang in trees with a long 10 AWG run to the box). Section 4b is the netlist again (R108 63.4 k, R109 24.3 k + R161 300 R, 0.1 %); 4c (parallel) is history. Section 3 and section 6 re-run for the series string (36 V Vmp, 52 V cold Voc, 6 A Isc, ASSUMED) at the D-044 ceiling (7.50 A, top 7.80 A). Cable: `calcs/pv_cable.md`.\n")
+P("## Earlier revision (2026-12-03, D-044: per-pack charge sense)\n")
 P("1. **Section 2:** the D-039 3.00 A total rule is SUPERSEDED. Each pack charge path now has a 5 mohm shunt read by a PAC1954 (U502); the Pi holds every pack at its own limit by measurement and may raise ICHG_REG to **7.50 A** (top 7.80 A, under the 8.03 A rows every part is already checked at). Safe total with no measurement 2.80 A. Numbers: `calcs/charge_sense.md`. "
   "2. **Pack identities (owner, 3 Dec 2026):** A1 / A2 are LF-H1P6S4R2WRH-V1 (2.25 A standard / 3.45 A maximum), the docks are PR-CU-R567 (1.32 / 3.3 A). Section 7 was written with the names the other way round; its tables are kept as history and its conclusion (the 2.2 A pin is under both maxima even with all of it in one pack) holds either way. Nothing else changed.\n")
 P("## Earlier revision (2026-12-03, D-043: panels in parallel)\n")
@@ -147,10 +150,10 @@ lim = (k[0] / (rl * 1.01) * 1e3, k[1] / rl * 1e3, k[2] / (rl * 0.99) * 1e3)
 P(f"Target about {i_target:.0f} A, at or below 80% of the {PV_FUSE:.0f} A PV fuse ({0.8*PV_FUSE:.0f} A) and of the PV header's derated 8 A.\n")
 P(f"- RILIM = {fmt(rl)} 1% gives {lim[0]:.2f} / {lim[1]:.2f} / {lim[2]:.2f} A. "
   f"Max {lim[2]:.2f} A vs 8 A: {'OK' if lim[2] <= 8 else 'OVER'}.")
-i_in_vmp = I_CEIL_TOP * VBAT_RANGE[1] / (VMP_PAR * ETA_BUCK_A)
-P(f"- **D-043, panels in parallel (Isc about {ISC_PAR:.0f} A, ASSUMED):** the limit is now below the array's current, which no longer matters: the charger output is held at 3.00 A (top {I_CEIL_TOP} A, D-039), "
-  f"so the input needs {i_in_vmp:.2f} A at the {VMP_PAR:.0f} V Vmp into 14.6 V (buck, {ETA_BUCK_A:.0%} ASSUMED) and at most **{I_IN_FLOOR:.2f} A** at the lowest input-regulation floor of section 4c ({FLOOR_MIN:.2f} V, boost, {ETA_BOOST_A:.0%} ASSUMED) [calc]. "
-  f"Min {lim[0]:.2f} A against that: {'OK, never binds' if lim[0] >= I_IN_FLOOR else 'BINDS'}. It binds only if firmware breaks the 3.00 A rule, which is what it is for. Window for the rule check: {I_IN_FLOOR:.2f} to 8.0 A. Kept at 2.87 k (agent's pick, D-043).")
+i_in_vmp = I_CEIL_TOP * VBAT_RANGE[1] / (VMP_SER * ETA_BUCK_A)
+P(f"- **D-045, series string (Isc about {ISC_SER:.0f} A, ASSUMED):** min {lim[0]:.2f} A is above the string's Isc, so the limit never fights MPPT: {'OK' if lim[0] >= ISC_SER else 'LIMITS THE PANEL'}. "
+  f"At the D-044 ceiling (7.50 A, top {I_CEIL_TOP} A) the input needs {i_in_vmp:.2f} A at the {VMP_SER:.0f} V Vmp into 14.6 V (buck, {ETA_BUCK_A:.0%} ASSUMED) [calc]: the sun, not the limit, is what binds. "
+  "The limit can bind only near the input-regulation floor of section 4b (15 V, a half-shaded string), where the string cannot give more than its Isc anyway. Window for the rule check: the string Isc 6.0 to 8.0 A (restored). Kept at 2.87 k (agent's pick).")
 P(f"- RAC_SNS dissipation at {lim[2]:.1f} A: {lim[2]**2*RAC_SNS:.2f} W.")
 P("- Never pull this pin above 3.7 V: that forces HIZ (datasheet p.10).\n")
 
@@ -214,14 +217,14 @@ P(f"| ACUV, charging stops below (V) | {uvb[0]:.2f} | {uvb[1]:.2f} | {uvb[2]:.2f
 P(f"| Input-regulation floor, no firmware (V) | {dpb[0]:.2f} | {dpb[1]:.2f} | {dpb[2]:.2f} |")
 P("\n- With 0.1 % resistors the ACOV minimum stays above the 51.64 V cold Voc and the maximum under 54 V. With 1 % resistors it does not: the minimum falls below the cold Voc, which would lock the charger out on the coldest mornings.")
 P("- The margin between cold Voc and the ACOV minimum is about 0.5 V. If the real panel's temperature coefficient is worse than the assumed -0.35 %/C the charger stops at dawn on the coldest days until the string voltage sags under load. This is the price of the lower TVS; it only bites in the Dallas burn-in case, not at Salonga (47.6 V).")
-P("- `state/intent/B01_charger.yaml` carried these values from D-016 F4 until D-043 (R107 1 M, R108 63.4 k, R3 = R109 + R161). **Superseded by 4c.**")
+P("- `state/intent/B01_charger.yaml` carries these values since D-016 F4 (R107 1 M, R108 63.4 k, R3 = R109 + R161); D-043 replaced them for parallel panels and **D-045 (3 Dec 2026, owner: series) restores them**: these are the netlist values again. Re-checked for D-045: cold Voc 51.64 V (design 52 V, `pv_cold_voc.md`) against the ACOV minimum 52.26 V, the TVS stand-off 54 V against the maximum 53.45 V: PASS, with the 0.5 V margin above.")
 P(f"- **V7 calcs (3 Dec 2026): R3 as a stocked pair.** The single 24.6 k 0.1 % part has 15 in stock at JLC (live lookup 3 Dec 2026); no other 24.6 k 0.1 % part is stocked (TNPW060324K6BEEA listed, no stock). "
   f"R3 = {fmt(R3_PAIR[0])} (RT0603BRD0724K3L, C136968, stock 23715) + {fmt(R3_PAIR[1])} (RT0603BRD07300RL, C705763, stock 6169), both 0.1 %: sum {fmt(sum(R3_PAIR))}, exactly the E192 value. "
   "Worst case both parts +0.1 % (or both -0.1 %) moves the sum by +/-0.1 %, the figure the 0.1 % row above already carries, so the ACOV window is unchanged. "
   "Rejected: a single stocked E192 value for R3 with R2 re-cut (24.3 k or 24.9 k): R1 stays 1 M, so moving R3 moves ACUV by about 2 V either way (15.8 V or 11.9 V instead of 13.6 V) to keep ACOV centred.\n")
 
 # ---------------------------------------------------------------- 4c. panels in parallel (D-043): the netlist values
-P("### 4c. Panels in parallel (D-043, 3 Dec 2026): the values in the netlist\n")
+P("### 4c. HISTORY: panels in parallel (D-043, superseded by D-045 on 3 Dec 2026; not the netlist)\n")
 P(f"Owner instruction: the two panels are wired in parallel. Window for ACOV (PWR-001): above the cold Voc {VOC_COLD_PAR} V (`pv_cold_voc.md`, 23 V panel ASSUMED) and below the new TVS stand-off {TVS_VRWM_PAR:.0f} V (`pv_input.md` section 2). "
   "Target for ACUV: low enough that the input-regulation floor (1.1 x ACUV) sits under a hot panel's Vmp. R1 stays 1 M 0.1 %; R2 and R3 are stocked 0.1 % Yageo RT parts (live JLC lookup 3 Dec 2026).\n")
 P("| Resistor | Value | Part, stock |\n|---|---|---|")
@@ -290,11 +293,11 @@ P("## 6. Switching frequency and inductor (PWR-015)\n")
 P(f"RFSW = {fmt(RFSW)} 1% gives 250 kHz (212 to 288 kHz), the value in TI's solar reference and on the EVM.\n")
 L = 10e-6
 P("Buck-mode ripple (eq. 12): dI = VBAT x (1 - VBAT / VAC) / (fSW x L). Boost-mode (VAC below VBAT): dI = VAC x (1 - VAC / VBAT) / (fSW x L).\n")
-P("**D-043 (panels in parallel):** the window is now the ACUV cut-off (10.89 V) to the ACOV maximum (29.66 V), section 4c; the 36 to 58 V series rows are in git history. "
-  "Two output states: the 3.00 A firmware ceiling (top 3.18 A, D-039) and the 8 A capability that only a firmware breaking that rule reaches. In boost the inductor carries the input current, capped by the input limit (section 3, 7.32 A max).\n")
+P("**D-045 (series string again):** the window is the ACUV cut-off (13.54 V) to the ACOV maximum (53.45 V), section 4b; the parallel rows of D-043 are in git history. "
+  f"Two output states: the D-044 firmware ceiling (7.50 A, top {I_CEIL_TOP} A) and the 8 A capability. In normal sun the converter only bucks (Vmp 36 V); it nears the battery only with one panel bypassed (Vmp about 18 V).\n")
 P("| VAC (V) | VBAT (V) | Mode | Output (A) | fSW (kHz) | Ripple p-p (A) | Inductor DC (A) | Peak (A) |\n|---|---|---|---|---|---|---|---|")
 worst = worst3 = 0
-for vac, vb in ((29.66, 14.6), (VOC_COLD_PAR, 14.6), (VMP_PAR, 13.0), (VMP_PAR, 14.6), (15.0, 9.2), (14.0, 14.6), (11.91, 14.6), (10.89, 14.6), (10.89, 13.0)):
+for vac, vb in ((53.45, 14.6), (VOC_COLD, 14.6), (VMP_SER, 13.0), (VMP_SER, 14.6), (18.0, 14.6), (15.0, 9.2), (14.81, 14.6), (13.54, 14.6)):
     for iout in (I_CEIL_TOP, I_CEILING):
         f = FSW_TOL[0]
         if vac > vb:
@@ -307,11 +310,12 @@ for vac, vb in ((29.66, 14.6), (VOC_COLD_PAR, 14.6), (VMP_PAR, 13.0), (VMP_PAR, 
             worst3 = max(worst3, pk)
         P(f"| {vac:.2f} | {vb:.1f} | {mode} | {iout:.2f} | {f/1e3:.0f} (slowest) | {rip:.2f} | {idc:.2f} | {pk:.2f} |")
 P("")
-P(f"- Worst peak {worst:.1f} A (8 A capability) and {worst3:.1f} A at the 3.00 A ceiling, at the slowest switching frequency. Required saturation current at 1.25 x: **{1.25*worst:.1f} A** (PWR-015); it was 13.2 A with the series string (58 V row). "
+P(f"- Worst peak {worst:.1f} A (8 A capability) and {worst3:.1f} A at the D-044 ceiling, at the slowest switching frequency. Required saturation current at 1.25 x: **{1.25*worst:.1f} A** (PWR-015). "
   f"L101 SRP1265A-100M, Isat 15.5 A, Irms 10 A (`B01_charger.yaml`): {1.25*worst/15.5*100:.0f} % of Isat at the 1.25 x figure.")
-P(f"- FET current: in boost the buck high-side FET Q101 is on all the time and carries the input current: at most the 7.32 A input limit, {7.32**2*0.0070*1.65:.2f} W at 125 C RDS(on) (`bsc070n10ls5.md` p.4, p.8) [calc]; at the 3.00 A ceiling at most {I_IN_FLOOR:.2f} A, {I_IN_FLOOR**2*0.0070*1.65:.2f} W. Q103 / Q104 switch. "
-  "Gate-drive budget (`bsc070n10ls5.md` concern 1, PREGN = (VAC - 5 V) x QG x fSW): at 29.7 V and 288 kHz with max QG 80 nC it is "
-  f"{(29.66-5)*80e-9*288e3:.2f} W against 1 W (was over by 8 to 22 % at 52 to 58 V) [calc].")
+i_in_ceiling = I_CEIL_TOP * VBAT_RANGE[1] / (VMP_SER * ETA_BUCK_A)
+P(f"- FET current (buck): Q101 carries the input current, {i_in_ceiling:.2f} A at the ceiling and 36 V, {i_in_ceiling**2*0.0070*1.65*0.5:.2f} W conduction at 125 C RDS(on) and about 50 % duty [calc]; thermal.md's 36 V / 8.03 A rows (all 'ok') bound it. "
+  "Gate-drive budget (`bsc070n10ls5.md` concern 1, PREGN = (VAC - 5 V) x QG x fSW, four FETs counted): at the 36 V Vmp, 288 kHz, max QG 80 nC "
+  f"{(36-5)*80e-9*288e3:.2f} W against 1 W; at the 52 V cold Voc {(52-5)*80e-9*288e3:.2f} W and at the 53.45 V ACOV maximum {(53.45-5)*80e-9*288e3:.2f} W: **over by up to {((53.45-5)*80e-9*288e3-1)*100:.0f} % on the worst stack (max QG, max fSW, cold dawn)**, inside at typical QG ({(52-5)*64e-9*250e3:.2f} W at 52 V, 250 kHz). The series-string concern of `bsc070n10ls5.md` 11.1 is back with D-045 (it closed under D-043) [calc].")
 P(f"- L/DCR window for 10 uH: DCR between {L*1e6/L_OVER_DCR[1]:.1f} and {min(L*1e6/L_OVER_DCR[0], 60):.0f} mohm.")
 P("- Candidate from the EVM family in stock: IHLP6767GZER100M11 (listing: 10 uH, 8.89 mohm, 17 A / 19 A). Its datasheet "
   "file is still to be written; listing numbers are not evidence. 8.89 mohm gives L/DCR = 1.12, inside the window.")

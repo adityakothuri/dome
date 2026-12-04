@@ -59,7 +59,7 @@ Rule: the TRUE path current, worst case over the budget, stays at or under 90% o
 
 **Total ceiling with the loop running: ICHG_REG <= 7.50 A**, top 7.50 x 1.03 (+/-3 % at 5 A and at 15 A, p.8) x 1.01 = 7.80 A [calc], under the 8.03 A at which every charger FET, inductor, ideal-diode FET and copper row is already computed (`thermal.md` lines 26 to 45: all 'ok'; CHG_BUS and the dock middle nodes typed 8.5 A; `bus_widths_v7.md`). No width, part or thermal row changes. Rejected: 8.00 A (top 8.32 A, over the 8.03 A rows: would need thermal.md and the widths re-run for 0.5 A that only 5 PSH or more can use).
 - Sum of the four thresholds 11.70 A > 7.50 A: with all four packs taking charge the charger, not a pack, is the limit. With the A pair alone (docks off or empty) the loop holds about 2 x 3.00 = 6.00 A.
-- Input side (panels in parallel, D-043 as of this file): at 7.50 A out the charger needs about 7.5 x 14.6 / (18 x 0.93) = 6.54 A at the 18 V Vmp [calc], over the 6.62 A minimum input limit (R117): the input limit binds first, around 7.6 A out at 14.6 V. With a series string (D-045, to follow) the input current halves. Either way it is a hardware limit, not a hazard.
+- Input side (D-045: panels in SERIES, 36 V Vmp, 6 A Isc, ASSUMED): at 7.80 A out (top) and 14.6 V the charger needs about 3.40 A at the 36 V Vmp [calc], half the string's Isc and far under the 6.62 A minimum input limit (R117): the sun, not a limit, is what binds. Under D-043 (parallel, 18 V) it would have been 6.54 A, near the input limit.
 
 ## 5. Firmware loop (Pi), what it guarantees and what it does not
 

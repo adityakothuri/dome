@@ -50,7 +50,7 @@ Nets of 0.01 A or less (PI_FORCE, AM_PI_VBUS): 0.3 mm track or wider.
 | Pi 5 (load), AudioMoth inside it | TPS56837 valley limit (ILIM-1): load 6.6 to **9.8 A** at the most; output at most 5.245 V | input = 9.8 x 5.245 / (0.94 x 9.36 V) = **5.84 A** on VBAT_SYS | `pi_rail.md` (TPS56837 p.5, p.15; option D band); bus 9.36 V = the buck EN stop at its worst low (`pi_uv_cut.md`, p.5); efficiency below |
 | AudioMoth (load) | TPS2553 IOS max 0.56 A | inside the Pi buck's 9.8 A (fed from +5V_PI) | AM_VBUS note |
 | Small loads on the bank and load bus | none: EN feeds (8 x 10 k at 26 V = 21 mA), R1023, IC supplies | **0.05 A** ASSUMED | [calc] + ASSUMED |
-| Charger (source) | ICHG at the Pi's register ceiling | **7.5 A** into one pack node through its Dc pair; 2.32 A with no firmware; firmware defect 10.4 A (not a design state, section 2.3) | `energy_v6.md`; bq25756.md p.8, p.39 |
+| Charger (source) | ICHG at the Pi's register ceiling | **7.5 A** into one pack node through its Dc pair; 2.32 A with no firmware; firmware defect 20.0 A (not a design state, section 2.3) | `energy_v6.md`; bq25756.md p.8, p.39 |
 | Each pack (source) | its own 10 A 0891010 fuse: 110 % 'holds 100 h minimum' (LPM p.1), re-rated (p.2 [curve]) | caps a pack's share at **11.03 A** (25 C; 10.70 A at 45 C, 10.29 A at 70 C) | `fuses_lowprofile.md` section 2. Pack protections 7 / 7 A are records, NOT ON FILE |
 
 - **Buck efficiency, stated plainly:** `tps56837.md` section 8 (Figure 7-2, p.21) has 96 % at 12 V / 5 A (+/-1 % read), 97 % at 8 V / 5 A, 95 % at 12 V / 8 A; the curve stops at 8 A and has no 9.4 V line. **NOT ON FILE at 9.8 A and 9.36 V.** Used: the lowest heavy-load figure on file (95 % at 8 A) less the 1 % read tolerance = **94 %**. The lowest figure on file at any load is 81 % (at 1 mA, light-load switching): at that figure the Pi input would be 6.78 A and the bank 13.5 A; not used, because it describes a 1 mA load, not a 9.8 A one (owner may rule otherwise).
@@ -118,23 +118,23 @@ Every fitted part with a pin on BAT_BANK, VBAT_SYS. The load sum of 2.2 is the s
 |---|---|---|---|
 | no firmware (ICHG pin, R114) | 2.32 | 2.32 A (its fuse holds to 11.03 A) | inside (27 %) |
 | Pi firmware ceiling (register writes) | 7.50 | 7.50 A (its fuse holds to 11.03 A) | inside (88 %) |
-| firmware defect (ICHG_REG high, pin disabled) | 10.43 | 10.43 A (its fuse holds to 11.03 A) | **OVER** (123 %) |
+| firmware defect (ICHG_REG high, pin disabled) | 20.00 | 11.03 A (its fuse holds to 11.03 A) | **OVER** (235 %) |
 
-- The typed 8.5 A is the removed 8 A pin state (Q106 / R115 not fitted). With no firmware the rail carries at most 2.32 A (NOT VERIFIED); with the Pi's register writes 7.5 A. A firmware defect that clears EN_ICHG_PIN and leaves ICHG_REG high while kicking the watchdog is bounded only by the register range and the input power: 10.4 A (18 V string Vmp is a record, 0.95 efficiency ASSUMED). Whether it is a design case is an owner question.
+- The typed 8.5 A is the removed 8 A pin state (Q106 / R115 not fitted). With no firmware the rail carries at most 2.32 A (NOT VERIFIED); with the Pi's register writes 7.5 A. A firmware defect that clears EN_ICHG_PIN and leaves ICHG_REG high while kicking the watchdog is bounded only by the register range and the input power: 20.0 A (36 V string Vmp is a record, 0.95 efficiency ASSUMED). Whether it is a design case is an owner question.
 
 ### 2.4 Every net whose typed `i` is below what its sources can deliver
 
 | Net | Typed `i` (netlist) | Sources can deliver | Ratio | Case | What bounds it |
 |---|---|---|---|---|---|
-| CHG_BUS | 8.5 A | 10.43 A | **1.227 x: BELOW** | firmware defect | ICHG_REG range and the input limit; with no firmware the pin: see 2.3 |
-| P1_DC_MID | 8.5 A | 10.43 A | **1.227 x: BELOW** | firmware defect, all of it into dock 1 | as CHG_BUS; the LM74800 blocks the other way (lm7480.md section 3) |
-| A1_CHG_IN | 8.5 A | 10.43 A | **1.227 x: BELOW** | firmware defect, all of it into pack A1 | D-044: as CHG_BUS, behind the shunt R317 |
-| A2_CHG_IN | 8.5 A | 10.43 A | **1.227 x: BELOW** | firmware defect, all of it into pack A2 | D-044: as CHG_BUS, behind R337 |
-| P1_CHG_IN | 8.5 A | 10.43 A | **1.227 x: BELOW** | firmware defect, all of it into dock 1 | D-044: as CHG_BUS, behind R423 |
-| P2_CHG_IN | 8.5 A | 10.43 A | **1.227 x: BELOW** | firmware defect, all of it into dock 2 | D-044: as CHG_BUS, behind R453 |
-| P2_DC_MID | 8.5 A | 10.43 A | **1.227 x: BELOW** | same, dock 2 | same |
-| CHG_OUT | 8.5 A | 10.43 A | **1.227 x: BELOW** | firmware defect | same |
-| CHG_BAT | 8.5 A | 10.43 A | **1.227 x: BELOW** | firmware defect | same |
+| CHG_BUS | 8.5 A | 20.00 A | **2.353 x: BELOW** | firmware defect | ICHG_REG range and the input limit; with no firmware the pin: see 2.3 |
+| P1_DC_MID | 8.5 A | 20.00 A | **2.353 x: BELOW** | firmware defect, all of it into dock 1 | as CHG_BUS; the LM74800 blocks the other way (lm7480.md section 3) |
+| A1_CHG_IN | 8.5 A | 20.00 A | **2.353 x: BELOW** | firmware defect, all of it into pack A1 | D-044: as CHG_BUS, behind the shunt R317 |
+| A2_CHG_IN | 8.5 A | 20.00 A | **2.353 x: BELOW** | firmware defect, all of it into pack A2 | D-044: as CHG_BUS, behind R337 |
+| P1_CHG_IN | 8.5 A | 20.00 A | **2.353 x: BELOW** | firmware defect, all of it into dock 1 | D-044: as CHG_BUS, behind R423 |
+| P2_CHG_IN | 8.5 A | 20.00 A | **2.353 x: BELOW** | firmware defect, all of it into dock 2 | D-044: as CHG_BUS, behind R453 |
+| P2_DC_MID | 8.5 A | 20.00 A | **2.353 x: BELOW** | same, dock 2 | same |
+| CHG_OUT | 8.5 A | 20.00 A | **2.353 x: BELOW** | firmware defect | same |
+| CHG_BAT | 8.5 A | 20.00 A | **2.353 x: BELOW** | firmware defect | same |
 
 **9 nets flagged** (plus CHG_SW1 / CHG_SW2, 8.2 A rms typed: they carry about the output current in buck mode, so the firmware-defect case puts them over as well; not counted, no rms figure computed here). Not flagged: SL_VIN / SL_OUT (typed at the switch's curve-3 for-ever ceiling 6.7 A; above it the I2t trip ends the overload in seconds and the OCT at 8.6 to 20 A in microseconds), AM_VBUS (typed at its limit), the small rails.
 
@@ -166,7 +166,7 @@ Nothing between BAT_BANK and the load limiters limits current: R501 is a 1 mohm 
 | Fault on the bus, night, every pack held under its fuse, 25 C | 11.03 | 0 | **44.1 A** | 350 % |
 | the same, 25 C, daylight, charger no firmware (ICHG pin, R114) | 11.03 | 2.32 | **46.4 A** | 369 % |
 | the same, 25 C, daylight, charger Pi firmware ceiling (register writes) | 11.03 | 7.50 | **51.6 A** | 410 % |
-| the same, 25 C, daylight, charger firmware defect (ICHG_REG high, pin disabled) | 11.03 | 10.43 | **54.5 A** | 433 % |
+| the same, 25 C, daylight, charger firmware defect (ICHG_REG high, pin disabled) | 11.03 | 20.00 | **64.1 A** | 509 % |
 
 - **Residual risk, one line (owner exception):** a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip (44.1 A at night, 51.6 A in daylight, 25 C), and the copper is typed for 12.6 A; the only cure in hardware is a limiter in the bus (a fuse or eFuse between BAT_BANK and the loads), a new part. **Owner / PRT-020.**
 
@@ -174,7 +174,7 @@ Nothing between BAT_BANK and the load limiters limits current: R501 is a 1 mohm 
 - **V6f: BAT_BANK and VBAT_SYS (V7: VLOAD and HUB_LD_SRC merged into VBAT_SYS) are typed 12.6 A, GND 12.6 A** (V6e 52.2 A, V6d 15 / 12 A): every load at its own limiter at once (dish 6.7 A, Pi buck input 5.84 A, small 0.05 A). Bank copper 2.0 mm per side at 2 oz, doubled (section 2.5); V6f 4.1 mm at 1 oz; V6e 18 mm per side at 52.2 A.
 - **Pack-side nets:** BATA*_P and P*_PORT typed 11.1 A (the load sum capped at the fuse's 11.03 A hold); PK_A* and P*_PK typed 12.6 A (pack and charger feeding the loads together; V6e 19.1 A).
 - **Pi 5.1 V rail and switch node typed 9.8 A**, the buck's valley-limit maximum (6.6 A at the least): the lowest ILIM setting is already fitted (R1001 10 k, tps56837.md Table 6-1, p.13), so no setting resistor lowers it. Its input on the bus: 5.84 A at 9.36 V (efficiency at 9.8 A NOT ON FILE, section 2.1).
-- **Charger rails stay 8.5 A** (the Pi's register ceiling 7.5 A is inside); the 10 A firmware-defect case is the one flag left on them (owner: firmware rule or a hardware ceiling).
+- **Charger rails stay 8.5 A** (the Pi's register ceiling 7.5 A is inside); the 20 A firmware-defect case is the one flag left on them (owner: firmware rule or a hardware ceiling).
 - **Residual risk:** the resistive bus fault of section 2.6 (44.1 / 51.6 A) is not protected below the fuses' trip: owner exception.
 - **No power net is routed on an inner layer:** inner 1 is GND only and inner 2 small signals (`layer_count.md`, V6g). For scale, 7 A needs about 9 mm on 1 oz inner copper (17 mm on JLC's default 0.5 oz).
 - **V6g: 2 oz outer (D-031) is now the basis of every width above** (about half the 1 oz width). Its price is NOT ON FILE (`layer_count.md` R5).

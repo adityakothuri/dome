@@ -126,8 +126,7 @@ check("Q106 and R115 (the 8 A pin state) are cut from the netlist (V7, D-033)", 
 ICHG_FW = float(grab("state/calcs/energy_v6.md", r"\| Charge ceiling \| ([0-9.]+) A with the Pi's register writes", "the Pi's charge ceiling").group(1))
 ICHG_REG_MAX = 20.0   # A, ICHG_REG range 0.4 to 20 A with 5 mohm RBAT_SNS, POR 20 A (bq25756.md 5.2, p.8, p.39)
 IIN_MAX = float(grab("state/calcs/charger_bq25756.md", r"RILIM = 2\.87 k 1% gives [0-9.]+ / [0-9.]+ / ([0-9.]+) A", "input limit max").group(1))
-VMP = 18.0            # V, array Vmp: D-043 (3 Dec 2026), panels in PARALLEL, owner's figure, ASSUMED (was 36.0 V, the series string)
-PV_ISC = 12.0         # A, array Isc in parallel: owner's figure, ASSUMED (D-043; calcs/pv_input.md section 4)
+VMP = 36.0            # V, string Vmp, record (pv_config.md section 0: two 100 W panels in series, no panel datasheet)
 EFF = 0.95            # ASSUMED converter efficiency at this point (no datasheet curve at 20 A)
 VBAT_LO = 12.0        # V, battery for the bound
 ICHG_DEFECT = min(ICHG_REG_MAX, IIN_MAX * VMP * EFF / VBAT_LO)   # firmware defect: EN_ICHG_PIN cleared, register high, watchdog kicked
@@ -575,11 +574,7 @@ for label, i, _src in rows:
         adv += (f"; **buck output to J1001 at most {PI_PCB_MAX:g} mohm each way** (pi_rail.md 3a assumes it; at 2 oz and 60 C one square is {SQ_2OZ:.3f} mohm, so "
                 f"at most {PI_PCB_MAX / SQ_2OZ:.0f} squares on one layer, {2 * PI_PCB_MAX / SQ_2OZ:.0f} doubled: e.g. 2.3 mm wide and {PI_PCB_MAX / SQ_2OZ * 2.3:.0f} mm long on one layer)")
     BW.append(f"| {label} | {i:g} | {w(width_mm(i, OUTER_T, True))} | {side} | {w(width_mm(i, INNER_T, False))} | {adv} |")
-pv_fault_one = width_mm(PV_ISC, OUTER_T, True)
-pv_fault_side = width_mm(PV_ISC / 2, OUTER_T, True)
-BW.append(f"| **PV fault loop (D-043): PV_CONN_P, PV_NEG and the PV_POS stub from F201.2 to D201.1** (D201 shorted: the panels' Isc, NOT cleared by the 10 A fuse) | {PV_ISC:g} | {w(pv_fault_one)} | {w(pv_fault_side)} | {w(width_mm(PV_ISC, INNER_T, False))} | top pour + bottom copy, via-stitched; **wider than the 7.4 A PV row**: J201.3 / J201.1 to F201 and D201 only; PV_POS past D201 and CHG_VIN stay on the 7.4 A row |")
 BW += ["",
-       f"- **D-043 (panels in parallel): PV width change.** The PV running current is unchanged (input limit 7.32 A, row 'PV input'), but the panels' {PV_ISC:g} A Isc can now flow for hours with D201 shorted, and the fuse is not relied on to open (`pv_input.md` section 4). The short loop J201 - F201 - D201 - J201 is drawn at {w(pv_fault_side)} per side doubled ({w(pv_fault_one)} on one layer) instead of {w(width_mm(7.4 / 2, OUTER_T, True))} / {w(width_mm(7.4, OUTER_T, True))}. At the old width the loop would rise about {(PV_ISC / (0.048 * ((width_mm(7.4 / 2, OUTER_T, True) / 0.0254) * (OUTER_T / 0.0254)) ** 0.725 * 2)) ** (1 / 0.44):.0f} C per side doubled [calc, IPC-2221B solved for the rise]. **The floorplan's PV block needs this width update** (floorplan files not edited here).",
        f"- Bank and system bus (BAT_BANK, VBAT_SYS): continuous width at {ni('BAT_BANK'):g} A is {w(width_mm(ni('BAT_BANK'), OUTER_T, True))} on one layer; the fuse I2t asks {w(I2T_W_SIDE)} per side doubled. **Draw {w(bank_side)} per side, top and bottom.**",
        "- V7: VLOAD and HUB_LD_SRC no longer exist (load disconnect cut, D-033); the dish switch U1201 and the Pi buck U1001 hang off VBAT_SYS directly (branch rows).",
        "- V7: P1_DC_MID / P2_DC_MID are the short links between the two FETs of each dock charge pair (Q405-Q408, Q435-Q438): keep each pair side by side and the link a pour (`lm7480.md` section 7: thick, short source and drain copper).",

@@ -222,3 +222,11 @@ Checks: intent_check PASS (369 / 166 / 919 / 28 nc); intent_rules 14 findings, t
 Critic: none (no subagents in this run). Owed: pcb-critic on D-044 (artifacts: charge_sense.md, pac1954.md, B03 / B04 diffs, R28).
 UNVERIFIED: PAC1954 gain over temperature; shunt pulse rating (reversed A pack); charger response time to an ICHG_REG write; pack pulse-charge ratings; KICHG at 22.6 k.
 Next first: D-045 (owner: series panels), then pcb-critic on D-044 / D-045.
+
+## Panels back in series (3 Dec 2026, owner decision, DECISIONS D-045; supersedes D-043)
+Changed: D-043 reversed on B01 / B02 / _shared / rules / seeds / pv calcs / trace_widths (3-way, D-044 kept): D201 5.0SMDJ54CA, R108 63.4 k, R109 24.3 k + R161 300 R, PV nets at 87.1 V. Notes re-checked against 6 A Isc and the D-044 ceiling (F201 60 %, J201 60 %, R117 above Isc, L101 85 % of Isat at 1.25 x 8 A, gate-drive worst stack 1.12 W vs 1 W: back). Label "PV SERIES STRING, 60 V MAX" at J201 (flag: above the 57.9 V cold TVS breakdown).
+New calc: `calcs/pv_cable.md` (10 AWG drop / loss at 20 to 80 m; hot-plug peak 59.1 V max; arrester requirements). charger_bq25756 sections 3 / 4b / 6 re-run; pv_input and pv_cold_voc are the netlist basis again.
+Docs: DECISIONS D-045 (D-043 marked superseded), PLAN (block row, exception 19 = solar surge, buy list, bench test), ARCHITECTURE_V7, HANDOFF_V16b (PV loop width back to 7.4 A), RISKS R-014 closed, R-016.
+Checks: intent_check PASS (370 / 167 / 921 / 28 nc); intent_rules 32 findings (18 solar rows back, all exception 19); seeds 219 / 219, 12 blind spots (`overnight/checks/seed_faults_d045.txt`).
+Critic: none. Owed: pcb-critic on D-044 and D-045.
+Next first: Adi picks the PV surge arrester and confirms the J201 label figure (60 V vs 55 V); then pcb-critic on D-044 / D-045; then capture.

@@ -947,3 +947,10 @@ Netlist V7 + D-044: shunts R317, R337 (B03), R423, R453 (B04) between CHG_BUS an
 - `state/calcs/trace_widths.py`: the dock pack-protection regex now reads the F401 note's new wording (dock pack PR-CU-R567, 7 A, same figure); width rows added for A1_CHG_IN / A2_CHG_IN / P1_CHG_IN / P2_CHG_IN (8.5 A, as CHG_BUS). Result unchanged for every old net.
 - `state/calcs/energy_v6.py`: ceiling 7.50 A (6.00 A A-pair only), kit 2 x LF-H + 2 x PR-CU-R567; the 'Charge ceiling' row keeps the words trace_widths.py parses.
 - New `state/calcs/charge_sense.py` (.md).
+
+## Rule changes for Adi to review (3 Dec, D-045: panels back in series)
+
+D-043's rule-row edits are reversed (git apply -R of 2a9a822 on these files; D-044 rows untouched):
+- rules.yaml rails PV_POS 53.3 -> **87.1 V** (5.0SMDJ54CA clamp); operating point level 87.1 / steady 52.0 (series cold Voc); R4 ACUV row expect 10.94 -> **13.60 V** and the r3 leg back to [R109, R161]; ACOV row window back to [51.64, 54.0]; ILIM window back to **[6.0, 8.0]** (above the string's 6 A Isc). These are the rows as they stood before D-043 (commit 2a9a822^), sources unchanged.
+- Seeds S07c (R109 24.3k -> 2.43k) and S27 (PV_POS declared 48 V) back to their series targets.
+- Result: 32 rule findings (the 18 solar-side capacitor rows R6a / R6f return: 100 V ceramics at 52 % steady, polymers at 87 % of rating at the clamp). Not hidden: PLAN exception 19.

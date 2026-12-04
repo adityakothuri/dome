@@ -36,7 +36,7 @@ rails:
   PI_3V3:     {v: 3.3,  source: "rpi5.md concern 9 (Pi GPIO are 3.3 V, not 5 V tolerant); the rail's own tolerance is NOT FOUND (hat_plus.md section 9)"}
   VBAT_SYS:   {v: 26.0, source: "calcs/battery_side.md line 106: SMDJ16A VC 26.0 V at IPP (battery bus TVS clamp)"}
   BAT_BANK:   {v: 26.0, source: "same"}
-  PV_POS:     {v: 53.3, source: "D-043 (panels in parallel): calcs/pv_input.md section 2: 5.0SMDJ33CA clamp 53.3 V at 93.9 A (5.0smdj_brightking p.3). Was 87.1 V (54 V part, series string)"}
+  PV_POS:     {v: 87.1, source: "calcs/pv_input.md line 27: 5.0SMDJ54CA clamp 87.1 V at 57.5 A"}
   # V4, 2 Dec 2026: the charger rail and the four pack nodes, at the level the change list types on them (calcs/pack_isolation_a2.md 1.3 net lines: v 26.0). Listed so that R13 guards the typed value and R15 asks for a source.
   CHG_BUS:    {v: 26.0, source: "V4, 2 Dec 2026: calcs/pack_isolation_a2.md 1.3 (B01 fragment, CHG_BUS net line); state/intent/_shared.yaml CHG_BUS"}
   PK_A1:      {v: 26.0, source: "V4, 2 Dec 2026: calcs/pack_isolation_a2.md 1.3; state/intent/_shared.yaml PK_A1"}
@@ -50,7 +50,7 @@ rails:
 operating_points:
   - {level: 26.0, steady: 14.6, source: "_shared.yaml VBAT_SYS note: '9.2 to 14.6 V; 26.0 V is the battery TVS clamp'; calcs/battery_side.md line 106"}
   - {level: 24.4, steady: 14.6, source: "tvs_port_smdj15ca.md line 41 (VC 24.4 V); the port sits on the battery bus, 14.6 V full (_shared.yaml VBAT_SYS note)"}
-  - {level: 53.3, steady: 26.0, source: "D-043: calcs/pv_cold_voc.md: cold Voc 25.82 V, design 26 V (parallel panels, 23 V panel ASSUMED); 53.3 V is the 5.0SMDJ33CA clamp (calcs/pv_input.md section 2). Was level 87.1 / steady 52.0 (series string, charger_bq25756.md 4b)"}
+  - {level: 87.1, steady: 52.0, source: "calcs/charger_bq25756.md section 4b: cold Voc 51.64 V, design 52 V; B01_charger.yaml 'LISTED, NOT CHANGED' comment (52 V = 52 %)"}
   - {level: 79.8, steady: 51.7, source: "calcs/always_on.md line 55: 'OR node steady maximum is the cold string voltage minus a diode, 51.7 V'; 79.8 V is the 85 C clamp (line 51)"}
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -175,26 +175,26 @@ setpoints:
     legs: {r: {r: [R117], from: U101.10, to: GND}}
     const: {k: [19.2, 20.0, 20.8]}
     expr: "k * 1000 / r"
-    window: [4.34, 8.0]
-    window_source: "calcs/charger_bq25756.md section 3 (PWR-014, D-043): at or above the 4.34 A input the 3.00 A charge ceiling (D-039) needs at the lowest input-regulation floor 11.89 V (boost, 90 % ASSUMED), at or below 80 % of the 10 A PV fuse and of J201's derated 8 A. Was [6.0, 8.0]: above the series string's 6 A Isc"
+    window: [6.0, 8.0]
+    window_source: "calcs/charger_bq25756.md section 3 (PWR-014): above the string Isc 6 A, at or below 80 % of the 10 A PV fuse"
     expect: 6.97
     requires: [{ref: R101, ohm: 0.005, source: "bq25756.md 5.4 (p.29): KILIM = 50 x 2 / 5 = 20 A x kohm with a 5 mohm RAC_SNS"}]
     source: "bq25756.md 5.4: KILIM 48 / 50 / 52 A x kohm at 2 mohm (p.9), scaled to 19.2 / 20 / 20.8 at 5 mohm (p.29); pin table row 10 (p.4)"
   - name: "charger ACUV (charging stops below)"
     unit: V
-    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109, R161], from: U101.35, to: GND}}
     const: {vref: [1.095, 1.1, 1.106]}
     expr: "vref * (r1 + r2 + r3) / (r2 + r3)"
-    expect: 10.94
-    source: "bq25756.md 5.5: VREF_ACUV 1.095 / 1.1 / 1.106 V (p.8), eq. 2 (p.20), divider from pin 33 (p.5): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. calcs/charger_bq25756.md section 4c (D-043, panels in parallel; was 13.60, section 4b). No window: none is stated in a requirement"
+    expect: 13.60
+    source: "bq25756.md 5.5: VREF_ACUV 1.095 / 1.1 / 1.106 V (p.8), eq. 2 (p.20), divider from pin 33 (p.5): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. calcs/charger_bq25756.md section 4b. No window: none is stated in a requirement"
   - name: "charger ACOV (charging stops above)"
     unit: V
-    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
+    legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109, R161], from: U101.35, to: GND}}
     const: {vref: [1.184, 1.2, 1.206]}
     expr: "vref * (r1 + r2 + r3) / r3"
-    window: [25.82, 33.0]
-    window_source: "calcs/charger_bq25756.md section 4c (PWR-001, D-043): above the cold Voc 25.82 V (calcs/pv_cold_voc.md, parallel panels), below the 33 V stand-off of D201 5.0SMDJ33CA (calcs/pv_input.md section 2). Was [51.64, 54.0] for the series string"
-    expect: 29.45
+    window: [51.64, 54.0]
+    window_source: "calcs/charger_bq25756.md section 4b (PWR-001): above the cold Voc 51.64 V, below the 54 V TVS stand-off"
+    expect: 53.07
     source: "bq25756.md 5.5: VREF_ACOV 1.184 / 1.2 / 1.206 V (p.8), eq. 1 (p.20)"
   - name: "charger switching-frequency resistor (250 kHz row)"
     unit: kohm
@@ -747,7 +747,7 @@ default_build:
   - {ref: R1229,  state: not_fitted, source: "B12_starlink.yaml R1229 role: 'damping footprint ... NOT FITTED, value from bench test B4' (starlink_kick.md change 5)"}
   - {ref: C1211,  state: not_fitted, source: "B12_starlink.yaml C1211 role: 'damping footprint, see R1229; NOT FITTED'"}
   # protection parts that must be there
-  - {ref: D201,   state: fitted,     source: "calcs/pv_input.md section 2 (PV TVS 5.0SMDJ33CA across the PV pins after the fuse, D-043); PRT-001"}
+  - {ref: D201,   state: fitted,     source: "calcs/pv_input.md line 35 (PV TVS 5.0SMDJ54CA across the PV pins after the fuse); PRT-001"}
   - {ref: D202,   state: fitted,     source: "B02_pv_input.yaml D202 role: 'Q201 gate clamp, 12 V zener'; calcs/pv_input.md line 48"}
   - {ref: D203,   state: fitted,     source: "B02_pv_input.yaml D203 role ('Q201 fast gate turn-off diode across R201'); calcs/pv_negative_surge.md section 6 option C (PROPOSAL, critic M3 open)"}
   - {ref: D301,   state: fitted,     source: "calcs/battery_side.md line 106 (SMDJ16A battery bus TVS); PRT-003"}

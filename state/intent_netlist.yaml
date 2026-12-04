@@ -1114,7 +1114,7 @@ components:
     ds: state/datasheets/pmeg10010elr.md
     lcsc: C179426
     note: 'D-016 F13: replaces V1FM10-M3/H (leakage 150 nA against 50 uA max). FOOTPRINT: pin 1 = cathode (K), pin 2 = anode (A) (pmeg10010elr.md section 2, Table
-      2, p.1). VR 100 V (Table 5, p.2) against 87.1 V in a surge = 87 % (D-043: 53.3 V = 53 % with the 33 V PV TVS)'
+      2, p.1). VR 100 V (Table 5, p.2) against 87.1 V in a surge = 87 %'
     part: PMEG10010ELRX
     pins:
     - A
@@ -1327,16 +1327,15 @@ components:
   D201:
     block: B2
     ds: state/datasheets/5.0smdj54ca.md
-    lcsc: C112941
-    note: 'D-043 (agent''s pick): was 5.0SMDJ54CA/TR13 (C522701) for the series string. Row VRWM 33.0 V, VBR 36.70 to 40.60 V, VC 53.3 V at 93.90 A (refs/datasheets/5.0smdj_brightking.pdf
-      p.3; datasheets/5.0smdj54ca.md section D-043). Stand-off 1.27 x the 25.82 V cold Voc; clamp 53.3 V = 63 % of the charger''s 85 V abs max (calcs/pv_input.md
-      section 2). Live JLC stock 10,612 (3 Dec 2026). Same series and SMC package: footprint unchanged. NEVER give this board a series string: 44 to 52 V is over
-      this part''s breakdown (calcs/pv_input.md section 2). No land pattern in the sheet (F-34)'
-    part: 5.0SMDJ33CA/TR13
+    lcsc: C522701
+    note: 'D-045: back to the series-string part (D-043 had 5.0SMDJ33CA). Hot-plug through a long cable peaks at 59 V at most (calcs/pv_cable.md section 2): may just
+      reach its lowest cold breakdown (57.9 V), at no more than the 6 A Isc. values read from refs/datasheets/5.0smdj_brightking.pdf p.3 in calcs/pv_input.md. ds
+      field updated (D-016 F21): the file now exists; no land pattern in the sheet (F-34)'
+    part: 5.0SMDJ54CA/TR13
     pins:
     - 1
     - 2
-    role: PV TVS, bidirectional 5 kW, 33 V stand-off (panels in parallel, D-043)
+    role: PV TVS, bidirectional 5 kW, 54 V stand-off
   D202:
     block: B2
     ds: state/datasheets/bzt52c12.md
@@ -1357,9 +1356,9 @@ components:
       the charger''s body diodes. PROPOSAL 2026-12-01 (critic 2026-12-01 M5; calcs/pv_negative_surge.md section 6, option C). Same part as D402 / D432 (B04). SOT23
       pin 1 = A, pin 3 = K, pin 2 not connected (bas21.md section 2, p.2). The gate follows PV+ down within one diode drop: about 0.6 V on the gate with PV+ at 0
       V, against Q201''s 1.1 V minimum threshold (the calc''s figures; threshold when hot NOT in the calc). Reverse voltage in use = PV+ less the 12 V gate clamp:
-      14 V at the 26 V cold Voc, 41 V at the 53.3 V clamp = 21 % of 200 V [calc, D-043]; leakage 100 nA max at 200 V, 25 C (bas21.md section 5, p.4) beside 0.4 mA
-      in R201. Peak current = Ciss x dV/dt against 9 A for 1 us (bas21.md section 3, p.3). With a reversed string it is in series with D202 from GND to PV_POS, in
-      parallel with R201: Q201 is off and blocks, so only its leakage flows (calc section 5). Bench check: calc section 6'
+      40 V at 52 V, 75 V at the 87.1 V clamp = 38 % of 200 V [calc]; leakage 100 nA max at 200 V, 25 C (bas21.md section 5, p.4) beside 0.4 mA in R201. Peak current
+      = Ciss x dV/dt against 9 A for 1 us (bas21.md section 3, p.3). With a reversed string it is in series with D202 from GND to PV_POS, in parallel with R201: Q201
+      is off and blocks, so only its leakage flows (calc section 5). Bench check: calc section 6'
     part: BAS21,215
     pins:
     - A
@@ -1456,13 +1455,12 @@ components:
     block: B2
     ds: state/datasheets/connectors.md
     lcsc: C44479
-    note: 'D-043 (panels in parallel, agent''s pick: UNCHANGED): running 7.32 A max = 73 %; 26 V cold Voc = 21 % of 125 V; a shorted D201 lets the 12 A Isc through
-      = 120 %, where the sheet gives no opening time (100 %: 4 h min, 200 %: 5 s max, F451 p.1): it may open (isolates the fault) or carry it; the 33 V TVS full pulse
-      is 24 % of its 26.46 A2s melting I2t (calcs/pv_input.md section 4). V7 (D-035, agent''s pick, not answered by Adi): CHOSEN, LCSC C44479 stock 14447 (live JLC
-      lookup 3 Dec 2026). Was: PROPOSAL, still open (F-31; connectors.md slot 10.3, F451 p.1, p.2). Soldered: not field replaceable (the SPEC asks field replacement
-      for the battery fuse only). Interrupting rating only 50 A at 125 V DC (400 A at 32 V DC): enough for the string (about 6 A Isc), NOT for a battery back-feed
-      into the PV side unless that path is blocked. 52 V is 42 % of 125 V; 7.3 A is 73 % of 10 A. A 10 A fuse is never opened by the 6 A string itself. Dimensions
-      page not read (2410 class per the stock listing): footprint needs the datasheet drawing'
+    note: 'D-045 (series string): carries at most the 6 A Isc = 60 % of 10 A; 52 V cold Voc against 125 V; interrupting 50 A at 125 V DC against a 6 A source: enough.
+      A shorted D201 draws the 6 A Isc: under the fuse rating, so the fuse holds and the TVS is the part that must survive (section 2). V7 (D-035, agent''s pick,
+      not answered by Adi): CHOSEN, LCSC C44479 stock 14447 (live JLC lookup 3 Dec 2026). Was: PROPOSAL, still open (F-31; connectors.md slot 10.3, F451 p.1, p.2).
+      Soldered: not field replaceable (the SPEC asks field replacement for the battery fuse only). Interrupting rating only 50 A at 125 V DC (400 A at 32 V DC): enough
+      for the string (about 6 A Isc), NOT for a battery back-feed into the PV side unless that path is blocked. 52 V is 42 % of 125 V; 7.3 A is 73 % of 10 A. A 10
+      A fuse is never opened by the 6 A string itself. Dimensions page not read (2410 class per the stock listing): footprint needs the datasheet drawing'
     part: 0451010.MRL
     pins:
     - 1
@@ -1672,13 +1670,13 @@ components:
     block: B2
     ds: state/datasheets/connectors.md
     lcsc: 'HAND-FIT: no JLC listing (43045-2001 / 43045-2000 / 39-30-1060 searched, live JLC lookup 3 Dec 2026); hand-fitted or consigned, as J301 / J401'
-    note: 'D-043 (panels in parallel): running current is still capped by the charger input limit, 7.32 A max = 92 % of 8 A; the panels'' 12 A Isc flows only with
-      D201 or the input shorted: 120 % of the 10 A guideline (HCS-PS p.9, wire-to-board, 16 AWG, dual row 6 circuit), a fault state, not a running one (calcs/pv_input.md
-      section 5). D-014. Numbering: connectors.md slot 1.2 (MF-RA p.1 image); confirm circuit 1 on the footprint. Circuit choice explained in the comment above. 7.3
-      A against 8 A (10 A x 0.8) with HCS 45750-3111 terminals, one terminal per pole (not designed for current sharing, MF-RA p.1 note 10). 16 AWG, not 14 AWG (D-014
-      point 2). LCSC number and stock NOT FOUND (connectors.md section 15); JLC assembly unconfirmed (CON-013). Never mate or unmate live (MF-RA p.1 note 9). 2026-11-30
-      (state/OPEN_PARTS.md section 8): still no LCSC number. The JLC assembly lookup returns nothing for 39-30-1060, 39301060 or 0039301060; the 2- and 4-circuit
-      parts of the family have supplier numbers (C240832, C293510) but are not in the assembly lookup either. Hand-fitted or consigned part'
+    note: 'D-045 (series string): SILKSCREEN at J201 and on the bulkhead: ''PV SERIES STRING, 60 V MAX''. Running current at most the string''s 6 A Isc (ASSUMED)
+      = 60 % of the 10 A HCS guideline (HCS-PS p.9), inside the 80 % rule; 3.40 A at the D-044 ceiling and 36 V. D-014. Numbering: connectors.md slot 1.2 (MF-RA p.1
+      image); confirm circuit 1 on the footprint. Circuit choice explained in the comment above. 7.3 A against 8 A (10 A x 0.8) with HCS 45750-3111 terminals, one
+      terminal per pole (not designed for current sharing, MF-RA p.1 note 10). 16 AWG, not 14 AWG (D-014 point 2). LCSC number and stock NOT FOUND (connectors.md
+      section 15); JLC assembly unconfirmed (CON-013). Never mate or unmate live (MF-RA p.1 note 9). 2026-11-30 (state/OPEN_PARTS.md section 8): still no LCSC number.
+      The JLC assembly lookup returns nothing for 39-30-1060, 39301060 or 0039301060; the 2- and 4-circuit parts of the family have supplier numbers (C240832, C293510)
+      but are not in the assembly lookup either. Hand-fitted or consigned part'
     part: Molex 39-30-1060
     pins: 6
     role: PV input header, 2x3 right angle, 2 of 6 circuits used (circuit 1 = PV-, circuit 3 = PV+), 16 AWG
@@ -2016,9 +2014,6 @@ components:
     block: B2
     ds: state/datasheets/bsc070n10ls5.md
     lcsc: C3278731
-    note: 'D-043 (panels in parallel, agent''s pick: UNCHANGED): channel current is the charger input current, at most the 7.32 A input limit (0.62 W at 125 C RDS(on));
-      reversed array 26 V = 26 % of 100 V; negative surge 53.3 V = 53 %. Gate at the 10.9 V charger start is 9.9 V (R201 / R202). Not covered: a short across the
-      charger input downstream of D201 collapses the gate and puts the 12 A Isc through the body diode, up to 13 W (calcs/pv_input.md section 3; RISKS)'
     part: BSC070N10LS5ATMA1
     pins:
     - D
@@ -2359,8 +2354,8 @@ components:
     block: B1
     lcsc: C309662
     note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Yageo RT1206BRD071ML (C309662), stock 33522. WORKING VOLTAGE UNVERIFIED:
-      the Yageo RT datasheet is NOT ON FILE (fetch failed); the requirement is 87.1 V across the part at the PV clamp (D-043: 53.3 V with the 33 V PV TVS). Alternative
-      with a voltage rating on file: none in 0.1 %; CRCW-HP (200 V, crcw1206-hp.md p.1) is 1 % only. D-016 F4 (calc section 4b): was 1 %'
+      the Yageo RT datasheet is NOT ON FILE (fetch failed); the requirement is 87.1 V across the part at the PV clamp. Alternative with a voltage rating on file:
+      none in 0.1 %; CRCW-HP (200 V, crcw1206-hp.md p.1) is 1 % only. D-016 F4 (calc section 4b): was 1 %'
     part: RT1206BRD071ML
     pins:
     - 1
@@ -2369,27 +2364,29 @@ components:
     value: 1M 0.1% 1206, working voltage >= 100 V
   R108:
     block: B1
-    lcsc: C861515
-    note: 'D-043 (3 Dec 2026, panels in parallel, agent''s pick): ACUV 10.94 V, ACOV 29.45 V (charger_bq25756.md section 4c). Yageo RT0603BRD0766K5L (C861515), live
-      JLC stock 1192 (3 Dec 2026). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked. Was 63.4k 0.1 % RT0603BRD0763K4L (C326723) for
-      the series string (section 4b)'
-    part: RT0603BRD0766K5L
+    lcsc: C326723
+    note: 'D-045 (3 Dec 2026, owner: series again; supersedes D-043''s 66.5 k): restored, charger_bq25756.md 4b. M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from
+      the live JLC lookup 3 Dec 2026: RT0603BRD0763K4L (C326723), stock 5432. Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked. D-016
+      F4 (calc section 4b): was 64.9k 1 %'
+    part: RT0603BRD0763K4L
     pins:
     - 1
     - 2
     role: RAC2, ACUV to ACOV
-    value: 66.5k 0.1% 0603
+    value: 63.4k 0.1% 0603
   R109:
     block: B1
-    lcsc: C861415
-    note: 'D-043 (3 Dec 2026, panels in parallel, agent''s pick): one stocked part, the R109 + R161 pair of D-036 is gone (R161 removed). Yageo RT0603BRD0745K3L (C861415),
-      live JLC stock 23231 (3 Dec 2026). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked. Was 24.3k + 300R 0.1 % (D-036)'
-    part: RT0603BRD0745K3L
+    lcsc: C136968
+    note: 'D-045: restored with R161 (24.3 k + 300 R = 24.6 k), charger_bq25756.md 4b. V7 calcs (3 Dec 2026, agent''s pick, DECISIONS D-036): the single 24.6k 0.1
+      % part RT0603BRD0724K6L (C861250) has 15 in stock at JLC; R3 is now a series pair of stocked 0.1 % parts: RT0603BRD0724K3L (C136968, stock 23715, live JLC lookup
+      3 Dec 2026) + R161 300R. Sum 24.6k exactly; both parts the same way at 0.1 % move the sum by 0.1 %, the tolerance the calc carries. Maker datasheet NOT ON FILE
+      (tolerance 0.1 % is the listing''s); TCR not checked. D-016 F4 (calc section 4b): was 22.6k 1 %'
+    part: RT0603BRD0724K3L
     pins:
     - 1
     - 2
-    role: RAC3, ACOV to PGND (charger_bq25756.md section 4c)
-    value: 45.3k 0.1% 0603
+    role: RAC3 part 1 of 2, ACOV to the mid node CHG_ACOV_MID (R3 = R109 + R161 = 24.6k, charger_bq25756.md section 4b)
+    value: 24.3k 0.1% 0603
   R110:
     block: B1
     lcsc: C515724
@@ -2439,8 +2436,7 @@ components:
     value: 22.6k 1% 0603
   R117:
     block: B1
-    note: 'D-043 (panels in parallel): kept. 6.62 / 6.97 / 7.32 A; never binds at the 3.00 A charge ceiling (4.34 A needed at the 11.89 V input floor), keeps J201
-      and F201 at 92 % / 73 % in running (charger_bq25756.md section 3)'
+    note: 'D-045 (series string): 6.62 A minimum is above the 6 A Isc: never fights MPPT; the D-044 ceiling needs 3.40 A at 36 V.'
     pins:
     - 1
     - 2
@@ -2843,6 +2839,17 @@ components:
     - 2
     role: 'CE pin pull-up, lower leg: CE pin to GND, on the pin side of JP102 (V6, with R142)'
     value: 280k 1% 0603
+  R161:
+    block: B1
+    lcsc: C705763
+    note: 'D-045: restored (series string). V7 calcs (3 Dec 2026, D-036): RT0603BRD07300RL (C705763, stock 6169, live JLC lookup 3 Dec 2026). Maker datasheet NOT
+      ON FILE (tolerance 0.1 % is the listing''s)'
+    part: RT0603BRD07300RL
+    pins:
+    - 1
+    - 2
+    role: RAC3 part 2 of 2, mid node CHG_ACOV_MID to PGND (in series with R109)
+    value: 300R 0.1% 0603
   R1701:
     block: B17
     pins:
@@ -2872,7 +2879,7 @@ components:
     ds: state/datasheets/crcw1206-hp.md
     lcsc: C3960492
     note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Vishay CRCW1206100KFKEAHP (C3960492), stock 13254. Operating voltage
-      Umax 200 V DC (crcw1206-hp.md section 3, p.1) against 53.3 V at the PV clamp = 27 % (D-043; was 87.1 V = 44 %).'
+      Umax 200 V DC (crcw1206-hp.md section 3, p.1) against 87.1 V at the PV clamp = 44 %.'
     part: CRCW1206100KFKEAHP
     pins:
     - 1
@@ -3358,8 +3365,7 @@ components:
       5.8, p.8, plus 125 uF of input capacitors across the external charger''s input); the always-on rail''s solar leg (D702) keeps working. UNVERIFIED for the Genasun
       GV-5 (no datasheet on file): whether its PV - and battery - are common, its maximum PV input voltage and current, and whether it tolerates the capacitors. The
       only figure on file beside it is a panel of ''Voc <= 22 V'' (calcs/pv_config.md, REL-007 row), against this board''s string at 52 V cold and 87.1 V at the clamp:
-      DO NOT connect it to this string until its input limit is read from its own datasheet. D-043: with the panels in parallel the array is 26 V cold and 53.3 V
-      at the clamp; the STOP stands (the + / + joint and the missing manual are unchanged)'
+      DO NOT connect it to this string until its input limit is read from its own datasheet'
     pins:
     - 1
     - 2
@@ -3368,7 +3374,7 @@ components:
       these pads it would put the 36 to 52 V string straight across the battery bus with nothing regulating. It cannot be used with the series string at all. external-charger
       PV landing pad pair (a load terminal, NOT a probe point): pad 1 = PV_POS (PV+ after the fuse F201 and the TVS D201), pad 2 = GND (the board side of Q201, NOT
       PV_NEG), near J201 (REL-007)'
-    value: 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 7.3 A continuous, spacing for 53.3 V (D-043)
+    value: 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 7.3 A continuous, spacing for 87.1 V
   TP302:
     block: B3
     pins:
@@ -4024,15 +4030,22 @@ nets:
     - R104.2
     - C115.2
     - C117.1
-    v: 53.3
+    v: 87.1
   CHG_ACOV:
     class: analog-sense
-    note: '1.2 V threshold; D-043: 53.3 V x 45.3k / 1111.8k = 2.17 V in a surge [calc]'
+    note: 1.2 V threshold; 87.1 V x 24.6k / 1088.0k = 1.97 V in a surge [calc, D-016 F4 values]
     pins:
     - U101.35
     - R108.2
     - R109.1
-    v: 2.2
+    v: 2.0
+  CHG_ACOV_MID:
+    class: analog-sense
+    note: 'V7 calcs (D-036): joint of the R3 pair; 87.1 V x 0.3k / 1088.0k = 24 mV in a surge [calc]'
+    pins:
+    - R109.2
+    - R161.1
+    v: 0.03
   CHG_ACP:
     class: analog-sense
     note: Kelvin from the centre of the R101 pad, pair with CHG_ACN (layout priority 9, p.71). ACP to ACN abs max 0.3 V
@@ -4041,15 +4054,15 @@ nets:
     - R103.2
     - C115.1
     - C116.1
-    v: 53.3
+    v: 87.1
   CHG_ACUV:
     class: analog-sense
-    note: '1.1 V threshold; D-043: 53.3 V x 111.8k / 1111.8k = 5.36 V in a surge [calc] (was 7.04 V at the 87.1 V clamp). High impedance: keep away from SW1'
+    note: '1.1 V threshold; 87.1 V x 88.0k / 1088.0k = 7.04 V in a surge [calc, D-016 F4 values]. High impedance: keep away from SW1'
     pins:
     - U101.34
     - R107.2
     - R108.1
-    v: 5.4
+    v: 7.1
   CHG_BAT:
     class: power-high
     i: 8.5
@@ -4072,18 +4085,18 @@ nets:
     v: 5.2
   CHG_BTST1:
     class: signal
-    note: '14 V max relative to SW1 (p.6). D-043: v = SW1 53.3 V + REGN 5.2 V = 58.5 V (was 92.3 V)'
+    note: 14 V max relative to SW1 (p.6)
     pins:
     - U101.26
     - R129.1
-    v: 58.5
+    v: 92.3
   CHG_BTST1_C:
     class: signal
     pins:
     - R129.2
     - C118.1
     - D101.K
-    v: 58.5
+    v: 92.3
   CHG_BTST2:
     class: signal
     note: 14 V max relative to SW2 (p.6)
@@ -4187,7 +4200,7 @@ nets:
     pins:
     - U101.27
     - R131.1
-    v: 58.5
+    v: 92.3
   CHG_HIDRV2:
     class: signal
     note: rides on SW2. Route paired with the SW2 return
@@ -4261,7 +4274,7 @@ nets:
     pins:
     - R131.2
     - Q101.G
-    v: 58.5
+    v: 92.3
   CHG_Q102_G:
     class: signal
     pins:
@@ -4301,7 +4314,7 @@ nets:
     pins:
     - R135.2
     - C132.1
-    v: 53.3
+    v: 87.1
   CHG_SNB2:
     class: signal
     note: DNP footprint pair
@@ -4339,7 +4352,7 @@ nets:
     - R135.1
     - D103.K
     - TP102.1
-    v: 53.3
+    v: 87.1
   CHG_SW2:
     class: power-high
     i: 8.2
@@ -4462,8 +4475,8 @@ nets:
   CHG_VIN:
     class: power-high
     i: 7.4
-    note: 'PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 53.3 V is the PV TVS clamp (D-043,
-      5.0SMDJ33CA; was 87.1 V). V6e: i = 7.4 A, the input limit maximum 7.32 A rounded up (was 7.3)'
+    note: 'PV_POS after the 5 mohm sense resistor. Buck input loop: C108 to C112 right at Q101/Q102 (layout priority 1, p.71). 87.1 V is the PV TVS clamp. V6e: i
+      = 7.4 A, the input limit maximum 7.32 A rounded up (was 7.3)'
     pins:
     - R101.2
     - R104.1
@@ -4478,7 +4491,7 @@ nets:
     - C111.1
     - C112.1
     - TP101.1
-    v: 53.3
+    v: 87.1
   CHG_VIN_DAMP:
     class: power-high
     i: 0.3
@@ -4486,7 +4499,7 @@ nets:
     pins:
     - R139.2
     - C136.1
-    v: 53.3
+    v: 87.1
   GND:
     class: power-high
     i: 12.6
@@ -4506,7 +4519,7 @@ nets:
     - D105.A
     - D106.A
     - TP112.2
-    - R109.2
+    - R161.2
     - R113.2
     - R114.2
     - R117.2
@@ -5283,28 +5296,26 @@ nets:
     class: power-high
     i: 7.4
     note: 'connector PV+ (circuit 3, bottom row, far end from circuit 1) to the fuse. D-014; choice explained at J201. V6e: i = 7.4 A, the charger input limit maximum
-      7.32 A (charger_bq25756.md section 3) rounded up (was 7.3). D-043: v = 53.3 V, the 5.0SMDJ33CA clamp (was 87.1 V); the 12 A Isc of the parallel panels flows
-      here only with D201 shorted: fault-loop copper width in calcs/bus_widths_v7.md'
+      7.32 A (charger_bq25756.md section 3) rounded up (was 7.3)'
     pins:
     - J201.3
     - F201.1
-    v: 53.3
+    v: 87.1
   PV_NEG:
     class: power-high
     i: 7.4
-    note: 'PV return (J201 circuit 1, D-014). NOT ground: never bond to GND, chassis or battery negative. V6e: i = 7.4 A, as PV_CONN_P. D-043: v 53.3 V and the fault-loop
-      width, as PV_CONN_P'
+    note: 'PV return (J201 circuit 1, D-014). NOT ground: never bond to GND, chassis or battery negative. V6e: i = 7.4 A, as PV_CONN_P'
     pins:
     - J201.1
     - D201.2
     - Q201.D
     - TP202.1
-    v: 53.3
+    v: 87.1
   PV_POS:
     class: power-high
     i: 7.4
-    note: 'D-043: v = the 5.0SMDJ33CA clamp 53.3 V (was 87.1 V). PV positive after the fuse and TVS. B2 -> B1 input (V6: the B7 solar leg is removed). V6e: i = 7.4
-      A, the charger input limit maximum 7.32 A (charger_bq25756.md section 3, RILIM 2.87 k) rounded UP (was 7.3, rounded down)'
+    note: 'PV positive after the fuse and TVS. B2 -> B1 input (V6: the B7 solar leg is removed). V6e: i = 7.4 A, the charger input limit maximum 7.32 A (charger_bq25756.md
+      section 3, RILIM 2.87 k) rounded UP (was 7.3, rounded down)'
     pins:
     - R101.1
     - R103.1
@@ -5323,7 +5334,7 @@ nets:
     - TP201.1
     - D203.K
     - TP203.1
-    v: 53.3
+    v: 87.1
   PV_Q_G:
     class: signal
     note: clamped to about 12 V above GND; about -0.7 V with a reversed string. D203 pulls it down with PV+ (one diode drop above PV_POS) when PV+ falls below it

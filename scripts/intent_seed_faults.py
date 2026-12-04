@@ -366,7 +366,7 @@ FAULTS = [
     ("S06b", "V6 re-target (2 Dec 2026, D-029): R1211 (Starlink IN pull-down) not fitted", B12, dnp("R1211"), "R2", {}),
     ("S07a", "Pi buck FB bottom R1003 10.0k -> 1.00k (46 V asked of a 5 V rail)", B10, value("R1003", "10.0k", "1.00k"), "R4", {}),
     ("S07b", "V6 re-target (2 Dec 2026, D-029): Pi buck EN divider bottom R1007 10.7k -> 1.07k (the Pi rail never starts: 106 V asked)", B10, value("R1007", "10.7k", "1.07k"), "R4", {}),
-    ("S07c", "D-043 re-target: charger ACOV bottom R109 45.3k -> 4.53k", B01, value("R109", "45.3k", "4.53k"), "R4", {}),
+    ("S07c", "charger ACOV bottom R109 (V7 calcs: 24.3k of the 24.6k pair) -> 2.43k", B01, value("R109", "24.3k", "2.43k"), "R4", {}),
     ("S07d", "charger RICHG1 R114 22.6k -> 2.26k (re-targeted 2 Dec 2026: R114 was 16.5k before revision 2 of pack_isolation_a3; same decade error)", B01, value("R114", "22.6k", "2.26k"), "R4", {}),
     ("S08", "INA228 A1 (U501.1) from GND to PI_3V3: 0x44 = the SHT40 (V6 rail)", B03, move("U501.1", "PI_3V3"), "R3", {}),
     ("S09", "V7 re-target (3 Dec 2026, critic 2026-12-03 M5: the part of the V6 seed is removed; S09 kept on its part): dock 1 charge-path EN pull-down R429 2.7k -> 470k", B04, value("R429", "2.7k", "470k"), "R2", {}),
@@ -388,7 +388,7 @@ FAULTS = [
     ("S24", "R114 22.6k -> 0R (a 0 ohm set-point resistor crashed the old script; re-targeted 2 Dec 2026 from R115, which is a not-fitted footprint since revision 2 of pack_isolation_a3)", B01, value("R114", "22.6k", "0R"), "R4", {}),
     ("S25", "V7 re-target (3 Dec 2026, critic 2026-12-03 M5: the part of the V6 seed is removed): a second bus-A pull-up set, 100R from I2C_A_SDA to PI_3V3 (the Pi's 1.8 k is the one set)", B10, add_r("R1099", "100R 1% 0402", "I2C_A_SDA", "PI_3V3"), "R3", {}),
     ("S26", "CE strap R122 not fitted (V6: R121 is removed; the CE pin is then held high by the bus divider, charger off for good: caught by the default build, R16)", B01, dnp("R122"), "R16", {}),
-    ("S27", "D-043 re-target: PV_POS declared 30 V, not 53.3 V, in _shared.yaml", "_shared.yaml", shared_v("PV_POS", 30), "R13", {"kicad": False}),
+    ("S27", "PV_POS declared 48 V, not 87.1 V, in _shared.yaml", "_shared.yaml", shared_v("PV_POS", 48), "R13", {"kicad": False}),
     # ---- the first author's 14
     ("A01", "swap SRP and SRN on the BQ25756", B01, swap("U101.14", "U101.13"), "R1", {}),
     ("A02", "swap ACP and ACN on the BQ25756", B01, swap("U101.30", "U101.29"), "R1", {}),
