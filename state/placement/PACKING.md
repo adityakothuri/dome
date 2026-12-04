@@ -1,3 +1,50 @@
+# Packing, Round 28 (3 Dec 2026): V16 + checker V9. D 84, outline V8, posts and connectors as V15. 33 of 36 on checker V9
+
+Files: `scripts/pack_checks9.py` + `scripts/floorplan_pack_v9.py` (checker V9; V8 untouched, still 30 / 36 on V15), `scripts/pack_seed_faults_v9.py`,
+`scripts/floorplan_gen_v16.py` (copy of v15) -> `state/placement/layout_V16_D84.json`, `out/V16_D84_check.txt`, `out/V16_floorplan.svg/.png`,
+`out/V16_seeded_faults.txt`, `state/placement/HANDOFF_V16.md`. Checker changes: overnight/STATE.md "Rule changes for Adi to review (3 Dec, round 28)".
+Netlist, outline file and module files not edited. Trials in `out/tmp/r28/` (not committed).
+
+## Checker V9 (model corrections, nothing relaxed)
+1. Back-to-back charge pair read as one element with its controller's EN behaviour (LM74800 / LM74700 rows); docks must block both ways with EN off
+   and have an EN pull-down. `isolation` PASS on V15 already (the layout was never at fault).
+2. Copper from the layout's `stackup` (V16: 2 oz / 1 oz, D-031): widths by the trace_widths.py formula at 0.070 mm, resistances at 0.070 / 0.0304 mm.
+3. `returns` plane mode (layout `gnd_plane`): plane uncut under every bus at the inner width for its current, GND via fields at every power-return
+   part at 0.96 A per via (layer_count.md rule 3), no split, switching stages with their own fields, every bottom fill region tied to the plane.
+
+## Layout V16 (what moved against V15, why)
+- `stackup` and `gnd_plane` declared; the 23 ground-return strips of stage 2 are gone; GND via fields G_Q102 / G_Q103 (9 vias each, charger low
+  sides), G_U1001 (11, Pi buck), G_Q201 (8, PV reverse FET).
+- Charger trunk CHG_BUS 12 mm on the bottom (Yb 34..46, between the fuse-holder courtyards at 33.75 and U407 at 47.1; was 4.0 to 5.5 mm), branches
+  dock R 8, A 8, dock L 4.5 mm (drawn after the A branch). Charger rail to pack A1 2.23 mohm, to dock L 2.89 mohm (target 3.88). `flow` PASS.
+- BAT_BANK fields reserved before the other buses: F_BB_P1 (7 x 2, over the dock R Dd tabs); F_BB_P2 (13 x 1 along the dock L cell top, left of the
+  Q433 tab). For them: rail parts raised 2.0 mm (RLY 68.2 -> 70.2), dock L cell 0.2 mm lower (Yb 40.45 -> 40.25), panel button 0.33 mm higher
+  (Yb 68.32 -> 68.65), BAT_BANK_P2 8.0 mm wide (its plane band clears the field). `fields` PASS.
+- +5V_PI layer-change field reserved as one column at Xb 187.75..188.75 so that the force-on jumper's VBAT_SYS (R_VBAT_SYS_pisig) runs up the leg's
+  right edge from J_VPI; the Pi load bus is entered at 2.71 A (it feeds that 0.01 A). V15 never connected that pin (its rail router joined the branch to
+  its own stub; V16 uses `rail16`, a fixed copy of floorplan_gen_g2.rail).
+- One-via stitching fields for any bottom ground-fill island (none needed in the final run).
+- Small rails and lanes: seven routing orders tried from the same start (layout key `route_orders`); kept: order 0 (rails, then the five lanes).
+- Tried and dropped: ADC in the passage (rotated; blocked SL_VIN and two branches) and in the lower band beside the dock L NTC group (5 to 7 lanes
+  undrawn); rail parts right of the dock R cell (PK_A1 rail could not reach); button moved 5 mm right (zones: J1701 2.7 mm from Q435's gate pad).
+
+## Check table (out/V16_D84_check.txt): 33 PASS, 3 FAIL
+PASS now and failing in V15: isolation, flow, fields, returns. Still FAIL:
+- `reach` (relaxed by the owner).
+- `shared nets`: CHG_VABS (charger -> J1001) and P2_NTC_ADC (dock L NTC -> ADC) have no lane. Not physically impossible: the router has no rip-up;
+  every order tried leaves two lanes undrawn (best orders: {CHG_VABS, P2_NTC_ADC} or {SL_IMON, CHG_TS2_LEAD}). The choke points: inner 2 between the
+  upper and lower band crosses the header / fuse-holder through-hole courtyards only at the dock R / A1 passage and the A2 / dock L gap; the band /
+  Pi-leg neck (Xb 147..160, Yb 0..1.75) is walled by any 0.5 mm rail that runs along it (R_PI_3V3_audiomoth).
+- `corridors`: L_ts2_ntc2 (CHG_TS2_LEAD) is 229 mm long for ports 138 mm apart, limit 217 (1.5 x + 10).
+Seeded faults: 12 of 12 (V8's F1 to F5 with V9 installed, V9's N1 to N7), `out/V16_seeded_faults.txt`.
+
+## Next session does first
+1. Lanes: a rip-up step (remove the R_PI_3V3 rail along the leg neck, draw CHG_VABS and P2_NTC_ADC across the neck first, re-route the rail
+   across it), or bundle CHG_VABS with the J1001 signals in one multi-net lane; then CHG_TS2_LEAD along a shorter path.
+2. Owner: accept or reject the V9 changes (STATE.md round 28), in particular the bottom-fill rule (e) and V8's 1.0 A per via in `fields`.
+
+---
+
 # Packing, Round 27 (3 Dec 2026): V15 on netlist V7, modules shrunk to V7, outline V8. D 84 (enclosure minimum), 30 of 36
 
 Files: `scripts/build_modules_v7.py` -> `state/placement/modules/*_v7.json` (10 new module files; round-26 files untouched and listed in the layout's `dropped`),

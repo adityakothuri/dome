@@ -855,3 +855,68 @@ Netlist V7 = V6g + critic `state/CRITIC/2026-12-03_schematic_readiness.md` C1 (D
 
 ### Calc checks
 - New: `calcs/pack_isolation_v7.py`, `calcs/load_inrush_v7.py`; `gpio_map.py` rewritten for the Pi (fails on a double-booked GPIO, a wrong header pin or an enable over its off level). `reversed_pack_v6.py` V7 section 3b (docks: crowbar carries everything; LM74800 OUT pin at risk). `charger_bq25756.py` section 2 (22.6 k). `pi_rail.py` V7 bullet. trace_widths.py / protection_coordination.py / thermal.py still name U601 / Q601 / Q602 and VLOAD: NOT re-run in V7 (next session).
+
+## Rule changes for Adi to review (3 Dec, round 28: floorplan checker V9)
+
+Checker V9 = `scripts/floorplan_pack_v9.py` + `scripts/pack_checks9.py`, installed over V8 at run time. **V8 and every older checker file are untouched**
+(V8 still gives 30 / 36 on V15). Every change is a model correction so that the checker describes the board as designed (netlist V7, stack-up D-031);
+no limit, budget, figure or threshold of V8 is raised. Nothing approved. Tables: `.venv/bin/python scripts/floorplan_pack_v9.py --tables`.
+
+### 1. Back-to-back charge pair (isolation, flow)
+- **What V8 did:** a pack's charge FET was "source on CHG_BUS, drain on the pack node". Netlist V7 (D-032, B04_ports.yaml) charges each dock through
+  an LM74800 common-drain pair (Q405 + Q408, Q435 + Q438), so V8 saw two phantom pack nodes (P1_DC_MID, P2_DC_MID) and no charge FET: `isolation`
+  and `flow` failed on ANY layout.
+- **V9:** the charge element is read from the netlist as one FET, or two FETs in series through a middle net that no third FET channel touches
+  (common drain or common source). The element counts as ONE blocking part: a charge walk must pass ALL its FETs. Its behaviour is read from the
+  netlist plus the controller's datasheet row (table CTRL): LM74800QDRRRQ1 EN pin 6, DGATE pin 1, HGATE pin 8, EN low = both gates off
+  (`state/datasheets/lm7480.md` section 2, Table 6-1 p.3; section 3, p.16 / p.17); LM74700QDBVRQ1 EN pin 3, GATE pin 5, shutdown conducts through
+  the body diode (`state/datasheets/lm74700-q1.md` 2b, Table 5-1 p.3; LM74700-Q1 p.15 as quoted in lm7480.md). EN on: the ideal-diode FET conducts
+  anode to cathode only, the other FETs both ways; EN off: body diodes only (S -> D).
+- **Required now:** every pack: EN on -> forward conducts, reverse blocked. Dock packs (kind W; PRT-004, D-032): EN pin pulled down (a resistor to GND
+  on the EN net or one series resistor away, no resistor to a power rail) AND with EN off no conduction either way. **Stricter:** the middle nets
+  join the set of nets that layout copper may not join.
+- Result on netlist V7: dock R / L EN off blocks both ways (R429 / R459 pull-downs); A1 / A2 single LM74700 diodes conduct forward only. Seeds N1
+  (single-FET dock) and N2 (pull-down removed) are caught.
+
+### 2. Copper weight from the stack-up (flow, corridors, lanes, routes, balance)
+- **What V8 did:** every resistance and every required width at 1 oz outer (0.035 mm) / 0.5 oz inner (0.0152 mm).
+- **V9:** the layout names its stack-up (`stackup`: outer_oz, inner_oz, source); V16 says 2 oz / 1 oz (D-031, `state/calcs/layer_count.md` V6g).
+  Thicknesses: 2 oz outer 0.070 mm (`state/calcs/trace_widths.py` line 48, D-031), 1 oz inner 0.0304 mm ASSUMED (layer_count.md V6g). Widths: the
+  same formula V8's 1 oz table comes from (`trace_widths.py` width_mm, IPC-2221B, I = k dT^0.44 A^0.725, k 0.048 / 0.024, 20 K), rounded UP to
+  0.1 mm. **Source / page: the IPC-2221B document is not on disk, so no IPC page can be cited; IPC-2152 is not on disk either (trace_widths.md says
+  the IPC-2152 check is OWED).** Cross-check at every run: trace_widths.md section 1 column "Outer 2 oz (D-031)" (8.5 A 1.9, 12.6 A 3.2, 9.8 A 2.3,
+  7.4 A 1.6, 6.7 A 1.4, 11.1 A 2.7 mm) must agree within +0.1 mm (rounding up) or the checker stops.
+- Budgets: the plan targets keep their lengths; at the formula the 2 oz width carries the same cross-section, so every resistance budget is
+  unchanged (3.88 mohm charger rail stays 3.88). Drawn copper is half the 1 oz resistance.
+- A layout without `stackup` is checked at V8's 1 oz / 0.5 oz exactly. Seed N3 (V16 at 1 oz) fails `flow` with V8's findings (charger rail to
+  pack A1, bus PV_POS).
+
+### 3. Ground-plane returns (`returns`, and the return resistance in `flow`)
+- **What V8 did:** every bus of 1 A or more needed its own GND return strip on bottom / inner 1; no plane mode (23 strips missing on V15).
+- **V9, when the layout declares `gnd_plane`** (V16: inner 1, GND, layer_count.md V6g rule 1), the strip test is replaced by:
+  a. no copper of another net on the plane layer; the plane is not cut under any bus: every 0.5 mm along the bus, within a window reaching the needed
+     width beyond each bus edge, at least the needed width of uncut plane. Needed width = inner width for the bus current at the plane thickness
+     (same formula; layer_count.md rule 5: 12.6 A needs 19.5 mm of 1 oz inner). Cuts: declared plane cuts, other-net copper on the layer, other-net
+     through-hole pads + 0.3 mm and via fields + 0.2 mm (JLC inner clearances, `datasheets/jlcpcb_capabilities.md`), screw holes, 0.5 mm edge band.
+  b. every power-return part (read from the netlist: the low-side switch of each switch net, every FET with source on GND and drain on a net of
+     1 A or more, every connector with a GND pin and a power pin) has a GND via field within 3 mm (V8's FIELD_NEAR) of its GND pads; each block's
+     fields hold ceil(I / 0.96 A) vias for the sum of its parts' currents. **0.96 A per 0.3 mm via: layer_count.md V6g plane rule 3** (18 um
+     plating, jlcpcb_capabilities.md "Average Hole Plating Thickness: 18um", IPC-2221 internal formula), recomputed by the checker (0.9596 A, used
+     unrounded). Through-hole GND pins count as tied solid (layer_count.md rule 4).
+  c. no return crosses a split: the plane flood-filled on 0.5 mm; more than one region of 25 mm2 (V8's GND_ISLAND) fails, and so does every bus whose
+     band touches two regions or a region other than the largest.
+  d. the switching stages (charger CHG_SW1 / CHG_SW2, Pi buck PI_SW) each have their OWN GND field within 3 mm of their switch's GND pads.
+  e. **V8's bottom ground-fill test "one piece" becomes "every bottom fill region of 25 mm2 or more is tied to the plane by a GND via field or a
+     through-hole GND pin".** V8 needed one piece because the fill was its return conductor; with the plane it only has to be grounded. Same raster,
+     same obstacles, same 25 mm2 figure. **This is the one place where a V8 requirement is replaced rather than kept: Adi to accept or reject.**
+  - A bus leaving a connector with NO GND pin (PV pair J201) returns on the connector's other pin: its return is that partner bus (must be drawn),
+    not the plane.
+  - `flow`: each bus's return resistance is the plane band under it (0.5 mm slices, each as wide as the uncut plane in the verified window, 0.0304 mm);
+    V8 took it from the strips. The Pi 2 mohm return limit and the Starlink 15 mohm round trip are tested on it unchanged.
+  Seeds N4 (2 mm slot across BAT_BANK_P1), N5 (Pi buck field removed), N6 (PV FET field removed), N7 (signal lane on inner 1) are caught.
+
+### Not changed, flagged
+- `fields` still sizes layer-change fields at V8's 1.0 A per via (an ASSUMPTION until the plating figure was on file); layer_count.md now gives
+  0.96 A. Not changed in V9 (not asked); a 12.7 A field needs 13 vias at 1.0 A and 14 at 0.96 A. Owner to rule.
+- Generator: round 27's small-rail router (`floorplan_gen_g2.rail`) could join a module's branch to its own top stub; V15 passed `routes` partly on such
+  self-joins (e.g. the Pi signal cluster's VBAT_SYS was never connected). V16 uses a fixed copy (`rail16`); g2 is untouched.

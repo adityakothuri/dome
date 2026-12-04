@@ -1,0 +1,15 @@
+checker V9 (3 Dec 2026, round 28: V8 + back-to-back charge pair, stack-up copper weight, ground-plane returns); layout state/placement/layout_V16_D84.json
+unseeded: modules PASS, depth PASS, inside PASS, overlap PASS, stretch PASS, screws PASS, reach FAIL, rests PASS, pedestal PASS, lid blocks PASS, bosses PASS, access PASS, under PASS, ground PASS, corridors FAIL, returns PASS, zones PASS, flow PASS, leads PASS, fields PASS, under bus PASS, quiet lanes PASS, spacing PASS, shared nets FAIL, channels PASS, metal PASS, posts PASS, under parts PASS, lid steps PASS, pads PASS, lanes PASS, balance PASS, routes PASS, heights PASS, isolation PASS, underside PASS
+F1 lane TS deleted                                                corridors  CAUGHT  (required lane TS is missing)
+F2 lane 5V_AM deleted                                             corridors  CAUGHT  (required lane 5V_AM is missing)
+F3 netlist holds U701 again (in memory)                           corridors  CAUGHT  (required lane AON_PV is missing; required lane AON_BAT is missing; required lane 3V3_AON is missing)
+F4 netlist holds U402 again (in memory)                           corridors  CAUGHT  (required lane P1_SENSE is missing)
+F5 netlist holds J1801 again (in memory)                          corridors  CAUGHT  (required lane USB is missing)
+N1 dock R charge path a single FET (Q408 removed, Q405 D on P1_PK) isolation  CAUGHT  (still conducts CHG_BUS -> P1_PK through the body diode)
+N2 dock R EN pull-down R429 removed (in memory)                   isolation  CAUGHT  (the EN pin of U407 (LM74800QDRRRQ1) has no default-off pull-down)
+N3 stack-up 1 oz outer / 0.5 oz inner                             flow       CAUGHT  (charger rail to pack A1; bus PV_POS is)
+N4 2 mm plane slot across BAT_BANK_P1                             returns    CAUGHT  (plane cut under BAT_BANK_P1)
+N5 GND via field G_U1001 removed (1 field(s))                     returns    CAUGHT  (switching stage pi: its switch U1001; block pi returns)
+N6 GND via field G_Q201 removed (1 field(s))                      returns    CAUGHT  (Q201 (pv,)
+N7 signal lane TS moved onto the plane layer inner1               returns    CAUGHT  (TS (CHG_TS_LEAD) runs on the plane layer inner1)
+seeded faults V9: 12 of 12 caught (V8's F1 to F5 and V9's N1 to N7)
