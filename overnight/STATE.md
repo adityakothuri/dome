@@ -999,3 +999,43 @@ D204; R1212; D1701 / D1704 fitted; U501 INA237. Nothing approved. No row was rel
 
 ### Layout rule added (for the DRC net classes, D-054)
 - PV-net clearance 1.0 mm on outer layers (was mega prompt 5.6's 0.5 mm for ~50 V), from IPC-9592 0.1 + 0.01 x V as quoted by critic overnight_5 M4. `state/placement/NEW_PARTS_D046.md`.
+
+## Rule changes for Adi to review (4 Dec, round 29: floorplan checker V10, floorplan V17)
+
+Checker V10 = `scripts/floorplan_pack_v10.py` + `scripts/pack_checks10.py`, installed over V9 at run time. **V9 and every older checker file are
+untouched.** Driven by `state/CRITIC/2026-12-04_overnight_5_placement.md` (C1, H1, M1, M3, M4, M6). No limit, budget, figure or threshold was raised;
+every item below is either a new FAIL condition or a model correction to describe the board as designed. Nothing approved.
+
+### Added checks (each can only add FAILs)
+- `coverage`: every netlist component (fitted and not fitted) placed exactly once (instances = refs + ref_offset) or named in the layout's
+  `off_board` {ref: reason}; every placed ref is in the netlist. V9 only checked module files, which is how six parts left V16b unseen (H1).
+- `parts`: no two part courtyards on the same side overlap anywhere (inside a module or across modules), board frame. Catches the audit's S7 / S8.
+- `enclosure`: every pedestal names its part (`ref`) and covers that part's body; every lid step's 2.0 mm step covers its named FETs; the layout's
+  `enclosure` block repeats screws / rests / pedestals / lid steps exactly (M3: the enclosure reader's mirrored L1001 pedestal).
+- `scripts/cluster_check_v10.py`: the module tests of `cluster_check.py` (imported, untouched) run on exactly the modules a layout places, with the
+  coverage pass on that set. Fixes the full-run crash (`cluster_check.py` line 401 sorted a None variant of superseded files; H1).
+### Model corrections (the board as designed)
+1. **Series charge shunts (D-044).** V9's charge element started at a FET on CHG_BUS; with R317 / R337 / R423 / R453 the FET source is on
+   A1_CHG_IN etc., so V9 saw no charge element and failed every layout. V10 reads a fitted two-pin R with one pin on CHG_BUS and the other on a net
+   that carries exactly one FET channel as PART of the element: walks must pass it too (stricter), its net joins the no-copper-join set (stricter),
+   and it must be placed and fitted (new line). Behaviour: the shunt conducts both ways; the FETs as V9's CTRL table.
+2. **Charger link (D-046).** JP101 now joins CHG_BAT to CHG_LINK; CHG_LINK reaches CHG_BUS only through the OV barrier Q108 / Q109 (U105 LM74800).
+   V9's table line "JP101 is a fitted part on CHG_BUS" is replaced by: JP101 fitted, on the barrier's far net, the barrier one two-FET element with
+   all gates on one controller that has a CTRL row. Every charge walk must pass JP101 AND both barrier FETs (stricter). CHG_LINK and CHG_OVP_MID
+   join the no-copper-join set (stricter). Without this V9 reads CHG_LINK as a fifth pack node.
+3. **Project via (M6).** 0.3 / 0.85 mm on a 1.3 mm pitch, 0.9596 A per via (`calcs/layer_count.md` V6g rules 2, 3), for every field, GND included
+   (no GND pitch is on file; 1.3 is the only figure, so it is used for all: stricter). V9 had 0.6 mm / 1.0 mm / 1.0 A. Fields are ~1.7x larger.
+4. **PV clearance 1.0 mm (M4, D-054).** `pack_checks6.PV_CLR` / `floorplan_pack.PV_CLR` 0.5 -> 1.0 mm (stricter). The V17 generator's router keeps
+   1.05 mm (it recompiles `floorplan_gen.Gen.raster` with the one figure replaced; the file is untouched).
+### Seeds
+`scripts/pack_seed_faults_v10.py`: V8's F1..F5 and V9's N1..N7 kept (N3 re-targeted to the V17 flow text), plus the audit's S1, S5 (C507: C503 is no
+longer in the netlist), S6, S7, S8 and V10's S9..S15 (unplaced part, shunt left out of the module, shunt missing from the netlist, stale part placed,
+OV barrier bypassed, pedestal moved, PV strip at 0.75 mm). Result in `out/V17_seeded_faults.txt`. Re-targets (layout names, not
+rules): N3 expects the 1 oz width line of the charger branches (V17's flow line already holds V9's text "drawn bus copper loses" unseeded); N6
+removes G_Q102 (V9's G_Q201 does not exist on V17: the Q201 field is itself an open FAIL). The first V10 run MISSED N1: `chains()` dropped a
+single charge FET whose node also carries the discharge FETs; fixed to V9's rule (a checker bug, found by the old seed: kept as evidence that the
+old seeds still bite). Same catch rule as V9 (every expected text in the
+FAIL line and none of them in the unseeded line).
+### Generator / modules (not checker rules, listed because they decide what the checker sees)
+- `scripts/build_modules_v8.py` writes *_v8 module files (v7 untouched). It fixes the modlib quirk for C0603 that build_modules_v7 fixed for R0603
+  (every 0603 capacitor was poured at the 0402 courtyard); it accepts a cell height only if the built module passes `cluster_check.check_module`.

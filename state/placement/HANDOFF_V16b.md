@@ -1,5 +1,8 @@
 # Floorplan handoff, round 28b, V16b (3 Dec 2026, final fixes)
 
+**SUPERSEDED (4 Dec 2026) by V17: `state/placement/HANDOFF_V17.md`, `state/placement/layout_V17_D88.25.json`.** V16b could not hold the
+D-044 shunts, U502 or the D-046 .. D-060 parts (critic overnight_5 C1, H1, M1); keep this file as history only.
+
 **Status: DRAFT, not reviewed, not placed in KiCad.** Plan: `state/placement/layout_V16b_D84.json` (generator `scripts/floorplan_gen_v16b.py 84`,
 a copy of `floorplan_gen_v16.py`, which is untouched). Netlist V7, outline `state/placement/outline_V8.json` unchanged.
 Check: `out/V16b_D84_check.txt`, **32 of 36** on checker V9 (files not edited). Seeded faults **12 of 12** (`out/V16b_seeded_faults.txt`).

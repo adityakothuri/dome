@@ -1,6 +1,6 @@
-# Dome A board: the plan (4 Dec 2026, netlist V7 + D-044 to D-060, floorplan V16b NOT yet updated)
+# Dome A board: the plan (4 Dec 2026, netlist V7 + D-044 to D-060, floorplan V17)
 
-**Status:** five independent audits ran overnight (`state/CRITIC/2026-12-04_overnight_1..5`). Every CRITICAL / HIGH / MEDIUM circuit, part, firmware and document finding is fixed, reduced or written down below (DECISIONS D-046 to D-060). The floorplan still has the V16b boxes: the new parts are listed for the placement session in `state/placement/NEW_PARTS_D046.md`. **Gate 1 is not signed.** No schematic yet. Branch `overnight/2026-12-01` in `~/dome-a-pcb`: nothing pushed, merged or ordered.
+**Status:** five independent audits ran overnight (`state/CRITIC/2026-12-04_overnight_1..5`). Every CRITICAL / HIGH / MEDIUM circuit, part, firmware and document finding is fixed, reduced or written down below (DECISIONS D-046 to D-060). Floorplan V17 places every part of this netlist (`state/placement/HANDOFF_V17.md`). **Gate 1 is not signed.** No schematic yet. Branch `overnight/2026-12-01` in `~/dome-a-pcb`: nothing pushed, merged or ordered.
 
 ## The board
 One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. Solar comes in on the right leg and the Pi connects on the left leg. Every battery and output plug sits along the lower edge. The Pi 5 is the only computer.
@@ -18,16 +18,16 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 | AudioMoth port | Power switch from the Pi, plus USB data. |
 | Button and LED ring | Wired to the Pi's own power pads. |
 
-**404 parts, 382 fitted, 187 nets** (D-046 to D-060 added 36 fitted parts, about 430 mm2, and removed 6, about 60 mm2). Board still D 84, 212 x 144 mm on paper: the A charge cells grow by one FET each, which the V16b row cannot hold (critic overnight_5 C1). Floorplan V17 is the next step.
+**404 parts, 382 fitted, 187 nets** (D-046 to D-060 added 36 fitted parts, about 430 mm2, and removed 6, about 60 mm2). **Board V17: D 89.75, 212 x 149.75 mm, 17 174 mm2** (V16b: D 84, 212 x 144, 16 453 mm2; +721 mm2). The same U and the same A width. D grows by 5.75 mm because the four charge shunts, the A-path second FETs and their 9-via fields have no width in the cell row, so the cells take them in height. Five posts, five rests (R5 new, under the charger lid zone).
 
-![Floorplan V16b](../out/V16b_floorplan.png)
+![Floorplan V17](../out/V17_floorplan.png)
 
 ## Checks (re-run 4 Dec 2026, D-057)
 - `intent_check`: **PASS**. 404 components, 187 nets, 1030 pins, 31 nc (`overnight/checks/intent_check_d057.txt`).
 - `intent_rules`: **29 findings** (was 32): R4 3, R6 18, R8 2, R18 3, R26 3. Structural errors 0. All are exceptions below. Output `overnight/checks/intent_rules_d057.txt`. Rule rows re-pointed for the new circuits and one checker extension (R23 `en_extra` on LM74800 rows): logged in `overnight/STATE.md`, 'Rule changes for Adi to review (4 Dec, D-046 to D-060)'.
 - Intent seeded faults: **235 of 235** caught, 12 known blind spots (`overnight/checks/seed_faults_d057.txt`; new seeds D46a to D57a, M1a, M1b, V7c2; the two faults critic overnight_4 found unseen are now caught).
 - Library: every footprint (52) and both symbol libraries load in kicad-cli; `state/LIBRARY_V7.md` regenerated, 0 missing (INA237, TCA9517A, PAC1954 rows added).
-- Floorplan checker V9: **stale** against this netlist (critic overnight_5 H1); re-run with V17.
+- Floorplan checker V10 on V17: **32 of 39** (`out/V17_D89.75_check.txt`). It now also checks part coverage, courtyard overlap, enclosure contacts, the series shunts and the OV barrier in the walks, the project via and PV clearance at 1.0 mm. FAIL: reach (owner-relaxed), corridors (long signal lanes, one junction bookkeeping), returns (Q201 field, BAT_BANK_P2 plane slice), flow (Pi feed, critic M5), fields (+5V_PI 11 vias), shared nets / routes (PI_3V3, I2C_A_SCL). Module checks: PASS (`out/V17_module_check.txt`). Seeded faults: `out/V17_seeded_faults.txt`. Plate model with R5: 0.09 / 0.22 mm (nominal / worst), was 0.25 / 0.50 (`calcs/board_flex_v17.md`).
 
 ## What the Pi software must do (full list in `ARCHITECTURE_V7.md`)
 - **Charger init on every dawn (charger POR):** ICHG_REG 2.80 A first, EN_ICHG_PIN stays 1 (never 0), EN_TERM 0, VBAT_LOWV 55 %, IPRECHG 0.5 A, VRECHG 93 %, EN_PFM 0, VAC_DPM 24 V, EN_MPPT 1 (sweep every 10 min), watchdog 40 s; read all back; detect the next POR by EN_MPPT reading 0. Never set EN_HIZ or clear EN_CHG.

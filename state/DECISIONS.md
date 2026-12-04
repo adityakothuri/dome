@@ -519,3 +519,14 @@ Finding overnight_4 M4. `state/stock/parts_d046.md` / `.yaml` (live JLC, 4 Dec 2
 ## D-060 (2026-12-04, agent's pick): U501 INA228 -> INA237AIDGSR
 Finding overnight_4 H1 (INA228 stock 91). INA237 (C2864837, 10,688) is pin-for-pin with the same address table and input range (ina237.md). Loses 20-bit resolution and the charge / energy accumulators (the Pi integrates). PAC1954 (500, no drop-in found) stays on the buy-and-check list.
 Status of D-046 to D-060: agent's picks after the five overnight audits, not answered by Adi. Checks: `overnight/checks/*_d057.txt`.
+
+## D-061 (2026-12-04, agent's pick): floorplan V17 at D 89.75, shunts in the cells, OV barrier strip, rest R5
+Findings: critic overnight_5 C1, H1, M1, M2, M3, M4, M6.
+- **Layout.** `state/placement/layout_V17_D89.75.json` on outline V8 (same file, same A width and U).
+- **Shunts and A cells.** Each charge shunt stands in its cell under the Dc FET, with its CHG_BUS via field fed from the bottom trunk. The A cells are drawn like the docks (LM74800 pair); A1 is no longer mirrored.
+- **OV barrier.** The D-046 barrier is a 5.9 mm strip between the charger's exit corner and the dock R cell.
+- **Other new parts.** U502 is in the bank bar, U104 in the TS strip, D204 beside D201.
+- **D 84 -> 89.75 (+5.75 mm, +721 mm2).** The row has no width for four shunt columns. The binding stack is dock L cell + 14-via field + button under the hinge cut-out.
+- **Supports.** Five posts (none added). Rest R5 at (21.9, 73.8), chosen by the plate model, halves deflection and S4's load. U101's strain next to S4 is not reduced.
+- **Checks.** Checker V10: 32 of 39. Seeds: `out/V17_seeded_faults.txt`.
+- **Open.** The enclosure must take D 89.75, R5, the R1 move and the L1001 pedestal from this file (`HANDOFF_V17.md`). Not answered by Adi.

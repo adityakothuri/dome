@@ -1,3 +1,61 @@
+# Packing, Round 29 (4 Dec 2026): V17 on netlist D-046..D-060 + checker V10. D 89.75 (+5.75), outline V8 unchanged, 5 posts, rest R5 added. 32 of 39 on checker V10
+
+**Files**
+- Modules: `scripts/build_modules_v8.py` -> `state/placement/modules/*_v8.json`. v7 and older files untouched.
+- Generator: `scripts/floorplan_gen_v17.py 89.75` -> `state/placement/layout_V17_D89.75.json` (run log `out/V17_generator_run.txt`).
+- Checker V10: `scripts/pack_checks10.py`, `scripts/floorplan_pack_v10.py`. V9 untouched.
+- `scripts/cluster_check_v10.py`, `scripts/pack_seed_faults_v10.py`.
+- Drawing: `scripts/floorplan_v17_svg.py` -> `out/V17_floorplan.svg` / `.png`.
+- Outputs: `out/V17_D89.75_check.txt`, `out/V17_module_check.txt`, `out/V17_seeded_faults.txt`.
+- Plate model: `state/calcs/board_flex_v17.py` / `.md`.
+- Handoff: `state/placement/HANDOFF_V17.md`.
+- Checker changes: overnight/STATE.md "Rule changes for Adi to review (4 Dec, round 29)".
+- Input: critic `state/CRITIC/2026-12-04_overnight_5_placement.md`.
+
+## What was tried, in order (trials in out/tmp/r29, not committed)
+1. **Shunts as width.** Four 4.2 mm shunt columns in the gaps between cells. Rejected by arithmetic:
+   - the row from the charger (Xb 75.14) to the left strip (177.5) has 23 mm of slack;
+   - the D-046 barrier needs 5.9 mm of it and the two load feeds about 5.2 mm;
+   - the cells cannot slide, because their entries stand over the front ends and the dock L front end meets the left edge.
+2. **Shunts in height (kept).** Each cell's end column holds the shunt upright under the Dc FET, a 2.0 mm CHG_IN lane up the edge, a 3.9 mm field square and a free 2.6 mm branch column. The HGATE FET moves 2.15 mm inward. Zone heights:
+   - A cells: 18.75 mm. Entry at 16.05, which also un-mirrors A1: one A module, two instances.
+   - dock L: 19.0 mm. A separate module with its entry at the far end; its front end follows.
+   - dock R: 21.25 mm. Its entry has to stay mid-cell, because it stands over its front end with the barrier strip beside it, and it has to land on the pack-node strip E of the HGATE FET.
+3. **The barrier (D-046).**
+   - U105 in the charger's exit corner: the charger went to 43.5 mm, 1 mm over the outline. Rejected.
+   - The barrier as a 5.9 mm strip (TDSON-8 is 5.9 wide upright) in the 5.9 mm charger / dock R gap: kept. Order from the bottom: CHG_BUS field over the trunk, Q109, Q108, U105 group beside a CHG_LINK lane, test pads, CHG_LINK field.
+   - CHG_LINK comes 30 mm from JP101 on the bottom (6 mm, 1.24 mohm, 0.09 W at 8.5 A). DGATE / A are short; HGATE / OUT about 15 mm.
+4. **The rest of the new parts.**
+   - Charger additions (D-047 / D-049 / D-051): into its quiet side. Charger still 74.34 x 42.5.
+   - U104 group: into the TS strip (32.5 mm).
+   - U502 + C507: into the bar's monitor row. C503 .. C506 out. D301 moved 9 mm W, off S3.
+   - D204: beside D201 (pv module re-run).
+   - R1212: at the ADC, which moves above the bar.
+   - C1010 0603: in its old slot, with the cap row moved 0.54 mm.
+   - Rail parts: in two rows (8.7 mm, was 11.5).
+   - A modlib quirk fixed for C0603: every 0603 capacitor had been poured at the 0402 courtyard.
+5. **D.** Placement-only runs at 88 / 88.25 (before the branch column), then 89.25 / 89.75 (after it).
+   - The dock L cell + the one-row 14-via BAT_BANK field at the 1.3 mm pitch + the button sit under the hinge cut-out.
+   - 89.75 is the smallest that places with 0.45 mm for that field row.
+   - Without the 2.6 mm branch columns it was 88.25, but the dock R and A1 branches had no path (`flow` 12 to 23 mohm on a 0.5 mm rail).
+6. **Rest R5 (critic M2).** A sweep of 60 allowed places with the plate model; the force-weighted centre (38, 60) is not the best. R5 at (21.9, 73.8). Results are in `state/calcs/board_flex_v17.md`.
+
+## Result on checker V10 (32 of 39)
+**PASS**, among others: modules, depth, inside, overlap, stretch, screws, rests, pedestal, lid blocks, lid steps, bosses, metal, posts, isolation (shunts and barrier in the walks), balance, pads (PV 1.0 mm), lanes, zones, under bus, quiet lanes, spacing, channels, heights, underside, coverage (404 of 404), parts (404 courtyards, 0 overlaps), enclosure.
+
+**FAIL:**
+- **reach**: 68.9 mm, owner-relaxed, unchanged.
+- **corridors**:
+  - long small-signal lanes: L_switch_adc 194 mm, PI_3V3 rails;
+  - the dock R branch junction J_CHG_P1B is fed by no trunk piece. The branch stands on TRUNK_2's corner, where TRUNK_1 (6.5 mm, from Q109) and TRUNK_2 (12 mm) meet. This is a bookkeeping limit of the junction rule; the copper touches.
+- **returns**:
+  - the plane slice under BAT_BANK_P2 (14.5 of 19.7 mm, as V16b);
+  - no 8-via GND field at Q201 at the 1.3 mm pitch;
+  - one bottom fill island at (94, 76).
+- **flow**: the Pi-feed chains, 0.99 / 1.00 W against 0.78 (critic M5, unchanged). The charger rail to every pack now passes.
+- **fields**: the 11-via +5V_PI field at the 1.3 mm pitch.
+- **shared nets / routes**: PI_3V3 in two pieces, the I2C_A_SCL lane to the charger. The grid router has no rip-up, and the lane order decides.
+
 # Packing, Round 28 (3 Dec 2026): V16 + checker V9. D 84, outline V8, posts and connectors as V15. 33 of 36 on checker V9
 
 Files: `scripts/pack_checks9.py` + `scripts/floorplan_pack_v9.py` (checker V9; V8 untouched, still 30 / 36 on V15), `scripts/pack_seed_faults_v9.py`,
