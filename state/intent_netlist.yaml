@@ -109,7 +109,7 @@ components:
     pins:
     - P
     - N
-    role: input bulk, panel side of R101
+    role: 'input bulk, panel side of R101 (D-069: one of four, equal split)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C1010:
     block: B10
@@ -220,7 +220,7 @@ components:
     pins:
     - P
     - N
-    role: input bulk, panel side of R101
+    role: 'input bulk, panel side of R101 (D-069: one of four, equal split)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C103:
     block: B1
@@ -230,7 +230,7 @@ components:
     pins:
     - P
     - N
-    role: input bulk, panel side of R101
+    role: 'input bulk, panel side of R101 (D-069: one of four, equal split)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C104:
     block: B1
@@ -240,7 +240,7 @@ components:
     pins:
     - P
     - N
-    role: 'input bulk, PANEL side of R101 since D-066 (was converter side): keeps the surge charging current out of RAC_SNS (ACP - ACN +/-0.3 V, calcs/acp_acn_surge.md)'
+    role: 'input bulk, converter side of R101 (D-069: the 4 / 4 split TI asks for, p.61; was panel side under D-066)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C105:
     block: B1
@@ -250,7 +250,7 @@ components:
     pins:
     - P
     - N
-    role: 'input bulk, PANEL side of R101 since D-066 (was converter side): keeps the surge charging current out of RAC_SNS (ACP - ACN +/-0.3 V, calcs/acp_acn_surge.md)'
+    role: 'input bulk, converter side of R101 (D-069: back from the panel side, D-066)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C106:
     block: B1
@@ -260,7 +260,7 @@ components:
     pins:
     - P
     - N
-    role: 'input bulk, PANEL side of R101 since D-066 (was converter side): keeps the surge charging current out of RAC_SNS (ACP - ACN +/-0.3 V, calcs/acp_acn_surge.md)'
+    role: 'input bulk, converter side of R101 (D-069: back from the panel side, D-066)'
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C107:
     block: B1
@@ -271,7 +271,7 @@ components:
     pins:
     - P
     - N
-    role: input bulk, converter side of R101
+    role: input bulk, converter side of R101 (one of four, D-069)
     value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C108:
     block: B1
@@ -527,6 +527,19 @@ components:
     - 2
     role: damping footprint, see R1229; NOT FITTED
     value: 22 uF 10% 50 V X7R 1210, placeholder value
+  C1212:
+    block: B12
+    ds: state/datasheets/mlcc_soft_termination.md
+    lcsc: C161116
+    note: 'With R1213 22 k: tau 0.48 ms. Charges in the first high pulse of the CLS PWM, droops at most about 0.2 V in the longest low pulse of the datasheet window,
+      so DEN stays above VDI(TH) max 2.0 V through the whole start; falls under 0.8 V about 0.6 ms after the line goes low (calcs/starlink_den_hold.md)'
+    part: GCJ188R71H223KA01D
+    pins:
+    - 1
+    - 2
+    role: DEN hold capacitor, SL_DEN_HOLD to GND (D-068)
+    sourcing: 'D-068: same part as C1201 (soft, 12,015 at JLC, mlcc_soft_termination.md 3)'
+    value: 22 nF 50 V X7R 0603
   C122:
     block: B1
     ds: state/datasheets/cl31b106kbhnnne.md
@@ -981,6 +994,18 @@ components:
       the nearest board edge (ASSUMED distances, mlcc_soft_termination.md 5)'
     role: 'buck input loop ceramic, at Q101/Q102 (D-063: one of eight soft 2.2 uF parts that replace the four standard-termination 4.7 uF X7S parts)'
     value: 2.2 uF 10% 100 V X7R 1210
+  C160:
+    block: B1
+    ds: state/datasheets/bulk_caps.md
+    lcsc: C542593
+    note: 'D-069 (critic M4: CIN margin was 5 %). Same part as C101 to C107 (bulk_caps.md A1: 15 uF, 40 mohm, 2.35 A rms at 100 kHz, 12.0 mm tall); JLC stock 1,059
+      (bulk_caps.md) to be re-checked on the order day: 8 per board, 40 for 5 boards'
+    part: 100SXV15M
+    pins:
+    - P
+    - N
+    role: 'input bulk, PANEL side of R101 (D-069: the eighth polymer; four on each side of RAC_SNS, TI p.61; CIN 96 uF at -20 %, 20 % over the 80 uF minimum, p.7)'
+    value: 15 uF 20% 100 V polymer, 8 x 11.9 mm
   C306:
     block: B3
     flex: 'OPEN (V6g): standard termination kept: no 0.47 uF 50 V 0603 soft-termination part at JLC (state/datasheets/mlcc_soft_termination.md 4)'
@@ -1576,6 +1601,18 @@ components:
     - K
     role: 'TVS on the Starlink output at J1201, anode GND, cathode SL_OUT (REL-005: the lead leaves the enclosure)'
     value: unidirectional TVS 3 kW, SMC; stand-off 16.0 V, breakdown 17.80 to 19.70 V at 1 mA, clamp 26.0 V at 115.4 A (10/1000 us)
+  D1205:
+    block: B12
+    ds: state/datasheets/bat54ht1g.md
+    lcsc: C21107
+    note: 'D-068: VF 0.32 V max at 1 mA, 0.40 V at 10 mA (bat54ht1g.md p.2). Pin 1 cathode (bat54ht1g.md section 2). Same part as D109 (DNP); onsemi C21107, JLC 127,864
+      (live 4 Dec 2026)'
+    part: BAT54HT1G
+    pins:
+    - A
+    - K
+    role: 'DEN peak-hold diode: anode SL_SW_EN (the Pi IN line), cathode SL_DEN_HOLD (D-068, critic 2026-12-04_D062_D067 H1)'
+    value: 30 V 200 mA Schottky, SOD-323
   D1401:
     block: B14
     ds: state/datasheets/usblc6-2sc6.md
@@ -1686,21 +1723,19 @@ components:
     role: second PV TVS in parallel with D201, bidirectional 5 kW, 54 V stand-off, same part (D-055)
   D205:
     block: B2
-    ds: state/datasheets/5.0smdj54a.md
-    lcsc: C522700
-    note: 'D-062: refs/datasheets/5.0smdj_brightking.pdf p.2 row 5.0SMDJ54A (txt line 161): VRWM 54 V, VBR 60.0 to 66.3 V, VC 87.1 V at IPP 57.5 A; p.1: 5 kW 10/1000
-      us, IFSM 300 A forward (8.3 ms), PM(AV) 6.5 W, colour band = cathode. Holds Q201 drain-source under its 100 V V(BR)DSS (bsc070n10ls5.txt line 93) at the full
-      57.5 A (87.1 V = 87 %) instead of relying on the 55 mJ avalanche rating. Reversed string: PV_NEG sits at +52 V cold against GND, under the 54 V stand-off and
-      the 57.9 V cold breakdown (0.1 %/C ASSUMED as for D201): blocks, 2 uA max at 25 C (p.2). Correct polarity: forward-biased only by Q201''s I x RDS(on) (6 A x
-      11.6 mohm hot = 70 mV): no current. Negative-going PV_NEG: conducts forward beside Q201''s body diode (IFSM 300 A). STOCK: JLC 164 (live 4 Dec 2026) is UNDER
-      the 500 of 16.1; 5 boards need 6 with attrition. Second source with the same row on its LCSC listing (54 V / 60 V / 87.1 V / 57.5 A): Liown 5.0SMDJ54A C2990374,
-      JLC 2,334, maker datasheet NOT ON FILE. Placement: within 5 mm of Q201''s drain and source pads, short wide copper to both (NEW_PARTS_D061.md)'
-    part: 5.0SMDJ54A/TR13
+    ds: state/datasheets/5.0smdj54ca.md
+    lcsc: C522701
+    note: 'D-070 (critic 2026-12-04_D062_D067 M3): the same part as D201 / D204 (Brightking 5.0SMDJ54CA/TR13, C522701, JLC 2,936 live 4 Dec 2026), so it no longer
+      draws on the 164 of the unidirectional part. Row: refs/datasheets/txt/5.0smdj_brightking.txt line 161. Positive PV_NEG: clamps at 60.0 to 66.3 V breakdown,
+      87.1 V at 57.5 A, under Q201''s 100 V V(BR)DSS (bsc070n10ls5.txt line 93). Reversed string: PV_NEG at +51.64 V cold against GND, under the 54 V stand-off and
+      57.9 V cold breakdown: blocks, as before. Negative PV_NEG: a bidirectional part does not conduct until -60 V; Q201''s body diode carries it (IS pulse 318 A,
+      bsc070n10ls5.txt line 141), as before D-062. Placement unchanged: within 5 mm of Q201''s drain and source pads'
+    part: 5.0SMDJ54CA/TR13
     pins:
-    - A
-    - K
-    role: 'Q201 drain-source clamp, unidirectional 5 kW TVS: cathode on PV_NEG (Q201 drain), anode on GND (Q201 source) (D-062)'
-    value: 5.0SMDJ54A, 54 V stand-off, VBR 60.0 to 66.3 V, VC 87.1 V at 57.5 A (10/1000 us), unidirectional, SMC
+    - 1
+    - 2
+    role: 'Q201 drain-source clamp, BIDIRECTIONAL 5 kW TVS between PV_NEG (Q201 drain) and GND (Q201 source) (D-062; D-070: was the unidirectional 5.0SMDJ54A)'
+    value: 5.0SMDJ54CA, 54 V stand-off, VBR 60.0 to 66.3 V, VC 87.1 V at 57.5 A (10/1000 us), bidirectional, SMC
   D206:
     block: B2
     ds: state/datasheets/5.0smdj54a.md
@@ -1718,6 +1753,22 @@ components:
     - K
     role: 'PV_POS to GND clamp, unidirectional 5 kW TVS: cathode on PV_POS, anode on GND (D-062): holds VAC to PGND in a common-mode surge with Q201 off'
     value: 5.0SMDJ54A, 54 V stand-off, VBR 60.0 to 66.3 V, VC 87.1 V at 57.5 A (10/1000 us), unidirectional, SMC
+  D207:
+    block: B2
+    ds: state/datasheets/fsv12100v.md
+    lcsc: C895434
+    note: 'D-071: holds PV_POS near -0.6 to -1 V when the PV pair is driven below board GND (VF 0.598 / 0.670 V typ / max at 12 A, IFSM 220 A, fsv12100v.md p.1, p.2),
+      ahead of D206''s forward drop (no VF in the Brightking sheet; Littelfuse SMDJ class bound VF < 3.5 V at 100 A, smdj_littelfuse.txt lines 48, 71) and of the
+      Q102 + Q101 body-diode pair through R101. calcs/pv_negative_cm.md. Reverse: 51.64 V cold Voc steady (52 % of 100 V), 87.1 V at the TVS clamp (87 %). Leakage
+      at 50 V about 5 uA at 25 C, 250 uA at 75 C (Fig. 3 curve, p.3): drawn from the string only, in daylight; zero at night. Already on the BOM as the DNP D103 /
+      D104 footprints. Pads: A = pads 1 and 2 (both), K = the tab (fsv12100v.md section 2). JLC 936 (live 4 Dec 2026). Placement: beside D206, same GND and PV_POS
+      copper, short and wide'
+    part: FSV12100V
+    pins:
+    - A
+    - K
+    role: 'PV_POS to GND Schottky clamp for NEGATIVE common mode: anode GND, cathode PV_POS (D-071, critic 2026-12-04_D062_D067 H3)'
+    value: 100 V 12 A Schottky, TO-277 (two anode pads, cathode tab)
   D301:
     block: B3
     ds: state/datasheets/tvs_bat_smdj16a.md
@@ -1905,14 +1956,14 @@ components:
       header pin 32, PWM-capable, as btg7016a-1epw.md pin 2 row proposes), 8 GND (V6e; was the AudioMoth enable), 9 and 10 +5 V (V6e; were empty); top 11 Pi 3.3 V
       (PI_3V3), 12 charger absorb line CHG_VABS (GPIO24, pin 18), 13 AudioMoth enable AM_EN (GPIO23, pin 16; V6e, moved from 8; V6d: empty; before that the recovery-timer
       pet PI_TMR_PET, GPIO26; V6c: was ID_SD), 14 panel button contact 1 PWRBTN_A (NOT a GPIO: to the Pi''s J2 pad, a separate two-wire tail of the harness; V6c,
-      was ID_SC), 15 panel button contact 2 PWRBTN_B (to the other J2 pad; V6c, was BTN_N), 16 button LED BTN_LED (GPIO13, pin 33, PWM1), 17 Starlink switch DEN (GPIO22,
-      pin 15), 18 GND, 19 and 20 +5 V. The two J2 lines sit above the two GND circuits 4 and 5; their row neighbours are the AudioMoth enable (13, a static level,
-      V6e) and the LED line (16): crosstalk from a PWM LED edge into J2 is a bench item (J2''s impedance is not published). Pi GPIO numbers and header pins from rpi5.md
-      section 1 table ([DOC-GPIO]); the choice of GPIO is ours (none of GPIO0 to 3, 14, 15). The per-pin default pull of these GPIOs after reset is NOT ON FILE (rpi5.md:
-      ''Most GPIOs have a default pull applied'', per-pin table not in the page): every enable has its own 4.7 k pull-down sized against a pull-UP of 37 k minimum.
-      With POWER_OFF_ON_HALT=1 the halted Pi switches off all PMIC outputs (rpi5.md section 6, [DOC-BL]): PI_3V3 then falls and every enable reads low. COUNT (V6d):
-      9 Pi GPIO lines (2 I2C, 2 dock enables, Starlink IN and DEN, AudioMoth, absorb, LED) + PI_3V3 + 2 J2 lines + 3 GND + 2 +5 V = 17, plus the 2 empty circuits
-      under +5 V and the empty circuit 13 = 20; the family comes in even counts 2 to 24 (UF3-RA p.1 chart, refs/datasheets/txt/molex_sd-43045_microfit_ra_header.txt),
+      was ID_SC), 15 panel button contact 2 PWRBTN_B (to the other J2 pad; V6c, was BTN_N), 16 button LED BTN_LED (GPIO13, pin 33, PWM1), 17 ICHG_A_EN A-pair charge
+      ceiling line (GPIO22, pin 15), D-065 (was the Starlink DEN), 18 GND, 19 and 20 +5 V. The two J2 lines sit above the two GND circuits 4 and 5; their row neighbours
+      are the AudioMoth enable (13, a static level, V6e) and the LED line (16): crosstalk from a PWM LED edge into J2 is a bench item (J2''s impedance is not published).
+      Pi GPIO numbers and header pins from rpi5.md section 1 table ([DOC-GPIO]); the choice of GPIO is ours (none of GPIO0 to 3, 14, 15). The per-pin default pull
+      of these GPIOs after reset is NOT ON FILE (rpi5.md: ''Most GPIOs have a default pull applied'', per-pin table not in the page): every enable has its own 4.7
+      k pull-down sized against a pull-UP of 37 k minimum. With POWER_OFF_ON_HALT=1 the halted Pi switches off all PMIC outputs (rpi5.md section 6, [DOC-BL]): PI_3V3
+      then falls and every enable reads low. COUNT (V6d): 9 Pi GPIO lines (2 I2C, 2 dock enables, Starlink IN and DEN, AudioMoth, absorb, LED) + PI_3V3 + 2 J2 lines
+      + 3 GND + 2 +5 V = 17, plus the 2 empty circuits under +5 V and the empty circuit 13 = 20; the family comes in even counts 2 to 24 (UF3-RA p.1 chart, refs/datasheets/txt/molex_sd-43045_microfit_ra_header.txt),
       so 20 is the smallest that keeps the empty-under-5 V rule, and 17 + 2 = 19 still needs a 20. 2 x +5 V at 2.5 A each = 56 % of 4.5 A (connectors.md slot 6, UF3-PS
       p.8): unchanged. COUNT (V6e): 9 Pi GPIO lines + PI_3V3 + 2 J2 lines + 4 GND + 4 +5 V = 20, no empty circuit; 4 x +5 V at the 5 A load = 1.25 A each (28 % of
       4.5 A). Gold header needs gold terminals 43030-0002 (CON-010). No ESD parts on harness lines (inside the box; pca9306.md concern 7)'
@@ -2397,8 +2448,8 @@ components:
     - D
     - G
     - S
-    role: 'dock 1 ICHG switch: gate on the dock 1 charge line P1_CHG_EN (Pi GPIO17, pull-down R429 2.7 k in B04), drain on CHG_ICHG_P (R162), source GND (D-047; D-065:
-      shares R162 with Q111 and the A-pair chain)'
+    role: 'dock 1 ICHG switch: gate on the dock 1 charge line P1_CHG_EN (Pi GPIO17, pull-down R429 2.7 k in B04), drain on CHG_ICHG_N, source on CHG_ICHG_D1 to Q115
+      (D-047; D-068: two FETs in series per switch, so one failed short cannot raise the no-firmware ceiling)'
     value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q111:
     block: B1
@@ -2410,7 +2461,8 @@ components:
     - D
     - G
     - S
-    role: 'dock 2 ICHG switch: gate on P2_CHG_EN (Pi GPIO27, pull-down R459 2.7 k in B04), drain on CHG_ICHG_P (R162, shared with Q110 since D-065), source GND (D-047)'
+    role: 'dock 2 ICHG switch: gate on P2_CHG_EN (Pi GPIO27, pull-down R459 2.7 k in B04), drain on CHG_ICHG_N, source on CHG_ICHG_D2 to Q116 (D-047; D-068: series
+      pair)'
     value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q112:
     block: B1
@@ -2449,7 +2501,47 @@ components:
     - D
     - G
     - S
-    role: 'A-pair ICHG chain, Pi switch: gate on ICHG_A_EN (Pi GPIO22, J1001.17, pull-down R180 2.7 k), drain CHG_ICHG_A3, source GND (D-065)'
+    role: 'A-pair ICHG chain, Pi switch: gate on ICHG_A_EN (Pi GPIO22, J1001.17, pull-down R180 2.7 k), drain CHG_ICHG_A3, source CHG_ICHG_A4 to Q117 (D-065; D-068:
+      series pair)'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q115:
+    block: B1
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Same gate as Q110; 5 ohm max more in the leg (0.07 % of 6.81 k). JLC 9,980 (live 4 Dec 2026)
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'second FET in series with Q110, gate on P1_CHG_EN (dock 1), drain CHG_ICHG_D1, source GND (D-068, critic 2026-12-04_D062_D067 M2): one shorted FET of the
+      pair leaves the leg off with the line low'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q116:
+    block: B1
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Same gate as Q111; 5 ohm max more in the leg (0.07 % of 6.81 k). JLC 9,980 (live 4 Dec 2026)
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'second FET in series with Q111, gate on P2_CHG_EN (dock 2), drain CHG_ICHG_D2, source GND (D-068, critic 2026-12-04_D062_D067 M2): one shorted FET of the
+      pair leaves the leg off with the line low'
+    value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
+  Q117:
+    block: B1
+    ds: state/datasheets/nx138bk.md
+    lcsc: C551589
+    note: Pins 1 G, 2 S, 3 D (nx138bk.md section 2, p.2). Same gate as Q114; 5 ohm max more in the leg (0.07 % of 6.81 k). JLC 9,980 (live 4 Dec 2026)
+    part: NX138BKVL
+    pins:
+    - D
+    - G
+    - S
+    role: 'second FET in series with Q114, gate on ICHG_A_EN (Pi GPIO22), drain CHG_ICHG_A4, source GND (D-068, critic 2026-12-04_D062_D067 M2): one shorted FET of
+      the pair leaves the leg off with the line low'
     value: 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB)
   Q1701:
     block: B17
@@ -2771,16 +2863,17 @@ components:
   R101:
     block: B1
     ds: state/datasheets/shunt_wsl2512.md
-    lcsc: C844900
-    note: 'ds field: CRITIC 2026-11-29 revision M8. The file is written for the 2 mohm value of the same series (Vishay 30100): part-number structure, 1.0 W at 70
-      C and the 0.0005 to 0.5 ohm range are on p.1; its TCR row covers 1 to 2.9 mohm only, the 5 mohm TCR is not in the file. EVM R2 part, stock 2639. 0.27 W at 7.3
-      A (calc section 3)'
-    part: WSL25125L000FEA
+    lcsc: C844899
+    note: 'D-069 (critic 2026-12-04_D062_D067 M4): 5 mohm -> 2 mohm. bq25756.txt: KILIM 48 / 50 / 52 A kohm ''RAC_SNS = 2mOhm, RILIM = 5kOhm, 2.5kOhm'' (line 591,
+      p.9), IAC_DPM accuracy at 2 mohm (lines 581 to 588), IAC ADC LSB 2 mA with 2 mohm (line 872): every input-current figure is specified at 2 mohm. With 2 mohm
+      and the equal 4 / 4 polymer split TI asks for (p.61, txt lines 4008 to 4009) ACP - ACN stays under 0.3 V in the surges the TVS holds under 85 V (calcs/acp_acn_surge.md).
+      Vishay WSL25122L000FEA (shunt_wsl2512.md p.1: 2512, 1 W at 70 C; TCR +/-275 ppm/C for 1 to 2.9 mohm, p.2), JLC 6,386 (live 4 Dec 2026). 0.11 W at 7.3 A'
+    part: WSL25122L000FEA
     pins:
     - 1
     - 2
-    role: RAC_SNS input current sense, Kelvin
-    value: 5 mohm 1% 2512 1 W
+    role: 'RAC_SNS input current sense, Kelvin (D-069: 2 mohm, the value the datasheet characterises KILIM, IAC_DPM and the IAC ADC at)'
+    value: 2 mohm 1% 2512 1 W
   R102:
     block: B1
     ds: state/datasheets/shunt_wsl2512.md
@@ -2958,25 +3051,27 @@ components:
     value: 2.2k 1% 0603
   R114:
     block: B1
-    lcsc: C22959
-    part: 0603WAF2262T5E
+    lcsc: C861143
+    note: 'D-068 (critic 2026-12-04_D062_D067 M2): was 22.6 k 1 % straight on the pin. KICHG at 22.6 k NOT VERIFIED (specified at 10 k, 5 k, 3.33 k, p.8): bench item'
+    part: RT0603BRD0715K8L
     pins:
     - 1
     - 2
-    role: 'RICHG1, ICHG to PGND (2.2 A nominal by KICHG = 50 A kohm; NOT VERIFIED: KICHG is specified at 10 k, 5 k and 3.33 k only, bq25756.md 5.2, p.8)'
-    sourcing: 'D-059 (4 Dec 2026): ANTI-SULFUR NOT STOCKED at this value, standard part; state/stock/parts_d046.md, live JLC stock 29458'
-    value: 22.6k 1% 0603
+    role: 'RICHG1, the always-there leg: CHG_ICHG_N to PGND. With R181 in series: 6.81 k + 15.8 k = 22.61 k at the pin, the no-firmware ceiling (D-068)'
+    sourcing: 'D-068: Yageo RT 0.1 %, live JLC 4,131 (4 Dec 2026); maker datasheet NOT ON FILE'
+    value: 15.8k 0.1% 0603
   R117:
     block: B1
-    lcsc: C5581611
-    note: 'D-045 (series string): 6.62 A minimum is above the 6 A Isc: never fights MPPT; the D-044 ceiling needs 3.40 A at 36 V.'
-    part: AF0603FR-072K87L
+    lcsc: C861562
+    note: 'D-069: 2.87 k -> 7.15 k for the 2 mohm R101: ILIM = KILIM / RILIM = 48 / 50 / 52 A kohm (bq25756.txt line 591, specified at 2 mohm) / 7.15 k = 6.71 / 6.99
+      / 7.27 A: above the 6 A Isc, under 80 % of the 10 A fuse.'
+    part: RT0603BRD077K15L
     pins:
     - 1
     - 2
-    role: RILIM, ILIM_HIZ to PGND (7.0 A input limit with 5 mohm RAC_SNS)
-    sourcing: 'D-059 (4 Dec 2026): anti-sulfur per maker datasheet; state/stock/parts_d046.md, live JLC stock 1337'
-    value: 2.87k 1% 0603
+    role: RILIM, ILIM_HIZ to PGND (7.0 A input limit with the 2 mohm RAC_SNS)
+    sourcing: 'D-069: Yageo RT 0.1 %, live JLC 2,987 (4 Dec 2026); maker datasheet NOT ON FILE (0.1 % is the listing''s)'
+    value: 7.15k 0.1% 0603
   R118:
     block: B1
     lcsc: C22870
@@ -3026,7 +3121,7 @@ components:
     pins:
     - 1
     - 2
-    role: 'RDEN, SL_SW_EN to DEN (pin 3): D-065 ties DEN to IN (both from the Pi''s SL_SW_EN line through their own 4.7 k)'
+    role: 'RDEN, the DEN hold node SL_DEN_HOLD to DEN (pin 3) (D-068: DEN is driven by a peak hold of the IN line, not tied to it)'
     sourcing: 'D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 16417010'
     value: 4.7k 1% 0603
   R1204:
@@ -3114,6 +3209,19 @@ components:
       V) gives 3.16 V at AIN2, under the ADS1115 supply: the BAT54 clamp D1202 no longer conducts in an IS fault and AIN2 never goes past VDD + 0.3 V'
     sourcing: 'D-059 (4 Dec 2026): live JLC 317,253; no anti-sulfur searched at 1.30 k: bench-tune value'
     value: 1.30k 1% 0603
+  R1213:
+    block: B12
+    lcsc: C31850
+    note: '22 k, not larger: with the rule R2 bound of 25 uA out of DEN (ASSUMED there; the datasheet lists IDEN as 1 to 25 uA INTO the pin, txt lines 1084 to 1086),
+      (22 k + 4.7 k) x 25 uA = 0.67 V stays under the 0.8 V DEN low threshold with the Pi off'
+    part: 0603WAF2202T5E
+    pins:
+    - 1
+    - 2
+    role: 'DEN hold bleed, SL_DEN_HOLD to GND (D-068): DEN under 0.8 V about 0.6 ms after IN goes low, so the address resets (DEN low > tDEN(SD_TO) 150 us) and sleep
+      is reached'
+    sourcing: 'D-068: JLC Basic, live 1,681,549 (4 Dec 2026); not a sense position'
+    value: 22k 1% 0603
   R122:
     block: B1
     lcsc: C23162
@@ -3497,21 +3605,6 @@ components:
     role: 'CE pin pull-up, lower leg: CE pin to GND, on the pin side of JP102 (V6, with R142)'
     sourcing: 'D-059 (4 Dec 2026): ANTI-SULFUR NOT STOCKED at this value, standard part; state/stock/parts_d046.md, live JLC stock 133096'
     value: 280k 1% 0603
-  R162:
-    block: B1
-    lcsc: C2075689
-    note: 'Pin ceiling [calc, calcs/ichg_hw_ceiling.md, regenerated by d062_calcs.py]: no line 2.10 / 2.21 / 2.32 A (R114 alone); ANY dock line high 7.02 / 7.34 /
-      7.66 A (R114 || R162 = 6.82 k, inside the 10 k to 3.33 k range where KICHG is specified, p.8), under the 7.80 A top of D-044 in every state, all lines high
-      included; A pair (A1_CHG_EN and A2_CHG_EN high, ICHG_A_EN high, no dock line) 5.65 / 5.92 / 6.18 A (R114 || (R162 + R179) = 8.45 k), at most 2 x 3.10 A = 90
-      % of two LF-H maxima. One dock line now gives the full 7.34 A (was 4.76 A, D-047): the per-path loop bounds each pack while the Pi runs'
-    part: TNPW06039K76BEEA
-    pins:
-    - 1
-    - 2
-    role: 'RICHG2, the shared switched ICHG leg: ICHG node to node CHG_ICHG_P; CHG_ICHG_P goes to GND through Q110 (dock 1 line) OR Q111 (dock 2 line), or through
-      R179 and the A-pair chain Q112 / Q113 / Q114 (D-065; was 19.6 k for dock 1 alone, D-047)'
-    sourcing: 'D-065 (4 Dec 2026): 0.1 % thin film, anti-sulfur (TNPW, parts_d046.md section 0), live JLC 8,472 (4 Dec 2026)'
-    value: 9.76k 0.1% 0603
   R164:
     block: B1
     lcsc: C861097
@@ -3695,16 +3788,16 @@ components:
     value: 100k 1% 0603
   R179:
     block: B1
-    lcsc: C849741
-    note: 'R162 + R179 = 13.50 k in parallel with R114 22.6 k = 8.45 k: 5.65 / 5.92 / 6.18 A (KICHG 48 / 50 / 52, 1 % / 0.1 % parts) [calc]. 6.18 A top = 2 x 3.09
-      A, at the D-044 90 % figure for two LF-H packs (2 x 0.9 x 3.45 A = 6.21 A). The three FETs add at most 3 x 5 ohm (0.11 %)'
-    part: RT0603BRE073K74L
+    lcsc: C861208
+    note: 'D-068: 6.81 k + (15.8 k || 1.82 k) = 8.44 k at the pin: 5.66 / 5.92 / 6.18 A (KICHG 48 / 50 / 52, 0.1 % parts) [calc, calcs/ichg_hw_ceiling.md]. Was 3.74
+      k under D-065 (with R162 9.76 k)'
+    part: RT0603BRD071K82L
     pins:
     - 1
     - 2
-    role: 'RICHG3, A-pair leg: CHG_ICHG_P to the Q112 / Q113 / Q114 chain (D-065)'
-    sourcing: 'D-065: Yageo RT 0.1 % thin film, live JLC 6,953 (4 Dec 2026); RT0603BRD073K74L has 151'
-    value: 3.74k 0.1% 0603
+    role: 'RICHG3, A-pair leg: CHG_ICHG_N to the Q112 / Q113 / Q114 / Q117 chain (D-065, D-068)'
+    sourcing: 'D-068: Yageo RT 0.1 %, live JLC 20,387 (4 Dec 2026)'
+    value: 1.82k 0.1% 0603
   R180:
     block: B1
     lcsc: C6463123
@@ -3715,6 +3808,32 @@ components:
     role: 'ICHG_A_EN pull-down: the A-pair ceiling leg is off with the Pi off, reset, halted, booting or unplugged (D-065)'
     sourcing: 'D-065: same part as R429 / R459 (anti-sulfur, parts_d046.md), live JLC 18,742 (4 Dec)'
     value: 2.7k 1% 0402
+  R181:
+    block: B1
+    lcsc: C861538
+    note: 'A short of CHG_ICHG_N to GND (a failed switch pair, a solder bridge, a slipped probe on TP108) gives 48 / 50 / 52 A kohm / 6.81 k = 7.04 / 7.34 / 7.64
+      A, under the 7.80 A top every power row is checked to, instead of the 20 A ICHG_REG POR (txt lines 2545 to 2556). Any dock line high puts the pin at R181 alone:
+      the ''any dock line'' ceiling. Place it AT pin 9: the pin net is only pin 9, R181 and the R137 / C134 RC'
+    part: RT0603BRD076K81L
+    pins:
+    - 1
+    - 2
+    role: 'ICHG pin series resistor, U101 pin 9 to CHG_ICHG_N (D-068): every switched leg and R114 sit behind it, so no short at or after CHG_ICHG_N can pull the
+      pin to GND (bq25756.txt p.7 note 2: ''When RICHG is pulled to GND, the hardware charge current limit is disabled'')'
+    sourcing: 'D-068: Yageo RT 0.1 %, live JLC 13,209 (4 Dec 2026); maker datasheet NOT ON FILE'
+    value: 6.81k 0.1% 0603
+  R182:
+    block: B1
+    lcsc: C844675
+    note: 'The EVM has a 0 ohm position in the same place (R101 on pin 32, bq25756evm.md line 63). C113 (1 uF, ''from pin to PGND'', p.5) and C114 stay at the pins.
+      ACUV / ACOV divider top R107 moves with the pins (TI: divider from pin 33, p.5)'
+    part: TNPW060310R0BEEA
+    pins:
+    - 1
+    - 2
+    role: 'VAC pin series resistor, PV_POS to pins 32 / 33 (D-069, critic H3): limits the pins'' share of a negative common-mode surge'
+    sourcing: 'D-069: same part as R103 to R106 (anti-sulfur thin film), live JLC 22,958 (parts_d046.md)'
+    value: 10R 1% 0603
   R201:
     block: B2
     ds: state/datasheets/crcw1206-hp.md
@@ -3737,6 +3856,20 @@ components:
     role: Q201 gate discharge
     sourcing: 'D-059 (4 Dec 2026): state/stock/parts_d046.md, live JLC stock 4642165'
     value: 1M 1% 0603
+  R203:
+    block: B2
+    lcsc: C23182
+    note: 'D-071: with PV_POS clamped by D207 the leg sees a few volts at most: (V - 0.8 V D202 forward - 0.7 V D203) / 47 ohm, tens of mA, against BAS21''s 200 mA
+      DC and 1.7 A at 10 ms (bas21.txt lines 96 to 98). Turn-off of Q201 through D203: 47 ohm x Ciss 2.7 nF = 0.13 us, against the 0.1 to 0.5 ms gate times of pv_negative_surge.md
+      3 and 5: no change'
+    part: 0603WAF470JT5E
+    pins:
+    - 1
+    - 2
+    role: 'series resistor in the D203 leg, D203 cathode to PV_POS (D-071, critic H3): limits the GND -> D202 -> D203 -> PV_POS current in a negative common-mode
+      surge'
+    sourcing: 'D-071: JLC Basic, live 941,800 (4 Dec 2026); not a sense or divider position, standard thick film'
+    value: 47R 1% 0603
   R314:
     block: B3
     lcsc: C25744
@@ -4140,7 +4273,8 @@ components:
     block: B1
     pins:
     - 1
-    role: test point ICHG (2.0 V in regulation = charge current monitor, p.8, p.24)
+    role: 'test point CHG_ICHG_N (D-068: behind R181, so a probe slipping to GND cannot disable the hardware limit). Bring-up resistance check point: CHG_ICHG_N to
+      GND reads 15.8 k with every line low (out/BRINGUP.md)'
   TP109:
     block: B1
     pins:
@@ -4217,6 +4351,12 @@ components:
     pins:
     - 1
     role: 'test pad ICHG_A_EN (D-065): Pi line that lets the A pair raise the ICHG ceiling'
+  TP118:
+    block: B1
+    pins:
+    - 1
+    role: 'test point ICHG pin 9 itself (D-068): bring-up check, pin 9 to GND reads 22.61 k with every line low, 6.81 k with a dock line driven (out/BRINGUP.md).
+      Probe with the board unpowered only'
   TP1201:
     block: B12
     pins:
@@ -5226,13 +5366,12 @@ nets:
     v: 31.2
   CHG_ICHG:
     class: analog-sense
-    note: ground return of R114 short to the IC ground (layout priority 8, p.71)
+    note: 'D-068: the pin itself, only R181 and the EVM RC on it; ground return short to the IC ground (layout priority 8, p.71)'
     pins:
     - U101.9
-    - R114.1
+    - R181.1
     - R137.1
-    - TP108.1
-    - R162.1
+    - TP118.1
     v: 2.0
   CHG_ICHG_A1:
     class: analog-sense
@@ -5255,11 +5394,34 @@ nets:
     - Q113.S
     - Q114.D
     v: 2.0
-  CHG_ICHG_P:
+  CHG_ICHG_A4:
     class: analog-sense
-    note: 'D-065: the shared ICHG leg node: to GND through Q110 or Q111 (any dock line), or through R179 and the A-pair chain'
+    note: 'D-068: A-pair chain, Q114 to Q117'
     pins:
-    - R162.2
+    - Q114.S
+    - Q117.D
+    v: 2.0
+  CHG_ICHG_D1:
+    class: analog-sense
+    note: 'D-068: dock 1 series pair midpoint'
+    pins:
+    - Q110.S
+    - Q115.D
+    v: 2.0
+  CHG_ICHG_D2:
+    class: analog-sense
+    note: 'D-068: dock 2 series pair midpoint'
+    pins:
+    - Q111.S
+    - Q116.D
+    v: 2.0
+  CHG_ICHG_N:
+    class: analog-sense
+    note: 'D-068: behind R181: R114 to GND, the two dock switch pairs, the A-pair leg'
+    pins:
+    - R181.2
+    - R114.1
+    - TP108.1
     - Q110.D
     - Q111.D
     - R179.1
@@ -5649,6 +5811,19 @@ nets:
     - R113.1
     - J1001.12
     v: 3.3
+  CHG_VACP:
+    class: power
+    i: 0.1
+    note: 'D-069 (critic H3): the VAC pins behind R182 10 ohm. VAC draws 1 mA max not switching (bq25756.txt line 450) plus the REGN supply while switching: 10 ohm
+      costs well under 0.2 V. In a negative common-mode surge R182 limits the current the pins can take while D207 clamps PV_POS (calcs/pv_negative_cm.md)'
+    pins:
+    - R182.2
+    - U101.32
+    - U101.33
+    - R107.1
+    - C113.1
+    - C114.1
+    v: 87.1
   CHG_VIN:
     class: power-high
     i: 7.4
@@ -5658,6 +5833,9 @@ nets:
     - R101.2
     - R104.1
     - Q101.D
+    - C104.P
+    - C105.P
+    - C106.P
     - C107.P
     - C108.1
     - C109.1
@@ -5712,6 +5890,7 @@ nets:
     - C105.N
     - C106.N
     - C107.N
+    - C160.N
     - C108.2
     - C109.2
     - C110.2
@@ -5760,9 +5939,9 @@ nets:
     - D108.A
     - D109.A
     - R172.2
-    - Q110.S
-    - Q111.S
-    - Q114.S
+    - Q115.S
+    - Q116.S
+    - Q117.S
     - R180.2
     - U104.4
     - C152.2
@@ -5780,8 +5959,9 @@ nets:
     - R202.2
     - D202.A
     - TP203.2
-    - D205.A
+    - D205.2
     - D206.A
+    - D207.A
     - J301.1
     - D306.A
     - U302.2
@@ -5882,6 +6062,8 @@ nets:
     - C1204.2
     - D1201.A
     - R1211.2
+    - C1212.2
+    - R1213.2
     - C1209.2
     - C1211.2
     - D1204.A
@@ -5947,6 +6129,7 @@ nets:
       Pull-down R180 2.7 k in B01. Test pad TP117'
     pins:
     - Q114.G
+    - Q117.G
     - R180.1
     - TP117.1
     - J1001.17
@@ -5956,6 +6139,7 @@ nets:
     note: 'Pi GPIO17 (J1001.1): high = dock 1 charge path (U407 LM74800, V7) on. Pull-down R429 2.7 k in B04'
     pins:
     - Q110.G
+    - Q115.G
     - R429.1
     - R430.1
     - J1001.1
@@ -6135,6 +6319,7 @@ nets:
     note: 'Pi GPIO27 (J1001.6): high = dock 2 charge path (U437 LM74800, V7) on. Pull-down R459 2.7 k in B04'
     pins:
     - Q111.G
+    - Q116.G
     - R459.1
     - R460.1
     - J1001.6
@@ -6536,7 +6721,7 @@ nets:
     - D204.2
     - Q201.D
     - TP202.1
-    - D205.K
+    - D205.1
     v: 87.1
   PV_POS:
     class: power-high
@@ -6546,26 +6731,28 @@ nets:
     pins:
     - R101.1
     - R103.1
-    - U101.32
-    - U101.33
-    - R107.1
-    - C113.1
-    - C114.1
+    - R182.1
     - C101.P
     - C102.P
     - C103.P
-    - C104.P
-    - C105.P
-    - C106.P
+    - C160.P
     - R139.1
     - F201.2
     - D201.1
     - D204.1
     - R201.1
     - TP201.1
-    - D203.K
     - TP203.1
     - D206.K
+    - D207.K
+    - R203.2
+    v: 87.1
+  PV_Q_D:
+    class: signal
+    note: 'D-071: D203 cathode to R203; one diode drop above the gate net in normal running, PV_POS in a turn-off'
+    pins:
+    - D203.K
+    - R203.1
     v: 87.1
   PV_Q_G:
     class: signal
@@ -6608,6 +6795,15 @@ nets:
     - R1202.2
     - U1201.3
     - TP1204.1
+    v: 3.3
+  SL_DEN_HOLD:
+    class: signal
+    note: 'D-068: peak hold of SL_SW_EN: steady high through the 30 kHz CLS PWM, falls under 0.8 V about 0.6 ms after the line goes low (calcs/starlink_den_hold.md)'
+    pins:
+    - D1205.K
+    - C1212.1
+    - R1213.1
+    - R1202.1
     v: 3.3
   SL_DGND:
     class: signal
@@ -6680,7 +6876,7 @@ nets:
     - J1001.7
     - R1201.1
     - R1211.1
-    - R1202.1
+    - D1205.A
     v: 3.3
   SL_VIN:
     class: power-high

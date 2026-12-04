@@ -109,7 +109,8 @@ Rules (one function each; ids are stable):
                  PV_POS-PV_NEG line to line, PV_NEG-GND across Q201) has a rating row for its part number (a part with no row FAILs); its
                  stand-off VRWM >= the cold Voc; its breakdown minimum at the cold temperature (VBR min x (1 - k x (25 - T cold)), k ASSUMED)
                  above the ACOV worst-case maximum (read from the R4 ACOV row) on the line-to-line position and above the cold Voc on every
-                 position; its clamp VC at IPP under the position's limit (85 V VAC abs max / 100 V Q201) unless an accepted_vc row with that
+                 position; its clamp VC at IPP under the position's limit (D-072: rows matched by part AND lcsc; every fitted D-part on a
+                 net of declared v >= 40 V is checked, rectifiers by VRRM) (85 V VAC abs max / 100 V Q201) unless an accepted_vc row with that
                  VC exists (then a NOTE naming the exception); unidirectional parts with the cathode on the listed net; at least min_count parts
 
 KNOWN LIMITS (also printed at the end of every run):
@@ -596,10 +597,30 @@ def r4_setpoints(c):
             continue
         const = {k: (v if isinstance(v, list) else [v, v, v]) for k, v in (s.get("const") or {}).items()}
 
+        walk_ohm = None
+        if s.get("walk"):
+            # D-068 (critic 2026-12-04_D062_D067 M2): resistance from the node to GND through every fitted resistor, link and fuse,
+            # with every FET, diode and IC pin open (the DC network of R2 / R7). A 0 ohm bridge to GND gives 0.
+            wn = c.node(s["walk"]["from"])
+            if wn is None:
+                c.fail("R4", "design", f"{sp}: walk start {s['walk']['from']} is not on a net"); continue
+            v_open, reached = c.solve(wn, inject=0.0)
+            v_inj, _ = c.solve(wn, inject=1e-3)
+            gnd = c.root("GND")
+            if v_inj is None or set(reached) != {gnd} or v_open is None or abs(v_open) > 1e-9:
+                c.fail("R4", "design", f"{sp}: from {s['walk']['from']} the DC network reaches {sorted(str(x) for x in reached) or 'nothing'}, not GND alone: the walk cannot give a resistance to GND. {s['source']}"); continue
+            walk_ohm = v_inj / 1e-3
+            if walk_ohm < 1.0:
+                c.fail("R4", "design", f"{sp}: {s['walk']['from']} reaches GND through {walk_ohm:.3g} ohm with every switch off: a short to GND on the pin network (with RICHG pulled to GND the hardware limit is disabled, bq25756.txt p.7 note 2). {s['source']}"); continue
+
         def ev(leg_scale, const_pick):
             env = dict(fn)
             for name, parts in legs.items():
                 env[name] = sum(o * leg_scale.get(ref, 1.0) for ref, o, _ in parts)
+            if walk_ohm is not None:
+                # the walked resistance takes the listed leg's tolerance (worst corner of the leg sum)
+                lsum = sum(o for parts in legs.values() for _, o, _ in parts) or 1.0
+                env[s["walk"]["var"]] = walk_ohm * sum(o * leg_scale.get(ref, 1.0) for parts in legs.values() for ref, o, _ in parts) / lsum
             for k, v in const.items():
                 env[k] = v[const_pick.get(k, 1)]
             return eval(s["expr"], {"__builtins__": {}}, env)   # expr comes from rules.yaml, a reviewed repo file
@@ -614,6 +635,10 @@ def r4_setpoints(c):
         if not s.get("nominal_only"):
             rs = [(ref, t) for parts in legs.values() for ref, _, t in parts]
             notol = sorted({ref for ref, t in rs if t is None})
+            if s.get("tcr"):
+                # D-072 (critic 2026-12-04_D062_D067 L1): resistor TCR over a temperature swing on top of the tolerance (stricter)
+                extra = s["tcr"]["ppm"] * 1e-6 * s["tcr"]["dT"]
+                rs = [(ref, (t + extra) if t else t) for ref, t in rs]
             rvars = sorted({(ref, t) for ref, t in rs if t})
             cvars = [k for k, v in const.items() if v[0] != v[2]]
             for combo in itertools.product((0, 1), repeat=len(rvars) + len(cvars)):
@@ -1971,7 +1996,8 @@ def r28_charge_sense(c):
 
 # ------------------------------------------------------------------------------------------------------------ R29
 def r29_pv_tvs(c):
-    """D-067 (4 Dec 2026, critic 2026-12-04_solar_audit H4): the PV TVS parts against the cold Voc, ACOV and the pins behind them."""
+    """D-067 / D-072: the diodes on the PV-voltage nets against the string, ACOV and the pins behind them (critic 2026-12-04_D062_D067 H2:
+    rows matched by part AND lcsc; every fitted D-part with a pin on a net of declared v >= min_net_v is checked, not only listed positions)."""
     T = c.R.get("pv_tvs")
     if not T:
         c.fail("R29", "entry", "rules.yaml has no pv_tvs table: the PV TVS stand-off / breakdown / clamp are not checked (critic 2026-12-04_solar_audit H4)")
@@ -1981,46 +2007,76 @@ def r29_pv_tvs(c):
     if acov is None:
         c.fail("R29", "entry", f"pv_tvs: the R4 set-point row '{T['acov_setpoint']}' gave no worst case (missing or failed to evaluate): ACOV is not checked against the TVS breakdown")
     rows = T.get("parts") or {}
+    pv_nets = set(T.get("pv_nets") or [])
+    minv = T.get("min_net_v", 40)
+    posmap = {}
     for pos in T["positions"]:
-        a, b = pos["a"], pos["b"]
-        found = []
-        for ref in sorted(c.comps):
-            if not c.fitted(ref) or not ref.startswith("D"):
-                continue
-            ns = c.two_nets(ref)
-            if ns is None or set(ns) != {a, b}:
-                continue
-            found.append(ref)
-            part = str(c.comps[ref].get("part", "")).strip()
-            row = rows.get(part)
-            if row is None:
-                c.fail("R29", "design", f"{pos['name']}: {ref} part '{part or '(none)'}' has no rating row in rules.yaml pv_tvs.parts: its stand-off, breakdown and clamp are unchecked against the {voc} V cold Voc. {T['source']}")
-                continue
-            if not row.get("bidir", False):
-                kpin = c.net_of(f"{ref}.K")
-                if pos.get("cathode") is None or kpin != pos["cathode"]:
-                    c.fail("R29", "design", f"{pos['name']}: {ref} ({part}) is unidirectional with its cathode on {kpin}; the position needs a bidirectional part or the cathode on {pos.get('cathode')}. {row['source']}")
-            if row["vrwm"] < voc:
-                c.fail("R29", "design", f"{pos['name']}: {ref} ({part}) stand-off {row['vrwm']} V is under the cold Voc {voc} V: it conducts the string (up to its Isc) every cold day and no fuse opens. {row['source']}; {T['voc_source']}")
-            vbr_cold = row["vbr_min"] * (1 - k * (25 - tc))
-            need = [(voc, "the cold Voc")]
-            if pos.get("acov") and acov is not None:
-                need.append((acov[2], "the ACOV worst-case maximum"))
-            for v, what in need:
-                if not vbr_cold > v:
-                    c.fail("R29", "design", f"{pos['name']}: {ref} ({part}) breakdown minimum at {tc} C is {vbr_cold:.2f} V, not above {what} {v:.2f} V. {row['source']}; tempco {k * 100:g} %/C ASSUMED ({T['tempco_source']})")
-            if row["vc"] > pos["limit"]:
-                acc = next((x for x in T.get("accepted_vc") or [] if x["position"] == pos["name"] and abs(x["vc"] - row["vc"]) < 1e-6), None)
-                if acc is None:
-                    c.fail("R29", "design", f"{pos['name']}: {ref} ({part}) clamps at {row['vc']} V at {row['ipp']} A, over the {pos['limit']} V {pos['limit_name']}, and no accepted_vc row names this clamp. {row['source']}")
-                else:
-                    c.note(f"R29 {pos['name']}: {ref} ({part}) VC {row['vc']} V > {pos['limit']} V {pos['limit_name']} at full IPP: accepted exception ({acc['why']})")
+        posmap[frozenset((pos["a"], pos["b"]))] = pos
+
+    def netv(n):
+        try:
+            return float(c.nets.get(n, {}).get("v") or 0)
+        except (TypeError, ValueError):
+            return 0.0
+
+    found = {pos["name"]: [] for pos in T["positions"]}
+    for ref in sorted(c.comps):
+        if not c.fitted(ref) or not ref.startswith("D"):
+            continue
+        ns = [c.net_of(p) for p in c.pins(ref)]
+        if not any(netv(n) >= minv for n in ns if n):
+            continue
+        a, b = (ns + [None, None])[:2]
+        pos = posmap.get(frozenset((a, b)))
+        pname = pos["name"] if pos else f"{a} to {b}"
+        if pos:
+            found[pos["name"]].append(ref)
+        part = str(c.comps[ref].get("part", "")).strip()
+        lcsc = str(c.comps[ref].get("lcsc", "")).strip()
+        row = rows.get(part)
+        if row is None:
+            c.fail("R29", "design", f"{pname}: {ref} part '{part or '(none)'}' (on a net of {max(netv(n) for n in ns if n):g} V) has no rating row in rules.yaml pv_tvs.parts: its voltage ratings are unchecked against the {voc} V cold Voc. {T['source']}")
+            continue
+        if lcsc not in (row.get("lcsc") or []):
+            c.fail("R29", "design", f"{pname}: {ref} part '{part}' carries LCSC '{lcsc or '(none)'}', not one the rating row was read for ({', '.join(row.get('lcsc') or []) or 'none listed'}): JLC places by LCSC number, so the row proves nothing for this part (critic 2026-12-04_D062_D067 H2). {row['source']}")
+            continue
+        vmax = max(netv(n) for n in ns if n)
+        if row.get("kind") == "rectifier":
+            if row["vrrm"] < vmax:
+                c.fail("R29", "design", f"{pname}: {ref} ({part}) VRRM {row['vrrm']} V is under the {vmax:g} V declared on its nets. {row['source']}")
             else:
-                c.note(f"R29 {pos['name']}: {ref} ({part}) VC {row['vc']} V <= {pos['limit']} V {pos['limit_name']} ok")
-            if row["vrwm"] >= voc and vbr_cold > max(v for v, _ in need):
-                c.note(f"R29 {pos['name']}: {ref} ({part}) VRWM {row['vrwm']} V >= cold Voc {voc} V; VBR min at {tc} C {vbr_cold:.2f} V > " + ", ".join(f"{w} {v:.2f} V" for v, w in need) + " ok")
-        if len(found) < pos.get("min_count", 1):
-            c.fail("R29", "design", f"{pos['name']}: {len(found)} fitted TVS between {a} and {b} ({', '.join(found) or 'none'}); {pos.get('min_count', 1)} required. {pos['source']}")
+                c.note(f"R29 {pname}: {ref} ({part}) VRRM {row['vrrm']} V >= {vmax:g} V on its nets ok")
+            continue
+        if not row.get("bidir", False):
+            kpin = c.net_of(f"{ref}.K")
+            want = pos.get("cathode") if pos else None
+            if want is None or kpin != want:
+                c.fail("R29", "design", f"{pname}: {ref} ({part}) is unidirectional with its cathode on {kpin}; the position needs a bidirectional part or the cathode on {want}. {row['source']}")
+        if row["vrwm"] < voc:
+            c.fail("R29", "design", f"{pname}: {ref} ({part}) stand-off {row['vrwm']} V is under the cold Voc {voc} V: it conducts the string (up to its Isc) every cold day and no fuse opens. {row['source']}; {T['voc_source']}")
+        vbr_cold = row["vbr_min"] * (1 - k * (25 - tc))
+        need = [(voc, "the cold Voc")]
+        on_pv = bool(pv_nets & {n for n in ns if n})
+        if ((pos and pos.get("acov")) or (not pos and on_pv)) and acov is not None:
+            need.append((acov[2], "the ACOV worst-case maximum"))
+        for v, what in need:
+            if not vbr_cold > v:
+                c.fail("R29", "design", f"{pname}: {ref} ({part}) breakdown minimum at {tc} C is {vbr_cold:.2f} V, not above {what} {v:.2f} V. {row['source']}; tempco {k * 100:g} %/C ASSUMED ({T['tempco_source']})")
+        limit = pos["limit"] if pos else T.get("default_limit", 85.0)
+        lname = pos["limit_name"] if pos else "BQ25756 85 V absolute maximum (default for a TVS on a PV-voltage net not listed as a position)"
+        if row["vc"] > limit:
+            acc = next((x for x in T.get("accepted_vc") or [] if pos and x["position"] == pos["name"] and abs(x["vc"] - row["vc"]) < 1e-6), None)
+            if acc is None:
+                c.fail("R29", "design", f"{pname}: {ref} ({part}) clamps at {row['vc']} V at {row['ipp']} A, over the {limit} V {lname}, and no accepted_vc row names this clamp at this position. {row['source']}")
+            else:
+                c.note(f"R29 {pname}: {ref} ({part}) VC {row['vc']} V > {limit} V {lname} at full IPP: accepted exception ({acc['why']})")
+        else:
+            c.note(f"R29 {pname}: {ref} ({part}) VC {row['vc']} V <= {limit} V {lname} ok")
+        if row["vrwm"] >= voc and vbr_cold > max(v for v, _ in need):
+            c.note(f"R29 {pname}: {ref} ({part}) VRWM {row['vrwm']} V >= cold Voc {voc} V; VBR min at {tc} C {vbr_cold:.2f} V > " + ", ".join(f"{w} {v:.2f} V" for v, w in need) + " ok")
+    for pos in T["positions"]:
+        if len(found[pos["name"]]) < pos.get("min_count", 1):
+            c.fail("R29", "design", f"{pos['name']}: {len(found[pos['name']])} fitted diodes between {pos['a']} and {pos['b']} ({', '.join(found[pos['name']]) or 'none'}); {pos.get('min_count', 1)} required. {pos['source']}")
 
 
 RULES = [("R1", r1_sense), ("R2", r2_enable), ("R3", r3_i2c), ("R4", r4_setpoints), ("R5", r5_connectors), ("R6", r6_caps),

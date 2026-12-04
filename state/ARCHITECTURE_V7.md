@@ -77,7 +77,8 @@ p.45) every loop; on 0 (or on the first ACK after a NACK) run, in this order, an
 
 ### Measurements
 - Bank: INA237 at 0x40 (D-060): 16-bit, no accumulators: integrate charge in software.
-- Starlink IS on ADS1115 AIN2: +/-1.024 V range; fault when AIN2 > 0.70 V (D-056); on a fault drop SL_SW_EN (D-065: DEN is tied to IN on the board, so one line drops both) before the next NTC conversion. Latch reset: SL_SW_EN low for at least 100 ms (tDELAY(LR) max, btg7016a p.42, p.47).
+- Starlink IS on ADS1115 AIN2: +/-1.024 V range; fault when AIN2 > 0.70 V (D-056); on a fault drop SL_SW_EN before the next NTC conversion (D-068: DEN follows SL_SW_EN through a peak hold, falling 0.6 ms after it). Latch reset: SL_SW_EN low for at least 100 ms (tDELAY(LR) max, btg7016a p.42, p.47). **Dish start (D-068):** CLS PWM at 30 kHz, 50 % duty on GPIO12, GPIO12 at its strongest drive; SL_SW_EN low at least 5 ms before any start (DEN address reset, `calcs/starlink_den_hold.md`).
+- Input current (IAC ADC) is read on RAC_SNS 2 mohm since D-069: the datasheet's own scale (2 mA LSB, bq25756.txt line 872).
 - Set the RP1 drive strength of GPIO2 / GPIO3 to its strongest setting (lower VOL on bus A, critic overnight_3 M1).
 
 ### Temperature
@@ -96,7 +97,7 @@ Molex 43045-2001, 20 circuits; bottom row 1 to 10, top row 11 to 20, circuit k +
 | 4 | GND | GND | 14 | PWRBTN_A | J2 pad (soldered) |
 | 5 | GND | GND | 15 | PWRBTN_B | J2 other pad (soldered) |
 | 6 | P2_CHG_EN | GPIO27, pin 13 | 16 | BTN_LED | GPIO13, pin 33 |
-| 7 | SL_SW_EN (IN and DEN, D-065) | GPIO12, pin 32 | 17 | **ICHG_A_EN (D-065; was SL_DEN)** | GPIO22, pin 15 |
+| 7 | SL_SW_EN (IN, and DEN through the D-068 peak hold) | GPIO12, pin 32 | 17 | **ICHG_A_EN (D-065; was SL_DEN)** | GPIO22, pin 15 |
 | 8 | GND | GND | 18 | GND | GND |
 | **9** | **GND (V7 calcs; was empty)** | GND | **19** | **GND (V7 calcs; was +5V_PI)** | GND |
 | **10** | **+5V_PI (V7 calcs; was empty)** | 5 V, pin 2 or 4 | 20 | +5V_PI | 5 V, pin 2 or 4 |

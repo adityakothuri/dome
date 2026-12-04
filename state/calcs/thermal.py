@@ -117,6 +117,43 @@ def core_est(rip, L, fsw):
     return P_CORE_REF * fr ** 1.4 * br ** 2.2, 2.0 * max(vals)
 
 
+R_SNS_AC = 2e-3   # D-069 (4 Dec 2026): RAC_SNS R101 is 2 mohm (key name kept)
+
+
+def chg_boost(vin, iin, w):
+    """D-072 (critic 2026-12-04_D062_D067 L2): boost-mode loss budget at the low input floor (D-064), same device constants as chg(); in boost
+    Q1 is on, Q2 off, Q4 (low side, SW2) switches at D = 1 - VIN / VOUT, Q3 (high side, SW2) is the synchronous FET (bq25756.txt Table 6-1 p.21).
+    The equations are the buck ones of section 8.3 mirrored to the boost leg [calc]: the datasheet prints them for buck only."""
+    fsw, L = FSW[w], (L_CHG, 0.8 * L_CHG)[w]
+    rds = RDS45[w] * RDS_HOT
+    D = 1 - vin / VOUT
+    rip = vin * D / (fsw * L)
+    irms2 = iin ** 2 + rip ** 2 / 12
+    iv, ip = max(iin - rip / 2, 0.0), iin + rip / 2
+    qsw = QGD[w] + QGS
+    ion = (VREGN[w] - VPLT) / (R_ON + RG[w])
+    ioff = VPLT / (R_OFF + RG[w])
+    ton, toff = qsw / ion, qsw / ioff
+    r = {}
+    r["Q1 conduction (on all the time)"] = irms2 * rds
+    r["Q4 conduction"] = D * irms2 * rds
+    r["Q4 switching (V x I overlap, at VOUT)"] = 0.5 * VOUT * (iv * ton + ip * toff) * fsw
+    r["Q4 output charge"] = 0.5 * VOUT * QOSS[w] * fsw
+    r["Q3 conduction"] = (1 - D) * irms2 * rds
+    r["Q3 reverse recovery"] = VOUT * QRR[w] * fsw
+    r["Q3 dead time"] = VF[w] * (iv + ip) * fsw * TDEAD
+    r["L copper"] = irms2 * DCR_CHG[w] * (1 + CU_TC * ((100, 125)[w] - 25))
+    r["L core (ESTIMATE)"] = core_est(rip, L, fsw)[w]
+    qg = QG45[w] * 5.0 / 4.5
+    r["BQ25756: REGN LDO drop"] = max(vin - VREGN[w], 0.0) * 2 * qg * fsw
+    r["BQ25756: gate energy in the drivers"] = VREGN[w] * 2 * qg * fsw
+    r["RAC_SNS 2 mohm"] = iin ** 2 * R_SNS_AC
+    g = dict(Q1=r["Q1 conduction (on all the time)"], Q4=r["Q4 conduction"] + r["Q4 switching (V x I overlap, at VOUT)"] + r["Q4 output charge"],
+             Q3=r["Q3 conduction"] + r["Q3 reverse recovery"] + r["Q3 dead time"], L=r["L copper"] + r["L core (ESTIMATE)"],
+             IC=r["BQ25756: REGN LDO drop"] + r["BQ25756: gate energy in the drivers"], total=sum(r.values()), ip=ip, D=D)
+    return r, g
+
+
 def chg(vin, iout, w):
     """Buck-mode loss budget, TI equations (18) to (34), bq25756.md section 8.3 (p.62 to p.64). w = 0 typical, 1 worst."""
     fsw, L = FSW[w], (L_CHG, 0.8 * L_CHG)[w]
@@ -149,7 +186,7 @@ def chg(vin, iout, w):
     r["copper and capacitor ESR (ASSUMED)"] = iout ** 2 * (2e-3, 5e-3)[w]
     iin = VOUT * iout / vin
     for _ in range(4):
-        r["RAC_SNS 5 mohm"] = iin ** 2 * R_SNS
+        r["RAC_SNS 5 mohm"] = iin ** 2 * R_SNS_AC
         r["PV reverse FET"] = iin ** 2 * RDS10[w] * RDS_HOT            # pv_input.md section 3
         r["PV fuse + connector (ASSUMED)"] = iin ** 2 * (R_FUSE[w] + R_CONTACT[w])   # key kept; the fuse is 0451010.MRL, cold figure from its datasheet, hot ASSUMED
         iin = (VOUT * iout + sum(r.values())) / vin
@@ -271,6 +308,16 @@ for lab, v, i in CPTS:
     add("charger", "U101 BQ25756", f"{lab}", (g0["IC"], g1["IC"]), (PSIJB_BQ, PSIJB_BQ), f"board + loss x PsiJB {PSIJB_BQ} K/W (bq25756.md section 10, p.7)", TJ_BQ)
     add("charger", "L101 SRP1265A (winding)", f"{lab}", (g0["L"], g1["L"]), (CHG_IND_RTH, CHG_IND_RTH),
         f"air + loss x {CHG_IND_RTH:.0f} K/W (40 C rise at Irms 10 A, DCR typ [calc]); core loss an ESTIMATE", T_IND, base="air", margin=0.0)
+
+# D-072: boost mode at the D-064 floor. Input current at most the ILIM maximum 7.27 A (D-069), typ 6.0 A (one panel's Isc, ASSUMED)
+for lab, vin_b, ii in (("boost, 9 V in (floor), input limit", 9.0, (6.0, 7.27)), ("boost, 12 V in (shaded panel)", 12.0, (6.0, 7.27))):
+    b0, b1 = chg_boost(vin_b, ii[0], 0)[1], chg_boost(vin_b, ii[1], 1)[1]
+    for q, name in (("Q1", "Q1 BSC070N10LS5 (buck high side, ON in boost)"), ("Q4", "Q4 BSC070N10LS5 (boost low side, switching)"), ("Q3", "Q3 BSC070N10LS5 (boost high side, synchronous)")):
+        add("charger, boost (D-072)", name, f"{lab}, {ii[0]:.1f} / {ii[1]:.2f} A in", (b0[q], b1[q]), (RJC_070[0] + SPREAD[0], RJC_070[1] + SPREAD[1]),
+            f"board-cooled, RthJC {RJC_070[0]} / {RJC_070[1]} + spreading; boost equations mirrored from the buck set [calc]", TJ_070)
+    add("charger, boost (D-072)", "L101 SRP1265A (winding)", f"{lab}, peak {b1['ip']:.1f} A worst (Isat 15.5 A)", (b0["L"], b1["L"]), (CHG_IND_RTH, CHG_IND_RTH),
+        f"air + loss x {CHG_IND_RTH:.0f} K/W; core loss an ESTIMATE", T_IND, base="air", margin=0.0)
+    add("charger, boost (D-072)", "U101 BQ25756", f"{lab}", (b0["IC"], b1["IC"]), (PSIJB_BQ, PSIJB_BQ), f"board + loss x PsiJB {PSIJB_BQ} K/W", TJ_BQ)
 
 # ideal-diode FETs, worst sharing: one FET of a discharge pair carries the whole pack current (ASSUMED; regulated-mode sharing is not shown)
 for lab, i in (("Dd, A pack at its limit (record)", I_PACK_A), ("Dd, wing pack at its limit (record)", I_WING),

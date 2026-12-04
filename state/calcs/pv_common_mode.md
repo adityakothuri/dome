@@ -3,6 +3,10 @@
 Hand-written analysis, 4 Dec 2026, for `CRITIC/2026-12-04_solar_audit_pre_floorplan_handoff.md` C1. [calc] = arithmetic here; ASSUMED = not on file.
 Nothing is measured or simulated in a circuit simulator. **Owner, 4 Dec 2026: there is no earth at the site.** The box, the board and every cable float.
 
+**Update 4 Dec 2026 (D-070, D-071, critic 2026-12-04_D062_D067 M3, H3):** D205 is now the bidirectional 5.0SMDJ54CA (same clamp, reversed string still
+blocked, negative PV_NEG carried by Q201's body diode). Section 3b's negative case is replaced by `calcs/pv_negative_cm.md`: D207 (FSV12100V Schottky,
+PV_POS to GND) takes the negative common mode, R182 limits the VAC pins' share and R203 the D203 leg. Section 3b below is kept as written before.
+
 Part figures: D201 / D204 5.0SMDJ54CA, D205 / D206 5.0SMDJ54A: VRWM 54 V, VBR 60.0 to 66.3 V, VC 87.1 V at 57.5 A 10/1000 us, IFSM 300 A
 forward (`datasheets/5.0smdj54a.md`, `5.0smdj54ca.md`); dynamic resistance (87.1 - 66.3) / 57.5 = 0.362 ohm (`pv_surge_board.md` 2). One part holds
 85 V up to 52 A at 25 C, 41 A at 85 C (`pv_input.md` 2). Q201 BSC070N10LS5: V(BR)DSS 100 V min, EAS 55 mJ, IS pulse 318 A (`bsc070n10ls5.txt` lines 93,

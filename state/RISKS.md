@@ -76,3 +76,12 @@ The GV-5 joins battery + to panel + internally and takes 27 V maximum input (mak
 - **R-022 (LOW, new, audit L4):** a pack recovering from BMS cut-off (8 to 9.2 V) is above VBAT_LOWV (55 % x 13.5 V = 7.4 V) and gets fast charge at once (2.32 A max with no Pi; the per-path limit with it). The LF-H and PR-CU-R567 precharge requirements are NOT ON FILE: ask the pack vendor.
 - **R-023 (MEDIUM, new, D-062):** D205 / D206 (Brightking 5.0SMDJ54A/TR13, C522700) have 164 at JLC, under the 500 of 16.1; two per board. Second sources by listing only (Liown C2990374, SETsafe C5279851), datasheets NOT ON FILE.
 - **R-024 (MEDIUM, new, D-063):** the GCJ32DR72A225KA01L DC-bias curve is NOT ON FILE (a Taiyo 2.2 uF 100 V X7R curve is used as a proxy); JLC stock 792 against 45 needed for 5 boards.
+
+## Updates 4 Dec 2026 (D-068 to D-072, critic `2026-12-04_critic_D062_D067.md`)
+- **R-016 (HIGH):** negative common mode now clamped by D207 (bound model `calcs/pv_negative_cm.md`); the VAC pins still go beyond -0.3 V by up to about 1 V at 100 A, current-limited by R182. VF curves above 12 A (D207) and at all (5 kW TVS) NOT ON FILE.
+- **R-020 (MEDIUM):** restated per pack in PLAN exception 11 (dock pack 232 % / 580 % of standard; A pack 222 % / 179 %); the 5 s watchdog needs the charge-loop process to be the kicker: bench.
+- **R-023 (MEDIUM, narrowed):** only D206 uses the 164-stock 5.0SMDJ54A (D205 moved to the 2,936-stock bidirectional part, D-070); one per board.
+- **R-025 (MEDIUM, new, D-068):** the BTG7016A DEN peak hold rests on the Pi pad charging 22 nF within the first CLS high pulse (drive strength NOT ON FILE: firmware sets the strongest drive and 50 % duty); bench scope of DEN through a start.
+- **R-026 (LOW, new, D-068):** a short at U101 pin 9 itself still disables the hardware charge limit (bq25756.txt p.7 note 2); everything after R181 cannot. Bring-up resistance check on every board.
+- **R-027 (LOW, new, D-069):** the 4 / 4 split and 2 mohm RAC_SNS put about a third of the input ripple through R101 (estimate); IAC accuracy and ACP - ACN ripple at 7.5 A: bench against the EVM.
+- **R-028 (MEDIUM, new, critic M7):** the floating scheme needs the dish's DC minus isolated from its mount, or the mount isolated from earth: not on file; owner check (`state/BONDING_FLOATING_BOX.md`).

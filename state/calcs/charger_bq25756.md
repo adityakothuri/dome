@@ -140,6 +140,7 @@ R1 = R107 1 M (kept), R2 = R108 **130 k** (TNPW0603130KBEEA, C2089521), R3 = R10
 - **Firmware:** REG0x08 VAC_DPM = **8.84 V** (LSB 20 mV), at or under the floor minimum 8.86 V, so the sweep's lower window never sits above the hardware floor (bq25756.txt Table 6-12: 'the Full Sweep method uses this limit as the lower search window'; p.20: the device regulates to the higher of VAC_DPM and the pin). Was 24.0 V.
 - Surge on the pins: ACUV 11.76 V and ACOV 1.97 V at the 87.1 V clamp, under the 85 V absolute maximum.
 - Q201 gate at a 9 V box voltage: 0.91 x 9 = 8.2 V (R201 / R202 divider, under the 12 V zener): on.
+- **Bypass diodes (critic 2026-12-04_D062_D067 L5):** the case above takes one 0.7 V bypass diode. A 100 W panel often has 2 or 3 in series across a full shadow: 1.4 to 2.1 V, so the box sees about 8.7 to 9.4 V at Imp on 80 m when hot. That can sit at or under the 9.07 V floor maximum: the charger then holds the floor on the lit panel's current-source side and loses part of its power, but does not stop (ACUV 8.10 to 8.21 V; TCR included 8.05 to 8.25 V). The panel datasheet (R-002) settles it.
 - No firmware (EN_MPPT = 0): the charger pulls the string to this floor only when the light is too weak for the 2.2 A pin ceiling; fallback harvest in weak light is lower than with the 15 V floor. With MPPT running it does not matter.
 
 ### 4c. HISTORY: panels in parallel (D-043, superseded by D-045 on 3 Dec 2026; not the netlist)

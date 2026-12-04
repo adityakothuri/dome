@@ -58,8 +58,8 @@ operating_points:
 # filter resistor of at most max_series_ohm, and that end must be the net that holds pos_end_has / neg_end_has.
 # If only one of the two anchors is given the other pin must reach the other end.
 sense_pairs:
-  - {name: "BQ25756 input sense", shunt: R101, pos: U101.30, neg: U101.29, pos_end_has: U101.33, max_series_ohm: 10,
-     source: "bq25756.md pin table (Table 4-1 p.5): ACP = PV side of RAC_SNS, ACN = converter side; pin 33 VAC = protected PV node; Fig 7-1 p.59 (10 ohm each side)"}
+  - {name: "BQ25756 input sense", shunt: R101, pos: U101.30, neg: U101.29, pos_end_has: R182.1, max_series_ohm: 10,
+     source: "bq25756.md pin table (Table 4-1 p.5): ACP = PV side of RAC_SNS, ACN = converter side; pin 33 VAC = protected PV node; Fig 7-1 p.59 (10 ohm each side). D-069 (4 Dec 2026, logged): the VAC pins now sit behind R182 10 ohm, so the PV end is anchored on R182.1 (PV_POS)"}
   - {name: "BQ25756 battery sense", shunt: R102, pos: U101.14, neg: U101.13, pos_end_has: Q104.D, max_series_ohm: 10,
      source: "bq25756.md pin table (p.4): SRP = converter side of RBAT_SNS, SRN = battery side; 8.2 Fig 7-1 p.59: RBAT_SNS between the Q4 output and the battery node, 10 ohm each side"}
   - {name: "INA228 bank shunt", shunt: R501, pos: U501.10, neg: U501.9, pos_end_has: Q305.D, neg_end_has: U1001.8, max_series_ohm: 100,
@@ -186,14 +186,15 @@ setpoints:
   - name: "charger input current limit (ILIM_HIZ)"
     unit: A
     legs: {r: {r: [R117], from: U101.10, to: GND}}
-    const: {k: [19.2, 20.0, 20.8]}
+    const: {k: [48.0, 50.0, 52.0]}
     expr: "k * 1000 / r"
     window: [6.0, 8.0]
     window_source: "calcs/charger_bq25756.md section 3 (PWR-014): above the string Isc 6 A, at or below 80 % of the 10 A PV fuse"
-    expect: 6.97
-    requires: [{ref: R101, ohm: 0.005, source: "bq25756.md 5.4 (p.29): KILIM = 50 x 2 / 5 = 20 A x kohm with a 5 mohm RAC_SNS"}]
-    source: "bq25756.md 5.4: KILIM 48 / 50 / 52 A x kohm at 2 mohm (p.9), scaled to 19.2 / 20 / 20.8 at 5 mohm (p.29); pin table row 10 (p.4)"
+    expect: 6.99
+    requires: [{ref: R101, ohm: 0.002, source: "D-069 (4 Dec 2026, logged): bq25756.txt line 591 (p.9): KILIM 48 / 50 / 52 A x kohm specified with RAC_SNS = 2 mohm"}]
+    source: "bq25756.md 5.4: KILIM 48 / 50 / 52 A x kohm at 2 mohm (p.9, txt line 591): D-069 uses 2 mohm, so no scaling; pin table row 10 (p.4)"
   - name: "charger ACUV (charging stops below)"
+    tcr: {ppm: 50, dT: 60, source: "D-072 (logged, stricter): resistor TCR +/-50 ppm/C over a 60 C swing added to each tolerance. The Yageo RT and Vishay TNPW TCR rows are NOT ON FILE: 50 ppm/C is a conservative bound (critic 2026-12-04_D062_D067 L1 used 25 and 50)"}
     unit: V
     legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
     const: {vref: [1.095, 1.1, 1.106]}
@@ -201,6 +202,7 @@ setpoints:
     expect: 8.15
     source: "bq25756.md 5.5: VREF_ACUV 1.095 / 1.1 / 1.106 V (p.8), eq. 2 (p.20), divider from pin 33 (p.5): RAC1 VAC to ACUV, RAC2 ACUV to ACOV, RAC3 ACOV to PGND. calcs/charger_bq25756.md section 4d (D-064; was 4b, 13.60 V). No window: none is stated in a requirement; the floor row below holds the shading case"
   - name: "charger input-regulation floor with no firmware (ACUV pin at VACUV_DPM, D-064): one bypassed panel at 80 m, hot, must sit above it"
+    tcr: {ppm: 50, dT: 60, source: "D-072 (logged, stricter): resistor TCR +/-50 ppm/C over a 60 C swing added to each tolerance. The Yageo RT and Vishay TNPW TCR rows are NOT ON FILE: 50 ppm/C is a conservative bound (critic 2026-12-04_D062_D067 L1 used 25 and 50)"}
     unit: V
     legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
     const: {vdpm: [1.198, 1.21, 1.222]}
@@ -210,6 +212,7 @@ setpoints:
     expect: 8.96
     source: "bq25756.txt p.8 VACUV_DPM 1.198 / 1.210 / 1.222 V ('ACUV pin voltage when in VDPM regulation'); p.20: 'When VACUV falls and reaches VACUV_DPM, the device enters input voltage regulation'; 'regulates the VAC voltage to the higher of VAC_DPM register or VACUV_DPM pin voltage'"
   - name: "charger ACOV (charging stops above)"
+    tcr: {ppm: 50, dT: 60, source: "D-072 (logged, stricter): resistor TCR +/-50 ppm/C over a 60 C swing added to each tolerance. The Yageo RT and Vishay TNPW TCR rows are NOT ON FILE: 50 ppm/C is a conservative bound (critic 2026-12-04_D062_D067 L1 used 25 and 50)"}
     unit: V
     legs: {r1: {r: [R107], from: U101.33, to: U101.34}, r2: {r: [R108], from: U101.34, to: U101.35}, r3: {r: [R109], from: U101.35, to: GND}}
     const: {vref: [1.184, 1.2, 1.206]}
@@ -252,28 +255,30 @@ setpoints:
     window_source: "bq25756.txt p.10, p.11: VT3_RISE max 46.55 % (charge back to normal above) and VT2_FALL min 66.45 % (normal below): inside both, the charger is in its normal (T2 to T3) region at any REGN"
     expect: 55.95
     source: "D-050: B01_charger.yaml R171 / R172; calcs/a_pack_temp_gate.md section 2"
-  - name: "ICHG pin ceiling, any dock line high (D-065: R114 || R162; Q110 or Q111 ground the shared node)"
+  - name: "ICHG pin ceiling, any dock line high (D-068: R181 alone; a dock switch pair grounds CHG_ICHG_N)"
+    tcr: {ppm: 50, dT: 60, source: "D-072 (logged, stricter): resistor TCR +/-50 ppm/C over a 60 C swing added to each tolerance. The Yageo RT and Vishay TNPW TCR rows are NOT ON FILE: 50 ppm/C is a conservative bound (critic 2026-12-04_D062_D067 L1 used 25 and 50)"}
     unit: A
-    legs: {r1: {r: [R114], from: U101.9, to: GND}, r2: {r: [R162], from: U101.9, to: Q110.D}}
+    legs: {r1: {r: [R181], from: U101.9, to: Q110.D}}
     const: {k: [48, 50, 52]}
-    expr: "k * 1000 / par(r1, r2)"
+    expr: "k * 1000 / r1"
     window: [null, 7.80]
-    window_source: "DECISIONS D-044 item 2: the charger, FETs, inductor and copper are checked to 8.03 A; the firmware total is at most 7.50 A, top 7.80 A. D-065: this is also the most the pin can ever give (every switched path ends at the one node CHG_ICHG_P), all lines high included"
+    window_source: "DECISIONS D-044 item 2: every power row checked to 8.03 A; top 7.80 A. D-068: this is also the ceiling with CHG_ICHG_N shorted to GND (any fault after R181), and the most the pin can ever give"
     expect: 7.34
     requires: [{ref: R102, ohm: 0.005, source: "bq25756.md 5.2 (p.24)"}]
-    same_net: [[Q110.D, Q111.D]]
-    source: "D-047 / D-065: bq25756.txt p.24: 'The actual charge current limit is the lower value between ICHG pin setting and I2C register setting'; KICHG 48 / 50 / 52 A kohm (p.8); 6.82 k is inside the 3.33 k to 10 k range where KICHG is specified (p.8). Q110 / Q111 on (5 ohm max at 2.5 V gate, nx138bk.md p.7) not counted. calcs/ichg_hw_ceiling.md"
-  - name: "ICHG pin ceiling, A pair alone (D-065: R114 || (R162 + R179) with Q112, Q113, Q114 on)"
+    same_net: [[Q110.D, Q111.D, R114.1, R179.1]]
+    source: "D-047 / D-065 / D-068 (logged): bq25756.txt p.24 (lower of pin and ICHG_REG); KICHG 48 / 50 / 52 A kohm (p.8); 6.81 k inside 3.33 k to 10 k (p.8). calcs/ichg_hw_ceiling.md"
+  - name: "ICHG pin ceiling, A pair alone (D-068: R181 + (R114 || R179) with Q112, Q113, Q114, Q117 on)"
+    tcr: {ppm: 50, dT: 60, source: "D-072 (logged, stricter): resistor TCR +/-50 ppm/C over a 60 C swing added to each tolerance. The Yageo RT and Vishay TNPW TCR rows are NOT ON FILE: 50 ppm/C is a conservative bound (critic 2026-12-04_D062_D067 L1 used 25 and 50)"}
     unit: A
-    legs: {r1: {r: [R114], from: U101.9, to: GND}, r2: {r: [R162, R179], from: U101.9, to: Q112.D}}
+    legs: {r1: {r: [R181], from: U101.9, to: Q110.D}, r2: {r: [R114], from: Q110.D, to: GND}, r3: {r: [R179], from: Q110.D, to: Q112.D}}
     const: {k: [48, 50, 52]}
-    expr: "k * 1000 / par(r1, r2)"
+    expr: "k * 1000 / (r1 + par(r2, r3))"
     window: [null, 6.21]
-    window_source: "D-065 (4 Dec 2026, new row, logged): D-044's 90 % rule for the pair: 2 x 0.9 x 3.45 A (LF-H maximum, owner 3 Dec 2026) = 6.21 A; one A path alone does not raise the ceiling (the chain needs both enables)"
+    window_source: "D-065 (logged): D-044's 90 % rule for the pair: 2 x 0.9 x 3.45 A (LF-H maximum) = 6.21 A"
     expect: 5.92
     requires: [{ref: R102, ohm: 0.005, source: "bq25756.md 5.2 (p.24)"}]
-    same_net: [[Q112.S, Q113.D], [Q113.S, Q114.D], [Q114.S, GND]]
-    source: "D-065: as the dock row; R114 || 13.50 k = 8.45 k, inside 3.33 k to 10 k (p.8). calcs/ichg_hw_ceiling.md"
+    same_net: [[Q112.S, Q113.D], [Q113.S, Q114.D], [Q114.S, Q117.D], [Q117.S, GND]]
+    source: "D-065 / D-068: 6.81 k + (15.8 k || 1.82 k) = 8.44 k, inside 3.33 k to 10 k (p.8). calcs/ichg_hw_ceiling.md"
   - name: "charger-output OV barrier trip (D-046: U105 OV ladder R164 / R165)"
     unit: V
     legs: {top: {r: [R164], from: U105.4, to: U105.5}, bot: {r: [R165], from: U105.5, to: GND}}
@@ -313,16 +318,18 @@ setpoints:
   # ---- fallback and force-on levels (critic 2026-12-02 fallbacks H4, X03, X11). v33 = the always-on rail: 3.135 V is the
   # lowest level the RP2350 allows (calcs/always_on.md line 105), 3.47 V the rail table's maximum; the block notes use the same three.
 
-  - name: "charge current ceiling, no firmware (R114 22.6 k; V7: Q106 / R115 / R116 removed)"
+  - name: "charge current ceiling, no firmware (D-068: R181 + R114 = 22.61 k; every DC path from the pin with all switches off is walked)"
+    tcr: {ppm: 50, dT: 60, source: "D-072 (logged, stricter): resistor TCR +/-50 ppm/C over a 60 C swing added to each tolerance. The Yageo RT and Vishay TNPW TCR rows are NOT ON FILE: 50 ppm/C is a conservative bound (critic 2026-12-04_D062_D067 L1 used 25 and 50)"}
     unit: A
-    legs: {r1: {r: [R114], from: U101.9, to: GND}}
+    legs: {r1: {r: [R181, R114], from: U101.9, to: GND}}
+    walk: {from: U101.9, var: rw}
     const: {k: [48, 50, 52]}
-    expr: "k * 1000 / r1"
-    window: [null, 3.3]
-    window_source: "the window of the row 'charge current ceiling, default (Q106 off)', kept: calcs/charger_bq25756.md section 2 (3.3 A, DECISIONS D-018). One LF-H is 3.45 A maximum (D-018, UNVERIFIED): the tighter figure is used"
+    expr: "k * 1000 / rw"
+    window: [null, 2.41]
+    window_source: "D-068 (logged, stricter than the 3.3 A it replaces): PWR-003 proposed text (D-044): the no-firmware ceiling at or under 70 % of the smallest pack maximum that can receive it; with no Pi only the A packs (LF-H, 3.45 A) can: 0.7 x 3.45 = 2.415 A. rw is the resistance from pin 9 to GND through every fitted resistor, link and fuse with every FET and diode OFF (open), so a 0 ohm part or bridge anywhere on CHG_ICHG_N fails here (critic 2026-12-04_D062_D067 seed K10)"
     expect: 2.212
     requires: [{ref: R102, ohm: 0.005, source: "bq25756.md 5.2 (p.24), 8.2 (p.62); PWR-003"}]
-    source: "A3R2, 2 Dec 2026: bq25756.md 5.2: KICHG 48 / 50 / 52 A x kohm (p.8), eq. 4 (p.24). NOT VERIFIED at this resistor: KICHG is specified at RICHG 10 k, 5 k and 3.33 k only (p.8); bench step of calcs/pack_isolation_a3.md revision 2 4.4. The two older rows (3.03 A default, 8 A with Q106 on) are LEFT AS THEY WERE and fail: they encode PWR-003 as written, the owner has not ruled"
+    source: "bq25756.md 5.2: KICHG 48 / 50 / 52 A x kohm (p.8), eq. 4 (p.24). NOT VERIFIED at 22.6 k: KICHG is specified at 10 k, 5 k and 3.33 k only (p.8). Worst case: resistor tolerance of the listed leg applied to rw"
   - name: "A2 NTC divider: cold cut-off of the charger's own fraction on the A2 copy (NTC B3380 ASSUMED)"
     unit: C
     legs: {rt1: {r: [R144], from: U101.24, to: R149.2}, rt2: {r: [R145, R154], from: R149.2, to: GND}, rs: {r: [R149], from: J102.1, to: R149.2, optional: true}}
@@ -620,7 +627,10 @@ relations:
   - {same: [U1201.8, U1201.9, U1201.10, U1201.12, U1201.13, U1201.14], source: "V6: btg7016a-1epw.md pin table: 'All output pins of the channel must be connected together on the PCB' (p.8 note 1)"}
   - {same: [U1201.15, VBAT_SYS], source: "V6: btg7016a-1epw.md pin table: exposed pad = VS, the supply (p.7)"}
   - {between: R1201, a: J1001.7, b: U1201.2, source: "V6: RIN 4.7 k in the IN line (btg7016a-1epw.md Figure 54, p.77)"}
-  - {between: R1202, a: J1001.7, b: U1201.3, source: "V6: RDEN 4.7 k in the DEN line (p.77). D-065 (4 Dec 2026, logged): DEN tied to IN, so R1202 starts at the IN line J1001.7 (was J1001.17, now ICHG_A_EN)"}
+  - {between: R1202, a: D1205.K, b: U1201.3, source: "V6: RDEN 4.7 k in the DEN line (p.77). D-068 (logged): R1202 from the DEN hold node"}
+  - {between: D1205, a: J1001.7, b: R1213.1, source: "D-068: peak-hold diode from the IN line to the hold node (calcs/starlink_den_hold.md)"}
+  - {between: C1212, a: D1205.K, b: GND, min_uF: 0.022, source: "D-068: hold capacitor, 22 nF"}
+  - {between: R1213, a: D1205.K, b: GND, source: "D-068: hold bleed"}
   - {between: R1204, a: U1201.7, b: U1201.1, source: "V6: ROCT from OCT to the device GND pin (p.8)"}
   - {between: R1205, a: U1201.5, b: U1201.1, source: "V6: RI2t from I2t to the device GND pin (p.7)"}
   - {between: R1206, a: U1201.1, b: GND, source: "V6: RGND from the device GND pin to ground (p.77, p.78)"}
@@ -774,22 +784,32 @@ relations:
   - {between: C147, a: U105.11, b: U105.10, min_uF: 0.1, source: "D-046: 100 nF CAP to VS (p.3)"}
   - {between: C148, a: U105.10, b: GND, min_uF: 0.1, source: "D-046: 100 nF VS to GND (p.3)"}
   # D-047: the switched ICHG legs (calcs/ichg_hw_ceiling.md)
-  - {between: R162, a: U101.9, b: Q110.D, source: "D-047: dock 1 ICHG leg"}
+  - {between: R181, a: U101.9, b: Q110.D, source: "D-068: ICHG pin series resistor; everything else sits behind it"}
+  - {between: R114, a: Q110.D, b: GND, source: "D-068: R114 behind R181"}
   - {same: [Q110.G, R429.1], source: "D-047: Q110 gate on the dock 1 charge line P1_CHG_EN (the line with the 2.7 k pull-down R429)"}
-  - {same: [Q110.S, GND], source: "D-047"}
-  - {same: [C104.P, C105.P, C106.P, C101.P, R101.1], source: "D-066 (4 Dec 2026, critic 2026-12-04_solar_audit M4, logged): six input polymers on the PANEL side of RAC_SNS R101, one (C107) plus the ceramics on the converter side: keeps a surge's capacitor-charging current out of R101 so ACP - ACN stays inside +/-0.3 V (bq25756.txt p.6) while VAC is inside 85 V (calcs/acp_acn_surge.md)"}
-  - {same: [C107.P, Q101.D, R101.2], source: "D-066: one polymer stays on the converter side for the buck input loop (calcs/acp_acn_surge.md)"}
-  - {same: [Q111.D, Q110.D, R162.2], source: "D-065: dock 2 switch on the shared leg node CHG_ICHG_P (R162 serves both docks and the A pair)"}
-  - {between: R179, a: Q110.D, b: Q112.D, source: "D-065: A-pair leg, from the shared node to the chain"}
+  - {same: [Q110.S, Q115.D], source: "D-068: dock 1 switch pair in series"}
+  - {same: [Q115.G, Q110.G], source: "D-068: both FETs of the pair on P1_CHG_EN"}
+  - {same: [Q115.S, GND], source: "D-068"}
+  - {same: [C101.P, C102.P, C103.P, C160.P, R101.1], source: "D-069 (logged): four input polymers on the panel side of RAC_SNS (TI p.61: distribute equally), calcs/acp_acn_surge.md"}
+  - {same: [C104.P, C105.P, C106.P, C107.P, Q101.D, R101.2], source: "D-069: four on the converter side"}
+  - {between: R182, a: R101.1, b: U101.33, source: "D-069: VAC pins behind 10 ohm (calcs/pv_negative_cm.md)"}
+  - {same: [D207.K, R101.1, D206.K], source: "D-071 (logged): negative common-mode Schottky D207 cathode on PV_POS"}
+  - {same: [D207.A, GND], source: "D-071: anode on GND"}
+  - {same: [TP108.1, R114.1, R181.2], source: "D-068: TP108 behind R181, never on the pin net"}
+  - {same: [U101.32, U101.33, C113.1, R107.1], source: "D-069: C113 and the ACUV / ACOV divider top at the pins (p.5)"}
+  - {same: [Q111.D, Q110.D], source: "D-068: dock 2 pair on the same node CHG_ICHG_N"}
+  - {between: R179, a: Q110.D, b: Q112.D, source: "D-065 / D-068: A-pair leg"}
   - {same: [Q112.G, U304.6], source: "D-065: Q112 gate on A1_CHG_EN (U304 EN/UVLO): the chain conducts only with the A1 path open"}
   - {same: [Q113.G, U324.6], source: "D-065: Q113 gate on A2_CHG_EN (U324 EN/UVLO)"}
   - {same: [Q112.S, Q113.D], source: "D-065: chain in series"}
   - {same: [Q113.S, Q114.D], source: "D-065: chain in series"}
-  - {same: [Q114.G, R180.1, J1001.17], source: "D-065: Q114 gate on the Pi line ICHG_A_EN (GPIO22) with its pull-down R180"}
-  - {same: [Q114.S, GND], source: "D-065"}
-  - {same: [R1202.1, R1201.1, J1001.7], source: "D-065: BTG7016A DEN tied to IN (both from SL_SW_EN, each through its own 4.7 k)"}
+  - {same: [Q114.G, Q117.G, R180.1, J1001.17], source: "D-065 / D-068: Q114 and Q117 on ICHG_A_EN with its pull-down R180"}
+  - {same: [Q114.S, Q117.D], source: "D-068: series pair"}
+  - {same: [Q117.S, GND], source: "D-068"}
   - {same: [Q111.G, R459.1], source: "D-047: Q111 gate on P2_CHG_EN (pull-down R459)"}
-  - {same: [Q111.S, GND], source: "D-047"}
+  - {same: [Q111.S, Q116.D], source: "D-068: dock 2 switch pair in series"}
+  - {same: [Q116.G, Q111.G], source: "D-068"}
+  - {same: [Q116.S, GND], source: "D-068"}
   # D-051: the charger I2C buffer U106 (tca9517a.txt Table 4-1, p.4)
   - {same: [U106.1, U101.24], source: "D-051: VCCA (pin 1) = REGN: the A side is powered-good only while the charger is"}
   - {same: [U106.8, U106.5, U501.6], source: "D-051: VCCB (pin 8) and EN (pin 5) on PI_3V3 (the INA228 VS pin names the rail)"}
@@ -892,6 +912,7 @@ default_build:
   - {ref: D202,   state: fitted,     source: "B02_pv_input.yaml D202 role: 'Q201 gate clamp, 12 V zener'; calcs/pv_input.md line 48"}
   - {ref: D204,   state: fitted,     source: "D-055 / D-062: B02_pv_input.yaml D204 (second PV TVS in parallel with D201)"}
   - {ref: D206,   state: fitted,     source: "D-062 (4 Dec 2026, logged; owner: no earth): B02_pv_input.yaml D206 role 'PV_POS to GND clamp' (calcs/pv_common_mode.md section 3)"}
+  - {ref: D207,   state: fitted,     source: "D-071 (logged): B02_pv_input.yaml D207 role (negative common-mode clamp)"}
   - {ref: D205,   state: fitted,     source: "D-062 (4 Dec 2026, logged): B02_pv_input.yaml D205 role 'Q201 drain-source clamp' (critic 2026-12-04_solar_audit C1); calcs/pv_common_mode.md"}
   - {ref: D203,   state: fitted,     source: "B02_pv_input.yaml D203 role ('Q201 fast gate turn-off diode across R201'); calcs/pv_negative_surge.md section 6 option C (PROPOSAL, critic M3 open)"}
   - {ref: D301,   state: fitted,     source: "calcs/battery_side.md line 106 (SMDJ16A battery bus TVS); PRT-003"}
@@ -947,7 +968,8 @@ fallback_wiring:
   - {name: "Pi force-on series resistor R1022 behind the jumper", same: [JP1001.2, R1022.1], source: "B10_pi.yaml R1022 role ('JP1001 to the buck EN pin')"}
   - {name: "Pi force-on series resistor R1022 at the buck EN pin", same: [R1022.2, U1001.1], source: "B10_pi.yaml R1022 role; tps56837.md pin table row 1 (p.3)"}
   - {name: "PV gate turn-off diode D203 across R201", same: [D203.A, Q201.G, R201.2], source: "B02_pv_input.yaml D203 role ('anode on the gate net, cathode on PV_POS'); calcs/pv_negative_surge.md section 6 option C"}
-  - {name: "PV gate turn-off diode D203 cathode on PV+", same: [D203.K, R201.1, F201.2], source: "B02_pv_input.yaml D203 role"}
+  - {name: "PV gate turn-off diode D203 cathode to PV+ through R203 (D-071)", same: [D203.K, R203.1], source: "B02_pv_input.yaml D203 role; D-071 (logged): R203 47 ohm in the leg"}
+  - {name: "R203 on PV+", same: [R203.2, R201.1, F201.2], source: "D-071"}
   # V4, 2 Dec 2026: clamp, bleed, fallback links, enable test pads and pack-node parts of the pack-isolation change (calcs/pack_isolation_a2.md 1.3 fragments, 4.2). Drift guard, as the rows above.
   - {name: "charger rail clamp D107 at the battery side of JP101", same: [D107.K, TP113.1], source: "D-046 to D-057, 4 Dec 2026 (re-pointed; logged in overnight/STATE.md): D-046 put JP101.2 on CHG_LINK ahead of the OV barrier; CHG_BUS is named by its test pad TP113. V4, 2 Dec 2026: B01_charger.yaml D107 role ('anode GND, cathode CHG_BUS, at the battery side of JP101')"}
   - {name: "charger rail clamp D107 return", same: [D107.A, GND], source: "V4, 2 Dec 2026: B01_charger.yaml D107 role"}
@@ -1018,7 +1040,8 @@ timing_caps:
 # ---------------------------------------------------------------------------------------------------------------
 # R21. Diodes on logic pins use the logic_domains table above: no table of its own. A diode that must end elsewhere
 # is listed here with its reason.
-clamp_return_exceptions: {}
+clamp_return_exceptions:
+  D1205: "D-068 (4 Dec 2026, logged): not a clamp but the DEN peak-hold diode, IN line (SL_SW_EN) to the hold node: it conducts only from the Pi line into 22 nF / 22 k; reverse 3.3 V max against 30 V (bat54ht1g.md); calcs/starlink_den_hold.md"
 
 # ---------------------------------------------------------------------------------------------------------------
 # R22. Zener clamps. Every zener must be listed. vz = [min, nom, max] at the test current from the maker's table;
@@ -1261,11 +1284,19 @@ pv_tvs:
   br_tempco_per_c: 0.001
   tempco_source: "0.1 %/C is Littelfuse's breakdown coefficient applied to Brightking (calcs/pv_input.md section 7 item 3: ASSUMED)"
   acov_setpoint: "charger ACOV (charging stops above)"
+  # D-072 (critic 2026-12-04_D062_D067 H2, logged): rows carry the LCSC numbers they were read for (a part whose lcsc is not on its row FAILs);
+  # kind tvs: VRWM / VBR / VC; kind rectifier: VRRM against the highest declared v of its two nets. Every fitted D-part with a pin on a net
+  # whose declared v is at least min_net_v is checked, not only the listed positions.
+  min_net_v: 40
+  pv_nets: [PV_CONN_P, PV_POS, PV_NEG, CHG_VIN, CHG_VACP, CHG_ACP, CHG_ACN]
   parts:
-    5.0SMDJ54CA/TR13: {vrwm: 54.0, vbr_min: 60.0, vbr_max: 66.3, vc: 87.1, ipp: 57.5, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 161 (p.2 table: VRWM 54.0, VBR 60.00~66.30, VC 87.1 at IPP 57.50)"}
-    5.0SMDJ54A/TR13: {vrwm: 54.0, vbr_min: 60.0, vbr_max: 66.3, vc: 87.1, ipp: 57.5, bidir: false, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 161 (unidirectional column 5.0SMDJ54A, same row)"}
-    5.0SMDJ58CA: {vrwm: 58.0, vbr_min: 64.4, vbr_max: 71.2, vc: 93.6, ipp: 53.5, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 163"}
-    5.0SMDJ33CA/TR13: {vrwm: 33.0, vbr_min: 36.7, vbr_max: 40.6, vc: 53.3, ipp: 93.9, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 147 (the D-043 parallel-panel part)"}
+    5.0SMDJ54CA/TR13: {kind: tvs, lcsc: [C522701], vrwm: 54.0, vbr_min: 60.0, vbr_max: 66.3, vc: 87.1, ipp: 57.5, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 161 (p.2 table: VRWM 54.0, VBR 60.00~66.30, VC 87.1 at IPP 57.50); Brightking C522701"}
+    5.0SMDJ54A/TR13: {kind: tvs, lcsc: [C522700], vrwm: 54.0, vbr_min: 60.0, vbr_max: 66.3, vc: 87.1, ipp: 57.5, bidir: false, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 161 (unidirectional column 5.0SMDJ54A, same row); Brightking C522700"}
+    5.0SMDJ58CA: {kind: tvs, lcsc: [], vrwm: 58.0, vbr_min: 64.4, vbr_max: 71.2, vc: 93.6, ipp: 53.5, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 163 (no LCSC number read for it)"}
+    5.0SMDJ33CA/TR13: {kind: tvs, lcsc: [], vrwm: 33.0, vbr_min: 36.7, vbr_max: 40.6, vc: 53.3, ipp: 93.9, bidir: true, source: "refs/datasheets/txt/5.0smdj_brightking.txt line 147 (the D-043 parallel-panel part)"}
+    FSV12100V: {kind: rectifier, lcsc: [C895434], vrrm: 100.0, source: "refs/datasheets/txt/fsv12100v.txt line 34 (VRRM 100 V); state/datasheets/fsv12100v.md p.1"}
+    BAS21,215: {kind: rectifier, lcsc: [C8661], vrrm: 250.0, source: "refs/datasheets/txt/bas21.txt line 92 (VRRM 250 V, VR 200 V)"}
+    PMEG10010ELRX: {kind: rectifier, lcsc: [C179426], vrrm: 100.0, source: "state/datasheets/pmeg10010elr.md Table 5 p.2 (VR 100 V)"}
   positions:
     - {name: "PV line to line (PV_POS to PV_NEG)", a: PV_POS, b: PV_NEG, acov: true, limit: 85.0, limit_name: "BQ25756 VAC / ACP / ACN absolute maximum (bq25756.txt p.6)", min_count: 2, source: "D-055: D201 and D204 in parallel (calcs/pv_surge_board.md)"}
     - {name: "PV_POS to GND (charger input to PGND, common mode)", a: PV_POS, b: GND, cathode: PV_POS, acov: true, limit: 85.0, limit_name: "BQ25756 VAC absolute maximum to PGND (bq25756.txt p.6)", min_count: 1, source: "D-062: D206 (calcs/pv_common_mode.md section 3)"}

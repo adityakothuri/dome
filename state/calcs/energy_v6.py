@@ -96,8 +96,10 @@ R_ICHG_K = float(_m.group(1))
 # D-065 (4 Dec 2026, critic 2026-12-04_solar_audit H2): the pin ceiling per state, read from the netlist (R114, R162, R179; KICHG 50 typ)
 def _k(ref):
     return float(_re.match(r"\s*([0-9.]+)\s*k", str(_comps[ref]["value"])).group(1))
-PIN_DOCK = 50.0 / (1 / (1 / R_ICHG_K + 1 / _k("R162")))                   # any dock line high: R114 || R162
-PIN_APAIR = 50.0 / (1 / (1 / R_ICHG_K + 1 / (_k("R162") + _k("R179"))))   # A pair alone: R114 || (R162 + R179)
+# D-068: R181 at the pin; R114 behind it. No line: R181 + R114; any dock line: R181 alone; A pair: R181 + (R114 || R179)
+PIN_DOCK = 50.0 / _k("R181")
+PIN_APAIR = 50.0 / (_k("R181") + 1 / (1 / R_ICHG_K + 1 / _k("R179")))
+LOOP_DOCKS = 2 * 2.85                     # A: the per-path loop holds each dock at 2.85 A (D-044): two docks alone take at most 5.70 A (critic L3)
 I_CAP_FW = min(I_CAP_FW, PIN_DOCK)        # the lower of the loop's 7.50 A and the pin (bq25756.txt p.24)
 I_CAP_APAIR = min(I_CAP_APAIR, PIN_APAIR)
 # L3 (critic 2026-12-04_solar_audit): cable loss. pv_cable.md section 1: loop 0.144 ohm (20 m) to 0.576 ohm (80 m), 10 AWG at 45 C; the string works
@@ -105,6 +107,7 @@ I_CAP_APAIR = min(I_CAP_APAIR, PIN_APAIR)
 V_MP_STRING = 36.0
 R_CABLE = {"20 m": 0.144, "80 m": 0.576}
 R_CABLE_DEFAULT = R_CABLE["80 m"]
+R_ICHG_K = R_ICHG_K + _k("R181")   # D-068: the pin sees R181 + R114 with no line high
 I_CAP_DEF = 50.0 / R_ICHG_K  # A typ; what the charger runs at with no host, and after its I2C watchdog expires (bq25756.md lines 151-153, 334)
 I_CAP_DEF_RANGE = (48.0 / R_ICHG_K, 52.0 / R_ICHG_K)
 
@@ -226,7 +229,7 @@ p(f"| Day length | {DAY_H} h | ASSUMED (Salonga is near the equator; no figure i
 p(f"| Array | {P_ARRAY:.0f} W STC x {DERATE} derate | SPEC 1.1 ('assumed', OPEN); derate: `~/dome/dome_cad/reports/rev10/calc_tables.md` line 96 (ESTIMATE) |")
 p(f"| Charger efficiency, PV to bus | {ETA_CHG[1]:.1%} (worst {ETA_CHG[0]:.1%}) | `thermal.md` section 1 table |")
 p(f"| Sun | {PSH_OPEN} peak-sun hours a day, 'Salonga, open sky, ESTIMATE' | `~/dome/dome_cad/reports/rev10/calc_tables.md` line 96. **No irradiance, canopy-shade or seasonal figure is in this repo** (`charger_bq25756.md` 7.3, `pv_config.md` section 9) |")
-p(f"| Charge ceiling | {I_CAP_FW} A with the Pi's register writes and its per-pack loop running (D-044; {I_CAP_APAIR} A with the A pair alone); {I_CAP_DEF:.2f} A ({I_CAP_DEF_RANGE[0]:.2f} to {I_CAP_DEF_RANGE[1]:.2f}) with no host or when the charger's I2C watchdog has expired (ICHG_REG and EN_ICHG_PIN are reset by it; EN_MPPT is not): READ FROM THE NETLIST, R114 = {_r114.split()[0]}, KICHG 48 / 50 / 52 A x kohm (NOT VERIFIED at this resistor) | `charger_bq25756.md` section 2; `bq25756.md` lines 151 to 153, 196, 334 (p.8, p.24, p.37, p.44, p.45); `state/intent_netlist.yaml` R114 |")
+p(f"| Charge ceiling | {I_CAP_FW} A with the Pi's register writes and its per-pack loop running (D-044; {I_CAP_APAIR} A with the A pair alone); {I_CAP_DEF:.2f} A ({I_CAP_DEF_RANGE[0]:.2f} to {I_CAP_DEF_RANGE[1]:.2f}) with no host or when the charger's I2C watchdog has expired (ICHG_REG and EN_ICHG_PIN are reset by it; EN_MPPT is not): READ FROM THE NETLIST, R181 + R114 = {R_ICHG_K:.2f} k, KICHG 48 / 50 / 52 A x kohm (NOT VERIFIED at this resistor) | `charger_bq25756.md` section 2; `bq25756.md` lines 151 to 153, 196, 334 (p.8, p.24, p.37, p.44, p.45); `state/intent_netlist.yaml` R114 |")
 p()
 p("Harvest model [calc]: half-sine irradiance over the day scaled to the peak-sun hours, array x derate x charger efficiency, clipped at ceiling x 13.5 V. Harvest per day at the ceilings:")
 p()
@@ -243,9 +246,9 @@ p()
 p("| State (Pi awake unless said) | Ceiling (A) | 3.0 PSH, 20 m | 3.0 PSH, 80 m | 4.0 PSH, 20 m | 4.0 PSH, 80 m |")
 p("|---|---|---|---|---|---|")
 STATES_065 = [("docks and A pair all charging (loop total 7.50 A, pin any dock line)", I_CAP_FW),
-              ("docks only (A packs out of their 0 to 45 C window: the hot box)", I_CAP_FW),
+              ("docks only (A packs out of their 0 to 45 C window: the hot box): loop limit 2 x 2.85 A", min(I_CAP_FW, LOOP_DOCKS)),
               ("A pair alone (docks absent, out of window or full), D-065 leg on", I_CAP_APAIR),
-              ("one A pack alone (other A out of window), no dock", I_CAP_DEF),
+              ("one A pack alone (other A out of window, or the pair after one A pack is full), no dock", I_CAP_DEF),
               ("Pi halted, reset or hung-and-reset (pin only)", I_CAP_DEF),
               ("for comparison: before D-065, A pair alone with no dock line (D-047)", I_CAP_DEF)]
 for name, ic in STATES_065:
@@ -281,7 +284,7 @@ p()
 
 p("## 2. Daily energy per case (typical inputs)")
 p()
-p(f"Loads in Wh/day at the battery [calc]. V6b model (critic 2026-12-02_v6_netlist M6, H5): while the Pi is awake it writes the charger ({I_CAP_FW:.2f} A ceiling, D-044 per-pack loop; the docks taking charge) and may switch the dock charge diodes on; while it is halted the charger runs on its pins, ceiling **{I_CAP_DEF:.2f} A** (read from the netlist: R114 = {_r114.split()[0]}, KICHG 50 A x kohm, range {I_CAP_DEF_RANGE[0]:.2f} to {I_CAP_DEF_RANGE[1]:.2f} A), and the docks are NOT charged. Harvest is shown for the Pi's awake hours centred on solar noon ('noon', the best for the docks) and all at night ('night'). 'Dock window' = energy harvested while the Pi is awake in daylight: the most the dock packs can receive that day. V6d: no recovery timer, so no forced wakes and no timer current; the Pi is awake only for the hours each case states. 'Sun needed' uses the night placement (conservative).")
+p(f"Loads in Wh/day at the battery [calc]. V6b model (critic 2026-12-02_v6_netlist M6, H5): while the Pi is awake it writes the charger ({I_CAP_FW:.2f} A ceiling, D-044 per-pack loop; the docks taking charge) and may switch the dock charge diodes on; while it is halted the charger runs on its pins, ceiling **{I_CAP_DEF:.2f} A** (read from the netlist: R181 + R114 = {R_ICHG_K:.2f} k, KICHG 50 A x kohm, range {I_CAP_DEF_RANGE[0]:.2f} to {I_CAP_DEF_RANGE[1]:.2f} A), and the docks are NOT charged. Harvest is shown for the Pi's awake hours centred on solar noon ('noon', the best for the docks) and all at night ('night'). 'Dock window' = energy harvested while the Pi is awake in daylight: the most the dock packs can receive that day. V6d: no recovery timer, so no forced wakes and no timer current; the Pi is awake only for the hours each case states. 'Sun needed' uses the night placement (conservative).")
 p()
 p("| Case | Board | Pi awake | Pi halted | Starlink | **Total** | Harvest @ 4.0 PSH noon / night | **Balance** noon / night | Dock window @ 4.0 PSH | Sun needed (PSH) |")
 p("|---|---|---|---|---|---|---|---|---|---|")

@@ -1051,3 +1051,14 @@ All stricter or re-pointed; none relaxed, none deleted. Seeds in `overnight/chec
 - **R23 en_extra:** Q112.G on A1_CHG_EN, Q113.G on A2_CHG_EN (the A-pair ICHG chain gates).
 - **R26 flex_caps:** the 4.7 uF 100 V X7S OPEN group (C108 to C111, C1209) closed: those positions carry GCJ soft parts now (D-063).
 - Seeds re-targeted (their parts changed): S02 (R1203 removed -> R1211 behind R1201), A09 (-> R180 removed), D47a (R162 9.76 k), S07c (R109 26.1 k).
+
+## Rule changes for Adi to review (4 Dec, D-068 to D-072: critic `2026-12-04_critic_D062_D067.md`)
+All stricter or re-pointed; none relaxed, none deleted. Seeds in `overnight/checks/seed_faults_d068.txt`.
+- **R29 widened (D-072, critic H2):** rows carry the LCSC numbers they were read for (a part whose lcsc is not listed FAILs); every fitted D-part with a pin on a net of declared v >= 40 V is checked (not only three exact pairs); rectifier rows (FSV12100V, BAS21,215, PMEG10010ELRX) checked by VRRM; a TVS on any PV net not listed as a position is held to 85 V with no accepted row. New accepted row: none.
+- **R4 walk (D-068, critic M2):** the no-firmware ICHG row computes the resistance from pin 9 to GND through every fitted resistor / link / fuse with every FET and diode open; a 0 ohm bridge anywhere on the pin network FAILs. Its window moved 3.3 A -> 2.41 A (0.7 x 3.45 A, PWR-003 proposed text): stricter.
+- **R4 TCR (D-072, critic L1):** ACUV, ACOV, the floor and the three ICHG rows add +/-50 ppm/C over 60 C to each resistor tolerance (maker TCR rows not on file: conservative bound).
+- **R4 re-pointed:** ILIM row to the 2 mohm RAC_SNS (KILIM 48 / 50 / 52 at 2 mohm, no scaling; D-069); ICHG rows to R181 / R114 / R179 (D-068).
+- **R1:** the input sense pair is anchored on R182.1 (the VAC pins moved behind R182, D-069).
+- **R12:** rows for R181, R114, the switch pairs (Q115 / Q116 / Q117), the DEN peak hold (D1205, C1212 >= 22 nF, R1213), R182, D207 orientation, TP108 behind R181, the 4 / 4 polymer split; the D-065 DEN-to-IN row removed with the tie.
+- **R16:** D207 must be fitted. **R17:** D203 cathode to PV+ through R203. **R21:** D1205 listed in clamp_return_exceptions (a peak-hold diode, not a clamp).
+- Seeds re-targeted: S07d, S24, A07, Z07, D47a, PVC, C1b, M4a, H2a, H2e. New: K1, K3, K10, K12 (the critic's misses), M2a to M2d, DEN1 to DEN3, H3a to H3d, M3a, M4b.
