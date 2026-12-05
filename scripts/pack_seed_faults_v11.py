@@ -293,6 +293,11 @@ def main():
                 if p_["ref"] == "J1001" and d["n"] == "17":
                     d["net"] = "SL_DEN"
     faults.append(("S34", "J1001 circuit 17 on SL_DEN in the module (the stale round-23 conn_pi)", L, (), None, mods_edit(stale_j1001), "pad nets", ["J1001 pin 17 is on SL_DEN", "ICHG_A_EN"]))
+    def minifit_j1201(M):      # S36: J1201 back on the Mini-Fit size label
+        for p_ in M["conn_starlink_dir"]["parts"]:
+            if p_["ref"] == "J1201":
+                p_["kind"] = "MINIFIT_2"
+    faults.append(("S36", "J1201 (JST B2PS-VH) with the MINIFIT_2 kind again", L, (), None, mods_edit(minifit_j1201), "part kinds", ["J1201 is 'JST B2PS-VH'", "MINIFIT_2"]))
     L35 = copy.deepcopy(L)      # S35: a breakaway tab put on bus copper
     c35 = next(c_ for c_ in L35["corridors"] if c_["id"] == "VLOAD_PI_B")
     r35 = c35["rects"][0]
@@ -328,7 +333,7 @@ def main():
         if not ok:
             print("    %s" % line[:700])
     lanes_for(())
-    print("seeded faults V11: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, S34, S35, module K1 / K2 / S33)" % (caught, len(faults) + nmod))
+    print("seeded faults V11: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, S34 to S36, module K1 / K2 / S33)" % (caught, len(faults) + nmod))
     return 0 if caught == len(faults) + nmod else 1
 
 

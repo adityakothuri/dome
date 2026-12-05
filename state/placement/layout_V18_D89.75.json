@@ -458,10 +458,10 @@
   },
   {
    "id": "R4",
-   "xb": 158.5,
+   "xb": 156.0,
    "yb": -16.34,
    "for": "conn_pi",
-   "why": "round 28b, CRITIC 2026-12-04 M2: J1001 mate force up to 160 N (Molex PS-43045 item 7); beside the header's far end, 0.2 mm from its middle"
+   "why": "round 28b, CRITIC 2026-12-04 M2: J1001 mate force up to 160 N (Molex PS-43045 item 7); beside the header's far end, 0.1 mm from its middle"
   },
   {
    "id": "R5",
@@ -3641,7 +3641,7 @@
  },
  "unrouted": [
   {
-   "id": "L_charger_conn_pi",
+   "id": "L_charger_conn_pi_1",
    "why": "no free inner-2, bottom or top lane for CHG_VABS"
   },
   {
@@ -3649,27 +3649,27 @@
    "why": "no free strip of 0.30 mm for the rail PI_3V3 from switch"
   },
   {
-   "id": "L_charger_conn_pi",
+   "id": "L_charger_conn_pi_1",
    "why": "no free inner-2, bottom or top lane for CHG_VABS"
   },
   {
-   "id": "L_ntcP1_adc",
+   "id": "L_ntcP1_adc_1",
    "why": "no free inner-2, bottom or top lane for P1_NTC_ADC"
   },
   {
-   "id": "L_conn_pi_bar_1",
+   "id": "L_conn_pi_bar_2",
    "why": "no free inner-2, bottom or top lane for I2C_A_SCL"
   },
   {
-   "id": "L_conn_pi_bar_2",
+   "id": "L_conn_pi_bar_4",
    "why": "no free inner-2, bottom or top lane for I2C_A_SDA"
   },
   {
-   "id": "L_charger_conn_pi",
+   "id": "L_charger_conn_pi_1",
    "why": "no free inner-2, bottom or top lane for CHG_VABS"
   },
   {
-   "id": "L_ntcP1_adc",
+   "id": "L_ntcP1_adc_1",
    "why": "no free inner-2, bottom or top lane for P1_NTC_ADC"
   }
  ],
@@ -3747,7 +3747,7 @@
    },
    {
     "id": "R4",
-    "xb": 158.5,
+    "xb": 156.0,
     "yb": -16.34,
     "dia": 4.0,
     "for": "conn_pi"
@@ -3837,20 +3837,20 @@
  },
  "junction_note": "G_* junctions are the centres of ground via fields; F_* of power via fields",
  "route_orders": [
-  "order 0 lanes(I2C_A_SCL,I2C_A_SDA,CHG_VABS,CHG_TS2_LEAD,P1_NTC_ADC) > rails(PI_3V3) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_charger_conn_pi, L_ntcP2_adc, L_switch_adc, R_P1_CHG_I_isoP1, R_P2_CHG_I_isoP2, R_PI_3V3_switch, R_PK_A1_rail), 3 detours, 1500 mm",
-  "order 1 lanes(CHG_VABS,I2C_A_SCL,I2C_A_SDA) > lanes(CHG_TS2_LEAD,SL_IMON,P1_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi, L_ntcP2_adc, L_switch_adc, R_PI_3V3_button, R_PI_3V3_switch, R_PK_A1_rail), 3 detours, 1548 mm",
-  "order 2 lanes(CHG_VABS,P1_NTC_ADC) > rails(PI_3V3) > lanes(SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 8 undrawn (L_charger_bar_2, L_conn_pi_bar_1, L_conn_pi_bar_2, L_ntcP2_adc, L_switch_adc, L_ts2_ntc2, R_PI_3V3_switch, R_PK_A1_rail), 2 detours, 1531 mm",
-  "order 3 rails(PI_3V3) > lanes(CHG_VABS,P1_NTC_ADC) > lanes(SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_charger_bar_1, L_charger_conn_pi, L_conn_pi_bar_1, L_conn_pi_bar_2, L_switch_adc, L_ts2_ntc2, R_P1_CHG_I_isoP1), 2 detours, 1545 mm",
-  "order 4 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P1_NTC_ADC) > rails(PI_3V3) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_bar_1, L_charger_bar_2, L_charger_conn_pi, L_conn_pi_bar_1, L_conn_pi_bar_2, R_PK_A1_rail), 2 detours, 1765 mm",
-  "order 5 rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 5 undrawn (L_charger_conn_pi, L_conn_pi_bar_1, L_conn_pi_bar_2, L_switch_adc, L_ts2_ntc2), 2 detours, 1583 mm",
-  "order 6 lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 8 undrawn (L_charger_bar_2, L_conn_pi_bar_1, L_conn_pi_bar_2, L_ntcP1_adc, L_switch_adc, L_ts2_ntc2, R_PI_3V3_button, R_PI_3V3_ntcP2), 3 detours, 1283 mm",
-  "order 7 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD) > rails(all): 5 undrawn (L_conn_pi_bar_1, L_conn_pi_bar_2, L_switch_adc, R_PI_3V3_ntcP2, R_PI_3V3_switch), 3 detours, 1696 mm",
-  "order 8 lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 8 undrawn (L_charger_bar_2, L_conn_pi_bar_1, L_conn_pi_bar_2, L_ntcP1_adc, L_ntcP2_adc, L_switch_adc, L_ts2_ntc2, R_PK_A1_rail), 2 detours, 1222 mm",
-  "order 9 lanes(P2_NTC_ADC) > lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_bar_2, L_conn_pi_bar_1, L_conn_pi_bar_2, L_ntcP1_adc, L_switch_adc, L_ts2_ntc2), 2 detours, 1415 mm",
-  "order 10 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_bar_1, L_charger_bar_2, L_conn_pi_bar_1, L_conn_pi_bar_2, R_PI_3V3_ntcP2, R_PI_3V3_switch), 2 detours, 1863 mm",
-  "order 11 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 5 undrawn (L_charger_conn_pi, L_conn_pi_bar_1, L_conn_pi_bar_2, L_ntcP1_adc, R_PI_3V3_switch), 2 detours, 1578 mm",
-  "order 12 lanes(I2C_A_SCL,I2C_A_SDA) > rails(PI_3V3) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi, L_ntcP1_adc, L_switch_adc, L_ts2_ntc2, R_PI_3V3_switch, R_PK_A1_rail), 1 detours, 1296 mm",
-  "order 13 rails(PI_3V3) > lanes(I2C_A_SCL,I2C_A_SDA) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi, L_conn_pi_bar_1, L_conn_pi_bar_2, L_ntcP1_adc, L_switch_adc, L_ts2_ntc2), 2 detours, 1473 mm",
+  "order 0 lanes(I2C_A_SCL,I2C_A_SDA,CHG_VABS,CHG_TS2_LEAD,P1_NTC_ADC) > rails(PI_3V3) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_charger_conn_pi_1, L_ntcP2_adc_1, L_switch_adc_1, R_P1_CHG_I_isoP1, R_P2_CHG_I_isoP2, R_PI_3V3_switch, R_PK_A1_rail), 3 detours, 1500 mm",
+  "order 1 lanes(CHG_VABS,I2C_A_SCL,I2C_A_SDA) > lanes(CHG_TS2_LEAD,SL_IMON,P1_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_ntcP2_adc_1, L_switch_adc_1, R_PI_3V3_button, R_PI_3V3_switch, R_PK_A1_rail), 3 detours, 1548 mm",
+  "order 2 lanes(CHG_VABS,P1_NTC_ADC) > rails(PI_3V3) > lanes(SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 8 undrawn (L_charger_bar_3, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP2_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_switch, R_PK_A1_rail), 2 detours, 1602 mm",
+  "order 3 rails(PI_3V3) > lanes(CHG_VABS,P1_NTC_ADC) > lanes(SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_charger_bar_2, L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, L_ts2_ntc2_1, R_P1_CHG_I_isoP1), 2 detours, 1545 mm",
+  "order 4 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P1_NTC_ADC) > rails(PI_3V3) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_bar_2, L_charger_bar_4, L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, R_PK_A1_rail), 2 detours, 1765 mm",
+  "order 5 rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 5 undrawn (L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, L_ts2_ntc2_1), 2 detours, 1583 mm",
+  "order 6 lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 8 undrawn (L_charger_bar_3, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_button, R_PI_3V3_ntcP2), 3 detours, 1356 mm",
+  "order 7 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD) > rails(all): 8 undrawn (L_charger_bar_2, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, R_P1_CHG_I_isoP1, R_PI_3V3_ntcP2, R_PI_3V3_switch, R_PK_A1_rail), 2 detours, 1595 mm",
+  "order 8 lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 8 undrawn (L_charger_bar_3, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_ntcP2_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PK_A1_rail), 2 detours, 1295 mm",
+  "order 9 lanes(P2_NTC_ADC) > lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_bar_3, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 2 detours, 1487 mm",
+  "order 10 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_charger_bar_2, L_charger_bar_4, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, R_PI_3V3_ntcP2, R_PI_3V3_switch), 1 detours, 1608 mm",
+  "order 11 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 5 undrawn (L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, R_PI_3V3_switch), 2 detours, 1578 mm",
+  "order 12 lanes(I2C_A_SCL,I2C_A_SDA) > rails(PI_3V3) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_switch, R_PK_A1_rail), 1 detours, 1296 mm",
+  "order 13 rails(PI_3V3) > lanes(I2C_A_SCL,I2C_A_SDA) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 2 detours, 1473 mm",
   "kept: order 11"
  ],
  "routes": {
@@ -3859,316 +3859,6 @@
     "bottom",
     88,
     22,
-    0,
-    1
-   ]
-  ],
-  "A1_CHG_EN": [
-   [
-    "via",
-    64,
-    57,
-    "inner2",
-    "bottom"
-   ],
-   [
-    "via",
-    45,
-    58,
-    "bottom",
-    "inner2"
-   ],
-   [
-    "bottom",
-    65,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    64,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    63,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    62,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    61,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    60,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    59,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    58,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    57,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    56,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    55,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    54,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    53,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    52,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    51,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    51,
-    57,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    50,
-    58,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    49,
-    58,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    48,
-    58,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    47,
-    58,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    46,
-    58,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    45,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    44,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    43,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    42,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    41,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    41,
-    58,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    41,
-    59,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    41,
-    60,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    41,
-    61,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    41,
-    62,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    41,
-    63,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    41,
-    64,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    40,
-    65,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    39,
-    65,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    39,
-    65,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    39,
-    66,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    39,
-    67,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    39,
-    68,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    39,
-    69,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    39,
-    70,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    39,
-    71,
     0,
     1
    ]
@@ -5525,6 +5215,449 @@
     0
    ]
   ],
+  "A2_CHG_EN": [
+   [
+    "via",
+    71,
+    57,
+    "inner2",
+    "bottom"
+   ],
+   [
+    "via",
+    34,
+    70,
+    "bottom",
+    "inner2"
+   ],
+   [
+    "bottom",
+    76,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    75,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    74,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    73,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    72,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    71,
+    57,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    70,
+    57,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    69,
+    57,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    68,
+    57,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    67,
+    57,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    66,
+    57,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    65,
+    57,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    65,
+    57,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    58,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    59,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    60,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    61,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    62,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    63,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    64,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    65,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    66,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    67,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    68,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    65,
+    69,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    64,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    63,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    62,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    61,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    60,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    59,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    58,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    57,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    56,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    55,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    54,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    53,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    52,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    51,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    50,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    49,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    48,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    47,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    46,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    45,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    44,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    43,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    42,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    41,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    40,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    39,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    38,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    37,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    36,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    35,
+    70,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    34,
+    70,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    34,
+    69,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    34,
+    68,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    34,
+    67,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    34,
+    66,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    34,
+    65,
+    0,
+    1
+   ]
+  ],
   "P1_NTC_ADC": [
    [
     "via",
@@ -5905,1121 +6038,447 @@
     1
    ]
   ],
-  "A2_CHG_EN": [
+  "A1_CHG_EN": [
    [
     "via",
-    71,
+    64,
     57,
     "inner2",
     "bottom"
    ],
    [
     "via",
-    28,
-    70,
+    45,
+    58,
     "bottom",
     "inner2"
    ],
    [
     "bottom",
-    76,
+    65,
     57,
     1,
     0
    ],
    [
     "bottom",
-    75,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    74,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    73,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    72,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    71,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    70,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    69,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    68,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    67,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    66,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    65,
-    57,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    65,
-    57,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    58,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    59,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    60,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    61,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    62,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    63,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
     64,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    65,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    66,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    67,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    68,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    65,
-    69,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    64,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     63,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     62,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     61,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     60,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     59,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     58,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     57,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     56,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     55,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     54,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     53,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     52,
-    70,
+    57,
     1,
     0
    ],
    [
     "inner2",
     51,
-    70,
+    57,
     1,
     0
+   ],
+   [
+    "inner2",
+    51,
+    57,
+    0,
+    1
    ],
    [
     "inner2",
     50,
-    70,
+    58,
     1,
     0
    ],
    [
     "inner2",
     49,
-    70,
+    58,
     1,
     0
    ],
    [
     "inner2",
     48,
-    70,
+    58,
     1,
     0
    ],
    [
     "inner2",
     47,
-    70,
+    58,
     1,
     0
    ],
    [
     "inner2",
     46,
-    70,
+    58,
     1,
     0
    ],
    [
     "inner2",
     45,
-    70,
+    58,
     1,
     0
    ],
    [
-    "inner2",
+    "bottom",
     44,
-    70,
+    58,
     1,
     0
    ],
    [
-    "inner2",
+    "bottom",
     43,
-    70,
+    58,
     1,
     0
    ],
    [
-    "inner2",
+    "bottom",
     42,
-    70,
+    58,
     1,
     0
    ],
    [
-    "inner2",
+    "bottom",
     41,
-    70,
+    58,
     1,
     0
    ],
    [
-    "inner2",
+    "bottom",
     40,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    39,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    38,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    37,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    36,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    35,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    34,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    33,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    32,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    31,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    30,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    29,
-    70,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    28,
-    70,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    27,
-    70,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    26,
-    70,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    25,
-    70,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    24,
-    70,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    23,
-    70,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    22,
-    70,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    22,
-    69,
-    0,
-    1
-   ]
-  ],
-  "P2_CHG_EN": [
-   [
-    "via",
-    88,
-    57,
-    "bottom",
-    "inner2"
-   ],
-   [
-    "via",
-    49,
     58,
-    "inner2",
-    "bottom"
+    1,
+    0
    ],
    [
-    "via",
-    45,
-    57,
     "bottom",
-    "inner2"
-   ],
-   [
-    "inner2",
-    91,
-    49,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    91,
-    48,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    91,
-    47,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    91,
-    46,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    91,
-    45,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    91,
-    44,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    91,
-    43,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    91,
-    42,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    90,
-    42,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    89,
-    42,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    88,
-    42,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    88,
-    41,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
     40,
+    58,
     0,
     1
    ],
    [
-    "inner2",
-    88,
+    "bottom",
     39,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    38,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    37,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    36,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    35,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    34,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    33,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    32,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    31,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    30,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    29,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    28,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    27,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    26,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    25,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    24,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    23,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    22,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    89,
-    53,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    89,
-    54,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    89,
-    55,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    89,
-    56,
-    0,
-    1
-   ],
-   [
-    "inner2",
-    88,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    87,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    86,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    85,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    84,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    83,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    82,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    81,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    80,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    79,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    78,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    77,
-    57,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    77,
-    57,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    76,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    75,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    74,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    73,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    72,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    71,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    70,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    69,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    68,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    67,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    66,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    65,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    64,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    63,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    62,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    61,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    60,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
     59,
-    58,
     1,
     0
    ],
    [
     "bottom",
-    58,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    57,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    56,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    55,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    54,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    53,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    52,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    51,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    50,
-    58,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    49,
-    58,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    48,
-    58,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    48,
-    57,
+    39,
+    59,
     0,
     1
    ],
    [
-    "inner2",
-    47,
-    57,
-    1,
-    0
+    "bottom",
+    39,
+    60,
+    0,
+    1
    ],
    [
-    "inner2",
-    46,
-    57,
-    1,
-    0
+    "bottom",
+    39,
+    61,
+    0,
+    1
    ],
    [
-    "inner2",
-    45,
-    57,
+    "bottom",
+    39,
+    62,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    63,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    64,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    65,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    66,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    67,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    68,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    69,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    70,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    39,
+    71,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    38,
+    64,
     1,
     0
    ],
    [
     "bottom",
-    44,
-    57,
+    37,
+    64,
     1,
     0
    ],
    [
     "bottom",
-    43,
-    57,
+    36,
+    64,
     1,
     0
    ],
    [
     "bottom",
-    42,
-    57,
+    35,
+    64,
     1,
     0
    ],
    [
     "bottom",
-    41,
-    57,
+    34,
+    64,
     1,
     0
+   ],
+   [
+    "bottom",
+    33,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    32,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    31,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    30,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    29,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    28,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    27,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    26,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    25,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    24,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    23,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    22,
+    64,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    22,
+    64,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    22,
+    65,
+    0,
+    1
    ]
   ],
   "P1_CHG_EN": [
@@ -7039,48 +6498,6 @@
    ],
    [
     "inner2",
-    57,
-    56,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    56,
-    56,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    55,
-    56,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    54,
-    56,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    53,
-    56,
-    1,
-    0
-   ],
-   [
-    "inner2",
-    52,
-    56,
-    1,
-    0
-   ],
-   [
-    "inner2",
     51,
     56,
     1,
@@ -7186,24 +6603,24 @@
    ],
    [
     "bottom",
-    39,
-    59,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    38,
-    59,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    38,
+    40,
     59,
     0,
     1
+   ],
+   [
+    "bottom",
+    39,
+    60,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    38,
+    60,
+    1,
+    0
    ],
    [
     "bottom",
@@ -7218,6 +6635,55 @@
     61,
     0,
     1
+   ],
+   [
+    "bottom",
+    55,
+    56,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    56,
+    56,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    57,
+    56,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    58,
+    56,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    59,
+    56,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    60,
+    56,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    61,
+    56,
+    1,
+    0
    ],
    [
     "bottom",
@@ -7637,170 +7103,163 @@
    [
     "via",
     86,
-    26,
+    32,
     "inner2",
     "bottom"
    ],
    [
     "bottom",
     41,
-    62,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    42,
-    61,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    42,
     60,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     59,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     58,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     57,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     56,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     55,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     54,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     53,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     52,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     51,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     50,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     49,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     48,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     47,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     46,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     45,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     44,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     43,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     42,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     41,
     0,
     1
    ],
    [
     "bottom",
-    42,
+    41,
     40,
     0,
     1
+   ],
+   [
+    "bottom",
+    41,
+    40,
+    1,
+    0
    ],
    [
     "bottom",
@@ -8165,6 +7624,673 @@
     32,
     1,
     0
+   ],
+   [
+    "inner2",
+    86,
+    32,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    87,
+    32,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    88,
+    31,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    30,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    29,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    28,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    27,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    26,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    25,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    24,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    23,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    22,
+    0,
+    1
+   ]
+  ],
+  "CHG_VABS": [
+   [
+    "via",
+    86,
+    26,
+    "inner2",
+    "bottom"
+   ],
+   [
+    "bottom",
+    37,
+    64,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    63,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    62,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    61,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    60,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    59,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    58,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    57,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    56,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    55,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    54,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    53,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    52,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    51,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    50,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    49,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    48,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    47,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    46,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    45,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    37,
+    45,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    38,
+    45,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    39,
+    45,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    40,
+    44,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    40,
+    43,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    40,
+    42,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    40,
+    41,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    40,
+    41,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    41,
+    41,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    42,
+    41,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    43,
+    41,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    44,
+    41,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    45,
+    40,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    45,
+    40,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    46,
+    39,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    46,
+    38,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    46,
+    37,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    46,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    47,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    48,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    49,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    50,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    51,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    52,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    53,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    54,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    55,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    56,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    57,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    58,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    59,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    60,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    61,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    62,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    63,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    64,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    65,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    66,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    67,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    68,
+    37,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    69,
+    36,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    69,
+    36,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    70,
+    35,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    70,
+    35,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    71,
+    35,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    72,
+    35,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    73,
+    35,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    74,
+    35,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    75,
+    34,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    75,
+    34,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    76,
+    33,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    76,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    77,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    78,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    79,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    80,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    81,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    82,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    83,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    84,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    85,
+    33,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    86,
+    32,
+    0,
+    1
    ],
    [
     "bottom",
@@ -8237,662 +8363,655 @@
     1
    ]
   ],
-  "CHG_VABS": [
+  "P2_CHG_EN": [
    [
     "via",
-    87,
-    25,
+    90,
+    30,
     "inner2",
     "bottom"
    ],
    [
-    "bottom",
-    37,
-    64,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    63,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    62,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    61,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    60,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    59,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    58,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
+    "via",
+    88,
     57,
-    0,
-    1
+    "bottom",
+    "inner2"
+   ],
+   [
+    "via",
+    48,
+    59,
+    "inner2",
+    "bottom"
+   ],
+   [
+    "via",
+    45,
+    60,
+    "bottom",
+    "inner2"
    ],
    [
     "bottom",
-    37,
-    56,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    55,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    54,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    53,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    52,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    51,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
-    50,
-    0,
-    1
-   ],
-   [
-    "bottom",
-    37,
+    90,
     49,
     0,
     1
    ],
    [
     "bottom",
-    37,
+    90,
     48,
     0,
     1
    ],
    [
     "bottom",
-    37,
+    90,
     47,
     0,
     1
    ],
    [
     "bottom",
-    37,
+    90,
     46,
     0,
     1
    ],
    [
     "bottom",
-    37,
+    90,
     45,
     0,
     1
    ],
    [
     "bottom",
-    37,
-    45,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    38,
-    45,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    39,
-    45,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    40,
+    90,
     44,
     0,
     1
    ],
    [
     "bottom",
-    40,
+    90,
     43,
     0,
     1
    ],
    [
     "bottom",
-    40,
+    90,
     42,
     0,
     1
    ],
    [
     "bottom",
-    40,
+    90,
     41,
     0,
     1
    ],
    [
     "bottom",
-    40,
-    41,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    41,
-    41,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    42,
-    41,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    43,
-    41,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    44,
-    41,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    45,
+    90,
     40,
     0,
     1
    ],
    [
     "bottom",
-    45,
-    40,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    46,
+    90,
     39,
     0,
     1
    ],
    [
     "bottom",
-    46,
+    90,
     38,
     0,
     1
    ],
    [
     "bottom",
-    46,
+    90,
     37,
     0,
     1
    ],
    [
     "bottom",
-    46,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    47,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    48,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    49,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    50,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    51,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    52,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    53,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    54,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    55,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    56,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    57,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    58,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    59,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    60,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    61,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    62,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    63,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    64,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    65,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    66,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    67,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    68,
-    37,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    69,
+    90,
     36,
     0,
     1
    ],
    [
     "bottom",
-    69,
-    36,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    70,
+    90,
     35,
     0,
     1
    ],
    [
     "bottom",
-    70,
-    35,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    71,
-    35,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    72,
-    35,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    73,
-    35,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    74,
-    35,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    75,
+    90,
     34,
     0,
     1
    ],
    [
     "bottom",
-    75,
-    34,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    76,
+    90,
     33,
     0,
     1
    ],
    [
     "bottom",
-    76,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    77,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    78,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    79,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    80,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    81,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    82,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    83,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    84,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    85,
-    33,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    86,
+    90,
     32,
     0,
     1
    ],
    [
     "bottom",
-    86,
-    32,
-    1,
-    0
-   ],
-   [
-    "bottom",
-    87,
+    90,
     31,
     0,
     1
    ],
    [
     "bottom",
-    87,
+    90,
     30,
     0,
     1
    ],
    [
-    "bottom",
-    87,
+    "inner2",
+    90,
+    30,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    91,
     29,
     0,
     1
    ],
    [
-    "bottom",
-    87,
+    "inner2",
+    91,
     28,
     0,
     1
    ],
    [
-    "bottom",
-    87,
+    "inner2",
+    91,
     27,
     0,
     1
    ],
    [
-    "bottom",
-    87,
+    "inner2",
+    91,
     26,
     0,
     1
    ],
    [
-    "bottom",
-    87,
+    "inner2",
+    91,
     25,
     0,
     1
    ],
    [
     "inner2",
-    87,
+    91,
     24,
     0,
     1
    ],
    [
     "inner2",
-    87,
+    91,
     23,
     0,
     1
    ],
    [
     "inner2",
-    87,
+    91,
     22,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    89,
+    53,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    89,
+    54,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    89,
+    55,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    89,
+    56,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    88,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    87,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    86,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    85,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    84,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    83,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    82,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    81,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    80,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    79,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    78,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    77,
+    57,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    77,
+    57,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    76,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    75,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    74,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    73,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    72,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    71,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    70,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    69,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    68,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    67,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    66,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    65,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    64,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    63,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    62,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    61,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    60,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    59,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    58,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    57,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    56,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    55,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    54,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    53,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    52,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    51,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    50,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    49,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    48,
+    58,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    48,
+    58,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    48,
+    59,
+    0,
+    1
+   ],
+   [
+    "inner2",
+    47,
+    60,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    46,
+    60,
+    1,
+    0
+   ],
+   [
+    "inner2",
+    45,
+    60,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    44,
+    60,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    43,
+    60,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    42,
+    60,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    41,
+    60,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    40,
+    60,
+    1,
+    0
+   ],
+   [
+    "bottom",
+    40,
+    60,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    40,
+    61,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    40,
+    62,
+    0,
+    1
+   ],
+   [
+    "bottom",
+    40,
+    63,
     0,
     1
    ]
@@ -8990,6 +9109,7 @@
    -37.15
   ],
   "CHGLINK_VIA": null,
+  "LANE_MIN": 0.5,
   "PVX": 3.4
  },
  "generator": "scripts/floorplan_gen_v18.py (V17 arrangement imported; round 32)",

@@ -1195,3 +1195,13 @@ S20 to S31 (floorplan checker) and K1 / K2 (module checker) in `scripts/pack_see
   12 mm along y. New: S33 (C126 moved 7 mm, module checker), S34 (stale J1001 pin 17), S35 (tab on bus copper). N3 is MISSED on this layout because
   CHG_TRUNK_1 is unrouted (the chain it measures is not drawn); it is caught again once the trunk routes.
 - Round 34: `pad nets` honours D-022's SL_OUT -> SL_VIN alias (floorplan_pack.NET_ALIAS) like every other check.
+
+## Rule changes for Adi to review (5 Dec, round 36)
+- ADDED `part kinds`: a placed connector whose netlist part belongs to a known family (JST VH, Mini-Fit, Micro-Fit, GH) must carry that family's kind.
+  Seed S36. J1201 is now kind JSTVH_2 (JST B2PS-VH body 7.86 x 10.9 x 8.5, jst_vh.pdf p.3; land read from KiCad's VH footprint as before).
+- Checker files `floorplan_pack.py` / `pack_checks5.py` (older V-series files, edited for the first time since V8): the connector-family tuples gain
+  "JSTVH" so every through-hole / connector / pedestal / zone rule that applied to J1201 under its old MINIFIT_2 label still applies (nothing dropped);
+  the VH tail length is NOT ON FILE, the Mini-Fit figure is kept (ASSUMED, as before).
+- Plug room for the JST VH (`stretch`): 26.0 mm = the VHR-2N housing 13.3 mm long (jst_vh.pdf p.2, N type), counted wholly ahead of the face, + the
+  12.7 mm wire allowance of the Mini-Fit row (connectors.md section 13). A sourced, conservative figure; the VH sheet's own '(20.5)' (p.4) is unexplained.
+- Generator: a single-net signal lane with no room at the 0.5 mm grid width is retried once as one 0.2 mm track (the router keeps the spacing).

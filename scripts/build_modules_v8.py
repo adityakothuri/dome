@@ -74,6 +74,12 @@ def module_fails(m):
     return CC.check_module(out, _IV)[0]
 
 NL = "netlist D-046..D-060 (HEAD ef9746b)"
+# round 36 (coordinator, found while rendering): J1201 is a JST B2PS-VH (B12_starlink.yaml V6b), not a Mini-Fit: its own kind, body 7.86 wide, 10.9 deep,
+# 8.5 high (jst_vh.pdf p.3), courtyard 8.86 x 17.25 and pads read from KiCad's Connector_JST:JST_VH_B2PS-VH_1x02_P3.96mm_Horizontal (state/footprints.md
+# row J1201, PASS). Mated plug room in front of the face: NOT ON FILE (VH p.4 '(20.5)' unexplained), the Mini-Fit plug keep-out is kept (ASSUMED).
+M.kind("JSTVH_2", 7.86, 10.9, 8.5, (8.86, 17.25), "JST VH B2PS-VH (jst_vh.pdf p.3 / p.4; KiCad JST_VH_B2PS-VH_1x02_P3.96mm_Horizontal)", cy=(8.86, 17.25))
+M.REF_KIND["J1201"] = "JSTVH_2"
+M.EDGE_CONN = tuple(M.EDGE_CONN) + ("JSTVH",)
 WSON = B7.WSON
 DFN = "copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL"
 # ---- parts of D-044 .. D-060 the round-27 tables do not know (footprints of state/LIBRARY_V7.md; modlib.py is not edited)
@@ -836,7 +842,7 @@ def nudge_pass(m, max_nudge=0.5):
     """Round 32 (V18, critic H3): NOT the retired auto-mover. A pair under the scoped PV clearance by at most `max_nudge` mm (0.5 mm, a tenth of the smallest move the retired mover made) is opened by moving the
     SMALLER part straight away from the other by the shortfall + 0.02 mm, only if it then overlaps nothing; parts of the hot loops, the FETs, the IC
     and the inductor never move. Every nudge is written into the module notes. Pairs short by more stay as FAILs for the checker."""
-    fixed = {"U101", "Q101", "Q102", "Q103", "Q104", "L101", "R101", "R102", "C112", "C126", "TP111"}      # round 36: TP111's plated holes stay on the S edge (they had moved into CHG_LINK's bottom path)
+    fixed = {"U101", "Q101", "Q102", "Q103", "Q104", "L101", "R101", "R102", "C112", "C126"}
     done = []
     went = {}
     real = [r for r in m.parts if not r.startswith("_")]
@@ -903,7 +909,7 @@ def nudge_pass(m, max_nudge=0.5):
     # shunt, Kelvin filter or pin-clamp part, only where it overlaps nothing, stays in the module box, keeps every decoupling distance and Kelvin
     # route (cheap_ok) and then has no PV pair at all. The critic's objection to the retired mover was moves of 7.5 to 21.5 mm that split the
     # ACP / ACN filter pair; 3 mm keeps every part beside the pin or neighbour it was placed for.
-    keep = fixed | {"D103", "R103", "R104", "R105", "R106", "C113", "C114", "C115", "C129", "D110", "D111", "D112", "R181", "R129", "R130", "R131", "R132", "R133", "R134",
+    keep = fixed | {"TP111", "D103", "R103", "R104", "R105", "R106", "C113", "C114", "C115", "C129", "D110", "D111", "D112", "R181", "R129", "R130", "R131", "R132", "R133", "R134",
                     "C118", "C119", "C120", "C121"}
     for _ in range(30):
         left = pv_pairs(m)
@@ -1033,9 +1039,10 @@ CHARGER_TABLE = [
 F3_PINS = [      # round 36 (coordinator, F3), priority order: FB divider and ILIM at the SE pins, FSW at pin 36 BEFORE the VAC divider members
     # (R107 / R108 / R109 / R182, re-placed after it at their own pins 32 to 35), then R114 behind R181, the FB switch group, the test pads last
     ("R110", "CHG_FB", (12,)), ("R111", "CHG_FBG", (11,)), ("R117", "CHG_ILIM", (10,)), ("R118", "CHG_FSW", (36,)),
+    ("TP118", "CHG_ICHG", (9,)), ("R174", "CHG_SCL", (1,)), ("R175", "CHG_SDA", (2,)),      # round 36b: the test pad and the I2C pull-ups give the SE / SW pin room to the programming network and follow it
     ("R182", "CHG_VACP", (32, 33)), ("R107", "CHG_ACUV", (34,)), ("R108", "CHG_ACOV", (35,)), ("R109", "CHG_ACOV", (35,)),
-    ("R114", "CHG_ICHG_N", (9,)), ("R112", "CHG_FB", (12,)), ("Q105", "CHG_FB_SW", (12,)), ("R113", "CHG_VABS", (12,)),
-    ("TP108", "CHG_ICHG_N", (9,)), ("TP109", "CHG_ILIM", (10,)), ("TP105", "CHG_REGN", (24,))]
+    ("R114", "CHG_ICHG_N", (9,)), ("Q105", "CHG_FB_SW", (12,)), ("TP108", "CHG_ICHG_N", (9,)), ("TP109", "CHG_ILIM", (10,)), ("R112", "CHG_FB", (12,)),
+    ("R113", "CHG_VABS", (12,)), ("TP105", "CHG_REGN", (24,))]
 ICHG_REPOUR = ["Q110", "Q111", "R179", "Q112", "Q113", "Q114", "Q117", "Q115", "Q116", "R183", "R184", "R185", "R186", "R187", "R180", "TP117", "TP119", "TP120", "TP121"]
 
 
@@ -1064,7 +1071,8 @@ def apply_charger_table(m):
     m.lane("sw1band", 16.0 + bx[0], 16.0 + bx[1], 30.4 + bx[0], 19.6 + bx[1])
     m.lane("gnbar", 25.0 + bx[0], 29.0 + bx[1], 45.0 + bx[0], 31.3 + bx[1])
     m.lane("gq103", 45.9 + bx[0], 27.1 + bx[1], 48.1 + bx[0], 38.8 + bx[1])
-    m.lane("linkcol", 64.0 + bx[0], 13.5 + bx[1], 74.34 + bx[0], 50.5 + bx[1])      # round 36: the strip over CHG_LINK's bottom run (JP101 to the barrier); no re-poured sensitive pad may land there      # round 34: Q103's own GND field column beside its sources (critic: `returns`)
+    m.lane("linkcol", 64.0 + bx[0], 13.5 + bx[1], 74.34 + bx[0], 50.5 + bx[1])
+    m.lane("tp101", 67.8 + bx[0], 0.0 + bx[1], 74.34 + bx[0], 3.8 + bx[1])      # round 36: room under the CHG_VIN test pad TP101 so it can keep 1.0 mm from TP111 (the re-poured ICHG legs took it)      # round 36: the strip over CHG_LINK's bottom run (JP101 to the barrier); no re-poured sensitive pad may land there      # round 34: Q103's own GND field column beside its sources (critic: `returns`)
     for r, net, pins in F3_PINS:
         b = _best_at_pin(m, r, net, pins, (bx[0], bx[1], bx[2], 15.5 + bx[1]), (0, 90, 180, 270), R=14.0, step=0.25, ok=_quiet_ok)
         if b is None:
@@ -1453,6 +1461,11 @@ def main():
         out = fn().build()
         bb = out["bounding_box"]
         print("%-18s %3d parts  %6.2f x %5.2f  %6.0f mm2 (courtyards %6.0f)" % (out["module"], len(out["parts"]), bb["w"], bb["h"], bb["area_mm2"], out["courtyard_area_sum_mm2"]))
+    if "conn_starlink" in only:      # round 36: J1201 on its JST VH kind
+        m_ = rebuild("conn_starlink_dir", "conn_starlink_dir", note="Round 36: J1201 is a JST B2PS-VH (kind JSTVH_2; was the MINIFIT_2 size label).")
+        out = m_.build()
+        print("conn_starlink_dir:", [(p_["ref"], p_["kind"], p_["w"], p_["l"], p_["h"]) for p_ in out["parts"] if p_["ref"] == "J1201"], out["bounding_box"])
+        return
     if "conn_pi" in only:      # round 34 (final audit H1): J1001's pad nets re-read from the netlist (circuits 9 / 19 GND, 17 ICHG_A_EN, 2 / 3 I2C_A)
         m_ = rebuild("conn_pi", "conn_pi", note="Round 34 (final audit H1): pad nets re-read from state/intent (the round-23 file had 9 / 19 on +5V_PI, 17 on SL_DEN, 2 / 3 on PI_SDA / PI_SCL).")
         out = m_.build()

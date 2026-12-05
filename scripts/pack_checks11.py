@@ -22,6 +22,8 @@ state/CRITIC/2026-12-04_floorplan_viability.md asks for. Logged under "Rule chan
    boxes (CHAIN_GAP). A hole in the MIDDLE of a bus was jumped over: with 24 mm of VLOAD_PI_B removed (two pieces left) `flow` still PASSED and
    counted the loss of the copper that was left. Now two consecutive corridors of a run must touch (copper to copper JOIN_TOL = 1.0 mm or less, the
    junction tolerance of the generator); otherwise the run is refused and the chain reports the bus as not drawn. Seed S32 (hole in VLOAD_PI_B).
+12. ADDED (round 36, coordinator) `part kinds`: each placed part whose netlist part number belongs to a known connector or package family must carry
+    that family's footprint kind (J1201 JST B2PS-VH had the Mini-Fit size label). Seed S36.
 9. ADDED (round 34, final audit H1) `pad nets`: every placed pad's net equals the netlist's net for that (reference, pin) (state/intent, the
    instance references as placed). The round-23 J1001 module carried four stale circuits and `coverage` / `parts` compare references only. Seed S34.
 10. Round 34 (V18 review F7 / final audit): screw hole 3.4 mm and keep-out 7.0 mm (the enclosure's figures; were 3.2 / 6.5, ASSUMED).
@@ -125,6 +127,31 @@ def check_pad_nets(X):
         if (d["net"] or None) != N[key] and fp.NET_ALIAS.get(N[key]) != d["net"]:      # D-022: without the boost SL_OUT is SL_VIN (floorplan_pack.NET_ALIAS)
             bad.append("%s pin %s is on %s in module %s, the netlist has %s" % (q["ref"], d["n"], d["net"], p.mod if isinstance(p.mod, str) else p.id, N[key]))
     return ("pad nets", bad, "%d placed pads compared pin by pin with the netlist (state/intent): every net matches (final audit H1)" % n)
+
+
+KIND_RULES = [(r"B\d+PS-VH", "JSTVH"), (r"39-30-10\d\d|5569-|39-29-", "MINIFIT"), (r"43045-", "MICROFIT"), (r"SM\d+B-GHS|BM\d+B-GHS", "GH_")]
+
+
+def check_part_kinds(X):
+    import re
+    import yaml
+    parts = {}
+    for f in sorted(os.listdir(os.path.join(fp.ROOT, "state", "intent"))):
+        if f.endswith(".yaml") and not f.startswith("_"):
+            d = yaml.safe_load(open(os.path.join(fp.ROOT, "state", "intent", f))) or {}
+            for r, c in (d.get("components") or {}).items():
+                if isinstance(c, dict):
+                    parts[r] = str(c.get("part") or "")
+    bad, n = [], 0
+    for p, q in X.parts:
+        pn = parts.get(q["ref"]) or parts.get(q.get("ref0", ""), "")
+        for rx, fam in KIND_RULES:
+            if re.search(rx, pn):
+                n += 1
+                if not str(q.get("kind", "")).startswith(fam):
+                    bad.append("%s is '%s' in the netlist but carries footprint kind %s in module %s (%s family wanted)" % (q["ref"], pn, q.get("kind"), p.id, fam))
+                break
+    return ("part kinds", bad, "%d connector parts: footprint kind matches the netlist part family (JST VH, Mini-Fit, Micro-Fit, GH)" % n)
 
 
 def check_qfn_post(X):
@@ -239,6 +266,8 @@ def install():
     if _DONE:
         return
     install_joined_runs()
+    import outline as _ol      # round 36: plug room of the JST VH (J1201): the VHR-2N housing 13.3 mm long (jst_vh.pdf p.2, N type) wholly ahead of
+    _ol.PLUG_ROOM.setdefault("JSTVH", 13.3 + 12.7)      # the face (no insertion overlap counted: conservative) + the 12.7 mm wire allowance of the Mini-Fit row (connectors.md section 13)
     fp.SCREW_KEEP = 7.0      # round 34: the enclosure's 7 mm keep-out (was 6.5, ASSUMED)
     c5.HOLE_R = 1.7          # round 34: the enclosure's 3.4 mm hole (was 3.2, ASSUMED)
     c10b.check_pv_spacing = check_pv_spacing
@@ -253,7 +282,7 @@ def install():
         X = c9._ST.get("X") or c5.LAST_CTX
         lines = buf.getvalue().splitlines()
         new = []
-        for fn in (check_pad_nets, check_delta_rules, check_qfn_post, check_lid_mlcc, check_fiducials, check_panel):
+        for fn in (check_pad_nets, check_part_kinds, check_delta_rules, check_qfn_post, check_lid_mlcc, check_fiducials, check_panel):
             nm, bad, okm = fn(X)
             txt = ("; ".join(bad[:fp.MAXBAD]) + (" (+%d more)" % (len(bad) - fp.MAXBAD) if len(bad) > fp.MAXBAD else "")) if bad else okm
             new.append((nm, bad, "%-11s %-5s %s" % (nm, "PASS" if not bad else "FAIL", txt)))

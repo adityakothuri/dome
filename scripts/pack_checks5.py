@@ -95,6 +95,7 @@ BAND_CLEAR, BOARD_T = 3.5, 1.6   # rail bands: 3.5 mm clear under the board (CAD
 TAIL = {"MINIFIT": 3.6 + 0.76,   # connectors.md line 130: Mini-Fit tail 3.6 +/-0.76 below the seating plane
         "MICROFIT": 3.18 + 0.25}  # round 9: Micro-Fit 3.0 right-angle header, tail 3.18 below the seating plane, 2-place tolerance +/-0.25 (Molex SD-43045-001 rev H1 sheet 1,
                                   # refs/datasheets/molex_sd-43045_microfit_ra_header.pdf; connectors.md Micro-Fit table). Other through-hole kinds (jumper header, USB-C legs, test loops, fuse holder): NOT ON FILE
+TAIL["JSTVH"] = TAIL["MINIFIT"]      # round 36: the JST VH tail length is not on file; the Mini-Fit figure (ASSUMED), as before when J1201 carried the MINIFIT_2 label
 UNDER_HAZ_GAP = 1.0      # MY figure (round 9): an under-board module box this close, in plan view, to a switch-node pad, an inductor body or a hot loop on the other side counts as "under" it
 LEADPAD_GAP = 0.5        # the underside-box-to-joint figure of round 3, applied to the soldered dock-lead pads (they are through-hole joints that are not parts)
 DOCK_LEAD_MAX = 40.0     # coordinator, round 9 (CAD_SYNC exchange 40): dock lead "about 40 mm or less in both shell variants", straight line from the carrier to the header face / the + pad

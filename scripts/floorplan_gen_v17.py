@@ -1091,7 +1091,9 @@ def lanes9(g, only=None):
         depth = 0
         while pend:
             ns = pend.pop(0)
-            w = max(0.5, math.ceil((len(ns) * (c5.TRACK + c5.SPACE) + c5.SPACE) * 4 - 1e-9) / 4.0)
+            w = max(T.get("LANE_MIN", 0.5), math.ceil((len(ns) * (c5.TRACK + c5.SPACE) + c5.SPACE) * 4 - 1e-9) / 4.0)
+            if T.pop("_W1", False) and len(ns) == 1:
+                w = 0.2
             cid = "L_%s_%s" % (m, hubm) + ("" if depth == 0 else "_%d" % depth)
             depth += 1
             done = None
@@ -1105,6 +1107,9 @@ def lanes9(g, only=None):
             if not done and len(ns) > 1 and depth < 6:
                 h_ = len(ns) // 2
                 pend += [ns[:h_], ns[h_:]]
+            elif not done and T.get("LANE_MIN") and len(ns) == 1 and w > 0.2 + 1e-9:
+                pend.insert(0, ns)      # round 36: a single net with no lane at the grid width is retried once as ONE 0.2 mm track (the router keeps the spacing)
+                T["_W1"] = True
             elif not done:
                 g.L["unrouted"].append(dict(id=cid, why="no free inner-2, bottom%s lane for %s" % (" or top" if T["LTOP"] else "", ", ".join(ns))))
 

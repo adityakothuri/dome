@@ -1,4 +1,4 @@
-layout: state/placement/layout_V18_D89.75.json  sha256 872716dc23ec15da62d04840c0aa2bd33db75a34f0212d64c126addf46195a32  (checker V11: scripts/pack_checks11.py)
+layout: state/placement/layout_V18_D89.75.json  sha256 09be4bf7912ff7a83a3c4bac7a18bfb41cfeb9559c1c18da95295b2f30cd1179  (checker V11: scripts/pack_checks11.py)
 checker V11: V10b installed unchanged (its pv spacing on the scoped rule), then the V11 rows (scripts/pack_checks11.py docstring)
 checker V10b (4 Dec 2026, round 30: V10 + the owner's screw rule in place of `reach`, plane perforation at the 1.3 mm via pitch): V10 installed unchanged, then the V10b changes (scripts/pack_checks10b.py docstring)
 checker V10 (4 Dec 2026, round 29: V9 + coverage, part overlap, enclosure contacts, series charge shunts, OV barrier link, project via, PV 1.0 mm): V9 installed unchanged, then the V10 corrections and added checks (scripts/pack_checks10.py docstring)
@@ -13,9 +13,9 @@ modules     PASS  32 modules, each module file placed once (one variant per grou
 depth       PASS  band depth 89.8; outline V9, 17562 mm2 (the outline file sets no depth limit: the depth is what is being looked for)
 inside      PASS  every box inside the board, 0.75 mm or more from the outline; every part body 1.0 mm or more
 overlap     PASS  no two boxes on the same side overlap (32 boxes)
-stretch     PASS  all 6 edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it, with the plug room connectors.md asks, that room free of the board and of raised neighbours (round 14), 1.0 mm or more between neighbours
+stretch     PASS  all 7 edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it, with the plug room connectors.md asks, that room free of the board and of raised neighbours (round 14), 1.0 mm or more between neighbours
 screws      PASS  5 screws at the enclosure's positions; no part courtyard in a 6.5 mm keep-out (top) or under a 7 mm post (underside). Moved: none. Standing in a module's routing room: none
-screw rule  PASS  5 posts (owner: 5 to 8); lid pads keep contact (nominal, worst); worst-case lid deflection 0.18 mm, 85 N fixed 0.34 mm, every connector push of 20 N 0.46 mm or less (largest J401 (edge header) push 20 N), limit 0.5 mm (MY figure). Retired 45 mm reach rule, for information: furthest board point (Xb 0, Yb 53) is 87.4 mm from a screw, limit 45 (with the shell's eight alone: 87.4 mm at (0, 53))
+screw rule  PASS  5 posts (owner: 5 to 8); lid pads keep contact (nominal, worst); worst-case lid deflection 0.19 mm, 85 N fixed 0.34 mm, every connector push of 20 N 0.46 mm or less (largest J401 (edge header) push 20 N), limit 0.5 mm (MY figure). Retired 45 mm reach rule, for information: furthest board point (Xb 0, Yb 53) is 87.4 mm from a screw, limit 45 (with the shell's eight alone: 87.4 mm at (0, 53))
 rests       PASS  6 rests: none under a solder joint or an underside part, none in a rail band; a rest or screw within 12 mm (my figure) of every edge connector
 pedestal    PASS  2 pedestal rectangle(s) Xb 30.7..45.7, Yb 51.7..65.5; Xb 167.1..179.6, Yb -34.2..-22.9: both power inductors under one; no header, jumper or part counting over 9.0 mm inside
 lid blocks  PASS  2 lid blocks listed, each 6 x 6 mm or more, nothing over 1.2 mm under them, 3 mm from bosses and screw posts: charger: charger buck leg Q101 + Q102 12.8 x 6.1; charger: charger boost leg Q103 + Q104 11.4 x 6.1
@@ -41,7 +41,8 @@ lid steps   PASS  2 FET pairs each under one stepped block: FETs wholly under th
 pads        PASS  44 corridors on the outer layers: none on or within 0.15 mm (1.0 mm for PV-voltage copper) of a pad of another net in any box (46705 pad tests; the layout's `through` list is not read); PV-voltage copper 1.0 mm from foreign via fields; every bus end of 1 A or more touches a power pad of its net or a declared lane
 pv spacing  PASS  every PV pad keeps the scoped D-054 clearance (scripts/pv_rule18.py, critic H3 ruling PENDING OWNER SIGNATURE): 1.0 mm to signal nets, connectors and test pads, 0.6 mm (IPC-2221B B2) to power-stage nets; U101's pins and pads of one footprint exempt
 pad nets    PASS  908 placed pads compared pin by pin with the netlist (state/intent): every net matches (final audit H1)
-delta rules FAIL  R117 (CHG_ILIM) is 4.13 mm from U101 pin 10, 3.0 mm allowed (critic V18 F3); R118 (CHG_FSW) is 5.84 mm from U101 pin 36, 3.0 mm allowed (critic V18 F3); R111 (CHG_FBG) is 3.12 mm from U101 pin 11, 3.0 mm allowed (critic V18 F3); R110 (CHG_FB) is 3.09 mm from U101 pin 12, 3.0 mm allowed (critic V18 F3); Q105 (CHG_FB_SW) is 6.66 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3); TP109 (CHG_ILIM) is 10.10 mm from U101 pin 10, 6.0 mm allowed (critic V18 F3); R114 (CHG_ICHG_N) is 6.63 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3); TP108 (CHG_ICHG_N) is 9.02 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3)
+part kinds  PASS  14 connector parts: footprint kind matches the netlist part family (JST VH, Mini-Fit, Micro-Fit, GH)
+delta rules FAIL  R112 (CHG_FB) is 6.38 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3); TP109 (CHG_ILIM) is 8.66 mm from U101 pin 10, 6.0 mm allowed (critic V18 F3); TP108 (CHG_ICHG_N) is 8.02 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3)
 qfn post    PASS  U101's body 37.1 mm from the nearest post clamp (S4), 10 mm or more wanted (critic H4)
 lid mlcc    PASS  2 lid step(s): no multilayer ceramic under any step (critic M6)
 fiducials   PASS  3 global fiducials (1 mm copper, 2 mm mask, 3 mm keep-out) on the top side, keep-outs clear, not on one line (critic M8)
@@ -55,7 +56,7 @@ underside   PASS  nothing under the board (limits of state/placement/underside_V
 coverage    PASS  435 netlist components (411 fitted, 24 not fitted): every one placed once (435) or off the board with a reason (0); no placed reference outside the netlist
 parts       PASS  435 part courtyards (board frame): no two on the same side overlap, within a module or across modules
 enclosure   PASS  2 pedestals each over its named part, 2 lid steps each over its named FETs; the `enclosure` block repeats screws, rests, pedestals and lid steps
-fill: top boxes 13295 mm2 = 75.7 % of the board; with top corridors (1515 mm2) 84.3 %; underside boxes 0 mm2
+fill: top boxes 13454 mm2 = 76.6 % of the board; with top corridors (1515 mm2) 85.2 %; underside boxes 0 mm2
 
 connector spans along the lower edge:
   conn_pv        N edge at Yb 0.5: Xb -12.21 ..   2.60, footprint Xb -12.21 .. 2.60  right leg top edge
@@ -64,6 +65,7 @@ connector spans along the lower edge:
   conn_battery   Xb 108.74 .. 119.00  footprint to Yb 25.25  band lower edge over the Pi
   conn_battery2  Xb 129.34 .. 139.60  footprint to Yb 25.25  band lower edge over the Pi
   conn_dockL     Xb 140.60 .. 147.00  footprint to Yb 25.25  band lower edge over the Pi
+  conn_pi        XMIN edge at Xb 147.0: Yb -51.50 .. -16.34, footprint Xb 147.00 .. 165.17  left leg inner edge
 parts counting over 5.0 mm (mega prompt 1.4; GH top entry = 7.3 mated + 5 wire):
   F401   15.0 mm at Xb   85.3, Yb  29.1  (inP1, top)
   F301   15.0 mm at Xb  118.5, Yb  29.1  (in1, top)
@@ -86,12 +88,12 @@ parts counting over 5.0 mm (mega prompt 1.4; GH top entry = 7.3 mated + 5 wire):
   C107   12.0 mm at Xb   41.3, Yb  36.8  (charger, top)
   J201   10.0 mm at Xb   -4.8, Yb -13.6  (conn_pv, top)
   J401   10.0 mm at Xb   74.8, Yb  14.1  (conn_dockR, top)
-  J1201  10.0 mm at Xb   94.2, Yb  13.4  (conn_starlink, top)
   J301   10.0 mm at Xb  113.9, Yb  14.1  (conn_battery, top)
   J321   10.0 mm at Xb  134.5, Yb  14.1  (conn_battery2, top)
   J431   10.0 mm at Xb  143.8, Yb  14.1  (conn_dockL, top)
   J1001   8.8 mm at Xb  158.3, Yb -33.9  (conn_pi, top)
   JP1001  8.6 mm at Xb  174.3, Yb -44.4  (pisig, top)
+  J1201   8.5 mm at Xb   94.2, Yb  13.4  (conn_starlink, top)
   C127    7.0 mm at Xb   50.2, Yb  37.3  (charger, top)
   C137    7.0 mm at Xb   59.0, Yb  37.3  (charger, top)
   C138    7.0 mm at Xb   70.7, Yb  43.9  (charger, top)
@@ -425,36 +427,36 @@ channel capacity at 0.15 mm track / 0.15 mm space (mega prompt 5.6), 2 mm grid; 
   cut            nets that must cross   tracks that fit: top / inner 2 / bottom   crossings routed: top / inner 2 / bottom
   Xb = -20         0                      29 /   29 /   29                            0 /   0 /   0
   Xb = 0           0                      13 /   55 /   42                            0 /   0 /   0
-  Xb = 20          2                      20 /  126 /  123                            0 /   0 /   0
-  Xb = 40          2                      28 /  151 /  161                            0 /   1 /   0
-  Xb = 60          7                      33 /  190 /  207                            0 /   1 /   3
+  Xb = 20          1                      20 /  126 /  123                            0 /   0 /   0
+  Xb = 40          2                      29 /  151 /  161                            0 /   0 /   1
+  Xb = 60          7                      40 /  190 /  207                            0 /   1 /   4
   Xb = 80          7                      28 /  141 /  137                            0 /   3 /   4
-  Xb = 100         7                      66 /  119 /  189                            0 /   3 /   3
+  Xb = 100         7                      66 /  119 /  189                            0 /   3 /   4
   Xb = 120         7                      50 /  231 /  187                            0 /   1 /   5
   Xb = 140         5                      15 /  204 /  142                            0 /   1 /   4
-  Xb = 160         7                      36 /  217 /  179                            0 /   2 /   0
+  Xb = 160         7                      36 /  217 /  188                            0 /   2 /   0
   Xb = 180         0                      85 /  128 /  124                            0 /   0 /   0
-  Yb = -50         0                      83 /  126 /   57                            0 /   0 /   0
-  Yb = -40         0                      25 /  107 /  111                            0 /   0 /   0
-  Yb = -30         5                      40 /  110 /  163                            0 /   0 /   0
-  Yb = -20         9                      27 /  120 /  107                            0 /   0 /   0
+  Yb = -50         0                      76 /  126 /   57                            0 /   0 /   0
+  Yb = -40         0                      18 /  107 /  111                            0 /   0 /   0
+  Yb = -30         5                      33 /  110 /  163                            0 /   0 /   0
+  Yb = -20         9                      20 /  120 /  107                            0 /   0 /   0
   Yb = -10         8                      36 /  183 /   71                            0 /   8 /   0
-  Yb = 0           8                      16 /  137 /  128                            0 /   6 /   2
-  Yb = 10          8                      26 /  241 /  265                            0 /   5 /   3
-  Yb = 20          7                      48 /  232 /  253                            0 /   5 /   2
-  Yb = 30          8                      53 /  293 /  300                            0 /   5 /   3
-  Yb = 40          8                      32 /  231 /  259                            0 /   5 /   3
-  Yb = 50         10                      49 /  318 /  403                            0 /   5 /   3
-  Yb = 60         10                      63 /  407 /  361                            0 /   4 /   5
-  Yb = 70          9                      28 /  284 /  316                            0 /   4 /   3
-  Yb = 80          5                      58 /  184 /  361                            0 /   1 /   3
-  grid edges used to capacity: 55 (bottom Xb 69 Yb 22; bottom Xb 70 Yb 21; bottom Xb 129 Yb 4; bottom Xb 130 Yb 3; bottom Xb 129 Yb 6; bottom Xb 132 Yb 3; bottom Xb 134 Yb 3; bottom Xb 136 Yb 3; bottom Xb 138 Yb 3; bottom Xb 140 Yb 3; bottom Xb 142 Yb 3; bottom Xb 144 Yb 3 ...)
-  longest channel-routed nets: CHG_VABS 186 mm; P2_CHG_EN 170 mm; P1_CHG_EN 170 mm; ICHG_A_EN 170 mm; A2_CHG_EN 138 mm; PWRBTN_A 106 mm; P1_NTC_ADC 106 mm; BTN_LED 106 mm
+  Yb = 0           8                      16 /  137 /  128                            0 /   7 /   1
+  Yb = 10          8                      26 /  241 /  265                            0 /   4 /   4
+  Yb = 20          7                      48 /  232 /  253                            0 /   4 /   3
+  Yb = 30          8                      53 /  293 /  300                            0 /   4 /   4
+  Yb = 40          8                      32 /  231 /  259                            0 /   4 /   4
+  Yb = 50         10                      55 /  318 /  403                            0 /   5 /   3
+  Yb = 60         10                      58 /  407 /  361                            0 /   5 /   5
+  Yb = 70         10                      28 /  284 /  316                            0 /   4 /   4
+  Yb = 80          4                      68 /  184 /  361                            0 /   1 /   3
+  grid edges used to capacity: 55 (bottom Xb 69 Yb 22; bottom Xb 70 Yb 21; bottom Xb 75 Yb 58; bottom Xb 129 Yb 4; bottom Xb 130 Yb 3; bottom Xb 129 Yb 6; bottom Xb 132 Yb 3; bottom Xb 134 Yb 3; bottom Xb 136 Yb 3; bottom Xb 138 Yb 3; bottom Xb 140 Yb 3; bottom Xb 142 Yb 3 ...)
+  longest channel-routed nets: CHG_VABS 184 mm; P2_CHG_EN 178 mm; P1_CHG_EN 172 mm; ICHG_A_EN 172 mm; A2_CHG_EN 122 mm; A1_CHG_EN 122 mm; PWRBTN_A 106 mm; P1_NTC_ADC 106 mm
 stepped lid blocks and pedestals:
   charger: charger buck leg Q101 + Q102 2.0 mm step Xb  17.11.. 29.87, Yb 54.59..60.69 =  77.8 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
                                3.5 mm step Xb  10.11.. 30.11, Yb 53.84..64.94 = 222.0 mm2 with the 2.0 mm step inside, 144.2 mm2 outside it (tallest under it 1.20 mm, pad 2.30 mm; 3 parts)
   charger: charger boost leg Q103 + Q104 2.0 mm step Xb  47.73.. 59.19, Yb 54.59..60.69 =  69.9 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
-                               3.5 mm step Xb  46.23.. 66.19, Yb 53.84..61.99 = 162.7 mm2 with the 2.0 mm step inside,  92.8 mm2 outside it (tallest under it 1.20 mm, pad 2.30 mm; 3 parts)
+                               3.5 mm step Xb  46.23.. 66.19, Yb 53.84..61.99 = 162.7 mm2 with the 2.0 mm step inside,  92.8 mm2 outside it (tallest under it 1.20 mm, pad 2.30 mm; 4 parts)
   pedestal over L101: underside 7.5 mm above the board, inductor 6.5 mm, pad 1.0 mm
   pedestal over L1001: underside 5.0 mm above the board, inductor 4.0 mm, pad 1.0 mm
 switch nodes found (power net on an inductor pad with at most one capacitor): CHG_SW1, CHG_SW2, PI_SW
@@ -603,17 +605,19 @@ enclosure contacts (board frame):
 
 screw rule (OWNER-DIRECTED, round 30): 5 to 8 posts; plate model (state/calcs/board_flex_v17.py suff), limit 0.5 mm (MY figure):
   lid nominal                              max 0.074 mm at (39, 49); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) yes, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
-  lid worst (2 x modulus, 40 % squeeze)    max 0.182 mm at (189, -35); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) yes, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
+  lid worst (2 x modulus, 40 % squeeze)    max 0.191 mm at (189, -33); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) yes, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
   lid 85 N fixed                           max 0.342 mm at (39, 49); contact kept: 1 + Q102 (2.0 mm step) NO, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) NO, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
+  J1001 (edge header) push 20 N            0.114 mm at the plug (judged)
+  J1001 (edge header) pull 20 N            0.275 mm at the plug (pull: reported, not judged (no unmate force on file))
   J101 (top entry) push 20 N               0.027 mm at the plug (judged)
   J101 (top entry) pull 20 N               0.028 mm at the plug (pull: reported, not judged (no unmate force on file))
-  J102 (top entry) push 20 N               0.132 mm at the plug (judged)
+  J102 (top entry) push 20 N               0.131 mm at the plug (judged)
   J102 (top entry) pull 20 N               0.139 mm at the plug (pull: reported, not judged (no unmate force on file))
   J1201 (edge header) push 20 N            0.416 mm at the plug (judged)
   J1201 (edge header) pull 20 N            1.014 mm at the plug (pull: reported, not judged (no unmate force on file))
-  J1401 (top entry) push 20 N              0.330 mm at the plug (judged)
-  J1401 (top entry) pull 20 N              1.503 mm at the plug (pull: reported, not judged (no unmate force on file))
-  J1402 (top entry) push 20 N              0.071 mm at the plug (judged)
+  J1401 (top entry) push 20 N              0.378 mm at the plug (judged)
+  J1401 (top entry) pull 20 N              1.499 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J1402 (top entry) push 20 N              0.072 mm at the plug (judged)
   J1402 (top entry) pull 20 N              0.574 mm at the plug (pull: reported, not judged (no unmate force on file))
   J1701 (top entry) push 20 N              0.017 mm at the plug (judged)
   J1701 (top entry) pull 20 N              1.331 mm at the plug (pull: reported, not judged (no unmate force on file))
@@ -621,16 +625,16 @@ screw rule (OWNER-DIRECTED, round 30): 5 to 8 posts; plate model (state/calcs/bo
   J201 (edge header) pull 20 N             1.350 mm at the plug (pull: reported, not judged (no unmate force on file))
   J301 (edge header) push 20 N             0.262 mm at the plug (judged)
   J301 (edge header) pull 20 N             0.293 mm at the plug (pull: reported, not judged (no unmate force on file))
-  J321 (edge header) push 20 N             0.166 mm at the plug (judged)
+  J321 (edge header) push 20 N             0.162 mm at the plug (judged)
   J321 (edge header) pull 20 N             0.219 mm at the plug (pull: reported, not judged (no unmate force on file))
   J401 (edge header) push 20 N             0.456 mm at the plug (judged)
   J401 (edge header) pull 20 N             1.788 mm at the plug (pull: reported, not judged (no unmate force on file))
   J402 (top entry) push 20 N               0.017 mm at the plug (judged)
   J402 (top entry) pull 20 N               0.788 mm at the plug (pull: reported, not judged (no unmate force on file))
-  J431 (edge header) push 20 N             0.123 mm at the plug (judged)
+  J431 (edge header) push 20 N             0.109 mm at the plug (judged)
   J431 (edge header) pull 20 N             0.297 mm at the plug (pull: reported, not judged (no unmate force on file))
-  J432 (top entry) push 20 N               0.117 mm at the plug (judged)
+  J432 (top entry) push 20 N               0.116 mm at the plug (judged)
   J432 (top entry) pull 20 N               0.505 mm at the plug (pull: reported, not judged (no unmate force on file))
 ====================================================================================================
 option  board        fill (boxes/+bus)  check  under the board                    longest bus
-V18_D89.75 174 x 89.8    75.7 % /  84.3 %    FAIL   nothing                            L_switch_adc 272 mm
+V18_D89.75 174 x 89.8    76.6 % /  85.2 %    FAIL   nothing                            L_switch_adc 272 mm

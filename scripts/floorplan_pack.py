@@ -100,8 +100,8 @@ ALLOWED = {  # connector module -> stretches its plug may leave from (task text;
     "conn_starlink": ["bay L"], "conn_spare": ["over the Pi"], "conn_pi": ["over the Pi"]}
 PI_HEADER_WANT = (39.0, 84.0)   # second round: where its +5 V pin suits the Pi regulator, inside the Pi stretch
 PI_POST = (62.5, -27.5)  # aluminium post on the Pi's processor (coordinator 30 Nov)
-TH_KINDS = ("MINIFIT", "MICROFIT", "FUSEHOLDER", "HDR2", "USBC", "TP2")  # footprints with solder joints under the board (USBC shell legs: assumed)
-CONN_KINDS = ("MINIFIT", "MICROFIT", "GH_", "USBC", "COIN", "PADS4", "HDR2")
+TH_KINDS = ("MINIFIT", "MICROFIT", "JSTVH", "FUSEHOLDER", "HDR2", "USBC", "TP2")      # round 36: + JSTVH (J1201 JST B2PS-VH, its own kind since round 36)  # footprints with solder joints under the board (USBC shell legs: assumed)
+CONN_KINDS = ("MINIFIT", "MICROFIT", "JSTVH", "GH_", "USBC", "COIN", "PADS4", "HDR2")
 GH_MATED = 7.3           # connectors.md slot 7: top-entry GH mated height
 REST_NEAR = 12.0         # a rest this close to each edge connector's box (my figure for "near each plug group")
 REST_MID = 12.0          # a rest this close to the pedestal centre
@@ -649,7 +649,7 @@ def check(path, mods, show_ports=False):
             if ov(q["r"], pr):
                 if eff_h(q) > PED_CLEAR:
                     bad.append("%s (%s) counts %.1f mm (%s) inside a pedestal of %.1f" % (q["ref"], p.id, eff_h(q), "mated + %.0f mm wire" % WIRE_ALLOW if q["kind"].startswith("GH_") else "body", PED_CLEAR))
-                elif q["kind"].startswith(("HDR2", "GH_", "MINIFIT", "MICROFIT", "USBC")):
+                elif q["kind"].startswith(("HDR2", "GH_", "MINIFIT", "MICROFIT", "JSTVH", "USBC")):
                     bad.append("%s (%s) is a header / jumper inside a pedestal (%.1f mm before its shunt or plug)" % (q["ref"], p.id, eff_h(q)))
     need = []
     for p in P.values():
@@ -1147,7 +1147,7 @@ def check(path, mods, show_ports=False):
             bad.append("%s %s is %.1f mm from the switch-node part %s (limit %.0f, my figure)" % (label, ref, ds[0][0], ds[0][1], QUIET_MIN))
     hv = [(p, q, d) for p, q, d in allpads if NV.get(d["net"], 0) > HV_V]
     hvparts = {q["ref"] for p, q, d in hv}
-    lvc = [(p, q, d) for p, q, d in allpads if q["kind"].startswith(("MINIFIT", "MICROFIT", "GH_", "USBC", "HDR2", "PADS4")) and q["ref"] not in hvparts and d["net"]]
+    lvc = [(p, q, d) for p, q, d in allpads if q["kind"].startswith(("MINIFIT", "MICROFIT", "JSTVH", "GH_", "USBC", "HDR2", "PADS4")) and q["ref"] not in hvparts and d["net"]]
     gaps = {}
     for p, q, d in hv:
         for p2, q2, d2 in lvc:

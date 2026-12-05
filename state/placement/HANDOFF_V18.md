@@ -130,6 +130,22 @@ Layout sha256 2923ddd0...e095. Checker V11: **41 PASS / 5 FAIL** of 46 (corridor
   circuits 2 / 3 from the netlist) has no lane from J1001 to the bar. Cause not found within the round; next step is to compare the ovp `link` lane
   target with round 33 (40a0aea, where the trunk routed).
 
+## Round 36 (5 Dec, owner: all checks before schematic)
+Layout sha256 09be4bf7...1179. Checker V11: **42 PASS / 5 FAIL** of 47 rows (corridors, flow, shared nets, delta rules, routes); module checker 3 FAILs; seeds 48 of 48 caught (N3 again, S36 new). STOPPED here (coordinator): the items below go to KiCad placement / routing.
+- **Step 1 done (commit 4d48807):** the CHG trunk routes again. Cause: TP111's plated holes (re-seated in round 34) and a re-poured ICHG test pad
+  stood on CHG_LINK's bottom run up the charger's E edge, so CHG_LINK took the trunk's band. TP111 is now nudge-only and a strip over the link is kept
+  free of re-poured parts. `returns`, `fields`, `inside`, `pads`, `pv spacing` PASS.
+- **F3:** R110 1.16, R111 2.47, R117 1.76, R118 1.63 mm (all under 3); R114 5.62, Q105 5.90 mm (under 6). Still over 6: R112 6.38, TP108 8.02, TP109
+  8.66 mm. Why: within 6 mm of pins 9 to 12 stand R181 (pin 9, 2 mm rule), R110 / R111 / R117 / R114 / Q105, the SRP / SRN filter C129 / R105 / R106
+  (TI priority 9) and the I2C pull-ups; the two 2.5 mm test pads do not fit as well. Moving them further out (the coordinator's suggestion) breaks
+  the 6 mm figure the checker holds them to; the test pads would need the 6 mm limit lifted for test pads, or the bottom side.
+- **J1201:** JST VH kind and plug room (above); `part kinds` row and seed.
+- **Not done (routing, the generator's grid router has no rip-up):** I2C_A J1001 -> bar, CHG_VABS charger -> J1001, P1_NTC_ADC, PI_3V3 from the
+  switch, the L_switch_adc / R_PI_3V3_conn_pi detours (critic F8 found paths at 0.1 mm for CHG_VABS, PI_3V3 and P1_NTC_ADC on the bottom: these are
+  router limits, not board limits). `flow`: the Pi chains 0.86 to 1.05 W against 0.78 / 0.91 W: the bottom feed is pinched to 2.5 mm by the battery
+  headers' through-hole pins along the lower edge; meeting the budget needs a wider or second feed path (a routing / layer decision), the budget
+  is not loosened. M1 and M2 not started (they were to follow 1 to 3).
+
 ## Next session does first
 Split the PV block (D205); a checker model for split bus pieces, then the Pi feed split; route PI_3V3, CHG_VABS, P1_NTC_ADC (move the ADC);
 owner signatures on the scoped D-054 rule and the 6 mm clamp distance; then an independent pcb-critic on V18 (artifacts only) and the enclosure's written acceptance of outline V9.
