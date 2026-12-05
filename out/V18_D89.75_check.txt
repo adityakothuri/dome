@@ -9,7 +9,7 @@ checker V8 (2 Dec 2026, round 21: V7c + SMALL_LANES of removed blocks not asked)
 checker V7c (2 Dec 2026, pack isolation V4, underside table): scripts/floorplan_pack_v7.py = floorplan_pack.py + pack_checks5.py + pack_checks6.py (unchanged files) with scripts/pack_checks7.py installed
 ====================================================================================================
 layout_V18_D89.75.json  (outline V8 (5 posts), band 174 x 90 mm, one-sided, netlist D-046..D-060: four pack columns with the charge shunts in the cells, OV barrier strip, bank bar on top, 2 oz / 1 oz, GND plane on inner 1; round 29)   board 174.0 x 89.8 = 17562 mm2  (outline V9: band 174 x 89.8 + 15 more rectangles)
-modules     FAIL  b02_pvret_v9 placed 0 times, wanted 1; b02_pv_v9 placed 0 times, wanted 1
+modules     PASS  31 modules, each module file placed once (one variant per group), none mirrored; DROPPED by the layout: b01_charger_a, b01_charger_a_v7, b01_rail, b01_ts2, b01_ts2_v7, b02_pv, b03_bar, b03_bar_v7, b03_iso, b03_iso_m, b03_iso_m_v7, b03_iso_v7, b04_adc, b04_iso, b04_iso_v7, b10_pi_a, b10_pi_a_v7, b11_pi_sig, b12_boost_a, b12_switch, b12_switch_v7, b13_spares, b15_sht40, conn_spare, conn_starlink, conn_starlink_mf2, ui_audiomoth, ui_button, ui_env
 depth       PASS  band depth 89.8; outline V9, 17562 mm2 (the outline file sets no depth limit: the depth is what is being looked for)
 inside      PASS  every box inside the board, 0.75 mm or more from the outline; every part body 1.0 mm or more
 overlap     PASS  no two boxes on the same side overlap (31 boxes)
@@ -589,7 +589,7 @@ distances (plan view):
   PV-voltage pad (R1006, PI_BOOT_C) to low-voltage connector JP1001 (pisig): 20.6 mm
   PV-voltage pad (C1011, PI_BOOT_C) to low-voltage connector J1402 (audiomoth): 22.6 mm
   PV-voltage pad (C412, P1_DC_CAP) to low-voltage connector J1201 (conn_starlink): 23.5 mm
-RESULT V18_D89.75: FAIL (modules, corridors, flow, shared nets, routes, delta rules)
+RESULT V18_D89.75: FAIL (corridors, flow, shared nets, routes, delta rules)
 
 enclosure contacts (board frame):
   pedestal L101   Xb   30.70..  45.70 Yb   51.74..  65.54 over the body Xb   31.20..  45.20 Yb   52.24..  65.04
