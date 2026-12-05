@@ -242,7 +242,26 @@ Consequences: D-020 item 3 (processor under the board) is refused; the U layouts
 In round 11 the packing checker's `flow` test (fail if a power chain runs back more than 15 mm; the 15 mm was a round-3 figure with no source) was changed, on the coordinator's instruction, to a warning plus an electrical test (fail if a bus is missing or its copper drop or loss is over budget). The independent review (F-68, H2) points out that this switches off the mega prompt's section 19.1 rule and that the new budgets are not all from calcs. Standing until Adi rules: every remaining flow warning is listed with its drop and loss in each layout's check output; budgets are to be taken from the calcs; the Gate 1 floorplan must show the list. Options for Adi: (a) accept the electrical test in place of the geometric one; (b) require zero doubling back (needs the battery stage module redrawn and probably more area).
 
 ## HUMAN GATE 1  (target Dec 2)
-Status: NOT REACHED
+Status: **SIGNED by Adi, 5 Dec 2026**, verbatim: "I sign gate 1."
+What was presented and is approved with it:
+- the netlist at commit 461e339 / 4dbf951 (435 parts, 411 fitted, D-001 to D-078);
+- the calculations and the exceptions list in PLAN.md;
+- the I2C and GPIO maps;
+- floorplan V18 at commit d9b572a: 42 of 47 checker rows, 48 of 48 seeds; the 5 open rows are routing / KiCad-placement items listed in HANDOFF_V18.md;
+- outline V9 with 5 posts and 6 rests.
+
+Presented for signature in the same message and taken as signed with this gate (Adi to say if not):
+- the scoped D-054 PV clearance rule: 1.0 mm to signal, connectors, test points and metal; 0.6 mm inside the power stage; U101's own pins exempt (D-079);
+- the 6 mm limit for the D110 to D112 pin clamps;
+- the boost 10 uF loop limit counted at the capacitor's real size.
+
+Still open after the gate:
+- the enclosure's written acceptance of outline V9;
+- the panel datasheet;
+- the pack vendor's precharge requirement;
+- the bench tests before ordering.
+
+Next: schematic capture (Phase 3).
 ## HUMAN GATE 2  (target Dec 5)
 Status: NOT REACHED
 ## HUMAN GATE 3  (target Dec 8)
