@@ -1,6 +1,6 @@
 module checker V11 (scripts/cluster_check_v11.py: V10 + scoped PV rule, delta proximity rules, pad-based hot loops, two-sided Kelvin)
-layout: state/placement/layout_V18_D89.75.json  sha256 63e2b5cce96498694dfc0396e8e76a7bc88b1fedf8f152c2f107a29236aaec43
-module checker V10 on state/placement/layout_V18_D89.75.json (31 placements, 24 module files; per-module tests: scripts/cluster_check.py check_module)
+layout: state/placement/layout_V18_D89.75.json  sha256 a0d2860ea3b70708c2c284deefc82db88d91c5de2adb4bc8248204e7db050606
+module checker V10 on state/placement/layout_V18_D89.75.json (32 placements, 25 module files; per-module tests: scripts/cluster_check.py check_module)
 module               parts     w mm     h mm     area   cy sum  fill  max h  ovl  dec  worst  est  over 9.0 mm
 b04_in                   3     20.3     14.2      288      220   76%   15.0    0    0   0.00    0  F401(15.0)
 b03_in                   2     20.3     14.2      288      214   74%   15.0    0    0   0.00    0  F301(15.0)
@@ -14,7 +14,8 @@ b03_bar_v8              12     33.0     11.1      365      170   46%    2.8    0
 b12_switch_v8           20      7.6     21.6      165      148   90%    2.5    0    0   0.00    5  -
 b01_charger_a_v8       139     74.3     50.5     3754     2745   73%   12.0    0    6   1.14   21  C101(12.0) C102(12.0) C103(12.0) C104(12.0) C105(12.0) C106(12.0) C107(12.0) C160(12.0)
 conn_pv                  1     14.8     22.2      330      330  100%   10.0    0    0   0.00    0  J201(10.0)
-b02_pv_v8               15     15.3     41.2      630      453   72%    2.8    0    0   0.00    5  -
+b02_pvret_v9             8     24.1      9.8      236      159   67%    2.8    0    0   0.00    1  -
+b02_pv_v9                7     15.3     41.2      630      294   47%    2.8    0    0   0.00    4  -
 b01_rail_v8              5     18.3      8.7      159      127   80%    1.2    0    0   0.00    3  -
 b01_ts_v8               32     32.5      6.8      221      151   68%    1.4    0    2   0.70    2  -
 b04_adc_v8               5     12.0      3.5       42       31   74%    1.1    0    2   0.56    1  -
@@ -67,31 +68,31 @@ measured (not judged unless a FAIL line says so):
   b01_charger_a_v8: D112 (CHG_ACN pad) to U101 pin(s) 29: 5.41 mm
   b01_charger_a_v8: C156 to the Q101 drain / Q102 source pads: 5.72 mm
   b01_charger_a_v8: C157 to the Q101 drain / Q102 source pads: 7.98 mm
-  b01_charger_a_v8: C158 to the Q101 drain / Q102 source pads: 10.73 mm
-  b01_charger_a_v8: C159 to the Q101 drain / Q102 source pads: 13.67 mm
-  b01_charger_a_v8: hot loop 'buck input loop' with the switch-node leg: path 24.5 mm (limit 29.7 = 1.2 x the ideal 24.7 mm), area 40.9 mm2
+  b01_charger_a_v8: C158 to the Q101 drain / Q102 source pads: 3.30 mm
+  b01_charger_a_v8: C159 to the Q101 drain / Q102 source pads: 6.72 mm
+  b01_charger_a_v8: hot loop 'buck input loop' with the switch-node leg: path 24.5 mm (limit 33.2 = 1.2 x the ideal 27.7 mm), area 40.9 mm2
   b01_charger_a_v8: hot loop 'buck input loop' (pad-based): 5.0 mm2, path 9.5 mm
-  b01_charger_a_v8: hot loop 'buck input loop through one 4.7 uF' with the switch-node leg: path 28.0 mm (limit 29.7 = 1.2 x the ideal 24.7 mm), area 51.1 mm2
+  b01_charger_a_v8: hot loop 'buck input loop through one 4.7 uF' with the switch-node leg: path 28.0 mm (limit 37.4 = 1.2 x the ideal 31.1 mm), area 51.1 mm2
   b01_charger_a_v8: hot loop 'buck input loop through one 4.7 uF' (pad-based): 15.2 mm2, path 12.9 mm
-  b01_charger_a_v8: hot loop 'boost output loop' with the switch-node leg: path 20.4 mm (limit 23.4 = 1.2 x the ideal 19.5 mm), area 24.9 mm2
+  b01_charger_a_v8: hot loop 'boost output loop' with the switch-node leg: path 20.4 mm (limit 26.9 = 1.2 x the ideal 22.4 mm), area 24.9 mm2
   b01_charger_a_v8: hot loop 'boost output loop' (pad-based): 3.0 mm2, path 5.5 mm
-  b01_charger_a_v8: hot loop 'boost output loop through one 10 uF' with the switch-node leg: path 24.1 mm (limit 23.4 = 1.2 x the ideal 19.5 mm), area 30.9 mm2
+  b01_charger_a_v8: hot loop 'boost output loop through one 10 uF' with the switch-node leg: path 24.1 mm (limit 28.9 = 1.2 x the ideal 24.1 mm), area 30.9 mm2
   b01_charger_a_v8: hot loop 'boost output loop through one 10 uF' (pad-based): 9.0 mm2, path 9.2 mm
-  b01_charger_a_v8: R117 (CHG_ILIM) 24.72 mm from U101 pin 10, 1.45 mm from switch-node pads
-  b01_charger_a_v8: R118 (CHG_FSW) 12.19 mm from U101 pin 36, 6.82 mm from switch-node pads
-  b01_charger_a_v8: R111 (CHG_FBG) 8.43 mm from U101 pin 11, 2.06 mm from switch-node pads
-  b01_charger_a_v8: R110 (CHG_FB) 18.36 mm from U101 pin 12, 9.36 mm from switch-node pads
-  b01_charger_a_v8: R112 (CHG_FB) 23.73 mm from U101 pin 12, 11.28 mm from switch-node pads
-  b01_charger_a_v8: Q105 (CHG_FB_SW) 22.86 mm from U101 pin 12, 3.06 mm from switch-node pads
-  b01_charger_a_v8: TP109 (CHG_ILIM) 20.26 mm from U101 pin 10, 9.62 mm from switch-node pads
-  b01_charger_a_v8: R114 (CHG_ICHG_N) 2.15 mm from U101 pin 9, 6.58 mm from switch-node pads
-  b01_charger_a_v8: TP108 (CHG_ICHG_N) 19.82 mm from U101 pin 9, 12.20 mm from switch-node pads
+  b01_charger_a_v8: R117 (CHG_ILIM) 2.19 mm from U101 pin 10, 6.62 mm from switch-node pads
+  b01_charger_a_v8: R118 (CHG_FSW) 8.27 mm from U101 pin 36, 3.75 mm from switch-node pads
+  b01_charger_a_v8: R111 (CHG_FBG) 2.72 mm from U101 pin 11, 5.57 mm from switch-node pads
+  b01_charger_a_v8: R110 (CHG_FB) 3.33 mm from U101 pin 12, 5.06 mm from switch-node pads
+  b01_charger_a_v8: R112 (CHG_FB) 6.08 mm from U101 pin 12, 5.94 mm from switch-node pads
+  b01_charger_a_v8: Q105 (CHG_FB_SW) 8.11 mm from U101 pin 12, 2.10 mm from switch-node pads
+  b01_charger_a_v8: TP109 (CHG_ILIM) 6.85 mm from U101 pin 10, 6.26 mm from switch-node pads
+  b01_charger_a_v8: R114 (CHG_ICHG_N) 6.63 mm from U101 pin 9, 6.78 mm from switch-node pads
+  b01_charger_a_v8: TP108 (CHG_ICHG_N) 7.05 mm from U101 pin 9, 8.15 mm from switch-node pads
   b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': route end to R103 0.84 mm
   b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': route end to R104 0.85 mm
   b01_charger_a_v8: kelvin 'SRP / SRN pair R102 to R105 / R106': route end to R105 0.85 mm
   b01_charger_a_v8: kelvin 'SRP / SRN pair R102 to R105 / R106': route end to R106 0.85 mm
-  b02_pv_v8: D205 to Q201: PV_NEG pads 1.22 mm, GND pads 8.12 mm
-  b02_pv_v8: D206 to D201 / D204: 1.10 mm
+  b02_pvret_v9: D205 to Q201: PV_NEG pads 2.57 mm, GND pads 2.57 mm
+  b02_pv_v9: D206 to D201 / D204: 1.10 mm
   b01_ts_v8: decoupling C139 to U102 pin 8 VCC: copper to copper 0.70 mm, pad centre to pad centre 1.16 mm
   b01_ts_v8: decoupling C152 to U104 pin 8 VCC: copper to copper 0.70 mm, pad centre to pad centre 1.16 mm
   b04_adc_v8: decoupling C469 to U465 pin 8 VDD: copper to copper 0.41 mm, pad centre to pad centre 1.48 mm
@@ -106,17 +107,11 @@ measured (not judged unless a FAIL line says so):
 
 coverage: 435 intent components, 435 placed references
 
-FAIL (13)
-  - b01_charger_a_v8: C158 is 10.73 mm from the Q101 drain / Q102 source pads (8.0 mm allowed, same side; NEW_PARTS_D061.md, critic M3)
-  - b01_charger_a_v8: C159 is 13.67 mm from the Q101 drain / Q102 source pads (8.0 mm allowed, same side; NEW_PARTS_D061.md, critic M3)
-  - b01_charger_a_v8: hot loop 'boost output loop through one 10 uF': pad path 24.1 mm including the switch-node leg, 23.4 mm allowed (1.2 x the ideal 19.5 mm with C123's pads on the FET pads; critic V18 F4, mega prompt 19.3)
-  - b01_charger_a_v8: R117 (CHG_ILIM) is 24.72 mm from U101 pin 10, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: R117 (CHG_ILIM) is 1.45 mm from switch-node copper, 2.0 mm wanted (critic V18 F3)
-  - b01_charger_a_v8: R118 (CHG_FSW) is 12.19 mm from U101 pin 36, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: R111 (CHG_FBG) is 8.43 mm from U101 pin 11, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: R110 (CHG_FB) is 18.36 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: R112 (CHG_FB) is 23.73 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: Q105 (CHG_FB_SW) is 22.86 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: TP109 (CHG_ILIM) is 20.26 mm from U101 pin 10, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: TP108 (CHG_ICHG_N) is 19.82 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3)
-  - b02_pv_v8: D205 GND pad to Q201's source is 8.12 mm, 5.0 mm allowed (NEW_PARTS_D061.md, critic M1)
+FAIL (7)
+  - b01_charger_a_v8: R118 (CHG_FSW) is 8.27 mm from U101 pin 36, 3.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: R110 (CHG_FB) is 3.33 mm from U101 pin 12, 3.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: R112 (CHG_FB) is 6.08 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: Q105 (CHG_FB_SW) is 8.11 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: TP109 (CHG_ILIM) is 6.85 mm from U101 pin 10, 6.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: R114 (CHG_ICHG_N) is 6.63 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: TP108 (CHG_ICHG_N) is 7.05 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3)

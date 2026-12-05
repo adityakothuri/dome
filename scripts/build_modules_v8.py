@@ -674,7 +674,7 @@ def _pin_gap(m, ref, net, pins):
     U = pads_abs(m, "U101")
     pp = M.pads_of("U101", m.parts["U101"]["kind"])[0]
     upins = [r for (num, *_), (n, r) in zip(pp, U) if num in {str(k) for k in pins}]
-    mine = [r for n, r in pads_abs(m, ref) if n == net]
+    mine = [r for n, r in pads_abs(m, ref) if (n == net if net else n)]
     return min(_gap(a, b) for a in mine for b in upins)
 
 
@@ -1018,8 +1018,8 @@ CHARGER_TABLE = [
     ("C111", 30.05, 33.60, 270, "F2: as C110, second in the row"),
     ("C156", 33.25, 33.60, 270, "F2: as C110 (D-063 second four), third in the row"),
     ("C157", 36.45, 33.60, 270, "F2: as C110, fourth in the row"),
-    ("C158", 39.65, 33.60, 270, "F2: as C110, fifth in the row"),
-    ("C159", 42.85, 33.60, 270, "F2: as C110, sixth in the row"),
+    ("C158", 12.95, 31.45, 180, "round 34 (8 mm rule): buck input 1210 left of Q101's VIN strip above R101: CHG_VIN pad right on the VIN strip, GND pad left to the plane (two vias)"),
+    ("C159", 12.95, 34.65, 180, "round 34: as C158, above it"),
     ("C126", 52.66, 27.81, 180, "F2: boost HF 0603 across the pair: GND pad over Q103's source, CHG_OUT pad over Q104's drain (EVM C17)"),
     ("C123", 52.66, 29.70, 180, "F2: boost output 1206 across the pair, column (first; the declared 'through one 10 uF' loop): GND pad left over Q103, CHG_OUT pad right over Q104"),
     ("C122", 52.66, 32.00, 180, "F2: as C123, second"),
@@ -1030,8 +1030,11 @@ CHARGER_TABLE = [
     ("R135", 15.00, 14.85, 0,   "F1: SW1 snubber resistor out of the band, left of the SW1 pour's end at Q101 pin 1"),
     ("C132", 18.90, 14.60, 0,   "F1: SW1 snubber capacitor (DNP) beside R135, under the band"),
 ]
-F3_PINS = [      # round 33: only the four quiet parts that stood where D103 / C132 now stand; the full F3 move (FB / ILIM / FSW at their pins) is NOT done
-    ("Q105", "CHG_FB_SW", (12,)), ("R111", "CHG_FBG", (11,)), ("R113", "CHG_VABS", (12,)), ("TP105", "CHG_REGN", (24,))]
+F3_PINS = [      # round 34 (coordinator, F3), in priority order: the FB divider and ILIM at the SE pins, then R114 behind R181, FSW at pin 36, the rest
+    ("R111", "CHG_FBG", (11,)), ("R117", "CHG_ILIM", (10,)), ("R110", "CHG_FB", (12,)), ("R114", "CHG_ICHG_N", (9,)), ("R118", "CHG_FSW", (36,)),
+    ("TP108", "CHG_ICHG_N", (9,)), ("TP109", "CHG_ILIM", (10,)), ("R112", "CHG_FB", (12,)), ("Q105", "CHG_FB_SW", (12,)), ("R113", "CHG_VABS", (12,)),
+    ("TP105", "CHG_REGN", (24,))]
+ICHG_REPOUR = ["Q110", "Q111", "R179", "Q112", "Q113", "Q114", "Q117", "Q115", "Q116", "R183", "R184", "R185", "R186", "R187", "R180", "TP117", "TP119", "TP120", "TP121"]
 
 
 def _quiet_ok(m, ref):
@@ -1051,20 +1054,34 @@ def _quiet_ok(m, ref):
 def apply_charger_table(m):
     real = [r for r in m.parts if not r.startswith("_")]
     bx = m.box(real)
-    moved = [r for r, *_ in CHARGER_TABLE] + [r for r, _, _ in F3_PINS]
-    for i, r in enumerate(moved):      # park every part the table moves, so that none blocks another
+    moved = [r for r, *_ in CHARGER_TABLE] + [r for r, _, _ in F3_PINS] + ICHG_REPOUR
+    for i, r in enumerate(moved):      # park every part the table, F3 or the ICHG re-pour moves, so that none blocks another
         m.parts[r].update(x=-200.0 - 10 * i, y=-200.0)
     for r, x, y, rot, why in CHARGER_TABLE:
-        m.parts[r].update(x=round(x + bx[0], 3), y=round(y + bx[1], 3), rot=rot, why="round 33: " + why)
+        m.parts[r].update(x=round(x + bx[0], 3), y=round(y + bx[1], 3), rot=rot, why="round 33/34: " + why)
     m.lane("sw1band", 16.0 + bx[0], 16.0 + bx[1], 30.4 + bx[0], 19.6 + bx[1])
     m.lane("gnbar", 25.0 + bx[0], 29.0 + bx[1], 45.0 + bx[0], 31.3 + bx[1])
+    m.lane("gq103", 45.9 + bx[0], 27.1 + bx[1], 48.1 + bx[0], 38.8 + bx[1])      # round 34: Q103's own GND field column beside its sources (critic: `returns`)
     for r, net, pins in F3_PINS:
-        b = _best_at_pin(m, r, net, pins, (bx[0], bx[1], bx[2], 15.5 + bx[1]), (0, 90, 180, 270), R=25.0, step=0.5, ok=_quiet_ok)
-        if b is None:      # no place 2 mm from the switch nodes: keep only the Kelvin routes
+        b = _best_at_pin(m, r, net, pins, (bx[0], bx[1], bx[2], 15.5 + bx[1]), (0, 90, 180, 270), R=14.0, step=0.25, ok=_quiet_ok)
+        if b is None:
             b = _best_at_pin(m, r, net, pins, (bx[0], bx[1], bx[2], bx[3]), (0, 90, 180, 270), R=40.0, step=0.5, ok=cheap_ok)
         if b is None:
-            raise ValueError("round 33: no quiet place for %s" % r)
-        m.parts[r].update(x=b[1], y=b[2], rot=b[3], why="round 33: moved off D103 / C132's new place: nearest free quiet place to U101 pin %s (%.1f mm), Kelvin routes kept, 2 mm from switch-node pads" % ("/".join(map(str, pins)), b[0]))
+            raise ValueError("round 34: no quiet place for %s" % r)
+        print("F3 %s %s pin %s: %.2f mm at (%.2f, %.2f)" % (r, net, pins, b[0], b[1] - bx[0], b[2] - bx[1]))
+        m.parts[r].update(x=b[1], y=b[2], rot=b[3], why="round 34 (F3): %s pad %.2f mm from U101 pin %s, 2 mm or more from switch-node pads, Kelvin routes kept (explicit rule: nearest free place to the pin, in the order of F3_PINS)" % (net, b[0], "/".join(map(str, pins))))
+    r181 = m.parts["R181"]
+    for r in ICHG_REPOUR:      # the ICHG legs behind R181: each at the free quiet place nearest R181
+        b = None
+        for R_ in (12.0, 25.0, 45.0):
+            b = _best_at_pin(m, r, None, (9,), (bx[0], bx[1], bx[2], 15.5 + bx[1]), (0, 90, 180, 270), R=R_, step=0.5, ok=_quiet_ok)
+            if b:
+                break
+        if b is None:      # the quiet side is full: anywhere in the module, Kelvin routes kept
+            b = _best_at_pin(m, r, None, (9,), (bx[0], bx[1], bx[2], bx[3]), (0, 90, 180, 270), R=60.0, step=0.5, ok=cheap_ok)
+        if b is None:
+            raise ValueError("round 34: no place for %s" % r)
+        m.parts[r].update(x=b[1], y=b[2], rot=b[3], why="round 34 (F3): ICHG leg re-poured behind R181 after the programming network took the pins (nearest free quiet place to pin 9)")
     m.unblock()
     m.note("Round 33 (critic 2026-12-04_floorplan_V18_review F1 / F2 / F3): explicit table CHARGER_TABLE in scripts/build_modules_v8.py (ceramics across the FET pairs, "
            "SW1 band cleared, gate resistor by the driver) and the programming network at its pins (F3_PINS); orient_loop_caps retired.")
@@ -1396,7 +1413,7 @@ def pv_split():
     a = rebuild("b02_pv_v8", "b02_pv_v9", "B2 PV input protection: fuse and the TVS column (the reverse FET block is b02_pvret_v9)", drop=RET,
                 note="Round 32c: the return parts moved to b02_pvret_v9 (D205 along Q201's axis); everything else where b02_pv_v8 had it.")
     m = Module("b02_pvret_v9", "B02", "B2 PV return: reverse-polarity FET Q201 with its common-mode TVS D205 along its drain-source axis, gate parts")
-    put(m, "Q201", 0.0, 0.0, "GND", "S", "reverse-polarity FET in the PV return, axis vertical: drain tab (PV_NEG) N, sources (GND) S")
+    put(m, "Q201", 0.0, 0.0, "GND", "S", "reverse-polarity FET in the PV return, axis vertical: drain tab (PV_NEG) N, sources (GND) S, at the block's lower edge")
     q2 = m.rect("Q201")
     put(m, "D205", 0.0, 0.0, "GND", "S", "round 32c (D-062, coordinator): common-mode TVS beside Q201 along its drain-source axis: PV_NEG pad level with the drain tab, GND pad level with the sources")
     d5 = m.rect("D205")
@@ -1404,7 +1421,9 @@ def pv_split():
     dg = pad_at(m, "D205", "GND")
     m.parts["D205"]["x"] = round(m.parts["D205"]["x"] + (q2[0] - 0.2 - d5[2]), 3)
     m.parts["D205"]["y"] = round(m.parts["D205"]["y"] + (sy - dg[1]), 3)
-    m.lane("fgnd", q2[0], q2[1] - 2.8, q2[2], q2[1] - 0.05)      # free strip S of Q201's sources for its GND plane field (checker `returns` b)
+    # round 34: Q201's 8-via GND field (2 x 4 at 1.3 mm) BESIDE its sources (E), not under them, so that the block's upper 3.5 mm (where the
+    # PV_CONN_P bottom run passes under it) holds no FET (checker `under bus`)
+    m.lane("fgnd", q2[2] + 0.05, q2[1], q2[2] + 2.85, q2[1] + 5.35)
     bx = m.box(["Q201", "D205", "_fgnd"])
     gate_box = (bx[2] + 0.3, bx[1], bx[2] + 0.3 + 9.0, bx[3])
     g_ = pad_at(m, "Q201", "4")
@@ -1431,6 +1450,11 @@ def main():
         out = fn().build()
         bb = out["bounding_box"]
         print("%-18s %3d parts  %6.2f x %5.2f  %6.0f mm2 (courtyards %6.0f)" % (out["module"], len(out["parts"]), bb["w"], bb["h"], bb["area_mm2"], out["courtyard_area_sum_mm2"]))
+    if "conn_pi" in only:      # round 34 (final audit H1): J1001's pad nets re-read from the netlist (circuits 9 / 19 GND, 17 ICHG_A_EN, 2 / 3 I2C_A)
+        m_ = rebuild("conn_pi", "conn_pi", note="Round 34 (final audit H1): pad nets re-read from state/intent (the round-23 file had 9 / 19 on +5V_PI, 17 on SL_DEN, 2 / 3 on PI_SDA / PI_SCL).")
+        out = m_.build()
+        print("conn_pi rebuilt:", [(q["n"], q["net"]) for p_ in out["parts"] for q in p_["pads"] if q["n"] in ("2", "3", "9", "17", "19")])
+        return
     if "pv_split" in only:
         for m_ in pv_split():
             out = m_.build()

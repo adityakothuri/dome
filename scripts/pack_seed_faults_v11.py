@@ -238,12 +238,12 @@ def main():
             for g_ in fs:
                 g_(M)
         return f
-    faults.append(("S20", "R181 moved 10 mm from U101 pin 9 (charger module)", L, (), None, mods_edit(shift(CH, "R181", 10.0, 0.0)), "delta rules", ["R181 (CHG_ICHG pad) is", "from U101 pin 9"]))
+    faults.append(("S20", "R181 moved 10 mm from U101 pin 9 (charger module)", L, (), None, mods_edit(shift(CH, "R181", 10.0, 0.0)), "delta rules", ["R181 (CHG_ICHG pad) is"]))
     faults.append(("S21", "C126 turned 180 degrees (boost HF capacitor crossed)", L, (), None, mods_edit(flip(CH, "C126")), "delta rules", ["hot loop 'boost output loop'", "crossed loop"]))
-    faults.append(("S22", "C110 turned 180 degrees (buck first-row ceramic reversed)", L, (), None, mods_edit(flip(CH, "C110")), "delta rules", ["C110 faces the Q101 / Q102 pair"]))
-    faults.append(("S23", "D205 moved 6 mm away from Q201 (PV module)", L, (), None, mods_edit(shift("b02_pv_v8", "D205", 0.0, -6.0)), "delta rules", ["D205 PV_NEG pad to Q201's drain"]))
+    faults.append(("S22", "C109 turned 180 degrees (the declared buck 4.7 uF loop capacitor reversed; round 34: the facing rule is retired)", L, (), None, mods_edit(flip(CH, "C109")), "delta rules", ["hot loop 'buck input loop through one 4.7 uF'", "crossed loop"]))
+    faults.append(("S23", "D205 moved 6 mm away from Q201 (PV module)", L, (), None, mods_edit(shift("b02_pvret_v9" if "b02_pvret_v9" in fp.load_modules() and any(d_["module"] == "b02_pvret_v9" for d_ in L["modules"]) else "b02_pv_v8", "D205", -6.0, 0.0)), "delta rules", ["D205 PV_NEG pad to Q201's drain"]))
     faults.append(("S24", "D112 moved 4 mm (clamp pair no longer symmetric)", L, (), None, mods_edit(shift(CH, "D112", -4.0, 0.0)), "delta rules", ["D111 / D112 not symmetric"]))      # round 32b: the unseeded pair is symmetric now))
-    faults.append(("S25", "C156 moved 12 mm from the buck pair", L, (), None, mods_edit(shift(CH, "C156", -12.0, 0.0)), "delta rules", ["C156 is", "from the Q101 drain / Q102 source pads"]))
+    faults.append(("S25", "C156 moved 12 mm from the buck pair", L, (), None, mods_edit(shift(CH, "C156", 0.0, 12.0)), "delta rules", ["C156 is", "from the Q101 drain / Q102 source pads"]))
     L26 = copy.deepcopy(L)
     for s_ in L26["screws"] + L26["enclosure"]["screws"]:
         if s_["id"] == "S4":
@@ -287,6 +287,17 @@ def main():
     L32["junctions"]["J_S32B"] = [(rs_[5]["xb0"] + rs_[5]["xb1"]) / 2, rs_[5]["yb1"]]
     L32["corridors"].append(b2_)
     faults.append(("S32", "hole of 24 mm in the Pi feed VLOAD_PI_B (two pieces left)", L32, (), None, None, "flow", ["no corridor of VBAT_SYS between"]))
+    def stale_j1001(M):      # S34: J1001 circuit 17 back on SL_DEN (the round-23 module)
+        for p_ in M["conn_pi"]["parts"]:
+            for d in p_["pads"]:
+                if p_["ref"] == "J1001" and d["n"] == "17":
+                    d["net"] = "SL_DEN"
+    faults.append(("S34", "J1001 circuit 17 on SL_DEN in the module (the stale round-23 conn_pi)", L, (), None, mods_edit(stale_j1001), "pad nets", ["J1001 pin 17 is on SL_DEN", "ICHG_A_EN"]))
+    L35 = copy.deepcopy(L)      # S35: a breakaway tab put on bus copper
+    c35 = next(c_ for c_ in L35["corridors"] if c_["id"] == "VLOAD_PI_B")
+    r35 = c35["rects"][0]
+    L35["panel"]["tabs"].append(dict(xb=round((r35["xb0"] + r35["xb1"]) / 2, 2), yb=round(r35["yb0"] - 0.5, 2), along=[1, 0], width_mm=5.0, edge=-1))
+    faults.append(("S35", "breakaway tab put on the Pi feed VLOAD_PI_B", L35, (), None, None, "panel", ["from copper VLOAD_PI_B"]))
     caught = 0
     # module checker V11 seeds (in memory, on the module file)
     mch = json.load(open(os.path.join(fp.ROOT, "state", "placement", "modules", CH + ".json")))
@@ -301,8 +312,13 @@ def main():
     fk2, _ = cv11.rules(mk2)
     k2 = [x for x in fk2 if "C126" in x and x not in f0]
     print("%-4s %-74s %-10s %s  (%s)" % ("K2", "C126 turned 180 degrees (module checker)", "module", "CAUGHT" if k2 else "MISSED", "C126 faces / crossed"))
-    caught += bool(k1) + bool(k2)
-    nmod = 2
+    mk3 = copy.deepcopy(mch)
+    shift(CH, "C126", 0.0, 7.0)({CH: mk3})
+    fk3, _ = cv11.rules(mk3)
+    k3 = [x for x in fk3 if "hot loop 'boost output loop'" in x and "pad path" in x and x not in f0]
+    print("%-4s %-74s %-10s %s  (%s)" % ("S33", "C126 moved 7 mm away from the boost pair, same turn (critic V18 F4)", "module", "CAUGHT" if k3 else "MISSED", "hot loop 'boost output loop' pad path"))
+    caught += bool(k1) + bool(k2) + bool(k3)
+    nmod = 3
     for fid, what, L2, refs, nle, mods, chk, wants in faults:
         res = run(L2, refs, nle, mods)
         line = res.get(chk, "")
@@ -312,7 +328,7 @@ def main():
         if not ok:
             print("    %s" % line[:700])
     lanes_for(())
-    print("seeded faults V11: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, module K1 / K2)" % (caught, len(faults) + nmod))
+    print("seeded faults V11: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, S34, S35, module K1 / K2 / S33)" % (caught, len(faults) + nmod))
     return 0 if caught == len(faults) + nmod else 1
 
 

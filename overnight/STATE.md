@@ -1181,3 +1181,17 @@ S20 to S31 (floorplan checker) and K1 / K2 (module checker) in `scripts/pack_see
   (copper gap over 1.0 mm, the generator's junction tolerance); the chain then reports the bus as not drawn. Stricter only. Seed S32.
 - PV block split (coordinator-approved): built (`b02_pv_v9`, `b02_pvret_v9`, D205 2.57 mm from Q201 on both pads) and run once; the layout lost the
   header-to-TVS PV_NEG strip and went 38 / 45, so it is NOT adopted (owner: no further rounds). The run is kept in `out/tmp/r32c/`.
+
+## Rule changes for Adi to review (4 Dec, rounds 33 / 34: critic `2026-12-04_floorplan_V18_review.md`)
+- ADDED (round 33, F4): hot-loop pad path including the switch-node leg, limit 1.2 x a reference path (mega prompt 19.3's 1.2 x rule; the EVM's
+  area cannot be scaled). Round 34 MODEL CORRECTION of the reference: the capacitor at its REAL size directly over the FET pin row (leg + bridge +
+  2 x its courtyard depth), not a zero-size capacitor on the pads, which no 1206 / 1210 behind the 0603 HF part could ever meet. The C126-moved-7 mm
+  fault is still caught (seed S33).
+- ADDED (round 33, F3; limits round 34 per coordinator): FB divider R110 / R111, ILIM R117 and FSW R118 within 3.0 mm of their U101 pins; R112,
+  Q105, TP109, R114, TP108 within 6.0 mm; all 2.0 mm or more from switch-node pads.
+- RETIRED (round 33): the per-capacitor facing rule (ROW1) with the turning rule it checked (critic F2: it passed a polarity checkerboard).
+- Round 34 seeds re-targeted (layout changes, not rule changes): S20 expects only "R181 (CHG_ICHG pad) is" (the F3 rule also prints "from U101 pin 9");
+  S22 now flips C109 (the facing rule it tested is retired) and expects a crossed 4.7 uF loop; S23 moves D205 inside `b02_pvret_v9`; S25 moves C156
+  12 mm along y. New: S33 (C126 moved 7 mm, module checker), S34 (stale J1001 pin 17), S35 (tab on bus copper). N3 is MISSED on this layout because
+  CHG_TRUNK_1 is unrouted (the chain it measures is not drawn); it is caught again once the trunk routes.
+- Round 34: `pad nets` honours D-022's SL_OUT -> SL_VIN alias (floorplan_pack.NET_ALIAS) like every other check.

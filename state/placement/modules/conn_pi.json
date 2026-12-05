@@ -3,7 +3,7 @@
  "block": "B10",
  "title": "Pi harness header group: Micro-Fit 3.0 20 circuit right-angle (V6: 43045-2001)",
  "units": "mm",
- "origin": "lower-left corner of the header courtyard; the board edge is the line 5.0 mm below the mating face (see keep-outs); x right, y up; mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
  "variant_group": null,
  "variant": null,
  "instances": null,
@@ -60,7 +60,7 @@
     },
     {
      "n": "2",
-     "net": "PI_SDA",
+     "net": "I2C_A_SDA",
      "x": 28.08,
      "y": 9.42,
      "w": 1.5,
@@ -69,7 +69,7 @@
     },
     {
      "n": "3",
-     "net": "PI_SCL",
+     "net": "I2C_A_SCL",
      "x": 25.08,
      "y": 9.42,
      "w": 1.5,
@@ -123,7 +123,7 @@
     },
     {
      "n": "9",
-     "net": "+5V_PI",
+     "net": "GND",
      "x": 7.08,
      "y": 9.42,
      "w": 1.5,
@@ -195,7 +195,7 @@
     },
     {
      "n": "17",
-     "net": "SL_DEN",
+     "net": "ICHG_A_EN",
      "x": 13.08,
      "y": 12.42,
      "w": 1.5,
@@ -213,7 +213,7 @@
     },
     {
      "n": "19",
-     "net": "+5V_PI",
+     "net": "GND",
      "x": 7.08,
      "y": 12.42,
      "w": 1.5,
@@ -239,12 +239,12 @@
  "ports": [
   {
    "net": "+5V_PI",
-   "x": 7.08,
+   "x": 4.08,
    "y": 13.67,
    "side_of_box": "N",
    "current_A": 5,
    "min_copper_mm": 1.8,
-   "note": " [third round: port set on the box edge at the nearest +5V_PI pad, 0.5 mm inside; it was stated at (11.6, 13.7)]"
+   "note": " [third round: port set on the box edge at the nearest +5V_PI pad, 0.5 mm inside; it was stated at (11.6, 13.7)] [third round: port set on the box edge at the nearest +5V_PI pad, 0.5 mm inside; it was stated at (7.1, 13.7)]"
   },
   {
    "net": "GND",
@@ -298,10 +298,9 @@
  "problems": [],
  "notes": [
   "Header at rot 0: mating face on the S side, plug arrives from -y. Mated height 10.81 mm, 11.0 mm to work the latch (connectors.md section 13).",
-  "Micro-Fit 3.0 right-angle: 12.3 mm deep including the pin rows (state/floorplan_data.json, checked in CRITIC table row 1b). Peg centre 4.60 mm behind the face; Molex allows the peg at most 10.16 mm from the board edge (UF3-RA note 7), so the face set-back is 5.56 mm at most (CRITIC C2)."
+  "Micro-Fit 3.0 right-angle: 12.3 mm deep including the pin rows (state/floorplan_data.json, checked in CRITIC table row 1b). Peg centre 4.60 mm behind the face; Molex allows the peg at most 10.16 mm from the board edge (UF3-RA note 7), so the face set-back is 5.56 mm at most (CRITIC C2).",
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from conn_pi.json by scripts/build_modules_v8.py. Round 34 (final audit H1): pad nets re-read from state/intent (the round-23 file had 9 / 19 on +5V_PI, 17 on SL_DEN, 2 / 3 on PI_SDA / PI_SCL)."
  ],
- "board_edge_y": -4.5,
- "on_board_area_mm2": 638.9,
  "extra_checks": {
   "gate_paths": [],
   "boot_paths": [],

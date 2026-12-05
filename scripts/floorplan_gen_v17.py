@@ -120,6 +120,7 @@ def arrange(H, name=None):
                "b03_bar", "b11_pi_sig", "b15_sht40", "b04_iso", "b03_iso", "b03_iso_m", "b01_charger_a", "b01_ts2", "ui_button", "b12_switch", "b10_pi_a",
                # round 29: the V7 files replaced by their v8 versions (scripts/build_modules_v8.py)
                "b03_bar_v7", "b03_iso_v7", "b03_iso_m_v7", "b04_iso_v7", "b01_charger_a_v7", "b01_ts2_v7", "b02_pv", "b04_adc", "b10_pi_a_v7", "ui_audiomoth", "b01_rail", "b12_switch_v7"]      # scope names the checker reads (boost: SL_OUT alias; spares: their three buses are not asked); none has a module file
+    dropped += (["b02_pv_v8"] if T.get("PVRET") else ["b02_pv_v9", "b02_pvret_v9"])      # round 34: the PV block in one or two placements
     fp.scope_alias(dropped)
     g = V9(name or "V17_D%g" % H, H, "outline V8 (5 posts), band 174 x %.0f mm, one-sided, netlist D-046..D-060: four pack columns with the charge shunts in the cells, OV barrier strip, bank bar on top, 2 oz / 1 oz, GND plane on inner 1; round 29" % H,
            dropped=dropped, outline_file=OUTLINE, W=174.0)
@@ -588,9 +589,10 @@ def buses(g):
               [("top", w_, None, "PV + from the header's pin round the back of its pin row into the fuse, %.2f mm" % w_) for w_ in (4.25, 4.0, 3.75, 3.5, 3.25)],
               via=[(-13.5, -21.0), (-6.0, -26.75)])
     if T.get("PVRET"):      # round 32c: PV - onto the TVS column's PV_NEG pads, then on into the return block's FET drain
-        R("PV_NEG", "PV_NEG", "top", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pv", net="PV_NEG", ref="D201"), why="PV - from the header's pin onto the TVS column's PV_NEG pads (D201 / D204)")
-        first("PV_NEG_Q", "PV_NEG", 7.3, dict(module="pv", net="PV_NEG", ref="D201"), dict(module="pvret", net="PV_NEG", ref="Q201"),
-              [(ly_, w_, None, "PV - from the TVS column down into the return block onto Q201's drain, %s, %.2f mm (round 32c)" % (ly_, w_)) for ly_ in ("top", "bottom") for w_ in (3.5, 3.25, 3.1)])
+        first("PV_NEG", "PV_NEG", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pv", port="PV_NEG"),
+              [(ly_, w_, None, "PV - from the header's pin onto the TVS column's PV_NEG port (D201 / D204), %s, %.2f mm (round 34)" % (ly_, w_)) for ly_ in ("top", "bottom") for w_ in (3.25, 3.1)])
+        first("PV_NEG_Q", "PV_NEG", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pvret", net="PV_NEG", ref="Q201"),
+              [(ly_, w_, None, "PV - from the header's PV- pin (through hole) down into the return block onto Q201's drain, %s, %.2f mm (round 34)" % (ly_, w_)) for ly_ in ("bottom", "top") for w_ in (3.5, 3.25, 3.1)])
         first("PV_POS_G", "PV_POS", 0.05, dict(module="pv", net="PV_POS", ref="F201"), dict(module="pvret", net="PV_POS", ref="R201"),
               [(ly_, 0.5, None, "PV + gate feed from the fuse's PV_POS end to R201 / R203 in the return block, %s, 0.5 mm (round 32c)" % ly_) for ly_ in ("top", "bottom", "inner2")])
     else:

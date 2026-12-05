@@ -105,6 +105,21 @@ Charger table (module frame, `CHARGER_TABLE` in `scripts/build_modules_v8.py`; t
 - **F4:** hot-loop path limit including the switch-node leg, 1.2 x the ideal path (capacitor pads on the FET pads). HF loops pass (buck 24.5 / 29.7 mm, boost 20.4 / 23.4 mm); the boost 10 uF loop is 24.1 against 23.4 (FAIL), the buck 4.7 uF loop passes.
 - **Not closed:** F3 (FB / ILIM / FSW / ICHG_N network 8 to 25 mm from its pins: no free place near pins 9 to 12 and 36 without re-placing the ICHG cluster); C158 / C159 now 10.7 / 13.7 mm from the FET pads (the 8 mm delta rule); `returns`: the boost column took G_Q103's place (Q103 has no GND field of its own); D205 (split built, not adopted). Seeds were not re-run on this layout (owner: one run).
 
+## Round 34 (5 Dec, coordinator + final audit `2026-12-05_floorplan_final_audit.md`), one round
+Layout sha256 a0d2860e...0606. Checker V11: **39 PASS / 7 FAIL** of 46 rows (new row `pad nets`); module checker 7 FAILs (all F3).
+- **Closed:** D205 (PV block split adopted: `b02_pv_v9` + `b02_pvret_v9` below the header, D205 2.57 mm from Q201 on both pads); C158 / C159 moved
+  left of Q101's VIN strip (within 8 mm); boost 10 uF loop within its limit (reference corrected to the capacitor's real size, logged); Q103 has its own
+  GND field (`returns` no longer names it); J1001 rebuilt from the netlist (H1) and a pin-by-pin `pad nets` row added (all 1231-odd pads match);
+  tabs keep 1.5 mm from copper and `panel` checks copper; screw hole 3.4 mm / keep-out 7.0 mm.
+- **F3 partly:** R111 2.72 mm, R117 2.19 mm (under 3 mm); R110 3.33 mm, R118 8.27 mm, R112 / Q105 / TP108 / TP109 / R114 6.1 to 8.1 mm (FAIL).
+  The SE corner holds R181 / TP118 / R114 / R111 / R117 / R110 and nothing more within 3 mm; R118 (pin 36) loses to the VAC / ACP parts.
+- **Regressions this run (routing):** CHG_TRUNK_1 found no 4 mm bottom strip at its far end (so `flow` sees the OV-barrier link unfed); PV_CONN_P
+  now ends on F201 without its 8-via field (`fields`); a 384 mm2 bottom fill region near (104, 37) is untied (`returns`); D203 is 0.95 mm from the
+  edge (`inside`, the return block sits 0.05 mm too low); I2C_A now has a lane to the charger and the bar but not to J1001 (a real gap the stale
+  J1001 hid).
+- **Not done:** M1 (R132 to Q102's far side: no room without moving the buck pair), M2 (connector pull: posts near J401 / J1201 / J1401 not added,
+  pull not judged).
+
 ## Next session does first
 Split the PV block (D205); a checker model for split bus pieces, then the Pi feed split; route PI_3V3, CHG_VABS, P1_NTC_ADC (move the ADC);
 owner signatures on the scoped D-054 rule and the 6 mm clamp distance; then an independent pcb-critic on V18 (artifacts only) and the enclosure's written acceptance of outline V9.

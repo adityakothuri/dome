@@ -22,6 +22,11 @@ state/CRITIC/2026-12-04_floorplan_viability.md asks for. Logged under "Rule chan
    boxes (CHAIN_GAP). A hole in the MIDDLE of a bus was jumped over: with 24 mm of VLOAD_PI_B removed (two pieces left) `flow` still PASSED and
    counted the loss of the copper that was left. Now two consecutive corridors of a run must touch (copper to copper JOIN_TOL = 1.0 mm or less, the
    junction tolerance of the generator); otherwise the run is refused and the chain reports the bus as not drawn. Seed S32 (hole in VLOAD_PI_B).
+9. ADDED (round 34, final audit H1) `pad nets`: every placed pad's net equals the netlist's net for that (reference, pin) (state/intent, the
+   instance references as placed). The round-23 J1001 module carried four stale circuits and `coverage` / `parts` compare references only. Seed S34.
+10. Round 34 (V18 review F7 / final audit): screw hole 3.4 mm and keep-out 7.0 mm (the enclosure's figures; were 3.2 / 6.5, ASSUMED).
+11. Round 34 (V18 review F6 / final audit M3): `panel` also keeps every breakaway tab 1.5 mm or more from outer-layer copper (corridors) and via
+    fields (JLCPCB mouse-bite guide).
 7. ADDED `panel` (M8): a panel plan with rails of 5 mm or more and breakaway tabs, each tab with no part body and no connector within 2.5 mm
    (JLCPCB assembly terms) of it.
 """
@@ -50,6 +55,7 @@ FID_MIN = 3
 FID_KEEP = 3.0
 RAIL_MIN = 5.0
 TAB_CLEAR = 2.5
+TAB_CU = 1.5
 
 
 def check_pv_spacing(X):
@@ -97,7 +103,7 @@ def _board_module(X):
             rot_of.setdefault(pp["ref"], pp.get("rot", 0))
     for p, q in X.parts:
         pads = [dict(n=d["n"], net=d["net"], x=(d["r"][0] + d["r"][2]) / 2, y=(d["r"][1] + d["r"][3]) / 2, w=d["r"][2] - d["r"][0], h=d["r"][3] - d["r"][1]) for d in q["pads"]]
-        parts.append(dict(ref=q["ref"], rot=rot_of.get(q.get("ref0", q["ref"]), 0), side=p.side, pads=pads))
+        parts.append(dict(ref=q["ref"], rot=rot_of.get(q.get("ref0", q["ref"]), 0), side=p.side, pads=pads, kind=q.get("kind", "")))
     return dict(parts=parts, hot_loops=loops, extra_checks={})
 
 
@@ -105,6 +111,20 @@ def check_delta_rules(X):
     f, info = cv11.rules(_board_module(X))
     return ("delta rules", f, "R181 %s; D205 / D206, D110 to D112 at their pins (D111 / D112 symmetric), C156 to C159 in the buck loop, hot loops pad-based and not crossed (critic H1, H2, H5, M1 to M3): %s" % (
         next((s for s in info if s.startswith("R181")), "-"), "; ".join(s for s in info if s.startswith("hot loop"))))
+
+
+def check_pad_nets(X):
+    N = fp.intent()["nets"]
+    bad = []
+    n = 0
+    for p, q, d in X.pads:
+        key = (q["ref"], str(d["n"]))
+        if key not in N:
+            continue
+        n += 1
+        if (d["net"] or None) != N[key] and fp.NET_ALIAS.get(N[key]) != d["net"]:      # D-022: without the boost SL_OUT is SL_VIN (floorplan_pack.NET_ALIAS)
+            bad.append("%s pin %s is on %s in module %s, the netlist has %s" % (q["ref"], d["n"], d["net"], p.mod if isinstance(p.mod, str) else p.id, N[key]))
+    return ("pad nets", bad, "%d placed pads compared pin by pin with the netlist (state/intent): every net matches (final audit H1)" % n)
 
 
 def check_qfn_post(X):
@@ -176,12 +196,17 @@ def check_panel(X):
     if len(tabs) < 4:
         bad.append("%d breakaway tabs, 4 or more wanted to hold a %0.f x %.0f mm board" % (len(tabs), X.O.bbox[2] - X.O.bbox[0], X.O.bbox[3] - X.O.bbox[1]))
     bodies = [(q["ref"], q["body"]) for p, q in X.parts]
+    cu = [(c["id"], c5.rr(k)) for c in X.cor if c5.clayer(c) in ("top", "bottom") for k in c["rects"]] + [(f.get("id", "field"), c5.rr(f)) for f in X.fields]
     for t in tabs:
         w = t.get("width_mm", 5.0) / 2
         r = (t["xb"] - w, t["yb"] - w, t["xb"] + w, t["yb"] + w)
         for ref, b in bodies:
             if c5.gap(r, b) < TAB_CLEAR - 1e-6:
                 bad.append("tab at (%.1f, %.1f) is %.1f mm from %s (%.1f mm wanted: mouse-bite break stress, JLCPCB 2.5 mm)" % (t["xb"], t["yb"], c5.gap(r, b), ref, TAB_CLEAR))
+                break
+        for cid, b in cu:
+            if c5.gap(r, b) < TAB_CU - 1e-6:
+                bad.append("tab at (%.1f, %.1f) is %.2f mm from copper %s (%.1f mm wanted: JLCPCB mouse-bite guide)" % (t["xb"], t["yb"], c5.gap(r, b), cid, TAB_CU))
                 break
     return ("panel", bad, "panel plan: %.0f mm rails, %d breakaway tabs each %.1f mm or more from every part body and connector; bodies nearer the edge than 2.5 mm are carried by the frame (critic M8)" % (P.get("rails_mm", 0), len(tabs), TAB_CLEAR))
 
@@ -214,6 +239,8 @@ def install():
     if _DONE:
         return
     install_joined_runs()
+    fp.SCREW_KEEP = 7.0      # round 34: the enclosure's 7 mm keep-out (was 6.5, ASSUMED)
+    c5.HOLE_R = 1.7          # round 34: the enclosure's 3.4 mm hole (was 3.2, ASSUMED)
     c10b.check_pv_spacing = check_pv_spacing
     c10b.install()
     _DONE["x"] = 1
@@ -226,7 +253,7 @@ def install():
         X = c9._ST.get("X") or c5.LAST_CTX
         lines = buf.getvalue().splitlines()
         new = []
-        for fn in (check_delta_rules, check_qfn_post, check_lid_mlcc, check_fiducials, check_panel):
+        for fn in (check_pad_nets, check_delta_rules, check_qfn_post, check_lid_mlcc, check_fiducials, check_panel):
             nm, bad, okm = fn(X)
             txt = ("; ".join(bad[:fp.MAXBAD]) + (" (+%d more)" % (len(bad) - fp.MAXBAD) if len(bad) > fp.MAXBAD else "")) if bad else okm
             new.append((nm, bad, "%-11s %-5s %s" % (nm, "PASS" if not bad else "FAIL", txt)))

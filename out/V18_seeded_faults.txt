@@ -1,7 +1,8 @@
-checker V11; layout state/placement/layout_V18_D89.75.json sha256 a1e5ac700b4f3dfbec3cad84f8e0c2a3f97f3a8f39889097342127ef89384e03
-unseeded: modules FAIL, depth PASS, inside PASS, overlap PASS, stretch PASS, screws PASS, screw rule PASS, rests PASS, pedestal PASS, lid blocks PASS, bosses PASS, access PASS, under PASS, ground PASS, corridors FAIL, returns PASS, zones PASS, flow FAIL, leads PASS, fields PASS, under bus PASS, quiet lanes PASS, spacing PASS, shared nets FAIL, channels PASS, metal PASS, posts PASS, under parts PASS, lid steps PASS, pads PASS, pv spacing PASS, delta rules FAIL, qfn post PASS, lid mlcc PASS, fiducials PASS, panel PASS, lanes PASS, balance PASS, routes FAIL, heights PASS, isolation PASS, underside PASS, coverage PASS, parts PASS, enclosure PASS
+checker V11; layout state/placement/layout_V18_D89.75.json sha256 a0d2860ea3b70708c2c284deefc82db88d91c5de2adb4bc8248204e7db050606
+unseeded: modules PASS, depth PASS, inside FAIL, overlap PASS, stretch PASS, screws PASS, screw rule PASS, rests PASS, pedestal PASS, lid blocks PASS, bosses PASS, access PASS, under PASS, ground PASS, corridors FAIL, returns FAIL, zones PASS, flow FAIL, leads PASS, fields FAIL, under bus PASS, quiet lanes PASS, spacing PASS, shared nets FAIL, channels PASS, metal PASS, posts PASS, under parts PASS, lid steps PASS, pads PASS, pv spacing PASS, pad nets PASS, delta rules FAIL, qfn post PASS, lid mlcc PASS, fiducials PASS, panel PASS, lanes PASS, balance PASS, routes PASS, heights PASS, isolation PASS, underside PASS, coverage PASS, parts PASS, enclosure PASS
 K1   R103 moved 20 mm (ACP / ACN Kelvin pair split; critic H5)                  module     CAUGHT  (kelvin ... R103)
 K2   C126 turned 180 degrees (module checker)                                   module     CAUGHT  (C126 faces / crossed)
+S33  C126 moved 7 mm away from the boost pair, same turn (critic V18 F4)        module     CAUGHT  (hot loop 'boost output loop' pad path)
 F1   lane TS deleted                                                            corridors  CAUGHT  (required lane TS is missing)
 F2   lane 5V_AM deleted                                                         corridors  CAUGHT  (required lane 5V_AM is missing)
 F3   netlist holds U701 again (in memory)                                       corridors  CAUGHT  (required lane AON_PV is missing; required lane AON_BAT is missing; required lane 3V3_AON is missing)
@@ -9,7 +10,8 @@ F4   netlist holds U402 again (in memory)                                       
 F5   netlist holds J1801 again (in memory)                                      corridors  CAUGHT  (required lane USB is missing)
 N1   dock R charge path a single FET (Q408 removed, Q405 D on P1_PK)            isolation  CAUGHT  (still conducts CHG_BUS -> P1_PK through the body diode)
 N2   dock R EN pull-down R429 removed (in memory)                               isolation  CAUGHT  (the EN pin of U407 (LM74800QDRRRQ1) has no default-off pull-down)
-N3   stack-up 1 oz outer / 0.5 oz inner                                         flow       CAUGHT  (is 2.50 mm wide at its narrowest: 8.5 A needs 3.8 mm; 1 oz outer)
+N3   stack-up 1 oz outer / 0.5 oz inner                                         flow       MISSED  (is 2.50 mm wide at its narrowest: 8.5 A needs 3.8 mm; 1 oz outer)
+    flow        FAIL  bus R_CHG_BUS_ovp (CHG_BUS) is entered at 0.0 A: the design current of this copper is 8.5 A (netlist `i` of CHG_BUS); bus R_CHG_BUS_ovp (CHG_BUS) is 0.50 mm wide at its narrowest: 8.5 A needs 3.8 mm (trace_widths.py formula, 1 oz outer, 20 C); bus R_CHG_BUS_rail (CHG_BUS) is entered at 0.0 A: the design current of this copper is 8.5 A (netlist `i` of CHG_BUS); bus R_CHG_BUS_rail (CHG_BUS) is 0.50 mm wide at its narrowest: 8.5 A needs 3.8 mm (trace_widths.py formula, 1 oz outer, 20 C); bus R_CHG_BUS_isoA1 (CHG_BUS) is entered at 0.0 A: the design current of this copper is 8.5 A (netlist `i` of CHG_BUS); bus R_CHG_BUS_isoA1 (CHG_BUS) is 0.50 mm wide at its narrowest: 8.5 A ne
 N4   2 mm plane slot across BAT_BANK_P1                                         returns    CAUGHT  (plane cut under BAT_BANK_P1)
 N5   GND via field G_U1001 removed (1 field(s))                                 returns    CAUGHT  (switching stage pi: its switch U1001; block pi returns)
 N6   GND via field G_Q102 removed (1 field(s))                                  returns    CAUGHT  (its switch Q102 (low-side switch of CHG_SW1)
@@ -31,9 +33,9 @@ S16  post S13 removed: 4 posts                                                  
 S17  four extra posts: 9 posts                                                  screw rule CAUGHT  (9 screw posts: the owner's rule is 5 to 8)
 S18  rest R6 under the panel-button header removed                              screw rule CAUGHT  (J1701 (top entry) push 20 N; at the plug)
 S19  R174 (I2C pull-up) 0.6 mm beside TP101 (CHG_VIN) in the charger module     pv spacing CAUGHT  (TP101.1 (CHG_VIN) is 0.60 mm from R174)
-S20  R181 moved 10 mm from U101 pin 9 (charger module)                          delta rules CAUGHT  (R181 (CHG_ICHG pad) is; from U101 pin 9)
+S20  R181 moved 10 mm from U101 pin 9 (charger module)                          delta rules CAUGHT  (R181 (CHG_ICHG pad) is)
 S21  C126 turned 180 degrees (boost HF capacitor crossed)                       delta rules CAUGHT  (hot loop 'boost output loop'; crossed loop)
-S22  C110 turned 180 degrees (buck first-row ceramic reversed)                  delta rules CAUGHT  (C110 faces the Q101 / Q102 pair)
+S22  C109 turned 180 degrees (the declared buck 4.7 uF loop capacitor reversed; round 34: the facing rule is retired) delta rules CAUGHT  (hot loop 'buck input loop through one 4.7 uF'; crossed loop)
 S23  D205 moved 6 mm away from Q201 (PV module)                                 delta rules CAUGHT  (D205 PV_NEG pad to Q201's drain)
 S24  D112 moved 4 mm (clamp pair no longer symmetric)                           delta rules CAUGHT  (D111 / D112 not symmetric)
 S25  C156 moved 12 mm from the buck pair                                        delta rules CAUGHT  (C156 is; from the Q101 drain / Q102 source pads)
@@ -44,4 +46,6 @@ S29  breakaway tab put 1 mm from connector J401                                 
 S30  C154's GND pad 0.5 mm beside C104's CHG_VIN pad (scoped rule: 0.6 mm to power nets) pv spacing CAUGHT  (C104; C154; 0.6 mm needed)
 S31  panel rails 3 mm                                                           panel      CAUGHT  (rails 3.0 mm, JLCPCB asks 5 mm or more)
 S32  hole of 24 mm in the Pi feed VLOAD_PI_B (two pieces left)                  flow       CAUGHT  (no corridor of VBAT_SYS between)
-seeded faults V11: 44 of 44 caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, module K1 / K2)
+S34  J1001 circuit 17 on SL_DEN in the module (the stale round-23 conn_pi)      pad nets   CAUGHT  (J1001 pin 17 is on SL_DEN; ICHG_A_EN)
+S35  breakaway tab put on the Pi feed VLOAD_PI_B                                panel      CAUGHT  (from copper VLOAD_PI_B)
+seeded faults V11: 46 of 47 caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, S34, S35, module K1 / K2 / S33)

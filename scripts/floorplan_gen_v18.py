@@ -26,7 +26,8 @@ fg, c5 = G.fg, G.c5
 FID = dict(copper_mm=1.0, mask_mm=2.0, keepout_mm=3.0, side="top", src="JLCPCB 'how to add edge rails / fiducials' (critic M8): 3 global fiducials, 1 mm copper, 2 mm mask opening")
 RAIL_MM = 5.0
 EDGE_BODY_MM = 2.5      # JLCPCB assembly terms (critic M8): component to board edge, where no rail carries the edge
-TAB_W = 5.0             # breakaway tab with mouse-bites along the edge
+TAB_W = 5.0
+TAB_CU = 1.5            # JLCPCB mouse-bite guide: copper 1.5 mm or more from a tab             # breakaway tab with mouse-bites along the edge
 
 
 def _parts_top(g):
@@ -78,6 +79,7 @@ def add_panel(g):
     X = g.ctx()
     O = X.O
     bodies = [d["body"] for p, d in X.parts]
+    copper = [c5.rr(k) for c in X.cor if c5.clayer(c) in ("top", "bottom") for k in c["rects"]] + [c5.rr(f) for f in X.fields]
     conn = [d["body"] for p, d in X.parts if str(p.get("ref", "")).startswith("J")] if X.parts and isinstance(X.parts[0][0], dict) else []
     segs = []
     pts = O.poly if hasattr(O, "poly") else None
@@ -97,6 +99,8 @@ def add_panel(g):
             tab = (cx - TAB_W / 2, cy - TAB_W / 2, cx + TAB_W / 2, cy + TAB_W / 2)      # the square the checker (pack_checks11 `panel`) tests
             if any(c5.gap(tab, b) < EDGE_BODY_MM + 0.05 for b in bodies):
                 continue
+            if any(c5.gap(tab, b) < TAB_CU + 0.05 for b in copper):      # round 34 (final audit M3): 1.5 mm from outer copper and via fields
+                continue
             if any(abs(tt["xb"] - cx) + abs(tt["yb"] - cy) < 25 for tt in tabs):
                 continue
             tabs.append(dict(xb=round(cx, 2), yb=round(cy, 2), along=[round(ux, 3), round(uy, 3)], width_mm=TAB_W, edge=i))
@@ -109,9 +113,8 @@ def add_panel(g):
 G.POST_MOVES.clear()      # round 32: S4's move is now in outline V9 itself (25, D-3.5), critic H4; no generator-side post moves
 G.T["TSX"] = 44.5      # round 32: the TS comparator strip 3.9 mm left (S4 now right of it, at Xb 80.8)
 G.T["VPK"] = None      # round 32b: tried J_VPK at (156, -5) and (150.25, -10): the split pieces overlap (`corridors` counts 11.8 A in the shared rect) or the chain walk loses the bus; off until the checker follows split pieces. Was: J_VPK at the corner where the bottom run turns into the left leg, the Pi load bus's bottom run split there (flow)
-# round 32c (coordinator-approved PV block split): b02_pv_v9 + b02_pvret_v9 put D205 2.57 mm from Q201 on both pads, but the run (layout kept in
-# out/tmp/r32c/) lost the header-to-TVS PV_NEG strip, lengthened PV_CONN_P and floated a fill region: 38 / 45 against 40 / 45. Owner: no further
-# rounds, so the split is OFF here; to try it: G.T["PVMOD"] = "b02_pv_v9"; G.T["PVRET"] = (-12.5, -37.25)
+G.T["PVMOD"] = "b02_pv_v9"      # round 34 (coordinator): PV block split adopted; D205 along Q201's axis in b02_pvret_v9 (2.57 mm on both pads)
+G.T["PVRET"] = (-15.25, -37.25)      # the return block below the PV header (Xb -15.25..8.86, Yb -37.25..-27.45), Q201 at its lower edge
 G.T["PVX"] = 3.4      # round 32: the PV module 0.45 mm further in (it grew with D205 / D206 / D207; V17 left it 0.40 mm past the edge rule, `inside`)
 
 
