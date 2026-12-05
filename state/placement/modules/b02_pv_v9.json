@@ -68,16 +68,16 @@
    "size_flag": "",
    "x": 11.93,
    "y": 36.3,
-   "rot": 90,
+   "rot": 270,
    "side": "top",
-   "why": "5 kW TVS across PV_POS / PV_NEG right after the fuse, before anything else sees the surge; needs copper at both pads (5.0smdj54ca.md note: rating assumes 8 x 8 mm copper)",
+   "why": "round 37 (placement-reasonableness audit): M6: turned 180 so the two PV_NEG pads of D201 / D204 face each other (one land) and PV_POS is at both ends of the column (was PV_POS 0.70 mm from PV_NEG)",
    "role": "PV TVS, bidirectional 5 kW, 54 V stand-off",
    "pads": [
     {
      "n": "1",
      "net": "PV_POS",
      "x": 11.93,
-     "y": 32.9,
+     "y": 39.7,
      "w": 3.3,
      "h": 2.5,
      "th": false
@@ -86,7 +86,7 @@
      "n": "2",
      "net": "PV_NEG",
      "x": 11.93,
-     "y": 39.7,
+     "y": 32.9,
      "w": 3.3,
      "h": 2.5,
      "th": false
@@ -330,11 +330,11 @@
   {
    "net": "PV_POS to the charger (and the always-on solar leg)",
    "x": 15.28,
-   "y": 32.9,
+   "y": 39.7,
    "side_of_box": "E",
    "current_A": 7.3,
    "min_copper_mm": 3.1,
-   "note": " [third round: port set on the box edge at the nearest PV_POS pad, 1.7 mm inside; it was stated at (15.3, 36.3)]"
+   "note": " [third round: port set on the box edge at the nearest PV_POS pad, 1.7 mm inside; it was stated at (15.3, 36.3)] [third round: port set on the box edge at the nearest PV_POS pad, 1.7 mm inside; it was stated at (15.3, 32.9)]"
   },
   {
    "net": "GND",
@@ -376,14 +376,16 @@
   "TP202 is PV_NEG, NOT ground (solar audit L5): silkscreen 'PV-, NOT GND' beside it; a scope ground clipped there shorts Q201 (BRINGUP note).",
   "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): defs/b02_b07_b13_b15.pv re-run by scripts/build_modules_v8.py with D204 (D-053) beside D201; TP201 moved beside the fuse.",
   "No TI layout example applies; arrangement follows the power flow (19.1: PV connector -> PV protection -> charger); PV clearance 1.0 mm (D-054).",
-  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b02_pv_v8.json by scripts/build_modules_v8.py. Round 32c: the return parts moved to b02_pvret_v9 (D205 along Q201's axis); everything else where b02_pv_v8 had it."
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b02_pv_v8.json by scripts/build_modules_v8.py. Round 32c: the return parts moved to b02_pvret_v9 (D205 along Q201's axis); everything else where b02_pv_v8 had it.",
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b02_pv_v9.json by scripts/build_modules_v8.py. round 37 retable",
+  "Round 37 (round 37 (placement-reasonableness audit)): explicit table in scripts/build_modules_v8.py moved D201."
  ],
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)",
  "extra_checks": {
   "gate_paths": [],
   "boot_paths": [],
   "kelvin": [],
   "lid_blocks": [],
   "far_from": []
- },
- "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+ }
 }

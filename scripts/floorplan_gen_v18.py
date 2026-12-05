@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import floorplan_gen_v17 as G  # noqa: E402
 
-fg, c5 = G.fg, G.c5
+fg, c5, fp = G.fg, G.c5, G.fp
 
 FID = dict(copper_mm=1.0, mask_mm=2.0, keepout_mm=3.0, side="top", src="JLCPCB 'how to add edge rails / fiducials' (critic M8): 3 global fiducials, 1 mm copper, 2 mm mask opening")
 RAIL_MM = 5.0
@@ -118,6 +118,19 @@ G.T["PVRET"] = (-15.15, -37.15)      # round 35: 0.1 mm in from the left leg edg
 G.T["CHGLINK_VIA"] = None      # round 36: no waypoint (the cause was TP111's plated holes moved into CHG_LINK's path; TP111 is pinned again)      # round 35: CHG_LINK up the charger's E edge as in round 33 (round 34's link took the trunk's band, CHG_TRUNK_1 failed)      # the return block below the PV header (Xb -15.25..8.86, Yb -37.25..-27.45), Q201 at its lower edge
 G.T["LANE_MIN"] = 0.5      # round 36: lanes as before; a single net whose group found no lane is retried as one 0.2 mm track
 G.T["PVX"] = 3.4      # round 32: the PV module 0.45 mm further in (it grew with D205 / D206 / D207; V17 left it 0.40 mm past the edge rule, `inside`)
+# round 37 (5 Dec 2026, placement-reasonableness audit): the cells' X places were computed from each cell's widest free gap (entry_c); the cells' inner
+# parts moved (H4 tables), so the places are now PINNED to the round-36 values (no block moves; the enclosure models them).
+G.T["A1X"], G.T["A2X"], G.T["P1X"] = 109.19, 129.79, 81.05
+PIN_PLACE = (36.4, 81.25)      # round 37 (audit H1 / H3 / M3): b01_pin_v8 between the lid notch (Xb 35.4, 1 mm body clearance) and the TS strip (Xb 44.5), beyond U101 pins 1 to 10
+
+
+def _no_alias(dropped=None):
+    """Round 37 (short audit 2026-12-05 L1): no SL_OUT -> SL_VIN alias; JP1201 joins the two nets as a part (B12_starlink.yaml)."""
+    fp.NET_ALIAS = {}
+    return fp.NET_ALIAS
+
+
+fp.scope_alias = _no_alias
 
 
 def pv_conn_field(g):
@@ -174,12 +187,13 @@ def main():
     place_only = "--place" in a
     folder = os.path.join(fg.ROOT, "out", "tmp", "r32") if (place_only or "--tmp" in a) else None
     g0 = G.arrange(H, a[a.index("--name") + 1] if "--name" in a else "V18_D%g" % H)
+    g0.place("chgpin", "b01_pin_v8", PIN_PLACE[0], PIN_PLACE[1], 180, why="round 37 (audit H1 / H3 / M3): charger pin-side parts (I2C buffer U106 + bypasses, CE strap / divider / link, TS fixed divider) in the free area beyond U101 pins 1 to 10, between the lid notch and the TS strip")
     pv_conn_field(g0)      # round 35: reserved BEFORE routing, so that the other nets keep out of it
     g = G.finish(g0, place_only)
     g.L["tunables"] = dict(G.T)
     g.L["enclosure"]["D"] = H
     g.L["enclosure"]["frame"] = g.L["enclosure"]["frame"].replace("at D 0", "at D %g" % H)
-    g.L["generator"] = "scripts/floorplan_gen_v18.py (V17 arrangement imported; round 32)"
+    g.L["generator"] = "scripts/floorplan_gen_v18.py (V17 arrangement imported; round 32; round 37 tables)"
     lid_steps_no_mlcc(g)
     add_fiducials(g)
     add_panel(g)

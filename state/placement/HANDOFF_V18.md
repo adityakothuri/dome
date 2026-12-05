@@ -149,3 +149,49 @@ Layout sha256 09be4bf7...1179. Checker V11: **42 PASS / 5 FAIL** of 47 rows (cor
 ## Next session does first
 Split the PV block (D205); a checker model for split bus pieces, then the Pi feed split; route PI_3V3, CHG_VABS, P1_NTC_ADC (move the ADC);
 owner signatures on the scoped D-054 rule and the 6 mm clamp distance; then an independent pcb-critic on V18 (artifacts only) and the enclosure's written acceptance of outline V9.
+
+## Round 37 (5 Dec, placement-reasonableness audit `state/CRITIC/2026-12-05_placement_reasonableness.md`; explicit tables, two generator runs)
+Layout sha256 a5bc68e3...a795. Checker V11: **40 PASS / 8 FAIL of 48 rows** (new row `part links`); module checker 3 FAILs (the same F3 three);
+seeds 55 of 55 caught in `out/V18_seeded_faults.txt` (S37 to S43 new; S30 re-targeted to C131, C154 left the charger). Tables: `CHG_R37`, `PIN_R37`, `ISO_A` / `ISO_P1` / `ISO_P2`, `PI_R37`, `SW_R37`, `PV_R37`,
+`PVRET_R37` in `scripts/build_modules_v8.py` (a reason per part); applied by each builder and by `build_modules_v8.py r37` on the round-36 module
+files (no search re-run). Every touched module box is frozen; cells' X pinned in `floorplan_gen_v18.py`. **Outline, posts, rests, connectors, block
+places, lid steps and pedestals are unchanged** (compared field by field with round 36), so the CAD package was not regenerated; its part-box
+list is now stale only for low parts (all under 1.6 mm) inside the charger, the cells, the Pi buck, the switch, the PV block, and the new block below.
+- **New block `chgpin` (b01_pin_v8, 7.88 x 7.5 mm) at (36.4, 81.25)**, turned 180: the free board between the lid notch (Xb 35.4) and the TS strip
+  (Xb 44.5), directly beyond U101 pins 1 to 10. It holds U106 + C154 / C155, the CE strap / divider / link, the TS fixed divider. **The enclosure
+  should know**: 9 parts, tallest 1.1 mm (U106), 1.0 mm from the top edge.
+
+| Finding | Round 36 -> round 37 (straight-line pad edge to pad edge) | Status |
+|---|---|---|
+| B1 ICHG network | series pairs Q112-Q113 33.1 -> 0.5, Q110-Q115 31.1 -> 0.5, Q111-Q116 28.6 -> 0.5, Q114-Q117 6.4 -> 0.5, Q113-Q114 3.9 -> 1.9; gate resistors to their gate R183 8.7 / R184 2.4 / R185 1.0 / R186 15.2 / R187 11.8 -> 0.7 each; nearest switch-node pad R186 0.58 -> 7.7, R187 0.90 -> 9.8 (all >= 7.7); Q116 out of the power stage (16.7 mm from SW pads); R137-C134 45.2 -> 0.5; every FET / gate resistor worst link <= 3.5 mm, R179 5.8 | done; R179's CHG_ICHG_N link and the test pads TP117 10.2 / TP120 11.7 / TP119 5.8 / TP121 3.8 mm are over 3 (pad room is in the row over the SRP / SRN Kelvin run only) |
+| H1 U106 | A side to R174 / R175 29.6 / 28.2 -> 6.7 / 7.2, to U101 pin 1 30.2 -> 9.5; C154 32.7 -> 0.67, C155 20.2 -> 0.67 | done (B side now the long run to the bus lane) |
+| H2 damping / TP101 | R139 PV_POS link 38.0 -> 4.4 (C160's PV_POS, the end of the input bank; not the ACP sense tap), C136-R139 9.4 -> 0.65, TP101 40.4 -> 1.0 (C158) | done; the pocket at R101 was tried first (run 1) and cut the buck lid step back 3.4 mm over C136: moved |
+| H3 CE strap | JP102 to pin 7 23.5 -> 4.3, R159 24.7 -> 6.1, R122-JP102 46.6 -> 0.5, R142-R159 49.5 -> 1.8 | done; TP114 (CE pin pad) has no room in chgpin: 22.8 mm, in the test-pad row |
+| H4 LM74800 | HGATE A1 / A2 / P2 8.1 -> 1.8, P1 14.1 -> 1.8; A pin to the shunt 7.2 / 13.0 -> 1.05 in all four; CAP cap 0.6-1.1 -> 1.1; DGATE 21.2 / 26.8 -> 14.9 in all four; Dd-a U302 8.3 -> 7.2, Dd-b U303 11.2 -> 13.3; OV barrier unchanged (DGATE 1.1, HGATE 16.9) | **partial**: DGATE <= 5 mm is not reachable in the cell: the DGATE FET's gate is the corner pad of its source column on the cell's W edge under the CHG_IN lane (pins 1-3 S, 4 G); the Dd gates are across the 6.6 mm pack-node strip; the barrier is a 5.9 mm strip with the pair drain to drain (HGATE runs past Q108). The controller group is identical in all four cells now; the Dd controllers differ (P1's entry lane is in the middle) |
+| M1 gate drive | R131 turned: 17.9 -> 15.3 total; R132 20.4, R133 16.6, R134 19.4 unchanged | **not fixed**: U101 has 1 mm of room toward the FETs (C120 / C121 / C118 / R108 / C119 between it and L101); `part links` lists all four |
+| M2 pin caps | C130 15.9 -> 2.5 | C131 18.2 -> 13.6, C116 9.8, C117 8.3 **not fixed**: the 3 mm round pins 13 / 29 / 30 is held by R110 / R111 / C129 / R105 / R106 and C113 / C114 / C115 / R103 / R104 (TI priorities 9 / 11) |
+| M3 TS / NTC lead | R172 24.1 -> 4.6, R171 27.3 -> 5.2 | **R141 / D105 / D106 / R149 / D108 / D109 not moved to J101 / J102**: free board at J101 is 7.8 x 2.6 mm (J301, J321, post S13), at J102 none; connectors and posts are fixed |
+| M4 Pi CIN | 4.9 mm (unchanged) | **not fixed**: the square E of VIN pin 8 is U1001's 11-via GND return field G_U1001; run 1 put C1009 / C1015 there and `returns` failed |
+| M5 Starlink | R1204 13.0 -> 3.8, R1205 15.1 -> 6.5, R1207 17.6 -> 8.6 | partial: VS caps C1201 / C1202 keep the band under the pins, D1201 / the SL_VIN exit hold the E half of the 7.6 mm module |
+| M6 PV pair | D201 turned: PV_POS-PV_NEG 0.70 -> 7.5 (PV_NEG pads face each other); R203 turned: R201 PV_POS-R203 PV_Q_D 0.66 -> 1.14 | done; `pv spacing` now tests different PV nets |
+| M7 Pi EN | R1022 at C1018's EN pad 24.0 -> 0.5 (the run to JP1001 is PI_FORCE) | done |
+| M8 isoP1 | R429-R430 12.8 -> 0.4; U407 group as the other three | done for the controller group |
+| L1 (short audit) | SL_OUT alias dropped | done (S42) |
+
+Checkers: `part links` (FAILS: 76 lines, the work left: gate drive x 4, LM74800 VCAP capacitors 2.2 to 2.9 mm on their anode side, test pads far from nets, pin caps, LM74800 DGATE x 4, Dd gates, U105 HGATE,
+R127 26.7 (REGN -> DRV_SUP, no room at pins 23 / 24), polymer PV links); `ratsnest` LOG 6583 mm / 1316 crossings (round 36) -> 5897 mm / 923
+crossings; `pv spacing` different PV nets; `pad nets` letter pins (267 more pads); SL_OUT alias removed.
+
+**Regressions this round (routing, NOT fixed; two generator runs used):**
+1. **PK_P1 (dock R pack node, 12.7 A) unrouted** -> `flow` / `balance` FAIL on P1_PK. Cause (found with a debug run of the router): moving U407's group
+   to the HGATE FET emptied the top-left of the P1 cell; the CHG_TRUNK_1 via field F03 now lies as a 9 x 1 strip across P1's pack-node entry
+   (Xb 80.65..92.35, Yb 43.35..44.65; round 36: 2 x 5 at Xb 80.7..83.3). **Fix for the next run:** put a pad back on that strip inside P1
+   (TP407 at cell (5.80, 31.0), where C412 / C416 stood) or give the field search the round-36 square; then re-run the generator.
+2. `fields`: ground-fill tie fields G_ST1 / G_ST2 with no GND within 3 mm; `returns`: a 48 mm2 bottom fill region at (133, 63) untied. Bottom
+   routes moved with the new sensitive-pad positions; not traced within the run limit.
+3. `shared nets`: CHG_TS2_LEAD no longer finds a lane (routed in round 36); `corridors`: R_CHG_REGN_chgpin 21 mm for 6 mm (new rail detour).
+   Gains: `routes` PASS (PI_3V3 rails in one piece), R_PI_3V3_switch / R_PK_A1_rail now drawn (long).
+
+## Next session does first
+One generator run with the P1 fix above (`scripts/floorplan_gen_v18.py 89.75`, allow 30 min), then checker / module checker / seeds; then the
+`part links` list (M1 gate drive needs an owner ruling or a power-stage move; M2 / M3 / M4 need space decisions); then an independent pcb-critic.

@@ -1557,17 +1557,17 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 4.707,
+   "x": 4.71,
    "y": 18.91,
-   "rot": 0,
+   "rot": 180,
    "side": "top",
-   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "why": "round 37 (placement-reasonableness audit): M7: EN filter turned so its EN pad meets R1022's",
    "role": "EN filter capacitor, PI_5V_EN to AGND at the pin (V6b): with R1023 || R1007 a low-pass of ",
    "pads": [
     {
      "n": "1",
      "net": "PI_5V_EN",
-     "x": 3.932,
+     "x": 5.485,
      "y": 18.91,
      "w": 0.9,
      "h": 0.95,
@@ -1576,7 +1576,7 @@
     {
      "n": "2",
      "net": "GND",
-     "x": 5.482,
+     "x": 3.935,
      "y": 18.91,
      "w": 0.9,
      "h": 0.95,
@@ -1641,29 +1641,29 @@
    "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
    "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
    "size_flag": "",
-   "x": 21.907,
-   "y": 0.93,
-   "rot": 90,
+   "x": 7.23,
+   "y": 18.92,
+   "rot": 180,
    "side": "top",
-   "why": "PI_FORCE resistor at the S / E corner, toward the force-on jumper (the S / W corner is the +5V_PI exit)",
+   "why": "round 37 (placement-reasonableness audit): M7: force-on resistor at the EN node (EN pad beside C1018's); the long run from JP1001 is now PI_FORCE (VBAT_SYS through the jumper)",
    "role": "force-on resistor, JP1001 to the buck EN pin (V6: from VBAT_SYS)",
    "pads": [
     {
      "n": "1",
      "net": "PI_FORCE",
-     "x": 21.907,
-     "y": 0.42,
-     "w": 0.64,
-     "h": 0.54,
+     "x": 7.74,
+     "y": 18.92,
+     "w": 0.54,
+     "h": 0.64,
      "th": false
     },
     {
      "n": "2",
      "net": "PI_5V_EN",
-     "x": 21.907,
-     "y": 1.44,
-     "w": 0.64,
-     "h": 0.54,
+     "x": 6.72,
+     "y": 18.92,
+     "w": 0.54,
+     "h": 0.64,
      "th": false
     }
    ],
@@ -1818,14 +1818,16 @@
   "HANDEDNESS (CRITIC C1, H8): one form only. VLOAD enters N, +5V_PI leaves S, the analogue side is W. A mirrored form does not exist.",
   "Round 27: copy of b10_pi_a.json with the pad nets re-read from netlist V7 (HEAD 58f216b, D-032 / D-033 / D-034) (8 pads changed: U1001.8 VLOAD -> VBAT_SYS; C1010.1 VLOAD -> VBAT_SYS; C1007.1 VLOAD -> VBAT_SYS; C1008.1 VLOAD -> VBAT_SYS; C1009.1 VLOAD -> VBAT_SYS; C1015.1 VLOAD -> VBAT_SYS; C1016.1 VLOAD -> VBAT_SYS; R1023.1 VLOAD -> VBAT_SYS)",
   "Round 29: C1010 0603 (D-055) in its 0402 place across pins 8 / 9; the input-capacitor row and the parts N of U1001 moved 0.54 mm N.",
-  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b10_pi_a_v7.json by scripts/build_modules_v8.py. C1010 at the 0603 land of D-055 (was 0402) in its old place across pins 8 / 9; the capacitor row N of U1001 moved N to make room."
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b10_pi_a_v7.json by scripts/build_modules_v8.py. C1010 at the 0603 land of D-055 (was 0402) in its old place across pins 8 / 9; the capacitor row N of U1001 moved N to make room.",
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b10_pi_a_v8.json by scripts/build_modules_v8.py. round 37 retable",
+  "Round 37 (round 37 (placement-reasonableness audit)): explicit table in scripts/build_modules_v8.py moved R1022, C1018."
  ],
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)",
  "extra_checks": {
   "gate_paths": [],
   "boot_paths": [],
   "kelvin": [],
   "lid_blocks": [],
   "far_from": []
- },
- "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+ }
 }

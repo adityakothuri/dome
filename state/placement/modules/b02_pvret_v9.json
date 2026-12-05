@@ -382,17 +382,17 @@
    "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
    "size_flag": "",
    "x": 17.43,
-   "y": 8.34,
-   "rot": 0,
+   "y": 8.69,
+   "rot": 180,
    "side": "top",
-   "why": "gate clamp, discharge, feed from PV+, turn-off diode with its 47 R, PV- test pad (silk 'PV-, NOT GND'), beside the FET's gate",
+   "why": "round 37 (placement-reasonableness audit): M6: turned and 0.35 mm N: PV_Q_D 1.0 mm from R201's PV_POS / PV_Q_G pads (was 0.66 mm)",
    "role": "series resistor in the D203 leg, D203 cathode to PV_POS (D-071, critic H3): limits the GND",
    "pads": [
     {
      "n": "1",
      "net": "PV_Q_D",
-     "x": 16.605,
-     "y": 8.34,
+     "x": 18.255,
+     "y": 8.69,
      "w": 0.8,
      "h": 0.95,
      "th": false
@@ -400,8 +400,8 @@
     {
      "n": "2",
      "net": "PV_POS",
-     "x": 18.255,
-     "y": 8.34,
+     "x": 16.605,
+     "y": 8.69,
      "w": 0.8,
      "h": 0.95,
      "th": false
@@ -456,14 +456,16 @@
  "needs_from_neighbours": [],
  "problems": [],
  "notes": [
-  "TP202 is PV_NEG, NOT ground (solar audit L5): silkscreen 'PV-, NOT GND' beside it; a scope ground clipped there shorts Q201 (BRINGUP note)."
+  "TP202 is PV_NEG, NOT ground (solar audit L5): silkscreen 'PV-, NOT GND' beside it; a scope ground clipped there shorts Q201 (BRINGUP note).",
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b02_pvret_v9.json by scripts/build_modules_v8.py. round 37 retable",
+  "Round 37 (round 37 (placement-reasonableness audit)): explicit table in scripts/build_modules_v8.py moved R203."
  ],
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)",
  "extra_checks": {
   "gate_paths": [],
   "boot_paths": [],
   "kelvin": [],
   "lid_blocks": [],
   "far_from": []
- },
- "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+ }
 }

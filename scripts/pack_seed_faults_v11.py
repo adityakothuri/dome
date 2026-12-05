@@ -265,7 +265,7 @@ def main():
     def pv_gnd(M):      # S30: a GND pad 0.5 mm from a CHG_VIN pad across two parts (passes nothing: 0.6 mm needed under the scoped rule)
         ps = {p_["ref"]: p_ for p_ in M[CH]["parts"]}
         t = next(d for d in ps["C104"]["pads"] if d["net"] == "CHG_VIN")
-        r = ps["C154"]
+        r = ps["C131"]      # round 37: C154 moved to b01_pin_v8; C131 (a GND pad) takes its part in this seed
         q = next(d for d in r["pads"] if d["net"] == "GND")
         dx, dy = (t["x"] + t["w"] / 2 + 0.5 + q["w"] / 2) - q["x"], t["y"] - q["y"]
         r["x"] += dx
@@ -273,7 +273,7 @@ def main():
         for d in r["pads"]:
             d["x"] += dx
             d["y"] += dy
-    faults.append(("S30", "C154's GND pad 0.5 mm beside C104's CHG_VIN pad (scoped rule: 0.6 mm to power nets)", L, (), None, mods_edit(pv_gnd), "pv spacing", ["C104", "C154", "0.6 mm needed"]))
+    faults.append(("S30", "C131's GND pad 0.5 mm beside C104's CHG_VIN pad (scoped rule: 0.6 mm to power nets)", L, (), None, mods_edit(pv_gnd), "pv spacing", ["C104", "C131", "0.6 mm needed"]))
     L31 = copy.deepcopy(L)
     L31["panel"]["rails_mm"] = 3.0
     faults.append(("S31", "panel rails 3 mm", L31, (), None, None, "panel", ["rails 3.0 mm, JLCPCB asks 5 mm or more"]))
@@ -303,6 +303,25 @@ def main():
     r35 = c35["rects"][0]
     L35["panel"]["tabs"].append(dict(xb=round((r35["xb0"] + r35["xb1"]) / 2, 2), yb=round(r35["yb0"] - 0.5, 2), along=[1, 0], width_mm=5.0, edge=-1))
     faults.append(("S35", "breakaway tab put on the Pi feed VLOAD_PI_B", L35, (), None, None, "panel", ["from copper VLOAD_PI_B"]))
+    # round 37 (placement-reasonableness audit H5 / M6, short audit M1 / L1): seeds for the new and changed rows
+    faults.append(("S37", "B1 undone: Q113 moved 33 mm away from Q112 (the A-chain pair split again)", L, (), None, mods_edit(shift(CH, "Q113", -33.0, 0.0)), "part links", ["Q113 (prog)", "CHG_ICHG_A"]))
+    faults.append(("S38", "H1 undone: U106's VCCB bypass C155 moved 6 mm off pin 8", L, (), None, mods_edit(shift("b01_pin_v8", "C155", 0.0, 6.0)), "part links", ["C155 (decoupling)", "U106.8"]))
+    faults.append(("S39", "M6 undone: D201 turned back (PV_POS 0.70 mm from D204's PV_NEG)", L, (), None, mods_edit(flip("b02_pv_v9", "D201")), "pv spacing", ["D201", "PV_POS", "PV_NEG", "1.0 mm needed"]))
+    def swap_pads(mod, ref, a, b):      # a polarity / pin-order fault: the nets of two pads of one part swapped
+        def f(M):
+            p_ = next(p for p in M[mod]["parts"] if p["ref"] == ref)
+            pa = [d for d in p_["pads"] if d["n"] == a]
+            pb = [d for d in p_["pads"] if d["n"] == b]
+            na, nb = pa[0]["net"], pb[0]["net"]
+            for d in pa:
+                d["net"] = nb
+            for d in pb:
+                d["net"] = na
+        return f
+    faults.append(("S40", "short audit M1: Q305 gate and source pads swapped (letter pins D / G / S)", L, (), None, mods_edit(swap_pads("b03_iso_v8", "Q305", "3", "4")), "pad nets", ["Q305 pin 4", "A1_DDA_G"]))
+    faults.append(("S41", "short audit M1: diode D201 reversed (letter pins A / K)", L, (), None, mods_edit(swap_pads("b02_pv_v9", "D201", "1", "2")), "pad nets", ["D201 pin 1", "PV_NEG"]))
+    faults.append(("S42", "short audit L1: JP1201 read as a short (both pads on SL_VIN, the stale alias)", L, (), None, mods_edit(swap_pads("conn_starlink_dir", "JP1201", "2", "2") if False else (lambda M: [d.update(net="SL_VIN") for p_ in M["conn_starlink_dir"]["parts"] if p_["ref"] == "JP1201" for d in p_["pads"]])), "pad nets", ["JP1201 pin 2", "SL_OUT"]))
+    faults.append(("S43", "H4 undone: U304's CAP capacitor C308 moved 4 mm off pin 11 (gate-drive paths already FAIL unseeded, so the decoupling class is seeded)", L, (), None, mods_edit(shift("b03_iso_v8", "C308", 0.0, 4.0)), "part links", ["C308 (decoupling)", "U304.11"]))
     caught = 0
     # module checker V11 seeds (in memory, on the module file)
     mch = json.load(open(os.path.join(fp.ROOT, "state", "placement", "modules", CH + ".json")))
@@ -333,7 +352,7 @@ def main():
         if not ok:
             print("    %s" % line[:700])
     lanes_for(())
-    print("seeded faults V11: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, S34 to S36, module K1 / K2 / S33)" % (caught, len(faults) + nmod))
+    print("seeded faults V11: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, S34 to S36, round 37's S37 to S43, module K1 / K2 / S33)" % (caught, len(faults) + nmod))
     return 0 if caught == len(faults) + nmod else 1
 
 

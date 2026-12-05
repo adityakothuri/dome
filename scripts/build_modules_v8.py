@@ -1198,7 +1198,7 @@ def charger():
         mv2, left_ = pv_fix_evict(best, bxc)
         print("charger PV clearance, second pass: %s; %d pairs left %s" % (mv2, len(left_), left_))
     best.note("Round 29 (%s): V7 charger + Q110 / Q111 / R162 / R163 (D-047), R171 / R172 (D-049), U106 / C154 / C155 / R174 / R175 (D-051) in the quiet side; C113 1206 (D-055)." % NL)
-    return best
+    return apply_table(best, CHG_R37, CHG_PIN_PARTS)      # round 37: explicit control-area table (audit B1 / H1 to H3)
 
 
 # =====================================================================================================================================================
@@ -1369,7 +1369,7 @@ def pi():
         c = m.rect("C1010")
         m.parts["C1010"]["y"] = round(m.parts["C1010"]["y"] + (u[3] - c[1]), 3)
         m.note("Round 29: C1010 0603 (D-055) in its 0402 place across pins 8 / 9; the input-capacitor row and the parts N of U1001 moved %.2f mm N." % dy)
-    return rebuild("b10_pi_a_v7", "b10_pi_a_v8", change=change, note="C1010 at the 0603 land of D-055 (was 0402) in its old place across pins 8 / 9; the capacitor row N of U1001 moved N to make room.")
+    return apply_table(rebuild("b10_pi_a_v7", "b10_pi_a_v8", change=change, note="C1010 at the 0603 land of D-055 (was 0402) in its old place across pins 8 / 9; the capacitor row N of U1001 moved N to make room."), PI_R37)
 
 
 def switch():
@@ -1385,7 +1385,7 @@ def switch():
     exec(compile(src, "b12_switch_v8", "exec"), ns)
     m = ns["switch"]()
     m.note("Round 31 (%s): R1203 removed (D-065); D1205 / C1212 / R1213 DEN hold (D-068) beside R1201 / R1211 / R1202." % NL)
-    return m
+    return apply_table(m, SW_R37)
 
 
 def audiomoth():
@@ -1446,15 +1446,194 @@ def pv_split():
     m.port("PV_NEG from J201 circuit 1 (through the TVS column of b02_pv_v9)", m.parts["Q201"]["x"], bx[3], "N", 7.3, 3.1)
     m.port("GND (Q201 sources) to the plane", m.parts["Q201"]["x"], bx[1], "S", 7.3, 3.1)
     m.keepout("PV nets up to 87 V clamp: 1.0 mm or more to any other net (D-054 scoped)", bx[0], bx[1], bx[2], bx[3])
-    return a, m
+    return apply_table(a, PV_R37), apply_table(m, PVRET_R37)
+
+
+# =====================================================================================================================================================
+# Round 37 (5 Dec 2026, placement-reasonableness audit state/CRITIC/2026-12-05_placement_reasonableness.md B1, H1 to H4, M1 to M7; EXPLICIT tables,
+# no search). Coordinates are in each module file's own frame (origin = the lower-left corner of its bounding box, as the JSON prints them). The
+# bounding box of every module touched is frozen (box_extra), so no block moves on the board. apply_table() runs at the end of each builder, and
+# `build_modules_v8.py r37` applies the same tables to the committed round-36 module files (rebuild from JSON, no search re-run).
+R37 = "round 37 (placement-reasonableness audit)"
+
+# ---- charger control area (B1, H2, M1, M2 part). Board frame of this module: Xb = 0.8 + x, Yb = 81.0 - y (y 0 = the module's top-edge side).
+#  ICHG network (B1): one block W of R181 / R114 / TP108 at pin 9, three FET columns + the dock-2 leg, each series pair touching, each 1 M gate
+#  resistor beside its FET's gate pad, enables entering from the module's y = 0 edge (the TS strip / channel side) as one bundle:
+#   col A2 x 50.65..55.51: Q114 over Q117 (the A-chain tail, Q117 to GND) with R187 (ICHG_A_EN -> Q114 gate) on their E side, R180 under it;
+#   col A1 x 55.51..60.37: R179 (CHG_ICHG_N -> A1) under Q112, Q113 over Q112, R185 / R186 beside their gates;
+#   col D1 x 60.37..65.23: Q110 (drain on CHG_ICHG_N) under Q115, R183 beside both gates;
+#   x 65.4..73.12: dock-2 leg Q111 -> Q116 in a row with R184 under the two gates; R137 + C134 (DNP RC) together over Q111's drain; R127 beside.
+#  Test pads: one row over the SRP / SRN Kelvin run (pads 0.2 mm or more off it), a second row above (TP117, TP120, TP106), none over 2.8 mm.
+#  Input corner (H2): R139 + C136 (DNP damping leg) between R101's PV_POS pad and the SW1 test pad TP102 (moved 2.3 mm into the SW1 band), TP101 on
+#  the CHG_VIN side of R101 beside C158.  R131 turned (M1, gate-drive 17.9 -> 15.3 mm).  C130 at pins 13 / 14 beside C129 (M2).
+CHG_PIN_PARTS = ["U106", "C154", "C155", "JP102", "R122", "R142", "R159", "R171", "R172"]      # H1 / H3 / M3: to b01_pin_v8 at pins 1 to 8
+CHG_R37 = [
+    ("R187", 51.38, 4.27, 90, "B1: 1 M gate resistor of Q114 (ICHG_A_EN -> CHG_ICHG_G5), beside Q114's gate pad (0.45 mm) and Q117's gate (ICHG_A_EN), 9.7 mm from any switch-node pad"),
+    ("Q117", 53.81, 3.39, 90, "B1: A-chain tail switch (ICHG_A_EN), drain up onto Q114's source (CHG_ICHG_A4), source down to GND"),
+    ("Q114", 53.81, 7.25, 90, "B1: A-chain switch 3, drain up toward Q113's source (CHG_ICHG_A3) across the column gap"),
+    ("R180", 51.58, 0.57, 0, "B1: ICHG_A_EN pull-down under R187 / Q117's gate"),
+    ("R179", 56.385, 0.73, 0, "B1: RICHG3 leg resistor, CHG_ICHG_N pad toward the ICHG_N node, A1 pad under Q112's drain (0.45 mm)"),
+    ("Q112", 57.21, 3.39, 270, "B1: A-chain switch 1, drain down onto R179, source up onto Q113's drain"),
+    ("Q113", 57.21, 7.25, 270, "B1: A-chain switch 2 over Q112 (series pair touching), source toward Q114"),
+    ("R185", 59.64, 3.90, 90, "B1: 1 M gate resistor of Q112 (A1_CHG_EN), beside its gate pad (0.7 mm)"),
+    ("R186", 59.64, 7.40, 90, "B1: 1 M gate resistor of Q113 (A2_CHG_EN), beside its gate pad (0.7 mm), 7.7 mm from the nearest switch-node pad"),
+    ("Q110", 62.07, 1.93, 270, "B1: dock-1 ICHG switch, drain down on CHG_ICHG_N, source up onto Q115's drain"),
+    ("Q115", 62.07, 5.79, 270, "B1: dock-1 series FET over Q110 (series pair touching), source to GND"),
+    ("R183", 64.50, 4.91, 270, "B1: 1 M gate resistor of Q110 (P1_CHG_EN), between Q110's and Q115's gate pads (0.7 mm each)"),
+    ("Q111", 67.33, 3.16, 180, "B1: dock-2 ICHG switch, drain W on CHG_ICHG_N, source E onto Q116's drain"),
+    ("Q116", 71.19, 3.16, 180, "B1: dock-2 series FET beside Q111 (out of the power stage; was between L101 and the bulk row)"),
+    ("R184", 70.31, 0.73, 180, "B1: 1 M gate resistor of Q111 (P2_CHG_EN), under Q111's and Q116's gate pads (0.7 mm each)"),
+    ("R137", 66.88, 5.59, 0, "B1: DNP ICHG RC resistor (EVM R201) on CHG_ICHG_N over Q111's drain"),
+    ("C134", 69.84, 5.59, 0, "B1: DNP ICHG RC capacitor (EVM C201) touching R137 (0.5 mm pad to pad)"),
+    ("R127", 66.88, 0.73, 0, "round 37: REGN -> DRV_SUP 10 R moved out of the ICHG block's column (no place at pins 23 / 24, C120 / C121 hold them)"),
+    ("R138", 48.63, 11.90, 90, "round 37: ILIM RC resistor beside TP109 (CHG_ILIM) in the test-pad row over the SRP / SRN Kelvin run"),
+    ("C135", 50.09, 11.90, 90, "round 37: ILIM RC capacitor touching R138"),
+    ("TP104", 52.07, 11.40, 0, "L4: CHG_OUT test pad under D104's CHG_OUT tab (1.8 mm)"),
+    ("C131", 54.05, 11.90, 90, "M2 (partial): SRN pin cap in the row; no place within 3 mm of pin 13 (R110 / R111 / C129 / R105 / R106 hold it, TI priority 9)"),
+    ("TP121", 56.03, 11.40, 0, "B1: CHG_ICHG_A4 midpoint pad over the A columns"),
+    ("TP119", 58.53, 11.40, 0, "B1: CHG_ICHG_D1 midpoint pad over the dock-1 column"),
+    ("TP114", 61.03, 11.40, 0, "H3: CE pin test pad (CHG_CE_PIN; the CE strap went to b01_pin_v8, no test-pad room there)"),
+    ("TP117", 56.65, 13.90, 0, "B1: ICHG_A_EN test pad, second row"),
+    ("TP120", 59.15, 13.90, 0, "B1: CHG_ICHG_D2 midpoint pad, second row"),
+    ("TP106", 61.65, 13.90, 0, "M3: CHG_TS test pad (the TS divider went to b01_pin_v8, no test-pad room there)"),
+    ("TP105", 20.85, 1.45, 0, "round 37: REGN test pad beside R119's REGN pad (its row place went to the ICHG pads)"),
+    ("R128", 44.35, 13.73, 90, "round 37: DRV_SUP -> both bootstrap anodes, its BST_A pad beside D102's (was 14.7 mm off)"),
+    ("C130", 42.48, 8.45, 180, "M2: SRP pin cap beside C129 at pins 13 / 14 (SRP pad 2.5 mm from pin 14), GND pad toward U101"),
+    ("R139", 10.53, 2.38, 90, "H2: DNP input damping resistor across the input bank: PV_POS pad toward C160's PV_POS pad (the end of the polymer column), not on the ACP / ACN sense taps; outside the buck lid step (a 1206 under it would be allowed, the capacitor would not)"),
+    ("C136", 13.41, 2.40, 270, "H2: DNP damping capacitor touching R139 (DAMP pads in line, PV_POS 0.65 mm from its GND pad), outside the lid step (critic M6)"),
+    ("D105", 16.95, 2.45, 90, "round 37: A1 NTC zener clamp, moved 6 mm W in the NTC-input group to give the damping leg the corner"),
+    ("R140", 18.83, 1.58, 90, "round 37: NTC bench stand-in beside D105"),
+    ("R119", 19.58, 3.93, 180, "round 37: A1 NTC pull-up, TS1 pad toward D105 / R141, REGN pad toward TP105"),
+    ("TP101", 10.65, 31.45, 0, "H2: CHG_VIN test pad beside C158 / R101's CHG_VIN pad (1.0 / 1.2 mm), off the polymer zone"),
+    ("R131", 30.95, 14.40, 180, "M1: Q101 gate resistor turned (gate-drive straight line 17.9 -> 15.3 mm)"),
+]
+
+# ---- new module b01_pin_v8 (H1, H3, M3): the free board area between the lid notch (Xb 35.4) and the TS strip (Xb 44.5), directly beyond U101's
+# pins 1 to 10 (Yb 81.25..88.75, 1 mm body clearance to the top edge). Placed turned 180 like the charger: Xb = 36.4 + x, Yb = 88.75 - y (y 7.5 =
+# the side facing U101). U106 with its two bypasses at pins 1 / 8, the CE strap at pin 7, the TS fixed divider at pin 8.
+PIN_W, PIN_H = 7.88, 7.5
+PIN_R37 = [
+    ("U106", 4.705, 1.75, 0, "H1: TCA9517A, A side (pins 2 / 3) toward U101 pins 1 / 2 and R174 / R175 (6 mm), B side (6 / 7) toward the I2C_A lane"),
+    ("C154", 2.60, 3.96, 0, "H1: VCCA (REGN) bypass under pin 1 (0.7 mm)"),
+    ("C155", 6.80, 3.96, 0, "H1: VCCB (PI_3V3) bypass under pin 8 (0.7 mm)"),
+    ("R142", 0.73, 1.75, 90, "H3: CE divider upper leg (VBAT_SYS -> CHG_CE_PIN), CE_PIN pad down onto R159's"),
+    ("R159", 0.73, 6.02, 90, "H3: CE divider lower leg (CHG_CE_PIN -> GND)"),
+    ("JP102", 2.19, 6.02, 90, "H3: CE disable link, CHG_CE_PIN pad toward U101 pin 7 (4.9 mm), CHG_CE_N pad beside R122's"),
+    ("R122", 3.65, 6.02, 90, "H3: CE strap (CHG_CE_N -> GND) beside JP102"),
+    ("R172", 5.11, 6.02, 270, "M3: TS fixed divider bottom leg (CHG_TS -> GND), TS pad toward U101 pin 8"),
+    ("R171", 6.57, 6.02, 90, "M3: TS fixed divider top leg (REGN -> CHG_TS), TS pad toward U101 pin 8"),
+]
+
+# ---- pack / dock cells (H4, M8): the LM74800 at the HGATE FET with A at the shunt's CHG_IN pad, C / VS at the common drain, OUT at the pack-node
+# strip; CAP and VS capacitors at their pins. Identical in all four cells (A1 / A2 = b03_iso_v8, P2 = b04_iso_l_v8; P1 = b04_iso_v8 for the
+# controller group). DGATE (pin 1) to the DGATE FET's gate stays 14.9 mm: that gate pad is the corner pad of the FET's source column on the cell's W
+# edge, under the CHG_IN lane (NTMFS5C670NL pins 1-3 S, 4 G at the end of the row), so no controller place inside the cell is nearer.
+ISO_A = [
+    ("U304", 6.23, 15.32, 0, "H4: LM74800 at the HGATE FET: HGATE (8) 1.8 mm from Q308's gate, A (2) 1.1 mm from the shunt's A1_CHG_IN pad, C / VS at Q308's drain, OUT (9) at the pack-node strip"),
+    ("U302", 9.98, 15.67, 270, "H4: Dd-a controller beside U304, GATE (5) down toward Q305's gate across the pack-node strip (7.5 mm, the strip is 6.6 mm)"),
+    ("C308", 6.80, 17.75, 180, "H4: CAP capacitor at pin 11 (1.1 mm)"),
+    ("C306", 10.08, 18.45, 180, "H4: U302 VCAP at pin 1 (0.5 mm)"),
+    ("C312", 6.80, 19.21, 0, "H4: middle-node (VS) capacitor beside C308"),
+    ("U303", 9.98, 21.23, 270, "H4: Dd-b controller over U302"),
+    ("C307", 10.08, 24.01, 180, "H4: U303 VCAP at pin 1 (0.5 mm)"),
+    ("C311", 4.91, 21.42, 90, "round 37: CHG_IN node capacitor beside the shunt"),
+    ("C309", 6.37, 21.42, 90, "round 37: pack-node capacitor"),
+    ("C310", 5.66, 23.68, 0, "round 37: BAT_BANK capacitor"),
+]
+ISO_P = dict(U304="U407", U302="U405", U303="U406", C308="C412", C306="C410", C307="C411", C312="C416", C309="C413", C310="C414", C311="C415")
+ISO_P2 = [(ISO_P[r], x, y, rot, why) for r, x, y, rot, why in ISO_A] + [
+    ("R421", 7.67, 23.90, 90, "round 37: Dd-a EN feed off the BAT_BANK capacitor's place")]
+ISO_P1 = [(ISO_P[r], x, y, rot, why) for r, x, y, rot, why in ISO_A if r in ("U304", "C308", "C312", "C311", "C309", "C310")] + [
+    ("C415", 4.91, 21.42, 90, "round 37: CHG_IN node capacitor beside the shunt (as A1 / A2 / P2)"),
+    ("R421", 7.62, 20.91, 90, "round 37: Dd-a EN feed"), ("R422", 8.62, 20.91, 90, "round 37: Dd-b EN feed"),
+    ("R430", 5.66, 25.14, 180, "M8: P1_CHG_EN series resistor touching its pull-down R429 (was 12.8 mm apart)"),
+    ("R429", 8.10, 25.14, 0, "M8: P1_CHG_EN pull-down touching R430"),
+    ("TP407", 5.43, 27.20, 0, "round 37: EN test pad")]      # TP405 stays at its round-36 place: it keeps the CHG_TRUNK_1 via field F03 out of P1's pack-node entry (run 1 of round 37: the field moved there and PK_P1 found no strip)
+ISO_P1 = list({t[0]: t for t in ISO_P1}.values())
+
+# ---- Pi buck (M4, M7)
+PI_R37 = [
+    # M4 NOT done: the free square E of VIN pin 8 is U1001's 11-via GND return field G_U1001 (run 1 of round 37 put C1009 / C1015 there: `returns` FAIL)
+    ("R1022", 7.23, 18.92, 180, "M7: force-on resistor at the EN node (EN pad beside C1018's); the long run from JP1001 is now PI_FORCE (VBAT_SYS through the jumper)"),
+    ("C1018", 4.71, 18.91, 180, "M7: EN filter turned so its EN pad meets R1022's"),
+]
+# ---- Starlink switch (M5, partial): the programming resistors take the rows directly under the VS / output capacitors (which keep the pins)
+SW_R37 = [
+    ("R1204", 2.63, 12.47, 0, "M5: OCT resistor in the first row under the VS capacitors, OCT pad toward pin 7 (was 13.0 mm)"),
+    ("R1205", 1.48, 11.01, 0, "M5: I2t resistor in the second row (was 15.1 mm)"),
+    ("R1207", 1.48, 9.55, 0, "M5: IS resistor in the third row (was 17.2 mm from pin 4)"),
+    ("R1208", 4.68, 8.46, 0, "M5: IS -> IMON resistor beside R1207 and C1204"),
+    ("C1203", 6.19, 4.75, 90, "round 37: output capacitor in R1204's old place"),
+    ("R1201", 4.23, 2.54, 0, "round 37: IN series resistor in R1205's old place"),
+    ("R1211", 2.02, 1.48, 90, "round 37: IN pull-down in R1207's old place"),
+    ("R1202", 4.23, 1.08, 0, "round 37: DEN resistor in R1208's old place"),
+]
+# ---- PV (M6)
+PV_R37 = [("D201", 11.93, 36.30, 270, "M6: turned 180 so the two PV_NEG pads of D201 / D204 face each other (one land) and PV_POS is at both ends of the column (was PV_POS 0.70 mm from PV_NEG)")]
+PVRET_R37 = [("R203", 17.43, 8.69, 180, "M6: turned and 0.35 mm N: PV_Q_D 1.0 mm from R201's PV_POS / PV_Q_G pads (was 0.66 mm)")]
+
+
+def apply_table(m, table, drop=(), tag=R37):
+    """Freeze the module box (the JSON frame) and put every listed part at its table place (module-file frame); drop parts that move to another
+    module. Raises if a courtyard overlaps."""
+    real = [r for r in m.parts if not r.startswith("_")]
+    rs = [m.rect(r) for r in real] + list(getattr(m, "box_extra", []) or [])
+    ox, oy = min(r[0] for r in rs), min(r[1] for r in rs)
+    m.box_extra = [(ox, oy, max(r[2] for r in rs), max(r[3] for r in rs))]
+    for r in drop:
+        m.parts.pop(r, None)
+    for r, x, y, rot, why in table:
+        m.parts[r].update(x=round(x + ox, 3), y=round(y + oy, 3), rot=rot % 360, why="%s: %s" % (tag, why))
+    m.free_check()
+    m.note("Round 37 (%s): explicit table in scripts/build_modules_v8.py moved %s%s." % (tag, ", ".join(t[0] for t in table), ("; to b01_pin_v8: " + ", ".join(drop)) if drop else ""))
+    return m
+
+
+def pins():
+    m = Module("b01_pin_v8", "B01", "B1 charger pin-side parts (round 37): I2C buffer U106 with its bypasses, CE strap / divider / link, TS fixed divider, beyond U101 pins 1 to 10")
+    for r, x, y, rot, why in PIN_R37:
+        m.at(r, x, y, rot, "%s: %s" % (R37, why))
+    m.box_extra = [(0.0, 0.0, PIN_W, PIN_H)]
+    m.free_check()
+    m.decouple("C154", "U106", "1 VCCA", "S", 2.0)
+    m.decouple("C155", "U106", "8 VCCB", "S", 2.0)
+    m.note("Round 37 (audit H1 / H3 / M3): placed turned 180 at (36.4, 81.25), the area between the lid notch and the TS strip beyond U101 pins 1 to 10; its y = 7.5 side faces the pins.")
+    return m
+
+
+def retable(name, table, drop=(), new_name=None):
+    """Round 37: the committed module file rebuilt from its JSON (no search) with the table applied, box frozen to the file's bounding box."""
+    d = json.load(open(os.path.join(PL, "modules", name + ".json")))
+    m = rebuild(name, new_name or name, note="round 37 retable")
+    ex = d.get("extra_checks") or {}
+    m.gates, m.boots, m.kelv, m.lids, m.fars = (copy.deepcopy(ex.get(k, [])) for k in ("gate_paths", "boot_paths", "kelvin", "lid_blocks", "far_from"))
+    m.extra.pop("extra_checks", None)
+    std = {"module", "block", "title", "units", "origin", "variant_group", "variant", "instances", "intent_files", "parts", "decoupling", "hot_loops", "ports",
+           "keepouts", "bounding_box", "courtyard_area_sum_mm2", "max_height", "needs_from_neighbours", "problems", "notes", "extra_checks", "handedness", "provisional"}
+    for k, v in d.items():
+        if k not in std:
+            m.extra[k] = copy.deepcopy(v)
+    m.box_extra = [(0.0, 0.0, d["bounding_box"]["w"], d["bounding_box"]["h"])]
+    return apply_table(m, table, drop)
+
+
+R37_TABLES = {"b01_charger_a_v8": (CHG_R37, CHG_PIN_PARTS), "b03_iso_v8": (ISO_A, ()), "b04_iso_l_v8": (ISO_P2, ()), "b04_iso_v8": (ISO_P1, ()),
+              "b10_pi_a_v8": (PI_R37, ()), "b12_switch_v8": (SW_R37, ()), "b02_pv_v9": (PV_R37, ()), "b02_pvret_v9": (PVRET_R37, ())}
 
 
 BUILD = {"b03_bar_v8": bar, "b01_charger_a_v8": charger, "b01_ovp_v8": ovp, "b01_ts_v8": ts, "b02_pv_v8": pv, "b04_adc_v8": adc, "b10_pi_a_v8": pi,
-         "ui_audiomoth_v8": audiomoth, "b01_rail_v8": rail, "b12_switch_v8": switch}
+         "ui_audiomoth_v8": audiomoth, "b01_rail_v8": rail, "b12_switch_v8": switch, "b01_pin_v8": pins}
 
 
 def main():
     only = set(sys.argv[1:])
+    if "r37" in only:      # round 37: the explicit tables on the committed module files + the new pin-side module
+        for nm, (tab, drop) in R37_TABLES.items():
+            out = retable(nm, tab, drop).build()
+            print("%-18s %3d parts  %6.2f x %5.2f (round 37 table, %d moved)" % (out["module"], len(out["parts"]), out["bounding_box"]["w"], out["bounding_box"]["h"], len(tab)))
+        out = pins().build()
+        print("%-18s %3d parts  %6.2f x %5.2f" % (out["module"], len(out["parts"]), out["bounding_box"]["w"], out["bounding_box"]["h"]))
+        return
     for nm, fn in BUILD.items():
         if only and nm not in only:
             continue
@@ -1479,6 +1658,7 @@ def main():
         return
     if not only or only & {"b03_iso_v8", "b04_iso_v8", "b04_iso_l_v8"}:
         for m in iso_cells():
+            apply_table(m, R37_TABLES[m.name][0])      # round 37 (audit H4 / M8)
             out = m.build()
             bb = out["bounding_box"]
             print("%-18s %3d parts  %6.2f x %5.2f  %6.0f mm2 (courtyards %6.0f)" % (out["module"], len(out["parts"]), bb["w"], bb["h"], bb["area_mm2"], out["courtyard_area_sum_mm2"]))

@@ -1,5 +1,5 @@
-checker V11; layout state/placement/layout_V18_D89.75.json sha256 09be4bf7912ff7a83a3c4bac7a18bfb41cfeb9559c1c18da95295b2f30cd1179
-unseeded: modules PASS, depth PASS, inside PASS, overlap PASS, stretch PASS, screws PASS, screw rule PASS, rests PASS, pedestal PASS, lid blocks PASS, bosses PASS, access PASS, under PASS, ground PASS, corridors FAIL, returns PASS, zones PASS, flow FAIL, leads PASS, fields PASS, under bus PASS, quiet lanes PASS, spacing PASS, shared nets FAIL, channels PASS, metal PASS, posts PASS, under parts PASS, lid steps PASS, pads PASS, pv spacing PASS, pad nets PASS, part kinds PASS, delta rules FAIL, qfn post PASS, lid mlcc PASS, fiducials PASS, panel PASS, lanes PASS, balance PASS, routes FAIL, heights PASS, isolation PASS, underside PASS, coverage PASS, parts PASS, enclosure PASS
+checker V11; layout state/placement/layout_V18_D89.75.json sha256 a5bc68e3fdedb458a98974b1459fda5aa25044096a1ce6dd44b76117b674a795
+unseeded: modules PASS, depth PASS, inside PASS, overlap PASS, stretch PASS, screws PASS, screw rule PASS, rests PASS, pedestal PASS, lid blocks PASS, bosses PASS, access PASS, under PASS, ground PASS, corridors FAIL, returns FAIL, zones PASS, flow FAIL, leads PASS, fields FAIL, under bus PASS, quiet lanes PASS, spacing PASS, shared nets FAIL, channels PASS, metal PASS, posts PASS, under parts PASS, lid steps PASS, pads PASS, pv spacing PASS, pad nets PASS, part kinds PASS, delta rules FAIL, part links FAIL, qfn post PASS, lid mlcc PASS, fiducials PASS, panel PASS, lanes PASS, balance FAIL, routes PASS, heights PASS, isolation PASS, underside PASS, coverage PASS, parts PASS, enclosure PASS
 K1   R103 moved 20 mm (ACP / ACN Kelvin pair split; critic H5)                  module     CAUGHT  (kelvin ... R103)
 K2   C126 turned 180 degrees (module checker)                                   module     CAUGHT  (C126 faces / crossed)
 S33  C126 moved 7 mm away from the boost pair, same turn (critic V18 F4)        module     CAUGHT  (hot loop 'boost output loop' pad path)
@@ -42,10 +42,17 @@ S26  post S4 back at round 30's (44.9, D-3.5)                                   
 S27  first lid block's 3.5 mm step grown 12 mm both ways over the ceramics      lid mlcc   CAUGHT  (under the 3.5 mm step; no gap pad on an MLCC)
 S28  one global fiducial removed                                                fiducials  CAUGHT  (2 global fiducials on the top side, 3 wanted)
 S29  breakaway tab put 1 mm from connector J401                                 panel      CAUGHT  (J401; mouse-bite break stress)
-S30  C154's GND pad 0.5 mm beside C104's CHG_VIN pad (scoped rule: 0.6 mm to power nets) pv spacing CAUGHT  (C104; C154; 0.6 mm needed)
+S30  C131's GND pad 0.5 mm beside C104's CHG_VIN pad (scoped rule: 0.6 mm to power nets) pv spacing CAUGHT  (C104; C131; 0.6 mm needed)
 S31  panel rails 3 mm                                                           panel      CAUGHT  (rails 3.0 mm, JLCPCB asks 5 mm or more)
 S32  hole of 24 mm in the Pi feed VLOAD_PI_B (two pieces left)                  flow       CAUGHT  (no corridor of VBAT_SYS between)
 S34  J1001 circuit 17 on SL_DEN in the module (the stale round-23 conn_pi)      pad nets   CAUGHT  (J1001 pin 17 is on SL_DEN; ICHG_A_EN)
 S36  J1201 (JST B2PS-VH) with the MINIFIT_2 kind again                          part kinds CAUGHT  (J1201 is 'JST B2PS-VH'; MINIFIT_2)
 S35  breakaway tab put on the Pi feed VLOAD_PI_B                                panel      CAUGHT  (from copper VLOAD_PI_B)
-seeded faults V11: 48 of 48 caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, S34 to S36, module K1 / K2 / S33)
+S37  B1 undone: Q113 moved 33 mm away from Q112 (the A-chain pair split again)  part links CAUGHT  (Q113 (prog); CHG_ICHG_A)
+S38  H1 undone: U106's VCCB bypass C155 moved 6 mm off pin 8                    part links CAUGHT  (C155 (decoupling); U106.8)
+S39  M6 undone: D201 turned back (PV_POS 0.70 mm from D204's PV_NEG)            pv spacing CAUGHT  (D201; PV_POS; PV_NEG; 1.0 mm needed)
+S40  short audit M1: Q305 gate and source pads swapped (letter pins D / G / S)  pad nets   CAUGHT  (Q305 pin 4; A1_DDA_G)
+S41  short audit M1: diode D201 reversed (letter pins A / K)                    pad nets   CAUGHT  (D201 pin 1; PV_NEG)
+S42  short audit L1: JP1201 read as a short (both pads on SL_VIN, the stale alias) pad nets   CAUGHT  (JP1201 pin 2; SL_OUT)
+S43  H4 undone: U304's CAP capacitor C308 moved 4 mm off pin 11 (gate-drive paths already FAIL unseeded, so the decoupling class is seeded) part links CAUGHT  (C308 (decoupling); U304.11)
+seeded faults V11: 55 of 55 caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, S34 to S36, round 37's S37 to S43, module K1 / K2 / S33)

@@ -1205,3 +1205,22 @@ S20 to S31 (floorplan checker) and K1 / K2 (module checker) in `scripts/pack_see
 - Plug room for the JST VH (`stretch`): 26.0 mm = the VHR-2N housing 13.3 mm long (jst_vh.pdf p.2, N type), counted wholly ahead of the face, + the
   12.7 mm wire allowance of the Mini-Fit row (connectors.md section 13). A sourced, conservative figure; the VH sheet's own '(20.5)' (p.4) is unexplained.
 - Generator: a single-net signal lane with no room at the 0.5 mm grid width is retried once as one 0.2 mm track (the router keeps the spacing).
+
+## Rule changes for Adi to review (5 Dec, round 37: placement-reasonableness audit `state/CRITIC/2026-12-05_placement_reasonableness.md`)
+- ADDED `part links` (audit H5, mega prompt 19.2): every part's nearest same-net pad in its own module, judged by class from the intent role
+  (scripts/placement_links.py): decoupling capacitors (role says bypass / VCAP / charge pump / CAP) 2.0 mm to their IC pin; SRP / SRN / ACP / ACN pin
+  capacitors 3.0 mm; programming / strap / gate / enable parts 6.0 mm; power gate-drive paths (driver pin -> gate resistor -> FET gate) 15 mm in total;
+  every other part max(5 mm, 3 x its module's median link). Exempt (printed): U502 only (the audit's accepted central Kelvin monitor). It FAILS today;
+  the list is the work left (HANDOFF_V18 round 37). Seeds S37 (Q113 split from Q112), S38 (C155 off U106 pin 8), S43 (R131 off the driver).
+- ADDED `ratsnest` LOG line (mega prompt 19.3): total minimum-spanning-tree length per net (GND excluded) and crossings between nets, with the previous
+  layout's figures from `state/placement/ratsnest_log.json`. Logged, not judged.
+- CHANGED `pv spacing` (scripts/pv_rule18.py, audit M6): two DIFFERENT PV nets were exempt. Now 1.0 mm (D-054) unless both nets are in one
+  low-differential group (input group PV_CONN_P / PV_POS / CHG_VIN / CHG_ACP / CHG_ACN / CHG_VACP / CHG_VIN_DAMP: fuse, 2 mohm shunt and 10 ohm filter
+  resistors between them; SW1 group SW1 / BTST1 / BTST1_C / HIDRV1 / Q101_G / SNB1: the bootstrap rides SW1), or 0.6 mm (IPC-2221B B2, as PV to a
+  power-stage net) when both are charger power-stage nets. Seed S39 (D201 turned back).
+- CHANGED `pad nets` (short audit M1): letter-named pins of discretes (D / G / S, A / K, P / N) are mapped to pad numbers by footprint kind from the
+  datasheet pin tables (pack_checks11.LETTER_PADS); 267 more pads compared. Seeds S40 (Q305 gate / source swapped), S41 (D201 reversed).
+- REMOVED the D-022 alias SL_OUT -> SL_VIN (short audit L1) in checker V11 and generator V18: JP1201 joins the two nets as a part. Seed S42.
+  Found with it: on round 36 the SL_VIN bus ended on JP1201's SL_OUT pad (the alias hid it); round 37's generator routes to the SL_VIN pad.
+- Generator V18: isoA1 / isoA2 / isoP1 X places PINNED to round 36 (109.19 / 129.79 / 81.05); they were computed from each cell's widest free gap,
+  which the H4 tables change. New placement `chgpin` (b01_pin_v8) at (36.4, 81.25), turned 180.

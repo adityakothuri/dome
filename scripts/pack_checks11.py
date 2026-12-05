@@ -48,6 +48,7 @@ import pack_checks9 as c9  # noqa: E402
 import pack_checks10b as c10b  # noqa: E402
 import pv_rule18 as PR  # noqa: E402
 import cluster_check_v11 as cv11  # noqa: E402
+import placement_links as PLK  # noqa: E402
 
 VERSION = "V11"
 QFN_POST = 10.0
@@ -115,18 +116,66 @@ def check_delta_rules(X):
         next((s for s in info if s.startswith("R181")), "-"), "; ".join(s for s in info if s.startswith("hot loop"))))
 
 
+# 5 Dec 2026 (short audit 2026-12-05 M1): the netlist names the pins of discretes by letter (D / G / S, A / K, P / N); `pad nets` skipped those
+# 267 pads, so a swapped FET or diode passed. Letter pins are mapped to pad numbers HERE, by footprint kind, from the datasheet pin tables (not from
+# the module builder's map):
+#   power FETs TDSON-8 / DFN5x6 (SO-8FL) / TDSON-8FL: pads 1-3 S, 4 G, 5 and up (and the tab) D (bsc070n10ls5.md section 2; ntmfs5c670nl.md
+#     section 2 p.1 'pins 1-3 S, 4 G, 5 (tab) D');
+#   SOT-23 FET (NX138BKVL): 1 G, 2 S, 3 D (nx138bk.md section 2, p.2); SOT-23 diode: 1 A, 3 K (bas21.md pin table; the short audit asks the
+#     D203 / D402 / D432 makers' tables at capture);
+#   TO-277A (FSV12100V): pads 1, 2 A, pad 3 (tab) K (fsv12100v.md);
+#   two-pad diodes SMA / SMC / SOD-123 / SOD-123W / SOD-323: pad 1 K, pad 2 A (KiCad Diode_SMD convention, the pin 1 = cathode band; pmeg10010elr.md
+#     Table 2 p.1 'pin 1 = cathode');
+#   polarised capacitors (POLY / C7343): pad 1 +, pad 2 - (KiCad CP_ convention).
+LETTER_PADS = [
+    (("TDSON8", "DFN5x6"), {"S": {"1", "2", "3"}, "G": {"4"}, "D": "rest"}),
+    (("SOT23",), {"G": {"1"}, "S": {"2"}, "D": {"3"}, "A": {"1"}, "K": {"3"}, "B": {"1"}, "E": {"2"}, "C": {"3"}}),
+    (("TO277",), {"A": {"1", "2"}, "K": {"3"}}),
+    (("SMA", "SMC", "SOD123", "SOD323"), {"K": {"1"}, "A": {"2"}}),
+    (("POLY", "C7343", "CP"), {"P": {"1"}, "N": {"2"}}),
+]
+
+
+def letter_map(kind, letters):
+    """{pad number: letter} for a placed part of this footprint kind whose netlist pins are the given letters, or None (kind unknown)."""
+    for kinds, tab in LETTER_PADS:
+        if str(kind).startswith(kinds) and set(letters) <= set(tab):
+            return tab
+    return None
+
+
 def check_pad_nets(X):
     N = fp.intent()["nets"]
+    letters = {}
+    for (r, pin) in N:
+        if not str(pin).isdigit():
+            letters.setdefault(r, set()).add(pin)
     bad = []
-    n = 0
+    n = nl = 0
     for p, q, d in X.pads:
-        key = (q["ref"], str(d["n"]))
-        if key not in N:
+        ref, num = q["ref"], str(d["n"])
+        key = (ref, num)
+        want = None
+        if key in N:
+            want = N[key]
+        elif ref in letters:
+            tab = letter_map(q.get("kind", ""), letters[ref])
+            if tab is None:
+                bad.append("%s (kind %s) has letter pins %s with no pad map in pack_checks11.LETTER_PADS" % (ref, q.get("kind"), "/".join(sorted(letters[ref]))))
+                continue
+            hit = [L for L, nums in tab.items() if nums != "rest" and num in nums and L in letters[ref]]
+            if not hit and num.isdigit() and any(v == "rest" for v in tab.values()):
+                hit = [L for L, v in tab.items() if v == "rest" and L in letters[ref]]
+            if not hit:
+                continue
+            want = N[(ref, hit[0])]
+            nl += 1
+        else:
             continue
         n += 1
-        if (d["net"] or None) != N[key] and fp.NET_ALIAS.get(N[key]) != d["net"]:      # D-022: without the boost SL_OUT is SL_VIN (floorplan_pack.NET_ALIAS)
-            bad.append("%s pin %s is on %s in module %s, the netlist has %s" % (q["ref"], d["n"], d["net"], p.mod if isinstance(p.mod, str) else p.id, N[key]))
-    return ("pad nets", bad, "%d placed pads compared pin by pin with the netlist (state/intent): every net matches (final audit H1)" % n)
+        if (d["net"] or None) != want:
+            bad.append("%s pin %s is on %s in module %s, the netlist has %s" % (ref, num, d["net"], p.mod if isinstance(p.mod, str) else p.id, want))
+    return ("pad nets", sorted(set(bad)), "%d placed pads compared pin by pin with the netlist (state/intent), %d of them letter-named pins of discretes mapped by footprint kind (short audit M1): every net matches" % (n, nl))
 
 
 KIND_RULES = [(r"B\d+PS-VH", "JSTVH"), (r"39-30-10\d\d|5569-|39-29-", "MINIFIT"), (r"43045-", "MICROFIT"), (r"SM\d+B-GHS|BM\d+B-GHS", "GH_")]
@@ -152,6 +201,38 @@ def check_part_kinds(X):
                     bad.append("%s is '%s' in the netlist but carries footprint kind %s in module %s (%s family wanted)" % (q["ref"], pn, q.get("kind"), p.id, fam))
                 break
     return ("part kinds", bad, "%d connector parts: footprint kind matches the netlist part family (JST VH, Mini-Fit, Micro-Fit, GH)" % n)
+
+
+def check_part_links(X):
+    """Round 37 (placement-reasonableness audit H5, mega prompt 19.2): every part's nearest same-net pad in its own module within its class limit
+    (scripts/placement_links.py): decoupling 2.0 mm to its IC pin, SRP / SRN / ACP / ACN pin caps 3.0 mm, programming / strap / gate parts 6.0 mm, power
+    gate-drive paths 15 mm in total, every other part max(5 mm, 3 x its module's median link). Nothing is waived; the list is the work left."""
+    fails, info, rows = PLK.judge(PLK.from_ctx(X))
+    n = len(rows)
+    return ("part links", fails, "%d parts judged by class (decoupling 2.0, pin caps 3.0, programming / strap / gate 6.0, gate drive 15 total, others 5 mm or 3 x module median); %s" % (n, info[0]))
+
+
+RAT_LOG = os.path.join(fp.ROOT, "state", "placement", "ratsnest_log.json")
+
+
+def ratsnest_line(X, path):
+    """Mega prompt 19.3: total ratsnest length and crossing count, logged after every placement step with the previous value (state/placement/
+    ratsnest_log.json, one row per layout hash). Logged, not judged."""
+    tot, cr, ne = PLK.ratsnest(PLK.from_ctx(X))
+    h = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    try:
+        log = json.load(open(RAT_LOG))
+    except (OSError, ValueError):
+        log = []
+    prev = next((r for r in reversed(log) if r["sha256"] != h), None)
+    if not any(r["sha256"] == h for r in log):
+        log.append(dict(layout=os.path.relpath(os.path.abspath(path), fp.ROOT), sha256=h, total_mm=tot, crossings=cr, edges=ne))
+        try:
+            json.dump(log, open(RAT_LOG, "w"), indent=1)
+        except OSError:
+            pass
+    pv = (" (previous %s: %.0f mm, %d crossings)" % (prev["sha256"][:8], prev["total_mm"], prev["crossings"])) if prev else ""
+    return "%-11s %-5s total %.0f mm over %d tree edges (minimum spanning tree per net, GND excluded), %d crossings between nets%s (mega prompt 19.3)" % ("ratsnest", "LOG", tot, ne, cr, pv)
 
 
 def check_qfn_post(X):
@@ -262,9 +343,18 @@ def install_joined_runs():
 _DONE = {}
 
 
+def _no_alias(dropped=None):
+    """5 Dec 2026 (short audit 2026-12-05 L1): the D-022 alias SL_OUT -> SL_VIN is stale (JP1201 joins the two nets as a part: pad 1 SL_VIN, pad 2
+    SL_OUT, B12_starlink.yaml); with it the checks read JP1201 as a short. Every pad keeps its netlist net now."""
+    fp.NET_ALIAS = {}
+    return fp.NET_ALIAS
+
+
 def install():
     if _DONE:
         return
+    fp.scope_alias = _no_alias
+    fp.NET_ALIAS = {}
     install_joined_runs()
     import outline as _ol      # round 36: plug room of the JST VH (J1201): the VHR-2N housing 13.3 mm long (jst_vh.pdf p.2, N type) wholly ahead of
     _ol.PLUG_ROOM.setdefault("JSTVH", 13.3 + 12.7)      # the face (no insertion overlap counted: conservative) + the 12.7 mm wire allowance of the Mini-Fit row (connectors.md section 13)
@@ -282,7 +372,7 @@ def install():
         X = c9._ST.get("X") or c5.LAST_CTX
         lines = buf.getvalue().splitlines()
         new = []
-        for fn in (check_pad_nets, check_part_kinds, check_delta_rules, check_qfn_post, check_lid_mlcc, check_fiducials, check_panel):
+        for fn in (check_pad_nets, check_part_kinds, check_delta_rules, check_part_links, check_qfn_post, check_lid_mlcc, check_fiducials, check_panel):
             nm, bad, okm = fn(X)
             txt = ("; ".join(bad[:fp.MAXBAD]) + (" (+%d more)" % (len(bad) - fp.MAXBAD) if len(bad) > fp.MAXBAD else "")) if bad else okm
             new.append((nm, bad, "%-11s %-5s %s" % (nm, "PASS" if not bad else "FAIL", txt)))
@@ -301,6 +391,7 @@ def install():
             out.append(ln)
         if not any(ln.startswith("pv spacing ") for ln in lines):
             out += [t[2] for t in new]
+        out.append(ratsnest_line(X, path))
         print("\n".join(out))
         return not fails, dict(row, ok=not fails, fails=fails)
     fp.check = check

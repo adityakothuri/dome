@@ -21,7 +21,7 @@ NAMES = {
     "bar": "Bank bar: shunt, monitor", "switch": "Starlink switch", "conn_starlink": "J1201 Starlink out",
     "conn_dockR": "J401 dock R", "conn_battery": "J301 battery A1", "conn_battery2": "J321 battery A2", "conn_dockL": "J431 dock L",
     "conn_pi": "J1001 Pi harness", "pi": "Pi 5 V buck", "pisig": "Pi signal cluster", "audiomoth": "AudioMoth port", "button": "Panel button",
-    "sht": "Humidity sensor",
+    "sht": "Humidity sensor", "chgpin": "Charger pins", "pvret": "pvret",
 }
 FILL = {"conn": "#f4c7c3", "in": "#f7d9a8", "iso": "#d9d2f0", "bar": "#c9b8ef", "charger": "#f6d0d6", "pv": "#f3e0b5", "pi": "#cfe8d8",
         "switch": "#f9d7ea", "rail": "#f2e3c4", "other": "#e6eef6"}
@@ -126,7 +126,7 @@ def main():
     # legend
     ly = CH - 70
     o.append('<text x="%d" y="%d" font-size="15">Bus strips: <tspan fill="%s" font-weight="bold">top copper</tspan>, <tspan fill="%s" font-weight="bold">bottom copper</tspan>, <tspan fill="%s" font-weight="bold">inner 2</tspan> (1 A or more; ground returns not drawn). Circles: screw posts (orange = moved from the envelope position); dashed green: board rests.</text>' % (M, ly, LAYER["top"], LAYER["bottom"], LAYER["inner"]))
-    o.append('<text x="%d" y="%d" font-size="15">Red arrows: plug direction at each board connector. Source: %s; check: scripts/floorplan_pack_v9.py (out/V16b_D84_check.txt for V16b).</text>' % (M, ly + 24, os.path.relpath(src, fp.ROOT) if hasattr(fp, "ROOT") else src))
+    o.append('<text x="%d" y="%d" font-size="15">Red arrows: plug direction at each board connector. Source: %s; check: scripts/floorplan_pack_v11.py (out/%s_check.txt).</text>' % (M, ly + 24, os.path.relpath(src, fp.ROOT) if hasattr(fp, "ROOT") else src, os.path.basename(src).replace("layout_", "").replace(".json", "")))
     o.append("</svg>")
     open(dst, "w").write("\n".join(o))
     print("wrote %s (%d x %d px, content height %d px: crop the PNG to %.4f of its height)" % (dst, W, H, CH, CH / H))
