@@ -20,7 +20,7 @@ returns, balance, pv spacing, qfn post, lid mlcc, fiducials, panel PASS. Module 
 | Outline | V8 | **V9**: Yb D-52 / D-62.32 cut edges at D-60 / D-70.32 (Xb 20..68.5) | charger 50.5 mm deep (D-063 second ceramic row) |
 | Post S4 | (40, 86.25), round 30 proposed (44.9, 86.25) | **(80.8, 86.25)** | critic H4: U101 37 mm from the clamp (was 1.7 / 6.6 mm). The lid notch (Xb 0..35.4) leaves no room left of U101 |
 | Posts S3, S13, S8, S9 | as V17 | unchanged | 5 posts (owner: 5 to 8) |
-| Rest R5 | (21.9, 73.8) | (22.4, 72.3) | plate-model target, filters |
+| Rest R5 | (21.9, 73.8) | (20.4, 74.3) (d9b572a) | plate-model target, filters |
 | Rest R6 | none committed | (171.34, 77.7) under the panel-button header | J1701 push 1.19 mm without it |
 | Lid steps (3.5 mm) | covered the ceramics | **cut back off every MLCC**: buck Xb 10.11..30.11 / Yb 53.84..61.99, boost Xb 46.23..66.19 / Yb 53.84..61.99 | critic M6 |
 | TS comparator strip | Xb 48.4 | Xb 44.5 | room for S4 |
@@ -44,7 +44,7 @@ Plate model (`screw rule`): lid worst 0.19 mm, 85 N fixed 0.34 mm, largest conne
 | M5 flow | **open**: Pi chains 0.86 to 1.05 W against 0.78 / 0.91 W budgets (owner ruling on D-023) | `flow` |
 | M6 MLCC under steps | **closed** | `lid mlcc` |
 | M7 names / hashes | **closed** | first line of every check output |
-| M8 fiducials / rails | **closed on paper**: 3 fiducials (-12, -34), (174, 63), (161, -56); 5 mm rail frame, 20 tabs 2.5 mm from every body; JLC DFM check owed before Gate 2 | `fiducials`, `panel` |
+| M8 fiducials / rails | **closed on paper**: 3 fiducials (-18, -6), (186, -3), (93, 65) (d9b572a); 5 mm rail frame, 20 tabs 2.5 mm from every body; JLC DFM check owed before Gate 2 | `fiducials`, `panel` |
 | L1 Starlink figure, L3 thermal | not touched (SPEC / calcs owner) | - |
 | L2 quiet lane by D104 | `quiet lanes` PASS on V18 | check |
 | L4 stale modules | closed: b12_switch_v8 placed, R1203 gone, coverage 435 / 435 | `coverage` |

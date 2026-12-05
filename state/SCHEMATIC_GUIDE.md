@@ -209,6 +209,11 @@ Adi AND a qualified human hardware engineer sign Gate 2.
 - **TP202 is PV−, NOT GND.** The note says so, and the silkscreen will too.
 - **Starlink DEN:** driven through the D1205 / C1212 / R1213 peak-hold from IN (D-068). It is not a Pi GPIO.
 - **DNP parts** stay in the schematic as DNP: R139, C136, R137, C134, D103, D104, the JPxx options, and the others marked `dnp` in the intent.
+- **Diode and FET pin maps** (short audit 5 Dec, M1: the floorplan pad-net check skips letter-named pins):
+  - Map A/K, D/G/S and P/N to pad numbers explicitly, from the datasheet, for every diode, FET and polarised capacitor.
+  - TO-277 diodes D103, D104, D107, D207, and SOT-23 diodes D203, D402, D432: check that pad 3 is K against their datasheets before placing them.
+  - SMC TVS parts have pad 1 = K.
+  - TDSON FETs: 1–3 S, 4 G, 5–8 D.
 - **Exceptions:** anything on the PLAN exceptions list gets its exception number in the sheet note, for example "exception 19: negative common-mode surge, VAC / ACP / ACN to −0.57 V at 100 A".
 
 ---
