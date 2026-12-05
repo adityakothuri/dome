@@ -6,7 +6,7 @@ out = sys.argv[2]
 
 GROUPS = {
     "solar": ["conn_pv", "pv", "pvret"],
-    "charger": ["charger", "ovp", "rail", "ts2"],
+    "charger": ["charger", "ovp", "rail", "ts2", "chgpin"],
     "packs": ["inP1", "in1", "in2", "inP2", "isoP1", "isoA1", "isoA2", "isoP2", "conn_dockR", "conn_battery", "conn_battery2", "conn_dockL", "ntcP1", "ntc1", "ntc2", "ntcP2"],
     "bank": ["bar", "adc"],
     "starlink": ["switch", "conn_starlink"],
