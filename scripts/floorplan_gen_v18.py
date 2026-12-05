@@ -108,6 +108,7 @@ def add_panel(g):
 
 G.POST_MOVES.clear()      # round 32: S4's move is now in outline V9 itself (25, D-3.5), critic H4; no generator-side post moves
 G.T["TSX"] = 44.5      # round 32: the TS comparator strip 3.9 mm left (S4 now right of it, at Xb 80.8)
+G.T["VPK"] = None      # round 32b: tried J_VPK at (156, -5) and (150.25, -10): the split pieces overlap (`corridors` counts 11.8 A in the shared rect) or the chain walk loses the bus; off until the checker follows split pieces. Was: J_VPK at the corner where the bottom run turns into the left leg, the Pi load bus's bottom run split there (flow)
 G.T["PVX"] = 3.4      # round 32: the PV module 0.45 mm further in (it grew with D205 / D206 / D207; V17 left it 0.40 mm past the edge rule, `inside`)
 
 

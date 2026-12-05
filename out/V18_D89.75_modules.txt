@@ -1,5 +1,5 @@
 module checker V11 (scripts/cluster_check_v11.py: V10 + scoped PV rule, delta proximity rules, pad-based hot loops, two-sided Kelvin)
-layout: state/placement/layout_V18_D89.75.json  sha256 9cfd8971804a3ad515b1e5b5fbdd60b2ccba080e64da2a325fd3299035c6d09b
+layout: state/placement/layout_V18_D89.75.json  sha256 a1e5ac700b4f3dfbec3cad84f8e0c2a3f97f3a8f39889097342127ef89384e03
 module checker V10 on state/placement/layout_V18_D89.75.json (31 placements, 24 module files; per-module tests: scripts/cluster_check.py check_module)
 module               parts     w mm     h mm     area   cy sum  fill  max h  ovl  dec  worst  est  over 9.0 mm
 b04_in                   3     20.3     14.2      288      220   76%   15.0    0    0   0.00    0  F401(15.0)
@@ -64,7 +64,7 @@ measured (not judged unless a FAIL line says so):
   b01_charger_a_v8: R181 to U101 pin 9: 0.67 mm
   b01_charger_a_v8: D110 (CHG_VACP pad) to U101 pin(s) 32/33: 3.21 mm
   b01_charger_a_v8: D111 (CHG_ACP pad) to U101 pin(s) 30: 5.76 mm
-  b01_charger_a_v8: D112 (CHG_ACN pad) to U101 pin(s) 29: 5.16 mm
+  b01_charger_a_v8: D112 (CHG_ACN pad) to U101 pin(s) 29: 5.41 mm
   b01_charger_a_v8: C156 to the Q101 drain / Q102 source pads: 6.56 mm
   b01_charger_a_v8: C157 to the Q101 drain / Q102 source pads: 6.56 mm
   b01_charger_a_v8: C158 to the Q101 drain / Q102 source pads: 6.56 mm
@@ -93,12 +93,5 @@ measured (not judged unless a FAIL line says so):
 
 coverage: 435 intent components, 435 placed references
 
-FAIL (8)
-  - b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': the route crosses Q105 pad 1 (CHG_VABS)
-  - b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': the route crosses Q105 pad 2 (GND)
-  - b01_charger_a_v8: D110 is 3.21 mm from U101 pin(s) 32/33, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2)
-  - b01_charger_a_v8: D111 is 5.76 mm from U101 pin(s) 30, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2)
-  - b01_charger_a_v8: D112 is 5.16 mm from U101 pin(s) 29, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2)
-  - b01_charger_a_v8: D111 / D112 not symmetric: turns 180 / 180, pin distances 5.76 / 5.16 mm (same turn and within 0.5 mm asked, NEW_PARTS_D073.md)
-  - b01_charger_a_v8: pv spacing: R139.1 (PV_POS) is 0.76 mm from TP104.1 (CHG_OUT), 1.0 mm needed (D-054 scoped, pv_rule18)
+FAIL (1)
   - b02_pv_v8: D205 GND pad to Q201's source is 8.12 mm, 5.0 mm allowed (NEW_PARTS_D061.md, critic M1)

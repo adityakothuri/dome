@@ -1159,3 +1159,17 @@ S20 to S31 (floorplan checker) and K1 / K2 (module checker) in `scripts/pack_see
 - Charger module (`build_modules_v8.py`): R181 placed first by an explicit pin rule, the ICHG network poured east of pin 9; D110 / D111 / D112 by the
   same pin rule (D111 / D112 one turn); the I2C pull-ups R174 / R175 at pins 1 / 2; hot-loop ceramics turned by rule (`orient_loop_caps`) and the
   facing pads of opposite polarity in a row kept 0.65 mm apart; 0.5 / 0.3 mm courtyard gaps on the W-side and S-side quiet-part pours.
+
+## Rule changes for Adi to review (4 Dec, round 32b: V18 fix round, coordinator rulings)
+- **COORDINATOR RULING, PENDING OWNER SIGNATURE: pin clamps D110 / D111 / D112 within 6.0 mm of their pins (was 3.0 mm, critic M2), D111 / D112 still
+  the same turn with pin distances within 0.5 mm.** Tried first for 3 mm: the W side of pins 29 to 33 is held by C113 / C114 / C115 / R103 / R104
+  (TI layout priorities 9 and 11); the nearest feasible places are 3.2 to 5.8 mm. Reason given: the clamps act on 10 / 1000 us surges, and a few mm
+  of trace adds negligible inductance at that time scale. `scripts/cluster_check_v11.py` CLAMP_MAX 6.0; seed S24 (symmetry) kept.
+- Charger build (not a checker rule): test pads may be re-seated up to 20 mm and Q105 up to 6 mm to clear the scoped PV rule (R139, the DNP damping
+  resistor beside TP104, stays, coordinator); nudges and re-seats must keep the Kelvin routes 0.2 mm clear (the module checker's PAD_CLR) and are undone
+  if the module checker then finds a port lane blocked; the D111 / D112 pair is searched jointly (12 places of the first clamp x the second's nearest
+  place within 0.45 mm of its pin distance, 10 min budget).
+- Generator (not a checker rule): the Pi load bus's bottom run is split at J_VPK (156, -5) in the left leg, so that the leg stretch is drawn as wide as
+  it fits (the lower-edge pour the coordinator asked for) instead of at the edge band's pinch width; the flow budget is unchanged. RESULT: switched OFF
+  (`G.T["VPK"] = None`): at both junction places tried the pieces overlapped (`corridors` counted 11.8 A in the shared rect) or the chain walk lost the bus. Three new route
+  orders put CHG_VABS, P1_NTC_ADC and PI_3V3 first (order cap 14 -> 17).

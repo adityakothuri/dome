@@ -85,7 +85,7 @@ OUTLINE = "state/placement/outline_V9.json"      # round 31: V8 with the lower-r
 T = {      # tunables of this arrangement (mm)
     "FY": 25.5, "CYC": 40.45, "P1F": 75.15, "A1F": 108.34, "P2H": 140.6, "SLX": 78.95, "BX": 101.85, "SWX": 98.61, "SWY": None, "SWR": 0, "S13X": 105.09, "S13Y": 29.5, "P1H": 71.55, "P2Y": 40.25,
     "RLX": None, "RLY": None, "RLR": 180, "S11X": 66.3, "S11Y": 33.0, "S5X": 122.75, "S5Y": 91.75, "S1X": 179.7, "S1Y": 44.5, "S12X": 186.6, "S12Y": -8.0, "PBX": 166.0, "AMX": 147.75, "AMY": -11.9,
-    "A1X": None, "A2X": None, "P1X": None, "GAP2": 3.2, "CYG": 0.3, "BYG": 0.0, "JAX": 131.1, "JPX": 155.3, "JY": 40.0, "N1X": 120.59, "N1Y": 8.25, "BTY": None, "BTX": 154.5, "BTR": 0, "TSX": 48.4, "TSY": 0.25, "ADX": 112.0, "ADY": None, "ADR": 0, "PSX": 166.25, "PSY": -46.2, "IN2DY": 0.75, "A2DY": 0.5, "P1BX": 78.1, "A1BX": 128.0, "RBX": 103.0, "P2BX": 155.0, "A2TX": 131.125, "A2TY": 63.5, "A1SX": 129.25, "A2SX": 133.0, "W_CHB": 8.0, "W_PV_POS": 7.75, "W_P": 6.75, "W_SL": 8.0, "W_SLV": 9.0, "W_PI": 5.0, "VPX": 188.0, "VPY": -10.5, "VPAX": 107.3, "VPAY": 2.25, "VSLX": 102.4, "VPIX": 107.3, "VPIXW": 106.9, "VPMY": 44.0, "W_RET": 10.0, "W_CHG": 12.0, "VPB": 0, "NP1X": 58.4, "NP1Y": None, "ORD": 1, "LTOP": 1, "R5X": 22.4, "R5Y": 72.8, "BTG": 0.45,
+    "A1X": None, "A2X": None, "P1X": None, "VPK": None, "GAP2": 3.2, "CYG": 0.3, "BYG": 0.0, "JAX": 131.1, "JPX": 155.3, "JY": 40.0, "N1X": 120.59, "N1Y": 8.25, "BTY": None, "BTX": 154.5, "BTR": 0, "TSX": 48.4, "TSY": 0.25, "ADX": 112.0, "ADY": None, "ADR": 0, "PSX": 166.25, "PSY": -46.2, "IN2DY": 0.75, "A2DY": 0.5, "P1BX": 78.1, "A1BX": 128.0, "RBX": 103.0, "P2BX": 155.0, "A2TX": 131.125, "A2TY": 63.5, "A1SX": 129.25, "A2SX": 133.0, "W_CHB": 8.0, "W_PV_POS": 7.75, "W_P": 6.75, "W_SL": 8.0, "W_SLV": 9.0, "W_PI": 5.0, "VPX": 188.0, "VPY": -10.5, "VPAX": 107.3, "VPAY": 2.25, "VSLX": 102.4, "VPIX": 107.3, "VPIXW": 106.9, "VPMY": 44.0, "W_RET": 10.0, "W_CHG": 12.0, "VPB": 0, "NP1X": 58.4, "NP1Y": None, "ORD": 1, "LTOP": 1, "R5X": 22.4, "R5Y": 72.8, "BTG": 0.45,
 }
 for k_ in list(T):
     if "--" + k_ in sys.argv:
@@ -609,14 +609,23 @@ def buses(g):
     # start junction J_VPA lifted to the strip's centre line (V16b pinned it at Yb 2.25, so nothing over 2.5 mm could start there); the top feed is then
     # two pieces: wide down the dock R / A1 gap to J_VPM just above the front ends, 2.0 mm through the passage and the pocket column to J_VPA.
     vpb = None
+    if T.get("VPK"):      # round 32b (V18, coordinator: flow budget): the bottom run in two pieces at J_VPK inside the left leg; the leg stretch
+        g.L["junctions"]["J_VPK"] = list(T["VPK"])      # (the part with room) drawn after the edge-band piece, as wide as fits, the pinch width only where the pinch is
     for w_ in (6.0, 5.5, 5.0, 4.5, 4.0, 3.5, 3.0, 2.75, 2.5, 2.25, 2.0):
         g.L["junctions"]["J_VPA"] = [T["VPAX"], round(0.75 + w_ / 2, 2)]
         n0 = len(g.L["unrouted"])
-        vpb = R("VLOAD_PI_B", "VBAT_SYS", "bottom", PI_A, dict(junction="J_VPA"), dict(junction="J_VPI"), width=w_,
+        vpb = R("VLOAD_PI_B", "VBAT_SYS", "bottom", PI_A, dict(junction="J_VPA"), dict(junction="J_VPK" if T.get("VPK") else "J_VPI"), width=w_,
                 why="Pi load bus on the bottom along the lower edge (under the header courtyards) to the leg, %.2f mm (round 30: widest that fits, start junction on its centre line)" % w_)
         if vpb:
             break
         del g.L["unrouted"][n0:]
+    if T.get("VPK") and vpb:
+        for w2 in (9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.5, 3.0, 2.5):
+            n0 = len(g.L["unrouted"])
+            if R("VLOAD_PI_B2", "VBAT_SYS", "bottom", PI_A, dict(junction="J_VPK"), dict(junction="J_VPI"), width=w2, same_ok=("VLOAD_PI_B",),
+                 why="Pi load bus on the bottom through the left leg, %.2f mm (round 32b: the leg stretch as wide as fits; the lower-edge pour of the plan)" % w2):
+                break
+            del g.L["unrouted"][n0:]
     g.L["junctions"]["J_VPM"] = [T["VPIX"], T["VPMY"]]
     first("VLOAD_PI", "VBAT_SYS", PI_A, vload, dict(junction="J_VPM"),
           [("top", w_, None, "Pi load bus (VBAT_SYS branch, 5.9 A) from the bar's load exit down the dock R / A1 gap to J_VPM above the front ends, top, %.2f mm (round 30: wide where the gap allows)" % w_) for w_ in (4.5, 4.0, 3.5, 3.0, 2.5, 2.0)],
@@ -838,7 +847,7 @@ def buses(g):
     best, tried = None, []
     orders = [list(o) for o in ORDERS]
     k = 0
-    while k < len(orders) and k < 14:
+    while k < len(orders) and k < 17:      # round 32b: 14 -> 17 (three new orders in front)
         for kk in keys:
             g.L[kk] = copy.deepcopy(snap[kk])
         for step in orders[k]:
@@ -1031,6 +1040,10 @@ HUB_I2C = ("bar", "charger", "adc", "pisig")
 
 PRIO_LANES = ("CHG_VABS", "P2_NTC_ADC", "SL_IMON", "P1_NTC_ADC", "CHG_TS2_LEAD")
 ORDERS = (      # round 28: the orders tried for the small rails and the signal lanes (the remaining lanes are always drawn last)
+    # round 32b (V18): the three V18 left undrawn (CHG_VABS charger > Pi harness, P1_NTC_ADC, PI_3V3 from the switch) first, in three orders
+    (("lanes", ("CHG_VABS", "P1_NTC_ADC")), ("rails", ("PI_3V3",)), ("lanes", ("SL_IMON", "CHG_TS2_LEAD")), ("rails", None), ("lanes", PRIO_LANES)),
+    (("rails", ("PI_3V3",)), ("lanes", ("CHG_VABS", "P1_NTC_ADC")), ("lanes", ("SL_IMON", "CHG_TS2_LEAD")), ("rails", None), ("lanes", PRIO_LANES)),
+    (("lanes", ("SL_IMON", "CHG_TS2_LEAD")), ("lanes", ("CHG_VABS", "P1_NTC_ADC")), ("rails", ("PI_3V3",)), ("lanes", ("CHG_VABS", "P2_NTC_ADC")), ("rails", None), ("lanes", PRIO_LANES)),
     (("rails", None), ("lanes", PRIO_LANES)),
     (("lanes", ("CHG_VABS", "P2_NTC_ADC")), ("rails", None), ("lanes", PRIO_LANES)),
     (("lanes", PRIO_LANES), ("rails", None)),

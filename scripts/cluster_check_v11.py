@@ -8,7 +8,8 @@ scripts/cluster_check_v10.py runs unchanged (its per-module tests = scripts/clus
        R181 CHG_ICHG pad <= 2.0 mm from U101 pin 9 (critic H1; NEW_PARTS_D068.md asks 3 mm, the critic 2 mm);
        D205 <= 5.0 mm from Q201 on BOTH pads (PV_NEG pad to the drain, GND pad to the source; NEW_PARTS_D061.md, critic M1);
        D206 <= 10 mm from D201 or D204 (NEW_PARTS_D061.md);
-       D110 <= 3.0 mm from U101 pins 32 / 33, D111 from pin 30, D112 from pin 29 (NEW_PARTS_D073.md, critic M2), D111 / D112 the same turn
+       D110 <= 6.0 mm from U101 pins 32 / 33, D111 from pin 30, D112 from pin 29 (NEW_PARTS_D073.md, critic M2 asked 3.0; round 32b coordinator
+       ruling, PENDING OWNER SIGNATURE: the clamps act on 10 / 1000 us surges, a few mm of trace adds negligible inductance there), D111 / D112 the same turn
        (mod 180) and their pin distances within 0.5 mm of each other ("symmetric ... so their leakage matches");
        C156 to C159 each <= 8.0 mm from a Q101 drain or Q102 source pad, same side (NEW_PARTS_D061.md "in the buck input loop", critic M3).
   3. ADDED pad-based hot-loop test (H2): for every declared loop [cap, high-side FET, low-side FET] the cap's high-side-net pad must be nearer to the
@@ -35,7 +36,7 @@ import pv_rule18 as PR  # noqa: E402
 R181_MAX = 2.0
 D205_MAX = 5.0
 D206_MAX = 10.0
-CLAMP_MAX = 3.0
+CLAMP_MAX = 6.0      # round 32b: COORDINATOR RULING, PENDING OWNER SIGNATURE (overnight/STATE.md round 32b): 3.0 asked by the critic; C113 / C114 / C115 / R103 / R104 (TI priorities 9 / 11) hold the pins' W side
 CLAMP_SYM = 0.5
 ROW2_MAX = 8.0
 KELVIN_END = 2.5

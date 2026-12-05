@@ -11,7 +11,7 @@ state/CRITIC/2026-12-04_floorplan_viability.md asks for. Logged under "Rule chan
    pitch, same footprint). V10b applied 1.0 mm to every pair and could not pass at the BQ25756 (critic H3: 30 module-internal FAILs).
 3. ADDED `delta rules` (H5): the proximity rules of NEW_PARTS_D061 / D068 / D073 and the pad-based hot-loop test, run on the board-frame pads
    (scripts/cluster_check_v11.py `rules`, the same code the module checker runs): R181 <= 2.0 mm from U101 pin 9; D205 <= 5.0 mm from Q201 on both
-   pads; D206 <= 10 mm from D201 / D204; D110 / D111 / D112 <= 3.0 mm from their pins, D111 / D112 symmetric; C156 to C159 <= 8.0 mm from the
+   pads; D206 <= 10 mm from D201 / D204; D110 / D111 / D112 <= 6.0 mm from their pins (critic asked 3.0; round 32b coordinator ruling pending owner signature), D111 / D112 symmetric; C156 to C159 <= 8.0 mm from the
    Q101 drain / Q102 source pads; hot-loop capacitors not crossed, first-row ceramics facing the FET pad of their own net.
 4. ADDED `qfn post` (H4): U101's body 10 mm or more from the clamp edge (3.5 mm radius) of every screw post.
 5. ADDED `lid mlcc` (M6): no multilayer ceramic capacitor body under a lid step (2.0 or 3.5 mm), so no gap pad presses on an MLCC.

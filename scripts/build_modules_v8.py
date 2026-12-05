@@ -62,12 +62,15 @@ def module_fails(m):
         for r, c in M.intent().items():
             _IV[r] = c.get("value") or c.get("part")
     old = M.MOD_DIR
+    keep_ = {k: copy.deepcopy(getattr(m, k)) for k in ("kelv", "lids") if hasattr(m, k)}      # round 32b: build() shifts these in place (modlib)
     with tempfile.TemporaryDirectory() as td:
         M.MOD_DIR = td
         try:
             out = m.build()
         finally:
             M.MOD_DIR = old
+            for k, v in keep_.items():
+                setattr(m, k, v)
     return CC.check_module(out, _IV)[0]
 
 NL = "netlist D-046..D-060 (HEAD ef9746b)"
@@ -230,7 +233,7 @@ def cheap_ok(m, mv):
         net_ok = {n for n, _ in pads_abs(m, k["shunt"])} if k["shunt"] in m.parts else set()
         for a, b in zip(k["route"], k["route"][1:]):
             r = (min(a[0], b[0]) - k["width"] / 2, min(a[1], b[1]) - k["width"] / 2, max(a[0], b[0]) + k["width"] / 2, max(a[1], b[1]) + k["width"] / 2)
-            if any(n not in net_ok and _gap(r, q) < 1e-6 for n, q in P):
+            if any(n not in net_ok and _gap(r, q) < CC.PAD_CLR + 0.05 for n, q in P):      # round 32: the module checker's pad clearance, not touch
                 return False
     for d in m.dec:
         if mv not in (d["cap"], d["ic"]) or d["cap"] not in m.parts or d["ic"] not in m.parts:
@@ -675,7 +678,7 @@ def _pin_gap(m, ref, net, pins):
     return min(_gap(a, b) for a in mine for b in upins)
 
 
-def _best_at_pin(m, ref, net, pins, box, rots, R=10.0, step=0.25):
+def _best_at_pin(m, ref, net, pins, box, rots, R=10.0, step=0.25, band=None):
     """Closest free place (any of `rots`) for `ref` in `box`: the one whose `net` pad is nearest to U101 `pins` (pad edge to pad edge)."""
     pxy = [pad_at(m, "U101", k) for k in pins]
     cx, cy = sum(t[0] for t in pxy) / len(pxy), sum(t[1] for t in pxy) / len(pxy)
@@ -689,6 +692,8 @@ def _best_at_pin(m, ref, net, pins, box, rots, R=10.0, step=0.25):
                 if rc is None or rc[0] < box[0] - 1e-6 or rc[1] < box[1] - 1e-6 or rc[2] > box[2] + 1e-6 or rc[3] > box[3] + 1e-6:
                     continue
                 g = _pin_gap(m, ref, net, pins)
+                if band and not (band[0] <= g <= band[1]):
+                    continue
                 if best is not None and g >= best[0] - 1e-9:
                     continue
                 if pv_pairs(m, only=ref):
@@ -696,6 +701,32 @@ def _best_at_pin(m, ref, net, pins, box, rots, R=10.0, step=0.25):
                 if best is None or g < best[0] - 1e-9:
                     best = (g, x, y, rot)
     return best
+
+
+def _cands_at_pin(m, ref, net, pins, box, rot, k, R=10.0, step=0.25):
+    """The k nearest feasible places (pin distance, x, y) of `ref` at turn `rot`, at least 1 mm apart from each other."""
+    pxy = [pad_at(m, "U101", q) for q in pins]
+    cx, cy = sum(t[0] for t in pxy) / len(pxy), sum(t[1] for t in pxy) / len(pxy)
+    n = int(R / step)
+    allc = []
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            x, y = cx + i * step, cy + j * step
+            rc = _free_at(m, ref, x, y, rot)
+            if rc is None or rc[0] < box[0] - 1e-6 or rc[1] < box[1] - 1e-6 or rc[2] > box[2] + 1e-6 or rc[3] > box[3] + 1e-6:
+                continue
+            allc.append((_pin_gap(m, ref, net, pins), x, y))
+    allc.sort()
+    out = []
+    for g, x, y in allc:
+        if len(out) >= k:
+            break
+        m.parts[ref].update(x=x, y=y, rot=rot)
+        if pv_pairs(m, only=ref):
+            continue
+        if all(math.hypot(x - a, y - b) >= 1.0 for _, a, b in out):
+            out.append((g, x, y))
+    return out
 
 
 def clamps_at_pins(m, box, singles, pair):
@@ -710,27 +741,30 @@ def clamps_at_pins(m, box, singles, pair):
         m.parts[ref].update(x=b[1], y=b[2], rot=b[3], why="round 32 (V18, M2): pin clamp at U101 pin(s) %s, cathode %.2f mm from the pin (explicit rule: nearest free place, cathode toward the pin)" % ("/".join(map(str, pins)), b[0]))
     if not pair:
         return
+    # round 32b (coordinator ruling): the pair jointly. For each turn, the first clamp's 12 nearest feasible places (1 mm apart or more) are tried, and
+    # for each the second clamp's nearest place with its pin distance within 0.45 mm of the first's; the pair with the smaller larger distance wins.
     best = None
-    for rot in (0, 90, 180, 270):
-        placed = []
-        for i_, (ref, net, pins) in enumerate(pair):
-            if ref in m.parts:
+    t0 = time.time()
+    for order in (pair, pair[::-1]):
+        for rot in (0, 90, 180, 270):
+            for i_, (ref, net, pins) in enumerate(order):
+                if ref in m.parts:
+                    m.parts[ref].update(x=-100.0 - 10 * i_, y=-100.0, rot=0)
+                else:
+                    m.at(ref, -100.0 - 10 * i_, -100.0, 0, "")
+            (r1, n1, p1), (r2, n2, p2) = order
+            c1 = _cands_at_pin(m, r1, n1, p1, box, rot, 12)
+            for g1, x1, y1 in c1:
+                if time.time() - t0 > 600:
+                    break
+                m.parts[r1].update(x=x1, y=y1, rot=rot)
+                b = _best_at_pin(m, r2, n2, p2, box, (rot,), band=(g1 - 0.45, g1 + 0.45))
+                if b is not None:
+                    sc = (max(g1, b[0]), abs(g1 - b[0]))
+                    if best is None or sc < best[0]:
+                        best = (sc, [(r1, (g1, x1, y1, rot)), (r2, b)])
+            for i_, (ref, net, pins) in enumerate(order):
                 m.parts[ref].update(x=-100.0 - 10 * i_, y=-100.0, rot=0)
-            else:
-                m.at(ref, -100.0 - 10 * i_, -100.0, 0, "")
-        ok = True
-        for ref, net, pins in pair:
-            b = _best_at_pin(m, ref, net, pins, box, (rot,))
-            if b is None:
-                ok = False
-                break
-            m.parts[ref].update(x=b[1], y=b[2], rot=b[3])
-            placed.append((ref, b))
-        if ok:
-            gs = [b[0] for _, b in placed]
-            sc = (max(gs), abs(gs[0] - gs[1]))
-            if best is None or sc < best[0]:
-                best = (sc, list(placed))
     if best is None:
         raise ValueError("no free place for the clamp pair %s" % [t[0] for t in pair])
     for ref, b in best[1]:
@@ -739,6 +773,61 @@ def clamps_at_pins(m, box, singles, pair):
 
 
 RELOC_R = 3.0
+RELOC_PART = {"Q105": 10.0}      # round 32b: the FB-divider switch (priority 10, a quiet-side logic part) beside the DNP D103 (CHG_SW1)
+RELOC_TP = 20.0      # round 32b: test pads (TP104 beside the DNP R139) may be re-seated within 20 mm (nearest free place first); R139 itself stays (coordinator)
+
+
+def clear_port_lanes(m, R=8.0):
+    """Round 32b: a part whose courtyard stands in a port's lane (module checker `port ... blocked by`) is re-seated, nearest free place within R mm
+    that keeps out of every port lane, keeps the scoped PV rule and the Kelvin routes (cheap_ok)."""
+    keep_ = {k: copy.deepcopy(getattr(m, k)) for k in ("kelv", "lids") if hasattr(m, k)}
+    old = M.MOD_DIR
+    with tempfile.TemporaryDirectory() as td:
+        M.MOD_DIR = td
+        try:
+            out = m.build()
+        finally:
+            M.MOD_DIR = old
+            for k, v in keep_.items():
+                setattr(m, k, v)
+    real = [r for r in m.parts if not r.startswith("_")]
+    bx = m.box(real)
+    lanes = [[q["lane"][0] + bx[0], q["lane"][1] + bx[1], q["lane"][2] + bx[0], q["lane"][3] + bx[1], q["net"]] for q in out["ports"] if q.get("lane")]
+    moved = []
+    for k_, ln in enumerate(lanes):
+        m.lane("portlane%d" % k_, ln[0], ln[1], ln[2], ln[3])
+    for ln in lanes:
+        for r in real:
+            if not _ovl(m.rect(r), tuple(ln[:4])):
+                continue
+            if any(n == ln[4].split(" ")[0] for n, _ in pads_abs(m, r)):
+                continue
+            p = m.parts[r]
+            x0, y0, r0 = p["x"], p["y"], p["rot"]
+            best = None
+            n = int(R / 0.25)
+            for i in range(-n, n + 1):
+                for j in range(-n, n + 1):
+                    dd = math.hypot(i * 0.25, j * 0.25)
+                    if dd > R or (best and dd >= best[0]):
+                        continue
+                    for rot in (r0, (r0 + 90) % 360, (r0 + 180) % 360, (r0 + 270) % 360):
+                        p.update(x=round(x0 + i * 0.25, 3), y=round(y0 + j * 0.25, 3), rot=rot)
+                        rc = m.rect(r)
+                        if rc[0] < bx[0] - 1e-6 or rc[1] < bx[1] - 1e-6 or rc[2] > bx[2] + 1e-6 or rc[3] > bx[3] + 1e-6:
+                            continue
+                        if any(_ovl(rc, m.rect(o)) for o in m.parts if o != r) or pv_pairs(m, only=r) or not cheap_ok(m, r):
+                            continue
+                        best = (dd, p["x"], p["y"], rot)
+                        break
+            p.update(x=x0, y=y0, rot=r0)
+            if best:
+                p.update(x=best[1], y=best[2], rot=best[3])
+                moved.append("%s %.2f mm out of the %s port lane" % (r, best[0], ln[4]))
+    m.unblock()
+    if moved:
+        m.note("Round 32b: port lanes cleared (scripts/build_modules_v8.py clear_port_lanes): " + "; ".join(moved))
+    return moved
 
 
 def nudge_pass(m, max_nudge=0.5):
@@ -776,7 +865,7 @@ def nudge_pass(m, max_nudge=0.5):
                 x0, y0 = p["x"], p["y"]
                 p.update(x=round(x0 + ux * s_, 3), y=round(y0 + uy * s_, 3))
                 rc = m.rect(mv)
-                if rc[0] < bx0[0] - 1e-6 or rc[1] < bx0[1] - 1e-6 or rc[2] > bx0[2] + 1e-6 or rc[3] > bx0[3] + 1e-6 or any(_ovl(rc, m.rect(o)) for o in m.parts if o != mv) or len(pv_pairs(m, only=mv)) > len([t for t in bad if mv in (t[1], t[3])]):
+                if rc[0] < bx0[0] - 1e-6 or rc[1] < bx0[1] - 1e-6 or rc[2] > bx0[2] + 1e-6 or rc[3] > bx0[3] + 1e-6 or any(_ovl(rc, m.rect(o)) for o in m.parts if o != mv) or not cheap_ok(m, mv) or len(pv_pairs(m, only=mv)) > len([t for t in bad if mv in (t[1], t[3])]):
                     p.update(x=x0, y=y0)
                     continue
                 went.setdefault(mv, set()).add((ux, uy))
@@ -785,13 +874,34 @@ def nudge_pass(m, max_nudge=0.5):
                 break
             if moved:
                 break
+            # round 32b: neither part alone can take the whole shortfall: both move apart, the shortfall split 50/50, 25/75 or 75/25
+            if len(cand) == 2:
+                ra = [r for n, r in pads_abs(m, a) if n == na][0]
+                rb = [r for n, r in pads_abs(m, b) if n == nb][0]
+                dx, dy = (ra[0] + ra[2] - rb[0] - rb[2]) / 2, (ra[1] + ra[3] - rb[1] - rb[3]) / 2
+                ux, uy = ((math.copysign(1.0, dx), 0.0) if abs(dx) >= abs(dy) else (0.0, math.copysign(1.0, dy)))
+                tot = lim - g + 0.04
+                xa, ya, xb, yb = m.parts[a]["x"], m.parts[a]["y"], m.parts[b]["x"], m.parts[b]["y"]
+                for fr in (0.5, 0.25, 0.75, 0.1, 0.9):
+                    m.parts[a].update(x=round(xa + ux * tot * fr, 3), y=round(ya + uy * tot * fr, 3))
+                    m.parts[b].update(x=round(xb - ux * tot * (1 - fr), 3), y=round(yb - uy * tot * (1 - fr), 3))
+                    ok_ = all(not (m.rect(r)[0] < bx0[0] - 1e-6 or m.rect(r)[1] < bx0[1] - 1e-6 or m.rect(r)[2] > bx0[2] + 1e-6 or m.rect(r)[3] > bx0[3] + 1e-6)
+                              and not any(_ovl(m.rect(r), m.rect(o)) for o in m.parts if o != r) and cheap_ok(m, r) for r in (a, b))
+                    if ok_ and not pv_pairs(m, only=a) and not pv_pairs(m, only=b):
+                        done.append("%s %.2f mm / %s %.2f mm apart" % (a, tot * fr, b, tot * (1 - fr)))
+                        moved = True
+                        break
+                    m.parts[a].update(x=xa, y=ya)
+                    m.parts[b].update(x=xb, y=yb)
+                if moved:
+                    break
         if not moved:
             break
     # second stage: a part still short is re-seated within RELOC_R mm of where it stands (all four turns), never a hot-loop, FET, IC, inductor,
     # shunt, Kelvin filter or pin-clamp part, only where it overlaps nothing, stays in the module box, keeps every decoupling distance and Kelvin
     # route (cheap_ok) and then has no PV pair at all. The critic's objection to the retired mover was moves of 7.5 to 21.5 mm that split the
     # ACP / ACN filter pair; 3 mm keeps every part beside the pin or neighbour it was placed for.
-    keep = fixed | {"R103", "R104", "R105", "R106", "C113", "C114", "C115", "C129", "D110", "D111", "D112", "R181", "R129", "R130", "R131", "R132", "R133", "R134",
+    keep = fixed | {"D103", "R103", "R104", "R105", "R106", "C113", "C114", "C115", "C129", "D110", "D111", "D112", "R181", "R129", "R130", "R131", "R132", "R133", "R134",
                     "C118", "C119", "C120", "C121"}
     for _ in range(30):
         left = pv_pairs(m)
@@ -799,16 +909,17 @@ def nudge_pass(m, max_nudge=0.5):
             break
         moved = False
         for g, a, na, b, nb, lim in left:
-            cand = sorted([r for r in (a, b) if r not in keep], key=lambda r: (m.rect(r)[2] - m.rect(r)[0]) * (m.rect(r)[3] - m.rect(r)[1]))
+            cand = sorted([r for r in (a, b) if r not in keep and r != "R139"], key=lambda r: (not r.startswith("TP"), (m.rect(r)[2] - m.rect(r)[0]) * (m.rect(r)[3] - m.rect(r)[1])))
             for mv in cand:
                 p = m.parts[mv]
                 x0, y0, r0 = p["x"], p["y"], p["rot"]
                 best = None
-                n = int(RELOC_R / 0.25)
+                R_ = RELOC_TP if mv.startswith("TP") else RELOC_PART.get(mv, RELOC_R)      # round 32b (coordinator): a test pad may go further
+                n = int(R_ / 0.25)
                 for i in range(-n, n + 1):
                     for j in range(-n, n + 1):
                         dd = math.hypot(i * 0.25, j * 0.25)
-                        if dd > RELOC_R or (best and dd >= best[0]):
+                        if dd > R_ or (best and dd >= best[0]):
                             continue
                         for rot in (r0, (r0 + 90) % 360, (r0 + 180) % 360, (r0 + 270) % 360):
                             p.update(x=round(x0 + i * 0.25, 3), y=round(y0 + j * 0.25, 3), rot=rot)
@@ -966,7 +1077,18 @@ def charger():
     if best is None:
         raise SystemExit("charger: no depth works")
     orient_loop_caps(best)
+    pos0 = {r_: (p_["x"], p_["y"], p_["rot"]) for r_, p_ in best.parts.items()}
+    port0 = {f_ for f_ in module_fails(best) if "blocked by" in f_}
     nd_ = nudge_pass(best)
+    for _ in range(4):      # round 32b: a nudge or re-seat that newly blocks a port lane (module checker `port`) is undone
+        bl = sorted({mm.group(1) for f_ in module_fails(best) if f_ not in port0 for mm in [re.search(r"blocked by (\w+)", f_)] if mm})
+        bl = [r_ for r_ in bl if r_ in pos0 and (best.parts[r_]["x"], best.parts[r_]["y"], best.parts[r_]["rot"]) != pos0[r_]]
+        if not bl:
+            break
+        for r_ in bl:
+            best.parts[r_].update(x=pos0[r_][0], y=pos0[r_][1], rot=pos0[r_][2])
+        nd_.append("undone (port lane): " + ", ".join(bl))
+    nd_ += clear_port_lanes(best)
     print("charger nudges:", nd_)
     bxc = best.box([r_ for r_ in best.parts if not r_.startswith("_")])
     if os.environ.get("V8_AUTOMOVE"):      # round 32 (V18, critic H3): the auto-mover is retired; it broke TI's layout priorities

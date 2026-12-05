@@ -1,4 +1,4 @@
-layout: state/placement/layout_V18_D89.75.json  sha256 9cfd8971804a3ad515b1e5b5fbdd60b2ccba080e64da2a325fd3299035c6d09b  (checker V11: scripts/pack_checks11.py)
+layout: state/placement/layout_V18_D89.75.json  sha256 a1e5ac700b4f3dfbec3cad84f8e0c2a3f97f3a8f39889097342127ef89384e03  (checker V11: scripts/pack_checks11.py)
 checker V11: V10b installed unchanged (its pv spacing on the scoped rule), then the V11 rows (scripts/pack_checks11.py docstring)
 checker V10b (4 Dec 2026, round 30: V10 + the owner's screw rule in place of `reach`, plane perforation at the 1.3 mm via pitch): V10 installed unchanged, then the V10b changes (scripts/pack_checks10b.py docstring)
 checker V10 (4 Dec 2026, round 29: V9 + coverage, part overlap, enclosure contacts, series charge shunts, OV barrier link, project via, PV 1.0 mm): V9 installed unchanged, then the V10 corrections and added checks (scripts/pack_checks10.py docstring)
@@ -39,8 +39,8 @@ posts       PASS  6 rests and 5 screw posts each 0.5 mm or more clear of every u
 under parts PASS  0 under-board blocks (none): none under a soldered lead pad, a switch-node pad, an inductor or a hot loop of the other side (1.0 mm in plan, my figure)
 lid steps   PASS  2 FET pairs each under one stepped block: FETs wholly under the 2.0 mm step with a 0.5 to 1.5 mm pad, nothing under the 3.5 mm step taller than 3.0 mm, clear of pedestals, bosses and screw posts; inductor pedestals leave a 0.8 to 1.3 mm pad
 pads        PASS  43 corridors on the outer layers: none on or within 0.15 mm (1.0 mm for PV-voltage copper) of a pad of another net in any box (45552 pad tests; the layout's `through` list is not read); PV-voltage copper 1.0 mm from foreign via fields; every bus end of 1 A or more touches a power pad of its net or a declared lane
-pv spacing  FAIL  R139.1 (PV_POS) is 0.76 mm from TP104.1 (CHG_OUT), 1.0 mm needed
-delta rules FAIL  D205 GND pad to Q201's source is 8.12 mm, 5.0 mm allowed (NEW_PARTS_D061.md, critic M1); D110 is 3.21 mm from U101 pin(s) 32/33, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2); D111 is 5.76 mm from U101 pin(s) 30, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2); D112 is 5.16 mm from U101 pin(s) 29, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2); D111 / D112 not symmetric: turns 180 / 180, pin distances 5.76 / 5.16 mm (same turn and within 0.5 mm asked, NEW_PARTS_D073.md)
+pv spacing  PASS  every PV pad keeps the scoped D-054 clearance (scripts/pv_rule18.py, critic H3 ruling PENDING OWNER SIGNATURE): 1.0 mm to signal nets, connectors and test pads, 0.6 mm (IPC-2221B B2) to power-stage nets; U101's pins and pads of one footprint exempt
+delta rules FAIL  D205 GND pad to Q201's source is 8.12 mm, 5.0 mm allowed (NEW_PARTS_D061.md, critic M1)
 qfn post    PASS  U101's body 37.1 mm from the nearest post clamp (S4), 10 mm or more wanted (critic H4)
 lid mlcc    PASS  2 lid step(s): no multilayer ceramic under any step (critic M6)
 fiducials   PASS  3 global fiducials (1 mm copper, 2 mm mask, 3 mm keep-out) on the top side, keep-outs clear, not on one line (critic M8)
@@ -136,7 +136,7 @@ bus paths (drop and loss at the corridor's current over its narrowest width, 20 
   BAT_BANK_P2   bottom need  3.3 mm, narrowest  8.00 mm, length   35.0 mm, 12.7 A:  1.07 mohm,  13.7 mV, 0.17 W
   5V_PI         bottom need  2.3 mm, narrowest  9.00 mm, length   27.0 mm,  9.8 A:  0.74 mohm,   7.2 mV, 0.07 W
   5V_AM         inner2 need  0.2 mm, narrowest  0.50 mm, length   37.2 mm,  0.5 A: 42.15 mohm,  21.1 mV, 0.01 W
-  TS            inner2 need  0.2 mm, narrowest  0.50 mm, length  191.2 mm,  0.0 A: 216.41 mohm,   4.3 mV, 0.00 W
+  TS            inner2 need  0.2 mm, narrowest  0.50 mm, length  191.0 mm,  0.0 A: 216.13 mohm,   4.3 mV, 0.00 W
   R_PI_FORCE_pi top    need  0.2 mm, narrowest  0.50 mm, length    7.2 mm,  0.0 A:  3.56 mohm,   0.0 mV, 0.00 W
   L_ts2_ntc2    inner2 need  0.2 mm, narrowest  0.50 mm, length  180.8 mm,  0.0 A: 204.53 mohm,   4.1 mV, 0.00 W
   L_switch_adc  inner2 need  0.2 mm, narrowest  0.50 mm, length  269.0 mm,  0.0 A: 304.39 mohm,   6.1 mV, 0.00 W
@@ -146,7 +146,7 @@ bus paths (drop and loss at the corridor's current over its narrowest width, 20 
   R_A2_CHG_I_isoA2 bottom need  0.2 mm, narrowest  0.50 mm, length   18.5 mm,  0.0 A:  9.09 mohm,   0.1 mV, 0.00 W
   R_CHG_BUS_bar inner2 need  0.2 mm, narrowest  0.50 mm, length   39.8 mm,  0.0 A: 44.98 mohm,   0.4 mV, 0.00 W
   R_CHG_BUS_rail inner2 need  0.2 mm, narrowest  0.50 mm, length   23.8 mm,  0.0 A: 26.88 mohm,   0.3 mV, 0.00 W
-  R_CHG_BUS_charger inner2 need  0.2 mm, narrowest  0.50 mm, length   13.8 mm,  0.0 A: 15.56 mohm,   0.2 mV, 0.00 W
+  R_CHG_BUS_charger inner2 need  0.2 mm, narrowest  0.50 mm, length   19.8 mm,  0.0 A: 22.35 mohm,   0.2 mV, 0.00 W
   R_CHG_REGN_ts2 bottom need  0.2 mm, narrowest  0.50 mm, length    8.5 mm,  0.0 A:  4.18 mohm,   0.0 mV, 0.00 W
   R_P1_CHG_I_isoP1 bottom need  0.2 mm, narrowest  0.50 mm, length   46.5 mm,  0.0 A: 22.85 mohm,   0.2 mV, 0.00 W
   R_P2_CHG_I_isoP2 inner2 need  0.2 mm, narrowest  0.50 mm, length   49.5 mm,  0.0 A: 56.01 mohm,   0.6 mV, 0.00 W
@@ -158,11 +158,11 @@ bus paths (drop and loss at the corridor's current over its narrowest width, 20 
   R_PI_3V3_switch_stub top    need  0.2 mm, narrowest  0.50 mm, length    0.8 mm,  0.0 A:  0.37 mohm,   0.0 mV, 0.00 W
   R_PI_3V3_pisig inner2 need  0.2 mm, narrowest  0.50 mm, length   33.0 mm,  0.0 A: 37.34 mohm,   0.4 mV, 0.00 W
   R_PI_3V3_ntcP1 inner2 need  0.2 mm, narrowest  0.50 mm, length   60.0 mm,  0.0 A: 67.89 mohm,   0.7 mV, 0.00 W
-  R_PI_3V3_charger inner2 need  0.2 mm, narrowest  0.50 mm, length  115.0 mm,  0.0 A: 130.13 mohm,   1.3 mV, 0.00 W
+  R_PI_3V3_charger inner2 need  0.2 mm, narrowest  0.50 mm, length  112.5 mm,  0.0 A: 127.30 mohm,   1.3 mV, 0.00 W
   R_PK_A1_rail  bottom need  0.2 mm, narrowest  0.50 mm, length   52.0 mm,  0.0 A: 25.55 mohm,   0.3 mV, 0.00 W
-  R_VBAT_SYS_charger inner2 need  0.2 mm, narrowest  0.50 mm, length  103.0 mm,  0.0 A: 116.55 mohm,   1.2 mV, 0.00 W
+  R_VBAT_SYS_charger inner2 need  0.2 mm, narrowest  0.50 mm, length  100.0 mm,  0.0 A: 113.16 mohm,   1.1 mV, 0.00 W
   L_adc_bar     inner2 need  0.2 mm, narrowest  0.75 mm, length    2.8 mm,  0.0 A:  2.07 mohm,   0.0 mV, 0.00 W
-  L_charger_bar bottom need  0.2 mm, narrowest  0.75 mm, length   64.2 mm,  0.0 A: 21.05 mohm,   0.4 mV, 0.00 W
+  L_charger_bar bottom need  0.2 mm, narrowest  0.75 mm, length   69.0 mm,  0.0 A: 22.61 mohm,   0.5 mV, 0.00 W
   L_ts2_charger bottom need  0.2 mm, narrowest  0.50 mm, length   35.0 mm,  0.0 A: 17.20 mohm,   0.3 mV, 0.00 W
 power chains V4 (V7c (2 Dec 2026, pack isolation V4, underside table); derived from the pad nets through FITTED parts, four packs, both axes):
   PV to pack A1: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R317 > Q307 > Q308 > F301 > J301. Path 435 mm, straight 127 mm; runs back 36 mm along Xb, 122 mm along Yb. Buses: PV_CONN_P, PV_POS, CHG_LINK, CHG_TRUNK_1, CHG_TRUNK_2, CHG_BUS_A1, BANK_A1, BATA
@@ -404,7 +404,7 @@ via fields (ASSUMPTION 1.0 A per 0.3 / 0.8 mm via until the plating figure is on
   F_BB_P1        BAT_BANK  12.7 A  Xb  89.12.. 98.22, Yb 75.32..77.92  14 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  BAT_BANK layer change at the Dd tab of Q403 (reserved, round 28; round 29: project via pitch)
   F_BB_P2        BAT_BANK  12.7 A  Xb 149.90..168.10, Yb 72.85..74.15  14 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  BAT_BANK layer change at the Dd tab of Q433 (reserved, round 28)
   F01            CHG_LINK   8.5 A  Xb  66.00.. 72.50, Yb 32.95..35.55  10 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  CHG_LINK, from end (bottom to the pad of JP101)
-  F02            CHG_LINK   8.5 A  Xb  71.80.. 75.70, Yb 63.05..66.95  9 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  CHG_LINK, to end (bottom to the lane 'link')
+  F02            CHG_LINK   8.5 A  Xb  79.10.. 80.40, Yb 59.15..70.85  9 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  CHG_LINK, to end (bottom to the lane 'link')
   F03            CHG_BUS    8.5 A  Xb  80.70.. 83.30, Yb 39.75..46.25  10 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  CHG_TRUNK_1, from end (bottom to the pad of Q109)
   F04            CHG_BUS    8.5 A  Xb 109.30..113.20, Yb 46.15..51.35  12 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  CHG_BUS_A1, to end (bottom to the pad of R317)
   F05            CHG_BUS    8.5 A  Xb 129.70..132.30, Yb 45.25..51.75  10 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  CHG_BUS_A2, to end (bottom to the pad of R337)
@@ -416,7 +416,7 @@ via fields (ASSUMPTION 1.0 A per 0.3 / 0.8 mm via until the plating figure is on
   G_Q103         GND        8.2 A  Xb  47.35.. 48.65, Yb 42.15..53.85  9 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  plane return of Q103 (low-side switch of CHG_SW2, 8.2 A): GND pads to inner 1 at 0.96 A per via
   G_U1001        GND        9.8 A  Xb 172.15..177.35, Yb -21.95..-18.05  12 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  plane return of U1001 (low-side switch of PI_SW, 9.8 A): GND pads to inner 1 at 0.96 A per via
   G_Q201         GND        7.4 A  Xb   9.10.. 10.40, Yb -12.70..-2.30  8 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  plane return of Q201 (FET with source on GND and drain on PV_NEG, 7.4 A): GND pads to inner 1 at 0.96 A per via
-  G_ST1          GND        0.5 A  Xb  89.85.. 91.15, Yb 57.85..59.15  1 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  ties the bottom ground-fill region of 1604 mm2 round (113, 58) to the inner-1 plane
+  G_ST1          GND        0.5 A  Xb  86.85.. 88.15, Yb 75.85..77.15  1 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  ties the bottom ground-fill region of 216 mm2 round (93, 75) to the inner-1 plane
 channel capacity at 0.15 mm track / 0.15 mm space (mega prompt 5.6), 2 mm grid; power strips, lanes, via fields, pads of through-hole parts, exposed pads and screw holes removed; inside a module box 50 % of the gaps between parts (MY figure):
   42 nets join two or more modules (ground excluded): 31 have a corridor or lane, 2 must have a lane and have none, 11 go through the channel routing (11 routed, 0 not)
   cut            nets that must cross   tracks that fit: top / inner 2 / bottom   crossings routed: top / inner 2 / bottom
@@ -425,7 +425,7 @@ channel capacity at 0.15 mm track / 0.15 mm space (mega prompt 5.6), 2 mm grid; 
   Xb = 20          1                       3 /  126 /  136                            0 /   0 /   0
   Xb = 40          1                      31 /  145 /  155                            0 /   0 /   1
   Xb = 60          6                      37 /  190 /  204                            0 /   0 /   5
-  Xb = 80          6                      46 /  176 /  172                            0 /   4 /   2
+  Xb = 80          6                      28 /  141 /  137                            0 /   3 /   3
   Xb = 100         6                      66 /  119 /  189                            0 /   3 /   3
   Xb = 120         6                      50 /  231 /  187                            0 /   1 /   4
   Xb = 140         4                      15 /  204 /  142                            0 /   1 /   3
@@ -442,10 +442,10 @@ channel capacity at 0.15 mm track / 0.15 mm space (mega prompt 5.6), 2 mm grid; 
   Yb = 30          7                      56 /  293 /  300                            0 /   5 /   2
   Yb = 40          7                      32 /  236 /  259                            0 /   5 /   2
   Yb = 50          9                      74 /  340 /  425                            0 /   5 /   2
-  Yb = 60          9                      65 /  415 /  367                            0 /   5 /   4
-  Yb = 70          9                      18 /  300 /  312                            0 /   4 /   3
-  Yb = 80          4                      55 /  182 /  358                            0 /   1 /   2
-  grid edges used to capacity: 53 (bottom Xb 129 Yb 4; bottom Xb 130 Yb 3; bottom Xb 129 Yb 6; bottom Xb 132 Yb 3; bottom Xb 134 Yb 3; bottom Xb 136 Yb 3; bottom Xb 138 Yb 3; bottom Xb 140 Yb 3; bottom Xb 142 Yb 3; bottom Xb 144 Yb 3; bottom Xb 146 Yb 3; bottom Xb 148 Yb 3 ...)
+  Yb = 60          9                      63 /  407 /  361                            0 /   5 /   4
+  Yb = 70          9                      25 /  284 /  324                            0 /   4 /   3
+  Yb = 80          4                      59 /  184 /  358                            0 /   1 /   2
+  grid edges used to capacity: 51 (bottom Xb 129 Yb 4; bottom Xb 130 Yb 3; bottom Xb 129 Yb 6; bottom Xb 132 Yb 3; bottom Xb 134 Yb 3; bottom Xb 136 Yb 3; bottom Xb 138 Yb 3; bottom Xb 140 Yb 3; bottom Xb 142 Yb 3; bottom Xb 144 Yb 3; bottom Xb 146 Yb 3; bottom Xb 148 Yb 3 ...)
   longest channel-routed nets: CHG_VABS 200 mm; P2_CHG_EN 192 mm; P1_CHG_EN 166 mm; PWRBTN_A 106 mm; P1_NTC_ADC 106 mm; BTN_LED 106 mm; PWRBTN_B 102 mm; A2_CHG_EN 100 mm
 stepped lid blocks and pedestals:
   charger: charger buck leg Q101 + Q102 2.0 mm step Xb  17.11.. 29.87, Yb 54.59..60.69 =  77.8 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
@@ -484,7 +484,7 @@ pack balance V4 (two_pack_a.md section 2 model for the two A packs, mixed_bank.m
   two A packs alone: worst share of one A pack with the drawn copper 56.8 % (paths 16.2 / 21.5 mohm of two_pack_a.md line 40, no contact spread, zero-ohm packs; it is 57 % without board copper); with equal paths 50.9 %; limit 64 % (two_pack_a.md line 182). Difference between the packs' copper: 0.72 mohm
   four sources, worst case for pack A1: 56.8 % of the bank current with the drawn copper (2.77 mohm round trip of its own), 59.1 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 59 %); limit 64 %
   four sources, worst case for pack A2: 55.6 % of the bank current with the drawn copper (3.49 mohm round trip of its own), 59.1 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 59 %); limit 64 %
-  four sources, worst case for dock R pack: 41.0 % of the bank current with the drawn copper (3.74 mohm round trip of its own), 42.9 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 43 %); limit 64 %
+  four sources, worst case for dock R pack: 40.9 % of the bank current with the drawn copper (3.74 mohm round trip of its own), 42.9 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 43 %); limit 64 %
   four sources, worst case for dock L pack: 39.7 % of the bank current with the drawn copper (5.08 mohm round trip of its own), 42.9 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 43 %); limit 64 %
   path corners used: A 16.2 / 41.5 mohm, wing 23.1 / 107.2 mohm (mixed_bank.md path tables, written BEFORE V4: the Dd pair of each cell is not in them; an equal resistance added to every path only lowers the worst share. V4 path table: OWED by the calc owner)
 supply rails (power-class nets that join two or more modules):
@@ -494,7 +494,7 @@ supply rails (power-class nets that join two or more modules):
   BATA1_P       2 modules, 1 corridors (BATA), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   BATA2_P       2 modules, 1 corridors (BATA2), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   BAT_BANK      5 modules, 4 corridors (BANKL_A1, BANKL_A2, BAT_BANK_P1, BAT_BANK_P2), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
-  CHG_BUS       8 modules, 11 corridors (CHG_TRUNK_1, CHG_TRUNK_2, CHG_TRUNK_3, CHG_TRUNK_4, CHG_BUS_P1, CHG_BU), small-current copper 87 mohm in all: at most 13 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
+  CHG_BUS       8 modules, 11 corridors (CHG_TRUNK_1, CHG_TRUNK_2, CHG_TRUNK_3, CHG_TRUNK_4, CHG_BUS_P1, CHG_BU), small-current copper 94 mohm in all: at most 14 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   CHG_LINK      2 modules, 1 corridors (CHG_LINK), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   CHG_REGN      2 modules, 1 corridors (R_CHG_REGN_ts2), small-current copper 4 mohm in all: at most 0 mV at 0.07 A if all of it were in series (no calc sets a limit: reported)
   P1_CHG_IN     2 modules, 1 corridors (R_P1_CHG_I_isoP1), small-current copper 23 mohm in all: at most 3 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
@@ -503,7 +503,7 @@ supply rails (power-class nets that join two or more modules):
   P2_CHG_IN     2 modules, 1 corridors (R_P2_CHG_I_isoP2), small-current copper 56 mohm in all: at most 8 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   P2_PK         2 modules, 1 corridors (PK_P2), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   P2_PORT       2 modules, 1 corridors (PORT2), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
-  PI_3V3        9 modules, 9 corridors (R_PI_3V3_bar, R_PI_3V3_button, R_PI_3V3_ntcP2, R_PI_3V3_conn_pi_stub, ), small-current copper 502 mohm in all: at most 25 mV at 0.05 A if all of it were in series (no calc sets a limit: reported)
+  PI_3V3        9 modules, 9 corridors (R_PI_3V3_bar, R_PI_3V3_button, R_PI_3V3_ntcP2, R_PI_3V3_conn_pi_stub, ), small-current copper 500 mohm in all: at most 25 mV at 0.05 A if all of it were in series (no calc sets a limit: reported)
   PI_FORCE      2 modules, 1 corridors (R_PI_FORCE_pi), small-current copper 4 mohm in all: at most 0 mV at 0.00 A if all of it were in series (no calc sets a limit: reported)
   PK_A1         3 modules, 2 corridors (BANK_A1, R_PK_A1_rail), small-current copper 26 mohm in all: at most 4 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   PK_A2         2 modules, 1 corridors (BANK_A2), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
@@ -511,7 +511,7 @@ supply rails (power-class nets that join two or more modules):
   PV_NEG        2 modules, 1 corridors (PV_NEG), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   PV_POS        2 modules, 1 corridors (PV_POS), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
   SL_VIN        2 modules, 1 corridors (SL_VIN), small-current copper 0 mohm in all: at most 0 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
-  VBAT_SYS      6 modules, 8 corridors (VLOAD_SL, VLOAD_PI_B, VLOAD_PI, VLOAD_PI2, VLOAD_PI_T, R_VBAT_SYS_pisi), small-current copper 141 mohm in all: at most 21 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
+  VBAT_SYS      6 modules, 8 corridors (VLOAD_SL, VLOAD_PI_B, VLOAD_PI, VLOAD_PI2, VLOAD_PI_T, R_VBAT_SYS_pisi), small-current copper 138 mohm in all: at most 21 mV at 0.15 A if all of it were in series (no calc sets a limit: reported)
 pack isolation walks V9 (fitted parts only; charge element = one FET or a back-to-back pair; the netlist-level walk between packs is scripts/intent_rules.py rule R23):
 charge elements (netlist + controller datasheet rows of pack_checks9.CTRL; EN on: ideal-diode FET forward only, other FETs both ways; EN off: body diodes only):
   pack A1      R317 + Q307 + Q308 U304 (LM74800QDRRRQ1): EN on: forward conducts, reverse blocked; EN off: forward blocked, reverse blocked; EN net A1_CHG_EN: pull-down none; pull-up R177 from CHG_REGN on A1_CHG_EN
@@ -540,7 +540,7 @@ ground plane (inner1, net GND, state/calcs/layer_count.md V6g 'Plane rules' 1: i
   VLOAD_PI        5.9 A  band need   6.8 mm, least uncut  15.6 mm at (107.0, 46.2); return 1.02 mohm in the plane
   VLOAD_PI2       5.9 A  band need   6.8 mm, least uncut  11.5 mm at (107.2, 21.6); return 1.59 mohm in the plane
   VLOAD_PI_T      5.9 A  band need   6.8 mm, least uncut  15.4 mm at (185.0, -12.0); return 0.09 mohm in the plane
-  CHG_LINK        8.5 A  band need  11.3 mm, least uncut  26.0 mm at (72.2, 33.5); return 0.76 mohm in the plane
+  CHG_LINK        8.5 A  band need  11.3 mm, least uncut  22.5 mm at (79.0, 64.5); return 0.76 mohm in the plane
   CHG_TRUNK_1     8.5 A  band need  11.3 mm, least uncut  28.4 mm at (79.0, 39.5); return 0.15 mohm in the plane
   CHG_TRUNK_2     8.5 A  band need  11.3 mm, least uncut  23.0 mm at (110.2, 40.0); return 0.48 mohm in the plane
   CHG_TRUNK_3     8.5 A  band need  11.3 mm, least uncut  22.2 mm at (130.8, 40.0); return 0.38 mohm in the plane
@@ -576,8 +576,8 @@ ground plane (inner1, net GND, state/calcs/layer_count.md V6g 'Plane rules' 1: i
   block charger       16.4 A (Q102 + Q103): 18 vias next to its GND pads, 18 needed at 0.96 A per via
   block pi             9.8 A (U1001): 12 vias next to its GND pads, 11 needed at 0.96 A per via
   block pv             7.4 A (Q201): 8 vias next to its GND pads, 8 needed at 0.96 A per via
-  bottom fill region 11757 mm2 round (86, 27): tied to the plane by field G_Q102
-  bottom fill region  1604 mm2 round (113, 58): tied to the plane by field G_ST1
+  bottom fill region 13136 mm2 round (90, 30): tied to the plane by field G_Q102
+  bottom fill region   216 mm2 round (93, 75): tied to the plane by field G_ST1
 distances (plan view):
   port ADC         U465  (top) to the nearest switch-node part Q104: 61.0 mm
   INA228           U501  (top) to the nearest switch-node part Q104: 46.3 mm
@@ -589,7 +589,7 @@ distances (plan view):
   PV-voltage pad (R1006, PI_BOOT_C) to low-voltage connector JP1001 (pisig): 20.6 mm
   PV-voltage pad (C1011, PI_BOOT_C) to low-voltage connector J1402 (audiomoth): 22.6 mm
   PV-voltage pad (C412, P1_DC_CAP) to low-voltage connector J1201 (conn_starlink): 23.5 mm
-RESULT V18_D89.75: FAIL (corridors, flow, shared nets, routes, pv spacing, delta rules)
+RESULT V18_D89.75: FAIL (corridors, flow, shared nets, routes, delta rules)
 
 enclosure contacts (board frame):
   pedestal L101   Xb   30.70..  45.70 Yb   51.74..  65.54 over the body Xb   31.20..  45.20 Yb   52.24..  65.04

@@ -3,7 +3,7 @@
 **Status: DRAFT, NOT FROZEN until the independent review.** It answers `state/CRITIC/2026-12-04_floorplan_viability.md` (1 blocker, 6 high, 8 medium, 4 low).
 Supersedes `HANDOFF_V17.md`.
 
-- Plan: `state/placement/layout_V18_D89.75.json` (own name, critic M7). sha256 `9cfd8971804a3ad515b1e5b5fbdd60b2ccba080e64da2a325fd3299035c6d09b`.
+- Plan: `state/placement/layout_V18_D89.75.json` (own name, critic M7). sha256 `a1e5ac700b4f3dfbec3cad84f8e0c2a3f97f3a8f39889097342127ef89384e03` (round 32b).
 - Generator: `scripts/floorplan_gen_v18.py 89.75` (imports V17's arrangement). Modules: `scripts/build_modules_v8.py` (auto-mover retired).
 - Outline: `state/placement/outline_V9.json` (`scripts/make_outline_v9.py 8`): V8 with the lower-right cut 8 mm lower and post S4 at (80.8, D-3.5). **The enclosure must accept it.**
 - Checks: `out/V18_D89.75_check.txt` (checker V11, `scripts/floorplan_pack_v11.py`), `out/V18_D89.75_modules.txt` (module checker V11,
@@ -11,8 +11,8 @@ Supersedes `HANDOFF_V17.md`.
 - Rule changes (scoped D-054, PENDING OWNER SIGNATURE) and every new check: `overnight/STATE.md` "round 32".
 
 ## Result
-Checker V11: **39 PASS, 6 FAIL** (corridors, flow, shared nets, routes, pv spacing, delta rules). Coverage 435 / 435, parts, enclosure, screw rule,
-returns, balance, qfn post, lid mlcc, fiducials, panel PASS. Module checker V11: 8 FAILs (listed below).
+Checker V11 (round 32b): **40 PASS, 5 FAIL** (corridors, flow, shared nets, routes, delta rules). Coverage 435 / 435, parts, enclosure, screw rule,
+returns, balance, pv spacing, qfn post, lid mlcc, fiducials, panel PASS. Module checker V11: 1 FAIL (D205). Round 32 (commit 980ec85) was 39 / 6 with 8 module FAILs.
 
 ## Enclosure: what changes against V17 (do not send before review; the coordinator relays)
 | Item | V17 | V18 | Why |
@@ -49,14 +49,24 @@ Plate model (`screw rule`): lid worst 0.19 mm, 85 N fixed 0.34 mm, largest conne
 | L2 quiet lane by D104 | `quiet lanes` PASS on V18 | check |
 | L4 stale modules | closed: b12_switch_v8 placed, R1203 gone, coverage 435 / 435 | `coverage` |
 
-## Named FAILs (nothing waived)
-1. `corridors`: L_switch_adc 269 mm for 95 mm; R_PI_3V3_conn_pi 122 mm for 36 mm (detours).
-2. `flow`: Pi chains over budget (M5).
-3. `shared nets` / `routes`: PI_3V3 in 2 pieces; CHG_VABS and P1_NTC_ADC without a lane.
-4. `pv spacing`: R139.1 (PV_POS, DNP damping resistor) 0.76 mm from TP104 (CHG_OUT test pad), 1.0 needed.
-5. `delta rules`: D205 (M1), D110 / D111 / D112 and their symmetry (M2).
-6. Module checker only: the ACP / ACN Kelvin lane crosses Q105's pads (the S-side quiet pour with its new 0.3 mm gap put Q105 on the lane).
+## Named FAILs (nothing waived), round 32b
+1. `delta rules` (and module checker): D205's GND pad 8.12 mm from Q201's source (5.0 mm). **Exact blocker:** D205 (SMC, 9.8 mm courtyard) must lie
+   along Q201's drain-to-source axis to meet both pads; the PV block's left column is 8.6 mm wide, and the TVS column beside it (6.7 mm, D201 / D204 in
+   line, D-055) cannot move because the leg is Xb 2.6..20 at Yb >= 0.5 (15.9 mm usable with the 0.75 mm box margin; the block is 15.28 mm). The room
+   exists at Q201's own height (Yb -18..-5, where the leg reaches Xb -16 beside J201) but the floorplan places each module as one rectangle, so the
+   fix is to split the PV block into two placements (Q201 + D205 + gate parts; fuse + TVS column) with D205 horizontal under Q201 (both pads <= 2 mm).
+   One generator round; not done in this bounded round.
+2. `flow`: Pi chains 0.86 / 0.87 / 1.05 / 1.02 W against 0.78 / 0.78 / 0.91 / 0.91 W. The loss sits in VLOAD_PI_B (bottom, 99 mm at 2.5 mm, 9.73 mohm):
+   it is pinched to 2.5 mm along Yb 0.5..3 by the battery headers' through-hole pads. Tried: split at J_VPK in the left leg so the leg stretch is
+   drawn wide (3.5 mm fitted). Both junction places failed the checker (the pieces overlap and `corridors` counts 11.8 A in the shared rect, or the
+   chain walk loses the bus), so the split is OFF (`G.T["VPK"] = None`). Needed: a split piece model in the checker, or the Pi feed on another path.
+3. `shared nets` / `routes`: PI_3V3 in 2 pieces (R_PI_3V3_switch: no 0.30 mm strip from the Starlink switch); CHG_VABS (charger to J1001) and
+   P1_NTC_ADC without a lane. Three new route orders putting them first did not change the result (the grid router has no rip-up).
+4. `corridors`: L_switch_adc 269 mm for 95 mm, R_PI_3V3_conn_pi 122 mm for 36 mm (same router limit; relocating the ADC is the next step).
+
+Closed in round 32b: Kelvin lane over Q105 (the build's module check shifted the Kelvin routes in place; fixed), R139 / TP104 (TP104 re-seated),
+D103 / Q105 0.6 mm (split nudge), clamps D110 3.21 / D111 5.76 / D112 5.41 mm, D111 / D112 one turn (coordinator ruling: 6 mm, pending owner signature).
 
 ## Next session does first
-Fix the Kelvin / Q105 crossing and the R139 / TP104 pair in the charger build; get owner rulings on the scoped D-054 rule, D205 at 8 mm and the clamp
-distances; route PI_3V3, CHG_VABS, P1_NTC_ADC; then an independent pcb-critic on V18 (artifacts only) and the enclosure's written acceptance of outline V9.
+Split the PV block (D205); a checker model for split bus pieces, then the Pi feed split; route PI_3V3, CHG_VABS, P1_NTC_ADC (move the ADC);
+owner signatures on the scoped D-054 rule and the 6 mm clamp distance; then an independent pcb-critic on V18 (artifacts only) and the enclosure's written acceptance of outline V9.

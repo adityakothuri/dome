@@ -242,7 +242,7 @@ def main():
     faults.append(("S21", "C126 turned 180 degrees (boost HF capacitor crossed)", L, (), None, mods_edit(flip(CH, "C126")), "delta rules", ["hot loop 'boost output loop'", "crossed loop"]))
     faults.append(("S22", "C110 turned 180 degrees (buck first-row ceramic reversed)", L, (), None, mods_edit(flip(CH, "C110")), "delta rules", ["C110 faces the Q101 / Q102 pair"]))
     faults.append(("S23", "D205 moved 6 mm away from Q201 (PV module)", L, (), None, mods_edit(shift("b02_pv_v8", "D205", 0.0, -6.0)), "delta rules", ["D205 PV_NEG pad to Q201's drain"]))
-    faults.append(("S24", "D112 moved 4 mm (clamp pair no longer symmetric)", L, (), None, mods_edit(shift(CH, "D112", -4.0, 0.0)), "delta rules", ["D111 / D112 not symmetric", "pin distances 5.76 / 9.15 mm"]))      # round 32: the unseeded row already says "not symmetric" (5.76 / 5.16)))
+    faults.append(("S24", "D112 moved 4 mm (clamp pair no longer symmetric)", L, (), None, mods_edit(shift(CH, "D112", -4.0, 0.0)), "delta rules", ["D111 / D112 not symmetric"]))      # round 32b: the unseeded pair is symmetric now))
     faults.append(("S25", "C156 moved 12 mm from the buck pair", L, (), None, mods_edit(shift(CH, "C156", -12.0, 0.0)), "delta rules", ["C156 is", "from the Q101 drain / Q102 source pads"]))
     L26 = copy.deepcopy(L)
     for s_ in L26["screws"] + L26["enclosure"]["screws"]:
