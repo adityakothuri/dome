@@ -115,7 +115,7 @@ G.T["TSX"] = 44.5      # round 32: the TS comparator strip 3.9 mm left (S4 now r
 G.T["VPK"] = None      # round 32b: tried J_VPK at (156, -5) and (150.25, -10): the split pieces overlap (`corridors` counts 11.8 A in the shared rect) or the chain walk loses the bus; off until the checker follows split pieces. Was: J_VPK at the corner where the bottom run turns into the left leg, the Pi load bus's bottom run split there (flow)
 G.T["PVMOD"] = "b02_pv_v9"      # round 34 (coordinator): PV block split adopted; D205 along Q201's axis in b02_pvret_v9 (2.57 mm on both pads)
 G.T["PVRET"] = (-15.15, -37.15)      # round 35: 0.1 mm in from the left leg edge (D203 was 0.95 mm from it; the block is drawn turned, gate parts W)
-G.T["CHGLINK_VIA"] = [(72.25, 50.0), (72.25, 64.5)]      # round 35: CHG_LINK up the charger's E edge as in round 33 (round 34's link took the trunk's band, CHG_TRUNK_1 failed)      # the return block below the PV header (Xb -15.25..8.86, Yb -37.25..-27.45), Q201 at its lower edge
+G.T["CHGLINK_VIA"] = None      # round 36: no waypoint (the cause was TP111's plated holes moved into CHG_LINK's path; TP111 is pinned again)      # round 35: CHG_LINK up the charger's E edge as in round 33 (round 34's link took the trunk's band, CHG_TRUNK_1 failed)      # the return block below the PV header (Xb -15.25..8.86, Yb -37.25..-27.45), Q201 at its lower edge
 G.T["PVX"] = 3.4      # round 32: the PV module 0.45 mm further in (it grew with D205 / D206 / D207; V17 left it 0.40 mm past the edge rule, `inside`)
 
 

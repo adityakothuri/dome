@@ -1,5 +1,5 @@
 module checker V11 (scripts/cluster_check_v11.py: V10 + scoped PV rule, delta proximity rules, pad-based hot loops, two-sided Kelvin)
-layout: state/placement/layout_V18_D89.75.json  sha256 2923ddd009ee48749d01c15acfc915346d67f89eaffb13ddc53eb4a4bab5e095
+layout: state/placement/layout_V18_D89.75.json  sha256 872716dc23ec15da62d04840c0aa2bd33db75a34f0212d64c126addf46195a32
 module checker V10 on state/placement/layout_V18_D89.75.json (32 placements, 25 module files; per-module tests: scripts/cluster_check.py check_module)
 module               parts     w mm     h mm     area   cy sum  fill  max h  ovl  dec  worst  est  over 9.0 mm
 b04_in                   3     20.3     14.2      288      220   76%   15.0    0    0   0.00    0  F401(15.0)
@@ -78,15 +78,15 @@ measured (not judged unless a FAIL line says so):
   b01_charger_a_v8: hot loop 'boost output loop' (pad-based): 3.0 mm2, path 5.5 mm
   b01_charger_a_v8: hot loop 'boost output loop through one 10 uF' with the switch-node leg: path 24.1 mm (limit 28.9 = 1.2 x the ideal 24.1 mm), area 30.9 mm2
   b01_charger_a_v8: hot loop 'boost output loop through one 10 uF' (pad-based): 9.0 mm2, path 9.2 mm
-  b01_charger_a_v8: R117 (CHG_ILIM) 2.19 mm from U101 pin 10, 6.62 mm from switch-node pads
-  b01_charger_a_v8: R118 (CHG_FSW) 8.27 mm from U101 pin 36, 3.75 mm from switch-node pads
-  b01_charger_a_v8: R111 (CHG_FBG) 2.72 mm from U101 pin 11, 5.57 mm from switch-node pads
-  b01_charger_a_v8: R110 (CHG_FB) 3.33 mm from U101 pin 12, 5.06 mm from switch-node pads
-  b01_charger_a_v8: R112 (CHG_FB) 6.08 mm from U101 pin 12, 5.94 mm from switch-node pads
-  b01_charger_a_v8: Q105 (CHG_FB_SW) 8.11 mm from U101 pin 12, 2.10 mm from switch-node pads
-  b01_charger_a_v8: TP109 (CHG_ILIM) 6.85 mm from U101 pin 10, 6.26 mm from switch-node pads
-  b01_charger_a_v8: R114 (CHG_ICHG_N) 6.63 mm from U101 pin 9, 6.78 mm from switch-node pads
-  b01_charger_a_v8: TP108 (CHG_ICHG_N) 7.05 mm from U101 pin 9, 8.15 mm from switch-node pads
+  b01_charger_a_v8: R117 (CHG_ILIM) 4.13 mm from U101 pin 10, 5.41 mm from switch-node pads
+  b01_charger_a_v8: R118 (CHG_FSW) 5.84 mm from U101 pin 36, 8.56 mm from switch-node pads
+  b01_charger_a_v8: R111 (CHG_FBG) 3.12 mm from U101 pin 11, 6.62 mm from switch-node pads
+  b01_charger_a_v8: R110 (CHG_FB) 3.09 mm from U101 pin 12, 5.62 mm from switch-node pads
+  b01_charger_a_v8: R112 (CHG_FB) 5.94 mm from U101 pin 12, 6.08 mm from switch-node pads
+  b01_charger_a_v8: Q105 (CHG_FB_SW) 6.66 mm from U101 pin 12, 8.28 mm from switch-node pads
+  b01_charger_a_v8: TP109 (CHG_ILIM) 10.10 mm from U101 pin 10, 9.16 mm from switch-node pads
+  b01_charger_a_v8: R114 (CHG_ICHG_N) 6.63 mm from U101 pin 9, 5.92 mm from switch-node pads
+  b01_charger_a_v8: TP108 (CHG_ICHG_N) 9.02 mm from U101 pin 9, 2.87 mm from switch-node pads
   b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': route end to R103 0.84 mm
   b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': route end to R104 0.85 mm
   b01_charger_a_v8: kelvin 'SRP / SRN pair R102 to R105 / R106': route end to R105 0.85 mm
@@ -107,11 +107,12 @@ measured (not judged unless a FAIL line says so):
 
 coverage: 435 intent components, 435 placed references
 
-FAIL (7)
-  - b01_charger_a_v8: R118 (CHG_FSW) is 8.27 mm from U101 pin 36, 3.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: R110 (CHG_FB) is 3.33 mm from U101 pin 12, 3.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: R112 (CHG_FB) is 6.08 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: Q105 (CHG_FB_SW) is 8.11 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: TP109 (CHG_ILIM) is 6.85 mm from U101 pin 10, 6.0 mm allowed (critic V18 F3)
+FAIL (8)
+  - b01_charger_a_v8: R117 (CHG_ILIM) is 4.13 mm from U101 pin 10, 3.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: R118 (CHG_FSW) is 5.84 mm from U101 pin 36, 3.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: R111 (CHG_FBG) is 3.12 mm from U101 pin 11, 3.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: R110 (CHG_FB) is 3.09 mm from U101 pin 12, 3.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: Q105 (CHG_FB_SW) is 6.66 mm from U101 pin 12, 6.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: TP109 (CHG_ILIM) is 10.10 mm from U101 pin 10, 6.0 mm allowed (critic V18 F3)
   - b01_charger_a_v8: R114 (CHG_ICHG_N) is 6.63 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3)
-  - b01_charger_a_v8: TP108 (CHG_ICHG_N) is 7.05 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3)
+  - b01_charger_a_v8: TP108 (CHG_ICHG_N) is 9.02 mm from U101 pin 9, 6.0 mm allowed (critic V18 F3)

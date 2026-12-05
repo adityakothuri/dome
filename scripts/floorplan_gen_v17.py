@@ -858,7 +858,7 @@ def buses(g):
     best, tried = None, []
     orders = [list(o) for o in ORDERS]
     k = 0
-    while k < len(orders) and k < 17:      # round 32b: 14 -> 17 (three new orders in front)
+    while k < len(orders) and k < 19:      # round 32b: 14 -> 17 (three new orders in front)
         for kk in keys:
             g.L[kk] = copy.deepcopy(snap[kk])
         for step in orders[k]:
@@ -1051,6 +1051,9 @@ HUB_I2C = ("bar", "charger", "adc", "pisig")
 
 PRIO_LANES = ("CHG_VABS", "P2_NTC_ADC", "SL_IMON", "P1_NTC_ADC", "CHG_TS2_LEAD")
 ORDERS = (      # round 28: the orders tried for the small rails and the signal lanes (the remaining lanes are always drawn last)
+    # round 36: the nets J1001 gained from the netlist (I2C_A) and the three left undrawn, first
+    (("lanes", ("I2C_A_SCL", "I2C_A_SDA", "CHG_VABS", "CHG_TS2_LEAD", "P1_NTC_ADC")), ("rails", ("PI_3V3",)), ("rails", None), ("lanes", PRIO_LANES)),
+    (("lanes", ("CHG_VABS", "I2C_A_SCL", "I2C_A_SDA")), ("lanes", ("CHG_TS2_LEAD", "SL_IMON", "P1_NTC_ADC")), ("rails", None), ("lanes", PRIO_LANES)),
     # round 32b (V18): the three V18 left undrawn (CHG_VABS charger > Pi harness, P1_NTC_ADC, PI_3V3 from the switch) first, in three orders
     (("lanes", ("CHG_VABS", "P1_NTC_ADC")), ("rails", ("PI_3V3",)), ("lanes", ("SL_IMON", "CHG_TS2_LEAD")), ("rails", None), ("lanes", PRIO_LANES)),
     (("rails", ("PI_3V3",)), ("lanes", ("CHG_VABS", "P1_NTC_ADC")), ("lanes", ("SL_IMON", "CHG_TS2_LEAD")), ("rails", None), ("lanes", PRIO_LANES)),

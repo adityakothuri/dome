@@ -800,7 +800,7 @@ def clear_port_lanes(m, R=8.0):
         m.lane("portlane%d" % k_, ln[0], ln[1], ln[2], ln[3])
     for ln in lanes:
         for r in real:
-            if not _ovl(m.rect(r), tuple(ln[:4])):
+            if r == "TP111" or not _ovl(m.rect(r), tuple(ln[:4])):
                 continue
             if any(n == ln[4].split(" ")[0] for n, _ in pads_abs(m, r)):
                 continue
@@ -836,7 +836,7 @@ def nudge_pass(m, max_nudge=0.5):
     """Round 32 (V18, critic H3): NOT the retired auto-mover. A pair under the scoped PV clearance by at most `max_nudge` mm (0.5 mm, a tenth of the smallest move the retired mover made) is opened by moving the
     SMALLER part straight away from the other by the shortfall + 0.02 mm, only if it then overlaps nothing; parts of the hot loops, the FETs, the IC
     and the inductor never move. Every nudge is written into the module notes. Pairs short by more stay as FAILs for the checker."""
-    fixed = {"U101", "Q101", "Q102", "Q103", "Q104", "L101", "R101", "R102", "C112", "C126"}
+    fixed = {"U101", "Q101", "Q102", "Q103", "Q104", "L101", "R101", "R102", "C112", "C126", "TP111"}      # round 36: TP111's plated holes stay on the S edge (they had moved into CHG_LINK's bottom path)
     done = []
     went = {}
     real = [r for r in m.parts if not r.startswith("_")]
@@ -1030,10 +1030,12 @@ CHARGER_TABLE = [
     ("R135", 15.00, 14.85, 0,   "F1: SW1 snubber resistor out of the band, left of the SW1 pour's end at Q101 pin 1"),
     ("C132", 18.90, 14.60, 0,   "F1: SW1 snubber capacitor (DNP) beside R135, under the band"),
 ]
-F3_PINS = [      # round 34 (coordinator, F3), in priority order: the FB divider and ILIM at the SE pins, then R114 behind R181, FSW at pin 36, the rest
-    ("R111", "CHG_FBG", (11,)), ("R117", "CHG_ILIM", (10,)), ("R110", "CHG_FB", (12,)), ("R114", "CHG_ICHG_N", (9,)), ("R118", "CHG_FSW", (36,)),
-    ("TP108", "CHG_ICHG_N", (9,)), ("TP109", "CHG_ILIM", (10,)), ("R112", "CHG_FB", (12,)), ("Q105", "CHG_FB_SW", (12,)), ("R113", "CHG_VABS", (12,)),
-    ("TP105", "CHG_REGN", (24,))]
+F3_PINS = [      # round 36 (coordinator, F3), priority order: FB divider and ILIM at the SE pins, FSW at pin 36 BEFORE the VAC divider members
+    # (R107 / R108 / R109 / R182, re-placed after it at their own pins 32 to 35), then R114 behind R181, the FB switch group, the test pads last
+    ("R110", "CHG_FB", (12,)), ("R111", "CHG_FBG", (11,)), ("R117", "CHG_ILIM", (10,)), ("R118", "CHG_FSW", (36,)),
+    ("R182", "CHG_VACP", (32, 33)), ("R107", "CHG_ACUV", (34,)), ("R108", "CHG_ACOV", (35,)), ("R109", "CHG_ACOV", (35,)),
+    ("R114", "CHG_ICHG_N", (9,)), ("R112", "CHG_FB", (12,)), ("Q105", "CHG_FB_SW", (12,)), ("R113", "CHG_VABS", (12,)),
+    ("TP108", "CHG_ICHG_N", (9,)), ("TP109", "CHG_ILIM", (10,)), ("TP105", "CHG_REGN", (24,))]
 ICHG_REPOUR = ["Q110", "Q111", "R179", "Q112", "Q113", "Q114", "Q117", "Q115", "Q116", "R183", "R184", "R185", "R186", "R187", "R180", "TP117", "TP119", "TP120", "TP121"]
 
 
@@ -1061,7 +1063,8 @@ def apply_charger_table(m):
         m.parts[r].update(x=round(x + bx[0], 3), y=round(y + bx[1], 3), rot=rot, why="round 33/34: " + why)
     m.lane("sw1band", 16.0 + bx[0], 16.0 + bx[1], 30.4 + bx[0], 19.6 + bx[1])
     m.lane("gnbar", 25.0 + bx[0], 29.0 + bx[1], 45.0 + bx[0], 31.3 + bx[1])
-    m.lane("gq103", 45.9 + bx[0], 27.1 + bx[1], 48.1 + bx[0], 38.8 + bx[1])      # round 34: Q103's own GND field column beside its sources (critic: `returns`)
+    m.lane("gq103", 45.9 + bx[0], 27.1 + bx[1], 48.1 + bx[0], 38.8 + bx[1])
+    m.lane("linkcol", 64.0 + bx[0], 13.5 + bx[1], 74.34 + bx[0], 50.5 + bx[1])      # round 36: the strip over CHG_LINK's bottom run (JP101 to the barrier); no re-poured sensitive pad may land there      # round 34: Q103's own GND field column beside its sources (critic: `returns`)
     for r, net, pins in F3_PINS:
         b = _best_at_pin(m, r, net, pins, (bx[0], bx[1], bx[2], 15.5 + bx[1]), (0, 90, 180, 270), R=14.0, step=0.25, ok=_quiet_ok)
         if b is None:
