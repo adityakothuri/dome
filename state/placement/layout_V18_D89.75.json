@@ -193,8 +193,8 @@
   {
    "id": "pvret",
    "module": "b02_pvret_v9",
-   "xb": -15.25,
-   "yb": -37.25,
+   "xb": -15.15,
+   "yb": -37.15,
    "rot": 0,
    "mirror": false,
    "side": "top",
@@ -570,6 +570,17 @@
  ],
  "via_fields": [
   {
+   "id": "F_PVCP",
+   "net": "PV_CONN_P",
+   "amps": 7.3,
+   "xb0": 1.1,
+   "yb0": -27.25,
+   "xb1": 5.0,
+   "yb1": -23.35,
+   "vias": 9,
+   "for": "PV_CONN_P: bottom run onto F201 pad 1 (top), 9 vias at 0.96 A (round 35, explicit)"
+  },
+  {
    "id": "F_5V_PI",
    "net": "+5V_PI",
    "amps": 9.8,
@@ -625,18 +636,18 @@
    "for": "CHG_LINK, to end (bottom to the lane 'link')"
   },
   {
-   "id": "F04",
+   "id": "F03",
    "net": "PV_NEG",
    "amps": 7.3,
    "xb0": 1.9,
-   "yb0": -33.3,
+   "yb0": -33.05,
    "xb1": 7.1,
-   "yb1": -30.699999999999996,
+   "yb1": -30.449999999999996,
    "vias": 8,
    "for": "PV_NEG_Q, to end (bottom to the pad of Q201)"
   },
   {
-   "id": "F05",
+   "id": "F04",
    "net": "VBAT_SYS",
    "amps": 5.91,
    "xb0": 102.15,
@@ -647,7 +658,7 @@
    "for": "VLOAD_PI_B, from end (bottom to the other layer at J_VPA)"
   },
   {
-   "id": "F06",
+   "id": "F05",
    "net": "VBAT_SYS",
    "amps": 5.91,
    "xb0": 182.9,
@@ -923,7 +934,7 @@
      "flow": "y"
     },
     {
-     "xb0": 1.0,
+     "xb0": -0.25,
      "yb0": -33.75,
      "xb1": 6.75,
      "yb1": -30.25,
@@ -948,40 +959,33 @@
   {
    "id": "PV_POS_G",
    "net": "PV_POS",
-   "layer": "top",
+   "layer": "inner",
    "amps": 0.05,
    "width_mm": 0.5,
    "rects": [
     {
      "xb0": 8.25,
-     "yb0": -26.5,
+     "yb0": -29.75,
      "xb1": 8.75,
      "yb1": -21.75,
      "flow": "y"
     },
     {
-     "xb0": -6.25,
-     "yb0": -26.5,
+     "xb0": -7.25,
+     "yb0": -29.75,
      "xb1": 8.25,
-     "yb1": -26.0,
+     "yb1": -29.25,
      "flow": "x"
-    },
-    {
-     "xb0": -6.25,
-     "yb0": -31.0,
-     "xb1": -5.75,
-     "yb1": -26.5,
-     "flow": "y"
     },
     {
      "xb0": -7.25,
-     "yb0": -31.0,
-     "xb1": -6.25,
-     "yb1": -30.5,
-     "flow": "x"
+     "yb0": -30.25,
+     "xb1": -6.75,
+     "yb1": -29.75,
+     "flow": "y"
     }
    ],
-   "why": "PV + gate feed from the fuse's PV_POS end to R201 / R203 in the return block, top, 0.5 mm (round 32c)",
+   "why": "PV + gate feed from the fuse's PV_POS end to R201 / R203 in the return block, inner2, 0.5 mm (round 32c)",
    "from": {
     "module": "pv",
     "net": "PV_POS",
@@ -992,10 +996,6 @@
     "net": "PV_POS",
     "ref": "R201"
    },
-   "through": [
-    "pv",
-    "pvret"
-   ],
    "ends": [
     "pv",
     "pvret"
@@ -1398,15 +1398,29 @@
    "width_mm": 6.0,
    "rects": [
     {
-     "xb0": 73.25,
+     "xb0": 69.25,
      "yb0": 33.25,
+     "xb1": 75.25,
+     "yb1": 53.0,
+     "flow": "y"
+    },
+    {
+     "xb0": 69.25,
+     "yb0": 38.25,
+     "xb1": 75.25,
+     "yb1": 53.0,
+     "flow": "y"
+    },
+    {
+     "xb0": 75.25,
+     "yb0": 38.25,
      "xb1": 93.75,
-     "yb1": 39.25,
+     "yb1": 44.25,
      "flow": "x"
     },
     {
      "xb0": 87.75,
-     "yb0": 39.25,
+     "yb0": 44.25,
      "xb1": 93.75,
      "yb1": 59.0,
      "flow": "y"
@@ -1432,6 +1446,16 @@
    "ends": [
     "charger",
     "ovp"
+   ],
+   "way_points": [
+    [
+     72.25,
+     50.0
+    ],
+    [
+     72.25,
+     64.5
+    ]
    ],
    "limit_A": 8.5,
    "limit_src": "one charger feeds every branch: CHG_BUS i = 8.5 A (_shared.yaml), the charger output current"
@@ -3485,7 +3509,7 @@
  "unrouted": [
   {
    "id": "CHG_TRUNK_1",
-   "why": "no free bottom strip of 4.00 mm at the far end"
+   "why": "no free bottom strip of 4.00 mm at the start end"
   },
   {
    "id": "L_ts2_ntc2",
@@ -3513,14 +3537,8 @@
   }
  ],
  "notes": [
-  "NO via-field place for 8 vias of PV_CONN_P within 3.0 mm of (4.6, -21.5): PV_CONN_P, to end (bottom to the pad of F201)",
-  "NO via-field place for 8 vias of PV_CONN_P within 3.0 mm of (4.6, -21.5): PV_CONN_P, to end (bottom to the pad of F201)",
-  "NO via-field place for 8 vias of PV_CONN_P within 3.0 mm of (4.6, -21.5): PV_CONN_P, to end (bottom to the pad of F201)",
-  "NO via-field place for 8 vias of PV_CONN_P within 3.0 mm of (4.6, -21.5): PV_CONN_P, to end (bottom to the pad of F201)",
-  "NO via-field place for 8 vias of GND within 3.0 mm of (0.9, -35.8): plane return of Q201 (FET with source on GND and drain on PV_NEG, 7.4 A): GND pads to inner 1 at 0.96 A per via",
-  "NO via-field place for 8 vias of GND within 3.0 mm of (-0.4, -35.8): plane return of Q201 (FET with source on GND and drain on PV_NEG, 7.4 A): GND pads to inner 1 at 0.96 A per via",
-  "NO via-field place for 8 vias of PV_CONN_P within 3.0 mm of (4.6, -21.5): PV_CONN_P, to end (bottom to the pad of F201)",
-  "NO via-field place for 8 vias of PV_CONN_P within 3.0 mm of (4.6, -21.5): PV_CONN_P, to end (bottom to the pad of F201)",
+  "NO via-field place for 8 vias of GND within 3.0 mm of (1.0, -35.6): plane return of Q201 (FET with source on GND and drain on PV_NEG, 7.4 A): GND pads to inner 1 at 0.96 A per via",
+  "NO via-field place for 8 vias of GND within 3.0 mm of (-0.3, -35.6): plane return of Q201 (FET with source on GND and drain on PV_NEG, 7.4 A): GND pads to inner 1 at 0.96 A per via",
   "NO stitching field for the bottom ground-fill region of 384 mm2 round (104, 37)",
   "NO stitching field for the bottom ground-fill region of 384 mm2 round (104, 37)"
  ],
@@ -9888,8 +9906,18 @@
   "BTG": 0.45,
   "PVMOD": "b02_pv_v9",
   "PVRET": [
-   -15.25,
-   -37.25
+   -15.15,
+   -37.15
+  ],
+  "CHGLINK_VIA": [
+   [
+    72.25,
+    50.0
+   ],
+   [
+    72.25,
+    64.5
+   ]
   ],
   "PVX": 3.4
  },

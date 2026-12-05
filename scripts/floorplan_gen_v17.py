@@ -727,7 +727,7 @@ def buses(g):
     # short bottom branch up into the cell's field square, onto its shunt's CHG_BUS pad. The trunk is cut at every branch as in round 23.
     first("CHG_LINK", "CHG_LINK", 8.5, dict(module="charger", net="CHG_LINK", ref="JP101"), dict(module="ovp", lane="link"),
           [("bottom", w_, None, "D-046: charger output behind the link JP101 (CHG_LINK) to the OV barrier strip's field square, bottom, %.2f mm (1.9 needed for 8.5 A at 2 oz)" % w_) for w_ in (6.0, 5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0)],
-          extra=dict(LIM))
+          extra=dict(LIM), **({"via": T["CHGLINK_VIA"]} if T.get("CHGLINK_VIA") else {}))      # round 35: optional waypoint (V18 keeps the link up the charger's E edge, off the trunk's band)
     shx = {}
     for nm, cid, ref in (("P1", "isoP1", "R423"), ("A1", "isoA1", "R317"), ("A2", "isoA2", "R337"), ("P2", "isoP2", "R453")):
         q = g.P[cid].part(ref)

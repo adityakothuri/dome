@@ -120,6 +120,16 @@ Layout sha256 a0d2860e...0606. Checker V11: **39 PASS / 7 FAIL** of 46 rows (new
 - **Not done:** M1 (R132 to Q102's far side: no room without moving the buck pair), M2 (connector pull: posts near J401 / J1201 / J1401 not added,
   pull not judged).
 
+## Round 35 (5 Dec, last round: regressions only)
+Layout sha256 2923ddd0...e095. Checker V11: **41 PASS / 5 FAIL** of 46 (corridors, returns, flow, shared nets, delta rules); module checker 7 FAILs (F3).
+- **Fixed:** D203 1.0 mm from the leg edge (the return block 0.1 mm in: it is drawn turned, gate parts on the W side); PV_CONN_P's 9-via field F_PVCP
+  at F201.1, reserved before routing so PV_POS_G keeps out (`fields`, `pads` PASS).
+- **Not fixed:** CHG_TRUNK_1 still finds no 4 mm bottom strip at its START (the ovp Q109 end): CHG_LINK now ends at the barrier's lower field square
+  (F02 at Xb 81.2..83.8, Yb 47..54) and its run crosses the trunk band; waypoints up the charger's E edge did not move its end. So `flow` sees the
+  barrier's CHG_BUS unfed, the 384 mm2 fill under the missing trunk is untied (`returns`), and seed N3 cannot see its chain. I2C_A (now on J1001's
+  circuits 2 / 3 from the netlist) has no lane from J1001 to the bar. Cause not found within the round; next step is to compare the ovp `link` lane
+  target with round 33 (40a0aea, where the trunk routed).
+
 ## Next session does first
 Split the PV block (D205); a checker model for split bus pieces, then the Pi feed split; route PI_3V3, CHG_VABS, P1_NTC_ADC (move the ADC);
 owner signatures on the scoped D-054 rule and the 6 mm clamp distance; then an independent pcb-critic on V18 (artifacts only) and the enclosure's written acceptance of outline V9.

@@ -114,8 +114,18 @@ G.POST_MOVES.clear()      # round 32: S4's move is now in outline V9 itself (25,
 G.T["TSX"] = 44.5      # round 32: the TS comparator strip 3.9 mm left (S4 now right of it, at Xb 80.8)
 G.T["VPK"] = None      # round 32b: tried J_VPK at (156, -5) and (150.25, -10): the split pieces overlap (`corridors` counts 11.8 A in the shared rect) or the chain walk loses the bus; off until the checker follows split pieces. Was: J_VPK at the corner where the bottom run turns into the left leg, the Pi load bus's bottom run split there (flow)
 G.T["PVMOD"] = "b02_pv_v9"      # round 34 (coordinator): PV block split adopted; D205 along Q201's axis in b02_pvret_v9 (2.57 mm on both pads)
-G.T["PVRET"] = (-15.25, -37.25)      # the return block below the PV header (Xb -15.25..8.86, Yb -37.25..-27.45), Q201 at its lower edge
+G.T["PVRET"] = (-15.15, -37.15)      # round 35: 0.1 mm in from the left leg edge (D203 was 0.95 mm from it; the block is drawn turned, gate parts W)
+G.T["CHGLINK_VIA"] = [(72.25, 50.0), (72.25, 64.5)]      # round 35: CHG_LINK up the charger's E edge as in round 33 (round 34's link took the trunk's band, CHG_TRUNK_1 failed)      # the return block below the PV header (Xb -15.25..8.86, Yb -37.25..-27.45), Q201 at its lower edge
 G.T["PVX"] = 3.4      # round 32: the PV module 0.45 mm further in (it grew with D205 / D206 / D207; V17 left it 0.40 mm past the edge rule, `inside`)
+
+
+def pv_conn_field(g):
+    """Round 35: PV_CONN_P changes from the bottom run to F201's pad 1 on the top: a 9-via field (3 x 3 at 1.3 mm, 7.3 A at 0.96 A per via) on its own
+    copper between F201's body and the return block, 0.2 mm from the header's NC pin 4 (round 34's PV_NEG_Q took the column the generator used)."""
+    if not G.T.get("PVRET") or any(f_.get("net") == "PV_CONN_P" for f_ in g.L["via_fields"]):
+        return
+    g.L["via_fields"].append(dict(id="F_PVCP", net="PV_CONN_P", amps=7.3, xb0=1.1, yb0=-27.25, xb1=5.0, yb1=-23.35, vias=9,
+                                  **{"for": "PV_CONN_P: bottom run onto F201 pad 1 (top), 9 vias at 0.96 A (round 35, explicit)"}))
 
 
 MLCC_KINDS = ("C0201", "C0402", "C0603", "C0805", "C1206", "C1210", "C1812", "C2220")
@@ -162,7 +172,9 @@ def main():
     H = float(a[0])
     place_only = "--place" in a
     folder = os.path.join(fg.ROOT, "out", "tmp", "r32") if (place_only or "--tmp" in a) else None
-    g = G.finish(G.arrange(H, a[a.index("--name") + 1] if "--name" in a else "V18_D%g" % H), place_only)
+    g0 = G.arrange(H, a[a.index("--name") + 1] if "--name" in a else "V18_D%g" % H)
+    pv_conn_field(g0)      # round 35: reserved BEFORE routing, so that the other nets keep out of it
+    g = G.finish(g0, place_only)
     g.L["tunables"] = dict(G.T)
     g.L["enclosure"]["D"] = H
     g.L["enclosure"]["frame"] = g.L["enclosure"]["frame"].replace("at D 0", "at D %g" % H)
