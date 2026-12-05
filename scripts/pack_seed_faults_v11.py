@@ -277,6 +277,16 @@ def main():
     L31 = copy.deepcopy(L)
     L31["panel"]["rails_mm"] = 3.0
     faults.append(("S31", "panel rails 3 mm", L31, (), None, None, "panel", ["rails 3.0 mm, JLCPCB asks 5 mm or more"]))
+    L32 = copy.deepcopy(L)      # round 32c: a hole in the middle of a bus (the Pi feed VLOAD_PI_B cut into two pieces, 24 mm missing)
+    vb = next(c_ for c_ in L32["corridors"] if c_["id"] == "VLOAD_PI_B")
+    rs_ = vb["rects"]
+    b2_ = copy.deepcopy(vb)
+    vb["rects"], vb["to"] = rs_[:2], {"junction": "J_S32A"}
+    b2_["id"], b2_["rects"], b2_["from"] = "VLOAD_PI_B_S32", rs_[5:], {"junction": "J_S32B"}
+    L32["junctions"]["J_S32A"] = [(rs_[1]["xb0"] + rs_[1]["xb1"]) / 2, rs_[1]["yb1"]]
+    L32["junctions"]["J_S32B"] = [(rs_[5]["xb0"] + rs_[5]["xb1"]) / 2, rs_[5]["yb1"]]
+    L32["corridors"].append(b2_)
+    faults.append(("S32", "hole of 24 mm in the Pi feed VLOAD_PI_B (two pieces left)", L32, (), None, None, "flow", ["no corridor of VBAT_SYS between"]))
     caught = 0
     # module checker V11 seeds (in memory, on the module file)
     mch = json.load(open(os.path.join(fp.ROOT, "state", "placement", "modules", CH + ".json")))
@@ -302,7 +312,7 @@ def main():
         if not ok:
             print("    %s" % line[:700])
     lanes_for(())
-    print("seeded faults V11: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S31, module K1 / K2)" % (caught, len(faults) + nmod))
+    print("seeded faults V11: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8, V10's S9 to S15, V10b's S16 to S19, V11's S20 to S32, module K1 / K2)" % (caught, len(faults) + nmod))
     return 0 if caught == len(faults) + nmod else 1
 
 

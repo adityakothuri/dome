@@ -174,7 +174,9 @@ def arrange(H, name=None):
     CHY = H - 8.0 - fp.EDGE - ch["h"]
     P("charger", "b01_charger_a_v8", 0.8, CHY, 180, why="charger along the top right under the hinge notch: PV in at its right end, JP101 at its lower left corner")
     P("conn_pv", "conn_pv", -12.21, 0.5 - 25.25, 180, why="PV header on the right leg's top edge (as round 17 / 18)")
-    P("pv", "b02_pv_v8", T.get("PVX", 2.95), -23.35, 180, why="PV block LEFT of the PV header, turned 180 (as round 18); round 31: its fuse end where V16b had it, the block growing up into the band's free right end with D204 / D205 / D206 (D-053, D-062)")
+    if T.get("PVRET"):      # round 32c (V18): the PV return block (Q201 + D205 along its axis) below the PV header, where the leg is 36 mm wide
+        P("pvret", "b02_pvret_v9", T["PVRET"][0], T["PVRET"][1], 0, why="PV return block (round 32c): reverse FET Q201 with D205 along its drain-source axis (NEW_PARTS_D061.md, coordinator), below the PV header in the leg's lower end")
+    P("pv", T.get("PVMOD", "b02_pv_v8"), T.get("PVX", 2.95), -23.35, 180, why="PV block LEFT of the PV header, turned 180 (as round 18); round 31: its fuse end where V16b had it, the block growing up into the band's free right end with D204 / D205 / D206 (D-053, D-062)")
     RLX = T["RLX"] if T["RLX"] is not None else round(T["BX"] - MODS["b01_rail_v8"]["bounding_box"]["w"], 2)      # round 29: its VBAT_SYS end against the bar's W end
     P("rail", "b01_rail_v8", RLX, RLY, int(T["RLR"]), why="charger-rail parts (round 23) turned %d above the switch, beside the bar's shunt end: JP104 (VBAT_SYS) toward the shunt's system pad, CHG_BUS up from the trunk through the dock R / A1 gap" % int(T["RLR"]))
     P("ts2", "b01_ts_v8", T["TSX"], CHY + ch["h"] + T["TSY"], why="pack temperature window comparators A2 (U102) and A1 (U104, D-050) in one flat strip in the band between the charger's quiet (signal) edge and the top edge, beside post S4")
@@ -585,7 +587,14 @@ def buses(g):
         first("PV_CONN_P", "PV_CONN_P", 7.3, dict(module="conn_pv", net="PV_CONN_P"), dict(module="pv", net="PV_CONN_P", ref="F201"),
               [("top", w_, None, "PV + from the header's pin round the back of its pin row into the fuse, %.2f mm" % w_) for w_ in (4.25, 4.0, 3.75, 3.5, 3.25)],
               via=[(-13.5, -21.0), (-6.0, -26.75)])
-    R("PV_NEG", "PV_NEG", "top", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pv", net="PV_NEG", ref="Q201"), why="PV - from the header's pin onto the reverse-polarity FET's pads")
+    if T.get("PVRET"):      # round 32c: PV - onto the TVS column's PV_NEG pads, then on into the return block's FET drain
+        R("PV_NEG", "PV_NEG", "top", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pv", net="PV_NEG", ref="D201"), why="PV - from the header's pin onto the TVS column's PV_NEG pads (D201 / D204)")
+        first("PV_NEG_Q", "PV_NEG", 7.3, dict(module="pv", net="PV_NEG", ref="D201"), dict(module="pvret", net="PV_NEG", ref="Q201"),
+              [(ly_, w_, None, "PV - from the TVS column down into the return block onto Q201's drain, %s, %.2f mm (round 32c)" % (ly_, w_)) for ly_ in ("top", "bottom") for w_ in (3.5, 3.25, 3.1)])
+        first("PV_POS_G", "PV_POS", 0.05, dict(module="pv", net="PV_POS", ref="F201"), dict(module="pvret", net="PV_POS", ref="R201"),
+              [(ly_, 0.5, None, "PV + gate feed from the fuse's PV_POS end to R201 / R203 in the return block, %s, 0.5 mm (round 32c)" % ly_) for ly_ in ("top", "bottom", "inner2")])
+    else:
+        R("PV_NEG", "PV_NEG", "top", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pv", net="PV_NEG", ref="Q201"), why="PV - from the header's pin onto the reverse-polarity FET's pads")
     first("PV_POS", "PV_POS", 7.4, dict(module="pv", net="PV_POS"), dict(module="charger", net="PV_POS"),      # round 22: from a PV_POS power PAD of the PV block (the port point touched no pad: `pads` failed since round 21)
           [("top", w_, None, "protected PV + up the band's right end into the charger's input capacitors, %.2f mm" % w_) for w_ in (T["W_PV_POS"], 7.0, 6.0, 5.0, 4.0, 3.25)])
 

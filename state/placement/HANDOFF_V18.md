@@ -67,6 +67,14 @@ Plate model (`screw rule`): lid worst 0.19 mm, 85 N fixed 0.34 mm, largest conne
 Closed in round 32b: Kelvin lane over Q105 (the build's module check shifted the Kelvin routes in place; fixed), R139 / TP104 (TP104 re-seated),
 D103 / Q105 0.6 mm (split nudge), clamps D110 3.21 / D111 5.76 / D112 5.41 mm, D111 / D112 one turn (coordinator ruling: 6 mm, pending owner signature).
 
+## Round 32c (coordinator): PV block split tried, flow-check hole closed
+- Split built: `b02_pv_v9` (fuse + TVS column, D201 / D204 in line as before) and `b02_pvret_v9` (Q201 axis vertical, D205 beside it: 2.57 mm from
+  Q201 on BOTH pads). Placed below the PV header at (-12.5, -37.25). One generator run: D205 passes, but PV_NEG from the header to the TVS column
+  found no 3.25 mm top strip, PV_NEG_Q came 0.5 mm from the header box, PV_CONN_P grew to 44 mm, one fill region floated: 38 / 45. **Not adopted**
+  (owner: no more rounds); the committed layout stays. To finish it: route PV_NEG header -> TVS on the bottom under the vacated Q201 slot, list
+  b02_pv_v8 as dropped, and tie the fill region. Run kept in `out/tmp/r32c/`.
+- `flow` now FAILs a bus with a hole in the middle (see STATE.md round 32c); seed S32.
+
 ## Next session does first
 Split the PV block (D205); a checker model for split bus pieces, then the Pi feed split; route PI_3V3, CHG_VABS, P1_NTC_ADC (move the ADC);
 owner signatures on the scoped D-054 rule and the 6 mm clamp distance; then an independent pcb-critic on V18 (artifacts only) and the enclosure's written acceptance of outline V9.

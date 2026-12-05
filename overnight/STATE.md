@@ -1173,3 +1173,11 @@ S20 to S31 (floorplan checker) and K1 / K2 (module checker) in `scripts/pack_see
   it fits (the lower-edge pour the coordinator asked for) instead of at the edge band's pinch width; the flow budget is unchanged. RESULT: switched OFF
   (`G.T["VPK"] = None`): at both junction places tried the pieces overlapped (`corridors` counted 11.8 A in the shared rect) or the chain walk lost the bus. Three new route
   orders put CHG_VABS, P1_NTC_ADC and PI_3V3 first (order cap 14 -> 17).
+
+## Rule changes for Adi to review (4 Dec, round 32c)
+- **MODEL CORRECTION in `flow` (coordinator-directed):** chain walks on nets outside the V4 set (pack_checks5.corridor_path) chose the run of up to
+  three corridors with the shortest total jump and tested only the two END jumps against the module boxes, so a hole in the MIDDLE of a bus was jumped:
+  with 24 mm cut out of VLOAD_PI_B `flow` PASSED (reproduced). `scripts/pack_checks11.py` now refuses a run whose consecutive corridors do not touch
+  (copper gap over 1.0 mm, the generator's junction tolerance); the chain then reports the bus as not drawn. Stricter only. Seed S32.
+- PV block split (coordinator-approved): built (`b02_pv_v9`, `b02_pvret_v9`, D205 2.57 mm from Q201 on both pads) and run once; the layout lost the
+  header-to-TVS PV_NEG strip and went 38 / 45, so it is NOT adopted (owner: no further rounds). The run is kept in `out/tmp/r32c/`.

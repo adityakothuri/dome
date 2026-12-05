@@ -1315,6 +1315,40 @@ def rail():
     return m
 
 
+RET = ["Q201", "D205", "D202", "R202", "R201", "TP202", "D203", "R203"]
+
+
+def pv_split():
+    """Round 32c (V18, coordinator: approved). The PV block in TWO placements so that D205 can lie along Q201's drain-to-source axis:
+    b02_pv_v9 = b02_pv_v8 without the return parts (fuse F201 first, D201 / D204 in line as before, D-055; D206 / D207, TP201, TP203; same places);
+    b02_pvret_v9 = the reverse-polarity FET Q201 with D205 directly beside it along its axis (PV_NEG pad under the drain side, GND pad under the
+    sources: both within 5 mm, NEW_PARTS_D061.md), its GND field column, and the gate parts. Placed below the PV header, where the leg is 36 mm wide."""
+    a = rebuild("b02_pv_v8", "b02_pv_v9", "B2 PV input protection: fuse and the TVS column (the reverse FET block is b02_pvret_v9)", drop=RET,
+                note="Round 32c: the return parts moved to b02_pvret_v9 (D205 along Q201's axis); everything else where b02_pv_v8 had it.")
+    m = Module("b02_pvret_v9", "B02", "B2 PV return: reverse-polarity FET Q201 with its common-mode TVS D205 along its drain-source axis, gate parts")
+    put(m, "Q201", 0.0, 0.0, "GND", "S", "reverse-polarity FET in the PV return, axis vertical: drain tab (PV_NEG) N, sources (GND) S")
+    q2 = m.rect("Q201")
+    put(m, "D205", 0.0, 0.0, "GND", "S", "round 32c (D-062, coordinator): common-mode TVS beside Q201 along its drain-source axis: PV_NEG pad level with the drain tab, GND pad level with the sources")
+    d5 = m.rect("D205")
+    sy = sum(pad_at(m, "Q201", n_)[1] for n_ in ("1", "2", "3")) / 3.0
+    dg = pad_at(m, "D205", "GND")
+    m.parts["D205"]["x"] = round(m.parts["D205"]["x"] + (q2[0] - 0.2 - d5[2]), 3)
+    m.parts["D205"]["y"] = round(m.parts["D205"]["y"] + (sy - dg[1]), 3)
+    m.lane("fgnd", q2[0], q2[1] - 2.8, q2[2], q2[1] - 0.05)      # free strip S of Q201's sources for its GND plane field (checker `returns` b)
+    bx = m.box(["Q201", "D205", "_fgnd"])
+    gate_box = (bx[2] + 0.3, bx[1], bx[2] + 0.3 + 9.0, bx[3])
+    g_ = pad_at(m, "Q201", "4")
+    m.fill(["D202", "R202", "R201", "TP202", "D203", "R203"], gate_box, "gate clamp, discharge, feed from PV+, turn-off diode with its 47 R, PV- test pad (silk 'PV-, NOT GND'), beside the FET's gate", None, (gate_box[0], g_[1]), gap=0.5)
+    m.unblock()
+    nudge_pass(m)
+    m.note("TP202 is PV_NEG, NOT ground (solar audit L5): silkscreen 'PV-, NOT GND' beside it; a scope ground clipped there shorts Q201 (BRINGUP note).")
+    bx = m.box(list(m.parts))
+    m.port("PV_NEG from J201 circuit 1 (through the TVS column of b02_pv_v9)", m.parts["Q201"]["x"], bx[3], "N", 7.3, 3.1)
+    m.port("GND (Q201 sources) to the plane", m.parts["Q201"]["x"], bx[1], "S", 7.3, 3.1)
+    m.keepout("PV nets up to 87 V clamp: 1.0 mm or more to any other net (D-054 scoped)", bx[0], bx[1], bx[2], bx[3])
+    return a, m
+
+
 BUILD = {"b03_bar_v8": bar, "b01_charger_a_v8": charger, "b01_ovp_v8": ovp, "b01_ts_v8": ts, "b02_pv_v8": pv, "b04_adc_v8": adc, "b10_pi_a_v8": pi,
          "ui_audiomoth_v8": audiomoth, "b01_rail_v8": rail, "b12_switch_v8": switch}
 
@@ -1327,6 +1361,12 @@ def main():
         out = fn().build()
         bb = out["bounding_box"]
         print("%-18s %3d parts  %6.2f x %5.2f  %6.0f mm2 (courtyards %6.0f)" % (out["module"], len(out["parts"]), bb["w"], bb["h"], bb["area_mm2"], out["courtyard_area_sum_mm2"]))
+    if "pv_split" in only:
+        for m_ in pv_split():
+            out = m_.build()
+            bb = out["bounding_box"]
+            print("%-18s %3d parts  %6.2f x %5.2f  %6.0f mm2 (courtyards %6.0f)" % (out["module"], len(out["parts"]), bb["w"], bb["h"], bb["area_mm2"], out["courtyard_area_sum_mm2"]))
+        return
     if not only or only & {"b03_iso_v8", "b04_iso_v8", "b04_iso_l_v8"}:
         for m in iso_cells():
             out = m.build()

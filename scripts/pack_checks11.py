@@ -17,6 +17,11 @@ state/CRITIC/2026-12-04_floorplan_viability.md asks for. Logged under "Rule chan
 5. ADDED `lid mlcc` (M6): no multilayer ceramic capacitor body under a lid step (2.0 or 3.5 mm), so no gap pad presses on an MLCC.
 6. ADDED `fiducials` (M8): three or more global fiducials on the top side, each with its 3 mm keep-out free of part bodies, pads and copper, inside
    the outline, not on one line (triangle area 10 % or more of the board's bounding-box area / 2).
+8. MODEL CORRECTION (round 32c, coordinator): `flow` (and every chain walk that uses pack_checks5.corridor_path, the nets other than the V4 set)
+   took the "best run" of up to three corridors of the net by the shortest total jump, and only tested the jumps at the two ENDS against the module
+   boxes (CHAIN_GAP). A hole in the MIDDLE of a bus was jumped over: with 24 mm of VLOAD_PI_B removed (two pieces left) `flow` still PASSED and
+   counted the loss of the copper that was left. Now two consecutive corridors of a run must touch (copper to copper JOIN_TOL = 1.0 mm or less, the
+   junction tolerance of the generator); otherwise the run is refused and the chain reports the bus as not drawn. Seed S32 (hole in VLOAD_PI_B).
 7. ADDED `panel` (M8): a panel plan with rails of 5 mm or more and breakaway tabs, each tab with no part body and no connector within 2.5 mm
    (JLCPCB assembly terms) of it.
 """
@@ -181,12 +186,34 @@ def check_panel(X):
     return ("panel", bad, "panel plan: %.0f mm rails, %d breakaway tabs each %.1f mm or more from every part body and connector; bodies nearer the edge than 2.5 mm are carried by the frame (critic M8)" % (P.get("rails_mm", 0), len(tabs), TAB_CLEAR))
 
 
+JOIN_TOL = 1.0
+GAPS = []
+
+
+def install_joined_runs():
+    orig = c5.corridor_path
+
+    def corridor_path_joined(X, net, a, b):
+        r = orig(X, net, a, b)
+        if r is None or len(r[2]) < 2:
+            return r
+        by = {c["id"]: c for c in X.cor}
+        for i, j in zip(r[2], r[2][1:]):
+            g = min(c5.gap(c5.rr(p), c5.rr(q)) for p in by[i]["rects"] for q in by[j]["rects"])
+            if g > JOIN_TOL + 1e-6:
+                GAPS.append((net, i, j, round(g, 2)))
+                return None
+        return r
+    c5.corridor_path = corridor_path_joined
+
+
 _DONE = {}
 
 
 def install():
     if _DONE:
         return
+    install_joined_runs()
     c10b.check_pv_spacing = check_pv_spacing
     c10b.install()
     _DONE["x"] = 1
