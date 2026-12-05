@@ -1548,7 +1548,7 @@ ISO_P1 = [(ISO_P[r], x, y, rot, why) for r, x, y, rot, why in ISO_A if r in ("U3
     ("R421", 7.62, 20.91, 90, "round 37: Dd-a EN feed"), ("R422", 8.62, 20.91, 90, "round 37: Dd-b EN feed"),
     ("R430", 5.66, 25.14, 180, "M8: P1_CHG_EN series resistor touching its pull-down R429 (was 12.8 mm apart)"),
     ("R429", 8.10, 25.14, 0, "M8: P1_CHG_EN pull-down touching R430"),
-    ("TP407", 5.43, 27.20, 0, "round 37: EN test pad")]      # TP405 stays at its round-36 place: it keeps the CHG_TRUNK_1 via field F03 out of P1's pack-node entry (run 1 of round 37: the field moved there and PK_P1 found no strip)
+    ("TP407", 5.80, 30.98, 0, "round 37b: EN test pad where C412 / C416 stood in round 36: its pad keeps the CHG_TRUNK_1 via field F03 from lying as a 9 x 1 strip across P1's pack-node entry (round 37 run 2: PK_P1 found no strip)")]      # TP405 stays at its round-36 place: it keeps the CHG_TRUNK_1 via field F03 out of P1's pack-node entry (run 1 of round 37: the field moved there and PK_P1 found no strip)
 ISO_P1 = list({t[0]: t for t in ISO_P1}.values())
 
 # ---- Pi buck (M4, M7)

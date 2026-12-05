@@ -11,5 +11,6 @@ What changed against V16b / V17:
 4. **Rests**: R1 (70.55, 22.25), R2 (141.6, 28.25), R3 (-4.71, -10.75), R4 (156.0, -16.34), **R5 (20.4, 74.3) new**, **R6 (171.34, 77.7) new** under the panel-button header. Exact values: the layout file wins.
 5. Lid steps cut back so no ceramic sits under them (PROVISIONAL, see above). L101 and L1001 pedestals listed with `ref` in the file, in board frame: use the file, never mirror.
 6. Screw holes: please confirm the hole diameter and keep-out you want (board checker now assumes 3.4 mm hole, 7 mm keep-out).
+7. **Round 37 (5 Dec): new block `chgpin`** at Xb 36.4..44.28, Yb 81.25..88.75 (box), 9 SMD parts, tallest 1.1 mm (U106), 1.0 mm from the top edge. Keep the lid clear of it (no rib or boss there). Outline, posts, rests, connectors, lid steps and pedestals are unchanged in round 37.
 
 Please reply with acceptance or objections, and update the envelope file (the one on file is still round 25, D 95, 14 posts).

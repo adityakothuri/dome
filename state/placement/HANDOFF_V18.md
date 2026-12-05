@@ -193,5 +193,28 @@ crossings; `pv spacing` different PV nets; `pad nets` letter pins (267 more pads
    Gains: `routes` PASS (PI_3V3 rails in one piece), R_PI_3V3_switch / R_PK_A1_rail now drawn (long).
 
 ## Next session does first
-One generator run with the P1 fix above (`scripts/floorplan_gen_v18.py 89.75`, allow 30 min), then checker / module checker / seeds; then the
-`part links` list (M1 gate drive needs an owner ruling or a power-stage move; M2 / M3 / M4 need space decisions); then an independent pcb-critic.
+See round 37b below; then the `part links` list (M1 gate drive needs an owner ruling or a power-stage move; M2 / M3 / M4 need space decisions); then an independent pcb-critic.
+
+## Round 37b (5 Dec, coordinator: third generator run, regressions only)
+Layout sha256 d520f5e5...512b. Checker V11: **41 PASS / 7 FAIL of 48 rows** (corridors, returns, flow, fields, shared nets, delta rules, part links);
+module checker 3 FAILs (the F3 three); seeds 55 of 55 caught. One table line changed: TP407 in the dock R cell to (5.80, 30.98), where
+C412 / C416 stood in round 36.
+- **Fixed: PK_P1 routes again** (top, as round 36); the CHG_TRUNK_1 field F03 is back at its round-36 square (Xb 80.7..83.3, Yb 39.75..46.25);
+  `balance` PASS; `flow` is back to round 36's four Pi-chain budget lines only.
+- **Not fixed (no one-line placement move found; router order effects of the new chgpin nets):**
+  1. `returns` / `fields`: the bottom ground-fill region of 48 mm2 round (133, 63) (A2 cell, under the pack-node strip / Q328) is boxed in by
+     the bottom rails R_PI_3V3_ntcP2 (Yb 56..56.5) and R_P2_CHG_I_isoP2 (Yb 66.25..66.75); R_P2_CHG_I went to the bottom because the I2C_A lane
+     J1001 -> bar (L_conn_pi_bar, unrouted in round 36) now takes its inner-2 path. No GND pad lies within 3 mm of that region, so the stitcher has
+     no near place and falls back to far one-via ties (G_ST1 / G_ST2 at (149.85, 69.85) / (170.85, 73.85): `fields` FAIL). Fix: a GND pad
+     inside the region or the P2 enable rail kept on inner 2 (route order), not a part move.
+  2. `shared nets`: CHG_TS2_LEAD finds no lane: its round-36 inner-2 run along Yb 82 is taken by the chgpin lanes I2C_A (L_chgpin_bar, Yb
+     82.9..83.6) and PI_3V3 (R_PI_3V3_switch, Yb 80.75..81.25). Needs a route-order change (lanes(CHG_TS2_LEAD) before the chgpin lanes).
+  3. `corridors`: R_CHG_REGN_chgpin 21 mm for 6 mm: the rail ends on the charger's REGN test pad TP105 (the router takes the large REGN pads;
+     TP105 moved to the A1 NTC corner in round 37) and goes round the bottom lane L_chgpin_charger (Yb 79.75..81.25). Putting TP105 back near
+     Xb 49 needs R138 / C135 moved too (two lines, not one), so it was left.
+- Enclosure: outline, posts, rests, connectors, block places, lid steps and pedestals unchanged (compared with round 36); `chgpin` block added to
+  `out/cad_V18/README_FOR_CAD.md` and `ENCLOSURE_NOTICE_V18.md`.
+
+## Next session does first (after 37b)
+The three routing items above (route order for CHG_TS2_LEAD and the P2 enable rail, TP105 back by the TS strip with R138 / C135), one generator run;
+then the `part links` list; then an independent pcb-critic.

@@ -649,10 +649,10 @@
    "id": "F03",
    "net": "CHG_BUS",
    "amps": 8.5,
-   "xb0": 80.65,
-   "yb0": 43.35,
-   "xb1": 92.35000000000001,
-   "yb1": 44.65,
+   "xb0": 80.7,
+   "yb0": 39.75,
+   "xb1": 83.3,
+   "yb1": 46.25,
    "vias": 9,
    "for": "CHG_TRUNK_1, from end (bottom to the pad of Q109)"
   },
@@ -770,9 +770,9 @@
    "id": "G_ST1",
    "net": "GND",
    "amps": 0.5,
-   "xb0": 93.85,
+   "xb0": 89.85,
    "yb0": 59.85,
-   "xb1": 95.15,
+   "xb1": 91.15,
    "yb1": 61.15,
    "vias": 1,
    "for": "ties the bottom ground-fill region of 1699 mm2 round (107, 61) to the inner-1 plane"
@@ -1986,6 +1986,39 @@
    "ends": [
     "in2",
     "isoA2"
+   ]
+  },
+  {
+   "id": "PK_P1",
+   "net": "P1_PK",
+   "layer": "top",
+   "amps": 12.7,
+   "width_mm": 3.5,
+   "rects": [
+    {
+     "xb0": 91.5,
+     "yb0": 39.5,
+     "xb1": 95.0,
+     "yb1": 62.0,
+     "flow": "y"
+    }
+   ],
+   "why": "pack node from the front end's lane straight up into the cell's pack-node strip, 3.50 mm",
+   "from": {
+    "module": "inP1",
+    "lane": "pkout"
+   },
+   "to": {
+    "module": "isoP1",
+    "lane": "pk"
+   },
+   "through": [
+    "inP1",
+    "isoP1"
+   ],
+   "ends": [
+    "inP1",
+    "isoP1"
    ]
   },
   {
@@ -3234,42 +3267,6 @@
    ]
   },
   {
-   "id": "R_P1_PK_isoP1",
-   "net": "P1_PK",
-   "layer": "inner",
-   "amps": 0.01,
-   "width_mm": 0.5,
-   "rects": [
-    {
-     "xb0": 96.75,
-     "yb0": 31.5,
-     "xb1": 97.25,
-     "yb1": 44.75,
-     "flow": "y"
-    },
-    {
-     "xb0": 92.5,
-     "yb0": 31.5,
-     "xb1": 96.75,
-     "yb1": 32.0,
-     "flow": "x"
-    }
-   ],
-   "why": "supply rail P1_PK, 0.30 mm (trace_widths.md line 18: 0.3 mm or wider), from isoP1 to inP1",
-   "from": {
-    "module": "isoP1",
-    "net": "P1_PK"
-   },
-   "to": {
-    "module": "inP1",
-    "net": "P1_PK"
-   },
-   "ends": [
-    "isoP1",
-    "inP1"
-   ]
-  },
-  {
    "id": "R_P2_CHG_I_isoP2",
    "net": "P2_CHG_IN",
    "layer": "bottom",
@@ -3759,10 +3756,6 @@
  },
  "unrouted": [
   {
-   "id": "PK_P1",
-   "why": "no free top strip of 3.50 mm between its ends"
-  },
-  {
    "id": "L_ts2_ntc2_1",
    "why": "no free inner-2, bottom or top lane for CHG_TS2_LEAD"
   },
@@ -3963,20 +3956,20 @@
  },
  "junction_note": "G_* junctions are the centres of ground via fields; F_* of power via fields",
  "route_orders": [
-  "order 0 lanes(I2C_A_SCL,I2C_A_SDA,CHG_VABS,CHG_TS2_LEAD,P1_NTC_ADC) > rails(PI_3V3) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 8 undrawn (L_charger_conn_pi_1, L_chgpin_charger_10, L_chgpin_charger_4, L_chgpin_charger_6, L_chgpin_charger_8, L_ntcP2_adc_1, L_switch_adc_1, L_ts2_charger_1), 4 detours, 1921 mm",
-  "order 1 lanes(CHG_VABS,I2C_A_SCL,I2C_A_SDA) > lanes(CHG_TS2_LEAD,SL_IMON,P1_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_ntcP2_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_button, R_PI_3V3_switch, R_PK_A1_rail), 1 detours, 1484 mm",
-  "order 2 lanes(CHG_VABS,P1_NTC_ADC) > rails(PI_3V3) > lanes(SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP2_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_switch), 3 detours, 1715 mm",
-  "order 3 rails(PI_3V3) > lanes(CHG_VABS,P1_NTC_ADC) > lanes(SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, L_ts2_ntc2_1, R_P1_CHG_I_isoP1), 2 detours, 1418 mm",
-  "order 4 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P1_NTC_ADC) > rails(PI_3V3) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_chgpin_bar_2, L_chgpin_bar_4, L_conn_pi_bar_2, L_conn_pi_bar_4, R_PI_3V3_switch), 3 detours, 1794 mm",
-  "order 5 rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_charger_conn_pi_1, L_chgpin_bar_2, L_chgpin_bar_4, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, L_ts2_ntc2_1), 1 detours, 1280 mm",
-  "order 6 lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_button, R_PI_3V3_ntcP2), 3 detours, 1646 mm",
-  "order 7 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD) > rails(all): 10 undrawn (L_chgpin_bar_3, L_chgpin_charger_4, L_chgpin_charger_8, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, L_ts2_charger_1, R_P1_CHG_I_isoP1, R_PI_3V3_ntcP2, R_PK_A1_rail), 4 detours, 1813 mm",
-  "order 8 lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_chgpin_bar_3, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_ntcP2_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 3 detours, 1644 mm",
-  "order 9 lanes(P2_NTC_ADC) > lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 5 undrawn (L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 3 detours, 1674 mm",
-  "order 10 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 9 undrawn (L_chgpin_bar_3, L_chgpin_charger_4, L_chgpin_charger_8, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_charger_1, R_PI_3V3_ntcP2), 3 detours, 1736 mm",
-  "order 11 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_chgpin_bar_3, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, R_PI_3V3_switch), 4 detours, 1636 mm",
-  "order 12 lanes(I2C_A_SCL,I2C_A_SDA) > rails(PI_3V3) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 4 undrawn (L_charger_conn_pi_1, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 2 detours, 1666 mm",
-  "order 13 rails(PI_3V3) > lanes(I2C_A_SCL,I2C_A_SDA) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 2 detours, 1348 mm",
+  "order 0 lanes(I2C_A_SCL,I2C_A_SDA,CHG_VABS,CHG_TS2_LEAD,P1_NTC_ADC) > rails(PI_3V3) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 8 undrawn (L_charger_conn_pi_1, L_chgpin_charger_10, L_chgpin_charger_4, L_chgpin_charger_6, L_chgpin_charger_8, L_ntcP2_adc_1, L_switch_adc_1, L_ts2_charger_1), 4 detours, 1904 mm",
+  "order 1 lanes(CHG_VABS,I2C_A_SCL,I2C_A_SDA) > lanes(CHG_TS2_LEAD,SL_IMON,P1_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_ntcP2_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_button, R_PI_3V3_switch, R_PK_A1_rail), 1 detours, 1467 mm",
+  "order 2 lanes(CHG_VABS,P1_NTC_ADC) > rails(PI_3V3) > lanes(SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP2_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_switch), 3 detours, 1698 mm",
+  "order 3 rails(PI_3V3) > lanes(CHG_VABS,P1_NTC_ADC) > lanes(SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, L_ts2_ntc2_1, R_P1_CHG_I_isoP1), 2 detours, 1401 mm",
+  "order 4 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P1_NTC_ADC) > rails(PI_3V3) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_chgpin_bar_2, L_chgpin_bar_4, L_conn_pi_bar_2, L_conn_pi_bar_4, R_PI_3V3_switch), 3 detours, 1777 mm",
+  "order 5 rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_charger_conn_pi_1, L_chgpin_bar_2, L_chgpin_bar_4, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, L_ts2_ntc2_1), 1 detours, 1263 mm",
+  "order 6 lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1, R_PI_3V3_button, R_PI_3V3_ntcP2), 3 detours, 1628 mm",
+  "order 7 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD) > rails(all): 10 undrawn (L_chgpin_bar_3, L_chgpin_charger_4, L_chgpin_charger_8, L_conn_pi_bar_2, L_conn_pi_bar_4, L_switch_adc_1, L_ts2_charger_1, R_P1_CHG_I_isoP1, R_PI_3V3_ntcP2, R_PK_A1_rail), 4 detours, 1796 mm",
+  "order 8 lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_chgpin_bar_3, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_ntcP2_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 3 detours, 1627 mm",
+  "order 9 lanes(P2_NTC_ADC) > lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 5 undrawn (L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 3 detours, 1656 mm",
+  "order 10 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 9 undrawn (L_chgpin_bar_3, L_chgpin_charger_4, L_chgpin_charger_8, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_charger_1, R_PI_3V3_ntcP2), 3 detours, 1718 mm",
+  "order 11 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_chgpin_bar_3, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, R_PI_3V3_switch), 4 detours, 1618 mm",
+  "order 12 lanes(I2C_A_SCL,I2C_A_SDA) > rails(PI_3V3) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 4 undrawn (L_charger_conn_pi_1, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 2 detours, 1649 mm",
+  "order 13 rails(PI_3V3) > lanes(I2C_A_SCL,I2C_A_SDA) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_charger_conn_pi_1, L_conn_pi_bar_2, L_conn_pi_bar_4, L_ntcP1_adc_1, L_switch_adc_1, L_ts2_ntc2_1), 2 detours, 1330 mm",
   "kept: order 12"
  ],
  "routes": {
