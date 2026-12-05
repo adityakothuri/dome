@@ -75,6 +75,36 @@ D103 / Q105 0.6 mm (split nudge), clamps D110 3.21 / D111 5.76 / D112 5.41 mm, D
   b02_pv_v8 as dropped, and tie the fill region. Run kept in `out/tmp/r32c/`.
 - `flow` now FAILs a bus with a hole in the middle (see STATE.md round 32c); seed S32.
 
+## Round 33 (critic `2026-12-04_floorplan_V18_review.md`, coordinator: explicit placement, one run)
+Layout sha256 63e2b5cc...ec43. Checker V11: **39 PASS / 6 FAIL** (corridors, returns, flow, shared nets, delta rules, routes); module checker 13 FAILs.
+Charger table (module frame, `CHARGER_TABLE` in `scripts/build_modules_v8.py`; the per-capacitor turning rule is retired):
+
+| ref | x | y | rot | reason |
+|---|---|---|---|---|
+| C112 | 22.69 | 27.81 | 0 | F2: buck HF 0603 across the pair: CHG_VIN pad over Q101's drain side, GND pad over Q102's source side (TI Fig 9-1, EVM C80) |
+| C109 | 22.70 | 30.15 | 0 | F2: buck input 1210 across the pair (column A, first; the declared 'through one 4.7 uF' loop): CHG_VIN pad on the VIN strip over Q101, GND pad on the GND strip over Q102 |
+| C108 | 22.70 | 33.35 | 0 | F2: buck input 1210 across the pair (column A, second) |
+| C110 | 26.85 | 33.60 | 270 | F2: buck input 1210 in the row between the GND bar (y 29.0..31.3, from Q102's source) and the VIN bar under the polymers: GND pad down, VIN pad up |
+| C111 | 30.05 | 33.60 | 270 | F2: as C110, second in the row |
+| C156 | 33.25 | 33.60 | 270 | F2: as C110 (D-063 second four), third in the row |
+| C157 | 36.45 | 33.60 | 270 | F2: as C110, fourth in the row |
+| C158 | 39.65 | 33.60 | 270 | F2: as C110, fifth in the row |
+| C159 | 42.85 | 33.60 | 270 | F2: as C110, sixth in the row |
+| C126 | 52.66 | 27.81 | 180 | F2: boost HF 0603 across the pair: GND pad over Q103's source, CHG_OUT pad over Q104's drain (EVM C17) |
+| C123 | 52.66 | 29.70 | 180 | F2: boost output 1206 across the pair, column (first; the declared 'through one 10 uF' loop): GND pad left over Q103, CHG_OUT pad right over Q104 |
+| C122 | 52.66 | 32.00 | 180 | F2: as C123, second |
+| C124 | 52.66 | 34.30 | 180 | F2: as C122, third |
+| C125 | 52.66 | 36.60 | 180 | F2: as C122, fourth; under the CHG_OUT polymers' pads |
+| D103 | 25.10 | 15.98 | 90 | F1: DNP Schottky across Q102 turned so its SW1 tab is part of the SW1 pour in the band and its GND pins sit below the band |
+| R131 | 30.95 | 14.40 | 0 | F1: Q101 gate resistor out of the SW1 band, by U101's gate-drive pins; the gate leaves Q101 pin 4 into the inter-FET gap and drops through one via (critic F1) |
+| R135 | 15.00 | 14.85 | 0 | F1: SW1 snubber resistor out of the band, left of the SW1 pour's end at Q101 pin 1 |
+| C132 | 18.90 | 14.60 | 0 | F1: SW1 snubber capacitor (DNP) beside R135, under the band |
+
+- **F1 (switch node):** the band y 16.0..19.6 under both buck pin rows holds only SW1 copper now (D103's tab, TP102); R131 sits by the driver, the gate leaves pin 4 into the inter-FET gap and drops through one via. Q105 / R111 / R113 / TP105 moved off the new D103 / C132 places.
+- **F2 (ceramics):** C112 + C109 + C108 across the buck pair; C110, C111, C156 to C159 in a row between a GND bar over L101 and the VIN bar under the polymers (all on top, no vias); C126 + C123, C122, C124, C125 in one column across the boost pair.
+- **F4:** hot-loop path limit including the switch-node leg, 1.2 x the ideal path (capacitor pads on the FET pads). HF loops pass (buck 24.5 / 29.7 mm, boost 20.4 / 23.4 mm); the boost 10 uF loop is 24.1 against 23.4 (FAIL), the buck 4.7 uF loop passes.
+- **Not closed:** F3 (FB / ILIM / FSW / ICHG_N network 8 to 25 mm from its pins: no free place near pins 9 to 12 and 36 without re-placing the ICHG cluster); C158 / C159 now 10.7 / 13.7 mm from the FET pads (the 8 mm delta rule); `returns`: the boost column took G_Q103's place (Q103 has no GND field of its own); D205 (split built, not adopted). Seeds were not re-run on this layout (owner: one run).
+
 ## Next session does first
 Split the PV block (D205); a checker model for split bus pieces, then the Pi feed split; route PI_3V3, CHG_VABS, P1_NTC_ADC (move the ADC);
 owner signatures on the scoped D-054 rule and the 6 mm clamp distance; then an independent pcb-critic on V18 (artifacts only) and the enclosure's written acceptance of outline V9.

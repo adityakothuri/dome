@@ -1,4 +1,4 @@
-layout: state/placement/layout_V18_D89.75.json  sha256 a1e5ac700b4f3dfbec3cad84f8e0c2a3f97f3a8f39889097342127ef89384e03  (checker V11: scripts/pack_checks11.py)
+layout: state/placement/layout_V18_D89.75.json  sha256 63e2b5cce96498694dfc0396e8e76a7bc88b1fedf8f152c2f107a29236aaec43  (checker V11: scripts/pack_checks11.py)
 checker V11: V10b installed unchanged (its pv spacing on the scoped rule), then the V11 rows (scripts/pack_checks11.py docstring)
 checker V10b (4 Dec 2026, round 30: V10 + the owner's screw rule in place of `reach`, plane perforation at the 1.3 mm via pitch): V10 installed unchanged, then the V10b changes (scripts/pack_checks10b.py docstring)
 checker V10 (4 Dec 2026, round 29: V9 + coverage, part overlap, enclosure contacts, series charge shunts, OV barrier link, project via, PV 1.0 mm): V9 installed unchanged, then the V10 corrections and added checks (scripts/pack_checks10.py docstring)
@@ -15,7 +15,7 @@ inside      PASS  every box inside the board, 0.75 mm or more from the outline; 
 overlap     PASS  no two boxes on the same side overlap (31 boxes)
 stretch     PASS  all 7 edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it, with the plug room connectors.md asks, that room free of the board and of raised neighbours (round 14), 1.0 mm or more between neighbours
 screws      PASS  5 screws at the enclosure's positions; no part courtyard in a 6.5 mm keep-out (top) or under a 7 mm post (underside). Moved: none. Standing in a module's routing room: none
-screw rule  PASS  5 posts (owner: 5 to 8); lid pads keep contact (nominal, worst); worst-case lid deflection 0.19 mm, 85 N fixed 0.34 mm, every connector push of 20 N 0.46 mm or less (largest J401 (edge header) push 20 N), limit 0.5 mm (MY figure). Retired 45 mm reach rule, for information: furthest board point (Xb 0, Yb 53) is 87.4 mm from a screw, limit 45 (with the shell's eight alone: 87.4 mm at (0, 53))
+screw rule  PASS  5 posts (owner: 5 to 8); lid pads keep contact (nominal, worst); worst-case lid deflection 0.19 mm, 85 N fixed 0.32 mm, every connector push of 20 N 0.46 mm or less (largest J401 (edge header) push 20 N), limit 0.5 mm (MY figure). Retired 45 mm reach rule, for information: furthest board point (Xb 0, Yb 53) is 87.4 mm from a screw, limit 45 (with the shell's eight alone: 87.4 mm at (0, 53))
 rests       PASS  6 rests: none under a solder joint or an underside part, none in a rail band; a rest or screw within 12 mm (my figure) of every edge connector
 pedestal    PASS  2 pedestal rectangle(s) Xb 30.7..45.7, Yb 51.7..65.5; Xb 167.1..179.6, Yb -34.2..-22.9: both power inductors under one; no header, jumper or part counting over 9.0 mm inside
 lid blocks  PASS  2 lid blocks listed, each 6 x 6 mm or more, nothing over 1.2 mm under them, 3 mm from bosses and screw posts: charger: charger buck leg Q101 + Q102 12.8 x 6.1; charger: charger boost leg Q103 + Q104 11.4 x 6.1
@@ -23,12 +23,12 @@ bosses      PASS  bosses at Xb 25.00..35.40 and 138.60..149.00 and hinge blocks 
 access      PASS  coin cell path on the board with no box, pad, top copper or part in it; humidity sensor at an edge, within 30 mm of the vent end and 25 mm or more from hot parts; USB-C at an edge
 under       PASS  nothing under the board; nothing takes the Pi buck's bottom copper
 ground      PASS  star ground at (111.7, 17.6) by the battery minus pin; MCU 15 mm or more from both
-corridors   FAIL  L_switch_adc is 269 mm long for ports 95 mm apart (limit 1.5 x + 10, my figure); R_PI_3V3_conn_pi is 122 mm long for ports 36 mm apart (limit 1.5 x + 10, my figure)
-returns     PASS  plane mode (GND on inner1): no foreign copper on it, uncut under every bus of 1 A or more (32 buses, band = the inner width for its current at 0.030 mm), in one piece, 10 power-return part(s) with GND via fields at 0.96 A per via (switching stages: their own fields); every bottom ground-fill region of 25 mm2 or more (2) tied to the plane (3 slivers ignored)
+corridors   FAIL  L_switch_adc is 272 mm long for ports 95 mm apart (limit 1.5 x + 10, my figure); R_PI_3V3_conn_pi is 122 mm long for ports 36 mm apart (limit 1.5 x + 10, my figure)
+returns     FAIL  switching stage charger: its switch Q103 (low-side switch of CHG_SW2, 8.2 A) has no GND via field of its own within 3 mm of its GND pads (fields there: none); block charger returns 16.4 A (Q102 + Q103) to the plane through 9 vias next to its GND pads: 18 needed at 0.96 A per 0.3 mm via (layer_count.md V6g rule 3)
 zones       PASS  hot blocks 3 mm or more apart; crystal / ADC parts 10 mm or more from switch-node parts; PV-voltage pads 3 mm or more from low-voltage connector pads (nearest: J1701 7.8 mm from Q434; J1001 11.4 mm from C1011; J1401 16.4 mm from U1001; J401 19.3 mm from Q109)
 flow        FAIL  chain 'pack A1 to the Pi': drawn bus copper loses 0.86 W, budget 0.78 W (plan target); chain 'pack A2 to the Pi': drawn bus copper loses 0.87 W, budget 0.78 W (plan target); chain 'dock R pack to the Pi': drawn bus copper loses 1.05 W, budget 0.91 W (plan target); chain 'dock L pack to the Pi': drawn bus copper loses 1.02 W, budget 0.91 W (plan target)
 leads       PASS  7 lead headers within 40 mm of where their lead arrives (plug face for the NTC pairs). Exceptions: J1402 80 mm
-fields      PASS  17 via fields, each sized at 1.0 A per 0.3 mm via and clear of pads, bodies and foreign copper on every layer; every layer change of 1 A or more has one; every ground return ends on a through-hole pin or a ground field
+fields      PASS  16 via fields, each sized at 1.0 A per 0.3 mm via and clear of pads, bodies and foreign copper on every layer; every layer change of 1 A or more has one; every ground return ends on a through-hole pin or a ground field
 under bus   PASS  no inner or bottom run under a foreign exposed pad or tab; no bus of 1 A or more under a FET, a controller (U with 8 pads or more) or a sensitive analogue pad; no inner-2 copper under the Pi buck
 quiet lanes PASS  20 sense / NTC / reference / bus / USB lanes 2 mm or more from every switch-node pad (CHG_SW1, CHG_SW2, PI_SW) and not under an inductor body
 spacing     PASS  corridors of different nets 0.15 mm or more apart on each layer; all copper 0.5 mm or more from every screw hole (3.2 mm hole ASSUMED)
@@ -40,7 +40,7 @@ under parts PASS  0 under-board blocks (none): none under a soldered lead pad, a
 lid steps   PASS  2 FET pairs each under one stepped block: FETs wholly under the 2.0 mm step with a 0.5 to 1.5 mm pad, nothing under the 3.5 mm step taller than 3.0 mm, clear of pedestals, bosses and screw posts; inductor pedestals leave a 0.8 to 1.3 mm pad
 pads        PASS  43 corridors on the outer layers: none on or within 0.15 mm (1.0 mm for PV-voltage copper) of a pad of another net in any box (45552 pad tests; the layout's `through` list is not read); PV-voltage copper 1.0 mm from foreign via fields; every bus end of 1 A or more touches a power pad of its net or a declared lane
 pv spacing  PASS  every PV pad keeps the scoped D-054 clearance (scripts/pv_rule18.py, critic H3 ruling PENDING OWNER SIGNATURE): 1.0 mm to signal nets, connectors and test pads, 0.6 mm (IPC-2221B B2) to power-stage nets; U101's pins and pads of one footprint exempt
-delta rules FAIL  D205 GND pad to Q201's source is 8.12 mm, 5.0 mm allowed (NEW_PARTS_D061.md, critic M1)
+delta rules FAIL  D205 GND pad to Q201's source is 8.12 mm, 5.0 mm allowed (NEW_PARTS_D061.md, critic M1); C158 is 10.73 mm from the Q101 drain / Q102 source pads (8.0 mm allowed, same side; NEW_PARTS_D061.md, critic M3); C159 is 13.67 mm from the Q101 drain / Q102 source pads (8.0 mm allowed, same side; NEW_PARTS_D061.md, critic M3); hot loop 'boost output loop through one 10 uF': pad path 24.1 mm including the switch-node leg, 23.4 mm allowed (1.2 x the ideal 19.5 mm with C123's pads on the FET pads; critic V18 F4, mega prompt 19.3); R117 (CHG_ILIM) is 24.72 mm from U101 pin 10, 6.0 mm allowed (critic V18 F3); R117 (CHG_ILIM) is 1.45 mm from switch-node copper, 2.0 mm wanted (critic V18 F3); R118 (CHG_FSW) is 12.19 mm from U101 pin 36, 6.0 mm allowed (critic V18 F3); R111 (CHG_FBG) is 8.43 mm from U101 pin 11, 6.0 mm allowed (critic V18 F3) (+5 more)
 qfn post    PASS  U101's body 37.1 mm from the nearest post clamp (S4), 10 mm or more wanted (critic H4)
 lid mlcc    PASS  2 lid step(s): no multilayer ceramic under any step (critic M6)
 fiducials   PASS  3 global fiducials (1 mm copper, 2 mm mask, 3 mm keep-out) on the top side, keep-outs clear, not on one line (critic M8)
@@ -139,7 +139,7 @@ bus paths (drop and loss at the corridor's current over its narrowest width, 20 
   TS            inner2 need  0.2 mm, narrowest  0.50 mm, length  191.0 mm,  0.0 A: 216.13 mohm,   4.3 mV, 0.00 W
   R_PI_FORCE_pi top    need  0.2 mm, narrowest  0.50 mm, length    7.2 mm,  0.0 A:  3.56 mohm,   0.0 mV, 0.00 W
   L_ts2_ntc2    inner2 need  0.2 mm, narrowest  0.50 mm, length  180.8 mm,  0.0 A: 204.53 mohm,   4.1 mV, 0.00 W
-  L_switch_adc  inner2 need  0.2 mm, narrowest  0.50 mm, length  269.0 mm,  0.0 A: 304.39 mohm,   6.1 mV, 0.00 W
+  L_switch_adc  inner2 need  0.2 mm, narrowest  0.50 mm, length  272.0 mm,  0.0 A: 307.79 mohm,   6.2 mV, 0.00 W
   L_ntcP2_adc   inner2 need  0.2 mm, narrowest  0.50 mm, length  107.0 mm,  0.0 A: 121.08 mohm,   2.4 mV, 0.00 W
   R_5V_PI_pisig inner2 need  0.2 mm, narrowest  0.50 mm, length   14.5 mm,  0.0 A: 16.41 mohm,   0.2 mV, 0.00 W
   R_A1_CHG_I_isoA1 inner2 need  0.2 mm, narrowest  0.50 mm, length   19.8 mm,  0.0 A: 22.35 mohm,   0.2 mV, 0.00 W
@@ -412,8 +412,7 @@ via fields (ASSUMPTION 1.0 A per 0.3 / 0.8 mm via until the plating figure is on
   F07            PV_CONN_P  7.3 A  Xb   2.10..  3.40, Yb -31.70..-21.30  8 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  PV_CONN_P, to end (bottom to the pad of F201)
   F08            VBAT_SYS   5.9 A  Xb 102.15..107.35, Yb  0.70.. 3.30  8 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  VLOAD_PI_B, from end (bottom to the other layer at J_VPA)
   F09            VBAT_SYS   5.9 A  Xb 182.90..188.10, Yb -11.80..-9.20  8 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  VLOAD_PI_B, to end (bottom to the other layer at J_VPI)
-  G_Q102         GND        8.2 A  Xb  30.15.. 41.85, Yb 50.85..52.15  9 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  plane return of Q102 (low-side switch of CHG_SW1, 8.2 A): GND pads to inner 1 at 0.96 A per via
-  G_Q103         GND        8.2 A  Xb  47.35.. 48.65, Yb 42.15..53.85  9 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  plane return of Q103 (low-side switch of CHG_SW2, 8.2 A): GND pads to inner 1 at 0.96 A per via
+  G_Q102         GND        8.2 A  Xb  26.05.. 29.95, Yb 50.05..53.95  9 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  plane return of Q102 (low-side switch of CHG_SW1, 8.2 A): GND pads to inner 1 at 0.96 A per via
   G_U1001        GND        9.8 A  Xb 172.15..177.35, Yb -21.95..-18.05  12 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  plane return of U1001 (low-side switch of PI_SW, 9.8 A): GND pads to inner 1 at 0.96 A per via
   G_Q201         GND        7.4 A  Xb   9.10.. 10.40, Yb -12.70..-2.30  8 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  plane return of Q201 (FET with source on GND and drain on PV_NEG, 7.4 A): GND pads to inner 1 at 0.96 A per via
   G_ST1          GND        0.5 A  Xb  86.85.. 88.15, Yb 75.85..77.15  1 vias of 0.3 / 0.8 mm at 1.3 mm pitch (1.0 A each)  ties the bottom ground-fill region of 216 mm2 round (93, 75) to the inner-1 plane
@@ -422,8 +421,8 @@ channel capacity at 0.15 mm track / 0.15 mm space (mega prompt 5.6), 2 mm grid; 
   cut            nets that must cross   tracks that fit: top / inner 2 / bottom   crossings routed: top / inner 2 / bottom
   Xb = -20         0                      29 /   29 /   29                            0 /   0 /   0
   Xb = 0           0                      41 /   70 /   56                            0 /   0 /   0
-  Xb = 20          1                       3 /  126 /  136                            0 /   0 /   0
-  Xb = 40          1                      31 /  145 /  155                            0 /   0 /   1
+  Xb = 20          0                      20 /  126 /  136                            0 /   0 /   0
+  Xb = 40          1                      26 /  151 /  161                            0 /   0 /   0
   Xb = 60          6                      37 /  190 /  204                            0 /   0 /   5
   Xb = 80          6                      28 /  141 /  137                            0 /   3 /   3
   Xb = 100         6                      66 /  119 /  189                            0 /   3 /   3
@@ -436,20 +435,20 @@ channel capacity at 0.15 mm track / 0.15 mm space (mega prompt 5.6), 2 mm grid; 
   Yb = -30         4                      97 /  153 /  198                            0 /   0 /   0
   Yb = -20         8                      20 /  120 /  133                            0 /   0 /   0
   Yb = -10         7                      27 /  175 /   63                            0 /   7 /   0
-  Yb = 0           7                       4 /  137 /  128                            0 /   6 /   1
-  Yb = 10          7                      30 /  241 /  265                            0 /   5 /   2
-  Yb = 20          6                      56 /  233 /  253                            0 /   5 /   1
-  Yb = 30          7                      56 /  293 /  300                            0 /   5 /   2
-  Yb = 40          7                      32 /  236 /  259                            0 /   5 /   2
-  Yb = 50          9                      74 /  340 /  425                            0 /   5 /   2
-  Yb = 60          9                      63 /  407 /  361                            0 /   5 /   4
+  Yb = 0           7                       4 /  137 /  128                            0 /   7 /   0
+  Yb = 10          7                      30 /  241 /  265                            0 /   4 /   3
+  Yb = 20          6                      56 /  233 /  253                            0 /   4 /   2
+  Yb = 30          7                      56 /  293 /  300                            0 /   4 /   3
+  Yb = 40          7                      32 /  231 /  259                            0 /   4 /   3
+  Yb = 50          9                      61 /  332 /  417                            0 /   5 /   1
+  Yb = 60          9                      63 /  407 /  361                            0 /   5 /   3
   Yb = 70          9                      25 /  284 /  324                            0 /   4 /   3
   Yb = 80          4                      59 /  184 /  358                            0 /   1 /   2
-  grid edges used to capacity: 51 (bottom Xb 129 Yb 4; bottom Xb 130 Yb 3; bottom Xb 129 Yb 6; bottom Xb 132 Yb 3; bottom Xb 134 Yb 3; bottom Xb 136 Yb 3; bottom Xb 138 Yb 3; bottom Xb 140 Yb 3; bottom Xb 142 Yb 3; bottom Xb 144 Yb 3; bottom Xb 146 Yb 3; bottom Xb 148 Yb 3 ...)
-  longest channel-routed nets: CHG_VABS 200 mm; P2_CHG_EN 192 mm; P1_CHG_EN 166 mm; PWRBTN_A 106 mm; P1_NTC_ADC 106 mm; BTN_LED 106 mm; PWRBTN_B 102 mm; A2_CHG_EN 100 mm
+  grid edges used to capacity: 47 (bottom Xb 129 Yb 4; bottom Xb 130 Yb 3; bottom Xb 129 Yb 6; bottom Xb 132 Yb 3; bottom Xb 134 Yb 3; bottom Xb 136 Yb 3; bottom Xb 138 Yb 3; bottom Xb 140 Yb 3; bottom Xb 142 Yb 3; bottom Xb 144 Yb 3; bottom Xb 146 Yb 3; bottom Xb 148 Yb 3 ...)
+  longest channel-routed nets: P2_CHG_EN 188 mm; P1_CHG_EN 168 mm; CHG_VABS 164 mm; PWRBTN_A 106 mm; P1_NTC_ADC 106 mm; BTN_LED 106 mm; PWRBTN_B 102 mm; A2_CHG_EN 100 mm
 stepped lid blocks and pedestals:
   charger: charger buck leg Q101 + Q102 2.0 mm step Xb  17.11.. 29.87, Yb 54.59..60.69 =  77.8 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
-                               3.5 mm step Xb  10.11.. 30.11, Yb 53.84..61.99 = 163.0 mm2 with the 2.0 mm step inside,  85.2 mm2 outside it (tallest under it 1.20 mm, pad 2.30 mm; 2 parts)
+                               3.5 mm step Xb  10.11.. 30.11, Yb 53.84..64.94 = 222.0 mm2 with the 2.0 mm step inside, 144.2 mm2 outside it (tallest under it 1.20 mm, pad 2.30 mm; 3 parts)
   charger: charger boost leg Q103 + Q104 2.0 mm step Xb  47.73.. 59.19, Yb 54.59..60.69 =  69.9 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
                                3.5 mm step Xb  46.23.. 66.19, Yb 53.84..61.99 = 162.7 mm2 with the 2.0 mm step inside,  92.8 mm2 outside it (tallest under it 1.20 mm, pad 2.30 mm; 3 parts)
   pedestal over L101: underside 7.5 mm above the board, inductor 6.5 mm, pad 1.0 mm
@@ -564,7 +563,7 @@ ground plane (inner1, net GND, state/calcs/layer_count.md V6g 'Plane rules' 1: i
   BAT_BANK_P2    12.7 A  band need  19.7 mm, least uncut  23.3 mm at (164.0, 72.8); return 0.66 mohm in the plane
   5V_PI           9.8 A  band need  13.8 mm, least uncut  17.3 mm at (182.0, -45.5); return 0.62 mohm in the plane
   Q102    charger       8.2 A  low-side switch of CHG_SW1: GND fields within 3 mm: G_Q102 (9 vias)
-  Q103    charger       8.2 A  low-side switch of CHG_SW2: GND fields within 3 mm: G_Q103 (9 vias)
+  Q103    charger       8.2 A  low-side switch of CHG_SW2: GND fields within 3 mm: NONE
   U1001   pi            9.8 A  low-side switch of PI_SW: GND fields within 3 mm: G_U1001 (12 vias)
   Q201    pv            7.4 A  FET with source on GND and drain on PV_NEG: GND fields within 3 mm: G_Q201 (8 vias)
   J401    conn_dockR   11.1 A  connector with GND and a power pin: 1 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
@@ -573,7 +572,7 @@ ground plane (inner1, net GND, state/calcs/layer_count.md V6g 'Plane rules' 1: i
   J431    conn_dockL   11.1 A  connector with GND and a power pin: 1 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
   J1201   conn_starlink  6.7 A  connector with GND and a power pin: 1 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
   J1001   conn_pi       9.8 A  connector with GND and a power pin: 4 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
-  block charger       16.4 A (Q102 + Q103): 18 vias next to its GND pads, 18 needed at 0.96 A per via
+  block charger       16.4 A (Q102 + Q103): 9 vias next to its GND pads, 18 needed at 0.96 A per via
   block pi             9.8 A (U1001): 12 vias next to its GND pads, 11 needed at 0.96 A per via
   block pv             7.4 A (Q201): 8 vias next to its GND pads, 8 needed at 0.96 A per via
   bottom fill region 13136 mm2 round (90, 30): tied to the plane by field G_Q102
@@ -589,7 +588,7 @@ distances (plan view):
   PV-voltage pad (R1006, PI_BOOT_C) to low-voltage connector JP1001 (pisig): 20.6 mm
   PV-voltage pad (C1011, PI_BOOT_C) to low-voltage connector J1402 (audiomoth): 22.6 mm
   PV-voltage pad (C412, P1_DC_CAP) to low-voltage connector J1201 (conn_starlink): 23.5 mm
-RESULT V18_D89.75: FAIL (corridors, flow, shared nets, routes, delta rules)
+RESULT V18_D89.75: FAIL (corridors, flow, shared nets, routes, returns, delta rules)
 
 enclosure contacts (board frame):
   pedestal L101   Xb   30.70..  45.70 Yb   51.74..  65.54 over the body Xb   31.20..  45.20 Yb   52.24..  65.04
@@ -600,7 +599,7 @@ enclosure contacts (board frame):
 screw rule (OWNER-DIRECTED, round 30): 5 to 8 posts; plate model (state/calcs/board_flex_v17.py suff), limit 0.5 mm (MY figure):
   lid nominal                              max 0.069 mm at (189, -33); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) yes, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
   lid worst (2 x modulus, 40 % squeeze)    max 0.191 mm at (189, -33); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) yes, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
-  lid 85 N fixed                           max 0.344 mm at (189, -33); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) NO, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
+  lid 85 N fixed                           max 0.324 mm at (189, -33); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) NO, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
   J1001 (edge header) push 20 N            0.114 mm at the plug (judged)
   J1001 (edge header) pull 20 N            0.275 mm at the plug (pull: reported, not judged (no unmate force on file))
   J101 (top entry) push 20 N               0.027 mm at the plug (judged)
@@ -631,4 +630,4 @@ screw rule (OWNER-DIRECTED, round 30): 5 to 8 posts; plate model (state/calcs/bo
   J432 (top entry) pull 20 N               0.505 mm at the plug (pull: reported, not judged (no unmate force on file))
 ====================================================================================================
 option  board        fill (boxes/+bus)  check  under the board                    longest bus
-V18_D89.75 174 x 89.8    75.3 % /  83.0 %    FAIL   nothing                            L_switch_adc 269 mm
+V18_D89.75 174 x 89.8    75.3 % /  83.0 %    FAIL   nothing                            L_switch_adc 272 mm

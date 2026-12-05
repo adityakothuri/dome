@@ -41,7 +41,12 @@ CLAMP_SYM = 0.5
 ROW2_MAX = 8.0
 KELVIN_END = 2.5
 KELVIN_FILTERS = {"R101": ("R103", "R104"), "R102": ("R105", "R106")}
-LOOP_FETS = {"Q101": "CHG_VIN", "Q104": "CHG_OUT"}      # high-side FET: its loop net; the low-side FET's loop net is GND
+LOOP_FETS = {"Q101": "CHG_VIN", "Q104": "CHG_OUT"}
+SW_OF = {"Q101": "CHG_SW1", "Q104": "CHG_SW2"}
+LOOP_K = 1.2      # mega prompt 19.3: 1.2 x the reference loop (the EVM's area cannot be scaled; the reference here is the ideal pad path, critic V18 F4)
+PROG = [("R117", "CHG_ILIM", ("10",)), ("R118", "CHG_FSW", ("36",)), ("R111", "CHG_FBG", ("11",)), ("R110", "CHG_FB", ("12",)), ("R112", "CHG_FB", ("12",)),
+        ("Q105", "CHG_FB_SW", ("12",)), ("TP109", "CHG_ILIM", ("10",)), ("R114", "CHG_ICHG_N", ("9",)), ("TP108", "CHG_ICHG_N", ("9",))]
+PROG_PIN, PROG_SW = 6.0, 2.0      # round 33 (critic V18 review F3, coordinator: about 3 mm, 2 mm or more from switch-node copper; 6 mm is the critic's figure)      # high-side FET: its loop net; the low-side FET's loop net is GND
 ROW1 = {("Q101", "Q102"): ["C108", "C109", "C110", "C111", "C112"], ("Q104", "Q103"): ["C122", "C123", "C124", "C125", "C126"]}
 
 
@@ -151,10 +156,28 @@ def rules(m):
         poly = [a, h, l_, b]
         area = abs(sum(poly[i][0] * poly[(i + 1) % 4][1] - poly[(i + 1) % 4][0] * poly[i][1] for i in range(4))) / 2
         path = _d(a, h) + _d(h, l_) + _d(l_, b)
+        # round 33 (critic V18 review F4): the path includes the FET-to-FET switch-node leg; limit 1.2 x the ideal path (the mega prompt's 1.2 x rule,
+        # with the ideal = the same loop with the capacitor's pads ON the FET pads: the FET leg plus one bridge from the high-side pad to the GND pad)
+        swn = SW_OF[hs]
+        hsw = [_ctr(q) for q in by[hs]["pads"] if q["net"] == swn]
+        lsw = [_ctr(q) for q in by[ls]["pads"] if q["net"] == swn]
+        if hsw and lsw:
+            hc = (sum(t[0] for t in hsw) / len(hsw), sum(t[1] for t in hsw) / len(hsw))
+            lc = (sum(t[0] for t in lsw) / len(lsw), sum(t[1] for t in lsw) / len(lsw))
+            leg = _d(h, hc) + _d(hc, lc) + _d(lc, l_)
+            full = _d(a, h) + leg + _d(l_, b)
+            ideal = leg + _d(h, l_)
+            poly6 = [a, h, hc, lc, l_, b]
+            area6 = abs(sum(poly6[i][0] * poly6[(i + 1) % 6][1] - poly6[(i + 1) % 6][0] * poly6[i][1] for i in range(6))) / 2
+            info.append("hot loop '%s' with the switch-node leg: path %.1f mm (limit %.1f = %.1f x the ideal %.1f mm), area %.1f mm2" % (lp["name"], full, LOOP_K * ideal, LOOP_K, ideal, area6))
+            if full > LOOP_K * ideal + 1e-6:
+                fails.append("hot loop '%s': pad path %.1f mm including the switch-node leg, %.1f mm allowed (%.1f x the ideal %.1f mm with %s's pads on the FET pads; critic V18 F4, mega prompt 19.3)" % (lp["name"], full, LOOP_K * ideal, LOOP_K, ideal, cap))
         info.append("hot loop '%s' (pad-based): %.1f mm2, path %.1f mm%s" % (lp["name"], area, path, ", CROSSED" if crossed else ""))
         if crossed:
             fails.append("hot loop '%s': %s's %s pad is not the one toward %s's %s pads (or its GND pad not toward %s's GND): crossed loop (critic H2)" % (lp["name"], cap, hnet, hs, hnet, ls))
-    for (hs, ls), caps in ROW1.items():
+    # round 33: the per-capacitor facing rule (ROW1) is RETIRED with the turning rule it checked (critic V18 F2: it passed a checkerboard); the
+    # loop test above (not crossed, path limit) and the explicit table replace it
+    for (hs, ls), caps in ({} if True else ROW1).items():
         if not has(hs, ls):
             continue
         fet = [(q["net"], _ctr(q)) for r in (hs, ls) for q in by[r]["pads"] if q["net"] in (LOOP_FETS[hs], "GND")]
@@ -166,6 +189,19 @@ def rules(m):
             fnet = min(fet, key=lambda f: _d(f[1], near[1]))[0]
             if near[0] != fnet:
                 fails.append("%s faces the %s / %s pair with its %s pad over %s copper: turn it 180 degrees (critic H2, TI p.71 priorities 1 / 2)" % (c, hs, ls, near[0], fnet))
+    # round 33 (critic V18 F3): the programming network at its pins and away from the switch nodes
+    if "U101" in by:
+        swp = [q for p_ in m["parts"] for q in p_.get("pads", []) if q["net"] in ("CHG_SW1", "CHG_SW2")]
+        for r, net, pins in PROG:
+            if r not in by:
+                continue
+            g = _gap_pads(pads(r, {net}), pads("U101", nums=set(pins)))
+            gs = _gap_pads(by[r]["pads"], swp)
+            info.append("%s (%s) %.2f mm from U101 pin %s, %.2f mm from switch-node pads" % (r, net, g, "/".join(pins), gs))
+            if g > PROG_PIN + 1e-6:
+                fails.append("%s (%s) is %.2f mm from U101 pin %s, %.1f mm allowed (critic V18 F3)" % (r, net, g, "/".join(pins), PROG_PIN))
+            if gs < PROG_SW - 1e-6:
+                fails.append("%s (%s) is %.2f mm from switch-node copper, %.1f mm wanted (critic V18 F3)" % (r, net, gs, PROG_SW))
     # Kelvin: both filter parts (H5)
     for kv in _kelvins(m):
         sh = kv["shunt"]

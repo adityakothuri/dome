@@ -678,7 +678,7 @@ def _pin_gap(m, ref, net, pins):
     return min(_gap(a, b) for a in mine for b in upins)
 
 
-def _best_at_pin(m, ref, net, pins, box, rots, R=10.0, step=0.25, band=None):
+def _best_at_pin(m, ref, net, pins, box, rots, R=10.0, step=0.25, band=None, ok=None):
     """Closest free place (any of `rots`) for `ref` in `box`: the one whose `net` pad is nearest to U101 `pins` (pad edge to pad edge)."""
     pxy = [pad_at(m, "U101", k) for k in pins]
     cx, cy = sum(t[0] for t in pxy) / len(pxy), sum(t[1] for t in pxy) / len(pxy)
@@ -698,6 +698,8 @@ def _best_at_pin(m, ref, net, pins, box, rots, R=10.0, step=0.25, band=None):
                     continue
                 if pv_pairs(m, only=ref):
                     continue      # the clamp keeps the scoped D-054 clearance itself
+                if ok and not ok(m, ref):
+                    continue
                 if best is None or g < best[0] - 1e-9:
                     best = (g, x, y, rot)
     return best
@@ -1000,6 +1002,74 @@ def orient_loop_caps(m):
     m.note("Round 32 (V18, critic H2): hot-loop ceramics turned by rule (scripts/build_modules_v8.py orient_loop_caps): " + ", ".join("%s %d" % (c, m.parts[c]["rot"]) for k in LOOP_ROW1 for c in LOOP_ROW1[k] + LOOP_ROW2.get(k, [])))
 
 
+# =====================================================================================================================================================
+# Round 33 (critic state/CRITIC/2026-12-04_floorplan_V18_review.md F1, F2, F3; coordinator: EXPLICIT placement, not search). Coordinates in the
+# module file's frame (origin = the module box's lower left corner, as b01_charger_a_v8.json prints them), applied after the depth search.
+# Copper this arrangement is drawn for (top layer, no vias in the hot loops):
+#   buck  - VIN strip over Q101's drain up to the polymer VIN pads (Yb-module 36..38 = the VIN bar under C104 to C107); GND strip over Q102's
+#           source up to a GND bar at y 29.0..31.3 above L101; SW1 pour in the band y 16.0..19.6 under both pin rows to L101's pad (F1);
+#   boost - GND strip over Q103's source, CHG_OUT strip over Q104's drain up to the polymer OUT pads; ceramics in one column across the pair.
+CHARGER_TABLE = [
+    # ref,  x,     y,     rot, reason
+    ("C112", 22.69, 27.81, 0,   "F2: buck HF 0603 across the pair: CHG_VIN pad over Q101's drain side, GND pad over Q102's source side (TI Fig 9-1, EVM C80)"),
+    ("C109", 22.70, 30.15, 0,   "F2: buck input 1210 across the pair (column A, first; the declared 'through one 4.7 uF' loop): CHG_VIN pad on the VIN strip over Q101, GND pad on the GND strip over Q102"),
+    ("C108", 22.70, 33.35, 0,   "F2: buck input 1210 across the pair (column A, second)"),
+    ("C110", 26.85, 33.60, 270, "F2: buck input 1210 in the row between the GND bar (y 29.0..31.3, from Q102's source) and the VIN bar under the polymers: GND pad down, VIN pad up"),
+    ("C111", 30.05, 33.60, 270, "F2: as C110, second in the row"),
+    ("C156", 33.25, 33.60, 270, "F2: as C110 (D-063 second four), third in the row"),
+    ("C157", 36.45, 33.60, 270, "F2: as C110, fourth in the row"),
+    ("C158", 39.65, 33.60, 270, "F2: as C110, fifth in the row"),
+    ("C159", 42.85, 33.60, 270, "F2: as C110, sixth in the row"),
+    ("C126", 52.66, 27.81, 180, "F2: boost HF 0603 across the pair: GND pad over Q103's source, CHG_OUT pad over Q104's drain (EVM C17)"),
+    ("C123", 52.66, 29.70, 180, "F2: boost output 1206 across the pair, column (first; the declared 'through one 10 uF' loop): GND pad left over Q103, CHG_OUT pad right over Q104"),
+    ("C122", 52.66, 32.00, 180, "F2: as C123, second"),
+    ("C124", 52.66, 34.30, 180, "F2: as C122, third"),
+    ("C125", 52.66, 36.60, 180, "F2: as C122, fourth; under the CHG_OUT polymers' pads"),
+    ("D103", 25.10, 15.98, 90,  "F1: DNP Schottky across Q102 turned so its SW1 tab is part of the SW1 pour in the band and its GND pins sit below the band"),
+    ("R131", 30.95, 14.40, 0,   "F1: Q101 gate resistor out of the SW1 band, by U101's gate-drive pins; the gate leaves Q101 pin 4 into the inter-FET gap and drops through one via (critic F1)"),
+    ("R135", 15.00, 14.85, 0,   "F1: SW1 snubber resistor out of the band, left of the SW1 pour's end at Q101 pin 1"),
+    ("C132", 18.90, 14.60, 0,   "F1: SW1 snubber capacitor (DNP) beside R135, under the band"),
+]
+F3_PINS = [      # round 33: only the four quiet parts that stood where D103 / C132 now stand; the full F3 move (FB / ILIM / FSW at their pins) is NOT done
+    ("Q105", "CHG_FB_SW", (12,)), ("R111", "CHG_FBG", (11,)), ("R113", "CHG_VABS", (12,)), ("TP105", "CHG_REGN", (24,))]
+
+
+def _quiet_ok(m, ref):
+    """Kelvin routes kept (cheap_ok) and every pad 2.0 mm or more from switch-node pads (critic F3 / coordinator)."""
+    if not cheap_ok(m, ref):
+        return False
+    mine = pads_abs(m, ref)
+    for o in m.parts:
+        if o == ref or o.startswith("_"):
+            continue
+        for n, r in pads_abs(m, o):
+            if n in ("CHG_SW1", "CHG_SW2") and any(_gap(r, q) < 2.0 for _, q in mine):
+                return False
+    return True
+
+
+def apply_charger_table(m):
+    real = [r for r in m.parts if not r.startswith("_")]
+    bx = m.box(real)
+    moved = [r for r, *_ in CHARGER_TABLE] + [r for r, _, _ in F3_PINS]
+    for i, r in enumerate(moved):      # park every part the table moves, so that none blocks another
+        m.parts[r].update(x=-200.0 - 10 * i, y=-200.0)
+    for r, x, y, rot, why in CHARGER_TABLE:
+        m.parts[r].update(x=round(x + bx[0], 3), y=round(y + bx[1], 3), rot=rot, why="round 33: " + why)
+    m.lane("sw1band", 16.0 + bx[0], 16.0 + bx[1], 30.4 + bx[0], 19.6 + bx[1])
+    m.lane("gnbar", 25.0 + bx[0], 29.0 + bx[1], 45.0 + bx[0], 31.3 + bx[1])
+    for r, net, pins in F3_PINS:
+        b = _best_at_pin(m, r, net, pins, (bx[0], bx[1], bx[2], 15.5 + bx[1]), (0, 90, 180, 270), R=25.0, step=0.5, ok=_quiet_ok)
+        if b is None:      # no place 2 mm from the switch nodes: keep only the Kelvin routes
+            b = _best_at_pin(m, r, net, pins, (bx[0], bx[1], bx[2], bx[3]), (0, 90, 180, 270), R=40.0, step=0.5, ok=cheap_ok)
+        if b is None:
+            raise ValueError("round 33: no quiet place for %s" % r)
+        m.parts[r].update(x=b[1], y=b[2], rot=b[3], why="round 33: moved off D103 / C132's new place: nearest free quiet place to U101 pin %s (%.1f mm), Kelvin routes kept, 2 mm from switch-node pads" % ("/".join(map(str, pins)), b[0]))
+    m.unblock()
+    m.note("Round 33 (critic 2026-12-04_floorplan_V18_review F1 / F2 / F3): explicit table CHARGER_TABLE in scripts/build_modules_v8.py (ceramics across the FET pairs, "
+           "SW1 band cleared, gate resistor by the driver) and the programming network at its pins (F3_PINS); orient_loop_caps retired.")
+
+
 def charger():
     """build_modules_v7.charger's source edits + the D-047 / D-049 / D-051 parts in the quiet side; depth searched downward as in V7."""
     src = open(os.path.join(PL, "defs", "b01_charger.py")).read()
@@ -1076,7 +1146,7 @@ def charger():
             break
     if best is None:
         raise SystemExit("charger: no depth works")
-    orient_loop_caps(best)
+    apply_charger_table(best)      # round 33 (critic 2026-12-04_floorplan_V18_review F1 / F2 / F3): explicit table, replaces orient_loop_caps
     pos0 = {r_: (p_["x"], p_["y"], p_["rot"]) for r_, p_ in best.parts.items()}
     port0 = {f_ for f_ in module_fails(best) if "blocked by" in f_}
     nd_ = nudge_pass(best)
