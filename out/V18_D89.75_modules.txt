@@ -1,0 +1,104 @@
+module checker V11 (scripts/cluster_check_v11.py: V10 + scoped PV rule, delta proximity rules, pad-based hot loops, two-sided Kelvin)
+layout: state/placement/layout_V18_D89.75.json  sha256 9cfd8971804a3ad515b1e5b5fbdd60b2ccba080e64da2a325fd3299035c6d09b
+module checker V10 on state/placement/layout_V18_D89.75.json (31 placements, 24 module files; per-module tests: scripts/cluster_check.py check_module)
+module               parts     w mm     h mm     area   cy sum  fill  max h  ovl  dec  worst  est  over 9.0 mm
+b04_in                   3     20.3     14.2      288      220   76%   15.0    0    0   0.00    0  F401(15.0)
+b03_in                   2     20.3     14.2      288      214   74%   15.0    0    0   0.00    0  F301(15.0)
+conn_dock                1      6.4     22.2      142      142  100%   10.0    0    0   0.00    1  J401(10.0)
+conn_battery             1     10.3     22.2      228      228  100%   10.0    0    0   0.00    0  J301(10.0)
+conn_starlink_dir        9     19.7     19.1      375      325   87%   10.0    0    0   0.00    4  J1201(10.0)
+b04_iso_v8              24     20.0     34.9      697      339   49%    1.4    0    3   1.08    4  -
+b03_iso_v8              22     20.0     32.4      647      333   51%    1.4    0    3   0.71    4  -
+b04_iso_l_v8            24     20.0     32.6      652      339   52%    1.4    0    3   0.71    4  -
+b03_bar_v8              12     33.0     11.1      365      170   46%    2.8    0    2   0.41    1  -
+b12_switch_v8           20      7.6     21.6      165      148   90%    2.5    0    0   0.00    5  -
+b01_charger_a_v8       139     74.3     50.5     3754     2745   73%   12.0    0    6   1.14   21  C101(12.0) C102(12.0) C103(12.0) C104(12.0) C105(12.0) C106(12.0) C107(12.0) C160(12.0)
+conn_pv                  1     14.8     22.2      330      330  100%   10.0    0    0   0.00    0  J201(10.0)
+b02_pv_v8               15     15.3     41.2      630      453   72%    2.8    0    0   0.00    5  -
+b01_rail_v8              5     18.3      8.7      159      127   80%    1.2    0    0   0.00    3  -
+b01_ts_v8               32     32.5      6.8      221      151   68%    1.4    0    2   0.70    2  -
+b04_adc_v8               5     12.0      3.5       42       31   74%    1.1    0    2   0.56    1  -
+b01_ovp_v8              12      5.9     40.0      236      144   61%    1.2    0    1   0.61    3  -
+b04_ntc                  7     12.4     10.3      128       87   68%    4.2    0    0   0.00    0  -
+b03_ntc                  1      7.0      6.6       46       46  100%    4.2    0    0   0.00    0  -
+ui_audiomoth_v8         14     30.5     12.9      393      266   68%    4.2    0    1   0.40    1  -
+conn_pi                  1     35.2     13.7      481      481  100%    8.8    0    0   0.00    1  -
+b10_pi_a_v8             36     22.4     29.5      660      447   68%    4.0    0    3   1.01    3  -
+b11_pi_sig_v7            3     11.1      3.5       39       34   87%    8.6    0    0   0.00    0  -
+ui_button_v7             9     18.3      6.6      121      111   91%    4.2    0    0   0.00    0  -
+worst = largest capacitor-pad to pin-pad distance of the module's decoupling list (copper to copper)
+
+measured (not judged unless a FAIL line says so):
+  b04_iso_v8: decoupling C410 to U405 pin 1 VCAP: copper to copper 0.71 mm, pad centre to pad centre 1.46 mm
+  b04_iso_v8: decoupling C411 to U406 pin 1 VCAP: copper to copper 0.71 mm, pad centre to pad centre 1.46 mm
+  b04_iso_v8: decoupling C412 to U407 pin 11 VCAP: copper to copper 1.08 mm, pad centre to pad centre 1.66 mm
+  b03_iso_v8: decoupling C306 to U302 pin 1 VCAP: copper to copper 0.71 mm, pad centre to pad centre 1.46 mm
+  b03_iso_v8: decoupling C307 to U303 pin 1 VCAP: copper to copper 0.51 mm, pad centre to pad centre 1.62 mm
+  b03_iso_v8: decoupling C308 to U304 pin 11 VCAP: copper to copper 0.61 mm, pad centre to pad centre 1.39 mm
+  b04_iso_l_v8: decoupling C410 to U405 pin 1 VCAP: copper to copper 0.71 mm, pad centre to pad centre 1.46 mm
+  b04_iso_l_v8: decoupling C411 to U406 pin 1 VCAP: copper to copper 0.51 mm, pad centre to pad centre 1.62 mm
+  b04_iso_l_v8: decoupling C412 to U407 pin 11 VCAP: copper to copper 0.61 mm, pad centre to pad centre 1.39 mm
+  b03_bar_v8: decoupling C502 to U501 pin 6 VS: copper to copper 0.41 mm, pad centre to pad centre 1.44 mm
+  b03_bar_v8: decoupling C507 to U502 pin 2 VDD: copper to copper 0.40 mm, pad centre to pad centre 1.07 mm
+  b01_charger_a_v8: decoupling C120 to U101 pin 24 REGN: copper to copper 0.50 mm, pad centre to pad centre 1.53 mm
+  b01_charger_a_v8: decoupling C121 to U101 pin 23 DRV_SUP: copper to copper 0.50 mm, pad centre to pad centre 1.53 mm
+  b01_charger_a_v8: decoupling C114 to U101 pin 32/33 VAC: copper to copper 0.52 mm, pad centre to pad centre 1.32 mm
+  b01_charger_a_v8: decoupling C113 to U101 pin 32/33 VAC: copper to copper 0.57 mm, pad centre to pad centre 1.95 mm
+  b01_charger_a_v8: decoupling C115 to U101 pin 29/30 ACN-ACP: copper to copper 1.14 mm, pad centre to pad centre 2.10 mm
+  b01_charger_a_v8: decoupling C129 to U101 pin 13/14 SRP-SRN: copper to copper 0.50 mm, pad centre to pad centre 1.43 mm
+  b01_charger_a_v8: loop 'buck input loop' [C112 Q101 Q102]: 43.7 mm2 through the pads
+  b01_charger_a_v8: loop 'buck input loop through one 4.7 uF' [C109 Q101 Q102]: 58.2 mm2 through the pads
+  b01_charger_a_v8: loop 'boost output loop' [C126 Q104 Q103]: 31.8 mm2 through the pads
+  b01_charger_a_v8: loop 'boost output loop through one 10 uF' [C123 Q104 Q103]: 39.3 mm2 through the pads
+  b01_charger_a_v8: port 'CHG_BUS' stands at the pad, lane 3.5 mm wide from the E edge to the pad
+  b01_charger_a_v8: gate U101 pin 27 -> R131 -> Q101: 16.7 + 1.6 + 1.5 = 19.8 mm, straight 18.5, detour 1.3
+  b01_charger_a_v8: gate U101 pin 25 -> R132 -> Q102: 20.5 + 1.6 + 1.9 = 24.0 mm, straight 21.1, detour 2.9
+  b01_charger_a_v8: gate U101 pin 21 -> R133 -> Q103: 16.6 + 1.6 + 1.9 = 20.2 mm, straight 19.4, detour 0.7
+  b01_charger_a_v8: gate U101 pin 19 -> R134 -> Q104: 19.7 + 1.6 + 1.5 = 22.8 mm, straight 21.1, detour 1.6
+  b01_charger_a_v8: bootstrap U101 pin 26 -> R129 2.0 mm -> C118 1.8 mm
+  b01_charger_a_v8: bootstrap U101 pin 20 -> R130 1.6 mm -> C119 1.8 mm
+  b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': 37.9 mm route, 0.8 mm wide
+  b01_charger_a_v8: kelvin 'SRP / SRN pair R102 to R105 / R106': 40.9 mm route, 0.8 mm wide
+  b01_charger_a_v8: lid block 'charger buck leg Q101 + Q102': 12.8 x 6.1 = 78 mm2 over Q101 Q102 (thermal.md section 5 assumes 15 x 20 = 300)
+  b01_charger_a_v8: lid block 'charger boost leg Q103 + Q104': 11.4 x 6.1 = 70 mm2 over Q103 Q104 (thermal.md section 5 assumes 15 x 20 = 300)
+  b01_charger_a_v8: R181 to U101 pin 9: 0.67 mm
+  b01_charger_a_v8: D110 (CHG_VACP pad) to U101 pin(s) 32/33: 3.21 mm
+  b01_charger_a_v8: D111 (CHG_ACP pad) to U101 pin(s) 30: 5.76 mm
+  b01_charger_a_v8: D112 (CHG_ACN pad) to U101 pin(s) 29: 5.16 mm
+  b01_charger_a_v8: C156 to the Q101 drain / Q102 source pads: 6.56 mm
+  b01_charger_a_v8: C157 to the Q101 drain / Q102 source pads: 6.56 mm
+  b01_charger_a_v8: C158 to the Q101 drain / Q102 source pads: 6.56 mm
+  b01_charger_a_v8: C159 to the Q101 drain / Q102 source pads: 6.56 mm
+  b01_charger_a_v8: hot loop 'buck input loop' (pad-based): 5.0 mm2, path 9.5 mm
+  b01_charger_a_v8: hot loop 'buck input loop through one 4.7 uF' (pad-based): 14.5 mm2, path 15.6 mm
+  b01_charger_a_v8: hot loop 'boost output loop' (pad-based): 3.0 mm2, path 5.5 mm
+  b01_charger_a_v8: hot loop 'boost output loop through one 10 uF' (pad-based): 6.9 mm2, path 11.9 mm
+  b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': route end to R103 0.84 mm
+  b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': route end to R104 0.85 mm
+  b01_charger_a_v8: kelvin 'SRP / SRN pair R102 to R105 / R106': route end to R105 0.85 mm
+  b01_charger_a_v8: kelvin 'SRP / SRN pair R102 to R105 / R106': route end to R106 0.85 mm
+  b02_pv_v8: D205 to Q201: PV_NEG pads 1.22 mm, GND pads 8.12 mm
+  b02_pv_v8: D206 to D201 / D204: 1.10 mm
+  b01_ts_v8: decoupling C139 to U102 pin 8 VCC: copper to copper 0.70 mm, pad centre to pad centre 1.16 mm
+  b01_ts_v8: decoupling C152 to U104 pin 8 VCC: copper to copper 0.70 mm, pad centre to pad centre 1.16 mm
+  b04_adc_v8: decoupling C469 to U465 pin 8 VDD: copper to copper 0.41 mm, pad centre to pad centre 1.48 mm
+  b04_adc_v8: decoupling C409 to U465 pin 4 AIN0: copper to copper 0.56 mm, pad centre to pad centre 1.66 mm
+  b01_ovp_v8: decoupling C147 to U105 pin 11 CAP: copper to copper 0.61 mm, pad centre to pad centre 1.36 mm
+  b01_ovp_v8: loop 'barrier pass path' [Q108 Q109]: 0.0 mm2 through the pads
+  ui_audiomoth_v8: decoupling C1401 to U1401 pin 1 IN: copper to copper 0.40 mm, pad centre to pad centre 1.37 mm
+  b10_pi_a_v8: decoupling C1010 to U1001 pin 8/9 VIN-PGND: copper to copper 1.01 mm, pad centre to pad centre 2.54 mm
+  b10_pi_a_v8: decoupling C1013 to U1002 pin 1 VCAP: copper to copper 0.71 mm, pad centre to pad centre 1.49 mm
+  b10_pi_a_v8: decoupling C1017 to U1002 pin 3 ANODE: copper to copper 0.60 mm, pad centre to pad centre 1.30 mm
+  b10_pi_a_v8: loop 'buck input loop' [C1010 U1001 C1008]: 3.3 mm2 through the pads
+
+coverage: 435 intent components, 435 placed references
+
+FAIL (8)
+  - b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': the route crosses Q105 pad 1 (CHG_VABS)
+  - b01_charger_a_v8: kelvin 'ACP / ACN pair R101 to R103 / R104': the route crosses Q105 pad 2 (GND)
+  - b01_charger_a_v8: D110 is 3.21 mm from U101 pin(s) 32/33, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2)
+  - b01_charger_a_v8: D111 is 5.76 mm from U101 pin(s) 30, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2)
+  - b01_charger_a_v8: D112 is 5.16 mm from U101 pin(s) 29, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2)
+  - b01_charger_a_v8: D111 / D112 not symmetric: turns 180 / 180, pin distances 5.76 / 5.16 mm (same turn and within 0.5 mm asked, NEW_PARTS_D073.md)
+  - b01_charger_a_v8: pv spacing: R139.1 (PV_POS) is 0.76 mm from TP104.1 (CHG_OUT), 1.0 mm needed (D-054 scoped, pv_rule18)
+  - b02_pv_v8: D205 GND pad to Q201's source is 8.12 mm, 5.0 mm allowed (NEW_PARTS_D061.md, critic M1)

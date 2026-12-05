@@ -2022,3 +2022,9 @@ Third round (unchanged): MCU to star ground 15 mm; hot blocks 3 mm; humidity sen
 8. **Vertical USB-C**: still a part change against the netlist, pads a stand-in. **Creepage** still unset.
 9. Long thin returns for VLOAD_PI (131 mm at 1.0 mm, 0.47 W) and SL_OUT: the real return is the inner-1 plane; the corridor only shows that a strip exists.
 10. The router proves a strip exists; it is not a route. Way points for seven lanes are typed in `floorplan_gen.py` to fix their order under the hub. Rectangles of one corridor overlap at bends, so lengths are a few mm high.
+
+## Round 32 (4 Dec 2026): V18 on outline V9, checker V11 (critic 2026-12-04_floorplan_viability.md)
+- Layout `layout_V18_D89.75.json` (sha256 9cfd8971...), generator `scripts/floorplan_gen_v18.py` (V17 arrangement imported), outline V9 with S4 at (80.8, D-3.5).
+- Charger module rebuilt without the auto-mover: R181 / R174 / R175 / D110 to D112 by an explicit pin rule, ICHG network east of pin 9, hot-loop ceramics
+  turned by rule, bounded nudges (0.5 mm) and re-seats (3 mm) for the scoped PV rule; 74.34 x 50.5 mm as before.
+- Checker V11: 39 PASS / 6 FAIL (corridors, flow, shared nets, routes, pv spacing, delta rules). Details, enclosure table and open items: `HANDOFF_V18.md`.

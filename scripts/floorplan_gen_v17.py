@@ -81,11 +81,11 @@ import pack_checks9 as c9  # noqa: E402
 import pack_checks10 as c10  # noqa: E402
 
 MODS = fg.MODS
-OUTLINE = "state/placement/outline_V8.json"
+OUTLINE = "state/placement/outline_V9.json"      # round 31: V8 with the lower-right cut 8 mm lower (scripts/make_outline_v9.py 8), for the 50.5 mm charger
 T = {      # tunables of this arrangement (mm)
     "FY": 25.5, "CYC": 40.45, "P1F": 75.15, "A1F": 108.34, "P2H": 140.6, "SLX": 78.95, "BX": 101.85, "SWX": 98.61, "SWY": None, "SWR": 0, "S13X": 105.09, "S13Y": 29.5, "P1H": 71.55, "P2Y": 40.25,
     "RLX": None, "RLY": None, "RLR": 180, "S11X": 66.3, "S11Y": 33.0, "S5X": 122.75, "S5Y": 91.75, "S1X": 179.7, "S1Y": 44.5, "S12X": 186.6, "S12Y": -8.0, "PBX": 166.0, "AMX": 147.75, "AMY": -11.9,
-    "A1X": None, "A2X": None, "P1X": None, "GAP2": 3.2, "CYG": 0.3, "BYG": 0.0, "JAX": 131.1, "JPX": 155.3, "JY": 40.0, "N1X": 120.59, "N1Y": 8.25, "BTY": None, "BTX": 154.5, "BTR": 0, "TSX": 43.5, "TSY": 0.25, "ADX": 112.0, "ADY": None, "ADR": 0, "PSX": 176.5, "PSY": -46.2, "IN2DY": 0.75, "A2DY": 0.5, "P1BX": 78.1, "A1BX": 128.0, "RBX": 103.0, "P2BX": 155.0, "A2TX": 131.125, "A2TY": 63.5, "A1SX": 129.25, "A2SX": 133.0, "W_CHB": 8.0, "W_PV_POS": 7.75, "W_P": 6.75, "W_SL": 8.0, "W_SLV": 9.0, "W_PI": 5.0, "VPX": 188.0, "VPY": -10.5, "VPAX": 107.3, "VPAY": 2.25, "VSLX": 102.4, "VPIX": 107.3, "W_RET": 10.0, "W_CHG": 12.0, "VPB": 0, "NP1X": 58.4, "NP1Y": None, "ORD": 1, "LTOP": 0, "R5X": 22.4, "R5Y": 72.8, "BTG": 0.45,
+    "A1X": None, "A2X": None, "P1X": None, "GAP2": 3.2, "CYG": 0.3, "BYG": 0.0, "JAX": 131.1, "JPX": 155.3, "JY": 40.0, "N1X": 120.59, "N1Y": 8.25, "BTY": None, "BTX": 154.5, "BTR": 0, "TSX": 48.4, "TSY": 0.25, "ADX": 112.0, "ADY": None, "ADR": 0, "PSX": 166.25, "PSY": -46.2, "IN2DY": 0.75, "A2DY": 0.5, "P1BX": 78.1, "A1BX": 128.0, "RBX": 103.0, "P2BX": 155.0, "A2TX": 131.125, "A2TY": 63.5, "A1SX": 129.25, "A2SX": 133.0, "W_CHB": 8.0, "W_PV_POS": 7.75, "W_P": 6.75, "W_SL": 8.0, "W_SLV": 9.0, "W_PI": 5.0, "VPX": 188.0, "VPY": -10.5, "VPAX": 107.3, "VPAY": 2.25, "VSLX": 102.4, "VPIX": 107.3, "VPIXW": 106.9, "VPMY": 44.0, "W_RET": 10.0, "W_CHG": 12.0, "VPB": 0, "NP1X": 58.4, "NP1Y": None, "ORD": 1, "LTOP": 1, "R5X": 22.4, "R5Y": 72.8, "BTG": 0.45,
 }
 for k_ in list(T):
     if "--" + k_ in sys.argv:
@@ -119,7 +119,7 @@ def arrange(H, name=None):
                # round 27: the round-26 module files replaced by their V7 versions (scripts/build_modules_v7.py) and the emptied humidity-sensor module
                "b03_bar", "b11_pi_sig", "b15_sht40", "b04_iso", "b03_iso", "b03_iso_m", "b01_charger_a", "b01_ts2", "ui_button", "b12_switch", "b10_pi_a",
                # round 29: the V7 files replaced by their v8 versions (scripts/build_modules_v8.py)
-               "b03_bar_v7", "b03_iso_v7", "b03_iso_m_v7", "b04_iso_v7", "b01_charger_a_v7", "b01_ts2_v7", "b02_pv", "b04_adc", "b10_pi_a_v7", "ui_audiomoth", "b01_rail"]      # scope names the checker reads (boost: SL_OUT alias; spares: their three buses are not asked); none has a module file
+               "b03_bar_v7", "b03_iso_v7", "b03_iso_m_v7", "b04_iso_v7", "b01_charger_a_v7", "b01_ts2_v7", "b02_pv", "b04_adc", "b10_pi_a_v7", "ui_audiomoth", "b01_rail", "b12_switch_v7"]      # scope names the checker reads (boost: SL_OUT alias; spares: their three buses are not asked); none has a module file
     fp.scope_alias(dropped)
     g = V9(name or "V17_D%g" % H, H, "outline V8 (5 posts), band 174 x %.0f mm, one-sided, netlist D-046..D-060: four pack columns with the charge shunts in the cells, OV barrier strip, bank bar on top, 2 oz / 1 oz, GND plane on inner 1; round 29" % H,
            dropped=dropped, outline_file=OUTLINE, W=174.0)
@@ -165,16 +165,16 @@ def arrange(H, name=None):
     P("isoP2", "b04_iso_l_v8", P2X, T["P2Y"], 180, instance="1", why="P2 isolation cell at the left end above its front end, %.1f mm from the A2 cell (the dock L charge diode faces that gap)" % T["GAP2"])
     BY = max(CY + hA, max(CY, A2Y) + hA) + T["BYG"]
     P("bar", "b03_bar_v8", T["BX"], BY, 180, why="bank bar across the tops of the A cells (round 23: Xb %.1f.., clear of the boss notch at Xb 138.6..149 whose top is D - 8): the A1 and A2 drains stand on its lane; the dock cells reach its two ends; load exit up" % T["BX"])
-    SWY = T["SWY"] if T["SWY"] is not None else FY - MODS["b12_switch_v7"]["bounding_box"]["h"] - 0.25      # round 27: in the pocket under the passage, its top 0.25 under the front ends
-    P("switch", "b12_switch_v7", T["SWX"], SWY, int(T["SWR"]), why="Starlink switch (round 27, re-packed 7.6 mm wide) in the pocket between the Starlink header group and J301, under the passage between the dock R and A1 front ends: VBAT_SYS straight down the dock R / A1 gap onto its VS lane, OUT pins (SL_VIN) toward JP1201 over the header group; the pocket's left 2.5 mm column stays free for the Pi load bus")
-    sw_top = SWY + MODS["b12_switch_v7"]["bounding_box"]["h"]
+    SWY = T["SWY"] if T["SWY"] is not None else FY - MODS["b12_switch_v8"]["bounding_box"]["h"] - 0.25      # round 27: in the pocket under the passage, its top 0.25 under the front ends
+    P("switch", "b12_switch_v8", T["SWX"], SWY, int(T["SWR"]), why="Starlink switch (round 27, re-packed 7.6 mm wide) in the pocket between the Starlink header group and J301, under the passage between the dock R and A1 front ends: VBAT_SYS straight down the dock R / A1 gap onto its VS lane, OUT pins (SL_VIN) toward JP1201 over the header group; the pocket's left 2.5 mm column stays free for the Pi load bus")
+    sw_top = SWY + MODS["b12_switch_v8"]["bounding_box"]["h"]
     # round 29: the rail parts over the dock R cell with room for the F_BB_P1 field (two rows at the project 1.3 mm pitch) between, 0.25 mm each side
     RLY = T["RLY"] if T["RLY"] is not None else round(CY + hP + 0.25 + 2 * c5.VIA_PITCH + 0.25, 2)
     # charger and right side
     CHY = H - 8.0 - fp.EDGE - ch["h"]
     P("charger", "b01_charger_a_v8", 0.8, CHY, 180, why="charger along the top right under the hinge notch: PV in at its right end, JP101 at its lower left corner")
     P("conn_pv", "conn_pv", -12.21, 0.5 - 25.25, 180, why="PV header on the right leg's top edge (as round 17 / 18)")
-    P("pv", "b02_pv_v8", 2.95, -0.28 - MODS["b02_pv_v8"]["bounding_box"]["h"], 180, why="PV block LEFT of the PV header, turned 180 (as round 18); round 29: 6.75 mm deeper for the second TVS D204 (D-053) below D201, top edge where V16b had it")
+    P("pv", "b02_pv_v8", T.get("PVX", 2.95), -23.35, 180, why="PV block LEFT of the PV header, turned 180 (as round 18); round 31: its fuse end where V16b had it, the block growing up into the band's free right end with D204 / D205 / D206 (D-053, D-062)")
     RLX = T["RLX"] if T["RLX"] is not None else round(T["BX"] - MODS["b01_rail_v8"]["bounding_box"]["w"], 2)      # round 29: its VBAT_SYS end against the bar's W end
     P("rail", "b01_rail_v8", RLX, RLY, int(T["RLR"]), why="charger-rail parts (round 23) turned %d above the switch, beside the bar's shunt end: JP104 (VBAT_SYS) toward the shunt's system pad, CHG_BUS up from the trunk through the dock R / A1 gap" % int(T["RLR"]))
     P("ts2", "b01_ts_v8", T["TSX"], CHY + ch["h"] + T["TSY"], why="pack temperature window comparators A2 (U102) and A1 (U104, D-050) in one flat strip in the band between the charger's quiet (signal) edge and the top edge, beside post S4")
@@ -234,6 +234,9 @@ def entry_c(module, inst=None):
     return (a + b) / 2
 
 
+POST_MOVES = {"S4": (44.9, "D-3.5", "solar audit M6 / critic overnight_5 M2: at (40, D-3.5) the post clamped the board 1.7 mm from the charger QFN U101 (1063 microstrain worst case, plate model); 4.9 mm along the top edge (inside the outline file's 5 mm post tolerance, `screws`) the worst case drops to 722 microstrain; the TS comparator strip moves right of its keep-out")}
+
+
 def posts(g):
     """Round 27: the posts are the outline file's list (outline V8, 5 posts), placed where the file says; no move."""
     O = g.O
@@ -241,6 +244,10 @@ def posts(g):
     why = {m["id"]: m["why"] for m in O.d.get("screw_moves", []) if "id" in m}
     for sid, (x, y) in zip(ids, O.d["screws_fixed"]):
         nx, ny = O.ev(x), O.ev(y)
+        if sid in POST_MOVES:      # round 30 (solar audit M6): the move is the board session's proposal; the enclosure session has not taken it yet
+            mx, my, mwhy = POST_MOVES[sid]
+            g.screw(sid, mx, O.ev(my), (nx, ny), "enclosure post MOVED by round 30 from (%.2f, %.2f): %s" % (nx, ny, mwhy))
+            continue
         g.screw(sid, nx, ny, (nx, ny), "enclosure post (outline V8): %s" % why.get(sid, ""))
 
 
@@ -338,6 +345,39 @@ def rest_charger(g):
         L["notes"].append("round 29: no place found for a rest under the charger's lid zone")
 
 
+def rest_at(g, ref, label, why, dx=0.0, dy=0.0):
+    """Round 30 (checker V10b `screw rule`: a 20 N push at a top-entry header): one board rest under the board as near the part's centre as the
+    rest filters of rest_j1001 allow (outline 0.5 mm, 0.6 mm from through-hole joints, underside parts, rail bands, 5.6 mm from posts, 4.5 mm from
+    rests, PV-voltage pads 3 mm)."""
+    L, O = g.L, g.O
+    q = next(q for p_ in g.P.values() for q in p_.parts if q["ref"] == ref)
+    tx, ty = q["cx"] + dx, q["cy"] + dy
+    th, bp = g.thpads(), g.parts("bottom")
+    hv = [d for p_, q_, d in g.ctx().pads if fp.intent()["v"].get(d["net"], 0) > fp.HV_V]
+    best = None
+    for iy in range(-24, 25):
+        for ix in range(-24, 25):
+            x, y = tx + ix * 0.5, ty + iy * 0.5
+            if not O.rect_inside((x - 2.0, y - 2.0, x + 2.0, y + 2.0), 0.5 - 1e-9):
+                continue
+            if any(fp.pt_rect(x, y, d["r"]) < 2.0 + 0.6 for _, _, d in th) or any(fp.pt_rect(x, y, b["r"]) < 2.1 for _, b in bp):
+                continue
+            if any(fp.pt_rect(x, y, d["r"]) < c5.REST_R + c5.HV_METAL for d in hv):
+                continue
+            rr = (x - 2, y - 2, x + 2, y + 2)
+            if fp.band_hit(rr, False) or fp.band_hit(rr, True):
+                continue
+            if any(math.hypot(x - s_["xb"], y - s_["yb"]) < 5.6 for s_ in L["screws"]) or any(math.hypot(x - s_["xb"], y - s_["yb"]) < 4.5 for s_ in L["rests"]):
+                continue
+            sc = math.hypot(x - tx, y - ty)
+            if best is None or sc < best[0]:
+                best = (sc, x, y)
+    if best:
+        L["rests"].append({"id": "R%d" % (len(L["rests"]) + 1), "xb": round(best[1], 2), "yb": round(best[2], 2), "for": label, "why": why + " (%.1f mm from %s's centre)" % (best[0], ref)})
+    else:
+        L["notes"].append("round 30: no place for a rest under %s" % ref)
+
+
 def enclosure(g):
     """Round 29: the pedestals with their parts (L101; the optional L1001 pedestal of ENCLOSURE_PAD_FORCES.md, over its body + 0.5 mm), and one
     `enclosure` block in board frame Xb / Yb for the enclosure session: screws, rests, pedestals, lid steps, outline file and D."""
@@ -369,6 +409,7 @@ def finish(g, place_only=False):
     g.furniture()
     rest_j1001(g)
     rest_charger(g)
+    rest_at(g, "J1701", "button", "round 30, checker V10b screw rule: a 20 N push at the top-entry panel-button header J1701 deflected the board 1.19 mm (plate model, limit 0.5 mm): a rest under it, no post. Aimed 4.5 mm toward the left edge, off the bottom path BAT_BANK_P2 takes from the Q433 tab (rests keep bottom copper away)", dx=4.5)
     enclosure(g)
     LB = g.O.d["lid_bosses"]
     g.L["bosses"] = [[g.O.ev(a), g.O.ev(b)] for a, b in LB["plain_bosses_xb"]]
@@ -536,20 +577,14 @@ def buses(g):
     bank = dict(module="bar", lane="bank")
     vload = dict(module="bar", lane="vload")
     # ---- 1. power: PV (as round 18 / 19)
-    first("PV_CONN_P", "PV_CONN_P", 7.3, dict(module="conn_pv", net="PV_CONN_P"), dict(module="pv", net="PV_CONN_P", ref="F201"),
-          [("top", w_, None, "PV + from the header's pin round the back of its pin row into the fuse, %.2f mm" % w_) for w_ in (4.25, 4.0, 3.75, 3.5, 3.25)],
-          via=[(-13.5, -21.0), (-6.0, -26.75)])
-    cp_ = ids().get("PV_CONN_P")
-    if cp_:
-        fb, jb = field_on(g, "F_PVC_1", "PV_CONN_P", 3.65, cp_["rects"][-1], "joins the two copies of PV_CONN_P at the fuse", prefer=c5.centre_line(cp_)[-1])
-        if fb:
-            wt = cp_["width_mm"]
-            cb = first("PV_CONN_P_B", "PV_CONN_P", 3.65, dict(module="conn_pv", net="PV_CONN_P"), dict(junction=jb),
-                       [("bottom", w_, None, "second copy of PV_CONN_P on the bottom, %.2f mm" % w_) for w_ in (wt, 4.0, 3.5, 3.25)],
-                       end_ok=touch_ok(c5.rr(fb))(math.ceil(wt * 4 - 1e-9) / 8.0), extra=dict(doubled_with="PV_CONN_P"))
-            if cb:
-                cp_["doubled_with"] = "PV_CONN_P_B"
-                cp_["amps"] = 3.65
+    # round 30 (solar audit L2): PV + on the BOTTOM straight from the header's pin to the fuse, under the PV - strip (a pair: smallest loop); the V16b
+    # top route round the back of the pin row (30 mm, loop about 150 mm2) only if the bottom has no room
+    cp_ = first("PV_CONN_P", "PV_CONN_P", 7.3, dict(module="conn_pv", net="PV_CONN_P"), dict(module="pv", net="PV_CONN_P", ref="F201"),
+                [("bottom", w_, None, "PV + on the bottom straight from the header's pin under the PV - strip into the fuse, %.2f mm (a pair with PV_NEG, solar audit L2)" % w_) for w_ in (4.25, 4.0, 3.5, 3.0, 2.5, 2.0, 1.75)])
+    if not cp_:
+        first("PV_CONN_P", "PV_CONN_P", 7.3, dict(module="conn_pv", net="PV_CONN_P"), dict(module="pv", net="PV_CONN_P", ref="F201"),
+              [("top", w_, None, "PV + from the header's pin round the back of its pin row into the fuse, %.2f mm" % w_) for w_ in (4.25, 4.0, 3.75, 3.5, 3.25)],
+              via=[(-13.5, -21.0), (-6.0, -26.75)])
     R("PV_NEG", "PV_NEG", "top", 7.3, dict(module="conn_pv", net="PV_NEG"), dict(module="pv", net="PV_NEG", ref="Q201"), why="PV - from the header's pin onto the reverse-polarity FET's pads")
     first("PV_POS", "PV_POS", 7.4, dict(module="pv", net="PV_POS"), dict(module="charger", net="PV_POS"),      # round 22: from a PV_POS power PAD of the PV block (the port point touched no pad: `pads` failed since round 21)
           [("top", w_, None, "protected PV + up the band's right end into the charger's input capacitors, %.2f mm" % w_) for w_ in (T["W_PV_POS"], 7.0, 6.0, 5.0, 4.0, 3.25)])
@@ -569,12 +604,37 @@ def buses(g):
                 [("top", w_, None, "Starlink feed (VBAT_SYS, 6.7 A) from the bar's load exit down the dock R / A1 gap and the passage onto the switch's VS lane, top, %.2f mm" % w_) for w_ in (3.0, 2.75, 2.5, 2.25, 2.0)], via=[(T["VSLX"], 52.0), (T["VSLX"], 30.0)])      # round 29: 1.4 mm needed at 2 oz (6.7 A); the dock R cell stands 2.5 mm nearer A1
     first("SL_VIN", "SL_VIN", SL_A, dict(module="switch", net="SL_VIN", ref="U1201"), dict(module="conn_starlink", net="SL_VIN", ref="JP1201"),
           [("top", w_, None, "switched Starlink feed from the OUT pins over the header group (under the dock R front end) onto JP1201, top, %.2f mm (6.7 A: 2.72 needed)" % w_) for w_ in (3.0, 2.75)])
-    g.L["junctions"]["J_VPA"] = [T["VPAX"], T["VPAY"]]
     g.L["junctions"]["J_VPI"] = [T["VPX"], T["VPY"]]
-    first("VLOAD_PI", "VBAT_SYS", PI_A, vload, dict(junction="J_VPA"),
-          [("top", w_, None, "Pi load bus (VBAT_SYS branch, 5.9 A) from the bar's load exit down the gap and the passage, through the pocket's free left column, top, %.2f mm" % w_) for w_ in (2.5, 2.25, 2.0)], via=[(T["VPIX"], 52.0), (T["VPIX"], 30.0), (T["VPIX"], 12.0)])
-    first("VLOAD_PI_B", "VBAT_SYS", PI_A, dict(junction="J_VPA"), dict(junction="J_VPI"),
-          [("bottom", w_, None, "Pi load bus on the bottom along the lower edge (under the header courtyards, which start 3 mm in) to the leg, %.2f mm" % w_) for w_ in (6.0, 5.5, 5.0, 4.5, 4.0, 3.5, 3.0, 2.75, 2.5, 2.25, 2.0)])      # round 28b (M7): at 5.9 A the 2.25 mm strip lost more than the chains' budget (checker `flow`): widest that fits first
+    # round 30 (critic M5, owner: fix the flow FAIL without touching budgets): the bottom run along the lower edge is drawn FIRST, as wide as fits, with its
+    # start junction J_VPA lifted to the strip's centre line (V16b pinned it at Yb 2.25, so nothing over 2.5 mm could start there); the top feed is then
+    # two pieces: wide down the dock R / A1 gap to J_VPM just above the front ends, 2.0 mm through the passage and the pocket column to J_VPA.
+    vpb = None
+    for w_ in (6.0, 5.5, 5.0, 4.5, 4.0, 3.5, 3.0, 2.75, 2.5, 2.25, 2.0):
+        g.L["junctions"]["J_VPA"] = [T["VPAX"], round(0.75 + w_ / 2, 2)]
+        n0 = len(g.L["unrouted"])
+        vpb = R("VLOAD_PI_B", "VBAT_SYS", "bottom", PI_A, dict(junction="J_VPA"), dict(junction="J_VPI"), width=w_,
+                why="Pi load bus on the bottom along the lower edge (under the header courtyards) to the leg, %.2f mm (round 30: widest that fits, start junction on its centre line)" % w_)
+        if vpb:
+            break
+        del g.L["unrouted"][n0:]
+    g.L["junctions"]["J_VPM"] = [T["VPIX"], T["VPMY"]]
+    first("VLOAD_PI", "VBAT_SYS", PI_A, vload, dict(junction="J_VPM"),
+          [("top", w_, None, "Pi load bus (VBAT_SYS branch, 5.9 A) from the bar's load exit down the dock R / A1 gap to J_VPM above the front ends, top, %.2f mm (round 30: wide where the gap allows)" % w_) for w_ in (4.5, 4.0, 3.5, 3.0, 2.5, 2.0)],
+          via=[(T["VPIXW"], 60.0)])
+    wide = ids().get("VLOAD_PI")
+    if wide:      # the narrow piece starts with its square's top edge ON the wide piece's lowest edge (they touch, no shared copper): J_VPM on that edge
+        lowr = min(wide["rects"], key=lambda r_: r_["yb0"])
+        ybot = lowr["yb0"]
+        g.L["junctions"]["J_VPM"] = [round(min(lowr["xb1"], max(lowr["xb0"], wide["rects"][-1]["xb0"])), 3), ybot]      # within 1 mm of the wide piece's END rect and of the narrow piece
+        for w_ in (2.5, 2.25, 2.0):
+            n0 = len(g.L["unrouted"])
+            c_ = R("VLOAD_PI2", "VBAT_SYS", "top", PI_A, dict(junction="J_VPM"), dict(junction="J_VPA"), width=w_, via=[(T["VPIX"], 30.0), (T["VPIX"], 12.0)],
+                   start_ok=(lambda x, y, tx, ty, h_=w_ / 2: abs(y + h_ - ybot) <= 0.13 and lowr["xb0"] + h_ - 1e-6 <= x <= lowr["xb1"] - h_ + 1e-6),
+                   why="Pi load bus through the passage and the pocket's free left column to J_VPA, top, %.2f mm (round 30: from the wide piece's lower edge)" % w_)
+            if c_:
+                break
+            if w_ != 2.0:
+                del g.L["unrouted"][n0:]
     first("VLOAD_PI_T", "VBAT_SYS", 5.9, dict(junction="J_VPI"), dict(module="pi", net="VBAT_SYS"),
           [("top", w_, None, "Pi load bus, last stretch on the top into the Pi buck's input-capacitor row, %.2f mm" % w_) for w_ in (2.5, 2.25)])
     # round 28: the force-on jumper's VBAT_SYS up the leg's right edge (top) to the Pi load bus junction, drawn BEFORE the +5V_PI via field takes that edge
@@ -582,10 +642,12 @@ def buses(g):
     # force-on jumper's VBAT_SYS can run up the leg's right edge (top, 0.5 mm, between that field and the 0.5 mm edge band) to the Pi load bus junction
     # round 28b (M7): 11 vias at 0.96 A per via (was 10): the one column grows by one pitch, tried upward first (downward meets Q1001.5)
     n5 = math.ceil(9.8 / c9.via_amps())
-    sh5 = [(1, y0_) for y0_ in (-33.5, -33.75, -34.5)] + [(2, y0_) for y0_ in (-33.5, -34.5, -35.5, -36.5, -37.5, -38.5)]      # round 29: two columns at the 1.3 mm pitch
-    for nc_, y0_ in sh5:
+    # round 30: under the buck's exit lane p5 (the Pi signal cluster moved left to free it): 4 x 3 at the 1.3 mm pitch, its top 0.3 mm under the module
+    pz = next(z for z in g.P["pi"].lanes if z["name"] == "p5")["r"]
+    sh5 = [(4, round(pz[1] - 0.3 - 3 * c5.VIA_PITCH - dy_, 2), round(min(pz[2] + 0.5, 189.25) - 4 * c5.VIA_PITCH - dx_, 2)) for dy_ in (0.0, 0.25, 0.5) for dx_ in (0.0, 0.5, 1.0, 1.5)]
+    for nc_, y0_, x0_ in sh5:
         y1_ = y0_ + math.ceil(n5 / nc_) * c5.VIA_PITCH
-        f5 = dict(id="F_5V_PI", net="+5V_PI", amps=9.8, xb0=188.75 - nc_ * c5.VIA_PITCH, yb0=y0_, xb1=188.75, yb1=y1_, vias=n5, **{"for": "5V_PI, from end (bottom to the lane 'p5'), reserved (round 28; 11 vias round 28b)"})
+        f5 = dict(id="F_5V_PI", net="+5V_PI", amps=9.8, xb0=x0_, yb0=y0_, xb1=x0_ + nc_ * c5.VIA_PITCH, yb1=y1_, vias=n5, **{"for": "5V_PI, from end (bottom to the lane 'p5'), reserved (round 28; 11 vias round 28b)"})
         pr5 = c5.field_problems(g.ctx(), f5)
         if not pr5:
             g.L["via_fields"].append(f5)
@@ -659,7 +721,9 @@ def buses(g):
                 lambda h_, cx=cx: (lambda x, y, tx, ty: eq(x + h_, cx) and eq(y, JY)), jset=(jn, cx))
         if not t_:
             break
+        tops["_lo_" + nm] = None
         tops[nm] = round(max(r_["yb1"] for r_ in t_["rects"] if r_["xb0"] - 1e-6 <= cx <= r_["xb1"] + 1e-6) if any(r_["xb0"] - 1e-6 <= cx <= r_["xb1"] + 1e-6 for r_ in t_["rects"]) else JY + t_["width_mm"] / 2, 3)      # round 29: the piece's real upper edge at the cut (the first piece starts at Q109's pads, off the JY centre line)
+        tops["_lo_" + nm] = tops[nm]
         g.L["junctions"][jn] = [cx, tops[nm]]
         prev, pcut = dict(junction=jn), cx
     trs = [r_ for c_ in g.L["corridors"] if c_["id"].startswith("CHG_TRUNK_") for r_ in c_["rects"]]
@@ -670,11 +734,19 @@ def buses(g):
             if hi > tops[nm] + 1e-6:      # the branch stands on the wider piece's edge: its own junction there (the trunk pieces keep theirs)
                 tops[nm], jb = hi, "J_CHG_%sB" % nm
                 g.L["junctions"][jb] = [cx, hi]
-                for c_ in g.L["corridors"]:      # the wider piece that starts at this cut is fed from the branch's junction (both on its upper corner)
-                    if c_["id"].startswith("CHG_TRUNK_") and c_["from"].get("junction") == "J_CHG_" + nm and any(abs(r_["yb1"] - hi) < 1e-6 for r_ in c_["rects"]):
-                        c_["from"] = dict(junction=jb)
             br("CHG_BUS_" + nm, jb, tops[nm], cx, dict(module=shx[nm][1], net="CHG_BUS", ref=shx[nm][2]),
                "up into the %s cell's field square onto the CHG_BUS pad of its shunt %s" % (nm, shx[nm][2]), ws=(2.5, 2.25, 2.0), extra=dict(LIM))
+            if jb != "J_CHG_" + nm:
+                # round 30: the narrower piece ending at this cut, the wider piece starting there and the branch all touch at the cut; the junction record
+                # is the ONE point within 1 mm of all three (round 29 named a junction no trunk piece fed: bookkeeping only, the copper touched)
+                lo_ = tops.get("_lo_" + nm) or hi
+                g.L["junctions"][jb] = [cx, round((lo_ + hi) / 2, 3)]
+                for c_ in g.L["corridors"]:
+                    if c_["id"].startswith("CHG_TRUNK_") and c_["to"].get("junction") == "J_CHG_" + nm:
+                        c_["to"] = dict(junction=jb)
+                    if c_["id"].startswith("CHG_TRUNK_") and c_["from"].get("junction") == "J_CHG_" + nm:
+                        c_["from"] = dict(junction=jb)
+                g.L["junctions"].pop("J_CHG_" + nm, None)
     # round 28: the BAT_BANK via fields over the dock cells' Dd tabs are reserved before any other bus can take their place (fields `fields`, CRITIC H5)
     # P1: above the Dd tabs (the rail parts moved right, RLX 75.5). P2: the panel button stands 1 mm over the tabs, so the field is one row of 13 along
     # the cell top, left of the Q433 tab (over the Q435 tab, 0.3 mm from it), searched from the tab's upper left corner
@@ -766,7 +838,7 @@ def buses(g):
     best, tried = None, []
     orders = [list(o) for o in ORDERS]
     k = 0
-    while k < len(orders) and k < 12:
+    while k < len(orders) and k < 14:
         for kk in keys:
             g.L[kk] = copy.deepcopy(snap[kk])
         for step in orders[k]:
@@ -792,6 +864,9 @@ def buses(g):
     g.L["route_orders"] = tried + ["kept: order %d" % best[1]]
     fg.fields(g)
     stitch(g)
+    FAR_STITCH[0] = True      # round 30: a region with no GND pad within 3 mm of a free cell takes its tie anywhere in it (checker `returns` e asks only for a tie)
+    stitch(g)
+    FAR_STITCH[0] = False
     X = g.ctx()
     g.L.pop("routes", None)
     c5.check_channels(X)
@@ -893,6 +968,9 @@ def rail16(g, net, mods, hub, width=0.5, amps=0.15, prefix=None, layers=("inner2
         done.append(m)
 
 
+FAR_STITCH = [False]
+
+
 def stitch(g):
     """Round 28 (checker V9 `returns` e): every bottom ground-fill region of 25 mm2 or more gets a one-via GND field tying it to the inner-1 plane,
     on a free cell of the region within 3 mm of a GND pad (the `fields` rule for a field's own net)."""
@@ -906,8 +984,9 @@ def stitch(g):
         done = False
         for (ix, iy) in sorted(cells, key=lambda c: (abs(c[0] + org[0] + 0.5 - cx_) + abs(c[1] + org[1] + 0.5 - cy_))):
             x, y = ix + org[0] + 0.5, iy + org[1] + 0.5
-            r = (x - 0.5, y - 0.5, x + 0.5, y + 0.5)
-            if not any(c5.gap(r, d["r"]) <= c5.FIELD_NEAR for d in gnd):
+            h_ = c5.VIA_PITCH / 2      # round 30: one via at the project pitch (V16's 1.0 mm cell holds 0 vias at 1.3 mm: no stitch could pass since round 29)
+            r = (x - h_, y - h_, x + h_, y + h_)
+            if not any(c5.gap(r, d["r"]) <= c5.FIELD_NEAR for d in gnd) and not FAR_STITCH[0]:
                 continue
             f = dict(id="G_ST%d" % (k + 1), net="GND", amps=0.5, xb0=r[0], yb0=r[1], xb1=r[2], yb1=r[3], vias=1, **{"for": "ties the bottom ground-fill region of %d mm2 round (%.0f, %.0f) to the inner-1 plane" % (n_, cx_, cy_)})
             if c5.field_problems(X, f):
@@ -959,6 +1038,9 @@ ORDERS = (      # round 28: the orders tried for the small rails and the signal 
     (("lanes", ("P2_NTC_ADC",)), ("lanes", ("CHG_VABS",)), ("rails", None), ("lanes", PRIO_LANES)),
     (("lanes", ("CHG_VABS", "P2_NTC_ADC", "SL_IMON", "CHG_TS2_LEAD")), ("rails", None), ("lanes", PRIO_LANES)),
     (("lanes", ("SL_IMON", "CHG_TS2_LEAD")), ("lanes", ("CHG_VABS", "P2_NTC_ADC")), ("rails", None), ("lanes", PRIO_LANES)),
+    # round 30: the charger's bus-A pair (through U106) and the PI_3V3 rail first: V17 round 29 left I2C_A_SCL short of the charger and PI_3V3 in two pieces
+    (("lanes", ("I2C_A_SCL", "I2C_A_SDA")), ("rails", ("PI_3V3",)), ("rails", None), ("lanes", PRIO_LANES)),
+    (("rails", ("PI_3V3",)), ("lanes", ("I2C_A_SCL", "I2C_A_SDA")), ("rails", None), ("lanes", PRIO_LANES)),
 )
 
 

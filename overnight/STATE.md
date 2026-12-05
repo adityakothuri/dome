@@ -1040,6 +1040,48 @@ FAIL line and none of them in the unseeded line).
 - `scripts/build_modules_v8.py` writes *_v8 module files (v7 untouched). It fixes the modlib quirk for C0603 that build_modules_v7 fixed for R0603
   (every 0603 capacitor was poured at the 0402 courtyard); it accepts a cell height only if the built module passes `cluster_check.check_module`.
 
+## Rule changes for Adi to review (4 Dec, round 30: checker V10b)
+
+Checker V10b = `scripts/floorplan_pack_v10b.py` + `scripts/pack_checks10b.py`, installed over V10 (V10 and older files untouched).
+
+### 1. OWNER-DIRECTED: `reach` retired, replaced by `screw rule`
+Adi, 4 Dec 2026, relayed by the coordinator: **"we dont need a 45mm limit for screws. this pcb needs only like 6-8 screws max, dont overdo it
+(unless completely necessary). fix everything that is failing or missing so I can begin schematic."**
+- **Retired:** V8's `reach` (every board point within 45 mm of a screw). Its figure is still printed inside the new row, for information.
+- **New `screw rule`** FAILS unless all of the following hold:
+  - **(a) Post count.** 5 to 8 posts. 5 is the outline file's count; the owner's "6-8 max, don't overdo it" sets the top.
+  - **(b) Lid load.** The plate model (`state/calcs/board_flex_v17.py suff`; the critic's overnight_5 M2 model) runs on the layout's own outline, posts and rests with the lid pads of `placement/ENCLOSURE_PAD_FORCES.md`:
+    - every lid contact keeps contact in the nominal and worst cases;
+    - the largest deflection is 0.5 mm or less in the worst case and with 85 N as a fixed force.
+  - **(c) Connector push.** A 20 N push down at every edge header's mating face and at every top-entry header deflects the board 0.5 mm or less at that point, with the rests carrying the push. The in-plane mate forces of BOARD_SHAPE_REQUIREMENTS section 7 load the posts in shear and do not bend the board.
+- **Pull cases are reported, not judged.** No unmate force is on file for the GH headers. The bench dial-gauge test of BOARD_SHAPE_REQUIREMENTS section 7 is the evidence owed.
+- **Figures that are mine:**
+  - **0.5 mm** limit: no board-flex limit is on file. Adi to accept it or set one.
+  - **20 N**: critic overnight_5 M8's figure.
+- The model runs in KiCad's Python, as a subprocess, with results cached by input hash.
+- Seeds S16 (4 posts), S17 (9 posts) and S18 (the button rest removed) are caught.
+
+### 2. Model correction: the plane under a via field at the 1.3 mm pitch (`returns`)
+- **What V9 did:** it cut a non-GND via field out of the GND plane as a solid hole. That was right at V8's 1.0 mm pitch, where the web between antipads fell under `calcs/layer_count.md` V6g rule 2.
+- **What changed:** V10 enforces the 1.3 mm pitch. At that pitch rule 2 itself gives a 0.6 mm web between 0.7 mm antipads, so the plane is perforated, not cut.
+- **V10b:** such a field no longer splits plane regions. In each `returns` slice, its cells count only for the web fraction 0.6 / 1.3.
+- Fields at a smaller pitch are still cut whole.
+- Seed N4 (a declared slot) is still caught.
+
+### Generator changes (no checker rule involved), listed because the coordinator asked for justification
+- **Stitching ties.** `returns` e (V9) asks every bottom fill region of 25 mm2 or more to be tied to the plane, and nothing more. V16's generator put the one-via tie only within 3 mm of a GND pad, and in a 1.0 mm square cell that holds 0 vias at V10's 1.3 mm pitch. So since round 29 no stitch could be placed anywhere: a generator bug, not a rule. V17 round 30:
+  - uses a 1.3 mm cell;
+  - tries cells near GND pads first;
+  - only then anywhere in the region.
+
+  The 3 mm proximity is V8 `fields`' rule for current-carrying layer changes. A stitching via carries no pad's current, and the checker still tests every field (`fields`, `returns`).
+- The other generator changes are layout changes, not rules:
+  - the Pi feed (bottom run first and widest; top feed in two pieces);
+  - the trunk junction record;
+  - the +5V_PI field under the buck exit, after moving the Pi signal cluster;
+  - the Q201 GND field square in the PV module;
+  - rest R6 under the button.
+
 ## Rule changes for Adi to review (4 Dec, D-062 to D-067: solar audit fixes, `CRITIC/2026-12-04_solar_audit_pre_floorplan_handoff.md`)
 All stricter or re-pointed; none relaxed, none deleted. Seeds in `overnight/checks/seed_faults_d062.txt`.
 - **NEW rule R29 (pv_tvs, D-067, audit H4):** every fitted diode across PV_POS-PV_NEG, PV_POS-GND or PV_NEG-GND needs a rating row for its part number (no row = FAIL); VRWM >= cold Voc 51.64 V; VBR min at -10 C (0.1 %/C ASSUMED) > the R4 ACOV worst-case maximum (line-to-line and PV_POS-GND) and > the cold Voc; VC under 85 V (charger) / 100 V (Q201) unless an accepted_vc row names that clamp (the 87.1 V line-to-line and PV_POS-GND rows point at PLAN exception 19, not signed); unidirectional parts with the cathode on the named net; at least 2 line-to-line, 1 PV_POS-GND, 1 across Q201. `intent_rules.py`: R4 now stores each set-point's worst case for R29 (`sp_results`).
@@ -1071,3 +1113,49 @@ All stricter; none relaxed. Seeds in `overnight/checks/seed_faults_d073.txt`.
 - **Output (D-076, critic L6):** each FAIL line carries the PLAN exception it is proposed under, '[PROPOSED: ..., NOT SIGNED]', or '[NOT ON THE EXCEPTION LIST]'; a summary line counts them. The result stays FAIL; accepted_open is untouched (owner only).
 - New seeds: CR1, CR4, CR9, CR10, CR11, CR12, M2e, M2f.
 - **R4 scan, Q112 / Q113 ON (D-076):** the hardware-gated A-chain FETs (gates on the A-path enables, high with no Pi when both A packs are in window) are taken as ON in every fault case (stricter; seed CR12 then caught by R4).
+
+## Rule changes for Adi to review (4 Dec, round 32: checker V11, module checker V11, floorplan V18)
+Source: `state/CRITIC/2026-12-04_floorplan_viability.md` (independent critic). Checker V11 = `scripts/floorplan_pack_v11.py` + `scripts/pack_checks11.py`
+over V10b; module checker V11 = `scripts/cluster_check_v11.py` over V10; the shared PV rule lives in `scripts/pv_rule18.py`. V10b / V10 / older files untouched.
+
+### 1. PENDING OWNER SIGNATURE: D-054 PV clearance SCOPED (critic H3, reviewer ruling relayed by the coordinator)
+- **Was (V10b):** 1.0 mm from every PV pad (intent v over 50 V) to every pad of another part on a net of 50 V or less. It cannot pass at the BQ25756
+  (0.5 mm pitch; 30 module-internal FAILs) and drove an auto-mover that broke TI's layout priorities (R103 moved 21.5 mm, the ACP / ACN pair split).
+- **Now:**
+  - **1.0 mm (D-054)** from a PV pad to a pad on a low-voltage SIGNAL net (intent class signal / analog-sense), and to ANY pad of a connector (J*) or test pad (TP*).
+  - **0.6 mm (IPC-2221B Table 6-1 B2, 31 to 100 V, external uncoated)** from a PV pad to a pad on a power-stage net: intent class power* (includes GND),
+    the charger's gate-drive / bootstrap / snubber nets, REGN / DRV_SUP, and the PV-referenced VAC divider taps CHG_ACUV / CHG_ACOV (`STAGE` in
+    `scripts/pv_rule18.py`; the critic's "between the VAC / ACP / ACN / BTST / HIDRV parts").
+  - **Exempt:** pads of one footprint (as before) and any pair with a pad of U101 (the reviewer: "U101's own pins exempt").
+  - Screws and metal keep `metal`'s 3 mm.
+- **Signature needed:** Adi to sign the scope; a qualified engineer to confirm 0.6 mm (IPC B2 figures are from secondary sources, the critic could not read
+  the standard). Seeds S19 (1.0 mm signal / TP) and S30 (0.6 mm power) are caught.
+- **The auto-mover is RETIRED** (`build_modules_v8.py`: `pv_fix` runs only with V8_AUTOMOVE=1). In its place a bounded pass (`nudge_pass`): a pair short by
+  0.5 mm or less is opened by moving the smaller part straight apart; a part still short may be re-seated within 3 mm; FETs, IC, inductor, shunts, hot-loop
+  capacitors, Kelvin filter parts, pin clamps, bootstrap and gate parts never move. Every move is written into the module notes.
+
+### 2. Added checks (each can only add FAILs)
+- `delta rules` (H5, M1, M2, M3; floorplan checker and module checker, same code `cluster_check_v11.rules`): R181 <= 2.0 mm from U101 pin 9 (critic H1;
+  the delta asked 3 mm); D205 <= 5.0 mm from Q201 on BOTH pads; D206 <= 10 mm from D201 / D204; D110 / D111 / D112 <= 3.0 mm from pins 32-33 / 30 / 29,
+  D111 / D112 same turn and pin distances within 0.5 mm; C156 to C159 <= 8.0 mm (my figure) from a Q101 drain / Q102 source pad, same side.
+- Pad-based hot loop (H2): the loop polygon cap(+) -> high-side FET pad -> low-side GND pad -> cap(GND) must not fold over itself (a crossed loop needs a via);
+  every first-row ceramic (C108 to C112, C122 to C126) faces the FET pair with the pad of the net of the FET pad nearest to it; areas are printed.
+  The V10 metric (polygon through part centres) is kept in the module files for information only.
+- Kelvin (H5, module checker): the declared route must end within 2.5 mm of BOTH filter resistors (R103 + R104, R105 + R106). V10 accepted any one pad.
+- `qfn post` (H4): U101's body 10 mm or more from every post clamp (3.5 mm radius).
+- `lid mlcc` (M6): no MLCC body under a 2.0 or 3.5 mm lid step.
+- `fiducials` (M8): 3 global fiducials on top, 3 mm keep-out clear, inside the outline, not on one line.
+- `panel` (M8): rails 5 mm or more; 4 tabs or more; every tab 2.5 mm or more from every part body and connector.
+- M7: every check output starts with the layout path and its sha256.
+
+### 3. Seeds
+S20 to S31 (floorplan checker) and K1 / K2 (module checker) in `scripts/pack_seed_faults_v11.py`; all V10b seeds kept unchanged.
+
+### 4. Outline / generator (not checker rules; listed because they decide what the checker sees)
+- Outline V9 (`scripts/make_outline_v9.py`, board session's PROPOSAL, the enclosure must accept): post S4 from (40, D-3.5) to (80.8, D-3.5) (critic H4);
+  the round-30 generator-side move to 44.9 is cleared.
+- `floorplan_gen_v18.py`: V17's arrangement imported; TS strip TSX 44.5 (S4's new place), PV module PVX 3.4 (`inside`); lid 3.5 mm steps cut back off
+  every MLCC; three fiducials; panel plan (5 mm rails, tabs only where no body / connector is within 2.5 mm).
+- Charger module (`build_modules_v8.py`): R181 placed first by an explicit pin rule, the ICHG network poured east of pin 9; D110 / D111 / D112 by the
+  same pin rule (D111 / D112 one turn); the I2C pull-ups R174 / R175 at pins 1 / 2; hot-loop ceramics turned by rule (`orient_loop_caps`) and the
+  facing pads of opposite polarity in a row kept 0.65 mm apart; 0.5 / 0.3 mm courtyard gaps on the W-side and S-side quiet-part pours.

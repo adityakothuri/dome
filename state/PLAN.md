@@ -1,6 +1,6 @@
 # Dome A board: the plan (4 Dec 2026, netlist V7 + D-044 to D-066, floorplan V17)
 
-**Status:** five independent audits ran overnight (`state/CRITIC/2026-12-04_overnight_1..5`). Every CRITICAL / HIGH / MEDIUM circuit, part, firmware and document finding is fixed, reduced or written down below (DECISIONS D-046 to D-060). Floorplan V17 places every part of this netlist (`state/placement/HANDOFF_V17.md`). **Gate 1 is not signed.** No schematic yet. Branch `overnight/2026-12-01` in `~/dome-a-pcb`: nothing pushed, merged or ordered.
+**Status:** five independent audits ran overnight (`state/CRITIC/2026-12-04_overnight_1..5`). Every CRITICAL / HIGH / MEDIUM circuit, part, firmware and document finding is fixed, reduced or written down below (DECISIONS D-046 to D-060). Floorplan V18 places every part of this netlist on outline V9 (`state/placement/HANDOFF_V18.md`, draft until reviewed). **Gate 1 is not signed.** No schematic yet. Branch `overnight/2026-12-01` in `~/dome-a-pcb`: nothing pushed, merged or ordered.
 
 ## The board
 One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. Solar comes in on the right leg and the Pi connects on the left leg. Every battery and output plug sits along the lower edge. The Pi 5 is the only computer.
@@ -20,13 +20,14 @@ One 4-layer board, 1.6 mm, 2 oz outer copper, shaped like a U around the Pi 5. S
 
 **435 parts, 411 fitted, 199 nets** (D-073 to D-076: R183 to R187, D110 to D112, TP119 to TP121 added; R137 / C134 not fitted; `state/placement/NEW_PARTS_D073.md`). Before that **424 parts, 402 fitted, 194 nets** (D-068 to D-072, after critic 2026-12-04_D062_D067: +C160, R181, Q115 to Q117, TP118, R182, D207, R203, D1205, C1212, R1213, -R162; `state/placement/NEW_PARTS_D068.md`. D-062 to D-066 added 12 and removed 3: `NEW_PARTS_D061.md`).
 
-![Floorplan V17](../out/V17_floorplan.png)
+![Floorplan V18](../out/V18_floorplan.png)
 
 ## Checks (re-run 4 Dec 2026, D-062 to D-067)
 - `intent_check`: **PASS**. 413 components, 188 nets, 1050 pins, 31 nc (`overnight/checks/intent_check_d062.txt`).
 - `intent_rules`: **33 findings**: R4 3, R6 23, R8 2, R18 3, R26 2 (+1 since D-062: C160, a polymer at 87 % in a full surge, exception 19). Structural errors 0. All are exceptions below (map in exception 18). R29 now matches LCSC numbers and covers every diode on a net of 40 V or more (D-072); the no-firmware ICHG row walks every DC path from the pin (D-068); set points carry resistor TCR (D-072). Output `overnight/checks/intent_rules_d068.txt`.
 - Intent seeded faults: see `overnight/checks/seed_faults_d062.txt` (D-062 to D-067: the audit's six PV seeds A to F made permanent, F was missed before R29; 23 more on the new parts). Before: 235 of 235 (`overnight/checks/seed_faults_d057.txt`; new seeds D46a to D57a, M1a, M1b, V7c2; the two faults critic overnight_4 found unseen are now caught).
 - Library: every footprint (52) and both symbol libraries load in kicad-cli; `state/LIBRARY_V7.md` regenerated, 0 missing (INA237, TCA9517A, PAC1954 rows added).
+- Floorplan checker V11 on V18 (round 32): **39 of 45** (`out/V18_D89.75_check.txt`; layout path and sha256 on its first line). FAIL: corridors (two long signal lanes), flow (Pi chains, critic M5), shared nets / routes (PI_3V3 two pieces, CHG_VABS, P1_NTC_ADC), pv spacing (R139 / TP104 0.76 mm), delta rules (D205 8.1 mm, clamps D110 to D112 3.2 to 5.8 mm). The scoped D-054 PV rule (1.0 mm to signal / connectors / test pads, 0.6 mm to power-stage nets, U101 exempt) waits for your signature (overnight/STATE.md round 32). Post S4 moves to (80.8, D-3.5): the enclosure must accept outline V9. Seeds: `out/V18_seeded_faults.txt`. Older V17 line kept for history:
 - Floorplan checker V10 on V17: **32 of 39** (`out/V17_D89.75_check.txt`). It now also checks part coverage, courtyard overlap, enclosure contacts, the series shunts and the OV barrier in the walks, the project via and PV clearance at 1.0 mm. FAIL: reach (owner-relaxed), corridors (long signal lanes, one junction bookkeeping), returns (Q201 field, BAT_BANK_P2 plane slice), flow (Pi feed, critic M5), fields (+5V_PI 11 vias), shared nets / routes (PI_3V3, I2C_A_SCL). Module checks: PASS (`out/V17_module_check.txt`). Seeded faults: `out/V17_seeded_faults.txt`. Plate model with R5: 0.09 / 0.22 mm (nominal / worst), was 0.25 / 0.50 (`calcs/board_flex_v17.md`).
 
 ## What the Pi software must do (full list in `ARCHITECTURE_V7.md`)

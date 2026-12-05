@@ -38,7 +38,9 @@ import copy
 import json
 import math
 import os
+import re
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -73,7 +75,7 @@ WSON = B7.WSON
 DFN = "copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL"
 # ---- parts of D-044 .. D-060 the round-27 tables do not know (footprints of state/LIBRARY_V7.md; modlib.py is not edited)
 M.kind("VQFN16", 3.0, 3.0, 1.0, (3.4, 3.4), src="PAC1954 VQFN-16 3 x 3 (pac1954.md section 1, p.84); courtyard 4.2 x 4.2 read from Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm", cy=(4.2, 4.2))
-M.REF_KIND.update({"U105": "WSON12", "U304": "WSON12", "U324": "WSON12", "U502": "VQFN16", "U106": "VSSOP8", "R1212": "R0603", "U501": "VSSOP10"})      # U501: INA237AIDGSR, the INA228 land (D-058, NEW_PARTS_D046.md)
+M.REF_KIND.update({"U105": "WSON12", "U304": "WSON12", "U324": "WSON12", "U502": "VQFN16", "U106": "VSSOP8", "R1212": "R0603", "U501": "VSSOP10", "D1205": "SOD323", "C1212": "C0603", "R1213": "R0603"})      # U501: INA237AIDGSR, the INA228 land (D-058, NEW_PARTS_D046.md)
 M.FP_STANDIN.update({
     "U105": (WSON, "LM74800 DRR (LIBRARY_V7 row U105 U304 U324 U407 U437)"), "U304": (WSON, "LM74800 DRR"), "U324": (WSON, "LM74800 DRR"),
     "Q308": (DFN, "NTMFS5C670NLT1G (LIBRARY_V7)"), "Q328": (DFN, "NTMFS5C670NLT1G (LIBRARY_V7)"),
@@ -85,13 +87,29 @@ M.FP_STANDIN.update({
     "U106": ("Package_SO:VSSOP-8_3x3mm_P0.65mm", "TCA9517ADGKR (LIBRARY_V7 row U106)"),
     "U502": ("Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm", "PAC1954T-E/4MX (LIBRARY_V7 row U502)"),
     "D204": ("Diode_SMD:D_SMC", "5.0SMDJ54CA (LIBRARY_V7 row D201 D204)"),
+    "D205": ("Diode_SMD:D_SMC", "5.0SMDJ54A (D-062, NEW_PARTS_D061.md: the land pattern of D201 / D204)"),
+    "D206": ("Diode_SMD:D_SMC", "5.0SMDJ54A (D-062, NEW_PARTS_D061.md: the land pattern of D201 / D204)"),
+    "Q112": ("copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR", "NX138BKVL, the footprint of Q105"),
+    "Q115": ("copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR", "NX138BKVL (D-070)"), "Q116": ("copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR", "NX138BKVL (D-070)"),
+    "Q117": ("copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR", "NX138BKVL (D-070)"),
+    "D207": ("Package_TO_SOT_SMD:TO-277A", "FSV12100V (D-069), the footprint of D103 / D104"),
+    "C160": ("copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD", "100SXV15M, the footprint of C101 (D-069)"),
+    "D1205": ("Diode_SMD:D_SOD-323", "BAT54HT1G as D1202 (D-068)"),
+    "D110": ("Diode_SMD:Nexperia_CFP3_SOD-123W", "PMEG10010ELRX, the footprint of D101 (D-075)"),
+    "D111": ("Diode_SMD:Nexperia_CFP3_SOD-123W", "PMEG10010ELRX, the footprint of D101 (D-075)"),
+    "D112": ("Diode_SMD:Nexperia_CFP3_SOD-123W", "PMEG10010ELRX, the footprint of D101 (D-075)"),
+    "C1212": ("Capacitor_SMD:C_0603_1608Metric", "GCJ188R71H223KA01D 0603 (D-068; footprints.json row C1212 is a stale 1210)"),
+    "Q113": ("copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR", "NX138BKVL, the footprint of Q105"),
+    "Q114": ("copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR", "NX138BKVL, the footprint of Q105"),
+    "C156": ("Capacitor_SMD:C_1210_3225Metric", "GCJ32DR72A225KA01L 1210 (D-063)"), "C157": ("Capacitor_SMD:C_1210_3225Metric", "GCJ32DR72A225KA01L 1210 (D-063)"),
+    "C158": ("Capacitor_SMD:C_1210_3225Metric", "GCJ32DR72A225KA01L 1210 (D-063)"), "C159": ("Capacitor_SMD:C_1210_3225Metric", "GCJ32DR72A225KA01L 1210 (D-063)"),
     "C1010": ("Capacitor_SMD:C_0603_1608Metric", "GCJ188R71H104KA12D 0603 (D-055; footprints.json still has the 0402 row)"),
     "C113": ("Capacitor_SMD:C_1206_3216Metric", "GCJ31CR72A105KA01L 1206 (D-055; footprints.json still has the 0805 row)"),
 })
 for r_ in ("R317", "R337", "R423", "R453"):
     M.FP_STANDIN[r_] = ("Resistor_SMD:R_2512_6332Metric", "WSLP25125L000FEA (LIBRARY_V7 row R317 R337 R423 R453)")
 M.FP_STANDIN["R1212"] = ("Resistor_SMD:R_0603_1608Metric", "D-052: 1.30 k 0603 (the modlib row R1212 = WSL2512 is a stale round-1 reference)")
-M.FP_FIXED.update({"C1010": (2.96, 1.46), "C113": (4.56, 2.3), "R1212": (2.96, 1.46)})      # KiCad C_0603_1608Metric / C_1206_3216Metric courtyards (files above)
+M.FP_FIXED.update({"C1010": (2.96, 1.46), "C113": (4.56, 2.3), "R1212": (2.96, 1.46), "C1212": (2.96, 1.46), "R1213": (2.96, 1.46)})      # KiCad C_0603_1608Metric / C_1206_3216Metric courtyards (files above)
 if abs(M.K["C0603"]["cw"] - 2.96) > 1e-6:
     # the same modlib quirk build_modules_v7.py fixed for R0603: the first 0603 capacitor with an 0402 footprint row (C1010) renamed the BASE kind
     # C0603 to the 0402 courtyard 1.82 x 0.92, so every 0603 capacitor was poured at 0402 size. Give that size its own name, put the base back on
@@ -104,6 +122,290 @@ if abs(M.K["C0603"]["cw"] - 2.96) > 1e-6:
 M._fp.clear()
 M._fpfile.clear()
 M._load_fp()
+
+
+# =====================================================================================================================================================
+# round 30 (solar audit H3): module-internal PV clearance. D-054: PV-voltage copper (intent v > 30 V) keeps 1.0 mm from copper of other nets. Inside a
+# module the floorplan cannot route around a pad, so the PARTS must stand apart: no pad on a PV-voltage net within 1.0 mm (copper edge to copper
+# edge) of a pad on a low-voltage net of ANOTHER part. Pads of one footprint are exempt (the BQ25756's 0.5 mm pitch: a KiCad custom rule names that
+# exemption, PLAN). pv_fix() moves the offending low-voltage (else the smaller) part to the nearest free place that keeps the rule.
+PV_CLR_MOD = 1.0
+PV_V = 50.0      # PV-voltage nets: intent v over 50 V = exactly D-054's list (PV_POS, CHG_VIN, CHG_SW1, PV_CONN_P, PV_NEG, CHG_ACP / ACN, CHG_VIN_DAMP, CHG_SNB1, CHG_HIDRV1, CHG_BTST1, CHG_BTST1_C, CHG_Q101_G at 87.1 / 92.3 V); the 31 to 40 V gate-drive nets of the cells are not PV
+_HV = set()
+
+
+BARRIER_06 = ("CHG_LINK", "CHG_OVP_")      # NEW_PARTS_D046.md "Layout rules added": CHG_LINK / CHG_OVP_MID 0.6 mm to other nets (string voltage only in a shorted-Q101 fault)
+
+
+def clr_of(net):
+    """Clearance a PV-voltage net keeps from a low-voltage net: 0.6 mm for the barrier group (NEW_PARTS_D046.md), 1.0 mm for every other net over 30 V
+    (D-054's list, extended to every >30 V net as the floorplan checker's `pads` does)."""
+    return 0.6 if net.startswith(BARRIER_06) else PV_CLR_MOD
+
+
+def hv_nets():
+    """Nets above 30 V by the intent's `v` (the figure every floorplan check uses: floorplan_pack.intent, HV_V 30 V)."""
+    if not _HV:
+        import floorplan_pack as _fp
+        _HV.update(n for n, v in _fp.intent()["v"].items() if v > PV_V)
+    return _HV
+
+
+def pads_abs(m, ref):
+    p = m.parts[ref]
+    pads, cy, src, flag = M.pads_of(ref, p["kind"])
+    out = []
+    for (num, x, y, w, h, th), net in zip(pads, M.pad_nets(ref, pads)):
+        rx, ry = M._rot(x, y, p["rot"])
+        ww, hh = (w, h) if p["rot"] % 180 == 0 else (h, w)
+        cx, cy_ = p["x"] + rx, p["y"] + ry
+        out.append((net, (cx - ww / 2, cy_ - hh / 2, cx + ww / 2, cy_ + hh / 2)))
+    return out
+
+
+def _gap(a, b):
+    dx = max(0.0, max(a[0], b[0]) - min(a[2], b[2]))
+    dy = max(0.0, max(a[1], b[1]) - min(a[3], b[3]))
+    return math.hypot(dx, dy)
+
+
+import pv_rule18 as PR  # noqa: E402
+
+
+def pv_pairs(m, only=None):
+    """Round 32 (V18): [(gap, hv part, hv pad net, lv part, lv pad net, need)] under the SCOPED D-054 rule (scripts/pv_rule18.py, critic H3 ruling,
+    pending owner signature); `only`: pairs involving that part."""
+    P = {r: pads_abs(m, r) for r in m.parts if not r.startswith("_")}
+    HV = PR.pv_nets()
+    out = []
+    refs = sorted(P)
+    for i, a in enumerate(refs):
+        for b in refs[i + 1:]:
+            if only and only not in (a, b):
+                continue
+            for na, ra in P[a]:
+                for nb, rb in P[b]:
+                    lim = PR.need(a, na, b, nb)
+                    if lim is None:
+                        continue
+                    g = _gap(ra, rb)
+                    if g < lim - 1e-6:
+                        out.append((round(g, 3), a, na, b, nb, lim) if na in HV else (round(g, 3), b, nb, a, na, lim))
+    return out
+
+
+def pv_pairs_v17(m, only=None):
+    """[(gap, hv part, hv pad net, lv part, lv pad net)] under PV_CLR_MOD; `only`: pairs involving that part."""
+    HV = hv_nets()
+    P = {r: pads_abs(m, r) for r in m.parts if not r.startswith("_")}
+    out = []
+    refs = sorted(P)
+    for i, a in enumerate(refs):
+        for b in refs[i + 1:]:
+            if only and only not in (a, b):
+                continue
+            for na, ra in P[a]:
+                for nb, rb in P[b]:
+                    if not na or not nb or na == nb:
+                        continue
+                    ha, hb = na in HV, nb in HV
+                    if ha == hb:
+                        continue
+                    g = _gap(ra, rb)
+                    if g < clr_of(na if ha else nb) - 1e-6:
+                        out.append((round(g, 3), a, na, b, nb) if ha else (round(g, 3), b, nb, a, na))
+    return out
+
+
+FIXED_PV = ("R129", "R130", "R131", "R132", "R133", "R134", "C118", "C119", "U105", "Q108", "Q109", "U101", "Q101", "Q102", "Q103", "Q104", "L101", "R101", "R102", "JP101", "C101", "C102", "C103", "C104", "C105", "C106", "C107", "C127", "C128",
+            "C137", "C138", "F201", "D201", "D204", "Q201")
+
+
+def cheap_ok(m, mv):
+    """Fast stand-ins for the module checks a moved part can break (round 31, coordinator: minutes, not hours): every decoupling entry naming the part
+    keeps its pad-to-pin copper distance, no Kelvin route crosses a pad of another net of the part. Gate / bootstrap parts are not moved at all
+    (FIXED_PV). The full scripts/cluster_check.py check_module runs once on the result."""
+    P = pads_abs(m, mv)
+    for k in getattr(m, "kelv", []):
+        net_ok = {n for n, _ in pads_abs(m, k["shunt"])} if k["shunt"] in m.parts else set()
+        for a, b in zip(k["route"], k["route"][1:]):
+            r = (min(a[0], b[0]) - k["width"] / 2, min(a[1], b[1]) - k["width"] / 2, max(a[0], b[0]) + k["width"] / 2, max(a[1], b[1]) + k["width"] / 2)
+            if any(n not in net_ok and _gap(r, q) < 1e-6 for n, q in P):
+                return False
+    for d in m.dec:
+        if mv not in (d["cap"], d["ic"]) or d["cap"] not in m.parts or d["ic"] not in m.parts:
+            continue
+        nums = []
+        for a, sep, b in re.findall(r"(\d+)(?:\s*(-|/)\s*(\d+))?", str(d["pin"]).split(" ")[0]):
+            nums += list(range(int(a), int(b) + 1)) if sep == "-" else [int(a)] + ([int(b)] if b else [])
+        ic, cap = m.parts[d["ic"]], m.parts[d["cap"]]
+        ipads, _, _, _ = M.pads_of(d["ic"], ic["kind"])
+        ip = [q for q in pads_abs(m, d["ic"]) for pp in [None]]
+        names = [q[0] for q in ipads]
+        sel = [ip[i] for i, nm in enumerate(names) if nm.isdigit() and int(nm) in nums] or ip
+        cnets = {n for n, _ in pads_abs(m, d["cap"])}
+        want = [(n, r) for n, r in sel if n in cnets]
+        if not want:
+            continue
+        cp = pads_abs(m, d["cap"])
+        for n, r in want:
+            if min(_gap(r, q) for nn, q in cp if nn == n) > d.get("max_mm", 2.0) + 1e-6:
+                return False
+    return True
+
+
+def pv_fix(m, box, max_moves=80):
+    """Move parts until no module-internal PV-voltage / low-voltage pad pair is closer than PV_CLR_MOD. Returns the list of moves and what is left."""
+    moves, stuck = [], set()
+    t_end = time.time() + 300.0      # round 31: a time budget (the module checks run once at the end)
+    for _ in range(max_moves):
+        if time.time() > t_end:
+            break
+        prs = [p_ for p_ in pv_pairs(m) if (p_[1], p_[3]) not in stuck]
+        if not prs:
+            break
+        g, hp, hn, lp, ln = min(prs)
+        HV = hv_nets()
+        cand = [r for r in (lp, hp) if r not in FIXED_PV]
+        cand.sort(key=lambda r: (any(n in HV for n, _ in pads_abs(m, r)), m._dims(m.parts[r]["kind"], 0)[0] * m._dims(m.parts[r]["kind"], 0)[1]))
+        done = False
+        for mv in cand:
+            p = m.parts[mv]
+            x0, y0, r0 = p["x"], p["y"], p["rot"]
+            best = None
+            for rad in [k * 0.05 for k in range(1, 20)] + [k * 0.25 for k in range(4, 49)]:      # fine steps first: a 0.06 mm nudge must not become a 0.25 mm move; 12 mm at most
+                for ang in range(0, 360, 12):
+                    x, y = x0 + rad * math.cos(math.radians(ang)), y0 + rad * math.sin(math.radians(ang))
+                    for rot in (r0, (r0 + 90) % 360, (r0 + 180) % 360, (r0 + 270) % 360):
+                        p.update(x=round(x, 3), y=round(y, 3), rot=rot)
+                        rc = m.rect(mv)
+                        if rc[0] < box[0] - 1e-6 or rc[1] < box[1] - 1e-6 or rc[2] > box[2] + 1e-6 or rc[3] > box[3] + 1e-6:
+                            continue
+                        try:
+                            m.free_check()
+                        except ValueError:
+                            continue
+                        if pv_pairs(m, only=mv):
+                            continue
+                        if not cheap_ok(m, mv):
+                            continue
+                        best = (rad, x, y, rot)
+                        break
+                    if best:
+                        break
+                if best:
+                    break
+            if best:
+                p.update(x=round(best[1], 3), y=round(best[2], 3), rot=best[3])
+                moves.append("%s %.2f mm (was %.2f mm from %s.%s %s)" % (mv, best[0], g, hp if mv == lp else lp, hn if mv == lp else ln, "PV" if mv == lp else "low-voltage"))
+                done = True
+                break
+            p.update(x=x0, y=y0, rot=r0)
+        if not done:
+            stuck.add((hp, lp))
+    left = pv_pairs(m)
+    if moves:
+        m.note("Round 30 (solar audit H3, D-054): module-internal PV clearance %.1f mm enforced by moving: %s." % (PV_CLR_MOD, "; ".join(moves)))
+    if left:
+        m.note("Round 30: PV pairs still under %.1f mm (both parts fixed by the power stage): %s" % (PV_CLR_MOD, "; ".join("%s %s / %s %s %.2f mm" % (a, na, b, nb, g) for g, a, na, b, nb in left)))
+    return moves, left
+
+
+def pv_fix_evict(m, box, max_rounds=30):
+    """Second pass for the pairs pv_fix could not clear (a part tied to an IC pin with no free place that keeps both its pin distance and the PV
+    clearance): the mover may take a place now held by small low-voltage parts, which are then re-placed by the pv_fix search. A move is kept only if
+    no module-check failure is added and no PV pair is left on any part touched."""
+    done = []
+    SMALL = 16.0
+    t_end = time.time() + 300.0
+    for _ in range(max_rounds):
+        if time.time() > t_end:
+            break
+        prs = pv_pairs(m)
+        if not prs:
+            break
+        progress = False
+        for g, hp, hn, lp, ln in sorted(prs):
+            movers = [r for r in (lp, hp) if r not in FIXED_PV]
+            for mv in movers:
+                p = m.parts[mv]
+                x0, y0, r0 = p["x"], p["y"], p["rot"]
+                saved = {r: dict(m.parts[r]) for r in m.parts}
+                ok = False
+                for rad in [k * 0.2 for k in range(1, 26)]:
+                    for ang in range(0, 360, 15):
+                        for rot in (r0, (r0 + 90) % 360, (r0 + 180) % 360, (r0 + 270) % 360):
+                            for r in list(m.parts):
+                                m.parts[r] = dict(saved[r])
+                            m.parts[mv].update(x=round(x0 + rad * math.cos(math.radians(ang)), 3), y=round(y0 + rad * math.sin(math.radians(ang)), 3), rot=rot)
+                            rc = m.rect(mv)
+                            if rc[0] < box[0] - 1e-6 or rc[1] < box[1] - 1e-6 or rc[2] > box[2] + 1e-6 or rc[3] > box[3] + 1e-6:
+                                continue
+                            hit = [r for r in m.parts if r != mv and not r.startswith("_") and _ovl(m.rect(r), rc)]
+                            if any(r in FIXED_PV or m._dims(m.parts[r]["kind"], 0)[0] * m._dims(m.parts[r]["kind"], 0)[1] > SMALL for r in hit):
+                                continue
+                            if pv_pairs(m, only=mv) and not all(r in hit for _, a, _, b, _ in pv_pairs(m, only=mv) for r in (a, b) if r != mv):
+                                continue
+                            ev = {r: m.parts.pop(r) for r in hit}
+                            if pv_pairs(m, only=mv):
+                                m.parts.update(ev)
+                                continue
+                            placed_all = True
+                            for r, pr in ev.items():
+                                m.parts[r] = pr
+                                if not _replace(m, r, box):
+                                    placed_all = False
+                                    break
+                            if placed_all and cheap_ok(m, mv):
+                                ok = True
+                                break
+                        if ok:
+                            break
+                    if ok:
+                        break
+                if ok:
+                    done.append("%s (evicting %s)" % (mv, ", ".join(sorted(hit)) or "none"))
+                    progress = True
+                    break
+                for r in list(m.parts):
+                    if r in saved:
+                        m.parts[r] = dict(saved[r])
+                for r in [r for r in m.parts if r not in saved]:
+                    del m.parts[r]
+            if progress:
+                break
+        if not progress:
+            break
+    if done:
+        m.note("Round 31: PV clearance second pass moved %s." % "; ".join(done))
+    return done, pv_pairs(m)
+
+
+def _ovl(a, b):
+    return min(a[2], b[2]) - max(a[0], b[0]) > 1e-6 and min(a[3], b[3]) - max(a[1], b[1]) > 1e-6
+
+
+def _replace(m, mv, box):
+    p = m.parts[mv]
+    x0, y0, r0 = p["x"], p["y"], p["rot"]
+    for rad in [k * 0.25 for k in range(1, 49)]:
+        for ang in range(0, 360, 15):
+            for rot in (r0, (r0 + 90) % 360, (r0 + 180) % 360, (r0 + 270) % 360):
+                p.update(x=round(x0 + rad * math.cos(math.radians(ang)), 3), y=round(y0 + rad * math.sin(math.radians(ang)), 3), rot=rot)
+                rc = m.rect(mv)
+                if rc[0] < box[0] - 1e-6 or rc[1] < box[1] - 1e-6 or rc[2] > box[2] + 1e-6 or rc[3] > box[3] + 1e-6:
+                    continue
+                try:
+                    m.free_check()
+                except ValueError:
+                    continue
+                if pv_pairs(m, only=mv):
+                    continue
+                if not cheap_ok(m, mv):
+                    continue
+                return True
+    p.update(x=x0, y=y0, rot=r0)
+    return False
 
 
 # =====================================================================================================================================================
@@ -351,7 +653,240 @@ def bar():
 
 
 # =====================================================================================================================================================
-CHG_NEW = ["Q110", "Q111", "R162", "R163", "R171", "R172", "U106", "C154", "C155", "R174", "R175"]
+ICHG_CLUSTER = ["R181", "TP118", "R114", "Q110", "Q111", "R179", "Q112", "Q113", "Q114", "Q117", "Q115", "Q116", "R183", "R184", "R185", "R186", "R187", "R180", "TP117", "TP119", "TP120", "TP121"]      # round 32 (V18, H1)
+CHG_NEW = ["R171", "R172", "U106", "C154", "C155"]      # round 32: the ICHG parts moved to ICHG_CLUSTER (poured first, at pin 9)      # round 31 (D-065): R163 gone; R179, Q112 to Q114, R180, TP117 the A-pair ICHG leg at pin 9
+
+
+def _free_at(m, ref, x, y, rot):
+    p = m.parts[ref]
+    p.update(x=round(x, 3), y=round(y, 3), rot=rot)
+    rc = m.rect(ref)
+    for o in m.parts:
+        if o != ref and _ovl(rc, m.rect(o)):
+            return None
+    return rc
+
+
+def _pin_gap(m, ref, net, pins):
+    U = pads_abs(m, "U101")
+    pp = M.pads_of("U101", m.parts["U101"]["kind"])[0]
+    upins = [r for (num, *_), (n, r) in zip(pp, U) if num in {str(k) for k in pins}]
+    mine = [r for n, r in pads_abs(m, ref) if n == net]
+    return min(_gap(a, b) for a in mine for b in upins)
+
+
+def _best_at_pin(m, ref, net, pins, box, rots, R=10.0, step=0.25):
+    """Closest free place (any of `rots`) for `ref` in `box`: the one whose `net` pad is nearest to U101 `pins` (pad edge to pad edge)."""
+    pxy = [pad_at(m, "U101", k) for k in pins]
+    cx, cy = sum(t[0] for t in pxy) / len(pxy), sum(t[1] for t in pxy) / len(pxy)
+    best = None
+    n = int(R / step)
+    for rot in rots:
+        for i in range(-n, n + 1):
+            for j in range(-n, n + 1):
+                x, y = cx + i * step, cy + j * step
+                rc = _free_at(m, ref, x, y, rot)
+                if rc is None or rc[0] < box[0] - 1e-6 or rc[1] < box[1] - 1e-6 or rc[2] > box[2] + 1e-6 or rc[3] > box[3] + 1e-6:
+                    continue
+                g = _pin_gap(m, ref, net, pins)
+                if best is not None and g >= best[0] - 1e-9:
+                    continue
+                if pv_pairs(m, only=ref):
+                    continue      # the clamp keeps the scoped D-054 clearance itself
+                if best is None or g < best[0] - 1e-9:
+                    best = (g, x, y, rot)
+    return best
+
+
+def clamps_at_pins(m, box, singles, pair):
+    """Round 32 (V18, critic M2; NEW_PARTS_D073.md): the BQ25756 pin clamps placed by an explicit rule, not poured: each at the free place whose
+    cathode pad is nearest to its own pin(s), cathode toward the pin. D111 / D112 as a pair in ONE turn (the turn that makes the larger of their two
+    pin distances smallest, ties by the difference), so their copper and leakage match."""
+    for ref, net, pins in singles:
+        m.at(ref, -100.0, -100.0, 0, "")
+        b = _best_at_pin(m, ref, net, pins, box, (0, 90, 180, 270))
+        if b is None:
+            raise ValueError("no free place for %s at U101 pins %s" % (ref, pins))
+        m.parts[ref].update(x=b[1], y=b[2], rot=b[3], why="round 32 (V18, M2): pin clamp at U101 pin(s) %s, cathode %.2f mm from the pin (explicit rule: nearest free place, cathode toward the pin)" % ("/".join(map(str, pins)), b[0]))
+    if not pair:
+        return
+    best = None
+    for rot in (0, 90, 180, 270):
+        placed = []
+        for i_, (ref, net, pins) in enumerate(pair):
+            if ref in m.parts:
+                m.parts[ref].update(x=-100.0 - 10 * i_, y=-100.0, rot=0)
+            else:
+                m.at(ref, -100.0 - 10 * i_, -100.0, 0, "")
+        ok = True
+        for ref, net, pins in pair:
+            b = _best_at_pin(m, ref, net, pins, box, (rot,))
+            if b is None:
+                ok = False
+                break
+            m.parts[ref].update(x=b[1], y=b[2], rot=b[3])
+            placed.append((ref, b))
+        if ok:
+            gs = [b[0] for _, b in placed]
+            sc = (max(gs), abs(gs[0] - gs[1]))
+            if best is None or sc < best[0]:
+                best = (sc, list(placed))
+    if best is None:
+        raise ValueError("no free place for the clamp pair %s" % [t[0] for t in pair])
+    for ref, b in best[1]:
+        net, pins = next((t[1], t[2]) for t in pair if t[0] == ref)
+        m.parts[ref].update(x=b[1], y=b[2], rot=b[3], why="round 32 (V18, M2): pin clamp at U101 pin %s, cathode %.2f mm from the pin; D111 / D112 one turn (symmetric pair, NEW_PARTS_D073.md)" % ("/".join(map(str, pins)), b[0]))
+
+
+RELOC_R = 3.0
+
+
+def nudge_pass(m, max_nudge=0.5):
+    """Round 32 (V18, critic H3): NOT the retired auto-mover. A pair under the scoped PV clearance by at most `max_nudge` mm (0.5 mm, a tenth of the smallest move the retired mover made) is opened by moving the
+    SMALLER part straight away from the other by the shortfall + 0.02 mm, only if it then overlaps nothing; parts of the hot loops, the FETs, the IC
+    and the inductor never move. Every nudge is written into the module notes. Pairs short by more stay as FAILs for the checker."""
+    fixed = {"U101", "Q101", "Q102", "Q103", "Q104", "L101", "R101", "R102", "C112", "C126"}
+    done = []
+    went = {}
+    real = [r for r in m.parts if not r.startswith("_")]
+    bx0 = m.box(real)
+    for _ in range(40):
+        bad = [t for t in pv_pairs(m) if t[5] - t[0] <= max_nudge + 1e-9]
+        if not bad:
+            break
+        moved = False
+        for g, a, na, b, nb, lim in bad:
+            cand = [r for r in (a, b) if r not in fixed]
+            if not cand:
+                continue
+            cand.sort(key=lambda r: (m.rect(r)[2] - m.rect(r)[0]) * (m.rect(r)[3] - m.rect(r)[1]))
+            for mv in cand:
+                other = b if mv == a else a
+                ra = [r for n, r in pads_abs(m, mv) if n == (na if mv == a else nb)][0]
+                rb = [r for n, r in pads_abs(m, other) if n == (nb if mv == a else na)][0]
+                ca, cb = ((ra[0] + ra[2]) / 2, (ra[1] + ra[3]) / 2), ((rb[0] + rb[2]) / 2, (rb[1] + rb[3]) / 2)
+                dx, dy = ca[0] - cb[0], ca[1] - cb[1]
+                L = math.hypot(dx, dy) or 1.0
+                ux, uy = (dx / L, 0.0) if abs(dx) >= abs(dy) else (0.0, dy / L)
+                ux, uy = (math.copysign(1.0, ux) if ux else 0.0), (math.copysign(1.0, uy) if uy else 0.0)
+                s_ = lim - g + 0.02
+                if (-ux, -uy) in went.get(mv, set()):
+                    continue      # no ping-pong: a part never goes back the way it came
+                p = m.parts[mv]
+                x0, y0 = p["x"], p["y"]
+                p.update(x=round(x0 + ux * s_, 3), y=round(y0 + uy * s_, 3))
+                rc = m.rect(mv)
+                if rc[0] < bx0[0] - 1e-6 or rc[1] < bx0[1] - 1e-6 or rc[2] > bx0[2] + 1e-6 or rc[3] > bx0[3] + 1e-6 or any(_ovl(rc, m.rect(o)) for o in m.parts if o != mv) or len(pv_pairs(m, only=mv)) > len([t for t in bad if mv in (t[1], t[3])]):
+                    p.update(x=x0, y=y0)
+                    continue
+                went.setdefault(mv, set()).add((ux, uy))
+                done.append("%s %.2f mm (%s)" % (mv, s_, other))
+                moved = True
+                break
+            if moved:
+                break
+        if not moved:
+            break
+    # second stage: a part still short is re-seated within RELOC_R mm of where it stands (all four turns), never a hot-loop, FET, IC, inductor,
+    # shunt, Kelvin filter or pin-clamp part, only where it overlaps nothing, stays in the module box, keeps every decoupling distance and Kelvin
+    # route (cheap_ok) and then has no PV pair at all. The critic's objection to the retired mover was moves of 7.5 to 21.5 mm that split the
+    # ACP / ACN filter pair; 3 mm keeps every part beside the pin or neighbour it was placed for.
+    keep = fixed | {"R103", "R104", "R105", "R106", "C113", "C114", "C115", "C129", "D110", "D111", "D112", "R181", "R129", "R130", "R131", "R132", "R133", "R134",
+                    "C118", "C119", "C120", "C121"}
+    for _ in range(30):
+        left = pv_pairs(m)
+        if not left:
+            break
+        moved = False
+        for g, a, na, b, nb, lim in left:
+            cand = sorted([r for r in (a, b) if r not in keep], key=lambda r: (m.rect(r)[2] - m.rect(r)[0]) * (m.rect(r)[3] - m.rect(r)[1]))
+            for mv in cand:
+                p = m.parts[mv]
+                x0, y0, r0 = p["x"], p["y"], p["rot"]
+                best = None
+                n = int(RELOC_R / 0.25)
+                for i in range(-n, n + 1):
+                    for j in range(-n, n + 1):
+                        dd = math.hypot(i * 0.25, j * 0.25)
+                        if dd > RELOC_R or (best and dd >= best[0]):
+                            continue
+                        for rot in (r0, (r0 + 90) % 360, (r0 + 180) % 360, (r0 + 270) % 360):
+                            p.update(x=round(x0 + i * 0.25, 3), y=round(y0 + j * 0.25, 3), rot=rot)
+                            rc = m.rect(mv)
+                            if rc[0] < bx0[0] - 1e-6 or rc[1] < bx0[1] - 1e-6 or rc[2] > bx0[2] + 1e-6 or rc[3] > bx0[3] + 1e-6:
+                                continue
+                            if any(_ovl(rc, m.rect(o)) for o in m.parts if o != mv):
+                                continue
+                            if pv_pairs(m, only=mv) or not cheap_ok(m, mv):
+                                continue
+                            best = (dd, p["x"], p["y"], rot)
+                            break
+                p.update(x=x0, y=y0, rot=r0)
+                if best:
+                    p.update(x=best[1], y=best[2], rot=best[3])
+                    done.append("%s re-seated %.2f mm (%s)" % (mv, best[0], a if mv == b else b))
+                    moved = True
+                    break
+            if moved:
+                break
+        if not moved:
+            break
+    if done:
+        m.note("Round 32 (V18): PV-clearance nudges of 0.5 mm or less and re-seats within 3 mm (scripts/build_modules_v8.py nudge_pass, not the retired auto-mover): " + "; ".join(done))
+    return done
+
+
+LOOP_FETS = {"buck": ("Q101", "CHG_VIN", "Q102", "GND"), "boost": ("Q104", "CHG_OUT", "Q103", "GND")}
+LOOP_ROW1 = {"buck": ["C108", "C109", "C110", "C111", "C112"], "boost": ["C122", "C123", "C124", "C125", "C126"]}
+LOOP_ROW2 = {"buck": ["C156", "C157", "C158", "C159"]}
+
+
+def orient_loop_caps(m):
+    """Round 32 (V18, critic H2): the hot-loop ceramics turned by rule, not by eye. First row (C108 to C112, C122 to C126): the pad nearest the FET
+    pair takes the net of the FET pad nearest to it (VIN over Q101's drain, GND over Q102's source; CHG_OUT over Q104's drain, GND over Q103's
+    source), so each loop closes on the top layer without crossing. C112 / C126 (the 0603 high-frequency parts) straddle the pair: VIN / CHG_OUT
+    pad toward the high-side FET. Second row (C156 to C159): the pad toward the first row takes the net of the first-row pad it faces (pad to pad,
+    same net). Turning by 180 degrees keeps every courtyard where it was."""
+    def pads(ref):
+        return pads_abs(m, ref)
+    def ctr(r):
+        return ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+    def d(a, b):
+        return math.hypot(a[0] - b[0], a[1] - b[1])
+    for k, (hs, hsn, ls, lsn) in LOOP_FETS.items():
+        fet = [(n, ctr(r)) for ref in (hs, ls) for n, r in pads(ref) if n in (hsn, lsn)]
+        for c in LOOP_ROW1[k]:
+            for _ in range(2):
+                pp = [(n, ctr(r)) for n, r in pads(c)]
+                near = min(pp, key=lambda t: min(d(t[1], f[1]) for f in fet))
+                fnet = min(fet, key=lambda f: d(f[1], near[1]))[0]
+                if near[0] == fnet:
+                    break
+                m.parts[c]["rot"] = (m.parts[c]["rot"] + 180) % 360
+        row1 = [(n, ctr(r)) for c in LOOP_ROW1[k] for n, r in pads(c)]
+        for c in LOOP_ROW2.get(k, []):
+            for _ in range(2):
+                pp = [(n, ctr(r)) for n, r in pads(c)]
+                near = min(pp, key=lambda t: min(d(t[1], f[1]) for f in row1))
+                fnet = min(row1, key=lambda f: d(f[1], near[1]))[0]
+                if near[0] == fnet:
+                    break
+                m.parts[c]["rot"] = (m.parts[c]["rot"] + 180) % 360
+    for k in LOOP_ROW1:
+        for row in (LOOP_ROW1[k][:4], LOOP_ROW2.get(k, [])):
+            row = sorted(row, key=lambda c: m.parts[c]["x"])
+            for i in range(len(row) - 1):
+                a, b = row[i], row[i + 1]
+                need_ = 0.0
+                for na, ra in pads(a):
+                    for nb, rb in pads(b):
+                        lim = PR.need(a, na, b, nb)
+                        if lim is not None:
+                            need_ = max(need_, lim + 0.05 - _gap(ra, rb))
+                if need_ > 0:
+                    for c in row[i + 1:]:
+                        m.parts[c]["x"] = round(m.parts[c]["x"] + need_, 3)
+    m.note("Round 32 (V18, critic H2): hot-loop ceramics turned by rule (scripts/build_modules_v8.py orient_loop_caps): " + ", ".join("%s %d" % (c, m.parts[c]["rot"]) for k in LOOP_ROW1 for c in LOOP_ROW1[k] + LOOP_ROW2.get(k, [])))
 
 
 def charger():
@@ -375,17 +910,48 @@ def charger():
     src = src.replace('m.parts["R123"]["x"], bx[1], "S", None, None, "all signal nets leave on the quiet side")', 'm.parts["R122"]["x"], bx[1], "S", None, None, "all signal nets leave on the quiet side")')
     src = src.replace('"R159", "R122", "R123", "R124", "R125", "R126", "TP104",', '"R159", "R122", "TP104",')
     src = src.replace('s_parts = ["Q105", "Q106", "R110",', 's_parts = ["Q105", "R110",')
-    src = src.replace('wparts = ["C116", "C117", "R107", "R108", "R109", "R118"]', 'wparts = ["C116", "C117", "R107", "R108", "R109"] + (["R161"] if "R161" in M.intent() else []) + ["R118"]')
-    src = src.replace('"R111", "R112", "R113", "R119", "R120", "R140", "R114", "R115", "R116", "R137",', '"R111", "R112", "R113", "R119", "R120", "R140", "R114", "R137",')
+    src = src.replace('for i, c in enumerate(["C101", "C102", "C103"]):', 'for i, c in enumerate(["C101", "C102", "C103", "C160"]):')      # round 31 (D-069): C160 the fourth panel-side polymer, in the column
+    src = src.replace('m.at(c, xc, ytop - pl / 2 - i * pl, 270,', 'm.at(c, xc, ytop - pl / 2 - i * pl, (270, 90, 270, 90)[i],')      # round 30 (H3): the middle polymer turned over, so that neighbours face GND to GND and PV_POS to PV_POS (no PV / GND pad pair 0.5 mm apart; the column keeps its length)
+    # round 31 (D-063): C156 to C159 (2.2 uF 1210 soft) join C108 to C111 in the buck input loop: a second row directly beyond the first, the polymer
+    # strip starts beyond both rows
+    a_ = '    m.flow(["C108", "C109", "C110", "C111"], fb[0] + 0.3, yc, 12.9, "buck input loop ceramics in one row directly beyond Q101 / Q102 (EVM C150, C42, C8, C5)", 90, False)\n'
+    assert a_ in src
+    src = src.replace(a_, a_ + '    m.flow(["C156", "C157", "C158", "C159"], fb[0] + 0.3, max(m.rect(c_)[3] for c_ in ("C108", "C109", "C110", "C111")), 12.9, "round 31 (D-063): the second four 2.2 uF of the buck input loop, a row directly beyond C108 to C111", 90, False)\n')
+    assert '    top = m.rect("C108")[3]' in src
+    src = src.replace('    top = m.rect("C108")[3]', '    top = max(m.rect(c_)[3] for c_ in ("C108", "C156"))')
+    # round 32: Q101 / Q102 stay 1.5 mm apart (1.75 mm cost the 0.25 mm the OV barrier strip needs between the charger and the dock R cell); R132's
+    # low-side gate-drive nets are power-stage nets under the scoped rule (scripts/pv_rule18.py STAGE), 0.6 mm
+    a_d1 = 'm.at("D101", m.rect("R129")[0] - 2.25 - 1.7,'
+    assert a_d1 in src
+    pass      # round 32: tried D101 2.5 mm further W for the clamps; it cost 1 mm of depth, so D101 stays      # round 32 (V18, M2): 2.5 mm further W, so that the ACP / ACN clamps D111 / D112 fit at pins 29 / 30
+    a_sf = 'm.fill(s_parts, quiet, "quiet side below and beside the IC\'s logic pins: FB divider and its switch (priority 10), ICHG / ILIM programming with their RC (priority 8), TS divider, pull-ups, test pads", None, (0.0, u[1] - 2.0))'
+    assert a_sf in src, "s_parts fill changed"
+    src = src.replace(a_sf, a_sf[:-1] + ', gap=0.3)')      # round 32 (V18): 1.0 mm pad to pad beside the PV-side parts
+    a_wf = 'm.parts["U101"]["y"] - 2.5))'
+    assert a_wf in src
+    src = src.replace(a_wf, 'm.parts["U101"]["y"] - 2.5), gap=0.5)      # round 32 (V18): 0.5 mm between courtyards = 1.0 mm pad to pad, the scoped D-054 PV-to-signal figure')
+    src = src.replace('wparts = ["C116", "C117", "R107", "R108", "R109", "R118"]', 'wparts = ["R182", "C116", "C117", "R107", "R108", "R109"] + (["R161"] if "R161" in M.intent() else []) + ["R118"]')      # round 31 (D-071): R182 between the PV_POS copper and the VAC pins, first
+    src = src.replace('"R111", "R112", "R113", "R119", "R120", "R140", "R114", "R115", "R116", "R137",', '"R111", "R112", "R113", "R119", "R120", "R140", "R137",')
+    # round 32 (V18, critic 2026-12-04 H1 / M2): BEFORE any other quiet-side part, (1) the pin clamps D110 / D111 / D112 each poured at its own pin
+    # (NEW_PARTS_D073.md "at U101 pins 32 / 33, 30, 29"), D111 / D112 the same turn; (2) the whole ICHG network in one cluster at pin 9: R181 first
+    # (closest free place to the pin; NEW_PARTS_D068.md, TI Table 9-1 "minimize ground return"), TP118 beside it, then R114 and the five legs
+    a_w = '    m.fill(wparts, quiet,'
+    assert a_w in src
+    src = src.replace(a_w, """    p9_ = P(9)
+    clamps_at_pins(m, (p9_[0] - 3.0, quiet[1], quiet[2], quiet[3]), [("R181", "CHG_ICHG", (9,))], [])
+    clamps_at_pins(m, (quiet[0], quiet[1], p9_[0] - 3.0, quiet[3]), [("R174", "CHG_SCL", (1,)), ("R175", "CHG_SDA", (2,))], [])      # round 32: the A-side I2C pull-ups at pins 1 / 2 (were poured into the PV corner)
+    m.fill(%r, (p9_[0] - 3.0, quiet[1], quiet[2], quiet[3]), "round 32 (V18, H1): the ICHG network in one cluster at U101 pin 9 east of the pin, R181 placed first by explicit rule, TP118 beside it, R114 and the legs Q110 to Q117 / R179 / R183 to R187 around them with one short GND return (TI Table 9-1 priority 8)", None, (p9_[0], p9_[1] - 1.5))
+    clamps_at_pins(m, quiet, [("D110", "CHG_VACP", (32, 33))], [("D112", "CHG_ACN", (29,)), ("D111", "CHG_ACP", (30,))])
+""" % ICHG_CLUSTER[1:] + a_w)
     # round 29: the D-047 ICHG legs beside R114, the D-049 TS divider and the D-051 I2C buffer group, poured after the V7 quiet-side parts
     anchor = '    jr = m.rect("JP101")\n'
     assert anchor in src
-    src = src.replace(anchor, '''    m.fill(%r, quiet, "round 29 (D-047 / D-049 / D-051): ICHG legs Q110 / Q111 + R162 / R163 beside R114 at the ICHG pin (priority 8, short ground return), TS fixed divider R171 / R172 at pin 8, I2C buffer U106 with its bypasses and A-side pull-ups at pins 1 / 2", None, (0.0, u[1] - 2.0))
+    src = src.replace(anchor, '''    m.fill(%r, quiet, "round 29 (D-047 / D-049 / D-051): ICHG legs Q110 / Q111 + R162 / R163 beside R114 at the ICHG pin (priority 8, short ground return), TS fixed divider R171 / R172 at pin 8, I2C buffer U106 with its bypasses and A-side pull-ups at pins 1 / 2", None, (P(1)[0], P(1)[1] - 2.0), gap=0.5)      # round 32 (V18): poured at pins 1 / 2, not at the module corner
 ''' % CHG_NEW + anchor)
     best = None
-    for depth in [47.0 - 0.5 * k for k in range(0, 13)]:
+    for depth in [52.0 - 0.5 * k for k in range(0, 23)]:
         code = src.replace('DEPTH = {"a": 47.0, "b": 46.0}', 'DEPTH = {"a": %.2f, "b": 46.0}' % depth)
-        ns = {"__name__": "b01_charger_v8", "M": M}
+        ns = {"__name__": "b01_charger_v8", "M": M, "clamps_at_pins": clamps_at_pins}
         exec(compile(code, "b01_charger_v8", "exec"), ns)
         try:
             m = ns["build"]("a")
@@ -399,6 +965,18 @@ def charger():
             break
     if best is None:
         raise SystemExit("charger: no depth works")
+    orient_loop_caps(best)
+    nd_ = nudge_pass(best)
+    print("charger nudges:", nd_)
+    bxc = best.box([r_ for r_ in best.parts if not r_.startswith("_")])
+    if os.environ.get("V8_AUTOMOVE"):      # round 32 (V18, critic H3): the auto-mover is retired; it broke TI's layout priorities
+        mv_, left_ = pv_fix(best, bxc)
+    else:
+        mv_, left_ = [], pv_pairs(best)
+    print("charger PV clearance: %d moves, %d pairs left %s" % (len(mv_), len(left_), left_[:6]))
+    if left_ and os.environ.get("V8_EVICT"):      # round 31: off by default (it lost parts on a failed eviction; coordinator: bounded build)
+        mv2, left_ = pv_fix_evict(best, bxc)
+        print("charger PV clearance, second pass: %s; %d pairs left %s" % (mv2, len(left_), left_))
     best.note("Round 29 (%s): V7 charger + Q110 / Q111 / R162 / R163 (D-047), R171 / R172 (D-049), U106 / C154 / C155 / R174 / R175 (D-051) in the quiet side; C113 1206 (D-055)." % NL)
     return best
 
@@ -439,6 +1017,9 @@ def ovp():
     m.at("TP115", W - 1.25, top + 0.05 + 1.25, 0, "U105 EN test pad (ground truth 16.3)")
     top = top + 0.05 + 2.5
     m.unblock()
+    mv_, left_ = (pv_fix(m, (0.0, 0.0, W, top)) if os.environ.get("V8_AUTOMOVE") else (nudge_pass(m), pv_pairs(m)))      # round 32 (V18, H3): auto-mover retired
+    print("ovp PV clearance: %d moves, %d pairs left %s" % (len(mv_), len(left_), left_[:6]))
+    top = max(top, max(m.rect(p_)[3] for p_ in m.parts))
     m.box_extra = [(0.0, 0.0, W, top + FIELD_SQ)]
     m.keepout("LANE name=link net=CHG_LINK amps=8.5 layer=top dir=y node=Q108 :: CHG_LINK from the via-field square at the N end down the W edge past U105 onto Q108's sources, %.1f mm (8.5 A, 1.9 mm at 2 oz)" % LWL, 0.0, q8[3], LWL, top)
     m.keepout("LANE name=flink net=CHG_LINK amps=8.5 layer=top dir=x node=Q108 :: free square for the CHG_LINK via field (9 vias at 1.3 mm) where the bottom feed from JP101 pin 2 comes up", 0.0, top, W, top + FIELD_SQ)
@@ -484,24 +1065,47 @@ def ts():
 
 # =====================================================================================================================================================
 def pv():
-    """defs/b02_b07_b13_b15.pv (round 19, untouched) re-run with the second PV TVS D204 (D-053) directly beside D201 (module S = board up, toward the
+    """Round 31: + D205 (across Q201) and D206 (PV_POS to GND beside D201 / D204), D-062; Q201 upright with its GND field column.
+    defs/b02_b07_b13_b15.pv (round 19, untouched) re-run with the second PV TVS D204 (D-053) directly beside D201 (module S = board up, toward the
     band), both upright across PV_POS / PV_NEG with their pads in line, so that the copper to both is equal; the PV+ test pad TP201 that stood
     there is poured beside the fuse instead. Same parts otherwise, same order of the power flow (J201 -> F201 -> D201 / D204 -> charger)."""
     m = Module("b02_pv_v8", "B02", "B2 PV input protection: fuse, two TVS (D-053), reverse-polarity FET in the return")
     m.at("F201", 0, 0, 0, "PV fuse first after the header: W end from J201 circuit 3, E end = PV_POS")
     m.next("D201", "F201", "E", 1.2, 90, 0, "5 kW TVS across PV_POS / PV_NEG right after the fuse, before anything else sees the surge; needs copper at both pads (5.0smdj54ca.md note: rating assumes 8 x 8 mm copper)", align="hi")
     m.next("D204", "D201", "S", 0.2, 90, 0, "second 5 kW TVS (D-053) beside D201, same turn, pads in line with D201's: equal PV_POS / PV_NEG copper to both (D-055 surge share)", align="lo")
-    m.next("Q201", "F201", "S", 1.4, 180, 0, "reverse-polarity FET in the PV return: drain (PV_NEG) W toward the header, source (GND) E", align="lo")
-    m.next("D202", "Q201", "S", 0.6, 0, 0, "12 V gate clamp at the FET gate / source", align="lo")
+    m.next("D206", "D204", "S", 0.6, 90, 0, "round 31 (D-062): common-mode TVS PV_POS to GND beside D201 / D204, its anode on the GND copper of the PV-side polymers and Q201's source", align="lo")
+    m.next("D207", "D206", "S", 0.6, 90, 0, "round 31 (D-070): negative-surge Schottky PV_POS (tab) to GND beside D206, same copper", align="lo")
+    # round 31: Q201 stands upright (5.9 mm wide) with its sources (GND) E, so that its 8-via GND field (2 x 4 at the 1.3 mm pitch, 2.6 mm) fits between it
+    # and the TVS column; the common-mode TVS D205 (D-062: within 5 mm of Q201's drain AND source pads) stands directly S of it, across both
+    f1 = m.rect("F201")
+    put(m, "Q201", 0.0, 0.0, "GND", "E", "reverse-polarity FET in the PV return, upright: drain tab (PV_NEG) W toward the header, sources (GND) E toward its plane field")
+    q2 = m.rect("Q201")
+    m.parts["Q201"]["x"] = round(m.parts["Q201"]["x"] + (f1[0] - q2[0]), 3)
+    m.parts["Q201"]["y"] = round(m.parts["Q201"]["y"] + (f1[1] - 1.4 - q2[3]), 3)
+    q2 = m.rect("Q201")
+    m.lane("fgnd", q2[2] + 0.05, q2[1], q2[2] + 2.75, q2[3])      # free column E of Q201's GND sources for its plane field (checker `returns` b)
+    put(m, "D205", 0.0, 0.0, "PV_NEG", "N", "round 31 (D-062): common-mode TVS across Q201 drain (PV_NEG) and source (GND), upright directly S of it, cathode N against Q201's lower edge (its drain tab W and sources E both within 5 mm)")
+    d5 = m.rect("D205")
+    m.parts["D205"]["x"] = round(m.parts["D205"]["x"] + (q2[0] - d5[0]), 3)
+    m.parts["D205"]["y"] = round(m.parts["D205"]["y"] + (q2[1] - 0.3 - d5[3]), 3)
+    m.next("D202", "D205", "S", 0.6, 0, 0, "12 V gate clamp at the FET gate / source", align="lo")
     m.next("R202", "D202", "E", 0.3, 0, 0, "gate discharge at the FET")
     m.next("R201", "D202", "S", 0.5, 0, 0, "gate feed from PV+, 100 V class: kept 0.5 mm from other copper (5.6: clearance on PV nets)", align="lo")
     m.next("TP202", "R201", "E", 0.2, 0, 0, "test pad PV return (not ground)")
     bx = m.box(list(m.parts))
+    bx = (bx[0], bx[1] - 2.6, bx[2], bx[3])
     m.fill(["TP201"], bx, "test pad PV+ after the fuse, beside the fuse's PV_POS end (round 29: its place beside D201 is D204's)", None, (m.rect("F201")[2], m.rect("F201")[1]))
     bx = m.box(list(m.parts))
     m.fill(["D203"], (bx[0], bx[1] - 3.6, bx[2], bx[3]), "gate turn-off diode across R201 (anode gate net, cathode PV_POS)", None, (m.parts["R201"]["x"], m.rect("R201")[1] - 1.0))
     bx = m.box(list(m.parts))
+    m.fill(["R203"], (bx[0], bx[1] - 3.0, bx[2], bx[3]), "round 31 (D-070): 47 R in series with D203's cathode, next to D203", None, (m.parts["D203"]["x"], m.rect("D203")[1] - 0.8))
+    bx = m.box(list(m.parts))
     m.fill(["TP203"], (bx[0], bx[1] - 3.3, bx[2], bx[3]), "landing pad pair PV_POS / GND (plated holes, NOT populated; STOP note in the netlist)", None, (bx[2] - 4.0, bx[1] - 1.5))
+    m.unblock()
+    bx = m.box(list(m.parts))
+    mv_, left_ = (pv_fix(m, bx) if os.environ.get("V8_AUTOMOVE") else (nudge_pass(m), pv_pairs(m)))      # round 32 (V18, H3): auto-mover retired
+    print("pv PV clearance: %d moves, %d pairs left %s" % (len(mv_), len(left_), left_[:6]))
+    m.note("TP202 is PV_NEG, NOT ground (solar audit L5): silkscreen 'PV-, NOT GND' beside it; a scope ground clipped there shorts Q201 (BRINGUP note).")
     bx = m.box(list(m.parts))
     m.port("PV_CONN_P from J201 circuit 3", bx[0], m.parts["F201"]["y"], "W", 7.3, 3.1, "PV input 7.3 A")
     m.port("PV_NEG from J201 circuit 1", bx[0], m.parts["Q201"]["y"], "W", 7.3, 3.1)
@@ -548,6 +1152,22 @@ def pi():
     return rebuild("b10_pi_a_v7", "b10_pi_a_v8", change=change, note="C1010 at the 0603 land of D-055 (was 0402) in its old place across pins 8 / 9; the capacitor row N of U1001 moved N to make room.")
 
 
+def switch():
+    """build_modules_v7.switch (round 27) re-run: R1203 removed (D-065), the DEN hold D1205 / C1212 / R1213 added at U1201 between the IN line and R1202
+    (D-068); the module may be up to 23 mm deep (the pocket under the front ends)."""
+    import inspect
+    src = inspect.getsource(B7.switch)
+    src = src.replace('Module("b12_switch_v7",', 'Module("b12_switch_v8",')
+    src = src.replace('"R1201", "R1202", "R1211", "R1203", "TP1203", "TP1204"]', '"R1201", "R1211", "D1205", "R1202", "C1212", "R1213", "TP1203", "TP1204"]')
+    assert '"D1205"' in src
+    ns = dict(B7.__dict__)
+    ns.update(M=M, Module=Module, put=put, pad_at=pad_at)
+    exec(compile(src, "b12_switch_v8", "exec"), ns)
+    m = ns["switch"]()
+    m.note("Round 31 (%s): R1203 removed (D-065); D1205 / C1212 / R1213 DEN hold (D-068) beside R1201 / R1211 / R1202." % NL)
+    return m
+
+
 def audiomoth():
     return rebuild("ui_audiomoth", "ui_audiomoth_v8", drop=("R1403",), note="R1403 dropped: not in the netlist (critic overnight_5 L1).")
 
@@ -574,7 +1194,7 @@ def rail():
 
 
 BUILD = {"b03_bar_v8": bar, "b01_charger_a_v8": charger, "b01_ovp_v8": ovp, "b01_ts_v8": ts, "b02_pv_v8": pv, "b04_adc_v8": adc, "b10_pi_a_v8": pi,
-         "ui_audiomoth_v8": audiomoth, "b01_rail_v8": rail}
+         "ui_audiomoth_v8": audiomoth, "b01_rail_v8": rail, "b12_switch_v8": switch}
 
 
 def main():

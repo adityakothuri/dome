@@ -626,3 +626,8 @@ Status of D-073 to D-077: agent's picks, not answered by Adi.
 - a dock pack (PR-CU-R567, 3.3 A max, 1.32 A standard): up to 7.64 A = 232 % of its maximum (579 % of its standard rate);
 - an A pack (LF-H, 3.45 A max): up to 6.17 A = 179 % on the A-pair state (7.64 A, 222 %, on a dock-line state).
 The 5 s needs the charge-loop process itself to kick the watchdog (bench test owed, R-020). Pack protection on file: both packs '7 A protection + 7 A polyswitch' (vendor pages, D-018 line 183; mixed_bank.md line 14); whether it acts on charge current, and how fast, is NOT ON FILE. PLAN exception 11 is marked accepted.
+
+## D-079 (2026-12-04, PROPOSED, critic 2026-12-04_floorplan_viability H3 / H4): floorplan V18, scoped PV clearance, post S4 moved
+- **Scoped D-054 (PENDING OWNER SIGNATURE):** 1.0 mm from PV copper to signal nets, connectors, test pads; 0.6 mm (IPC-2221B B2) to power-stage nets inside the charger; U101's pins exempt; metal 3 mm unchanged. Implemented in `scripts/pv_rule18.py`; logged in overnight/STATE.md round 32. The auto-mover that chased the old rule is retired.
+- **Post S4 to (80.8, D-3.5)** in outline V9 (U101 37 mm from the clamp, was 1.7 / 6.6 mm). The enclosure must accept; no strain limit is written into SPEC (owner decision owed, critic H4).
+- **Open for the owner:** D205 GND pad 8.1 mm from Q201's source (5 mm asked) and the clamp distances D110 to D112 (3.2 to 5.8 mm, 3 mm asked): accept in writing or allow more charger / PV area. Evidence: `state/placement/HANDOFF_V18.md`.

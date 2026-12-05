@@ -236,8 +236,130 @@ def solve():
     print("\n".join(lines))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1] != "suff":
     if sys.argv[1] == "export":
         export(sys.argv[2])
     else:
         solve()
+
+
+# ---------------------------------------------------------------- round 30: mechanical sufficiency for checker V10b (`screws`)
+def suff(inp_path, out_path):
+    """Owner-directed screw rule (4 Dec 2026, checker V10b): the cases the checker asks for, on the posts and rests of the layout.
+    inp: polygon, posts, rests, pads (as export()), conns [[ref, x, y, F_N]] and the limits. out: per case the largest deflection and where."""
+    import numpy as np
+    I = json.load(open(inp_path))
+    G = 2.0
+    E, NU, T = 20000.0, 0.15, 1.6
+    Dp = E * T ** 3 / (12 * (1 - NU ** 2))
+    xs = [p[0] for p in I["polygon"]]
+    ys = [p[1] for p in I["polygon"]]
+    x0, y0 = math.floor(min(xs)), math.floor(min(ys))
+    nx, ny = int((max(xs) - x0) / G) + 2, int((max(ys) - y0) / G) + 2
+    idx, pts = {}, []
+    for j in range(ny):
+        for i in range(nx):
+            x, y = x0 + (i + 0.5) * G, y0 + (j + 0.5) * G
+            if inside(I["polygon"], x, y):
+                idx[(i, j)] = len(pts)
+                pts.append((x, y))
+    N = len(pts)
+    K = np.zeros((N, N))
+    A = G * G
+    for (i, j), k in idx.items():
+        sx = [idx.get((i - 1, j)), k, idx.get((i + 1, j))]
+        sy = [idx.get((i, j - 1)), k, idx.get((i, j + 1))]
+        sd = [idx.get((i + 1, j + 1)), idx.get((i + 1, j - 1)), idx.get((i - 1, j + 1)), idx.get((i - 1, j - 1))]
+        bx = {sx[0]: 1 / G ** 2, sx[1]: -2 / G ** 2, sx[2]: 1 / G ** 2} if None not in sx else None
+        by = {sy[0]: 1 / G ** 2, sy[1]: -2 / G ** 2, sy[2]: 1 / G ** 2} if None not in sy else None
+        bxy = {sd[0]: 1 / (4 * G * G), sd[1]: -1 / (4 * G * G), sd[2]: -1 / (4 * G * G), sd[3]: 1 / (4 * G * G)} if None not in sd else None
+
+        def add(b1, b2, c):
+            for a, va in b1.items():
+                for b, vb in b2.items():
+                    K[a, b] += c * va * vb
+        if bx:
+            add(bx, bx, Dp * A)
+        if by:
+            add(by, by, Dp * A)
+        if bx and by:
+            add(bx, by, Dp * A * NU)
+            add(by, bx, Dp * A * NU)
+        if bxy:
+            add(bxy, bxy, Dp * A * 2 * (1 - NU))
+    K += np.eye(N) * 1e-6 * Dp
+    P = np.array(pts)
+    fixed = set()
+    for x, y, nm in I["posts"]:
+        fixed |= set(np.where(np.hypot(P[:, 0] - x, P[:, 1] - y) <= 3.5)[0].tolist())
+    rest_nodes = {}
+    for x, y, nm in I["rests"]:
+        d = np.hypot(P[:, 0] - x, P[:, 1] - y)
+        rest_nodes[nm] = np.where(d <= 2.0)[0].tolist() or [int(np.argmin(d))]
+
+    def pad_nodes(pd):
+        r = pd["rect"]
+        m = (P[:, 0] >= r[0]) & (P[:, 0] <= r[2]) & (P[:, 1] >= r[1]) & (P[:, 1] <= r[3])
+        if pd.get("minus"):
+            q = pd["minus"]
+            m &= ~((P[:, 0] >= q[0]) & (P[:, 0] <= q[2]) & (P[:, 1] >= q[1]) & (P[:, 1] <= q[3]))
+        return np.where(m)[0]
+    E_PAD = 0.105
+
+    def solve_case(kk, s0, fl):
+        active = set(rest_nodes)
+        kk = kk.copy()
+        for _ in range(40):
+            fix = set(fixed) | {n for nm in active for n in rest_nodes[nm]}
+            free = np.array([n for n in range(N) if n not in fix])
+            w = np.zeros(N)
+            w[free] = np.linalg.solve(K[np.ix_(free, free)] + np.diag(kk[free]), fl[free] - kk[free] * s0[free])
+            lost = (kk > 0) & (s0 + w < 0)
+            if lost.any():
+                kk[lost] = 0.0
+                continue
+            Fall = K @ w + kk * (w + s0) - fl
+            pull = {nm for nm in active if -sum(Fall[n] for n in rest_nodes[nm]) > 1e-6}
+            if not pull:
+                break
+            active -= pull
+        return w
+    out = dict(nodes=N, cases=[])
+    pads = [(pd, pad_nodes(pd)) for pd in I["pads"]]
+    for case, mod, worst, fixed_total in (("lid nominal", 1.0, False, None), ("lid worst (2 x modulus, 40 % squeeze)", 2.0, True, None), ("lid 85 N fixed", 1.0, False, 85.0)):
+        kk, s0, fl = np.zeros(N), np.zeros(N), np.zeros(N)
+        nom = []
+        for pd, nn in pads:
+            s = 0.4 * pd["t"] if worst else pd["s"]
+            kk[nn] += E_PAD * mod * A / pd["t"]
+            s0[nn] = s
+            nom.append((nn, E_PAD * A / pd["t"] * pd["s"]))
+        if fixed_total is not None:
+            tot = sum(len(nn) * f for nn, f in nom)
+            for nn, f in nom:
+                fl[nn] -= f * fixed_total / tot
+            kk[:] = 0.0
+        w = solve_case(kk, s0, fl)
+        contact = []
+        for pd, nn in pads:
+            dn = float(-w[nn].mean()) if len(nn) else 0.0
+            s = 0.4 * pd["t"] if worst else pd["s"]
+            contact.append(dict(pad=pd["name"], mean_down=round(dn, 3), squeeze=s, keeps_contact=dn < s))
+        k = int(np.argmax(np.abs(w)))
+        out["cases"].append(dict(case=case, kind="lid", max_mm=round(float(np.abs(w).max()), 3), at=[round(pts[k][0], 1), round(pts[k][1], 1)], pads=contact))
+    for ref, x, y, F in I["conns"]:
+        d = np.hypot(P[:, 0] - x, P[:, 1] - y)
+        nn = np.where(d <= 2.5)[0]
+        if not len(nn):
+            nn = np.array([int(np.argmin(d))])
+        for sign, nm in ((-1.0, "push"), (1.0, "pull")):
+            fl = np.zeros(N)
+            fl[nn] = sign * F / len(nn)
+            w = solve_case(np.zeros(N), np.zeros(N), fl)
+            out["cases"].append(dict(case="%s %s %.0f N" % (ref, nm, F), kind="conn", ref=ref, max_mm=round(float(np.abs(w).max()), 3),
+                                     at_load_mm=round(float(np.abs(w[nn]).max()), 3), at=[round(x, 1), round(y, 1)]))
+    json.dump(out, open(out_path, "w"), indent=1)
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "suff":
+    suff(sys.argv[2], sys.argv[3])

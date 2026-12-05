@@ -1,3 +1,5 @@
+**SUPERSEDED by `HANDOFF_V18.md` (round 32, 4 Dec 2026).**
+
 # Floorplan handoff, round 29, V17 (4 Dec 2026): netlist D-046..D-060 on outline V8 at D 89.75
 
 **Status: DRAFT, not reviewed, not placed in KiCad.** Supersedes V16b (`HANDOFF_V16b.md`).

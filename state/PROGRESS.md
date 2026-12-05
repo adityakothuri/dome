@@ -259,3 +259,8 @@ Target: C1, C2, H1, H2, H4, M1 to M5, M7, L1, L3 to L5 of the solar audit (H3, M
 - Rules: single-fault scan on the no-firmware ICHG row; value rows for R182 / R203; proposed-exception tags on every FAIL (33 of 33 tagged, none accepted). Seeds `overnight/checks/seed_faults_d073.txt`.
 - Calcs / docs: `long_cable_stability.md` reading corrected + damping sizing (R139 / C136 stay DNP: reason in D-077), `pv_cable.md` hot-plug re-run (58.6 V), ARCHITECTURE_V7 hard-coded start constants, BRINGUP per-FET checks, PLAN exception 19 (three pins), D-078 owner text for the hung-Pi case.
 - **Next session does first:** floorplan session takes NEW_PARTS_D073.md; D-078 owner-accepted (exception 11); independent critic on D-073 to D-077.
+
+## 4 Dec 2026: floorplan V18 (round 32, critic `2026-12-04_floorplan_viability.md`)
+- V18 on outline V9 (`layout_V18_D89.75.json`, own name + sha256), checker V11 39 / 45, module checker V11 8 FAILs, coverage 435 / 435. ICHG cluster at pin 9 (R181 0.67 mm), hot-loop ceramics turned by rule with a pad-based loop test, Q102 / Q103 own GND fields, S4 moved off U101, MLCCs out from under the lid steps, 3 fiducials + panel plan, delta proximity rules and two-sided Kelvin checked and seeded (S20 to S31, K1 / K2). Auto-mover retired. D-079 proposed.
+- Open: scoped D-054 signature; D205 8.1 mm; clamps D110 to D112; PI_3V3 / CHG_VABS / P1_NTC_ADC lanes; Pi flow budget; Kelvin lane over Q105; R139 / TP104 0.76 mm; enclosure acceptance of outline V9.
+- **Next session does first:** read `state/placement/HANDOFF_V18.md` "Next session does first"; fix the Kelvin / Q105 crossing and R139 / TP104 in the charger build; then an independent pcb-critic on V18.

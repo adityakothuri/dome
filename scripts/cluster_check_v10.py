@@ -20,6 +20,30 @@ sys.path.insert(0, HERE)
 import cluster_check as cc  # noqa: E402
 
 
+PV_V, PV_CLR = 50.0, 1.0      # round 30 (solar audit H3): PV nets = intent v over 50 V (D-054's list); 1.0 mm (D-054) to pads of other parts
+_PVN = set()
+
+
+def pv_spacing(m):
+    """Module-internal PV clearance: a pad on a PV net within 1.0 mm (copper edge to copper edge) of a pad of ANOTHER part on a net of 50 V or less.
+    Pads of one footprint are exempt (BQ25756 0.5 mm pitch: KiCad custom rule, PLAN)."""
+    if not _PVN:
+        import floorplan_pack as fp
+        _PVN.update(n for n, v in fp.intent()["v"].items() if v > PV_V)
+    pads = [(p["ref"], q) for p in m["parts"] for q in p.get("pads", []) if q.get("net")]
+    out = []
+    for i in range(len(pads)):
+        ra, a = pads[i]
+        for rb, b in pads[i + 1:]:
+            if ra == rb or a["net"] == b["net"] or (a["net"] in _PVN) == (b["net"] in _PVN):
+                continue
+            g = cc.gap(cc.prect(a), cc.prect(b))
+            if g < PV_CLR - 1e-6:
+                hv, lv = ((ra, a), (rb, b)) if a["net"] in _PVN else ((rb, b), (ra, a))
+                out.append("pv spacing: %s.%s (%s) is %.2f mm from %s.%s (%s), %.1f mm needed (D-054)" % (hv[0], hv[1]["n"], hv[1]["net"], g, lv[0], lv[1]["n"], lv[1]["net"], PV_CLR))
+    return out
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     verbose = "-v" in sys.argv
@@ -50,6 +74,7 @@ def main():
         done.add(name)
         fl, info, row = cc.check_module(m, intent_val)
         fails += ["%s: %s" % (name, s) for s in fl]
+        fails += ["%s: %s" % (name, s) for s in pv_spacing(m)]
         infos += ["%s: %s" % (name, s) for s in info]
         rows.append(row)
     missing = sorted(r for r in intent if r not in where)
