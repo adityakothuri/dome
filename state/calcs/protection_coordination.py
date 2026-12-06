@@ -138,7 +138,7 @@ J201_A = HCS[("16 AWG", 6)]
 # ---------------------------------------------------------------- limiters
 # V6e: BATA1_P's i is now the fuse-held copper current; the pack limit is READ from its note: 'pack limit 7 A, 7 A polyswitch (record, D-018 line 184)'
 PACK_A_LIMIT = float(re.search(r"pack limit ([0-9.]+) A, [0-9.]+ A polyswitch", NETS["BATA1_P"]["note"]).group(1))
-WING_LIMIT = float(re.search(r"Wing LF-H pack ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))
+WING_LIMIT = float(re.search(r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))
 # BTG7016A (starlink_hss.md): I2t curve-1 ceiling, OCT window, the trip-time table, the Pi + board share on the same fuse
 SL_FOREVER = float(grab("state/calcs/starlink_hss.md", r"carries at most ([0-9.]+) A for ever", "I2t ceiling").group(1))
 m = grab("state/calcs/starlink_hss.md", r"\*\*Chosen RI2t = ([0-9.]+) k 1 % \(curve ([0-9])\)\*\*", "chosen I2t curve")
@@ -172,7 +172,7 @@ ICHG_PIN = 52.0 / (r114 * 0.99)
 ICHG_FW = float(grab("state/calcs/energy_v6.md", r"\| Charge ceiling \| ([0-9.]+) A with the Pi's register writes", "charge ceiling").group(1))
 IIN_MAX = float(grab("state/calcs/charger_bq25756.md", r"RILIM = 2\.87 k 1% gives [0-9.]+ / [0-9.]+ / ([0-9.]+) A", "input limit").group(1))
 ICHG_DEFECT = min(20.0, IIN_MAX * 36.0 * 0.95 / 12.0)   # ICHG_REG max 20 A (bq25756.md p.8, p.39); 36 V Vmp record, 0.95 ASSUMED, 12 V
-WING_CHG_MAX = float(grab("state/calcs/charger_bq25756.md", r"Wing packs \(LF-H\): [0-9.]+ A standard, ([0-9.]+) A maximum", "LF-H max charge").group(1))
+WING_CHG_MAX = float(grab("state/datasheets/batteryspace_266.md", r"\| Max charge \| \"Max charging current ([0-9.]+)A\"", "product 266 max charge").group(1))   # D-082
 PV_ISC = float(grab("state/calcs/pv_input.md", r"String short-circuit current \| about ([0-9.]+) A", "string Isc").group(1))
 # Bank shunt R501 CSS2H-2512R-1L00F: 5 W at a 70 C terminal, straight line to 0 at 170 C (css2h-2512r-1l00f.md, Bourns p.1, p.3)
 R501_R, R501_P70 = 1e-3, 5.0
@@ -207,7 +207,7 @@ for t in TEMPS:
         "FAIL" if HOLD[t] > a else "PASS", "fuse LPM p.1, p.2; rules.yaml connector_ratings J401")
 a = float(CR["J401"]["amps"])
 row("C2-n", "wing pack protection (record)", "J401 / J431 contact", "normal: wing pack limit", WING_LIMIT, DERATE * a, f"{DERATE * a:.1f} A (80 % rule)",
-    "UNVERIFIED" if WING_LIMIT <= DERATE * a else "FAIL", "wing limit 7 A is a record (D-018)")
+    "UNVERIFIED" if WING_LIMIT <= DERATE * a else "FAIL", f"wing limit {WING_LIMIT:g} A: product 266 PCM, vendor page (batteryspace_266.md, D-082); no trip delay on file")
 
 # C3 / C4, V6f (3 Dec 2026): the copper is typed by the project's rule (trace_widths.md section 2.0): what the sources and loads
 # drive in operation, each load up to its own limiter; bolted shorts are the fuse I2t check (trace_widths.md 2.5); the fuse-held
@@ -314,8 +314,8 @@ for lab, ic, st_override in (("no firmware (pin ceiling)", ICHG_PIN, None), ("Pi
     row(f"C10-{lab.split()[0]}", f"charger regulation, {lab}", "CHG_BUS / CHG_OUT / CHG_BAT copper", lab, ic, ni("CHG_BUS"), f"{ni('CHG_BUS'):g} A typed `i`",
         "PASS" if ic <= ni("CHG_BUS") else "FAIL", "bq25756.md p.8, p.39; energy_v6.md")
 for lab, ic in (("no firmware (pin ceiling)", ICHG_PIN), ("Pi register ceiling, one pack takes all", ICHG_FW)):
-    row(f"C11-{lab.split()[0]}", f"charger regulation, {lab}", "one wing pack's charge rating (LF-H, record)", "the lowest pack takes all the charge current", ic, WING_CHG_MAX,
-        f"{WING_CHG_MAX:g} A maximum charge (record, charger_bq25756.md line 48)", "UNVERIFIED" if ic <= WING_CHG_MAX else "FAIL", "firmware must set ICHG from the packs it detects (charger_bq25756.md)")
+    row(f"C11-{lab.split()[0]}", f"charger regulation, {lab}", "one wing pack's charge rating (product 266, D-082)", "the lowest pack takes all the charge current", ic, WING_CHG_MAX,
+        f"{WING_CHG_MAX:g} A maximum charge (batteryspace_266.md, vendor page)", "UNVERIFIED" if ic <= WING_CHG_MAX else "FAIL", "firmware must set ICHG from the packs it detects (charger_bq25756.md)")
 
 # C12 (V7, D-032): dock charge pair Q405 / Q408 (Q435 / Q438) NTMFS5C670NL against its rating and copper. ID 12 A steady at TA 100 C on the
 # RthJA basis (ntmfs5c670nl.md p.1, as thermal.py); 80 % rule. Docks charge only with the Pi on, so the cases are the Pi ceiling and the firmware defect.
@@ -374,7 +374,7 @@ P.append(f"| Pi buck | valley limit ILIM-1: load {PI_LIM[0]:g} to {PI_LIM[1]:g} 
 P.append(f"| AudioMoth | TPS2553 IOS {AM_IOS:.3f} A max | AM_VBUS net note |")
 P.append(f"| Charger | pin ceiling {ICHG_PIN:.2f} A (R114 {r114:g} k, NOT VERIFIED at this value); Pi register ceiling {ICHG_FW:g} A; defect bound {ICHG_DEFECT:.1f} A; input limit max {IIN_MAX} A | bq25756.md p.8, p.24, p.39; `energy_v6.md`; `charger_bq25756.md` section 3 |")
 P.append(f"| Contacts | J301 / J321 {J301_A:g} A (HCS 18 AWG, 4 circuits); J401 / J431 {CR['J401']['amps']:g} A; J1201 {vh:g} A (JST VH, 16 AWG); J1001 {j1001:g} A per circuit; J1401 {gh:g} A; J201 {J201_A:g} A (HCS 16 AWG, 6 circuits); 80 % rule (ground truth 16.1, INT-003) | `rules.yaml` connector_ratings; HCS-PS p.9 |")
-P.append(f"| Pack limits | A pack (LF-H) {PACK_A_LIMIT:g} A (D-018 line 184), wing {WING_LIMIT:g} A (D-018), wing max charge {WING_CHG_MAX:g} A: **records, no pack datasheet** | netlist notes; `charger_bq25756.md` line 48 |")
+P.append(f"| Pack limits | A pack (LF-H) {PACK_A_LIMIT:g} A (D-018 line 184), wing {WING_LIMIT:g} A and max charge {WING_CHG_MAX:g} A (product 266 vendor page, `batteryspace_266.md`, D-082); A pack: **record, no pack datasheet** | netlist notes; `charger_bq25756.md` line 48 |")
 P.append(f"| String Isc | about {PV_ISC:g} A: record (D-004), no panel datasheet | `pv_input.md` |")
 P.append("")
 P.append("## 3. Coordination table\n")

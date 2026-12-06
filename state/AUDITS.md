@@ -42,7 +42,7 @@ Spot-checked by the board session: wing pack mismatch (DECISIONS line 446 names 
 
 | Finding | Severity | What | Action |
 |---|---|---|---|
-| E-1 | HIGH | Wing pack identity: board assumes PR-CU-R567 (7 A protection, 3.3 A max charge); enclosure built since 30 Nov (D21) around BatterySpace product 266 (16 A PCM). Charge limit, fuse coordination and NTC depend on it | OPEN: Adi to decide; both sessions align |
+| E-1 | HIGH | Wing pack identity: board assumes PR-CU-R567 (7 A protection, 3.3 A max charge); enclosure built since 30 Nov (D21) around BatterySpace product 266 (16 A PCM). Charge limit, fuse coordination and NTC depend on it | CLOSED in D-082 (owner, relayed 6 Dec): product 266, 16 A PCM; datasheet `state/datasheets/batteryspace_266.md`; protection_coordination re-run (`out/d082/`); new risks in RISKS 6 Dec |
 | E-2 | HIGH | Charging heat-limited: at the board's 0.32 W/K box figure (RISKS R-011) the air in A passes the 44.8 C gate about 9 daylight h/day; cloudy week ends at 49 % instead of 73 %, dish-all-day loses 96 Wh/day. At 0.5 W/K it nearly vanishes | OPEN: closed-box thermocouple test decides (R-011, critic F3) |
 | E-3 | HIGH | Hung Pi, no host: 2.21 A on A paths only, docks off, heat-gated; 78 Wh/day, bank flat in about 4 days | OPEN: Pi hardware watchdog in the field image (firmware item) |
 | E-4 | HIGH | pi_rail: TPS56837 junction 137 C at 45 C ambient (limit 130) | OPEN: heat path or bigger buck before layout; re-derive in calcs/pi_rail |

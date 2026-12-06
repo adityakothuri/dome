@@ -674,3 +674,13 @@ Status: shape and post set owner-approved; enclosure acceptance owed.
 - **Not changed:** layout V19 (sha256 08ad3c96...3e38), outline V10, rests R1 to R6. Checker V11 re-run on it: 43 PASS / 5 FAIL, identical (`out/V19_D89.75_check_r39.txt`); seeds 55 of 55 (`out/V19_seeded_faults_r39.txt`). No generator run.
 - **Handoff to the enclosure:** `out/cad_V19/HANDOFF_TO_CAD.md` (with `board_model_V19.json`, the DXF, `height_grid_V19.txt` from `scripts/cad_package/make_cad_package.py`).
 Status: agent's pick on the owner's request; the post set and the hole spec go to the owner and the enclosure for acceptance.
+
+## D-082 (2026-12-06): dock / wing pack = BatterySpace product 266 (16 A PCM); the "PR-CU-R567" ratings were a different part
+**Owner, 6 Dec 2026 (relayed by the enclosure session dome-cad-bf, not yet in Adi's own words here):** the 84 Wh packs go in the wings. The wing is built around, and only fits, the BatterySpace product-266 brick (140 x 56 x 65). A 210 x 72 x 28 bar cannot fit a wing.
+- **Datasheet:** `state/datasheets/batteryspace_266.md` (vendor page, read 6 Dec 2026, verbatim quotes): 16 A PCM ("Over drain ( >16 Amp)"), max charge 6.6 A, cut-off 9.2 V, over-charge 15.6 V, charge 0 to 45 C, no NTC, no polyswitch on file, standard charge NOT FOUND.
+- **Why the old figures were wrong:** D-018 / D-044 named the dock pack "PR-CU-R567" (in energy_v6.py, "PR-CU-R567 (product 266)"), but gave it the ratings of BatterySpace's 2X4S flat "7A rate" pack. Those ratings were 7 A protection + 7 A polyswitch, 1.32 / 3.3 A charge and an 8 V cut-off. Same cells and Ah, different PCM.
+- **Changed:** F401 / F431 notes in `state/intent/B04_ports.yaml` (role text only; no net, pin, value or part changes). The calc scripts that read those notes now read the new wording: protection_coordination.py, trace_widths.py, thermal.py. protection_coordination.py also reads the wing charge maximum from the new datasheet file, replacing the LF-H 3.45 A record.
+- **Not changed (follow-ups, logged in RISKS):**
+  - charge_sense.py, d062_calcs.py and low_voltage.py still carry 1.32 / 3.3 A and 8 V. The board's dock charge (2.85 A) stays under the real 6.6 A maximum. The 9.2 V cut-off is above the 8 V the low-voltage corner assumed, so that corner is less severe, not more.
+  - The wings have no NTC, and the board charges them with no temperature sensing against the pack's 0 to 45 C charge range.
+Status: owner decision relayed by a peer session. Ratings come from the vendor page. **Adi to confirm in his words.**

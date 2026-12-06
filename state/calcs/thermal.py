@@ -227,7 +227,7 @@ ICHG_FW = float(grab("state/calcs/energy_v6.md", r"\| Charge ceiling \| ([0-9.]+
 ICHG_FW = max(ICHG_FW, 7.50, float(grab("state/calcs/ichg_hw_ceiling.md", r"\| any dock line high[^|]*\| [0-9.]+ \| [0-9.]+ / [0-9.]+ / ([0-9.]+) \|", "pin ceiling top").group(1)))
 # V6e: the pack nets' i is now the fuse-held copper current; the pack limits are READ from the notes (records, D-018 line 184)
 I_PACK_A = float(re.search(r"pack limit ([0-9.]+) A, [0-9.]+ A polyswitch", NETS["BATA1_P"]["note"]).group(1))   # 7 A: LF-H (record)
-I_WING = float(re.search(r"Dock pack PR-CU-R567[^:]*: ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))   # 7 A (D-044 re-named the dock pack in the F401 note; was "Wing LF-H pack")
+I_WING = float(re.search(r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))   # 7 A (D-044 re-named the dock pack in the F401 note; was "Wing LF-H pack")
 FUSE_A = float(re.match(r"\s*([0-9.]+) A", COMP["F301"]["value"]).group(1))
 I_FUSE_HOLD = FUSE_A * (1.10 - 0.0015 * (45.0 + 40.0)) * 1.10   # 110 % holding current re-rated at 45 C (LPM p.1, p.2; fuses_lowprofile.md section 2)
 I_PK_NODE = float(NETS["PK_A1"]["i"])                  # V6f: pack node design current, pack + charger through one Dd pair (trace_widths.md 2.2)
