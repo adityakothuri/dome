@@ -33,3 +33,22 @@ Result: **401 of 401 IC pins: no wrong pin number, name or net.** Polarity, FET 
 | mcu/load F10 | MEDIUM | Switch on + boost off puts battery voltage on the Starlink output | NOTED: the Starlink accepts 12 to 48 V (SPEC 1.1); firmware sequencing |
 | mcu/load F11 | MEDIUM | Heartbeat pull-down weaker than the Pi's pad pull | OPEN: choose a Pi GPIO whose default pull is down |
 Not covered by either review: every part marked `ds: MISSING`, connectors, discrete FET package pin numbers, the calc arithmetic.
+
+## 2026-12-06  Audit + system simulation by the enclosure session (partial independent critic)
+Report: `~/dome/dome_cad/v2/state/BOARD_AUDIT_2026-12-06.md` (dome_cad commit 9551039); sim `dome_cad/v2/scripts/board_sim.py`, results `dome_cad/v2/out/board_sim/`. Version audited: 1ddf02e (git-archive copy, nothing in this repo written).
+Independence: PARTIAL. Worked from artifacts and datasheets and did not read PROGRESS, but used DECISIONS for pack figures (lines 391, 445, 645). Does not count as a full section-7 critic.
+Re-run of own checks: intent_check PASS; seeds 285 / 285 (12 known blind spots); intent_rules FAIL 33 rows, all on the unsigned PLAN exception list; floorplan V11 on V19: 4 FAIL rows (known); calcs 39 / 49 run.
+Spot-checked by the board session: wing pack mismatch (DECISIONS line 446 names PR-CU-R567 for the docks) and trace_widths still on INA228 (line 183): both CONFIRMED. Other findings logged as reported, not yet re-derived.
+
+| Finding | Severity | What | Action |
+|---|---|---|---|
+| E-1 | HIGH | Wing pack identity: board assumes PR-CU-R567 (7 A protection, 3.3 A max charge); enclosure built since 30 Nov (D21) around BatterySpace product 266 (16 A PCM). Charge limit, fuse coordination and NTC depend on it | OPEN: Adi to decide; both sessions align |
+| E-2 | HIGH | Charging heat-limited: at the board's 0.32 W/K box figure (RISKS R-011) the air in A passes the 44.8 C gate about 9 daylight h/day; cloudy week ends at 49 % instead of 73 %, dish-all-day loses 96 Wh/day. At 0.5 W/K it nearly vanishes | OPEN: closed-box thermocouple test decides (R-011, critic F3) |
+| E-3 | HIGH | Hung Pi, no host: 2.21 A on A paths only, docks off, heat-gated; 78 Wh/day, bank flat in about 4 days | OPEN: Pi hardware watchdog in the field image (firmware item) |
+| E-4 | HIGH | pi_rail: TPS56837 junction 137 C at 45 C ambient (limit 130) | OPEN: heat path or bigger buck before layout; re-derive in calcs/pi_rail |
+| E-5 | HIGH | J1001 Pi harness 175 % of derated rating (R18, 9.8 A limit through two circuits); 109 % in derating.py | OPEN: on the exception list; look at first |
+| E-6 | HIGH | D201 PV TVS stand-off 106 % of 1.1 x cold Voc (54 V part, 57.2 V needed); clamp 102 % of BQ25756 abs max at full pulse | OPEN: ties to D-011 / power F-2 |
+| E-7 | MEDIUM | Stale calcs: trace_widths (INA228 vs INA237, D-060), protection_coordination (F401 note), idle_budget (U302 EN from PK_A1); port_switch obsolete (D-029) | OPEN: board session re-runs |
+| E-8 | MEDIUM | derating.py 17 FAIL / 12 NOT FOUND / 20 NO RULE of 120 (also D1204, L101 81 % RMS, L1001 93 % sat in fault, F301 101 %, dock power pins 97 % one pin open) | OPEN |
+| E-9 | LOW | Dish all day (SPEC 1.5) not sustainable at 4 PSH (bank to 15 %); rev10 4.65 h schedule sustainable | NOTED: agrees with energy_v6 |
+Sim limits: system energy/heat model only (no transients, surge, loop stability); panel derate, climate and box conductance assumed.
