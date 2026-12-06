@@ -1027,6 +1027,13 @@ def main():
         check("wing base has no closed void (one shell)", len(shellL.Shells()) == 1, f"{len(shellL.Shells())} shell(s)")
         v = BA.vol_common(cellw, shellL) + BA.vol_common(cellw, wlidL)
         check(f"wing pack on edge, 1.5 mm oversize on every size ({WP['across'] + 1.5} x {WP['along'] + 1.5} x {WP['deep'] + 1.5}), clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
+        if SLIDE:                                                 # Adi, 6 Dec (board D-082): product 266's PCM trips only at 90-110 A, so a fuse at the pack on its + lead; and a taped
+            ly0 = PK["y"][1] + WP["tol"]                          # 10 k NTC bead the board's wing input (J402 / J432) reads. Both in the lead room over the pack's top end (worst-case pack)
+            wfuse = cyl((PK["x"][0] + 6.0, ly0 + 4.5, 40.0), (1, 0, 0), 2.0, 16.0)          # axial fuse heat-shrunk on the lead, part and rating from the board session (10 A by load)
+            wntc = box(PK["x"][0] + 20.0, PK["x"][0] + 23.0, ly0 + 0.1, ly0 + 2.1, 38.0, 41.0)
+            pk_refs["red__wing_fuse"], pk_refs["black__wing_ntc"] = wfuse, wntc
+            v = sum(BA.vol_common(q, sld) for q in (wfuse, wntc) for sld in (shellL, wlidL, cellw))
+            check("wing: the pack fuse (on its + lead) and the taped NTC bead sit in the lead room over the pack's end, clear of the worst-case pack and the wing", v < 0.01, f"{v:.2f} mm3")
         v = BA.vol_common(shellL, box(x1w - 1.0, x1w - 0.6, -140.0, -139.6, 20.0, 24.0))
         check("wing outer wall is solid", v > 0.5, f"{v:.2f} of 0.64 mm3 of a probe in the wall")
         if SLIDE:
