@@ -1029,7 +1029,7 @@ def main():
         check(f"wing pack on edge, 1.5 mm oversize on every size ({WP['across'] + 1.5} x {WP['along'] + 1.5} x {WP['deep'] + 1.5}), clear of the wing's base and lid", v < 0.01, f"{v:.2f} mm3")
         if SLIDE:                                                 # Adi, 6 Dec (board D-082): product 266's PCM trips only at 90-110 A, so a fuse at the pack on its + lead; and a taped
             ly0 = PK["y"][1] + WP["tol"]                          # 10 k NTC bead the board's wing input (J402 / J432) reads. Both in the lead room over the pack's top end (worst-case pack)
-            wfuse = cyl((PK["x"][0] + 6.0, ly0 + 4.5, 40.0), (1, 0, 0), 2.0, 16.0)          # axial fuse heat-shrunk on the lead, part and rating from the board session (10 A by load)
+            wfuse = cyl((PK["x"][0] + 6.0, ly0 + 4.5, 40.0), (1, 0, 0), 2.0, 16.0)          # Littelfuse 0251010.MXL (2.8 x 7.1 body) heat-shrunk on the lead: 4 x 16 envelope
             wntc = box(PK["x"][0] + 20.0, PK["x"][0] + 23.0, ly0 + 0.1, ly0 + 2.1, 38.0, 41.0)
             pk_refs["red__wing_fuse"], pk_refs["black__wing_ntc"] = wfuse, wntc
             v = sum(BA.vol_common(q, sld) for q in (wfuse, wntc) for sld in (shellL, wlidL, cellw))
