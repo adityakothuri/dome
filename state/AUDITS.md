@@ -52,3 +52,15 @@ Spot-checked by the board session: wing pack mismatch (DECISIONS line 446 names 
 | E-8 | MEDIUM | derating.py 17 FAIL / 12 NOT FOUND / 20 NO RULE of 120 (also D1204, L101 81 % RMS, L1001 93 % sat in fault, F301 101 %, dock power pins 97 % one pin open) | OPEN |
 | E-9 | LOW | Dish all day (SPEC 1.5) not sustainable at 4 PSH (bank to 15 %); rev10 4.65 h schedule sustainable | NOTED: agrees with energy_v6 |
 Sim limits: system energy/heat model only (no transients, surge, loop stability); panel derate, climate and box conductance assumed.
+
+## 2026-12-06  Critic on D-082 (dock pack change), artifacts only
+Report: `state/CRITIC/2026-12-06_D082_dock_pack.md`. Version 9826bc7. Verdict: NOT FIT for order on the dock path. 1 CRITICAL, 4 HIGH, 4 MEDIUM, 3 LOW.
+Verified by the board session: C1 (PCM 5175 spec sheet: over-current 90 to 110 A, 16 A is the continuous rating; copy in refs/datasheets) CONFIRMED. H2: enclosure D8 and dock_carrier.json say 3+ / 3- (no NTC pins); the enclosure PROGRESS says 2 + 2 + NTC pair. The records conflict, so the NTC path is UNSETTLED.
+| Finding | Severity | Action |
+|---|---|---|
+| C1 no over-current protection between wing cells and F401 / F431 below 90 A (pack leads, Maxnetic halves, live target pads on an undocked wing) | CRITICAL | OPEN: fuse inside the wing at the pack (enclosure + owner) |
+| H1 dock band: fuse guaranteed open only at 12.6 to 13.1 A, not 10.7 A; loads at their limiters 12.59 A; P1_PORT 11.1 A, J401 12.5 A, discharge FET 12 A | HIGH | OPEN: the owner's 10 A acceptance was given on the understated 10.3 to 10.7 A band; re-ask |
+| H2 wing charge temperature gate is firmware only; dock NTC pins not settled | HIGH | OPEN: enclosure to settle the pin map; owner's NTC answer pending |
+| H3 hung Pi up to 7.64 A into one 6.6 A wing; ichg_hw_ceiling.md on the old pack | HIGH | OPEN |
+| H4 thermal.md 16 A ideal-diode row marked ok against a 179 C cross-check (175 C max) and 167 % of the current rule | HIGH | OPEN: script verdict logic |
+| M1 to M4, L1 to L3 | MEDIUM / LOW | OPEN, see report |
