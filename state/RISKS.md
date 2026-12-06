@@ -98,3 +98,4 @@ The GV-5 joins battery + to panel + internally and takes 27 V maximum input (mak
 - **Charge ceiling vs 6.6 A (MEDIUM, was vs 3.45 A).** The Pi register ceiling is 7.34 A into one dock (C11-Pi FAIL). This remains a firmware rule: set ICHG from the packs detected. The no-firmware ceiling of 3.32 A is under 6.6 A.
 - **Calcs still on the old dock figures (LOW).** charge_sense.py (1.32 / 3.3 A), d062_calcs.py, low_voltage.py (8 V cut-off; the real 9.2 V is less severe), battery_side.py history. trace_widths.py still stops on U501 INA228 vs INA237 (audit E-7).
 - **Product 266 data gaps (LOW).** PCM trip delay and tolerance, short-circuit threshold, internal resistance: NOT ON FILE (`state/datasheets/batteryspace_266.md`).
+- **6 Dec update:** dock band 10 to 10.7 A ACCEPTED by the owner (D-082, relayed): keep the 10 A fuse. Wing NTC bead: on hold until Adi answers the corrected question.
