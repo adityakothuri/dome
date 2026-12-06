@@ -121,9 +121,19 @@ WING_PROT = float(re.search(r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.
 
 # Charger (B01). ICHG pin: R114 READ from the netlist; KICHG 48 / 50 / 52 A kohm (bq25756.md 5.2, SLUSEN5A p.8), 1 % resistor.
 r114 = float(re.match(r"([0-9.]+)k", COMP["R114"]["value"]).group(1))
-ICHG_PIN = (48.0 / (r114 * 1.01), 50.0 / r114, 52.0 / (r114 * 0.99))
+# 6 Dec 2026 (audit E-7, as protection_coordination.py after critic H3): the pin sees R181 in series with R114 (D-068), so the three
+# states are READ from ichg_hw_ceiling.md (d062_calcs.py), not computed from R114 alone.
+_m = re.search(r"\| no line high[^|]*\| ([0-9.]+) \| ([0-9.]+) / ([0-9.]+) / ([0-9.]+) \|", (ROOT / "state/calcs/ichg_hw_ceiling.md").read_text())
+if not _m:
+    stop("ichg_hw_ceiling.md: no 'no line high' row")
+ICHG_PIN = (float(_m.group(2)), float(_m.group(3)), float(_m.group(4)))
+_m = re.search(r"\| any dock line high[^|]*\| [0-9.]+ \| [0-9.]+ / [0-9.]+ / ([0-9.]+) \|", (ROOT / "state/calcs/ichg_hw_ceiling.md").read_text())
+if not _m:
+    stop("ichg_hw_ceiling.md: no 'any dock line high' row")
+ICHG_DOCK_TOP = float(_m.group(1))
 check("Q106 and R115 (the 8 A pin state) are cut from the netlist (V7, D-033)", "Q106" not in COMP and "R115" not in COMP)
 ICHG_FW = float(grab("state/calcs/energy_v6.md", r"\| Charge ceiling \| ([0-9.]+) A with the Pi's register writes", "the Pi's charge ceiling").group(1))
+ICHG_FW = max(ICHG_FW, ICHG_DOCK_TOP)   # critic 2026-12-06 H3: worst Pi-on state = the dock-line pin ceiling, max (as thermal.py, protection_coordination.py)
 ICHG_REG_MAX = 20.0   # A, ICHG_REG range 0.4 to 20 A with 5 mohm RBAT_SNS, POR 20 A (bq25756.md 5.2, p.8, p.39)
 IIN_MAX = float(grab("state/calcs/charger_bq25756.md", r"RILIM = 2\.87 k 1% gives [0-9.]+ / [0-9.]+ / ([0-9.]+) A", "input limit max").group(1))
 VMP = 36.0            # V, string Vmp, record (pv_config.md section 0: two 100 W panels in series, no panel datasheet)
@@ -180,8 +190,8 @@ BUS_INTERNAL = {    # ref: (part number start, why it is not a load)
     "R501": ("CSS2H-2512R", "bank shunt, BAT_BANK to VBAT_SYS (the bus itself)"),
 }
 SMALL_PARTS = {     # ref: (part number start or '' for none, why its current is small; inside SMALL_LOADS)
-    "U501": ("INA228", "bank monitor VBUS pin (ina228.md: about 1 Mohm input)"),
-    "R502": ("", "10 ohm IN+ filter into the INA228 input (2.5 nA bias, ina228.md section 5): no path to GND"),
+    "U501": ("INA237", "bank monitor VBUS pin (ina237.md: ZVBUS 0.8 / 1 / 1.2 Mohm, SBOSA20A p.5; INA237 since D-060)"),
+    "R502": ("", "10 ohm IN+ filter into the INA237 input (IB 2.5 nA max, ina237.md, SBOSA20A p.5): no path to GND"),
     "R503": ("", "10 ohm IN- filter, as R502"),
     "D301": ("SMDJ16A", "bus TVS: leakage at stand-off only"),
     "JP1001": ("", "Pi force-on jumper, normally open (B10): feeds R1022 86.6 k when fitted"),
@@ -302,6 +312,8 @@ GROUPS = [  # label, nets, where the netlist figure comes from
     ("Dock header to fuse: P1_PORT, P2_PORT", ["P1_PORT", "P2_PORT"], "netlist i (V6f: as BATA1_P; V6e 11.1 A, V6d 7 A)"),
     ("Dock pack nodes: P1_PK, P2_PK", ["P1_PK", "P2_PK"], "netlist i (V6f: as PK_A1; V6e 19.1 A, V6d 7 A)"),
     ("Charger rail to the charge diodes: CHG_BUS", ["CHG_BUS"], "netlist i (8.44 A: the removed 8 A pin state)"),
+    ("Charger output through the over-voltage barrier: CHG_LINK, CHG_OVP_MID (D-046; rows added 6 Dec 2026, audit E-7)", ["CHG_LINK", "CHG_OVP_MID"], "netlist i (as CHG_BUS: the same charger current before and inside the barrier pair Q108 / Q109)"),
+    ("A pack charge path, middle of the back-to-back pair: A1_DC_MID, A2_DC_MID (D-050; rows added 6 Dec 2026, audit E-7)", ["A1_DC_MID", "A2_DC_MID"], "netlist i (as P1_DC_MID: the charger current into one A pack through Q307 / Q308 or Q327 / Q328)"),
     ("Dock charge path, middle of the back-to-back pair: P1_DC_MID, P2_DC_MID (V7, D-032)", ["P1_DC_MID", "P2_DC_MID"], "netlist i (as CHG_BUS: the charger current into one dock through Q405 / Q408 or Q435 / Q438)"),
     ("Charge path between its current shunt and the charge FET: A1_CHG_IN, A2_CHG_IN, P1_CHG_IN, P2_CHG_IN (D-044)", ["A1_CHG_IN", "A2_CHG_IN", "P1_CHG_IN", "P2_CHG_IN"], "netlist i (as CHG_BUS: the charger current into one pack through its shunt R317 / R337 / R423 / R453 and charge FET)"),
     ("Charger output: CHG_OUT, CHG_BAT", ["CHG_OUT", "CHG_BAT"], "netlist i (8.44 A)"),
@@ -313,6 +325,7 @@ GROUPS = [  # label, nets, where the netlist figure comes from
     ("AudioMoth USB supply: AM_VBUS", ["AM_VBUS"], "netlist i (IOS maximum)"),
     ("Charger input damper: CHG_VIN_DAMP (DNP)", ["CHG_VIN_DAMP"], "netlist i"),
     ("Small supplies: CHG_REGN, CHG_DRV_SUP", ["CHG_REGN", "CHG_DRV_SUP"], "netlist i"),
+    ("Charger VAC pins behind R182: CHG_VACP (D-069; row added 6 Dec 2026, audit E-7)", ["CHG_VACP"], "netlist i (VAC 1 mA max not switching plus the REGN supply while switching, D-069)"),
     ("The Pi's own 3.3 V (an input): PI_3V3", ["PI_3V3"], "netlist i (0.05 A ASSUMED, critic M10)"),
 ]
 BRANCHES = [  # rows that are a branch of a net, not a net of their own (no `i` field)
@@ -362,9 +375,12 @@ for label, i, src in BRANCHES:
 # ---------------------------------------------------------------- section 2: what the sources can deliver
 H25, H45, H70 = FUSE_HOLD[25.0], FUSE_HOLD[45.0], FUSE_HOLD[70.0]
 BANK_NIGHT = {t: 4 * FUSE_HOLD[t] for t in TEMPS}          # four packs, each held just under its own fuse's holding current
-BANK_PACKPROT = 2 * PACK_A_PROT + 2 * WING_PROT
+# 6 Dec 2026 (critic D-082 C1 / H1): the wing PCM trips only at 90 to 110 A and 16 A is its continuous rating, so a dock's share in this
+# row is its 10 A fuse's 110 % hold at 25 C (H25), not a pack protection figure.
+WING_SHARE = H25
+BANK_PACKPROT = 2 * PACK_A_PROT + 2 * WING_SHARE
 CHG_SHARE = max(ICHG_PIN[2], ICHG_FW)   # V6e: the charger share in a bus fault = the larger of its two DESIGN states (no-firmware pin, Pi register ceiling); the firmware defect is section 2.3 / protection_coordination.md C10
-CHG_STATES = [("no firmware (ICHG pin, R114)", ICHG_PIN[2]), ("Pi firmware ceiling (register writes)", ICHG_FW), ("firmware defect (ICHG_REG high, pin disabled)", ICHG_DEFECT)]
+CHG_STATES = [("no firmware (ICHG pin, R181 + R114)", ICHG_PIN[2]), ("Pi firmware ceiling (register writes)", ICHG_FW), ("firmware defect (ICHG_REG high, pin disabled)", ICHG_DEFECT)]
 BANK_DAY = BANK_NIGHT[25.0] + CHG_SHARE   # V6f: the residual-risk figure (section 2.6), no longer a design current
 
 # V6f design currents by the project's rule (section 2): what the connected sources and loads drive in operation, each load up to its own limiter
@@ -372,10 +388,17 @@ GND_DESIGN = max(LOAD_SUM, ICHG_FW, IIN_MAX)   # the largest current any power p
 PACK_LEAD = {"a": ICHG_FW, "b": min(LOAD_SUM, H25)}                                   # pack + to the fuse: charge in, or the pack alone feeding the loads
 PACK_NODE = {"a": ICHG_FW, "b": min(LOAD_SUM, H25), "c": min(LOAD_SUM, H25 + ICHG_FW)}  # behind the fuse: (c) pack through the fuse + charger through Dc, out through Dd
 PACK_LEAD_I, PACK_NODE_I = max(PACK_LEAD.values()), max(PACK_NODE.values())
+# 6 Dec 2026 (critic D-082 H1): a dock lead has no pack-side cap below 90 A (the wing PCM's trip; 16 A is its continuous rating), and the
+# 10 A fuse promises no opening below its 135 % point. So the dock lead is typed min(load sum, the 135 % point at 25 C, the highest).
+# The A pack leads keep the 110 % hold rule while their "7 A protection" record stands (critic M4: unverified).
+O25 = FUSE_OPEN[25.0]
+DOCK_LEAD = {"a": ICHG_FW, "b": min(LOAD_SUM, O25)}
+DOCK_LEAD_I = max(DOCK_LEAD.values())
 DESIGN_GROUPS = [  # nets whose `i` V6f sets from this rule, and the figure (rounded up to 0.1 A)
     (("BAT_BANK", "VBAT_SYS"), LOAD_SUM),
     (("GND",), GND_DESIGN),
-    (("BATA1_P", "BATA2_P", "P1_PORT", "P2_PORT"), PACK_LEAD_I),
+    (("BATA1_P", "BATA2_P"), PACK_LEAD_I),
+    (("P1_PORT", "P2_PORT"), DOCK_LEAD_I),
     (("PK_A1", "PK_A2", "P1_PK", "P2_PK"), PACK_NODE_I),
 ]
 for nets, fig in DESIGN_GROUPS:
@@ -390,8 +413,8 @@ DELIV = {
     "BATA2_P": (PACK_LEAD_I, "same", "F321, same"),
     "PK_A1": (PACK_NODE_I, "(c) pack through F301 and charger through Dc together feeding every load through Dd", "the loads' limiters (the sum is under fuse hold + charger)"),
     "PK_A2": (PACK_NODE_I, "same", "same with F321"),
-    "P1_PORT": (PACK_LEAD_I, "the dock pack alone feeding every load, capped at the fuse's hold", "the loads' limiters; F401 above its hold"),
-    "P2_PORT": (PACK_LEAD_I, "same", "F431"),
+    "P1_PORT": (DOCK_LEAD_I, "the dock pack alone feeding every load, up to the fuse's 135 % point (no opening promised below it; the wing PCM trips only at 90 to 110 A)", "the loads' limiters; F401 above its 135 % point"),
+    "P2_PORT": (DOCK_LEAD_I, "same", "F431"),
     "P1_PK": (PACK_NODE_I, "(c) as PK_A1 with F401", "the loads' limiters"),
     "P2_PK": (PACK_NODE_I, "same", "same with F431"),
     "CHG_BUS": (ICHG_DEFECT, "firmware defect", "ICHG_REG range and the input limit; with no firmware the pin: see 2.3"),
@@ -401,6 +424,10 @@ DELIV = {
     "P1_CHG_IN": (ICHG_DEFECT, "firmware defect, all of it into dock 1", "D-044: as CHG_BUS, behind R423"),
     "P2_CHG_IN": (ICHG_DEFECT, "firmware defect, all of it into dock 2", "D-044: as CHG_BUS, behind R453"),
     "P2_DC_MID": (ICHG_DEFECT, "same, dock 2", "same"),
+    "CHG_LINK": (ICHG_DEFECT, "firmware defect", "as CHG_BUS: the charger output before the barrier (D-046)"),
+    "CHG_OVP_MID": (ICHG_DEFECT, "firmware defect", "as CHG_BUS: inside the barrier pair (D-046)"),
+    "A1_DC_MID": (ICHG_DEFECT, "firmware defect, all of it into pack A1", "as P1_DC_MID (D-050)"),
+    "A2_DC_MID": (ICHG_DEFECT, "firmware defect, all of it into pack A2", "same"),
     "CHG_OUT": (ICHG_DEFECT, "firmware defect", "same"),
     "CHG_BAT": (ICHG_DEFECT, "firmware defect", "same"),
     "PV_CONN_P": (IIN_MAX, "input limit at its maximum", "charger input limit"),
@@ -414,7 +441,7 @@ DELIV = {
     "AM_VBUS": (AM_IOS, "AudioMoth short held at the switch's limit", "TPS2553 IOS maximum"),
 }
 check("fuse holding current at 25 C is above its rating (110 % row x re-rating 1.0)", H25 > FUSE_A)
-check("no-firmware charge ceiling read from R114 is 2.0 to 2.5 A", 2.0 < ICHG_PIN[2] < 2.5)
+check("no-firmware charge ceiling read from ichg_hw_ceiling.md (R181 + R114) is 2.0 to 2.5 A", 2.0 < ICHG_PIN[2] < 2.5)
 check("BTG7016A continuous ceiling is under its lowest OCT trip (the I2t curve acts below the fast trip)", SL_FOREVER < SL_OCT[0])
 check("Pi buck limit window ordered and above the 5 A design load", 5.0 < PI_LIM[0] < PI_LIM[1])
 
@@ -432,7 +459,7 @@ L = ["# Trace widths for power nets, 20 C rise, and what each net's sources can 
      "**V6g: the bus load list is READ from the netlist (section 2.1a); a load on the bus with no declared limiter stops the script.**\n",
      "**Re-run 3 Dec 2026 against netlist V7** (calcs V7: load disconnect U601 / Q601 / Q602 cut, VLOAD and HUB_LD_SRC merged into VBAT_SYS; Q106 / R115 cut; dock charge paths LM74800 + back-to-back pair, new nets P1_DC_MID / P2_DC_MID; no other net `i` changed. "
      "**The bus widths for the floorplanner are in `bus_widths_v7.md`.** V6g: V6f + soft-termination capacitors, J1001 two +5 V circuits, D-031 copper). Every design current below is READ from the `i` field of `state/intent_netlist.yaml`; "
-     "fuse ratings from the netlist value fields; the charger pin ceiling from R114; the Pi's charge ceiling from `energy_v6.md`; the BTG7016A levels from `starlink_hss.md` sections 2 and 3; the Pi buck limit and output band from `pi_rail.md`; the lowest running bus from `pi_uv_cut.md`; the buck efficiency from `tps56837.md` section 8. "
+     "fuse ratings from the netlist value fields; the charger pin ceilings from `ichg_hw_ceiling.md` (R181 + R114, D-068); the Pi's charge ceiling from `energy_v6.md`; the BTG7016A levels from `starlink_hss.md` sections 2 and 3; the Pi buck limit and output band from `pi_rail.md`; the lowest running bus from `pi_uv_cut.md`; the buck efficiency from `tps56837.md` section 8. "
      "**No requirement is marked passing.** "
      "**V6f (3 Dec 2026) changes the typing method** (section 2, the project's rule): V6e typed the bank and the pack nodes at what the four fuses let through with a resistive fault on the bus copper (52.2 A / 19.1 A); that treats a sustained fault on the copper itself as a design load. "
      "V6f types every net at what its sources and loads drive in operation, each load up to its own limiter; bolted shorts on the copper are cleared by the fuses and checked by I2t (section 2.5); the high-resistance fault below the fuses' trip is a stated residual risk (section 2.6).\n",
@@ -476,7 +503,8 @@ L += ["## 2. The design current of a net: the project's rule, and what the sourc
       "|---|---|---|---|",
       f"| BAT_BANK, VBAT_SYS | every load at its limiter at once: {SL_FOREVER:g} + {PI_IN_LIM:.2f} + {SMALL_LOADS:g}. The sources do not add: charge current reaches the packs through Dc and the fuses, never through BAT_BANK (JP104 not fitted; the Dd pairs block BAT_BANK to a pack node) | {LOAD_SUM:.2f} | {ni('BAT_BANK'):g} |",
       f"| GND | the largest current a power path returns: max(load sum {LOAD_SUM:.2f}, charger output {ICHG_FW:g}, PV input limit {IIN_MAX}). The charger's input and output returns meet at its own PGND (a layout matter, not a bus current) | {GND_DESIGN:.2f} | {ni('GND'):g} |",
-      f"| BATA1_P, BATA2_P, P1_PORT, P2_PORT (pack + to the fuse) | max of (a) charge in, {PACK_LEAD['a']:g}; (b) the pack alone feeding every load, min(load sum {LOAD_SUM:.2f}, fuse hold {H25:.2f}) = {PACK_LEAD['b']:.2f}. (c) does not exist here: charge in and discharge out cannot flow in the lead at once | {PACK_LEAD_I:.2f} | {ni('BATA1_P'):g} |",
+      f"| BATA1_P, BATA2_P (A pack + to the fuse) | max of (a) charge in, {PACK_LEAD['a']:g}; (b) the pack alone feeding every load, min(load sum {LOAD_SUM:.2f}, fuse hold {H25:.2f}) = {PACK_LEAD['b']:.2f}. (c) does not exist here: charge in and discharge out cannot flow in the lead at once | {PACK_LEAD_I:.2f} | {ni('BATA1_P'):g} |",
+      f"| P1_PORT, P2_PORT (dock + to the fuse) | max of (a) charge in, {DOCK_LEAD['a']:g}; (b) the dock pack alone feeding every load, min(load sum {LOAD_SUM:.2f}, fuse 135 % point {O25:.2f}) = {DOCK_LEAD['b']:.2f} (6 Dec 2026, critic D-082 H1: the wing PCM trips only at 90 to 110 A and the fuse promises no opening below 135 %) | {DOCK_LEAD_I:.2f} | {ni('P1_PORT'):g} |",
       f"| PK_A1, PK_A2, P1_PK, P2_PK (pack node behind the fuse) | max of (a) charge in, {PACK_NODE['a']:g}; (b) the pack alone, {PACK_NODE['b']:.2f}; (c) **both at once**: the loads hold the bus below the charge voltage, the charger sits at its {ICHG_FW:g} A ceiling into this node through Dc, the pack adds the rest through its fuse, and both leave through Dd to the loads: min(load sum {LOAD_SUM:.2f}, fuse hold {H25:.2f} + charger {ICHG_FW:g}) = {PACK_NODE['c']:.2f}. The fuse caps only the pack's share ({LOAD_SUM - ICHG_FW:.2f} A here, under its hold) | {PACK_NODE_I:.2f} | {ni('PK_A1'):g} |",
       "",
       f"- In (b) the load sum ({LOAD_SUM:.2f} A) is above the fuse's hold ({H25:.2f} A): one pack alone cannot be relied on to carry every load at its limiter, the fuse may open between 110 % and 135 %; the pack lead is typed at the hold, as the rule says.",
@@ -521,7 +549,7 @@ L += ["",
       "Nothing between BAT_BANK and the load limiters limits current: R501 is a 1 mohm sense strip, and V7 cut the load disconnect (which had no current limit either, `lm74502.md` concern 1). A high-resistance fault on BAT_BANK, VBAT_SYS or a bulk capacitor there (before U1201 / U1001) that keeps each source below the point at which its protector is OBLIGED to act is bounded only by the fuses' hold (and by the packs' own protections, NOT ON FILE). V6e typed the copper for it; V6f does not, and states it here.\n",
       "| Case | each of the four packs | Charger | **Into BAT_BANK** | Against the typed `i` (" + f"{ni('BAT_BANK'):g} A) |",
       "|---|---|---|---|---|",
-      f"| Pack protections act at their record figures (NOT ON FILE), night | {PACK_A_PROT:g} / {PACK_A_PROT:g} / {WING_PROT:g} / {WING_PROT:g} | 0 | **{BANK_PACKPROT:.1f} A** | {BANK_PACKPROT / ni('BAT_BANK') * 100:.0f} % |",
+      f"| A packs' protection at its record figure (NOT ON FILE); docks held by their fuses (wing PCM trips only at 90 to 110 A), night | {PACK_A_PROT:g} / {PACK_A_PROT:g} / {WING_SHARE:.2f} / {WING_SHARE:.2f} | 0 | **{BANK_PACKPROT:.1f} A** | {BANK_PACKPROT / ni('BAT_BANK') * 100:.0f} % |",
       ] + [f"| Fault on the bus, night, every pack held under its fuse, {t:.0f} C | {FUSE_HOLD[t]:.2f} | 0 | **{BANK_NIGHT[t]:.1f} A** | {BANK_NIGHT[t] / ni('BAT_BANK') * 100:.0f} % |" for t in (70.0, 45.0, 25.0)] + [
       f"| the same, 25 C, daylight, charger {lab} | {H25:.2f} | {ic:.2f} | **{BANK_NIGHT[25.0] + ic:.1f} A** | {(BANK_NIGHT[25.0] + ic) / ni('BAT_BANK') * 100:.0f} % |" for lab, ic in CHG_STATES] + [
       "",

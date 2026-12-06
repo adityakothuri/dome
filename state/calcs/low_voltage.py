@@ -30,7 +30,7 @@ V_BOARD_LO, V_BOARD_HI = float(m.group(1)), float(m.group(2))          # battery
 m = re.search(r"\*\*Pack-to-bus drop at 7 A: \d+ to \d+ mV\*\* \(([\d.]+) to ([\d.]+) mohm", bs)
 assert m, "battery_side.md: path resistance line not found"
 R_PATH = (float(m.group(1)) * 1e-3, float(m.group(2)) * 1e-3)            # pack terminals to VBAT_SYS, without board copper
-V_CUT = 8.0                 # DECISIONS.md D-018: pack A cut-off 8 V; wing packs "set at >= 8 V" (vendor pages, no tolerance, no delay)
+V_CUT = 8.0                 # the lowest pack cut-off on the bus: A1 / A2 LF-H "set at >= 8 V" (D-018 line 184, vendor page, no tolerance, no delay). 6 Dec 2026 (D-082): the docks (product 266) cut off at 8.88 to 9.52 V (PCM 5175 sheet, batteryspace_266.md), above it, so the A packs set this corner
 I_PACK = 7.0                # D-018: 7 A protection + 7 A polyswitch
 OLD_PACK_CUT, OLD_BOARD_MIN = 9.2, 8.8      # previous design input (D-015) and battery_input_stage.py VB_BOARD_MIN
 FUSE_HOT = 10 * (110.0 - 0.15 * (85 + 40.0)) / 100.0   # battery_side.md 1.1: 10 A LP MINI re-rated at 85 C [curve]: 9.12 A
@@ -98,7 +98,7 @@ P(f"2. Design input taken from `battery_side.md` section 5 (read from the file b
 # ================================================================ 1. the new corner
 P("## 1. The corner\n")
 table(["Quantity", "Was (D-015 pack)", "Now (D-018 pack)", "Source"], [
-    ["Pack cut-off (cell side)", f"{OLD_PACK_CUT} V", f"{V_CUT:.1f} V (vendor page; tolerance and delay NOT FOUND)", "DECISIONS.md D-018"],
+    ["Pack cut-off (cell side)", f"{OLD_PACK_CUT} V", f"{V_CUT:.1f} V (A packs, LF-H vendor page; tolerance and delay NOT FOUND; docks 8.88 to 9.52 V, D-082)", "DECISIONS.md D-018, D-082"],
     ["Pack current limit", "7.3 A (12 A protection)", f"{I_PACK:.0f} A protection + {I_PACK:.0f} A polyswitch", "DECISIONS.md D-018"],
     ["Pack terminals to VBAT_SYS", "31.1 to 59.2 mohm", f"{R_PATH[0] * 1e3:.1f} to {R_PATH[1] * 1e3:.1f} mohm", "`battery_side.md` section 5"],
     ["VBAT_SYS at full pack current, pack at cut-off", "8.77 to 8.97 V", f"**{V_BOARD_LO:.2f} to {V_BOARD_HI:.2f} V**", "`battery_side.md` section 5"],

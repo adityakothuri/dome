@@ -6488,11 +6488,12 @@ nets:
     v: 26.0
   P1_PORT:
     class: power-high
-    i: 11.1
-    note: 'dock + at the connector, header side of the fuse. 26.0 V = SMDJ16A clamp at IPP (tvs_bat_smdj16a.md p.2); a reversed wing drives it negative through the
-      fuse into the crowbar on the pack node (reversed_pack_v6.md). V6f (3 Dec 2026): i = 11.1 A kept, as BATA1_P (trace_widths.md 2.2). V6e (3 Dec 2026): i = 11.1
-      A = F401''s 110 % holding current at 25 C, 11.03 A (LPM p.1 ''110 %: 360,000 s min'', p.2 re-rating [curve]; fuses_lowprofile.md section 2; trace_widths.md
-      2.1), rounded up: F401 is in series and not obliged to open below it; was 7.0 A (the wing pack limit, a record)'
+    i: 12.6
+    note: 'dock + at the connector, header side of the fuse. 6 Dec 2026 (D-082, critic H1): i = 12.6 A = min(load sum 12.59, the 10 A fuse''s 135 % point 13.5 A at
+      25 C): the wing PCM trips only at 90 to 110 A, so the 110 % hold no longer caps a dock (trace_widths.md 2.2). 26.0 V = SMDJ16A clamp at IPP (tvs_bat_smdj16a.md
+      p.2); a reversed wing drives it negative through the fuse into the crowbar on the pack node (reversed_pack_v6.md). V6f (3 Dec 2026): i = 11.1 A kept, as BATA1_P
+      (trace_widths.md 2.2). V6e (3 Dec 2026): i = 11.1 A = F401''s 110 % holding current at 25 C, 11.03 A (LPM p.1 ''110 %: 360,000 s min'', p.2 re-rating [curve];
+      fuses_lowprofile.md section 2; trace_widths.md 2.1), rounded up: F401 is in series and not obliged to open below it; was 7.0 A (the wing pack limit, a record)'
     pins:
     - J401.2
     - F401.1
@@ -6665,10 +6666,11 @@ nets:
     v: 26.0
   P2_PORT:
     class: power-high
-    i: 11.1
-    note: 'dock + at the connector, header side of the fuse. 26.0 V = SMDJ16A clamp at IPP (tvs_bat_smdj16a.md p.2); a reversed wing drives it negative through the
-      fuse into the crowbar on the pack node (reversed_pack_v6.md). V6f (3 Dec 2026): i = 11.1 A kept, as BATA1_P (trace_widths.md 2.2). V6e (3 Dec 2026): i = 11.1
-      A = F431''s 110 % holding current at 25 C (11.03 A), as P1_PORT; was 7.0 A'
+    i: 12.6
+    note: 'dock + at the connector, header side of the fuse. 6 Dec 2026 (D-082, critic H1): i = 12.6 A = min(load sum 12.59, the 10 A fuse''s 135 % point 13.5 A at
+      25 C): the wing PCM trips only at 90 to 110 A, so the 110 % hold no longer caps a dock (trace_widths.md 2.2). 26.0 V = SMDJ16A clamp at IPP (tvs_bat_smdj16a.md
+      p.2); a reversed wing drives it negative through the fuse into the crowbar on the pack node (reversed_pack_v6.md). V6f (3 Dec 2026): i = 11.1 A kept, as BATA1_P
+      (trace_widths.md 2.2). V6e (3 Dec 2026): i = 11.1 A = F431''s 110 % holding current at 25 C (11.03 A), as P1_PORT; was 7.0 A'
     pins:
     - J431.2
     - F431.1

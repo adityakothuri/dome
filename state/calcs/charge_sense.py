@@ -4,6 +4,8 @@
 Writes state/calcs/charge_sense.md. Run: .venv/bin/python state/calcs/charge_sense.py
 Every input carries its source. ASSUMED = not on file. [calc] = arithmetic here. Nothing is measured.
 """
+import pathlib
+import re
 from pathlib import Path
 
 OUT = Path(__file__).with_suffix(".md")
@@ -13,7 +15,10 @@ p = L.append
 # ------------------------------------------------------------------ inputs
 PACKS = {  # owner, 3 Dec 2026 (supersedes every file that says otherwise); D-018 lines 183, 184 (vendor pages)
     "A1 / A2 (inside A): BatterySpace LF-H1P6S4R2WRH-V1, 57.6 Wh, 4.5 Ah": {"std": 2.25, "max": 3.45},
-    "dock R / dock L: BatterySpace PR-CU-R567, 84.48 Wh, 12.8 V 6.6 Ah": {"std": 1.32, "max": 3.30},
+    # D-082 (6 Dec 2026): the docks hold BatterySpace product 266 (batteryspace_266.md, vendor page): max charge 6.6 A, standard rate NOT FOUND.
+    # The 90 % rule on 6.6 A would give a threshold near 5.9 A: a design change (dock heat, Maxnetic pins), so the threshold is HELD at the
+    # D-044 value 2.85 A ("cap") until the owner decides.
+    "dock R / dock L: BatterySpace product 266, 84.48 Wh, 12.8 V 6.6 Ah": {"std": None, "max": float(re.search(r'"Max charging current ([0-9.]+)A"', (pathlib.Path(__file__).resolve().parent.parent / "datasheets/batteryspace_266.md").read_text()).group(1)), "cap": 2.85},
 }
 TARGET = 0.90           # owner, 3 Dec 2026: "target about 90 % of max or less"
 R_SH = 0.005            # ohm, WSLP25125L000FEA (wslp25125l000fea.md section 1, p.1)
@@ -107,12 +112,12 @@ p("| Pack | Std / max (A) | 90 % of max (A) | Threshold T on the reading (A) | T
 p("|---|---|---|---|---|---|---|")
 THR = {}
 for name, d in PACKS.items():
-    t = thr_for(TARGET * d["max"])
+    t = min(thr_for(TARGET * d["max"]), d.get("cap", 1e9))
     THR[name] = t
     tm = true_max(t)
-    p(f"| {name} | {d['std']} / {d['max']} | {TARGET*d['max']:.3f} | **{t:.2f}** | {tm:.3f} | {tm/d['max']:.1%} | {tm/d['std']:.2f} |")
+    p(f"| {name} | {d['std'] if d['std'] else 'NOT FOUND'} / {d['max']} | {TARGET*d['max']:.3f} | **{t:.2f}** | {tm:.3f} | {tm/d['max']:.1%} | {(f"{tm/d['std']:.2f}" if d['std'] else 'NOT FOUND')} |")
 p("")
-p("- The docks run at up to 2.2 x the PR-CU-R567's standard 1.32 A, under its 3.3 A maximum. The vendor gives no life figure between standard and maximum (NOT FOUND); the owner's 90 % target is applied as given. A firmware constant per dock lets the owner lower it (for example to the standard rate) with no hardware change.")
+p(f"- **Docks (D-082):** product 266 allows {PACKS[[k for k in PACKS if k.startswith('dock')][0]]['max']:g} A maximum charge; the 90 % rule would put the threshold at {thr_for(TARGET * 6.6):.2f} A. **Held at 2.85 A (the D-044 value) pending the owner:** a faster dock rate raises the dock charge-pair heat and the Maxnetic per-pin current (7.2 A derated, one pin open, `maxnetic_878_879.md`). No standard rate is published (NOT FOUND).")
 p("- The 80 % yardstick that `charger_bq25756.md` 7.2 used for packs would give " + ", ".join(f"{thr_for(0.8*d['max']):.2f} A" for d in PACKS.values()) + " (A, dock): not used, the owner set 90 %.")
 p("")
 SAFE = 2.80
@@ -140,7 +145,7 @@ p("**Load steps.** Because the shunts read charge current plus the load share th
 over_a = list(THR.values())[0] + DISH_AVG_A
 p(f"- **Uncontrolled BTG7016A trip** (no warning): the shift is at most the load that vanished: the dish average {DISH_AVG_A:.2f} A (32.5 W at 12.8 V), at most the switch's {DISH_TRIP} A. Worst bound on one path for the time the loop needs to see it: T + {DISH_AVG_A:.2f} A = {over_a:.2f} A (A pack, {over_a/3.45:.0%} of 3.45 A) on the average dish; T + {DISH_TRIP} = {list(THR.values())[0]+DISH_TRIP:.2f} A only if the dish was at its trip current and all of it moved to one other path, capped by the total ({ceil_top:.2f} A). Duration: under 2 periods + one I2C write = about 0.25 s, then rule 2 puts the total at 2.80 A. The charger's own response time to an ICHG_REG write is NOT ON FILE (bench). The packs' 3.45 / 3.3 A are continuous maxima; a short-pulse charge rating is NOT FOUND. Accepted as a bounded excursion (PLAN exception 11, reworded).")
 p(f"- **Hung loop:** the charger watchdog ({WD_CHG:.0f} s, `bq25756.md` p.42) resets ICHG_REG to 20 A and EN_ICHG_PIN to 1, so the pin's 2.2 A (top {PIN_TOP} A) rules again; the Pi watchdog ({WD_PI:.0f} s) resets the Pi and the 2.7 k pull-downs cut both docks. For up to {WD_CHG:.0f} s after the loop stops nothing holds the per-pack split: the total stays where the last good cycle left it, and the split moves with state of charge (minutes), so only a coincident load trip or pack unplug can push one path toward the total ({ceil_top:.2f} A max). Residual, in PLAN exception 11.")
-p(f"- **No firmware / hung Pi fallback:** the ICHG pin ceiling 2.10 / 2.21 / {PIN_TOP} A (R114 22.6 k) = {PIN_TOP/3.45:.0%} of the LF-H maximum and {PIN_TOP/3.30:.0%} of the PR-CU-R567 maximum: under both, also if one pack takes all of it. KICHG at 22.6 k is NOT VERIFIED (EVM bench, unchanged).")
+p(f"- **No firmware / hung Pi fallback:** the ICHG pin ceiling 2.10 / 2.21 / {PIN_TOP} A (R181 6.81 k + R114 15.8 k = 22.6 k, D-068) = {PIN_TOP/3.45:.0%} of the LF-H maximum and {PIN_TOP/6.6:.0%} of the product 266 maximum (6.6 A, D-082): under both, also if one pack takes all of it. KICHG at 22.6 k is NOT VERIFIED (EVM bench, unchanged).")
 p("")
 p("## 6. Area and part count")
 p("")

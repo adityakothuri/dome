@@ -233,16 +233,22 @@ def tw_fig(row_start, what):
 
 
 LOAD_SUM = tw_fig("BAT_BANK, VBAT_SYS", "the bank load sum")
-PACK_LEAD = tw_fig("BATA1_P, BATA2_P, P1_PORT, P2_PORT (pack + to the fuse)", "the pack lead")
+PACK_LEAD = tw_fig("BATA1_P, BATA2_P (A pack + to the fuse)", "the A pack lead")
+DOCK_LEAD = tw_fig("P1_PORT, P2_PORT (dock + to the fuse)", "the dock lead")
 PACK_NODE = tw_fig("PK_A1, PK_A2, P1_PK, P2_PK (pack node behind the fuse)", "the pack node")
 check(f"trace_widths.md 2.2 read: load sum {LOAD_SUM:g} A, pack lead {PACK_LEAD:g} A, pack node {PACK_NODE:g} A; pack lead = min(load sum, 25 C hold) or the charge current",
       abs(PACK_LEAD - max(ICHG_FW, min(LOAD_SUM, HOLD25))) < 0.011)
 for net, cur, lab, case in (("BATA1_P", PACK_LEAD, "A pack lead (BATA1_P / BATA2_P)", "the pack alone feeding every load at its limiter, capped at the fuse hold (25 C)"),
                             ("PK_A1", PACK_NODE, "A pack node (PK_A1 / PK_A2)", "pack through the fuse + charger at the Pi ceiling through Dc, feeding every load through Dd"),
-                            ("P1_PORT", PACK_LEAD, "dock header node (P1_PORT / P2_PORT)", "as BATA1_P"),
+                            ("P1_PORT", DOCK_LEAD, "dock header node (P1_PORT / P2_PORT)", "the dock pack alone feeding every load, up to the fuse's 135 % point (wing PCM trips only at 90 to 110 A)"),
                             ("P1_PK", PACK_NODE, "dock pack node (P1_PK / P2_PK)", "as PK_A1")):
     row(f"C3-{net}", "the loads' own limiters (BTG7016A curve 3, TPS56837 limit); the fuse hold for the pack share", f"{lab} copper", case, cur, ni(net),
         f"{ni(net):g} A typed `i` (copper sized for it)", "FAIL" if cur > ni(net) + 1e-9 else "PASS", "trace_widths.md 2.0, 2.2 (V6f rule)")
+# C2-band (6 Dec 2026, critic D-082 H1): J401 / J431 at the dock lead figure (trace_widths.md 2.2), read here, after the 2.2 figures
+_aj = float(CR["J401"]["amps"])
+row("C2-band", "F401 / F431 (docks): no opening promised below 135 % (LPM p.1); wing PCM trips at 90 to 110 A", "J401 / J431 contact (HCS 16 AWG, 2 circuits)",
+    "one dock feeding every load at its limiter (trace_widths.md 2.2 dock lead)", DOCK_LEAD, _aj, f"{_aj:g} A full rating",
+    "FAIL" if DOCK_LEAD > _aj else "PASS", "critic 2026-12-06 H1; rules.yaml connector_ratings J401")
 
 # C4: the bus has no limiter of its own; its copper is typed for the loads at their limiters (V6f)
 bank = 4 * HOLD[T_GT]

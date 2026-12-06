@@ -6,6 +6,8 @@ Every input carries its source. ASSUMED = not on file, carried with a range.
 [calc] = arithmetic here. Nothing is measured.
 """
 import math
+import pathlib
+import re
 from pathlib import Path
 
 OUT = Path(__file__).with_suffix(".md")
@@ -42,16 +44,14 @@ IQ_BUCK = 45e-6           # A at VIN, non-switching quiescent, TPS56837 (tps5683
 
 # Board standing current at the battery with the Pi halted but its 5 V rail kept alive (rows kept from idle_budget.md
 # and pack_isolation_a1.md section 7). (typ uA, max uA, source)
+# 6 Dec 2026 (audit E-7): the standing current is READ from standing_v7.md (netlist V7, nodal solve + datasheet files), which replaces
+# the idle_budget.md / pack_isolation_a1.md rows kept here before (they still counted the cut LM74502, the INA228 and Q106).
+_sv = re.search(r"\*\*Result: ([0-9.]+) uA typical, ([0-9.]+) uA maximum\*\*", (pathlib.Path(__file__).resolve().parent / "standing_v7.md").read_text())
+if not _sv:
+    raise SystemExit("STOP: standing_v7.md has no result line (run state/calcs/standing_v7.py)")
 BOARD_ROWS = [
-    ("INA228 VBUS input (1 Mohm)", 12.8, 14.6, "idle_budget.md 'Straight from the battery' (ina228.md p.5)"),
-    ("Battery TVS leakage", 1.0, 2.0, "idle_budget.md (tvs_bat_smdj16a.md)"),
-    ("NX138BK Q105 / Q106 off-state leakage", 2.0, 2.0, "idle_budget.md (nx138bk.md p.7, 25 C max both columns)"),
-    ("Diode-OR and FET leakages", 0.5, 5.0, "idle_budget.md (always_on.md, bsc070n10ls5.md); the diode-OR part goes with the always-on rail, kept as an upper bound"),
-    ("Load disconnect LM74502 ON (it must stay closed to feed the Pi buck through the night)", 45.0, 65.0, "idle_budget.md enable section (lm74502.md p.5); CONDITIONAL: B6 not yet redrawn for D-029"),
-    ("Pack isolation: 8 discharge-diode controllers (Dd-a, Dd-b per pack x 4 packs) ENABLED, because VLOAD stays live", 8 * 83.0, 8 * 135.0, "pack_isolation_a1.md section 7 (83 / 135 uA each, enabled, with the EN pin); V4 count from pack_isolation_a2.md section 1"),
-    ("Pack isolation: CATHODE pins, 3 per pack x 4", 12 * 1.7, 12 * 2.2, "pack_isolation_a1.md section 7"),
-    ("Pack isolation: blocking Dc FET leakage into the dead charger rail, 4 FETs", 4 * 0.1, 4 * 10.0, "pack_isolation_a1.md section 7 (0.1 uA typ [curve, ASSUMED], 10 uA 25 C max)"),
-    ("V6b Pi EN divider R1023 + R1007 (108.3 k) and CE divider R142 + R159 (1.28 M): bus current", 12.8 / 108.3e3 * 1e6 + 12.8 / 1.28e6 * 1e6, 14.6 / 108.3e3 * 1e6 + 14.6 / 1.28e6 * 1e6, "B10 R1023 / R1007, B01 R142 / R159 values [calc at 12.8 / 14.6 V]; were not in the V6 table"),
+    ("Board standing current, netlist V7: 8 discharge controllers on, 4 charge controllers in shutdown, BTG7016A asleep, INA237 VBUS, TVS, FET leakage, the resistor network",
+     float(_sv.group(1)), float(_sv.group(2)), "standing_v7.md (standing_v7.py)"),
 ]
 REMOVED_ROWS = [
     "every row on '+3V3_AON' in idle_budget.md (the rail and its LM5163 go, D-029 item 1): RP2350B 166 / 332 uA, flash 10 / 60, RTC + SHT40 + reset supervisor 1 / 3, Pi PG pull-up 33 / 35, port sense parts 153 / 262, TLV8802 0.64 / 1.3, NX138BK Q1701 1 / 1, env switch 0.1 / 1, wing NTC dividers 28.1 / 29.9, ADS1115 0.5 / 5, BAT54 clamps 0.004 / 4, INA228 supply 640 / 1100 (continuous) or 9 / 16 (duty-cycled), and the 'both ports on' extras",
