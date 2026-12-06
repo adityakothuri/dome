@@ -28,6 +28,7 @@ The placement audit's cases (state/CRITIC/2026-12-04_overnight_5_placement.md H1
   S15 a PV_POS strip 0.75 mm from a foreign pad (passes the old 0.5 mm rule, fails D-054's 1.0 mm)
 """
 import copy
+import math
 import io
 import json
 import os
@@ -185,20 +186,28 @@ def main():
     pv["rects"].append(nr)
     faults.append(("S15", "PV_POS rect 0.75 mm from pad %s.%s (%s)" % (ref, d["n"], d["net"]), L15, (), None, None, "pads", ["PV_POS", "is 0.75 mm from it (1.00 needed)", "%s.%s" % (ref, d["n"])]))
     # ---- V10b (round 30): the owner's screw rule
+    # round 38 (V19, outline V10, 8 posts): S16 / S17 / S18 / S26 made independent of the post set (V18: 5 posts with S4; V19: 8 posts, no S4).
+    # S16 keeps the first 4 posts (S13 dropped first, as before); S17 adds posts up to 9; S18 also drops the post nearest J1701 when the layout has
+    # a post within 25 mm of it (V19's S15: R6 alone is then not the only support); S26 moves the post nearest U101 to round 30's (44.9, D-3.5).
     L16 = copy.deepcopy(L)
-    L16["screws"] = [s_ for s_ in L16["screws"] if s_["id"] != "S13"]
-    L16["enclosure"]["screws"] = [s_ for s_ in L16["enclosure"]["screws"] if s_["id"] != "S13"]
-    faults.append(("S16", "post S13 removed: 4 posts", L16, (), None, None, "screw rule", ["4 screw posts: the owner's rule is 5 to 8"]))
+    keep16 = [s_["id"] for s_ in L16["screws"] if s_["id"] != "S13"][:4]
+    L16["screws"] = [s_ for s_ in L16["screws"] if s_["id"] in keep16]
+    L16["enclosure"]["screws"] = [s_ for s_ in L16["enclosure"]["screws"] if s_["id"] in keep16]
+    faults.append(("S16", "posts removed down to 4 (S13 first)", L16, (), None, None, "screw rule", ["4 screw posts: the owner's rule is 5 to 8"]))
     L17 = copy.deepcopy(L)
-    for k_ in range(4):
+    for k_ in range(9 - len(L17["screws"])):
         sx = dict(id="SX%d" % k_, xb=60.0 + 10 * k_, yb=60.0, nominal=[60.0 + 10 * k_, 60.0], moved_mm=0.0, note="seed S17")
         L17["screws"].append(sx)
         L17["enclosure"]["screws"].append(dict(id=sx["id"], xb=sx["xb"], yb=sx["yb"]))
-    faults.append(("S17", "four extra posts: 9 posts", L17, (), None, None, "screw rule", ["9 screw posts: the owner's rule is 5 to 8"]))
+    faults.append(("S17", "extra posts up to 9", L17, (), None, None, "screw rule", ["9 screw posts: the owner's rule is 5 to 8"]))
     L18 = copy.deepcopy(L)
+    j17 = next(((q_["cx"], q_["cy"]) for d_ in L["modules"] for q_ in fp.Placed(d_, fp.load_modules()[d_["module"]]).parts if q_["ref"] == "J1701"), (171.0, 77.7))
+    near18 = [s_["id"] for s_ in L18["screws"] if math.hypot(s_["xb"] - j17[0], s_["yb"] - j17[1]) < 25.0]
     L18["rests"] = [r_ for r_ in L18["rests"] if r_.get("for") != "button"]
     L18["enclosure"]["rests"] = [r_ for r_ in L18["enclosure"]["rests"] if r_.get("for") != "button"]
-    faults.append(("S18", "rest R6 under the panel-button header removed", L18, (), None, None, "screw rule", ["J1701 (top entry) push 20 N", "at the plug"]))      # round 32: "limit 0.5 mm" also stands in the PASS row, so it could never count as new))
+    L18["screws"] = [s_ for s_ in L18["screws"] if s_["id"] not in near18]
+    L18["enclosure"]["screws"] = [s_ for s_ in L18["enclosure"]["screws"] if s_["id"] not in near18]
+    faults.append(("S18", "rest R6 under the panel-button header removed%s" % (" with post %s" % ", ".join(near18) if near18 else ""), L18, (), None, None, "screw rule", ["J1701 (top entry) push 20 N", "at the plug"]))      # round 32: "limit 0.5 mm" also stands in the PASS row, so it could never count as new))
     def near_pv(M):      # S19: the I2C pull-up R174 put with its pad 0.6 mm beside the CHG_VIN test pad TP101 (inside the charger module)
         ps = {p_["ref"]: p_ for p_ in M["b01_charger_a_v8"]["parts"]}
         t = ps["TP101"]["pads"][0]
@@ -245,10 +254,12 @@ def main():
     faults.append(("S24", "D112 moved 4 mm (clamp pair no longer symmetric)", L, (), None, mods_edit(shift(CH, "D112", -4.0, 0.0)), "delta rules", ["D111 / D112 not symmetric"]))      # round 32b: the unseeded pair is symmetric now))
     faults.append(("S25", "C156 moved 12 mm from the buck pair", L, (), None, mods_edit(shift(CH, "C156", 0.0, 12.0)), "delta rules", ["C156 is", "from the Q101 drain / Q102 source pads"]))
     L26 = copy.deepcopy(L)
+    u101 = next(((q_["cx"], q_["cy"]) for d_ in L["modules"] for q_ in fp.Placed(d_, fp.load_modules()[d_["module"]]).parts if q_["ref"] == "U101"), (38.0, 75.0))
+    s26 = min(L26["screws"], key=lambda s_: math.hypot(s_["xb"] - u101[0], s_["yb"] - u101[1]))["id"]
     for s_ in L26["screws"] + L26["enclosure"]["screws"]:
-        if s_["id"] == "S4":
+        if s_["id"] == s26:
             s_["xb"], s_["yb"] = 44.9, round(L26["enclosure"]["D"] - 3.5, 2)
-    faults.append(("S26", "post S4 back at round 30's (44.9, D-3.5)", L26, (), None, None, "qfn post", ["U101's body is", "post S4"]))
+    faults.append(("S26", "post %s (nearest U101) moved to round 30's S4 place (44.9, D-3.5)" % s26, L26, (), None, None, "qfn post", ["U101's body is", "post %s" % s26]))
     L27 = copy.deepcopy(L)
     st = L27["lid_steps"][0]
     st["outer"]["yb0"] -= 12.0

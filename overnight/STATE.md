@@ -1224,3 +1224,10 @@ S20 to S31 (floorplan checker) and K1 / K2 (module checker) in `scripts/pack_see
   Found with it: on round 36 the SL_VIN bus ended on JP1201's SL_OUT pad (the alias hid it); round 37's generator routes to the SL_VIN pad.
 - Generator V18: isoA1 / isoA2 / isoP1 X places PINNED to round 36 (109.19 / 129.79 / 81.05); they were computed from each cell's widest free gap,
   which the H4 tables change. New placement `chgpin` (b01_pin_v8) at (36.4, 81.25), turned 180.
+
+## Rule changes for Adi to review (5 Dec, round 38: owner-approved outline V10, layout V19)
+- No checker row changed. Seeds S16 / S17 / S18 / S26 (`scripts/pack_seed_faults_v11.py`) re-targeted to be independent of the post set: they were written for V18's
+  5 posts with S4 (V19 has 8, no S4), so removing S13 left 7 posts (in range) and S26 moved nothing. Now: S16 keeps 4 posts (S13 dropped first), S17 adds posts up
+  to 9, S18 drops rest R6 AND any post within 25 mm of J1701 (V19's S15 now carries that header), S26 moves the post nearest U101 to (44.9, D-3.5). Same fault kinds.
+- Generator V19 (`scripts/floorplan_gen_v19.py`): outline V10, fiducials pinned to the owner-approved set, G_Q201 reserved before routing (not yet run). Layout repair
+  `scripts/patch_v19_pvret.py` (PV_POS_G + G_Q201 back to V18 37b) after run 2; reason in HANDOFF_V18 round 38.
