@@ -314,3 +314,5 @@ Evidence: `out/d082_fix/` (intent_check PASS, seeds 285 / 285, rules 33 / 33 on 
 Owner questions: J401 C2-band (accept or 3 circuits per pole); PWR-010 (1315 uA max vs 1 mA); dock charge rate 2.85 A or higher.
 Critic: pcb-critic on this round, artifacts only (started).
 **Next session does first:** read the critic report for this round. Then start schematic capture: `checkpoint` + `scripts/sch_sheets.py kicad/dome-a-core` on the real project, then sheet 03 (SCHEMATIC_GUIDE 2, table reworked to the 3.1 zones).
+- 6 Dec (end): critic round 2 (`state/CRITIC/2026-12-06_dock_calcs_round2.md`): netlist fit for schematic capture. One fix round (bus residual 54.1 A, standing 837 / 1332 uA, derating J401 101 %), then owner rulings D-083 (J401 accepted, watchdog only, Maxnetic accepted, PWR-010 on typical). Remaining owner items: in-wing fuse band, dock charge rate, A-pack 7 A record. Model item: thermal shared copper (M5).
+**Next session does first:** schematic capture: `checkpoint` + `scripts/sch_sheets.py kicad/dome-a-core` on the real project, then sheet 03 (SCHEMATIC_GUIDE 2, table reworked to the 3.1 zones), with the dome-kicad skill.
