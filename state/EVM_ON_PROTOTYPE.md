@@ -18,8 +18,8 @@
 ## 2. Changes before first power-up
 | What | How | Result |
 |---|---|---|
-| Charge voltage | Pull JP1. Fit **30.1 kΩ 0.1 %** in the empty feedback position on the JP2 leg and fit JP2. Check the footprint size on the EVM schematic first. The top resistor is R28 249 kΩ. | VBAT_REG = 1.536 x (1 + 249/30.1) = **14.24 V**. The VFB_REG register trims 13.94 to 14.52 V. The LF-H limit is 14.6 V. |
-| Charge-current hardware ceiling | Pull JP4. Fit **10.5 kΩ 0.1 %** as the external ICHG resistor on JP3. ICHG = 50 A·kΩ / R (datasheet eq. 4). | **4.76 A** ceiling, which includes the Pi and Starlink load because they hang on the same bus. Two packs alone get at most 2.4 A each (LF-H max 3.45 A). With all 4 packs fitted you may later use **6.84 kΩ (7.3 A)**. |
+| Charge voltage | **Swap one resistor: R64 (13.7 kΩ 0.1 %, 0805, the bottom of the feedback divider) for 30.1 kΩ 0.1 % 0805.** Keep JP1 fitted. The top resistor R28 (249 kΩ) stays. Schematic: UG Figure 3-1, p.15. | VBAT_REG = 1.536 x (1 + 249/30.1) = **14.24 V**. The VFB_REG register trims 13.94 to 14.52 V. The LF-H limit is 14.6 V. |
+| Charge current | **No resistor.** The Pi writes ICHG_REG (for example 4.5 A) at every start-up and disables the watchdog. Until the Pi writes, the jumper default of 10 A applies, so keep **all 4 packs connected**: 10 A shared by 4 is 2.5 A each, under the LF-H 3.45 A max. | The 10.5 kΩ JP3 option is still there for a hardware ceiling if wanted. |
 | Input limit | Leave JP10 (8 A); the panels' Isc is about 6 A. | |
 | TS (temperature) | The EVM ties TS to "normal" (JP5 / JP6), so it does **no** temperature cut. | The Pi must stop charging above 45 °C at the packs (section 5). |
 | CE | JP13 fitted = charging allowed. Pull it to stop the charger by hand. | |
