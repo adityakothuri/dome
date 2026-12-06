@@ -138,7 +138,11 @@ J201_A = HCS[("16 AWG", 6)]
 # ---------------------------------------------------------------- limiters
 # V6e: BATA1_P's i is now the fuse-held copper current; the pack limit is READ from its note: 'pack limit 7 A, 7 A polyswitch (record, D-018 line 184)'
 PACK_A_LIMIT = float(re.search(r"pack limit ([0-9.]+) A, [0-9.]+ A polyswitch", NETS["BATA1_P"]["note"]).group(1))
-WING_LIMIT = float(re.search(r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))
+_WING_RE = r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.]+) A continuous rating"
+_wl = {f: re.search(_WING_RE, COMP[f]["note"]) for f in ("F401", "F431")}
+check("F401 and F431 notes both state the dock pack protection, and the two figures agree (critic 2026-12-06 M3)",
+      all(_wl.values()) and len({m.group(1) for m in _wl.values() if m}) == 1)
+WING_LIMIT = float(_wl["F401"].group(1))
 # BTG7016A (starlink_hss.md): I2t curve-1 ceiling, OCT window, the trip-time table, the Pi + board share on the same fuse
 SL_FOREVER = float(grab("state/calcs/starlink_hss.md", r"carries at most ([0-9.]+) A for ever", "I2t ceiling").group(1))
 m = grab("state/calcs/starlink_hss.md", r"\*\*Chosen RI2t = ([0-9.]+) k 1 % \(curve ([0-9])\)\*\*", "chosen I2t curve")
@@ -168,8 +172,11 @@ check("J1001 carries +5 V on 2 circuits and GND on 6 (V7 calcs D-038: six GND fo
 AM_IOS = float(re.search(r"\(([0-9]+) mA\)", NETS["AM_VBUS"]["note"]).group(1)) / 1000.0
 # Charger: pin ceiling from R114 (bq25756.md KICHG 48 / 50 / 52, p.8), Pi register ceiling (energy_v6.md), defect bound, input limit
 r114 = float(re.match(r"([0-9.]+)k", COMP["R114"]["value"]).group(1))
-ICHG_PIN = 52.0 / (r114 * 0.99)
+# Critic 2026-12-06 H3: the pin sees R181 in series (D-068); the ceilings are READ from ichg_hw_ceiling.md (d062_calcs.py), max column.
+ICHG_PIN = float(grab("state/calcs/ichg_hw_ceiling.md", r"\| no line high[^|]*\| [0-9.]+ \| [0-9.]+ / [0-9.]+ / ([0-9.]+) \|", "no-line pin ceiling").group(1))
+ICHG_DOCK_TOP = float(grab("state/calcs/ichg_hw_ceiling.md", r"\| any dock line high[^|]*\| [0-9.]+ \| [0-9.]+ / [0-9.]+ / ([0-9.]+) \|", "dock-line pin ceiling").group(1))
 ICHG_FW = float(grab("state/calcs/energy_v6.md", r"\| Charge ceiling \| ([0-9.]+) A with the Pi's register writes", "charge ceiling").group(1))
+ICHG_FW = max(ICHG_FW, ICHG_DOCK_TOP)   # H3: the worst Pi-on state is the dock-line pin ceiling, max (as thermal.py)
 IIN_MAX = float(grab("state/calcs/charger_bq25756.md", r"RILIM = 2\.87 k 1% gives [0-9.]+ / [0-9.]+ / ([0-9.]+) A", "input limit").group(1))
 ICHG_DEFECT = min(20.0, IIN_MAX * 36.0 * 0.95 / 12.0)   # ICHG_REG max 20 A (bq25756.md p.8, p.39); 36 V Vmp record, 0.95 ASSUMED, 12 V
 WING_CHG_MAX = float(grab("state/datasheets/batteryspace_266.md", r"\| Max charge \| \"Max charging current ([0-9.]+)A\"", "product 266 max charge").group(1))   # D-082
@@ -206,8 +213,8 @@ for t in TEMPS:
     row(f"C2-{t:.0f}", "F401 / F431 (docks)", "J401 / J431 contact (HCS 16 AWG, 2 circuits)", f"fault held at 110 %, {t:.0f} C", HOLD[t], a, f"{a:g} A full rating",
         "FAIL" if HOLD[t] > a else "PASS", "fuse LPM p.1, p.2; rules.yaml connector_ratings J401")
 a = float(CR["J401"]["amps"])
-row("C2-n", "wing pack protection (record)", "J401 / J431 contact", "normal: wing pack limit", WING_LIMIT, DERATE * a, f"{DERATE * a:.1f} A (80 % rule)",
-    "UNVERIFIED" if WING_LIMIT <= DERATE * a else "FAIL", f"wing limit {WING_LIMIT:g} A: product 266 PCM, vendor page (batteryspace_266.md, D-082); no trip delay on file")
+row("C2-n", "wing pack protection (record)", "J401 / J431 contact", "normal: wing pack continuous rating (PCM trips at 90 to 110 A)", WING_LIMIT, DERATE * a, f"{DERATE * a:.1f} A (80 % rule)",
+    "UNVERIFIED" if WING_LIMIT <= DERATE * a else "FAIL", f"wing {WING_LIMIT:g} A is the pack's continuous rating; its PCM trips only at 90 to 110 A (batteryspace_266.md, D-082): nothing on the dock path limits current below the fuse's 135 % point")
 
 # C3 / C4, V6f (3 Dec 2026): the copper is typed by the project's rule (trace_widths.md section 2.0): what the sources and loads
 # drive in operation, each load up to its own limiter; bolted shorts are the fuse I2t check (trace_widths.md 2.5); the fuse-held
@@ -372,7 +379,7 @@ P.append(f"| F201 | 0451010.MRL 10 A; re-rated {rerate_451(T_GT)*100:.1f} / {rer
 P.append(f"| BTG7016A | OCT {SL_OCT[0]:g} to {SL_OCT[1]:g} A; I2t curve {SL_CURVE} ({SL_RI2T} k) carries at most {SL_FOREVER:g} A for ever; trip-time table (section 3); Pi + board on the same fuse {SL_OTHER:g} A ASSUMED | `starlink_hss.md` sections 2, 3; btg7016a-1epw.md p.47, p.48, p.55 |")
 P.append(f"| Pi buck | valley limit ILIM-1: load {PI_LIM[0]:g} to {PI_LIM[1]:g} A | `pi_rail.md` (TPS56837 p.5, p.15) |")
 P.append(f"| AudioMoth | TPS2553 IOS {AM_IOS:.3f} A max | AM_VBUS net note |")
-P.append(f"| Charger | pin ceiling {ICHG_PIN:.2f} A (R114 {r114:g} k, NOT VERIFIED at this value); Pi register ceiling {ICHG_FW:g} A; defect bound {ICHG_DEFECT:.1f} A; input limit max {IIN_MAX} A | bq25756.md p.8, p.24, p.39; `energy_v6.md`; `charger_bq25756.md` section 3 |")
+P.append(f"| Charger | pin ceiling {ICHG_PIN:.2f} A (no line high, R181 + R114, ichg_hw_ceiling.md max; KICHG NOT VERIFIED at this value); Pi register ceiling {ICHG_FW:g} A; defect bound {ICHG_DEFECT:.1f} A; input limit max {IIN_MAX} A | bq25756.md p.8, p.24, p.39; `energy_v6.md`; `charger_bq25756.md` section 3 |")
 P.append(f"| Contacts | J301 / J321 {J301_A:g} A (HCS 18 AWG, 4 circuits); J401 / J431 {CR['J401']['amps']:g} A; J1201 {vh:g} A (JST VH, 16 AWG); J1001 {j1001:g} A per circuit; J1401 {gh:g} A; J201 {J201_A:g} A (HCS 16 AWG, 6 circuits); 80 % rule (ground truth 16.1, INT-003) | `rules.yaml` connector_ratings; HCS-PS p.9 |")
 P.append(f"| Pack limits | A pack (LF-H) {PACK_A_LIMIT:g} A (D-018 line 184), wing {WING_LIMIT:g} A and max charge {WING_CHG_MAX:g} A (product 266 vendor page, `batteryspace_266.md`, D-082); A pack: **record, no pack datasheet** | netlist notes; `charger_bq25756.md` line 48 |")
 P.append(f"| String Isc | about {PV_ISC:g} A: record (D-004), no panel datasheet | `pv_input.md` |")

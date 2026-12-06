@@ -117,7 +117,7 @@ FUSE_OPEN = {t: FUSE_A * rerate(t) * OPEN135 for t in TEMPS}
 
 # Pack protections: records only (no pack datasheet). A packs: BATA1_P note; dock packs: F401 note (D-018; D-044: the docks hold the PR-CU-R567, owner 3 Dec 2026, same 7 A figure)
 PACK_A_PROT = float(grab("state/intent_netlist.yaml", r"pack limit [0-9.]+ A, ([0-9.]+) A polyswitch", "A pack polyswitch").group(1))
-WING_PROT = float(re.search(r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.]+) A protection", COMP["F401"].get("note", "")).group(1))
+WING_PROT = float(re.search(r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.]+) A continuous rating", COMP["F401"].get("note", "")).group(1))
 
 # Charger (B01). ICHG pin: R114 READ from the netlist; KICHG 48 / 50 / 52 A kohm (bq25756.md 5.2, SLUSEN5A p.8), 1 % resistor.
 r114 = float(re.match(r"([0-9.]+)k", COMP["R114"]["value"]).group(1))

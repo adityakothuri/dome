@@ -227,7 +227,7 @@ ICHG_FW = float(grab("state/calcs/energy_v6.md", r"\| Charge ceiling \| ([0-9.]+
 ICHG_FW = max(ICHG_FW, 7.50, float(grab("state/calcs/ichg_hw_ceiling.md", r"\| any dock line high[^|]*\| [0-9.]+ \| [0-9.]+ / [0-9.]+ / ([0-9.]+) \|", "pin ceiling top").group(1)))
 # V6e: the pack nets' i is now the fuse-held copper current; the pack limits are READ from the notes (records, D-018 line 184)
 I_PACK_A = float(re.search(r"pack limit ([0-9.]+) A, [0-9.]+ A polyswitch", NETS["BATA1_P"]["note"]).group(1))   # 7 A: LF-H (record)
-I_WING = float(re.search(r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.]+) A protection", COMP["F401"]["note"]).group(1))   # 7 A (D-044 re-named the dock pack in the F401 note; was "Wing LF-H pack")
+I_WING = float(re.search(r"Dock pack BatterySpace product 266 \(.*?\): ([0-9.]+) A continuous rating", COMP["F401"]["note"]).group(1))   # 7 A (D-044 re-named the dock pack in the F401 note; was "Wing LF-H pack")
 FUSE_A = float(re.match(r"\s*([0-9.]+) A", COMP["F301"]["value"]).group(1))
 I_FUSE_HOLD = FUSE_A * (1.10 - 0.0015 * (45.0 + 40.0)) * 1.10   # 110 % holding current re-rated at 45 C (LPM p.1, p.2; fuses_lowprofile.md section 2)
 I_PK_NODE = float(NETS["PK_A1"]["i"])                  # V6f: pack node design current, pack + charger through one Dd pair (trace_widths.md 2.2)
@@ -283,12 +283,16 @@ def verdict(t, tmax, margin=MARGIN):
     return "ok"
 
 
-def add(group, part, case, p, rpath, ptext, tmax, base="board", margin=MARGIN):
-    """p = (typ, worst) W; rpath = (typ, worst) K/W from the base node; base = 'board' or 'air'."""
+def add(group, part, case, p, rpath, ptext, tmax, base="board", margin=MARGIN, xcheck=None):
+    """p = (typ, worst) W; rpath = (typ, worst) K/W from the base node; base = 'board' or 'air'.
+    xcheck: an independent worst-case temperature (e.g. air + loss x RthJA). Critic 2026-12-06 H4: the verdict is the worse of the two."""
     bi = 1 if base == "board" else 0
     t_des = [ENV["design"][bi] + p[w] * rpath[w] for w in (0, 1)]
     t_gt = ENV["16.5"][bi] + p[1] * rpath[1]
-    ROWS.append((group, part, case, p, ptext, t_des, t_gt, tmax, margin, verdict(t_des[1], tmax, margin)))
+    v = verdict(t_des[1], tmax, margin)
+    if xcheck is not None and v == "ok" and verdict(xcheck, tmax, margin) != "ok":
+        v = f"cross-check {verdict(xcheck, tmax, margin)} ({xcheck:.0f} C on RthJA)"
+    ROWS.append((group, part, case, p, ptext, t_des, t_gt, tmax, margin, v))
 
 
 def idiode(i, w, r=NT_R, hot=NT_HOT):
@@ -320,10 +324,15 @@ for lab, vin_b, ii in (("boost, 9 V in (floor), input limit", 9.0, (6.0, 7.27)),
     add("charger, boost (D-072)", "U101 BQ25756", f"{lab}", (b0["IC"], b1["IC"]), (PSIJB_BQ, PSIJB_BQ), f"board + loss x PsiJB {PSIJB_BQ} K/W", TJ_BQ)
 
 # ideal-diode FETs, worst sharing: one FET of a discharge pair carries the whole pack current (ASSUMED; regulated-mode sharing is not shown)
-for lab, i in (("Dd, A pack at its limit (record)", I_PACK_A), ("Dd, wing pack at its limit (record)", I_WING),
+# Critic 2026-12-06 H4: the wing pack's 16 A is a continuous rating (PCM trips at 90 to 110 A), so a dock is not limited at 16 A for ever: the
+# 10 A fuse opens between 135 % and 200 % (0.75 to 120 s at 135 %, LPM p.1). The highest current with no promised opening is the 135 % point,
+# re-rated; the 45 C figure (the higher one) is used in both environments (conservative).
+I_FUSE_135 = FUSE_A * (1.10 - 0.0015 * (45.0 + 40.0)) * 1.35
+for lab, i in (("Dd, A pack at its limit (record)", I_PACK_A), ("Dd, any pack at its fuse's 135 % point (45 C; no opening promised below it)", I_FUSE_135),
                ("Dd, pack held at its fuse's 110 % (45 C)", I_FUSE_HOLD), ("Dd, pack node design current (pack + charger feeding the loads, V6f)", I_PK_NODE), ("Dc, charger at the Pi ceiling into one pack", ICHG_FW), ("Dc, charger no firmware", ICHG_PIN)):
     add("ideal diodes", "NTMFS5C670NL (one of the 10 under LM74700)", f"{lab}, {i:.2f} A", (idiode(i, 0), idiode(i, 1)), (NT_RJC + SPREAD[0], NT_RJC + SPREAD[1]),
-        f"board-cooled, RthJC {NT_RJC} + spreading; cross-check air + loss x RthJA {NT_RJA} (650 mm2 2 oz): {ENV['design'][0] + idiode(i, 1) * NT_RJA:.0f} C", NT_TJ)
+        f"board-cooled, RthJC {NT_RJC} + spreading; cross-check air + loss x RthJA {NT_RJA} (650 mm2 2 oz): {ENV['design'][0] + idiode(i, 1) * NT_RJA:.0f} C", NT_TJ,
+        xcheck=ENV['design'][0] + idiode(i, 1) * NT_RJA)
 add("ideal diodes", "Q1001 BSC014N04LS (Pi rail)", f"Pi 5 A", B014_P5, (B014_RJC + SPREAD[0], B014_RJC + SPREAD[1]), "board-cooled, RthJC 1.3 + spreading; loss from pi_rail.md section 11", B014_TJ)
 add("ideal diodes", "Q1001 BSC014N04LS (Pi rail)", f"Pi overload at the buck limit, {PI_LIM:g} A", (idiode(PI_LIM, 0, (B014_R, B014_R), (B014_HOT, B014_HOT)), idiode(PI_LIM, 1, (B014_R, B014_R), (B014_HOT, B014_HOT))),
     (B014_RJC + SPREAD[0], B014_RJC + SPREAD[1]), "board-cooled; RDS 1.9 mohm max at 4.5 V x 1.71 hot (Diagram 9 ratio at 10 V, applied to 4.5 V: ASSUMED)", B014_TJ)
@@ -417,7 +426,7 @@ for lab, v, i in CPTS:
 P.append("")
 P.append("## 3. Notes and open inputs\n")
 P.append(f"- Ideal-diode FETs: loss = I x max(V(AK) regulation 20 / 29 mV, I x RDS(on) hot) (`lm74700-q1.md` p.6, p.14, p.15). Worst sharing ASSUMED: one FET of a discharge pair carries the whole pack. "
-         f"Current rating: 80 % of the {NT_ID100:g} A (TA 100 C, RthJA basis, p.1) = {0.8 * NT_ID100:.1f} A; the fuse-held case ({I_FUSE_HOLD:.2f} A) is {I_FUSE_HOLD / NT_ID100 * 100:.0f} % of it: over the 80 % current rule (16.1) in that fault case, inside it at the pack limits ({I_PACK_A:g} / {I_WING:g} A). V6f: the pack node design current ({I_PK_NODE:g} A, pack + charger leaving through one Dd pair, trace_widths.md 2.2) is {I_PK_NODE / NT_ID100 * 100:.0f} % of the 12 A on one FET ({'over' if I_PK_NODE > 0.8 * NT_ID100 else 'inside'} the 80 % rule) and {I_PK_NODE / 2 / NT_ID100 * 100:.0f} % if the pair shares equally (sharing NOT ON FILE).")
+         f"Current rating: 80 % of the {NT_ID100:g} A (TA 100 C, RthJA basis, p.1) = {0.8 * NT_ID100:.1f} A; the fuse-held case ({I_FUSE_HOLD:.2f} A) is {I_FUSE_HOLD / NT_ID100 * 100:.0f} % of it: over the 80 % current rule (16.1) in that fault case, inside it at the A pack's record limit ({I_PACK_A:g} A). The wing pack's {I_WING:g} A is a continuous rating, not a limit (its PCM trips at 90 to 110 A); a dock is bounded only by its fuse's 135 % point, {I_FUSE_135:.2f} A, which is {I_FUSE_135 / NT_ID100 * 100:.0f} % of the 12 A on one FET: **over the 80 % rule** in that fault band (critic 2026-12-06 H1 / H4). V6f: the pack node design current ({I_PK_NODE:g} A, pack + charger leaving through one Dd pair, trace_widths.md 2.2) is {I_PK_NODE / NT_ID100 * 100:.0f} % of the 12 A on one FET ({'over' if I_PK_NODE > 0.8 * NT_ID100 else 'inside'} the 80 % rule) and {I_PK_NODE / 2 / NT_ID100 * 100:.0f} % if the pair shares equally (sharing NOT ON FILE).")
 P.append("- Board-cooled FETs use RthJC + copper spreading from a 3 mm to a 15 mm radius (ASSUMED geometry, previous issue): the board temperature carries the board-to-air step. No lid blocks are counted (the v2 enclosure's blocks are not on file for this board).")
 P.append("- BTG7016A: JEDEC 2s2p RthJA assumes vias under the exposed pad into an inner plane (p.12, p.13); the board must have them. V6e: the curve-3 ceiling is chosen so that the junction stays under 130 C at it (`starlink_hss.md` sections 3 and 7).")
 P.append(f"- **L1001 (V7 calcs, task: fix it if a stocked inductor of the same class or one size up removes it).** The row above uses a winding-to-air resistance of {PI_IND_RTH:.1f} K/W from '40 C rise at 9.5 A' (ASSUMED in pi_rail.md section 4) and the hot DCR. "

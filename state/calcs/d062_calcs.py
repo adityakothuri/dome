@@ -37,7 +37,9 @@ def par(*r):
 # =====================================================================================================================
 KICHG = (48.0, 50.0, 52.0)   # A x kohm with RBAT_SNS 5 mohm, bq25756.md 5.2 (p.8)
 R181, R114, R179 = kohm("R181"), kohm("R114"), kohm("R179")
-LF_H_MAX, DOCK_MAX = 3.45, 3.3   # A, pack maxima (owner 3 Dec 2026, D-044)
+LF_H_MAX = 3.45   # A, A-pack maximum (owner 3 Dec 2026, D-044)
+# D-082 (6 Dec 2026): the docks hold BatterySpace product 266; max charge READ from its datasheet file (vendor page), standard rate NOT FOUND
+DOCK_MAX = float(re.search(r'\| Max charge \| "Max charging current ([0-9.]+)A"', (HERE.parent / "datasheets/batteryspace_266.md").read_text()).group(1))
 TOP_ALLOWED = 7.80               # A, D-044 item 2
 
 
@@ -96,8 +98,8 @@ L += ["",
       f"- KICHG is specified at 10 k, 5 k and 3.33 k (p.8): the dock state ({R181[0]:.2f} k) and the pair state "
       f"({R181[0] + par(R114[0], R179[0]):.2f} k) are inside that range; {R181[0] + R114[0]:.2f} k is not (bench item, as before).", "",
       "## 4. What is left (PLAN exception 11)",
-      f"- The Pi HANGS with lines latched high: a dock pack (PR-CU-R567, 3.3 A max, 1.32 A standard) can take up to {c_dock[2]:.2f} A = "
-      f"{c_dock[2]/3.3*100:.0f} % of its maximum ({c_dock[2]/1.32*100:.0f} % of its standard rate) if the other paths stop taking charge; an A pack "
+      f"- The Pi HANGS with lines latched high: a dock pack (BatterySpace product 266, D-082: {DOCK_MAX:g} A max, standard rate NOT FOUND) can take up to {c_dock[2]:.2f} A = "
+      f"{c_dock[2]/DOCK_MAX*100:.0f} % of its maximum (was 232 % against the 3.3 A record of a different part) if the other paths stop taking charge; an A pack "
       f"(LF-H, 3.45 A) up to {c_dock[2]:.2f} A ({c_dock[2]/3.45*100:.0f} %) on a dock line state, or {c_pair[2]:.2f} A ({c_pair[2]/3.45*100:.0f} %) on the A-pair "
       "state, because nothing in hardware splits the pair's current equally (the split follows pack voltage), until the 5 s kernel watchdog resets the Pi "
       "(the 5 s needs the charge-loop process itself to kick the watchdog: bench, R-020). The charger's own watchdog does not help: it resets ICHG_REG "
