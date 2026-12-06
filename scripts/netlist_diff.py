@@ -165,10 +165,12 @@ def main():
         if bool(icomps[ref].get("dnp")) != bool(kcomps[ref].get("dnp")):
             out.append(f"DNP {ref}: intent {'not fitted' if icomps[ref].get('dnp') else 'fitted'}, schematic {'not fitted' if kcomps[ref].get('dnp') else 'fitted'}")
         # an empty intent value means "the part number" (sch_gen.py writes the MPN as Value); with no part either
-        # (bare test pads) there is nothing to compare and KiCad keeps its library value
-        iv = norm(icomps[ref].get("value")) or norm(icomps[ref].get("part"))
+        # (bare test pads) there is nothing to compare and KiCad keeps its library value; an empty schematic value also passes
+        iv0, part = norm(icomps[ref].get("value")), norm(icomps[ref].get("part"))
         kv = norm(kcomps[ref].get("value"))
-        if iv and iv != kv:
+        ok = (kv == iv0) if iv0 else (kv in ("", part) or not part)
+        iv = iv0 or part
+        if not ok:
             out.append(f"VALUE {ref}: intent '{iv}', schematic '{kv}'")
     pads, unchecked = pad_lines(icomps, kcomps, nodes)
     out += pads
