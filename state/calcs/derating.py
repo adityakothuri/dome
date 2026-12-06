@@ -225,8 +225,15 @@ A(("Connector", "Dock connectors, power pins (2 per pole)", "Mill-Max Maxnetic, 
    "pass rests on an assumed minimum pin resistance; sharing between parallel contacts needs an exception (D-018 item 7)"))
 A(("Connector", "Dock connectors, power pins", "Mill-Max Maxnetic, six-pin (D-018)", "current in the remaining pin with one pin of a pole open", 7.2, "A",
    "DECISIONS.md D-018 (as the row above)", 7.0, f"{PS} section 3a", "CONN80", "97 % of the de-rated figure, 78 % of the 30 C-rise figure; not visible to the board"))
-A(("Connector", "J401, J431 (B4 port headers)", "Molex 39-30-1020, HCS 45750, 16 AWG", "current per circuit, port continuous", 12.5, "A", "connectors.md slot 2 (HCS-PS p.9): HCS wire-to-board, 16 AWG, dual row 2 circuit", 7.0, f"{PS} section 5a", "CONN80",
-   "the 10.72 A highest hardware trip is 86 % (a trip level, not a continuous current). Pin order and JLC assembly of this header are open in `state/OPEN_PARTS.md`"))
+# 6 Dec 2026 (critic round 2 M4): J401 / J431 carry the dock lead current READ from trace_widths.md 2.2 (one circuit per pole;
+# was the 7 A wing-protection record, which product 266 does not have: its PCM trips at 90 to 110 A, D-082)
+import re as _re_dl
+_mdl = _re_dl.search(r"^\| P1_PORT, P2_PORT \(dock \+ to the fuse\) \|.*\| ([0-9.]+) \| ([0-9.]+) \|$", (pathlib.Path(__file__).resolve().parent / "trace_widths.md").read_text(), _re_dl.M)
+if not _mdl:
+    raise SystemExit("STOP: trace_widths.md 2.2 has no dock lead row")
+DOCK_LEAD_I = float(_mdl.group(1))
+A(("Connector", "J401, J431 (B4 port headers)", "Molex 39-30-1020, HCS 45750, 16 AWG", "current per circuit, port continuous", 12.5, "A", "connectors.md slot 2 (HCS-PS p.9): HCS wire-to-board, 16 AWG, dual row 2 circuit", DOCK_LEAD_I, "calcs/trace_widths.md section 2.2 (dock lead)", "CONN80",
+   "one circuit per pole carries the whole dock lead current (trace_widths.md 2.2: load sum up to the fuse 135 % point; D-082, critic round 2 H1). Pin order and JLC assembly of this header are open in `state/OPEN_PARTS.md`"))
 A(("Diode", "D402, D432 (wing NTC input clamp)", "BAS21", "reverse voltage, NTC lead on pack + (14.6 V)", 200, "V", "bas21.md section 3 (p.3): VR", 14.6, "calcs/wing_ntc.md section 5", "V80", "fault case only; 0.3 V in normal use"))
 A(("Diode", "D402, D432", "BAS21", "forward current, NTC lead at -14.6 V (reversed pack) through R417 / R447", 0.200, "A", "bas21.md section 3 (p.3): IF continuous", 3.0e-3, "calcs/wing_ntc.md section 5", "NONE",
    "leakage, not current, is this part's question: maximum at 70 C reads 1.7 uA on the rendered Fig. 2 (bas21.md section 5), wing_ntc.md section 6 used 1.2 uA"))

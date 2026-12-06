@@ -43,7 +43,7 @@ Nets of 0.01 A or less (PI_FORCE, AM_PI_VBUS): 0.3 mm track or wider.
 
 - **Continuous design current of a net** = the largest current the connected sources and loads can drive through it in operation, including any LOAD overload up to that load's own limiter. The limiters: BTG7016A I2t curve 3 ceiling 6.7 A (`starlink_hss.md` section 3); the Pi buck's current limit referred to its input at the lowest bus voltage the UV cut allows, at the buck's efficiency on file (`pi_rail.md`, `pi_uv_cut.md`, `tps56837.md`); TPS2553 for the AudioMoth (inside the Pi rail); the charger at the Pi register ceiling (7.64 A) where charge current flows. For a pack node: the larger of (a) the charge current into it, (b) the load sum it can carry alone, (c) both at once if the topology allows (shown below), capped by what its fuse holds.
 - **Bolted shorts and faults on the copper itself** are cleared by the fuses: covered by the I2t check (section 2.5), not by continuous width.
-- **Residual risk (owner exception):** a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip: up to 44.1 A at night / 51.8 A in daylight can flow with no part obliged to open, against copper typed 12.6 A (section 2.6).
+- **Residual risk (owner exception):** a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip: up to 54.1 A at night / 61.8 A in daylight can flow with no part obliged to open, against copper typed 12.6 A (section 2.6).
 
 ### 2.1 The limiters and sources, each referred to the net it feeds
 
@@ -161,21 +161,21 @@ Nothing between BAT_BANK and the load limiters limits current: R501 is a 1 mohm 
 | Case | each of the four packs | Charger | **Into BAT_BANK** | Against the typed `i` (12.6 A) |
 |---|---|---|---|---|
 | A packs' protection at its record figure (NOT ON FILE); docks held by their fuses (wing PCM trips only at 90 to 110 A), night | 7 / 7 / 11.03 / 11.03 | 0 | **36.1 A** | 286 % |
-| Fault on the bus, night, every pack held under its fuse, 70 C | 10.29 | 0 | **41.1 A** | 327 % |
-| Fault on the bus, night, every pack held under its fuse, 45 C | 10.70 | 0 | **42.8 A** | 340 % |
-| Fault on the bus, night, every pack held under its fuse, 25 C | 11.03 | 0 | **44.1 A** | 350 % |
-| the same, 25 C, daylight, charger no firmware (ICHG pin, R181 + R114) | 11.03 | 2.30 | **46.4 A** | 368 % |
-| the same, 25 C, daylight, charger Pi firmware ceiling (register writes) | 11.03 | 7.64 | **51.8 A** | 411 % |
-| the same, 25 C, daylight, charger firmware defect (ICHG_REG high, pin disabled) | 11.03 | 20.00 | **64.1 A** | 509 % |
+| Fault on the bus, night, every pack up to its fuse's 135 % point, 70 C | 12.62 | 0 | **50.5 A** | 401 % |
+| Fault on the bus, night, every pack up to its fuse's 135 % point, 45 C | 13.13 | 0 | **52.5 A** | 417 % |
+| Fault on the bus, night, every pack up to its fuse's 135 % point, 25 C | 13.53 | 0 | **54.1 A** | 430 % |
+| the same, 25 C, daylight, charger no firmware (ICHG pin, R181 + R114) | 11.03 | 2.30 | **56.4 A** | 448 % |
+| the same, 25 C, daylight, charger Pi firmware ceiling (register writes) | 11.03 | 7.64 | **61.8 A** | 490 % |
+| the same, 25 C, daylight, charger firmware defect (ICHG_REG high, pin disabled) | 11.03 | 20.00 | **74.1 A** | 588 % |
 
-- **Residual risk, one line (owner exception):** a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip (44.1 A at night, 51.8 A in daylight, 25 C), and the copper is typed for 12.6 A; the only cure in hardware is a limiter in the bus (a fuse or eFuse between BAT_BANK and the loads), a new part. **Owner / PRT-020.**
+- **Residual risk, one line (owner exception):** a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip (54.1 A at night, 61.8 A in daylight, 25 C), and the copper is typed for 12.6 A; the only cure in hardware is a limiter in the bus (a fuse or eFuse between BAT_BANK and the loads), a new part. **Owner / PRT-020.**
 
 ## 3. What this says
 - **V6f: BAT_BANK and VBAT_SYS (V7: VLOAD and HUB_LD_SRC merged into VBAT_SYS) are typed 12.6 A, GND 12.6 A** (V6e 52.2 A, V6d 15 / 12 A): every load at its own limiter at once (dish 6.7 A, Pi buck input 5.84 A, small 0.05 A). Bank copper 2.0 mm per side at 2 oz, doubled (section 2.5); V6f 4.1 mm at 1 oz; V6e 18 mm per side at 52.2 A.
 - **Pack-side nets:** BATA*_P and P*_PORT typed 11.1 A (the load sum capped at the fuse's 11.03 A hold); PK_A* and P*_PK typed 12.6 A (pack and charger feeding the loads together; V6e 19.1 A).
 - **Pi 5.1 V rail and switch node typed 9.8 A**, the buck's valley-limit maximum (6.6 A at the least): the lowest ILIM setting is already fitted (R1001 10 k, tps56837.md Table 6-1, p.13), so no setting resistor lowers it. Its input on the bus: 5.84 A at 9.36 V (efficiency at 9.8 A NOT ON FILE, section 2.1).
 - **Charger rails stay 8.5 A** (the Pi's register ceiling 7.64 A is inside); the 20 A firmware-defect case is the one flag left on them (owner: firmware rule or a hardware ceiling).
-- **Residual risk:** the resistive bus fault of section 2.6 (44.1 / 51.8 A) is not protected below the fuses' trip: owner exception.
+- **Residual risk:** the resistive bus fault of section 2.6 (54.1 / 61.8 A) is not protected below the fuses' trip: owner exception.
 - **No power net is routed on an inner layer:** inner 1 is GND only and inner 2 small signals (`layer_count.md`, V6g). For scale, 7 A needs about 9 mm on 1 oz inner copper (17 mm on JLC's default 0.5 oz).
 - **V6g: 2 oz outer (D-031) is now the basis of every width above** (about half the 1 oz width). Its price is NOT ON FILE (`layer_count.md` R5).
 - Vias: current per via is not calculated here; it needs the finished-hole plating thickness from JLCPCB's capability page (not on disk). Rule until then: at least one 0.3 mm via per ampere on any layer change of a power net.

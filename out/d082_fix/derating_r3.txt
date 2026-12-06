@@ -1,0 +1,31 @@
+rows 120: FAIL 18, NOT FOUND 12, NO RULE 20
+FAIL Q101, Q102 (B1 buck leg) | VDS, PV TVS at full pulse | 87 %
+FAIL Q201 (B2 reverse-polarity) | VDS, negative surge at the PV TVS clamp | 87 %
+FAIL D101 (B1 bootstrap, SW1 side) | reverse voltage, PV TVS at full pulse | 87 %
+FAIL D103 (DNP, across Q102) | reverse voltage, PV TVS at full pulse | 87 %
+FAIL D201 (B2 PV) | stand-off against 1.1 x cold Voc (57.2 V needed) | 106 %
+FAIL D201 -> U101 VAC | clamp at full pulse against the BQ25756 abs max | 102 %
+FAIL D301 -> U1001 VIN | clamp at IPP, hot, against the lowest IC limit on the bus (TPS56837 VIN) | 86 %
+FAIL D1204 -> Q1201, Q1202 (if the 36 V part of 2026-11-30 stayed) | clamp at the rated pulse (86.1 A) against the switch FETs, now that the output is the switched bus | 145 %
+FAIL L101 (B1) | RMS current, 8.00 A DC with 5.15 A p-p ripple | 81 %
+FAIL L1001 | FAULT peak (valley limit maximum, worst part) against Isat | 93 %
+FAIL F301 | Starlink 60 W + Pi 5 A from ONE battery A pack alone at 9.2 V, same re-rating | 101 %
+FAIL Dock connectors, power pins | current in the remaining pin with one pin of a pole open | 97 %
+FAIL J401, J431 (B4 port headers) | current per circuit, port continuous | 101 %
+FAIL J1001, +5 V circuits | current per circuit, partial short just under the buck's limit (9.8 A on two circuits) | 109 %
+FAIL J1201 (B12 dish output), as netlisted on 2026-11-30: one contact per pole (option A of starlink_direct.md section 4) | current per circuit, dish design current | 91 %
+FAIL C101 to C107 (B1 input) | voltage, PV TVS at full pulse | 87 %
+FAIL C108 to C111 (B1 input loop), C136 (DNP) | continuous voltage, cold Voc | 52 %
+FAIL C701 to C703 (B7 input) | continuous voltage, cold string on the OR node | 52 %
+NOT FOUND Q106 (B1 ICHG leg) | VDS
+NOT FOUND Q1002 (B10 Pi shutdown stage) | VDS
+NOT FOUND D102 (B1 bootstrap, SW2 side) | reverse voltage
+NOT FOUND D101, D102 | average forward current (bootstrap refresh)
+NOT FOUND D201 | peak pulse current
+NOT FOUND D301 | peak pulse current
+NOT FOUND D1204 (B12 dish output; PROPOSED in calcs/starlink_direct.md: SMDJ16A, not approved) | peak pulse current
+NOT FOUND JP101, JP1002, JP1201 | current against a datasheet current rating
+NOT FOUND J201 (B2 PV) | current per circuit
+NOT FOUND C101 to C107 | ripple current
+NOT FOUND C127, C137, C128, C138 | ripple current
+NOT FOUND C1403 (B14 AudioMoth VBUS; PROPOSED 2026-11-30) | voltage on AM_VBUS

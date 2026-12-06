@@ -374,7 +374,7 @@ for label, i, src in BRANCHES:
 
 # ---------------------------------------------------------------- section 2: what the sources can deliver
 H25, H45, H70 = FUSE_HOLD[25.0], FUSE_HOLD[45.0], FUSE_HOLD[70.0]
-BANK_NIGHT = {t: 4 * FUSE_HOLD[t] for t in TEMPS}          # four packs, each held just under its own fuse's holding current
+BANK_NIGHT = {t: 4 * FUSE_OPEN[t] for t in TEMPS}          # four packs, each up to its own fuse's 135 % point (no opening promised below it, LPM p.1; critic round 2 M2: was the 110 % hold)
 # 6 Dec 2026 (critic D-082 C1 / H1): the wing PCM trips only at 90 to 110 A and 16 A is its continuous rating, so a dock's share in this
 # row is its 10 A fuse's 110 % hold at 25 C (H25), not a pack protection figure.
 WING_SHARE = H25
@@ -550,7 +550,7 @@ L += ["",
       "| Case | each of the four packs | Charger | **Into BAT_BANK** | Against the typed `i` (" + f"{ni('BAT_BANK'):g} A) |",
       "|---|---|---|---|---|",
       f"| A packs' protection at its record figure (NOT ON FILE); docks held by their fuses (wing PCM trips only at 90 to 110 A), night | {PACK_A_PROT:g} / {PACK_A_PROT:g} / {WING_SHARE:.2f} / {WING_SHARE:.2f} | 0 | **{BANK_PACKPROT:.1f} A** | {BANK_PACKPROT / ni('BAT_BANK') * 100:.0f} % |",
-      ] + [f"| Fault on the bus, night, every pack held under its fuse, {t:.0f} C | {FUSE_HOLD[t]:.2f} | 0 | **{BANK_NIGHT[t]:.1f} A** | {BANK_NIGHT[t] / ni('BAT_BANK') * 100:.0f} % |" for t in (70.0, 45.0, 25.0)] + [
+      ] + [f"| Fault on the bus, night, every pack up to its fuse's 135 % point, {t:.0f} C | {FUSE_OPEN[t]:.2f} | 0 | **{BANK_NIGHT[t]:.1f} A** | {BANK_NIGHT[t] / ni('BAT_BANK') * 100:.0f} % |" for t in (70.0, 45.0, 25.0)] + [
       f"| the same, 25 C, daylight, charger {lab} | {H25:.2f} | {ic:.2f} | **{BANK_NIGHT[25.0] + ic:.1f} A** | {(BANK_NIGHT[25.0] + ic) / ni('BAT_BANK') * 100:.0f} % |" for lab, ic in CHG_STATES] + [
       "",
       f"- **Residual risk, one line (owner exception):** a high-resistance fault on the bank copper between a fuse and a load limiter is not protected below the fuses' trip ({BANK_NIGHT[25.0]:.1f} A at night, {BANK_DAY:.1f} A in daylight, 25 C), and the copper is typed for {ni('BAT_BANK'):g} A; the only cure in hardware is a limiter in the bus (a fuse or eFuse between BAT_BANK and the loads), a new part. **Owner / PRT-020.**",

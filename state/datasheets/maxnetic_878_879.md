@@ -18,3 +18,5 @@ Use on Dome: pin map 2+ / 2- / 2 NTC (enclosure dome_cad 4ac12e3; D-082). Per po
 - **One pin open:** 7.2 A. The one-wing design load of 7.4 A is **103 %** of that [calc].
 - **At the 10 A fuse's 135 % hot point** (12.6 A), each of the 2 pins carries 6.3 A (88 %) [calc].
 - The target half has no published current rating.
+
+**Traceability (critic round 2 M6):** the local PDF copies saved by the research agent are error pages (49 bytes), so no Mill-Max PDF is on file. The 7.2 A / 9 A figures were re-confirmed on the Mill-Max web pages by the critic. **The connector's "-55/+80° C" comes only from the Farnell-hosted copy (https://www.farnell.com/datasheets/3766127.pdf p.2) and is NOT ON FILE.** Treat +80 C as UNVERIFIED until a copy is saved.

@@ -69,6 +69,8 @@ row(f"Discharge ideal-diode controllers LM74700, {len(dd)}, ON (EN pulled to the
     "lm74700-q1.md: I(Q) 80 typ / 130 max uA (SNOSD17G p.6); netlist " + ", ".join(dd), dd)
 row(f"Their EN pins through the 10 k pull-ups, {len(dd)} x I(EN) at V(EN) = 12 V", len(dd) * 3.0, len(dd) * 5.0,
     "lm74700-q1.md: I(EN) 3 typ / 5 max uA (p.6)", [p.split(".")[0] for r in dd for p in N[PIN2NET[f'{r}.3']]["pins"] if p.startswith("R")])
+row(f"Their CATHODE pins on BAT_BANK, {len(dd)} (critic round 2 M3)", len(dd) * 1.2, len(dd) * 2.2,
+    "lm74700-q1.md: CATHODE sink 1.2 typ / 2.2 max uA at VAK = -100 mV (p.7; the largest of the three rows, as the V4 idle_budget)", [])
 dc = [r for r in on_live if part(r).startswith("LM74800")]
 row(f"Charge-path controllers LM74800, {len(dc)}, in shutdown (EN at its pull-down with the Pi down)", len(dc) * 2.87, len(dc) * 5.0,
     "lm7480.md: shutdown 2.87 typ / 5 max uA (p.5, p.16); EN default-off (lm7480.md 'Default off with the Pi off')", dc)
@@ -84,7 +86,7 @@ row(f"Charge-pair FETs on the pack nodes, {len(cp)}, off (pack node to the dead 
     "ntmfs5c670nl.md: IDSS 10 uA max at 60 V, 25 C; 0.1 uA typ one curve point (pack_isolation_a2.md 6.1). Hot: NOT ON FILE", cp)
 dd_fet = [r for r in on_live if part(r).startswith("NTMFS5C670NL") and r not in cp]
 row(f"Discharge FETs, {len(dd_fet)}, ON (conducting the load): no standing current of their own", 0.0, 0.0, "they carry the load, not a leakage", dd_fet)
-row("Pi buck TPS56837 U1001 (S1: running, the Pi's load, not counted here)", 0.0, 0.0, "see S2 below for the buck held off", ["U1001"])
+row("Pi buck TPS56837 U1001, running (S1): its 45 uA non-switching I(Q) (tps56837.md p.5, typ; no max) and the Pi's draw are carried in energy_v6.md (IQ_BUCK, P_PI_OFF), not here", 0.0, 0.0, "energy_v6.py IQ_BUCK; S2 below for the buck held off", ["U1001"])
 # passive or no-current parts on live nets
 for r in on_live:
     if r in seen:
@@ -213,7 +215,7 @@ if STATE_DEP:
     for r, far, R, ub, pins in STATE_DEP:
         p(f"- {r} into {far} ({R:g} ohm): at most {ub:.1f} uA if the far net is pulled to GND ({pins}).")
 p("\n## 3. Not on file / assumptions\n")
-p("- Hot figures: LM74700 I(Q) and the FET IDSS are 25 C or full-range limits as the sheets give them; IDSS between 25 and 125 C NOT ON FILE.")
+p(f"- **Hot bound (critic round 2 M3):** NTMFS5C670NL IDSS is 10 uA max at TJ 25 C and **250 uA max at TJ 125 C** (VDS 60 V; refs/datasheets/txt NTMFS5C670NL electrical table, the text layer prints the unit as mA, the datasheet file reads uA). The {len(cp)} charge-pair FETs off on the pack nodes could then take up to {len(cp) * 250} uA at a 125 C junction; the box design air is 70 C and no figure between 25 and 125 C is given. Not in the total; a bound.")
 p("- The pack's own PCM drain (product 266: PCM 5175 'Current consumption for single cell <= 20uA'; LF-H NOT ON FILE) is the pack's, not the board's.")
 p("- The 8 always-on discharge controllers are the largest item. They are on by design (V7, D-050): the bus is fed from whichever pack is highest.")
 OUT.write_text("\n".join(L) + "\n")

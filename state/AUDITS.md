@@ -64,3 +64,8 @@ Verified by the board session: C1 (PCM 5175 spec sheet: over-current 90 to 110 A
 | H3 hung Pi up to 7.64 A into one 6.6 A wing; ichg_hw_ceiling.md on the old pack | HIGH | OPEN |
 | H4 thermal.md 16 A ideal-diode row marked ok against a 179 C cross-check (175 C max) and 167 % of the current rule | HIGH | OPEN: script verdict logic |
 | M1 to M4, L1 to L3 | MEDIUM / LOW | OPEN, see report |
+
+## 2026-12-06  Critic round 2 on the dock-path calc fixes (artifacts only)
+Report: `state/CRITIC/2026-12-06_dock_calcs_round2.md`. 0 CRITICAL, 3 HIGH, 7 MEDIUM, 4 LOW. The netlist can go to schematic capture. Earlier findings: H4, M3, L2 fixed; C1, H1, H2 partly; H3, M2, M4, L3 not.
+Fixed in the same session (one round, then stopped): M2 (the bus residual fault at the 135 % point: 54.1 A night, was 44.1), M3 (standing_v7 adds the CATHODE current and states the hot IDSS bound: 837 / 1332 uA), M4 (derating J401 reads the dock lead, 101 % FAIL; bus_widths_v7.md committed), M6 (the +80 C Maxnetic rating marked UNVERIFIED; the 49-byte PDFs deleted).
+Owner decisions (not fixed by the agent): H1 J401 12.59 A on one circuit (101 % full, 126 % of the 80 % rule); H2 Maxnetic 2 pins per pole, one pin open; H3 hung Pi up to 7.64 A into a 6.6 A wing with a software-only temperature gate; M1 in-wing fuse, no guaranteed open 10 to 20 A; PWR-010 1332 uA max; M5 thermal shared-copper case 163 C (model item); M7 / old M4 the A-pack "7 A" record unverified.
