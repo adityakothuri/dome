@@ -24,15 +24,18 @@ STL.mkdir(parents=True, exist_ok=True)
 TA.OUT = V2 / "out" / "slice_kitV"
 # part: (flip so the dish side is on the bed, preset, how it lies, supports expected)
 PARTS = {
-    "A_base": (True, "petg_shell", "dish side down", "under the dish-shaped underside, the rails and nose blocks; inside, the bosses stand on 45 degree gussets"),
-    "wing_L_base": (True, "petg_shell_smooth", "dish side down", "under the dish-shaped underside, the two tongues and the lock tab, and the 27 mm bridge under the strap bar"),
+    "A_base": (True, "petg_shell", "dish side down", "under the dish-shaped underside, the rails and nose blocks and the two dock lugs; inside, the bosses stand on 45 degree gussets; the shoulder-screw pads stand on 45 degree gussets"),
+    "wing_L_base": (True, "petg_shell_smooth", "dish side down", "under the dish-shaped underside, the open dock pocket and the 27 mm bridge under the strap bar; the keyholes, head pockets and catch channel bridge 4 to 15 mm, their recess roofs are 45 degrees"),
     "wing_R_base": (True, "petg_shell_smooth", "dish side down", "as the left wing"),
     "wing_L_lid": (False, "petg_plain", "back face down", "none"),
     "wing_R_lid": (False, "petg_plain", "back face down", "none"),
     "stand": (True, "petg_plain", "lid-side face down, logo up (back face down would leave the plate 4 mm in the air on its hinge heads)", "none"),
     "latch_plate": (False, "petg_plain_top", "A-side face down, latch teeth up", "none"),
-    "cover_L": (True, "petg_shell", "as the A base (plate on edge)", "under the tongues, the lock tab and the strap bar"),
-    "cover_R": (True, "petg_shell", "as the A base (plate on edge)", "as the left cover"),
+    "cover_L": (True, "petg_shell", "dish side down, as the wing", "under the dish-shaped underside and the strap bar; keyholes as the wing"),
+    "cover_R": (True, "petg_shell", "dish side down, as the wing", "as the left cover"),
+    "catch": ("side", "petg_plain", "on its side, profile flat", "none"),
+    "catch_clip": ("flat_y", "petg_plain", "flat", "none"),
+    "dock_pod": ("side-", "petg_shell", "flange face (the face against A) down", "under its outer wall, inside the open potting cavity (easy to reach)"),
 }
 
 
@@ -86,7 +89,13 @@ def mesh_filled(s, lin=0.03, ang=0.15):
 
 def to_stl(name, flip):
     s = cq.importers.importStep(str(K / f"{name}.step")).val()
-    if flip:
+    if flip == "side":                                 # on its side: an x face on the bed (the catch: its profile prints flat)
+        s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90)
+    elif flip == "side-":                              # the other x face on the bed (the dock pod: the face against A)
+        s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -90)
+    elif flip == "flat_y":                             # a y face on the bed (the catch clip)
+        s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 90)
+    elif flip:
         s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
     bb = s.BoundingBox()
     s = s.translate(cq.Vector(-(bb.xmin + bb.xmax) / 2, -(bb.ymin + bb.ymax) / 2, -bb.zmin))
@@ -126,6 +135,9 @@ def slice_placed(name, m):
         m.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [0, 0, 1]))
     b = m.bounds
     PX, PY = (14.0, 18.5) if b[1][1] - b[0][1] < 235.0 else (12.2, 16.0)   # board V19: A is 233.4 tall and its facet 18.5 (was 22): moved off the wipe corner (x + y of the facet 51.0 against the corner's 46)
+    if b[1][0] - b[0][0] > 240.0:      # wing mount (6 Dec): the shoulder-screw pads make A 242.6 wide; centred in x. The pads are far from the faceted corner,
+        PX = (256.0 - (b[1][0] - b[0][0])) / 2   # so the corner test is the facet's: (12.5 - PX) + (28 - PY) < 18.5 with the 5.5 mm pad offset. The g-code count below proves it
+
     m.apply_translation([PX - b[0][0], PY - b[0][1], -b[0][2]])
     p = STL / f"{name}_placed.stl"
     m.export(p)

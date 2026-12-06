@@ -26,13 +26,16 @@
   }
  },
  "printed_cm3": {
-  "A_base": 275.6,
-  "A_lid": 105.7,
+  "A_base": 274.5,
+  "A_lid": 106.0,
   "A_gasket": 1.8,
-  "wing_L_base": 141.2,
+  "wing_L_base": 135.2,
   "wing_L_lid": 17.0,
-  "wing_R_base": 141.2,
+  "wing_R_base": 135.2,
   "wing_R_lid": 17.0,
+  "catch": 0.3,
+  "catch_clip": 0.3,
+  "dock_pod": 4.6,
   "latch_plate": 63.5,
   "stand": 199.3
  },
@@ -55,7 +58,7 @@
   {
    "name": "A base is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 275.6 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 274.5 cm3"
   },
   {
    "name": "Geologic DOME logo engraved in the kickstand plate",
@@ -80,7 +83,7 @@
   {
    "name": "A lid is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 105.7 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 106.0 cm3"
   },
   {
    "name": "A gasket is one valid solid",
@@ -315,7 +318,7 @@
   {
    "name": "wing base is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 141.2 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 135.2 cm3"
   },
   {
    "name": "wing lid is one valid solid",
@@ -323,7 +326,7 @@
    "value": "1 solid(s), 0.00 mm3 dropped, 17.0 cm3"
   },
   {
-   "name": "wing: the dock target's leads have an open path to the pack (five probes along it are in air)",
+   "name": "wing: the dock target's leads have an open path to the pack (7 probes along it are in air)",
    "ok": true,
    "value": "0.00 mm3 of plastic in the probes"
   },
@@ -343,6 +346,61 @@
    "value": "0.64 of 0.64 mm3 of a probe in the wall"
   },
   {
+   "name": "wing: goes on 6 mm out and 12 mm low, slides up 12 mm: clear of A, the shoulder screws and the dock's spring half at 7 steps and at home",
+   "ok": true,
+   "value": "home 0.00 mm3"
+  },
+  {
+   "name": "wing home: both shanks sit at their slot ends (0.3 mm further up runs into them), the heads hold it on (0.4 mm off A runs into them), the slots hold it in depth (0.5 mm either way runs into them)",
+   "ok": true,
+   "value": "{\"stop_mm3\": [1.58, 1.58], \"pull_off_mm3\": [3.8, 3.8], \"depth_mm3\": [4.55, 5.72]}"
+  },
+  {
+   "name": "wing catch: the slider and its clip fit; the slider moves freely engaged and pushed 8 mm back; at home its nose sits over the lower head (0.6 mm down the wing runs into it); pushed back it clears the head along the whole slide",
+   "ok": true,
+   "value": "in the wing: 0.00 mm3, nose on the head when pulled down: 2.08 mm3, retracted along the slide: 0.00 mm3"
+  },
+  {
+   "name": "dock at home: the target's rim is 0.2 mm short of the spring half (the slot ends are the stop, the connector carries no load); the spring half's boss sits in the target's recess",
+   "ok": true,
+   "value": "gap 0.20 mm"
+  },
+  {
+   "name": "side cover is one valid solid",
+   "ok": true,
+   "value": "1 solid(s), 0.00 mm3 dropped, 76.0 cm3"
+  },
+  {
+   "name": "side cover has no closed void (one shell)",
+   "ok": true,
+   "value": "1 shell(s)"
+  },
+  {
+   "name": "side cover: goes on 6 mm out and 12 mm low, slides up 12 mm: clear of A, the shoulder screws and the dock's spring half at 7 steps and at home",
+   "ok": true,
+   "value": "home 0.00 mm3"
+  },
+  {
+   "name": "side cover home: both shanks sit at their slot ends (0.3 mm further up runs into them), the heads hold it on (0.4 mm off A runs into them), the slots hold it in depth (0.5 mm either way runs into them)",
+   "ok": true,
+   "value": "{\"stop_mm3\": [1.58, 1.58], \"pull_off_mm3\": [3.8, 3.8], \"depth_mm3\": [4.55, 5.72]}"
+  },
+  {
+   "name": "side cover catch: the slider and its clip fit; the slider moves freely engaged and pushed 8 mm back; at home its nose sits over the lower head (0.6 mm down the wing runs into it); pushed back it clears the head along the whole slide",
+   "ok": true,
+   "value": "in the side cover: 0.00 mm3, nose on the head when pulled down: 2.08 mm3, retracted along the slide: 0.00 mm3"
+  },
+  {
+   "name": "side cover: the dock's pins sit in a closed recess, nothing touches them",
+   "ok": true,
+   "value": "0.00 mm3"
+  },
+  {
+   "name": "side covers: A used alone is this wide over its strap bars",
+   "ok": true,
+   "value": "{\"A_alone_wide\": 280.2, \"cover_cm3\": 76.0}"
+  },
+  {
    "name": "wing clear of A when home",
    "ok": true,
    "value": "0.00 mm3"
@@ -353,9 +411,9 @@
    "value": "{\"mass_kg\": 5.39, \"com_from_wing_corner_mm\": 70.2, \"base_mm\": 327.8, \"foot_reaction_N\": 11.3, \"hinge_torque_total_Nm\": 1.84, \"hinge_rating_Nm_each\": 1.6, \"hinge_safety\": 1.74, \"tip_margin_back_mm\": 257.6, \"tip_margin_front_mm\": 70.2}"
   },
   {
-   "name": "wing hold (hand statics): hanging on a tree the two tongues carry it in shear at under 1 MPa; lying flat the pull at the tongues exceeds the connector magnets, so the lock screw is REQUIRED in the field",
+   "name": "wing hold (hand statics, bearing only; FEA S5/S8 cover the walls): A and the dish hanging from the wings, the 200 N strap and a 50 N knock on one head stay under the ASA's yield by a factor of 3 or more; no screw to fit, the connector carries nothing",
    "ok": true,
-   "value": "{\"wing_kg\": 1.02, \"hanging_shear_MPa_on_two_tongues\": 0.18, \"pull_off_at_the_tongues_N_when_lying_flat\": 15.6, \"magnet_hold_N\": 4.5}"
+   "value": "{\"hang_N_per_shank\": 8.2, \"hang_MPa\": 0.3, \"strap_N_per_shank\": 100.0, \"strap_MPa\": 3.64, \"knock_N_per_head\": 50.0, \"knock_MPa\": 1.83, \"asa_yield_MPa\": 32.0, \"sf\": 8.8}"
   },
   {
    "name": "A on its own on the kickstand (no wings): usable dish angle, hinges hold with a factor of 1.5 or more, centre of mass 25 mm or more inside both supports",
@@ -398,6 +456,31 @@
    "value": "0.00 mm3, gap 1.44 mm"
   },
   {
+   "name": "wing, 12 mm low, 6 out vs the dish STEP: no interference",
+   "ok": true,
+   "value": "0.00 mm3, gap 2.76 mm"
+  },
+  {
+   "name": "wing, 12 mm low vs the dish STEP: no interference",
+   "ok": true,
+   "value": "0.00 mm3, gap 0.99 mm"
+  },
+  {
+   "name": "wing, half way up vs the dish STEP: no interference",
+   "ok": true,
+   "value": "0.00 mm3, gap 0.99 mm"
+  },
+  {
+   "name": "side cover, home vs the dish STEP: no interference",
+   "ok": true,
+   "value": "0.00 mm3, gap 0.94 mm"
+  },
+  {
+   "name": "side cover, 12 mm low vs the dish STEP: no interference",
+   "ok": true,
+   "value": "0.00 mm3, gap 1.12 mm"
+  },
+  {
    "name": "solar: the mated MC4 cable connectors and their first 60 mm of cable clear the dish and the right wing",
    "ok": true,
    "value": "0.00 mm3"
@@ -418,16 +501,6 @@
    "value": "0.00 mm3"
   },
   {
-   "name": "side cover screws: M3 x 8 into blind inserts in A's wall, clear of the dock, the board and every part",
-   "ok": true,
-   "value": "0.00 mm3 against parts"
-  },
-  {
-   "name": "side cover (A used alone): seats on A's side, its tongues in the wing's slots, clear of the dock's pins",
-   "ok": true,
-   "value": "0.00 mm3; 14 g in ASA if solid"
-  },
-  {
    "name": "Starlink plugs clear of A",
    "ok": true,
    "value": "0.00 mm3"
@@ -435,7 +508,7 @@
   {
    "name": "print audit: every printed part fits the P1P bed (256 x 256 x 256, 3 mm margin each side)",
    "ok": true,
-   "value": "{\"sizes_mm\": {\"A_base\": [49.8, 231.6, 233.4], \"A_lid\": [2.0, 231.3, 231.6], \"A_gasket\": [0.6, 231.3, 231.6], \"wing_L_base\": [70.3, 91.4, 154.0], \"wing_L_lid\": [1.6, 73.3, 147.6], \"wing_R_base\": [70.3, 91.4, 154.0], \"wing_R_lid\": [1.6, 73.3, 147.6], \"latch_plate\": [4.2, 160.1, 227.0], \"stand\": [10.0, 200.3, 230.4]}, \"too_big\": {}, \"petg_g_solid_upper_bound\": {\"A_base\": 350.0, \"wing_L_base\": 179.0, \"wing_L_lid\": 22.0, \"wing_R_base\": 179.0, \"wing_R_lid\": 22.0, \"latch_plate\": 81.0, \"stand\": 253.0}, \"total_g_upper_bound\": 1086.0}"
+   "value": "{\"sizes_mm\": {\"A_base\": [49.8, 233.4, 242.6], \"A_lid\": [2.0, 231.3, 231.6], \"A_gasket\": [0.6, 231.3, 231.6], \"wing_L_base\": [70.3, 83.8, 154.0], \"wing_L_lid\": [1.6, 73.3, 147.6], \"wing_R_base\": [70.3, 83.8, 154.0], \"wing_R_lid\": [1.6, 73.3, 147.6], \"catch\": [3.4, 11.6, 21.9], \"catch_clip\": [2.0, 9.4, 21.5], \"dock_pod\": [12.6, 25.0, 43.6], \"latch_plate\": [4.2, 160.1, 227.0], \"stand\": [10.0, 200.3, 230.4]}, \"too_big\": {}, \"petg_g_solid_upper_bound\": {\"A_base\": 349.0, \"wing_L_base\": 172.0, \"wing_L_lid\": 22.0, \"wing_R_base\": 172.0, \"wing_R_lid\": 22.0, \"catch\": 0.0, \"catch_clip\": 0.0, \"dock_pod\": 6.0, \"latch_plate\": 81.0, \"stand\": 253.0}, \"total_g_upper_bound\": 1077.0}"
   }
  ],
  "board_v19": {

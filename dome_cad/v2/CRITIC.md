@@ -18,10 +18,11 @@ still needs a printed coupon.
 | S2 | Kickstand rail | the hinge's larger slip torque (2.7 N m per hinge) at the rail root | SF 2.0 |
 | S3 | Hinge bosses on A's top wall | the same torque prying the fixed leaf: pull on its two M4 inserts | SF 2.0 |
 | S4 | Tether loop | 500 N on the web between the two holes (about 10 times the kit's weight, a drop taken up by a cord) | SF 1.5 |
-| S5 | Wing tongues | 50 N hand press on the wing's outer edge, both directions, tongues held | SF 1.5 |
+| S5 | Wing on its shoulder screws (from 6 Dec; was: wing tongues) | 50 N hand press on the wing's outer face, both directions, the wing held at its two keyhole slots | SF 1.5 |
 | S6 | Side knock on the open kickstand | 20 N sideways at the foot | SF 1.5 |
 | S7 | Strap bar on a wing | 200 N from the strap, toward the tree (a 5.4 kg kit held by friction needs about 130 N) | SF 1.5 |
-| S7b | Strap bar on a side cover (A used alone) | the same 200 N; cover held at its two screws, sliding on A's wall | SF 1.5 |
+| S7b | Strap bar on a side cover (A used alone) | the same 200 N; cover held at its two keyhole slots (from 6 Dec; was: at its two screws) | SF 1.5 |
+| S8 | A's shoulder-screw pad (from 6 Dec) | half the strap's 200 N toward the tree and 10 N of hang on the insert's bore; 50 mm of A's base held at its cut faces | SF 1.5 |
 
 S7 and S7b were added on 1 Dec after the independent review pointed out that a strap round the whole kit would cross the dish's face.
 S3's load model was changed once, with the reason in `kit_fea.py`: the hinge's moment as a whole goes into the aluminium lid the leaf is screwed
@@ -39,7 +40,7 @@ through; S3 tests the pull-out of the two inserts from the printed boss with the
 | G6 | Each printed part is one valid solid | all |
 | G7 | Leads have a path | the wing's dock target to its pack cavity is open air (probes) |
 | G8 | No closed voids | every printed part has one shell |
-| G9 | Positive lock | every wing and side cover is held by at least one screw, not by magnets or a click |
+| G9 | Positive lock | every wing and side cover is held by steel in bearing that no pull can undo, not by magnets or a snap that a pull can override. Changed 6 Dec (was: "by at least one screw, not by magnets or a click"), reason: Adi chose slide and click; every pull off, up or sideways is taken by the shoulder screws' heads and shanks, and the one free direction (sliding back down) is blocked by the catch's nose bearing square on a steel head, which the load cannot push aside; only its tab releases it. Tested in kit.py ("catch" checks) |
 | G10 | Cables can be fitted | every cable either passes its opening with its plug on, or is stated as made up after threading |
 
 ## P. Printing

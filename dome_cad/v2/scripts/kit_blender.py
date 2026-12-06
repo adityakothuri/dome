@@ -70,6 +70,9 @@ M = dict(shell=mat("graphite", (0.022, 0.024, 0.028), 0.48), wing=mat("titanium 
          grey=mat("ferrite", (0.09, 0.09, 0.10), 0.55), glow=mat("light ring", (0.3, 0.7, 1.0), 0.3, emit=(0.25, 0.65, 1.0)),
          dish=mat("dish", (0.70, 0.70, 0.69), 0.4), red=mat("red lead", (0.55, 0.02, 0.02), 0.45), pad=mat("gap pad", (0.55, 0.30, 0.38), 0.7))
 
+if os.environ.get("WING_BLACK"):                          # Adi, 6 Dec: B packs (wings) in the same black as A
+    M["wing"] = mat("wing black", (0.020, 0.022, 0.026), 0.46)
+TAG = os.environ.get("TAG", "")
 objs = {}
 for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAME != "kit" else []):
     bpy.ops.wm.stl_import(filepath=str(f), global_scale=0.001)
@@ -147,6 +150,10 @@ def group(k):
         return "cover"
     if k == "stand" or n.startswith("standpart"):
         return "stand"
+    if k in ("catch", "catch_clip") or n.startswith(("L_catch", "L_mx_dock_gasket")):
+        return "wingL"
+    if k in ("catch_R", "catch_clip_R") or n.startswith(("R_catch", "R_mx_dock_gasket")):
+        return "wingR"
     if k.startswith("wing_L") or n.startswith(("L_mx_target", "L_mx_pads", "L_lfh")):
         return "wingL"
     if k.startswith("wing_R") or n.startswith(("R_mx_target", "R_mx_pads", "R_lfh")):
@@ -184,7 +191,7 @@ def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None, show=()):
         cam.data.ortho_scale = ortho
     cam.data.lens = lens
     cam.data.clip_start, cam.data.clip_end = 0.01, 20
-    sc.render.filepath = str(OUT / f"{NAME}_{name}.png")
+    sc.render.filepath = str(OUT / f"{NAME}{TAG}_{name}.png")
     bpy.ops.render.render(write_still=True)
     print("wrote", sc.render.filepath)
 
@@ -204,4 +211,6 @@ shot("13_A_alone_stand", (-0.75, -0.20, -0.75), (0, -0.05, -0.12), 70, hide=("st
 shot("14_A_alone_side", (-0.80, -0.05, -0.30), (0, -0.07, -0.03), 85, hide=("wingL", "wingR"), show=("cover",))
 shot("15_A_alone_left", (0.80, 0.02, -0.30), (0.10, -0.03, -0.03), 85, hide=("wingL", "wingR"), show=("cover",))
 shot("10_stand_open", (-0.75, -0.20, -0.75), (0, -0.05, -0.12), 70, hide=("stand",), show=("pose",))
+shot("16_wing_mount", (0.46, -0.40, -0.36), (0.125, -0.12, -0.035), 55, move=dict(wingL=(70, -12, 0)))
+shot("17_wing_mount_side", (0.60, -0.10, -0.03), (0.12, -0.12, -0.03), 75, move=dict(wingL=(70, -12, 0)))
 shot("11_cables", (-0.10, -0.38, -0.62), (0, -0.07, -0.03), 85, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))

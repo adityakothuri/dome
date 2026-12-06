@@ -162,18 +162,46 @@ def S4():
     return _run("S4", step, st, 1.5)
 
 
+YS, DS = (-182.0, -64.0), 30.0                       # wing_mount.py: shoulder screws (A frame) and their depth
+ZS = -DS - 6.46                                       # the screws' axis height in the exported (dish) frame
+
+
+def _slots(fs):
+    """Faces of the two keyhole slots the shoulder screws' shanks bear on: both sides and the closed end (the stop)."""
+    sides = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] is not None and abs(abs(f["n"][2]) - 1) < 1e-3 and 121.4 < f["c"][0] < 127.3
+             and abs(abs(f["c"][2] - ZS) - 2.7) < 0.05 and any(YS[i] - 0.5 < f["c"][1] < YS[i] + 15.5 for i in (0, 1))]
+    ends = [f["ref"] for f in fs if f["type"] == "cylinder" and 121.4 < f["c"][0] < 127.3 and f["area"] < 60 and any(YS[i] - 3.0 < f["c"][1] < YS[i] + 0.1 for i in (0, 1))]
+    return sides, ends
+
+
 def S5(sign=-1):
-    """Wing tongues: 50 N hand press on the wing's outer face (toward the tree for sign -1), tongues held."""
+    """Wing on its two shoulder screws (slide-and-click, 6 Dec): 50 N hand press on the wing's outer face (toward the tree for sign -1);
+    the shanks hold it at the slot sides and slot ends."""
     w = load("wing_L_base")
-    bb = w.BoundingBox()
     step = save("S5_wing", w)
     fs = F.faces(step)
-    xin = bb.xmin
-    tong = [f["ref"] for f in fs if f["type"] == "plane" and f["c"][0] < xin + 5.5 and f["n"] is not None and abs(f["n"][2]) > 0.99 and f["area"] > 20]
+    sides, ends = _slots(fs)
     outer = [f for f in fs if f["type"] == "plane" and f["n"] == (1, 0, 0) and f["area"] > 1500]
-    assert len(tong) >= 4 and outer, (len(tong), len(outer))
-    st = {"material": ASA, "fixtures": [{"faces": tong, "type": "fixed"}], "loads": [{"faces": [outer[0]["ref"]], "type": "force", "vector_N": [0, 0, sign * 50.0]}], "margin": 2, "mesh": {"size_mm": 5.0}}
-    return _run("S5" if sign < 0 else "S5b", step, st, 1.5, dict(tongue_faces=len(tong)))
+    assert len(sides) >= 4 and len(ends) >= 2 and outer, (len(sides), len(ends), len(outer))
+    st = {"material": ASA, "fixtures": [{"faces": sides + ends, "type": "fixed"}], "loads": [{"faces": [outer[0]["ref"]], "type": "force", "vector_N": [0, 0, sign * 50.0]}], "margin": 2, "mesh": {"size_mm": 4.0}}
+    return _run("S5" if sign < 0 else "S5b", step, st, 1.5, dict(slot_faces=len(sides) + len(ends)))
+
+
+def S8():
+    """A's lower shoulder-screw pad: half the strap's 200 N toward the tree and a quarter of A + dish hanging (10 N up) on the insert's
+    bore; a 50 mm stretch of A's base round it, held at its cut faces."""
+    b_ = load("A_base")
+    bb = b_.BoundingBox()
+    x0, y0, y1 = 100.0, YS[0] - 25.0, YS[0] + 25.0
+    m = b_.intersect(box(x0, bb.xmax + 1, max(y0, bb.ymin + 0.01), y1, bb.zmin - 1, bb.zmax + 1))
+    m = max(m.Solids(), key=lambda q: q.Volume())
+    step = save("S8_pad", m)
+    fs = F.faces(step)
+    bore = [f for f in fs if f["type"] == "cylinder" and 113.5 < f["c"][0] < 121.5 and abs(f["c"][1] - YS[0]) < 1.0 and f["area"] > 50]
+    hold = _cut_planes(fs, [(0, x0), (1, y1)] + ([(1, y0)] if y0 > bb.ymin + 0.01 else []))
+    assert bore and len(hold) >= 2, (len(bore), len(hold))
+    st = {"material": ASA, "fixtures": [{"faces": hold, "type": "fixed"}], "loads": [{"faces": [f["ref"] for f in bore], "type": "force", "vector_N": [0, 10.0, -100.0]}], "margin": 2, "mesh": {"size_mm": 2.0}}
+    return _run("S8", step, st, 1.5)
 
 
 def S6():
@@ -213,20 +241,20 @@ def S7():
 
 
 def S7b():
-    """Strap bar on the side cover (A used alone): 200 N toward the tree. The cover is held at its two M3 screw holes; its inner face slides on A's wall."""
+    """Strap bar on the side cover (A used alone): 200 N toward the tree. The cover hangs on A's two shoulder screws (slide-and-click,
+    6 Dec): held at its slot sides and slot ends."""
     w = load("cover_L")
     bb = w.BoundingBox()
     step = save("S7b_cover", w)
     fs = F.faces(step)
-    hole = [f["ref"] for f in fs if f["type"] == "cylinder" and f["area"] < 40 and any(abs(f["c"][1] - y) < 0.5 for y in (-112.5, -69.0)) and f["c"][0] < 118.5]
-    inner = sorted([f for f in fs if f["type"] == "plane" and f["n"] == (-1, 0, 0) and abs(f["c"][0] - 115.8) < 0.05], key=lambda f: -f["area"])[:1]
+    sides, ends = _slots(fs)
     barf = sorted([f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and f["c"][0] > bb.xmax - 4.5 and 50 < f["area"] < 200], key=lambda f: -f["c"][2])[:1]
-    assert len(hole) >= 2 and inner and barf, (len(hole), len(inner), len(barf))
-    st = {"material": ASA, "fixtures": [{"faces": hole, "type": "fixed"}, {"faces": [inner[0]["ref"]], "type": "roller"}], "loads": [{"faces": [barf[0]["ref"]], "type": "force", "vector_N": [0, 0, -200.0]}], "margin": 2, "mesh": {"size_mm": 2.5}}
+    assert len(sides) >= 4 and len(ends) >= 2 and barf, (len(sides), len(ends), len(barf))
+    st = {"material": ASA, "fixtures": [{"faces": sides + ends, "type": "fixed"}], "loads": [{"faces": [barf[0]["ref"]], "type": "force", "vector_N": [0, 0, -200.0]}], "margin": 2, "mesh": {"size_mm": 2.5}}
     return _run("S7b", step, st, 1.5)
 
 
-CASES = {"S1": S1, "S2": S2, "S2_holes_only": lambda: S2(False), "S3": S3, "S4": S4, "S5": S5, "S5b": lambda: S5(1), "S6": S6, "S7": S7, "S7b": S7b}
+CASES = {"S1": S1, "S2": S2, "S2_holes_only": lambda: S2(False), "S3": S3, "S4": S4, "S5": S5, "S5b": lambda: S5(1), "S6": S6, "S7": S7, "S7b": S7b, "S8": S8}
 
 
 def main(names):
