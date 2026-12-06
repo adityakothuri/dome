@@ -93,7 +93,7 @@ FDM layer lines can weep. Before trusting a printed A in rain: 30 minutes under 
 
 ## 8. Not verified, in order of risk
 
-1. **Heat.** The board session estimates the box sheds about 11 W at 70 C inside and 45 C outside, and that a typical day puts 9 to 12 W into it. Its figure for Starlink and Pi together is 34 to 40 W; how much of that ends up inside A has to be measured. Thermocouple test in a closed box before any field use.
+1. **Heat.** The board session estimates the box sheds about 11 W at 70 C inside and 45 C outside, and that a typical day puts 9 to 12 W into it. Its figure for Starlink and Pi together is 34 to 40 W; how much of that ends up inside A has to be measured. Thermocouple test in a closed box before any field use: air in A, both A packs, the lid, the Pi, and one dock pod with its wing target (Maxnetic limit 80 C; one pin open at 7.4 A is about 20 K over the air). The system sim (`state/BOARD_AUDIT_2026-12-06.md`) shows this test decides how much the A packs can charge.
 2. **The board fits in CAD only.** A is built to board V19 (round 39): outline, posts, supports, plug rooms and cable keep-outs all check, with 18 mm of travel for every plug. The board itself is not routed or made. The Starlink plug (JST VHR-2N) is modelled at an assumed size, and where J2 sits on the Pi 5 is also assumed.
 3. Water tightness of printed walls and every seal.
 4. Real sizes of product 266 (no tolerance published), the USB-C part and the Pi's USB plug (no part number).
