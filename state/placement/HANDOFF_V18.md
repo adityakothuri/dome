@@ -234,3 +234,12 @@ Owner (Adi, 5 Dec 2026, verbatim): "im happy with the shape, ensure the pv in an
 
 ## Next session does first (after 38)
 Enclosure: accept outline V10, the 8 posts (S20 / S13 metal-bearing), rests (R1 moved), the Ethernet re-route; then the three routing items of 37b (CHG_VABS, CHG_TS2_LEAD, REGN detour) and the new L_conn_pi_bar detour in one generator run (it will also exercise reserve_q201_field); then an independent pcb-critic on V19.
+
+## Round 39 (5 Dec, owner: "only concern is just screw posts and stuff (refine those) ... and create a handoff for the cad agent"; D-081)
+- Posts: every symmetric alternative scored (`state/calcs/post_options_V19.md`). Only two free symmetric regions exist (the committed mid-body spot and the side edges at Yb 43.5..53.5); nothing on the top edge or the axis. Side-edge pair: push 0.498 mm, J1201 pull 1.83 mm, under the PV+ lead; six posts: push 0.501 mm. **Kept the D-080 set**; S20 / S13 get brass standoffs, the Ethernet cable takes the re-route. C132 (worst by the model) is DNP; worst fitted C116 829 ue.
+- Mounting holes: M3, 3.4 mm plated, no net, 6.0 mm pad, 7.0 mm keep-out, M3 x 6 (D-081).
+- Layout untouched (sha256 08ad3c96...3e38); checker re-run identical (43 / 48), seeds 55 / 55; no generator run.
+- `out/cad_V19/HANDOFF_TO_CAD.md` + refreshed `board_model_V19.json`, DXF, `height_grid_V19.txt` (`scripts/cad_package/make_cad_package.py`).
+
+## Next session does first (after 39)
+Enclosure acceptance of HANDOFF_TO_CAD.md section 12; owner: post set + hole spec (D-081), 16 AWG PV inner leads, a strain limit for C116; then the 37b routing items + L_conn_pi_bar detour in one generator run; then an independent pcb-critic on V19 and on the post / hole decision (artifacts only).

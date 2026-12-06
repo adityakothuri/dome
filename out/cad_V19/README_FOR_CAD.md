@@ -1,5 +1,7 @@
 # Dome A core board V19: package for the Fusion model (from the PCB session, 5 Dec 2026)
 
+**Round 39: the definitive description is `HANDOFF_TO_CAD.md` (hole spec D-081, connectors, keep-outs, height grid, heat, assembly). Where this file differs, the handoff wins.**
+
 Model the board in Fusion from these files. Everything is in the **board frame** (Xb / Yb, mm). Use the numbers as given and **do not mirror**.
 
 Board frame, as seen from the part (top) side:

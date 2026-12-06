@@ -276,3 +276,10 @@ Changed: `state/placement/outline_V10.json` (`scripts/make_outline_v10.py`), `sc
 Evidence: checker `out/V19_D89.75_check.txt` 43 PASS / 5 FAIL of 48 (37b 41 / 7; all 5 FAILs pre-existing), module checker 3 FAILs (F3, as 37b), seeds `out/V19_seeded_faults.txt` 55 / 55; flex `state/calcs/board_flex_v19.md` (pushes 0.29 mm max, lid worst 0.21, 85 N 0.41, U101 485 ue, MLCC 947 ue C132; no rest redundant); heat `state/calcs/post_heat_V10.md` (mid posts 68 / 70 C at 45 C air, 93 / 95 C at 70 C air: over ASA HDT 1.8 MPa there -> metal-bearing mid posts asked); cables `state/calcs/cable_clash_V10.md` (PV / Ethernet 27.4 mm apart, no clash; post S20 on the kitV Ethernet stand-in: re-route given); CAD package `out/cad_V19/`, render `out/V19_floorplan.png`.
 Critic: none in this round (owed: independent pcb-critic on V19 and on the heat / cable calcs, artifacts only).
 Next: enclosure acceptance of V10 + 8 posts (metal at S20 / S13) + Ethernet re-route; then the 37b routing items + L_conn_pi_bar detour in one generator run; then pcb-critic on V19.
+
+## Round 39 (5 Dec 2026): posts refined, mounting holes specified, CAD handoff (D-081)
+Target: the owner's two asks of 5 Dec ("refine" the screw posts; a handoff with every floorplan detail for the CAD agent). MEC-001, MEC-003, MEC-004, MEC-005, MEC-007, MEC-008, MEC-012, THM-001, PLC-001.
+Changed: new calc `state/calcs/post_options_V19.py` -> `post_options_V19.md` (search + sets A / B / C on the heat, plate and cable models; flex runs `board_flex_v19_{A,B,C}.*`); `scripts/cad_package/make_cad_package.py` (hole spec, connector geometry, plug rooms, height grid, panel tabs; parts from the layout); `out/cad_V19/HANDOFF_TO_CAD.md`, `board_model_V19.json`, DXF, `height_grid_V19.txt`; DECISIONS D-081. Layout and outline untouched; no requirement marked passing.
+Evidence: set A kept (push 0.287 mm; B 0.498, C 0.501); checker `out/V19_D89.75_check_r39.txt` 43 / 48 identical; seeds `out/V19_seeded_faults_r39.txt` 55 / 55.
+Critic: none this round (owed: pcb-critic on D-081 and the handoff, artifacts only).
+Next: see HANDOFF_V18 "Next session does first (after 39)".

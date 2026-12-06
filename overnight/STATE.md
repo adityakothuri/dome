@@ -1231,3 +1231,8 @@ S20 to S31 (floorplan checker) and K1 / K2 (module checker) in `scripts/pack_see
   to 9, S18 drops rest R6 AND any post within 25 mm of J1701 (V19's S15 now carries that header), S26 moves the post nearest U101 to (44.9, D-3.5). Same fault kinds.
 - Generator V19 (`scripts/floorplan_gen_v19.py`): outline V10, fiducials pinned to the owner-approved set, G_Q201 reserved before routing (not yet run). Layout repair
   `scripts/patch_v19_pvret.py` (PV_POS_G + G_Q201 back to V18 37b) after run 2; reason in HANDOFF_V18 round 38.
+
+## Rule changes for Adi to review (5 Dec, round 39: posts refined, mounting holes specified, D-081)
+- No checker row, seed or rule changed. Layout V19 untouched (checker re-run identical: 43 / 48, seeds 55 / 55).
+- New calc (read only on the layout): `state/calcs/post_options_V19.py` scores post sets on the post_heat_V10 heat method, the board_flex_v19 plate model and the cable_clash_V10 cable paths, unchanged. Its own screen rules are stricter than checker `screws` (7 mm circle for parts and outer copper, 6.5 mm from fiducials and lid blocks, tunnel walls), for the search only.
+- CAD package generator `scripts/cad_package/make_cad_package.py`: reads parts from the layout directly (no checker run), adds the mounting-hole spec, connector geometry and plug rooms, 5 mm height grid, panel tabs; DXF layers PADS and PLUG_ROOM added.
