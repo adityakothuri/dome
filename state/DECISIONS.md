@@ -684,3 +684,4 @@ Status: agent's pick on the owner's request; the post set and the hole spec go t
   - charge_sense.py, d062_calcs.py and low_voltage.py still carry 1.32 / 3.3 A and 8 V. The board's dock charge (2.85 A) stays under the real 6.6 A maximum. The 9.2 V cut-off is above the 8 V the low-voltage corner assumed, so that corner is less severe, not more.
   - The wings have no NTC, and the board charges them with no temperature sensing against the pack's 0 to 45 C charge range.
 Status: owner decision relayed by a peer session. Ratings come from the vendor page. **Adi to confirm in his words.**
+- **Correction (same day):** "the board charges them with no temperature sensing" above is wrong. Each dock already has a wing NTC input (J402 / J432, `state/calcs/wing_ntc.md`). The gap is only the NTC itself: product 266 has none, so a 10 k bead is taped to each pack (enclosure confirms the fit, no CAD change). RISKS 6 Dec is corrected.
