@@ -99,4 +99,6 @@ FDM layer lines can weep. Before trusting a printed A in rain: 30 minutes under 
 4. Real sizes of product 266 (no tolerance published), the USB-C part and the Pi's USB plug (no part number).
 5. Hinge torque against the real kit weight; all masses are estimates.
 6. Strength of the tether ears and the wing mount: FEA in CAD only (S4, S5, S7, S7b, S8); no pull test. The catch's feel (spring, ramp) needs a printed test pair before the field.
-7. The dish latch was proven on your real dish with the v41 parts; this latch plate is that part trimmed, not re-tested.
+7. A hung Pi: the Pi 5's 5 s hardware watchdog is the only recovery (board D-083, Adi, 6 Dec). It must be enabled in the field image and tested on the bench. Without it, the system sim shows a flat bank in about 4 days.
+8. The wing fuse (0251010, 10 A) has no guaranteed opening between 10 and 20 A (3 s max at 20 A). Owner question, open.
+9. The dish latch was proven on your real dish with the v41 parts; this latch plate is that part trimmed, not re-tested.
