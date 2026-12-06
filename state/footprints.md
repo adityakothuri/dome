@@ -1,6 +1,8 @@
 # Footprint and symbol library audit (dome-a-core)
 
 ## Changelog
+**2026-12-05, V8 (schematic-capture Step 0).** Library map regenerated for all 435 refs (`state/LIBRARY_V8.md`, PIN MAP check 435 / 435). Eight findings fixed in the library (section 2 "V8 audits of 5 Dec"): two CRITICAL land errors (R101 2 mohm and the four WSLP charge shunts were on the generic 2512 land), D206 had no row, TLV7022 outputs typed push-pull, BQ25756 split into 3 units with REGN as power output, P / N named polarised-capacitor symbol, BAS21 without its n.c. pin, JST GH symbols without the MP pin. New ICs TCA9517A, INA237, PAC1954 audited pad by pad: PASS.
+
 **2026-12-03, V6/V7 re-key and new parts (library worker; critic 2026-12-03_schematic_readiness H2).** Section 1 "Refs" re-keyed to the V7 intent as it stood on 3 Dec (363 refs; the netlist agent was still editing it): parts no longer in the intent read "not in V7 (V5 refs: ...)"; value-only passive rows point to `state/LIBRARY_V7.md`. New group H (V6/V7 parts) and new section 2 entries "V7 audits of 3 Dec": BTG7016A-1EPW (U1201) and LM74800 DRR (U407, U437) symbols and footprints DRAWN from the maker drawings (`scripts/gen_lib_v7.py`, symbol library `dome-a-local.kicad_sym` now in `sym-lib-table`); BAT54HT1G footprint drawn to onsemi's land (KiCad's SOD-323 lands are 0.45 wide against 0.83); J1001 43045-2001, J1201 B2PS-VH, D1201 SS54 / SMA, C1403 10TPB150ML / 7343, J201 / J301 / J321 / J401 / J431 Mini-Fit Jr and the Keystone 3557-2 holder audited: all PASS. Disagreements found: EasyEDA BTG7016A land 0.39 mm longer toward the EP and 100 % EP paste; KiCad WSON-12 3x3 EP 1.5 wide (TI DRR 1.3); KiCad SOD-323 lands narrower than onsemi's; Keystone clip-leg diagonal 1.62 mm against a 1.60 mm hole (bench check). Sections 3 and 4 below are unchanged and still carry V5 refs (history). The full V7 part-to-library map is `state/LIBRARY_V7.md`.
 
 **2026-11-30, library fix (second worker).** Every dimension used was read from the rendered datasheet page named in section 2.
@@ -563,6 +565,36 @@ All three agree with the drawing; the KiCad ones are drawn turned 180 deg from M
 
 ### Keystone 3557-2 holder (F301, F321, F401, F431): re-check (PASS, open points unchanged)
 Re-read keystone_3568.pdf p.1 (text layer of the 3557-2 block): "Mounting Detail" .530 [13.5] x .134 [3.4], ".063 [1.60] DIA. (4) PLS"; body .780 [19.8] x .265 [6.8], .290 [7.4] high, pins .110 [2.8] below; ".062 [1.57] (2) PLS"; contacts .016 (.41) brass. The footprint (4 x drill 1.60 at +/-6.75, +/-1.70) is still exactly that. New observation, not a disagreement with the drawing: a clip leg 1.57 wide and 0.41 thick has a 1.62 mm diagonal [calc], more than the 1.60 finished hole Keystone recommends. Fit a holder in a test hole (or ask JLC for 1.60 as the finished size, +0.1/-0) before the board is frozen; added to the open points (bench, with the fuse seated-height check).
+
+### V8 audits of 5 Dec 2026 (schematic-capture Step 0; `scripts/library_v8.py`, `scripts/gen_lib_v8.py`)
+Scope: every ref of the 435-part intent (V7 covered 404). Map: `state/LIBRARY_V8.md` / `.json`. `library_v8.py` now also checks the PIN MAP of every ref (intent pin -> symbol pin -> footprint pad); result 435 / 435 pass, 0 MISSING. Pad numbers below were read from the `.kicad_mod` files by `scripts/kicad_lib.py`; datasheet figures from the rendered or `pdftotext -layout` page named.
+
+**Findings (library fixed, netlist untouched):**
+| # | Ref(s) | Was (V7) | Problem | Now |
+|---|---|---|---|---|
+| L1 | R101 (WSL25122L000FEA, 2 mohm since D-069) | `Resistor_SMD:R_2512_6332Metric` (V7 keyed the row by value only) | KiCad generic land 1.225 x 3.35 with a 4.70 gap against Vishay 3.05 x 3.68 with a 1.27 gap (wsl.pdf p.2, 0.001 to 0.0049 ohm row): pads half off the terminals. CRITICAL | `dome-a-local:R_Shunt_Vishay_WSL2512_0R001-0R0049` (drawn and audited 30 Nov, section 2) |
+| L2 | R317 R337 R423 R453 (WSLP25125L000FEA) | generic 2512 | Same: Vishay WSLP2512 5 mohm land a 2.11 / b 3.68 / l 3.18 (wslp.pdf p.2; wslp25125l000fea.md 9). CRITICAL | `dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069` (pads 2.11 x 3.68 at +/-2.645: gap 3.18, = the WSLP numbers) |
+| L3 | D206 (5.0SMDJ54A/TR13) | no row (MISSING) | new unidirectional part | `Device:D_Zener` (1 K, 2 A) + `Diode_SMD:D_SMC` (pad 1 = K; band = cathode, 5.0smdj54a.md, Brightking p.1; same SMC body as D201, 5.0smdj_brightking.pdf p.2) |
+| L4 | U102 U104 (TLV7022) | import types OUTA / OUTB `output` | ERC flags the intended wire-OR of pins 1 and 7 (A1_CHG_EN / A2_CHG_EN) as output-to-output (seen on the 5 Dec throwaway); TLV7022 is open-drain (tlv7022.md, p.1) | `dome-a-local:TLV7022_OD`: same pins, OUTA / OUTB `open_collector`, 2 units |
+| L5 | U101 (BQ25756) | one 37-pin unit | cannot be drawn over the three charger sheets; REGN typed passive although it is the internal 5 V LDO output (bq25756.md row 24, p.4), so every IC on CHG_REGN raises "power pin not driven" | `dome-a-local:BQ25756_3U`: units A input sense / B power stage / C output sense + control; pins copied from the audited import and compared by script (37 = 37); REGN `power_out` |
+| L6 | 13 polarised capacitors (C101 to C107, C160, C127, C128, C137, C138, C1403) | `Device:C_Polarized` (unnamed pins) | intent names the pins P / N; the netlist export carries no function name, so `netlist_diff.py` could not match them | `dome-a-local:C_Polarized_PN` (pin 1 P = pad 1 +, pin 2 N); footprints unchanged (pad 1 = + checked 30 Nov / 3 Dec) |
+| L7 | D203 D402 D432 (BAS21) | `Diode:BAS21` | its pin 2 (type no_connect) is exported as a third function `NC`, so the part is not read by its A / K names | `dome-a-local:BAS21_AK`: pin 1 A, pin 3 K, no pin 2 (bas21.md: 2 = n.c.); pad 2 of SOT-23 stays unconnected |
+| L8 | J101 J102 J402 J432 J1401 J1402 J1701 (JST GH) | `Conn_01x0N_MountingPin` | the MP pin is not in the intent: ERC "pin not connected" and an EXTRA pin in the diff | `Connector_Generic:Conn_01x0N`; the footprint's MP pads have no symbol pin and stay unconnected (as the intent) |
+
+**New ICs, pad by pad:**
+| Part | Refs | Symbol pins vs datasheet | Footprint vs maker land | Verdict |
+|---|---|---|---|---|
+| TCA9517ADGKR | U106 | `Logic_LevelTranslator:TCA9517ADGK` 1 VCCA, 2 SCLA, 3 SDAA, 4 GND, 5 EN, 6 SDAB, 7 SCLB, 8 VCCB = Table 4-1 (tca9517a.pdf p.4) | `Package_SO:VSSOP-8_3x3mm_P0.65mm`: 8 pads 1.625 x 0.50, pitch 0.65, centres +/-2.1125 (rows 4.225), pin 1 top-left, counter-clockwise. TI DGK0008A land (p.23): 8 x (1.4 x 0.45), pitch 0.65, rows (4.4). KiCad pads 0.05 wider (0.15 mm between pads) and reach 0.2 mm further under the body; outer edge 2.925 vs TI 2.9. No EP | PASS (IPC nominal; deviation listed) |
+| INA237AIDGSR | U501 | `Sensor_Energy:INA237` 1 A1, 2 A0, 3 Alert, 4 SDA, 5 SCL, 6 VS, 7 GND, 8 Vbus, 9 Vin-, 10 Vin+ = Fig 5-1 / Table 5-1 (ina237.pdf p.3; ina237.md 2) | `Package_SO:TSSOP-10_3x3mm_P0.5mm`: 10 x (1.45 x 0.30), pitch 0.5, rows 4.3. TI DGS0010A land (p.43): 10 x (1.45 x 0.3), pitch 0.5, rows (4.4): 0.05 per side inward, as the INA228 audit | PASS |
+| PAC1954T-E/4MX | U502 | `Sensor_Energy:PAC1954x-x4MX` 1 SLOW, 2 VDD, 3 GND, 4 SCL, 5 SDA, 6 ADDRSEL, 7 SENSE3-, 8 SENSE3+, 9 SENSE4-, 10 SENSE4+, 11 SENSE1+, 12 SENSE1-, 13 SENSE2+, 14 SENSE2-, 15 GPIO, 16 PWRDN, 17 EP = Table 3-1 VQFN (pac195x.pdf p.17; pac1954.md 2) | `Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm`: 16 x (0.775 x 0.25) at +/-1.4625, pitch 0.5, EP 1.1 x 1.1, pin 1 top of the left column, counter-clockwise. Microchip C04-2508 land (p.86): X1 0.30 x Y1 0.80, C1 = C2 2.90 (centres +/-1.45), EP X2 / Y2 1.20 max. KiCad pads 0.05 narrower (lead 0.20 to 0.30, p.84), EP 1.1 (package EP 1.00 to 1.20) | PASS |
+| TLV7022DDFR | U102 U104 | `TLV7022_OD` 1 OUTA, 2 INA-, 3 INA+, 4 VEE, 5 INB+, 6 INB-, 7 OUTB, 8 VCC = tlv7022.md pin table (p.4) | unchanged `copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR` (30 Nov audit, group E): read back 8 x (1.252 x 0.35) at +/-1.226, pitch 0.65 | PASS |
+| LM74800QDRRRQ1 | U105 U304 U324 (new refs; U407 U437 before) | same `LM74800_DRR` symbol (3 Dec) | same DRR footprint (3 Dec) | PASS by reference |
+| NX138BKVL | Q112 to Q117 (new) | `Q_NMOS_GSD` 1 G, 2 S, 3 D = nx138bk.md pin table | `TO-236AB`: pads 1 / 2 on one side 1.9 apart, 3 opposite (nx138bk.pdf p.12 Fig 19) | PASS by reference (Q105) |
+| PMEG10010ELRX | D110 to D112 (new) | `D_Schottky` 1 K, 2 A = pmeg10010elr.md (bar = cathode = pin 1) | `Nexperia_CFP3_SOD-123W` (30 Nov, p.10) | PASS by reference |
+| 5.0SMDJ54CA / FSV12100V | D205 / D207 (new refs) | `D_TVS` 1 / 2; `D_Schottky_AAK` 1 A, 2 A, 3 K | `D_SMC`; `TO-277A` pads 1, 2 anode, 3 cathode tab (fsv12100v.pdf p.4) | PASS by reference |
+| New passives (R179 to R187, R181, R182, R203, C156 to C160, etc.) | | `Device:R` / `Device:C` | generic KiCad by the package in the intent value | PASS (generic) |
+
+All project library files load in `kicad-cli sym export svg` / `fp export svg` (copper-lcsc 30 symbols, 38 footprints; dome-a-local 7 symbols / 9 units, 14 footprints), 5 Dec.
 
 ## 3. Passive values and candidate LCSC parts
 

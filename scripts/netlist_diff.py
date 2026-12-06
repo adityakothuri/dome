@@ -9,6 +9,8 @@ Run: .venv/bin/python scripts/netlist_diff.py INTENT KICAD_NETLIST [--brief] [--
   --allow-unchecked-pads
                  exit 0 when the ONLY thing left is parts whose pad order could not be checked here (they are
                  still printed). Use it only where the footprint audit (ground truth 20.2) is on file.
+  --refs SPEC    compare only these refs (comma list, or a sheet name of state/schematic/sheet_assignment.yaml):
+                 for per-sheet checks during capture. Nets are still compared by name, pin by pin.
   --values       accepted and ignored: values and the fitted state are ALWAYS compared (critic 2026-12-02
                  fallbacks H3; they used to be behind this switch).
 Prints, and exits 1 on any of them:
@@ -101,6 +103,7 @@ def main():
     ap.add_argument("--brief", action="store_true")
     ap.add_argument("--allow-unchecked-pads", action="store_true")
     ap.add_argument("--values", action="store_true", help="ignored: always on")
+    ap.add_argument("--refs", help="comma list of refs, or a sheet name in state/schematic/sheet_assignment.yaml")
     a = ap.parse_args()
     icomps, ipins, errs = intent_pins(a.intent)
     kcomps, _, _, kpins, kerrs, _, _ = load_kicad(a.kicad_netlist)
@@ -115,6 +118,15 @@ def main():
     if errs or kerrs:
         print("RESULT: FAIL (an input could not be read cleanly)")
         return 1
+    if a.refs:
+        asg = pathlib.Path(__file__).resolve().parent.parent / "state" / "schematic" / "sheet_assignment.yaml"
+        sheets = (yaml.safe_load(asg.read_text()) or {}).get("sheets", {}) if asg.exists() else {}
+        keep = set(sheets[a.refs]["refs"]) if a.refs in sheets else {r.strip() for r in a.refs.split(",") if r.strip()}
+        icomps = {r: c for r, c in icomps.items() if r in keep}
+        kcomps = {r: c for r, c in kcomps.items() if r in keep}
+        ipins = {p: n for p, n in ipins.items() if p.split(".")[0] in keep}
+        kpins = {p: n for p, n in kpins.items() if p.split(".")[0] in keep}
+        print(f"restricted to {len(keep)} refs ({a.refs})")
     out = []
     for ref in sorted(set(icomps) - set(kcomps)):
         out.append(f"MISSING part {ref}: in the intent, not in the schematic")
@@ -152,8 +164,11 @@ def main():
     for ref in sorted(set(icomps) & set(kcomps)):
         if bool(icomps[ref].get("dnp")) != bool(kcomps[ref].get("dnp")):
             out.append(f"DNP {ref}: intent {'not fitted' if icomps[ref].get('dnp') else 'fitted'}, schematic {'not fitted' if kcomps[ref].get('dnp') else 'fitted'}")
-        iv, kv = norm(icomps[ref].get("value")), norm(kcomps[ref].get("value"))
-        if iv != kv:
+        # an empty intent value means "the part number" (sch_gen.py writes the MPN as Value); with no part either
+        # (bare test pads) there is nothing to compare and KiCad keeps its library value
+        iv = norm(icomps[ref].get("value")) or norm(icomps[ref].get("part"))
+        kv = norm(kcomps[ref].get("value"))
+        if iv and iv != kv:
             out.append(f"VALUE {ref}: intent '{iv}', schematic '{kv}'")
     pads, unchecked = pad_lines(icomps, kcomps, nodes)
     out += pads

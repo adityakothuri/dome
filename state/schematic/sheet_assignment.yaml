@@ -1,0 +1,986 @@
+generated_by: scripts/sheet_assign.py (do not edit; edit the SHEETS table in the script)
+max_symbols: 40
+rails_as_power_symbols:
+- GND
+- PV_POS
+- CHG_REGN
+- CHG_BUS
+- BAT_BANK
+- VBAT_SYS
+- +5V_PI
+- PI_3V3
+sheets:
+  02_power_tree:
+    title: 'Power tree: every rail, source to load'
+    page: 2
+    symbols: 0
+    refs: []
+    units: []
+    rails: []
+    global: {}
+    local: []
+  03_pv_input:
+    title: PV input and protection (B2)
+    page: 3
+    symbols: 16
+    refs:
+    - J201
+    - F201
+    - D201
+    - D204
+    - Q201
+    - R201
+    - R202
+    - D202
+    - D203
+    - R203
+    - TP201
+    - TP202
+    - D205
+    - D206
+    - D207
+    - TP203
+    units: []
+    rails:
+    - GND
+    - PV_POS
+    global: {}
+    local:
+    - PV_CONN_P
+    - PV_NEG
+    - PV_Q_D
+    - PV_Q_G
+  04_charger_input:
+    title: Charger input sense, ACUV / ACOV, input bulk (B1, U101 unit A)
+    page: 4
+    symbols: 27
+    refs:
+    - U101
+    - R101
+    - R182
+    - R103
+    - R104
+    - R107
+    - R108
+    - R109
+    - C113
+    - C114
+    - C115
+    - C116
+    - C117
+    - D110
+    - D111
+    - D112
+    - C101
+    - C102
+    - C103
+    - C104
+    - C105
+    - C106
+    - C107
+    - C160
+    - R139
+    - C136
+    - TP101
+    units:
+    - ref: U101
+      unit: 1
+    rails:
+    - GND
+    - PV_POS
+    global:
+      CHG_VIN:
+      - 05_charger_bridge
+    local:
+    - CHG_ACN
+    - CHG_ACOV
+    - CHG_ACP
+    - CHG_ACUV
+    - CHG_VACP
+    - CHG_VIN_DAMP
+  05_charger_bridge:
+    title: 'Charger power stage: 4-switch buck-boost (B1, U101 unit B)'
+    page: 5
+    symbols: 40
+    refs:
+    - U101
+    - Q101
+    - Q102
+    - Q103
+    - Q104
+    - L101
+    - C108
+    - C109
+    - C110
+    - C111
+    - C156
+    - C157
+    - C158
+    - C159
+    - C112
+    - D101
+    - D102
+    - D103
+    - D104
+    - R127
+    - R128
+    - R129
+    - R130
+    - R131
+    - R132
+    - R133
+    - R134
+    - R135
+    - R136
+    - C118
+    - C119
+    - C120
+    - C121
+    - C132
+    - C133
+    - TP102
+    - TP103
+    - TP105
+    - TP107
+    - TP110
+    units:
+    - ref: U101
+      unit: 2
+    rails:
+    - CHG_REGN
+    - GND
+    global:
+      CHG_OUT:
+      - 06_charger_output
+      CHG_VIN:
+      - 04_charger_input
+    local:
+    - CHG_BST_A
+    - CHG_BTST1
+    - CHG_BTST1_C
+    - CHG_BTST2
+    - CHG_BTST2_C
+    - CHG_DRV_SUP
+    - CHG_HIDRV1
+    - CHG_HIDRV2
+    - CHG_LODRV1
+    - CHG_LODRV2
+    - CHG_Q101_G
+    - CHG_Q102_G
+    - CHG_Q103_G
+    - CHG_Q104_G
+    - CHG_SNB1
+    - CHG_SNB2
+    - CHG_SW1
+    - CHG_SW2
+  06_charger_output:
+    title: Charger output sense, FB, ILIM, FSW, CE, TS pin, I2C buffer (B1, U101 unit C)
+    page: 6
+    symbols: 40
+    refs:
+    - U101
+    - R102
+    - R105
+    - R106
+    - C129
+    - C130
+    - C131
+    - C122
+    - C123
+    - C124
+    - C125
+    - C126
+    - C127
+    - C137
+    - C128
+    - C138
+    - TP104
+    - R110
+    - R111
+    - R112
+    - R113
+    - Q105
+    - R117
+    - R138
+    - C135
+    - TP109
+    - R118
+    - JP102
+    - R142
+    - R159
+    - R122
+    - TP114
+    - R171
+    - R172
+    - TP106
+    - U106
+    - C154
+    - C155
+    - R174
+    - R175
+    units:
+    - ref: U101
+      unit: 3
+    rails:
+    - CHG_REGN
+    - GND
+    - PI_3V3
+    - VBAT_SYS
+    global:
+      CHG_BAT:
+      - 10_charge_ovp
+      CHG_ICHG:
+      - 07_charger_ichg
+      CHG_OUT:
+      - 05_charger_bridge
+      CHG_VABS:
+      - 16_pi_supply
+      I2C_A_SCL:
+      - 15_bank_monitor
+      - 16_pi_supply
+      I2C_A_SDA:
+      - 15_bank_monitor
+      - 16_pi_supply
+    local:
+    - CHG_CE_N
+    - CHG_CE_PIN
+    - CHG_FB
+    - CHG_FBG
+    - CHG_FB_SW
+    - CHG_FSW
+    - CHG_ILIM
+    - CHG_ILIM_RC
+    - CHG_SCL
+    - CHG_SDA
+    - CHG_SRN
+    - CHG_SRP
+    - CHG_TS
+  07_charger_ichg:
+    title: Charger ICHG ceiling ladder (B1)
+    page: 7
+    symbols: 25
+    refs:
+    - R181
+    - TP118
+    - R114
+    - TP108
+    - R137
+    - C134
+    - R179
+    - Q110
+    - Q111
+    - Q112
+    - Q113
+    - Q114
+    - Q115
+    - Q116
+    - Q117
+    - R183
+    - R184
+    - R185
+    - R186
+    - R187
+    - R180
+    - TP117
+    - TP119
+    - TP120
+    - TP121
+    units: []
+    rails:
+    - GND
+    global:
+      A1_CHG_EN:
+      - 08_charger_ts_a1
+      - 11_pack_a1
+      A2_CHG_EN:
+      - 09_charger_ts_a2
+      - 12_pack_a2
+      CHG_ICHG:
+      - 06_charger_output
+      ICHG_A_EN:
+      - 16_pi_supply
+      P1_CHG_EN:
+      - 13_dock_r
+      - 16_pi_supply
+      P2_CHG_EN:
+      - 14_dock_l
+      - 16_pi_supply
+    local:
+    - CHG_ICHG_A1
+    - CHG_ICHG_A2
+    - CHG_ICHG_A3
+    - CHG_ICHG_A4
+    - CHG_ICHG_D1
+    - CHG_ICHG_D2
+    - CHG_ICHG_G1
+    - CHG_ICHG_G2
+    - CHG_ICHG_G3
+    - CHG_ICHG_G4
+    - CHG_ICHG_G5
+    - CHG_ICHG_N
+    - CHG_ICHG_RC
+  08_charger_ts_a1:
+    title: 'Pack A1 NTC: charger TS input and A1 temperature window U104 (B1)'
+    page: 8
+    symbols: 23
+    refs:
+    - J101
+    - R140
+    - R141
+    - D105
+    - D106
+    - R119
+    - R120
+    - R146
+    - R147
+    - R148
+    - C144
+    - C145
+    - U104
+    - C152
+    - R166
+    - R167
+    - C150
+    - C151
+    - R176
+    - R168
+    - R169
+    - R177
+    units: []
+    rails:
+    - CHG_REGN
+    - GND
+    global:
+      A1_CHG_EN:
+      - 07_charger_ichg
+      - 11_pack_a1
+      CHG_TS_COLD:
+      - 09_charger_ts_a2
+      CHG_TS_HOT:
+      - 09_charger_ts_a2
+    local:
+    - CHG_TS1
+    - CHG_TS1_COLDF
+    - CHG_TS1_INA
+    - CHG_TS1_INB
+    - CHG_TS_LEAD
+    twin_note: 'intent asymmetry, draw it visibly: global only on 08_charger_ts_a1: -; only on 09_charger_ts_a2: -; local nets 5/6'
+  09_charger_ts_a2:
+    title: 'Pack A2 NTC: A2 temperature window U102 (B1)'
+    page: 9
+    symbols: 19
+    refs:
+    - J102
+    - R151
+    - R149
+    - D108
+    - D109
+    - R144
+    - R145
+    - R154
+    - U102
+    - C139
+    - R150
+    - R155
+    - C142
+    - C143
+    - R158
+    - R156
+    - R157
+    - R178
+    units: []
+    rails:
+    - CHG_REGN
+    - GND
+    global:
+      A2_CHG_EN:
+      - 07_charger_ichg
+      - 12_pack_a2
+      CHG_TS_COLD:
+      - 08_charger_ts_a1
+      CHG_TS_HOT:
+      - 08_charger_ts_a1
+    local:
+    - CHG_TS2
+    - CHG_TS2_INA
+    - CHG_TS2_INB
+    - CHG_TS2_LEAD
+    - CHG_TS2_MID
+    - CHG_TS_COLDF
+    twin_note: 'intent asymmetry, draw it visibly: global only on 08_charger_ts_a1: -; only on 09_charger_ts_a2: -; local nets 5/6'
+  10_charge_ovp:
+    title: Charger output link and over-voltage barrier U105, CHG_BUS (B1)
+    page: 10
+    symbols: 20
+    refs:
+    - JP101
+    - TP111
+    - TP116
+    - U105
+    - Q108
+    - Q109
+    - C147
+    - C148
+    - C149
+    - C153
+    - R164
+    - R165
+    - R173
+    - TP115
+    - D107
+    - R143
+    - TP113
+    - TP112
+    - JP103
+    - JP104
+    units: []
+    rails:
+    - CHG_BUS
+    - GND
+    - VBAT_SYS
+    global:
+      CHG_BAT:
+      - 06_charger_output
+      PK_A1:
+      - 11_pack_a1
+    local:
+    - CHG_LINK
+    - CHG_OVP_CAP
+    - CHG_OVP_DG
+    - CHG_OVP_EN
+    - CHG_OVP_HG
+    - CHG_OVP_MID
+    - CHG_OVP_OV
+    - CHG_OVP_SW
+  11_pack_a1:
+    title: 'Pack A1 port: fuse, crowbar, discharge pair, charge switch, shunt (B3)'
+    page: 11
+    symbols: 25
+    refs:
+    - J301
+    - F301
+    - D306
+    - Q305
+    - U302
+    - C306
+    - R314
+    - TP308
+    - Q306
+    - U303
+    - C307
+    - R315
+    - TP309
+    - Q307
+    - Q308
+    - U304
+    - C308
+    - C312
+    - TP310
+    - C309
+    - C310
+    - C311
+    - TP307
+    - JP302
+    - R317
+    units: []
+    rails:
+    - BAT_BANK
+    - CHG_BUS
+    - GND
+    global:
+      A1_CHG_EN:
+      - 07_charger_ichg
+      - 08_charger_ts_a1
+      A1_CHG_IN:
+      - 15_bank_monitor
+      PK_A1:
+      - 10_charge_ovp
+    local:
+    - A1_DC_CAP
+    - A1_DC_G
+    - A1_DC_HG
+    - A1_DC_MID
+    - A1_DDA_EN
+    - A1_DDA_G
+    - A1_DDA_VCAP
+    - A1_DDB_EN
+    - A1_DDB_G
+    - A1_DDB_VCAP
+    - BATA1_P
+    twin_note: 'intent asymmetry, draw it visibly: global only on 11_pack_a1: [''PK_A1'']; only on 12_pack_a2: -; local nets 11/12'
+  12_pack_a2:
+    title: Pack A2 port (twin of sheet 11) (B3)
+    page: 12
+    symbols: 25
+    refs:
+    - J321
+    - F321
+    - D326
+    - Q325
+    - U322
+    - C326
+    - R334
+    - TP328
+    - Q326
+    - U323
+    - C327
+    - R335
+    - TP329
+    - Q327
+    - Q328
+    - U324
+    - C328
+    - C332
+    - TP330
+    - C329
+    - C330
+    - C331
+    - TP327
+    - JP322
+    - R337
+    units: []
+    rails:
+    - BAT_BANK
+    - CHG_BUS
+    - GND
+    global:
+      A2_CHG_EN:
+      - 07_charger_ichg
+      - 09_charger_ts_a2
+      A2_CHG_IN:
+      - 15_bank_monitor
+    local:
+    - A2_DC_CAP
+    - A2_DC_G
+    - A2_DC_HG
+    - A2_DC_MID
+    - A2_DDA_EN
+    - A2_DDA_G
+    - A2_DDA_VCAP
+    - A2_DDB_EN
+    - A2_DDB_G
+    - A2_DDB_VCAP
+    - BATA2_P
+    - PK_A2
+    twin_note: 'intent asymmetry, draw it visibly: global only on 11_pack_a1: [''PK_A1'']; only on 12_pack_a2: -; local nets 11/12'
+  13_dock_r:
+    title: 'Dock R (port 1): fuse, crowbar, discharge pair, charge switch, shunt, wing NTC (B4)'
+    page: 13
+    symbols: 36
+    refs:
+    - J401
+    - D401
+    - F401
+    - TP401
+    - Q403
+    - U405
+    - C410
+    - R421
+    - TP405
+    - Q404
+    - U406
+    - C411
+    - R422
+    - TP406
+    - Q405
+    - Q408
+    - U407
+    - C412
+    - C416
+    - R429
+    - R430
+    - TP407
+    - C413
+    - C414
+    - C415
+    - TP404
+    - JP401
+    - R423
+    - J402
+    - R416
+    - R417
+    - R418
+    - R419
+    - R420
+    - D402
+    - C409
+    units: []
+    rails:
+    - BAT_BANK
+    - CHG_BUS
+    - GND
+    - PI_3V3
+    global:
+      P1_CHG_EN:
+      - 07_charger_ichg
+      - 16_pi_supply
+      P1_CHG_IN:
+      - 15_bank_monitor
+      P1_NTC_ADC:
+      - 15_bank_monitor
+    local:
+    - P1_CHG_ENP
+    - P1_DC_CAP
+    - P1_DC_G
+    - P1_DC_HG
+    - P1_DC_MID
+    - P1_DDA_EN
+    - P1_DDA_G
+    - P1_DDA_VCAP
+    - P1_DDB_EN
+    - P1_DDB_G
+    - P1_DDB_VCAP
+    - P1_NTC
+    - P1_NTC_M
+    - P1_NTC_RTN
+    - P1_PK
+    - P1_PORT
+  14_dock_l:
+    title: Dock L (port 2, twin of sheet 13) (B4)
+    page: 14
+    symbols: 36
+    refs:
+    - J431
+    - D431
+    - F431
+    - TP431
+    - Q433
+    - U435
+    - C440
+    - R451
+    - TP435
+    - Q434
+    - U436
+    - C441
+    - R452
+    - TP436
+    - Q435
+    - Q438
+    - U437
+    - C442
+    - C446
+    - R459
+    - R460
+    - TP437
+    - C443
+    - C444
+    - C445
+    - TP434
+    - JP431
+    - R453
+    - J432
+    - R446
+    - R447
+    - R448
+    - R449
+    - R450
+    - D432
+    - C439
+    units: []
+    rails:
+    - BAT_BANK
+    - CHG_BUS
+    - GND
+    - PI_3V3
+    global:
+      P2_CHG_EN:
+      - 07_charger_ichg
+      - 16_pi_supply
+      P2_CHG_IN:
+      - 15_bank_monitor
+      P2_NTC_ADC:
+      - 15_bank_monitor
+    local:
+    - P2_CHG_ENP
+    - P2_DC_CAP
+    - P2_DC_G
+    - P2_DC_HG
+    - P2_DC_MID
+    - P2_DDA_EN
+    - P2_DDA_G
+    - P2_DDA_VCAP
+    - P2_DDB_EN
+    - P2_DDB_G
+    - P2_DDB_VCAP
+    - P2_NTC
+    - P2_NTC_M
+    - P2_NTC_RTN
+    - P2_PK
+    - P2_PORT
+  15_bank_monitor:
+    title: Battery bank bus, shunt R501, monitors INA237 / PAC1954 / ADS1115 (B3, B4)
+    page: 15
+    symbols: 14
+    refs:
+    - D301
+    - TP302
+    - TP305
+    - R501
+    - U501
+    - R502
+    - R503
+    - C501
+    - C502
+    - TP501
+    - U502
+    - C507
+    - U465
+    - C469
+    units: []
+    rails:
+    - BAT_BANK
+    - CHG_BUS
+    - GND
+    - PI_3V3
+    - VBAT_SYS
+    global:
+      A1_CHG_IN:
+      - 11_pack_a1
+      A2_CHG_IN:
+      - 12_pack_a2
+      I2C_A_SCL:
+      - 06_charger_output
+      - 16_pi_supply
+      I2C_A_SDA:
+      - 06_charger_output
+      - 16_pi_supply
+      P1_CHG_IN:
+      - 13_dock_r
+      P1_NTC_ADC:
+      - 13_dock_r
+      P2_CHG_IN:
+      - 14_dock_l
+      P2_NTC_ADC:
+      - 14_dock_l
+      SL_IMON:
+      - 17_starlink
+    local:
+    - HUB_INN
+    - HUB_INP
+  16_pi_supply:
+    title: Pi 5 V buck, ideal diode, Pi harness J1001 (B10)
+    page: 16
+    symbols: 40
+    refs:
+    - U1001
+    - R1001
+    - R1002
+    - R1020
+    - R1003
+    - R1004
+    - R1005
+    - C1001
+    - L1001
+    - C1002
+    - C1003
+    - C1004
+    - C1007
+    - C1008
+    - C1009
+    - C1015
+    - C1016
+    - C1010
+    - C1011
+    - R1006
+    - C1012
+    - R1007
+    - R1023
+    - C1018
+    - JP1001
+    - R1022
+    - R1008
+    - TP1004
+    - U1002
+    - Q1001
+    - C1013
+    - JP1002
+    - C1017
+    - C1005
+    - C1006
+    - J1001
+    - TP1001
+    - TP1002
+    - TP1003
+    - TP1005
+    units: []
+    rails:
+    - +5V_PI
+    - GND
+    - PI_3V3
+    - VBAT_SYS
+    global:
+      AM_EN:
+      - 18_audiomoth_ui
+      BTN_LED:
+      - 18_audiomoth_ui
+      CHG_VABS:
+      - 06_charger_output
+      I2C_A_SCL:
+      - 06_charger_output
+      - 15_bank_monitor
+      I2C_A_SDA:
+      - 06_charger_output
+      - 15_bank_monitor
+      ICHG_A_EN:
+      - 07_charger_ichg
+      P1_CHG_EN:
+      - 07_charger_ichg
+      - 13_dock_r
+      P2_CHG_EN:
+      - 07_charger_ichg
+      - 14_dock_l
+      PWRBTN_A:
+      - 18_audiomoth_ui
+      PWRBTN_B:
+      - 18_audiomoth_ui
+      SL_SW_EN:
+      - 17_starlink
+    local:
+    - PI_5V_ANODE
+    - PI_5V_BUCK
+    - PI_5V_EN
+    - PI_5V_PG
+    - PI_BOOT
+    - PI_BOOT_C
+    - PI_FB
+    - PI_FB_MID
+    - PI_FB_TOP
+    - PI_FF
+    - PI_FORCE
+    - PI_MODE
+    - PI_OR_GATE
+    - PI_OR_VCAP
+    - PI_SS
+    - PI_SW
+  17_starlink:
+    title: Starlink output switch BTG7016A on VBAT_SYS (B12)
+    page: 17
+    symbols: 30
+    refs:
+    - U1201
+    - R1204
+    - R1205
+    - R1206
+    - C1201
+    - C1202
+    - C1203
+    - R1207
+    - R1208
+    - C1204
+    - R1212
+    - R1211
+    - R1201
+    - R1202
+    - D1205
+    - C1212
+    - R1213
+    - D1202
+    - D1201
+    - JP1201
+    - TP1201
+    - TP1203
+    - TP1204
+    - TP1205
+    - TP1202
+    - C1209
+    - R1229
+    - C1211
+    - D1204
+    - J1201
+    units: []
+    rails:
+    - GND
+    - PI_3V3
+    - VBAT_SYS
+    global:
+      SL_IMON:
+      - 15_bank_monitor
+      SL_SW_EN:
+      - 16_pi_supply
+    local:
+    - SL_DAMP
+    - SL_DENP
+    - SL_DEN_HOLD
+    - SL_DGND
+    - SL_I2T
+    - SL_IN
+    - SL_IS
+    - SL_OCT
+    - SL_OUT
+    - SL_VIN
+  18_audiomoth_ui:
+    title: AudioMoth USB power switch and panel button / LED (B14, B17)
+    page: 18
+    symbols: 23
+    refs:
+    - U1401
+    - C1401
+    - C1402
+    - R1401
+    - R1402
+    - C1403
+    - C1404
+    - R1404
+    - D1401
+    - J1401
+    - J1402
+    - TP1401
+    - TP1402
+    - TP1403
+    - J1701
+    - R1701
+    - R1702
+    - Q1701
+    - R1703
+    - D1701
+    - D1702
+    - D1703
+    - D1704
+    units: []
+    rails:
+    - +5V_PI
+    - GND
+    - PI_3V3
+    global:
+      AM_EN:
+      - 16_pi_supply
+      BTN_LED:
+      - 16_pi_supply
+      PWRBTN_A:
+      - 16_pi_supply
+      PWRBTN_B:
+      - 16_pi_supply
+    local:
+    - AM_DM
+    - AM_DP
+    - AM_ILIM
+    - AM_PI_VBUS
+    - AM_VBUS
+    - UI_LED_A
+    - UI_LED_D
+    - UI_LED_K
+rail_drivers:
+  CHG_REGN:
+  - U101.24
+pwr_flag_needed:
+  GND:
+    sheet: 11_pack_a1
+    at: 'J301.1, pack A1 negative: the battery return is the ground reference'
+  PV_POS:
+    sheet: 03_pv_input
+    at: 'F201.2: the PV rail enters from J201 through F201'
+  CHG_BUS:
+    sheet: 10_charge_ovp
+    at: 'Q109 S / U105 OUT: the charger rail leaves the OV barrier'
+  BAT_BANK:
+    sheet: 15_bank_monitor
+    at: 'R501.1 / D301: the bank bus fed by the discharge pairs of sheets 11 to 14'
+  VBAT_SYS:
+    sheet: 15_bank_monitor
+    at: 'R501.2: the system rail leaves the bank shunt'
+  +5V_PI:
+    sheet: 16_pi_supply
+    at: 'Q1001 D / U1002 CATHODE: the Pi rail leaves the ideal diode'
+  PI_3V3:
+    sheet: 16_pi_supply
+    at: 'J1001.11: the Pi''s own 3.3 V enters on the harness'

@@ -16,12 +16,26 @@ Full schemas: `state/tools_raw.json` (from `scripts/copper_call.py list`). Long 
 - `checkpoint` snapshots design files in `.copper/snapshots`. Use before risky batches; git is still the record.
 - KiCad IPC API is disabled: Copper edits **closed files only**. Do not have the project open in KiCad while tools run (hard rule 8).
 - KiCad 10.0.8 is available; 10.0.7 is installed and passes Copper's doctor. Not upgrading mid-project.
-- **This session's access path:** the plugin was installed mid-session, so tools are called through `scripts/copper_call.py call <tool> '<json>'`. Each call starts a fresh server, so there is no 'active project': always pass `project='/Users/sandhyakothuri/dome-a-pcb/kicad/dome-a-core'`. A session started after install gets the tools natively.
+- **Sheets and units: see "Hierarchical sheets, units and labels" below (5 Dec).** The R-003 deviation stands: no hierarchical pins; inter-sheet nets are global labels named exactly like the net.
+- **Earlier access path (28 Nov):** the plugin was installed mid-session, so tools are called through `scripts/copper_call.py call <tool> '<json>'`. Each call starts a fresh server, so there is no 'active project': always pass `project='/Users/sandhyakothuri/dome-a-pcb/kicad/dome-a-core'`. A session started after install gets the tools natively.
+
+## Hierarchical sheets, units and labels (tested 5 Dec 2026 on throwaway copies, Copper native tools, KiCad 10.0.7)
+
+- **Copper cannot create a sub-sheet.** `sch_apply(sheet='x.kicad_sch')` on a sheet not in the hierarchy returns `SHEET_NOT_FOUND`. `scripts/sch_sheets.py PROJECT_DIR` creates the 17 sub-sheet files of `state/schematic/sheets.yaml`, adds their sheet symbols to the root (root = page 1 = the block diagram), sets A3 and the title block on every file. Idempotent; `--titles-only` rewrites title blocks only. KiCad must be closed. After it, `sch_apply(sheet='03_pv_input.kicad_sch', ...)` works and kicad-cli ERC loads the hierarchy with 0 violations.
+- **Global labels** (`connect ... kind:'global'`) join across sheets by name: netlist net `NETX` holds pins from both sheets. **Local labels** stay on their sheet (`/t1_a/LOCAL_K` and `/t1_b/LOCAL_K` are two nets). **Power symbols** (`power` op) are global (`GND`, `PV_POS`).
+- **A power symbol is a power input:** a rail drawn with power symbols and no `power_out` pin fails ERC "power pin not driven". One `pwr_flag` per rail at its source; the list is `pwr_flag_needed` in `state/schematic/sheet_assignment.yaml` (CHG_REGN is driven by U101 REGN, typed power_out in `BQ25756_3U`).
+- **Multi-unit parts.** `place` with `unit:'all'` places every unit on one sheet (TLV7022). Copper refuses a second unit of an EXISTING reference, also on another sheet (`DUPLICATE_REF`). Method: place each unit under a placeholder ref (`U101TMPU2`, written by `sch_gen.py`), then `scripts/sch_post.py PROJECT_DIR SHEET --rename-json OPS.json` renames it to `U101`. KiCad then reads the three units on sheets 04 / 05 / 06 as one part (one `<comp>` in the netlist; ERC lists only units not yet placed: `missing_unit` / `missing_power_pin` are expected until all three sheets exist).
+- **Value:** an empty `value` makes Copper use the library default (`TestPoint`). `sch_gen.py` writes the intent value, or the part number when the value is empty. Long values (sentences) are hidden by `sch_post.py` and the MPN field shown in their place.
+- **Rotation of 2-pin symbols:** at `rot: 90` pin 1 is at the BOTTOM, at `rot: 270` at the top. Diodes have pin 1 = K: a cathode-up clamp is `rot: 270`.
+- **Project ERC settings ignore** `four_way_junction`, `single_global_label` and `footprint_filter` (`dome-a-core.kicad_pro`, KiCad defaults). Not changed (no relaxing, no tightening of rules without a decision); `sch_style_check.py` FOURWAY and the netlist diff cover the first two.
+- `kicad-cli` prints pages of Fontconfig warnings on stderr: use `2>/dev/null`. `--exit-code-violations` exits 5 when violations exist.
 
 ## kicad-cli cross-checks (run `--help` before any new flag)
 
 - `kicad-cli sch erc --format json --severity-all --exit-code-violations -o <out> <sch>`
-- `kicad-cli sch export netlist`, `kicad-cli pcb drc`, `kicad-cli pcb export step`: read `--help` first, record flags here when first used.
+- `kicad-cli sch export netlist --format kicadxml -o <out.xml> <root.kicad_sch>` (formats: kicadsexpr, kicadxml, cadstar, orcadpcb2, spice, spicemodel, pads, allegro); feed the XML to `scripts/netlist_diff.py state/intent <out.xml> --refs <sheet>`.
+- `kicad-cli sym export svg -o <dir> <lib.kicad_sym>` / `kicad-cli fp export svg -o <existing dir> <lib.pretty>`: library load check (the output folder must exist for `fp`).
+- `kicad-cli pcb drc`, `kicad-cli pcb export step`: read `--help` first, record flags here when first used.
 
 ## Copper tools
 

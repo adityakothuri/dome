@@ -283,3 +283,11 @@ Changed: new calc `state/calcs/post_options_V19.py` -> `post_options_V19.md` (se
 Evidence: set A kept (push 0.287 mm; B 0.498, C 0.501); checker `out/V19_D89.75_check_r39.txt` 43 / 48 identical; seeds `out/V19_seeded_faults_r39.txt` 55 / 55.
 Critic: none this round (owed: pcb-critic on D-081 and the handoff, artifacts only).
 Next: see HANDOFF_V18 "Next session does first (after 39)".
+
+## 5 Dec 2026: schematic-capture handoff, Step 0 done (AUD-002, AUD-007, RDB-001, RDB-002)
+Target: SCHEMATIC_GUIDE Step 0 for real, sheet plan check, the generator and the style checker, tested on throwaway copies (deleted).
+- Library V8 (`scripts/library_v8.py` -> `state/LIBRARY_V8.md` / `.json`): 435 / 435 refs, 0 MISSING, PIN MAP check (intent pin -> symbol pin -> pad) 435 / 435. Eight library findings fixed (`state/footprints.md` "V8 audits"): R101 2 mohm and R317 / R337 / R423 / R453 WSLP were on the generic 2512 land (CRITICAL, now the drawn Vishay lands); D206 had no row; TLV7022 outputs typed push-pull (ERC output-output on the wire-OR); BQ25756 split in 3 units with REGN power_out; P / N polarised-cap symbol; BAS21 without its n.c. pin; JST GH without MP pin. TCA9517A / INA237 / PAC1954 pad by pad PASS. Library files load in kicad-cli.
+- Sheet plan (`scripts/sheet_assign.py` -> `state/schematic/sheet_assignment.yaml`, `sheets.yaml`): 17 sub-sheets + root block diagram (was 15): charger 7 sheets (B1 is 190 parts), max 40 symbols, twins checked, PWR_FLAG source per rail.
+- Tools: `sch_sheets.py` (sub-sheets, A3, title blocks), `sch_gen.py` (ops), `sch_post.py` (unit rename, long values), `sch_style_check.py`, `kicad_lib.py`; `netlist_diff.py --refs` and empty-value rule. Throwaway: sheet 03 ERC 0 (Copper and kicad-cli), netlist diff IDENTICAL for its 16 refs; U101 split over 04 / 05 joins as one part. Evidence `out/sch_test_20261205/`.
+- Not done: the real placement tables (03 is a draft), drawing any sheet on the real project, sheets 01 / 02 graphics.
+- **Next session does first:** `checkpoint` + `scripts/sch_sheets.py kicad/dome-a-core` on the real project, then sheet 03 per SCHEMATIC_GUIDE 2 with its table reworked to the zones of 3.1.
