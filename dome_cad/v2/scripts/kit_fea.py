@@ -23,6 +23,7 @@ ASA = {"name": "ASA (yield across layers)", "E_MPa": 2379, "nu": 0.35, "yield_MP
 AL = {"name": "5052-H32", "E_MPa": 70300, "nu": 0.33, "yield_MPa": 193, "density_t_per_mm3": 2.68e-9}
 T_SLIP = 2.7                                         # N m, Southco E6-10-224R-50, the larger of its two slip torques
 RIM_N_PER_MM = 0.2                                   # gasket reaction: closed-cell silicone at 25 % squeeze, about 0.077 MPa on a 2.6 mm land
+HEAT_N = 85.0                                        # board V19 handoff s5: the lid's heat pads push about 25 N nominal, 85 N worst (ENCLOSURE_PAD_FORCES.md)
 PAD_MPA = 0.03                                       # pack pads: SOFT foam only (Poron 4701-30 class at 40 % squeeze); a firm sponge would be 3 times this
 load = lambda n: cq.importers.importStep(str(K / f"{n}.step")).val()
 box = lambda x0, x1, y0, y1, z0, z1: cq.Solid.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
@@ -48,22 +49,29 @@ def S1():
     for s in pads.Solids():
         b = s.BoundingBox()
         m = m.fuse(box(b.xmin, b.xmax, b.ymin, b.ymax, bb.zmax, bb.zmax + 0.2))
+    heat = [load(p.stem) for p in sorted(K.glob("ref_heatblock_*.step"))]      # V19: machined blocks bonded to the lid; the pads under them push the lid off the board
+    for s in heat:                                     # footprint patch 0.3 thick (0.2 for the pack pads) so the two kinds of patch are told apart
+        b = s.BoundingBox()
+        m = m.fuse(box(b.xmin, b.xmax, b.ymin, b.ymax, bb.zmax, bb.zmax + 0.3))
     step = save("S1_lid", m)
     fresh("S1")
     fs = F.faces(step)
     screws = [f["ref"] for f in fs if f["type"] in ("cylinder", "cone") and f["area"] > 5]
     lipf = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] is not None and f["n"][1] < -0.6 and f["n"][2] < -0.6 and abs(f["c"][1] - bb.ymin) < 3 and f["area"] > 100]
     padf = [f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and abs(f["c"][2] - (bb.zmax + 0.2)) < 0.05]
+    heatf = [f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and abs(f["c"][2] - (bb.zmax + 0.3)) < 0.05]
     rim = [f for f in fs if f["type"] == "plane" and f["n"] is not None and abs(f["n"][2]) < 0.99 and f["area"] > 20 and f["ref"] not in lipf]
     per = 2 * ((bb.xmax - bb.xmin) + (bb.ymax - bb.ymin)) - 4 * 22 * (2 - math.sqrt(2)) * 0.5
     tot = RIM_N_PER_MM * per
     arim = sum(f["area"] for f in rim)
-    assert len(screws) >= 10 and len(padf) == 4 and len(rim) >= 6 and len(lipf) == 1, (len(screws), len(padf), len(rim), len(lipf))
+    assert len(screws) >= 10 and len(padf) == 4 and len(rim) >= 6 and len(lipf) == 1 and len(heatf) == len(heat), (len(screws), len(padf), len(rim), len(lipf), len(heatf), len(heat))
     loads = [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -tot * f["area"] / arim]} for f in rim]
     loads += [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -PAD_MPA * f["area"]]} for f in padf]
+    aheat = sum(f["area"] for f in heatf)
+    loads += [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -HEAT_N * f["area"] / aheat]} for f in heatf]
     st = {"material": AL, "fixtures": [{"faces": screws + lipf, "type": "fixed"}], "loads": loads, "margin": 3, "mesh": {"size_mm": 6.0}}
     r = F.solve("S1", step, st)
-    r.update(rim_N=round(tot, 1), pads_N=round(sum(PAD_MPA * f["area"] for f in padf), 1), screws=len(screws), need="max displacement < 0.15 mm, SF >= 3")
+    r.update(rim_N=round(tot, 1), pads_N=round(sum(PAD_MPA * f["area"] for f in padf), 1), heat_pads_N=(HEAT_N if heatf else 0.0), heat_blocks=len(heatf), screws=len(screws), need="max displacement < 0.15 mm, SF >= 3")
     r["pass"] = bool(r.get("disp_mm") is not None and r["disp_mm"] < 0.15 and (r.get("sf") or 0) >= 3)
     return r
 
@@ -145,7 +153,8 @@ def S4():
     step = save("S4_tether_ear", m)
     fs = F.faces(step)
     r2 = math.sqrt(0.5)
-    hc = (115.8 - 11.0 + 4.5 * r2, bb.ymax - 11.0 + 4.5 * r2)
+    fct, hn = (18.5, 3.75) if (K / "ref_board_parts.step").exists() else (22.0, 4.5)   # board V19 build: A_FACET 18.5, hole 3.75 out (kit.py); before: 22, 4.5
+    hc = (115.8 - fct / 2 + hn * r2, bb.ymax - fct / 2 + hn * r2)
     hole = [f for f in fs if f["type"] == "cylinder" and math.hypot(f["c"][0] - hc[0], f["c"][1] - hc[1]) < 1.0]
     hold = _cut_planes(fs, [(0, x0), (1, y0)])
     assert hole and len(hold) >= 2, (len(hole), len(hold), hc)

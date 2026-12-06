@@ -1,5 +1,5 @@
 """Audit of the board's place in Dome A (kitV), from the STEP parts kit.py wrote. Run: .venv/bin/python v2/scripts/board_audit.py
-Writes v2/pcb_envelope/board_envelope_v5.json: outline, screw posts, what is under and over the board, driver access, plug travel.
+Writes v2/pcb_envelope/board_envelope_v6.json (board V19; v5 was round 25) and board_outline_v6.step: outline, screw posts, what is under and over the board, driver access, plug travel.
 Frames: STEP parts are in the dish frame (z toward the sky face; A's lid is at -z). Board frame: Xb = x + 87, Yb = y + 54.5,
 heights in mm above the board's top face. CAD only: nothing here has been built or measured."""
 import json
@@ -7,10 +7,17 @@ from pathlib import Path
 
 import cadquery as cq
 
+import board_layout as BLY
+
 V2 = Path(__file__).resolve().parents[1]
 KIT = V2 / "out" / "step" / "kitV"
 V = cq.Vector
 man = json.loads((KIT / "manifest.json").read_text())
+CHK = json.loads((V2 / "state" / "kitV_checks.json").read_text())
+LAY = (CHK.get("layout") or {}).get("file")
+BL = BLY.load(LAY) if LAY else None
+if not (BL and BL.get("outline")):
+    raise SystemExit("kitV was not built from a V19 layout file (kit.py --V --layout=...): nothing to audit for v6")
 P = {k: cq.importers.importStep(str(KIT / f"{k}.step")).val() for k in man if not k.startswith("pose_")}
 brd = P["ref_board"]
 bb = brd.BoundingBox()
@@ -40,7 +47,7 @@ outer = top_face.outerWire()
 pts = [(XB(v.X), YB(v.Y)) for v in outer.Vertices()]
 cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
 area = round(top_face.Area(), 0)
-out = dict(status="FINAL 3 Dec 2026: rebuilt to the PCB session's FINAL_HANDOFF (round 25, band depth 95, posts S1..S14, rests R1..R3, final headers). Changes only by a request to the enclosure session. CAD only, nothing built", frame="Xb = enclosure x + 87, Yb = enclosure y + 54.5; Xb 0 = right end seen from behind the dish, Yb 0 = the band's lower edge (toward the packs); heights above the board's top face",
+out = dict(status=f"V19 5 Dec 2026: rebuilt to the PCB session's HANDOFF_TO_CAD.md (round 39): outline {BL['outline_name']}, D {BL['D']}, 8 posts S13..S20 (S20 / S13 on brass), rests R1..R6. Layout {Path(BL['file']).name} sha256 {BL['sha256']}. Supersedes board_envelope_v5.json (round 25). Changes only by a request to the enclosure session. CAD only, nothing built", frame="Xb = enclosure x + 87, Yb = enclosure y + 54.5; Xb 0 = right end seen from behind the dish, Yb 0 = the band's lower edge (toward the packs); heights above the board's top face",
            board=dict(t=1.6, area_mm2=area, bbox_xb=[XB(bb.xmin), XB(bb.xmax)], bbox_yb=[YB(bb.ymin), YB(bb.ymax)], room_over=ROOM, room_under=3.5, sides="parts on the top (lid) side only"))
 # ordered outline: walk the wire's edges
 edges = outer.Edges()
@@ -78,17 +85,21 @@ out["over_board_in_part_room"] = oz
 
 # 4. screws: positions and driver access (6 mm driver shaft straight down from the open back)
 sc = []
-blockers = {k: s for k, s in P.items() if (k == "A_base" or k.startswith(("ref_m8", "ref_button", "ref_vent", "ref_mc4", "ref_pi_", "ref_nvme", "ref_A0", "ref_A1"))) and not k.endswith(("_leads", "pi_post"))}   # leads bend aside; the Pi's heat post is bonded to the lid, so it is not there while the back is open
+blockers = {k: s for k, s in P.items() if (k == "A_base" or k.startswith(("ref_m8", "ref_button", "ref_vent", "ref_mc4", "ref_pi_", "ref_nvme", "ref_A0", "ref_A1", "ref_board_parts", "ref_board_headers"))) and not k.endswith(("_leads", "pi_post"))}   # V19: the board's own parts too (F301 is 4.8 mm from S13)   # leads bend aside; the Pi's heat post is bonded to the lid, so it is not there while the back is open
 for k in sorted(P):
     if k.startswith("ref_screw_brd"):
         b = P[k].BoundingBox()
         x, y = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
         shaft = cq.Solid.makeCylinder(3.0, 40.0, V(x, y, b.zmin - 0.05), V(0, 0, -1))
         hit = {n: round(vol(shaft, s), 1) for n, s in blockers.items() if vol(shaft, s) > 0.05}
-        sc.append(dict(xb=XB(x), yb=YB(y), post_d=7.0, hole="M3 clearance 3.4, keep 7 mm round it free of parts on both sides", driver_blocked_by=hit))
+        sm = min(BL["screws"], key=lambda q: (q["xb"] - XB(x)) ** 2 + (q["yb"] - YB(y)) ** 2)
+        near = min(((q["xb"] - XB(x)) ** 2 + (q["yb"] - YB(y)) ** 2) ** 0.5 for q in BL["screws"])
+        sc.append(dict(id=sm["id"] if near < 0.05 else None, xb=XB(x), yb=YB(y), post_d=7.0, hole="M3 x 6 into the post; 3.4 plated hole, no net, 6.0 pads, 7.0 keep-out (D-081)",
+                       clamp="brass hex standoff M3 5 AF x 18, male 6 into an M3 x 5.7 insert in a floor pedestal; ASA sleeve 8.6 locates it, top 3.0 under the board" if sm.get("brass_standoff_required") else "M3 x 5.7 heat-set insert in the ASA post",
+                       driver_blocked_by=hit))
 out["screw_posts"] = sc
 bad = [s for s in sc if s["driver_blocked_by"]]
-check("every board screw can be reached by a straight driver from the open back", not bad, json.dumps(bad) if bad else f"{len(sc)} screws")
+check("every board screw can be reached by a straight 6 mm driver from the open back (board parts in place)", not bad and len(sc) == len(BL["screws"]) and all(q["id"] for q in sc), json.dumps(bad) if bad else f"{len(sc)} screws, ids {[q['id'] for q in sc]}")
 
 # 5. plug travel: the six plugs on the lower edge slide in along +Yb; pull them back 6, 12 and 18 mm
 plugs = P.get("ref_cab_plugs_lower_edge")
@@ -115,15 +126,25 @@ if pp is not None:
                     hit[f"{n} at {back:.0f} mm back"] = round(v, 1)
     out["plug_travel_pi_harness"] = dict(direction="-Xb (pulled back toward the Pi)", checked_mm=[6, 12, 18], blocked_by=hit)
     check("the Pi harness plug (J1001) has 18 mm of clear travel", not hit, json.dumps(hit) if hit else "clear")
-D = round(YB(bb.ymax), 2)
+D = BL["D"]
+ko = {q["id"]: q for q in BL["keepouts"]}
+v19 = CHK.get("board_v19") or {}
+out["layout"] = dict(file=BL["file"], sha256=BL["sha256"], model=BL.get("model_file"), outline=BL["outline_name"], D=D)
+out["board"]["outline_xb_yb_polygon"] = BL["outline_xb_yb"]
+out["board"]["corner_radius"] = BL["corner_r"]
+out["rests"] = [dict(id=r["id"], xb=r["xb"], yb=r["yb"], dia=4.0, top_h=-1.6) for r in json.loads(Path(BL["file"]).read_text())["rests"]]
+out["enclosure_reply"] = v19
 out["rules"] = [
-    f"Outline: use outline_edges_xb_yb as drawn. Band Xb 0..174, Yb 0..{D}, notches in its top edge (Yb {D - 8}..{D}) for the lid and hinge bosses; a leg each side of the Pi (Xb -16..27 and 147..190, Yb -60..0); PV overhang (Xb -22..-16, Yb -10..0.5); 10 mm side strips (right: Xb -10..0, Yb 24..70; left: Xb 174..184, Yb 0.5..22 and 39.5..70; the gap is where the AudioMoth lead comes up); the band corner Xb 0..2.6, Yb 0..24 is cut away for the PV plug.",
-    "Screws and rests: the 14 posts and 3 rests in screw_posts are the PCB session's FINAL S1..S14 and R1..R3 (3 Dec). M3 into heat-set inserts; 3.4 mm holes; 7 mm circle free of parts on both sides.",
-    "Headers (FINAL_HANDOFF round 25): J201 PV mating +Yb on the right leg; J401, J1201, J301, J321, J431 on the lower edge mating -Yb, plugs slide in over the Pi (18 mm travel checked); J1001 Pi harness (Micro-Fit 20) on the left leg's inner edge mating -Xb (18 mm travel checked); GH top-entry J101, J102, J402, J432, J1701, J1401, J1402 with their leads drawn. J1201's VH plug is modelled as the Mini-Fit keep-out, 11 high (VHR-2N outline not on file).",
-    f"Part height: {ROOM} mm from the board top to the lid; keep parts to 15.5. Under the MC4 pins (Xb -10..-7.9, Yb 30..59) and the button leads keep parts under 3 mm.",
-    "Underside: nothing under the board except the posts and rests. The AudioMoth socket's strain relief is 2.1 mm under the board at Xb 171..174, Yb 27.5..33.5.",
-    f"Heat: the lid is 2 mm aluminium, {ROOM} mm above the board. The Pi has its own 17 x 17 post bonded to the lid.",
-    "Panel button: lead from J1001 to the Pi 5's J2 pads, soldered; J2's place on the Pi is assumed in the CAD.",
+    f"Outline {BL['outline_name']} as drawn (outline_xb_yb_polygon), D {D}, R {BL['corner_r']} at every vertex. Inner side walls at Xb -26.2 / 200.2 (10.2 mm from the band ends); lid side bosses 1.8 mm outside Xb -16 / 190; A's top-corner facets cut to 18.5 mm for this outline (2.2 mm to the band's top corners, 1.15 to the tab stub at (190, 79.74)).",
+    "Posts: the 8 of D-081 (S14..S19 on M3 x 5.7 inserts in ASA posts, S20 / S13 on brass standoffs to floor inserts). Every post top at the board underside; every screw reachable by a straight 6 mm driver with the board's parts in place.",
+    "Rests R1..R6 of the layout (4 mm, flat, no preload). The round-25 rest (128.34, 20.25) is gone.",
+    f"Lid: {round(ROOM, 2)} mm from the board top to the lid's inside face (tallest part 15.0). The lid carries the two stepped FET blocks and the L101 / L1001 pedestals from the layout, with gap pads.",
+    "Wall ports over the band (MC4 pair, panel button) sit 0.7 mm above the board top (no board part under them) and are fitted after the board, from outside. Nothing else of the enclosure overhangs the outline.",
+    f"Keep-outs held as the handoff gives them: {', '.join(ko)}. Ethernet runs under the band via (38, 28.5, h -21.2), {v19.get('eth_to_S20_axis_mm')} mm from S20's axis.",
+    "Underside: 3.0 mm free under the outline except the posts, rests and the AudioMoth socket's strain relief (Xb 171..174, Yb 27.5..33.5).",
     "Not verified: any real part, the board's stiffness between posts, heat. CAD only."]
-(V2 / "pcb_envelope" / "board_envelope_v5.json").write_text(json.dumps(out, indent=1))
+(V2 / "pcb_envelope" / "board_envelope_v6.json").write_text(json.dumps(out, indent=1))
+ob = cq.Solid.extrudeLinear(cq.Wire.makePolygon([V(a, b, -1.6) for a, b in BL["outline_xb_yb"]], close=True), [], V(0, 0, 1.6))
+ob = cq.Workplane(obj=ob).edges("|Z").fillet(BL["corner_r"]).val()
+cq.exporters.export(cq.Workplane(obj=ob), str(V2 / "pcb_envelope" / "board_outline_v6.step"))
 print("area", area, "room over", ROOM, "under zones", len(uz), "over zones", len(oz), "FAILS", FAILS)

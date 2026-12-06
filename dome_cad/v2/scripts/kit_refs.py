@@ -118,6 +118,26 @@ def board_u(brd, legs, d0, lid_in, hole=None, slot=None, cuts=(), hdr=None):
     return {"pcbblack__board": slab.clean(), "white__board_headers": hd}
 
 
+def board_outline_solid(poly, z0, z1, r=0.0):
+    """Prism of the board polygon (enclosure x, y), every vertical edge rounded to r (convex corners lose, concave corners gain board)."""
+    w = cq.Wire.makePolygon([V(x, y, z0) for x, y in poly], close=True)
+    s = cq.Solid.extrudeLinear(w, [], V(0, 0, z1 - z0))
+    if r > 0:
+        s = cq.Workplane(obj=s).edges("|Z").fillet(r).val()
+    return s
+
+
+def board_v19(poly, d0, r, connectors, parts, t_brd=1.6):
+    """Board V19 (outline V10, handoff 5 Dec): the polygon at R r, the 14 headers as their body boxes at their heights, and every
+    other part as its body box (board frame Xb/Yb -> x = Xb - 87, y = Yb - 54.5; heights above the board's top face)."""
+    top = d0 + t_brd
+    C = lambda b, h: box(b[0] - 87.0, b[2] - 87.0, b[1] - 54.5, b[3] - 54.5, top, top + h)
+    refs = {c["ref"] for c in connectors}
+    hd = fuse([C(c["body"], c["height_mm"]) for c in connectors])
+    pp = [C((p["xb0"], p["yb0"], p["xb1"], p["yb1"]), p["height_mm"]) for p in parts if p["ref"] not in refs and p["height_mm"] > 0.05 and p["side"] == "top"]
+    return {"pcbblack__board": board_outline_solid(poly, d0, top, r), "white__board_headers": hd, "grey__board_parts": cq.Compound.makeCompound(pp)}
+
+
 def pi_post(dy, d_base, lid_in):
     """17 x 17 aluminium post from the Pi's processor lid to A's lid (heat path)."""
     x0, y0 = -55.0, -113.5 + 14.0 + dy
@@ -263,12 +283,19 @@ def cables_u4(P):
     px = P.get("pi_dx", 0.0)                                    # the Pi's sideways move since these routes were drawn
     plug = lambda x0, x1, sb, h: box(x0, x1, yl + sb - 16.6, yl + sb + 3.0, t + 0.4, t + h)
     spans = dict(pi=(-12.5, 13.7, 5.0, 7.3), star=(15.0, 21.4, 3.5, 10.0), bat1=(22.6, 32.2, 3.5, 10.0), bat2=(33.4, 43.0, 3.5, 10.0), dockR=(44.2, 50.6, 3.5, 10.0), dockL=(51.8, 58.2, 3.5, 10.0))
-    H, HS = P.get("hdr"), P.get("hdr_small")
+    H, HS, PG = P.get("hdr"), P.get("hdr_small"), P.get("plug")
     if H:                                                       # PCB session FINAL (3 Dec): plug as wide as the courtyard less 0.4, mating at the courtyard's lower edge. The VH plug (J1201) gets
         spans = {k: (a - 87.0 + 0.2, b - 87.0 - 0.2, c, 11.0 if k == "star" else 10.0) for k, (a, b, c, d) in H.items() if k not in ("pi", "pv")}   # the Mini-Fit keep-out and 11 high (VHR-2N outline not on file: ASSUMED)
-    out["white__plugs_lower_edge"] = fuse([plug(*v) for k, v in spans.items() if not (H and k == "pi")])
+    REC = {k: 16.6 for k in spans}
+    if PG:                                                      # V19 handoff s6: mating face, receptacle length and mated height per header (body boxes, not courtyards)
+        spans = {k: (H[k][0] - 87.0 + 0.2, H[k][1] - 87.0 - 0.2, PG[k][0], PG[k][2]) for k in spans}
+        REC = {k: PG[k][1] for k in spans}
+        plug = lambda x0, x1, sb, h, rec=16.6: box(x0, x1, yl + sb - rec, yl + sb + 3.0, t + 0.4, t + h)
+        out["white__plugs_lower_edge"] = fuse([plug(*v, REC[k]) for k, v in spans.items()])
+    else:
+        out["white__plugs_lower_edge"] = fuse([plug(*v) for k, v in spans.items() if not (H and k == "pi")])
     mid = lambda k: (spans[k][0] + spans[k][1]) / 2
-    ye = lambda k: yl + spans[k][2] - 16.6                      # where the wires leave the back of each plug
+    ye = lambda k: yl + spans[k][2] - REC[k]                    # where the wires leave the back of each plug
     zp = t + 5.5
 
     def pair(pts, r=1.05, dx=1.4):
@@ -279,7 +306,8 @@ def cables_u4(P):
     pair([(-14.0, P["pack_top"] + 0.6, 40.0), (-14.0, P["pack_top"] + 4, zx), (8.0 + px, -104.0, zx), (8.0 + px, -74.5, zx), (mid("bat1"), -74.5, zp), (mid("bat1"), ye("bat1"), zp)])
     # dock cables: carrier on each side wall, under the leg, up beside the Pi, across to the header
     dy, dd = (P["dock"][0] + P["dock"][1]) / 2, P["dock"][2]
-    pair([(-(xi - 7.0), dy, dd), (-70.0, dy, 14.0), (-48.0, dy, 14.0), (-48.0, -111.0, zx), (mid("dockR"), -111.0, zx), (mid("dockR"), -98.0, zx), (mid("dockR"), ye("dockR"), zp)], r=1.3)
+    zR = max(zx, P["cross_z_R"] + 1.3) if P.get("cross_z_R") else zx      # V19: the dock R lead rises beside the Pi's own plug room (x -62.3: between the leg edge -67 and the room -59.5), crosses above its h 13.0 top
+    pair([(-(xi - 7.0), dy, dd), (-70.0, dy, 14.0), *([(-48.0, dy, 14.0), (-48.0, -111.0, zR)] if not P.get("cross_z_R") else [(-62.3, dy, 14.0), (-62.3, -111.0, 14.0), (-62.3, -111.0, zR)]), (mid("dockR"), -111.0, zR), (mid("dockR"), -98.0, zx), (mid("dockR"), ye("dockR"), zp)], r=1.3)
     pair([(xi - 7.0, dy, dd), (70.0, dy, 14.0), (56.8, dy, 14.0), (56.8, dy, zx), (mid("dockL"), -76.0, zx), (mid("dockL"), ye("dockL"), zp)], r=1.3)
     # Starlink lead: out of its plug, back under it, down past the band's lower edge, under the band into the tunnel's end wall, to the dish's DC plug
     xs = 20.5 + px                                                   # drops past the Pi's near edge in the gap between its micro HDMI and camera sockets
@@ -289,10 +317,11 @@ def cables_u4(P):
     if H:                                                       # J1001 on the left leg's inner edge, plug from -Xb: 20-circuit Micro-Fit receptacle, 16.6 long + 3 into the header
         a, b, c, d = H["pi"]
         xf, yc = a - 87.0, (c + d) / 2 - 54.5
-        out["white__plug_pi_harness"] = box(xf - 16.6, xf + 3.0, c - 54.5 + 0.5, d - 54.5 - 0.5, t + 0.4, t + 7.3)
-        out["grey__pi_harness"] = wire([(xf - 16.6, yc, t + 4.0), (xf - 20.0, yc - 12.0, 34.0 + rz), (20.0 + px, -106.0, 34.0 + rz), (20.0 + px, -110.0, 34.0 + rz)], 2.2)   # flat bundle to the Pi's 40-pin row (signals, +5 V on 2 circuits)
+        rp, hp = (PG["pi"][1], PG["pi"][2]) if PG else (16.6, 7.3)       # V19: Micro-Fit receptacle 7.65 long, mated 10.81 (handoff s6)
+        out["white__plug_pi_harness"] = box(xf - rp, xf + 3.0, c - 54.5 + 0.5, d - 54.5 - 0.5, t + 0.4, t + hp)
+        out["grey__pi_harness"] = wire([(xf - rp, yc, t + 4.0), (xf - rp - 3.4, yc - 12.0, 34.0 + rz), (20.0 + px, -106.0, 34.0 + rz), (20.0 + px, -110.0, 34.0 + rz)], 2.2)   # flat bundle to the Pi's 40-pin row (signals, +5 V on 2 circuits)
         # panel button: 26 AWG pair in the bundle, split off to the Pi 5's J2 pads and soldered. J2's place on the Pi is ASSUMED (near its USB-C end, band side)
-        gry.append(wire([(xf - 16.6, yc + 8.0, t + 3.0), (xf - 22.0, -64.0, t + 3.0), (37.0 + px + 5.0, -63.5, t - 2.6)], 0.6))
+        gry.append(wire([(xf - rp, yc + 8.0, t + 3.0), (xf - rp - 5.4, -64.0, t + 3.0), (37.0 + px + 5.0, -63.5, t - 2.6)], 0.6))
         out["grey__pi_j2_lead"] = gry.pop()
     else:
         gry.append(wire([(mid("pi") - 6, ye("pi"), t + 4.0), (mid("pi") - 6, -100.0, 34.0 + rz), (20.0 + px, -106.0, 34.0 + rz), (20.0 + px, -110.0, 34.0 + rz)], 2.2))
@@ -300,11 +329,18 @@ def cables_u4(P):
     # Ethernet: low right-angle plug in the Pi's jack (right end), cable under the band into the tunnel's right wall, to the dish's Ethernet socket
     out["black__eth_plug"] = box(-53.0 + px, -35.2 + px, -76.0, -61.5, 22.0 + rz, 35.0 + rz)
     out["black__pi_usb_plug"] = box(-53.0 + px, -35.2 + px, -112.0, -99.0, 23.0 + rz, 31.0 + rz)     # right-angle USB-A plug in the Pi's lower USB 2 socket, 17.8 long: NO part number yet (lead to the board's USB header not drawn)
-    gry.append(wire([(-50.0 + px, -62.0, 28.0 + rz), (-50.0 + px, -58.5, 19.0 + rz), (-44.0 + px, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)], 2.6))
+    if P.get("eth_route"):                                      # V19 handoff s7 ETH_UNDER_BAND: under the band via (38, 28.5, -21.2), 7.5 mm from post S20's axis, then the tunnel wall's grommet
+        eth = P["eth_route"] + [(-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)]   # ends at the grommet (x -25, y -26), then on to the dish socket as before
+    else:
+        eth = [(-50.0 + px, -62.0, 28.0 + rz), (-50.0 + px, -58.5, 19.0 + rz), (-44.0 + px, -50.0, 12.0), (-33.0, -26.0, 10.5), (-25.0, -26.0, 10.5), (-18.0, -27.0, 8.2), (-10.8, -30.0, 7.8)]
+    out["grey__eth_cable"] = wire(eth, 2.6)
+    out["_eth_points"] = eth                                    # centre line, for the post-distance check (not a solid)
     # PV pair: MC4 receptacles in the right wall to the PV plug standing on the right overhang
-    out["white__plug_pv"] = box(-99.2, -84.4, yl + 0.5, yl + 23.9, t + 0.4, t + 11.6)        # PV plug on the right leg's top edge, mating +Yb (PCB session, 1 Dec; working position)
-    red.append(wire([(-(xi - 13.5), P["port_y"][1], P["port_d"]), (-96.5, -8.0, P["port_d"]), (-95.0, yl + 27.0, t + 6.0), (-95.0, yl + 23.9, t + 6.0)], 1.3))
-    blk.append(wire([(-(xi - 13.5), P["port_y"][0], P["port_d"]), (-89.0, yl + 28.5, t + 6.0), (-89.0, yl + 23.9, t + 6.0)], 1.3))
+    pv_y0 = P.get("pv_face", 0.5)                               # V19: the plug starts at J201's mating face, Yb -7.22 (handoff s12.7), not at the notch edge
+    out["white__plug_pv"] = box(-99.2, -84.4, yl + pv_y0, yl + 23.9, t + 0.4, t + 11.6)        # PV plug on the right leg's top edge, mating +Yb
+    md = P.get("mc4_d", P["port_d"])
+    out["red__pv_lead_plus"] = wire([(-(xi - 13.5), P["port_y"][1], md), (-96.5, -8.0, md), (-95.0, yl + 27.0, t + 6.0), (-95.0, yl + 23.9, t + 6.0)], 1.3)
+    out["black__pv_lead_minus"] = wire([(-(xi - 13.5), P["port_y"][0], md), (-89.0, yl + 28.5, t + 6.0), (-89.0, yl + 23.9, t + 6.0)], 1.3)
     # AudioMoth (M8) and button leads to the board's left end
     ud = P.get("usb_d", P["port_d"])
     um = P["port_l"]["m8"]
@@ -317,8 +353,11 @@ def cables_u4(P):
         cen = {k: ((a + b) / 2 - 87.0, (c + d) / 2 - 54.5) for k, (a, b, c, d) in HS.items()}
         out["white__board_small_headers"] = fuse([box(a - 87.0, b - 87.0, c - 54.5, d - 54.5, t, t + 4.3) for a, b, c, d in HS.values()])
         top = lambda k: (cen[k][0], cen[k][1], t + 4.3 + 2.0)                     # GH plug and the lead's first 2 mm straight up
+        if PG:                                                  # V19: the GH plugs themselves, top entry, mated 7.3 high (connectors.md:374 via handoff s6)
+            out["white__gh_plugs"] = fuse([box(a - 87.0 + 0.3, b - 87.0 - 0.3, c - 54.5 + 0.3, d - 54.5 - 0.3, t + 4.3, t + 7.3) for a, b, c, d in HS.values()])
         # AudioMoth: socket's strain relief, up through the left strip's gap, over the leg to J1401
-        out["grey__am_socket_lead"] = wire([(xi - 30.0, um, ud), (89.6, um, ud), (89.6, um, t + 7.0), (cen["am_in"][0], um - 14.0, t + 7.0), top("am_in")], 2.4)
+        ax = P.get("am_riser_x", 89.6)                       # V19: up the middle of the board's AudioMoth notch (Xb 174..190 -> x 87..103)
+        out["grey__am_socket_lead"] = wire([(xi - 30.0, um, ud), (ax, um, ud), (ax, um, t + 7.0), (cen["am_in"][0], um - 14.0, t + 7.0), ((cen["am_in"][0], cen["am_in"][1], t + 7.3 + 2.4) if PG else top("am_in"))], 2.4)
         # J1402 to the Pi's USB 2 socket: across the Pi at the leads' crossing height to the right-angle USB-A plug (part number still open)
         out["grey__am_pi_usb_lead"] = wire([top("am_pi"), (cen["am_pi"][0] - 8.0, -72.0, zx + 0.8), (55.0, -103.5, zx + 0.8), (-35.0 + px, -103.5, zx + 0.8), (-47.0 + px, -104.0, zx + 0.8), (-47.0 + px, -105.5, 31.0 + rz + 1.5)], 2.0)   # along y -103.5, behind the Pi's heat post, into the top of the right-angle plug
         # panel button and its LED ring: lead from the button's back to J1701
@@ -329,7 +368,8 @@ def cables_u4(P):
         zn = zx + 1.8
         ntc.append(wire([(-10.0, P["pack_top"] + 0.6, 40.0), (-10.0, P["pack_top"] + 4, zn), (6.5 + px + 5.0, -104.0, zn), (6.5 + px + 5.0, -74.5, zn), (cen["ntcA1"][0], -70.0, t + 6.3), top("ntcA1")], 0.7))
         ntc.append(wire([(18.0, P["pack_top"] + 0.6, 40.0), (18.0, P["pack_top"] + 4, zn), (44.0, -104.0, zn), (44.0, -75.0, zn), (cen["ntcA2"][0], -68.0, t + 6.3), top("ntcA2")], 0.7))
-        ntc.append(wire([(-(xi - 7.0), dy + 4.0, dd), (-70.0, dy + 4.0, 14.0), (-50.6, dy + 4.0, 14.0), (-50.6, -114.0, zn), (-16.5, -114.0, zn), (-16.5, -98.0, zn), (-16.5, -68.0, t + 6.3), (-16.5, -55.5, t + 6.3), (cen["ntcR"][0], -52.0, t + 6.3), top("ntcR")], 0.7))
+        znR = max(zn, P["cross_z_R"] + 0.7) if P.get("cross_z_R") else zn
+        ntc.append(wire([(-(xi - 7.0), dy + 4.0, dd), (-70.0, dy + 4.0, 14.0), *([(-50.6, dy + 4.0, 14.0), (-50.6, -114.0, znR)] if not P.get("cross_z_R") else [(-66.0, dy + 4.0, 14.0), (-66.0, -114.0, 14.0), (-66.0, -114.0, znR)]), (-16.5, -114.0, znR), (-16.5, -98.0, zn), (-16.5, -68.0, t + 6.3), (-16.5, -55.5, t + 6.3), (cen["ntcR"][0], -52.0, t + 6.3), top("ntcR")], 0.7))
         ntc.append(wire([(xi - 7.0, dy + 4.0, dd), (70.0, dy + 4.0, 14.0), (53.0, dy + 4.0, 14.0), (53.0, dy + 4.0, zn), (53.0, -76.0, zn), (53.0, -66.0, t + 6.3), (cen["ntcL"][0], -52.0, t + 6.3), top("ntcL")], 0.7))
         out["grey__ntc_leads"] = fuse(ntc)
     # outside: MC4 cable connectors mated on the panel receptacles, and the first 60 mm of PV cable
@@ -338,5 +378,7 @@ def cables_u4(P):
         L = 37.1 if plug_ else 34.8
         mc += [cyl((-(ah + L - 17.0), y, P["port_d"]), (-1, 0, 0), 9.4, 62.0), cyl((-(ah + L + 45.0), y, P["port_d"]), (-1, 0, 0), 3.2, 60.0)]
     out["black__mc4_cable_connectors"] = fuse(mc)
-    out["red__leads_plus"], out["black__leads_minus"], out["grey__leads_signal"] = fuse(red), fuse(blk), fuse(gry)
+    out["red__leads_plus"], out["black__leads_minus"] = fuse(red), fuse(blk)
+    if gry:                                                     # empty once every signal lead has its own entry (V19)
+        out["grey__leads_signal"] = fuse(gry)
     return out

@@ -1,7 +1,7 @@
 {
  "size": {
   "kit_wide": 400.4,
-  "kit_tall": 238.6,
+  "kit_tall": 233.3,
   "hang": 44.6,
   "A_back": 50.83,
   "wing_back": 59.5,
@@ -14,7 +14,7 @@
    "kit_wide": 400.4
   },
   "A_wide": 231.6,
-  "board_mm2": 22184,
+  "board_mm2": 21688,
   "kit_Wh": 284,
   "tedx": {
    "kit_wide": 305.8,
@@ -26,15 +26,15 @@
   }
  },
  "printed_cm3": {
-  "A_base": 278.3,
-  "A_lid": 107.9,
+  "A_base": 275.6,
+  "A_lid": 105.7,
   "A_gasket": 1.8,
   "wing_L_base": 141.2,
   "wing_L_lid": 17.0,
   "wing_R_base": 141.2,
   "wing_R_lid": 17.0,
   "latch_plate": 63.5,
-  "stand": 201.8
+  "stand": 199.3
  },
  "checks": [
   {
@@ -45,7 +45,7 @@
   {
    "name": "tether: an ear with a 5.5 mm hole on the lid at each top corner facet, inside A's 231.6 x 237.6 outline",
    "ok": true,
-   "value": "lid reaches x 115.8, y 44.5"
+   "value": "lid reaches x 115.8, y 39.3"
   },
   {
    "name": "rails under the dish's flank lips: the v41 base's own walls, y -58 to -4",
@@ -55,7 +55,7 @@
   {
    "name": "A base is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 278.3 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 275.6 cm3"
   },
   {
    "name": "Geologic DOME logo engraved in the kickstand plate",
@@ -65,7 +65,7 @@
   {
    "name": "kickstand is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 201.8 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 199.3 cm3"
   },
   {
    "name": "kickstand folded: clear of the lid, the base and the hinges",
@@ -80,7 +80,7 @@
   {
    "name": "A lid is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 107.9 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 105.7 cm3"
   },
   {
    "name": "A gasket is one valid solid",
@@ -90,17 +90,112 @@
   {
    "name": "Pi's own plug room beside its sockets (Ethernet and USB plugs must be right-angle and fit in it)",
    "ok": true,
-   "value": "19.5 mm long, x -59.5 to -40.0; drawn plugs 17.8"
+   "value": "25.0 mm long, x -65.0 to -40.0; drawn plugs 17.8"
+  },
+  {
+   "name": "lid heat blocks from the board's file (stepped FET blocks, inductor pedestals) drawn",
+   "ok": true,
+   "value": "step_Q101_Q102, step_Q103_Q104, pedestal_L101, pedestal_L1001"
   },
   {
    "name": "desiccant: a 45 x 35 x 5 sachet has a place under the lid clear of every part, lead and the board's part room",
    "ok": true,
-   "value": "centre (-40, -78), 35 x 45 (x by y)"
+   "value": "centre (-40, -72), 45 x 35 (x by y)"
   },
   {
    "name": "the board lowers straight into A from the back: no boss, gusset or port body overhangs its outline",
    "ok": true,
    "value": "worst 0.0 mm3 over 10 lifts"
+  },
+  {
+   "name": "V19 posts and rests: the 8 posts S13..S20 and the 6 rests R1..R6 of the layout, none of kitV's 14 posts, no rest at (128.34, 20.25)",
+   "ok": true,
+   "value": "8 posts ['S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S13'], 6 rests; layout sha256 08ad3c96cdbb"
+  },
+  {
+   "name": "brass standoffs at S20 / S13 (D-081): top flush with the board underside, ASA sleeve stops 3.0 below it, M3 x 5.7 insert in a floor pedestal with 2 mm of closed floor under it",
+   "ok": true,
+   "value": "[{\"id\": \"S20\", \"top\": 0.0, \"seat_d\": 12.14, \"length\": 18.0, \"floor_solid_fraction_under_insert\": 1.0, \"asa_within_3mm_of_board\": 0.0}, {\"id\": \"S13\", \"top\": 0.0, \"seat_d\": 12.14, \"length\": 18.0, \"floor_solid_fraction_under_insert\": 1.0, \"asa_within_3mm_of_board\": 0.0}]"
+  },
+  {
+   "name": "the wall ports that overhang the board's outline are only the MC4 pair and the button, which go in from outside after the board (body through the wall, nut inside)",
+   "ok": true,
+   "value": "port_button, port_mc4neg, port_mc4pos"
+  },
+  {
+   "name": "MC4 receptacles' inner bodies and the button body clear the board's top by 0.5 mm or more (they lay 0.3 mm into it at the old port height)",
+   "ok": true,
+   "value": "{\"port_mc4neg\": 0.7, \"port_mc4pos\": 0.7, \"port_button\": 0.7}"
+  },
+  {
+   "name": "PV_PLUG_AND_LEADS: no other cable in Xb -16..2.6, Yb -7.22..60, h 0..11.6; the PV leads stay at Xb 2.6 or less",
+   "ok": true,
+   "value": "clear; PV leads reach x -87.7 (Xb -0.7)"
+  },
+  {
+   "name": "PV plug box starts at J201's mating face (Yb -7.22), not at the notch edge, and runs to Yb 23.9",
+   "ok": true,
+   "value": "Yb -7.22..23.90"
+  },
+  {
+   "name": "ETH_NOT_OVER_PV: the Ethernet cable never runs over the board at Xb < 20, Yb > 0",
+   "ok": true,
+   "value": "0.00 mm3"
+  },
+  {
+   "name": "POST_S20_CABLE: the Ethernet centre line passes 6.9 mm or more from S20's axis below the board (post sleeve r 4.3 + cable r 2.6; handoff asks 6.1)",
+   "ok": true,
+   "value": "7.50 mm (route via Xb 41.3 at h -13.7 past S20, then Yb 28.5 at h -21.2 to the grommet)"
+  },
+  {
+   "name": "PI_PLUG_ROOM (Xb 27.5..47, Yb -60..-4, h -4.7..13): no board, post or cable other than the Pi's own plugs",
+   "ok": true,
+   "value": "clear"
+  },
+  {
+   "name": "AUDIOMOTH_LEAD_NOTCH: no board, post, rest or rib in Xb 174..190, Yb 22..39.5 (from 3.5 under the board to the lid)",
+   "ok": true,
+   "value": "base 0.00 mm3, board 0.00 mm3, posts/rests []"
+  },
+  {
+   "name": "height limit 3.0 mm (under the MC4 pins (from 3.4 mm above the board)): nothing of the enclosure under it",
+   "ok": true,
+   "value": "clear"
+  },
+  {
+   "name": "height limit 3.0 mm (under the button's leads (from 3.4 mm above the board)): nothing of the enclosure under it",
+   "ok": true,
+   "value": "clear"
+  },
+  {
+   "name": "plug rooms of all 14 headers (receptacle + free wire, to the mated height; GH body + 3 mm to 7.3) clear of the enclosure, the lid's blocks and foreign cables",
+   "ok": true,
+   "value": "14 clear"
+  },
+  {
+   "name": "under the board: 3.0 mm free of everything but the posts and rests (through-hole tails 2.8; the AudioMoth strain relief at Xb 171..174, Yb 27.5..33.5 is the agreed exception)",
+   "ok": true,
+   "value": "clear"
+  },
+  {
+   "name": "panel tab stubs (20, 0.5 mm proud, ASSUMED): 1.0 mm or more from every wall and boss",
+   "ok": true,
+   "value": "1.0 mm"
+  },
+  {
+   "name": "heights: the tallest part (15.0 mm, fuse holders F301 / F321 / F401 / F431) under the lid's inside face (17.10 mm over the board top), clear of the desiccant",
+   "ok": true,
+   "value": "2.10 mm to the lid; desiccant {'desiccant': 11.1}"
+  },
+  {
+   "name": "standoff_S20 clear of A's base, gasket and lid",
+   "ok": true,
+   "value": "0.00 mm3"
+  },
+  {
+   "name": "standoff_S13 clear of A's base, gasket and lid",
+   "ok": true,
+   "value": "0.00 mm3"
   },
   {
    "name": "pi_pi_board clear of A's base, gasket and lid",
@@ -153,7 +248,32 @@
    "value": "0.00 mm3"
   },
   {
+   "name": "board_board_parts clear of A's base, gasket and lid",
+   "ok": true,
+   "value": "0.00 mm3"
+  },
+  {
    "name": "board_pi_post clear of A's base, gasket and lid",
+   "ok": true,
+   "value": "0.00 mm3"
+  },
+  {
+   "name": "heat_step_Q101_Q102 clear of A's base, gasket and lid",
+   "ok": true,
+   "value": "0.00 mm3"
+  },
+  {
+   "name": "heat_step_Q103_Q104 clear of A's base, gasket and lid",
+   "ok": true,
+   "value": "0.00 mm3"
+  },
+  {
+   "name": "heat_pedestal_L101 clear of A's base, gasket and lid",
+   "ok": true,
+   "value": "0.00 mm3"
+  },
+  {
+   "name": "heat_pedestal_L1001 clear of A's base, gasket and lid",
    "ok": true,
    "value": "0.00 mm3"
   },
@@ -185,12 +305,12 @@
   {
    "name": "leads and plugs: routed clear of the shell and of every part they do not plug into",
    "ok": true,
-   "value": "17 groups clear"
+   "value": "19 groups clear"
   },
   {
    "name": "board",
    "ok": true,
-   "value": "22184 mm2, 174 x 95.0; underside 30.14, 3.5 under, 17.1 over"
+   "value": "21688 mm2, 206.0 x 149.75 (outline V10, D 89.75, R 1.0); underside 30.14, 3.5 under, 17.10 over"
   },
   {
    "name": "wing base is one valid solid",
@@ -230,7 +350,7 @@
   {
    "name": "kickstand loads at 100 degrees (hand statics, estimated masses): two 1.6 N m hinges hold the kit with a factor of 1.5 or more, and the centre of mass sits 25 mm or more inside both supports",
    "ok": true,
-   "value": "{\"mass_kg\": 5.4, \"com_from_wing_corner_mm\": 72.5, \"base_mm\": 332.7, \"foot_reaction_N\": 11.6, \"hinge_torque_total_Nm\": 1.91, \"hinge_rating_Nm_each\": 1.6, \"hinge_safety\": 1.68, \"tip_margin_back_mm\": 260.1, \"tip_margin_front_mm\": 72.5}"
+   "value": "{\"mass_kg\": 5.39, \"com_from_wing_corner_mm\": 70.2, \"base_mm\": 327.8, \"foot_reaction_N\": 11.3, \"hinge_torque_total_Nm\": 1.84, \"hinge_rating_Nm_each\": 1.6, \"hinge_safety\": 1.74, \"tip_margin_back_mm\": 257.6, \"tip_margin_front_mm\": 70.2}"
   },
   {
    "name": "wing hold (hand statics): hanging on a tree the two tongues carry it in shear at under 1 MPa; lying flat the pull at the tongues exceeds the connector magnets, so the lock screw is REQUIRED in the field",
@@ -240,12 +360,12 @@
   {
    "name": "A on its own on the kickstand (no wings): usable dish angle, hinges hold with a factor of 1.5 or more, centre of mass 25 mm or more inside both supports",
    "ok": true,
-   "value": "{\"mass_kg\": 3.37, \"dish_to_ground_deg\": 40.2, \"hinge_safety\": 2.05, \"tip_margin_front_mm\": 94.7, \"tip_margin_back_mm\": 243.3}"
+   "value": "{\"mass_kg\": 3.36, \"dish_to_ground_deg\": 40.8, \"hinge_safety\": 2.13, \"tip_margin_front_mm\": 91.6, \"tip_margin_back_mm\": 241.7}"
   },
   {
    "name": "kickstand folded: clear of both wings; open at 100 degrees the dish stands at a usable angle (on the wings' lower back corners and the plate's foot)",
    "ok": true,
-   "value": "{\"axis_y\": 23.9, \"axis_d\": 55.83, \"open_deg\": 100.0, \"dish_to_ground_deg\": 38.8, \"foot\": [65.3, 267.8], \"stand_cm3\": 201.8, \"folded_proud_of_wings\": 0.33}"
+   "value": "{\"axis_y\": 18.65, \"axis_d\": 60.83, \"open_deg\": 100.0, \"dish_to_ground_deg\": 39.4, \"foot\": [59.1, 267.6], \"stand_cm3\": 199.3, \"folded_proud_of_wings\": 5.33, \"lid_gap\": 8.0}"
   },
   {
    "name": "screws clear of the parts they pass through",
@@ -255,7 +375,7 @@
   {
    "name": "size",
    "ok": true,
-   "value": "{\"kit_wide\": 400.4, \"kit_tall\": 238.6, \"hang\": 44.6, \"A_back\": 50.83, \"wing_back\": 59.5, \"wing\": {\"wide\": 83.8, \"tall\": 154.0, \"back\": 59.5, \"proud_of_A\": 8.67, \"front\": -10.8, \"kit_wide\": 400.4}, \"A_wide\": 231.6, \"board_mm2\": 22184, \"kit_Wh\": 284, \"tedx\": {\"kit_wide\": 305.8, \"kit_tall\": 179.6, \"hang\": 31.6, \"A_back\": 80.0, \"wing_back\": 56.9, \"kit_Wh\": 230}}"
+   "value": "{\"kit_wide\": 400.4, \"kit_tall\": 233.3, \"hang\": 44.6, \"A_back\": 50.83, \"wing_back\": 59.5, \"wing\": {\"wide\": 83.8, \"tall\": 154.0, \"back\": 59.5, \"proud_of_A\": 8.67, \"front\": -10.8, \"kit_wide\": 400.4}, \"A_wide\": 231.6, \"board_mm2\": 21688, \"kit_Wh\": 284, \"tedx\": {\"kit_wide\": 305.8, \"kit_tall\": 179.6, \"hang\": 31.6, \"A_back\": 80.0, \"wing_back\": 56.9, \"kit_Wh\": 230}}"
   },
   {
    "name": "A base, +x side vs the dish STEP: no interference",
@@ -315,7 +435,117 @@
   {
    "name": "print audit: every printed part fits the P1P bed (256 x 256 x 256, 3 mm margin each side)",
    "ok": true,
-   "value": "{\"sizes_mm\": {\"A_base\": [49.8, 231.6, 238.6], \"A_lid\": [2.0, 231.6, 236.6], \"A_gasket\": [0.6, 231.6, 236.6], \"wing_L_base\": [70.3, 91.4, 154.0], \"wing_L_lid\": [1.6, 73.3, 147.6], \"wing_R_base\": [70.3, 91.4, 154.0], \"wing_R_lid\": [1.6, 73.3, 147.6], \"latch_plate\": [4.2, 160.1, 227.0], \"stand\": [10.0, 205.5, 230.4]}, \"too_big\": {}, \"petg_g_solid_upper_bound\": {\"A_base\": 353.0, \"wing_L_base\": 179.0, \"wing_L_lid\": 22.0, \"wing_R_base\": 179.0, \"wing_R_lid\": 22.0, \"latch_plate\": 81.0, \"stand\": 256.0}, \"total_g_upper_bound\": 1092.0}"
+   "value": "{\"sizes_mm\": {\"A_base\": [49.8, 231.6, 233.4], \"A_lid\": [2.0, 231.3, 231.6], \"A_gasket\": [0.6, 231.3, 231.6], \"wing_L_base\": [70.3, 91.4, 154.0], \"wing_L_lid\": [1.6, 73.3, 147.6], \"wing_R_base\": [70.3, 91.4, 154.0], \"wing_R_lid\": [1.6, 73.3, 147.6], \"latch_plate\": [4.2, 160.1, 227.0], \"stand\": [10.0, 200.3, 230.4]}, \"too_big\": {}, \"petg_g_solid_upper_bound\": {\"A_base\": 350.0, \"wing_L_base\": 179.0, \"wing_L_lid\": 22.0, \"wing_R_base\": 179.0, \"wing_R_lid\": 22.0, \"latch_plate\": 81.0, \"stand\": 253.0}, \"total_g_upper_bound\": 1086.0}"
   }
- ]
+ ],
+ "board_v19": {
+  "standoffs": [
+   {
+    "id": "S20",
+    "top": 0.0,
+    "seat_d": 12.14,
+    "length": 18.0,
+    "floor_solid_fraction_under_insert": 1.0,
+    "asa_within_3mm_of_board": 0.0
+   },
+   {
+    "id": "S13",
+    "top": 0.0,
+    "seat_d": 12.14,
+    "length": 18.0,
+    "floor_solid_fraction_under_insert": 1.0,
+    "asa_within_3mm_of_board": 0.0
+   }
+  ],
+  "ports_fitted_after_board": [
+   "port_button",
+   "port_mc4neg",
+   "port_mc4pos"
+  ],
+  "port_bodies_to_board_mm": {
+   "port_mc4neg": 0.7,
+   "port_mc4pos": 0.7,
+   "port_button": 0.7
+  },
+  "eth_to_S20_axis_mm": 7.5,
+  "plug_rooms": {
+   "J1001": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J101": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J102": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J1201": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J1401": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J1402": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J1701": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J201": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J301": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J321": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J401": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J402": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J431": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   },
+   "J432": {
+    "enclosure": {},
+    "other_cables": {},
+    "pi_parts_report_only": {}
+   }
+  },
+  "tab_stubs_to_base_mm": 1.0,
+  "lid_room_mm": 17.1
+ },
+ "layout": {
+  "file": "/Users/sandhyakothuri/dome-a-pcb/state/placement/layout_V19_D89.75.json",
+  "sha256": "08ad3c96cdbb18f6df44b14e075770d45c4f96f513b6a5a1e7918c5c967d3e38",
+  "model": "/Users/sandhyakothuri/dome-a-pcb/out/cad_V19/board_model_V19.json"
+ }
 }

@@ -56,6 +56,7 @@ if _lf and VAR_V and not VAR_W:
     if BL["superseded"]:
         raise SystemExit(f"{_lf} is marked superseded: {BL['superseded']}")
     BRD_DEPTH = BL["D"]
+V19 = bool(BL and BL.get("outline") and BL.get("connectors"))   # board V19 (handoff 5 Dec 2026): outline polygon, headers, keep-outs and parts all read from the PCB session's files
 Y_TOP, Y_BOT = -54.5 + BRD_DEPTH + 4.0, -192.5 - (1.6 if (VAR_V and not VAR_W) else 0.0)   # V: 1.6 mm more at the bottom for the lid's hook lip (critic S1, 1 Dec)
 LIP = dict(root=1.9, land=2.3, gap=0.15)          # bottom wall 4.2 thick: the outer 1.9 carries a 45 degree lip over the lid's bevelled edge, the inner 2.3 is the gasket land
 Y_PLAT = -8.0                                    # above this line A's underside is one flat step over the dish's highest point
@@ -109,6 +110,10 @@ if VAR_V:
 GAP_ON = 6.0                                     # the wing comes on sideways: its connector nose is 3.2 long and the pins stand 2.9 out of A
 BACK_CH, WING_FACET, R_OUT = (1.0 if (VAR_V and not VAR_W) else LID_T), 34.0, 3.5   # V: 1 mm, so the 2 mm lid keeps a 1 mm square edge (a 2 mm bevel left a knife edge; critic 9)                     # R 3.5: the worst-case pack corner does not fit inside a 7 mm round
 PORT_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
+if V19:   # V10's band runs out to Xb -16 / 190 (x -103 / 103), under the inner ends of the MC4 receptacles and the button: their M12 / 12 mm
+    # bodies (r 6.0, kit_refs.mc4 / button) must clear the board top. +0.7 mm (MY figure) is what the MC4 nut (17 AF, 9.8 to a corner)
+    # leaves under the lid's inside face (0.59 mm). Was 37.44, i.e. 0.3 mm INTO the board top over Xb -16..-13.9 and 185.9..190.
+    PORT_D = max(PORT_D, BRD_D0 + 1.6 + 6.0 + 0.7)
 USB_D = 24.0                                     # AudioMoth socket centre height (V): low on the side wall, under the flat step
 PORT_Y = ((-43.0, -18.0) if VAR_W else (-22.6, 2.4) if VAR_V else (-23.6, 1.4) if VAR_U else (-26.6, -1.6))                           # right wall: the MC4 pair at its 25 mm minimum pitch, just above the wing
 PORT_L = dict(m8=-48.0, vent=-34.5, button=-20.5) if VAR_W else dict(m8=-24.0, vent=-3.5, button=9.5) if VAR_V else dict(m8=-27.5, vent=-14.5, button=-0.5)  # left wall: AudioMoth socket, vent, button
@@ -116,6 +121,8 @@ TAB_Y, TONGUE_Y = ((-80.0,) if (VAR_V and not VAR_W) else () if VAR_V else (-58.
 TAB_REACH, TAB_T = 7.0, 3.5
 LID_SCREWS = [(96.0, "top"), (-96.0, "top"), (-74.25, "top"), (55.25, "top"), (104.2, 20.0, "side"), (-104.2, 20.0, "side"), (104.2, -46.0, "side"), (-104.2, -46.0, "side"), (84.0, -108.0, "post"), (-84.0, -108.0, "post")]   # top-wall bosses at the PCB session's Xb 12.55 and 142.5
 A_FACET = 22.0                                   # plan facet on A's top corners (V)
+if V19:   # outline V10's band corners (Xb -16 / 190, Yb D-8 -> x -/+103, y 27.25) reach 0.62 mm into a 22 mm facet's inner face (x + y = 129.37).
+    A_FACET = 18.5                               # 18.5: 1.15 mm to the panel-tab stub at (190, 79.74) (0.5 proud, ASSUMED); 20 left 0.09. 2.2 mm to the R 1.0 band corner
 # kickstand (V): a plate on A's back between the two wings, on two Southco E6-10-224R-50 constant-torque hinges (the TEDx hinge, as measured 18 Nov:
 # each leaf 37.8 wide with two holes 17.8 apart, hole rows 14 from the axis, flat back, 10 mm barrel wholly on the other face, axis 5.0 above the mounting face)
 STAND = dict(hx=80.0, leaf_w=37.8, leaf_len=20.0, leaf_t=3.0, hole_dx=8.9, row=14.0, barrel_r=5.0, axis_h=5.0, t=6.0, block_t=10.0, web=10.5, plate_top=-60.0, rail_w=40.0, bottom_gap=2.0, open_deg=100.0, spacer=5.0)   # TEDx layout: plate low on A's back, a rail up each side to its hinge
@@ -152,6 +159,29 @@ HDR = dict(dockR=(71.55, 77.95, 3.0, 25.25), star=(89.75, 98.61, 4.80, 22.05), b
            pi=(151.5, 165.17, -51.5, -16.34), pv=(-12.21, 2.6, -24.75, 0.5))
 HDR_SMALL = dict(ntcA1=(99.74, 106.7, 1.0, 7.6), ntcA2=(120.59, 127.55, 1.0, 7.6), ntcR=(60.42, 67.38, 4.72, 11.32), ntcL=(152.52, 159.48, 4.97, 11.57), button=(155.0, 166.96, 79.2, 85.8),
                  am_in=(167.55, 178.25, -5.6, 1.0), am_pi=(150.75, 163.95, -5.6, 1.0))
+PLUG, BRASS, ETH_ROUTE, CONN = None, [], None, {}
+if V19:   # V19 handoff s6: every header's BODY box (not courtyard), its mating face and plug, from board_model_V19.json
+    _K = dict(J401="dockR", J1201="star", J301="bat1", J321="bat2", J431="dockL", J1001="pi", J201="pv", J101="ntcA1", J102="ntcA2", J402="ntcR", J432="ntcL", J1701="button", J1401="am_in", J1402="am_pi")
+    CONN = {c["ref"]: c for c in BL["connectors"]}
+    _bx = lambda r: (CONN[r]["body"][0], CONN[r]["body"][2], CONN[r]["body"][1], CONN[r]["body"][3])
+    HDR = {_K[r]: _bx(r) for r in ("J401", "J1201", "J301", "J321", "J431", "J1001", "J201")}
+    HDR_SMALL = {_K[r]: _bx(r) for r in ("J101", "J102", "J402", "J432", "J1701", "J1401", "J1402")}
+    # (mating face Yb or Xb, receptacle length, mated height): Mini-Fit 10.7 / 11.6 (connectors.md:138, 579), VH VHR-2N 13.3 (round 36) and its mated
+    # height NOT ON FILE (Mini-Fit's 11.6 used, ASSUMED), Micro-Fit 7.65 / 10.81 (connectors.md:293, 351); all via handoff s6
+    _rec = dict(MINIFIT=(10.7, 11.6), JSTVH=(13.3, 11.6), MICROFIT=(7.65, 10.81))
+    PLUG = {}
+    for r in ("J401", "J1201", "J301", "J321", "J431", "J1001"):
+        c = CONN[r]
+        L_, H_ = next(v for k, v in _rec.items() if c["kind"].startswith(k))
+        PLUG[_K[r]] = (c["mating_face"][1], L_, H_)
+    BRASS = [(s["x"], s["y"], s["id"]) for s in BL["screws"] if s.get("brass_standoff_required")]     # S20, S13 (D-081): clamp on brass, ASA only locates
+    # handoff s7 ETH_UNDER_BAND, board frame (Xb, Yb, h): (32, -7.5, 1.3) -> (32, -4, -7.7) -> (38, 4.5, -19.7) -> (38, 28.5, -21.2) -> grommet (62, 28.5, -21.2).
+    # Its Xb 38 leg runs into A's dish rail (the v41 flank-lip wall, free only from Xb 37.5 at Yb 24.5 to 46, z 14..27; 154 mm3 of cable in it). Kept: the start,
+    # the grommet leg along Yb 28.5 (7.5 mm from S20) and the h range; moved: the climb past S20 runs at Xb 41.3, h -13.7 (8.5 mm from S20's axis, 1.2 from the rail)
+    ETH_ROUTE = [(32.0, -7.5, 1.3), (32.0, -4.0, -7.7), (38.0, 4.5, -19.7), (41.3, 12.5, -13.7), (41.3, 24.5, -13.7), (45.0, 28.5, -18.7), (62.0, 28.5, -21.2)]
+SO = dict(len=18.0, af=5.0, male=6.0, sleeve_r=4.3, sleeve_top=-3.0, bore_af=5.2)   # brass standoff at S20 / S13: M3, 5 AF, male 6 mm into an M3 x 5.7 insert in a floor pedestal,
+# female top for the board's M3 x 6. 18 mm: a stock length that leaves the insert 3 mm of closed floor under it. ASA sleeve 8.6 round, hex bore 5.2 AF (anti-rotation while the
+# board screw is torqued), top 3.0 below the board underside (under-board room 3.5, tails 2.8): a 7.0 sleeve to 0.2 under the board (handoff) leaves a 0.45 mm wall round a hex
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
            nose_x=(19.0, 41.0), nose_y=(-3.0, 12.5), arm=(19.5, 46.0, -48.5, -42.0), relief=1.8, screws=[(51.5, -38.0), (77.0, -87.0)])
@@ -238,6 +268,136 @@ def one(s, name, pieces=1):
     junk = sum(q.Volume() for q in sol) - big.Volume()
     check(f"{name} is one valid solid", big.isValid() and junk < 3.0, f"{len(sol)} solid(s), {junk:.2f} mm3 dropped, {big.Volume() / 1000:.1f} cm3")
     return big
+
+
+def v19_checks(base, lid, gasket, brd, ports, docks, inner, cab, eth_pts, refs):
+    """Board V19 against the enclosure: the handoff's keep-outs (s7), plug rooms (s6), posts and rests (s3, s4), heights (s8), tab stubs (s2).
+    Board frame -> A: x = Xb - 87, y = Yb - 54.5, z = board top + h. Every number here is read from the PCB session's files."""
+    import math
+    tb = BRD_D0 + 1.6
+    HB = lambda r4, h0, h1: box(*BLY.rect_a(r4), tb + h0, tb + h1)
+    bs = brd["pcbblack__board"]
+    vc = BA.vol_common
+    R = {}
+    # posts and rests as the file gives them; the round-25 rest at (128.34, 20.25) must be gone
+    old_rest = (128.34 - 87.0, 20.25 - 54.5)
+    check("V19 posts and rests: the 8 posts S13..S20 and the 6 rests R1..R6 of the layout, none of kitV's 14 posts, no rest at (128.34, 20.25)",
+          len(BRD_SCREWS) == 8 and len(BRD_RESTS) == 6 and all(math.hypot(x - old_rest[0], y - old_rest[1]) > 1.0 for x, y in BRD_RESTS),
+          f"{len(BRD_SCREWS)} posts {[s['id'] for s in BL['screws']]}, {len(BRD_RESTS)} rests; layout sha256 {BL['sha256'][:12]}")
+    # brass standoffs at S20 / S13: top at the board underside, sleeve below the under-board room, 2 mm of closed floor under the insert
+    so = []
+    for x, y, sid in BRASS:
+        s = refs[f"gold__standoff_{sid}"].BoundingBox()
+        zs = BRD_D0 - SO["len"]
+        floor = vc(base, cyl((x, y, zs - 6.0 - 2.0), (0, 0, 1), 0.5, 2.0)) / (math.pi * 0.25 * 2.0)
+        sleeve = vc(base, cyl((x, y, BRD_D0 + SO["sleeve_top"] + 0.05), (0, 0, 1), SO["sleeve_r"] + 0.5, -SO["sleeve_top"] - 0.05))
+        so.append(dict(id=sid, top=round(s.zmax - BRD_D0, 3), seat_d=round(zs, 2), length=SO["len"], floor_solid_fraction_under_insert=round(floor, 2), asa_within_3mm_of_board=round(sleeve, 2)))
+    R["standoffs"] = so
+    check("brass standoffs at S20 / S13 (D-081): top flush with the board underside, ASA sleeve stops 3.0 below it, M3 x 5.7 insert in a floor pedestal with 2 mm of closed floor under it",
+          len(so) == 2 and all(abs(q["top"]) < 0.01 and q["floor_solid_fraction_under_insert"] > 0.98 and q["asa_within_3mm_of_board"] < 0.01 for q in so), json.dumps(so))
+    # wall ports that stand over the board's outline: they must be the ones that mount from outside (body through the wall, nut inside), fitted after the board
+    lifts = (0.5, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0)
+    over = sorted({k for k, s in ports.items() for dz in lifts if vc(bs.translate(V(0, 0, dz)), s) > 0.05})
+    R["ports_fitted_after_board"] = over
+    check("the wall ports that overhang the board's outline are only the MC4 pair and the button, which go in from outside after the board (body through the wall, nut inside)",
+          set(over) <= {"port_mc4neg", "port_mc4pos", "port_button"}, ", ".join(over) or "none")
+    dm = {k: round(BA.dist(ports[k], bs), 2) for k in ("port_mc4neg", "port_mc4pos", "port_button")}
+    R["port_bodies_to_board_mm"] = dm
+    check("MC4 receptacles' inner bodies and the button body clear the board's top by 0.5 mm or more (they lay 0.3 mm into it at the old port height)", min(dm.values()) >= 0.5, json.dumps(dm))
+    # cable keep-outs (handoff s7)
+    ko = {q["id"]: q for q in BL["keepouts"]}
+    pv_own = ("white__plug_pv", "red__pv_lead_plus", "black__pv_lead_minus", "black__mc4_cable_connectors")
+    q = ko["PV_PLUG_AND_LEADS"]
+    hit = {k: round(vc(HB(q["rect"], *q["h"]), s), 1) for k, s in cab.items() if k not in pv_own and vc(HB(q["rect"], *q["h"]), s) > 0.05}
+    pvl = [p for k in ("red__pv_lead_plus", "black__pv_lead_minus") for p in [cab[k].BoundingBox()]]
+    check("PV_PLUG_AND_LEADS: no other cable in Xb -16..2.6, Yb -7.22..60, h 0..11.6; the PV leads stay at Xb 2.6 or less", not hit and all(b.xmax <= 2.6 - 87.0 for b in pvl),
+          json.dumps(hit) if hit else f"clear; PV leads reach x {max(b.xmax for b in pvl):.1f} (Xb {max(b.xmax for b in pvl) + 87.0:.1f})")
+    pvp = cab["white__plug_pv"].BoundingBox()
+    check("PV plug box starts at J201's mating face (Yb -7.22), not at the notch edge, and runs to Yb 23.9", abs(pvp.ymin - (CONN["J201"]["mating_face"][1] - 54.5)) < 0.01 and abs(pvp.ymax - (23.9 - 54.5)) < 0.01, f"Yb {pvp.ymin + 54.5:.2f}..{pvp.ymax + 54.5:.2f}")
+    q = ko["ETH_NOT_OVER_PV"]
+    v = vc(HB(q["rect"], *q["h"]), cab["grey__eth_cable"])
+    check("ETH_NOT_OVER_PV: the Ethernet cable never runs over the board at Xb < 20, Yb > 0", v < 0.05, f"{v:.2f} mm3")
+    q = ko["POST_S20_CABLE"]
+    cx, cy = BLY.to_a(*q["center"])
+
+    def dmin(pts, z0, z1, n=200):
+        best = 1e9
+        for a, b in zip(pts[:-1], pts[1:]):
+            for i in range(n + 1):
+                f = i / n
+                p = [a[j] + (b[j] - a[j]) * f for j in range(3)]
+                if z0 <= p[2] <= z1:
+                    best = min(best, math.hypot(p[0] - cx, p[1] - cy))
+        return best
+    de = dmin(eth_pts, tb + q["h"][0], tb + q["h"][1])
+    need = max(q["radius"], SO["sleeve_r"] + 2.6)
+    R["eth_to_S20_axis_mm"] = round(de, 2)
+    check(f"POST_S20_CABLE: the Ethernet centre line passes {need:.1f} mm or more from S20's axis below the board (post sleeve r {SO['sleeve_r']} + cable r 2.6; handoff asks 6.1)", de >= need, f"{de:.2f} mm (route via Xb 41.3 at h -13.7 past S20, then Yb 28.5 at h -21.2 to the grommet)")
+    q = ko["PI_PLUG_ROOM"]
+    pr = HB(q["rect"], *q["h"])
+    own = ("black__eth_plug", "black__pi_usb_plug", "grey__eth_cable", "grey__am_pi_usb_lead")
+    hit = {k: round(vc(pr, s), 1) for k, s in list(cab.items()) + [("board", bs), ("A_base", base)] if k not in own and vc(pr, s) > 0.05}
+    check("PI_PLUG_ROOM (Xb 27.5..47, Yb -60..-4, h -4.7..13): no board, post or cable other than the Pi's own plugs", not hit, json.dumps(hit) if hit else "clear")
+    q = ko["AUDIOMOTH_LEAD_NOTCH"]
+    nb = HB(q["rect"], -1.6 - 3.5, q["h"][1])
+    x0, x1, y0, y1 = BLY.rect_a(q["rect"])
+    inside = [p for p in list(BRD_SCREWS) + list(BRD_RESTS) if x0 - 3.5 < p[0] < x1 + 3.5 and y0 - 3.5 < p[1] < y1 + 3.5]
+    v, vb_ = vc(nb, base), vc(HB([q["rect"][0] + 0.5, q["rect"][1] + 0.5, q["rect"][2], q["rect"][3] - 0.5], -1.6, 0.0), bs)   # 0.5 in from the notch's inside corners (R 1.0 adds board there)
+    check("AUDIOMOTH_LEAD_NOTCH: no board, post, rest or rib in Xb 174..190, Yb 22..39.5 (from 3.5 under the board to the lid)", v < 0.05 and vb_ < 0.05 and not inside, f"base {v:.2f} mm3, board {vb_:.2f} mm3, posts/rests {inside}")
+    for hl in BL["height_limits"]:
+        z = HB(hl["rect"], 0.0, hl["max_h"])
+        hit = {k: round(vc(z, s), 1) for k, s in list(cab.items()) + list(ports.items()) + [("A_base", base), ("A_lid", lid)] + [(k, s) for k, s in inner.items() if k.startswith(("heat_", "desiccant"))] if vc(z, s) > 0.05}
+        check(f"height limit {hl['max_h']} mm ({hl['what']}): nothing of the enclosure under it", not hit, json.dumps(hit) if hit else "clear")
+    # plug rooms (handoff s6): receptacle + the maker's minimum free wire from each mating face, up to the mated height; GH: body + 3 mm, to 7.3
+    encl = [("A_base", base), ("A_lid", lid), ("A_gasket", gasket)] + [(k, s) for k, s in inner.items() if k.startswith(("heat_", "desiccant", "standoff"))] + list(ports.items()) + list(docks.items())
+    foreign_ok = ("plugs_lower_edge", "leads_plus", "leads_minus", "plug_pv", "pv_lead", "plug_pi_harness", "pi_harness", "gh_plugs", "ntc_leads", "am_socket_lead", "am_pi_usb_lead", "button_lead", "pi_j2_lead")
+    rooms = {}
+    for c in BL["connectors"]:
+        h0, h1 = c["plug_room_h"]
+        h1 = 11.6 if h1 is None else h1                           # J1201 VH: mated height NOT ON FILE (handoff s6); Mini-Fit 11.6 ASSUMED
+        rz = HB(c["plug_room"], h0, h1)
+        e = {k: round(vc(rz, s), 1) for k, s in encl if vc(rz, s) > 0.05}
+        o = {k: round(vc(rz, s), 1) for k, s in cab.items() if not k.endswith(foreign_ok) and vc(rz, s) > 0.05}
+        pi_ = {k: round(vc(rz, s), 1) for k, s in inner.items() if k.startswith("pi_") and k != "pi_plug_room" and vc(rz, s) > 0.05}
+        rooms[c["ref"]] = dict(enclosure=e, other_cables=o, pi_parts_report_only=pi_)
+    R["plug_rooms"] = rooms
+    bad = {r: {k: v[k] for k in ("enclosure", "other_cables")} for r, v in rooms.items() if v["enclosure"] or v["other_cables"]}
+    check("plug rooms of all 14 headers (receptacle + free wire, to the mated height; GH body + 3 mm to 7.3) clear of the enclosure, the lid's blocks and foreign cables", not bad, json.dumps(bad) if bad else "14 clear")
+    # under the board: 3.0 mm free (TH tails 2.8) except the posts, rests and the AudioMoth socket's strain relief (handoff s8, exchange 64)
+    ub = KR.board_outline_solid(BL["outline"], BRD_D0 - 3.0, BRD_D0 - 0.01)
+    holes = KR.fuse([cyl((x, y, BRD_D0 - 5), (0, 0, 1), (SO["sleeve_r"] if (round(x, 3), round(y, 3)) in {(round(a, 3), round(b, 3)) for a, b, _ in BRASS} else 3.5) + 0.05, 6) for x, y in BRD_SCREWS] +
+                    [cyl((x, y, BRD_D0 - 5), (0, 0, 1), 2.05, 6) for x, y in BRD_RESTS])
+    exc = HB((170.5, 26.5, 174.0, 34.5), -1.6 - 3.5, -1.6)          # exchange 64 gives Xb 171..174, Yb 27.5..33.5; the modelled relief (r 4, to Xb 170.8) needs 170.5 / 26.5..34.5: ASKED of the board
+    hit = {k: round(vc(ub.cut(holes).cut(exc), s), 1) for k, s in [("A_base", base)] + list(ports.items()) + list(cab.items()) + list(docks.items()) if vc(ub.cut(holes).cut(exc), s) > 0.05}
+    check("under the board: 3.0 mm free of everything but the posts and rests (through-hole tails 2.8; the AudioMoth strain relief at Xb 171..174, Yb 27.5..33.5 is the agreed exception)", not hit, json.dumps(hit) if hit else "clear")
+    # tab stubs: 0.5 mm proud of the edge at each of the 20 panel tabs; walls and bosses 1.0 mm or more away
+    poly = BL["outline_xb_yb"]
+
+    def inside_poly(px, py):
+        c = False
+        for (ax, ay), (bx_, by_) in zip(poly, poly[1:] + poly[:1]):
+            if (ay > py) != (by_ > py) and px < ax + (py - ay) * (bx_ - ax) / (by_ - ay):
+                c = not c
+        return c
+    stubs = []
+    for tab in BL["panel_tabs"]:
+        ux, uy = tab["along"]
+        nx, ny = -uy, ux
+        if inside_poly(tab["xb"] + 0.3 * nx, tab["yb"] + 0.3 * ny):
+            nx, ny = -nx, -ny
+        w = tab["width_mm"] / 2
+        pts = [(tab["xb"] + ux * a + nx * b, tab["yb"] + uy * a + ny * b) for a, b in ((-w, 0), (w, 0), (w, 0.5), (-w, 0.5))]
+        stubs.append(KR.board_outline_solid([BLY.to_a(*p) for p in pts], BRD_D0, tb))
+    ds = round(BA.dist(cq.Compound.makeCompound(stubs), base), 2)
+    R["tab_stubs_to_base_mm"] = ds
+    check("panel tab stubs (20, 0.5 mm proud, ASSUMED): 1.0 mm or more from every wall and boss", ds >= 1.0, f"{ds} mm")
+    # heights (handoff s8): tallest part 15.0 (fuse holders) against the lid's inside face; parts against the lid's heat blocks and pads
+    tall = max(p["height_mm"] for p in BL["parts"])
+    R["lid_room_mm"] = round(A_IN - tb, 2)
+    hb = {k: round(BA.dist(brd["grey__board_parts"], s), 2) for k, s in inner.items() if k.startswith(("desiccant",))}
+    check(f"heights: the tallest part ({tall} mm, fuse holders F301 / F321 / F401 / F431) under the lid's inside face ({A_IN - tb:.2f} mm over the board top), clear of the desiccant", tall < A_IN - tb and all(v > 0.0 for v in hb.values()),
+          f"{A_IN - tb - tall:.2f} mm to the lid; desiccant {hb}")
+    globals()["V19_REPORT"] = R
 
 
 def main():
@@ -409,9 +569,18 @@ def main():
         over_tunnel = abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and y > PV.TUNNEL["y0"] - WALL - 2.5
         z0 = PV.TUNNEL["top"] + 0.5 if over_tunnel else -60.0
         rest_solids.append(grow(cyl((x, y, z0), (0, 0, 1), 2.0, BRD_D0 - z0)))     # fused after the rails: R1 and R2 stand in the rail band and OCC split the base when the rails went on after them
+    brass_at = {(round(x, 3), round(y, 3)): sid for x, y, sid in BRASS}
     for (x, y) in brd_posts:
         zp0 = PV.TUNNEL["top"] + 0.5 if (abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and PV.TUNNEL["y0"] - WALL - 2.5 < y < 10.0) else -60.0     # a post over the plug tunnel stands on its roof
-        rest_solids.append(grow(cyl((x, y, zp0), (0, 0, 1), 3.5, BRD_D0 - zp0)))     # posts too go on after the rails (S14 and R2 stand in the rail band), holes after all posts (S1 straddles the flat step's edge)
+        sid = brass_at.get((round(x, 3), round(y, 3)))
+        if sid:                                                   # D-081: the clamp runs on brass from the board down to an insert in a floor pedestal; ASA sleeve only locates
+            zs = BRD_D0 - SO["len"]
+            rest_solids.append(grow(cyl((x, y, zp0), (0, 0, 1), SO["sleeve_r"], BRD_D0 + SO["sleeve_top"] - zp0)))
+            so = KR.hexprism((x, y, zs), (0, 0, 1), SO["af"], SO["len"]).cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 1.25, 6.0))
+            refs[f"gold__standoff_{sid}"] = so.fuse(cyl((x, y, zs), (0, 0, -1), 1.5, SO["male"] - 0.5))   # 0.5 short of the 6.0 insert hole's bottom
+            inner[f"standoff_{sid}"] = refs[f"gold__standoff_{sid}"]
+        else:
+            rest_solids.append(grow(cyl((x, y, zp0), (0, 0, 1), 3.5, BRD_D0 - zp0)))     # posts too go on after the rails (S14 and R2 stand in the rail band), holes after all posts (S1 straddles the flat step's edge)
         fix[f"screw_brd_{len(fix)}"] = cyl((x, y, BRD_D0 + 1.6), (0, 0, 1), 2.8, 2.0)
     if VAR_U:                                                     # packs sit on a floor thinned to 1.6 mm, as in the wings; a 1.2 mm rib keeps them apart
         pocket = box(BAT["x"][0] - 1.3, BAT["x"][1] + 1.3, BAT["y"][0] - 0.9, BAT["y"][1] + 0.9, -60, 60).cut(PV.keepout(1.6, 0.0)).intersect(box(-400, 400, -400, 400, -60, BAT["d"][0] + 1.0))
@@ -438,8 +607,9 @@ def main():
         for sg in (1, -1):
             n_, t_ = V(sg / 2 ** 0.5, 1 / 2 ** 0.5, 0), V(sg / 2 ** 0.5, -1 / 2 ** 0.5, 0)
             c = V(sg * (A_HALF - A_FACET / 2), Y_TOP - A_FACET / 2, 0)
-            ear = PV.prism([(q.x, q.y) for q in (c + t_ * a_ + n_ * b_ for a_, b_ in ((-10.0, -1.5), (10.0, -1.5), (6.0, 9.0), (-6.0, 9.0)))], A_IN, A_TOP)
-            hc = c + n_ * 4.5
+            ET = ((-10.0, -1.5), (10.0, -1.5), (6.0, 9.0), (-6.0, 9.0)) if not V19 else ((-10.0, -1.5), (10.0, -1.5), (4.5, 8.0), (-4.5, 8.0))   # V19: 20 mm facet, the ear shrinks to stay inside A's outline
+            ear = PV.prism([(q.x, q.y) for q in (c + t_ * a_ + n_ * b_ for a_, b_ in ET)], A_IN, A_TOP)
+            hc = c + n_ * (4.5 if not V19 else 3.75)                  # V19: 1.5 mm of ligament outside the hole, the hole 1.0 clear of the base's facet wall
             lid = lid.fuse(ear).cut(cyl((hc.x, hc.y, A_IN - 1), (0, 0, 1), 2.75, LID_T + 2))
         lid = lid.clean()
         check("tether: an ear with a 5.5 mm hole on the lid at each top corner facet, inside A's 231.6 x 237.6 outline", lid.BoundingBox().xmax <= A_HALF + 0.01 and lid.BoundingBox().ymax <= Y_TOP + 0.01, f"lid reaches x {lid.BoundingBox().xmax:.1f}, y {lid.BoundingBox().ymax:.1f}")
@@ -483,7 +653,11 @@ def main():
     for q in rest_solids:                                             # board rests and posts (see above), then the posts' insert holes
         base = base.fuse(q)
     for (x, y) in brd_posts:
-        base = base.cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
+        if (round(x, 3), round(y, 3)) in brass_at:                # hex bore for the standoff down to its seat, then the M3 x 5.7 insert hole (4.0 x 6.0) under the seat
+            zs = BRD_D0 - SO["len"]
+            base = base.cut(KR.hexprism((x, y, zs), (0, 0, 1), SO["bore_af"], SO["len"] + 1.0)).cut(cyl((x, y, zs + 0.01), (0, 0, -1), 2.0, 6.0))
+        else:
+            base = base.cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
     base = one(base.clean(), "A base")
     lid = lid.clean()
 
@@ -583,7 +757,10 @@ def main():
         bar = {}
         for i, pk in enumerate(PACKS):
             bar.update({k.replace("__", f"__A{i}_", 1): v for k, v in KR.lfh_pack(pk, BAT["d"][0], 1).items()})
-        brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN, cuts=BRD_CUTS, hdr=HDR if (VAR_V and not VAR_W) else None)
+        if V19:                                                   # outline V10 polygon at R 1.0, headers and parts from board_model_V19.json
+            brd = KR.board_v19(BL["outline"], BRD_D0, BL["corner_r"], BL["connectors"], BL["parts"])
+        else:
+            brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN, cuts=BRD_CUTS, hdr=HDR if (VAR_V and not VAR_W) else None)
         globals()["BRD_AREA"] = brd["pcbblack__board"].Volume() / 1.6
         brd.update({k: pi_tf(v) for k, v in KR.pi_post(PI_DY, PV.PI_D0, A_IN - PI_RISE).items()})
     else:
@@ -592,7 +769,7 @@ def main():
     inner.update({"pi_" + k.split("__")[1]: v for k, v in pist.items()})
     inner["pi_plug_room"] = pi["pi_plug_room"]
     if VAR_V and not VAR_W:                                           # the Pi moved 5 mm toward the board's right leg: its plug room now ends 0.5 mm short of the leg's inner edge
-        inner["pi_plug_room"] = pi["pi_plug_room"].intersect(box(LEGS[1]["x"][1] + 0.5, 400, -400, 400, -100, 200))
+        inner["pi_plug_room"] = pi["pi_plug_room"].intersect(box((20.0 - 87.0 if V19 else LEGS[1]["x"][1]) + 0.5, 400, -400, 400, -100, 200))   # V19: the right leg stops at Xb 20
         _pr = inner["pi_plug_room"].BoundingBox()
         check("Pi's own plug room beside its sockets (Ethernet and USB plugs must be right-angle and fit in it)", _pr.xmax - _pr.xmin >= 18.0, f"{_pr.xmax - _pr.xmin:.1f} mm long, x {_pr.xmin:.1f} to {_pr.xmax:.1f}; drawn plugs 17.8")
     inner.update({"board_" + k.split("__")[1]: v for k, v in brd.items()})
@@ -606,22 +783,31 @@ def main():
                 pads.append(box(x0, x1, y0, y1, tb + clear - gap, tb + clear))
             blk = blk.clean()
             pad = pads[0] if len(pads) == 1 else pads[0].cut(box(*hp["levels"][1][0][:4], tb, A_IN)).fuse(pads[1]).clean()
-            refs[f"alu__heat_{hp['name']}"] = blk
-            refs[f"pad__heat_{hp['name']}"] = pad
+            refs[f"alu__heatblock_{hp['name']}"] = blk                 # (was alu__heat_ / pad__heat_: both exported as ref_heat_*.step, the pad overwrote the block)
+            refs[f"pad__heatpad_{hp['name']}"] = pad
             inner[f"heat_{hp['name']}"] = blk.fuse(pad)
         check("lid heat blocks from the board's file (stepped FET blocks, inductor pedestals) drawn", bool(BL["heat"]), ", ".join(h["name"] for h in BL["heat"]))
     cab = {}
     if VAR_V and not VAR_W:
         cab = KR.cables_u4(dict(t=BRD_D0 + 1.6, ylow=BRD["y"][0], a_half=A_HALF, wall=WALL, port_d=PORT_D, port_y=PORT_Y, port_l=PORT_L, dock=(DOCK["y"][0], DOCK["y"][1], DOCK["d"]),
-                                tunnel_y0=PV.TUNNEL["y0"] - WALL, pack_top=BAT["y"][1], rise=PI_RISE, usb_d=USB_D, pi_dx=PI_SHIFT - 23.0, hdr=HDR, hdr_small=HDR_SMALL))
+                                tunnel_y0=PV.TUNNEL["y0"] - WALL, pack_top=BAT["y"][1], rise=PI_RISE, usb_d=USB_D, pi_dx=PI_SHIFT - 23.0, hdr=HDR, hdr_small=HDR_SMALL,
+                                **(dict(plug=PLUG, pv_face=CONN["J201"]["mating_face"][1], am_riser_x=(174.0 + 190.0) / 2 - 87.0,
+                                        cross_z_R=BRD_D0 + 1.6 + next(q["h"][1] for q in BL["keepouts"] if q["id"] == "PI_PLUG_ROOM") + 0.3,   # over the Pi plug room (h 13.0) + 0.3, plus each lead's radius
+                                        eth_route=[(xb - 87.0, yb - 54.5, BRD_D0 + 1.6 + h) for xb, yb, h in ETH_ROUTE]) if V19 else {})))
+        eth_pts = cab.pop("_eth_points")
+        if V19:
+            cab.pop("white__board_small_headers", None)               # board_v19 draws every header from the board model
         refs.update({k.replace("__", "__cab_", 1): v for k, v in cab.items()})
     inner["battery"] = bar["blue__bar_pack"] if not VAR_U else KR.fuse([v for k, v in bar.items() if "lfh_pack" in k])
     t = BRD_D0 + 1.6
     if VAR_V and not VAR_W:                                           # desiccant: a flat 5 g silica gel sachet (about 45 x 35 x 5) held to the lid's underside by two printed clips, over the Pi
         occupied = [sld for k, sld in inner.items() if k != "pi_plug_room"] + list(cab.values()) + list(ports.values()) + list(docks.values()) + [base]
-        envelope = box(BRD["x"][0], BRD["x"][1], BRD["y"][0], BRD["y"][1], BRD_D0, A_IN)          # the board's whole 15.5 mm of part room is reserved for the PCB session, not just the stand-ins drawn there
-        for l in LEGS:
-            envelope = envelope.fuse(box(l["x"][0], l["x"][1], l["y"][0], l["y"][1], BRD_D0, A_IN))
+        if V19:                                                       # the board's whole part room over its V10 outline
+            envelope = KR.board_outline_solid(BL["outline"], BRD_D0, A_IN)
+        else:
+            envelope = box(BRD["x"][0], BRD["x"][1], BRD["y"][0], BRD["y"][1], BRD_D0, A_IN)          # the board's whole 15.5 mm of part room is reserved for the PCB session, not just the stand-ins drawn there
+            for l in LEGS:
+                envelope = envelope.fuse(box(l["x"][0], l["x"][1], l["y"][0], l["y"][1], BRD_D0, A_IN))
         occupied.append(envelope)
         dsz = 5.0
         found = None
@@ -651,6 +837,8 @@ def main():
         bs = brd["pcbblack__board"]
         hit = {dz: round(BA.vol_common(bs.translate(V(0, 0, dz)), base), 1) for dz in (2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 22.0)}
         check("the board lowers straight into A from the back: no boss, gusset or port body overhangs its outline", max(hit.values()) < 0.05, f"worst {max(hit.values())} mm3 over 10 lifts")
+    if V19:
+        v19_checks(base, lid, gasket, brd, ports, docks, inner, cab, eth_pts, refs)
     for k, s in inner.items():
         v = BA.vol_common(s, base) + BA.vol_common(s, lid) + BA.vol_common(s, gasket)
         check(f"{k} clear of A's base, gasket and lid", v < 0.01, f"{v:.2f} mm3")
@@ -692,7 +880,8 @@ def main():
                 if v2 > 0.5:
                     hit[f"{k} / {a2}"] = round(v2, 1)
         check("leads and plugs: routed clear of the shell and of every part they do not plug into", not hit, json.dumps(hit) if hit else f"{len(cab)} groups clear")
-    check("board", True, f"{BRD_AREA:.0f} mm2, {BRD['x'][1] - BRD['x'][0]:.0f} x {BRD['y'][1] - BRD['y'][0]:.1f}; underside {BRD_D0:.2f}, 3.5 under, {A_IN - t:.1f} over")
+    _bb = brd["pcbblack__board"].BoundingBox()
+    check("board", True, f"{BRD_AREA:.0f} mm2, {_bb.xlen:.1f} x {_bb.ylen:.2f}" + (f" (outline {BL['outline_name']}, D {BRD_DEPTH}, R {BL['corner_r']})" if V19 else "") + f"; underside {BRD_D0:.2f}, 3.5 under, {A_IN - t:.2f} over")
 
     # ---- wings
     wings = {}
@@ -944,7 +1133,7 @@ def main():
     bad = {k: d for k, d in fit.items() if d[2] > bed - 6 or d[1] > bed - 6}
     grams = {k: round(v * 1.27, 0) for k, v in vols.items() if not k.startswith(("A_lid", "A_gasket"))}
     check("print audit: every printed part fits the P1P bed (256 x 256 x 256, 3 mm margin each side)", not bad, json.dumps(dict(sizes_mm=fit, too_big=bad, petg_g_solid_upper_bound=grams, total_g_upper_bound=sum(grams.values()))))
-    (V2 / "state" / f"{NAME}_checks.json").write_text(json.dumps(dict(size=size, printed_cm3=vols, checks=CHECKS), indent=1))
+    (V2 / "state" / f"{NAME}_checks.json").write_text(json.dumps(dict(size=size, printed_cm3=vols, checks=CHECKS, board_v19=globals().get("V19_REPORT"), layout=(dict(file=BL["file"], sha256=BL["sha256"], model=BL.get("model_file")) if BL else None)), indent=1))
     fails = [c for c in CHECKS if not c["ok"]]
     print("printed volumes, cm3:", vols)
     print(f"{len(CHECKS) - len(fails)} of {len(CHECKS)} checks pass")
@@ -955,7 +1144,7 @@ def main():
         G, T, ST = (0.17, 0.18, 0.20), (0.55, 0.56, 0.59), (0.62, 0.63, 0.65)
         R.COL.update(base=G, lid=(0.13, 0.14, 0.16), gasket=(0.8, 0.3, 0.2), adapter=(0.3, 0.3, 0.32), screw=ST)
         MAT = dict(gasket=(0.75, 0.25, 0.15), lid=(0.13, 0.14, 0.16), red=(0.75, 0.08, 0.06), pcbgreen=(0.10, 0.42, 0.25), pcbblack=(0.08, 0.09, 0.10), metal=ST, black=(0.07, 0.07, 0.08), gold=(0.85, 0.65, 0.15), blue=(0.16, 0.36, 0.66), alu=(0.75, 0.76, 0.78),
-                   white=(0.92, 0.92, 0.88), grey=(0.33, 0.34, 0.36), glow=(0.55, 0.85, 1.0))
+                   white=(0.92, 0.92, 0.88), grey=(0.33, 0.34, 0.36), glow=(0.55, 0.85, 1.0), pad=(0.85, 0.55, 0.65))
         for k in allp:
             if "__" in k:
                 R.SUB[k] = MAT[k.split("_", 1)[1].split("__")[0]]

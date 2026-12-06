@@ -125,7 +125,8 @@ def slice_placed(name, m):
     if near(b[0][1]) > near(b[1][1]):                                 # square corners at low y: turn it round
         m.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [0, 0, 1]))
     b = m.bounds
-    m.apply_translation([12.2 - b[0][0], 16.0 - b[0][1], -b[0][2]])
+    PX, PY = (14.0, 18.5) if b[1][1] - b[0][1] < 235.0 else (12.2, 16.0)   # board V19: A is 233.4 tall and its facet 18.5 (was 22): moved off the wipe corner (x + y of the facet 51.0 against the corner's 46)
+    m.apply_translation([PX - b[0][0], PY - b[0][1], -b[0][2]])
     p = STL / f"{name}_placed.stl"
     m.export(p)
     pre = json.loads((TA.PRESETS / "petg_shell.json").read_text())
@@ -141,7 +142,7 @@ def slice_placed(name, m):
                         "--outputdir", str(o), "--export-3mf", f"{name}.gcode.3mf", str(p.resolve())], capture_output=True, text=True, timeout=3000)
     (o / "orca.log").write_text(r.stdout + r.stderr)
     g = o / "plate_1.gcode"
-    res = dict(ok=r.returncode == 0 and g.exists(), placed_at=[12.2, 16.0], brim=False)
+    res = dict(ok=r.returncode == 0 and g.exists(), placed_at=[PX, PY], brim=False)
     if g.exists():
         res.update(TA.parse_gcode(g))
         inx = n = 0

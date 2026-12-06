@@ -14,7 +14,7 @@ still needs a printed coupon.
 
 | id | Test | Load | Pass |
 | --- | --- | --- | --- |
-| S1 | Lid seal: the lid stays down on its gasket | gasket reaction 0.2 N per mm of rim (closed-cell silicone at 25 % squeeze on a 2.6 mm land) plus the pack pads' push, lid held only at its screws | lift at the rim under 0.15 mm everywhere (a quarter of the 0.6 mm gasket); lid stress SF 3 |
+| S1 | Lid seal: the lid stays down on its gasket | gasket reaction 0.2 N per mm of rim (closed-cell silicone at 25 % squeeze on a 2.6 mm land) plus the pack pads' push plus (from 5 Dec, board V19) the board's lid heat pads, 85 N worst over the heat blocks' footprints (handoff s5), lid held only at its screws | lift at the rim under 0.15 mm everywhere (a quarter of the 0.6 mm gasket); lid stress SF 3 |
 | S2 | Kickstand rail | the hinge's larger slip torque (2.7 N m per hinge) at the rail root | SF 2.0 |
 | S3 | Hinge bosses on A's top wall | the same torque prying the fixed leaf: pull on its two M4 inserts | SF 2.0 |
 | S4 | Tether loop | 500 N on the web between the two holes (about 10 times the kit's weight, a drop taken up by a cord) | SF 1.5 |

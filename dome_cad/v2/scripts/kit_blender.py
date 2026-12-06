@@ -68,7 +68,7 @@ M = dict(shell=mat("graphite", (0.022, 0.024, 0.028), 0.48), wing=mat("titanium 
          gold=mat("gold", (0.9, 0.62, 0.18), 0.25, 1.0), blue=mat("shrink wrap", (0.012, 0.09, 0.42), 0.3, coat=0.3),
          alu=mat("aluminium", (0.78, 0.79, 0.8), 0.32, 1.0), white=mat("white", (0.62, 0.62, 0.58), 0.5),
          grey=mat("ferrite", (0.09, 0.09, 0.10), 0.55), glow=mat("light ring", (0.3, 0.7, 1.0), 0.3, emit=(0.25, 0.65, 1.0)),
-         dish=mat("dish", (0.70, 0.70, 0.69), 0.4), red=mat("red lead", (0.55, 0.02, 0.02), 0.45))
+         dish=mat("dish", (0.70, 0.70, 0.69), 0.4), red=mat("red lead", (0.55, 0.02, 0.02), 0.45), pad=mat("gap pad", (0.55, 0.30, 0.38), 0.7))
 
 objs = {}
 for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAME != "kit" else []):
@@ -151,7 +151,7 @@ def group(k):
         return "wingL"
     if k.startswith("wing_R") or n.startswith(("R_mx_target", "R_mx_pads", "R_lfh")):
         return "wingR"
-    if k == "A_lid" or n.startswith(("screw_lid", "pedestal", "pi_post")):
+    if k == "A_lid" or n.startswith(("screw_lid", "pedestal", "pi_post", "heatblock", "heatpad")):   # heat blocks / pads are bonded under the lid
         return "lid"
     if n.startswith("screw_tab"):
         return "tabscrew"
