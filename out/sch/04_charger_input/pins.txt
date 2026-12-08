@@ -1,5 +1,9 @@
-Sheet 04_charger_input round 2 (8 Dec 2026): Copper sch_read(query='pins', ref='U101', sheet='04_charger_input.kicad_sch')
-U101 unit A: 29 ACN -> CHG_ACN; 30 ACP -> CHG_ACP; 32 VAC -> CHG_VACP; 33 VAC -> CHG_VACP; 34 ACUV -> CHG_ACUV; 35 ACOV -> CHG_ACOV
-datasheets/bq25756.md section 2 (Table 4-1, p.5): 29 ACN, 30 ACP, 31 NC, 32 VAC, 33 VAC, 34 ACUV, 35 ACOV: MATCH
-sch_read(query='nets', filter='CHG_VACP'): C113.1, C114.1, D110.1(K), R107.1, R182.2, U101.32, U101.33: one net (pin 32 / pin 33 drawn as separate stubs joined by the CHG_VACP label, critic r1 M5)
-D110 / D111 / D112: pin 1 = K (pmeg10010elr.md section 2), netlist pinfunction K on pad 1: unchanged from round 1 (fields_pads_check PASS)
+U101 unit A (sheet 04, r3) sch_read pins vs state/datasheets/bq25756.md Table 4-1 p.5:
+29 ACN  -> CHG_ACN  (bq25756.md row 29 ACN)  MATCH
+30 ACP  -> CHG_ACP  (row 30 ACP)  MATCH
+32 VAC  -> CHG_VACP (row 32 VAC)  MATCH
+33 VAC  -> CHG_VACP (row 33 VAC, divider top)  MATCH
+34 ACUV -> CHG_ACUV (row 34)  MATCH
+35 ACOV -> CHG_ACOV (row 35)  MATCH
+All pins typed passive in BQ25756_3U (datasheet type I / P): critic r2 L3, deferred (see PROGRESS).
+D110-D112 pin 1 = K (pmeg10010elr.md Table 2 p.1): fields_pads_check PASS.

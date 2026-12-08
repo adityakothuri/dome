@@ -341,11 +341,23 @@ def check(path, intent):
         notes.append(tx[1])
         at = first(tx, "at")
         size = float((first(first(first(tx, "effects") or [], "font") or [], "size") or [0, 1.27])[1])
-        lines = tx[1].split("\n")
+        # 8 Dec 2026 (sheet 04 r3, multi-line notes): the file stores a line break as the two characters '\n', which
+        # kicad_lib.sexp keeps as they are; splitting only on a real newline made every multi-line note one 1000 mm line.
+        lines = tx[1].replace("\\n", "\n").split("\n")
         x, y = float(at[1]), float(at[2])
-        # KiCad centres a text item vertically on its anchor (the whole block for a multi-line text)
-        hb = size * 1.2 + size * 1.6 * (len(lines) - 1)
-        texts.append((f"note '{tx[1][:20]}'", (x, y - hb / 2, x + max(len(s) for s in lines) * size * CHAR_W, y + hb / 2), "text"))
+        # Vertical extent by the text's justify (8 Dec 2026, same round): KiCad draws a 'bottom' block with its LAST
+        # line's baseline on the anchor and a 'top' block hanging from it; only an unjustified text is centred. The old
+        # model centred every block, so a bottom-justified multi-line note was checked half a block too low.
+        just = (first(first(tx, "effects") or [], "justify") or [])[1:]
+        pitch = size * 1.6
+        hb = size * 1.2 + pitch * (len(lines) - 1)
+        if len(lines) > 1 and "bottom" in just:
+            y0, y1 = y - hb + size * 0.25, y + size * 0.25
+        elif len(lines) > 1 and "top" in just:
+            y0, y1 = y, y + hb
+        else:
+            y0, y1 = y - hb / 2, y + hb / 2
+        texts.append((f"note '{lines[0][:20]}'", (x, y0, x + max(len(s) for s in lines) * size * CHAR_W, y1), "text"))
     for nc in find(t, "no_connect"):
         at = first(nc, "at")
         x, y = float(at[1]), float(at[2])
