@@ -51,7 +51,8 @@
    "fields": {
     "LCSC": "C522701",
     "MPN": "5.0SMDJ54CA/TR13",
-    "Spec": "TVS 54 V, bidir."
+    "Spec": "TVS 54 V, bidir.",
+    "Rating": "VRWM 54 V, VC 87.1 V at 57.5 A"
    },
    "ref": "D201"
   },
@@ -68,7 +69,8 @@
    "fields": {
     "LCSC": "C522701",
     "MPN": "5.0SMDJ54CA/TR13",
-    "Spec": "TVS 54 V, bidir."
+    "Spec": "TVS 54 V, bidir.",
+    "Rating": "VRWM 54 V, VC 87.1 V at 57.5 A"
    },
    "ref": "D204"
   },
@@ -200,7 +202,7 @@
    "lib_id": "Connector:TestPoint",
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "at": [
-    132.08,
+    129.54,
     101.6
    ],
    "rot": 0,
@@ -215,7 +217,7 @@
    "lib_id": "Device:D_TVS",
    "footprint": "Diode_SMD:D_SMC",
    "at": [
-    142.24,
+    139.7,
     105.41
    ],
    "rot": 270,
@@ -223,7 +225,7 @@
    "fields": {
     "LCSC": "C522701",
     "MPN": "5.0SMDJ54CA/TR13",
-    "Rating": "54 V 66.3 V 87.1 V 57.5 A",
+    "Rating": "VRWM 54 V, VC 87.1 V at 57.5 A",
     "Spec": "TVS 54 V, bidir."
    },
    "ref": "D205"
@@ -233,15 +235,15 @@
    "lib_id": "Device:D_Zener",
    "footprint": "Diode_SMD:D_SMC",
    "at": [
-    289.56,
-    110.49
+    83.82,
+    115.57
    ],
    "rot": 270,
    "value": "5.0SMDJ54A, 54 V stand-off, VBR 60.0 to 66.3 V, VC 87.1 V at 57.5 A (10/1000 us), unidirectional, SMC",
    "fields": {
     "LCSC": "C522700",
     "MPN": "5.0SMDJ54A/TR13",
-    "Rating": "54 V 66.3 V 87.1 V 57.5 A",
+    "Rating": "VRWM 54 V, VC 87.1 V at 57.5 A",
     "Spec": "TVS 54 V, unidir."
    },
    "ref": "D206"
@@ -251,8 +253,8 @@
    "lib_id": "Device:D_Schottky_AAK",
    "footprint": "Package_TO_SOT_SMD:TO-277A",
    "at": [
-    320.04,
-    109.22
+    109.22,
+    115.57
    ],
    "rot": 270,
    "value": "100 V 12 A Schottky, TO-277 (two anode pads, cathode tab)",
@@ -275,7 +277,7 @@
    "rot": 0,
    "value": "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 7.3 A continuous, spacing for 87.1 V",
    "fields": {
-    "Rating": "7.3 A 87.1 V",
+    "Rating": "7.4 A design, 87.1 V",
     "Spec": "2 pads 5.08 mm, unfitted"
    },
    "ref": "TP203"
@@ -416,10 +418,6 @@
    "pin": "J201.6"
   },
   {
-   "op": "pwr_flag",
-   "net": "PV_POS"
-  },
-  {
    "op": "place",
    "lib_id": "power:VCC",
    "ref": "#PWR240",
@@ -470,6 +468,33 @@
     [
      368.3,
      111.76
+    ]
+   ]
+  },
+  {
+   "op": "place",
+   "lib_id": "power:PWR_FLAG",
+   "ref": "#FLG201",
+   "value": "PWR_FLAG",
+   "at": [
+    72.39,
+    93.98
+   ]
+  },
+  {
+   "op": "wire",
+   "points": [
+    [
+     67.31,
+     96.52
+    ],
+    [
+     67.31,
+     93.98
+    ],
+    [
+     72.39,
+     93.98
     ]
    ]
   }

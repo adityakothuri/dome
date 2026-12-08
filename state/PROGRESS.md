@@ -336,3 +336,25 @@ Not fixed here (design scope, logged in RISKS "Schematic capture findings (2026-
 Critic: round 1 report above. Round 2 needs a fresh critic and a fresh cold reader on `out/schematic/03_pv_input.pdf` (artifacts only).
 Requirements: none marked passing (RDB-001..004, AUD-002, AUD-007 evidence added only).
 Next: independent pcb-critic round 2 and a new 18.4 cold read on `out/schematic/03_pv_input.pdf`; owner rulings on H3 / M1 / M5 / L1; tool owner folds fields_pads_check into netlist_diff.py (H4) before the next sheet is gated on it.
+
+## Iteration: schematic sheet 03_pv_input, round 3 (8 Dec 2026)
+Target: sheet 03_pv_input round 3, fixes from critic + cold read `state/CRITIC/2026-12-08_sch_03_pv_input_r2.md`. RDB-001, RDB-002, RDB-003, RDB-004; AUD-002 (style checker), AUD-007 (pin check).
+Changed:
+- Drawing (`state/schematic/03_pv_input.yaml`, `kicad/dome-a-core/03_pv_input.kicad_sch`, rebuilt from the empty sheet by `out/sch/03_pv_input/apply.sh`; checkpoint 20261208-032828-pre-03_pv_input-r3 first):
+  - M5: F201 stack directly above the fuse (anchor 53.34, 83.82; 3.6 mm above the body), D205 stack right beside its body (142.24, 104.14), Q201 stack moved to 2.9 mm from the glyph.
+  - L9: D206 / D207 moved from the output column to the left zone, under the PV_NEG line beside D201 / D204 (83.82 / 109.22, 115.57); TP202 / D205 shifted 2.54 mm left to make room. PWR_FLAG of PV_POS now hangs on the F201.2 node by a stub wire (patch.flag replaces Copper's free-standing flag + PV_POS symbol).
+  - L10: Rating of D201 / D204 / D205 / D206 = "VRWM 54 V, VC 87.1 V at 57.5 A" (5.0smdj54ca.md 5 p.3; 5.0smdj54a.md p.2).
+  - L1: one figure everywhere: "7.32 A charger input limit, 7.4 A design" (notes 2, 9, 12; TP203 Rating "7.4 A design, 87.1 V").
+  - L2: note 4 adds Q201 at 7.32 A: 0.38 W at 25 C, 0.62 W at Tj 125 C.
+  - L3: note 7 gives the worst-spread basis (60.0 V part at its 57.5 A rating at 80.8 V, 66.3 V part 40.1 A; calcs/pv_surge_board.md 2).
+  - L4: note 1 points to the input capacitance (84 to 125 uF): bulk C101 to C107 / C160 on sheet 04, ceramics on sheet 05.
+  - L5: note 9: switch the 2-pole PV isolator OFF first (D-066, state/PV_ISOLATOR.md).
+  - M1 / M6 wording (design items, text only): note 8 no longer claims Q201 stays off through a night surge (turn-on in about 4 to 10 us, NOT ANALYSED); note 9 states the shorted-D206 / D207 body-diode heating (4.5 to 5.4 W, Q201 fails; owner acceptance open). L11 workaround: note 12 names TP110 (sheet 05) as the probe ground.
+  - Notes 8 and 9 moved to the right notes column so the left block ends at y about 235 (was at the frame).
+- Script: `scripts/sch_style_check.py` new rule FIELDDIST (critic r2 M5): field stack within 5.08 mm of its own body; Reference within 15.24 mm of its body and not nearer to another part's body. Seeded on the round-2 sheet (git c670c5e): catches F201 (3 findings), D205 (2) and Q201 (1) (`out/sch/03_pv_input/style_seed_fielddist.txt`). Not a bug fix: a new check the critic asked for.
+- out/ helpers: `patch_ops.py` (patch.flag), `notes_ops.py` (flag move dropped), `extra_ops.json` regenerated.
+Evidence: `out/sch/03_pv_input/erc.json` (kicad-cli 1 violation: power_pin_not_driven GND #PWR201; Copper verify the same 1 error, no change; cause: GND flag due on sheet 11, RISKS M3); `out/sch/03_pv_input/netlist_diff.txt` (IDENTICAL, 16 parts, 35 pins; pad order of Q201 / D202 / D206 / D207 not checked by the script); `out/sch/03_pv_input/fields_pads_check.txt` (PASS, footprint / LCSC / MPN / pad-by-pad, 16 refs); `out/sch/03_pv_input/style.txt` (PASS, 0 findings incl. FIELDDIST); `out/sch/03_pv_input/pins.txt` (Q201, D207, D203, D206 match their datasheet notes); `out/schematic/03_pv_input.pdf` (`--pages 3`, 1 page A3, "Sheet 3: 03_pv_input", 2026-12-08, new note text found by pdftotext). Render read at 2400 px, full sheet plus crops of the left and centre zones.
+Not fixed here (design scope or outside the author's edit scope; logged in RISKS "Schematic capture findings (2026-12-08), round 3"): H1 Q201 / D207 at 87 % (owner ruling), M1 SOA of the night turn-on (calc), M2 netlist_diff.py LCSC / MPN / pad order (tool owner), M3 interim GND ERC error (plan), M4 TP BOM / DNP (D-entry), M6 shorted-clamp body-diode heat (owner; calc 3c), L8 stale intent / calc text (D-entry), L11 GND pad (D-entry; note workaround done), L6 / L7 library glyph and BAS21 Sim.Pins (library owner).
+Critic: round 2 report above. Round 3 needs a fresh critic and a fresh cold reader on `out/schematic/03_pv_input.pdf` (artifacts only).
+Requirements: none marked passing (RDB-001..004, AUD-002, AUD-007 evidence added only). CRITICAL open 0, HIGH open 1 (H1, owner).
+Next: owner ruling on H1 (and M3 / M4 / M6) in DECISIONS.md; independent pcb-critic round 3 and a new 18.4 cold read on `out/schematic/03_pv_input.pdf`; tool owner folds fields_pads_check into netlist_diff.py (M2) before sheet 04.

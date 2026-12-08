@@ -10,6 +10,9 @@ Per sheet it counts and lists:
   OVERLAP     two visible texts (fields, labels, notes) whose estimated boxes overlap
   OFFPAGE     a visible text or symbol outside the drawing frame
   FIELDS      a part without Value, or without MPN / LCSC (or Sourcing) where the intent has them, or DNP mismatch
+  FIELDDIST   a part's visible field stack more than 5.08 mm from its own body, or its Reference farther than 15.24 mm
+              from its body or nearer to another part's body (critic 2026-12-08 r2 M5: F201 / D205 stacks read as
+              labels of J201 / TP202 and the checker passed them)
   NCNOTE      a no-connect flag with no text note on the sheet naming 'REF.PIN' or 'REF pin PIN'
 Text sizes are estimated (0.9 x font height per character): OVERLAP / OFFPAGE are heuristics, so read the render too.
 Run: .venv/bin/python scripts/sch_style_check.py SHEET.kicad_sch [...] [--json out.json]   exit 1 if any count > 0
@@ -125,8 +128,9 @@ def check(path, intent):
     paper = (first(t, "paper") or ["paper", "A3"])[1]
     W, H = PAPER.get(paper, (420, 297))
     libs = {s[1]: s for s in find(first(t, "lib_symbols") or [], "symbol")}
-    f = {k: [] for k in ("OFFGRID", "LONGWIRE", "CROSSING", "FOURWAY", "THROUGH", "OVERLAP", "OFFPAGE", "FIELDS", "NCNOTE")}
+    f = {k: [] for k in ("OFFGRID", "LONGWIRE", "CROSSING", "FOURWAY", "THROUGH", "OVERLAP", "OFFPAGE", "FIELDS", "FIELDDIST", "NCNOTE")}
     texts, bodies, pin_pts = [], [], []
+    stacks = {}   # ref -> {"ref": box of the Reference, "all": [boxes of visible fields]}
     sheet_refs = {}
     for s in find(t, "symbol"):
         lid = first(s, "lib_id")[1]
@@ -157,9 +161,35 @@ def check(path, intent):
                 eff_r = (r + rot) % 180 and 90 or 0
                 if (int(rot) % 360 in (90, 180)) != (mir == "y"):
                     just = ["right" if j == "left" else "left" if j == "right" else j for j in just]
-                texts.append((f"{k} of {ref}", text_box(x, y, txt, size, eff_r, just), "text"))
+                tb = text_box(x, y, txt, size, eff_r, just)
+                texts.append((f"{k} of {ref}", tb, "text"))
+                if not power:
+                    st = stacks.setdefault(ref, {"ref": None, "all": []})
+                    st["all"].append(tb)
+                    if k == "Reference":
+                        st["ref"] = tb
         if not power:
             sheet_refs[ref] = (props, s)
+    # field stacks beside their own body (FIELDDIST)
+    def gap(a, b):
+        dx = max(a[0] - b[2], b[0] - a[2], 0.0)
+        dy = max(a[1] - b[3], b[1] - a[3], 0.0)
+        return math.hypot(dx, dy)
+    own = dict(bodies)
+    for ref, st in stacks.items():
+        if ref not in own or not st["all"]:
+            continue
+        u = (min(b[0] for b in st["all"]), min(b[1] for b in st["all"]), max(b[2] for b in st["all"]), max(b[3] for b in st["all"]))
+        g = gap(u, own[ref])
+        if g > 5.08:
+            f["FIELDDIST"].append(f"{ref}: field stack {g:.1f} mm from its body (> 5.08)")
+        if st["ref"]:
+            gr = gap(st["ref"], own[ref])
+            if gr > 15.24:
+                f["FIELDDIST"].append(f"{ref}: Reference {gr:.1f} mm from its body (> 15.24)")
+            near = [(gap(st["ref"], bb), r) for r, bb in bodies if r != ref]
+            if near and min(near)[0] < gr:
+                f["FIELDDIST"].append(f"{ref}: Reference nearer to {min(near)[1]} ({min(near)[0]:.1f} mm) than to its own body ({gr:.1f} mm)")
     # fields against the intent
     for ref, (props, s) in sheet_refs.items():
         val = props.get("Value", [0, 0, ""])[2]

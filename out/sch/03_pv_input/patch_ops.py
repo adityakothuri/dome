@@ -56,6 +56,15 @@ for net, t in P.get("tp203", {}).items():
     ops.append({"op": "place", "lib_id": lib_of[net], "ref": t["ref"], "value": net, "at": t["points"][-1]})
     ops.append({"op": "wire", "points": t["points"]})
 
+# patch.flag (round 3, critic r2 L9): the rail's PWR_FLAG hangs on the F201.2 node by a stub wire, replacing the generated
+# free-standing pwr_flag op (which drew a flag + its own PV_POS symbol away from the source)
+for net, t in P.get("flag", {}).items():
+    n0 = len(ops)
+    ops[:] = [o for o in ops if not (o["op"] == "pwr_flag" and o["net"] == net)]
+    assert len(ops) == n0 - 1, f"no generated pwr_flag op for {net}"
+    ops.append({"op": "place", "lib_id": "power:PWR_FLAG", "ref": t["ref"], "value": "PWR_FLAG", "at": t["at"]})
+    ops.append({"op": "wire", "points": t["points"]})
+
 json.dump(d, open(ops_path, "w"), indent=1)
 print("patched:", ", ".join(P["symbol"]), "symbol;", len(P.get("spec", {})), "spec;", len(P.get("rating", {})), "rating;",
-      len(P.get("tp203", {})), "TP203 rails")
+      len(P.get("tp203", {})), "TP203 rails;", len(P.get("flag", {})), "flag")

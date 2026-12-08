@@ -1,11 +1,14 @@
 # Placement table, sheet 03_pv_input (PV input and protection, block B2). Round 2, 8 Dec 2026 (critic 2026-12-08 r1 fixes).
+# Round 3 (critic r2, 2026-12-08_sch_03_pv_input_r2.md): D206 / D207 moved to the left zone beside D201 / D204 (L9),
+# F201 / D205 field stacks beside their bodies (M5), PWR_FLAG hung on F201.2 (L9), notes L1-L5 / M1 / M6 wording.
 # A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection: state/intent/B02_pv_input.yaml.
 # No IC on this sheet, so no datasheet application figure applies. Drawn as the low-side reverse-polarity N-FET stage of
 # calcs/pv_input.md 3 and pv_negative_surge.md 5 option C, plus the clamps of pv_common_mode.md 3 and pv_negative_cm.md:
 #   left   (x 25-90)   J201 input, F201 fuse on the PV+ line, D201 / D204 line-to-line TVS pair (PV_POS to PV_NEG)
 #   centre (x 110-300) PV_NEG return line into Q201's drain (top); Q201 source down to GND; D205 drain-source clamp just
 #                      left of Q201; gate line to the right: R202 + D202 down to GND, R201 up to PV_POS, D203 + R203 up
-#                      to PV_POS; D206 / D207 PV_POS-to-GND clamps (charger side of the stage)
+#                      to PV_POS
+#   left, below the PV_NEG line: D206 / D207 PV_POS-to-GND common-mode clamps, beside D201 / D204 (GUIDE 3.1)
 #   right  (x 320-395) TP201 (PV+ probe) and TP203 (external-charger landing pads); PV_POS goes on to sheet 04
 # PV+ line y 96.52 (J201.3 -> F201), PV_NEG line y 101.6 (J201.1 -> D201 / D204 / TP202 / D205 -> Q201 drain),
 # gate line y 106.68 (Q201 G -> R202 / D202 / R201 / D203). GND symbols point down from the bottoms.
@@ -16,16 +19,16 @@ parts:
   F201: {at: [60.96, 96.52], rot: 90}       # pin 1 left (from J201.3), pin 2 right (PV_POS)
   D201: {at: [81.28, 97.79], rot: 270}      # pin 1 top PV_POS, pin 2 bottom on the PV_NEG line
   D204: {at: [106.68, 97.79], rot: 270}
-  TP202: {at: [132.08, 101.6], rot: 0}      # PV_NEG probe sitting on the return line
-  D205: {at: [142.24, 105.41], rot: 270}    # pin 1 on the PV_NEG line, pin 2 to GND (= Q201 source)
+  TP202: {at: [129.54, 101.6], rot: 0}      # PV_NEG probe sitting on the return line
+  D205: {at: [139.7, 105.41], rot: 270}    # pin 1 on the PV_NEG line, pin 2 to GND (= Q201 source)
   Q201: {at: [167.64, 106.68], rot: 0, mirror: y}   # D (5-8) top at (165.1, 101.6) on the PV_NEG line, S (1-3) bottom to GND, G (4) right
   R202: {at: [182.88, 110.49], rot: 0}      # gate to GND, below the gate line
   D202: {at: [203.2, 110.49], rot: 270}     # K on the gate line, A to GND
   R201: {at: [220.98, 102.87], rot: 0}      # pin 1 up to PV_POS, pin 2 on the gate line
   D203: {at: [251.46, 102.87], rot: 270}    # A on the gate line, K up to R203
   R203: {at: [251.46, 83.82], rot: 180}     # pin 1 bottom (PV_Q_D), pin 2 top PV_POS
-  D206: {at: [289.56, 110.49], rot: 270}    # K top PV_POS, A bottom GND
-  D207: {at: [320.04, 109.22], rot: 270}    # K top PV_POS, A pads 1 / 2 bottom GND
+  D206: {at: [83.82, 115.57], rot: 270}    # K top PV_POS, A bottom GND (beside D201, D-062)
+  D207: {at: [109.22, 115.57], rot: 270}    # K top PV_POS, A pads 1 / 2 bottom GND (beside D204, D-071)
   TP201: {at: [350.52, 106.68], rot: 180}   # pin on top, PV_POS arrow up
   TP203: {at: [378.46, 104.14], rot: 0}     # pins left; PV_POS / GND drawn up / down by wires (patch.tp203)
 wires:
@@ -58,6 +61,10 @@ patch:
     Q201:
       lib_id: "Transistor_FET:IRF8721PBF-1"   # KiCad generic SO-8 N-MOSFET glyph: 1-3 S, 4 G, 5-8 D (same as BSC070N10LS5 p.1)
       fields: {Description: "BSC070N10LS5: N-channel OptiMOS 5, 100 V, 7.0 mohm max at 10 V, PG-TDSON-8 (symbol glyph only from the KiCad library)", Datasheet: "state/datasheets/bsc070n10ls5.md"}
+  # PWR_FLAG of PV_POS hung on the F201.2 node (critic r2 L9) by a 2.54 mm stub up from the F201.2 power-symbol pin,
+  # instead of Copper's free-standing flag + PV_POS symbol (replaces the generated pwr_flag op)
+  flag:
+    PV_POS: {ref: "#FLG201", at: [72.39, 93.98], points: [[67.31, 96.52], [67.31, 93.98], [72.39, 93.98]]}   # L-stub: keeps the flag text clear of the F201 stack
   # Spec = the short value drawn on the sheet where the intent Value is a sentence (GUIDE 3.4); every figure from the cited note
   spec:
     J201: "Mini-Fit Jr 2x3, 2 of 6 used"            # connectors.md slot 1.2
@@ -77,35 +84,40 @@ patch:
   rating:
     R201: "200 V"                                   # crcw1206-hp.md 3, p.1 (Umax DC); the 100 V of round 1 was the intent's bound
     J201: "600 V; 8 A used (note 9)"                # header 600 V, HCS 10 A x 0.8 (HCS-PS p.9, MF-RA p.1 note 10)
+    D201: "VRWM 54 V, VC 87.1 V at 57.5 A"         # 5.0smdj54ca.md 5, p.3 (critic r2 L10: labelled, was an unlabelled list)
+    D204: "VRWM 54 V, VC 87.1 V at 57.5 A"
+    D205: "VRWM 54 V, VC 87.1 V at 57.5 A"
+    D206: "VRWM 54 V, VC 87.1 V at 57.5 A"         # 5.0smdj54a.md rows VRWM / VC, p.2
+    TP203: "7.4 A design, 87.1 V"                  # 7.32 A charger input limit rounded up (calcs/pv_input.md 1; critic r2 L1)
   tp203:                                            # TP203 pins point left: rails reached by short wires so GND points down
     PV_POS: {pin: "1", ref: "#PWR240", points: [[373.38, 104.14], [370.84, 104.14], [370.84, 99.06]]}
     GND: {pin: "2", ref: "#PWR241", points: [[373.38, 106.68], [368.3, 106.68], [368.3, 111.76]]}
 # Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified)
 fields:
   J201: {at: [30.48, 107.95], show: [Reference, Spec, MPN, Rating]}
-  F201: {at: [38.1, 78.74], show: [Reference, Spec, MPN, LCSC]}
+  F201: {at: [53.34, 83.82], show: [Reference, Spec, MPN, LCSC]}
   D201: {at: [83.82, 92.71], show: [Reference, Spec, MPN, LCSC]}
   D204: {at: [109.22, 92.71], show: [Reference, Spec, MPN, LCSC]}
-  TP202: {at: [134.62, 93.98], show: [Reference, Spec]}
-  D205: {at: [120.65, 106.68], show: [Reference, Spec, MPN, LCSC]}
-  Q201: {at: [175.26, 91.44], show: [Reference, Spec, Value, LCSC]}
+  TP202: {at: [132.08, 93.98], show: [Reference, Spec]}
+  D205: {at: [142.24, 104.14], show: [Reference, Spec, MPN, LCSC]}
+  Q201: {at: [172.72, 93.98], show: [Reference, Spec, Value, LCSC]}
   R202: {at: [185.42, 109.22], show: [Reference, Value, MPN, LCSC]}
   D202: {at: [205.74, 109.22], show: [Reference, Value, Spec, LCSC]}
   R201: {at: [224.79, 93.98], show: [Reference, Spec, MPN, LCSC, Rating]}
   D203: {at: [254.0, 99.06], show: [Reference, Spec, MPN, LCSC]}
   R203: {at: [254.0, 76.2], show: [Reference, Value, MPN, LCSC]}
-  D206: {at: [292.1, 109.22], show: [Reference, Spec, MPN, LCSC]}
-  D207: {at: [325.12, 107.95], show: [Reference, Spec, MPN, LCSC]}
+  D206: {at: [86.36, 113.03], show: [Reference, Spec, MPN, LCSC]}
+  D207: {at: [114.3, 113.03], show: [Reference, Spec, MPN, LCSC]}
   TP201: {at: [353.06, 109.22], show: [Reference, Spec]}
   TP203: {at: [381.0, 101.6], show: [Reference, Spec, Rating]}
 # Sheet notes (SCHEMATIC_GUIDE 3.6), added LAST as `text` ops after the parts, wires and labels. Each block: at = top-left
 # of its first line, size 1.27 mm; paragraphs are wrapped to `wrap` characters by the apply step.
 notes:
   - at: [25.4, 120.65]
-    wrap: 60
+    wrap: 30
     text: "PV series string in (52 V MAX). J201 circuit 3 = PV+, circuit 1 = PV-; 2, 4, 5, 6 empty."
-  - at: [48.26, 105.41]
-    wrap: 80
+  - at: [45.72, 104.14]
+    wrap: 24
     text: "PV_NEG = PV return (Q201 drain): NOT GND"
   - at: [139.7, 125.73]
     wrap: 80
@@ -133,20 +145,20 @@ notes:
     wrap: 150
     title: "NOTES, sheet 3: PV input and protection (block B2). Source: state/intent/B02_pv_input.yaml"
     paras:
-      - "1. PURPOSE. Takes the PV series string in on J201, fuses PV+ (F201), clamps line-to-line and common-mode surges (D201, D204, D205, D206, D207) and blocks a reversed string with the low-side N-FET Q201 in the PV return. PV_POS (after F201) feeds the charger input on sheet 04."
-      - "2. SOURCE (D-045). Series panels on a long 10 AWG run: cold Voc 51.64 V, design 52 V (calcs/pv_cold_voc.md); Isc about 6 A (ASSUMED, D-004); at most 7.4 A at the charger input limit (calcs/pv_input.md 1). Silkscreen at J201 and on the bulkhead: 'PV SERIES STRING, 52 V MAX' (D-064)."
+      - "1. PURPOSE. Takes the PV series string in on J201, fuses PV+ (F201), clamps line-to-line and common-mode surges (D201, D204, D205, D206, D207) and blocks a reversed string with the low-side N-FET Q201 in the PV return. PV_POS (after F201) feeds the charger input on sheet 04. The PV input capacitance (84 to 125 uF, calcs/pv_common_mode.md 3a) is not on this sheet: bulk C101 to C107 / C160 on sheet 04, input ceramics on sheet 05; it swallows a 10/1000 us surge up to about 3 A whole and sets the hot-plug inrush through Q201's body diode (calcs/pv_negative_surge.md 2)."
+      - "2. SOURCE (D-045). Series panels on a long 10 AWG run: cold Voc 51.64 V, design 52 V (calcs/pv_cold_voc.md); Isc about 6 A (ASSUMED, D-004); at most 7.32 A at the charger input limit, 7.4 A used as the design figure on this sheet (calcs/pv_input.md 1). Silkscreen at J201 and on the bulkhead: 'PV SERIES STRING, 52 V MAX' (D-064)."
       - "3. REFERENCE CIRCUIT. No IC on this sheet, so no datasheet application figure applies: the stage is the low-side reverse-polarity N-FET with a zener-clamped gate of calcs/pv_input.md 3, with the D203 fast turn-off of calcs/pv_negative_surge.md 5 (option C). Q201 BSC070N10LS5 (glyph from the KiCad library, pin numbers as the part): pins 1-3 S, 4 G, 5-8 D (datasheets/bsc070n10ls5.md 2, p.1); VDS 100 V (p.4), VGS +/-20 V (p.3), VGS(th) 1.1 / 1.7 / 2.3 V min / typ / max (p.4); RDS(on) 8.5 mohm max at VGS 4.5 V (p.4)."
-      - "4. Q201 GATE. R201 100 k from PV_POS, R202 1 M to GND: below the zener the gate is 1 M / 1.1 M = 0.91 x PV. Q201 passes its 2.3 V maximum threshold at about 2.5 V of string and is fully enhanced (4.5 V, its RDS(on) rating) from about 5 V; below about 2.5 V the body diode carries the return, so a dead-battery solar start is never blocked (calcs/pv_negative_surge.md 5.5, D-064). Above about 13 V D202 (12 V zener: 11.4 to 12.7 V at 5 mA, bzt52c12.md 5, p.2; it runs at 0.4 to 0.75 mA, where VZ is lower and NOT ON FILE: say about 11 to 12.7 V) clamps the gate. R201 current (52 V - 12 V) / 100 k = 0.40 mA, 0.75 mA at the 87.1 V clamp; R201 is a 1206 rated 200 V (crcw1206-hp.md 3, p.1): 44 % at 87.1 V. Q201 loss at 6 A: 0.25 W at 25 C, 0.42 W at Tj 125 C (calcs/pv_input.md 3)."
+      - "4. Q201 GATE. R201 100 k from PV_POS, R202 1 M to GND: below the zener the gate is 1 M / 1.1 M = 0.91 x PV. Q201 passes its 2.3 V maximum threshold at about 2.5 V of string and is fully enhanced (4.5 V, its RDS(on) rating) from about 5 V; below about 2.5 V the body diode carries the return, so a dead-battery solar start is never blocked (calcs/pv_negative_surge.md 5.5, D-064). Above about 13 V D202 (12 V zener: 11.4 to 12.7 V at 5 mA, bzt52c12.md 5, p.2; it runs at 0.4 to 0.75 mA, where VZ is lower and NOT ON FILE: say about 11 to 12.7 V) clamps the gate. R201 current (52 V - 12 V) / 100 k = 0.40 mA, 0.75 mA at the 87.1 V clamp; R201 is a 1206 rated 200 V (crcw1206-hp.md 3, p.1): 44 % at 87.1 V. Q201 loss at 6 A: 0.25 W at 25 C, 0.42 W at Tj 125 C; at the 7.32 A charger input limit 7.32^2 x 7.0 mohm = 0.38 W at 25 C, x 11.6 mohm = 0.62 W at Tj 125 C (RDS(on) x 1.65 hot, calcs/pv_input.md 3)."
       - "5. REVERSED STRING. D202 forward-clamps the gate near -0.6 V, Q201 is off and its body diode blocks up to 52 V (52 % of 100 V). D201 / D204 and D205 stay off (52 V under their 54 V stand-off), so F201 stays intact. D206, D207 and D203 + D202 are forward-biased from GND to PV_POS but carry only Q201's leakage (1 uA max at 25 C, 100 uA at 125 C, p.4): PV_POS / VAC sit some tenths of a volt below GND while the string is reversed. That level is NOT computed (calcs/pv_negative_surge.md 5.5): bench item."
       - "6. FAST TURN-OFF, D203 + R203 (D-071; calcs/pv_negative_surge.md 5 option C). D203 pulls the gate down with PV+, so Q201 lets go when PV+ collapses and a negative surge meets a blocking FET and the TVS, not the charger body diodes. With PV_POS at 0 V the gate sits one D203 drop above it: margin to Q201's minimum threshold 0.35 V at 25 C, 0.11 to 0.26 V at 100 C (calc 5.2; the hot minimum threshold is an estimate, NOT ON FILE). R203 47 ohm x Q201 Ciss 2.7 nF max (bsc070n10ls5.md p.4) = 0.13 us. D203 sees 75 V at the 87.1 V clamp = 38 % of 200 V (bas21.md p.3); R203 limits the GND -> D202 -> D203 -> PV_POS current in a negative common-mode surge to tens of mA (BAS21 200 mA DC, p.3)."
-      - "7. TVS (Brightking 5.0SMDJ54CA / 54A, 5 kW 10/1000 us; datasheets/5.0smdj54ca.md 5, p.3): VRWM 54 V, VBR 60.0 to 66.3 V; ONE part clamps at VC 87.1 V at its full 57.5 A rated pulse; lowest cold breakdown 57.9 V against the 52 V cold Voc. D201 + D204 in parallel at J201 (D-055, calcs/pv_surge_board.md) share the current, so PV_POS - PV_NEG stays under the BQ25756 85 V absolute maximum (bq25756.md 3, p.6) up to about 98 A total at 25 C, 77 A at 85 C (one part alone: 52 A / 41 A). These are line-to-line figures only; common mode is note 8. Hot-plug peak through the long cable 59 V max (calcs/pv_cable.md 2)."
-      - "8. COMMON MODE (no earth at the site, D-062; calcs/pv_common_mode.md; PLAN exception 19). Positive: D205, bidirectional, across Q201 drain-source (D-070) holds Q201 VDS to 87.1 V at 57.5 A; D206, unidirectional, PV_POS to GND, holds VAC under 85 V only up to about 52 A at night (Q201 off), about 140 A by day. Q201 (VDS 100 V) and D207 (VRRM 100 V) sit at 87 % of rating at the 87.1 V clamp, over the 80 % rule and not on the exception list (RISKS, owner ruling open): one D205 or D206 reaches 100 V at about 93 A at 25 C, 82 A at 85 C (Rd 0.36 ohm from the p.3 line; VBR +0.1 %/C ASSUMED). Negative: D207 FSV12100V Schottky, GND to PV_POS (D-071, calcs/pv_negative_cm.md) holds PV_POS at about -0.8 V at 20 A, -1.2 V at 50 A, -1.7 V at 100 A (bound model; VF 0.598 / 0.670 V typ / max at 12 A, IFSM 220 A, fsv12100v.md p.1, p.2). The VAC, ACP and ACN pins are below their -0.3 V minimum: each has its own Schottky behind 10 ohm on sheet 04 (D-075), about -0.57 V at 100 A (exception 19). D207 pads 1 and 2 = A (both used), pad 3 = K tab (fsv12100v.md 2, p.1)."
-      - "9. F201 0451010.MRL, 10 A 125 V NANO2, soldered: carries at most the 6 A Isc (60 %), 7.3 A at the charger limit (73 %); 52 V against 125 V; interrupting 50 A at 125 V DC (connectors.md slot 10.3, F451 p.1). A shorted TVS draws only the 6 A Isc, so the fuse holds and the TVS must survive. J201 Molex 39-30-1060: the header is rated 600 V and the HCS 16 AWG terminal 10 A; with one terminal per pole the limit used is 8 A (10 A x 0.8; HCS-PS p.9, MF-RA p.1 note 10), against 7.3 A. Never mate or unmate live (MF-RA p.1 note 9). Hand-fitted: no JLC listing (D-014)."
+      - "7. TVS (Brightking 5.0SMDJ54CA / 54A, 5 kW 10/1000 us; datasheets/5.0smdj54ca.md 5, p.3): VRWM 54 V, VBR 60.0 to 66.3 V; ONE part clamps at VC 87.1 V at its full 57.5 A rated pulse; lowest cold breakdown 57.9 V against the 52 V cold Voc. D201 + D204 in parallel at J201 (D-055, calcs/pv_surge_board.md 2). Sharing is NOT assumed equal: at the worst breakdown spread the 60.0 V part reaches its own 57.5 A rating at 80.8 V while the 66.3 V part carries 40.1 A (Rd 0.362 ohm each), so PV_POS - PV_NEG stays under the BQ25756 85 V absolute maximum (bq25756.md 3, p.6) up to about 98 A total at 25 C, 77 A at 85 C (one part alone: 52 A / 41 A). These are line-to-line figures only; common mode is note 8. Hot-plug peak through the long cable 59 V max (calcs/pv_cable.md 2)."
   - at: [215.9, 132.08]
     wrap: 150
     paras:
+      - "8. COMMON MODE (no earth at the site, D-062; calcs/pv_common_mode.md; PLAN exception 19). Positive: D205, bidirectional, across Q201 drain-source (D-070) holds Q201 VDS to 87.1 V at 57.5 A; D206, unidirectional, PV_POS to GND, holds VAC under 85 V up to about 52 A at night while Q201 is still off, about 140 A by day. Q201 does not stay off for the whole of a night surge: with PV_POS clamped at 60 to 87 V, R201 (0.6 to 0.87 mA into Ciss 2.7 nF) and drain-gate (Miller) coupling against R202's 1 M can lift the gate past VGS(th) in about 4 to 10 us, after which Q201 shares the D205 current in its linear region; that transition is NOT ANALYSED against Q201's SOA (Diagram 3, p.6): open item (RISKS, critic 2026-12-08 r2 M1). Q201 (VDS 100 V) and D207 (VRRM 100 V) sit at 87 % of rating at the 87.1 V clamp, over the 80 % rule and not on the exception list (RISKS, owner ruling open): one D205 or D206 reaches 100 V at about 93 A at 25 C, 82 A at 85 C (Rd 0.36 ohm from the p.3 line; VBR +0.1 %/C ASSUMED). Negative: D207 FSV12100V Schottky, GND to PV_POS (D-071, calcs/pv_negative_cm.md) holds PV_POS at about -0.8 V at 20 A, -1.2 V at 50 A, -1.7 V at 100 A (bound model; VF 0.598 / 0.670 V typ / max at 12 A, IFSM 220 A, fsv12100v.md p.1, p.2). The VAC, ACP and ACN pins are below their -0.3 V minimum: each has its own Schottky behind 10 ohm on sheet 04 (D-075), about -0.57 V at 100 A (exception 19). D207 pads 1 and 2 = A (both used), pad 3 = K tab (fsv12100v.md 2, p.1)."
+      - "9. F201 0451010.MRL, 10 A 125 V NANO2, soldered: carries at most the 6 A Isc (60 %), 7.32 A at the charger input limit (73 %); 52 V against 125 V; interrupting 50 A at 125 V DC (connectors.md slot 10.3, F451 p.1). A shorted TVS draws only the 6 A Isc, so the fuse does not open. A shorted D206 or D207 puts PV_POS on GND: the gate of Q201 is then at 0 V and the 6 A Isc returns through Q201's body diode, about 0.75 to 0.9 V x 6 A = 4.5 to 5.4 W in a part rated RthJA 50 C/W (bsc070n10ls5.md 5, 10): Q201 overheats and fails, all day, unattended. Owner acceptance open (RISKS item 2; critic 2026-12-08 r2 M6). J201 Molex 39-30-1060: the header is rated 600 V and the HCS 16 AWG terminal 10 A; with one terminal per pole the limit used is 8 A (10 A x 0.8; HCS-PS p.9, MF-RA p.1 note 10), against 7.32 A. Never mate or unmate live (MF-RA p.1 note 9): switch the 2-pole PV isolator at the bulkhead OFF first (D-066, state/PV_ISOLATOR.md). Hand-fitted: no JLC listing (D-014)."
       - "10. POWER-UP WITH NO PI. Nothing on this sheet is driven by firmware. Daylight, correct polarity: the gate follows 0.91 x PV+ through R201 / R202, so Q201 is on (fully enhanced from about 5 V, clamped near 12 V above about 13 V) and PV_POS feeds the charger. Night: Q201 off (gate at 0 V through R202), every clamp idle (TVS leakage 2 uA at VRWM, 5.0smdj54ca.md p.3)."
       - "11. NO-CONNECTS. J201.2, J201.4, J201.5, J201.6 are the empty circuits of the 6-circuit Mini-Fit Jr header (numbering MF-RA p.1, connectors.md slot 1.2). Only circuit 1 = PV- and circuit 3 = PV+ are fitted, at opposite ends of the bottom row with J201.2 empty between them; J201.4 and J201.6 sit above them in the same columns. PV+ and PV- never share a column or sit side by side, so a partly inserted 2-circuit pack plug touches only one PV circuit (D-014, connectors.md 14 note A)."
-      - "12. TEST POINTS AND FALLBACK. TP201: PV+ after F201 (probe). TP202: PV_NEG = Q201 drain; silkscreen 'PV-, NOT GND' (D-066): a scope ground clipped here shorts Q201 (out/BRINGUP.md). TP203: external-charger PV landing pad pair (REL-007), unpopulated 5.08 mm two-hole footprint, no purchased part, copper for 7.3 A, spacing for 87.1 V; pad 1 = PV_POS, pad 2 = GND, NOT PV_NEG, so a charger's PV return still passes Q201. STOP (critic 2026-12-02 C1): land no charger here until the owner has chosen one and its manual is on file; the Genasun GV-5 joins battery + to panel + and takes 27 V max (maker manual rev 4.1 p.5, p.7, read by the critic, not on file): not usable with this string."
-      - "13. RAILS. PV_POS: PWR_FLAG here, its source is J201 through F201 (sheet_assignment pwr_flag_needed). GND: driven by its PWR_FLAG at J301.1 on sheet 11. PV_NEG is the PV return, a local net: never bond it to GND, battery negative or the enclosure, on the board or in the harness (calcs/pv_input.md 3). PV_Q_G = Q201 gate; PV_Q_D = the D203 cathode / R203 node (not the drain), at PV_POS in normal running."
+      - "12. TEST POINTS AND FALLBACK. TP201: PV+ after F201 (probe). TP202: PV_NEG = Q201 drain; silkscreen 'PV-, NOT GND' (D-066): a scope ground clipped here shorts Q201 (out/BRINGUP.md). Probe ground for this sheet: TP110, GND at the charger (sheet 05); this sheet has no GND pad. TP203: external-charger PV landing pad pair (REL-007), unpopulated 5.08 mm two-hole footprint, no purchased part, copper for the 7.4 A design figure (7.32 A limit), spacing for 87.1 V; pad 1 = PV_POS, pad 2 = GND, NOT PV_NEG, so a charger's PV return still passes Q201. STOP (critic 2026-12-02 C1): land no charger here until the owner has chosen one and its manual is on file; the Genasun GV-5 joins battery + to panel + and takes 27 V max (maker manual rev 4.1 p.5, p.7, read by the critic, not on file): not usable with this string."
+      - "13. RAILS. PV_POS: PWR_FLAG on the F201.2 node, its source is J201 through F201 (sheet_assignment pwr_flag_needed). GND: driven by its PWR_FLAG at J301.1 on sheet 11. PV_NEG is the PV return, a local net: never bond it to GND, battery negative or the enclosure, on the board or in the harness (calcs/pv_input.md 3). PV_Q_G = Q201 gate; PV_Q_D = the D203 cathode / R203 node (not the drain), at PV_POS in normal running."
       - "14. NIGHT BACKFEED. No blocking part here: the charger power stage blocks battery-to-input with the converter stopped and EN_REV = 0 (calcs/pv_input.md 4, an inference: bring-up measurement in out/BRINGUP.md)."

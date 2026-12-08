@@ -1,6 +1,6 @@
 import json, textwrap, yaml, sys
 t = yaml.safe_load(open('/Users/sandhyakothuri/dome-a-pcb/state/schematic/03_pv_input.yaml'))
-ops = [{"op": "move", "ref": "#FLG201", "at": [68.58, 83.82]}]
+ops = []  # round 3: the PV_POS flag is placed on F201.2 by patch_ops.py (patch.flag), no move needed
 for b in t.get('notes', []):
     w = b.get('wrap', 150)
     lines = []
