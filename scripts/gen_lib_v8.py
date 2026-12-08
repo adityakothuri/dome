@@ -105,7 +105,15 @@ def bas21_ak():
     s = set_prop(s, "Footprint", "Package_TO_SOT_SMD:SOT-23")
     s = set_prop(s, "Datasheet", "refs/datasheets/bas21.pdf")
     s = set_prop(s, "Description", "BAS21 switching diode, SOT-23: pin 1 A, pin 3 K, pad 2 n.c. (no pin) (bas21.md pin table)")
+    # bug fix 8 Dec 2026 (critic 2026-12-08_sch_03_pv_input_r3 L5): Device:D carries Sim.Pins "1=K 2=A"; the renumbered
+    # symbol has no pin 2, so a SPICE run would map the diode backwards. Pin 1 = A, pin 3 = K.
+    s, n = re.subn(r'(\(property "Sim\.Pins" )"[^"]*"', r'\1"1=A 3=K"', s, count=1)
+    assert n == 1, "Device:D has no Sim.Pins property to fix"
     return s
+
+
+def raw_bas21_from(txt):
+    return re.search(r'^\t\(symbol "BAS21_AK"\n.*?^\t\)\n', txt, flags=re.M | re.S).group(0)
 
 
 def tlv7022_od():
@@ -137,6 +145,7 @@ def main():
     assert pn == {"1": "P", "2": "N"}, pn
     ak = {p["num"]: p["name"] for p in K.symbol("dome-a-local:BAS21_AK")["pins"]}
     assert ak == {"1": "A", "3": "K"}, ak
+    assert '"Sim.Pins" "1=A 3=K"' in raw_bas21_from(open(LIB).read()), "BAS21_AK Sim.Pins not fixed"
     od = {p["num"]: (p["name"], p["type"]) for p in K.symbol("dome-a-local:TLV7022_OD")["pins"]}
     src2 = {p["num"]: (p["name"], p["type"]) for p in K.symbol("copper-lcsc:TLV7022DDFR_C2862588")["pins"]}
     assert {n: v[0] for n, v in od.items()} == {n: v[0] for n, v in src2.items()}

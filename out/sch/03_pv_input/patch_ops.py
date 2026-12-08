@@ -63,8 +63,42 @@ for net, t in P.get("flag", {}).items():
     ops[:] = [o for o in ops if not (o["op"] == "pwr_flag" and o["net"] == net)]
     assert len(ops) == n0 - 1, f"no generated pwr_flag op for {net}"
     ops.append({"op": "place", "lib_id": "power:PWR_FLAG", "ref": t["ref"], "value": "PWR_FLAG", "at": t["at"]})
-    ops.append({"op": "wire", "points": t["points"]})
+    if t.get("points"):   # round 4: the flag sits directly on the drawn rail, no stub
+        ops.append({"op": "wire", "points": t["points"]})
+
+# patch.rail (round 4, critic r3 L7): a rail drawn as wires. Its pins leave the generated power op of `net` and are
+# reached by the listed wire runs (every run ends on a pin or on another run's end point); the listed symbols (rail-end
+# marker) carry the net name. Same net, same pins: the netlist diff checks it.
+for name, t in P.get("rail", {}).items():
+    net = t["net"]
+    for pin in t["pins"]:
+        hit = 0
+        for o in ops:
+            if o["op"] == "power" and o["net"] == net and pin in o["pins"]:
+                o["pins"].remove(pin)
+                hit += 1
+        assert hit == 1, f"rail {name}: {pin} not found in the {net} power op"
+    for w in t["wires"]:
+        ops.append({"op": "wire", "points": w})
+    for sym in t.get("symbols", []):
+        o = {"op": "place", "lib_id": sym["lib_id"], "ref": sym["ref"], "value": sym.get("value", net), "at": sym["at"]}
+        if "rot" in sym:
+            o["rot"] = sym["rot"]
+        ops.append(o)
+ops[:] = [o for o in ops if not (o["op"] == "power" and not o["pins"])]
+
+# patch.rewire (round 4, critic r3 L8): drop generated pin-to-pin chain wires and draw the listed runs + symbols instead
+rw = P.get("rewire", {})
+for a, b in rw.get("drop", []):
+    n0 = len(ops)
+    ops[:] = [o for o in ops if not (o["op"] == "wire" and {o.get("from"), o.get("to")} == {a, b})]
+    assert len(ops) == n0 - 1, f"rewire: no generated wire {a} - {b}"
+for w in rw.get("wires", []):
+    ops.append({"op": "wire", "points": w})
+for sym in rw.get("symbols", []):
+    ops.append({"op": "place", "lib_id": sym["lib_id"], "ref": sym["ref"], "value": sym["value"], "at": sym["at"]})
 
 json.dump(d, open(ops_path, "w"), indent=1)
 print("patched:", ", ".join(P["symbol"]), "symbol;", len(P.get("spec", {})), "spec;", len(P.get("rating", {})), "rating;",
-      len(P.get("tp203", {})), "TP203 rails;", len(P.get("flag", {})), "flag")
+      len(P.get("tp203", {})), "TP203 rails;", len(P.get("flag", {})), "flag;", len(P.get("rail", {})), "rail;",
+      len(P.get("rewire", {}).get("drop", [])), "rewired")
