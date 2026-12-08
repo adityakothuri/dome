@@ -1,11 +1,11 @@
 #!/bin/bash
-# Rebuild sheet 03 from the table: notes_ops.py out/sch/03_pv_input/extra_ops.json, then this script (resets the sheet to HEAD first).
+# Rebuild sheet 03 from the table: notes_ops.py out/sch/03_pv_input/extra_ops.json, then this script (resets the sheet to its empty state of commit aa36c65 first).
 # reset sheet 03 to its committed empty file, apply the generated ops, post-process
 set -e
 cd /Users/sandhyakothuri/dome-a-pcb
 S=/Users/sandhyakothuri/dome-a-pcb/out/sch/03_pv_input
 .venv/bin/python scripts/sch_gen.py 03_pv_input -o out/tmp/ops_03_pv_input.json
-git show HEAD:kicad/dome-a-core/03_pv_input.kicad_sch > kicad/dome-a-core/03_pv_input.kicad_sch
+git show aa36c65:kicad/dome-a-core/03_pv_input.kicad_sch > kicad/dome-a-core/03_pv_input.kicad_sch
 .venv/bin/python -c "
 import json
 d=json.load(open('out/tmp/ops_03_pv_input.json'))
