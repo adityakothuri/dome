@@ -10,6 +10,15 @@ These are the notes on file so far; `state/PLAN.md` 'Bring-up notes (day one)' a
 - Plug J201 only with the supply off or the PV isolator OFF (`state/PV_ISOLATOR.md`).
 - D205 / D206 check (new, D-062): with the board unpowered, TP202 to GND and TP201 to GND must not read as a short (a failed D205 / D206 does).
 
+## Charger input (sheet 04, B1; added 8 Dec 2026, critic 2026-12-08_sch_04_charger_input_r3 L11)
+- **Bench supply up current-limited and ramped, never hot-plugged at full voltage.** The rush / surge current in each of the eight
+  100SXV15M input polymers (C101 to C107, C160) against the maker's rapid-charge limit (10 x 2.35 A = 23.5 A) is not analysed yet
+  (RISKS, critic 2026-12-08_sch_04_charger_input_r3 H1). Until it is, set the supply current limit low and raise the voltage from 0 V.
+- **Input ring check (R139 / C136 stay DNP, D-077):** one panel stand-in (22 V, 2.5 ohm) through 117 uH, VAC ramped 9 to 15 V at 4 A out
+  (`state/PLAN.md` 'Bench tests owed', long cable; `calcs/long_cable_stability.md`; `calcs/dawn_start.md` 5 case 9). Watch PV_POS
+  (TP201) and CHG_VIN (TP101) against GND (TP110, never TP202). Fit R139 / C136 only if a ring shows: C136 2.2 uF and
+  R139 = sqrt(L / C) of the MEASURED ring.
+
 ## ICHG pin resistance check (D-068, critic 2026-12-04_D062_D067 M2): board UNPOWERED, before any battery or PV
 | Measure | Lines | Expect | If not |
 |---|---|---|---|

@@ -37,7 +37,10 @@ UNITS = {
 # Pin type corrections against the source symbol (names and numbers are never changed):
 #   24 REGN: "Internal 5 V LDO output" (bq25756.md pin table row 24, p.4) -> power_out, so the TLV7022 / TCA9517A
 #   power inputs on CHG_REGN are driven for ERC without a PWR_FLAG.
-TYPE_FIX = {"24": "power_out"}
+#   29 ACN, 30 ACP, 34 ACUV, 35 ACOV: type I (analog input) in the pin table (bq25756.md rows 29, 30, 34, 35, p.5) ->
+#   input (critic 2026-12-08_sch_04_charger_input_r3 L3; the source symbol types them passive). VAC 32 / 33 (type P)
+#   stay passive: power_in would need a PWR_FLAG on CHG_VACP that the sheet plan does not list (RISKS, plan owner).
+TYPE_FIX = {"24": "power_out", "29": "input", "30": "input", "34": "input", "35": "input"}
 UNIT_NAME = {1: "A input sense", 2: "B power stage", 3: "C output sense and control"}
 W = {1: 10.16, 2: 10.16, 3: 12.7}
 
