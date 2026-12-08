@@ -16,6 +16,11 @@ Placement table:
     - [R201.2, D202.K]         # intent pin ids; both pins must be on the same LOCAL net
   pwr_flags:                   # optional: rail -> reason (source of the rail on this sheet)
     PV_POS: "rail enters from J201 through F201"
+  join_pads:                   # optional: intent pin with several symbol pins -> anchor symbol pin number
+    Q201.S: "1"                # its pads are chained by wires; only the anchor pad gets the label / power symbol,
+                               # so stacked pins (FET D / S, AAK diode anodes) do not get stacked overlapping symbols
+  net_labels:                  # optional: local net drawn wholly by wires -> where its one name label sits on a wire
+    PV_NEG: [48.26, 101.6]     # [x, y] or [x, y, rot]; without an entry the label is anchored on the net's first pin
 Rules applied (SCHEMATIC_GUIDE 2, 3): explicit at / rot only (layout 'keep'); rails in sheet_assignment `rails` get power
 symbols; nets reaching other sheets get global labels; other nets get local labels unless every pin is joined by
 `wires`; no_connect only on intent `nc` pins; Value = intent value (intent part when the value is empty); fields LCSC,
@@ -122,9 +127,23 @@ def gen(sheet, table_path=None):
                     pinref[(ref, n)] = ref
         ops.append(op)
     # pins of this sheet, by intent pin
-    def sym_pins(pin):
+    def all_pads(pin):
         ref, ip = pin.split(".")
         return [f"{pinref[(ref, n)]}.{n}" for n in lib[ref]["pinmap"][ip] if (ref, n) in pinref]
+
+    joined = {}
+    for pin, anchor in (tab.get("join_pads") or {}).items():
+        pads = all_pads(pin) if pin in seen else []
+        nums = [q.split(".")[-1] for q in pads]
+        if len(pads) < 2 or str(anchor) not in nums:
+            errors.append(f"join_pads {pin}: needs a pin of this sheet with 2+ symbol pins and anchor among {nums}")
+            continue
+        for a_, b_ in zip(pads, pads[1:]):
+            ops.append({"op": "wire", "from": a_, "to": b_})
+        joined[pin] = [pads[nums.index(str(anchor))]]
+
+    def sym_pins(pin):
+        return joined.get(pin) or all_pads(pin)
 
     wired = {}
     for a, b in tab.get("wires") or []:
@@ -152,7 +171,19 @@ def gen(sheet, table_path=None):
             ops.append({"op": "connect", "pins": pins, "net": name, "kind": "global"})
         else:
             # a local net whose every pin is reached by a listed wire (and has one pad) needs no label
+            # it still needs its NAME (netlist_diff compares names; an unlabelled net is 'Net-(..)' = RENAMED):
+            # one local label, on the wire at the table's net_labels point [x, y, rot] or else anchored on its first pin
             if name in wired and set(here) <= wired[name] and all(len(sym_pins(p)) == 1 for p in here):
+                nl = (tab.get("net_labels") or {}).get(name)
+                if nl:
+                    if len(nl) < 2 or not all(on_grid(v) for v in nl[:2]):
+                        errors.append(f"net_labels {name}: [x, y(, rot)] on the 1.27 mm grid: {nl}")
+                    op = {"op": "label", "net": name, "at": [round(nl[0], 2), round(nl[1], 2)]}
+                    if len(nl) > 2:
+                        op["rot"] = int(nl[2])
+                    ops.append(op)
+                else:
+                    ops.append({"op": "label", "net": name, "pin": pins[0]})
                 continue
             ops.append({"op": "connect", "pins": pins, "net": name})
     for pin, why in nc.items():

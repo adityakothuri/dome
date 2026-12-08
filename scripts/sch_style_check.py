@@ -11,7 +11,7 @@ Per sheet it counts and lists:
   OFFPAGE     a visible text or symbol outside the drawing frame
   FIELDS      a part without Value, or without MPN / LCSC (or Sourcing) where the intent has them, or DNP mismatch
   NCNOTE      a no-connect flag with no text note on the sheet naming 'REF.PIN' or 'REF pin PIN'
-Text sizes are estimated (0.6 x font height per character): OVERLAP / OFFPAGE are heuristics, so read the render too.
+Text sizes are estimated (0.9 x font height per character): OVERLAP / OFFPAGE are heuristics, so read the render too.
 Run: .venv/bin/python scripts/sch_style_check.py SHEET.kicad_sch [...] [--json out.json]   exit 1 if any count > 0
 """
 import argparse
@@ -27,6 +27,7 @@ from kicad_lib import find, first, sexp  # noqa: E402
 GRID = 1.27
 PAPER = {"A4": (297, 210), "A3": (420, 297), "A2": (594, 420)}
 FRAME = 10.0   # KiCad default page border margin, mm
+CHAR_W = 0.9   # stroke-font advance per character / size (sheet 03 render, 8 Dec; was 0.6, which missed overlaps)
 
 
 def og(v):
@@ -73,7 +74,9 @@ def lib_geom(libsym):
 
 
 def text_box(x, y, txt, size, rot, justify):
-    w, h = max(len(txt), 1) * size * 0.6, size
+    # KiCad's stroke font advances about 0.9 x size per character (measured on the sheet 03 render, 8 Dec: 14 chars
+    # at 1.27 mm = 16 mm); 0.6 missed real overlaps. Height 1.2 x size covers ascenders / descenders.
+    w, h = max(len(txt), 1) * size * CHAR_W, size * 1.2
     if rot in (90, 270):
         w, h = h, w
     if "left" in justify:
@@ -148,7 +151,13 @@ def check(path, intent):
             if visible_prop(p):
                 x, y, r, size, just = prop_text(p)
                 txt = p[2]
-                texts.append((f"{k} of {ref}", text_box(x, y, txt, size, r % 180 and 90 or 0, just), "text"))
+                # KiCad draws a symbol field at (stored angle + symbol rotation) and mirrors its justification with
+                # the symbol transform (rot 90 / 180, or a y mirror; seen on the sheet 03 render, 8 Dec). Using the
+                # stored angle alone turned every field of a rot 90 / 270 part vertical here (false OVERLAPs).
+                eff_r = (r + rot) % 180 and 90 or 0
+                if (int(rot) % 360 in (90, 180)) != (mir == "y"):
+                    just = ["right" if j == "left" else "left" if j == "right" else j for j in just]
+                texts.append((f"{k} of {ref}", text_box(x, y, txt, size, eff_r, just), "text"))
         if not power:
             sheet_refs[ref] = (props, s)
     # fields against the intent
@@ -228,7 +237,7 @@ def check(path, intent):
             eff = first(l, "effects") or []
             size = float((first(first(eff, "font") or [], "size") or [0, 1.27])[1])
             r = float(at[3]) if len(at) > 3 else 0
-            w = (len(l[1]) + (2 if kind != "label" else 0)) * size * 0.6
+            w = (len(l[1]) + (2 if kind != "label" else 0)) * size * CHAR_W
             box = (x, y - size, x + w, y) if r == 0 else (x - w, y - size, x, y) if r == 180 else \
                   (x - size, y - w, x, y) if r == 90 else (x - size, y, x, y + w)
             texts.append((f"{kind} {l[1]}", box, "text"))
@@ -239,7 +248,9 @@ def check(path, intent):
         size = float((first(first(first(tx, "effects") or [], "font") or [], "size") or [0, 1.27])[1])
         lines = tx[1].split("\n")
         x, y = float(at[1]), float(at[2])
-        texts.append((f"note '{tx[1][:20]}'", (x, y - size, x + max(len(s) for s in lines) * size * 0.6, y + size * (len(lines) - 1)), "text"))
+        # KiCad centres a text item vertically on its anchor (the whole block for a multi-line text)
+        hb = size * 1.2 + size * 1.6 * (len(lines) - 1)
+        texts.append((f"note '{tx[1][:20]}'", (x, y - hb / 2, x + max(len(s) for s in lines) * size * CHAR_W, y + hb / 2), "text"))
     for nc in find(t, "no_connect"):
         at = first(nc, "at")
         x, y = float(at[1]), float(at[2])

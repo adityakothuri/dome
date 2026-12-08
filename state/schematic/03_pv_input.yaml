@@ -1,24 +1,114 @@
-# Placement table, sheet 03_pv_input (DRAFT 5 Dec 2026: written to test scripts/sch_gen.py; the capture session
-# re-arranges it to the zones of SCHEMATIC_GUIDE 3.1 and to the datasheet figure before the real apply).
-# A3, mm, 1.27 mm grid. Keys = refs of this sheet in state/schematic/sheet_assignment.yaml.
+# Placement table, sheet 03_pv_input (PV input and protection, block B2). Round 1, 8 Dec 2026.
+# A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection: state/intent/B02_pv_input.yaml.
+# Drawn as the classic low-side reverse-polarity N-FET + TVS input stage (no IC on this sheet, so no datasheet
+# application figure applies; the arrangement follows calcs/pv_input.md, pv_negative_surge.md 6 option C,
+# pv_common_mode.md 3 and pv_negative_cm.md, and is described in the sheet notes):
+#   left   (x 25-90)   J201 input, F201 fuse on the PV+ line, D201 / D204 line-to-line TVS pair (PV_POS to PV_NEG)
+#   centre (x 110-300) PV_NEG return line into Q201 drain; Q201 source = GND; D205 hangs from the PV_NEG line to GND
+#                      just left of the drain (drain-source clamp: Q201 source is GND);
+#                      gate network to the right of the gate pin: R202 + D202 to GND, R201 and D203 + R203 up to PV_POS;
+#                      D206 / D207 PV_POS-to-GND clamps (charger side of the stage)
+#   right  (x 320-395) TP201 (PV+ probe) and TP203 (external-charger landing pads), PV_POS leaves for sheet 04
+# PV+ line y 96.52 (J201.3 -> F201), PV_NEG line y 101.6 (J201.1 -> D201 / D204 / TP202 -> Q201 drain),
+# gate line y 101.6 (Q201 G -> R202 / D202 / R201 / D203). GND symbols point down from the bottoms.
 parts:
-  J201: {at: [38.1, 127.0], rot: 0}
-  F201: {at: [76.2, 101.6], rot: 90}
-  TP201: {at: [101.6, 88.9], rot: 0}
-  D201: {at: [127.0, 127.0], rot: 90}
-  D204: {at: [152.4, 127.0], rot: 90}
-  D206: {at: [177.8, 127.0], rot: 90}
-  D207: {at: [203.2, 127.0], rot: 90}
-  TP203: {at: [254.0, 127.0], rot: 0}
-  R201: {at: [101.6, 177.8], rot: 0}
-  D203: {at: [127.0, 165.1], rot: 0}
-  R203: {at: [152.4, 165.1], rot: 90}
-  D202: {at: [76.2, 215.9], rot: 90}
-  R202: {at: [101.6, 228.6], rot: 0}
-  Q201: {at: [152.4, 203.2], rot: 0}
-  D205: {at: [177.8, 215.9], rot: 90}
-  TP202: {at: [228.6, 203.2], rot: 0}
-wires: []
+  J201: {at: [38.1, 99.06], rot: 180}       # pins 1-3 face right (3 = PV+ top, 1 = PV- bottom), 4-6 left with NC
+  F201: {at: [60.96, 96.52], rot: 90}       # pin 1 left (from J201.3), pin 2 right (PV_POS)
+  D201: {at: [81.28, 97.79], rot: 270}      # pin 1 top PV_POS, pin 2 bottom on the PV_NEG line
+  D204: {at: [106.68, 97.79], rot: 270}
+  TP202: {at: [124.46, 101.6], rot: 0}      # PV_NEG probe sitting on the return line
+  D205: {at: [142.24, 105.41], rot: 270}    # pin 1 on the PV_NEG line, pin 2 to GND (= Q201 source)
+  Q201: {at: [167.64, 99.06], rot: 0, mirror: y}   # drain pins left (5 on the PV_NEG line), S + G right
+  R202: {at: [193.04, 105.41], rot: 0}      # gate to GND, below the gate line
+  D202: {at: [213.36, 105.41], rot: 270}    # K on the gate line, A to GND
+  R201: {at: [233.68, 97.79], rot: 0}       # PV_POS above, gate line below
+  D203: {at: [256.54, 97.79], rot: 270}     # A on the gate line, K up to R203
+  R203: {at: [256.54, 78.74], rot: 180}     # pin 1 bottom (PV_Q_D), pin 2 top PV_POS
+  D206: {at: [284.48, 105.41], rot: 270}    # K top PV_POS, A bottom GND
+  D207: {at: [309.88, 104.14], rot: 270}    # K top PV_POS, A pads 1 / 2 bottom GND
+  TP201: {at: [340.36, 101.6], rot: 180}     # pin on top, PV_POS arrow up
+  TP203: {at: [368.3, 101.6], rot: 0}
+wires:
+  - [J201.3, F201.1]          # PV_CONN_P
+  - [J201.1, D201.2]          # PV_NEG return line
+  - [D201.2, D204.2]
+  - [D204.2, TP202.1]
+  - [TP202.1, D205.1]
+  - [D205.1, Q201.D]
+  - [Q201.G, R202.1]          # PV_Q_G gate line
+  - [R202.1, D202.K]
+  - [D202.K, R201.2]
+  - [R201.2, D203.A]
+  - [D203.K, R203.1]          # PV_Q_D
+join_pads:
+  Q201.D: "5"
+  Q201.S: "1"
+  D207.A: "2"
+net_labels:
+  PV_CONN_P: [45.72, 96.52]
+  PV_NEG: [50.8, 101.6]
+  PV_Q_G: [182.88, 101.6]
+  PV_Q_D: [256.54, 92.71, 90]
 pwr_flags:
-  PV_POS: "rail enters from J201 pin 3 through F201"
-  GND: "THROWAWAY TEST ONLY: in the real design the GND flag sits at a pack connector (sheet 11, J301.1)"
+  PV_POS: "rail enters from J201 pin 3 through F201 (sheet_assignment pwr_flag_needed: F201.2)"
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified)
+fields:
+  J201: {at: [30.48, 107.95]}
+  F201: {at: [45.72, 83.82]}
+  D201: {at: [83.82, 94.0]}
+  D204: {at: [109.22, 94.0]}
+  TP202: {at: [121.92, 93.98], show: [Reference]}
+  D205: {at: [144.78, 104.14], show: [Reference, MPN, LCSC]}
+  Q201: {at: [161.29, 83.82]}
+  R202: {at: [195.58, 103.5]}
+  D202: {at: [215.9, 103.5]}
+  R201: {at: [210.82, 88.9]}
+  D203: {at: [259.08, 94.0]}
+  R203: {at: [259.08, 76.2]}
+  D206: {at: [287.02, 104.14], show: [Reference, MPN, LCSC]}
+  D207: {at: [314.96, 102.87]}
+  TP201: {at: [342.9, 104.14], show: [Reference]}
+  TP203: {at: [370.84, 99.06], show: [Reference, Rating]}
+  "#PWR217": {at: [64.77, 79.883], show: [Value]}   # the PV_POS symbol on the PWR_FLAG (moved beside F201.2): its text follows it
+# Sheet notes (SCHEMATIC_GUIDE 3.6), added LAST as `text` ops after the parts, wires and labels. Each block: at = top-left
+# of its first line, size 1.27 mm; paragraphs are wrapped to `wrap` characters by the apply step.
+notes:
+  - at: [25.4, 118.11]
+    wrap: 60
+    text: "PV series string in (52 V MAX). J201 circuit 3 = PV+, circuit 1 = PV-; 2, 4, 5, 6 empty."
+  - at: [48.26, 105.41]
+    wrap: 80
+    text: "PV_NEG = PV return (Q201 drain): NOT GND"
+  - at: [121.92, 90.17]
+    wrap: 40
+    text: "PV-, NOT GND"
+  - at: [147.32, 119.38]
+    wrap: 80
+    text: "Q201: reverse-polarity N-FET in the PV return (source = GND)"
+  - at: [325.12, 116.84]
+    wrap: 24
+    text: "PV_POS goes on to sheet 04 (R101 RAC_SNS, charger VAC / ACP)."
+  - at: [355.6, 109.22]
+    wrap: 32
+    text: "TP203: external-charger PV landing, NOT POPULATED. STOP: land nothing here (critic 2026-12-02 C1)."
+  - at: [25.4, 132.08]
+    wrap: 150
+    title: "NOTES, sheet 3: PV input and protection (block B2). Source: state/intent/B02_pv_input.yaml"
+    paras:
+      - "1. PURPOSE. Takes the PV series string in on J201, fuses PV+ (F201), clamps line-to-line and common-mode surges (D201, D204, D205, D206, D207) and blocks a reversed string with the low-side N-FET Q201 in the PV return. PV_POS (after F201) feeds the charger input on sheet 04."
+      - "2. SOURCE (D-045). Series panels on a long 10 AWG run: cold Voc 51.64 V, design 52 V (calcs/pv_cold_voc.md); Isc about 6 A (ASSUMED, D-004); at most 7.4 A at the charger input limit (calcs/pv_input.md 1). Silkscreen at J201 and on the bulkhead: 'PV SERIES STRING, 52 V MAX' (D-064)."
+      - "3. REFERENCE CIRCUIT. No IC on this sheet. Low-side reverse-polarity N-FET with a zener-clamped gate, as TI SLVAE57B Fig 4-8 cited in calcs/pv_input.md 3. Q201 BSC070N10LS5: pins 1-3 S, 4 G, 5-8 D (datasheets/bsc070n10ls5.md 2, p.1); VDS 100 V (p.4), VGS +/-20 V (p.3), VGS(th) 1.1 / 1.7 / 2.3 V (p.4)."
+      - "4. Q201 GATE. R201 100 k from PV_POS; D202 12 V zener (11.4 to 12.7 V, bzt52c12.md 5, p.2) and R202 1 M to GND. Above about 13 V of string the gate sits at the zener voltage and Q201 is on; below that its body diode carries the return, so a dead-battery solar start is not blocked. R201 current (52 V - 12 V) / 100 k = 0.40 mA, 0.75 mA at the 87.1 V clamp; R201 is a 1206 rated 200 V (crcw1206-hp.md 3, p.1): 44 % at 87.1 V. Q201 loss at 6 A: 0.25 W at 25 C, 0.42 W at Tj 125 C (calcs/pv_input.md 3)."
+      - "5. REVERSED STRING. D202 forward-clamps the gate near -0.7 V, Q201 is off and its body diode blocks up to 52 V (52 % of 100 V). D201 / D204 stay off (52 V under their 54 V stand-off). No current flows, F201 stays intact (calcs/pv_input.md 3)."
+      - "6. FAST TURN-OFF, D203 + R203 (D-071; calcs/pv_negative_surge.md 6, option C). D203 pulls the gate down with PV+, so Q201 lets go when PV+ collapses and a negative surge meets a blocking FET and the TVS, not the charger body diodes. Gate about 0.6 V with PV+ at 0 V, against Q201's 1.1 V minimum threshold. R203 47 ohm x Q201 Ciss 2.7 nF max (bsc070n10ls5.md p.4) = 0.13 us. D203 sees 75 V at the 87.1 V clamp = 38 % of 200 V (bas21.md p.3); R203 limits the GND -> D202 -> D203 -> PV_POS current in a negative common-mode surge to tens of mA (BAS21 200 mA DC, p.3)."
+      - "7. TVS (Brightking 5.0SMDJ54CA / 54A, 5 kW 10/1000 us; datasheets/5.0smdj54ca.md 5, p.3): VRWM 54 V, VBR 60.0 to 66.3 V, VC 87.1 V at 57.5 A; lowest cold breakdown 57.9 V against the 52 V cold Voc. D201 + D204 in parallel at J201 (D-055, calcs/pv_surge_board.md) hold PV_POS - PV_NEG under the BQ25756 85 V absolute maximum (bq25756.md 3, p.6) up to about 98 A at 25 C, 77 A at 85 C (one part alone: 52 A / 41 A). Hot-plug peak through the long cable 59 V max (calcs/pv_cable.md 2)."
+      - "8. COMMON MODE (no earth at the site, D-062; calcs/pv_common_mode.md). D205, bidirectional, across Q201 drain-source (D-070): Q201 VDS held at 87.1 V against 100 V. D206, unidirectional, PV_POS to GND: holds VAC to PGND in a positive common-mode surge with Q201 off (section 3 of the calc). D207 FSV12100V Schottky, GND to PV_POS (D-071, calcs/pv_negative_cm.md): holds PV_POS near -0.6 to -1 V in a negative common-mode surge (VF 0.598 / 0.670 V typ / max at 12 A, IFSM 220 A; fsv12100v.md p.1, p.2); the residual below the VAC -0.3 V minimum is PLAN exception 19. D207 pads 1 and 2 = A (both used), pad 3 = K tab (fsv12100v.md 2, p.1)."
+      - "9. F201 0451010.MRL, 10 A 125 V NANO2, soldered: carries at most the 6 A Isc (60 %), 7.3 A at the charger limit (73 %); 52 V against 125 V; interrupting 50 A at 125 V DC (connectors.md slot 10.3, F451 p.1). A shorted TVS draws only the 6 A Isc, so the fuse holds and the TVS must survive. J201 Molex 39-30-1060, HCS 16 AWG terminals: 7.3 A against 8 A (10 A x 0.8; HCS-PS p.9, MF-RA p.1 note 10). Never mate or unmate live (MF-RA p.1 note 9). Hand-fitted: no JLC listing (D-014)."
+  - at: [215.9, 132.08]
+    wrap: 150
+    paras:
+      - "10. POWER-UP WITH NO PI. Nothing on this sheet is driven by firmware. Daylight, correct polarity: Q201 turns itself on once PV+ passes about 13 V and PV_POS feeds the charger. Night: Q201 off (gate at 0 V through R202), every clamp idle (TVS leakage 2 uA at VRWM, 5.0smdj54ca.md p.3)."
+      - "11. NO-CONNECTS. J201.2, J201.4, J201.5, J201.6 are the empty circuits of the 6-circuit Mini-Fit Jr header (numbering MF-RA p.1, connectors.md slot 1.2). Only circuit 1 = PV- and circuit 3 = PV+ are fitted, at opposite ends of the bottom row with J201.2 empty between them; J201.4 and J201.6 sit above them in the same columns. PV+ and PV- never share a column or sit side by side, so a partly inserted 2-circuit pack plug touches only one PV circuit (D-014, connectors.md 14 note A)."
+      - "12. TEST POINTS AND FALLBACK. TP201: PV+ after F201 (probe). TP202: PV_NEG = Q201 drain; silkscreen 'PV-, NOT GND' (D-066): a scope ground clipped here shorts Q201 (out/BRINGUP.md). TP203: external-charger PV landing pad pair (REL-007), unpopulated 5.08 mm two-hole footprint, copper for 7.3 A, spacing for 87.1 V; pad 1 = PV_POS, pad 2 = GND, NOT PV_NEG, so a charger's PV return still passes Q201. STOP (critic 2026-12-02 C1): land no charger here until the owner has chosen one and its manual is on file; the Genasun GV-5 joins battery + to panel + and takes 27 V max (maker manual rev 4.1 p.5, p.7, read by the critic, not on file): not usable with this string."
+      - "13. RAILS. PV_POS: PWR_FLAG here, its source is J201 through F201 (sheet_assignment pwr_flag_needed). GND: driven by its PWR_FLAG at J301.1 on sheet 11. PV_NEG is the PV return, a local net: never bond it to GND, battery negative or the enclosure, on the board or in the harness (calcs/pv_input.md 3)."
+      - "14. NIGHT BACKFEED. No blocking part here: the charger power stage blocks battery-to-input with the converter stopped and EN_REV = 0 (calcs/pv_input.md 4, an inference: bring-up measurement in out/BRINGUP.md)."
