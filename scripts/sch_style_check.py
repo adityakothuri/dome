@@ -212,7 +212,9 @@ def check(path, intent):
         for p in (a, b):
             k = (round(p[0], 3), round(p[1], 3))
             ends[k] = ends.get(k, 0) + 1
-    for x, y, ref in pin_pts:
+    # stacked pins of ONE symbol (FET 1-3 S / 5-8 D on a discrete glyph) are one connection, not three or four
+    # (sheet 03 round 2, 8 Dec: Q201 on the discrete glyph gave false FOURWAYs at its drain and source)
+    for x, y, ref in sorted(set(pin_pts)):
         if (x, y) in ends:
             ends[(x, y)] += 1
     for k, n in ends.items():

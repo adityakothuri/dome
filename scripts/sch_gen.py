@@ -59,7 +59,12 @@ def fields_of(c):
         f["Sourcing"] = lc[:80]      # e.g. HAND-FIT (no JLC listing): no LCSC field, so no fake number reaches the BOM
     if c.get("part"):
         f["MPN"] = str(c["part"])
-    rating = re.findall(r"\b\d+(?:\.\d+)?\s?(?:V|W|A)\b", val)
+    # A bound in the value text is a REQUIREMENT, not the part's rating: "working voltage >= 100 V" on R201 (a 200 V part)
+    # became Rating '100 V' (critic 2026-12-08 sheet 03 H2). Drop bounds and "(requirement: ...)" before reading ratings;
+    # the true rating then comes from the datasheet note, not from this parser.
+    val_r = re.sub(r"\(requirement:[^)]*\)", "", val)
+    val_r = re.sub(r"(>=|<=|≥|≤|at least|up to)\s*\d+(?:\.\d+)?\s?(?:V|W|A)\b", "", val_r)
+    rating = re.findall(r"\b\d+(?:\.\d+)?\s?(?:V|W|A)\b", val_r)
     if rating:
         f["Rating"] = " ".join(dict.fromkeys(rating))
     tol = re.findall(r"\d+(?:\.\d+)?\s?%", val)
