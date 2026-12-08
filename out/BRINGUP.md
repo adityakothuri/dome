@@ -19,6 +19,20 @@ These are the notes on file so far; `state/PLAN.md` 'Bring-up notes (day one)' a
   (TP201) and CHG_VIN (TP101) against GND (TP110, never TP202). Fit R139 / C136 only if a ring shows: C136 2.2 uF and
   R139 = sqrt(L / C) of the MEASURED ring.
 
+## Charger power stage (sheet 05, B1; added 8 Dec 2026, critic 2026-12-08_sch_05_charger_bridge_r1 H1, M3, M4, L7, L11)
+Bench items only; none of them closes the design findings in RISKS (sheet 05 round 2), they are what the owner asked to measure.
+- **Before first power: inspect U101 (QFN) gate pins.** No gate-source resistor is fitted on Q101 to Q104 (TI Figure 7-1 and the EVM
+  fit none), so an open HIDRV1 / LODRV1 joint would leave a gate floating with CHG_VIN up. AOI or X-ray of U101 pins 19, 21, 25, 27,
+  then an unpowered ohmmeter check: each FET gate to source through its 0 ohm R131 to R134 and the driver (not open).
+- **REGN / DRV_SUP:** TP105 4.8 to 5.2 V (p.11), TP107 about 0.1 V below it (R127 10 ohm), with the converter switching at 52 V in.
+- **Switch-node ring (snubber decision, R135 / C132, R136 / C133 DNP):** 53 V in, 7.6 A out. Probe TP102 (SW1) and TP103 (SW2) with
+  a short ground spring. TP110 (GND) is at the IC, not within spring reach of the switch-node pads: use the Q102 / Q103 source pads
+  (GND) next to them. Record SW1 overshoot against U101's 85 V absolute maximum (p.6) and the FETs' 100 V; size the snubber from
+  the measured ring frequency only if needed.
+- **L101 current, hot:** current probe on the L101 lead at 7.6 A out, 53 V in, after a 30 min soak; check the peak (10.8 A
+  expected at L -20 %, sheet 05 note 4) has no saturation knee.
+- **Input ceramics C-V:** measure one GCJ32DR72A225KA01L at 0 / 36 / 52 V DC bias (the maker's DC-bias curve is not on file).
+
 ## ICHG pin resistance check (D-068, critic 2026-12-04_D062_D067 M2): board UNPOWERED, before any battery or PV
 | Measure | Lines | Expect | If not |
 |---|---|---|---|

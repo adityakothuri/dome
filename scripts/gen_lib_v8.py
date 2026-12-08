@@ -13,6 +13,8 @@ Rewrites kicad/dome-a-core/libs/dome-a-local.kicad_sym with:
   BAS21_AK      KiCad Device:D graphics with pin 1 = A, pin 3 = K and no pin 2 (bas21.md pin table: 1 A, 2 n.c., 3 K).
                 KiCad's Diode:BAS21 has a pin 2 of type no_connect, which the netlist export lists as a third pin
                 function 'NC', so the netlist checker could not read the part by its A / K names.
+  BSC070N10LS5  KiCad Transistor_FET:IRF8721PBF-1 glyph (1-3 S, 4 G, 5-8 D) with the BSC070N10LS5's own properties
+                (critic 2026-12-08_sch_05_charger_bridge_r1 M1: the KiCad symbol's 30 V description reached the netlist).
 Run: .venv/bin/python scripts/gen_lib_v8.py   then check: kicad-cli sym export svg -o out/tmp/sym_v8 kicad/dome-a-core/libs/dome-a-local.kicad_sym
 """
 import os
@@ -140,9 +142,25 @@ def tlv7022_od():
     return s
 
 
+def bsc070n10ls5():
+    """KiCad Transistor_FET:IRF8721PBF-1 glyph (generic SO-8 N-MOSFET: pins 1-3 S, 4 G, 5-8 D) renamed BSC070N10LS5 with
+    the real part's properties. Added 8 Dec 2026 (critic 2026-12-08_sch_05_charger_bridge_r1 M1): placing the KiCad
+    symbol itself left its library description '14A Id, 30V Vds, HEXFET ... SO-8' in the netlist libsource of the 100 V
+    FETs Q101 to Q104 (and Q201). Pins: bsc070n10ls5.md section 2 (p.1): 1, 2, 3 Source; 4 Gate; 5 to 8 Drain."""
+    s = raw_symbol("Transistor_FET", "IRF8721PBF-1").replace('"IRF8721PBF-1', '"BSC070N10LS5')
+    s = set_prop(s, "Value", "BSC070N10LS5")
+    s = set_prop(s, "Footprint", "dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm")
+    s = set_prop(s, "Datasheet", "refs/datasheets/bsc070n10ls5.pdf")
+    s = set_prop(s, "Description", "Infineon BSC070N10LS5 N-channel OptiMOS 5, 100 V, 8.5 mohm max at VGS 4.5 V, PG-TDSON-8; pins 1-3 S, 4 G, 5-8 D (bsc070n10ls5.md 2, p.1)")
+    s = set_prop(s, "ki_keywords", "OptiMOS N-Channel MOSFET 100V logic level")
+    s = set_prop(s, "ki_fp_filters", "*TDSON*")
+    assert "IRF8721" not in s and "30V" not in s and "HEXFET" not in s.split("ki_keywords")[0], "IRF8721 text left in BSC070N10LS5"
+    return s
+
+
 def main():
     bq, src = bq25756_3u()
-    body = g7.btg_sym() + g7.lm74800_sym() + bq + c_polarized_pn() + bas21_ak() + tlv7022_od()
+    body = g7.btg_sym() + g7.lm74800_sym() + bq + c_polarized_pn() + bas21_ak() + tlv7022_od() + bsc070n10ls5()
     txt = ('(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "dome-a-gen_lib_v8")\n\t(generator_version "1.0")\n' + body + ')\n')
     open(LIB, "w").write(txt)
     K._libcache.clear()
@@ -161,7 +179,10 @@ def main():
     src2 = {p["num"]: (p["name"], p["type"]) for p in K.symbol("copper-lcsc:TLV7022DDFR_C2862588")["pins"]}
     assert {n: v[0] for n, v in od.items()} == {n: v[0] for n, v in src2.items()}
     assert od["1"][1] == od["7"][1] == "open_collector" and K.symbol("dome-a-local:TLV7022_OD")["units"] == 2
-    print("dome-a-local.kicad_sym written: BTG7016A-1EPW, LM74800_DRR, BQ25756_3U (37 pins = source), C_Polarized_PN (1 P, 2 N), BAS21_AK (1 A, 3 K), TLV7022_OD (2 units, OUTA/OUTB open_collector)")
+    fet = {p["num"]: p["name"] for p in K.symbol("dome-a-local:BSC070N10LS5")["pins"]}
+    assert fet == {"1": "S", "2": "S", "3": "S", "4": "G", "5": "D", "6": "D", "7": "D", "8": "D"}, fet
+    assert fet == {p["num"]: p["name"] for p in K.symbol("Transistor_FET:IRF8721PBF-1")["pins"]}
+    print("dome-a-local.kicad_sym written: BTG7016A-1EPW, LM74800_DRR, BQ25756_3U (37 pins = source), C_Polarized_PN (1 P, 2 N), BAS21_AK (1 A, 3 K), TLV7022_OD (2 units, OUTA/OUTB open_collector), BSC070N10LS5 (1-3 S, 4 G, 5-8 D)")
 
 
 if __name__ == "__main__":

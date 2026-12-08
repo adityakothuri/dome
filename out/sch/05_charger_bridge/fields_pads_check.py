@@ -23,10 +23,12 @@ comps, nets, nc, seen, errs, _, _ = load()
 lib = json.load(open(R + "/state/LIBRARY_V8.json"))
 refs = yaml.safe_load(open(R + "/state/schematic/sheet_assignment.yaml"))["sheets"][SHEET]["refs"]
 x = ET.parse(sys.argv[1]).getroot()
-fields, fps, padnet = {}, {}, {}
+fields, fps, padnet, libsrc = {}, {}, {}, {}
 for c in x.iter("comp"):
     r = c.get("ref")
     fps[r] = (c.findtext("footprint") or "")
+    ls = c.find("libsource")
+    libsrc[r] = (ls.get("lib"), ls.get("part")) if ls is not None else None
     fields[r] = {f.get("name"): (f.text or "") for f in c.iter("field")}
 for n in x.iter("net"):
     name = n.get("name").split("/")[-1]
@@ -42,6 +44,9 @@ for r in refs:
         bad.append(f"{r}: LCSC {f.get('LCSC')} != intent {lc}")
     if c.get("part") and f.get("MPN") != str(c["part"]):
         bad.append(f"{r}: MPN {f.get('MPN')} != intent {c['part']}")
+    # round 2 (critic r1 M1): the FETs must use the dome-a-local BSC070N10LS5 symbol, not a library part of another rating
+    if str(c.get("part", "")).startswith("BSC070N10LS5") and libsrc.get(r) != ("dome-a-local", "BSC070N10LS5"):
+        bad.append(f"{r}: symbol {libsrc.get(r)} is not dome-a-local:BSC070N10LS5")
     for ip, pads in L["pinmap"].items():
         want = seen.get(f"{r}.{ip}")
         for p in pads:
@@ -53,7 +58,7 @@ for r in refs:
                     bad.append(f"{r} pad {p} ({ip}): on {got}, intent NC")
             elif got != want:
                 bad.append(f"{r} pad {p} ({ip}): on {got}, intent {want}")
-print(f"{len(refs)} refs: footprint, LCSC, MPN and pad-by-pad nets against intent + LIBRARY_V8 pinmap")
+print(f"{len(refs)} refs: footprint, LCSC, MPN, FET symbol and pad-by-pad nets against intent + LIBRARY_V8 pinmap")
 for b in bad:
     print("MISMATCH", b)
 print("RESULT:", "PASS" if not bad else f"FAIL ({len(bad)})")
