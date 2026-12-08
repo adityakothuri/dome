@@ -1,0 +1,398 @@
+# Placement table, sheet 06_charger_output (B1 charger output side and control pins, U101 unit C).
+# Round 1, 8 Dec 2026. A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection:
+# state/intent/B01_charger.yaml. Drawn like the output side of TI Figure 7-1 (bq25756.pdf p.59; datasheets/bq25756.md 8.2):
+# converter output CHG_OUT with its ceramics and bulk, RBAT_SNS (R102) in series to the battery node, 10 ohm from each
+# side of RBAT_SNS to SRP / SRN with 470 nF across and 100 nF from each to PGND, FB divider from the battery node to
+# FB / FBG; ILIM_HIZ, ICHG, TS, FSW_SYNC on the lower edge as TI draws them; host pins (SCL, SDA, CE) to the left.
+# U101 unit C is MIRRORED (mirror y): sense / FB / control pins face right toward the shunt, host pins face left toward
+# the I2C buffer U106 (TCA9517A, drawn like TI Figure 8-1, tca9517a.pdf p.13: bus B = controller side on the left,
+# bus A = target side on the right; U106 also mirrored for that).
+#   top band (y 45.72)  CHG_OUT rail from sheet 05 (left) -> 5 ceramics + 2 polymers -> TP104 -> R102 -> CHG_BAT rail
+#                       -> FB top R110, 2 polymers -> CHG_BAT global label to sheet 10 (right)
+#   left    (x 30-170)  I2C_A_SCL / SDA from the Pi bus (sheets 15 / 16) -> U106 -> pull-ups -> U101 SCL / SDA;
+#                       CE strap: R122 / JP102 / R142 / R159 / TP114 below
+#   centre  (x 180-300) U101 unit C; SRP / SRN Kelvin pair down from R102; FSW, TS, ILIM, ICHG stubs to the right
+#   right   (x 300-395) FB divider R110 / R111, absorb leg R112 + Q105, CHG_VABS in from the Pi (sheet 16)
+# Mirrored U101 unit C (origin 198.12, 125.73): right pins x 213.36: 14 SRP 111.76, 13 SRN 114.3, 12 FB 116.84,
+# 11 FBG 119.38, 9 ICHG 124.46, 10 ILIM_HIZ 127.0, 8 TS 129.54, 36 FSW_SYNC 132.08; left pins x 182.88: 1 SCL 111.76,
+# 2 SDA 114.3, 7 CE 116.84, 3 INT 121.92, 4 STAT1 124.46, 5 STAT2 127.0, 6 PG 129.54, 15 / 16 / 31 NC 134.62 / 137.16 / 139.7.
+parts:
+  U101:3: {at: [198.12, 125.73], rot: 0, mirror: y}
+  # converter-output ceramics and bulk on the CHG_OUT rail (cap centre = rail + 10.16; pin 1 / P at 52.07)
+  C126: {at: [38.1, 55.88], rot: 0}       # 100 nF HF, first: closest to Q103 / Q104 (EVM C17)
+  C122: {at: [68.58, 55.88], rot: 0}
+  C123: {at: [93.98, 55.88], rot: 0}
+  C124: {at: [119.38, 55.88], rot: 0}
+  C125: {at: [144.78, 55.88], rot: 0}
+  C127: {at: [170.18, 55.88], rot: 0}
+  C137: {at: [195.58, 55.88], rot: 0}
+  TP104: {at: [220.98, 45.72], rot: 0}     # body above the rail
+  R102: {at: [254.0, 45.72], rot: 90}      # 1 left 250.19 CHG_OUT, 2 right 257.81 CHG_BAT
+  # SRP / SRN Kelvin pair straight down from the R102 pads
+  R105: {at: [250.19, 57.15], rot: 0}      # 1 top 53.34 CHG_OUT, 2 bottom 60.96 SRP
+  R106: {at: [257.81, 57.15], rot: 0}
+  C129: {at: [254.0, 68.58], rot: 90}      # 1 left 250.19 SRP, 2 right 257.81 SRN
+  C130: {at: [242.57, 85.09], rot: 0}      # 1 top 81.28 SRP
+  C131: {at: [265.43, 85.09], rot: 0}      # 1 top 81.28 SRN
+  # battery node CHG_BAT
+  C128: {at: [345.44, 55.88], rot: 0}
+  C138: {at: [368.3, 55.88], rot: 0}
+  # FB divider and absorb leg
+  R110: {at: [320.04, 57.15], rot: 0}      # 1 top 53.34 CHG_BAT, 2 bottom 60.96 FB
+  R111: {at: [314.96, 123.19], rot: 0}     # 1 top 119.38 FB (T on the FB line at x 314.96), 2 bottom 127.0 FBG
+  R112: {at: [337.82, 116.84], rot: 90}    # 1 left 334.01 FB, 2 right 341.63 FB_SW
+  Q105: {at: [358.14, 121.92], rot: 0, mirror: y}   # D (355.6, 116.84), S (355.6, 127.0), G (363.22, 121.92)
+  R113: {at: [370.84, 125.73], rot: 0}     # 1 top 121.92 CHG_VABS, 2 bottom 129.54 GND
+  # FSW_SYNC, TS, ILIM_HIZ (stubs to the right, staggered so no wire crosses)
+  R118: {at: [220.98, 142.24], rot: 0}     # 1 top 138.43 FSW
+  TP106: {at: [238.76, 129.54], rot: 180}  # on the TS stub, body below
+  R172: {at: [246.38, 148.59], rot: 0}     # 1 top 144.78 TS
+  R171: {at: [254.0, 140.97], rot: 0}     # 1 top 137.16 REGN, 2 bottom 144.78 TS
+  TP109: {at: [279.4, 132.08], rot: 270}   # on the ILIM stub, body right
+  R117: {at: [279.4, 148.59], rot: 0}      # 1 top 144.78 ILIM
+  R138: {at: [292.1, 140.97], rot: 0}     # 1 top 137.16 ILIM, 2 bottom 144.78 ILIM_RC
+  C135: {at: [292.1, 156.21], rot: 0}     # 1 top 152.4 ILIM_RC
+  # I2C buffer (mirrored: B side = Pi bus on the left, A side = charger on the right, as TI Figure 8-1)
+  U106: {at: [121.92, 96.52], rot: 0, mirror: y}    # A: 2 SCLA (134.62, 93.98), 3 SDAA (134.62, 99.06); B: 7 SCLB
+                                                    # (109.22, 93.98), 6 SDAB 99.06, 5 EN 104.14; 1 VCCA (124.46, 83.82),
+                                                    # 8 VCCB (119.38, 83.82), 4 GND (121.92, 109.22)
+  C154: {at: [137.16, 80.01], rot: 0}      # VCCA pin 1 bypass
+  C155: {at: [106.68, 80.01], rot: 0}      # VCCB pin 8 bypass
+  R174: {at: [165.1, 90.17], rot: 0}       # 1 top 86.36 REGN, 2 bottom 93.98 SCL
+  R175: {at: [149.86, 110.49], rot: 0}     # 1 top 106.68 REGN, 2 bottom 114.3 SDA
+  # CE strap
+  TP114: {at: [179.07, 124.46], rot: 90}   # on the CE line, body left
+  R142: {at: [165.1, 143.51], rot: 0}      # 1 top 139.7 VBAT_SYS, 2 bottom 147.32 CE_PIN
+  R159: {at: [165.1, 156.21], rot: 0}      # 1 top 152.4 CE_PIN, 2 bottom 160.02 GND
+  JP102: {at: [152.4, 152.4], rot: 90}     # 1 left 148.59 CE_N, 2 right 156.21 CE_PIN
+  R122: {at: [130.81, 156.21], rot: 0}     # 1 top 152.4 CE_N
+pwr_flags: {}   # none due here: GND flag at J301.1 (sheet 11); CHG_REGN driven by U101 pin 24 (power_out, sheet 05);
+                # PI_3V3 flag at J1001.11 (sheet 16); VBAT_SYS flag at R501 (sheet 15)
+# Display-only patch of the generated ops (out/sch/06_charger_output/patch_ops.py). Nothing here changes a net, a value,
+# a footprint, an MPN or an LCSC number; the netlist diff still compares Value to the intent.
+patch:
+  spec:
+    C126: "100 nF 100 V X7R"
+    C122: "10 uF 50 V X7R"
+    C123: "10 uF 50 V X7R"
+    C124: "10 uF 50 V X7R"
+    C125: "10 uF 50 V X7R"
+    C127: "39 uF 35 V polymer"
+    C137: "39 uF 35 V polymer"
+    C128: "39 uF 35 V polymer"
+    C138: "39 uF 35 V polymer"
+    R102: "5 mohm 1% 1 W 2512"
+    C129: "470 nF 16 V X7R"
+    C130: "100 nF 100 V X7R"
+    C131: "100 nF 100 V X7R"
+    Q105: "60 V N-FET, VGSth 1.5 V max"
+    C135: "100 nF 50 V X7R"          # the fitted part's rating (CC0603KRX7R9BB104, as C118 / C119); intent value text says 10 V
+    C154: "100 nF 16 V X7R"
+    C155: "100 nF 16 V X7R"
+    JP102: "0R link"
+    TP104: "CHG_OUT probe"
+    TP106: "TS probe"
+    TP109: "ILIM probe"
+    TP114: "CE probe"
+  spec2:
+    C126: "0603, soft term."
+    C122: "3.8 uF at 14.6 V"
+    C123: "3.8 uF at 14.6 V"
+    C124: "3.8 uF at 14.6 V"
+    C125: "3.8 uF at 14.6 V"
+    C127: "30 mohm ESR"
+    C137: "30 mohm ESR"
+    C128: "30 mohm ESR"
+    C138: "30 mohm ESR"
+    R102: "RBAT_SNS, Kelvin"
+    C129: "0603, SRP-SRN"
+    Q105: "on = 14.2 V absorb"
+    JP102: "out = charger off"
+  draw:
+    nets: [GND, CHG_REGN, PI_3V3, VBAT_SYS, CHG_OUT, CHG_BAT, CHG_ICHG, CHG_VABS, I2C_A_SCL, I2C_A_SDA,
+           CHG_CE_N, CHG_CE_PIN, CHG_FB, CHG_FBG, CHG_FB_SW, CHG_FSW, CHG_ILIM, CHG_ILIM_RC, CHG_SCL, CHG_SDA,
+           CHG_SRN, CHG_SRP, CHG_TS]
+    symbols:
+      - {ref: "#PWR601", lib_id: "power:GND", value: GND, at: [38.1, 62.23]}
+      - {ref: "#PWR602", lib_id: "power:GND", value: GND, at: [68.58, 62.23]}
+      - {ref: "#PWR603", lib_id: "power:GND", value: GND, at: [93.98, 62.23]}
+      - {ref: "#PWR604", lib_id: "power:GND", value: GND, at: [119.38, 62.23]}
+      - {ref: "#PWR605", lib_id: "power:GND", value: GND, at: [144.78, 62.23]}
+      - {ref: "#PWR606", lib_id: "power:GND", value: GND, at: [170.18, 62.23]}
+      - {ref: "#PWR607", lib_id: "power:GND", value: GND, at: [195.58, 62.23]}
+      - {ref: "#PWR608", lib_id: "power:GND", value: GND, at: [345.44, 62.23]}
+      - {ref: "#PWR609", lib_id: "power:GND", value: GND, at: [368.3, 62.23]}
+      - {ref: "#PWR610", lib_id: "power:GND", value: GND, at: [242.57, 91.44]}    # C130
+      - {ref: "#PWR611", lib_id: "power:GND", value: GND, at: [265.43, 91.44]}    # C131
+      - {ref: "#PWR612", lib_id: "power:GND", value: GND, at: [355.6, 129.54]}    # Q105 S
+      - {ref: "#PWR613", lib_id: "power:GND", value: GND, at: [370.84, 132.08]}   # R113
+      - {ref: "#PWR614", lib_id: "power:GND", value: GND, at: [220.98, 148.59]}   # R118
+      - {ref: "#PWR615", lib_id: "power:GND", value: GND, at: [246.38, 154.94]}   # R172
+      - {ref: "#PWR616", lib_id: "power:GND", value: GND, at: [279.4, 154.94]}    # R117
+      - {ref: "#PWR617", lib_id: "power:GND", value: GND, at: [292.1, 162.56]}   # C135
+      - {ref: "#PWR618", lib_id: "power:GND", value: GND, at: [137.16, 86.36]}    # C154
+      - {ref: "#PWR619", lib_id: "power:GND", value: GND, at: [106.68, 86.36]}    # C155
+      - {ref: "#PWR620", lib_id: "power:GND", value: GND, at: [121.92, 111.76]}   # U106 GND
+      - {ref: "#PWR621", lib_id: "power:GND", value: GND, at: [165.1, 162.56]}    # R159
+      - {ref: "#PWR622", lib_id: "power:GND", value: GND, at: [130.81, 162.56]}   # R122
+      - {ref: "#PWR623", lib_id: "power:VCC", value: CHG_REGN, at: [254.0, 134.62]}   # R171
+      - {ref: "#PWR624", lib_id: "power:VCC", value: CHG_REGN, at: [165.1, 83.82]}     # R174
+      - {ref: "#PWR625", lib_id: "power:VCC", value: CHG_REGN, at: [149.86, 104.14]}   # R175
+      - {ref: "#PWR626", lib_id: "power:VCC", value: CHG_REGN, at: [129.54, 73.66]}    # U106 VCCA
+      - {ref: "#PWR627", lib_id: "power:VCC", value: PI_3V3, at: [114.3, 73.66]}       # U106 VCCB
+      - {ref: "#PWR628", lib_id: "power:VCC", value: PI_3V3, at: [101.6, 109.22]}      # U106 EN
+      - {ref: "#PWR629", lib_id: "power:VCC", value: VBAT_SYS, at: [165.1, 137.16]}    # R142
+    wires:
+      # CHG_OUT: global label -> caps -> TP104 -> R102 pin 1; Kelvin tap R105 from the same pad
+      - [[30.48, 45.72], [38.1, 45.72]]
+      - [[38.1, 45.72], [68.58, 45.72]]
+      - [[68.58, 45.72], [93.98, 45.72]]
+      - [[93.98, 45.72], [119.38, 45.72]]
+      - [[119.38, 45.72], [144.78, 45.72]]
+      - [[144.78, 45.72], [170.18, 45.72]]
+      - [[170.18, 45.72], [195.58, 45.72]]
+      - [[195.58, 45.72], "TP104.1"]
+      - ["TP104.1", "R102.1"]
+      - [[38.1, 45.72], "C126.1"]
+      - [[68.58, 45.72], "C122.1"]
+      - [[93.98, 45.72], "C123.1"]
+      - [[119.38, 45.72], "C124.1"]
+      - [[144.78, 45.72], "C125.1"]
+      - [[170.18, 45.72], "C127.1"]
+      - [[195.58, 45.72], "C137.1"]
+      - ["R102.1", "R105.1"]
+      # CHG_BAT: R102 pin 2 -> R110 tap -> C128 -> C138 -> global label; Kelvin tap R106 from the same pad
+      - ["R102.2", [320.04, 45.72]]
+      - [[320.04, 45.72], [345.44, 45.72]]
+      - [[345.44, 45.72], [368.3, 45.72]]
+      - [[368.3, 45.72], [388.62, 45.72]]
+      - ["R102.2", "R106.1"]
+      - [[320.04, 45.72], "R110.1"]
+      - [[345.44, 45.72], "C128.1"]
+      - [[368.3, 45.72], "C138.1"]
+      # CHG_SRP: R105 -> C129 left -> C130 -> U101 pin 14
+      - ["R105.2", "C129.1"]
+      - ["C129.1", [250.19, 81.28]]
+      - [[250.19, 81.28], [250.19, 111.76]]
+      - [[250.19, 111.76], "U101.14"]
+      - [[250.19, 81.28], [242.57, 81.28]]
+      - [[242.57, 81.28], "C130.1"]
+      # CHG_SRN: R106 -> C129 right -> C131 -> U101 pin 13
+      - ["R106.2", "C129.2"]
+      - ["C129.2", [257.81, 81.28]]
+      - [[257.81, 81.28], [257.81, 114.3]]
+      - [[257.81, 114.3], "U101.13"]
+      - [[257.81, 81.28], [265.43, 81.28]]
+      - [[265.43, 81.28], "C131.1"]
+      # CHG_FB: R110 -> FB node -> U101 pin 12; R111 below; R112 to the right
+      - ["R110.2", [320.04, 116.84]]
+      - [[320.04, 116.84], [314.96, 116.84]]
+      - [[314.96, 116.84], "U101.12"]
+      - [[314.96, 116.84], "R111.1"]
+      - [[320.04, 116.84], "R112.1"]
+      # CHG_FBG: R111 pin 2 stub; U101 pin 11 stub (joined by name)
+      - ["R111.2", [314.96, 132.08]]
+      - ["U101.11", [215.9, 119.38]]
+      # CHG_FB_SW: R112 -> Q105 drain
+      - ["R112.2", "Q105.3"]
+      # CHG_VABS: Q105 gate -> R113 -> global label
+      - ["Q105.1", [370.84, 121.92]]
+      - [[370.84, 121.92], [375.92, 121.92]]
+      - [[370.84, 121.92], "R113.1"]
+      # CHG_ICHG: U101 pin 9 -> global label (to sheet 07)
+      - ["U101.9", [294.64, 124.46]]
+      # CHG_ILIM: U101 pin 10 -> TP109 -> R117, R138 branch
+      - ["U101.10", [279.4, 127.0]]
+      - [[279.4, 127.0], "TP109.1"]
+      - ["TP109.1", [279.4, 137.16]]
+      - [[279.4, 137.16], "R117.1"]
+      - [[279.4, 137.16], [292.1, 137.16]]
+      - [[292.1, 137.16], "R138.1"]
+      # CHG_ILIM_RC: R138 -> C135
+      - ["R138.2", "C135.1"]
+      # CHG_TS: U101 pin 8 -> TP106 -> R172 top; R171 bottom joins
+      - ["U101.8", "TP106.1"]
+      - ["TP106.1", [246.38, 129.54]]
+      - [[246.38, 129.54], [246.38, 137.16]]
+      - [[246.38, 137.16], "R172.1"]
+      - ["R172.1", "R171.2"]
+      # CHG_FSW: U101 pin 36 -> R118
+      - ["U101.36", [220.98, 132.08]]
+      - [[220.98, 132.08], "R118.1"]
+      # CHG_SCL: U106 SCLA -> R174 -> U101 pin 1
+      - ["U106.2", "R174.2"]
+      - ["R174.2", [175.26, 93.98]]
+      - [[175.26, 93.98], [175.26, 111.76]]
+      - [[175.26, 111.76], "U101.1"]
+      # CHG_SDA: U106 SDAA -> down -> R175 -> U101 pin 2
+      - ["U106.3", [142.24, 99.06]]
+      - [[142.24, 99.06], [142.24, 114.3]]
+      - [[142.24, 114.3], "R175.2"]
+      - ["R175.2", "U101.2"]
+      # I2C_A (Pi bus): U106 B side -> global labels
+      - ["U106.7", [91.44, 93.98]]
+      - ["U106.6", [91.44, 99.06]]
+      # U106 supplies: VCCA (pin 1) = CHG_REGN with C154; VCCB (pin 8) = PI_3V3 with C155; EN (pin 5) = PI_3V3
+      - ["U106.1", [124.46, 76.2]]
+      - [[124.46, 76.2], [129.54, 76.2]]
+      - [[129.54, 76.2], "C154.1"]
+      - [[129.54, 76.2], [129.54, 73.66]]
+      - ["U106.8", [119.38, 76.2]]
+      - [[119.38, 76.2], [114.3, 76.2]]
+      - [[114.3, 76.2], "C155.1"]
+      - [[114.3, 76.2], [114.3, 73.66]]
+      - ["U106.5", [106.68, 104.14]]
+      - [[106.68, 104.14], [106.68, 109.22]]
+      - [[106.68, 109.22], [101.6, 109.22]]
+      # CHG_CE_PIN: U101 pin 7 -> TP114 -> down -> R142 / R159 node; JP102 from the R159 node
+      - ["U101.7", [179.07, 116.84]]
+      - [[179.07, 116.84], "TP114.1"]
+      - ["TP114.1", [179.07, 147.32]]
+      - [[179.07, 147.32], "R142.2"]
+      - ["R142.2", "R159.1"]
+      - ["R159.1", "JP102.2"]
+      # CHG_CE_N: JP102 pin 1 -> R122
+      - ["JP102.1", "R122.1"]
+      # rails on stubs (Copper refuses a power symbol sitting on a pin: PIN_OVERLAP)
+      - ["R171.1", [254.0, 134.62]]
+      - ["R174.1", [165.1, 83.82]]
+      - ["R175.1", [149.86, 104.14]]
+      - ["R142.1", [165.1, 137.16]]
+      # GND stubs
+      - ["C126.2", [38.1, 62.23]]
+      - ["C122.2", [68.58, 62.23]]
+      - ["C123.2", [93.98, 62.23]]
+      - ["C124.2", [119.38, 62.23]]
+      - ["C125.2", [144.78, 62.23]]
+      - ["C127.2", [170.18, 62.23]]
+      - ["C137.2", [195.58, 62.23]]
+      - ["C128.2", [345.44, 62.23]]
+      - ["C138.2", [368.3, 62.23]]
+      - ["C130.2", [242.57, 91.44]]
+      - ["C131.2", [265.43, 91.44]]
+      - ["Q105.2", [355.6, 129.54]]
+      - ["R113.2", [370.84, 132.08]]
+      - ["R118.2", [220.98, 148.59]]
+      - ["R172.2", [246.38, 154.94]]
+      - ["R117.2", [279.4, 154.94]]
+      - ["C135.2", [292.1, 162.56]]
+      - ["C154.2", [137.16, 86.36]]
+      - ["C155.2", [106.68, 86.36]]
+      - ["U106.4", [121.92, 111.76]]
+      - ["R159.2", [165.1, 162.56]]
+      - ["R122.2", [130.81, 162.56]]
+    labels:
+      - {net: CHG_OUT, at: [30.48, 45.72], kind: global, rot: 180}
+      - {net: CHG_BAT, at: [388.62, 45.72], kind: global}
+      - {net: CHG_ICHG, at: [294.64, 124.46], kind: global}
+      - {net: CHG_VABS, at: [375.92, 121.92], kind: global}
+      - {net: I2C_A_SCL, at: [91.44, 93.98], kind: global, rot: 180}
+      - {net: I2C_A_SDA, at: [91.44, 99.06], kind: global, rot: 180}
+      - {net: CHG_SRP, at: [250.19, 101.6], rot: 180}
+      - {net: CHG_SRN, at: [257.81, 101.6]}
+      - {net: CHG_FB, at: [283.21, 116.84]}
+      - {net: CHG_FBG, at: [314.96, 132.08]}
+      - {net: CHG_FBG, at: [215.9, 119.38]}
+      - {net: CHG_FB_SW, at: [342.9, 116.84]}
+      - {net: CHG_ILIM, at: [279.4, 137.16]}
+      - {net: CHG_ILIM_RC, at: [292.1, 148.59]}
+      - {net: CHG_TS, at: [246.38, 137.16], rot: 180}
+      - {net: CHG_FSW, at: [220.98, 135.89], rot: 180}
+      - {net: CHG_SCL, at: [147.32, 93.98]}
+      - {net: CHG_SDA, at: [142.24, 104.14], rot: 180}
+      - {net: CHG_CE_PIN, at: [179.07, 147.32], rot: 180}
+      - {net: CHG_CE_N, at: [133.35, 152.4]}
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified unless justify: right)
+fields:
+  C126: {at: [41.91, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C122: {at: [72.39, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C123: {at: [97.79, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C124: {at: [123.19, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C125: {at: [148.59, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C127: {at: [173.99, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C137: {at: [199.39, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  TP104: {at: [218.44, 38.1], justify: right, show: [Reference, Spec]}
+  R102: {at: [247.65, 30.48], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  R105: {at: [246.38, 54.61], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R106: {at: [261.62, 54.61], show: [Reference, Value, MPN, LCSC]}
+  C129: {at: [259.08, 68.58], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C130: {at: [238.76, 83.82], justify: right, show: [Reference, Spec, MPN, LCSC]}
+  C131: {at: [269.24, 83.82], show: [Reference, Spec, MPN, LCSC]}
+  C128: {at: [349.25, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C138: {at: [372.11, 55.88], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  R110: {at: [323.85, 55.88], show: [Reference, Value, MPN, LCSC]}
+  R111: {at: [318.77, 120.65], show: [Reference, Value, MPN, LCSC]}
+  R112: {at: [334.01, 104.14], show: [Reference, Value, MPN, LCSC]}
+  Q105: {at: [361.95, 106.68], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  R113: {at: [374.65, 127.0], show: [Reference, Value, MPN, LCSC]}
+  R118: {at: [224.79, 139.7], show: [Reference, Value, MPN, LCSC]}
+  TP106: {at: [236.22, 133.35], justify: right, show: [Reference, Spec]}
+  R172: {at: [242.57, 151.13], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R171: {at: [257.81, 137.16], show: [Reference, Value, MPN, LCSC]}
+  TP109: {at: [284.48, 130.81], show: [Reference, Spec]}
+  R117: {at: [275.59, 149.86], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R138: {at: [295.91, 137.16], show: [Reference, Value, MPN, LCSC]}
+  C135: {at: [295.91, 154.94], show: [Reference, Spec, MPN, LCSC]}
+  U106: {at: [127.0, 109.22], show: [Reference, Value, LCSC]}
+  C154: {at: [140.97, 78.74], show: [Reference, Spec, MPN, LCSC]}
+  C155: {at: [102.87, 78.74], justify: right, show: [Reference, Spec, MPN, LCSC]}
+  R174: {at: [168.91, 83.82], show: [Reference, Value, MPN, LCSC]}
+  R175: {at: [153.67, 105.41], show: [Reference, Value, MPN, LCSC]}
+  TP114: {at: [175.26, 124.46], justify: right, show: [Reference, Spec]}
+  R142: {at: [161.29, 139.7], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R159: {at: [168.91, 154.94], show: [Reference, Value, MPN, LCSC]}
+  JP102: {at: [140.97, 156.21], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  R122: {at: [127.0, 154.94], justify: right, show: [Reference, Value, MPN, LCSC]}
+  U101: {at: [185.42, 101.6], show: [Reference, Value, LCSC]}
+# Sheet notes (SCHEMATIC_GUIDE 3.6, best practices B11-B14), added LAST as `text` ops (out/sch/06_charger_output/notes_ops.py,
+# the sheet 05 method: one multi-line text object per note, anchor = last baseline rounded up to the grid), size 1.27
+notes:
+  - at: [25.4, 27.94]
+    lines:
+      - "IN: CHG_OUT from sheet 05 = the converter output at the Q104 drain (boost high side). C126 goes nearest Q103 / Q104 (boost output loop,"
+      - "TI layout priority 2, p.71); C122 to C125 and the polymers C127 / C137 follow. TP104 reads the converter side of RBAT_SNS."
+  - at: [279.4, 27.94]
+    lines:
+      - "OUT: CHG_BAT to sheet 10 (isolation link JP101, OV barrier U105, then CHG_BUS and the"
+      - "pack paths). Battery side of RBAT_SNS: polymers C128 / C138 and the FB divider top R110."
+  - at: [270.51, 99.06]
+    lines:
+      - "Kelvin pair: R105 / R106 tap the CENTRE"
+      - "of the R102 pads; route as a pair to U101"
+      - "pins 14 / 13, away from SW1 / SW2"
+      - "(TI layout priority 9, p.71)."
+  - at: [25.4, 118.11]
+    lines:
+      - "U106 TCA9517A I2C buffer, drawn like TI Figure 8-1"
+      - "(tca9517a.pdf p.13): bus B (the Pi bus A, PI_3V3) on the"
+      - "left, bus A (the charger, VCCA = CHG_REGN) on the right."
+      - "D-051: the charger leaves the Pi bus whenever REGN or"
+      - "PI_3V3 is down. U101 address 0x6B (bq25756 p.34)."
+  - at: [25.4, 137.16]
+    lines:
+      - "CE strap (U101 pin 7, active low): R122 4.7 k holds"
+      - "CE low through the fitted 0 ohm link JP102 = charging"
+      - "ON with no host. JP102 OUT: R142 / R159 pull CE high"
+      - "from VBAT_SYS = charger OFF for good (note 7)."
+  - at: [25.4, 172.72]
+    wrap: 158
+    title: "NOTES, sheet 6: charger output and control (block B1, U101 unit C). Source: state/intent/B01_charger.yaml. Values from state/calcs; datasheet pages from state/datasheets."
+    paras:
+      - "1. PURPOSE. The output side of the BQ25756 charger: the converter output CHG_OUT and its capacitors, the battery current shunt R102 (RBAT_SNS) to CHG_BAT, the SRP / SRN sense filter, the charge-voltage divider with its absorb switch Q105, and the strap pins ILIM_HIZ, FSW_SYNC, TS, CE and ICHG (ICHG network on sheet 07), plus the I2C buffer U106 to the Pi bus. U101 unit C carries pins 1 to 16, 31, 36; units A / B are on sheets 04 / 05. U101 loss 0.35 / 1.03 W typ / worst, about 88 / 95 C junction at 36 V in, 70 C air (calcs/thermal.md; PsiJB 9.8 K/W, bq25756 p.7)."
+      - "2. REFERENCE CIRCUIT. Output side of TI Figure 7-1 (bq25756.pdf p.59; datasheets/bq25756.md 8.2): 5 mohm RBAT_SNS, 10 ohm from each side of it to SRP / SRN, 470 nF across, 100 nF from each to PGND; FB divider from the battery node, RTOP 249 k as TI; 133 k on FSW_SYNC. Differences, each a decision: TI ties ILIM_HIZ and ICHG to PGND and sets limits by register; here R117 sets a hardware input limit (D-069) and ICHG goes to the hardware ceiling ladder (sheet 07, D-068); the FB bottom has a switched leg R112 / Q105 (F-10, calcs/charger_bq25756.md 1); TS sits on a fixed divider, no NTC (D-050); R138 + C135 on ILIM_HIZ are the EVM's R200 / C202 (bq25756evm.md, no purpose stated by TI); TI's figure has no I2C buffer (D-051)."
+      - "3. RBAT_SNS R102 and SENSE FILTER. Vishay WSL25125L000FEA 5 mohm 1 % 1 W 2512, the value TI requires for the ICHG pin and register scaling (p.24, p.62). LOSS at the 7.64 A design maximum (sheet 05 note 1): 7.64^2 x 5 mohm = 0.29 W = 29 % of 1 W at 70 C (shunt_wsl2512.md) [calc]; temperature rise NOT CALCULATED (no thermal resistance on file, RISKS). Battery over-current comparator 120 to 170 mV = 24 to 34 A, 2.9 W for the moment it trips (p.11). SRP - SRN abs max +/-0.3 V (p.6). Filter: 10 ohm (R105 / R106) + 470 nF (C129, 16 V, sees only the sense voltage); C130 / C131 100 nF 100 V at 26 V = 26 %."
+      - "4. OUTPUT CAPACITORS. CHG_OUT: C126 100 nF 100 V soft termination (EVM C17, closest to Q103 / Q104), C122 to C125 Samsung CL31B106KBHNNNE 10 uF 50 V X7R 1206, 3.8 uF typ each at 14.6 V (DC bias, cl31b106kbhnnne.md), C127 / C137 Panasonic 35SVPF39M 39 uF 35 V polymer 30 mohm; CHG_BAT: C128 / C138 the same polymer. Total 113 uF after the -20 % allowance against COUT 80 uF minimum (p.7; calcs/dawn_start.md 1). Voltage: 14.6 V running; 26.0 V battery TVS clamp = 52 % of the 50 V ceramics and 74 % of the 35 V polymers (D-016 F3). Polymer leakage 1.09 mA for the four at rated voltage against the 1 mA idle budget: OPEN (intent). C122 to C125 keep standard termination (no 10 uF 50 V soft part at JLC: OPEN, V6g). Output ripple current in boost (eq. 14, p.61): NOT CALCULATED here (RISKS)."
+      - "5. CHARGE VOLTAGE (calcs/charger_bq25756.md 1). VBAT = VFB x (1 + RTOP / (RBOT + RFBG)), RFBG 33 ohm (eq. 10, p.60, p.61). Q105 OFF (default): RBOT = R111 32.0 k 0.1 %: 1.536 x (1 + 249 / 32.033) = 13.48 V HOLD (13.39 to 13.58 V worst with +/-0.5 % VFB, 0.1 % parts). Q105 ON: R112 523 k to GND in parallel: RBOT 30.19 k, 14.21 V ABSORB (14.11 to 14.32 V). VFB_REG trims 1.504 to 1.566 V in 2 mV steps (p.8, p.39): absorb 13.91 to 14.48 V by register, highest command about 14.57 V, under the 14.6 V pack limit. FBG is driven to PGND while charging and is high impedance with VAC outside the ACUV / ACOV window (p.4), so the divider draws nothing from the pack at night. Q105 source goes to GND, not FBG (D-016 F12): with CHG_VABS high and no PV it costs about 19 uA. Q105 hot off-state leakage is not specified (IDSS 1 uA at 25 C only, nx138bk.md p.7): 1 nA raises the hold by 0.25 mV, capped at 14.2 V by R112: OPEN (F-36, bench at 85 C)."
+      - "6. CHG_VABS (Pi GPIO24 via J1001.12, sheet 16): high = absorb, low = hold. R113 2.2 k pull-down (D-052): with the Pi pad pull-up at its 37 k bound the gate sits at 3.465 x 2.2 / 39.2 = 0.194 V, under the NX138BK 0.33 V minimum threshold at 85 C (nx138bk.md Fig. 12, p.9). Q105 NX138BKVL 60 V, VGS(th) 1.5 V max, 5 ohm max at 2.5 V (p.7); pins 1 G, 2 S, 3 D (p.2)."
+      - "7. CE (D-016, V6; bq25756 p.3, p.13). 'CE pin must be pulled HIGH or LOW, do not leave floating' (p.3). JP102 fitted: R122 4.7 k in parallel with R159: 14.6 V x 4.62 / 1004.6 = 0.067 V (0.12 V at the 26 V clamp) against VIL 0.4 V max = charging enabled. JP102 removed: CE = VBAT_SYS x 280 / 1280: 1.43 V worst at the 7.65 V lowest bus (with 1 uA CE leakage) against VIH 1.3 V min, 5.78 V at the 26 V clamp, under the 6 V abs max (p.6) [calc, intent R142 note]. Costs 11 to 15 uA from the bus. JP102 is a soldered 0 ohm link, not a header: a lost shunt would stop charging (REL-007). R142 0603 working voltage at up to 20 V across it: rating NOT ON FILE (generic resistor)."
+  - at: [215.9, 172.72]
+    wrap: 155
+    paras:
+      - "8. INPUT CURRENT LIMIT, ILIM_HIZ (pin 10). ILIM = KILIM / RILIM = 48 / 50 / 52 A kohm / 7.15 k = 6.71 / 6.99 / 7.27 A (p.9, p.29; KILIM specified at the 2 mohm R101 of sheet 04): above the 6 A string Isc, under 80 % of the 10 A PV fuse (D-069; calcs/acp_acn_surge.md). Pin above 3.7 V = HIZ (p.10): nothing on the board drives it. R117 is 0.1 % (Yageo RT; maker datasheet NOT ON FILE)."
+      - "9. SWITCHING FREQUENCY, FSW_SYNC (pin 36). R118 133 k 1 %: 250 kHz, 212 / 250 / 288 kHz (Table 6-2 p.22, p.12); 'do not leave floating' (p.22). Ground return short to the IC ground (layout priority 8, p.71)."
+      - "10. TS (pin 8), D-050. R171 10.0 k from CHG_REGN, R172 12.7 k to GND: 12.7 / 22.7 = 55.9 % of REGN (55.4 to 56.5 % with 1 % parts; calcs/a_pack_temp_gate.md 2), inside the normal band 46.55 to 66.45 % (p.10, p.11): the charger never suspends on temperature and never enters a JEITA band. Each A pack is temperature-gated on its own path (sheets 08, 09). REGN is off at night, so the divider draws nothing then."
+      - "11. I2C BUFFER U106 (D-051). TI TCA9517ADGKR; pins 1 VCCA, 2 SCLA, 3 SDAA, 4 GND, 5 EN, 6 SDAB, 7 SCLB, 8 VCCB (tca9517a.pdf Table 4-1, p.4). VCCA = CHG_REGN (0.9 to 5.5 V, sets the A-side 0.3 x VCCA input reference, p.2), VCCB = EN = PI_3V3 (2.7 to 5.5 V, powers the logic, p.2). Drivers stay off until VCCB > 2.5 V and VCCA > 0.8 V (p.16). A side to the charger: R174 / R175 10 k to REGN, as TI asks for SCL / SDA (bq25756 p.3) and for the A side (tca9517a p.4); A side drives 0.2 V max at 6 mA (p.7), under the charger VIL 0.4 V (p.13). B side to the Pi bus A (sheets 15, 16): static-offset low 0.45 to 0.6 V (p.7); bus pull-ups are the Pi's own 1.8 k, none on this board. C154 / C155 100 nF at pins 1 / 8 (TI: about 100 nF close to VCCA and VCCB, p.16)."
+      - "12. POWER-UP WITH NO PI. PI_3V3 is off: U106 off (EN low), the charger is off the Pi bus. CHG_VABS falls through R113: Q105 off = 13.48 V hold. JP102 fitted: CE low = charging enabled; with VAC inside the ACUV / ACOV window (sheet 04) U101 charges on its own in default mode (p.23, p.36, p.37): ILIM 7 A, the ICHG pin ceiling 2.12 / 2.21 / 2.30 A (sheet 07), TS mid-band, 250 kHz, MPPT off (p.45). Night: REGN off, FBG open: TS divider, pull-ups and FB divider draw nothing."
+      - "13. NO-CONNECTS (intent nc, bq25756 Table 4-1). U101.3 INT, U101.4 STAT1, U101.5 STAT2, U101.6 PG: open-drain outputs (p.3), read by nobody (the Pi polls status over I2C), no pull-up, so no current. U101.15, U101.16, U101.31 NC: 'Leave this pin floating, do not tie to PGND' (p.4, p.5): isolated pads, no copper."
+      - "14. TEST POINTS (expected). TP104 CHG_OUT = CHG_BAT + IOUT x 5 mohm (up to 38 mV at 7.64 A). TP106 TS 2.66 to 2.94 V while VAC is valid (55.9 % of REGN 4.8 to 5.2 V), 0 V at night. TP109 ILIM_HIZ: input-current monitor, 2.0 V at the limit (VREF_ILIM_HIZ, p.10), never above 3.7 V. TP114 CE 0.07 V with JP102 fitted, 1.4 to 5.8 V with it out. Ground: TP110 at the charger (sheet 05)."
+      - "15. RAILS AND LABELS. Global labels: CHG_OUT from sheet 05, CHG_BAT to sheet 10, CHG_ICHG to sheet 07, CHG_VABS from sheet 16, I2C_A_SCL / I2C_A_SDA to sheets 15 and 16. Power symbols: CHG_REGN (driven by U101 pin 24, power output, sheet 05), PI_3V3 (PWR_FLAG at J1001.11, sheet 16), VBAT_SYS (PWR_FLAG at R501, sheet 15), GND (PWR_FLAG at J301.1, sheet 11): until those sheets are drawn ERC reports these rails not driven. Local: CHG_SRP / SRN, CHG_FB, CHG_FBG (joined by name at R111 and pin 11), CHG_FB_SW, CHG_ILIM, CHG_ILIM_RC, CHG_TS, CHG_FSW, CHG_CE_PIN, CHG_CE_N, CHG_SCL, CHG_SDA. Fitted-part ratings shown where the intent value text differs: C135 is a 50 V part (intent text 10 V), R138 a 1 % part (intent text 5 %): RISKS."
