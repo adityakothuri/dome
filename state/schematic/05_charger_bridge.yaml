@@ -1,0 +1,386 @@
+# Placement table, sheet 05_charger_bridge (B1 charger power stage: 4-switch buck-boost, U101 unit B).
+# Round 1, 8 Dec 2026. A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection:
+# state/intent/B01_charger.yaml. Drawn like the power stage of TI Figure 7-1 (bq25756.pdf p.59; datasheets/bq25756.md
+# 8.2): Vin rail along the top into Q1 (buck high side, here Q101), Q2 (buck low side, Q102) under it to PGND, L1 (L101)
+# across the middle between SW1 and SW2, Q4 (boost high side, Q104) up to the converter output rail, Q3 (boost low side,
+# Q103) under it to PGND; gates on the outside of each leg as TI draws them; the IC below the inductor with its buck-side
+# pins on the left and boost-side pins on the right, bootstrap 100 nF + diode from DRV_SUP on each side, DRV_SUP 4.7 uF
+# fed from REGN 4.7 uF through 10 ohm (TI layout figure 9-1, p.72, puts the IC the same way: under the inductor).
+#   top band  (y 48.26)  CHG_VIN rail from sheet 04 (left) -> Q101 drain; CHG_OUT rail Q104 drain -> sheet 06 (right)
+#   left      (x 35-125) input ceramic bank, 3 x 3 on three CHG_VIN rows (C112 100 nF last on the top row, at Q101)
+#   centre    (x 125-395) gate resistors + labels, buck leg, SW1 line, L101, SW2 line, boost leg, gate resistors;
+#                         DNP footprints D103 / D104 across Q102 / Q104 and snubbers R135+C132 / R136+C133 between the legs;
+#                         U101 unit B under L101 with bootstrap (R129 C118 D101 / R130 C119 D102), bias (R127 R128 C120
+#                         C121, TP105 TP107) and PGND (pins 17, 22, 37 joined, TP110)
+# Gate, bootstrap and switch-node nets meet the IC by name labels (the gates would otherwise cross the SW lines).
+# FETs: KiCad generic SO-8 N-MOSFET glyph (patch.symbol), pins 1-3 S, 4 G, 5-8 D stacked, same numbers as the
+# BSC070N10LS5 (datasheets/bsc070n10ls5.md 2, p.1). Unmirrored: G left, D top, S bottom; mirror y: G right.
+parts:
+  U101:2: {at: [256.54, 125.73], rot: 0}   # left pins x 243.84: 26 BTST1 116.84, 27 HIDRV1 119.38, 28 SW1 121.92,
+                                           # 25 LODRV1 124.46, 23 DRV_SUP 129.54, 24 REGN 132.08; right x 269.24: 20 BTST2,
+                                           # 19 HIDRV2, 18 SW2, 21 LODRV2, 17 / 22 / 37 PGND 129.54 / 132.08 / 134.62
+  # input ceramic bank: three CHG_VIN rows (y 48.26 / 73.66 / 99.06) off the bus x 38.1; cap centre = row + 10.16
+  C108: {at: [43.18, 58.42], rot: 0}
+  C109: {at: [71.12, 58.42], rot: 0}
+  C112: {at: [99.06, 58.42], rot: 0}
+  C110: {at: [43.18, 83.82], rot: 0}
+  C111: {at: [71.12, 83.82], rot: 0}
+  C156: {at: [99.06, 83.82], rot: 0}
+  C157: {at: [43.18, 109.22], rot: 0}
+  C158: {at: [71.12, 109.22], rot: 0}
+  C159: {at: [99.06, 109.22], rot: 0}
+  # buck leg (D / S column x 165.1)
+  Q101: {at: [162.56, 53.34], rot: 0}      # D (165.1, 48.26) on the rail, S (165.1, 58.42), G (157.48, 53.34)
+  Q102: {at: [162.56, 76.2], rot: 0}       # D 71.12, S 81.28 GND, G (157.48, 76.2)
+  R131: {at: [138.43, 53.34], rot: 90}     # 1 left 134.62 (HIDRV1), 2 right 142.24 (Q101_G)
+  R132: {at: [138.43, 76.2], rot: 90}
+  TP102: {at: [165.1, 60.96], rot: 270}    # on the SW1 leg, body to the right
+  D103: {at: [199.39, 76.2], rot: 270}     # K (199.39, 72.39) up to SW1; A 1 / 2 at y 81.28 to GND
+  R135: {at: [242.57, 69.85], rot: 0}      # 1 top on SW1, 2 bottom SNB1
+  C132: {at: [242.57, 82.55], rot: 0}      # 1 top 78.74 SNB1, 2 bottom 86.36 GND
+  L101: {at: [256.54, 66.04], rot: 90}     # 1 left 252.73 (SW1), 2 right 260.35 (SW2)
+  R136: {at: [297.18, 69.85], rot: 0}
+  C133: {at: [297.18, 82.55], rot: 0}
+  D104: {at: [327.66, 60.96], rot: 270}    # K (327.66, 57.15) up to CHG_OUT; A 2 / 1 at (327.66 / 330.2, 66.04) on SW2
+  # boost leg (D / S column x 347.98), mirrored: gates to the right
+  Q104: {at: [350.52, 53.34], rot: 0, mirror: y}   # D (347.98, 48.26) CHG_OUT, S 58.42, G (355.6, 53.34)
+  Q103: {at: [350.52, 76.2], rot: 0, mirror: y}    # D 71.12, S 81.28 GND, G (355.6, 76.2)
+  TP103: {at: [347.98, 60.96], rot: 90}    # on the SW2 leg, body to the left
+  R134: {at: [374.65, 53.34], rot: 270}    # 2 left 370.84 (Q104_G), 1 right 378.46 (HIDRV2)
+  R133: {at: [374.65, 76.2], rot: 270}
+  # U101 bootstrap, left (buck) side
+  R129: {at: [215.9, 114.3], rot: 270}     # 1 right 219.71 (BTST1), 2 left 212.09 (BTST1_C)
+  C118: {at: [196.85, 118.11], rot: 0}     # 1 top 114.3 (BTST1_C), 2 bottom 121.92 (SW1)
+  D101: {at: [190.5, 114.3], rot: 180}     # K right 194.31 (wire to BTST1_C node), A left 186.69 (BST_A)
+  R128: {at: [170.18, 118.11], rot: 180}   # 2 top 114.3 (BST_A), 1 bottom 121.92 (DRV_SUP)
+  # U101 bias
+  R127: {at: [177.8, 137.16], rot: 180}    # 2 top 133.35 (DRV_SUP), 1 bottom 140.97 (REGN)
+  C121: {at: [218.44, 133.35], rot: 0}     # 1 top 129.54 DRV_SUP
+  TP107: {at: [208.28, 129.54], rot: 0}    # body above the DRV_SUP line
+  C120: {at: [198.12, 151.13], rot: 0}     # 1 top 147.32 REGN
+  TP105: {at: [223.52, 147.32], rot: 180}  # body below the REGN line
+  # U101 bootstrap, right (boost) side
+  R130: {at: [297.18, 114.3], rot: 90}     # 1 left 293.37 (BTST2), 2 right 300.99 (BTST2_C)
+  C119: {at: [316.23, 118.11], rot: 0}
+  D102: {at: [322.58, 114.3], rot: 0}     # K left 318.77 (wire to BTST2_C node), A right 326.39
+  TP110: {at: [281.94, 137.16], rot: 0}    # GND probe beside the PGND pins, body above
+pwr_flags: {}   # none due here: GND flag at J301.1 (sheet 11); CHG_REGN driven by U101 pin 24 (power_out); CHG_VIN / CHG_OUT none
+# Display-only patch of the generated ops (out/sch/05_charger_bridge/patch_ops.py). Nothing here changes a net, a value,
+# a footprint, an MPN or an LCSC number; the netlist diff still compares Value to the intent.
+patch:
+  symbol:   # glyph swap, pin numbers and names checked against LIBRARY_V8 by the patch script
+    Q101: {lib_id: "Transistor_FET:IRF8721PBF-1"}
+    Q102: {lib_id: "Transistor_FET:IRF8721PBF-1"}
+    Q103: {lib_id: "Transistor_FET:IRF8721PBF-1"}
+    Q104: {lib_id: "Transistor_FET:IRF8721PBF-1"}
+  symbol_fields:
+    Description: "BSC070N10LS5: N-channel OptiMOS 5, 100 V, 8.5 mohm max at VGS 4.5 V, PG-TDSON-8 (symbol glyph only from the KiCad library)"
+    Datasheet: "state/datasheets/bsc070n10ls5.md"
+  spec:
+    C108: "2.2 uF 100 V X7R"          # intent value; mlcc_soft_termination.md (GCJ soft termination, D-063)
+    C109: "2.2 uF 100 V X7R"
+    C110: "2.2 uF 100 V X7R"
+    C111: "2.2 uF 100 V X7R"
+    C156: "2.2 uF 100 V X7R"
+    C157: "2.2 uF 100 V X7R"
+    C158: "2.2 uF 100 V X7R"
+    C159: "2.2 uF 100 V X7R"
+    C112: "100 nF 100 V X7R"
+    Q101: "buck high side (TI Q1)"
+    Q102: "buck low side (TI Q2)"
+    Q103: "boost low side (TI Q3)"
+    Q104: "boost high side (TI Q4)"
+    L101: "10 uH, Isat 15.5 A"        # srp1265a.md 5, p.1
+    D103: "Schottky 100 V 12 A"       # fsv12100v.md 3, p.1
+    D104: "Schottky 100 V 12 A"
+    D101: "Schottky 100 V 1 A"        # pmeg10010elr.md 3, Table 5 p.2
+    D102: "Schottky 100 V 1 A"
+    R135: "3.3R 0.75 W 1206"
+    R136: "3.3R 0.75 W 1206"
+    C132: "33 pF 100 V C0G"
+    C133: "33 pF 100 V C0G"
+    C118: "100 nF 25 V X7R"
+    C119: "100 nF 25 V X7R"
+    C120: "4.7 uF 25 V X7R"
+    C121: "4.7 uF 25 V X7R"
+    TP102: "SW1 probe"
+    TP103: "SW2 probe"
+    TP105: "REGN probe"
+    TP107: "DRV_SUP probe"
+    TP110: "GND, scope ground"
+  spec2:
+    C108: "1210, soft term."
+    C109: "1210, soft term."
+    C110: "1210, soft term."
+    C111: "1210, soft term."
+    C156: "1210, soft term."
+    C157: "1210, soft term."
+    C158: "1210, soft term."
+    C159: "1210, soft term."
+    C112: "0603, at Q101 / Q102"
+    L101: "Irms 10 A, 16.5 mohm"
+    D103: "DNP: footprint only"
+    D104: "DNP: footprint only"
+    R135: "DNP: placeholder"
+    R136: "DNP: placeholder"
+    C132: "DNP: placeholder"
+    C133: "DNP: placeholder"
+    C118: "0603, pins 26 / 28"
+    C119: "0603, pins 20 / 18"
+    C120: "0805, at pin 24"
+    C121: "0805, at pin 23"
+  # Every net of this sheet is drawn by explicit wires (Copper's per-pin labels / power symbols are dropped). The
+  # script checks: every pin of every drawn net ends a wire or carries a drawn symbol; no wire end on a pin of another
+  # net; orthogonal, on grid; every label on a wire of its own net; every drawn net named by a label or a symbol.
+  draw:
+    nets: [GND, CHG_VIN, CHG_OUT, CHG_REGN, CHG_SW1, CHG_SW2, CHG_DRV_SUP, CHG_BST_A, CHG_BTST1, CHG_BTST1_C, CHG_BTST2,
+           CHG_BTST2_C, CHG_HIDRV1, CHG_HIDRV2, CHG_LODRV1, CHG_LODRV2, CHG_Q101_G, CHG_Q102_G, CHG_Q103_G, CHG_Q104_G,
+           CHG_SNB1, CHG_SNB2]
+    symbols:
+      - {ref: "#PWR501", lib_id: "power:GND", value: GND, at: [43.18, 64.77]}
+      - {ref: "#PWR502", lib_id: "power:GND", value: GND, at: [71.12, 64.77]}
+      - {ref: "#PWR503", lib_id: "power:GND", value: GND, at: [99.06, 64.77]}
+      - {ref: "#PWR504", lib_id: "power:GND", value: GND, at: [43.18, 90.17]}
+      - {ref: "#PWR505", lib_id: "power:GND", value: GND, at: [71.12, 90.17]}
+      - {ref: "#PWR506", lib_id: "power:GND", value: GND, at: [99.06, 90.17]}
+      - {ref: "#PWR507", lib_id: "power:GND", value: GND, at: [43.18, 115.57]}
+      - {ref: "#PWR508", lib_id: "power:GND", value: GND, at: [71.12, 115.57]}
+      - {ref: "#PWR509", lib_id: "power:GND", value: GND, at: [99.06, 115.57]}
+      - {ref: "#PWR510", lib_id: "power:GND", value: GND, at: [165.1, 83.82]}     # Q102 S
+      - {ref: "#PWR511", lib_id: "power:GND", value: GND, at: [199.39, 83.82]}    # D103 A
+      - {ref: "#PWR512", lib_id: "power:GND", value: GND, at: [242.57, 88.9]}    # C132
+      - {ref: "#PWR513", lib_id: "power:GND", value: GND, at: [297.18, 88.9]}    # C133
+      - {ref: "#PWR514", lib_id: "power:GND", value: GND, at: [347.98, 83.82]}    # Q103 S
+      - {ref: "#PWR515", lib_id: "power:GND", value: GND, at: [218.44, 139.7]}   # C121
+      - {ref: "#PWR516", lib_id: "power:GND", value: GND, at: [198.12, 157.48]}    # C120
+      - {ref: "#PWR517", lib_id: "power:GND", value: GND, at: [274.32, 137.16]}   # U101 PGND 17 / 22 / 37, TP110
+      - {ref: "#PWR518", lib_id: "power:VCC", value: CHG_REGN, at: [187.96, 147.32]}
+    wires:
+      # CHG_VIN: label -> bus x 38.1 -> three rows; top row on to Q101 drain
+      - [[35.56, 48.26], [38.1, 48.26]]
+      - [[38.1, 48.26], [43.18, 48.26]]
+      - [[43.18, 48.26], [71.12, 48.26]]
+      - [[71.12, 48.26], [99.06, 48.26]]
+      - [[99.06, 48.26], "Q101.5"]
+      - [[38.1, 48.26], [38.1, 73.66]]
+      - [[38.1, 73.66], [38.1, 99.06]]
+      - [[38.1, 73.66], [43.18, 73.66]]
+      - [[43.18, 73.66], [71.12, 73.66]]
+      - [[71.12, 73.66], [99.06, 73.66]]
+      - [[38.1, 99.06], [43.18, 99.06]]
+      - [[43.18, 99.06], [71.12, 99.06]]
+      - [[71.12, 99.06], [99.06, 99.06]]
+      - [[43.18, 48.26], "C108.1"]
+      - [[71.12, 48.26], "C109.1"]
+      - [[99.06, 48.26], "C112.1"]
+      - [[43.18, 73.66], "C110.1"]
+      - [[71.12, 73.66], "C111.1"]
+      - [[99.06, 73.66], "C156.1"]
+      - [[43.18, 99.06], "C157.1"]
+      - [[71.12, 99.06], "C158.1"]
+      - [[99.06, 99.06], "C159.1"]
+      # CHG_OUT: D104 K -> Q104 drain -> global label
+      - ["D104.3", [327.66, 48.26]]
+      - [[327.66, 48.26], "Q104.5"]
+      - ["Q104.5", [388.62, 48.26]]
+      # CHG_SW1: buck leg, TP102, SW1 line to L101 with D103 K and R135
+      - ["Q101.1", "TP102.1"]
+      - ["TP102.1", [165.1, 66.04]]
+      - [[165.1, 66.04], "Q102.5"]
+      - [[165.1, 66.04], [199.39, 66.04]]
+      - [[199.39, 66.04], "R135.1"]
+      - ["R135.1", "L101.1"]
+      - [[199.39, 66.04], "D103.3"]
+      # CHG_SW1 at U101: pin 28 -> C118 pin 2
+      - ["U101.28", "C118.2"]
+      # CHG_SW2: L101 -> R136 -> D104 A2 / A1 -> boost leg, TP103
+      - ["L101.2", "R136.1"]
+      - ["R136.1", "D104.2"]
+      - ["D104.2", "D104.1"]
+      - ["D104.1", [347.98, 66.04]]
+      - ["Q104.1", "TP103.1"]
+      - ["TP103.1", [347.98, 66.04]]
+      - [[347.98, 66.04], "Q103.5"]
+      # CHG_SW2 at U101: pin 18 -> C119 pin 2
+      - ["U101.18", "C119.2"]
+      # GND by wire (Copper refuses a power symbol sitting on a pin: PIN_OVERLAP; each GND symbol hangs on a 2.54 mm stub)
+      - [[43.18, 62.23], [43.18, 64.77]]   # #PWR501 stub
+      - [[71.12, 62.23], [71.12, 64.77]]   # #PWR502 stub
+      - [[99.06, 62.23], [99.06, 64.77]]   # #PWR503 stub
+      - [[43.18, 87.63], [43.18, 90.17]]   # #PWR504 stub
+      - [[71.12, 87.63], [71.12, 90.17]]   # #PWR505 stub
+      - [[99.06, 87.63], [99.06, 90.17]]   # #PWR506 stub
+      - [[43.18, 113.03], [43.18, 115.57]]   # #PWR507 stub
+      - [[71.12, 113.03], [71.12, 115.57]]   # #PWR508 stub
+      - [[99.06, 113.03], [99.06, 115.57]]   # #PWR509 stub
+      - [[165.1, 81.28], [165.1, 83.82]]   # #PWR510 stub
+      - [[199.39, 81.28], [199.39, 83.82]]   # #PWR511 stub
+      - [[242.57, 86.36], [242.57, 88.9]]   # #PWR512 stub
+      - [[297.18, 86.36], [297.18, 88.9]]   # #PWR513 stub
+      - [[347.98, 81.28], [347.98, 83.82]]   # #PWR514 stub
+      - [[218.44, 137.16], [218.44, 139.7]]   # #PWR515 stub
+      - [[198.12, 154.94], [198.12, 157.48]]   # #PWR516 stub
+      - ["D103.2", "D103.1"]
+      - ["U101.17", [274.32, 129.54]]
+      - ["U101.22", [274.32, 132.08]]
+      - ["U101.37", [274.32, 134.62]]
+      - [[274.32, 129.54], [274.32, 132.08]]
+      - [[274.32, 132.08], [274.32, 134.62]]
+      - [[274.32, 134.62], [274.32, 137.16]]
+      - [[274.32, 137.16], "TP110.1"]
+      # snubber mid nodes
+      - ["R135.2", "C132.1"]
+      - ["R136.2", "C133.1"]
+      # gate drive, buck leg (labels at the resistor's IC side)
+      - ["Q101.4", "R131.2"]
+      - ["R131.1", [121.92, 53.34]]
+      - ["Q102.4", "R132.2"]
+      - ["R132.1", [121.92, 76.2]]
+      # gate drive, boost leg
+      - ["Q104.4", "R134.2"]
+      - ["R134.1", [388.62, 53.34]]
+      - ["Q103.4", "R133.2"]
+      - ["R133.1", [388.62, 76.2]]
+      # U101 gate-drive pin stubs
+      - ["U101.27", [238.76, 119.38]]
+      - ["U101.25", [238.76, 124.46]]
+      - ["U101.19", [274.32, 119.38]]
+      - ["U101.21", [274.32, 124.46]]
+      # bootstrap, buck side: pin 26 -> R129 -> BTST1_C node (C118, D101 K)
+      - ["U101.26", [241.3, 116.84]]
+      - [[241.3, 116.84], [241.3, 114.3]]
+      - [[241.3, 114.3], "R129.1"]
+      - ["R129.2", "C118.1"]
+      - ["D101.1", "C118.1"]
+      # bootstrap, boost side
+      - ["U101.20", [271.78, 116.84]]
+      - [[271.78, 116.84], [271.78, 114.3]]
+      - [[271.78, 114.3], "R130.1"]
+      - ["R130.2", "C119.1"]
+      - ["D102.1", "C119.1"]
+      # CHG_BST_A: R128 -> D101 A; D102 A stub (joined by name)
+      - ["R128.2", "D101.2"]
+      - ["D102.2", [328.93, 114.3]]
+      # CHG_DRV_SUP: pin 23 -> C121 -> TP107 -> R127 -> R128
+      - ["U101.23", "C121.1"]
+      - ["C121.1", "TP107.1"]
+      - ["TP107.1", [177.8, 129.54]]
+      - [[177.8, 129.54], [170.18, 129.54]]
+      - [[170.18, 129.54], "R128.1"]
+      - [[177.8, 129.54], "R127.2"]
+      # CHG_REGN: pin 24 -> down -> TP105 -> C120 -> rail symbol -> R127
+      - ["U101.24", [241.3, 132.08]]
+      - [[241.3, 132.08], [241.3, 147.32]]
+      - [[241.3, 147.32], "TP105.1"]
+      - ["TP105.1", "C120.1"]
+      - ["C120.1", [187.96, 147.32]]
+      - [[187.96, 147.32], [177.8, 147.32]]
+      - [[177.8, 147.32], "R127.1"]
+    labels:
+      - {net: CHG_VIN, at: [35.56, 48.26], kind: global, rot: 180}
+      - {net: CHG_OUT, at: [388.62, 48.26], kind: global}
+      - {net: CHG_SW1, at: [182.88, 66.04]}
+      - {net: CHG_SW1, at: [205.74, 121.92]}
+      - {net: CHG_SW2, at: [281.94, 66.04]}
+      - {net: CHG_SW2, at: [307.34, 121.92], rot: 180}
+      - {net: CHG_SNB1, at: [242.57, 76.2], rot: 180}
+      - {net: CHG_SNB2, at: [297.18, 76.2]}
+      - {net: CHG_Q101_G, at: [156.21, 53.34], rot: 180}
+      - {net: CHG_Q102_G, at: [156.21, 76.2], rot: 180}
+      - {net: CHG_Q104_G, at: [356.87, 53.34]}
+      - {net: CHG_Q103_G, at: [356.87, 76.2]}
+      - {net: CHG_HIDRV1, at: [121.92, 53.34], rot: 180}
+      - {net: CHG_LODRV1, at: [121.92, 76.2], rot: 180}
+      - {net: CHG_HIDRV2, at: [388.62, 53.34]}
+      - {net: CHG_LODRV2, at: [388.62, 76.2]}
+      - {net: CHG_HIDRV1, at: [238.76, 119.38], rot: 180}
+      - {net: CHG_LODRV1, at: [238.76, 124.46], rot: 180}
+      - {net: CHG_HIDRV2, at: [274.32, 119.38]}
+      - {net: CHG_LODRV2, at: [274.32, 124.46]}
+      - {net: CHG_BTST1, at: [238.76, 114.3], rot: 180}
+      - {net: CHG_BTST1_C, at: [198.12, 114.3]}
+      - {net: CHG_BTST2, at: [274.32, 114.3]}
+      - {net: CHG_BTST2_C, at: [314.96, 114.3], rot: 180}
+      - {net: CHG_BST_A, at: [172.72, 114.3]}
+      - {net: CHG_BST_A, at: [328.93, 114.3]}
+      - {net: CHG_DRV_SUP, at: [228.6, 129.54]}
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified unless justify: right)
+fields:
+  C108: {at: [46.99, 58.42], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C109: {at: [74.93, 58.42], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C112: {at: [102.87, 58.42], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C110: {at: [46.99, 83.82], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C111: {at: [74.93, 83.82], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C156: {at: [102.87, 83.82], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C157: {at: [46.99, 109.22], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C158: {at: [74.93, 109.22], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  C159: {at: [102.87, 109.22], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  Q101: {at: [168.91, 35.56], show: [Reference, Spec, Value, MPN, LCSC]}
+  Q102: {at: [168.91, 71.12], show: [Reference, Spec, Value, MPN, LCSC]}
+  Q104: {at: [344.17, 35.56], justify: right, show: [Reference, Spec, Value, MPN, LCSC]}
+  Q103: {at: [344.17, 71.12], justify: right, show: [Reference, Spec, Value, MPN, LCSC]}
+  R131: {at: [134.62, 57.15], show: [Reference, Value, MPN, LCSC]}
+  R132: {at: [134.62, 80.01], show: [Reference, Value, MPN, LCSC]}
+  R134: {at: [370.84, 57.15], show: [Reference, Value, MPN, LCSC]}
+  R133: {at: [370.84, 80.01], show: [Reference, Value, MPN, LCSC]}
+  TP102: {at: [170.18, 60.96], show: [Reference, Spec]}
+  TP103: {at: [342.9, 60.96], justify: right, show: [Reference, Spec]}
+  D103: {at: [205.74, 72.39], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  D104: {at: [323.85, 50.8], justify: right, show: [Reference, Spec, Spec2, MPN, LCSC]}
+  R135: {at: [246.38, 69.85], show: [Reference, Spec, Spec2]}
+  C132: {at: [246.38, 82.55], show: [Reference, Spec, Spec2]}
+  R136: {at: [293.37, 69.85], justify: right, show: [Reference, Spec, Spec2]}
+  C133: {at: [293.37, 82.55], justify: right, show: [Reference, Spec, Spec2]}
+  L101: {at: [252.73, 53.34], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  U101: {at: [246.38, 140.97], show: [Reference, Value, LCSC]}
+  R129: {at: [212.09, 101.6], show: [Reference, Value, MPN, LCSC]}
+  D101: {at: [186.69, 101.6], show: [Reference, Spec, MPN, LCSC]}
+  C118: {at: [194.31, 118.11], justify: right, show: [Reference, Spec, Spec2, MPN, LCSC]}
+  R128: {at: [167.64, 116.84], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R127: {at: [175.26, 134.62], justify: right, show: [Reference, Value, MPN, LCSC]}
+  C121: {at: [222.25, 133.35], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  TP107: {at: [210.82, 124.46], show: [Reference, Spec]}
+  C120: {at: [201.93, 151.13], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  TP105: {at: [226.06, 151.13], show: [Reference, Spec]}
+  R130: {at: [293.37, 101.6], show: [Reference, Value, MPN, LCSC]}
+  D102: {at: [318.77, 101.6], show: [Reference, Spec, MPN, LCSC]}
+  C119: {at: [320.04, 119.38], show: [Reference, Spec, Spec2, MPN, LCSC]}
+  TP110: {at: [284.48, 132.08], show: [Reference, Spec]}
+# Sheet notes (SCHEMATIC_GUIDE 3.6), added LAST as `text` ops (out/sch/05_charger_bridge/notes_ops.py, the sheet 04 method:
+# one multi-line text object per note, anchor = last baseline rounded up to the grid), size 1.27 mm. Column 1 x 25.4 runs
+# down to y 283; column 2 x 215.9 must end above the title block (y 250).
+notes:
+  - at: [25.4, 27.94]
+    text: "IN: CHG_VIN from sheet 04, the converter side of the input shunt R101 (RAC_SNS); the input polymers C101 to C107 / C160 are on sheet 04."
+  - at: [25.4, 30.48]
+    text: "INPUT CERAMICS = buck input loop: 8 x 2.2 uF soft termination + C112 100 nF, between Q101 drain and Q102 source (TI layout priority 1, p.71)."
+  - at: [254.0, 27.94]
+    text: "OUT: CHG_OUT to sheet 06 (Q104 drain = converter output: output bulk, R102 RBAT_SNS, SRP / SRN)."
+  - at: [121.92, 96.52]
+    lines:
+      - "Gate, bootstrap and switch nets join U101"
+      - "by name (CHG_HIDRV1 ... CHG_SW2)."
+  - at: [246.38, 151.13]
+    lines:
+      - "U101 BQ25756 buck-boost charger, unit B of 3 (power stage):"
+      - "unit A (input sense) on sheet 04, unit C (output, control) on sheet 06."
+  - at: [25.4, 170.18]
+    wrap: 150
+    title: "NOTES, sheet 5: charger power stage (block B1, U101 unit B). Source: state/intent/B01_charger.yaml. Values from state/calcs; datasheet pages from state/datasheets."
+    paras:
+      - "1. PURPOSE. The 4-switch buck-boost power stage of the BQ25756 charger: input half-bridge Q101 / Q102 from CHG_VIN, inductor L101, output half-bridge Q103 / Q104 to CHG_OUT, the gate drive from U101 unit B, the two bootstrap supplies and the REGN / DRV_SUP gate-drive bias. In normal sun it bucks (string about 36 V in, 4S LiFePO4 pack about 13.5 V out): Q101 / Q102 switch at fSW, Q104 is held ON, Q103 is OFF (Table 6-1, p.21 / p.22; D-066). With one panel shaded the input nears the pack and it runs buck-boost (all four switch, interleaved); it boosts only with VAC under VBAT (D-064)."
+      - "2. REFERENCE CIRCUIT. Drawn like the power stage of TI Figure 7-1 (bq25756.pdf p.59; datasheets/bq25756.md 8.2): Q1 buck high side, Q2 buck low side, Q3 boost low side, Q4 boost high side = Q101, Q102, Q103, Q104; L1 10 uH between SW1 and SW2; 100 nF from BTST1 / BTST2 to SW1 / SW2, each charged by a diode from DRV_SUP; DRV_SUP 4.7 uF fed through 10 ohm from REGN 4.7 uF. Parts the figure does not draw come from the TI EVM (bq25756evm.md 5.1, 5.2, p.15): 0 ohm gate resistors R131 to R134 (EVM R8 / R20 / R17 / R3), 0 ohm BTST resistors R129 / R130 (EVM R13 / R23), R128 0 ohm DRV_SUP to both diodes (EVM R120), the diodes D101 / D102 (EVM D3 / D2), DNP snubbers and DNP Schottkys (note 9). Differences, each a decision: 100 V FETs, not the figure's 60 V AONS66614 (bq25756.md concern 4); SRP1265A-100M, not IHLP6767GZ-01 (srp1265a.md, height); D101 / D102 PMEG10010ELRX, not the EVM's V1FM10 (D-016 F13, leakage); R127 10 ohm as Figure 7-1 (the EVM fits 0 ohm, R160). U101 unit B is drawn with the buck-side pins on the left and the boost-side pins on the right, under L101 as in TI's layout figure 9-1 (p.72); gates sit outside the legs as in Figure 7-1."
+      - "3. FETS Q101 TO Q104. Infineon BSC070N10LS5ATMA1 (bsc070n10ls5.md): 100 V; RDS(on) 7.7 / 8.5 mohm typ / max at VGS 4.5 V (p.4), about 14 mohm max at 125 C [calc, Diagram 9 p.8]; VGS(th) 1.1 / 1.7 / 2.3 V and Qg 16 / 20 nC typ / max at 0 to 4.5 V (p.4): logic level for the 5 V REGN drive (bq25756 p.62). Pins 1-3 S, 4 G, 5-8 D (p.1); the glyph is KiCad's generic SO-8 N-MOSFET with the same numbers, pin numbers shown. Voltage: Q101 / Q102 see CHG_VIN / SW1, 52 V at the cold Voc = 52 % of 100 V, 87.1 V at the PV TVS clamp = 87 % (surge only; PLAN exception 19); Q103 / Q104 see CHG_OUT / SW2, 26.0 V at the battery TVS clamp = 26 %. Gate-drive power from REGN: PREGN = (VAC - VREGN) x QG x fSW against the 1 W limit (p.21); in buck mode only Q101 / Q102 switch: about 0.54 W at 52 V, 288 kHz, max QG (D-066 L1; bsc070n10ls5.md concern 1; bench REGN check stays, RISKS R-016)."
+      - "4. INDUCTOR L101. Bourns SRP1265A-100M: 10 uH +/-20 %, Isat 15.5 A, Irms 10 A, DCR 13.2 / 16.5 mohm typ / max, 6.5 mm max height (srp1265a.md 1, 5, p.1). TI window: L 2.2 to 15 uH, DCR 1.75 to 60 mohm, L / DCR 0.05 to 1.26 uH/mohm (p.7, p.61): 0.48 to 0.91 here. fSW 250 kHz from RFSW R118 133 k (sheet 06; 212 / 250 / 288 kHz, p.12, p.22). Buck ripple dI = VBAT (1 - VBAT / VAC) / (fSW L) (eq. 12, p.61) = 5.01 A p-p at 53.45 V in, 14.6 V out, 212 kHz; peak 10.5 A at the 8 A capability, x 1.25 = 13.1 A against Isat 15.5 A (calcs/charger_bq25756.md 6). RMS 8.14 A at 8 A = 81 % of Irms (srp1265a.md concern 1); at the 7.64 A hardware charge ceiling (sheet 07, D-068) sqrt(7.64^2 + 5.01^2 / 12) = 7.78 A = 78 % [calc]."
+      - "5. INPUT CERAMICS C108 TO C111, C156 TO C159, C112 (D-063; calcs/pv_mlcc_d063.md). Eight Murata GCJ32DR72A225KA01L 2.2 uF 100 V X7R 1210 soft termination plus C112 GCJ188R72A104KA01D 100 nF 100 V, which goes closest to Q101 / Q102 (EVM C80; layout priority 1 and 11, p.71). CIN, 80 uF minimum after derating (p.7), is met by the eight polymers on sheet 04 (96 uF); these carry the switching edge: about 8 uF at 52 V (Taiyo 2.2 uF curve as a proxy, -55 %, bulk_caps.md A2; the GCJ DC-bias curve is NOT ON FILE: bench item). Input ripple ICIN = IOUT x sqrt(D (1 - D)), up to 3.82 A rms at 7.64 A and D = 0.5 (eq. 13, p.61). Derating: 52 V = 52 % of 100 V against the 50 % ceramic rule: PLAN exception 18 (R6, 'PV-side ceramics at 52 %'); 87 % in a surge: exception 19."
+      - "6. BOOTSTRAP. C118 / C119 100 nF X7R 0603 from BTST1 / BTST2 to SW1 / SW2 (pin rows 26 / 20, p.4; Figure 7-1). The part CC0603KRX7R9BB104 is a 50 V part in a 25 V position (D-059 sourcing); BTST - SW is about 5 V running, 14 V absolute maximum (p.6). D101 / D102 Nexperia PMEG10010ELRX, 100 V 1 A Schottky (pmeg10010elr.md, Table 5 p.2), anode from DRV_SUP through R128 (0 ohm), cathode on the capacitor node; pin 1 = K, pin 2 = A (Table 2, p.1). Reverse voltage = SW + about 5 V minus DRV_SUP: 87.1 V at the clamp = 87 % (surge only); leakage 150 nA max at 25 C (D-016 F13). TI does not say whether the bootstrap diode is internal (bq25756.md concern 16): the external diodes follow the EVM. R129 / R130 0 ohm sit in the BTST lines (EVM R13 / R23); TI states no purpose for them."
+      - "7. GATE DRIVE. R131 to R134 are 0 ohm in each gate line (EVM R8, R20, R17, R3), a place for a gate resistor if switch-node ringing is seen at bring-up. Drivers 3.4 ohm on / 1.0 ohm off typ, dead time 45 ns default (p.12, p.57). Layout (p.71 priorities 5 to 7): BTST and DRV_SUP capacitors at the IC; LODRV1 / LODRV2 over the ground plane; HIDRV1 / HIDRV2 routed as a pair with their SW1 / SW2 return; gate traces at least 20 mil; HIDRV away from LODRV."
+  - at: [215.9, 170.18]
+    wrap: 150
+    paras:
+      - "8. BIAS REGN / DRV_SUP. REGN (pin 24) is the internal 5 V LDO: 4.8 / 5.0 / 5.2 V at 20 mA, 70 mA minimum current limit (p.11); C120 4.7 uF at the pin (pin row 24, p.4; CREGN 4.7 uF, p.7). R127 10 ohm (Figure 7-1) feeds DRV_SUP (pin 23), C121 4.7 uF at the pin (CDRV_SUP 4.7 uF, p.7); DRV_SUP UV 3.7 V max rising, OV 12.8 to 13.6 V (p.12). CHG_REGN also feeds the TS dividers and window comparators (sheets 06, 08, 09), the A-path enable pull-ups and the A side of the I2C buffer U106 (D-050 / D-051), about 1.3 mA added (calcs/charge_ovp_barrier.md 6). C120 / C121 25 V parts at 5.2 V = 21 %."
+      - "9. DNP FOOTPRINTS. D103 / D104 onsemi FSV12100V 100 V 12 A Schottky (fsv12100v.md; TO-277: pads 1, 2 = A, pad 3 = K, p.1): D103 across Q102 (SW1 to PGND), D104 across Q104 (SW2 to CHG_OUT, the body-diode direction), EVM D7 / D8, DNP on the EVM too; fit only after measuring dead-time loss on the real board. Fitted, D104 leaks from the pack into SW2 (about 150 uA typ at 75 C, fsv12100v.md concern 3). R135 + C132 (SW1 to PGND) and R136 + C133 (SW2 to PGND): EVM R14 / C14, R15 / C15 snubbers, TI's own note: 'snubber circuit as place holders only, perform component value calculation separately' (bq25756evm.md 5.1). 3.3 ohm 0.75 W 1206 and 33 pF 100 V C0G 0603 are the EVM placeholder values: no part chosen, so no MPN / LCSC; size them from the measured SW ring at bring-up. C132 at 52 % of 100 V if fitted: exception 18."
+      - "10. POWER-UP WITH NO PI. Nothing on this sheet is driven by firmware. Night (VAC under VVAC_OK): REGN is off (p.21), all four gates are low, Q101 to Q104 off; the body diodes do not let the pack reach CHG_VIN (Q104's diode blocks CHG_OUT to SW2). Day: once VAC is inside the ACUV / ACOV window and charging is enabled (sheet 04 note 10), REGN comes up, the converter toggles the switch nodes for about 40 ms to choose its compensation (p.21), then bucks as in note 1 at the hardware limits set on sheets 04, 06, 07 (no-Pi charge ceiling 2.12 / 2.21 / 2.30 A, D-068)."
+      - "11. NO-CONNECTS. None on this sheet: U101 unit B has no NC pin. U101 pins 15, 16, 31 (NC) and 3 to 6 are on unit C, sheet 06."
+      - "12. TEST POINTS. TP102 SW1 and TP103 SW2 (switch nodes: ringing, dead time; probe with a short ground spring to TP110), TP105 REGN, TP107 DRV_SUP (gate-drive supply, bring-up REGN check of note 3), TP110 GND at the charger (scope ground; TP202 on sheet 03 is PV-, NOT GND)."
+      - "13. RAILS AND LABELS. CHG_VIN: global label from sheet 04. CHG_OUT: global label to sheet 06. CHG_REGN: power symbol, driven by U101 pin 24 (power output), no PWR_FLAG. GND (= TI PGND, U101 pins 17, 22 and the exposed pad 37 joined at the IC): PWR_FLAG at J301.1 on sheet 11; until it is drawn ERC reports GND not driven. U101: ERC lists unit C missing until sheet 06 is drawn. Local nets: CHG_SW1, CHG_SW2, CHG_HIDRV1 / 2, CHG_LODRV1 / 2, CHG_Q101_G to CHG_Q104_G, CHG_BTST1 / 2, CHG_BTST1_C / 2_C, CHG_BST_A, CHG_DRV_SUP, CHG_SNB1 / 2. Layout: CHG_SW1 / CHG_SW2 copper kept small (8.14 A rms, 10.6 A peak, srp1265a.md 8); the buck input loop (Q101, Q102, C108 to C112) and boost output loop (Q103, Q104, sheet 06 ceramics) as tight as TI Figure 9-1 (p.72)."
