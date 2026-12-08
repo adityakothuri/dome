@@ -50,10 +50,16 @@ def xf(px, py, sx, sy, rot, mirror):
     return sx + x * c - y * s, sy + x * s + y * c
 
 
-def lib_geom(libsym):
-    """Body box (x0,y0,x1,y1 in lib coords) and pins [(x, y, len, angle)] of an embedded lib symbol, all units."""
+def lib_geom(libsym, unit=None):
+    """Body box (x0,y0,x1,y1 in lib coords) and pins [(x, y, len, angle)] of an embedded lib symbol.
+    unit: the placed unit; only sub-symbols NAME_<unit>_<style> and the common NAME_0_<style> count. Before 8 Dec 2026
+    every unit was merged, so a split part (U101 BQ25756_3U unit A on sheet 04) got the box of its biggest unit and a
+    note above the drawn unit read as an OVERLAP with a body that is not there (sheet 04 round 1)."""
     xs, ys, pins = [], [], []
     for sub in find(libsym, "symbol"):
+        m = re.search(r"_(\d+)_(\d+)$", str(sub[1]))
+        if unit is not None and m and int(m.group(1)) not in (0, unit):
+            continue
         for g in find(sub, "rectangle"):
             for k in ("start", "end"):
                 p = first(g, k)
@@ -142,7 +148,8 @@ def check(path, intent):
         power = ref.startswith("#")
         if og(sx) or og(sy):
             f["OFFGRID"].append(f"symbol {ref} at ({sx}, {sy})")
-        box, pins = lib_geom(libs.get(lid, []))
+        un = first(s, "unit")
+        box, pins = lib_geom(libs.get(lid, []), int(un[1]) if un else None)
         if box:
             c = [xf(x, y, sx, sy, rot, mir) for x, y in ((box[0], box[1]), (box[2], box[3]))]
             bb = (min(c[0][0], c[1][0]), min(c[0][1], c[1][1]), max(c[0][0], c[1][0]), max(c[0][1], c[1][1]))
