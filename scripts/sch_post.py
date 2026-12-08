@@ -79,6 +79,10 @@ def field_layout(sym, spec, maxlen):
     # still reads as left-justified.
     flip = (rot in (90, 180)) != (mir is not None and mir.group(1) == "y")
     just = "right" if flip else "left"
+    # optional spec['justify'] == 'right' (8 Dec 2026, sheet 04 r2, critic M1): the stack reads right-justified, so a stack
+    # LEFT of its body ends at spec['at'] next to the body and the Reference sits beside it (FIELDDIST)
+    if spec.get("justify") == "right":
+        just = "left" if flip else "right"
     x0, y0 = spec["at"]
     for k in vals:
         if k not in show and k != "Reference":

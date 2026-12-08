@@ -62,9 +62,12 @@ def bq25756_3u():
         top = round((n + 1) * 2.54 / 2 / 1.27) * 1.27
         bot = top - (n + 1) * 2.54
         w = W[unit]
-        s += (f'\t\t(symbol "{name}_{unit}_1"\n\t\t\t(rectangle\n\t\t\t\t(start {f(-w)} {f(top)})\n\t\t\t\t(end {f(w)} {f(bot)})\n'
+        # bug fix 8 Dec 2026 (critic 2026-12-08_sch_04_charger_input_r1 L3): the unit name sat 1.27 mm under the top edge,
+        # 0.1 mm from the first row's pin names (U101 unit A 'A input sense' touched VAC / ACUV). The body now grows one
+        # 1.27 mm band on the top side only (pins do not move) and the name sits in that band.
+        s += (f'\t\t(symbol "{name}_{unit}_1"\n\t\t\t(rectangle\n\t\t\t\t(start {f(-w)} {f(top + 1.27)})\n\t\t\t\t(end {f(w)} {f(bot)})\n'
               '\t\t\t\t(stroke\n\t\t\t\t\t(width 0.254)\n\t\t\t\t\t(type default)\n\t\t\t\t)\n\t\t\t\t(fill\n\t\t\t\t\t(type background)\n\t\t\t\t)\n\t\t\t)\n'
-              f'\t\t\t(text "{UNIT_NAME[unit]}"\n\t\t\t\t(at 0 {f(top - 1.27)} 0)\n\t\t\t\t(effects\n\t\t\t\t\t(font\n\t\t\t\t\t\t(size 1.016 1.016)\n\t\t\t\t\t)\n\t\t\t\t)\n\t\t\t)\n')
+              f'\t\t\t(text "{UNIT_NAME[unit]}"\n\t\t\t\t(at 0 {f(top)} 0)\n\t\t\t\t(effects\n\t\t\t\t\t(font\n\t\t\t\t\t\t(size 1.016 1.016)\n\t\t\t\t\t)\n\t\t\t\t)\n\t\t\t)\n')
         for side, x, rot in ((left, -w - 2.54, 0), (right, w + 2.54, 180)):
             y = top - 2.54
             for num in side:
@@ -92,6 +95,11 @@ def c_polarized_pn():
     # pin 1 -> name P, pin 2 -> name N (pin names stay hidden, as in the KiCad symbol)
     s = re.sub(r'(\(name )""(\s*\(effects[^\n]*\n(?:.*\n){0,6}?\s*\)\s*\)\s*\(number "1")', r'\1"P"\2', s, count=1)
     s = re.sub(r'(\(name )""(\s*\(effects[^\n]*\n(?:.*\n){0,6}?\s*\)\s*\)\s*\(number "2")', r'\1"N"\2', s, count=1)
+    # bug fix 8 Dec 2026 (critic 2026-12-08_sch_04_charger_input_r1 L3): KiCad's C_Polarized has EMPTY pin names, so
+    # its pin_names block has no hide; once named P / N they printed inside every polymer body. Hide them, as the
+    # comment above always intended.
+    s, n = re.subn(r'(\(pin_names\n\t\t\t\(offset [0-9.]+\)\n)(\t\t\))', r'\1\t\t\t(hide yes)\n\2', s, count=1)
+    assert n == 1, "C_Polarized pin_names block not found"
     s = set_prop(s, "Description", "Polarized capacitor; pin 1 = P (+, pad 1), pin 2 = N (-, pad 2): KiCad Device:C_Polarized with named pins for the intent's P / N")
     return s
 

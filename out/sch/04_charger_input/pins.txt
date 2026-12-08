@@ -1,8 +1,5 @@
-Pin check, sheet 04_charger_input, 8 Dec 2026 (sch_read query=pins vs state/datasheets/*.md)
-U101 unit A (dome-a-local:BQ25756_3U), sch_read: 29 ACN CHG_ACN | 30 ACP CHG_ACP | 32 VAC CHG_VACP | 33 VAC CHG_VACP | 34 ACUV CHG_ACUV | 35 ACOV CHG_ACOV
-  datasheets/bq25756.md 2 (Table 4-1, p.5): 29 ACN, 30 ACP, 32 VAC, 33 VAC, 34 ACUV, 35 ACOV -> MATCH (6/6). Nets = intent B01 (netlist_diff).
-  Pins 31 (NC), 15, 16 and the other 28 pins are units B / C (sheets 05 / 06), not on this sheet.
-D110 / D111 / D112 PMEG10010ELRX (Device:D_Schottky, Nexperia_CFP3_SOD-123W): symbol pin 1 = K, 2 = A;
-  datasheets/pmeg10010elr.md 2 (Table 2, p.1): pin 1 = K (marking bar), pin 2 = A -> MATCH; pad-by-pad nets PASS (fields_pads_check.txt).
-C101-C107, C160 100SXV15M (dome-a-local:C_Polarized_PN): pin 1 = P on PV_POS / CHG_VIN, pin 2 = N on GND (LIBRARY_V8 pinmap) -> pad-by-pad PASS.
-  Pad polarity of the CAP-SMD_BD8.0 footprint against the maker drawing: footprint audit (20.2) owns it, NOT checked here.
+Sheet 04_charger_input round 2 (8 Dec 2026): Copper sch_read(query='pins', ref='U101', sheet='04_charger_input.kicad_sch')
+U101 unit A: 29 ACN -> CHG_ACN; 30 ACP -> CHG_ACP; 32 VAC -> CHG_VACP; 33 VAC -> CHG_VACP; 34 ACUV -> CHG_ACUV; 35 ACOV -> CHG_ACOV
+datasheets/bq25756.md section 2 (Table 4-1, p.5): 29 ACN, 30 ACP, 31 NC, 32 VAC, 33 VAC, 34 ACUV, 35 ACOV: MATCH
+sch_read(query='nets', filter='CHG_VACP'): C113.1, C114.1, D110.1(K), R107.1, R182.2, U101.32, U101.33: one net (pin 32 / pin 33 drawn as separate stubs joined by the CHG_VACP label, critic r1 M5)
+D110 / D111 / D112: pin 1 = K (pmeg10010elr.md section 2), netlist pinfunction K on pad 1: unchanged from round 1 (fields_pads_check PASS)

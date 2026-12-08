@@ -14,6 +14,10 @@ Per sheet it counts and lists:
               from its body or nearer to another part's body (critic 2026-12-08 r2 M5: F201 / D205 stacks read as
               labels of J201 / TP202 and the checker passed them)
   NCNOTE      a no-connect flag with no text note on the sheet naming 'REF.PIN' or 'REF pin PIN'
+  SYMTEXT     inside a placed symbol's own graphics (library coordinates, its unit only): a library text item within
+              0.25 mm of a visible pin name, or visible pin names on a symbol with 2 pins or fewer (critic 2026-12-08
+              sheet 04 r1 L3: U101 unit A label 'A input sense' touching the VAC pin names, and C_Polarized_PN
+              printing P / N inside all 8 polymers; OVERLAP looked only at sheet-level texts and missed both)
 Text sizes are estimated (0.9 x font height per character): OVERLAP / OFFPAGE are heuristics, so read the render too.
 Run: .venv/bin/python scripts/sch_style_check.py SHEET.kicad_sch [...] [--json out.json]   exit 1 if any count > 0
 """
@@ -82,6 +86,55 @@ def lib_geom(libsym, unit=None):
     return box, pins
 
 
+def lib_symtext(libsym, unit=None):
+    """SYMTEXT findings inside one embedded lib symbol (library coordinates; y up, but only relative boxes matter)."""
+    out = []
+    pn = first(libsym, "pin_names") or []
+    hidden = bool(first(pn, "hide")) and (first(pn, "hide")[1:2] in (["yes"], [])) or "hide" in pn
+    off = float((first(pn, "offset") or [0, 0.508])[1])
+    texts, names, npins = [], [], 0
+    for sub in find(libsym, "symbol"):
+        m = re.search(r"_(\d+)_(\d+)$", str(sub[1]))
+        if unit is not None and m and int(m.group(1)) not in (0, unit):
+            continue
+        for tx in find(sub, "text"):
+            at = first(tx, "at")
+            size = float((first(first(first(tx, "effects") or [], "font") or [], "size") or [0, 1.27])[1])
+            r = float(at[3]) if len(at) > 3 else 0.0
+            texts.append((tx[1], text_box(float(at[1]), float(at[2]), tx[1], size, 90 if r % 180 else 0, [])))
+        for p in find(sub, "pin"):
+            npins += 1
+            nm = first(p, "name")
+            if not nm or nm[1] in ("", "~"):
+                continue
+            nh = first(first(nm, "effects") or [], "hide")
+            if nh and nh[1:2] == ["yes"]:
+                continue
+            at = first(p, "at")
+            x, y, a = float(at[1]), float(at[2]), float(at[3]) if len(at) > 3 else 0.0
+            ln = float((first(p, "length") or [0, 0])[1])
+            size = float((first(first(first(nm, "effects") or [], "font") or [], "size") or [0, 1.27])[1])
+            d = ln + off
+            if a == 0:
+                b = text_box(x + d, y, nm[1], size, 0, ["left"])
+            elif a == 180:
+                b = text_box(x - d, y, nm[1], size, 0, ["right"])
+            elif a == 90:
+                b = text_box(x, y + d, nm[1], size, 90, ["left"])
+            else:
+                b = text_box(x, y - d, nm[1], size, 90, ["right"])
+            names.append((nm[1], b))
+    if hidden or off <= 0:
+        return out
+    if names and npins <= 2:
+        out.append(f"visible pin names {[n for n, _ in names]} on a {npins}-pin symbol")
+    for t_, tb in texts:
+        for n_, nb in names:
+            if overlap(tb, nb, pad=-0.25):
+                out.append(f"text '{t_}' within 0.25 mm of pin name '{n_}'")
+    return out
+
+
 def text_box(x, y, txt, size, rot, justify):
     # KiCad's stroke font advances about 0.9 x size per character (measured on the sheet 03 render, 8 Dec: 14 chars
     # at 1.27 mm = 16 mm); 0.6 missed real overlaps. Height 1.2 x size covers ascenders / descenders.
@@ -134,7 +187,7 @@ def check(path, intent):
     paper = (first(t, "paper") or ["paper", "A3"])[1]
     W, H = PAPER.get(paper, (420, 297))
     libs = {s[1]: s for s in find(first(t, "lib_symbols") or [], "symbol")}
-    f = {k: [] for k in ("OFFGRID", "LONGWIRE", "CROSSING", "FOURWAY", "THROUGH", "OVERLAP", "OFFPAGE", "FIELDS", "FIELDDIST", "NCNOTE")}
+    f = {k: [] for k in ("OFFGRID", "LONGWIRE", "CROSSING", "FOURWAY", "THROUGH", "OVERLAP", "OFFPAGE", "FIELDS", "FIELDDIST", "NCNOTE", "SYMTEXT")}
     texts, bodies, pin_pts = [], [], []
     stacks = {}   # ref -> {"ref": box of the Reference, "all": [boxes of visible fields]}
     sheet_refs = {}
@@ -150,6 +203,9 @@ def check(path, intent):
             f["OFFGRID"].append(f"symbol {ref} at ({sx}, {sy})")
         un = first(s, "unit")
         box, pins = lib_geom(libs.get(lid, []), int(un[1]) if un else None)
+        if not power and lid in libs:
+            for m_ in lib_symtext(libs[lid], int(un[1]) if un else None):
+                f["SYMTEXT"].append(f"{ref} ({lid}): {m_}")
         if box:
             c = [xf(x, y, sx, sy, rot, mir) for x, y in ((box[0], box[1]), (box[2], box[3]))]
             bb = (min(c[0][0], c[1][0]), min(c[0][1], c[1][1]), max(c[0][0], c[1][0]), max(c[0][1], c[1][1]))

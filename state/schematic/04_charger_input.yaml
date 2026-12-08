@@ -1,5 +1,5 @@
 # Placement table, sheet 04_charger_input (B1 charger input: RAC_SNS, ACP / ACN filter, VAC pins, ACUV / ACOV divider,
-# input bulk, damping footprint). Round 1, 8 Dec 2026. A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones.
+# input bulk, damping footprint). Round 1, 8 Dec 2026; round 2 same day (critic r1 M1, M5, notes). A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones.
 # Source of every connection: state/intent/B01_charger.yaml. Drawn like the input side of TI Figure 7-1 (bq25756.pdf p.59,
 # datasheets/bq25756.md 8.2): the power path runs along the top (Vin -> panel-side bulk -> damping branch -> RAC_SNS ->
 # converter-side bulk -> to the buck FETs), the two 10 ohm sense taps hang from the shunt pads with the 470 nF across them
@@ -129,13 +129,12 @@ patch:
       - ["R182.2", "D110.1"]
       - ["D110.1", "C113.1"]
       - ["C113.1", "C114.1"]
-      - ["C114.1", [294.64, 118.11]]
-      - [[294.64, 118.11], [297.18, 118.11]]
-      - [[297.18, 118.11], "U101.32"]
-      - ["U101.33", [297.18, 115.57]]
-      - [[297.18, 115.57], [297.18, 118.11]]
-      - [[294.64, 118.11], [294.64, 133.35]]
-      - [[294.64, 133.35], "R107.1"]
+      - ["C114.1", "U101.32"]
+      # round 2 (critic r1 M5, TI p.5 'ACOV/ACUV resistor divider must be connected relative to pin 33'): pin 32 takes
+      # the R182 / C113 / C114 feed; pin 33 has its own stub, labelled CHG_VACP, and R107 starts from a CHG_VACP label:
+      # one net, joined at the U101 pads, so the drawing shows the divider leaving pin 33, not the pin 32 feed.
+      - ["U101.33", [294.64, 115.57]]
+      - [[317.5, 133.35], "R107.1"]
       # CHG_ACUV
       - ["R107.2", [342.9, 133.35]]
       - [[342.9, 133.35], "R108.1"]
@@ -152,6 +151,8 @@ patch:
       - {net: CHG_ACP, at: [213.36, 113.03]}
       - {net: CHG_ACN, at: [246.38, 110.49]}
       - {net: CHG_VACP, at: [186.69, 118.11]}
+      - {net: CHG_VACP, at: [294.64, 115.57], rot: 180}   # pin 33 stub (text reads leftwards from the stub end)
+      - {net: CHG_VACP, at: [317.5, 133.35]}              # divider top R107.1, from the pin 33 pad
       - {net: CHG_ACUV, at: [342.9, 130.81], rot: 90}
       - {net: CHG_ACOV, at: [353.06, 115.57]}
       - {net: CHG_VIN_DAMP, at: [157.48, 63.5]}       # right of the joint, between the R139 and C136 stacks
@@ -164,7 +165,7 @@ fields:
   R139: {at: [161.29, 54.61], show: [Reference, Value, Spec]}
   C136: {at: [161.29, 67.31], show: [Reference, Spec, Spec2, MPN, LCSC]}
   R101: {at: [208.28, 33.02], show: [Reference, Spec, Value, MPN, LCSC]}
-  R103: {at: [211.84, 66.04], show: [Reference, Value, MPN, LCSC]}   # below-right: left of R103 the MPN reached the ACP wire
+  R103: {at: [207.01, 55.88], justify: right, show: [Reference, Value, MPN, LCSC]}   # round 2 (critic r1 M1): right-justified beside its body on the left, mirroring R104
   R104: {at: [224.79, 53.34], show: [Reference, Value, MPN, LCSC]}
   C115: {at: [212.09, 82.55], show: [Reference, Spec, MPN, LCSC]}
   C116: {at: [177.8, 87.63], show: [Reference, Spec, MPN, LCSC]}
@@ -186,6 +187,7 @@ fields:
   TP101: {at: [378.46, 57.15], show: [Reference, Spec]}
 # Sheet notes (SCHEMATIC_GUIDE 3.6), added LAST as `text` ops (out/sch/04_charger_input/notes_ops.py). Each block: at =
 # top-left of its first line, size 1.27 mm; paragraphs wrapped to `wrap` characters.
+# Round 2 (8 Dec 2026): notes rewritten for critic 2026-12-08_sch_04_charger_input_r1 H2, M2-M5, L1, L2 and the cold-read q3 / unclear items.
 notes:
   - at: [25.4, 35.56]
     text: "IN: PV_POS from sheet 03 (after fuse F201 and the PV clamps)."
@@ -199,27 +201,33 @@ notes:
     text: "Kelvin pair from the R101 pad centres (TI layout priority 9, p.71)"
   - at: [294.64, 101.6]
     text: "U101 BQ25756, unit A of 3 (input sense); units B / C on sheets 05 / 06"
+  # round 2 (critic r1 M5): the pin 32 / pin 33 split is stated where it is drawn, lines kept under 80 characters so they
+  # end before the R107 stack (x 326)
   - at: [199.39, 135.89]
-    text: "Decoupling at the pins: C113 / C114 at U101 pins 32 / 33 (VAC),"
+    text: "VAC: pin 32 takes the R182 feed, C113 / C114 at the pin 32 / 33 pads."
   - at: [199.39, 138.43]
-    text: "C116 at pin 30 (ACP), C117 at pin 29 (ACN). R107 from the pin 33 pad (p.5)."
-  - at: [25.4, 154.94]
+    text: "Pin 33: divider top only. R107 is routed from the pin 33 pad (TI p.5);"
+  - at: [199.39, 140.97]
+    text: "both ends are labelled CHG_VACP: one net, joined at the U101 pads."
+  - at: [199.39, 143.51]
+    text: "C116 at pin 30 (ACP), C117 at pin 29 (ACN). Returns: GND = TI PGND."
+  - at: [25.4, 149.86]
     wrap: 150
     title: "NOTES, sheet 4: charger input (block B1, U101 unit A). Source: state/intent/B01_charger.yaml. Values from state/calcs; datasheet pages from state/datasheets."
     paras:
       - "1. PURPOSE. Measures the charger input current on the 2 mohm Kelvin shunt R101 (RAC_SNS), feeds and filters the BQ25756 VAC, ACP and ACN pins, sets the input voltage window with the ACUV / ACOV divider, and holds the input bulk capacitance, four polymers on each side of the shunt. PV_POS comes in from sheet 03; CHG_VIN (after R101) goes to the buck FETs on sheet 05."
-      - "2. REFERENCE CIRCUIT. Drawn like the input side of TI Figure 7-1 (bq25756.pdf p.59; datasheets/bq25756.md 8.2): bulk, damping branch, RAC_SNS, bulk; 10 ohm from each side of RAC_SNS to ACP / ACN, 470 nF ACP to ACN, 100 nF from each to PGND (pin table p.5); VAC from the panel side of RAC_SNS with 1 uF to PGND; three-resistor ACUV / ACOV divider from VAC. Differences, each a decision: RAC_SNS 2 mohm not 5 (D-069); 10 ohm R182 in front of the VAC pins (D-069); Schottky clamps D110 to D112 (D-075); divider values (D-064). U101 is drawn mirrored top to bottom so its left pins read ACN, ACP, VAC from the top as in Figure 7-1; pin numbers are the part's (bq25756.md 2, Table 4-1 p.3 to p.5)."
-      - "3. R101 RAC_SNS (D-069). Vishay WSL25122L000FEA 2 mohm 1 % 2512, 1 W at 70 C (shunt_wsl2512.md 3, p.1). At the 7.4 A design figure: 7.4^2 x 2 mohm = 0.11 W (11 %), 14.8 mV. 2 mohm is the value TI specifies KILIM, IAC_DPM and the IAC ADC at (bq25756.md 5.4, p.9). Input limit set on sheet 06 by R117 7.15 k: ILIM = KILIM / RILIM = 48 / 50 / 52 A kohm / 7.15 k = 6.71 / 6.99 / 7.27 A (calcs/acp_acn_surge.md, R117 intent note). TCR +/-275 ppm/C for 1 to 2.9 mohm (p.2)."
-      - "4. ACP / ACN FILTER. R103 / R104 10 ohm, C115 470 nF (16 V: it sees only the sense voltage), C116 / C117 100 nF 100 V. ACP - ACN absolute maximum +/-0.3 V (p.6). With the 4 / 4 split TI asks for (p.61, 'distribute equally on either side of RAC_SNS') ACP - ACN peaks at +59 mV (57.5 A, 10/1000 us), +98 mV (98 A) and +216 mV (300 A, 8/20 us) while the TVS still holds VAC under 85 V (calcs/acp_acn_surge.md); in a negative common-mode surge -31 mV at 100 A, inside -0.3 V up to about 480 A (calcs/pv_negative_cm.md 2)."
-      - "5. ACUV / ACOV (D-064; calcs/charger_bq25756.md 4d). RAC1 R107 1 M, RAC2 R108 130 k, RAC3 R109 26.1 k, all 0.1 %. VACOV = 1.2 V x (R107 + R108 + R109) / R109; VACUV = 1.1 V x (R107 + R108 + R109) / (R108 + R109) (eq. 1, 2, p.20). Over the reference spread and all resistor corners: ACOV trip 52.34 / 53.15 / 53.52 V (release 50.13 to 51.31 V), ACUV trip 8.10 / 8.15 / 8.21 V, input-regulation floor (ACUV pin at VACUV_DPM 1.21 V) 8.86 / 8.96 / 9.07 V. ACOV minimum sits above the 51.64 V cold Voc and its maximum under the 54 V TVS stand-off. Divider current 45 uA at 52 V [calc]. At the 87.1 V clamp ACUV is 11.76 V and ACOV 1.97 V, under the 85 V absolute maximum (p.6). R107 then carries 75 V: its working-voltage rating is NOT ON FILE (Yageo RT datasheet missing; RISKS)."
-  - at: [215.9, 154.94]
+      - "2. REFERENCE CIRCUIT. Drawn like the input side of TI Figure 7-1 (bq25756.pdf p.59; datasheets/bq25756.md 8.2): bulk, damping branch, RAC_SNS, bulk; 10 ohm from each side of RAC_SNS to ACP / ACN, 470 nF ACP to ACN, 100 nF from each to PGND (pin table p.5); VAC from the panel side of RAC_SNS with 1 uF to PGND; three-resistor ACUV / ACOV divider from VAC. Differences, each a decision: RAC_SNS 2 mohm not 5 (D-069); 10 ohm R182 in front of the VAC pins (D-069); Schottky clamps D110 to D112 (D-075); divider values (D-064). U101 is drawn mirrored top to bottom so its left pins read ACN, ACP, VAC from the top as in Figure 7-1; pin numbers are the part's (bq25756.md 2, Table 4-1 p.3 to p.5). GROUND: TI's PGND is net GND on this board (one ground net); every GND symbol here is that net. U101's own PGND pins 17 / 22 and the exposed pad (pin 37) are in unit B, drawn on sheet 05."
+      - "3. R101 RAC_SNS (D-069). Vishay WSL25122L000FEA 2 mohm 1 % 2512, 1 W at 70 C (shunt_wsl2512.md 3, p.1). Currents used on this sheet: INPUT limit = ILIM pin, KILIM / RILIM = 48 / 50 / 52 A kohm / 7.15 k (R117, sheet 06) = 6.71 / 6.99 / 7.27 A (calcs/acp_acn_surge.md, R117 intent note); OUTPUT (charge) ceiling 7.64 A max, any dock line high (calcs/ichg_hw_ceiling.md). R101 at the 7.27 A input maximum: 7.27^2 x 2 mohm = 0.106 W (11 % of 1 W), 14.5 mV. 2 mohm is the value TI specifies KILIM, IAC_DPM and the IAC ADC at (bq25756.md 5.4, p.9). TCR +/-275 ppm/C for 1 to 2.9 mohm (p.2)."
+      - "4. ACP / ACN FILTER. R103 / R104 10 ohm, C115 470 nF (16 V: it sees only the sense voltage), C116 / C117 100 nF 100 V. ACP - ACN absolute maximum +/-0.3 V (p.6). With the 4 / 4 split TI asks for (p.61, 'distribute equally on either side of RAC_SNS') ACP - ACN peaks at +59 mV (57.5 A, 10/1000 us), +98 mV (98 A) and +216 mV (300 A, 8/20 us) while the TVS still holds VAC under 85 V (calcs/acp_acn_surge.md); in a negative common-mode surge -31 mV at 100 A, inside -0.3 V up to about 480 A (calcs/pv_negative_cm.md 2). Scale: 1 mV of ACP - ACN = 0.5 A at 2 mohm."
+      - "5. ACUV / ACOV (D-064; calcs/charger_bq25756.md 4d). RAC1 R107 1 M, RAC2 R108 130 k, RAC3 R109 26.1 k, all 0.1 %. VACOV = 1.2 V x (R107 + R108 + R109) / R109; VACUV = 1.1 V x (R107 + R108 + R109) / (R108 + R109) (eq. 1, 2, p.20). Over the reference spread and all resistor corners: ACOV trip 52.34 / 53.15 / 53.52 V (release 50.13 to 51.31 V), ACUV trip 8.10 / 8.15 / 8.21 V, input-regulation floor (ACUV pin at VACUV_DPM 1.21 V) 8.86 / 8.96 / 9.07 V. ACOV minimum sits above the 51.64 V cold Voc and its maximum under the 54 V TVS stand-off. Divider current 45 uA at 52 V [calc]. At the 87.1 V clamp ACUV is 11.76 V and ACOV 1.97 V, under the 85 V absolute maximum (p.6). R107 carries 45 V at 52 V and 75 V at the clamp. Rating on file: Yageo RT datasheet (refs/datasheets/yageo_rt_2004.pdf, Table 3): RT1206 maximum working voltage 50 V in precision mode (-10 to +85 C), 200 V in standard mode (-55 to +125 C). Which mode this 0.1 % part is rated in, and the current datasheet revision: OPEN (RISKS, owner)."
+      - "6. VAC PINS 32 / 33 (D-069). PV_POS reaches the pins through R182 10 ohm; C113 1 uF 100 V X7R 1206 ('1 uF from pin to PGND', p.5; CVAC 1 uF minimum, p.7) and C114 100 nF at the pins. TI: 'ACOV/ACUV resistor divider must be connected relative to pin 33' (p.5), so the drawing feeds pin 32 and gives pin 33 its own CHG_VACP stub, and R107 starts from a CHG_VACP label: one net; layout routes the divider top from the pin 33 pad only. R182 drops at most 0.24 V (VAC 1 mA not switching, up to 24 mA REGN supply while switching; CHG_VACP intent note). C113 DC-bias capacitance at 52 V is NOT ON FILE and may fall under the 1 uF minimum; R182 now separates VAC from the polymer bulk, so the bulk does not stand in for it (RISKS, owner)."
+  - at: [215.9, 149.86]
     wrap: 150
     paras:
-      - "6. VAC PINS 32 / 33 (D-069). PV_POS reaches the pins through R182 10 ohm; C113 1 uF 100 V X7R 1206 ('1 uF from pin to PGND', p.5; CVAC 1 uF minimum, p.7) and C114 100 nF at the pins; the divider must be referred to pin 33 (p.5): R107 starts at the pin 33 pad. R182 drops at most 0.24 V (VAC 1 mA not switching, up to 24 mA REGN supply while switching; CHG_VACP intent note). C113 DC-bias capacitance at 52 V is NOT ON FILE (RISKS)."
-      - "7. NEGATIVE CLAMPS D110 / D111 / D112 (D-075; PLAN exception 19). PMEG10010ELRX 100 V 1 A Schottky, anode GND, cathode on the pin net behind its 10 ohm (R182 / R103 / R104). In a negative common-mode surge PV_POS sits at about -0.8 V (20 A) to -1.7 V (100 A); each pin net is held near -0.57 V (VF 0.505 / 0.565 V typ / max at 0.1 A, pmeg10010elr.md 5, Table 7 p.5), past the -0.3 V absolute minimum, pin current about 0.1 A by the 10 ohm (pin tolerance NOT IN THE DATASHEET). Reverse 87.1 V at the clamp = 87 % of VR 100 V (Table 5, p.2): over the 80 % rule (RISKS). Leakage 150 nA max at 25 C, 500 uA max at 125 C (Table 7, p.5); D111 / D112 leak alike, so the ACP - ACN offset stays under 1 mV at 85 C (estimate). Pin 1 = K (Table 2, p.1)."
-      - "8. INPUT BULK. 8 x Panasonic OS-CON 100SXV15M, 15 uF 100 V, 40 mohm, 2.35 A rms at 105 C (bulk_caps.md A1, sxv p.2), 4 / 4 on each side of R101 (TI p.61, D-069). CIN 8 x 15 uF x 0.8 = 96 uF against the 80 uF minimum after derating (p.7). Ripple: ICIN = IOUT x sqrt(D (1 - D)) = 3.75 A rms at 7.5 A out, D = 0.5 (eq. 13, p.61); the input ceramics on sheet 05 take most of it (calcs/acp_acn_surge.md). Voltage: 52 % of rating at the 52 V cold Voc, 87 % at the 87.1 V clamp (exception 19). Height 12.0 mm, over the 8 mm zone: open with CAD (bulk_caps.md CONCERNS 1)."
-      - "9. DNP R139 + C136 (input damping, EVM R10 / C13; Figure 7-1 draws 2.4 ohm + 100 uF): footprints only. The polymer ESR already damps the input; fit both if the PV cable rings at bring-up (out/BRINGUP.md). R139 10 ohm 1206 0.75 W."
-      - "10. POWER-UP WITH NO PI. Nothing here is driven by firmware. Daylight: the panel powers U101 through VAC; it starts in default mode and charges on its own (bq25756.md 6, p.23, p.36, p.37) inside the ACUV / ACOV window (outside it the converter stops, p.20); MPPT off (EN_MPPT = 0 at POR, p.45); input current = the lower of the ILIM pin (6.71 to 7.27 A, note 3) and IAC_DPM (POR 20 A at 5 mohm, so 50 A at 2 mohm, p.40, p.62); input voltage held at or above the 8.86 to 9.07 V floor (the higher of VAC_DPM 4.2 V POR and the ACUV pin, p.29). Night: VAC below 3.5 V (VVAC_OKZ, p.8), the converter is off; only the divider and capacitor leakage load PV_POS."
+      - "7. NEGATIVE CLAMPS D110 / D111 / D112 (D-075; PLAN exception 19). PMEG10010ELRX 100 V 1 A Schottky, anode GND, cathode on the pin net behind its 10 ohm (R182 / R103 / R104). In a negative common-mode surge PV_POS sits at about -0.8 V (20 A) to -1.7 V (100 A); each pin net is held near -0.57 V (VF 0.505 / 0.565 V typ / max at 0.1 A, pmeg10010elr.md 5, Table 7 p.5), past the -0.3 V absolute minimum. The 10 ohm bounds the node current at about 0.11 A ((1.7 - 0.57) V / 10 ohm), most of it in the Schottky; the pin's own share at -0.57 V is NOT IN THE DATASHEET. Reverse 87.1 V at the clamp = 87 % of VR 100 V (Table 5, p.2): over the 80 % rule and not in exception 19's text: OPEN, owner ruling (RISKS). Leakage 150 nA max at 25 C, 500 uA max at 125 C (Table 7, p.5). A D111 / D112 leakage mismatch appears as ACP - ACN offset, 0.5 A of input-current error per mV (7 % of ILIM); the earlier 'under 1 mV at 85 C' is an estimate with no 85 C maximum on file: bench hot-soak (85 C, VAC 52 V, converter off, read IAC) in RISKS. Pin 1 = K (Table 2, p.1)."
+      - "8. INPUT BULK. 8 x Panasonic OS-CON 100SXV15M, 15 uF 100 V, 40 mohm, 2.35 A rms at 105 C (bulk_caps.md A1, sxv p.2), 4 / 4 on each side of R101 (TI p.61, D-069). CIN 8 x 15 uF x 0.8 = 96 uF against the 80 uF minimum after derating (p.7). Ripple at the 7.64 A charge ceiling (note 3), D = 0.5 worst: ICIN = IOUT x sqrt(D (1 - D)) = 7.64 x 0.5 = 3.82 A rms (eq. 13, p.61); the input ceramics on sheet 05 take most of it (calcs/acp_acn_surge.md). Voltage: 52 % of rating at the 52 V cold Voc, 87 % at the 87.1 V clamp (exception 19). Surge / hot-plug current per polymer against the maker's rapid-charge limit 10 x 2.35 A = 23.5 A: NOT ANALYSED (RISKS, critic H1); soft-start the bench supply (out/BRINGUP.md). Height 12.0 mm: placed in floorplan zone CHGI, outside the 8 mm pedestal (state/floorplan.md, zone table and tall-parts list)."
+      - "9. DNP R139 + C136 (damping-leg footprints; EVM R10 / C13; Figure 7-1 draws 2.4 ohm + 100 uF). They stay DNP (D-077). What damps the input: the 1.4 kHz resonance of the PV cable (80 m) with the input bulk is damped by the panel's own resistance (smallest margin about 3 x), and the input-voltage loop (ACUV floor, MPPT) holds the operating point; these parts do not: C136 2.2 uF leaves a 106.5 ohm peak at 1.4 kHz (calcs/long_cable_stability.md, damping-leg table). Bring-up (calcs/dawn_start.md 5 case 9, out/BRINGUP.md): fit them only if a higher-frequency ring shows; then C136 2.2 uF and R139 = sqrt(L / C) of the MEASURED ring. The 10 ohm 1206 0.75 W in R139's fields is the intent placeholder, no part chosen (RISKS)."
+      - "10. POWER-UP WITH NO PI. Nothing on this sheet is driven by firmware. Daylight: the panel powers U101 through VAC and it starts in default mode (bq25756.md 6, p.23). It charges when VAC is inside the ACUV / ACOV window (note 5; outside it the converter stops, p.20), CE is low, EN_CHG = 1 (POR, p.44), TS is in range and no timer fault (p.23). With no Pi: CE is held low by R122 4.7 k through JP102 (fitted; sheet 06); TS reads the A1 pack NTC divider (sheet 08); charge current capped at 2.12 / 2.21 / 2.30 A by R181 + R114 = 22.61 k on the ICHG pin (sheet 07; D-068; calcs/ichg_hw_ceiling.md); charge voltage = the 13.5 V hold of the FB divider with Q105 off (sheet 06; calcs/charger_bq25756.md 1). MPPT off (EN_MPPT = 0 at POR, p.45). Input current = the lower of the ILIM pin (6.71 to 7.27 A, note 3) and IAC_DPM (POR 20 A at 5 mohm, so 50 A at 2 mohm, p.40, p.62). Input voltage held at or above the 8.86 to 9.07 V floor (the higher of VAC_DPM 4.2 V POR and the ACUV pin, p.29). Night: VAC below 3.5 V (VVAC_OKZ, p.8), the converter is off; only the divider and capacitor leakage load PV_POS."
       - "11. NO-CONNECTS. None on this sheet. U101's NC pins 15, 16 and 31 belong to unit C (sheet 06)."
-      - "12. TEST POINT. TP101: CHG_VIN, converter input after R101 (bring-up: input voltage and, against PV_POS, the R101 drop). Probe ground: TP110 (GND, sheet 05)."
-      - "13. RAILS AND LABELS. PV_POS: power symbol, PWR_FLAG on sheet 03 (F201.2). CHG_VIN: global label to sheet 05. GND: PWR_FLAG at J301.1 on sheet 11; until it is drawn, ERC reports GND not driven here. U101: ERC lists units B / C missing until sheets 05 / 06 are drawn. Local nets: CHG_VACP, CHG_ACP, CHG_ACN, CHG_ACUV, CHG_ACOV, CHG_VIN_DAMP. Layout (p.71): ACP / ACN as a differential pair from the pad centres, away from SW1 / SW2; divider top routed from pin 33, away from the switch nodes."
+      - "12. TEST POINT. TP101: CHG_VIN, converter input after R101 (bring-up: input voltage and, against PV_POS, the R101 drop). Probe ground: TP110 (GND, sheet 05). No test pads on CHG_ACP / ACN / ACUV / ACOV / VACP yet (mega prompt 16.3): OPEN, RISKS."
+      - "13. RAILS AND LABELS. PV_POS: power symbol, PWR_FLAG on sheet 03 (F201.2). CHG_VIN: global label to sheet 05. GND (= TI PGND): PWR_FLAG at J301.1 on sheet 11; until it is drawn, ERC reports GND not driven here. U101: ERC lists units B / C missing until sheets 05 / 06 are drawn. Local nets: CHG_VACP, CHG_ACP, CHG_ACN, CHG_ACUV, CHG_ACOV, CHG_VIN_DAMP. Layout (p.71): ACP / ACN as a differential pair from the pad centres, away from SW1 / SW2; divider top routed from pin 33, away from the switch nodes."
