@@ -226,12 +226,14 @@ nets = ["GND", "VBAT_SYS", "+5V_PI", "PI_3V3", "PI_SW", "PI_BOOT", "PI_BOOT_C", 
 
 spec = {
     "C1007": "10 uF 50 V", "C1008": "10 uF 50 V", "C1009": "10 uF 50 V", "C1015": "10 uF 50 V", "C1016": "10 uF 50 V",
-    "C1010": "0.1 uF 50 V", "C1002": "22 uF 25 V", "C1003": "22 uF 25 V", "C1004": "22 uF 25 V",
+    "C1010": "0.1 uF 50 V X7R", "C1002": "22 uF 25 V", "C1003": "22 uF 25 V", "C1004": "22 uF 25 V",
     "L1001": "3.3 uH 12.8 A", "Q1001": "N-FET 40 V 1.9 mohm", "JP1002": "1 mohm 5 W link, FITTED",
     "JP1001": "force-on, OPEN", "J1001": "Micro-Fit 3.0 2 x 10 RA, 3.5 A / circuit at 22 AWG",
     "TP1001": "5 A dummy load: + / GND", "TP1002": "+5V_PI", "TP1003": "PI_3V3", "TP1004": "PI_5V_PG",
     "TP1005": "PI_5V_EN",
 }
+# round 3 (critic r2 L3, M2): a second spec line where the part needs one more fact on the drawing
+spec2 = {"C1010": "0603 soft-term", "R1001": "500 kHz, ILIM-1, Eco (note 2)"}
 RS = ["Reference", "Value", "MPN", "LCSC"]
 SP = ["Reference", "Spec"]
 
@@ -245,7 +247,7 @@ def F(x, y, show, justify=None):
 
 fields = {
     "U1001": F(113.5, 49, ["Reference", "Value", "LCSC"]),
-    "R1001": F(84, 45, RS, "right"),   # round 2: left of its own GND symbol (L5)
+    "R1001": F(84, 45, RS + ["Spec2"], "right"),   # round 2: left of its own GND symbol (L5); round 3: + MODE setting (M2)
     "R1006": F(121.5, 20, RS, "right"),
     "C1011": F(132, 20, RS),
     "L1001": F(141.5, 37, ["Reference", "Spec", "MPN", "LCSC"]),
@@ -274,6 +276,7 @@ fields = {
 }
 for r, x in CIN.items():
     fields[r] = F(x + 2, 38.5, SP)
+fields["C1010"] = F(91, 30, SP + ["Spec2"])   # round 3 (L3): above the bus, three lines (dielectric, package, soft termination)
 for r, x in COUT.items():
     fields[r] = F(x + 2, 36.5, SP)
 
@@ -295,6 +298,7 @@ tab = {
                  # the passives L1001 / JP1002 from U1001 SW; not in pwr_flag_needed (RISKS sheet 16 item)
                  "PI_5V_ANODE": {"ref": "#FLG1603", "at": P(175, LY), "local": True}},
         "spec": spec,
+        "spec2": spec2,
         # glyph swap (round 2, critic r1 M5): the copper-lcsc BSC014N04LS symbol is a box; the KiCad SO-8 N-MOSFET glyph
         # (same pins 1-3 S, 4 G, 5-8 D, checked by patch_ops against the LIBRARY_V8 pinmap) shows the body diode as TI Fig. 10-1
         "symbol": {"Q1001": {"lib_id": "Transistor_FET:IRF8721PBF-1"}},
