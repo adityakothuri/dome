@@ -42,16 +42,19 @@ def og(v):
 
 
 def xf(px, py, sx, sy, rot, mirror):
-    """Library coords (y up) -> sheet coords (y down) for a symbol at (sx, sy), rot deg, mirror x|y."""
+    """Library coords (y up) -> sheet coords (y down) for a symbol at (sx, sy), rot deg, mirror x|y.
+    KiCad applies the mirror AFTER the rotation (sheet 10, 9 Dec 2026: Q108 at rot 90 + mirror x has its S pins at
+    (144.78, 55.88) in kicad-cli ERC; mirroring first gave (134.62, 50.8)). Same result as before for rot 0 / 180."""
     y = -py
     x = px
-    if mirror == "x":
-        y = -y
-    elif mirror == "y":
-        x = -x
     r = math.radians(-rot)   # KiCad symbol rotation is counter-clockwise on screen
     c, s = round(math.cos(r)), round(math.sin(r))
-    return sx + x * c - y * s, sy + x * s + y * c
+    X, Y = x * c - y * s, x * s + y * c
+    if mirror == "x":
+        Y = -Y
+    elif mirror == "y":
+        X = -X
+    return sx + X, sy + Y
 
 
 def lib_geom(libsym, unit=None):
