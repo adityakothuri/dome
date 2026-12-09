@@ -1,0 +1,402 @@
+# Placement table, sheet 13_dock_r (B4: dock R / port 1: header, fuse, crowbar, discharge ideal-diode pair, charge switch,
+# shunt, wing NTC front end). Round 1, 9 Dec 2026. A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection:
+# state/intent/B04_ports.yaml (D-029 crowbar, D-032 LM74800 dock pair, D-044 shunt R423, D-048 Dd EN feeds, D-082 wing pack);
+# pins from state/datasheets/lm74700-q1.md 2b (DBV Table 5-1 p.3), lm7480.md 2 (Table 6-1 p.3), ntmfs5c670nl.md 2 (p.1),
+# tvs_bat_smdj16a.md (A / K), connectors.md slot 2 (J401, MF-RA p.1 / p.2) and slot 7 (J402, GH p.3), bas21.md 2 (p.2).
+# Drawn on the sheet 11 grid (same structure, same positions where the parts are the same; twin of this sheet = sheet 14, +30):
+#   top    (y 25-135)  DISCHARGE: J401 -> TP401 (P1_PORT) -> F401 -> P1_PK node (D401 crowbar, C413, TP404) -> Dd-a (Q403 / U405)
+#                      and Dd-b (Q404 / U406), each like TI LM74700-Q1 Figure 10-1 (lm74700-q1.pdf p.16) -> BAT_BANK (C414).
+#                      JP401 (DNP) across the pair.
+#   right  (x 249-380, y 100-146)  WING NTC front end like calcs/wing_ntc.md 2: J402 -> R416 pull-up / R417 -> D402 clamp ->
+#                      R418 / R419 divider + C409 -> P1_NTC_ADC (global, sheet 15 U465 AIN0); J402.2 -> R420 -> GND.
+#   bottom (y 140-212) CHARGE: CHG_BUS -> R423 Kelvin shunt -> P1_CHG_IN (C415, global to sheet 15) -> Q405 (TI Q1, DGATE) ->
+#                      P1_DC_MID (C416 CVS, C412 CCAP) -> Q408 (TI Q2, HGATE) -> P1_PK (local label), U407 under the FETs like
+#                      TI LM74800-Q1 Figure 10-1 (lm7480-q1.pdf p.19, common drain); EN/UVLO from P1_CHG_EN (Pi GPIO17) through
+#                      R430, pull-down R429 at the line, TP407 at the pin.
+#   notes  left column y 216-285, right column x 254 y 155-252 (clear of the title block).
+# Pin coordinates: out/sch/13_dock_r/pinpos.py LIB_ID X Y ROT [MIRROR].
+# 2-pin parts: rot 0 = vertical, pin 1 at the top; rot 90 = horizontal, pin 1 left. J401 Conn_01x02 rot 180: pins on the right,
+# pin 2 ABOVE pin 1 (the 5569-02A2 stacks circuit 2 over circuit 1, MF-RA p.1). J402 rot 0 mirror y: pins on the right, 1 above 2.
+# D402 BAS21_AK rot 270: K (3) at the top, A (1) at the bottom. Other glyph notes as sheet 11.
+parts:
+  J401: {at: [40.64, 53.34], rot: 180}          # 1 (45.72, 53.34) GND, 2 (45.72, 50.8) P1_PORT
+  TP401: {at: [58.42, 50.8], rot: 0}            # on P1_PORT, body above
+  F401: {at: [66.04, 50.8], rot: 90}            # 1 left 62.23 P1_PORT, 2 right 69.85 P1_PK
+  D401: {at: [78.74, 58.42], rot: 270}          # K (78.74, 54.61) P1_PK, A (78.74, 62.23) GND
+  C413: {at: [91.44, 58.42], rot: 0}            # 1 top 54.61 P1_PK, 2 bottom 62.23 GND
+  TP404: {at: [116.84, 50.8], rot: 180}         # on P1_PK, body below
+  JP401: {at: [195.58, 35.56], rot: 90}         # DNP; 1 left 191.77 P1_PK, 2 right 199.39 BAT_BANK
+  R421: {at: [152.4, 58.42], rot: 0}            # 1 top 54.61 P1_PK, 2 bottom 62.23 P1_DDA_EN
+  C410: {at: [198.12, 68.58], rot: 180}         # 1 bottom 72.39 P1_DDA_VCAP, 2 top 64.77 P1_PK (VCAP to ANODE)
+  TP405: {at: [175.26, 78.74], rot: 180}        # on P1_DDA_EN, body below
+  Q403: {at: [215.9, 53.34], rot: 90, mirror: y}  # S (210.82, 50.8) P1_PK, D (220.98, 50.8) BAT_BANK, G (215.9, 58.42)
+  U405: {at: [215.9, 73.66], rot: 0}
+  R422: {at: [152.4, 106.68], rot: 0}
+  C411: {at: [198.12, 116.84], rot: 180}
+  TP406: {at: [175.26, 127], rot: 180}
+  Q404: {at: [215.9, 101.6], rot: 90, mirror: y}
+  U406: {at: [215.9, 121.92], rot: 0}
+  C414: {at: [279.4, 58.42], rot: 0}            # 1 top 54.61 BAT_BANK, 2 bottom 62.23 GND
+  # wing NTC front end
+  J402: {at: [259.08, 121.92], rot: 0, mirror: y}  # 1 (264.16, 121.92) P1_NTC, 2 (264.16, 124.46) P1_NTC_RTN
+  R416: {at: [276.86, 111.76], rot: 0}          # 1 top 107.95 PI_3V3, 2 bottom 115.57 P1_NTC
+  R417: {at: [287.02, 121.92], rot: 90}         # 1 left 283.21 P1_NTC, 2 right 290.83 P1_NTC_M
+  D402: {at: [297.18, 129.54], rot: 270}        # K (297.18, 125.73) P1_NTC_M, A (297.18, 133.35) GND
+  R418: {at: [312.42, 121.92], rot: 90}         # 1 left 308.61 P1_NTC_M, 2 right 316.23 P1_NTC_ADC
+  R419: {at: [325.12, 129.54], rot: 0}          # 1 top 125.73 P1_NTC_ADC, 2 bottom 133.35 GND
+  C409: {at: [350.52, 129.54], rot: 0}          # 1 top 125.73 P1_NTC_ADC, 2 bottom 133.35 GND
+  R420: {at: [269.24, 142.24], rot: 0}          # 1 top 138.43 P1_NTC_RTN, 2 bottom 146.05 GND
+  # charge path
+  R423: {at: [43.18, 147.32], rot: 90}
+  C415: {at: [63.5, 154.94], rot: 0}
+  Q405: {at: [104.14, 149.86], rot: 90, mirror: y}
+  C416: {at: [116.84, 154.94], rot: 0}
+  U407: {at: [157.48, 177.8], rot: 0}
+  C412: {at: [175.26, 163.83], rot: 180}
+  Q408: {at: [190.5, 149.86], rot: 90}
+  TP407: {at: [144.78, 198.12], rot: 180}       # on P1_CHG_ENP at the corner under U407 EN, body below
+  R430: {at: [121.92, 198.12], rot: 90}         # 1 left 118.11 P1_CHG_EN, 2 right 125.73 P1_CHG_ENP
+  R429: {at: [110.49, 201.93], rot: 0}          # 1 top 198.12 P1_CHG_EN, 2 bottom 205.74 GND
+pwr_flags: {}   # GND flag is on sheet 11 at J301.1 (pwr_flag_needed); none of the listed rails has its source here
+patch:
+  symbol:   # glyph swap as sheets 11 / 12: the copper-lcsc NTMFS5C670NLT1G symbol is a box; the KiCad SO-8FL glyph shows the body diode.
+    Q403: {lib_id: "Transistor_FET:NTMFS016N06CT1G"}
+    Q404: {lib_id: "Transistor_FET:NTMFS016N06CT1G"}
+    Q405: {lib_id: "Transistor_FET:NTMFS016N06CT1G"}
+    Q408: {lib_id: "Transistor_FET:NTMFS016N06CT1G"}
+  symbol_fields:
+    Description: "NTMFS5C670NLT1G: onsemi N-channel, 60 V, 6.1 mohm max at VGS 10 V, SO-8FL (KiCad NTMFS016N06CT1G glyph, pins 1-3 S, 4 G, 5 D, ntmfs5c670nl.md 2 p.1)"
+  flag:
+    # local flags (not in sheet_assignment pwr_flag_needed; RISKS sheet 11 round 1 item 1 names the dock pack and middle nodes):
+    # P1_PK carries the power_in ANODE pins of U405 / U406 and is fed only through the passive F401 from the wing: power enters at F401.2
+    P1_PK: {ref: "#FLG1302", at: [72.39, 50.8], local: "U405 / U406 ANODE power_in fed by the wing pack through F401"}
+    # U407 pin 10 VS is power_in on the middle node, fed only through the passive FETs: power enters at the Q405 drain
+    P1_DC_MID: {ref: "#FLG1303", at: [111.76, 147.32], local: "U407 VS power_in fed by Q405"}
+  spec:
+    J401: "dock R, wing 1"
+    TP401: "P1_PORT (wing +)"
+    F401: "10 A 58 V MINI fuse in holder"
+    D401: "TVS crowbar 16 V, SMC"
+    TP404: "P1_PK"
+    JP401: "1 mohm 5 W 2512, DNP (fallback B)"
+    TP405: "U405 EN: gate drive off ONLY"
+    TP406: "U406 EN: gate drive off ONLY"
+    TP407: "U407 EN: GND = charge off"
+    Q403: "Dd-a FET, 60 V 6.1 mohm"
+    Q404: "Dd-b FET, 60 V 6.1 mohm"
+    Q405: "Dc FET 1, DGATE (TI Q1)"
+    Q408: "Dc FET 2, HGATE (TI Q2)"
+    R423: "5 mohm 1% 2512 3 W, Kelvin"
+    J402: "wing 1 NTC"
+    D402: "BAS21 clamp, 200 V"
+  rating:
+    Q403: "VDS 60 V, VGS +/-20 V (ntmfs p.1)"
+    Q404: "VDS 60 V, VGS +/-20 V (ntmfs p.1)"
+    Q405: "VDS 60 V, VGS +/-20 V (ntmfs p.1)"
+    Q408: "VDS 60 V, VGS +/-20 V (ntmfs p.1)"
+    F401: "58 V DC, 1000 A interrupt (LPM p.1)"
+    D401: "VRWM 16.0 V, 3 kW 10/1000 us (p.1, p.2)"
+    JP401: "5 W at 70 C terminal (css2h p.1)"
+    R423: "3.0 W at 70 C (WSLP p.1)"
+  draw:
+    nets: [GND, P1_PORT, P1_PK, BAT_BANK, CHG_BUS, P1_CHG_IN, P1_CHG_EN, P1_CHG_ENP, P1_DDA_G, P1_DDA_VCAP, P1_DDA_EN, P1_DDB_G,
+           P1_DDB_VCAP, P1_DDB_EN, P1_DC_G, P1_DC_HG, P1_DC_CAP, P1_DC_MID, PI_3V3, P1_NTC, P1_NTC_M, P1_NTC_ADC, P1_NTC_RTN]
+    symbols:
+      - {ref: "#PWR1301", lib_id: "power:GND", value: GND, at: [48.26, 58.42]}     # J401.1 wing -
+      - {ref: "#PWR1302", lib_id: "power:GND", value: GND, at: [78.74, 64.77]}     # D401 A
+      - {ref: "#PWR1303", lib_id: "power:GND", value: GND, at: [91.44, 64.77]}     # C413
+      - {ref: "#PWR1304", lib_id: "power:GND", value: GND, at: [215.9, 86.36]}     # U405 pin 2
+      - {ref: "#PWR1305", lib_id: "power:GND", value: GND, at: [215.9, 134.62]}    # U406 pin 2
+      - {ref: "#PWR1306", lib_id: "power:GND", value: GND, at: [279.4, 64.77]}     # C414
+      - {ref: "#PWR1307", lib_id: "power:GND", value: GND, at: [63.5, 161.29]}     # C415
+      - {ref: "#PWR1308", lib_id: "power:GND", value: GND, at: [116.84, 161.29]}   # C416
+      - {ref: "#PWR1309", lib_id: "power:GND", value: GND, at: [139.7, 190.5]}     # U407 pin 5 OV
+      - {ref: "#PWR1310", lib_id: "power:GND", value: GND, at: [175.26, 193.04]}   # U407 pin 7 GND
+      - {ref: "#PWR1311", lib_id: "power:VCC", value: BAT_BANK, at: [304.8, 50.8]} # bus out to sheet 15
+      - {ref: "#PWR1312", lib_id: "power:VCC", value: CHG_BUS, at: [30.48, 147.32]} # charger rail in from sheet 10
+      - {ref: "#PWR1313", lib_id: "power:GND", value: GND, at: [110.49, 209.55]}   # R429
+      - {ref: "#PWR1314", lib_id: "power:VCC", value: PI_3V3, at: [276.86, 104.14]} # R416 pull-up rail (Pi 3.3 V, sheet 16)
+      - {ref: "#PWR1315", lib_id: "power:GND", value: GND, at: [297.18, 137.16]}   # D402 A
+      - {ref: "#PWR1316", lib_id: "power:GND", value: GND, at: [325.12, 137.16]}   # R419
+      - {ref: "#PWR1317", lib_id: "power:GND", value: GND, at: [350.52, 137.16]}   # C409
+      - {ref: "#PWR1318", lib_id: "power:GND", value: GND, at: [269.24, 149.86]}   # R420
+    wires:
+      # GND at the wing minus: J401.1 -> GND symbol (no flag here: sheet 11 J301.1 carries the one GND flag)
+      - ["J401.1", [48.26, 53.34], [48.26, 58.42]]
+      # P1_PORT: J401.2 -> TP401 -> F401.1
+      - ["J401.2", "TP401.1"]
+      - ["TP401.1", "F401.1"]
+      # P1_PK node: F401.2 -> flag -> D401 K -> C413 -> TP404 -> bus x 127 -> JP401 drop x 139.7 -> R421 -> C410 -> ANODE -> Q403 S
+      - ["F401.2", [72.39, 50.8]]
+      - [[72.39, 50.8], [78.74, 50.8]]
+      - [[78.74, 50.8], "D401.1"]
+      - [[78.74, 50.8], [91.44, 50.8]]
+      - [[91.44, 50.8], "C413.1"]
+      - [[91.44, 50.8], "TP404.1"]
+      - ["TP404.1", [127.0, 50.8]]
+      - [[127.0, 50.8], [139.7, 50.8]]
+      - [[139.7, 50.8], [139.7, 35.56], "JP401.1"]
+      - [[139.7, 50.8], [152.4, 50.8]]
+      - [[152.4, 50.8], "R421.1"]
+      - [[152.4, 50.8], [198.12, 50.8]]
+      - [[198.12, 50.8], "C410.2"]
+      - [[198.12, 50.8], [201.93, 50.8]]
+      - [[201.93, 50.8], "Q403.1"]
+      - ["U405.6", [201.93, 63.5], [201.93, 50.8]]
+      # bus down to the Dd-b row, stub for the P1_PK LOCAL label
+      - [[127.0, 50.8], [127.0, 76.2]]
+      - [[127.0, 76.2], [127.0, 99.06]]
+      - [[127.0, 76.2], [119.38, 76.2]]
+      - [[127.0, 99.06], [152.4, 99.06]]
+      - [[152.4, 99.06], "R422.1"]
+      - [[152.4, 99.06], [198.12, 99.06]]
+      - [[198.12, 99.06], "C411.2"]
+      - [[198.12, 99.06], [201.93, 99.06]]
+      - [[201.93, 99.06], "Q404.1"]
+      - ["U406.6", [201.93, 111.76], [201.93, 99.06]]
+      # Dd-a support: gate, VCAP, EN (R421 -> TP405 -> EN)
+      - ["Q403.4", "U405.5"]
+      - ["C410.1", [198.12, 76.2], "U405.1"]
+      - ["R421.2", [152.4, 78.74], "TP405.1"]
+      - ["TP405.1", "U405.3"]
+      # Dd-b support
+      - ["Q404.4", "U406.5"]
+      - ["C411.1", [198.12, 124.46], "U406.1"]
+      - ["R422.2", [152.4, 127], "TP406.1"]
+      - ["TP406.1", "U406.3"]
+      # BAT_BANK: Q403 D -> CATHODE tap -> JP401 drop x 251.46 -> bus x 264.16 -> C414 -> rail symbol; Dd-b drains up the bus
+      - ["Q403.5", [223.52, 50.8]]
+      - ["U405.4", [223.52, 50.8]]
+      - [[223.52, 50.8], [251.46, 50.8]]
+      - ["JP401.2", [251.46, 35.56], [251.46, 50.8]]
+      - [[251.46, 50.8], [264.16, 50.8]]
+      - [[264.16, 50.8], [279.4, 50.8]]
+      - [[279.4, 50.8], "C414.1"]
+      - [[279.4, 50.8], [304.8, 50.8]]
+      - [[264.16, 50.8], [264.16, 99.06]]
+      - ["Q404.5", [223.52, 99.06]]
+      - ["U406.4", [223.52, 99.06]]
+      - [[223.52, 99.06], [264.16, 99.06]]
+      # GND stubs (Copper refuses a power symbol sitting on a pin: PIN_OVERLAP)
+      - ["D401.2", [78.74, 64.77]]
+      - ["C413.2", [91.44, 64.77]]
+      - ["U405.2", [215.9, 86.36]]
+      - ["U406.2", [215.9, 134.62]]
+      - ["C414.2", [279.4, 64.77]]
+      - ["C415.2", [63.5, 161.29]]
+      - ["C416.2", [116.84, 161.29]]
+      - ["U407.5", [139.7, 185.42], [139.7, 190.5]]
+      - ["U407.7", [175.26, 187.96], [175.26, 193.04]]
+      - ["R429.2", [110.49, 209.55]]
+      - ["D402.1", [297.18, 137.16]]
+      - ["R419.2", [325.12, 137.16]]
+      - ["C409.2", [350.52, 137.16]]
+      - ["R420.2", [269.24, 149.86]]
+      # WING NTC: PI_3V3 -> R416 -> P1_NTC node (J402.1) -> R417 -> P1_NTC_M (D402 K) -> R418 -> P1_NTC_ADC (R419, C409) -> label
+      - [[276.86, 104.14], "R416.1"]
+      - ["J402.1", [276.86, 121.92]]
+      - ["R416.2", [276.86, 121.92]]
+      - [[276.86, 121.92], "R417.1"]
+      - ["R417.2", [297.18, 121.92]]
+      - [[297.18, 121.92], "D402.3"]
+      - [[297.18, 121.92], "R418.1"]
+      - ["R418.2", [325.12, 121.92]]
+      - [[325.12, 121.92], "R419.1"]
+      - [[325.12, 121.92], [350.52, 121.92]]
+      - [[350.52, 121.92], "C409.1"]
+      - [[350.52, 121.92], [358.14, 121.92]]
+      # NTC return: J402.2 -> R420 -> GND
+      - ["J402.2", [269.24, 124.46], "R420.1"]
+      # CHARGE: CHG_BUS symbol -> R423 -> P1_CHG_IN (Kelvin stub + label, C415, A tap) -> Q405 S
+      - [[30.48, 147.32], "R423.1"]
+      - ["R423.2", [50.8, 147.32]]
+      - [[50.8, 147.32], [50.8, 154.94]]
+      - [[50.8, 147.32], [63.5, 147.32]]
+      - [[63.5, 147.32], "C415.1"]
+      - [[63.5, 147.32], [91.44, 147.32]]
+      - [[91.44, 147.32], "Q405.1"]
+      - ["U407.2", [91.44, 172.72], [91.44, 147.32]]
+      # P1_DC_MID: Q405 D -> flag -> C416 -> VS tap -> C412 tap -> Q408 D; C / VSNS / SW joined, named by label
+      - ["Q405.5", [111.76, 147.32]]
+      - [[111.76, 147.32], [116.84, 147.32]]
+      - [[116.84, 147.32], "C416.1"]
+      - [[116.84, 147.32], [144.78, 147.32]]
+      - ["U407.10", [144.78, 147.32]]
+      - [[144.78, 147.32], [175.26, 147.32]]
+      - [[175.26, 147.32], "C412.2"]
+      - [[175.26, 147.32], "Q408.5"]
+      - ["U407.12", [142.24, 175.26], [142.24, 180.34]]
+      - ["U407.3", [142.24, 180.34]]
+      - [[142.24, 180.34], [142.24, 182.88], "U407.4"]
+      # gates and CAP
+      - ["Q405.4", [104.14, 162.56]]
+      - ["U407.1", [172.72, 172.72]]
+      - ["U407.8", [190.5, 175.26], "Q408.4"]
+      - ["U407.11", "C412.1"]
+      # P1_PK out: Q408 S -> OUT tap -> P1_PK LOCAL label
+      - ["Q408.1", [200.66, 147.32]]
+      - ["U407.9", [200.66, 180.34], [200.66, 147.32]]
+      - [[200.66, 147.32], [213.36, 147.32]]
+      # EN: U407 EN pin down to TP407 (P1_CHG_ENP), left through R430 to the P1_CHG_EN line (R429 pull-down) and its global label
+      - ["U407.6", "TP407.1"]
+      - ["TP407.1", "R430.2"]
+      - ["R430.1", "R429.1"]
+      - ["R429.1", [101.6, 198.12]]
+    labels:
+      - {net: P1_PORT, at: [46.99, 50.8]}
+      - {net: P1_PK, at: [119.38, 76.2], rot: 180}
+      - {net: P1_PK, at: [213.36, 147.32]}
+      - {net: P1_DDA_G, at: [215.9, 60.96], rot: 180}
+      - {net: P1_DDA_VCAP, at: [198.12, 76.2], rot: 180}
+      - {net: P1_DDA_EN, at: [152.4, 78.74]}
+      - {net: P1_DDB_G, at: [215.9, 109.22], rot: 180}
+      - {net: P1_DDB_VCAP, at: [198.12, 124.46], rot: 180}
+      - {net: P1_DDB_EN, at: [152.4, 127]}
+      - {net: P1_CHG_IN, at: [50.8, 154.94], kind: global, rot: 180}
+      - {net: P1_DC_MID, at: [124.46, 147.32]}
+      - {net: P1_DC_MID, at: [142.24, 177.8], rot: 180}
+      - {net: P1_DC_G, at: [104.14, 162.56]}
+      - {net: P1_DC_G, at: [172.72, 172.72]}
+      - {net: P1_DC_HG, at: [190.5, 170.18], rot: 90}
+      - {net: P1_DC_CAP, at: [175.26, 167.64]}
+      - {net: P1_CHG_ENP, at: [142.24, 198.12], rot: 180}
+      - {net: P1_CHG_EN, at: [101.6, 198.12], kind: global, rot: 180}
+      - {net: P1_NTC, at: [265.43, 121.92]}
+      - {net: P1_NTC_M, at: [298.45, 121.92]}
+      - {net: P1_NTC_ADC, at: [358.14, 121.92], kind: global}
+      - {net: P1_NTC_RTN, at: [269.24, 137.16], rot: 90}
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified unless justify: right).
+fields:
+  J401: {at: [25.4, 59.69], show: [Reference, Spec, MPN, LCSC]}
+  TP401: {at: [57.15, 43.18], justify: right, show: [Reference, Spec]}
+  F401: {at: [64.77, 36.83], show: [Spec, MPN, LCSC, Reference]}
+  D401: {at: [76.2, 57.15], justify: right, show: [Reference, Spec, MPN, LCSC]}
+  C413: {at: [93.98, 57.15], show: [Reference, Value, MPN, LCSC]}
+  TP404: {at: [119.38, 55.88], show: [Reference, Spec]}
+  JP401: {at: [191.77, 25.4], show: [Reference, Spec, MPN, LCSC]}
+  R421: {at: [149.86, 55.88], justify: right, show: [Reference, Value, MPN, LCSC]}
+  C410: {at: [195.58, 62.23], justify: right, show: [Reference, Value, MPN, LCSC]}
+  TP405: {at: [177.8, 82.55], show: [Reference, Spec]}
+  Q403: {at: [222.25, 40.64], show: [Spec, MPN, LCSC, Reference]}   # Reference last: next to its own body (FIELDDIST)
+  U405: {at: [228.6, 71.12], show: [Reference, Value, LCSC]}
+  R422: {at: [149.86, 104.14], justify: right, show: [Reference, Value, MPN, LCSC]}
+  C411: {at: [195.58, 110.49], justify: right, show: [Reference, Value, MPN, LCSC]}
+  TP406: {at: [172.72, 130.81], justify: right, show: [Reference, Spec]}
+  Q404: {at: [222.25, 88.9], show: [Spec, MPN, LCSC, Reference]}
+  U406: {at: [228.6, 119.38], show: [Reference, Value, LCSC]}
+  C414: {at: [281.94, 57.15], show: [Reference, Value, MPN, LCSC]}
+  J402: {at: [246.38, 130.81], show: [Reference, Spec, MPN, LCSC]}
+  R416: {at: [274.32, 109.22], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R417: {at: [283.21, 110.49], show: [Value, MPN, LCSC, Reference]}
+  D402: {at: [299.72, 128.27], show: [Reference, Spec, MPN, LCSC]}
+  R418: {at: [308.61, 110.49], show: [Value, MPN, LCSC, Reference]}
+  R419: {at: [327.66, 128.27], show: [Reference, Value, MPN, LCSC]}
+  C409: {at: [353.06, 128.27], show: [Reference, Value, MPN, LCSC]}
+  R420: {at: [271.78, 140.97], show: [Reference, Value, MPN, LCSC]}
+  R423: {at: [36.83, 134.62], show: [Reference, Spec, MPN, LCSC]}
+  C415: {at: [66.04, 153.67], show: [Reference, Value, MPN, LCSC]}
+  Q405: {at: [101.6, 132.08], justify: right, show: [Spec, MPN, LCSC, Reference]}
+  C416: {at: [119.38, 153.67], show: [Reference, Value, MPN, LCSC]}
+  U407: {at: [149.86, 194.31], show: [Reference, Value, LCSC]}
+  C412: {at: [172.72, 152.4], justify: right, show: [Reference, Value, MPN, LCSC]}
+  Q408: {at: [184.15, 132.08], show: [Spec, MPN, LCSC, Reference]}
+  TP407: {at: [147.32, 204.47], show: [Reference, Spec]}
+  R430: {at: [114.3, 202.57], show: [Reference, Value, MPN, LCSC]}
+  R429: {at: [106.68, 204.47], justify: right, show: [Reference, Value, MPN, LCSC]}
+# Sheet notes (SCHEMATIC_GUIDE 3.6, best practices B11-B14), added LAST as `text` ops (out/sch/13_dock_r/notes_ops.py).
+# LM7 = lm74700-q1.pdf (state/datasheets/lm74700-q1.md), LM8 = lm7480-q1.pdf (lm7480.md), NT = ntmfs5c670nl.md; [calc] = arithmetic here.
+notes:
+  - at: [25.4, 72.39]
+    lines:
+      - "J401 Mini-Fit Jr 2 ckt, Molex 39-30-1020 (5569-02A2, MF-RA p.1, p.2):"
+      - "circuit 2 (top) = wing +, circuit 1 (bottom, nearest the board) = wing -;"
+      - "drawn in that order. Plug: 39-01-2020 receptacle, HCS 45750-3111 16 AWG"
+      - "terminals: 12.5 A (HCS-PS p.9). Footprint pad 1 is 7.30 mm from the peg,"
+      - "pad 2 5.50 mm behind it, as MF-RA p.1 (checked 9 Dec)."
+      - "Mated LIVE (the wing is the source). With P1_CHG_EN high and no wing,"
+      - "J401.2 is live from CHG_BUS: firmware enables a dock only with its wing"
+      - "seen on J402 (no hardware interlock; RISKS sheet 13)."
+  - at: [130.81, 30.48]
+    lines:
+      - "FALLBACK B link across the Dd pair, NOT FITTED"
+  - at: [25.4, 104.14]
+    lines:
+      - "CHARGE PATH P1 like TI LM74800-Q1 Fig. 10-1 (LM8 p.19), common drain:"
+      - "CHG_BUS -> R423 shunt -> Q405 (TI Q1, DGATE ideal diode) -> P1_DC_MID"
+      - "-> Q408 (TI Q2, HGATE switch) -> P1_PK. EN/UVLO = P1_CHG_EN (Pi GPIO17)."
+      - "Drawn left to right; its output joins the pack node by the P1_PK label."
+  - at: [269.24, 73.66]
+    lines:
+      - "DISCHARGE PAIR Dd-a / Dd-b, each like TI LM74700-Q1"
+      - "Fig. 10-1 (LM7 p.16): FET source = ANODE (P1_PK),"
+      - "drain = CATHODE (BAT_BANK), GATE direct (p.23)."
+      - "Two in parallel; each blocks BAT_BANK -> P1_PK."
+      - "EN from P1_PK through its own 10 k (D-048, p.3)."
+      - "TP405 / TP406 to GND stop the gate drive only: that"
+      - "FET's body diode still conducts (LM7 p.15). One pad at"
+      - "a time (the other FET carries the load). NEVER clip both"
+      - "above 2 A: two body diodes at 10 A = 7.5 to 7.9 W, far"
+      - "past 175 C (note 8; test T13 in out/BRINGUP.md)."
+  - at: [281.94, 99.06]
+    lines:
+      - "WING 1 NTC FRONT END like calcs/wing_ntc.md 2: ADC pin = P1_NTC x 33 / 187.7"
+      - "= 0.1758; 49 mV at 70 C to 312 mV at -20 C, 114 mV at 25 C (note 9)"
+  - at: [308.61, 50.8]
+    lines:
+      - "to sheet 15 (D301, R501 / U501); same bus on sheets 11, 12, 14"
+  - at: [25.4, 151.13]
+    lines:
+      - "from sheet 10 (U105)"
+  - at: [25.4, 158.75]
+    lines:
+      - "to sheet 15 (U502 SENSE3-)"
+  - at: [358.14, 118.11]
+    lines:
+      - "to sheet 15 (U465 AIN0, pin 4)"
+  - at: [45.72, 201.93]
+    lines:
+      - "from sheet 16: Pi GPIO17 (J1001.1); also sheet 07"
+  - at: [177.8, 87.63]
+    lines:
+      - "body diode still conducts:"
+      - "NOT a shutoff (note 8)"
+  - at: [146.05, 135.89]
+    lines:
+      - "body diode still conducts:"
+      - "NOT a shutoff (note 8)"
+  - at: [25.4, 167.64]
+    lines:
+      - "R423 KELVIN: CHG_BUS pad -> U502 SENSE3+ (pin 8),"
+      - "P1_CHG_IN pad -> SENSE3- (pin 7) (sheet 15), from"
+      - "the inner pad edges, routed as a pair."
+  - at: [205.74, 154.94]
+    lines:
+      - "= the pack node P1_PK (top band)."
+      - "LOCAL label: P1_PK stays on"
+      - "this sheet (as PK_A2, sheet 12)."
+  - at: [177.8, 185.42]
+    lines:
+      - "pin 13 RTN pad floating, NOT GND (p.3, p.32)"
+  - at: [99.06, 185.42]
+    lines:
+      - "OV (5) to GND: the OV cut is U105"
+  - at: [25.4, 217.17]
+    wrap: 185
+    title: "NOTES, sheet 13: dock R / port 1, wing pack 1 (block B4; D-029, D-032, D-044, D-048, D-082). Source: state/intent/B04_ports.yaml. LM7 = lm74700-q1.pdf (state/datasheets/lm74700-q1.md), LM8 = lm7480-q1.pdf (lm7480.md), NT = ntmfs5c670nl.md; [calc] = arithmetic from the drawn values. Sheet 14 is the twin (references + 30)."
+    paras:
+      - "1. PURPOSE. Wing pack 1 plugs into J401; its + lead goes through the field fuse F401 to the pack node P1_PK (crowbar D401). P1_PK feeds the bank bus BAT_BANK through two ideal diodes in parallel (Dd-a Q403 / U405, Dd-b Q404 / U406) and is charged from CHG_BUS through the shunt R423 and the back-to-back pair Q405 / Q408 (U407), which only the Pi switches on (P1_CHG_EN). The wing's 10 k NTC comes in on J402 and is read by the Pi through U465 AIN0 (sheet 15): a dock has NO hardware temperature cut, its 0 to 45 C charge window is firmware (calcs/wing_ntc.md 7). Wing: BatterySpace 266, LiFePO4 4S2P 12.8 V 6.6 Ah 84 Wh, 9.2 to 14.6 V, 6.6 A max charge, PCM trip 90 to 110 A (batteryspace_266.md, D-082). CHG_BUS 13.5 / 14.2 V, cut by U105 at 15.96 to 17.03 V (sheet 10 note 3), dead at night. Every part is rated for the 26.0 V TVS clamp. No pack charges another (D-026) while no FET is shorted (a shorted Q403 / Q404 joins P1_PK to BAT_BANK; RISKS sheet 12 r2 item 1)."
+      - "2. REFERENCE CIRCUITS. Dd = LM7 Figure 10-1 (p.16): source = ANODE, drain = CATHODE, GATE direct (p.23), C(VCAP) VCAP to ANODE, CIN = C413, COUT = C414; U405 / U406 pins (DBV Table 5-1 p.3): 1 VCAP, 2 GND, 3 EN, 4 CATHODE, 5 GATE, 6 ANODE. Dc = LM8 Figure 10-1 (p.19), common drain, as sheets 10 to 12: A = P1_CHG_IN (Q405 S), C / VS / VSNS / SW on P1_DC_MID, OUT = P1_PK (Q408 S), CAP to VS C412, VS to GND C416, A to GND C415; U407 pins (Table 6-1 p.3): 1 DGATE, 2 A, 3 VSNS, 4 SW, 5 OV, 6 EN/UVLO, 7 GND, 8 HGATE, 9 OUT, 10 VS, 11 CAP, 12 C, 13 RTN. Differences from TI, each from the intent: no TVS at the pairs (D401 on the pack node, D107 on CHG_BUS, sheet 10); no CdVdT (a battery is the load, lm7480.md 4); VSNS / SW tied to VS (p.3); OV to GND (the OV cut is U105; the tie-off is our reading, lm7480.md 2); EN/UVLO from a Pi GPIO through R430, pull-down R429 at the line."
+      - "3. CAPACITORS vs datasheet minimums. C410 / C411 0.47 uF 50 V: VCAP >= 0.1 uF and >= 10 x Ciss = 14 nF (Ciss 1400 pF, NT p.2; LM7 p.5, p.17), standard termination (intent flex OPEN V6g). C413 0.22 uF on P1_PK: ANODE >= 22 nF (LM7 p.5), OUT >= 0.1 uF (LM8 p.23). C414 (BAT_BANK), C415 (A), C416 (VS), C412 (CAP, also >= 28 nF, p.23) 0.1 uF: met at nominal only; a -10 % part is 0.09 uF before DC bias: OPEN (RISKS sheet 11 r2 item 2)."
+      - "4. POWER-UP, NO PI. Wing plugged in: R421 / R422 put each EN at P1_PK minus 30 to 50 mV (3 to 5 uA x 10 k, LM7 p.6); gate drive after 75 us + C(VCAP) x 6.6 V / 300 uA = 10.4 ms (p.13) [calc]; the body diodes carry the load until then. Each Dd has its own EN resistor (D-048). Charge path OFF: R429 2.7 k holds P1_CHG_EN; against the Pi pad's default pull-up bound 93.6 uA (37 k from 3.465 V ASSUMED, rules.yaml e9) the line is 3.465 x 2.7 / 39.7 = 0.236 V [calc], under V(ENF) 0.3 V min (LM8 p.5, p.16): U407 in shutdown, both gates off, the body diodes oppose: no charge, no back-feed, empty dock not live (PRT-004). With the Pi off, halted, booting or unplugged the dock is never charged. Pi high (VOH min 2.9 V, rpi5.md): EN = 2.9 V - 200 nA x 33.2 k = 2.893 V [calc], over V(UVLOR) 1.267 V max (LM8 p.5). P1_CHG_EN also lifts the charger's ICHG ceiling (sheet 07); no Pi = 2.30 A (PLAN exception 11). PI_3V3 is off with the Pi halted: the NTC chain is then unpowered."
+      - "5. CURRENT, LOSS AND TEMPERATURE. Discharge: nothing on the board limits a dock below F401 (wing PCM 90 to 110 A). Dd pair at 10 A, both working: 255 mW typ / 405 mW worst, Tj 82 C in 70 C air; one drive open, survivor 1.03 W, 132 C (calcs/pack_isolation_a2.md 6.2, 60 K/W ASSUMED). At F401's 135 % point (13.13 A) one FET is at 109 % of its 12 A rating: over the 80 % rule (calcs/thermal.md 81; critic 2026-12-06 H1 / H4, owner). F401 0.76 W cold at 10 A (7.59 mohm), 0.97 W warm (97 mV typ, LPM p.1). Charge: firmware holds a dock at 2.85 A (charge_sense.md, D-044): Q405 / Q408 2.85^2 x 6.1 mohm x 1.7 = 0.08 W each [calc]. HUNG PI with P1_CHG_EN latched high: up to 7.64 A for at most about 5 s (PLAN exception 11, D-078): 0.48 / 0.61 W each, Tj 89 / 92 C (thermal.md dock charge rows). R423 0.29 W at 7.64 A [calc] = 10 % of 3 W at 70 C (WSLP p.1); 41 mW at 2.85 A. U405 / U406 80 uA typ / 130 uA max each (LM7 p.6); U407 397 uA typ at 12 V with EN high only (LM8 p.5)."
+  - at: [254.0, 158.75]
+    wrap: 118
+    paras:
+      - "6. DIRECTION OF EACH FET. Q403 / Q404 source P1_PK, drain BAT_BANK: body diode wing to bank only; U405 / U406 turn the FET off when BAT_BANK rises over P1_PK (-11 mV typ, 0.45 us, LM7 p.6, p.7). Q405 source P1_CHG_IN, drain middle: body diode CHG_BUS side to middle. Q408 drain middle, source P1_PK: body diode P1_PK to middle. U407 on: CHG_BUS to P1_PK only (DGATE blocks the reverse, LM8 p.14)."
+      - "7. CROWBAR AND FUSE (D-029, D-082). D401 SMDJ16A, cathode P1_PK, anode GND, on the pack-node side of F401 so a reversed wing's fault current runs through the fuse: stand-off 16.0 V vs 14.6 V full, 26.0 V clamp at 115.4 A, 300 A 8.3 ms forward (tvs_bat_smdj16a.md p.1, p.2). F401 Littelfuse 0891010.NXS 10 A, 58 V DC, 1000 A interrupting (LPM p.1), Keystone 3557-2 holder, field replaceable; the wing has its own 0251010 10 A fuse (D-082). F401 holds 10.29 to 10.70 A = 86 % of J401's 12.5 A (protection_coordination.md C2-45 / C2-70); one dock feeding every load (12.59 A) exceeds 12.5 A: C2-band FAIL, owner item (critic 2026-12-06 H1). R423 is not in the reversed-wing loop (Q408 blocks it, reversed_pack_v6.md 3b)."
+      - "8. TEST POINTS (expected). TP401 P1_PORT = wing + (9.2 to 14.6 V; 0 V with no wing and U407 off). TP404 P1_PK = TP401 less the F401 drop (up to 97 mV at 10 A). TP405 / TP406 = P1_PK less 30 to 50 mV; clipping ONE to GND stops that gate drive only, its body diode still conducts (LM7 p.15); never both above 2 A (10 A x 0.75 to 0.79 V = 7.5 to 7.9 W). TP407 U407 EN: under 0.24 V with the Pi off or the line low, 2.89 to 3.3 V driven high; clip to GND = dock charge off both ways. No pad on GND, the middle node or the gates: probe at C413 (GND), C416 (P1_DC_MID), the gate pads (10 to 14.5 V above source when on, LM8 p.6), and R419 (ADC pin, note 9)."
+      - "9. WING NTC (calcs/wing_ntc.md 2 to 6). PI_3V3 -> R416 47 k -> P1_NTC (J402.1) -> NTC in the wing -> J402.2 -> R420 2.2 k -> GND. R417 4.7 k then D402 BAS21 (K on P1_NTC_M, A on GND) clamp a negative lead; R418 150 k / R419 33 k divide: ADC pin = P1_NTC x 33 / (4.7 + 150 + 33) = 0.1758. Pin 312 / 208 / 114 / 74 / 49 mV at -20 / 0 / 25 / 45 / 70 C, 464 mV with no NTC (B 3380 ASSUMED: NTC part NOT FOUND). Faults: lead on +14.6 V: pin 2.57 V < VDD + 0.3 V; at -14.6 V: D402 3.0 mA, pin >= -0.18 V > -0.3 V (ads1115.md p.4); R417 46 mW, R420 98 mW (return on pack +: why a 1206). C409 100 nF with 27 k = 2.7 ms (ads1115.md 8, p.30). U465 AIN0 = pin 4 (ads1115.md 2, Table 4-1 p.3). Accuracy about 2.8 C worst at 0 / 45 C. OPEN: ESD on J402 (PRT-013); a lead on pack + while PI_3V3 is off drives the pin 2.57 V into a dead rail (stated, wing_ntc.md 5)."
+      - "10. EN LINE. R429 2.7 k pull-down at the line, R430 33.2 k series at the pin (0603 for the fault voltage). U407 EN shorted inside at the 26.0 V clamp: line = 26.0 x 2.7 / 35.9 = 1.96 V [calc], under the Pi's 3.3 V; Pi unpowered: 0.78 mA into its pad (injection limit NOT ON FILE, rpi5.md)."
+      - "11. LABELS, RAILS, NO-CONNECT. Global: P1_CHG_IN to sheet 15 (U502 SENSE3-), P1_NTC_ADC to sheet 15 (U465 AIN0), P1_CHG_EN in from sheet 16 (Pi GPIO17, J1001.1) and sheet 07 (ICHG dock leg); page numbers beside a label are KiCad's cross-reference. P1_PK and the rest are local. Rails: GND (flag at J301.1, sheet 11), BAT_BANK (sheet 15), CHG_BUS (sheet 10), PI_3V3 (J1001.11, sheet 16). Local flags: P1_PK at F401.2 (U405 / U406 ANODE) and P1_DC_MID at the Q405 drain (U407 VS), not in the plan's list (RISKS sheet 11 r1 item 1). NO-CONNECT: U407.13 RTN pad: 'Leave exposed pad floating' (lm7480.md 2, p.3, p.32): no vias. D402 SOT-23 pad 2 has no pin (bas21.md 2)."
+      - "12. PARTS. Q403 to Q408 NTMFS5C670NLT1G (60 V = 43 % of 26.0 V, VGS +/-20 V vs 14.5 V drive, NT p.1), KiCad SO-8FL glyph (same pins 1-3 S, 4 G, 5 D). U405 / U406 LM74700QDBVRQ1, U407 LM74800QDRRRQ1, AEC-Q100. Ceramics 50 V X7R: 29 % at 14.6 V. J402 JST GH BM02B-GHS-TBT top entry, 1 A / 50 V (GH p.1, p.3); pin 1 on the footprint to confirm (wing_ntc.md 10)."
+      - "13. FALLBACK, NOT FITTED (DNP). JP401 CSS2H-2512R-1L00F 1 mohm 5 W strip across the Dd pair, P1_PK to BAT_BANK: level B of calcs/pack_isolation_a2.md 4.2. Level 0 (as built) leaves it open. HAZARD: fitted, it ties the wing straight to the bank, limited only by the fuses and the packs' own protection; fit it only under level B with the pack voltages matched."
