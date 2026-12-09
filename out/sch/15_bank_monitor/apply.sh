@@ -29,5 +29,7 @@ if [ -z "$DRY" ]; then
   sed -i '' 's/(date "2026-12-05")/(date "2026-12-09")/' kicad/dome-a-core/15_bank_monitor.kicad_sch
   # title of THIS sheet only: the sheets.yaml title overruns the title block (round 1 render, as sheets 11 / 13); shared title not edited
   sed -i '' 's|(title "Dome A core board: Battery bank bus, shunt R501, monitors INA237 / PAC1954 / ADS1115 (B3, B4)")|(title "Dome A core board: Bank bus and monitors (B3, B4)")|' kicad/dome-a-core/15_bank_monitor.kicad_sch
+  # round 3 (critic r2 M1c, mega prompt 18.2): Reviewer field of THIS sheet states who fills it
+  sed -i '' 's|(comment 2 "Reviewer: ")|(comment 2 "Reviewer: open, signed at HUMAN GATE 2 (state/DECISIONS.md)")|' kicad/dome-a-core/15_bank_monitor.kicad_sch
   .venv/bin/python $S/post_labels.py kicad/dome-a-core/15_bank_monitor.kicad_sch
 fi
