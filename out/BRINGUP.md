@@ -39,8 +39,8 @@ Bench items only; none of them closes the design findings in RISKS (sheet 05 rou
 | TP118 (pin 9) to GND | all Pi lines low (no Pi) | 22.61 k +/- 0.2 % (R181 6.81 k + R114 15.8 k) | a short at the pin or R181 open: the hardware charge limit is not there. Do not power |
 | TP108 (CHG_ICHG_N) to GND | all lines low | 15.8 k | a bridge on CHG_ICHG_N or a shorted switch PAIR |
 | TP118 to GND | 3.3 V through 1 k on P1_CHG_EN (dock 1 line, J1001.1), then P2_CHG_EN | 6.81 k each | a dock pair open |
-| TP118 to GND | 3.3 V on ICHG_A_EN (TP117) and 5 V through 100 k on TP310 and TP330 (A1 / A2 enables) | 8.44 k | the A chain open |
-| TP118 to GND | 3.3 V on ICHG_A_EN only | 22.61 k | Q112 or Q113 shorted |
+| TP118 to GND | TP117 at 3.3 V, TP310 and TP330 both driven (A-ENABLE DRIVE below) | 8.44 k (TP108 to GND 1.63 k) | the A chain open |
+| TP118 to GND | TP117 at 3.3 V only, TP310 / TP330 undriven | 22.61 k | Q112 and Q113 both shorted |
 | Each switch pair alone | gate one FET of a pair at a time is not possible (shared gate): instead, with the line low, any reading under 22.6 k at TP118 means a pair is fully shorted | | |
 
 ## Starlink DEN hold (D-068)
@@ -54,8 +54,13 @@ within 1 ms after it does. Then read IS at a known load: it must read load curre
 | TP108 to TP119 | open (> 1 M) | Q110 (upper, dock 1) shorted |
 | TP120 to GND / TP108 to TP120 | open / open | Q116 / Q111 shorted |
 | TP121 to GND | open | Q117 (lower, A pair) shorted |
-| TP121 to the Q113 source side: drive TP310 alone (5 V via 100 k) with TP117 at 3.3 V, then TP330 alone | TP118 stays 22.61 k in both | Q113 or Q112 shorted (one A enable alone must not lower the pin) |
-Note (sheet 07 round 2, critic 2026-12-08 sch_07 r1 L1): the TP310 / TP330 drive works on the unpowered board only if the driven pad reads 2.5 V or more while driven (NX138BK RDS(on) 5 ohm max is specified at 2.5 V gate). The dead REGN net loads it through R177 / R178 100 k: about 2.75 V if the TS divider R171 / R172 (22.7 k) is its only load [calc]. Read the pad voltage first; under 2.5 V this row proves nothing.
+| TP118 to GND: TP117 at 3.3 V, TP330 driven, TP310 clipped to GND (A-ENABLE DRIVE below) | 22.61 k | 8.44 k = Q112 (A1 window FET) shorted |
+| TP118 to GND: TP117 at 3.3 V, TP310 driven, TP330 clipped to GND | 22.61 k | 8.44 k = Q113 (A2 window FET) shorted |
+| TP108 to TP121: TP310 and TP330 driven, TP117 clipped to GND | open (> 1 M) | about 1.82 k = Q114 (upper, A pair; drain on CHG_ICHG_A3, no pad) shorted. TP108 to TP121 with every line low does NOT test Q114 (Q112 / Q113 off in between) |
+
+A-ENABLE DRIVE (sheet 07 note 10, critic 2026-12-08 sch_07 r2 M1; replaces the 5 V-through-100 k drive, which back-feeds CHG_REGN through R177 / R178 and lets U104 / U102 (TLV7022, VCC on CHG_REGN, 1.6 V min, tlv7022.md section 4) pull the line low with no NTC fitted): plug a 10 k 1 % resistor into J101 and J102 (a 10 k NTC at 25 C, inside the 0.9 to 44.6 C window, calcs/a_pack_temp_gate.md); drive a pad (TP310 = A1_CHG_EN, TP330 = A2_CHG_EN) STRAIGHT from a bench supply at 5.0 V with a 1 mA current limit, no series resistor; the driven pad must read within 0.1 V of the supply, else something sinks it (stop, find it). Allowed: TLV7022 open-drain output abs max 7 V whatever VCC (tlv7022.md section 3, p.5); LM74800 EN/UVLO withstands 65 V, 200 nA max (lm7480.md section 3, p.5, p.16). Load per driven pad about 40 uA (R177 / R178 100 k into the dead CHG_REGN, about 1.2 V with both driven [calc]). TP117 (ICHG_A_EN) at 3.3 V straight from a supply (R180 2.7 k: 1.2 mA). No PV, no pack, no Pi.
+
+TP118 is U101 pin 9 itself: resistance checks on the UNPOWERED board only. Never probe or clip it with the charger powered (a slip to GND disables the hardware limit, bq25756 p.7 note 2, with ICHG_REG at its 20 A POR); take powered readings at TP108: V_pin = V_TP108 x (6.81 k + R_leg) / R_leg, every line low: V_pin = V_TP108 x 22.61 / 15.8 (sheet 07 note 10, critic r2 L1).
 
 ## ICHG enable pull-downs present (sheet 07 note 10, critic 2026-12-08 sch_07 r1 M2): board UNPOWERED, Pi unplugged
 | Measure | Expect | If not |
