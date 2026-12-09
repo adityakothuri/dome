@@ -21,7 +21,7 @@ import kicad_lib as K  # noqa: E402
 comps, nets, nc, seen, errs, _, _ = load()
 lib = json.load(open(R + "/state/LIBRARY_V8.json"))
 refs = yaml.safe_load(open(R + "/state/schematic/sheet_assignment.yaml"))["sheets"][SHEET]["refs"]
-x = ET.parse(sys.argv[1]).getroot()
+x = ET.parse(sys.argv[1] if len(sys.argv) > 1 else "/Users/sandhyakothuri/dome-a-pcb/out/sch/17_starlink/net.xml").getroot()  # r3: default path (critic r2 checks-of-checkers)
 fields, fps, padnet, libsrc = {}, {}, {}, {}
 for c in x.iter("comp"):
     r = c.get("ref")
