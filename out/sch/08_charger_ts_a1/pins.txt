@@ -1,0 +1,7 @@
+sch_read(query='pins', ref='U104', sheet='08_charger_ts_a1.kicad_sch'), 8 Dec 2026, round 1:
+1 OUTA open_collector u1 A1_CHG_EN | 2 INA- u1 CHG_TS1_INA | 3 INA+ u1 CHG_TS1_COLDF | 4 VEE power_in u1 GND
+5 INB+ u2 CHG_TS1_INB | 6 INB- u2 CHG_TS_HOT | 7 OUTB open_collector u2 A1_CHG_EN | 8 VCC power_in u1 CHG_REGN
+vs state/datasheets/tlv7022.md section 2 (p.4): 1 OUTA, 2 INA-, 3 INA+, 4 VEE, 5 INB+, 6 INB-, 7 OUTB, 8 VCC: MATCH.
+vs intent U104 note (B01_charger.yaml): INA- = node behind R166, INA+ = cold tap behind R176, INB+ = node behind R167, INB- = hot tap: MATCH.
+sch_read D106: 1 K CHG_TS1, 2 A GND; bat54ht1g.md section 2 (p.1, p.4): pin 1 cathode, pin 2 anode: MATCH.
+D105 (BZT52C5V1): 1 K CHG_TS1, 2 A GND by LIBRARY_V8 pinmap; datasheet numbers no terminals (band = cathode): pad order left to the footprint audit (netlist_diff UNCHECKED).
