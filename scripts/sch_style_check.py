@@ -194,6 +194,7 @@ def check(path, intent):
     texts, bodies, pin_pts = [], [], []
     stacks = {}   # ref -> {"ref": box of the Reference, "all": [boxes of visible fields]}
     sheet_refs = {}
+    value_shown = set()
     for s in find(t, "symbol"):
         lid = first(s, "lib_id")[1]
         at = first(s, "at")
@@ -236,6 +237,10 @@ def check(path, intent):
                         st["ref"] = tb
         if not power:
             sheet_refs[ref] = (props, s)
+            val_ = props.get("Value", [0, 0, ""])[2]
+            if (("Value" in props and visible_prop(props["Value"])) or any(k in props and visible_prop(props[k]) for k in ("Spec", "Spec2"))
+                    or ("MPN" in props and visible_prop(props["MPN"]) and props["MPN"][2] == val_)):
+                value_shown.add(ref)   # any unit of a split symbol may carry it
     # field stacks beside their own body (FIELDDIST)
     def gap(a, b):
         dx = max(a[0] - b[2], b[0] - a[2], 0.0)
@@ -262,6 +267,11 @@ def check(path, intent):
         c = intent.get(ref)
         if not val:
             f["FIELDS"].append(f"{ref}: empty Value")
+        # critic 2026-12-08 sheet 10 r1 M4 (seeded: a hidden Value on R164 still gave FIELDS 0): the value must be
+        # readable on the drawing. A hidden Value (sch_post hides sentence-long ones) needs a visible short Spec / Spec2,
+        # or a visible MPN equal to the Value (an IC whose value is its part number).
+        elif ref not in value_shown:
+            f["FIELDS"].append(f"{ref}: Value hidden and no visible Spec field: the value is not on the drawing")
         if c:
             if c.get("part") and not props.get("MPN", [0, 0, ""])[2]:
                 f["FIELDS"].append(f"{ref}: no MPN field (intent part {c['part']})")

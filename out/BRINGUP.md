@@ -85,7 +85,7 @@ Then plug 33 k and go back to 10 k: TP330 must return high (the trip releases; R
 
 ## OV barrier U105 (sheet 10 note 8; added 9 Dec 2026, schematic round 1): every board, before the first PV connection. PROPOSED, owner to confirm
 PV unplugged, no packs. Bench supply (current limit 0.1 A) into TP111 pad 1 (CHG_BAT) / pad 2 (GND) with JP101 fitted; 1 k load on TP112 pad 1 (CHG_BUS) / pad 2 (GND). The supply also reaches the BQ25756 output side (SRP / SRN / FB, 85 V parts, calcs/charge_ovp_barrier.md 4); its polymers are 35 V parts, so never go above 18 V.
-- Ramp 12 V to 18 V slowly: TP113 follows TP116 (minus a few mV at 12 mA) and drops to 0 V when the supply passes the trip, expected 15.98 to 17.01 V (16.50 V typ).
-- Ramp back down: TP113 returns when the supply falls under the release, expected 14.59 to 15.56 V (15.14 V typ). A release under 14.59 V would latch the barrier open in absorb (R164 / R165 wrong).
+- Ramp 12 V to 18 V slowly: TP113 follows TP116 (minus a few mV at 12 mA) and drops to 0 V when the supply passes the trip, expected 15.98 to 17.01 V (16.50 V typ; 15.96 to 17.03 V with the 200 nA OV pin current x R164). No trip by 18 V = an open R164 or a missing R164 / R165 path (OV held low): the barrier would never trip; reject the board (critic 2026-12-08 sheet 10 r1 M3).
+- Ramp back down: TP113 returns when the supply falls under the release, expected 14.59 to 15.56 V (15.14 V typ; from 14.57 V with the OV pin current). A release under 14.59 V would latch the barrier open in absorb (R164 / R165 wrong).
 - At 13 V clip TP115 to GND: TP113 must fall to 0 V (both gates off); unclip: TP113 returns.
 - Swap supply and load (13 V into TP112, 1 k on TP111): TP111 must stay under 0.5 V (Q108 blocks CHG_BUS -> CHG_LINK; LM74800 zero DC reverse current, lm7480-q1.pdf p.12, p.14; the 0.5 V figure is a bench pass mark, not a datasheet value).

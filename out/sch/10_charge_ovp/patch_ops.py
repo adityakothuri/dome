@@ -102,6 +102,10 @@ for o in ops:
         o["fields"]["Spec"] = P["spec"][o["ref"]]
     if o["op"] == "place" and o.get("ref") in P.get("spec2", {}):
         o["fields"]["Spec2"] = P["spec2"][o["ref"]]
+    # round 2 (critic r1 L1 / L5): Rating replaced by the part's datasheet rating where sch_gen's token parser of the
+    # intent value gave a mixed string ('8.5 A 14.6 V 3.03 A 8.44 A'); display only, netlist_diff does not compare Rating
+    if o["op"] == "place" and o.get("ref") in P.get("rating", {}):
+        o["fields"]["Rating"] = P["rating"][o["ref"]]
 
 # ---- drawn nets
 D = P["draw"]
