@@ -1,0 +1,8 @@
+sch_read(query='pins') on sheet 12_pack_a2, 9 Dec 2026 (round 1), against the datasheet notes:
+U322 / U323 (Power_Management:LM74700, LM74700QDBVRQ1 DBV): 1 VCAP A2_DDx_VCAP, 2 GND GND, 3 EN A2_DDx_EN, 4 CATHODE BAT_BANK, 5 GATE A2_DDx_G, 6 ANODE PK_A2
+  = lm74700-q1.md 2b (Table 5-1 p.3): 1 VCAP, 2 GND, 3 EN, 4 CATHODE, 5 GATE, 6 ANODE. MATCH.
+U324 (dome-a-local:LM74800_DRR, LM74800QDRRRQ1): 1 DGATE A2_DC_G, 2 A A2_CHG_IN, 3 VSNS / 4 SW / 10 VS / 12 C A2_DC_MID, 5 OV GND, 6 EN/UVLO A2_CHG_EN, 7 GND GND,
+  8 HGATE A2_DC_HG, 9 OUT PK_A2, 11 CAP A2_DC_CAP, 13 RTN no-connect
+  = lm7480.md 2 (Table 6-1 p.3) and the intent U324 note. MATCH.
+Q327 (Transistor_FET:NTMFS016N06CT1G glyph): 1-3 S A2_CHG_IN, 4 G A2_DC_G, 5 D A2_DC_MID = ntmfs5c670nl.md 2 (p.1). Q325 / Q326 / Q328 pad nets checked by fields_pads_check.py PASS.
+D326 (Device:D_Zener): K PK_A2, A GND (LIBRARY_V8 pinmap; fields_pads_check PASS).

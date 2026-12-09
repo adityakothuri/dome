@@ -1,0 +1,330 @@
+# Placement table, sheet 12_pack_a2 (B3: pack A2 port: header, fuse, crowbar, discharge ideal-diode pair, charge path, shunt).
+# Round 1, 9 Dec 2026. TWIN of sheet 11 (state/schematic/11_pack_a1.yaml, round 2): every ref + 20, every position the same
+# (SCHEMATIC_GUIDE 1 "Twins", best practice A5). Source of every connection: state/intent/B03_hub.yaml (D-029 crowbar, D-044 shunt
+# R337, D-048 Dd EN feeds, D-050 LM74800 charge pair); pins from state/datasheets/lm74700-q1.md 2b (DBV Table 5-1 p.3), lm7480.md 2
+# (Table 6-1 p.3), ntmfs5c670nl.md 2 (p.1), tvs_bat_smdj16a.md (A / K), connectors.md 1.2 (J321 = J301 part), pac1954.md 2 (U502
+# pins 13 / 14 SENSE2+ / SENSE2-). Intent compared part by part and pin by pin with sheet 11 (A1 -> A2): identical except
+# the differences below, which are drawn, not copied:
+#   1. PK_A2 is a LOCAL net (sheet_assignment.yaml 12_pack_a2 local; twin_note): the pack node and the charge-path output are joined
+#      by two LOCAL labels where sheet 11 has PK_A1 global labels (PK_A1 also reaches the DNP fallback-A link JP103 on sheet 10;
+#      A2 has no such link). Caption beside the charge-path output label.
+#   2. No GND PWR_FLAG here: pwr_flag_needed puts the one GND flag at J301.1 on sheet 11. J321.1 runs to its GND symbol directly.
+#   3. A2_CHG_EN comes from sheets 07 / 09 (U102 window, pull-up R178); A2_CHG_IN goes to U502 SENSE2- (pin 14), the R337 CHG_BUS
+#      pad to SENSE2+ (pin 13).
+# Bands as sheet 11:
+#   top    (y 25-130)  DISCHARGE: J321 -> F321 -> PK_A2 node (D326 crowbar, C329, TP327) -> Dd-a (Q325 / U322) and Dd-b (Q326 / U323),
+#                      each like TI LM74700-Q1 Figure 10-1 (lm74700-q1.pdf p.16) -> BAT_BANK bus -> C330 -> BAT_BANK out. JP322 (DNP)
+#                      links the pair across the top.
+#   bottom (y 130-200) CHARGE: CHG_BUS -> R337 Kelvin shunt -> A2_CHG_IN (C331, global to sheet 15) -> Q327 (TI Q1, DGATE) -> A2_DC_MID
+#                      (C332 CVS, C328 CCAP) -> Q328 (TI Q2, HGATE) -> PK_A2 (local label back to the pack node above), U324 under
+#                      the FETs like TI LM74800-Q1 Figure 10-1 (lm7480-q1.pdf p.19, common drain).
+#   notes  left column y 203-285, right column x 254 y 130-250 (clear of the title block).
+# Pin coordinates: out/sch/12_pack_a2/pinpos.py LIB_ID X Y ROT [MIRROR].
+# 2-pin parts: rot 0 = vertical, pin 1 at the top; rot 90 = horizontal, pin 1 left; rot 180 = pin 1 at the bottom.
+# FETs (KiCad Transistor_FET:NTMFS016N06CT1G glyph, SO-8FL 1-3 S, 4 G, 5 D, same as NTMFS5C670NL p.1): rot 90 mirror y at (x, y) =
+# S (x-5.08, y-2.54) left, D (x+5.08, y-2.54) right, G (x, y+5.08) down; rot 90 = D left, S right, G down.
+# D326 (D_Zener) rot 270 = K at the top. LM74700 at (x, y): ANODE (x-7.62, y-10.16), GATE (x, y-10.16), CATHODE (x+7.62, y-10.16),
+# VCAP (x-12.7, y+2.54), EN (x-12.7, y+5.08), GND (x, y+10.16).
+parts: rot 0 = vertical, pin 1 at the top; rot 90 = horizontal, pin 1 left; rot 180 = pin 1 at the bottom.
+# FETs (KiCad Transistor_FET:NTMFS016N06CT1G glyph, SO-8FL 1-3 S, 4 G, 5 D, same as NTMFS5C670NL p.1): rot 90 mirror y at (x, y) =
+# S (x-5.08, y-2.54) left, D (x+5.08, y-2.54) right, G (x, y+5.08) down; rot 90 = D left, S right, G down.
+# D326 (D_Zener) rot 270 = K at the top. LM74700 at (x, y): ANODE (x-7.62, y-10.16), GATE (x, y-10.16), CATHODE (x+7.62, y-10.16),
+# VCAP (x-12.7, y+2.54), EN (x-12.7, y+5.08), GND (x, y+10.16). LM74800_DRR as sheet 10.
+parts:
+  J321: {at: [40.64, 50.8], rot: 0}             # 1 (35.56, 50.8) GND, 2 (35.56, 53.34) NC, 3 (48.26, 50.8) BATA2_P, 4 (48.26, 53.34) NC
+  F321: {at: [63.5, 50.8], rot: 90}             # 1 left 59.69 BATA2_P, 2 right 67.31 PK_A2
+  D326: {at: [78.74, 58.42], rot: 270}          # K (78.74, 54.61) PK_A2, A (78.74, 62.23) GND
+  C329: {at: [91.44, 58.42], rot: 0}            # 1 top 54.61 PK_A2, 2 bottom 62.23 GND
+  TP327: {at: [116.84, 50.8], rot: 180}         # on PK_A2, body below
+  JP322: {at: [195.58, 35.56], rot: 90}         # DNP; 1 left 191.77 PK_A2, 2 right 199.39 BAT_BANK
+  R334: {at: [152.4, 58.42], rot: 0}            # 1 top 54.61 PK_A2, 2 bottom 62.23 A2_DDA_EN
+  C326: {at: [198.12, 68.58], rot: 180}         # 1 bottom 72.39 A2_DDA_VCAP, 2 top 64.77 PK_A2 (VCAP to ANODE)
+  TP328: {at: [175.26, 78.74], rot: 180}        # on A2_DDA_EN, body below
+  Q325: {at: [215.9, 53.34], rot: 90, mirror: y}  # S (210.82, 50.8) PK_A2, D (220.98, 50.8) BAT_BANK, G (215.9, 58.42)
+  U322: {at: [215.9, 73.66], rot: 0}
+  R335: {at: [152.4, 106.68], rot: 0}
+  C327: {at: [198.12, 116.84], rot: 180}
+  TP329: {at: [175.26, 127], rot: 180}
+  Q326: {at: [215.9, 101.6], rot: 90, mirror: y}
+  U323: {at: [215.9, 121.92], rot: 0}
+  C330: {at: [279.4, 58.42], rot: 0}            # 1 top 54.61 BAT_BANK, 2 bottom 62.23 GND
+  R337: {at: [43.18, 147.32], rot: 90}
+  C331: {at: [63.5, 154.94], rot: 0}
+  Q327: {at: [104.14, 149.86], rot: 90, mirror: y}
+  C332: {at: [116.84, 154.94], rot: 0}
+  U324: {at: [157.48, 177.8], rot: 0}
+  C328: {at: [175.26, 163.83], rot: 180}
+  Q328: {at: [190.5, 149.86], rot: 90}
+  TP330: {at: [129.54, 198.12], rot: 180}
+pwr_flags: {}   # GND flag is on sheet 11 at J301.1 (pwr_flag_needed); none of the listed rails has its source here
+patch:
+  symbol:   # glyph swap: the copper-lcsc NTMFS5C670NLT1G symbol is a box; the KiCad SO-8FL N-MOSFET glyph shows the body diode.
+    Q325: {lib_id: "Transistor_FET:NTMFS016N06CT1G"}
+    Q326: {lib_id: "Transistor_FET:NTMFS016N06CT1G"}
+    Q327: {lib_id: "Transistor_FET:NTMFS016N06CT1G"}
+    Q328: {lib_id: "Transistor_FET:NTMFS016N06CT1G"}
+  symbol_fields:
+    Description: "NTMFS5C670NLT1G: onsemi N-channel, 60 V, 6.1 mohm max at VGS 10 V, SO-8FL (KiCad NTMFS016N06CT1G glyph, pins 1-3 S, 4 G, 5 D, ntmfs5c670nl.md 2 p.1)"
+  flag:
+    # local flags (not in sheet_assignment pwr_flag_needed; RISKS sheet 11 round 1 item 1 names PK_A2 / A2_DC_MID too):
+    # PK_A2 carries the power_in ANODE pins of U322 / U323 and is fed only through the passive F321 from the pack: power enters at F321.2
+    PK_A2: {ref: "#FLG1202", at: [72.39, 50.8], local: "U322 / U323 ANODE power_in fed by the pack through F321"}
+    # U324 pin 10 VS is power_in on the middle node, fed only through the passive FETs: power enters at the Q327 drain
+    A2_DC_MID: {ref: "#FLG1203", at: [111.76, 147.32], local: "U324 VS power_in fed by Q327"}
+  spec:
+    J321: "pack A2"
+    F321: "10 A 58 V MINI fuse in holder"
+    D326: "TVS crowbar 16 V, SMC"
+    TP327: "PK_A2"
+    JP322: "1 mohm 5 W 2512, DNP (fallback B)"
+    TP328: "U322 EN: to GND = Q325 gate off"
+    TP329: "U323 EN: to GND = Q326 gate off"
+    TP330: "A2_CHG_EN: clip to GND = charge off"
+    Q325: "Dd-a FET, 60 V 6.1 mohm"
+    Q326: "Dd-b FET, 60 V 6.1 mohm"
+    Q327: "Dc FET 1, DGATE (TI Q1)"
+    Q328: "Dc FET 2, HGATE (TI Q2)"
+    R337: "5 mohm 1% 2512 3 W, Kelvin"
+  rating:
+    Q325: "VDS 60 V, VGS +/-20 V (ntmfs p.1)"
+    Q326: "VDS 60 V, VGS +/-20 V (ntmfs p.1)"
+    Q327: "VDS 60 V, VGS +/-20 V (ntmfs p.1)"
+    Q328: "VDS 60 V, VGS +/-20 V (ntmfs p.1)"
+    F321: "58 V DC, 1000 A interrupt (LPM p.1)"
+    D326: "VRWM 16.0 V, 3 kW 10/1000 us (p.1, p.2)"
+    JP322: "5 W at 70 C terminal (css2h p.1)"
+    R337: "3.0 W at 70 C (WSLP p.1)"
+  draw:
+    nets: [GND, BATA2_P, PK_A2, BAT_BANK, CHG_BUS, A2_CHG_IN, A2_CHG_EN, A2_DDA_G, A2_DDA_VCAP, A2_DDA_EN, A2_DDB_G, A2_DDB_VCAP,
+           A2_DDB_EN, A2_DC_G, A2_DC_HG, A2_DC_CAP, A2_DC_MID]
+    symbols:
+      - {ref: "#PWR1201", lib_id: "power:GND", value: GND, at: [27.94, 58.42]}     # J321.1 pack -
+      - {ref: "#PWR1202", lib_id: "power:GND", value: GND, at: [78.74, 64.77]}     # D326 A
+      - {ref: "#PWR1203", lib_id: "power:GND", value: GND, at: [91.44, 64.77]}     # C329
+      - {ref: "#PWR1204", lib_id: "power:GND", value: GND, at: [215.9, 86.36]}     # U322 pin 2
+      - {ref: "#PWR1205", lib_id: "power:GND", value: GND, at: [215.9, 134.62]}     # U323 pin 2
+      - {ref: "#PWR1206", lib_id: "power:GND", value: GND, at: [279.4, 64.77]}     # C330
+      - {ref: "#PWR1207", lib_id: "power:GND", value: GND, at: [63.5, 161.29]}     # C331
+      - {ref: "#PWR1208", lib_id: "power:GND", value: GND, at: [116.84, 161.29]}   # C332
+      - {ref: "#PWR1209", lib_id: "power:GND", value: GND, at: [139.7, 190.5]}    # U324 pin 5 OV
+      - {ref: "#PWR1210", lib_id: "power:GND", value: GND, at: [175.26, 193.04]}   # U324 pin 7 GND
+      - {ref: "#PWR1211", lib_id: "power:VCC", value: BAT_BANK, at: [304.8, 50.8]} # bus out to sheet 15
+      - {ref: "#PWR1212", lib_id: "power:VCC", value: CHG_BUS, at: [30.48, 147.32]} # charger rail in from sheet 10
+    wires:
+      # GND at the pack minus: J321.1 -> GND symbol (no flag here: sheet 11 J301.1 carries the one GND flag)
+      - ["J321.1", [27.94, 50.8], [27.94, 58.42]]
+      # BATA2_P: J321.3 -> F321.1
+      - ["J321.3", "F321.1"]
+      # PK_A2 node: F321.2 -> flag -> D326 K -> C329 -> TP327 -> bus x 127 -> JP322 drop x 139.7 -> R334 -> C326 -> ANODE -> Q325 S
+      - ["F321.2", [72.39, 50.8]]
+      - [[72.39, 50.8], [78.74, 50.8]]
+      - [[78.74, 50.8], "D326.1"]
+      - [[78.74, 50.8], [91.44, 50.8]]
+      - [[91.44, 50.8], "C329.1"]
+      - [[91.44, 50.8], "TP327.1"]
+      - ["TP327.1", [127.0, 50.8]]
+      - [[127.0, 50.8], [139.7, 50.8]]
+      - [[139.7, 50.8], [139.7, 35.56], "JP322.1"]
+      - [[139.7, 50.8], [152.4, 50.8]]
+      - [[152.4, 50.8], "R334.1"]
+      - [[152.4, 50.8], [198.12, 50.8]]
+      - [[198.12, 50.8], "C326.2"]
+      - [[198.12, 50.8], [201.93, 50.8]]
+      - [[201.93, 50.8], "Q325.1"]
+      - ["U322.6", [201.93, 63.5], [201.93, 50.8]]
+      # bus down to the Dd-b row, stub for the PK_A2 LOCAL label
+      - [[127.0, 50.8], [127.0, 76.2]]
+      - [[127.0, 76.2], [127.0, 99.06]]
+      - [[127.0, 76.2], [119.38, 76.2]]
+      - [[127.0, 99.06], [152.4, 99.06]]
+      - [[152.4, 99.06], "R335.1"]
+      - [[152.4, 99.06], [198.12, 99.06]]
+      - [[198.12, 99.06], "C327.2"]
+      - [[198.12, 99.06], [201.93, 99.06]]
+      - [[201.93, 99.06], "Q326.1"]
+      - ["U323.6", [201.93, 111.76], [201.93, 99.06]]
+      # Dd-a support: gate, VCAP, EN (R334 -> TP328 -> EN)
+      - ["Q325.4", "U322.5"]
+      - ["C326.1", [198.12, 76.2], "U322.1"]
+      - ["R334.2", [152.4, 78.74], "TP328.1"]
+      - ["TP328.1", "U322.3"]
+      # Dd-b support
+      - ["Q326.4", "U323.5"]
+      - ["C327.1", [198.12, 124.46], "U323.1"]
+      - ["R335.2", [152.4, 127], "TP329.1"]
+      - ["TP329.1", "U323.3"]
+      # BAT_BANK: Q325 D -> CATHODE tap -> JP322 drop x 251.46 -> bus x 264.16 -> C330 -> rail symbol; Dd-b drains up the bus
+      - ["Q325.5", [223.52, 50.8]]
+      - ["U322.4", [223.52, 50.8]]
+      - [[223.52, 50.8], [251.46, 50.8]]
+      - ["JP322.2", [251.46, 35.56], [251.46, 50.8]]
+      - [[251.46, 50.8], [264.16, 50.8]]
+      - [[264.16, 50.8], [279.4, 50.8]]
+      - [[279.4, 50.8], "C330.1"]
+      - [[279.4, 50.8], [304.8, 50.8]]
+      - [[264.16, 50.8], [264.16, 99.06]]
+      - ["Q326.5", [223.52, 99.06]]
+      - ["U323.4", [223.52, 99.06]]
+      - [[223.52, 99.06], [264.16, 99.06]]
+      # GND stubs (Copper refuses a power symbol sitting on a pin: PIN_OVERLAP)
+      - ["D326.2", [78.74, 64.77]]
+      - ["C329.2", [91.44, 64.77]]
+      - ["U322.2", [215.9, 86.36]]
+      - ["U323.2", [215.9, 134.62]]
+      - ["C330.2", [279.4, 64.77]]
+      - ["C331.2", [63.5, 161.29]]
+      - ["C332.2", [116.84, 161.29]]
+      - ["U324.5", [139.7, 185.42], [139.7, 190.5]]
+      - ["U324.7", [175.26, 187.96], [175.26, 193.04]]
+      # CHARGE: CHG_BUS symbol -> R337 -> A2_CHG_IN (Kelvin stub + label, C331, A tap) -> Q327 S
+      - [[30.48, 147.32], "R337.1"]
+      - ["R337.2", [50.8, 147.32]]
+      - [[50.8, 147.32], [50.8, 154.94]]
+      - [[50.8, 147.32], [63.5, 147.32]]
+      - [[63.5, 147.32], "C331.1"]
+      - [[63.5, 147.32], [91.44, 147.32]]
+      - [[91.44, 147.32], "Q327.1"]
+      - ["U324.2", [91.44, 172.72], [91.44, 147.32]]
+      # A2_DC_MID: Q327 D -> flag -> C332 -> VS tap -> C328 tap -> Q328 D; C / VSNS / SW joined, named by label
+      - ["Q327.5", [111.76, 147.32]]
+      - [[111.76, 147.32], [116.84, 147.32]]
+      - [[116.84, 147.32], "C332.1"]
+      - [[116.84, 147.32], [144.78, 147.32]]
+      - ["U324.10", [144.78, 147.32]]
+      - [[144.78, 147.32], [175.26, 147.32]]
+      - [[175.26, 147.32], "C328.2"]
+      - [[175.26, 147.32], "Q328.5"]
+      - ["U324.12", [142.24, 175.26], [142.24, 180.34]]
+      - ["U324.3", [142.24, 180.34]]
+      - [[142.24, 180.34], [142.24, 182.88], "U324.4"]
+      # gates and CAP
+      - ["Q327.4", [104.14, 162.56]]
+      - ["U324.1", [172.72, 172.72]]
+      - ["U324.8", [190.5, 175.26], "Q328.4"]
+      - ["U324.11", "C328.1"]
+      # PK_A2 out: Q328 S -> OUT tap -> PK_A2 LOCAL label (sheet 11: global)
+      - ["Q328.1", [200.66, 147.32]]
+      - ["U324.9", [200.66, 180.34], [200.66, 147.32]]
+      - [[200.66, 147.32], [213.36, 147.32]]
+      # A2_CHG_EN: EN pin down, left to TP330 and the global label
+      - ["U324.6", [144.78, 198.12], "TP330.1"]
+      - ["TP330.1", [116.84, 198.12]]
+    labels:
+      - {net: BATA2_P, at: [49.53, 50.8]}
+      - {net: PK_A2, at: [119.38, 76.2], rot: 180}
+      - {net: PK_A2, at: [213.36, 147.32]}
+      - {net: A2_DDA_G, at: [215.9, 60.96], rot: 180}
+      - {net: A2_DDA_VCAP, at: [198.12, 76.2], rot: 180}
+      - {net: A2_DDA_EN, at: [152.4, 78.74]}
+      - {net: A2_DDB_G, at: [215.9, 109.22], rot: 180}
+      - {net: A2_DDB_VCAP, at: [198.12, 124.46], rot: 180}
+      - {net: A2_DDB_EN, at: [152.4, 127]}
+      - {net: A2_CHG_IN, at: [50.8, 154.94], kind: global, rot: 180}
+      - {net: A2_DC_MID, at: [124.46, 147.32]}
+      - {net: A2_DC_MID, at: [142.24, 177.8], rot: 180}
+      - {net: A2_DC_G, at: [104.14, 162.56]}
+      - {net: A2_DC_G, at: [172.72, 172.72]}
+      - {net: A2_DC_HG, at: [190.5, 170.18], rot: 90}
+      - {net: A2_DC_CAP, at: [175.26, 167.64]}
+      - {net: A2_CHG_EN, at: [116.84, 198.12], kind: global, rot: 180}
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified unless justify: right).
+fields:
+  J321: {at: [36.83, 38.1], show: [Reference, Spec, Value, LCSC]}
+  F321: {at: [57.15, 38.1], show: [Reference, Spec, MPN, LCSC]}
+  D326: {at: [76.2, 57.15], justify: right, show: [Reference, Spec, MPN, LCSC]}
+  C329: {at: [93.98, 57.15], show: [Reference, Value, MPN, LCSC]}
+  TP327: {at: [119.38, 55.88], show: [Reference, Spec]}
+  JP322: {at: [191.77, 25.4], show: [Reference, Spec, MPN, LCSC]}
+  R334: {at: [149.86, 55.88], justify: right, show: [Reference, Value, MPN, LCSC]}
+  C326: {at: [195.58, 62.23], justify: right, show: [Reference, Value, MPN, LCSC]}
+  TP328: {at: [177.8, 82.55], show: [Reference, Spec]}
+  Q325: {at: [222.25, 40.64], show: [Spec, MPN, LCSC, Reference]}   # Reference last: next to its own body (FIELDDIST)
+  U322: {at: [228.6, 71.12], show: [Reference, Value, LCSC]}
+  R335: {at: [149.86, 104.14], justify: right, show: [Reference, Value, MPN, LCSC]}
+  C327: {at: [195.58, 110.49], justify: right, show: [Reference, Value, MPN, LCSC]}
+  TP329: {at: [172.72, 130.81], justify: right, show: [Reference, Spec]}
+  Q326: {at: [222.25, 88.9], show: [Spec, MPN, LCSC, Reference]}
+  U323: {at: [228.6, 119.38], show: [Reference, Value, LCSC]}
+  C330: {at: [281.94, 57.15], show: [Reference, Value, MPN, LCSC]}
+  R337: {at: [36.83, 134.62], show: [Reference, Spec, MPN, LCSC]}
+  C331: {at: [66.04, 153.67], show: [Reference, Value, MPN, LCSC]}
+  Q327: {at: [101.6, 132.08], justify: right, show: [Spec, MPN, LCSC, Reference]}
+  C332: {at: [119.38, 153.67], show: [Reference, Value, MPN, LCSC]}
+  U324: {at: [147.32, 194.31], show: [Reference, Value, LCSC]}
+  C328: {at: [172.72, 152.4], justify: right, show: [Reference, Value, MPN, LCSC]}
+  Q328: {at: [184.15, 132.08], show: [Spec, MPN, LCSC, Reference]}
+  TP330: {at: [132.08, 203.2], show: [Reference, Spec]}
+# Sheet notes (SCHEMATIC_GUIDE 3.6, best practices B11-B14), added LAST as `text` ops (out/sch/12_pack_a2/notes_ops.py).
+# Same blocks and anchors as sheet 11 (twin); text adapted to A2 and the twin differences.
+# LM7 = lm74700-q1.pdf (state/datasheets/lm74700-q1.md), LM8 = lm7480-q1.pdf (lm7480.md), NT = ntmfs5c670nl.md; [calc] = arithmetic here.
+notes:
+  - at: [25.4, 72.39]
+    lines:
+      - "J321 Mini-Fit Jr 4 ckt, face (MF-RA p.1):"
+      - "top row 4 3, bottom row 2 1; 1 = pack -, 3 = pack +"
+      - "(one column); 2 / 4 loop circuits, NOT USED (no-connect)."
+      - "Pack A2: LF-H 57.6 Wh, two 18 AWG leads (D-044); its"
+      - "10 k NTC goes to J102 (sheet 09), not to this header."
+      - "Plug: 5557 dual-row 4 ckt receptacle (MF-RA note 5),"
+      - "HCS 45750 terminals: 1 = pack - lead, 3 = pack + lead."
+      - "No GND PWR_FLAG here: the one GND flag is at J301.1 (sheet 11)."
+  - at: [130.81, 30.48]
+    lines:
+      - "FALLBACK B link across the Dd pair, NOT FITTED"
+  - at: [25.4, 104.14]
+    lines:
+      - "CHARGE PATH A2 like TI LM74800-Q1 Fig. 10-1 (LM8 p.19), common drain:"
+      - "CHG_BUS -> R337 shunt -> Q327 (TI Q1, DGATE ideal diode) -> A2_DC_MID"
+      - "-> Q328 (TI Q2, HGATE switch) -> PK_A2. EN/UVLO = A2_CHG_EN (sheet 09)."
+      - "Drawn left to right; its output joins the pack node by the PK_A2 label."
+  - at: [269.24, 73.66]
+    lines:
+      - "DISCHARGE PAIR Dd-a / Dd-b, each like TI LM74700-Q1"
+      - "Fig. 10-1 (LM7 p.16): FET source = ANODE (PK_A2),"
+      - "drain = CATHODE (BAT_BANK), GATE direct (p.23)."
+      - "Two in parallel; each blocks BAT_BANK -> PK_A2."
+      - "EN from PK_A2 through its own 10 k (D-048, p.3)."
+      - "TP328 / TP329 to GND stop the gate drive only: that"
+      - "FET's body diode still conducts (LM7 p.15). One pad at"
+      - "a time (the other FET carries the load). NEVER clip both"
+      - "above 2 A: two body diodes at 7 A = 5.2 to 5.5 W, far"
+      - "past 175 C (note 9; test T13-A2 in out/BRINGUP.md)."
+  - at: [308.61, 50.8]
+    lines:
+      - "to sheet 15 (D301, R501 / U501); same bus on sheets 11, 13, 14"
+  - at: [25.4, 167.64]
+    lines:
+      - "R337 KELVIN: CHG_BUS pad -> U502 SENSE2+,"
+      - "A2_CHG_IN pad -> SENSE2- (sheet 15), from"
+      - "the inner pad edges, routed as a pair."
+  - at: [205.74, 154.94]
+    lines:
+      - "= the pack node PK_A2 (top band)."
+      - "LOCAL label: PK_A2 stays on this"
+      - "sheet. Sheet 11's PK_A1 is global:"
+      - "it also feeds DNP JP103 (sheet 10)."
+  - at: [177.8, 185.42]
+    lines:
+      - "pin 13 RTN pad floating, NOT GND (p.3, p.32)"
+  - at: [101.6, 187.96]
+    lines:
+      - "OV (5) to GND: the OV cut is U105"
+  - at: [25.4, 210.82]
+    wrap: 185
+    title: "NOTES, sheet 12: pack A2 port (block B3; D-029, D-044, D-048, D-050). TWIN of sheet 11 (references + 20, same positions); the three intended differences are in note 11. Source: state/intent/B03_hub.yaml. LM7 = lm74700-q1.pdf (state/datasheets/lm74700-q1.md), LM8 = lm7480-q1.pdf (lm7480.md), NT = ntmfs5c670nl.md; [calc] = arithmetic from the drawn values."
+    paras:
+      - "1. PURPOSE. Pack A2 plugs into J321. Its + lead goes through the field fuse F321 to the pack node PK_A2, which carries the crowbar D326. PK_A2 feeds the bank bus BAT_BANK through two ideal diodes in parallel (Dd-a Q325 / U322, Dd-b Q326 / U323) and is charged from the charger rail CHG_BUS through its own shunt R337 and the back-to-back charge pair Q327 / Q328 (U324). No pack can charge another (D-026): a pack node is fed only by its own charge path and leaves only through its Dd pair. Nothing here needs the Pi or firmware. Voltages: pack A2 is 4S LiFePO4, so PK_A2 and BAT_BANK run 9.2 to 14.6 V (SPEC). CHG_BUS is the charger output behind the OV barrier U105 (sheet 10): 13.5 V hold / 14.2 V absorb, cut by U105 at 15.98 to 17.02 V, dead at night. Every part here is rated for the 26.0 V pack TVS clamp."
+      - "2. REFERENCE CIRCUITS. Dd = LM7 Figure 10-1 (p.16): MOSFET source = ANODE, drain = CATHODE, GATE short and direct (p.23), C(VCAP) from VCAP to ANODE, CIN on ANODE (C329 here), COUT on CATHODE (C330). U322 / U323 pins, DBV Table 5-1 (p.3): 1 VCAP, 2 GND, 3 EN, 4 CATHODE, 5 GATE, 6 ANODE. Dc = LM8 Figure 10-1 (p.19), common drain, as U105 (sheet 10) and U304 (sheet 11): A = A2_CHG_IN (Q327 S), C / VS / VSNS / SW on the middle node A2_DC_MID, OUT = PK_A2 (Q328 S), CAP to VS (C328), VS to GND (C332), A to GND (C331). U324 pins (Table 6-1 p.3): 1 DGATE, 2 A, 3 VSNS, 4 SW, 5 OV, 6 EN/UVLO, 7 GND, 8 HGATE, 9 OUT, 10 VS, 11 CAP, 12 C, 13 RTN. Differences from TI, each from the intent: no TVS at the pairs (D326 on the pack node, D107 on CHG_BUS on sheet 10); no CdVdT on HGATE (the load is a battery, lm7480.md 4); VSNS / SW tied to VS ('short them together and connect to VS', p.3); OV tied to GND (no OV ladder: the OV cut is U105 upstream; the tie-off is our reading, TI gives none, lm7480.md 9); EN/UVLO driven by the A2 temperature window instead of a controller pin."
+      - "3. CAPACITORS against the datasheet minimums. C326 / C327 0.47 uF 50 V: VCAP to ANODE >= 0.1 uF and >= 10 x Ciss = 14 nF (Ciss 1400 pF, NT p.2; LM7 p.5, p.17). C329 0.22 uF on PK_A2: Dd ANODE >= 22 nF (LM7 p.5) and LM74800 OUT >= 0.1 uF (LM8 p.23). C330 0.1 uF on BAT_BANK: CATHODE >= 0.1 uF (LM7 p.5). C331 0.1 uF on A2_CHG_IN: A >= 0.1 uF (LM8 p.4, p.23). C332 0.1 uF VS to GND (p.3). C328 0.1 uF CAP to VS: >= 0.1 uF and >= 10 x (Ciss Q327 + Ciss Q328) = 28 nF (p.23). Values are nominal and NOT proven to meet these minimums: a 0.1 uF +/-10 % part can be 0.09 uF before temperature and DC bias (GCJ DC-bias data not on file), so C328 / C330 / C331 / C332 are an OPEN design item, as their sheet 11 twins (0.22 uF parts, or a bench C-V check at 14.6 V and 70 C); C326 / C327 are standard termination (no 0.47 uF 50 V soft-termination part at JLC, intent flex OPEN V6g)."
+      - "4. POWER-UP, NO PI. Pack plugged in: PK_A2 rises; R334 / R335 put EN at PK_A2 minus 3 uA x 10 k = 30 mV (50 mV at the 5 uA maximum, LM7 p.6); ANODE above POR 3.9 V max starts each charge pump and the gate drive follows after T = 75 us + C(VCAP) x 6.6 V / 300 uA = 10.4 ms with 0.47 uF (formula p.13) [calc]; until then the body diodes carry the load (VSD 1.2 V max, NT p.2). EN floating would mean off (3 uA internal sink, p.15): each Dd has its own resistor, so one open part cannot switch both off. Charge path: U324 is on only while A2_CHG_EN is above V(UVLOR) 1.267 V max (LM8 p.5), i.e. while CHG_REGN is up (pull-up R178 100 k, sheet 09) and U102 finds pack A2 inside its window (about 0 to 45 C: the same thresholds as A1, from the shared string on sheet 08; sheet 09 notes). At night, with no PV, with the charger off or the pack outside its window, A2_CHG_EN is under V(ENF) 0.3 V: both gates off, the body diodes oppose, no charge and no back-feed (lm7480.md 3, p.16, p.17). With no Pi the charger's own ceiling is 2.30 A for all packs together: ICHG_A_EN and the dock lines P1 / P2_CHG_EN are held low by 2.7 k pull-downs (R180 sheet 07, R429 / R459 sheet 13 / 14; PLAN exception 11). OPEN: A2_CHG_EN is released for 5 to 17 ms at each REGN start before U102 pulls it low (sheet 09 note 6); the LM74800 EN-to-gate time is not on file (lm7480.md 9), so whether U324 turns on in that window is not shown (design item: an RC on A2_CHG_EN, or a scope capture of HGATE at REGN start, settles it)."
+      - "5. DIRECTION OF EACH FET. Q325 / Q326 source on PK_A2, drain on BAT_BANK: the body diode conducts pack to bank only; U322 / U323 turn the FET off when BAT_BANK rises over PK_A2 (-11 mV typ, 0.45 us, LM7 p.6, p.7). Q327 source on A2_CHG_IN, drain on the middle node: body diode CHG_BUS side to middle. Q328 drain on the middle node, source on PK_A2: body diode PK_A2 to middle. With U324 on, current flows CHG_BUS to PK_A2 only (DGATE ideal diode blocks the reverse, LM8 p.14)."
+  - at: [254.0, 129.54]
+    wrap: 118
+    paras:
+      - "6. CURRENT, LOSS AND TEMPERATURE. Discharge at 7 A (pack limit, D-018): the Dd pair, both working, 140 mW typ / 203 mW worst, Tj 76 C in 70 C air; one gate drive open, the other FET alone 424 mW, 95 C (calcs/pack_isolation_a2.md 6.2; 60 K/W ASSUMED: NT's 41 K/W needs 650 mm2 of 2 oz copper per FET, p.1 note 2). F321 0.37 to 0.48 W at 7 A (7.59 mohm cold, calcs/battery_side.md 5). Charge: firmware holds each A path at 3.00 A (calcs/charge_sense.md 4): Q327 / Q328 0.09 W each. NO PI: 2.30 A max in all (the enable lines are held low by 2.7 k pull-downs, note 4; PLAN exception 11, D-068): 0.05 W each [calc]. HUNG PI with ICHG_A_EN or a dock line latched high: 6.17 A or 7.64 A can enter this path for at most about 5 s, until the watchdog resets the Pi (exception 11, owner-accepted D-078). The rows below use 7.64 A as a steady-state bound: Q327 / Q328 each 7.64^2 x 6.1 mohm x 1.7 (hot, NT p.3) = 0.61 W [calc], Tj about 106 to 110 C at 70 C air on the same 60 K/W (lm7480.md 6, 8 A row). R337: 0.29 W at 7.64 A [calc] = 10 % of 3 W at 70 C (WSLP p.1); 61 mW at 3.5 A. U324 397 uA typ at 12 V (LM8 p.5) only with EN high; U322 / U323 80 uA typ / 130 uA max each (LM7 p.6)."
+      - "7. CROWBAR AND FUSE (D-029 item 3). D326 SMDJ16A, unidirectional, cathode PK_A2, anode GND: stand-off 16.0 V against the 14.6 V full pack, breakdown 17.8 to 19.7 V, 26.0 V clamp at 115.4 A, 2 uA leakage at 16 V (tvs_bat_smdj16a.md p.2). A pack plugged in reversed forward-biases it; it carries the fault (300 A 8.3 ms forward surge, p.1) until F321 opens (about 0.7 to 1.1 ms in calcs/reversed_pack_v6.md 3) or the pack's own protection cuts off. F321 Littelfuse 0891010.NXS 10 A, 58 V DC, 1000 A interrupting (LPM p.1) in a Keystone 3557-2 holder, hand-fitted, field replaceable; 10 A against SPEC's 15 A is the owner's call (D-012). PLAN exception 5: a reversed pack blows F321 and may damage Q327 / Q328, U324, the charger's sense pins or U502 (firmware then runs at 2.80 A); the branch through R337 / U324 has not been re-derived since the back-to-back pair (D-050): OPEN design item (as sheet 11)."
+      - "8. KELVIN SHUNT R337. WSLP25125L000FEA 5 mohm 1 %, charge current only (the path is one way). U502 PAC1954 (sheet 15) SENSE2+ from the CHG_BUS pad, SENSE2- from the A2_CHG_IN pad (U502 pins 13 / 14, pac1954.md 2), taps from the inner pad edges, routed as a differential pair (pac1954.md 9, p.22). 17.5 mV at 3.5 A, 38 mV at 7.64 A [calc]: 18 % / 38 % of the 100 mV range. The reading includes load current drawn out of PK_A2 while the charger lifts it, so it is an upper bound on the pack's charge current (charge_sense.md 8)."
+      - "9. TEST POINTS (expected values). TP327 PK_A2: the pack voltage minus the F321 drop (53 to 68 mV at 7 A), up to 14.6 V full. TP328 / TP329: PK_A2 minus 30 to 50 mV. Clipping one to GND stops that controller's gate drive only: its FET's body diode still conducts forward (LM7 p.15) and the other FET carries the load (61 mV, 424 mW at 7 A, note 6). NEVER clip TP328 and TP329 together above 2 A: two body diodes would carry the pack current (7 A x 0.75 to 0.79 V = 5.2 to 5.5 W, far past 175 C on 60 K/W, calcs/pack_isolation_a2.md 2.1). Test T13-A2 (out/BRINGUP.md, T13 on this port) uses a current-limited supply. TP330 A2_CHG_EN: about CHG_REGN less 0.1 V (4.7 to 5.1 V) with the charger running and pack A2 in its window, under 0.3 V otherwise; clip to GND = A2 charge path off both ways. No pad on GND, A2_DC_MID or the gates: use the C329 GND pad for the probe return, the C332 pad for the middle node and the Q327 / Q328 gate pads (10 to 13 V / 10 to 14.5 V above source when on, LM8 p.6)."
+      - "10. FALLBACK, NOT FITTED (DNP). JP322 CSS2H-2512R-1L00F 1 mohm 5 W strip across the Dd pair, PK_A2 to BAT_BANK: level B of calcs/pack_isolation_a2.md 4.2 (with JP104 on sheet 10, the other pack cells' links and the EN resistors removed). Level 0 (as built) leaves it open. HAZARD: fitted, JP322 ties PK_A2 straight to BAT_BANK, so a pack at another voltage drives current into or out of A2 limited only by the fuses and the packs' own protection. Fit it only under level B, with the pack voltages matched first. Level A (JP103, sheet 10) reaches pack A1 only."
+      - "11. LABELS, RAILS, NO-CONNECT, TWIN DIFFERENCES. Global: A2_CHG_IN to sheet 15 (U502 SENSE2-), A2_CHG_EN in from sheets 07 / 09 (U102 / R178 on 09; R186 to the Q113 gate on 07); the page numbers beside a global label are KiCad's cross-reference. Rails: GND, BAT_BANK (flag at R501, sheet 15), CHG_BUS (flag at Q109, sheet 10). Two local flags mark where power enters a net with a power-input pin: PK_A2 at F321.2 (U322 / U323 ANODE) and A2_DC_MID at the Q327 drain (U324 VS); neither is in the sheet plan's list of flagged nets (as sheet 11; the plan's owner is to add them). NO-CONNECT: J321.2 / J321.4 loop circuits, not used (intent nc: no terminal needed in the plug). U324.13 RTN exposed pad: 'Leave exposed pad floating. Do Not connect to GND plane.' (lm7480.md 2, p.3, p.32): isolated copper island, no vias. TWIN of sheet 11, three intended differences from the intent: (a) PK_A2 is a LOCAL net: the pack node and the charge-path output are joined by two local PK_A2 labels where sheet 11 has PK_A1 global labels, because PK_A1 also reaches the DNP fallback-A link JP103 on sheet 10 and A2 has none; (b) no GND PWR_FLAG here: the one GND flag is at J301.1 on sheet 11; (c) A2's enable and sense run to U102 / R178 (sheet 09) and U502 channel 2. Everything else is sheet 11 with references + 20."
+      - "12. PARTS. Q325 to Q328 NTMFS5C670NLT1G (60 V = 43 % of the 26.0 V clamp, VGS +/-20 V vs 14.5 V max drive, NT p.1; not AEC-Q101), drawn with KiCad's SO-8FL N-MOSFET glyph (NTMFS016N06CT1G symbol, same pins 1-3 S, 4 G, 5 D). U322 / U323 LM74700QDBVRQ1, U324 LM74800QDRRRQ1, AEC-Q100 grade 1. Ceramics 50 V X7R: 14.6 V in service (29 %), 52 % at the 26.0 V clamp level. J321 Molex 39-30-1040 (same part and footprint CONN-TH_39301040 as J301), hand-fitted; numbering as checked for J301 on 9 Dec against the MF-RA p.1 5569-04A2 view: seen into the face, circuit 1 is bottom right and 3 is above it. The 4 circuit receptacle part number is not on file."
