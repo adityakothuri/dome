@@ -139,6 +139,10 @@ def tlv7022_od():
     s = s.replace('"Footprint" "TLV7022_OD"', '"Footprint" "copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR"')
     s, n = re.subn(r'\(pin output line(\s*\(at[^\n]*\n(?:.*\n){0,3}?\s*\(name "OUT[AB]")', r'(pin open_collector line\1', s)
     assert n == 2, n
+    # 9 Dec 2026 (critic 2026-12-08_sch_08_charger_ts_a1_r1 L4): the import types the four comparator inputs passive;
+    # tlv7022.txt lines 264-267 (p.4) type INA-, INA+, INB-, INB+ "I". Typed input so ERC flags a floating input.
+    s, n = re.subn(r'\(pin passive line(\s*\(at[^\n]*\n(?:.*\n){0,3}?\s*\(name "IN[AB][-+]")', r'(pin input line\1', s)
+    assert n == 4, n
     return s
 
 
@@ -178,11 +182,12 @@ def main():
     od = {p["num"]: (p["name"], p["type"]) for p in K.symbol("dome-a-local:TLV7022_OD")["pins"]}
     src2 = {p["num"]: (p["name"], p["type"]) for p in K.symbol("copper-lcsc:TLV7022DDFR_C2862588")["pins"]}
     assert {n: v[0] for n, v in od.items()} == {n: v[0] for n, v in src2.items()}
+    assert all(od[n][1] == "input" for n in ("2", "3", "5", "6")), od
     assert od["1"][1] == od["7"][1] == "open_collector" and K.symbol("dome-a-local:TLV7022_OD")["units"] == 2
     fet = {p["num"]: p["name"] for p in K.symbol("dome-a-local:BSC070N10LS5")["pins"]}
     assert fet == {"1": "S", "2": "S", "3": "S", "4": "G", "5": "D", "6": "D", "7": "D", "8": "D"}, fet
     assert fet == {p["num"]: p["name"] for p in K.symbol("Transistor_FET:IRF8721PBF-1")["pins"]}
-    print("dome-a-local.kicad_sym written: BTG7016A-1EPW, LM74800_DRR, BQ25756_3U (37 pins = source), C_Polarized_PN (1 P, 2 N), BAS21_AK (1 A, 3 K), TLV7022_OD (2 units, OUTA/OUTB open_collector), BSC070N10LS5 (1-3 S, 4 G, 5-8 D)")
+    print("dome-a-local.kicad_sym written: BTG7016A-1EPW, LM74800_DRR, BQ25756_3U (37 pins = source), C_Polarized_PN (1 P, 2 N), BAS21_AK (1 A, 3 K), TLV7022_OD (2 units, OUTA/OUTB open_collector, inputs input), BSC070N10LS5 (1-3 S, 4 G, 5-8 D)")
 
 
 if __name__ == "__main__":
