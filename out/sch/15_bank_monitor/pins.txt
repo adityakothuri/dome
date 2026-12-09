@@ -4,3 +4,5 @@ U502 PAC1954 (pac1954.md 2, Table 3-1 p.17): 1 SLOW GND = SLOW/ALERT1 | 2 VDD PI
 U465 ADS1115 (ads1115.md 2, Table 4-1 p.3): 1 ADDR GND | 2 ALERT/RDY NC | 3 GND | 4 AIN0 P1_NTC_ADC | 5 AIN1 P2_NTC_ADC | 6 AIN2 SL_IMON | 7 AIN3 PI_3V3 | 8 VDD PI_3V3 | 9 SDA | 10 SCL  -> MATCH (10/10)
 Note: ads1115.md 2 'Planned connection' column is stale (AIN2 'GND (spare)', +3V3_AON): the pin NAMES/NUMBERS match; the nets follow the intent (V6, D-029). RISKS sheet 15 item.
 Pin types (library): U502.15 GPIO bidirectional -> ERC pin_to_pin warning with the GND PWR_FLAG (RISKS sheet 15).
+
+Round 2 (9 Dec 2026): netlist IDENTICAL to round 1 (no part / net change); Copper sch_read pins U502 re-read: 17/17 same nets and names as above (pin 15 GPIO bidirectional, alternate ~ALERT2).
