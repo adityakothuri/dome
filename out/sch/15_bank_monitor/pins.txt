@@ -1,0 +1,6 @@
+Sheet 15_bank_monitor round 1 (9 Dec 2026): Copper sch_read(query='pins') vs state/datasheets/<part>.md. Symbol pin number / name / net (drawn) vs datasheet pin table.
+U501 INA237 (ina237.md 2, Table 5-1 p.3): 1 A1 GND = A1 | 2 A0 GND = A0 | 3 ~Alert NC = ALERT | 4 SDA I2C_A_SDA = SDA | 5 SCL I2C_A_SCL = SCL | 6 VS PI_3V3 = VS | 7 GND GND = GND | 8 Vbus BAT_BANK = VBUS | 9 Vin- HUB_INN = IN- | 10 Vin+ HUB_INP = IN+  -> MATCH (10/10)
+U502 PAC1954 (pac1954.md 2, Table 3-1 p.17): 1 SLOW GND = SLOW/ALERT1 | 2 VDD PI_3V3 = VDD | 3 GND = GND | 4 SCL = SCL | 5 SDA = SDA | 6 ADDRSEL GND = ADDRSEL | 7 SENSE3- P1_CHG_IN | 8 SENSE3+ CHG_BUS | 9 SENSE4- P2_CHG_IN | 10 SENSE4+ CHG_BUS | 11 SENSE1+ CHG_BUS | 12 SENSE1- A1_CHG_IN | 13 SENSE2+ CHG_BUS | 14 SENSE2- A2_CHG_IN | 15 GPIO GND = GPIO/ALERT2 | 16 ~PWRDN PI_3V3 = PWRDN | 17 EP GND = EP  -> MATCH (17/17)
+U465 ADS1115 (ads1115.md 2, Table 4-1 p.3): 1 ADDR GND | 2 ALERT/RDY NC | 3 GND | 4 AIN0 P1_NTC_ADC | 5 AIN1 P2_NTC_ADC | 6 AIN2 SL_IMON | 7 AIN3 PI_3V3 | 8 VDD PI_3V3 | 9 SDA | 10 SCL  -> MATCH (10/10)
+Note: ads1115.md 2 'Planned connection' column is stale (AIN2 'GND (spare)', +3V3_AON): the pin NAMES/NUMBERS match; the nets follow the intent (V6, D-029). RISKS sheet 15 item.
+Pin types (library): U502.15 GPIO bidirectional -> ERC pin_to_pin warning with the GND PWR_FLAG (RISKS sheet 15).

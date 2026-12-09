@@ -1,0 +1,246 @@
+# Placement table, sheet 15_bank_monitor (B3 / B4: battery bank bus BAT_BANK, bus TVS D301, bank shunt R501 -> VBAT_SYS,
+# bank monitor U501 INA237, charge-current monitor U502 PAC1954, wing-NTC / Starlink-IMON ADC U465 ADS1115). Round 1, 9 Dec 2026.
+# A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection: state/intent/B03_hub.yaml (D301, TP302, TP305,
+# R501, U501, R502, R503, C501, C502, TP501, U502, C507) and B04_ports.yaml (U465, C469). Pins: ina237.md 2 (Table 5-1 p.3),
+# pac1954.md 2 (Table 3-1 p.17), ads1115.md 2 (Table 4-1 p.3), tvs_bat_smdj16a.md 2 (K band / A), css2h-2512r-1l00f.md 2.
+#   top band (y 25-90)   BANK BUS AND SHUNT like TI INA237 Fig. 8-2 / Fig. 8-1 (ina237.pdf p.32): BAT_BANK in from the left
+#                        (sheets 11-14) -> D301 TVS, TP302, TP305 (GND post), PWR_FLAG -> R501 drawn VERTICAL as RSHUNT in
+#                        Fig. 8-2 (supply on top, load below) -> VBAT_SYS (PWR_FLAG, TP501) out; Kelvin taps from the R501 pins
+#                        through R502 / R503 (RFILTER) with C501 (CFILTER) to IN+ / IN-; VBUS from the bus; VS = PI_3V3 + C502;
+#                        A1 / A0 to GND (0x40); I2C right.
+#   centre (y 110-172)   U502 PAC1954 like Microchip Fig. 4-1 (pac195x.pdf p.21): the four Kelvin pairs on the left (SENSEn+ =
+#                        CHG_BUS symbol, SENSEn- = global label from its shunt sheet), VDD + C507 top, I2C / PWRDN / SLOW /
+#                        GPIO / ADDRSEL right, GND + EP bottom.
+#   right  (x 215-300)   U465 ADS1115 like TI Fig. 9-1 (ads1115.pdf p.28): AIN0 / AIN1 / AIN2 inputs from the left as global
+#                        labels, AIN3 = PI_3V3, VDD + C469 top, ADDR GND, I2C right, ALERT/RDY open.
+#   notes  bottom y 180-285 (left column) and x 262 y 180-250 (right column, clear of the title block).
+# Pin coordinates: out/sch/15_bank_monitor/pinpos.py LIB_ID X Y ROT [MIRROR]. 2-pin parts: rot 0 vertical, pin 1 on top;
+# rot 90 horizontal, pin 1 left. D301 Device:D_Zener rot 270: K (1) top on the bus, A (2) below. TestPoint rot 0: body above.
+parts:
+  D301: {at: [50.8, 45.72], rot: 270}           # K (50.8, 41.91) BAT_BANK, A (50.8, 49.53) GND
+  TP302: {at: [63.5, 38.1], rot: 0}             # on BAT_BANK bus
+  TP305: {at: [63.5, 53.34], rot: 0}            # GND post beside the bus TP
+  R501: {at: [96.52, 59.69], rot: 0}            # 1 top (96.52, 55.88) BAT_BANK, 2 bottom (96.52, 63.5) VBAT_SYS
+  R502: {at: [106.68, 55.88], rot: 90}          # 1 left 102.87 BAT_BANK (Kelvin +), 2 right 110.49 HUB_INP
+  R503: {at: [106.68, 63.5], rot: 90}           # 1 left 102.87 VBAT_SYS (Kelvin -), 2 right 110.49 HUB_INN
+  C501: {at: [132.08, 59.69], rot: 0}           # 1 top 55.88 HUB_INP, 2 bottom 63.5 HUB_INN
+  U501: {at: [165.1, 53.34], rot: 0}            # VS (165.1, 40.64), GND (165.1, 66.04), VBUS (154.94, 45.72), IN+ (154.94, 55.88), IN- (154.94, 58.42)
+  C502: {at: [180.34, 39.37], rot: 0}           # 1 top 35.56 PI_3V3, 2 bottom 43.18 GND
+  TP501: {at: [121.92, 83.82], rot: 0}          # on VBAT_SYS
+  U502: {at: [165.1, 144.78], rot: 0}           # SENSE pins left x 152.4; VDD (165.1, 124.46); GND / EP bottom 165.1; right x 177.8
+  C507: {at: [177.8, 120.65], rot: 0}           # 1 top 116.84 PI_3V3, 2 bottom 124.46 GND
+  U465: {at: [271.78, 144.78], rot: 0}          # AIN left x 261.62; VDD (271.78, 132.08); GND (271.78, 154.94); right x 281.94
+  C469: {at: [289.56, 130.81], rot: 0}          # 1 top 127 PI_3V3, 2 bottom 134.62 GND
+pwr_flags:
+  BAT_BANK: "R501.1 / D301: the bank bus fed by the discharge pairs of sheets 11 to 14 (sheet_assignment pwr_flag_needed)"
+  VBAT_SYS: "R501.2: the system rail leaves the bank shunt (sheet_assignment pwr_flag_needed)"
+patch:
+  flag:
+    BAT_BANK: {ref: "#FLG1501", at: [83.82, 38.1]}
+    VBAT_SYS: {ref: "#FLG1502", at: [106.68, 83.82]}
+  spec:
+    D301: "TVS 16 V unidirectional, SMC"
+    TP302: "BAT_BANK"
+    TP305: "GND post (scope / meter)"
+    TP501: "VBAT_SYS"
+    R501: "1 mohm 1% 5 W 2512, Kelvin"
+    U465: "16-bit ADC, 4 inputs, 0x48"
+  rating:
+    D301: "VRWM 16.0 V, VC 26.0 V at 115.4 A, 3 kW 10/1000 us (p.1, p.2)"
+    R501: "5 W at 70 C terminal (css2h p.1)"
+  draw:
+    nets: [GND, BAT_BANK, VBAT_SYS, CHG_BUS, PI_3V3, HUB_INP, HUB_INN, A1_CHG_IN, A2_CHG_IN, P1_CHG_IN, P2_CHG_IN,
+           I2C_A_SCL, I2C_A_SDA, P1_NTC_ADC, P2_NTC_ADC, SL_IMON]
+    symbols:
+      - {ref: "#PWR1501", lib_id: "power:VCC", value: BAT_BANK, at: [33.02, 38.1]}   # bank bus in from sheets 11-14
+      - {ref: "#PWR1502", lib_id: "power:GND", value: GND, at: [50.8, 55.88]}        # D301 A, TP305
+      - {ref: "#PWR1503", lib_id: "power:VCC", value: VBAT_SYS, at: [147.32, 83.82]} # system rail out
+      - {ref: "#PWR1504", lib_id: "power:VCC", value: PI_3V3, at: [165.1, 30.48]}    # U501 VS
+      - {ref: "#PWR1505", lib_id: "power:GND", value: GND, at: [190.5, 43.18]}       # C502, U501 A1 / A0
+      - {ref: "#PWR1506", lib_id: "power:GND", value: GND, at: [165.1, 71.12]}       # U501 GND
+      - {ref: "#PWR1507", lib_id: "power:VCC", value: CHG_BUS, at: [106.68, 132.08]} # SENSE1+ (R317 Kelvin +)
+      - {ref: "#PWR1508", lib_id: "power:VCC", value: CHG_BUS, at: [106.68, 139.7]}  # SENSE2+ (R337)
+      - {ref: "#PWR1509", lib_id: "power:VCC", value: CHG_BUS, at: [106.68, 147.32]} # SENSE3+ (R423)
+      - {ref: "#PWR1510", lib_id: "power:VCC", value: CHG_BUS, at: [106.68, 154.94]} # SENSE4+ (R453)
+      - {ref: "#PWR1511", lib_id: "power:VCC", value: PI_3V3, at: [165.1, 111.76]}   # U502 VDD
+      - {ref: "#PWR1512", lib_id: "power:GND", value: GND, at: [177.8, 127.0]}       # C507
+      - {ref: "#PWR1513", lib_id: "power:VCC", value: PI_3V3, at: [190.5, 144.78]}   # U502 PWRDN
+      - {ref: "#PWR1514", lib_id: "power:GND", value: GND, at: [182.88, 157.48]}     # U502 SLOW, GPIO, ADDRSEL
+      - {ref: "#PWR1515", lib_id: "power:GND", value: GND, at: [165.1, 170.18]}      # U502 GND, EP
+      - {ref: "#PWR1516", lib_id: "power:VCC", value: PI_3V3, at: [220.98, 149.86]}  # U465 AIN3
+      - {ref: "#PWR1517", lib_id: "power:VCC", value: PI_3V3, at: [271.78, 121.92]}  # U465 VDD
+      - {ref: "#PWR1518", lib_id: "power:GND", value: GND, at: [289.56, 137.16]}     # C469
+      - {ref: "#PWR1519", lib_id: "power:GND", value: GND, at: [287.02, 152.4]}      # U465 ADDR
+      - {ref: "#PWR1520", lib_id: "power:GND", value: GND, at: [271.78, 157.48]}     # U465 GND
+    wires:
+      # BAT_BANK bus: symbol -> D301 K -> TP302 -> flag -> R501 column; VBUS run along the bus to U501 pin 8
+      - [[33.02, 38.1], [50.8, 38.1]]
+      - [[50.8, 38.1], "D301.1"]
+      - [[50.8, 38.1], "TP302.1"]
+      - ["TP302.1", [83.82, 38.1]]
+      - [[83.82, 38.1], [96.52, 38.1]]
+      - [[96.52, 38.1], "R501.1"]
+      - [[96.52, 38.1], [149.86, 38.1]]
+      - [[149.86, 38.1], [149.86, 45.72], "U501.8"]
+      # Kelvin + from the R501 BAT_BANK pin: R502 -> HUB_INP -> C501 -> IN+ (pin 10)
+      - ["R501.1", "R502.1"]
+      - ["R502.2", "C501.1"]
+      - ["C501.1", "U501.10"]
+      # Kelvin - from the R501 VBAT_SYS pin: R503 -> HUB_INN -> C501 -> IN- (pin 9)
+      - ["R501.2", "R503.1"]
+      - ["R503.2", "C501.2"]
+      - ["C501.2", [152.4, 63.5], [152.4, 58.42], "U501.9"]
+      # VBAT_SYS out: R501.2 down -> flag -> TP501 -> rail symbol
+      - ["R501.2", [96.52, 83.82]]
+      - [[96.52, 83.82], [106.68, 83.82]]
+      - [[106.68, 83.82], "TP501.1"]
+      - ["TP501.1", [147.32, 83.82]]
+      # D301 A -> GND, TP305 ground post
+      - ["D301.2", [50.8, 53.34]]
+      - [[50.8, 53.34], [50.8, 55.88]]
+      - [[50.8, 53.34], "TP305.1"]
+      # U501 VS: PI_3V3 + C502; A1 / A0 to GND with C502
+      - ["U501.6", [165.1, 35.56]]
+      - [[165.1, 35.56], [165.1, 30.48]]
+      - [[165.1, 35.56], "C502.1"]
+      - ["C502.2", [190.5, 43.18]]
+      - ["C502.2", [180.34, 45.72]]
+      - ["U501.1", [180.34, 45.72]]
+      - [[180.34, 45.72], [180.34, 48.26]]
+      - ["U501.2", [180.34, 48.26]]
+      - ["U501.7", [165.1, 71.12]]
+      # U501 I2C
+      - ["U501.4", [180.34, 53.34]]
+      - ["U501.5", [180.34, 55.88]]
+      # U502 Kelvin pairs: SENSEn+ to a CHG_BUS symbol, SENSEn- to its global label
+      - ["U502.11", [106.68, 132.08]]
+      - ["U502.12", [139.7, 134.62]]
+      - ["U502.13", [106.68, 139.7]]
+      - ["U502.14", [139.7, 142.24]]
+      - ["U502.8", [106.68, 147.32]]
+      - ["U502.7", [139.7, 149.86]]
+      - ["U502.10", [106.68, 154.94]]
+      - ["U502.9", [139.7, 157.48]]
+      # U502 VDD + C507, PWRDN
+      - ["U502.2", [165.1, 116.84]]
+      - [[165.1, 116.84], [165.1, 111.76]]
+      - [[165.1, 116.84], "C507.1"]
+      - ["C507.2", [177.8, 127.0]]
+      - ["U502.16", [190.5, 144.78]]
+      # U502 SLOW / GPIO / ADDRSEL to GND; GND + EP
+      - ["U502.1", [182.88, 147.32]]
+      - [[182.88, 147.32], [182.88, 149.86]]
+      - ["U502.15", [182.88, 149.86]]
+      - [[182.88, 149.86], [182.88, 154.94]]
+      - ["U502.6", [182.88, 154.94]]
+      - [[182.88, 154.94], [182.88, 157.48]]
+      - ["U502.3", [165.1, 167.64]]
+      - [[165.1, 167.64], [165.1, 170.18]]
+      - ["U502.17", [167.64, 167.64], [165.1, 167.64]]
+      # U502 I2C
+      - ["U502.4", [182.88, 134.62]]
+      - ["U502.5", [182.88, 137.16]]
+      # U465 inputs
+      - ["U465.4", [248.92, 142.24]]
+      - ["U465.5", [248.92, 144.78]]
+      - ["U465.6", [248.92, 147.32]]
+      - ["U465.7", [220.98, 149.86]]
+      # U465 VDD + C469, ADDR, GND
+      - ["U465.8", [271.78, 127.0]]
+      - [[271.78, 127.0], [271.78, 121.92]]
+      - [[271.78, 127.0], "C469.1"]
+      - ["C469.2", [289.56, 137.16]]
+      - ["U465.1", [287.02, 149.86], [287.02, 152.4]]
+      - ["U465.3", [271.78, 157.48]]
+      # U465 I2C
+      - ["U465.10", [287.02, 144.78]]
+      - ["U465.9", [287.02, 147.32]]
+    labels:
+      - {net: HUB_INP, at: [119.38, 55.88]}
+      - {net: HUB_INN, at: [119.38, 63.5]}
+      - {net: I2C_A_SDA, at: [180.34, 53.34], kind: global}
+      - {net: I2C_A_SCL, at: [180.34, 55.88], kind: global}
+      - {net: A1_CHG_IN, at: [139.7, 134.62], kind: global, rot: 180}
+      - {net: A2_CHG_IN, at: [139.7, 142.24], kind: global, rot: 180}
+      - {net: P1_CHG_IN, at: [139.7, 149.86], kind: global, rot: 180}
+      - {net: P2_CHG_IN, at: [139.7, 157.48], kind: global, rot: 180}
+      - {net: I2C_A_SCL, at: [182.88, 134.62], kind: global}
+      - {net: I2C_A_SDA, at: [182.88, 137.16], kind: global}
+      - {net: P1_NTC_ADC, at: [248.92, 142.24], kind: global, rot: 180}
+      - {net: P2_NTC_ADC, at: [248.92, 144.78], kind: global, rot: 180}
+      - {net: SL_IMON, at: [248.92, 147.32], kind: global, rot: 180}
+      - {net: I2C_A_SCL, at: [287.02, 144.78], kind: global}
+      - {net: I2C_A_SDA, at: [287.02, 147.32], kind: global}
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified unless justify: right).
+fields:
+  D301: {at: [48.26, 44.45], justify: right, show: [Reference, Spec, MPN, LCSC]}
+  TP302: {at: [66.04, 30.48], show: [Reference, Spec]}
+  TP305: {at: [66.04, 50.8], show: [Reference, Spec]}
+  R501: {at: [93.98, 57.15], justify: right, show: [Reference, Spec, MPN, LCSC]}
+  R502: {at: [102.87, 45.72], show: [Reference, Value, MPN, LCSC]}
+  R503: {at: [102.87, 67.31], show: [Reference, Value, MPN, LCSC]}
+  C501: {at: [134.62, 66.04], show: [Reference, Value, MPN, LCSC]}
+  U501: {at: [176.53, 63.5], show: [Reference, Value, LCSC]}
+  C502: {at: [182.88, 33.02], show: [Reference, Value, MPN, LCSC]}
+  TP501: {at: [124.46, 77.47], show: [Reference, Spec]}
+  U502: {at: [152.4, 165.1], justify: right, show: [Reference, Value, LCSC]}
+  C507: {at: [180.34, 119.38], show: [Reference, Value, MPN, LCSC]}
+  U465: {at: [276.86, 157.48], show: [Reference, Spec, MPN, LCSC]}
+  C469: {at: [292.1, 129.54], show: [Reference, Value, MPN, LCSC]}
+# Sheet notes (SCHEMATIC_GUIDE 3.6, best practices B11-B15), added LAST as `text` ops (out/sch/15_bank_monitor/notes_ops.py).
+# INA = ina237.pdf (state/datasheets/ina237.md), PAC = pac195x.pdf (pac1954.md), ADS = ads1115.pdf (ads1115.md); [calc] = arithmetic here.
+notes:
+  - at: [25.4, 17.78]
+    lines:
+      - "BANK BUS, SHUNT R501 AND BANK MONITOR U501 INA237, like TI INA237 Fig. 8-2 (RSHUNT vertical: supply above, load below)"
+      - "and Fig. 8-1 (RFILTER 10 ohm in each lead, CFILTER across IN+ / IN-), INA p.32. Address 0x40: A1 = A0 = GND (Table 7-2, p.18)."
+  - at: [25.4, 27.94]
+    lines:
+      - "in: sheets 11 to 14 (Dd pairs of packs A1 / A2, docks R / L)"
+  - at: [151.13, 83.82]
+    lines:
+      - "out: system rail to sheets 06, 10, 16 (U1001 Pi buck), 17 (Starlink)"
+  - at: [25.4, 109.22]
+    lines:
+      - "CHARGE-CURRENT MONITOR U502 PAC1954 like Microchip PAC195X Fig. 4-1 (PAC p.21): four high-side Kelvin pairs,"
+      - "no input filters (p.1). Address 0x10 (ADDRSEL = GND, Table 6-1 p.34); SLOW = GND: 1024 SPS (p.19)."
+      - "SENSEn+ = the CHG_BUS pad of each shunt (one symbol per pin), SENSEn- = its load-side pad (global label)."
+  - at: [25.4, 134.62]
+    lines:
+      - "CH1 pack A1: R317 5 mohm Kelvin pair (sheet 11)"
+  - at: [25.4, 142.24]
+    lines:
+      - "CH2 pack A2: R337 5 mohm Kelvin pair (sheet 12)"
+  - at: [25.4, 149.86]
+    lines:
+      - "CH3 dock R: R423 5 mohm Kelvin pair (sheet 13)"
+  - at: [25.4, 157.48]
+    lines:
+      - "CH4 dock L: R453 5 mohm Kelvin pair (sheet 14)"
+  - at: [210.82, 109.22]
+    lines:
+      - "WING NTC / STARLINK CURRENT ADC U465 ADS1115 like TI Fig. 9-1 (ADS p.28),"
+      - "single-ended inputs as Fig. 9-2 (p.29). Address 0x48 (ADDR = GND, Table 7-2 p.20)."
+      - "AIN0 from sheet 13 (wing 1 NTC), AIN1 from sheet 14 (wing 2 NTC),"
+      - "AIN2 from sheet 17 (Starlink IS), AIN3 = PI_3V3 (ratiometric reference)."
+  - at: [25.4, 180.34]
+    wrap: 200
+    title: "NOTES, sheet 15: battery bank bus, bank shunt and the three bus-A monitors (blocks B3 / B4; D-029, D-044, D-060). Source: state/intent/B03_hub.yaml, B04_ports.yaml. INA = ina237.pdf (state/datasheets/ina237.md), PAC = pac195x.pdf (pac1954.md), ADS = ads1115.pdf (ads1115.md); [calc] = arithmetic from the drawn values."
+    paras:
+      - "1. PURPOSE. BAT_BANK is the bus that the discharge ideal-diode pairs of packs A1 / A2 (sheets 11 / 12) and docks R / L (sheets 13 / 14) feed. It passes the bank shunt R501 and leaves as VBAT_SYS, the system rail (Pi buck U1001 on sheet 16, Starlink switch on sheet 17, charger-output parts on sheets 06 / 10). D301 clamps the bus. Three monitors on the Pi's I2C bus A report to the Pi only: U501 INA237 (bank current, BAT_BANK voltage), U502 PAC1954 (charge current into each of the four packs, read at their shunts R317 / R337 / R423 / R453 on sheets 11 to 14), U465 ADS1115 (two wing NTCs, Starlink current, the 3.3 V reference). They run from the Pi's own 3.3 V (PI_3V3); no hardware action on the board depends on them."
+      - "2. REFERENCE CIRCUITS. U501 = INA Fig. 8-2 (p.32: high side, VBUS on the supply side, 100 nF at VS, A0 / A1 straps) with the Fig. 8-1 input filter (p.32); pins (Table 5-1 p.3): 1 A1, 2 A0, 3 ALERT, 4 SDA, 5 SCL, 6 VS, 7 GND, 8 VBUS, 9 IN-, 10 IN+. U502 = PAC Fig. 4-1 (p.21) with the ADDRSEL resistor at 0 ohm; pins (Table 3-1 p.17): 1 SLOW/ALERT1, 2 VDD, 3 GND, 4 SCL, 5 SDA, 6 ADDRSEL, 7 SENSE3-, 8 SENSE3+, 9 SENSE4-, 10 SENSE4+, 11 SENSE1+, 12 SENSE1-, 13 SENSE2+, 14 SENSE2-, 15 GPIO/ALERT2, 16 PWRDN, 17 EP. U465 = ADS Fig. 9-1 (p.28) with single-ended inputs (Fig. 9-2, p.29); pins (Table 4-1 p.3): 1 ADDR, 2 ALERT/RDY, 3 GND, 4 AIN0, 5 AIN1, 6 AIN2, 7 AIN3, 8 VDD, 9 SDA, 10 SCL. Differences from the figures, each from the intent: no ALERT pull-ups (both ALERT pins open, note 12, the Pi polls); the SDA / SCL pull-ups are the Pi's (pac1954.md 2)."
+      - "3. SHUNT AND FILTER, U501. R501 CSS2H-2512R-1L00F 1.0 mohm 1 % on its Kelvin footprint (taps from the inner pad edges, intent F-34), drawn with the taps leaving its pins. Range: ADCRANGE 0 = +/-163.84 mV = +/-163.84 A, LSB 5 uV = 5 mA; ADCRANGE 1 = +/-40.96 mV = +/-40.96 A, LSB 1.25 uV = 1.25 mA (INA p.1, p.23) [calc]; offset +/-50 uV max = +/-50 mA (p.1; ASSUMED acceptable, D-060). Filter: R502 = R503 = 10 ohm, which TI gives as the input protection against a dV/dt overstress up to the 40 V differential rating and keeps under its 100 ohm gain limit (p.32), and C501 0.1 uF (TI 0.1 to 1 uF): differential corner 1 / (2 pi x 20 ohm x 0.1 uF) = 79.6 kHz [calc]; bias 2.5 nA max x 10 ohm = 25 nV (INA p.5), 2 % of one 1.25 uV LSB [calc]. VBUS (pin 8) reads BAT_BANK in 3.125 mV steps (p.23), 1 Mohm typ when active (p.5): 14.6 uA at 14.6 V [calc]."
+      - "4. R501 LOSS AND TEMPERATURE. 53 mW at 7.3 A, 225 mW at 15 A (BAT_BANK net class) = 4.5 % of 5 W, 480 mW worst continuous = 9.6 % (intent R501 note F-35; calcs/battery_side.md 3). Rated 5 W at a 70 C TERMINAL temperature, falling linearly to 0 at 170 C (css2h p.1, p.3): about 4.25 W at an 85 C board [curve]. The maker gives no thermal resistance (NOT FOUND, battery_side.md 3), so no rise is quoted; at under 10 % of rating the terminals sit at the board temperature. Reading error before calibration: 1 % + 75 ppm/C x 60 C = +/-1.45 % (battery_side.md 3). C501 sees only the shunt drop: 21.9 mV at 480 mW [calc]."
+      - "5. BUS TVS D301 (D-029). SMDJ16A unidirectional, K (band) on BAT_BANK, A on GND (tvs_bat_smdj16a.md 2): VRWM 16.0 V, VBR 17.8 to 19.7 V at 1 mA, VC 26.0 V at 115.4 A 10/1000 us, 3 kW, leakage 2 uA max at VRWM (p.1, p.2); 2 uA x 14.6 V = 29 uW standing [calc]. Stand-off 16.0 V vs 1.1 x 14.6 = 16.06 V: short by 0.06 V (tvs_bat_smdj16a.md concern 1). 26.0 V is the clamp every part on BAT_BANK / VBAT_SYS / CHG_BUS is rated against: U501 inputs 85 V = 31 %, U502 SENSE 40 V abs max = 65 % and 32 V operating = 81 % (pac1954.md concern 4) [calc]. Each pack node has its own crowbar (D306 / D326 / D401 / D431, sheets 11 to 14); D301 covers the bus between them."
+      - "6. U502 CHARGE SENSE (D-044). Four 5 mohm WSLP2512 Kelvin shunts on their own sheets: CH1 A1 R317 (SENSE1+ pin 11 / SENSE1- pin 12), CH2 A2 R337 (13 / 14), CH3 dock R R423 (8 / 7), CH4 dock L R453 (10 / 9) (pac1954.md 2). Every SENSEn+ is on CHG_BUS, drawn as one CHG_BUS symbol per pin: on the board each is routed from ITS OWN shunt pad, as a pair with its SENSEn- (PAC p.22, Fig. 4-3; pac1954.md concern 5), never from the CHG_BUS copper. Default FSR 100 mV unipolar: full scale 100 mV / 5 mohm = 20 A, LSB 1.50 uV = 0.30 mA; 7.64 A gives 38.2 mV [calc]; up to 1 kohm per lead costs no accuracy (p.6). SENSE pins: 40 V abs max, 32 V operating, may sit at 32 V with VDD at 0 V (p.5); minimum -0.3 V, which a reversed pack violates (PLAN exception 5; pac1954.md concern 3; RISKS sheet 10 r2 item 1). The Pi holds each dock at 2.85 A from these readings and falls back to the safe total ceiling on a failed read (D-044)."
+      - "7. STRAPS. U502: SLOW/ALERT1 (pin 1) to GND = 1024 SPS (p.19); GPIO/ALERT2 (15) to GND: an input by default, tied because no float rule is given (pac1954.md 12; firmware never makes it an output); ADDRSEL (6) to GND = 0x10 (Table 6-1 p.34); PWRDN (16) to PI_3V3 = on whenever the Pi is up (VIH 1.3 V, p.7); EP (17) to GND, 'recommended' (p.17, p.19). U501: A1 (1), A0 (2) to GND = 0x40 (Table 7-2 p.18). U465: ADDR (1) to GND = 0x48 (Table 7-2 p.20). Bus A (calcs/i2c_map.md): 0x10, 0x40, 0x48 here and 0x6B (BQ25756 behind U106, sheet 06): no collision."
+      - "8. U465 INPUTS. AIN0 = P1_NTC_ADC (wing 1, sheet 13: 312 / 114 / 49 mV at -20 / 25 / 70 C, 464 mV with no NTC, sheet 13 note 9), AIN1 = P2_NTC_ADC (wing 2, sheet 14, same), AIN2 = SL_IMON (sheet 17: Starlink switch IS current into R1208 4.7 k / R1212 1.30 k = x 0.217; about 47 mV at 1.5 A and 236 mV at 7.5 A of dish current, 3.16 V with IS at 14.6 V = FAULT; starlink_hss.md 6, intent R1212) [calc], AIN3 = PI_3V3 directly: the NTC pull-ups R416 / R446 sit on the same rail, so AIN0 or AIN1 over AIN3 is ratiometric (intent U465). AIN3 needs the +/-4.096 V range (3.3 V > 2.048 V; LSB 125 uV, ADS p.11); never use +/-0.512 V or below on the NTC inputs (710 kohm, ads1115.md concern 3). Each input is kept inside GND - 0.3 V to VDD + 0.3 V (ADS p.4, p.13) by the divider and clamp on its source sheet."
+  - at: [261.62, 180.34]
+    wrap: 125
+    paras:
+      - "9. DECOUPLING. C502 0.1 uF 16 V X7R 0402 at U501 pin 6 VS (0.1 uF typical, INA p.36); C507 at U502 pin 2 VDD (100 nF near the IC, PAC p.18); C469 at U465 pin 8 VDD (0.1 uF, ADS p.3). 3.3 V on 16 V parts = 21 % [calc]."
+      - "10. POWER-UP, NO PI. PI_3V3 is off whenever the Pi is halted or off (sheet 16): U501, U502, U465 are unpowered and bus A is at 0 V. R501 and D301 need no power; the INA237 inputs take 0 to 85 V powered or not (INA p.36); the PAC1954 SENSE pins may sit at up to 32 V with VDD at 0 V (PAC p.5; their current in that state NOT ON FILE, pac1954.md 12; CHG_BUS is dead at night). With the Pi up: PAC1954 sampling 50 ms after VDD, results zero until the first REFRESH (PAC p.7, p.23, p.41); ADS1115 single-shot, powered down between conversions (ADS p.18). PI_3V3 off: a wing NTC lead on pack + drives AIN0 / AIN1 into the dead rail (RISKS sheet 13 r1 item 2); SL_IMON is idle (IS high impedance with DEN low, intent D1202)."
+      - "11. TEST POINTS (expected). TP302 BAT_BANK: the highest pack less its Dd drop, 9.2 to 14.6 V (4S LiFePO4, sheet 11 note 1). TP501 VBAT_SYS = TP302 less I x 1 mohm: 7 mV at 7 A, 15 mV at 15 A [calc]; more means a bad R501 joint. TP305 = GND post beside them for the probe or scope return. I2C scan with the Pi up: 0x10, 0x40, 0x48 (+0x6B by day). No pad on HUB_INP / HUB_INN, the SENSE lines or the ADC inputs: probe at the C501 pads, the shunt pads (sheets 11 to 14) and C409 / C439 (sheets 13 / 14)."
+      - "12. NO-CONNECTS, PADS. U501.3 ALERT: 'Can be left floating if unused' (INA Fig. 10-1 note 2, p.36). U465.2 ALERT/RDY: if not used 'leave the pin unconnected' (ADS p.29). The Pi polls both. U502 EP (pin 17) = GND (note 7); U501 and U465 (VSSOP-10 DGS) have no exposed pad (INA Fig. 5-1 p.3; ads1115.md 1)."
+      - "13. LABELS, RAILS, ERC. Global: A1 / A2 / P1 / P2_CHG_IN in from sheets 11 / 12 / 13 / 14, P1 / P2_NTC_ADC from 13 / 14, SL_IMON from 17, I2C_A_SCL / SDA to sheet 06 (U106) and 16 (Pi, J1001.3 / J1001.2); page numbers beside a label are KiCad's cross-reference. Local: HUB_INP, HUB_INN. PWR_FLAGs here: BAT_BANK at R501.1 / D301 (fed by sheets 11 to 14), VBAT_SYS at R501.2. Elsewhere: CHG_BUS (sheet 10), PI_3V3 (J1001.11, sheet 16), GND (J301.1, sheet 11). ERC warning pin_to_pin U502.15 / #FLG1101: the intended GND strap of the bidirectional GPIO/ALERT2 pin meets the GND flag; read, not waived (RISKS sheet 15)."
+      - "14. PARTS. U501 INA237AIDGSR (D-060, for the INA228: 16-bit, no energy / charge registers, the Pi integrates; INA237 SHUNT_CAL and LSBs, ina237.md 11). U502 PAC1954T-E/4MX: JLC stock 500 (RISKS R-015). U465 ADS1115IDGSR. INA237 VIL 0.4 V vs U106's buffered low: RISKS sheet 06 r3 item 1."
