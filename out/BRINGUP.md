@@ -69,3 +69,16 @@ TP118 is U101 pin 9 itself: resistance checks on the UNPOWERED board only. Never
 | J1001.1 (P1_CHG_EN) to GND | 2.5 to 2.7 k (R429, R430 33.2 k to the dead U407 EN in parallel) | R429 missing: dock 1 leg and dock 1 path can turn on during Pi boot (7.64 A ceiling). Do not power |
 | J1001.6 (P2_CHG_EN) to GND | 2.5 to 2.7 k (R459) | R459 missing, as above for dock 2 |
 Note: midpoint readings include the FET's off leakage (nA): any reading under 1 M is a fault.
+
+## A2 temperature window (sheet 09 note 11, critic 2026-12-08 sch_09 r1 M1; added 9 Dec 2026): every board, acceptance
+Charger running so that CHG_REGN reads 4.8 to 5.2 V (U101 pin 24, sheet 05; REGN is up only while the charger runs, sheet 08 note 6). No pack NTC in J102: plug a 1 % resistor (on a GHR-02V-S lead) into J102 in place of the NTC, wait 1 s each time (4.7 ms input filters), read TP330 (A2_CHG_EN, sheet 12) to GND. Expected values are nominal [out/sch/09_charger_ts_a2/hyst_calc.txt].
+
+| J102 | CHG_TS2 at REGN 5.0 V (R144 / R145 pads) | TP330 | a wrong reading means |
+|---|---|---|---|
+| 10 k (NTC at 25 C) | 2.57 V | about 4.9 V (high) | an output stuck low or the line loaded: U102, R178 open, a short on A2_CHG_EN, a wrong tap (sheet 08) |
+| 33 k (about -3 C) | 3.80 V | under 0.3 V | cold cut missing: C142 shorted, R158 open, R150 open, U102A |
+| 4.3 k (about 49 C) | 1.59 V | under 0.3 V | hot cut missing: R155 open, U102B, CHG_TS_HOT tap (sheet 08) |
+| open (nothing plugged) | 4.81 V | under 0.3 V | open-lead cut missing (as the 33 k row) |
+| short (pin 1 to pin 2) | 0 V | under 0.3 V | shorted-lead cut missing (as the 4.3 k row) |
+
+Then plug 33 k and go back to 10 k: TP330 must return high (the trip releases; R158 open latches it low after a hot trip, sheet 09 critic M1). The same five rows with J101 and TP310 test the A1 window (sheet 08). The 33 k and 4.3 k values are about 3 C outside each trip; tolerance stack not done (RISKS sheet 08 round 2 item 1).
