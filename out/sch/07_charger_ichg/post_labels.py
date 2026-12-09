@@ -35,5 +35,14 @@ def fix(m):
 
 
 s = re.sub(r'\t\(global_label "([^"]+)".*?\n\t\)\n', fix, s, flags=re.S)
+
+# Round 2 (critic r1 L4): the five enables are inputs to this sheet; draw them with the input shape (display only,
+# no net change). CHG_ICHG (the pin) stays bidirectional.
+INPUTS = ("P1_CHG_EN", "P2_CHG_EN", "A1_CHG_EN", "A2_CHG_EN", "ICHG_A_EN")
+k = 0
+for name in INPUTS:
+    s, c = re.subn(r'(\t\(global_label "%s"\n\t\t\(shape )bidirectional\)' % name, r'\1input)', s)
+    k += c
+print(f"{k} enable label(s) set to input shape")
 open(p, "w").write(s)
 print(f"{p}: {n} global label intersheet reference(s) placed beyond the label body")

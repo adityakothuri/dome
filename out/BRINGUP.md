@@ -55,4 +55,12 @@ within 1 ms after it does. Then read IS at a known load: it must read load curre
 | TP120 to GND / TP108 to TP120 | open / open | Q116 / Q111 shorted |
 | TP121 to GND | open | Q117 (lower, A pair) shorted |
 | TP121 to the Q113 source side: drive TP310 alone (5 V via 100 k) with TP117 at 3.3 V, then TP330 alone | TP118 stays 22.61 k in both | Q113 or Q112 shorted (one A enable alone must not lower the pin) |
+Note (sheet 07 round 2, critic 2026-12-08 sch_07 r1 L1): the TP310 / TP330 drive works on the unpowered board only if the driven pad reads 2.5 V or more while driven (NX138BK RDS(on) 5 ohm max is specified at 2.5 V gate). The dead REGN net loads it through R177 / R178 100 k: about 2.75 V if the TS divider R171 / R172 (22.7 k) is its only load [calc]. Read the pad voltage first; under 2.5 V this row proves nothing.
+
+## ICHG enable pull-downs present (sheet 07 note 10, critic 2026-12-08 sch_07 r1 M2): board UNPOWERED, Pi unplugged
+| Measure | Expect | If not |
+|---|---|---|
+| TP117 (ICHG_A_EN) to GND | 2.70 k (R180) | R180 missing: with the Pi booting under its assumed default pull-up the A chain can turn on with no firmware (6.17 A ceiling). Do not power |
+| J1001.1 (P1_CHG_EN) to GND | 2.5 to 2.7 k (R429, R430 33.2 k to the dead U407 EN in parallel) | R429 missing: dock 1 leg and dock 1 path can turn on during Pi boot (7.64 A ceiling). Do not power |
+| J1001.6 (P2_CHG_EN) to GND | 2.5 to 2.7 k (R459) | R459 missing, as above for dock 2 |
 Note: midpoint readings include the FET's off leakage (nA): any reading under 1 M is a fault.
