@@ -37,8 +37,15 @@ for n in x.iter("net"):
 bad = []
 for r in refs:
     c, L, f = comps[r], lib[r], fields.get(r, {})
-    # sheet 16: the symbol must be the LIBRARY_V8 lib_id (no glyph swap on this sheet)
-    if libsrc.get(r) and ":".join(libsrc[r]) != L["lib_id"]:
+    # sheet 16: the symbol must be the LIBRARY_V8 lib_id, except the one planned glyph swap (round 2, critic r1 M5):
+    # Q1001 BSC014N04LS drawn with the KiCad SO-8 N-MOSFET glyph Transistor_FET:IRF8721PBF-1 (1-3 S, 4 G, 5-8 D, body diode)
+    GLYPH = {"Q1001": ("Transistor_FET", "IRF8721PBF-1", "BSC014N04LS")}
+    if r in GLYPH:
+        if libsrc.get(r) != GLYPH[r][:2]:
+            bad.append(f"{r}: symbol {libsrc.get(r)} is not the planned glyph {':'.join(GLYPH[r][:2])}")
+        if GLYPH[r][2] not in f.get("Description", ""):
+            bad.append(f"{r}: Description does not name {GLYPH[r][2]}")
+    elif libsrc.get(r) and ":".join(libsrc[r]) != L["lib_id"]:
         bad.append(f"{r}: symbol {':'.join(libsrc[r])} != LIBRARY_V8 {L['lib_id']}")
     if fps.get(r) != L["footprint"]:
         bad.append(f"{r}: footprint {fps.get(r)} != LIBRARY_V8 {L['footprint']}")

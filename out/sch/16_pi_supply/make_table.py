@@ -4,8 +4,9 @@ Every coordinate is written here in GRID UNITS (1 u = 1.27 mm) and converted, so
 Pin positions: out/sch/16_pi_supply/pinpos.py LIB_ID X Y ROT. Device:R / C / L: rot 0 vertical pin 1 on top, rot 180
 pin 1 at the bottom, rot 90 horizontal pin 1 left, rot 270 pin 1 right. U1001 (TPS56837, copper-lcsc symbol) rot 90:
 MODE / PGND / VIN / BOOT / SW on the TOP edge at x-4..x+4 u, y-9 u; EN / FB / AGND / PG / SS on the BOTTOM edge, y+9 u.
-U1002 LM74700 rot 0: ANODE (-6, -8), GATE (0, -8), CATHODE (+6, -8), VCAP (-10, +2), EN (-10, +4), GND (0, +8).
-Q1001 BSC014N04LS rot 0: S 1-3 at (-6, -2..+2), G (-6, +4), D 8..5 at (+6, -2..+4).
+U1002 LM74700 rot 0 (round 2: centred under Q1001 as TI Fig. 10-1): ANODE (-6, -8), GATE (0, -8), CATHODE (+6, -8), VCAP (-10, +2), EN (-10, +4), GND (0, +8).
+Q1001 drawn with the KiCad SO-8 N-MOSFET glyph Transistor_FET:IRF8721PBF-1 (round 2, critic r1 M5), rot 90 mirror y:
+S 1-3 stacked at (-4, -2), D 5-8 stacked at (+4, -2), G (0, +4); body diode anode S, cathode D (points to the Pi).
 J1001 Conn_02x10_Top_Bottom rot 0: 1..10 at (-4, -8..+10), 11..20 at (+6, -8..+10).
 Run: .venv/bin/python out/sch/16_pi_supply/make_table.py   (apply.sh runs it first)
 """
@@ -43,7 +44,7 @@ YB, YG = 36, 42                     # VBAT_SYS input bus, PGND / input-capacitor
 CIN = {"C1016": 25, "C1015": 38, "C1009": 51, "C1008": 64, "C1007": 77, "C1010": 90}
 for r, x in CIN.items():
     part(r, x, 39, 0)
-part("R1001", 89, 44, 270)          # pin 1 right (92) PI_MODE, pin 2 left (86) GND
+part("R1001", 89, 44, 270)          # pin 1 right (92) PI_MODE, pin 2 left (86) to its OWN AGND symbol (round 2, critic r1 L5)
 part("R1006", 119, 30, 90)          # 116 PI_BOOT, 122 PI_BOOT_C
 part("C1011", 135, 30, 90)          # 132 PI_BOOT_C, 138 PI_SW
 part("L1001", 145, 34, 90)          # 142 PI_SW, 148 PI_5V_BUCK
@@ -70,8 +71,8 @@ part("TP1005", 98, YE, 0)
 
 # ---------------- band B: ideal diode like TI LM74700-Q1 Fig. 10-1 (p.16), harness J1001 ----------------
 LY = 100
-part("Q1001", 218, 102, 0)          # S (212, 100/102/104), G (212, 106), D (224, 100..106)
-part("U1002", 212, 122, 0)          # ANODE (206,114) GATE (212,114) CATHODE (218,114) VCAP (202,124) EN (202,126) GND (212,130)
+part("Q1001", 218, 102, 90, "y")    # S (214, 100), D (222, 100), G (218, 106)
+part("U1002", 218, 122, 0)          # ANODE (212,114) GATE (218,114) CATHODE (224,114) VCAP (208,124) EN (208,126) GND (218,130)
 part("C1013", 188, 124, 270)        # pin 1 right (191) VCAP, pin 2 left (185) ANODE
 part("C1017", 179, 103, 0)
 part("C1006", 236, 103, 0)
@@ -92,11 +93,10 @@ for r, x in CIN.items():
 w.append(W("U1001.8", (X, YB)))
 # PGND / input-capacitor return line y 42: PGND pin up, then left past every capacitor and the R1001 tie to the GND symbol
 w.append(W("U1001.9", (X - 2, YG)))
-gx = [X - 2, 90, 86, 77, 64, 51, 38, 25, 22]
+gx = [X - 2, 90, 77, 64, 51, 38, 25, 22]
 for a, b in zip(gx, gx[1:]):
     w.append(W((a, YG), (b, YG)))
 w.append(W("U1001.10", "R1001.1"))
-w.append(W("R1001.2", (86, YG)))
 # BOOT network above the switch node, SW line y 34 to the inductor
 w.append(W("U1001.7", (X + 2, 30), "R1006.1"))
 w.append(W("R1006.2", "C1011.1"))
@@ -132,21 +132,17 @@ w.append(W((56, 48), "JP1001.1")); w.append(W("JP1001.2", (56, 62))); w.append(W
 w.append(W((56, 62), (58, 62)))
 w.append(W("R1022.2", (56, YE)))
 # ideal diode: PI_5V_ANODE line y 100 -> S pins; GATE; CATHODE riser; VCAP / EN
-ax = [172, 175, 179, 185, 206, 210]
+ax = [172, 175, 179, 185, 212, 214]
 for a, b in zip(ax, ax[1:]):
     w.append(W((a, LY), (b, LY)))
-w.append(W((210, LY), "Q1001.1"))
-w.append(W((210, LY), (210, 102))); w.append(W((210, 102), "Q1001.2")); w.append(W((210, 102), (210, 104), "Q1001.3"))
-w.append(W("U1002.6", (206, LY)))
-w.append(W("Q1001.4", (212, 110))); w.append(W((212, 110), "U1002.5")); w.append(W((212, 110), (213, 110)))
+w.append(W("U1002.6", (212, LY)))
+w.append(W("Q1001.4", (218, 110))); w.append(W((218, 110), "U1002.5")); w.append(W((218, 110), (219, 110)))
 w.append(W((185, LY), (185, 124))); w.append(W((185, 124), "C1013.2")); w.append(W((185, 124), (185, 126)))
 w.append(W("U1002.3", (185, 126)))
 w.append(W("C1013.1", "U1002.1"))
 # +5V_PI: D pins joined at x 226, CATHODE riser x 228, line to J1001.10, and round the connector to J1001.20
-w.append(W("Q1001.8", (226, LY))); w.append(W("Q1001.7", (226, 102))); w.append(W("Q1001.6", (226, 104))); w.append(W("Q1001.5", (226, 106)))
-w.append(W((226, LY), (226, 102))); w.append(W((226, 102), (226, 104))); w.append(W((226, 104), (226, 106)))
-w.append(W("U1002.4", (228, 114), (228, LY)))
-px = [226, 228, 232, 236, 248, 258, 266, 279, 282]
+w.append(W("U1002.4", (230, 114), (230, LY)))   # CATHODE jogs right so the PI_OR_GATE label clears it
+px = [222, 230, 232, 236, 248, 258, 266, 279, 282]
 for a, b in zip(px, px[1:]):
     w.append(W((a, LY), (b, LY)))
 w.append(W((279, LY), (279, 104), (298, 104), (298, LY), "J1001.20"))
@@ -186,7 +182,7 @@ sym("power:GND", "GND", X, 66)
 # Copper refuses a power symbol ON a pin (PIN_OVERLAP): each ground pin gets a 1 u stub down to its GND symbol
 for pin, (x, y) in {"C1012.2": (116, 70), "C1018.2": (66, 82), "R1007.2": (92, 82), "C1002.2": (158, 40),
                     "C1003.2": (170, 40), "C1004.2": (182, 40), "R1003.2": (XM, 70), "TP1001.2": (226, 39),
-                    "C1017.2": (179, 106), "U1002.2": (212, 130), "C1006.2": (236, 106), "C1005.2": (258, 106)}.items():
+                    "C1017.2": (179, 106), "U1002.2": (218, 130), "R1001.2": (86, 44), "C1006.2": (236, 106), "C1005.2": (258, 106)}.items():
     w.append(W(pin, (x, y + 1)))
     sym("power:GND", "GND", x, y + 1)
 sym("power:GND", "GND", 278, 89, 270)
@@ -211,7 +207,7 @@ labels = [
     {"net": "PI_5V_PG", "at": P(109, 80)},
     {"net": "PI_5V_EN", "at": P(57, YE)},
     {"net": "PI_FORCE", "at": P(58, 62)},
-    {"net": "PI_OR_GATE", "at": P(213, 110)},
+    {"net": "PI_OR_GATE", "at": P(219, 110)},
     {"net": "PI_OR_VCAP", "at": P(192, 124)},
     {"net": "PI_5V_ANODE", "at": P(242, 34)},
     {"net": "PI_5V_ANODE", "at": P(172, LY), "rot": 180},
@@ -232,7 +228,7 @@ spec = {
     "C1007": "10 uF 50 V", "C1008": "10 uF 50 V", "C1009": "10 uF 50 V", "C1015": "10 uF 50 V", "C1016": "10 uF 50 V",
     "C1010": "0.1 uF 50 V", "C1002": "22 uF 25 V", "C1003": "22 uF 25 V", "C1004": "22 uF 25 V",
     "L1001": "3.3 uH 12.8 A", "Q1001": "N-FET 40 V 1.9 mohm", "JP1002": "1 mohm 5 W link, FITTED",
-    "JP1001": "force-on, OPEN", "J1001": "Micro-Fit 3.0, 2 x 10, RA",
+    "JP1001": "force-on, OPEN", "J1001": "Micro-Fit 3.0 2 x 10 RA, 3.5 A / circuit at 22 AWG",
     "TP1001": "5 A dummy load: + / GND", "TP1002": "+5V_PI", "TP1003": "PI_3V3", "TP1004": "PI_5V_PG",
     "TP1005": "PI_5V_EN",
 }
@@ -249,7 +245,7 @@ def F(x, y, show, justify=None):
 
 fields = {
     "U1001": F(113.5, 49, ["Reference", "Value", "LCSC"]),
-    "R1001": F(93, 47, RS, "right"),
+    "R1001": F(84, 45, RS, "right"),   # round 2: left of its own GND symbol (L5)
     "R1006": F(121.5, 20, RS, "right"),
     "C1011": F(132, 20, RS),
     "L1001": F(141.5, 37, ["Reference", "Spec", "MPN", "LCSC"]),
@@ -267,7 +263,7 @@ fields = {
     "R1007": F(93.5, 77.5, RS),
     "TP1005": F(96.5, 71, SP, "right"),
     "Q1001": F(212, 91, ["Reference", "Spec", "MPN", "LCSC"]),
-    "U1002": F(215.5, 132.5, ["Reference", "Value", "LCSC"]),
+    "U1002": F(221.5, 132.5, ["Reference", "Value", "LCSC"]),
     "C1013": F(186, 129, RS),
     "C1017": F(177, 101.5, RS, "right"),
     "C1006": F(238, 101.5, RS),
@@ -299,6 +295,10 @@ tab = {
                  # the passives L1001 / JP1002 from U1001 SW; not in pwr_flag_needed (RISKS sheet 16 item)
                  "PI_5V_ANODE": {"ref": "#FLG1603", "at": P(175, LY), "local": True}},
         "spec": spec,
+        # glyph swap (round 2, critic r1 M5): the copper-lcsc BSC014N04LS symbol is a box; the KiCad SO-8 N-MOSFET glyph
+        # (same pins 1-3 S, 4 G, 5-8 D, checked by patch_ops against the LIBRARY_V8 pinmap) shows the body diode as TI Fig. 10-1
+        "symbol": {"Q1001": {"lib_id": "Transistor_FET:IRF8721PBF-1"}},
+        "symbol_fields": {"Description": "BSC014N04LS: Infineon N-channel OptiMOS, 40 V, 1.9 mohm max at VGS 4.5 V, PG-TDSON-8 (KiCad IRF8721PBF-1 glyph only: pins 1-3 S, 4 G, 5-8 D + drain pad; bsc014n04ls.md)"},
         "draw": {"nets": nets, "symbols": symbols, "wires": w, "labels": labels},
     },
     "fields": fields,

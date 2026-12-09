@@ -163,10 +163,11 @@ parts:
     at:
     - 276.86
     - 129.54
-    rot: 0
+    rot: 90
+    mirror: y
   U1002:
     at:
-    - 269.24
+    - 276.86
     - 154.94
     rot: 0
   C1013:
@@ -239,12 +240,17 @@ patch:
     Q1001: N-FET 40 V 1.9 mohm
     JP1002: 1 mohm 5 W link, FITTED
     JP1001: force-on, OPEN
-    J1001: Micro-Fit 3.0, 2 x 10, RA
+    J1001: Micro-Fit 3.0 2 x 10 RA, 3.5 A / circuit at 22 AWG
     TP1001: '5 A dummy load: + / GND'
     TP1002: +5V_PI
     TP1003: PI_3V3
     TP1004: PI_5V_PG
     TP1005: PI_5V_EN
+  symbol:
+    Q1001:
+      lib_id: Transistor_FET:IRF8721PBF-1
+  symbol_fields:
+    Description: 'BSC014N04LS: Infineon N-channel OptiMOS, 40 V, 1.9 mohm max at VGS 4.5 V, PG-TDSON-8 (KiCad IRF8721PBF-1 glyph only: pins 1-3 S, 4 G, 5-8 D + drain pad; bsc014n04ls.md)'
   draw:
     nets:
     - GND
@@ -367,48 +373,54 @@ patch:
       lib_id: power:GND
       value: GND
       at:
-      - 269.24
+      - 276.86
       - 166.37
     - ref: '#PWR1616'
       lib_id: power:GND
       value: GND
       at:
+      - 109.22
+      - 57.15
+    - ref: '#PWR1617'
+      lib_id: power:GND
+      value: GND
+      at:
       - 299.72
       - 135.89
-    - ref: '#PWR1617'
+    - ref: '#PWR1618'
       lib_id: power:GND
       value: GND
       at:
       - 327.66
       - 135.89
-    - ref: '#PWR1618'
+    - ref: '#PWR1619'
       lib_id: power:GND
       value: GND
       at:
       - 353.06
       - 113.03
       rot: 270
-    - ref: '#PWR1619'
+    - ref: '#PWR1620'
       lib_id: power:GND
       value: GND
       at:
       - 353.06
       - 123.19
       rot: 270
-    - ref: '#PWR1620'
+    - ref: '#PWR1621'
       lib_id: power:GND
       value: GND
       at:
       - 375.92
       - 123.19
       rot: 90
-    - ref: '#PWR1621'
+    - ref: '#PWR1622'
       lib_id: power:VCC
       value: +5V_PI
       at:
       - 337.82
       - 127.0
-    - ref: '#PWR1622'
+    - ref: '#PWR1623'
       lib_id: power:VCC
       value: PI_3V3
       at:
@@ -455,10 +467,6 @@ patch:
         - 53.34
     - - - 114.3
         - 53.34
-      - - 109.22
-        - 53.34
-    - - - 109.22
-        - 53.34
       - - 97.79
         - 53.34
     - - - 97.79
@@ -483,9 +491,6 @@ patch:
         - 53.34
     - - U1001.10
       - R1001.1
-    - - R1001.2
-      - - 109.22
-        - 53.34
     - - U1001.7
       - - 137.16
         - 38.1
@@ -653,39 +658,24 @@ patch:
         - 127.0
     - - - 234.95
         - 127.0
-      - - 261.62
+      - - 269.24
         - 127.0
-    - - - 261.62
+    - - - 269.24
         - 127.0
-      - - 266.7
+      - - 271.78
         - 127.0
-    - - - 266.7
-        - 127.0
-      - Q1001.1
-    - - - 266.7
-        - 127.0
-      - - 266.7
-        - 129.54
-    - - - 266.7
-        - 129.54
-      - Q1001.2
-    - - - 266.7
-        - 129.54
-      - - 266.7
-        - 132.08
-      - Q1001.3
     - - U1002.6
-      - - 261.62
+      - - 269.24
         - 127.0
     - - Q1001.4
-      - - 269.24
+      - - 276.86
         - 139.7
-    - - - 269.24
+    - - - 276.86
         - 139.7
       - U1002.5
-    - - - 269.24
+    - - - 276.86
         - 139.7
-      - - 270.51
+      - - 278.13
         - 139.7
     - - - 234.95
         - 127.0
@@ -703,40 +693,16 @@ patch:
         - 160.02
     - - C1013.1
       - U1002.1
-    - - Q1001.8
-      - - 287.02
-        - 127.0
-    - - Q1001.7
-      - - 287.02
-        - 129.54
-    - - Q1001.6
-      - - 287.02
-        - 132.08
-    - - Q1001.5
-      - - 287.02
-        - 134.62
-    - - - 287.02
-        - 127.0
-      - - 287.02
-        - 129.54
-    - - - 287.02
-        - 129.54
-      - - 287.02
-        - 132.08
-    - - - 287.02
-        - 132.08
-      - - 287.02
-        - 134.62
     - - U1002.4
-      - - 289.56
+      - - 292.1
         - 144.78
-      - - 289.56
+      - - 292.1
         - 127.0
-    - - - 287.02
+    - - - 281.94
         - 127.0
-      - - 289.56
+      - - 292.1
         - 127.0
-    - - - 289.56
+    - - - 292.1
         - 127.0
       - - 294.64
         - 127.0
@@ -908,8 +874,11 @@ patch:
       - - 227.33
         - 135.89
     - - U1002.2
-      - - 269.24
+      - - 276.86
         - 166.37
+    - - R1001.2
+      - - 109.22
+        - 57.15
     - - C1006.2
       - - 299.72
         - 135.89
@@ -981,7 +950,7 @@ patch:
       - 78.74
     - net: PI_OR_GATE
       at:
-      - 270.51
+      - 278.13
       - 139.7
     - net: PI_OR_VCAP
       at:
@@ -1067,8 +1036,8 @@ fields:
     - LCSC
   R1001:
     at:
-    - 118.11
-    - 59.69
+    - 106.68
+    - 57.15
     show: &id001
     - Reference
     - Value
@@ -1206,7 +1175,7 @@ fields:
     - LCSC
   U1002:
     at:
-    - 273.69
+    - 281.31
     - 168.28
     show:
     - Reference
@@ -1304,6 +1273,7 @@ notes:
   lines:
   - 'PI 5 V BUCK U1001 TPS56837 like TI Fig. 7-1 (TPS p.17), drawn turned 90 degrees: power pins on the top edge (MODE 10, PGND 9, VIN 8,'
   - 'BOOT 7, SW 6), control pins on the bottom edge (EN 1, FB 2, AGND 3, PG 4, SS 5) (Table 4-1, p.3). In: VBAT_SYS from sheet 15 (after R501).'
+  - 'VBAT_SYS is protected upstream, not here: 26 V clamp D301 (sheet 15), pack fuses F301 / F321 (sheets 11 / 12), dock fuses F401 / F431 (13 / 14).'
 - at:
   - 30.48
   - 29.21
@@ -1338,7 +1308,8 @@ notes:
   - 106.68
   lines:
   - 'SS: C1012 47 nF, tSS = 47 nF x 0.6 V / 6 uA = 4.7 ms (Eq. 1, p.13).'
-  - 'PG: open drain, R1008 100 k to PI_5V_BUCK (TI R9, p.15), test pad only.'
+  - 'PG: open drain, R1008 100 k to PI_5V_BUCK (TI R9, p.15), test pad only:'
+  - 'no other block reads PI_5V_PG (intent: local net). PG sits ahead of Q1001.'
 - at:
   - 25.4
   - 113.03
@@ -1346,7 +1317,7 @@ notes:
   - 'UNDER-VOLTAGE CUT ON EN (TI Fig. 6-2, Eq. 2 to 4, p.14; calcs/pi_uv_cut.md 2): R1023 97.6 k from VBAT_SYS over R1007 10.7 k. EN 1.18 V rising'
   - '(1.26 V max), 1.07 V falling (1.0 V min), Ip 1 uA + Ih 3 uA typ (p.5): START 11.85 V typ (11.59 to 12.94 V), STOP 10.44 V typ (9.36 to 10.83 V),'
   - 'hysteresis 1.41 V; EN 2.67 V at the 26.0 V bus clamp (5.5 V max, p.4). C1018 1.0 uF: tau = (97.6 k || 10.7 k) x 1.0 uF = 9.6 ms, so a 3.0 V,'
-  - '0.46 ms dish start-up dip reaches EN as 0.14 V (pi_uv_cut.md 5). JP1001 OPEN in use; FITTED (force-on, REL-009) R1022 86.6 k parallels R1023:'
+  - '0.46 ms dish start-up dip reaches EN as 14 mV (0.14 V bus-equivalent, pi_uv_cut.md 5). JP1001 OPEN in use; FITTED (force-on, REL-009) R1022 86.6 k parallels R1023:'
   - EN 1.42 V at a 7.65 V bus, 5.05 V at 26.0 V, the rail runs down to the pack cut-off (pi_uv_cut.md 3).
 - at:
   - 203.2
@@ -1356,6 +1327,8 @@ notes:
   - '+ Q1001 like TI Fig. 10-1 (LM p.16): source ='
   - ANODE (buck side), drain = CATHODE (Pi side),
   - C1013 VCAP to ANODE, EN tied to ANODE.
+  - 'Q1001 glyph: 1 = S pins 1-3, 5 = D pins 5-8'
+  - + pad (stacked), 4 = G; body diode S to D.
 - at:
   - 154.94
   - 127.0
@@ -1368,7 +1341,12 @@ notes:
   lines:
   - 'J1001 = Pi harness, board end (Molex 43045-2001, HAND-FIT:'
   - no JLC listing; gold terminals 43030-0002). Circuit k + 10 sits
-  - above circuit k (connectors.md slot 6; CONFIRM ON FOOTPRINT).
+  - 'above circuit k: numbering checked in the footprint audit'
+  - (state/footprints.md J1001, SD-43045-001 p.1, PASS).
+  - 'Harness: 22 AWG, 100 mm, one wire per terminal. Rating per'
+  - 'circuit: board end 3.5 A at 22 AWG (UF3-PS p.8), Pi end'
+  - 'C-Grid III 3 A. At 5 A: 2.5 A per +5 V circuit (71 % / 83 %,'
+  - PLAN exception 12); GND 0.83 A per circuit (6 circuits).
   - 'Pi end, 2 x 20 C-Grid III housing, header pin (rpi5.md 1):'
   - 1 GPIO17 pin 11, 2 GPIO2 SDA pin 3, 3 GPIO3 SCL pin 5,
   - 6 GPIO27 pin 13, 7 GPIO12 pin 32, 12 GPIO24 pin 18,
@@ -1377,7 +1355,8 @@ notes:
   - 4 5 8 9 18 19 GND. 14 / 15 = bare panel-button contacts to
   - the Pi's J2 pads (separate 2-wire tail, not the header).
   - 'Out: +5V_PI. In: PI_3V3 (the Pi''s own 3.3 V, PWR_FLAG'
-  - here), supply of the bus-A parts on sheets 06 and 15.
+  - 'here), no series part: supplies the bus-A parts on sheets'
+  - 06 and 15 and the wing NTC bias R416 / R446 (13 / 14).
 - at:
   - 25.4
   - 180.34
@@ -1396,13 +1375,17 @@ notes:
     (11.8 mohm max). U1001 junction 77 C on TI''s EVM figure (30 C/W, p.5), 118 C on the JEDEC figure (68.1 C/W), 137 C (FAIL against 130 C) only on a via-less JEDEC board at 95 %: the PGND via array and
     wide pours on pins 8 / 9 are mandatory layout items (no thermal pad: heat leaves through VIN, PGND, SW). L1001 71 C on a 60 C board (ASSUMED 40 C rise at 9.5 A). Q1001 regulated drop 13 to 29 mV (LM
     p.6): 0.10 W typ, 0.145 W max, 52 C. JP1002 1 mohm: 25 mW. U1002 under 4 mW. Body-diode state (U1002 not enhancing): 0.72 to 0.85 V x 5 A = 3.6 to 4.25 W, above the FET''s limit if continuous: tens
-    of seconds only (pi_rail.md 9); every start passes through it for 2.7 ms typ / 5.8 ms worst [calc].'
+    of seconds only (pi_rail.md 9); every start passes through it for 2.7 ms typ / 5.8 ms worst [calc]. That state is NOT detected on the board (PG sits ahead of Q1001; the Pi sees only a 0.7 V lower rail):
+    bring-up check in note 10; no bypass or external-5 V pads (owner item, RISKS sheet 16). Not in this figure: the PGND via count and pour area have no numbered layout requirement yet (RISKS sheet 16).'
   - '4. CURRENT LIMIT. The only limit is U1001''s valley limit, ILIM-1 6 / 7.2 / 8.5 A (R1001 10.0 k, Table 6-1 p.13, p.5): load limit 6.6 to 9.8 A [calc, pi_rail.md 10]. Between 5 A and 9.8 A nothing trips
-    (PLAN exception 10): J1001''s two +5 V circuits then carry up to 4.9 A each; at 5 A they carry 2.5 A each (PLAN exception 12). A hard short hiccups (65 % UVP, 256 us, retry after 49 ms, p.15). L1001
-    Isat 12.8 A max (MWSA1004S p.8): fault peak 11.6 to 11.9 A = 93 % (intent L1001, OPEN alternative IHLP4040DZER3R3M01).'
+    (PLAN exception 10): J1001''s two +5 V circuits then carry up to 4.9 A each; at 5 A they carry 2.5 A each (PLAN exception 12). A hard short hiccups (65 % UVP, 256 us, retry after 49 ms, p.15). In that
+    band L1001 can reach 134 C against its 125 C rating (PLAN exception 10, MWSA1004S p.1 -40 to +125 C) with no time limit; the owner accepted it. L1001 Isat 12.8 A max (MWSA1004S p.8): fault peak 11.6
+    to 11.9 A = 93 %. Alternative inductor IHLP4040DZER3R3M01: an open owner item (intent F-36, RISKS sheet 16); MWSA1004S-3R3MT is the drawn part. U1001 internal: output OVP at 125 % (32 us deglitch),
+    thermal shutdown 165 C typ, 30 C hysteresis (TPS p.6).'
   - '5. OUTPUT WINDOW. Buck 5.071 / 5.158 / 5.245 V (note FB caption). At the Pi pins through the 100 mm harness (6 GND circuits): 4.880 V worst at 5 A (floor 4.86 V), 5.232 V max at no load (ceiling 5.25
-    V, CM5 figure) (calcs/pi_rail.md 3a). This is outside PWR-007''s 5.1 V +/-2 %: requirement conflict D-038, put to the owner (PLAN). JP1002''s 5 mV at 5 A is not in calc 3a (intent JP1002 note; RISKS
-    sheet 16).'
+    V, CM5 figure) (calcs/pi_rail.md 3a). This is outside PWR-007''s 5.1 V +/-2 % (requirement conflict D-038, put to the owner) and 4.880 V is under MEC-001c / SPEC 1.3 ''>= 5.0 V at the header at 5 A''
+    (no ruling yet, RISKS sheet 16). The 191 mV worst drop includes JP1002 (5.1 mV, pi_rail.md 3 ''What is included''), so both margins are 18 mV. Not in the margins (no number read): load-step overshoot
+    and dip, the Eco-mode light-load offset, line and load regulation (pi_rail.md 3); ripple 9.6 to 15 mV p-p fits (3a). Bench: Pi pins at 0 A and a 0 to 5 A step on board 1.'
   - '6. IDEAL DIODE. Gate pump at least 8 V at a 5.2 V anode (LM p.7) vs Q1001 VGS(th) 2.0 V max and +/-20 V rating (70 % of it at the 13.9 V maximum drive). Q1001 at 1.9 mohm max is below TI''s 4 to 10
     mohm window (rule 5, p.17): the controller holds 13 to 29 mV at every load (a judgement, pi_rail.md 9 concern 7). VCAP: C1013 0.1 uF >= 0.1 uF and >= 10 x Ciss 6020 pF (p.17). ANODE >= 22 nF: C1017
     0.1 uF at pin 6 (with JP1002 in, C1002 to C1004 too). CATHODE >= 0.1 uF: C1006 at pin 4 + C1005 22 uF at J1001 (p.5). Reverse: Pi on its own USB-C at 5.25 V with our rail off: about 3.2 uA at 25 C into
@@ -1413,17 +1396,19 @@ notes:
     low: each has its pull-down at the part it drives (sheets 07, 13, 14, 17, 18), so the charge enables, the Starlink switch and the AudioMoth switch are off.'
 - at:
   - 261.62
-  - 180.34
+  - 184.15
   wrap: 125
   paras:
   - 8. DECOUPLING AT THE PIN. C1010 VIN 8 / PGND 9; C1011 BOOT 7 to SW 6 (0.1 uF X7R >= 10 V, p.3, p.21; R1006 0 R = TI R4); C1012 SS 5; C1018 EN 1; C1013 VCAP 1 to ANODE 6; C1017 ANODE 6; C1006 CATHODE
     4.
-  - '9. RATINGS AT THE 26.0 V BUS CLAMP (D301, sheet 15). U1001 VIN 81 % of 32 V abs max (PLAN exception 22). Input capacitors 52 % of 50 V (29 % at 14.6 V; PLAN exception 9, standard termination). C1018
-    2.67 V (5.05 V with JP1001) = 20 % of 25 V. Output capacitors 5.25 V = 21 % of 25 V. R1023 sees up to 23.3 V and R1022 21 V: 0402 working-voltage rating NOT ON FILE (intent; RISKS sheet 16).'
-  - '10. TEST POINTS (expected). TP1005 PI_5V_EN = 0.0988 x VBAT_SYS + 39 mV running: 1.30 V at 12.8 V, 1.48 V at 14.6 V; the buck stops below 1.07 V [calc]. TP1004 PI_5V_PG = PI_5V_BUCK when good, 0 V
-    off or in fault (p.15, p.16). TP1001 dummy-load pads (+ = PI_5V_BUCK, - = GND): 5.071 to 5.245 V; with JP1002 out, load the buck here. TP1002 +5V_PI = PI_5V_BUCK - 13 to 29 mV; bring-up: 0.7 V across
-    JP1002.2 to TP1002 means the body diode (pi_rail.md 9). TP1003 PI_3V3 3.3 V with the Pi up.'
-  - '11. FALLBACKS. JP1002 (1 mohm 2512, FITTED): remove to isolate the buck from the Pi side (REL-006); FB stays on the buck side. JP1001: force-on (REL-009), note EN caption.'
+  - '9. RATINGS AT THE 26.0 V BUS CLAMP (D301, sheet 15). U1001 VIN 81 % of 32 V abs max (PLAN exception 22). Input capacitors 52 % of 50 V (29 % at 14.6 V): over the 50 % rule, no exception names the ratio
+    yet (PLAN exception 9 covers their standard termination only; RISKS sheet 16). C1018 2.67 V (5.05 V with JP1001) = 20 % of 25 V. Output capacitors 5.25 V = 21 % of 25 V. R1023 sees up to 23.3 V and
+    R1022 21 V: 0402 working-voltage rating NOT ON FILE (maker page owed; distributor listing 50 V; RISKS sheet 16).'
+  - '10. TEST POINTS (expected). TP1005 PI_5V_EN = 0.0988 x VBAT_SYS + 39 mV running: 1.30 V at 12.8 V, 1.48 V at 14.6 V; the buck stops below 1.07 V (it reads about 1.0 V there, not 0 V) [calc]. TP1004
+    PI_5V_PG = PI_5V_BUCK when good, 0 V off or in fault (p.15, p.16). TP1001 dummy-load pads (+ = PI_5V_BUCK, - = GND): 5.071 to 5.245 V; with JP1002 out, load the buck here. TP1002 +5V_PI = PI_5V_BUCK
+    - 13 to 29 mV; bring-up: 0.7 V across JP1002.2 to TP1002 means the body diode (pi_rail.md 9). TP1003 PI_3V3 3.3 V with the Pi up.'
+  - '11. FALLBACKS. JP1002 (1 mohm 2512, FITTED; a link only, not a current-sense part: nothing measures across it): remove to isolate the buck from the Pi side (REL-006); FB stays on the buck side. JP1001:
+    force-on (REL-009), note EN caption.'
   - '12. NO-CONNECTS, PADS. None on this sheet: every J1001 circuit is used. Q1001''s drain pad is +5V_PI, not GND. U1001 / U1002 have no exposed pad.'
   - '13. LABELS, RAILS, ERC. Global: P1 / P2_CHG_EN, ICHG_A_EN to 07 / 13 / 14; I2C_A_SDA / SCL to 06 / 15; CHG_VABS to 06; SL_SW_EN to 17; AM_EN, BTN_LED, PWRBTN_A / B to 18 (refs beside the labels). PWR_FLAGs:
     +5V_PI at Q1001 D / U1002 CATHODE, PI_3V3 at J1001.11, and a local one on PI_5V_ANODE (fed only through L1001 / JP1002, RISKS sheet 16). ERC pending, not waived: labels of sheets 17 / 18.'
