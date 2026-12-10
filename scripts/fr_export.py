@@ -1,0 +1,80 @@
+"""Export a Freerouting-ready Specctra DSN of the board (kipython). Use: kipython scripts/fr_export.py BOARD OUT.dsn
+
+Why (routing session 10 Dec 2026): KiCad 10's DSN export writes ONE class (w 0.2 / c 0.2, via 0.6 / 0.3) and each
+copper zone as its OUTLINE. For this board that is wrong in three ways, fixed here on a throwaway copy in memory:
+ 1. zones on F.Cu / In2.Cu / B.Cu are exported as their real FILL (outline replaced by the fractured fill polygons),
+    so Freerouting sees the copper that exists and not the larger strip outlines;
+ 2. In1.Cu (one solid GND plane) is declared a power layer: no signal routing on it, other nets' vias pass through
+    (KiCad's refill cuts their clearance);
+ 3. classes are re-written from the board's net classes: PV w 0.3 / c 1.0 (D-054 1.0 mm to signal, conservative
+    against the D-079 group exemptions), Power w 0.4 / c 0.16, gate drive w 0.3 / c 0.16, signals w 0.2 / c 0.16,
+    every via 0.85 / 0.3 (D-031). Board minimum clearance 0.15; 0.16 keeps a margin for Freerouting's rounding.
+The board file itself is never written. KiCad DRC judges the imported result.
+"""
+import re, sys, pcbnew
+board, out = sys.argv[1], sys.argv[2]
+b = pcbnew.LoadBoard(board)
+IN1 = pcbnew.In1_Cu
+n = 0
+for z in list(b.Zones()):
+    if z.GetIsRuleArea() or not z.IsOnCopperLayer():
+        continue
+    lays = [l for l in z.GetLayerSet().Seq() if pcbnew.IsCopperLayer(l)]
+    if IN1 in lays:
+        continue
+    # Grow the fill by (zone clearance - 0.16) + 0.02 mm: a track Freerouting keeps 0.16 mm from the grown fill is
+    # then at least the zone clearance from the real fill, so KiCad's refill does not pull the pour back (a first
+    # run without this split 18 power pours at their necks). PV zones: the PV class 1.0 mm rule already covers it.
+    fill = pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(lays[0]))
+    grow = 0.02 if z.GetNetClassName() == "PV" or "PV" in z.GetNetClassName().split(",") else max(0.0, z.GetLocalClearance() / 1e6 - 0.16) + 0.02
+    fill.Inflate(int(grow * 1e6), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 5000)
+    fill.Fracture()
+    o = z.Outline()
+    o.RemoveAllContours()
+    for i in range(fill.OutlineCount()):
+        ln = fill.Outline(i)
+        if ln.PointCount() < 3:
+            continue
+        o.NewOutline()
+        for k in range(ln.PointCount()):
+            p = ln.CPoint(k)
+            o.Append(p.x, p.y)
+    if o.OutlineCount() == 0:
+        b.Remove(z)      # empty fill: Freerouting 1.9 crashes on a zero-point polygon
+        continue
+    n += 1
+print("zones as fills:", n)
+if not pcbnew.ExportSpecctraDSN(b, out):
+    sys.exit("export failed")
+cls_of = {}
+for name, net in b.GetNetsByName().items():
+    cls_of[str(name)] = net.GetNetClassName()
+GATE = re.compile(r"(HIDRV|LODRV|_Q10\d_G|BTST|DRV_SUP|CHG_REGN)")
+RULES = {"PV": (300, 1000), "Power": (400, 160), "Gate": (300, 160), "Sig": (200, 160)}
+t = open(out).read()
+t = re.sub(r"(\(layer In1\.Cu\s*\(type )signal\)", r"\1power)", t)
+t = t.replace('(via "Via[0-3]_600:300_um" "Via[0-3]_850:300_um")', '(via "Via[0-3]_850:300_um")')
+t = t.replace('(use_via "Via[0-3]_600:300_um")', '(use_via "Via[0-3]_850:300_um")')
+t = re.sub(r"\(rule\s*\(width 200\)\s*\(clearance 200\)\s*\(clearance 50 \(type smd_smd\)\)\s*\)",
+           "(rule (width 200) (clearance 160) (clearance 100 (type smd_smd)))", t, count=1)
+i0 = t.index("\n    (class ")
+i1 = t.index("\n  )\n  (wiring")
+toks = []
+for blk in re.findall(r"\n    \(class \S+ (.*?)\n      \(circuit", t[i0:i1], re.S):
+    toks += re.findall(r'"[^"]*"|[^\s"]+', blk)
+groups = {k: [] for k in RULES}
+for tok in toks:
+    nm = tok.strip('"')
+    c = cls_of.get(nm) or cls_of.get(nm.replace("{slash}", "/")) or "Default"
+    g = "PV" if "PV" in c.split(",") else "Gate" if GATE.search(nm) else "Power" if "Power" in c.split(",") else "Sig"
+    groups[g].append(tok)
+blocks = []
+for g, nets in groups.items():
+    if not nets:
+        continue
+    w, c = RULES[g]
+    blocks.append("\n    (class %s %s\n      (circuit (use_via \"Via[0-3]_850:300_um\"))\n      (rule (width %d) (clearance %d))\n    )"
+                  % (g, " ".join(nets), w, c))
+t = t[:i0] + "".join(blocks) + t[i1:]
+open(out, "w").write(t)
+print({g: len(v) for g, v in groups.items()})
