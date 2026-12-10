@@ -342,6 +342,23 @@ class Router:
             ring = ((yy * G + oy - sy) ** 2 + (xx * G + ox - sx) ** 2) >= job.get("fan_min", 0.6) ** 2
             goal[L0] = (~vmask) & (~masks[L0]) & ring
             job["end_via"] = True
+        if job.get("goal_pour"):
+            # D-088 C: or end on this net's own pour on the start layer, away from the start pad's own copper
+            lid = self.layer_ids[L0]
+            gp = np.zeros((H, W), bool)
+            for z in self.b.Zones():
+                if not z.GetIsRuleArea() and z.GetNetname() == net and z.IsOnLayer(lid):
+                    fl = z.GetFilledPolysList(lid)
+                    if fl is not None and fl.OutlineCount():
+                        self.raster(gp, pcbnew.SHAPE_POLY_SET(fl), ox, oy)
+            near = np.zeros((H, W), bool)
+            for p in spads:
+                ps = pcbnew.SHAPE_POLY_SET()
+                p.TransformShapeToPolygon(ps, lid, int(job.get("pour_min", 0.5) * NM), 5000, pcbnew.ERROR_OUTSIDE)
+                self.raster(near, ps, ox, oy)
+            gp &= ~near & ~masks[L0]
+            self.pour_goal = gp
+            goal[L0] = goal.get(L0, np.zeros((H, W), bool)) | gp
         path = self.astar(masks, vmask, goal, layers, (L0, si, sj), job.get("via_cost", 25),
                           job.get("layer_cost", {}), (int(round((gy_ - oy) / G)), int(round((gx_ - ox) / G))),
                           hw=0.0 if fan else 1.0)
@@ -453,7 +470,11 @@ class Router:
                 added.append(t)
                 length += math.hypot(a[1] - b2[1], a[2] - b2[2])
         if job.get("end_via"):
-            vias.append((pts[-1][1], pts[-1][2]))
+            pg = getattr(self, "pour_goal", None)
+            i_, j_ = path[-1][1], path[-1][2]
+            if not (pg is not None and pg[i_, j_]):
+                vias.append((pts[-1][1], pts[-1][2]))
+        self.pour_goal = None
         for (x, y) in vias:
             v = pcbnew.PCB_VIA(self.b)
             v.SetPosition(pcbnew.VECTOR2I(int(round(x * NM)), int(round(y * NM))))
