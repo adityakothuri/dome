@@ -123,3 +123,23 @@ Evidence: `out/routing/s16/s16_final.json` (kicad-cli, --refill-zones, --schemat
 - Acute-angle scan (`scratch acute.py`): 918 joins under 90 deg, mostly power pour / star joins and overlapping collinear segments; signal bends not yet cleaned.
 
 Open (133) per block: pack / dock enables and gates 41 (A1/A2/P1/P2 CHG_EN, DDA/DDB_EN, DC_HG, DC_CAP, DDB_G, PK); U101 charger 24 (ACN, ACP, ACOV, ACUV, VACP, FB, ILIM, SRN, SDA, CE pin side, REGN, DRV_SUP, BST_A, BTST1_C, CHG_BUS, VABS); GND 24; TS comparators 12; Pi supply 12 (PI_3V3, 5V_BUCK, EN, PG, FB, FB_TOP, FF, MODE, OR_GATE); OVP 7; Starlink 3; U502 Kelvin taps 2 (A1_SNS_P, P1_SNS_N); other 8 (BAT_BANK 2, HUB_INP 2, HUB_INN, PV_POS, BTN_LED, ICHG_A_EN). Not done: TI H1 / H2 / L2 gate-drive widening + SW pairing, TI M2 / M3 / L1 part grouping (no legal spot).
+
+# Session 5 (10 Dec 2026, D-091): gate drive re-routed (TI H1 / H2 / L2), 133 -> 129 unconnected, 0 DRC errors, parity 0
+
+Evidence: `out/routing/s17/s17_final.json` (kicad-cli, --refill-zones, --schematic-parity): **0 errors, parity 0, 129 unconnected**; warnings silk 205, isolated_copper 3, lib_footprint_mismatch 1 (U101 paste). Copper verify(drc) agrees (0 / 129 / 0). Renders F.Cu and In1 looked at: In1 one whole GND plane.
+- Gate drive (D-091 a-c, `scripts/d091_gate_drive.py`, ops `s17/d091_gate_drive_ops.json`, checkpoint `20261210-125900-pre-D091-gate-drive-20261210`): 89 old items ripped (8 gate nets, SW1 In2 bridge, BTST2_C B.Cu loop) and redrawn; R131 moved to Q101's gate (188.31, 46.95). Measured (`scripts/gate_drive_measure.py`), gate copper U101 pin to FET gate pad, plus the 1.6 mm 0R:
+
+| Gate | Copper | Width | Layers | Vias | Return |
+|---|---|---|---|---|---|
+| HS1 HIDRV1 -> Q101 | 21.2 mm | 0.5 mm for 16.9 mm, 0.2 mm for 4.3 mm pin escape (boxed by BTST1 / R129 / C115) | B.Cu 14.8, F.Cu 6.5 | 2 | SW1 trace 0.5 mm alongside on B.Cu, then F.Cu beside R131 to Q101 pin 3 |
+| LS1 LODRV1 -> Q102 | 25.9 mm | 0.5 mm for 24.6, 0.25 for 1.3 | In2 21.7, F.Cu 4.2 | 2 | new B.Cu GND pour GD_GND_B 0.21 mm below + In1 |
+| LS2 LODRV2 -> Q103 | 23.2 mm | 0.5 mm for 22.2, 0.2 for 1.0 | In2 18.9, F.Cu 4.3 | 2 | GD_GND_B below + In1 |
+| HS2 HIDRV2 -> Q104 | 24.0 mm | 0.5 mm for 22.7, 0.25 for 1.3 | B.Cu 19.4, F.Cu 4.6 | 2 | SW2 trace 0.5 mm alongside on B.Cu (pin 18 via to the Q104 SW2 via) |
+
+  HS and LS paths do not cross and stay more than 2 mm apart past the pin row. Lengths stay about 20-26 mm because the FETs and L101 are fixed 11-17 mm from U101; the gain is width, a paired return and a near plane, not length.
+- U101 open pins: one guarded route_astar pass (22 jobs, `s17/guard_u101.jsonl`): 1 kept (BTST1_C), the rest no path (pin field boxed in by C113-C115, C129, C130, R117, R181).
+- Freerouting 1.9.0 (Java 17, -Xmx2g, -mp 20 -mt 0): 32 min, 323 tracks / 26 vias; `merge_guarded` kept 2 nets (CHG_DRV_SUP, A2_DDA_EN; 132 -> 130).
+- One guarded route_astar pass on all 99 open links (`s17/guard_pass2.jsonl`): 1 kept (P1_NTC_ADC), 95 no path, 3 rejected (130 -> 129).
+- TI M2 / M3 / L1 part moves: not done (no legal spot, D-091 d).
+
+Open (129) per block: pack / dock enables and gates 39; GND pads 24; U101 charger 22 (ACN, ACP, VACP, ACUV, ACOV, FB, TS-side, ILIM, SRN, SDA, CE, REGN, DRV_SUP, BST_A, CHG_BUS, VABS); TS comparators 12; Pi supply 12; OVP 7; Starlink 3; U502 Kelvin taps 2 (A1_SNS_P, P1_SNS_N); other 8 (BAT_BANK 2, HUB_INP 2, HUB_INN, PV_POS, BTN_LED, ICHG_A_EN). The scripted routers are exhausted on this placement: what is left needs KiCad's interactive router (push and shove) or moving passives in the U101 pin field.
