@@ -1,6 +1,6 @@
 """Add a candidate board's NEW copper to the project board one net at a time, keeping a net only if KiCad DRC stays
 clean (plain python driving kipython + kicad-cli). Use:
-  python3 scripts/merge_guarded.py ABS_PROJECT_BOARD ABS_CANDIDATE_BOARD LOG.jsonl
+  python3 scripts/merge_guarded.py ABS_PROJECT_BOARD ABS_CANDIDATE_BOARD LOG.jsonl [--skip NET,NET]
 CANDIDATE = e.g. a Freerouting session imported onto a copy (scripts/fr_import.py ... OUT in the scratch folder); it
 is only read. Per net: copy the candidate's tracks / vias of that net that the project board lacks (layer, ends,
 width, net), refill + DRC; keep if errors / parity do not rise, no net's unconnected count rises and the total falls;
@@ -44,7 +44,8 @@ def drc():
     return sum(1 for v in d["violations"] if v["severity"] == "error"), len(d.get("schematic_parity", [])), c
 r = subprocess.run(["kipython", kp, board, cand, "", "list"], capture_output=True, text=True)
 nets = [l for l in r.stdout.splitlines() if l.startswith("NETS")][0][5:].split("|")
-nets = [n for n in nets if n]
+skip = set(sys.argv[sys.argv.index("--skip") + 1].split(",")) if "--skip" in sys.argv else set()
+nets = [n for n in nets if n and n.split("/")[-1] not in skip]
 e0, p0, c0 = drc(); print("start", e0, p0, sum(c0.values()), "candidate nets", len(nets), flush=True)
 log = open(log_p, "a")
 for net in nets:
