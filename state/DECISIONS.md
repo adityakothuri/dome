@@ -702,3 +702,17 @@ Status: owner decision relayed by a peer session. Ratings come from the vendor p
 3. **Maxnetic 2 pins per pole (critic H2):** accepted. The closed-box test puts thermocouples on both connector halves; revisit only if they run hot. +80 C rating UNVERIFIED (no file).
 4. **PWR-010:** met on typical figures (837 uA); fails on datasheet maximums (1332 uA, standing_v7.md). The owner accepts typical; no circuit change.
 Still open for the owner (not asked here): in-wing fuse band 10 to 20 A with no guaranteed open (critic round 2 M1); dock charge threshold 2.85 A vs up to 5.9 A; the A-pack "7 A" record (M7); thermal shared-copper case (M5, a model item for the board session).
+
+## D-084 (2026-12-09, OWNER-APPROVED: Adi, in this session): schematic capture rulings, gates, speed
+Adi: "your picks are good, as long as they don't make things too complex for me. do it, you can begin anything without my approval. in fact you don't need my approval for gates, I just want things to be done fast. that's the priority." Target: board ordered Sat 12 Dec 2026.
+1. **Gates.** HUMAN GATES 2 and 3 are released by the owner: work proceeds without waiting for a signature. Placement may start before the schematic close-out is finished. The ORDER itself is still placed by Adi, never by the agent.
+2. **Process.** No recursive critic / cold-read loops. Mechanical gates decide: ERC 0, netlist diff vs intent IDENTICAL, fields / pads PASS, DRC 0. At most one correctness-focused critic where it changes the board.
+3. **Rulings (agent's picks, approved):**
+   a. NTC lead protection (sheets 08 / 09, N-6): R141 / R149 fitted as a real series resistor instead of 0R, clamp diodes D105 / D106 / D108 / D109 fitted; trips re-centred for the added resistance; return wire sleeved (harness rule). BOM / value change only, footprints unchanged.
+   b. Temperature window (PWR-006): trip points moved inward to 1.0 C / 44.0 C by resistor values, worst-case table re-issued.
+   c. Surge margin: Q101 / Q102 / D101 / D102 / D103 and U101 SW1 / SW2 at 87 % in the 87.1 V clamp event, and the 35 V output polymers in a shorted-Q101 fault, ACCEPTED (PLAN exception 19 extended to them). Bench: SW1 overshoot at 53 V in and 7.6 A on board 1.
+   d. R107 / R109 swapped to Vishay TNPW anti-sulfur (same 1206 footprint) after stock check.
+   e. Pi 5 V path: no fallback and no OV cut, ACCEPTED (simple, no extras; D-083 spirit). FMEA row in RISKS.
+   f. Pi harness end: keyed housing (polarising plug / clipped pin) plus a harness drawing with both cavity maps. No board change.
+   g. U1201 BTG7016A (JLC stock 70): Adi buys at least 15 spares with the order. No bypass on the board.
+Open calcs that may still change a part on the same footprint: U105 OUT below -0.3 V (sheet 10), D1201 SS54 leakage (sheet 17).
