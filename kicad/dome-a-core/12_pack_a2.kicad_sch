@@ -827,6 +827,148 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:NetTie_2"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "NT"
+				(at 0 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "NetTie_2"
+				(at 0 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Net tie, 2 pins"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "net tie short"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Net*Tie*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "NetTie_2_0_1"
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "NetTie_2_1_1"
+				(pin passive line
+					(at -2.54 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:R"
 			(pin_numbers
 				(hide yes)
@@ -2408,7 +2550,7 @@
 		)
 		(uuid "6b6db8c6-2399-415e-b16d-ad43ebb14639")
 	)
-	(text "R337 KELVIN: CHG_BUS pad -> U502 SENSE2+,\nA2_CHG_IN pad -> SENSE2- (sheet 15), from\nthe inner pad edges, routed as a pair."
+	(text "R337 KELVIN (D-089a): CHG_BUS pad -> NT321 -> SENSE2+,\nA2_CHG_IN pad -> NT322 -> SENSE2- (sheet 15), one net\nper tap. Harness tag J321: A2 PACK, yellow (D-089k)."
 		(exclude_from_sim no)
 		(at 25.4 172.72 0)
 		(effects
@@ -2485,7 +2627,7 @@
 		)
 		(uuid "af956bb2-c7b5-47b0-b2f8-febbad581a65")
 	)
-	(text "4. POWER-UP, NO PI. Pack plugged in: PK_A2 rises; R334 / R335 put EN at PK_A2 minus 3 uA x 10 k = 30 mV (50 mV at the 5 uA maximum, LM7 p.6); ANODE above POR 3.9 V max starts each\n    charge pump and the gate drive follows after T = 75 us + C(VCAP) x 6.6 V / 300 uA = 10.4 ms with 0.47 uF (formula p.13) [calc]; until then the body diodes carry the load (VSD 1.2 V\n    max, NT p.2). EN floating would mean off (3 uA internal sink, p.15): each Dd has its own resistor, so one open part cannot switch both off. Charge path: U324 is on only while\n    A2_CHG_EN is above V(UVLOR) 1.267 V max (LM8 p.5), i.e. while CHG_REGN is up (pull-up R178 100 k, sheet 09) and U102 finds pack A2 inside its window (cold trip 0.15 to 0.85 C, hot\n    44.4 to 44.8 C nominal, sheet 09 U102 caption; intent / sheet 11 print 0.9 to 44.6 C, RISKS sheet 09 r2 item 5). At night, with no PV, with the charger off or the pack outside its\n    window, A2_CHG_EN is under V(ENF) 0.3 V: both gates off, the body diodes oppose, no charge and no back-feed while Q327 / Q328 are intact (note 1) (lm7480.md 3, p.16, p.17). With no\n    Pi the charger's own ceiling is 2.30 A for all packs together: ICHG_A_EN and the dock lines P1 / P2_CHG_EN are held low by 2.7 k pull-downs (R180 sheet 07, R429 / R459 sheet 13 /\n    14; PLAN exception 11). OPEN: A2_CHG_EN is released for 5 to 17 ms at each REGN start before U102 pulls it low (sheet 09 note 6); the LM74800 EN-to-gate time is not on file\n    (lm7480.md 9), so whether U324 turns on in that window is not shown (design item: RC or scope capture, RISKS sheet 08 item 1)."
+	(text "4. POWER-UP, NO PI. Pack plugged in: PK_A2 rises; R334 / R335 put EN at PK_A2 minus 3 uA x 10 k = 30 mV (50 mV at the 5 uA maximum, LM7 p.6); ANODE above POR 3.9 V max starts each\n    charge pump and the gate drive follows after T = 75 us + C(VCAP) x 6.6 V / 300 uA = 10.4 ms with 0.47 uF (formula p.13) [calc]; until then the body diodes carry the load (VSD 1.2 V\n    max, NT p.2). EN floating would mean off (3 uA internal sink, p.15): each Dd has its own resistor, so one open part cannot switch both off. Charge path: U324 is on only while\n    A2_CHG_EN is above V(UVLOR) 1.267 V max (LM8 p.5), i.e. while CHG_REGN is up (pull-up R178 100 k, sheet 09) and U102 finds pack A2 inside its window (2.2 / 43.0 C nominal, worst case\n    0.1 / 44.9 C, sheet 09 U102 caption, calcs/a_pack_temp_gate.md, D-085 / D-089c). At night, with no PV, with the charger off or the pack outside its\n    window, A2_CHG_EN is under V(ENF) 0.3 V: both gates off, the body diodes oppose, no charge and no back-feed while Q327 / Q328 are intact (note 1) (lm7480.md 3, p.16, p.17). With no\n    Pi the charger's own ceiling is 2.30 A for all packs together: ICHG_A_EN and the dock lines P1 / P2_CHG_EN are held low by 2.7 k pull-downs (R180 sheet 07, R429 / R459 sheet 13 /\n    14; PLAN exception 11). OPEN: A2_CHG_EN is released for 5 to 17 ms at each REGN start before U102 pulls it low (sheet 09 note 6); the LM74800 EN-to-gate time is not on file\n    (lm7480.md 9), so whether U324 turns on in that window is not shown (design item: RC or scope capture, RISKS sheet 08 item 1)."
 		(exclude_from_sim no)
 		(at 25.4 270.51 0)
 		(effects
@@ -3118,6 +3260,16 @@
 	)
 	(wire
 		(pts
+			(xy 27.94 200.66) (xy 25.4 200.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61a05bc9-6037-42ec-b124-59e5c4e808a6")
+	)
+	(wire
+		(pts
 			(xy 170.18 172.72) (xy 172.72 172.72)
 		)
 		(stroke
@@ -3315,6 +3467,16 @@
 			(type default)
 		)
 		(uuid "957fb82a-3128-476c-89a7-4520eb8330d5")
+	)
+	(wire
+		(pts
+			(xy 33.02 200.66) (xy 35.56 200.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97a2e0e6-145d-4ade-9f5f-8da0e2bc9b53")
 	)
 	(wire
 		(pts
@@ -3648,6 +3810,26 @@
 	)
 	(wire
 		(pts
+			(xy 27.94 187.96) (xy 25.4 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e300801f-4b10-44dd-a0f5-e079bba05657")
+	)
+	(wire
+		(pts
+			(xy 33.02 187.96) (xy 35.56 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e7b7c93e-918a-4fee-8dd6-2a786e2cc14d")
+	)
+	(wire
+		(pts
 			(xy 223.52 111.76) (xy 223.52 99.06)
 		)
 		(stroke
@@ -3939,6 +4121,78 @@
 		(uuid "4dd58dad-9d18-4845-8986-c761993b3a79")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 35.56 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "A2_SNS_N"
+		(shape bidirectional)
+		(at 35.56 200.66 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7115f279-8ef9-467b-af0f-f735615f8988")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 49.53 200.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "A2_SNS_P"
+		(shape bidirectional)
+		(at 35.56 187.96 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d55c0810-a31d-4cce-afec-34ac949d41f8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 49.53 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "A2_CHG_IN"
+		(shape bidirectional)
+		(at 25.4 200.66 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "db3bc131-ebba-4d9c-b3d0-1472495dd983")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 10.16 200.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4381,6 +4635,108 @@
 			(project "dome-a-core"
 				(path "/c962447a-471c-42f5-9552-27e7613a938f/32a7e2c0-cc8b-4168-aba4-0da99f3af9ec"
 					(reference "#PWR1212")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:NetTie_2")
+		(at 30.48 200.66 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "2bc9e38b-13ad-41f9-b1ea-5239215ceb14")
+		(property "Reference" "NT322"
+			(at 30.48 199.4662 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Kelvin tie"
+			(at 30.48 203.327 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "NetTie:NetTie-2_SMD_Pad0.5mm"
+			(at 30.48 200.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 200.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Net tie, 2 pins"
+			(at 30.48 200.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "NetTie_2"
+			(at 30.48 200.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "NONE: copper only, not a BOM part"
+			(at 30.48 200.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b8032d8b-4109-4dcc-90b7-2e8beaee2808")
+		)
+		(pin "2"
+			(uuid "f5366e56-6e6f-46de-a6dd-1da219f6a095")
+		)
+		(instances
+			(project "dome-a-core"
+				(path "/c962447a-471c-42f5-9552-27e7613a938f/32a7e2c0-cc8b-4168-aba4-0da99f3af9ec"
+					(reference "NT322")
 					(unit 1)
 				)
 			)
@@ -5473,18 +5829,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3661987"
-			(at 57.15 45.72 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "MPN" "Littelfuse 0891010.NXS in Keystone 3557-2 holder"
+		(property "MPN" "Keystone 3557-2"
 			(at 57.15 43.18 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5515,6 +5860,38 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "Sourcing" "HAND-FIT"
+			(at 57.15 45.72 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Fuse" "Littelfuse 0891010.NXS, LCSC C3661987: own BOM line, loose, fitted by hand"
+			(at 63.5 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "36-3557-2-ND (holder)"
+			(at 63.5 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "1"
@@ -5980,6 +6357,84 @@
 			(project "dome-a-core"
 				(path "/c962447a-471c-42f5-9552-27e7613a938f/32a7e2c0-cc8b-4168-aba4-0da99f3af9ec"
 					(reference "#PWR1202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 25.4 187.96 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "979ac53c-cdd7-4c2d-ac53-1e2ae4039fcc")
+		(property "Reference" "#PWR302"
+			(at 25.4 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "CHG_BUS"
+			(at 18.0848 187.96 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 25.4 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 25.4 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 25.4 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "14131e4f-793b-420f-8647-557e2ca85cf9")
+		)
+		(instances
+			(project "dome-a-core"
+				(path "/c962447a-471c-42f5-9552-27e7613a938f/32a7e2c0-cc8b-4168-aba4-0da99f3af9ec"
+					(reference "#PWR302")
 					(unit 1)
 				)
 			)
@@ -7887,6 +8342,108 @@
 			(project "dome-a-core"
 				(path "/c962447a-471c-42f5-9552-27e7613a938f/32a7e2c0-cc8b-4168-aba4-0da99f3af9ec"
 					(reference "Q328")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:NetTie_2")
+		(at 30.48 187.96 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fa7e4ab3-42c1-425e-a891-4c90813ccef2")
+		(property "Reference" "NT321"
+			(at 30.48 186.7662 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Kelvin tie"
+			(at 30.48 190.627 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "NetTie:NetTie-2_SMD_Pad0.5mm"
+			(at 30.48 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Net tie, 2 pins"
+			(at 30.48 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "NetTie_2"
+			(at 30.48 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "NONE: copper only, not a BOM part"
+			(at 30.48 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "91590535-9ea1-4416-8142-f791badaa87d")
+		)
+		(pin "2"
+			(uuid "e3555e7d-2f29-4a3b-b7ca-716abe3e28e1")
+		)
+		(instances
+			(project "dome-a-core"
+				(path "/c962447a-471c-42f5-9552-27e7613a938f/32a7e2c0-cc8b-4168-aba4-0da99f3af9ec"
+					(reference "NT321")
 					(unit 1)
 				)
 			)

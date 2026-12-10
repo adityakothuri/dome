@@ -9,3 +9,6 @@ Never plug or unplug the solar cable (the MC4 plugs or the board plug J201) whil
 
 When the station shows **'PV input fault: switch the PV isolator OFF'**: do step 1 at once and leave it OFF. Something on the solar input has
 failed; the board must be checked or swapped before the isolator goes back ON.
+
+## Harness tags (D-089k, 10 Dec 2026)
+The A1 / A2 pack and NTC plugs, and the two dock plugs, fit each other's sockets. Plug like to like by the tag and colour band (A1 blue, A2 yellow, DOCK R green, DOCK L white), matching the silk beside each header. Never plug an untagged harness. A dock must never be enabled without its wing seated: an enabled empty dock has live contacts (D-089g).

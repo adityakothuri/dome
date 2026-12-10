@@ -3003,7 +3003,7 @@
 		)
 		(uuid "a2c36127-4238-4f52-881b-f61097703d38")
 	)
-	(text "11. LED RING (D-030): PI_3V3 -> R1701 -> J1701.1 (UI_LED_A) -> ring -> J1701.2\n    (UI_LED_K) -> R1702 -> Q1701 drain (UI_LED_D). R1701 sits between the rail and\n    the header so a harness short of pin 1 to GND cannot pull PI_3V3 down. I_LED =\n    (3.3 V - VF - VDS) / (R1701 + R1702): values TBD, the PV0 datasheet (LED VF /\n    current) is NOT ON FILE (OPEN; R1702 may be 0 ohm). If VF max is near 3.2 V,\n    3.3 V is not enough: anode from +5V_PI instead (RISKS). Lit while the Pi runs;\n    OFF when halted ONLY with POWER_OFF_ON_HALT=1 (note 3). BTN_LED PWM frequency\n    / duty: firmware settings, not fixed here. ONE colour on one GPIO: SPEC B17\n    says RGB, no D-entry yet (RISKS)."
+	(text "11. LED RING (D-030): PI_3V3 -> R1701 -> J1701.1 (UI_LED_A) -> ring -> J1701.2\n    (UI_LED_K) -> R1702 -> Q1701 drain (UI_LED_D). R1701 sits between the rail and\n    the header so a harness short of pin 1 to GND cannot pull PI_3V3 down. I_LED =\n    (3.3 V - VF - VDS) / (R1701 + R1702): R1701 100R, R1702 0R (D-089d). PV0 LED 2.8 V / 20 mA white-green-blue, 1.8 V red\n    (E-Switch PV0): about 5 mA white, 14 mA red. Pin 1 shorted: 33 mA. If VF max is near 3.2 V,\n    3.3 V is not enough: anode from +5V_PI instead (RISKS). Lit while the Pi runs;\n    OFF when halted ONLY with POWER_OFF_ON_HALT=1 (note 3). BTN_LED PWM frequency\n    / duty: firmware settings, not fixed here. ONE colour on one GPIO: SPEC B17\n    says RGB, no D-entry yet (RISKS)."
 		(exclude_from_sim no)
 		(at 127 201.93 0)
 		(effects
@@ -3058,7 +3058,7 @@
 		)
 		(uuid "e719e0d6-6455-40fd-814e-d037a32fb6f5")
 	)
-	(text "AT A GLANCE (details in the notes):\n- In: +5V_PI and PI_3V3 (sheet 16); AM_EN = Pi GPIO23 (header pin 16, J1001.13); BTN_LED = GPIO13 (pin 33, J1001.16).\n- AM_VBUS current limit 448 / 502 / 562 mA (min / typ / max, 1 % R1401 included), constant current, auto-retry (note 2).\n- NO PI: port OFF (R1402, AM_EN 0.39 V or less), LED OFF (R1703, gate 0.19 V or less). The button needs no firmware (J2) (notes 3, 12).\n- PI HALTED: port and LED OFF ONLY with Pi EEPROM POWER_OFF_ON_HALT=1 (STANDBY). Default 0 = WARM_STANDBY keeps 5 V and 3.3 V up,\n  GPIO23 / GPIO13 state there NOT ON FILE (raspberry_pi_5_power.md l.29-41): Pi image checklist item, OPEN (notes 3, 11).\n- U1401: 43 mW, +8 C at 562 mA; Tj 78 C in 70 C box air (note 7). No hot part on this sheet.\n- No exposed / thermal pad on this sheet (U1401 SOT-23-6, D1401 SOT-23-6, Q1701 SOT-23).\n- OPEN: AudioMoth peak current (NOT MEASURED); PV0 button datasheet (R1701 / R1702 TBD, momentary NO);\n  J2 pad voltages and pull-up (D1701 / D1704 fitted, D-057: day-one bench check, note 14, out/BRINGUP.md T18).\n\nPROTECTIONS: U1401 current limit, constant current, auto-retry (note 2, p.18); U1401 thermal shutdown 135 C min in current limit,\n155 C min otherwise (p.7); U1401 reverse-voltage turn-off when VOUT exceeds VIN by 95 to 190 mV for 3 to 7 ms (p.7, p.15: slow,\nnot an ideal diode); U1401 UVLO 2.35 V typ (p.7, p.15); D1401 USB ESD at J1401 (note 8); D1701 to D1704 ESD at J1701 (note 14).\nNOT PROTECTED: a sustained short on AM_VBUS is never ended by the board (FAULT is not read, note 7)."
+	(text "AT A GLANCE (details in the notes):\n- In: +5V_PI and PI_3V3 (sheet 16); AM_EN = Pi GPIO23 (header pin 16, J1001.13); BTN_LED = GPIO13 (pin 33, J1001.16).\n- AM_VBUS current limit 448 / 502 / 562 mA (min / typ / max, 1 % R1401 included), constant current, auto-retry (note 2).\n- NO PI: port OFF (R1402, AM_EN 0.39 V or less), LED OFF (R1703, gate 0.19 V or less). The button needs no firmware (J2) (notes 3, 12).\n- PI HALTED: port and LED OFF ONLY with Pi EEPROM POWER_OFF_ON_HALT=1 (STANDBY). Default 0 = WARM_STANDBY keeps 5 V and 3.3 V up,\n  GPIO23 / GPIO13 state there NOT ON FILE (raspberry_pi_5_power.md l.29-41): Pi image checklist item, OPEN (notes 3, 11).\n- U1401: 43 mW, +8 C at 562 mA; Tj 78 C in 70 C box air (note 7). No hot part on this sheet.\n- No exposed / thermal pad on this sheet (U1401 SOT-23-6, D1401 SOT-23-6, Q1701 SOT-23).\n- OPEN: AudioMoth peak current (NOT MEASURED); PV0 momentary NO variant and LED colour to confirm (R1701 / R1702 set, D-089d);\n  J2 pad voltages and pull-up (D1701 / D1704 fitted, D-057: day-one bench check, note 14, out/BRINGUP.md T18).\n\nPROTECTIONS: U1401 current limit, constant current, auto-retry (note 2, p.18); U1401 thermal shutdown 135 C min in current limit,\n155 C min otherwise (p.7); U1401 reverse-voltage turn-off when VOUT exceeds VIN by 95 to 190 mV for 3 to 7 ms (p.7, p.15: slow,\nnot an ideal diode); U1401 UVLO 2.35 V typ (p.7, p.15); D1401 USB ESD at J1401 (note 8); D1701 to D1704 ESD at J1701 (note 14).\nNOT PROTECTED: a sustained short on AM_VBUS is never ended by the board (FAULT is not read, note 7)."
 		(exclude_from_sim no)
 		(at 215.9 54.61 0)
 		(effects
@@ -4332,7 +4332,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TBD pending the button's datasheet (may be 0 ohm), 0603"
+		(property "Value" "0R 0603"
 			(at 320.04 154.813 90)
 			(hide yes)
 			(show_name no)
@@ -4376,7 +4376,7 @@
 				)
 			)
 		)
-		(property "Spec" "TBD, may be 0 ohm, 0603"
+		(property "Spec" "0R link"
 			(at 316.23 158.75 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4385,6 +4385,28 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C21189"
+			(at 320.04 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF0000T5E"
+			(at 320.04 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "1"
@@ -7374,7 +7396,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "TBD pending the button's datasheet, 0603"
+		(property "Value" "100R 1% 0603"
 			(at 320.04 139.573 90)
 			(hide yes)
 			(show_name no)
@@ -7418,7 +7440,7 @@
 				)
 			)
 		)
-		(property "Spec" "TBD (PV0 LED), 0603"
+		(property "Spec" "100R 1% 0603"
 			(at 316.23 143.51 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7427,6 +7449,39 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "LCSC" "C22775"
+			(at 320.04 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF1000T5E"
+			(at 320.04 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 320.04 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "1"

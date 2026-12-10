@@ -41,15 +41,17 @@ LEAK_WC = IR_Z + IR_BAT                           # 4 uA: the two 25 C table max
 
 # Netlist values (state/intent/B01_charger.yaml after D-085)
 RS = 2.2e3                                        # R141 / R149 (was 0R)
+RRTN = 22.0                                       # R152 / R153 (D-089c, 10 Dec 2026): 0603WAF220JT5E C23345, 1 %, 0.1 W (UNI-ROYAL, LCSC listing)
 VAL = dict(R119=9.09e3, R120=226e3, R144=9.09e3, R145=182e3, R154=44.2e3,
            R146=16.2e3, R147=16.9e3, R148=26.7e3,            # string, 0.1 % (was 26.7 k / 37.4 k / 34.8 k)
            R166=47e3, R167=47e3, R176=47e3, R168=6.8e6, R169=6.8e6, R177=100e3,
-           R150=47e3, R155=47e3, R158=47e3, R156=6.8e6, R157=6.8e6, R178=100e3, R141=RS, R149=RS)
-OLD = dict(VAL, R146=26.7e3, R147=37.4e3, R148=34.8e3, R141=0.0, R149=0.0)
+           R150=47e3, R155=47e3, R158=47e3, R156=6.8e6, R157=6.8e6, R178=100e3, R141=RS, R149=RS,
+           R152=RRTN, R153=RRTN)                     # D-089c: 22R in each NTC return (J101.2 / J102.2 to GND)
+OLD = dict(VAL, R146=26.7e3, R147=37.4e3, R148=34.8e3, R141=0.0, R149=0.0, R152=0.0, R153=0.0)
 TOL = {k: 0.01 for k in VAL}
 TOL.update(R146=0.001, R147=0.001, R148=0.001)
-W = {1: dict(rt1="R119", rt2=("R120",), rs="R141", rin_h="R167", rfb_h="R169", rin_c="R176", rfb_c="R168", rpu="R177"),
-     2: dict(rt1="R144", rt2=("R145", "R154"), rs="R149", rin_h="R155", rfb_h="R157", rin_c="R158", rfb_c="R156", rpu="R178")}
+W = {1: dict(rt1="R119", rt2=("R120",), rs="R141", rr="R152", rin_h="R167", rfb_h="R169", rin_c="R176", rfb_c="R168", rpu="R177"),
+     2: dict(rt1="R144", rt2=("R145", "R154"), rs="R149", rr="R153", rin_h="R155", rfb_h="R157", rin_c="R158", rfb_c="R156", rpu="R178")}
 
 
 def ntc(t, b, r25=NTC_R25):
@@ -90,7 +92,7 @@ def network(v, t1, t2, en1, en2, b, r25, regn, ilk):
         d = W[w]
         s(N, v[d["rt1"]], regn)
         g(N, None, sum(v[k] for k in d["rt2"]))
-        g(N, None, ntc(t, b, r25) + v[d["rs"]])
+        g(N, None, ntc(t, b, r25) + v[d["rs"]] + v[d["rr"]])
         I[N] -= ilk
         g(N, E, v[d["rin_h"]] + v[d["rfb_h"]])
         g(TC, E, v[d["rin_c"]] + v[d["rfb_c"]])
@@ -150,7 +152,7 @@ def worst(v, w, b):
     c0, h0 = trips(v, w, b)
     d = W[w]
     other = W[3 - w]
-    names = [d["rt1"], *d["rt2"], d["rs"], "R146", "R147", "R148", d["rin_h"], d["rfb_h"], d["rin_c"], d["rfb_c"], d["rpu"],
+    names = [d["rt1"], *d["rt2"], d["rs"], d["rr"], "R146", "R147", "R148", d["rin_h"], d["rfb_h"], d["rin_c"], d["rfb_c"], d["rpu"],
              other["rin_c"], other["rfb_c"], other["rpu"]]
     rows = []
 
@@ -284,6 +286,13 @@ G = ["# A-pack temperature gates: re-centred window (D-084 b, D-085)", "",
      "## 1. What changed",
      "- R141 / R149 0R -> 2.2 k (lead protection, `ts_lead_protection.md`). In series with the NTC: without a re-centre the hot trip",
      f"  would move to {trips(dict(OLD, R141=RS, R149=RS), 1, 3380)[1]:.1f} C (B3380).",
+     "- **D-089c (10 Dec 2026, audit B M3): R152 / R153 22R 1 % 0603 in the NTC return** (J101.2 / J102.2 to GND; before: J101.2 straight on GND).",
+     f"  The return adds to the NTC like R141 does: hot trip {trips(dict(VAL, R152=0.0, R153=0.0), 1, 3380)[1]:.2f} -> {trips(VAL, 1, 3380)[1]:.2f} C, "
+     f"cold trip {trips(dict(VAL, R152=0.0, R153=0.0), 1, 3380)[0]:.2f} -> {trips(VAL, 1, 3380)[0]:.2f} C (A1, B3380, nominal). The string is NOT re-centred: the worst case stays inside 0 to 45 C (section 3).",
+     f"  Fault: return wire on pack + (14.6 V): {14.6 / RRTN:.2f} A (GH contact 1 A, AWG 26: jst_gh.txt line 6), {14.6 ** 2 / RRTN:.1f} W in a 0.1 W part = "
+     f"{14.6 ** 2 / RRTN / 0.1:.0f} x rating, so it opens (thick film fails open on overload; not a rated fuse, so the 0.66 A limit is what is relied on). "
+     "Open return = the node reads open lead = cold = A path off (fail-safe). Before D-089c the loop was pack + -> return wire -> GND -> J301.1 -> pack -,",
+     "  limited only by the pack's own protection (thresholds NOT ON FILE); RISKS sheet 08 item 7 wording corrected.",
      "- Threshold string R146 / R147 / R148: 26.7 k / 37.4 k / 34.8 k -> **16.2 k / 16.9 k / 26.7 k, 0.1 %** (taps "
      f"{(VAL['R147'] + VAL['R148']) / (VAL['R146'] + VAL['R147'] + VAL['R148']) * 100:.2f} % / {VAL['R148'] / (VAL['R146'] + VAL['R147'] + VAL['R148']) * 100:.2f} %"
      " of REGN, were 73.00 / 35.19 %). Lower string impedance also cuts the pull of the",

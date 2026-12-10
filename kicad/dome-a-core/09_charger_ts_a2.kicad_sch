@@ -1467,7 +1467,7 @@
 		)
 		(uuid "0a03711c-1ad0-40ac-9d6c-79f33c5c2bdf")
 	)
-	(text "U102 TLV7022 WINDOW, drawn like TI Figure 35 (tlv7022.pdf p.19):\nU102A (cold): OUTA low when INA- (node) > INA+ (cold tap).\nU102B (hot):  OUTB low when INB+ (node) < INB- (hot tap).\nTrip / release, 10 k NTC + R149 2.2 k [AG 2] (D-085): B3380 2.2 / 3.2 C and\n42.9 / 41.8 C; B3435 2.5 / 3.5 C and 42.6 / 41.5 C (A1 enabled).\nWORST CASE [AG 3] (1 % / 0.1 % parts, NTC 1 %, VOS + VHYST/2, clamp\nleakage 4 uA, A1 state): 0.1 / 44.8 C (B3380), 0.5 / 44.5 C (B3435):\ninside the owner window 0 to 45 C (PWR-006)."
+	(text "U102 TLV7022 WINDOW, drawn like TI Figure 35 (tlv7022.pdf p.19):\nU102A (cold): OUTA low when INA- (node) > INA+ (cold tap).\nU102B (hot):  OUTB low when INB+ (node) < INB- (hot tap).\nTrip / release, 10 k NTC + 2.2 k + 22R [AG 2] (D-089c): B3380 2.2 / 3.2 C and\n43.0 / 41.9 C; B3435 2.5 / 3.5 C and 42.7 / 41.6 C (A1 enabled).\nWORST CASE [AG 3] (1 % / 0.1 % parts, NTC 1 %, VOS + VHYST/2, clamp\nleakage 4 uA, A1 state): 0.1 / 44.9 C (B3380), 0.5 / 44.6 C (B3435):\ninside the owner window 0 to 45 C (PWR-006)."
 		(exclude_from_sim no)
 		(at 302.26 57.15 0)
 		(effects
@@ -1478,7 +1478,7 @@
 		)
 		(uuid "1adccbc7-5ffc-4ef1-981d-8e5d768315a5")
 	)
-	(text "4. NTC LEAD PROTECTION, FITTED (owner D-084 a, D-085), as sheet 08: R149 2.2 k 1206 in the lead, D108 BZT52C5V1 and D109 BAT54HT1G from CHG_TS2 to GND.\n    Lead on pack + (14.6 V): node 5.49 V, 26 V surge: 5.75 V, under the U102 input 7 V and REGN 6 V limits; R144 back-feeds REGN 105 uA at most; with REGN off\n    the CHG_REGN net is lifted to 5.75 V at most (calcs/ts_lead_protection.md 3). Lead on -14.6 V: node -0.40 V (25 C max row), two faults, harness polarity\n    check in BRINGUP. The return J102.2 is unprotected: harness rule, return wire sleeved."
+	(text "4. NTC LEAD PROTECTION, FITTED (owner D-084 a, D-085), as sheet 08: R149 2.2 k 1206 in the lead, D108 BZT52C5V1 and D109 BAT54HT1G from CHG_TS2 to GND. Lead\n    on pack + (14.6 V): node 5.49 V, 26 V surge: 5.75 V, under the U102 input 7 V and REGN 6 V limits; R144 back-feeds REGN 105 uA at most; with REGN off\n    the CHG_REGN net is lifted to 5.75 V at most (calcs/ts_lead_protection.md 3). Lead on -14.6 V: node -0.40 V (25 C max row), two faults, harness polarity\n    check in BRINGUP. Return J102.2: R153 22R to GND (D-089c), as R152 on sheet 08. Wire still sleeved."
 		(exclude_from_sim no)
 		(at 25.4 212.09 0)
 		(effects
@@ -1489,7 +1489,7 @@
 		)
 		(uuid "29b3cdbb-0823-4f5b-aa9b-87639a780680")
 	)
-	(text "12. LABELS, PINS, HARNESS. Global: A2_CHG_EN out to R186 (sheet 07) and U324 / TP330 (sheet 12); CHG_TS_COLD, CHG_TS_HOT in from the string on sheet 08. The page\n    number in brackets beside a global label is KiCad's cross-reference to the drawn sheets on that net (sheet 12 is not drawn yet). Rails: CHG_REGN (U101 pin 24,\n    power output, sheet 05), GND (PWR_FLAG at J301.1, sheet 11). Local: CHG_TS2_LEAD, CHG_TS2, CHG_TS2_MID, CHG_TS2_INA, CHG_TS2_INB, CHG_TS_COLDF (U102 pin 3). No\n    no-connects: every U102 pin is used. J102 JST GH BM02B-GHS-TBT top entry, 1.25 mm, 1.0 A at AWG 26, 50 V (jst_gh.txt lines 9, 10): pin 1 NTC lead, pin 2 return\n    to GND. Mating side (enclosure): housing GHR-02V-S with SSHL-002T-P0.2 crimp contacts for AWG 30 to 26 (jst_gh.txt lines 102, 133), a straight-through 2-wire\n    lead to the 10 k NTC taped to pack A2 (D-018; NTC part, beta and lead length NOT ON FILE, R-018). Pin-1 position on the top-entry footprint: footprint audit;\n    pin 2 is unprotected if the return wire touches pack + (RISKS sheet 08 round 2 item 5, same here). CROSS-PLUG: J101, J102, J402 and J432 are the same 2-pin GH\n    header on one board edge and take each other's leads; a swapped lead gates A2 on another pack's temperature (RISKS sheet 09 round 2 item 3, owner)."
+	(text "12. LABELS, PINS, HARNESS. Global: A2_CHG_EN out to R186 (sheet 07) and U324 / TP330 (sheet 12); CHG_TS_COLD, CHG_TS_HOT in from the string on sheet 08. The page\n    number in brackets beside a global label is KiCad's cross-reference to the drawn sheets on that net. Rails: CHG_REGN (U101 pin 24,\n    power output, sheet 05), GND (PWR_FLAG at J301.1, sheet 11). Local: CHG_TS2_LEAD, CHG_TS2, CHG_TS2_MID, CHG_TS2_INA, CHG_TS2_INB, CHG_TS_COLDF (U102 pin 3). No\n    no-connects: every U102 pin is used. J102 JST GH BM02B-GHS-TBT top entry, 1.25 mm, 1.0 A at AWG 26, 50 V (jst_gh.txt lines 9, 10): pin 1 NTC lead, pin 2 return\n    to GND. Mating side (enclosure): housing GHR-02V-S with SSHL-002T-P0.2 crimp contacts for AWG 30 to 26 (jst_gh.txt lines 102, 133), a straight-through 2-wire\n    lead to the 10 k NTC taped to pack A2 (D-018; NTC part, beta and lead length NOT ON FILE, R-018). Pin-1 position on the top-entry footprint: footprint audit;\n    pin 2 returns through R153 22R (D-089c). HARNESS TAG: A2 NTC, YELLOW (D-089k). CROSS-PLUG: J101, J102, J402 and J432 are the same 2-pin GH\n    header on one board edge and take each other's leads; a swapped lead gates A2 on another pack's temperature (RISKS sheet 09 round 2 item 3, owner)."
 		(exclude_from_sim no)
 		(at 215.9 251.46 0)
 		(effects
@@ -1500,7 +1500,7 @@
 		)
 		(uuid "2efa00c3-561a-40bc-8a0f-cf23810f0e1c")
 	)
-	(text "3. THRESHOLDS [AG 2, 3; calc] (D-085). Node divider and the sheet 08 string both run from CHG_REGN: REGN 4.8 to 5.2 V does not move the trips. Cold tap\n    72.91 %, hot tap 44.65 % of REGN, set for NTC + R149 2.2 k. RT2 here is 226.2 k (R145 + R154) against 226 k (R120): under 0.01 C. Nominal 2.2 / 42.9 C;\n    worst case 0.1 / 44.8 C (every tolerance on its unsafe side, NTC 10 k 1 % / B 1 % ASSUMED, VOS 8 mV + VHYST/2, clamp leakage 4 uA, A1 state). Open lead\n    (96.1 %) trips cold, shorted lead (19 %) trips hot: both fail safe."
+	(text "3. THRESHOLDS [AG 2, 3; calc] (D-085). Node divider and the sheet 08 string both run from CHG_REGN: REGN 4.8 to 5.2 V does not move the trips. Cold tap\n    72.91 %, hot tap 44.65 % of REGN, set for NTC + R149 2.2 k. RT2 here is 226.2 k (R145 + R154) against 226 k (R120): under 0.01 C. Nominal 2.2 / 43.0 C;\n    worst case 0.1 / 44.9 C (every tolerance on its unsafe side, NTC 10 k 1 % / B 1 % ASSUMED, VOS 8 mV + VHYST/2, clamp leakage 4 uA, A1 state). Open lead\n    (96.1 %) trips cold, shorted lead (19 %) trips hot: both fail safe."
 		(exclude_from_sim no)
 		(at 25.4 194.31 0)
 		(effects
@@ -1610,7 +1610,7 @@
 		)
 		(uuid "9e39f6e9-4e7c-475c-8ba2-9eb0c23c6222")
 	)
-	(text "11. BRING-UP (REGN 5.0 V). Expected: cold tap 3.65 V, hot tap 2.23 V (R158 pin 1, U102 pin 6), CHG_TS2 2.80 V at 25 C with a 10 k NTC and 4.81 V unplugged,\n    CHG_TS2_MID 0.55 V / 0.94 V [calc, D-085]; A2_CHG_EN about 4.9 V in the window, under 0.3 V outside it (TP330, sheet 12). This sheet has no test point: probe the R144\n    / R145 pads (as sheet 08, RISKS sheet 08 item 4). WINDOW CHECK, every board (out/BRINGUP.md 'A2 temperature window'): a resistor in J102, read TP330: 10 k (25\n    C) high; 33 k (about -3 C), 4.3 k (about 49 C), open and short all low [BRINGUP table, D-085 node levels]. It is the only check that a shorted C142, an open R158 or an open R155\n    has not silently removed a cut (RISKS sheet 09 round 2 item 2)."
+	(text "11. BRING-UP (REGN 5.0 V). Expected: cold tap 3.65 V, hot tap 2.23 V (R158 pin 1, U102 pin 6), CHG_TS2 2.80 V at 25 C with a 10 k NTC and 4.81 V unplugged,\n    CHG_TS2_MID 0.55 V / 0.94 V [calc, D-085]; A2_CHG_EN about 4.9 V in the window, under 0.3 V outside it (TP330, sheet 12). This sheet has no test point: probe\n    the R144 / R145 pads (as sheet 08, RISKS sheet 08 item 4). WINDOW CHECK, every board (out/BRINGUP.md 'A2 temperature window'): a resistor in J102, read TP330:\n    10 k (25 C) high; 33 k (about -3 C), 4.3 k (about 49 C), open and short all low [BRINGUP table, D-085 node levels]. It is the only check that a shorted C142, an\n    open R158 or an open R155 has not silently removed a cut (RISKS sheet 09 round 2 item 2)."
 		(exclude_from_sim no)
 		(at 215.9 233.68 0)
 		(effects
@@ -2066,6 +2066,16 @@
 	)
 	(wire
 		(pts
+			(xy 22.86 116.84) (xy 22.86 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7383f3cb-22ff-462c-9c88-2509a027bdcf")
+	)
+	(wire
+		(pts
 			(xy 317.5 121.92) (xy 347.98 121.92)
 		)
 		(stroke
@@ -2226,16 +2236,6 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 104.14) (xy 38.1 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d0fac0d1-e145-4918-8f0c-0b35ee70b7c2")
-	)
-	(wire
-		(pts
 			(xy 317.5 121.92) (xy 317.5 116.84)
 		)
 		(stroke
@@ -2316,16 +2316,6 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 104.14) (xy 38.1 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ed0cbaa8-5c1d-4a21-bd5b-18b07ed7e721")
-	)
-	(wire
-		(pts
 			(xy 241.3 157.48) (xy 264.16 157.48)
 		)
 		(stroke
@@ -2346,6 +2336,16 @@
 	)
 	(wire
 		(pts
+			(xy 35.56 104.14) (xy 35.56 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f765bd8e-eca8-4405-8a72-2f1064230a33")
+	)
+	(wire
+		(pts
 			(xy 304.8 172.72) (xy 290.83 172.72)
 		)
 		(stroke
@@ -2353,6 +2353,16 @@
 			(type default)
 		)
 		(uuid "f932fe92-9801-45ea-8668-64b42cb094b4")
+	)
+	(wire
+		(pts
+			(xy 35.56 109.22) (xy 22.86 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f960de22-3855-42a7-a26a-807281f143ff")
 	)
 	(wire
 		(pts
@@ -2393,6 +2403,16 @@
 			(justify left bottom)
 		)
 		(uuid "ceeb3b17-8676-43a6-8491-6205568f4f2e")
+	)
+	(label "CHG_TS2_RTN"
+		(at 26.67 109.22 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d155b8d8-6332-4553-91d4-90a98914c7ce")
 	)
 	(label "CHG_TS_COLDF"
 		(at 265.43 99.06 0)
@@ -4069,84 +4089,6 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 38.1 109.22 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "593c031b-85a1-41bb-9845-da37799bd16f")
-		(property "Reference" "#PWR905"
-			(at 38.1 109.22 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 38.1 113.157 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 38.1 109.22 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 38.1 109.22 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 38.1 109.22 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "050b9ba7-035c-4cc3-bf0f-c8ad19ad16f6")
-		)
-		(instances
-			(project "dome-a-core"
-				(path "/c962447a-471c-42f5-9552-27e7613a938f/4f9ff877-23e5-4976-902a-55e423084602"
-					(reference "#PWR905")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
 		(at 292.1 68.58 0)
 		(unit 1)
 		(body_style 1)
@@ -4499,6 +4441,84 @@
 			(project "dome-a-core"
 				(path "/c962447a-471c-42f5-9552-27e7613a938f/4f9ff877-23e5-4976-902a-55e423084602"
 					(reference "D108")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 22.86 119.38 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "aa8d24b2-c2b4-4a2d-bb8d-426a28df4eb6")
+		(property "Reference" "#PWR119"
+			(at 22.86 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 22.86 123.317 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 22.86 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 22.86 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 22.86 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ab85c0ee-9481-40fd-aa46-6043d3cfa3b4")
+		)
+		(instances
+			(project "dome-a-core"
+				(path "/c962447a-471c-42f5-9552-27e7613a938f/4f9ff877-23e5-4976-902a-55e423084602"
+					(reference "#PWR119")
 					(unit 1)
 				)
 			)
@@ -5685,6 +5705,130 @@
 			(project "dome-a-core"
 				(path "/c962447a-471c-42f5-9552-27e7613a938f/4f9ff877-23e5-4976-902a-55e423084602"
 					(reference "C143")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 22.86 113.03 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fca2b6b6-a355-432c-86e2-442c0c00e0c7")
+		(property "Reference" "R153"
+			(at 28.6512 112.0902 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "22R 1% 0603"
+			(at 32.6136 113.9698 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 22.86 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 22.86 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 22.86 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C23345"
+			(at 22.86 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF220JT5E"
+			(at 22.86 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 22.86 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Spec" "22R 1% 0603, NTC return limiter / fusible link"
+			(at 22.86 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "16239819-b72a-4a76-9445-dd23ac0f8d7b")
+		)
+		(pin "2"
+			(uuid "18779df2-61b4-4d35-8eb1-b08c1598d8f1")
+		)
+		(instances
+			(project "dome-a-core"
+				(path "/c962447a-471c-42f5-9552-27e7613a938f/4f9ff877-23e5-4976-902a-55e423084602"
+					(reference "R153")
 					(unit 1)
 				)
 			)

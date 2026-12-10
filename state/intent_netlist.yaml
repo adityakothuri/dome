@@ -1490,7 +1490,6 @@ components:
     value: Schottky 12 A 100 V, TO-277
   D105:
     block: B1
-    dnp: true
     ds: state/datasheets/bzt52c5v1.md
     lcsc: C19077401
     note: 'D105: keeps the charger''s TS pin under 6 V if the NTC wire touches battery +. NEW BOM LINE (reason: nothing on the BOM clamps between REGN''s 5.2 V and
@@ -1503,12 +1502,10 @@ components:
     pins:
     - A
     - K
-    role: 'NOT FITTED until the owner rules on the TS protection option (see R141). A1 NTC node (CHG_TS1, D-050; was the TS node) positive clamp: 5.1 V zener, cathode
-      on the TS node, anode GND'
+    role: 'FITTED (D-084 a / D-085; was DNP). A1 NTC node (CHG_TS1, D-050; was the TS node) positive clamp: 5.1 V zener, cathode on the TS node, anode GND'
     value: 5.1 V zener (4.8 to 5.4 V at 5 mA), 500 mW, SOD-123
   D106:
     block: B1
-    dnp: true
     ds: state/datasheets/bat54ht1g.md
     lcsc: C21107
     note: 'D106: holds the charger''s TS pin near ground if the NTC wire touches the minus of a reversed pack. Same part as D1202 / D1203 (B12). Pin 1 = cathode,
@@ -1519,8 +1516,7 @@ components:
     pins:
     - A
     - K
-    role: 'NOT FITTED until the owner rules on the TS protection option (see R141). A1 NTC node (CHG_TS1, D-050; was the TS node) negative clamp: Schottky, anode
-      GND, cathode on the TS node'
+    role: 'FITTED (D-084 a / D-085; was DNP). A1 NTC node (CHG_TS1, D-050; was the TS node) negative clamp: Schottky, anode GND, cathode on the TS node'
     value: Schottky 30 V 200 mA, SOD-323
   D107:
     block: B1
@@ -1534,26 +1530,24 @@ components:
     value: Schottky 12 A 100 V, TO-277
   D108:
     block: B1
-    dnp: true
     ds: state/datasheets/bzt52c5v1.md
     lcsc: C19077401
     part: BZT52C5V1
     pins:
     - A
     - K
-    role: 'NOT FITTED, as D105: A2 NTC node positive clamp, 5.1 V zener, cathode on the node. With R149 = 2.2 k it holds the node, and so both comparator inputs,
-      at 5.47 V (5.73 V in a surge) against their 7 V limit (ts_lead_protection.md section 2)'
+    role: 'FITTED (D-084 a / D-085), as D105: A2 NTC node positive clamp, 5.1 V zener, cathode on the node. With R149 = 2.2 k it holds the node, and so both comparator
+      inputs, at 5.49 V (5.75 V in a surge) against their 7 V limit (ts_lead_protection.md section 3)'
     value: 5.1 V zener, 500 mW, SOD-123
   D109:
     block: B1
-    dnp: true
     ds: state/datasheets/bat54ht1g.md
     lcsc: C21107
     part: BAT54HT1G
     pins:
     - A
     - K
-    role: 'NOT FITTED, as D106: A2 NTC node negative clamp, Schottky, anode GND'
+    role: 'FITTED (D-084 a / D-085), as D106: A2 NTC node negative clamp, Schottky, anode GND'
     value: Schottky 30 V 200 mA, SOD-323
   D110:
     block: B1
@@ -1878,6 +1872,28 @@ components:
     - K
     role: 'wing 1 NTC negative clamp: anode GND, cathode on the clamp node'
     value: 200 V 200 mA switching diode, SOT23
+  D403:
+    block: B4
+    ds: state/datasheets/pesd24vl1ba.md
+    lcsc: C69324
+    part: PESD24VL1BA,115
+    pins:
+    - 1
+    - 2
+    role: 'ESD clamp on P1_NTC at J402.1 (D-089b; audit B M2 / C M2, PRT-013): bidirectional, VRWM 24 V against 14.6 V on a lead shorted to wing + (61 %), IRM 50
+      nA max at 24 V'
+    value: PESD24VL1BA,115
+  D404:
+    block: B4
+    ds: state/datasheets/pesd24vl1ba.md
+    lcsc: C69324
+    part: PESD24VL1BA,115
+    pins:
+    - 1
+    - 2
+    role: 'ESD clamp on P1_NTC_RTN at J402.2 (D-089b; audit B M2 / C M2, PRT-013): bidirectional, VRWM 24 V against 14.6 V on a lead shorted to wing + (61 %), IRM
+      50 nA max at 24 V'
+    value: PESD24VL1BA,115
   D431:
     block: B4
     ds: state/datasheets/tvs_bat_smdj16a.md
@@ -1904,6 +1920,28 @@ components:
     - K
     role: 'wing 2 NTC negative clamp: anode GND, cathode on the clamp node'
     value: 200 V 200 mA switching diode, SOT23
+  D433:
+    block: B4
+    ds: state/datasheets/pesd24vl1ba.md
+    lcsc: C69324
+    part: PESD24VL1BA,115
+    pins:
+    - 1
+    - 2
+    role: 'ESD clamp on P2_NTC at J432.1 (D-089b; audit B M2 / C M2, PRT-013): bidirectional, VRWM 24 V against 14.6 V on a lead shorted to wing + (61 %), IRM 50
+      nA max at 24 V'
+    value: PESD24VL1BA,115
+  D434:
+    block: B4
+    ds: state/datasheets/pesd24vl1ba.md
+    lcsc: C69324
+    part: PESD24VL1BA,115
+    pins:
+    - 1
+    - 2
+    role: 'ESD clamp on P2_NTC_RTN at J432.2 (D-089b; audit B M2 / C M2, PRT-013): bidirectional, VRWM 24 V against 14.6 V on a lead shorted to wing + (61 %), IRM
+      50 nA max at 24 V'
+    value: PESD24VL1BA,115
   F201:
     block: B2
     ds: state/datasheets/connectors.md
@@ -1923,12 +1961,13 @@ components:
   F301:
     block: B3
     ds: state/datasheets/fuses_lowprofile.md
-    lcsc: C3661987
+    fuse: 'Littelfuse 0891010.NXS, LCSC C3661987: separate BOM line, bought loose'
+    lcsc: 'HAND-FIT: holder DigiKey 36-3557-2-ND (LCSC C352820, JLC stock 0); fuse is its own line'
     note: 'F-35; calcs/battery_side.md section 1; fuses_lowprofile.md section 2 (LPM p.1, p.2; K42). The LCSC number is the FUSE; the Keystone 3557-2 holder is through-hole
       and HAND-FITTED (not in the JLC lookup). The footprint is the holder: 4 holes dia 1.60 on 13.5 x 3.4 mm, two per pole; pins [1, 2] here are the two poles. Seated
       height is a bound, 8.4 to 15.0 mm, not a drawing figure, and Keystone names the fuse series ''897'' where Littelfuse says 0891: buy and measure before the footprint
       is frozen. 10 A against 15 A stays Adi''s decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder'
-    part: Littelfuse 0891010.NXS in Keystone 3557-2 holder
+    part: Keystone 3557-2
     pins:
     - 1
     - 2
@@ -1937,12 +1976,13 @@ components:
   F321:
     block: B3
     ds: state/datasheets/fuses_lowprofile.md
-    lcsc: C3661987
+    fuse: 'Littelfuse 0891010.NXS, LCSC C3661987: separate BOM line, bought loose'
+    lcsc: 'HAND-FIT: holder DigiKey 36-3557-2-ND (LCSC C352820, JLC stock 0); fuse is its own line'
     note: 'F-35; calcs/battery_side.md section 1; fuses_lowprofile.md section 2 (LPM p.1, p.2; K42). The LCSC number is the FUSE; the Keystone 3557-2 holder is through-hole
       and HAND-FITTED (not in the JLC lookup). The footprint is the holder: 4 holes dia 1.60 on 13.5 x 3.4 mm, two per pole; pins [1, 2] here are the two poles. Seated
       height is a bound, 8.4 to 15.0 mm, not a drawing figure, and Keystone names the fuse series ''897'' where Littelfuse says 0891: buy and measure before the footprint
       is frozen. 10 A against 15 A stays Adi''s decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder'
-    part: Littelfuse 0891010.NXS in Keystone 3557-2 holder
+    part: Keystone 3557-2
     pins:
     - 1
     - 2
@@ -1951,7 +1991,8 @@ components:
   F401:
     block: B4
     ds: state/datasheets/fuses_lowprofile.md
-    lcsc: C3661987
+    fuse: 'Littelfuse 0891010.NXS, LCSC C3661987: separate BOM line, bought loose'
+    lcsc: 'HAND-FIT: holder DigiKey 36-3557-2-ND (LCSC C352820, JLC stock 0); fuse is its own line'
     note: 'V6: the A-pack fuse family, same part as F301 / F321 (fuses_lowprofile.md section 2: 58 V DC, 1000 A at 58 V DC interrupting, 10 A cold 7.59 mohm, typical
       I2t 102 A2s, opening 200 %: 0.15 to 5 s, 350 %: 0.08 to 0.25 s, 600 %: 0.03 to 0.1 s, LPM p.1). Dock pack BatterySpace product 266 (D-082, owner 6 Dec 2026;
       state/datasheets/batteryspace_266.md, vendor page: PCM ''Over drain ( >16 Amp)'', no polyswitch on file; was written PR-CU-R567 with 7 A, a different part):
@@ -1959,7 +2000,7 @@ components:
       part on the board side; the in-wing 0251010 10 A fuse protects the wing side (D-082; coordination: state/calcs/protection_coordination.md C2). The port switch
       that used to trip at 9.35 A is removed: this fuse and the pack''s own protection are the only over-current parts on the dock. Reversed wing: crowbar D401 conducts,
       this fuse or the pack protection opens (state/calcs/reversed_pack_v6.md). Holder hand-fitted, as F301'
-    part: Littelfuse 0891010.NXS in Keystone 3557-2 holder
+    part: Keystone 3557-2
     pins:
     - 1
     - 2
@@ -1968,7 +2009,8 @@ components:
   F431:
     block: B4
     ds: state/datasheets/fuses_lowprofile.md
-    lcsc: C3661987
+    fuse: 'Littelfuse 0891010.NXS, LCSC C3661987: separate BOM line, bought loose'
+    lcsc: 'HAND-FIT: holder DigiKey 36-3557-2-ND (LCSC C352820, JLC stock 0); fuse is its own line'
     note: 'V6: the A-pack fuse family, same part as F301 / F321 (fuses_lowprofile.md section 2: 58 V DC, 1000 A at 58 V DC interrupting, 10 A cold 7.59 mohm, typical
       I2t 102 A2s, opening 200 %: 0.15 to 5 s, 350 %: 0.08 to 0.25 s, 600 %: 0.03 to 0.1 s, LPM p.1). Dock pack BatterySpace product 266 (D-082, owner 6 Dec 2026;
       state/datasheets/batteryspace_266.md, vendor page: PCM ''Over drain ( >16 Amp)'', no polyswitch on file; was written PR-CU-R567 with 7 A, a different part):
@@ -1976,7 +2018,7 @@ components:
       part on the board side; the in-wing 0251010 10 A fuse protects the wing side (D-082; coordination: state/calcs/protection_coordination.md C2). The port switch
       that used to trip at 9.35 A is removed: this fuse and the pack''s own protection are the only over-current parts on the dock. Reversed wing: crowbar D431 conducts,
       this fuse or the pack protection opens (state/calcs/reversed_pack_v6.md). Holder hand-fitted, as F301'
-    part: Littelfuse 0891010.NXS in Keystone 3557-2 holder
+    part: Keystone 3557-2
     pins:
     - 1
     - 2
@@ -2036,7 +2078,7 @@ components:
       PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 8): C161690, JST, JLC stock 59,976 (Extended).'
     part: BM02B-GHS-TBT
     pins: 2
-    role: battery NTC header, 2 circuits (pin 1 NTC lead to R141, pin 2 GND)
+    role: NTC header for battery A1 (signal only, not a pack power connector), 2 circuits (pin 1 NTC lead to R141, pin 2 return through R152 to GND, D-089c)
     value: JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V
   J102:
     block: B1
@@ -2044,7 +2086,7 @@ components:
     lcsc: C161690
     part: BM02B-GHS-TBT
     pins: 2
-    role: battery A2 NTC header, 2 circuits (pin 1 NTC lead to R149, pin 2 GND), as J101
+    role: NTC header for battery A2 (signal only), 2 circuits (pin 1 NTC lead to R149, pin 2 return through R153 to GND, D-089c), as J101
     value: JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V
   J1201:
     block: B12
@@ -2389,6 +2431,86 @@ components:
     - 2
     role: power inductor between SW1 and SW2
     value: 10 uH 20%, Isat 15.5 A, Irms 10 A
+  NT301:
+    block: B3
+    lcsc: 'NONE: copper only, not a BOM part'
+    part: NetTie_2
+    pins:
+    - 1
+    - 2
+    role: 'Kelvin net tie (D-089a): joins U502 tap net A1_SNS_P to the CHG_BUS pad of R317 only, so no router can merge the four taps. Place pad 1 on the shunt pad''s
+      inner edge'
+    value: Kelvin tie
+  NT302:
+    block: B3
+    lcsc: 'NONE: copper only, not a BOM part'
+    part: NetTie_2
+    pins:
+    - 1
+    - 2
+    role: 'Kelvin net tie (D-089a): joins U502 tap net A1_SNS_N to the A1_CHG_IN pad of R317 only, so no router can merge the four taps. Place pad 1 on the shunt
+      pad''s inner edge'
+    value: Kelvin tie
+  NT321:
+    block: B3
+    lcsc: 'NONE: copper only, not a BOM part'
+    part: NetTie_2
+    pins:
+    - 1
+    - 2
+    role: 'Kelvin net tie (D-089a): joins U502 tap net A2_SNS_P to the CHG_BUS pad of R337 only, so no router can merge the four taps. Place pad 1 on the shunt pad''s
+      inner edge'
+    value: Kelvin tie
+  NT322:
+    block: B3
+    lcsc: 'NONE: copper only, not a BOM part'
+    part: NetTie_2
+    pins:
+    - 1
+    - 2
+    role: 'Kelvin net tie (D-089a): joins U502 tap net A2_SNS_N to the A2_CHG_IN pad of R337 only, so no router can merge the four taps. Place pad 1 on the shunt
+      pad''s inner edge'
+    value: Kelvin tie
+  NT401:
+    block: B4
+    lcsc: 'NONE: copper only, not a BOM part'
+    part: NetTie_2
+    pins:
+    - 1
+    - 2
+    role: 'Kelvin net tie (D-089a): joins U502 tap net P1_SNS_P to the CHG_BUS pad of R423 only, so no router can merge the four taps. Place pad 1 on the shunt pad''s
+      inner edge'
+    value: Kelvin tie
+  NT402:
+    block: B4
+    lcsc: 'NONE: copper only, not a BOM part'
+    part: NetTie_2
+    pins:
+    - 1
+    - 2
+    role: 'Kelvin net tie (D-089a): joins U502 tap net P1_SNS_N to the P1_CHG_IN pad of R423 only, so no router can merge the four taps. Place pad 1 on the shunt
+      pad''s inner edge'
+    value: Kelvin tie
+  NT431:
+    block: B4
+    lcsc: 'NONE: copper only, not a BOM part'
+    part: NetTie_2
+    pins:
+    - 1
+    - 2
+    role: 'Kelvin net tie (D-089a): joins U502 tap net P2_SNS_P to the CHG_BUS pad of R453 only, so no router can merge the four taps. Place pad 1 on the shunt pad''s
+      inner edge'
+    value: Kelvin tie
+  NT432:
+    block: B4
+    lcsc: 'NONE: copper only, not a BOM part'
+    part: NetTie_2
+    pins:
+    - 1
+    - 2
+    role: 'Kelvin net tie (D-089a): joins U502 tap net P2_SNS_N to the P2_CHG_IN pad of R453 only, so no router can merge the four taps. Place pad 1 on the shunt
+      pad''s inner edge'
+    value: Kelvin tie
   Q1001:
     block: B10
     ds: state/datasheets/bsc014n04ls.md
@@ -3017,11 +3139,13 @@ components:
     value: 10R 1% 0603
   R107:
     block: B1
-    lcsc: C309662
-    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Yageo RT1206BRD071ML (C309662), stock 33522. WORKING VOLTAGE UNVERIFIED:
-      the Yageo RT datasheet is NOT ON FILE (fetch failed); the requirement is 87.1 V across the part at the PV clamp. Alternative with a voltage rating on file:
-      none in 0.1 %; CRCW-HP (200 V, crcw1206-hp.md p.1) is 1 % only. D-016 F4 (calc section 4b): was 1 %'
-    part: RT1206BRD071ML
+    lcsc: C511360
+    note: 'D-084 d / D-085 (9 Dec 2026): Yageo RT1206BRD071ML -> Vishay TNPW12061M00BEEA (anti-sulfur, AEC-Q200; TNPW1206 200 V operating voltage, P70 0.52 W, 1 ohm
+      to 2 M, vishay_tnpw_e3.txt p.1), same value, 1206; live JLC 35,057 (parts_get 9 Dec 2026); 75.3 V at the 87.1 V clamp = 38 % of 200 V. Before: M4 (V7, 3 Dec
+      2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: Yageo RT1206BRD071ML (C309662), stock 33522. WORKING VOLTAGE UNVERIFIED: the Yageo RT
+      datasheet is NOT ON FILE (fetch failed); the requirement is 87.1 V across the part at the PV clamp. Alternative with a voltage rating on file: none in 0.1 %;
+      CRCW-HP (200 V, crcw1206-hp.md p.1) is 1 % only. D-016 F4 (calc section 4b): was 1 %'
+    part: TNPW12061M00BEEA
     pins:
     - 1
     - 2
@@ -3043,8 +3167,10 @@ components:
   R109:
     block: B1
     lcsc: C728586
-    note: 'D-064 (4 Dec 2026): 24.3 k + R161 300 R -> one 26.1 k 0.1 % (calcs/charger_bq25756.md 4d). Yageo RT0603BRD0726K1L, JLC 8,767 (live 4 Dec 2026). Maker datasheet
-      NOT ON FILE (tolerance 0.1 % is the listing''s)'
+    note: 'D-085 (9 Dec 2026): D-084 d asked for Vishay TNPW here too: NOT APPLIED, no stock. TNPW060326K1BEEA C2079030 JLC 0, every TNPW0603 26.1k variant JLC 0
+      (parts_search 9 Dec 2026); the one 1206 candidate is a different footprint and the ruling keeps the footprint. Kept Yageo RT (anti-sulfur gap, RISKS sheet 04
+      H2); R109 sees 2.0 V max, so the RT working-voltage question does not apply to it. D-064 (4 Dec 2026): 24.3 k + R161 300 R -> one 26.1 k 0.1 % (calcs/charger_bq25756.md
+      4d). Yageo RT0603BRD0726K1L, JLC 8,767 (live 4 Dec 2026). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s)'
     part: RT0603BRD0726K1L
     pins:
     - 1
@@ -3466,21 +3592,20 @@ components:
     value: 4.7k 1% 0603
   R141:
     block: B1
-    lcsc: C705049
-    note: 'R141: limits the current when the NTC wire touches a pack terminal; do not replace it with a link. 4.2 mA with the lead on pack + (14.6 V), 9.3 mA at the
-      26.0 V clamp level, 6.6 mA at -14.6 V; 95 mW worst steady case = 38 % of an ASSUMED 0.25 W 1206 (calcs/ts_lead_protection.md section 2; the R420 value and size
-      of B04). NOT TO BE FITTED WITH THE PRESENT R119 / R120: it is in the NTC branch and moves the hot cut-off from 45.2 C to 64.4 C; the divider change is in that
-      calc''s section 4 (R119 13.7 k, R120 not fitted) and waits for Adi'
-    part: AF1206JR-070RL
+    lcsc: C855138
+    note: 'R141 (D-085): limits the current when the NTC wire touches a pack terminal; do not replace it with a link. Node 5.49 V / 5.75 V with the lead on 14.6 V
+      / 26.0 V, 44 mW sustained = 27 % of AF1206 derated to 100 C (yageo_af p.6); calcs/ts_lead_protection.md section 3. Older text: 4.2 mA with the lead on pack
+      + (14.6 V), 9.3 mA at the 26.0 V clamp level, 6.6 mA at -14.6 V; 95 mW worst steady case = 38 % of an ASSUMED 0.25 W 1206 (calcs/ts_lead_protection_d016.md
+      section 2; the R420 value and size of B04). NOT TO BE FITTED WITH THE PRESENT R119 / R120: it is in the NTC branch and moves the hot cut-off from 45.2 C to
+      64.4 C; the divider change is in that calc''s section 4 (R119 13.7 k, R120 not fitted) and waits for Adi'
+    part: AF1206FR-072K2L
     pins:
     - 1
     - 2
-    role: 'A1 NTC lead series position, J101 pin 1 to the A1 NTC node CHG_TS1 (D-050: was the TS node; the protection reasoning is unchanged, the node now feeds U104
-      instead of the TS pin). FITTED AS 0R (a link) in Rev A as netlisted: the protected option is 2.2k 1% 1206 TOGETHER WITH D105, D106, R119 = 13.7k and R120 not
-      fitted (calcs/ts_lead_protection.md); 2.2k with the divider unchanged would move the hot charge cut-off from 45.2 C to 64.4 C, so it is never fitted alone.
-      Needs the owner''s ruling (overnight N-6)'
-    sourcing: 'D-059 (4 Dec 2026): anti-sulfur per maker datasheet; state/stock/parts_d046.md, live JLC stock 4514'
-    value: 0R 1206
+    role: 'A1 NTC lead series resistor, J101 pin 1 to the A1 NTC node CHG_TS1 (D-084 a / D-085: 0R -> 2.2 k with D105 / D106 fitted; the string R146 to R148 re-centred
+      for it, calcs/a_pack_temp_gate.md)'
+    sourcing: 'D-085 (9 Dec 2026): the R420 / R450 part (Yageo AF anti-sulfur), live JLC 1,230 (parts_get 9 Dec 2026)'
+    value: 2.2k 1% 1206
   R142:
     block: B1
     lcsc: C144090
@@ -3529,48 +3654,50 @@ components:
     value: 182k 1% 0603
   R146:
     block: B1
-    lcsc: C728587
-    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0726K7L (C728587), stock 9298. Maker datasheet NOT ON FILE
-      (tolerance 0.1 % is the listing''s); TCR not checked.'
-    part: RT0603BRD0726K7L
+    lcsc: C728583
+    note: 'D-085 (9 Dec 2026): 26.7 k -> 16.2 k, string re-centred for R141 / R149 = 2.2 k: trips 2.15 / 42.87 C nominal, worst case 0.10 / 44.79 C (calcs/a_pack_temp_gate.md).
+      Yageo RT0603BRD0716K2L C728583, live JLC 937 (9 Dec 2026). Before: M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0726K7L
+      (C728587), stock 9298. Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked.'
+    part: RT0603BRD0716K2L
     pins:
     - 1
     - 2
     role: 'threshold string top: REGN to the cold tap'
-    value: 26.7k 0.1% 0603
+    value: 16.2k 0.1% 0603
   R147:
     block: B1
-    lcsc: C326727
-    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0737K4L (C326727), stock 14381. Maker datasheet NOT ON FILE
-      (tolerance 0.1 % is the listing''s); TCR not checked.'
-    part: RT0603BRD0737K4L
+    lcsc: C861156
+    note: 'D-085 (9 Dec 2026): 37.4 k -> 16.9 k (as R146). Yageo RT0603BRD0716K9L C861156, live JLC 21,642 (9 Dec 2026). Before: M4 (V7, 3 Dec 2026): MPN and LCSC
+      chosen, stock from the live JLC lookup 3 Dec 2026: RT0603BRD0737K4L (C326727), stock 14381. Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s);
+      TCR not checked.'
+    part: RT0603BRD0716K9L
     pins:
     - 1
     - 2
     role: 'threshold string middle: cold tap to hot tap'
-    value: 37.4k 0.1% 0603
+    value: 16.9k 0.1% 0603
   R148:
     block: B1
-    lcsc: C855814
-    note: 'M4 (V7, 3 Dec 2026): MPN and LCSC chosen, stock from the live JLC lookup 3 Dec 2026: AT0603BRD0734K8L (C855814), stock 8591. Yageo AT (automotive thin
-      film). Maker datasheet NOT ON FILE (tolerance 0.1 % is the listing''s); TCR not checked.'
-    part: AT0603BRD0734K8L
+    lcsc: C728587
+    note: 'D-085 (9 Dec 2026): 34.8 k -> 26.7 k (as R146), the part R146 used before, live JLC 9,008 (9 Dec 2026). Before: M4 (V7, 3 Dec 2026): MPN and LCSC chosen,
+      stock from the live JLC lookup 3 Dec 2026: AT0603BRD0734K8L (C855814), stock 8591. Yageo AT (automotive thin film). Maker datasheet NOT ON FILE (tolerance 0.1
+      % is the listing''s); TCR not checked.'
+    part: RT0603BRD0726K7L
     pins:
     - 1
     - 2
     role: 'threshold string bottom: hot tap to PGND'
-    value: 34.8k 0.1% 0603
+    value: 26.7k 0.1% 0603
   R149:
     block: B1
-    lcsc: C705049
-    part: AF1206JR-070RL
+    lcsc: C855138
+    part: AF1206FR-072K2L
     pins:
     - 1
     - 2
-    role: 'A2 NTC lead series position, J102 pin 1 to the A2 NTC node. FITTED AS 0R, as R141: the protected option (2.2 k here, D108, D109) waits for the same ruling
-      (ts_lead_protection.md) and then covers the TS pin AND both comparator inputs'
-    sourcing: 'D-059 (4 Dec 2026): anti-sulfur per maker datasheet; state/stock/parts_d046.md, live JLC stock 4514'
-    value: 0R 1206
+    role: 'A2 NTC lead series resistor, J102 pin 1 to the A2 NTC node CHG_TS2 (D-084 a / D-085: 0R -> 2.2 k with D108 / D109 fitted, as R141; calcs/ts_lead_protection.md)'
+    sourcing: 'D-085 (9 Dec 2026): as R141, live JLC 1,230'
+    value: 2.2k 1% 1206
   R150:
     block: B1
     lcsc: C144107
@@ -3590,6 +3717,27 @@ components:
     - 2
     role: bench stand-in for the A2 NTC, across J102, as R140
     value: 10k 1% 0603
+  R152:
+    block: B1
+    lcsc: C23345
+    part: 0603WAF220JT5E
+    pins:
+    - 1
+    - 2
+    role: 'A1 NTC return limiter / fusible link: J101.2 to GND. Return wire on pack + (14.6 V): 0.66 A (under the GH 1 A contact) and 9.7 W in a 0.1 W part, so it
+      opens; open = TS reads cold = A1 path off (fail-safe). Window shift +0.12 C hot (a_pack_temp_gate.md)'
+    sourcing: 'D-089c (10 Dec 2026): JLC Basic, live stock 6.06 M (parts_search 10 Dec 2026)'
+    value: 22R 1% 0603
+  R153:
+    block: B1
+    lcsc: C23345
+    part: 0603WAF220JT5E
+    pins:
+    - 1
+    - 2
+    role: 'A2 NTC return limiter / fusible link: J102.2 to GND, as R152'
+    sourcing: D-089c, as R152
+    value: 22R 1% 0603
   R154:
     block: B1
     lcsc: C23056
@@ -3723,18 +3871,25 @@ components:
     value: 6.8M 1% 0603
   R1701:
     block: B17
+    lcsc: C22775
+    part: 0603WAF1000T5E
     pins:
     - 1
     - 2
-    role: LED anode feed resistor from PI_3V3; also limits a harness short on pin 1
-    value: TBD pending the button's datasheet, 0603
+    role: 'LED anode feed resistor from PI_3V3; sets the ring current and limits a harness short on pin 1 to 33 mA (0.11 W: the part may open, which is safe). PV0
+      base LED 2.8 V at 20 mA (B / G / W) or 1.8 V (R / Y / O) (E-Switch PV0 datasheet): 4 to 6 mA white, 14 mA red'
+    sourcing: 'D-089d (10 Dec 2026): JLC Basic, live stock 12.2 M'
+    value: 100R 1% 0603
   R1702:
     block: B17
+    lcsc: C21189
+    part: 0603WAF0000T5E
     pins:
     - 1
     - 2
-    role: LED series resistor footprint, cathode to FET drain
-    value: TBD pending the button's datasheet (may be 0 ohm), 0603
+    role: 'LED series resistor footprint, cathode to FET drain: 0 ohm link (R1701 sets the current); change here if the ring needs trimming'
+    sourcing: 'D-089d: the R129 part (JLC Basic)'
+    value: 0R 0603
   R1703:
     block: B17
     lcsc: C25879
@@ -4802,7 +4957,8 @@ components:
     part: LM74800QDRRRQ1
     pins: 13
     role: 'A1 charge path controller: ideal diode + switch driving Q307 / Q308; A = A1_CHG_IN, OUT = PK_A1; EN = A1_CHG_EN from the A1 temperature window comparator
-      (U104, B01) with pull-up to REGN: on only while the charger runs and the pack is inside 0.9 to 44.6 C (D-050; was an LM74700, always on with the rail)'
+      (U104, B01) with pull-up to REGN: on only while the charger runs and the pack is inside 2.2 to 42.9 C nominal, 0.1 to 44.8 C worst case (D-085, calcs/a_pack_temp_gate.md)
+      (D-050; was an LM74700, always on with the rail)'
   U322:
     block: B3
     ds: state/datasheets/lm74700-q1.md
@@ -4829,7 +4985,8 @@ components:
     part: LM74800QDRRRQ1
     pins: 13
     role: 'A2 charge path controller: ideal diode + switch driving Q327 / Q328; A = A2_CHG_IN, OUT = PK_A2; EN = A2_CHG_EN from the A2 temperature window comparator
-      (U102, B01) with pull-up to REGN: on only while the charger runs and the pack is inside 0.9 to 44.6 C (D-050; was an LM74700, always on with the rail)'
+      (U102, B01) with pull-up to REGN: on only while the charger runs and the pack is inside 2.2 to 42.9 C nominal, 0.1 to 44.8 C worst case (D-085, calcs/a_pack_temp_gate.md)
+      (D-050; was an LM74700, always on with the rail)'
   U405:
     block: B4
     ds: state/datasheets/lm74700-q1.md
@@ -4989,8 +5146,9 @@ nets:
     v: 5.3
   A1_CHG_EN:
     class: signal
-    note: 'D-050: U304 (LM74800) EN/UVLO. Pull-up R177 100 k to REGN; U104 open-drain outputs pull it low when the A1 NTC reads outside 0.9 to 44.6 C (or open, or
-      unplugged). Low = A1 charge path shut down, both FETs off. REGN off = low. Test pad TP310'
+    note: 'D-050: U304 (LM74800) EN/UVLO. Pull-up R177 100 k to REGN; U104 open-drain outputs pull it low when the A1 NTC reads outside 2.2 to 43.0 C nominal, 0.1
+      to 44.9 C worst case (D-085, D-089c, calcs/a_pack_temp_gate.md) (or open, or unplugged). Low = A1 charge path shut down, both FETs off. REGN off = low. Test
+      pad TP310'
     pins:
     - R177.2
     - U104.1
@@ -5011,7 +5169,7 @@ nets:
     - Q307.S
     - U304.2
     - C311.1
-    - U502.12
+    - NT302.1
     v: 26.0
   A1_DC_CAP:
     class: signal
@@ -5092,6 +5250,20 @@ nets:
     - U303.1
     - C307.1
     v: 40
+  A1_SNS_N:
+    class: analog-sense
+    note: 'D-089a: SENSE1- Kelvin tap, R317 A1_CHG_IN pad via NT302'
+    pins:
+    - NT302.2
+    - U502.12
+    v: 26.0
+  A1_SNS_P:
+    class: analog-sense
+    note: 'D-089a: SENSE1+ Kelvin tap, R317 CHG_BUS pad via NT301'
+    pins:
+    - NT301.2
+    - U502.11
+    v: 26.0
   A2_CHG_EN:
     class: signal
     note: 'D-050: U324 EN/UVLO, as A1_CHG_EN with R178 and U102. Test pad TP330'
@@ -5114,7 +5286,7 @@ nets:
     - Q327.S
     - U324.2
     - C331.1
-    - U502.14
+    - NT322.1
     v: 26.0
   A2_DC_CAP:
     class: signal
@@ -5195,6 +5367,20 @@ nets:
     - U323.1
     - C327.1
     v: 40
+  A2_SNS_N:
+    class: analog-sense
+    note: 'D-089a: SENSE2- via NT322 (R337)'
+    pins:
+    - NT322.2
+    - U502.14
+    v: 26.0
+  A2_SNS_P:
+    class: analog-sense
+    note: 'D-089a: SENSE2+ via NT321 (R337)'
+    pins:
+    - NT321.2
+    - U502.13
+    v: 26.0
   AM_DM:
     class: diff-pair
     note: D1401 pins 3 and 4 = I/O2 (usblc6-2sc6.md section 2, p.1; CRITIC 2026-11-29 revision M8). Route through the two pins, no stub
@@ -5425,12 +5611,12 @@ nets:
     - C153.1
     - R317.1
     - R337.1
-    - U502.11
-    - U502.13
-    - U502.8
-    - U502.10
+    - NT301.1
+    - NT321.1
     - R423.1
     - R453.1
+    - NT401.1
+    - NT431.1
     v: 26.0
   CHG_CE_N:
     class: signal
@@ -5945,6 +6131,13 @@ nets:
     - R145.2
     - R154.1
     v: 3.47
+  CHG_TS2_RTN:
+    class: analog-sense
+    note: 'D-089c: A2 NTC return through R153 22R, as CHG_TS_RTN'
+    pins:
+    - J102.2
+    - R153.1
+    v: 14.6
   CHG_TS_COLD:
     class: analog-sense
     note: cold fraction of REGN
@@ -5982,6 +6175,14 @@ nets:
     - R141.1
     - R140.1
     v: 26.0
+  CHG_TS_RTN:
+    class: analog-sense
+    note: 'D-089c: A1 NTC return, J101.2 to GND through R152 22R. 0.1 mV in use; 14.6 V if the return wire touches pack +: R152 limits it to 0.66 A and fuses open
+      (9.7 W in 0.1 W)'
+    pins:
+    - J101.2
+    - R152.1
+    v: 14.6
   CHG_VABS:
     class: signal
     note: 'Pi GPIO24 (J1001.12): high = absorb (14.2 V), low = hold (13.5 V). Pull-down R113 4.7 k in B01'
@@ -6052,7 +6253,7 @@ nets:
     - Q103.S
     - Q105.S
     - D103.A
-    - J101.2
+    - R152.2
     - D105.A
     - D106.A
     - TP112.2
@@ -6107,7 +6308,7 @@ nets:
     - TP111.2
     - D107.A
     - R143.2
-    - J102.2
+    - R153.2
     - R154.2
     - R148.2
     - C144.2
@@ -6193,6 +6394,8 @@ nets:
     - R419.2
     - R420.2
     - C409.2
+    - D403.2
+    - D404.2
     - J431.1
     - D431.A
     - U435.2
@@ -6208,6 +6411,8 @@ nets:
     - R449.2
     - R450.2
     - C439.2
+    - D433.2
+    - D434.2
     - U465.1
     - U465.3
     - C469.2
@@ -6342,11 +6547,11 @@ nets:
     note: 'D-044: dock R (dock 1) charge path between its shunt R423 and Q405 source / U407 A (pin 2), with C415; U502 SENSE3- (B03) Kelvin from the R423 pad. Typed
       as CHG_BUS (26.0 V clamp, 8.5 A). Dead at night with the charger rail'
     pins:
-    - U502.7
     - R423.2
     - Q405.S
     - U407.2
     - C415.1
+    - NT402.1
     v: 26.0
   P1_DC_CAP:
     class: signal
@@ -6436,6 +6641,7 @@ nets:
     - J402.1
     - R416.2
     - R417.1
+    - D403.1
     v: 14.6
   P1_NTC_ADC:
     class: analog-sense
@@ -6461,6 +6667,7 @@ nets:
     pins:
     - J402.2
     - R420.1
+    - D404.1
     v: 14.6
   P1_PK:
     class: power-high
@@ -6499,6 +6706,20 @@ nets:
     - F401.1
     - TP401.1
     v: 26.0
+  P1_SNS_N:
+    class: analog-sense
+    note: 'D-089a: U502 SENSE3- to NT402 at R423 P1_CHG_IN pad'
+    pins:
+    - U502.7
+    - NT402.2
+    v: 26.0
+  P1_SNS_P:
+    class: analog-sense
+    note: 'D-089a: U502 SENSE3+ to NT401 at R423 CHG_BUS pad'
+    pins:
+    - U502.8
+    - NT401.2
+    v: 26.0
   P2_CHG_EN:
     class: signal
     note: 'Pi GPIO27 (J1001.6): high = dock 2 charge path (U437 LM74800, V7) on. Pull-down R459 2.7 k in B04'
@@ -6522,11 +6743,11 @@ nets:
     i: 8.5
     note: 'D-044: as P1_CHG_IN for dock L (R453, Q435, U437, C445; U502 SENSE4-)'
     pins:
-    - U502.9
     - R453.2
     - Q435.S
     - U437.2
     - C445.1
+    - NT432.1
     v: 26.0
   P2_DC_CAP:
     class: signal
@@ -6616,6 +6837,7 @@ nets:
     - J432.1
     - R446.2
     - R447.1
+    - D433.1
     v: 14.6
   P2_NTC_ADC:
     class: analog-sense
@@ -6641,6 +6863,7 @@ nets:
     pins:
     - J432.2
     - R450.1
+    - D434.1
     v: 14.6
   P2_PK:
     class: power-high
@@ -6675,6 +6898,20 @@ nets:
     - J431.2
     - F431.1
     - TP431.1
+    v: 26.0
+  P2_SNS_N:
+    class: analog-sense
+    note: 'D-089a: U502 SENSE4- to NT432 at R453'
+    pins:
+    - U502.9
+    - NT432.2
+    v: 26.0
+  P2_SNS_P:
+    class: analog-sense
+    note: 'D-089a: U502 SENSE4+ to NT431 at R453'
+    pins:
+    - U502.10
+    - NT431.2
     v: 26.0
   PI_3V3:
     class: power

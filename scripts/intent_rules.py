@@ -264,7 +264,7 @@ class Ctx:
         if not self.fitted(ref) or len(self.pins(ref)) != 2:
             return False
         o = self.ohms(ref)
-        return (o is not None and o <= 0.1 and ref[0] in "RJ") or ref.startswith("F")
+        return (o is not None and o <= 0.1 and ref[0] in "RJ") or ref.startswith("F") or ref.startswith("NT")   # D-089a: a net tie is copper
 
     def reaches(self, a, b, max_ohm=None):
         """True if nets a and b are the same, joined by shorts, or joined by ONE fitted resistor (<= max_ohm)."""
@@ -400,6 +400,11 @@ def r1_sense(c):
                 c.fail("R1", "design", f"{s['name']}: {s[side]} is on no net")
                 continue
             end = n if n in ends else None
+            if end is None:   # D-089a: a Kelvin tap may reach its shunt pad through one net tie (NT part: copper, 0 ohm)
+                for p in c.nets.get(n, {}).get("pins", []):
+                    t = p.split(".")[0]
+                    if t.startswith("NT") and c.other_net(t, n) in ends:
+                        end = c.other_net(t, n)
             if end is None:
                 for ref, o in c.resistors_on(n):
                     if ref != sh and o in ends:
@@ -1155,7 +1160,7 @@ def r19_fuses(c):
             c.fail("R19", "data", f"{ref}: the value '{c.value(ref)[:40]}' does not start with a current rating; expected {e['amps']:g} A ({e['source']})")
         elif abs(float(m.group(1)) - e["amps"]) > 1e-9:
             c.fail("R19", "design", f"{ref}: fuse is {float(m.group(1)):g} A; the calc has {e['amps']:g} A. {e['source']}")
-        part = str(c.comps[ref].get("part", "") or "")
+        part = (str(c.comps[ref].get("part", "") or "") + " " + str(c.comps[ref].get("fuse", "") or "")).strip()   # D-089i: holder part + fuse line
         if e.get("part") and e["part"] not in part:
             c.fail("R19", "design" if part else "data", f"{ref}: part is '{part}'; expected {e['part']}. {e['source']}")
 

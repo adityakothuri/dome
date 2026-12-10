@@ -1967,7 +1967,7 @@
 		)
 		(uuid "125ee56a-211a-4c08-8974-b4db98609016")
 	)
-	(text "FIRMWARE SETTINGS (not drawn; the Pi must use these):\nU501: ADCRANGE = 1, set at every boot (calcs/battery_side.md 3):\n+/-40.96 mV = +/-40.96 A on 1 mohm; 21.0 A worst = 51 % of range.\nCURRENT_LSB = 40.96 A / 2^15 = 1.25 mA (INA p.29 Eq. 2) [calc];\nSHUNT_CAL = 4 x 819.2e6 x 1.25 mA x 1 mohm = 4096 (Eq. 1, x4\nfor ADCRANGE 1, p.29) [calc].\nU502: default FSR 100 mV unipolar = 20 A per channel (note 6).\nU465: +/-4.096 V for AIN3; never +/-0.512 V or below on AIN0 /\nAIN1 (note 8). U465 read failure, ratio out of range or pin above\n0.56 V: wing temperature unknown -> that P1 / P2_CHG_EN low\n(calcs/wing_ntc.md 7 items 3-4; no hardware temperature cut).\nPi EEPROM POWER_OFF_ON_HALT=1 (sheet 16): only then is PI_3V3\noff when halted (default 0 = WARM_STANDBY, 3.3 V stays on;\ndatasheets/raspberry_pi_5_power.md 1, 2)."
+	(text "FIRMWARE SETTINGS (not drawn; the Pi must use these):\nU501: ADCRANGE = 1, set at every boot (calcs/battery_side.md 3):\n+/-40.96 mV = +/-40.96 A on 1 mohm; 36.1 A night fault = 88 % of range;\n54.1 / 61.8 / 74.1 A fault cases saturate it (trace_widths.md 2.6).\nCURRENT_LSB = 40.96 A / 2^15 = 1.25 mA (INA p.29 Eq. 2) [calc];\nSHUNT_CAL = 4 x 819.2e6 x 1.25 mA x 1 mohm = 4096 (Eq. 1, x4\nfor ADCRANGE 1, p.29) [calc].\nU502: default FSR 100 mV unipolar = 20 A per channel (note 6).\nU465: +/-4.096 V for AIN3; never +/-0.512 V or below on AIN0 /\nAIN1 (note 8). U465 read failure, ratio out of range or pin above\n0.56 V: wing temperature unknown -> that P1 / P2_CHG_EN low\n(calcs/wing_ntc.md 7 items 3-4; no hardware temperature cut).\nPi EEPROM POWER_OFF_ON_HALT=1 (sheet 16): only then is PI_3V3\noff when halted (default 0 = WARM_STANDBY, 3.3 V stays on;\ndatasheets/raspberry_pi_5_power.md 1, 2)."
 		(exclude_from_sim no)
 		(at 215.9 57.15 0)
 		(effects
@@ -2231,7 +2231,7 @@
 		)
 		(uuid "f9af1e4b-2767-481b-918e-7995d65ac6c6")
 	)
-	(text "4. R501 LOSS AND TEMPERATURE. Design current 12.6 A = the BAT_BANK / VBAT_SYS net class (intent _shared.yaml: dish 6.7 A + Pi buck 5.84 A + 0.05 A, every load at its own limiter): 12.6^2 x 1 mohm = 0.159 W\n    = 3.2 % of 5 W, 12.6 mV across R501 and C501 [calc]. Most the packs could source continuously, A + two ports at 7 A: 21.0 A, 441 mW = 8.8 % (calcs/battery_side.md 3 table); fault level 28.4 A, 809 mW,\n    not continuous (same table). The intent R501 note's 480 mW and the INA228 wording of battery_side.md 3 are stale (RISKS sheet 15). Rated 5 W at a 70 C TERMINAL temperature, falling linearly to 0 at 170\n    C (css2h p.1, p.3): about 4.25 W at an 85 C board [curve]. No thermal resistance is published (NOT FOUND, battery_side.md 3): the temperature rise is NOT quantified (bench item, RISKS sheet 15); 0.441\n    W worst continuous = 10 % of the 4.25 W left at 85 C [calc]. Reading error before calibration: 1 % + 75 ppm/C x 60 C = +/-1.45 % (battery_side.md 3) plus the INA237 gain error +/-0.3 % (INA p.1)."
+	(text "4. R501 LOSS AND TEMPERATURE. Design current 12.6 A = the BAT_BANK / VBAT_SYS net class (intent _shared.yaml: dish 6.7 A + Pi buck 5.84 A + 0.05 A, every load at its own limiter): 12.6^2 x 1 mohm = 0.159 W\n    = 3.2 % of 5 W, 12.6 mV across R501 and C501 [calc]. Resistive bus faults (trace_widths.md 2.6, PRT-020 exception), vs 4.25 W at 85 C: 36.1 A 1.30 W (31 %), 54.1 A 2.93 W (69 %), 61.8 A 3.82 W (90 %);\n    74.1 A 5.49 W (129 %) only with a charger firmware defect too; the 12.6 A copper fails first. Bolted shorts: 5 x 5 W, 5 s = 158 A (D-089f). Rated 5 W at a 70 C TERMINAL temperature, falling linearly to\n    0 at 170 C (css2h p.1, p.3): about 4.25 W at an 85 C board [curve]. No thermal resistance is published (NOT FOUND, battery_side.md 3): the temperature rise is NOT quantified (bench item, RISKS sheet\n    15); 0.159 W at the design current = 3.7 % of the 4.25 W left at 85 C [calc]. Error before calibration: 1 % + 75 ppm/C x 60 C = +/-1.45 % plus INA237 gain +/-0.3 % (INA p.1)."
 		(exclude_from_sim no)
 		(at 25.4 229.87 0)
 		(effects
@@ -2273,12 +2273,6 @@
 		(uuid "53566eab-16ae-42b3-bdf0-c457efd88a0f")
 	)
 	(junction
-		(at 83.82 38.1)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "57b1ba62-1daa-4b4c-bac2-d93fc3aafe1f")
-	)
-	(junction
 		(at 132.08 63.5)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2295,12 +2289,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "77a5b3fa-1fef-4be3-8e57-5ef23b556351")
-	)
-	(junction
-		(at 106.68 83.82)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "806bdb56-6999-4891-94c9-75a38585c41f")
 	)
 	(junction
 		(at 165.1 167.64)
@@ -2396,16 +2384,6 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 147.32) (xy 106.68 147.32)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1d45e261-022b-44bd-90c5-f6d92b3cc014")
-	)
-	(wire
-		(pts
 			(xy 182.88 149.86) (xy 182.88 154.94)
 		)
 		(stroke
@@ -2443,16 +2421,6 @@
 			(type default)
 		)
 		(uuid "296a4be4-8313-4e92-b9d6-426fa17112e6")
-	)
-	(wire
-		(pts
-			(xy 152.4 139.7) (xy 106.68 139.7)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "29e2de3e-2c62-4144-b0b1-582b73bba7a2")
 	)
 	(wire
 		(pts
@@ -2506,6 +2474,16 @@
 	)
 	(wire
 		(pts
+			(xy 152.4 147.32) (xy 149.86 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3a043fe6-1415-4818-88b5-4f857f2b0f19")
+	)
+	(wire
+		(pts
 			(xy 165.1 116.84) (xy 165.1 111.76)
 		)
 		(stroke
@@ -2556,16 +2534,6 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 157.48) (xy 139.7 157.48)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5743927d-c1c0-423e-a79d-b9739dda7f7a")
-	)
-	(wire
-		(pts
 			(xy 281.94 149.86) (xy 287.02 149.86)
 		)
 		(stroke
@@ -2606,16 +2574,6 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 149.86) (xy 139.7 149.86)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "656b1112-2fcb-43cd-8faf-db7364c2ed1f")
-	)
-	(wire
-		(pts
 			(xy 96.52 38.1) (xy 96.52 55.88)
 		)
 		(stroke
@@ -2643,16 +2601,6 @@
 			(type default)
 		)
 		(uuid "6c8d3908-5c93-4cad-abfb-4caf609d95e3")
-	)
-	(wire
-		(pts
-			(xy 152.4 134.62) (xy 139.7 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6d1e993d-5b84-4a7f-927a-7ad229405453")
 	)
 	(wire
 		(pts
@@ -2706,6 +2654,16 @@
 	)
 	(wire
 		(pts
+			(xy 152.4 139.7) (xy 149.86 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "765704f4-82af-4803-a978-4cdd9d9a0830")
+	)
+	(wire
+		(pts
 			(xy 132.08 63.5) (xy 152.4 63.5)
 		)
 		(stroke
@@ -2756,6 +2714,16 @@
 	)
 	(wire
 		(pts
+			(xy 152.4 142.24) (xy 149.86 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "85a89a1c-f051-4293-98b3-c4eb2bc8243a")
+	)
+	(wire
+		(pts
 			(xy 165.1 35.56) (xy 165.1 30.48)
 		)
 		(stroke
@@ -2793,16 +2761,6 @@
 			(type default)
 		)
 		(uuid "924c3ced-687f-4449-a06b-28243bcc59cb")
-	)
-	(wire
-		(pts
-			(xy 152.4 132.08) (xy 106.68 132.08)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "947f4d2c-bda8-4efe-a792-3a0dff9f0643")
 	)
 	(wire
 		(pts
@@ -2863,16 +2821,6 @@
 			(type default)
 		)
 		(uuid "ae35e5cf-2a6d-466f-bd98-c5b091bd2a2d")
-	)
-	(wire
-		(pts
-			(xy 152.4 154.94) (xy 106.68 154.94)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "aec7137d-1f92-46f2-84a4-616ae34686b1")
 	)
 	(wire
 		(pts
@@ -3006,6 +2954,26 @@
 	)
 	(wire
 		(pts
+			(xy 152.4 132.08) (xy 149.86 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d0389244-4f1b-474d-848a-0ac37492b237")
+	)
+	(wire
+		(pts
+			(xy 152.4 154.94) (xy 149.86 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d16d2d34-da96-4498-a1eb-ba7c67ba6568")
+	)
+	(wire
+		(pts
 			(xy 271.78 127) (xy 289.56 127)
 		)
 		(stroke
@@ -3026,13 +2994,13 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 142.24) (xy 139.7 142.24)
+			(xy 152.4 157.48) (xy 149.86 157.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d6470d8b-c4ac-4f7a-ad58-8affdff4a6ff")
+		(uuid "d61936b4-b533-49d1-b698-db03a7519ebe")
 	)
 	(wire
 		(pts
@@ -3094,6 +3062,26 @@
 		)
 		(uuid "f539534e-bcd8-4754-bd26-5d88aafd464b")
 	)
+	(wire
+		(pts
+			(xy 152.4 149.86) (xy 149.86 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fb335e69-fdcc-44e2-a738-81944390e3d3")
+	)
+	(wire
+		(pts
+			(xy 152.4 134.62) (xy 149.86 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fde971c8-fc15-4e44-8f1f-ea22b6ad1535")
+	)
 	(label "HUB_INN"
 		(at 119.38 63.5 0)
 		(effects
@@ -3138,6 +3126,54 @@
 			)
 		)
 	)
+	(global_label "A2_SNS_P"
+		(shape bidirectional)
+		(at 149.86 139.7 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "11bef41e-b906-47d3-9931-b32ff664992d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 135.89 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "A1_SNS_P"
+		(shape bidirectional)
+		(at 149.86 132.08 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1fb92527-e990-479a-9d22-73b61e08db39")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 135.89 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "I2C_A_SDA"
 		(shape bidirectional)
 		(at 180.34 53.34 0)
@@ -3162,9 +3198,9 @@
 			)
 		)
 	)
-	(global_label "P2_CHG_IN"
-		(shape input)
-		(at 139.7 157.48 180)
+	(global_label "P1_SNS_N"
+		(shape bidirectional)
+		(at 149.86 149.86 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3172,33 +3208,9 @@
 			)
 			(justify right)
 		)
-		(uuid "27ba25bf-101d-4584-8b25-4a6e3c38c335")
+		(uuid "5d3e4de4-ff57-438d-adba-7e8280c9cae3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 124.46 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
-	(global_label "P1_CHG_IN"
-		(shape input)
-		(at 139.7 149.86 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "5368058d-56bf-44d3-8e2d-66d1a9498334")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 124.46 149.86 0)
+			(at 135.89 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3234,9 +3246,9 @@
 			)
 		)
 	)
-	(global_label "A1_CHG_IN"
-		(shape input)
-		(at 139.7 134.62 180)
+	(global_label "P1_SNS_P"
+		(shape bidirectional)
+		(at 149.86 147.32 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3244,9 +3256,9 @@
 			)
 			(justify right)
 		)
-		(uuid "7eb25799-3ae0-46fe-9bd0-48046554a621")
+		(uuid "699c6b8c-702e-4637-9836-977aa4d2c560")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 124.46 134.62 0)
+			(at 135.89 147.32 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3306,6 +3318,30 @@
 			)
 		)
 	)
+	(global_label "P2_SNS_N"
+		(shape bidirectional)
+		(at 149.86 157.48 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9b05a71e-5f3f-4ba5-8f02-dfd5c51da76d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 135.89 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "I2C_A_SCL"
 		(shape bidirectional)
 		(at 182.88 134.62 0)
@@ -3354,9 +3390,9 @@
 			)
 		)
 	)
-	(global_label "A2_CHG_IN"
-		(shape input)
-		(at 139.7 142.24 180)
+	(global_label "P2_SNS_P"
+		(shape bidirectional)
+		(at 149.86 154.94 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3364,9 +3400,33 @@
 			)
 			(justify right)
 		)
-		(uuid "baa11e15-c20b-4456-94d4-2a3069690f37")
+		(uuid "c3961cf1-c5a6-4c8a-8e63-628db734198e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 124.46 142.24 0)
+			(at 135.89 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "A1_SNS_N"
+		(shape bidirectional)
+		(at 149.86 134.62 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "cb23e976-98f8-4ffb-b074-16bb414b463b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 135.89 134.62 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3399,6 +3459,30 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+	)
+	(global_label "A2_SNS_N"
+		(shape bidirectional)
+		(at 149.86 142.24 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e848e89b-ac85-487e-8eca-83ef4fd68b45")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 135.89 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 	)
@@ -3702,162 +3786,6 @@
 			(project "dome-a-core"
 				(path "/c962447a-471c-42f5-9552-27e7613a938f/dac3fcdb-33e7-44ca-9e0e-37435e8df4d8"
 					(reference "#PWR1502")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 106.68 154.94 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "1e524d9a-1fca-4839-88e4-b57473fac6e0")
-		(property "Reference" "#PWR1510"
-			(at 106.68 154.94 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "CHG_BUS"
-			(at 106.68 151.003 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 106.68 154.94 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 154.94 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 106.68 154.94 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a4b2dcf6-9969-4c0e-9afb-8407a0a5a6d2")
-		)
-		(instances
-			(project "dome-a-core"
-				(path "/c962447a-471c-42f5-9552-27e7613a938f/dac3fcdb-33e7-44ca-9e0e-37435e8df4d8"
-					(reference "#PWR1510")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 106.68 147.32 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "27963d5b-50c7-4d01-9d95-ef92c09258ae")
-		(property "Reference" "#PWR1509"
-			(at 106.68 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "CHG_BUS"
-			(at 106.68 143.383 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 106.68 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 106.68 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3c43dd35-0bc1-4703-b9a5-9b10d79e702d")
-		)
-		(instances
-			(project "dome-a-core"
-				(path "/c962447a-471c-42f5-9552-27e7613a938f/dac3fcdb-33e7-44ca-9e0e-37435e8df4d8"
-					(reference "#PWR1509")
 					(unit 1)
 				)
 			)
@@ -4173,84 +4101,6 @@
 			(project "dome-a-core"
 				(path "/c962447a-471c-42f5-9552-27e7613a938f/dac3fcdb-33e7-44ca-9e0e-37435e8df4d8"
 					(reference "U502")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 106.68 139.7 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "473a3ece-fdb4-4e96-98d9-28f650888f2f")
-		(property "Reference" "#PWR1508"
-			(at 106.68 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "CHG_BUS"
-			(at 106.68 135.763 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 106.68 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 106.68 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "46b8f069-95ab-4ba9-bfd3-23d8da5238c4")
-		)
-		(instances
-			(project "dome-a-core"
-				(path "/c962447a-471c-42f5-9552-27e7613a938f/dac3fcdb-33e7-44ca-9e0e-37435e8df4d8"
-					(reference "#PWR1508")
 					(unit 1)
 				)
 			)
@@ -6470,84 +6320,6 @@
 			(project "dome-a-core"
 				(path "/c962447a-471c-42f5-9552-27e7613a938f/dac3fcdb-33e7-44ca-9e0e-37435e8df4d8"
 					(reference "#PWR1514")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 106.68 132.08 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "f47f2501-af39-4669-a897-38ec55ff6340")
-		(property "Reference" "#PWR1507"
-			(at 106.68 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "CHG_BUS"
-			(at 106.68 128.143 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 106.68 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 106.68 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0f340a7a-7bd1-4ea4-a2f6-8c71db373a6b")
-		)
-		(instances
-			(project "dome-a-core"
-				(path "/c962447a-471c-42f5-9552-27e7613a938f/dac3fcdb-33e7-44ca-9e0e-37435e8df4d8"
-					(reference "#PWR1507")
 					(unit 1)
 				)
 			)
