@@ -27,7 +27,7 @@ for z in list(b.Zones()):
     # run without this split 18 power pours at their necks). PV zones: the PV class 1.0 mm rule already covers it.
     fill = pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(lays[0]))
     grow = 0.02 if z.GetNetClassName() == "PV" or "PV" in z.GetNetClassName().split(",") else max(0.0, z.GetLocalClearance() / 1e6 - 0.16) + 0.02
-    fill.Inflate(int(grow * 1e6), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 5000)
+    fill.Inflate(int(grow * 1e6), pcbnew.CORNER_STRATEGY_CHAMFER_ALL_CORNERS, 20000, True)
     fill.Fracture()
     o = z.Outline()
     o.RemoveAllContours()
@@ -52,6 +52,15 @@ for name, net in b.GetNetsByName().items():
 GATE = re.compile(r"(HIDRV|LODRV|_Q10\d_G|BTST|DRV_SUP|CHG_REGN)")
 RULES = {"PV": (300, 1000), "Power": (400, 160), "Gate": (300, 160), "Sig": (200, 160)}
 t = open(out).read()
+# Freerouting 1.9 routes OTHER nets straight through a (plane ...) on a signal layer (second run, 10 Dec: 82 nets cut
+# into power pours). Every F.Cu / In2.Cu / B.Cu plane is therefore also written as a keepout of the same polygon:
+# the plane still joins its own pads, nothing else may enter it.
+kos = []
+for m in re.finditer(r"\(plane (\S+|\"[^\"]*\") \(polygon (F\.Cu|In2\.Cu|B\.Cu) 0 ([^()]*)\)\)", t):
+    kos.append("    (keepout \"\" (polygon %s 0 %s))\n" % (m.group(2), m.group(3)))
+i = t.index("    (plane ")
+t = t[:i] + "".join(kos) + t[i:]
+print("plane keepouts", len(kos))
 t = re.sub(r"(\(layer In1\.Cu\s*\(type )signal\)", r"\1power)", t)
 t = t.replace('(via "Via[0-3]_600:300_um" "Via[0-3]_850:300_um")', '(via "Via[0-3]_850:300_um")')
 t = t.replace('(use_via "Via[0-3]_600:300_um")', '(use_via "Via[0-3]_850:300_um")')
