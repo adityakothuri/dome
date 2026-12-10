@@ -6,8 +6,8 @@ copper zone as its OUTLINE. For this board that is wrong in three ways, fixed he
     so Freerouting sees the copper that exists and not the larger strip outlines;
  2. In1.Cu (one solid GND plane) is declared a power layer: no signal routing on it, other nets' vias pass through
     (KiCad's refill cuts their clearance);
- 3. classes are re-written from the board's net classes: PV w 0.3 / c 1.0 (D-054 1.0 mm to signal, conservative
-    against the D-079 group exemptions), Power w 0.4 / c 0.16, gate drive w 0.3 / c 0.16, signals w 0.2 / c 0.16,
+ 3. classes are re-written from the board's net classes: PV w 0.3 / c 0.6 plus a PV-to-signal class_class 1.0
+    (D-054; D-088 B; the D-079 group exemptions and the D-088 U101 area are not modelled: stricter than the board), Power w 0.4 / c 0.16, gate drive w 0.3 / c 0.16, signals w 0.2 / c 0.16,
     every via 0.85 / 0.3 (D-031). Board minimum clearance 0.15; 0.16 keeps a margin for Freerouting's rounding.
 The board file itself is never written. KiCad DRC judges the imported result.
 """
@@ -50,7 +50,10 @@ cls_of = {}
 for name, net in b.GetNetsByName().items():
     cls_of[str(name)] = net.GetNetClassName()
 GATE = re.compile(r"(HIDRV|LODRV|_Q10\d_G|BTST|DRV_SUP|CHG_REGN)")
-RULES = {"PV": (300, 1000), "Power": (400, 160), "Gate": (300, 160), "Sig": (200, 160)}
+# D-088 B (10 Dec): the board's real class clearances, not 1.0 mm for PV to everything: PV class 0.6 mm (net class),
+# PV to signal 1.0 mm by a class_class rule (D-054), every other pair 0.16 (board 0.15 + rounding margin).
+RULES = {"PV": (300, 600), "Power": (400, 160), "Gate": (300, 160), "Sig": (200, 160)}
+CLASS_CLASS = [("PV", "Sig", 1000)]
 t = open(out).read()
 # Freerouting 1.9 routes OTHER nets straight through a (plane ...) on a signal layer (second run, 10 Dec: 82 nets cut
 # into power pours). Every F.Cu / In2.Cu / B.Cu plane is therefore also written as a keepout of the same polygon:
@@ -84,6 +87,11 @@ for g, nets in groups.items():
     w, c = RULES[g]
     blocks.append("\n    (class %s %s\n      (circuit (use_via \"Via[0-3]_850:300_um\"))\n      (rule (width %d) (clearance %d))\n    )"
                   % (g, " ".join(nets), w, c))
+for a, b2, c in CLASS_CLASS:
+    if groups.get(a) and groups.get(b2):
+        blocks.append("\n    (class_class (classes %s %s)\n      (rule (clearance %d))\n    )" % (a, b2, c))
 t = t[:i0] + "".join(blocks) + t[i1:]
+# D-088 D: every existing wire / via is fixed (KiCad exports unlocked copper as "route", which Freerouting may rip up)
+t = t.replace("(type route))", "(type fix))")
 open(out, "w").write(t)
 print({g: len(v) for g, v in groups.items()})
