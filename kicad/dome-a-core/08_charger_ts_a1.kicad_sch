@@ -1467,7 +1467,7 @@
 		)
 		(uuid "15f27b78-62ef-43bf-9924-0df9d141c128")
 	)
-	(text "U104 TLV7022 WINDOW, drawn like TI Figure 35 (tlv7022.pdf p.19):\nU104A (cold): OUTA low when INA- (node) > INA+ (cold tap).\nU104B (hot):  OUTB low when INB+ (node) < INB- (hot tap).\nTrip / release, 10 k NTC [AG 2]: B3380 0.2 / 1.4 C and 44.8 / 43.8 C;\nB3435 0.6 / 1.7 C and 44.4 / 43.5 C (owner window 0 to 45 C, PWR-006).\nNOMINAL values, A2 enabled. Not in AG: tolerances widen it to about\n-0.4 / 45.4 C (B3380), A2's state moves the cold trip 0.12 to 0.47 C\n(critic r1 M1, L1 recompute): RISKS sheet 08 round 2, items 1, 2."
+	(text "U104 TLV7022 WINDOW, drawn like TI Figure 35 (tlv7022.pdf p.19):\nU104A (cold): OUTA low when INA- (node) > INA+ (cold tap).\nU104B (hot):  OUTB low when INB+ (node) < INB- (hot tap).\nTrip / release, 10 k NTC + R141 2.2 k [AG 2] (D-085): B3380 2.2 / 3.2 C and\n42.9 / 41.8 C; B3435 2.5 / 3.5 C and 42.6 / 41.5 C (A2 enabled).\nWORST CASE [AG 3] (1 % / 0.1 % parts, NTC 1 %, VOS + VHYST/2, clamp\nleakage 4 uA, A2 state): 0.1 / 44.8 C (B3380), 0.5 / 44.5 C (B3435):\ninside the owner window 0 to 45 C (PWR-006)."
 		(exclude_from_sim no)
 		(at 302.26 55.88 0)
 		(effects
@@ -1478,7 +1478,7 @@
 		)
 		(uuid "1a577da0-fa0f-4033-b7ae-052b6fad298f")
 	)
-	(text "THRESHOLD STRING, shared with sheet 09 (U102, pack A2):\nR146 26.7 k + R147 37.4 k + R148 34.8 k, 0.1 % = 98.9 k, 51 uA at 5.0 V.\nCold tap CHG_TS_COLD = (37.4 + 34.8) / 98.9 = 73.00 % of REGN (NTC 27.6 k).\nHot tap  CHG_TS_HOT  = 34.8 / 98.9 = 35.19 % of REGN (NTC 5.05 k).\nRatiometric with the NTC divider: REGN 4.8 to 5.2 V does not move a trip."
+	(text "THRESHOLD STRING, shared with sheet 09 (U102, pack A2) (D-085):\nR146 16.2 k + R147 16.9 k + R148 26.7 k, 0.1 % = 59.8 k, 84 uA at 5.0 V.\nCold tap CHG_TS_COLD = (16.9 + 26.7) / 59.8 = 72.91 % of REGN.\nHot tap  CHG_TS_HOT  = 26.7 / 59.8 = 44.65 % of REGN.\nRatiometric with the NTC divider: REGN 4.8 to 5.2 V does not move a trip."
 		(exclude_from_sim no)
 		(at 162.56 54.61 0)
 		(effects
@@ -1489,7 +1489,7 @@
 		)
 		(uuid "3fe94dbb-bb7f-4551-98b2-9bc5c47e2047")
 	)
-	(text "10. PARTS. R146 / R147 / R148 0.1 % thin film (MPN / LCSC chosen 3 Dec, M4): maker datasheets NOT ON FILE, TCR not checked. R119, R120, R168, R169: standard thick\n    film, no anti-sulfur part stocked at these values (D-059, PLAN exception 21). R141, R166, R167, R176, R177: Yageo AF anti-sulfur. Capacitors 100 nF 16 V X7R\n    0402 on nodes of 5.2 V max (33 % of rating); C152 is the U104 pin 8 VCC bypass at the pin (TI p.24). Every part dissipates under 1 mW [calc]: no hot part on\n    this sheet."
+	(text "10. PARTS. R146 / R147 / R148 0.1 % thin film (D-085: 16.2 k C728583, 16.9 k C861156, 26.7 k C728587): maker datasheets NOT ON FILE, TCR not checked. R119, R120,\n    R168, R169: standard thick film, no anti-sulfur part stocked at these values (D-059, PLAN exception 21). R141 (AF1206FR-072K2L), R166, R167, R176, R177: Yageo AF\n    anti-sulfur. Capacitors 100 nF 16 V X7R 0402 on nodes of 5.75 V max in a lead fault (36 % of rating); C152 is the U104 pin 8 VCC bypass (TI p.24). Normal\n    service every part under 1 mW; R141 44 mW with the lead on pack + (27 % of AF1206 at 100 C) [TL 3]."
 		(exclude_from_sim no)
 		(at 215.9 220.98 0)
 		(effects
@@ -1500,7 +1500,7 @@
 		)
 		(uuid "4af681d4-6b9b-4b69-b220-71551bb2ee41")
 	)
-	(text "4. NTC LEAD PROTECTION, NOT FITTED (owner ruling open, intent R141 note 'overnight N-6'). Rev A as netlisted: R141 0R link, D105 BZT52C5V1 and D106 BAT54HT1G\n    DNP. The protected option (TL 1, TL 4) is R141 2.2 k 1206 WITH D105 / D106 fitted, R119 13.7 k and R120 not fitted; R141 2.2 k alone moves the hot cut\n    from 45.2 to 64.4 C (TL 3): never fit it alone. As drawn, the lead touching pack + (14.6 V) puts the pack voltage on CHG_TS1: into U104 pins 2 / 5 through\n    47 k (abs max 7 V, clamped to VEE only, p.5) and back into REGN through R119 (abs max 6 V): RISKS sheet 08 item 2. TL was written for the old TS-pin node;\n    its fault currents still apply to CHG_TS1."
+	(text "4. NTC LEAD PROTECTION, FITTED (owner D-084 a, D-085). R141 2.2 k 1206 in the lead, D105 BZT52C5V1 and D106 BAT54HT1G from CHG_TS1 to GND. Lead on pack + (14.6 V):\n    node 5.49 V, 26 V surge: 5.75 V (U104 inputs 7 V abs max, REGN 6 V); back-feed into REGN through R119 105 uA max; R141 44 mW sustained (TL 3). Lead on a\n    reversed pack (-14.6 V): node -0.40 V on the 25 C max row, REGN 0.10 V past its -0.3 V limit: two faults, harness polarity check in BRINGUP. The string is\n    re-centred for the 2.2 k (note 3). The return J101.2 is unprotected: harness rule, return wire sleeved."
 		(exclude_from_sim no)
 		(at 25.4 233.68 0)
 		(effects
@@ -1511,7 +1511,7 @@
 		)
 		(uuid "4df6a720-7ffb-491d-8430-0c462ca50d06")
 	)
-	(text "3. THRESHOLDS [AG 2; calc]. Both dividers run from CHG_REGN, so the trips are ratiometric. Cold tap 73.00 % = NTC 27.6 k; hot tap 35.19 % = NTC 5.05 k.\n    Comparator offset +/-8 mV = about +/-0.2 C; internal hysteresis 2 to 15 mV (p.8). The NTC tolerance and beta dominate (part NOT ON FILE, R-018): bench\n    check in a chamber. The trips in the U104 caption are nominal: the worst-case spread is not yet in AG (RISKS sheet 08 round 2). Open lead (96.1 %) trips\n    cold, shorted lead (0 %) trips hot: both fail safe."
+	(text "3. THRESHOLDS [AG 2, 3; calc] (D-085). Both dividers run from CHG_REGN, so the trips are ratiometric. Cold tap 72.91 %, hot tap 44.65 % of REGN, set for\n    NTC + R141 2.2 k. Nominal 2.2 / 42.9 C; worst case 0.1 / 44.8 C with every tolerance on its unsafe side (R119 1 %, string 0.1 %, NTC 10 k 1 % / B 1 %\n    ASSUMED, VOS 8 mV + VHYST/2 7.5 mV, D105 + D106 leakage 4 uA, A2 state). NTC part NOT ON FILE: the harness NTC must meet 10 k 1 %, B 3380 to 3435 1 %.\n    Open lead (96.1 %) trips cold, shorted lead (R141 to GND, 19 %) trips hot: both fail safe."
 		(exclude_from_sim no)
 		(at 25.4 222.25 0)
 		(effects
@@ -1544,7 +1544,7 @@
 		)
 		(uuid "652834d1-ccac-4f69-aa4e-3a9f0b6172b4")
 	)
-	(text "11. BRING-UP (REGN 5.0 V). Expected: cold tap 3.65 V, hot tap 1.76 V, CHG_TS1 2.57 V at 25 C with a 10 k NTC, 4.81 V unplugged; A1_CHG_EN about 4.9 V in the window,\n    under 0.3 V outside it (TP310, sheet 11). This sheet has no test point: probe the R146 / R148 and R119 / R120 pads (RISKS sheet 08 item 4)."
+	(text "11. BRING-UP (REGN 5.0 V). Expected: cold tap 3.65 V, hot tap 2.23 V, CHG_TS1 2.80 V at 25 C with a 10 k NTC, 4.81 V unplugged (D-085); A1_CHG_EN about 4.9 V in the window,\n    under 0.3 V outside it (TP310, sheet 11). This sheet has no test point: probe the R146 / R148 and R119 / R120 pads (RISKS sheet 08 item 4)."
 		(exclude_from_sim no)
 		(at 215.9 226.06 0)
 		(effects
@@ -1577,7 +1577,7 @@
 		)
 		(uuid "748de5b5-76c2-4c75-89f4-c614e21ba5b2")
 	)
-	(text "IN: J101 = the 2-wire lead of the 10 k NTC taped to pack A1 (D-018; NTC part and beta NOT ON FILE, R-018).\nR141 is a 0R link as netlisted; R140, D105, D106 are DNP (notes 4, 5).\nCHG_TS1 = REGN x Rp / (9.09 k + Rp), Rp = 226 k || NTC [calc]:\n25 C (10 k): 51.3 % of REGN;  unplugged or open lead: 96.1 % (reads cold, A1 path off);  shorted lead: 0 % (reads hot)."
+	(text "IN: J101 = the 2-wire lead of the 10 k NTC taped to pack A1 (D-018; NTC part NOT ON FILE: 10 k 1 %, B 1 % required, AG 3).\nR141 2.2 k in the lead; D105, D106 fitted; R140 DNP (notes 4, 5).\nCHG_TS1 = REGN x Rp / (9.09 k + Rp), Rp = 226 k || (NTC + 2.2 k) [calc]:\n25 C (10 k): 56.0 % of REGN;  unplugged or open lead: 96.1 % (reads cold, A1 path off);  shorted lead: 19 % (reads hot)."
 		(exclude_from_sim no)
 		(at 25.4 130.81 0)
 		(effects
@@ -2711,7 +2711,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "26.7k 0.1% 0603"
+		(property "Value" "16.2k 0.1% 0603"
 			(at 193.04 97.79 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2755,7 +2755,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C728587"
+		(property "LCSC" "C728583"
 			(at 193.04 102.87 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2766,7 +2766,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "RT0603BRD0726K7L"
+		(property "MPN" "RT0603BRD0716K2L"
 			(at 193.04 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3209,7 +3209,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "37.4k 0.1% 0603"
+		(property "Value" "16.9k 0.1% 0603"
 			(at 193.04 115.57 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3253,7 +3253,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C326727"
+		(property "LCSC" "C861156"
 			(at 193.04 120.65 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3264,7 +3264,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "RT0603BRD0737K4L"
+		(property "MPN" "RT0603BRD0716K9L"
 			(at 193.04 118.11 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3989,7 +3989,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "34.8k 0.1% 0603"
+		(property "Value" "26.7k 0.1% 0603"
 			(at 193.04 130.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4033,7 +4033,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C855814"
+		(property "LCSC" "C728587"
 			(at 193.04 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4044,7 +4044,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "AT0603BRD0734K8L"
+		(property "MPN" "RT0603BRD0726K7L"
 			(at 193.04 133.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4090,7 +4090,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "60661082-6f15-4c1c-bbd5-504cc7c934a1")
 		(property "Reference" "D106"
 			(at 109.22 104.14 90)
@@ -4180,7 +4180,7 @@
 				)
 			)
 		)
-		(property "Spec" "30 V 0.2 A, DNP"
+		(property "Spec" "30 V 0.2 A"
 			(at 109.22 106.68 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5061,7 +5061,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "a1eaf3e3-5400-4697-8e03-14998498dee1")
 		(property "Reference" "D105"
 			(at 83.82 104.14 90)
@@ -5151,7 +5151,7 @@
 				)
 			)
 		)
-		(property "Spec" "5V1 0.5 W, DNP"
+		(property "Spec" "5V1 0.35 W"
 			(at 83.82 106.68 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5391,7 +5391,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "0R 1206"
+		(property "Value" "2.2k 1% 1206"
 			(at 62.23 91.44 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5435,7 +5435,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C705049"
+		(property "LCSC" "C855138"
 			(at 62.23 96.52 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5446,7 +5446,7 @@
 				(justify right)
 			)
 		)
-		(property "MPN" "AF1206JR-070RL"
+		(property "MPN" "AF1206FR-072K2L"
 			(at 62.23 93.98 90)
 			(show_name no)
 			(do_not_autoplace no)

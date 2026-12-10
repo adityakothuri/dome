@@ -12,7 +12,7 @@ shared:
   P1_CHG_IN:    {class: power-high, v: 26.0, i: 8.5, note: "D-044: dock R (dock 1) charge path between its shunt R423 and Q405 source / U407 A (pin 2), with C415; U502 SENSE3- (B03) Kelvin from the R423 pad. Typed as CHG_BUS (26.0 V clamp, 8.5 A). Dead at night with the charger rail"}
   P2_CHG_IN:    {class: power-high, v: 26.0, i: 8.5, note: "D-044: as P1_CHG_IN for dock L (R453, Q435, U437, C445; U502 SENSE4-)"}
   # D-050 (4 Dec 2026): the A-pack charge-path enables, driven by the temperature window comparators in B01, read by the LM74800s in B03
-  A1_CHG_EN:    {class: signal, v: 5.2, note: "D-050: U304 (LM74800) EN/UVLO. Pull-up R177 100 k to REGN; U104 open-drain outputs pull it low when the A1 NTC reads outside 0.9 to 44.6 C (or open, or unplugged). Low = A1 charge path shut down, both FETs off. REGN off = low. Test pad TP310"}
+  A1_CHG_EN:    {class: signal, v: 5.2, note: "D-050: U304 (LM74800) EN/UVLO. Pull-up R177 100 k to REGN; U104 open-drain outputs pull it low when the A1 NTC reads outside 2.2 to 42.9 C nominal, 0.1 to 44.8 C worst case (D-085, calcs/a_pack_temp_gate.md) (or open, or unplugged). Low = A1 charge path shut down, both FETs off. REGN off = low. Test pad TP310"}
   A2_CHG_EN:    {class: signal, v: 5.2, note: "D-050: U324 EN/UVLO, as A1_CHG_EN with R178 and U102. Test pad TP330"}
   # V6 (2 Dec 2026, D-029): the supervisor MCU and the always-on 3.3 V rail are removed. The Pi 5 is the only computer: it reaches the board through
   # the harness J1001 (B10): I2C bus A through the isolator U1003, eight GPIO lines, and its own 3.3 V, which now supplies every board-side I2C part and

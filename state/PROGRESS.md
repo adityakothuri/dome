@@ -949,3 +949,18 @@ Not fixed here: the U502.15 warning (owner); the two calc fixes (owner D-entries
 Shared scripts changed: none.
 Requirements: none marked passing (RDB-001..004, AUD-002, AUD-007 evidence added only).
 Next: owner rulings on U502.15 (accept the warning by DECISIONS entry or a local symbol), U105 pin 9 fix and D1201 part; then placement / routing for the 12 Dec order.
+
+## Iteration: D-084 rulings a / b / d applied, D-085 recorded (9 Dec 2026)
+Target: owner rulings D-084 a (NTC lead protection), b (window), d (R107 / R109); agent decisions D-085. PWR-006, SNS-007, RDB-001, RDB-002, AUD-007.
+Changed (checkpoint 20261209-233104-pre-D085-fields first; fields by Copper set_field, DNP flags and sheet notes by text edit; no wire, label, footprint or net touched; .kicad_pcb NOT touched):
+- R141 / R149 0R -> 2.2k 1% 1206 AF1206FR-072K2L C855138; D105 / D106 / D108 / D109 fitted (C19077401, C21107).
+- R146 / R147 / R148 26.7k / 37.4k / 34.8k -> 16.2k C728583 / 16.9k C861156 / 26.7k C728587 (0.1 %).
+- R107 RT1206BRD071ML C309662 -> TNPW12061M00BEEA C511360. R109 kept (no TNPW 0603 26.1k in JLC stock).
+- Window: nominal 2.15 / 42.87 C, worst case 0.10 / 44.79 C (B3380); 1.0 / 44.0 C nominal would reach -1.1 / 46.6 C worst case, so D-085 moved it.
+- Calcs: new `state/calcs/ts_lead_protection.py` writes `ts_lead_protection.md` + `a_pack_temp_gate.md`; history files `_d016` / `_d050`.
+- Intent: B01_charger.yaml (parts, roles, notes), _shared.yaml / B03_hub.yaml window text, rules.yaml (R4 tap / divider rows, R16 default build). Sheet 08 / 09 notes 3, 4, 8, 10, 11, IN and captions rewritten to the new values.
+- `out/BRINGUP.md`: A2 window table node levels for 2.2 k, D-085 items (harness polarity check, NTC spec, D1201 hot-plate IR).
+Evidence (`out/sch/d085/`): kicad-cli ERC 1 violation = 0 errors / 1 warning (U502.15 / #FLG1101, accepted D-085 item 4); `netlist_diff.txt` IDENTICAL (435 parts, 1093 pins); `fields_pads_check_{04,08,09,17}*.txt` PASS; `style.txt` PASS (04, 08, 09); intent_rules 33 failures, all on the exception list (same as before); renders of sheets 08 / 09 looked at; `out/schematic/dome-a-core.pdf` 18 pages + per-sheet 04 / 08 / 09 PDFs.
+Not done: no critic (D-084 2). PCB: the placing agent must run pcb_sync for the new values / fit flags (no footprint changed).
+Requirements: none marked passing (PWR-006 evidence added: calcs/a_pack_temp_gate.md 3).
+Next: placing session syncs the PCB fields (values, DNP of D105 / D106 / D108 / D109); harness drawing gets the NTC spec and sleeved return.

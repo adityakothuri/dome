@@ -1467,7 +1467,7 @@
 		)
 		(uuid "0a03711c-1ad0-40ac-9d6c-79f33c5c2bdf")
 	)
-	(text "U102 TLV7022 WINDOW, drawn like TI Figure 35 (tlv7022.pdf p.19):\nU102A (cold): OUTA low when INA- (node) > INA+ (cold tap).\nU102B (hot):  OUTB low when INB+ (node) < INB- (hot tap).\nTrip / release, 10 k NTC [AG 2]: B3380 0.2 / 1.4 C and 44.8 / 43.8 C;\nB3435 0.6 / 1.7 C and 44.4 / 43.5 C (owner window 0 to 45 C, PWR-006).\nNOMINAL. Full nodal solve with both feedbacks on the cold tap\n[hyst_calc.txt]: cold trip 0.15 to 0.85 C (A1 tripped = +0.35 C),\nhot trip 44.4 to 44.8 C. No tolerance stack yet: RISKS sheet 08\nround 2 items 1, 2 and sheet 09 round 2."
+	(text "U102 TLV7022 WINDOW, drawn like TI Figure 35 (tlv7022.pdf p.19):\nU102A (cold): OUTA low when INA- (node) > INA+ (cold tap).\nU102B (hot):  OUTB low when INB+ (node) < INB- (hot tap).\nTrip / release, 10 k NTC + R149 2.2 k [AG 2] (D-085): B3380 2.2 / 3.2 C and\n42.9 / 41.8 C; B3435 2.5 / 3.5 C and 42.6 / 41.5 C (A1 enabled).\nWORST CASE [AG 3] (1 % / 0.1 % parts, NTC 1 %, VOS + VHYST/2, clamp\nleakage 4 uA, A1 state): 0.1 / 44.8 C (B3380), 0.5 / 44.5 C (B3435):\ninside the owner window 0 to 45 C (PWR-006)."
 		(exclude_from_sim no)
 		(at 302.26 57.15 0)
 		(effects
@@ -1478,7 +1478,7 @@
 		)
 		(uuid "1adccbc7-5ffc-4ef1-981d-8e5d768315a5")
 	)
-	(text "4. NTC LEAD PROTECTION, NOT FITTED (owner ruling open, intent R149 / U102 notes, as R141 'overnight N-6'). Rev A as netlisted: R149 0R link, D108 BZT52C5V1\n    and D109 BAT54HT1G DNP. The protected option is R149 2.2 k 1206 WITH D108 / D109 fitted (intent D108: node held at 5.47 V, 5.73 V in a surge, against the\n    7 V input limit) and the divider changed as on sheet 08 (calcs/ts_lead_protection.md); never 2.2 k alone. As drawn, the lead touching pack + puts the pack\n    voltage on CHG_TS2: into U102 pins 2 / 5 through 47 k (abs max 7 V, clamped to VEE only, p.5) and back into REGN through R144 (abs max 6 V, bq25756.md\n    p.6). With REGN OFF (night, HIZ, CE high) R144 back-feeds the whole CHG_REGN net: about 7.0 V at 14.6 V and 12.6 V in a 26 V surge (critic resistive\n    estimate, U101's own REGN load NOT ON FILE), over REGN 6 V and at or over the TLV7022 VS 7 V of U101 / U102 / U104 / U106 at once: RISKS sheet 08 item 2,\n    sheet 09 round 2 item 1 (owner N-6). ESD: no clamp fitted; a discharge into J102 pin 1 reaches the REGN bypass only through 9.09 k (R144) and U102 only\n    through 47 k / 100 nF (R150 / C142, R155 / C143); fitting D108 / D109 is the clamp option."
+	(text "4. NTC LEAD PROTECTION, FITTED (owner D-084 a, D-085), as sheet 08: R149 2.2 k 1206 in the lead, D108 BZT52C5V1 and D109 BAT54HT1G from CHG_TS2 to GND.\n    Lead on pack + (14.6 V): node 5.49 V, 26 V surge: 5.75 V, under the U102 input 7 V and REGN 6 V limits; R144 back-feeds REGN 105 uA at most; with REGN off\n    the CHG_REGN net is lifted to 5.75 V at most (calcs/ts_lead_protection.md 3). Lead on -14.6 V: node -0.40 V (25 C max row), two faults, harness polarity\n    check in BRINGUP. The return J102.2 is unprotected: harness rule, return wire sleeved."
 		(exclude_from_sim no)
 		(at 25.4 212.09 0)
 		(effects
@@ -1500,7 +1500,7 @@
 		)
 		(uuid "2efa00c3-561a-40bc-8a0f-cf23810f0e1c")
 	)
-	(text "3. THRESHOLDS [AG 2; calc]. Both the node divider and the sheet 08 string run from CHG_REGN, so the trips are ratiometric: REGN 4.8 to 5.2 V does not move\n    them. Cold tap 73.00 % = NTC 27.6 k; hot tap 35.19 % = NTC 5.05 k. RT2 here is 226.2 k (R145 + R154) against 226 k (R120) on sheet 08: the NTC value at\n    each trip moves by 0.01 %, under 0.01 C [calc]. Comparator offset +/-8 mV = about +/-0.2 C; internal hysteresis 2 to 15 mV (p.8). The NTC tolerance and\n    beta dominate (part NOT ON FILE, R-018): bench check in a chamber. Open lead (96.1 %) trips cold, shorted lead (0 %) trips hot: both fail safe."
+	(text "3. THRESHOLDS [AG 2, 3; calc] (D-085). Node divider and the sheet 08 string both run from CHG_REGN: REGN 4.8 to 5.2 V does not move the trips. Cold tap\n    72.91 %, hot tap 44.65 % of REGN, set for NTC + R149 2.2 k. RT2 here is 226.2 k (R145 + R154) against 226 k (R120): under 0.01 C. Nominal 2.2 / 42.9 C;\n    worst case 0.1 / 44.8 C (every tolerance on its unsafe side, NTC 10 k 1 % / B 1 % ASSUMED, VOS 8 mV + VHYST/2, clamp leakage 4 uA, A1 state). Open lead\n    (96.1 %) trips cold, shorted lead (19 %) trips hot: both fail safe."
 		(exclude_from_sim no)
 		(at 25.4 194.31 0)
 		(effects
@@ -1511,7 +1511,7 @@
 		)
 		(uuid "45e9ceab-c853-464e-89dd-a85b82849b3e")
 	)
-	(text "10. PARTS. R144, R145, R154, R156, R157: standard thick film, no anti-sulfur part stocked at these values (D-059, PLAN exception 21). R149, R150, R155, R158, R178:\n    Yageo AF anti-sulfur. Capacitors 100 nF 16 V X7R 0402; C139 is the U102 pin 8 VCC bypass at the pin (TI p.24). In normal service every node is at most REGN 5.2\n    V (33 % of 16 V). AS NETLISTED (R149 0R, D108 / D109 DNP) the lead on pack + puts 14.6 V (91 %) and 26 V in a surge (163 %) on C142 / C143 behind 47 k, against\n    the 50 % derating rule (mega prompt 16.1): only the protected option of note 4 keeps them under 50 % (RISKS sheet 08 item 2, sheet 09 round 2 item 1).\n    Dissipation in normal service: worst part R144 at 3.0 mW (5.2 V across it with the node at 0 V, a hot pack or shorted lead), R178 0.27 mW with the output low,\n    every other part under 0.1 mW [calc, node_calc.txt]: no hot part on this sheet (with the lead on pack +, R144 takes 14.6 V - REGN; not rated here, note 4)."
+	(text "10. PARTS. R144, R145, R154, R156, R157: standard thick film, no anti-sulfur part stocked at these values (D-059, PLAN exception 21). R149 (AF1206FR-072K2L 2.2 k),\n    R150, R155, R158, R178: Yageo AF anti-sulfur. Capacitors 100 nF 16 V X7R 0402; C139 is the U102 pin 8 VCC bypass (TI p.24). With D108 / D109 fitted the lead\n    on pack + holds every node at 5.75 V max (36 % of 16 V; D-085). Dissipation in normal service: worst part R144 at 3.0 mW, R178 0.27 mW with the output low,\n    every other part under 0.1 mW [calc]; R149 44 mW with the lead on pack + (calcs/ts_lead_protection.md 3)."
 		(exclude_from_sim no)
 		(at 215.9 222.25 0)
 		(effects
@@ -1544,7 +1544,7 @@
 		)
 		(uuid "4dab76da-dec8-41b7-9fb3-e467ffe5721d")
 	)
-	(text "THRESHOLDS COME FROM SHEET 08 (no string on this sheet):\nR146 26.7 k / R147 37.4 k / R148 34.8 k 0.1 % from CHG_REGN,\nfiltered by C144 / C145 100 nF (sheet 08), shared with U104.\nCHG_TS_COLD = 73.00 % of REGN (NTC 27.6 k),\nCHG_TS_HOT  = 35.19 % of REGN (NTC 5.05 k) [AG 2]."
+	(text "THRESHOLDS COME FROM SHEET 08 (no string on this sheet):\nR146 16.2 k / R147 16.9 k / R148 26.7 k 0.1 % from CHG_REGN (D-085),\nfiltered by C144 / C145 100 nF (sheet 08), shared with U104.\nCHG_TS_COLD = 72.91 % of REGN,\nCHG_TS_HOT  = 44.65 % of REGN [AG 2]."
 		(exclude_from_sim no)
 		(at 162.56 54.61 0)
 		(effects
@@ -1610,7 +1610,7 @@
 		)
 		(uuid "9e39f6e9-4e7c-475c-8ba2-9eb0c23c6222")
 	)
-	(text "11. BRING-UP (REGN 5.0 V). Expected: cold tap 3.65 V, hot tap 1.76 V (R158 pin 1, U102 pin 6), CHG_TS2 2.57 V at 25 C with a 10 k NTC and 4.81 V unplugged,\n    CHG_TS2_MID 0.50 V / 0.94 V [calc]; A2_CHG_EN about 4.9 V in the window, under 0.3 V outside it (TP330, sheet 12). This sheet has no test point: probe the R144\n    / R145 pads (as sheet 08, RISKS sheet 08 item 4). WINDOW CHECK, every board (out/BRINGUP.md 'A2 temperature window'): a resistor in J102, read TP330: 10 k (25\n    C) high; 33 k (about -3 C), 4.3 k (about 49 C), open and short all low [hyst_calc.txt]. It is the only check that a shorted C142, an open R158 or an open R155\n    has not silently removed a cut (RISKS sheet 09 round 2 item 2)."
+	(text "11. BRING-UP (REGN 5.0 V). Expected: cold tap 3.65 V, hot tap 2.23 V (R158 pin 1, U102 pin 6), CHG_TS2 2.80 V at 25 C with a 10 k NTC and 4.81 V unplugged,\n    CHG_TS2_MID 0.55 V / 0.94 V [calc, D-085]; A2_CHG_EN about 4.9 V in the window, under 0.3 V outside it (TP330, sheet 12). This sheet has no test point: probe the R144\n    / R145 pads (as sheet 08, RISKS sheet 08 item 4). WINDOW CHECK, every board (out/BRINGUP.md 'A2 temperature window'): a resistor in J102, read TP330: 10 k (25\n    C) high; 33 k (about -3 C), 4.3 k (about 49 C), open and short all low [BRINGUP table, D-085 node levels]. It is the only check that a shorted C142, an open R158 or an open R155\n    has not silently removed a cut (RISKS sheet 09 round 2 item 2)."
 		(exclude_from_sim no)
 		(at 215.9 233.68 0)
 		(effects
@@ -1632,7 +1632,7 @@
 		)
 		(uuid "b79cff1d-bde3-4c78-96ba-df24b1f16856")
 	)
-	(text "8. HYSTERESIS. R156 / R157 6.8 M from A2_CHG_EN: a low output pulls pin 3 (cold) and pin 5 (hot) down, so a trip holds until about 1 C of recovery (table in the\n    U102 caption). Source resistances R158 47 k (cold) and R155 47 k (hot). 6.8 M because the feedback comes from the enable node at REGN: 3.3 M put the cold trip\n    at -0.1 C, 2.2 M the hot trip near 45.6 C (AG 2). Step at the pin: dV = (V_EN - V_x) x Rs / (Rs + 6.8 M), V_EN 4.9 V released, 0.05 V low. Cold: Rs = R158 47 k\n    + string Thevenin 26.7 k || 72.2 k = 19.5 k, so 66.5 k: pin 3 drops 46.9 mV (cold tap 3.65 V). Hot: Rs = R155 47 k + node Thevenin 3.2 k at 44.6 C = 50.2 k: pin\n    5 drops 35.5 mV (node 1.76 V). R158 keeps most of R156's current off the shared cold tap, not all: both A1's and A2's feedbacks load it, and A1 tripped moves\n    A2's cold trip up by 0.35 C (B3380 and B3435), and the reverse [hyst_calc.txt] (RISKS sheet 08 round 2 item 2)."
+	(text "8. HYSTERESIS. R156 / R157 6.8 M from A2_CHG_EN: a low output pulls pin 3 (cold) and pin 5 (hot) down, so a trip holds until about 1 C of recovery (table in the\n    U102 caption). Source resistances R158 47 k (cold) and R155 47 k (hot). 6.8 M because the feedback comes from the enable node at REGN: 3.3 M put the cold trip\n    at -0.1 C, 2.2 M the hot trip near 45.6 C (AG 2). Step at the pin: dV = (V_EN - V_x) x Rs / (Rs + 6.8 M), V_EN 4.9 V released, 0.05 V low. Cold: Rs = R158 47 k\n    + string Thevenin 16.2 k || 43.6 k = 11.8 k (D-085), so 58.8 k: pin 3 drops 41.6 mV (cold tap 3.65 V). Hot: Rs = R155 47 k + node Thevenin 4.0 k at 42.9 C = 51.0 k:\n    pin 5 drops 36.1 mV (node 2.23 V). R158 keeps most of R156's current off the shared cold tap, not all: both A1's and A2's feedbacks load it, and A1 tripped\n    moves A2's cold trip up by 0.23 C and its hot trip by 0.18 C (B3380), and the reverse [AG 2, D-085] (RISKS sheet 08 round 2 item 2)."
 		(exclude_from_sim no)
 		(at 215.9 196.85 0)
 		(effects
@@ -1643,7 +1643,7 @@
 		)
 		(uuid "b8e9082f-68fa-4e00-b2f1-e063b0a9d002")
 	)
-	(text "D108 / D109 (DNP clamps): cathode K at the top on CHG_TS2,\nanode A at the bottom on GND (pin 1 = K on both)."
+	(text "D108 / D109 (clamps, fitted D-085): cathode K at the top on CHG_TS2,\nanode A at the bottom on GND (pin 1 = K on both)."
 		(exclude_from_sim no)
 		(at 55.88 123.19 0)
 		(effects
@@ -1654,7 +1654,7 @@
 		)
 		(uuid "bf209276-35af-4f0d-b699-2f03bf79093e")
 	)
-	(text "IN: J102 = the 2-wire lead of the 10 k NTC taped to pack A2 (D-018; NTC part and beta NOT ON FILE, R-018).\nR149 is a 0R link as netlisted; R151, D108, D109 are DNP (notes 4, 5).\nCHG_TS2 = REGN x Rp / (9.09 k + Rp), Rp = (182 k + 44.2 k) || NTC [calc]:\n25 C (10 k): 51.3 % of REGN;  unplugged or open lead: 96.1 % (reads cold, A2 path off);  shorted lead: 0 % (reads hot).\nDivider current at 25 C: 5.0 V / (9.09 k + 9.57 k) = 0.27 mA; 0.57 mA max (node shorted, REGN 5.2 V) [calc].\nCHG_TS2_MID = 44.2 / 226.2 = 19.5 % of CHG_TS2: NOT READ by anything since V6 (note 9)."
+	(text "IN: J102 = the 2-wire lead of the 10 k NTC taped to pack A2 (D-018; NTC part NOT ON FILE: 10 k 1 %, B 1 % required, AG 3).\nR149 2.2 k in the lead; D108, D109 fitted; R151 DNP (notes 4, 5).\nCHG_TS2 = REGN x Rp / (9.09 k + Rp), Rp = (182 k + 44.2 k) || (NTC + 2.2 k) [calc]:\n25 C (10 k): 56.0 % of REGN;  unplugged or open lead: 96.1 % (reads cold, A2 path off);  shorted lead: 19 % (reads hot).\nDivider current at 25 C: 5.0 V / (9.09 k + 11.6 k) = 0.24 mA; 0.57 mA max (node shorted, REGN 5.2 V) [calc].\nCHG_TS2_MID = 44.2 / 226.2 = 19.5 % of CHG_TS2: NOT READ by anything since V6 (note 9)."
 		(exclude_from_sim no)
 		(at 25.4 153.67 0)
 		(effects
@@ -4388,7 +4388,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "a3a25074-6dae-4e14-8add-2a6748b03f5a")
 		(property "Reference" "D108"
 			(at 83.82 104.14 90)
@@ -4478,7 +4478,7 @@
 				)
 			)
 		)
-		(property "Spec" "5V1 0.5 W, DNP"
+		(property "Spec" "5V1 0.35 W"
 			(at 83.82 106.68 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4705,7 +4705,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "c526d17b-6a29-42c1-95fd-48047b8de0d0")
 		(property "Reference" "D109"
 			(at 109.22 104.14 90)
@@ -4795,7 +4795,7 @@
 				)
 			)
 		)
-		(property "Spec" "30 V 0.2 A, DNP"
+		(property "Spec" "30 V 0.2 A"
 			(at 109.22 106.68 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4843,7 +4843,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "0R 1206"
+		(property "Value" "2.2k 1% 1206"
 			(at 62.23 91.44 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4887,7 +4887,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C705049"
+		(property "LCSC" "C855138"
 			(at 62.23 96.52 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4898,7 +4898,7 @@
 				(justify right)
 			)
 		)
-		(property "MPN" "AF1206JR-070RL"
+		(property "MPN" "AF1206FR-072K2L"
 			(at 62.23 93.98 90)
 			(show_name no)
 			(do_not_autoplace no)

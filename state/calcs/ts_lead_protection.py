@@ -1,270 +1,339 @@
 #!/usr/bin/env python3
-"""B1 addition: protection of the charger's TS pin against the pack A NTC lead touching a pack terminal
-(critic 2026-12-01 M8; calcs/wing_ntc.md section 9). Output: state/calcs/ts_lead_protection.md
+"""D-084 a / b (9 Dec 2026): A-pack NTC lead protection on the comparator nodes CHG_TS1 / CHG_TS2 and the re-centred
+temperature window of U104 (A1) / U102 (A2). Writes, next to this file:
+  ts_lead_protection.md   lead on pack + / pack -: node, U104 / U102 inputs, REGN back-feed, R141 / R149 power
+  a_pack_temp_gate.md     window trips (nominal, release) and the worst-case table against PWR-006 (0 to 45 C)
+History: ts_lead_protection_d016.md (pre-D-050, TS pin), a_pack_temp_gate_d050.md (D-050 values).
+Run: .venv/bin/python state/calcs/ts_lead_protection.py
 
-Every constant cites a file in state/datasheets/ (which carries the datasheet page), a datasheet text file in
-refs/datasheets/txt/, another calc, or is marked ASSUMED. [calc] = arithmetic here. PROPOSAL; nothing is measured.
-Requirements touched: PWR-006 (charge temperature window), SNS-007.
+Every constant cites its source. ASSUMED = not on file. [calc] = arithmetic here. Nothing is measured.
+Requirements: PWR-006 (charge window 0 to 45 C), SNS-007.
 """
 import math
-import pathlib
-import sys
+from pathlib import Path
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "scripts"))
-from eseries import nearest, fmt
+HERE = Path(__file__).parent
 
-out = []
-P = out.append
+# ------------------------------------------------------------------------------------------------ inputs
+REGN_NOM, REGN_MIN, REGN_MAX = 5.0, 4.8, 5.2      # bq25756.txt p.11: VREGN 4.8 / 5 / 5.2 V at 20 mA (VAC >= 8 V here)
+REGN_ABS, TLV_IN_ABS = 6.0, 7.0                   # bq25756.md 3 (p.6): REGN / TS abs max 6 V; tlv7022.md 3 (p.5): inputs 7 V
+TLV_IN_MIN = -0.3                                 # tlv7022.md 3 (p.5): VEE - 0.3 V, or current-limited to 10 mA
+VOS = 8e-3                                        # tlv7022.md 5 (p.8): offset +/-8 mV max (dual table)
+VHYST_MAX, VHYST_MIN = 15e-3, 2e-3                # tlv7022.md 5 (p.8): internal hysteresis 2 / 7.2 / 15 mV
+# TI p.16 Fig. 32: trip points VTH + VOS +/- VHYST/2. Unsafe side of each trip = VOS + VHYST/2 = 15.5 mV.
+V_PACK, V_SURGE = 14.6, 26.0                      # SPEC 1.1 bus 9.2 to 14.6 V; intent net CHG_TS_LEAD v 26.0 (battery TVS clamp)
+# BZT52C5V1 (D105 / D108): bzt52c5v1.md (Diodes / JSCJ p.2): VZ 4.8 / 5.1 / 5.4 V at IZT 5 mA, ZZT 60 ohm max,
+# TC -2.7 .. +1.2 mV/C, IR 2.0 uA max at 2.0 V (25 C), 370 mW. Chosen maker hongjiacheng C19077401: own sheet NOT ON FILE
+# (LCSC download blocked 9 Dec 2026); its LCSC listing gives 4.85 to 5.36 V, ZZT 60 ohm, IR 2 uA, 350 mW (parts_get 9 Dec 2026).
+VZ_MIN, VZ_MAX, IZT, ZZT, VZ_TC, IR_Z, PD_Z = 4.8, 5.4, 5e-3, 60.0, 1.2e-3, 2e-6, 0.350
+T_PART = 100.0                                    # board copper at the hot posts (post_heat_V10.md: 93 to 95 C at 70 C air)
+# BAT54HT1G (D106 / D109): bat54ht1g.md 5 (p.2): VF max 0.24 V at 0.1 mA, 0.32 V at 1 mA, 0.40 V at 10 mA, 0.5 V at 30 mA;
+# IR 2.0 uA max at 25 V (25 C); Fig. 3 (p.3) typ 0.25 uA at 3.3 V, 85 C [curve]
+BAT_VF = [(0.1e-3, 0.24), (1e-3, 0.32), (10e-3, 0.40), (30e-3, 0.50)]
+IR_BAT = 2e-6
+# R141 / R149: Yageo AF1206FR-072K2L (C855138, the R420 / R450 part): yageo_af_antisulfur.txt p.6 'AF1206 = 1/4 W' at 70 C,
+# Fig. 7 (p.6) linear derating 70 -> 155 C; p.5 AF1206 working voltage 200 V; p.7 short-time overload 2.5 x rated voltage, 5 s.
+P_AF1206, T_RATED, T_ZERO = 0.25, 70.0, 155.0
+NTC_R25 = 10e3                                    # ASSUMED (wing_ntc.md, charger_bq25756.md): NTC part NOT ON FILE
+BETAS = (3380.0, 3435.0)                          # ASSUMED bracket, as a_pack_temp_gate_d050.md
+NTC_TOL_R25, NTC_TOL_B = 0.01, 0.01               # ASSUMED: becomes a harness-NTC requirement (10 k 1 %, B 1 %)
+LEAK_WC = IR_Z + IR_BAT                           # 4 uA: the two 25 C table maxima on file (zener row at 2 V, Schottky at 25 V)
 
-
-def table(head, rows):
-    P("| " + " | ".join(head) + " |")
-    P("|" + "---|" * len(head))
-    for r in rows:
-        P("| " + " | ".join(str(c) for c in r) + " |")
-    P("")
-
-
-par = lambda a, b: a * b / (a + b)
-
-# ---------------------------------------------------------------- inputs
-TS_MIN, TS_MAX = -0.3, 6.0                 # bq25756.md section 3 (absolute maximum table, p.6): TS and REGN, -0.3 V to 6 V
-REGN = (4.8, 5.0, 5.2)                     # bq25756.md 5.9 (p.11): REGN at 20 mA
-VT1, VT2, VT3, VT5 = 0.7325, 0.6825, 0.4475, 0.34375   # bq25756.md 5.7 (p.10, p.11), typ; the figures charger_bq25756.py uses
-RT1, RT2 = 9.09e3, 226e3                   # R119, R120 (B01_charger.yaml; calcs/charger_bq25756.md section 5)
-NTC_R25, NTC_B = 10e3, 3380.0              # ASSUMED, as charger_bq25756.py and wing_ntc.py ("10 k B3380 NTC on a lead"); part NOT FOUND
-V_PACK = 14.6                              # SPEC 1.1: bus range 9.2 to 14.6 V
-V_CLAMP = 26.0                             # _shared.yaml VBAT_SYS: battery TVS clamp
-RS = 2.2e3                                 # R141, PROPOSED here: 2.2 k 1 % 1206 (the R420 / R450 value of B04)
-RS_TOL = 0.01
-P_1206 = 0.25                              # ASSUMED, as wing_ntc.md question 7 (no datasheet file for generic resistors)
-# BZT52C5V1 (D105): refs/datasheets/txt/bzt52c_diodes.txt, Diodes Inc DS18004 p.2 row "BZT52C5V1"; same row in bzt52c_jscj.txt p.2
-VZ = (4.8, 5.1, 5.4)                       # V at IZT
-IZT, ZZT = 5e-3, 60.0                      # test current; dynamic impedance at IZT, max
-VZ_TC_MAX = 1.2e-3                         # V per C, upper end of the -2.7 to +1.2 mV/C row
-IR_Z, VR_Z = 2e-6, 2.0                     # leakage, max, at 2.0 V, 25 C
-PD_Z = 0.370                               # W at 25 C ambient (p.2, note 8)
-# BAT54HT1G (D106): bat54ht1g.md section 5 (p.2), maximum forward voltage rows at 25 C
-BAT54_VF_MAX = [(0.1e-3, 0.24), (1e-3, 0.32), (10e-3, 0.40), (30e-3, 0.5), (100e-3, 0.8)]
-BAT54_IR_85 = 0.25e-6                      # typ at 3.3 V, 85 C [curve, Fig. 3 p.3]; no maximum on file
-T_HOT_PART = 85.0                          # zener temperature used for the clamp bound
-
-
-def ntc(t):
-    return NTC_R25 * math.exp(NTC_B * (1 / (t + 273.15) - 1 / 298.15))
+# Netlist values (state/intent/B01_charger.yaml after D-085)
+RS = 2.2e3                                        # R141 / R149 (was 0R)
+VAL = dict(R119=9.09e3, R120=226e3, R144=9.09e3, R145=182e3, R154=44.2e3,
+           R146=16.2e3, R147=16.9e3, R148=26.7e3,            # string, 0.1 % (was 26.7 k / 37.4 k / 34.8 k)
+           R166=47e3, R167=47e3, R176=47e3, R168=6.8e6, R169=6.8e6, R177=100e3,
+           R150=47e3, R155=47e3, R158=47e3, R156=6.8e6, R157=6.8e6, R178=100e3, R141=RS, R149=RS)
+OLD = dict(VAL, R146=26.7e3, R147=37.4e3, R148=34.8e3, R141=0.0, R149=0.0)
+TOL = {k: 0.01 for k in VAL}
+TOL.update(R146=0.001, R147=0.001, R148=0.001)
+W = {1: dict(rt1="R119", rt2=("R120",), rs="R141", rin_h="R167", rfb_h="R169", rin_c="R176", rfb_c="R168", rpu="R177"),
+     2: dict(rt1="R144", rt2=("R145", "R154"), rs="R149", rin_h="R155", rfb_h="R157", rin_c="R158", rfb_c="R156", rpu="R178")}
 
 
-def t_of(r):
-    return 1 / (math.log(r / NTC_R25) / NTC_B + 1 / 298.15) - 273.15
+def ntc(t, b, r25=NTC_R25):
+    return r25 * math.exp(b * (1 / (t + 273.15) - 1 / 298.15))
 
 
-def trip(frac, rt1, rt2, rs, ileak=0.0, regn=REGN[1]):
-    """Temperature at which TS / REGN = frac. Node: (REGN - V) / RT1 = V / RT2 + V / (NTC + rs) + ileak."""
-    g = (1 - frac) / (frac * rt1) - (1 / rt2 if rt2 else 0.0) - ileak / (frac * regn)
-    if g <= 0:
-        return None
-    rn = 1 / g - rs
-    return t_of(rn) if rn > 0 else None
+def lsolve(A, y):
+    n = len(y)
+    M = [row[:] + [y[i]] for i, row in enumerate(A)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(M[r][c]))
+        M[c], M[piv] = M[piv], M[c]
+        for r in range(n):
+            if r != c:
+                f = M[r][c] / M[c][c]
+                for k in range(c, n + 1):
+                    M[r][k] -= f * M[c][k]
+    return [M[i][n] / M[i][i] for i in range(n)]
 
 
-def tf(x):
-    return "none" if x is None else f"{x:.1f}"
+def network(v, t1, t2, en1, en2, b, r25, regn, ilk):
+    """Both windows and the shared string. Nodes: N1, N2, TC (cold tap), TH (hot tap), EN1, EN2. en = True: released."""
+    G = [[0.0] * 6 for _ in range(6)]
+    I = [0.0] * 6
+
+    def g(a, c, r):
+        G[a][a] += 1 / r
+        if c is not None:
+            G[c][c] += 1 / r
+            G[a][c] -= 1 / r
+            G[c][a] -= 1 / r
+
+    def s(a, r, vs):
+        G[a][a] += 1 / r
+        I[a] += vs / r
+    TC, TH = 2, 3
+    for w, (N, E, t, en) in ((1, (0, 4, t1, en1)), (2, (1, 5, t2, en2))):
+        d = W[w]
+        s(N, v[d["rt1"]], regn)
+        g(N, None, sum(v[k] for k in d["rt2"]))
+        g(N, None, ntc(t, b, r25) + v[d["rs"]])
+        I[N] -= ilk
+        g(N, E, v[d["rin_h"]] + v[d["rfb_h"]])
+        g(TC, E, v[d["rin_c"]] + v[d["rfb_c"]])
+        if en:
+            s(E, v[d["rpu"]], regn)
+        else:
+            G[E] = [0.0] * 6
+            G[E][E] = 1.0
+            I[E] = 0.0              # open-drain low (VOL at 52 uA ASSUMED ~0; 350 mV max at 3 mA, p.8)
+    s(TC, v["R146"], regn)
+    g(TC, TH, v["R147"])
+    g(TH, None, v["R148"])
+    x = lsolve(G, I)
+    return x
 
 
-def vf_bat54(i):
-    for lim, v in BAT54_VF_MAX:
-        if i <= lim:
-            return v, lim
-    return BAT54_VF_MAX[-1][1], BAT54_VF_MAX[-1][0]
+def levels(v, w, x):
+    d = W[w]
+    N, E = (x[0], x[4]) if w == 1 else (x[1], x[5])
+    TC, TH = x[2], x[3]
+    inb = N + (E - N) * v[d["rin_h"]] / (v[d["rin_h"]] + v[d["rfb_h"]])
+    coldf = TC + (E - TC) * v[d["rin_c"]] / (v[d["rin_c"]] + v[d["rfb_c"]])
+    return N, coldf, inb, TH
+
+
+def bis(f, lo=-40.0, hi=95.0):
+    flo = f(lo)
+    for _ in range(60):
+        m = (lo + hi) / 2
+        fm = f(m)
+        if (flo <= 0) == (fm <= 0):
+            lo, flo = m, fm
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def trips(v, w=1, b=3380.0, r25=NTC_R25, d_c=0.0, d_h=0.0, regn=REGN_NOM, ilk=0.0, other_en=True, en=True):
+    """Cold and hot trip temperatures of window w. en=True: path released (EN high) = trip points; en=False: releases.
+    d_c: extra node level needed above INA+ (cold); d_h: extra INB+ level relative to INB- (hot), volts."""
+    def x_at(t):
+        return network(v, t if w == 1 else 25.0, t if w == 2 else 25.0,
+                       en if w == 1 else other_en, en if w == 2 else other_en, b, r25, regn, ilk)
+
+    def fc(t):
+        N, cf, _, _ = levels(v, w, x_at(t))
+        return N - cf - d_c
+
+    def fh(t):
+        _, _, inb, TH = levels(v, w, x_at(t))
+        return inb - TH - d_h
+    return bis(fc), bis(fh)
+
+
+def worst(v, w, b):
+    """Linear stack of every term's unsafe extreme (cold: lowest trip; hot: highest trip)."""
+    c0, h0 = trips(v, w, b)
+    d = W[w]
+    other = W[3 - w]
+    names = [d["rt1"], *d["rt2"], d["rs"], "R146", "R147", "R148", d["rin_h"], d["rfb_h"], d["rin_c"], d["rfb_c"], d["rpu"],
+             other["rin_c"], other["rfb_c"], other["rpu"]]
+    rows = []
+
+    def add(label, f):
+        r = [f(-1), f(1)]
+        dc = [x[0] - c0 for x in r]
+        dh = [x[1] - h0 for x in r]
+        rows.append((label, min(dc + [0.0]), max(dh + [0.0])))
+    for k in names:
+        def f(sg, k=k):
+            q = dict(v)
+            q[k] = v[k] * (1 + sg * TOL[k])
+            return trips(q, w, b)
+        add(f"{k} {TOL[k] * 100:g} %", f)
+    add("NTC R25 +/-1 % (ASSUMED)", lambda sg: trips(v, w, b, r25=NTC_R25 * (1 + sg * NTC_TOL_R25)))
+    add("NTC B +/-1 % (ASSUMED)", lambda sg: trips(v, w, b * (1 + sg * NTC_TOL_B)))
+    add("TLV7022 VOS 8 mV + VHYST/2 7.5 mV, REGN 4.8 V (p.8, p.16)",
+        lambda sg: trips(v, w, b, d_c=-sg * (VOS + VHYST_MAX / 2), d_h=sg * (VOS + VHYST_MAX / 2), regn=REGN_MIN))
+    add("clamp leakage 0 to 4 uA (D105 / D108 2 uA, D106 / D109 2 uA, 25 C rows)",
+        lambda sg: trips(v, w, b, ilk=LEAK_WC if sg > 0 else 0.0, regn=REGN_MIN))
+    add("other window's enable low (state, not tolerance)", lambda sg: trips(v, w, b, other_en=(sg < 0)))
+    return c0, h0, rows, c0 + sum(r[1] for r in rows), h0 + sum(r[2] for r in rows)
 
 
 def clamp_pos(vlead, rs):
-    """Worst-case node voltage with the zener clamping: maximum part, hot, dynamic impedance above the test current."""
-    vz_max = VZ[2] + VZ_TC_MAX * (T_HOT_PART - 25)
-    v = vz_max
-    for _ in range(50):
-        i = (vlead - v) / rs
-        v = vz_max + max(0.0, i - IZT) * ZZT
-    return v, i
+    vz = VZ_MAX + VZ_TC * (T_PART - 25.0)
+    vn, i = vz, 0.0
+    for _ in range(60):
+        i = (vlead - vn) / rs
+        vn = vz + max(0.0, i - IZT) * ZZT
+    return vn, i
 
 
-P("# Charger TS pin: protection of the pack A NTC lead (critic 2026-12-01 M8) (calculation and proposal)\n")
-P("Generated by `state/calcs/ts_lead_protection.py`. Do not edit by hand. New file, 1 Dec 2026. Constants come from the files named in the script "
-  "comments and in each section. ASSUMED = not from a datasheet or decision. [calc] = arithmetic here. Nothing is measured. "
-  "**The parts of section 1 are in `state/intent/B01_charger.yaml` as a proposal; R119 and R120 are NOT changed there (section 4).**\n")
+def vf_bat(i):
+    for lim, vf in BAT_VF:
+        if i <= lim:
+            return vf, lim
+    return BAT_VF[-1][1], BAT_VF[-1][0]
 
-# ---------------------------------------------------------------- 1. circuit
-P("## 1. Circuit\n")
-P("```")
-P(" REGN --[R119 RT1 9.09k]--+-- CHG_TS -- U101 pin 8 (TS)")
-P("                          |")
-P("                          +--[R120 RT2 226k]-- GND")
-P("                          +--|<|-- D105 BZT52C5V1 (K here, A to GND)      positive clamp")
-P("                          +--|<|-- D106 BAT54HT1G (K here, A to GND)      negative clamp")
-P("                          |")
-P("                          +--[R141 2.2k 1206]-- CHG_TS_LEAD -- J101.1 ---- NTC (10 k, taped to pack A) ---- J101.2 -- GND")
-P("```")
-table(["Part", "Value", "Job", "Why this part"], [
-    ["R141", "2.2 k 1 % 1206", "series resistor between the lead and everything on the board",
-     "the value and size of R420 / R450 (B04). Sets the clamp current: section 2. It is inside the NTC branch, so it moves the thresholds: sections 3, 4"],
-    ["D105", "BZT52C5V1, SOD-123", "holds the TS node (and through RT1 the REGN pin) under 6 V with the lead on pack +",
-     "NEW BOM LINE, same family and datasheet as D202 (BZT52C12). Nothing on the BOM clamps between REGN's 5.2 V and the pin's 6 V: PESD5V0S1BL breaks down "
-     "anywhere from 5.5 to 9.5 V (`pesd5v0s1bl.md` section 5); a diode to REGN has nowhere to put the current when REGN is off (`bq25756.md` 5.9: REGN is "
-     "off without PV); a diode to +3V3_AON would conduct in normal use (TS sits at 3.7 V at the cold threshold)"],
-    ["D106", "BAT54HT1G, SOD-323", "holds the TS node near ground with the lead at -14.6 V",
-     "on the BOM (D1202, D1203). Schottky on purpose: the pin limit is -0.3 V and a silicon diode (BAS21, or D105 conducting forward) gives 0.9 to 1 V"],
-])
-P("Not added: a resistor in the return leg (J101.2 to GND, the R420 idea). It would add its value to the NTC branch a second time and double the "
-  "threshold shift of section 3. The return wire touching pack + is therefore still a short from the pack to board ground through the GH contact "
-  "(the QUESTION (b) in `B01_charger.yaml` stays open).\n")
 
-# ---------------------------------------------------------------- 2. faults
-P("## 2. Fault cases: voltage on the TS pin and current in the lead [calc]\n")
-P(f"Pin limits: {TS_MIN} V to {TS_MAX:.0f} V for TS and for REGN (`bq25756.md` section 3, p.6). Worst-case parts: R141 1 % low, D105 at its 5.4 V maximum "
-  f"plus the +1.2 mV/C coefficient to {T_HOT_PART:.0f} C, plus {ZZT:.0f} ohm (maximum dynamic impedance at 5 mA) for every milliamp above the 5 mA test current; "
-  "D106 at the maximum forward-voltage row at or above the fault current (25 C rows; no cold maximum on file).\n")
-rs_w = RS * (1 - RS_TOL)
+def p_derated(t):
+    return P_AF1206 * min(1.0, max(0.0, (T_ZERO - t) / (T_ZERO - T_RATED)))
+
+
+def tab(head, rows):
+    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return out + [""]
+
+
+# ================================================================================================ ts_lead_protection.md
+L = ["# A-pack NTC lead protection on the window-comparator nodes (D-084 a, D-085)", "",
+     "Generated by `state/calcs/ts_lead_protection.py`. Do not edit by hand. Re-issued 9 Dec 2026 for the D-050 circuit (the lead now feeds",
+     "U104 / U102, not the charger TS pin); the TS-pin version is history in `ts_lead_protection_d016.md`. Window figures: `a_pack_temp_gate.md`.",
+     "Closes critic 2026-12-08 sheet 08 r2 H1 and sheet 09 r2 (same item). ASSUMED = not on file. [calc] = arithmetic here.", "",
+     "## 1. Circuit (A1; A2 is the same with R144, R145 + R154, R149, D108, D109, U102)", "", "```",
+     " CHG_REGN --[R119 9.09k]--+-- CHG_TS1 --[R166 47k]-- U104.2 INA-   --[R167 47k]-- U104.5 INB+",
+     "                          +--[R120 226k]-- GND",
+     "                          +--|<|-- D105 BZT52C5V1 (K node, A GND)    FITTED (was DNP)",
+     "                          +--|<|-- D106 BAT54HT1G (K node, A GND)    FITTED (was DNP)",
+     "                          +--[R141 2.2k 1% 1206, was 0R]-- CHG_TS_LEAD -- J101.1 -- NTC -- J101.2 -- GND",
+     "```",
+     "Return wire (J101.2 straight to GND) unchanged: D-084 a keeps it, with the harness rule 'return wire sleeved' (critic H2).", ""]
+
+L += ["## 2. Choice of R141 / R149 [calc]", "",
+      "Same footprint (1206). Larger R lowers the clamp current and the resistor power; it also adds to the NTC in the divider and widens",
+      "the worst-case window (the trip points are re-centred for each value; section 3 of `a_pack_temp_gate.md`).", ""]
 rows = []
-res = {}
-for name, vl in (("TS-side wire on pack +, 14.6 V", V_PACK), ("the same during a bus surge, 26.0 V (battery TVS clamp)", V_CLAMP)):
-    v, i = clamp_pos(vl, rs_w)
-    res[vl] = (v, i)
-    pr = (vl - VZ[0]) ** 2 / rs_w
-    rows.append([name, f"+{vl:.1f} V on pin 8, source can deliver amps: **destroyed**", f"**+{v:.2f} V** ({v / TS_MAX * 100:.0f} % of 6 V)", f"{i * 1e3:.1f} mA, all of it in D105",
-                 f"R141 {pr * 1e3:.0f} mW ({pr / P_1206 * 100:.0f} % of an ASSUMED {P_1206} W 1206); D105 {v * i * 1e3:.0f} mW of {PD_Z * 1e3:.0f} mW",
-                 "inside" if v < TS_MAX else "OUTSIDE"])
-i_neg = (V_PACK - 0.24) / rs_w
-vf_neg, row_i = vf_bat54(i_neg)
-pr_neg = (V_PACK - 0.2) ** 2 / rs_w
-rows.append(["TS-side wire at -14.6 V (pack - of a reversed pack)", "-14.6 V on pin 8: **destroyed**", f"**-{vf_neg:.2f} V** worst (the {row_i * 1e3:.0f} mA row maximum, 25 C)",
-             f"{i_neg * 1e3:.1f} mA, in D106",
-             f"R141 {pr_neg * 1e3:.0f} mW ({pr_neg / P_1206 * 100:.0f} % of an ASSUMED {P_1206} W 1206); D106 {i_neg * vf_neg * 1e3:.1f} mW, {i_neg / 0.2 * 100:.0f} % of 200 mA",
-             f"**OUTSIDE by {vf_neg + TS_MIN:.2f} V** on the table row" if -vf_neg < TS_MIN else "inside"])
-table(["Case", "Without the added parts", "TS pin with R141, D105, D106", "Current in the lead", "Other parts", "Against the pin limit"], rows)
-v146, i146 = res[V_PACK]
-v26, i26 = res[V_CLAMP]
-P(f"- **Lead on pack +: the pin stays at or under {v146:.2f} V at 14.6 V and {v26:.2f} V at the 26.0 V clamp level** (the second lasts as long as the surge). "
-  f"At 14.6 V the zener carries {i146 * 1e3:.1f} mA, under its 5 mA test current, so the 5.4 V table maximum applies without extrapolation. "
-  "No current is forced into the pin itself while it is inside its limits (the pin's input current is NOT FOUND in `bq25756.md` section 12).")
-P(f"- The REGN pin is tied to the same node through R119 (9.09 k). With REGN off it is lifted to at most the node voltage ({v26:.2f} V), under its 6 V limit; "
-  f"with REGN on at 4.8 V, ({v26:.2f} - 4.8) / 9.09 k = {(v26 - REGN[0]) / RT1 * 1e6:.0f} uA flows back into the REGN output for the length of the surge "
-  f"({(v146 - REGN[0]) / RT1 * 1e6:.0f} uA at 14.6 V). REGN is on only while charging is enabled (`bq25756.md` 5.9, p.21), when the gate drive loads it; "
-  "whether the regulator tolerates that current while enabled and not switching is NOT FOUND.")
-P(f"- **Lead at -14.6 V: the Schottky holds the pin at -0.33 V typical [curve, `bat54ht1g.md` Fig. 2: 0.31 V at 3 mA, table 0.35 V at 10 mA] and "
-  f"-{vf_neg:.2f} V on the maximum row. That is outside the -0.3 V limit by up to {vf_neg + TS_MIN:.2f} V at 25 C, more when cold (about +0.08 V at -40 C [curve]).** "
-  "The Schottky carries the current, not the pin, but the datasheet gives no injection-current allowance, so this row is not shown as passing. "
-  f"REGN sees the same level through 9.09 k (at most {(vf_neg + TS_MIN) / RT1 * 1e6:.0f} uA beyond -0.3 V). This case needs two faults at once (pack reversed AND the lead on its terminal).")
-P("- What would bring the negative case inside the limit: a second stage between the node and the pin (4.7 k in series, a second BAT54HT1G from GND to the pin). "
-  "The second diode then carries under 0.04 mA and sits under its 0.24 V row. No NTC current flows in that resistor, so it adds no threshold error of the kind in "
-  "section 3, but the TS pin's input current and the effect of 4.7 k more source resistance on the pin's ADC are NOT FOUND. Offered, not in the netlist.")
-P(f"- Smaller R141 is not open: at 1.0 k the 26.0 V case gives {clamp_pos(V_CLAMP, 990)[0]:.2f} V at the pin ({clamp_pos(V_CLAMP, 990)[1] * 1e3:.0f} mA in the zener) "
-  f"and R141 dissipates {(V_PACK - 0.2) ** 2 / 990 * 1e3:.0f} mW with the lead at -14.6 V.\n")
+for rs in (1.0e3, 2.2e3, 3.3e3, 4.7e3):
+    vn26, i26 = clamp_pos(V_SURGE, rs * 0.99)
+    vn14, i14 = clamp_pos(V_PACK, rs * 0.99)
+    p14 = (V_PACK - VZ_MIN) ** 2 / (rs * 0.99)
+    p26 = (V_SURGE - VZ_MIN) ** 2 / (rs * 0.99)
+    rows.append([f"{rs / 1e3:g} k", f"{vn14:.2f} V / {i14 * 1e3:.1f} mA", f"{vn26:.2f} V / {i26 * 1e3:.1f} mA",
+                 f"{p14 * 1e3:.0f} mW", f"{p26 * 1e3:.0f} mW", "**chosen**" if rs == RS else ""])
+L += tab(["R141 / R149", "node / zener current, lead on 14.6 V", "same at 26.0 V surge", "R power at 14.6 V", "R power at 26.0 V", ""], rows)
+L += ["- 2.2 k: the R420 / R450 part already on the BOM (AF1206FR-072K2L, C855138, anti-sulfur, JLC 1,230 on 9 Dec 2026), and the",
+      "  narrowest worst-case spread of the values that keep the window inside 0 to 45 C (a search of every E96 0.1 % string of 40 to 130 k total found none for 3.3 k or 4.7 k",
+      "  that keeps the worst case inside 0 to 45 C). 1 k is out: the surge puts the node over the 6 V REGN limit.", ""]
 
-# ---------------------------------------------------------------- 3. threshold error
-P("## 3. What the added parts do to the TS thresholds, R119 / R120 unchanged [calc]\n")
-P("R141 is in series with the NTC, so the branch across RT2 is NTC + 2.2 k. Thresholds are the IC's defaults as a fraction of REGN (typ), "
-  "as in `charger_bq25756.md` section 5. NTC: 10 k, B = 3380 (ASSUMED there and here).\n")
-th = (("T1 cold suspend", VT1), ("T2 cool (reduced current)", VT2), ("T3 warm (reduced voltage)", VT3), ("T5 hot suspend", VT5))
-base = {n: trip(f, RT1, RT2, 0) for n, f in th}
-withr = {n: trip(f, RT1, RT2, RS) for n, f in th}
-table(["IC threshold (default)", "% of REGN", "Today: RT1 9.09 k, RT2 226 k (C)", "With R141 2.2 k, same divider (C)", "Shift (C)"],
-      [[n, f"{f * 100:.2f}", tf(base[n]), tf(withr[n]), f"{withr[n] - base[n]:+.1f}"] for n, f in th])
-d_cold = withr["T1 cold suspend"] - base["T1 cold suspend"]
-d_hot = withr["T5 hot suspend"] - base["T5 hot suspend"]
-P(f"- **The hot cut-off moves from {base['T5 hot suspend']:.1f} C to {withr['T5 hot suspend']:.1f} C ({d_hot:+.1f} C) and the cold cut-off from "
-  f"{base['T1 cold suspend']:.1f} C to {withr['T1 cold suspend']:.1f} C ({d_cold:+.1f} C). Both are over the 1 C mark; the hot one is unsafe "
-  "(SPEC 1.5: no charge above 45 C). R141 must not be fitted without the divider change of section 4.**")
-P("- Reason for the size of the hot shift: at 45 C the NTC is 4.90 k, so 2.2 k is 45 % of it; at 0 C it is 28.2 k and 2.2 k is 8 %.\n")
+L += ["## 3. Fault cases with R141 = 2.2 k (1 % low), D105 / D106 fitted [calc]", "",
+      f"Worst-case zener: {VZ_MAX} V max at 5 mA plus +{VZ_TC * 1e3:.1f} mV/C to {T_PART:.0f} C board copper, plus ZZT {ZZT:.0f} ohm above 5 mA.", ""]
+rsw = RS * 0.99
+fr = []
+for name, vl in (("lead on pack +, 14.6 V (sustained)", V_PACK), ("lead on pack + during a 26.0 V bus surge", V_SURGE)):
+    vn, i = clamp_pos(vl, rsw)
+    bf = (vn - REGN_MIN) / (VAL["R119"] * 0.99)
+    p = (vl - VZ_MIN) ** 2 / rsw
+    fr.append([name, f"**{vn:.2f} V**", f"{vn / TLV_IN_ABS * 100:.0f} % of 7 V", f"{vn / REGN_ABS * 100:.0f} % of 6 V (REGN off: pin lifted to this)",
+               f"{bf * 1e6:.0f} uA into REGN (REGN on, 4.8 V)", f"{i * 1e3:.1f} mA, D105 {vn * i * 1e3:.0f} mW of {PD_Z * 1e3:.0f}",
+               f"{p * 1e3:.0f} mW = {p / p_derated(T_PART) * 100:.0f} % of AF1206 at {T_PART:.0f} C ({p_derated(T_PART) * 1e3:.0f} mW)"])
+i_n = (V_PACK - 0.24) / rsw
+vfn, row = vf_bat(i_n)
+pn = (V_PACK - 0.24) ** 2 / rsw
+fr.append(["lead on -14.6 V (reversed pack, two faults)", f"**-{vfn:.2f} V** (max row {row * 1e3:.0f} mA, 25 C)",
+           f"inputs behind 47 k: {(vfn - 0.3) / 47e3 * 1e6:.1f} uA, limit 10 mA (p.5)", f"REGN pin {-vfn:.2f} V vs -0.3 V: OUTSIDE by {vfn - 0.3:.2f} V",
+           f"{(vfn) / (VAL['R119'] * 0.99) * 1e6:.0f} uA out of REGN", f"{i_n * 1e3:.1f} mA in D106 (200 mA rating)",
+           f"{pn * 1e3:.0f} mW = {pn / p_derated(T_PART) * 100:.0f} %"])
+L += tab(["Case", "Node CHG_TS1", "U104 inputs (abs max 7 V)", "REGN pin (abs max 6 V)", "back-feed", "clamp", "R141"], fr)
+vn26, _ = clamp_pos(V_SURGE, rsw)
+L += [f"- **U104 / U102 inputs stay inside 7 V** in both positive cases ({vn26:.2f} V worst). With REGN off (no PV) the inputs see the node with VCC",
+      "  unpowered: above the 5.5 V 'fault tolerant' level of p.16 for the surge only, inside the 7 V abs max (p.5), no input current path",
+      "  (inputs are clamped to VEE only, p.5).",
+      f"- **REGN back-feed** is limited by R119 (9.09 k): {(vn26 - REGN_MIN) / (VAL['R119'] * 0.99) * 1e6:.0f} uA at most during the surge,"
+      f" {(clamp_pos(V_PACK, rsw)[0] - REGN_MIN) / (VAL['R119'] * 0.99) * 1e6:.0f} uA sustained; with REGN off the pin is lifted to the node level,",
+      f"  {vn26:.2f} V < 6 V. Before D-084 (0R, no clamp) the pin and both comparator inputs took the full 14.6 / 26 V through 9.09 k / 47 k.",
+      f"- R141 power: sustained {(V_PACK - VZ_MIN) ** 2 / rsw * 1e3:.0f} mW (27 % of the 100 C derated rating). The 26 V surge case is"
+      f" {(V_SURGE - VZ_MIN) ** 2 / rsw * 1e3:.0f} mW: over the derated",
+      f"  continuous rating, under the 5 s short-time overload of p.7 (2.5 x rated voltage = {2.5 * math.sqrt(P_AF1206 * RS):.0f} V across it; here"
+      f" {V_SURGE - VZ_MIN:.1f} V). The surge lasts as long as the TVS clamps it; seconds are not credible.",
+      "- Lead at -14.6 V: still outside the REGN -0.3 V limit by 0.10 V on the 25 C max row (unchanged from the d016 issue). Needs a reversed",
+      "  A pack AND the lead on its terminal; the keyed Mini-Fit prevents the first unless the harness is mis-wired (D-085: harness",
+      "  continuity / polarity check in out/BRINGUP.md). Accepted, not fixed.",
+      "- J101.2 (return) on pack +: unchanged, a short from the pack to GND through the GH contact; harness rule: sleeve the return wire.", "",
+      "## 4. In normal running",
+      "- D105 at the node level (0.5 to 3.8 V): its leakage is NOT bounded at 3.5 to 3.8 V (the table row is 2 uA at 2.0 V). It pulls the node",
+      "  down = reads warmer = the cold trip moves colder. Carried in the worst-case table as 4 uA (both clamps' 25 C rows); bench item",
+      "  stays (fixed 27.4 k in J101, node with D105 fitted and lifted, 25 C and hot).",
+      "- NTC open / unplugged: node 96.1 % of REGN (4.61 to 5.00 V), near the zener knee. The zener can pull it down only to its own",
+      "  voltage; the cold tap is 72.9 % (3.50 to 3.79 V), so open still reads cold as long as the zener holds above 3.8 V at under 0.1 mA",
+      "  (not tabled; same bench item).",
+      "- Clamp parts: D105 / D108 BZT52C5V1 C19077401 (hongjiacheng, JLC Preferred, 2,016,501): maker sheet NOT ON FILE (LCSC download blocked",
+      "  9 Dec 2026); rows used are Diodes / JSCJ, LCSC listing agrees (4.85 to 5.36 V, 60 ohm, 2 uA). D106 / D109 BAT54HT1G C21107 (onsemi,",
+      "  sheet on file, JLC 106,791).", ""]
+(HERE / "ts_lead_protection.md").write_text("\n".join(L) + "\n")
 
-P("Leakage of the two clamp diodes at the node (they pull TS down, so the pack reads warmer than it is):\n")
-lk = []
-for nm, il, src in (("D105 zener, 2 uA (maximum at 2.0 V, 25 C)", IR_Z, "table row; hot value NOT FOUND"),
-                    ("D106 Schottky, 0.25 uA (typ at 3.3 V, 85 C)", BAT54_IR_85, "[curve]; no maximum on file")):
-    t0 = trip(VT5, RT1, RT2, RS)
-    t1 = trip(VT5, RT1, RT2, RS, il, REGN[0])
-    c0 = trip(VT1, RT1, RT2, RS)
-    c1 = trip(VT1, RT1, RT2, RS, il, REGN[0])
-    lk.append([nm, f"{t1 - t0:+.2f}", f"{c1 - c0:+.2f}", src])
-table(["Term", "Hot cut-off moves by (C)", "Cold cut-off moves by (C), if the same current flowed there", "Source"], lk)
-v_cold = (VT1 * REGN[0], VT1 * REGN[2])
-v_hot = (VT5 * REGN[0], VT5 * REGN[2])
-P(f"- At the hot cut-off the node is at {v_hot[0]:.2f} to {v_hot[1]:.2f} V, under the 2.0 V of the zener's leakage row: the 2 uA figure applies (at 25 C). "
-  "The shift is toward stopping earlier: safe side.")
-P(f"- **At the cold cut-off the node is at {v_cold[0]:.2f} to {v_cold[1]:.2f} V, {VZ[0] - v_cold[1]:.2f} to {VZ[0] - v_cold[0]:.2f} V under the zener's minimum voltage, "
-  "where its current is not specified (only a typical figure in the sheet, not read).** Each microamp there moves the cold cut-off by about "
-  f"{abs(trip(VT1, RT1, RT2, RS, 1e-6, REGN[0]) - trip(VT1, RT1, RT2, RS)):.2f} C toward colder (the unsafe side). Bench: a fixed 28.0 k in place of the NTC, "
-  "TS / REGN read with D105 fitted and removed, at 25 C and hot.")
-v_open = RT2 / (RT1 + RT2)
-P(f"- NTC unplugged: TS = {v_open * 100:.1f} % of REGN = {v_open * REGN[0]:.2f} to {v_open * REGN[2]:.2f} V, at or above the zener's 4.8 V minimum. The zener pulls it down "
-  f"by an amount the table does not give; it has to stay above the {VT1 * 100:.2f} % cold threshold for 'no NTC' to read as a fault. With 0.1 mA in the zener the node is at "
-  f"{(REGN[0] / RT1 - 1e-4) / (1 / RT1 + 1 / RT2) / REGN[0] * 100:.0f} % of REGN [calc]: still above. Same bench check.\n")
-
-# ---------------------------------------------------------------- 4. correction
-P("## 4. Divider correction (PROPOSED, not applied)\n")
-rc, rh = ntc(0.0), ntc(45.0)
-a, b = 1 / VT1 - 1, 1 / VT5 - 1
-rs_lim = (rc * a - rh * b) / (b - a)
-P(f"Equations (6) and (7) of `bq25756.md` 5.7 (p.27) need (NTC cold + Rs) / (NTC hot + Rs) to be at least {b / a:.3f}; the bare NTC gives {rc / rh:.2f}. "
-  f"**With more than {rs_lim:.0f} ohm in series no RT1 / RT2 pair puts both cut-offs on 0 C and 45 C with the IC's default thresholds** [calc]: "
-  "RT2 would have to be negative. So with 2.2 k one of the two has to give. The hot one is kept, because it is the one that matters in the forest and in a sealed box.\n")
-opts = []
-r1_h = (rh + RS) * b
-r1_hs = nearest(r1_h, 96)
-opts.append((f"**A. Hot cut-off kept: R119 = {fmt(r1_hs)} 1 %, R120 not fitted** (ideal RT1 {r1_h / 1e3:.2f} k)", r1_hs, None))
-r1_k = b * par(RT2, rh + RS)
-r1_ks = nearest(r1_k, 96)
-opts.append((f"B. Hot cut-off kept, R120 226 k kept: R119 = {fmt(r1_ks)}", r1_ks, RT2))
-r1_c = (rc + RS) * a
-r1_cs = nearest(r1_c, 96)
-opts.append((f"C. Cold cut-off kept: R119 = {fmt(r1_cs)}, R120 not fitted", r1_cs, None))
-table(["Option", "T1 cold suspend (C)", "T2 cool (C)", "T3 warm (C)", "T5 hot suspend (C)", "Verdict"],
-      [[n] + [tf(trip(f, r1, r2, RS)) for _, f in th] +
-       [("proposed" if i == 0 else "worse at the cold end than A" if i == 1 else "REJECTED: charges up to the figure in the last column")]
-       for i, (n, r1, r2) in enumerate(opts)])
-tA = {n: trip(f, r1_hs, None, RS) for n, f in th}
-P(f"- **Option A: hot cut-off {tA['T5 hot suspend']:.1f} C (today {base['T5 hot suspend']:.1f} C), cold cut-off {tA['T1 cold suspend']:.1f} C (today {base['T1 cold suspend']:.1f} C).** "
-  f"The cold cut-off is {base['T1 cold suspend'] - tA['T1 cold suspend']:.1f} C late and cannot be corrected with resistors. Between {tA['T1 cold suspend']:.1f} C and "
-  f"{tA['T2 cool (reduced current)']:.1f} C the IC is in its 'cool' band: 20 % of the charge current by default (JEITA_ISETC, `bq25756.md` 5.7, p.46), as long as EN_JEITA is left at its default 1. "
-  "`charger_bq25756.md` section 5 asks firmware to clear EN_JEITA: with this option it should not, or it should stop charging below 0 C itself. "
-  "Salonga's 25 to 35 C (the figure in `charger_bq25756.md` section 5) never comes near it; a winter burn-in outdoors can.")
-P(f"- The warm band then starts at {tA['T3 warm (reduced voltage)']:.1f} C (today {base['T3 warm (reduced voltage)']:.1f} C). With no firmware that is where the default "
-  "97.6 % charge voltage begins (critic 2026-12-01 H4), so that finding gets about 4 C worse with this option.")
-P("- Sensitivity of the hot cut-off under option A [calc]: "
-  f"R141 1 % high {trip(VT5, r1_hs, None, RS * 1.01) - tA['T5 hot suspend']:+.2f} C; R119 1 % high {trip(VT5, r1_hs * 1.01, None, RS) - tA['T5 hot suspend']:+.2f} C; "
-  f"threshold at its 33.875 % minimum {trip(0.33875, r1_hs, None, RS) - tA['T5 hot suspend']:+.2f} C, at its 34.875 % maximum {trip(0.34875, r1_hs, None, RS) - tA['T5 hot suspend']:+.2f} C. "
-  f"Without R141 the last two are {trip(0.33875, RT1, RT2, 0) - base['T5 hot suspend']:+.2f} / {trip(0.34875, RT1, RT2, 0) - base['T5 hot suspend']:+.2f} C: the series resistor makes the cut-off about "
-  f"{(trip(0.33875, r1_hs, None, RS) - tA['T5 hot suspend']) / (trip(0.33875, RT1, RT2, 0) - base['T5 hot suspend']):.1f} times less sharp.\n")
-P("How the cold end moves with the choice of R141 (hot cut-off kept each time, R120 not fitted):\n")
-rws = []
-for rs in (1.0e3, 2.2e3, 4.7e3):
-    r1 = nearest((rh + rs) * b, 96)
-    v, i = clamp_pos(V_CLAMP, rs * 0.99)
-    rws.append([fmt(rs), fmt(r1), tf(trip(VT1, r1, None, rs)), tf(trip(VT5, r1, None, rs)), f"{v:.2f} V at {i * 1e3:.1f} mA" + ("" if v < TS_MAX else " (OVER 6 V)"),
-                f"{(V_PACK - 0.2) ** 2 / (rs * 0.99) * 1e3:.0f} mW"])
-table(["R141", "R119 (E96)", "Cold cut-off (C)", "Hot cut-off (C)", "Pin at the 26.0 V case", "R141 loss, lead at -14.6 V"], rws)
-P("**Values NOT changed by this file, listed for Adi** (they change together with R141 or not at all):")
-P("1. `state/intent/B01_charger.yaml` R119 (9.09 k) and R120 (226 k, would become not fitted).")
-P("2. `state/calcs/charger_bq25756.py` section 5 (solves RT1 / RT2 from the bare NTC; needs the series term) and its `.md`.")
-P("3. `state/calcs/two_pack_a.py` (RT1_FIT, RT2_FIT = 9.09 k, 226 k; its TS window 0.2 to 45.2 C and the H3 comparator's copy of the pair).")
-P("4. `state/intent/rules.yaml` has no entry on R119 / R120 (nothing to change there; a TS window set-point could be added).")
-P("5. The critic's recomputed warm-band figure (32.4 C, `state/CRITIC/2026-12-01_whole_design.md` H4) moves with R119.\n")
-
-# ---------------------------------------------------------------- 5. open
-P("## 5. NOT FOUND / UNVERIFIED\n")
-for n, q in enumerate([
-    "NTC part, tolerance and beta (B 3380 ASSUMED, as in `charger_bq25756.md`): every temperature above moves with it.",
-    "BZT52C5V1 current between 3.5 and 4.8 V (the cold threshold and the unplugged level) and its leakage above 25 C: only the 2 uA at 2.0 V, 25 C row is on file. Bench check in section 3.",
-    "BZT52C5V1 LCSC number: the JLC lookup of 2026-12-01 (`scripts/stock_q.py BZT52C5V1`) lists hongjiacheng, TWGMC, GOODWORK, MDD, DongChen and YONGYUTAI parts; none is from a maker "
-    "whose sheet is in the repo (Diodes Inc, JSCJ). `lcsc: TBD` in the netlist. The BZT52C5V1 row is read from the datasheet text files; `state/datasheets/bzt52c12.md` carries only the 12 V row.",
-    "BAT54HT1G maximum forward voltage below 25 C and maximum leakage above 25 C (`bat54ht1g.md` section 12).",
-    "BQ25756 TS pin input current, and any allowance for current injected into TS or REGN below -0.3 V (`bq25756.md` section 12).",
-    "Power rating of the generic 1206 resistor (ASSUMED 0.25 W, as `wing_ntc.md` question 7).",
-    "What the IC does with TS held near 0 V by a conducting clamp (reads as 'hot', charge suspended) is implied, not stated (`two_pack_a.md` section 4): only matters during the fault.",
-], 1):
-    P(f"{n}. {q}")
-
-pathlib.Path(__file__).with_suffix(".md").write_text("\n".join(out) + "\n")
-print("wrote", pathlib.Path(__file__).with_suffix(".md"))
-print(f"pin +14.6: {v146:.2f} V {i146*1e3:.1f} mA; +26: {v26:.2f} V {i26*1e3:.1f} mA; -14.6: -{vf_neg:.2f} V {i_neg*1e3:.1f} mA; "
-      f"today cold/hot {base['T1 cold suspend']:.1f}/{base['T5 hot suspend']:.1f}; with R141 {withr['T1 cold suspend']:.1f}/{withr['T5 hot suspend']:.1f}; "
-      f"option A R119 {fmt(r1_hs)} cold/hot {tA['T1 cold suspend']:.1f}/{tA['T5 hot suspend']:.1f}; Rs limit {rs_lim:.0f} ohm")
+# ================================================================================================ a_pack_temp_gate.md
+G = ["# A-pack temperature gates: re-centred window (D-084 b, D-085)", "",
+     "Generated by `state/calcs/ts_lead_protection.py`. Do not edit by hand. Re-issued 9 Dec 2026; the D-050 issue is history in",
+     "`a_pack_temp_gate_d050.md` (scheme, power-up and fallback text there still apply). Closes critic sheet 08 / 09 r2 M1 (worst case).", "",
+     "## 1. What changed",
+     "- R141 / R149 0R -> 2.2 k (lead protection, `ts_lead_protection.md`). In series with the NTC: without a re-centre the hot trip",
+     f"  would move to {trips(dict(OLD, R141=RS, R149=RS), 1, 3380)[1]:.1f} C (B3380).",
+     "- Threshold string R146 / R147 / R148: 26.7 k / 37.4 k / 34.8 k -> **16.2 k / 16.9 k / 26.7 k, 0.1 %** (taps "
+     f"{(VAL['R147'] + VAL['R148']) / (VAL['R146'] + VAL['R147'] + VAL['R148']) * 100:.2f} % / {VAL['R148'] / (VAL['R146'] + VAL['R147'] + VAL['R148']) * 100:.2f} %"
+     " of REGN, were 73.00 / 35.19 %). Lower string impedance also cuts the pull of the",
+     "  other window's feedback on the shared taps (hot trip shift 0.54 -> 0.18 C). RT1 / RT2, the 47 k inputs, the 6.8 M feedback and the pull-ups are unchanged.",
+     "- Model: nodal solution of both windows and the shared string (both feedbacks, both pull-ups), REGN-ratiometric. Comparator: TI p.16",
+     "  Fig. 32, trip at VTH + VOS +/- VHYST/2; unsafe side 8 + 7.5 = 15.5 mV, taken at REGN 4.8 V.", ""]
+G += ["## 2. Nominal trips and releases [calc] (other window released)", ""]
+rows = []
+for w in (1, 2):
+    for b in BETAS:
+        c, h = trips(VAL, w, b)
+        cr, hr = trips(VAL, w, b, en=False)
+        c2, h2 = trips(VAL, w, b, other_en=False)
+        rows.append([f"A{w}", f"B{b:.0f}", f"{c:.2f} C", f"{cr:.2f} C", f"{h:.2f} C", f"{hr:.2f} C", f"{c2:.2f} / {h2:.2f} C"])
+G += tab(["Pack", "NTC beta", "cold trip", "cold release", "hot trip", "hot release", "trips with the other window low"], rows)
+c_old, h_old = trips(OLD, 1, 3380)
+G += [f"Before D-084 (0R, old string): {c_old:.2f} / {h_old:.2f} C (A1, B3380).", "",
+      "**Nominal is NOT the 1.0 / 44.0 C of D-084 b.** At 1.0 / 44.0 C the worst case reaches -1.1 C / 46.6 C (section 3, line 'target'):",
+      "outside PWR-006. The window was moved inward until the worst case fits (D-085); the owner's rule, 0 to 45 C worst case, wins over",
+      "the example figures.", ""]
+G += ["## 3. Worst case (linear stack of each term's unsafe extreme) [calc]", ""]
+for w in (1, 2):
+    for b in BETAS:
+        c0, h0, rr, cmin, hmax = worst(VAL, w, b)
+        G += [f"### A{w}, NTC B{b:.0f} nominal: trips {c0:.2f} / {h0:.2f} C -> worst **{cmin:.2f} C / {hmax:.2f} C** "
+              f"({'inside' if cmin >= 0 and hmax <= 45 else 'OUTSIDE'} 0 to 45 C)", ""]
+        if w == 1 and b == BETAS[0]:
+            G += tab(["Term", "cold trip moves (C, unsafe = down)", "hot trip moves (C, unsafe = up)"],
+                     [[r[0], f"{r[1]:+.2f}", f"{r[2]:+.2f}"] for r in rr] + [["**sum**", f"{cmin - c0:+.2f}", f"{hmax - h0:+.2f}"]])
+G += ["Comparison (A1, B3380, same terms):", ""]
+cmp_rows = []
+for label, v in (("before D-084: 0R, old string", OLD),
+                 ("target 1.0 / 44.0 C with 2.2 k (47.5 k / 53.6 k / 78.7 k)", dict(VAL, R146=47.5e3, R147=53.6e3, R148=78.7e3)),
+                 ("**D-085: 2.2 k, 16.2 k / 16.9 k / 26.7 k**", VAL)):
+    c0, h0, _, cmin, hmax = worst(v, 1, 3380.0)
+    cmp_rows.append([label, f"{c0:.2f} / {h0:.2f}", f"{cmin:.2f} / {hmax:.2f}"])
+G += tab(["Design", "nominal cold / hot (C)", "worst cold / hot (C)"], cmp_rows)
+G += ["- Not in the stack (NOT ON FILE): zener leakage at 3.5 to 3.8 V and both clamps' leakage above 25 C (hot leakage pulls the node",
+      "  down: hot trip earlier = safe; at the cold trip the board is near the pack temperature, so the 25 C rows are the relevant ones);",
+      "  NTC self-heating (0.5 mW, dissipation constant of an unchosen part); resistor TCR and drift.",
+      "- Harness NTC requirement that follows: 10 k +/-1 % at 25 C, B 3380 to 3435 +/-1 % (the ASSUMED rows). A looser NTC needs this",
+      "  table re-run before it is fitted.",
+      "- Bench / acceptance (out/BRINGUP.md, critic M4): fixed resistors in J101 / J102 at the 2.2 k-corrected trip values, TP310 / TP330",
+      "  read in each case (section 4).", ""]
+G += ["## 4. Acceptance resistors (NTC stand-ins at J101 / J102, B3380) [calc]", ""]
+ar = []
+for t, what in ((-5.0, "cold: path OFF"), (10.0, "in window: path ON"), (25.0, "in window: path ON"), (40.0, "in window: path ON"),
+                (50.0, "hot: path OFF")):
+    ar.append([f"{t:.0f} C", f"{ntc(t, 3380) / 1e3:.2f} k", what])
+ar += [["open", "-", "path OFF (reads cold)"], ["short", "0 R (node = 2.2 k to GND)", "path OFF (reads hot)"]]
+G += tab(["Pack temperature", "resistor in J101 / J102", "TP310 / TP330 (A1_CHG_EN / A2_CHG_EN) with REGN up"], ar)
+(HERE / "a_pack_temp_gate.md").write_text("\n".join(G) + "\n")
+print("wrote ts_lead_protection.md, a_pack_temp_gate.md")

@@ -4,7 +4,7 @@
 Writes, next to this file:
   charge_ovp_barrier.md   D-046  charger-output over-voltage barrier U105 (LM74800 + Q108 / Q109)
   ichg_hw_ceiling.md      D-047  ICHG pin ceiling switched by the dock charge lines
-  a_pack_temp_gate.md     D-050  per-A-pack temperature gate (U104 / U102 on the A charge-path enables), fixed TS divider
+  a_pack_temp_gate_d050.md D-050 (history since D-085)  per-A-pack temperature gate (U104 / U102 on the A charge-path enables), fixed TS divider
   starlink_imon_v7.md     D-056  BTG7016A IS divider R1212
   pv_surge_board.md       D-055  second PV TVS in parallel, coordination with an external arrester
   pack_temp_energy.md     D-058  pack temperature in the modelled box and what it does to the daily energy
@@ -242,7 +242,7 @@ L += ["",
       "  common-negative charger with its manual on file is still owed. With D-050 a charger landed on TP112 reaches the docks through the Pi's",
       "  LM74800 paths and the A packs only with the charger's REGN up (it is not, with JP102 out) or through JP103 (fallback level A link, DNP).",
       ]
-write("a_pack_temp_gate.md", L)
+write("a_pack_temp_gate_d050.md", L)   # D-085 (9 Dec 2026): history; calcs/a_pack_temp_gate.md is now written by ts_lead_protection.py
 
 # =====================================================================================================================
 # D-056 IMON divider

@@ -247,18 +247,18 @@ setpoints:
   - name: "A1 NTC divider: cold cut-off of the charger's own fraction on the A1 node (NTC B3380 ASSUMED)"
     unit: C
     legs: {rt1: {r: [R119], from: U101.24, to: R120.1}, rt2: {r: [R120], from: R120.1, to: GND}, rs: {r: [R141], from: J101.1, to: R120.1, optional: true}}
-    const: {k: 0.7325, b: 3380}
+    const: {k: 0.7291, b: 3380}
     expr: "1 / (1 / 298.15 + log((1 / (1 / (k * rt1 / (1 - k)) - 1 / rt2) - rs) / 10000) / b) - 273.15"
-    expect: 0.2
+    expect: 2.5
     expect_tol_abs: 1.0
     nominal_only: true
-    source: "bq25756.md 5.7: VT1_RISE 73.25 % of REGN typ (p.10, p.11), divider RT1 REGN to TS, RT2 TS to PGND, NTC in parallel with RT2 (p.27). calcs/charger_bq25756.md section 5: lands at 0.2 C with a 10 k B3380 NTC (ASSUMED there; the NTC part is NOT FOUND). A resistor in the NTC lead (rs) is subtracted from the NTC value. Typical only: threshold and NTC spread not computed"
+    source: "bq25756.md 5.7: VT1_RISE 73.25 % of REGN typ (p.10, p.11), divider RT1 REGN to TS, RT2 TS to PGND, NTC in parallel with RT2 (p.27). calcs/charger_bq25756.md section 5: lands at 0.2 C with a 10 k B3380 NTC (ASSUMED there; the NTC part is NOT FOUND). A resistor in the NTC lead (rs) is subtracted from the NTC value. Typical only: threshold and NTC spread not computed D-085 (9 Dec 2026, owner ruling D-084 a / b): the TS pin has had its own fixed divider since D-050, so this row now uses the comparator taps of the re-centred string (72.91 % / 44.65 %) instead of the charger fractions, with R141 / R149 = 2.2 k in rs: the bare-divider temperature at the tap, no feedback, no offset (trips with feedback and the worst case: calcs/a_pack_temp_gate.md, 2.15 / 42.87 C)."
   - name: "A1 NTC divider: hot cut-off of the charger's own fraction on the A1 node (NTC B3380 ASSUMED)"
     unit: C
     legs: {rt1: {r: [R119], from: U101.24, to: R120.1}, rt2: {r: [R120], from: R120.1, to: GND}, rs: {r: [R141], from: J101.1, to: R120.1, optional: true}}
-    const: {k: 0.34375, b: 3380}
+    const: {k: 0.4465, b: 3380}
     expr: "1 / (1 / 298.15 + log((1 / (1 / (k * rt1 / (1 - k)) - 1 / rt2) - rs) / 10000) / b) - 273.15"
-    expect: 45.2
+    expect: 42.3
     expect_tol_abs: 1.0
     nominal_only: true
     source: "bq25756.md 5.7: VT5_FALL 34.375 % typ (p.10, p.11). calcs/charger_bq25756.md section 5: lands at 45.2 C. As the cold entry"
@@ -349,37 +349,37 @@ setpoints:
   - name: "A2 NTC divider: cold cut-off of the charger's own fraction on the A2 copy (NTC B3380 ASSUMED)"
     unit: C
     legs: {rt1: {r: [R144], from: U101.24, to: R149.2}, rt2: {r: [R145, R154], from: R149.2, to: GND}, rs: {r: [R149], from: J102.1, to: R149.2, optional: true}}
-    const: {k: 0.7325, b: 3380}
+    const: {k: 0.7291, b: 3380}
     expr: "1 / (1 / 298.15 + log((1 / (1 / (k * rt1 / (1 - k)) - 1 / rt2) - rs) / 10000) / b) - 273.15"
-    expect: 0.2
+    expect: 2.5
     expect_tol_abs: 1.0
     nominal_only: true
-    source: "A3R2, 2 Dec 2026: the equation, constants and expected figure of the row 'charger TS cold cut-off' applied to the A2 copy of the divider (R144 = the R119 value, R145 + R154 = the R120 value): calcs/pack_isolation_a3.md revision 2 5.2. The comparator's own trip points (with the feedback R156 / R157) are computed in that file from these values, not here"
+    source: "A3R2, 2 Dec 2026: the equation, constants and expected figure of the row 'charger TS cold cut-off' applied to the A2 copy of the divider (R144 = the R119 value, R145 + R154 = the R120 value): calcs/pack_isolation_a3.md revision 2 5.2. The comparator's own trip points (with the feedback R156 / R157) are computed in that file from these values, not here D-085 (9 Dec 2026, owner ruling D-084 a / b): the TS pin has had its own fixed divider since D-050, so this row now uses the comparator taps of the re-centred string (72.91 % / 44.65 %) instead of the charger fractions, with R141 / R149 = 2.2 k in rs: the bare-divider temperature at the tap, no feedback, no offset (trips with feedback and the worst case: calcs/a_pack_temp_gate.md, 2.15 / 42.87 C)."
   - name: "A2 NTC divider: hot cut-off of the charger's own fraction on the A2 copy (NTC B3380 ASSUMED)"
     unit: C
     legs: {rt1: {r: [R144], from: U101.24, to: R149.2}, rt2: {r: [R145, R154], from: R149.2, to: GND}, rs: {r: [R149], from: J102.1, to: R149.2, optional: true}}
-    const: {k: 0.34375, b: 3380}
+    const: {k: 0.4465, b: 3380}
     expr: "1 / (1 / 298.15 + log((1 / (1 / (k * rt1 / (1 - k)) - 1 / rt2) - rs) / 10000) / b) - 273.15"
-    expect: 45.2
+    expect: 42.3
     expect_tol_abs: 1.0
     nominal_only: true
-    source: "A3R2, 2 Dec 2026: the equation, constants and expected figure of the row 'charger TS hot cut-off' applied to the A2 copy of the divider (R144 = the R119 value, R145 + R154 = the R120 value): calcs/pack_isolation_a3.md revision 2 5.2. The comparator's own trip points (with the feedback R156 / R157) are computed in that file from these values, not here"
+    source: "A3R2, 2 Dec 2026: the equation, constants and expected figure of the row 'charger TS hot cut-off' applied to the A2 copy of the divider (R144 = the R119 value, R145 + R154 = the R120 value): calcs/pack_isolation_a3.md revision 2 5.2. The comparator's own trip points (with the feedback R156 / R157) are computed in that file from these values, not here D-085 (9 Dec 2026, owner ruling D-084 a / b): the TS pin has had its own fixed divider since D-050, so this row now uses the comparator taps of the re-centred string (72.91 % / 44.65 %) instead of the charger fractions, with R141 / R149 = 2.2 k in rs: the bare-divider temperature at the tap, no feedback, no offset (trips with feedback and the worst case: calcs/a_pack_temp_gate.md, 2.15 / 42.87 C)."
   - name: "A2 NTC comparator: cold tap of the threshold string"
     unit: "% of REGN"
     legs: {top: {r: [R146], from: U101.24, to: R158.1}, mid: {r: [R147], from: R158.1, to: U102.6}, bot: {r: [R148], from: U102.6, to: GND}}
     expr: "(mid + bot) / (top + mid + bot) * 100"
     window: [72.25, 74.25]
     window_source: "[calc] the charger's 73.25 % +/-1 % of REGN (about +/-1.3 C, calcs/two_pack_a.md 4.2: 37.9 mV per C at 4.8 V)"
-    expect: 73.0
-    source: "A3R2, 2 Dec 2026: bq25756.md 5.7: VT1 73.25 % of REGN typ (p.10, p.11): the cold tap is the charger's own fraction; calcs/pack_isolation_a3.md revision 2 5.2 (26.7 k / 37.4 k / 34.8 k). tlv7022.md pin table: 3 INA+ behind R158, 6 INB- (p.4)"
+    expect: 72.91
+    source: "D-085 (9 Dec 2026): 16.2 k / 16.9 k / 26.7 k gives 72.91 % (calcs/a_pack_temp_gate.md). Before: A3R2, 2 Dec 2026: bq25756.md 5.7: VT1 73.25 % of REGN typ (p.10, p.11): the cold tap is the charger's own fraction; calcs/pack_isolation_a3.md revision 2 5.2 (26.7 k / 37.4 k / 34.8 k). tlv7022.md pin table: 3 INA+ behind R158, 6 INB- (p.4)"
   - name: "A2 NTC comparator: hot tap of the threshold string"
     unit: "% of REGN"
     legs: {top: {r: [R146], from: U101.24, to: R158.1}, mid: {r: [R147], from: R158.1, to: U102.6}, bot: {r: [R148], from: U102.6, to: GND}}
     expr: "bot / (top + mid + bot) * 100"
-    window: [34.375, 36.2]
-    window_source: "[calc] not under the charger's own 34.375 % (a lower tap would cut off hotter than pack A1's channel) and not more than 1.8 % of REGN over it (2.5 C early)"
-    expect: 35.19
-    source: "A3R2, 2 Dec 2026: bq25756.md 5.7: VT5 34.375 % typ (p.10, p.11); calcs/pack_isolation_a3.md revision 2 5.2: the hot tap is set 0.81 % of REGN above it, the largest pull of the feedback resistor R157, so that the hot cut-off is never late"
+    window: [44.2, 45.1]
+    window_source: "D-085 (9 Dec 2026): the hot tap of the re-centred string with R141 / R149 = 2.2 k in the NTC branch: 44.65 % +/-0.45 % of REGN (about +/-0.5 C at the hot trip, calcs/a_pack_temp_gate.md); the TS pin no longer shares it (D-050), so the old charger-fraction window 34.375 to 36.2 % no longer applies"
+    expect: 44.65
+    source: "D-085 (9 Dec 2026): 26.7 / 59.8 = 44.65 % (calcs/a_pack_temp_gate.md). Before: A3R2, 2 Dec 2026: bq25756.md 5.7: VT5 34.375 % typ (p.10, p.11); calcs/pack_isolation_a3.md revision 2 5.2: the hot tap is set 0.81 % of REGN above it, the largest pull of the feedback resistor R157, so that the hot cut-off is never late"
   # ---- V6 (D-029): Pi buck EN under-voltage cut and force-on (calcs/pi_uv_cut.md); CE disable divider from the bus; Starlink switch resistors
   - name: "Pi 5 V buck turns ON (bus rising), TPS56837 EN divider"
     unit: V
@@ -912,14 +912,14 @@ default_build:
   - {ref: R122,   state: fitted,     source: "B01_charger.yaml R122 note: 'Drawn as the fitted one' (charger ON with a blank MCU); the choice itself is a Gate 1 decision (D-009 item 1)"}
   - {ref: R142,   state: fitted,     source: "B01_charger.yaml R142 role: 'CE pin pull-up ... on the pin side of JP102' (holds the charger off when JP102 is out)"}
   - {ref: R140,   state: not_fitted, source: "B01_charger.yaml R140 note: 'DNP ... Fit ONLY for bench work and remove before a pack with its NTC is connected' (D-016 F17)"}
-  - {ref: R141,   state: fitted,     source: "B01_charger.yaml R141 role: 'FITTED AS 0R (a link) in Rev A as netlisted'. The role and the note of this part contradict each other (critic L2): the owner's ruling is open (overnight N-6)"}
-  - {ref: D105,   state: not_fitted, source: "B01_charger.yaml D105 role: 'NOT FITTED until the owner rules on the TS protection option'"}
-  - {ref: D106,   state: not_fitted, source: "B01_charger.yaml D106 role: 'NOT FITTED until the owner rules on the TS protection option'"}
+  - {ref: R141,   state: fitted,     source: "D-084 a / D-085 (9 Dec 2026): R141 2.2 k fitted (lead series resistor)"}
+  - {ref: D105,   state: fitted,     source: "D-084 a / D-085 (9 Dec 2026): NTC-lead clamp fitted (was DNP until the owner's ruling)"}
+  - {ref: D106,   state: fitted,     source: "D-084 a / D-085 (9 Dec 2026): NTC-lead clamp fitted (was DNP until the owner's ruling)"}
   - {ref: D103,   state: not_fitted, source: "B01_charger.yaml D103 note: 'DNP on the EVM. Fit only after measuring the real board' (bq25756evm.md 5.1)"}
   - {ref: D104,   state: not_fitted, source: "B01_charger.yaml D104 note: 'DNP on the EVM' (bq25756evm.md 5.1)"}
-  - {ref: R149,   state: fitted,     source: "A3R2, 2 Dec 2026: B01_charger.yaml R149 role: 'FITTED AS 0R, as R141' (the protected option waits for the same ruling)"}
-  - {ref: D108,   state: not_fitted, source: "A3R2, 2 Dec 2026: B01_charger.yaml D108 role: 'NOT FITTED, as D105'"}
-  - {ref: D109,   state: not_fitted, source: "A3R2, 2 Dec 2026: B01_charger.yaml D109 role: 'NOT FITTED, as D106'"}
+  - {ref: R149,   state: fitted,     source: "D-084 a / D-085 (9 Dec 2026): R149 2.2 k fitted, as R141"}
+  - {ref: D108,   state: fitted,     source: "D-084 a / D-085 (9 Dec 2026): NTC-lead clamp fitted, as D105"}
+  - {ref: D109,   state: fitted,     source: "D-084 a / D-085 (9 Dec 2026): NTC-lead clamp fitted, as D106"}
   - {ref: R151,   state: not_fitted, source: "A3R2, 2 Dec 2026: B01_charger.yaml R151 role: 'bench stand-in for the A2 NTC ... as R140'"}
   - {ref: R135,   state: not_fitted, source: "B01_charger.yaml R135: SW1 snubber footprint, placeholder (bq25756evm.md 5.1)"}
   - {ref: R136,   state: not_fitted, source: "B01_charger.yaml R136: SW2 snubber footprint, placeholder"}
