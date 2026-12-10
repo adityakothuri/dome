@@ -107,7 +107,7 @@ w.append(W((XT, R1), "R1701.2")); w.append(W((XT, R2), "R1702.1"))
 w.append(W((XT, R3), (276, R3))); w.append(W((XT, R4), (276, R4)))
 w.append(W("R1702.2", "Q1701.3"))
 w.append(W("Q1701.1", (208, R2 + 4))); w.append(W((208, R2 + 4), (196, R2 + 4)))
-w.append(W("R1701.1", (242, R1)))
+w.append(W("R1701.1", (242, R1), (242, R1 - 2)))   # round 2 (critic L8): arrow on a vertical stub
 
 symbols = []
 k = [0]
@@ -122,7 +122,7 @@ def sym(lib, val, x, y, rot=None):
 
 
 sym("power:VCC", "+5V_PI", 60, YP)
-sym("power:VCC", "PI_3V3", 242, R1)
+sym("power:VCC", "PI_3V3", 242, R1 - 2, 0)
 # Copper refuses a power symbol ON a pin (PIN_OVERLAP): each ground pin gets a 1 u stub down to its GND symbol
 for pin, (x, y) in {"C1402.2": (68, YP + 6), "C1401.2": (112, YP + 6), "R1402.2": (92, YE + 6), "R1401.2": (154, 74),
                     "C1403.2": (168, YP + 6), "C1404.2": (190, YP + 6), "R1404.2": (212, YP + 6), "D1401.2": (246, 82),
@@ -162,8 +162,8 @@ spec = {
     "J1402": "GH 7 p, from a Pi USB port",
     "J1701": "GH 6 p, button",
     "Q1701": "N-FET 60 V, SOT-23",
-    "R1701": "TBD (PV0), 0603",
-    "R1702": "TBD (0 R?), 0603",
+    "R1701": "TBD (PV0 LED), 0603",
+    "R1702": "TBD, may be 0 ohm, 0603",
     "D1701": "5 V bidir. ESD", "D1702": "5 V bidir. ESD", "D1703": "5 V bidir. ESD", "D1704": "5 V bidir. ESD",
     "TP1401": "AM_VBUS", "TP1402": "Pi VBUS (unused)", "TP1403": "AM_EN",
 }

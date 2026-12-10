@@ -125,3 +125,12 @@ Why: nothing on the board cuts +5V_PI on overvoltage. One open joint in the FB t
 5. Record VCAP to ANODE across C1013 at a 5.0 V anode (LM74700 p.7 has no row at 5 V; the gate driver needs it above the 7.7 V UVLO release max). Record U1001 and Q1001 temperatures after 10 min at 5 A (thermocouple).
 6. Only then: power off, plug the Pi harness, power on; Pi header pins 2 / 4 read 4.880 to 5.232 V (pi_rail.md 3a).
 References checked against the drawn sheet 16 (round 3, `out/sch/16_pi_supply/net.xml`): TP1001, TP1002, TP1004, TP1005, JP1002, C1013, Q1001, U1001, J1001.
+
+## Test T18, J2 button lines and the D1701 / D1704 decision (sheet 18 note 14; added 9 Dec 2026, sheet 18 round 2, critic 2026-12-08_sch_18_audiomoth_ui_r1 M4; intent B17 header, D-057): the first board, before the button harness is used in the field. PROPOSED, owner to confirm
+Why: the Pi 5 J2 pad voltage, pull-up and ground pad are NOT PUBLISHED (raspberry_pi_5_power.md section 9, rpi5.md concern 12). D1701 / D1704 (PESD5V0S1BL: VBR 5.5 V min, IRM 100 nA max at 5 V and 25 C, hot value NOT ON FILE, Cd 45 pF max; pesd5v0s1bl.pdf p.4) sit on PWRBTN_A / PWRBTN_B and must neither conduct nor look like a press.
+1. Pi powered and running, harness to J2 soldered, J1701 plug OUT (button not connected). D1701 / D1704 REMOVED on the first board for steps 2-3.
+2. VOLTAGE: each J2 pad (probe J1701.3 = PWRBTN_A, J1701.4 = PWRBTN_B, or D1701 / D1704 pin 1) to Pi GND, high-impedance meter: record V_OC. Pass: 5.0 V or less on both.
+3. STIFFNESS: from each pad to Pi GND through a micro-ammeter (this IS a press: the Pi starts a shutdown; do it with the Pi halted if it reacts): record I_SC. Pass: 100 uA or more (pull-up 50 k or less at 5 V; 100 nA is then 0.1 %).
+4. Fit D1701 / D1704. Pi running; read each pad again at 25 C and with the board held at 70 C (oven or hot air on the TVS, thermocouple): pass = within 2 % of the step-2 value at both temperatures, and no spurious shutdown in 10 min at 70 C.
+5. Press the panel button through the full harness: a short press shuts a running Pi down cleanly; a press wakes a halted Pi; press and hold = hard shutdown (power-button.txt l.12-23).
+Any of steps 2-4 failing: remove D1701 / D1704 on every board (the J2 lines stay inside the box, D-057). The pass marks (5.0 V, 100 uA, 2 %, 70 C) are bench marks, not datasheet values. References checked against the drawn sheet 18 (round 2, `out/sch/18_audiomoth_ui/net.xml`): J1701.3 / .4, D1701 (PWRBTN_A), D1704 (PWRBTN_B).
