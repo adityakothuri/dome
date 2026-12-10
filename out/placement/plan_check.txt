@@ -1,0 +1,208 @@
+PLACEMENT PLAN CHECK  (scripts/make_placement_plan.py, 2026-12-09)
+layout state/placement/layout_V19_D89.75.json sha256 08ad3c96cdbb18f6df44b14e075770d45c4f96f513b6a5a1e7918c5c967d3e38
+envelope /Users/sandhyakothuri/dome/dome_cad/v2/pcb_envelope/board_envelope_v6.json: layout sha256 it was built for 08ad3c96cdbb18f6df44b14e075770d45c4f96f513b6a5a1e7918c5c967d3e38 -> MATCH
+outline: envelope outline_xb_yb_polygon == outline_V10.json polygon at D 89.75 (20 vertices)
+outline with the envelope's corner cuts: 40 vertices, area 21687.0 mm2 (envelope says 21688.0; sharp polygon 21689.0)
+
+TRANSFORM  X = 210.0 - Xb,  Y = 110.0 - Yb,  rotation unchanged (180 degree turn, no mirror; board frame Xb grows to the left seen from the part side)
+  corner  Xb, Yb (envelope)        ->  KiCad X, Y          round trip
+  C01   (  -16.00,  -60.00)  ->  (  226.00,  170.00)   ok
+  C02   (   20.00,  -60.00)  ->  (  190.00,  170.00)   ok
+  C03   (   20.00,    0.00)  ->  (  190.00,  110.00)   ok
+  C04   (  147.00,    0.00)  ->  (   63.00,  110.00)   ok
+  C05   (  147.00,  -60.00)  ->  (   63.00,  170.00)   ok
+  C06   (  190.00,  -60.00)  ->  (   20.00,  170.00)   ok
+  C07   (  190.00,   22.00)  ->  (   20.00,   88.00)   ok
+  C08   (  174.00,   22.00)  ->  (   36.00,   88.00)   ok
+  C09   (  174.00,   39.50)  ->  (   36.00,   70.50)   ok
+  C10   (  190.00,   39.50)  ->  (   20.00,   70.50)   ok
+  C11   (  190.00,   81.75)  ->  (   20.00,   28.25)   ok
+  C12   (  138.60,   81.75)  ->  (   71.40,   28.25)   ok
+  C13   (  138.60,   89.75)  ->  (   71.40,   20.25)   ok
+  C14   (   35.40,   89.75)  ->  (  174.60,   20.25)   ok
+  C15   (   35.40,   81.75)  ->  (  174.60,   28.25)   ok
+  C16   (  -16.00,   81.75)  ->  (  226.00,   28.25)   ok
+  C17   (  -16.00,   24.00)  ->  (  226.00,   86.00)   ok
+  C18   (    2.60,   24.00)  ->  (  207.40,   86.00)   ok
+  C19   (    2.60,    0.50)  ->  (  207.40,  109.50)   ok
+  C20   (  -16.00,    0.50)  ->  (  226.00,  109.50)   ok
+  KiCad bounding box x 20.00..226.00, y 20.25..170.00 (all positive: True); signed area board -21687.0, KiCad -21687.0 (same sign = no mirror: True)
+  sense test: the PV leg (Xb -16..20, Yb < 0) must be at the RIGHT and BOTTOM in KiCad: leg corner (-16, -60) -> (226.0, 170.0), Pi-side leg corner (190, -60) -> (20.0, 170.0)
+  round trip failures: 0
+
+COVERAGE
+  intent refs 435; in the plan 435; missing from the floorplan 0 []; floorplan refs not in the intent 0 []; duplicates in the plan 0
+  DNP parts placed: 24 (C1211, C132, C133, C134, C136, D103, D104, D105, D106, D108, D109, JP103, JP104, JP302, JP322, JP401, JP431, R1229, R135, R136, R137, R139, R140, R151)
+  footprints: from the schematic netlist out/sch/whole/net.xml (intent has no footprint field); missing 0; schematic vs footprint audit (state/footprints.json) disagreements 11
+    C113: schematic Capacitor_SMD:C_1206_3216Metric, footprint audit Capacitor_SMD:C_0805_2012Metric
+    C1010: schematic Capacitor_SMD:C_0603_1608Metric, footprint audit Capacitor_SMD:C_0402_1005Metric
+    C1203: schematic Capacitor_SMD:C_0603_1608Metric, footprint audit Capacitor_SMD:C_0805_2012Metric
+    C1204: schematic Capacitor_SMD:C_0402_1005Metric, footprint audit Capacitor_SMD:C_0603_1608Metric
+    C1212: schematic Capacitor_SMD:C_0603_1608Metric, footprint audit Capacitor_SMD:C_1210_3225Metric
+    J1001: schematic Connector_Molex:Molex_Micro-Fit_3.0_43045-2000_2x10_P3.00mm_Horizontal, footprint audit Connector_Molex:Molex_Micro-Fit_3.0_43045-1400_2x07_P3.00mm_Horizontal
+    J1201: schematic Connector_JST:JST_VH_B2PS-VH_1x02_P3.96mm_Horizontal, footprint audit Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal
+    R101: schematic dome-a-local:R_Shunt_Vishay_WSL2512_0R001-0R0049, footprint audit dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069
+    R1002: schematic Resistor_SMD:R_0603_1608Metric, footprint audit Resistor_SMD:R_0402_1005Metric
+    R1003: schematic Resistor_SMD:R_0603_1608Metric, footprint audit Resistor_SMD:R_0402_1005Metric
+    U1201: schematic dome-a-local:Infineon_PG-TSDSO-14_EP2.65x4mm_ThermalVias, footprint audit copper-lcsc:VQFN-24_L4.0-W4.0-P0.50-BL-EP2.1
+  courtyards from F.CrtYd: 435; from the floorplan model (footprint has no courtyard): 0 []
+
+ORIGIN FIT (footprint pads turned by the plan rotation onto the floorplan pad centres): 423 of 435 parts within 0.05 mm; 7 flagged
+  R101 dome-a-local:R_Shunt_Vishay_WSL2512_0R001-0R0049: pad fit residual 0.485 mm at rot 270 over 2 pad numbers (best rotation 270 gives 0.485)
+  R317 dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069: pad fit residual 0.317 mm at rot 90 over 2 pad numbers (best rotation 90 gives 0.317)
+  R337 dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069: pad fit residual 0.317 mm at rot 90 over 2 pad numbers (best rotation 90 gives 0.317)
+  R423 dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069: pad fit residual 0.317 mm at rot 90 over 2 pad numbers (best rotation 90 gives 0.317)
+  R453 dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069: pad fit residual 0.317 mm at rot 90 over 2 pad numbers (best rotation 90 gives 0.317)
+  R1002 Resistor_SMD:R_0603_1608Metric: pad fit residual 0.315 mm at rot 0 over 2 pad numbers (best rotation 0 gives 0.315)
+  R1003 Resistor_SMD:R_0603_1608Metric: pad fit residual 0.315 mm at rot 0 over 2 pad numbers (best rotation 0 gives 0.315)
+  rotations taken from the pad fit (the module's rot field does not give the KiCad rotation for these footprints): 52
+    D103 Package_TO_SOT_SMD:TO-277A: module rot 270 -> KiCad rot 0 (pad fit 3.587 -> 0.000 mm over 3 pad numbers)
+    D104 Package_TO_SOT_SMD:TO-277A: module rot 180 -> KiCad rot 270 (pad fit 3.587 -> 0.000 mm over 3 pad numbers)
+    D106 dome-a-local:D_SOD-323_onsemi_477-02: module rot 270 -> KiCad rot 270 (pad fit 0.062 -> 0.062 mm over 2 pad numbers)
+    D107 Package_TO_SOT_SMD:TO-277A: module rot 180 -> KiCad rot 270 (pad fit 3.587 -> 0.000 mm over 3 pad numbers)
+    D109 dome-a-local:D_SOD-323_onsemi_477-02: module rot 90 -> KiCad rot 90 (pad fit 0.062 -> 0.062 mm over 2 pad numbers)
+    D207 Package_TO_SOT_SMD:TO-277A: module rot 270 -> KiCad rot 0 (pad fit 3.587 -> 0.000 mm over 3 pad numbers)
+    D1202 dome-a-local:D_SOD-323_onsemi_477-02: module rot 90 -> KiCad rot 90 (pad fit 0.062 -> 0.062 mm over 2 pad numbers)
+    D1205 dome-a-local:D_SOD-323_onsemi_477-02: module rot 0 -> KiCad rot 0 (pad fit 0.062 -> 0.062 mm over 2 pad numbers)
+    J201 Connector_Molex:Molex_Mini-Fit_Jr_5569-06A2_2x03_P4.20mm_Horizontal: module rot 180 -> KiCad rot 0 (pad fit 10.040 -> 0.000 mm over 6 pad numbers)
+    J401 Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal: module rot 0 -> KiCad rot 180 (pad fit 5.500 -> 0.000 mm over 2 pad numbers)
+    J431 Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal: module rot 0 -> KiCad rot 180 (pad fit 5.500 -> 0.000 mm over 2 pad numbers)
+    J1001 Connector_Molex:Molex_Micro-Fit_3.0_43045-2000_2x10_P3.00mm_Horizontal: module rot 90 -> KiCad rot 270 (pad fit 27.166 -> 0.000 mm over 20 pad numbers)
+    JP1001 Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical: module rot 0 -> KiCad rot 90 (pad fit 1.796 -> 0.000 mm over 2 pad numbers)
+    Q101 dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm: module rot 270 -> KiCad rot 180 (pad fit 5.000 -> 0.000 mm over 8 pad numbers)
+    Q102 dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm: module rot 90 -> KiCad rot 0 (pad fit 5.000 -> 0.000 mm over 8 pad numbers)
+    Q103 dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm: module rot 90 -> KiCad rot 0 (pad fit 5.000 -> 0.000 mm over 8 pad numbers)
+    Q104 dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm: module rot 270 -> KiCad rot 180 (pad fit 5.000 -> 0.000 mm over 8 pad numbers)
+    Q105 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 0 -> KiCad rot 180 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q108 dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm: module rot 270 -> KiCad rot 180 (pad fit 5.000 -> 0.000 mm over 8 pad numbers)
+    Q109 dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm: module rot 90 -> KiCad rot 0 (pad fit 5.000 -> 0.000 mm over 8 pad numbers)
+    Q110 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 90 -> KiCad rot 270 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q111 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 0 -> KiCad rot 180 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q112 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 90 -> KiCad rot 270 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q113 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 90 -> KiCad rot 270 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q114 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 270 -> KiCad rot 90 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q115 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 90 -> KiCad rot 270 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q116 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 0 -> KiCad rot 180 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q117 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 270 -> KiCad rot 90 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    Q201 dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm: module rot 90 -> KiCad rot 0 (pad fit 5.000 -> 0.000 mm over 8 pad numbers)
+    Q305 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 90 -> KiCad rot 0 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q306 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 90 -> KiCad rot 0 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q307 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 180 -> KiCad rot 90 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q308 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 0 -> KiCad rot 270 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q325 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 90 -> KiCad rot 0 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q326 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 90 -> KiCad rot 0 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q327 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 180 -> KiCad rot 90 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q328 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 0 -> KiCad rot 270 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q403 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 90 -> KiCad rot 0 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q404 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 90 -> KiCad rot 0 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q405 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 180 -> KiCad rot 90 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q408 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 0 -> KiCad rot 270 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q433 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 90 -> KiCad rot 0 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q434 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 90 -> KiCad rot 0 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q435 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 180 -> KiCad rot 90 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q438 copper-lcsc:DFN-5_L6.1-W5.1-P1.27-BL: module rot 0 -> KiCad rot 270 (pad fit 4.243 -> 0.000 mm over 5 pad numbers)
+    Q1001 copper-lcsc:TDSON-8_L5.1-W5.9-LS6.2-P1.20-BL-EP: module rot 180 -> KiCad rot 90 (pad fit 5.022 -> 0.000 mm over 8 pad numbers)
+    Q1701 copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR: module rot 90 -> KiCad rot 270 (pad fit 2.800 -> 0.000 mm over 3 pad numbers)
+    U101 copper-lcsc:TQFN-36_L6.0-W5.0-P0.50-BL-EP-1: module rot 270 -> KiCad rot 180 (pad fit 4.912 -> 0.000 mm over 37 pad numbers)
+    U102 copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR: module rot 0 -> KiCad rot 180 (pad fit 3.133 -> 0.000 mm over 8 pad numbers)
+    U104 copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR: module rot 0 -> KiCad rot 180 (pad fit 3.133 -> 0.000 mm over 8 pad numbers)
+    U1001 copper-lcsc:VQFN-10_L3.0-W3.0-P0.50-TPS56838RPAR: module rot 0 -> KiCad rot 270 (pad fit 2.825 -> 0.081 mm over 10 pad numbers)
+    U1401 copper-lcsc:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR: module rot 0 -> KiCad rot 180 (pad fit 3.302 -> 0.000 mm over 6 pad numbers)
+
+OUTLINE / KEEP-OUTS (courtyards, KiCad frame; outline with the envelope's 1.0 mm corner cuts)
+  parts with a courtyard outside the outline: 0 []
+  hard keep-outs: 8 posts (7.0 mm circles), 3 fiducials (3.0 mm radius), 3 wall-port bodies: ['ref_mc4neg_mc4_nut', 'ref_mc4pos_mc4_nut', 'ref_button_btn_body']
+  height zones (13, envelope): parts too tall under them: 0 []
+  body to edge under 1.0 mm (19.3; edge connectors meet the edge by design): 0: 
+
+COURTYARD OVERLAPS (same side, KiCad footprint courtyards)
+  before local moves: 34 pairs
+    C113 / U101  0.00 x 2.30 mm
+    C134 / TP111  2.96 x 0.22 mm
+    C308 / U304  2.86 x 0.10 mm
+    C328 / U324  2.86 x 0.10 mm
+    C412 / U407  2.86 x 0.10 mm
+    C442 / U437  2.86 x 0.10 mm
+    C1001 / R1002  1.82 x 0.26 mm
+    C1012 / R1002  1.82 x 0.24 mm
+    C1201 / U1201  2.96 x 0.03 mm
+    C1203 / D1202  1.19 x 0.08 mm
+    C1209 / TP1202  1.73 x 0.25 mm
+    C1212 / D1205  0.08 x 0.79 mm
+    D207 / TP203  5.30 x 0.25 mm
+    D1201 / U1201  3.50 x 0.10 mm
+    D1205 / R1208  0.08 x 1.07 mm
+    J1201 / TP1202  0.15 x 3.45 mm
+    L1001 / TP1001  3.07 x 0.05 mm
+    Q110 / Q115  3.40 x 0.14 mm
+    Q111 / Q116  0.14 x 3.40 mm
+    Q112 / Q113  3.40 x 0.14 mm
+    Q112 / R179  2.35 x 0.07 mm
+    Q114 / Q117  3.40 x 0.14 mm
+    Q117 / R179  0.60 x 0.07 mm
+    R137 / TP111  2.96 x 0.22 mm
+    R183 / TP111  0.04 x 0.29 mm
+    R1001 / R1002  0.59 x 0.26 mm
+    R1001 / R1003  0.55 x 0.94 mm
+    R1002 / R1004  0.59 x 0.26 mm
+    R1002 / R1020  0.55 x 0.94 mm
+    R1003 / R1005  1.86 x 0.26 mm
+    R1003 / R1020  0.59 x 0.26 mm
+    R1003 / U1001  0.04 x 1.19 mm
+    TP1201 / TP1202  0.25 x 2.50 mm
+    TP1202 / TP1205  0.25 x 0.85 mm
+  local moves made: 27
+    C113 moved (+0.05, +0.00) mm in KiCad (charger) to clear U101 (overlap was 0.00 x 2.30 mm)
+    U304 moved (+0.00, -0.10) mm in KiCad (isoA1) to clear C308 (overlap was 2.86 x 0.10 mm)
+    U324 moved (+0.00, -0.10) mm in KiCad (isoA2) to clear C328 (overlap was 2.86 x 0.10 mm)
+    U407 moved (+0.00, -0.10) mm in KiCad (isoP1) to clear C412 (overlap was 2.86 x 0.10 mm)
+    U437 moved (+0.00, -0.10) mm in KiCad (isoP2) to clear C442 (overlap was 2.86 x 0.10 mm)
+    R1002 moved (+0.00, -0.30) mm in KiCad (pi) to clear C1001 (overlap was 1.82 x 0.26 mm)
+    D1202 moved (+0.00, +0.10) mm in KiCad (switch) to clear C1203 (overlap was 1.19 x 0.08 mm)
+    D1205 moved (-0.10, +0.00) mm in KiCad (switch) to clear C1212 (overlap was 0.08 x 0.79 mm)
+    Q115 moved (+0.00, +0.15) mm in KiCad (charger) to clear Q110 (overlap was 3.40 x 0.14 mm)
+    Q116 moved (-0.15, +0.00) mm in KiCad (charger) to clear Q111 (overlap was 0.14 x 3.40 mm)
+    Q113 moved (+0.00, +0.15) mm in KiCad (charger) to clear Q112 (overlap was 3.40 x 0.14 mm)
+    Q117 moved (+0.00, -0.15) mm in KiCad (charger) to clear Q114 (overlap was 3.40 x 0.14 mm)
+    R179 moved (-0.65, +0.00) mm in KiCad (charger) to clear Q117 (overlap was 0.60 x 0.07 mm)
+    R183 moved (+0.00, -0.30) mm in KiCad (charger) to clear TP111 (overlap was 0.04 x 0.29 mm)
+    R1001 moved (+0.60, +0.00) mm in KiCad (pi) to clear R1002 (overlap was 0.59 x 0.26 mm)
+    R1002 moved (+0.00, -0.90) mm in KiCad (pi) to clear R1020 (overlap was 0.55 x 0.94 mm)
+    R1003 moved (+0.00, -0.30) mm in KiCad (pi) to clear R1005 (overlap was 1.86 x 0.26 mm)
+    R1003 moved (-0.05, +0.00) mm in KiCad (pi) to clear U1001 (overlap was 0.04 x 1.19 mm)
+    C1012 moved (+0.00, +0.95) mm in KiCad (pi) to clear R1002 (overlap was 1.82 x 0.92 mm)
+    R1003 moved (+0.00, -0.90) mm in KiCad (pi) to clear R1001 (overlap was 1.20 x 0.90 mm)
+    TP111 moved (+0.00, +0.25) mm in KiCad (charger) to clear C134 (overlap was 2.96 x 0.22 mm)
+    U1201 moved (+0.00, -0.05) mm in KiCad (switch) to clear C1201 (overlap was 2.96 x 0.03 mm)
+    TP1202 moved (+0.00, +0.25) mm in KiCad (conn_starlink) to clear C1209 (overlap was 1.73 x 0.25 mm)
+    TP203 moved (+0.00, -0.25) mm in KiCad (pv) to clear D207 (overlap was 5.30 x 0.25 mm)
+    U1201 moved (+0.00, -0.05) mm in KiCad (switch) to clear D1201 (overlap was 3.50 x 0.10 mm)
+    TP1202 moved (+0.15, +0.00) mm in KiCad (conn_starlink) to clear J1201 (overlap was 0.15 x 3.45 mm)
+    TP1001 moved (+0.00, -0.05) mm in KiCad (pi) to clear L1001 (overlap was 3.07 x 0.05 mm)
+  hand moves: 3
+    R179 moved (+0.00, -0.10) mm by hand: clears ['Q112']; Q112's KiCad courtyard (copper-lcsc TO-236AB, 4.0 mm) is 0.07 mm deeper than the floorplan model; 0.10 mm toward the ts2 strip, which has 0.5 mm free; courtyard inside its block box: False
+    TP1201 moved (+0.45, +0.00) mm by hand: clears ['TP1202']; TP1202's schematic footprint TestPoint_2Pads_Pitch5.08mm (courtyard 8.68 mm) is 0.40 mm wider than the room between J1201 and TP1201 in the floorplan; 0.45 mm toward J401 into the free gap between the Starlink and dock R header groups (0.57 mm left to J401's courtyard); courtyard inside its block box: False
+    TP1205 moved (+0.45, +0.00) mm by hand: clears ['TP1202']; as TP1201 (same column, same reason); courtyard inside its block box: False
+  remaining: 0 pairs
+  moved parts whose KiCad courtyard reaches past their block box after the move: 8 ['D1202', 'D1205', 'R179', 'TP203', 'TP1001', 'TP1201', 'TP1205', 'U1201'] (automatic moves never take a part out of its box, so those reached past it with the KiCad courtyard before the move; R179 / TP1201 / TP1205 are the hand moves above)
+  footprint changed after the floorplan (pad fit residual > 0.05 mm, origin centred on the old pads): R101 dome-a-local, R317 dome-a-local, R337 dome-a-local, R423 dome-a-local, R453 dome-a-local, R1002 Resistor_SMD, R1003 Resistor_SMD
+
+HANDOFF_V18 OPEN ITEMS (measured on the floorplan pad model; moved parts shifted with their moves)
+  1. D205 to Q201 (handoff M1 / named FAIL 1: GND pad was 8.12 mm from Q201's source; 5.0 mm asked; round 34 split: both pads <= 2.57 mm):
+     GND: 2.57 mm pad edge to pad edge  MEETS 5.0
+     PV_NEG: 2.57 mm pad edge to pad edge  MEETS 5.0
+     -> MET by the plan
+  2. Pin clamps D110 / D111 / D112 to U101 (handoff M2: 3.0 mm asked; coordinator ruling 6 mm, PENDING OWNER SIGNATURE):
+     D110: 3.21 mm (D110.1-U101.33 CHG_VACP)  3.0 mm: NOT MET, 6.0 mm: MET
+     D111: 5.76 mm (D111.1-U101.30 CHG_ACP)  3.0 mm: NOT MET, 6.0 mm: MET
+     D112: 5.41 mm (D112.1-U101.29 CHG_ACN)  3.0 mm: NOT MET, 6.0 mm: MET
+  3. The 5 open checker V11 rows on V19 (out/V19_D89.75_check.txt, 43 PASS / 5 FAIL), status under this plan:
+     corridors   FAIL in V19. Routing item (lane lengths of the floorplan's grid router: R_PI_3V3_switch, L_conn_pi_bar, R_CHG_REGN_chgpin, L_switch_adc). Not changed by the plan; routed in KiCad.
+     flow        FAIL in V19. Routing item (Pi feed copper losses 0.88..1.08 W vs 0.78 / 0.91 W budgets, bottom feed pinched by battery header pins). Not changed by the plan; needs a wider / second feed when routing.
+     shared nets FAIL in V19. Routing item (CHG_VABS, CHG_TS2_LEAD without a drawn lane; critic F8 found 0.1 mm paths). Not changed by the plan.
+     delta rules FAIL in V19. PLACEMENT item: R112 6.38 / TP109 8.66 / TP108 8.02 mm from U101 pins 12 / 10 / 9 (6.0 mm). The plan keeps the floorplan positions: STILL OPEN (owner: lift the 6 mm limit for test pads or allow bottom-side test pads).
+     part links  FAIL in V19. PLACEMENT item (76 lines: gate drive R132 / R134 / R133, LM74800 DGATE, test pads far from nets, R127 REGN): the plan keeps the floorplan positions: STILL OPEN (owner ruling on M1 gate drive / space decisions M2-M4).
+  Other handoff items not closed by the plan: enclosure acceptance (envelope v6 is built for this layout hash: see the header); owner signatures on the scoped D-054 rule and the 6 mm clamp distance; F3 test pads; independent pcb-critic on V19 / the plan.
+
+SUMMARY: 435 refs placed (435 intent), 0 overlap pairs left (34 before moves), 0 parts outside the outline, 0 keep-out hits, 7 origin-fit flags
+wrote state/placement_plan.json (sha256 aaf525f6556c2358f33122887f388188958e0ee9654497b14ed82b82136bae72)
