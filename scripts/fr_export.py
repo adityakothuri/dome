@@ -13,7 +13,15 @@ The board file itself is never written. KiCad DRC judges the imported result.
 """
 import re, sys, pcbnew
 board, out = sys.argv[1], sys.argv[2]
+# D-092 (10 Dec): --simple = the owner's simple DSN rules: rule areas left out (the D-088 U101 area and keep-outs
+# showed up as false conflicts), PV 0.6 mm to PV and 1.0 mm to every other class, all other nets 0.16 mm.
+SIMPLE = "--simple" in sys.argv
 b = pcbnew.LoadBoard(board)
+if SIMPLE:
+    ra = [z for z in b.Zones() if z.GetIsRuleArea()]
+    for z in ra:
+        b.Remove(z)
+    print("rule areas left out:", len(ra))
 IN1 = pcbnew.In1_Cu
 n = 0
 for z in list(b.Zones()):
@@ -56,6 +64,8 @@ RULES = {"PV": (300, 600), "Power": (400, 160), "Gate": (300, 160), "Sig": (200,
 # D-090a (10 Dec): signal classes and GND stitching use the 0.6 / 0.3 via; PV and Power keep 0.85 / 0.3 (D-031).
 VIA = {"PV": 850, "Power": 850, "Gate": 600, "Sig": 600, "Gnd": 600, "GateP": 850}
 CLASS_CLASS = [("PV", "Sig", 1000), ("PV", "Gnd", 160)]
+if SIMPLE:
+    CLASS_CLASS = [("PV", c, 1000) for c in ("Power", "Gate", "Sig", "Gnd", "GateP")]
 t = open(out).read()
 # Freerouting 1.9 routes OTHER nets straight through a (plane ...) on a signal layer (second run, 10 Dec: 82 nets cut
 # into power pours). Every F.Cu / In2.Cu / B.Cu plane is therefore also written as a keepout of the same polygon:

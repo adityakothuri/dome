@@ -1033,3 +1033,11 @@ Evidence: `out/routing/s17/s17_final.json`: **0 errors, parity 0, 129 unconnecte
 NOT done: 129 links; TI M2 / M3 / L1 part grouping (no legal spot); teardrops; acute-bend cleanup. Not orderable.
 Requirements: none marked passing.
 Next: KiCad GUI, one instance, Copper closed, interactive router block by block, then kicad-cli DRC --schematic-parity after each block: (1) U101 charger 22 (ACN / ACP / VACP / ACUV / ACOV / FB / TS / ILIM / SRN / SDA / CE / REGN / DRV_SUP / BST_A / CHG_BUS / VABS; the pin field is boxed in, so nudge C113-C115 / C129 / C130 / R117 / R181 by 0.5-1 mm where needed); (2) pack / dock enables and gates 39; (3) GND 24 with 0.6 / 0.3 dog-bone vias; (4) TS comparators 12; (5) Pi supply 12; (6) OVP 7; (7) other 8 (BAT_BANK 2, HUB_INP 2, HUB_INN, PV_POS, BTN_LED, ICHG_A_EN); (8) Starlink 3; (9) U502 Kelvin taps A1_SNS_P / P1_SNS_N; then teardrops in the GUI, re-DRC to 0 / 0 / 0 and fab_export.
+
+## Iteration: routing session 6, D-092 (10 Dec 2026)
+Target: re-spread the congested blocks' passives by script, then one simple-rule Freerouting pass + merge_guarded + one route_guarded pass (orchestrator, D-084). DFM-006, DFM-007, PLC-005.
+Changed (checkpoint `20261210-142546-pre-D092-respread-20261210`): `scripts/d092_respread.py` moved 31 passives (U101 2, pack / dock 5, TS 13, Pi 5, OVP 2, U502 4; each move in DECISIONS D-092 b), re-locked; `fr_export.py --simple` (rule areas out, PV 0.6 / 1.0, rest 0.16); Freerouting 1.9 (run 1 cut at 90 min with no session, run 2 -mp 12, 27 min); merge_guarded 22 nets; route_guarded 25 links. Details: routing_report "Session 6".
+Evidence: `out/routing/s18/s18_final.json`: **0 errors, parity 0, 137 unconnected** (129 at the start); Copper verify agrees; F.Cu and In1 renders looked at (In1 whole).
+NOT done: 137 links; TI M2 / M3 / L1 (U101 field measured full, D-092 c); teardrops. Not orderable.
+Requirements: none marked passing.
+Next: KiCad GUI, one instance, Copper closed: interactive router block by block with kicad-cli DRC --schematic-parity after each: (1) GND 34 dog-bones (0.6 / 0.3), (2) pack / dock 30, (3) U101 15, (4) TS 9, Pi 9, U502 6, OVP 5, (5) the rest; then teardrops in the GUI, DRC 0 / 0 / 0, fab_export. To meet TI M2 / M3 / L1, a power pour or FET has to give room next to U101 pins 10 / 34 / 35.

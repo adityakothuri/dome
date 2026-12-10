@@ -143,3 +143,13 @@ Evidence: `out/routing/s17/s17_final.json` (kicad-cli, --refill-zones, --schemat
 - TI M2 / M3 / L1 part moves: not done (no legal spot, D-091 d).
 
 Open (129) per block: pack / dock enables and gates 39; GND pads 24; U101 charger 22 (ACN, ACP, VACP, ACUV, ACOV, FB, TS-side, ILIM, SRN, SDA, CE, REGN, DRV_SUP, BST_A, CHG_BUS, VABS); TS comparators 12; Pi supply 12; OVP 7; Starlink 3; U502 Kelvin taps 2 (A1_SNS_P, P1_SNS_N); other 8 (BAT_BANK 2, HUB_INP 2, HUB_INN, PV_POS, BTN_LED, ICHG_A_EN). The scripted routers are exhausted on this placement: what is left needs KiCad's interactive router (push and shove) or moving passives in the U101 pin field.
+
+# Session 6 (10 Dec 2026, D-092): scripted re-spread + simple-rule Freerouting, 129 -> 137 unconnected, 0 DRC errors, parity 0
+
+Evidence: `out/routing/s18/s18_final.json` (kicad-cli, --refill-zones, --schematic-parity): **0 errors, parity 0, 137 unconnected**; warnings silk 237, isolated_copper 3, lib_footprint_mismatch 1. Copper verify(drc) agrees (0 / 137 / 0). Renders F.Cu and In1 looked at: In1 one whole GND plane.
+- Re-spread (`scripts/d092_respread.py`, moves `s18/d092_moves.json`, list in DECISIONS D-092 b): 31 parts moved (U101 2, pack / dock 5, TS 13, Pi 5, OVP 2, U502 4), 188 items ripped, DRC after the move 0 errors / 193 unconnected (`s18_respread.json`). The U101 field is full: nothing there can move at 0.5 mm gaps without evicting a decoupling part (D-092 c); TI M2 / M3 / L1 still open.
+- Freerouting 1.9.0 on the simple-rule DSN (`fr_d092.dsn`, rule areas out, PV 0.6 / 1.0, rest 0.16): run 1 (-mp 40) cut at 90 min with no session; run 2 (-mp 12) 26.9 min, 483 tracks / 30 vias. `merge_guarded` kept 22 nets (193 -> 161, `merge_d092.jsonl`).
+- One guarded route_astar pass (`jobs_d092.json`, 124 jobs): 25 kept, 92 no path, 7 rejected (161 -> 135, `guard_d092.jsonl`). Dangling clean-up: 137.
+- Teardrops not applied (count not 0).
+
+Open (137) per block: pack / dock enables and gates 30; GND pads 34; U101 charger 15 (ACN, ACP, VACP, ACUV, ACOV, FB, ILIM, SRN, SDA / SCL, CE, BST_A, DRV_SUP, TS); TS comparators 9; Pi supply 9; OVP 5; U502 6; other / track-end links 29 (switch 3, chgpin 2, adc 1 and stubs). Net effect of the session: TS / Pi / OVP blocks routed more nets (22 Freerouting nets kept), but the ripped GND dog-bones and pack / dock feeds were not all recovered, so the total rose by 8. The scripted path is exhausted; what is left needs KiCad's interactive router (push and shove) block by block, or moving power pours / FETs to make room at U101.
