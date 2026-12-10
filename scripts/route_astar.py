@@ -29,6 +29,10 @@ PV_NETS = {"CHG_ACN", "CHG_ACP", "CHG_BTST1", "CHG_BTST1_C", "CHG_HIDRV1", "CHG_
 PV_IN_GROUP = {"PV_CONN_P", "PV_POS", "CHG_VIN", "CHG_ACP", "CHG_ACN", "CHG_VACP", "CHG_VIN_DAMP"}
 PV_SW1_GROUP = {"CHG_SW1", "CHG_BTST1", "CHG_BTST1_C", "CHG_HIDRV1", "CHG_Q101_G", "CHG_SNB1"}
 PV_MINUS = {"PV_NEG", "PV_Q_D"}
+# D-088: inside rule area U101_FANOUT the charger's own nets keep only 0.15 mm between them (scripts/d088_rule.py).
+D088_NETS = {"CHG_BTST1", "CHG_BTST1_C", "CHG_BTST2", "CHG_BTST2_C", "CHG_HIDRV1", "CHG_HIDRV2", "CHG_LODRV1",
+             "CHG_LODRV2", "CHG_Q101_G", "CHG_Q102_G", "CHG_Q103_G", "CHG_Q104_G", "CHG_SW1", "CHG_SW2", "CHG_REGN",
+             "CHG_DRV_SUP", "CHG_ACN", "CHG_ACP", "CHG_VACP", "CHG_VIN"}
 CLASS = {}   # short net name -> KiCad net class name(s), filled by Router()
 
 
@@ -71,6 +75,10 @@ class Router:
             CLASS[short(str(nm))] = ni.GetNetClassName()
         self.layer_ids = {self.b.GetLayerName(l): l for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)}
         self.added = []
+        self.fanout = None
+        for z in self.b.Zones():
+            if z.GetIsRuleArea() and z.GetZoneName() == "U101_FANOUT":
+                self.fanout = z
         self.max_nodes = 3_000_000
         self.kelvin_pts = set()
         for t in self.b.GetTracks():
@@ -173,6 +181,20 @@ class Router:
         self.raster(inside, shr, ox, oy)
         mask |= ~inside
 
+    def core_mask(self, shape, ox, oy, half):
+        """D-088: cells where an item of half-size `half` lies wholly inside U101_FANOUT, eroded by one cell so a
+        segment leaving a core cell ends inside the area too (the area is convex)."""
+        m = np.zeros(shape, bool)
+        if self.fanout is None:
+            return m
+        ps = pcbnew.SHAPE_POLY_SET(self.fanout.Outline())
+        ps.Deflate(int((half + SAFE) * NM), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 5000)
+        self.raster(m, ps, ox, oy)
+        c = m.copy()
+        c[1:, :] &= m[:-1, :]; c[:-1, :] &= m[1:, :]; c[:, 1:] &= m[:, :-1]; c[:, :-1] &= m[:, 1:]
+        c[0, :] = c[-1, :] = c[:, 0] = c[:, -1] = False
+        return c
+
     # ---- routing --------------------------------------------------------------------------------
     def pad(self, spec):
         ref, num = spec.split(".")
@@ -185,6 +207,10 @@ class Router:
         W = int((box[2] - box[0]) / G) + 1
         H = int((box[3] - box[1]) / G) + 1
         masks, vmask = {}, np.zeros((H, W), bool)
+        d088 = short(net) in D088_NETS and self.fanout is not None
+        tcore = self.core_mask((H, W), ox, oy, w / 2) if d088 else None
+        vcore = self.core_mask((H, W), ox, oy, vd / 2) if d088 else None
+        self.last_core = tcore
         for L in ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]:
             lid = self.layer_ids[L]
             mk = np.zeros((H, W), bool)
@@ -215,6 +241,19 @@ class Router:
                     c = 0.15
                 else:
                     c = (0.15 if (kel and kind != "pad") else 0.05) if same else clr(net, n2, ref)
+                if d088 and not same and short(n2) in D088_NETS and kind != "zone" or \
+                        (d088 and not same and kind == "zone" and short(n2) in D088_NETS):
+                    # D-088: relaxed (0.15) only where the new copper lies wholly inside U101_FANOUT
+                    for (dst, half, core) in ((mk, w / 2, tcore), (vm, vd / 2, vcore)):
+                        a1 = np.zeros((H, W), bool); a2 = np.zeros((H, W), bool)
+                        ps = self.poly_of(item, kind, lid, half + c + SAFE)
+                        if ps is not None:
+                            self.raster(a1, ps, ox, oy)
+                        ps = self.poly_of(item, kind, lid, half + 0.15 + SAFE)
+                        if ps is not None:
+                            self.raster(a2, ps, ox, oy)
+                        dst |= (a1 & ~core) | (a2 & core)
+                    continue
                 ps = self.poly_of(item, kind, lid, w / 2 + c + SAFE)
                 if ps is not None:
                     self.raster(mk, ps, ox, oy)
@@ -382,11 +421,20 @@ class Router:
         segs.append(run)
         added = []
         length = 0.0
+        core = getattr(self, "last_core", None)
+        def inz(p):
+            if core is None:
+                return False
+            i, j = int(round((p[2] - oy) / G)), int(round((p[1] - ox) / G))
+            return 0 <= i < core.shape[0] and 0 <= j < core.shape[1] and bool(core[i, j])
         for run in segs:
-            # collapse collinear points
+            # collapse collinear points (never across a D-088 core boundary: segments stay wholly in or out)
             simp = [run[0]]
             for k in range(1, len(run) - 1):
                 a, b2, c = simp[-1], run[k], run[k + 1]
+                if inz(a) != inz(b2) or inz(b2) != inz(c):
+                    simp.append(b2)
+                    continue
                 if abs((b2[1] - a[1]) * (c[2] - a[2]) - (b2[2] - a[2]) * (c[1] - a[1])) > 1e-9:
                     simp.append(b2)
             if len(run) > 1:
@@ -421,7 +469,13 @@ class Router:
 
 
 def main():
+    global G
     path, jobs_path = sys.argv[1], sys.argv[2]
+    global SAFE
+    if "--safe" in sys.argv:
+        SAFE = float(sys.argv[sys.argv.index("--safe") + 1])
+    if "--grid" in sys.argv:
+        G = float(sys.argv[sys.argv.index("--grid") + 1])
     write = "--write" in sys.argv
     r = Router(path)
     jobs = json.load(open(jobs_path))
