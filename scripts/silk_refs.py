@@ -1,7 +1,7 @@
 """Move reference designators off pads, other silk and the board edge (kipython). Placement untouched.
 Use: kipython scripts/silk_refs.py BOARD DRC.json [--write]
 Only the references KiCad's DRC names in a silk_* violation are touched. For each: try spots on a 0.25 mm spiral
-around the part (up to 4.5 mm out), text at 0 and 90 degrees, at the present size, then at the JLC minimum
+around the part (up to 4.5 mm out; 7 mm for parts that keep a visible reference), text at 0 and 90 degrees, at the present size, then at the JLC minimum
 (0.8 mm height / 0.15 mm stroke, the project's silkscreen text rule). First spot clear of every exposed pad
 (+0.2 mm), every silk line / text (+0.15 mm) and 0.6 mm inside the board edge wins (closest to the part first).
 If none: the reference is hidden ONLY for plain resistors / capacitors / jumpers (R, C, JP); connectors, test
@@ -23,7 +23,7 @@ print("references in silk violations:", len(bad))
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 edge = b.GetBoardEdgesBoundingBox()
 outline = pcbnew.SHAPE_POLY_SET()
-b.GetBoardPolygonOutlines(outline)
+b.GetBoardPolygonOutlines(outline, False)
 
 def box(bb, m=0.0):
     return (bb.GetX() / NM - m, bb.GetY() / NM - m, (bb.GetX() + bb.GetWidth()) / NM + m, (bb.GetY() + bb.GetHeight()) / NM + m)
@@ -67,6 +67,8 @@ def inside(rect):
     return True
 
 spiral = sorted({(i * 0.25, j * 0.25) for i in range(-18, 19) for j in range(-18, 19)}, key=lambda p: math.hypot(*p))
+# parts that must keep a visible reference get a wider search (up to 7 mm) before giving up
+spiral_wide = sorted({(i * 0.25, j * 0.25) for i in range(-28, 29) for j in range(-28, 29)}, key=lambda p: math.hypot(*p))
 KEEP_VISIBLE = re.compile(r"^(J|TP|D|LED|F|U|Q|L|SW|BT|Y|K|H|FID)\d")
 moved, shrunk, hidden, stuck = [], [], [], []
 for ref in sorted(bad):
@@ -78,8 +80,11 @@ for ref in sorted(bad):
     h0, w0, t0 = r.GetTextHeight(), r.GetTextWidth(), r.GetTextThickness()
     a0, p0 = r.GetTextAngle(), r.GetPosition()
     done = False
-    for scale in (1.0, None):
-        if scale is None:
+    keep = bool(KEEP_VISIBLE.match(ref))
+    for scale in (1.0, None, "wide"):
+        if scale == "wide" and not keep:
+            continue
+        if scale is None or scale == "wide":
             if h0 <= 0.8 * NM + 1:
                 continue
             r.SetTextHeight(int(0.8 * NM)); r.SetTextWidth(int(0.8 * NM)); r.SetTextThickness(int(0.15 * NM))
@@ -89,7 +94,7 @@ for ref in sorted(bad):
             bx = box(r.GetBoundingBox())
             hw, hh = (bx[2] - bx[0]) / 2 + 0.15, (bx[3] - bx[1]) / 2 + 0.15
             ox, oy = (bx[0] + bx[2]) / 2 - cx, (bx[1] + bx[3]) / 2 - cy
-            for dx, dy in spiral:
+            for dx, dy in (spiral_wide if scale == "wide" else spiral):
                 x, y = cx + dx + ox, cy + dy + oy
                 rect = (x - hw, y - hh, x + hw, y + hh)
                 if hits(rect, pads) or hits(rect, silk) or hits(rect, [(v, k) for k, v in texts.items()]):
@@ -98,7 +103,7 @@ for ref in sorted(bad):
                     continue
                 r.SetPosition(pcbnew.VECTOR2I(int((cx + dx) * NM), int((cy + dy) * NM)))
                 texts[ref] = rect
-                (moved if scale else shrunk).append(ref)
+                (moved if scale == 1.0 else shrunk).append(ref)
                 done = True
                 break
             if done:
