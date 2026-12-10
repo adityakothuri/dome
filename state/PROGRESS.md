@@ -1041,3 +1041,11 @@ Evidence: `out/routing/s18/s18_final.json`: **0 errors, parity 0, 137 unconnecte
 NOT done: 137 links; TI M2 / M3 / L1 (U101 field measured full, D-092 c); teardrops. Not orderable.
 Requirements: none marked passing.
 Next: KiCad GUI, one instance, Copper closed: interactive router block by block with kicad-cli DRC --schematic-parity after each: (1) GND 34 dog-bones (0.6 / 0.3), (2) pack / dock 30, (3) U101 15, (4) TS 9, Pi 9, U502 6, OVP 5, (5) the rest; then teardrops in the GUI, DRC 0 / 0 / 0, fab_export. To meet TI M2 / M3 / L1, a power pour or FET has to give room next to U101 pins 10 / 34 / 35.
+
+## Iteration: routing session 7, D-093 via-in-pad (10 Dec 2026)
+Target: close the 137 open links with via-in-pad (owner's strategy; orchestrator, D-084). DFM-006, DFM-007, PLC-005.
+Changed (checkpoint `20261210-172303-pre-D093-via-in-pad-20261210`): D-093a via-in-pad 0.4 / 0.2 (JLC POFV) for signals and GND: .kicad_pro minimums + DRU rule; `route_astar.py` in-pad modes; `d093_inpad.py` driver; `d093_audit.py`; 2 guarded passes, 21 links kept (10 in-pad vias); 3 hole-to-hole pairs fixed; ORDER_NOTES POFV line (fee on 4 layers NOT ON FILE). Details: DECISIONS D-093, routing_report "Session 7".
+Evidence: `out/routing/s19/s19_final.json`: **0 errors, parity 0, 116 unconnected**; Copper verify agrees; audit 10 / 10; F.Cu / In2 / B.Cu render looked at.
+NOT done: 116 links; teardrops; TI M2 / M3 / L1. Not orderable.
+Requirements: none marked passing.
+Next: the scripted path is exhausted again (in-pad vias are blocked by other nets' In2 / B.Cu copper under the pads). KiCad GUI, one instance, Copper closed, interactive router with push-and-shove (it can move the blocking In2 / B.Cu tracks, which the scripts cannot): GND 24 first (now with 0.4 / 0.2 in-pad vias allowed, D-093a), then U101 18, Pi 10, dock L / R 14, packs 13, OVP 7, the rest; kicad-cli DRC --schematic-parity after each block; then teardrops, fab_export. Before paying: read the 4-layer POFV fee and availability off the JLC quote.

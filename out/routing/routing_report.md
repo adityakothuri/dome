@@ -153,3 +153,14 @@ Evidence: `out/routing/s18/s18_final.json` (kicad-cli, --refill-zones, --schemat
 - Teardrops not applied (count not 0).
 
 Open (137) per block: pack / dock enables and gates 30; GND pads 34; U101 charger 15 (ACN, ACP, VACP, ACUV, ACOV, FB, ILIM, SRN, SDA / SCL, CE, BST_A, DRV_SUP, TS); TS comparators 9; Pi supply 9; OVP 5; U502 6; other / track-end links 29 (switch 3, chgpin 2, adc 1 and stubs). Net effect of the session: TS / Pi / OVP blocks routed more nets (22 Freerouting nets kept), but the ripped GND dog-bones and pack / dock feeds were not all recovered, so the total rose by 8. The scripted path is exhausted; what is left needs KiCad's interactive router (push and shove) block by block, or moving power pours / FETs to make room at U101.
+
+# Session 7 (10 Dec 2026, D-093): via-in-pad (POFV) 0.4 / 0.2, 137 -> 116 unconnected, 0 DRC errors, parity 0
+
+Evidence: `out/routing/s19/s19_final.json` (kicad-cli 10.0.7, --refill-zones, --schematic-parity): **0 errors, parity 0, 116 unconnected**; warnings silk 237, isolated_copper 3 (unchanged), lib_footprint_mismatch 1; no hole-to-hole, no dangling. Copper verify(drc) agrees (0 / 116 / 0). Render F.Cu + In2 + B.Cu looked at (`kicad/dome-a-core/copper-out/render/pcb-top.png`). Checkpoint `20261210-172303-pre-D093-via-in-pad-20261210`.
+- Rule (D-093a): via-in-pad 0.4 / 0.2 for signal nets and GND only, inside a courtyard (DRU) and at an SMD pad centre (`scripts/d093_audit.py`: 10 vias, 0 failures, `s19/d093_audit.json`). Board minimums via 0.4 / drill 0.2 / ring 0.1; other vias keep 0.6 / 0.3 and power 0.85 / 0.3.
+- Script: `scripts/d093_inpad.py` (driver, guarded by kicad-cli DRC per attempt) + `scripts/route_astar.py` extended (`inpad`, `gnd_inpad`, `inpad_ok`). Two passes, GND first then by block: pass 1 137 -> 120, pass 2 120 -> 116. 21 links kept, 10 with in-pad vias. Log `s19/d093.jsonl`, console `s19/d093.out`.
+- In-pad blockers (272 failed in-pad attempts): another net's copper under the pad on In2 / B.Cu 117, A* no path between the ends 76, the far end a track stub or ineligible 64, pads too small / fine-pitch IC pins 14, DRC reject 1. B.Cu is not empty where the open links are.
+- Clean-up: `clean_dangling.py` went 116 -> 118 and was reverted; 3 new hole-to-hole pairs fixed by guarded edits (D-093 e).
+- Teardrops not applied (count not 0).
+
+Open (116) per block: GND 24; Pi supply 10; U101 charger input 8 (ACN, ACP, VACP, ACUV, ACOV) + output 5 (CE, FB, SCL, SDA, TS) + bridge 1 (DRV_SUP) + REGN 3 + VABS 1; dock L 8; OVP 7; pack A1 7; dock R 6; pack A2 6; TS 4 (TS1, TS1_COLDF, TS_COLDF, TS_HOT); bank monitor 2; Starlink 2; global feeds and enables 20 (A2_CHG_EN 4, BAT_BANK 3, CHG_BUS 3, A1_CHG_IN 2, A1_CHG_EN 2, PK_A1, PV_POS, P1_NTC_ADC, BTN_LED, ICHG_A_EN); U502 Kelvin taps 2 (A1_SNS_P, P1_SNS_N).

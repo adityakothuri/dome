@@ -111,3 +111,17 @@
 	(constraint via_diameter (min 0.85mm))
 	(constraint annular_width (min 0.25mm))
 	(condition "A.Type == 'Via' && (A.hasNetclass('PV') || A.hasNetclass('Power')) && A.NetName != 'GND'"))
+
+# D-093a (2026-12-10): via-in-pad 0.4 / 0.2 mm, resin filled + copper capped (JLC Via-in-Pad process, POFV; order
+# note in out/ORDER_NOTES.md). JLC capability page (read 10 Dec 2026): "Multilayer: 0.15 mm hole size / 0.25 mm via
+# diameter", "Via diameter should be 0.1mm(0.15mm preferred) larger than Via hole size", "Preferred Min. Via hole
+# size: 0.2mm". Legal only on signal nets and GND (never PV / Power), and only where the via meets a footprint
+# courtyard: the closest a DRU condition gets to "inside a pad". scripts/route_astar.py places them only at the
+# centre of an eligible SMD pad (no IC pin at 0.5 mm pitch or less except exposed pads); scripts/d093_audit.py
+# checks every 0.4 mm via sits inside a pad of its own net. Every other via keeps 0.6 / 0.3 (Copper JLC rule,
+# signals and GND) or 0.85 / 0.3 (D-090a, power). Board minimums in the .kicad_pro: via 0.4, drill 0.2, ring 0.1.
+(rule "D-093a via-in-pad 0.4 / 0.2 (signals, GND)"
+	(constraint hole_size (min 0.2mm))
+	(constraint via_diameter (min 0.4mm))
+	(constraint annular_width (min 0.1mm))
+	(condition "A.Type == 'Via' && A.Diameter < 0.6mm && A.intersectsCourtyard('*') && !A.hasNetclass('PV') && !(A.hasNetclass('Power') && A.NetName != 'GND')"))

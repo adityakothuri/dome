@@ -10,6 +10,8 @@ JOBS.json = [{"name":..., "net":..., "start":[x,y] | "start_pad":"R1.2", "goal_p
               "width":0.25, "layers":["F.Cu","In2.Cu"], "kelvin":true, "via":[0.85,0.3], "margin":15,
               "avoid_same_net":true}]
 Every job is routed on the board as left by the jobs before it. Writes the board only with --write.
+D-093: "inpad": true puts a 0.4 / 0.2 via-in-pad (resin filled, capped) at the centre of an eligible SMD end pad
+(inpad_ok) and routes from / to it; "gnd_inpad": "R1.2" places one GND via-in-pad alone (In1 plane).
 """
 import heapq
 import json
@@ -195,6 +197,76 @@ class Router:
         c[0, :] = c[-1, :] = c[:, 0] = c[:, -1] = False
         return c
 
+    # ---- D-093 via-in-pad ---------------------------------------------------------------------------
+    def inpad_ok(self, pad, ipv):
+        """D-093: may a via-in-pad (ipv = [dia, drill]) sit at this pad's centre? SMD pad only, its smaller side at
+        least dia + 0.1, signal net or GND (never PV / Power), not an IC pin at 0.5 mm pitch or less unless it is the
+        footprint's exposed (largest) pad, and the via clears every other net on the other layers."""
+        if pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+            return False, "not smd"
+        net = pad.GetNetname()
+        cl = CLASS.get(short(net), "")
+        if short(net) != "GND" and ("PV" in cl.split(",") or "Power" in cl.split(",") or short(net) in PV_NETS):
+            return False, "power net"
+        sz = pad.GetSize(pad.GetPrincipalLayer()) if hasattr(pad, "GetPrincipalLayer") else pad.GetSize()
+        if min(sz.x, sz.y) < (ipv[0] + 0.1) * NM:
+            return False, "pad too small"
+        fp = pad.GetParentFootprint()
+        pads = list(fp.Pads())
+        if len(pads) > 3:
+            area = lambda p: p.GetSize().x * p.GetSize().y
+            if area(pad) < max(area(p) for p in pads):
+                cs = [p.GetPosition() for p in pads if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+                pitch = min((math.hypot(a.x - b.x, a.y - b.y) for k, a in enumerate(cs) for b in cs[k + 1:]
+                             if (a.x, a.y) != (b.x, b.y)), default=1e9) / NM
+                if pitch <= 0.55:
+                    return False, "fine-pitch IC pin"
+        c = pad.GetPosition()
+        x, y = c.x / NM, c.y / NM
+        r = ipv[0] / 2
+        for L in ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]:
+            lid = self.layer_ids[L]
+            for (n2, ref, item, kind) in self.obstacles(L, [x - 2, y - 2, x + 2, y + 2]):
+                if kind == "zone":
+                    continue            # pours refill round the via; DRC checks they stay whole
+                if item is pad:
+                    continue
+                if kind == "keepout":
+                    if item.Outline().Contains(c) and (item.GetDoNotAllowVias() or item.GetDoNotAllowTracks()):
+                        return False, "keepout"
+                    continue
+                hole = (kind == "via") or (kind == "pad" and item.HasHole() and item.GetDrillSize().x > 0)
+                if hole:
+                    hr = (item.GetDrill() if kind == "via" else item.GetDrillSize().x) / 2 / NM
+                    hp = item.GetPosition()
+                    if math.hypot(hp.x / NM - x, hp.y / NM - y) < hr + ipv[1] / 2 + 0.5 + 0.02:
+                        return False, "hole to hole"
+                if n2 == net:
+                    continue
+                if kind == "pad" and not item.IsOnLayer(lid):
+                    continue
+                if kind in ("track", "via", "pad") and item.IsOnLayer(lid):
+                    cc = clr(net, n2, ref) if n2 else 0.15
+                    sh = item.GetEffectiveShape(lid)
+                    if sh.Collide(c, int((r + cc + 0.02) * NM)):
+                        return False, "clearance %s %s on %s" % (short(n2), ref, L)
+        return True, ""
+
+    def place_inpad(self, spec, ipv):
+        fp, pads = self.pad(spec)
+        ok, why = self.inpad_ok(pads[0], ipv)
+        if not ok:
+            return None, why
+        v = pcbnew.PCB_VIA(self.b)
+        v.SetPosition(pads[0].GetPosition())
+        v.SetWidth(int(round(ipv[0] * NM)))
+        v.SetDrill(int(round(ipv[1] * NM)))
+        v.SetNet(pads[0].GetNet())
+        v.SetLocked(True)
+        self.b.Add(v)
+        self.added.append(v)
+        return {"length_mm": 0.0, "vias": 1, "inpad": 1, "segments": 0, "layers": []}, ""
+
     # ---- routing --------------------------------------------------------------------------------
     def pad(self, spec):
         ref, num = spec.split(".")
@@ -271,6 +343,27 @@ class Router:
         netinfo = self.b.FindNet(net)
         if netinfo is None:
             raise SystemExit("no net %s" % net)
+        ipv = job.get("inpad_via", [0.4, 0.2])
+        self.inpad_exact = {}
+        if job.get("gnd_inpad"):
+            out, why = self.place_inpad(job["gnd_inpad"], ipv)
+            self.why = why
+            return out
+        ins = ing = False
+        if job.get("inpad"):
+            # D-093: a via in the start pad and / or the goal pad; swap ends so the in-pad end is the start
+            _, sp = self.pad(job["start_pad"])
+            ins, why_s = self.inpad_ok(sp[0], ipv)
+            ing, why_g = (False, "no goal pad")
+            if "goal_pad" in job:
+                _, gp = self.pad(job["goal_pad"])
+                ing, why_g = self.inpad_ok(gp[0], ipv)
+            if not ins and ing:
+                job = dict(job, start_pad=job["goal_pad"], goal_pad=job["start_pad"])
+                ins, ing = True, False
+            if not ins:
+                self.why = "no in-pad end (%s / %s)" % (why_s, why_g)
+                return None
         w = job.get("width", 0.25)
         layers = job.get("layers", ["F.Cu"])
         vd, vdr = job.get("via", [0.85, 0.3])
@@ -359,6 +452,22 @@ class Router:
             gp &= ~near & ~masks[L0]
             self.pour_goal = gp
             goal[L0] = goal.get(L0, np.zeros((H, W), bool)) | gp
+        self.inpad_goal_cell = None
+        if ins:
+            # D-093: the start pad's own centre takes a via-in-pad (checked by inpad_ok)
+            vmask[si, sj] = False
+            c = spads[0].GetPosition()
+            self.inpad_exact[(si, sj)] = (c.x / NM, c.y / NM)
+        if ing:
+            c = gpads[0].GetPosition()
+            gi_, gj_ = int(round((c.y / NM - oy) / G)), int(round((c.x / NM - ox) / G))
+            for L in layers:
+                if not gpads[0].IsOnLayer(self.layer_ids[L]):
+                    goal[L][gi_, gj_] = True
+                    masks[L][gi_, gj_] = False
+            self.inpad_exact[(gi_, gj_)] = (c.x / NM, c.y / NM)
+            self.inpad_goal_cell = (gi_, gj_)
+        self.ipv = ipv
         path = self.astar(masks, vmask, goal, layers, (L0, si, sj), job.get("via_cost", 25),
                           job.get("layer_cost", {}), (int(round((gy_ - oy) / G)), int(round((gx_ - ox) / G))),
                           hw=0.0 if fan else 1.0)
@@ -421,7 +530,11 @@ class Router:
 
     def emit(self, path, ox, oy, net, w, vd, vdr, job):
         netinfo = self.b.FindNet(net)
-        pts = [(L, ox + j * G, oy + i * G) for (L, i, j) in path]
+        ex = getattr(self, "inpad_exact", {})
+        pts = [(L,) + ex[(i, j)] if (i, j) in ex else (L, ox + j * G, oy + i * G) for (L, i, j) in path]
+        small = set(ex.values())
+        gc = getattr(self, "inpad_goal_cell", None)
+        end_small = gc is not None and (path[-1][1], path[-1][2]) == gc and path[-1][0] != "F.Cu"
         if "start" in job:
             pts[0] = (pts[0][0], job["start"][0], job["start"][1])
         if "goal" in job and "goal_pad" not in job:
@@ -475,17 +588,22 @@ class Router:
             if not (pg is not None and pg[i_, j_]):
                 vias.append((pts[-1][1], pts[-1][2]))
         self.pour_goal = None
+        if end_small:
+            vias.append(ex[gc])
+        n_in = 0
         for (x, y) in vias:
+            sm = (x, y) in small
+            n_in += sm
             v = pcbnew.PCB_VIA(self.b)
             v.SetPosition(pcbnew.VECTOR2I(int(round(x * NM)), int(round(y * NM))))
-            v.SetWidth(int(round(vd * NM)))
-            v.SetDrill(int(round(vdr * NM)))
+            v.SetWidth(int(round((self.ipv[0] if sm else vd) * NM)))
+            v.SetDrill(int(round((self.ipv[1] if sm else vdr) * NM)))
             v.SetNet(netinfo)
             v.SetLocked(True)
             self.b.Add(v)
             added.append(v)
         self.added += added
-        return {"length_mm": round(length, 2), "vias": len(vias), "segments": len(added) - len(vias),
+        return {"length_mm": round(length, 2), "vias": len(vias), "inpad": n_in, "segments": len(added) - len(vias),
                 "layers": sorted(set(p[0] for p in pts))}
 
 
@@ -502,8 +620,10 @@ def main():
     jobs = json.load(open(jobs_path))
     res = []
     for job in jobs:
+        r.why = ""
         out = r.route(job)
-        res.append({"name": job.get("name", job["net"]), "net": job["net"], "ok": out is not None, **(out or {})})
+        res.append({"name": job.get("name", job["net"]), "net": job["net"], "ok": out is not None, **(out or {}),
+                    **({"why": r.why} if out is None and r.why else {})})
         print(json.dumps(res[-1]), flush=True)
     if write:
         r.b.Save(path)
