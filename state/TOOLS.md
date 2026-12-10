@@ -88,3 +88,16 @@ Full schemas: `state/tools_raw.json` (from `scripts/copper_call.py list`). Long 
 - pcbnew `ZONE.SetOutline(poly)` takes a Python-owned pointer: the board segfaults on Save / Fill later. Fill the zone's own `z.Outline()` instead.
 - `kicad-cli pcb drc` lists at most 499 `unconnected_items` (the count printed is the list length): the true count is `BOARD.GetConnectivity().GetUnconnectedCount(False)` after `BuildConnectivity()`, or Copper's pcb_route_plan `unrouted_connections`.
 - `kicad-cli pcb drc --refill-zones --save-board` refills and saves (used between the routing steps).
+
+## Signal routing session (10 Dec 2026)
+- **kipython: always pass ABSOLUTE board paths, and never load a board from outside the project folder and save it into
+  it.** `pcbnew.LoadBoard` of a board with no .kicad_pro beside it uses default settings, and `Save()` into the project
+  then rewrites `dome-a-core.kicad_pro` with defaults (net classes, rules gone). Happened once; restored from git.
+- Freerouting: 1.9.0 runs on the system Java 17 (`~/.local/share/freerouting/freerouting-1.9.0.jar`); 2.4.1 needs
+  `~/.local/share/freerouting/java` (Java 25) and was 17 min per pass here. 1.9: `-mt 0` = no optimizer (`-mt 1`
+  optimizes without end); it routes other nets through `(plane ...)` areas on signal layers (fr_export.py adds
+  keepouts) and stalls on a modal dialog for co-located vias. Watch it with `screencapture` (status bar).
+- KiCad 10 `ExportSpecctraDSN` writes zones as outlines, one class per KiCad net class (only when the project loads),
+  via 0.6 / 0.3: `scripts/fr_export.py` fixes all three. `ImportSpecctraSES(board, ses)` replaces copper:
+  `scripts/fr_import.py` adds only new items. `scripts/fr_pour_guard.py` removes new copper that split a pour.
+- kicad-cli DRC lists at most 199 violations per type (the silk counts before this session were capped).

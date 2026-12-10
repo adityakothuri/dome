@@ -1,0 +1,80 @@
+# Dome A core: signal routing, GND stitching, silkscreen (routing session 2, 10 Dec 2026)
+
+Board `kicad/dome-a-core/dome-a-core.kicad_pcb`. Start: commit 67af1e2 (power + Kelvin routed, 0 DRC errors, 381 unconnected).
+End: commit ae3f66c (+ this report). Gates released (D-084); decisions D-086 (method), D-087 (U101 bottom-row nudge).
+
+## Result (kicad-cli `drc/s14_signals_final.json`, zones refilled; Copper verify(drc) agrees)
+
+| | start | end |
+|---|---|---|
+| DRC errors | 0 | **0** |
+| schematic parity | 0 | **0** |
+| unconnected (KiCad connectivity) | 381 | **197** (109 nets; GND 40) |
+| silkscreen warnings (true count, see note) | 405+ (capped at 199 per type) | **171** (98 silk_over_copper, 72 silk_overlap, 1 silk_edge) |
+| other warnings | 3 isolated_copper | 23 track_dangling, 4 via_dangling, 2 hole_to_hole (co-located same-spot vias), 1 isolated_copper |
+
+**The board is NOT complete: 197 connections are still open.** It is DRC-clean and every power pour is as whole as it
+was at 67af1e2 (checked per net after every import, see method 3).
+
+Note: kicad-cli reports at most 199 violations per type; the 405 silk warnings of the placement session were a capped figure.
+
+## Method
+
+1. **GND stitching** (`scripts/gnd_stitch.py`): 0.85 / 0.3 vias inside every F.Cu / B.Cu GND pour island (0.2 mm inside
+   the island, 0.3 mm from any pad, 0.35 mm from other-net fills on every layer, 3 mm pitch): 17 vias in 8 islands
+   (16 islands had no legal spot; they were already joined to In1 by the floorplan via fields). Closed 3 GND pads.
+2. **Freerouting 1.9.0** (Java 17; 2.4.1 needs Java 25, which is in `~/.local/share/freerouting/java`, but ran 17 min per
+   pass and was stopped) on a DSN from `scripts/fr_export.py`: existing copper fixed; F.Cu / In2 / B.Cu zones exported
+   as their real fills (grown by zone clearance - 0.16 mm), also written as keepouts (Freerouting 1.9 otherwise routes
+   other nets straight through a plane); In1 a power (plane) layer; classes PV w 0.3 / c 1.0 (D-054 maximum, stricter
+   than the D-079 exemptions), Power w 0.4, gate drive w 0.3, signals w 0.2, all c 0.16; vias 0.85 / 0.3 (D-031);
+   optimizer off (`-mt 0`; `-mt 1` runs an endless optimizer). Three runs (10 / 10 / 6 passes, about 40 min each).
+   Freerouting 1.9 shows a modal dialog and stalls on co-located vias in the DSN: remove duplicate vias first.
+3. **Import + pour guard** (`scripts/fr_import.py`, `scripts/fr_pour_guard.py`): the session is imported onto the board
+   keeping every existing item; kicad-cli refills; any pour net whose unconnected count rose is checked: the copper
+   the refill took away (> 0.02 mm2) is compared with the new items, and every new item of a net that touches it is
+   removed. Repeated until no net is worse than before the import. Kept: 516 + 448 + 285 items of 3 runs.
+4. **route_astar** (`scripts/route_astar.py`, jobs from `scripts/jobs_from_drc.py`): the switching-loop links and two
+   passes over the Freerouting leftovers (0.1 mm grid / 0.2 mm, then 0.05 mm grid / 0.15 mm signals, GND pours
+   allowed to refill around new copper). Its PV clearance now honours D-054's Power / Stage exemption (0.6 mm there,
+   1.0 mm to signals). About 75 links.
+5. **Silkscreen** (`scripts/silk_refs.py`, 6 passes): references named in a silk DRC violation moved to the nearest
+   clear spot within 4.5 mm (7 mm for parts that must stay visible), shrunk to 0.8 / 0.15 mm (JLC minimum) where
+   needed, hidden on plain R / C / JP only when no spot exists (about 130 R / C references hidden, list in
+   `silk_refs_log.txt`). Connectors, test points, LEDs, diodes, fuses, ICs and transistors keep a visible reference.
+   32 references still in a warning, all on that keep-visible list (D110-D112, Q110-Q117, Q405, TP104-TP121,
+   TP436, TP1004, U101, U102, U104, U106, U1001, U1002) or C1009 / C1010 / C116 (script and KiCad disagree on them).
+
+## Layer use
+- F.Cu: power pours (unchanged), short signal links, switching-loop links. In1.Cu: one GND plane; renders show it
+  whole, perforated only by via clearances (no split under either switching stage). In2.Cu: most autorouted signals
+  (long 45-degree runs, Freerouting) and the Kelvin pairs. B.Cu: power corridors (unchanged) and some signals; large
+  free areas remain on B.Cu.
+
+## Compromises
+- **D-087 placement nudge:** C120 / R129 / R108 / C118 / C119 moved +1.0 mm, C121 / R130 +0.8 mm (down, away from U101)
+  so the U101 bottom-row pins can escape. 0 courtyard overlaps after.
+- Gate drive at 0.25-0.3 mm, not TI's 20 mil, where it leaves U101's 0.5 mm pitch pins. LODRV2 to R133 is 17.9 mm
+  (F.Cu + In2, 2 vias): the gate resistors sit at the FETs, 18-21 mm from U101, by the placement plan.
+- Signal tracks 0.15 mm in pass 2 of route_astar (5.6 minimum; Freerouting copper is 0.2 mm).
+- Pours lose small slivers (< 0.2 mm2 each, near pads where a signal enters) to new copper; no pour split (checked).
+
+## Still open (197 connections) and why
+- **U101 pins 25 / 26 / 27 (LODRV1, BTST1, HIDRV1), HIDRV2, Q104_G:** the strip between the pin tips and C120 / R129 is
+  1 mm; BTST1 / HIDRV1 are PV class and need 0.6 mm to REGN / LODRV1. Needs C120 / R129 re-placed by hand (KiCad):
+  e.g. C120 rotated under pins 22-24, R129 right of pin 28. Without these the charger cannot switch.
+- **GND 40:** SMD GND pads in dense IC fields (U101, U105, U304 / U324 / U407 / U437 pins 5 / 7, the Pi buck caps) with
+  no legal 0.85 mm via spot within reach; and F.Cu GND islands. Needs hand dog-bones or a 0.6 / 0.3 via for GND only
+  (D-031 says 0.85 for the 2 oz annular ring: a decision).
+- **About 150 signal / feed links** spread over 105 nets (charger TS / ILIM / FB / I2C, pack and dock DDA / DDB / DC gate
+  drives, Pi supply EN / FB / PG, Starlink sense): both routers fail at pin escape in the dense blocks, with free
+  room on B.Cu and In2. Next: KiCad's interactive router by hand (push-and-shove), block by block, or Freerouting 2.x
+  (Java 25 present) overnight with only these nets in the DSN.
+- 23 dangling track stubs / 4 dangling vias / 2 co-located via pairs (159.14, 24.71) and (156.64, 33.79): left by
+  rip-ups; harmless to DRC errors, clean up when routing by hand.
+- IPC-2152 width check and JLC via plating still owed (power_report.md).
+
+## Files
+`drc/s14_signals_final.json` (final DRC), `gnd_stitch_log.txt`, `silk_refs_log.txt`, `astar_jobs_*.json`,
+`astar_gate_result.jsonl`. Scripts: `fr_export.py`, `fr_import.py`, `fr_pour_guard.py`, `gnd_stitch.py`,
+`jobs_from_drc.py`, `silk_refs.py`, `ratsnest.py` (unused: GetRatsnestForNet has no Python edges in 10.0.7).
