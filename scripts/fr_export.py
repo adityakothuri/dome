@@ -52,8 +52,10 @@ for name, net in b.GetNetsByName().items():
 GATE = re.compile(r"(HIDRV|LODRV|_Q10\d_G|BTST|DRV_SUP|CHG_REGN)")
 # D-088 B (10 Dec): the board's real class clearances, not 1.0 mm for PV to everything: PV class 0.6 mm (net class),
 # PV to signal 1.0 mm by a class_class rule (D-054), every other pair 0.16 (board 0.15 + rounding margin).
-RULES = {"PV": (300, 600), "Power": (400, 160), "Gate": (300, 160), "Sig": (200, 160)}
-CLASS_CLASS = [("PV", "Sig", 1000)]
+RULES = {"PV": (300, 600), "Power": (400, 160), "Gate": (300, 160), "Sig": (200, 160), "Gnd": (300, 160), "GateP": (300, 160)}
+# D-090a (10 Dec): signal classes and GND stitching use the 0.6 / 0.3 via; PV and Power keep 0.85 / 0.3 (D-031).
+VIA = {"PV": 850, "Power": 850, "Gate": 600, "Sig": 600, "Gnd": 600, "GateP": 850}
+CLASS_CLASS = [("PV", "Sig", 1000), ("PV", "Gnd", 160)]
 t = open(out).read()
 # Freerouting 1.9 routes OTHER nets straight through a (plane ...) on a signal layer (second run, 10 Dec: 82 nets cut
 # into power pours). Every F.Cu / In2.Cu / B.Cu plane is therefore also written as a keepout of the same polygon:
@@ -65,8 +67,11 @@ i = t.index("    (plane ")
 t = t[:i] + "".join(kos) + t[i:]
 print("plane keepouts", len(kos))
 t = re.sub(r"(\(layer In1\.Cu\s*\(type )signal\)", r"\1power)", t)
-t = t.replace('(via "Via[0-3]_600:300_um" "Via[0-3]_850:300_um")', '(via "Via[0-3]_850:300_um")')
-t = t.replace('(use_via "Via[0-3]_600:300_um")', '(use_via "Via[0-3]_850:300_um")')
+# KiCad writes only the via padstacks its net classes name (all 0.85 here): add the D-090a 0.6 / 0.3 padstack.
+if '(padstack "Via[0-3]_600:300_um"' not in t:
+    ps = re.search(r'    \(padstack "Via\[0-3\]_850:300_um".*?\n    \)\n', t, re.S).group(0)
+    t = t.replace(ps, ps + ps.replace("850", "600"), 1)
+t = t.replace('(via "Via[0-3]_850:300_um")', '(via "Via[0-3]_850:300_um" "Via[0-3]_600:300_um")', 1)
 t = re.sub(r"\(rule\s*\(width 200\)\s*\(clearance 200\)\s*\(clearance 50 \(type smd_smd\)\)\s*\)",
            "(rule (width 200) (clearance 160) (clearance 100 (type smd_smd)))", t, count=1)
 i0 = t.index("\n    (class ")
@@ -78,15 +83,15 @@ groups = {k: [] for k in RULES}
 for tok in toks:
     nm = tok.strip('"')
     c = cls_of.get(nm) or cls_of.get(nm.replace("{slash}", "/")) or "Default"
-    g = "PV" if "PV" in c.split(",") else "Gate" if GATE.search(nm) else "Power" if "Power" in c.split(",") else "Sig"
+    g = "PV" if "PV" in c.split(",") else "Gnd" if nm == "GND" else ("GateP" if "Power" in c.split(",") else "Gate") if GATE.search(nm) else "Power" if "Power" in c.split(",") else "Sig"
     groups[g].append(tok)
 blocks = []
 for g, nets in groups.items():
     if not nets:
         continue
     w, c = RULES[g]
-    blocks.append("\n    (class %s %s\n      (circuit (use_via \"Via[0-3]_850:300_um\"))\n      (rule (width %d) (clearance %d))\n    )"
-                  % (g, " ".join(nets), w, c))
+    blocks.append("\n    (class %s %s\n      (circuit (use_via \"Via[0-3]_%d:300_um\"))\n      (rule (width %d) (clearance %d))\n    )"
+                  % (g, " ".join(nets), VIA[g], w, c))
 for a, b2, c in CLASS_CLASS:
     if groups.get(a) and groups.get(b2):
         blocks.append("\n    (class_class (classes %s %s)\n      (rule (clearance %d))\n    )" % (a, b2, c))

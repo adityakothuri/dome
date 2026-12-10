@@ -112,3 +112,14 @@ Still open (174): GND 35 (25 F.Cu pour islands with no legal 0.85 via spot; pads
 (ACP / ACN / VACP / ACUV / ACOV / TS / ILIM / FB / CE / I2C at U101), OVP block, TS comparators, pack / dock DDA / DDB
 enables, Pi supply, Starlink, the D-089 parts' links, 2 Kelvin taps. Both routers fail at pin escape with 0.85 mm vias;
 these need hand routing in KiCad's interactive router (push-and-shove), block by block.
+
+# Session 4 (10 Dec 2026, D-090): 174 -> 133 unconnected, 0 DRC errors, parity 0
+
+Evidence: `out/routing/s16/s16_final.json` (kicad-cli, --refill-zones, --schematic-parity): 0 errors, parity 0, 133 unconnected; warnings silk 201, isolated_copper 3, lib_footprint_mismatch 1 (U101 paste windows). Copper verify(drc) agrees (0 / 133 / 0). Renders F.Cu / In1 / In2 / B.Cu looked at: In1 one whole GND plane.
+- D-090a: 0.6 / 0.3 vias for signals + GND, 0.85 / 0.3 kept for power by DRU rule. TI checklist: 2 oz outer in stack-up, U101 paste windows 71.8 %.
+- Freerouting 1.9.0 (Java 17, -Xmx2g; Java 25 for 2.4.1 is no longer on the Mac), 16 passes, 64 min, DSN from `fr_export.py` (D-090a vias): 374 tracks / 42 vias imported; `merge_guarded.py` kept 18 nets (176 -> 155).
+- One guarded route_astar pass (`jobs_pass1.json`, 125 jobs, 0.6 vias for signal / GND): 22 kept (155 -> 133). 169 no path, 49 rejected by DRC.
+- Fiducial keep-outs 1.5 mm; teardrops tried and reverted (split SW2 pour); 1 dangling GND stub removed.
+- Acute-angle scan (`scratch acute.py`): 918 joins under 90 deg, mostly power pour / star joins and overlapping collinear segments; signal bends not yet cleaned.
+
+Open (133) per block: pack / dock enables and gates 41 (A1/A2/P1/P2 CHG_EN, DDA/DDB_EN, DC_HG, DC_CAP, DDB_G, PK); U101 charger 24 (ACN, ACP, ACOV, ACUV, VACP, FB, ILIM, SRN, SDA, CE pin side, REGN, DRV_SUP, BST_A, BTST1_C, CHG_BUS, VABS); GND 24; TS comparators 12; Pi supply 12 (PI_3V3, 5V_BUCK, EN, PG, FB, FB_TOP, FF, MODE, OR_GATE); OVP 7; Starlink 3; U502 Kelvin taps 2 (A1_SNS_P, P1_SNS_N); other 8 (BAT_BANK 2, HUB_INP 2, HUB_INN, PV_POS, BTN_LED, ICHG_A_EN). Not done: TI H1 / H2 / L2 gate-drive widening + SW pairing, TI M2 / M3 / L1 part grouping (no legal spot).

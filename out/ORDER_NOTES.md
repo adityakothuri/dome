@@ -27,3 +27,10 @@ The pack and NTC headers are the same parts, so a plug fits the wrong socket. Ev
 Rule: plug like to like, colour to colour. A swapped NTC lead gates a pack on the wrong temperature and nothing in hardware notices. BRINGUP and FIELD_SERVICE check the tags before power.
 
 For the PCB session (silk): put the tag text above beside each of the eight headers, at least 1.0 mm text.
+
+## Board build notes (D-090, 10 Dec 2026)
+- Stack-up: 4 layers, 1.6 mm, **2 oz finished outer copper** (F.Cu / B.Cu 0.070 mm in the board file, D-031, TI checklist L3), inner 1 oz / 0.5 oz as the JLC build-up offers; confirm the build-up at order.
+- Vias: two sizes. Power nets 0.85 / 0.3 mm (D-031); signal and GND-stitching vias 0.6 / 0.3 mm (D-090a, JLC drilling rule "Via diameter should be 0.1mm(0.15mm preferred) larger than Via hole size").
+- **Vias in pads (U101 exposed pad, 16 thermal vias): order "via in pad, filled and capped" (JLC Via-in-Pad process / epoxy filled + plated over).** If not taken, at least tent / plug them from the bottom. All other vias: tented (solder mask over vias).
+- U101 exposed-pad paste: 12 windowed apertures, 71.8 % coverage (TI guidance about 72 %), not 100 % over the vias (D-090c).
+- Fiducials FID1-FID3: keep their 2.0 mm mask openings clear; no copper or silk added there (D-090).

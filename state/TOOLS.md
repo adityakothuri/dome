@@ -101,3 +101,9 @@ Full schemas: `state/tools_raw.json` (from `scripts/copper_call.py list`). Long 
   via 0.6 / 0.3: `scripts/fr_export.py` fixes all three. `ImportSpecctraSES(board, ses)` replaces copper:
   `scripts/fr_import.py` adds only new items. `scripts/fr_pour_guard.py` removes new copper that split a pour.
 - kicad-cli DRC lists at most 199 violations per type (the silk counts before this session were capped).
+
+## Routing session 4 (10 Dec 2026)
+- Java 25 is gone from `~/.local/share/freerouting/java` (empty): Freerouting 2.4.1 cannot run; 1.9.0 on system Java 17 used (`java -Xmx2g -jar freerouting-1.9.0.jar -de X.dsn -do X.ses -mp 16 -mt 0`, 64 min).
+- KiCad's DSN export writes only via padstacks its net classes name: `fr_export.py` adds the 0.6 / 0.3 padstack itself (D-090a).
+- kipython has no teardrop generator, but `SetTeardropsEnabled(True)` on pads / vias + `kicad-cli pcb drc --refill-zones --save-board` DOES generate teardrop zones. Unflagging later does not remove them on refill.
+- Iterating `b.Zones()` and removing zones can invalidate later `FindFootprintByReference` results in the same script: look footprints up first.
