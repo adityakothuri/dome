@@ -81,3 +81,10 @@ Full schemas: `state/tools_raw.json` (from `scripts/copper_call.py list`). Long 
 - DRU string `==` does wildcard matching (`A.NetName == '*/PV_NEG'` works).
 - kipython (KiCad 10.0.7): `pcbnew.FootprintSave` is not exposed; `scripts/plan_board_setup.py` cuts the footprint blocks from the saved board text into `libs/dome-plan.pretty`. Pad layer mode: `pad.SetUnconnectedLayerMode(pcbnew.UNCONNECTED_LAYER_MODE_REMOVE_EXCEPT_START_AND_END)`.
 - `kicad-cli pcb drc --format json --severity-all --schematic-parity -o <out.json> <board>` (used for every placement cross-check).
+
+## Routing session (10 Dec 2026)
+- **Copper 1.1.1 guided router (`pcb_route_guided`, also `pcb_route_plan` rules) reads the D-054 DRU rule as the clearance of EVERY net class** (rules.min_clearance 1.0, every class 1.0; a plan's per-net `clearance` below it is raised back to 1.0: "clearance 0.2 is below its net class clearance 1.0 mm — using 1.0"). It then cannot leave a 0.5 mm pitch pad (U502, U101) and necks power nets to 0.15 mm. Its `between` field was ignored (all connections of the net were routed). Not used for copper on this board.
+- Power and Kelvin copper is therefore scripted with kipython (KiCad's own pcbnew, KiCad DRC as judge): `scripts/route_astar.py` (grid A*, 0.1 mm, clearances = net class + D-054 / D-079 DRU re-stated in `clr()`), `scripts/power_zones.py` (pours, floorplan corridors, via fields, In1 plane), `scripts/connect_islands.py` (joins each power net's copper islands, KiCad connectivity), `scripts/connect_power.py --gnd-only` (GND dog-bones), all chained by `scripts/route_power_all.sh`.
+- pcbnew `ZONE.SetOutline(poly)` takes a Python-owned pointer: the board segfaults on Save / Fill later. Fill the zone's own `z.Outline()` instead.
+- `kicad-cli pcb drc` lists at most 499 `unconnected_items` (the count printed is the list length): the true count is `BOARD.GetConnectivity().GetUnconnectedCount(False)` after `BuildConnectivity()`, or Copper's pcb_route_plan `unrouted_connections`.
+- `kicad-cli pcb drc --refill-zones --save-board` refills and saves (used between the routing steps).
