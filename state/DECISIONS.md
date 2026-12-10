@@ -733,3 +733,14 @@ Owner authority: D-084 (gates released, speed first). No rule, schematic, part o
 2. **Gate-drive width 0.3 mm, not TI's 20 mil (0.5 mm)**, where the links leave U101's 0.5 mm pitch pins: 0.5 mm cannot leave those pads at 0.15 mm clearance. Lengths are kept short; recorded in `out/routing/routing_report.md`.
 3. **Silkscreen:** references are moved off pads / silk / edge by `scripts/silk_refs.py`, shrunk to the JLC minimum 0.8 mm / 0.15 mm where needed; hidden only on plain R / C / JP parts with no free spot. Connectors, test points, LEDs, diodes, fuses, ICs, transistors and inductors keep a visible reference.
 Status: applied (agent, under D-084).
+
+## D-087 (2026-12-10): agent decision under D-084, U101 bottom-row escape (placement nudge)
+U101's bottom-row pins 19 to 27 (HIDRV2, BTST2, LODRV2, GND, DRV_SUP, REGN, LODRV1, BTST1, HIDRV1) could not leave
+the package: the plan put C120 / C121 / R129 / R130 0.275 mm below the pin tips (C120.1 lies under pins 25 / 26,
+C121.1 under pin 21). Moved straight down, same x and rotation, re-locked: **C120, R129, R108, C118, C119 +1.0 mm;
+C121, R130 +0.8 mm** (R108 / C118 / C119 are the row under them, moved to make room). Caps still at their pins
+(REGN 2.0 mm, DRV_SUP 1.8 mm of 0.25-0.3 mm track). kicad-cli DRC 0 errors, 0 courtyard overlaps after the move.
+Result: BTST2, LODRV2, DRV_SUP, REGN, BTST1_C / BTST2_C routed. **Still blocked: pins 25 / 26 / 27 (LODRV1, BTST1,
+HIDRV1)**: they must leave through the 1 mm strip above C120 / R129 and HIDRV1 / BTST1 (PV class) need 0.6 mm to
+REGN / LODRV1 copper (D-054 / PV class, not relaxed). Needs C120 / R129 re-placed by hand in KiCad (e.g. C120 rotated
+under pins 22-24, R129 to the right of pin 28); listed as the open item in out/routing/routing_report.md.

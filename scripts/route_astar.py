@@ -29,6 +29,7 @@ PV_NETS = {"CHG_ACN", "CHG_ACP", "CHG_BTST1", "CHG_BTST1_C", "CHG_HIDRV1", "CHG_
 PV_IN_GROUP = {"PV_CONN_P", "PV_POS", "CHG_VIN", "CHG_ACP", "CHG_ACN", "CHG_VACP", "CHG_VIN_DAMP"}
 PV_SW1_GROUP = {"CHG_SW1", "CHG_BTST1", "CHG_BTST1_C", "CHG_HIDRV1", "CHG_Q101_G", "CHG_SNB1"}
 PV_MINUS = {"PV_NEG", "PV_Q_D"}
+CLASS = {}   # short net name -> KiCad net class name(s), filled by Router()
 
 
 def short(n):
@@ -48,9 +49,12 @@ def clr(net_a, net_b, ref_b=""):
             return 0.15
         c = 0.6
         # D-054: PV to signal (non PV / Power / Stage) 1.0; PV to J* / TP* pads 1.0; PV+ to PV- 1.0.
-        # The Power / Stage class membership is not known here: 1.0 to every non-PV net (conservative).
+        # D-054 exempts the Power and Stage classes (PV class baseline 0.6 applies); CLASS is filled from the board
+        # by Router(); a net not found there gets 1.0 (conservative).
         if ina != inb:
-            c = 1.0
+            other = b if ina else a
+            cl = CLASS.get(other, "")
+            c = 0.6 if ("Power" in cl.split(",") or "Stage" in cl.split(",")) else 1.0
         if ref_b.startswith("J") or ref_b.startswith("TP"):
             c = 1.0
         if (a in PV_MINUS) != (b in PV_MINUS) and ina and inb:
@@ -63,6 +67,8 @@ class Router:
     def __init__(self, path):
         self.path = path
         self.b = pcbnew.LoadBoard(path)
+        for nm, ni in self.b.GetNetsByName().items():
+            CLASS[short(str(nm))] = ni.GetNetClassName()
         self.layer_ids = {self.b.GetLayerName(l): l for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)}
         self.added = []
         self.max_nodes = 3_000_000
@@ -187,7 +193,9 @@ class Router:
                 same = (n2 == net)
                 if kind == "zone" and not same and L in ("In1.Cu", "In2.Cu"):
                     continue    # the inner GND plane refills round a via (no track is routed on In1)
-                if soft_zones and kind == "zone" and not same and (soft_zones is True or L in soft_zones):
+                if soft_zones == "GND" and kind == "zone" and short(n2) == "GND":
+                    continue    # GND pours (In1 plane under them) may refill round new copper; DRC checks GND whole
+                if soft_zones and soft_zones != "GND" and kind == "zone" and not same and (soft_zones is True or L in soft_zones):
                     continue    # other nets' pours refill round new copper; the caller checks they stay whole
                 if kind == "pad" and item.IsOnLayer(lid) and (same or (ref, item.GetNumber()) in own_keys):
                     # no via in or touching any pad (mega prompt 5.6), own net included
