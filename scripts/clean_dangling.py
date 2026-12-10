@@ -1,6 +1,6 @@
 """Remove the dangling tracks / vias and co-located same-net via pairs a kicad-cli DRC json lists (kipython).
 Use: kipython scripts/clean_dangling.py ABS_BOARD DRC.json [--write]
-track_dangling: the track of that net / layer with an end at the reported point (0.02 mm) is removed.
+track_dangling: the track of that net / layer / length that passes the reported point is removed.
 via_dangling: the via of that net at the point. hole_to_hole between two vias of ONE net closer than 0.3 mm: the
 second via is removed (the first stays and carries the same tracks: they end within its pad). Run, re-DRC, repeat
 until nothing is left (removing a stub can leave the next stub dangling)."""
@@ -11,10 +11,11 @@ tr = list(b.GetTracks()); rm = set()
 for v in d["violations"]:
     it = v["items"]
     if v["type"] == "track_dangling":
-        m = re.match(r"Track \[(.*?)\] on (\S+)", it[0]["description"])
+        m = re.match(r"Track \[(.*?)\] on (\S+), length ([0-9.]+)", it[0]["description"])
+        pt = pcbnew.VECTOR2I(int(it[0]["pos"]["x"] * 1e6), int(it[0]["pos"]["y"] * 1e6))
         for t in tr:
             if t.Type() != pcbnew.PCB_VIA_T and t.GetNetname() == m.group(1) and b.GetLayerName(t.GetLayer()) == m.group(2) \
-                    and (near(t.GetStart(), it[0]["pos"]) or near(t.GetEnd(), it[0]["pos"])):
+                    and abs(M(t.GetLength()) - float(m.group(3))) < 0.002 and t.HitTest(pt, 50000):
                 rm.add(t.m_Uuid.AsString()); break
     elif v["type"] == "via_dangling":
         net = re.match(r"Via \[(.*?)\]", it[0]["description"]).group(1)

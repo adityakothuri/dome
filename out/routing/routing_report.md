@@ -78,3 +78,37 @@ Note: kicad-cli reports at most 199 violations per type; the 405 silk warnings o
 `drc/s14_signals_final.json` (final DRC), `gnd_stitch_log.txt`, `silk_refs_log.txt`, `astar_jobs_*.json`,
 `astar_gate_result.jsonl`. Scripts: `fr_export.py`, `fr_import.py`, `fr_pour_guard.py`, `gnd_stitch.py`,
 `jobs_from_drc.py`, `silk_refs.py`, `ratsnest.py` (unused: GetRatsnestForNet has no Python edges in 10.0.7).
+
+# Session 3 (10 Dec 2026, D-088 / D-089 sync): 197 -> 174 unconnected, still 0 DRC errors
+
+Start 3eee645 (197 unconnected, 109 nets). End: see git log (`out/routing/s15/s15_final.json`, kicad-cli, zones refilled,
+--schematic-parity): **0 errors, parity 0, 174 unconnected in 101 nets (GND 35)**; warnings 108 silk_over_copper,
+92 silk_overlap, 1 silk_edge_clearance, 3 isolated_copper; 0 track_dangling / via_dangling / hole_to_hole.
+Copper verify(drc) agrees (0 / 174 / 0). Renders of F.Cu, In1, In2, B.Cu looked at: In1 one whole GND plane.
+Parts count is now 449 (D-089 pcb_sync, +14 parts), so the 174 includes the new parts' links.
+
+What was done (D-088 a-e, D-089 sync; DECISIONS D-088):
+- U101 fan-out rule area + 0.15 mm D-088 rule (IPC-2221B B4 51-100 V 0.13 mm); LODRV1 / BTST1 / HIDRV1 / HIDRV2 /
+  Q104_G / DRV_SUP-C121 routed; SW1 pin 28, SW2 pin 18, TP103, R136 re-joined by bridges (In2 / F.Cu / B.Cu). C120 /
+  R129 not moved.
+- U101 exposed pad: 16 thermal vias 0.85 / 0.3 in the datasheet p.81 pattern (order note: plug / tent vias in pad).
+- Freerouting 2.4.1 twice (real class clearances, PV-Sig class_class 1.0, all copper fixed, fanout + optimizer off,
+  2 passes, 37 min each; it scores 2557 violations against the fixed copper because the D-079 / D-088 exemptions are not
+  in the DSN): merged net by net under KiCad DRC (`scripts/merge_guarded.py`), 7 nets kept.
+- route_astar through `scripts/route_guarded.py` (each job kept only when DRC errors stay 0, parity 0, no net worse):
+  ~25 links; GND pad / F.Cu-island dog-bones to 0.85 / 0.3 vias or the pour: 8.
+- D-089: old U502 Kelvin copper on the wrong nets removed (`scripts/rip_u502_kelvin.py`, `rip_shunt_gap.py`), net ties
+  NT301-NT432 on the inner shunt pad edges, D403 / D404 / D433 / D434 / R152 / R153 placed by explicit moves (locked);
+  **6 of 8 taps routed as 0.25 mm In2 runs; open: P1_SNS_N (U502.7) and A1_SNS_P (U502.11)** (pin 7 / 11 escapes boxed
+  by the neighbouring taps: rip and re-order the whole U502 fan-out by hand). Harness tags on F.Silkscreen
+  (`scripts/harness_tags.py`, D-089k words).
+- Clean-up: dangling stubs / vias and co-located via pairs removed (`scripts/clean_dangling.py`, iterated).
+
+Compromises: SW1 / SW2 bridges add vias in the gate-drive return of pins 28 / 18; snubber R136 now reaches SW2 by an
+8 mm B.Cu bridge; gate links 0.2-0.25 mm in the pin field; HIDRV2 19.6 mm; D-088 0.15 mm relies on IPC-2221B B4 reading
+solder mask as the coating (2221C gives 0.30 mm for solder mask): conformal coat closes that.
+
+Still open (174): GND 35 (25 F.Cu pour islands with no legal 0.85 via spot; pads in dense fields); charger signals
+(ACP / ACN / VACP / ACUV / ACOV / TS / ILIM / FB / CE / I2C at U101), OVP block, TS comparators, pack / dock DDA / DDB
+enables, Pi supply, Starlink, the D-089 parts' links, 2 Kelvin taps. Both routers fail at pin escape with 0.85 mm vias;
+these need hand routing in KiCad's interactive router (push-and-shove), block by block.

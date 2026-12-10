@@ -1011,3 +1011,10 @@ Evidence (`out/sch/whole/`, regenerated 10 Dec 09:33, replaces the stale 9 Dec e
 Not done: PCB sync and placement of the 14 parts, net-tie Kelvin re-route, silk tags (PCB session); D1201 part; harness drawing; mentor's answers.
 Requirements: none marked passing.
 Next: the PCB session runs pcb_sync (14 new footprints, 10 new nets, F-field changes), places NT* on the inner edge of their shunt pads, D403 / D404 / D433 / D434 at J402 / J432, R152 / R153 at J101 / J102, deletes the two In2 tap junctions (audit C M1), adds the harness silk; Adi sends out/MENTOR_NOTE.md with the PDF.
+
+## Iteration: routing session 3, D-088 calls + D-089 sync (10 Dec 2026)
+Target: close the 197 open links (orchestrator task, D-084 speed); then coordinator items: U101 thermal vias, D-089 sync / Kelvin taps / harness tags. DFM-006, DFM-007, PLC-005, SNS-001, PRT-013.
+Changed: D-088 recorded and applied (U101 fan-out rule area + 0.15 mm rule, DSN class clearances, GND dog-bones, guarded Freerouting / route_astar, clean-up); U101 16 thermal vias; pcb_sync for D-089 (+14 parts, placed by explicit moves, locked); old U502 Kelvin copper removed, 6 of 8 new taps routed; harness tags. Details: out/routing/routing_report.md "Session 3".
+Evidence: out/routing/s15/s15_final.json (kicad-cli, refilled, --schematic-parity): 0 errors, parity 0, 174 unconnected (101 nets, GND 35); Copper verify(drc) agrees; renders F.Cu / In1 / In2 / B.Cu looked at.
+NOT done: 174 connections open; Kelvin taps P1_SNS_N (U502.7) and A1_SNS_P (U502.11); D-088 0.15 mm needs conformal coat or acceptance of the 2221B B4 reading. Not orderable.
+Next: KiCad GUI (one instance, Copper closed): (1) U502 fan-out by hand (rip the 8 taps' first 2 mm, re-order so pins 7 / 11 escape), (2) the U101 signal pins (ACP / ACN / VACP / ACUV / ACOV / TS / ILIM / FB / CE / I2C) with push-and-shove, (3) GND islands: stitch or delete the 25 F.Cu islands, (4) the remaining blocks; kicad-cli DRC --schematic-parity after each block.
