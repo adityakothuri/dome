@@ -174,3 +174,6 @@ Evidence: `out/routing/s20/s20_final.json` (kicad-cli, --refill-zones, --schemat
 - Tool fixes: fr_import with a board from outside the project rewrote .kicad_pro (restored; import now in place / in scratch); fr_export via-list regex; route_guarded `--neck`.
 
 Open (100) per block: GND pads 23; U101 charger input 9 (ACN, ACP, VACP, ACUV, ACOV, REGN); dock L 7; OVP 7; Pi supply 7; dock R 6; pack A1 6; pack A2 5; Starlink 3; charger output 2; bridge 1; AudioMoth / UI 1; global feeds and enables 23 (A2_CHG_EN 6, CHG_BUS 3, BAT_BANK 2, A1_CHG_IN 2, A1_CHG_EN 2, PK_A1, PV_POS, I2C_A_SDA, SL_SW_EN, BTN_LED, CHG_REGN); Kelvin taps 2 (A1_SNS_P, P1_SNS_N). The scripted path (Freerouting incremental and rip-up, A* with soft zones, In1 hops, in-pad vias) has levelled off: the open pads sit in packed passive columns where pads, tracks and via sites block, not pours.
+
+## Session 8 continued (11 Dec 2026, D-095 e-g): 100 -> 89
+GND island stitch vias 16 (92), GND in-pad 1 (91), D-095d cluster pass 1 (89). No gain from: Freerouting 2.4.1 (stopped by main), obstacle-aware pour corridors (36 cells), local rip-up (66 links), pour-only keep-outs + rip-up (candidate 110). Evidence: `out/routing/s20/` (d095d_cluster*.jsonl, d095f_main.jsonl, d095fg*.jsonl). Open 89: GND 12, U101 input 9, dock L / R 13, packs 11, OVP 7, Pi 7, globals and the rest.

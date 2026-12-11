@@ -1057,3 +1057,8 @@ Evidence: `out/routing/s20/s20_final.json`: **0 errors, parity 0, 100 unconnecte
 NOT done: 100 links (per block in routing_report Session 8); teardrops; TI M2 / M3 / L1; fab_export (blocked by unconnected, no waive). Not orderable.
 Requirements: none marked passing.
 Next: the scripted path is exhausted. KiCad GUI interactive router (push and shove), one instance, Copper closed, block by block with kicad-cli DRC --schematic-parity after each and `scripts/d095d_neck.py` to keep power pours at their width: GND 23 (0.4 / 0.2 in-pad or 0.6 / 0.3 dog-bones), U101 input 9, pack / dock 24, OVP 7, Pi 7, globals 23, Kelvin 2; then dangling clean-up, silk_refs, DRC 0 / 0 / 0, Copper verify, fab_export (JLC, no waive).
+
+## Iteration: routing session 8 continued, D-095 e-g (11 Dec 2026)
+Evidence: kicad-cli DRC **0 errors, parity 0, 89 unconnected** (from 100): GND stitch vias, one in-pad GND, one cluster. Pour corridors, local rip-up, pour keep-outs + rip-up and Freerouting 2.4.1 gave nothing net (DECISIONS D-095 e-g).
+NOT done: 89 links; finish steps (fab_export etc.) blocked by them, no waive. Not orderable.
+Next: interactive push-and-shove routing in the KiCad GUI (the only lever not tried), or a placement change in the pack / dock / U101 channels (moving FETs or controller ICs a few mm, which the hard rules leave to the owner).
