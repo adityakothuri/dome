@@ -387,6 +387,13 @@ class Router:
         own_keys = set((p.GetParentFootprint().GetReference(), p.GetNumber()) for p in spads + gpads)
         masks, vmask = self.build_masks(net, box, w, vd, kelvin or job.get("avoid_same_net", False), own_keys,
                                         soft_zones=job.get("soft_zones", False))
+        # D-095c: no In1 (GND plane) hop inside the given keep-out boxes [x0, y0, x1, y1] mm
+        if "In1.Cu" in masks:
+            for x0, y0, x1, y1 in job.get("in1_forbid", []):
+                i0, i1 = max(int((y0 - oy) / G), 0), min(int((y1 - oy) / G) + 1, H)
+                j0, j1 = max(int((x0 - ox) / G), 0), min(int((x1 - ox) / G) + 1, W)
+                if i0 < i1 and j0 < j1:
+                    masks["In1.Cu"][i0:i1, j0:j1] = True
         goal = {}
         if kelvin and sfp is not None:
             # Kelvin: the layer change sits outside the shunt's own footprint (pads + gap)

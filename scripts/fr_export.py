@@ -90,7 +90,7 @@ if '(padstack "Via[0-3]_600:300_um"' not in t:
     t = t.replace(ps, ps + ps.replace("850", "600"), 1)
 if D095A and '(padstack "Via[0-3]_450:200_um"' not in t:
     t = t.replace(ps, ps + ps.replace("850:300", "450:200").replace("850", "450"), 1)
-t = re.sub(r'\(via "Via\[0-3\]_850:300_um"[^)]*\)', '(via "Via[0-3]_850:300_um" "Via[0-3]_600:300_um"' + (' "Via[0-3]_450:200_um"' if D095A else '') + ')', t, count=1)
+t = re.sub(r'\(via (?:"Via\[0-3\]_\d+:\d+_um" ?)+\)', '(via "Via[0-3]_850:300_um" "Via[0-3]_600:300_um"' + (' "Via[0-3]_450:200_um"' if D095A else '') + ')', t, count=1)
 t = re.sub(r"\(rule\s*\(width 200\)\s*\(clearance 200\)\s*\(clearance 50 \(type smd_smd\)\)\s*\)",
            "(rule (width 200) (clearance 160) (clearance 100 (type smd_smd)))", t, count=1)
 i0 = t.index("\n    (class ")
