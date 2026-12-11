@@ -10,7 +10,7 @@ board, log_p = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__)); tmp = tempfile.mkdtemp()
 pro = board.replace(".kicad_pcb", ".kicad_pro"); PRO = open(pro).read()
 MAXC = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else 99
-PROT = re.compile(r"^(GND|CHG_SW[12]|CHG_VIN|CHG_OUT|CHG_BAT)$")
+PROT = re.compile(r"^(GND|CHG_SW[12]|CHG_VIN|CHG_OUT|CHG_BAT|PI_SW)$")
 def kp(*a):
     r = subprocess.run(["kipython"] + list(a), capture_output=True, text=True)
     if open(pro).read() != PRO: open(pro, "w").write(PRO); print("pro restored", flush=True)

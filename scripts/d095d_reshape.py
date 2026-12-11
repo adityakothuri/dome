@@ -24,8 +24,14 @@ for z in b.Zones():
         if fill.OutlineCount() and fill.Collide(p.GetPosition(), mm(1.0)) or old.Contains(p.GetPosition()):
             nodes.append(p.GetPosition()); keep.BooleanAdd(ps)
     for t in b.GetTracks():
-        if t.GetNetname() == net and t.Type() == pcbnew.PCB_VIA_T and old.Contains(t.GetPosition()):
-            nodes.append(t.GetPosition())
+        if t.GetNetname() != net: continue
+        if t.Type() == pcbnew.PCB_VIA_T:
+            if old.Contains(t.GetPosition()): nodes.append(t.GetPosition())
+        elif t.IsOnLayer(L) or True:
+            # a track of the net that ends inside the pour joins it there (any layer: a via may sit at the end)
+            for e in (t.GetStart(), t.GetEnd()):
+                if old.Contains(e) and (t.IsOnLayer(L) or any((v.GetPosition() - e).EuclideanNorm() < 1000 for v in b.GetTracks() if v.Type() == pcbnew.PCB_VIA_T and v.GetNetname() == net)):
+                    nodes.append(e)
     if len(nodes) < 1:
         print("skip (no nodes)", z.GetZoneName()); continue
     # Prim MST
