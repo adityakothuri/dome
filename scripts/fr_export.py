@@ -66,6 +66,12 @@ VIA = {"PV": 850, "Power": 850, "Gate": 600, "Sig": 600, "Gnd": 600, "GateP": 85
 CLASS_CLASS = [("PV", "Sig", 1000), ("PV", "Gnd", 160)]
 if SIMPLE:
     CLASS_CLASS = [("PV", c, 1000) for c in ("Power", "Gate", "Sig", "Gnd", "GateP")]
+# D-095a (10 Dec): --d095a = low-current signal nets (group Sig: Default class, not gate drive) at track 0.15 /
+# clearance 0.155 (board 0.15 + rounding margin) and the 0.45 / 0.2 via; PV, Power, Gate, Gnd unchanged.
+D095A = "--d095a" in sys.argv
+if D095A:
+    RULES["Sig"] = (150, 155)
+    VIA["Sig"] = "450:200"
 t = open(out).read()
 # Freerouting 1.9 routes OTHER nets straight through a (plane ...) on a signal layer (second run, 10 Dec: 82 nets cut
 # into power pours). Every F.Cu / In2.Cu / B.Cu plane is therefore also written as a keepout of the same polygon:
@@ -78,10 +84,13 @@ t = t[:i] + "".join(kos) + t[i:]
 print("plane keepouts", len(kos))
 t = re.sub(r"(\(layer In1\.Cu\s*\(type )signal\)", r"\1power)", t)
 # KiCad writes only the via padstacks its net classes name (all 0.85 here): add the D-090a 0.6 / 0.3 padstack.
+ps = re.search(r'    \(padstack "Via\[0-3\]_850:300_um".*?\n    \)\n', t, re.S).group(0)
 if '(padstack "Via[0-3]_600:300_um"' not in t:
     ps = re.search(r'    \(padstack "Via\[0-3\]_850:300_um".*?\n    \)\n', t, re.S).group(0)
     t = t.replace(ps, ps + ps.replace("850", "600"), 1)
-t = t.replace('(via "Via[0-3]_850:300_um")', '(via "Via[0-3]_850:300_um" "Via[0-3]_600:300_um")', 1)
+if D095A and '(padstack "Via[0-3]_450:200_um"' not in t:
+    t = t.replace(ps, ps + ps.replace("850:300", "450:200").replace("850", "450"), 1)
+t = re.sub(r'\(via "Via\[0-3\]_850:300_um"[^)]*\)', '(via "Via[0-3]_850:300_um" "Via[0-3]_600:300_um"' + (' "Via[0-3]_450:200_um"' if D095A else '') + ')', t, count=1)
 t = re.sub(r"\(rule\s*\(width 200\)\s*\(clearance 200\)\s*\(clearance 50 \(type smd_smd\)\)\s*\)",
            "(rule (width 200) (clearance 160) (clearance 100 (type smd_smd)))", t, count=1)
 i0 = t.index("\n    (class ")
@@ -100,8 +109,8 @@ for g, nets in groups.items():
     if not nets:
         continue
     w, c = RULES[g]
-    blocks.append("\n    (class %s %s\n      (circuit (use_via \"Via[0-3]_%d:300_um\"))\n      (rule (width %d) (clearance %d))\n    )"
-                  % (g, " ".join(nets), VIA[g], w, c))
+    blocks.append("\n    (class %s %s\n      (circuit (use_via \"Via[0-3]_%s_um\"))\n      (rule (width %d) (clearance %d))\n    )"
+                  % (g, " ".join(nets), VIA[g] if isinstance(VIA[g], str) else "%d:300" % VIA[g], w, c))
 for a, b2, c in CLASS_CLASS:
     if groups.get(a) and groups.get(b2):
         blocks.append("\n    (class_class (classes %s %s)\n      (rule (clearance %d))\n    )" % (a, b2, c))

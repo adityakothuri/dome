@@ -125,3 +125,14 @@
 	(constraint via_diameter (min 0.4mm))
 	(constraint annular_width (min 0.1mm))
 	(condition "A.Type == 'Via' && A.Diameter < 0.6mm && A.intersectsCourtyard('*') && !A.hasNetclass('PV') && !(A.hasNetclass('Power') && A.NetName != 'GND')"))
+
+# D-095a (2026-12-10): low-current signal nets (Default class only; not PV, Power, Stage / gate drive, not GND)
+# may use a 0.45 / 0.2 mm via. JLC capability page https://jlcpcb.com/capabilities/pcb-capabilities (read 10 Dec 2026):
+# "Multilayer: 0.15 mm hole size / 0.25 mm via diameter"; "0.2mm or 0.25mm hole size with via diameter less than
+# 0.45mm, will cost more" (0.45 / 0.2 is at the line: standard price); "Min. track width and spacing (2 oz)
+# Multilayer: 0.15 / 0.15 mm". Default class track / clearance are already 0.15 / 0.15 (.kicad_pro).
+(rule "D-095a signal vias 0.45 / 0.2 (Default class)"
+	(constraint hole_size (min 0.2mm))
+	(constraint via_diameter (min 0.45mm))
+	(constraint annular_width (min 0.125mm))
+	(condition "A.Type == 'Via' && A.Diameter >= 0.45mm && A.hasNetclass('Default')"))
