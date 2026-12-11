@@ -54,18 +54,17 @@ while n < MAXC:
              and not (z[3][2] < box[0] or z[3][0] > box[2] or z[3][3] < box[1] or z[3][1] > box[3])]
     bak = os.path.join(tmp, "bak.kicad_pcb"); shutil.copy(board, bak)
     rec = {"cell": cell, "links": len(cells[cell]), "zones": [z[0] for z in zones], "start": sum(c0.values())}
-    if zones:
-        rec["reshape"] = [l for l in kp(os.path.join(HERE, "d095d_reshape.py"), board, ",".join(z[0] for z in zones), "--write").splitlines() if l.startswith("reshape")]
-        e, p, c, d = drc(os.path.join(tmp, "d1.json"))
-        worse = {k: (c0[k], c[k]) for k in c if c[k] > c0[k]}
-        k = necks(); nk = {"/".join(z): (k0.get(z), v) for z, v in k.items() if v > k0.get(z, v)}
-        if e > e0 or p > p0 or worse or nk:
-            rec["reshape_rejected"] = {"errors": e, "worse": worse, "necks": nk}
-            shutil.copy(bak, board); e, p, c, d = e0, p0, c0, d0
+    rec["reshape"] = []; e, p, c, d = e0, p0, c0, d0; kk = k0
+    for z in zones:
+        zb = os.path.join(tmp, "zb.kicad_pcb"); shutil.copy(board, zb)
+        out = [l for l in kp(os.path.join(HERE, "d095d_reshape2.py"), board, z[0], "--write").splitlines() if l.startswith("reshape2")]
+        e1, p1, c1, d1 = drc(os.path.join(tmp, "d1.json"))
+        worse = {k: (c[k], c1[k]) for k in c1 if c1[k] > c[k]}
+        k1 = necks(); nk = {"/".join(q): (kk.get(q), v) for q, v in k1.items() if v > kk.get(q, v)}
+        if e1 > e or p1 > p or worse or nk or not out:
+            shutil.copy(zb, board)
         else:
-            k0r = k
-    else:
-        e, p, c, d = e0, p0, c0, d0
+            rec["reshape"] += out; e, p, c, d, kk = e1, p1, c1, d1, k1
     dj = os.path.join(tmp, "dc.json"); json.dump(d, open(dj, "w"))
     nets = ",".join(sorted(own))
     jp, jc, js = (os.path.join(tmp, x) for x in ("j.json", "jc.json", "js.json"))
