@@ -31,6 +31,13 @@ def attempt(job):
         return {"ok": False, "err": r.stderr[-300:]}
     return {"ok": all(x["ok"] for x in line), "length_mm": round(sum(x.get("length_mm", 0) for x in line), 2),
             "vias": sum(x.get("vias", 0) for x in line)}
+# D-095d (11 Dec): --neck = also reject a job that adds a power-pour neck under its needed width (d095d_neck.py:
+# per zone / layer, eroded island count must not rise above the count before the job).
+def necks():
+    r = subprocess.run(["kipython", os.path.join(HERE, "d095d_neck.py"), board, "--all"], capture_output=True, text=True)
+    return {tuple(l.split()[1:4]): int(l.split()[6]) for l in r.stdout.splitlines() if l.startswith("ZONE")}
+NECK = "--neck" in sys.argv
+k0 = necks() if NECK else {}
 e0, p0, c0 = drc()
 print("start: errors", e0, "parity", p0, "unconnected", sum(c0.values()), flush=True)
 log = open(log_p, "a")
@@ -48,7 +55,12 @@ for job in json.load(open(jobs_p)):
             if e > e0 or p > p0 or worse or sum(c.values()) >= sum(c0.values()):
                 verdict = "rejected errors %d parity %d worse %s total %d" % (e, p, worse, sum(c.values()))
             else:
-                verdict = "kept"; c0 = c
+                k = necks() if NECK else {}
+                nk = {"/".join(z): (k0.get(z), v) for z, v in k.items() if v > k0.get(z, v)}
+                if nk:
+                    verdict = "rejected neck %s" % nk
+                else:
+                    verdict = "kept"; c0 = c; k0 = k or k0
         if verdict != "kept":
             shutil.copy(bak, board)
         rec = {"name": jb.get("name"), "net": jb.get("net", "group"), "soft": bool(jb.get("soft_zones")), "verdict": verdict,
