@@ -71,6 +71,7 @@ def clr(net_a, net_b, ref_b=""):
 
 class Router:
     def __init__(self, path):
+        self.ignore_sig = False
         self.path = path
         self.b = pcbnew.LoadBoard(path)
         for nm, ni in self.b.GetNetsByName().items():
@@ -295,6 +296,9 @@ class Router:
                     continue    # GND pours (In1 plane under them) may refill round new copper; DRC checks GND whole
                 if soft_zones and soft_zones != "GND" and kind == "zone" and not same and (soft_zones is True or L in soft_zones):
                     continue    # other nets' pours refill round new copper; the caller checks they stay whole
+                if self.ignore_sig and not same and kind in ("track", "via") and item.GetNetClassName() == "Default" \
+                        and not (kind == "via" and item.GetWidth(pcbnew.F_Cu) < 0.6 * NM):
+                    continue    # D-095f rip-up: other low-current signal copper is ignored; the caller rips what collides
                 if kind == "pad" and item.IsOnLayer(lid) and (same or (ref, item.GetNumber()) in own_keys):
                     # no via in or touching any pad (mega prompt 5.6), own net included
                     ps = self.poly_of(item, kind, lid, vd / 2 + 0.05)
@@ -385,6 +389,7 @@ class Router:
         W = int((box[2] - box[0]) / G) + 1
         H = int((box[3] - box[1]) / G) + 1
         own_keys = set((p.GetParentFootprint().GetReference(), p.GetNumber()) for p in spads + gpads)
+        self.ignore_sig = job.get("ignore_sig", False)
         masks, vmask = self.build_masks(net, box, w, vd, kelvin or job.get("avoid_same_net", False), own_keys,
                                         soft_zones=job.get("soft_zones", False))
         # D-095c: no In1 (GND plane) hop inside the given keep-out boxes [x0, y0, x1, y1] mm
