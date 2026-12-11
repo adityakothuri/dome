@@ -116,6 +116,11 @@ for a, b2, c in CLASS_CLASS:
         blocks.append("\n    (class_class (classes %s %s)\n      (rule (clearance %d))\n    )" % (a, b2, c))
 t = t[:i0] + "".join(blocks) + t[i1:]
 # D-088 D: every existing wire / via is fixed (KiCad exports unlocked copper as "route", which Freerouting may rip up)
-t = t.replace("(type route))", "(type fix))")
+# D-095 (11 Dec): --unfix-sig leaves the Sig group's (low-current signal) copper as "route" so Freerouting may rip it up
+if "--unfix-sig" in sys.argv:
+    sig = set(x.strip('"') for x in groups["Sig"])
+    t = re.sub(r'\(net ("[^"]*"|[^\s()]+)\)\s*\(type route\)\)',
+               lambda m: m.group(0) if m.group(1).strip('"') in sig else m.group(0).replace("(type route))", "(type fix))"), t)
+t = t.replace("(type route))", "(type fix))") if "--unfix-sig" not in sys.argv else t
 open(out, "w").write(t)
 print({g: len(v) for g, v in groups.items()})
