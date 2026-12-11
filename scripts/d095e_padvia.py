@@ -10,7 +10,7 @@ b = pcbnew.LoadBoard(sys.argv[1]); ref, num = sys.argv[2].split(".")
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pad = [p for p in b.FindFootprintByReference(ref).Pads() if p.GetNumber() == num][0]
 PL = pcbnew.F_Cu if pad.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu
-CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
 R, DR, W = mm(0.3), mm(0.15), mm(0.3)
 pv = lambda it: "PV" in it.GetNetClassName().split(",")
 P0 = pad.GetPosition(); box = mm(3.6)

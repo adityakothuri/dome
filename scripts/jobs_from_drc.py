@@ -36,7 +36,7 @@ for u in d["unconnected_items"]:
     w = 0.3 if short in PV else 0.3 if GATE.search(short) else 0.4 if POWER_HINT.search(short) else 0.2
     tier = 0 if GATE.search(short) else 1 if POWER_HINT.search(short) else 2
     job = {"name": "%s_%s.%s" % (short, pa.group(3), pa.group(1)), "net": net, "start_pad": "%s.%s" % (pa.group(3), pa.group(1)),
-           "width": w, "layers": ["F.Cu", "In2.Cu", "B.Cu"], "via": [0.85, 0.3], "margin": 8, "max_nodes": 1500000}
+           "width": w, "layers": ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"], "via": [0.85, 0.3], "margin": 8, "max_nodes": 1500000}
     # D-095a: low-current signal nets (Default class) at 0.15 mm with the 0.45 / 0.2 via; Stage / PV / power unchanged.
     if "--d095a" in sys.argv and tier == 2 and short not in PV and not re.search(r"ACUV|ACOV|PV_Q_G|CHG_OVP_|SNB|BST|BTST|GND", short):
         job["width"] = 0.15; job["via"] = [0.45, 0.2]

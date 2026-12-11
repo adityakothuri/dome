@@ -76,7 +76,7 @@ class Router:
         self.b = pcbnew.LoadBoard(path)
         for nm, ni in self.b.GetNetsByName().items():
             CLASS[short(str(nm))] = ni.GetNetClassName()
-        self.layer_ids = {self.b.GetLayerName(l): l for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)}
+        self.layer_ids = {self.b.GetLayerName(l): l for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu) if self.b.IsLayerEnabled(l)}
         self.added = []
         self.fanout = None
         for z in self.b.Zones():
@@ -225,7 +225,7 @@ class Router:
         c = pad.GetPosition()
         x, y = c.x / NM, c.y / NM
         r = ipv[0] / 2
-        for L in ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]:
+        for L in self.layer_ids:
             lid = self.layer_ids[L]
             for (n2, ref, item, kind) in self.obstacles(L, [x - 2, y - 2, x + 2, y + 2]):
                 if kind == "zone":
@@ -284,13 +284,13 @@ class Router:
         tcore = self.core_mask((H, W), ox, oy, w / 2) if d088 else None
         vcore = self.core_mask((H, W), ox, oy, vd / 2) if d088 else None
         self.last_core = tcore
-        for L in ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]:
+        for L in self.layer_ids:
             lid = self.layer_ids[L]
             mk = np.zeros((H, W), bool)
             vm = np.zeros((H, W), bool)
             for (n2, ref, item, kind) in self.obstacles(L, box):
                 same = (n2 == net)
-                if kind == "zone" and not same and L in ("In1.Cu", "In2.Cu"):
+                if kind == "zone" and not same and L in ("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"):
                     continue    # the inner GND plane refills round a via (no track is routed on In1)
                 if soft_zones == "GND" and kind == "zone" and short(n2) == "GND":
                     continue    # GND pours (In1 plane under them) may refill round new copper; DRC checks GND whole

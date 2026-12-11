@@ -18,6 +18,7 @@ for z in b.Zones():
     L = [l for l in z.GetLayerSet().Seq() if pcbnew.IsCopperLayer(l)][0]
     old = pcbnew.SHAPE_POLY_SET(z.Outline()); fill = z.GetFilledPolysList(L)
     nodes, keep = [], pcbnew.SHAPE_POLY_SET()
+    VP = {(v.GetPosition().x // 1000, v.GetPosition().y // 1000) for v in b.GetTracks() if v.Type() == pcbnew.PCB_VIA_T and v.GetNetname() == net}
     for p in b.GetPads():
         if p.GetNetname() != net or not p.IsOnLayer(L): continue
         ps = pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(ps, L, mm(0.3), 5000, pcbnew.ERROR_OUTSIDE)
@@ -30,7 +31,7 @@ for z in b.Zones():
         elif t.IsOnLayer(L) or True:
             # a track of the net that ends inside the pour joins it there (any layer: a via may sit at the end)
             for e in (t.GetStart(), t.GetEnd()):
-                if old.Contains(e) and (t.IsOnLayer(L) or any((v.GetPosition() - e).EuclideanNorm() < 1000 for v in b.GetTracks() if v.Type() == pcbnew.PCB_VIA_T and v.GetNetname() == net)):
+                if old.Contains(e) and (t.IsOnLayer(L) or (e.x // 1000, e.y // 1000) in VP):
                     nodes.append(e)
     if len(nodes) < 1:
         print("skip (no nodes)", z.GetZoneName()); continue

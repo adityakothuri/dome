@@ -15,7 +15,7 @@ for z in b.Zones():
     if z.GetIsRuleArea(): continue
     n = z.GetNetname().split("/")[-1]
     if n not in W or n == "GND": continue    # GND: In1 plane + via fields carry it; outer GND pours are local
-    for L in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+    for L in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.B_Cu):
         if not z.IsOnLayer(L): continue
         f = pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(L)); n0 = f.OutlineCount()
         if n0 == 0: continue

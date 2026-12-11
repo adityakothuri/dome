@@ -10,7 +10,7 @@ def key(t):
 B = pcbnew.LoadBoard(sys.argv[1]); have = {key(t) for t in B.GetTracks()}
 b = pcbnew.LoadBoard(sys.argv[2]); new = [t for t in b.GetTracks() if key(t) not in have]
 nets = {t.GetNetname() for t in new}
-CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
 rip = []
 for t in b.GetTracks():
     if t.GetNetname() in nets or t.GetNetClassName() != "Default": continue

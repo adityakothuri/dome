@@ -20,6 +20,6 @@ for t in b.GetTracks():
         add(t.GetBoundingBox())
 jobs = [j for j in json.load(open(sys.argv[2])) if j.get("via") == [0.45, 0.2]]
 for j in jobs:
-    j["layers"] = ["F.Cu", "In2.Cu", "B.Cu", "In1.Cu"]; j["layer_cost"] = {"In1.Cu": 6.0}; j["in1_forbid"] = boxes
+    j["layers"] = ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu", "In1.Cu"]; j["layer_cost"] = {"In1.Cu": 6.0}; j["in1_forbid"] = boxes
 json.dump(jobs, open(sys.argv[3], "w"))
 print("jobs", len(jobs), "keep-out boxes", len(boxes))

@@ -6,7 +6,7 @@ other-net track / via / pad on every copper layer by 0.25 mm (PV nets 1.05 mm), 
 import sys, pcbnew
 NM = 1e6; mm = lambda v: int(v * NM)
 b = pcbnew.LoadBoard(sys.argv[1]); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
 R, DR = mm(0.3), mm(0.15)
 pv = lambda it: "PV" in it.GetNetClassName().split(",")
 gvias = [t.GetPosition() for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]
