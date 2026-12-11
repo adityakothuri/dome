@@ -1049,3 +1049,11 @@ Evidence: `out/routing/s19/s19_final.json`: **0 errors, parity 0, 116 unconnecte
 NOT done: 116 links; teardrops; TI M2 / M3 / L1. Not orderable.
 Requirements: none marked passing.
 Next: the scripted path is exhausted again (in-pad vias are blocked by other nets' In2 / B.Cu copper under the pads). KiCad GUI, one instance, Copper closed, interactive router with push-and-shove (it can move the blocking In2 / B.Cu tracks, which the scripts cannot): GND 24 first (now with 0.4 / 0.2 in-pad vias allowed, D-093a), then U101 18, Pi 10, dock L / R 14, packs 13, OVP 7, the rest; kicad-cli DRC --schematic-parity after each block; then teardrops, fab_export. Before paying: read the 4-layer POFV fee and availability off the JLC quote.
+
+## Iteration: routing session 8, D-094 / D-095 (10-11 Dec 2026)
+Target: close the 116 open links on 4 layers (orchestrator, D-084; 6-layer plan cancelled by Adi). DFM-006, DFM-007, PLC-005.
+Changed (checkpoint `20261210-175856-pre-D094-signal-reroute-20261210`): D-095a signal rules (Default 0.15 / 0.15, via 0.45 / 0.2, DRU rule, JLC standard class); scripts d094_strip, fr_import_replace, d095c_jobs / audit, d095d_neck / cutters / ripnets, d095_del_items; fr_export --d095a / --unfix-sig; jobs_from_drc --d095a; route_astar in1_forbid; route_guarded --neck. Freerouting 181 + 147 + 76 min. Details: DECISIONS D-094, D-095 a-d; routing_report "Session 8".
+Evidence: `out/routing/s20/s20_final.json`: **0 errors, parity 0, 100 unconnected**; no new power-pour neck vs 424ab43; In1 one island, no In1 tracks.
+NOT done: 100 links (per block in routing_report Session 8); teardrops; TI M2 / M3 / L1; fab_export (blocked by unconnected, no waive). Not orderable.
+Requirements: none marked passing.
+Next: the scripted path is exhausted. KiCad GUI interactive router (push and shove), one instance, Copper closed, block by block with kicad-cli DRC --schematic-parity after each and `scripts/d095d_neck.py` to keep power pours at their width: GND 23 (0.4 / 0.2 in-pad or 0.6 / 0.3 dog-bones), U101 input 9, pack / dock 24, OVP 7, Pi 7, globals 23, Kelvin 2; then dangling clean-up, silk_refs, DRC 0 / 0 / 0, Copper verify, fab_export (JLC, no waive).

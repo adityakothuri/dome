@@ -164,3 +164,13 @@ Evidence: `out/routing/s19/s19_final.json` (kicad-cli 10.0.7, --refill-zones, --
 - Teardrops not applied (count not 0).
 
 Open (116) per block: GND 24; Pi supply 10; U101 charger input 8 (ACN, ACP, VACP, ACUV, ACOV) + output 5 (CE, FB, SCL, SDA, TS) + bridge 1 (DRV_SUP) + REGN 3 + VABS 1; dock L 8; OVP 7; pack A1 7; dock R 6; pack A2 6; TS 4 (TS1, TS1_COLDF, TS_COLDF, TS_HOT); bank monitor 2; Starlink 2; global feeds and enables 20 (A2_CHG_EN 4, BAT_BANK 3, CHG_BUS 3, A1_CHG_IN 2, A1_CHG_EN 2, PK_A1, PV_POS, P1_NTC_ADC, BTN_LED, ICHG_A_EN); U502 Kelvin taps 2 (A1_SNS_P, P1_SNS_N).
+
+# Session 8 (10-11 Dec 2026, D-094 / D-095): from-scratch signal route, D-095a rules, soft zones, neck guard: 116 -> 100 unconnected, 0 DRC errors, parity 0
+
+Evidence: `out/routing/s20/s20_final.json` (kicad-cli, --refill-zones, --schematic-parity): **0 errors, parity 0, 100 unconnected**. Checkpoint `20261210-175856-pre-D094-signal-reroute-20261210`.
+- D-094 strip of 112 low-current signal nets (1395 items; power, GND, gate drive, Kelvin, in-pad vias kept): 325. Freerouting runs: run 1 no vias (missing `(vias on)` in autoroute_settings), run 2 killed at 21:00, both discarded; board reverted to 424ab43.
+- D-095a (Default class 0.15 / 0.15, via 0.45 / 0.2, JLC standard class): Freerouting 181 min on the strip, pour_guard, merge_guarded, route_guarded: 114. Round 3 incremental (147 min): 0 kept. Soft-zone guarded passes: 98, 97. Round 6 rip-up Freerouting (76 min) + replace import: 95.
+- D-095d neck check: 95 had 3 new power-pour necks; 5 nets ripped and re-routed neck-guarded: 100, no new necks. In1 unused, one island.
+- Tool fixes: fr_import with a board from outside the project rewrote .kicad_pro (restored; import now in place / in scratch); fr_export via-list regex; route_guarded `--neck`.
+
+Open (100) per block: GND pads 23; U101 charger input 9 (ACN, ACP, VACP, ACUV, ACOV, REGN); dock L 7; OVP 7; Pi supply 7; dock R 6; pack A1 6; pack A2 5; Starlink 3; charger output 2; bridge 1; AudioMoth / UI 1; global feeds and enables 23 (A2_CHG_EN 6, CHG_BUS 3, BAT_BANK 2, A1_CHG_IN 2, A1_CHG_EN 2, PK_A1, PV_POS, I2C_A_SDA, SL_SW_EN, BTN_LED, CHG_REGN); Kelvin taps 2 (A1_SNS_P, P1_SNS_N). The scripted path (Freerouting incremental and rip-up, A* with soft zones, In1 hops, in-pad vias) has levelled off: the open pads sit in packed passive columns where pads, tracks and via sites block, not pours.
