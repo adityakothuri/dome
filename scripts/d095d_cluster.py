@@ -73,10 +73,10 @@ while n < MAXC:
     kp(os.path.join(HERE, "d095c_jobs.py"), board, jp, jc)
     cj = {x["name"]: x for x in json.load(open(jc))} if os.path.exists(jc) else {}
     jobs = [dict(cj.get(x["name"], x), soft_zones=True) for x in jobs]
-    if any(x["net"].endswith("GND") for x in jobs):
-        g = [x for x in jobs if x["net"].endswith("GND")]
+    if any(x["net"].split("/")[-1] == "GND" for x in jobs):
+        g = [x for x in jobs if x["net"].split("/")[-1] == "GND"]
         jobs = [{"name": "GNDIP_" + x["start_pad"], "net": x["net"], "gnd_inpad": x["start_pad"]} for x in g] + \
-               [dict(x, via=[0.6, 0.3], layers=["F.Cu", "B.Cu"], margin=6) for x in g] + [x for x in jobs if not x["net"].endswith("GND")]
+               [dict(x, via=[0.6, 0.3], layers=["F.Cu", "B.Cu"], margin=6) for x in g] + [x for x in jobs if not x["net"].split("/")[-1] == "GND"]
     json.dump(jobs, open(js, "w"))
     gl = os.path.join(tmp, "g.jsonl")
     subprocess.run(["python3", os.path.join(HERE, "route_guarded.py"), board, js, gl, "--neck"], capture_output=True)

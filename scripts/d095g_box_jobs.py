@@ -13,8 +13,8 @@ subprocess.run(["python3", os.path.join(H, "jobs_from_drc.py"), d, j, "--d095a",
 jobs = json.load(open(j))
 subprocess.run(["kipython", os.path.join(H, "d095c_jobs.py"), board, j, jc], capture_output=True)
 cj = {x["name"]: x for x in json.load(open(jc))} if os.path.exists(jc) else {}
-g = [x for x in jobs if x["net"].endswith("GND")]
+g = [x for x in jobs if x["net"].split("/")[-1] == "GND"]
 res = [{"name": "GNDIP_" + x["start_pad"], "net": x["net"], "gnd_inpad": x["start_pad"]} for x in g] + \
       [dict(x, via=[0.6, 0.3], layers=["F.Cu", "B.Cu"], margin=6, soft_zones=True) for x in g] + \
-      [dict(cj.get(x["name"], x), soft_zones=True) for x in jobs if not x["net"].endswith("GND")]
+      [dict(cj.get(x["name"], x), soft_zones=True) for x in jobs if not x["net"].split("/")[-1] == "GND"]
 json.dump(res, open(out, "w")); print("nets", len(nets), "jobs", len(res))
