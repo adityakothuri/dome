@@ -194,3 +194,9 @@ What is left (25) and why, by group:
 - U101 SRN (pin 13 boxed by the CHG_FB track around it; C129 cannot move west, R106 courtyard), DRV_SUP, REGN (In2 end to F.Cu end).
 - LM74800 power-pin slivers (PK pin 9 of U304 / U407, DC_MID pins 3 / 4 of U324 / U437, CHG_IN pin 2 of U304, OVP_MID pins 3 / 12 of U105, CHG_BUS pin 9 of U105): D-090a forbids small vias on Power nets and the F.Cu exits split the neighbouring DC_MID pour (each attempt traded one net for another). Next: give the DC_MID pins their own In3 link first (0.85 vias in the FET drain pads), then the PK / CHG_IN exits.
 - CHG_BUS B.Cu pour island and NT401 - U105.9 (OVP block); BAT_BANK F.Cu_3 island and U501.8; P1_CHG_ENP (trades with P1_DC_MID); A1_DDB_EN to TP309 (via necks the CHG_BUS B.Cu pour); A2_DDB_EN R335.2; I2C_A_SDA at U501 (under the PK_A1 3.2 mm B.Cu diagonal); A1_SNS_P (no escape at U502.11); A1_CHG_IN.
+
+## Session 10 (12 Dec 2026, D-099): 25 -> 19, power paths
+Gate on every kept change as session 9 plus `scripts/d099_power_paths.py --erode 0.4` (0 splits). Final DRC: `out/routing/s21/drc_chk.json` (0 errors, parity 0, 19 unconnected).
+- Found with the new power-path check: pack A1 (F301 -> Q305 / Q306 / Q308) and dock R (F401 -> Q403 / Q404 / Q408) pack paths, Q438 sources, R423, D104 and the CHG_BUS north group were joined only by 0.4 mm (or 0.25 mm) tracks. Cause: gate / enable tracks on F.Cu across the pours. Fixed by moving A1_DDA_G, A1_DDB_G, P2_DDA_G, P1_DDA_EN to In3 and by power-via straps (D-099 c).
+- Closed: C160, VACP R107.1, A2_DC_MID / P2_DC_MID islands, CHG_BUS R423 island, a GND island.
+- Left (19): `out/routing/s21/open_links.txt`; next moves in `out/routing/s21/HANDOFF.md` (session 10 block).

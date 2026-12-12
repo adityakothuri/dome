@@ -1075,3 +1075,8 @@ Evidence: `out/routing/s21/s21_final.json` (kicad-cli, refill, parity): **0 erro
 NOT done: 25 links (open_links.txt); finish steps (silk_refs, final DRC + Copper verify, fab pack, ORDER_NOTES, AUDIT_PACK) blocked by them, no waive. Two pre-existing current-path findings in RISKS (Q438 source link 0.4 mm In2; DNP bypass strips' BAT_BANK side). Copper MCP server disconnected in this session (kicad-cli fallback script ready: scripts/fab_pack_cli.sh). Not orderable.
 Requirements: none marked passing.
 Next: out/routing/routing_report.md "Session 9 / What is left", group by group: (1) U101 PV corner (move CHG_BST_A / TS1 / REGN inner tracks, PV vias at R182 / D111, or re-place R182); (2) LM74800 DC_MID pins' own In3 links, then PK / CHG_IN exits; (3) OVP CHG_BUS / OVP_MID slivers; (4) the singles. Then the finish steps.
+
+## Session 10 (12 Dec 2026, routing, D-099)
+kicad-cli DRC 0 errors, parity 0, 25 -> 19 unconnected; neck baseline not worse; new power-path gate (scripts/d099_power_paths.py) 0 splits. Fixed pre-existing pack-path defects (pack A1, dock R, Q438, R423, D104, CHG_BUS north group on 0.4 mm tracks). C160 connected. No part moved. Not orderable: 19 links open, fab pack not built.
+Requirements: none marked passing.
+Next: out/routing/s21/HANDOFF.md, session 10 block, items 1-6, then the finish steps (fab pack, ORDER_NOTES, AUDIT_PACK.md with the power-path output).
