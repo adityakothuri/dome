@@ -542,3 +542,9 @@ Carried by reference (round 2): L9 = item 1, L10 = item 2, L11 = item 3, M6 = it
 - **OPEN, MEDIUM, Q438 source link (pre-existing, found by scripts/d098_cut_check.py):** the P2 (dock L) charge FET Q438 sources reach the main P2_PK copper only through a 0.4 mm In2 track (inner 0.5 oz) plus vias; the F.Cu P2_PK pour is split there by the P2_DDA_G gate track. The dock-L charge current (about 2 A per pack, firmware-set) passes through it. Before order: widen (move P2_DDA_G off F.Cu so the pour rejoins, or add a wide In3 bridge with several 0.85 / 0.3 vias); bring-up: thermal check of that area at full charge current.
 - **OPEN, LOW, bypass strips JP302 / JP322 / JP431 (DNP fallback, pre-existing):** their BAT_BANK side is on a 0.4 mm path (cut check: same pad set as the 0.4 mm F.Cu series link). If a strip is ever fitted as a fallback, add a wire link from the strip's BAT_BANK pad to the BAT_BANK bus. Noted in out/ORDER_NOTES.md.
 - **NOTE, D-098 b:** CHG_ACUV / CHG_ACOV added to the D-088 0.15 mm fan-out list (pin 33 / 34 geometry); for Adi's audit.
+
+## Updates 12 Dec 2026 (D-099, routing session 10)
+- **CLOSED, Q438 source link:** P2_DDA_G moved to In3; Q438 sources on the P2_PK pour (d099_fet_feed: no single narrow track carries them).
+- **CLOSED (found by D-099 b), pack A1 and dock R pack paths on 0.4 mm tracks:** fixed by moving A1_DDA_G / A1_DDB_G / P1_DDA_EN off F.Cu; power-path check 0 splits.
+- **OPEN, LOW, bypass strips JP103 / JP104 (DNP fallback):** their CHG_BUS side now reaches the main CHG_BUS through 0.8 mm inner (0.5 oz) straps; enough for D107 / TP112, not for 8.5 A. If a strip is fitted, add a wire from the strip's CHG_BUS pad to the CHG_BUS bus (as for JP302 / JP322 / JP431). In out/ORDER_NOTES.md.
+- **NOTE:** D104 dead-time Schottky now strapped on 1.0 mm In3 with 5 vias (pulsed current only).
