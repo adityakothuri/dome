@@ -46,9 +46,11 @@ nb = dict(nkey(l) for l in open(S + "/neck_base_net.txt") if l.startswith("NET")
 zl = neck([]); nl = neck(["--per-net"])
 zbad = [l for l in zl if l.startswith("NECK") and (zkey(l)[0] not in zb or zkey(l)[1] > zb[zkey(l)[0]])]
 nbad = [l for l in nl if l.startswith("NET") and nkey(l)[1] > nb.get(nkey(l)[0], 0)]
-ok = not err and par == 0 and not rise and not zbad and not nbad
-print("errors %d parity %d unconnected %d (ref %d) | rise %s | fell %s | neck_zone_bad %s | neck_net_bad %s | %s" % (
-    len(err), par, len(d["unconnected_items"]), sum(c0.values()), rise, fell, zbad, nbad, "PASS" if ok else "FAIL"))
+pp = subprocess.run(["kipython", ROOT + "/scripts/d099_power_paths.py", B, "--erode", "0.4"], capture_output=True, text=True).stdout
+psplit = [l for l in pp.splitlines() if l.startswith("SPLIT")]
+ok = not err and par == 0 and not rise and not zbad and not nbad and not psplit
+print("errors %d parity %d unconnected %d (ref %d) | rise %s | fell %s | neck_zone_bad %s | neck_net_bad %s | power_split %s | %s" % (
+    len(err), par, len(d["unconnected_items"]), sum(c0.values()), rise, fell, zbad, nbad, psplit, "PASS" if ok else "FAIL"))
 for e in err[:6]:
     print("  ERR", e["type"], e["description"][:60], [i["description"][:50] + " @%.2f,%.2f" % (i["pos"]["x"], i["pos"]["y"]) for i in e["items"]])
 sys.exit(0 if ok else 1)

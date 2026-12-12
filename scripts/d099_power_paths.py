@@ -9,6 +9,10 @@ import sys, pcbnew
 NM = 1e6
 arg = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 WMIN = float(arg("--wmin", "0.8")); ONLY = arg("--net", None)
+# Per-net minimum where state/calcs/trace_widths.md asks for less than WMIN ("0.3 mm track or wider" rows:
+# AM_VBUS 0.57 A, CHG_VIN_DAMP, CHG_REGN, CHG_DRV_SUP, CHG_VACP, PI_3V3); PWRBTN_A / PWRBTN_B are Power-class button
+# lines (no trace_widths row, microamp-level) and use the same 0.3 mm floor.
+NETW = {n: 0.3 for n in ("AM_VBUS", "CHG_VIN_DAMP", "CHG_REGN", "CHG_DRV_SUP", "CHG_VACP", "PI_3V3", "PWRBTN_A", "PWRBTN_B")}
 ERODE = float(arg("--erode", "0"))  # mm: open the fills (deflate, re-inflate 0.05 less) to drop pour necks under 2 x ERODE
 b = pcbnew.LoadBoard(sys.argv[1])
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
@@ -49,7 +53,8 @@ for full in sorted(nets):
     if len(pp) < 2: continue
     items = []
     for t in tracks.get(full, []):
-        if t.Type() != pcbnew.PCB_VIA_T and t.GetWidth() < WMIN * NM - 1: continue
+        wmin = min(WMIN, NETW.get(full.split("/")[-1], WMIN))
+        if t.Type() != pcbnew.PCB_VIA_T and t.GetWidth() < wmin * NM - 1: continue
         items.append(("t", t, {L: t.GetEffectiveShape(L) for L in CU if t.IsOnLayer(L)}))
     for p in pads.get(full, []):
         items.append(("p", p, {L: p.GetEffectiveShape(L) for L in CU if p.IsOnLayer(L)}))
@@ -88,4 +93,4 @@ for full in sorted(nets):
     if not ok or "--all" in sys.argv:
         print("%s %s: %d group(s) %s" % ("OK " if ok else "SPLIT", full.split("/")[-1], len(groups),
               " | ".join(" ".join(sorted(g)) for g in sorted(groups.values(), key=len, reverse=True))))
-print("nets split:", bad, "(WMIN %.2f mm)" % WMIN)
+print("nets split:", bad, "(WMIN %.2f mm; 0.3 mm for %s)" % (WMIN, ", ".join(sorted(NETW))))
