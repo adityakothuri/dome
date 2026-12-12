@@ -65,3 +65,177 @@ Distances that got worse (RISKS, D-101): C148.1 to U105.10 is 2.63 mm centre to 
 - U407 VS to Q408 source < 10 mV at charge current (D-100 15 mm DC_MID link).
 - Thermal check at full charge current: U101, the OVP FETs, the LM74800 / LM74700 paths, the CHG_LINK via fields.
 - Harness tags and NTC leads like to like before any pack is plugged in (ORDER_NOTES "Harness tags").
+
+---
+
+# PART 2: AUDIT INSTRUCTIONS FOR THE AUDITING AGENT
+
+You are auditing this board before its one and only order at JLCPCB (fab and PCBA). There is no second spin. Assume errors exist, and hunt for them. You have no stake in the design. Judge the files, not the notes that defend them.
+
+## 9. Rules for the audit
+- **Read-only on the design.**
+  - Write your reports to `state/CRITIC/2026-12-12_final_<domain>.md`, and nowhere else.
+  - Do not edit `kicad/`, `state/intent_netlist.yaml`, `state/SPEC.md` or `out/fab/`.
+- **8 GB Mac.**
+  - Do not run Freerouting or zone refills.
+  - Run at most one `kicad-cli pcb drc` or `kipython` process at a time, and never two heavy jobs in parallel. Sub-agents must not run them at the same time.
+  - The .kicad_pcb file is S-expression text, so parse it with python3.
+  - `kipython` (KiCad's Python, which can `import pcbnew`) is fine for read-only geometry queries: load the board once per script, then exit.
+- **Evidence.**
+  - Every finding needs: the ref, pin and net; coordinates or file:line; the datasheet page or calculation; and what fails in practice.
+  - Never quote a pin number or rating from memory. Read the PDF in `refs/datasheets/` (use the Read tool with `pages=`) or the note in `state/datasheets/`.
+  - Mark anything you cannot confirm as UNVERIFIED rather than asserting it.
+- **Severity.**
+  - BLOCKER: the board will not work, cannot be built, or will damage itself or something attached.
+  - MAJOR: a likely failure or costly rework.
+  - MINOR: worth fixing if cheap.
+  - Skip rare-event margins (surge, lightning), cosmetic issues and style opinions.
+- **Exceptions and architecture.**
+  - The recorded exceptions (section 5) and decisions (`state/DECISIONS.md`) must be judged on their merits; a recorded exception is not automatically right.
+  - Architecture fixed in `state/SPEC.md` is not re-litigated unless it is electrically wrong.
+- **Coverage.**
+  - Every report ends with a checklist of every item checked: PASS / FAIL / UNVERIFIED, with evidence.
+  - Work through every line of section 11 (the online best-practice checklist) and of the domain lists in section 10. Nothing is skipped silently: an item that does not apply is marked N/A, with the reason.
+- **Inputs prepared for you:**
+  - netlist export: `out/audit/netlist.xml`;
+  - Gerbers unpacked: `out/audit/gerbers/`;
+  - datasheet PDFs: `refs/datasheets/`;
+  - enclosure: `~/dome/dome_cad/v2/pcb_envelope/` (`board_envelope_v6.json`, `bosses.json`, `height_limits.json`, `openings.json`).
+
+## 10. Audit domains (run each as its own independent pass; sub-agents are fine if they don't run heavy jobs at once)
+
+### 10.1 Schematic / electrical
+- Every IC, transistor, diode and connector in `out/audit/netlist.xml`, checked against its datasheet PDF:
+  - every pin's net matches its datasheet function, with no swapped pins;
+  - all power and ground pins and exposed pads are connected;
+  - every unused pin is handled as the datasheet requires (tied, pulled or left floating).
+- Control pins: enable, strap and config pins; I2C addresses and pull-ups; reset and default states.
+- BQ25756 programming network, recomputed from the datasheet equations against the BOM values: ILIM, ICHG, VREG feedback divider, switching frequency, ACUV/ACOV, the TS network.
+- Every passive with voltage on it:
+  - MLCC voltage rating and DC-bias derating;
+  - resistor power;
+  - capacitor ripple current where it matters.
+- MOSFETs: Vds and Vgs ratings against the rails and the gate-drive voltages; body-diode orientation in back-to-back pairs; SOA during inrush.
+- Polarity of TVS diodes, diodes and LEDs.
+- The netlist against `state/intent_netlist.yaml`, net by net. Report every difference.
+- The open ERC warning (U502.15).
+
+### 10.2 Footprints and library (the classic first-spin killer)
+- For every distinct footprint (`kicad/dome-a-core/libs/` and the board), check pad numbering against the datasheet pinout and package drawing. Watch for:
+  - top view vs bottom view, and mirrored footprints;
+  - SOT-23 pin order across makers;
+  - PowerPAK / TDSON / SuperSO8 drain-tab pads.
+- Symbol pin → footprint pad: compare each pin's net in the netlist with the pad's net on the board.
+- Pad geometry against the recommended land pattern: pad size, pitch, exposed-pad size, paste on exposed pads (windowed for large EPs), thermal vias.
+- The package must match the exact LCSC/MPN ordered in `out/fab/BOM_JLC.csv`: QFN body size, 0402 vs 0603, SMA vs SMB, and so on.
+- Pin-1 mark and courtyard on every footprint.
+- Output: every footprint listed with PASS / FAIL / UNVERIFIED.
+
+### 10.3 BOM, CPL and assembly
+- Every placed part appears in `out/fab/BOM_JLC.csv` with the right value, rating, tolerance and package, and an LCSC number that really is that part. Check each LCSC number on lcsc.com or jlcpcb.com/parts. Also check:
+  - no duplicate or missing refs;
+  - DNP parts excluded;
+  - each line's quantity equals its ref count;
+  - stock and Basic/Extended status.
+- `out/fab/CPL_JLC.csv`:
+  - every BOM ref is present;
+  - coordinates match the footprint positions;
+  - origin and side are correct;
+  - rotations follow JLC conventions.
+
+  For every SOT-23, SOT-223, SOIC, QFN, DPAK, PowerPAK, diode, LED, polarised cap and connector, state the expected pin-1 location so it can be checked in JLC's placement preview.
+- Hand-fit parts (fuse holders, connectors, TPs) are listed in `out/ORDER_NOTES.md` with a buy source. Nothing needed may be missing from both the BOM and the hand-fit list.
+- Assembly checks:
+  - tall parts and shadowing;
+  - nozzle spacing;
+  - tombstoning risk (0402/0603 with unequal copper or solid joints to pours);
+  - parts that will need hand soldering because of big copper;
+  - fiducials and tooling holes;
+  - board-edge clearance for the assembly rails.
+- `out/ORDER_NOTES.md` is correct and complete against every option JLC asks for when ordering.
+
+### 10.4 Power and thermal layout
+- For every high-current path (packs, docks and PV in → fuses → MOSFETs → sense resistors → charger → system rails), using the currents in `state/SPEC.md` and `state/calcs/`, check on every layer:
+  - the narrowest copper;
+  - the via count and drill at each layer change, against IPC-2152 (2 oz outer; inner weight from the stackup);
+  - necks;
+  - thermal relief vs solid connection on the power pads.
+- For each power FET: dissipation, and the copper area and thermal vias under it.
+- Sense resistors: Kelvin routing (pad inner edges, routed as a pair, away from switching nodes).
+- The BQ25756 buck-boost against the TI datasheet layout guidelines and the EVM (`state/datasheets/bq25756*.md`, `state/CRITIC/2026-12-10_ti_checklist_bq25756.md`):
+  - input and output capacitor hot loops;
+  - switching-node area;
+  - bootstrap caps;
+  - gate-drive length and return;
+  - SRP-SRN and ACP-ACN routing, including the 24.5 mm ACP route on In3;
+  - PGND/AGND;
+  - inductor placement.
+- The same checks for every other buck converter (TPS56A37 and the rest) and LDO.
+- Creepage and clearance on PV / high-voltage nets on every layer (D-054: 1.0 mm), and the D-079 scoped exception.
+- Ground-plane continuity under the power stages (In1/In4).
+- Independently re-verify the d099 power-path result (`scripts/d099_power_paths.py`, `out/final/d099_power_paths.txt`). Do not trust it.
+
+### 10.5 Signal and grounding layout
+- Decoupling for every IC: caps at the right pins, close, with a direct via to ground and no long shared vias.
+- Every signal on In2/In3/F/B has a continuous reference plane. Look for:
+  - slots, splits and antipad fences in In1/In4 under traces;
+  - layer changes without a ground via nearby.
+- Ground stitching density; isolated islands (2 DRC warnings); antennas and dangling stubs (1 warning).
+- Specific circuits:
+  - I2C: one set of pull-ups per bus, and bus length;
+  - the crystal (ABM8): guard ring, load caps, and nothing routed under it;
+  - ADC inputs (ADS1115): filters at the pins and a quiet route;
+  - ESD/TVS parts right at the connectors;
+  - NTC routing.
+- The U101 fan-out exception at 0.15 mm (D-088, D-098b): is it fabricable, and is it safe at those pin voltages?
+- Acid traps, slivers, and tracks squeezed against pads.
+- The DRC says 0 unconnected. Spot-check at least 20 random nets by tracing pad-to-pad connectivity in the board file yourself.
+
+### 10.6 Fab files and mechanical
+- Gerbers (`out/audit/gerbers/`):
+  - all 6 copper layers, with the right order in the .gbrjob;
+  - mask, paste, silk, Edge_Cuts, and PTH/NPTH drill files;
+  - the same origin, units and format across all files;
+  - drill hits land on the copper pads;
+  - the outline is closed.
+- The .gbrjob stackup against a real JLC 6-layer 1.6 mm stackup with 2 oz outer copper (look it up).
+- JLC 6-layer capabilities (look them up):
+  - minimum track/space, annular ring, via drill;
+  - POFV;
+  - hole-to-hole, including the 9 warnings at 0.415–0.499 mm;
+  - copper-to-edge;
+  - mask expansion and slivers;
+  - silk on exposed copper.
+
+  Would JLC reject or query anything?
+- Every via inside an SMD pad must appear in the POFV list in `out/ORDER_NOTES.md`. List any that are missing.
+- Mechanical:
+  - outline and mounting holes against the enclosure envelope (positions, diameters, screw-head keep-outs);
+  - component heights against `height_limits.json`;
+  - connectors facing their openings, with the right orientation;
+  - bottom-side parts.
+- Markings: revision, connector polarity labels, pin-1 marks.
+
+### 10.7 Bring-up and test
+- Test points on every rail and key signal; current-limited first power-up feasible; `out/BRINGUP.md` steps match the actual refs and nets.
+- Protection order: reverse polarity, fuses, inrush; what happens if a pack, PV or harness is plugged in wrong (harness tags and NTC pairs).
+- DNP bypass strips (JP103/JP104/JP302/JP322/JP431): the board works with them unfitted, and fitting one does what ORDER_NOTES says.
+
+## 11. Online best-practice checklist
+See `out/audit/ONLINE_CHECKLIST.md`, compiled from published AI-PCB review tools, fab/PCBA DFM guides, IPC summaries, TI app notes and first-spin post-mortems, with a source for every item. Go through every line of it against this board, mark each PASS / FAIL / N/A / UNVERIFIED with evidence, and write the result to `state/CRITIC/2026-12-12_final_online_checklist.md`.
+
+The checklist has 232 items, from T-01 to the end. The research behind it flagged four things to settle on this board:
+- **Stackup.** JLC's 6-layer 1.6 mm options and copper weights are limited:
+  - their impedance tool models only 1 oz outer copper;
+  - 2 oz inner copper comes only with the 3313 stackup.
+
+  Confirm that the .gbrjob / board stackup (2 oz outer, inner weight as set) is a combination JLC really offers, and that nothing in the trace-width calcs assumes an inner weight JLC won't build.
+- **Rotation offsets.** JLC publishes no rotation-offset table, and the community tables disagree. Only JLC's own placement preview is authoritative, so list every part whose rotation must be checked there.
+- **Via-in-pad.** Epoxy-filled and capped vias are free and the default on 6+ layer boards for 0.15–0.5 mm holes. Check that every in-pad via drill is in that range. Vias within 0.35 mm of a mask opening cannot be ink-plugged.
+- **Conflicting JLC pages** (the via-in-pad layer range, and V-cut clearances): use the stricter value.
+
+## 12. Final output of the audit
+Write `state/CRITIC/2026-12-12_final_SUMMARY.md`:
+- all BLOCKER and MAJOR findings, ranked, each with its evidence and suggested fix;
+- the coverage counts per domain (checked, PASS, FAIL, UNVERIFIED);
+- a clear verdict: ORDER / FIX FIRST (with the list).
