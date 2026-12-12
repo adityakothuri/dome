@@ -16,10 +16,16 @@ for n in nets.keys():
     s = str(n); full.setdefault(s.split("/")[-1], s); full[s] = s
 L = {b.GetLayerName(i): i for i in range(pcbnew.PCB_LAYER_ID_COUNT)}
 ops = json.load(open(sys.argv[1]))
+
+
+def padxy(q):
+    r, n = q[4:].split(".")
+    pd = [x for x in b.FindFootprintByReference(r).Pads() if x.GetNumber() == n][0]
+    return [pd.GetPosition().x / NM, pd.GetPosition().y / NM]
 for o in ops:
     k = o["op"]
     if k == "track":
-        net = nets[full[o["net"]]]; p = o["pts"]
+        net = nets[full[o["net"]]]; p = [padxy(q) if isinstance(q, str) else q for q in o["pts"]]
         for a, c in zip(p, p[1:]):
             t = pcbnew.PCB_TRACK(b); t.SetStart(pcbnew.VECTOR2I(mm(a[0]), mm(a[1]))); t.SetEnd(pcbnew.VECTOR2I(mm(c[0]), mm(c[1])))
             t.SetWidth(mm(o["w"])); t.SetLayer(L[o["layer"]]); t.SetNet(net); b.Add(t)
