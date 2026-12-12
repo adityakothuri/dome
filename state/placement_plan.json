@@ -984,9 +984,9 @@
   },
   {
    "ref": "C113",
-   "x": 177.745,
-   "y": 34.105,
-   "rot": 0,
+   "x": 177.85,
+   "y": 34.1,
+   "rot": 0.0,
    "side": "top",
    "block": "charger",
    "reason": "floorplan V18 r37b / layout V19, block charger (b01_charger_a_v8): VAC 1 uF at pins 32 / 33, next after the 100 nF (bq25756.md p.5) | plan_check: moved (+0.05, +0.00) mm (KiCad x, y) inside block charger to clear the courtyard of U101 (0.00 x 2.30 mm overlap with the KiCad footprint courtyards)",
@@ -1006,7 +1006,22 @@
     [
      0.05,
      0
-    ]
+    ],
+    {
+     "decision": "D-098",
+     "date": "2026-12-12",
+     "from": [
+      177.745,
+      34.105,
+      0
+     ],
+     "to": [
+      177.85,
+      34.1,
+      0.0
+     ],
+     "reason": "D-098: +0.1 mm x so a 0.4 / 0.2 courtyard via fits beside U101 pin 34 (CHG_ACUV escape); VACP cap stays at pins 32 / 33"
+    }
    ]
   },
   {
@@ -4943,8 +4958,8 @@
   {
    "ref": "Q108",
    "x": 131.9,
-   "y": 55.04,
-   "rot": 180,
+   "y": 55.54,
+   "rot": 180.0,
    "side": "top",
    "block": "ovp",
    "reason": "floorplan V18 r37b / layout V19, block ovp (b01_ovp_v8): DGATE FET of the barrier upright drain to drain with Q109 (CHG_OVP_MID one copper island), source / gate pads (CHG_LINK) N toward U105 | rotation 180 set by the pad fit to reproduce the floorplan's pad positions (module rot field 270)",
@@ -4960,13 +4975,29 @@
    ],
    "origin_from": "pads, rotation from the pad fit",
    "pad_fit_residual_mm": 0.0,
-   "moves": []
+   "moves": [
+    {
+     "decision": "D-098",
+     "date": "2026-12-12",
+     "from": [
+      131.9,
+      55.04,
+      180
+     ],
+     "to": [
+      131.9,
+      55.54,
+      180.0
+     ],
+     "reason": "D-098: -0.5 mm y (whole OVP back-to-back pair with Q109) to open a 1.1 mm band under U105 pins 4 / 5 / 6 for two escape tracks"
+    }
+   ]
   },
   {
    "ref": "Q109",
    "x": 131.9,
-   "y": 62.48,
-   "rot": 0,
+   "y": 62.98,
+   "rot": 0.0,
    "side": "top",
    "block": "ovp",
    "reason": "floorplan V18 r37b / layout V19, block ovp (b01_ovp_v8): HGATE FET of the barrier upright, source pads (CHG_BUS) S onto the via-field square over the bottom trunk, drain tab N | rotation 0 set by the pad fit to reproduce the floorplan's pad positions (module rot field 90)",
@@ -4982,7 +5013,23 @@
    ],
    "origin_from": "pads, rotation from the pad fit",
    "pad_fit_residual_mm": 0.0,
-   "moves": []
+   "moves": [
+    {
+     "decision": "D-098",
+     "date": "2026-12-12",
+     "from": [
+      131.9,
+      62.48,
+      0
+     ],
+     "to": [
+      131.9,
+      62.98,
+      0.0
+     ],
+     "reason": "D-098: -0.5 mm y with Q108 (keeps the drain-to-drain spacing and courtyards clear)"
+    }
+   ]
   },
   {
    "ref": "Q110",

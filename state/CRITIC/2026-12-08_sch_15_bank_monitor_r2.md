@@ -1,0 +1,95 @@
+NOT FIT to sign off sheet 15_bank_monitor (round 2). Findings: CRITICAL 0, HIGH 0, MEDIUM 8 (6 carried), LOW 19 (14 carried). No CRITICAL or HIGH, so the undrawn sheets 16 to 18 need not wait. Sign-off is blocked by the 18.4 / GUIDE 4 cold-read rule (0 wrong, 11 unclear, 4 of them fixable on this sheet) and by one unexpected ERC error.
+
+# Critic: schematic sheet 15_bank_monitor, round 2 (run 9 Dec 2026, file dated to the capture series 2026-12-08)
+
+Scope: `kicad/dome-a-core/15_bank_monitor.kicad_sch` (saved 9 Dec 05:07), `out/schematic/15_bank_monitor.pdf` (05:08), 14 refs. I used artifacts only and edited nothing outside `state/CRITIC/`.
+
+The netlist is still exact. Every round-1 drawing item is fixed on the sheet: the CHG_BUS caption, the firmware-settings caption, D301 status, note 4 at 12.6 A / 0.159 W, note 5 saying D301 does not clamp CHG_BUS, the ADDRSEL wording and the TP305 text. All design-scope items from round 1 are still open, and no DECISIONS entry has been added since D-083. The new cold read has no wrong answers, but it lists 11 unclear items. Four of those can be fixed on this sheet.
+
+## ERC (re-run 9 Dec: `kicad-cli sch erc --severity-all --format json` on the root, plus Copper `verify(erc)`). Both tools report 2 errors and 2 warnings, unchanged from the stored `out/sch/15_bank_monitor/erc.json`.
+| Item | Class |
+|---|---|
+| power_pin_not_driven #PWR627 PI_3V3 (reported on sheet 06; the same net has 3 symbols on this sheet) | PENDING power_pin_not_driven PI_3V3 -> resolves on sheet 16 (`sheet_assignment.yaml` lines 984-986 `PI_3V3: sheet: 16_pi_supply, at: 'J1001.11 ...'`) |
+| isolated_pin_label SL_IMON (248.92, 147.32) | PENDING isolated_pin_label SL_IMON -> resolves on sheet 17 (`sheet_assignment.yaml` lines 755-756 `SL_IMON: - 17_starlink`; lines 896-897 on sheet 17's side) |
+| pin_not_driven U465.6 AIN2 (net SL_IMON), error | UNEXPECTED by type: pin_not_driven is not on the expected list. It has the same root cause as the SL_IMON label; the intent partners R1208.2, C1204.1, D1202.A, R1212.1 are passive and on sheet 17. See L6. |
+| pin_to_pin U502.15 GPIO (bidirectional) vs #FLG1101 (GND PWR_FLAG, sheet 11), warning | UNEXPECTED, carried. See L7. |
+
+Totals: 2 expected (PENDING), 2 unexpected.
+
+## Netlist diff (re-run: `kicad-cli sch export netlist --format kicadxml`, then `.venv/bin/python scripts/netlist_diff.py state/intent_netlist.yaml <xml> --refs 15_bank_monitor`)
+Each side has 14 parts and 56 pins, with 0 differences. The result is INCOMPLETE (exit 1) only because D301's pad order is UNCHECKED, which is the same as the stored `netlist_diff.txt`. `out/sch/15_bank_monitor/fields_pads_check.py` on my export gives PASS. In my export D301 pad 1 (K) is on BAT_BANK and pad 2 (A) is on GND, footprint D_SMC, which matches GUIDE 6. My export and the stored `net.xml` are identical apart from the date line. `scripts/sch_style_check.py` gives PASS (0 findings), the same as the stored `style.txt`.
+
+## Findings
+
+| ID | Sev | Scope | Carried | Finding | Evidence | Fix / what settles it |
+|---|---|---|---|---|---|---|
+| M1 | MEDIUM | drawing | no | The round-2 cold read still fails mega prompt 18.4 / GUIDE 4. There are no wrong answers, but the reader lists 11 unclear items. Four of them can be fixed on this sheet, and two answers repeat a misreading the notes invite. | Cold-read grades below. Fixable on the sheet: (a) the I2C pull-up value is not given; intent `_shared.yaml` I2C_A_SDA says "the Pi's own fixed 1.8 k (rpi5.md line 107)". (b) The PAC1954 SENSE current at VDD = 0 is left as "NOT ON FILE" with no statement of why it does not matter. CHG_BUS is dead at night, and by day the charger feeds any leakage. (c) The Reviewer field is blank; mega prompt 18.2 asks for it. (d) The R501 Kelvin split is described only in words; the footprint name `R_Shunt_Bourns_CSS2H-2512_Kelvin` is not on the drawing. Misreading: q5 says "PAC1954 sees up to 32 V on SENSE with VDD at 0" and "U502 SENSE at 32 V operating is 81 %". Note 10 quotes the 32 V allowance and note 5 writes "32 V operating = 81 %" without the 26.0 V numerator. | Add one line each for (a), (b) and (d). Fill the Reviewer field, or state on the sheet that it is filled at Gate 2. In note 5 write "26.0 V / 32 V = 81 %". In note 10 write "sees at most CHG_BUS (17.3 V barrier, 26.0 V clamp); 32 V is the allowance". Re-run the cold read with a new subagent. The other 7 unclear items are open design items that the sheet declares honestly (M3, L9, L16, RISKS sheet 10) or items owned by other sheets. |
+| M2 | MEDIUM | design (tooling) | no | No checker reads the visible "Spec" text. On this sheet the Value field is hidden on R501, D301 and U465, so a wrong value printed on the drawing would pass every gate. | I seeded copies of the netlist: U465 Spec "0x48" -> "0x49", and R501 Spec "1 mohm" -> "2 mohm". `netlist_diff.py` reported IDENTICAL for both, and `fields_pads_check.py` reported PASS. `scripts/sch_style_check.py` lines 241, 271-274 only check that a visible Spec exists, not what it says. The sheet has 6 Spec fields (`grep -c '(property "Spec"'` = 6). I checked all 6 against the intent by hand and they are correct today. | The tool owner should compare the parts of the Spec text that carry a number (value, tolerance, rating, address) against the intent Value / Rating, or render Value and drop Spec. Seed it as I did. This applies to every sheet that uses Spec. |
+| M3 | MEDIUM | design | yes (RISKS sheet 15 r2 item 1) | U502 has no series resistance on any SENSE pin. An open or cracked charge shunt, or a short after a shunt, puts more than the 500 mV abs-max differential across a SENSE pair, and that can kill all four channels. Still open. | PAC195X DS20006539D p.5: "Voltage between Sense Pins ... 500 mV", "Input Current to Any Pin Except VDD ±100 mA" (`pac195x.txt` lines 239-242). `calcs/charge_sense.md` rows 28-32 cover only steady currents and the reversed pack. Also not analysed: a dock hot-plugged into an enabled path while CHG_BUS sits above the pack. The peak is ΔV / (cap ESR + path + pack R); 100 A gives 0.5 V across 5 mohm. | Owner D-entry: accept, since firmware falls back to 2.80 A on a dead U502 (D-044 item 2), or fit 8 series resistors of 100 ohm to 1 k (up to 1 k costs no accuracy, p.6). Add a bring-up rule: never energise CHG_BUS with a shunt unfitted. |
+| M4 | MEDIUM | design | yes (pac1954.md concern 5; RISKS r1 item 3) | The four SENSEn+ pins are on CHG_BUS, and the netlist cannot enforce the Kelvin connection. 0.5 mohm of bus copper is a 10 % error against the 2.44 % budget. | Intent CHG_BUS pins U502.8/10/11/13. My export shows the same. D-044 item 2. | Net-tie or 4-terminal shunt symbol, or a placement rule with a check script, plus a layout-critic item. |
+| M5 | MEDIUM | design | yes (RISKS sheet 15 r2 item 2) | SPEC drift with no ruling. SNS-001 / INT-002 ask for one shunt that sees net battery current. R501 sees only discharge. | `grep -n "SNS-001\|INT-002" state/DECISIONS.md state/PLAN.md` returns nothing. | Owner rules that U501 + U502 together count as the shunt, or restates the requirements. Add it to the PLAN conflicts list. |
+| M6 | MEDIUM | design | yes (RISKS sheet 06 r3 item 1) | U501 INA237 VIL max is 0.4 V, which is below U106's buffered low of 0.45 to 0.6 V. | `ina237.txt` line 310 (p.6); `tca9517a.txt` lines 299-307. | Still open. Bench test, or an owner ruling. |
+| M7 | MEDIUM | design | yes (RISKS sheet 13 r1 item 2) | With PI_3V3 off, a wing NTC lead shorted to pack + drives AIN0 / AIN1 of the unpowered U465 above its VDD + 0.3 V abs max. | `ads1115.txt` line 186; `calcs/wing_ntc.md` line 95 ("Stated, not designed out"). | Still open. |
+| M8 | MEDIUM | design | yes (R-015) | U502 has exactly 500 in JLC stock, which is the 16.1 floor, and no drop-in part was found. | PLAN.md line 78. | Buy and consign. |
+| L1 | LOW | drawing | no | Note 3 understates the filter error. It counts only the input bias current (2.5 nA x 10 ohm = 25 nV) and ignores the INA237 differential input impedance. | INA237 p.6 table: RDIFF 92 kohm typical, active mode (`ina237.txt` line 254); §7.3.3: bias current rises with differential voltage (lines 693-695). 20 ohm / 92 kohm = 0.022 % gain. At 21 A that is 21 mV x 0.022 % = 4.6 uV = 3.7 LSB, not "2 % of one LSB". It is still well inside the 0.3 % gain error. | Restate it as "RDIFF 92 k: 0.022 % gain from R502 + R503 [calc]". |
+| L2 | LOW | drawing | no | Note 11's R501 joint check ("TP501 = TP302 less I x 1 mohm ... more means a bad R501 joint") cannot decide. TP302 and TP501 are on the bus copper, not the Kelvin taps. Copper between the pads adds to the reading, and taking two absolute readings near 14 V cannot resolve 7 mV. | Netlist: TP302.1 on BAT_BANK, TP501.1 on VBAT_SYS (power copper). R502.1 / R503.1 are the Kelvin taps. | Tell the bench to read HUB_INP - HUB_INN differentially at the C501 pads: no current flows in R502 / R503, so it reads R501 Kelvin directly. Use TP302 - TP501 only as a coarse joint check, with a copper allowance. |
+| L3 | LOW | drawing | no | Notes 1 and 10 say "PI_3V3 is off whenever the Pi is halted or off". That holds only if the Pi EEPROM has POWER_OFF_ON_HALT=1. The Pi 5 default of 0 halts into WARM_STANDBY with 3.3 V still on. The FIRMWARE SETTINGS box does not list this setting. | `datasheets/raspberry_pi_5_power.md` lines 29, 31, 37 (default = WARM_STANDBY, 196 to 275 mA), 41, 53 ("EEPROM must hold POWER_OFF_ON_HALT=1"). | Add "Pi EEPROM POWER_OFF_ON_HALT=1 (sheet 16)" to the FIRMWARE SETTINGS box, and qualify "halted". The effect on this sheet is benign; the halted-power budget is a sheet 16 matter. |
+| L4 | LOW | drawing | no | The sheet gives the U502 read-failure fallback but not the one for U465. Wing charging has no hardware temperature cut, so a dead U465 or bus A must mean "temperature unknown -> dock path off". | Sheet 13 note: "a dock has NO hardware temperature cut, its 0 to 45 C charge window is firmware". `calcs/wing_ntc.md` 7 items 3-4: "treat that wing's temperature as unknown ... open the port". | Add one line under FIRMWARE SETTINGS: U465 read failure or out-of-range reading means P1 / P2_CHG_EN low. |
+| L5 | LOW | drawing | no | Note 4 says the R501 "terminals sit at the board temperature" at 3.2 % (8.8 %) of rating. Nothing on file supports this, and best practice B11 asks for a temperature rise. | `css2h-2512.txt` gives a 5 W rating at 70 C terminal temperature and no Rth (battery_side.md 3: NOT FOUND). | State "rise not quantified (no Rth); 0.44 W worst against 4.25 W at 85 C", or add a bench thermocouple item to BRINGUP. |
+| L6 | LOW | design (interim) | yes (RISKS sheet 15 r2 item 12) | ERC error pin_not_driven U465.6 is not one of the expected interim types. It must clear when sheet 17 lands; that is not proven until then. | ERC table above. Note 13 names it. | Confirm 0 on that net after sheet 17 is drawn. Not waived. |
+| L7 | LOW | design (library) | yes (RISKS sheet 15 r2 item 10) | ERC warning pin_to_pin U502.15 (bidirectional) vs the GND PWR_FLAG. | ERC above. PAC p.19 §3.9: GPIO pin, open-drain in every mode. | Owner ruling or library decision. Do not exclude it. |
+| L8 | LOW | design | yes (RISKS item 3) | The R501 figures on file are stale: the intent note says 480 mW, and `battery_side.md` 3 is still written in INA228 terms. | `calcs/battery_side.md` lines 167-179 (INA228 table header line 174). | Re-issue calc 3 for the INA237. |
+| L9 | LOW | design | yes (RISKS item 4) | At the 26.0 V clamp, U502 SENSE is at 81 % of its 32 V operating rating. PLAN exception 22 names only U1001 and the BTG7016A. | PLAN.md line 67. | Add U502 to exception 22. |
+| L10 | LOW | design | yes (RISKS item 5) | R502 / R503 Value says "10 ohm 1%", but TNPW060310R0BEEA is a 0.1 % part. | My export: Value "10 ohm 1% 0603", hidden Tolerance "1%", MPN ...BEEA. | Intent Value fix via a D-entry. |
+| L11 | LOW | design | yes (RISKS item 6) | TP305 is the "ground post", but its footprint is a 1.5 mm pad. | Footprint TestPoint_Pad_D1.5mm. | Use a post or loop footprint, or rename the intent role. |
+| L12 | LOW | design | yes (RISKS item 7) | There are no test pads on HUB_INP / HUB_INN / SL_IMON, which mega prompt 16.3 asks for. | Intent nets. | Add pads, or get an exception. |
+| L13 | LOW | design | yes (RISKS item 8) | U465 Value holds a description, not the part number. | My export: Value "16-bit, 4 inputs, VSSOP-10 (DGS)". | Intent Value fix, or confirm the BOM groups on MPN. |
+| L14 | LOW | design | yes (RISKS item 9) | The R501 Kelvin taps are not netlist-enforced: 2-pin symbol, R502.1 on BAT_BANK, R503.1 on VBAT_SYS. | My export. | Net-tie or 4-pad symbol, or a layout-critic item. |
+| L15 | LOW | design | yes (PLAN exc. 5; RISKS sheet 10 r2 item 1) | U502 SENSE pins go below the -0.3 V minimum in the reversed-pack / D-017 events. | `pac195x.txt` line 239. | Accepted under exception 5; the re-derivation is still due. |
+| L16 | LOW | design | yes (tvs_bat_smdj16a.md concern 1) | D301 stand-off is 16.0 V against 1.1 x 14.6 = 16.06 V. Not accepted on file. | Note 5. No D-entry found. | Owner. |
+| L17 | LOW | design | yes (pac1954.md concern 2) | PAC1954 gain error over temperature is typical only; the 1.0 % in the budget is ASSUMED. | D-044 item 2. | Bench. |
+| L18 | LOW | design | yes (RISKS line 243 / M4) | There is no test point on I2C bus A anywhere. | Intent I2C_A pins. | Owner. |
+| L19 | LOW | design (doc) | yes (RISKS sheet 15 r1 item 2) | Stale datasheet and calc notes. `ads1115.md` lines 23-25 still say AIN2 "GND (spare)" and +3V3_AON. `ina237.md` lines 55-66 still say "Not read". `i2c_map.md` line 15 cites ina228.md. Also `calcs/wing_ntc.md` line 33 (U465 on +3V3_AON, AIN2 = GND), which round 1 did not name. | Greps above. | Owner rewords. |
+
+## Cold-read grades (against SPEC, intent and sheet_assignment)
+| Q | Grade | Why / what misled the reader |
+|---|---|---|
+| q1 | correct | Function, I/O, partner sheets, VBAT_SYS loads (06, 10, 16, 17 = intent VBAT_SYS pins), addresses 0x40 / 0x10 / 0x48, and report-only behaviour all match the intent. |
+| q2 | correct | Path BAT_BANK -> R501 -> VBAT_SYS; 12.6 A (intent `_shared.yaml` line 6); 0.159 W; 21.0 A / 441 mW and 28.4 A / 809 mW (`battery_side.md` lines 167-168); 79.6 kHz; SHUNT_CAL 4096 (INA p.29 Eq. 1, x4 for ADCRANGE 1, `ina237.txt` lines 1615-1621); PAC full scale 20 A. |
+| q3 | correct | Matches intent PI_3V3 ("OFF whenever the Pi is halted or off"), PAC p.5 / p.19, ADS single-shot. The "halted" claim depends on EEPROM POWER_OFF_ON_HALT=1, which the sheet does not say (L3). |
+| q4 | correct | D301 is placed right and correctly not credited for CHG_BUS (the round-1 M2 fix works). The filter text matches INA p.31-32. It correctly says there is no fuse, reverse-polarity or ESD part here. |
+| q5 | correct | Report-only monitors, AIN3 ratiometric, per-pin CHG_BUS, INA237 for INA228, open sign-offs. Two misreadings come from the notes: "sees up to 32 V with VDD at 0" (the 32 V is the allowance; the exposure is at most 26.0 V) and "SENSE at 32 V operating is 81 %" (26.0 / 32). Fix in M1. |
+| unclear | unclear | 11 items. Fixable on the sheet: I2C pull-up value (1.8 k, Pi side), why the PAC SENSE current at VDD 0 does not matter, Reviewer field, R501 Kelvin footprint name (M1). Honest open design items: D301 stand-off (L16), U502 81 % (L9), CHG_BUS peak in a shorted Q101 (RISKS sheet 10), R501 rise (L5), PENDING ERC. Owned by other sheets: NTC / IS dividers, real VBAT_SYS dynamic load. |
+
+## What I verified and found correct
+- All 56 pins are on their intent nets, both in my own export and in netlist_diff (0 differences).
+- Pin numbers and names against the datasheet tables: INA237 Table 5-1 (`ina237.txt` lines 136-152); PAC195X §3 / Table 3-1 (pins 7/8 = SENSE3-/+, 9/10 = SENSE4-/+, 11/12 = SENSE1+/-, 13/14 = SENSE2+/-, 16 = PWRDN active-low, p.19); ADS1115 Table 4-1 (`ads1115.txt` lines 155-167).
+- Channel mapping: CH3 = dock R = P1_CHG_IN (intent `_shared.yaml` line 12).
+- Package: PAC1954T-E/4MX is a 3 x 3 VQFN-16 with a 1.10 mm EP (`pac195x.txt` lines 4685-4764), which matches the footprint VQFN-16-1EP_3x3mm_EP1.1x1.1mm. EP is "not electrically connected ... recommended ... ground" (p.19); it is tied to GND.
+- Straps: ADDRSEL GND -> 0x10; SLOW low = 1024 SPS; PWRDN high = on; INA237 inputs and VBUS take 0 to 85 V powered or not (p.12 §7.3.1, p.36 §9, `ina237.txt` lines 605-610, 2013-2016). The INA filter values follow p.31-32 (`ina237.txt` lines 1777-1824).
+- Arithmetic: 26 / 40 = 65 %; 26 / 32 = 81 %; 26 / 85 = 31 %; 17.8 - 14.6 = 3.2 V; 1.30 / 6.0 = 0.217, x 14.6 = 3.16 V; PAC LSB 1.50 uV (datasheet `pac195x.txt` line 327); CSS2H 5 W at 70 C to 0 at 170 C, giving 4.25 W at 85 C; 12.6² x 1 mohm = 0.159 W.
+- All 6 hand-typed Spec fields agree with the intent. PWR_FLAGs for BAT_BANK and VBAT_SYS sit where `sheet_assignment.yaml` lines 975-980 place them, and the round-1 BAT_BANK / VBAT_SYS ERC items are cleared.
+- ERC agrees between kicad-cli and Copper. The stored check outputs reproduce.
+
+## What I could not verify
+- Whether pin_not_driven U465.6 clears once sheet 17 is drawn (sheet 17 does not exist yet).
+- PAC1954 behaviour beyond 500 mV differential, and its SENSE current at VDD = 0.
+- The dock hot-plug inrush through a 5 mohm shunt: CHG_BUS capacitance and ESR on sheets 06 / 10, and the pack's internal resistance, are not in a calc.
+- R501 temperature rise (no Rth published). Footprint land patterns (20.2 audit).
+- The NTC figures 312 / 114 / 49 / 464 mV and the Starlink IS figures of 47 / 236 mV (sheets 13 and 17).
+
+## Checks of the checkers
+- `netlist_diff.py`: seed (a) swapped the U502.12 and U502.14 nets in a copy of my export. Result: 2 MOVED, DIFFERENT. Caught.
+- `fields_pads_check.py`: the same seed (a) gave 2 MISMATCH, FAIL. Caught.
+- Seeds (b) U465 Spec "0x48" -> "0x49" and (c) R501 Spec "1 mohm" -> "2 mohm": netlist_diff IDENTICAL and fields_pads_check PASS on both. NOT caught (M2).
+- `sch_style_check.py`: clean re-run gives PASS, the same as stored. It was not re-seeded this round; round 1 seeded an off-grid wire and it was caught.
+- ERC: two tools, same 2 / 2 counts, 0 new.
+
+## Scores
+- Electrical correctness 8/10: the netlist and pins are exact. The U502 differential is still unprotected (M3).
+- Protection and safety 6/10: D301 is described correctly now. M3, M7 and the firmware-only wing temperature window (L4) are still open.
+- Thermal 8/10: R501 runs under 9 % of its rating. The rise is unquantified.
+- Manufacturability 6/10: U502 has 500 in stock from a single source. The Kelvin connections are not enforced.
+- Testability and bring-up 5/10: there are no pads on the sense lines or bus A, the "post" is a pad, and the R501 joint check cannot decide (L2).
+- Documentation and traceability 7/10: the notes are dense and the figures I checked are right. The cold read still has drawing-fixable unclear items, and the Spec text is unchecked.
+- Schedule realism 3/10: Gate 3 and the order were due 8 Dec. On 9 Dec, sheets 16, 17, 18, 01 and 02 are still undrawn.
