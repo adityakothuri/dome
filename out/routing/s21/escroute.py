@@ -52,7 +52,7 @@ for c in picks:
         job = {"name": "er", "net": net, "start": [vx, vy], "start_layer": L0, "width": W, "layers": LAY,
                "via": VIA, "soft_zones": True, "margin": float(arg("--margin", "8")), "max_nodes": 1500000}
         if "," in goal:
-            job["goal"] = list(map(float, goal.split(","))); job["goal_radius"] = float(arg("--goal-radius", "0.25"))
+            job["goal"] = list(map(float, goal.split(","))); job["goal_radius"] = float(arg("--goal-radius", "0.25")); job["goal_layers"] = [arg("--goal-layer", "F.Cu")]
         else:
             job["goal_pad"] = goal
         json.dump([job], open(S + "/er_job.json", "w"))

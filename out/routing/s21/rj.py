@@ -10,7 +10,7 @@ full=subprocess.run(["kipython","-c","import pcbnew;b=pcbnew.LoadBoard('%s');pri
 job={"name":"rj","net":full,"width":w,"layers":lay,"via":via,"soft_zones":True,"margin":8,"max_nodes":2500000,"start_layer":L0}
 if "," in st: job["start"]=list(map(float,st.split(",")))
 else: job["start_pad"]=st
-if "," in gl: job["goal"]=list(map(float,gl.split(","))); job["goal_radius"]=0.2
+if "," in gl: job["goal"]=list(map(float,gl.split(","))); job["goal_radius"]=0.2; job["goal_layers"]=[os.environ.get("GL","F.Cu")]
 else: job["goal_pad"]=gl
 json.dump([job],open(S+"/rj_job.json","w"))
 shutil.copy(B,S+"/bak_rj.kicad_pcb")

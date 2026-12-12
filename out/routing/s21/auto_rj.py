@@ -31,7 +31,7 @@ while True:
             k=(sp,gp)
             if k in tried: continue
             tried.add(k)
-            r=subprocess.run(["python3",S+"/rj.py",ref,s,sp,gp,sl,via,"0.15"],capture_output=True,text=True)
+            r=subprocess.run(["python3",S+"/rj.py",ref,s,sp,gp,sl,via,"0.15"],capture_output=True,text=True,env=dict(os.environ,GL=(gl if gl!="In3.Cu" else "In3.Cu")))
             ok=r.returncode==0
             print(s,sp,"->",gp,sl,"OK" if ok else "no", r.stdout.strip().splitlines()[-1][:120] if r.stdout.strip() else "",flush=True)
             if ok:
