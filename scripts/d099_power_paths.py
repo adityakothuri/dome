@@ -12,6 +12,11 @@ WMIN = float(arg("--wmin", "0.8")); ONLY = arg("--net", None)
 ERODE = float(arg("--erode", "0"))  # mm: open the fills (deflate, re-inflate 0.05 less) to drop pour necks under 2 x ERODE
 b = pcbnew.LoadBoard(sys.argv[1])
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+def polyhit(a, b):
+    c = pcbnew.SHAPE_POLY_SET(a); c.BooleanIntersection(b)
+    return c.OutlineCount() > 0
+
+
 CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
 
 
@@ -66,12 +71,12 @@ for full in sorted(nets):
         return a
     for i in range(n):
         for j in range(i + 1, n):
-            if items[i][0] == "z" and items[j][0] == "z": continue
+            pass  # zone-zone overlap of the same net also connects
             if find(i) == find(j): continue
             for L, si in items[i][2].items():
                 sj = items[j][2].get(L)
                 if sj is None: continue
-                hit = sj.Collide(si, 0) if items[j][0] == "z" else si.Collide(sj, 0)
+                hit = (sj.Collide(si.Outline(0).CPoint(0)) or si.Collide(sj.Outline(0).CPoint(0)) or polyhit(si, sj)) if (items[i][0] == "z" and items[j][0] == "z") else (sj.Collide(si, 0) if items[j][0] == "z" else si.Collide(sj, 0))
                 if hit: par[find(i)] = find(j); break
     groups = {}
     ppu = {p.m_Uuid.AsString() for p in pp}

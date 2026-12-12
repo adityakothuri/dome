@@ -10,6 +10,11 @@ WMAX, R = arg("--wmax", 1.0), arg("--r", 8.0)
 args = [a for a in args if not a.replace(".", "").isdigit()]
 b = pcbnew.LoadBoard(sys.argv[1])
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+def polyhit(a, b):
+    c = pcbnew.SHAPE_POLY_SET(a); c.BooleanIntersection(b)
+    return c.OutlineCount() > 0
+
+
 CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
 
 
@@ -33,11 +38,11 @@ def build(full):
     edges = []
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
-            if items[i][0] == "z" and items[j][0] == "z": continue
+            pass  # zone-zone overlap of the same net also connects
             for L, si in items[i][2].items():
                 sj = items[j][2].get(L)
                 if sj is None: continue
-                hit = sj.Collide(si, 0) if items[j][0] == "z" else si.Collide(sj, 0)
+                hit = (sj.Collide(si.Outline(0).CPoint(0)) or si.Collide(sj.Outline(0).CPoint(0)) or polyhit(si, sj)) if (items[i][0] == "z" and items[j][0] == "z") else (sj.Collide(si, 0) if items[j][0] == "z" else si.Collide(sj, 0))
                 if hit: edges.append((i, j)); break
     return items, edges
 
