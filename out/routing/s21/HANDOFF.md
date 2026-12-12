@@ -1,3 +1,10 @@
+# Routing handoff (session 12, 12 Dec 2026, D-101) -- DONE
+State: kicad-cli DRC **0 errors, 0 unconnected, parity 0**; gate PASS; d099 0 splits. Final evidence `out/final/`; fab pack `out/fab/`;
+audit pack `AUDIT_PACK.md`. Work files `s12/` (ops json per step, refill.py, clean1.py = single-item dangling clean-up with a DRC check per item).
+Lessons: clean_dangling.py on the whole DRC list breaks links (stubs that KiCad calls dangling still carry connections),
+so run it one item at a time. The CHG_LINK B.Cu pour under U105 is the only west-east LINK bridge: do not cut it.
+If anything moves again: refill + save, then rerun gate.py and fab_pack_cli.sh.
+
 # Routing handoff (session 11, 12 Dec 2026, D-100) -- READ THIS BLOCK FIRST
 State: kicad-cli DRC **0 errors, parity 0, 5 unconnected** (from 19); neck baseline not worse; **d099 power-path 0 splits**.
 Reference DRC for the gate: `ref11.json` (= `s21_s11_final.json`). Open links: `open_links.txt`. Work files / renders: `s11/`.

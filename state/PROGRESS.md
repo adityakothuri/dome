@@ -1085,3 +1085,8 @@ Next: out/routing/s21/HANDOFF.md, session 10 block, items 1-6, then the finish s
 kicad-cli DRC 0 errors, parity 0, 19 -> 5 unconnected; neck baseline not worse; d099 power-path 0 splits (`out/routing/s21/s21_s11_final.json`). Part moves: C129 / R106 / R105 -0.25 mm x (D-100a, placement_plan.json). Gate fix: neck / power-path checks unfracture fills before eroding (D-100b). Not orderable: 5 links open (U304.9 PK_A1, U105.9 CHG_BUS, U105.12 OVP_MID fragment, PV corner VACP and ACP), so the finish steps (zone refill + save, dangling clean, silk_refs, final DRC + ERC, fab_pack_cli.sh, ORDER_NOTES, AUDIT_PACK.md) were NOT run. No waiver.
 Requirements: none marked passing.
 Next: out/routing/s21/HANDOFF.md, session 11 block, items 2-4 (U304.9 north route via a U302.4 in-pad BAT_BANK via; C148 / C147 move for U105.9 / U105.12; R182 re-place or the In2 TS1 / BST_A move for the PV corner), then the finish list.
+
+## Session 12 (12 Dec 2026, routing finish + fab pack, D-101)
+kicad-cli DRC on the saved board: **0 errors, 0 unconnected, parity 0** (refill and stored fills). ERC 0 errors + the accepted U502.15 warning. gate.py PASS, d099 0 power splits (`out/final/`). Part moves: C148 +1.29 mm x, C147 -0.15 mm x (D-101a, placement_plan.json). Fab pack built: `out/fab/dome-a-core_gerbers_jlc.zip`, `out/fab/BOM_JLC.csv` (136 lines, 329 parts, all LCSC), `out/fab/CPL_JLC.csv` (matches the BOM). `out/ORDER_NOTES.md` marked ORDERABLE. `AUDIT_PACK.md` written for Adi's audit.
+Requirements: none marked passing (the audit should update requirements.json from out/final).
+Next: Adi's independent audit (AUDIT_PACK.md). Then check LCSC stock and rotations on the JLC page and place the order (Adi). Optional: teardrops in the GUI, then re-run the DRC.

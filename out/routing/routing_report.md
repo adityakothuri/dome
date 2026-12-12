@@ -208,3 +208,11 @@ Gate on every kept change: `out/routing/s21/gate.py` (kicad-cli DRC --refill-zon
 - Closed: BAT_BANK U501.8 and U322.4 islands, I2C_A_SDA (U501.4), P1_CHG_ENP, A1_SNS_P, A1_DDB_EN (TP309), A2_DDB_EN (R335.2), U105.3 OVP_MID, U101 SRN, DRV_SUP, REGN, U407.9 P1_PK (+ the DC_MID fragment it cut), U304.2 A1_CHG_IN (+ U304.3/4 DC_MID kept), C311.1 A1_CHG_IN.
 - New in-pad 0.85 / 0.3 power vias (POFV): U322.4 pad edge, C120.1, C416.1, Q408.5, C311.1.
 - Left (5): U304.9 PK_A1, U105.9 CHG_BUS, U105.12 CHG_OVP_MID fragment, PV corner VACP (R182.2) and ACP (R103.2 - D111.1). Positions: `out/routing/s21/open_links.txt`; tried moves and next steps: `out/routing/s21/HANDOFF.md` (session 11 block).
+
+## Session 12 (12 Dec 2026, D-101): 5 -> 0, finish
+- VACP R182.2: in-pad 0.85 via + In3; CHG_BST_A In2 loop removed, CHG_TS1 / CHG_ACOV moved round it (no part move).
+- ACP R103.2 -> C116.1 / D111.1: escape via (176.91, 38.055) + 24.5 mm In3 + via at C116.1.
+- U304.9 PK_A1: F.Cu north to the PK_A1 pour after U302.4 got an in-pad BAT_BANK via (B.Cu trunk + In3 to a via in the Q305 drain tab).
+- U105.12 / U105.10 MID strap on F.Cu; U105.11 CAP via 0.4 in-pad vias + In3; CHG_BUS In3 trunk jogged west.
+- U105.9 CHG_BUS: 0.85 via where C148.1 was (C148 +1.29 mm x, C147 -0.15 mm x), In2 to the BUS via at (131.05, 40.73). CHG_OVP_OV re-routed with a new via; 2 CHG_LINK stitch vias moved inside the LINK pour; P1_CHG_EN In2 re-routed. A B.Cu link was rejected because it cut the CHG_LINK B.Cu bridge.
+- Finish: refill + save, single-item dangling clean-up (each DRC-checked), 2 same-net overlapping via pairs merged, silk_refs. Final kicad-cli DRC 0 / 0 / 0, ERC 0 errors + U502.15, gate PASS 0 splits (`out/final/`). Fab pack in `out/fab/`.

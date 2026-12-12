@@ -554,3 +554,12 @@ Carried by reference (round 2): L9 = item 1, L10 = item 2, L11 = item 3, M6 = it
 - P1_DC_MID: U407.10 (VS) / U407.12 (C) and C412.2 / C416.1 now reach the Q408.5 DC_MID copper through a 15 mm 0.3 mm In3 / B.Cu link with two 0.85 in-pad vias. Bias / sense current only; bench check: U407 VS to Q408 source < 10 mV at charge current.
 - C129 (SRP / SRN filter) is 0.25 mm further from U101 pins 13 / 14 than before (D-100a). Accepted.
 - Several gate-check rejections in sessions 8-10 may have been the fracture-slit artifact fixed in D-100b; nothing in the board depends on them, but re-try links dropped for "neck" reasons.
+
+## Updates 12 Dec 2026 (D-101, routing session 12 + finish)
+- **CLOSED:** the 5 open links of D-100f. The board is at kicad-cli DRC 0 / 0 / 0, d099 0 splits.
+- **NOTE, MEDIUM, C148 (U105 CHG_OVP_MID VS cap) moved away from the IC:** C148.1 to U105.10 is now 2.63 mm centre to centre (was 1.66). The copper path is about 4 mm (pin 10, a 0.2 mm F.Cu link north, the C147.2 MID tracks, a 0.3 mm track to C148.1), and C148.1 also sits on the 0.4 mm MID track to the MID bus. Bench check: U105 VS ripple / OVP switching behaviour at bring-up; a 0.1 uF 0402 could be hand-added between U105.10 and GND (pin 7) if needed.
+- **NOTE, LOW, C147 (CAP cap):** pin 11 to C147.1 now runs through two 0.4 / 0.2 in-pad vias and 1.3 mm of In3 (was 1.4 mm F.Cu). Charge-pump loop inductance about 1 nH higher. Accepted.
+- **NOTE, LOW, CHG_ACP:** C116 (ACP cap) and D111 (ACP clamp) reach the ACP node through a 24.5 mm 0.3 mm In3 route from R103.2 (U101 ACP pin side ~3 mm), run beside the VACP In3 track and next to the In4 GND plane. The filter resistor R103 stays at the pin. Bench check: input-current reading (IAC) noise at charge.
+- **NOTE, LOW, U302.4 cathode sense:** now through In3 0.4 mm from a via in the Q305 drain tab (was F.Cu 0.4 mm from the drain-tab corner). Same Kelvin intent.
+- **NOTE, MEDIUM (order item):** new in-pad 0.85 / 0.3 vias that need resin fill + cap (POFV): R182.2 (the via is 0.85, wider than the 0.8 mm pad, so the copper overhangs the pad edge by 0.025 mm under the mask), U302.4, Q305.5 drain tab, and the 0.4 / 0.2 vias in U105.11 and C147.1. In ORDER_NOTES.
+- **NOTE, LOW:** 9 hole_to_hole warnings (different nets, 0.415-0.499 mm against the 0.5 mm project rule; small signal vias). Pre-existing; for Adi's audit (D-101f).
