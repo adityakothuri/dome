@@ -548,3 +548,9 @@ Carried by reference (round 2): L9 = item 1, L10 = item 2, L11 = item 3, M6 = it
 - **CLOSED (found by D-099 b), pack A1 and dock R pack paths on 0.4 mm tracks:** fixed by moving A1_DDA_G / A1_DDB_G / P1_DDA_EN off F.Cu; power-path check 0 splits.
 - **OPEN, LOW, bypass strips JP103 / JP104 (DNP fallback):** their CHG_BUS side now reaches the main CHG_BUS through 0.8 mm inner (0.5 oz) straps; enough for D107 / TP112, not for 8.5 A. If a strip is fitted, add a wire from the strip's CHG_BUS pad to the CHG_BUS bus (as for JP302 / JP322 / JP431). In out/ORDER_NOTES.md.
 - **NOTE:** D104 dead-time Schottky now strapped on 1.0 mm In3 with 5 vias (pulsed current only).
+
+## Updates 12 Dec 2026 (D-100, routing session 11)
+- Board still has 7 unconnected links (D-100e): not orderable until they close. No waiver.
+- P1_DC_MID: U407.10 (VS) / U407.12 (C) and C412.2 / C416.1 now reach the Q408.5 DC_MID copper through a 15 mm 0.3 mm In3 / B.Cu link with two 0.85 in-pad vias. Bias / sense current only; bench check: U407 VS to Q408 source < 10 mV at charge current.
+- C129 (SRP / SRN filter) is 0.25 mm further from U101 pins 13 / 14 than before (D-100a). Accepted.
+- Several gate-check rejections in sessions 8-10 may have been the fracture-slit artifact fixed in D-100b; nothing in the board depends on them, but re-try links dropped for "neck" reasons.

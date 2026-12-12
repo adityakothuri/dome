@@ -1,3 +1,44 @@
+# Routing handoff (session 11, 12 Dec 2026, D-100) -- READ THIS BLOCK FIRST
+State: kicad-cli DRC **0 errors, parity 0, 7 unconnected** (from 19); neck baseline not worse; **d099 power-path 0 splits**.
+Reference DRC for the gate: `ref11.json` (= `s21_s11_final.json`). Open links: `open_links.txt`. Work files / renders: `s11/`.
+Decisions: state/DECISIONS.md D-100 (part moves C129 / R106 / R105 -0.25 mm x; neck-check fix). Not orderable yet.
+
+**Gate fix (important):** `scripts/d095d_neck.py` (per zone) and `scripts/d099_power_paths.py` now call `Unfracture()` before
+eroding. KiCad stores fills fractured (holes joined to the outline by zero-width slits); eroding a fractured poly opens every
+slit, so one new via could cut a big pour into "islands" far from the via (seen: one 0.4 via at TP309 made CHG_BUS B.Cu
+1 -> 2 islands at x 77-89; unfractured it is 1 island). Earlier sessions' "neck" rejections may have been this artifact,
+so re-try links that were dropped for a neck reason. The per-net union check is unchanged (it already Simplify()s).
+
+**Trick that worked twice:** an LM74800 pin trapped by a sliver of another net's pour: route the pin across the sliver on
+F.Cu, then re-join whatever fragment that cut off with 0.85 / 0.3 in-pad vias (POFV) + an inner link (U407.9 / P1_DC_MID:
+C416.1 and Q408.5 vias, In3 / B.Cu). Use `kipython zfrag.py BOARD ZONE` after the cut to see the orphan fragment.
+
+**rj.py gotcha:** it keeps any route that lowers the total vs the REF you pass, so a shell loop over options with the same
+REF stacks duplicate routes. Run one option at a time (or `&& break` on rj's exit code, not on `tail`'s).
+
+Next, in order (each through `try.sh` / `rj.py` + gate; commit at each new best):
+1. U304.2 A1_CHG_IN -> R317.2 (6 + 7 in open_links): a 0.2 mm F.Cu track U304.2 -> R317.2 at y 53.0 works (s11/chgin1.json)
+   but cuts the A1_DC_MID strip (x 96.5-96.75) that is the only link of U304.3 / U304.4 (frag 2 of PWR_A1_DC_MID_F.Cu_0).
+   The frag sits 0.15 mm from the main DC_MID frag (Q308.5 pour) at (96.8, 50.95); the A1_CHG_EN via (96.37, 50.75) and
+   R317.2's corner close that gap. Move the A1_CHG_EN escape via (e.g. take U304.6 out north-west, In3 jog) so a 0.2 mm
+   DC_MID track (96.62, 51.2) -> (96.85, 50.7) fits, then apply chgin1. The A1_CHG_IN zone-fragment item (97.97, 52.32,
+   an empty fill fragment beside R317.2) may close with it; else check `zfrag.py ... PWR_A1_CHG_IN_F.Cu_0`.
+2. U304.9 PK_A1 (zone-fragment item 92.01, 41.84 is the U304.9 sliver, zfrag frag 2): boxed by the BAT_BANK via
+   (92.3, 50.6), its F.Cu track at x 93.15 and the BAT_BANK B.Cu trunk at x 92.3. Copy the U407.9 trick: F.Cu stub from
+   U304.9 west across the A1_DC_MID / pour sliver to PK_A1 copper (U302.6 / Q308.3 side), then re-join any DC_MID
+   fragment it orphans with 0.85 in-pad vias + In3.
+3. U105.9 (OUT, CHG_BUS) + the CHG_OVP_MID zone-fragment item (= U105.12's own sliver, zfrag frag 3): pin 9 is boxed by
+   pins 8 / 10, C148.1 (VS cap, directly north) and the EP; the pin-10 -> C148.1 MID link runs over it. Needs C148 (and
+   C147) moved ~0.6-1.0 mm north or east (record in D-10x + placement_plan.json, VS cap distance gets worse: say so),
+   then pin 9 north to a 0.85 via and In3 to the CHG_BUS In3 track end (131.80, 48.23). U105.12 (C pin): same pass.
+4. PV corner: VACP R182.2 and ACP R103.2 <-> D111.1. No legal 0.85 via near R182.2 (In2 REGN y 30.85 Power 0.6, In2 TS1
+   y 32.0 Default 1.0, In2 BST_A / In3 ACOV y 32.6) and no F.Cu path (C116 pads 0.95 apart, need 1.2). ACP: D111.1 and
+   R103.2 are both west of the PV_POS strip but the C113.2 / C114.2 GND 0.6 mm clearances and R103.1 close the channel.
+   Plan: re-place R182 (allowed, record D-10x) next to the VACP In3 track / D110.1 group, or move the In2 TS1 / BST_A
+   tracks out from under R182 so a via at ~ (181.5, 33.6) is legal; R103.2 has a legal escape via at (176.91, 38.055).
+Then the Finish list (main's task): refill + save zones, clean dangling, silk_refs, final DRC + ERC, fab_pack_cli.sh,
+ORDER_NOTES, AUDIT_PACK.md, PROGRESS / routing_report.
+
 # Routing handoff (session 10, 12 Dec 2026, D-099) -- READ THIS BLOCK FIRST
 State: kicad-cli DRC **0 errors, parity 0, 19 unconnected**; neck baseline not worse; **power-path check 0 splits**.
 Open links with positions: `open_links.txt` (regenerated). Decisions: state/DECISIONS.md D-099.
