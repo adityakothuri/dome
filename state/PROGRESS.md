@@ -1062,3 +1062,8 @@ Next: the scripted path is exhausted. KiCad GUI interactive router (push and sho
 Evidence: kicad-cli DRC **0 errors, parity 0, 89 unconnected** (from 100): GND stitch vias, one in-pad GND, one cluster. Pour corridors, local rip-up, pour keep-outs + rip-up and Freerouting 2.4.1 gave nothing net (DECISIONS D-095 e-g).
 NOT done: 89 links; finish steps (fab_export etc.) blocked by them, no waive. Not orderable.
 Next: interactive push-and-shove routing in the KiCad GUI (the only lever not tried), or a placement change in the pack / dock / U101 channels (moving FETs or controller ICs a few mm, which the hard rules leave to the owner).
+
+## Iteration: routing session 8 end, D-097 6 layers (11 Dec 2026)
+Evidence: `out/routing/s20/s6_final.json`: **0 errors, parity 0, 83 unconnected** on 6 layers (F / In1 GND / In2 / In3 / In4 GND / B, 2 oz outer). Neck test at baseline.
+NOT done: 83 links (blockers.json: a 21 pour splits, c_hard 19 fine-pitch pins without via site, c_pour 12, e 8); finish steps (fab_export, ORDER_NOTES, AUDIT_PACK). Not orderable.
+Next (fresh agent, see out/routing/s20/HANDOFF.md): the 0.4 / 0.2 in-pad (POFV) pass on the open pads, then the rest.

@@ -177,3 +177,6 @@ Open (100) per block: GND pads 23; U101 charger input 9 (ACN, ACP, VACP, ACUV, A
 
 ## Session 8 continued (11 Dec 2026, D-095 e-g): 100 -> 89
 GND island stitch vias 16 (92), GND in-pad 1 (91), D-095d cluster pass 1 (89). No gain from: Freerouting 2.4.1 (stopped by main), obstacle-aware pour corridors (36 cells), local rip-up (66 links), pour-only keep-outs + rip-up (candidate 110). Evidence: `out/routing/s20/` (d095d_cluster*.jsonl, d095f_main.jsonl, d095fg*.jsonl). Open 89: GND 12, U101 input 9, dock L / R 13, packs 11, OVP 7, Pi 7, globals and the rest.
+
+## Session 8 end (11 Dec 2026, D-097): 6 layers, 89 -> 83
+6-layer stack-up (In3 signals, In4 GND), route_guarded with In3 (87), Freerouting 1.9 on 6 layers (83), rip-up Freerouting discarded (worse), stitch / per-net neck pass 0 kept. Evidence `out/routing/s20/s6_final.json`; blockers `out/routing/s20/blockers.json`; handoff `out/routing/s20/HANDOFF.md`.
