@@ -4,17 +4,19 @@ Spot: 0.2 mm grid inside the island shrunk by 0.5 mm, nearest the island's centr
 other-net track / via / pad on every copper layer by 0.25 mm (PV nets 1.05 mm), every other-net zone fill by 0.5 mm
 (PV 1.05), every hole by 0.55 mm (hole to hole), and the board edge by 0.6 mm. KiCad DRC judges the result."""
 import sys, pcbnew
+NET = sys.argv[sys.argv.index("--net") + 1] if "--net" in sys.argv else "GND"
+VD = (0.6, 0.3) if NET == "GND" else (0.85, 0.3)
 NM = 1e6; mm = lambda v: int(v * NM)
 b = pcbnew.LoadBoard(sys.argv[1]); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
-R, DR = mm(0.3), mm(0.15)
+R, DR = mm(VD[0] / 2), mm(VD[1] / 2)
 pv = lambda it: "PV" in it.GetNetClassName().split(",")
-gvias = [t.GetPosition() for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]
-items = [t for t in b.GetTracks() if t.GetNetname() != "GND"]
-pads = [p for p in b.GetPads() if p.GetNetname() != "GND"]
+gvias = [t.GetPosition() for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == NET]
+items = [t for t in b.GetTracks() if t.GetNetname() != NET]
+pads = [p for p in b.GetPads() if p.GetNetname() != NET]
 holes = [(t.GetPosition(), t.GetDrill() // 2) for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T] + \
         [(p.GetPosition(), max(p.GetDrillSize().x, p.GetDrillSize().y) // 2) for p in b.GetPads() if p.GetDrillSize().x > 0]
-zf = [(z, L, z.GetFilledPolysList(L)) for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname() != "GND" for L in CU if z.IsOnLayer(L)]
+zf = [(z, L, z.GetFilledPolysList(L)) for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname() != NET for L in CU if z.IsOnLayer(L)]
 edge = b.GetBoardEdgesBoundingBox()
 outline = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(outline, False)
 def legal(p):
@@ -35,8 +37,8 @@ def legal(p):
     return True
 added = []
 for z in b.Zones():
-    if z.GetIsRuleArea() or z.GetNetname() != "GND": continue
-    for L in (pcbnew.F_Cu, pcbnew.B_Cu):
+    if z.GetIsRuleArea() or z.GetNetname() != NET: continue
+    for L in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.B_Cu):
         if not z.IsOnLayer(L): continue
         f = z.GetFilledPolysList(L)
         for i in range(f.OutlineCount()):
@@ -52,8 +54,8 @@ for z in b.Zones():
                     added.append((p.x, p.y)); print("via", z.GetZoneName(), b.GetLayerName(L), round(p.x / NM, 2), round(p.y / NM, 2)); break
             else:
                 print("no spot", z.GetZoneName(), b.GetLayerName(L), round(cx / NM, 1), round(cy / NM, 1))
-net = b.GetNetsByName()["GND"]
+net = b.GetNetsByName()[NET]
 for x, y in added:
-    v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(x, y)); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(net); b.Add(v)
+    v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(x, y)); v.SetWidth(mm(VD[0])); v.SetDrill(mm(VD[1])); v.SetNet(net); b.Add(v)
 print("added", len(added))
 if "--write" in sys.argv: pcbnew.SaveBoard(sys.argv[1], b)

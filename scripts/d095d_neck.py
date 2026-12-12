@@ -28,3 +28,18 @@ for z in b.Zones():
             print("NECK", n, b.GetLayerName(L), z.GetZoneName(), "islands", n0, "->", n1,
                   [round(pcbnew.ToMM(v), 1) for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom())])
 print("zones with a neck under the needed width:", bad)
+# D-097 (11 Dec, main): --per-net = the net's fills on all routing layers taken together (a via may cut one layer
+# while the same net's pour on the other layer carries the current): union of F / In2 / In3 / B fills per net.
+if "--per-net" in sys.argv:
+    un = {}
+    for z in b.Zones():
+        if z.GetIsRuleArea(): continue
+        n = z.GetNetname().split("/")[-1]
+        if n not in W or n == "GND": continue
+        for L in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.B_Cu):
+            if z.IsOnLayer(L):
+                un.setdefault(n, pcbnew.SHAPE_POLY_SET()).BooleanAdd(pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(L)))
+    for n, f in un.items():
+        f.Simplify(); n0 = f.OutlineCount()
+        e = pcbnew.SHAPE_POLY_SET(f); e.Deflate(int(W[n] * 1.1 / 2 * 1e6), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 16)
+        print("NET", n, "all", "union", "islands", n0, e.OutlineCount())

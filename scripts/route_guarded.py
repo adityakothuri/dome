@@ -34,9 +34,10 @@ def attempt(job):
 # D-095d (11 Dec): --neck = also reject a job that adds a power-pour neck under its needed width (d095d_neck.py:
 # per zone / layer, eroded island count must not rise above the count before the job).
 def necks():
-    r = subprocess.run(["kipython", os.path.join(HERE, "d095d_neck.py"), board, "--all"], capture_output=True, text=True)
-    return {tuple(l.split()[1:4]): int(l.split()[6]) for l in r.stdout.splitlines() if l.startswith("ZONE")}
-NECK = "--neck" in sys.argv
+    r = subprocess.run(["kipython", os.path.join(HERE, "d095d_neck.py"), board, "--all", "--per-net"], capture_output=True, text=True)
+    tag = "NET" if "--neck-net" in sys.argv else "ZONE"
+    return {tuple(l.split()[1:4]): int(l.split()[6]) for l in r.stdout.splitlines() if l.startswith(tag)}
+NECK = "--neck" in sys.argv or "--neck-net" in sys.argv
 k0 = necks() if NECK else {}
 e0, p0, c0 = drc()
 print("start: errors", e0, "parity", p0, "unconnected", sum(c0.values()), flush=True)
@@ -52,6 +53,12 @@ for job in json.load(open(jobs_p)):
         if res.get("ok"):
             e, p, c = drc()
             worse = {n: (c0[n], c[n]) for n in set(c) | set(c0) if c[n] > c0[n]}
+            if worse and "--stitch" in sys.argv and e <= e0 and p <= p0:
+                # D-097: a pour island the route cut off gets a same-net stitch via (d095e_stitch.py --net)
+                for n in worse:
+                    subprocess.run(["kipython", os.path.join(HERE, "d095e_stitch.py"), board, "--net", n, "--write"], capture_output=True)
+                e, p, c = drc()
+                worse = {n: (c0[n], c[n]) for n in set(c) | set(c0) if c[n] > c0[n]}
             if e > e0 or p > p0 or worse or sum(c.values()) >= sum(c0.values()):
                 verdict = "rejected errors %d parity %d worse %s total %d" % (e, p, worse, sum(c.values()))
             else:
