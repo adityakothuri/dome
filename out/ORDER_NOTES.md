@@ -35,3 +35,15 @@ For the PCB session (silk): put the tag text above beside each of the eight head
 - **D-093a: order the JLC Via-in-Pad process (resin / epoxy filled + copper capped, POFV) for the whole board.** Vias in SMD pads: U101 exposed pad (16), U101 thermal / EP vias, and 0.4 / 0.2 mm signal and GND vias at pad centres (list: `out/routing/s19/d093_audit.json`). JLC asks: "please leave a note or upload an image along with your design files to explain which vias should be filled" and "specify the plugging diameter in order remarks": remark "Via-in-pad, resin filled and capped: all vias (0.2 and 0.3 mm drill)". **Fee on 4 layers: NOT ON FILE** (JLC pages say only "default for 6-layer and above" / "free" for 6+ layers); read it off the quote before paying, and confirm 4-layer availability. Without POFV the 0.4 / 0.2 in-pad vias wick solder: do not order without it.
 - U101 exposed-pad paste: 12 windowed apertures, 71.8 % coverage (TI guidance about 72 %), not 100 % over the vias (D-090c).
 - Fiducials FID1-FID3: keep their 2.0 mm mask openings clear; no copper or silk added there (D-090).
+
+## Session 9 notes (D-097 / D-098, 12 Dec 2026). The board is NOT orderable yet: 25 connections still open
+- **Stack-up: 6 layers** (F / In1 GND / In2 sig / In3 sig / In4 GND / B), 1.6 mm. Outer copper 2 oz in the board file. Read the 2 oz option and its price off the 6-layer quote (JLC's page lists 1 / 2 oz for multilayer).
+- **Via-in-pad POFV (resin filled, copper capped): order it for all vias.** On 6+ layers JLC says it is "the default" and resin filling "free". Check the fee on the quote. The board has 0.4 / 0.2 mm vias inside IC courtyards and pads (D-093a / D-098 a), plus 0.45 / 0.2, 0.6 / 0.3 and 0.85 / 0.3 vias.
+- **U101 exposed-pad vias: filled and capped** (same POFV process). Paste stays the 12-window pattern.
+- Fuse holders Keystone 3557-2 (DigiKey 36-3557-2-ND) and fuses Littelfuse 0891010.NXS: hand-fit, see the table above.
+- **15+ spare BTG7016A** (U1201).
+- **Pack NTC spec** (every pack / wing lead): 10 k +/-1 %, B 3380-3435 +/-1 %.
+- Harness colour tags and the keyed Pi harness: see "Harness tags" above and out/HARNESS.md.
+- **Fallback bypass strips JP302 / JP322 / JP401 / JP431 (DNP):** the BAT_BANK side of JP302 / JP322 / JP431 sits on a 0.4 mm path (D-098 e). If you fit one, add a short wire from its BAT_BANK pad to the BAT_BANK bus.
+- **Copper MCP was unavailable in session 9.** The JLC pack will be built with kicad-cli (scripts/fab_pack_cli.sh). That path does not check LCSC stock: check stock on the JLC BOM page before paying.
+- Teardrops: optional GUI step (KiCad PCB editor, Edit > Add Teardrops), then re-run the DRC.
