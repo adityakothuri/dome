@@ -47,3 +47,8 @@ For the PCB session (silk): put the tag text above beside each of the eight head
 - **Fallback bypass strips JP302 / JP322 / JP401 / JP431 (DNP):** the BAT_BANK side of JP302 / JP322 / JP431 sits on a 0.4 mm path (D-098 e). If you fit one, add a short wire from its BAT_BANK pad to the BAT_BANK bus.
 - **Copper MCP was unavailable in session 9.** The JLC pack will be built with kicad-cli (scripts/fab_pack_cli.sh). That path does not check LCSC stock: check stock on the JLC BOM page before paying.
 - Teardrops: optional GUI step (KiCad PCB editor, Edit > Add Teardrops), then re-run the DRC.
+
+## Added 12 Dec 2026 (D-099)
+- Via-in-pad, resin filled and copper capped (JLC 6-layer POFV default): besides the D-093 0.4 mm vias, 0.85 / 0.3 power vias sit in the D104 tab (2) and the D107 tab (3). Name them in the order remarks with the others.
+- DNP bypass strips JP103 / JP104: their CHG_BUS side reaches the CHG_BUS bus through 0.8 mm inner straps only. If one is ever fitted, add a wire from the strip's CHG_BUS pad to the CHG_BUS bus (same as JP302 / JP322 / JP431 on BAT_BANK).
+- Status: still NOT orderable (19 unconnected at session 10).
