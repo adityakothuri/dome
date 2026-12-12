@@ -18,10 +18,14 @@ L = {b.GetLayerName(i): i for i in range(pcbnew.PCB_LAYER_ID_COUNT)}
 ops = json.load(open(sys.argv[1]))
 
 
+PADPOS = {}
+for _fp in b.GetFootprints():
+    for _pd in _fp.Pads():
+        PADPOS.setdefault("%s.%s" % (_fp.GetReference(), _pd.GetNumber()), [_pd.GetPosition().x / NM, _pd.GetPosition().y / NM])
+
+
 def padxy(q):
-    r, n = q[4:].split(".")
-    pd = [x for x in b.FindFootprintByReference(r).Pads() if x.GetNumber() == n][0]
-    return [pd.GetPosition().x / NM, pd.GetPosition().y / NM]
+    return PADPOS[q[4:]]
 for o in ops:
     k = o["op"]
     if k == "track":
