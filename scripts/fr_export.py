@@ -28,7 +28,7 @@ for z in list(b.Zones()):
     if z.GetIsRuleArea() or not z.IsOnCopperLayer():
         continue
     lays = [l for l in z.GetLayerSet().Seq() if pcbnew.IsCopperLayer(l)]
-    if IN1 in lays:
+    if IN1 in lays or pcbnew.In4_Cu in lays:
         continue
     # Grow the fill by (zone clearance - 0.16) + 0.02 mm: a track Freerouting keeps 0.16 mm from the grown fill is
     # then at least the zone clearance from the real fill, so KiCad's refill does not pull the pour back (a first
@@ -77,20 +77,20 @@ t = open(out).read()
 # into power pours). Every F.Cu / In2.Cu / B.Cu plane is therefore also written as a keepout of the same polygon:
 # the plane still joins its own pads, nothing else may enter it.
 kos = []
-for m in re.finditer(r"\(plane (\S+|\"[^\"]*\") \(polygon (F\.Cu|In2\.Cu|B\.Cu) 0 ([^()]*)\)\)", t):
+for m in re.finditer(r"\(plane (\S+|\"[^\"]*\") \(polygon (F\.Cu|In2\.Cu|In3\.Cu|B\.Cu) 0 ([^()]*)\)\)", t):
     kos.append("    (keepout \"\" (polygon %s 0 %s))\n" % (m.group(2), m.group(3)))
 i = t.index("    (plane ")
 t = t[:i] + "".join(kos) + t[i:]
 print("plane keepouts", len(kos))
-t = re.sub(r"(\(layer In1\.Cu\s*\(type )signal\)", r"\1power)", t)
+t = re.sub(r"(\(layer In[14]\.Cu\s*\(type )signal\)", r"\1power)", t)
 # KiCad writes only the via padstacks its net classes name (all 0.85 here): add the D-090a 0.6 / 0.3 padstack.
-ps = re.search(r'    \(padstack "Via\[0-3\]_850:300_um".*?\n    \)\n', t, re.S).group(0)
-if '(padstack "Via[0-3]_600:300_um"' not in t:
-    ps = re.search(r'    \(padstack "Via\[0-3\]_850:300_um".*?\n    \)\n', t, re.S).group(0)
+ps = re.search(r'    \(padstack "Via\[0-5\]_850:300_um".*?\n    \)\n', t, re.S).group(0)
+if '(padstack "Via[0-5]_600:300_um"' not in t:
+    ps = re.search(r'    \(padstack "Via\[0-5\]_850:300_um".*?\n    \)\n', t, re.S).group(0)
     t = t.replace(ps, ps + ps.replace("850", "600"), 1)
-if D095A and '(padstack "Via[0-3]_450:200_um"' not in t:
+if D095A and '(padstack "Via[0-5]_450:200_um"' not in t:
     t = t.replace(ps, ps + ps.replace("850:300", "450:200").replace("850", "450"), 1)
-t = re.sub(r'\(via (?:"Via\[0-3\]_\d+:\d+_um" ?)+\)', '(via "Via[0-3]_850:300_um" "Via[0-3]_600:300_um"' + (' "Via[0-3]_450:200_um"' if D095A else '') + ')', t, count=1)
+t = re.sub(r'\(via (?:"Via\[0-5\]_\d+:\d+_um" ?)+\)', '(via "Via[0-5]_850:300_um" "Via[0-5]_600:300_um"' + (' "Via[0-5]_450:200_um"' if D095A else '') + ')', t, count=1)
 t = re.sub(r"\(rule\s*\(width 200\)\s*\(clearance 200\)\s*\(clearance 50 \(type smd_smd\)\)\s*\)",
            "(rule (width 200) (clearance 160) (clearance 100 (type smd_smd)))", t, count=1)
 i0 = t.index("\n    (class ")
@@ -109,7 +109,7 @@ for g, nets in groups.items():
     if not nets:
         continue
     w, c = RULES[g]
-    blocks.append("\n    (class %s %s\n      (circuit (use_via \"Via[0-3]_%s_um\"))\n      (rule (width %d) (clearance %d))\n    )"
+    blocks.append("\n    (class %s %s\n      (circuit (use_via \"Via[0-5]_%s_um\"))\n      (rule (width %d) (clearance %d))\n    )"
                   % (g, " ".join(nets), VIA[g] if isinstance(VIA[g], str) else "%d:300" % VIA[g], w, c))
 for a, b2, c in CLASS_CLASS:
     if groups.get(a) and groups.get(b2):

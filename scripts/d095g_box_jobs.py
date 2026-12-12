@@ -17,4 +17,12 @@ g = [x for x in jobs if x["net"].split("/")[-1] == "GND"]
 res = [{"name": "GNDIP_" + x["start_pad"], "net": x["net"], "gnd_inpad": x["start_pad"]} for x in g] + \
       [dict(x, via=[0.6, 0.3], layers=["F.Cu", "B.Cu"], margin=6, soft_zones=True) for x in g] + \
       [dict(cj.get(x["name"], x), soft_zones=True) for x in jobs if not x["net"].split("/")[-1] == "GND"]
+# real net classes: the 0.45 / 0.2 via is Default-class only (D-095a); Power / PV 0.85 / 0.3 (D-090a), Stage 0.6 / 0.3
+cls = json.loads(subprocess.run(["kipython", "-c", "import pcbnew,json,sys; b=pcbnew.LoadBoard(sys.argv[1]); print(json.dumps({str(n): v.GetNetClassName() for n, v in b.GetNetsByName().items()}))", board], capture_output=True, text=True).stdout.strip().splitlines()[-1])
+for x in res:
+    c = cls.get(x["net"], "Default").split(",")
+    if "via" in x and x.get("via") == [0.45, 0.2] and "Default" not in c:
+        x["via"] = [0.85, 0.3] if ("Power" in c or "PV" in c) else [0.6, 0.3]; x["width"] = max(x.get("width", 0.2), 0.2)
+    if x["net"].split("/")[-1] != "GND" and "via" in x and x["via"] == [0.6, 0.3] and ("Power" in c or "PV" in c):
+        x["via"] = [0.85, 0.3]
 json.dump(res, open(out, "w")); print("nets", len(nets), "jobs", len(res))
