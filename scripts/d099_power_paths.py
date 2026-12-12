@@ -2,12 +2,14 @@
 contact using pads, filled pours, vias and only tracks at least WMIN mm wide, and report whether the net's
 current-carrying pads (Q / F / J / L / NT / D parts, R with a milliohm value) all land in one island.
 A net split here means some power pad is fed only through a track narrower than WMIN (or not at all).
-Use: kipython scripts/d099_power_paths.py BOARD [--wmin 0.8] [--net NAME] [--all]
+Use: kipython scripts/d099_power_paths.py BOARD [--wmin 0.8] [--erode 0.4] [--net NAME] [--all]
+--erode E opens every fill by E mm (necks narrower than 2E disappear; re-inflated by E - 0.05 so fills still touch their pads).
 --all also prints nets that pass."""
 import sys, pcbnew
 NM = 1e6
 arg = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 WMIN = float(arg("--wmin", "0.8")); ONLY = arg("--net", None)
+ERODE = float(arg("--erode", "0"))  # mm: open the fills (deflate, re-inflate 0.05 less) to drop pour necks under 2 x ERODE
 b = pcbnew.LoadBoard(sys.argv[1])
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
@@ -53,6 +55,10 @@ for full in sorted(nets):
             for k in range(f.OutlineCount()):
                 fr = pcbnew.SHAPE_POLY_SET(); fr.AddOutline(f.Outline(k))
                 for h in range(f.HoleCount(k)): fr.AddHole(f.Hole(k, h))
+                if ERODE:
+                    fr.Deflate(int(ERODE * NM), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 8000)
+                    fr.Inflate(int((ERODE - 0.05) * NM), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 8000)
+                    if fr.OutlineCount() == 0: continue
                 items.append(("z", fr, {L: fr}))
     n = len(items); par = list(range(n))
     def find(a):
