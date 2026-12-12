@@ -1080,3 +1080,8 @@ Next: out/routing/routing_report.md "Session 9 / What is left", group by group: 
 kicad-cli DRC 0 errors, parity 0, 25 -> 19 unconnected; neck baseline not worse; new power-path gate (scripts/d099_power_paths.py) 0 splits. Fixed pre-existing pack-path defects (pack A1, dock R, Q438, R423, D104, CHG_BUS north group on 0.4 mm tracks). C160 connected. No part moved. Not orderable: 19 links open, fab pack not built.
 Requirements: none marked passing.
 Next: out/routing/s21/HANDOFF.md, session 10 block, items 1-6, then the finish steps (fab pack, ORDER_NOTES, AUDIT_PACK.md with the power-path output).
+
+## Session 11 (12 Dec 2026, routing, D-100)
+kicad-cli DRC 0 errors, parity 0, 19 -> 5 unconnected; neck baseline not worse; d099 power-path 0 splits (`out/routing/s21/s21_s11_final.json`). Part moves: C129 / R106 / R105 -0.25 mm x (D-100a, placement_plan.json). Gate fix: neck / power-path checks unfracture fills before eroding (D-100b). Not orderable: 5 links open (U304.9 PK_A1, U105.9 CHG_BUS, U105.12 OVP_MID fragment, PV corner VACP and ACP), so the finish steps (zone refill + save, dangling clean, silk_refs, final DRC + ERC, fab_pack_cli.sh, ORDER_NOTES, AUDIT_PACK.md) were NOT run. No waiver.
+Requirements: none marked passing.
+Next: out/routing/s21/HANDOFF.md, session 11 block, items 2-4 (U304.9 north route via a U302.4 in-pad BAT_BANK via; C148 / C147 move for U105.9 / U105.12; R182 re-place or the In2 TS1 / BST_A move for the PV corner), then the finish list.

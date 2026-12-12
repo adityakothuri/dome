@@ -200,3 +200,11 @@ Gate on every kept change as session 9 plus `scripts/d099_power_paths.py --erode
 - Found with the new power-path check: pack A1 (F301 -> Q305 / Q306 / Q308) and dock R (F401 -> Q403 / Q404 / Q408) pack paths, Q438 sources, R423, D104 and the CHG_BUS north group were joined only by 0.4 mm (or 0.25 mm) tracks. Cause: gate / enable tracks on F.Cu across the pours. Fixed by moving A1_DDA_G, A1_DDB_G, P2_DDA_G, P1_DDA_EN to In3 and by power-via straps (D-099 c).
 - Closed: C160, VACP R107.1, A2_DC_MID / P2_DC_MID islands, CHG_BUS R423 island, a GND island.
 - Left (19): `out/routing/s21/open_links.txt`; next moves in `out/routing/s21/HANDOFF.md` (session 10 block).
+
+## Session 11 (12 Dec 2026, D-100): 19 -> 5
+Gate on every kept change: `out/routing/s21/gate.py` (kicad-cli DRC --refill-zones --schematic-parity, errors 0, parity 0, no net's count rises, d095d_neck per zone / per net vs the s21 baselines, d099 power paths 0 splits). Final DRC: `out/routing/s21/s21_s11_final.json` (0 errors, parity 0, 5 unconnected, 0 power splits).
+- Gate fix (D-100b): the per-zone neck check and d099 now unfracture fills before eroding; KiCad's fracture slits read as false necks (one 0.4 via at TP309 made CHG_BUS B.Cu "split" 12 mm away).
+- Part moves (D-100a, placement_plan.json): C129, R106, R105 -0.25 mm x (U101 FB / SRN escape column).
+- Closed: BAT_BANK U501.8 and U322.4 islands, I2C_A_SDA (U501.4), P1_CHG_ENP, A1_SNS_P, A1_DDB_EN (TP309), A2_DDB_EN (R335.2), U105.3 OVP_MID, U101 SRN, DRV_SUP, REGN, U407.9 P1_PK (+ the DC_MID fragment it cut), U304.2 A1_CHG_IN (+ U304.3/4 DC_MID kept), C311.1 A1_CHG_IN.
+- New in-pad 0.85 / 0.3 power vias (POFV): U322.4 pad edge, C120.1, C416.1, Q408.5, C311.1.
+- Left (5): U304.9 PK_A1, U105.9 CHG_BUS, U105.12 CHG_OVP_MID fragment, PV corner VACP (R182.2) and ACP (R103.2 - D111.1). Positions: `out/routing/s21/open_links.txt`; tried moves and next steps: `out/routing/s21/HANDOFF.md` (session 11 block).

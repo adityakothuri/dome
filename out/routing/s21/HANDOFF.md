@@ -1,5 +1,5 @@
 # Routing handoff (session 11, 12 Dec 2026, D-100) -- READ THIS BLOCK FIRST
-State: kicad-cli DRC **0 errors, parity 0, 7 unconnected** (from 19); neck baseline not worse; **d099 power-path 0 splits**.
+State: kicad-cli DRC **0 errors, parity 0, 5 unconnected** (from 19); neck baseline not worse; **d099 power-path 0 splits**.
 Reference DRC for the gate: `ref11.json` (= `s21_s11_final.json`). Open links: `open_links.txt`. Work files / renders: `s11/`.
 Decisions: state/DECISIONS.md D-100 (part moves C129 / R106 / R105 -0.25 mm x; neck-check fix). Not orderable yet.
 
@@ -17,16 +17,16 @@ C416.1 and Q408.5 vias, In3 / B.Cu). Use `kipython zfrag.py BOARD ZONE` after th
 REF stacks duplicate routes. Run one option at a time (or `&& break` on rj's exit code, not on `tail`'s).
 
 Next, in order (each through `try.sh` / `rj.py` + gate; commit at each new best):
-1. U304.2 A1_CHG_IN -> R317.2 (6 + 7 in open_links): a 0.2 mm F.Cu track U304.2 -> R317.2 at y 53.0 works (s11/chgin1.json)
-   but cuts the A1_DC_MID strip (x 96.5-96.75) that is the only link of U304.3 / U304.4 (frag 2 of PWR_A1_DC_MID_F.Cu_0).
-   The frag sits 0.15 mm from the main DC_MID frag (Q308.5 pour) at (96.8, 50.95); the A1_CHG_EN via (96.37, 50.75) and
-   R317.2's corner close that gap. Move the A1_CHG_EN escape via (e.g. take U304.6 out north-west, In3 jog) so a 0.2 mm
-   DC_MID track (96.62, 51.2) -> (96.85, 50.7) fits, then apply chgin1. The A1_CHG_IN zone-fragment item (97.97, 52.32,
-   an empty fill fragment beside R317.2) may close with it; else check `zfrag.py ... PWR_A1_CHG_IN_F.Cu_0`.
-2. U304.9 PK_A1 (zone-fragment item 92.01, 41.84 is the U304.9 sliver, zfrag frag 2): boxed by the BAT_BANK via
-   (92.3, 50.6), its F.Cu track at x 93.15 and the BAT_BANK B.Cu trunk at x 92.3. Copy the U407.9 trick: F.Cu stub from
-   U304.9 west across the A1_DC_MID / pour sliver to PK_A1 copper (U302.6 / Q308.3 side), then re-join any DC_MID
-   fragment it orphans with 0.85 in-pad vias + In3.
+1. DONE (e5d09dc, a02ee8d): U304.2 A1_CHG_IN (A1_CHG_EN escape via + U304 GND stitch via moved, 0.15 mm DC_MID link to the
+   Q308.5 pour, s11/a1x.json + a1y.json) and the C311.1 A1_CHG_IN fragment (0.85 in-pad via, s11/c311a.json).
+2. U304.9 PK_A1 (zone-fragment item 92.01, 41.84 = the U304.9 sliver). Tried (s11/pka1.json): 0.25 mm F.Cu U304.9 ->
+   (92.6,52.15) -> (92.6,52.55) -> (92.1,52.85) -> PK_A1 pour under U302 closes PK_A1 but orphans U304.10 (VS, its own
+   0.5 mm2 fragment) and the C308.2 / C312.1 / U304.12 DC_MID fragment (they hung on the A1_DC_MID strip x 92.25-92.75).
+   C312.1 / C308.2 can take a 0.85 in-pad via to the DC_MID via at 97.37,54.05, but U304.10 then has no exit (pin 10 ->
+   pin 12 inside the pin row needs 0.45 mm, there is 0.43, and the A1_DC_CAP via 93.54,53.15 is there). Options: go north
+   instead: give U302.4 its BAT_BANK by an in-pad 0.85 via + In3 to the U303.4 via (as done for U322.4), delete the F.Cu
+   stub BAT_BANK via (92.3,50.6) -> U302.4 and move that via ~0.4 mm north-east, then run PK_A1 from U304.9 north-west
+   to the PK_A1 pour above U302.4 / U302.5 (the U324.9 twin route shape).
 3. U105.9 (OUT, CHG_BUS) + the CHG_OVP_MID zone-fragment item (= U105.12's own sliver, zfrag frag 3): pin 9 is boxed by
    pins 8 / 10, C148.1 (VS cap, directly north) and the EP; the pin-10 -> C148.1 MID link runs over it. Needs C148 (and
    C147) moved ~0.6-1.0 mm north or east (record in D-10x + placement_plan.json, VS cap distance gets worse: say so),

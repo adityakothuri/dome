@@ -550,7 +550,7 @@ Carried by reference (round 2): L9 = item 1, L10 = item 2, L11 = item 3, M6 = it
 - **NOTE:** D104 dead-time Schottky now strapped on 1.0 mm In3 with 5 vias (pulsed current only).
 
 ## Updates 12 Dec 2026 (D-100, routing session 11)
-- Board still has 7 unconnected links (D-100e): not orderable until they close. No waiver.
+- Board still has 5 unconnected links (D-100f): not orderable until they close. No waiver.
 - P1_DC_MID: U407.10 (VS) / U407.12 (C) and C412.2 / C416.1 now reach the Q408.5 DC_MID copper through a 15 mm 0.3 mm In3 / B.Cu link with two 0.85 in-pad vias. Bias / sense current only; bench check: U407 VS to Q408 source < 10 mV at charge current.
 - C129 (SRP / SRN filter) is 0.25 mm further from U101 pins 13 / 14 than before (D-100a). Accepted.
 - Several gate-check rejections in sessions 8-10 may have been the fracture-slit artifact fixed in D-100b; nothing in the board depends on them, but re-try links dropped for "neck" reasons.
