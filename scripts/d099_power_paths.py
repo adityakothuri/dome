@@ -66,7 +66,7 @@ for full in sorted(nets):
                 fr = pcbnew.SHAPE_POLY_SET(); fr.AddOutline(f.Outline(k))
                 for h in range(f.HoleCount(k)): fr.AddHole(f.Hole(k, h))
                 if ERODE:
-                    fr.Deflate(int(ERODE * NM), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 8000)
+                    fr.Unfracture(); fr.Deflate(int(ERODE * NM), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 8000)
                     fr.Inflate(int((ERODE - 0.05) * NM), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 8000)
                     if fr.OutlineCount() == 0: continue
                 items.append(("z", fr, {L: fr}))

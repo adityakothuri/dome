@@ -19,7 +19,7 @@ for z in b.Zones():
         if not z.IsOnLayer(L): continue
         f = pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(L)); n0 = f.OutlineCount()
         if n0 == 0: continue
-        e = pcbnew.SHAPE_POLY_SET(f); e.Deflate(int(W[n] * 1.1 / 2 * 1e6), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 16)
+        e = pcbnew.SHAPE_POLY_SET(f); e.Unfracture(); e.Deflate(int(W[n] * 1.1 / 2 * 1e6), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 16)
         n1 = e.OutlineCount()
         if "--all" in sys.argv:
             print("ZONE", n, b.GetLayerName(L), z.GetZoneName(), "islands", n0, n1)
