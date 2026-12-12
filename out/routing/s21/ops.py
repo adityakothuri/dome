@@ -16,6 +16,7 @@ for n in nets.keys():
     s = str(n); full.setdefault(s.split("/")[-1], s); full[s] = s
 L = {b.GetLayerName(i): i for i in range(pcbnew.PCB_LAYER_ID_COUNT)}
 ops = json.load(open(sys.argv[1]))
+TRK = [(t.m_Uuid.AsString(), t) for t in b.GetTracks()]
 
 
 PADPOS = {}
@@ -37,9 +38,9 @@ for o in ops:
         v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(mm(o["at"][0]), mm(o["at"][1])))
         v.SetWidth(mm(o["d"])); v.SetDrill(mm(o["drill"])); v.SetNet(nets[full[o["net"]]]); b.Add(v)
     elif k == "del":
-        hit = [t for t in b.GetTracks() if t.m_Uuid.AsString().startswith(o["uuid"])]
+        hit = [e for e in TRK if e[0].startswith(o["uuid"])]
         assert len(hit) == 1, (o, len(hit))
-        b.Remove(hit[0])
+        b.Remove(hit[0][1]); TRK.remove(hit[0])
     elif k == "delbox":
         x0, y0, x1, y1 = [mm(v) for v in o["box"]]
         inb = lambda p: x0 <= p.x <= x1 and y0 <= p.y <= y1
