@@ -180,3 +180,17 @@ GND island stitch vias 16 (92), GND in-pad 1 (91), D-095d cluster pass 1 (89). N
 
 ## Session 8 end (11 Dec 2026, D-097): 6 layers, 89 -> 83
 6-layer stack-up (In3 signals, In4 GND), route_guarded with In3 (87), Freerouting 1.9 on 6 layers (83), rip-up Freerouting discarded (worse), stitch / per-net neck pass 0 kept. Evidence `out/routing/s20/s6_final.json`; blockers `out/routing/s20/blockers.json`; handoff `out/routing/s20/HANDOFF.md`.
+
+## Session 9 (11-12 Dec 2026, D-098): floorplan authority, 83 -> 25
+Gate on every kept change: kicad-cli DRC --refill-zones --schematic-parity (errors 0, parity 0, no net's count rises, total falls) and d095d_neck per zone and per net not worse than the session start (`out/routing/s21/gate.py`). Final DRC: `out/routing/s21/s21_final.json` (0 errors, parity 0, 25 unconnected). Open links with positions: `out/routing/s21/open_links.txt`.
+What closed links (in order of yield):
+- Escape vias at fine-pitch pins (0.4 / 0.2 inside the IC courtyard, D-093a as written), then route_astar on In3 / In2 (In3 was nearly empty): WSON GND pins, LM74800 DC_CAP / DC_HG via pairs, U101 ACUV / ACOV, U105 OVP pins, Pi buck feedback pins, Kelvin P1_SNS_N, BTN_LED, A2_CHG_EN (80 mm on In3), PI_OR_GATE.
+- A bug fixed in the session's own tooling: route_astar point goals need goal_layers, otherwise a route ends on an inner layer under an F.Cu track end and connects nothing.
+- Copper moves: VBAT_SYS 3.2 mm B.Cu trunk to x 39.4 (Pi cluster); BAT_BANK sense "trunks" 3.2 -> 0.4 mm at dock L / pack A1 (cut-check evidence in D-098 d); OVP_MID sense link and the dock-L BAT_BANK sense link to In3; small jogs (P1_DC_G, P2_PK, BAT_BANK at U437).
+- Part moves: C113 +0.1 mm x; Q108 / Q109 -0.5 mm y (D-098 c).
+- GND island stitch vias (`island.py`).
+What is left (25) and why, by group:
+- U101 PV corner (ACP R103-D111, VACP D110-R182 and R107-R182, PV_POS R182.1 / C160 island): every via site under R182 / D111 is taken by In2 / In3 tracks (CHG_BST_A, CHG_REGN, CHG_TS1, CHG_ACOV) or the PV 0.6 / 1.0 mm clearance; F.Cu routes split the PV_POS pour. Next: move those inner tracks (BST_A, TS1, REGN) 1-2 mm and put 0.85 / 0.3 PV vias in the R182 / D111 pads, or re-place R182 (10R VACP filter) beside D110.
+- U101 SRN (pin 13 boxed by the CHG_FB track around it; C129 cannot move west, R106 courtyard), DRV_SUP, REGN (In2 end to F.Cu end).
+- LM74800 power-pin slivers (PK pin 9 of U304 / U407, DC_MID pins 3 / 4 of U324 / U437, CHG_IN pin 2 of U304, OVP_MID pins 3 / 12 of U105, CHG_BUS pin 9 of U105): D-090a forbids small vias on Power nets and the F.Cu exits split the neighbouring DC_MID pour (each attempt traded one net for another). Next: give the DC_MID pins their own In3 link first (0.85 vias in the FET drain pads), then the PK / CHG_IN exits.
+- CHG_BUS B.Cu pour island and NT401 - U105.9 (OVP block); BAT_BANK F.Cu_3 island and U501.8; P1_CHG_ENP (trades with P1_DC_MID); A1_DDB_EN to TP309 (via necks the CHG_BUS B.Cu pour); A2_DDB_EN R335.2; I2C_A_SDA at U501 (under the PK_A1 3.2 mm B.Cu diagonal); A1_SNS_P (no escape at U502.11); A1_CHG_IN.

@@ -1067,3 +1067,11 @@ Next: interactive push-and-shove routing in the KiCad GUI (the only lever not tr
 Evidence: `out/routing/s20/s6_final.json`: **0 errors, parity 0, 83 unconnected** on 6 layers (F / In1 GND / In2 / In3 / In4 GND / B, 2 oz outer). Neck test at baseline.
 NOT done: 83 links (blockers.json: a 21 pour splits, c_hard 19 fine-pitch pins without via site, c_pour 12, e 8); finish steps (fab_export, ORDER_NOTES, AUDIT_PACK). Not orderable.
 Next (fresh agent, see out/routing/s20/HANDOFF.md): the 0.4 / 0.2 in-pad (POFV) pass on the open pads, then the rest.
+
+## Iteration: routing session 9, D-098 floorplan authority (11-12 Dec 2026)
+Target: DRC 0 / 0 / 0 then the fab pack (orchestrator task; Adi's 11 Dec floorplan authority, outline fixed). DFM-006, DFM-007, PLC-002, PLC-005.
+Changed: escape vias + In3 routes, two part moves (C113 +0.1 mm; Q108 / Q109 -0.5 mm), copper moves (VBAT_SYS trunk, BAT_BANK sense trunks narrowed with cut-check evidence, OVP_MID and BAT_BANK sense links to In3), D-088 list scope (ACUV / ACOV), placement_plan.json moves entries. Details: DECISIONS D-098, routing_report "Session 9", out/routing/s21/HANDOFF.md.
+Evidence: `out/routing/s21/s21_final.json` (kicad-cli, refill, parity): **0 errors, parity 0, 25 unconnected** (from 83); neck test per zone and per net at the baseline (gate.py).
+NOT done: 25 links (open_links.txt); finish steps (silk_refs, final DRC + Copper verify, fab pack, ORDER_NOTES, AUDIT_PACK) blocked by them, no waive. Two pre-existing current-path findings in RISKS (Q438 source link 0.4 mm In2; DNP bypass strips' BAT_BANK side). Copper MCP server disconnected in this session (kicad-cli fallback script ready: scripts/fab_pack_cli.sh). Not orderable.
+Requirements: none marked passing.
+Next: out/routing/routing_report.md "Session 9 / What is left", group by group: (1) U101 PV corner (move CHG_BST_A / TS1 / REGN inner tracks, PV vias at R182 / D111, or re-place R182); (2) LM74800 DC_MID pins' own In3 links, then PK / CHG_IN exits; (3) OVP CHG_BUS / OVP_MID slivers; (4) the singles. Then the finish steps.
