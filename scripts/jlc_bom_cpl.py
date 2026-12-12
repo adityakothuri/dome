@@ -1,26 +1,65 @@
-"""jlc_bom_cpl.py OUT_DIR -- JLC BOM + CPL from kicad-cli bom_raw.csv / pos.csv (session 12).
-Hand-fit parts (ORDER_NOTES: fuse holders F301/F321/F401/F431, every J* connector, D-014) and test points / wire pads
-(TP*, copper only) are left out of both files; DNP parts are left out. pos.csv rows are read from the ends of the row
-(a value can carry an unquoted comma), so Ref = first field, PosX / PosY / Rot / Side = last four."""
+"""jlc_bom_cpl.py OUT_DIR -- JLC BOM + CPL from kicad-cli bom_raw.csv / pos.csv / netlist.xml (D-102, audit B1 / M1 / M2).
+
+What goes to JLC: every fitted (not DNP) schematic part, except
+  - the named hand-fit parts in HANDFIT (through-hole connectors and fuse holders, D-014 / D-102; out/ORDER_NOTES.md),
+  - copper-only items: test pads TP*, net ties NT*.
+DNP is decided per BOM row; fab_pack_cli.sh groups by DNP, so a row never mixes fitted and DNP parts. A mixed row is an error.
+Rotation: KiCad's angle plus ROT_ADD for the footprints whose JLC library part is drawn turned (audit table E3,
+state/CRITIC/2026-12-12_final_bom_cpl_assembly.md). The JLC placement preview is still the authority.
+Gate (exit 1): every fitted schematic part that is not hand-fit / TP / NT must be in the BOM and in the CPL, with an LCSC number.
+pos.csv rows are read from the ends of the row (a value can carry an unquoted comma)."""
 import csv, sys, re
+import xml.etree.ElementTree as ET
 O = sys.argv[1]
-handfit = lambda ref: ref.startswith(("J", "TP", "NT")) or ref in ("F301", "F321", "F401", "F431")
+HANDFIT = {"F301", "F321", "F401", "F431",                       # Keystone 3557-2 fuse holders (through-hole)
+           "J201", "J301", "J321", "J401", "J431", "J1001",      # Molex Mini-Fit Jr / Micro-Fit (through-hole, D-014)
+           "J1201", "JP1001"}                                    # JST VH and the 2-pin header (through-hole)
+copper_only = lambda ref: re.match(r"^(TP|NT)\d", ref) is not None
+ROT_ADD = [  # (footprint name regex, degrees to add); first match wins
+    (r"^SOT-23-6$", 270), (r"^TSSOP-10_3x3mm_P0\.5mm$", 270), (r"^VSSOP-8_3x3mm_P0\.65mm$", 270),
+    (r"^Infineon_PG-TSDSO-14", 270), (r"^TO-277A$", 90), (r"^SOT-23$", 180), (r"^JST_GH_BM0\dB-GHS-TBT", 180),
+]
+def rot_add(fp):
+    for rx, a in ROT_ADD:
+        if re.search(rx, fp): return a
+    return 0
 rows = list(csv.DictReader(open(O + "/bom_raw.csv")))
-keep = set(); n = 0; miss = []
+keep = {}; n = 0; err = []
 with open(O + "/BOM_JLC.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
     for r in rows:
+        allrefs = [x for x in r["Ref"].split(",") if x]
         if r.get("DNP", "").strip() not in ("", "0"): continue
-        refs = [x for x in r["Ref"].split(",") if x and not handfit(x)]
+        refs = [x for x in allrefs if x not in HANDFIT and not copper_only(x)]
         if not refs: continue
-        w.writerow([r["Value"], ",".join(refs), r["Footprint"].split(":")[-1], r["LCSC"]]); n += 1; keep.update(refs)
-        if not r["LCSC"].strip(): miss.append(",".join(refs))
-c = 0
+        fp = r["Footprint"].split(":")[-1]
+        if not r["LCSC"].strip(): err.append("no LCSC: " + ",".join(refs))
+        w.writerow([r["Value"], ",".join(refs), fp, r["LCSC"]]); n += 1
+        for x in refs: keep[x] = fp
+c = 0; turned = []
 with open(O + "/CPL_JLC.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     rr = list(csv.reader(open(O + "/pos.csv")))[1:]
     for r in rr:
         if r[0] not in keep: continue
-        w.writerow([r[0], r[-4] + "mm", r[-3] + "mm", "Top" if r[-1].lower().startswith("top") else "Bottom", r[-2]]); c += 1
+        a = rot_add(keep[r[0]]); rot = (float(r[-2]) + a) % 360
+        if a: turned.append(r[0])
+        w.writerow([r[0], r[-4] + "mm", r[-3] + "mm", "Top" if r[-1].lower().startswith("top") else "Bottom", ("%.4f" % rot).rstrip("0").rstrip(".") if rot % 1 else "%d" % rot]); c += 1
 pos_refs = set(r[0] for r in rr)
-print("BOM lines", n, "assembled refs", len(keep), "CPL rows", c, "missing LCSC", miss, "BOM refs without CPL", sorted(keep - pos_refs))
+# gate against the schematic netlist
+want = set(); dnp = set()
+for comp in ET.parse(O + "/netlist.xml").getroot().find("components"):
+    ref = comp.get("ref"); props = {p.get("name") for p in comp.findall("property")}
+    if "dnp" in props: dnp.add(ref); continue
+    if ref in HANDFIT or copper_only(ref): continue
+    want.add(ref)
+miss_bom = sorted(want - set(keep)); extra = sorted(set(keep) - want); miss_cpl = sorted(set(keep) - pos_refs)
+if miss_bom: err.append("fitted parts missing from the BOM: " + ",".join(miss_bom))
+if extra: err.append("BOM parts that are DNP / hand-fit / not in the schematic: " + ",".join(extra))
+if miss_cpl: err.append("BOM parts without a position row: " + ",".join(miss_cpl))
+if c != len(keep): err.append("CPL rows %d != BOM refs %d" % (c, len(keep)))
+print("BOM lines", n, "assembled refs", len(keep), "CPL rows", c, "| schematic fitted (not hand-fit / TP / NT)", len(want),
+      "| DNP", len(dnp), "| hand-fit", len(HANDFIT), "| rotation added on", len(turned), "parts")
+if err:
+    print("FAB PACK GATE FAIL:"); [print("  " + e) for e in err]; sys.exit(1)
+print("FAB PACK GATE PASS")
