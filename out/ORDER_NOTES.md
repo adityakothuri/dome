@@ -64,7 +64,7 @@ Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if 
 All 146 lines are in stock for 5 boards. Thin lines: R113 ERJ-UP3F2201V (C1870059) **13**, C1403 10TPB150ML (C347536) 51, U1201 BTG7016A (C22394341) 70, D206 (C522700) 152, U502 PAC1954 (C3687526) 466. 121 of the 146 lines are Extended parts (a feeder fee per line). Re-check on the BOM page before paying.
 
 ## 4. Rotations: check every one of these in JLC's placement preview
-The CPL adds an angle to KiCad's rotation for the footprints whose JLC library part is drawn turned (`scripts/jlc_bom_cpl.py`, from the audit's comparison with JLC's own library footprints). It is a prediction, not JLC's word.
+The CPL adds an angle to KiCad's rotation for the footprints whose JLC library part is drawn turned (`scripts/jlc_bom_cpl.py`, from the audit's comparison with JLC's own library footprints). Two independent derivations agree (`out/audit_fix/rotation_rederive.txt`), but it is still a prediction, not JLC's word.
 
 | Footprint | Parts | Angle added |
 |---|---|---|
@@ -72,9 +72,9 @@ The CPL adds an angle to KiCad's rotation for the footprints whose JLC library p
 | TSSOP-10 | U465, U501 | +270 |
 | VSSOP-8 | U106 | +270 |
 | PG-TSDSO-14 | U1201 | +270 |
-| TO-277A | D207, D107 (JLC's origin is also 0.8 to 1.0 mm off along the long axis) | +90 |
+| TO-277A | D207, D107 (the CPL position is also moved 0.735 mm toward the two small leads, because JLC's origin is not KiCad's: check the leads sit on the two small pads) | +90 |
 | SOT-23 (KiCad) | D203, D402, D432 | +180 |
-| JST GH headers | J101, J102, J402, J432, J1401, J1402, J1701 (5 / 6 / 7-pin not derived; assumed like the 2-pin) | +180 |
+| JST GH headers | J101, J102, J402, J432, J1401, J1402, J1701 | +180 |
 
 For every polarised or multi-pin part, the pin-1 position to hold against the preview is in `state/CRITIC/2026-12-12_final_bom_cpl_assembly.md`, table E1 (129 parts). Two parts moved since that table: R153 is now at (81.55, 106.34) vertical, C1010 is turned 180 degrees (neither is polarised).
 

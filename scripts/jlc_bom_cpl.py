@@ -19,6 +19,17 @@ ROT_ADD = [  # (footprint name regex, degrees to add); first match wins
     (r"^SOT-23-6$", 270), (r"^TSSOP-10_3x3mm_P0\.5mm$", 270), (r"^VSSOP-8_3x3mm_P0\.65mm$", 270),
     (r"^Infineon_PG-TSDSO-14", 270), (r"^TO-277A$", 90), (r"^SOT-23$", 180), (r"^JST_GH_BM0\dB-GHS-TBT", 180),
 ]
+# Position correction where JLC's library origin is not the KiCad anchor: (footprint regex, (dx, dy) in the KiCad footprint
+# frame at rotation 0, mm, y down). TO-277A: KiCad anchor is 2.765 mm from the two small leads, JLC's origin 2.03 mm
+# (fix verification m1, 12 Dec 2026): move the origin 0.735 mm toward the leads so the leads land on their pads.
+POS_ADD = [(r"^TO-277A$", (0.0, -0.735))]
+def pos_add(fp, rot_deg):
+    import math
+    for rx, (lx, ly) in POS_ADD:
+        if re.search(rx, fp):
+            a = math.radians(rot_deg); c, s = math.cos(a), math.sin(a)
+            return (lx * c + ly * s, -lx * s + ly * c)      # board dx, dy (y down) for a counter-clockwise footprint rotation
+    return (0.0, 0.0)
 def rot_add(fp):
     for rx, a in ROT_ADD:
         if re.search(rx, fp): return a
@@ -44,7 +55,9 @@ with open(O + "/CPL_JLC.csv", "w", newline="") as f:
         if r[0] not in keep: continue
         a = rot_add(keep[r[0]]); rot = (float(r[-2]) + a) % 360
         if a: turned.append(r[0])
-        w.writerow([r[0], r[-4] + "mm", r[-3] + "mm", "Top" if r[-1].lower().startswith("top") else "Bottom", ("%.4f" % rot).rstrip("0").rstrip(".") if rot % 1 else "%d" % rot]); c += 1
+        dx, dy = pos_add(keep[r[0]], float(r[-2]))          # pos.csv Y is the board y negated
+        x = "%.6f" % (float(r[-4]) + dx); y = "%.6f" % (float(r[-3]) - dy)
+        w.writerow([r[0], x + "mm", y + "mm", "Top" if r[-1].lower().startswith("top") else "Bottom", ("%.4f" % rot).rstrip("0").rstrip(".") if rot % 1 else "%d" % rot]); c += 1
 pos_refs = set(r[0] for r in rr)
 # gate against the schematic netlist
 want = set(); dnp = set()

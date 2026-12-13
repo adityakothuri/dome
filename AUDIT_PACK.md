@@ -1,5 +1,7 @@
 # Dome A core board: audit pack (12 Dec 2026, D-101)
 
+> **Update 12 Dec 2026, evening (D-102).** The audit in Part 2 was run (`state/CRITIC/2026-12-12_final_SUMMARY.md`: FIX FIRST, 3 BLOCKER, 6 MAJOR) and the fixes were applied and independently verified (`state/CRITIC/2026-12-12_fix_verification.md`: FIT to order, 0 BLOCKER, 0 MAJOR). Sections 1, 3, 5, 6 and 7 below describe the board BEFORE those fixes. Current state: `out/ORDER_NOTES.md`, `state/DECISIONS.md` D-102, `out/final/` (DRC 0 / 0 / 0 at 0.15 mm clearance and the PV clearances; `d102_power_paths.txt` replaces the d099 / gate.py results, which could not fail), fab pack `out/fab/` (146 lines, 351 parts). Placement rationale for a reviewer: `out/review/PLACEMENT_RATIONALE.md`.
+
 This pack is for Adi's own independent deep audit before ordering. Every claim below points to a file. The agent built it; none of it has been checked by a second person yet.
 
 Board: `kicad/dome-a-core/dome-a-core.kicad_pcb` (6 layers: F / In1 GND / In2 / In3 / In4 GND / B, 1.6 mm, 2 oz outer). Schematic: `kicad/dome-a-core/dome-a-core.kicad_sch` (unchanged since 9 Dec). Rules: `dome-a-core.kicad_pro` plus `dome-a-core.kicad_dru`.

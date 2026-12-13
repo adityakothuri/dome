@@ -92,7 +92,7 @@ def groups(net, cu, w):
 bad = 0; rows = []
 for net in sorted(ncl):
     short = net.split("/")[-1]
-    if ncl[net] not in ("Power", "PV") or short == "GND": continue
+    if not ({"Power", "PV"} & set(ncl[net].split(","))) or short == "GND": continue   # a net can sit in two classes ("PV,Power")
     if ONLY and short != ONLY: continue
     cu = copper(net); g0 = groups(net, cu, 0)
     npads = sum(len(x) for x in g0)

@@ -572,3 +572,4 @@ Carried by reference (round 2): L9 = item 1, L10 = item 2, L11 = item 3, M6 = it
 - **OPEN, LOW, U1001:** SW pin copper still necks to 0.47 mm at pin 6; AGND has no via of its own. Bench: U1001 case temperature at a 5 A Pi load.
 - **OPEN, LOW, 2 oz spacing:** tracks and pours are at 0.15 mm, JLC's stated limit; one JLC article says 0.16 mm.
 - **NOTE:** new in-pad 0.85 / 0.3 vias (POFV): C1010.2, and two at the Q108 source pads. The order remark is by hole size, so no pad list is needed.
+- **NOTE, fix verification (12 Dec, 0 BLOCKER / 0 MAJOR):** P2_PK's narrowest point is now 0.41 mm at (46.6, 56.3) (0.48 mm before the 0.15 mm refill, at another spot). CHG_LINK enters the Q108 source island through two 0.3 mm via barrels (about 4 A each at 8.5 A; 1.5 A at the 3 A firmware ceiling). U1001 PGND leaves pin 9 on a 0.4 mm stub 0.5 mm long to C1010.2 and its vias. All accepted; bench thermal checks as above.

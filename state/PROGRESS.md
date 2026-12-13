@@ -1090,3 +1090,13 @@ Next: out/routing/s21/HANDOFF.md, session 11 block, items 2-4 (U304.9 north rout
 kicad-cli DRC on the saved board: **0 errors, 0 unconnected, parity 0** (refill and stored fills). ERC 0 errors + the accepted U502.15 warning. gate.py PASS, d099 0 power splits (`out/final/`). Part moves: C148 +1.29 mm x, C147 -0.15 mm x (D-101a, placement_plan.json). Fab pack built: `out/fab/dome-a-core_gerbers_jlc.zip`, `out/fab/BOM_JLC.csv` (136 lines, 329 parts, all LCSC), `out/fab/CPL_JLC.csv` (matches the BOM). `out/ORDER_NOTES.md` marked ORDERABLE. `AUDIT_PACK.md` written for Adi's audit.
 Requirements: none marked passing (the audit should update requirements.json from out/final).
 Next: Adi's independent audit (AUDIT_PACK.md). Then check LCSC stock and rotations on the JLC page and place the order (Adi). Optional: teardrops in the GUI, then re-run the DRC.
+
+## Session 13 (12 Dec 2026, final audit + fixes, D-102)
+Target: Adi's pre-order audit (AUDIT_PACK Part 2), then all fixes (Adi: "start on all fixes"). DFM-006, DFM-007, PLC-002.
+Audit: 10 independent passes + 232-item checklist, `state/CRITIC/2026-12-12_final_*.md`: FIX FIRST, 3 BLOCKER (BOM / CPL dropped 16 fitted parts; U101 EP paste turned 90 degrees; copper filled and checked at 0.127 mm), 6 MAJOR.
+Changed: rule file (0.15 mm, PV 0.6 / 1.0 in force), refill; U1001 input rework; CHG_LINK strap; R153 moved; U101 paste; fuse-holder holes 1.8 mm; silk tags + board name; export scripts fixed and gated; ORDER_NOTES rewritten. Details: DECISIONS D-102 a to i; edit batches `out/audit_fix/ops/`.
+Evidence: `out/final/drc_final.json` and `drc_final_stored_fills.json` (kicad-cli, refill and stored): **0 errors, 0 unconnected, parity 0**; `erc_final.json` 0 errors + U502.15 warning; Copper verify agrees; `out/final/d102_power_paths.txt` (39 nets, 6 accepted necks, 0 FAIL); fab pack `out/fab/` 146 lines / 351 parts, gate PASS; rotation offsets derived twice (`out/audit_fix/rotation_rederive.txt`).
+Critic: `state/CRITIC/2026-12-12_fix_verification.md` (independent, artifacts only): FIT to order, 0 BLOCKER, 0 MAJOR, 7 MINOR.
+NOT done: six necks under the 0.8 mm floor (accepted, D-102 e); CPL rotations unconfirmed until JLC's placement preview; no polarity / fuse-rating silk; `out/HARNESS.md`; TI checklist M2 / M3 / L1; requirements.json not updated.
+Requirements: none marked passing (0 / 178).
+Next: Adi checks the 26 rotated parts and D107 / D207 in JLC's placement preview (ORDER_NOTES section 4), reads the accepted necks, and places the order. After any board change: `bash scripts/fab_pack_cli.sh`, DRC both ways, `scripts/d102_power_paths.py`.
