@@ -61,7 +61,7 @@ Sum of the copper loss over all 29 segments at their test currents: 4.7 W (they 
 7. **The system rail to the Starlink switch has one narrow stretch** (peak 116 A/mm2 at (106.5, 65.1)): 46 mV and 0.28 W at 6 A.
 
 ## Heat, as an estimate only
-A pack channel at a continuous 10 A loses about 0.5 to 0.6 W in its node copper, 0.76 W in the fuse, 0.25 W in the two diode FETs. That is roughly 1.5 W in a 15 x 40 mm column. With the two ground planes spreading the heat, a simple plate estimate gives a local rise in the order of 15 to 30 K above the board average. This is not a thermal simulation; it is the number to check with a thermal camera at bring-up.
+A pack channel at a continuous 10 A loses about 0.5 to 0.6 W in its node copper, 0.76 W in the fuse, 0.3 W in the two diode FETs. That is roughly 1.7 W in a 15 x 40 mm column. With the two ground planes spreading the heat, a simple plate estimate gives a local rise in the order of 15 to 30 K above the board average. This is not a thermal simulation; it is the number to check with a thermal camera at bring-up.
 
 ## Limits
 - DC only. The switch-node and buck currents are pulsed; the simulation uses their average.
