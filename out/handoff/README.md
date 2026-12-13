@@ -8,6 +8,11 @@ Solar charger and battery hub for Dome A. A BQ25756 buck-boost charges the bank 
 - `fab/`: JLC Gerbers and drill, BOM (150 lines, 357 parts), CPL
 - `images/`: top view, 3D, parts coloured by block, and an assembly drawing with every reference
 
+## Layout
+Power flows one way, right to left: PV input on the right leg, then the charger (laid out like TI's EVM), the over-voltage barrier, the four pack and dock channels, the bus along the top, and the Pi and Starlink loads on the left. The outline is the enclosure's free space around the Pi and battery, which is why parts of it are empty. `images/placement_blocks.png` shows the blocks.
+
+6 layers, not 4: with 2 oz outer copper and wide power pours for 10 A pack paths, 4 layers still left 83 connections unrouted after several passes. The two inner GND planes (layers 2 and 5) stay solid under the switching stages.
+
 ## Checks done
 - DRC: 0 errors, 0 unconnected, 0 parity, at 0.15 mm (JLC 2 oz) with the PV nets held to 0.6 / 1.0 mm
 - ERC: clean apart from one harmless warning
