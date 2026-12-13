@@ -14,6 +14,7 @@ Adi places the order. The agent orders nothing and spends nothing.
 | Gerbers + drill (13 layer files, PTH and NPTH Excellon) | `out/fab/dome-a-core_gerbers_jlc.zip` |
 | BOM (146 lines, 351 parts, every line has an LCSC number) | `out/fab/BOM_JLC.csv` |
 | CPL (351 rows, all Top) | `out/fab/CPL_JLC.csv` |
+| Assembly drawing, every reference (send with the order; 184 references have no room on the silkscreen and are hidden there) | `out/fab/assembly_top.png` / `.svg` |
 
 Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if a fitted schematic part is missing from the BOM or CPL.
 
@@ -112,6 +113,8 @@ The pack and NTC headers are the same parts, so a plug fits the wrong socket. Ev
 | J402 (dock R NTC) | DR NTC | DOCK R NTC | green |
 | J431 (dock L power) | DOCK L | DOCK L | white |
 | J432 (dock L NTC) | DL NTC | DOCK L NTC | white |
+
+Other silk tags: PV IN with PV+ / PV- at J201; STARLINK with SL+ at J1201; PI at J1001; AUDIOMOTH at J1401; PI USB at J1402; BUTTON at J1701; 10A at each fuse; board name, revision and date.
 
 Rule: plug like to like, colour to colour. A swapped NTC lead gates a pack on the wrong temperature and nothing in hardware notices. `out/HARNESS.md` has not been written yet; the harness pinouts are in `state/datasheets/connectors.md` and BRINGUP.
 
