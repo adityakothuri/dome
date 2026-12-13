@@ -10,7 +10,8 @@ ops (mm, KiCad frame):
   {"op":"fpmove","ref":R,"at":[x,y]|null,"rot":deg|null}
   {"op":"u101_paste"}                                                  rotate the 12 EP paste windows of U101 by 90 deg about the EP centre
   {"op":"drill","ref":R,"drill":1.8}                                   all PTH pads of the footprint
-  {"op":"text","text":T,"near":[x,y],"to":[x,y]|null,"new":T2|null,"delete":false}   board silk text
+  {"op":"text","text":T,"near":[x,y],"to":[x,y]|null,"new":T2|null,"rot":deg|null,"delete":false}   board silk text
+  {"op":"addtext","text":T,"at":[x,y],"h":1.0,"t":0.15,"rot":0,"layer":"F.Silkscreen"}
   {"op":"zone","net":N,"layer":L,"name":S,"prio":P,"pts":[[x,y],...],"clearance":0.2,"minw":0.25,"solid":true}
 Net names may be short."""
 import sys, json, os, math, pcbnew
@@ -99,6 +100,12 @@ for o in ops:
         else:
             if o.get("to"): d.SetPosition(V(o["to"]))
             if o.get("new"): d.SetText(o["new"])
+            if o.get("rot") is not None: d.SetTextAngleDegrees(o["rot"])
+    elif k == "addtext":
+        d = pcbnew.PCB_TEXT(b); d.SetLayer(L[o.get("layer", "F.Silkscreen")]); d.SetText(o["text"]); d.SetPosition(V(o["at"]))
+        h = mm(o.get("h", 1.0)); d.SetTextSize(pcbnew.VECTOR2I(h, h)); d.SetTextThickness(mm(o.get("t", 0.15)))
+        if o.get("rot") is not None: d.SetTextAngleDegrees(o["rot"])
+        b.Add(d); DRW.append(d)
     elif k == "zone":
         z = pcbnew.ZONE(b); z.SetLayer(L[o["layer"]]); z.SetNet(nets[full[o["net"]]]); z.SetZoneName(o["name"]); z.SetAssignedPriority(o["prio"])
         ol = z.Outline(); ol.NewOutline()

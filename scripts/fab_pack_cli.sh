@@ -16,5 +16,6 @@ kicad-cli sch export bom -o $O/bom_raw.csv --fields 'Reference,Value,Footprint,L
   --group-by 'Value,Footprint,LCSC,${DNP}' --ref-range-delimiter '' $S
 kicad-cli sch export netlist --format kicadxml -o $O/netlist.xml $S
 python3 ~/dome-a-pcb/scripts/jlc_bom_cpl.py $O
-(cd $G && zip -q ../dome-a-core_gerbers_jlc.zip *)
+# zip: the 13 layer files + the two drill files only (no drill maps, no gbrjob: audit fab m-8)
+(cd $G && zip -q ../dome-a-core_gerbers_jlc.zip *.gtl *.g1 *.g2 *.g3 *.g4 *.gbl *.gts *.gbs *.gtp *.gbp *.gto *.gbo *.gm1 *.drl)
 ls -la $O $G | head -40
