@@ -12,8 +12,8 @@ Adi places the order. The agent orders nothing and spends nothing.
 | What | File |
 |---|---|
 | Gerbers + drill (13 layer files, PTH and NPTH Excellon) | `out/fab/dome-a-core_gerbers_jlc.zip` |
-| BOM (146 lines, 351 parts, every line has an LCSC number) | `out/fab/BOM_JLC.csv` |
-| CPL (351 rows, all Top) | `out/fab/CPL_JLC.csv` |
+| BOM (150 lines, 357 parts, every line has an LCSC number) | `out/fab/BOM_JLC.csv` |
+| CPL (357 rows, all Top) | `out/fab/CPL_JLC.csv` |
 | Assembly drawing, every reference (send with the order; 184 references have no room on the silkscreen and are hidden there) | `out/fab/assembly_top.png` / `.svg` |
 
 Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if a fitted schematic part is missing from the BOM or CPL.
@@ -76,24 +76,29 @@ The CPL adds an angle to KiCad's rotation for the footprints whose JLC library p
 | TO-277A | D207, D107 (the CPL position is also moved 0.735 mm toward the two small leads, because JLC's origin is not KiCad's: check the leads sit on the two small pads) | +90 |
 | SOT-23 (KiCad) | D203, D402, D432 | +180 |
 | JST GH headers | J101, J102, J402, J432, J1401, J1402, J1701 | +180 |
+| Mini-Fit Jr 2-way (KiCad footprint) | J401, J431 (CPL position also moved to the middle of the two pins) | +180 |
+| JST VH | J1201 (CPL position moved to the middle of the two pins) | 0 |
+| 2-pin header | JP1001 (CPL position moved to the middle of the two pins) | +270 |
 
 For every polarised or multi-pin part, the pin-1 position to hold against the preview is in `state/CRITIC/2026-12-12_final_bom_cpl_assembly.md`, table E1 (129 parts). Two parts moved since that table: R153 is now at (81.55, 106.34) vertical, C1010 is turned 180 degrees (neither is polarised).
 
-## 5. Hand-fit parts (buy loose, solder after JLC assembly)
-| Ref | Part | Source | Per board | Buy for 5 boards |
+## 5. Through-hole parts, and what is still hand-fit
+JLC now fits the through-hole sockets it stocks: J301, J321 (C293510), J401, J431 (C240832), J1201 (C158007) and JP1001 (C492401). They are in the BOM and CPL. On the PCBA form, allow through-hole assembly (JLC: wave or hand soldering, about USD 3.5 plus a small fee per joint, one extra day).
+
+Not in JLC's stock, so not in the BOM:
+
+| Ref | Part | Source | Per board | For 5 boards |
 |---|---|---|---|---|
-| F301, F321, F401, F431 | Keystone 3557-2 fuse holder | DigiKey 36-3557-2-ND | 4 | 22 |
-| fuses | Littelfuse 0891010.NXS, 10 A low-profile MINI | LCSC C3661987 | 4 | 28 |
-| J201 | Molex 39-30-1060, Mini-Fit Jr 6-circuit right-angle | DigiKey (no JLC listing) | 1 | 6 |
-| J301, J321 | Molex 39-30-1040, Mini-Fit Jr 4-circuit right-angle | LCSC C293510 | 2 | 12 |
-| J401, J431 | Molex 39-30-1020, Mini-Fit Jr 2-circuit right-angle | LCSC C240832 | 2 | 12 |
-| J1001 | Molex 43045-2001, Micro-Fit 3.0 2x10 right-angle | DigiKey (no JLC listing) | 1 | 6 |
-| J1201 | JST B2PS-VH | LCSC C158007 | 1 | 6 |
-| JP1001 | 2-pin 2.54 mm header PZ254V-11-02P (left open; a jumper cap forces the Pi supply on) | LCSC C492401 | 1 | 6 |
+| F301, F321, F401, F431 | Keystone 3557-2 fuse holder | DigiKey 36-3557-2-ND, or JLC Global Sourcing | 4 | 22 |
+| J201 | Molex 39-30-1060, Mini-Fit Jr 6-way right-angle | DigiKey, or JLC Global Sourcing | 1 | 6 |
+| J1001 | Molex 43045-2001, Micro-Fit 3.0 2x10 right-angle | DigiKey, or JLC Global Sourcing | 1 | 6 |
+| fuses | Littelfuse 0891010.NXS, 10 A low-profile MINI (push-in, no tools) | LCSC C3661987 | 4 | 28 |
 | U1201 spares | BTG7016A-1EPW | LCSC C22394341 | 0 | 15 (D-084 g) |
 
-- The fuse-holder holes are now 1.8 mm (were 1.6 mm, tight for the 1.62 mm tab diagonal).
-- The seven JST GH headers (J101, J102, J402, J432, J1401, J1402, J1701) are SMT and are now placed by JLC.
+Either JLC buys the first three lines through Global Sourcing (9 to 15 days before assembly can start) and fits them, or they are soldered after delivery (six large through-hole parts).
+
+- The fuse-holder holes are 1.8 mm.
+- Cables: `out/HARNESS.md` (every plug, terminal, cavity and tag).
 - Pack NTC for every pack and wing lead: 10 k +/- 1 %, B 3380 to 3435 +/- 1 %.
 
 ## 6. DNP bypass strips: add a wire if you ever fit one
@@ -116,7 +121,7 @@ The pack and NTC headers are the same parts, so a plug fits the wrong socket. Ev
 
 Other silk tags: PV IN with PV+ / PV- at J201; STARLINK with SL+ at J1201; PI at J1001; AUDIOMOTH at J1401; PI USB at J1402; BUTTON at J1701; 10A at each fuse; board name, revision and date.
 
-Rule: plug like to like, colour to colour. A swapped NTC lead gates a pack on the wrong temperature and nothing in hardware notices. `out/HARNESS.md` has not been written yet; the harness pinouts are in `state/datasheets/connectors.md` and BRINGUP.
+Rule: plug like to like, colour to colour. A swapped NTC lead gates a pack on the wrong temperature and nothing in hardware notices. Plugs, terminals and cavities for every harness: `out/HARNESS.md`.
 
 ## 8. Questions JLC may ask, with the answer
 1. "Which holes do we fill?" Every 0.20 and 0.30 mm hole, including the six in the U1201 pad.
