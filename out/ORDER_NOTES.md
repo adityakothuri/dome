@@ -1,90 +1,131 @@
-# Order notes, Dome A core board (order Sat 12 Dec 2026)
+# Order notes, Dome A core board (rewritten 12 Dec 2026, D-102, after the pre-order audit)
 
-## STATUS: ORDERABLE (12 Dec 2026, D-101)
-kicad-cli DRC on the saved board: **0 errors, 0 unconnected, 0 schematic-parity issues** (with refill and with the stored fills). ERC: 0 errors plus 1 accepted warning (U502.15). Power-path gate: 0 splits. Evidence: `out/final/`. Adi places the order. The agent orders nothing and spends nothing.
+Adi places the order. The agent orders nothing and spends nothing.
 
-### What to upload to JLCPCB
-- Gerbers + drill: `out/fab/dome-a-core_gerbers_jlc.zip`, a copy of `kicad/dome-a-core/copper-out/fab/`. It holds 6 copper layers (F, In1-In4, B), F/B mask, F/B paste, F/B silk, Edge.Cuts, PTH + NPTH Excellon (mm) with drill maps, and the gbrjob. B.Paste / B.Silk are near-empty because every assembled part is on the top.
-- Assembly: `out/fab/BOM_JLC.csv` (Comment, Designator, Footprint, LCSC Part #; 136 lines, 329 parts, every line has an LCSC number) and `out/fab/CPL_JLC.csv` (329 rows, all Top, the same refs as the BOM). DNP parts, hand-fit parts and test pads are not in either file.
-- On the JLC placement preview, check the rotation of the ICs, SOT-23, SOD-123W and polarised parts before confirming (kicad-cli rotations; JLC sometimes needs a per-footprint offset).
+## Status
+- Saved board, kicad-cli 10.0.7: **DRC 0 errors, 0 unconnected, 0 schematic-parity issues** (with refill and on the stored fills), now checked at 0.15 mm copper clearance and the PV clearances (0.6 / 1.0 mm). ERC 0 errors, 1 known warning (U502.15). Copper's verify agrees. Evidence: `out/final/`.
+- The audit's blockers B1 (BOM / CPL), B2 (U101 paste) and B3 (clearance rules) and its findings M1 to M6 are fixed in the files (`state/DECISIONS.md` D-102).
+- Six power nets are narrower than the project's 0.8 mm floor at short necks and are accepted with their numbers (`out/final/d102_power_paths.txt`, D-102 e). Read that list before paying.
+- CPL rotations carry derived offsets and are **not confirmed until JLC's placement preview** (section 4).
 
-### Board options to pick on the quote
-- **6 layers, 1.6 mm, 2 oz finished outer copper** (inner as JLC's 6-layer build-up gives). Confirm 2 oz outer and its price on the 6-layer quote.
-- **Via-in-pad: resin filled and copper capped (POFV) for all vias.** JLC lists it as the 6-layer default. Read the fee off the quote. Order remark: "Via-in-pad, resin filled and copper capped: all vias (0.2 and 0.3 mm drill)". The in-pad vias that need it:
-  - power 0.85 / 0.3 in pads: U322.4, C120.1, C416.1, Q408.5, C311.1 (session 11); R182.2, U302.4, the Q305 drain tab (session 12); the D104 tab (2) and D107 tab (3) (D-099);
-  - U101 exposed-pad / thermal vias (paste stays the 12-window pattern, D-090c);
-  - every 0.4 / 0.2 via at a pad centre (D-093a list `out/routing/s19/d093_audit.json`, plus U105.11 / C147.1 and the session 10-11 in-pad 0.4 vias).
-- Solder mask over all other vias (tented). Fiducials FID1-FID3 keep their 2 mm openings.
-- Teardrops: optional (KiCad PCB editor, Edit > Add Teardrops, then re-run the DRC). Not done.
+## 1. Files to upload
+| What | File |
+|---|---|
+| Gerbers + drill (13 layer files, PTH and NPTH Excellon) | `out/fab/dome-a-core_gerbers_jlc.zip` |
+| BOM (146 lines, 351 parts, every line has an LCSC number) | `out/fab/BOM_JLC.csv` |
+| CPL (351 rows, all Top) | `out/fab/CPL_JLC.csv` |
 
-### Stock
-The Copper MCP server was down, so **LCSC stock has NOT been checked by a tool**. Check stock and any "extended part" fees on the JLC BOM page before paying, and do not let JLC swap a part without checking it.
+Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if a fitted schematic part is missing from the BOM or CPL.
 
-### Hand work after assembly
-- Fuse holders F301 / F321 / F401 / F431 (Keystone 3557-2, DigiKey 36-3557-2-ND) and fuses (Littelfuse 0891010.NXS): buy from DigiKey / loose, fit by hand (table below).
-- Connectors J201, J301, J321, J401, J431, J1001 (and the other J headers): hand-fit (D-014).
-- DNP bypass strips JP103 / JP104 (CHG_BUS) and JP302 / JP322 / JP431 (BAT_BANK): if one is ever fitted, add a wire link from its bus-side pad to the bus. JP401 is also DNP.
-- Spare BTG7016A (U1201): order 15+.
-- Pack NTC spec, for every pack / wing lead: 10 k +/-1 %, B 3380-3435 +/-1 %.
-- Harness colour tags and the keyed Pi harness: "Harness tags" below and out/HARNESS.md.
+## 2. PCB order form
+| Field | Pick |
+|---|---|
+| Base material | FR-4 |
+| Layers | 6 |
+| Dimensions | 206.05 x 149.8 mm, single board |
+| PCB quantity | 10 (5 assembled, 5 bare spares) |
+| Thickness | 1.6 mm |
+| Mask colour | purple (brand colour); black if purple adds more than 2 days |
+| Silkscreen | white |
+| Surface finish | **ENIG** (HASL is not offered on 6 layers; the board file now says ENIG) |
+| Outer copper | **2 oz** |
+| Inner copper | 0.5 oz (JLC default; the board file assumes it) |
+| Stack-up / impedance control | no requirement, impedance control: no |
+| Via covering | **epoxy filled and capped (POFV)**, see the remark below |
+| Min via hole / diameter | 0.2 mm hole, 0.4 mm pad (the dearer tier; 90 vias are 0.4 / 0.2) |
+| Outline tolerance | regular (+/- 0.2 mm) |
+| Confirm production file | **yes** |
+| Order number on the board | JLC's choice of position, or "remove" (cosmetic) |
+| Electrical test | flying probe, full |
+| Gold fingers, castellated holes, edge plating | no |
 
-### Short bring-up (full steps in out/BRINGUP.md)
-1. Visual check, then check for shorts on every rail and on PV / pack inputs to GND with a meter. No packs, no Pi.
-2. First power-up from a **current-limited bench supply** (e.g. 12-15 V, 100-200 mA limit) on one input. Watch the current; stop at any jump.
-3. Check the rails at their test points (TP list in BRINGUP) against the schematic values, then raise the limit.
-4. Then the charger: check the U101 REGN / DRV_SUP, then enable charging (CE), first with a dummy load / one pack on a limited supply. Check the U105 OVP path (CHG_BUS) and the input-current reading (ACP / ACN).
-5. Thermal check at full charge current (U101, the OVP FETs, the LM74800 / LM74700 paths).
+**Order remark (copy this, by hole size, name no pads):**
+"Epoxy filled and capped (POFV) for ALL holes of 0.20 mm and 0.30 mm on the whole board: 257 x 0.20 mm and 619 x 0.30 mm (613 vias + 6 thermal holes in the U1201 pad). None is a component hole. Do not fill holes of 1.0 mm and larger. Solder mask dams narrower than your limit at U106, U101, U465, U501, U1201 may be opened as windows. If you add assembly rails, join them with mouse bites, not V-cut."
 
----
-Started 10 Dec 2026 with D-089. Adi places the order; nothing here is ordered by the agent.
+124 vias sit in or touch SMD pads, so the board must not be built without POFV.
 
-## Hand-fit parts and loose items (not on the JLC assembly BOM)
+## 3. PCBA order form
+| Field | Pick |
+|---|---|
+| Assembly side | top only |
+| PCBA quantity | 5 |
+| PCBA type | Economic if the form allows it for 6 layers / 2 oz / POFV, otherwise Standard |
+| Edge rails, tooling holes, fiducials | "added by JLCPCB" (24 parts sit under 2.5 mm from the edge; FID1 to FID3 are on the board) |
+| Confirm parts placement | **yes** |
+| Parts JLC proposes to swap | accept none without checking the datasheet |
+| Bake | ask for it: C1403 (C347536), U1201 (C22394341) and U502 (C3687526) are MSL 3 |
 
-| Line | Part | Where to buy | Qty | Notes |
-|---|---|---|---|---|
-| Fuse holder F301 / F321 / F401 / F431 | Keystone 3557-2, low-profile MINI holder, through-hole | DigiKey 36-3557-2-ND (248,790 in stock, $0.99 at 10, 10 Dec). LCSC C352820 / JLC: stock 0, pre-order only | 4 per board + 2 spare | Solder by hand after JLC assembly. Test-fit one 0891 fuse in one holder as soon as they arrive (Keystone says "897 series", Littelfuse calls it 0891: D-089i). |
-| Fuse in each holder | Littelfuse 0891010.NXS, 10 A 58 V low-profile MINI | LCSC C3661987 (loose parts order, not assembly) | 4 per board + 4 spare | Separate BOM line from the holder. Pushed in by hand. |
-| J201, J301, J321, J401, J431, J1001 | as on the schematic (Molex Mini-Fit Jr / Micro-Fit 3.0) | see each part's Sourcing field | per board | Already hand-fit (D-014). |
-| U1201 spares | BTG7016A-1EPW | LCSC / JLC | 15 | D-084 g. |
+### Not placed by JLC
+- **DNP (20 parts, by design):** C132, C133, C134, C136, C1211, D103, D104, JP103, JP104, JP302, JP322, JP401, JP431, R135, R136, R137, R139, R140, R151, R1229. Their pads still get paste; that is harmless.
+- **Hand-fit through-hole parts:** section 5.
+- **Copper only, no part:** test pads TP*, net ties NT301 to NT432, fiducials, mounting holes.
 
-Net ties NT301 to NT432 are copper only: no part, not in the BOM, not in the placement file.
+### Stock (live JLC assembly stock, read 12 Dec 2026; `state/stock/jlc_stock_2026-12-12.tsv`)
+All 146 lines are in stock for 5 boards. Thin lines: R113 ERJ-UP3F2201V (C1870059) **13**, C1403 10TPB150ML (C347536) 51, U1201 BTG7016A (C22394341) 70, D206 (C522700) 152, U502 PAC1954 (C3687526) 466. 121 of the 146 lines are Extended parts (a feeder fee per line). Re-check on the BOM page before paying.
 
-## Harness tags (D-089k, audit B M4)
+## 4. Rotations: check every one of these in JLC's placement preview
+The CPL adds an angle to KiCad's rotation for the footprints whose JLC library part is drawn turned (`scripts/jlc_bom_cpl.py`, from the audit's comparison with JLC's own library footprints). It is a prediction, not JLC's word.
 
-The pack and NTC headers are the same parts, so a plug fits the wrong socket. Every harness end gets a printed tag and a colour band, and the board has the same words in silk beside each header.
-
-| Header | Tag on harness and silk | Colour |
+| Footprint | Parts | Angle added |
 |---|---|---|
-| J301 (pack power) and J101 (NTC) | A1 PACK / A1 NTC | blue |
-| J321 and J102 | A2 PACK / A2 NTC | yellow |
-| J401 and J402 | DOCK R / DOCK R NTC | green |
-| J431 and J432 | DOCK L / DOCK L NTC | white |
+| SOT-23-6 (KiCad) | U302, U303, U322, U323, U405, U406, U435, U436, U1002, D1401 | +270 |
+| TSSOP-10 | U465, U501 | +270 |
+| VSSOP-8 | U106 | +270 |
+| PG-TSDSO-14 | U1201 | +270 |
+| TO-277A | D207, D107 (JLC's origin is also 0.8 to 1.0 mm off along the long axis) | +90 |
+| SOT-23 (KiCad) | D203, D402, D432 | +180 |
+| JST GH headers | J101, J102, J402, J432, J1401, J1402, J1701 (5 / 6 / 7-pin not derived; assumed like the 2-pin) | +180 |
 
-Rule: plug like to like, colour to colour. A swapped NTC lead gates a pack on the wrong temperature and nothing in hardware notices. BRINGUP and FIELD_SERVICE check the tags before power.
+For every polarised or multi-pin part, the pin-1 position to hold against the preview is in `state/CRITIC/2026-12-12_final_bom_cpl_assembly.md`, table E1 (129 parts). Two parts moved since that table: R153 is now at (81.55, 106.34) vertical, C1010 is turned 180 degrees (neither is polarised).
 
-For the PCB session (silk): put the tag text above beside each of the eight headers, at least 1.0 mm text.
+## 5. Hand-fit parts (buy loose, solder after JLC assembly)
+| Ref | Part | Source | Per board | Buy for 5 boards |
+|---|---|---|---|---|
+| F301, F321, F401, F431 | Keystone 3557-2 fuse holder | DigiKey 36-3557-2-ND | 4 | 22 |
+| fuses | Littelfuse 0891010.NXS, 10 A low-profile MINI | LCSC C3661987 | 4 | 28 |
+| J201 | Molex 39-30-1060, Mini-Fit Jr 6-circuit right-angle | DigiKey (no JLC listing) | 1 | 6 |
+| J301, J321 | Molex 39-30-1040, Mini-Fit Jr 4-circuit right-angle | LCSC C293510 | 2 | 12 |
+| J401, J431 | Molex 39-30-1020, Mini-Fit Jr 2-circuit right-angle | LCSC C240832 | 2 | 12 |
+| J1001 | Molex 43045-2001, Micro-Fit 3.0 2x10 right-angle | DigiKey (no JLC listing) | 1 | 6 |
+| J1201 | JST B2PS-VH | LCSC C158007 | 1 | 6 |
+| JP1001 | 2-pin 2.54 mm header PZ254V-11-02P (left open; a jumper cap forces the Pi supply on) | LCSC C492401 | 1 | 6 |
+| U1201 spares | BTG7016A-1EPW | LCSC C22394341 | 0 | 15 (D-084 g) |
 
-## Board build notes (D-090, 10 Dec 2026)
-- (superseded by D-097: 6 layers) Stack-up: 4 layers, 1.6 mm, **2 oz finished outer copper** (F.Cu / B.Cu 0.070 mm in the board file, D-031, TI checklist L3), inner 1 oz / 0.5 oz as the JLC build-up offers; confirm the build-up at order.
-- Vias: two sizes. Power nets 0.85 / 0.3 mm (D-031); signal and GND-stitching vias 0.6 / 0.3 mm (D-090a, JLC drilling rule "Via diameter should be 0.1mm(0.15mm preferred) larger than Via hole size").
-- **Vias in pads (U101 exposed pad, 16 thermal vias): order "via in pad, filled and capped" (JLC Via-in-Pad process / epoxy filled + plated over).** If not taken, at least tent / plug them from the bottom. All other vias: tented (solder mask over vias).
-- **D-093a: order the JLC Via-in-Pad process (resin / epoxy filled + copper capped, POFV) for the whole board.** Vias in SMD pads: U101 exposed pad (16), U101 thermal / EP vias, and 0.4 / 0.2 mm signal and GND vias at pad centres (list: `out/routing/s19/d093_audit.json`). JLC asks: "please leave a note or upload an image along with your design files to explain which vias should be filled" and "specify the plugging diameter in order remarks": remark "Via-in-pad, resin filled and capped: all vias (0.2 and 0.3 mm drill)". **Fee on 4 layers: NOT ON FILE** (JLC pages say only "default for 6-layer and above" / "free" for 6+ layers); read it off the quote before paying, and confirm 4-layer availability. Without POFV the 0.4 / 0.2 in-pad vias wick solder: do not order without it.
-- U101 exposed-pad paste: 12 windowed apertures, 71.8 % coverage (TI guidance about 72 %), not 100 % over the vias (D-090c).
-- Fiducials FID1-FID3: keep their 2.0 mm mask openings clear; no copper or silk added there (D-090).
+- The fuse-holder holes are now 1.8 mm (were 1.6 mm, tight for the 1.62 mm tab diagonal).
+- The seven JST GH headers (J101, J102, J402, J432, J1401, J1402, J1701) are SMT and are now placed by JLC.
+- Pack NTC for every pack and wing lead: 10 k +/- 1 %, B 3380 to 3435 +/- 1 %.
 
-## Session 9 notes (D-097 / D-098, 12 Dec 2026; at that time 25 connections were open, now closed)
-- **Stack-up: 6 layers** (F / In1 GND / In2 sig / In3 sig / In4 GND / B), 1.6 mm. Outer copper 2 oz in the board file. Read the 2 oz option and its price off the 6-layer quote (JLC's page lists 1 / 2 oz for multilayer).
-- **Via-in-pad POFV (resin filled, copper capped): order it for all vias.** On 6+ layers JLC says it is "the default" and resin filling "free". Check the fee on the quote. The board has 0.4 / 0.2 mm vias inside IC courtyards and pads (D-093a / D-098 a), plus 0.45 / 0.2, 0.6 / 0.3 and 0.85 / 0.3 vias.
-- **U101 exposed-pad vias: filled and capped** (same POFV process). Paste stays the 12-window pattern.
-- Fuse holders Keystone 3557-2 (DigiKey 36-3557-2-ND) and fuses Littelfuse 0891010.NXS: hand-fit, see the table above.
-- **15+ spare BTG7016A** (U1201).
-- **Pack NTC spec** (every pack / wing lead): 10 k +/-1 %, B 3380-3435 +/-1 %.
-- Harness colour tags and the keyed Pi harness: see "Harness tags" above and out/HARNESS.md.
-- **Fallback bypass strips JP302 / JP322 / JP401 / JP431 (DNP):** the BAT_BANK side of JP302 / JP322 / JP431 sits on a 0.4 mm path (D-098 e). If you fit one, add a short wire from its BAT_BANK pad to the BAT_BANK bus.
-- **Copper MCP was unavailable in session 9.** The JLC pack will be built with kicad-cli (scripts/fab_pack_cli.sh). That path does not check LCSC stock: check stock on the JLC BOM page before paying.
-- Teardrops: optional GUI step (KiCad PCB editor, Edit > Add Teardrops), then re-run the DRC.
+## 6. DNP bypass strips: add a wire if you ever fit one
+- JP302, JP322, **JP401**, JP431 (pack / dock to BAT_BANK): the BAT_BANK side of each sits on a 0.4 mm track. If you fit one, add a wire from its BAT_BANK pad to the BAT_BANK bus, or the track opens.
+- JP103, JP104 (CHG_BUS): their CHG_BUS side reaches the bus through 0.8 mm inner straps only. Same rule: add a wire.
 
-## Added 12 Dec 2026 (D-099)
-- Via-in-pad, resin filled and copper capped (JLC 6-layer POFV default): besides the D-093 0.4 mm vias, 0.85 / 0.3 power vias sit in the D104 tab (2) and the D107 tab (3). Name them in the order remarks with the others.
-- DNP bypass strips JP103 / JP104: their CHG_BUS side reaches the CHG_BUS bus through 0.8 mm inner straps only. If one is ever fitted, add a wire from the strip's CHG_BUS pad to the CHG_BUS bus (same as JP302 / JP322 / JP431 on BAT_BANK).
-- (Status then: 19 unconnected. Now closed, see the top.)
+## 7. Harness tags
+The pack and NTC headers are the same parts, so a plug fits the wrong socket. Every harness end gets a printed tag and a colour band. The silk beside each header carries the tag text (the colour is on the harness only).
+
+| Header | Silk text | Harness tag | Colour band |
+|---|---|---|---|
+| J301 (pack A1 power) | A1 PACK | A1 PACK | blue |
+| J101 (pack A1 NTC) | A1 NTC | A1 NTC | blue |
+| J321 (pack A2 power) | A2 PACK | A2 PACK | yellow |
+| J102 (pack A2 NTC) | A2 NTC (vertical, right of the header) | A2 NTC | yellow |
+| J401 (dock R power) | DOCK R | DOCK R | green |
+| J402 (dock R NTC) | DR NTC | DOCK R NTC | green |
+| J431 (dock L power) | DOCK L | DOCK L | white |
+| J432 (dock L NTC) | DL NTC | DOCK L NTC | white |
+
+Rule: plug like to like, colour to colour. A swapped NTC lead gates a pack on the wrong temperature and nothing in hardware notices. `out/HARNESS.md` has not been written yet; the harness pinouts are in `state/datasheets/connectors.md` and BRINGUP.
+
+## 8. Questions JLC may ask, with the answer
+1. "Which holes do we fill?" Every 0.20 and 0.30 mm hole, including the six in the U1201 pad.
+2. "Mask bridge too narrow at U106 / U101 / U465 / U501 / U1201 on 2 oz: open as a window?" Yes.
+3. "Track / space 0.15 mm on 2 oz?" The board is at 0.15 / 0.15 mm, JLC's stated 2 oz multilayer limit. One JLC article says 0.16 mm; if they object, ask them to accept 0.15 mm in writing before paying.
+4. "Edge rails: V-cut?" No, mouse bites.
+5. "Paste on pads with no part" (the 20 DNP parts): intended.
+6. "J1001 ring 0.24 mm, under your 2 oz PTH row of 0.254 mm": accept.
+
+## 9. Short bring-up (full steps in `out/BRINGUP.md`)
+1. Visual check, then a meter check for shorts on every rail and on the PV / pack inputs to GND. No packs, no Pi.
+2. First power-up from a current-limited bench supply (12 to 15 V, 100 to 200 mA) on one input. Watch the current; stop at any jump.
+3. Check the rails at their test points against the schematic values, then raise the limit.
+4. Charger: check U101 REGN / DRV_SUP, then enable charging (JP102 is fitted, so CE is enabled by the pull-down), first with a dummy load or one pack on a limited supply. Check the U105 OVP path and the input-current reading.
+5. Thermal check at full charge current: U101, the OVP FETs, the LM74800 / LM74700 paths, the Q108 source vias, and U1001 at full Pi load.

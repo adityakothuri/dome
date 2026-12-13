@@ -563,3 +563,12 @@ Carried by reference (round 2): L9 = item 1, L10 = item 2, L11 = item 3, M6 = it
 - **NOTE, LOW, U302.4 cathode sense:** now through In3 0.4 mm from a via in the Q305 drain tab (was F.Cu 0.4 mm from the drain-tab corner). Same Kelvin intent.
 - **NOTE, MEDIUM (order item):** new in-pad 0.85 / 0.3 vias that need resin fill + cap (POFV): R182.2 (the via is 0.85, wider than the 0.8 mm pad, so the copper overhangs the pad edge by 0.025 mm under the mask), U302.4, Q305.5 drain tab, and the 0.4 / 0.2 vias in U105.11 and C147.1. In ORDER_NOTES.
 - **NOTE, LOW:** 9 hole_to_hole warnings (different nets, 0.415-0.499 mm against the 0.5 mm project rule; small signal vias). Pre-existing; for Adi's audit (D-101f).
+
+## Updates 12 Dec 2026 (D-102, fixes after the final audit)
+- **CLOSED (audit B1, B2, B3, M1, M2, M4, M5, M6):** BOM / CPL complete and gated; U101 paste inside the pad; copper clearance 0.15 mm and PV clearances in force; U1001 input rework; CHG_LINK strap; connectors sourced; ORDER_NOTES rewritten; R153 moved.
+- **CORRECTION:** the "CLOSED" entries for the pack A1, dock R and Q438 power paths (D-099) and "d099 0 splits" were not true: that check could not fail. Measured now with `scripts/d102_power_paths.py`.
+- **OPEN, MEDIUM, accepted necks (D-102 e):** PK_A1 0.40 mm, PK_A2 0.55, P1_PK 0.55, P2_PK 0.40, CHG_SW1 0.50, PI_SW 0.40 against the 0.8 mm floor. Short necks; computed about 0.1 W each at 12.6 A. Bench: thermal camera on the four pack fan-outs and Q101 at full current.
+- **OPEN, MEDIUM, CPL rotations (audit M3):** offsets for 26 parts are derived from JLC's library footprints, not confirmed. Check every row in JLC's placement preview (ORDER_NOTES section 4).
+- **OPEN, LOW, U1001:** SW pin copper still necks to 0.47 mm at pin 6; AGND has no via of its own. Bench: U1001 case temperature at a 5 A Pi load.
+- **OPEN, LOW, 2 oz spacing:** tracks and pours are at 0.15 mm, JLC's stated limit; one JLC article says 0.16 mm.
+- **NOTE:** new in-pad 0.85 / 0.3 vias (POFV): C1010.2, and two at the Q108 source pads. The order remark is by hole size, so no pad list is needed.

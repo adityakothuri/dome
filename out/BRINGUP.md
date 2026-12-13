@@ -3,7 +3,7 @@
 These are the notes on file so far; `state/PLAN.md` 'Bring-up notes (day one)' and 'Bench tests owed' are the fuller lists.
 
 ## PV input (B02)
-- **TP202 is PV- (PV_NEG, the drain of Q201), NOT ground.** Silkscreen beside it: 'PV-, NOT GND' (D-066). A scope or meter ground clipped to TP202
+- **TP202 is PV- (PV_NEG, the drain of Q201), NOT ground.** There is NO silk text beside it (the 12 Dec audit found the 'PV-, NOT GND' text of D-066 was never placed): mark the pad by hand before bring-up. A scope or meter ground clipped to TP202
   shorts Q201 and removes the reverse-polarity protection; with a supply on J201 it can also take the supply's current through the scope ground. Clip
   probe grounds to a GND test point only. Measure PV- with a differential probe or a floating meter.
 - TP201 = PV+ after F201. TP201 to GND reads the string voltage only while Q201 is on (string above about 2 V).

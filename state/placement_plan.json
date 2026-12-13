@@ -2990,7 +2990,7 @@
    "ref": "C1010",
    "x": 30.894,
    "y": 127.41,
-   "rot": 0,
+   "rot": 180,
    "side": "top",
    "block": "pi",
    "reason": "floorplan V18 r37b / layout V19, block pi (b10_pi_a_v8): 0.1 uF directly across VIN (pin 8, NE) and PGND (pin 9, N middle): closes the input loop at the pins (Figure 7-18 CHF; layout item 4)",
@@ -3006,7 +3006,23 @@
    ],
    "origin_from": "pads",
    "pad_fit_residual_mm": 0.0,
-   "moves": []
+   "moves": [
+    {
+     "decision": "D-102",
+     "date": "2026-12-12",
+     "from": [
+      30.894,
+      127.41,
+      0
+     ],
+     "to": [
+      30.894,
+      127.41,
+      180
+     ],
+     "why": "audit M1: turned 180 degrees so the VBAT_SYS pad sits at U1001 pin 8 (VIN) and the GND pad at pin 9 (PGND)"
+    }
+   ]
   },
   {
    "ref": "C1011",
@@ -10558,6 +10574,34 @@
    "origin_from": "pads, rotation from the pad fit",
    "pad_fit_residual_mm": 0.0,
    "moves": []
+  },
+  {
+   "ref": "R153",
+   "x": 81.55,
+   "y": 106.3448,
+   "rot": 90,
+   "side": "top",
+   "block": "charger_ts_a2",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "dnp": false,
+   "reason": "D-089 c part (A2 NTC return limiter, J102.2 to GND; was placed at 90.87, 108.71 outside this plan). D-102: moved left of J102, between the J321 and J102 courtyards, vertical, so no part sits under the J301 or J321 Mini-Fit plug; the F.Cu PI_3V3 track (y 106.3448) passes between its pads",
+   "moves": [
+    {
+     "decision": "D-102",
+     "date": "2026-12-12",
+     "from": [
+      90.87,
+      108.71,
+      0
+     ],
+     "to": [
+      81.55,
+      106.3448,
+      90
+     ],
+     "why": "audit M6: under the corner of the J301 plug (0.26 mm body overlap, plug stand-off 0.40 mm, part 0.45 +/- 0.10 mm high)"
+    }
+   ]
   }
  ]
 }
