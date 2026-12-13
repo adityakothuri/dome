@@ -1,0 +1,923 @@
+[
+ {
+  "name": "pv_01_header_to_fuse",
+  "net": "PV_CONN_P",
+  "from": [
+   "J201.3"
+  ],
+  "to": [
+   "F201.1"
+  ],
+  "amps": 7.3,
+  "note": "PV header to the PV fuse",
+  "grid_mm": 0.1,
+  "nodes": 25438,
+  "vias": 10,
+  "R_mohm": 1.789,
+  "drop_mV": 13.06,
+  "loss_W": 0.0953,
+  "loss_W_85C": 0.1191,
+  "Jmax_A_mm2": 71.3,
+  "Jmax_layer": "B.Cu",
+  "Jmax_at": [
+   220.85,
+   134.9
+  ],
+  "loss_in_2mm_circle_mW": 3.2,
+  "loss_share_by_layer": {
+   "F.Cu": 0.068,
+   "B.Cu": 0.932
+  },
+  "picture": "pv_01_header_to_fuse_BCu.png"
+ },
+ {
+  "name": "pv_02_fuse_to_sense",
+  "net": "PV_POS",
+  "from": [
+   "F201.2"
+  ],
+  "to": [
+   "R101.1"
+  ],
+  "amps": 7.3,
+  "note": "PV fuse to the input sense resistor",
+  "grid_mm": 0.1,
+  "nodes": 63702,
+  "vias": 25,
+  "R_mohm": 10.444,
+  "drop_mV": 76.24,
+  "loss_W": 0.5566,
+  "loss_W_85C": 0.6957,
+  "Jmax_A_mm2": 138.3,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   203.6,
+   52.7
+  ],
+  "loss_in_2mm_circle_mW": 11.4,
+  "loss_share_by_layer": {
+   "F.Cu": 0.841,
+   "B.Cu": 0.159
+  },
+  "picture": "pv_02_fuse_to_sense_FCu.png"
+ },
+ {
+  "name": "chg_03_sense_to_Q101",
+  "net": "CHG_VIN",
+  "from": [
+   "R101.2"
+  ],
+  "to": [
+   "Q101.5,6,7,8"
+  ],
+  "amps": 7.3,
+  "note": "input sense resistor to the buck high-side FET",
+  "grid_mm": 0.1,
+  "nodes": 19234,
+  "vias": 2,
+  "R_mohm": 0.341,
+  "drop_mV": 2.49,
+  "loss_W": 0.0181,
+  "loss_W_85C": 0.0227,
+  "Jmax_A_mm2": 110.5,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   194.23,
+   55.42
+  ],
+  "loss_in_2mm_circle_mW": 2.6,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "chg_03_sense_to_Q101_FCu.png"
+ },
+ {
+  "name": "chg_04_Q101_to_L101",
+  "net": "CHG_SW1",
+  "from": [
+   "Q101.1,2,3"
+  ],
+  "to": [
+   "L101.1"
+  ],
+  "amps": 7.3,
+  "note": "switch node 1: Q101 source to the inductor (the 0.5 mm band)",
+  "grid_mm": 0.1,
+  "nodes": 14161,
+  "vias": 2,
+  "R_mohm": 1.345,
+  "drop_mV": 9.82,
+  "loss_W": 0.0717,
+  "loss_W_85C": 0.0896,
+  "Jmax_A_mm2": 243.3,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   188.8,
+   49.9
+  ],
+  "loss_in_2mm_circle_mW": 30.4,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "chg_04_Q101_to_L101_FCu.png"
+ },
+ {
+  "name": "chg_05_L101_to_Q104",
+  "net": "CHG_SW2",
+  "from": [
+   "L101.2"
+  ],
+  "to": [
+   "Q104.1,2,3"
+  ],
+  "amps": 7.64,
+  "note": "switch node 2: inductor to the boost high-side FET",
+  "grid_mm": 0.1,
+  "nodes": 12636,
+  "vias": 4,
+  "R_mohm": 0.857,
+  "drop_mV": 6.55,
+  "loss_W": 0.05,
+  "loss_W_85C": 0.0625,
+  "Jmax_A_mm2": 111.3,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   162.21,
+   50.76
+  ],
+  "loss_in_2mm_circle_mW": 7.8,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "chg_05_L101_to_Q104_FCu.png"
+ },
+ {
+  "name": "chg_06_Q104_to_sense",
+  "net": "CHG_OUT",
+  "from": [
+   "Q104.5,6,7,8"
+  ],
+  "to": [
+   "R102.1"
+  ],
+  "amps": 7.64,
+  "note": "charger output to the output sense resistor",
+  "grid_mm": 0.1,
+  "nodes": 18557,
+  "vias": 6,
+  "R_mohm": 0.26,
+  "drop_mV": 1.99,
+  "loss_W": 0.0152,
+  "loss_W_85C": 0.019,
+  "Jmax_A_mm2": 99.9,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   149.36,
+   53.49
+  ],
+  "loss_in_2mm_circle_mW": 1.7,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0,
+   "In2.Cu": 0.0,
+   "In3.Cu": 0.0
+  },
+  "picture": "chg_06_Q104_to_sense_FCu.png"
+ },
+ {
+  "name": "chg_07_sense_to_link",
+  "net": "CHG_BAT",
+  "from": [
+   "R102.2"
+  ],
+  "to": [
+   "JP101.1"
+  ],
+  "amps": 7.64,
+  "note": "output sense resistor to the link JP101",
+  "grid_mm": 0.1,
+  "nodes": 17404,
+  "vias": 3,
+  "R_mohm": 2.633,
+  "drop_mV": 20.12,
+  "loss_W": 0.1537,
+  "loss_W_85C": 0.1921,
+  "Jmax_A_mm2": 125.1,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   144.86,
+   57.29
+  ],
+  "loss_in_2mm_circle_mW": 9.4,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "chg_07_sense_to_link_FCu.png"
+ },
+ {
+  "name": "chg_08_link_to_Q108",
+  "net": "CHG_LINK",
+  "from": [
+   "JP101.2"
+  ],
+  "to": [
+   "Q108.1,2,3"
+  ],
+  "amps": 7.64,
+  "note": "link to the over-voltage FET (reworked: B.Cu strap + 2 vias)",
+  "grid_mm": 0.1,
+  "nodes": 44784,
+  "vias": 30,
+  "R_mohm": 2.261,
+  "drop_mV": 17.27,
+  "loss_W": 0.132,
+  "loss_W_85C": 0.1649,
+  "Jmax_A_mm2": 100.2,
+  "Jmax_layer": "B.Cu",
+  "Jmax_at": [
+   134.71,
+   53.56
+  ],
+  "loss_in_2mm_circle_mW": 6.1,
+  "loss_share_by_layer": {
+   "F.Cu": 0.205,
+   "In1.Cu": 0.0,
+   "In2.Cu": 0.0,
+   "In3.Cu": 0.0,
+   "In4.Cu": 0.0,
+   "B.Cu": 0.794
+  },
+  "picture": "chg_08_link_to_Q108_BCu.png"
+ },
+ {
+  "name": "chg_09_Q108_to_Q109",
+  "net": "CHG_OVP_MID",
+  "from": [
+   "Q108.5,6,7,8"
+  ],
+  "to": [
+   "Q109.5,6,7,8"
+  ],
+  "amps": 7.64,
+  "note": "between the two over-voltage FETs",
+  "grid_mm": 0.1,
+  "nodes": 10352,
+  "vias": 4,
+  "R_mohm": 0.03,
+  "drop_mV": 0.23,
+  "loss_W": 0.0017,
+  "loss_W_85C": 0.0022,
+  "Jmax_A_mm2": 17.1,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   131.98,
+   59.25
+  ],
+  "loss_in_2mm_circle_mW": 0.6,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "chg_09_Q108_to_Q109_FCu.png"
+ },
+ {
+  "name": "chg_10_bus_to_A1_shunt",
+  "net": "CHG_BUS",
+  "from": [
+   "Q109.1,2,3"
+  ],
+  "to": [
+   "R317.1"
+  ],
+  "amps": 7.64,
+  "note": "charge bus to the pack A1 charge shunt (whole charge current into one pack)",
+  "grid_mm": 0.1,
+  "nodes": 151889,
+  "vias": 53,
+  "R_mohm": 1.316,
+  "drop_mV": 10.06,
+  "loss_W": 0.0768,
+  "loss_W_85C": 0.096,
+  "Jmax_A_mm2": 54.6,
+  "Jmax_layer": "B.Cu",
+  "Jmax_at": [
+   101.73,
+   63.98
+  ],
+  "loss_in_2mm_circle_mW": 1.7,
+  "loss_share_by_layer": {
+   "F.Cu": 0.22,
+   "In3.Cu": 0.0,
+   "B.Cu": 0.78
+  },
+  "picture": "chg_10_bus_to_A1_shunt_BCu.png"
+ },
+ {
+  "name": "chg_11_bus_to_dockL_shunt",
+  "net": "CHG_BUS",
+  "from": [
+   "Q109.1,2,3"
+  ],
+  "to": [
+   "R453.1"
+  ],
+  "amps": 7.64,
+  "note": "charge bus to the dock L charge shunt (longest run)",
+  "grid_mm": 0.1,
+  "nodes": 151889,
+  "vias": 53,
+  "R_mohm": 2.503,
+  "drop_mV": 19.12,
+  "loss_W": 0.1461,
+  "loss_W_85C": 0.1826,
+  "Jmax_A_mm2": 74.4,
+  "Jmax_layer": "B.Cu",
+  "Jmax_at": [
+   58.33,
+   63.98
+  ],
+  "loss_in_2mm_circle_mW": 3.2,
+  "loss_share_by_layer": {
+   "F.Cu": 0.106,
+   "In1.Cu": 0.0,
+   "In2.Cu": 0.0,
+   "In3.Cu": 0.0,
+   "In4.Cu": 0.0,
+   "B.Cu": 0.892
+  },
+  "picture": "chg_11_bus_to_dockL_shunt_BCu.png"
+ },
+ {
+  "name": "a1_12_shunt_to_Q307",
+  "net": "A1_CHG_IN",
+  "from": [
+   "R317.2"
+  ],
+  "to": [
+   "Q307.1,2,3"
+  ],
+  "amps": 7.64,
+  "note": "pack A1 charge shunt to its charge FET",
+  "grid_mm": 0.1,
+  "nodes": 4756,
+  "vias": 2,
+  "R_mohm": 1.123,
+  "drop_mV": 8.58,
+  "loss_W": 0.0655,
+  "loss_W_85C": 0.0819,
+  "Jmax_A_mm2": 113.7,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   100.29,
+   48.04
+  ],
+  "loss_in_2mm_circle_mW": 10.3,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "a1_12_shunt_to_Q307_FCu.png"
+ },
+ {
+  "name": "a1_13_Q307_to_Q308",
+  "net": "A1_DC_MID",
+  "from": [
+   "Q307.5"
+  ],
+  "to": [
+   "Q308.5"
+  ],
+  "amps": 7.64,
+  "note": "pack A1 charge path mid node",
+  "grid_mm": 0.1,
+  "nodes": 8328,
+  "vias": 2,
+  "R_mohm": 0.247,
+  "drop_mV": 1.89,
+  "loss_W": 0.0144,
+  "loss_W_85C": 0.018,
+  "Jmax_A_mm2": 91.8,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   97.18,
+   43.74
+  ],
+  "loss_in_2mm_circle_mW": 5.0,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "a1_13_Q307_to_Q308_FCu.png"
+ },
+ {
+  "name": "a1_14_charge_Q308_to_fuse",
+  "net": "PK_A1",
+  "from": [
+   "Q308.1,2,3"
+  ],
+  "to": [
+   "F301.2"
+  ],
+  "amps": 7.64,
+  "note": "pack A1 node, charging: Q308 to the fuse",
+  "grid_mm": 0.1,
+  "nodes": 53520,
+  "vias": 24,
+  "R_mohm": 5.081,
+  "drop_mV": 38.82,
+  "loss_W": 0.2966,
+  "loss_W_85C": 0.3708,
+  "Jmax_A_mm2": 257.7,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   91.14,
+   50.26
+  ],
+  "loss_in_2mm_circle_mW": 32.2,
+  "loss_share_by_layer": {
+   "F.Cu": 0.985,
+   "In1.Cu": 0.0,
+   "In2.Cu": 0.015,
+   "In3.Cu": 0.0,
+   "In4.Cu": 0.0,
+   "B.Cu": 0.0
+  },
+  "picture": "a1_14_charge_Q308_to_fuse_FCu.png"
+ },
+ {
+  "name": "a1_15_discharge_fuse_to_diodes",
+  "net": "PK_A1",
+  "from": [
+   "F301.2"
+  ],
+  "to": [
+   "Q305.1,2,3",
+   "Q306.1,2,3"
+  ],
+  "amps": 10.0,
+  "note": "pack A1 node, discharging at the fuse rating: fuse to the two ideal-diode FETs",
+  "grid_mm": 0.1,
+  "nodes": 53521,
+  "vias": 24,
+  "R_mohm": 5.428,
+  "drop_mV": 54.28,
+  "loss_W": 0.5428,
+  "loss_W_85C": 0.6786,
+  "Jmax_A_mm2": 329.9,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   91.14,
+   50.26
+  ],
+  "loss_in_2mm_circle_mW": 52.7,
+  "loss_share_by_layer": {
+   "F.Cu": 0.978,
+   "In1.Cu": 0.0,
+   "In2.Cu": 0.021,
+   "In3.Cu": 0.0,
+   "In4.Cu": 0.0,
+   "B.Cu": 0.001
+  },
+  "picture": "a1_15_discharge_fuse_to_diodes_FCu.png"
+ },
+ {
+  "name": "a1_16_fuse_to_header",
+  "net": "BATA1_P",
+  "from": [
+   "F301.1"
+  ],
+  "to": [
+   "J301.3"
+  ],
+  "amps": 10.0,
+  "note": "pack A1 fuse to its header",
+  "grid_mm": 0.1,
+  "nodes": 15865,
+  "vias": 3,
+  "R_mohm": 0.112,
+  "drop_mV": 1.12,
+  "loss_W": 0.0112,
+  "loss_W_85C": 0.014,
+  "Jmax_A_mm2": 40.9,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   98.55,
+   85.1
+  ],
+  "loss_in_2mm_circle_mW": 3.9,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "a1_16_fuse_to_header_FCu.png"
+ },
+ {
+  "name": "a2_17_discharge_fuse_to_diodes",
+  "net": "PK_A2",
+  "from": [
+   "F321.2"
+  ],
+  "to": [
+   "Q325.1,2,3",
+   "Q326.1,2,3"
+  ],
+  "amps": 10.0,
+  "note": "pack A2 node, discharging at the fuse rating",
+  "grid_mm": 0.1,
+  "nodes": 38914,
+  "vias": 2,
+  "R_mohm": 4.211,
+  "drop_mV": 42.11,
+  "loss_W": 0.4211,
+  "loss_W_85C": 0.5264,
+  "Jmax_A_mm2": 354.0,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   70.58,
+   50.0
+  ],
+  "loss_in_2mm_circle_mW": 65.9,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "a2_17_discharge_fuse_to_diodes_FCu.png"
+ },
+ {
+  "name": "p1_18_discharge_fuse_to_diodes",
+  "net": "P1_PK",
+  "from": [
+   "F401.2"
+  ],
+  "to": [
+   "Q403.1,2,3",
+   "Q404.1,2,3"
+  ],
+  "amps": 10.0,
+  "note": "dock R node, discharging at the fuse rating",
+  "grid_mm": 0.1,
+  "nodes": 32919,
+  "vias": 4,
+  "R_mohm": 4.291,
+  "drop_mV": 42.91,
+  "loss_W": 0.4291,
+  "loss_W_85C": 0.5364,
+  "Jmax_A_mm2": 290.8,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   115.65,
+   42.0
+  ],
+  "loss_in_2mm_circle_mW": 55.6,
+  "loss_share_by_layer": {
+   "F.Cu": 0.954,
+   "In2.Cu": 0.046
+  },
+  "picture": "p1_18_discharge_fuse_to_diodes_FCu.png"
+ },
+ {
+  "name": "p2_19_discharge_fuse_to_diodes",
+  "net": "P2_PK",
+  "from": [
+   "F431.2"
+  ],
+  "to": [
+   "Q433.1,2,3",
+   "Q434.1,2,3"
+  ],
+  "amps": 10.0,
+  "note": "dock L node, discharging at the fuse rating",
+  "grid_mm": 0.1,
+  "nodes": 39332,
+  "vias": 4,
+  "R_mohm": 6.274,
+  "drop_mV": 62.74,
+  "loss_W": 0.6274,
+  "loss_W_85C": 0.7842,
+  "Jmax_A_mm2": 435.1,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   48.98,
+   59.84
+  ],
+  "loss_in_2mm_circle_mW": 76.4,
+  "loss_share_by_layer": {
+   "F.Cu": 0.968,
+   "In2.Cu": 0.032
+  },
+  "picture": "p2_19_discharge_fuse_to_diodes_FCu.png"
+ },
+ {
+  "name": "bank_20_A1_to_bus_shunt",
+  "net": "BAT_BANK",
+  "from": [
+   "Q305.5",
+   "Q306.5"
+  ],
+  "to": [
+   "R501.1"
+  ],
+  "amps": 9.0,
+  "note": "bank bus: pack A1 diodes to the bus shunt (one pack carries the whole 9 A load)",
+  "grid_mm": 0.1,
+  "nodes": 134664,
+  "vias": 75,
+  "R_mohm": 0.653,
+  "drop_mV": 5.88,
+  "loss_W": 0.0529,
+  "loss_W_85C": 0.0662,
+  "Jmax_A_mm2": 93.7,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   93.77,
+   35.2
+  ],
+  "loss_in_2mm_circle_mW": 7.2,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "bank_20_A1_to_bus_shunt_FCu.png"
+ },
+ {
+  "name": "bank_21_dockL_to_bus_shunt",
+  "net": "BAT_BANK",
+  "from": [
+   "Q433.5",
+   "Q434.5"
+  ],
+  "to": [
+   "R501.1"
+  ],
+  "amps": 9.0,
+  "note": "bank bus: dock L diodes to the bus shunt (longest run)",
+  "grid_mm": 0.1,
+  "nodes": 134664,
+  "vias": 75,
+  "R_mohm": 3.409,
+  "drop_mV": 30.68,
+  "loss_W": 0.2761,
+  "loss_W_85C": 0.3451,
+  "Jmax_A_mm2": 152.5,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   60.87,
+   38.11
+  ],
+  "loss_in_2mm_circle_mW": 13.9,
+  "loss_share_by_layer": {
+   "F.Cu": 0.989,
+   "B.Cu": 0.011
+  },
+  "picture": "bank_21_dockL_to_bus_shunt_FCu.png"
+ },
+ {
+  "name": "sys_22_shunt_to_pi_buck",
+  "net": "VBAT_SYS",
+  "from": [
+   "R501.2"
+  ],
+  "to": [
+   "U1001.8"
+  ],
+  "amps": 3.2,
+  "note": "system rail to the Pi buck input pin (reworked)",
+  "grid_mm": 0.1,
+  "nodes": 106227,
+  "vias": 29,
+  "R_mohm": 18.593,
+  "drop_mV": 59.5,
+  "loss_W": 0.1904,
+  "loss_W_85C": 0.238,
+  "Jmax_A_mm2": 69.1,
+  "Jmax_layer": "B.Cu",
+  "Jmax_at": [
+   32.05,
+   124.98
+  ],
+  "loss_in_2mm_circle_mW": 2.7,
+  "loss_share_by_layer": {
+   "F.Cu": 0.457,
+   "In1.Cu": 0.0,
+   "In2.Cu": 0.0,
+   "In3.Cu": 0.0,
+   "In4.Cu": 0.0,
+   "B.Cu": 0.543
+  },
+  "picture": "sys_22_shunt_to_pi_buck_BCu.png"
+ },
+ {
+  "name": "sys_23_shunt_to_starlink_switch",
+  "net": "VBAT_SYS",
+  "from": [
+   "R501.2"
+  ],
+  "to": [
+   "U1201.15"
+  ],
+  "amps": 6.0,
+  "note": "system rail to the Starlink switch",
+  "grid_mm": 0.1,
+  "nodes": 106227,
+  "vias": 29,
+  "R_mohm": 7.718,
+  "drop_mV": 46.31,
+  "loss_W": 0.2778,
+  "loss_W_85C": 0.3473,
+  "Jmax_A_mm2": 115.9,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   106.55,
+   65.08
+  ],
+  "loss_in_2mm_circle_mW": 16.1,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "sys_23_shunt_to_starlink_switch_FCu.png"
+ },
+ {
+  "name": "pi_24_sw_to_inductor",
+  "net": "PI_SW",
+  "from": [
+   "U1001.6"
+  ],
+  "to": [
+   "L1001.1"
+  ],
+  "amps": 5.0,
+  "note": "Pi buck switch pin to its inductor",
+  "grid_mm": 0.1,
+  "nodes": 4065,
+  "vias": 0,
+  "R_mohm": 1.655,
+  "drop_mV": 8.27,
+  "loss_W": 0.0414,
+  "loss_W_85C": 0.0517,
+  "Jmax_A_mm2": 178.6,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   31.46,
+   131.07
+  ],
+  "loss_in_2mm_circle_mW": 13.2,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "pi_24_sw_to_inductor_FCu.png"
+ },
+ {
+  "name": "pi_25_inductor_to_link",
+  "net": "PI_5V_BUCK",
+  "from": [
+   "L1001.2"
+  ],
+  "to": [
+   "JP1002.1"
+  ],
+  "amps": 5.0,
+  "note": "Pi buck output to the link JP1002",
+  "grid_mm": 0.1,
+  "nodes": 13545,
+  "vias": 2,
+  "R_mohm": 1.596,
+  "drop_mV": 7.98,
+  "loss_W": 0.0399,
+  "loss_W_85C": 0.0499,
+  "Jmax_A_mm2": 88.4,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   33.71,
+   146.25
+  ],
+  "loss_in_2mm_circle_mW": 5.0,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "pi_25_inductor_to_link_FCu.png"
+ },
+ {
+  "name": "pi_26_link_to_Q1001",
+  "net": "PI_5V_ANODE",
+  "from": [
+   "JP1002.2"
+  ],
+  "to": [
+   "Q1001.1,2,3"
+  ],
+  "amps": 5.0,
+  "note": "link to the Pi OR-ing FET",
+  "grid_mm": 0.1,
+  "nodes": 3871,
+  "vias": 0,
+  "R_mohm": 0.131,
+  "drop_mV": 0.65,
+  "loss_W": 0.0033,
+  "loss_W_85C": 0.0041,
+  "Jmax_A_mm2": 52.0,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   29.54,
+   145.49
+  ],
+  "loss_in_2mm_circle_mW": 1.8,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "pi_26_link_to_Q1001_FCu.png"
+ },
+ {
+  "name": "pi_27_Q1001_to_header",
+  "net": "+5V_PI",
+  "from": [
+   "Q1001.5,6,7,8"
+  ],
+  "to": [
+   "J1001.10",
+   "J1001.20"
+  ],
+  "amps": 5.0,
+  "note": "5 V to the two Pi header pins",
+  "grid_mm": 0.1,
+  "nodes": 48509,
+  "vias": 31,
+  "R_mohm": 1.255,
+  "drop_mV": 6.27,
+  "loss_W": 0.0314,
+  "loss_W_85C": 0.0392,
+  "Jmax_A_mm2": 43.0,
+  "Jmax_layer": "B.Cu",
+  "Jmax_at": [
+   45.27,
+   158.13
+  ],
+  "loss_in_2mm_circle_mW": 2.2,
+  "loss_share_by_layer": {
+   "F.Cu": 0.117,
+   "In1.Cu": 0.0,
+   "In2.Cu": 0.0,
+   "In3.Cu": 0.0,
+   "In4.Cu": 0.0,
+   "B.Cu": 0.882
+  },
+  "picture": "pi_27_Q1001_to_header_BCu.png"
+ },
+ {
+  "name": "sl_28_switch_to_link",
+  "net": "SL_VIN",
+  "from": [
+   "U1201.8,9,10,12,13,14"
+  ],
+  "to": [
+   "JP1201.1"
+  ],
+  "amps": 6.0,
+  "note": "Starlink switch output to the link JP1201",
+  "grid_mm": 0.1,
+  "nodes": 19362,
+  "vias": 11,
+  "R_mohm": 1.131,
+  "drop_mV": 6.79,
+  "loss_W": 0.0407,
+  "loss_W_85C": 0.0509,
+  "Jmax_A_mm2": 69.3,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   123.49,
+   88.05
+  ],
+  "loss_in_2mm_circle_mW": 2.9,
+  "loss_share_by_layer": {
+   "F.Cu": 0.998,
+   "In1.Cu": 0.0,
+   "In2.Cu": 0.0,
+   "In3.Cu": 0.0,
+   "In4.Cu": 0.0,
+   "B.Cu": 0.002
+  },
+  "picture": "sl_28_switch_to_link_FCu.png"
+ },
+ {
+  "name": "sl_29_link_to_header",
+  "net": "SL_OUT",
+  "from": [
+   "JP1201.2"
+  ],
+  "to": [
+   "J1201.2"
+  ],
+  "amps": 6.0,
+  "note": "link to the Starlink header",
+  "grid_mm": 0.1,
+  "nodes": 9423,
+  "vias": 1,
+  "R_mohm": 0.267,
+  "drop_mV": 1.6,
+  "loss_W": 0.0096,
+  "loss_W_85C": 0.012,
+  "Jmax_A_mm2": 73.3,
+  "Jmax_layer": "F.Cu",
+  "Jmax_at": [
+   120.2,
+   89.21
+  ],
+  "loss_in_2mm_circle_mW": 5.3,
+  "loss_share_by_layer": {
+   "F.Cu": 1.0
+  },
+  "picture": "sl_29_link_to_header_FCu.png"
+ }
+]
