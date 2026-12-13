@@ -95,7 +95,7 @@ Not in JLC's stock, so not in the BOM:
 | fuses | Littelfuse 0891010.NXS, 10 A low-profile MINI (push-in, no tools) | LCSC C3661987 | 4 | 28 |
 | U1201 spares | BTG7016A-1EPW | LCSC C22394341 | 0 | 15 (D-084 g) |
 
-Either JLC buys the first three lines through Global Sourcing (9 to 15 days before assembly can start) and fits them, or they are soldered after delivery (six large through-hole parts).
+**Decided (Adi, 12 Dec):** order now; buy the first three lines from DigiKey with the boards; a helper solders these six large through-hole parts when the boards arrive (about 15 minutes). JLC Global Sourcing was not taken because it adds 9 to 15 days and puts the Jan 4 deployment at risk.
 
 - The fuse-holder holes are 1.8 mm.
 - Cables: `out/HARNESS.md` (every plug, terminal, cavity and tag).

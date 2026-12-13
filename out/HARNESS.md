@@ -2,7 +2,7 @@
 
 Goal: no soldering and no crimping by you. JLC solders the board-side sockets; every cable arrives with its plug already on; you plug in and push the fuses into their holders.
 
-Board-side sockets fitted by JLC in the PCBA order: J301, J321, J401, J431, J1201, JP1001 and the seven JST GH headers. Not in JLC's stock, so not fitted yet: the PV socket J201, the Pi socket J1001 and the four fuse holders F301, F321, F401, F431 (see "Still open" at the end).
+Board-side sockets fitted by JLC in the PCBA order: J301, J321, J401, J431, J1201, JP1001 and the seven JST GH headers. Not in JLC's stock: the PV socket J201, the Pi socket J1001 and the four fuse holders F301, F321, F401, F431, soldered by a helper after delivery (see "Still open" at the end).
 
 Pin numbers below come from the board netlist; housing and terminal part numbers come from the maker drawings in `refs/datasheets/` (Molex SD-5557-003, SD-43025, JST VH, JST GH).
 
@@ -75,5 +75,5 @@ Push a Littelfuse 0891010.NXS (10 A low-profile MINI) into each of F301, F321, F
 2. Every cable end carries its printed tag and colour band; the board silk carries the same words. Plug like to like.
 
 ## Still open
-- **J201 (PV), J1001 (Pi) and the four fuse holders are not in JLC's stock.** Either JLC buys them through its Global Sourcing service (Digi-Key / Mouser, 9 to 15 days before assembly can start), or someone solders them after delivery: six large through-hole parts, about 15 minutes with an iron.
+- **J201 (PV), J1001 (Pi) and the four fuse holders are not in JLC's stock.** Decided: bought from DigiKey with the boards and soldered by a helper when the boards arrive (six large through-hole parts, about 15 minutes).
 - Lengths: measure on the enclosure.
