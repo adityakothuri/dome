@@ -94,11 +94,13 @@ Not in JLC's stock, so not in the BOM:
 | J1001 | Molex 43045-2001, Micro-Fit 3.0 2x10 right-angle | DigiKey, or JLC Global Sourcing | 1 | 6 |
 | fuses | Littelfuse 0891010.NXS, 10 A low-profile MINI (push-in, no tools) | LCSC C3661987 | 4 | 28 |
 | U1201 spares | BTG7016A-1EPW | LCSC C22394341 | 0 | 15 (D-084 g) |
+| Pi J2 button header (on each Pi 5, not on this board) | Adafruit 5938, solderless press-fit 2.54 mm male header, break-apart strip of 36 pins; 2 pins per Pi, pressed into the Pi's J2 holes with pliers. Stock 15 Dec: out at Adafruit, Core Electronics and SB Components; Opencircuit (NL) 10 to 12 days; Jameco 12-week lead. Plan B: the helper solders 2 pins of an ordinary 2.54 mm header into J2 | adafruit.com/product/5938, opencircuit.shop | 2 pins per Pi | 2 strips (72 pins: 10 needed + practice) |
 
 **Decided (Adi, 12 Dec):** order now; buy the first three lines from DigiKey with the boards; a helper solders these six large through-hole parts when the boards arrive (about 15 minutes). JLC Global Sourcing was not taken because it adds 9 to 15 days and puts the Jan 4 deployment at risk.
 
 - The fuse-holder holes are 1.8 mm.
 - Cables: `out/HARNESS.md` (every plug, terminal, cavity and tag).
+- Pi J2 button header (15 Dec 2026, D-103 e): the panel button reaches the Pi through J1001 cavities 14 / 15 and a 2-way 2.54 mm crimp plug onto two press-fit pins in the Pi's J2. Raspberry Pi's documentation: J2 is the only way to wake a halted Pi 5; GPIO3 wake does not apply to the Pi 5. Fitting: `out/HARNESS.md`.
 - Pack NTC for every pack and wing lead: 10 k +/- 1 %, B 3380 to 3435 +/- 1 %.
 
 ## 6. DNP bypass strips: add a wire if you ever fit one

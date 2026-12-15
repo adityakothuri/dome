@@ -33,7 +33,7 @@ There is no solar switch. Unplug or plug the solar cable (J201 or the MC4 plugs)
 - **F201 (solar input)** is soldered on. If the station gets no solar at all while the panels and the cable test good, swap the board.
 
 ## Station dead or Pi off
-1. Press the panel power button, if it is fitted. It needs a header on the Pi's J2 pads.
+1. Press the panel power button (it reaches the Pi's J2 through the PI cable and a small 2-pin plug on the Pi; if pressing does nothing, check that plug is seated).
 2. If nothing happens, unplug every pack and wing, wait 30 seconds and plug them back in (order above). The Pi starts by itself when the battery is above about 11.9 V.
 3. If it still does not start, the battery is flat. Leave the station in sun: the A packs recharge first, and the Pi starts once they reach about 11.9 V. Wings charge only once the Pi is running.
 

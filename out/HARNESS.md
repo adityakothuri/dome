@@ -69,7 +69,9 @@ Board end: plug housing 43025-2000 (20-way), terminals **43030-0008** (20-24 AWG
 
 GPIO numbers and header pins: `state/calcs/gpio_map.md`. Power and ground pins: `state/datasheets/rpi5.md` section 2. **Use 22 AWG for every circuit**, because 22 AWG is the largest the Pi-end terminal takes (J1001 note). **Keep the harness at 100 mm or less** from plug face to plug face. `state/calcs/pi_rail.md` budgets 80 mm typical and 100 mm worst case. Each extra 100 mm costs about 18 mV at 5 A (22 AWG, 2 x +5 V and 6 x GND circuits), and the worst-case margin to the Pi's 4.86 V floor is about 17 mV. Corrected 15 Dec 2026 (field audit M3; was "20 AWG", which does not fit the Pi-end terminal).
 
-**One soldering job on the Pi itself:** the Pi 5's J2 power-button pads have no header fitted. Either have a 2-pin header soldered onto J2, or leave cavities 14 and 15 empty and do without the hardware power button; the Pi still boots when power comes on.
+**Pi J2 power button, no soldering (15 Dec 2026, D-103 e):** the Pi 5's J2 pads (between the RTC battery connector and the board edge) come with no header fitted. Press 2 pins of an Adafruit 5938 press-fit header (see ORDER_NOTES section 5) into J2 with flat pliers, one pin at a time, with the Pi unpowered and supported underneath. Cavities 14 and 15 of the Pi harness end in a 2-way 2.54 mm crimp housing, using the same terminal family as the 2 x 20 Pi-end housing, that plugs onto these pins. There is no polarity: either wire on either pin. The retention clip at the Pi end holds this plug too.
+- Check: with the Pi running, a short press on the panel button gives the shutdown prompt or shuts down; a press on the halted Pi boots it.
+- If the press-fit pins will not hold (loose or wobbling after fitting), have the helper solder 2 pins of an ordinary 2.54 mm header instead (1 minute, same plug).
 
 ## Fuses (no tools)
 Push a Littelfuse 0891010.NXS (10 A low-profile MINI) into each of F301, F321, F401, F431. The PV fuse F201 is a surface-mount NANO2 part that JLC solders on.
