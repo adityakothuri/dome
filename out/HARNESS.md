@@ -21,7 +21,9 @@ Pin numbers below come from the board netlist; housing and terminal part numbers
 | Dock L | J431, same | 39-01-2020 | 45750-3112 | same | same | DOCK L, white |
 | PV in | J201, 39-30-1060 (6-way) | 39-01-2060 (5557-06R) | HCS 45750-3112 (16 AWG) | 16 AWG from the MC4 bulkheads | 3: PV + (red). 1: PV - (black). 2, 4, 5, 6: empty | PV IN |
 
-Cavity numbers are moulded on the housing. In the 4-way and 6-way housings, cavities 1 and 3 are in the same column: 1 on the row nearest the board, 3 on the latch side.
+Cavity numbers are moulded on the housing: go by the numbers, not by position. In the 4-way housing, cavities 1 and 3 are one above the other (Molex SD-5569 p.1, 4-way view). In the 6-way housing (PV, J201), cavities 1, 2 and 3 are one row: PV - in cavity 1 and PV + in cavity 3 are the two ends of that row, with cavity 2 empty between them (SD-5569 p.1, 6-to-24 view; corrected 15 Dec 2026, field audit m1).
+
+**Dock pod leads (J401 / J431, J402 / J432).** Each dock pod's Maxnetic connector has two + contacts, two - contacts and two NTC contacts (solder cups). Join the two + cups to each other and the two - cups to each other at the cups, inside the pod's potting (enclosure refine/BOM.md line 42), then run **one 16 AWG red lead from the joined + cups and one 16 AWG black lead from the joined - cups** to one HCS 45750-3112 terminal each. One wire per terminal: never crimp two wires into one Mini-Fit terminal (SD-45750 note 7). The two NTC cups take a 26-28 AWG pair ending in the GH plug for J402 / J432. Added 15 Dec 2026 (field audit M4).
 
 ## Starlink (JST VH, 3.96 mm, latching)
 
@@ -45,7 +47,9 @@ All GH plugs use JST contacts SSHL-002T-P0.2 (26-30 AWG). Pre-crimped GH leads a
 Without its NTC plugged in, a pack never charges: the board reads an open sensor as unsafe.
 
 ## Pi harness (Micro-Fit 3.0 to the Pi's 40-pin header)
-Board end: plug housing 43025-2000 (20-way), terminals 43030-0007 (20-24 AWG). Pi end: a 2 x 20, 2.54 mm crimp housing with only the positions below filled, held in place by a clip in the enclosure.
+Board end: plug housing 43025-2000 (20-way), terminals **43030-0008** (20-24 AWG, plating B select gold, loose; Molex SD-43030 p.1). The board header J1001 is 43045-2001, finish B gold: never use the tin 43030-0007 / -0001 here, because tin against gold corrodes in a humid box (corrected 15 Dec 2026, field audit M1). Pi end: a 2 x 20, 2.54 mm crimp housing (e.g. Molex C-Grid III, terminals 90119 for 22-24 AWG, per the J1001 note on schematic sheet 16) with only the positions below filled, held in place by a clip in the enclosure (the clip is not yet in the enclosure BOM: open).
+
+**Pi-end orientation (field audit M2).** The Pi's 40-pin header has no key, so this plug can go on rotated or shifted by a row, and either way puts 5 V on a ground or 3.3 V pin and kills the Pi. Mark pin 1 on the housing with paint, and the matching corner on the Pi. Before the first power-up, do the J1001 continuity check in `out/BRINGUP.md` ("Before sealing").
 
 | J1001 cavity | Net | Pi header pin |
 |---|---|---|
@@ -63,7 +67,7 @@ Board end: plug housing 43025-2000 (20-way), terminals 43030-0007 (20-24 AWG). P
 | 17 | ICHG_A_EN (GPIO22) | 15 |
 | 14, 15 | panel power button A / B | the Pi's J2 power-button pads, not the 40-pin header |
 
-GPIO numbers and header pins: `state/calcs/gpio_map.md`. Power and ground pins: `state/datasheets/rpi5.md` section 2. Use 20 AWG for the +5 V and GND circuits.
+GPIO numbers and header pins: `state/calcs/gpio_map.md`. Power and ground pins: `state/datasheets/rpi5.md` section 2. **Use 22 AWG for every circuit**, because 22 AWG is the largest the Pi-end terminal takes (J1001 note). **Keep the harness at 100 mm or less** from plug face to plug face. `state/calcs/pi_rail.md` budgets 80 mm typical and 100 mm worst case. Each extra 100 mm costs about 18 mV at 5 A (22 AWG, 2 x +5 V and 6 x GND circuits), and the worst-case margin to the Pi's 4.86 V floor is about 17 mV. Corrected 15 Dec 2026 (field audit M3; was "20 AWG", which does not fit the Pi-end terminal).
 
 **One soldering job on the Pi itself:** the Pi 5's J2 power-button pads have no header fitted. Either have a 2-pin header soldered onto J2, or leave cavities 14 and 15 empty and do without the hardware power button; the Pi still boots when power comes on.
 
@@ -76,4 +80,6 @@ Push a Littelfuse 0891010.NXS (10 A low-profile MINI) into each of F301, F321, F
 
 ## Still open
 - **J201 (PV), J1001 (Pi) and the four fuse holders are not in JLC's stock.** Decided: bought from DigiKey with the boards and soldered by a helper when the boards arrive (six large through-hole parts, about 15 minutes).
-- Lengths: measure on the enclosure.
+- Lengths: measure on the enclosure (Pi harness 100 mm maximum, above).
+- The Pi-end retention clip is not in the enclosure BOM yet.
+- The Starlink far end (the Mini's DC input plug) and the gauge step from the MC4 bulkhead leads to the 16 AWG PV harness are not specified (field audit m4). The 45750-3112 terminal takes 16 AWG only.

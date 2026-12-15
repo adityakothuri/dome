@@ -147,3 +147,25 @@ Any of steps 2-4 failing: remove D1701 / D1704 on every board (the J2 lines stay
 - **REGN through the MPPT sweep (D-089l).** On the EVM or board 1, PV on, Pi running: scope REGN (U101.24), U106.1 and TP310 while writing FORCE_SWEEP, once with ADC_EN = 0 and once with ADC_EN = 1 (continuous). Record whether REGN drops and for how long. If it drops with ADC_EN = 1, tell the mentor and keep the firmware I2C retry rule.
 - **Kelvin taps (D-089a).** Charge A1, A2 and one dock at the same time; at 2 A on each path read U502 channels against a clamp meter on each pack lead. Each channel within 3 %.
 - **LED ring.** With the PV0 fitted, BTN_LED high: ring visibly lit in daylight. If dim (white / green ring), change R1701 100R to 47R.
+
+## Before sealing (added 15 Dec 2026, field audits `state/CRITIC/2026-12-15_field_operation.md` and `_field_integration.md`). Every board, in this order
+1. **Pi harness orientation (field audit M2): Pi unpowered, board end of the harness unplugged.** Fit the Pi-end housing on the Pi's 40-pin header. With a meter on beep, check the free board-end plug:
+   - each GND cavity (4, 5, 8, 9, 18, 19) beeps to the Pi's USB-A shell;
+   - the +5 V cavities (10, 20) do NOT beep to the shell.
+
+   A harness on rotated or shifted by a row fails one of these two checks. Fix it before anything is powered.
+2. **Charger start in this board's topology (field audit M5): first board, before any other board is trusted.**
+   - The charger output reaches the packs only through the U105 OV barrier and the per-pack LM74800 paths. The BQ25756 sets its loop compensation at start-up (datasheet p.21), and this topology has never run on a bench.
+   - Set-up: a bench supply set to 36 V with a 3 A limit in place of the panels on J201, one A pack with its NTC on J301 / J101, and no Pi.
+   - Check: the charger starts, CHG_BUS settles near 13.5 V, and current flows into the pack without the inductor singing or the input oscillating.
+   - Then switch the supply off and on 10 times (a dawn every time). Repeat with the pack low, about 12.0 V.
+   - If it fails, stop and keep the board out of the field: this is the station's only charger.
+3. **Closed-box heat soak (field audit M5; RISKS R-011, CRITICAL, open).**
+   - Set-up: the board in the closed box with the lid thermal blocks fitted. The bench supply at full charge current, the Pi under heavy CPU + NVMe load, Starlink on. Run at least 2 h, until the temperatures stop rising.
+   - Thermocouples or a thermal camera on: U1201 (Starlink switch), Q101 to Q104 and L101 (charger), U101, U1001 (Pi buck), Q108 / Q109 and the four pack paths. Log the box air temperature.
+   - Pass: Starlink never drops out (no thermal-shutdown cycling of U1201), and every part stays at least 20 C under its maximum after adding (45 C minus the measured box air) to its reading. Fail: a part needs more copper or air, and that is a rework decision before deployment.
+4. **Pi software (`out/PI_SOFTWARE.md`).**
+   - Kill the control loop: the Pi must reset within 5 s, and the six control lines must read low meanwhile.
+   - Halt with an RTC alarm 5 min out: the Pi must come back by itself.
+   - Pull the bench supply down through 10.4 V: the Pi must halt cleanly before the hard cut.
+5. **Coat (`out/COATING.md`), then seal.**

@@ -928,3 +928,20 @@ j. **Schematic drawing, sheets 13 / 14** (cold read `state/CRITIC/2026-12-12_sch
 k. **Silkscreen pass and placement rationale** (placement cold review `state/CRITIC/2026-12-12_placement_cold_review.md`: verdict PARTLY; no part has to move; sent back: unfinished silk and wrong claims in the rationale). `scripts/d102_silk_pass.py`: every reference is beside its own part, outside every courtyard and off every pad, or it is hidden (257 visible, 184 hidden, U101 and J102 among them); silk overlap warnings 41 to 2. New tags: PV IN, PV+, PV-, STARLINK, SL+, PI, AUDIOMOTH, PI USB, BUTTON, 10A at the five fuses. `scripts/d102_assembly_drawing.py` writes `out/fab/assembly_top.svg / .png` with every reference. `out/review/PLACEMENT_RATIONALE.md` rewritten with the review's corrections and its ten points a reviewer will notice. Not changed (placement, would need re-routing): the A1 temperature network 30 to 39 mm from U104, R127 31 mm from its pins, Dock R's differences from the other three channels, the three orientations of Q110 to Q117.
 l. **Plug and play, no soldering by Adi** (Adi, 12 Dec, chose "keep the board, everything ready-made" over screw terminals). JLC now fits the through-hole sockets it stocks (J301, J321, J401, J431, J1201, JP1001; through-hole assembly in the PCBA order); `scripts/jlc_bom_cpl.py` hand-fit list cut to J201, J1001 and the four fuse holders (not at JLC), with rotation and origin offsets for the new parts derived from JLC's library footprints. BOM 150 lines, 357 parts, gate PASS. `out/HARNESS.md` written: every plug housing, terminal, cavity, wire and tag, and how to get the cables ready-made. No copper or footprint change. Adi, 12 Dec: order now; J201, J1001 and the four fuse holders bought from DigiKey and soldered by a helper after delivery (Global Sourcing not taken: 9 to 15 days, Jan 4 at risk). Open: the Pi's J2 button pads need a header soldered, or the panel button is left out.
 Status: applied (agent). Result: kicad-cli DRC 0 errors / 0 unconnected / parity 0 with refill and on stored fills, at the corrected rules; Copper verify agrees; ERC 0 errors + the U502.15 warning; fab-pack gate PASS; independent fix verification FIT. Requirements touched: DFM-006, DFM-007, PLC-002.
+
+## D-103 (2026-12-15): real-world readiness audit; harness, field documents and pre-seal tests (main, under Adi's D-084 authority; no board, schematic or fab-file change)
+Audit: `state/CRITIC/2026-12-15_SUMMARY.md` (drift check: the order state of 12 Dec is unchanged and the fab pack reproduces byte for byte), `2026-12-15_field_operation.md`, `2026-12-15_field_integration.md` (0 BLOCKER, 13 MAJOR in total, none needing copper).
+a. **Harness (`out/HARNESS.md`):**
+   - Pi harness terminals 43030-0008 (gold, to match the 43045-2001 finish B header; SD-43030 p.1), not the tin 43030-0007.
+   - 22 AWG, the Pi-end terminal's maximum; 100 mm maximum (`calcs/pi_rail.md` budget).
+   - Pi-end pin-1 marks and a beep check.
+   - Dock pod pairs joined at the Maxnetic cups, one 16 AWG lead per pole (no two-wire crimp).
+   - J201 6-way cavity text corrected (SD-5569 p.1).
+b. **Accepted, a rare-event margin (owner's 10 Dec ruling):** PV input capacitor derating, PLAN exception 19 (52 % / 87 %).
+c. **New documents:**
+   - `out/PI_SOFTWARE.md`: Pi configuration, halt rules, charger set-up at every POR, dock gating, low-voltage policy.
+   - `out/COATING.md`: acrylic IPC-CC-830, mask list.
+   - `out/FIELD_SERVICE.md` rewritten: plug map, fuses, recovery, board swap; the PV isolator text removed, because no isolator is in the enclosure build.
+   - `out/BRINGUP.md` "Before sealing": Pi-harness beep check, charger start in topology, closed-box heat soak, Pi software checks, coat.
+d. **Not changed:** the board. The wake timer stays out (D-030 V6d). Recovering a halted Pi is a software duty plus the panel button.
+Requirements touched: INT-007, MEC-011, PRT-016, THM-001 (none marked passing: each needs its bench result).

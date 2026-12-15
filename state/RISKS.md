@@ -573,3 +573,11 @@ Carried by reference (round 2): L9 = item 1, L10 = item 2, L11 = item 3, M6 = it
 - **OPEN, LOW, 2 oz spacing:** tracks and pours are at 0.15 mm, JLC's stated limit; one JLC article says 0.16 mm.
 - **NOTE:** new in-pad 0.85 / 0.3 vias (POFV): C1010.2, and two at the Q108 source pads. The order remark is by hole size, so no pad list is needed.
 - **NOTE, fix verification (12 Dec, 0 BLOCKER / 0 MAJOR):** P2_PK's narrowest point is now 0.41 mm at (46.6, 56.3) (0.48 mm before the 0.15 mm refill, at another spot). CHG_LINK enters the Q108 source island through two 0.3 mm via barrels (about 4 A each at 8.5 A; 1.5 A at the 3 A firmware ceiling). U1001 PGND leaves pin 9 on a 0.4 mm stub 0.5 mm long to C1010.2 and its vias. All accepted; bench thermal checks as above.
+
+## Updates 15 Dec 2026 (D-103, real-world readiness audit, `state/CRITIC/2026-12-15_SUMMARY.md`)
+- **OPEN, HIGH, Pi software does not exist.** Dock charging, MPPT, the low-voltage halt, the watchdog and recovery of a halted Pi all depend on it (`out/PI_SOFTWARE.md`). A halted Pi without an RTC alarm stays off until the button is pressed (D-030 V6d). Bench test: BRINGUP "Before sealing" 4.
+- **OPEN, HIGH, charger never run in this output topology** (isolated behind U105 and the LM74800 paths; datasheet p.21 start-up compensation). First-board test: BRINGUP "Before sealing" 2.
+- **R-011 (CRITICAL, OPEN), now with a test:** closed-box heat soak, BRINGUP "Before sealing" 3. U1201's exposed pad has only about 200 mm2 of F.Cu and nothing on any other layer, so its calc (2s2p, 34.8 K/W) is optimistic (1s0p about 95 K/W, p.14). Q101-Q104 have 91-118 mm2 of drain copper against the 707 mm2 their calc assumed.
+- **OPEN, MEDIUM, stock:** BSC070N10LS5 (C3278731) has 54 at JLC on 15 Dec against 35 for 5 boards. Order before it drops.
+- **CLOSED in the documents (D-103):** harness plating, gauge, length, Pi-end orientation check, dock lead build, J201 cavity text, coating plan, field guide.
+- **ACCEPTED (D-103 b):** PV input capacitor derating, PLAN exception 19: 52 % steady state against 50 % (ceramic) at cold-dawn Voc, and 87 % against 80 % (polymer) at the TVS clamp, a surge-only level. A rare-event margin, logged as accepted per the owner's 10 Dec ruling.

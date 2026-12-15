@@ -1102,3 +1102,12 @@ Requirements: none marked passing (0 / 178).
 Next: Adi checks the 26 rotated parts and D107 / D207 in JLC's placement preview (ORDER_NOTES section 4), reads the accepted necks, and places the order. After any board change: `bash scripts/fab_pack_cli.sh`, DRC both ways, `scripts/d102_power_paths.py`.
 Later the same session (D-102 j, k): schematic cold read (not "a big mess"; sheets 13 / 14 GND stub redrawn, netlist identical) and placement cold review (PARTLY: no part must move; silk and rationale sent back). Silk pass done (overlaps 41 to 2, tags added, 184 references hidden and on `out/fab/assembly_top.png`), rationale rewritten (`out/review/`). Final: DRC 0 / 0 / 0 both ways, fab pack rebuilt, gate PASS.
 Next (unchanged): JLC placement preview check, then Adi orders. Known and not fixed: `out/review/PLACEMENT_RATIONALE.md` "What a reviewer will notice".
+
+## Session 14 (15 Dec 2026, real-world readiness audit, D-103)
+Target: audit the board for field use (Adi: "ensure that it's ready for real world use"). INT-007, MEC-011, PRT-016, THM-001.
+Evidence:
+- Drift check: board equals HEAD; ERC 0 errors; DRC 0 / 0 / 0 with refill and on stored fills; netlist IDENTICAL; power paths 0 FAIL; fab pack rebuilt byte-identical; live stock covers 5 boards (`state/CRITIC/2026-12-15_SUMMARY.md` section 1).
+- Two independent field critics: `state/CRITIC/2026-12-15_field_operation.md` and `_field_integration.md`, 0 BLOCKER, 13 MAJOR, all harness / document / process / Pi software / bench.
+Changed: out/HARNESS.md (terminal plating, gauge, length, Pi-end check, dock leads, J201 text); new out/PI_SOFTWARE.md and out/COATING.md; out/FIELD_SERVICE.md rewritten; out/BRINGUP.md "Before sealing". No board, schematic or fab change.
+Requirements: none marked passing (each needs a bench result).
+Next: Adi orders (ORDER_NOTES; check the 26 rotated parts in JLC's preview; order before the BSC070N10LS5 stock (54) drops). Then write the Pi software to `out/PI_SOFTWARE.md`. When the boards arrive, run BRINGUP, then "Before sealing" 1-5 on the first board before any box is sealed.
