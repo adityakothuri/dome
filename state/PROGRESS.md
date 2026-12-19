@@ -1111,3 +1111,10 @@ Evidence:
 Changed: out/HARNESS.md (terminal plating, gauge, length, Pi-end check, dock leads, J201 text); new out/PI_SOFTWARE.md and out/COATING.md; out/FIELD_SERVICE.md rewritten; out/BRINGUP.md "Before sealing". No board, schematic or fab change.
 Requirements: none marked passing (each needs a bench result).
 Next: Adi orders (ORDER_NOTES; check the 26 rotated parts in JLC's preview; order before the BSC070N10LS5 stock (54) drops). Then write the Pi software to `out/PI_SOFTWARE.md`. When the boards arrive, run BRINGUP, then "Before sealing" 1-5 on the first board before any box is sealed.
+
+## Session 15 (19 Dec 2026, audit fixes before ordering, D-104)
+Target: the audit items that change copper or the buy list before the order (Adi: "do all the changes you need as it's not bought yet"). THM-001, MEC-011, INT-007.
+Changed: U1201 heat copper (VBAT_SYS islands on In2 / In3 / B.Cu + 8 vias, `scripts/d104_u1201_thermal.py`); new gerber zip in `out/fab/` (BOM / CPL unchanged); HARNESS Pi-end key; enclosure BOM_FLAT D6 / D7 to HCS terminals, D14 key, "board not ordered yet". Accepted: PV-001 (agent, D-104 b), BAT-001 (Adi).
+Evidence: `out/d104/` (DRC 0 / 0 / 0 refill and stored, warnings identical to out/final, ERC unchanged, power paths 0 FAIL, gate flag on CHG_LINK pre-existing).
+Requirements: none marked passing.
+Next: Adi orders (ORDER_NOTES; JLC preview check of the rotated parts unchanged). Bench: BRINGUP plus `audit/AUDIT_REPORT.md` section 11; U1201 30 min at 5 A.

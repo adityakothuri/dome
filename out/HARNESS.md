@@ -51,6 +51,8 @@ Board end: plug housing 43025-2000 (20-way), terminals **43030-0008** (20-24 AWG
 
 **Pi-end orientation (field audit M2).** The Pi's 40-pin header has no key, so this plug can go on rotated or shifted by a row, and either way puts 5 V on a ground or 3.3 V pin and kills the Pi. Mark pin 1 on the housing with paint, and the matching corner on the Pi. Before the first power-up, do the J1001 continuity check in `out/BRINGUP.md` ("Before sealing").
 
+**Pi-end key (19 Dec 2026, D-104, audit PI-004).** Fill cavity 34 of the 2 x 20 housing from the mating face with a drop of epoxy, and clip pin 34 off the Pi header flush with the plastic (pin 34 is GND, `state/datasheets/rpi5.md` section 2; the harness uses the other GND pins 6, 9, 14, 20, 25, 30, and 34 is not wired). The plug then will not seat rotated (cavity 34 lands on pin 7) or shifted along the header by one or more columns (it lands on pin 32 or 36). It does not stop a shift sideways across the two rows with half the plug hanging off, so the pin 1 mark and the beep check stay. Retention (the clip) is still open, below.
+
 | J1001 cavity | Net | Pi header pin |
 |---|---|---|
 | 10, 20 | +5V to the Pi | 2, 4 |
