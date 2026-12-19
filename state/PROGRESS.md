@@ -1118,3 +1118,7 @@ Changed: U1201 heat copper (VBAT_SYS islands on In2 / In3 / B.Cu + 8 vias, `scri
 Evidence: `out/d104/` (DRC 0 / 0 / 0 refill and stored, warnings identical to out/final, ERC unchanged, power paths 0 FAIL, gate flag on CHG_LINK pre-existing).
 Requirements: none marked passing.
 Next: Adi orders (ORDER_NOTES; JLC preview check of the rotated parts unchanged). Bench: BRINGUP plus `audit/AUDIT_REPORT.md` section 11; U1201 30 min at 5 A.
+
+## Session 15b (19 Dec 2026, stock check before ordering, D-105)
+Live JLC stock for all 131 BOM part numbers: only BSC070N10LS5ATMA1 short (3). Replaced on all 7 places by Infineon BSC0805LS (C534374, 2707 in stock), identical datasheet values, pinout, land pattern and JLC rotation. Netlist identical, ERC / DRC / parity clean, fab pack rebuilt (`out/fab/`), stock re-checked: all 131 cover 5 boards.
+Next: Adi orders from `out/fab/` (check the rotated parts in JLC's preview as before). The 6 hand-fit through-hole parts come from DigiKey and are soldered after delivery.

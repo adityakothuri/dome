@@ -1,5 +1,7 @@
 # Order notes, Dome A core board (rewritten 12 Dec 2026, D-102, after the pre-order audit)
 
+> **19 Dec 2026 (D-104, D-105):** BSC070N10LS5ATMA1 dropped to 3 in JLC stock (7 needed per board). Q101-Q104, Q108, Q109 and Q201 are now Infineon **BSC0805LS (C534374)**, which has the same datasheet values, pinout and land pattern (`state/datasheets/bsc0805ls.md`). Live JLC assembly stock checked for all 131 BOM part numbers on 19 Dec: every one covers 5 boards (`out/d105/jlc_stock_19dec.json`). U1201 heat copper added (D-104). Upload the files in `out/fab/` as before. The 6 hand-fit parts are unchanged.
+
 Adi places the order. The agent orders nothing and spends nothing.
 
 ## Status
