@@ -12,7 +12,7 @@ Every size in the "must be" column is what the CAD is built for. **Measure the m
 
 ## 0. Already owned or ordered (not priced here)
 
-Starlink Mini and its two cables · the board (**not ordered yet**: order pack `~/dome-a-pcb/out/fab/`, rev of 19 Dec 2026, board D-104) · 2 side packs, 84 Wh (bought) · 2 A packs (BatterySpace LF-H, 57.6 Wh) · Raspberry Pi 5 + Pimoroni NVMe Base Duo + SSDs · AudioMoth · solar panel with MC4 leads.
+Starlink Mini and its two cables · the board itself is section 1b (**not ordered yet**: order pack `~/dome-a-pcb/out/fab/`, rev of 19 Dec 2026, board D-104 / D-105 / D-106) · 2 side packs, 84 Wh (bought) · 2 A packs (BatterySpace LF-H, 57.6 Wh) · Raspberry Pi 5 + Pimoroni NVMe Base Duo + SSDs · AudioMoth · solar panel with MC4 leads.
 
 ## 1. Made to order
 
@@ -20,7 +20,23 @@ Starlink Mini and its two cables · the board (**not ordered yet**: order pack `
 |---|---|---|---|---|---|
 | A lid, 2.0 mm (0.080 in) 5052 aluminium, black anodised | 1 | [SendCutSend](https://sendcutsend.com/materials/5052-aluminum/) | `v2/out/laser/A_lid_2mm_5052.dxf` | 231.6 x 231.3 mm, 12 holes. They anodise this thickness but **do not countersink it** ([their rule: 0.125 in minimum](https://sendcutsend.com/guidelines/countersinking/)), so you countersink 6 holes by hand (guide section 5). Minimum order about $29 (from a search snippet) | opened (rules); price comes from their quote page |
 | Heat parts: 2 stepped FET blocks, 2 inductor pedestals, 1 Pi post, 6061 | 1 set | any online CNC shop that quotes from a STEP file (for example [JLCCNC](https://jlccnc.com/)) | the 5 files in `v2/out/cnc/` | sizes 20 x 11.1 x 15.1, 20 x 8.2 x 15.1, 15 x 13.8 x 9.6, 12.5 x 11.3 x 12.1, 17 x 15 x 19.5 mm. No price obtained: it comes from the upload quote | not quoted |
-| Black ASA, 1.75 mm, 1 kg | 2 spools | [Bambu ASA black](https://us.store.bambulab.com/products/asa-filament?id=41227780817032) $17.99 on sale, **out of stock when checked**; or [Polymaker ASA black](https://www.amazon.com/Polymaker-Filament-Resistant-Weather-Cardboard/dp/B09DKPYYBP) about $21 | | one kit is about 1 kg; the second spool covers coupons and a failed print | Bambu opened; Polymaker search |
+| ASA, 1.75 mm, 1 kg: **white** (Adi has it loaded, 19 Dec) | 2 spools | already bought | | one kit is about 1 kg; the second spool covers coupons and a failed print | Bambu opened; Polymaker search |
+
+## 1b. The board: JLC order, and the parts JLC cannot fit (19 Dec 2026, board D-106)
+
+Quantities in this section are for **all 5 assembled boards**, not per kit. Every JLC-fitted part was in JLC's live assembly stock for 5 boards on 19 Dec (`~/dome-a-pcb/out/d105/jlc_stock_19dec.json`). The DigiKey lines were read on DigiKey's Mexico mirror on 19 Dec (same pages, USD).
+
+| # | Part | Qty | Unit | Link | Notes | Checked |
+|---|---|---|---|---|---|---|
+| B1 | JLCPCB: 6-layer PCB x 10 + assembly x 5 (357 parts, 150 lines) | 1 order | from JLC's quote | upload `~/dome-a-pcb/out/fab/dome-a-core_gerbers_jlc.zip`, `BOM_JLC.csv`, `CPL_JLC.csv` | form settings and the order remark: `~/dome-a-pcb/out/ORDER_NOTES.md` sections 2 to 4 | stock opened 19 Dec |
+| B2 | Keystone 3557-2 fuse holder (F301, F321, F401, F431) | 22 (4 per board + 2) | $1.31, $0.99 at 10+ | [DigiKey 36-3557-2-ND](https://www.digikey.com/en/products/detail/keystone-electronics/3557-2/2137305) | soldered by the helper (1.8 mm holes) | opened, 236,884 in stock |
+| B3 | Molex 0039301060, Mini-Fit Jr 6-way right-angle header (J201, solar) | 6 | $1.04 | [DigiKey WM1353-ND](https://www.digikey.com/en/products/detail/molex/0039301060/561080) | mates with D5 + D6 | opened, 11,190 in stock |
+| B4 | Molex **0430452002**, Micro-Fit 3.0 2 x 10 right-angle header, 30 u" gold (J1001, Pi) | 6 | $6.20 | DigiKey 23-0430452002-ND (search the part number) | the drawn part 43045-2001 (15 u" gold) shows **0 in stock** at DigiKey; -2002 is the same Molex drawing SD-43045 and footprint with thicker gold, so it mates with the gold D13 terminals (board D-106). If -2001 is back in stock, either is fine | opened (summary), 999 in stock |
+| B5 | Molex 0901560142, C-Grid III 2-way housing (Pi J2 button tail) | 5 (one per Pi) | $0.37 | DigiKey WM8017-ND (search the part number) | takes the 90119 terminals of D14; plugs onto the 2 J2 pins (B6) | opened, 7,013 in stock |
+| B6 | 2.54 mm male header pins for each Pi's J2 | 2 pins per Pi | | Adafruit 5938 press-fit strip ([page](https://www.adafruit.com/product/5938)), **out of stock 19 Dec**; otherwise any 2.54 mm break-away male header strip | with 5938 out of stock: the helper solders 2 ordinary header pins into the Pi's J2 while soldering B2 to B4 (one extra minute) | opened |
+| B7 | Infineon BTG7016A-1EPW, spare Starlink switch (U1201) | 15 | | LCSC C22394341 | spares only, not fitted (board D-084 g) | stock opened 19 Dec |
+
+Board parts subtotal (B2 to B5): about $67, plus JLC's quote (B1) and shipping. A helper solders B2, B3, B4 (six parts per board, about 15 minutes) and B6.
 
 ## 2. DigiKey (one order)
 
@@ -39,13 +55,13 @@ Starlink Mini and its two cables · the board (**not ordered yet**: order pack `
 | D11 | JST AGHGH28K305, GH lead crimped both ends, 28 AWG, 305 mm | 12 | $0.58 | [DigiKey](https://www.digikey.com/en/products/detail/jst-sales-america-inc/AGHGH28K305/6009450) | cut each in half: 24 single-ended leads | opened, 235,516 in stock |
 | D12 | Molex 43025-2000 housing, 20-way Micro-Fit (Pi harness) | 1 | $1.21 | [DigiKey](https://www.digikey.com/en/products/detail/molex/0430252000/531408) | | opened |
 | D13 | Molex 43030-0008 terminal, **gold**, 20-24 AWG | 25 | $0.23 | [DigiKey](https://www.digikey.com/en/products/detail/molex/0430300008/1132448) | gold only (the board's header is gold). These need a crimp tool: this is the harness to have made by a cable shop | opened |
-| D14 | Molex 90142-0040, 2 x 20 housing for the Pi header, + 90119-0109 terminals (100) | 1 + 1 | $2.54 + $3.82 | [housing](https://www.digikey.com/en/products/detail/molex/0901420040/760765) · [terminals](https://www.digikey.com/en/products/detail/molex/0901190109/503070) | **Key it (board D-104):** fill cavity 34 from the mating face with a drop of epoxy, and clip pin 34 (a spare GND, not used by the harness) off the Pi header. Then the plug will not seat rotated or shifted along the header. Pin 1 paint mark and the beep check in `out/BRINGUP.md` stay | opened |
+| D14 | Molex 90142-0040, 2 x 20 housing for the Pi header, + **gold** 90119-2110 terminals, 22-24 AWG (board D-106 f: was tin 90119-0109; the Pi's header plating is not published, so match the usual gold header) | 1 + 20 | $2.54 + not priced | [housing](https://www.digikey.com/en/products/detail/molex/0901420040/760765) · terminals: search DigiKey for 0901192110 | **Key it (board D-104):** fill cavity 34 from the mating face with a drop of epoxy, and clip pin 34 (a spare GND, not used by the harness) off the Pi header. Then the plug will not seat rotated or shifted along the header. Pin 1 paint mark and the beep check in `out/BRINGUP.md` stay. **Retention:** once the plug is on and checked, run a bead of the neutral-cure silicone (A27) along the seam between the housing and the base of the Pi's header on two sides; it peels off for service, so no clip part is needed. The 2-way J2 tail housing is B5 | opened |
 | D15 | Littelfuse 0891010.NXS, 10 A low-profile MINI blade fuse | 4 (+2 spare) | $0.59 | [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0891010.NXS/2046667) | low-profile shape, 58 V | opened |
 | D16 | Littelfuse 0251010.MXL, 10 A PICO II axial fuse (one per wing pack) | 2 (+2) | $1.31 | [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0251010-MXL/700757) | soldered in line, 3.2 x 7.1 mm body | opened |
 | D17 | TEWA TT05-10KC8-1S-T105-1500, 10 k temperature sensor on a 1.5 m lead | 4 | $5.71 | [DigiKey](https://www.digikey.com/en/products/detail/tewa-sensors-llc/TT05-10KC8-1S-T105-1500/10264792) | 10 k +/- 1 %, B 3435 (the board wants B 3380 to 3435). Head size not checked | opened, 1,347 in stock |
 | D18 | E-Switch PV0H240SS-331, 12 mm lit push button, solder lugs | 1 | $13.84 | [DigiKey](https://www.digikey.com/en/products/detail/e-switch/PV0H240SS-331/5964417) | hole 12.0, bezel 14 x 1.5, thread M12 x 0.75 (datasheet: matches). **Nut size not in the datasheet: measure it** (CAD 14.0 across flats x 2.5). The wire-lead version is not sold singly | opened, 928 in stock |
 
-DigiKey subtotal: about $165 before the D6 / D7 change to HCS terminals (not priced yet).
+DigiKey subtotal: about $165 before the D6 / D7 change to HCS terminals (not priced yet). The board parts (section 1b, about $67 for 5 boards) go in the same DigiKey order.
 
 ## 3. Other shops (exact parts with published sizes)
 
@@ -89,6 +105,7 @@ Prices are from search results where shown; "n/c" = not captured.
 | A20 | USB-A plug with 4 bare wires, 0.5 m (2) | 1 | n/c | [ELNONE](https://www.amazon.com/ELNONE-2Pcs-Short-Pigtail-Wire/dp/B0CKPV3MZR) | | search |
 | A21 | Solder-seal sleeves incl. the white 26-24 AWG size (100) | ~12 | n/c | [Ariktec](https://www.amazon.com/connectors-Connectors-Heat-Terminals-Insulated-Automotive-26-24-Ariktec/dp/B07H6V1PLY) | for the thin signal wires; fold a 28 AWG wire double so it fills the sleeve | search |
 | A22 | Adhesive heat-shrink butt splices, 22-16 and 16-14 AWG (120) | ~10 | n/c | [Ftimda](https://www.amazon.com/Heat-Shrink-Butt-Connectors-Waterproof/dp/B0FS174MVS) | | search |
+| A22b | Step-down adhesive heat-shrink butt splices, 12-10 AWG to 16-14 AWG (joins the 12 AWG MC4 leads, A15, to the 16 AWG harness lead into J201) | 2 | n/c | search "step down butt connector 12-10 to 16-14" | the J201 terminal (D6) takes 16 AWG only | not sourced |
 | A23 | Adhesive-lined heat shrink, black, 3:1 (130) | | n/c | [B07CNFZD6Q](https://www.amazon.com/Dual-Wall-Adhesive-Marine-Shrink/dp/B07CNFZD6Q) | | search |
 | A24 | 16 AWG silicone wire red + black; 22 AWG silicone wire, 6 colours | | n/c | [16 AWG](https://www.amazon.com/BNTECHGO-Silicone-Flexible-Strands-Stranded/dp/B017TFR664) · [22 AWG](https://www.amazon.com/Electric-Flexible-Silicone-different-Electronic/dp/B07G2JWYDW) | | search |
 | A25 | Foam tape 1 mm thick x 3 mm wide, black (lid gasket) | 1 m | n/c | [Moohehe](https://www.amazon.com/clp/B0F3142CXM) | the design calls for 2 mm wide; none was found, so trim this to 2 mm with a blade where it overhangs | search |
@@ -113,6 +130,7 @@ Prices are from search results where shown; "n/c" = not captured.
 | 90 degree countersink, 3/8 in | [B07N31YQ89](https://www.amazon.com/Degree-Speed-Steel-Flute-Countersink/dp/B07N31YQ89) | search |
 | Mini heat gun | [QWORK](https://www.amazon.com/QWORK-Shrink-Shrinking-Wrapping-Embossing/dp/B09NDCCW29) | search |
 | Multimeter, 5 and 10 mm nut drivers, flush cutters, wire stripper | any | |
+| **Crimping (board D-106 g), pick one:** (a) Molex 63819-0900 hand crimp tool: every Mini-Fit HCS terminal (D6, D7: A packs, docks, solar). Not priced; Molex tools are dear. (b) A local electronics or battery repair shop crimps D6 / D7 (the A-pack ends must be done where the packs are). The Pi harness (D12, D13, D14, B5) goes to a cable shop as one finished cable either way (Molex 63819-0000 + a C-Grid tool if done yourself). GH and VH leads come pre-crimped (D9, D11) | Molex 63819-0900: search DigiKey for the part number | tool from `~/dome-a-pcb/state/datasheets/connectors.md` crimp table (ATS-638190900 p.1); page not opened |
 
 ## 6. Rough cost of one kit
 
