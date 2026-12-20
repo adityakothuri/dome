@@ -1,5 +1,7 @@
 # Order notes, Dome A core board (rewritten 12 Dec 2026, D-102, after the pre-order audit)
 
+> **19 Dec 2026, later (D-106):** J1001 is bought as Molex 43045-2002 (see section 5). Everything to buy, board and kit, is in one list: `~/dome/dome_cad/v2/refine/BOM_FLAT.md` section 1b (board) and sections 2 to 4 (harness and enclosure).
+>
 > **19 Dec 2026 (D-104, D-105):** BSC070N10LS5ATMA1 dropped to 3 in JLC stock (7 needed per board). Q101-Q104, Q108, Q109 and Q201 are now Infineon **BSC0805LS (C534374)**, which has the same datasheet values, pinout and land pattern (`state/datasheets/bsc0805ls.md`). Live JLC assembly stock checked for all 131 BOM part numbers on 19 Dec: every one covers 5 boards (`out/d105/jlc_stock_19dec.json`). U1201 heat copper added (D-104). Upload the files in `out/fab/` as before. The 6 hand-fit parts are unchanged.
 
 Adi places the order. The agent orders nothing and spends nothing.
@@ -43,7 +45,7 @@ Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if 
 | Gold fingers, castellated holes, edge plating | no |
 
 **Order remark (copy this, by hole size, name no pads):**
-"Epoxy filled and capped (POFV) for ALL holes of 0.20 mm and 0.30 mm on the whole board: 257 x 0.20 mm and 619 x 0.30 mm (613 vias + 6 thermal holes in the U1201 pad). None is a component hole. Do not fill holes of 1.0 mm and larger. Solder mask dams narrower than your limit at U106, U101, U465, U501, U1201 may be opened as windows. If you add assembly rails, join them with mouse bites, not V-cut."
+"Epoxy filled and capped (POFV) for ALL holes of 0.20 mm and 0.30 mm on the whole board: 257 x 0.20 mm and 627 x 0.30 mm (621 vias + 6 thermal holes in the U1201 pad). None is a component hole. Do not fill holes of 1.0 mm and larger. Solder mask dams narrower than your limit at U106, U101, U465, U501, U1201 may be opened as windows. If you add assembly rails, join them with mouse bites, not V-cut."
 
 124 vias sit in or touch SMD pads, so the board must not be built without POFV.
 
@@ -62,6 +64,8 @@ Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if 
 - **DNP (20 parts, by design):** C132, C133, C134, C136, C1211, D103, D104, JP103, JP104, JP302, JP322, JP401, JP431, R135, R136, R137, R139, R140, R151, R1229. Their pads still get paste; that is harmless.
 - **Hand-fit through-hole parts:** section 5.
 - **Copper only, no part:** test pads TP*, net ties NT301 to NT432, fiducials, mounting holes.
+
+**Re-read 19 Dec 2026 (`out/d105/jlc_stock_19dec.json`), thin lines:** C1403 10TPB150ML (C347536) **11** (was 51 a week ago), R113 (C1870059) **13**, U1201 (C22394341) 70, D206 (C522700) 152, U502 (C3687526) 425. Each needs 1 per board, 5 in all. These can sell out within days: order soon, and check them on the BOM page before paying.
 
 ### Stock (live JLC assembly stock, read 12 Dec 2026; `state/stock/jlc_stock_2026-12-12.tsv`)
 All 146 lines are in stock for 5 boards. Thin lines: R113 ERJ-UP3F2201V (C1870059) **13**, C1403 10TPB150ML (C347536) 51, U1201 BTG7016A (C22394341) 70, D206 (C522700) 152, U502 PAC1954 (C3687526) 466. 121 of the 146 lines are Extended parts (a feeder fee per line). Re-check on the BOM page before paying.
@@ -91,9 +95,9 @@ Not in JLC's stock, so not in the BOM:
 
 | Ref | Part | Source | Per board | For 5 boards |
 |---|---|---|---|---|
-| F301, F321, F401, F431 | Keystone 3557-2 fuse holder | DigiKey 36-3557-2-ND, or JLC Global Sourcing | 4 | 22 |
-| J201 | Molex 39-30-1060, Mini-Fit Jr 6-way right-angle | DigiKey, or JLC Global Sourcing | 1 | 6 |
-| J1001 | Molex 43045-2001, Micro-Fit 3.0 2x10 right-angle | DigiKey, or JLC Global Sourcing | 1 | 6 |
+| F301, F321, F401, F431 | Keystone 3557-2 fuse holder | DigiKey 36-3557-2-ND (236,884 in stock, 19 Dec) | 4 | 22 |
+| J201 | Molex 39-30-1060, Mini-Fit Jr 6-way right-angle | DigiKey WM1353-ND (11,190 in stock, 19 Dec) | 1 | 6 |
+| J1001 | Molex **43045-2002**, Micro-Fit 3.0 2x10 right-angle, 30 u" gold (D-106: 43045-2001 had 0 at DigiKey on 19 Dec; same drawing SD-43045 and footprint, thicker gold; -2001 also fits) | DigiKey 23-0430452002-ND (999 in stock, 19 Dec) | 1 | 6 |
 | fuses | Littelfuse 0891010.NXS, 10 A low-profile MINI (push-in, no tools) | LCSC C3661987 | 4 | 28 |
 | U1201 spares | BTG7016A-1EPW | LCSC C22394341 | 0 | 15 (D-084 g) |
 | Pi J2 button header (on each Pi 5, not on this board) | Adafruit 5938, solderless press-fit 2.54 mm male header, break-apart strip of 36 pins; 2 pins per Pi, pressed into the Pi's J2 holes with pliers. Stock 15 Dec: out at Adafruit, Core Electronics and SB Components; Opencircuit (NL) 10 to 12 days; Jameco 12-week lead. Plan B: the helper solders 2 pins of an ordinary 2.54 mm header into J2 | adafruit.com/product/5938, opencircuit.shop | 2 pins per Pi | 2 strips (72 pins: 10 needed + practice) |

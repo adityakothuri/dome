@@ -1122,3 +1122,7 @@ Next: Adi orders (ORDER_NOTES; JLC preview check of the rotated parts unchanged)
 ## Session 15b (19 Dec 2026, stock check before ordering, D-105)
 Live JLC stock for all 131 BOM part numbers: only BSC070N10LS5ATMA1 short (3). Replaced on all 7 places by Infineon BSC0805LS (C534374, 2707 in stock), identical datasheet values, pinout, land pattern and JLC rotation. Netlist identical, ERC / DRC / parity clean, fab pack rebuilt (`out/fab/`), stock re-checked: all 131 cover 5 boards.
 Next: Adi orders from `out/fab/` (check the rotated parts in JLC's preview as before). The 6 hand-fit through-hole parts come from DigiKey and are soldered after delivery.
+
+## Session 15c (19 Dec 2026, final pre-order check and complete buy list, D-106)
+Fresh ERC / DRC / parity clean (`out/final_19dec/`, `out/d106/`); renders `out/renders_19dec/`. J1001 bought as 43045-2002 (43045-2001 out at DigiKey). Everything to buy, board and kit: `~/dome/dome_cad/v2/refine/BOM_FLAT.md` (section 1b = board). Independent critic: `state/CRITIC/2026-12-19_final_order_check.md`.
+Next: Adi orders JLC (`out/fab/`) and the DigiKey list (BOM_FLAT 1b + 2). On delivery: helper solders the 6 hand-fit parts and the Pi J2 pins; then BRINGUP.
