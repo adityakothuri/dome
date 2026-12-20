@@ -2,7 +2,7 @@
 
 Goal: no soldering and no crimping by you. JLC solders the board-side sockets; every cable arrives with its plug already on; you plug in and push the fuses into their holders.
 
-Board-side sockets fitted by JLC in the PCBA order: J301, J321, J401, J431, J1201, JP1001 and the seven JST GH headers. Not in JLC's stock: the PV socket J201, the Pi socket J1001 and the four fuse holders F301, F321, F401, F431, soldered by a helper after delivery (see "Still open" at the end).
+Board-side sockets fitted by JLC in the PCBA order: J201, J301, J321, J401, J431, J1001, J1201, JP1001, the seven JST GH headers and the four fuse holders F301, F321, F401, F431 (D-107, 19 Dec 2026: nothing is hand-soldered on the board).
 
 Pin numbers below come from the board netlist; housing and terminal part numbers come from the maker drawings in `refs/datasheets/` (Molex SD-5557-003, SD-43025, JST VH, JST GH).
 
@@ -48,7 +48,7 @@ All GH plugs use JST contacts SSHL-002T-P0.2 (26-30 AWG). Pre-crimped GH leads a
 Without its NTC plugged in, a pack never charges: the board reads an open sensor as unsafe.
 
 ## Pi harness (Micro-Fit 3.0 to the Pi's 40-pin header)
-Board end: plug housing 43025-2000 (20-way), terminals **43030-0008** (20-24 AWG, plating B select gold, loose; Molex SD-43030 p.1). The board header J1001 is 43045-2002 (30 u" gold; 43045-2001, 15 u" gold, also fits; D-106), gold either way: never use the tin 43030-0007 / -0001 here, because tin against gold corrodes in a humid box (corrected 15 Dec 2026, field audit M1). Pi end: a 2 x 20, 2.54 mm crimp housing, Molex C-Grid III 90142-0040 with **gold** 90119-2110 terminals (22-24 AWG; enclosure BOM_FLAT D14; D-106 f: the tin 90119-0109 was listed before, and Raspberry Pi does not publish the header plating, so gold to match the common gold header), with only the positions below filled. Retention (19 Dec 2026, D-106): no clip part; once fitted and checked, a bead of neutral-cure silicone (BOM_FLAT A27) along the housing-to-header seam on two sides, peeled off for service.
+Board end: plug housing 43025-2000 (20-way), terminals **43030-0007** (20-24 AWG, plating A hot tin dip, loose; Molex SD-43030 table). The board header J1001 is the **tin** 43045-2000 (D-107: the only one JLC stocks, C485576), so the terminals are tin too: never use the gold 43030-0002 / -0008 here, because tin against gold corrodes in a humid box (field audit M1; D-107 swapped both sides together). Pi end: a 2 x 20, 2.54 mm crimp housing, Molex C-Grid III 90142-0040 with **gold** 90119-2110 terminals (22-24 AWG; enclosure BOM_FLAT D14; D-106 f: the tin 90119-0109 was listed before, and Raspberry Pi does not publish the header plating, so gold to match the common gold header), with only the positions below filled. Retention (19 Dec 2026, D-106): no clip part; once fitted and checked, a bead of neutral-cure silicone (BOM_FLAT A27) along the housing-to-header seam on two sides, peeled off for service.
 
 **Pi-end orientation (field audit M2).** The Pi's 40-pin header has no key, so this plug can go on rotated or shifted by a row, and either way puts 5 V on a ground or 3.3 V pin and kills the Pi. Mark pin 1 on the housing with paint, and the matching corner on the Pi. Before the first power-up, do the J1001 continuity check in `out/BRINGUP.md` ("Before sealing").
 
@@ -77,14 +77,13 @@ GPIO numbers and header pins: `state/calcs/gpio_map.md`. Power and ground pins: 
 - If the press-fit pins will not hold (loose or wobbling after fitting), have the helper solder 2 pins of an ordinary 2.54 mm header instead (1 minute, same plug).
 
 ## Fuses (no tools)
-Push a Littelfuse 0891010.NXS (10 A low-profile MINI) into each of F301, F321, F401, F431. The PV fuse F201 is a surface-mount NANO2 part that JLC solders on.
+Push a Littelfuse 0297010.WXNV (10 A MINI, D-107) into each of F301, F321, F401, F431. The PV fuse F201 is a surface-mount NANO2 part that JLC solders on.
 
 ## Before the first pack goes in
 1. With each pack on its finished plug but not on the board, check with a meter that + is in cavity 3 (A packs) or cavity 2 (docks). A reversed pack blows the fuse and can damage the pack's ideal-diode controller.
 2. Every cable end carries its printed tag and colour band; the board silk carries the same words. Plug like to like.
 
 ## Still open
-- **J201 (PV), J1001 (Pi) and the four fuse holders are not in JLC's stock.** Decided: bought from DigiKey with the boards and soldered by a helper when the boards arrive (six large through-hole parts, about 15 minutes).
 - Lengths: measure on the enclosure (Pi harness 100 mm maximum, above).
 - Pi-end retention: silicone bead, above (D-106).
 - Starlink far end: the Mini's DC cable (BOM_FLAT A17), cut and spliced to the VH lead; meter its polarity first. PV gauge step: a 12-10 to 16-14 AWG step-down heat-shrink butt splice per wire (BOM_FLAT A22b) joins the 12 AWG MC4 leads to the 16 AWG lead into J201. The 45750-3112 terminal takes 16 AWG only.

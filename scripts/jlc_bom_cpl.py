@@ -13,13 +13,16 @@ import xml.etree.ElementTree as ET
 O = sys.argv[1]
 # D-102 l (12 Dec 2026, Adi: "plug and play", no soldering by him): JLC fits every through-hole part it stocks (J301, J321,
 # J401, J431, J1201, JP1001: wave / hand soldering in the PCBA order). Not in JLC stock, so not in the assembly files:
-HANDFIT = {"F301", "F321", "F401", "F431",                       # Keystone 3557-2 fuse holders (JLC / LCSC stock 0)
-           "J201", "J1001"}                                      # Molex 39-30-1060 (PV), 43045-2001 (Pi): not listed at JLC
+# D-107 (19 Dec 2026, Adi: no hand soldering): the last six are JLC-fitted now: F301 / F321 / F401 / F431 XFCN XF-508P-B-B
+# (C19727305), J201 Molex 39-30-1060 (C114098), J1001 Molex 43045-2000 (C485576). Nothing is hand-fit.
+HANDFIT = set()
 copper_only = lambda ref: re.match(r"^(TP|NT)\d", ref) is not None
 ROT_ADD = [  # (footprint name regex, degrees to add); first match wins
     (r"^SOT-23-6$", 270), (r"^TSSOP-10_3x3mm_P0\.5mm$", 270), (r"^VSSOP-8_3x3mm_P0\.65mm$", 270),
     (r"^Infineon_PG-TSDSO-14", 270), (r"^TO-277A$", 90), (r"^SOT-23$", 180), (r"^JST_GH_BM0\dB-GHS-TBT", 180),
     (r"^Molex_Mini-Fit_Jr_5569-02A2_2x01_P4\.20mm_Horizontal$", 180), (r"^PinHeader_1x02_P2\.54mm_Vertical$", 270),
+    # D-107, fitted from the EasyEDA library footprints (pads paired by number, error 0.00 mm; method reproduces J401 / J1201):
+    (r"^Molex_Mini-Fit_Jr_5569-06A2_2x03_P4\.20mm_Horizontal$", 180), (r"^Molex_Micro-Fit_3\.0_43045-2000_2x10_P3\.00mm_Horizontal$", 180),
 ]
 # Position correction where JLC's library origin is not the KiCad anchor: (footprint regex, (dx, dy) in the KiCad footprint
 # frame at rotation 0, mm, y down). TO-277A: KiCad anchor is 2.765 mm from the two small leads, JLC's origin 2.03 mm
@@ -28,7 +31,9 @@ POS_ADD = [(r"^TO-277A$", (0.0, -0.735)),
            # through-hole sockets JLC fits (EasyEDA library origin vs KiCad anchor, derived 12 Dec 2026, out/audit_fix/rotation_rederive.txt)
            (r"^Molex_Mini-Fit_Jr_5569-02A2_2x01_P4\.20mm_Horizontal$", (0.0, 2.75)),
            (r"^JST_VH_B2PS-VH_1x02_P3\.96mm_Horizontal$", (1.98, 0.0)),
-           (r"^PinHeader_1x02_P2\.54mm_Vertical$", (0.0, 1.27))]
+           (r"^PinHeader_1x02_P2\.54mm_Vertical$", (0.0, 1.27)),
+           (r"^Molex_Mini-Fit_Jr_5569-06A2_2x03_P4\.20mm_Horizontal$", (4.2, 2.75)),            # D-107
+           (r"^Molex_Micro-Fit_3\.0_43045-2000_2x10_P3\.00mm_Horizontal$", (13.5, 1.5))]       # D-107
 def pos_add(fp, rot_deg):
     import math
     for rx, (lx, ly) in POS_ADD:

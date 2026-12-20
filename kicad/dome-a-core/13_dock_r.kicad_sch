@@ -2725,7 +2725,7 @@
 		)
 		(uuid "09093957-6c4a-49ad-a141-d19fcfd7f08b")
 	)
-	(text "8. TEST POINTS (expected). TP401 P1_PORT = wing + (9.2 to 14.6 V; 0 V with no wing and U407 off). TP404 P1_PK = TP401 less the F401 drop\n    (up to 97 mV at 10 A). TP405 / TP406 = P1_PK less 30 to 50 mV; clipping ONE to GND stops that gate drive only, its body diode still\n    conducts (LM7 p.15); never both above 2 A (10 A x 0.75 to 0.79 V = 7.5 to 7.9 W). TP407 U407 EN: under 0.24 V with the Pi off or the\n    line low, 2.89 to 3.3 V driven high; clip to GND = dock charge off both ways. Q405 DGATE drive: C415 pad to C416 pad under 0.1 V at\n    2 to 3 A of charge; 0.6 to 0.8 V = Q405 on its body diode (about 2.1 W [calc]): stop; U502 cannot see it. All in test T13-P1,\n    out/BRINGUP.md. No pad on GND, the middle node, the gates or the NTC / charge sense lines (OPEN, RISKS): probe at C413 (GND), C416\n    (P1_DC_MID), the gate pads (10 to 14.5 V above source when on, LM8 p.6), and R419 (ADC pin, note 9)."
+	(text "8. TEST POINTS (expected). TP401 P1_PORT = wing + (9.2 to 14.6 V; 0 V with no wing and U407 off). TP404 P1_PK = TP401 less the F401 drop\n    (up to 108 mV at 10 A, D-107). TP405 / TP406 = P1_PK less 30 to 50 mV; clipping ONE to GND stops that gate drive only, its body diode still\n    conducts (LM7 p.15); never both above 2 A (10 A x 0.75 to 0.79 V = 7.5 to 7.9 W). TP407 U407 EN: under 0.24 V with the Pi off or the\n    line low, 2.89 to 3.3 V driven high; clip to GND = dock charge off both ways. Q405 DGATE drive: C415 pad to C416 pad under 0.1 V at\n    2 to 3 A of charge; 0.6 to 0.8 V = Q405 on its body diode (about 2.1 W [calc]): stop; U502 cannot see it. All in test T13-P1,\n    out/BRINGUP.md. No pad on GND, the middle node, the gates or the NTC / charge sense lines (OPEN, RISKS): probe at C413 (GND), C416\n    (P1_DC_MID), the gate pads (10 to 14.5 V above source when on, LM8 p.6), and R419 (ADC pin, note 9)."
 		(exclude_from_sim no)
 		(at 254 204.47 0)
 		(effects
@@ -2802,7 +2802,7 @@
 		)
 		(uuid "39bc8ea0-fe7d-4356-89e1-e51d10f58e55")
 	)
-	(text "5. CURRENT, LOSS AND TEMPERATURE. Discharge: nothing on the board limits a dock below F401 (band in note 7; wing PCM 90 to 110 A). Dd pair at 10 A, both working: 255 mW typ / 405 mW worst, Tj 82 C in\n    70 C air; one drive open, survivor 1.03 W, 132 C (calcs/pack_isolation_a2.md 6.2, 60 K/W ASSUMED). At F401's 135 % point (13.13 A) one FET is at 109 % of its 12 A rating (rated on a 650 mm2 2 oz\n    pad, NT p.1): over the 80 % rule (calcs/thermal.md 81; critic 2026-12-06 H1 / H4): OPEN, no owner ruling (D-083 does not cover it). F401 0.76 W cold at 10 A (7.59 mohm), 0.97 W warm (97 mV typ,\n    LPM p.1). Charge: firmware holds a dock at 2.85 A (charge_sense.md, D-044): Q405 / Q408 2.85^2 x 6.1 mohm x 1.7 = 0.08 W each [calc]. HUNG PI with P1_CHG_EN latched high: up to 7.64 A for at most\n    about 5 s (5 s = the Pi hardware watchdog, D-083.2, NOT yet bench-tested; PLAN exception 11, D-078): 0.48 / 0.61 W each, Tj 89 / 92 C (thermal.md dock charge rows). R423 0.29 W at 7.64 A [calc] =\n    10 % of 3 W at 70 C (WSLP p.1); 41 mW at 2.85 A. U405 / U406 80 uA typ / 130 uA max each (LM7 p.6); U407 397 uA typ at 12 V with EN high only (LM8 p.5)."
+	(text "5. CURRENT, LOSS AND TEMPERATURE. Discharge: nothing on the board limits a dock below F401 (band in note 7; wing PCM 90 to 110 A). Dd pair at 10 A, both working: 255 mW typ / 405 mW worst, Tj 82 C in\n    70 C air; one drive open, survivor 1.03 W, 132 C (calcs/pack_isolation_a2.md 6.2, 60 K/W ASSUMED). At F401's 135 % point (13.13 A) one FET is at 109 % of its 12 A rating (rated on a 650 mm2 2 oz\n    pad, NT p.1): over the 80 % rule (calcs/thermal.md 81; critic 2026-12-06 H1 / H4): OPEN, no owner ruling (D-083 does not cover it). F401 0.74 W cold at 10 A (7.42 mohm), 1.08 W warm (108 mV typ, MINI 0297010, F32 p.1; D-107). Charge: firmware holds a dock at 2.85 A (charge_sense.md, D-044): Q405 / Q408 2.85^2 x 6.1 mohm x 1.7 = 0.08 W each [calc]. HUNG PI with P1_CHG_EN latched high: up to 7.64 A for at most\n    about 5 s (5 s = the Pi hardware watchdog, D-083.2, NOT yet bench-tested; PLAN exception 11, D-078): 0.48 / 0.61 W each, Tj 89 / 92 C (thermal.md dock charge rows). R423 0.29 W at 7.64 A [calc] =\n    10 % of 3 W at 70 C (WSLP p.1); 41 mW at 2.85 A. U405 / U406 80 uA typ / 130 uA max each (LM7 p.6); U407 397 uA typ at 12 V with EN high only (LM8 p.5)."
 		(exclude_from_sim no)
 		(at 25.4 283.21 0)
 		(effects
@@ -2824,7 +2824,7 @@
 		)
 		(uuid "518e1da5-2152-43a4-87d9-555ffc703c75")
 	)
-	(text "12. PARTS. Q403 to Q408 NTMFS5C670NLT1G (60 V = 43 % of 26.0\n    V, VGS +/-20 V vs 14.5 V drive, NT p.1), KiCad SO-8FL\n    glyph (same pins 1-3 S, 4 G, 5 D). U405 / U406\n    LM74700QDBVRQ1, U407 LM74800QDRRRQ1, AEC-Q100. Ceramics 50\n    V X7R: 29 % at 14.6 V. F401 fields carry the fuse only\n    (C3661987); the Keystone 3557-2 holder is its own hand-fit\n    BOM line, fuse loose (D-089i). J402 JST GH BM02B-GHS-TBT top\n    entry, 1 A / 50 V (GH p.1, p.3); pin 1 on the footprint:\n    footprint audit, OPEN (wing_ntc.md 10 Q8)."
+	(text "12. PARTS. Q403 to Q408 NTMFS5C670NLT1G (60 V = 43 % of 26.0\n    V, VGS +/-20 V vs 14.5 V drive, NT p.1), KiCad SO-8FL\n    glyph (same pins 1-3 S, 4 G, 5 D). U405 / U406\n    LM74700QDBVRQ1, U407 LM74800QDRRRQ1, AEC-Q100. Ceramics 50\n    V X7R: 29 % at 14.6 V. F401 fields carry the holder\n    (XFCN XF-508P-B-B, C19727305, JLC-fitted, D-107); the 0297010.WXNV\n    fuse is bought loose and pushed in. J402 JST GH BM02B-GHS-TBT top\n    entry, 1 A / 50 V (GH p.1, p.3); pin 1 on the footprint:\n    footprint audit, OPEN (wing_ntc.md 10 Q8)."
 		(exclude_from_sim no)
 		(at 335.28 77.47 0)
 		(effects
@@ -2989,7 +2989,7 @@
 		)
 		(uuid "d03a37d6-cec0-4404-b219-7608c17ecb4d")
 	)
-	(text "7. CROWBAR, FUSE, REVERSED WING (D-029, D-082, D-083). D401 SMDJ16A, cathode P1_PK, anode GND, on the pack-node side of F401 so a\n    reversed wing's fault current runs through the fuse: stand-off 16.0 V vs 14.6 V full, 26.0 V clamp at 115.4 A, 300 A 8.3 ms forward\n    (tvs_bat_smdj16a.md p.1, p.2). F401 Littelfuse 0891010.NXS 10 A, 58 V DC, 1000 A interrupting (LPM p.1) in a Keystone 3557-2 holder,\n    field replaceable; the wing has its own 0251010 10 A fuse (D-082). CURRENT BAND: F401 holds 10.29 to 10.70 A indefinitely and is\n    sure to open only above 12.6 to 13.1 A (its 135 % point is 13.13 A; protection_coordination.md). One dock feeding every load at its\n    limiter = 12.59 A = 101 % of J401's 12.5 A: ACCEPTED by the owner (D-083.1). Dd FET at 13.13 A = 109 % of 12 A: OPEN (note 5).\n    REVERSED WING (PLAN exception 5, accepted): D401 conducts forward and F401 blows, but U407 OUT (pin 9, on P1_PK) is pulled to about\n    -7.3 V against its -0.3 V absolute minimum (LM8 p.4; lm7480.md 5, 8.1), and Q405 / Q408, U407 and U502 (sheet 15) may be damaged.\n    R423 is outside the fault loop (Q408 blocks it, reversed_pack_v6.md 3b). After any such event replace F401 and re-run test T13-P1\n    (out/BRINGUP.md) before the dock is used again. Unplugging a wing under load may also pull P1_PK below -0.3 V until D401 conducts:\n    not analysed, OPEN (RISKS sheet 13 r2)."
+	(text "7. CROWBAR, FUSE, REVERSED WING (D-029, D-082, D-083). D401 SMDJ16A, cathode P1_PK, anode GND, on the pack-node side of F401 so a\n    reversed wing's fault current runs through the fuse: stand-off 16.0 V vs 14.6 V full, 26.0 V clamp at 115.4 A, 300 A 8.3 ms forward\n    (tvs_bat_smdj16a.md p.1, p.2). F401 Littelfuse 0297010.WXNV 10 A MINI, 32 V DC, 1000 A interrupting (F32 p.1) in an XFCN XF-508P-B-B holder,\n    field replaceable; the wing has its own 0251010 10 A fuse (D-082). CURRENT BAND: F401 holds 10.29 to 10.70 A indefinitely and is\n    sure to open only above 12.6 to 13.1 A (its 135 % point is 13.13 A; protection_coordination.md). One dock feeding every load at its\n    limiter = 12.59 A = 101 % of J401's 12.5 A: ACCEPTED by the owner (D-083.1). Dd FET at 13.13 A = 109 % of 12 A: OPEN (note 5).\n    REVERSED WING (PLAN exception 5, accepted): D401 conducts forward and F401 blows, but U407 OUT (pin 9, on P1_PK) is pulled to about\n    -7.3 V against its -0.3 V absolute minimum (LM8 p.4; lm7480.md 5, 8.1), and Q405 / Q408, U407 and U502 (sheet 15) may be damaged.\n    R423 is outside the fault loop (Q408 blocks it, reversed_pack_v6.md 3b). After any such event replace F401 and re-run test T13-P1\n    (out/BRINGUP.md) before the dock is used again. Unplugging a wing under load may also pull P1_PK below -0.3 V until D401 conducts:\n    not analysed, OPEN (RISKS sheet 13 r2)."
 		(exclude_from_sim no)
 		(at 254 189.23 0)
 		(effects
@@ -5508,7 +5508,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C"
+		(property "Value" "10 A, 32 V DC, 1000 A interrupt, 7.42 mohm cold; holder 15 to 30 A, -40 to +125 C"
 			(at 66.04 52.959 90)
 			(hide yes)
 			(show_name no)
@@ -5519,7 +5519,7 @@
 				)
 			)
 		)
-		(property "Footprint" "dome-a-local:Fuseholder_Keystone_3557-2_LowProfileMini"
+		(property "Footprint" "dome-a-local:Fuseholder_XFCN_XF-508P_MINI"
 			(at 66.04 50.8 90)
 			(hide yes)
 			(show_name no)
@@ -5530,7 +5530,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "refs/datasheets/xfcn_xf-508p.pdf"
 			(at 66.04 50.8 90)
 			(hide yes)
 			(show_name no)
@@ -5552,7 +5552,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3557-2"
+		(property "MPN" "XFCN XF-508P-B-B"
 			(at 64.77 39.37 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5563,7 +5563,7 @@
 				(justify right)
 			)
 		)
-		(property "Rating" "58 V DC, 1000 A interrupt (LPM p.1)"
+		(property "Rating" "32 V DC, 1000 A interrupt (F32 p.1)"
 			(at 66.04 50.8 90)
 			(hide yes)
 			(show_name no)
@@ -5574,7 +5574,7 @@
 				)
 			)
 		)
-		(property "Spec" "10 A 58 V MINI fuse in holder"
+		(property "Spec" "10 A 32 V MINI fuse in holder"
 			(at 64.77 36.83 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5585,7 +5585,7 @@
 				(justify right)
 			)
 		)
-		(property "Sourcing" "HAND-FIT holder: DigiKey 36-3557-2-ND (LCSC C352820 JLC stock 0)"
+		(property "Sourcing" "JLC C19727305 (D-107)"
 			(at 66.04 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -5596,7 +5596,7 @@
 				)
 			)
 		)
-		(property "Fuse" "Littelfuse 0891010.NXS, LCSC C3661987: own BOM line, loose, fitted by hand"
+		(property "Fuse" "Littelfuse 0297010.WXNV (MINI 10 A, LCSC C151094): bought loose, pushed in by hand"
 			(at 66.04 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -5607,7 +5607,18 @@
 				)
 			)
 		)
-		(property "DigiKey" "36-3557-2-ND (holder)"
+		(property "DigiKey" "fuse only: Littelfuse 0297010.WXNV"
+			(at 66.04 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C19727305"
 			(at 66.04 50.8 0)
 			(hide yes)
 			(show_name no)

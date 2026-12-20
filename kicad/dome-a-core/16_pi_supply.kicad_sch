@@ -3167,7 +3167,7 @@
 		)
 		(uuid "d09004c7-1601-4904-bfbf-03ce8a2baf61")
 	)
-	(text "J1001 = Pi harness, board end (Molex 43045-2001, HAND-FIT:\nno JLC listing; gold terminals 43030-0002). Circuit k + 10 sits\nabove circuit k: numbering checked in the footprint audit\n(state/footprints.md J1001, SD-43045-001 p.1, PASS).\nHarness: 22 AWG, 100 mm, one wire per terminal. Rating per\ncircuit: board end 3.5 A at 22 AWG (UF3-PS p.8), Pi end\nC-Grid III 3 A. At 5 A: 2.5 A per +5 V circuit (71 % / 83 %,\nPLAN exception 12); GND 0.83 A per circuit (6 circuits).\nPi end, 2 x 20 C-Grid III housing (rpi5.md 1). Circuit:\nsignal, Pi GPIO, header pin. 1: P1_CHG_EN, GPIO17, pin 11.\n2: I2C_A_SDA, GPIO2, pin 3. 3: I2C_A_SCL, GPIO3, pin 5.\n6: P2_CHG_EN, GPIO27, pin 13. 7: SL_SW_EN, GPIO12, pin 32.\n12: CHG_VABS, GPIO24, pin 18. 13: AM_EN, GPIO23, pin 16.\n16: BTN_LED, GPIO13, pin 33. 17: ICHG_A_EN, GPIO22, pin 15.\n10 / 20: +5V_PI to pins 2 / 4. 11: PI_3V3 from pin 1 (or 17).\n4, 5, 8, 9, 18, 19: GND. 14 / 15: PWRBTN_A / B (panel\nbutton contacts) ARE on J1001.14 / .15 at the board end; at\nthe Pi end these two wires leave the 2 x 20 housing as a\n2-wire tail to the Pi's J2 power-button pads (no header pin).\nOut: +5V_PI. In: PI_3V3 (the Pi's own 3.3 V, PWR_FLAG\nhere), no series part: supplies the bus-A parts on sheets\n06 and 15 and the wing NTC bias R416 / R446 (13 / 14).\nNo ESD / TVS parts on the harness lines (inside the box,\nintent J1001 note); no fuse on +5V_PI (note 4)."
+	(text "J1001 = Pi harness, board end (Molex 43045-2000 tin, JLC-fitted\n(D-107); tin terminals 43030-0007). Circuit k + 10 sits\nabove circuit k: numbering checked in the footprint audit\n(state/footprints.md J1001, SD-43045-001 p.1, PASS).\nHarness: 22 AWG, 100 mm, one wire per terminal. Rating per\ncircuit: board end 3.5 A at 22 AWG (UF3-PS p.8), Pi end\nC-Grid III 3 A. At 5 A: 2.5 A per +5 V circuit (71 % / 83 %,\nPLAN exception 12); GND 0.83 A per circuit (6 circuits).\nPi end, 2 x 20 C-Grid III housing (rpi5.md 1). Circuit:\nsignal, Pi GPIO, header pin. 1: P1_CHG_EN, GPIO17, pin 11.\n2: I2C_A_SDA, GPIO2, pin 3. 3: I2C_A_SCL, GPIO3, pin 5.\n6: P2_CHG_EN, GPIO27, pin 13. 7: SL_SW_EN, GPIO12, pin 32.\n12: CHG_VABS, GPIO24, pin 18. 13: AM_EN, GPIO23, pin 16.\n16: BTN_LED, GPIO13, pin 33. 17: ICHG_A_EN, GPIO22, pin 15.\n10 / 20: +5V_PI to pins 2 / 4. 11: PI_3V3 from pin 1 (or 17).\n4, 5, 8, 9, 18, 19: GND. 14 / 15: PWRBTN_A / B (panel\nbutton contacts) ARE on J1001.14 / .15 at the board end; at\nthe Pi end these two wires leave the 2 x 20 housing as a\n2-wire tail to the Pi's J2 power-button pads (no header pin).\nOut: +5V_PI. In: PI_3V3 (the Pi's own 3.3 V, PWR_FLAG\nhere), no series part: supplies the bus-A parts on sheets\n06 and 15 and the wing NTC bias R416 / R446 (13 / 14).\nNo ESD / TVS parts on the harness lines (inside the box,\nintent J1001 note); no fuse on +5V_PI (note 4)."
 		(exclude_from_sim no)
 		(at 317.5 190.5 0)
 		(effects
@@ -5468,7 +5468,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "Micro-Fit 3.0 dual row right angle, 20 circuits, finish B 15 u\" select gold; 3.5 A per circuit at 22 AWG (24-circuit column; V6g: 22 AWG, the largest the Pi-end C-Grid III terminal takes)"
+		(property "Value" "Micro-Fit 3.0 dual row right angle, 20 circuits, tin (43045-2000)"
 			(at 364.49 129.667 0)
 			(hide yes)
 			(show_name no)
@@ -5512,7 +5512,7 @@
 				)
 			)
 		)
-		(property "Sourcing" "HAND-FIT: no JLC listing (43045-2001 / 43045-2000 / 39-30-1060 searched, live JL"
+		(property "Sourcing" "JLC C485576 (D-107)"
 			(at 363.22 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -5523,7 +5523,7 @@
 				)
 			)
 		)
-		(property "MPN" "Molex 43045-2002 (30 u\" gold; 43045-2001 15 u\" gold also fits, D-106)"
+		(property "MPN" "Molex 43045-2000 (tin, D-107)"
 			(at 357.5 100.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5554,6 +5554,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "LCSC" "C485576"
+			(at 363.22 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "1"

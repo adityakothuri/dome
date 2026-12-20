@@ -2407,7 +2407,7 @@
 		)
 		(uuid "0747fe4e-fdcf-4083-b10f-861e745ddd78")
 	)
-	(text "12. PARTS. Q325 to Q328 NTMFS5C670NLT1G (60 V = 43 % of the 26.0 V clamp, VGS +/-20 V vs 14.5 V max drive, NT p.1; not\n    AEC-Q101), drawn with KiCad's SO-8FL N-MOSFET glyph (NTMFS016N06CT1G symbol, same pins 1-3 S, 4 G, 5 D). U322 /\n    U323 LM74700QDBVRQ1, U324 LM74800QDRRRQ1, AEC-Q100 grade 1. Ceramics 50 V X7R: 14.6 V in service (29 %), 52 % at\n    the 26.0 V clamp level. J321 Molex 39-30-1040 (part and footprint as J301), hand-fitted; numbering checked against\n    the MF-RA p.1 5569-04A2 view (J321 note). The 4 circuit receptacle part number is not on file."
+	(text "12. PARTS. Q325 to Q328 NTMFS5C670NLT1G (60 V = 43 % of the 26.0 V clamp, VGS +/-20 V vs 14.5 V max drive, NT p.1; not\n    AEC-Q101), drawn with KiCad's SO-8FL N-MOSFET glyph (NTMFS016N06CT1G symbol, same pins 1-3 S, 4 G, 5 D). U322 /\n    U323 LM74700QDBVRQ1, U324 LM74800QDRRRQ1, AEC-Q100 grade 1. Ceramics 50 V X7R: 14.6 V in service (29 %), 52 % at\n    the 26.0 V clamp level. J321 Molex 39-30-1040 (part and footprint as J301), JLC-fitted (C293510); numbering checked against\n    the MF-RA p.1 5569-04A2 view (J321 note). The 4 circuit receptacle part number is not on file."
 		(exclude_from_sim no)
 		(at 254 247.65 0)
 		(effects
@@ -2594,7 +2594,7 @@
 		)
 		(uuid "a368cd70-00e4-42c0-87a1-80082035b4a0")
 	)
-	(text "7. CROWBAR AND FUSE (D-029 item 3). D326 SMDJ16A, cathode PK_A2, anode GND: stand-off 16.0 V against the 14.6 V full\n    pack, breakdown 17.8 to 19.7 V, 26.0 V clamp at 115.4 A, 2 uA leakage at 16 V (tvs_bat_smdj16a.md p.2). A pack\n    plugged in reversed forward-biases it; it carries the fault (300 A 8.3 ms forward surge, p.1) until F321 opens\n    (0.7 to 1.1 ms, reversed_pack_v6.md 3) or the pack's own protection cuts off. F321 Littelfuse 0891010.NXS 10 A, 58\n    V DC, 1000 A interrupting (LPM p.1) in a Keystone 3557-2 holder, hand-fitted, field replaceable; 10 A, not SPEC's\n    15 A: the pack gives at most 7 A on 18 AWG leads (D-012, owner's call); J321 rating in the J321 note. The pack -\n    lead is board GND, unfused: every fault path closes through F321 (reversed_pack_v6.md 1). Shorted Q101: CHG_BUS\n    may pass D326's 17.8 V lowest breakdown (sheet 10 note 3); its pulse energy is OPEN. PLAN exception 5: a reversed\n    pack blows F321 and may damage Q327 / Q328, U324, the charger's sense pins or U502; the branch through R337 / U324\n    has not been re-derived since the back-to-back pair (D-050): OPEN design item."
+	(text "7. CROWBAR AND FUSE (D-029 item 3). D326 SMDJ16A, cathode PK_A2, anode GND: stand-off 16.0 V against the 14.6 V full\n    pack, breakdown 17.8 to 19.7 V, 26.0 V clamp at 115.4 A, 2 uA leakage at 16 V (tvs_bat_smdj16a.md p.2). A pack\n    plugged in reversed forward-biases it; it carries the fault (300 A 8.3 ms forward surge, p.1) until F321 opens\n    (0.7 to 1.1 ms, reversed_pack_v6.md 3) or the pack's own protection cuts off. F321 Littelfuse 0297010.WXNV 10 A MINI, 32\n    V DC, 1000 A interrupting (F32 p.1) in an XFCN XF-508P-B-B holder, JLC-fitted (D-107), field replaceable; 10 A, not SPEC's\n    15 A: the pack gives at most 7 A on 18 AWG leads (D-012, owner's call); J321 rating in the J321 note. The pack -\n    lead is board GND, unfused: every fault path closes through F321 (reversed_pack_v6.md 1). Shorted Q101: CHG_BUS\n    may pass D326's 17.8 V lowest breakdown (sheet 10 note 3); its pulse energy is OPEN. PLAN exception 5: a reversed\n    pack blows F321 and may damage Q327 / Q328, U324, the charger's sense pins or U502; the branch through R337 / U324\n    has not been re-derived since the back-to-back pair (D-050): OPEN design item."
 		(exclude_from_sim no)
 		(at 254 170.18 0)
 		(effects
@@ -2616,7 +2616,7 @@
 		)
 		(uuid "ae228048-a870-4896-9019-3fc42aaa4005")
 	)
-	(text "6. CURRENT, LOSS AND TEMPERATURE. Discharge at 7 A (pack limit, D-018): the Dd pair, both working, 140 mW typ / 203 mW\n    worst, Tj 76 C in 70 C air; one gate drive open, the other FET alone 424 mW, 95 C (calcs/pack_isolation_a2.md 6.2;\n    60 K/W ASSUMED: NT's 41 K/W needs 650 mm2 of 2 oz copper per FET, p.1 note 2). F321 at 7 A: 0.37 W cold (7^2 x\n    7.59 mohm) to 0.48 W warm (9.7 mohm = 97 mV typ drop at 10 A) [calc], LPM p.1 (fuses_lowprofile.md 2). Charge:\n    firmware holds each A path at 3.00 A (calcs/charge_sense.md 4): Q327 / Q328 0.09 W each. NO PI: 2.30 A max in all\n    (note 4; PLAN exception 11, D-068): 0.05 W each [calc]. HUNG PI (ICHG_A_EN or a dock line latched high): 6.17 or\n    7.64 A for at most about 5 s, until the watchdog resets the Pi (exception 11, D-078). The rows below use 7.64 A as\n    a steady-state bound: Q327 / Q328 each 7.64^2 x 6.1 mohm x 1.7 (hot, NT p.3) = 0.61 W [calc], Tj about 106 to 110\n    C at 70 C air on the same 60 K/W (lm7480.md 6, 8 A row). R337: 0.29 W at 7.64 A [calc] = 10 % of 3 W at 70 C (WSLP\n    p.1); 61 mW at 3.5 A. U324 397 uA typ (EN high, LM8 p.5); U322 / U323 80 uA typ, 130 max each (LM7 p.6)."
+	(text "6. CURRENT, LOSS AND TEMPERATURE. Discharge at 7 A (pack limit, D-018): the Dd pair, both working, 140 mW typ / 203 mW\n    worst, Tj 76 C in 70 C air; one gate drive open, the other FET alone 424 mW, 95 C (calcs/pack_isolation_a2.md 6.2;\n    60 K/W ASSUMED: NT's 41 K/W needs 650 mm2 of 2 oz copper per FET, p.1 note 2). F321 at 7 A: 0.36 W cold (7^2 x 7.42 mohm) to 0.53 W warm (10.8 mohm = 108 mV typ drop at 10 A) [calc], MINI 0297010, F32 p.1 (D-107). Charge:\n    firmware holds each A path at 3.00 A (calcs/charge_sense.md 4): Q327 / Q328 0.09 W each. NO PI: 2.30 A max in all\n    (note 4; PLAN exception 11, D-068): 0.05 W each [calc]. HUNG PI (ICHG_A_EN or a dock line latched high): 6.17 or\n    7.64 A for at most about 5 s, until the watchdog resets the Pi (exception 11, D-078). The rows below use 7.64 A as\n    a steady-state bound: Q327 / Q328 each 7.64^2 x 6.1 mohm x 1.7 (hot, NT p.3) = 0.61 W [calc], Tj about 106 to 110\n    C at 70 C air on the same 60 K/W (lm7480.md 6, 8 A row). R337: 0.29 W at 7.64 A [calc] = 10 % of 3 W at 70 C (WSLP\n    p.1); 61 mW at 3.5 A. U324 397 uA typ (EN high, LM8 p.5); U322 / U323 80 uA typ, 130 max each (LM7 p.6)."
 		(exclude_from_sim no)
 		(at 254 148.59 0)
 		(effects
@@ -5785,7 +5785,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C"
+		(property "Value" "10 A, 32 V DC, 1000 A interrupt, 7.42 mohm cold; holder 15 to 30 A, -40 to +125 C"
 			(at 63.5 52.959 90)
 			(hide yes)
 			(show_name no)
@@ -5796,7 +5796,7 @@
 				)
 			)
 		)
-		(property "Footprint" "dome-a-local:Fuseholder_Keystone_3557-2_LowProfileMini"
+		(property "Footprint" "dome-a-local:Fuseholder_XFCN_XF-508P_MINI"
 			(at 63.5 50.8 90)
 			(hide yes)
 			(show_name no)
@@ -5807,7 +5807,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "refs/datasheets/xfcn_xf-508p.pdf"
 			(at 63.5 50.8 90)
 			(hide yes)
 			(show_name no)
@@ -5829,7 +5829,7 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3557-2"
+		(property "MPN" "XFCN XF-508P-B-B"
 			(at 57.15 43.18 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5840,7 +5840,7 @@
 				(justify right)
 			)
 		)
-		(property "Rating" "58 V DC, 1000 A interrupt (LPM p.1)"
+		(property "Rating" "32 V DC, 1000 A interrupt (F32 p.1)"
 			(at 63.5 50.8 90)
 			(hide yes)
 			(show_name no)
@@ -5851,7 +5851,7 @@
 				)
 			)
 		)
-		(property "Spec" "10 A 58 V MINI fuse in holder"
+		(property "Spec" "10 A 32 V MINI fuse in holder"
 			(at 57.15 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5862,7 +5862,7 @@
 				(justify right)
 			)
 		)
-		(property "Sourcing" "HAND-FIT"
+		(property "Sourcing" "JLC C19727305 (D-107)"
 			(at 57.15 45.72 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5872,7 +5872,7 @@
 				)
 			)
 		)
-		(property "Fuse" "Littelfuse 0891010.NXS, LCSC C3661987: own BOM line, loose, fitted by hand"
+		(property "Fuse" "Littelfuse 0297010.WXNV (MINI 10 A, LCSC C151094): bought loose, pushed in by hand"
 			(at 63.5 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -5883,7 +5883,18 @@
 				)
 			)
 		)
-		(property "DigiKey" "36-3557-2-ND (holder)"
+		(property "DigiKey" "fuse only: Littelfuse 0297010.WXNV"
+			(at 63.5 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C19727305"
 			(at 63.5 50.8 0)
 			(hide yes)
 			(show_name no)

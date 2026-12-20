@@ -26,7 +26,7 @@ There is no solar switch. Unplug or plug the solar cable (J201 or the MC4 plugs)
 - **Plugging in:** A1 first, then A2, then the docks, and solar last.
 
 ## Fuses (F301, F321, F401, F431)
-- Each is a **10 A low-profile MINI blade fuse, Littelfuse 0891010.NXS**. It pushes into its holder by hand. Carry spares.
+- Each is a **10 A MINI blade fuse, Littelfuse 0297010.WXNV** (any 10 A MINI / ATM blade fuse fits the holder). It pushes into its holder by hand. Carry spares.
 - **Symptom:** a pack or wing that never charges or discharges while the others do.
 - **Check:** unplug that pack, pull its fuse and test it on the meter's beep. No beep means the fuse is blown: push in a spare.
 - **A fuse that blows again:** the pack or its cable is faulty. Leave that pack out and run on the others.

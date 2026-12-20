@@ -3,13 +3,13 @@
 The box will condense. Some charger spacings near U101 are 0.15 mm at up to about 52 V (D-088), and D-088 counts on a coating there. An uncoated board can leak or grow dendrites in months. Coat every board before it is sealed. Mega prompt 16.2; requirements MEC-011, PRT-016.
 
 ## When
-After the hand-fit parts are soldered (J201, J1001, F301 / F321 / F401 / F431) and after the board passes `out/BRINGUP.md`, including "Before sealing". Coat last, because a coated board is hard to probe.
+After the board passes `out/BRINGUP.md`, including "Before sealing" (D-107: no part is hand-fitted any more). Coat last, because a coated board is hard to probe.
 
 ## What
 - An acrylic conformal coating (type AR, to IPC-CC-830), applied by aerosol or brush. Acrylic, because a solvent removes it locally if a part must be reworked.
 - Two thin coats, about 25 to 75 um dry in total, on both sides. Pick one with a UV tracer if you can, so coverage can be checked under a UV torch.
 - Cure as the maker says before the box is closed.
-- Hand coating at home is fine. JLC's coating option is not needed, because the hand-fit parts go on after JLC.
+- Hand coating at home is fine, and keeps the coat after bring-up, so it stays the plan (D-107 would allow JLC's coating option, but the board would then be coated before it is tested).
 
 ## Mask first (do NOT coat these)
 Use Kapton tape or a peel-off masking compound, and remove it before the coating cures fully.

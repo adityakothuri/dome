@@ -1,8 +1,10 @@
 # Order notes, Dome A core board (rewritten 12 Dec 2026, D-102, after the pre-order audit)
 
-> **19 Dec 2026, later (D-106):** J1001 is bought as Molex 43045-2002 (see section 5). Everything to buy, board and kit, is in one list: `~/dome/dome_cad/v2/refine/BOM_FLAT.md` section 1b (board) and sections 2 to 4 (harness and enclosure).
+> **19 Dec 2026, latest (D-107): nothing on this board is hand-soldered any more.** JLC fits all six parts that were hand-fit: the four fuse holders are now XFCN XF-508P-B-B (C19727305, 51,438 in stock), J201 is C114098 (Molex 39301060, 4,686), J1001 is C485576 (Molex 43045-2000, tin, 745). Fuses are standard MINI 0297010.WXNV (C151094), pushed in by hand. The DigiKey lines for these parts are gone (section 5).
+
+> **19 Dec 2026, later (D-106, superseded for J1001 by D-107):** J1001 was to be bought as Molex 43045-2002; it is now the JLC-fitted 43045-2000. Everything to buy, board and kit, is in one list: `~/dome/dome_cad/v2/refine/BOM_FLAT.md` section 1b (board) and sections 2 to 4 (harness and enclosure).
 >
-> **19 Dec 2026 (D-104, D-105):** BSC070N10LS5ATMA1 dropped to 3 in JLC stock (7 needed per board). Q101-Q104, Q108, Q109 and Q201 are now Infineon **BSC0805LS (C534374)**, which has the same datasheet values, pinout and land pattern (`state/datasheets/bsc0805ls.md`). Live JLC assembly stock checked for all 131 BOM part numbers on 19 Dec: every one covers 5 boards (`out/d105/jlc_stock_19dec.json`). U1201 heat copper added (D-104). Upload the files in `out/fab/` as before. The 6 hand-fit parts are unchanged.
+> **19 Dec 2026 (D-104, D-105):** BSC070N10LS5ATMA1 dropped to 3 in JLC stock (7 needed per board). Q101-Q104, Q108, Q109 and Q201 are now Infineon **BSC0805LS (C534374)**, which has the same datasheet values, pinout and land pattern (`state/datasheets/bsc0805ls.md`). Live JLC assembly stock checked for all 131 BOM part numbers on 19 Dec: every one covers 5 boards (`out/d105/jlc_stock_19dec.json`). U1201 heat copper added (D-104). Upload the files in `out/fab/` as before. (The 6 hand-fit parts of that day are JLC parts since D-107.)
 
 Adi places the order. The agent orders nothing and spends nothing.
 
@@ -16,8 +18,8 @@ Adi places the order. The agent orders nothing and spends nothing.
 | What | File |
 |---|---|
 | Gerbers + drill (13 layer files, PTH and NPTH Excellon) | `out/fab/dome-a-core_gerbers_jlc.zip` |
-| BOM (150 lines, 357 parts, every line has an LCSC number) | `out/fab/BOM_JLC.csv` |
-| CPL (357 rows, all Top) | `out/fab/CPL_JLC.csv` |
+| BOM (153 lines, 363 parts, every line has an LCSC number; D-107) | `out/fab/BOM_JLC.csv` |
+| CPL (363 rows, all Top; D-107) | `out/fab/CPL_JLC.csv` |
 | Assembly drawing, every reference (send with the order; 184 references have no room on the silkscreen and are hidden there) | `out/fab/assembly_top.png` / `.svg` |
 
 Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if a fitted schematic part is missing from the BOM or CPL.
@@ -62,7 +64,7 @@ Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if 
 
 ### Not placed by JLC
 - **DNP (20 parts, by design):** C132, C133, C134, C136, C1211, D103, D104, JP103, JP104, JP302, JP322, JP401, JP431, R135, R136, R137, R139, R140, R151, R1229. Their pads still get paste; that is harmless.
-- **Hand-fit through-hole parts:** section 5.
+- **Hand-fit parts:** none since D-107 (section 5); the fuses are pushed in by hand.
 - **Copper only, no part:** test pads TP*, net ties NT301 to NT432, fiducials, mounting holes.
 
 **Re-read 19 Dec 2026 (`out/d105/jlc_stock_19dec.json`), thin lines:** C1403 10TPB150ML (C347536) **11** (was 51 a week ago), R113 (C1870059) **13**, U1201 (C22394341) 70, D206 (C522700) 152, U502 (C3687526) 425. Each needs 1 per board, 5 in all. These can sell out within days: order soon, and check them on the BOM page before paying.
@@ -85,26 +87,26 @@ The CPL adds an angle to KiCad's rotation for the footprints whose JLC library p
 | Mini-Fit Jr 2-way (KiCad footprint) | J401, J431 (CPL position also moved to the middle of the two pins) | +180 |
 | JST VH | J1201 (CPL position moved to the middle of the two pins) | 0 |
 | 2-pin header | JP1001 (CPL position moved to the middle of the two pins) | +270 |
+| Mini-Fit Jr 6-way (J201, C114098) | J201 (CPL position moved by (4.2, 2.75) mm in the footprint frame, D-107) | +180 |
+| Micro-Fit 3.0 20-way (J1001, C485576) | J1001 (CPL position moved by (13.5, 1.5) mm in the footprint frame, D-107) | +180 |
+| XF-508P fuse holder (F301, F321, F401, F431, C19727305) | KiCad anchor is the body centre, as JLC's (D-107; the pads are symmetric, so a 180 degree turn fits too) | 0 |
 
 For every polarised or multi-pin part, the pin-1 position to hold against the preview is in `state/CRITIC/2026-12-12_final_bom_cpl_assembly.md`, table E1 (129 parts). Two parts moved since that table: R153 is now at (81.55, 106.34) vertical, C1010 is turned 180 degrees (neither is polarised).
 
-## 5. Through-hole parts, and what is still hand-fit
-JLC now fits the through-hole sockets it stocks: J301, J321 (C293510), J401, J431 (C240832), J1201 (C158007) and JP1001 (C492401). They are in the BOM and CPL. On the PCBA form, allow through-hole assembly (JLC: wave or hand soldering, about USD 3.5 plus a small fee per joint, one extra day).
+## 5. Through-hole parts: all fitted by JLC (D-107)
+JLC fits every through-hole part: J201 (C114098), J301, J321 (C293510), J401, J431 (C240832), J1001 (C485576), J1201 (C158007), JP1001 (C492401) and the fuse holders F301, F321, F401, F431 (C19727305). They are in the BOM and CPL. On the PCBA form, allow through-hole assembly (JLC: wave or hand soldering, about USD 3.5 plus a small fee per joint, one extra day).
 
-Not in JLC's stock, so not in the BOM:
+Bought loose, not in the JLC BOM:
 
 | Ref | Part | Source | Per board | For 5 boards |
 |---|---|---|---|---|
-| F301, F321, F401, F431 | Keystone 3557-2 fuse holder | DigiKey 36-3557-2-ND (236,884 in stock, 19 Dec) | 4 | 22 |
-| J201 | Molex 39-30-1060, Mini-Fit Jr 6-way right-angle | DigiKey WM1353-ND (11,190 in stock, 19 Dec) | 1 | 6 |
-| J1001 | Molex **43045-2002**, Micro-Fit 3.0 2x10 right-angle, 30 u" gold (D-106: 43045-2001 had 0 at DigiKey on 19 Dec; same drawing SD-43045 and footprint, thicker gold; -2001 also fits) | DigiKey 23-0430452002-ND (999 in stock, 19 Dec) | 1 | 6 |
-| fuses | Littelfuse 0891010.NXS, 10 A low-profile MINI (push-in, no tools) | LCSC C3661987 | 4 | 28 |
+| fuses | Littelfuse 0297010.WXNV, 10 A MINI, 32 V DC (push-in, no tools; D-107, was 0891010.NXS) | LCSC C151094 (9,826 in stock, 19 Dec) | 4 | 28 |
 | U1201 spares | BTG7016A-1EPW | LCSC C22394341 | 0 | 15 (D-084 g) |
 | Pi J2 button header (on each Pi 5, not on this board) | Adafruit 5938, solderless press-fit 2.54 mm male header, break-apart strip of 36 pins; 2 pins per Pi, pressed into the Pi's J2 holes with pliers. Stock 15 Dec: out at Adafruit, Core Electronics and SB Components; Opencircuit (NL) 10 to 12 days; Jameco 12-week lead. Plan B: the helper solders 2 pins of an ordinary 2.54 mm header into J2 | adafruit.com/product/5938, opencircuit.shop | 2 pins per Pi | 2 strips (72 pins: 10 needed + practice) |
 
-**Decided (Adi, 12 Dec):** order now; buy the first three lines from DigiKey with the boards; a helper solders these six large through-hole parts when the boards arrive (about 15 minutes). JLC Global Sourcing was not taken because it adds 9 to 15 days and puts the Jan 4 deployment at risk.
+**D-107 (19 Dec, Adi: no soldering on the board):** the six parts a helper was to solder (12 Dec plan) are now JLC stock parts. On the PCBA form, allow through-hole assembly. The only soldering left anywhere is plan B for the Pi's J2 pins, above, if the press-fit header cannot be bought.
 
-- The fuse-holder holes are 1.8 mm.
+- The fuse-holder holes are 1.8 mm. Fuse top is at least 16.30 mm above the board (7.5 mm blades + 8.8 mm body; the holder drawing gives no seated height), against 17.10 mm lid room: measure one at assembly (RISKS R-035).
 - Cables: `out/HARNESS.md` (every plug, terminal, cavity and tag).
 - Pi J2 button header (15 Dec 2026, D-103 e): the panel button reaches the Pi through J1001 cavities 14 / 15 and a 2-way 2.54 mm crimp plug onto two press-fit pins in the Pi's J2. Raspberry Pi's documentation: J2 is the only way to wake a halted Pi 5; GPIO3 wake does not apply to the Pi 5. Fitting: `out/HARNESS.md`.
 - Pack NTC for every pack and wing lead: 10 k +/- 1 %, B 3380 to 3435 +/- 1 %.

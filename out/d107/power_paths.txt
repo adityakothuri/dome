@@ -1,0 +1,41 @@
+net | class | bottleneck mm (largest opening width with all current-carrying pads in one group) | floor | verdict | first split
++5V_PI           Power  1.50  floor 0.80  PASS
+PV_CONN_P        PV     2.45  floor 0.80  PASS
+PV_NEG           PV     2.90  floor 0.80  PASS
+CHG_SW1          PV     0.50  floor 0.80  ACCEPTED >= 0.50 (D-102 e)  | splits into: Q101 / D103,L101,Q102
+CHG_SW2          Power  1.80  floor 0.80  PASS
+CHG_LINK         Power  1.10  floor 0.80  PASS
+CHG_OVP_MID      Stage,Power >=3.00  floor 0.80  PASS
+A1_DC_MID        Power  2.15  floor 0.80  PASS
+BATA1_P          Power >=3.00  floor 0.80  PASS
+A2_DC_MID        Power  2.15  floor 0.80  PASS
+BATA2_P          Power >=3.00  floor 0.80  PASS
+PK_A2            Power  0.55  floor 0.80  ACCEPTED >= 0.55 (D-102 e)  | splits into: D326,F321 / Q325,Q326,Q328
+P1_DC_MID        Power  2.15  floor 0.80  PASS
+P1_PK            Power  0.55  floor 0.80  ACCEPTED >= 0.55 (D-102 e)  | splits into: D401,F401,Q408 / Q403,Q404
+P1_PORT          Power >=3.00  floor 0.80  PASS
+P2_DC_MID        Power  2.15  floor 0.80  PASS
+P2_PK            Power  0.40  floor 0.80  ACCEPTED >= 0.40 (D-102 e)  | splits into: D431,F431 / Q433,Q434,Q438
+P2_PORT          Power >=3.00  floor 0.80  PASS
+PI_5V_ANODE      Power  2.65  floor 0.80  PASS
+PI_5V_BUCK       Power  2.00  floor 0.80  PASS
+PI_SW            Power  0.40  floor 0.80  ACCEPTED >= 0.40 (D-102 e)  | splits into: U1001 / L1001
+SL_OUT           Power  1.45  floor 0.80  PASS
+SL_VIN           Power  1.45  floor 0.80  PASS
+AM_VBUS          Power  0.40  floor 0.30  PASS
+A1_CHG_IN        Power  1.80  floor 0.80  PASS
+A2_CHG_IN        Power  1.80  floor 0.80  PASS
+BAT_BANK         Power  1.00  floor 0.80  PASS
+CHG_BAT          Power  1.65  floor 0.80  PASS
+CHG_BUS          Power  0.80  floor 0.80  PASS
+CHG_OUT          Power  0.85  floor 0.80  PASS
+CHG_VIN          PV,Power  1.65  floor 0.80  PASS
+P1_CHG_IN        Power  1.20  floor 0.80  PASS
+P2_CHG_IN        Power  1.20  floor 0.80  PASS
+PI_3V3           Power  0.40  floor 0.30  PASS
+PK_A1            Power  0.40  floor 0.80  ACCEPTED >= 0.40 (D-102 e)  | splits into: Q305,Q306,Q308 / D306,F301
+PV_POS           PV     1.60  floor 0.80  PASS
+PWRBTN_A         Power  0.40  floor 0.30  PASS
+PWRBTN_B         Power  0.40  floor 0.30  PASS
+VBAT_SYS         Power  0.80  floor 0.80  PASS
+nets checked: 39, under floor: 6, of which accepted: 6, FAIL: 0

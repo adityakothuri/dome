@@ -1126,3 +1126,9 @@ Next: Adi orders from `out/fab/` (check the rotated parts in JLC's preview as be
 ## Session 15c (19 Dec 2026, final pre-order check and complete buy list, D-106)
 Fresh ERC / DRC / parity clean (`out/final_19dec/`, `out/d106/`); renders `out/renders_19dec/`. J1001 bought as 43045-2002 (43045-2001 out at DigiKey). Everything to buy, board and kit: `~/dome/dome_cad/v2/refine/BOM_FLAT.md` (section 1b = board). Independent critic: `state/CRITIC/2026-12-19_final_order_check.md`.
 Next: Adi orders JLC (`out/fab/`) and the DigiKey list (BOM_FLAT 1b + 2). On delivery: helper solders the 6 hand-fit parts and the Pi J2 pins; then BRINGUP.
+
+## Session 15d (19 Dec 2026, no hand soldering on the board, D-107)
+Target: the six hand-fit parts become JLC stock parts (Adi: option 2, no change of function). PRT-016, INT-007, MEC-011.
+Changed: fuse holders -> XFCN XF-508P-B-B (C19727305) with MINI 0297010.WXNV fuses; J201 C114098; J1001 C485576 (tin; harness terminals tin 43030-0007). Seven short signal detours round the new holder pads. Fab pack rebuilt (153 lines, 363 parts, hand-fit 0).
+Evidence: `out/d107/` (ERC, DRC refill + stored, parity 0, netlist identical, power paths identical, intent rules). Critic: `state/CRITIC/2026-12-19_d107_jlc_fit_check.md`.
+Next: Adi orders JLC from `out/fab/` (check rotations in JLC's preview, including J201 / J1001 / F301-F431) plus the loose parts (fuses, harness, B5 / B6). On delivery: push in the fuses, fit the Pi J2 pins, then BRINGUP.

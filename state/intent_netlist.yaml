@@ -1961,73 +1961,89 @@ components:
   F301:
     block: B3
     ds: state/datasheets/fuses_lowprofile.md
-    fuse: 'Littelfuse 0891010.NXS, LCSC C3661987: separate BOM line, bought loose'
-    lcsc: 'HAND-FIT: holder DigiKey 36-3557-2-ND (LCSC C352820, JLC stock 0); fuse is its own line'
+    fuse: 'Littelfuse 0297010.WXNV (MINI 10 A, 32 V DC), LCSC C151094: separate BOM line, bought loose, pushed in by hand (D-107; was 0891010.NXS)'
+    lcsc: C19727305 (holder XFCN XF-508P-B-B, JLC-fitted, D-107; was Keystone 3557-2 hand-fit, JLC stock 0)
     note: 'F-35; calcs/battery_side.md section 1; fuses_lowprofile.md section 2 (LPM p.1, p.2; K42). The LCSC number is the FUSE; the Keystone 3557-2 holder is through-hole
       and HAND-FITTED (not in the JLC lookup). The footprint is the holder: 4 holes dia 1.60 on 13.5 x 3.4 mm, two per pole; pins [1, 2] here are the two poles. Seated
       height is a bound, 8.4 to 15.0 mm, not a drawing figure, and Keystone names the fuse series ''897'' where Littelfuse says 0891: buy and measure before the footprint
-      is frozen. 10 A against 15 A stays Adi''s decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder'
-    part: Keystone 3557-2
+      is frozen. 10 A against 15 A stays Adi''s decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder D-107 (19 Dec 2026, owner: no hand soldering):
+      holder is now XFCN XF-508P-B-B, JLC C19727305 (refs/datasheets/xfcn_xf-508p.pdf: 9.80 x 3.40 mm pin pattern, body 16.00 x 6.70 x 7.35 mm, 15 to 30 A, -40 to
+      +125 C), fuse Littelfuse MINI 0297010.WXNV (connectors.md slot 10, F32 p.1: 32 V DC, 14.6 V is 46 % of it; 1000 A at 32 V DC, 7.42 mohm, I2t 93 A2s; 135 %:
+      0.75 to 600 s, was 0.75 to 120 s). Fuse top at least 7.5 + 8.8 = 16.30 mm (blades longer than the 7.35 mm holder; no drawing gives the seated height) against
+      17.10 mm lid room: measure (RISKS R-035). Text above about the Keystone holder is history.'
+    part: XFCN XF-508P-B-B
     pins:
     - 1
     - 2
     role: 'main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012): low-profile MINI blade fuse in a board holder'
-    value: 10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C
+    value: 10 A, 32 V DC, 1000 A interrupt, 7.42 mohm cold; holder 15 to 30 A, -40 to +125 C
   F321:
     block: B3
     ds: state/datasheets/fuses_lowprofile.md
-    fuse: 'Littelfuse 0891010.NXS, LCSC C3661987: separate BOM line, bought loose'
-    lcsc: 'HAND-FIT: holder DigiKey 36-3557-2-ND (LCSC C352820, JLC stock 0); fuse is its own line'
+    fuse: 'Littelfuse 0297010.WXNV (MINI 10 A, 32 V DC), LCSC C151094: separate BOM line, bought loose, pushed in by hand (D-107; was 0891010.NXS)'
+    lcsc: C19727305 (holder XFCN XF-508P-B-B, JLC-fitted, D-107; was Keystone 3557-2 hand-fit, JLC stock 0)
     note: 'F-35; calcs/battery_side.md section 1; fuses_lowprofile.md section 2 (LPM p.1, p.2; K42). The LCSC number is the FUSE; the Keystone 3557-2 holder is through-hole
       and HAND-FITTED (not in the JLC lookup). The footprint is the holder: 4 holes dia 1.60 on 13.5 x 3.4 mm, two per pole; pins [1, 2] here are the two poles. Seated
       height is a bound, 8.4 to 15.0 mm, not a drawing figure, and Keystone names the fuse series ''897'' where Littelfuse says 0891: buy and measure before the footprint
-      is frozen. 10 A against 15 A stays Adi''s decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder'
-    part: Keystone 3557-2
+      is frozen. 10 A against 15 A stays Adi''s decision (D-012, D-015 item 4); the 15 A part 0891015 fits the same holder D-107 (19 Dec 2026, owner: no hand soldering):
+      holder is now XFCN XF-508P-B-B, JLC C19727305 (refs/datasheets/xfcn_xf-508p.pdf: 9.80 x 3.40 mm pin pattern, body 16.00 x 6.70 x 7.35 mm, 15 to 30 A, -40 to
+      +125 C), fuse Littelfuse MINI 0297010.WXNV (connectors.md slot 10, F32 p.1: 32 V DC, 14.6 V is 46 % of it; 1000 A at 32 V DC, 7.42 mohm, I2t 93 A2s; 135 %:
+      0.75 to 600 s, was 0.75 to 120 s). Fuse top at least 7.5 + 8.8 = 16.30 mm (blades longer than the 7.35 mm holder; no drawing gives the seated height) against
+      17.10 mm lid room: measure (RISKS R-035). Text above about the Keystone holder is history.'
+    part: XFCN XF-508P-B-B
     pins:
     - 1
     - 2
     role: 'main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012): low-profile MINI blade fuse in a board holder'
-    value: 10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C
+    value: 10 A, 32 V DC, 1000 A interrupt, 7.42 mohm cold; holder 15 to 30 A, -40 to +125 C
   F401:
     block: B4
     ds: state/datasheets/fuses_lowprofile.md
-    fuse: 'Littelfuse 0891010.NXS, LCSC C3661987: separate BOM line, bought loose'
-    lcsc: 'HAND-FIT: holder DigiKey 36-3557-2-ND (LCSC C352820, JLC stock 0); fuse is its own line'
+    fuse: 'Littelfuse 0297010.WXNV (MINI 10 A, 32 V DC), LCSC C151094: separate BOM line, bought loose, pushed in by hand (D-107; was 0891010.NXS)'
+    lcsc: C19727305 (holder XFCN XF-508P-B-B, JLC-fitted, D-107; was Keystone 3557-2 hand-fit, JLC stock 0)
     note: 'V6: the A-pack fuse family, same part as F301 / F321 (fuses_lowprofile.md section 2: 58 V DC, 1000 A at 58 V DC interrupting, 10 A cold 7.59 mohm, typical
       I2t 102 A2s, opening 200 %: 0.15 to 5 s, 350 %: 0.08 to 0.25 s, 600 %: 0.03 to 0.1 s, LPM p.1). Dock pack BatterySpace product 266 (D-082, owner 6 Dec 2026;
       state/datasheets/batteryspace_266.md, vendor page: PCM ''Over drain ( >16 Amp)'', no polyswitch on file; was written PR-CU-R567 with 7 A, a different part):
       16 A continuous rating; PCM over-current trip 90 to 110 A (PCM 5175 sheet, batteryspace_266.md). Below 90 A this 10 A fuse is the dock''s only over-current
       part on the board side; the in-wing 0251010 10 A fuse protects the wing side (D-082; coordination: state/calcs/protection_coordination.md C2). The port switch
       that used to trip at 9.35 A is removed: this fuse and the pack''s own protection are the only over-current parts on the dock. Reversed wing: crowbar D401 conducts,
-      this fuse or the pack protection opens (state/calcs/reversed_pack_v6.md). Holder hand-fitted, as F301'
-    part: Keystone 3557-2
+      this fuse or the pack protection opens (state/calcs/reversed_pack_v6.md). Holder hand-fitted, as F301 D-107 (19 Dec 2026, owner: no hand soldering): holder
+      is now XFCN XF-508P-B-B, JLC C19727305 (refs/datasheets/xfcn_xf-508p.pdf: 9.80 x 3.40 mm pin pattern, body 16.00 x 6.70 x 7.35 mm, 15 to 30 A, -40 to +125 C),
+      fuse Littelfuse MINI 0297010.WXNV (connectors.md slot 10, F32 p.1: 32 V DC, 14.6 V is 46 % of it; 1000 A at 32 V DC, 7.42 mohm, I2t 93 A2s; 135 %: 0.75 to 600
+      s, was 0.75 to 120 s). Fuse top at least 7.5 + 8.8 = 16.30 mm (blades longer than the 7.35 mm holder; no drawing gives the seated height) against 17.10 mm lid
+      room: measure (RISKS R-035). Text above about the Keystone holder is history.'
+    part: XFCN XF-508P-B-B
     pins:
     - 1
     - 2
     role: 'dock 1 fuse, field replaceable (V6, D-029 item 2): pack + of the wing to its pack node P1_PK'
-    value: 10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C
+    value: 10 A, 32 V DC, 1000 A interrupt, 7.42 mohm cold; holder 15 to 30 A, -40 to +125 C
   F431:
     block: B4
     ds: state/datasheets/fuses_lowprofile.md
-    fuse: 'Littelfuse 0891010.NXS, LCSC C3661987: separate BOM line, bought loose'
-    lcsc: 'HAND-FIT: holder DigiKey 36-3557-2-ND (LCSC C352820, JLC stock 0); fuse is its own line'
+    fuse: 'Littelfuse 0297010.WXNV (MINI 10 A, 32 V DC), LCSC C151094: separate BOM line, bought loose, pushed in by hand (D-107; was 0891010.NXS)'
+    lcsc: C19727305 (holder XFCN XF-508P-B-B, JLC-fitted, D-107; was Keystone 3557-2 hand-fit, JLC stock 0)
     note: 'V6: the A-pack fuse family, same part as F301 / F321 (fuses_lowprofile.md section 2: 58 V DC, 1000 A at 58 V DC interrupting, 10 A cold 7.59 mohm, typical
       I2t 102 A2s, opening 200 %: 0.15 to 5 s, 350 %: 0.08 to 0.25 s, 600 %: 0.03 to 0.1 s, LPM p.1). Dock pack BatterySpace product 266 (D-082, owner 6 Dec 2026;
       state/datasheets/batteryspace_266.md, vendor page: PCM ''Over drain ( >16 Amp)'', no polyswitch on file; was written PR-CU-R567 with 7 A, a different part):
       16 A continuous rating; PCM over-current trip 90 to 110 A (PCM 5175 sheet, batteryspace_266.md). Below 90 A this 10 A fuse is the dock''s only over-current
       part on the board side; the in-wing 0251010 10 A fuse protects the wing side (D-082; coordination: state/calcs/protection_coordination.md C2). The port switch
       that used to trip at 9.35 A is removed: this fuse and the pack''s own protection are the only over-current parts on the dock. Reversed wing: crowbar D431 conducts,
-      this fuse or the pack protection opens (state/calcs/reversed_pack_v6.md). Holder hand-fitted, as F301'
-    part: Keystone 3557-2
+      this fuse or the pack protection opens (state/calcs/reversed_pack_v6.md). Holder hand-fitted, as F301 D-107 (19 Dec 2026, owner: no hand soldering): holder
+      is now XFCN XF-508P-B-B, JLC C19727305 (refs/datasheets/xfcn_xf-508p.pdf: 9.80 x 3.40 mm pin pattern, body 16.00 x 6.70 x 7.35 mm, 15 to 30 A, -40 to +125 C),
+      fuse Littelfuse MINI 0297010.WXNV (connectors.md slot 10, F32 p.1: 32 V DC, 14.6 V is 46 % of it; 1000 A at 32 V DC, 7.42 mohm, I2t 93 A2s; 135 %: 0.75 to 600
+      s, was 0.75 to 120 s). Fuse top at least 7.5 + 8.8 = 16.30 mm (blades longer than the 7.35 mm holder; no drawing gives the seated height) against 17.10 mm lid
+      room: measure (RISKS R-035). Text above about the Keystone holder is history.'
+    part: XFCN XF-508P-B-B
     pins:
     - 1
     - 2
     role: 'dock 2 fuse, field replaceable (V6, D-029 item 2): pack + of the wing to its pack node P2_PK'
-    value: 10 A, 58 V DC, 1000 A interrupt, 7.59 mohm cold; holder 30 A, -50 to +145 C
+    value: 10 A, 32 V DC, 1000 A interrupt, 7.42 mohm cold; holder 15 to 30 A, -40 to +125 C
   J1001:
     block: B10
     ds: state/datasheets/connectors.md
-    lcsc: 'HAND-FIT: no JLC listing (43045-2001 / 43045-2000 / 39-30-1060 searched, live JLC lookup 3 Dec 2026); hand-fitted or consigned, as J301 / J401'
+    lcsc: C485576 (Molex 43045-2000, tin, JLC stock 745 on 19 Dec 2026; D-107. Was HAND-FIT 43045-2001 gold)
     note: 'V7 calcs (3 Dec 2026, DECISIONS D-038, agent''s pick, not answered by Adi): SIX GND CIRCUITS. +5 V on 10 and 20 (one column: nothing but +5 V above or
       below +5 V, D-016 F1), GND on 4, 5, 8, 9, 18, 19; no empty circuit. Keeping +5 V on 19 would put GND under it (9) in one column, which F1 forbids, so one +5
       V circuit moves 19 -> 10. +5 V stays at two circuits: the Pi has two 5 V header pins and a splice is forbidden. GND per circuit at the 9.8 A buck limit 1.63
@@ -2059,12 +2075,13 @@ components:
       + 3 GND + 2 +5 V = 17, plus the 2 empty circuits under +5 V and the empty circuit 13 = 20; the family comes in even counts 2 to 24 (UF3-RA p.1 chart, refs/datasheets/txt/molex_sd-43045_microfit_ra_header.txt),
       so 20 is the smallest that keeps the empty-under-5 V rule, and 17 + 2 = 19 still needs a 20. 2 x +5 V at 2.5 A each = 56 % of 4.5 A (connectors.md slot 6, UF3-PS
       p.8): unchanged. COUNT (V6e): 9 Pi GPIO lines + PI_3V3 + 2 J2 lines + 4 GND + 4 +5 V = 20, no empty circuit; 4 x +5 V at the 5 A load = 1.25 A each (28 % of
-      4.5 A). Gold header needs gold terminals 43030-0002 (CON-010). No ESD parts on harness lines (inside the box; pca9306.md concern 7)'
-    part: Molex 43045-2001
+      4.5 A). Gold header needs gold terminals 43030-0002 (CON-010); D-107: the header is tin 43045-2000 now, so the terminals are tin 43030-0007 (tin to tin, a CON-010
+      self-consistent pair). No ESD parts on harness lines (inside the box; pca9306.md concern 7)'
+    part: Molex 43045-2000
     pins: 20
     role: 'Pi harness header, 20 circuits, right angle (V6: was 14)'
-    value: 'Micro-Fit 3.0 dual row right angle, 20 circuits, finish B 15 u" select gold; 3.5 A per circuit at 22 AWG (24-circuit column; V6g: 22 AWG, the largest
-      the Pi-end C-Grid III terminal takes)'
+    value: 'Micro-Fit 3.0 dual row right angle, 20 circuits, finish A reflowed matte tin (43045-2000, D-107; mates tin terminals 43030-0007, finish A, 20-24 AWG,
+      loose, molex_sd-43030 table); 3.5 A per circuit at 22 AWG (24-circuit column; V6g: 22 AWG, the largest the Pi-end C-Grid III terminal takes)'
   J101:
     block: B1
     ds: state/datasheets/connectors.md
@@ -2166,7 +2183,7 @@ components:
   J201:
     block: B2
     ds: state/datasheets/connectors.md
-    lcsc: 'HAND-FIT: no JLC listing (43045-2001 / 43045-2000 / 39-30-1060 searched, live JLC lookup 3 Dec 2026); hand-fitted or consigned, as J301 / J401'
+    lcsc: C114098 (Molex 39301060, JLC stock 4,686 on 19 Dec 2026; D-107. Was HAND-FIT)
     note: 'D-045 (series string): SILKSCREEN at J201 and on the bulkhead: ''PV SERIES STRING, 52 V MAX'' (D-064, 4 Dec 2026, critic 2026-12-04_solar_audit M1: the
       ACOV minimum is 52.34 V with the D-064 divider, so a string the label allows never trips ACOV; was ''PV SERIES STRING, 55 V MAX'', D-054, 4 Dec 2026, critic
       2026-12-04_overnight_1 M5: was ''60 V MAX'', which is above the ACOV window 52.26 to 53.45 V and D201''s lowest cold breakdown 57.9 V; 55 V is the design string''s

@@ -4,7 +4,7 @@ hand-fit after assembly, DNP. Input: kipython scripts/d102_dump_board.py BOARD D
 import json, sys
 D, out = sys.argv[1], sys.argv[2]
 fps = json.load(open(D + '/footprints.json')); meta = json.load(open(D + '/board_meta.json'))
-HAND = {"F301", "F321", "F401", "F431", "J201", "J301", "J321", "J401", "J431", "J1001", "J1201", "JP1001"}
+HAND = set()  # D-107: every part is JLC-fitted (was the 12 Dec hand-fit list, stale since D-102 l)
 x0, y0, x1, y1 = meta['edge_bbox']; sc = 20.0; W = (x1 - x0 + 4) * sc; H = (y1 - y0 + 10) * sc
 X = lambda v: (v - x0 + 2) * sc; Y = lambda v: (v - y0 + 2) * sc
 o = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><rect width="100%%" height="100%%" fill="#ffffff"/>' % (W, H, W, H)]
