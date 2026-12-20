@@ -589,3 +589,5 @@ Carried by reference (round 2): L9 = item 1, L10 = item 2, L11 = item 3, M6 = it
 - **L4 holder heat:** XF-508P contact resistance up to 5 mohm per end: at 7 A about 0.25 W per end on top of the fuse's 0.36 to 0.53 W; no thermal figure for the holder. Bench: hold 7 A for 30 min and feel / IR the holders.
 - **L5 bridge watch:** P2_CHG_EN runs 0.225 mm from an F431 pad on the wave-soldered side (passes the 0.15 mm rule): check board 1 for a bridge there at bring-up.
 | Status: OPEN (H1 needs a measurement; the rest accepted).
+
+- **R-036 (MEDIUM, 2026-12-20 audit battery M1 / solar M1):** A-pack charging stops above about 42.9 C pack temperature; with both A gates shut and no Pi dock control, the charger cannot reach the loads (JP104 not fitted), so Pi and dish run on the packs in full sun. Mitigation: A sits under the dish; closed-box sun test logs pack temperature for a day before deployment; Pi dock control (PI_SOFTWARE 4b) gives the charger a path through the wings. Rev-B: one ideal diode CHG_BUS to the load rail. Also: the dish cold start (BTG7016A CLS) has never been tried on a real Starlink Mini: PI_SOFTWARE 6 acceptance test (loads M1).

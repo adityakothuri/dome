@@ -1132,3 +1132,9 @@ Target: the six hand-fit parts become JLC stock parts (Adi: option 2, no change 
 Changed: fuse holders -> XFCN XF-508P-B-B (C19727305) with MINI 0297010.WXNV fuses; J201 C114098; J1001 C485576 (tin; harness terminals tin 43030-0007). Seven short signal detours round the new holder pads. Fab pack rebuilt (153 lines, 363 parts, hand-fit 0).
 Evidence: `out/d107/` (ERC, DRC refill + stored, parity 0, netlist identical, power paths identical, intent rules). Critic: `state/CRITIC/2026-12-19_d107_jlc_fit_check.md`.
 Next: Adi orders JLC from `out/fab/` (check rotations in JLC's preview, including J201 / J1001 / F301-F431) plus the loose parts (fuses, harness, B5 / B6). On delivery: push in the fuses, fit the Pi J2 pins, then BRINGUP.
+
+## Session 15e (20 Dec 2026, pre-order first-pass audit, D-108)
+Target: Adi: the board must work first try; full audit. PRT-016, REL-004, INT-007.
+Four independent critics (solar/charger WORKS; battery/docks WORKS; loads WORKS WITH FIXES, documents only; footprints/assembly WORKS WITH FIXES, 0 blocker / 0 high). Fixed: GH CPL offset 0.275 mm, R1204 label, BSC0805LS datasheet fields, ORDER_NOTES THT / AOI / D1201 remark, PI_SOFTWARE Starlink start + charge loop + low-bank rules. Copper unchanged (Gerbers identical).
+Evidence: `out/d108/` (ERC, DRC refill + parity), `state/CRITIC/2026-12-20_audit_*.md`.
+Next: Adi orders JLC from `out/fab/` (paste the new order remark, ORDER_NOTES section 2). Before the box is sealed: the Pi software (PI_SOFTWARE.md) must exist; dish cold-start test; closed-box sun test (R-036).

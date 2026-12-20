@@ -31,6 +31,7 @@ POS_ADD = [(r"^TO-277A$", (0.0, -0.735)),
            # through-hole sockets JLC fits (EasyEDA library origin vs KiCad anchor, derived 12 Dec 2026, out/audit_fix/rotation_rederive.txt)
            (r"^Molex_Mini-Fit_Jr_5569-02A2_2x01_P4\.20mm_Horizontal$", (0.0, 2.75)),
            (r"^JST_VH_B2PS-VH_1x02_P3\.96mm_Horizontal$", (1.98, 0.0)),
+           (r"^JST_GH_BM0\dB-GHS-TBT", (0.0, 0.275)),                                     # critic 2026-12-20 L-1, EasyEDA fit 0.27-0.28
            (r"^PinHeader_1x02_P2\.54mm_Vertical$", (0.0, 1.27)),
            (r"^Molex_Mini-Fit_Jr_5569-06A2_2x03_P4\.20mm_Horizontal$", (4.2, 2.75)),            # D-107
            (r"^Molex_Micro-Fit_3\.0_43045-2000_2x10_P3\.00mm_Horizontal$", (13.5, 1.5))]       # D-107

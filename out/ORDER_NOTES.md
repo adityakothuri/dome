@@ -47,7 +47,9 @@ Rebuild after any board change with `bash scripts/fab_pack_cli.sh`. It fails if 
 | Gold fingers, castellated holes, edge plating | no |
 
 **Order remark (copy this, by hole size, name no pads):**
-"Epoxy filled and capped (POFV) for ALL holes of 0.20 mm and 0.30 mm on the whole board: 257 x 0.20 mm and 627 x 0.30 mm (621 vias + 6 thermal holes in the U1201 pad). None is a component hole. Do not fill holes of 1.0 mm and larger. Solder mask dams narrower than your limit at U106, U101, U465, U501, U1201 may be opened as windows. If you add assembly rails, join them with mouse bites, not V-cut."
+"Epoxy filled and capped (POFV) for ALL holes of 0.20 mm and 0.30 mm on the whole board: 257 x 0.20 mm and 627 x 0.30 mm (621 vias + 6 thermal holes in the U1201 pad). None is a component hole. Do not fill holes of 1.0 mm and larger. Solder mask dams narrower than your limit at U106, U101, U465, U501, U1201 may be opened as windows. If you add assembly rails, join them with mouse bites, not V-cut. Through-hole parts J201, J301, J321, J401, J431, J1001, J1201, JP1001 and F301, F321, F401, F431 connect solid (no thermal relief) to 2 oz copper pours: please solder them by selective or wave soldering with preheat, check full barrel fill, and send photos of the solder side of these joints. U106 (VSSOP-8, 0.65 mm pitch) has no solder mask dam between its pads: please check pins 1-2 and 7-8 for bridges (AOI). D1201 (SMA): your library's pad numbers are reversed for this part; the placement rotation is correct, so do not turn it 180 degrees: the cathode band goes to the cathode mark on the board."
+
+(Added 20 Dec 2026 from the pre-order audit `state/CRITIC/2026-12-20_audit_footprints_assembly.md` M-1, M-2, L-6. In JLC's through-hole photo also check J1201 sits the right way round: it has no board pegs to force it, L-7.)
 
 124 vias sit in or touch SMD pads, so the board must not be built without POFV.
 
@@ -83,7 +85,7 @@ The CPL adds an angle to KiCad's rotation for the footprints whose JLC library p
 | PG-TSDSO-14 | U1201 | +270 |
 | TO-277A | D207, D107 (the CPL position is also moved 0.735 mm toward the two small leads, because JLC's origin is not KiCad's: check the leads sit on the two small pads) | +90 |
 | SOT-23 (KiCad) | D203, D402, D432 | +180 |
-| JST GH headers | J101, J102, J402, J432, J1401, J1402, J1701 | +180 |
+| JST GH headers | J101, J102, J402, J432, J1401, J1402, J1701 (CPL position also moved 0.275 mm toward the signal pins, 20 Dec audit L-1: JLC's origin is not KiCad's) | +180 |
 | Mini-Fit Jr 2-way (KiCad footprint) | J401, J431 (CPL position also moved to the middle of the two pins) | +180 |
 | JST VH | J1201 (CPL position moved to the middle of the two pins) | 0 |
 | 2-pin header | JP1001 (CPL position moved to the middle of the two pins) | +270 |
