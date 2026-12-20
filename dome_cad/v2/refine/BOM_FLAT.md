@@ -2,6 +2,8 @@
 
 One kit = A + 2 wings + adapter. Quantities are per kit; most packs hold enough for several kits.
 
+**20 Dec completeness pass.** The list was checked against the board's connectors (`~/dome-a-pcb/out/fab/BOM_JLC.csv`), `out/HARNESS.md`, `out/BRINGUP.md`, `out/COATING.md`, `BUILD_GUIDE_FLAT.md` and `MANUFACTURING.md`. Every plug, terminal and screw size those name is on this list. Added that day: spare Pi-plug terminals (D14), 2 more GH housings and leads for the bench-test resistors (D10, D11), rows A36 to A41 (conformal coating, solder and flux, the AudioMoth's outside cable, the tree strap) and the bring-up bench row in section 5. Adi solders the Maxnetic cups, the wing fuses and the button himself (no cable shop for those); nothing is soldered on the board.
+
 **How far each link was checked.** I could not open Amazon, Newark, Zoro or McMaster product pages from here (they block automated readers), so:
 
 - **opened** = the product page was read tonight (price, stock and the numbers quoted are from the page or its datasheet). DigiKey's US site blocks automated readers too, so its parts were read on DigiKey's Mexico site, which shows the same product pages and USD prices; the links below are the US addresses of those same pages;
@@ -18,8 +20,8 @@ Starlink Mini and its two cables · the board itself is section 1b (**not ordere
 
 | Part | Qty | Where | File to upload | Notes | Checked |
 |---|---|---|---|---|---|
-| A lid, 2.0 mm (0.080 in) 5052 aluminium, black anodised | 1 | [SendCutSend](https://sendcutsend.com/materials/5052-aluminum/) | `v2/out/laser/A_lid_2mm_5052.dxf` | 231.6 x 231.3 mm, 12 holes. They anodise this thickness but **do not countersink it** ([their rule: 0.125 in minimum](https://sendcutsend.com/guidelines/countersinking/)), so you countersink 6 holes by hand (guide section 5). Minimum order about $29 (from a search snippet) | opened (rules); price comes from their quote page |
-| Heat parts: 2 stepped FET blocks, 2 inductor pedestals, 1 Pi post, 6061 | 1 set | any online CNC shop that quotes from a STEP file (for example [JLCCNC](https://jlccnc.com/)) | the 5 files in `v2/out/cnc/` | sizes 20 x 11.1 x 15.1, 20 x 8.2 x 15.1, 15 x 13.8 x 9.6, 12.5 x 11.3 x 12.1, 17 x 15 x 19.5 mm. No price obtained: it comes from the upload quote | not quoted |
+| ~~A lid, aluminium~~ **dropped 20 Dec** | 0 | | | the lid is printed now (`15_A_lid`, white ASA); nothing to order | |
+| ~~Heat parts (FET blocks, pedestals, Pi post)~~ **dropped 20 Dec** | 0 | | | a printed lid cannot carry heat away; the board cools its parts through its copper (its thermal calc counts no lid blocks) | |
 | ASA, 1.75 mm, 1 kg: **white** (Adi has it loaded, 19 Dec) | 2 spools | already bought | | one kit is about 1 kg; the second spool covers coupons and a failed print | Bambu opened; Polymaker search |
 
 ## 1b. The board: JLC order, and the few loose parts (19 Dec 2026, board D-106, D-107)
@@ -48,11 +50,11 @@ Quantities in this section are for **all 5 assembled boards**, not per kit. Ever
 | D7 | Molex 45750-1112, Mini-Fit Plus HCS crimp terminal, 18-20 AWG, tin, loose | 8 | not priced | search DigiKey for the part number | A packs J301 / J321 (4), crimped straight onto the pack's own 18 / 20 AWG leads (`out/HARNESS.md`), 4 spare. Same crimp tool or cable shop as D6 | part number from the Molex drawing; page not opened (board D-104) |
 | D8 | JST VHR-2N housing (Starlink output) | 1 | $0.10 | [DigiKey](https://www.digikey.com/en/products/detail/jst-sales-america-inc/VHR-2N/608624) | | opened |
 | D9 | JST ASVHSVH16K152, VH lead crimped both ends, 16 AWG, 152 mm | 2 | $0.69 | [DigiKey](https://www.digikey.com/en/products/detail/jst-sales-america-inc/ASVHSVH16K152/6009482) | cut in half if you like; black only, so tag the + one red | opened |
-| D10 | JST GH housings: GHR-02V-S x 4, GHR-05V-S, GHR-06V-S, GHR-07V-S | 7 | $0.10 to $0.16 | [02](https://www.digikey.com/en/products/detail/jst-sales-america-inc/GHR-02V-S/807814) · [05](https://www.digikey.com/en/products/detail/jst-sales-america-inc/GHR-05V-S/807817) · [06](https://www.digikey.com/en/products/detail/jst-sales-america-inc/GHR-06V-S/807818) · [07](https://www.digikey.com/en/products/detail/jst-sales-america-inc/GHR-07V-S/807819) | | opened |
-| D11 | JST AGHGH28K305, GH lead crimped both ends, 28 AWG, 305 mm | 12 | $0.58 | [DigiKey](https://www.digikey.com/en/products/detail/jst-sales-america-inc/AGHGH28K305/6009450) | cut each in half: 24 single-ended leads | opened, 235,516 in stock |
+| D10 | JST GH housings: GHR-02V-S x 6 (4 NTC plugs + 2 for the bench-test resistors in J101 / J102, BRINGUP), GHR-05V-S, GHR-06V-S, GHR-07V-S | 9 | $0.10 to $0.16 | [02](https://www.digikey.com/en/products/detail/jst-sales-america-inc/GHR-02V-S/807814) · [05](https://www.digikey.com/en/products/detail/jst-sales-america-inc/GHR-05V-S/807817) · [06](https://www.digikey.com/en/products/detail/jst-sales-america-inc/GHR-06V-S/807818) · [07](https://www.digikey.com/en/products/detail/jst-sales-america-inc/GHR-07V-S/807819) | | opened |
+| D11 | JST AGHGH28K305, GH lead crimped both ends, 28 AWG, 305 mm | 14 | $0.58 | [DigiKey](https://www.digikey.com/en/products/detail/jst-sales-america-inc/AGHGH28K305/6009450) | cut each in half: 28 single-ended leads (20 for the harnesses: 4 NTC x 2, AudioMoth 4, Pi USB 4, button 4; 4 for the test resistors; 4 spare) | opened, 235,516 in stock |
 | D12 | Molex 43025-2000 housing, 20-way Micro-Fit (Pi harness) | 1 | $1.21 | [DigiKey](https://www.digikey.com/en/products/detail/molex/0430252000/531408) | | opened |
 | D13 | Molex 43030-0007 terminal, **tin**, 20-24 AWG, loose (board D-107: the JLC-fitted header J1001 is tin 43045-2000; plating A per Molex SD-43030) | 25 | not priced | DigiKey: search 0430300007 | tin only (the board's header is tin now; tin against gold corrodes). These need a crimp tool: this is the harness to have made by a cable shop | opened |
-| D14 | Molex 90142-0040, 2 x 20 housing for the Pi header, + **gold** 90119-2110 terminals, 22-24 AWG (board D-106 f: was tin 90119-0109; the Pi's header plating is not published, so match the usual gold header) | 1 + 20 | $2.54 + not priced | [housing](https://www.digikey.com/en/products/detail/molex/0901420040/760765) · terminals: search DigiKey for 0901192110 | **Key it (board D-104):** fill cavity 34 from the mating face with a drop of epoxy, and clip pin 34 (a spare GND, not used by the harness) off the Pi header. Then the plug will not seat rotated or shifted along the header. Pin 1 paint mark and the beep check in `out/BRINGUP.md` stay. **Retention:** once the plug is on and checked, run a bead of the neutral-cure silicone (A27) along the seam between the housing and the base of the Pi's header on two sides; it peels off for service, so no clip part is needed. The 2-way J2 tail housing is B5 | opened |
+| D14 | Molex 90142-0040, 2 x 20 housing for the Pi header, + **gold** 90119-2110 terminals, 22-24 AWG (board D-106 f: was tin 90119-0109; the Pi's header plating is not published, so match the usual gold header) | 1 + 26 | $2.54 + not priced | [housing](https://www.digikey.com/en/products/detail/molex/0901420040/760765) · terminals: search DigiKey for 0901192110 | **Key it (board D-104):** fill cavity 34 from the mating face with a drop of epoxy, and clip pin 34 (a spare GND, not used by the harness) off the Pi header. Then the plug will not seat rotated or shifted along the header. Pin 1 paint mark and the beep check in `out/BRINGUP.md` stay. **Retention:** once the plug is on and checked, run a bead of the neutral-cure silicone (A27) along the seam between the housing and the base of the Pi's header on two sides; it peels off for service, so no clip part is needed. The 2-way J2 tail housing is B5. **26 terminals:** 18 for the 40-pin header + 2 for the B5 J2 tail, 6 spare for bad crimps | opened |
 | D15 | Littelfuse 0297010.WXNV, 10 A MINI blade fuse (board D-107, was the low-profile 0891010.NXS, which does not suit the new holder) | 4 (+2 spare) | $0.10 | LCSC C151094 (9,826 in stock, 19 Dec) | standard MINI, 32 V DC; fuse top at least 16.30 mm above the board (no drawing gives the seated height), so 0.80 mm or less under the lid's inside face (17.10): measure one before closing the lid; a lid relief may be needed | stock read 19 Dec |
 | D16 | Littelfuse 0251010.MXL, 10 A PICO II axial fuse (one per wing pack) | 2 (+2) | $1.31 | [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0251010-MXL/700757) | soldered in line, 3.2 x 7.1 mm body | opened |
 | D17 | TEWA TT05-10KC8-1S-T105-1500, 10 k temperature sensor on a 1.5 m lead | 4 | $5.71 | [DigiKey](https://www.digikey.com/en/products/detail/tewa-sensors-llc/TT05-10KC8-1S-T105-1500/10264792) | 10 k +/- 1 %, B 3435 (the board wants B 3380 to 3435). Head size not checked | opened, 1,347 in stock |
@@ -93,7 +95,7 @@ Prices are from search results where shown; "n/c" = not captured.
 | A11 | #8 x 3/8 in pan-head sheet-metal screws, stainless | 4 | hardware store | | for the stand's hinge leaves (3.4 mm pilot holes, 8.5 deep). The drawing names a 4 x 10 mm plastics screw (EJOT PT K40x10; [Accu, 4 x 10 Polyfix](https://accu-components.com/us/30-degree-thread-profile-torx-pan-head-self-tapping-screws/371092-SHP30-4-10-A2)), which is hard to buy in small packs | not sourced on Amazon |
 | A12 | M3 brass standoff, male-female, 18 mm body, 5 mm across flats | 2 | n/c | [Harwin R30-3001802](https://www.amazon.com/Standoffs-Spacers-18mm-5mmA-NICKEL/dp/B00HKI9WKO) | 18 body, 6 stud, 5 across flats | search |
 | A13 | M2.5 brass standoff, male-female, 12 mm body, 6 mm stud (25) | 4 | n/c | [PATIKIL](https://www.amazon.com/PATIKIL-Standoff-Motherboard-Quadcopter-Computers/dp/B0FHQ9VGNB) | 12 + 6 | search |
-| A14 | Aluminium flat bar 3/16 x 3/4 in (for two hinge spacers 38 x 19) | 1 short piece | hardware store | | 4.76 thick instead of 5.0 and 19 wide instead of 20: both fine (it only spaces the hinge off the lid). Drill two 4.5 mm holes 17.8 apart using the hinge as the template | not sourced |
+| A14 | ~~Aluminium flat bar for the hinge spacers~~ **dropped 20 Dec** | 0 | | | the spacers are now a raised band printed on the lid | |
 | A15 | MC4 12 AWG extension pair, 3 ft red + black | 1 | n/c | [WindyNation](https://www.amazon.com/WindyNation-Gauge-Black-Extension-Connector/dp/B01D7VBEQM) | cable must be 7 mm or thinner for the gland: **measure** | search |
 | A16 | MC4 caps (3 pairs) | 1 | n/c | [KarlKers](https://www.amazon.com/KarlKers-Connector-Weather-Resistant-Connectors/dp/B0CG4FBZDV) | | search |
 | A17 | Starlink Mini DC cable, 1 m, 18 AWG | 1 | n/c | [B0HF4KGH16](https://www.amazon.com/Starlink-Accessories-Replacement-Charging-Waterproof/dp/B0HF4KGH16) | you cut it; **meter the polarity** of the dish's own cable first (Starlink's sheet gives 12 to 48 V but not the plug's polarity) | search |
@@ -112,9 +114,16 @@ Prices are from search results where shown; "n/c" = not captured.
 | A29 | 5-minute epoxy, syringe (magnets) | 1 | about $6 to $8 | [J-B Weld ClearWeld](https://www.jbweld.com/product/clearweld-syringe) | | search |
 | A30 | Vibra-Tite VC-3 thread locker (safe on plastic) | 1 | n/c | [Amazon](https://www.amazon.com/Vibra-TITE-VC-3-Threadmate/dp/B008D6GHY6) | not ordinary blue thread locker: it cracks ASA | search |
 | A31 | 3 mm Dyneema cord (tether), silica gel 5 g packs, 2.5 mm black cable ties | | n/c | [cord](https://us.amazon.com/Strand-Braided-Dyneema-Fracture-Strain/dp/B0F5M1TW7P) · [silica gel](https://www.amazon.com/Desiccant-Packets-Moisture-Absorber-Dehumidifiers/dp/B01NBQEYTJ) · [ties](https://www.amazon.com/GTSE-Black-Small-Strength-Nylon/dp/B0862FSL2K) | | search |
-| A32 | Thermal pads 100 x 100 mm, 0.5 / 1 / 1.5 / 2 mm set | 1 | n/c | [OLCANA](https://www.amazon.com/OLCANA-Silicone-Efficient-Conductivity-Resistant/dp/B0DHR7VFTV) | soft, 3 W/mK or better (6 claimed) | search |
+| A32 | ~~Thermal pads~~ **dropped 20 Dec** | 0 | | | they were for the lid heat parts | |
 | A33 | White oil-based paint marker, extra fine | 1 | n/c | [Sharpie](https://www.amazon.com/Sharpie-Oil-Based-Paint-Marker-Extra/dp/B00E1NY42C) | fills the engraved letters | search |
 | A34 | Polyimide tape 10 mm | 1 | n/c | [Amazon](https://www.amazon.com/VCHOMY-Sublimation-Polyimide-Temperature-Insulation/dp/B0C9PP3GK2) | taping the temperature beads to the packs | search |
+| A35 | Low-profile stick-on heatsink for the Pi 5 processor, with its thermal tape pre-applied | 1 | n/c | search "Raspberry Pi heatsink 15x15" (aluminium or copper, the small square kind sold in Pi 4 / Pi 5 sets) | **15 x 15 mm or smaller, 10 mm tall at most**: the Pi's cable bundles run 10.5 mm above the chip in the CAD. The 23 x 23 x 18 "jumbo" kind does not fit | not sourced |
+| A36 | Acrylic conformal coating, aerosol, type AR to IPC-CC-830 (e.g. MG Chemicals 419D) | 1 can | n/c | search "MG Chemicals 419D aerosol" | must say **acrylic** and IPC-CC-830 (solvent-removable for rework, `~/dome-a-pcb/out/COATING.md`). Mask with A34 first; coat after bring-up passes | not sourced |
+| A37 | Rosin-core solder wire, 0.8 mm (63/37 tin-lead is easiest by hand) | 1 small spool | n/c | search "63/37 rosin core solder 0.8mm" | for the Maxnetic cups (24 per kit), the wing fuses (D16), the button lugs (D18) and plan B for the Pi J2 pins (B6) | not sourced |
+| A38 | No-clean flux pen, solder wick 2 mm, 99 % isopropyl alcohol | 1 each | n/c | search the names | flux the gold cups before tinning; IPA cleans flux off before coating (A36) | not sourced |
+| A39 | Helping hands or a small vise with soft jaws | 1 | n/c | search "helping hands soldering" | holds a Maxnetic half cups-up while you solder; skip if you have one | not sourced |
+| A40 | Right-angle USB-C (male) to micro-USB (male) cable, about 25 cm | 1 | n/c | search "right angle USB-C to micro USB 25cm" | outside the box: from the sealed USB-C socket (O7 or A9) to the AudioMoth's micro-USB port (as in the TEDx kit, `TEDX_DESIGN.md`). Must carry data, not charge-only | not sourced |
+| A41 | Cam-buckle strap, 25 mm (1 in) webbing, **no hooks**, about 3 m | 1 | n/c | search "1 inch cam buckle strap no hooks" | threads round the strap bar on each wing (or each side cover) and back on itself, then round the tree only, never across the dish's face (`MANUFACTURING.md`). The calcs use 200 N; any cam strap is rated far above that | not sourced |
 
 ## 5. Tools (if you do not have them)
 
@@ -127,6 +136,7 @@ Prices are from search results where shown; "n/c" = not captured.
 | 90 degree countersink, 3/8 in | [B07N31YQ89](https://www.amazon.com/Degree-Speed-Steel-Flute-Countersink/dp/B07N31YQ89) | search |
 | Mini heat gun | [QWORK](https://www.amazon.com/QWORK-Shrink-Shrinking-Wrapping-Embossing/dp/B09NDCCW29) | search |
 | Multimeter, 5 and 10 mm nut drivers, flush cutters, wire stripper | any | |
+| **Bring-up bench (`~/dome-a-pcb/out/BRINGUP.md`), if you do not have it:** current-limited bench supply, 0 to 20 V / 3 A or more (you have one); electronic load, 3 A (or a 4 ohm 50 W power resistor at 13 V); thermocouple meter; an oscilloscope for the Starlink-switch check (TP1204); 1 % resistors **10 k, 33 k, 4.3 k** (crimp each onto a GH 2-way lead, D10 / D11) and a **1 k, 1 W** load resistor (up to 18 V across it, 0.32 W). An E24 1 % metal-film assortment covers all but the 1 W part | search "1% metal film resistor kit E24" + "1k 1W resistor" | not sourced |
 | **Crimping (board D-106 g), pick one:** (a) Molex 63819-0900 hand crimp tool: every Mini-Fit HCS terminal (D6, D7: A packs, docks, solar). Not priced; Molex tools are dear. (b) A local electronics or battery repair shop crimps D6 / D7 (the A-pack ends must be done where the packs are). The Pi harness (D12, D13, D14, B5) goes to a cable shop as one finished cable either way (Molex 63819-0000 + a C-Grid tool if done yourself). GH and VH leads come pre-crimped (D9, D11) | Molex 63819-0900: search DigiKey for the part number | tool from `~/dome-a-pcb/state/datasheets/connectors.md` crimp table (ATS-638190900 p.1); page not opened |
 
 ## 6. Rough cost of one kit
@@ -140,8 +150,8 @@ Prices are from search results where shown; "n/c" = not captured.
 | Amazon fasteners, inserts, standoffs | $70 |
 | Cables, splices, glue, foam, pads | $110 |
 | Filament | $40 |
-| Lid and heat parts | not quoted (lid: expect the shop's minimum, about $30 to $40) |
-| **Total without lid, heat parts and tools** | **roughly $480 to $540** (about half of it are packs you will reuse for the next kits) |
+| Added 20 Dec (A36 to A41, more GH and Pi terminals) | not priced yet |
+| **Total without tools** | **roughly $480 to $540** (about half of it are packs you will reuse for the next kits) |
 
 ## 7. What I could not confirm (do not skip)
 
@@ -151,5 +161,5 @@ Prices are from search results where shown; "n/c" = not captured.
 4. Which way the right-angle Ethernet plug points on a Pi 5, and whether the crimp kit's plugs grip 28 AWG wire.
 5. Starlink Mini plug polarity.
 6. No truly extra-soft 1.6 mm silicone foam was found; the dock ring's stiffness matters (A26).
-7. Prices for the lid, the five heat parts, the McMaster items and anything from Zoro.
+7. Prices for the McMaster items and anything from Zoro.
 8. The Pi power-button header (Adafruit 5938) was out of stock; the board's notes allow two ordinary header pins soldered to the Pi's J2 pads instead.
