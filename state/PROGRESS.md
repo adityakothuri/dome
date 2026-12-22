@@ -1138,3 +1138,10 @@ Target: Adi: the board must work first try; full audit. PRT-016, REL-004, INT-00
 Four independent critics (solar/charger WORKS; battery/docks WORKS; loads WORKS WITH FIXES, documents only; footprints/assembly WORKS WITH FIXES, 0 blocker / 0 high). Fixed: GH CPL offset 0.275 mm, R1204 label, BSC0805LS datasheet fields, ORDER_NOTES THT / AOI / D1201 remark, PI_SOFTWARE Starlink start + charge loop + low-bank rules. Copper unchanged (Gerbers identical).
 Evidence: `out/d108/` (ERC, DRC refill + parity), `state/CRITIC/2026-12-20_audit_*.md`.
 Next: Adi orders JLC from `out/fab/` (paste the new order remark, ORDER_NOTES section 2). Before the box is sealed: the Pi software (PI_SOFTWARE.md) must exist; dish cold-start test; closed-box sun test (R-036).
+
+## Session 16 (22 Dec 2026, spec sheet and refreshed pack for the outside DFM / routing reviewers, D-108 files)
+Target: Pablo's team asked for a spec sheet for DFM and routing. DFM-006, PLC-005. No board, schematic or fab-file change.
+Changed: new `out/handoff_2026-12-22/` (SPEC_SHEET.pdf, schematic PDF, KiCad zip, fab files, uncropped images), built with `scripts/d109_handoff_pack.py`. It replaces `out/handoff/` (13 Dec), which predates D-104 to D-108.
+Evidence: DRC (refill + parity) and ERC run on the extracted KiCad zip: 0 errors, 0 unconnected, parity 0; ERC the known U502.15 warning; BOM / CPL / Gerber zip byte-identical to `out/fab/`.
+Requirements: none marked passing.
+Next: Adi sends `out/Dome_A_core_rev_A_2026-12-22.zip`. When their DFM list or re-routed project comes back, diff the netlist and re-run DRC on our own rule file before accepting anything.
