@@ -1,0 +1,870 @@
+{
+ "module": "ui_audiomoth",
+ "block": "B14",
+ "title": "AudioMoth port: lead header, Pi USB data header, VBUS switch",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B14_audiomoth.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "J1401",
+   "part": "BM05B-GHS-TBT",
+   "kind": "GH_5",
+   "dnp": false,
+   "w": 9.5,
+   "l": 4.05,
+   "h": 4.25,
+   "courtyard_w": 10.7,
+   "courtyard_l": 6.6,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "connectors.md slot 7 (GH p.3): top entry 4.25 high, 4.05 deep; width B = (n - 1) x 1.25 + 4.5 (jst_gh.txt table, as CRITIC C3); land depth +1.0 assumed; courtyard 10.70 x 6.60 = KiCad footprint JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.35,
+   "y": 9.6,
+   "rot": 0,
+   "side": "top",
+   "why": "AudioMoth lead header (to the M8 bulkhead), top entry, at the module's W end",
+   "role": "to the IP67 USB bulkhead (AudioMoth), outside-facing: 1 VBUS, 2 D-, 3 D+, 4 GND, 5 not use",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_VBUS",
+     "x": 2.85,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AM_DM",
+     "x": 4.1,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "AM_DP",
+     "x": 5.35,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "GND",
+     "x": 6.6,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": null,
+     "x": 7.85,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 1.0,
+     "y": 11.0,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 9.7,
+     "y": 11.0,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Connector_JST:JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_JST.pretty/JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D1401",
+   "part": "USBLC6-2SC6",
+   "kind": "SOT23_5",
+   "dnp": false,
+   "w": 1.6,
+   "l": 3.05,
+   "h": 1.45,
+   "courtyard_w": 4.1,
+   "courtyard_l": 3.4,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tps2553.md / tps3840.md section 1: DBV body 2.75-3.05 long, 1.45 max; land 2.6 row spacing + 1.1 pads (tps2553 p.37); courtyard 4.10 x 3.40 = KiCad footprint SOT-23-6 (state/footprints.json)",
+   "size_flag": "",
+   "x": 12.5,
+   "y": 10.85,
+   "rot": 90,
+   "side": "top",
+   "why": "USB ESD array directly at the header (16.2)",
+   "role": "low-capacitance USB ESD array on AM_DP, AM_DM and AM_VBUS, at J1401",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_DP",
+     "x": 11.55,
+     "y": 9.713,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 12.5,
+     "y": 9.713,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "AM_DM",
+     "x": 13.45,
+     "y": 9.713,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "AM_DM",
+     "x": 13.45,
+     "y": 11.987,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "AM_VBUS",
+     "x": 12.5,
+     "y": 11.987,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "AM_DP",
+     "x": 11.55,
+     "y": 11.987,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:SOT-23-6 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "J1402",
+   "part": "BM07B-GHS-TBT",
+   "kind": "GH_7",
+   "dnp": false,
+   "w": 12.0,
+   "l": 4.05,
+   "h": 4.25,
+   "courtyard_w": 13.2,
+   "courtyard_l": 6.6,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "connectors.md slot 7 (GH p.3): top entry 4.25 high, 4.05 deep; width B = (n - 1) x 1.25 + 4.5 (jst_gh.txt table, as CRITIC C3); land depth +1.0 assumed; courtyard 13.20 x 6.60 = KiCad footprint JST_GH_BM07B-GHS-TBT_1x07-1MP_P1.25mm_Vertical (state/footprints.json)",
+   "size_flag": "",
+   "x": 20.9,
+   "y": 9.6,
+   "rot": 0,
+   "side": "top",
+   "why": "USB data from the Pi, top entry; pair passes straight through the ESD array to J1401",
+   "role": "USB data from a Pi USB port, inside cable: 1 Pi VBUS (test pad only), 2 D-, 3 D+, 4 GND, 5",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_PI_VBUS",
+     "x": 17.15,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "AM_DM",
+     "x": 18.4,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "AM_DP",
+     "x": 19.65,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "GND",
+     "x": 20.9,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": null,
+     "x": 22.15,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": null,
+     "x": 23.4,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": null,
+     "x": 24.65,
+     "y": 7.65,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 15.3,
+     "y": 11.0,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 26.5,
+     "y": 11.0,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Connector_JST:JST_GH_BM07B-GHS-TBT_1x07-1MP_P1.25mm_Vertical (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_JST.pretty/JST_GH_BM07B-GHS-TBT_1x07-1MP_P1.25mm_Vertical.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1403",
+   "part": "10TPB150ML",
+   "kind": "C7343",
+   "dnp": false,
+   "w": 7.3,
+   "l": 4.3,
+   "h": 2.8,
+   "courtyard_w": 8.82,
+   "courtyard_l": 4.8,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "10tpb150ml.md section 1: D3L 7.3 x 4.3 x 2.8 (p.1); land not in the sheet: courtyard read from the KiCad library file Capacitor_Tantalum_SMD/CP_EIA-7343-31_Kemet-D (8.82 x 4.8), footprint choice not yet in footprints.json",
+   "size_flag": "size EST",
+   "x": 4.41,
+   "y": 2.4,
+   "rot": 0,
+   "side": "top",
+   "why": "VBUS bulk at the output connector (tps2553.md p.23): 10TPB150ML under J1401",
+   "role": "VBUS output capacitor, USB guidance >= 120 uF (p.23)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_VBUS",
+     "x": 1.29,
+     "y": 2.4,
+     "w": 2.07,
+     "h": 2.59,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.53,
+     "y": 2.4,
+     "w": 2.07,
+     "h": 2.59,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_Tantalum_SMD.pretty/CP_EIA-7343-31_Kemet-D.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "U1401",
+   "part": "TPS2553DBVR",
+   "kind": "SOT23_5#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 3.05,
+   "h": 1.45,
+   "courtyard_w": 4.3,
+   "courtyard_l": 3.61,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tps2553.md / tps3840.md section 1: DBV body 2.75-3.05 long, 1.45 max; land 2.6 row spacing + 1.1 pads (tps2553 p.37); courtyard 4.30 x 3.61 = KiCad footprint SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.17,
+   "y": 1.805,
+   "rot": 0,
+   "side": "top",
+   "why": "VBUS switch beside its output capacitor. rot 0: pins 1-3 (IN, GND, EN) on W, 4-6 on E",
+   "role": "AudioMoth VBUS switch, active-high enable, constant-current limit",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+5V_PI",
+     "x": 12.82,
+     "y": 2.75,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 12.82,
+     "y": 1.8,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "AM_EN",
+     "x": 12.82,
+     "y": 0.85,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "AUX_FLT_N",
+     "x": 15.52,
+     "y": 0.85,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "AM_ILIM",
+     "x": 15.52,
+     "y": 1.8,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "AM_VBUS",
+     "x": 15.52,
+     "y": 2.75,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR (kicad/dome-a-core/libs/copper-lcsc.pretty/SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR.kicad_mod), turned 180",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1401",
+   "part": "100 nF 16 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.56,
+   "y": 2.7,
+   "rot": 90,
+   "side": "top",
+   "why": "IN bypass at pin 1 (tps2553.md p.4)",
+   "role": "U1401 IN bypass, at the pin (pin 1 row, p.4)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+5V_PI",
+     "x": 11.56,
+     "y": 2.22,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 11.56,
+     "y": 3.18,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1402",
+   "part": "10 uF 16 V X7R 0805",
+   "kind": "C0805",
+   "dnp": false,
+   "w": 2.0,
+   "l": 1.25,
+   "h": 1.35,
+   "courtyard_w": 3.4,
+   "courtyard_l": 1.96,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0805 size code; no datasheet file in the repo gives it; courtyard 3.40 x 1.96 = KiCad footprint C_0805_2012Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 19.32,
+   "y": 1.5,
+   "rot": 0,
+   "side": "top",
+   "why": "local bulk, VBUS ceramic, ILIM resistor at pin 5, pull-down / pull-up, bleed",
+   "role": "U1401 IN local bulk (input transients, p.21). My addition, not a datasheet value",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+5V_PI",
+     "x": 18.37,
+     "y": 1.5,
+     "w": 1.0,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 20.27,
+     "y": 1.5,
+     "w": 1.0,
+     "h": 1.45,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0805_2012Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1404",
+   "part": "100 nF 16 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 19.32,
+   "y": 2.94,
+   "rot": 0,
+   "side": "top",
+   "why": "local bulk, VBUS ceramic, ILIM resistor at pin 5, pull-down / pull-up, bleed",
+   "role": "VBUS output ceramic next to C1403 (p.25)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_VBUS",
+     "x": 18.84,
+     "y": 2.94,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 19.8,
+     "y": 2.94,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1401",
+   "part": "52.3k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 17.15,
+   "y": 1.5,
+   "rot": 90,
+   "side": "top",
+   "why": "local bulk, VBUS ceramic, ILIM resistor at pin 5, pull-down / pull-up, bleed",
+   "role": "U1401 current-limit resistor, about 0.5 A (see header)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_ILIM",
+     "x": 17.15,
+     "y": 0.99,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 17.15,
+     "y": 2.01,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1402",
+   "part": "4.7k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 21.49,
+   "y": 1.5,
+   "rot": 90,
+   "side": "top",
+   "why": "local bulk, VBUS ceramic, ILIM resistor at pin 5, pull-down / pull-up, bleed",
+   "role": "AM_EN pull-down: port OFF with the Pi off, halted, booting or unplugged (AM_EN = Pi GPIO23",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_EN",
+     "x": 21.49,
+     "y": 0.99,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 21.49,
+     "y": 2.01,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1403",
+   "part": "10k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 17.48,
+   "y": 2.95,
+   "rot": 0,
+   "side": "top",
+   "why": "local bulk, VBUS ceramic, ILIM resistor at pin 5, pull-down / pull-up, bleed",
+   "role": "AUX_FLT_N pull-up, the only one on this net (U1401 is the only driver since B16 was cut, D",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AUX_FLT_N",
+     "x": 16.97,
+     "y": 2.95,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_3V3",
+     "x": 17.99,
+     "y": 2.95,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1404",
+   "part": "4.7k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 19.32,
+   "y": 4.15,
+   "rot": 0,
+   "side": "top",
+   "why": "local bulk, VBUS ceramic, ILIM resistor at pin 5, pull-down / pull-up, bleed",
+   "role": "VBUS bleed: the TPS2553 has no output discharge (CONCERN 3). My addition",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_VBUS",
+     "x": 18.495,
+     "y": 4.15,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 20.145,
+     "y": 4.15,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1401",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 29.25,
+   "y": 1.25,
+   "rot": 0,
+   "side": "top",
+   "why": "test pads at the module's E end (round 22: TP1403 = AM_EN, V6d)",
+   "role": "test point AM_VBUS",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_VBUS",
+     "x": 29.25,
+     "y": 1.25,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1402",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 26.75,
+   "y": 1.25,
+   "rot": 0,
+   "side": "top",
+   "why": "test pads at the module's E end (round 22: TP1403 = AM_EN, V6d)",
+   "role": "test pad, Pi port VBUS (unused)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_PI_VBUS",
+     "x": 26.75,
+     "y": 1.25,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1403",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 24.25,
+   "y": 1.25,
+   "rot": 0,
+   "side": "top",
+   "why": "test pads at the module's E end (round 22: TP1403 = AM_EN, V6d)",
+   "role": "test pad AM_EN (TPS2553 EN, U1401 pin 3; Pi GPIO23). V6d (2 Dec 2026, critic 2026-12-02_v6",
+   "pads": [
+    {
+     "n": "1",
+     "net": "AM_EN",
+     "x": 24.25,
+     "y": 1.25,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C1401",
+   "ic": "U1401",
+   "pin": "1 IN",
+   "side": "W",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "+5V_PI (AudioMoth VBUS source)",
+   "x": 18.37,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": 0.5,
+   "min_copper_mm": 0.3,
+   "note": "0.5 A limit (B14); track 0.3 mm or wider [third round: port set on the box edge at the nearest +5V_PI pad, 0.8 mm inside; it was stated at (30.5, 1.8)]"
+  },
+  {
+   "net": "AM_EN, PI_3V3",
+   "x": 15.25,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "J1401: plug from above, 7.3 mm mated (connectors.md slot 7); coating keep-out",
+   "x0": 0.0,
+   "y0": 6.3,
+   "x1": 10.7,
+   "y1": 12.9
+  },
+  {
+   "what": "J1402: plug from above, 7.3 mm mated (connectors.md slot 7); coating keep-out",
+   "x0": 14.3,
+   "y0": 6.3,
+   "x1": 27.5,
+   "y1": 12.9
+  }
+ ],
+ "bounding_box": {
+  "w": 30.5,
+  "h": 12.9,
+  "area_mm2": 393.4
+ },
+ "courtyard_area_sum_mm2": 267.9,
+ "max_height": {
+  "mm": 4.25,
+  "part": "J1401",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "J1401 at the end where the AudioMoth lead arrives; J1402 takes the USB data cable from a Pi USB socket; 7.3 mm mated height, finger room above."
+ ],
+ "problems": [],
+ "notes": [
+  "C1403 = 10TPB150ML (proposed 30 Nov), 7343 case 2.8 mm high."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

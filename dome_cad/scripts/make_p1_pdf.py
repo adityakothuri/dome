@@ -21,7 +21,7 @@ import layout_p1 as L  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / "reports" / "p1_doc"
 PDF = ROOT / "reports" / "Dome_P1_prototype.pdf"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+from machine_paths import CHROME  # noqa: E402
 BOARD_IMG = ROOT.parent / "dome_a_board" / "out" / "dome_a_iso.png"
 AUDIT_IMG = ROOT / "reports" / "p1_audit" / "img"
 REV = "P1 rev 9"

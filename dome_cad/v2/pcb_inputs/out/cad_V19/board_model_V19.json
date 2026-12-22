@@ -1,0 +1,7175 @@
+{
+ "name": "Dome A core board, floorplan V19 (layout layout_V19_D89.75.json)",
+ "status": "Outline V10 OWNER-APPROVED (Adi, 5 Dec 2026, DECISIONS D-080); posts refined and mounting holes specified in D-081 (round 39: positions unchanged). The enclosure must confirm the outline, posts, rests and keep-outs. Handoff: out/cad_V19/HANDOFF_TO_CAD.md.",
+ "frame": "Board frame Xb/Yb in mm, seen from the part (top) side: Xb grows to the LEFT when viewed from the part side (Xb 0 = right end seen from behind the dish), Yb 0 = band lower edge (toward the packs), Yb up. Enclosure frame: x = Xb - 87, y = Yb - 54.5, d = BRD_D0 + 1.6 + h (kit.py:87). Heights h are above the board's top face (underside h -1.6). DO NOT MIRROR: use these numbers as given.",
+ "board": {
+  "thickness_mm": 1.6,
+  "layers": 4,
+  "corner_radius_mm": 0.0,
+  "outline_file": "state/placement/outline_V10.json",
+  "D": 89.75,
+  "outline_xb_yb": [
+   [
+    -16.0,
+    -60.0
+   ],
+   [
+    20.0,
+    -60.0
+   ],
+   [
+    20.0,
+    0.0
+   ],
+   [
+    147.0,
+    0.0
+   ],
+   [
+    147.0,
+    -60.0
+   ],
+   [
+    190.0,
+    -60.0
+   ],
+   [
+    190.0,
+    22.0
+   ],
+   [
+    174.0,
+    22.0
+   ],
+   [
+    174.0,
+    39.5
+   ],
+   [
+    190.0,
+    39.5
+   ],
+   [
+    190.0,
+    81.75
+   ],
+   [
+    138.6,
+    81.75
+   ],
+   [
+    138.6,
+    89.75
+   ],
+   [
+    35.4,
+    89.75
+   ],
+   [
+    35.4,
+    81.75
+   ],
+   [
+    -16.0,
+    81.75
+   ],
+   [
+    -16.0,
+    24.0
+   ],
+   [
+    2.6,
+    24.0
+   ],
+   [
+    2.6,
+    0.5
+   ],
+   [
+    -16.0,
+    0.5
+   ]
+  ],
+  "area_mm2": 21689.0,
+  "owner_approval": {
+   "date": "2026-12-05",
+   "who": "Adi (owner)",
+   "verbatim": "im happy with the shape, ensure the pv in and the pi ethernet ports dont like overlap as theyre both big cables. can i put screws in the middle of the body like you proposed when they may get hot and stuff? just audit that. otherwise shape is great",
+   "approves": "the shape (polygon below) and, subject to the heat audit he asked for, the posts in the middle of the body",
+   "asks": [
+    "PV input and Pi Ethernet plugs / cables must not overlap or press on each other (audit: state/calcs/cable_clash_V10.md)",
+    "heat at the mid-body posts (audit: state/calcs/post_heat_V10.md)"
+   ],
+   "decision": "state/DECISIONS.md D-080"
+  },
+  "envelope_extension": "V10 is NOT inside the V9 envelope (board_envelope_v5.json): it adds Xb -16..0 for Yb 24..D-8 (the V9 right strip was Xb -10..0, Yb 24..70), Xb 174..190 for Yb 0.5..22 and 39.5..D-8 (the V9 left strip was Xb 174..184 / 178.25), the band corner Xb 20..68.5 below Yb D-60 (V9's lower-right cut), the left leg's top corner Xb 160.25..190, Yb 0.5..24.75, and the right leg Xb -16..20 for Yb -60..-38. It drops the PV overhang Xb -22..-16, Yb -10..0.5 and the two top tongues Xb 21.1..25 / 149..152.9, Yb D-8..D. The owner approved the shape; the ENCLOSURE SESSION MUST CONFIRM wall clearance, the MC4 bulkhead (lower body Xb -16..-4, Yb 25.9..37.9 now over the board), the side-cover bosses and the posts.",
+  "underside": "nothing fitted under the board; only through-hole tails, 2.8 mm or less below the underside (outline_V10.json under_tail.safe_mm; rules.room_under 3.5)"
+ },
+ "screws": [
+  {
+   "id": "S14",
+   "xb": -11.5,
+   "yb": 77.25,
+   "screw": "M3",
+   "hole_finished_mm": 3.4,
+   "plated": true,
+   "net": null,
+   "pad_dia_mm": 6.0,
+   "pad_layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "inner_layers": "no annular ring; planes pulled back to a 5.0 mm circle",
+   "keepout_dia_mm": 7.0,
+   "keepout_rule": "no part, pad, outer-layer track or via of any net inside the 7.0 mm circle (the hole's own 6.0 mm pad only), top and bottom",
+   "coating_keepout_dia_mm": 7.0,
+   "screw_head_max_dia_mm": 6.0,
+   "screw_head_height_max_mm": 2.0,
+   "insert": "M3 x 5.7 brass heat-set insert in the ASA post, insert hole 4.0 x 6.0 mm deep (enclosure kit.py:485-486, MANUFACTURING.md:67)",
+   "brass_standoff_required": false,
+   "screw_part": "M3 x 6 A4 stainless, ISO 7380 button head or ISO 14580 pan head (head <= 6.0 mm dia, <= 2.0 mm high), no washer",
+   "why": "board at the post 85 to 85.5 C at 70 C box air, 6 to 7 K under ASA HDT 92 C (post_heat_V10.md)"
+  },
+  {
+   "id": "S15",
+   "xb": 185.5,
+   "yb": 77.25,
+   "screw": "M3",
+   "hole_finished_mm": 3.4,
+   "plated": true,
+   "net": null,
+   "pad_dia_mm": 6.0,
+   "pad_layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "inner_layers": "no annular ring; planes pulled back to a 5.0 mm circle",
+   "keepout_dia_mm": 7.0,
+   "keepout_rule": "no part, pad, outer-layer track or via of any net inside the 7.0 mm circle (the hole's own 6.0 mm pad only), top and bottom",
+   "coating_keepout_dia_mm": 7.0,
+   "screw_head_max_dia_mm": 6.0,
+   "screw_head_height_max_mm": 2.0,
+   "insert": "M3 x 5.7 brass heat-set insert in the ASA post, insert hole 4.0 x 6.0 mm deep (enclosure kit.py:485-486, MANUFACTURING.md:67)",
+   "brass_standoff_required": false,
+   "screw_part": "M3 x 6 A4 stainless, ISO 7380 button head or ISO 14580 pan head (head <= 6.0 mm dia, <= 2.0 mm high), no washer",
+   "why": "board at the post 85 to 85.5 C at 70 C box air, 6 to 7 K under ASA HDT 92 C (post_heat_V10.md)"
+  },
+  {
+   "id": "S16",
+   "xb": -11.5,
+   "yb": -55.5,
+   "screw": "M3",
+   "hole_finished_mm": 3.4,
+   "plated": true,
+   "net": null,
+   "pad_dia_mm": 6.0,
+   "pad_layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "inner_layers": "no annular ring; planes pulled back to a 5.0 mm circle",
+   "keepout_dia_mm": 7.0,
+   "keepout_rule": "no part, pad, outer-layer track or via of any net inside the 7.0 mm circle (the hole's own 6.0 mm pad only), top and bottom",
+   "coating_keepout_dia_mm": 7.0,
+   "screw_head_max_dia_mm": 6.0,
+   "screw_head_height_max_mm": 2.0,
+   "insert": "M3 x 5.7 brass heat-set insert in the ASA post, insert hole 4.0 x 6.0 mm deep (enclosure kit.py:485-486, MANUFACTURING.md:67)",
+   "brass_standoff_required": false,
+   "screw_part": "M3 x 6 A4 stainless, ISO 7380 button head or ISO 14580 pan head (head <= 6.0 mm dia, <= 2.0 mm high), no washer",
+   "why": "board at the post 85 to 85.5 C at 70 C box air, 6 to 7 K under ASA HDT 92 C (post_heat_V10.md)"
+  },
+  {
+   "id": "S17",
+   "xb": 185.5,
+   "yb": -55.5,
+   "screw": "M3",
+   "hole_finished_mm": 3.4,
+   "plated": true,
+   "net": null,
+   "pad_dia_mm": 6.0,
+   "pad_layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "inner_layers": "no annular ring; planes pulled back to a 5.0 mm circle",
+   "keepout_dia_mm": 7.0,
+   "keepout_rule": "no part, pad, outer-layer track or via of any net inside the 7.0 mm circle (the hole's own 6.0 mm pad only), top and bottom",
+   "coating_keepout_dia_mm": 7.0,
+   "screw_head_max_dia_mm": 6.0,
+   "screw_head_height_max_mm": 2.0,
+   "insert": "M3 x 5.7 brass heat-set insert in the ASA post, insert hole 4.0 x 6.0 mm deep (enclosure kit.py:485-486, MANUFACTURING.md:67)",
+   "brass_standoff_required": false,
+   "screw_part": "M3 x 6 A4 stainless, ISO 7380 button head or ISO 14580 pan head (head <= 6.0 mm dia, <= 2.0 mm high), no washer",
+   "why": "board at the post 85 to 85.5 C at 70 C box air, 6 to 7 K under ASA HDT 92 C (post_heat_V10.md)"
+  },
+  {
+   "id": "S18",
+   "xb": 15.5,
+   "yb": -55.5,
+   "screw": "M3",
+   "hole_finished_mm": 3.4,
+   "plated": true,
+   "net": null,
+   "pad_dia_mm": 6.0,
+   "pad_layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "inner_layers": "no annular ring; planes pulled back to a 5.0 mm circle",
+   "keepout_dia_mm": 7.0,
+   "keepout_rule": "no part, pad, outer-layer track or via of any net inside the 7.0 mm circle (the hole's own 6.0 mm pad only), top and bottom",
+   "coating_keepout_dia_mm": 7.0,
+   "screw_head_max_dia_mm": 6.0,
+   "screw_head_height_max_mm": 2.0,
+   "insert": "M3 x 5.7 brass heat-set insert in the ASA post, insert hole 4.0 x 6.0 mm deep (enclosure kit.py:485-486, MANUFACTURING.md:67)",
+   "brass_standoff_required": false,
+   "screw_part": "M3 x 6 A4 stainless, ISO 7380 button head or ISO 14580 pan head (head <= 6.0 mm dia, <= 2.0 mm high), no washer",
+   "why": "board at the post 85 to 85.5 C at 70 C box air, 6 to 7 K under ASA HDT 92 C (post_heat_V10.md)"
+  },
+  {
+   "id": "S19",
+   "xb": 158.5,
+   "yb": -55.5,
+   "screw": "M3",
+   "hole_finished_mm": 3.4,
+   "plated": true,
+   "net": null,
+   "pad_dia_mm": 6.0,
+   "pad_layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "inner_layers": "no annular ring; planes pulled back to a 5.0 mm circle",
+   "keepout_dia_mm": 7.0,
+   "keepout_rule": "no part, pad, outer-layer track or via of any net inside the 7.0 mm circle (the hole's own 6.0 mm pad only), top and bottom",
+   "coating_keepout_dia_mm": 7.0,
+   "screw_head_max_dia_mm": 6.0,
+   "screw_head_height_max_mm": 2.0,
+   "insert": "M3 x 5.7 brass heat-set insert in the ASA post, insert hole 4.0 x 6.0 mm deep (enclosure kit.py:485-486, MANUFACTURING.md:67)",
+   "brass_standoff_required": false,
+   "screw_part": "M3 x 6 A4 stainless, ISO 7380 button head or ISO 14580 pan head (head <= 6.0 mm dia, <= 2.0 mm high), no washer",
+   "why": "board at the post 85 to 85.5 C at 70 C box air, 6 to 7 K under ASA HDT 92 C (post_heat_V10.md)"
+  },
+  {
+   "id": "S20",
+   "xb": 49.8,
+   "yb": 21.0,
+   "screw": "M3",
+   "hole_finished_mm": 3.4,
+   "plated": true,
+   "net": null,
+   "pad_dia_mm": 6.0,
+   "pad_layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "inner_layers": "no annular ring; planes pulled back to a 5.0 mm circle",
+   "keepout_dia_mm": 7.0,
+   "keepout_rule": "no part, pad, outer-layer track or via of any net inside the 7.0 mm circle (the hole's own 6.0 mm pad only), top and bottom",
+   "coating_keepout_dia_mm": 7.0,
+   "screw_head_max_dia_mm": 6.0,
+   "screw_head_height_max_mm": 2.0,
+   "insert": "M3 brass hex standoff (female-female, 5 mm AF) carrying the clamp from the board underside down to an M3 x 5.7 heat-set insert in the floor; the ASA post is only a sleeve that locates it (no ASA face under the board at this post)",
+   "brass_standoff_required": true,
+   "screw_part": "M3 x 6 A4 stainless, ISO 7380 button head or ISO 14580 pan head (head <= 6.0 mm dia, <= 2.0 mm high), no washer",
+   "why": "board at the post 93 to 95 C at 70 C box air, over ASA HDT 92 C at 1.8 MPa (post_heat_V10.md)"
+  },
+  {
+   "id": "S13",
+   "xb": 124.2,
+   "yb": 21.0,
+   "screw": "M3",
+   "hole_finished_mm": 3.4,
+   "plated": true,
+   "net": null,
+   "pad_dia_mm": 6.0,
+   "pad_layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "inner_layers": "no annular ring; planes pulled back to a 5.0 mm circle",
+   "keepout_dia_mm": 7.0,
+   "keepout_rule": "no part, pad, outer-layer track or via of any net inside the 7.0 mm circle (the hole's own 6.0 mm pad only), top and bottom",
+   "coating_keepout_dia_mm": 7.0,
+   "screw_head_max_dia_mm": 6.0,
+   "screw_head_height_max_mm": 2.0,
+   "insert": "M3 brass hex standoff (female-female, 5 mm AF) carrying the clamp from the board underside down to an M3 x 5.7 heat-set insert in the floor; the ASA post is only a sleeve that locates it (no ASA face under the board at this post)",
+   "brass_standoff_required": true,
+   "screw_part": "M3 x 6 A4 stainless, ISO 7380 button head or ISO 14580 pan head (head <= 6.0 mm dia, <= 2.0 mm high), no washer",
+   "why": "board at the post 93 to 95 C at 70 C box air, over ASA HDT 92 C at 1.8 MPa (post_heat_V10.md)"
+  }
+ ],
+ "rests": [
+  {
+   "id": "R1",
+   "xb": 70.55,
+   "yb": 17.75,
+   "dia_mm": 4.0,
+   "top_h_mm": -1.6,
+   "note": "support only, flat top touching the board underside, no screw: conn_dockR"
+  },
+  {
+   "id": "R2",
+   "xb": 141.6,
+   "yb": 28.25,
+   "dia_mm": 4.0,
+   "top_h_mm": -1.6,
+   "note": "support only, flat top touching the board underside, no screw: conn_dockL"
+  },
+  {
+   "id": "R3",
+   "xb": -4.71,
+   "yb": -10.75,
+   "dia_mm": 4.0,
+   "top_h_mm": -1.6,
+   "note": "support only, flat top touching the board underside, no screw: conn_pv"
+  },
+  {
+   "id": "R4",
+   "xb": 156.0,
+   "yb": -16.34,
+   "dia_mm": 4.0,
+   "top_h_mm": -1.6,
+   "note": "support only, flat top touching the board underside, no screw: conn_pi"
+  },
+  {
+   "id": "R5",
+   "xb": 20.4,
+   "yb": 74.3,
+   "dia_mm": 4.0,
+   "top_h_mm": -1.6,
+   "note": "support only, flat top touching the board underside, no screw: charger lid zone"
+  },
+  {
+   "id": "R6",
+   "xb": 171.34,
+   "yb": 77.7,
+   "dia_mm": 4.0,
+   "top_h_mm": -1.6,
+   "note": "support only, flat top touching the board underside, no screw: button"
+  }
+ ],
+ "fiducials": [
+  {
+   "id": "FID1",
+   "xb": 185.0,
+   "yb": -6.0
+  },
+  {
+   "id": "FID2",
+   "xb": -12.0,
+   "yb": -48.0
+  },
+  {
+   "id": "FID3",
+   "xb": 95.0,
+   "yb": 65.0
+  }
+ ],
+ "panel_tabs": [
+  {
+   "xb": -14.0,
+   "yb": -60.0,
+   "width_mm": 5.0,
+   "along": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": 12.0,
+   "yb": -60.0,
+   "width_mm": 5.0,
+   "along": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": 20.0,
+   "yb": -42.0,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "xb": 24.03,
+   "yb": 0.0,
+   "width_mm": 5.0,
+   "along": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": 50.24,
+   "yb": 0.0,
+   "width_mm": 5.0,
+   "along": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": 147.0,
+   "yb": -18.0,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "xb": 147.0,
+   "yb": -44.0,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "xb": 157.24,
+   "yb": -60.0,
+   "width_mm": 5.0,
+   "along": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": 183.86,
+   "yb": -60.0,
+   "width_mm": 5.0,
+   "along": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": 190.0,
+   "yb": -4.0,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "xb": 188.0,
+   "yb": 22.0,
+   "width_mm": 5.0,
+   "along": [
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": 178.0,
+   "yb": 39.5,
+   "width_mm": 5.0,
+   "along": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": 190.0,
+   "yb": 53.58,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "xb": 190.0,
+   "yb": 79.74,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "xb": 138.6,
+   "yb": 85.75,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "xb": -5.72,
+   "yb": 81.75,
+   "width_mm": 5.0,
+   "along": [
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": -16.0,
+   "yb": 65.25,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "xb": -16.0,
+   "yb": 38.44,
+   "width_mm": 5.0,
+   "along": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "xb": -3.6,
+   "yb": 24.0,
+   "width_mm": 5.0,
+   "along": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "xb": -1.53,
+   "yb": 0.5,
+   "width_mm": 5.0,
+   "along": [
+    -1.0,
+    0.0
+   ]
+  }
+ ],
+ "panel_tabs_note": "breakaway tabs to the 5 mm assembly rails (layout `panel`); after break-off a stub stays on the edge at each (height above the edge ASSUMED <= 0.5 mm): keep 1.0 mm from walls / bosses there",
+ "lid_steps": [
+  {
+   "name": "charger: charger buck leg Q101 + Q102",
+   "fets": [
+    "Q101",
+    "Q102"
+   ],
+   "inner": {
+    "xb0": 17.11,
+    "yb0": 54.59,
+    "xb1": 29.87,
+    "yb1": 60.69,
+    "clear_mm": 2.0,
+    "pad_mm": 0.8,
+    "touches": "the tops of Q101 and Q102 (1.20 mm)",
+    "area_mm2": 77.8
+   },
+   "outer": {
+    "xb0": 10.11,
+    "yb0": 53.84,
+    "xb1": 30.11,
+    "yb1": 64.94,
+    "clear_mm": 3.5,
+    "pad_mm": 1.4,
+    "touches": "copper beside the FETs only: cut back from the ceramics C112 (critic M6)",
+    "area_mm2": 222.0
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  },
+  {
+   "name": "charger: charger boost leg Q103 + Q104",
+   "fets": [
+    "Q103",
+    "Q104"
+   ],
+   "inner": {
+    "xb0": 47.73,
+    "yb0": 54.59,
+    "xb1": 59.19,
+    "yb1": 60.69,
+    "clear_mm": 2.0,
+    "pad_mm": 0.8,
+    "touches": "the tops of Q103 and Q104 (1.20 mm)",
+    "area_mm2": 69.9
+   },
+   "outer": {
+    "xb0": 46.23,
+    "yb0": 53.84,
+    "xb1": 66.19,
+    "yb1": 61.99,
+    "clear_mm": 3.5,
+    "pad_mm": 1.7,
+    "touches": "copper beside the FETs only: cut back from the ceramics C126, C133 (critic M6)",
+    "area_mm2": 162.7
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  }
+ ],
+ "pedestals": [
+  {
+   "xb0": 30.7,
+   "yb0": 51.74,
+   "xb1": 45.7,
+   "yb1": 65.54,
+   "clear": 7.5,
+   "what": "charger inductor L101: pedestal underside 7.5 mm above the board, 1.0 mm pad on the 6.5 mm inductor (thermal.md assumes 1.0); the FET pairs have their own stepped lid blocks",
+   "ref": "L101"
+  },
+  {
+   "ref": "L1001",
+   "xb0": 167.08,
+   "yb0": -34.19,
+   "xb1": 179.58,
+   "yb1": -22.89,
+   "clear": 5.0,
+   "what": "Pi buck inductor L1001 (optional pedestal, ENCLOSURE_PAD_FORCES.md: 0.75 -> 1.0 mm pad): body + 0.5 mm, underside 5.0 mm above the board (1.0 mm pad on the 4.0 mm inductor); board frame from the checker's transform (critic overnight_5 M3: the enclosure's reader mirrored it)"
+  }
+ ],
+ "connectors": [
+  {
+   "ref": "J1001",
+   "part": "Molex Micro-Fit 3.0 43045-2001 20 pin right angle (Pi harness)",
+   "kind": "MICROFIT_20",
+   "body": [
+    152.18,
+    -50.75,
+    164.48,
+    -17.1
+   ],
+   "height_mm": 8.77,
+   "pin1": [
+    160.92,
+    -20.42,
+    "P1_CHG_EN"
+   ],
+   "mating_face": [
+    "Xb",
+    152.18
+   ],
+   "plug_direction": "-Xb",
+   "plug_room": [
+    125.43,
+    -50.75,
+    152.18,
+    -17.1
+   ],
+   "plug_room_h": [
+    0.0,
+    10.81
+   ],
+   "cable": "Pi harness, 20 AWG (DECISIONS D-014 table, written for the 14-circuit part: confirm)",
+   "note": "7.65 receptacle + 19.1 wire T (connectors.md:351); 11.0 mm over the board to work the latch (connectors.md:293)",
+   "lead_point": null
+  },
+  {
+   "ref": "J101",
+   "part": "JST GH top entry",
+   "kind": "GH_2",
+   "body": [
+    121.19,
+    9.53,
+    126.94,
+    13.58
+   ],
+   "height_mm": 4.25,
+   "pin1": [
+    124.69,
+    9.6,
+    "CHG_TS_LEAD"
+   ],
+   "mating_face": [
+    "top",
+    4.25
+   ],
+   "plug_direction": "+h (top entry)",
+   "plug_room": [
+    118.19,
+    6.53,
+    129.94,
+    16.58
+   ],
+   "plug_room_h": [
+    0.0,
+    7.3
+   ],
+   "cable": "pack A1 NTC pair, 26 AWG (DECISIONS D-014 table rows 111 / 117)",
+   "note": "plug from above; mated 7.3 mm high (connectors.md:374); keep 3 mm round the body free for fingers (MY figure)",
+   "lead_point": null
+  },
+  {
+   "ref": "J102",
+   "part": "JST GH top entry",
+   "kind": "GH_2",
+   "body": [
+    121.19,
+    2.27,
+    126.94,
+    6.32
+   ],
+   "height_mm": 4.25,
+   "pin1": [
+    124.69,
+    2.35,
+    "CHG_TS2_LEAD"
+   ],
+   "mating_face": [
+    "top",
+    4.25
+   ],
+   "plug_direction": "+h (top entry)",
+   "plug_room": [
+    118.19,
+    -0.73,
+    129.94,
+    9.32
+   ],
+   "plug_room_h": [
+    0.0,
+    7.3
+   ],
+   "cable": "pack A2 NTC pair, 26 AWG (PROVISIONAL header) (DECISIONS D-014 table rows 111 / 117)",
+   "note": "plug from above; mated 7.3 mm high (connectors.md:374); keep 3 mm round the body free for fingers (MY figure)",
+   "lead_point": null
+  },
+  {
+   "ref": "J1201",
+   "part": "JST VH B2PS-VH 2 pin side entry (Starlink out), plug VHR-2N",
+   "kind": "JSTVH_2",
+   "body": [
+    90.25,
+    7.98,
+    98.11,
+    18.88
+   ],
+   "height_mm": 8.5,
+   "pin1": [
+    96.16,
+    20.2,
+    "GND"
+   ],
+   "mating_face": [
+    "Yb",
+    7.98
+   ],
+   "plug_direction": "-Yb",
+   "plug_room": [
+    90.25,
+    -18.02,
+    98.11,
+    7.98
+   ],
+   "plug_room_h": [
+    0.0,
+    null
+   ],
+   "cable": "Starlink DC lead, 16 AWG (DECISIONS V6b line, D-027 reversal)",
+   "note": "plug room 26.0 = VHR-2N 13.3 + 12.7 wire (overnight/STATE.md round 36); mated height NOT ON FILE (header 8.5 mm)",
+   "lead_point": null
+  },
+  {
+   "ref": "J1401",
+   "part": "JST GH top entry",
+   "kind": "GH_5",
+   "body": [
+    168.15,
+    -4.33,
+    177.65,
+    -0.28
+   ],
+   "height_mm": 4.25,
+   "pin1": [
+    175.4,
+    -4.25,
+    "AM_VBUS"
+   ],
+   "mating_face": [
+    "top",
+    4.25
+   ],
+   "plug_direction": "+h (top entry)",
+   "plug_room": [
+    165.15,
+    -7.33,
+    180.65,
+    2.72
+   ],
+   "plug_room_h": [
+    0.0,
+    7.3
+   ],
+   "cable": "AudioMoth M8 / USB lead, 26 AWG (DECISIONS D-014 table rows 111 / 117)",
+   "note": "plug from above; mated 7.3 mm high (connectors.md:374); keep 3 mm round the body free for fingers (MY figure)",
+   "lead_point": [
+    174.0,
+    30.5
+   ]
+  },
+  {
+   "ref": "J1402",
+   "part": "JST GH top entry",
+   "kind": "GH_7",
+   "body": [
+    151.35,
+    -4.33,
+    163.35,
+    -0.28
+   ],
+   "height_mm": 4.25,
+   "pin1": [
+    161.1,
+    -4.25,
+    "AM_PI_VBUS"
+   ],
+   "mating_face": [
+    "top",
+    4.25
+   ],
+   "plug_direction": "+h (top entry)",
+   "plug_room": [
+    148.35,
+    -7.33,
+    166.35,
+    2.72
+   ],
+   "plug_room_h": [
+    0.0,
+    7.3
+   ],
+   "cable": "Pi USB lead to the AudioMoth port, 26 AWG (DECISIONS D-014 table rows 111 / 117)",
+   "note": "plug from above; mated 7.3 mm high (connectors.md:374); keep 3 mm round the body free for fingers (MY figure)",
+   "lead_point": [
+    147.0,
+    -3.0
+   ]
+  },
+  {
+   "ref": "J1701",
+   "part": "JST GH top entry",
+   "kind": "GH_6",
+   "body": [
+    161.47,
+    75.67,
+    172.22,
+    79.73
+   ],
+   "height_mm": 4.25,
+   "pin1": [
+    169.97,
+    75.75,
+    "UI_LED_A"
+   ],
+   "mating_face": [
+    "top",
+    4.25
+   ],
+   "plug_direction": "+h (top entry)",
+   "plug_room": [
+    158.47,
+    72.67,
+    175.22,
+    82.73
+   ],
+   "plug_room_h": [
+    0.0,
+    7.3
+   ],
+   "cable": "panel button + LED lead, 26 AWG (DECISIONS D-014 table rows 111 / 117)",
+   "note": "plug from above; mated 7.3 mm high (connectors.md:374); keep 3 mm round the body free for fingers (MY figure)",
+   "lead_point": [
+    184.0,
+    64.0
+   ]
+  },
+  {
+   "ref": "J201",
+   "part": "Molex Mini-Fit Jr 39-30-1060 2x3 right angle, 2 circuits used",
+   "kind": "MINIFIT_6",
+   "body": [
+    -11.71,
+    -20.02,
+    2.09,
+    -7.22
+   ],
+   "height_mm": 10.0,
+   "pin1": [
+    -0.6,
+    -16.9,
+    "PV_NEG"
+   ],
+   "mating_face": [
+    "Yb",
+    -7.22
+   ],
+   "plug_direction": "+Yb",
+   "plug_room": [
+    -11.71,
+    -7.22,
+    2.09,
+    16.18
+   ],
+   "plug_room_h": [
+    0.0,
+    11.6
+   ],
+   "cable": "PV inner leads from the MC4 bulkheads: 16 AWG (SPEC.md:20, 70; DECISIONS D-014 table, D-045 item 3); HCS terminals take 16 to 24 AWG only (connectors.md:77): J201 CANNOT take the 10 AWG field cable (pv_cable.md) - OWNER CHECK that the inner leads are 16 AWG",
+   "note": "plug slides in from +Yb into the PV notch; the enclosure's plug box is Xb -12.2..2.6, Yb 0.5..23.9, h 0.4..11.6 (cable_clash_V10.py)",
+   "lead_point": null
+  },
+  {
+   "ref": "J301",
+   "part": "Molex Mini-Fit Jr 39-30-1040 2x2 right angle (pack A1)",
+   "kind": "MINIFIT_4",
+   "body": [
+    109.07,
+    7.72,
+    118.67,
+    20.52
+   ],
+   "height_mm": 10.0,
+   "pin1": [
+    111.69,
+    17.57,
+    "GND"
+   ],
+   "mating_face": [
+    "Yb",
+    7.72
+   ],
+   "plug_direction": "-Yb",
+   "plug_room": [
+    109.07,
+    -15.68,
+    118.67,
+    7.72
+   ],
+   "plug_room_h": [
+    0.0,
+    11.6
+   ],
+   "cable": "pack A1 leads, 18 AWG (connectors.md:65; DECISIONS D-014 table)",
+   "note": "",
+   "lead_point": null
+  },
+  {
+   "ref": "J321",
+   "part": "Molex Mini-Fit Jr 39-30-1040 2x2 right angle (pack A2)",
+   "kind": "MINIFIT_4",
+   "body": [
+    129.67,
+    7.72,
+    139.27,
+    20.52
+   ],
+   "height_mm": 10.0,
+   "pin1": [
+    132.29,
+    17.57,
+    "GND"
+   ],
+   "mating_face": [
+    "Yb",
+    7.72
+   ],
+   "plug_direction": "-Yb",
+   "plug_room": [
+    129.67,
+    -15.68,
+    139.27,
+    7.72
+   ],
+   "plug_room_h": [
+    0.0,
+    11.6
+   ],
+   "cable": "pack A2 leads, 18 AWG (connectors.md:65)",
+   "note": "",
+   "lead_point": null
+  },
+  {
+   "ref": "J401",
+   "part": "Molex Mini-Fit Jr 39-30-1020 2 circuit right angle (dock R)",
+   "kind": "MINIFIT_2#2",
+   "body": [
+    72.05,
+    7.72,
+    77.45,
+    20.52
+   ],
+   "height_mm": 10.0,
+   "pin1": [
+    74.75,
+    17.4,
+    "GND"
+   ],
+   "mating_face": [
+    "Yb",
+    7.72
+   ],
+   "plug_direction": "-Yb",
+   "plug_room": [
+    72.05,
+    -15.68,
+    77.45,
+    7.72
+   ],
+   "plug_room_h": [
+    0.0,
+    11.6
+   ],
+   "cable": "dock R lead about 110-120 mm, 18 AWG (outline_V10.json dock_cable, CAD_SYNC exchange 56; D-014 table said 16 AWG: confirm)",
+   "note": "",
+   "lead_point": null
+  },
+  {
+   "ref": "J402",
+   "part": "JST GH top entry",
+   "kind": "GH_2",
+   "body": [
+    64.42,
+    25.18,
+    70.17,
+    29.22
+   ],
+   "height_mm": 4.25,
+   "pin1": [
+    67.92,
+    25.25,
+    "P1_NTC"
+   ],
+   "mating_face": [
+    "top",
+    4.25
+   ],
+   "plug_direction": "+h (top entry)",
+   "plug_room": [
+    61.42,
+    22.18,
+    73.17,
+    32.22
+   ],
+   "plug_room_h": [
+    0.0,
+    7.3
+   ],
+   "cable": "wing R NTC pair, 26 AWG (DECISIONS D-014 table rows 111 / 117)",
+   "note": "plug from above; mated 7.3 mm high (connectors.md:374); keep 3 mm round the body free for fingers (MY figure)",
+   "lead_point": null
+  },
+  {
+   "ref": "J431",
+   "part": "Molex Mini-Fit Jr 39-30-1020 2 circuit right angle (dock L)",
+   "kind": "MINIFIT_2#2",
+   "body": [
+    141.1,
+    7.72,
+    146.5,
+    20.52
+   ],
+   "height_mm": 10.0,
+   "pin1": [
+    143.8,
+    17.4,
+    "GND"
+   ],
+   "mating_face": [
+    "Yb",
+    7.72
+   ],
+   "plug_direction": "-Yb",
+   "plug_room": [
+    141.1,
+    -15.68,
+    146.5,
+    7.72
+   ],
+   "plug_room_h": [
+    0.0,
+    11.6
+   ],
+   "cable": "dock L lead about 150-160 mm, 18 AWG (outline_V10.json dock_cable; confirm as J401)",
+   "note": "",
+   "lead_point": null
+  },
+  {
+   "ref": "J432",
+   "part": "JST GH top entry",
+   "kind": "GH_2",
+   "body": [
+    153.12,
+    6.24,
+    158.88,
+    10.29
+   ],
+   "height_mm": 4.25,
+   "pin1": [
+    156.62,
+    6.32,
+    "P2_NTC"
+   ],
+   "mating_face": [
+    "top",
+    4.25
+   ],
+   "plug_direction": "+h (top entry)",
+   "plug_room": [
+    150.12,
+    3.24,
+    161.88,
+    13.29
+   ],
+   "plug_room_h": [
+    0.0,
+    7.3
+   ],
+   "cable": "wing L NTC pair, 26 AWG (DECISIONS D-014 table rows 111 / 117)",
+   "note": "plug from above; mated 7.3 mm high (connectors.md:374); keep 3 mm round the body free for fingers (MY figure)",
+   "lead_point": null
+  }
+ ],
+ "cable_keepouts": [
+  {
+   "id": "PV_PLUG_AND_LEADS",
+   "rect": [
+    -16.0,
+    -7.22,
+    2.6,
+    60.0
+   ],
+   "h": [
+    0.0,
+    11.6
+   ],
+   "rule": "PV plug (J201 mate, from its face at Yb -7.22) and its two inner leads to the MC4 bulkheads (Yb 31.9 / 56.9 on the right wall): stay at Xb <= 2.6; no other cable crosses this box; nothing of the enclosure over Xb -10..-7.9, Yb 29.9..58.9 below h 3.0 except the MC4 pins"
+  },
+  {
+   "id": "ETH_NOT_OVER_PV",
+   "rect": [
+    -16.0,
+    0.0,
+    20.0,
+    89.75
+   ],
+   "h": [
+    0.0,
+    16.5
+   ],
+   "rule": "the Pi Ethernet cable never runs over the board for Xb < 20, Yb > 0 (the PV side); it leaves its plug (Xb 29..46.8, Yb -21.5..-7) toward +Yb and goes UNDER the band"
+  },
+  {
+   "id": "ETH_UNDER_BAND",
+   "rect": [
+    29.0,
+    -7.0,
+    62.0,
+    31.1
+   ],
+   "h": [
+    -26.0,
+    -4.2
+   ],
+   "rule": "Ethernet cable path under the band: centre line at h -7.7 or lower once under the board (board underside h -1.6, cable r 2.6), route (38, 4.5, -19.7) -> (38, 28.5, -21.2) -> grommet Xb 56.9..60.5, Yb 28.5, h -21.2"
+  },
+  {
+   "id": "POST_S20_CABLE",
+   "center": [
+    49.8,
+    21.0
+   ],
+   "radius": 6.1,
+   "h": [
+    -26.0,
+    -1.6
+   ],
+   "rule": "no cable centre line within 6.1 mm of post S20's axis (post r 3.5 + Ethernet r 2.6). The kitV stand-in passes 0.7 mm from it: re-route as ETH_UNDER_BAND (7.5 mm from the axis)"
+  },
+  {
+   "id": "PI_PLUG_ROOM",
+   "rect": [
+    27.5,
+    -60.0,
+    47.0,
+    -4.0
+   ],
+   "h": [
+    -4.7,
+    13.0
+   ],
+   "rule": "the Pi's own plug room (CAD_SYNC exchange 70): no board, post or cable other than the Pi's plugs; the right leg stops at Xb 20"
+  },
+  {
+   "id": "AUDIOMOTH_LEAD_NOTCH",
+   "rect": [
+    174.0,
+    22.0,
+    190.0,
+    39.5
+   ],
+   "h": [
+    -26.0,
+    15.5
+   ],
+   "rule": "the AudioMoth lead comes up through this notch to J1401 (lead point (174, 30.5)); no post or rib in it"
+  }
+ ],
+ "height_limits": [
+  {
+   "rect": [
+    -10.0,
+    29.9,
+    -7.9,
+    58.9
+   ],
+   "max_h": 3.0,
+   "what": "under the MC4 pins (from 3.4 mm above the board)"
+  },
+  {
+   "rect": [
+    180.9,
+    62.0,
+    184.0,
+    66.0
+   ],
+   "max_h": 3.0,
+   "what": "under the button's leads (from 3.4 mm above the board)"
+  }
+ ],
+ "height_grid": {
+  "cell_mm": 5.0,
+  "origin": [
+   -16.0,
+   -60.0
+  ],
+  "nx": 42,
+  "ny": 30,
+  "rows_from_low_yb": [
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.6,
+    8.6,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.6,
+    8.6,
+    0.8,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.4,
+    1.2,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    2.7,
+    2.7,
+    1.2,
+    1.2,
+    0.0
+   ],
+   [
+    1.1,
+    1.4,
+    1.2,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    4.0,
+    4.0,
+    4.0,
+    1.4,
+    0.0
+   ],
+   [
+    0.0,
+    0.6,
+    1.2,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    4.0,
+    4.0,
+    4.0,
+    2.7,
+    0.0
+   ],
+   [
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    2.6,
+    2.8,
+    2.8,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    4.0,
+    4.0,
+    4.0,
+    0.9,
+    0.0
+   ],
+   [
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    0.0,
+    1.8,
+    1.8,
+    1.8,
+    0.0
+   ],
+   [
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    0.0,
+    1.4,
+    1.4,
+    1.4,
+    2.8,
+    2.8,
+    1.8,
+    1.8,
+    0.0
+   ],
+   [
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    0.0,
+    1.4,
+    1.4,
+    1.4,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0,
+    4.2,
+    4.2,
+    4.2,
+    4.2,
+    4.2,
+    4.2,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.6,
+    0.0,
+    0.0,
+    4.2,
+    4.2,
+    0.0,
+    0.0,
+    0.0,
+    0.7,
+    0.7,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    null,
+    null,
+    null,
+    0.0,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    10.0,
+    10.0,
+    2.8,
+    2.8,
+    8.5,
+    8.5,
+    1.0,
+    0.6,
+    10.0,
+    10.0,
+    4.2,
+    4.2,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    4.2,
+    4.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    null,
+    null,
+    null,
+    0.0,
+    0.0,
+    1.2,
+    1.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    10.0,
+    10.0,
+    2.8,
+    2.8,
+    8.5,
+    8.5,
+    2.5,
+    1.0,
+    10.0,
+    10.0,
+    4.2,
+    4.2,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    4.2,
+    4.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    null,
+    null,
+    null,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    10.0,
+    10.0,
+    2.8,
+    2.8,
+    8.5,
+    8.5,
+    2.5,
+    0.9,
+    10.0,
+    10.0,
+    0.0,
+    0.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    1.1,
+    0.6,
+    10.0,
+    10.0,
+    2.1,
+    0.8,
+    0.8,
+    0.0,
+    1.1,
+    1.1,
+    10.0,
+    10.0,
+    0.0,
+    0.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    1.1,
+    4.2,
+    4.2,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    0.0,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    7.0,
+    7.0,
+    7.0,
+    0.0,
+    0.8,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    0.0,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    16.3,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.8,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    2.8,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    7.0,
+    1.2,
+    0.0,
+    0.0,
+    0.8,
+    0.8,
+    0.0,
+    0.0,
+    0.8,
+    0.8,
+    0.0,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.6,
+    0.8,
+    0.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    2.1,
+    2.1,
+    2.1,
+    2.1,
+    2.1,
+    0.0,
+    0.0,
+    1.8,
+    1.8,
+    0.0,
+    7.0,
+    7.0,
+    7.0,
+    1.2,
+    0.6,
+    0.4,
+    0.9,
+    0.8,
+    0.0,
+    0.0,
+    0.9,
+    0.9,
+    0.0,
+    0.0,
+    0.9,
+    0.9,
+    0.0,
+    0.0,
+    0.9,
+    0.9,
+    0.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    2.1,
+    2.1,
+    2.1,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    1.8,
+    1.8,
+    1.2,
+    7.0,
+    7.0,
+    7.0,
+    1.2,
+    0.9,
+    0.4,
+    1.4,
+    0.0,
+    0.0,
+    0.9,
+    1.4,
+    1.4,
+    0.0,
+    0.8,
+    1.4,
+    1.4,
+    0.0,
+    0.8,
+    0.9,
+    1.4,
+    1.4,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    1.2,
+    1.2,
+    1.2,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    1.2,
+    1.2,
+    1.2,
+    7.0,
+    7.0,
+    7.0,
+    1.2,
+    0.9,
+    0.0,
+    1.4,
+    0.0,
+    0.0,
+    1.1,
+    1.4,
+    1.4,
+    0.0,
+    0.8,
+    1.4,
+    1.4,
+    0.0,
+    0.8,
+    1.1,
+    1.4,
+    1.4,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    1.2,
+    1.2,
+    1.2,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    1.2,
+    1.2,
+    1.2,
+    0.0,
+    0.0,
+    0.9,
+    1.1,
+    1.1,
+    1.1,
+    1.4,
+    0.0,
+    0.0,
+    1.1,
+    1.1,
+    0.0,
+    0.0,
+    1.1,
+    1.1,
+    0.0,
+    0.0,
+    0.0,
+    1.1,
+    1.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    1.0,
+    1.2,
+    1.2,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    1.2,
+    0.9,
+    0.0,
+    0.0,
+    0.0,
+    0.9,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    0.0,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    1.0,
+    0.0,
+    1.1,
+    1.8,
+    1.4,
+    1.4,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    0.0,
+    0.6,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    0.8,
+    1.1,
+    1.1,
+    2.8,
+    2.8,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    12.0,
+    12.0,
+    12.0,
+    2.1,
+    0.6,
+    1.1,
+    1.8,
+    1.0,
+    1.0,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    0.0,
+    0.0,
+    1.2,
+    1.2,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.0,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.1,
+    4.2,
+    4.2,
+    4.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.1,
+    2.1,
+    0.6,
+    0.9,
+    0.9,
+    0.9,
+    0.6,
+    0.6,
+    1.1,
+    0.6,
+    1.1,
+    0.6,
+    1.4,
+    1.4,
+    0.0,
+    1.2,
+    1.2,
+    0.8,
+    1.1,
+    1.1,
+    0.9,
+    1.1,
+    2.8,
+    2.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    0.4,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.6,
+    1.1,
+    0.6,
+    1.1,
+    0.6,
+    1.1,
+    0.6,
+    1.4,
+    1.4,
+    0.0,
+    0.0,
+    0.0,
+    0.8,
+    0.8,
+    0.0,
+    0.6,
+    1.1,
+    1.1,
+    0.0,
+    0.0,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  ],
+  "note": "max part height above the board top in each 5 mm cell (cell i, j covers Xb x0+5i..x0+5i+5, Yb y0+5j..y0+5j+5); null = no board in the cell; screw heads (2.0 mm) not included"
+ },
+ "parts": [
+  {
+   "ref": "F401",
+   "kind": "FUSEHOLDER",
+   "side": "top",
+   "xb0": 75.4,
+   "yb0": 25.75,
+   "xb1": 95.2,
+   "yb1": 32.55,
+   "height_mm": 16.3
+  },
+  {
+   "ref": "D401",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 80.24,
+   "yb0": 33.24,
+   "xb1": 87.36,
+   "yb1": 39.46,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "TP401",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 76.85,
+   "yb0": 33.35,
+   "xb1": 78.35,
+   "yb1": 34.85,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "F301",
+   "kind": "FUSEHOLDER",
+   "side": "top",
+   "xb0": 108.59,
+   "yb0": 25.75,
+   "xb1": 128.39,
+   "yb1": 32.55,
+   "height_mm": 16.3
+  },
+  {
+   "ref": "D306",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 113.44,
+   "yb0": 33.24,
+   "xb1": 120.55,
+   "yb1": 39.46,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "F321",
+   "kind": "FUSEHOLDER",
+   "side": "top",
+   "xb0": 129.19,
+   "yb0": 26.5,
+   "xb1": 148.99,
+   "yb1": 33.3,
+   "height_mm": 16.3
+  },
+  {
+   "ref": "D326",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 134.03,
+   "yb0": 33.99,
+   "xb1": 141.15,
+   "yb1": 40.21,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "F431",
+   "kind": "FUSEHOLDER",
+   "side": "top",
+   "xb0": 152.39,
+   "yb0": 25.75,
+   "xb1": 172.19,
+   "yb1": 32.55,
+   "height_mm": 16.3
+  },
+  {
+   "ref": "D431",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 157.23,
+   "yb0": 33.24,
+   "xb1": 164.34,
+   "yb1": 39.46,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "TP431",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 153.84,
+   "yb0": 33.35,
+   "xb1": 155.34,
+   "yb1": 34.85,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "J401",
+   "kind": "MINIFIT_2#2",
+   "side": "top",
+   "xb0": 72.05,
+   "yb0": 7.72,
+   "xb1": 77.45,
+   "yb1": 20.52,
+   "height_mm": 10.0
+  },
+  {
+   "ref": "J301",
+   "kind": "MINIFIT_4",
+   "side": "top",
+   "xb0": 109.07,
+   "yb0": 7.72,
+   "xb1": 118.67,
+   "yb1": 20.52,
+   "height_mm": 10.0
+  },
+  {
+   "ref": "J321",
+   "kind": "MINIFIT_4",
+   "side": "top",
+   "xb0": 129.67,
+   "yb0": 7.72,
+   "xb1": 139.27,
+   "yb1": 20.52,
+   "height_mm": 10.0
+  },
+  {
+   "ref": "J431",
+   "kind": "MINIFIT_2#2",
+   "side": "top",
+   "xb0": 141.1,
+   "yb0": 7.72,
+   "xb1": 146.5,
+   "yb1": 20.52,
+   "height_mm": 10.0
+  },
+  {
+   "ref": "J1201",
+   "kind": "JSTVH_2",
+   "side": "top",
+   "xb0": 90.25,
+   "yb0": 7.98,
+   "xb1": 98.11,
+   "yb1": 18.88,
+   "height_mm": 8.5
+  },
+  {
+   "ref": "JP1201",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 82.65,
+   "yb0": 18.48,
+   "xb1": 89.15,
+   "yb1": 21.73,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "D1204",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 83.19,
+   "yb0": 9.6,
+   "xb1": 89.41,
+   "yb1": 16.71,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "TP1202",
+   "kind": "TP2",
+   "side": "top",
+   "xb0": 81.72,
+   "yb0": 5.15,
+   "xb1": 89.4,
+   "yb1": 7.75,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "C1209",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 80.0,
+   "yb0": 8.55,
+   "xb1": 82.7,
+   "yb1": 12.05,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "R1229",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 80.65,
+   "yb0": 13.28,
+   "xb1": 82.25,
+   "yb1": 16.48,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "C1211",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 79.2,
+   "yb0": 17.71,
+   "xb1": 81.9,
+   "yb1": 21.21,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "TP1201",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 79.47,
+   "yb0": 6.0,
+   "xb1": 80.97,
+   "yb1": 7.5,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP1205",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 79.47,
+   "yb0": 3.5,
+   "xb1": 80.97,
+   "yb1": 5.0,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "Q405",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 81.48,
+   "yb0": 69.25,
+   "xb1": 87.64,
+   "yb1": 74.41,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q403",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 88.82,
+   "yb0": 68.73,
+   "xb1": 93.97,
+   "yb1": 74.89,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q404",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 95.18,
+   "yb0": 68.73,
+   "xb1": 100.33,
+   "yb1": 74.89,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q408",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 83.63,
+   "yb0": 62.36,
+   "xb1": 89.78,
+   "yb1": 67.51,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R423",
+   "kind": "R2512",
+   "side": "top",
+   "xb0": 81.52,
+   "yb0": 54.5,
+   "xb1": 84.77,
+   "yb1": 61.0,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "U405",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 97.25,
+   "yb0": 58.48,
+   "xb1": 98.85,
+   "yb1": 61.52,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C410",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 96.51,
+   "yb0": 56.02,
+   "xb1": 97.31,
+   "yb1": 57.62,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "U406",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 97.25,
+   "yb0": 52.12,
+   "xb1": 98.85,
+   "yb1": 55.16,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C411",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 96.51,
+   "yb0": 49.66,
+   "xb1": 97.31,
+   "yb1": 51.26,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "U407",
+   "kind": "WSON12",
+   "side": "top",
+   "xb0": 85.78,
+   "yb0": 58.5,
+   "xb1": 88.78,
+   "yb1": 61.5,
+   "height_mm": 0.8
+  },
+  {
+   "ref": "C412",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 87.05,
+   "yb0": 57.17,
+   "xb1": 88.65,
+   "yb1": 57.97,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C416",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 87.05,
+   "yb0": 55.71,
+   "xb1": 88.65,
+   "yb1": 56.51,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "JP401",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 96.32,
+   "yb0": 40.95,
+   "xb1": 99.57,
+   "yb1": 47.45,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "TP404",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 98.3,
+   "yb0": 48.45,
+   "xb1": 99.8,
+   "yb1": 49.95,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP405",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 86.1,
+   "yb0": 41.09,
+   "xb1": 87.6,
+   "yb1": 42.59,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP406",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 98.3,
+   "yb0": 55.84,
+   "xb1": 99.8,
+   "yb1": 57.34,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP407",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 86.1,
+   "yb0": 43.59,
+   "xb1": 87.6,
+   "yb1": 45.09,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "C413",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 87.02,
+   "yb0": 53.1,
+   "xb1": 87.82,
+   "yb1": 54.7,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C414",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 85.91,
+   "yb0": 51.24,
+   "xb1": 87.51,
+   "yb1": 52.04,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C415",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 85.56,
+   "yb0": 53.1,
+   "xb1": 86.36,
+   "yb1": 54.7,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R421",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 88.42,
+   "yb0": 53.91,
+   "xb1": 88.92,
+   "yb1": 54.91,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R422",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 89.42,
+   "yb0": 53.91,
+   "xb1": 89.92,
+   "yb1": 54.91,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R429",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 88.65,
+   "yb0": 49.93,
+   "xb1": 89.65,
+   "yb1": 50.43,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R430",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 85.91,
+   "yb0": 49.78,
+   "xb1": 87.51,
+   "yb1": 50.58,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "Q307",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 109.62,
+   "yb0": 66.75,
+   "xb1": 115.77,
+   "yb1": 71.91,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q305",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 116.96,
+   "yb0": 66.23,
+   "xb1": 122.11,
+   "yb1": 72.39,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q306",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 123.33,
+   "yb0": 66.23,
+   "xb1": 128.47,
+   "yb1": 72.39,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q308",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 111.77,
+   "yb0": 59.85,
+   "xb1": 117.92,
+   "yb1": 65.0,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R317",
+   "kind": "R2512",
+   "side": "top",
+   "xb0": 109.66,
+   "yb0": 52.0,
+   "xb1": 112.91,
+   "yb1": 58.5,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "U302",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 117.64,
+   "yb0": 56.35,
+   "xb1": 120.7,
+   "yb1": 57.95,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C306",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 118.47,
+   "yb0": 53.97,
+   "xb1": 120.07,
+   "yb1": 54.77,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "U303",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 117.64,
+   "yb0": 50.79,
+   "xb1": 120.7,
+   "yb1": 52.39,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C307",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 118.47,
+   "yb0": 48.41,
+   "xb1": 120.07,
+   "yb1": 49.21,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "U304",
+   "kind": "WSON12",
+   "side": "top",
+   "xb0": 113.92,
+   "yb0": 56.0,
+   "xb1": 116.92,
+   "yb1": 59.0,
+   "height_mm": 0.8
+  },
+  {
+   "ref": "C308",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 115.19,
+   "yb0": 54.67,
+   "xb1": 116.79,
+   "yb1": 55.47,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C312",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 115.19,
+   "yb0": 53.21,
+   "xb1": 116.79,
+   "yb1": 54.01,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "JP302",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 117.72,
+   "yb0": 40.95,
+   "xb1": 120.97,
+   "yb1": 47.45,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "TP307",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 115.39,
+   "yb0": 41.2,
+   "xb1": 116.89,
+   "yb1": 42.7,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP308",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 115.39,
+   "yb0": 43.7,
+   "xb1": 116.89,
+   "yb1": 45.2,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP309",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 112.89,
+   "yb0": 41.2,
+   "xb1": 114.39,
+   "yb1": 42.7,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP310",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 112.89,
+   "yb0": 43.7,
+   "xb1": 114.39,
+   "yb1": 45.2,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "C309",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 115.16,
+   "yb0": 50.6,
+   "xb1": 115.96,
+   "yb1": 52.2,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C310",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 114.05,
+   "yb0": 48.74,
+   "xb1": 115.65,
+   "yb1": 49.54,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C311",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 113.7,
+   "yb0": 50.6,
+   "xb1": 114.5,
+   "yb1": 52.2,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R314",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 115.86,
+   "yb0": 47.16,
+   "xb1": 116.86,
+   "yb1": 47.66,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R315",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 115.86,
+   "yb0": 46.13,
+   "xb1": 116.86,
+   "yb1": 46.63,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "Q327",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 130.22,
+   "yb0": 67.05,
+   "xb1": 136.37,
+   "yb1": 72.2,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q325",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 137.56,
+   "yb0": 66.53,
+   "xb1": 142.71,
+   "yb1": 72.69,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q326",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 143.93,
+   "yb0": 66.53,
+   "xb1": 149.07,
+   "yb1": 72.69,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q328",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 132.38,
+   "yb0": 60.15,
+   "xb1": 138.52,
+   "yb1": 65.3,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R337",
+   "kind": "R2512",
+   "side": "top",
+   "xb0": 130.25,
+   "yb0": 52.3,
+   "xb1": 133.5,
+   "yb1": 58.8,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "U322",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 138.24,
+   "yb0": 56.65,
+   "xb1": 141.29,
+   "yb1": 58.25,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C326",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 139.07,
+   "yb0": 54.27,
+   "xb1": 140.67,
+   "yb1": 55.07,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "U323",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 138.24,
+   "yb0": 51.09,
+   "xb1": 141.29,
+   "yb1": 52.69,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C327",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 139.07,
+   "yb0": 48.71,
+   "xb1": 140.67,
+   "yb1": 49.51,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "U324",
+   "kind": "WSON12",
+   "side": "top",
+   "xb0": 134.52,
+   "yb0": 56.3,
+   "xb1": 137.52,
+   "yb1": 59.3,
+   "height_mm": 0.8
+  },
+  {
+   "ref": "C328",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 135.79,
+   "yb0": 54.97,
+   "xb1": 137.39,
+   "yb1": 55.77,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C332",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 135.79,
+   "yb0": 53.51,
+   "xb1": 137.39,
+   "yb1": 54.31,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "JP322",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 138.31,
+   "yb0": 41.25,
+   "xb1": 141.56,
+   "yb1": 47.75,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "TP327",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 135.99,
+   "yb0": 41.5,
+   "xb1": 137.49,
+   "yb1": 43.0,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP328",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 135.99,
+   "yb0": 44.0,
+   "xb1": 137.49,
+   "yb1": 45.5,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP329",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 133.49,
+   "yb0": 41.5,
+   "xb1": 134.99,
+   "yb1": 43.0,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP330",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 133.49,
+   "yb0": 44.0,
+   "xb1": 134.99,
+   "yb1": 45.5,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "C329",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 135.76,
+   "yb0": 50.9,
+   "xb1": 136.56,
+   "yb1": 52.5,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C330",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 134.65,
+   "yb0": 49.04,
+   "xb1": 136.25,
+   "yb1": 49.84,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C331",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 134.3,
+   "yb0": 50.9,
+   "xb1": 135.1,
+   "yb1": 52.5,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R334",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 136.46,
+   "yb0": 47.46,
+   "xb1": 137.46,
+   "yb1": 47.96,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R335",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 136.46,
+   "yb0": 46.43,
+   "xb1": 137.46,
+   "yb1": 46.93,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "Q435",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 153.43,
+   "yb0": 66.8,
+   "xb1": 159.57,
+   "yb1": 71.95,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q433",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 160.77,
+   "yb0": 66.28,
+   "xb1": 165.91,
+   "yb1": 72.44,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q434",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 167.13,
+   "yb0": 66.28,
+   "xb1": 172.28,
+   "yb1": 72.44,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q438",
+   "kind": "DFN5x6",
+   "side": "top",
+   "xb0": 155.58,
+   "yb0": 59.9,
+   "xb1": 161.72,
+   "yb1": 65.05,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R453",
+   "kind": "R2512",
+   "side": "top",
+   "xb0": 153.46,
+   "yb0": 52.05,
+   "xb1": 156.71,
+   "yb1": 58.55,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "U435",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 161.44,
+   "yb0": 56.4,
+   "xb1": 164.5,
+   "yb1": 58.0,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C440",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 162.27,
+   "yb0": 54.02,
+   "xb1": 163.87,
+   "yb1": 54.82,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "U436",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 161.44,
+   "yb0": 50.84,
+   "xb1": 164.5,
+   "yb1": 52.44,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C441",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 162.27,
+   "yb0": 48.46,
+   "xb1": 163.87,
+   "yb1": 49.26,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "U437",
+   "kind": "WSON12",
+   "side": "top",
+   "xb0": 157.72,
+   "yb0": 56.05,
+   "xb1": 160.72,
+   "yb1": 59.05,
+   "height_mm": 0.8
+  },
+  {
+   "ref": "C442",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 158.99,
+   "yb0": 54.72,
+   "xb1": 160.59,
+   "yb1": 55.52,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C446",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 158.99,
+   "yb0": 53.26,
+   "xb1": 160.59,
+   "yb1": 54.06,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "JP431",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 161.52,
+   "yb0": 40.75,
+   "xb1": 164.77,
+   "yb1": 47.25,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "TP434",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 159.19,
+   "yb0": 41.0,
+   "xb1": 160.69,
+   "yb1": 42.5,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP435",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 159.19,
+   "yb0": 43.5,
+   "xb1": 160.69,
+   "yb1": 45.0,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP436",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 159.19,
+   "yb0": 46.0,
+   "xb1": 160.69,
+   "yb1": 47.5,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP437",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 156.69,
+   "yb0": 41.0,
+   "xb1": 158.19,
+   "yb1": 42.5,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "C443",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 158.96,
+   "yb0": 50.65,
+   "xb1": 159.76,
+   "yb1": 52.25,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C444",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 157.85,
+   "yb0": 48.79,
+   "xb1": 159.45,
+   "yb1": 49.59,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C445",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 157.5,
+   "yb0": 50.65,
+   "xb1": 158.3,
+   "yb1": 52.25,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R451",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 160.41,
+   "yb0": 48.47,
+   "xb1": 160.91,
+   "yb1": 49.47,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R452",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 157.91,
+   "yb0": 46.03,
+   "xb1": 158.41,
+   "yb1": 47.03,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R459",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 156.87,
+   "yb0": 45.47,
+   "xb1": 157.37,
+   "yb1": 46.47,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R460",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 156.37,
+   "yb0": 43.81,
+   "xb1": 157.97,
+   "yb1": 44.61,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R501",
+   "kind": "R2512#2",
+   "side": "top",
+   "xb0": 105.27,
+   "yb0": 74.8,
+   "xb1": 111.77,
+   "yb1": 78.05,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "D301",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 122.74,
+   "yb0": 74.56,
+   "xb1": 128.96,
+   "yb1": 81.68,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "U501",
+   "kind": "VSSOP10",
+   "side": "top",
+   "xb0": 103.43,
+   "yb0": 80.07,
+   "xb1": 106.53,
+   "yb1": 83.17,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "C502",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 108.32,
+   "yb0": 81.64,
+   "xb1": 108.82,
+   "yb1": 82.64,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C501",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 109.36,
+   "yb0": 80.82,
+   "xb1": 110.16,
+   "yb1": 82.42,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R502",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 110.82,
+   "yb0": 80.82,
+   "xb1": 111.62,
+   "yb1": 82.42,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R503",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 112.28,
+   "yb0": 80.82,
+   "xb1": 113.08,
+   "yb1": 82.42,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "U502",
+   "kind": "VQFN16",
+   "side": "top",
+   "xb0": 117.95,
+   "yb0": 80.57,
+   "xb1": 120.95,
+   "yb1": 83.57,
+   "height_mm": 1.0
+  },
+  {
+   "ref": "C507",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 115.94,
+   "yb0": 81.57,
+   "xb1": 116.94,
+   "yb1": 82.07,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "TP305",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 129.75,
+   "yb0": 80.87,
+   "xb1": 131.25,
+   "yb1": 82.37,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP302",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 116.64,
+   "yb0": 75.67,
+   "xb1": 118.14,
+   "yb1": 77.17,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP501",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 102.35,
+   "yb0": 77.72,
+   "xb1": 103.85,
+   "yb1": 79.22,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "U1201",
+   "kind": "TSDSO14",
+   "side": "top",
+   "xb0": 99.92,
+   "yb0": 20.6,
+   "xb1": 104.82,
+   "yb1": 24.5,
+   "height_mm": 1.15
+  },
+  {
+   "ref": "D1201",
+   "kind": "SMA",
+   "side": "top",
+   "xb0": 98.96,
+   "yb0": 14.1,
+   "xb1": 101.76,
+   "yb1": 18.6,
+   "height_mm": 2.45
+  },
+  {
+   "ref": "C1201",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 102.79,
+   "yb0": 18.65,
+   "xb1": 104.39,
+   "yb1": 19.45,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C1202",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 102.79,
+   "yb0": 17.19,
+   "xb1": 104.39,
+   "yb1": 17.99,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C1203",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 99.65,
+   "yb0": 7.61,
+   "xb1": 100.45,
+   "yb1": 9.21,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R1201",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 101.21,
+   "yb0": 5.8,
+   "xb1": 102.81,
+   "yb1": 6.6,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1211",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 103.82,
+   "yb0": 4.34,
+   "xb1": 104.62,
+   "yb1": 5.94,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "D1205",
+   "kind": "SOD323",
+   "side": "top",
+   "xb0": 103.74,
+   "yb0": 10.86,
+   "xb1": 105.54,
+   "yb1": 12.21,
+   "height_mm": 1.0
+  },
+  {
+   "ref": "R1202",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 101.21,
+   "yb0": 4.34,
+   "xb1": 102.81,
+   "yb1": 5.14,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C1212",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 100.76,
+   "yb0": 10.26,
+   "xb1": 102.36,
+   "yb1": 11.06,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R1213",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 103.96,
+   "yb0": 9.45,
+   "xb1": 105.56,
+   "yb1": 10.25,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "TP1203",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 101.28,
+   "yb0": 7.93,
+   "xb1": 102.78,
+   "yb1": 9.43,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP1204",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 103.99,
+   "yb0": 7.12,
+   "xb1": 105.49,
+   "yb1": 8.62,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "R1206",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 98.95,
+   "yb0": 10.57,
+   "xb1": 99.75,
+   "yb1": 12.17,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1204",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 102.81,
+   "yb0": 15.73,
+   "xb1": 104.41,
+   "yb1": 16.53,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1205",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 103.96,
+   "yb0": 14.27,
+   "xb1": 105.56,
+   "yb1": 15.07,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1207",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 103.96,
+   "yb0": 12.81,
+   "xb1": 105.56,
+   "yb1": 13.61,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1208",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 100.76,
+   "yb0": 11.72,
+   "xb1": 102.36,
+   "yb1": 12.52,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C1204",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 102.57,
+   "yb0": 13.35,
+   "xb1": 103.07,
+   "yb1": 14.35,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "D1202",
+   "kind": "SOD323",
+   "side": "top",
+   "xb0": 98.91,
+   "yb0": 4.43,
+   "xb1": 100.25,
+   "yb1": 6.23,
+   "height_mm": 1.0
+  },
+  {
+   "ref": "L101",
+   "kind": "L_SRP1265A",
+   "side": "top",
+   "xb0": 31.2,
+   "yb0": 52.24,
+   "xb1": 45.2,
+   "yb1": 65.04,
+   "height_mm": 6.5
+  },
+  {
+   "ref": "Q102",
+   "kind": "TDSON8",
+   "side": "top",
+   "xb0": 24.51,
+   "yb0": 54.59,
+   "xb1": 29.86,
+   "yb1": 60.69,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "Q101",
+   "kind": "TDSON8",
+   "side": "top",
+   "xb0": 17.11,
+   "yb0": 54.59,
+   "xb1": 22.46,
+   "yb1": 60.69,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "Q103",
+   "kind": "TDSON8",
+   "side": "top",
+   "xb0": 47.73,
+   "yb0": 54.59,
+   "xb1": 53.08,
+   "yb1": 60.69,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "Q104",
+   "kind": "TDSON8",
+   "side": "top",
+   "xb0": 53.84,
+   "yb0": 54.59,
+   "xb1": 59.18,
+   "yb1": 60.69,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "R131",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 30.95,
+   "yb0": 66.2,
+   "xb1": 32.55,
+   "yb1": 67.0,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R132",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 23.09,
+   "yb0": 55.25,
+   "xb1": 23.89,
+   "yb1": 56.85,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R133",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 46.31,
+   "yb0": 55.25,
+   "xb1": 47.11,
+   "yb1": 56.85,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R134",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 58.02,
+   "yb0": 62.13,
+   "xb1": 58.81,
+   "yb1": 63.73,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C112",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 22.69,
+   "yb0": 52.79,
+   "xb1": 24.29,
+   "yb1": 53.59,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C126",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 52.66,
+   "yb0": 52.79,
+   "xb1": 54.26,
+   "yb1": 53.59,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C108",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 21.75,
+   "yb0": 46.3,
+   "xb1": 25.25,
+   "yb1": 49.0,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "C109",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 21.75,
+   "yb0": 49.5,
+   "xb1": 25.25,
+   "yb1": 52.2,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "C110",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 26.3,
+   "yb0": 45.65,
+   "xb1": 29.0,
+   "yb1": 49.15,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "C111",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 29.5,
+   "yb0": 45.65,
+   "xb1": 32.2,
+   "yb1": 49.15,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "C156",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 32.7,
+   "yb0": 45.65,
+   "xb1": 35.4,
+   "yb1": 49.15,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "C157",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 35.9,
+   "yb0": 45.65,
+   "xb1": 38.6,
+   "yb1": 49.15,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "C158",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 13.5,
+   "yb0": 48.2,
+   "xb1": 17.0,
+   "yb1": 50.9,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "C159",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 12.0,
+   "yb0": 45.0,
+   "xb1": 15.5,
+   "yb1": 47.7,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "C122",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 51.76,
+   "yb0": 48.1,
+   "xb1": 55.16,
+   "yb1": 49.9,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "C123",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 51.76,
+   "yb0": 50.4,
+   "xb1": 55.16,
+   "yb1": 52.2,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "C124",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 51.76,
+   "yb0": 45.8,
+   "xb1": 55.16,
+   "yb1": 47.6,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "C125",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 51.76,
+   "yb0": 43.5,
+   "xb1": 55.16,
+   "yb1": 45.3,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "D103",
+   "kind": "TO277",
+   "side": "top",
+   "xb0": 23.52,
+   "yb0": 61.69,
+   "xb1": 28.27,
+   "yb1": 68.34,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "C132",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 18.9,
+   "yb0": 66.0,
+   "xb1": 20.5,
+   "yb1": 66.8,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R135",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 14.2,
+   "yb0": 65.35,
+   "xb1": 17.4,
+   "yb1": 66.95,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "TP102",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 15.13,
+   "yb0": 62.06,
+   "xb1": 16.63,
+   "yb1": 63.56,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "D104",
+   "kind": "TO277",
+   "side": "top",
+   "xb0": 46.88,
+   "yb0": 61.84,
+   "xb1": 53.53,
+   "yb1": 66.59,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "R136",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 54.21,
+   "yb0": 62.24,
+   "xb1": 55.81,
+   "yb1": 65.44,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "C133",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 56.51,
+   "yb0": 62.24,
+   "xb1": 57.31,
+   "yb1": 63.84,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "TP103",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 59.7,
+   "yb0": 62.06,
+   "xb1": 61.2,
+   "yb1": 63.56,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "U101",
+   "kind": "QFN36_5x6",
+   "side": "top",
+   "xb0": 35.15,
+   "yb0": 71.77,
+   "xb1": 41.25,
+   "yb1": 76.86,
+   "height_mm": 1.0
+  },
+  {
+   "ref": "C120",
+   "kind": "C0805",
+   "side": "top",
+   "xb0": 36.59,
+   "yb0": 68.52,
+   "xb1": 37.84,
+   "yb1": 70.52,
+   "height_mm": 1.35
+  },
+  {
+   "ref": "C121",
+   "kind": "C0805",
+   "side": "top",
+   "xb0": 38.55,
+   "yb0": 68.52,
+   "xb1": 39.8,
+   "yb1": 70.52,
+   "height_mm": 1.35
+  },
+  {
+   "ref": "R129",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 35.0,
+   "yb0": 68.94,
+   "xb1": 35.8,
+   "yb1": 70.53,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R130",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 40.49,
+   "yb0": 68.94,
+   "xb1": 41.29,
+   "yb1": 70.53,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C118",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 33.94,
+   "yb0": 66.66,
+   "xb1": 35.53,
+   "yb1": 67.47,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C119",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 40.87,
+   "yb0": 66.66,
+   "xb1": 42.46,
+   "yb1": 67.47,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C114",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 32.3,
+   "yb0": 73.61,
+   "xb1": 33.9,
+   "yb1": 74.42,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C113",
+   "kind": "C1206#3",
+   "side": "top",
+   "xb0": 30.6,
+   "yb0": 74.99,
+   "xb1": 34.0,
+   "yb1": 76.8,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "C115",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 33.45,
+   "yb0": 70.92,
+   "xb1": 34.25,
+   "yb1": 72.52,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R103",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 30.81,
+   "yb0": 72.04,
+   "xb1": 32.41,
+   "yb1": 72.84,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R104",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 30.81,
+   "yb0": 70.55,
+   "xb1": 32.41,
+   "yb1": 71.35,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "D101",
+   "kind": "SOD123W",
+   "side": "top",
+   "xb0": 29.43,
+   "yb0": 68.14,
+   "xb1": 32.23,
+   "yb1": 70.05,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "C129",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 42.13,
+   "yb0": 74.02,
+   "xb1": 42.93,
+   "yb1": 75.61,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R105",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 43.97,
+   "yb0": 73.64,
+   "xb1": 45.56,
+   "yb1": 74.44,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R106",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 43.97,
+   "yb0": 75.19,
+   "xb1": 45.56,
+   "yb1": 75.99,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "D102",
+   "kind": "SOD123W",
+   "side": "top",
+   "xb0": 42.52,
+   "yb0": 69.11,
+   "xb1": 45.32,
+   "yb1": 71.02,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R101",
+   "kind": "R2512",
+   "side": "top",
+   "xb0": 12.02,
+   "yb0": 51.89,
+   "xb1": 15.27,
+   "yb1": 58.39,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "R102",
+   "kind": "R2512",
+   "side": "top",
+   "xb0": 61.02,
+   "yb0": 51.89,
+   "xb1": 64.28,
+   "yb1": 58.39,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "C104",
+   "kind": "POLY_E12",
+   "side": "top",
+   "xb0": 10.19,
+   "yb0": 32.53,
+   "xb1": 18.69,
+   "yb1": 41.03,
+   "height_mm": 12.0
+  },
+  {
+   "ref": "C105",
+   "kind": "POLY_E12",
+   "side": "top",
+   "xb0": 19.15,
+   "yb0": 32.53,
+   "xb1": 27.65,
+   "yb1": 41.03,
+   "height_mm": 12.0
+  },
+  {
+   "ref": "C106",
+   "kind": "POLY_E12",
+   "side": "top",
+   "xb0": 28.11,
+   "yb0": 32.53,
+   "xb1": 36.61,
+   "yb1": 41.03,
+   "height_mm": 12.0
+  },
+  {
+   "ref": "C107",
+   "kind": "POLY_E12",
+   "side": "top",
+   "xb0": 37.07,
+   "yb0": 32.53,
+   "xb1": 45.57,
+   "yb1": 41.03,
+   "height_mm": 12.0
+  },
+  {
+   "ref": "C127",
+   "kind": "POLY_E7",
+   "side": "top",
+   "xb0": 45.95,
+   "yb0": 33.01,
+   "xb1": 54.45,
+   "yb1": 41.51,
+   "height_mm": 7.0
+  },
+  {
+   "ref": "C137",
+   "kind": "POLY_E7",
+   "side": "top",
+   "xb0": 54.75,
+   "yb0": 33.01,
+   "xb1": 63.25,
+   "yb1": 41.51,
+   "height_mm": 7.0
+  },
+  {
+   "ref": "C101",
+   "kind": "POLY_E12",
+   "side": "top",
+   "xb0": 1.03,
+   "yb0": 32.53,
+   "xb1": 9.53,
+   "yb1": 41.03,
+   "height_mm": 12.0
+  },
+  {
+   "ref": "C102",
+   "kind": "POLY_E12",
+   "side": "top",
+   "xb0": 1.03,
+   "yb0": 45.09,
+   "xb1": 9.53,
+   "yb1": 53.59,
+   "height_mm": 12.0
+  },
+  {
+   "ref": "C103",
+   "kind": "POLY_E12",
+   "side": "top",
+   "xb0": 1.03,
+   "yb0": 57.65,
+   "xb1": 9.53,
+   "yb1": 66.15,
+   "height_mm": 12.0
+  },
+  {
+   "ref": "C160",
+   "kind": "POLY_E12",
+   "side": "top",
+   "xb0": 1.03,
+   "yb0": 70.21,
+   "xb1": 9.53,
+   "yb1": 78.71,
+   "height_mm": 12.0
+  },
+  {
+   "ref": "JP101",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 71.56,
+   "yb0": 31.0,
+   "xb1": 74.81,
+   "yb1": 37.5,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "C138",
+   "kind": "POLY_E7",
+   "side": "top",
+   "xb0": 66.49,
+   "yb0": 39.65,
+   "xb1": 74.99,
+   "yb1": 48.15,
+   "height_mm": 7.0
+  },
+  {
+   "ref": "C128",
+   "kind": "POLY_E7",
+   "side": "top",
+   "xb0": 66.49,
+   "yb0": 51.25,
+   "xb1": 74.99,
+   "yb1": 59.75,
+   "height_mm": 7.0
+  },
+  {
+   "ref": "R181",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 39.65,
+   "yb0": 77.91,
+   "xb1": 41.25,
+   "yb1": 78.72,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R174",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 36.45,
+   "yb0": 79.31,
+   "xb1": 37.45,
+   "yb1": 79.81,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R175",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 38.45,
+   "yb0": 79.31,
+   "xb1": 39.45,
+   "yb1": 79.81,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "TP118",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 45.45,
+   "yb0": 78.81,
+   "xb1": 46.95,
+   "yb1": 80.31,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "R114",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 46.15,
+   "yb0": 77.16,
+   "xb1": 47.75,
+   "yb1": 77.97,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "Q110",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 61.37,
+   "yb0": 78.37,
+   "xb1": 64.37,
+   "yb1": 79.77,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q111",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 67.43,
+   "yb0": 76.34,
+   "xb1": 68.83,
+   "yb1": 79.34,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R179",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 56.38,
+   "yb0": 79.87,
+   "xb1": 57.98,
+   "yb1": 80.67,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "Q112",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 56.51,
+   "yb0": 76.91,
+   "xb1": 59.51,
+   "yb1": 78.31,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q113",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 56.51,
+   "yb0": 73.05,
+   "xb1": 59.51,
+   "yb1": 74.45,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q114",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 53.11,
+   "yb0": 73.05,
+   "xb1": 56.11,
+   "yb1": 74.45,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q117",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 53.11,
+   "yb0": 76.91,
+   "xb1": 56.11,
+   "yb1": 78.31,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q115",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 61.37,
+   "yb0": 74.51,
+   "xb1": 64.37,
+   "yb1": 75.91,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "Q116",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 71.29,
+   "yb0": 76.34,
+   "xb1": 72.69,
+   "yb1": 79.34,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R183",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 64.9,
+   "yb0": 75.29,
+   "xb1": 65.7,
+   "yb1": 76.89,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R184",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 70.31,
+   "yb0": 79.87,
+   "xb1": 71.91,
+   "yb1": 80.67,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R185",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 60.04,
+   "yb0": 76.3,
+   "xb1": 60.84,
+   "yb1": 77.9,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R186",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 60.04,
+   "yb0": 72.8,
+   "xb1": 60.84,
+   "yb1": 74.4,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R187",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 51.78,
+   "yb0": 75.93,
+   "xb1": 52.58,
+   "yb1": 77.53,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R180",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 51.88,
+   "yb0": 80.18,
+   "xb1": 52.88,
+   "yb1": 80.68,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "TP117",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 56.7,
+   "yb0": 66.35,
+   "xb1": 58.2,
+   "yb1": 67.85,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP119",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 58.58,
+   "yb0": 68.85,
+   "xb1": 60.08,
+   "yb1": 70.35,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP120",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 59.2,
+   "yb0": 66.35,
+   "xb1": 60.7,
+   "yb1": 67.85,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP121",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 56.08,
+   "yb0": 68.85,
+   "xb1": 57.58,
+   "yb1": 70.35,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "D110",
+   "kind": "SOD123W",
+   "side": "top",
+   "xb0": 30.3,
+   "yb0": 77.36,
+   "xb1": 33.1,
+   "yb1": 79.27,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "D112",
+   "kind": "SOD123W",
+   "side": "top",
+   "xb0": 26.05,
+   "yb0": 72.61,
+   "xb1": 28.85,
+   "yb1": 74.52,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "D111",
+   "kind": "SOD123W",
+   "side": "top",
+   "xb0": 26.05,
+   "yb0": 74.86,
+   "xb1": 28.85,
+   "yb1": 76.77,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R182",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 26.9,
+   "yb0": 77.41,
+   "xb1": 28.5,
+   "yb1": 78.22,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C116",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 26.67,
+   "yb0": 79.36,
+   "xb1": 28.27,
+   "yb1": 80.17,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C117",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 30.13,
+   "yb0": 79.87,
+   "xb1": 31.73,
+   "yb1": 80.67,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R107",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 24.6,
+   "yb0": 69.27,
+   "xb1": 27.8,
+   "yb1": 70.86,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "R108",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 37.15,
+   "yb0": 66.66,
+   "xb1": 38.75,
+   "yb1": 67.47,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R109",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 23.65,
+   "yb0": 77.41,
+   "xb1": 25.25,
+   "yb1": 78.22,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R118",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 34.8,
+   "yb0": 78.27,
+   "xb1": 35.6,
+   "yb1": 79.86,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C130",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 42.48,
+   "yb0": 72.15,
+   "xb1": 44.08,
+   "yb1": 72.95,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C131",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 54.45,
+   "yb0": 68.3,
+   "xb1": 55.25,
+   "yb1": 69.9,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R127",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 66.88,
+   "yb0": 79.87,
+   "xb1": 68.48,
+   "yb1": 80.67,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R128",
+   "kind": "R0805",
+   "side": "top",
+   "xb0": 44.52,
+   "yb0": 66.27,
+   "xb1": 45.77,
+   "yb1": 68.27,
+   "height_mm": 0.65
+  },
+  {
+   "ref": "Q105",
+   "kind": "SOT23#2",
+   "side": "top",
+   "xb0": 48.5,
+   "yb0": 73.56,
+   "xb1": 49.9,
+   "yb1": 76.56,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R110",
+   "kind": "R0805",
+   "side": "top",
+   "xb0": 42.7,
+   "yb0": 76.69,
+   "xb1": 44.7,
+   "yb1": 77.94,
+   "height_mm": 0.65
+  },
+  {
+   "ref": "TP105",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 20.9,
+   "yb0": 78.8,
+   "xb1": 22.4,
+   "yb1": 80.3,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP107",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 19.44,
+   "yb0": 73.12,
+   "xb1": 20.94,
+   "yb1": 74.62,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP108",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 47.95,
+   "yb0": 78.81,
+   "xb1": 49.45,
+   "yb1": 80.31,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP109",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 46.7,
+   "yb0": 68.81,
+   "xb1": 48.2,
+   "yb1": 70.31,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP110",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 20.27,
+   "yb0": 68.98,
+   "xb1": 21.77,
+   "yb1": 70.48,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP106",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 61.7,
+   "yb0": 66.35,
+   "xb1": 63.2,
+   "yb1": 67.85,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "R111",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 42.65,
+   "yb0": 78.66,
+   "xb1": 44.25,
+   "yb1": 79.47,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R112",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 47.9,
+   "yb0": 72.16,
+   "xb1": 49.5,
+   "yb1": 72.97,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R113",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 49.15,
+   "yb0": 77.16,
+   "xb1": 50.75,
+   "yb1": 77.97,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R119",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 19.58,
+   "yb0": 76.67,
+   "xb1": 21.18,
+   "yb1": 77.47,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R120",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 17.18,
+   "yb0": 69.78,
+   "xb1": 18.79,
+   "yb1": 70.59,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R140",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 19.23,
+   "yb0": 78.62,
+   "xb1": 20.03,
+   "yb1": 80.22,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R137",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 66.88,
+   "yb0": 75.01,
+   "xb1": 68.48,
+   "yb1": 75.81,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C134",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 69.84,
+   "yb0": 75.01,
+   "xb1": 71.44,
+   "yb1": 75.81,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R117",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 36.65,
+   "yb0": 77.91,
+   "xb1": 38.25,
+   "yb1": 78.72,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R138",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 49.03,
+   "yb0": 68.3,
+   "xb1": 49.83,
+   "yb1": 69.9,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C135",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 50.49,
+   "yb0": 68.3,
+   "xb1": 51.29,
+   "yb1": 69.9,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "TP104",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 52.12,
+   "yb0": 68.85,
+   "xb1": 53.62,
+   "yb1": 70.35,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "R141",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 10.64,
+   "yb0": 72.95,
+   "xb1": 13.84,
+   "yb1": 74.55,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "D105",
+   "kind": "SOD123",
+   "side": "top",
+   "xb0": 16.9,
+   "yb0": 77.12,
+   "xb1": 18.6,
+   "yb1": 79.97,
+   "height_mm": 1.35
+  },
+  {
+   "ref": "D106",
+   "kind": "SOD323",
+   "side": "top",
+   "xb0": 13.75,
+   "yb0": 68.41,
+   "xb1": 15.11,
+   "yb1": 70.22,
+   "height_mm": 1.0
+  },
+  {
+   "ref": "TP113",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 67.22,
+   "yb0": 67.46,
+   "xb1": 68.72,
+   "yb1": 68.96,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP111",
+   "kind": "TP2",
+   "side": "top",
+   "xb0": 66.49,
+   "yb0": 71.8,
+   "xb1": 74.17,
+   "yb1": 74.4,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "R139",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 10.53,
+   "yb0": 77.02,
+   "xb1": 12.13,
+   "yb1": 80.22,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "C136",
+   "kind": "C1210",
+   "side": "top",
+   "xb0": 12.86,
+   "yb0": 76.85,
+   "xb1": 15.56,
+   "yb1": 80.35,
+   "height_mm": 2.1
+  },
+  {
+   "ref": "TP101",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 10.7,
+   "yb0": 48.8,
+   "xb1": 12.2,
+   "yb1": 50.3,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP114",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 61.08,
+   "yb0": 68.85,
+   "xb1": 62.58,
+   "yb1": 70.35,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "J201",
+   "kind": "MINIFIT_6",
+   "side": "top",
+   "xb0": -11.71,
+   "yb0": -20.02,
+   "xb1": 2.09,
+   "yb1": -7.22,
+   "height_mm": 10.0
+  },
+  {
+   "ref": "Q201",
+   "kind": "TDSON8",
+   "side": "top",
+   "xb0": -3.57,
+   "yb0": -35.68,
+   "xb1": 1.78,
+   "yb1": -29.58,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "D205",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 2.5,
+   "yb0": -35.8,
+   "xb1": 8.72,
+   "yb1": -28.7,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "D202",
+   "kind": "SOD123",
+   "side": "top",
+   "xb0": -8.99,
+   "yb0": -36.22,
+   "xb1": -7.29,
+   "yb1": -33.38,
+   "height_mm": 1.35
+  },
+  {
+   "ref": "R202",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": -10.92,
+   "yb0": -36.45,
+   "xb1": -10.12,
+   "yb1": -34.85,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R201",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": -10.87,
+   "yb0": -31.62,
+   "xb1": -7.67,
+   "yb1": -30.02,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "TP202",
+   "kind": "TP",
+   "side": "top",
+   "xb0": -13.75,
+   "yb0": -36.4,
+   "xb1": -12.25,
+   "yb1": -34.9,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "D203",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": -14.95,
+   "yb0": -32.67,
+   "xb1": -11.95,
+   "yb1": -31.27,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R203",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": -9.27,
+   "yb0": -28.86,
+   "xb1": -7.67,
+   "yb1": -28.06,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "F201",
+   "kind": "FUSE_2410",
+   "side": "top",
+   "xb0": 4.04,
+   "yb0": -22.82,
+   "xb1": 10.14,
+   "yb1": -20.22,
+   "height_mm": 2.6
+  },
+  {
+   "ref": "D201",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 12.22,
+   "yb0": -22.0,
+   "xb1": 18.44,
+   "yb1": -14.89,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "D204",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 12.22,
+   "yb0": -12.0,
+   "xb1": 18.44,
+   "yb1": -4.89,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "D206",
+   "kind": "SMC",
+   "side": "top",
+   "xb0": 12.22,
+   "yb0": -1.6,
+   "xb1": 18.44,
+   "yb1": 5.51,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "D207",
+   "kind": "TO277",
+   "side": "top",
+   "xb0": 12.26,
+   "yb0": 7.78,
+   "xb1": 17.01,
+   "yb1": 14.43,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "TP201",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 9.98,
+   "yb0": 3.99,
+   "xb1": 11.48,
+   "yb1": 5.49,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP203",
+   "kind": "TP2",
+   "side": "top",
+   "xb0": 9.41,
+   "yb0": 15.0,
+   "xb1": 17.09,
+   "yb1": 17.6,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "JP104",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 94.85,
+   "yb0": 78.75,
+   "xb1": 101.35,
+   "yb1": 82.0,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "D107",
+   "kind": "TO277",
+   "side": "top",
+   "xb0": 87.08,
+   "yb0": 78.7,
+   "xb1": 93.73,
+   "yb1": 83.45,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "JP103",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 94.85,
+   "yb0": 82.95,
+   "xb1": 101.35,
+   "yb1": 86.2,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "TP112",
+   "kind": "TP2",
+   "side": "top",
+   "xb0": 86.12,
+   "yb0": 84.27,
+   "xb1": 93.8,
+   "yb1": 86.87,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "R143",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 84.27,
+   "yb0": 78.75,
+   "xb1": 85.87,
+   "yb1": 79.55,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "U102",
+   "kind": "DDF8",
+   "side": "top",
+   "xb0": 60.12,
+   "yb0": 82.94,
+   "xb1": 61.82,
+   "yb1": 85.88,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "C139",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 59.49,
+   "yb0": 86.52,
+   "xb1": 59.99,
+   "yb1": 87.52,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R150",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 63.68,
+   "yb0": 83.61,
+   "xb1": 64.48,
+   "yb1": 85.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C142",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 65.02,
+   "yb0": 83.91,
+   "xb1": 65.52,
+   "yb1": 84.91,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R155",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 63.76,
+   "yb0": 86.22,
+   "xb1": 65.36,
+   "yb1": 87.02,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C143",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 63.58,
+   "yb0": 82.22,
+   "xb1": 64.58,
+   "yb1": 82.72,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R158",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 66.06,
+   "yb0": 83.61,
+   "xb1": 66.86,
+   "yb1": 85.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R146",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 57.46,
+   "yb0": 83.61,
+   "xb1": 58.26,
+   "yb1": 85.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R147",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 56.0,
+   "yb0": 83.61,
+   "xb1": 56.8,
+   "yb1": 85.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R148",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 56.58,
+   "yb0": 86.22,
+   "xb1": 58.18,
+   "yb1": 87.02,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "C144",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 57.36,
+   "yb0": 82.22,
+   "xb1": 58.36,
+   "yb1": 82.72,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C145",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 54.96,
+   "yb0": 83.91,
+   "xb1": 55.46,
+   "yb1": 84.91,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R156",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 54.67,
+   "yb0": 81.8,
+   "xb1": 56.27,
+   "yb1": 82.6,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R157",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 59.45,
+   "yb0": 81.58,
+   "xb1": 61.05,
+   "yb1": 82.38,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R144",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 68.28,
+   "yb0": 84.01,
+   "xb1": 69.88,
+   "yb1": 84.81,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R145",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 68.28,
+   "yb0": 85.47,
+   "xb1": 69.88,
+   "yb1": 86.27,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R154",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 68.28,
+   "yb0": 82.55,
+   "xb1": 69.88,
+   "yb1": 83.35,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R149",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 70.89,
+   "yb0": 82.81,
+   "xb1": 72.49,
+   "yb1": 86.01,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "R151",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 68.28,
+   "yb0": 86.93,
+   "xb1": 69.88,
+   "yb1": 87.73,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "D108",
+   "kind": "SOD123",
+   "side": "top",
+   "xb0": 73.12,
+   "yb0": 82.98,
+   "xb1": 74.82,
+   "yb1": 85.83,
+   "height_mm": 1.35
+  },
+  {
+   "ref": "D109",
+   "kind": "SOD323",
+   "side": "top",
+   "xb0": 75.4,
+   "yb0": 83.51,
+   "xb1": 76.75,
+   "yb1": 85.31,
+   "height_mm": 1.0
+  },
+  {
+   "ref": "U104",
+   "kind": "DDF8",
+   "side": "top",
+   "xb0": 50.14,
+   "yb0": 82.94,
+   "xb1": 51.84,
+   "yb1": 85.88,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "C152",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 49.51,
+   "yb0": 86.52,
+   "xb1": 50.01,
+   "yb1": 87.52,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C150",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 50.49,
+   "yb0": 82.0,
+   "xb1": 51.49,
+   "yb1": 82.5,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C151",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 50.63,
+   "yb0": 86.32,
+   "xb1": 51.63,
+   "yb1": 86.82,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R166",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 53.43,
+   "yb0": 83.61,
+   "xb1": 54.23,
+   "yb1": 85.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R167",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 47.75,
+   "yb0": 83.61,
+   "xb1": 48.55,
+   "yb1": 85.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R176",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 47.8,
+   "yb0": 81.58,
+   "xb1": 49.4,
+   "yb1": 82.38,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R168",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 52.72,
+   "yb0": 86.44,
+   "xb1": 54.32,
+   "yb1": 87.24,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R169",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 47.02,
+   "yb0": 86.44,
+   "xb1": 48.62,
+   "yb1": 87.24,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R177",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 46.29,
+   "yb0": 83.61,
+   "xb1": 47.09,
+   "yb1": 85.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R178",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 44.83,
+   "yb0": 83.61,
+   "xb1": 45.63,
+   "yb1": 85.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "U465",
+   "kind": "VSSOP10",
+   "side": "top",
+   "xb0": 117.51,
+   "yb0": 84.62,
+   "xb1": 120.61,
+   "yb1": 87.72,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "C469",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 115.22,
+   "yb0": 86.51,
+   "xb1": 115.72,
+   "yb1": 87.51,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C409",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 122.4,
+   "yb0": 84.83,
+   "xb1": 122.9,
+   "yb1": 85.83,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C439",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 123.32,
+   "yb0": 84.83,
+   "xb1": 123.82,
+   "yb1": 85.83,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R1212",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 112.68,
+   "yb0": 85.77,
+   "xb1": 114.28,
+   "yb1": 86.57,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "Q109",
+   "kind": "TDSON8",
+   "side": "top",
+   "xb0": 75.43,
+   "yb0": 44.47,
+   "xb1": 80.78,
+   "yb1": 50.57,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "Q108",
+   "kind": "TDSON8",
+   "side": "top",
+   "xb0": 75.43,
+   "yb0": 51.91,
+   "xb1": 80.78,
+   "yb1": 58.01,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "U105",
+   "kind": "WSON12",
+   "side": "top",
+   "xb0": 75.8,
+   "yb0": 59.23,
+   "xb1": 78.8,
+   "yb1": 62.23,
+   "height_mm": 0.8
+  },
+  {
+   "ref": "C147",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 77.65,
+   "yb0": 63.46,
+   "xb1": 78.45,
+   "yb1": 65.06,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C148",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 76.19,
+   "yb0": 63.46,
+   "xb1": 76.99,
+   "yb1": 65.06,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C149",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 76.72,
+   "yb0": 66.07,
+   "xb1": 78.32,
+   "yb1": 66.87,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C153",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 76.72,
+   "yb0": 67.53,
+   "xb1": 78.32,
+   "yb1": 68.33,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R164",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 75.83,
+   "yb0": 68.99,
+   "xb1": 77.43,
+   "yb1": 69.79,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R165",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 75.83,
+   "yb0": 70.45,
+   "xb1": 77.43,
+   "yb1": 71.25,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R173",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 75.83,
+   "yb0": 71.91,
+   "xb1": 77.43,
+   "yb1": 72.71,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "TP116",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 79.05,
+   "yb0": 73.59,
+   "xb1": 80.55,
+   "yb1": 75.09,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP115",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 75.65,
+   "yb0": 73.59,
+   "xb1": 77.15,
+   "yb1": 75.09,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "J402",
+   "kind": "GH_2",
+   "side": "top",
+   "xb0": 64.42,
+   "yb0": 25.18,
+   "xb1": 70.17,
+   "yb1": 29.22,
+   "height_mm": 4.25
+  },
+  {
+   "ref": "D402",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 61.09,
+   "yb0": 24.1,
+   "xb1": 62.49,
+   "yb1": 27.1,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R417",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 61.02,
+   "yb0": 22.77,
+   "xb1": 62.62,
+   "yb1": 23.57,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R420",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 60.22,
+   "yb0": 20.51,
+   "xb1": 63.42,
+   "yb1": 22.11,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "R416",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 58.73,
+   "yb0": 23.12,
+   "xb1": 59.53,
+   "yb1": 24.72,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R418",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 63.98,
+   "yb0": 22.77,
+   "xb1": 65.58,
+   "yb1": 23.57,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R419",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 58.73,
+   "yb0": 26.08,
+   "xb1": 59.53,
+   "yb1": 27.68,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "J101",
+   "kind": "GH_2",
+   "side": "top",
+   "xb0": 121.19,
+   "yb0": 9.53,
+   "xb1": 126.94,
+   "yb1": 13.58,
+   "height_mm": 4.25
+  },
+  {
+   "ref": "J102",
+   "kind": "GH_2",
+   "side": "top",
+   "xb0": 121.19,
+   "yb0": 2.27,
+   "xb1": 126.94,
+   "yb1": 6.32,
+   "height_mm": 4.25
+  },
+  {
+   "ref": "J432",
+   "kind": "GH_2",
+   "side": "top",
+   "xb0": 153.12,
+   "yb0": 6.24,
+   "xb1": 158.88,
+   "yb1": 10.29,
+   "height_mm": 4.25
+  },
+  {
+   "ref": "D432",
+   "kind": "SOT23",
+   "side": "top",
+   "xb0": 149.79,
+   "yb0": 5.17,
+   "xb1": 151.19,
+   "yb1": 8.17,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R447",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 149.72,
+   "yb0": 3.84,
+   "xb1": 151.32,
+   "yb1": 4.64,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R450",
+   "kind": "R1206",
+   "side": "top",
+   "xb0": 148.92,
+   "yb0": 1.58,
+   "xb1": 152.12,
+   "yb1": 3.18,
+   "height_mm": 0.7
+  },
+  {
+   "ref": "R446",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 147.43,
+   "yb0": 4.19,
+   "xb1": 148.23,
+   "yb1": 5.79,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R448",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 152.68,
+   "yb0": 3.84,
+   "xb1": 154.28,
+   "yb1": 4.64,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R449",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 147.43,
+   "yb0": 7.15,
+   "xb1": 148.23,
+   "yb1": 8.75,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "J1401",
+   "kind": "GH_5",
+   "side": "top",
+   "xb0": 168.15,
+   "yb0": -4.33,
+   "xb1": 177.65,
+   "yb1": -0.28,
+   "height_mm": 4.25
+  },
+  {
+   "ref": "D1401",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 164.22,
+   "yb0": -1.85,
+   "xb1": 167.28,
+   "yb1": -0.25,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "J1402",
+   "kind": "GH_7",
+   "side": "top",
+   "xb0": 151.35,
+   "yb0": -4.33,
+   "xb1": 163.35,
+   "yb1": -0.28,
+   "height_mm": 4.25
+  },
+  {
+   "ref": "C1403",
+   "kind": "C7343",
+   "side": "top",
+   "xb0": 170.19,
+   "yb0": -11.65,
+   "xb1": 177.49,
+   "yb1": -7.35,
+   "height_mm": 2.8
+  },
+  {
+   "ref": "U1401",
+   "kind": "SOT23_5#2",
+   "side": "top",
+   "xb0": 163.28,
+   "yb0": -11.62,
+   "xb1": 164.88,
+   "yb1": -8.57,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C1401",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 166.44,
+   "yb0": -9.7,
+   "xb1": 166.94,
+   "yb1": -8.7,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C1402",
+   "kind": "C0805",
+   "side": "top",
+   "xb0": 157.93,
+   "yb0": -11.03,
+   "xb1": 159.93,
+   "yb1": -9.78,
+   "height_mm": 1.35
+  },
+  {
+   "ref": "C1404",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 158.43,
+   "yb0": -9.21,
+   "xb1": 159.43,
+   "yb1": -8.71,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R1401",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 160.85,
+   "yb0": -10.9,
+   "xb1": 161.35,
+   "yb1": -9.9,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R1402",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 156.51,
+   "yb0": -10.9,
+   "xb1": 157.01,
+   "yb1": -9.9,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R1404",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 158.13,
+   "yb0": -8.15,
+   "xb1": 159.73,
+   "yb1": -7.35,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "TP1401",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 148.25,
+   "yb0": -11.4,
+   "xb1": 149.75,
+   "yb1": -9.9,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP1402",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 150.75,
+   "yb0": -11.4,
+   "xb1": 152.25,
+   "yb1": -9.9,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP1403",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 153.25,
+   "yb0": -11.4,
+   "xb1": 154.75,
+   "yb1": -9.9,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "J1001",
+   "kind": "MICROFIT_20",
+   "side": "top",
+   "xb0": 152.18,
+   "yb0": -50.75,
+   "xb1": 164.48,
+   "yb1": -17.1,
+   "height_mm": 8.77
+  },
+  {
+   "ref": "U1001",
+   "kind": "RPA10",
+   "side": "top",
+   "xb0": 178.05,
+   "yb0": -21.69,
+   "xb1": 181.15,
+   "yb1": -18.59,
+   "height_mm": 1.0
+  },
+  {
+   "ref": "C1010",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 178.31,
+   "yb0": -17.81,
+   "xb1": 179.91,
+   "yb1": -17.01,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C1007",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 183.45,
+   "yb0": -16.07,
+   "xb1": 185.25,
+   "yb1": -12.67,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "C1008",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 181.15,
+   "yb0": -16.07,
+   "xb1": 182.95,
+   "yb1": -12.67,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "C1009",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 178.85,
+   "yb0": -16.07,
+   "xb1": 180.65,
+   "yb1": -12.67,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "C1015",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 176.55,
+   "yb0": -16.07,
+   "xb1": 178.35,
+   "yb1": -12.67,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "C1016",
+   "kind": "C1206",
+   "side": "top",
+   "xb0": 174.25,
+   "yb0": -16.07,
+   "xb1": 176.05,
+   "yb1": -12.67,
+   "height_mm": 1.8
+  },
+  {
+   "ref": "R1006",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 177.22,
+   "yb0": -22.87,
+   "xb1": 178.22,
+   "yb1": -22.37,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "C1011",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 175.38,
+   "yb0": -22.87,
+   "xb1": 176.38,
+   "yb1": -22.37,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "L1001",
+   "kind": "L_MWSA1004",
+   "side": "top",
+   "xb0": 167.58,
+   "yb0": -33.69,
+   "xb1": 179.08,
+   "yb1": -23.39,
+   "height_mm": 4.0
+  },
+  {
+   "ref": "C1004",
+   "kind": "C1210H",
+   "side": "top",
+   "xb0": 166.53,
+   "yb0": -38.09,
+   "xb1": 169.23,
+   "yb1": -34.59,
+   "height_mm": 2.7
+  },
+  {
+   "ref": "C1003",
+   "kind": "C1210H",
+   "side": "top",
+   "xb0": 169.73,
+   "yb0": -38.09,
+   "xb1": 172.43,
+   "yb1": -34.59,
+   "height_mm": 2.7
+  },
+  {
+   "ref": "C1002",
+   "kind": "C1210H",
+   "side": "top",
+   "xb0": 172.93,
+   "yb0": -38.09,
+   "xb1": 175.63,
+   "yb1": -34.59,
+   "height_mm": 2.7
+  },
+  {
+   "ref": "JP1002",
+   "kind": "LINK2512",
+   "side": "top",
+   "xb0": 176.5,
+   "yb0": -41.04,
+   "xb1": 179.75,
+   "yb1": -34.54,
+   "height_mm": 0.78
+  },
+  {
+   "ref": "Q1001",
+   "kind": "TDSON8FL",
+   "side": "top",
+   "xb0": 181.17,
+   "yb0": -39.57,
+   "xb1": 187.59,
+   "yb1": -34.22,
+   "height_mm": 1.2
+  },
+  {
+   "ref": "U1002",
+   "kind": "SOT23_5",
+   "side": "top",
+   "xb0": 182.85,
+   "yb0": -32.59,
+   "xb1": 185.91,
+   "yb1": -30.99,
+   "height_mm": 1.45
+  },
+  {
+   "ref": "C1013",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 186.41,
+   "yb0": -33.16,
+   "xb1": 187.21,
+   "yb1": -31.56,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "C1017",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 181.97,
+   "yb0": -33.43,
+   "xb1": 182.47,
+   "yb1": -32.43,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C1006",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 181.05,
+   "yb0": -33.43,
+   "xb1": 181.55,
+   "yb1": -32.43,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C1005",
+   "kind": "C1210H",
+   "side": "top",
+   "xb0": 184.59,
+   "yb0": -28.99,
+   "xb1": 187.29,
+   "yb1": -25.49,
+   "height_mm": 2.7
+  },
+  {
+   "ref": "C1012",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 186.24,
+   "yb0": -18.85,
+   "xb1": 187.24,
+   "yb1": -18.35,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R1001",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 184.4,
+   "yb0": -18.86,
+   "xb1": 185.4,
+   "yb1": -18.36,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R1003",
+   "kind": "R0603_r0402fp",
+   "side": "top",
+   "xb0": 182.24,
+   "yb0": -19.01,
+   "xb1": 183.84,
+   "yb1": -18.21,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1002",
+   "kind": "R0603_r0402fp",
+   "side": "top",
+   "xb0": 185.92,
+   "yb0": -19.95,
+   "xb1": 187.52,
+   "yb1": -19.15,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1020",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 184.36,
+   "yb0": -19.8,
+   "xb1": 185.36,
+   "yb1": -19.3,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R1005",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 182.5,
+   "yb0": -19.8,
+   "xb1": 183.5,
+   "yb1": -19.3,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "C1001",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 186.24,
+   "yb0": -20.73,
+   "xb1": 187.24,
+   "yb1": -20.23,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R1004",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 184.4,
+   "yb0": -20.74,
+   "xb1": 185.4,
+   "yb1": -20.24,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R1007",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 182.54,
+   "yb0": -20.74,
+   "xb1": 183.54,
+   "yb1": -20.24,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R1023",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 186.22,
+   "yb0": -21.68,
+   "xb1": 187.22,
+   "yb1": -21.18,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "R1008",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 184.36,
+   "yb0": -21.68,
+   "xb1": 185.36,
+   "yb1": -21.18,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "TP1004",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 185.65,
+   "yb0": -23.9,
+   "xb1": 187.15,
+   "yb1": -22.4,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "C1018",
+   "kind": "C0603",
+   "side": "top",
+   "xb0": 182.87,
+   "yb0": -23.03,
+   "xb1": 184.47,
+   "yb1": -22.23,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "TP1001",
+   "kind": "TP2",
+   "side": "top",
+   "xb0": 166.25,
+   "yb0": -22.69,
+   "xb1": 168.85,
+   "yb1": -15.01,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "R1022",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 180.65,
+   "yb0": -22.87,
+   "xb1": 181.65,
+   "yb1": -22.37,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "TP1005",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 186.0,
+   "yb0": -17.1,
+   "xb1": 187.5,
+   "yb1": -15.6,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "JP1001",
+   "kind": "HDR2",
+   "side": "top",
+   "xb0": 171.76,
+   "yb0": -45.7,
+   "xb1": 176.84,
+   "yb1": -43.16,
+   "height_mm": 8.6
+  },
+  {
+   "ref": "TP1003",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 169.25,
+   "yb0": -45.7,
+   "xb1": 170.75,
+   "yb1": -44.2,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "TP1002",
+   "kind": "TP",
+   "side": "top",
+   "xb0": 166.75,
+   "yb0": -45.7,
+   "xb1": 168.25,
+   "yb1": -44.2,
+   "height_mm": 0.0
+  },
+  {
+   "ref": "J1701",
+   "kind": "GH_6",
+   "side": "top",
+   "xb0": 161.47,
+   "yb0": 75.67,
+   "xb1": 172.22,
+   "yb1": 79.73,
+   "height_mm": 4.25
+  },
+  {
+   "ref": "Q1701",
+   "kind": "SOT23#2",
+   "side": "top",
+   "xb0": 157.66,
+   "yb0": 77.0,
+   "xb1": 160.66,
+   "yb1": 78.4,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "R1701",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 156.33,
+   "yb0": 76.9,
+   "xb1": 157.13,
+   "yb1": 78.5,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1702",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 155.18,
+   "yb0": 79.51,
+   "xb1": 156.78,
+   "yb1": 80.31,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R1703",
+   "kind": "R0402",
+   "side": "top",
+   "xb0": 159.43,
+   "yb0": 79.92,
+   "xb1": 160.43,
+   "yb1": 80.42,
+   "height_mm": 0.4
+  },
+  {
+   "ref": "D1701",
+   "kind": "SOD882",
+   "side": "top",
+   "xb0": 159.55,
+   "yb0": 74.79,
+   "xb1": 160.57,
+   "yb1": 75.41,
+   "height_mm": 0.5
+  },
+  {
+   "ref": "D1702",
+   "kind": "SOD882",
+   "side": "top",
+   "xb0": 157.95,
+   "yb0": 74.79,
+   "xb1": 158.97,
+   "yb1": 75.41,
+   "height_mm": 0.5
+  },
+  {
+   "ref": "D1703",
+   "kind": "SOD882",
+   "side": "top",
+   "xb0": 156.55,
+   "yb0": 74.91,
+   "xb1": 157.17,
+   "yb1": 75.93,
+   "height_mm": 0.5
+  },
+  {
+   "ref": "D1704",
+   "kind": "SOD882",
+   "side": "top",
+   "xb0": 155.09,
+   "yb0": 77.19,
+   "xb1": 155.71,
+   "yb1": 78.21,
+   "height_mm": 0.5
+  },
+  {
+   "ref": "U106",
+   "kind": "VSSOP8",
+   "side": "top",
+   "xb0": 39.61,
+   "yb0": 85.5,
+   "xb1": 42.61,
+   "yb1": 88.5,
+   "height_mm": 1.1
+  },
+  {
+   "ref": "C154",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 38.5,
+   "yb0": 84.54,
+   "xb1": 39.5,
+   "yb1": 85.04,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "C155",
+   "kind": "C0402",
+   "side": "top",
+   "xb0": 42.7,
+   "yb0": 84.54,
+   "xb1": 43.7,
+   "yb1": 85.04,
+   "height_mm": 0.6
+  },
+  {
+   "ref": "R142",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 36.73,
+   "yb0": 86.2,
+   "xb1": 37.53,
+   "yb1": 87.8,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R159",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 36.73,
+   "yb0": 81.93,
+   "xb1": 37.53,
+   "yb1": 83.53,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "JP102",
+   "kind": "C0603#2",
+   "side": "top",
+   "xb0": 38.19,
+   "yb0": 81.93,
+   "xb1": 38.99,
+   "yb1": 83.53,
+   "height_mm": 0.9
+  },
+  {
+   "ref": "R122",
+   "kind": "R0603#2",
+   "side": "top",
+   "xb0": 39.65,
+   "yb0": 81.93,
+   "xb1": 40.45,
+   "yb1": 83.53,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R172",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 41.11,
+   "yb0": 81.93,
+   "xb1": 41.91,
+   "yb1": 83.53,
+   "height_mm": 0.55
+  },
+  {
+   "ref": "R171",
+   "kind": "R0603",
+   "side": "top",
+   "xb0": 42.57,
+   "yb0": 81.93,
+   "xb1": 43.37,
+   "yb1": 83.53,
+   "height_mm": 0.55
+  }
+ ],
+ "tallest": [
+  {
+   "ref": "F301",
+   "h": 16.3,
+   "box": [
+    108.59,
+    25.75,
+    128.39,
+    32.55
+   ]
+  },
+  {
+   "ref": "F321",
+   "h": 16.3,
+   "box": [
+    129.19,
+    26.5,
+    148.99,
+    33.3
+   ]
+  },
+  {
+   "ref": "F401",
+   "h": 16.3,
+   "box": [
+    75.4,
+    25.75,
+    95.2,
+    32.55
+   ]
+  },
+  {
+   "ref": "F431",
+   "h": 16.3,
+   "box": [
+    152.39,
+    25.75,
+    172.19,
+    32.55
+   ]
+  },
+  {
+   "ref": "C101",
+   "h": 12.0,
+   "box": [
+    1.03,
+    32.53,
+    9.53,
+    41.03
+   ]
+  },
+  {
+   "ref": "C102",
+   "h": 12.0,
+   "box": [
+    1.03,
+    45.09,
+    9.53,
+    53.59
+   ]
+  },
+  {
+   "ref": "C103",
+   "h": 12.0,
+   "box": [
+    1.03,
+    57.65,
+    9.53,
+    66.15
+   ]
+  },
+  {
+   "ref": "C104",
+   "h": 12.0,
+   "box": [
+    10.19,
+    32.53,
+    18.69,
+    41.03
+   ]
+  },
+  {
+   "ref": "C105",
+   "h": 12.0,
+   "box": [
+    19.15,
+    32.53,
+    27.65,
+    41.03
+   ]
+  },
+  {
+   "ref": "C106",
+   "h": 12.0,
+   "box": [
+    28.11,
+    32.53,
+    36.61,
+    41.03
+   ]
+  },
+  {
+   "ref": "C107",
+   "h": 12.0,
+   "box": [
+    37.07,
+    32.53,
+    45.57,
+    41.03
+   ]
+  },
+  {
+   "ref": "C160",
+   "h": 12.0,
+   "box": [
+    1.03,
+    70.21,
+    9.53,
+    78.71
+   ]
+  },
+  {
+   "ref": "J201",
+   "h": 10.0,
+   "box": [
+    -11.71,
+    -20.02,
+    2.09,
+    -7.22
+   ]
+  },
+  {
+   "ref": "J301",
+   "h": 10.0,
+   "box": [
+    109.07,
+    7.72,
+    118.67,
+    20.52
+   ]
+  },
+  {
+   "ref": "J321",
+   "h": 10.0,
+   "box": [
+    129.67,
+    7.72,
+    139.27,
+    20.52
+   ]
+  },
+  {
+   "ref": "J401",
+   "h": 10.0,
+   "box": [
+    72.05,
+    7.72,
+    77.45,
+    20.52
+   ]
+  },
+  {
+   "ref": "J431",
+   "h": 10.0,
+   "box": [
+    141.1,
+    7.72,
+    146.5,
+    20.52
+   ]
+  },
+  {
+   "ref": "J1001",
+   "h": 8.77,
+   "box": [
+    152.18,
+    -50.75,
+    164.48,
+    -17.1
+   ]
+  },
+  {
+   "ref": "JP1001",
+   "h": 8.6,
+   "box": [
+    171.76,
+    -45.7,
+    176.84,
+    -43.16
+   ]
+  },
+  {
+   "ref": "J1201",
+   "h": 8.5,
+   "box": [
+    90.25,
+    7.98,
+    98.11,
+    18.88
+   ]
+  },
+  {
+   "ref": "C127",
+   "h": 7.0,
+   "box": [
+    45.95,
+    33.01,
+    54.45,
+    41.51
+   ]
+  },
+  {
+   "ref": "C128",
+   "h": 7.0,
+   "box": [
+    66.49,
+    51.25,
+    74.99,
+    59.75
+   ]
+  },
+  {
+   "ref": "C137",
+   "h": 7.0,
+   "box": [
+    54.75,
+    33.01,
+    63.25,
+    41.51
+   ]
+  },
+  {
+   "ref": "C138",
+   "h": 7.0,
+   "box": [
+    66.49,
+    39.65,
+    74.99,
+    48.15
+   ]
+  },
+  {
+   "ref": "L101",
+   "h": 6.5,
+   "box": [
+    31.2,
+    52.24,
+    45.2,
+    65.04
+   ]
+  }
+ ],
+ "notes_d107": "19 Dec 2026 (board D-107, critic H1): fuse holders F301 / F321 / F401 / F431 are XFCN XF-508P-B-B with a MINI 0297 fuse: fuse top at least 7.5 (blades) + 8.8 (body) = 16.30 mm, plus the holder's cavity floor (not on any drawing): a LOWER bound, measure; body 16.00 x 6.70 inside the old boxes"
+}

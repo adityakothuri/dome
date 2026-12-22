@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 X0, Y0 = -87.0, -54.5
-PCB_ROOT = Path.home() / "dome-a-pcb"
+_BUNDLED = Path(__file__).resolve().parents[1] / "pcb_inputs"            # copy of the few files needed, for a computer without the board repo
+PCB_ROOT = Path(os.environ["DOME_PCB_ROOT"]) if os.environ.get("DOME_PCB_ROOT") else next((p for p in (Path.home() / "dome-a-pcb", _BUNDLED) if (p / "state" / "placement").exists()), _BUNDLED)
 PCB = PCB_ROOT / "state" / "placement"
 
 
@@ -60,7 +62,9 @@ def _num(v, D):
 
 
 def load(path, extra_pedestals=("L1001",)):
-    path = Path(path)
+    path = Path(path).expanduser()
+    if not path.exists() and (PCB / path.name).exists():
+        path = PCB / path.name
     raw = path.read_bytes()
     lay = json.loads(raw)
     out = dict(file=str(path), sha256=hashlib.sha256(raw).hexdigest(), D=float(lay["board"]["h"]), superseded=lay.get("SUPERSEDED"),

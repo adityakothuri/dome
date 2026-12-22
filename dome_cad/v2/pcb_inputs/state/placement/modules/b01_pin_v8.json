@@ -1,0 +1,490 @@
+{
+ "module": "b01_pin_v8",
+ "block": "B01",
+ "title": "B1 charger pin-side parts (round 37): I2C buffer U106 with its bypasses, CE strap / divider / link, TS fixed divider, beyond U101 pins 1 to 10",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B01_charger.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "U106",
+   "part": "TCA9517ADGKR",
+   "kind": "VSSOP8",
+   "dnp": false,
+   "w": 3.0,
+   "l": 3.0,
+   "h": 1.1,
+   "courtyard_w": 6.35,
+   "courtyard_l": 3.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tlv8802.md section 1: DGK 3.00 x 3.00 (p.1); height and land not in the md: INA228 DGS values used",
+   "size_flag": "size EST",
+   "x": 4.705,
+   "y": 1.75,
+   "rot": 0,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): H1: TCA9517A, A side (pins 2 / 3) toward U101 pins 1 / 2 and R174 / R175 (6 mm), B side (6 / 7) toward the I2C_A lane",
+   "role": "I2C buffer between bus A (B side, Pi) and the BQ25756 (A side): isolates the charger whene",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_REGN",
+     "x": 2.593,
+     "y": 2.725,
+     "w": 1.625,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_SCL",
+     "x": 2.593,
+     "y": 2.075,
+     "w": 1.625,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "CHG_SDA",
+     "x": 2.593,
+     "y": 1.425,
+     "w": 1.625,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "GND",
+     "x": 2.593,
+     "y": 0.775,
+     "w": 1.625,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "PI_3V3",
+     "x": 6.817,
+     "y": 0.775,
+     "w": 1.625,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "I2C_A_SDA",
+     "x": 6.817,
+     "y": 1.425,
+     "w": 1.625,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "I2C_A_SCL",
+     "x": 6.817,
+     "y": 2.075,
+     "w": 1.625,
+     "h": 0.5,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "PI_3V3",
+     "x": 6.817,
+     "y": 2.725,
+     "w": 1.625,
+     "h": 0.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_SO:VSSOP-8_3x3mm_P0.65mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_SO.pretty/VSSOP-8_3x3mm_P0.65mm.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "C154",
+   "part": "CL05B104KO5NNNC",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.6,
+   "y": 3.96,
+   "rot": 0,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): H1: VCCA (REGN) bypass under pin 1 (0.7 mm)",
+   "role": "U106 VCCA bypass (pin 1, REGN)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_REGN",
+     "x": 2.12,
+     "y": 3.96,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 3.08,
+     "y": 3.96,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C155",
+   "part": "CL05B104KO5NNNC",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.8,
+   "y": 3.96,
+   "rot": 0,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): H1: VCCB (PI_3V3) bypass under pin 8 (0.7 mm)",
+   "role": "U106 VCCB bypass (pin 8, PI_3V3)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 6.32,
+     "y": 3.96,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.28,
+     "y": 3.96,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R142",
+   "part": "AF0603FR-071ML",
+   "kind": "R0603#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 0.73,
+   "y": 1.75,
+   "rot": 90,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): H3: CE divider upper leg (VBAT_SYS -> CHG_CE_PIN), CE_PIN pad down onto R159's",
+   "role": "CE pin pull-up, upper leg: VBAT_SYS to the CE pin, on the pin side of JP102 ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VBAT_SYS",
+     "x": 0.73,
+     "y": 0.925,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_CE_PIN",
+     "x": 0.73,
+     "y": 2.575,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R159",
+   "part": "0603WAF2803T5E",
+   "kind": "R0603#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 0.73,
+   "y": 6.02,
+   "rot": 90,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): H3: CE divider lower leg (CHG_CE_PIN -> GND)",
+   "role": "CE pin pull-up, lower leg: CE pin to GND, on the pin side of JP102 (V6, with R142)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_CE_PIN",
+     "x": 0.73,
+     "y": 5.195,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 0.73,
+     "y": 6.845,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "JP102",
+   "part": "0603WAF0000T5E",
+   "kind": "C0603#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.19,
+   "y": 6.02,
+   "rot": 90,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): H3: CE disable link, CHG_CE_PIN pad toward U101 pin 7 (4.9 mm), CHG_CE_N pad beside R122's",
+   "role": "charger disable link, CHG_CE_N (strap side) to CHG_CE_PIN (U101 pin 7), FITTED by default ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_CE_N",
+     "x": 2.19,
+     "y": 5.195,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_CE_PIN",
+     "x": 2.19,
+     "y": 6.845,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R122",
+   "part": "0603WAF4701T5E",
+   "kind": "R0603#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.65,
+   "y": 6.02,
+   "rot": 90,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): H3: CE strap (CHG_CE_N -> GND) beside JP102",
+   "role": "CE pull-down to GND: charging ON with no host (the only CE strap)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_CE_N",
+     "x": 3.65,
+     "y": 5.195,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 3.65,
+     "y": 6.845,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R172",
+   "part": "0603WAF1272T5E",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.11,
+   "y": 6.02,
+   "rot": 270,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): M3: TS fixed divider bottom leg (CHG_TS -> GND), TS pad toward U101 pin 8",
+   "role": "TS pin fixed divider, bottom: TS to PGND (D-050); 12.7 / 22.7 = 55.9 % typ, 55.4 to 56.5 %",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_TS",
+     "x": 5.11,
+     "y": 6.845,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.11,
+     "y": 5.195,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R171",
+   "part": "AF0603FR-0710KL",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.57,
+   "y": 6.02,
+   "rot": 90,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): M3: TS fixed divider top leg (REGN -> CHG_TS), TS pad toward U101 pin 8",
+   "role": "TS pin fixed divider, top: REGN to TS (D-050): TS reads a constant mid-window 55.9 % of RE",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_REGN",
+     "x": 6.57,
+     "y": 5.195,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_TS",
+     "x": 6.57,
+     "y": 6.845,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C154",
+   "ic": "U106",
+   "pin": "1 VCCA",
+   "side": "S",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C155",
+   "ic": "U106",
+   "pin": "8 VCCB",
+   "side": "S",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [],
+ "keepouts": [],
+ "bounding_box": {
+  "w": 7.88,
+  "h": 7.5,
+  "area_mm2": 59.1
+ },
+ "courtyard_area_sum_mm2": 51.5,
+ "max_height": {
+  "mm": 1.1,
+  "part": "U106",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [],
+ "problems": [],
+ "notes": [
+  "Round 37 (audit H1 / H3 / M3): placed turned 180 at (36.4, 81.25), the area between the lid notch and the TS strip beyond U101 pins 1 to 10; its y = 7.5 side faces the pins."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

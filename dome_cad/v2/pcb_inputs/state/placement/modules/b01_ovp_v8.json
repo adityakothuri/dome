@@ -1,0 +1,830 @@
+{
+ "module": "b01_ovp_v8",
+ "block": "B01",
+ "title": "Charger-output over-voltage barrier (D-046): LM74800 U105 + BSC070N10LS5 pair Q108 / Q109, CAP / VS / input / output capacitors, OV ladder, EN, test pads",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B01_charger.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "Q109",
+   "part": "BSC070N10LS5ATMA1",
+   "kind": "TDSON8",
+   "dnp": false,
+   "w": 6.1,
+   "l": 5.35,
+   "h": 1.2,
+   "courtyard_w": 7.44,
+   "courtyard_l": 5.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bsc070n10ls5.md / bsc014n06ns.md section 1: D 4.80-5.35, E 5.70-6.10, A 1.20 max (p.10 / p.11); land is a drawing only: +0.3 assumed; courtyard 7.44 x 5.90 = KiCad footprint Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.95,
+   "y": 7.82,
+   "rot": 90,
+   "side": "top",
+   "why": "HGATE FET of the barrier upright, source pads (CHG_BUS) S onto the via-field square over the bottom trunk, drain tab N",
+   "role": "OV barrier FET 2 (U105 HGATE, the switch): drain CHG_OVP_MID, source CHG_BUS (D-046): off ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_BUS",
+     "x": 1.045,
+     "y": 4.801,
+     "w": 0.749,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_BUS",
+     "x": 2.315,
+     "y": 4.801,
+     "w": 0.749,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "CHG_BUS",
+     "x": 3.585,
+     "y": 4.801,
+     "w": 0.749,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "CHG_OVP_HG",
+     "x": 4.855,
+     "y": 4.801,
+     "w": 0.749,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "CHG_OVP_MID",
+     "x": 4.855,
+     "y": 10.639,
+     "w": 0.749,
+     "h": 1.3,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "CHG_OVP_MID",
+     "x": 3.585,
+     "y": 10.639,
+     "w": 0.749,
+     "h": 1.3,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "CHG_OVP_MID",
+     "x": 2.315,
+     "y": 10.639,
+     "w": 0.749,
+     "h": 1.3,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "CHG_OVP_MID",
+     "x": 1.045,
+     "y": 10.614,
+     "w": 0.749,
+     "h": 1.3,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "CHG_OVP_MID",
+     "x": 2.95,
+     "y": 8.557,
+     "w": 4.56,
+     "h": 4.0,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm (kicad/dome-a-core/libs/dome-a-local.pretty/Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm.kicad_mod), turned 270",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "Q108",
+   "part": "BSC070N10LS5ATMA1",
+   "kind": "TDSON8",
+   "dnp": false,
+   "w": 6.1,
+   "l": 5.35,
+   "h": 1.2,
+   "courtyard_w": 7.44,
+   "courtyard_l": 5.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bsc070n10ls5.md / bsc014n06ns.md section 1: D 4.80-5.35, E 5.70-6.10, A 1.20 max (p.10 / p.11); land is a drawing only: +0.3 assumed; courtyard 7.44 x 5.90 = KiCad footprint Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.95,
+   "y": 15.26,
+   "rot": 270,
+   "side": "top",
+   "why": "DGATE FET of the barrier upright drain to drain with Q109 (CHG_OVP_MID one copper island), source / gate pads (CHG_LINK) N toward U105",
+   "role": "OV barrier FET 1 (U105 DGATE, ideal diode): source CHG_LINK, drain CHG_OVP_MID (D-046)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_LINK",
+     "x": 4.855,
+     "y": 18.279,
+     "w": 0.749,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_LINK",
+     "x": 3.585,
+     "y": 18.279,
+     "w": 0.749,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "CHG_LINK",
+     "x": 2.315,
+     "y": 18.279,
+     "w": 0.749,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "CHG_OVP_DG",
+     "x": 1.045,
+     "y": 18.279,
+     "w": 0.749,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "CHG_OVP_MID",
+     "x": 1.045,
+     "y": 12.441,
+     "w": 0.749,
+     "h": 1.3,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "CHG_OVP_MID",
+     "x": 2.315,
+     "y": 12.441,
+     "w": 0.749,
+     "h": 1.3,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "CHG_OVP_MID",
+     "x": 3.585,
+     "y": 12.441,
+     "w": 0.749,
+     "h": 1.3,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "CHG_OVP_MID",
+     "x": 4.855,
+     "y": 12.466,
+     "w": 0.749,
+     "h": 1.3,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "CHG_OVP_MID",
+     "x": 2.95,
+     "y": 14.523,
+     "w": 4.56,
+     "h": 4.0,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm (kicad/dome-a-core/libs/dome-a-local.pretty/Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm.kicad_mod), turned 270",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "U105",
+   "part": "LM74800QDRRRQ1",
+   "kind": "WSON12",
+   "dnp": false,
+   "w": 3.0,
+   "l": 3.0,
+   "h": 0.8,
+   "courtyard_w": 4.1,
+   "courtyard_l": 3.4,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "LM74800QDRRRQ1 WSON-12 3 x 3 (lm7480.md); courtyard 3.9 x 3.6 read from dome-a-local:TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm; courtyard 4.10 x 3.40 = KiCad footprint SOT-23-6 (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.75,
+   "y": 21.03,
+   "rot": 90,
+   "side": "top",
+   "why": "LM74800 directly over Q108's source / gate row: DGATE (1) and A (2) short (lm7480.md layout order); HGATE (8) and OUT (9) run down the strip edge to Q109 (slow load-switch drive)",
+   "role": "charger-output over-voltage barrier: ideal diode + switch between CHG_LINK (charger side, ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_OVP_DG",
+     "x": 2.5,
+     "y": 19.64,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_LINK",
+     "x": 3.0,
+     "y": 19.64,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "CHG_OVP_MID",
+     "x": 3.5,
+     "y": 19.64,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "CHG_OVP_SW",
+     "x": 4.0,
+     "y": 19.64,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "CHG_OVP_OV",
+     "x": 4.5,
+     "y": 19.64,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "CHG_OVP_EN",
+     "x": 5.0,
+     "y": 19.64,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "GND",
+     "x": 5.0,
+     "y": 22.42,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "CHG_OVP_HG",
+     "x": 4.5,
+     "y": 22.42,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "9",
+     "net": "CHG_BUS",
+     "x": 4.0,
+     "y": 22.42,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "10",
+     "net": "CHG_OVP_MID",
+     "x": 3.5,
+     "y": 22.42,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "11",
+     "net": "CHG_OVP_CAP",
+     "x": 3.0,
+     "y": 22.42,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "12",
+     "net": "CHG_OVP_MID",
+     "x": 2.5,
+     "y": 22.42,
+     "w": 0.25,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "13",
+     "net": null,
+     "x": 3.75,
+     "y": 21.03,
+     "w": 2.5,
+     "h": 1.3,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm (kicad/dome-a-core/libs/dome-a-local.pretty/TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "C147",
+   "part": "GCJ188R71H104KA12D",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.0,
+   "y": 24.56,
+   "rot": 90,
+   "side": "top",
+   "why": "CAP to VS at pins 11 / 10 (lm7480.md section 5)",
+   "role": "U105 charge pump capacitor, CAP (pin 11) to VS (pin 10): 100 nF (lm7480.md section 2, p.3)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_OVP_CAP",
+     "x": 3.0,
+     "y": 23.785,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_OVP_MID",
+     "x": 3.0,
+     "y": 25.335,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C148",
+   "part": "GCJ188R72A104KA01D",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.46,
+   "y": 24.56,
+   "rot": 90,
+   "side": "top",
+   "why": "VS to GND at pin 10, CHG_LINK (A) to GND at pin 2, CHG_BUS (OUT) to GND at pin 9",
+   "role": "U105 VS capacitor, VS (pin 10, middle node) to GND: 100 nF (p.3, p.4). 100 V part: the nod",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_OVP_MID",
+     "x": 4.46,
+     "y": 23.785,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 4.46,
+     "y": 25.335,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C149",
+   "part": "GCJ188R72A104KA01D",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.53,
+   "y": 26.77,
+   "rot": 0,
+   "side": "top",
+   "why": "VS to GND at pin 10, CHG_LINK (A) to GND at pin 2, CHG_BUS (OUT) to GND at pin 9",
+   "role": "U105 A pin capacitor, CHG_LINK to GND: 0.1 uF minimum (lm7480.md section 4, p.4, p.23). 10",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_LINK",
+     "x": 2.755,
+     "y": 26.77,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 4.305,
+     "y": 26.77,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C153",
+   "part": "GCJ188R71H104KA12D",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.53,
+   "y": 28.23,
+   "rot": 0,
+   "side": "top",
+   "why": "VS to GND at pin 10, CHG_LINK (A) to GND at pin 2, CHG_BUS (OUT) to GND at pin 9",
+   "role": "U105 OUT capacitor, CHG_BUS to GND: 'Input and output capacitance: 0.1 uF minimum' (lm7480",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_BUS",
+     "x": 2.755,
+     "y": 28.23,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 4.305,
+     "y": 28.23,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R164",
+   "part": "RT0603BRD07124KL",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.42,
+   "y": 29.69,
+   "rot": 0,
+   "side": "top",
+   "why": "OV ladder (CHG_OVP_SW - OV - GND) and EN from VS at pins 4 / 5 / 6; the OV node kept short",
+   "role": "OV ladder top, U105 SW (pin 4) to OV (pin 5) (D-046)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_OVP_SW",
+     "x": 3.595,
+     "y": 29.69,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_OVP_OV",
+     "x": 5.245,
+     "y": 29.69,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R165",
+   "part": "TNPW060310K0BEEA",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.42,
+   "y": 31.15,
+   "rot": 0,
+   "side": "top",
+   "why": "OV ladder (CHG_OVP_SW - OV - GND) and EN from VS at pins 4 / 5 / 6; the OV node kept short",
+   "role": "OV ladder bottom, U105 OV (pin 5) to GND (D-046)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_OVP_OV",
+     "x": 3.595,
+     "y": 31.15,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.245,
+     "y": 31.15,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R173",
+   "part": "AF0603FR-07100KL",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.42,
+   "y": 32.61,
+   "rot": 0,
+   "side": "top",
+   "why": "OV ladder (CHG_OVP_SW - OV - GND) and EN from VS at pins 4 / 5 / 6; the OV node kept short",
+   "role": "U105 EN/UVLO feed from its own VS (middle node) (D-046): the barrier is on whenever the ch",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_OVP_MID",
+     "x": 3.595,
+     "y": 32.61,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "CHG_OVP_EN",
+     "x": 5.245,
+     "y": 32.61,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP116",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.25,
+   "y": 34.64,
+   "rot": 0,
+   "side": "top",
+   "why": "CHG_LINK test pad on the CHG_LINK lane (ground truth 16.3)",
+   "role": "test pad CHG_LINK: the charger output after JP101, before the OV barrier (D-046)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_LINK",
+     "x": 1.25,
+     "y": 34.64,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP115",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.65,
+   "y": 34.64,
+   "rot": 0,
+   "side": "top",
+   "why": "U105 EN test pad (ground truth 16.3)",
+   "role": "test pad on U105 EN/UVLO (CHG_OVP_EN): hold it to GND with a clip to open the OV barrier (",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_OVP_EN",
+     "x": 4.65,
+     "y": 34.64,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C147",
+   "ic": "U105",
+   "pin": "11 CAP",
+   "side": "N",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [
+  {
+   "name": "barrier pass path",
+   "parts": [
+    "Q108",
+    "Q109"
+   ],
+   "estimated_loop_area_mm2": 0.0,
+   "method": "polygon through the part centres in loop order",
+   "evm": "series pass, not a switching loop"
+  }
+ ],
+ "ports": [
+  {
+   "net": "CHG_BUS (to the bottom trunk through the field square at the S end)",
+   "x": 0.0,
+   "y": 4.8,
+   "side_of_box": "W",
+   "current_A": 8.5,
+   "min_copper_mm": 1.9,
+   "note": " [third round: port set on the box edge at the nearest CHG_BUS pad, 1.9 mm inside; it was stated at (3.0, 0.0)]"
+  },
+  {
+   "net": "CHG_LINK (from JP101 pin 2 through the field square at the N end, bottom layer)",
+   "x": 0.0,
+   "y": 34.64,
+   "side_of_box": "W",
+   "current_A": 8.5,
+   "min_copper_mm": 1.9,
+   "note": " [third round: port set on the box edge at the nearest CHG_LINK pad, 0.5 mm inside; it was stated at (3.0, 40.0)]"
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "LANE name=link net=CHG_LINK amps=8.5 layer=top dir=y node=Q108 :: CHG_LINK from the via-field square at the N end down the W edge past U105 onto Q108's sources, 1.9 mm (8.5 A, 1.9 mm at 2 oz)",
+   "x0": 0.0,
+   "y0": 18.98,
+   "x1": 1.9,
+   "y1": 35.89
+  },
+  {
+   "what": "LANE name=flink net=CHG_LINK amps=8.5 layer=top dir=x node=Q108 :: free square for the CHG_LINK via field (9 vias at 1.3 mm) where the bottom feed from JP101 pin 2 comes up",
+   "x0": 0.0,
+   "y0": 35.89,
+   "x1": 5.9,
+   "y1": 39.99
+  },
+  {
+   "what": "LANE name=fbus net=CHG_BUS amps=8.5 layer=top dir=x node=Q109 :: free square for the CHG_BUS via field (9 vias at 1.3 mm) at Q109's sources, over the bottom trunk",
+   "x0": 0.0,
+   "y0": 0.0,
+   "x1": 5.9,
+   "y1": 4.1
+  }
+ ],
+ "bounding_box": {
+  "w": 5.9,
+  "h": 39.99,
+  "area_mm2": 235.9
+ },
+ "courtyard_area_sum_mm2": 144.5,
+ "max_height": {
+  "mm": 1.2,
+  "part": "Q109",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [],
+ "problems": [],
+ "notes": [
+  "D-046 (calcs/ov_barrier.md): U105 opens the charger output above 15.98 .. 17.02 V; in a shorted-Q101 fault CHG_LINK / CHG_OVP_MID sit at the string voltage (52 V cold): 0.6 mm to other nets (NEW_PARTS_D046.md).",
+  "Layout items for Phase 4: HGATE (pin 8) and OUT (pin 9) run about 15 mm down the strip edge to Q109's gate / source (HGATE is the slow load-switch drive; DGATE and A are short); U105's RTN pad floats, no copper of another net and no via under it."
+ ],
+ "field_squares": {
+  "note": "kept free of parts: CHG_BUS field (S end, over the bottom trunk) and CHG_LINK field (N end, from JP101 pin 2 on the bottom)",
+  "bus": [
+   0.0,
+   0.0,
+   5.9,
+   4.1
+  ],
+  "link": [
+   0.0,
+   35.89,
+   5.9,
+   39.99
+  ]
+ },
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

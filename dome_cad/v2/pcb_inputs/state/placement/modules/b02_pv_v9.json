@@ -1,0 +1,391 @@
+{
+ "module": "b02_pv_v9",
+ "block": "B02",
+ "title": "B2 PV input protection: fuse and the TVS column (the reverse FET block is b02_pvret_v9)",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B02_pv_input.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "F201",
+   "part": "0451010.MRL",
+   "kind": "FUSE_2410",
+   "dnp": false,
+   "w": 6.1,
+   "l": 2.6,
+   "h": 2.6,
+   "courtyard_w": 7.38,
+   "courtyard_l": 3.66,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "0451010.MRL: '2410 package per the stock listing; dimensions page not read' (connectors.md slot 10.3): 6.1 x 2.6 from the size code, height assumed; courtyard 7.38 x 3.66 = KiCad footprint Fuse_Littelfuse-NANO2-451_453 (state/footprints.json)",
+   "size_flag": "size NOT FOUND",
+   "x": 3.69,
+   "y": 39.37,
+   "rot": 0,
+   "side": "top",
+   "why": "PV fuse first after the header: W end from J201 circuit 3, E end = PV_POS",
+   "role": "PV fuse 10 A, DC rating >= 65 V",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_CONN_P",
+     "x": 1.235,
+     "y": 39.37,
+     "w": 1.96,
+     "h": 3.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PV_POS",
+     "x": 6.145,
+     "y": 39.37,
+     "w": 1.96,
+     "h": 3.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Fuse:Fuse_Littelfuse-NANO2-451_453 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Fuse.pretty/Fuse_Littelfuse-NANO2-451_453.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D201",
+   "part": "5.0SMDJ54CA/TR13",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 9.8,
+   "courtyard_l": 6.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.93,
+   "y": 36.3,
+   "rot": 270,
+   "side": "top",
+   "why": "round 37 (placement-reasonableness audit): M6: turned 180 so the two PV_NEG pads of D201 / D204 face each other (one land) and PV_POS is at both ends of the column (was PV_POS 0.70 mm from PV_NEG)",
+   "role": "PV TVS, bidirectional 5 kW, 54 V stand-off",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 11.93,
+     "y": 39.7,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PV_NEG",
+     "x": 11.93,
+     "y": 32.9,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D204",
+   "part": "5.0SMDJ54CA/TR13",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 9.8,
+   "courtyard_l": 6.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.93,
+   "y": 26.3,
+   "rot": 90,
+   "side": "top",
+   "why": "second 5 kW TVS (D-053) beside D201, same turn, pads in line with D201's: equal PV_POS / PV_NEG copper to both (D-055 surge share)",
+   "role": "second PV TVS in parallel with D201, bidirectional 5 kW, 54 V stand-off, same part (D-055)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 11.93,
+     "y": 22.9,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PV_NEG",
+     "x": 11.93,
+     "y": 29.7,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "D206",
+   "part": "5.0SMDJ54A/TR13",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 9.8,
+   "courtyard_l": 6.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.93,
+   "y": 15.9,
+   "rot": 90,
+   "side": "top",
+   "why": "round 31 (D-062): common-mode TVS PV_POS to GND beside D201 / D204, its anode on the GND copper of the PV-side polymers and Q201's source",
+   "role": "PV_POS to GND clamp, unidirectional 5 kW TVS: cathode on PV_POS, anode on GND (D-062): hol",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 11.93,
+     "y": 12.5,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 11.93,
+     "y": 19.3,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "D207",
+   "part": "FSV12100V",
+   "kind": "TO277",
+   "dnp": false,
+   "w": 6.65,
+   "l": 4.75,
+   "h": 1.2,
+   "courtyard_w": 7.3,
+   "courtyard_l": 5.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "fsv12100v.md section 1: D 6.65 max, E 4.75 max, A 1.20 max; footprint 4.65 + 1.00 + 1.45 long (p.4); courtyard 7.30 x 5.30 = KiCad footprint TO-277A (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.23,
+   "y": 6.75,
+   "rot": 90,
+   "side": "top",
+   "why": "round 31 (D-070): negative-surge Schottky PV_POS (tab) to GND beside D206, same copper",
+   "role": "PV_POS to GND Schottky clamp for NEGATIVE common mode: anode GND, cathode PV_POS (D-071, c",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 12.27,
+     "y": 3.985,
+     "w": 1.4,
+     "h": 1.27,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 10.19,
+     "y": 3.985,
+     "w": 1.4,
+     "h": 1.27,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PV_POS",
+     "x": 11.23,
+     "y": 7.79,
+     "w": 4.8,
+     "h": 4.72,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:TO-277A (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/TO-277A.kicad_mod), turned 90",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "TP201",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.33,
+   "y": 13.11,
+   "rot": 0,
+   "side": "top",
+   "why": "test pad PV+ after the fuse, beside the fuse's PV_POS end (round 29: its place beside D201 is D204's)",
+   "role": "test point PV+ after fuse",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 7.33,
+     "y": 13.11,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP203",
+   "part": "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 7.3 A continuous, spacing for 87.1 V",
+   "kind": "TP2",
+   "dnp": false,
+   "w": 7.68,
+   "l": 2.6,
+   "h": 0.0,
+   "courtyard_w": 8.18,
+   "courtyard_l": 3.1,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "load pad pair: two plated holes at 5.08 mm, pad 2.6 mm (intent note of TP111 / TP1001 / TP1202, 30 Nov), NOT populated; courtyard = pads + 0.25 (a fitted terminal block would be 11.17 x 10.81)",
+   "size_flag": "size EST",
+   "x": 9.849,
+   "y": 1.55,
+   "rot": 0,
+   "side": "top",
+   "why": "landing pad pair PV_POS / GND (plated holes, NOT populated; STOP note in the netlist)",
+   "role": "STOP (critic 2026-12-02 C1): DO NOT LAND ANY CHARGER HERE until the owner has chosen the f",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 7.309,
+     "y": 1.55,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 12.389,
+     "y": 1.55,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    }
+   ],
+   "pad_source": "typed from load pad pair: two plated holes at 5.08 mm, 2.6 mm pads (intent note of TP111 / TP1001 / TP1202)",
+   "pad_flag": "EST"
+  }
+ ],
+ "decoupling": [],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "PV_CONN_P from J201 circuit 3",
+   "x": 0.0,
+   "y": 39.37,
+   "side_of_box": "W",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": "PV input 7.3 A"
+  },
+  {
+   "net": "PV_NEG from J201 circuit 1",
+   "x": 15.28,
+   "y": 29.7,
+   "side_of_box": "E",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": " [third round: port set on the box edge at the nearest PV_NEG pad, 1.7 mm inside; it was stated at (0.0, 33.2)]"
+  },
+  {
+   "net": "PV_POS to the charger (and the always-on solar leg)",
+   "x": 15.28,
+   "y": 39.7,
+   "side_of_box": "E",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": " [third round: port set on the box edge at the nearest PV_POS pad, 1.7 mm inside; it was stated at (15.3, 36.3)] [third round: port set on the box edge at the nearest PV_POS pad, 1.7 mm inside; it was stated at (15.3, 32.9)]"
+  },
+  {
+   "net": "GND",
+   "x": 15.28,
+   "y": 19.3,
+   "side_of_box": "E",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": " [third round: port set on the box edge at the nearest GND pad, 1.7 mm inside; it was stated at (15.3, 33.2)]"
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "PV nets up to 87 V clamp: 1.0 mm or more to any other net (D-054), no low-voltage part inside this box",
+   "x0": 0.0,
+   "y0": 0.0,
+   "x1": 15.28,
+   "y1": 41.2
+  }
+ ],
+ "bounding_box": {
+  "w": 15.28,
+  "h": 41.2,
+  "area_mm2": 629.5
+ },
+ "courtyard_area_sum_mm2": 294.3,
+ "max_height": {
+  "mm": 2.8,
+  "part": "D201",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "W side: both PV wires from conn_pv. E side: PV_POS and GND to the charger's W side.",
+  "Nothing at battery voltage or 3.3 V may sit inside or cross this box."
+ ],
+ "problems": [],
+ "notes": [
+  "Round 32 (V18): PV-clearance nudges of 0.5 mm or less and re-seats within 3 mm (scripts/build_modules_v8.py nudge_pass, not the retired auto-mover): TP203 0.52 mm (D207); TP203 0.52 mm (D207); TP203 0.26 mm (D207); TP203 0.05 mm (D207); TP202 0.07 mm (R201)",
+  "TP202 is PV_NEG, NOT ground (solar audit L5): silkscreen 'PV-, NOT GND' beside it; a scope ground clipped there shorts Q201 (BRINGUP note).",
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): defs/b02_b07_b13_b15.pv re-run by scripts/build_modules_v8.py with D204 (D-053) beside D201; TP201 moved beside the fuse.",
+  "No TI layout example applies; arrangement follows the power flow (19.1: PV connector -> PV protection -> charger); PV clearance 1.0 mm (D-054).",
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b02_pv_v8.json by scripts/build_modules_v8.py. Round 32c: the return parts moved to b02_pvret_v9 (D205 along Q201's axis); everything else where b02_pv_v8 had it.",
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b02_pv_v9.json by scripts/build_modules_v8.py. round 37 retable",
+  "Round 37 (round 37 (placement-reasonableness audit)): explicit table in scripts/build_modules_v8.py moved D201."
+ ],
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)",
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ }
+}

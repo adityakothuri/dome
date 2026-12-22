@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 B = json.loads((ROOT / "bom/bom.json").read_text())
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+from machine_paths import CHROME  # noqa: E402
 def check(u):
     if not u: return ""
     try:

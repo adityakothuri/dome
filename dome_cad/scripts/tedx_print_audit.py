@@ -28,7 +28,7 @@ STL = ROOT / "stl" / "print" / "tedx"
 OUT = ROOT / "reports" / "tedx" / "slice"
 PLATES = ROOT / "print_tedx_P1P"
 PRESETS = ROOT / "reports" / "tedx" / "slice" / "presets_generic"   # 12 Nov: Adi prints generic grey PETG, not Bambu PETG Basic (rev13 presets)
-ORCA = "/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer"
+from machine_paths import ORCA  # noqa: E402
 
 # print order (slow / risky first), preset, how it lies on the bed, and what to watch
 COUPONS = [

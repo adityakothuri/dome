@@ -4,7 +4,7 @@ import re, subprocess, sys
 from pathlib import Path
 import markdown
 ROOT = Path(__file__).resolve().parent.parent
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+from machine_paths import CHROME  # noqa: E402
 src = (ROOT / "Dome_Construction.md").read_text()
 missing = [m for m in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", src) if not (ROOT / m).exists()]
 if missing:

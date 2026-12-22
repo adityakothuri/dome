@@ -1,4 +1,6 @@
 import json, sys, urllib.request
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2].as_posix()   # the scripts sent to Fusion name dome_cad by its path on the Mac
 URL="http://127.0.0.1:27182/mcp"
 H={"Content-Type":"application/json","Accept":"application/json, text/event-stream"}
 def post(body, sid=None, timeout=300):
@@ -16,6 +18,7 @@ def session():
     except Exception: pass
     return sid
 def call(name,args,sid=None,timeout=600):
+    args=json.loads(json.dumps(args).replace("/Users/sandhyakothuri/dome/dome_cad",ROOT))
     sid=sid or session()
     r,_=post({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":name,"arguments":args}},sid,timeout)
     return r

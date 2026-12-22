@@ -1,5 +1,7 @@
 # Dome
 
+> **Continuing the work? Start at [`HANDOFF.md`](HANDOFF.md)** (22 Dec 2026). The rest of this page describes the November prototype.
+
 A solar-powered wildlife station that mounts on the back of a Starlink Mini dish. It has a Raspberry Pi 5 with
 an SSD and an AudioMoth, environmental sensors, three LiFePO4 battery packs and a custom power board. The
 prototype (Dome P1) is being built for a TEDx demo around 23 Nov 2026.

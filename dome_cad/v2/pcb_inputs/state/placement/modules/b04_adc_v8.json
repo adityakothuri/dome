@@ -1,0 +1,353 @@
+{
+ "module": "b04_adc_v8",
+ "block": "B04",
+ "title": "B4 ADS1115 for the two wing NTCs and the Starlink sense, with its bypass and the AIN filter capacitors",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B04_ports.yaml",
+  "B12_starlink.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "U465",
+   "part": "ADS1115IDGSR",
+   "kind": "VSSOP10",
+   "dnp": false,
+   "w": 3.1,
+   "l": 3.1,
+   "h": 1.1,
+   "courtyard_w": 6.26,
+   "courtyard_l": 3.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "ina228.md section 1: body 2.9-3.1 square, 1.1 max (p.45); land 4.4 row centres + 1.45 pads (p.46); courtyard 6.26 x 3.50 = KiCad footprint TSSOP-10_3x3mm_P0.5mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.97,
+   "y": 1.75,
+   "rot": 0,
+   "side": "top",
+   "why": "I2C ADC on bus A (ads1115.md: VSSOP-10, pins 1-5 W, 6-10 E)",
+   "role": "I2C ADC on bus A for the two wing-pack NTCs; AIN3 reads the 3.3 V rail so the readings are",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 2.82,
+     "y": 2.75,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": null,
+     "x": 2.82,
+     "y": 2.25,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "GND",
+     "x": 2.82,
+     "y": 1.75,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "P1_NTC_ADC",
+     "x": 2.82,
+     "y": 1.25,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "P2_NTC_ADC",
+     "x": 2.82,
+     "y": 0.75,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "SL_IMON",
+     "x": 7.12,
+     "y": 0.75,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "PI_3V3",
+     "x": 7.12,
+     "y": 1.25,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "PI_3V3",
+     "x": 7.12,
+     "y": 1.75,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "9",
+     "net": "I2C_A_SDA",
+     "x": 7.12,
+     "y": 2.25,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "10",
+     "net": "I2C_A_SCL",
+     "x": 7.12,
+     "y": 2.75,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_SO:TSSOP-10_3x3mm_P0.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_SO.pretty/TSSOP-10_3x3mm_P0.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C469",
+   "part": "CL05B104KO5NNNC",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.56,
+   "y": 2.59,
+   "rot": 90,
+   "side": "top",
+   "why": "VDD bypass at pin 8 (ads1115.md pin table, p.3)",
+   "role": "U465 VDD bypass (pin 8): datasheet 0.1 uF (ads1115.md pin table, p.3)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 8.56,
+     "y": 2.11,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 8.56,
+     "y": 3.07,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C409",
+   "part": "CL05B104KO5NNNC",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.38,
+   "y": 0.91,
+   "rot": 90,
+   "side": "top",
+   "why": "filter capacitor at AIN0 (pin 4)",
+   "role": "filter capacitor at U465 AIN0 (pin 4)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P1_NTC_ADC",
+     "x": 1.38,
+     "y": 0.43,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 1.38,
+     "y": 1.39,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C439",
+   "part": "CL05B104KO5NNNC",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 0.46,
+   "y": 0.91,
+   "rot": 90,
+   "side": "top",
+   "why": "filter capacitor at AIN1 (pin 5 is on the same side: short trace)",
+   "role": "filter capacitor at U465 AIN1 (pin 5)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "P2_NTC_ADC",
+     "x": 0.46,
+     "y": 0.43,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 0.46,
+     "y": 1.39,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1212",
+   "part": "0603WAF1301T5E",
+   "kind": "R0603#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 10.55,
+   "y": 1.75,
+   "rot": 0,
+   "side": "top",
+   "why": "SL_IMON to GND (D-052, 1.30 k): the IMON divider leg at AIN2",
+   "role": "SL_IMON divider bottom, ADC node to GND (D-056, critic 2026-12-04_overnight_3 M2): with R1",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_IMON",
+     "x": 9.725,
+     "y": 1.75,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 11.375,
+     "y": 1.75,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C469",
+   "ic": "U465",
+   "pin": "8 VDD",
+   "side": "E",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C409",
+   "ic": "U465",
+   "pin": "4 AIN0",
+   "side": "W",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "I2C_A, PI_3V3, P1_NTC_ADC / P2_NTC_ADC / SL_IMON",
+   "x": 4.51,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [],
+ "bounding_box": {
+  "w": 12.03,
+  "h": 3.5,
+  "area_mm2": 42.1
+ },
+ "courtyard_area_sum_mm2": 31.3,
+ "max_height": {
+  "mm": 1.1,
+  "part": "U465",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "Quiet: away from the switch nodes; on the I2C_A lane."
+ ],
+ "problems": [],
+ "notes": [
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): rebuilt from b04_adc.json by scripts/build_modules_v8.py. R1212 (D-052) at the E end beside AIN2."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

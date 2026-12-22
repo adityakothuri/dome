@@ -1,0 +1,822 @@
+{
+ "module": "b03_bar_v8",
+ "block": "B03",
+ "title": "B3 / B5 bank bar (D-044 / D-055): 12.7 A bank lane, shunt R501 + monitor U501, bus TVS D301, charge-current monitor U502 + C507; load exit = VBAT_SYS at the shunt",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B03_hub.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "R501",
+   "part": "CSS2H-2512R-1L00F",
+   "kind": "R2512#2",
+   "dnp": false,
+   "w": 6.5,
+   "l": 3.25,
+   "h": 0.78,
+   "courtyard_w": 7.5,
+   "courtyard_l": 3.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "css2h-2512r-1l00f.md section 1: 6.35 +/-0.15 x 3.05 +/-0.20, H max 0.78 (p.2); WSL2512 dimensions not extracted in shunt_wsl2512.md, same size code; courtyard 7.50 x 3.90 = KiCad footprint R_Shunt_Bourns_CSS2H-2512_Kelvin (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.675,
+   "y": 7.75,
+   "rot": 180,
+   "side": "top",
+   "why": "bank shunt lying across the W end of the bank lane: BAT_BANK pad E inside the lane = the bank node, VBAT_SYS pad W on the load exit lane (ina228.md section 9: Kelvin pair from the inner pad edges)",
+   "role": "bank current shunt",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 9.275,
+     "y": 7.75,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "VBAT_SYS",
+     "x": 4.075,
+     "y": 7.75,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 7.7,
+     "y": 7.75,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "VBAT_SYS",
+     "x": 5.65,
+     "y": 7.75,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin (kicad/dome-a-core/libs/dome-a-local.pretty/R_Shunt_Bourns_CSS2H-2512_Kelvin.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D301",
+   "part": "SMDJ16A",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 9.8,
+   "courtyard_l": 6.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
+   "size_flag": "",
+   "x": 24.0,
+   "y": 6.05,
+   "rot": 270,
+   "side": "top",
+   "why": "battery bus TVS upright across the bank lane's S edge, 9.0 mm from the E end (round 29: clear of post S3): cathode pad in the lane, ground pad below (D-029)",
+   "role": "battery bus TVS, unidirectional",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 24.0,
+     "y": 9.45,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.0,
+     "y": 2.65,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "U501",
+   "part": "INA237AIDGSR",
+   "kind": "VSSOP10",
+   "dnp": false,
+   "w": 3.1,
+   "l": 3.1,
+   "h": 1.1,
+   "courtyard_w": 6.26,
+   "courtyard_l": 3.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "ina228.md section 1: body 2.9-3.1 square, 1.1 max (p.45); land 4.4 row centres + 1.45 pads (p.46); courtyard 6.26 x 3.50 = KiCad footprint TSSOP-10_3x3mm_P0.5mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.13,
+   "y": 2.55,
+   "rot": 0,
+   "side": "top",
+   "why": "battery monitor under the shunt, sense pins 9 / 10 toward it (ina228.md section 9, Figure 10-1; INA237 same land, D-058)",
+   "role": "battery monitor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 0.98,
+     "y": 3.55,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 0.98,
+     "y": 3.05,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": null,
+     "x": 0.98,
+     "y": 2.55,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "I2C_A_SDA",
+     "x": 0.98,
+     "y": 2.05,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "I2C_A_SCL",
+     "x": 0.98,
+     "y": 1.55,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "PI_3V3",
+     "x": 5.28,
+     "y": 1.55,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "GND",
+     "x": 5.28,
+     "y": 2.05,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "BAT_BANK",
+     "x": 5.28,
+     "y": 2.55,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "9",
+     "net": "HUB_INN",
+     "x": 5.28,
+     "y": 3.05,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "10",
+     "net": "HUB_INP",
+     "x": 5.28,
+     "y": 3.55,
+     "w": 1.45,
+     "h": 0.3,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_SO:TSSOP-10_3x3mm_P0.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_SO.pretty/TSSOP-10_3x3mm_P0.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C502",
+   "part": "CL05B104KO5NNNC",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.72,
+   "y": 2.03,
+   "rot": 90,
+   "side": "top",
+   "why": "VS bypass AT pin 6, against the IC's E edge (ina228 layout item 2)",
+   "role": "U501 VS bypass",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 6.72,
+     "y": 1.55,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.72,
+     "y": 2.51,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C501",
+   "part": "CC0603KRX7R9BB104",
+   "kind": "C0603#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.91,
+   "y": 2.55,
+   "rot": 90,
+   "side": "top",
+   "why": "INA237 input filter beside the IC at pins 9 / 10, at the end of the Kelvin pair",
+   "role": "differential filter IN+ to IN-",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_INP",
+     "x": 7.91,
+     "y": 1.775,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_INN",
+     "x": 7.91,
+     "y": 3.325,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R502",
+   "part": "TNPW060310R0BEEA",
+   "kind": "R0603#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 9.37,
+   "y": 2.55,
+   "rot": 90,
+   "side": "top",
+   "why": "INA237 input filter beside the IC at pins 9 / 10, at the end of the Kelvin pair",
+   "role": "IN+ filter",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 9.37,
+     "y": 1.725,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_INP",
+     "x": 9.37,
+     "y": 3.375,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R503",
+   "part": "TNPW060310R0BEEA",
+   "kind": "R0603#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 10.83,
+   "y": 2.55,
+   "rot": 90,
+   "side": "top",
+   "why": "INA237 input filter beside the IC at pins 9 / 10, at the end of the Kelvin pair",
+   "role": "IN- filter",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VBAT_SYS",
+     "x": 10.83,
+     "y": 1.725,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_INN",
+     "x": 10.83,
+     "y": 3.375,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "U502",
+   "part": "PAC1954T-E/4MX",
+   "kind": "VQFN16",
+   "dnp": false,
+   "w": 3.0,
+   "l": 3.0,
+   "h": 1.0,
+   "courtyard_w": 4.2,
+   "courtyard_l": 4.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "PAC1954 VQFN-16 3 x 3 (pac1954.md section 1, p.84); courtyard 4.2 x 4.2 read from Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm",
+   "size_flag": "",
+   "x": 17.6,
+   "y": 2.1,
+   "rot": 0,
+   "side": "top",
+   "why": "D-044 charge-current monitor PAC1954 in the monitor row: its four SENSE pairs run on inner 2 under the bank lane to the four shunts in the cells (critic overnight_5 M1)",
+   "role": "charge-current monitor of the four pack charge paths (A1, A2, dock R, dock L), 4 channels,",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 16.138,
+     "y": 2.85,
+     "w": 0.775,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_3V3",
+     "x": 16.138,
+     "y": 2.35,
+     "w": 0.775,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "GND",
+     "x": 16.138,
+     "y": 1.85,
+     "w": 0.775,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "I2C_A_SCL",
+     "x": 16.138,
+     "y": 1.35,
+     "w": 0.775,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "I2C_A_SDA",
+     "x": 16.85,
+     "y": 0.638,
+     "w": 0.25,
+     "h": 0.775,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "GND",
+     "x": 17.35,
+     "y": 0.638,
+     "w": 0.25,
+     "h": 0.775,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "P1_CHG_IN",
+     "x": 17.85,
+     "y": 0.638,
+     "w": 0.25,
+     "h": 0.775,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "CHG_BUS",
+     "x": 18.35,
+     "y": 0.638,
+     "w": 0.25,
+     "h": 0.775,
+     "th": false
+    },
+    {
+     "n": "9",
+     "net": "P2_CHG_IN",
+     "x": 19.062,
+     "y": 1.35,
+     "w": 0.775,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "10",
+     "net": "CHG_BUS",
+     "x": 19.062,
+     "y": 1.85,
+     "w": 0.775,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "11",
+     "net": "CHG_BUS",
+     "x": 19.062,
+     "y": 2.35,
+     "w": 0.775,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "12",
+     "net": "A1_CHG_IN",
+     "x": 19.062,
+     "y": 2.85,
+     "w": 0.775,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "13",
+     "net": "CHG_BUS",
+     "x": 18.35,
+     "y": 3.562,
+     "w": 0.25,
+     "h": 0.775,
+     "th": false
+    },
+    {
+     "n": "14",
+     "net": "A2_CHG_IN",
+     "x": 17.85,
+     "y": 3.562,
+     "w": 0.25,
+     "h": 0.775,
+     "th": false
+    },
+    {
+     "n": "15",
+     "net": "GND",
+     "x": 17.35,
+     "y": 3.562,
+     "w": 0.25,
+     "h": 0.775,
+     "th": false
+    },
+    {
+     "n": "16",
+     "net": "PI_3V3",
+     "x": 16.85,
+     "y": 3.562,
+     "w": 0.25,
+     "h": 0.775,
+     "th": false
+    },
+    {
+     "n": "17",
+     "net": "GND",
+     "x": 17.6,
+     "y": 2.1,
+     "w": 1.1,
+     "h": 1.1,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_DFN_QFN.pretty/VQFN-16-1EP_3x3mm_P0.5mm_EP1.1x1.1mm.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "C507",
+   "part": "CL05B104KO5NNNC",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.59,
+   "y": 2.35,
+   "rot": 180,
+   "side": "top",
+   "why": "U502 VDD bypass at pin 2 (pac1954.md p.18: 100 nF near the IC)",
+   "role": "U502 VDD bypass (pin 2): 'bypass with 100 nF ceramic capacitor to ground near the IC' (pac",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 15.07,
+     "y": 2.35,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 14.11,
+     "y": 2.35,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP305",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 28.65,
+   "y": 2.55,
+   "rot": 0,
+   "side": "top",
+   "why": "ground test pad beside the monitor (ground truth 16.3)",
+   "role": "ground post for a scope or meter",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 28.65,
+     "y": 2.55,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP302",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 15.537,
+   "y": 7.75,
+   "rot": 0,
+   "side": "top",
+   "why": "BAT_BANK test pad on the bank lane copper (ground truth 16.3)",
+   "role": "test point BAT_BANK",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 15.537,
+     "y": 7.75,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP501",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.25,
+   "y": 5.7,
+   "rot": 0,
+   "side": "top",
+   "why": "VBAT_SYS test pad on the load exit lane copper, below the shunt's system pad (ground truth 16.3)",
+   "role": "test point VBAT_SYS",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VBAT_SYS",
+     "x": 1.25,
+     "y": 5.7,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C502",
+   "ic": "U501",
+   "pin": "6 VS",
+   "side": "E",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C507",
+   "ic": "U502",
+   "pin": "2 VDD",
+   "side": "W",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "BAT_BANK (bank lane; the cells' Dd drains land on it from N, the dock feeds reach its ends)",
+   "x": 24.0,
+   "y": 11.05,
+   "side_of_box": "N",
+   "current_A": 12.7,
+   "min_copper_mm": 6.6,
+   "note": "BAT_BANK 12.7 A: 6.6 mm, the declared lane 'bank' [third round: port set on the box edge at the nearest BAT_BANK pad, 0.4 mm inside; it was stated at (19.9, 11.1)]"
+  },
+  {
+   "net": "VBAT_SYS (load exit; also the fallback level B landing from JP104)",
+   "x": 4.08,
+   "y": 11.05,
+   "side_of_box": "N",
+   "current_A": 12.7,
+   "min_copper_mm": 6.6,
+   "note": "VBAT_SYS 12.7 A: the declared lane 'vload' at the W end [third round: port set on the box edge at the nearest VBAT_SYS pad, 1.6 mm inside; it was stated at (3.3, 11.1)]"
+  },
+  {
+   "net": "GND (star point at the hub)",
+   "x": 24.0,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": 15,
+   "min_copper_mm": 8.3,
+   "note": ""
+  },
+  {
+   "net": "I2C_A, PI_3V3 (U501, U502)",
+   "x": 3.13,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  },
+  {
+   "net": "SENSE1..4 +/- of U502 (four Kelvin pairs from the cell shunts, inner 2)",
+   "x": 17.6,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "LANE name=bank net=BAT_BANK amps=12.7 layer=top dir=x node=R501 :: bank bar: 6.6 mm of top copper for 12.7 A on one layer, from the shunt's bank pad to the E edge; the cells' Dd drains land on it, the dock feeds reach its ends",
+   "x0": 6.75,
+   "y0": 4.45,
+   "x1": 33.0,
+   "y1": 11.05
+  },
+  {
+   "what": "LANE name=vload net=VBAT_SYS amps=12.7 layer=top dir=y node=R501 :: load exit (VBAT_SYS, D-033): 6.6 mm of top copper from the shunt's system pad straight to the N edge",
+   "x0": 0.0,
+   "y0": 4.45,
+   "x1": 6.6,
+   "y1": 11.05
+  }
+ ],
+ "bounding_box": {
+  "w": 33.0,
+  "h": 11.05,
+  "area_mm2": 364.6
+ },
+ "courtyard_area_sum_mm2": 169.5,
+ "max_height": {
+  "mm": 2.8,
+  "part": "D301",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [],
+ "problems": [],
+ "notes": [
+  "Round 29 (netlist D-046..D-060 (HEAD ef9746b)): C503 .. C506 removed (D-055); U502 PAC1954 + C507 added (D-044) in a 4.40 mm monitor row; D301 9.0 mm from the E end.",
+  "ina228.md section 9 (p.39), Figure 10-1: Kelvin connection from the inner pad edges of R501 straight to pins 10 / 9 through R502 / R503 + C501; VS bypass at pin 6."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}
