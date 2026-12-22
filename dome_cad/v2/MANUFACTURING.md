@@ -1,5 +1,7 @@
 # Dome v2 kit: how to make it
 
+> **13 Dec 2026, refinement rounds 1 to 4: `refine/` overrides this file where they differ.** Assembly: `refine/ASSEMBLY.md`. Hardware: `refine/BOM.md`. Changes: `refine/ROUND_1.md` to `ROUND_4.md`, `refine/FINAL_REVIEW.md`. In short: the wing catch, clip and spring are gone (one captive M3 x 10 lock screw per wing into an insert in a lug on A); the lid drops into a 1.0 mm fence with 0.5 clearance and bottoms on printed 0.6 stops; the gasket is a 1.6 mm adhesive-backed sponge band stuck to the lid; tether holes 4.0; back-edge chamfers 0.5; lid countersinks 6.9 x 90 degrees, 1.75 deep (no deeper than 1.8); XY shrinkage compensation is mandatory and two calibration coupons are printed before the A base.
+
 Status 6 Dec 2026: wings and side covers now slide and click onto two steel shoulder screws a side (`scripts/wing_mount.py`), the dock meets face-on along the slide; no screw to fit. Rebuilt 5 Dec to board V19 (outline V10, band depth 89.75, 8 posts with brass standoffs at S20 / S13, 6 supports; `state/BOARD_V19_REPLY.md`). Source: `scripts/kit.py --V --layout=~/dome-a-pcb/state/placement/layout_V19_D89.75.json` (94 of 94 checks), parts in `out/step/kitV/`, Fusion assembly built by `scripts/fusion/kit_assembly_in_fusion.py`.
 Everything here is from CAD and datasheets. Nothing has been printed, assembled, soaked or run hot. Items marked CHECK are not confirmed.
 
@@ -9,15 +11,14 @@ Everything here is from CAD and datasheets. Nothing has been printed, assembled,
 | --- | --- | --- | --- | --- | --- |
 | A base | 1 | 232 x 234 x 47 (243 wide over the four shoulder-screw pads; prints centred on the P1P bed) | print | ASA (field) / PETG (fit prototype) | light grey |
 | A lid | 1 | 232 x 234 x 2, four machined 6061 heat blocks bonded under it (two stepped FET blocks, L101 and L1001 pedestals, from the board layout) with gap pads (Bergquist TGP 3000ULM: 1.0 / 2.0 / 1.5 mm sheet; dielectric rating CHECK), two tether ears on the top corners | laser cut sheet; then 1 mm x 45 degree chamfer on the back edge all round (the bottom edge's chamfer is what sits under the base's lip), countersink 6 holes, deburr | aluminium 5052-H32, 2.0 mm | black anodised |
-| A gasket | 1 | lid outline, 1.0 thick squeezed to 0.6 | die or knife cut | closed-cell silicone sponge (NOT solid sheet: the lid's fixings were checked for a sponge's 0.2 N per mm) | any |
+| A gasket | 1 | stock self-adhesive foam tape 2 x 1 mm round the lid's edge, cut and butted at the 10 stops, squeezed to 0.6 (round 6) | scissors | closed-cell EVA or neoprene foam (not solid rubber) | any |
 | Latch plate | 1 | 160 x 227 x 4.2 | print | ASA (PA12 better: its latch arms flex) | any, hidden |
 | Wing base | 2 (L, R mirror) | 84 x 154 x 70 | print | ASA | light grey |
 | Wing lid | 2 | 73 x 147 x 1.6 | print | ASA | light grey |
 | Kickstand | 1 | 205 x 230 x 10 | print, lid-side face down (logo up) | ASA | light grey or black |
 | Side cover (A used alone) | 2 (L, R mirror) | 24 x 154 x 60, 75 cm3, with a strap bar; hangs on the same shoulder screws as a wing | print dish side down, as the wing | ASA | as A base |
-| Wing catch | 4 (one per wing and side cover; the same part both sides) | small slider | print on its side | ASA | any |
-| Catch clip | 4 | 9 x 20 x 2 plate | print flat | ASA | any |
-| Dock pod | 2 (L, R mirror) | 13 x 25 x 44, the dock's spring half potted in it; screwed onto A's side wall from inside | print on its flange face | ASA | as A base |
+| Calibration coupons | 2 (`coupon_lid_ring`, `coupon_board_posts`) | 250 x 233 x 10 ring with ties; 209 x 144 x 7 posts on a web | print first, dish side down, same settings as the A base | as the A base | any |
+| Dock pod | 2 (L `dock_pod.stl`, R `dock_pod_R.stl`; not interchangeable) | 13 x 25 x 44, the dock's spring half potted in it; screwed onto A's side wall from inside | print on its flange face | ASA | as A base |
 | Desiccant clips | 2 | small | print, bond to the lid | ASA | any |
 
 All printed parts fit a 256 mm bed. About 1.1 kg of filament if printed solid; less with infill.
@@ -45,7 +46,7 @@ All printed parts fit a 256 mm bed. About 1.1 kg of filament if printed solid; l
 | --- | --- |
 | A lid | 0.6 mm flat gasket on the wall top and boss tops; M3 countersunk screws with thread sealant or sealing washers |
 | Wing lid | bead of MS polymer on the rim plus two M3 screws |
-| Wing to A | 1.6 mm EPDM foam ring round the dock target, squeezed to 1.2 between the lug's face and the wing |
+| Wing to A | 1.6 mm extra-soft silicone sponge ring (10 kPa or less at 25 %) round the dock target, squeezed to 1.2 between the lug's face and the wing (round 5: EPDM was too stiff for the magnets) |
 | Side cover to A (A alone) | none needed: the cover's pocket closes over the dock pod |
 | Dock pod to A | a bead of RTV silicone round the lead window, pod screwed down while it is wet |
 | Starlink DC and Ethernet leads | two flanged push-in grommets in 7.8 mm round holes in the plug tunnel walls, plus a bead of RTV. The cables are threaded first and their inside plugs fitted after (an RJ45 will not pass). DC lead: one jacketed 2-core cable, 5 mm. Grommet part number: OPEN |

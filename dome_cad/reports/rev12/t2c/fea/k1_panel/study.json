@@ -1,0 +1,54 @@
+{
+ "parts": {
+  "panel": {
+   "material": {
+    "name": "ASA PolyLite (yield across layers)",
+    "E_MPa": 2379,
+    "nu": 0.35,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.07e-09
+   }
+  },
+  "leaf_r": {
+   "material": {
+    "name": "A2 stainless / zinc steel leaf",
+    "E_MPa": 193000,
+    "nu": 0.29,
+    "yield_MPa": 210,
+    "density_t_per_mm3": 7.9e-09
+   }
+  },
+  "leaf_l": {
+   "material": {
+    "name": "A2 stainless / zinc steel leaf",
+    "E_MPa": 193000,
+    "nu": 0.29,
+    "yield_MPa": 210,
+    "density_t_per_mm3": 7.9e-09
+   }
+  }
+ },
+ "fixtures": [
+  {
+   "faces": [
+    "leaf_r/face 5",
+    "leaf_l/face 5"
+   ],
+   "type": "fixed"
+  }
+ ],
+ "loads": [
+  {
+   "faces": [
+    "panel/face 4"
+   ],
+   "type": "force",
+   "vector_N": [
+    10.0,
+    20.28,
+    50.0
+   ]
+  }
+ ],
+ "margin": 2
+}

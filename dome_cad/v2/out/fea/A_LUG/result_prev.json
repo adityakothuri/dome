@@ -1,0 +1,198 @@
+{
+ "ok": false,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/A_LUG_pad.step",
+ "findings": [
+  {
+   "severity": "error",
+   "code": "yields",
+   "message": "The A_LUG_pad yields: peak stress 256 MPa is above the 32 MPa yield strength of ASA (yield across layers)",
+   "location": "Open CASCADE STEP translator 7.9 1/face 11",
+   "hint": "safety factor 0.1"
+  }
+ ],
+ "summary": "solved Open CASCADE STEP translator 7.9 1 of A_LUG_pad.step: peak 256.1834 MPa, safety factor 0.124",
+ "measurements": {
+  "max_von_mises_MPa": 256.1834,
+  "max_von_mises_gauss_MPa": 220.4344,
+  "max_von_mises_at_mm": [
+   122.8,
+   -180.0,
+   -42.46
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 0.216584,
+  "max_displacement_at_mm": [
+   124.8,
+   -180.0,
+   -53.46
+  ],
+  "applied_force_N": [
+   0.0,
+   -170.0,
+   0.0
+  ],
+  "reaction_force_N": [
+   0.0,
+   170.0,
+   -0.0
+  ],
+  "deformation_scale": 15.0,
+  "safety_factor": 0.124,
+  "checks": [
+   {
+    "kind": "stress",
+    "label": "Strength",
+    "value": 256.1834,
+    "limit": 32.0,
+    "unit": "MPa",
+    "ratio": 8.064516,
+    "close_at": 0.5,
+    "margin": 2.0,
+    "status": "fails",
+    "where": {
+     "ref": "Open CASCADE STEP translator 7.9 1/face 11",
+     "at": [
+      122.8,
+      -180.0,
+      -42.46
+     ]
+    }
+   }
+  ],
+  "mesh": {
+   "elements": 18906,
+   "straightened": 0,
+   "nodes": 32831,
+   "dofs": 98493,
+   "size_mm": 1.6219,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 1.184,
+   "solve_s": 6.034,
+   "stress_s": 0.013
+  },
+  "study": {
+   "material": {
+    "name": "ASA (yield across layers)",
+    "E_MPa": 2379,
+    "nu": 0.35,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.07e-09
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 4",
+      "Open CASCADE STEP translator 7.9 1/face 5"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 36"
+     ],
+     "type": "force",
+     "vector_N": [
+      0,
+      -170.0,
+      0
+     ]
+    }
+   ],
+   "margin": 2,
+   "mesh": {
+    "size_mm": 2.0,
+    "refine": [
+     {
+      "center_mm": [
+       120.3,
+       -185.0,
+       -48.46
+      ],
+      "radius_mm": 6,
+      "size_mm": 0.7
+     }
+    ]
+   }
+  },
+  "material": {
+   "name": "ASA (yield across layers)",
+   "E_MPa": 2379.0,
+   "nu": 0.35,
+   "yield_MPa": 32.0,
+   "density_t_per_mm3": 1.07e-09,
+   "source": "study"
+  },
+  "fixtures": [
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 4",
+     "Open CASCADE STEP translator 7.9 1/face 5"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     0.0,
+     170.0,
+     -0.0
+    ]
+   }
+  ],
+  "connections": [],
+  "overlaps": [],
+  "refined": {
+   "from_size_mm": 2.0,
+   "from_max_von_mises_MPa": 240.5614,
+   "size_mm": 1.6219,
+   "max_von_mises_MPa": 256.1834
+  },
+  "named_faces": {
+   "Open CASCADE STEP translator 7.9 1/face 4": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 4",
+    "ordinal": 4,
+    "area": 142.86610612323,
+    "center": [
+     113.32145127885347,
+     -157.0,
+     -29.379861029400388
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 5": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 5",
+    "ordinal": 5,
+    "area": 247.4467133293433,
+    "center": [
+     100.00000000000001,
+     -188.067802671297,
+     -27.996154188832072
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 36": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 36",
+    "ordinal": 36,
+    "area": 81.68140899332386,
+    "center": [
+     120.3,
+     -184.75,
+     -48.45999999999974
+    ]
+   }
+  }
+ },
+ "occurrence": "Open CASCADE STEP translator 7.9 1",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/A_LUG/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/A_LUG/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/A_LUG/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/A_LUG/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/A_LUG/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

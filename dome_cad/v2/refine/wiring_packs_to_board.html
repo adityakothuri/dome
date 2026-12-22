@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dome pack wiring</title>
+<meta name="claude:search" content="Wiring diagram for the Dome v2 flat kit: how each of the four battery packs reaches the main board. Shows a wing pack through its fuse, the magnetic dock connector and the dock pod into the board sockets, and the two packs inside box A. Includes the six-cup wire order for the dock connector and a table of every plug and socket.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one column, 1120px drawing that scrolls sideways on a phone; drawing first, tables after */
+  --bg: #f4f5f3; --panel: #ffffff; --ink: #1c2321; --muted: #5d6865; --line: #c9cfcc;
+  --plus: #c8321e; --minus: #1c2321; --ntc: #b07a00; --accent: #1f6f5c;
+  --display: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #151918; --panel: #1d2221; --ink: #e6ebe8; --muted: #9aa5a1; --line: #3a4340; --plus: #ff6b55; --minus: #e6ebe8; --ntc: #e0a82e; --accent: #5cc4aa; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #151918; --panel: #1d2221; --ink: #e6ebe8; --muted: #9aa5a1; --line: #3a4340; --plus: #ff6b55; --minus: #e6ebe8; --ntc: #e0a82e; --accent: #5cc4aa; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--display); font-size: 16px; line-height: 1.5; }
+main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: 28px; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 18px; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.status { border-left: 4px solid var(--ntc); background: var(--panel); padding: 10px 14px; max-width: 80ch; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
+.scroll { overflow-x: auto; }
+svg { display: block; min-width: 900px; width: 100%; height: auto; color: var(--ink); font-family: var(--display); }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; max-width: 80ch; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; color: var(--muted); }
+.key span::before { content: ""; display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--c); vertical-align: middle; margin-right: 7px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; }
+code { font-family: var(--mono); font-size: 0.92em; }
+.cups { display: grid; grid-template-columns: repeat(6, minmax(70px, 1fr)); gap: 8px; max-width: 620px; }
+.cup { border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 4px; padding: 8px 10px; background: var(--panel); font-size: 14px; }
+.cup b { display: block; font-family: var(--mono); font-weight: 500; color: var(--muted); font-size: 12px; }
+ol { margin: 0; padding-left: 22px; max-width: 72ch; }
+li { margin: 4px 0; }
+.tw { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>How the four packs reach the main board</h1>
+    <p class="lede">Dome v2 flat kit, 16 Dec 2026. Two packs sit inside box A and plug straight into the board. One pack sits in each wing and reaches the board through the magnetic dock on A's side wall.</p>
+    <p class="status">Drawn from the CAD and the board's harness sheet. Nothing here has been built or powered yet.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1120 640" role="img" aria-label="A wing pack feeds through a 10 amp fuse into the six cups of the dock target. The target meets the spring half in the dock pod on A's wall. Leads pass through a window in the wall to a Mini-Fit plug in socket J431 and a small plug in socket J432 on the main board. A's own two packs plug into J301 and J321. Every pack reaches the battery bus through its own board fuse.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <!-- regions -->
+      <rect x="16" y="44" width="318" height="250" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="26" y="64" font-size="13" font-weight="600">LEFT WING</text>
+      <rect x="464" y="24" width="640" height="600" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="476" y="44" font-size="13" font-weight="600">BOX A</text>
+      <!-- A's side wall with the lead window -->
+      <rect x="452" y="24" width="12" height="122" fill="currentColor" opacity="0.55"/>
+      <rect x="452" y="198" width="12" height="426" fill="currentColor" opacity="0.55"/>
+      <text x="444" y="420" font-size="11" text-anchor="end">A's side wall</text>
+      <text x="472" y="124" font-size="11">through the window in the wall</text>
+      <!-- wing pack -->
+      <rect x="36" y="96" width="134" height="150" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="103" y="150" font-size="13" text-anchor="middle" font-weight="600">Wing pack</text>
+      <text x="103" y="168" font-size="12" text-anchor="middle">4S LiFePO4</text>
+      <text x="103" y="184" font-size="12" text-anchor="middle">12.8 V, 84 Wh</text>
+      <circle cx="158" cy="170" r="6" fill="var(--ntc)"/>
+      <text x="150" y="205" font-size="11" text-anchor="end">temperature bead</text>
+      <text x="150" y="218" font-size="11" text-anchor="end">taped to the pack</text>
+      <!-- fuse -->
+      <rect x="192" y="109" width="50" height="18" rx="3" fill="var(--panel)" stroke="var(--plus)" stroke-width="2"/>
+      <text x="217" y="100" font-size="11" text-anchor="middle">10 A fuse</text>
+      <!-- wing wires -->
+      <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M170 118 H192 M242 118 H262 M262 105 V131 M262 105 H286 M262 131 H286" stroke="var(--plus)"/>
+        <path d="M164 170 H262 M262 157 V183 M262 157 H286 M262 183 H286" stroke="var(--ntc)" stroke-width="2"/>
+        <path d="M170 222 H262 M262 209 V235 M262 209 H286 M262 235 H286" stroke="var(--minus)"/>
+      </g>
+      <!-- target -->
+      <rect x="286" y="92" width="28" height="156" rx="3" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="296" y="266" font-size="12" text-anchor="middle" font-weight="600">Target</text>
+      <!-- spring half in pod -->
+      <rect x="344" y="72" width="108" height="196" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="398" y="64" font-size="12" text-anchor="middle" font-weight="600">Dock pod on A</text>
+      <text x="412" y="286" font-size="11" text-anchor="middle">sealed in silicone</text>
+      <rect x="352" y="92" width="28" height="156" rx="3" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="372" y="266" font-size="12" text-anchor="middle" font-weight="600">Spring half</text>
+      <!-- contacts across the gap -->
+      <g stroke-width="2">
+        <line x1="314" y1="105" x2="352" y2="105" stroke="var(--plus)"/><line x1="314" y1="131" x2="352" y2="131" stroke="var(--plus)"/>
+        <line x1="314" y1="157" x2="352" y2="157" stroke="var(--ntc)"/><line x1="314" y1="183" x2="352" y2="183" stroke="var(--ntc)"/>
+        <line x1="314" y1="209" x2="352" y2="209" stroke="var(--minus)"/><line x1="314" y1="235" x2="352" y2="235" stroke="var(--minus)"/>
+      </g>
+      <g font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">
+        <text x="300" y="109">1</text><text x="300" y="135">2</text><text x="300" y="161">3</text><text x="300" y="187">4</text><text x="300" y="213">5</text><text x="300" y="239">6</text>
+        <text x="366" y="109">1</text><text x="366" y="135">2</text><text x="366" y="161">3</text><text x="366" y="187">4</text><text x="366" y="213">5</text><text x="366" y="239">6</text>
+      </g>
+      <line x1="333" y1="40" x2="333" y2="300" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+      <text x="333" y="34" font-size="11" text-anchor="middle">six spring pins touch here when the wing slides home</text>
+      <!-- pod leads through the window -->
+      <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M380 105 H396 M380 131 H396 M396 105 V131 M396 118 H424 V156 H620" stroke="var(--plus)"/>
+        <path d="M380 157 H396 M380 183 H396 M396 157 V183 M396 172 H500 V236 H630" stroke="var(--ntc)" stroke-width="2"/>
+        <path d="M380 209 H396 M380 235 H396 M396 209 V235 M396 222 H436 V188 H492 M508 188 H600 V170 H620" stroke="var(--minus)"/>
+      </g>
+      <text x="540" y="148" font-size="11" text-anchor="middle">16 AWG red</text>
+      <text x="556" y="204" font-size="11" text-anchor="middle">16 AWG black</text>
+      <text x="566" y="254" font-size="11" text-anchor="middle">2 thin wires</text>
+      <!-- plugs -->
+      <rect x="620" y="144" width="74" height="38" rx="3" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="657" y="160" font-size="11" text-anchor="middle">Mini-Fit 2-way</text>
+      <text x="657" y="174" font-size="10" text-anchor="middle">2 = +   1 = &#8722;</text>
+      <rect x="630" y="224" width="64" height="24" rx="3" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="662" y="240" font-size="11" text-anchor="middle">GH 2-way</text>
+      <!-- board -->
+      <rect x="730" y="76" width="356" height="330" rx="4" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      <text x="1076" y="96" font-size="13" text-anchor="end" font-weight="600" fill="var(--accent)">MAIN BOARD</text>
+      <!-- sockets left edge -->
+      <g font-size="11" font-family="IBM Plex Mono, monospace">
+        <rect x="716" y="144" width="30" height="38" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/><text x="752" y="140">J431</text>
+        <rect x="716" y="224" width="30" height="24" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/><text x="752" y="220">J432</text>
+        <rect x="716" y="290" width="30" height="38" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/><text x="752" y="286">J401</text>
+        <rect x="716" y="346" width="30" height="24" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/><text x="752" y="342">J402</text>
+      </g>
+      <line x1="694" y1="163" x2="716" y2="163" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="694" y1="236" x2="716" y2="236" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="478" y1="309" x2="716" y2="309" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+      <line x1="478" y1="358" x2="716" y2="358" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+      <text x="478" y="298" font-size="11">right wing: the same pod and leads</text>
+      <!-- board fuses and bus -->
+      <g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle">
+        <rect x="800" y="154" width="52" height="18" rx="3" fill="var(--panel)" stroke="var(--plus)" stroke-width="2"/><text x="826" y="167">F431</text>
+        <rect x="800" y="300" width="52" height="18" rx="3" fill="var(--panel)" stroke="var(--plus)" stroke-width="2"/><text x="826" y="313">F401</text>
+        <rect x="791" y="352" width="18" height="28" rx="3" fill="var(--panel)" stroke="var(--plus)" stroke-width="2"/><text x="832" y="371">F301</text>
+        <rect x="921" y="352" width="18" height="28" rx="3" fill="var(--panel)" stroke="var(--plus)" stroke-width="2"/><text x="962" y="371">F321</text>
+      </g>
+      <g fill="none" stroke="var(--plus)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M746 163 H800 M852 163 H1040"/>
+        <path d="M746 309 H800 M852 309 H1040"/>
+        <path d="M800 394 V380 M800 352 V330 H1040"/>
+        <path d="M930 394 V380 M930 352 V342 H1040"/>
+        <path d="M1040 120 V346" stroke-width="6"/>
+      </g>
+      <text x="1050" y="140" font-size="11">battery</text><text x="1050" y="154" font-size="11">bus</text>
+      <path d="M746 236 H790 M746 358 H778" stroke="var(--ntc)" stroke-width="2" fill="none"/>
+      <text x="796" y="240" font-size="11">pack temperature</text>
+      <!-- sockets bottom edge -->
+      <g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle">
+        <rect x="781" y="394" width="38" height="24" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/><text x="766" y="434">J301</text>
+        <rect x="838" y="398" width="24" height="20" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/><text x="872" y="434">J101</text>
+        <rect x="911" y="394" width="38" height="24" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/><text x="898" y="434">J321</text>
+        <rect x="968" y="398" width="24" height="20" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/><text x="1002" y="434">J102</text>
+      </g>
+      <!-- A packs -->
+      <rect x="730" y="500" width="150" height="92" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="798" y="548" font-size="13" text-anchor="middle" font-weight="600">Pack A1</text>
+      <text x="798" y="566" font-size="12" text-anchor="middle">12.8 V, 57.6 Wh</text>
+      <rect x="895" y="500" width="150" height="92" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="963" y="548" font-size="13" text-anchor="middle" font-weight="600">Pack A2</text>
+      <text x="963" y="566" font-size="12" text-anchor="middle">12.8 V, 57.6 Wh</text>
+      <circle cx="850" cy="514" r="6" fill="var(--ntc)"/><circle cx="980" cy="514" r="6" fill="var(--ntc)"/>
+      <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M793 500 V420" stroke="var(--plus)"/><path d="M807 500 V420" stroke="var(--minus)"/>
+        <path d="M923 500 V420" stroke="var(--plus)"/><path d="M937 500 V420" stroke="var(--minus)"/>
+        <path d="M850 508 V420" stroke="var(--ntc)" stroke-width="2"/><path d="M980 508 V420" stroke="var(--ntc)" stroke-width="2"/>
+      </g>
+      <text x="716" y="470" font-size="11" text-anchor="end">the packs' own leads,</text>
+      <text x="716" y="484" font-size="11" text-anchor="end">Mini-Fit 4-way: 3 = +, 1 = &#8722;</text>
+    </svg>
+    </div>
+    <div class="key" style="margin-top:12px">
+      <span style="--c:var(--plus)">pack plus</span>
+      <span style="--c:var(--minus)">pack minus</span>
+      <span style="--c:var(--ntc)">temperature sensor pair</span>
+    </div>
+    <figcaption>Each wing pack passes two fuses on its way to the bus: 10 A at the pack and F431 or F401 on the board. The magnetic connector only carries current. The wing's weight hangs on two steel shoulder screws and four magnet pairs.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Wire order on the dock connector</h2>
+    <p style="margin-bottom:12px">Six solder cups in a row. Count from the end nearest the lid. The order is the same on all four connector halves.</p>
+    <div class="cups">
+      <div class="cup" style="--c:var(--plus)"><b>cup 1</b>red +</div>
+      <div class="cup" style="--c:var(--plus)"><b>cup 2</b>red +</div>
+      <div class="cup" style="--c:var(--ntc)"><b>cup 3</b>sensor</div>
+      <div class="cup" style="--c:var(--ntc)"><b>cup 4</b>sensor</div>
+      <div class="cup" style="--c:var(--minus)"><b>cup 5</b>black &#8722;</div>
+      <div class="cup" style="--c:var(--minus)"><b>cup 6</b>black &#8722;</div>
+    </div>
+    <p style="margin-top:12px">Red and black never sit side by side, so a solder blob between neighbours cannot short a pack. Each 16 AWG lead has its strands split in two, one half in each cup of its pair.</p>
+  </section>
+
+  <section>
+    <h2>Every plug between a pack and the board</h2>
+    <div class="tw">
+    <table>
+      <thead><tr><th>From</th><th>Board socket</th><th>Plug</th><th>Wire</th><th>Which cavity</th><th>Board fuse</th></tr></thead>
+      <tbody>
+        <tr><td>Pack A1</td><td><code>J301</code></td><td>Mini-Fit Jr 4-way, 39-01-2040</td><td>the pack's own 18 / 20 AWG</td><td>3 plus, 1 minus</td><td><code>F301</code></td></tr>
+        <tr><td>Pack A2</td><td><code>J321</code></td><td>Mini-Fit Jr 4-way, 39-01-2040</td><td>the pack's own 18 / 20 AWG</td><td>3 plus, 1 minus</td><td><code>F321</code></td></tr>
+        <tr><td>Left wing dock</td><td><code>J431</code></td><td>Mini-Fit Jr 2-way, 39-01-2020</td><td>16 AWG red and black</td><td>2 plus, 1 minus</td><td><code>F431</code></td></tr>
+        <tr><td>Right wing dock</td><td><code>J401</code></td><td>Mini-Fit Jr 2-way, 39-01-2020</td><td>16 AWG red and black</td><td>2 plus, 1 minus</td><td><code>F401</code></td></tr>
+        <tr><td>A1 sensor</td><td><code>J101</code></td><td>JST GH 2-way</td><td>28 AWG pair</td><td>either way</td><td></td></tr>
+        <tr><td>A2 sensor</td><td><code>J102</code></td><td>JST GH 2-way</td><td>28 AWG pair</td><td>either way</td><td></td></tr>
+        <tr><td>Left wing sensor</td><td><code>J432</code></td><td>JST GH 2-way</td><td>28 AWG pair</td><td>either way</td><td></td></tr>
+        <tr><td>Right wing sensor</td><td><code>J402</code></td><td>JST GH 2-way</td><td>28 AWG pair</td><td>either way</td><td></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Three checks before a pack is plugged in</h2>
+    <ol>
+      <li>Meter each finished plug off the board: about 13 V, plus in cavity 3 for an A pack and cavity 2 for a dock. A reversed pack blows its board fuse and can damage the board.</li>
+      <li>Plug every sensor in. Without its sensor a pack never charges: the board reads an open sensor as unsafe.</li>
+      <li>Keep a side cover on any side without a wing. A's dock pins are live behind a 10 A fuse once the packs are in.</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

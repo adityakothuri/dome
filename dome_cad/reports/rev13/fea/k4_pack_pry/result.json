@@ -1,0 +1,215 @@
+{
+ "ok": false,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k4_pack_pry/pack_healed.step",
+ "findings": [
+  {
+   "severity": "error",
+   "code": "yields",
+   "message": "The pack_healed yields: peak stress 57.2 MPa is above the 32 MPa yield strength of Bambu PETG Basic (E X-Y; lowest published tensile as yield)",
+   "location": "Open CASCADE STEP translator 7.9 2/face 14",
+   "hint": "safety factor 0.5"
+  },
+  {
+   "severity": "warning",
+   "code": "large_displacement",
+   "message": "It moves 29 mm, about 14% of its size: check the fit if it mates with another part",
+   "location": "(136.4, -29.551, -24)",
+   "hint": "maximum displacement 29.02 mm, bounding-box diagonal 201.8 mm"
+  },
+  {
+   "severity": "warning",
+   "code": "solver_note",
+   "message": "277422 degrees of freedom: expect a slow solve; a larger mesh.size_mm is usually enough",
+   "location": null,
+   "hint": null
+  },
+  {
+   "severity": "warning",
+   "code": "solver_note",
+   "message": "the part's 277,422 degrees of freedom at 3 mm leave no room under the 250,000 limit for a finer solve; its convergence is unchecked",
+   "location": null,
+   "hint": null
+  }
+ ],
+ "summary": "solved Open CASCADE STEP translator 7.9 2 of pack_healed.step: peak 57.2429 MPa, safety factor 0.559",
+ "measurements": {
+  "max_von_mises_MPa": 57.2429,
+  "max_von_mises_gauss_MPa": 46.9961,
+  "max_von_mises_at_mm": [
+   78.2,
+   -63.638,
+   -81.289
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 29.019941,
+  "max_displacement_at_mm": [
+   136.4,
+   -29.551,
+   -24.0
+  ],
+  "applied_force_N": [
+   50.0,
+   0.0,
+   0.0
+  ],
+  "reaction_force_N": [
+   -50.0,
+   -0.0,
+   0.0
+  ],
+  "deformation_scale": 1.0,
+  "safety_factor": 0.559,
+  "checks": [
+   {
+    "kind": "stress",
+    "label": "Strength",
+    "value": 57.2429,
+    "limit": 32.0,
+    "unit": "MPa",
+    "ratio": 1.788909,
+    "close_at": 0.5,
+    "margin": 2.0,
+    "status": "fails",
+    "where": {
+     "ref": "Open CASCADE STEP translator 7.9 2/face 14",
+     "at": [
+      78.2,
+      -63.638,
+      -81.289
+     ]
+    }
+   }
+  ],
+  "mesh": {
+   "elements": 46894,
+   "straightened": 0,
+   "nodes": 92474,
+   "dofs": 277422,
+   "size_mm": 3.0,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 3.893,
+   "solve_s": 14.934,
+   "stress_s": 0.042
+  },
+  "study": {
+   "material": {
+    "name": "Bambu PETG Basic (E X-Y; lowest published tensile as yield)",
+    "E_MPa": 1460,
+    "nu": 0.38,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.27e-09
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 2/face 27",
+      "Open CASCADE STEP translator 7.9 2/face 29",
+      "Open CASCADE STEP translator 7.9 2/face 59"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 2/face 8"
+     ],
+     "type": "force",
+     "vector_N": [
+      50.0,
+      0,
+      0
+     ]
+    }
+   ],
+   "margin": 2,
+   "mesh": {
+    "size_mm": 3.0
+   }
+  },
+  "material": {
+   "name": "Bambu PETG Basic (E X-Y; lowest published tensile as yield)",
+   "E_MPa": 1460.0,
+   "nu": 0.38,
+   "yield_MPa": 32.0,
+   "density_t_per_mm3": 1.27e-09,
+   "source": "study"
+  },
+  "fixtures": [
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 2/face 27",
+     "Open CASCADE STEP translator 7.9 2/face 29",
+     "Open CASCADE STEP translator 7.9 2/face 59"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     -50.0,
+     -0.0,
+     0.0
+    ]
+   }
+  ],
+  "connections": [],
+  "overlaps": [],
+  "refined": null,
+  "named_faces": {
+   "Open CASCADE STEP translator 7.9 2/face 27": {
+    "ref": "Open CASCADE STEP translator 7.9 2/face 27",
+    "ordinal": 27,
+    "area": 434.9455405595268,
+    "center": [
+     75.1,
+     -115.24117647058502,
+     -86.99999999999999
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 2/face 29": {
+    "ref": "Open CASCADE STEP translator 7.9 2/face 29",
+    "ordinal": 29,
+    "area": 434.9455405595269,
+    "center": [
+     75.1,
+     -115.24117647058499,
+     -80.0
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 2/face 59": {
+    "ref": "Open CASCADE STEP translator 7.9 2/face 59",
+    "ordinal": 59,
+    "area": 303.9490892347725,
+    "center": [
+     71.0,
+     -177.25,
+     -65.4999999999997
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 2/face 8": {
+    "ref": "Open CASCADE STEP translator 7.9 2/face 8",
+    "ordinal": 8,
+    "area": 3846.7000000000007,
+    "center": [
+     106.5,
+     -21.0,
+     -59.74999999999999
+    ]
+   }
+  }
+ },
+ "occurrence": "Open CASCADE STEP translator 7.9 2",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k4_pack_pry/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k4_pack_pry/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k4_pack_pry/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k4_pack_pry/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k4_pack_pry/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

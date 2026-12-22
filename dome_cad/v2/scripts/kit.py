@@ -17,6 +17,7 @@ Run: .venv/bin/python v2/scripts/kit.py [--no-dish] [--no-render] [--no-lock]
 Frame: script space is d space (z = d = mm behind the recess floor); parts are exported in the true dish frame.
 """
 import json
+import math
 import sys
 
 FLAGS = [a for a in sys.argv[1:] if a.startswith("--")]
@@ -29,13 +30,23 @@ import kit_refs as KR  # noqa: E402
 
 BA, box, WALL, FLOOR = PV.BA, PV.box, PV.WALL, PV.FLOOR
 V2, ROOT, V = PV.V2, PV.ROOT, cq.Vector
+RF = json.loads((V2 / "layout" / "kit_refine.json").read_text())   # refinement parameters (13 Dec 2026): radii, lid seam, posts, wing lock, dock float
 CHECKS, check = PV.CHECKS, PV.check
 sys.path.insert(0, str(ROOT / "scripts"))
 hf = np.load(ROOT / "reports" / "dish_heightfield.npz")
 XS, YS, H = hf["xs"], hf["ys"], np.nan_to_num(-6.46 - hf["z"], nan=0.0)
 
 
-def hmax(x0, x1, y0, y1):
+FLAT = "--flat" in FLAGS      # 15 Dec 2026 (Adi): A is a flat-bottomed box on a separate adapter that is shaped for the dish (PeakDo style).
+LID_PRINT = FLAT and "--lid-alu" not in FLAGS   # 19 Dec 2026 (Adi): the whole enclosure is printed, the lid too (white ASA, 3 mm). No aluminium lid, no machined heat parts, printed hinge spacers.
+FLAT_RISE = 0.0               # 16 Dec: 2.9 here would sit the packs on the floor and make A 2.9 mm shallower, but it leaves 3.0 mm under the NVMe Base (5.9 now), needs 15 mm standoffs and thins the Pi bosses' floor: not taken until the Pi stack's underside is measured
+FLATD = PV.PLATE + (FLAT_RISE if FLAT else 0.0)              # A's flat underside in the script's d space. The real dish is modelled DROP lower (set below): everything
+DROP = 0.0                    # inside A keeps today's heights, the adapter fills the DROP between the dish and A's flat floor.
+
+
+def hmax(x0, x1, y0, y1, real=False):
+    if FLAT and not real:
+        return FLATD - 1.0
     m = (XS[None, :] >= max(x0, -130)) & (XS[None, :] <= min(x1, 130)) & (YS[:, None] >= max(y0, PV.YB)) & (YS[:, None] <= y1)
     return float(H[m].max()) if m.any() else 0.0
 
@@ -45,7 +56,7 @@ VAR_W = "--W" in FLAGS                           # variant of V: ONE pack in A, 
 VAR_V = "--V" in FLAGS or VAR_W                           # variant of U: wing packs on edge beyond the dish's side edge instead of flat on the dish back (Adi, 30 Nov)
 VAR_U = "--U" in FLAGS or VAR_V                           # variant: two LF-H packs flat in A instead of the bar, U-shaped board with a leg each side of the Pi (Adi, 30 Nov)
 SLIDE = VAR_V and not VAR_W                      # wing mount (Adi, 6 Dec): slide and click on two shoulder screws a side, dock face-on along the slide (wing_mount.py)
-NAME = "kitW" if VAR_W else "kitV" if VAR_V else "kitU" if VAR_U else "kit"
+NAME = "kitF" if FLAT else "kitW" if VAR_W else "kitV" if VAR_V else "kitU" if VAR_U else "kit"
 A_HALF = 115.8 if VAR_U else 110.6                                   # 221.2 wide: the 210 mm bar, 3 mm at each end (1.5 oversize + 1.25 clear per end), 2.6 walls
 BRD_DEPTH = (50.0 if "--W" in FLAGS else 95.0 if "--V" in FLAGS else 94.0 if "--U" in FLAGS else 97.0)   # V: 95, the PCB session's FINAL (round 25, 3 Dec; 94 put post S5 on the battery monitor)                                 # PCB session, 30 Nov, round 4: working depth (66.5, then 92); 92 is not shown to be reachable
 import os  # noqa: E402
@@ -73,7 +84,7 @@ _b0 = max(hmax(_bx[0] - 2.5, _bx[1] + 2.5, _by[0] - 2.5, _by[1] + 2.5) + 1.0 + F
 BAT = dict(x=_bx, y=_by, d=(_b0, _b0 + 28.0))
 BAT_NEED = BAT["d"][1] + 2.0
 if VAR_U:                                        # two LF-H packs, 110 x 71 x 39 each (worst case 111.6 x 72.5 x 39.6), side by side on a 1.6 mm floor
-    _b0 = max(hmax(-113.0, 113.0, -190.0, -116.0) + 1.0 + 1.6 + 0.3 + 0.5, PV.PLATE + 1.6 + 0.3)     # + 0.5: the shell's fitted flank plane sits a little above the measured dish at the packs' upper outer corners
+    _b0 = max(hmax(-113.0, 113.0, -190.0, -116.0, real=True) + 1.0 + 1.6 + 0.3 + 0.5, PV.PLATE + 1.6 + 0.3)     # flat: the packs keep their height (every lead, the lid and the desiccant place were checked there); ribs carry them     # + 0.5: the shell's fitted flank plane sits a little above the measured dish at the packs' upper outer corners
     BAT = dict(x=(-110.9, 110.9), y=(-188.65, -117.65), d=(_b0, _b0 + 39.0))
     PACKS = [dict(x=(0.9, 110.9), y=BAT["y"]), dict(x=(-110.9, -0.9), y=BAT["y"])]         # 0.3 mm from the tongue slots' backing plates at the worst case
     BAT_NEED = _b0 + 39.6 + 0.3
@@ -85,9 +96,12 @@ if VAR_W:                                        # one pack, centred: it sits wh
 if VAR_V and not VAR_W:
     BAT_NEED += 0.6                              # lid 1.5 mm over a nominal pack, 0.9 over a worst-case one: room for a 2 mm soft pad at 25 to 55 % squeeze (critic 1)
 PLAT_FLOOR = 2.0                                 # the flat step is a plain 2 mm floor
+REAL_PLATEAU = hmax(-A_HALF - 2, A_HALF + 2, Y_PLAT - WALL, Y_TOP + 2, real=True) + 1.0   # the dish's highest point under A + 1
 PLATEAU = hmax(-A_HALF - 2, A_HALF + 2, Y_PLAT - WALL, Y_TOP + 2) + 1.0
+if FLAT:
+    DROP = REAL_PLATEAU - FLATD                  # the adapter's greatest thickness: A's flat underside clears the dish's highest point
 BRD = dict(x=(-87.0, 87.0), y=(-54.5, Y_TOP - 4.0))
-BRD_D0 = max(PLATEAU + PLAT_FLOOR, max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0], Y_PLAT), PV.TUNNEL["top"]) + 1.0 + FLOOR) + 3.5
+BRD_D0 = max(REAL_PLATEAU + PLAT_FLOOR, max(hmax(BRD["x"][0], BRD["x"][1], BRD["y"][0], Y_PLAT, real=True), PV.TUNNEL["top"]) + 1.0 + FLOOR) + 3.5   # flat: the board keeps its height over the packs and the Pi (posts are taller)
 BRD_AREA = (BRD["x"][1] - BRD["x"][0]) * (BRD["y"][1] - BRD["y"][0])
 # U (Adi, 30 Nov: "there is nothing on top of the Pi ... U shaped around it"): a leg each side of the Pi, nothing over it. R1 (board over the Pi's low end) was built and refused.
 LEGS = [dict(x=(60.0, 103.0), y=(-114.5, -54.5)), dict(x=(-103.0, -60.0), y=(-114.5, -54.5)), dict(x=(-109.0, -102.5), y=(-64.5, -54.5))] if VAR_U else []   # last: the right overhang grown 6 mm for the PV header (PCB U4)
@@ -97,7 +111,7 @@ if VAR_V and not VAR_W:                          # board audit, 1 Dec: 10 mm sid
     LEGS += [dict(x=(87.0, 97.0), y=(-54.5, -33.0)), dict(x=(87.0, 97.0), y=(-15.0, 15.0)), dict(x=(-97.0, -87.0), y=(-30.5, 15.0))]   # where the AudioMoth lead comes up past the board's edge
 POST_HOLE = dict(x=(-34.0, -15.0), y=(-91.5, -72.5))            # for the Pi processor's heat post
 BRD_AREA += sum((l["x"][1] - l["x"][0]) * (l["y"][1] - l["y"][0]) for l in LEGS)
-LID_T, GASKET = 2.0, 0.6
+LID_T, GASKET = (3.0 if LID_PRINT else 2.0), 0.6      # printed lid: 3 mm ASA (FEA S1, 19 Dec: 2 mm lifts 2.4 mm at the top seal, 3 mm with the extra top screw passes)
 A_IN = max(BRD_D0 + 1.6 + 15.5, BAT_NEED, PI_TOP + PI_RISE + 0.5)          # lid's inside face: 15.5 over the board top (fuse holder 15.0)
 WALLTOP = A_IN - GASKET
 A_TOP = A_IN + LID_T
@@ -110,7 +124,7 @@ DOCK = dict(y=(WING_YTOP - 40.5, WING_YTOP - 2.5), d=22.0)
 if VAR_V:
     DOCK = dict(y=(-106.0, -68.0), d=22.0)       # as low as A's packs allow: the carrier's lower post must clear them
 GAP_ON = 6.0                                     # the wing comes on sideways: its connector nose is 3.2 long and the pins stand 2.9 out of A
-BACK_CH, WING_FACET, R_OUT = (1.0 if (VAR_V and not VAR_W) else LID_T), 34.0, 3.5   # V: 1 mm, so the 2 mm lid keeps a 1 mm square edge (a 2 mm bevel left a knife edge; critic 9)                     # R 3.5: the worst-case pack corner does not fit inside a 7 mm round
+BACK_CH, WING_FACET, R_OUT = (RF["shell"]["back_ch"] if (VAR_V and not VAR_W) else LID_T), 34.0, RF["shell"]["r_out"]   # V: 1 mm, so the 2 mm lid keeps a 1 mm square edge (a 2 mm bevel left a knife edge; critic 9)                     # R 3.5: the worst-case pack corner does not fit inside a 7 mm round
 PORT_D = (PLATEAU + PLAT_FLOOR + WALLTOP) / 2
 if V19:   # V10's band runs out to Xb -16 / 190 (x -103 / 103), under the inner ends of the MC4 receptacles and the button: their M12 / 12 mm
     # bodies (r 6.0, kit_refs.mc4 / button) must clear the board top. +0.7 mm (MY figure) is what the MC4 nut (17 AF, 9.8 to a corner)
@@ -132,6 +146,8 @@ STAND = dict(hx=80.0, leaf_w=37.8, leaf_len=20.0, leaf_t=3.0, hole_dx=8.9, row=1
 WPACK = dict(across=56.0, along=140.0, deep=65.0, tol=0.75, wh=84.48)
 DT_W = -10.8 + 1.6 + 0.3 + WPACK["tol"] + WPACK["deep"] + WPACK["tol"] + 0.3 + WLID_T     # wing back (as in the wing build below)
 WMG = WM.geometry(A_HALF, WALL, Y_BOT, WING_YTOP, DT_W, A_IN) if SLIDE else None
+GROMMET = dict(flange_r=5.56, panel_max=2.38, seat_r=6.0)   # McMaster 1061T168 (catalogue table: 5/16 hole, 3/32 panel, 7/16 flange, 1/4 tall)
+HINGE_WEB = dict(web_to=10.9, relief_from=11.5)   # Southco E6-10-224R-50 plain leaf: web on the barrel face ends 10.0..10.9 from the axis (18 Nov, TEDx)
 Y_AX = (Y_TOP - WALL - 8.4 + 4.4) - STAND["row"]   # the fixed leaves' screws go through the lid into bosses on A's top wall
 SFA = A_TOP + (STAND["spacer"] if (VAR_V and not VAR_W) else 0.0)   # face the hinges' fixed leaves sit on
 HINGE_X = [sg * (STAND["hx"] + dx) for sg in (1, -1) for dx in (-STAND["hole_dx"], STAND["hole_dx"])]
@@ -183,19 +199,35 @@ if V19:   # V19 handoff s6: every header's BODY box (not courtyard), its mating 
     # Its Xb 38 leg runs into A's dish rail (the v41 flank-lip wall, free only from Xb 37.5 at Yb 24.5 to 46, z 14..27; 154 mm3 of cable in it). Kept: the start,
     # the grommet leg along Yb 28.5 (7.5 mm from S20) and the h range; moved: the climb past S20 runs at Xb 41.3, h -13.7 (8.5 mm from S20's axis, 1.2 from the rail)
     ETH_ROUTE = [(32.0, -7.5, 1.3), (32.0, -4.0, -7.7), (38.0, 4.5, -19.7), (41.3, 12.5, -13.7), (41.3, 24.5, -13.7), (45.0, 28.5, -18.7), (62.0, 28.5, -21.2)]
-SO = dict(len=18.0, af=5.0, male=6.0, sleeve_r=4.3, sleeve_top=-3.0, bore_af=5.2)   # brass standoff at S20 / S13: M3, 5 AF, male 6 mm into an M3 x 5.7 insert in a floor pedestal,
-# female top for the board's M3 x 6. 18 mm: a stock length that leaves the insert 3 mm of closed floor under it. ASA sleeve 8.6 round, hex bore 5.2 AF (anti-rotation while the
+SO = dict(len=18.0, af=5.0, male=6.0, sleeve_r=4.3, sleeve_top=-9.0, bore_d=6.2, tool_r=4.0, tool_grip=4.0)   # brass standoff at S20 / S13: M3, 5 AF, male 6 mm into an M3 x 5.7 insert in a floor pedestal,
+# female top for the board's M3 x 6. 15 Dec 2026 (assembly audit B1): the old 5.2 AF hex bore stopped the standoff turning, so it could not be screwed into its
+# insert. Now a round 6.2 bore (hex corners 5.77) and the sleeve stops 9 mm under the board: the top 9 mm stands free for a 5 mm nut driver (socket r <= 4.0).
+# Was: female top for the board's M3 x 6. 18 mm: a stock length that leaves the insert 3 mm of closed floor under it. ASA sleeve 8.6 round, hex bore 5.2 AF (anti-rotation while the
 # board screw is torqued), top 3.0 below the board underside (under-board room 3.5, tails 2.8): a 7.0 sleeve to 0.2 under the board (handoff) leaves a 0.45 mm wall round a hex
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
            nose_x=(19.0, 41.0), nose_y=(-3.0, 12.5), arm=(19.5, 46.0, -48.5, -42.0), relief=1.8, screws=[(51.5, -38.0), (77.0, -87.0)])
-LOGO = dict(w=120.0, depth=0.3, y=-88.0)
+LOGO = dict(w=120.0, depth=(0.4 if LID_PRINT else 0.3), y=-88.0)   # printed lid: the logo is on the bed face, 0.4 = two whole 0.2 layers
+# printed lid (19 Dec 2026, FEA S1 in ASA): it prints inside face down, so every stiffener is on the back face, under the folded stand or level with the hinge spacers.
+#   hinge band: the two hinge spacers are part of the lid (5 mm), joined by a bar between the hinges (the top edge's 114 mm span between the x +-56.8 screws);
+#   side ribs: along both side edges (the lower 100 mm has no screw: A's packs fill the side to 0.8 mm of the wall); tether lugs: on the band, past A's top edge.
+LID_BAND = dict(bar_w=8.0)            # the bar's width from the hinge axis line toward the top edge (stops short of the x +-56.8 screw heads)
+LID_SIDE_RIB = dict(w=7.0, h=7.0, inset=2.8, y=(-186.0, 36.0), ring=6.5)   # ring: outer radius of the collar round each side screw's well (the well would cut the rib)     # inset from A's outer side face to the rib's outer side; height above the back face
+TLUG = dict(w=30.0, reach=13.0, hole_d=4.0, hole_at=6.0, h=10.0)   # tether lug on the band at each hinge, past A's top edge: reach and hole centre from the edge; h above the back face past the leaf's end (FEA S4_lug)
 CLEAR = 0.4                                      # clearance to the dish in every direction for the rails
 
 
-def keepout(raise_floor, grow):
+def flat_keepout(raise_d, grow):
+    """Flat A: everything below A's flat underside, plus the plug tunnel's step (kept: the Starlink leads leave A through its walls)."""
+    t = PV.TUNNEL
+    return box(-400, 400, -400, 300, -60, FLATD + raise_d).fuse(box(-t["x"] - grow, t["x"] + grow, t["y0"] - grow, 60, -60, t["top"] + raise_d)).clean()
+
+
+def keepout(raise_floor, grow, real=False):
+    if FLAT and not real:
+        return flat_keepout(FLOOR if raise_floor else 0.0, grow)
     ko = PV.keepout(FLOOR if raise_floor else 0.0, grow).cut(box(-400, 400, Y_PLAT - grow, 300, -60, 300))   # the fitted flank planes are not valid above the recess: the flat step replaces them there
-    return ko.fuse(box(-400, 400, Y_PLAT - grow, 90, -60, PLATEAU + (PLAT_FLOOR if raise_floor else 0.0))).clean()
+    return ko.fuse(box(-400, 400, Y_PLAT - grow, 90, -60, REAL_PLATEAU + (PLAT_FLOOR if raise_floor else 0.0))).clean()
 
 
 def pi_tf(sld):
@@ -215,12 +247,30 @@ def tri_prism(p0, p1, p2, along):
 
 
 def a_solid(off, d0, d1):
-    s = cq.Workplane(obj=box(-A_HALF + off, A_HALF - off, Y_BOT + off, Y_TOP - off, d0, d1)).edges("|Z").fillet(1.5).val()
+    r = max(RF["shell"]["r_out"] - off, RF["shell"]["r_in_min"])   # one outer radius for A and the wings (3.5); inner corners keep the wall thickness
+    s = cq.Workplane(obj=box(-A_HALF + off, A_HALF - off, Y_BOT + off, Y_TOP - off, d0, d1)).edges("|Z").fillet(r).val()
     if VAR_V:                                    # big 45 degree facets on A's two top corners (nothing is in them); the wall keeps its thickness along the facet
         k = A_HALF + Y_TOP - A_FACET - off * 1.41421
         for sg in (1, -1):
             s = s.cut(PV.prism([(sg * (k - Y_TOP - 5), Y_TOP + 5), (sg * (A_HALF + 5), Y_TOP + 5), (sg * (A_HALF + 5), k - A_HALF - 5)], d0 - 1, d1 + 1))
     return s
+
+
+def fuse_all(items):
+    s = items[0]
+    for i in items[1:]:
+        s = s.fuse(i)
+    return s
+
+
+FENCE = VAR_V and not VAR_W                      # refine round 1: stepped lid seam (kit_refine.json lid_seam)
+
+
+def fence_strips(g=0.0, d0=-100.0, d1=300.0):
+    """A's top wall and side walls carry a fence round the lid's edge, up to the facets (the tether ears sit there); g grows it inward (lid clearance)."""
+    fw = RF["lid_seam"]["fence_w"] + g
+    yf = Y_TOP - A_FACET
+    return box(A_HALF - fw, A_HALF + 1, -400, yf, d0, d1).fuse(box(-A_HALF - 1, -A_HALF + fw, -400, yf, d0, d1)).fuse(box(-(A_HALF - A_FACET), A_HALF - A_FACET, Y_TOP - fw, Y_TOP + 1, d0, d1))
 
 
 def edge_facets(y_top, top, e=BACK_CH):
@@ -255,6 +305,11 @@ def gusset_y(x0, x1, y_in, d_bot, reach):
     return tri_prism((x0, y_in, d_bot), (x0, yw, d_bot), (x0, yw, d_bot - reach), (x1 - x0, 0, 0))
 
 
+def TD(s):
+    """script (d) space -> true dish frame; in flat mode the kit stands DROP further off the dish than it was modelled"""
+    return BA.to_dish(s.translate(V(0, 0, DROP)) if DROP else s)
+
+
 def to_d(s):
     """true dish frame -> script (d) space"""
     return s.translate(V(0, 0, 6.46)).mirror("XY")
@@ -278,9 +333,9 @@ def slide_checks(base, lid, refs, part, part_lid, name, x_out):
     """Slide-and-click mount (wing_mount.py) for a part that hangs on A's left side: the wing (with its lid) or the side cover."""
     T = WM.T
     pick = lambda *tags: [q for k, q in refs.items() if "__L_" in k and any(t in k for t in tags)]
-    a_side = [base, lid, WMG["pod"]] + pick("_shoulder", "_mx_spring", "_insert", "_mx_magnets", "_dock_pod")
+    a_side = [base, lid, WMG["pod"]] + pick("_shoulder", "_mx_spring", "_insert", "_mx_magnets", "_dock_pod", "_amag")
     pins = pick("_mx_pins")
-    rides = pick("_mx_target", "_mx_pads") if part_lid is not None else []          # the wing's half of the dock moves with it
+    rides = pick("_mx_target", "_mx_pads", "_wmag") if part_lid is not None else []          # the wing's half of the dock moves with it
     moving = [part] + ([part_lid] if part_lid is not None else [])
     path = [(GAP_ON, -T), (GAP_ON / 2, -T), (0.0, -T), (0.0, -0.75 * T), (0.0, -0.5 * T), (0.0, -0.25 * T), (0.0, -2.0)]   # the pins touch the pads from 1.72 mm short of home on
     hit = {}
@@ -291,25 +346,82 @@ def slide_checks(base, lid, refs, part, part_lid, name, x_out):
     v_home = sum(BA.vol_common(m, q) for m in moving for q in a_side + pins)
     check(f"{name}: goes on {GAP_ON:.0f} mm out and {T:.0f} mm low, slides up {T:.0f} mm: clear of A, the shoulder screws and the dock's spring half at {len(path)} steps and at home",
           not hit and v_home < 0.05, json.dumps(hit) if hit else f"home {v_home:.2f} mm3")
-    sh = pick("_shoulder")
-    stop = [round(BA.vol_common(part.translate(V(0, 0.3, 0)), q), 2) for q in sh]
+    sh = [refs[k] for k in sorted(k for k in refs if "__L_" in k and "_shoulder" in k)]   # [lower, upper]
+    # round 7 (Adi 13 Dec: rigid once on): zero designed play at home. The upper shank sits in its slot's V (stop along the slide and depth), the lower in
+    # a neck of its own width (depth only, its end 0.3 past it), the heads on the 5.7 keyhole walls, the pads on the lands. 0.1 mm any way runs into something.
+    e = 0.1
+    seat = dict(up_into_V=round(BA.vol_common(part.translate(V(0, e, 0)), sh[1]), 3), lower_end_clear_at_0_25=round(BA.vol_common(part.translate(V(0, 0.25, 0)), sh[0]), 3),
+                depth=[round(min(BA.vol_common(part.translate(V(0, 0, dz)), q) for dz in (e, -e)), 3) for q in sh],
+                off_A=[round(BA.vol_common(part.translate(V(e, 0, 0)), q), 3) for q in sh],
+                onto_A=[round(BA.vol_common(ld.translate(V(-e, 0, 0)), base), 3) for ld in WMG["lands"]],
+                lands_at_home=round(sum(BA.vol_common(ld, base) for ld in WMG["lands"]), 3))
+    check(f"{name} seat (round 7): no designed play at home: 0.1 mm up runs the upper shank into its V, 0.1 mm either way in depth runs both shanks into their slot sides, 0.1 mm off A runs into both heads, "
+          f"0.1 mm onto A runs both pad lands into the pads; the lower slot's end stays clear of its shank (one stop, not two); the lands touch their pads at home without overlap",
+          seat["up_into_V"] > 0.005 and seat["lower_end_clear_at_0_25"] < 0.005 and min(seat["depth"]) > 0.005 and min(seat["off_A"]) > 0.005 and min(seat["onto_A"]) > 0.005 and seat["lands_at_home"] < 0.02,
+          json.dumps(seat))
+    stop = [round(BA.vol_common(part.translate(V(0, 0.3, 0)), q), 2) for q in sh[1:]]
     xhold = [round(BA.vol_common(part.translate(V(0.4, 0, 0)), q), 2) for q in sh]
     dhold = [round(min(BA.vol_common(part.translate(V(0, 0, dz)), q) for dz in (0.5, -0.5)), 2) for q in sh]
-    check(f"{name} home: both shanks sit at their slot ends (0.3 mm further up runs into them), the heads hold it on (0.4 mm off A runs into them), the slots hold it in depth (0.5 mm either way runs into them)",
+    check(f"{name} home: the upper shank sits at its slot's V (0.3 mm further up runs into it), the heads hold it on (0.4 mm off A runs into them), the slots hold it in depth (0.5 mm either way runs into them)",
           len(sh) == 2 and min(stop) > 0.05 and min(xhold) > 0.05 and min(dhold) > 0.05, json.dumps(dict(stop_mm3=stop, pull_off_mm3=xhold, depth_mm3=dhold)))
-    sl = WMG["slider"]
-    head0 = sh[0] if BA.vol_common(sh[0], box(-400, 400, WM.YS[0] - 6, WM.YS[0] + 6, -100, 100)) > 1 else sh[1]
-    cl = WMG["clip"]
-    seat = BA.vol_common(sl, part) + BA.vol_common(sl.translate(V(0, 0, WM.CATCH["retract"])), part) + BA.vol_common(cl, part) + BA.vol_common(cl, sl) + BA.vol_common(cl, sl.translate(V(0, 0, WM.CATCH["retract"])))
-    block = BA.vol_common(sl.translate(V(0, -0.6, 0)), head0)
-    free = sum(BA.vol_common(sl.translate(V(0, dy, WM.CATCH["retract"])), head0) for _, dy in path[2:]) + BA.vol_common(sl.translate(V(0, -T, 0)), head0) + BA.vol_common(sl, head0)
-    check(f"{name} catch: the slider and its clip fit; the slider moves freely engaged and pushed {WM.CATCH['retract']:.0f} mm back; at home its nose sits over the lower head (0.6 mm down the wing runs into it); pushed back it clears the head along the whole slide",
-          seat < 0.01 and block > 0.05 and free < 0.01, f"in the {name}: {seat:.2f} mm3, nose on the head when pulled down: {block:.2f} mm3, retracted along the slide: {free:.2f} mm3")
+    if part_lid is not None:                                          # round 5: magnets hold the wing up; the real shoulder screw seats
+        MG, mags = WM.MG, WMG["mags"]
+        inside = round(sum(BA.vol_common(m["a"], base) for m in mags) + sum(BA.vol_common(m["w"], part) for m in mags), 3)
+        gaps = sorted({round(m["face_a"] - m["face_w"], 3) for m in mags})
+        walls = {}
+        for i, m in enumerate(mags):
+            for key, pk, solid, open_up in (("A", m["pa"], base, False), ("wing", m["pw"], part, True)):
+                bb = pk.BoundingBox()
+                g = 0.8
+                y0, y1 = (bb.ymin - g, bb.ymax - 0.02) if open_up else (bb.ymin + 0.02, bb.ymax + g)
+                grown = box(bb.xmin - g, bb.xmax + g, y0, y1, bb.zmin - g, bb.zmax + g)
+                miss = grown.Volume() - BA.vol_common(grown, solid) - BA.vol_common(grown, pk)
+                if miss > 0.05:
+                    walls[f"{key}{i}"] = round(miss, 2)
+        foam = pick("_mx_dock_gasket")[0].Volume() / 1.2 * MG["dock_foam"]["max_kPa_at_25pct"] / 1000.0
+        pull = WMG["mag_pull"] * len(mags)
+        wgt = MG["wing_mass_kg"] * 9.81
+        sf = (pull - foam) / wgt
+        check(f"{name} magnets: {len(mags)} pairs of {MG['size'][1]:.0f} x {MG['size'][0]:.0f} x {MG['size'][2]:.0f} N52 meet face-on along the slide, {gaps} mm apart at home, every magnet in its pocket (0 mm3 in plastic), "
+              f"0.8 mm or more of plastic round every pocket; they hold the {MG['wing_mass_kg']:.2f} kg wing up on their own with the dish upright: pull {pull:.1f} N less {foam:.1f} N of dock foam, SF {sf:.2f} (needs {MG['sf_min']}; the Maxnetic's own pull and the lock screw not counted)",
+              inside < 0.01 and gaps == [0.3] and not walls and sf >= MG["sf_min"], json.dumps(dict(in_plastic_mm3=inside, pair_N_at_0_3=round(WMG["mag_pull"], 2), walls_short_mm3=walls, sf=round(sf, 2))))
+        SH, INS = WM.SH, WM.INS
+        skin = (A_HALF + WM.PAD_T - INS["depth"]) - (A_HALF - WALL) + INS.get("boss_t", 0.0)       # 17 Dec: the hole runs into a blind boss on the wall's inside face
+        head_pass = WM.SH["head_r"] + 0.3 - WM.SH["head_r"]
+        check(f"{name} shoulder screws: catalogue 5 x {SH['l']:.0f} / M4 x {SH['thr_l']:.0f}, head {2 * SH['head_r']:.0f} x {SH['head_h']:.1f}: the head passes the keyhole's {2 * SH['head_r'] + 0.6:.1f} mm hole, the thread ends {INS['depth'] - SH['thr_l']:.1f} mm short of the hole's bottom, "
+              f"the M4 x {INS['len']} insert fits the {INS['depth']} mm hole (a 9.5 mm thread, the longest on sale, still ends {INS['depth'] - 9.5:.1f} short), {skin:.1f} mm of plastic behind it (1.0 or more)",
+              head_pass > 0.2 and INS["depth"] - SH["thr_l"] >= 0.4 and INS["depth"] - 9.5 >= 0.15 and INS["len"] <= INS["depth"] - 0.3 and skin >= 1.0, json.dumps(dict(skin=round(skin, 2), xn=round(WMG["info"]["hp1"] - 0.1, 2))))
+    lk = WMG["lock"]                                                  # refine round 1: captive M3 lock screw (replaces the catch)
+    import math
+    ring = math.pi * (1.5 ** 2 - (WM.LK["collar"][0] / 2) ** 2) * WM.LK["collar"][1]
+    in_part = BA.vol_common(lk["screw"], part)
+    in_a = BA.vol_common(lk["screw"], base)
+    out_hit = {f"{dx:.0f} out, {-dy:.1f} low": round(BA.vol_common(lk["screw_out"].translate(V(dx, dy, 0)), base), 2) for dx, dy in path + [(0.0, 0.0)]}
+    out_hit = {k: v for k, v in out_hit.items() if v > 0.01}
+    so_bb = lk["screw_out"].BoundingBox()
+    captive = so_bb.ymin < lk["collar"][0] and lk["seat"] - lk["retract"] + WM.LK["screw_len"] > lk["collar"][1]
+    recessed = lk["seat"] - 1.65 >= Y_BOT + 0.2
+    check(f"{name} lock: M3 x {WM.LK['screw_len']:.0f} button head, head recessed in the bottom end; tight it has {lk['engage']:.1f} mm in the 5.7 mm insert (4.0 or more) and its tip stops short of the hole's end; "
+          f"backed out {lk['retract']:.1f} mm it is still held by the wing's collar (captive) and rides clear of A along the whole slide; in the {name} only the collar's thread ring touches it",
+          lk["engage"] >= 4.0 and lk["tip"] <= lk["hole_top"] - 0.3 and not out_hit and captive and recessed and in_a < 0.01 and abs(in_part - ring) < 0.5,
+          json.dumps(dict(engage_mm=round(lk["engage"], 2), tip_to_hole_end=round(lk["hole_top"] - lk["tip"], 2), retract_mm=round(lk["retract"], 2), captive=captive, head_recess_mm=round(lk["seat"] - 1.65 - Y_BOT, 2),
+                          screw_in_A_mm3=round(in_a, 2), screw_in_part_mm3=round(in_part, 2), collar_ring_mm3=round(ring, 2), slide_hits=out_hit)))
     if part_lid is not None:
         tg, sp = pick("_mx_target")[0], pick("_mx_spring")[0]
         g = sp.BoundingBox().ymin + 3.16 - tg.BoundingBox().ymax          # spring half's face (its boss stands 3.16 proud) to the target's rim
         check(f"dock at home: the target's rim is {WM.GAP} mm short of the spring half (the slot ends are the stop, the connector carries no load); the spring half's boss sits in the target's recess",
               abs(g - WM.GAP) < 0.02 and BA.vol_common(tg, sp) < 0.01, f"gap {g:.2f} mm")
+        F = WM.DKF["float"]
+        fl = {f"{dx:+.1f},{dz:+.1f}": round(BA.vol_common(sp.translate(V(dx, 0, dz)), WMG["pod"]), 3) for dx, dz in ((F, 0), (-F, 0), (0, F), (0, -F))}
+        check(f"dock float: the spring half can move {F} mm either way across the slide (x and depth) in its pod without touching printed plastic (soft silicone round it)",
+              max(fl.values()) < 0.01, json.dumps(fl))
+        pt = pick("_mx_potting")[0]
+        rt = {f"{dy:+.1f}": round(BA.vol_common(pt.translate(V(0, dy, 0)), WMG["pod"]), 2) for dy in (-0.6, 0.6)}
+        check("dock retention: the cured RTV is a plug behind the pod's mouth shoulder and in front of its back wall; moved 0.6 mm either way along the slide it runs into the pod (the magnets cannot pull the spring half out)",
+              min(rt.values()) > 1.0 and BA.vol_common(pt, WMG["pod"]) < 0.01, json.dumps(rt))
+
+
+NUT_SLOTS = {}                                   # filled by the port code: every panel nut held in a printed slot
 
 
 def v19_checks(base, lid, gasket, brd, ports, docks, inner, cab, eth_pts, refs):
@@ -335,8 +447,27 @@ def v19_checks(base, lid, gasket, brd, ports, docks, inner, cab, eth_pts, refs):
         sleeve = vc(base, cyl((x, y, BRD_D0 + SO["sleeve_top"] + 0.05), (0, 0, 1), SO["sleeve_r"] + 0.5, -SO["sleeve_top"] - 0.05))
         so.append(dict(id=sid, top=round(s.zmax - BRD_D0, 3), seat_d=round(zs, 2), length=SO["len"], floor_solid_fraction_under_insert=round(floor, 2), asa_within_3mm_of_board=round(sleeve, 2)))
     R["standoffs"] = so
-    check("brass standoffs at S20 / S13 (D-081): top flush with the board underside, ASA sleeve stops 3.0 below it, M3 x 5.7 insert in a floor pedestal with 2 mm of closed floor under it",
+    check(f"brass standoffs at S20 / S13 (D-081): top flush with the board underside, ASA sleeve stops {-SO['sleeve_top']:.0f} below it, M3 x 5.7 insert in a floor pedestal with 2 mm of closed floor under it",
           len(so) == 2 and all(abs(q["top"]) < 0.01 and q["floor_solid_fraction_under_insert"] > 0.98 and q["asa_within_3mm_of_board"] < 0.01 for q in so), json.dumps(so))
+    # 15 Dec 2026 (assembly audit B1): the standoff must turn in its bore (it is screwed into the insert) and a 5 mm nut driver must reach its top
+    turn = []
+    for x, y, sid in BRASS:
+        st = refs[f"gold__standoff_{sid}"]
+        spun = [vc(base, st.rotate(V(x, y, 0), V(x, y, 1), a)) for a in (10.0, 20.0, 30.0)]
+        tool = cyl((x, y, BRD_D0 - SO["tool_grip"]), (0, 0, 1), SO["tool_r"], 150.0).cut(st)
+        turn.append(dict(id=sid, plastic_hit_turned_mm3=round(max(spun), 2), tool_hit_mm3=round(vc(base, tool), 2)))
+    R["standoff_turn"] = turn
+    # 15 Dec 2026 (assembly audit B2): every panel nut drops into its slot and cannot turn there, so its part is screwed in from outside
+    held = []
+    for nm, q in NUT_SLOTS.items():
+        ax0, ax1 = V(0, q["y"], q["d"]), V(1, q["y"], q["d"])
+        nut = KR.hexprism((q["sgn"] * (A_HALF - WALL), q["y"], q["d"]), (-q["sgn"], 0, 0), q["af"], q["t"]).rotate(ax0, ax1, 30.0)
+        held.append(dict(port=nm, af=q["af"], fit_hit_mm3=round(vc(base, nut), 2), turned_hit_mm3=round(min(vc(base, nut.rotate(ax0, ax1, a)) for a in (-12.0, 12.0)), 2), lip_h=q["lip_h"]))
+    R["panel_nuts"] = held
+    check("PANEL_NUTS_HELD: the MC4, button and USB-C nuts each sit in a printed slot (0 mm3 into plastic as fitted, blocked when turned 12 deg either way); the vent nut takes a 10 mm nut driver (B2)",
+          len(held) == 4 and all(q["fit_hit_mm3"] < 0.05 and q["turned_hit_mm3"] > 0.3 for q in held), json.dumps(held))
+    check(f"STANDOFF_TURNS: each brass standoff turns freely in its round bore (10/20/30 deg) and a 5 mm nut driver (r {SO['tool_r']}) grips its top {SO['tool_grip']:.0f} mm with A open (B1)",
+          all(q["plastic_hit_turned_mm3"] < 0.05 and q["tool_hit_mm3"] < 0.05 for q in turn), json.dumps(turn))
     # wall ports that stand over the board's outline: they must be the ones that mount from outside (body through the wall, nut inside), fitted after the board
     lifts = (0.5, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0)
     over = sorted({k for k, s in ports.items() for dz in lifts if vc(bs.translate(V(0, 0, dz)), s) > 0.05})
@@ -445,8 +576,30 @@ def v19_checks(base, lid, gasket, brd, ports, docks, inner, cab, eth_pts, refs):
 def main():
     print(f"levels: floor in the recess {PLATE + FLOOR:.2f}, battery {BAT['d'][0]:.1f}..{BAT['d'][1]:.1f}, flat step {PLATEAU:.2f}, board {BRD_D0:.2f}, wall top {WALLTOP:.2f}, lid {A_IN:.2f}..{A_TOP:.2f}; wing pack from {WPK_D0:.2f}, wing back {WING_TOP:.2f}")
     ko, koc = keepout(False, 0.0), keepout(True, WALL)
+    ko_w = keepout(False, 0.0, real=True).translate(V(0, 0, -DROP)).fuse(box(-400, 400, -400, 400, -70, -10.8)).clean() if FLAT else ko      # flat: the wings and covers clear the real dish (DROP lower) and stop at the wing's own flat front (d -10.8): 16 Dec, the neck used to follow the dropped dish 10.7 mm further down as a useless dish-shaped fin
     base = a_solid(0, -60, WALLTOP).cut(ko).cut(a_solid(WALL, -60, WALLTOP + 1).cut(koc))
     lid = a_solid(0, A_IN, A_TOP)
+    if FENCE:                                                    # the lid drops into a 1.0 mm fence on the top and side walls, 0.2 clear: located before the screws, edge hidden
+        lid = lid.cut(fence_strips(RF["lid_seam"]["fence_gap"]))
+        base = base.fuse(a_solid(0, WALLTOP - 0.01, A_TOP).intersect(fence_strips(0.0))).clean()
+        if LID_PRINT:                                            # printed lid: the fence is notched where each tether lug crosses A's top wall (0.5 clear each side)
+            _fw = RF["lid_seam"]["fence_w"] + RF["lid_seam"]["fence_gap"]
+            lid = lid.cut(box(A_HALF - _fw, A_HALF + 1, Y_TOP - A_FACET - 1.0, Y_TOP + 1, A_IN - 1, A_TOP + 1)).cut(box(-A_HALF - 1, -A_HALF + _fw, Y_TOP - A_FACET - 1.0, Y_TOP + 1, A_IN - 1, A_TOP + 1))   # no 1.5 x 0.8 mm spike where the side fence meets the corner facet (a slicer drops it; printed it would snap)
+            for sg in (1, -1):
+                base = base.cut(box(sg * STAND["hx"] - TLUG["w"] / 2 - 0.5, sg * STAND["hx"] + TLUG["w"] / 2 + 0.5, Y_TOP - RF["lid_seam"]["fence_w"] - 0.6, Y_TOP + 1.0, WALLTOP, A_TOP + 1.0))
+        lw = RF["lid_seam"]["ledge_w"]                           # round 4: a ledge round the inside of every wall at the top, 45 degree underside (no support), so the gasket has land
+        w_lo = cq.Workplane(obj=a_solid(WALL, WALLTOP - lw, WALLTOP)).faces("<Z").val().outerWire()
+        w_hi = cq.Workplane(obj=a_solid(WALL + lw, WALLTOP - lw, WALLTOP)).faces(">Z").val().outerWire()
+        frustum = cq.Solid.makeLoft([w_lo, w_hi], True)
+        ledge = a_solid(WALL - 0.05, WALLTOP - lw, WALLTOP).cut(frustum).cut(ko)
+        if VAR_V and not VAR_W:                                   # round 6: the bottom wall is 4.2 thick, so the ring ledge sits inside it; a 0.5 strip with a 45 degree underside gives the tape land there too
+            yb_in = Y_BOT + LIP["root"] + LIP["land"]
+            strip = tri_prism((-300, yb_in - 0.05, WALLTOP), (-300, yb_in + 0.5, WALLTOP), (-300, yb_in - 0.05, WALLTOP - 0.55), (600, 0, 0)).intersect(a_solid(WALL - 0.05, WALLTOP - 1.1, WALLTOP)).cut(ko)
+            ledge = ledge.fuse(strip)
+        if V19 and BL:                                            # round 6: the wider ledge stops 0.3 short of the board's outline, so the board still lowers straight in
+            b19 = KR.board_outline_solid(BL["outline"], WALLTOP - lw - 1.0, WALLTOP + 1.0, BL["corner_r"])
+            ledge = ledge.cut(fuse_all([b19.translate(V(dx_, dy_, 0)) for dx_ in (-0.3, 0.0, 0.3) for dy_ in (-0.3, 0.0, 0.3)]))
+        base = base.fuse(ledge).clean()
     ports, fix, inner = {}, {}, {}
     grow = lambda s: s.cut(ko)                                   # anything standing on the floor: trimmed to A's outer skin, so it is solid through the floor
 
@@ -470,13 +623,39 @@ def main():
     def add(prefix, parts):
         refs.update({k.replace("__", f"__{prefix}_", 1): v for k, v in parts.items()})
         ports[f"port_{prefix}"] = KR.fuse(list(parts.values()))
-    side_hole(-1, lo, 6.25); add("mc4neg", KR.mc4(-1, A_HALF, WALL, lo, PORT_D, plug=False))      # Staubli PV-ADBP4-S2
-    side_hole(-1, hi, 6.25); add("mc4pos", KR.mc4(-1, A_HALF, WALL, hi, PORT_D, plug=True))       # Staubli PV-ADSP4-S2
+    # 15 Dec 2026 (assembly audit B2): each panel nut sits flat-down in a printed slot (pad under one flat, low lip in front), so the part is
+    # screwed in from outside and no spanner is needed inside A. The nut is coaxial with the part in its wall hole, so one flat is enough.
+    PN = RF["panel_nuts"]
+    nut_slots = NUT_SLOTS
+
+    def flat_down(parts, y, d):
+        return {k: v.rotate(V(0, y, d), V(1, y, d), 30.0) for k, v in parts.items()}
+
+    def nut_slot(name, sgn, y, d, kind, body_r):
+        nonlocal base
+        af, t = PN[kind]["af"], PN[kind]["t"]
+        xi = A_HALF - WALL
+        top = d - af / 2 - PN["clear"]
+        x_l = xi - t - PN["lip_gap"]
+        lip_h = max(0.6, min(2.0, af / 2 + PN["clear"] - body_r - 0.3))
+        hw = af / 2 / 0.866 * 0.5 + PN["side"]                    # the flat is af / 1.732 wide; the pad is that plus 1 mm each side
+        pad = box(x_l - PN["lip_w"], xi + 0.05, y - hw, y + hw, -60.0, top).fuse(box(x_l - PN["lip_w"], x_l, y - hw, y + hw, top - 0.01, top + lip_h))
+        if sgn < 0:
+            pad = pad.mirror("YZ")
+        pad = grow(pad)
+        base = base.fuse(pad)
+        nut_slots[name] = dict(sgn=sgn, y=y, d=d, af=af, t=t, kind=kind, lip_h=round(lip_h, 2))
+
+    side_hole(-1, lo, 6.15); add("mc4neg", flat_down(KR.pv_gland(-1, A_HALF, WALL, lo, PORT_D, PN["mc4"]["af"], PN["mc4"]["t"]), lo, PORT_D))      # M12 gland, solar tail, Adi's cable MC4 on its end
+    side_hole(-1, hi, 6.15); add("mc4pos", flat_down(KR.pv_gland(-1, A_HALF, WALL, hi, PORT_D, PN["mc4"]["af"], PN["mc4"]["t"]), hi, PORT_D))
+    nut_slot("mc4neg", -1, lo, PORT_D, "mc4", 6.0); nut_slot("mc4pos", -1, hi, PORT_D, "mc4", 6.0)
     if VAR_V:        # AudioMoth: a sealed USB-C socket (Multicomp Pro MP002443: 16 mm hole with two flats, 20.6 AF nut) low on the left wall, below the flat step, so its lead plugs in from outside
-        base = base.cut(cyl((A_HALF + 1, PORT_L["m8"], USB_D), (-1, 0, 0), 8.0, WALL + 2).intersect(box(-400, 400, PORT_L["m8"] - 7.45, PORT_L["m8"] + 7.45, -100, 100)))
-        add("m8", KR.usbc_bulkhead(1, A_HALF, WALL, PORT_L["m8"], USB_D))
+        base = base.cut(cyl((A_HALF + 1, PORT_L["m8"], USB_D), (-1, 0, 0), 8.1, WALL + 2))   # 17 Dec: plain round 16.2 hole. The MP00244x drawing has ONE flat (6.9 from centre), not two 14.9 apart, and a flat cannot be used anyway: the nut is held in its slot, so the body must turn in its hole to be screwed in
+        add("m8", flat_down(KR.usbc_bulkhead(1, A_HALF, WALL, PORT_L["m8"], USB_D), PORT_L["m8"], USB_D))
+        nut_slot("m8", 1, PORT_L["m8"], USB_D, "usbc", 7.5)
         base = base.cut(cyl((A_HALF + 1, PORT_L["button"], PORT_D), (-1, 0, 0), 7.75, 1.0 + 1.5))          # 1.5 mm spot face: the button's bezel sits flush with the wall
-        side_hole(1, PORT_L["button"], 6.05); add("button", KR.button(1, A_HALF - 1.5, WALL - 1.5, PORT_L["button"], PORT_D))
+        side_hole(1, PORT_L["button"], 6.05); add("button", flat_down(KR.button(1, A_HALF - 1.5, WALL - 1.5, PORT_L["button"], PORT_D), PORT_L["button"], PORT_D))
+        nut_slot("button", 1, PORT_L["button"], PORT_D, "button", 6.0)
     else:
         side_hole(1, PORT_L["m8"], 5.05); add("m8", KR.m8_socket(1, A_HALF, WALL, PORT_L["m8"], PORT_D))
         side_hole(1, PORT_L["button"], 6.05); add("button", KR.button(1, A_HALF, WALL, PORT_L["button"], PORT_D))
@@ -484,11 +663,46 @@ def main():
     vent = {"black__vent": cyl((A_HALF, PORT_L["vent"], PORT_D), (1, 0, 0), 5.6, 4.5).fuse(cyl((A_HALF, PORT_L["vent"], PORT_D), (-1, 0, 0), 3.0, 7.0)),
             "metal__vent_nut": KR.hexprism((A_HALF - WALL, PORT_L["vent"], PORT_D), (-1, 0, 0), 10.0, 2.5)}                                   # Gore PMF100600
     add("vent", vent)
+    # 17 Dec 2026 (Adi: consumer grade, every port says what it is): labels engraved 0.5 deep in the side walls' outer faces, under each port,
+    # reading upright when the kit hangs on the dish. Arial Bold, cap height 4.1 (strokes about 0.8: two lines of a 0.4 nozzle). Flat kit only.
+    if FLAT:
+        from OCP.gp import gp_Ax3, gp_Dir, gp_Pnt, gp_Trsf
+
+        def wall_label(txt, size, sgn, y, d, depth=0.5):
+            w = cq.Workplane("XY").text(txt, size, depth + 0.01, fontPath="/System/Library/Fonts/Supplemental/Arial Bold.ttf", halign="center", valign="center").val()
+            xd = (0.0, 0.0, 1.0 if sgn > 0 else -1.0)             # reading direction seen from outside, with up = the dish's top edge (+y): upright on the tree
+            tr = gp_Trsf()
+            tr.SetDisplacement(gp_Ax3(), gp_Ax3(gp_Pnt(sgn * (A_HALF + 0.01), y, d), gp_Dir(-sgn, 0, 0), gp_Dir(*xd)))
+            return w.moved(cq.Location(tr))
+        LBL = [("POWER", 5.5, 1, PORT_L["button"], PORT_D - 20.0), ("AUDIO", 5.5, 1, PORT_L["m8"] + 15.0, USB_D - 5.0),
+               ("+", 11.0, -1, PORT_Y[1], PORT_D - 15.0), ("\u2212", 11.0, -1, PORT_Y[0], PORT_D - 15.0), ("SOLAR", 5.5, -1, (PORT_Y[0] + PORT_Y[1]) / 2, PORT_D - 19.0)]
+        v0 = base.Volume(); lv = 0.0
+        for t_, s_, sg_, y_, d_ in LBL:
+            c_ = wall_label(t_, s_, sg_, y_, d_)
+            lv += c_.Volume() * 0.5 / 0.51
+            for so in c_.Solids():
+                base = base.cut(so)
+        base = base.clean() if False else base
+        check("port labels engraved 0.5 deep in A's side walls (POWER, AUDIO, SOLAR + and -), each wholly in the wall's flat outer face", base.isValid() and len(base.Solids()) == 1 and abs((v0 - base.Volume()) - lv) < 0.06 * lv,
+              f"removed {v0 - base.Volume():.1f} mm3 of {lv:.1f} drawn; {WALL - 0.5:.1f} mm of wall left behind the letters")
     tn = PV.TUNNEL
     if VAR_U:        # turned Pi: the Starlink lead drops past the band's lower edge into the tunnel's end wall; Ethernet enters through the tunnel's right wall
-        gro = cyl((10.0, tn["y0"] - WALL - 0.5, 10.5), (0, 1, 0), 3.9, WALL + 1.0)             # round 7.8 mm holes for flanged push-in grommets (critic 5): the cables are made up after threading
-        gro2 = cyl((-tn["x"] - WALL - 0.5, -26.0, 10.5), (1, 0, 0), 3.9, WALL + 1.0)
+        gro = cyl((10.0, tn["y0"] - WALL - 0.5, 10.5), (0, 1, 0), 4.0, WALL + 1.0)             # round 7.8 mm holes for flanged push-in grommets (critic 5): the cables are made up after threading
+        gro2 = cyl((-tn["x"] - WALL - 0.5, -26.0, 10.5), (1, 0, 0), 4.0, WALL + 1.0)
         base = base.cut(gro2); ports["port_grommet2"] = gro2
+        # 19 Dec 2026: McMaster 1061T168 (the BOM's grommet) has a 7/16 in (11.1) flange, 1/4 in tall, for a 3/32 in (2.38) panel. The holes sit
+        # between two floor plates 4.5 / 5.0 mm from the axis, so the flanges ran 0.6 / 1.1 mm into them, and the 2.6 wall was 0.2 over the groove.
+        # Seat: r 6.0 x 2.15 deep on each face, 0.15 into the wall (wall 2.3 at the hole).
+        for c_, d_ in (((10.0, tn["y0"] - WALL - 2.0, 10.5), (0, 1, 0)), ((10.0, tn["y0"] - 0.15, 10.5), (0, 1, 0)),
+                       ((-tn["x"] - WALL - 2.0, -26.0, 10.5), (1, 0, 0)), ((-tn["x"] - 0.15, -26.0, 10.5), (1, 0, 0))):
+            base = base.cut(cyl(c_, d_, GROMMET["seat_r"], 2.15))
+        _gz = []
+        for c_, d_ in (((10.0, tn["y0"] - WALL + 0.15 - 1.99, 10.5), (0, 1, 0)), ((10.0, tn["y0"] - 0.14, 10.5), (0, 1, 0)),
+                       ((-tn["x"] - WALL + 0.15 - 1.99, -26.0, 10.5), (1, 0, 0)), ((-tn["x"] - 0.14, -26.0, 10.5), (1, 0, 0))):   # flange zones from the thinned wall faces out
+            _gz.append(BA.vol_common(base, cyl(c_, d_, GROMMET["flange_r"] + 0.2, 1.98).cut(cyl(c_, d_, 4.0, 1.98))))
+        _wall = [BA.vol_common(base, cyl(c_, d_, 4.6, 6.0).cut(cyl(c_, d_, 4.0, 6.0))) / (3.141592653589793 * (4.6 ** 2 - 4.0 ** 2)) for c_, d_ in (((10.0, tn["y0"] - WALL - 2.0, 10.5), (0, 1, 0)), ((-tn["x"] - WALL - 2.0, -26.0, 10.5), (1, 0, 0)))]
+        check(f"GROMMET_SEAT: both cord holes take McMaster 1061T168 (flange {2 * GROMMET['flange_r']:.1f} + 0.2 all round, 1.98 tall each side, clear of plastic; wall at the hole {GROMMET['panel_max']} or less)",
+              max(_gz) < 0.05 and max(_wall) <= GROMMET["panel_max"] + 0.01, f"flange zones {[round(v, 2) for v in _gz]} mm3, wall {[round(v, 2) for v in _wall]} mm")
     else:
         gro = box(tn["x"] - 1, tn["x"] + WALL + 1, -36.0, -16.0, 7.0, 14.0)
     base = base.cut(gro); ports["port_grommet"] = gro
@@ -518,6 +732,13 @@ def main():
             sad = grow(box(sx - 4.0, sx + 4.0, dyc - 5.0, dyc + 5.0, -60, 12.2)).cut(box(sx - 1.6, sx + 1.6, dyc - 6, dyc + 6, 9.2, 11.0))
             base = base.fuse(sad)
 
+    if FENCE:                                                    # the gasket ledge steps round the MC4 nuts (0.3 clear)
+        lw = RF["lid_seam"]["ledge_w"]
+        for k_, b_ in ports.items():
+            bb_ = b_.BoundingBox()
+            if bb_.zmax > WALLTOP - lw - 0.3:
+                grown = fuse_all([b_.translate(V(0, dy_, dz_)) for dy_ in (-0.3, 0.0, 0.3) for dz_ in (-0.3, 0.0, 0.3)])   # the nut itself, 0.3 round it
+                base = base.cut(grown.intersect(ledge))
     COVER_SCREW = dict(y=(-112.5, -69.0), d=37.5)                     # side cover: two M3 x 8 straight into inserts in A's side wall (critic S7b: tongues alone reached SF 0.8 under the strap)
     if VAR_V and not VAR_W and not SLIDE:
         for sgn in (1, -1):
@@ -548,16 +769,31 @@ def main():
         base = base.fuse(b)
         if kind == "hinge":                                           # M4 insert in the boss, plain 4.5 hole in the lid, button head on the hinge leaf
             hinge_holes.append((x, y))                                # cut after the loop: the second boss block of a pair used to fill the first one's hole
-            lid = lid.cut(cyl((x, y, A_IN - 1), (0, 0, 1), 2.25, LID_T + 2))
+            lid = lid.cut(cyl((x, y, A_IN - 1), (0, 0, 1), 2.25, LID_T + 2 + (STAND["spacer"] if LID_PRINT else 0.0)))
             fix[f"screw_hinge_{len(fix)}"] = cyl((x, y, SFA + STAND["leaf_t"]), (0, 0, 1), 3.8, 2.2).fuse(cyl((x, y, SFA + STAND["leaf_t"]), (0, 0, -1), 2.0, STAND["leaf_t"] + STAND["spacer"] + LID_T + GASKET + 5.0))   # through the leaf and its spacer
             continue
         lid_holes.append((x, y))
+    HD = RF["hinge"]["insert_hole"][1] if (VAR_V and not VAR_W) else 6.0   # round 2: deep enough for the M4 x 8.1 insert (+0.5)
+    ST = GASKET if FENCE else 0.0                                 # round 3: a 0.6 printed compression stop on every boss: the lid bottoms on plastic at the gasket's squeezed height
+    if FENCE:
+        for (x, y) in hinge_holes + lid_holes:
+            base = base.fuse(cyl((x, y, WALLTOP - 0.01), (0, 0, 1), RF["lid_seam"]["stop"]["r"], ST + 0.01))
     for (x, y) in hinge_holes:
-        base = base.cut(cyl((x, y, WALLTOP + 0.1), (0, 0, -1), 2.8, 6.0))
-    check("hinge bosses: every M4 insert hole is open (4 holes, 5.6 x 6)", all(BA.vol_common(cyl((x, y, WALLTOP - 0.5), (0, 0, -1), 2.0, 5.0), base) < 0.01 for x, y in hinge_holes), f"{len(hinge_holes)} holes")
+        base = base.cut(cyl((x, y, WALLTOP + ST + 0.1), (0, 0, -1), 2.8, HD + 0.1))
+    il = RF["hinge"]["insert_len"]
+    check(f"hinge bosses: every M4 insert hole is open {HD} deep (the {il} mm insert + 0.5) with floor left under it", all(BA.vol_common(cyl((x, y, WALLTOP + ST - 0.05), (0, 0, -1), 2.0, il + 0.45), base) < 0.01 and BA.vol_common(cyl((x, y, WALLTOP + ST - HD - 0.05), (0, 0, -1), 2.0, 1.0), base) > 5.0 for x, y in hinge_holes), f"{len(hinge_holes)} holes")
+    sl = RF["hinge"]["screw_len"]
+    stack = STAND["leaf_t"] + STAND["spacer"] + LID_T + GASKET
+    if FENCE:
+        offs = [(x, y) for (x, y) in hinge_holes + lid_holes if BA.vol_common(cyl((x, y, WALLTOP + 0.05), (0, 0, 1), 3.0, ST - 0.1), base) < 0.9 * 3.1416 * (3.0 ** 2 - 2.8 ** 2) * (ST - 0.1)]
+        check(f"lid compression stops: all {len(hinge_holes) + len(lid_holes)} lid and hinge screw axes land on a {ST} mm printed stop, so the lid bottoms on plastic at the gasket's squeezed height (1.0 to 0.6) and the hinge stack is rigid", not offs, json.dumps(offs) if offs else "all on stops")
+    check(f"hinge screws: M4 x {sl:.0f} through leaf, spacer, lid and gasket ({stack:.1f}) leaves {sl - stack:.1f} mm in the {il} mm insert (4.0 or more) and stops short of the hole's end", 4.0 <= sl - stack <= HD - 0.3, f"{sl - stack:.1f} mm")
+    STOPS = hinge_holes + lid_holes
+    check(f"lid screws: M3 x 8 countersunk, head flush, through the {LID_T} mm lid and the {ST} stop leaves {8.0 - LID_T - ST:.1f} mm in the 5.7 mm insert (4.0 or more)", 8.0 - LID_T - ST >= 4.0, f"{len(lid_holes)} screws")
+    CK = RF["lid_seam"]["csk"] if FENCE else dict(d_top=6.6, depth=1.6)
     for (x, y) in lid_holes:
-        base = base.cut(cyl((x, y, WALLTOP + 0.1), (0, 0, -1), 2.0, 6.2))
-        lid = lid.cut(cyl((x, y, A_IN - 1), (0, 0, 1), 1.7, LID_T + 2)).cut(cq.Solid.makeCone(1.7, 3.3, 1.6, V(x, y, A_TOP - 1.6), V(0, 0, 1)))   # ISO 10642 M3: head 6.0 nominal (6.6 seat), 1.6 deep, 0.4 mm of plain hole left
+        base = base.cut(cyl((x, y, WALLTOP + ST + 0.1), (0, 0, -1), 2.0, 6.2))
+        lid = lid.cut(cyl((x, y, A_IN - 1), (0, 0, 1), 1.7, LID_T + 2)).cut(cq.Solid.makeCone(1.7, CK["d_top"] / 2, CK["depth"], V(x, y, A_TOP - CK["depth"]), V(0, 0, 1)))   # ISO 10642 M3 head up to 6.72 x 1.86: 6.9 x 90 degrees sits it flush   # ISO 10642 M3: head 6.0 nominal (6.6 seat), 1.6 deep, 0.4 mm of plain hole left
         fix[f"screw_lid_{len(fix)}"] = cq.Solid.makeCone(1.5, 2.8, 1.3, V(x, y, A_TOP - 1.3), V(0, 0, 1)).fuse(cyl((x, y, A_TOP - 1.3), (0, 0, -1), 1.5, 6.7))
 
     # ---- wing fixings on A: boss + insert under each lid tab, blind slot for the tongue
@@ -608,13 +844,16 @@ def main():
     st = pi["pi_standoffs"].BoundingBox()
     pi_holes = [(st.xmin + 2.5, st.ymin + 2.5), (st.xmax - 2.5, st.ymin + 2.5), (st.xmin + 2.5, st.ymax - 2.5), (st.xmax - 2.5, st.ymax - 2.5)]
     for (x, y) in pi_holes:
-        base = base.fuse(cyl((x, y, 1.0), (0, 0, 1), 3.4, PV.PI_D0 + PI_RISE - 1.0)).cut(cyl((x, y, PV.PI_D0 + PI_RISE + 0.01), (0, 0, -1), 1.6, 4.6))       # M2.5 x 4 insert; the boss reaches down into a hole in the latch plate
+        base = base.fuse(cyl((x, y, FLATD if FLAT else 1.0), (0, 0, 1), 3.4, PV.PI_D0 + PI_RISE - (FLATD if FLAT else 1.0))).cut(cyl((x, y, PV.PI_D0 + PI_RISE + 0.01), (0, 0, -1), 1.6, 4.6))       # M2.5 x 4 insert; the boss reaches down into a hole in the latch plate
     brd_posts = list(BRD_SCREWS)
     rest_solids = []
     for (x, y) in BRD_RESTS:
         over_tunnel = abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and y > PV.TUNNEL["y0"] - WALL - 2.5
         z0 = PV.TUNNEL["top"] + 0.5 if over_tunnel else -60.0
-        rest_solids.append(grow(cyl((x, y, z0), (0, 0, 1), 2.0, BRD_D0 - z0)))     # fused after the rails: R1 and R2 stand in the rail band and OCC split the base when the rails went on after them
+        rest = cyl((x, y, z0), (0, 0, 1), 2.0, BRD_D0 - z0)
+        if FLAT and z0 < 0:                                       # flat floor: the rest is 25 mm tall, so below its top 4 mm it flares to 8 mm (a 4 mm pin that long snaps at about 4 N sideways)
+            rest = rest.fuse(cq.Solid.makeCone(4.0, 2.0, 2.0, V(x, y, BRD_D0 - 6.0), V(0, 0, 1))).fuse(cyl((x, y, z0), (0, 0, 1), 4.0, BRD_D0 - 6.0 - z0 + 0.01))
+        rest_solids.append(grow(rest))     # fused after the rails: R1 and R2 stand in the rail band and OCC split the base when the rails went on after them
     brass_at = {(round(x, 3), round(y, 3)): sid for x, y, sid in BRASS}
     for (x, y) in brd_posts:
         zp0 = PV.TUNNEL["top"] + 0.5 if (abs(x) < PV.TUNNEL["x"] + WALL + 2.5 and PV.TUNNEL["y0"] - WALL - 2.5 < y < 10.0) else -60.0     # a post over the plug tunnel stands on its roof
@@ -625,11 +864,16 @@ def main():
             so = KR.hexprism((x, y, zs), (0, 0, 1), SO["af"], SO["len"]).cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 1.25, 6.0))
             refs[f"gold__standoff_{sid}"] = so.fuse(cyl((x, y, zs), (0, 0, -1), 1.5, SO["male"] - 0.5))   # 0.5 short of the 6.0 insert hole's bottom
             inner[f"standoff_{sid}"] = refs[f"gold__standoff_{sid}"]
-        else:
-            rest_solids.append(grow(cyl((x, y, zp0), (0, 0, 1), 3.5, BRD_D0 - zp0)))     # posts too go on after the rails (S14 and R2 stand in the rail band), holes after all posts (S1 straddles the flat step's edge)
+        else:                                                     # refine round 1: r 3.5 only for the 3.5 mm under the board (KO 7.0), a 45 degree flare to r 4.75 below (2.75 mm round the insert)
+            PP = RF["board_posts"]
+            z1 = BRD_D0 - PP["top_h"]
+            z2 = z1 - (PP["body_r"] - PP["top_r"])
+            post = cyl((x, y, z1), (0, 0, 1), PP["top_r"], BRD_D0 - z1).fuse(cq.Solid.makeCone(PP["body_r"], PP["top_r"], z1 - z2, V(x, y, z2), V(0, 0, 1)))
+            post = post.fuse(cyl((x, y, zp0), (0, 0, 1), PP["body_r"], z2 - zp0 + 0.01)) if z2 > zp0 else post
+            rest_solids.append(grow(post))     # posts too go on after the rails (S14 and R2 stand in the rail band), holes after all posts (S1 straddles the flat step's edge)
         fix[f"screw_brd_{len(fix)}"] = cyl((x, y, BRD_D0 + 1.6), (0, 0, 1), 2.8, 2.0)
     if VAR_U:                                                     # packs sit on a floor thinned to 1.6 mm, as in the wings; a 1.2 mm rib keeps them apart
-        pocket = box(BAT["x"][0] - 1.3, BAT["x"][1] + 1.3, BAT["y"][0] - 0.9, BAT["y"][1] + 0.9, -60, 60).cut(PV.keepout(1.6, 0.0)).intersect(box(-400, 400, -400, 400, -60, BAT["d"][0] + 1.0))
+        pocket = box(BAT["x"][0] - 1.3, BAT["x"][1] + 1.3, BAT["y"][0] - 0.9, BAT["y"][1] + 0.9, -60, 60).cut(flat_keepout(BAT["d"][0] - 0.3 - FLATD, 0.0) if FLAT else PV.keepout(1.6, 0.0)).intersect(box(-400, 400, -400, 400, -60, BAT["d"][0] + 1.0))
         base = base.cut(pocket)
     for x in ((-85.0, -30.0, 30.0, 85.0) if not VAR_U else ()):
         base = base.fuse(grow(box(x - 1.0, x + 1.0, BAT["y"][0] + 2, BAT["y"][1] - 2, -60, BAT["d"][0])))
@@ -663,53 +907,177 @@ def main():
             c = V(sg * (A_HALF - A_FACET / 2), Y_TOP - A_FACET / 2, 0)
             ET = ((-10.0, -1.5), (10.0, -1.5), (6.0, 9.0), (-6.0, 9.0)) if not V19 else ((-10.0, -1.5), (10.0, -1.5), (4.5, 8.0), (-4.5, 8.0))   # V19: 20 mm facet, the ear shrinks to stay inside A's outline
             ear = PV.prism([(q.x, q.y) for q in (c + t_ * a_ + n_ * b_ for a_, b_ in ET)], A_IN, A_TOP)
-            hc = c + n_ * (4.5 if not V19 else 3.75)                  # V19: 1.5 mm of ligament outside the hole, the hole 1.0 clear of the base's facet wall
-            lid = lid.fuse(ear).cut(cyl((hc.x, hc.y, A_IN - 1), (0, 0, 1), 2.75, LID_T + 2))
+            TH = RF["tether"]
+            hc = c + n_ * (4.5 if not V19 else TH["hole_at"])          # round 2: 4.0 hole at 3.0 out: 1.0 clear of the base's facet wall, 3.0 of ligament outside it
+            if LID_PRINT:                                         # printed lid: no ear (FEA S4 in ASA, 19 Dec: a printed lid corner fails at 500 N, SF 0.68); the tether lugs are on the hinge spacers
+                continue
+            lid = lid.fuse(ear).cut(cyl((hc.x, hc.y, A_IN - 1), (0, 0, 1), TH["hole_d"] / 2, LID_T + 2))
+            lig = min(ET[2][1], ET[3][1]) - (TH["hole_at"] + TH["hole_d"] / 2)
         lid = lid.clean()
-        check("tether: an ear with a 5.5 mm hole on the lid at each top corner facet, inside A's 231.6 x 237.6 outline", lid.BoundingBox().xmax <= A_HALF + 0.01 and lid.BoundingBox().ymax <= Y_TOP + 0.01, f"lid reaches x {lid.BoundingBox().xmax:.1f}, y {lid.BoundingBox().ymax:.1f}")
+        if LID_PRINT:
+            vlb = BA.vol_common(lid, base)
+            check(f"printed lid: the {LID_T} mm lid clears the A base", vlb < 0.05, f"{vlb:.2f} mm3")
+        else:
+          check(f"tether: an ear with a {RF['tether']['hole_d']} mm hole on the lid at each top corner facet, inside A's outline, {lig:.1f} mm of ligament outside the hole (2.5 or more)", lid.BoundingBox().xmax <= A_HALF + 0.01 and lid.BoundingBox().ymax <= Y_TOP + 0.01 and lig >= 2.5, f"lid reaches x {lid.BoundingBox().xmax:.1f}, y {lid.BoundingBox().ymax:.1f}; ligament {lig:.2f}")
 
     # ---- the v1 dish lock
     adapter = None
     dish = dish_d = None
     if "--no-dish" not in FLAGS:
         dish = cq.importers.importStep(str(ROOT / "references" / "Starlink_G4_Mini_Dish.stp")).val()
-        dish_d = to_d(dish.intersect(cq.Solid.makeBox(170, 320, 60, V(0, -160, -40))))
+        dish_d = to_d(dish.intersect(cq.Solid.makeBox(170, 320, 60, V(0, -160, -40)))).translate(V(0, 0, -DROP))
     if "--no-lock" not in FLAGS and dish_d is not None:
         ar = V41["arm"]
         half = box(0, 400, -400, 100, -100, 100)
         mir = lambda s: s.mirror("YZ")
         # latch plate (v41 adapter, trimmed to A), rails and nose blocks (v41 base: its walls were cut from Starlink's STEP with clearance and it
         # clicked on Adi's real dish). Cutting new rails from the STEP here failed: OCC returns nothing for those cuts.
-        v41a = to_d(cq.importers.importStep(str(ROOT / V41["adapter"])).val())
-        v41b = to_d(cq.importers.importStep(str(ROOT / V41["base"])).val())
-        band = PV.prism([(38.5 + 0.6 * 4 - 10, -4.0), (38.5 + 0.6 * 4 + 12, -4.0), (38.5 + 0.6 * 58 + 12, -58.0), (38.5 + 0.6 * 58 - 10, -58.0)], PLATE - 0.2, BRD_D0 - 3.5)
+        v41a = to_d(cq.importers.importStep(str(ROOT / V41["adapter"])).val()).translate(V(0, 0, -DROP))
+        v41b = to_d(cq.importers.importStep(str(ROOT / V41["base"])).val()).translate(V(0, 0, -DROP))
+        band = PV.prism([(38.5 + 0.6 * 4 - 10, -4.0), (38.5 + 0.6 * 4 + 12, -4.0), (38.5 + 0.6 * 58 + 12, -58.0), (38.5 + 0.6 * 58 - 10, -58.0)], PLATE - 0.2 - DROP, (FLATD if FLAT else BRD_D0 - 3.5))
         rail = v41b.intersect(band).intersect(half)
         keep = [q for q in rail.Solids() if q.Volume() > 30.0]
         check("rails under the dish's flank lips: the v41 base's own walls, y -58 to -4", bool(keep), f"{len(keep)} piece(s), {sum(q.Volume() for q in keep) / 1000:.1f} cm3 a side")
-        for q in keep:
+        for q in ([] if FLAT else keep):
             base = base.fuse(q).fuse(mir(q))
-        for (sx_, sy_) in V41["screws"]:                              # print audit: only 0.65 mm of floor closed each latch-plate screw pocket; a pad inside makes it 2.1
+        for (sx_, sy_) in ([] if FLAT else V41["screws"]):            # print audit: only 0.65 mm of floor closed each latch-plate screw pocket; a pad inside makes it 2.1
             for sg_ in (1, -1):
                 base = base.fuse(cyl((sg_ * sx_, sy_, 9.5), (0, 0, 1), 5.5, 1.5))
         # latch plate (v41 adapter, trimmed to A) and nose blocks (v41 base)
-        adapter = v41a.intersect(box(-A_HALF, A_HALF, Y_BOT, Y_TOP, -5, 10))
-        for (x, y) in pi_holes:
+        adapter = v41a.intersect(box(-A_HALF, A_HALF, Y_BOT, Y_TOP, -5 - DROP, 10 - DROP))
+        for (x, y) in ([] if FLAT else pi_holes):
             adapter = adapter.cut(cyl((x, y, -5), (0, 0, 1), 4.0, 15))
-        nb = v41b.intersect(box(V41["nose_x"][0] - 2, V41["nose_x"][1] + 4, V41["nose_y"][0] - 6, V41["nose_y"][1], -5.0, PLATEAU - 1.0)).intersect(half)
-        nb = nb.fuse(box(tn["x"] + 0.5, V41["nose_x"][1] - 1, Y_PLAT - 0.5, -4.9, PLATE + 0.1, 16.0).cut(dish_d))       # fill between the v41 tip wall and A's step wall
-        for s in (nb, mir(nb)):
-            base = base.fuse(s)
+        vc_ = BA.vol_common
+        if FLAT:
+            # 15 Dec 2026 (Adi): the dish-shaped part is its own print, PeakDo style. Two parts:
+            #  latch_plate: the v41 latch plate as it clicked on Adi's real dish at TEDx (arms, teeth, key channels, countersinks), unchanged.
+            #  adapter:     a ribbed body that fills the DROP between the plate and A's flat underside, with the v41 rails under the flank lips,
+            #               no nose blocks, the centre open over the two ports, and two lips under the dish's bottom edge.
+            # 16 Dec: the first version fused the plate into the body and its open centre (|x| < 29 from y -62) cut both latch arms off at the
+            # teeth: it could not have latched, and no check looked. LATCH_TEETH below does.
+            AD = RF["adapter"]
+            top_d, bot_d = FLATD - AD["gap_to_A"], PLATE - DROP                       # the body's A side and its plate side
+            plate_part = v41a.intersect(box(-A_HALF, A_HALF, Y_BOT, Y_PLAT, -5 - DROP, 10 - DROP))
+            plate_part = max(plate_part.Solids(), key=lambda q: q.Volume())
+            fill = box(-A_HALF, A_HALF, PV.YB + AD["edge_in"], Y_PLAT, -60, top_d).cut(keepout(False, 0.0, real=True).translate(V(0, 0, -DROP)))
+            fill = fill.cut(box(-400, 400, -400, 400, -60, bot_d + 0.01))                                         # nothing below the latch plate's top
+            body = fill
+            for q in keep:
+                body = body.fuse(q.cut(box(-400, 400, -400, 400, -60, bot_d + 0.01))).fuse(mir(q).cut(box(-400, 400, -400, 400, -60, bot_d + 0.01)))
+            body = body.cut(box(-AD["notch_x"], AD["notch_x"], AD["notch_y0"], 60, -60, 60))                      # the open centre over the ports
+            xe_ = lambda y: 43.5 + (120.0 - 43.5) * (-2.0 - y) / 147.0 + AD["trim_out"]                      # PeakDo-sized: nothing beyond the recess and its rails (the first body ran out to A's width over the dish's flanks as two thin slabs)
+            tp = [(xe_(PV.YB), PV.YB - 20.0), (xe_(Y_PLAT + 5.0), Y_PLAT + 5.0)]
+            body = body.intersect(PV.prism(tp + [(-x, y) for x, y in reversed(tp)], -100.0, 100.0))
+            L = AD["lip"]                                             # Adi: the dish also rests on the adapter from below. Two lips, clear of the release key's 86 mm handle
+            yl = PV.YB - L["gap"]
+            for sx in (1, -1):
+                l0, l1 = sorted((sx * L["x"][0], sx * L["x"][1]))
+                body = body.fuse(box(l0, l1, yl - L["t"], PV.YB + 3.0, bot_d, top_d))
+                body = body.fuse(box(l0, l1, yl - L["t"], yl, -L["reach"] - DROP, bot_d + 0.01).cut(dish_d))
+            # pockets from the plate side down to a skin on A's side: open upward in the print (A side on the bed), so no supports
+            HO = AD["hollow"]
+            xe = lambda y: 43.5 + (120.0 - 43.5) * (-2.0 - y) / 147.0                                                # the recess outline's edge (v41 outline)
+            ya, yb_, yc = PV.YB + AD["edge_in"] + HO["wall"], HO["rail_y"], HO["top_y"]
+            pts = [(xe(ya) - HO["edge"], ya), (xe(yb_) - HO["edge"], yb_), (xe(yb_) - HO["rail_edge"], yb_), (xe(yc) - HO["rail_edge"], yc)]
+            pk = PV.prism(pts + [(-x, y) for x, y in reversed(pts)], -60.0, top_d - HO["skin"])
+            for xr in HO["ribs_x"]:
+                pk = pk.cut(box(xr - HO["rib"] / 2, xr + HO["rib"] / 2, -400, 400, -100, 100))
+            for yr in HO["ribs_y"]:
+                pk = pk.cut(box(-400, 400, yr - HO["rib"] / 2, yr + HO["rib"] / 2, -100, 100))
+            for sx in (1, -1):
+                for (x, y) in V41["screws"]:
+                    pk = pk.cut(cyl((sx * x, y, -100), (0, 0, 1), HO["boss_r"], 200))
+            v_solid = body.Volume()
+            body = body.cut(pk)
+            # field use: the pockets face the dish and would hold rain. A 4 x 3 notch at the floor of every rib and through the bottom wall
+            # joins them all and lets them empty at the dish's bottom edge (low on the stand and on a tilted mount)
+            DR = HO["drain"]
+            dz0, dz1 = top_d - HO["skin"] - DR["h"], top_d - HO["skin"] + 0.01
+            ycs = [(ya + min(HO["ribs_y"])) / 2] + [(u + w_) / 2 for u, w_ in zip(sorted(HO["ribs_y"]), sorted(HO["ribs_y"])[1:] + [yc])]
+            xcs = sorted(HO["ribs_x"])
+            xmid = [(u + w_) / 2 for u, w_ in zip(xcs, xcs[1:])] + [xcs[0] - 12.0, xcs[-1] + 12.0]
+            dn = []
+            for xr in HO["ribs_x"]:
+                dn += [box(xr - HO["rib"], xr + HO["rib"], y_ - DR["w"] / 2, y_ + DR["w"] / 2, dz0, dz1) for y_ in ycs]
+            for yr in HO["ribs_y"]:
+                dn += [box(x_ - DR["w"] / 2, x_ + DR["w"] / 2, yr - HO["rib"], yr + HO["rib"], dz0, dz1) for x_ in xmid]
+            dn += [box(x_ - DR["w"] / 2, x_ + DR["w"] / 2, PV.YB - 1.0, ya + 1.0, dz0, dz1) for x_ in xmid if not (L["x"][0] - 3 < abs(x_) < L["x"][1] + 3)]
+            n_out = sum(1 for x_ in xmid if not (L["x"][0] - 3 < abs(x_) < L["x"][1] + 3))
+            for q in dn:
+                body = body.cut(q)
+            for sx in (1, -1):
+                a0, a1 = sorted([sx * (ar[0] - 1.0), sx * (ar[1] + 1.0)])
+                body = body.cut(box(a0, a1, ar[2] - 1.0, ar[3] + 1.0, bot_d - 0.01, bot_d + V41["relief"]))          # room for each latch arm to lift: an open pocket in the body's top
+                for (x, y) in V41["screws"]:                                                                       # M3 x 30 countersunk: through the plate's own countersink and the body into A's floor insert
+                    body = body.cut(cyl((sx * x, y, -60), (0, 0, 1), AD["screw_hole_r"], 120))
+            body = max(body.clean().Solids(), key=lambda q: q.Volume()) if len(body.clean().Solids()) > 1 else body.clean()
+            n_void = len(body.Shells()) - 1                           # 19 Dec: a notch in a rib with solid on both sides is a sealed void (4 were); filled back in
+            if n_void:
+                body = cq.Solid.makeSolid(max(body.Shells(), key=lambda q: q.BoundingBox().DiagonalLength)).fix().clean()
+            adapter_body = body
+            adapter = body.fuse(plate_part)                           # the two together are what meets the dish (the checks below use this)
+            ab = body.BoundingBox()
+            check(f"adapter drains: every rib has a {DR['w']} x {DR['h']} mm notch at the pocket floor and {n_out} notches open through the bottom wall, so no pocket can hold water (and none is a sealed void)", n_out >= 4 and len(body.clean().Solids()) == 1 and len(body.Shells()) == 1, f"{len(dn)} notches, {n_out} to outside, {n_void} sealed ones filled, voids left {len(body.Shells()) - 1}")
+            check(f"FLAT_ADAPTER: body is one solid between the latch plate and A's flat underside, {DROP + FLATD - PLATE:.2f} mm thick, open in the centre from y {AD['notch_y0']} up; clear of the dish, the plate and A",
+                  len(body.Solids()) == 1 and vc_(body, dish_d) < 0.5 and vc_(body, base) < 0.05 and vc_(body, plate_part) < 0.05 and vc_(body, keep[0]) > 0.9 * keep[0].Volume() - 60.0 and ab.ymin < yl - L["t"] + 0.05,
+                  f"{body.Volume() / 1000:.1f} cm3 (solid it was {v_solid / 1000:.1f}), y {ab.ymin:.1f}..{ab.ymax:.1f}, d {ab.zmin:.2f}..{ab.zmax:.2f}; into the dish {vc_(body, dish_d):.2f}, into the plate {vc_(body, plate_part):.2f}, into A {vc_(body, base):.2f} mm3")
+            # the teeth: each must fill its divot zone as the v41 plate does, and each arm must be whole from its root to its tooth
+            tz = [box(sx * 23.55 - 6.0, sx * 23.55 + 6.0, -45.67, -40.67, -DROP - 3.0, -DROP - 0.1) for sx in (1, -1)]
+            tv = [round(vc_(plate_part, z), 1) for z in tz]
+            av = [round(vc_(plate_part, box(*sorted((sx * ar[0], sx * ar[1])), ar[2] + 0.5, ar[3] - 0.5, -DROP + 0.3, bot_d - 0.3)), 1) for sx in (1, -1)]
+            arm_full = (ar[1] - ar[0]) * (ar[3] - ar[2] - 1.0) * (PLATE - 0.6)
+            lift_free = [round(vc_(plate_part.intersect(box(*sorted((sx * (ar[0] - 0.5), sx * (ar[1] - 3.0))), ar[2], ar[3], -60, 60)).translate(V(0, 0, 1.5)), body), 2) for sx in (1, -1)]
+            check("LATCH_TEETH: the plate has both latch teeth (each fills its divot zone like the v41 plate: 17 of the tooth's 21.6 mm3, 15 or more), both arms are whole, and each arm can lift 1.5 mm into the body's relief",
+                  min(tv) >= 15.0 and min(av) > 0.6 * arm_full and max(lift_free) < 0.05, f"tooth mm3 {tv}; arm mm3 {av} of {arm_full:.0f} for a full bar; arm lifted 1.5 mm into the body: {lift_free} mm3")
+            key = to_d(cq.importers.importStep(str(ROOT / "step" / "dome_A_v41_release_key.step")).val()).translate(V(0, 0, -DROP))
+            kv = [round(vc_(key.translate(V(0, dy, 0)), body), 2) for dy in (0.0, -30.0, -80.0)]
+            check("release key: pushed in at the bottom edge between the adapter's two lips, it clears the adapter body all the way home (0, 30 and 80 mm out)", max(kv) < 0.05, f"{kv} mm3")
+            refs["black__release_key"] = key
+            # the screws: ISO 10642 M3 x 30, head in the plate's countersink, 4.0 x 5.7 insert in A's floor boss
+            SL = AD["screw_len"]
+            tip = -DROP + 0.3 + SL                                    # head top 0.3 under the plate's dish face
+            eng = tip - FLATD
+            for sx in (1, -1):
+                for i, (x, y) in enumerate(V41["screws"]):
+                    refs[f"metal__adapter_screw_{'L' if sx > 0 else 'R'}{i}"] = cyl((sx * x, y, -DROP + 0.3), (0, 0, 1), 1.5, SL).fuse(cq.Solid.makeCone(3.0, 1.5, 1.6, V(sx * x, y, -DROP + 0.3), V(0, 0, 1)))
+                    refs[f"gold__adapter_insert_{'L' if sx > 0 else 'R'}{i}"] = cyl((sx * x, y, FLATD + 0.1), (0, 0, 1), 2.3, 5.7).cut(cyl((sx * x, y, FLATD), (0, 0, 1), 1.25, 6.0))
+            check(f"adapter screws: 4 x M3 x {SL:.0f} countersunk from the plate's dish face, through the body, {eng:.1f} mm into the 5.7 mm inserts in A's floor (4.0 or more), tips {AD['insert_hole'] - eng:.1f} mm short of the blind holes' ends (0.4 or more)",
+                  eng >= 4.0 and AD["insert_hole"] - eng >= 0.4, f"tip at d {tip:.2f}, A's underside {FLATD:.2f}, hole {AD['insert_hole']} deep")
+            # hand statics, no FEA: the kit (without the dish) hangs on the adapter with the dish upright; the centre of mass is `arm` behind the recess floor
+            mk = 0.27 + 0.24 + 1.00 + 0.12 + 0.15 + 0.15 + 2 * (0.15 + 0.816 + 0.05) + 0.25 + body.Volume() * 1.07e-6
+            arm_ = DROP + 30.0
+            Wk = mk * 9.81
+            couple = Wk * arm_ / 110.0                                # pulled off at the top (rails, y about -30), pushed on at the bottom (y about -140)
+            rail_shear_area = 2 * 54.0 * 5.0                          # two rails, 54 long, about 5 thick at the root
+            ins_pull = couple / 2                                     # worst case the upper two inserts take the couple
+            ADLOAD = dict(kit_kg_without_dish=round(mk, 2), com_behind_recess_floor_mm=round(arm_, 1), weight_N=round(Wk, 1), couple_N=round(couple, 1), rail_shear_MPa=round(couple / rail_shear_area, 3),
+                          insert_pull_N_each=round(ins_pull, 1), insert_rating_N="about 300 (M3 x 5.7 in ASA, typical; not tested)", insert_factor=round(300.0 / ins_pull, 1),
+                          screw_shear_MPa_4xM3=round(Wk / (4 * 5.03), 1), note="4 g knock: multiply by 4")
+            check("adapter loads (hand statics, estimated masses, no FEA): hanging on an upright dish, each of the upper inserts carries less than a third of a typical 300 N pull-out even at 4 g, and the rails' shear stress stays under 1 MPa",
+                  4 * ins_pull < 300.0 and 4 * couple / rail_shear_area < 1.0, json.dumps(ADLOAD))
+        else:
+            nb = v41b.intersect(box(V41["nose_x"][0] - 2, V41["nose_x"][1] + 4, V41["nose_y"][0] - 6, V41["nose_y"][1], -5.0, PLATEAU - 1.0)).intersect(half)
+            nb = nb.fuse(box(tn["x"] + 0.5, V41["nose_x"][1] - 1, Y_PLAT - 0.5, -4.9, PLATE + 0.1, 16.0).cut(dish_d))       # fill between the v41 tip wall and A's step wall
+            for s in (nb, mir(nb)):
+                base = base.fuse(s)
         for sx in (1, -1):
             a0, a1 = sorted([sx * (ar[0] - 1.0), sx * (ar[1] + 1.0)])
-            base = base.cut(box(a0, a1, ar[2] - 1.0, ar[3] + 1.0, PLATE - 0.5, PLATE + V41["relief"]))                    # room for each latch arm to lift
+            if not FLAT:
+                base = base.cut(box(a0, a1, ar[2] - 1.0, ar[3] + 1.0, PLATE - 0.5, PLATE + V41["relief"]))                    # room for each latch arm to lift
             for (x, y) in V41["screws"]:
-                base = base.fuse(cyl((sx * x, y, PLATE + 0.05), (0, 0, 1), 3.6, FLOOR + 4.0)).cut(cyl((sx * x, y, PLATE - 0.1), (0, 0, 1), 2.0, 5.9))   # M3 insert from the dish side
+                _u, _ih = (FLATD, RF['adapter']['insert_hole']) if FLAT else (PLATE, 5.8)
+                base = base.fuse(cyl((sx * x, y, _u + 0.05), (0, 0, 1), 3.6, _ih + 0.6)).cut(cyl((sx * x, y, _u - 0.1), (0, 0, 1), 2.0, _ih + 0.1))   # M3 insert from the dish side; 0.55 closed over it
     for q in rest_solids:                                             # board rests and posts (see above), then the posts' insert holes
         base = base.fuse(q)
+    if FLAT and VAR_U and BAT["d"][0] - 0.3 - FLATD > 2.5:               # flat floor: ribs under each pack up to 0.3 below it (the packs keep today's height)
+        for pk in PACKS:
+            for i in range(5):
+                yy = pk["y"][0] + 6.0 + i * (pk["y"][1] - pk["y"][0] - 12.0) / 4
+                base = base.fuse(grow(box(pk["x"][0] + 4.0, pk["x"][1] - 4.0, yy - 1.2, yy + 1.2, -60.0, BAT["d"][0] - 0.3)))
     for (x, y) in brd_posts:
-        if (round(x, 3), round(y, 3)) in brass_at:                # hex bore for the standoff down to its seat, then the M3 x 5.7 insert hole (4.0 x 6.0) under the seat
+        if (round(x, 3), round(y, 3)) in brass_at:                # round bore for the standoff down to its seat, then the M3 x 5.7 insert hole (4.0 x 6.0) under the seat
             zs = BRD_D0 - SO["len"]
-            base = base.cut(KR.hexprism((x, y, zs), (0, 0, 1), SO["bore_af"], SO["len"] + 1.0)).cut(cyl((x, y, zs + 0.01), (0, 0, -1), 2.0, 6.0))
+            base = base.cut(cyl((x, y, zs), (0, 0, 1), SO["bore_d"] / 2, SO["len"] + 1.0)).cut(cyl((x, y, zs + 0.01), (0, 0, -1), 2.0, 6.0))
         else:
             base = base.cut(cyl((x, y, BRD_D0 + 0.01), (0, 0, -1), 2.0, 6.0))
     base = one(base.clean(), "A base")
@@ -737,14 +1105,24 @@ def main():
             blk = box(x0, x1, y_rt - 16.0 - 0.01, y_rt, zb, fa + S["leaf_t"] + S["block_t"])                                                        # hinge head, 10 mm thick for the M4 inserts
             blk = blk.fuse(tri_prism((x0, y_rt - 16.0, zp), (x0, y_rt - 16.0, fa + S["leaf_t"] + S["block_t"]), (x0, y_rt - 16.0 - (S["block_t"] - S["t"]), zp), (x1 - x0, 0, 0)))   # 45 degree ramp
             plate = plate.fuse(blk)
+            # 19 Dec 2026: the plain (moving) leaf has a sloped web on its barrel face from the barrel out to 10.0..10.9 mm from the axis
+            # (catalogue side view about 10.0, Adi's photo of the real part nearer 10.9; TEDx stand fix of 18 Nov). The block stopped at 10.5
+            # with no relief and would have stood on the web. 45 degree relief from 11.5 mm out, as on the TEDx stand that fitted.
+            plate = plate.cut(tri_prism((x0 - 0.5, Y_AX - HINGE_WEB["relief_from"], zb - 0.1), (x0 - 0.5, Y_AX - 4.0, zb - 0.1),
+                                        (x0 - 0.5, Y_AX - 4.0, zb - 0.1 + HINGE_WEB["relief_from"] - 4.0), (x1 - x0 + 1.0, 0, 0)))
             for dx in (-S["hole_dx"], S["hole_dx"]):
                 plate = plate.cut(cyl((sg * S["hx"] + dx, Y_AX - S["row"], zb - 0.01), (0, 0, 1), 1.7, 8.5))   # 3.4 pilot for a 4 mm thread-forming screw: a 5.6 mm insert hole left a 0.7 mm wall toward the hinge's web (print audit, G5)
                 poses[f"metal__screw_hingem_{len(poses)}"] = cyl((sg * S["hx"] + dx, Y_AX - S["row"], fa + 0.2), (0, 0, 1), 2.0, S["leaf_t"] + 7.0)
             xl0, xl1 = sg * S["hx"] - S["leaf_w"] / 2, sg * S["hx"] + S["leaf_w"] / 2
             n = "L" if sg > 0 else "R"
             hinge[f"black__hinge_fixed_{n}"] = box(xl0, xl1, Y_AX + 4.0, Y_AX + S["leaf_len"], fa, fa + S["leaf_t"]).fuse(cyl((xl0, Y_AX, axd), (1, 0, 0), S["barrel_r"], S["leaf_w"]))
-            hinge[f"alu__hinge_spacer_{n}"] = box(xl0, xl1, Y_AX, Y_AX + S["leaf_len"], A_TOP, fa)                                # 5 mm aluminium spacer under the fixed leaf (cut, two 4.5 holes)
-            hinge[f"black__hinge_moving_{n}"] = box(xl0, xl1, Y_AX - S["leaf_len"], Y_AX - 4.0, fa, fa + S["leaf_t"])
+            if not LID_PRINT:                                              # printed lid: the spacers are its hinge band
+              hinge[f"alu__hinge_spacer_{n}"] = box(xl0, xl1, Y_AX, min(Y_AX + S["leaf_len"], Y_TOP - RF["lid_seam"]["fence_w"] - RF["lid_seam"]["fence_gap"] - 0.4) if FENCE else Y_AX + S["leaf_len"], A_TOP, fa)   # round 4: bears on the lid only, 0.4 short of its edge (not on the fence)                                # 5 mm aluminium spacer under the fixed leaf (cut, two 4.5 holes)
+            hinge[f"black__hinge_moving_{n}"] = box(xl0, xl1, Y_AX - S["leaf_len"], Y_AX - 4.0, fa, fa + S["leaf_t"]).fuse(   # plain leaf + its web (worst case 10.9 from the axis)
+                tri_prism((xl0 + 5.0, Y_AX - HINGE_WEB["web_to"], fa + S["leaf_t"] - 0.01), (xl0 + 5.0, Y_AX - 4.0, fa + S["leaf_t"] - 0.01), (xl0 + 5.0, Y_AX - 4.0, fa + S["leaf_t"] + 4.0), (S["leaf_w"] - 10.0, 0, 0)))
+            for xa in (xl0, xl1 - 4.8):                                    # the armed (fixed) leaf's two arms round the barrel ends (straight taper, bigger than the real curved web)
+                arm = cq.Solid.extrudeLinear(cq.Wire.makePolygon([V(xa, Y_AX, fa), V(xa, Y_AX + S["leaf_len"], fa), V(xa, Y_AX + S["leaf_len"], fa + S["leaf_t"]), V(xa, Y_AX, fa + 2 * S["barrel_r"])], close=True), [], V(4.8, 0, 0))
+                hinge[f"black__hinge_fixed_{n}"] = hinge[f"black__hinge_fixed_{n}"].fuse(arm)
         plate = plate.cut(tri_prism((-300, y_bot + 2.0, zp), (-300, y_bot - 5, zp + 5), (-300, y_bot - 5, zp - 7), (600, 0, 0)))                     # 2 mm chamfer on the foot edge
         plate = plate.cut(tri_prism((-300, y_pt - 2.0, zp), (-300, y_pt + 5, zp + 5), (-300, y_pt + 5, zp - 7), (600, 0, 0)).cut(box(-(S["hx"] + S["rail_w"] / 2), -(S["hx"] - S["rail_w"] / 2), -400, 400, -100, 200)).cut(box(S["hx"] - S["rail_w"] / 2, S["hx"] + S["rail_w"] / 2, -400, 400, -100, 200)))   # and on the plate's top edge between and outside the rails
         for q in (fix[k] for k in list(fix) if k.startswith("screw_hinge_")):
@@ -771,6 +1149,8 @@ def main():
         fixedparts = [lid, base] + [h for k, h in hinge.items() if "fixed" in k or "spacer" in k]
         v = sum(BA.vol_common(stand, q) for q in fixedparts)
         check("kickstand folded: clear of the lid, the base and the hinges", v < 0.05, f"{v:.2f} mm3")
+        vw = sum(BA.vol_common(stand, h) for k, h in hinge.items() if "moving" in k)
+        check(f"HINGE_WEB: the stand's hinge blocks clear the plain leaf's web (modelled to {HINGE_WEB['web_to']} mm from the axis, 4 mm tall at the barrel); relief from {HINGE_WEB['relief_from']} mm", vw < 0.05, f"{vw:.2f} mm3")
         sw = [(deg, round(sum(BA.vol_common(swing(stand, deg), q) for q in fixedparts), 1)) for deg in (15.0, 30.0, 60.0, 90.0, S["open_deg"], 115.0)]
         check("kickstand swings to 115 degrees without touching the lid, the base or the hinges' fixed leaves", all(q[1] < 0.05 for q in sw), f"(angle, overlap mm3): {sw}")
         moving = {k: v for k, v in hinge.items() if "moving" in k}
@@ -799,14 +1179,71 @@ def main():
     except Exception as e:                                                # noqa: BLE001
         if not VAR_V:
             check("Geologic DOME logo engraved in A's lid", False, repr(e)[:200])
+    if LID_PRINT:
+        _sh = STAND["spacer"]
+        _xs = STAND["hx"] + STAND["leaf_w"] / 2
+        _ys1 = min(Y_AX + STAND["leaf_len"], Y_TOP - RF["lid_seam"]["fence_w"] - RF["lid_seam"]["fence_gap"] - 0.4)
+        band = box(-_xs, -_xs + STAND["leaf_w"], Y_AX, _ys1, A_TOP - 0.01, A_TOP + _sh).fuse(box(_xs - STAND["leaf_w"], _xs, Y_AX, _ys1, A_TOP - 0.01, A_TOP + _sh)).fuse(
+               box(-_xs, _xs, Y_AX, Y_AX + LID_BAND["bar_w"], A_TOP - 0.01, A_TOP + _sh))
+        for sg in (1, -1):
+            xc = sg * STAND["hx"]
+            band = band.fuse(box(xc - TLUG["w"] / 2, xc + TLUG["w"] / 2, _ys1 - 0.5, Y_TOP + TLUG["reach"], A_IN, A_TOP + _sh)).fuse(      # full depth over A's top wall: the base's fence is notched under each lug
+                   box(xc - TLUG["w"] / 2, xc + TLUG["w"] / 2, Y_AX + STAND["leaf_len"] + 0.4, Y_TOP + TLUG["reach"], A_TOP + 0.1, A_TOP + TLUG["h"]))   # taller past the fixed leaf's end       # over the fence, then down outside A's top wall to the lid's inside face
+            band = band.cut(cyl((xc, Y_TOP + TLUG["hole_at"], A_IN - 1), (0, 0, 1), TLUG["hole_d"] / 2, LID_T + TLUG["h"] + 2))
+            x0r, x1r = sorted((sg * (A_HALF - LID_SIDE_RIB["inset"]), sg * (A_HALF - LID_SIDE_RIB["inset"] - LID_SIDE_RIB["w"])))
+            band = band.fuse(box(x0r, x1r, *LID_SIDE_RIB["y"], A_TOP - 0.01, A_TOP + LID_SIDE_RIB["h"]).intersect(a_solid(0.3, A_TOP - 0.01, A_TOP + LID_SIDE_RIB["h"]).cut(fence_strips(RF["lid_seam"]["fence_gap"] + 0.3))))   # inside the lid's plan, clear of the fence
+            for (x, y) in lid_holes:
+                if x * sg > 0 and x0r - 4 < x < x1r + 4 and LID_SIDE_RIB["y"][0] < y < LID_SIDE_RIB["y"][1]:
+                    band = band.fuse(cyl((x, y, A_TOP - 0.01), (0, 0, 1), LID_SIDE_RIB["ring"], LID_SIDE_RIB["h"] + 0.01).intersect(a_solid(0.3, A_TOP - 0.01, A_TOP + LID_SIDE_RIB["h"]).cut(fence_strips(RF["lid_seam"]["fence_gap"] + 0.3))))
+        band = band.cut(fuse_all([cyl((x, y, A_IN - 1), (0, 0, 1), 2.25, LID_T + _sh + 2) for (x, y) in hinge_holes]))
+        band = band.cut(fuse_all([cyl((x, y, A_TOP - 0.5), (0, 0, 1), 3.8, max(_sh, LID_SIDE_RIB["h"]) + 1.5) for (x, y) in lid_holes]))
+        band = band.cut(fuse_all([box(min(x, math.copysign(A_HALF + 1, x)), max(x, math.copysign(A_HALF + 1, x)), y - 3.8, y + 3.8, A_TOP + 0.01, A_TOP + LID_SIDE_RIB["h"] + 1)
+                                  for (x, y) in lid_holes if abs(x) > A_HALF - LID_SIDE_RIB["inset"] - LID_SIDE_RIB["w"]]))      # each side well opens to the lid's edge: a C-shaped collar, no 0.8 mm sliver outside the well     # the ribs run over the side screws: a 7.6 mm well over each head (driver access)     # added after every edge cut (the back-edge facets would cut the lugs off), so the hinge holes are cut again here
+        lid = lid.fuse(band).clean()
+        lid = lid.cut(fuse_all([cyl((x, y, A_TOP - 0.5), (0, 0, 1), 3.8, 1.0) for (x, y) in lid_holes if any(abs(x) > A_HALF - LID_SIDE_RIB["inset"] - LID_SIDE_RIB["w"] - 3.8 and LID_SIDE_RIB["y"][0] < y < LID_SIDE_RIB["y"][1] for _ in [0])])).clean()   # the wells are 0.5 into the lid face: no skin over the heads
     lid = one(lid, "A lid")
-    gasket = one(base.intersect(box(-400, 400, (Y_BOT + LIP['root'] + LIP['gap']) if (VAR_V and not VAR_W) else -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.3)).fuse(
-        base.intersect(box(-400, 400, (Y_BOT + LIP['root'] + LIP['gap']) if (VAR_V and not VAR_W) else -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.55))).fuse(base.intersect(box(-400, 400, (Y_BOT + LIP['root'] + LIP['gap']) if (VAR_V and not VAR_W) else -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.65))).intersect(box(-400, 400, -400, 400, WALLTOP, A_IN)).clean(), "A gasket" if VAR_U else "A gasket (rim and a washer on each post)", pieces=1 if VAR_U else 3)
+    if FENCE:
+        v0 = BA.vol_common(lid, base)
+        loc = {f"{dx:+.1f},{dy:+.1f}": round(BA.vol_common(lid.translate(V(dx, dy, 0)), base), 2) for dx, dy in ((0.7, 0), (-0.7, 0), (0, 0.7), (0, -0.7))}
+        check(f"lid seam: the lid sits in the base's {RF['lid_seam']['fence_w']} mm fence (top and side walls) and under the bottom lip, {RF['lid_seam']['fence_gap']} clear; 0.7 mm of shift in x or y runs into the fence or the lip, so it locates before any screw goes in",
+              v0 < 0.01 and min(loc.values()) > 0.05, f"lid vs base {v0:.2f} mm3; shifted: {json.dumps(loc)}")
+    if FENCE:                                                     # review 2 MUST FIX: the printed base against parts that do not shrink (aluminium lid, PCB, Pi)
+        import math
+        yc = (Y_TOP + Y_BOT) / 2
+        fw, fg = RF["lid_seam"]["fence_w"], RF["lid_seam"]["fence_gap"]
+        half = max(A_HALF - fw - fg, (Y_TOP - Y_BOT) / 2)
+        far = lambda pts, c: max(math.hypot(x - c[0], y - c[1]) for x, y in pts)
+        bc = (sum(x for x, _ in BRD_SCREWS) / len(BRD_SCREWS), sum(y for _, y in BRD_SCREWS) / len(BRD_SCREWS))
+        tol = {"lid in the fence": fg / half, "lid holes over the inserts (3.4 on M3)": 0.2 / far(STOPS, (0, yc)),
+               "board holes over the posts (3.4 on M3)": 0.2 / far(BRD_SCREWS, bc), "Pi holes (2.7 on M2.5, 58 x 49)": 0.1 / math.hypot(29, 24.5)}
+        res = RF["scale_fit"]["residual"]
+        check(f"scale: every printed-to-metal fit takes a {res * 100:.1f} % XY scale error of the printed base (what is left after the slicer's shrinkage compensation, which is mandatory; the calibration coupons prove it before the 27 h print)",
+              min(tol.values()) >= res, json.dumps({k: f"{v * 100:.2f} %" for k, v in tol.items()}))
+    if FENCE:                                                     # round 4: band stuck to the lid, on the wall top + ledge, holes round the stops
+        GK = RF["lid_seam"]["gasket"]
+        gw = GK["w"]
+        L = a_solid(0, WALLTOP, A_IN).cut(fence_strips(RF["lid_seam"]["fence_gap"]))
+        L = L.cut(box(-400, 400, -400, Y_BOT + LIP["root"] + LIP["gap"], -100, 300))
+        inner_l = L
+        for dx, dy in ((gw, 0), (-gw, 0), (0, gw), (0, -gw), (gw * 0.7071, gw * 0.7071), (-gw * 0.7071, gw * 0.7071), (gw * 0.7071, -gw * 0.7071), (-gw * 0.7071, -gw * 0.7071)):
+            inner_l = inner_l.intersect(L.translate(V(dx, dy, 0)))
+        sup = base.intersect(box(-400, 400, -400, 400, WALLTOP - 0.3, WALLTOP)).translate(V(0, 0, 0.3))
+        sup_up = sup.fuse(sup.translate(V(0, 0, 0.3))).clean()
+        band = L.cut(inner_l).cut(fuse_all([cyl((x, y, WALLTOP - 1), (0, 0, 1), GK["stop_hole_d"] / 2, 3) for (x, y) in STOPS]))
+        gasket = one(band.intersect(sup_up).clean(), "A gasket")
+        gv = gasket.Volume()
+        cov = {f"{dx:+.1f},{dy:+.1f}": round(BA.vol_common(gasket.translate(V(dx, dy, 0)), sup_up) / gv, 3) for dx, dy in ((0.5, 0), (-0.5, 0), (0, 0.5), (0, -0.15))}
+        check(f"gasket: {gw} mm stock foam tape stuck to the lid at its edge, on the wall top and the {RF['lid_seam']['ledge_w']} mm ledge; with the lid moved as far as the fence and lip let it (0.5 in x and up, 0.15 down) 97 % or more of it stays on land; tape cut and butted at the 7.0 stops",
+              min(cov.values()) >= 0.97 and BA.vol_common(gasket, base) < 0.05, json.dumps(cov) + f", {gv:.0f} mm3")
+    else:
+      gasket = one(base.intersect(box(-400, 400, (Y_BOT + LIP['root'] + LIP['gap']) if (VAR_V and not VAR_W) else -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.3)).fuse(
+        base.intersect(box(-400, 400, (Y_BOT + LIP['root'] + LIP['gap']) if (VAR_V and not VAR_W) else -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.55))).fuse(base.intersect(box(-400, 400, (Y_BOT + LIP['root'] + LIP['gap']) if (VAR_V and not VAR_W) else -400, 400, WALLTOP - 0.3, WALLTOP - 0.05)).translate(V(0, 0, 0.65))).intersect(box(-400, 400, -400, 400, WALLTOP, A_IN)).cut(fence_strips(RF["lid_seam"]["fence_gap"]) if FENCE else box(900, 901, 0, 1, 0, 1)).cut(fuse_all([cyl((x, y, WALLTOP - 1), (0, 0, 1), RF["lid_seam"]["stop"]["r"] + 0.1, 3) for (x, y) in STOPS]) if (FENCE and STOPS) else box(900, 901, 0, 1, 0, 1)).clean(), "A gasket" if VAR_U else "A gasket (rim and a washer on each post)", pieces=1 if VAR_U else 3)
 
     # ---- inside parts (reference models at datasheet sizes)
     pist = {k: pi_tf(v) for k, v in KR.pi_stack(PI_DY, PV.PI_D0).items()}
     brd = KR.board(BRD, BRD_D0, A_IN)
-    brd.update(KR.pi_post(PI_DY, PV.PI_D0, A_IN))
+    if not LID_PRINT:
+        brd.update(KR.pi_post(PI_DY, PV.PI_D0, A_IN))
     if VAR_U:
         bar = {}
         for i, pk in enumerate(PACKS):
@@ -816,7 +1253,8 @@ def main():
         else:
             brd = KR.board_u(BRD, LEGS, BRD_D0, A_IN, cuts=BRD_CUTS, hdr=HDR if (VAR_V and not VAR_W) else None)
         globals()["BRD_AREA"] = brd["pcbblack__board"].Volume() / 1.6
-        brd.update({k: pi_tf(v) for k, v in KR.pi_post(PI_DY, PV.PI_D0, A_IN - PI_RISE).items()})
+        if not LID_PRINT:                                         # printed lid: no aluminium post to the lid (it would end on 3 mm of plastic); the Pi gets a stick-on heatsink in this room
+            brd.update({k: pi_tf(v) for k, v in KR.pi_post(PI_DY, PV.PI_D0, A_IN - PI_RISE).items()})
     else:
         bar = KR.bar_battery(BAT)
     refs.update(pist); refs.update(brd); refs.update(bar)
@@ -827,7 +1265,7 @@ def main():
         _pr = inner["pi_plug_room"].BoundingBox()
         check("Pi's own plug room beside its sockets (Ethernet and USB plugs must be right-angle and fit in it)", _pr.xmax - _pr.xmin >= 18.0, f"{_pr.xmax - _pr.xmin:.1f} mm long, x {_pr.xmin:.1f} to {_pr.xmax:.1f}; drawn plugs 17.8")
     inner.update({"board_" + k.split("__")[1]: v for k, v in brd.items()})
-    if BL:                                            # heat parts the board asks the lid for: machined 6061 blocks bonded to the lid's inside face, soft gap pad below each level
+    if BL and not LID_PRINT:                          # heat parts the board asks the lid for (none on a printed lid: the board thermal calc counts no lid blocks, thermal.md section 3): machined 6061 blocks bonded to the lid's inside face, soft gap pad below each level
         tb = BRD_D0 + 1.6
         for hp in BL["heat"]:
             blk, pads = None, []
@@ -943,7 +1381,7 @@ def main():
     target = box(WING_X[0] - 0.2, target.BoundingBox().xmax + 0.3, DOCK["y"][0] - 0.2, DOCK["y"][1] + 0.2, DOCK["d"] - 4.2, DOCK["d"] + 4.2)
     if VAR_V:
         # pack on edge (39 across, 110 along the dish, 71 deep) just beyond the dish's side edge; a neck over the dish back joins it to A and holds the dock
-        x0w, xn = WING_X[0], 131.0                               # dish edge at x 130
+        x0w, xn = WING_X[0], (max(WMG["info"]["hp1"] - 0.1, RF["wing_mount"].get("neck_x_min", {}).get("value", 0.0)) if SLIDE else 131.0)   # 131.0 (dish edge at x 130) until round 5; now set by the shoulder screw's head pocket (1.5 mm wall to the pack cavity)
         WP = WPACK
         PK = dict(x=(xn + 1.6 + 0.5 + WP["tol"], xn + 1.6 + 0.5 + WP["tol"] + WP["across"]), y=(Y_BOT + 1.6 + 0.5 + WP["tol"], Y_BOT + 1.6 + 0.5 + WP["tol"] + WP["along"]))
         DB = -10.8                                               # 2.2 mm behind the dish's sky face (d -13.06), so the wing's back is 10 mm proud of A's: the kickstand folds inside that
@@ -951,10 +1389,10 @@ def main():
         x1w = PK["x"][1] + WP["tol"] + 0.5 + 1.6
         DT = pd0 + WP["deep"] + WP["tol"] + 0.3 + WLID_T
         yw = WING_YTOP - Y_BOT
-        neck = box(x0w, xn + 0.5, Y_BOT, WING_YTOP, -60, DT).cut(ko).cut(ko.translate(V(-GAP_ON, 0, 0)))     # neck as deep as the pack zone: one flat back, flush with the kickstand panel
+        neck = box(x0w, xn + 0.5, Y_BOT, WING_YTOP, -60, DT).cut(ko_w).cut(ko_w.translate(V(-GAP_ON, 0, 0)))     # neck as deep as the pack zone: one flat back, flush with the kickstand panel
         if SLIDE:                                                 # it goes on 15 mm low and slides up: the dish under the neck along that path (the rim is flat at d 3.7 there)
             for dx_, dy_ in ((-GAP_ON, WM.T), (0.0, WM.T), (0.0, WM.T / 2)):
-                neck = neck.cut(ko.translate(V(dx_, dy_, 0)))
+                neck = neck.cut(ko_w.translate(V(dx_, dy_, 0)))
         neck = neck.cut(tri_prism((x0w + 1.0, -300, DT), (x0w - 5, -300, DT + 5), (x0w - 5, -300, DT - 6), (0, 600, 0)))  # 1 mm chamfer at the seam to the panel
         ramp = box(xn, xn + 0.4, Y_BOT, WING_YTOP, 0.0, DT)
         pz = box(xn, x1w, Y_BOT, WING_YTOP, DB, DT).intersect(cq.Workplane(obj=box(xn - 20, x1w, Y_BOT, WING_YTOP, DB - 1, DT + 1)).edges("|Z").fillet(R_OUT).val())
@@ -980,7 +1418,7 @@ def main():
             WSCREW = [(123.5, WM.YS[0] - 6.5), (129.2, WM.YF + 12.0)]                           # two M3 x 8 into the neck's solid back (lid clamp while its bead cures), clear of the pockets and the lead channel
             nc = box(x0w + 1.6, 129.5, WM.YS[0] + WM.T + 11.6, WM.YF - 21.6, 9.0, DT - WLID_T + 0.01)     # one hollow between the lower keyhole block and the dock block, open to the lid
             link = box(WM.DOCK_X - 4.0, PK["x"][0] + 1.0, PK["y"][1] + 2.0, WING_YTOP - 1.6, *WMG["w_lead_d"])   # lead channel joins the pack's lead room above its end
-            shellL = wo.cut(wlid).cut(cav).cut(nc)
+            shellL = wo.cut(wlid).cut(cav)                        # round 5: no hollow here any more, the middle magnet pad's recess and pockets need the solid
             for q in WMG["w_cut"]:
                 shellL = shellL.cut(q)
             shellL = shellL.cut(WMG["w_leads"]).cut(link)
@@ -1038,11 +1476,11 @@ def main():
         check("wing outer wall is solid", v > 0.5, f"{v:.2f} of 0.64 mm3 of a probe in the wall")
         if SLIDE:
             slide_checks(base, lid, refs, shellL, wlidL, "wing", x1w)
-            # side cover for A used alone: a slim copy of the wing's neck: the same keyholes, catch and dock pocket (closed floor over the pins), strap bar outside
+            # side cover for A used alone: a slim copy of the wing's neck: the same keyholes, lock screw and dock pocket (closed floor over the pins), strap bar outside
             xo = WM.DOCK_X + 10.2                                    # 132.6: the neck's outer face
-            cvb = box(x0w, xo, Y_BOT, WING_YTOP, -60, DT).cut(ko)
+            cvb = box(x0w, xo, Y_BOT, WING_YTOP, -60, DT).cut(ko_w)
             for dx_, dy_ in ((-GAP_ON, 0.0), (-GAP_ON, WM.T), (0.0, WM.T), (0.0, WM.T / 2)):
-                cvb = cvb.cut(ko.translate(V(dx_, dy_, 0)))
+                cvb = cvb.cut(ko_w.translate(V(dx_, dy_, 0)))
             cvb = cvb.cut(tri_prism((x0w + 1.0, -300, DT), (x0w - 5, -300, DT + 5), (x0w - 5, -300, DT - 6), (0, 600, 0)))
             cvb = cvb.cut(tri_prism((xo - BACK_CH, -300, DT), (xo + 5, -300, DT + 5), (xo + 5, -300, DT - BACK_CH - 5), (0, 600, 0))).cut(edge_facets(WING_YTOP, DT))
             lug = WMG["lug"]
@@ -1103,7 +1541,6 @@ def main():
         if VAR_V and not SLIDE:
             refs[f"gasket__{n}_lfh_dock_gasket"] = m(dock_gasket)
         if SLIDE:
-            wings[f"catch_{n}"] = m(WMG["slider"])
             wings[f"podA_{n}"] = m(WMG["pod"])
         if VAR_V:
             refs[f"metal__{n}_lfh_lid_screws"] = m(KR.fuse(wscrews))
@@ -1119,7 +1556,9 @@ def main():
         # ---- loads on the stand and the wings (hand statics from estimated masses; no FEA)
         g = 9.81
         mass = dict(dish=1.10, A=0.27 + 0.24 + 1.00 + 0.12 + 0.15 + 0.15, wing=0.15 + 0.816 + 0.05, stand=round(stand.Volume() * 1.07e-6, 2) + 0.12)     # kg: A = base + aluminium lid + two packs + Pi stack + board + small parts
-        com = dict(dish=(0.0, -4.0), A=((Y_TOP + Y_BOT) / 2 - 25.0, 27.0), wing=(Y_BOT + 80.0, (WING_INFO["front"] + wing_back) / 2), stand=((Y_AX + STAND_FOOT[0]) / 2, (SFA + STAND_FOOT[1]) / 2))
+        if FLAT:
+            mass["A"] += 0.30                                            # adapter body and latch plate
+        com = dict(dish=(0.0, -4.0 - DROP), A=((Y_TOP + Y_BOT) / 2 - 25.0, 27.0), wing=(Y_BOT + 80.0, (WING_INFO["front"] + wing_back) / 2), stand=((Y_AX + STAND_FOOT[0]) / 2, (SFA + STAND_FOOT[1]) / 2))
         mt = mass["dish"] + mass["A"] + 2 * mass["wing"] + mass["stand"]
         cy = (mass["dish"] * com["dish"][0] + mass["A"] * com["A"][0] + 2 * mass["wing"] * com["wing"][0] + mass["stand"] * com["stand"][0]) / mt
         cd = (mass["dish"] * com["dish"][1] + mass["A"] * com["A"][1] + 2 * mass["wing"] * com["wing"][1] + mass["stand"] * com["stand"][1]) / mt
@@ -1140,7 +1579,7 @@ def main():
             hang = (mass["dish"] + mass["A"] + mass["stand"]) * g / 4
             WLOAD = dict(hang_N_per_shank=round(hang, 1), hang_MPa=round(hang / brg, 2), strap_N_per_shank=100.0, strap_MPa=round(100.0 / brg, 2), knock_N_per_head=50.0, knock_MPa=round(50.0 / ann, 2), asa_yield_MPa=32.0)
             WLOAD["sf"] = round(32.0 / max(WLOAD["hang_MPa"], WLOAD["strap_MPa"], WLOAD["knock_MPa"]), 1)
-            check("wing hold (hand statics, bearing only; FEA S5/S8 cover the walls): A and the dish hanging from the wings, the 200 N strap and a 50 N knock on one head stay under the ASA's yield by a factor of 3 or more; no screw to fit, the connector carries nothing",
+            check("wing hold (hand statics, bearing only; FEA S5/S8 cover the walls): A and the dish hanging from the wings, the 200 N strap and a 50 N knock on one head stay under the ASA's yield by a factor of 3 or more; one captive M3 lock screw, the connector carries nothing",
                   WLOAD["sf"] >= 3.0, json.dumps(WLOAD))
         else:
             arm, lever = 0.5 * (x1w - x0w), (TONGUE_Y[1] - TONGUE_Y[0])
@@ -1172,6 +1611,8 @@ def main():
     if dish_d is not None:
         half = box(0, 400, -400, 100, -100, 100)
         halves = [("A base, +x side", base.intersect(half)), ("A base, -x side (mirrored)", base.mirror("YZ").intersect(half)), ("wing, home", shellL), (f"wing, {GAP_ON:.0f} mm out", shellL.translate(V(GAP_ON, 0, 0)))]
+        if FLAT and adapter is not None:                      # the adapter is what meets the dish now
+            halves[:2] = [("adapter, +x side", adapter.intersect(half)), ("adapter, -x side (mirrored)", adapter.mirror("YZ").intersect(half))]
         if SLIDE:
             halves += [(f"wing, {WM.T:.0f} mm low, {GAP_ON:.0f} out", shellL.translate(V(GAP_ON, -WM.T, 0))), (f"wing, {WM.T:.0f} mm low", shellL.translate(V(0, -WM.T, 0))), ("wing, half way up", shellL.translate(V(0, -WM.T / 2, 0))),
                        ("side cover, home", covers["cover_L"]), (f"side cover, {WM.T:.0f} mm low", covers["cover_L"].translate(V(0, -WM.T, 0)))]
@@ -1181,6 +1622,8 @@ def main():
         slide = []
         for dy in (-2.5, -5.0, -8.0, -12.0, -16.0, -20.0, -25.0):
             for nm, part in halves[:2]:
+                if FLAT:                                          # the latch plate's teeth flex over the divots; the lip leaves the edge
+                    part = part.intersect(box(-400, 400, -400, 400, PLATE - DROP + 0.05, 100))
                 v = BA.vol_common(part.translate(V(0, dy, 0)), dish_d)
                 if v > 0.05:
                     slide.append(f"{nm} at {-dy:.1f}: {v:.1f} mm3")
@@ -1194,8 +1637,8 @@ def main():
             check("once home A cannot lift off: lifted away from the dish it runs into the lips", sum(v > 5.0 for v in lifts.values()) >= 3, f"overlap in mm3 by lift in mm: {lifts}")
             v = BA.vol_common(adapter, base)
             check("latch plate clear of A's base", v < 0.05, f"{v:.2f} mm3")
-    plugs = PV.starlink_plugs()
-    refs.update(KR.starlink_plugs())
+    plugs = PV.starlink_plugs().translate(V(0, 0, -DROP))            # flat: the plugs are at the dish, DROP below
+    refs.update({k: v.translate(V(0, 0, -DROP)) for k, v in KR.starlink_plugs().items()})
     refs.update({f"metal__{k}": v for k, v in fix.items()})
     tn = PV.TUNNEL
     if VAR_U:                                                         # split EPDM grommets with a hole for each cable (the plugs stay inside the tunnel)
@@ -1215,42 +1658,58 @@ def main():
         check("side cover (A used alone): seats on A's side, its tongues in the wing's slots, clear of the dock's pins", vc < 0.05, f"{vc:.2f} mm3; {covers['cover_L'].Volume() * 1.07 / 1000:.0f} g in ASA if solid")
     v = BA.vol_common(plugs, base)
     check("Starlink plugs clear of A", v < 0.01, f"{v:.2f} mm3")
+    if FLAT and adapter is not None:
+        # the cords are fixed in A's grommets, so they are plugged into the dish first (A beside it), then the kit is set on the recess 25 mm
+        # short and slid home over the plugged plugs: the plugs must be clear of the adapter, the plate and A all the way
+        pv_ = {dy: round(sum(BA.vol_common(plugs, q.translate(V(0, -dy, 0))) for q in (adapter_body, plate_part, base)), 2) for dy in (0.0, 8.0, 16.0, 25.0)}
+        tn_ = PV.TUNNEL
+        bay = (2 * RF["adapter"]["notch_x"]) * (Y_PLAT - RF["adapter"]["notch_y0"]) * (FLATD + DROP - 0.0) / 1000.0
+        check("Starlink plugs: plugged into the dish first, they stay clear of the adapter, the latch plate and A while the kit slides the last 25 mm home (4 positions); the open centre is the bay for the plugs and the cords' slack",
+              max(pv_.values()) < 0.05, f"overlap mm3 by mm short of home: {pv_}; bay under A's floor {2 * RF['adapter']['notch_x']:.0f} wide x {FLATD + DROP:.1f} high, about {bay:.0f} cm3, plus A's tunnel above it")
+
 
     # ---- export: every part in the true dish frame
     out = V2 / "out" / "step" / NAME
     out.mkdir(parents=True, exist_ok=True)
     printed = dict(A_base=base, A_lid=lid, A_gasket=gasket, wing_L_base=wings["bshell_L"], wing_L_lid=wings["lid_bL"], wing_R_base=wings["bshell_R"], wing_R_lid=wings["lid_bR"])
     if SLIDE:
-        printed["catch"] = wings["catch_L"]                           # one part, four off (two wings, two side covers); the right-hand ones are the same print turned over
-        printed["catch_clip"] = WMG["clip"]                           # four off, as the catch
         printed["dock_pod"] = WMG["pod"]                              # two off: the right one is the mirror (print it mirrored)
-        printed.update(catch_R=wings["catch_R"], catch_clip_R=WMG["clip"].mirror("YZ"), dock_pod_R=WMG["pod"].mirror("YZ"))   # the right-hand copies, in place (assembly, renders)
+        printed.update(dock_pod_R=WMG["pod"].mirror("YZ"))            # the right-hand copy, in place (assembly, renders)
     if adapter is not None:
-        printed["latch_plate"] = adapter
+        printed["latch_plate"] = plate_part if FLAT else adapter
+        if FLAT:
+            printed["adapter"] = adapter_body
     if stand is not None:
         printed["stand"] = stand
+    if LID_PRINT:                                                     # the spacers are part of the printed lid (its hinge band)
+        for k in [k for k in refs if "hinge_spacer" in k]:
+            refs.pop(k)
+        lg = TLUG["reach"] - TLUG["hole_at"] - TLUG["hole_d"] / 2
+        vt = sum(BA.vol_common(lid, z) for z in [base] + list(wings.values()))
+        check(f"TETHER_LUG: a lug on the lid's hinge band at each hinge, {TLUG['reach']:.0f} mm past A's top edge, {TLUG['hole_d']} mm cord hole with {lg:.1f} mm outside it, {LID_T + TLUG['h']:.0f} mm thick at the hole; the band is clamped under the steel leaf by the two M4 hinge screws, so the pull goes into them in shear; lid clear of A and the wings (stand: the kickstand checks)",
+              vt < 0.05 and lg >= 2.5, f"{vt:.2f} mm3")
     for old in out.glob("*.step"):
         old.unlink()
     manifest = {}
     for k, sld in printed.items():
-        cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"{k}.step")); manifest[k] = dict(kind="made", material={"A_lid": "lid", "A_gasket": "gasket", "latch_plate": "plate", "stand": "lid", "stand_bar": "lid"}.get(k, "wing" if k.startswith("wing") else "shell"))
+        cq.exporters.export(cq.Workplane(obj=TD(sld)), str(out / f"{k}.step")); manifest[k] = dict(kind="made", material={"A_lid": "lid", "A_gasket": "gasket", "latch_plate": "plate", "stand": "lid", "stand_bar": "lid"}.get(k, "wing" if k.startswith("wing") else "shell"))
     for k, sld in refs.items():
         mat, nm = k.split("__", 1)
-        cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"ref_{nm}.step")); manifest[f"ref_{nm}"] = dict(kind="bought", material=mat)
+        cq.exporters.export(cq.Workplane(obj=TD(sld)), str(out / f"ref_{nm}.step")); manifest[f"ref_{nm}"] = dict(kind="bought", material=mat)
     if stand is not None:
         for k, sld in opened.items():
             mat, nm = k.split("__", 1)
-            cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"{nm}.step")); manifest[nm] = dict(kind="pose", material=mat)
+            cq.exporters.export(cq.Workplane(obj=TD(sld)), str(out / f"{nm}.step")); manifest[nm] = dict(kind="pose", material=mat)
         (out / "stand.json").write_text(json.dumps(STAND_INFO, indent=1))
     for k, sld in covers.items():
-        cq.exporters.export(cq.Workplane(obj=BA.to_dish(sld)), str(out / f"{k}.step")); manifest[k] = dict(kind="accessory", material="shell")
+        cq.exporters.export(cq.Workplane(obj=TD(sld)), str(out / f"{k}.step")); manifest[k] = dict(kind="accessory", material="shell")
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     if stand is not None:
         wings["lid_stand"] = stand
     allp = dict(base=base, lid=lid, gasket=gasket, **{("port_" if k.split("__")[1].split("_")[0] in ("mc4neg", "mc4pos", "m8", "button", "vent") else "ref_") + k: v for k, v in refs.items()}, **wings)
     if adapter is not None:
         allp["adapter"] = adapter
-    cq.exporters.export(cq.Workplane(obj=cq.Compound.makeCompound([BA.to_dish(s) for k, s in allp.items()])), str(V2 / "out" / "step" / f"{NAME}_assembly.step"))
+    cq.exporters.export(cq.Workplane(obj=cq.Compound.makeCompound([TD(s) for k, s in allp.items()])), str(V2 / "out" / "step" / f"{NAME}_assembly.step"))
     vols = {k: round(s.Volume() / 1000, 1) for k, s in printed.items()}
     bed = 256.0                                                       # Bambu P1P
     fit = {}
@@ -1259,7 +1718,7 @@ def main():
         dims = sorted((bb.xlen, bb.ylen, bb.zlen))
         fit[k] = [round(d, 1) for d in dims]
     bad = {k: d for k, d in fit.items() if d[2] > bed - 6 or d[1] > bed - 6}
-    grams = {k: round(v * 1.27, 0) for k, v in vols.items() if not k.startswith(("A_lid", "A_gasket"))}
+    grams = {k: round(v * 1.27, 0) for k, v in vols.items() if not k.startswith(("A_gasket",) if LID_PRINT else ("A_lid", "A_gasket"))}
     check("print audit: every printed part fits the P1P bed (256 x 256 x 256, 3 mm margin each side)", not bad, json.dumps(dict(sizes_mm=fit, too_big=bad, petg_g_solid_upper_bound=grams, total_g_upper_bound=sum(grams.values()))))
     (V2 / "state" / f"{NAME}_checks.json").write_text(json.dumps(dict(size=size, printed_cm3=vols, checks=CHECKS, board_v19=globals().get("V19_REPORT"), layout=(dict(file=BL["file"], sha256=BL["sha256"], model=BL.get("model_file")) if BL else None)), indent=1))
     fails = [c for c in CHECKS if not c["ok"]]

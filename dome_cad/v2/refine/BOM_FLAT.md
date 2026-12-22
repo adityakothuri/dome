@@ -2,6 +2,8 @@
 
 One kit = A + 2 wings + adapter. Quantities are per kit; most packs hold enough for several kits.
 
+**21 Dec: what is left to buy after the parts you already have from the TEDx kit is in `BOM_FLAT_vs_TEDx.md`.**
+
 **20 Dec completeness pass.** The list was checked against the board's connectors (`~/dome-a-pcb/out/fab/BOM_JLC.csv`), `out/HARNESS.md`, `out/BRINGUP.md`, `out/COATING.md`, `BUILD_GUIDE_FLAT.md` and `MANUFACTURING.md`. Every plug, terminal and screw size those name is on this list. Added that day: spare Pi-plug terminals (D14), 2 more GH housings and leads for the bench-test resistors (D10, D11), rows A36 to A41 (conformal coating, solder and flux, the AudioMoth's outside cable, the tree strap) and the bring-up bench row in section 5. Adi solders the Maxnetic cups, the wing fuses and the button himself (no cable shop for those); nothing is soldered on the board.
 
 **How far each link was checked.** I could not open Amazon, Newark, Zoro or McMaster product pages from here (they block automated readers), so:

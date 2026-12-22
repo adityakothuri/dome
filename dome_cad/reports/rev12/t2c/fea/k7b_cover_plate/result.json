@@ -1,0 +1,343 @@
+{
+ "ok": false,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7b_cover_plate/cover_plate.step",
+ "findings": [
+  {
+   "severity": "error",
+   "code": "yields",
+   "message": "'cover' yields: peak stress 48.3 MPa is above the 32 MPa yield strength of ASA (yield across layers), but this peak kept rising on a finer mesh, so the real stress is likely lower",
+   "location": "cover/face 39",
+   "hint": "safety factor 0.6"
+  },
+  {
+   "severity": "error",
+   "code": "displacement_over_limit",
+   "message": "The assembly moves 2.14 mm, more than the 0.3 mm allowed",
+   "location": "cover/face 4",
+   "hint": "largest displacement 2.142 mm, 7.14\u00d7 the 0.3 mm limit"
+  },
+  {
+   "severity": "warning",
+   "code": "peak_at_fixture",
+   "message": "In 'cover': check the stress a little away from the fixed face before redesigning: the model exaggerates peaks where a part is held",
+   "location": "cover/face 39",
+   "hint": "nodal peak 48.3 MPa, Gauss-point peak 44.4 MPa"
+  },
+  {
+   "severity": "warning",
+   "code": "mesh_not_converged",
+   "message": "In 'cover': the peak kept rising on a finer mesh (39.7 to 48.3 MPa), which usually means a sharp corner or the fixed edge: fillet it or judge the stress a little away from it",
+   "location": "cover/face 39",
+   "hint": "half the mesh size moved the nodal peak 21.7%"
+  }
+ ],
+ "summary": "solved k7b of cover_plate.step: weakest part 'cover', peak 48.2584 MPa, safety factor 0.663",
+ "measurements": {
+  "max_von_mises_MPa": 48.2584,
+  "max_von_mises_gauss_MPa": 44.4015,
+  "max_von_mises_at_mm": [
+   -49.545,
+   -185.367,
+   -95.5
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 2.142143,
+  "max_displacement_at_mm": [
+   0.768,
+   -192.5,
+   -95.5
+  ],
+  "applied_force_N": [
+   -0.0,
+   0.0,
+   -573.7569
+  ],
+  "reaction_force_N": [
+   0.0,
+   -0.0,
+   573.7569
+  ],
+  "deformation_scale": 5.7,
+  "safety_factor": 0.663,
+  "weakest_part": "cover",
+  "weakest_part_peak_MPa": 48.2584,
+  "weakest_part_peak_at_mm": [
+   -49.545,
+   -185.367,
+   -95.5
+  ],
+  "parts": [
+   {
+    "ref": "cover",
+    "name": "cover",
+    "material": "ASA (yield across layers)",
+    "yield_MPa": 32.0,
+    "peak_MPa": 48.2584,
+    "peak_gauss_MPa": 44.4015,
+    "peak_at_mm": [
+     -49.545,
+     -185.367,
+     -95.5
+    ],
+    "safety_factor": 0.663,
+    "max_displacement_mm": 2.142143
+   },
+   {
+    "ref": "plate",
+    "name": "plate",
+    "material": "6061-T6",
+    "yield_MPa": 240.0,
+    "peak_MPa": 42.6247,
+    "peak_gauss_MPa": 24.821,
+    "peak_at_mm": [
+     -62.0,
+     -58.5,
+     -92.5
+    ],
+    "safety_factor": 5.63,
+    "max_displacement_mm": 0.105878
+   }
+  ],
+  "checks": [
+   {
+    "kind": "displacement",
+    "label": "Displacement",
+    "value": 2.142143,
+    "limit": 0.3,
+    "unit": "mm",
+    "ratio": 7.140476,
+    "close_at": 0.9,
+    "status": "fails",
+    "where": {
+     "ref": "cover/face 4",
+     "at": [
+      0.768,
+      -192.5,
+      -95.5
+     ]
+    }
+   }
+  ],
+  "mesh": {
+   "elements": 16166,
+   "straightened": 7,
+   "nodes": 32464,
+   "dofs": 97392,
+   "size_mm": 4.6262,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 1.711,
+   "solve_s": 3.182,
+   "stress_s": 0.013
+  },
+  "study": {
+   "parts": {
+    "cover": {
+     "material": {
+      "name": "ASA (yield across layers)",
+      "E_MPa": 2379,
+      "nu": 0.35,
+      "yield_MPa": 32,
+      "density_t_per_mm3": 1.07e-09
+     }
+    },
+    "plate": {
+     "material": {
+      "name": "6061-T6",
+      "E_MPa": 68900,
+      "nu": 0.33,
+      "yield_MPa": 240,
+      "density_t_per_mm3": 2.7e-09
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "cover/face 30",
+      "cover/face 31",
+      "cover/face 38",
+      "cover/face 39",
+      "cover/face 27",
+      "cover/face 28",
+      "cover/face 36",
+      "cover/face 37"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "cover/face 40"
+     ],
+     "type": "pressure",
+     "pressure_MPa": 0.58
+    }
+   ],
+   "checks": [
+    {
+     "kind": "displacement",
+     "limit_mm": 0.3
+    }
+   ],
+   "margin": 2
+  },
+  "material": null,
+  "fixtures": [
+   {
+    "faces": [
+     "cover/face 30",
+     "cover/face 31",
+     "cover/face 38",
+     "cover/face 39",
+     "cover/face 27",
+     "cover/face 28",
+     "cover/face 36",
+     "cover/face 37"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     0.0,
+     -0.0,
+     573.7569
+    ]
+   }
+  ],
+  "connections": [
+   {
+    "between": [
+     "plate",
+     "cover"
+    ],
+    "refs": [
+     "plate",
+     "cover"
+    ],
+    "type": "bonded",
+    "area_mm2": 1504.0,
+    "gap_mm": 0.0,
+    "interference_mm": 0.0,
+    "faces": [
+     "cover/face 41",
+     "plate/face 6"
+    ]
+   }
+  ],
+  "overlaps": [],
+  "refined": {
+   "from_size_mm": 6.1394,
+   "from_max_von_mises_MPa": 39.6615,
+   "size_mm": 4.6262,
+   "max_von_mises_MPa": 48.2584,
+   "part": "cover"
+  },
+  "named_faces": {
+   "cover/face 30": {
+    "ref": "cover/face 30",
+    "ordinal": 30,
+    "area": 35.250277519738056,
+    "center": [
+     69.0,
+     -135.0,
+     -94.78943887775289
+    ]
+   },
+   "cover/face 31": {
+    "ref": "cover/face 31",
+    "ordinal": 31,
+    "area": 35.25027751975309,
+    "center": [
+     52.7,
+     -186.3,
+     -94.7894388777525
+    ]
+   },
+   "cover/face 38": {
+    "ref": "cover/face 38",
+    "ordinal": 38,
+    "area": 35.25027751964747,
+    "center": [
+     -69.0,
+     -135.0,
+     -94.78943887775515
+    ]
+   },
+   "cover/face 39": {
+    "ref": "cover/face 39",
+    "ordinal": 39,
+    "area": 35.25027751979838,
+    "center": [
+     -52.7,
+     -186.3,
+     -94.78943887775138
+    ]
+   },
+   "cover/face 27": {
+    "ref": "cover/face 27",
+    "ordinal": 27,
+    "area": 32.04424506661291,
+    "center": [
+     61.459999999999845,
+     -48.23,
+     -94.0
+    ]
+   },
+   "cover/face 28": {
+    "ref": "cover/face 28",
+    "ordinal": 28,
+    "area": 32.04424506661291,
+    "center": [
+     46.959999999999845,
+     -20.23,
+     -94.0
+    ]
+   },
+   "cover/face 36": {
+    "ref": "cover/face 36",
+    "ordinal": 36,
+    "area": 32.04424506661291,
+    "center": [
+     -46.96000000000016,
+     -20.23,
+     -94.0
+    ]
+   },
+   "cover/face 37": {
+    "ref": "cover/face 37",
+    "ordinal": 37,
+    "area": 32.04424506661291,
+    "center": [
+     -61.46000000000016,
+     -48.23,
+     -94.0
+    ]
+   },
+   "cover/face 40": {
+    "ref": "cover/face 40",
+    "ordinal": 40,
+    "area": 989.9887004236089,
+    "center": [
+     1.864843240597811e-11,
+     -104.80199130138823,
+     -94.3
+    ]
+   }
+  }
+ },
+ "occurrence": "k7b",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7b_cover_plate/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7b_cover_plate/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7b_cover_plate/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7b_cover_plate/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7b_cover_plate/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

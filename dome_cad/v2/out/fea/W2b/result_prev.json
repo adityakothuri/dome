@@ -1,0 +1,406 @@
+{
+ "ok": false,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/W2b_wing.step",
+ "findings": [
+  {
+   "severity": "error",
+   "code": "yields",
+   "message": "The W2b_wing yields: peak stress 139 MPa is above the 32 MPa yield strength of ASA (yield across layers) (the peak sits at the fixed face)",
+   "location": "Open CASCADE STEP translator 7.9 1/face 33",
+   "hint": "safety factor 0.2"
+  },
+  {
+   "severity": "warning",
+   "code": "peak_at_fixture",
+   "message": "Check the stress a little away from the fixed face before redesigning: the model exaggerates peaks where a part is held",
+   "location": "Open CASCADE STEP translator 7.9 1/face 33",
+   "hint": "nodal peak 139 MPa, Gauss-point peak 139 MPa"
+  },
+  {
+   "severity": "warning",
+   "code": "solver_note",
+   "message": "217095 degrees of freedom: expect a slow solve; a larger mesh.size_mm is usually enough",
+   "location": null,
+   "hint": null
+  },
+  {
+   "severity": "warning",
+   "code": "solver_note",
+   "message": "the part's 217,095 degrees of freedom at 4 mm leave no room under the 250,000 limit for a finer solve; its convergence is unchecked",
+   "location": null,
+   "hint": null
+  }
+ ],
+ "summary": "solved Open CASCADE STEP translator 7.9 1 of W2b_wing.step: peak 139.176 MPa, safety factor 0.229",
+ "measurements": {
+  "max_von_mises_MPa": 139.176,
+  "max_von_mises_gauss_MPa": 139.4532,
+  "max_von_mises_at_mm": [
+   122.8,
+   -188.275,
+   -41.96
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 0.423341,
+  "max_displacement_at_mm": [
+   169.675,
+   -130.744,
+   4.34
+  ],
+  "applied_force_N": [
+   0.0,
+   205.3,
+   -39.63
+  ],
+  "reaction_force_N": [
+   -0.0,
+   -205.3,
+   39.63
+  ],
+  "deformation_scale": 22.0,
+  "safety_factor": 0.229,
+  "checks": [
+   {
+    "kind": "stress",
+    "label": "Strength",
+    "value": 139.176,
+    "limit": 32.0,
+    "unit": "MPa",
+    "ratio": 4.366812,
+    "close_at": 0.5,
+    "margin": 2.0,
+    "status": "fails",
+    "where": {
+     "ref": "Open CASCADE STEP translator 7.9 1/face 33",
+     "at": [
+      122.8,
+      -188.275,
+      -41.96
+     ]
+    }
+   }
+  ],
+  "mesh": {
+   "elements": 40237,
+   "straightened": 10,
+   "nodes": 72365,
+   "dofs": 217095,
+   "size_mm": 4.0,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 3.384,
+   "solve_s": 12.894,
+   "stress_s": 0.032
+  },
+  "study": {
+   "material": {
+    "name": "ASA (yield across layers)",
+    "E_MPa": 2379,
+    "nu": 0.35,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.07e-09
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 93"
+     ],
+     "type": "roller"
+    },
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 94"
+     ],
+     "type": "roller"
+    },
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 22",
+      "Open CASCADE STEP translator 7.9 1/face 24"
+     ],
+     "type": "roller"
+    },
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 102"
+     ],
+     "type": "roller"
+    },
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 98"
+     ],
+     "type": "roller"
+    },
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 33"
+     ],
+     "type": "roller"
+    },
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 29"
+     ],
+     "type": "roller"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 47"
+     ],
+     "type": "force",
+     "vector_N": [
+      0,
+      205.3,
+      0
+     ]
+    },
+    {
+     "type": "force",
+     "vector_N": [
+      0,
+      0,
+      -39.63
+     ],
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 120"
+     ]
+    }
+   ],
+   "margin": 2,
+   "mesh": {
+    "size_mm": 4.0,
+    "refine": [
+     {
+      "center_mm": [
+       125.94999999999999,
+       -65.76776695296637,
+       -38.22776695296637
+      ],
+      "radius_mm": 3.5,
+      "size_mm": 0.6
+     },
+     {
+      "center_mm": [
+       125.94999999999999,
+       -182.0,
+       -36.46
+      ],
+      "radius_mm": 3.5,
+      "size_mm": 0.8
+     }
+    ]
+   }
+  },
+  "material": {
+   "name": "ASA (yield across layers)",
+   "E_MPa": 2379.0,
+   "nu": 0.35,
+   "yield_MPa": 32.0,
+   "density_t_per_mm3": 1.07e-09,
+   "source": "study"
+  },
+  "fixtures": [
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 93"
+    ],
+    "type": "roller",
+    "reaction_N": [
+     0.239,
+     -105.975,
+     -68.8009
+    ]
+   },
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 94"
+    ],
+    "type": "roller",
+    "reaction_N": [
+     -0.5812,
+     -99.325,
+     69.3262
+    ]
+   },
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 22",
+     "Open CASCADE STEP translator 7.9 1/face 24"
+    ],
+    "type": "roller",
+    "reaction_N": [
+     0.0,
+     0.0,
+     39.1047
+    ]
+   },
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 102"
+    ],
+    "type": "roller",
+    "reaction_N": [
+     55.7923,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 98"
+    ],
+    "type": "roller",
+    "reaction_N": [
+     -66.5014,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 33"
+    ],
+    "type": "roller",
+    "reaction_N": [
+     82.0356,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 29"
+    ],
+    "type": "roller",
+    "reaction_N": [
+     -70.9842,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "connections": [],
+  "overlaps": [],
+  "refined": null,
+  "named_faces": {
+   "Open CASCADE STEP translator 7.9 1/face 93": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 93",
+    "ordinal": 93,
+    "area": 22.561613920887815,
+    "center": [
+     125.95,
+     -65.60133899401649,
+     -38.06133899401774
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 94": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 94",
+    "ordinal": 94,
+    "area": 23.333197873786137,
+    "center": [
+     126.0475508232246,
+     -65.60052235387673,
+     -34.85732786577745
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 22": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 22",
+    "ordinal": 22,
+    "area": 10.620000000000077,
+    "center": [
+     126.04999999999998,
+     -181.4,
+     -38.96
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 24": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 24",
+    "ordinal": 24,
+    "area": 10.620000000000077,
+    "center": [
+     126.04999999999998,
+     -181.4,
+     -33.96
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 102": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 102",
+    "ordinal": 102,
+    "area": 6.480000000000014,
+    "center": [
+     122.6,
+     -69.65,
+     -39.26
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 98": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 98",
+    "ordinal": 98,
+    "area": 6.480000000000014,
+    "center": [
+     122.6,
+     -69.65,
+     -33.660000000000004
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 33": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 33",
+    "ordinal": 33,
+    "area": 6.4799999999999365,
+    "center": [
+     122.6,
+     -187.65,
+     -39.26
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 29": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 29",
+    "ordinal": 29,
+    "area": 6.4799999999999365,
+    "center": [
+     122.6,
+     -187.65,
+     -33.660000000000004
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 47": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 47",
+    "ordinal": 47,
+    "area": 26.26371458401065,
+    "center": [
+     120.3,
+     -192.1,
+     -48.46
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 120": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 120",
+    "ordinal": 120,
+    "area": 8780.733263093249,
+    "center": [
+     163.72732882836735,
+     -117.43851076628387,
+     2.74
+    ]
+   }
+  }
+ },
+ "occurrence": "Open CASCADE STEP translator 7.9 1",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/W2b/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/W2b/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/W2b/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/W2b/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/v2/out/fea/W2b/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

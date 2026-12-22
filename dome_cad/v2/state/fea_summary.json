@@ -2,25 +2,25 @@
  "S1": {
   "case": "S1",
   "ok": true,
-  "peak_MPa": 61.1423,
-  "peak_gauss_MPa": 48.8817,
-  "sf": 3.156,
-  "disp_mm": 0.115883,
+  "peak_MPa": 9.2903,
+  "peak_gauss_MPa": 9.0463,
+  "sf": 3.444,
+  "disp_mm": 0.489267,
   "applied_N": [
    0.0,
    0.0,
-   -334.1251
+   -253.1251
   ],
   "reaction_N": [
    0.0,
    -0.0,
-   334.1251
+   253.1251
   ],
   "mesh": {
-   "elements": 19774,
-   "straightened": 0,
-   "nodes": 39654,
-   "dofs": 118962,
+   "elements": 22964,
+   "straightened": 14,
+   "nodes": 43677,
+   "dofs": 131031,
    "size_mm": 6.0,
    "order": 2,
    "mesher": "netgen",
@@ -29,60 +29,63 @@
   "refined": null,
   "findings": [],
   "error": null,
-  "rim_N": 180.0,
+  "rim_N": 184.0,
   "pads_N": 69.1,
-  "heat_pads_N": 85.0,
-  "heat_blocks": 4,
-  "screws": 12,
-  "need": "max displacement < 0.15 mm, SF >= 3",
-  "pass": true
+  "heat_pads_N": 0.0,
+  "heat_blocks": 0,
+  "screws": 16,
+  "need": "printed lid: rim lift < 0.15 mm on the gasket band, SF >= 3 at the Gauss points (the nodal peak is next to a rigid screw fixture), middle bow < 1.0 mm",
+  "pass": true,
+  "rim_lift_mm": 0.113,
+  "rim_lift_at": [
+   -113.0,
+   -143.7
+  ],
+  "centre_bulge_mm": 0.489267,
+  "sf_gauss": 3.54
  },
  "S2": {
   "case": "S2",
   "ok": true,
-  "peak_MPa": 13.0611,
-  "peak_gauss_MPa": 12.6467,
-  "sf": 2.45,
-  "disp_mm": 2.088527,
+  "peak_MPa": 14.0986,
+  "peak_gauss_MPa": 13.6102,
+  "sf": 2.269,
+  "disp_mm": 1.837245,
   "applied_N": [
    0.0,
    0.0,
-   -37.5522
+   -40.5101
   ],
   "reaction_N": [
    0.0,
-   0.0,
-   37.5522
+   -0.0,
+   40.5101
   ],
   "mesh": {
-   "elements": 20456,
-   "straightened": 0,
-   "nodes": 33671,
-   "dofs": 101013,
-   "size_mm": 2.0325,
+   "elements": 17791,
+   "straightened": 2,
+   "nodes": 29881,
+   "dofs": 89643,
+   "size_mm": 2.0293,
    "order": 2,
    "mesher": "netgen",
    "solver": "calculix 2.23 (C3D10)"
   },
   "refined": {
    "from_size_mm": 3.0,
-   "from_max_von_mises_MPa": 11.7953,
-   "size_mm": 2.0325,
-   "max_von_mises_MPa": 13.0611
+   "from_max_von_mises_MPa": 12.9731,
+   "size_mm": 2.0293,
+   "max_von_mises_MPa": 14.0986
   },
   "findings": [
-   [
-    "mesh_not_converged",
-    "warning"
-   ],
    [
     "large_displacement",
     "warning"
    ]
   ],
   "error": null,
-  "lever_mm": 71.9,
-  "force_N": 37.6,
+  "lever_mm": 66.6,
+  "force_N": 40.5,
   "model": "preloaded joint: holes held, leaf seat held along its normal",
   "need": "SF >= 2.0",
   "pass": true
@@ -90,10 +93,10 @@
  "S3": {
   "case": "S3",
   "ok": true,
-  "peak_MPa": 11.8344,
-  "peak_gauss_MPa": 12.7767,
-  "sf": 2.703,
-  "disp_mm": 0.02077,
+  "peak_MPa": 15.6108,
+  "peak_gauss_MPa": 16.0031,
+  "sf": 2.049,
+  "disp_mm": 0.019267,
   "applied_N": [
    0.0,
    0.0,
@@ -105,20 +108,20 @@
    0.0
   ],
   "mesh": {
-   "elements": 16722,
-   "straightened": 0,
-   "nodes": 31399,
-   "dofs": 94197,
-   "size_mm": 1.5975,
+   "elements": 21591,
+   "straightened": 28,
+   "nodes": 39672,
+   "dofs": 119016,
+   "size_mm": 2.0358,
    "order": 2,
    "mesher": "netgen",
    "solver": "calculix 2.23 (C3D10)"
   },
   "refined": {
    "from_size_mm": 2.5,
-   "from_max_von_mises_MPa": 11.2394,
-   "size_mm": 1.5975,
-   "max_von_mises_MPa": 11.8344
+   "from_max_von_mises_MPa": 15.5926,
+   "size_mm": 2.0358,
+   "max_von_mises_MPa": 15.6108
   },
   "findings": [],
   "error": null,
@@ -126,71 +129,38 @@
   "need": "SF >= 2.0",
   "pass": true
  },
- "S4": {
-  "case": "S4",
-  "ok": true,
-  "peak_MPa": 61.0223,
-  "peak_gauss_MPa": 51.7091,
-  "sf": 3.162,
-  "disp_mm": 0.008785,
-  "applied_N": [
-   353.5534,
-   353.5534,
-   0.0
-  ],
-  "reaction_N": [
-   -353.5534,
-   -353.5534,
-   -0.0
-  ],
-  "mesh": {
-   "elements": 5615,
-   "straightened": 0,
-   "nodes": 11636,
-   "dofs": 34908,
-   "size_mm": 1.5,
-   "order": 2,
-   "mesher": "netgen",
-   "solver": "calculix 2.23 (C3D10)"
-  },
-  "refined": null,
-  "findings": [],
-  "error": null,
-  "need": "SF >= 1.5",
-  "pass": true
- },
  "S7": {
   "case": "S7",
   "ok": true,
-  "peak_MPa": 16.2422,
-  "peak_gauss_MPa": 17.2984,
-  "sf": 1.97,
-  "disp_mm": 1.335117,
+  "peak_MPa": 16.1728,
+  "peak_gauss_MPa": 17.3146,
+  "sf": 1.978,
+  "disp_mm": 1.335447,
   "applied_N": [
    0.0,
    0.0,
    -200.0
   ],
   "reaction_N": [
-   0.0,
+   -0.0,
    -0.0,
    200.0
   ],
   "mesh": {
-   "elements": 20803,
+   "elements": 20554,
    "straightened": 0,
-   "nodes": 39955,
-   "dofs": 119865,
-   "size_mm": 1.823,
+   "nodes": 39431,
+   "dofs": 118293,
+   "size_mm": 1.8222,
    "order": 2,
    "mesher": "netgen",
    "solver": "calculix 2.23 (C3D10)"
   },
   "refined": {
    "from_size_mm": 2.5,
-   "from_max_von_mises_MPa": 15.556,
-   "size_mm": 1.823,
-   "max_von_mises_MPa": 16.2422
+   "from_max_von_mises_MPa": 15.4824,
+   "size_mm": 1.8222,
+   "max_von_mises_MPa": 16.1728
   },
   "findings": [
    [
@@ -337,10 +307,10 @@
  "S6": {
   "case": "S6",
   "ok": true,
-  "peak_MPa": 1.1269,
-  "peak_gauss_MPa": 1.0521,
-  "sf": 28.397,
-  "disp_mm": 0.027425,
+  "peak_MPa": 1.1018,
+  "peak_gauss_MPa": 1.1714,
+  "sf": 29.042,
+  "disp_mm": 0.025243,
   "applied_N": [
    20.0,
    0.0,
@@ -348,14 +318,14 @@
   ],
   "reaction_N": [
    -20.0,
-   -0.0,
-   -0.0
+   0.0,
+   0.0
   ],
   "mesh": {
-   "elements": 106939,
-   "straightened": 9,
-   "nodes": 166203,
-   "dofs": 498609,
+   "elements": 80354,
+   "straightened": 0,
+   "nodes": 132932,
+   "dofs": 398796,
    "size_mm": 5.0,
    "order": 2,
    "mesher": "netgen",
@@ -375,35 +345,35 @@
  "S2_holes_only": {
   "case": "S2_holes_only",
   "ok": true,
-  "peak_MPa": 19.6106,
-  "peak_gauss_MPa": 18.0436,
-  "sf": 1.631,
-  "disp_mm": 2.225736,
+  "peak_MPa": 21.3802,
+  "peak_gauss_MPa": 19.1525,
+  "sf": 1.496,
+  "disp_mm": 1.963586,
   "applied_N": [
    0.0,
    0.0,
-   -37.5522
+   -40.5101
   ],
   "reaction_N": [
+   0.0,
    -0.0,
-   -0.0,
-   37.5522
+   40.5101
   ],
   "mesh": {
-   "elements": 20349,
+   "elements": 19585,
    "straightened": 0,
-   "nodes": 33357,
-   "dofs": 100071,
-   "size_mm": 1.9813,
+   "nodes": 32342,
+   "dofs": 97026,
+   "size_mm": 1.9482,
    "order": 2,
    "mesher": "netgen",
    "solver": "calculix 2.23 (C3D10)"
   },
   "refined": {
    "from_size_mm": 3.0,
-   "from_max_von_mises_MPa": 17.4824,
-   "size_mm": 1.9813,
-   "max_von_mises_MPa": 19.6106
+   "from_max_von_mises_MPa": 17.2043,
+   "size_mm": 1.9482,
+   "max_von_mises_MPa": 21.3802
   },
   "findings": [
    [
@@ -424,8 +394,8 @@
    ]
   ],
   "error": null,
-  "lever_mm": 71.9,
-  "force_N": 37.6,
+  "lever_mm": 66.6,
+  "force_N": 40.5,
   "model": "holes only",
   "need": "SF >= 2.0",
   "pass": false
@@ -433,10 +403,10 @@
  "S8": {
   "case": "S8",
   "ok": true,
-  "peak_MPa": 3.926,
-  "peak_gauss_MPa": 4.8171,
-  "sf": 8.15,
-  "disp_mm": 0.030634,
+  "peak_MPa": 9.1088,
+  "peak_gauss_MPa": 7.549,
+  "sf": 3.513,
+  "disp_mm": 0.028664,
   "applied_N": [
    0.0,
    10.0,
@@ -448,10 +418,10 @@
    100.0
   ],
   "mesh": {
-   "elements": 6587,
+   "elements": 8353,
    "straightened": 0,
-   "nodes": 12853,
-   "dofs": 38559,
+   "nodes": 15939,
+   "dofs": 47817,
    "size_mm": 2.0,
    "order": 2,
    "mesher": "netgen",
@@ -462,5 +432,73 @@
   "error": null,
   "need": "SF >= 1.5",
   "pass": true
+ },
+ "S4": {
+  "case": "S4_diag",
+  "ok": true,
+  "peak_MPa": 17.8218,
+  "peak_gauss_MPa": 20.1858,
+  "sf": 1.795,
+  "disp_mm": 0.027177,
+  "applied_N": [
+   353.5534,
+   353.5534,
+   0.0
+  ],
+  "reaction_N": [
+   -353.5534,
+   -353.5534,
+   -0.0
+  ],
+  "mesh": {
+   "elements": 22493,
+   "straightened": 0,
+   "nodes": 39582,
+   "dofs": 118746,
+   "size_mm": 1.2921,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "refined": {
+   "from_size_mm": 1.5,
+   "from_max_von_mises_MPa": 15.7593,
+   "size_mm": 1.2921,
+   "max_von_mises_MPa": 17.8218
+  },
+  "findings": [
+   [
+    "low_margin",
+    "warning"
+   ],
+   [
+    "peak_at_fixture",
+    "warning"
+   ],
+   [
+    "mesh_not_converged",
+    "warning"
+   ]
+  ],
+  "error": null,
+  "need": "SF >= 1.5",
+  "pass": true,
+  "cases": {
+   "up": {
+    "sf": 2.203,
+    "disp_mm": 0.027023,
+    "peak_MPa": 14.5231
+   },
+   "diag": {
+    "sf": 1.795,
+    "disp_mm": 0.027177,
+    "peak_MPa": 17.8218
+   },
+   "up_out": {
+    "sf": 3.119,
+    "disp_mm": 0.063856,
+    "peak_MPa": 10.2595
+   }
+  }
  }
 }

@@ -1,0 +1,41 @@
+--- /private/tmp/claude-501/-Users-sandhyakothuri-dome-dome-cad/d1f1077b-3057-45e9-963e-1b16fcf39ea7/scratchpad/bk_ear/tedx_build.py	2026-11-17 22:42:52
++++ scripts/tedx_build.py	2026-11-17 22:52:40
+@@ -407,7 +407,13 @@
+     ear = dish_clear(ear.cut(dish_r).cut(dish_r.translate(cq.Vector(0, 0, -0.5))), "ear")
+     ppf = Dv["ppf"]
+     ec = A + EW / 2
+-    pocket = boxsolid([A - 2.4, A + EW - 2.0, TY + 2.0, ytop - 2.0, ppf - 1.0, WT - 2.0])
++    # 17 Nov (Adi: the tree supports inside the ear could not be got out, and the nuts under its roof could not be fitted): the hollow is
++    # now only the Powerpole's tunnel, x A+0.5 .. A+17.8, under a 45-degree roof that rises from the lintel over A's wall opening (f EAR_LINTEL)
++    # to the old ceiling. It prints dish side down with no support inside. Everything outboard of the tunnel is solid.
++    EAR_LINTEL = ppf + 18.9                                                                       # 2.9 over the housing pair; the red wire tops out 5.2 lower
++    ex0, ex1 = A + 0.5, A + 0.5 + (WT - 2.0 - EAR_LINTEL)
++    pocket = cq.Workplane("XZ").polyline([(ex0, z(ppf - 1.0)), (ex1, z(ppf - 1.0)), (ex1, z(WT - 2.0)), (ex0, z(EAR_LINTEL))]).close() \
++        .extrude(-((ytop - 2.0) - (TY + 2.0))).val().translate(cq.Vector(0, TY + 2.0, 0))
+     ear = ear.cut(pocket)
+     pc = Dv["pp_c"]
+     ear = ear.cut(boxsolid([pc - 4.4, pc + 4.4, TY - 1, TY + 3, ppf - 0.2, ppf + 16.0]))          # Powerpole window
+@@ -416,16 +422,19 @@
+     pad = boxsolid([fl_[0], fl_[1], fl_[2], fl_[3], WT - 0.01, fl_[4]])                          # pad under the fixed leaf
+     ear = ear.fuse(pad)
+     yy = lg["knuckle"][0] + lg["leaf_holes"][1]
+-    for xx in lg["leaf_holes"][0]:                                                               # leaf screws + captured nuts
+-        ear = ear.cut(cq.Solid.makeCylinder(2.25, 12, cq.Vector(xx, yy, z(fl_[4] + 0.1))))
+-        ear = ear.cut(cq.Workplane("XY").polygon(6, 8.1).extrude(3.0).translate((xx, yy, z(WT - 2.0 + 3.0))).val())   # 2.5 mm skin over the nut (FEA ear_pry); M4 x 8 still has 2.5 mm in the nut
++    for xx in lg["leaf_holes"][0]:                                                               # 17 Nov: M4 x 8.1 heat-set inserts from the top (5.6 x 10 blind holes in solid), no nuts
++        ear = ear.cut(cq.Solid.makeCylinder(2.8, 10.1, cq.Vector(xx, yy, z(fl_[4] + 0.1))))
+     fing = Dv["finger"]
+     finger = boxsolid(fing).cut(cq.Solid.makeCylinder(2.0, 7.0, cq.Vector(Dv["lock"]["x"], Dv["lock"]["y"], z(fing[5])))) \
+         .cut(cq.Solid.makeCylinder(1.6, 10.5, cq.Vector(Dv["lock"]["x"], Dv["lock"]["y"], z(fing[5]))))
+     ear = ear.fuse(finger)
+     ear = ear.intersect(boxsolid([A - 0.01, A + EW + 0.01, TY - P["SLIDE"] - 1, ytop + 1, -10, WT + 10]))
+     baseA = baseA.fuse(ear)
+-    baseA = baseA.cut(boxsolid([A - 3.0, A + 0.5, TY + 2.0, -8.0, ppf, min(WT - 2.0, ppf + 20.0)]))  # A wall opens into the ear
++    # A wall opens into the ear. Its top is a 45-degree gable with the peak 4 mm from the front jamb, where the wires cross (9 mm wide
++    # at the red wire's top): a flat lintel was held up by supports that stood inside the tunnel
++    oy1 = -8.0
++    baseA = baseA.cut(cq.Workplane("YZ").polyline([(oy1 - 4.0 - (EAR_LINTEL - ppf), z(ppf)), (oy1, z(ppf)), (oy1, z(EAR_LINTEL - 4.0)), (oy1 - 4.0, z(EAR_LINTEL))])
++                      .close().extrude(3.5).val().translate(cq.Vector(A - 3.0, 0, 0)))
+     # lid bosses (A)
+     for k, (x, y) in enumerate(Dv["A_bosses"]):
+         if x < 0:

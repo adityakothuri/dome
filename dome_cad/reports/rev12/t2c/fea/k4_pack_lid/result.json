@@ -1,0 +1,289 @@
+{
+ "ok": true,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k4_pack_lid/pack_lid.step",
+ "findings": [
+  {
+   "severity": "warning",
+   "code": "low_margin",
+   "message": "'base' holds, but only 1.3\u00d7 the load: under the 2\u00d7 margin",
+   "location": "base/face 14",
+   "hint": "safety factor 1.3, margin 2"
+  },
+  {
+   "severity": "warning",
+   "code": "gap_closed",
+   "message": "Closed a 0.2 mm gap between 'lid' and 'base' to bond them",
+   "location": null,
+   "hint": "the parts were 0.2 mm apart, within the contact tolerance"
+  },
+  {
+   "severity": "warning",
+   "code": "solver_note",
+   "message": "325674 degrees of freedom: expect a slow solve; a larger mesh.size_mm is usually enough",
+   "location": null,
+   "hint": null
+  },
+  {
+   "severity": "warning",
+   "code": "solver_note",
+   "message": "the part's 325,674 degrees of freedom at 3 mm leave no room under the 250,000 limit for a finer solve; its convergence is unchecked",
+   "location": null,
+   "hint": null
+  }
+ ],
+ "summary": "solved k4lid of pack_lid.step: weakest part 'base', peak 23.4831 MPa, safety factor 1.362",
+ "measurements": {
+  "max_von_mises_MPa": 23.4831,
+  "max_von_mises_gauss_MPa": 20.4354,
+  "max_von_mises_at_mm": [
+   78.2,
+   -64.391,
+   -86.015
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 1.031893,
+  "max_displacement_at_mm": [
+   134.573,
+   -21.239,
+   -22.2
+  ],
+  "applied_force_N": [
+   50.0,
+   0.0,
+   0.0
+  ],
+  "reaction_force_N": [
+   -50.0,
+   0.0,
+   -0.0
+  ],
+  "deformation_scale": 9.9,
+  "safety_factor": 1.362,
+  "weakest_part": "base",
+  "weakest_part_peak_MPa": 23.4831,
+  "weakest_part_peak_at_mm": [
+   78.2,
+   -64.391,
+   -86.015
+  ],
+  "parts": [
+   {
+    "ref": "base",
+    "name": "base",
+    "material": "ASA PolyLite (yield across layers)",
+    "yield_MPa": 32.0,
+    "peak_MPa": 23.4831,
+    "peak_gauss_MPa": 20.4354,
+    "peak_at_mm": [
+     78.2,
+     -64.391,
+     -86.015
+    ],
+    "safety_factor": 1.362,
+    "max_displacement_mm": 1.023256
+   },
+   {
+    "ref": "lid",
+    "name": "lid",
+    "material": "ASA PolyLite (yield across layers)",
+    "yield_MPa": 32.0,
+    "peak_MPa": 0.9428,
+    "peak_gauss_MPa": 0.811,
+    "peak_at_mm": [
+     79.508,
+     -62.747,
+     -23.8
+    ],
+    "safety_factor": 33.94,
+    "max_displacement_mm": 1.031893
+   }
+  ],
+  "checks": [
+   {
+    "kind": "stress",
+    "label": "Strength",
+    "value": 23.4831,
+    "limit": 32.0,
+    "unit": "MPa",
+    "ratio": 0.734214,
+    "close_at": 0.5,
+    "margin": 2.0,
+    "status": "close",
+    "where": {
+     "ref": "base/face 14",
+     "at": [
+      78.2,
+      -64.391,
+      -86.015
+     ]
+    },
+    "part": "base"
+   }
+  ],
+  "mesh": {
+   "elements": 55160,
+   "straightened": 26,
+   "nodes": 108558,
+   "dofs": 325674,
+   "size_mm": 3.0,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 5.499,
+   "solve_s": 21.504,
+   "stress_s": 0.047
+  },
+  "study": {
+   "parts": {
+    "base": {
+     "material": {
+      "name": "ASA PolyLite (yield across layers)",
+      "E_MPa": 2379,
+      "nu": 0.35,
+      "yield_MPa": 32,
+      "density_t_per_mm3": 1.07e-09
+     }
+    },
+    "lid": {
+     "material": {
+      "name": "ASA PolyLite (yield across layers)",
+      "E_MPa": 2379,
+      "nu": 0.35,
+      "yield_MPa": 32,
+      "density_t_per_mm3": 1.07e-09
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "base/face 23",
+      "base/face 25",
+      "base/face 54"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "base/face 8"
+     ],
+     "type": "force",
+     "vector_N": [
+      50.0,
+      0,
+      0
+     ]
+    }
+   ],
+   "margin": 2,
+   "mesh": {
+    "size_mm": 3.0
+   },
+   "contact_tolerance_mm": 0.3
+  },
+  "material": null,
+  "fixtures": [
+   {
+    "faces": [
+     "base/face 23",
+     "base/face 25",
+     "base/face 54"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     -50.0,
+     0.0,
+     -0.0
+    ]
+   }
+  ],
+  "connections": [
+   {
+    "between": [
+     "lid",
+     "base"
+    ],
+    "refs": [
+     "lid",
+     "base"
+    ],
+    "type": "bonded",
+    "area_mm2": 827.5494,
+    "gap_mm": 0.2,
+    "interference_mm": 0.0,
+    "faces": [
+     "base/face 2",
+     "base/face 27",
+     "base/face 31",
+     "base/face 39",
+     "base/face 43",
+     "lid/face 4",
+     "lid/face 23",
+     "lid/face 24",
+     "lid/face 25",
+     "lid/face 26"
+    ]
+   }
+  ],
+  "overlaps": [],
+  "refined": null,
+  "named_faces": {
+   "base/face 23": {
+    "ref": "base/face 23",
+    "ordinal": 23,
+    "area": 434.9455405595268,
+    "center": [
+     75.1,
+     -115.24117647058502,
+     -86.99999999999999
+    ]
+   },
+   "base/face 25": {
+    "ref": "base/face 25",
+    "ordinal": 25,
+    "area": 434.9455405595269,
+    "center": [
+     75.1,
+     -115.24117647058499,
+     -80.0
+    ]
+   },
+   "base/face 54": {
+    "ref": "base/face 54",
+    "ordinal": 54,
+    "area": 303.9490892348608,
+    "center": [
+     71.0,
+     -177.25,
+     -65.50000000000036
+    ]
+   },
+   "base/face 8": {
+    "ref": "base/face 8",
+    "ordinal": 8,
+    "area": 3846.7000000000007,
+    "center": [
+     106.5,
+     -21.0,
+     -59.74999999999999
+    ]
+   }
+  }
+ },
+ "occurrence": "k4lid",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k4_pack_lid/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k4_pack_lid/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k4_pack_lid/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k4_pack_lid/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k4_pack_lid/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

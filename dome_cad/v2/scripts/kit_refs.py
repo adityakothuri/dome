@@ -189,6 +189,17 @@ def mc4(sgn, a_half, wall, y, d, plug):
     return {"black__mc4_body": body, "black__mc4_nut": nut.fuse(I(6.0, 0, 14.9 - wall)), "metal__mc4_pin": I(2.0, 14.9 - wall, 6.0).fuse(A(2.0 if plug else 0.1, L - 10.0, 9.0) if plug else A(0.1, 0, 0.1))}
 
 
+def pv_gland(sgn, a_half, wall, y, d, nut_af=15.0, nut_t=3.0):
+    """15 Dec 2026 (Adi has cable-end MC4s, not panel receptacles): an M12 x 1.5 cable gland in the wall, a tail of solar cable through it.
+    Sizes are a generic nickel-plated brass M12 gland (ASSUMED, measure the part): hex 14 AF x 5 and a 15 x 14 dome nut outside, 6.5 mm of
+    thread, lock nut inside. The keys keep the old MC4 names so every check that looks the port up still finds it."""
+    A = lambda r, x0, l: cyl((sgn * (a_half + x0), y, d), (sgn, 0, 0), r, l)
+    I = lambda r, x0, l: cyl((sgn * (a_half - wall - x0), y, d), (-sgn, 0, 0), r, l)
+    body = fuse([hexprism((sgn * a_half, y, d), (sgn, 0, 0), 14.0, 5.0), A(7.5, 5.0, 14.0), A(3.1, 19.0, 40.0)])
+    nut = hexprism((sgn * (a_half - wall), y, d), (-sgn, 0, 0), nut_af, nut_t).fuse(I(6.0, 0, 6.5 - wall if 6.5 > wall else 0.5))
+    return {"black__mc4_body": body, "black__mc4_nut": nut, "metal__mc4_pin": I(3.1, 0, 12.0)}
+
+
 def m8_socket(sgn, a_half, wall, y, d):
     """Phoenix 1456093: M10 x 0.75 mounting thread, 10 long from the O-ring seat, nut 11 AF outside, flange hex 12 inside (5), leads."""
     A = lambda r, x0, l: cyl((sgn * (a_half + x0), y, d), (sgn, 0, 0), r, l)
@@ -375,8 +386,7 @@ def cables_u4(P):
     # outside: MC4 cable connectors mated on the panel receptacles, and the first 60 mm of PV cable
     mc = []
     for y, plug_ in ((P["port_y"][0], False), (P["port_y"][1], True)):
-        L = 37.1 if plug_ else 34.8
-        mc += [cyl((-(ah + L - 17.0), y, P["port_d"]), (-1, 0, 0), 9.4, 62.0), cyl((-(ah + L + 45.0), y, P["port_d"]), (-1, 0, 0), 3.2, 60.0)]
+        mc += [cyl((-(ah + 59.0), y, P["port_d"]), (-1, 0, 0), 9.4, 62.0), cyl((-(ah + 121.0), y, P["port_d"]), (-1, 0, 0), 3.2, 60.0)]   # 15 Dec: Adi's cable MC4 on a 40 mm tail out of the gland
     out["black__mc4_cable_connectors"] = fuse(mc)
     out["red__leads_plus"], out["black__leads_minus"] = fuse(red), fuse(blk)
     if gry:                                                     # empty once every signal lead has its own entry (V19)

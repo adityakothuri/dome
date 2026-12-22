@@ -1,0 +1,50 @@
+{
+ "parts": {
+  "base": {
+   "material": {
+    "name": "ASA PolyLite (yield across layers)",
+    "E_MPa": 2379,
+    "nu": 0.35,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.07e-09
+   }
+  },
+  "lid": {
+   "material": {
+    "name": "ASA PolyLite (yield across layers)",
+    "E_MPa": 2379,
+    "nu": 0.35,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.07e-09
+   }
+  }
+ },
+ "fixtures": [
+  {
+   "faces": [
+    "base/face 23",
+    "base/face 25",
+    "base/face 54"
+   ],
+   "type": "fixed"
+  }
+ ],
+ "loads": [
+  {
+   "faces": [
+    "base/face 8"
+   ],
+   "type": "force",
+   "vector_N": [
+    50.0,
+    0,
+    0
+   ]
+  }
+ ],
+ "margin": 2,
+ "mesh": {
+  "size_mm": 3.0
+ },
+ "contact_tolerance_mm": 0.3
+}

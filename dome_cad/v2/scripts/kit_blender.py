@@ -72,6 +72,15 @@ M = dict(shell=mat("graphite", (0.022, 0.024, 0.028), 0.48), wing=mat("titanium 
 
 if os.environ.get("WING_BLACK"):                          # Adi, 6 Dec: B packs (wings) in the same black as A
     M["wing"] = mat("wing black", (0.020, 0.022, 0.026), 0.46)
+WHITE = bool(os.environ.get("WHITE_ASA"))                # Adi, 19 Dec: printing in WHITE ASA: every printed part white, the A lid too (it is printed, not aluminium)
+if WHITE:
+    _wa = mat("white ASA", (0.80, 0.80, 0.78), 0.62)
+    M["shell"] = M["wing"] = M["plate"] = _wa
+    if NAME == "kitF" and not os.environ.get("LID_ALU"):
+        M["lid"] = _wa
+    M["engrave"] = mat("engraved white ASA", (0.50, 0.50, 0.49), 0.7)
+if os.environ.get("LID_WHITE"):                          # the aluminium lid powder-coated white instead of black anodised
+    M["lid"] = mat("white powder coat", (0.82, 0.82, 0.80), 0.45)
 TAG = os.environ.get("TAG", "")
 objs = {}
 for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAME != "kit" else []):
@@ -91,6 +100,8 @@ for f in sorted(MESH.glob("*.stl")) + ([V2 / "out" / "mesh" / "dish.stl"] if NAM
     except Exception:                                    # noqa: BLE001
         pass
     key = "dish" if f.stem == "dish" else "screw" if "screw" in f.stem else man[f.stem]["material"]
+    if WHITE and f.stem in ("stand", "pose_stand_open"):                 # the kickstand is printed, not anodised
+        key = "shell"
     o.data.materials.append(M[key])
     objs[f.stem] = o
 # engraved logo and panel: faces facing out (dish frame -z), sorted by depth below the part's outermost face.
@@ -115,6 +126,17 @@ for nm, bands in FIN.items():
                 if lo < dz < hi:
                     p.material_index = 1 + mats.index(M[key]); n += 1
     print("finish faces", nm, n)
+
+# port labels engraved 0.5 deep in A's side walls (flat kit, 17 Dec): shown paint-filled so they read in the pictures
+ob = objs.get("A_base")
+if ob and NAME == "kitF":
+    ob.data.materials.append(M["engrave"])
+    xw = max(abs(v.co.x) for v in ob.data.vertices if -0.03 < v.co.y < 0.03) if False else 0.1158
+    n = 0
+    for p in ob.data.polygons:
+        if abs(p.normal.x) > 0.9 and abs(abs(p.center.x) - (xw - 0.0005)) < 0.00008 and -0.045 < p.center.y < 0.03:
+            p.material_index = len(ob.data.materials) - 1; n += 1
+    print("label faces", n)
 
 # backdrop and lights
 bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0.06))
@@ -177,7 +199,7 @@ def shot(name, eye, look, lens=60, hide=(), move=None, ortho=None, show=()):
         o.hide_render = g in hide or k in hide or (k.endswith("_lid") and k.startswith("wing") and "winglid" in hide) or (g == "pose" and "pose" not in show) or (g == "cover" and "cover" not in show)
         off = Vector((0, 0, 0))
         for gg, v in (move or {}).items():
-            if g == gg or (gg == "winglid" and k.startswith("wing") and k.endswith("_lid")):
+            if g == gg or k == gg or (gg == "winglid" and k.startswith("wing") and k.endswith("_lid")):
                 off += Vector(v) * 0.001
         o.location = home[k] + off
     cam.location = Vector(eye)
@@ -214,3 +236,13 @@ shot("10_stand_open", (-0.75, -0.20, -0.75), (0, -0.05, -0.12), 70, hide=("stand
 shot("16_wing_mount", (0.46, -0.40, -0.36), (0.125, -0.12, -0.035), 55, move=dict(wingL=(70, -12, 0)))
 shot("17_wing_mount_side", (0.60, -0.10, -0.03), (0.12, -0.12, -0.03), 75, move=dict(wingL=(70, -12, 0)))
 shot("11_cables", (-0.10, -0.38, -0.62), (0, -0.07, -0.03), 85, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))
+
+if NAME == "kitF":     # flat kit (17 Dec 2026): what the stepped kit's shots do not show
+    shot("18_wing_inside", (0.50, -0.36, -0.62), (0.165, -0.12, -0.05), 80, hide=("winglid",))
+    shot("21_slide_on", (0.62, -0.42, -0.55), (0.10, -0.11, -0.04), 62, move=dict(wingL=(0, -40, 0)))
+    shot("22_A_inside_close", (-0.16, -0.36, -0.50), (-0.02, -0.05, -0.04), 70, hide=("lid", "winglid", "tabscrew", "gasket", "stand"))
+    # seen from the dish side (the dish hidden): the backdrop goes behind the kit and two lights come round to this side
+    bd.location = (0, 0, -0.16)
+    light((0.6, -0.5, 0.9), 11, 1.0); light((-0.8, 0.2, 0.6), 5, 1.4); light((0.0, -0.9, 0.3), 3, 1.0)
+    shot("19_underside", (0.42, -0.52, 0.62), (0, -0.08, -0.05), 70, hide=("dish",))
+    shot("20_adapter_exploded", (0.50, -0.55, 0.50), (0, -0.08, 0.0), 60, hide=("dish",), move=dict(adapter=(0, 0, 40), latch_plate=(0, 0, 70), ref_release_key=(0, -60, 70)))

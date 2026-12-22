@@ -8,7 +8,7 @@ import adsk.core, adsk.fusion, json, traceback
 
 KIT = "/Users/sandhyakothuri/dome/dome_cad/v2/out/step/kit/"
 DISH = "/Users/sandhyakothuri/dome/dome_cad/references/Starlink_G4_Mini_Dish.stp"
-NICE = {"A_base": "A base", "A_lid": "A lid (aluminium, logo)", "A_gasket": "Lid gasket 0.6", "latch_plate": "Latch plate (v1 lock)"}
+NICE = {"A_base": "A base", "A_lid": "A lid (aluminium, logo)", "A_gasket": "Lid gasket 0.6", "latch_plate": "Latch plate (v1 lock)", "adapter": "Starlink adapter"}
 LOOK = {"shell": ["Plastic - Matte (Black)", "ABS (Black)"], "wing": ["Plastic - Matte (Gray)", "Plastic - Matte (Grey)", "ABS (White)"],
         "lid": ["Aluminum - Anodized Rough (Black)", "Anodized - Black", "Aluminum - Anodized Glossy (Black)", "Paint - Enamel Glossy (Black)"],
         "gasket": ["Rubber - Soft", "Rubber - Black", "Plastic - Matte (Red)"], "plate": ["Plastic - Matte (Black)"],

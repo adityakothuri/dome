@@ -1,0 +1,125 @@
+LT8705 datasheet, Applications Information: Efficiency (items 2-5), Figure 13 'Switches Layout' and 'Circuit Board Layout Checklist' (pp. 35-36).
+Source: Linear Technology LT8705 datasheet (8705p), copy from the dtsheet.com mirror https://dtsheet.com/doc/419081/liner-lt8705 (PDF https://s1.dtsheet.com/store/data/000419081.pdf, icpdf.com repackage, 16 of 44 pages). Text by pdftotext -layout, fetched 2026-11-02. analog.com unreachable from this machine.
+The LT8491 DS 'Board Layout Considerations' (p.76) refers to this checklist for the power stage.
+
+
+
+
+34                                                         For more information www.linear.com/8705
+                                                                                                                                    LT8705
+APPLICATIONS INFORMATION
+2. DC I2R losses. These arise from the resistances of the            • The high di/dt path formed by switch M1, switch M2,
+   MOSFETs, sensing resistors, inductor and PC board                   D1, RSENSE and the CIN capacitor should be compact
+   traces and cause the efficiency to drop at high output              with short leads and PC trace lengths. The high di/dt
+   currents.                                                           path formed by switch M3, switch M4, D2 and the COUT
+3. INTVCC current. This is the sum of the MOSFET driver                capacitor also should be compact with short leads and
+   current, LDO33 pin current and control currents. The                PC trace lengths. Two layout examples are shown in
+   INTVCC regulator’s input voltage times the current                  Figures 13a and 13b.
+   represents lost power. This loss can be reduced by
+                                                                             VIN                         SW1        SW2                   VOUT
+   supplying INTVCC current through the EXTVCC pin from
+                                                                                                                L
+   a high efficiency source, such as the output or alternate
+   supply if available. Also, lower capacitance MOSFETs
+   can reduce INTVCC current and power loss.
+4. CIN and COUT loss. The input capacitor has the difficult                               D1                                              D2
+   job of filtering the large RMS input current to the regu-
+   lator in buck mode. The output capacitor has the more                           M1               M2                    M3         M4
+   difficult job of filtering the large RMS output current in
+   boost mode. Both CIN and COUT are required to have                        CIN                                                          COUT
+
+   low ESR to minimize the AC I2R loss and sufficient
+   capacitance to prevent the RMS current from causing                                                        RSENSE
+   additional upstream losses in fuses or batteries.
+                                                                                                              LT8705
+                                                                                                               CKT
+5. Other losses. Schottky diodes D1 and D2 are respon-                                                                                    GND
+
+   sible for conduction losses during dead time and light                                                                                 8705 F13a
+
+
+                                                                                                              (13a)
+   load conduction periods. Inductor core loss occurs
+   predominately at light loads.                                           VIN                       SW1               SW2                VOUT
+                                                                                                                L
+When making adjustments to improve efficiency, the input                                                                            D2
+
+current is the best indicator of changes in efficiency. If                                M1                                   M4
+one makes a change and the input current decreases, then
+the efficiency has increased. If there is no change in input                                   D1
+
+current, then there is no change in efficiency.                                                          M2            M3
+
+                                                                             CIN                                                          COUT
+Circuit Board Layout Checklist
+The basic circuit board layout requires a dedicated ground                                                    RSENSE
+plane layer. Also, for high current, a multilayer board                                                       LT8705
+                                                                                                               CKT
+provides heat sinking for power components.                                                                                               GND
+                                                                                                                                           8705 F13b
+
+
+• The ground plane layer should not have any traces and
+                                                                                                              (13b)
+  should be as close as possible to the layer with the
+  power MOSFETs.                                                                          Figure 13. Switches Layout
+
+
+
+
+                                                                                                                                                       8705p
+
+
+
+
+                                               For more information www.linear.com/8705                                                    35
+LT8705
+APPLICATIONS INFORMATION
+• Avoid running signal traces parallel to the traces that         • Connect the input capacitors, CIN, and output capacitors,
+  carry high di/dt current because they can receive in-             COUT, closely to the power MOSFETs. These capacitors
+  ductively coupled voltage noise. This includes the SW1,           carry the MOSFET AC current in the boost and buck
+  SW2, TG1 and TG2 traces to the controller.                        regions.
+• Use immediate vias to connect the components (includ-           • Connect the FBOUT and FBIN pin resistor dividers to
+  ing the LT8705’s GND pins) to the ground plane. Use               the (+) terminals of COUT and CIN respectively. Small
+  several vias for each power component.                            FBOUT/FBIN bypass capacitors may be connected
+                                                                    closely to the LT8705’s GND pin if needed. The resistor
+• Minimize parasitic SW pin capacitance by removing
+                                                                    connections should not be along the high current or
+  GND and VIN copper from underneath the SW1 and
+                                                                    noise paths.
+  SW2 regions.
+                                                                  • Route current sense traces (CSP/CSN, CSPIN/CSNIN,
+• Except under the SW pin regions, flood all unused
+                                                                    CSPOUT/CSNOUT) together with minimum PC trace
+  areas on all layers with copper. Flooding with copper
+                                                                    spacing. Avoid having sense lines pass through noisy
+  will reduce the temperature rise of power components.
+                                                                    areas, such as switch nodes. The optional filter network
+  Connect the copper areas to a DC net (e.g., quiet GND).
+                                                                    capacitor between CSP and CSN should be as close as
+• Partition the power ground from the signal ground. The            possible to the IC. Ensure accurate current sensing with
+  small-signal component grounds should not return to               Kelvin connections at the RSENSE resistors.
+  the IC GND through the power ground path.
+                                                                  • Connect the VC pin compensation network closely to
+• Place switch M2 and switch M3 as close to the controller          the IC, between VC and the signal ground pins. The
+  as possible, keeping the GND, BG and SW traces short.             capacitor helps to filter the effects of PCB noise and
+• Minimize inductance from the sources of M2 and M3                 output voltage ripple voltage from the compensation
+  to RSENSE by making the trace short and wide.                     loop.
+
+• Keep the high dV/dT nodes SW1, SW2, BOOST1,                     • Connect the INTVCC and GATEVCC bypass capacitors
+  BOOST2, TG1 and TG2 away from sensitive small-signal              close to the IC. The capacitors carry the MOSFET driv-
+  nodes.                                                            ers’ current peaks.
+
+• The output capacitor (–) terminals should be connected          Design Example
+  as closely as possible to the (–) terminals of the input
+                                                                      VIN = 8V to 25V
+  capacitor.
+                                                                      VOUT = 12V
+• Connect the top driver boost capacitor, CB1, closely
+  to the BOOST1 and SW1 pins. Connect the top driver                  IOUT(MAX) = 5A
+  boost capacitor, CB2, closely to the BOOST2 and SW2                 f = 350kHz
+  pins.
+                                                                      Maximum ambient temperature = 60°C
+
+
+

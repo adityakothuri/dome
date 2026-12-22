@@ -1,0 +1,286 @@
+{
+ "ok": true,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k1_panel/panel_leaves.step",
+ "findings": [
+  {
+   "severity": "warning",
+   "code": "large_displacement",
+   "message": "'panel' moves 3.74 mm, about 2% of its size: check the fit if it mates with another part",
+   "location": "(-0.047, -191.5, -99.002)",
+   "hint": "maximum displacement 3.744 mm, bounding-box diagonal 195.1 mm"
+  }
+ ],
+ "summary": "solved k1 of panel_leaves.step: weakest part 'panel', peak 48.2959 MPa, safety factor 3.75",
+ "measurements": {
+  "max_von_mises_MPa": 48.2959,
+  "max_von_mises_gauss_MPa": 32.5927,
+  "max_von_mises_at_mm": [
+   19.0,
+   -80.0,
+   -102.0
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 3.744199,
+  "max_displacement_at_mm": [
+   -0.047,
+   -191.5,
+   -99.002
+  ],
+  "applied_force_N": [
+   10.0,
+   20.28,
+   50.0
+  ],
+  "reaction_force_N": [
+   -10.0,
+   -20.28,
+   -50.0
+  ],
+  "deformation_scale": 2.6,
+  "safety_factor": 3.75,
+  "weakest_part": "panel",
+  "weakest_part_peak_MPa": 8.532,
+  "weakest_part_peak_at_mm": [
+   -19.515,
+   -81.78,
+   -102.0
+  ],
+  "parts": [
+   {
+    "ref": "panel",
+    "name": "panel",
+    "material": "ASA PolyLite (yield across layers)",
+    "yield_MPa": 32.0,
+    "peak_MPa": 8.532,
+    "peak_gauss_MPa": 7.5018,
+    "peak_at_mm": [
+     -19.515,
+     -81.78,
+     -102.0
+    ],
+    "safety_factor": 3.75,
+    "max_displacement_mm": 3.744199
+   },
+   {
+    "ref": "leaf_r",
+    "name": "leaf_r",
+    "material": "A2 stainless / zinc steel leaf",
+    "yield_MPa": 210.0,
+    "peak_MPa": 48.2959,
+    "peak_gauss_MPa": 32.5927,
+    "peak_at_mm": [
+     19.0,
+     -80.0,
+     -102.0
+    ],
+    "safety_factor": 4.348,
+    "max_displacement_mm": 0.000514
+   },
+   {
+    "ref": "leaf_l",
+    "name": "leaf_l",
+    "material": "A2 stainless / zinc steel leaf",
+    "yield_MPa": 210.0,
+    "peak_MPa": 45.1613,
+    "peak_gauss_MPa": 26.8571,
+    "peak_at_mm": [
+     -19.0,
+     -80.0,
+     -102.0
+    ],
+    "safety_factor": 4.65,
+    "max_displacement_mm": 0.000471
+   }
+  ],
+  "checks": [
+   {
+    "kind": "stress",
+    "label": "Strength",
+    "value": 8.532,
+    "limit": 32.0,
+    "unit": "MPa",
+    "ratio": 0.266667,
+    "close_at": 0.5,
+    "margin": 2.0,
+    "status": "passes",
+    "where": {
+     "ref": "panel/face 1",
+     "at": [
+      -19.515,
+      -81.78,
+      -102.0
+     ]
+    },
+    "part": "panel"
+   }
+  ],
+  "mesh": {
+   "elements": 8949,
+   "straightened": 1,
+   "nodes": 17614,
+   "dofs": 52842,
+   "size_mm": 4.8793,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 1.176,
+   "solve_s": 1.766,
+   "stress_s": 0.007
+  },
+  "study": {
+   "parts": {
+    "panel": {
+     "material": {
+      "name": "ASA PolyLite (yield across layers)",
+      "E_MPa": 2379,
+      "nu": 0.35,
+      "yield_MPa": 32,
+      "density_t_per_mm3": 1.07e-09
+     }
+    },
+    "leaf_r": {
+     "material": {
+      "name": "A2 stainless / zinc steel leaf",
+      "E_MPa": 193000,
+      "nu": 0.29,
+      "yield_MPa": 210,
+      "density_t_per_mm3": 7.9e-09
+     }
+    },
+    "leaf_l": {
+     "material": {
+      "name": "A2 stainless / zinc steel leaf",
+      "E_MPa": 193000,
+      "nu": 0.29,
+      "yield_MPa": 210,
+      "density_t_per_mm3": 7.9e-09
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "leaf_r/face 5",
+      "leaf_l/face 5"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "panel/face 4"
+     ],
+     "type": "force",
+     "vector_N": [
+      10.0,
+      20.28,
+      50.0
+     ]
+    }
+   ],
+   "margin": 2
+  },
+  "material": null,
+  "fixtures": [
+   {
+    "faces": [
+     "leaf_r/face 5",
+     "leaf_l/face 5"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     -10.0,
+     -20.28,
+     -50.0
+    ]
+   }
+  ],
+  "connections": [
+   {
+    "between": [
+     "leaf_r",
+     "panel"
+    ],
+    "refs": [
+     "leaf_r",
+     "panel"
+    ],
+    "type": "bonded",
+    "area_mm2": 500.1914,
+    "gap_mm": 0.0,
+    "interference_mm": 0.0,
+    "faces": [
+     "panel/face 1",
+     "leaf_r/face 6"
+    ]
+   },
+   {
+    "between": [
+     "leaf_l",
+     "panel"
+    ],
+    "refs": [
+     "leaf_l",
+     "panel"
+    ],
+    "type": "bonded",
+    "area_mm2": 500.1914,
+    "gap_mm": 0.0,
+    "interference_mm": 0.0,
+    "faces": [
+     "panel/face 1",
+     "leaf_l/face 6"
+    ]
+   }
+  ],
+  "overlaps": [],
+  "refined": null,
+  "named_faces": {
+   "leaf_r/face 5": {
+    "ref": "leaf_r/face 5",
+    "ordinal": 5,
+    "area": 532.0,
+    "center": [
+     38.0,
+     -73.0,
+     -105.0
+    ]
+   },
+   "leaf_l/face 5": {
+    "ref": "leaf_l/face 5",
+    "ordinal": 5,
+    "area": 532.0,
+    "center": [
+     -38.0,
+     -73.0,
+     -105.0
+    ]
+   },
+   "panel/face 4": {
+    "ref": "panel/face 4",
+    "ordinal": 4,
+    "area": 1361.808807891656,
+    "center": [
+     6.746456273722224e-12,
+     -190.39334162797704,
+     -99.00000023609829
+    ]
+   }
+  }
+ },
+ "occurrence": "k1",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k1_panel/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k1_panel/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k1_panel/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k1_panel/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k1_panel/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

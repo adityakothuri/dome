@@ -1,0 +1,194 @@
+{
+ "ok": true,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/reports/tedx/fea/rail_model.step",
+ "findings": [
+  {
+   "severity": "warning",
+   "code": "large_displacement",
+   "message": "It moves 2.45 mm, about 2% of its size: check the fit if it mates with another part",
+   "location": "(95.663, -178.5, -71.89)",
+   "hint": "maximum displacement 2.454 mm, bounding-box diagonal 155.7 mm"
+  }
+ ],
+ "summary": "solved Open CASCADE STEP translator 7.9 1 of rail_model.step: peak 10.5311 MPa, safety factor 3.038",
+ "measurements": {
+  "max_von_mises_MPa": 10.5311,
+  "max_von_mises_gauss_MPa": 11.0625,
+  "max_von_mises_at_mm": [
+   89.6,
+   -44.051,
+   -69.89
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 2.454324,
+  "max_displacement_at_mm": [
+   95.663,
+   -178.5,
+   -71.89
+  ],
+  "applied_force_N": [
+   0.0,
+   0.0,
+   18.0
+  ],
+  "reaction_force_N": [
+   -0.0,
+   0.0,
+   -18.0
+  ],
+  "deformation_scale": 3.2,
+  "safety_factor": 3.038,
+  "checks": [
+   {
+    "kind": "stress",
+    "label": "Strength",
+    "value": 10.5311,
+    "limit": 32.0,
+    "unit": "MPa",
+    "ratio": 0.329164,
+    "close_at": 0.5,
+    "margin": 2.0,
+    "status": "passes",
+    "where": {
+     "ref": "Open CASCADE STEP translator 7.9 1/face 1",
+     "at": [
+      89.6,
+      -44.051,
+      -69.89
+     ]
+    }
+   }
+  ],
+  "mesh": {
+   "elements": 12089,
+   "straightened": 2,
+   "nodes": 20275,
+   "dofs": 60825,
+   "size_mm": 2.5,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 0.825,
+   "solve_s": 2.795,
+   "stress_s": 0.009
+  },
+  "study": {
+   "material": {
+    "name": "Bambu PETG Basic (E X-Y; lowest published tensile as yield)",
+    "E_MPa": 1460,
+    "nu": 0.38,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.27e-09
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 9",
+      "Open CASCADE STEP translator 7.9 1/face 10",
+      "Open CASCADE STEP translator 7.9 1/face 1"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "Open CASCADE STEP translator 7.9 1/face 18"
+     ],
+     "type": "force",
+     "vector_N": [
+      0,
+      0,
+      18.0
+     ]
+    }
+   ],
+   "margin": 2,
+   "mesh": {
+    "size_mm": 2.5
+   }
+  },
+  "material": {
+   "name": "Bambu PETG Basic (E X-Y; lowest published tensile as yield)",
+   "E_MPa": 1460.0,
+   "nu": 0.38,
+   "yield_MPa": 32.0,
+   "density_t_per_mm3": 1.27e-09,
+   "source": "study"
+  },
+  "fixtures": [
+   {
+    "faces": [
+     "Open CASCADE STEP translator 7.9 1/face 9",
+     "Open CASCADE STEP translator 7.9 1/face 10",
+     "Open CASCADE STEP translator 7.9 1/face 1"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     -0.0,
+     0.0,
+     -18.0
+    ]
+   }
+  ],
+  "connections": [],
+  "overlaps": [],
+  "refined": null,
+  "named_faces": {
+   "Open CASCADE STEP translator 7.9 1/face 9": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 9",
+    "ordinal": 9,
+    "area": 128.4216608857722,
+    "center": [
+     109.09999999999981,
+     -32.11983456566389,
+     -73.59693933032185
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 10": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 10",
+    "ordinal": 10,
+    "area": 128.4216608857815,
+    "center": [
+     81.09999999999975,
+     -32.119834565663744,
+     -73.59693933032203
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 1": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 1",
+    "ordinal": 1,
+    "area": 501.7398271917122,
+    "center": [
+     95.1,
+     -36.1279880628042,
+     -69.89
+    ]
+   },
+   "Open CASCADE STEP translator 7.9 1/face 18": {
+    "ref": "Open CASCADE STEP translator 7.9 1/face 18",
+    "ordinal": 18,
+    "area": 138.18000000000006,
+    "center": [
+     95.1,
+     -178.5,
+     -76.825
+    ]
+   }
+  }
+ },
+ "occurrence": "Open CASCADE STEP translator 7.9 1",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/reports/tedx/fea/leg_bend_rev/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/tedx/fea/leg_bend_rev/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/tedx/fea/leg_bend_rev/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/tedx/fea/leg_bend_rev/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/tedx/fea/leg_bend_rev/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

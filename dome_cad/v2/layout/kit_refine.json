@@ -1,0 +1,291 @@
+{
+ "about": "Refinement parameters for the v2 kit (kit.py --V, wing_mount.py), 13 Dec 2026. kit.py and wing_mount.py read every number below at start; change them here and rebuild. Everything not listed here is still a named constant at the top of kit.py / wing_mount.py (see refine/CURRENT_STATE.md section 6.8). The board comes from the PCB session's layout file, never from here.",
+ "shell": {
+  "r_out": 3.5,
+  "r_out_note": "one outer vertical corner radius for A and the wings; inner corners follow as r_out - wall (A 0.9, so the wall stays 2.6 round the corner)",
+  "r_in_min": 0.8,
+  "back_ch": 0.5
+ },
+ "lid_seam": {
+  "fence_w": 1.0,
+  "fence_gap": 0.5,
+  "fence_note": "A's top wall and both side walls stand 2.0 mm above the gasket face as a 1.0 mm fence round the lid's edge: the lid drops into it (x and y located before any screw), its cut edge is hidden and the seam is stepped. The bottom edge keeps the 45 degree lip. The tether ears' facets have no fence.",
+  "note_r3": "0.5 mm round the lid in the fence (review 2): the printed base may be off by up to 0.4 % in XY before compensation; the slicer's XY shrinkage compensation is mandatory (measured on the spool) and the calibration coupons are printed first",
+  "stop": {
+   "r": 3.5,
+   "note": "printed compression stop on every lid and hinge boss, 0.6 tall (the gasket's squeezed height), through a hole in the gasket"
+  },
+  "csk": {
+   "d_top": 6.9,
+   "depth": 1.75
+  },
+  "ledge_w": 1.5,
+  "gasket": {
+   "w": 2.0,
+   "stop_hole_d": 7.6,
+   "part": "self-adhesive closed-cell foam tape 2 mm wide x 1 mm thick (EVA or neoprene, stock; sold for phone screens and seals)",
+   "note": "round 6 (home build): stock foam tape stuck to the lid flush with its edge, cut and butted at each of the 10 compression stops; 1.0 squeezed to 0.6; lands on the wall top plus a 1.5 mm ledge (45 degree underside) round the inside of every wall"
+  }
+ },
+ "board_posts": {
+  "top_r": 3.5,
+  "top_h": 3.5,
+  "body_r": 4.75,
+  "note": "printed posts S14..S19: r 3.5 for the 3.5 mm under the board (board KO 7.0), then a 45 degree flare to r 4.75 down to the floor: 2.75 mm of wall round the 4.0 insert hole (was 1.5)"
+ },
+ "wing_lock": {
+  "ys_lower": -182.0,
+  "ys_upper": -64.0,
+  "screw": "ISO 7380 M3 x 10 A4, button head 5.7 x 1.65, 2.0 mm hex",
+  "screw_len": 10.0,
+  "insert": "M3 x 5.7 brass heat-set, 4.0 x 6.2 hole",
+  "insert_hole": [
+   4.0,
+   6.5
+  ],
+  "head_bore": [
+   6.3,
+   2.0
+  ],
+  "collar": [
+   2.5,
+   1.5
+  ],
+  "clear_bore": 3.4,
+  "note": "captive lock screw: up through the wing's bottom end into an M3 x 5.7 insert in a lock lug on A's side wall, standing on the lower shoulder-screw pad (lug x AW-0.5..AW+9, d 36..47, 8 long, its outer underside a 45 degree slope so it prints without support). Tightening pulls the wing onto its slot ends (the slots locate, the screw clamps). A 1.5 mm, 2.5 mm thread-formed collar above the head bore keeps the screw in the wing when it is backed out. Replaces the printed catch, its spring, clip and clip screw.",
+  "lug": {
+   "x_out": 9.0,
+   "y_len": 8.0,
+   "d": [
+    36.0,
+    47.0
+   ],
+   "axis_dx": 4.5,
+   "axis_d": 42.0
+  }
+ },
+ "dock": {
+  "float": 0.3,
+  "potting": "ordinary neutral-cure RTV silicone sealant from a tube (hardware store), filled from the open A side and smoothed flush",
+  "pod_flange_t": 7.5,
+  "note": "the spring half sits in the pod with 0.3 mm all round (x and d) in soft silicone, so it can float 0.3 mm; the wing's pocket round the pod is open along the slide. The pod's two fixings are M3 x 8 button heads into M3 x 5.7 inserts in a 7.5 mm flange (were thread-forming).",
+  "mouth_len": 3.5,
+  "pod_side_wall": 1.2,
+  "note_r6": "round 6 (home build): chamber open on the A side; spring half in from there, face flush on a taped flat surface, chamber filled with RTV from the tube; A's wall closes it",
+  "ropd_rejected": {
+   "decision": "15 Dec 2026: NOT used. Adi: only if it makes the kit stronger and easier to assemble. It is easier (no solder, IP67 mated) but not stronger: the wing hangs on the shoulder screws, not the connector, and the 38 mm jack forces each wing about 24 mm wider, which puts the pack about 45 % further out on that mount. Sizes kept for the record.",
+   "note": "15 Dec 2026 (Adi): Rosenberger RoPD C001-10-xxx-y jack on A, C001-11-xxx-y plug on the wing (same coding letter), replacing the Maxnetic in RTV pods. Sizes read from the two datasheets (rev 100, 22.09.21); reference dimensions in brackets there are marked ref here. NOT measured on a part.",
+   "jack": {
+    "flange": 38.0,
+    "flange_t": 3.7,
+    "holes": 31.0,
+    "hole_d": 3.3,
+    "csk_d": 5.7,
+    "body_d": 34.8,
+    "rear_ref": 7.25,
+    "overall_ref": 19.0,
+    "nose_ref": 9.0
+   },
+   "plug": {
+    "flange": 28.5,
+    "flange_t": 3.25,
+    "holes": 22.0,
+    "hole_d": 3.2,
+    "csk_d": 5.7,
+    "body_d": 24.7,
+    "overall": 18.8
+   },
+   "wire": {
+    "power_od": 2.1,
+    "signal_od": 1.4,
+    "bend_r": 4.2
+   },
+   "pod_wall": 1.6,
+   "pocket_clear": 0.6,
+   "mated_flange_gap": {
+    "value": 1.0,
+    "status": "ASSUMED: flange face to flange face when fully mated is not on the datasheet. Mate a pair, measure, put the number here, rebuild"
+   },
+   "screws": "M3 countersunk, non-magnetic (A2 / A4), 0.25 N m"
+  },
+  "lead_room_extra": 2.0,
+  "lead_room_note": "16 Dec: the pod's chamber is 2 mm longer behind the solder cups (6.6 mm from the cups' ends to the chamber's end, was 4.6) and A's lead window moves 2 mm up with it (it now reaches 4.2 mm past the cups' ends), so each lead leaves its cup straight and turns once. 5 mm was tried: the wing's pocket for the pod then cut into the upper magnet's wall. The flange is 7.6 tall instead of 9.",
+  "pin_map": {
+   "order": "six contacts in a row along the box's depth. Counting from the LID end: 1 +, 2 +, 3 NTC, 4 NTC, 5 -, 6 -. The same on the spring half (A) and the target (wing).",
+   "why": "the two thin NTC wires sit between + and -, so a solder bridge between neighbours can never join + to -",
+   "leads": "A side: one 16 AWG red, strands split in two, one half in each + cup; the same in black for -; two 28 AWG GH leads for the NTC pair. Ends: Mini-Fit Jr 2-way (cavity 2 +, cavity 1 -) into J401 (right) / J431 (left); JST GH 2-way into J402 / J432 (board HARNESS.md).",
+   "status": "set by the enclosure session 16 Dec; the board only sees the two plugs, so nothing on the board changes"
+  }
+ },
+ "fasteners": {
+  "M2.5": "Pi stack only (the Pi's holes are 2.7 mm)",
+  "M3_button": "ISO 7380 A4, 2.0 mm hex: x 6 board, x 8 wing lids and dock pods, x 10 wing locks",
+  "M3_csk": "ISO 10642 A4 x 8, 2.0 mm hex: A lid, latch plate",
+  "M4": "ISO 7380 x 16 hinge fixed leaves; shoulder screws ISO 7379 5 x 6 / M4; 4 mm thread-forming for plastics x 10 in the kickstand"
+ },
+ "hinge": {
+  "insert": "M4 x 8.1 brass heat-set, 5.6 hole",
+  "insert_len": 8.1,
+  "insert_hole": [
+   5.6,
+   8.6
+  ],
+  "screw": "ISO 7380 M4 x 16 A4",
+  "screw_len": 16.0
+ },
+ "tether": {
+  "hole_d": 4.0,
+  "hole_at": 3.0,
+  "cord": "3 mm Dyneema or the Starlink drop-stop cord, through a 4 mm hole; break both hole edges 0.5 mm after cutting"
+ },
+ "scale_fit": {
+  "residual": 0.001,
+  "note": "after the slicer's XY compensation; the build reports the scale error each fit tolerates"
+ },
+ "wing_mount": {
+  "T": 11.8,
+  "DS": 30.0,
+  "YF": -112.0,
+  "SH": {
+   "r": 2.5,
+   "l": 6.0,
+   "head_r": 4.5,
+   "head_h": 4.0,
+   "thr_r": 2.0,
+   "thr_l": 8.0,
+   "status": "5 / M4 shoulder screw: shoulder 5 x 6, head 9 x 4.0 or smaller, thread M4, 8 to 9.5 long (17 Dec: the hole now takes 9.5). Measure the head and thread of the ones you buy"
+  },
+  "PAD_T": 7.0,
+  "PAD_H": 6.0,
+  "INS": {
+   "r": 2.8,
+   "depth": 9.7,
+   "len": 8.1,
+   "note": "17 Dec 2026: M4 x 8.1 brass insert in a 5.6 x 9.7 hole, closed by a 1.2 mm boss on the wall's inside face (1.1 mm of plastic behind the hole as before). Shoulder screws on sale have threads from 8 to 9.5 mm long (McMaster 92981A146: 9); at 8.5 deep a 9 mm thread bottomed before the shoulder seated. The boss stops 0.3 mm short of a worst-case A pack.",
+   "boss_t": 1.2,
+   "boss_r": 4.2
+  },
+  "KW": 5.7,
+  "DOCK_X": 122.4,
+  "GAP": 0.2,
+  "KW_note": "round 7 (Adi 13 Dec: packs rigid once on): keyhole wall 5.7 in the 6.0 between pad and head, so the head sits on it at home; the slide keeps 0.3 of float on the pad side",
+  "SEAT": {
+   "v_upper_deg": 90.0,
+   "neck_len": 1.5,
+   "neck_end_clear": 0.3,
+   "land_h": 0.3,
+   "land_flat": 2.0,
+   "land_ramp": 1.0,
+   "land_d_half": 5.5,
+   "note": "round 7 (Adi 13 Dec: 'these b packs are rigid once attached'; on v1 they twisted on one screw and the Powerpole). Zero designed play at home, all printed geometry, no new parts: the upper slot ends in a 90 degree V the shank is pulled into (stop along the slide and depth); the lower slot's last 1.5 mm narrows to the 5.0 shank (depth only, its end 0.3 past the shank so the two slots never fight over the stop); a 0.3 mm land under each screw pad closes the pad-side float in the last 1 mm (with the head on the 5.7 keyhole wall: no play across). The lock screw pulls it home up a 17 degree ramp; the magnets alone bring it to the ramp.",
+   "v_flank_r": 2.7,
+   "v_flank_note": "round 8 (Adi 14 Dec: FEA the connecting sections, no stress concentration). The upper seat's two flanks are arcs of radius 2.7 (gothic arch) round the 2.5 shank, still touching it at 45 degrees either side of the slide, so the seat still locates exactly and self-centres. FEA of round 7's flat 90 degree V at the full lock preload + magnets (205 N): two line contacts 0.35 mm wide, peak 70 MPa against ASA's 32 (seat_fea.py C_UP). The arcs widen each contact to about 1.3 mm (Hertz) and the peak falls to about a fifth.",
+   "land_flat_note": "round 8: 2.0 (was 1.0). FEA W2/W2b (4 g rock on the screw line): 70 to 85 N per land half on 1.0 x 5.5 mm, 14 MPa average with 50 to 60 MPa at its edges; twice the length halves it. The lands still only touch in the last 2 mm of the slide (ramp 1 mm before that)."
+  },
+  "lead_in": 1.2,
+  "lead_in_note": "17 Dec 2026: 1.2 mm x 45 degree cone round each keyhole's big hole on the recess side, so the shoulder screw heads find the holes by feel; the bearing ring at home is 12 mm away and untouched"
+ },
+ "magnets": {
+  "size": [
+   4.0,
+   10.0,
+   2.0
+  ],
+  "size_axes": "x (across), d (depth), y (along the slide; magnetised through this 2 mm)",
+  "part": "block magnet 10 x 4 x 2 mm, NdFeB N52, Ni-Cu-Ni, magnetised through the 2 mm (stock size)",
+  "Br_T": 1.32,
+  "Br_note": "N52 Br 1.43 T at 20 C; 1.32 T taken for about 55 C in the box (-0.12 %/C) and grade spread",
+  "clear": 0.1,
+  "x_from_wall": 3.6,
+  "mid": {
+   "y0": -155.0,
+   "h": 6.0,
+   "d_half": 12.5,
+   "d_off": 6.0
+  },
+  "glue": "2-part epoxy; every A magnet the same pole out (marked face), every wing magnet the other",
+  "wing_mass_kg": 1.01,
+  "sf_min": 2.5,
+  "note": "round 5 (Adi, 13 Dec): the magnets alone hold a wing up; the lock screw only reinforces. Pairs meet face-on along the slide at the pads' undersides, 0.3 mm apart at home (the slot ends stay the stop)",
+  "dock_foam": {
+   "max_kPa_at_25pct": 10.0,
+   "note": "the dock's foam ring pushes the wing off its magnets: use extra-soft closed-cell silicone sponge, 10 kPa or less at 25 % squeeze"
+  }
+ },
+ "panel_nuts": {
+  "note": "15 Dec 2026 (assembly audit B2; Adi: no unreachable nuts). No spanner or socket reaches the MC4, button or USB-C nuts inside A. Each nut now drops into a printed slot on the wall's inside face (a pad under one flat and a low lip in front) that stops it turning; the part is screwed in from OUTSIDE by hand. The vent keeps its plain nut (a 10 mm nut driver reaches it at step 2).",
+  "clear": 0.2,
+  "lip_w": 1.2,
+  "lip_gap": 0.4,
+  "side": 1.0,
+  "mc4": {
+   "af": 15.0,
+   "t": 3.0,
+   "status": "ASSUMED: lock nut of a generic M12 x 1.5 nickel-plated brass cable gland (clamps 3 to 6.5 mm cable). Measure the nut you buy, put it here, rebuild; print coupon 'nut_slot' first",
+   "part": "solar input: 2 x M12 x 1.5 cable gland, a tail of 4 mm2 solar cable through each, Adi's cable-end MC4 pair crimped on the outside ends (15 Dec 2026)"
+  },
+  "button": {
+   "af": 14.0,
+   "t": 2.5,
+   "status": "ASSUMED (E-Switch drawing does not dimension the nut)"
+  },
+  "usbc": {
+   "af": 20.6,
+   "t": 3.0,
+   "status": "datasheet (Multicomp MP002443: 20.6 AF, 23.8 across corners)"
+  }
+ },
+ "adapter": {
+  "note": "15-16 Dec 2026 (Adi): flat-bottomed A on a separate dish adapter, PeakDo style (kit.py --flat). Two prints: the v41 latch plate (as it clicked on the real dish at TEDx) and a ribbed adapter body. Only these two are shaped for the Starlink Mini; another dish needs another adapter only. No nose blocks; open centre over the two ports.",
+  "gap_to_A": 0.0,
+  "edge_in": 1.0,
+  "notch_x": 29.0,
+  "notch_y0": -39.0,
+  "fix": "4 x M3 x 30 countersunk (ISO 10642) from the plate's dish face, through the body, into M3 x 5.7 inserts set from outside in A's flat floor. One set of screws clamps plate, body and A. A hang-on joint was considered and dropped (16 Dec): both Starlink cords are captive in A's grommets, so A is at the dish when they are plugged either way; keyholes would only add parts and openings in A's floor.",
+  "lip": {
+   "x": [
+    47.0,
+    77.0
+   ],
+   "t": 4.0,
+   "reach": 8.0,
+   "gap": 0.5,
+   "note": "two lips under the dish's bottom edge, each 30 wide, 4 thick, 0.5 below the edge, reaching 8 mm up it: the dish rests on them when the kit stands or hangs. Between them (|x| < 47) the release key's 86 mm handle goes in."
+  },
+  "notch_note": "open centre |x| < 29 from y -39 up: the plug tunnel's footprint. It was -62 on 15 Dec, which cut both latch arms (y -48.5..-42) off at the teeth.",
+  "screw_len": 30.0,
+  "screw_hole_r": 1.65,
+  "insert_hole": 6.2,
+  "hollow": {
+   "skin": 2.4,
+   "wall": 3.0,
+   "edge": 4.0,
+   "rail_edge": 13.5,
+   "rail_y": -62.0,
+   "top_y": -54.0,
+   "rib": 2.4,
+   "ribs_x": [
+    0.0,
+    30.0,
+    -30.0,
+    60.0,
+    -60.0,
+    90.0,
+    -90.0
+   ],
+   "ribs_y": [
+    -90.0,
+    -118.0
+   ],
+   "boss_r": 5.5,
+   "note": "pockets open on the plate side, 2.4 skin on A's side (the bed face), 2.4 ribs about 28 apart, solid round the screws, the rails, the arms and the open centre",
+   "drain": {
+    "w": 4.0,
+    "h": 3.0,
+    "note": "16 Dec, field use: notches at the pocket floor through every rib and the bottom wall"
+   }
+  },
+  "trim_out": 400.0,
+  "trim_note": "16 Dec (Adi): keep the adapter as wide as A, so A's base and the adapter are flush (the look he approved in Fusion). 13.5 trims the body to the recess and its rails (189 g instead of 234 g) but leaves A overhanging it."
+ }
+}

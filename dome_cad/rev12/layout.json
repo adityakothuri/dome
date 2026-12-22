@@ -1,0 +1,890 @@
+{
+ "meta": {
+  "name": "Dome P1 rev12 (rev11 + text-to-cad production audit fixes)",
+  "date": "2026-11-09",
+  "author": "Adi Kothuri (with Claude)",
+  "source_of_truth": "rev12/layout.json (this file); scripts/rev12_layout.py loads it on top of rev11_layout / rev10_layout / layout_p1",
+  "inherits": "rev11/layout.json (copied) + fixes12 block below; fixes trace to reports/rev12/audit/audit_report.md",
+  "frame": "Dish frame x (across the dish), y (toward the dish's top edge); depth inside A is either 't' = mm down from A's top face (the dish side, h) or 'u' = mm up from A's underside (the cover's outer face). u = 86 - h. Zones are [x0, x1, y0, y1, ref, d0, d1].",
+  "status_words": "VERIFIED = from a manufacturer datasheet or drawing (cited). VENDOR = retailer or vendor listing. ESTIMATE = no source found; listed in the open questions. MEASURE = check on the real part."
+ },
+ "plate": {
+  "what": "3 mm aluminium heat plate bonded with MS polymer on the cover's inner face over a window, outer face open to the air. rev9's was 100 x 72 for the PCB; rev10 widens it to 124 x 72 so the boost converter and the reserved GV-5 sit side by side on it.",
+  "x": [
+   -62.0,
+   62.0
+  ],
+  "y": [
+   -130.5,
+   -58.5
+  ],
+  "u": [
+   3.0,
+   6.0
+  ],
+  "window_inset": 4.0,
+  "holes": [],
+  "material": "6061 or any 3 mm aluminium sheet, cut 124 x 72, deburred; no holes for TEDx (the boost is held by thermal tape; drill the GV-5's two holes when it arrives)",
+  "status": "geometry from this file"
+ },
+ "sensor_vent": {
+  "what": "Second M12 membrane vent, through the cover into the sensor chamber, so the BME688 breathes outside air through the membrane and never sees the Pi's warm air. The stand bar gets a 22 mm clearance hole round the vent's cap.",
+  "x": 21.0,
+  "y": -27.0,
+  "hole_r": 6.2,
+  "nut_r": 8.5,
+  "nut_t": 3.0,
+  "bar_hole_r": 11.0,
+  "part": "Amphenol LTW VENT-PS1YBK-N8001 (M12 x 1.5, ePTFE, IP69K, with nut), same as the rear breather",
+  "status": "VERIFIED part (Master Electronics / Digi-Key listing); cap diameter MEASURE (bar hole 22 mm assumes a cap under 20 mm)"
+ },
+ "sensor_chamber": {
+  "what": "rev11: sized for the Adafruit BME688 (5046, 25.5 x 17.6 x 4.6, STEMMA QT on both short ends). Board on VHB on two posts clear of the vent nut, its +x STEMMA plug and cable leave through a 7 x 3.5 slot in the +x wall (butyl). Chamber x 4..42 keeps 1.9 mm to the cover-screw boss at (47.4, -20).",
+  "outer": [
+   4.0,
+   42.0,
+   -42.0,
+   -12.0,
+   "u",
+   3.0,
+   34.0
+  ],
+  "wall": 1.6,
+  "wall_top_u": 20.0,
+  "roof": "45 deg hip roof from u 20 to a 2 mm flat at about u 34",
+  "posts": [
+   [
+    12.5,
+    -20.5
+   ],
+   [
+    30.5,
+    -33.5
+   ]
+  ],
+  "post_r": 2.0,
+  "post_top_u": 12.0,
+  "slot": {
+   "x": 42.0,
+   "y": -27.0,
+   "w": 7.0,
+   "h": 3.5,
+   "u": 15.0
+  },
+  "print": "part of a_cover: outer face down, no supports (walls vertical, roof 45 deg)"
+ },
+ "components": [
+  {
+   "name": "A brick",
+   "kind": "install",
+   "zone": "inherit:A brick",
+   "part": "BatterySpace 12.8 V 6.6 Ah 84 Wh LiFePO4 26650 4S2P, UN38.3 passed (product 266, option LFP-4S2P-14A: 6 in 18 AWG leads)",
+   "size": [
+    140.0,
+    56.0,
+    65.0
+   ],
+   "mass_g": 816.0,
+   "power_W": {
+    "typ": 0.0,
+    "peak": 0.0
+   },
+   "heat_W": 0.0,
+   "source": "https://www.batteryspace.com/12.8V-6.6Ah-84Wh-16A-rate-for-Diving-light.aspx",
+   "status": "VENDOR",
+   "keepouts": [
+    "brick lead gap L"
+   ],
+   "note": "Lies flat against the top floor; its protection board (PCM) end must face -x, so the leads come out at x -70.3 into a 3.3 mm gap to the wall. 18 AWG leads (about 2 mm over the insulation) are the only option that bends in that gap."
+  },
+  {
+   "name": "Pi stack",
+   "kind": "install",
+   "zone": [
+    -47.5,
+    40.5,
+    -190.3,
+    -128.3,
+    "t",
+    7.0,
+    44.0
+   ],
+   "part": "Raspberry Pi 5 8 GB + Pimoroni NVMe Base (PIM699) + Samsung 990 EVO Plus 2 TB 2280 (MZ-V9S2T0) + UUGear Witty Pi 5 HAT+ + low-profile SoC heatsink",
+   "size": [
+    90.0,
+    62.0,
+    40.0
+   ],
+   "mass_g": 123.0,
+   "power_W": {
+    "typ": 3.5,
+    "peak": 13.0
+   },
+   "heat_W": 3.5,
+   "parts": [
+    {
+     "name": "Raspberry Pi 5 8 GB",
+     "size": [
+      85.0,
+      56.0,
+      17.0
+     ],
+     "mass_g": 46.0,
+     "power_W": {
+      "idle": 3.2,
+      "load": 9.8
+     },
+     "holes": "M2.5, 58 x 49, 3.5 from the edges",
+     "throttle_C": [
+      80,
+      85
+     ],
+     "source": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-mechanical-drawing.pdf ; Jeff Geerling Dec 2024 (idle 3.2 W, stress 9.8 W)",
+     "status": "VERIFIED outline and holes; height 17 and mass 46 ESTIMATE"
+    },
+    {
+     "name": "Pimoroni NVMe Base",
+     "size": [
+      87.5,
+      56.0,
+      1.6
+     ],
+     "standoff": 7.0,
+     "mass_g": 20.0,
+     "status": "VENDOR size; mass ESTIMATE"
+    },
+    {
+     "name": "Samsung 990 EVO Plus 2 TB",
+     "size": [
+      80.15,
+      22.15,
+      2.38
+     ],
+     "mass_g": 9.0,
+     "power_W": {
+      "idle": 0.06,
+      "active_desktop": 4.6,
+      "active_on_pi_est": 1.5
+     },
+     "source": "https://www.farnell.com/datasheets/4411543.pdf",
+     "status": "VERIFIED (datasheet); on-Pi power ESTIMATE; not on Pimoroni's tested list (WD SN770 is)"
+    },
+    {
+     "name": "UUGear Witty Pi 5 HAT+",
+     "size": [
+      65.0,
+      56.0,
+      19.0
+     ],
+     "standoff": 11.0,
+     "mass_g": 28.0,
+     "vin": "6 to 30 V on a KF350-2P screw terminal",
+     "out": "5 V up to 5 A to the Pi (TPS54540)",
+     "efficiency_est": 0.9,
+     "source": "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+     "status": "VERIFIED; efficiency ESTIMATE"
+    },
+    {
+     "name": "Low-profile Pi 5 heatsink (Pi Hut 105875)",
+     "size": [
+      40.0,
+      30.0,
+      6.0
+     ],
+     "mass_g": 10.0,
+     "status": "ESTIMATE height (fits under the Witty Pi's 11 mm standoffs; the Active Cooler at 13.7 mm does not)"
+    }
+   ],
+   "connectors": [
+    "Pi plug room"
+   ],
+   "note": "Stack order from the top floor: NVMe Base (SSD toward the floor), Pi 5, Witty Pi 5 HAT+ toward the cover. Powered only through the Witty Pi's VIN screw terminal from the 12.8 V bus; the Witty Pi replaces a separate 12 to 5 V buck. rev12: the NVMe Base board sits on 5 mm posts (t 2..7) with M2.5 heat-set inserts; envelope t 7..44 (37 mm; stack 31-33 measured from the vendors' drawings, ESTIMATE); the SSD hangs below the board in its own zone."
+  },
+  {
+   "name": "Pi plug room",
+   "kind": "connector",
+   "zone": "inherit:Pi plug room",
+   "part": "right-angle USB-A (AudioMoth link, optional WiFi adapter); RJ45 unused",
+   "status": "rev9 zone, unchanged"
+  },
+  {
+   "name": "boost 12 to 24 V",
+   "kind": "install",
+   "zone": [
+    -56.0,
+    -30.6,
+    -112.0,
+    -61.2,
+    "u",
+    6.0,
+    17.0
+   ],
+   "part": "TRACO TEN 60-2415WIN (primary; 9-36 V in, 24 V 2.5 A, 60 W, 2 x 1 in, remote: open/3-12 V = on, short to -Vin = off). Alternate with the same footprint, pinout and remote logic: Mean Well RSDW60F-24",
+   "size": [
+    25.4,
+    50.8,
+    10.5
+   ],
+   "mass_g": 37.6,
+   "power_W": {
+    "loss_at_35W_out": 3.9,
+    "no_load_enabled": 0.19,
+    "remote_off_est": 0.03
+   },
+   "efficiency": {
+    "typ_24Vin": 0.92,
+    "at_12V8_est": 0.9
+   },
+   "source": "https://www.meanwell.com (RSDW60,RDDW60-SPEC 2020-10-30): 50.8 x 25.4 x 10.5 mm, 37.6 g, UVLO 8 V, remote ON/OFF (R.C to -Vin < 1.2 V = off, open = on), input fuse 12 A slow recommended, case 110 C max",
+   "status": "VERIFIED (datasheet). Stock: OnlineComponents 33 pcs at $51 (snapshot); Digi-Key 0, 17 weeks",
+   "mount": "case down on a 0.5 mm thermally conductive adhesive pad (3M 8805 class) on the plate; pins up, trimmed to 2 mm and soldered to leads",
+   "connectors": [
+    "boost input pins + leads",
+    "boost output pins + leads"
+   ],
+   "note": "Input end (pins 1 +Vin, 2 -Vin, 3 remote) faces +y, out from under the brick, toward the bus. Output end (4 +Vo, 5 -Vo, 6 trim unused) faces -y; its leads run forward along the plate's left strip to the Starlink cable."
+  },
+  {
+   "name": "boost input pins + leads",
+   "kind": "connector",
+   "zone": [
+    -56.0,
+    -30.6,
+    -64.0,
+    -58.5,
+    "u",
+    17.0,
+    24.0
+   ],
+   "part": "2 x 16 AWG (+Vin, -Vin) and 2 x 22 AWG (remote, -Vin) soldered to the pins, heat-shrunk; they leave from under the brick front at u 17 to 24 and enter the bus"
+  },
+  {
+   "name": "boost output pins + leads",
+   "kind": "connector",
+   "zone": [
+    -61.5,
+    -30.6,
+    -116.0,
+    -112.0,
+    "u",
+    6.0,
+    24.0
+   ],
+   "part": "2 x 18 AWG (+24 V, 0 V) soldered to the pins"
+  },
+  {
+   "name": "GV-5-MOD MPPT (reserved)",
+   "kind": "reserved",
+   "zone": [
+    -22.0,
+    61.2,
+    -114.0,
+    -66.2,
+    "u",
+    6.0,
+    22.0
+   ],
+   "part": "Genasun GV-5-MOD-LFP bare-board MPPT, 5 A, 4S LiFePO4 profile (tie pin 7 to load -)",
+   "size": [
+    83.2,
+    47.8,
+    12.2
+   ],
+   "mass_g": 28.0,
+   "power_W": {
+    "standby": 0.002,
+    "loss_at_65W": 2.6
+   },
+   "efficiency": [
+    0.96,
+    0.9985
+   ],
+   "pv": {
+    "abs_max_V": 27.0,
+    "voc_max_V": 22.0,
+    "isc_max_A": 5.0,
+    "panel_W_4S": 65.0
+   },
+   "charge_A": 5.0,
+   "load_out_A": 5.0,
+   "lvd_V": [
+    11.0,
+    12.0
+   ],
+   "source": "https://cdn.shopify.com/s/files/1/0062/2959/0114/files/GV-5-MOD_Specification.pdf",
+   "status": "VERIFIED outline; mounted height ESTIMATE: header-down on a 24-pin IDC at the 12.7 mm mated height, board 1.6, tails 1, on the plate (u 6 to 22)",
+   "connectors": [
+    "GV-5 header + ribbon room"
+   ],
+   "note": "Installed after TEDx. Reserved on the plate under the brick, beside the boost, so its loss (about 2.6 W at full charge) goes straight out through the plate."
+  },
+  {
+   "name": "GV-5 header + ribbon room",
+   "kind": "connector",
+   "zone": [
+    -22.0,
+    61.2,
+    -126.0,
+    -114.0,
+    "u",
+    6.0,
+    20.0
+   ],
+   "part": "Sullins SFH210-PPPC-D12-ID-BK 24-pin IDC on a short ribbon to a screw-terminal breakout (side unknown until the drawing arrives)",
+   "status": "ESTIMATE"
+  },
+  {
+   "name": "relay (Starlink on/off)",
+   "kind": "install",
+   "zone": [
+    -28.6,
+    28.6,
+    -160.0,
+    -134.6,
+    "u",
+    3.0,
+    25.0
+   ],
+   "part": "MIKROE Relay 3 Click (MIKROE-3357): 2 x Songle SRD-05VDC-SL-C, 28 V DC / 7 A board rating (terminals 6 A); one relay used",
+   "size": [
+    57.15,
+    25.4,
+    20.0
+   ],
+   "mass_g": 20.0,
+   "power_W": {
+    "coil_on": 0.4
+   },
+   "source": "https://www.digikey.com/en/products/detail/mikroelektronika/MIKROE-3357/9921755",
+   "status": "VERIFIED rating (MIKROE copy); height and mass ESTIMATE",
+   "mount": "VHB on the cover's inner face in the tail bay, under the Pi stack; jumper wires (5 V, GND, RST) to the Witty Pi's pass-through header",
+   "note": "SPARROW logic (Adi, 6 Nov): Starlink is ON unless the Pi commands it off. The relay's NO contact is wired between the boost's remote pin (R.C, pin 3) and -Vin (pin 2). Coil off (BCM 8 LOW, Pi off, Pi crashed, no 5 V) = contact open = boost ON. Coil on (BCM 8 HIGH) = R.C shorted to -Vin = boost OFF. SPARROW's starlink_sleep_schedule.py runs unmodified. Coil 0.4 W only while Starlink is off (about 8 Wh/day on the 4 h/day schedule). At boot the GPIO8 pull-up may hold Starlink off briefly."
+  },
+  {
+   "name": "BME688 sensor",
+   "kind": "install",
+   "zone": [
+    9.0,
+    34.5,
+    -35.8,
+    -18.2,
+    "u",
+    12.0,
+    17.0
+   ],
+   "part": "Adafruit BME688 breakout #5046 (STEMMA QT / Qwiic)",
+   "size": [
+    25.5,
+    17.6,
+    4.6
+   ],
+   "mass_g": 2.0,
+   "power_W": {
+    "typ": 0.01,
+    "peak": 0.06
+   },
+   "source": "https://www.adafruit.com/product/5046 (25.5 x 17.6 x 4.6 per retailers)",
+   "status": "VENDOR size; holes ESTIMATE",
+   "mount": "VHB on the two posts (tops at u 12); used STEMMA port toward +x",
+   "note": "Mounting holes not used (positions not verified)."
+  },
+  {
+   "name": "bus + fuses",
+   "kind": "install",
+   "zone": [
+    -44.0,
+    2.0,
+    -58.0,
+    -26.0,
+    "u",
+    3.0,
+    40.0
+   ],
+   "part": "2 + 2 WAGO 221-415 lever connectors (+ and - bus, each pair joined by a short link) and inline ATO fuse holders (Littelfuse FHAC0001ZXJ, 16 AWG leads, 20 A rated): main 10 A, B left 10 A, B right 10 A, boost 10 A, Witty Pi 5 A (and GV-5 battery 7.5 A after TEDx)",
+   "size": [
+    46.0,
+    32.0,
+    37.0
+   ],
+   "mass_g": 70.0,
+   "status": "WAGO 221-415 width 29.9 VENDOR; heights ESTIMATE (zone is generous)",
+   "mount": "bundle held with two adhesive cable-tie mounts on the cover",
+   "note": "The bus sits in A's tip, forward of the brick, where there is free height. The fuse holders are in each lead within 150 mm of the bus."
+  },
+  {
+   "name": "Starlink DC lead + glands",
+   "kind": "connector",
+   "zone": [
+    -30.0,
+    30.0,
+    -38.0,
+    -6.0,
+    "u",
+    41.0,
+    71.0
+   ],
+   "part": "Starlink DC lead: 18 AWG pigtail with the Mini's DC barrel plug (5.5 x 2.5 per Starlink's cable drawing, MEASURE: vendors say 5.5 x 2.1) out through the rev9 M12 gland in the well cover; Ethernet gland unused (Pi uses the Mini's WiFi)",
+   "status": "rev9 glands unchanged; inside gland bodies and the lead's bend reserved here"
+  },
+  {
+   "name": "USB WiFi adapter (optional)",
+   "kind": "reserved",
+   "zone": [
+    -71.5,
+    -49.5,
+    -186.0,
+    -145.0,
+    "t",
+    4.0,
+    42.0
+   ],
+   "part": "USB WiFi adapter with an RP-SMA antenna port to the rear RP-SMA bulkhead (camera-trap link), e.g. a compact dual-band dongle on a 15 cm USB lead",
+   "power_W": {
+    "typ": 0.8,
+    "peak": 1.5
+   },
+   "mass_g": 20.0,
+   "status": "ESTIMATE (part not chosen)"
+  },
+  {
+   "name": "Starlink DC plug body (in the well)",
+   "kind": "connector",
+   "zone": [
+    -16.0,
+    -4.0,
+    -21.95,
+    12.5,
+    "u",
+    76.0,
+    87.0
+   ],
+   "part": "Short Starlink Mini DC pigtail. Plug requirement: body no wider than 12 mm and no taller than 11 mm for its first 35 mm (the Mini's socket channel is 12 x 10 and A's cable window is 34 x 11), cable OD <= 5 mm",
+   "status": "ESTIMATE: measure the real plug"
+  },
+  {
+   "name": "Starlink DC cable bend (into A)",
+   "kind": "connector",
+   "zone": [
+    -13.0,
+    -7.0,
+    -34.0,
+    -24.5,
+    "u",
+    71.0,
+    86.0
+   ],
+   "part": "pigtail cable OD <= 5 mm bending at R <= 12 from the plug tail down through the well-cover slot",
+   "status": "rev11 audit fix M-4"
+  },
+  {
+   "name": "Pi SSD (under the NVMe Base)",
+   "kind": "install",
+   "zone": [
+    -46.0,
+    39.0,
+    -171.6,
+    -146.8,
+    "t",
+    4.2,
+    7.0
+   ],
+   "part": "Samsung 990 EVO Plus 2 TB 2280 on the underside of the Pimoroni NVMe Base",
+   "size": [
+    80.15,
+    22.15,
+    2.38
+   ],
+   "mass_g": 0.0,
+   "power_W": {
+    "typ": 0.0,
+    "peak": 0.0
+   },
+   "heat_W": 0.0,
+   "note": "rev12: modelled separately so the 5 mm Pi posts (at the 58 x 49 corners, y +-24.5 from the board centre) clear it; 2280 SSD centred on the board's long axis (ESTIMATE: check the NVMe Base drawing)"
+  }
+ ],
+ "wire_zones": [
+  {
+   "name": "brick lead gap L",
+   "zone": [
+    -73.35,
+    -70.65,
+    -105.0,
+    -85.0,
+    "u",
+    22.0,
+    60.0
+   ],
+   "note": "brick leads drop from the PCM end into the left channel; 3.3 mm gap, 18 AWG only"
+  },
+  {
+   "name": "channel L",
+   "zone": [
+    -67.6,
+    -62.5,
+    -128.0,
+    -58.0,
+    "u",
+    3.5,
+    22.0
+   ],
+   "note": "under the brick's left end: brick leads, B-left feed, Witty Pi feed, relay remote pair (rev12: 5.1 wide; the cover rib takes x -70.3..-67.9)"
+  },
+  {
+   "name": "channel R",
+   "zone": [
+    62.5,
+    67.6,
+    -128.0,
+    -58.0,
+    "u",
+    3.5,
+    22.0
+   ],
+   "note": "under the brick's right end: B-right feed, Qwiic to the sensor (rev12: 5.1 wide; the cover rib takes x 67.9..70.3)"
+  },
+  {
+   "name": "boost output lane",
+   "zone": [
+    -61.5,
+    -56.5,
+    -116.0,
+    -58.0,
+    "u",
+    6.0,
+    16.0
+   ],
+   "note": "on the plate's left strip: +24 V and 0 V forward to the Starlink lead"
+  },
+  {
+   "name": "tip cross lane",
+   "zone": [
+    -62.5,
+    62.5,
+    -58.0,
+    -53.0,
+    "u",
+    3.5,
+    22.0
+   ],
+   "note": "across the tip in front of the plate: links both channels to the bus and the sensor chamber"
+  },
+  {
+   "name": "tail lane",
+   "zone": [
+    -45.0,
+    45.0,
+    -134.0,
+    -129.0,
+    "u",
+    6.5,
+    26.0
+   ],
+   "note": "behind the brick: relay and PV leads to the channels"
+  },
+  {
+   "name": "riser L",
+   "zone": [
+    -64.0,
+    -51.0,
+    -140.0,
+    -131.0,
+    "u",
+    3.5,
+    74.0
+   ],
+   "note": "rev9 riser: Witty Pi feed and relay jumpers up to the Pi stack"
+  },
+  {
+   "name": "riser R",
+   "zone": [
+    55.0,
+    64.0,
+    -140.0,
+    -131.0,
+    "u",
+    3.5,
+    74.0
+   ],
+   "note": "rev9 riser: Qwiic and the AudioMoth USB lead"
+  }
+ ],
+ "ports": {
+  "rear": "inherit:PORTS (breather vent M12 -31, PV gland M12 -14, RP-SMA 0, power switch 12 mm 14, AudioMoth USB-C 12 mm 31, all at u 33): unchanged",
+  "switch": "12 mm IP67 momentary vandal switch with LED ring (Bulgin MAV0120 class), wired to the Witty Pi's button and LED pins (soft on / off). Latching IP67 switches were not found (IP60 only).",
+  "audiomoth": "Outside: right-angle USB-C (on the bulkhead) to micro-B (AudioMoth). Inside: bulkhead to USB-A on the Pi.",
+  "pv": "M12 gland, 2-core 16 AWG to the GV-5 (after TEDx). For TEDx the bricks are charged off-board with a 14.6 V LiFePO4 charger.",
+  "starlink": "M12 gland in the well cover (rev9)",
+  "powerpole": "inherit:PP_A (rev9 positions kept: nothing in the new layout reaches the rear corners)",
+  "body_r_extra": 2.0
+ },
+ "electrical": {
+  "bus_V": {
+   "nominal": 12.8,
+   "min": 10.0,
+   "max": 14.6
+  },
+  "circuits": [
+   {
+    "name": "A brick to bus",
+    "fuse_A": 10,
+    "awg": 18,
+    "len_mm": 230,
+    "i_typ_A": 3.0,
+    "i_peak_A": 9.0,
+    "note": "brick's own 6 in 18 AWG lead, then the main fuse holder; 10 A not 15 A because the lead is 18 AWG"
+   },
+   {
+    "name": "bus to Powerpole left (B pack)",
+    "fuse_A": 10,
+    "awg": 14,
+    "len_mm": 330,
+    "i_typ_A": 2.0,
+    "i_peak_A": 9.0
+   },
+   {
+    "name": "bus to Powerpole right (B pack)",
+    "fuse_A": 10,
+    "awg": 14,
+    "len_mm": 380,
+    "i_typ_A": 2.0,
+    "i_peak_A": 9.0
+   },
+   {
+    "name": "bus to boost input",
+    "fuse_A": 15,
+    "awg": 16,
+    "len_mm": 90,
+    "i_typ_A": 3.0,
+    "i_peak_A": 6.7,
+    "note": "15 A (rev11, audit E-4): Mean Well recommends 12 A slow-blow; 16 AWG is rated 23.5 A at 60 C"
+   },
+   {
+    "name": "boost output to Starlink",
+    "fuse_A": 0,
+    "awg": 18,
+    "len_mm": 500,
+    "i_typ_A": 1.4,
+    "i_peak_A": 2.5,
+    "note": "inside 160 mm + Starlink lead outside about 340 mm; converter current-limits at 125 to 210 %"
+   },
+   {
+    "name": "bus to Witty Pi VIN",
+    "fuse_A": 5,
+    "awg": 18,
+    "len_mm": 300,
+    "i_typ_A": 0.45,
+    "i_peak_A": 2.4
+   },
+   {
+    "name": "bus to GV-5 battery (after TEDx)",
+    "fuse_A": 7.5,
+    "awg": 16,
+    "len_mm": 120,
+    "i_typ_A": 2.0,
+    "i_peak_A": 5.0
+   },
+   {
+    "name": "PV gland to GV-5 (after TEDx)",
+    "fuse_A": 7.5,
+    "awg": 16,
+    "len_mm": 260,
+    "i_typ_A": 3.0,
+    "i_peak_A": 5.0
+   }
+  ],
+  "schedule": {
+   "starlink_slot_min": 15,
+   "slot_every_h": 2,
+   "nightly_window_h": 1.0,
+   "boot_overhead_min": 3.0,
+   "rule": "the nightly window is never cut; a slot that falls inside it is absorbed, so the day is 11 or 12 slots plus 1 h. 12 slots + 1 h (4.0 h) is used as the worst case."
+  }
+ },
+ "masses_g": {
+  "starlink_mini": 1100.0,
+  "harness_and_fuses": 150.0,
+  "powerpole_pair": 12.0,
+  "plate_density_g_cm3": 2.7,
+  "asa_g_cm3": 1.07,
+  "printed_fill": 0.65
+ },
+ "thermal": {
+  "ambient_C": {
+   "tedx": 22.0,
+   "field": 35.0
+  },
+  "h_out_W_m2K": 9.0,
+  "h_in_W_m2K": 6.0,
+  "k_asa_W_mK": 0.17,
+  "wall_mm": 3.0,
+  "dish_back_rise_K": {
+   "tedx": 10.0,
+   "field": 15.0
+  },
+  "g_top_W_K": 0.3,
+  "pack_side_credit": 0.5,
+  "heatsink_K_W": {
+   "bare": 10.0,
+   "low_profile": 6.0
+  },
+  "soc_fraction_of_pi": 0.7,
+  "pad_k_W_mK": 3.0
+ },
+ "fixes": {
+  "why": "rev10 audit (reports/rev10/audit/checkpoint2_report.md): M-1 hinge pattern, M-2 hinge screws, M-3 front cover screws, M-4 Starlink DC route, M-7/M-8 insert hole depths, M-11 sensor chamber, E-1/E-3 relay logic, E-4 boost fuse, E-7 switch, E-8 plate colour, B-2 boost part",
+  "hinge": {
+   "source": "Southco E6 catalogue page (https://files.southco.com/static/Literature/e6-ct.en.pdf), medium E6: 38 along the pin x 40 across, leaf 3 mm, knuckle 8.5, 4 x 4.5 holes 17.8 along the pin x 28 across (14 from the axis)",
+   "hw": {
+    "x": [
+     19.0,
+     57.0
+    ],
+    "barrel_r": 4.25,
+    "leaf_w": 20.0,
+    "leaf_t": 3.0,
+    "hole_r": 2.25,
+    "holes_dx": 8.9,
+    "holes_du": 14.0
+   },
+   "axis_y_n": [
+    -60.0,
+    8.0
+   ],
+   "fasteners": "2 x Southco E6-10-224F-50; 8 x M4 x 8 ISO 7380 button heads (no washer) through the 3 mm leaves into 8 captured M4 DIN 934 nuts (4 in the bar, 4 in the panel); 4 x M3 x 16 ISO 7380 button heads through the bar into the cover's front inserts; rubber feet (adhesive silicone bumper strip) on the panel's foot edge and A's tail edge",
+   "part": "Southco E6-10-224R-50 (in stock) or E6-10-224F-50 (mirror image): medium E6, asymmetric 2.7 / 1.6 N m, same body and holes as E6-10-220-50. Mount so the stiff direction resists the panel folding under load.",
+   "nut": {
+    "af": 7.2,
+    "hole_r": 2.25,
+    "pocket_depth": 3.4,
+    "part": "M4 hex nut DIN 934 A2 (7.0 AF x 3.2), captured in a hex pocket from the part's cover-side face"
+   },
+   "why_nuts": "K0/K2 (reports/rev11/audit): at the hinge slip torque the leaf screws see about 270 N pry each; a 4 mm M4 insert in ASA (scaled PEM data about 430 N) gives SF 1.6, 1.0 at 60 C. A captured steel nut bears on a 2.6-3.1 mm skin instead."
+  },
+  "kick_tilts": [
+   20.0,
+   25.0,
+   35.0,
+   40.0
+  ],
+  "prop_tilt": 35.0,
+  "cover_insert_hole_depth": 8.0,
+  "pack_screw": {
+   "insert_hole_depth": 10.0,
+   "name": "M4 x 30 ISO 4762 socket head (3 mm hex key) into an M4 x 8.1 standard heat-set insert (5.6 hole, 10 deep) in A"
+  },
+  "well_cover_glands": [
+   {
+    "name": "M16 split, Ethernet (blank it)",
+    "x": 11.0,
+    "y": -22.0,
+    "hole_r": 8.1
+   }
+  ],
+  "stage_tilt": 25.0,
+  "well_cover_slot": {
+   "x": [
+    -14.0,
+    -6.0
+   ],
+   "y": [
+    -36.0,
+    -24.0
+   ],
+   "note": "8 x 12 slot for the Starlink DC pigtail, sealed with butyl putty (TEDx). Replaces the M12 gland, which sat directly over the plug's tail with no bend room (audit M-4)."
+  },
+  "well_cover_lip_notch": {
+   "x": [
+    -17.0,
+    -3.0
+   ],
+   "note": "lip removed over the plug so a plug up to 11 mm tall passes"
+  }
+ },
+ "fixes12": {
+  "why": "rev12 production audit with text-to-cad (reports/rev12/audit/audit_report.md): watertight print meshes, every connector/fastener hole checked by scripts/audit_holes.py, FDM hole allowances, seal-groove ligaments, Pi stack fastening, pack corner crevice",
+  "fdm_hole_allowance_mm": 0.4,
+  "port_hole_r": {
+   "breather vent M12": 6.2,
+   "PV gland M12": 6.2,
+   "RP-SMA bulkhead (camera WiFi)": 3.4,
+   "power switch 12 mm IP67 LED": 6.2,
+   "AudioMoth USB-C 12 mm": 6.2,
+   "why": "rev11 cut M12 / 12 mm holes at exactly 12.0 (RP-SMA 6.6): FDM holes print 0.1-0.3 undersize and an M12 x 1.5 thread needs >= 12.2. 12.4 / 6.8 here; ream to fit if the print is loose-tight."
+  },
+  "well_cover_m16_hole_r": 8.25,
+  "cover_screws": {
+   "moves": [
+    [
+     [
+      47.4,
+      -20.0
+     ],
+     [
+      46.96,
+      -20.23
+     ]
+    ],
+    [
+     [
+      61.9,
+      -48.0
+     ],
+     [
+      61.46,
+      -48.23
+     ]
+    ],
+    [
+     [
+      52.7,
+      -187.5
+     ],
+     [
+      52.7,
+      -186.3
+     ]
+    ]
+   ],
+   "front_countersinks": false,
+   "why": "rev11: the cover's 8 countersinks came within 0.33-0.43 mm of the cord-seal groove and the M3 bores within 0.85-1.00 mm (shell insert holes the same) at the four front and two tail screws. The front four are under the hinge bar (button heads on the bar): no countersink. Front pairs move 0.5 mm square to the diagonal wall, the tail pair 1.2 mm forward.",
+   "add": [
+    [
+     0.0,
+     -186.3
+    ]
+   ],
+   "why_add": "K7 FEA (text-to-cad, reports/rev12/t2c/fea/k7_cover_seal): with 8 screws the cord force opens the tail groove 2.2 mm mid-span (105 mm between the tail screws) against 0.3 mm of squeeze. A tail-centre M3 x 10 countersunk screw (boss, insert) halves the span; the three tail screws stay collinear, evenly spaced and mirror-symmetric."
+  },
+  "pi_posts": {
+   "height": 5.0,
+   "r": 3.5,
+   "insert_hole_r": 1.8,
+   "insert_hole_depth": 5.5,
+   "insert": "M2.5 x 4 brass heat-set insert (CNC Kitchen M2.5 standard, 3.6 mm hole)",
+   "why": "rev11: 2 mm posts with a 2.5 mm (clearance) hole: the M2.5 x 6 stack screws had no thread to bite. The SSD under the NVMe Base also needs ~2.4 mm under the board."
+  },
+  "pack_corner_fill": {
+   "depth_s": 3.5,
+   "why": "rev11: the pack's R3 plan corner left a 0.2-0.9 mm crevice between the connector block and the wall on the rear face (a crack starter where the K4 pry loads)."
+  },
+  "stl_export": "scripts/stl_clean.py: BRepMesh tessellation + pin-hole fill; every print STL is one watertight body within 0.01 % of its STEP volume (rev11 STLs: shell 19 bodies / 142 open edges, packs 5 bodies)",
+  "cover_ribs": {
+   "x": [
+    67.9,
+    70.3
+   ],
+   "y": [
+    -130.2,
+    -60.0
+   ],
+   "u": [
+    3.0,
+    20.0
+   ],
+   "mirror": true,
+   "why": "K7 FEA: the long sides (87 mm between (+-61.5, -48.2) and (+-69, -135); the brick leaves no room for a boss) open 2.1 mm on the cover alone and 0.28 mm only if the aluminium plate's MS-polymer bond acted rigidly. A 2.4 x 17 rib (45 deg tapered ends, so the cover sees no stiffness step) on the cover's inner face, 0.3 mm inside the dovetail band, carries the span without relying on the adhesive. The harness channels give up 2.5 mm of width for it (5.1 x 18.5 mm left for about 35 mm2 of leads).",
+   "taper": 45
+  }
+ }
+}

@@ -1,0 +1,320 @@
+{
+ "ok": true,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7_cover_bar_low/cover_bar.step",
+ "findings": [],
+ "summary": "solved k7bar of cover_bar.step: weakest part 'cover', peak 9.4012 MPa, safety factor 3.403",
+ "measurements": {
+  "max_von_mises_MPa": 9.4012,
+  "max_von_mises_gauss_MPa": 8.7567,
+  "max_von_mises_at_mm": [
+   -56.878,
+   -185.265,
+   -95.5
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 0.272894,
+  "max_displacement_at_mm": [
+   -75.6,
+   -182.082,
+   -92.5
+  ],
+  "applied_force_N": [
+   0.0,
+   0.0,
+   -227.4179
+  ],
+  "reaction_force_N": [
+   -0.0,
+   0.0,
+   227.4179
+  ],
+  "deformation_scale": 45.0,
+  "safety_factor": 3.403,
+  "weakest_part": "cover",
+  "weakest_part_peak_MPa": 9.4012,
+  "weakest_part_peak_at_mm": [
+   -56.878,
+   -185.265,
+   -95.5
+  ],
+  "parts": [
+   {
+    "ref": "cover",
+    "name": "cover",
+    "material": "ASA PolyLite (yield across layers)",
+    "yield_MPa": 32.0,
+    "peak_MPa": 9.4012,
+    "peak_gauss_MPa": 8.7567,
+    "peak_at_mm": [
+     -56.878,
+     -185.265,
+     -95.5
+    ],
+    "safety_factor": 3.403,
+    "max_displacement_mm": 0.272894
+   },
+   {
+    "ref": "bar",
+    "name": "bar",
+    "material": "ASA PolyLite (yield across layers)",
+    "yield_MPa": 32.0,
+    "peak_MPa": 7.4654,
+    "peak_gauss_MPa": 5.4558,
+    "peak_at_mm": [
+     -69.478,
+     -54.0,
+     -95.5
+    ],
+    "safety_factor": 4.286,
+    "max_displacement_mm": 0.032193
+   }
+  ],
+  "checks": [
+   {
+    "kind": "displacement",
+    "label": "Displacement",
+    "value": 0.272894,
+    "limit": 0.3,
+    "unit": "mm",
+    "ratio": 0.909645,
+    "close_at": 0.9,
+    "status": "close",
+    "where": {
+     "ref": "cover/face 2",
+     "at": [
+      -75.6,
+      -182.082,
+      -92.5
+     ]
+    }
+   }
+  ],
+  "mesh": {
+   "elements": 12861,
+   "straightened": 8,
+   "nodes": 24979,
+   "dofs": 74937,
+   "size_mm": 6.164,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 1.583,
+   "solve_s": 2.297,
+   "stress_s": 0.01
+  },
+  "study": {
+   "parts": {
+    "cover": {
+     "material": {
+      "name": "ASA PolyLite (yield across layers)",
+      "E_MPa": 2379,
+      "nu": 0.35,
+      "yield_MPa": 32,
+      "density_t_per_mm3": 1.07e-09
+     }
+    },
+    "bar": {
+     "material": {
+      "name": "ASA PolyLite (yield across layers)",
+      "E_MPa": 2379,
+      "nu": 0.35,
+      "yield_MPa": 32,
+      "density_t_per_mm3": 1.07e-09
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "bar/face 33",
+      "bar/face 34",
+      "bar/face 6",
+      "bar/face 31",
+      "cover/face 30",
+      "cover/face 39",
+      "cover/face 31",
+      "cover/face 40",
+      "cover/face 38"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "cover/face 41"
+     ],
+     "type": "pressure",
+     "pressure_MPa": 0.23
+    }
+   ],
+   "checks": [
+    {
+     "kind": "displacement",
+     "limit_mm": 0.3
+    }
+   ],
+   "margin": 2
+  },
+  "material": null,
+  "fixtures": [
+   {
+    "faces": [
+     "bar/face 33",
+     "bar/face 34",
+     "bar/face 6",
+     "bar/face 31",
+     "cover/face 30",
+     "cover/face 39",
+     "cover/face 31",
+     "cover/face 40",
+     "cover/face 38"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     -0.0,
+     0.0,
+     227.4179
+    ]
+   }
+  ],
+  "connections": [
+   {
+    "between": [
+     "bar",
+     "cover"
+    ],
+    "refs": [
+     "bar",
+     "cover"
+    ],
+    "type": "bonded",
+    "area_mm2": 4307.0114,
+    "gap_mm": 0.0,
+    "interference_mm": 0.0,
+    "faces": [
+     "cover/face 4",
+     "bar/face 1"
+    ]
+   }
+  ],
+  "overlaps": [],
+  "refined": null,
+  "named_faces": {
+   "bar/face 33": {
+    "ref": "bar/face 33",
+    "ordinal": 33,
+    "area": 69.42919764432797,
+    "center": [
+     46.959999999999845,
+     -20.23,
+     -98.75
+    ]
+   },
+   "bar/face 34": {
+    "ref": "bar/face 34",
+    "ordinal": 34,
+    "area": 69.42919764432797,
+    "center": [
+     -46.96000000000016,
+     -20.23,
+     -98.75
+    ]
+   },
+   "bar/face 6": {
+    "ref": "bar/face 6",
+    "ordinal": 6,
+    "area": 69.42919764432797,
+    "center": [
+     61.45999999999985,
+     -48.23,
+     -98.75
+    ]
+   },
+   "bar/face 31": {
+    "ref": "bar/face 31",
+    "ordinal": 31,
+    "area": 69.42919764432797,
+    "center": [
+     -61.46000000000015,
+     -48.23,
+     -98.75
+    ]
+   },
+   "cover/face 30": {
+    "ref": "cover/face 30",
+    "ordinal": 30,
+    "area": 35.250277519738056,
+    "center": [
+     69.0,
+     -135.0,
+     -94.78943887775289
+    ]
+   },
+   "cover/face 39": {
+    "ref": "cover/face 39",
+    "ordinal": 39,
+    "area": 35.25027751964747,
+    "center": [
+     -69.0,
+     -135.0,
+     -94.78943887775515
+    ]
+   },
+   "cover/face 31": {
+    "ref": "cover/face 31",
+    "ordinal": 31,
+    "area": 35.25027751975309,
+    "center": [
+     52.7,
+     -186.3,
+     -94.7894388777525
+    ]
+   },
+   "cover/face 40": {
+    "ref": "cover/face 40",
+    "ordinal": 40,
+    "area": 35.25027751979838,
+    "center": [
+     -52.7,
+     -186.3,
+     -94.78943887775138
+    ]
+   },
+   "cover/face 38": {
+    "ref": "cover/face 38",
+    "ordinal": 38,
+    "area": 35.250277519647376,
+    "center": [
+     2.220446049250313e-16,
+     -186.3,
+     -94.78943887775515
+    ]
+   },
+   "cover/face 41": {
+    "ref": "cover/face 41",
+    "ordinal": 41,
+    "area": 989.9887004236089,
+    "center": [
+     1.864843240597811e-11,
+     -104.80199130138823,
+     -94.3
+    ]
+   }
+  }
+ },
+ "occurrence": "k7bar",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7_cover_bar_low/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7_cover_bar_low/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7_cover_bar_low/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7_cover_bar_low/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev12/t2c/fea/k7_cover_bar_low/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

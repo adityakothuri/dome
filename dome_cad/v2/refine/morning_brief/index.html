@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dome v2 flat kit: ready to build</title>
+<style>
+  :root { --bg:#f6f5f2; --ink:#1b1c1e; --mute:#5f6368; --line:#dcd9d2; --card:#ffffff; --accent:#0b6b5c; --warn:#9a4a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141517; --ink:#ececec; --mute:#a2a6ab; --line:#2c2f33; --card:#1c1e21; --accent:#58c9b4; --warn:#f0a35e; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Inter", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1060px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 34px; line-height:1.15; margin: 0 0 6px; letter-spacing:-0.01em; }
+  h2 { font-size: 21px; margin: 44px 0 12px; }
+  p.lede { color:var(--mute); margin:0 0 24px; max-width: 70ch; }
+  .hero img { width:100%; border-radius:10px; display:block; }
+  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:12px; margin:18px 0 0; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .stat b { display:block; font-size:24px; font-variant-numeric: tabular-nums; }
+  .stat span { color:var(--mute); font-size:13px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap:14px; }
+  figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  figure img { width:100%; display:block; aspect-ratio: 3/2; object-fit: cover; }
+  figcaption { padding:10px 14px 12px; font-size:14px; color:var(--mute); }
+  figcaption b { color:var(--ink); font-weight:600; }
+  ol, ul { padding-left: 22px; } li { margin: 6px 0; max-width: 78ch; }
+  table { width:100%; border-collapse: collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:14.5px; }
+  th, td { text-align:left; padding:9px 12px; border-top:1px solid var(--line); vertical-align: top; }
+  th { border-top:0; font-size:12.5px; color:var(--mute); font-weight:600; }
+  td.n { font-variant-numeric: tabular-nums; white-space:nowrap; }
+  code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background:rgba(127,127,127,.14); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+  .warn { border-left:3px solid var(--warn); padding:2px 0 2px 14px; margin:14px 0; }
+  .ok { color:var(--accent); font-weight:600; }
+  .scroll { overflow-x:auto; }
+  small { color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dome v2 flat kit: ready to build</h1>
+  <p class="lede">Planning pass finished 17 Dec 2026. Pictures are renders of the CAD model, not photos. Nothing has been printed or assembled yet.</p>
+
+  <div class="hero"><img src="img/1_hero.jpg" alt="Render of the kit on the back of the dish: A in the middle, a wing on each side, the folded stand with the DOME logo"></div>
+
+  <div class="stats">
+    <div class="stat"><b>116 / 116</b><span>CAD checks pass on the final build</span></div>
+    <div class="stat"><b>16</b><span>print plates, sliced and checked in the g-code</span></div>
+    <div class="stat"><b>47 h</b><span>printing for one kit, 1.05 kg of ASA</span></div>
+    <div class="stat"><b>404 x 233</b><span>mm on the dish; lid 72 mm behind the recess floor</span></div>
+  </div>
+
+  <h2>Start here tomorrow</h2>
+  <ol>
+    <li><b>Order.</b> Open <code>dome_cad/v2/refine/BOM_FLAT.md</code>. Lid file to the laser shop first, then the DigiKey order, then Amazon, then the hinges.</li>
+    <li><b>Print <code>00_fit_coupon</code></b> (1 h 15 min) from <code>dome_cad/v2/print_kitF_P1S_ASA/</code>. Measure its bar: 120.0 mm. Try an insert, the nuts and a magnet in it.</li>
+    <li><b>Print <code>01_latch_plate</code> and <code>02_adapter</code></b> and click them onto the real dish.</li>
+    <li>Then the A base (12 h 17 min) and the rest. The steps are in <code>dome_cad/v2/refine/BUILD_GUIDE_FLAT.md</code>.</li>
+  </ol>
+
+  <h2>What changed overnight</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Change</th><th>Why</th></tr>
+    <tr><td>USB-C hole is now a plain round 16.2 mm</td><td>The socket's drawing shows one flat, not the two the CAD had, and the body has to turn in the hole because its nut is held in a printed slot.</td></tr>
+    <tr><td>Shoulder-screw holes are 9.7 mm deep behind a small inside boss</td><td>The screws on sale have 9 to 9.5 mm threads. At the old 8.5 mm they would have bottomed and left the wings loose.</td></tr>
+    <tr><td>Print plates are scaled 0.5 % up in X and Y</td><td>The slicer's shrink setting was doing nothing, so every earlier plate was uncompensated. Without it the board's eight screws would be 0.9 mm off.</td></tr>
+    <tr><td>Port names engraved: POWER, AUDIO, SOLAR + / -</td><td>Upright when the kit hangs on the dish. Fill them with a white paint marker.</td></tr>
+    <tr><td>Cone round each wing keyhole</td><td>The screw heads find the holes by feel when you offer a wing up.</td></tr>
+    <tr><td>Stronger print profile</td><td>5 wall loops (A's walls print solid), 25 % infill, 265 C, part fan capped at 40 %.</td></tr>
+    <tr><td>Cord holes 8.0 mm</td><td>They now fit a stock 5/16 in silicone grommet.</td></tr>
+  </table>
+  </div>
+
+  <h2>Decisions that are yours</h2>
+  <ul>
+    <li><b>Wing colour.</b> Black is right for everything in the dish's shadow. The two wings stand out into the sun and will run hotter in black; the board pauses charging above 45 C by itself. Print all black for the first kit; switch the wings to light grey for the field if they pause at midday.</li>
+    <li><b>USB-C socket.</b> The one with a published drawing costs about $58 with its cap. A $12 to $15 one fits the hole but its nut size is not published. Both are in the parts list.</li>
+    <li><b>Heat parts.</b> Five small aluminium blocks under the lid need a CNC shop (STEP files are ready). The kit runs on the bench without them; do not seal it in the sun without them.</li>
+  </ul>
+
+  <div class="warn">
+    <b>Not verified.</b> Amazon, Newark, McMaster and Zoro pages block automated readers, so those links came from search results and their prices and sizes were not confirmed. DigiKey parts were read on its Mexico site (same pages, USD). The parts list marks every row. Measure the button nut, the gland nut, the shoulder screws and the Starlink plug polarity when they arrive.
+  </div>
+
+  <h2>Outside</h2>
+  <div class="grid">
+    <figure><img src="img/2_back.jpg" alt="Straight-on back view"><figcaption><b>Back.</b> Stand folded over the lid.</figcaption></figure>
+    <figure><img src="img/5_ports_left.jpg" alt="Left wall with POWER button and AUDIO USB-C socket"><figcaption><b>Left wall.</b> Power button, vent, AudioMoth socket.</figcaption></figure>
+    <figure><img src="img/6_ports_right.jpg" alt="Right wall with the two solar leads"><figcaption><b>Right wall.</b> Solar leads through two glands.</figcaption></figure>
+    <figure><img src="img/10_stand_open.jpg" alt="Kit standing on its kickstand"><figcaption><b>Stand open.</b></figcaption></figure>
+    <figure><img src="img/19_underside.jpg" alt="Kit seen from the dish side with the dish hidden"><figcaption><b>Dish side.</b> Latch plate, adapter, open channel for the two cords.</figcaption></figure>
+    <figure><img src="img/20_adapter_exploded.jpg" alt="Adapter and latch plate lifted off A"><figcaption><b>Adapter lifted off.</b> A's floor is flat.</figcaption></figure>
+  </div>
+
+  <h2>A alone, and A with the wings</h2>
+  <div class="grid">
+    <figure><img src="img/12_A_alone.jpg" alt="A with side covers instead of wings"><figcaption><b>A alone</b> with its two side covers.</figcaption></figure>
+    <figure><img src="img/21_slide_on.jpg" alt="Left wing held low, about to slide up"><figcaption><b>Wing going on.</b> Held low, then slid up.</figcaption></figure>
+    <figure><img src="img/16_wing_mount.jpg" alt="Wing pulled away showing the connector pins and screw heads on A"><figcaption><b>What the wing meets.</b> Two screw heads, magnet pads, six gold pins.</figcaption></figure>
+    <figure><img src="img/4_exploded.jpg" alt="Exploded view"><figcaption><b>Exploded.</b></figcaption></figure>
+  </div>
+
+  <h2>Inside</h2>
+  <div class="grid">
+    <figure><img src="img/3_open.jpg" alt="Kit with lids off"><figcaption><b>Lids off.</b> Board, Pi, two packs in A, one pack per wing.</figcaption></figure>
+    <figure><img src="img/9_inside_top.jpg" alt="Top view inside A"><figcaption><b>A from above.</b></figcaption></figure>
+    <figure><img src="img/22_A_inside_close.jpg" alt="Close view of the board and leads"><figcaption><b>Board and leads.</b></figcaption></figure>
+    <figure><img src="img/18_wing_inside.jpg" alt="Wing with its lid off"><figcaption><b>Inside a wing.</b></figcaption></figure>
+  </div>
+
+  <h2>Print plates</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Plate</th><th>Part</th><th>Time</th><th>ASA</th></tr>
+    <tr><td><code>00_fit_coupon</code></td><td>fit coupon, print first</td><td class="n">1 h 15</td><td class="n">22 g</td></tr>
+    <tr><td><code>01_latch_plate</code></td><td>latch plate</td><td class="n">3 h 19</td><td class="n">54 g</td></tr>
+    <tr><td><code>02_adapter</code></td><td>adapter</td><td class="n">8 h 48</td><td class="n">213 g</td></tr>
+    <tr><td><code>03_A_base</code></td><td>A base</td><td class="n">12 h 17</td><td class="n">282 g</td></tr>
+    <tr><td><code>04</code>, <code>05_wing_base</code></td><td>wing bases</td><td class="n">6 h 50 each</td><td class="n">144 g each</td></tr>
+    <tr><td><code>06</code>, <code>07_wing_lid</code></td><td>wing lids</td><td class="n">41 min each</td><td class="n">18 g each</td></tr>
+    <tr><td><code>08_stand</code></td><td>kickstand</td><td class="n">4 h 11</td><td class="n">120 g</td></tr>
+    <tr><td><code>09</code>, <code>10_dock_pod</code></td><td>dock pods</td><td class="n">27 min each</td><td class="n">6 g each</td></tr>
+    <tr><td><code>11</code>, <code>12_cover</code></td><td>side covers (A used alone)</td><td class="n">4 h 01 each</td><td class="n">82 g each</td></tr>
+    <tr><td><code>13_release_key</code></td><td>release key</td><td class="n">24 min</td><td class="n">7 g</td></tr>
+    <tr><td><code>14_dock_solder_jig</code></td><td>solder jig</td><td class="n">34 min</td><td class="n">12 g</td></tr>
+    <tr><td><code>15_A_lid_bench</code></td><td>stand-in lid for the bench</td><td class="n">2 h 56</td><td class="n">104 g</td></tr>
+  </table>
+  </div>
+  <p><small>P1S, 0.4 nozzle, textured plate, generic ASA at 265 C, bed 100 C. Each plate's g-code was read back: inside the bed, clear of the nozzle-wipe corner, settings as stated.</small></p>
+
+  <h2>Where the files are</h2>
+  <ul>
+    <li>Parts list with links: <code>dome_cad/v2/refine/BOM_FLAT.md</code></li>
+    <li>Build guide: <code>dome_cad/v2/refine/BUILD_GUIDE_FLAT.md</code></li>
+    <li>Print plates: <code>dome_cad/v2/print_kitF_P1S_ASA/</code></li>
+    <li>Lid for the laser shop: <code>dome_cad/v2/out/laser/A_lid_2mm_5052.dxf</code></li>
+    <li>Heat parts for a CNC shop: <code>dome_cad/v2/out/cnc/</code></li>
+    <li>CAD: <code>dome_cad/v2/out/step/kitF/</code> · all renders: <code>dome_cad/v2/out/render/kitF_*.png</code></li>
+    <li>What the audit found: <code>dome_cad/v2/refine/ASSEMBLY_AUDIT.md</code>, last section</li>
+  </ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,286 @@
+{
+ "ok": true,
+ "path": "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k1_panel/panel_leaves.step",
+ "findings": [
+  {
+   "severity": "warning",
+   "code": "large_displacement",
+   "message": "'panel' moves 6.34 mm, about 3% of its size: check the fit if it mates with another part",
+   "location": "(-0.047, -191.5, -99.002)",
+   "hint": "maximum displacement 6.336 mm, bounding-box diagonal 195.1 mm"
+  }
+ ],
+ "summary": "solved k1 of panel_leaves.step: weakest part 'panel', peak 53.8532 MPa, safety factor 3.81",
+ "measurements": {
+  "max_von_mises_MPa": 53.8532,
+  "max_von_mises_gauss_MPa": 35.6587,
+  "max_von_mises_at_mm": [
+   19.0,
+   -80.0,
+   -102.0
+  ],
+  "yield_MPa": 32.0,
+  "max_displacement_mm": 6.33617,
+  "max_displacement_at_mm": [
+   -0.047,
+   -191.5,
+   -99.002
+  ],
+  "applied_force_N": [
+   10.0,
+   20.28,
+   50.0
+  ],
+  "reaction_force_N": [
+   -10.0,
+   -20.28,
+   -50.0
+  ],
+  "deformation_scale": 1.5,
+  "safety_factor": 3.81,
+  "weakest_part": "panel",
+  "weakest_part_peak_MPa": 8.3984,
+  "weakest_part_peak_at_mm": [
+   -19.622,
+   -81.913,
+   -102.0
+  ],
+  "parts": [
+   {
+    "ref": "panel",
+    "name": "panel",
+    "material": "Bambu PETG Basic (E X-Y; lowest published tensile as yield)",
+    "yield_MPa": 32.0,
+    "peak_MPa": 8.3984,
+    "peak_gauss_MPa": 7.7093,
+    "peak_at_mm": [
+     -19.622,
+     -81.913,
+     -102.0
+    ],
+    "safety_factor": 3.81,
+    "max_displacement_mm": 6.33617
+   },
+   {
+    "ref": "leaf_r",
+    "name": "leaf_r",
+    "material": "A2 stainless / zinc steel leaf",
+    "yield_MPa": 210.0,
+    "peak_MPa": 53.8532,
+    "peak_gauss_MPa": 35.6587,
+    "peak_at_mm": [
+     19.0,
+     -80.0,
+     -102.0
+    ],
+    "safety_factor": 3.899,
+    "max_displacement_mm": 0.000577
+   },
+   {
+    "ref": "leaf_l",
+    "name": "leaf_l",
+    "material": "A2 stainless / zinc steel leaf",
+    "yield_MPa": 210.0,
+    "peak_MPa": 43.8477,
+    "peak_gauss_MPa": 25.661,
+    "peak_at_mm": [
+     -19.0,
+     -80.0,
+     -102.0
+    ],
+    "safety_factor": 4.789,
+    "max_displacement_mm": 0.000461
+   }
+  ],
+  "checks": [
+   {
+    "kind": "stress",
+    "label": "Strength",
+    "value": 8.3984,
+    "limit": 32.0,
+    "unit": "MPa",
+    "ratio": 0.262467,
+    "close_at": 0.5,
+    "margin": 2.0,
+    "status": "passes",
+    "where": {
+     "ref": "panel/face 1",
+     "at": [
+      -19.622,
+      -81.913,
+      -102.0
+     ]
+    },
+    "part": "panel"
+   }
+  ],
+  "mesh": {
+   "elements": 9490,
+   "straightened": 0,
+   "nodes": 18595,
+   "dofs": 55785,
+   "size_mm": 4.8793,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 1.227,
+   "solve_s": 1.937,
+   "stress_s": 0.008
+  },
+  "study": {
+   "parts": {
+    "panel": {
+     "material": {
+      "name": "Bambu PETG Basic (E X-Y; lowest published tensile as yield)",
+      "E_MPa": 1460,
+      "nu": 0.38,
+      "yield_MPa": 32,
+      "density_t_per_mm3": 1.27e-09
+     }
+    },
+    "leaf_r": {
+     "material": {
+      "name": "A2 stainless / zinc steel leaf",
+      "E_MPa": 193000,
+      "nu": 0.29,
+      "yield_MPa": 210,
+      "density_t_per_mm3": 7.9e-09
+     }
+    },
+    "leaf_l": {
+     "material": {
+      "name": "A2 stainless / zinc steel leaf",
+      "E_MPa": 193000,
+      "nu": 0.29,
+      "yield_MPa": 210,
+      "density_t_per_mm3": 7.9e-09
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "faces": [
+      "leaf_r/face 5",
+      "leaf_l/face 5"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "panel/face 4"
+     ],
+     "type": "force",
+     "vector_N": [
+      10.0,
+      20.28,
+      50.0
+     ]
+    }
+   ],
+   "margin": 2
+  },
+  "material": null,
+  "fixtures": [
+   {
+    "faces": [
+     "leaf_r/face 5",
+     "leaf_l/face 5"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     -10.0,
+     -20.28,
+     -50.0
+    ]
+   }
+  ],
+  "connections": [
+   {
+    "between": [
+     "leaf_r",
+     "panel"
+    ],
+    "refs": [
+     "leaf_r",
+     "panel"
+    ],
+    "type": "bonded",
+    "area_mm2": 500.1914,
+    "gap_mm": 0.0,
+    "interference_mm": 0.0,
+    "faces": [
+     "panel/face 1",
+     "leaf_r/face 6"
+    ]
+   },
+   {
+    "between": [
+     "leaf_l",
+     "panel"
+    ],
+    "refs": [
+     "leaf_l",
+     "panel"
+    ],
+    "type": "bonded",
+    "area_mm2": 500.1914,
+    "gap_mm": 0.0,
+    "interference_mm": 0.0,
+    "faces": [
+     "panel/face 1",
+     "leaf_l/face 6"
+    ]
+   }
+  ],
+  "overlaps": [],
+  "refined": null,
+  "named_faces": {
+   "leaf_r/face 5": {
+    "ref": "leaf_r/face 5",
+    "ordinal": 5,
+    "area": 532.0,
+    "center": [
+     38.0,
+     -73.0,
+     -105.0
+    ]
+   },
+   "leaf_l/face 5": {
+    "ref": "leaf_l/face 5",
+    "ordinal": 5,
+    "area": 532.0,
+    "center": [
+     -38.0,
+     -73.0,
+     -105.0
+    ]
+   },
+   "panel/face 4": {
+    "ref": "panel/face 4",
+    "ordinal": 4,
+    "area": 1361.808807891656,
+    "center": [
+     6.746456273722224e-12,
+     -190.39334162797704,
+     -99.00000023609829
+    ]
+   }
+  }
+ },
+ "occurrence": "k1",
+ "written": [
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k1_panel/result.json",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k1_panel/result.glb",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k1_panel/result.vtu",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k1_panel/stress.png",
+  "/Users/sandhyakothuri/dome/dome_cad/reports/rev13/fea/k1_panel/displacement.png"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

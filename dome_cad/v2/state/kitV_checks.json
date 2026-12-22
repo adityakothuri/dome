@@ -1,17 +1,17 @@
 {
  "size": {
-  "kit_wide": 400.4,
+  "kit_wide": 404.4,
   "kit_tall": 233.3,
   "hang": 44.6,
   "A_back": 50.83,
   "wing_back": 59.5,
   "wing": {
-   "wide": 83.8,
+   "wide": 85.8,
    "tall": 154.0,
    "back": 59.5,
    "proud_of_A": 8.67,
    "front": -10.8,
-   "kit_wide": 400.4
+   "kit_wide": 404.4
   },
   "A_wide": 231.6,
   "board_mm2": 21688,
@@ -26,32 +26,38 @@
   }
  },
  "printed_cm3": {
-  "A_base": 274.5,
-  "A_lid": 106.0,
-  "A_gasket": 1.8,
-  "wing_L_base": 135.2,
-  "wing_L_lid": 17.0,
-  "wing_R_base": 135.2,
-  "wing_R_lid": 17.0,
-  "catch": 0.3,
-  "catch_clip": 0.3,
-  "dock_pod": 4.6,
-  "catch_R": 0.3,
-  "catch_clip_R": 0.3,
-  "dock_pod_R": 4.6,
+  "A_base": 285.1,
+  "A_lid": 104.5,
+  "A_gasket": 1.1,
+  "wing_L_base": 159.2,
+  "wing_L_lid": 17.5,
+  "wing_R_base": 159.2,
+  "wing_R_lid": 17.5,
+  "dock_pod": 5.4,
+  "dock_pod_R": 5.4,
   "latch_plate": 63.5,
   "stand": 199.3
  },
  "checks": [
   {
-   "name": "hinge bosses: every M4 insert hole is open (4 holes, 5.6 x 6)",
+   "name": "hinge bosses: every M4 insert hole is open 8.6 deep (the 8.1 mm insert + 0.5) with floor left under it",
    "ok": true,
    "value": "4 holes"
   },
   {
-   "name": "tether: an ear with a 5.5 mm hole on the lid at each top corner facet, inside A's 231.6 x 237.6 outline",
+   "name": "lid compression stops: all 10 lid and hinge screw axes land on a 0.6 mm printed stop, so the lid bottoms on plastic at the gasket's squeezed height (1.0 to 0.6) and the hinge stack is rigid",
    "ok": true,
-   "value": "lid reaches x 115.8, y 39.3"
+   "value": "all on stops"
+  },
+  {
+   "name": "hinge screws: M4 x 16 through leaf, spacer, lid and gasket (10.6) leaves 5.4 mm in the 8.1 mm insert (4.0 or more) and stops short of the hole's end",
+   "ok": true,
+   "value": "5.4 mm"
+  },
+  {
+   "name": "tether: an ear with a 4.0 mm hole on the lid at each top corner facet, inside A's outline, 3.0 mm of ligament outside the hole (2.5 or more)",
+   "ok": true,
+   "value": "lid reaches x 115.8, y 39.3; ligament 3.00"
   },
   {
    "name": "rails under the dish's flank lips: the v41 base's own walls, y -58 to -4",
@@ -61,7 +67,7 @@
   {
    "name": "A base is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 274.5 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 285.1 cm3"
   },
   {
    "name": "Geologic DOME logo engraved in the kickstand plate",
@@ -86,12 +92,27 @@
   {
    "name": "A lid is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 106.0 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 104.5 cm3"
+  },
+  {
+   "name": "lid seam: the lid sits in the base's 1.0 mm fence (top and side walls) and under the bottom lip, 0.5 clear; 0.7 mm of shift in x or y runs into the fence or the lip, so it locates before any screw goes in",
+   "ok": true,
+   "value": "lid vs base 0.00 mm3; shifted: {\"+0.7,+0.0\": 85.91, \"-0.7,+0.0\": 85.91, \"+0.0,+0.7\": 77.84, \"+0.0,-0.7\": 253.24}"
+  },
+  {
+   "name": "scale: every printed-to-metal fit takes a 0.1 % XY scale error of the printed base (what is left after the slicer's shrinkage compensation, which is mandatory; the calibration coupons prove it before the 27 h print)",
+   "ok": true,
+   "value": "{\"lid in the fence\": \"0.43 %\", \"lid holes over the inserts (3.4 on M3)\": \"0.14 %\", \"board holes over the posts (3.4 on M3)\": \"0.16 %\", \"Pi holes (2.7 on M2.5, 58 x 49)\": \"0.26 %\"}"
   },
   {
    "name": "A gasket is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 1.8 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 1.1 cm3"
+  },
+  {
+   "name": "gasket: 2.0 mm stock foam tape stuck to the lid at its edge, on the wall top and the 1.5 mm ledge; with the lid moved as far as the fence and lip let it (0.5 in x and up, 0.15 down) 97 % or more of it stays on land; tape cut and butted at the 7.0 stops",
+   "ok": true,
+   "value": "{\"+0.5,+0.0\": 0.988, \"-0.5,+0.0\": 0.988, \"+0.0,+0.5\": 0.985, \"+0.0,-0.1\": 1.0}, 1057 mm3"
   },
   {
    "name": "Pi's own plug room beside its sockets (Ethernet and USB plugs must be right-angle and fit in it)",
@@ -119,9 +140,19 @@
    "value": "8 posts ['S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S13'], 6 rests; layout sha256 08ad3c96cdbb"
   },
   {
-   "name": "brass standoffs at S20 / S13 (D-081): top flush with the board underside, ASA sleeve stops 3.0 below it, M3 x 5.7 insert in a floor pedestal with 2 mm of closed floor under it",
+   "name": "brass standoffs at S20 / S13 (D-081): top flush with the board underside, ASA sleeve stops 9 below it, M3 x 5.7 insert in a floor pedestal with 2 mm of closed floor under it",
    "ok": true,
    "value": "[{\"id\": \"S20\", \"top\": 0.0, \"seat_d\": 12.14, \"length\": 18.0, \"floor_solid_fraction_under_insert\": 1.0, \"asa_within_3mm_of_board\": 0.0}, {\"id\": \"S13\", \"top\": 0.0, \"seat_d\": 12.14, \"length\": 18.0, \"floor_solid_fraction_under_insert\": 1.0, \"asa_within_3mm_of_board\": 0.0}]"
+  },
+  {
+   "name": "PANEL_NUTS_HELD: the MC4, button and USB-C nuts each sit in a printed slot (0 mm3 into plastic as fitted, blocked when turned 12 deg either way); the vent nut takes a 10 mm nut driver (B2)",
+   "ok": true,
+   "value": "[{\"port\": \"mc4neg\", \"af\": 17.0, \"fit_hit_mm3\": 0.0, \"turned_hit_mm3\": 6.19, \"lip_h\": 2.0}, {\"port\": \"mc4pos\", \"af\": 17.0, \"fit_hit_mm3\": 0.0, \"turned_hit_mm3\": 6.19, \"lip_h\": 2.0}, {\"port\": \"m8\", \"af\": 20.6, \"fit_hit_mm3\": 0.0, \"turned_hit_mm3\": 5.54, \"lip_h\": 2.0}, {\"port\": \"button\", \"af\": 14.0, \"fit_hit_mm3\": 0.0, \"turned_hit_mm3\": 1.66, \"lip_h\": 0.9}]"
+  },
+  {
+   "name": "STANDOFF_TURNS: each brass standoff turns freely in its round bore (10/20/30 deg) and a 5 mm nut driver (r 4.0) grips its top 4 mm with A open (B1)",
+   "ok": true,
+   "value": "[{\"id\": \"S20\", \"plastic_hit_turned_mm3\": 0.0, \"tool_hit_mm3\": 0.0}, {\"id\": \"S13\", \"plastic_hit_turned_mm3\": 0.0, \"tool_hit_mm3\": 0.0}]"
   },
   {
    "name": "the wall ports that overhang the board's outline are only the MC4 pair and the button, which go in from outside after the board (body through the wall, nut inside)",
@@ -321,12 +352,12 @@
   {
    "name": "wing base is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 135.2 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 159.2 cm3"
   },
   {
    "name": "wing lid is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 17.0 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 17.5 cm3"
   },
   {
    "name": "wing: the dock target's leads have an open path to the pack (7 probes along it are in air)",
@@ -359,14 +390,29 @@
    "value": "home 0.00 mm3"
   },
   {
-   "name": "wing home: both shanks sit at their slot ends (0.3 mm further up runs into them), the heads hold it on (0.4 mm off A runs into them), the slots hold it in depth (0.5 mm either way runs into them)",
+   "name": "wing seat (round 7): no designed play at home: 0.1 mm up runs the upper shank into its V, 0.1 mm either way in depth runs both shanks into their slot sides, 0.1 mm off A runs into both heads, 0.1 mm onto A runs both pad lands into the pads; the lower slot's end stays clear of its shank (one stop, not two); the lands touch their pads at home without overlap",
    "ok": true,
-   "value": "{\"stop_mm3\": [1.58, 1.58], \"pull_off_mm3\": [3.8, 3.8], \"depth_mm3\": [4.55, 5.72]}"
+   "value": "{\"up_into_V\": 2.222, \"lower_end_clear_at_0_25\": 0.0, \"depth\": [0.581, 1.111], \"off_A\": [3.019, 3.09], \"onto_A\": [2.383, 2.383], \"lands_at_home\": 0.0}"
   },
   {
-   "name": "wing catch: the slider and its clip fit; the slider moves freely engaged and pushed 8 mm back; at home its nose sits over the lower head (0.6 mm down the wing runs into it); pushed back it clears the head along the whole slide",
+   "name": "wing home: the upper shank sits at its slot's V (0.3 mm further up runs into it), the heads hold it on (0.4 mm off A runs into them), the slots hold it in depth (0.5 mm either way runs into them)",
    "ok": true,
-   "value": "in the wing: 0.00 mm3, nose on the head when pulled down: 2.08 mm3, retracted along the slide: 0.00 mm3"
+   "value": "{\"stop_mm3\": [7.87], \"pull_off_mm3\": [12.08, 12.36], \"depth_mm3\": [8.78, 9.58]}"
+  },
+  {
+   "name": "wing magnets: 4 pairs of 10 x 4 x 2 N52 meet face-on along the slide, [0.3] mm apart at home, every magnet in its pocket (0 mm3 in plastic), 0.8 mm or more of plastic round every pocket; they hold the 1.01 kg wing up on their own with the dish upright: pull 35.3 N less 1.6 N of dock foam, SF 3.40 (needs 2.5; the Maxnetic's own pull and the lock screw not counted)",
+   "ok": true,
+   "value": "{\"in_plastic_mm3\": 0.0, \"pair_N_at_0_3\": 8.82, \"walls_short_mm3\": {}, \"sf\": 3.4}"
+  },
+  {
+   "name": "wing shoulder screws: catalogue 5 x 6 / M4 x 8, head 9 x 4.0: the head passes the keyhole's 9.6 mm hole, the thread ends 0.5 mm short of the hole's bottom, the M4 x 8.1 insert fits the 8.5 mm hole, 1.1 mm of A's wall behind it (1.0 or more)",
+   "ok": true,
+   "value": "{\"skin\": 1.1, \"xn\": 133.0}"
+  },
+  {
+   "name": "wing lock: M3 x 10 button head, head recessed in the bottom end; tight it has 5.9 mm in the 5.7 mm insert (4.0 or more) and its tip stops short of the hole's end; backed out 6.5 mm it is still held by the wing's collar (captive) and rides clear of A along the whole slide; in the wing only the collar's thread ring touches it",
+   "ok": true,
+   "value": "{\"engage_mm\": 5.9, \"tip_to_hole_end\": 0.6, \"retract_mm\": 6.5, \"captive\": true, \"head_recess_mm\": 0.35, \"screw_in_A_mm3\": 0.0, \"screw_in_part_mm3\": 3.24, \"collar_ring_mm3\": 3.24, \"slide_hits\": {}}"
   },
   {
    "name": "dock at home: the target's rim is 0.2 mm short of the spring half (the slot ends are the stop, the connector carries no load); the spring half's boss sits in the target's recess",
@@ -374,9 +420,19 @@
    "value": "gap 0.20 mm"
   },
   {
+   "name": "dock float: the spring half can move 0.3 mm either way across the slide (x and depth) in its pod without touching printed plastic (soft silicone round it)",
+   "ok": true,
+   "value": "{\"+0.3,+0.0\": 0.0, \"-0.3,+0.0\": 0.0, \"+0.0,+0.3\": 0.0, \"+0.0,-0.3\": 0.0}"
+  },
+  {
+   "name": "dock retention: the cured RTV is a plug behind the pod's mouth shoulder and in front of its back wall; moved 0.6 mm either way along the slide it runs into the pod (the magnets cannot pull the spring half out)",
+   "ok": true,
+   "value": "{\"-0.6\": 78.53, \"+0.6\": 277.7}"
+  },
+  {
    "name": "side cover is one valid solid",
    "ok": true,
-   "value": "1 solid(s), 0.00 mm3 dropped, 76.0 cm3"
+   "value": "1 solid(s), 0.00 mm3 dropped, 72.5 cm3"
   },
   {
    "name": "side cover has no closed void (one shell)",
@@ -389,14 +445,19 @@
    "value": "home 0.00 mm3"
   },
   {
-   "name": "side cover home: both shanks sit at their slot ends (0.3 mm further up runs into them), the heads hold it on (0.4 mm off A runs into them), the slots hold it in depth (0.5 mm either way runs into them)",
+   "name": "side cover seat (round 7): no designed play at home: 0.1 mm up runs the upper shank into its V, 0.1 mm either way in depth runs both shanks into their slot sides, 0.1 mm off A runs into both heads, 0.1 mm onto A runs both pad lands into the pads; the lower slot's end stays clear of its shank (one stop, not two); the lands touch their pads at home without overlap",
    "ok": true,
-   "value": "{\"stop_mm3\": [1.58, 1.58], \"pull_off_mm3\": [3.8, 3.8], \"depth_mm3\": [4.55, 5.72]}"
+   "value": "{\"up_into_V\": 2.222, \"lower_end_clear_at_0_25\": 0.0, \"depth\": [0.581, 1.111], \"off_A\": [3.019, 3.09], \"onto_A\": [2.383, 2.383], \"lands_at_home\": 0.0}"
   },
   {
-   "name": "side cover catch: the slider and its clip fit; the slider moves freely engaged and pushed 8 mm back; at home its nose sits over the lower head (0.6 mm down the wing runs into it); pushed back it clears the head along the whole slide",
+   "name": "side cover home: the upper shank sits at its slot's V (0.3 mm further up runs into it), the heads hold it on (0.4 mm off A runs into them), the slots hold it in depth (0.5 mm either way runs into them)",
    "ok": true,
-   "value": "in the side cover: 0.00 mm3, nose on the head when pulled down: 2.08 mm3, retracted along the slide: 0.00 mm3"
+   "value": "{\"stop_mm3\": [7.87], \"pull_off_mm3\": [12.08, 12.36], \"depth_mm3\": [8.71, 9.51]}"
+  },
+  {
+   "name": "side cover lock: M3 x 10 button head, head recessed in the bottom end; tight it has 5.9 mm in the 5.7 mm insert (4.0 or more) and its tip stops short of the hole's end; backed out 6.5 mm it is still held by the wing's collar (captive) and rides clear of A along the whole slide; in the side cover only the collar's thread ring touches it",
+   "ok": true,
+   "value": "{\"engage_mm\": 5.9, \"tip_to_hole_end\": 0.6, \"retract_mm\": 6.5, \"captive\": true, \"head_recess_mm\": 0.35, \"screw_in_A_mm3\": 0.0, \"screw_in_part_mm3\": 3.24, \"collar_ring_mm3\": 3.24, \"slide_hits\": {}}"
   },
   {
    "name": "side cover: the dock's pins sit in a closed recess, nothing touches them",
@@ -406,7 +467,7 @@
   {
    "name": "side covers: A used alone is this wide over its strap bars",
    "ok": true,
-   "value": "{\"A_alone_wide\": 280.2, \"cover_cm3\": 76.0}"
+   "value": "{\"A_alone_wide\": 280.2, \"cover_cm3\": 72.5}"
   },
   {
    "name": "wing clear of A when home",
@@ -419,9 +480,9 @@
    "value": "{\"mass_kg\": 5.39, \"com_from_wing_corner_mm\": 70.2, \"base_mm\": 327.8, \"foot_reaction_N\": 11.3, \"hinge_torque_total_Nm\": 1.84, \"hinge_rating_Nm_each\": 1.6, \"hinge_safety\": 1.74, \"tip_margin_back_mm\": 257.6, \"tip_margin_front_mm\": 70.2}"
   },
   {
-   "name": "wing hold (hand statics, bearing only; FEA S5/S8 cover the walls): A and the dish hanging from the wings, the 200 N strap and a 50 N knock on one head stay under the ASA's yield by a factor of 3 or more; no screw to fit, the connector carries nothing",
+   "name": "wing hold (hand statics, bearing only; FEA S5/S8 cover the walls): A and the dish hanging from the wings, the 200 N strap and a 50 N knock on one head stay under the ASA's yield by a factor of 3 or more; one captive M3 lock screw, the connector carries nothing",
    "ok": true,
-   "value": "{\"hang_N_per_shank\": 8.2, \"hang_MPa\": 0.3, \"strap_N_per_shank\": 100.0, \"strap_MPa\": 3.64, \"knock_N_per_head\": 50.0, \"knock_MPa\": 1.83, \"asa_yield_MPa\": 32.0, \"sf\": 8.8}"
+   "value": "{\"hang_N_per_shank\": 8.2, \"hang_MPa\": 0.29, \"strap_N_per_shank\": 100.0, \"strap_MPa\": 3.51, \"knock_N_per_head\": 50.0, \"knock_MPa\": 1.23, \"asa_yield_MPa\": 32.0, \"sf\": 9.1}"
   },
   {
    "name": "A on its own on the kickstand (no wings): usable dish angle, hinges hold with a factor of 1.5 or more, centre of mass 25 mm or more inside both supports",
@@ -441,7 +502,7 @@
   {
    "name": "size",
    "ok": true,
-   "value": "{\"kit_wide\": 400.4, \"kit_tall\": 233.3, \"hang\": 44.6, \"A_back\": 50.83, \"wing_back\": 59.5, \"wing\": {\"wide\": 83.8, \"tall\": 154.0, \"back\": 59.5, \"proud_of_A\": 8.67, \"front\": -10.8, \"kit_wide\": 400.4}, \"A_wide\": 231.6, \"board_mm2\": 21688, \"kit_Wh\": 284, \"tedx\": {\"kit_wide\": 305.8, \"kit_tall\": 179.6, \"hang\": 31.6, \"A_back\": 80.0, \"wing_back\": 56.9, \"kit_Wh\": 230}}"
+   "value": "{\"kit_wide\": 404.4, \"kit_tall\": 233.3, \"hang\": 44.6, \"A_back\": 50.83, \"wing_back\": 59.5, \"wing\": {\"wide\": 85.8, \"tall\": 154.0, \"back\": 59.5, \"proud_of_A\": 8.67, \"front\": -10.8, \"kit_wide\": 404.4}, \"A_wide\": 231.6, \"board_mm2\": 21688, \"kit_Wh\": 284, \"tedx\": {\"kit_wide\": 305.8, \"kit_tall\": 179.6, \"hang\": 31.6, \"A_back\": 80.0, \"wing_back\": 56.9, \"kit_Wh\": 230}}"
   },
   {
    "name": "A base, +x side vs the dish STEP: no interference",
@@ -471,12 +532,12 @@
   {
    "name": "wing, 12 mm low vs the dish STEP: no interference",
    "ok": true,
-   "value": "0.00 mm3, gap 0.99 mm"
+   "value": "0.00 mm3, gap 1.12 mm"
   },
   {
    "name": "wing, half way up vs the dish STEP: no interference",
    "ok": true,
-   "value": "0.00 mm3, gap 0.99 mm"
+   "value": "0.00 mm3, gap 1.12 mm"
   },
   {
    "name": "side cover, home vs the dish STEP: no interference",
@@ -516,7 +577,7 @@
   {
    "name": "print audit: every printed part fits the P1P bed (256 x 256 x 256, 3 mm margin each side)",
    "ok": true,
-   "value": "{\"sizes_mm\": {\"A_base\": [49.8, 233.4, 242.6], \"A_lid\": [2.0, 231.3, 231.6], \"A_gasket\": [0.6, 231.3, 231.6], \"wing_L_base\": [70.3, 83.8, 154.0], \"wing_L_lid\": [1.6, 73.3, 147.6], \"wing_R_base\": [70.3, 83.8, 154.0], \"wing_R_lid\": [1.6, 73.3, 147.6], \"catch\": [3.4, 11.6, 21.9], \"catch_clip\": [2.0, 9.4, 21.5], \"dock_pod\": [12.6, 25.0, 43.6], \"catch_R\": [3.4, 11.6, 21.9], \"catch_clip_R\": [2.0, 9.4, 21.5], \"dock_pod_R\": [12.6, 25.0, 43.6], \"latch_plate\": [4.2, 160.1, 227.0], \"stand\": [10.0, 200.3, 230.4]}, \"too_big\": {}, \"petg_g_solid_upper_bound\": {\"A_base\": 349.0, \"wing_L_base\": 172.0, \"wing_L_lid\": 22.0, \"wing_R_base\": 172.0, \"wing_R_lid\": 22.0, \"catch\": 0.0, \"catch_clip\": 0.0, \"dock_pod\": 6.0, \"catch_R\": 0.0, \"catch_clip_R\": 0.0, \"dock_pod_R\": 6.0, \"latch_plate\": 81.0, \"stand\": 253.0}, \"total_g_upper_bound\": 1083.0}"
+   "value": "{\"sizes_mm\": {\"A_base\": [49.8, 233.4, 249.6], \"A_lid\": [2.0, 231.3, 231.6], \"A_gasket\": [0.6, 231.3, 231.6], \"wing_L_base\": [70.3, 85.8, 154.0], \"wing_L_lid\": [1.6, 75.3, 147.6], \"wing_R_base\": [70.3, 85.8, 154.0], \"wing_R_lid\": [1.6, 75.3, 147.6], \"dock_pod\": [12.6, 25.0, 43.6], \"dock_pod_R\": [12.6, 25.0, 43.6], \"latch_plate\": [4.2, 160.1, 227.0], \"stand\": [10.0, 200.3, 230.4]}, \"too_big\": {}, \"petg_g_solid_upper_bound\": {\"A_base\": 362.0, \"wing_L_base\": 202.0, \"wing_L_lid\": 22.0, \"wing_R_base\": 202.0, \"wing_R_lid\": 22.0, \"dock_pod\": 7.0, \"dock_pod_R\": 7.0, \"latch_plate\": 81.0, \"stand\": 253.0}, \"total_g_upper_bound\": 1158.0}"
   }
  ],
  "board_v19": {
@@ -536,6 +597,48 @@
     "length": 18.0,
     "floor_solid_fraction_under_insert": 1.0,
     "asa_within_3mm_of_board": 0.0
+   }
+  ],
+  "standoff_turn": [
+   {
+    "id": "S20",
+    "plastic_hit_turned_mm3": 0.0,
+    "tool_hit_mm3": 0.0
+   },
+   {
+    "id": "S13",
+    "plastic_hit_turned_mm3": 0.0,
+    "tool_hit_mm3": 0.0
+   }
+  ],
+  "panel_nuts": [
+   {
+    "port": "mc4neg",
+    "af": 17.0,
+    "fit_hit_mm3": 0.0,
+    "turned_hit_mm3": 6.19,
+    "lip_h": 2.0
+   },
+   {
+    "port": "mc4pos",
+    "af": 17.0,
+    "fit_hit_mm3": 0.0,
+    "turned_hit_mm3": 6.19,
+    "lip_h": 2.0
+   },
+   {
+    "port": "m8",
+    "af": 20.6,
+    "fit_hit_mm3": 0.0,
+    "turned_hit_mm3": 5.54,
+    "lip_h": 2.0
+   },
+   {
+    "port": "button",
+    "af": 14.0,
+    "fit_hit_mm3": 0.0,
+    "turned_hit_mm3": 1.66,
+    "lip_h": 0.9
    }
   ],
   "ports_fitted_after_board": [

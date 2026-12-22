@@ -1,5 +1,5 @@
 """Print audit of the Dome v2 kit (variant V): the critic's P tests and G5 (v2/CRITIC.md).
-Run: .venv/bin/python v2/scripts/kit_print_audit.py [part ...] [--no-slice]
+Run: .venv/bin/python v2/scripts/kit_print_audit.py [part ...] [--no-slice] [--stl-only]
 For each printed part: turns it to its print orientation, writes v2/out/print_kitV/<part>.stl, measures bed fit, overhangs, floating slabs
 and parallel-wall thickness on the mesh, then slices it once with OrcaSlicer (generic PETG presets of the TEDx build: the fit prototype's
 material; no ASA profile has been tuned on this printer). Writes v2/state/print_audit.json. Nothing is printed by this script."""
@@ -18,24 +18,27 @@ V2 = ROOT / "v2"
 sys.path.insert(0, str(ROOT / "scripts"))
 import tedx_print_audit as TA  # noqa: E402  (mesh_stats, slice_part, presets)
 
-K = V2 / "out" / "step" / "kitV"
-STL = V2 / "out" / "print_kitV"
+import os as _os
+KIT = _os.environ.get("DOME_KIT", "kitV")      # DOME_KIT=kitF for the flat kit
+K = V2 / "out" / "step" / KIT
+STL = V2 / "out" / f"print_{KIT}"
 STL.mkdir(parents=True, exist_ok=True)
-TA.OUT = V2 / "out" / "slice_kitV"
+TA.OUT = V2 / "out" / f"slice_{KIT}"
 # part: (flip so the dish side is on the bed, preset, how it lies, supports expected)
 PARTS = {
     "A_base": (True, "petg_shell", "dish side down", "under the dish-shaped underside, the rails and nose blocks and the two dock lugs; inside, the bosses stand on 45 degree gussets; the shoulder-screw pads stand on 45 degree gussets"),
-    "wing_L_base": (True, "petg_shell_smooth", "dish side down", "under the dish-shaped underside, the open dock pocket and the 27 mm bridge under the strap bar; the keyholes, head pockets and catch channel bridge 4 to 15 mm, their recess roofs are 45 degrees"),
+    "wing_L_base": (True, "petg_shell_smooth", "dish side down", "under the dish-shaped underside, the open dock pocket and the 27 mm bridge under the strap bar; the keyholes, head pockets and the lock lug's channel bridge 4 to 15 mm, their recess roofs are 45 degrees"),
     "wing_R_base": (True, "petg_shell_smooth", "dish side down", "as the left wing"),
     "wing_L_lid": (False, "petg_plain", "back face down", "none"),
     "wing_R_lid": (False, "petg_plain", "back face down", "none"),
     "stand": (True, "petg_plain", "lid-side face down, logo up (back face down would leave the plate 4 mm in the air on its hinge heads)", "none"),
     "latch_plate": (False, "petg_plain_top", "A-side face down, latch teeth up", "none"),
+    "adapter": (False, "petg_shell", "flat kit only: A-side face down (the flat face), pockets and rails up", "in the two grooves under the rails, from the bed, open to the side"),
     "cover_L": (True, "petg_shell", "dish side down, as the wing", "under the dish-shaped underside and the strap bar; keyholes as the wing"),
     "cover_R": (True, "petg_shell", "dish side down, as the wing", "as the left cover"),
-    "catch": ("side", "petg_plain", "on its side, profile flat", "none"),
-    "catch_clip": ("flat_y", "petg_plain", "flat", "none"),
-    "dock_pod": ("side-", "petg_shell", "flange face (the face against A) down", "under its outer wall, inside the open potting cavity (easy to reach)"),
+    "dock_pod": ("side-", "petg_shell", "flange face (the face against A) down", "an 11 mm bridge over the potting chamber; none"),
+    "A_lid": (True, "asa_plain", "inside face down (it is flat), the side ribs, hinge band and tether lugs up", "none"),
+    "dock_pod_R": ("side", "petg_shell", "flange face (the face against A) down; the mirror of dock_pod, not interchangeable", "as dock_pod"),
 }
 
 
@@ -176,6 +179,9 @@ def main(argv):
     for n in names:
         flip, preset, lie, sup = PARTS[n]
         p, made = to_stl(n, flip)
+        if "--stl-only" in argv:                                    # refine rounds: export only (the mesh audit needs more RAM than this Mac has with the A base)
+            print(n, p, "faces re-made:", len(made), flush=True)
+            continue
         m = trimesh.load_mesh(p)
         st = TA.mesh_stats(m)
         st.update(mesh_faces_remade=made, orientation=lie, supports_expected=sup, preset=preset, thin=thin_walls(m))

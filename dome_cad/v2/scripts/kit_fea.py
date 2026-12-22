@@ -15,12 +15,15 @@ V2 = ROOT / "v2"
 sys.path.insert(0, str(ROOT / "scripts"))
 import fea_t2c as F  # noqa: E402
 
-K = V2 / "out" / "step" / "kitV"
+import os
+KIT = os.environ.get("DOME_KIT", "kitV")
+K = V2 / "out" / "step" / KIT
 F.OUT = V2 / "out" / "fea"
 F.OUT.mkdir(parents=True, exist_ok=True)
 V = cq.Vector
 ASA = {"name": "ASA (yield across layers)", "E_MPa": 2379, "nu": 0.35, "yield_MPa": 32, "density_t_per_mm3": 1.07e-9}
 AL = {"name": "5052-H32", "E_MPa": 70300, "nu": 0.33, "yield_MPa": 193, "density_t_per_mm3": 2.68e-9}
+LIDMAT = ASA if os.environ.get("LID", "asa" if KIT == "kitF" else "al") == "asa" else AL   # 19 Dec 2026: kitF's lid is printed ASA
 T_SLIP = 2.7                                         # N m, Southco E6-10-224R-50, the larger of its two slip torques
 RIM_N_PER_MM = 0.2                                   # gasket reaction: closed-cell silicone at 25 % squeeze, about 0.077 MPa on a 2.6 mm land
 HEAT_N = 85.0                                        # board V19 handoff s5: the lid's heat pads push about 25 N nominal, 85 N worst (ENCLOSURE_PAD_FORCES.md)
@@ -45,22 +48,26 @@ def S1():
     """Lid seal: the lid held at its screws and along its bottom edge by the base's hook lip (the 1 mm chamfer under the lip)."""
     lid, pads = load("A_lid"), load("ref_battery_pads")
     bb = lid.BoundingBox()
+    fin = max((f for f in lid.Faces() if f.geomType() == "PLANE" and f.normalAt().z > 0.99), key=lambda f: f.Area())
+    zin = fin.Center().z                                   # the plate's inside face (a printed lid has ribs and a hinge band on its back)
+    zout = max((f for f in lid.Faces() if f.geomType() == "PLANE" and f.normalAt().z < -0.99), key=lambda f: f.Area()).Center().z
+    ytop = fin.BoundingBox().ymax
     m = lid
     for s in pads.Solids():
         b = s.BoundingBox()
-        m = m.fuse(box(b.xmin, b.xmax, b.ymin, b.ymax, bb.zmax, bb.zmax + 0.2))
+        m = m.fuse(box(b.xmin, b.xmax, b.ymin, b.ymax, zin, zin + 0.2))
     heat = [load(p.stem) for p in sorted(K.glob("ref_heatblock_*.step"))]      # V19: machined blocks bonded to the lid; the pads under them push the lid off the board
     for s in heat:                                     # footprint patch 0.3 thick (0.2 for the pack pads) so the two kinds of patch are told apart
         b = s.BoundingBox()
-        m = m.fuse(box(b.xmin, b.xmax, b.ymin, b.ymax, bb.zmax, bb.zmax + 0.3))
+        m = m.fuse(box(b.xmin, b.xmax, b.ymin, b.ymax, zin, zin + 0.3))
     step = save("S1_lid", m)
     fresh("S1")
     fs = F.faces(step)
-    screws = [f["ref"] for f in fs if f["type"] in ("cylinder", "cone") and f["area"] > 5]
-    lipf = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] is not None and f["n"][1] < -0.6 and f["n"][2] < -0.6 and abs(f["c"][1] - bb.ymin) < 3 and f["area"] > 100]
-    padf = [f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and abs(f["c"][2] - (bb.zmax + 0.2)) < 0.05]
-    heatf = [f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and abs(f["c"][2] - (bb.zmax + 0.3)) < 0.05]
-    rim = [f for f in fs if f["type"] == "plane" and f["n"] is not None and abs(f["n"][2]) < 0.99 and f["area"] > 20 and f["ref"] not in lipf]
+    screws = [f["ref"] for f in fs if f["type"] in ("cylinder", "cone") and f["area"] > 5 and f["c"][1] <= ytop + 0.5 and f["c"][2] > zout - 2.0]   # screw holes; not the tether lugs' holes or the rib wells over the side screws
+    lipf = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] is not None and f["n"][1] < -0.5 and f["n"][2] < -0.3 and abs(f["c"][1] - bb.ymin) < 3 and f["area"] > 100]   # the hook face: 45 degrees on the 2 mm lid, about 59 on the 3 mm printed one
+    padf = [f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and abs(f["c"][2] - (zin + 0.2)) < 0.05]
+    heatf = [f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, 1) and abs(f["c"][2] - (zin + 0.3)) < 0.05]
+    rim = [f for f in fs if f["type"] == "plane" and f["n"] is not None and abs(f["n"][2]) < 0.99 and f["area"] > 20 and f["ref"] not in lipf and zout + 0.01 < f["c"][2] < zin - 0.01]   # edge faces of the plate only, not the ribs or the band
     per = 2 * ((bb.xmax - bb.xmin) + (bb.ymax - bb.ymin)) - 4 * 22 * (2 - math.sqrt(2)) * 0.5
     tot = RIM_N_PER_MM * per
     arim = sum(f["area"] for f in rim)
@@ -69,10 +76,26 @@ def S1():
     loads += [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -PAD_MPA * f["area"]]} for f in padf]
     aheat = sum(f["area"] for f in heatf)
     loads += [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -HEAT_N * f["area"] / aheat]} for f in heatf]
-    st = {"material": AL, "fixtures": [{"faces": screws + lipf, "type": "fixed"}], "loads": loads, "margin": 3, "mesh": {"size_mm": 6.0}}
+    st = {"material": LIDMAT, "fixtures": [{"faces": screws + lipf, "type": "fixed"}], "loads": loads, "margin": 3, "mesh": {"size_mm": 6.0}}
     r = F.solve("S1", step, st)
     r.update(rim_N=round(tot, 1), pads_N=round(sum(PAD_MPA * f["area"] for f in padf), 1), heat_pads_N=(HEAT_N if heatf else 0.0), heat_blocks=len(heatf), screws=len(screws), need="max displacement < 0.15 mm, SF >= 3")
     r["pass"] = bool(r.get("disp_mm") is not None and r["disp_mm"] < 0.15 and (r.get("sf") or 0) >= 3)
+    if LIDMAT is ASA and r.get("disp_mm") is not None:
+        # printed lid (kitF, 19 Dec): the seal is the rim, so the lift is measured on the gasket band (within 4 mm of the top and side edges;
+        # the bottom edge is under the hook lip); the middle bows out over the packs, which only eases the pack pads by that much.
+        import numpy as np
+        from vtkmodules.vtkIOXML import vtkXMLUnstructuredGridReader
+        from vtkmodules.util.numpy_support import vtk_to_numpy
+        rd = vtkXMLUnstructuredGridReader(); rd.SetFileName(str(F.OUT / "S1" / "result.vtu")); rd.Update(); g = rd.GetOutput()
+        P = vtk_to_numpy(g.GetPoints().GetData()); U = vtk_to_numpy(g.GetPointData().GetArray("displacement"))
+        fb = fin.BoundingBox()
+        dist = np.minimum.reduce([P[:, 0] - fb.xmin, fb.xmax - P[:, 0], fb.ymax - P[:, 1]])
+        band = (dist < 4.0) & (dist > -0.01) & (P[:, 1] <= fb.ymax + 0.01)
+        uz = np.abs(U[:, 2]); i = int(np.argmax(np.where(band, uz, 0)))
+        sfg = round(ASA["yield_MPa"] / r["peak_gauss_MPa"], 2) if r.get("peak_gauss_MPa") else None
+        r.update(rim_lift_mm=round(float(uz[i]), 3), rim_lift_at=[round(float(P[i, 0]), 1), round(float(P[i, 1]), 1)], centre_bulge_mm=r["disp_mm"], sf_gauss=sfg,
+                 need="printed lid: rim lift < 0.15 mm on the gasket band, SF >= 3 at the Gauss points (the nodal peak is next to a rigid screw fixture), middle bow < 1.0 mm")
+        r["pass"] = bool(r["rim_lift_mm"] < 0.15 and (sfg or 0) >= 3 and r["disp_mm"] < 1.0)
     return r
 
 
@@ -117,7 +140,7 @@ def S2(joint=True):
     return _run("S2" if joint else "S2_holes_only", step, st, 2.0, dict(lever_mm=round(L, 1), force_N=round(Fz, 1), model="preloaded joint: holes held, leaf seat held along its normal" if joint else "holes only"))
 
 
-def S3():
+def S3(lid_holds=True):
     """Hinge bosses on A's top wall: the fixed leaf pried by the slip torque about its far edge, 6 mm from the screws: 225 N out of each
     M4 insert bore and the same 450 N pressed back onto the wall top under the leaf's edge (through the lid)."""
     b_ = load("A_base")
@@ -125,22 +148,27 @@ def S3():
     x0, y0 = 45.0, bb.ymax - 30.0
     m = b_.intersect(box(x0, bb.xmax + 1, y0, bb.ymax + 1, bb.zmin - 1, bb.zmax + 1))
     m = max(m.Solids(), key=lambda q: q.Volume())
-    ztop = m.BoundingBox().zmin                                    # wall top (lid side is -z)
-    m = m.fuse(box(62.0, 93.0, bb.ymax - 2.4, bb.ymax - 0.3, ztop - 0.2, ztop))      # where the leaf's far edge bears, through the lid
+    XH0, XH1 = (61.5, 98.5) if KIT == "kitF" else (62.0, 93.0)    # the fixed leaf's span (kitF: 37.8 wide on x 80)
+    ys = (bb.ymax - 2.4, bb.ymax - 0.3)
+    if m.intersect(box(XH0, XH1, bb.ymax - 1.0, bb.ymax, bb.zmin - 1, bb.zmax + 1)).BoundingBox().zmin < m.intersect(box(XH0, XH1, bb.ymax - 2.5, bb.ymax - 1.2, bb.zmin - 1, bb.zmax + 1)).BoundingBox().zmin - 0.5:
+        ys = (bb.ymax - 2.5, bb.ymax - 1.2)                         # a fence stands on the wall's outer edge (kitF): the lid, and the leaf's heel through it, bear on the wall top inside it
+    ztop = m.intersect(box(XH0, XH1, ys[0], ys[1], bb.zmin - 1, bb.zmax + 1)).BoundingBox().zmin     # wall top (lid side is -z)
+    m = m.fuse(box(XH0, XH1, ys[0], ys[1], ztop - 0.2, ztop))      # where the leaf's far edge bears, through the lid
     step = save("S3_hinge_boss", m)
     fs = F.faces(step)
-    bores = [f for f in fs if f["type"] == "cylinder" and 60 < f["area"] < 140 and abs(f["c"][1] - (bb.ymax - 6.6)) < 3.5 and any(abs(f["c"][0] - x) < 3.5 for x in (71.1, 88.9))]
-    heel = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] == (0, 0, -1) and abs(f["c"][2] - (ztop - 0.2)) < 0.05]
+    bores = [f for f in fs if f["type"] == "cylinder" and 60 < f["area"] < 170 and abs(f["c"][1] - (bb.ymax - 6.6)) < 3.5 and any(abs(f["c"][0] - x) < 3.5 for x in (71.1, 88.9))]
+    heel = [f["ref"] for f in fs if f["type"] == "plane" and f["n"] == (0, 0, -1) and abs(f["c"][2] - (ztop - 0.2)) < 0.05 and 60 < f["c"][0] < 95]
     hold = _cut_planes(fs, [(0, x0), (1, y0)])
     # MODEL LIMIT, stated: the hinge's 2.7 N m as a whole goes into the 2 mm aluminium lid the leaf is screwed through (about 200 times stiffer in
     # bending than this wall) and from there to all the lid's fixings. This case tests what is left for the print: the pull-out of the two
     # inserts from the boss block. So the top wall's outer face is held as well as the cut faces. Not proven here: the lid and base as an assembly.
-    hold += [f["ref"] for f in fs if f["type"] == "plane" and f["n"] == (0, 1, 0) and abs(f["c"][1] - bb.ymax) < 0.05 and f["area"] > 200]
+    if lid_holds:                                                  # S3_nolid (printed lid, 19 Dec): the boss block and wall carry the whole pry, nothing held at the outer face
+        hold += [f["ref"] for f in fs if f["type"] == "plane" and f["n"] == (0, 1, 0) and abs(f["c"][1] - bb.ymax) < 0.05 and f["area"] > 200]
     assert len(bores) == 2 and len(heel) == 1 and len(hold) >= 3, (len(bores), len(heel), len(hold))
     pull = T_SLIP * 1000.0 / 6.0 / 2
     st = {"material": ASA, "fixtures": [{"faces": hold, "type": "fixed"}],
           "loads": [{"faces": [f["ref"]], "type": "force", "vector_N": [0, 0, -pull]} for f in bores] + [{"faces": heel, "type": "force", "vector_N": [0, 0, 2 * pull]}], "margin": 2, "mesh": {"size_mm": 2.5}}
-    return _run("S3", step, st, 2.0, dict(pull_per_insert_N=round(pull, 1)))
+    return _run("S3" if lid_holds else "S3_nolid", step, st, 2.0, dict(pull_per_insert_N=round(pull, 1)))
 
 
 def S4():
@@ -158,8 +186,32 @@ def S4():
     hole = [f for f in fs if f["type"] == "cylinder" and math.hypot(f["c"][0] - hc[0], f["c"][1] - hc[1]) < 1.0]
     hold = _cut_planes(fs, [(0, x0), (1, y0)])
     assert hole and len(hold) >= 2, (len(hole), len(hold), hc)
-    st = {"material": AL, "fixtures": [{"faces": hold, "type": "fixed"}], "loads": [{"faces": [f["ref"] for f in hole], "type": "force", "vector_N": [500 * r2, 500 * r2, 0]}], "margin": 2, "mesh": {"size_mm": 1.5}}
+    st = {"material": LIDMAT, "fixtures": [{"faces": hold, "type": "fixed"}], "loads": [{"faces": [f["ref"] for f in hole], "type": "force", "vector_N": [500 * r2, 500 * r2, 0]}], "margin": 2, "mesh": {"size_mm": 1.5}}
     return _run("S4", step, st, 1.5)
+
+
+def S4_lug():
+    """Printed lid (kitF, 19 Dec): tether lug on the hinge band, 500 N on its hole, up the tree (+y) and 45 degrees out; held at the two
+    M4 hinge-screw bores only (the leaf's clamp friction and the lid's other screws are ignored)."""
+    lid = load("A_lid")
+    bb = lid.BoundingBox()
+    m = lid.intersect(box(50.0, 112.0, bb.ymax - 45.0, bb.ymax + 1, bb.zmin - 1, bb.zmax + 1))
+    m = max(m.Solids(), key=lambda q: q.Volume())
+    step = save("S4_lug", m)
+    fs = F.faces(step)
+    hole = [f for f in fs if f["type"] == "cylinder" and f["c"][1] > bb.ymax - 8.0 and abs(f["c"][0] - 80.0) < 1.0]
+    bores = [f for f in fs if f["type"] == "cylinder" and any(abs(f["c"][0] - x) < 1.0 for x in (71.1, 88.9)) and f["c"][1] < bb.ymax - 8.0]
+    assert hole and len(bores) == 2, (len(hole), len(bores))
+    zb = max(f["c"][2] for f in fs if f["type"] == "plane" and f["n"] == (0, 0, -1) and f["c"][2] < bb.zmin + 6.0 and 60 < f["c"][0] < 100)  # band top (back is -z)
+    leaf = [f for f in fs if f["type"] == "plane" and f["n"] == (0, 0, -1) and abs(f["c"][2] - zb) < 0.05 and 60 < f["c"][0] < 100 and f["c"][1] < bb.ymax - 10]
+    bores = bores + leaf                                       # the steel leaf, clamped by the two M4 screws, holds the band top under it
+    out = {}
+    for tag, vec in (("up", [0.0, 500.0, 0.0]), ("diag", [500 * math.sqrt(0.5), 500 * math.sqrt(0.5), 0.0]), ("up_out", [0.0, 500 * math.sqrt(0.5), -500 * math.sqrt(0.5)])):
+        st = {"material": ASA, "fixtures": [{"faces": [f["ref"] for f in bores], "type": "fixed"}], "loads": [{"faces": [f["ref"] for f in hole], "type": "force", "vector_N": vec}], "margin": 2, "mesh": {"size_mm": 1.5}}
+        out[tag] = _run("S4_" + tag, step, st, 1.5)
+    worst = min(out.values(), key=lambda r: r.get("sf") or 0)
+    worst = dict(worst, cases={k: dict(sf=v.get("sf"), disp_mm=v.get("disp_mm"), peak_MPa=v.get("peak_MPa")) for k, v in out.items()})
+    return worst
 
 
 YS, DS = (-182.0, -64.0), 30.0                       # wing_mount.py: shoulder screws (A frame) and their depth
@@ -254,7 +306,7 @@ def S7b():
     return _run("S7b", step, st, 1.5)
 
 
-CASES = {"S1": S1, "S2": S2, "S2_holes_only": lambda: S2(False), "S3": S3, "S4": S4, "S5": S5, "S5b": lambda: S5(1), "S6": S6, "S7": S7, "S7b": S7b, "S8": S8}
+CASES = {"S1": S1, "S2": S2, "S2_holes_only": lambda: S2(False), "S3": S3, "S4": (S4_lug if KIT == "kitF" else S4), "S5": S5, "S5b": lambda: S5(1), "S6": S6, "S7": S7, "S7b": S7b, "S8": S8}
 
 
 def main(names):

@@ -1,0 +1,54 @@
+{
+ "parts": {
+  "cover": {
+   "material": {
+    "name": "ASA PolyLite (yield across layers)",
+    "E_MPa": 2379,
+    "nu": 0.35,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.07e-09
+   }
+  },
+  "bar": {
+   "material": {
+    "name": "ASA PolyLite (yield across layers)",
+    "E_MPa": 2379,
+    "nu": 0.35,
+    "yield_MPa": 32,
+    "density_t_per_mm3": 1.07e-09
+   }
+  }
+ },
+ "fixtures": [
+  {
+   "faces": [
+    "bar/face 33",
+    "bar/face 34",
+    "bar/face 6",
+    "bar/face 31",
+    "cover/face 30",
+    "cover/face 39",
+    "cover/face 31",
+    "cover/face 40",
+    "cover/face 38"
+   ],
+   "type": "fixed"
+  }
+ ],
+ "loads": [
+  {
+   "faces": [
+    "cover/face 41"
+   ],
+   "type": "pressure",
+   "pressure_MPa": 0.58
+  }
+ ],
+ "checks": [
+  {
+   "kind": "displacement",
+   "limit_mm": 0.3
+  }
+ ],
+ "margin": 2
+}

@@ -1,0 +1,2277 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Dome TEDx build guide</title><style>
+@page { size: Letter; margin: 14mm 13mm 15mm; }
+body { font: 10.3pt/1.42 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b1d21; }
+h1 { font-size: 21pt; margin: 0 0 3mm; page-break-before: always; border-bottom: 2.5px solid #1b1d21; padding-bottom: 2mm; }
+h1:first-of-type { page-break-before: avoid; font-size: 24pt; }
+h2 { font-size: 14pt; margin: 7mm 0 2mm; color: #12305c; border-bottom: 1.2px solid #b9c3d3; padding-bottom: 1mm; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; } ul, ol { padding-left: 6mm; margin: 1.5mm 0; } li { margin: 0.8mm 0; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 9.2pt; }
+tr { page-break-inside: avoid; } thead { display: table-header-group; }
+th { text-align: left; background: #e9edf4; padding: 1.3mm 1.6mm; border-bottom: 1.2px solid #8d9ab0; }
+td { padding: 1.2mm 1.6mm; border-bottom: 0.6px solid #d5dae2; vertical-align: top; }
+td.box { font-size: 13pt; width: 6mm; line-height: 1; } li.tick { list-style: none; margin-left: -5mm; }
+td.get { color: #b3261e; } td.chk { color: #a15c00; }
+code { font: 8.8pt Menlo, monospace; background: #f0f2f5; padding: 0 1mm; border-radius: 2px; }
+pre { background: #f0f2f5; padding: 2mm 3mm; border-radius: 3px; page-break-inside: avoid; } pre code { background: none; padding: 0; }
+figure { margin: 3mm 0 4mm; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; max-height: 96mm; border: 0.6px solid #c9ced6; border-radius: 3px; }
+figcaption { font-size: 8.6pt; color: #5b6472; margin-top: 1mm; }
+p.need { background: #eef3fb; border-left: 3px solid #12305c; padding: 1.5mm 2.5mm; margin: 2mm 0; }
+p.chkh { margin: 3mm 0 0; color: #1d6b34; font-size: 11pt; } p.chkh + ul { background: #eef7f0; border-left: 3px solid #1d6b34; padding: 1.5mm 2.5mm 1.5mm 8mm; margin-top: 1mm; }
+p.wrong { background: #fdf3ec; border-left: 3px solid #a15c00; padding: 1.5mm 2.5mm; margin: 2mm 0; }
+h1.phase { background: #12305c; color: #fff; padding: 4mm 4mm 3mm; border: 0; border-radius: 2px; }
+h2 { page-break-before: auto; } li { page-break-inside: avoid; }
+hr { display: none; } a { color: #1b4fa0; text-decoration: none; }
+</style></head><body><h1>Dome TEDx kit: build guide</h1>
+<p><strong>A</strong> (the centre box) latches to the back of a Starlink Mini. Two <strong>wings</strong> slide on beside it, one battery each. A <strong>kickstand plate</strong> folds out of the back of A.</p>
+<figure><img src="reports/tedx/guide/g00_kit.jpg" alt="The finished kit on the back of the Mini"><figcaption>The finished kit on the back of the Mini</figcaption></figure>
+<h2>The plan on one page</h2>
+<p>The batteries arrive last. So you build and test the whole kit <strong>without them</strong>, on the bench supply. When they arrive they only have to be checked, joined and switched on.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What you do</th>
+<th>Time</th>
+<th>Batteries needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Build it</strong></td>
+<td>Steps 0 to 12: inserts, glue, ports, Pi, wiring, wings, stand</td>
+<td>about 8 hours over 2 days</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>2. Prove it works</strong></td>
+<td>Step 13: every wire and function tested on the bench supply</td>
+<td>about 2 hours</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>3. Battery day</strong></td>
+<td>Step 14: check each pack, join it, switch on</td>
+<td>about 45 minutes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h3>Three rules</h3>
+<ol>
+<li>Do the steps in order. Each one ends with a <strong>Check</strong>. Tick every box before you go on.</li>
+<li><strong>All fuses stay out</strong> until a step tells you to fit one.</li>
+<li>If a check fails and the fix under it does not work, stop and tell Claude what you see.</li>
+</ol>
+<h3>Words used</h3>
+<ul>
+<li><em>Up the dish</em>: toward the dish's top edge, where the Starlink plugs are.</li>
+<li><em>Back</em>: the side facing away from the dish. You work from the back, with the lids off.</li>
+<li><em>Board side</em> of a battery: the end with the small green circuit board under the wrap, where the leads come out.</li>
+<li><em>+BUS</em> and <em>-BUS</em>: the two groups of orange lever connectors that every red wire and every black wire meets at.</li>
+</ul>
+<p>The pictures are views of the CAD with labels, not photos. In the top-down pictures you are looking at the back of the kit, with the dish's top edge at the top of the picture.</p>
+<figure><img src="reports/tedx/guide/e01_exploded.jpg" alt="All the parts, pulled apart"><figcaption>All the parts, pulled apart</figcaption></figure>
+<p>The parts list, print settings and wire lengths are in the <strong>Reference</strong> section at the back.</p>
+<h1 class="phase">Phase 1. Build it (no batteries needed)</h1>
+<h2>Step 0. Five quick checks on parts you have (20 minutes)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Pass</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Stack the Pi 5 on the NVMe Base with the Witty Pi on top, on their own standoffs. Measure from the underside of the NVMe Base board to the top of the Witty Pi</td>
+<td>42.5 mm or less with the NVMe Base <strong>Duo</strong> and its 12 mm standoffs (up to 43.5 is fine)</td>
+<td>Tell Claude the number</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Measure the Relay 3 Click: board plus the blue relays</td>
+<td>17 mm or less</td>
+<td>Tell Claude the number</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Plug the Starlink DC cable into the Mini</td>
+<td>Seats firmly, no wobble</td>
+<td>It is a 2.1 mm plug: swap it for a 5.5 × 2.5 cable</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Find the four <strong>long bolts</strong> in the NVMe Base kit. Measure a head</td>
+<td>5.2 mm across or less, 2.6 mm tall or less</td>
+<td>Tell Claude the sizes</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Screw a heat-set tip onto your cold soldering iron</td>
+<td>It fits</td>
+<td>Get tips that fit your iron</td>
+</tr>
+</tbody>
+</table>
+<h2>Step 1. Clean up the prints (45 minutes)</h2>
+<figure><img src="reports/tedx/guide/g01_printed_parts.jpg" alt="The printed parts, spread apart"><figcaption>The printed parts, spread apart</figcaption></figure>
+<p>From left to right: right wing (base, lid), A (base with the adapter under it, lid in front, the kickstand plate in front of that), left wing (base, lid). The blue part is the release key.</p>
+<p class="need"><strong>You need:</strong> needle-nose pliers, craft knife, calipers, isopropyl alcohol and a wipe.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>Pull the supports off the three bases. Grip each trunk with the pliers and rock it off.</li>
+<li>Pick the last bits out of the Powerpole windows, the port holes, the wing's slot and <strong>the battery pockets of both wings</strong>. Run a fingertip over each pocket floor: it must be smooth.</li>
+<li>If a part has a brim, run the knife flat along the bottom edge.</li>
+<li>Wipe every part with isopropyl alcohol.</li>
+<li>Measure the battery pockets with the calipers, at the top rim:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Measure</th>
+<th>Should be</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A base, each battery pocket</td>
+<td>width, beside the Pi</td>
+<td>40.4 mm</td>
+</tr>
+<tr>
+<td>A base, each battery pocket</td>
+<td>length</td>
+<td>114.2 mm</td>
+</tr>
+<tr>
+<td>Each wing base</td>
+<td>pocket width</td>
+<td>73.4 mm</td>
+</tr>
+</tbody>
+</table>
+<ol start="6">
+<li>If you printed the gauge (<code>00g_pack_gauge</code>): stand it in each of A's pockets (72.5 tall, the end with two holes up the dish) and lay it flat in each wing. Put the lid on each time.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Every part sits flat on the table without rocking.</li>
+<li class="tick">☐ The adapter's two latch arms flex and spring back. The key's two tines slide in the adapter's channels.</li>
+<li class="tick">☐ No pocket is more than 0.3 mm smaller than the table.</li>
+<li class="tick">☐ Gauge (if printed): drops to the floor with a light push, and each lid sits flat on top of it.</li>
+</ul>
+<p class="wrong"><strong>If it goes wrong:</strong> a pocket is small or the gauge binds. Tell Claude the number now, while there is still time to fix one part.</p>
+<h2>Step 2. Heat-set inserts (1 hour, including practice)</h2>
+<p>An insert is a small brass nut with ridges on the outside. You melt it into a printed hole with the soldering iron. The plastic sets round the ridges, and you then have a metal thread that a screw can go in and out of many times.</p>
+<figure><img src="reports/tedx/guide/d05_insert.svg" alt="The four moves"><figcaption>The four moves</figcaption></figure>
+<p class="need"><strong>You need:</strong> soldering iron, the three insert tips (M2.5, M3, M4), all the inserts, pliers or tweezers, the calipers (their steel jaw is your cold flat metal), one M3 screw, one M4 screw, one M2.5 screw, the craft knife.</p>
+<h3>2a. Set up</h3>
+<ol>
+<li>Screw the <strong>M3 tip</strong> onto the iron while it is <strong>cold</strong>.</li>
+<li>Set the iron to <strong>230 °C</strong>. Wait until it gets there.</li>
+<li>Work at a table with a window open. Put the part down so the hole points <strong>straight up</strong> and the part cannot slide.</li>
+<li>Lay out the inserts, the tweezers and the calipers within reach of your free hand.</li>
+<li>The tip and the insert stay hot for a minute. Never touch either with your fingers. Move inserts with the tweezers.</li>
+</ol>
+<h3>2b. The move</h3>
+<ol>
+<li>Stand the insert on the hole with the tweezers, <strong>narrow end down</strong>. It sits in the hole's mouth by itself.</li>
+<li>Lower the iron's tip into the insert. Hold the iron <strong>upright</strong>, like a pen pointing at the floor.</li>
+<li>Count <strong>3 seconds</strong> without pushing. The plastic starts to soften.</li>
+<li>Now let the <strong>weight of the iron</strong> sink it. Add only a light touch. It takes about 5 seconds. Look from the side as it goes, to keep the iron upright.</li>
+<li><strong>Stop when the top of the brass is level with the plastic.</strong> Lift the iron straight up and out.</li>
+<li>At once, press the flat of the caliper jaw on top of the insert and hold for <strong>5 seconds</strong>. This sets it level and square.</li>
+<li>Leave it alone for 1 minute.</li>
+</ol>
+<h3>2c. Practise first</h3>
+<p>Do not start on the real parts. Practise on the <strong>two scrap wing bases</strong> (the ones with the rough undersides). Each has two real M3 holes, in the two bosses on its outer side. If you printed coupons <code>00b</code> and <code>00d</code>, they each have one more.</p>
+<p>Count your M3 inserts first: the real parts need <strong>10</strong>. Practise only with the spares.</p>
+<ul>
+<li class="tick">☐ Three practice inserts in a row came out level, upright, and took a screw by hand.</li>
+</ul>
+<h3>2d. The real parts</h3>
+<p>Put a tick on the part with a marker after each insert, so you never miss one.</p>
+<figure><img src="reports/tedx/guide/g02_inserts_A.jpg" alt="Inserts in the A base"><figcaption>Inserts in the A base</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Part</th>
+<th>Tip</th>
+<th>Insert</th>
+<th>How many</th>
+<th>Which holes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Right wing base</td>
+<td>M3</td>
+<td>M3 × 5.7</td>
+<td>2</td>
+<td>The two round bosses on the outer side, at the rim</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Left wing base</td>
+<td>M3</td>
+<td>M3 × 5.7</td>
+<td>2</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A base</td>
+<td>M3</td>
+<td>M3 × 5.7</td>
+<td>4</td>
+<td>The four lid bosses: two at the top wall, two at the bottom wall</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A base</td>
+<td>M3</td>
+<td>M3 × 5.7</td>
+<td>2</td>
+<td>One in the top of each ear's finger (the block that sticks out sideways from each ear)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>A base</td>
+<td><strong>M2.5</strong></td>
+<td>M2.5 × 4</td>
+<td>2</td>
+<td>The two <strong>narrow</strong> Pi posts only</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Kickstand plate</td>
+<td><strong>M4</strong></td>
+<td>M4 × 8.1</td>
+<td>4</td>
+<td>Two in each hinge head, from the flat side that faces the hinge</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every hole that gets an insert is in this table. Any other hole stays empty.</strong> Two places look like insert holes and are not:</p>
+<ul>
+<li><strong>The two wide Pi posts.</strong> Their holes are pockets for bolt heads.</li>
+<li><strong>The two holes in the raised pad on top of each ear.</strong> They are not used at all (step 3).</li>
+</ul>
+<p>To change tips: switch the iron off, wait until it is cold, swap the tip, heat up again.</p>
+<p>The M4 inserts are bigger and take longer: count 5 seconds before they start to sink.</p>
+<p class="chkh"><strong>Check, for every insert</strong></p>
+<ul>
+<li class="tick">☐ Level with the plastic (run a fingernail across it: no step up, and no more than a hair down).</li>
+<li class="tick">☐ Upright: a screw turned in by hand stands straight, not leaning.</li>
+<li class="tick">☐ The screw turns in by hand for at least four turns.</li>
+<li class="tick">☐ Count: 10 × M3, 2 × M2.5, 4 × M4 fitted.</li>
+</ul>
+<p class="wrong"><strong>If it goes wrong</strong></p>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It went in crooked</td>
+<td>Put the iron back in for 3 seconds, straighten it, press flat again</td>
+</tr>
+<tr>
+<td>It stands proud of the plastic</td>
+<td>Iron in for 3 seconds, let it sink the rest, press flat</td>
+</tr>
+<tr>
+<td>It went too deep</td>
+<td>Try the screw. If the screw still bites, leave it. If not: turn a screw two turns into the cold insert, reheat the insert by holding the iron on the screw head for 10 seconds, and pull up gently with pliers until it is level</td>
+</tr>
+<tr>
+<td>Plastic inside the thread</td>
+<td>Turn the screw all the way through once, by hand. It clears the thread</td>
+</tr>
+<tr>
+<td>A ring of plastic has risen round the insert</td>
+<td>Let it cool, then slice it off level with the knife</td>
+</tr>
+<tr>
+<td>The insert spins or pulls out later</td>
+<td>Take it out, put a drop of Loctite gel in the hole, press the cold insert back in, leave it an hour</td>
+</tr>
+</tbody>
+</table>
+<h2>Step 3. Hinges onto the ears (30 minutes)</h2>
+<p>The kickstand's two hinges bolt onto the raised pad on top of each ear. <strong>The two holes printed in each pad are in the wrong place</strong> (a mistake in the design, found 18 Nov), so you drill two new ones, using the hinge itself to mark them. The hinge covers the old holes.</p>
+<p>Each hinge has a flat back and two leaves. One leaf has two arms that wrap round the ends of the barrel: that leaf goes on the ear. The plain leaf is for the kickstand plate (step 11).</p>
+<p class="need"><strong>You need:</strong> 2 hinges, drill with a 3/16 in (4.8 mm) bit, marker, 4 × M4 × 16 screws, 4 × M4 washers, 4 × M4 nuts, a strip of card about 1 × 12 cm, masking tape, torch.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>Lay a hinge opened flat on the ear, <strong>flat back down</strong>, barrel parallel to A's top wall, on the side of the pad that faces A's bottom end.</li>
+<li>Slide the leaf with the arms onto the raised pad. The pad is the same size as the leaf: line up their edges all round.</li>
+<li>Hold it still and mark the pad through the leaf's two holes.</li>
+<li>Take the hinge off. Drill straight down at each mark. The bit breaks through into the ear after about 6 mm.</li>
+<li>Poke a hole near one end of the card strip. Tape a washer and then a nut over it, washer on top.</li>
+<li>Put the hinge back. Push a screw down through the leaf and the new hole. Slide the strip into the ear through the opening in A's side wall, press it up, and turn the screw by hand until it catches the nut. Snug, hand-tight.</li>
+<li>Pull the strip out. Do the second hole, then the other ear.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Both hinges sit flat on their pads, barrel along A's top wall.</li>
+<li class="tick">☐ All four screws are snug, each with a washer and a nut under the ear's roof.</li>
+</ul>
+<p class="wrong"><strong>If it goes wrong:</strong> if a new hole runs into an old one, carry on: the leaf on top and the washer underneath both span the gap. If supports are still inside the ear, warm it with the heat gun for 5 seconds and twist them out with needle-nose pliers first. The hinges are stiff by design and you never need to move them by hand.</p>
+<h2>Step 4. Glue the adapter under A (15 minutes, then 1 hour clamped)</h2>
+<p>The adapter is the thin plate with the two latch arms. It becomes A's bottom layer. <strong>This joint is permanent</strong>, so do the dry fit carefully.</p>
+<figure><img src="reports/tedx/guide/e02_adapter.jpg" alt="Adapter under A"><figcaption>Adapter under A</figcaption></figure>
+<p class="need"><strong>You need:</strong> adapter, A base, Loctite gel, isopropyl alcohol, the release key, something heavy and flat (books).</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>Wipe both mating faces with isopropyl alcohol.</li>
+<li>Dry-fit the adapter into the bottom of the A base, <strong>latch teeth pointing away from A</strong> (toward the dish). It must sit flush all round.</li>
+<li>Take it off. Run a thin line of Loctite gel round the adapter's <strong>edge only</strong>.</li>
+<li><strong>No glue on the two latch arms, the slots round them, or the two key channels.</strong></li>
+<li>Press together, check it is flush, and put the weight on for 1 hour.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Press each latch arm with a fingertip: it moves and springs back.</li>
+<li class="tick">☐ The release key slides into its channels and runs freely.</li>
+</ul>
+<p class="wrong"><strong>If it goes wrong:</strong> an arm is stuck. Work the knife tip along the slot round it until it frees.</p>
+<h2>Step 5. Ports and the power button (45 minutes)</h2>
+<p>All five go into A's bottom face from outside, with their nuts inside.</p>
+<figure><img src="reports/tedx/guide/g05_ports.jpg" alt="The ports on A's bottom face"><figcaption>The ports on A's bottom face</figcaption></figure>
+<p class="need"><strong>You need:</strong> power button, 2 vents, MOCAP M12 plug, the nut from the third (spare) vent, USB-C panel socket, pliers, one female-female jumper wire, heat shrink, soldering iron and solder.</p>
+<p><strong>Do: the button's wires first</strong></p>
+<ol>
+<li>On the Witty Pi find the row of 7 empty holes marked <strong>P2</strong>. Two of them are labelled <strong>SWITCH</strong> and <strong>GND</strong>.</li>
+<li>Cut one jumper wire in half. Strip 5 mm from each cut end.</li>
+<li>Solder the two wires into the SWITCH and GND holes (or solder a 2-pin header there and push the jumper's sockets onto it).</li>
+<li>Slide a piece of heat shrink onto each wire. Solder one wire to each of the button's two lugs. Shrink the tubes over the joints. Either way round works.</li>
+</ol>
+<p><strong>Do: fit the ports, in this order</strong></p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Position</th>
+<th>Part</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bottom row, right</td>
+<td>USB-C panel socket</td>
+<td>Coil its cable in the space behind it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bottom row, middle</td>
+<td>M12 vent</td>
+<td>Hand-tight plus a quarter turn with pliers on the nut</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Top row, left</td>
+<td>Power button</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Top row, middle</td>
+<td>M12 vent</td>
+<td>Don't cover the caps</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Top row, right</td>
+<td>MOCAP M12 plug with its O-ring (or a ring of butyl tape under its flange)</td>
+<td>Hold it with the spare vent's nut</td>
+</tr>
+</tbody>
+</table>
+<p>The bottom row goes in first because the top row sits over its nuts. Slide each outer nut in from the middle of the box: a lid boss overhangs the two outer positions.</p>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ All five are tight and none turns in its hole.</li>
+<li class="tick">☐ Meter on continuity across the button's two wires: beeps only while the button is pressed.</li>
+</ul>
+<p class="wrong"><strong>If you cannot solder:</strong> fit the button unwired so the hole is closed. In step 13c set the Witty Pi's <strong>Default state when powered</strong> to <strong>ON</strong>. The Pi then boots whenever the kit gets power, and you shut it down from software. The kit still works.</p>
+<h2>Step 6. Well cap, Starlink cable and the Pi (1 hour)</h2>
+<figure><img src="reports/tedx/guide/g03_pi.jpg" alt="Well cover and Pi stack"><figcaption>Well cover and Pi stack</figcaption></figure>
+<p class="need"><strong>You need:</strong> well cap (the 19 Nov print, with the wide slot), Starlink DC cable, slim Ethernet cable about 30 cm long, butyl tape or Loctite gel, Pi 5, NVMe Base kit with SSD, Witty Pi with its standoffs and screws, coin cell, copper heatsink, 2 × M2.5 × 6 screws, small screwdriver.</p>
+<p><strong>Do: the well cap and cable</strong></p>
+<p>Two cables go through the cap: the Starlink's power cable and an Ethernet cable from the Pi to the Starlink. The Pi's own WiFi is kept free for the camera traps' hotspot.</p>
+<ol>
+<li><strong>First test the Ethernet cable in the Mini, before anything else.</strong> Pull the rubber plug out of the Mini's rectangular port and push one end of the cable in. It must click and stay in when you tug it. The port is a deep 13 × 10 mm opening: a plug with a fat rubber boot will not go in. If it doesn't click, get a slimmer cable.</li>
+<li>The well cap is a small open box with a wide slot in its roof. Feed the Starlink power cable's <strong>bare end</strong> up through the slot from the open side. Leave the plug and about 6 cm of cable underneath.</li>
+<li>Feed one end of the Ethernet cable <strong>down</strong> through the same slot from the roof side. Turn the plug on its side to pass it. Leave that plug and about 6 cm of cable underneath.</li>
+<li>Stand the cap on A's floor over the rectangular hole, open side down, open end against A's top wall. The two notched feet go toward the Pi.</li>
+<li>Fix it with a thin bead of butyl (or two dabs of Loctite gel) under its walls.</li>
+<li>Both plugs now hang out through the opening in A's top wall. Do <strong>not</strong> pack butyl round the cables in the slot yet: that happens in step 15, after A has been on the dish once.</li>
+<li>The Ethernet cable's other end goes into the Pi's Ethernet socket once the Pi is in (below). Do that <strong>before</strong> fuse holder F6 is stuck down in step 7: F6 stands over that socket.</li>
+</ol>
+<p><strong>Do: the Pi stack</strong></p>
+<p>A has four posts. Two are narrow with a brass insert (<strong>screw posts</strong>). The two on the other diagonal are wide with a 5.6 mm hole (<strong>pocket posts</strong>).</p>
+<figure><img src="reports/tedx/guide/d01_pi_mount.svg" alt="Pi stack on its posts"><figcaption>Pi stack on its posts</figcaption></figure>
+<ol>
+<li>Stick the copper heatsink on the Pi's CPU. Fit the SSD and the flat cable to the NVMe Base as Pimoroni describes. Fit the coin cell to the Witty Pi.</li>
+<li>Push a <strong>long bolt</strong> up through the NVMe Base at each of the two <strong>pocket</strong> corners. Spin one of the NVMe Base kit's standoffs (12 mm on the Base <strong>Duo</strong>) down onto each, finger-tight.</li>
+<li>Turn the NVMe Base so the end the Pi's USB sockets will be over points <strong>up the dish</strong>. Lower it: the two bolt heads drop into the pocket posts.</li>
+<li>Fix the other two corners to the screw posts with <strong>2 × M2.5 × 6</strong>, straight down into the inserts. Snug, not tight.</li>
+<li>On the bench, fit a <strong>Witty Pi 11 mm standoff</strong> on top of the Pi at each of the two screw-post corners, with a Witty Pi screw up from underneath.</li>
+<li>Lower the Pi over the two long bolts. Plug in the flat cable. Spin the other two 11 mm standoffs onto the long bolts' ends.</li>
+<li>Push the Witty Pi onto the 40-pin header. Fit its four top screws.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ The stack does not rock or lift when you tug it gently.</li>
+<li class="tick">☐ The USB and Ethernet sockets face up the dish.</li>
+<li class="tick">☐ The Starlink plug reaches out through A's top wall.</li>
+</ul>
+<h2>Step 7. Stick down the fuse holders, relay, sensor and WAGOs (45 minutes)</h2>
+<p><strong>All fuses stay out.</strong> Wipe each surface with isopropyl alcohol before VHB tape goes on, and press each taped part for 10 seconds.</p>
+<figure><img src="reports/tedx/guide/g04_electronics.jpg" alt="Where the electronics sit"><figcaption>Where the electronics sit</figcaption></figure>
+<p class="need"><strong>You need:</strong> 4 fuse holders (F1, F2, F5, F6), Relay 3 Click, 3 jumper wires, 2 pieces of red 18 AWG wire (150 mm and 130 mm), BME688 with its STEMMA cable, 4 WAGOs, VHB tape, Kapton tape, Loctite gel, zip ties, a marker.</p>
+<p><strong>Do: prepare the relay on the bench first.</strong> Once it is in A you cannot reach its pins or the ends of its terminals.</p>
+<figure><img src="reports/tedx/guide/d04_relay.svg" alt="Relay terminals"><figcaption>Relay terminals</figcaption></figure>
+<ol>
+<li>Strip 6 mm from both 18 AWG wires. Put the 150 mm one in relay 1's <strong>COM</strong> terminal and the 130 mm one in relay 1's <strong>NC</strong> terminal. Tighten and tug.</li>
+<li>Bend each wire <strong>straight up, right at the terminal's mouth</strong>.</li>
+<li>Push three jumpers onto the relay board's pins: <strong>5V</strong>, <strong>GND</strong>, and relay 1's control pin (the pin in the mikroBUS <strong>RST</strong> position; marked RL1 or REL1 on some boards).</li>
+</ol>
+<p><strong>Do: place everything</strong></p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Part</th>
+<th>Where</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Relay 3 Click</td>
+<td>Top-left in the picture, in the printed cradle, pins <strong>down</strong>, terminal end toward A's top wall</td>
+<td>Rest its two short ends on the cradle's rails with a dab of Loctite gel on each. Tuck the two red wires into the recess in the wall</td>
+</tr>
+<tr>
+<td>2</td>
+<td>F2 holder</td>
+<td>Top strip, far right in the picture, standing on edge, cap toward the lid</td>
+<td>VHB on its side, against A's side wall</td>
+</tr>
+<tr>
+<td>3</td>
+<td>F5 holder</td>
+<td>Next to F2</td>
+<td>VHB to F2's side</td>
+</tr>
+<tr>
+<td>4</td>
+<td>F1 holder</td>
+<td>Beside the relay, on the Pi side of the cradle's wall</td>
+<td>VHB to the cradle wall, top level with F2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>BME688</td>
+<td>Under F1, on edge against the same cradle wall</td>
+<td>Plug the STEMMA cable in first, then VHB</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4 × WAGO</td>
+<td>On top of the Pi stack, in two piles of two, back to back. Front pile on the flat tops of the USB sockets; rear pile on the Witty Pi behind it</td>
+<td>Don't stick them yet: set them in place to check the fit, then fit them during step 8a. In each pile the <strong>bottom</strong> WAGO is <strong>+</strong> and the <strong>top</strong> one is <strong>-</strong> (the batteries' black wires go into the top one on battery day). Mark them with the marker</td>
+</tr>
+<tr>
+<td>7</td>
+<td>F6 holder</td>
+<td>Top strip, next to F5 on its Pi side, standing on edge, cap toward the lid. It stands over the Pi's USB end and does not touch it</td>
+<td>VHB to F5's side</td>
+</tr>
+</tbody>
+</table>
+<p>Write F1, F2, F5, F6 on the holders' caps with the marker.</p>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Nothing stands above A's rim.</li>
+<li class="tick">☐ Every taped part resists a firm tug.</li>
+<li class="tick">☐ The relay's two terminal screws can still be reached from above.</li>
+</ul>
+<h2>Step 8. Wire A (2 to 3 hours)</h2>
+<p>Take this slowly. Make one joint, tug it, then the next.</p>
+<p><strong>The three kinds of joint</strong></p>
+<ul>
+<li><strong>WAGO lever:</strong> strip 11 mm. Lift the orange lever fully. Push the wire in until it stops. Close the lever. Tug.</li>
+<li><strong>Butt splice:</strong> first see step 9a to learn which kind you have. Strip 7 mm.</li>
+<li><strong>Screw terminal</strong> (relay, Witty Pi): strip 6 mm, twist the strands, no solder, tighten firmly, tug.</li>
+</ul>
+<figure><img src="reports/tedx/guide/w01_power.png" alt="Power wiring"><figcaption>Power wiring</figcaption></figure>
+<p class="need"><strong>You need:</strong> 14, 16 and 18 AWG wire, wire stripper, butt splices, crimper, heat gun, 2 Powerpole pairs, TRIcrimp, meter, zip ties. Every cut length is in the wire table in the Reference section.</p>
+<h3>8a. The two buses</h3>
+<p>A WAGO's levers are on its top face, so the bottom WAGO of a pile cannot be opened once the top one is stuck on. Wire each pile from the bottom up.</p>
+<ol>
+<li>Join the two <strong>+</strong> WAGOs with 80 mm of red 14 AWG. Put every other <strong>+</strong> wire of steps 8b and 8e into them too (fuse leads, ear reds), close the levers and tug each wire.</li>
+<li>Stick the two <strong>+</strong> WAGOs down: the front one with VHB on the USB sockets' tops, the rear one on a strip of Kapton tape on the Witty Pi, then VHB.</li>
+<li>Stick a <strong>-</strong> WAGO on top of each with VHB. Join the two <strong>-</strong> WAGOs with 80 mm of black 14 AWG.</li>
+</ol>
+<h3>8b. Fuse holders to +BUS</h3>
+<ol>
+<li>F1, F5 and F6: one lead of each into a <strong>+</strong> WAGO (front block, the top-wall side).</li>
+<li>F2's lead is too short. Butt-splice 50 mm of red 16 AWG onto it, then into a <strong>+</strong> WAGO.</li>
+<li>F1 and F2 each have one lead left over. Leave it about 60 mm long, pointing at where the top end of its battery will be. Strip 7 mm and wrap the bare end in tape. These are the <strong>battery pigtails</strong> (step 9).</li>
+</ol>
+<h3>8c. The two ears</h3>
+<figure><img src="reports/tedx/guide/d02_powerpole.svg" alt="Powerpole pairs"><figcaption>Powerpole pairs</figcaption></figure>
+<ol>
+<li>Cut 14 AWG red and black: <strong>180 mm each for the right ear, 160 mm each for the left</strong>.</li>
+<li>Crimp a Powerpole contact on one end of each with the TRIcrimp.</li>
+<li>Push the contacts into housings until they click. <strong>Red on top</strong>, the same on both ears. Do not glue them yet.</li>
+<li>Run the wires along A's top wall, down the middle and round to the rear WAGOs. Red into <strong>+</strong>, black into <strong>-</strong>.</li>
+</ol>
+<h3>8d. Starlink, through the relay</h3>
+<ol>
+<li>F5's top lead → butt splice → the relay's <strong>COM</strong> wire (fold the 18 AWG end double so it fills the splice).</li>
+<li>Find the Starlink cable's <strong>+</strong> wire: meter on continuity, it is the one joined to the <strong>centre pin</strong> of the plug.</li>
+<li>Relay's <strong>NC</strong> wire → butt splice → Starlink cable <strong>+</strong>.</li>
+<li>Starlink cable <strong>-</strong> → a <strong>-</strong> WAGO.</li>
+</ol>
+<h3>8e. Pi power and the signals</h3>
+<figure><img src="reports/tedx/guide/w02_signals.png" alt="Signal wiring"><figcaption>Signal wiring</figcaption></figure>
+<ol>
+<li>F6's bottom lead → back over the Pi to the Witty Pi's <strong>VIN +</strong> screw terminal. The run is about 77 mm and the lead is 90 mm, so it only just reaches: if it is tight, butt-splice 40 mm of 16 or 18 AWG red onto it. An 18 AWG end also goes into the terminal more easily.</li>
+<li>Witty Pi <strong>VIN -</strong> → 90 mm of black → a <strong>-</strong> WAGO (rear block).</li>
+<li><strong>Nothing plugs into the Pi's own USB-C power socket.</strong></li>
+<li>Relay jumpers onto the header standing up from the Witty Pi: <strong>5V → pin 2, GND → pin 6, relay control → pin 24</strong>.</li>
+<li>BME688: <strong>red → pin 1, blue → pin 3, yellow → pin 5, black → pin 9</strong>.</li>
+<li>Button: its two wires are already on SWITCH and GND (step 5).</li>
+<li>USB: the USB-A plug into the Pi's USB socket nearest the relay. Its USB-C female end onto the panel socket's cable.</li>
+</ol>
+<p>Pin 1 is the corner pin nearest the Pi's microSD end, on the inner row. Odd numbers run along the inner row, even numbers along the outer row.</p>
+<figure><img src="reports/tedx/guide/f01_wiring_fusion.png" alt="Wiring routed in CAD, seen from the open back"><figcaption>Wiring routed in CAD, seen from the open back</figcaption></figure>
+<ol start="8">
+<li>Tidy the harness over the Pi with zip ties. Keep wires off the tops of the fuse holders: the lid sits 0.3 mm above them.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Every joint has been tugged.</li>
+<li class="tick">☐ No fuse is fitted.</li>
+<li class="tick">☐ Meter on continuity, <strong>+</strong> WAGO to <strong>-</strong> WAGO: <strong>no beep</strong>.</li>
+<li class="tick">☐ Meter on each ear's Powerpole: red contact beeps to <strong>+</strong> WAGO, black to <strong>-</strong> WAGO.</li>
+<li class="tick">☐ Nothing stands above the rim. The lid lies flat when you set it on.</li>
+</ul>
+<p class="wrong"><strong>If it goes wrong:</strong> the meter beeps between + and -. A red wire is in a - block or a bare end is touching. Take wires out one at a time until the beep stops.</p>
+<h2>Step 9. Battery pigtails (30 minutes)</h2>
+<p>A pigtail is a short wire that waits for a battery lead. There are <strong>six</strong> to prepare, plus two free lever clamps. On battery day each pack lead goes into one of them.</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Battery lead</th>
+<th>Goes into</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, right pack</td>
+<td>red</td>
+<td>F1's free lead (pigtail)</td>
+</tr>
+<tr>
+<td>A, right pack</td>
+<td>black</td>
+<td>a free <strong>-</strong> WAGO clamp, front block</td>
+</tr>
+<tr>
+<td>A, left pack</td>
+<td>red</td>
+<td>F2's free lead (pigtail)</td>
+</tr>
+<tr>
+<td>A, left pack</td>
+<td>black</td>
+<td>a free <strong>-</strong> WAGO clamp, front block</td>
+</tr>
+<tr>
+<td>Each wing</td>
+<td>red</td>
+<td>F3 / F4's free lead (pigtail, step 10)</td>
+</tr>
+<tr>
+<td>Each wing</td>
+<td>black</td>
+<td>the wing Powerpole's black wire (pigtail, step 10)</td>
+</tr>
+</tbody>
+</table>
+<h3>9a. Which splices do you have?</h3>
+<p>Look into the end of one TICONN splice.</p>
+<ul>
+<li><strong>A metal tube inside: crimp type.</strong> Push the wire in to the middle stop. Crimp once on each side of the middle with the insulated-terminal crimper. Tug. Then heat with the heat gun until the sleeve shrinks and glue shows at both ends.</li>
+<li><strong>A ring of solder inside: solder-seal type.</strong> Push both wires in so the bare ends overlap under the solder ring. Heat with the heat gun until the solder ring melts and flows, and the two coloured rings seal. No crimper.</li>
+</ul>
+<p>A thin 18 AWG wire in a blue (16-14) crimp splice: fold the stripped end back on itself first.</p>
+<h3>9b. Practise</h3>
+<p>Make <strong>two complete practice splices</strong> on scrap wire, 18 AWG into one end and 16 AWG into the other. Pull each hard. If one pulls apart, make two more.</p>
+<h3>9c. Leave the pigtails ready</h3>
+<ol>
+<li>Check each pigtail end is stripped 7 mm and reaches where the battery's top end will be.</li>
+<li>Label each with tape and marker: <strong>F1 +</strong>, <strong>F2 +</strong>.</li>
+<li>Keep each bare end wrapped in tape. You use the bare ends for testing in step 13. The splices go on at the end of step 13.</li>
+<li>Leave two <strong>-</strong> WAGO clamps in the front block empty. Mark them <strong>PACK -</strong>.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Two practice splices made and pull-tested.</li>
+<li class="tick">☐ F1 + and F2 + pigtails labelled, stripped, taped.</li>
+<li class="tick">☐ Two empty clamps marked PACK -.</li>
+</ul>
+<h2>Step 10. The wings, without batteries (1 hour)</h2>
+<figure><img src="reports/tedx/guide/g07_wing.jpg" alt="Inside a wing"><figcaption>Inside a wing</figcaption></figure>
+<p class="need"><strong>You need, per wing:</strong> fuse holder (F3 for the right wing, F4 for the left), Powerpole pair, 14 AWG red and black (70 mm each), 1 butt splice, VHB, 3 mm EVA foam, scissors.</p>
+<p><strong>Do, for each wing</strong></p>
+<ol>
+<li>Crimp Powerpole contacts onto the two 70 mm wires. Housings <strong>red on top</strong>, matching A's ears.</li>
+<li>Stick the fuse holder upright with VHB where the picture shows. Write F3 or F4 on its cap.</li>
+<li>Butt-splice one of the holder's leads to the Powerpole's <strong>red</strong> wire.</li>
+<li>The holder's other lead is the wing's <strong>+ pigtail</strong>. The Powerpole's <strong>black</strong> wire is the wing's <strong>- pigtail</strong>. Strip 7 mm from each, label them, wrap each bare end in tape.</li>
+<li>Cut the lid gasket: four straight strips of EVA foam, 3 mm wide, to sit on the ledge round the inside of the rim. They butt at the corners.</li>
+</ol>
+<p><strong>Do: set the Powerpoles' depth, once per side</strong></p>
+<ol>
+<li>Lay A on the bench.</li>
+<li>Push the wing's Powerpole and the ear's Powerpole together by hand until they click.</li>
+<li>Lower the wing on and slide it up the dish until it stops, with the mated pair sitting loose in both windows.</li>
+<li>Put one small drop of Loctite gel where each housing meets its window. Wait 5 minutes. Slide the wing off.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Each wing slides on and off A smoothly and the Powerpoles mate by themselves.</li>
+<li class="tick">☐ Meter on the wing: Powerpole black beeps to the - pigtail.</li>
+<li class="tick">☐ Fit the wing's 10 A fuse for a moment: Powerpole red beeps to the + pigtail. Take the fuse out again.</li>
+</ul>
+<h2>Step 11. Kickstand plate (20 minutes)</h2>
+<figure><img src="reports/tedx/guide/g08_hinge.jpg" alt="Hinge and stand"><figcaption>Hinge and stand</figcaption></figure>
+<p class="need"><strong>You need:</strong> kickstand plate, 4 × M4 × 8 screws, 2.5 mm hex key, 4 Bumpon feet. The hinges are already on the ears (step 3). Use the kickstand plate printed from the 18 Nov file: an older one has its insert holes in the wrong place.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>Lay the plate on the back of A, logo out, so each hinge block sits on top of a hinge's free leaf. The block's two brass inserts line up with the leaf's two holes.</li>
+<li>Lift the plate's foot end a little so you can reach under each free leaf. Screw up through the leaf into the block: 2 × M4 × 8 each. Hand-tight.</li>
+<li>Stick a Bumpon on each rail tip and two on A's bottom edge.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Folded, the plate lies flat on the back of A with the logo out.</li>
+<li class="tick">☐ It swings open and holds any angle between 90° and about 115°. It stops against the hinge at about 119°: don't force it past that.</li>
+</ul>
+<p class="wrong"><strong>If it goes wrong:</strong> the kit sinks on the stand. One hinge is the wrong way round: turn that hinge end for end.</p>
+<h2>Step 12. Bench lead and charger lead (20 minutes)</h2>
+<p class="need"><strong>You need:</strong> 2 Powerpole pairs, 14 AWG red and black (about 300 mm each), bench supply, charger, meter.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li><strong>Bench lead:</strong> crimp a Powerpole pair onto a red and a black 14 AWG wire, red on top. The other ends go to the bench supply's + (red) and - (black).</li>
+<li><strong>Charger lead:</strong> cut the plug off the charger's cable. Crimp a Powerpole pair onto it, red on top.</li>
+<li>Switch the charger on. Meter on its Powerpole: the <strong>red</strong> contact must read <strong>+14.6 V</strong> against black. If it reads minus, swap the two contacts between the housings.</li>
+<li>Set the bench supply to 13.0 V. Meter on the bench lead's Powerpole: red must read <strong>+13.0 V</strong>.</li>
+</ol>
+<p class="chkh"><strong>Check</strong></p>
+<ul>
+<li class="tick">☐ Bench lead: red is +.</li>
+<li class="tick">☐ Charger lead: red is +.</li>
+</ul>
+<h1 class="phase">Phase 2. Prove it works (still no batteries)</h1>
+<h2>Step 13. The full test on the bench supply (about 2 hours)</h2>
+<p>At the end of this step everything in the kit has been proven except the batteries themselves.</p>
+<h3>13a. Meter checks, power off</h3>
+<ul>
+<li class="tick">☐ + WAGO to - WAGO: <strong>no beep</strong>.</li>
+<li class="tick">☐ Fit fuse F1 (10 A). The <strong>F1 +</strong> pigtail beeps to the + WAGO. Take F1 out.</li>
+<li class="tick">☐ Fit fuse F2 (10 A). The <strong>F2 +</strong> pigtail beeps to the + WAGO. Take F2 out.</li>
+<li class="tick">☐ Each empty <strong>PACK -</strong> clamp: a scrap wire pushed in beeps to the other - WAGO.</li>
+</ul>
+<h3>13b. First power</h3>
+<ol>
+<li>Bench supply: <strong>13.0 V, current limit 5 A</strong>. Output off.</li>
+<li>Fit fuses <strong>F5 and F6</strong> (5 A each). F1 to F4 stay out.</li>
+<li>Plug the Starlink cable into the Mini.</li>
+<li>Plug the bench lead into one ear. Switch the output on.</li>
+</ol>
+<ul>
+<li class="tick">☐ The Starlink starts (the relay is closed when it rests).</li>
+<li class="tick">☐ Press the button: the Pi boots.</li>
+<li class="tick">☐ The supply shows less than 5 A and holds 13.0 V.</li>
+</ul>
+<p class="wrong"><strong>If it goes wrong:</strong> the supply drops to 0 V at once. There is a short. Switch off and repeat 13a.</p>
+<h3>13c. Set up the Pi (once)</h3>
+<p>With a screen and keyboard, or over SSH. Copy the folder <code>pi_setup/</code> to the Pi and run:</p>
+<pre><code>    cd pi_setup
+    bash setup_pi.sh
+    wp5
+    sudo reboot
+    cd pi_setup &amp;&amp; bash test_kit.sh
+</code></pre>
+<p>In <code>wp5</code>, under <strong>Other Settings</strong>, set <strong>Power source priority: V-IN first</strong>. Set <strong>Default state when powered: ON</strong> only if the button is not wired.</p>
+<p>The two scripts have not been run on a real Pi yet, so read what they print. They do these things, which you can also do by hand:</p>
+<ol>
+<li><code>sudo raspi-config</code> → Interface Options → <strong>I2C</strong> → enable.</li>
+<li>Install the Witty Pi software: <code>sudo apt install ./wp5_latest.deb</code> (the file is in the folder).</li>
+<li>Add this line to the end of <code>/boot/firmware/config.txt</code>, then reboot. It keeps the Starlink on while the Pi boots:<pre><code>gpio=8=op,dl
+</code></pre>
+</li>
+</ol>
+<ul>
+<li class="tick">☐ <code>i2cdetect -y 1</code> shows <strong>51</strong> (Witty Pi) and <strong>77</strong> (BME688).</li>
+<li class="tick">☐ <code>pinctrl set 8 op dh</code> clicks the relay and the Starlink goes <strong>off</strong>. <code>pinctrl set 8 op dl</code> brings it back.</li>
+<li class="tick">☐ With the Ethernet cable in the Mini, the Pi is online through it: <code>ip addr show eth0</code> shows an address and <code>ping -c 3 1.1.1.1</code> answers. The Pi's WiFi stays free for the camera traps' hotspot. Your own software starts.</li>
+<li class="tick">☐ Press the button while the Pi runs: it shuts down cleanly and the Witty Pi's light goes out.</li>
+<li class="tick">☐ Plug the AudioMoth cable into the USB-C panel socket: the Pi sees it.</li>
+</ul>
+<p class="wrong"><strong>If the relay does not click:</strong> the control jumper is on the wrong pin of the relay board. Move it to the next control pin and try again.</p>
+<p><strong>Optional:</strong> lower the supply slowly from 14 V and note where the Starlink reboots (expect about 11.5 to 12 V). In <code>wp5</code> set the low-voltage threshold a little above that.</p>
+<p>Shut the Pi down. Switch the supply off. Unplug the bench lead.</p>
+<h3>13d. Prove each wing, live</h3>
+<p>This sends power the way a wing battery will: into the wing's pigtails, through its fuse and Powerpole, into A.</p>
+<ol>
+<li>Supply output <strong>off</strong>. Use the bench supply's own clip leads: <strong>+</strong> clip onto the bare end of the wing's <strong>+ pigtail</strong>, <strong>-</strong> clip onto the wing's <strong>- pigtail</strong>. Wrap tape round each clip so the two cannot touch.</li>
+<li>Fit the wing's 10 A fuse (F3 or F4).</li>
+<li>Slide the wing onto A until it stops.</li>
+<li>Switch the output on.</li>
+</ol>
+<ul>
+<li class="tick">☐ Right wing: the Starlink starts and the Pi boots on the button.</li>
+<li class="tick">☐ Left wing: the same.</li>
+<li class="tick">☐ Wiggle the wing gently: the Starlink stays on.</li>
+</ul>
+<p>Switch off. Take the wing's fuse out. Slide the wing off.</p>
+<p class="wrong"><strong>If it goes wrong:</strong> nothing powers up through a wing. Its Powerpole is glued too far back: free it and set the depth again (step 10).</p>
+<h3>13e. Mechanical checks</h3>
+<ul>
+<li class="tick">☐ <strong>Latch:</strong> set A on the flat recess on the back of the Mini about 25 mm short of the top. Slide it up until both latches click. Tug it down: it does not move.</li>
+<li class="tick">☐ <strong>Release:</strong> push the release key in at A's bottom edge. A slides off.</li>
+<li class="tick">☐ <strong>Wings:</strong> each slides on 12 mm and stops. With the wing lid on, the M3 × 10 lock screw reaches the insert in A's finger and tightens.</li>
+<li class="tick">☐ <strong>Stand:</strong> with A and both wings on the dish, the kit stands with the plate opened to about 105° without sinking.</li>
+<li class="tick">☐ <strong>Lids:</strong> the A lid and both wing lids sit flat with their screws in.</li>
+</ul>
+<h3>13f. Get ready for the batteries</h3>
+<ol>
+<li>Take <strong>all fuses out</strong>. Put F1 to F4 (10 A) in a cup beside the kit. F5 and F6 can go back in.</li>
+<li><strong>Crimp-type splices:</strong> crimp one end of a splice onto each of the six pigtails (F1 +, F2 +, and + and - in each wing). Do <strong>not</strong> shrink them yet. The open end waits for the battery lead.</li>
+<li><strong>Solder-seal splices:</strong> leave the pigtails bare and taped. Lay one splice beside each.</li>
+<li>Take the wing lids and A's lid off and keep their screws in a cup.</li>
+<li>Lay out: meter, calipers, crimper, heat gun, wire stripper, VHB tape, masking tape, marker, the cord and the gaskets.</li>
+</ol>
+<ul>
+<li class="tick">☐ Fuses F1 to F4 out.</li>
+<li class="tick">☐ Six pigtails ready, labelled. Two PACK - clamps empty.</li>
+<li class="tick">☐ Tools laid out.</li>
+</ul>
+<p><strong>The kit is now ready. Everything after this needs the batteries.</strong></p>
+<h1 class="phase">Phase 3. Battery day</h1>
+<h2>Step 14. Check, fit and switch on (about 45 minutes)</h2>
+<p>Work on a clear table. <strong>Never let a pack's two bare lead ends touch each other.</strong> Keep a piece of tape on each until the moment you join it.</p>
+<h3>14a. Health check: each pack, before it touches the kit</h3>
+<p>Put a strip of masking tape on each pack and write on it as you go.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Good</th>
+<th>Stop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Look at it</td>
+<td>Wrap whole, no dents, no stains, no smell</td>
+<td>Any dent, split wrap, wet patch or sweet smell: do not use it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Leads</td>
+<td>Insulation whole. Red and black. Bare ends not touching</td>
+<td>Bare wire showing along a lead: tape it, tell Claude</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Meter on DC volts, red probe on red lead</td>
+<td><strong>+12.8 to +13.6 V</strong>. Write it on the tape</td>
+<td>A minus sign: the colours are swapped. Do not fit it. Tell Claude</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Low reading</td>
+<td>12.0 to 12.8 V: usable, but charge it alone first (14b)</td>
+<td>Under 10 V or 0 V: do not fit it. Tell Claude</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Calipers at the fattest point</td>
+<td>About 110 × 39 × 71. No side over <strong>111.6 × 39.6 × 72.5</strong></td>
+<td>A side over that: see 14h</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Hold it for a minute</td>
+<td>Stays at room temperature</td>
+<td>Getting warm by itself: put it outside on a hard surface, do not use it</td>
+</tr>
+</tbody>
+</table>
+<p>Put the two <strong>thinnest</strong> packs (the 39 side) in A, where the room is tightest. Write A-R, A-L, W-R, W-L on the tapes.</p>
+<h3>14b. Match the voltages</h3>
+<ul>
+<li class="tick">☐ All four packs are within <strong>0.2 V</strong> of each other.</li>
+</ul>
+<p>If one is lower: bench supply at <strong>14.4 V, current limit 2 A</strong>, + to its red lead and - to its black lead, until it matches the others. Never leave it charging unattended. Packs at different voltages push a large current into each other the moment they connect.</p>
+<h3>14c. A's two packs</h3>
+<figure><img src="reports/tedx/guide/g06_batteries_A.jpg" alt="The two packs in A"><figcaption>The two packs in A</figcaption></figure>
+<p>Both go the same way round: standing on edge, <strong>board side up</strong> (toward the lid), <strong>leads at the top end</strong> (up the dish).</p>
+<p>For each pack, right then left:</p>
+<ol>
+<li>Stick one strip of VHB on the big face that will touch the <strong>outer wall</strong>. Leave its liner on for now.</li>
+<li>Hold the pack just above its pocket. Untape its <strong>red</strong> lead. Push it into the waiting splice on <strong>F1 +</strong> (right) or <strong>F2 +</strong> (left). Crimp, tug.</li>
+<li>Shrink that splice with the heat gun <strong>now, while the pack is still outside the box</strong>. Point the heat away from the pack.</li>
+<li>Untape its <strong>black</strong> lead. Push it into an empty <strong>PACK -</strong> lever clamp. Close the lever. Tug.</li>
+<li>Peel the VHB liner. Lower the pack in so its bottom end sits about 1 mm off the bottom wall. Press it against the outer wall.</li>
+</ol>
+<ul>
+<li class="tick">☐ Both packs sit on the floor and below the rim.</li>
+</ul>
+<h3>14d. The wing packs</h3>
+<p>Each lies flat, <strong>board side toward A</strong>, leads at the top end. The left wing's pack is the right one turned over.</p>
+<p>For each wing:</p>
+<ol>
+<li>VHB on the long narrow side that will touch the outer wall. Liner on.</li>
+<li>Red lead into the splice on the wing's <strong>+ pigtail</strong>. Crimp, tug, shrink.</li>
+<li>Black lead into the splice on the wing's <strong>- pigtail</strong>. Crimp, tug, shrink.</li>
+<li>Peel the liner. Lay the pack in and press it against the outer wall.</li>
+</ol>
+<ul>
+<li class="tick">☐ Each pack lies flat and below the ledge.</li>
+</ul>
+<h3>14e. Switch on, one pack at a time</h3>
+<p>This proves each pack and its wiring by itself. Fuse F6 in, <strong>F5 out</strong> (no Starlink yet). Wings off.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Do</th>
+<th>Good</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Fit <strong>F1</strong> only. Meter + WAGO to - WAGO</td>
+<td>Reads pack A-R's voltage from its tape</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Press the button. Let the Pi boot. Watch the meter for 1 minute</td>
+<td>Drops no more than 0.3 V below the tape's number. Shut the Pi down with the button</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Take F1 out. Fit <strong>F2</strong> only. Repeat 1 and 2</td>
+<td>Reads pack A-L's voltage, drops no more than 0.3 V</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Take F2 out. Fit F3 in the right wing and slide it on. Repeat 1 and 2</td>
+<td>Reads W-R's voltage, drops no more than 0.3 V</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Slide the right wing off. Fit F4 in the left wing and slide it on. Repeat 1 and 2</td>
+<td>Reads W-L's voltage, drops no more than 0.3 V</td>
+</tr>
+</tbody>
+</table>
+<p class="wrong"><strong>If it goes wrong:</strong> the meter reads 0 with a fuse in. That pack's splice or its fuse is not making contact: tug the joints, look at the fuse.</p>
+<h3>14f. Everything together</h3>
+<ol>
+<li>Pi shut down. Fit <strong>F1 and F2</strong>. Slide on both wings (F3 and F4 in). Meter the + and - WAGOs and note the number. Fit <strong>F5</strong>.</li>
+<li>The Starlink starts. Press the button: the Pi boots.</li>
+<li>Let it run for <strong>15 minutes</strong> with the lids off.</li>
+</ol>
+<ul>
+<li class="tick">☐ The meter stays within <strong>0.5 V</strong> of the number you noted for the 15 minutes.</li>
+<li class="tick">☐ Touch each pack: none is warmer than the others.</li>
+<li class="tick">☐ No splice or fuse holder is warm.</li>
+</ul>
+<h3>14g. Close up and charge</h3>
+<figure><img src="reports/tedx/guide/d03_seal.svg" alt="Lid seal"><figcaption>Lid seal</figcaption></figure>
+<ol>
+<li><strong>A:</strong> lay the 1.5 mm cord dry in the groove round the rim, cut so its ends butt at the top wall. Two silica gel packets in. Lid on. 4 × M3 × 16 (2 mm hex key), tightened gently in a cross. Stop when a screw goes firm.</li>
+<li><strong>Each wing:</strong> EVA gasket on the ledge, a silica gel packet in, lid on, 2 × M3 × 10 countersunk.</li>
+<li><strong>Charge:</strong> take one wing off. Plug the charger into that ear. It charges A's two packs and the other wing together. When its light goes green, put that wing back, take the other one off, and charge again through the other ear.</li>
+<li><strong>Never charge one pack alone with the charger.</strong> One pack must not see more than 3.45 A, and the charger gives 5 A.</li>
+<li>Do not charge with the Starlink running in a closed box: it gets warm.</li>
+</ol>
+<ul>
+<li class="tick">☐ Charger light green on both wing swaps.</li>
+</ul>
+<h3>14h. If a pack is snug</h3>
+<p>Do not force it and do not reprint.</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, across</td>
+<td>File the two corner facets of the top band beside that pocket (gains 0.5 mm). Leave the VHB off if it still rubs</td>
+</tr>
+<tr>
+<td>Wing, across</td>
+<td>Leave the VHB off (gains 0.8 mm). The foam gasket and the lid hold the pack</td>
+</tr>
+<tr>
+<td>Wing, along</td>
+<td>Peel the fuse holder and stick it 1 to 2 mm further up</td>
+</tr>
+<tr>
+<td>Any pocket, too tall</td>
+<td>Close the lid on its gasket with the screws just snug for the day</td>
+</tr>
+</tbody>
+</table>
+<p>The most each pocket takes: <strong>A 114 × 40.3 × 73.2</strong>. <strong>Wing 112.2 × 73.4 × 40.5</strong> (72.6 across with the VHB on).</p>
+<h1>Using the kit</h1>
+<h2>Step 15. Put it on the dish</h2>
+<figure><img src="reports/tedx/guide/g09_wing_on.jpg" alt="Wings slide on"><figcaption>Wings slide on</figcaption></figure>
+<ol>
+<li><strong>A:</strong> plug the Starlink DC cable into the <strong>round</strong> port on the Mini and the Ethernet cable into the <strong>rectangular</strong> one. Set A on the flat recess about 25 mm short of the top. Slide it up until <strong>both latches click</strong>. Tug it down: it must not move.</li>
+<li>The first time only: now pack butyl tape round the two cables in the well cap's slot.</li>
+<li><strong>Each wing:</strong> lower it on beside A, 12 mm lower than its final place. Slide it up the dish until it stops. The Powerpole mates as it goes.</li>
+<li>Fit the <strong>M3 × 10 lock screw</strong> through each wing lid into A's finger. <strong>A wing without its lid and lock screw slides off when the kit is upright.</strong></li>
+<li>Fold the stand down over the screws.</li>
+<li><strong>To take A off:</strong> remove the wings, push the release key in at A's bottom edge, slide A down.</li>
+</ol>
+<figure><img src="reports/tedx/img/tedx_r5_stand.jpg" alt="Standing on its kickstand"><figcaption>Standing on its kickstand</figcaption></figure>
+<h2>Step 16. Day-to-day</h2>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start the Pi</td>
+<td>Press the button</td>
+</tr>
+<tr>
+<td>Shut the Pi down cleanly</td>
+<td>Press the button again and wait for the Witty Pi's light to go out</td>
+</tr>
+<tr>
+<td>Starlink off while the Pi runs</td>
+<td>The Pi sets GPIO 8 high</td>
+</tr>
+<tr>
+<td><strong>Everything off</strong> (travel, storage, overnight)</td>
+<td>A's lid off, pull F1 and F2, unplug both wings. With only the Pi shut down, <strong>the Starlink stays on and empties the batteries in about 6 hours</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Stand:</strong> swing the plate out to about 105° for the stage (the dish then leans about 34° from the floor). It can go to about 115°; it stops against the hinge at about 119°, so don't force it past that. Don't lean on the dish.</li>
+<li><strong>Run time:</strong> about 5 to 6 hours with the Starlink on all the time. Estimate, not measured.</li>
+<li><strong>Heat:</strong> PETG softens near 70 °C. Keep the kit out of hot cars and direct sun.</li>
+</ul>
+<h2>Step 17. TEDx day checklist</h2>
+<ul>
+<li class="tick">☐ All four packs charged the night before (charger light green on both wing swaps).</li>
+<li class="tick">☐ Fuses in: F1 to F4 10 A, F5 and F6 5 A. Spare fuses in your bag.</li>
+<li class="tick">☐ Lid screws and wing lock screws snug. The stand folds flat and holds its angle.</li>
+<li class="tick">☐ Bring: charger, release key, 2 mm and 2.5 mm hex keys, multimeter, spare fuses, the AudioMoth cable, VHB, zip ties, the Mini's own power supply as a backup.</li>
+<li class="tick">☐ On stage: stand open. Press the button about 2 minutes before you need the Pi.</li>
+<li class="tick">☐ Afterwards: shut down with the button, then pull F1 and F2 and unplug the wings.</li>
+</ul>
+<h2>If something doesn't work</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing powers up</td>
+<td>Fuses F1 to F4. Wing Powerpoles fully home. Meter the + and - WAGOs</td>
+</tr>
+<tr>
+<td>Pi doesn't boot, Starlink does</td>
+<td>F6. The Witty Pi's VIN screws. The button's wires on SWITCH and GND. Try the small button on the Witty Pi itself</td>
+</tr>
+<tr>
+<td>Starlink doesn't start</td>
+<td>F5. DC plug seated in the Mini. Relay wires on COM and NC (not NO). Bus above 12 V</td>
+</tr>
+<tr>
+<td>Starlink goes off when the Pi boots</td>
+<td>The <code>gpio=8=op,dl</code> line is missing from config.txt (step 13c)</td>
+</tr>
+<tr>
+<td>A wing gives no power</td>
+<td>Its fuse (F3 / F4). Powerpole glued too far back: set its depth again (step 10)</td>
+</tr>
+<tr>
+<td>A wing slides off</td>
+<td>Its lid and lock screw are not fitted (step 15)</td>
+</tr>
+<tr>
+<td>Can't reach A's lid screws or a wing's lock screw</td>
+<td>Swing the stand open: the plate covers them when folded</td>
+</tr>
+<tr>
+<td>Lid won't close</td>
+<td>A wire over a fuse holder, or a pack sitting high</td>
+</tr>
+<tr>
+<td>Kit sinks on the stand</td>
+<td>A hinge is the wrong way round (step 11)</td>
+</tr>
+</tbody>
+</table>
+<h2>What has and hasn't been proven</h2>
+<p><strong>Checked in CAD, slicer and FEA:</strong> every part is one valid solid and fits the P1P. Nothing collides. 93 build checks pass. The battery pockets were re-checked on 16 Nov in the CAD and in the sliced g-code against the vendor's size for the LF-H1P6S4R2WRH-V1.</p>
+<p><strong>Not proven until you do it:</strong> this guide's steps have not been carried out by anyone. No printed part has been measured. The battery size is the vendor's figure plus a calculated worst case. The two Pi scripts have not been run on a Pi. The relay's control pin and the config.txt line come from the vendors' documents and are confirmed by your test in step 13c. Heat and run time are estimates. The latch has only been checked against Starlink's CAD model: step 13e is the real test. The wing bases, the adapter and the kickstand plate changed on 15 and 16 Nov and those versions have not been printed.</p>
+<h1>Reference</h1>
+<p>Everything below is for looking things up. You do not need to read it to build the kit.</p>
+<h2>R1. What is not on any shopping list</h2>
+<p>I checked every step of the build against shopping plan v5 (9 Nov) and your "already have" list. <code>bom/Dome_P1_BOM.pdf</code> is <strong>out of date</strong>: it describes the older rev13 build (three 84 Wh bricks, a boost converter, a heat plate). Don't use it. The lists in R2 replace it.</p>
+<p>Everything the design needs is on the shopping plan or on hand <strong>except items 2 to 6 below</strong> (item 1 is already fixed). I can't see what has actually arrived, so tick the boxes in R2 with the parts in your hands.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Gap</th>
+<th>Why it matters</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Fixed in the CAD on 12 Nov, nothing to buy.</strong> The Pi stack could not be screwed to A's four posts: the NVMe Base's bolts go in from underneath, so their heads sat where the posts' screws were meant to go</td>
+<td>You would have found this at step 8 with the Pi in your hand</td>
+<td>The A base now has two screw posts and two pocket posts (step 6, with a picture). The stack is held by two M2.5 × 6 screws and uses only the hardware that came with the NVMe Base and the Witty Pi</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Solder</strong> (and ideally a 2-pin 2.54 mm header). Shopping plan v5 removed solder, flux and header strip; on 10 Nov you chose to solder the power button</td>
+<td>The button needs 4 solder joints (2 on the Witty Pi's P2 pads, 2 on the button lugs)</td>
+<td>Get a small reel of rosin-core solder. The header is optional: the two wires can be soldered straight into the P2 holes. <strong>If you can't solder in time</strong>, use the no-solder fallback in step 5: the kit works without the button</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>USB-A male to USB-C female</strong> cable or adapter, about 15 cm</td>
+<td>The panel socket has a male USB-C plug inside and your CableCreation cable is also male: they don't connect. Only the AudioMoth link needs this</td>
+<td>Order one today. The rest of the kit works without it</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>A crimper for the butt splices.</strong> The TRIcrimp only does Powerpole contacts. The Klein 11061 strips and cuts but has no crimp die</td>
+<td>8 butt splices carry battery current</td>
+<td>Look at a TICONN splice. A metal tube inside = crimp type: you need an insulated-terminal crimper (any ratcheting red / blue / yellow one). A ring of solder inside = solder-seal type: the heat gun alone does it</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Small hand tools:</strong> needle-nose pliers, flush cutters, a craft knife, a small flat file, scissors</td>
+<td>Pulling supports, trimming brims, cutting foam and cord, the battery-pocket fallback in step 14h</td>
+<td>Check your toolbox. The iFixit kit has tweezers and a spudger but no file or cutters</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Isopropyl alcohol</strong> (70 % or more) and lint-free wipes, plus dish soap</td>
+<td>VHB tape only holds on clean plastic; the print bed needs washing before the logo plates</td>
+<td>Household items; get them out now</td>
+</tr>
+</tbody>
+</table>
+<p>Smaller things to confirm, none of which stop the build:</p>
+<ul>
+<li><strong>Charger.</strong> The plan said "only if your battery doesn't come with one". The LF-H packs come with nothing. Confirm you bought the 14.6 V 5 A LiFePO4 charger.</li>
+<li><strong>Starlink DC cable.</strong> It is listed as a 5.5 × 2.1 mm plug; the Mini's socket is 5.5 × 2.5. Try it in the Mini today (step 0).</li>
+<li><strong>MOCAP M12 plug.</strong> The plan noted it needs an O-ring. If the pack has none, a ring of butyl tape under its flange seals it.</li>
+<li><strong>Insert tips.</strong> They fit Hakko-style irons only. Screw one onto your iron now.</li>
+<li><strong>AudioMoth.</strong> Your own list says "double-check you actually ordered it".</li>
+<li><strong>Filament drying.</strong> PETG must be dry for a clean surface. If you have no dryer, R5 shows how to dry the spool on the printer's bed.</li>
+<li><strong>Powerpole count.</strong> You use <strong>6 pairs</strong>, not 4: two on A's ears, two in the wings, one on the charger lead, one on the bench lead. The 10-set bag covers it with 4 spare.</li>
+</ul>
+<h2>R2. Kitting list: put every item on the table and tick it</h2>
+<p>Status: <strong>Bought</strong> = on shopping plan v5. <strong>Have</strong> = on your "already have" list. <strong>Get</strong> = not on any list (see R1). Quantities are what the build uses; your packs hold more.</p>
+<h3>Batteries and charging</h3>
+<table>
+<thead>
+<tr>
+<th>☐</th>
+<th>Item</th>
+<th>Uses</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="box">☐</td>
+<td>BatterySpace LF-H1P6S4R2WRH-V1, 12.8 V 4.5 Ah, 110 × 39 × 71 mm, bare 18 AWG leads</td>
+<td>4</td>
+<td>Ordered, arriving last</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>LiFePO4 charger, 14.6 V 5 A</td>
+<td>1</td>
+<td>Bought: <strong>confirm</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Starlink, compute and control</h3>
+<table>
+<thead>
+<tr>
+<th>☐</th>
+<th>Item</th>
+<th>Uses</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="box">☐</td>
+<td>Starlink Mini, activated, with its own power supply and cable (for setup)</td>
+<td>1</td>
+<td>Have</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Starlink Mini DC cable, 25 cm, bare-ended</td>
+<td>1 (+1 spare)</td>
+<td>Bought: <strong>test the plug</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Raspberry Pi 5 8 GB</td>
+<td>1</td>
+<td>Have</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Pimoroni NVMe Base <strong>Duo</strong> with its kit: 4 × 12 mm standoffs, 4 long bolts, flat cable</td>
+<td>1</td>
+<td>Have</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>NVMe SSD with Raspberry Pi OS and your code on it</td>
+<td>1</td>
+<td>Have</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Witty Pi 5 HAT+ with its 4 × 11 mm standoffs and 8 screws</td>
+<td>1</td>
+<td>Have</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>CR2032 coin cell (Witty Pi clock)</td>
+<td>1</td>
+<td>Have</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Copper heatsink set for Pi 5 (CPU block 17 × 17 × 5)</td>
+<td>1</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>MIKROE Relay 3 Click</td>
+<td>1</td>
+<td>Have</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Adafruit BME688</td>
+<td>1</td>
+<td>Have</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Adafruit 4397 STEMMA QT to female-socket cable, 150 mm</td>
+<td>1 (+1)</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>ELEGOO female-female jumper wires, 20 cm</td>
+<td>3, plus 1 cut in half for the button</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>AudioMoth and case</td>
+<td>1</td>
+<td class="chk"><strong>Confirm</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Pi setup gear: Pi power supply, keyboard, mouse, monitor, micro-HDMI cable</td>
+<td></td>
+<td>Have</td>
+</tr>
+</tbody>
+</table>
+<h3>Power wiring</h3>
+<table>
+<thead>
+<tr>
+<th>☐</th>
+<th>Item</th>
+<th>Uses</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="box">☐</td>
+<td>Littelfuse FHAC0001ZXJ inline fuse holder with cover</td>
+<td>6 (9 bought)</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>ATO fuse 10 A (0287010.PXCN)</td>
+<td>4 (8 bought)</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>ATO fuse 5 A (0287005.PXCN)</td>
+<td>2 (3 bought)</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>ATO fuse 7.5 A</td>
+<td>0: do not fit it anywhere</td>
+<td>Bought, spare</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>WAGO 221-415 five-way lever connectors</td>
+<td>4</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Silicone wire 14 AWG, red and black</td>
+<td>about 1 m each (bus links, both ears, both wings, charger and bench leads)</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Silicone wire 16 AWG, red and black</td>
+<td>about 0.2 m each (F2 extension, Witty Pi -)</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Silicone wire 18 AWG, red (and a little black)</td>
+<td>about 0.4 m red (the relay's two wires), 0.1 m black</td>
+<td>Have: <strong>confirm</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>TICONN heat-shrink butt splices (blue, 16-14 AWG size)</td>
+<td>12 (5 in A, 3 in each wing, 1 spare)</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Adhesive heat shrink, 3:1</td>
+<td>a few pieces</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Anderson Powerpole 30 A sets (red + black housing, 2 contacts, roll pin)</td>
+<td>6 pairs</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Zip ties, small</td>
+<td>about 10</td>
+<td>Have</td>
+</tr>
+</tbody>
+</table>
+<h3>Ports and seals</h3>
+<table>
+<thead>
+<tr>
+<th>☐</th>
+<th>Item</th>
+<th>Uses</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="box">☐</td>
+<td>E-Switch PV0H240SS 12 mm push button, with its nut</td>
+<td>1 (+1)</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>IP67 USB-C panel-mount extension, 0.3 m, with its nut</td>
+<td>1</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>USB-A male to USB-C female cable, about 15 cm</td>
+<td>1</td>
+<td class="get"><strong>Get</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Right-angle USB-C to micro-USB cable, 25 cm (outside, to the AudioMoth)</td>
+<td>1</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Amphenol VENT-PS1YBK-N8001 M12 vent, each with its nut</td>
+<td>2 fitted, the 3rd gives up its nut</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>MOCAP M12 × 1.5 sealing plug</td>
+<td>1</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Silicone cord 1.5 mm, soft (Shore 40-50A)</td>
+<td>0.7 m</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Adhesive EVA foam sheet, 3 mm</td>
+<td>2 gasket rings</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Second Skin butyl tape</td>
+<td>a little</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Silica gel packets, 5 g</td>
+<td>4</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>USB-C dust plug</td>
+<td>1</td>
+<td>Bought</td>
+</tr>
+</tbody>
+</table>
+<h3>Screws, inserts and the kickstand</h3>
+<table>
+<thead>
+<tr>
+<th>☐</th>
+<th>Item</th>
+<th>Uses</th>
+<th>Where</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="box">☐</td>
+<td>CNC Kitchen insert M3 × 5.7</td>
+<td>10</td>
+<td>A lid 4, wing lids 4, wing locks 2</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>CNC Kitchen insert M4 × 8.1</td>
+<td>4</td>
+<td>Kickstand hinge heads</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>CNC Kitchen insert M2.5 × 4</td>
+<td>2</td>
+<td>The two narrow Pi posts</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>M3 × 16 button head</td>
+<td>4</td>
+<td>A lid</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>M3 × 10 countersunk</td>
+<td>6</td>
+<td>Wing lids 4, wing locks 2</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>M4 × 8 button head</td>
+<td>4</td>
+<td>Hinges' free leaves to the kickstand plate</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>M4 hex nut</td>
+<td>4</td>
+<td>Under A's ears</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>M4 × 16 screw, any head</td>
+<td>4</td>
+<td>Hinges to A's ears (the M4 × 8 are too short through the ear)</td>
+<td class="get"><strong>Get</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>M4 washer</td>
+<td>4</td>
+<td>Under A's ears, between roof and nut</td>
+<td class="get"><strong>Get</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Slim Cat6 Ethernet patch cable, about 30 cm (1 ft), plugs with small boots</td>
+<td>1</td>
+<td>Pi to the Starlink Mini</td>
+<td class="get"><strong>Get</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Southco E6-10-224R-50 hinge</td>
+<td>2 (+1)</td>
+<td>Kickstand</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>3M Bumpon SJ5023 feet</td>
+<td>4</td>
+<td>Stand tips and A's bottom edge</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>M2.5 × 6 button head</td>
+<td>2</td>
+<td>NVMe Base to the two narrow Pi posts</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>M3 × 8 countersunk, M4 × 30</td>
+<td>0</td>
+<td>Spares</td>
+<td>Bought</td>
+</tr>
+</tbody>
+</table>
+<h3>Tape, glue and filament</h3>
+<table>
+<thead>
+<tr>
+<th>☐</th>
+<th>Item</th>
+<th>Uses</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="box">☐</td>
+<td>Generic PETG, grey, 1.75 mm</td>
+<td>about 990 g printed. The part-used spool (about 500 g) prints the hidden parts; <strong>buy 1 more kg, same brand and colour</strong>, for the wing bases, lids and stand</td>
+<td><strong>Get 1 kg</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>3M VHB 5952 tape, 3/4 in</td>
+<td>fuse holders, WAGOs, sensor, packs</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Loctite Super Glue Gel Control</td>
+<td>adapter, nuts, relay, Powerpoles, Pi stack</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Kapton tape</td>
+<td>under the WAGOs on the Witty Pi</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Isopropyl alcohol and lint-free wipes, dish soap</td>
+<td>cleaning before every tape or glue joint</td>
+<td class="get"><strong>Get</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Tools</h3>
+<table>
+<thead>
+<tr>
+<th>☐</th>
+<th>Tool</th>
+<th>For</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="box">☐</td>
+<td>Soldering iron + heat-set insert tips (M2.5, M3, M4)</td>
+<td>inserts</td>
+<td>Have + Bought: <strong>check the tips fit</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Solder, rosin core</td>
+<td>power button</td>
+<td class="get"><strong>Get</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Powerwerx TRIcrimp</td>
+<td>Powerpole contacts</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Crimper for insulated butt splices (or solder-seal splices)</td>
+<td>8 splices</td>
+<td class="get"><strong>Check / Get</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Klein 11061 wire stripper</td>
+<td>all wiring</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Heat gun</td>
+<td>heat shrink</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Hex keys: 2 mm (M3), 2.5 mm (M4)</td>
+<td>all screws</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>iFixit screwdriver kit</td>
+<td>Witty Pi and relay terminals, Pi stack</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Digital calipers</td>
+<td>step 0, gauge, batteries</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Drill bits 1 to 10 mm, used by hand</td>
+<td>easing a tight hole</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Multimeter</td>
+<td>polarity and voltage checks</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Bench supply 30 V 5 A</td>
+<td>testing before the batteries arrive</td>
+<td>Bought</td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Needle-nose pliers, flush cutters, craft knife, small flat file, scissors</td>
+<td>supports, brims, foam, fallbacks</td>
+<td class="get"><strong>Check / Get</strong></td>
+</tr>
+<tr>
+<td class="box">☐</td>
+<td>Bambu Lab P1P, 0.4 mm nozzle, textured PEI plate</td>
+<td>printing</td>
+<td>Have</td>
+</tr>
+</tbody>
+</table>
+<h2>Printing on the Bambu Lab P1P</h2>
+<h2>R3. The files: quality where it shows, standard where it doesn't</h2>
+<p>Every file is already sliced for the P1P with a 0.4 mm nozzle, <strong>generic PETG</strong> (the slicer's Generic PETG profile for the P1P) and the textured PEI plate. You don't change any setting: open the file and print it. <strong>Print from <code>print_tedx_P1P/</code>.</strong></p>
+<p><strong>14 Nov: every part is now on the Standard settings (0.20 mm layers), about 35 h and 940 g for the whole set.</strong> Adi chose speed after a 27 h Quality print was lost to a tangled spool. The 0.10 mm Quality files described below are kept in <code>print_tedx_P1P_quality_0.10/</code>; the table and the Quality column in R4 describe those files, not the ones in <code>print_tedx_P1P/</code>. Strength is unchanged: both sets have 4 walls (1.7 mm) and 1.0 mm top and bottom skins. Looks: the lids and the stand print with their outside face on the textured plate, so that face is identical; the wing and A base side walls show 0.20 mm layer lines, most on the angled facets.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Parts</th>
+<th>Settings</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Seen from outside</strong></td>
+<td>both wing bases, both wing lids, the A lid, the kickstand plate</td>
+<td><strong>Quality: 0.10 mm layers</strong>, slow outer walls</td>
+<td>These are the faces, facets and chamfers people look at. Thin layers remove the stepping on angled faces</td>
+</tr>
+<tr>
+<td><strong>Hidden</strong></td>
+<td>the adapter, the well cover, the release key, the battery gauge</td>
+<td><strong>Standard: 0.20 mm layers</strong></td>
+<td>Nobody sees them. (The A base moved to Quality on 16 Nov: its port wall and the top 15 mm of its side walls are in view. The 0.20 mm, 11 h version is still in <code>print_tedx_P1P_fast_0.20/</code> if time runs out)</td>
+</tr>
+<tr>
+<td><strong>Test coupons</strong></td>
+<td>each coupon uses the settings of the part it is cut from</td>
+<td>wing and lid coupons at Quality; A-base coupons at Standard</td>
+<td>So each coupon tests the fit <strong>and</strong> the settings of its real part</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total: about 63 hours of printing and 980 g of PETG.</strong></p>
+<p>The A base shows too: its bottom face with the ports, its top edge, and the top 15 mm of its side walls above the wings. It sits right beside the 0.10 mm wings, where a 0.20 mm wall has a visibly different sheen, so since 16 Nov it is on the Quality settings as well (27 h instead of 11 h). If the schedule gets tight, print the 0.20 mm base from <code>print_tedx_P1P_fast_0.20/</code>: it fits and works identically.</p>
+<p>If you run out of time, <code>print_tedx_P1P_fast_0.20/</code> has every part at Standard (about 35 hours). The two folders hold the same models in the same orientation with the same supports, so you can take any part from either.</p>
+<p>Why 0.10 mm and not something in between: the design's small heights (0.6 mm seal tongue, 0.4 mm logo, 1.8 mm groove) all sit on a 0.2 mm grid. 0.10 and 0.20 both land on it exactly; 0.12 or 0.16 would round those features.</p>
+<h2>R4. The settings, in full</h2>
+<p>You don't need to enter these; they are baked into the files. They are here so you can check a file in the slicer preview and so nobody "improves" one by accident.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Quality (parts you see)</th>
+<th>Standard (hidden parts)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layer height</td>
+<td><strong>0.10 mm</strong> (first layer 0.20)</td>
+<td>0.20 mm</td>
+</tr>
+<tr>
+<td>Walls</td>
+<td>4 loops (1.7 mm), classic wall generator</td>
+<td>4 loops</td>
+</tr>
+<tr>
+<td>Top / bottom</td>
+<td>1.0 mm each (7 or more layers), monotonic lines</td>
+<td>5 layers each (1.0 mm)</td>
+</tr>
+<tr>
+<td>Infill</td>
+<td><strong>25 % gyroid</strong></td>
+<td>20 % crosshatch</td>
+</tr>
+<tr>
+<td>Outer wall speed</td>
+<td><strong>45 mm/s</strong></td>
+<td>60 mm/s</td>
+</tr>
+<tr>
+<td>Inner wall speed</td>
+<td>120 mm/s</td>
+<td>flow-limited (about 170 mm/s)</td>
+</tr>
+<tr>
+<td>Infill / solid infill speed</td>
+<td>150 mm/s</td>
+<td>flow-limited</td>
+</tr>
+<tr>
+<td>Top surface speed</td>
+<td>80 mm/s</td>
+<td>200 mm/s</td>
+</tr>
+<tr>
+<td>First layer speed</td>
+<td>35 mm/s</td>
+<td>50 mm/s</td>
+</tr>
+<tr>
+<td>Acceleration</td>
+<td>6000 mm/s², outer wall 3000</td>
+<td>10000, outer wall 5000</td>
+</tr>
+<tr>
+<td>Avoid crossing walls</td>
+<td>on (fewer string marks on the walls)</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Seam</td>
+<td>aligned (it hides on the parts' corners)</td>
+<td>aligned</td>
+</tr>
+<tr>
+<td>Nozzle</td>
+<td>255 °C, all layers</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Bed</td>
+<td>80 °C, <strong>textured PEI</strong></td>
+<td>same</td>
+</tr>
+<tr>
+<td>Part cooling fan</td>
+<td>40 % on normal layers, rising toward 90 % only on small, fast layers and overhangs; off for the first 3 layers</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Flow ratio / max flow</td>
+<td>0.95 / 12 mm³/s (Generic PETG profile; the Quality parts stay under 6)</td>
+<td>same; the fast inner walls run at this limit</td>
+</tr>
+<tr>
+<td>Elephant-foot compensation</td>
+<td>0.15 mm</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Supports</td>
+<td>tree, automatic, 40° threshold, on the wing bases. Gap to the part 0.2 mm, 2 interface layers</td>
+<td>same on the A base, gap 0.25 mm</td>
+</tr>
+<tr>
+<td>Brim</td>
+<td>3 mm outer brim on the wing bases and their coupon; none on the lids or the stand</td>
+<td>3 mm on the A base and its ear coupon; none on anything else</td>
+</tr>
+</tbody>
+</table>
+<p>Why these give quality <strong>and</strong> strength in PETG:</p>
+<ul>
+<li><strong>Thin layers</strong> press each new line harder into the one below, so the layers bond better and the 45° chamfers print as a smooth slope.</li>
+<li><strong>Slow outer walls with low acceleration</strong> remove ringing next to corners and keep the gloss even. Fast-then-slow PETG shows up as shiny and dull bands.</li>
+<li><strong>255 °C with the fan at 40 %</strong> on these large parts is the strong end of PETG's range. More fan looks slightly crisper but weakens the bond between layers.</li>
+</ul>
+<p><strong>Your spool is generic grey PETG, so check its label.</strong> If the printed nozzle range does not include 255 °C (some brands say 220 to 250), tell Claude the range before printing: the temperature is baked into each file. Grey shows layer lines, seams and blobs more than black does, which is why the outside parts are at 0.10 mm; it also shows the logo better.
+- <strong>Four walls</strong> make every wall in this design solid plastic; infill only fills the thick bosses and the ears.
+- <strong>Gyroid</strong> infill is equally strong in every direction and never crosses itself, so the nozzle doesn't knock the part.</p>
+<p><strong>Checked against what other people report (12 Nov).</strong> I looked for PETG advice specific to Bambu printers. The guides and forum threads agree on the points these files already follow: 70 to 80 °C on textured PEI with no glue; a hot nozzle with the fan held to roughly 30 to 50 % and never at full, because full cooling breaks layer bonding; slow outer walls (the best-looking results reported are around 40 to 60 mm/s); and dry filament above everything else. Nothing I found argued for a change to these files. Bambu's own filament pages block automated reading, so the temperatures here are from the slicer's Generic PETG profile for the P1P, not from that page. Sources: <a href="https://petgusa.com/pages/best-petg-settings-bambu">petgusa.com</a>, <a href="https://adpindustries.com/blog/how-to-print-petg-bambu-lab/">adpindustries.com</a>, <a href="https://forum.bambulab.com/t/bambu-p1s-print-issues-with-petg/68930">Bambu forum, PETG on a P1S</a>, <a href="https://www.orcaslicer.com/wiki/print_settings/quality/quality_settings_seam">OrcaSlicer seam settings</a>.</p>
+<p>I left two popular tweaks out on purpose. Scarf seams can hide the seam further, but they need tuning per filament and these parts have corners for the seam to hide on. Ironing would only affect surfaces that face inside the box.</p>
+<h2>R5. Prepare the printer (30 minutes, once)</h2>
+<ol>
+<li><strong>Dry the filament.</strong> This matters more than any slicer setting. Wet PETG strings, pops and prints with a rough, dull skin.<ul>
+<li>In a dryer: 65 °C for 6 to 8 hours.</li>
+<li>No dryer: put the spool flat on the P1P's bed, cover it with its own cardboard box, set the bed to 80 °C for 8 to 12 hours, and turn the spool over halfway.</li>
+<li>Print straight from the dryer or a sealed box with silica gel if you can. A long print in humid air picks the water back up.</li>
+</ul>
+</li>
+<li><strong>Wash the textured PEI plate</strong> with dish soap and hot water, dry it with a clean towel, and don't touch the surface afterwards. No glue stick: PETG grips textured PEI well on its own. The backs of the lids and the stand print face down on this plate, so its texture is the finish people see.</li>
+<li><strong>Check the nozzle.</strong> Look for old plastic stuck to its outside and wipe it off hot with a dry cloth. If the last filament was a different colour, push 100 mm of PETG through first.</li>
+<li><strong>Calibrate for this spool.</strong> The P1P has no automatic flow sensor. In Bambu Studio open the <strong>Calibration</strong> tab and run <strong>Flow Dynamics</strong> (manual line method) and <strong>Flow Rate</strong> with the filament set to Generic PETG, then save the result to the spool. It takes about 20 minutes and removes bulging corners and rough top surfaces.</li>
+<li><strong>Keep draughts away.</strong> The P1P is open: no fan, open window or air-conditioning vent blowing across it. A room at 20 to 28 °C is ideal. A big cardboard box over the printer (not touching the moving parts) is a cheap way to keep the long base prints from warping; leave the front open a little.</li>
+<li><strong>Leave bed levelling on</strong> when you send each print. Leave timelapse off: it parks the nozzle and leaves marks.</li>
+</ol>
+<h2>R6. Sending a file</h2>
+<ol>
+<li>Open the <code>.gcode.3mf</code> file in <strong>Bambu Studio</strong> (installed on this Mac on 12 Nov, version 2.9.1; sign in and add your P1P the first time) or OrcaSlicer. It opens straight into the sliced preview.</li>
+<li>Scrub the preview's layer slider once. You should see the part in the orientation the table below says, with green tree supports only on the three bases and on coupons <code>00d</code> and <code>00e</code>.</li>
+<li>Click <strong>Print plate</strong>. In the dialog choose <strong>Textured PEI Plate</strong>, tick bed levelling, and send.<ul>
+<li>Or copy the file to the printer's microSD card and start it from the P1P's screen.</li>
+</ul>
+</li>
+<li><strong>Do not</strong> re-orient, scale, or re-slice. If Bambu Studio offers to "repair" or "auto-orient", say no.</li>
+</ol>
+<h2>R7. The plates</h2>
+<p>Everything in <code>print_tedx_P1P/</code>. <strong>Bold = Quality settings.</strong></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Part</th>
+<th>Lies on the bed</th>
+<th>Layers</th>
+<th>Time</th>
+<th>PETG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00a_coupon_ports</code></td>
+<td>test piece from the A base: port holes</td>
+<td>as the A base</td>
+<td>0.20</td>
+<td>56 min</td>
+<td>8 g</td>
+</tr>
+<tr>
+<td><code>00b_coupon_seal_base</code></td>
+<td>test piece from the A base: lid seal groove</td>
+<td>rim up</td>
+<td>0.20</td>
+<td>22 min</td>
+<td>2 g</td>
+</tr>
+<tr>
+<td><code>00c_coupon_seal_lid</code></td>
+<td>test piece from the A lid: lid seal tongue</td>
+<td>back face down</td>
+<td>0.20</td>
+<td>16 min</td>
+<td>2 g</td>
+</tr>
+<tr>
+<td><code>00d_coupon_ear</code></td>
+<td>test piece from the A base: ear, Powerpole window, hinge pad</td>
+<td>as the A base, tree supports</td>
+<td>0.20</td>
+<td>2 h 0 min</td>
+<td>38 g</td>
+</tr>
+<tr>
+<td><code>00e_coupon_wing_notch</code></td>
+<td>test piece from the wing base: wing slide</td>
+<td>as the wing base, tree supports</td>
+<td>0.20</td>
+<td>1 h 30 min</td>
+<td>21 g</td>
+</tr>
+<tr>
+<td><code>00f_coupon_wing_lid</code></td>
+<td>test piece from the wing lid: lock screw</td>
+<td>back face down</td>
+<td>0.20</td>
+<td>16 min</td>
+<td>4 g</td>
+</tr>
+<tr>
+<td><code>00g_pack_gauge</code></td>
+<td>battery gauge</td>
+<td>on its 111.6 × 72.5 face</td>
+<td>0.20</td>
+<td>1 h 29 min</td>
+<td>36 g</td>
+</tr>
+<tr>
+<td><code>00h_coupon_stand_hinge</code></td>
+<td><strong>out of date, don't print:</strong> it has the old, wrong hinge holes</td>
+<td>as the stand, no supports</td>
+<td>0.20</td>
+<td>37 min</td>
+<td>15 g</td>
+</tr>
+<tr>
+<td><code>00i_coupon_wing_hollow</code></td>
+<td>test piece from a wing base: the underside flat and the hollow over the dish (added 16 Nov, optional)</td>
+<td>as the wing base</td>
+<td>0.20</td>
+<td>34 min</td>
+<td>10 g</td>
+</tr>
+<tr>
+<td><code>01_A_base</code></td>
+<td>A base (its port wall and upper side walls show)</td>
+<td>dish side down, tree supports</td>
+<td>0.20</td>
+<td>10 h 54 min</td>
+<td>288 g</td>
+</tr>
+<tr>
+<td><code>02_wing_R_base</code></td>
+<td>right wing base</td>
+<td>dish side down, supports under the hollow (dense interface), no brim, first layer 50 mm/s</td>
+<td>0.20</td>
+<td>5 h 7 min</td>
+<td>120 g</td>
+</tr>
+<tr>
+<td><code>03_wing_L_base</code></td>
+<td>left wing base (own file: its logo is not mirrored)</td>
+<td>as the right wing base</td>
+<td>0.20</td>
+<td>5 h 5 min</td>
+<td>121 g</td>
+</tr>
+<tr>
+<td><code>04_A_lid</code></td>
+<td>A lid</td>
+<td>back face (logo) down</td>
+<td>0.20</td>
+<td>2 h 10 min</td>
+<td>80 g</td>
+</tr>
+<tr>
+<td><code>05_wing_R_lid</code></td>
+<td>right wing lid</td>
+<td>back face down</td>
+<td>0.20</td>
+<td>51 min</td>
+<td>25 g</td>
+</tr>
+<tr>
+<td><code>06_wing_L_lid</code></td>
+<td>left wing lid</td>
+<td>back face down</td>
+<td>0.20</td>
+<td>52 min</td>
+<td>25 g</td>
+</tr>
+<tr>
+<td><code>07_adapter</code></td>
+<td>adapter plate with the two latch arms; its top face shows below the dish's bottom edge</td>
+<td>flat face down, latch teeth up, top face ironed</td>
+<td>0.20</td>
+<td>3 h 24 min</td>
+<td>67 g</td>
+</tr>
+<tr>
+<td><code>08_well_cover</code></td>
+<td>well cap (hidden). <strong>Re-made 19 Nov</strong> with a wide slot for the power cable and an Ethernet cable: reprint it if yours has the narrow slot</td>
+<td>roof down, open side up</td>
+<td>0.20</td>
+<td>25 min</td>
+<td>7 g</td>
+</tr>
+<tr>
+<td><code>09_stand</code></td>
+<td>kickstand plate (<strong>re-made 18 Nov</strong> with the hinge holes in the right place and the logo 160 mm wide: reprint it if yours is older)</td>
+<td>back face (logo) down, rails up, no supports (rail ends and hinge heads lie on the bed)</td>
+<td>0.20</td>
+<td>3 h 0 min</td>
+<td>106 g</td>
+</tr>
+<tr>
+<td><code>10_release_key</code></td>
+<td>release key</td>
+<td>flat face down, so both tines lie on the bed</td>
+<td>0.20</td>
+<td>24 min</td>
+<td>9 g</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total: about 40 h and 985 g.</strong> 16 Nov: the wing bases had part of their underside 0.1 mm above the bed, so it printed as a bridge in the air; it now lies on the bed, and the hollow over the dish has a denser support interface (better, not bed-smooth). The adapter's top face is ironed. 15 Nov: the first <code>09_stand</code> had its rail ends and hinge heads in the air: they printed as string with no supports, and rough on supports. The stand was changed so those faces reach the plate's outer face and lie on the bed (a 45 degree ramp runs down to each hinge); it prints with no supports. Have at least 1.5 kg of the grey so one part can be reprinted.</p>
+<p><strong>Spool planning.</strong> A 1 kg spool does not cover everything. Before each long print, weigh the spool: it needs the part's weight plus 50 g, plus about 250 g for the empty Bambu spool itself. The P1P pauses when the filament runs out and lets you load the second spool, but a spool change in a visible wall can leave a faint line, so start each wing base on a spool that can finish it.</p>
+<h2>R8. Print order</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Print</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>07_adapter</code>, <code>08_well_cover</code>, <code>10_release_key</code> (2 h)</td>
+<td>Test the latch on the real Mini first (below). If the latch doesn't work, nothing else should be printed</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The six coupons <code>00a</code> to <code>00f</code> (8 h) and the gauge <code>00g</code> (1.5 h)</td>
+<td>Try every fit on small pieces before the long prints (coupon table below). <strong>Each coupon uses the settings of its real part, so the wing coupon also tests its part's settings</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>01_A_base</code> (11 h)</td>
+<td>Start it when you can be near the printer for the first 30 minutes</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>04_A_lid</code>, then try the gauge in A (step 1)</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>02</code> and <code>03</code> wing bases (4.5 h each), <code>05</code> and <code>06</code> wing lids, gauge again</td>
+<td>Only after the wing coupon passes the check below</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>09_stand</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Latch test (after order 1):</strong> hold the adapter against the back of the Mini, latch teeth toward the dish, about 25 mm below its final place, and slide it up the dish until both teeth click. Push the release key in from the bottom edge: it must let go. If it doesn't click, or doesn't release, stop and tell Claude.</p>
+<p><strong>Settings go / no-go (after order 2).</strong> The Quality settings have been sliced, not printed. <code>00e_coupon_wing_notch</code> is the proof: it is a slice of the real wing base, with tree supports, a chamfer, thin walls and a 3-hour run. Look at it under a bright light:</p>
+<table>
+<thead>
+<tr>
+<th>Look for</th>
+<th>Good</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outer walls</td>
+<td>even sheen, no blobs or pimples, seam a thin line on a corner</td>
+<td>Blobs or strings all over: the spool is wet. Dry it again and reprint the coupon before blaming the settings</td>
+</tr>
+<tr>
+<td>Chamfered faces</td>
+<td>smooth slope, no gaps between layers</td>
+<td>Gaps or curling edges: tell Claude</td>
+</tr>
+<tr>
+<td>Supported faces (underside, the slot)</td>
+<td>supports snap off; the face under them is rough but whole</td>
+<td>Supports welded on, or the face torn: tell Claude (the support gap can be opened without touching anything else)</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>it slides onto the ear coupon and the lid coupon's screw reaches, as in the coupon table</td>
+<td>More than 0.3 mm tight: tell Claude</td>
+</tr>
+</tbody>
+</table>
+<p>If the coupon is clean, print the rest. If it isn't and there's no time to sort it out, the all-Standard set in <code>print_tedx_P1P_fast_0.20/</code> is the fallback (Bambu's stock 0.20 mm Strength settings with small changes).</p>
+<h2>R9. While it prints</h2>
+<ul>
+<li><strong>Watch the first layer</strong> of every plate. It should be a closed, slightly squashed sheet with no gaps between lines and no ridges. If lines are round and separate, or the nozzle ploughs, stop, wash the plate again and restart.</li>
+<li><strong>Look in at 15 minutes, then every few hours.</strong> The P1P has no failure detection. A corner lifting off the bed in the first hour will not fix itself: stop and restart with the plate re-washed and the draught shield on.</li>
+<li><strong>Don't open a window or move the printer</strong> during the base prints.</li>
+</ul>
+<h2>R10. After each print: finishing for a clean look</h2>
+<ol>
+<li><strong>Let the bed cool below 35 °C before touching the part.</strong> Hot PETG bonds hard to PEI and a part pulled early can warp or take the plate's coating with it. Then flex the plate; the part pops off.</li>
+<li><strong>Supports</strong> (bases only): grip each tree trunk with needle-nose pliers and rock it off. Pick the last bits out of the Powerpole windows, the port holes and the wing's slot with the pliers' tips.</li>
+<li><strong>Brim</strong> (bases only): run the craft knife flat along the bottom edge, then scrape the edge once with the back of the blade to break the burr.</li>
+<li><strong>Strings and wisps:</strong> pass the heat gun over the part from 15 cm away for 2 seconds. They shrink away. Don't linger: PETG softens at 70 °C.</li>
+<li><strong>Don't sand a visible face.</strong> Sanding leaves a dull, paler patch that never matches the printed sheen. Scrape an edge with a blade instead.</li>
+<li><strong>Wipe with isopropyl alcohol</strong> to take fingerprints off the textured faces.</li>
+<li><strong>Check each part:</strong><ul>
+<li>it sits flat on a table without rocking (a base that rocks has warped: tell Claude before going on);</li>
+<li>the latch arms on the adapter flex and spring back; the key's two tines slide in the adapter's channels;</li>
+<li>the lids' logo is crisp. If the logo is filled in, the bed was dirty or the nozzle too low: reprint that lid (it is one of the short prints).</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3>Coupon checks (only if you printed the coupons)</h3>
+<table>
+<thead>
+<tr>
+<th>Coupon</th>
+<th>Try this</th>
+<th>It should</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00a_coupon_ports</code></td>
+<td>Push both vents, the button, the USB-C socket and the M12 plug through their holes and fit their nuts</td>
+<td>Go through without force; nuts tighten against the pad inside; caps don't touch each other</td>
+</tr>
+<tr>
+<td><code>00b</code> + <code>00c</code> seal</td>
+<td>Press an M3 insert into the base piece. Lay a bit of cord in the groove. Screw the lid piece on with an M3 × 16</td>
+<td>Close flat with the cord just squeezed; screw head sits in its pocket</td>
+</tr>
+<tr>
+<td><code>00d_coupon_ear</code></td>
+<td>Push a Powerpole pair into the window. Drop 2 M4 nuts into the hex pockets from underneath. Screw a hinge leaf on with 2 × M4 × 8. Press an M3 insert into the finger</td>
+<td>Powerpole slides in snugly; screws bite the nuts; leaf sits flat</td>
+</tr>
+<tr>
+<td><code>00e</code> + <code>00f</code> wing</td>
+<td>Slide the wing piece 12 mm onto the ear piece. Fit the M3 × 10 lock screw through the lid piece</td>
+<td>Slide smoothly and stop; the screw reaches the finger's insert</td>
+</tr>
+</tbody>
+</table>
+<p>If a hole is tight, open it gently with a drill bit turned by hand. If something is more than about 0.5 mm off, tell Claude before printing the big parts.</p>
+<p>If a hole is tight, open it gently with a drill bit turned by hand.</p>
+<h2>R11. Wire lengths</h2>
+<p>Each wire was routed through the free space in the CAD and checked against every wall and part. Cut lengths include the stripped ends and a little slack. The full list is in <code>reports/tedx/WIRING.md</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Wire</th>
+<th>From → to</th>
+<th>Wire to use</th>
+<th>Cut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+BUS link, -BUS link</td>
+<td>front WAGO → rear WAGO, over the top</td>
+<td>14 AWG red, black</td>
+<td>80 mm each</td>
+</tr>
+<tr>
+<td>F1, F5, F6 to +BUS</td>
+<td>holder lead → front + WAGO</td>
+<td>holder's own lead</td>
+<td>as supplied (90 mm)</td>
+</tr>
+<tr>
+<td>F2 to +BUS</td>
+<td>holder lead → front + WAGO</td>
+<td>holder's lead + 16 AWG red</td>
+<td>add 50 mm</td>
+</tr>
+<tr>
+<td>Pack R and L, +</td>
+<td>pack's red lead → F1 / F2 bottom lead</td>
+<td>pack's own lead</td>
+<td>trim to fit (16 mm run)</td>
+</tr>
+<tr>
+<td>Pack R and L, -</td>
+<td>pack's black lead → front - WAGO</td>
+<td>pack's own lead</td>
+<td>trim to fit (33 / 67 mm run)</td>
+</tr>
+<tr>
+<td>F5 to relay COM</td>
+<td>F5 top lead → relay 1 COM</td>
+<td>18 AWG red pigtail</td>
+<td>150 mm</td>
+</tr>
+<tr>
+<td>Relay NC to Starlink +</td>
+<td>relay 1 NC → Starlink cable +</td>
+<td>18 AWG red</td>
+<td>130 mm</td>
+</tr>
+<tr>
+<td>Starlink -</td>
+<td>Starlink cable - → front - WAGO</td>
+<td>the cable's own wire</td>
+<td>41 mm run</td>
+</tr>
+<tr>
+<td>F6 to Witty Pi VIN +</td>
+<td>holder bottom lead → VIN +</td>
+<td>holder's own lead, extended 40 mm if tight</td>
+<td>77 mm run</td>
+</tr>
+<tr>
+<td>Witty Pi VIN -</td>
+<td>VIN - → rear - WAGO</td>
+<td>16 or 18 AWG black</td>
+<td>90 mm</td>
+</tr>
+<tr>
+<td>Right ear + and -</td>
+<td>Powerpole → rear WAGOs</td>
+<td>14 AWG red, black</td>
+<td>180 mm each</td>
+</tr>
+<tr>
+<td>Left ear + and -</td>
+<td>Powerpole → rear WAGOs</td>
+<td>14 AWG red, black</td>
+<td>160 mm each</td>
+</tr>
+<tr>
+<td>Relay jumpers (3)</td>
+<td>relay pins → Witty Pi header</td>
+<td>Dupont jumpers</td>
+<td>100 mm or longer</td>
+</tr>
+<tr>
+<td>BME688</td>
+<td>sensor → Witty Pi header</td>
+<td>STEMMA QT cable</td>
+<td>150 mm as supplied (69 mm run)</td>
+</tr>
+<tr>
+<td>Button pair</td>
+<td>button lugs → SWITCH and GND</td>
+<td>thin hook-up wire</td>
+<td>70 mm each</td>
+</tr>
+<tr>
+<td>USB</td>
+<td>panel socket → Pi</td>
+<td>its own 0.3 m cable</td>
+<td>coil the spare in the bottom strip</td>
+</tr>
+<tr>
+<td>Wing: Powerpole +</td>
+<td>Powerpole → F3 / F4 lead</td>
+<td>14 AWG red</td>
+<td>70 mm</td>
+</tr>
+<tr>
+<td>Wing: Powerpole -</td>
+<td>Powerpole → pack's black lead</td>
+<td>14 AWG black</td>
+<td>70 mm</td>
+</tr>
+<tr>
+<td>Wing: F3 / F4 to pack +</td>
+<td>holder lead → pack's red lead</td>
+<td>their own leads</td>
+<td>81 mm run</td>
+</tr>
+</tbody>
+</table>
+<p><strong>WAGO positions:</strong> the lower block of each pair is +BUS, the upper is -BUS (19 Nov: swapped, so the packs' black leads can go into the upper one on battery day; the routed lengths in <code>WIRING.md</code> were worked out the other way up and differ by about 8 mm). Front blocks take wires from the top-wall side (F1, F2, F5, F6, both pack blacks, Starlink -). Rear blocks take wires from the Pi side (both ears, Witty Pi -). The full list with routed lengths is in <code>reports/tedx/WIRING.md</code>.</p></body></html>
